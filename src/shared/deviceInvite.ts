@@ -84,7 +84,10 @@ function namesAccount(address: string): boolean {
  * or only control: it opens + A computer with only that switch on, where the
  * captain picks the way (docs/devices.md, "Choosing what it can do").
  */
-export function abilityFormOffer(name: string | null, can: DeviceAbility) {
+export function abilityFormOffer(name: string | null, can: DeviceAbility, how?: string) {
+  // A phone only shows cards and another user only takes work: neither has the other switch.
+  if (how === "phone" || how === "another-user")
+    throw new Error(`can is for a ${COMPUTER.one} added by link, command or address.`);
   const words = {
     title: name
       ? said(can === "work" ? "devicesAddWorkOnlyTitleNamed" : "devicesAddControlOnlyTitleNamed", {

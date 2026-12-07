@@ -1076,6 +1076,7 @@ export const RAW_WORDS_LEDGER: Readonly<Record<string, number>> = {
   "src/shared/personal/manifest.ts": 8,
   "src/shared/personal/panelFiles.ts": 1,
   "src/shared/phoneCode.ts": 1,
+  "src/shared/phoneInviteOffer.ts": 5,
   "src/shared/phoneLink.ts": 23,
   "src/shared/placement.ts": 44,
   "src/shared/plainProblem.ts": 28,
