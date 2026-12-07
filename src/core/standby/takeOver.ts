@@ -200,6 +200,12 @@ export type TakeOverHereOptions = {
   homeNumber: () => number;
   /** Whether the home answers this computer now. */
   inReach: () => boolean;
+  /**
+   * Whether a first mate already answers on this computer
+   * (`IncomingHomeMove.firstMateRunning`): taking over there would start a
+   * second one, as a move there would (its `first-mate-there` gap).
+   */
+  firstMateHere: () => Promise<boolean>;
   /** The arrive of a laid-out takeover (`IncomingHomeMove.takeOver`), and where it lays its files. */
   arrive: (order: {
     move: string;
@@ -314,7 +320,9 @@ export class TakeOverHere {
           ? words.homeNeverTold
           : !own
             ? words.notJoined
-            : null;
+            : (await this.options.firstMateHere())
+              ? words.firstMateHere
+              : null;
     if (refused || !home || !own || !copy.stream) {
       this.answer(ask.id, "refused", refused ?? words.noCopy);
       return;

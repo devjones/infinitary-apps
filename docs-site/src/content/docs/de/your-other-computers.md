@@ -13,7 +13,7 @@ source:
   "#rename-a-computer":
     "b1feef273d5da84f"
   "#choose-what-a-computer-can-do":
-    "44f0eb840c890965"
+    "9998e7cf3fce411f"
   "#a-computer-that-runs-work":
     "356750b387362295"
   "#disk-space-on-a-computer-that-runs-work":
@@ -139,7 +139,7 @@ Jeder Computer in deiner Liste hat in seiner Zeile unter Einstellungen → Gerä
 Schaltest du ihn aus, werden die Fenster dieses Computers sofort getrennt; er bleibt in deiner Liste und führt weiter Arbeit aus.
 **Kann Arbeit übernehmen**: Dort können neue Aufgaben starten.
 Schaltest du ihn aus, enden die Aufgaben, die schon dort laufen, dort, keine neue Aufgabe startet dort, und seine Projekte laufen auf dem Computer, auf dem dein erster Offizier lebt.
-Bevor ein Schalter ausgeht, wirst du gefragt, und schaltest du beide Schalter eines Computers aus, wirst du stattdessen gefragt, ob du ihn entfernen willst.
+Bevor ein Schalter ausgeht, wirst du gefragt, und schaltest du den letzten von **Kann deinen ersten Offizier steuern**, **Kann Arbeit übernehmen** und **Kann deinen ersten Offizier ausführen** (unten) aus, wirst du stattdessen gefragt, ob du den Computer entfernen willst.
 Ein Schalter, den ein Computer nicht nutzen kann, bleibt aus und sagt, warum: Ein Telefon steuert zum Beispiel nur.
 Jeder Computer, den du hinzufügst, kann beides, bis du es änderst.
 

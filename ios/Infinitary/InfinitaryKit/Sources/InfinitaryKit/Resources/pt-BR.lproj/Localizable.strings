@@ -4161,9 +4161,11 @@
 "settingsDevicesAbilityFixedNoOtherComputer" = "Nenhum outro computador poderia executar seu imediato ainda.";
 "settingsDevicesAbilityFixedOwnFirstMate" = "Ele tem um imediato próprio ou aceita trabalho para outro, então só controla este.";
 "settingsDevicesAbilityFixedPhone" = "Um telefone só controla.";
+"settingsDevicesAbilityFixedRemoving" = "Ele está sendo removido, então seu imediato nunca vai para lá nem mantém uma cópia lá.";
 "settingsDevicesAbilityFixedRunnerWork" = "O computador que executa seu imediato sempre aceita trabalho.";
 "settingsDevicesAbilityFixedRunsFirstMate" = "Ele executa seu imediato, então sempre o controla.";
 "settingsDevicesAbilityFixedSameComputer" = "É um segundo Infinitary no computador do imediato, que já aceita o trabalho.";
+"settingsDevicesAbilityFixedSettling" = "Espere até ele terminar de atualizar ou ser alcançado de novo.";
 "settingsDevicesAbilityKeepOn" = "Manter ativado";
 "settingsDevicesAbilityRun" = "Pode executar seu imediato";
 "settingsDevicesAbilityRunHereLine" = "Ele guarda o registro do seu imediato.";
@@ -4256,6 +4258,7 @@
 "settingsDevicesJoinedYesterday" = "ontem %1$@";
 "settingsDevicesKeepFailed" = "Não foi possível manter este dispositivo.";
 "settingsDevicesKeepIt" = "Manter";
+"settingsDevicesKeepsCopyOnly" = "Só mantém uma cópia";
 "settingsDevicesLabel" = "Seus dispositivos";
 "settingsDevicesLastAbilityAsk" = "%1$@ ficaria sem nada para fazer. Remover?";
 "settingsDevicesLeaveAndAdd" = "Sair dele e adicionar";
@@ -5530,6 +5533,7 @@
 "settingsTakeOverCopy" = "A cópia de %2$@ é de %3$@, segundo o que %1$@ disse por último.";
 "settingsTakeOverCopyNone" = "%1$@ ainda não tinha uma cópia completa.";
 "settingsTakeOverFailed" = "Este computador não conseguiu assumir. Tente de novo.";
+"settingsTakeOverFirstMateHere" = "Um imediato próprio já está em execução neste computador, então nada foi assumido. Feche o Infinitary aqui primeiro e depois assuma de novo.";
 "settingsTakeOverLabel" = "Assumir";
 "settingsTakeOverLost" = "%1$@ está fora de alcance.";
 "settingsTakeOverNeverTold" = "%1$@ nunca disse a este computador o que é preciso para assumir. Atualize o Infinitary lá primeiro.";

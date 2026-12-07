@@ -4161,9 +4161,11 @@
 "settingsDevicesAbilityFixedNoOtherComputer" = "Chưa có máy tính nào khác có thể chạy thuyền phó của bạn.";
 "settingsDevicesAbilityFixedOwnFirstMate" = "Máy này chạy thuyền phó riêng hoặc nhận công việc cho thuyền phó khác, nên chỉ điều khiển thuyền phó này.";
 "settingsDevicesAbilityFixedPhone" = "Điện thoại chỉ điều khiển.";
+"settingsDevicesAbilityFixedRemoving" = "Máy này đang bị gỡ bỏ, nên thuyền phó không bao giờ chuyển sang đó hay giữ bản sao ở đó.";
 "settingsDevicesAbilityFixedRunnerWork" = "Máy tính chạy thuyền phó của bạn luôn nhận công việc.";
 "settingsDevicesAbilityFixedRunsFirstMate" = "Máy này chạy thuyền phó của bạn, nên luôn điều khiển được.";
 "settingsDevicesAbilityFixedSameComputer" = "Đây là Infinitary thứ hai trên máy tính của thuyền phó, máy đó đã nhận công việc.";
+"settingsDevicesAbilityFixedSettling" = "Hãy chờ đến khi máy này cập nhật xong hoặc kết nối lại được.";
 "settingsDevicesAbilityKeepOn" = "Giữ bật";
 "settingsDevicesAbilityRun" = "Có thể chạy thuyền phó của bạn";
 "settingsDevicesAbilityRunHereLine" = "Máy này giữ hồ sơ của thuyền phó.";
@@ -4256,6 +4258,7 @@
 "settingsDevicesJoinedYesterday" = "hôm qua %1$@";
 "settingsDevicesKeepFailed" = "Không thể giữ lại thiết bị này.";
 "settingsDevicesKeepIt" = "Giữ lại";
+"settingsDevicesKeepsCopyOnly" = "Chỉ giữ bản sao";
 "settingsDevicesLabel" = "Thiết bị của bạn";
 "settingsDevicesLastAbilityAsk" = "%1$@ sẽ không còn việc gì để làm. Gỡ bỏ?";
 "settingsDevicesLeaveAndAdd" = "Rời khỏi và thêm";
@@ -5530,6 +5533,7 @@
 "settingsTakeOverCopy" = "Bản sao của %2$@ lấy từ %3$@, theo lần cuối %1$@ báo về.";
 "settingsTakeOverCopyNone" = "%1$@ chưa có bản sao đầy đủ nào.";
 "settingsTakeOverFailed" = "Máy tính này không thể tiếp quản. Hãy thử lại.";
+"settingsTakeOverFirstMateHere" = "Máy tính này đã chạy một thuyền phó riêng, nên không tiếp quản gì cả. Hãy thoát Infinitary tại đây trước, rồi tiếp quản lại.";
 "settingsTakeOverLabel" = "Tiếp quản";
 "settingsTakeOverLost" = "%1$@ đang ngoài tầm với.";
 "settingsTakeOverNeverTold" = "%1$@ chưa từng gửi cho máy tính này những gì cần để tiếp quản. Hãy cập nhật Infinitary trên máy đó trước.";

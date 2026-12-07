@@ -188,7 +188,8 @@ export const deviceChannels = {
     effect: "read",
     surface: "core",
     reach: "views",
-    request: z.tuple([z.string().min(1).max(64)]),
+    // The words name what the computer the move leaves keeps (`home-move-leave`).
+    request: z.tuple([z.string().min(1).max(64), moveLeaveSchema.optional()]),
     response: homeMoveReadySchema,
   },
   "inf:home-move:start": {
@@ -228,8 +229,8 @@ export const deviceChannels = {
   },
   // Keeping a copy of the record on computers that run work (docs/devices.md,
   // "Keeping a copy on another computer"): where each copy stands, the
-  // captain's Keep a copy here and Stop keeping a copy, and each one's Ready
-  // to take over list.
+  // captain turning a computer's Can run your first mate on or off, and each
+  // one's Ready to take over list.
   "inf:standby:list": {
     effect: "read",
     surface: "core",

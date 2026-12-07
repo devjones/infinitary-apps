@@ -616,7 +616,7 @@ export type FirstmateApi = {
     /** Moving the first mate to a computer that runs work (docs/devices.md, "Moving the first mate"). */
     homeMove: {
       /** The Ready list: each gap on that computer before the move. */
-      ready: (deviceId: string) => Promise<HomeMoveReady>;
+      ready: (deviceId: string, leave?: MoveLeave) => Promise<HomeMoveReady>;
       /** The captain's click: answers at once, and progress pushes say the rest. */
       /** `leave` is what this computer keeps on once the first mate left (`MoveLeave`); both when absent. */
       start: (deviceId: string, leave?: MoveLeave) => Promise<{ ok: boolean; text: string }>;
@@ -637,7 +637,7 @@ export type FirstmateApi = {
       list: () => Promise<StandbyViews>;
       /** The selected device’s last saved takeover endpoints, available only at home. */
       savedAddresses: (deviceId: string) => Promise<InvokeResponse<"inf:standby:saved-addresses">>;
-      /** The captain's Keep a copy here (true) or Stop keeping a copy (false). */
+      /** The captain turning a computer's Can run your first mate on (true) or off (false). */
       name: (deviceId: string, on: boolean) => Promise<{ ok: boolean; text: string }>;
       /** The captain's Keep secrets there: that computer asks the person there to confirm. */
       keepSecrets: (deviceId: string) => Promise<{ ok: boolean; text: string }>;

@@ -291,7 +291,7 @@ export function DeviceRow({
                   : deviceSummary(device, own),
       )
     : deviceSummary(device, undefined);
-  const lead = abilitiesLead(device.abilities);
+  const lead = abilitiesLead(device.abilities, standby !== undefined);
   const shownSummary = lead ? [lead, summary].filter(Boolean).join(" · ") : summary;
   return (
     <div
@@ -360,7 +360,12 @@ export function DeviceRow({
         <DeviceAbilities
           device={device}
           abilities={device.abilities}
-          firstMate={firstMate}
+          firstMate={
+            firstMate && (device.removal !== undefined || settling)
+              ? { ...firstMate, held: device.removal !== undefined ? "removing" : "settling" }
+              : firstMate
+          }
+          keepsCopy={standby !== undefined}
           askFirst={askAbility}
           onAskedFirst={onAbilityAsked}
           onAskRemove={onAskRemove}

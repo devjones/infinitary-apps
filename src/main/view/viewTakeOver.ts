@@ -11,6 +11,7 @@ import {
   writeTakeOverAsk,
 } from "@core/standby/takeOver";
 import type { TakeOverOffer, ViewContact } from "@shared/devices";
+import { offersTakeOver } from "@shared/firstMateRoles";
 
 export type TakeOverOutcome = { ok: boolean; text: string };
 
@@ -121,17 +122,17 @@ export class ViewTakeOver {
    */
   offer(contact: ViewContact, controlOff = false): TakeOverOffer | undefined {
     const { workDir } = this.options;
-    if (controlOff) {
-      if (readHomeReach(workDir) !== false) return undefined;
-      contact = "lost";
-    }
-    if (contact !== "lost" && contact !== "closed") return undefined;
+    if (controlOff) contact = readHomeReach(workDir) === false ? "lost" : "in-reach";
     const copy = readStandbyState(workDir);
-    if (!copy.stream || copy.at === null) return undefined;
+    const copyAt = copy.stream ? copy.at : null;
+    const inReach = contact !== "lost" && contact !== "closed";
+    // A window is never on the computer that runs the first mate.
+    if (!offersTakeOver({ run: copyAt !== null, runs: false }, inReach) || copyAt === null)
+      return undefined;
     const home = readStandbyHome(workDir);
     const answer = readTakeOverAnswer(workDir);
     return {
-      copyAt: copy.at,
+      copyAt,
       goodbye: contact === "closed" ? "quit" : this.goodbye,
       // Every other copy, as the first mate's computer last said it; one that held
       // more changes than this one may be newer.

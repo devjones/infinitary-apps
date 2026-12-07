@@ -227,7 +227,8 @@ export type OutgoingHost = {
       lock: { device: string; key: string; pq?: string },
       name: string,
     ) => Promise<"confirmed" | "refused" | "unavailable">;
-    seal: (move: string, self: { label: string; paired: string }) => Promise<boolean>;
+    /** `self` absent: this computer is not named among the approving devices. */
+    seal: (move: string, self?: { label: string; paired: string }) => Promise<boolean>;
     drop: (move: string, deviceId: string) => void;
   };
   /**
@@ -350,14 +351,15 @@ export class OutgoingHomeMove {
   }
 
   /** The Ready list for `deviceId`: each gap the captain should know before moving there. */
-  async ready(deviceId: string): Promise<HomeMoveReady> {
-    return (await this.check(deviceId)).ready;
+  async ready(deviceId: string, leave: MoveLeave = KEEP_BOTH): Promise<HomeMoveReady> {
+    return (await this.check(deviceId, leave)).ready;
   }
 
   private async check(
     deviceId: string,
+    leave: MoveLeave,
   ): Promise<{ ready: HomeMoveReady; secrets: SecretsRoute; stay?: StayReason; left: number }> {
-    const { left, ...ready } = await this.readyList(deviceId);
+    const { left, ...ready } = await this.readyList(deviceId, leave);
     return {
       ready: { ...ready, gaps: ready.gaps.slice(0, 64) },
       secrets: ready.secrets,
@@ -368,6 +370,7 @@ export class OutgoingHomeMove {
 
   private async readyList(
     deviceId: string,
+    leave: MoveLeave,
   ): Promise<HomeMoveReady & { secrets: SecretsRoute; stay?: StayReason; left?: number }> {
     let secrets: SecretsRoute = "stay";
     let stay: StayReason | undefined;
@@ -492,7 +495,7 @@ export class OutgoingHomeMove {
               ? words.secretsMove(
                   name,
                   facts.secrets?.own === true,
-                  this.host.moveSecrets?.approvers ?? "devices",
+                  leave.control ? (this.host.moveSecrets?.approvers ?? "devices") : "devices",
                 )
               : stay
                 ? words.secretsStay(name, stay)
@@ -588,7 +591,7 @@ export class OutgoingHomeMove {
     let secrets: Running["secrets"];
     let left = 0;
     try {
-      const checked = await this.check(deviceId);
+      const checked = await this.check(deviceId, leave);
       ready = checked.ready;
       left = checked.left;
       const blocking = ready.gaps.find((gap) => gap.level === "blocks");
@@ -760,10 +763,13 @@ export class OutgoingHomeMove {
       this.host.leaveBehind?.(movedHome.deviceId, running.leave);
       if (typeof running.secrets === "object")
         running.secrets.sealed = await (
-          this.host.moveSecrets?.seal(running.move, {
-            label: ownName.slice(0, 160),
-            paired: movedHome.deviceId,
-          }) ?? Promise.resolve(false)
+          this.host.moveSecrets?.seal(
+            running.move,
+            // A computer left without Can control answers no approval (`MoveLeave`).
+            running.leave.control
+              ? { label: ownName.slice(0, 160), paired: movedHome.deviceId }
+              : undefined,
+          ) ?? Promise.resolve(false)
         ).catch(() => false);
       await this.sendRecord(running, list, true);
       const head: HomeMoveManifestHead = {

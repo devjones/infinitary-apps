@@ -136,6 +136,8 @@ export function phoneTakeOverControls(home: PhoneTakeOverHome) {
       own: async () => ({ deviceId, name }),
       homeNumber: () => 1,
       inReach: () => homeAnswers,
+      // No first mate of its own answers on this stand-in computer.
+      firstMateHere: async () => false,
       filesOf: (move) => join(workDir, "moves", move, "files"),
       // The stand-in first mate: the test home answers again at its own key, as the next home.
       arrive: async (order) => {

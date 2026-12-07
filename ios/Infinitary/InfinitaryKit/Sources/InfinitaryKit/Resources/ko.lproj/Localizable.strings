@@ -4161,9 +4161,11 @@
 "settingsDevicesAbilityFixedNoOtherComputer" = "아직 일등항해사를 실행할 수 있는 다른 컴퓨터가 없어요.";
 "settingsDevicesAbilityFixedOwnFirstMate" = "자체 일등항해사를 실행하거나 다른 일등항해사의 작업을 맡으므로 이 일등항해사는 조작만 해요.";
 "settingsDevicesAbilityFixedPhone" = "휴대폰은 조작만 해요.";
+"settingsDevicesAbilityFixedRemoving" = "제거 중이라 일등항해사가 그곳으로 옮기거나 그곳에 사본을 두지 않아요.";
 "settingsDevicesAbilityFixedRunnerWork" = "일등항해사를 실행하는 컴퓨터는 항상 작업을 맡아요.";
 "settingsDevicesAbilityFixedRunsFirstMate" = "일등항해사를 실행하므로 항상 조작할 수 있어요.";
 "settingsDevicesAbilityFixedSameComputer" = "일등항해사 컴퓨터의 두 번째 Infinitary예요. 작업은 그 컴퓨터가 이미 맡고 있어요.";
+"settingsDevicesAbilityFixedSettling" = "업데이트가 끝나거나 다시 연락이 닿을 때까지 기다리세요.";
 "settingsDevicesAbilityKeepOn" = "켠 채로 두기";
 "settingsDevicesAbilityRun" = "일등항해사를 실행할 수 있음";
 "settingsDevicesAbilityRunHereLine" = "일등항해사의 기록을 갖고 있어요.";
@@ -4256,6 +4258,7 @@
 "settingsDevicesJoinedYesterday" = "어제 %1$@";
 "settingsDevicesKeepFailed" = "이 기기를 유지할 수 없어요.";
 "settingsDevicesKeepIt" = "유지";
+"settingsDevicesKeepsCopyOnly" = "사본만 둠";
 "settingsDevicesLabel" = "내 기기";
 "settingsDevicesLastAbilityAsk" = "%1$@ 컴퓨터에 할 일이 남지 않아요. 제거할까요?";
 "settingsDevicesLeaveAndAdd" = "나가고 추가";
@@ -5532,6 +5535,7 @@
 "settingsTakeOverCopy" = "%2$@의 사본은 %3$@ 기준이에요. %1$@이 마지막으로 알려 준 내용이에요.";
 "settingsTakeOverCopyNone" = "%1$@에는 아직 완전한 사본이 없었어요.";
 "settingsTakeOverFailed" = "이 컴퓨터가 이어받지 못했어요. 다시 시도하세요.";
+"settingsTakeOverFirstMateHere" = "이 컴퓨터에서 이미 자체 일등항해사가 실행 중이라 아무것도 이어받지 않았어요. 먼저 여기서 Infinitary를 종료한 뒤 다시 이어받으세요.";
 "settingsTakeOverLabel" = "이어받기";
 "settingsTakeOverLost" = "%1$@에 연락이 닿지 않아요.";
 "settingsTakeOverNeverTold" = "%1$@이 이어받기에 필요한 내용을 이 컴퓨터에 알려 준 적이 없어요. 먼저 그곳의 Infinitary를 업데이트하세요.";

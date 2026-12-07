@@ -145,7 +145,10 @@ export function outgoingHomeMove(
     homeKey: () => services.devices.identity().pin,
     addMovedHome: (name, destinationId) => services.devices.addMovedHome(name, destinationId),
     removeMovedHome: (deviceId) => services.devices.removeMovedHome(deviceId),
-    leaveBehind: (deviceId, leave) => leaveBehind(userData, services.devices, deviceId, leave),
+    leaveBehind: (deviceId, leave) =>
+      leaveBehind(userData, services.devices, deviceId, leave, (line) =>
+        console.warn(`[home-move] ${line}`),
+      ),
     localTasks: async (to) => {
       const found: LocalTask[] = [];
       for (const record of services.tasks.listActive()) {

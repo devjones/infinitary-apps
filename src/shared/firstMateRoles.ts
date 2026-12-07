@@ -10,12 +10,12 @@ import { runsForAnotherFirstmate } from "./sshConnection";
  * live copy the first mate keeps there (`devices/standbys.json`), and Runs
  * your first mate, which is where the first mate runs now. Runs is on for
  * exactly one computer, and that computer has Can run and Can control on.
- * This file is the one rule both Settings, to know what a click does, and
- * the move, to know what the computer it leaves keeps, read.
+ * This file is the one rule Settings, to know what a click does, the move,
+ * to know what the computer it leaves keeps (`leaveBehind`), and a window's
+ * Take over (`ViewTakeOver.offer`) read.
  */
 
-export const firstMateRoleSchema = z.enum(["control", "work", "run", "runs"]);
-export type FirstMateRole = z.infer<typeof firstMateRoleSchema>;
+export type FirstMateRole = "control" | "work" | "run" | "runs";
 
 /** The four switches of one computer, as on or off. */
 export type RoleSwitches = Record<FirstMateRole, boolean>;
@@ -30,13 +30,6 @@ export type MoveLeave = z.infer<typeof moveLeaveSchema>;
 
 /** A move the captain started with Runs on another computer: the one it leaves keeps both. */
 export const KEEP_BOTH: MoveLeave = { control: true, run: true };
-
-/**
- * The computer the first mate runs on: every switch on. It controls and
- * takes work as part 1 fixed them, and it runs the first mate it would keep
- * a copy of, so Can run is on there too.
- */
-export const RUNNER_ROLES: RoleSwitches = { control: true, work: true, run: true, runs: true };
 
 /**
  * What one click on a switch does (design skill `components/devices/DevicesTab`,
@@ -82,6 +75,21 @@ export function switchStep(
  */
 export function leftBehind(leave: MoveLeave): RoleSwitches {
   return { control: leave.control, work: true, run: leave.run, runs: false };
+}
+
+/**
+ * Whether turning `role` off on a computer that does not run the first mate
+ * leaves it none of Can control, Can take work and Can run, which Settings
+ * asks to remove it instead (docs/devices.md, "What a computer can do"); the
+ * first mate's computer answers the same for the first two (`abilityChange`).
+ */
+export function lastSwitch(
+  roles: Pick<RoleSwitches, "control" | "work" | "run">,
+  role: FirstMateRole,
+): boolean {
+  if (role === "runs") return false;
+  const left = { ...roles, [role]: false };
+  return !left.control && !left.work && !left.run;
 }
 
 /**

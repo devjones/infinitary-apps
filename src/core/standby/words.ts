@@ -96,6 +96,9 @@ export const TAKE_OVER_WORDS = {
   homeNeverTold:
     "Your first mate's computer never told this one what taking over needs. Update Infinitary there first.",
   notJoined: "This computer does not run work for your first mate, so it cannot take over.",
+  get firstMateHere() {
+    return m.settingsTakeOverFirstMateHere();
+  },
   started: (name: string) => `Your first mate runs here now, from the copy of ${name}'s record.`,
   startedNewer: (name: string, other: string) =>
     `Your first mate runs here now, from the copy of ${name}'s record, brought up to date from ${other}'s newer copy first.`,

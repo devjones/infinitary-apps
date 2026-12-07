@@ -172,17 +172,20 @@ export type AbilityAnswer = z.infer<typeof abilityAnswerSchema>;
 /**
  * Whether turning `ability` to `on` is allowed for a device of `kind` whose
  * switches are `choice` now, and why not: the one rule both the first mate's
- * computer and the row read.
+ * computer and the row read. `keepsCopy`: its Can run your first mate is on,
+ * which also keeps it on the list (docs/devices.md, "Can run and Runs your
+ * first mate").
  */
 export function abilityChange(
   kind: Kind,
   choice: AbilityChoice,
   ability: DeviceAbility,
   on: boolean,
+  keepsCopy = false,
 ): AbilityRefusal | null {
   const has = ability === "control" ? kindHasControl(kind) : kindHasWork(kind);
   if (!has) return on ? "fixed" : null;
   if (on) return null;
   const left = abilitiesLeft(kind, { ...choice, [ability]: false });
-  return left.length === 0 ? "last" : null;
+  return left.length === 0 && !keepsCopy ? "last" : null;
 }

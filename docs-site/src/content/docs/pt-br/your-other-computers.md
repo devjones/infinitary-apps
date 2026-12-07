@@ -13,7 +13,7 @@ source:
   "#rename-a-computer":
     "b1feef273d5da84f"
   "#choose-what-a-computer-can-do":
-    "44f0eb840c890965"
+    "9998e7cf3fce411f"
   "#a-computer-that-runs-work":
     "356750b387362295"
   "#disk-space-on-a-computer-that-runs-work":
@@ -139,7 +139,7 @@ Cada computador da sua lista tem interruptores em **O que ele pode fazer**, na l
 Desative, e as janelas desse computador são cortadas na hora; ele continua na sua lista e continua executando trabalho.
 **Pode aceitar trabalho**: novas tarefas podem começar lá.
 Desative, e as tarefas que já estão lá terminam lá, nenhuma tarefa nova começa lá, e os projetos dele rodam no computador onde seu imediato mora.
-Desativar um interruptor pergunta antes, e desativar os dois interruptores de um computador pergunta se você quer removê-lo.
+Desativar um interruptor pergunta antes, e desativar o último que restar de **Pode controlar seu imediato**, **Pode aceitar trabalho** e **Pode executar seu imediato** (abaixo) pergunta se você quer remover o computador.
 Um interruptor que um computador não pode usar fica desativado e diz por quê: um celular só controla, por exemplo.
 Todo computador que você adiciona pode fazer as duas coisas até você mudar isso.
 

@@ -3,12 +3,12 @@ import { abilityChange } from "./deviceAbilities";
 import {
   type FirstMateRole,
   KEEP_BOTH,
+  lastSwitch,
   leftBehind,
   type MoveLeave,
   moveCandidates,
   offersTakeOver,
   type RoleSwitches,
-  RUNNER_ROLES,
   runFixedFor,
   switchStep,
 } from "./firstMateRoles";
@@ -34,6 +34,14 @@ type Computer = {
 type World = Computer[];
 
 const ROLES: readonly FirstMateRole[] = ["control", "work", "run", "runs"];
+
+/**
+ * The computer the first mate arrives on, as the window shows it: part 1
+ * fixes Can control and Can take work on there (`fixedFor`), and Can run
+ * reads "It holds your first mate's record". The check takes that as given;
+ * it does not drive a real arrival.
+ */
+const RUNNER_ROLES: RoleSwitches = { control: true, work: true, run: true, runs: true };
 
 function key(world: World): string {
   return JSON.stringify(world);
@@ -81,12 +89,15 @@ function next(
         if (step.kind === "turn") {
           if (step.role === "run") {
             if (on && runFixedFor(deviceOf(computer)) !== undefined) continue;
+            // Turning off the last one asks to remove the computer instead.
+            if (!on && lastSwitch(computer.roles, "run")) continue;
           } else if (
             abilityChange(
               computer.kind,
               { control: computer.roles.control, work: computer.roles.work },
               step.role,
               on,
+              computer.roles.run,
             ) !== null
           )
             continue;
@@ -186,6 +197,9 @@ function problem(world: World): string | null {
   const [one] = runners;
   if (!one?.roles.run) return `${one?.id} runs the first mate with Can run off`;
   if (!one.roles.control) return `${one.id} runs the first mate with Can control off`;
+  // A listed computer keeps at least one of Can control, Can take work and Can run.
+  const idle = world.find((each) => !each.roles.control && !each.roles.work && !each.roles.run);
+  if (idle) return `${idle.id} is listed with nothing left to do`;
   return null;
 }
 

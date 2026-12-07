@@ -97,6 +97,7 @@ describe("the window's Take over", () => {
       own: async () => ({ deviceId: "studio", name: "Mac Studio" }),
       homeNumber: () => 1,
       inReach: () => true,
+      firstMateHere: async () => false,
       arrive: async () => ({ addresses: [] }),
       filesOf: (move) => join(scratchDir("infinitary-view-take-over-files-"), move),
       started: () => {},

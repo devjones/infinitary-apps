@@ -13,7 +13,7 @@ source:
   "#rename-a-computer":
     "b1feef273d5da84f"
   "#choose-what-a-computer-can-do":
-    "44f0eb840c890965"
+    "9998e7cf3fce411f"
   "#a-computer-that-runs-work":
     "356750b387362295"
   "#disk-space-on-a-computer-that-runs-work":
@@ -139,7 +139,7 @@ Mỗi máy tính trong danh sách có các công tắc dưới **Máy này làm 
 Tắt nó, các cửa sổ của máy tính đó bị ngắt ngay; nó vẫn ở trong danh sách và vẫn chạy công việc.
 **Có thể nhận công việc**: các tác vụ mới có thể bắt đầu ở đó.
 Tắt nó, các tác vụ đã ở đó sẽ hoàn thành ở đó, không tác vụ mới nào bắt đầu ở đó, và các dự án của nó chạy trên máy tính nơi thuyền phó của bạn ở.
-Tắt một công tắc sẽ hỏi trước, và tắt cả hai công tắc của một máy tính sẽ hỏi có gỡ nó không.
+Tắt một công tắc sẽ hỏi trước, và tắt công tắc cuối cùng còn bật trong **Có thể điều khiển thuyền phó của bạn**, **Có thể nhận công việc** và **Có thể chạy thuyền phó của bạn** (bên dưới) sẽ hỏi có gỡ máy tính đó không.
 Một công tắc mà máy tính không dùng được sẽ tắt và nói lý do: chẳng hạn điện thoại chỉ điều khiển.
 Mọi máy tính bạn thêm đều làm được cả hai cho đến khi bạn đổi.
 

@@ -10,7 +10,7 @@ import {
   namesInWords,
   userDisplayName,
 } from "@shared/devices";
-import { type FirstMateRole, type MoveLeave, switchStep } from "@shared/firstMateRoles";
+import { type FirstMateRole, lastSwitch, type MoveLeave, switchStep } from "@shared/firstMateRoles";
 import * as m from "@shared/i18n/messages.generated";
 import type { StandbyView } from "@shared/standby";
 import { useEffect, useRef, useState } from "react";
@@ -23,11 +23,13 @@ import { StandbyLine } from "./Standby";
 const ORDER: readonly FirstMateRole[] = ["control", "work", "run", "runs"];
 
 /**
- * Why a switch cannot turn: a part the device lacks (`AbilityFixed`), or,
- * on the computer that runs the first mate, that no other computer could
- * run it, so it has nowhere to move to.
+ * Why a switch cannot turn: a part the device lacks (`AbilityFixed`); on
+ * the computer that runs the first mate, that no other computer could run
+ * it, so it has nowhere to move to; or, for Can run and Runs on another
+ * computer, that it is being removed or is settling, which the first mate
+ * never moves to or names a copy on (`FirstMateSwitches.held`).
  */
-type Fixed = AbilityFixed | "no-other-computer";
+type Fixed = AbilityFixed | "no-other-computer" | "removing" | "settling";
 type OneSwitch = { on: boolean; fixed?: Fixed | undefined };
 
 /** The row's first two switches for the first mate's own computer: Can take work is fixed on. */
@@ -56,6 +58,8 @@ export type FirstMateSwitches = {
   onMove: (deviceId: string, leave: MoveLeave) => void;
   /** Opens its Ready to take over list. */
   onReady?: () => void;
+  /** Being removed, when Can run and Runs read off, or settling as its row says: neither turns. */
+  held?: "removing" | "settling" | undefined;
 };
 
 /** `user` names another user on this computer by its macOS user, as its row's summary does. */
@@ -79,17 +83,23 @@ function fixedLine(fixed: Fixed, label: string, user: string | undefined): strin
       return m.settingsDevicesAbilityFixedRunnerWork();
     case "no-other-computer":
       return m.settingsDevicesAbilityFixedNoOtherComputer();
+    case "removing":
+      return m.settingsDevicesAbilityFixedRemoving();
+    case "settling":
+      return m.settingsDevicesAbilityFixedSettling();
   }
 }
 
 /**
- * What the row leads its summary with when one switch is turned off and the
- * other stays on (docs/devices.md, "What a computer can do"); nothing while
- * both are on or a switch is off only because the device lacks the part.
+ * What the row leads its summary with when only one of Can control, Can
+ * take work and Can run is on (docs/devices.md, "What a computer can do");
+ * nothing while more are on or a switch is off only because the device
+ * lacks the part. `keepsCopy`: Can run is on, a copy kept there.
  */
-export function abilitiesLead(abilities: Abilities | undefined): string | null {
+export function abilitiesLead(abilities: Abilities | undefined, keepsCopy: boolean): string | null {
   if (!abilities) return null;
   const { control, work } = abilities;
+  if (keepsCopy) return control.on || work.on ? null : m.settingsDevicesKeepsCopyOnly();
   if (control.on && !work.on && !work.fixed) return m.settingsDevicesControlsOnly();
   if (work.on && !control.on && !control.fixed) return m.settingsDevicesTakesWorkOnly();
   return null;
@@ -121,6 +131,7 @@ export function DeviceAbilities({
   onAskedFirst,
   onAskRemove,
   homeLabel,
+  keepsCopy = false,
 }: {
   /** Absent for the first mate's own computer. */
   device?: DeviceView;
@@ -134,6 +145,8 @@ export function DeviceAbilities({
   onAskRemove?: (deviceId: string) => void;
   /** How the first mate's own computer's row names it, for that row. */
   homeLabel?: string;
+  /** Can run is on there: a copy kept, as every window's list of copies says. */
+  keepsCopy?: boolean;
 }) {
   const firstMateName = useFirstMateName();
   // Only asked in that computer's own window is it the one in use now.
@@ -161,20 +174,23 @@ export function DeviceAbilities({
     work: abilities.work,
     ...(firstMate
       ? {
-          run: runsHere ? { on: true, fixed: nowhere } : firstMate.run,
+          run: runsHere
+            ? { on: true, fixed: nowhere }
+            : {
+                on: firstMate.run.on && firstMate.held !== "removing",
+                fixed: firstMate.held ?? firstMate.run.fixed,
+              },
           runs: runsHere
             ? { on: true, fixed: nowhere }
-            : { on: firstMate.runs, fixed: firstMate.run.fixed },
+            : { on: firstMate.runs, fixed: firstMate.held ?? firstMate.run.fixed },
         }
       : {}),
   };
   const roles = ORDER.filter((role) => shown[role] !== undefined);
 
-  const lastIf = (role: FirstMateRole): boolean => {
-    if (role !== "control" && role !== "work") return false;
-    const other = role === "control" ? abilities.work : abilities.control;
-    return !other.on;
-  };
+  const lastIf = (role: FirstMateRole): boolean =>
+    !runsHere &&
+    lastSwitch({ control: abilities.control.on, work: abilities.work.on, run: keepsCopy }, role);
 
   // Opened once per arrival, which is then spent; a later list read keeps the question as it is.
   // biome-ignore lint/correctness/useExhaustiveDependencies: the arrival alone opens it.

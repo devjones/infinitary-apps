@@ -102,7 +102,7 @@ Each computer on your list has switches under **What it can do** on its row in S
 Turn it off, and that computer's windows are cut at once; it stays on your list and keeps running work.
 **Can take work**: new tasks can start there.
 Turn it off, and the tasks already there finish there, no new task starts there, and its projects run on the computer where your first mate lives.
-Turning a switch off asks first, and turning off both of a computer's switches asks to remove it instead.
+Turning a switch off asks first, and turning off the last of **Can control your first mate**, **Can take work** and **Can run your first mate** (below) asks to remove the computer instead.
 A switch a computer cannot use stays off and says why: a phone only controls, for one.
 Every computer you add can do both until you change it.
 

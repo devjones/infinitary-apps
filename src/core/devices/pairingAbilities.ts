@@ -137,9 +137,10 @@ export class PairingAbilities {
     kind: DeviceKind,
     ability: DeviceAbility,
     on: boolean,
+    keepsCopy = false,
   ): "changed" | "unchanged" | AbilityRefusal {
     const choice = this.choice(id, kind);
-    const refused = abilityChange(kind, choice, ability, on);
+    const refused = abilityChange(kind, choice, ability, on, keepsCopy);
     if (refused) return refused;
     if (choice[ability] === on) return "unchanged";
     this.keep(id, kind, { ...choice, [ability]: on });

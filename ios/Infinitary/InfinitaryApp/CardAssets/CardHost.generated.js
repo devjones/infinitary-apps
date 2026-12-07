@@ -111195,6 +111195,35 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `A phone only controls.`;
   }
+  function settingsDevicesAbilityFixedRemoving() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تجري إزالته، لذا لا ينتقل نائب القبطان إليه ولا يحتفظ بنسخة عليه.`;
+      case "de":
+        return `Er wird entfernt, deshalb zieht dein erster Offizier nie dorthin und hält dort keine Kopie.`;
+      case "es":
+        return `Se está quitando, así que tu primer oficial nunca se mueve ahí ni guarda una copia ahí.`;
+      case "fr":
+        return `Il est en cours de retrait, donc votre second n’y déménage jamais et n’y garde pas de copie.`;
+      case "ja":
+        return `削除中のため、一等航海士がそこへ移ったり、そこにコピーを置いたりすることはありません。`;
+      case "ko":
+        return `제거 중이라 일등항해사가 그곳으로 옮기거나 그곳에 사본을 두지 않아요.`;
+      case "pt-BR":
+        return `Ele está sendo removido, então seu imediato nunca vai para lá nem mantém uma cópia lá.`;
+      case "vi":
+        return `Máy này đang bị gỡ bỏ, nên thuyền phó không bao giờ chuyển sang đó hay giữ bản sao ở đó.`;
+      case "zh-Hans":
+        return `它正在被移除，所以你的大副不会搬到那里，也不会在那里保留副本。`;
+      case "zh-Hant":
+        return `它正在被移除，所以你的大副不會搬到那裡，也不會在那裡保留副本。`;
+      case "en-XA":
+        return `[Îţ îš ƀéîñĝ ŕéɱöṽéð, šö ýöûŕ ƒîŕšţ ɱáţé ñéṽéŕ ɱöṽéš ţĥéŕé öŕ ķééþš á çöþý ţĥéŕé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮It is being removed, so your first mate never moves there or keeps a copy there.‬`;
+    }
+    return `It is being removed, so your first mate never moves there or keeps a copy there.`;
+  }
   function settingsDevicesAbilityFixedRunnerWork() {
     switch (currentLanguage()) {
       case "ar":
@@ -111287,6 +111316,35 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮It is a second Infinitary on the first mate's computer, which already takes the work.‬`;
     }
     return `It is a second Infinitary on the first mate's computer, which already takes the work.`;
+  }
+  function settingsDevicesAbilityFixedSettling() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `انتظر حتى ينتهي تحديثه أو يُوصَل إليه من جديد.`;
+      case "de":
+        return `Warte, bis seine Aktualisierung fertig ist oder er wieder erreicht wird.`;
+      case "es":
+        return `Espera a que termine de actualizarse o a que se vuelva a alcanzar.`;
+      case "fr":
+        return `Attendez qu’il ait fini sa mise à jour ou qu’il soit de nouveau joint.`;
+      case "ja":
+        return `更新が終わるか、再び連絡がつくまでお待ちください。`;
+      case "ko":
+        return `업데이트가 끝나거나 다시 연락이 닿을 때까지 기다리세요.`;
+      case "pt-BR":
+        return `Espere até ele terminar de atualizar ou ser alcançado de novo.`;
+      case "vi":
+        return `Hãy chờ đến khi máy này cập nhật xong hoặc kết nối lại được.`;
+      case "zh-Hans":
+        return `请等它更新完成或重新联系上。`;
+      case "zh-Hant":
+        return `請等它更新完成或重新連絡上。`;
+      case "en-XA":
+        return `[Ŵáîţ ûñţîļ îţ ƒîñîšĥéš ûþðáţîñĝ öŕ ƀéîñĝ ŕéáçĥéð áĝáîñ. ~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Wait until it finishes updating or being reached again.‬`;
+    }
+    return `Wait until it finishes updating or being reached again.`;
   }
   function settingsDevicesAbilityKeepOn() {
     switch (currentLanguage()) {
@@ -114377,6 +114435,35 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Keep it‬`;
     }
     return `Keep it`;
+  }
+  function settingsDevicesKeepsCopyOnly() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يحتفظ بنسخة فقط`;
+      case "de":
+        return `Hält nur eine Kopie`;
+      case "es":
+        return `Solo guarda una copia`;
+      case "fr":
+        return `Garde une copie seulement`;
+      case "ja":
+        return `コピーの保持のみ`;
+      case "ko":
+        return `사본만 둠`;
+      case "pt-BR":
+        return `Só mantém uma cópia`;
+      case "vi":
+        return `Chỉ giữ bản sao`;
+      case "zh-Hans":
+        return `只保留副本`;
+      case "zh-Hant":
+        return `只保留副本`;
+      case "en-XA":
+        return `[Ķééþš á çöþý öñļý ~~~~~~]`;
+      case "ar-XB":
+        return `‮Keeps a copy only‬`;
+    }
+    return `Keeps a copy only`;
   }
   function settingsDevicesLabel() {
     switch (currentLanguage()) {
@@ -157823,6 +157910,35 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `This computer could not take over. Try again.`;
   }
+  function settingsTakeOverFirstMateHere() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يعمل على هذا الحاسوب نائب قبطان خاص به بالفعل، لذا لم يُتولَّ شيء. أغلق Infinitary هنا أولًا، ثم تولَّ مرة أخرى.`;
+      case "de":
+        return `Auf diesem Computer läuft schon ein eigener erster Offizier, deshalb wird nichts übernommen. Beende Infinitary hier zuerst und übernimm dann noch einmal.`;
+      case "es":
+        return `En esta computadora ya se ejecuta un primer oficial propio, así que no se toma el relevo. Cierra Infinitary aquí primero y luego vuelve a tomar el relevo.`;
+      case "fr":
+        return `Un second qui lui est propre tourne déjà sur cet ordinateur, donc rien n’est repris. Quittez d’abord Infinitary ici, puis reprenez le relais.`;
+      case "ja":
+        return `このコンピューターではすでに独自の一等航海士が実行されているため、何も引き継がれません。先にここで Infinitary を終了してから、もう一度引き継いでください。`;
+      case "ko":
+        return `이 컴퓨터에서 이미 자체 일등항해사가 실행 중이라 아무것도 이어받지 않았어요. 먼저 여기서 Infinitary를 종료한 뒤 다시 이어받으세요.`;
+      case "pt-BR":
+        return `Um imediato próprio já está em execução neste computador, então nada foi assumido. Feche o Infinitary aqui primeiro e depois assuma de novo.`;
+      case "vi":
+        return `Máy tính này đã chạy một thuyền phó riêng, nên không tiếp quản gì cả. Hãy thoát Infinitary tại đây trước, rồi tiếp quản lại.`;
+      case "zh-Hans":
+        return `这台电脑上已经运行着它自己的大副，所以没有接手任何内容。请先在这里退出 Infinitary，然后再接手。`;
+      case "zh-Hant":
+        return `這台電腦上已經執行著它自己的大副，所以沒有接手任何內容。請先在這裡結束 Infinitary，然後再接手。`;
+      case "en-XA":
+        return `[Å ƒîŕšţ ɱáţé öƒ îţš öŵñ áļŕéáðý ŕûñš öñ ţĥîš çöɱþûţéŕ, šö ñöţĥîñĝ îš ţáķéñ öṽéŕ. Ǫûîţ Îñƒîñîţáŕý ĥéŕé ƒîŕšţ, ţĥéñ ţáķé öṽéŕ áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮A first mate of its own already runs on this computer, so nothing is taken over. Quit Infinitary here first, then take over again.‬`;
+    }
+    return `A first mate of its own already runs on this computer, so nothing is taken over. Quit Infinitary here first, then take over again.`;
+  }
   function settingsTakeOverLabel() {
     switch (currentLanguage()) {
       case "ar":
@@ -190556,9 +190672,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsDevicesAbilityFixedNoOtherComputer,
     settingsDevicesAbilityFixedOwnFirstMate,
     settingsDevicesAbilityFixedPhone,
+    settingsDevicesAbilityFixedRemoving,
     settingsDevicesAbilityFixedRunnerWork,
     settingsDevicesAbilityFixedRunsFirstMate,
     settingsDevicesAbilityFixedSameComputer,
+    settingsDevicesAbilityFixedSettling,
     settingsDevicesAbilityKeepOn,
     settingsDevicesAbilityRun,
     settingsDevicesAbilityRunHereLine,
@@ -190653,6 +190771,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsDevicesJoinedYesterday,
     settingsDevicesKeepFailed,
     settingsDevicesKeepIt,
+    settingsDevicesKeepsCopyOnly,
     settingsDevicesLabel,
     settingsDevicesLastAbilityAsk,
     settingsDevicesLeaveAndAdd,
@@ -191959,6 +192078,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsTakeOverCopy,
     settingsTakeOverCopyNone,
     settingsTakeOverFailed,
+    settingsTakeOverFirstMateHere,
     settingsTakeOverLabel,
     settingsTakeOverLost,
     settingsTakeOverNeverTold,
@@ -195920,9 +196040,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsDevicesAbilityFixedNoOtherComputer": [],
     "settingsDevicesAbilityFixedOwnFirstMate": [],
     "settingsDevicesAbilityFixedPhone": [],
+    "settingsDevicesAbilityFixedRemoving": [],
     "settingsDevicesAbilityFixedRunnerWork": [],
     "settingsDevicesAbilityFixedRunsFirstMate": [],
     "settingsDevicesAbilityFixedSameComputer": [],
+    "settingsDevicesAbilityFixedSettling": [],
     "settingsDevicesAbilityKeepOn": [],
     "settingsDevicesAbilityRun": [],
     "settingsDevicesAbilityRunHereLine": [],
@@ -196017,6 +196139,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsDevicesJoinedYesterday": ["time"],
     "settingsDevicesKeepFailed": [],
     "settingsDevicesKeepIt": [],
+    "settingsDevicesKeepsCopyOnly": [],
     "settingsDevicesLabel": [],
     "settingsDevicesLastAbilityAsk": ["device"],
     "settingsDevicesLeaveAndAdd": [],
@@ -197323,6 +197446,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsTakeOverCopy": ["home", "name", "when"],
     "settingsTakeOverCopyNone": ["name"],
     "settingsTakeOverFailed": [],
+    "settingsTakeOverFirstMateHere": [],
     "settingsTakeOverLabel": [],
     "settingsTakeOverLost": ["name"],
     "settingsTakeOverNeverTold": ["name"],

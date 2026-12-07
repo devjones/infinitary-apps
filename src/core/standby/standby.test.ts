@@ -816,6 +816,7 @@ describe("taking over from a copy", () => {
     await until(() => existsSync(join(copyOf(one), "devices", "names.json")), "the names kept");
 
     let homeAnswers = true;
+    let firstMateHere = false;
     const arrived: { move: string; homeNumber: number; manifestSha256: string }[] = [];
     const started: number[] = [];
     const filesDir = scratchDir("infinitary-standby-take-over-");
@@ -824,6 +825,7 @@ describe("taking over from a copy", () => {
       own: async () => ({ deviceId: "one", name: "Mac mini" }),
       homeNumber: () => 1,
       inReach: () => homeAnswers,
+      firstMateHere: async () => firstMateHere,
       filesOf: (move) => join(filesDir, move, "files"),
       arrive: async (order) => {
         arrived.push(order);
@@ -841,8 +843,26 @@ describe("taking over from a copy", () => {
     await until(() => readTakeOverAnswer(one.workDir)?.state === "refused", "refused");
     expect(arrived).toEqual([]);
 
-    // The home went quiet; the captain asks again.
+    // The home went quiet, but a first mate of its own answers here: taking
+    // over would start a second one (docs/devices.md, "Runs your first mate"
+    // is on for exactly one computer).
     homeAnswers = false;
+    firstMateHere = true;
+    const second = "3c2b1a0f-9e8d-4c7b-a6f5-e4d3c2b1a0f9";
+    writeTakeOverAsk(one.workDir, { version: 1, id: second, at: Date.now() });
+    await until(
+      () =>
+        readTakeOverAnswer(one.workDir)?.id === second &&
+        readTakeOverAnswer(one.workDir)?.state === "refused",
+      "refused for the first mate here",
+    );
+    expect(readTakeOverAnswer(one.workDir)?.text).toBe(
+      "A first mate of its own already runs on this computer, so nothing is taken over. Quit Infinitary here first, then take over again.",
+    );
+    expect(arrived).toEqual([]);
+
+    // That first mate quit; the captain asks again.
+    firstMateHere = false;
     const taking = "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d";
     writeTakeOverAsk(one.workDir, { version: 1, id: taking, at: Date.now() });
     await until(() => readTakeOverAnswer(one.workDir)?.state === "started", "started");
@@ -900,6 +920,7 @@ describe("taking over from a copy", () => {
       own: async () => ({ deviceId: "one", name: "Mac mini" }),
       homeNumber: () => 1,
       inReach: () => homeAnswers,
+      firstMateHere: async () => false,
       filesOf: (move) => join(filesDir, move, "files"),
       arrive: async (order) => {
         arrived.push(order.move);
@@ -1012,6 +1033,7 @@ describe("taking over from a copy", () => {
       own: async () => ({ deviceId: "one", name: "Mac mini" }),
       homeNumber: () => 1,
       inReach: () => false,
+      firstMateHere: async () => false,
       filesOf: (move) => join(filesDir, move, "files"),
       arrive: async () => ({ addresses: ["192.168.1.20:7443"] }),
       started: () => {},
@@ -1071,6 +1093,7 @@ describe("taking over from a copy", () => {
         homeNumber: () => 1,
         // The home is out of reach, and this computer keeps no copy: a fresh ask is refused.
         inReach: () => false,
+        firstMateHere: async () => false,
         filesOf: (move) => join(filesDir, move, "files"),
         arrive: async () => ({ addresses: [] }),
         recover: async (move) => {

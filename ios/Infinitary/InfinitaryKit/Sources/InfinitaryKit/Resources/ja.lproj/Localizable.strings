@@ -4161,9 +4161,11 @@
 "settingsDevicesAbilityFixedNoOtherComputer" = "一等航海士を実行できるほかのコンピューターはまだありません。";
 "settingsDevicesAbilityFixedOwnFirstMate" = "自分の一等航海士を実行しているか、別の一等航海士の作業を引き受けているため、こちらは操作だけを行います。";
 "settingsDevicesAbilityFixedPhone" = "スマートフォンは操作だけを行います。";
+"settingsDevicesAbilityFixedRemoving" = "削除中のため、一等航海士がそこへ移ったり、そこにコピーを置いたりすることはありません。";
 "settingsDevicesAbilityFixedRunnerWork" = "一等航海士を実行するコンピューターは常に作業を引き受けます。";
 "settingsDevicesAbilityFixedRunsFirstMate" = "一等航海士を実行しているため、常に操作できます。";
 "settingsDevicesAbilityFixedSameComputer" = "一等航海士のコンピューター上の2つ目の Infinitary です。作業はそのコンピューターがすでに引き受けています。";
+"settingsDevicesAbilityFixedSettling" = "更新が終わるか、再び連絡がつくまでお待ちください。";
 "settingsDevicesAbilityKeepOn" = "オンのままにする";
 "settingsDevicesAbilityRun" = "一等航海士を実行できる";
 "settingsDevicesAbilityRunHereLine" = "一等航海士の記録を持っています。";
@@ -4256,6 +4258,7 @@
 "settingsDevicesJoinedYesterday" = "昨日 %1$@";
 "settingsDevicesKeepFailed" = "このデバイスを残せませんでした。";
 "settingsDevicesKeepIt" = "残す";
+"settingsDevicesKeepsCopyOnly" = "コピーの保持のみ";
 "settingsDevicesLabel" = "あなたのデバイス";
 "settingsDevicesLastAbilityAsk" = "%1$@ にはできることがなくなります。削除しますか？";
 "settingsDevicesLeaveAndAdd" = "離脱して追加";
@@ -5530,6 +5533,7 @@
 "settingsTakeOverCopy" = "%2$@ のコピーは %3$@ 時点です (%1$@ が最後に伝えた内容)。";
 "settingsTakeOverCopyNone" = "%1$@ にはまだ完全なコピーがありませんでした。";
 "settingsTakeOverFailed" = "このコンピューターは引き継げませんでした。もう一度お試しください。";
+"settingsTakeOverFirstMateHere" = "このコンピューターではすでに独自の一等航海士が実行されているため、何も引き継がれません。先にここで Infinitary を終了してから、もう一度引き継いでください。";
 "settingsTakeOverLabel" = "引き継ぐ";
 "settingsTakeOverLost" = "%1$@ と連絡がつきません。";
 "settingsTakeOverNeverTold" = "%1$@ は引き継ぎに必要なことをこのコンピューターに伝えていません。先にそちらの Infinitary をアップデートしてください。";

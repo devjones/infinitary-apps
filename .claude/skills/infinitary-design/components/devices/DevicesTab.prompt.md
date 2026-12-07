@@ -131,11 +131,12 @@ Under the facts of every device's row, This computer's included, the micro label
   No new task starts there.", adding "New tasks for website and api start on Kun's MacBook Pro instead." when projects run there.
 - "Stop keeping a copy on Mac mini?
   It can no longer take over while MacBook Pro is out of reach.", for Can run on another computer.
-  Turning off the last of Can control and Can take work asks instead "Mac mini would have nothing left to do.
+  Turning off the last of Can control, Can take work and Can run your first mate asks instead "Mac mini would have nothing left to do.
   Remove it?" with a ghost "Keep it", focused, and a danger "Remove", which opens Remove's own question.
   Escape closes the question and gives focus back to its switch.
   A refusal stands under the switches in `--warn`, such as "What each computer may do cannot be read right now, so nothing changed."
-  A row with one switch turned off leads its summary with "Takes work only" or "Controls only"; a switch off only for a missing part leads with nothing.
+  A row with only one of those three on leads its summary with "Takes work only", "Controls only" or "Keeps a copy only"; a switch off only for a missing part leads with nothing.
+  Can run and Runs stay off and fixed on a row being removed, "It is being removed, so your first mate never moves there or keeps a copy there.", and fixed as they are while it settles, "Wait until it finishes updating or being reached again."
   A card from the first mate opens this tab on that row: one to turn a switch on turns it, and one to turn a switch off arrives with its question asked.
   Activity says each change, naming the window it was changed on when that was another computer's: "Mac mini can no longer control your first mate.
   Changed on MacBook Air.", "Mac mini takes no new work.", "Mac mini can take work again."

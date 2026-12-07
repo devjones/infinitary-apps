@@ -4161,9 +4161,11 @@
 "settingsDevicesAbilityFixedNoOtherComputer" = "Todavía ninguna otra computadora podría ejecutar a tu primer oficial.";
 "settingsDevicesAbilityFixedOwnFirstMate" = "Tiene su propio primer oficial o acepta trabajo para otro, así que solo controla este.";
 "settingsDevicesAbilityFixedPhone" = "Un teléfono solo controla.";
+"settingsDevicesAbilityFixedRemoving" = "Se está quitando, así que tu primer oficial nunca se mueve ahí ni guarda una copia ahí.";
 "settingsDevicesAbilityFixedRunnerWork" = "La computadora que ejecuta a tu primer oficial siempre acepta trabajo.";
 "settingsDevicesAbilityFixedRunsFirstMate" = "Ejecuta a tu primer oficial, así que siempre lo controla.";
 "settingsDevicesAbilityFixedSameComputer" = "Es un segundo Infinitary en la computadora del primer oficial, que ya acepta el trabajo.";
+"settingsDevicesAbilityFixedSettling" = "Espera a que termine de actualizarse o a que se vuelva a alcanzar.";
 "settingsDevicesAbilityKeepOn" = "Mantener activado";
 "settingsDevicesAbilityRun" = "Puede ejecutar a tu primer oficial";
 "settingsDevicesAbilityRunHereLine" = "Tiene el registro de tu primer oficial.";
@@ -4256,6 +4258,7 @@
 "settingsDevicesJoinedYesterday" = "ayer %1$@";
 "settingsDevicesKeepFailed" = "No se pudo conservar este dispositivo.";
 "settingsDevicesKeepIt" = "Conservar";
+"settingsDevicesKeepsCopyOnly" = "Solo guarda una copia";
 "settingsDevicesLabel" = "Tus dispositivos";
 "settingsDevicesLastAbilityAsk" = "%1$@ se quedaría sin nada que hacer. ¿Quitarlo?";
 "settingsDevicesLeaveAndAdd" = "Salir y agregarla";
@@ -5530,6 +5533,7 @@
 "settingsTakeOverCopy" = "La copia de %2$@ es de %3$@, según lo último que dijo %1$@.";
 "settingsTakeOverCopyNone" = "%1$@ aún no tenía una copia completa.";
 "settingsTakeOverFailed" = "Esta computadora no pudo tomar el relevo. Inténtalo de nuevo.";
+"settingsTakeOverFirstMateHere" = "En esta computadora ya se ejecuta un primer oficial propio, así que no se toma el relevo. Cierra Infinitary aquí primero y luego vuelve a tomar el relevo.";
 "settingsTakeOverLabel" = "Tomar el relevo";
 "settingsTakeOverLost" = "%1$@ está fuera de alcance.";
 "settingsTakeOverNeverTold" = "%1$@ nunca le dijo a esta computadora lo que hace falta para tomar el relevo. Actualiza Infinitary allí primero.";

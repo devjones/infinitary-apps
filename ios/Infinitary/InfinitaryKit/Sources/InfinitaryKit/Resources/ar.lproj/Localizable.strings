@@ -4161,9 +4161,11 @@
 "settingsDevicesAbilityFixedNoOtherComputer" = "لا يوجد بعد حاسوب آخر يمكنه تشغيل نائب القبطان.";
 "settingsDevicesAbilityFixedOwnFirstMate" = "يشغّل نائب قبطان خاصًا به أو يأخذ العمل لنائب قبطان آخر، لذا يتحكم في هذا فقط.";
 "settingsDevicesAbilityFixedPhone" = "الهاتف يتحكم فقط.";
+"settingsDevicesAbilityFixedRemoving" = "تجري إزالته، لذا لا ينتقل نائب القبطان إليه ولا يحتفظ بنسخة عليه.";
 "settingsDevicesAbilityFixedRunnerWork" = "الحاسوب الذي يشغّل نائب القبطان يأخذ العمل دائمًا.";
 "settingsDevicesAbilityFixedRunsFirstMate" = "يشغّل نائب القبطان، لذا يتحكم فيه دائمًا.";
 "settingsDevicesAbilityFixedSameComputer" = "إنه Infinitary ثانٍ على حاسوب نائب القبطان، الذي يأخذ العمل أصلًا.";
+"settingsDevicesAbilityFixedSettling" = "انتظر حتى ينتهي تحديثه أو يُوصَل إليه من جديد.";
 "settingsDevicesAbilityKeepOn" = "إبقاؤه مفعّلًا";
 "settingsDevicesAbilityRun" = "يمكنه تشغيل نائب القبطان";
 "settingsDevicesAbilityRunHereLine" = "يحمل سجل نائب القبطان.";
@@ -4256,6 +4258,7 @@
 "settingsDevicesJoinedYesterday" = "أمس %1$@";
 "settingsDevicesKeepFailed" = "تعذّر الإبقاء على هذا الجهاز.";
 "settingsDevicesKeepIt" = "الإبقاء عليه";
+"settingsDevicesKeepsCopyOnly" = "يحتفظ بنسخة فقط";
 "settingsDevicesLabel" = "أجهزتك";
 "settingsDevicesLastAbilityAsk" = "لن يبقى لـ %1$@ ما يفعله. إزالته؟";
 "settingsDevicesLeaveAndAdd" = "المغادرة والإضافة";
@@ -5530,6 +5533,7 @@
 "settingsTakeOverCopy" = "نسخة %2$@ تعود إلى %3$@، كما قال %1$@ آخر مرة.";
 "settingsTakeOverCopyNone" = "لم تكن لدى %1$@ نسخة كاملة بعد.";
 "settingsTakeOverFailed" = "تعذّر على هذا الحاسوب التولي. حاول مرة أخرى.";
+"settingsTakeOverFirstMateHere" = "يعمل على هذا الحاسوب نائب قبطان خاص به بالفعل، لذا لم يُتولَّ شيء. أغلق Infinitary هنا أولًا، ثم تولَّ مرة أخرى.";
 "settingsTakeOverLabel" = "التولي";
 "settingsTakeOverLost" = "%1$@ خارج المتناول.";
 "settingsTakeOverNeverTold" = "لم يخبر %1$@ هذا الحاسوب قط بما يحتاجه التولي. حدّث Infinitary هناك أولًا.";

@@ -13,7 +13,7 @@ source:
   "#rename-a-computer":
     "b1feef273d5da84f"
   "#choose-what-a-computer-can-do":
-    "44f0eb840c890965"
+    "9998e7cf3fce411f"
   "#a-computer-that-runs-work":
     "356750b387362295"
   "#disk-space-on-a-computer-that-runs-work":
@@ -139,7 +139,7 @@ Chaque ordinateur de votre liste a des interrupteurs sous **Ce qu’il peut fair
 Désactivez-le, et les fenêtres de cet ordinateur sont coupées aussitôt ; il reste dans votre liste et continue à exécuter du travail.
 **Peut prendre du travail** : de nouvelles tâches peuvent y démarrer.
 Désactivez-le, et les tâches déjà là-bas s'y terminent, aucune nouvelle tâche n'y démarre, et ses projets s'exécutent sur l'ordinateur où vit votre second.
-Désactiver un interrupteur demande d'abord, et désactiver les deux interrupteurs d'un ordinateur demande plutôt de le retirer.
+Désactiver un interrupteur demande d'abord, et désactiver le dernier de **Peut contrôler votre second**, **Peut prendre du travail** et **Peut faire tourner votre second** (plus bas) demande plutôt de retirer l'ordinateur.
 Un interrupteur qu'un ordinateur ne peut pas utiliser reste désactivé et dit pourquoi : un téléphone ne fait que contrôler, par exemple.
 Chaque ordinateur que vous ajoutez peut faire les deux jusqu'à ce que vous changiez cela.
 

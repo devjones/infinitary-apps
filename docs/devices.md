@@ -1207,6 +1207,7 @@ The same confirmation at Move now covers them, and its reason says the approving
 When the old home seals the values (`sealSecretsForMove`), it seals beside them every device that approves there now, at the generation it holds, and the old computer itself.
 The old computer is one because, from then on, it is a window of the new home: it approves with its own approval key, the one its window makes when asked (`MacApprover`, `src/main/view/macApprover.ts`), made at the seal when it keeps none, under its own name and its window's device id there.
 It is one only where it can keep that key, a Mac (`nativeApprover`); elsewhere the other devices go alone.
+It is none when the captain turned its Can control off to start the move, since it then answers no request (`MoveLeave`); the Ready list then names only the other devices.
 The list goes in the sealed file's `approvers` field, apart from the recovery archive, sealed with AES-256-GCM under a key derived with HKDF-SHA256 from the archive's own key and bound to that exact archive; it names the move's lock, the one the captain confirmed (`sealApprovers`, `src/core/secrets/carriedApprovers.ts`).
 The new home opens it only after its own lock opened the archive, and starts its fresh generation of Secrets with those devices only when the list names that very lock; saved choices never cross.
 A copy that takes over from the same file opens the archive with its own lock, and its Secrets start with no approving device, as a restore does.
@@ -1270,7 +1271,8 @@ It says when its copy is from, whether that computer said it went to sleep or th
 Only the captain's click, confirmed with Touch ID or the password on a Mac, or with Windows Hello or the Windows password where Hello is off on a Windows PC, starts it: nothing takes over by itself, and no timer decides.
 The window writes the ask in its work folder (`take-over-ask.json`), and that computer's own work answers it (`TakeOverHere`, `src/core/standby/takeOver.ts`).
 Each side hears the other through a watch on that folder and also reads the file again every second, because the system's watch may miss a change.
-The work refuses while the home answers it, with no whole copy, before the home told it what taking over needs, or before it joined.
+The window offers it as `offersTakeOver` says (`ViewTakeOver.offer`).
+The work refuses while the home answers it, with no whole copy, before the home told it what taking over needs, before it joined, or while a first mate of its own answers on that computer, as a move there would.
 
 ### What taking over needs
 
@@ -2006,10 +2008,12 @@ The tab after Usage, built to the agreed design in the design skill's `component
   (with "It also stops approving secret uses." for a Mac, and "You are using it now." while that computer's window is connected), or "Stop giving Mac mini work?
   Tasks already there finish there.
   No new task starts there." with "New tasks for website start on Kun's MacBook Pro instead." when projects run there.
-  Turning the last one off asks "Mac mini would have nothing left to do.
+  Turning off the last of Can control, Can take work and Can run your first mate asks "Mac mini would have nothing left to do.
   Remove it?" with Keep it and Remove, which opens Remove's own question.
   Escape closes a question and gives focus back to its switch.
-  A device with one switch turned off leads its summary with "Takes work only" or "Controls only".
+  The first mate's computer answers the same: a computer that keeps a copy keeps its place on the list with both other switches off (`abilityChange`, which reads `devices/standbys.json`).
+  A device with only one of the three on leads its summary with "Takes work only", "Controls only" or "Keeps a copy only".
+  Can run and Runs stay off and fixed on a computer being removed ("It is being removed, so your first mate never moves there or keeps a copy there."), and fixed as they are while it settles ("Wait until it finishes updating or being reached again.").
   A switch the first mate's card opens arrives with its question already asked.
 - **Remove** asks once in place, with Keep it focused, so Enter never removes: "Remove MacBook Air?
   It is cut off at once." over "To come back, it needs a new link." for a Mac that controls this first mate; "Remove Mac mini?
