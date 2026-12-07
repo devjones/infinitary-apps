@@ -4239,6 +4239,7 @@
 "settingsDevicesControlsOnly" = "操作のみ";
 "settingsDevicesCopied" = "コピーしました";
 "settingsDevicesCopyCommandFailed" = "コマンドをコピーできませんでした。選択して自分でコピーしてください。";
+"settingsDevicesCopyLastSwitch" = "%1$@ にはできることがなくなるため、コピーはそのまま残ります。代わりに削除してください。";
 "settingsDevicesCopyLinkFailed" = "リンクをコピーできませんでした。選択して自分でコピーしてください。";
 "settingsDevicesDone" = "完了";
 "settingsDevicesExpiredCommand" = "どのコンピューターにも使われないまま、コマンドの期限が切れました。";

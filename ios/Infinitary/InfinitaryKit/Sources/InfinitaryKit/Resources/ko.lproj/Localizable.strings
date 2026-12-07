@@ -4239,6 +4239,7 @@
 "settingsDevicesControlsOnly" = "조작만 함";
 "settingsDevicesCopied" = "복사됨";
 "settingsDevicesCopyCommandFailed" = "명령을 복사할 수 없어요. 명령을 선택해 직접 복사하세요.";
+"settingsDevicesCopyLastSwitch" = "%1$@ 컴퓨터에 할 일이 남지 않아서 사본을 그대로 둬요. 대신 제거하세요.";
 "settingsDevicesCopyLinkFailed" = "링크를 복사할 수 없어요. 링크를 선택해 직접 복사하세요.";
 "settingsDevicesDone" = "완료";
 "settingsDevicesExpiredCommand" = "어떤 컴퓨터도 사용하기 전에 명령이 만료됐어요.";

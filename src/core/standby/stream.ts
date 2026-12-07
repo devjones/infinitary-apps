@@ -310,7 +310,7 @@ export class StandbyStream {
     this.emit();
   }
 
-  /** The captain's Keep a copy here, or Stop keeping a copy. */
+  /** A computer's Can run your first mate turned on or off, or Stop keeping a copy in its Ready to take over list. */
   name(deviceId: string, on: boolean): void {
     const standbys = this.read();
     const has = standbys.standbys.some((each) => each.deviceId === deviceId);

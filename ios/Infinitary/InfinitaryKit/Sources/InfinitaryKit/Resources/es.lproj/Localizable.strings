@@ -4239,6 +4239,7 @@
 "settingsDevicesControlsOnly" = "Solo controla";
 "settingsDevicesCopied" = "Copiado";
 "settingsDevicesCopyCommandFailed" = "No se pudo copiar el comando. Selecciónalo y cópialo tú.";
+"settingsDevicesCopyLastSwitch" = "%1$@ se quedaría sin nada que hacer, así que conserva su copia. Quítalo en su lugar.";
 "settingsDevicesCopyLinkFailed" = "No se pudo copiar el enlace. Selecciónalo y cópialo tú.";
 "settingsDevicesDone" = "Hecho";
 "settingsDevicesExpiredCommand" = "El comando caducó antes de que alguna computadora lo usara.";

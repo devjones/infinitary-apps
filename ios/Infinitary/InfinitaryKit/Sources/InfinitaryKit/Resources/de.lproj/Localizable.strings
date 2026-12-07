@@ -4239,6 +4239,7 @@
 "settingsDevicesControlsOnly" = "Steuert nur";
 "settingsDevicesCopied" = "Kopiert";
 "settingsDevicesCopyCommandFailed" = "Der Befehl konnte nicht kopiert werden. Markier ihn und kopier ihn selbst.";
+"settingsDevicesCopyLastSwitch" = "%1$@ hätte nichts mehr zu tun, deshalb behält er seine Kopie. Entferne ihn stattdessen.";
 "settingsDevicesCopyLinkFailed" = "Der Link konnte nicht kopiert werden. Markier ihn und kopier ihn selbst.";
 "settingsDevicesDone" = "Fertig";
 "settingsDevicesExpiredCommand" = "Der Befehl ist abgelaufen, bevor ein Computer ihn genutzt hat.";

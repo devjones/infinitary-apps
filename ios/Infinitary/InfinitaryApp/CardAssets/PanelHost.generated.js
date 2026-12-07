@@ -114077,6 +114077,36 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Could not copy the command. Select it and copy it yourself.`;
   }
+  function settingsDevicesCopyLastSwitch(input2) {
+    const device = input2.device;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لن يبقى لـ ${device} ما يفعله، لذا يحتفظ بنسخته. أزِله بدلًا من ذلك.`;
+      case "de":
+        return `${device} hätte nichts mehr zu tun, deshalb behält er seine Kopie. Entferne ihn stattdessen.`;
+      case "es":
+        return `${device} se quedaría sin nada que hacer, así que conserva su copia. Quítalo en su lugar.`;
+      case "fr":
+        return `${device} n’aurait plus rien à faire, donc il garde sa copie. Retirez-le plutôt.`;
+      case "ja":
+        return `${device} にはできることがなくなるため、コピーはそのまま残ります。代わりに削除してください。`;
+      case "ko":
+        return `${device} 컴퓨터에 할 일이 남지 않아서 사본을 그대로 둬요. 대신 제거하세요.`;
+      case "pt-BR":
+        return `${device} ficaria sem nada para fazer, então mantém sua cópia. Remova-o em vez disso.`;
+      case "vi":
+        return `${device} sẽ không còn việc gì để làm, nên vẫn giữ bản sao. Hãy gỡ bỏ nó thay vào đó.`;
+      case "zh-Hans":
+        return `${device} 将无事可做，所以会保留它的副本。请改为移除它。`;
+      case "zh-Hant":
+        return `${device} 將無事可做，所以會保留它的副本。請改為移除它。`;
+      case "en-XA":
+        return `[${device} ŵöûļð ĥáṽé ñöţĥîñĝ ļéƒţ ţö ðö, šö îţ ķééþš îţš çöþý. Ŕéɱöṽé îţ îñšţéáð. ~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${device}‮ would have nothing left to do, so it keeps its copy. Remove it instead.‬`;
+    }
+    return `${device} would have nothing left to do, so it keeps its copy. Remove it instead.`;
+  }
   function settingsDevicesCopyLinkFailed() {
     switch (currentLanguage()) {
       case "ar":
@@ -190989,6 +191019,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsDevicesControlsOnly,
     settingsDevicesCopied,
     settingsDevicesCopyCommandFailed,
+    settingsDevicesCopyLastSwitch,
     settingsDevicesCopyLinkFailed,
     settingsDevicesDone,
     settingsDevicesExpiredCommand,
@@ -196357,6 +196388,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsDevicesControlsOnly": [],
     "settingsDevicesCopied": [],
     "settingsDevicesCopyCommandFailed": [],
+    "settingsDevicesCopyLastSwitch": ["device"],
     "settingsDevicesCopyLinkFailed": [],
     "settingsDevicesDone": [],
     "settingsDevicesExpiredCommand": [],

@@ -1086,6 +1086,8 @@ It raises a card for each one not signed in there, once, and takes it down when 
 
 The captain can name any number of paired computers that run work to keep a live copy of the first mate's record.
 This is that computer's Can run your first mate (above, "What a computer can do"): only the captain's click turning it on in that computer's row in Settings -> Devices names one, and turning it off, or Stop keeping a copy in its Ready to take over list, unnames it (design skill `components/devices/DevicesTab`, "Keeping a copy").
+A copy that is its computer's last switch on, with Can control and Can take work both off, stays: the row asks to remove the computer instead, and Stop keeping a copy, the first mate's `copy-stop` or a panel's is refused with words that say to remove it (`standbyCopies`, `src/core/standby/wiring.ts`).
+The first mate's `device-ability` card leaves the same question to the row it opens, since the devices list it reads does not carry the copy.
 A move names the computer it leaves too, unless the captain turned Can run off there to start it (above, "Can run and Runs your first mate").
 The named computers are kept in `devices/standbys.json`, part of the record, so a move carries them; a computer no longer on the list keeps no copy, and the one the first mate runs on holds the record itself.
 A removed computer's copy goes with the rest of what Infinitary set up there (`cleanUp`, `docs/helper.md`, "Removed"), and a computer the first mate moves to drops its own copy once the first mate starts there; either way the home takes it off the list without asking it anything.

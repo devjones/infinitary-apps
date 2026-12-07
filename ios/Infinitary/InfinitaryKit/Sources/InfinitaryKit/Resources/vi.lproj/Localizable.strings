@@ -4239,6 +4239,7 @@
 "settingsDevicesControlsOnly" = "Chỉ điều khiển";
 "settingsDevicesCopied" = "Đã sao chép";
 "settingsDevicesCopyCommandFailed" = "Không thể sao chép lệnh. Hãy chọn và tự sao chép.";
+"settingsDevicesCopyLastSwitch" = "%1$@ sẽ không còn việc gì để làm, nên vẫn giữ bản sao. Hãy gỡ bỏ nó thay vào đó.";
 "settingsDevicesCopyLinkFailed" = "Không thể sao chép liên kết. Hãy chọn và tự sao chép.";
 "settingsDevicesDone" = "Xong";
 "settingsDevicesExpiredCommand" = "Lệnh đã hết hạn trước khi máy tính nào kịp dùng.";

@@ -4239,6 +4239,7 @@
 "settingsDevicesControlsOnly" = "يتحكم فقط";
 "settingsDevicesCopied" = "نُسخ";
 "settingsDevicesCopyCommandFailed" = "تعذّر نسخ الأمر. حدّده وانسخه بنفسك.";
+"settingsDevicesCopyLastSwitch" = "لن يبقى لـ %1$@ ما يفعله، لذا يحتفظ بنسخته. أزِله بدلًا من ذلك.";
 "settingsDevicesCopyLinkFailed" = "تعذّر نسخ الرابط. حدّده وانسخه بنفسك.";
 "settingsDevicesDone" = "تم";
 "settingsDevicesExpiredCommand" = "انتهت صلاحية الأمر قبل أن يستخدمه أي حاسوب.";

@@ -29,7 +29,7 @@ export const deviceAbilityLines = {
       on: z.boolean(),
     }),
     // i18n-exempt: served to the first mate, a model, never shown
-    line: `Offer to turn one of a computer's switches when the captain asks: ability control is Can control your first mate (Infinitary open there shows you and your cards, and approves secret uses), work is Can take work (new tasks may start there). app_change offers one card whose button opens that computer's row in Settings -> Devices; turning one off asks there first, and only the captain's click there changes it. A computer with control off keeps running its tasks; one with take work off finishes the tasks already there, and its projects run on ${HERE.this} after. A switch the computer lacks the part for, and its last switch on, cannot be turned off this way: removing it is device-remove. Name it by its id from app_state.`,
+    line: `Offer to turn one of a computer's switches when the captain asks: ability control is Can control your first mate (Infinitary open there shows you and your cards, and approves secret uses), work is Can take work (new tasks may start there). app_change offers one card whose button opens that computer's row in Settings -> Devices; turning one off asks there first, and only the captain's click there changes it. A computer with control off keeps running its tasks; one with take work off finishes the tasks already there, and its projects run on ${HERE.this} after. A switch the computer lacks the part for cannot be turned this way. When it is the computer's last switch on, counting a copy it keeps, the row asks there to remove the computer instead. Name it by its id from app_state.`,
     toRequest: (v) => [v.deviceId, v.ability, v.on],
     readValue: (c) => ({
       devices: (c as DeviceView[]).map(({ id, kind, name, abilities }) => ({
@@ -58,12 +58,9 @@ export const deviceAbilityLines = {
         );
       // i18n-exempt: tool answer served to the first mate, never shown to a person
       if (one.on === on) throw new Error(`That switch is already ${on ? "on" : "off"}.`);
-      const other = device.abilities?.[ability === "control" ? "work" : "control"];
-      if (!on && !other?.on)
-        throw new Error(
-          // i18n-exempt: tool answer served to the first mate, never shown to a person
-          "That is its last switch on. To stop it doing anything, offer device-remove.",
-        );
+      // Whether this is the computer's last switch on also counts a copy it keeps, which the
+      // devices list does not carry: the row's question the card opens decides it
+      // (lastSwitch in firstMateRoles.ts).
       const label = deviceWords.label(device);
       const title =
         ability === "control"

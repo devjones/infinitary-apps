@@ -503,6 +503,7 @@
   "settingsDevicesControlsOnly": "Só controla",
   "settingsDevicesCopied": "Copiado",
   "settingsDevicesCopyCommandFailed": "Não foi possível copiar o comando. Selecione e copie você mesmo.",
+  "settingsDevicesCopyLastSwitch": "{device} ficaria sem nada para fazer, então mantém sua cópia. Remova-o em vez disso.",
   "settingsDevicesCopyLinkFailed": "Não foi possível copiar o link. Selecione e copie você mesmo.",
   "settingsDevicesDone": "Concluído",
   "settingsDevicesExpiredCommand": "O comando expirou antes de algum computador usá-lo.",

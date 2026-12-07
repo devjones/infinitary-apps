@@ -20,6 +20,7 @@ export const STANDBY_WORDS = {
     `It has no sign-in of its own for ${list(signIns)} yet: sign in there from its Ready to take over list.`,
   stopped: (name: string) =>
     `${name} can no longer run your first mate. Its copy is deleted there once it is in reach.`,
+  lastSwitch: (name: string) => m.settingsDevicesCopyLastSwitch({ device: name }),
   notKept: (name: string) => `${name} keeps no copy of your first mate's record.`,
   copying: (name: string) => `${name} is still taking its full copy of your first mate's record.`,
   catchingUp: (name: string, behind: number) =>

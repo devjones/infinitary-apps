@@ -3465,6 +3465,7 @@
   {"said":{"m":"settingsDevicesControlsOnly"},"words":"Controls only"},
   {"said":{"m":"settingsDevicesCopied"},"words":"Copied"},
   {"said":{"m":"settingsDevicesCopyCommandFailed"},"words":"Could not copy the command. Select it and copy it yourself."},
+  {"said":{"m":"settingsDevicesCopyLastSwitch","a":{"device":"‹device›"}},"words":"‹device› would have nothing left to do, so it keeps its copy. Remove it instead."},
   {"said":{"m":"settingsDevicesCopyLinkFailed"},"words":"Could not copy the link. Select it and copy it yourself."},
   {"said":{"m":"settingsDevicesDone"},"words":"Done"},
   {"said":{"m":"settingsDevicesExpiredCommand"},"words":"The command expired before any computer used it."},

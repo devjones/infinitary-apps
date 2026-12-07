@@ -496,6 +496,7 @@
   "settingsDevicesControlsOnly": "Controls only",
   "settingsDevicesCopied": "Copied",
   "settingsDevicesCopyCommandFailed": "Could not copy the command. Select it and copy it yourself.",
+  "settingsDevicesCopyLastSwitch": "{device} would have nothing left to do, so it keeps its copy. Remove it instead.",
   "settingsDevicesCopyLinkFailed": "Could not copy the link. Select it and copy it yourself.",
   "settingsDevicesDone": "Done",
   "settingsDevicesExpiredCommand": "The command expired before any computer used it.",

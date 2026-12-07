@@ -489,6 +489,7 @@
   "settingsDevicesControlsOnly": "只控制",
   "settingsDevicesCopied": "已複製",
   "settingsDevicesCopyCommandFailed": "無法複製指令。請選取後自行複製。",
+  "settingsDevicesCopyLastSwitch": "{device} 將無事可做，所以會保留它的副本。請改為移除它。",
   "settingsDevicesCopyLinkFailed": "無法複製連結。請選取後自行複製。",
   "settingsDevicesDone": "完成",
   "settingsDevicesExpiredCommand": "指令在任何電腦使用前就過期了。",
