@@ -3,7 +3,12 @@ import { EventEmitter } from "node:events";
 import { type FSWatcher, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { STANDBY_DIR } from "@core/standby/keeper";
-import { type FolderWatch, readTakeOverAsk, TakeOverHere } from "@core/standby/takeOver";
+import {
+  type FolderWatch,
+  readTakeOverAsk,
+  TakeOverHere,
+  writeHomeReach,
+} from "@core/standby/takeOver";
 import { TAKE_OVER_WORDS } from "@core/standby/words";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
@@ -115,6 +120,40 @@ describe("the window's Take over", () => {
       ok: false,
       text: TAKE_OVER_WORDS.homeInReach("MacBook Pro"),
     });
+  });
+});
+
+/**
+ * A computer whose Can control is off still takes over while the computer
+ * that runs the first mate is out of reach (#341's plan, part 3: "Take over
+ * stays where it is ... This holds also when that computer cannot
+ * control."). Its window is cut, so its own contact says nothing; it offers
+ * Take over only once its work says the home is out of its reach.
+ */
+describe("the window's Take over while Can control is off", () => {
+  it("offers Take over only once the work says the home is out of reach, and hears it change", async () => {
+    const workDir = keptCopy();
+    const changed = vi.fn();
+    const view = new ViewTakeOver({
+      workDir,
+      deviceId: "studio",
+      authentication: () => ({ available: async () => true, confirm: async () => true }),
+      started: () => {},
+      changed,
+      watch: missesEveryChange,
+      lookMs: 10,
+    });
+    views.push(view);
+    view.watchReach();
+    // The work has not said yet: a cut window cannot tell, so it offers nothing.
+    expect(view.offer("lost", true)).toBeUndefined();
+    writeHomeReach(workDir, true);
+    expect(view.offer("lost", true)).toBeUndefined();
+    writeHomeReach(workDir, false);
+    await vi.waitFor(() => expect(changed).toHaveBeenCalled());
+    expect(view.offer("lost", true)?.ready).toBe(true);
+    // A window that can control reads its own contact, as before.
+    expect(view.offer("in-reach")).toBeUndefined();
   });
 });
 

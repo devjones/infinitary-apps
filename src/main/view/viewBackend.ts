@@ -535,6 +535,7 @@ export class ViewBackend {
             changed: () => this.changed(),
           })
         : null;
+    this.taking?.watchReach();
     this.follows = new AppFollowsHome({
       updates: options.updates,
       homeVersion: () => this.homeAppVersion(),
@@ -824,7 +825,7 @@ export class ViewBackend {
         ? { signInReturn: { id: this.signInReturn.id, caught: this.signInReturn.caught } }
         : {}),
       ...(() => {
-        const takeOver = this.taking?.offer(state.contact);
+        const takeOver = this.taking?.offer(state.contact, state.controlOff === true);
         return takeOver ? { takeOver } : {};
       })(),
       ...(state.twoHomes ? { twoHomes: { name: state.twoHomes.name } } : {}),
@@ -845,7 +846,8 @@ export class ViewBackend {
         ok: false,
         text: viewTakeOverWords(this.options.platform ?? hostPlatform()).noOffer,
       };
-    return this.taking.takeOver(this.link.state().contact, this.homeName());
+    const state = this.link.state();
+    return this.taking.takeOver(state.contact, this.homeName(), state.controlOff === true);
   }
 
   async dispatch<C extends CoreInvokeChannel>(

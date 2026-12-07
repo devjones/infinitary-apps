@@ -95,6 +95,31 @@ export function writeTakeOverAsk(workDir: string, ask: TakeOverAsk): void {
 }
 
 /**
+ * Whether the first mate's computer answers this computer's work, as the
+ * work last saw it (docs/devices.md, "Taking over"): the window beside it
+ * reads it while that computer cut its window for Can control being off,
+ * since the window's own link then says nothing of whether the first mate's
+ * computer is in reach.
+ */
+export const HOME_REACH = "home-reach.json";
+const homeReachSchema = z.object({ version: z.literal(1), inReach: z.boolean() });
+
+export function writeHomeReach(workDir: string, inReach: boolean): void {
+  mkdirSync(workDir, { recursive: true, mode: 0o700 });
+  writePrivate(join(workDir, HOME_REACH), `${JSON.stringify({ version: 1, inReach })}\n`);
+}
+
+/** Null when the work never said, as one from before or one that never ran. */
+export function readHomeReach(workDir: string): boolean | null {
+  try {
+    return homeReachSchema.parse(JSON.parse(readFileSync(join(workDir, HOME_REACH), "utf8")))
+      .inReach;
+  } catch {
+    return null;
+  }
+}
+
+/**
  * What a phone hears Take over is based on here (docs/devices.md, "Taking
  * over from a phone"), as this computer's own window shows it: its copy,
  * the home as this computer hears it, every other copy as the home last
