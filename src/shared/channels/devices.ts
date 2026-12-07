@@ -914,11 +914,12 @@ export const deviceChannels = {
   },
   // Take over: a Mac that keeps a copy becomes the first mate's computer
   // while it is out of reach, once the person confirms it with Touch ID or
-  // the password (docs/devices.md, "Taking over").
+  // the password (docs/devices.md, "Taking over"). A kept first mate's id
+  // takes over from its row while the window shows another one.
   "inf:devices:take-over": {
     effect: "change",
     surface: "host",
-    request: z.tuple([]),
+    request: z.tuple([z.string().min(1).max(64).optional()]),
     response: z.strictObject({ ok: z.boolean(), text: z.string().min(1).max(600) }),
   },
 } as const satisfies Record<string, ChannelDeclaration>;

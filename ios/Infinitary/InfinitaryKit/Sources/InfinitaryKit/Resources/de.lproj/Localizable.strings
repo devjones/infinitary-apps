@@ -4511,6 +4511,7 @@
 "settingsFirstMatesSay" = "Das Fenster zeigt jeweils einen. Wechsle oben im Fenster oder hier.";
 "settingsFirstMatesSwitch" = "Wechseln";
 "settingsFirstMatesSwitchNamed" = "Zu %1$@ wechseln";
+"settingsFirstMatesTakeOverNamed" = "Von %1$@ übernehmen";
 "settingsFontApp" = "App-Schrift";
 "settingsFontAppDescription" = "Die Wörter des Fensters: seine Panels, Schaltflächen und Einstellungen.";
 "settingsFontCode" = "Code-Schrift";

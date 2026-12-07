@@ -178,6 +178,7 @@ A window opened beside a command keeps no links in the background, and neither d
 **Whether each answers.**
 Each kept first mate the window does not show reads Answers now while its link is in reach, Not answering from here once it is out of reach, and Checking while it dials (`Shell.reachOf`).
 One whose link it refused because this computer's Can control your first mate is off ("A computer that cannot control" below) reads Cannot control it with an idle dot until it lets the link in again, and the menu, its row in Settings → Devices and command search offer no way to show it.
+While its computer is out of reach, the one whose work runs here offers Take over on its row instead (below).
 The list and the menu follow each link's changes (the `inf:devices:first-mates` push).
 
 **Its own cards.**
@@ -198,7 +199,7 @@ A removal heard on any link, shown or in the background, forgets that first mate
 
 **Work.**
 Move, take over and copy stay with the top entry of a computer that hosts no first mate of its own, the only one whose work can run here (`runsWorkFor`), so an account runs work for at most one first mate.
-Another kept first mate's state offers no work notice and no Take over.
+Another kept first mate's state offers no work notice and no Take over; the top entry, while not shown, offers Take over only on its row, and only while it cut this computer's control (below, "A computer that cannot control").
 
 ## A Mac that runs work
 
@@ -230,6 +231,9 @@ It cannot control it.
 To control it from here, turn on Can control your first mate for this computer in Settings → Devices on MacBook Pro.", and the top line "MacBook Pro cannot be controlled from here" (`pillWords`, `topLine`).
 A cut window whose computer keeps a copy (its Can run your first mate is on) still offers Take over while the first mate's computer is out of reach, which control does not change (`docs/devices.md`, "Taking over").
 The window cannot ask the home, so it reads the reach its own work writes on each change (`home-reach.json`, `docs/helper.md`) and offers Take over only while that file says out of reach (`ViewTakeOver.offer`, `watchReach`); the section stands alone in the middle of the window, in place of the board (`ControlOffTakeOver`).
+While the window shows another kept first mate, that cut window never shows, so the first mate whose work runs here offers the same Take over on its row, without switching to it (`Shell.rowTakeOver`, `FirstMateRow.takeOver`).
+The switcher lists "Take over from MacBook Pro" under its row that cannot be picked, with the line saying why, and the keyboard reaches it; it opens that row in Settings → Devices with its question asked.
+The row there carries a Take over button beside the same line, asks in place as the section does, and takes over through that first mate's link in the background (`inf:devices:take-over` with its id); the window stays on the first mate it shows, and any other row's Take over is refused.
 A launch that opens as its own app while control is off shows its own first mate, so its window offers no Take over; a phone can still ask that computer.
 
 ### Setting its work up again

@@ -3765,6 +3765,7 @@
   {"said":{"m":"settingsFirstMatesSay"},"words":"The window shows one at a time. Switch at the top of the window, or here."},
   {"said":{"m":"settingsFirstMatesSwitch"},"words":"Switch"},
   {"said":{"m":"settingsFirstMatesSwitchNamed","a":{"name":"‹name›"}},"words":"Switch to ‹name›"},
+  {"said":{"m":"settingsFirstMatesTakeOverNamed","a":{"name":"‹name›"}},"words":"Take over from ‹name›"},
   {"said":{"m":"settingsFontApp"},"words":"App font"},
   {"said":{"m":"settingsFontAppDescription"},"words":"The words of the window: its panels, buttons and Settings."},
   {"said":{"m":"settingsFontCode"},"words":"Code font"},

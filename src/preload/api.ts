@@ -413,7 +413,7 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
       firstMates: () => invoke("inf:devices:first-mates"),
       onFirstMates: (listener) => subscribe("inf:devices:first-mates", listener),
       showFirstMate: (id) => invoke("inf:devices:show-first-mate", id),
-      takeOver: () => invoke("inf:devices:take-over"),
+      takeOver: (firstMate) => invoke("inf:devices:take-over", firstMate),
       setUpWork: () => invoke("inf:devices:set-up-work"),
       setUpHere: (reads) => invoke("inf:devices:set-up-here", reads),
       openSharing: () => invoke("inf:devices:open-sharing"),

@@ -4511,6 +4511,7 @@
 "settingsFirstMatesSay" = "A janela exibe um de cada vez. Troque no topo da janela ou aqui.";
 "settingsFirstMatesSwitch" = "Trocar";
 "settingsFirstMatesSwitchNamed" = "Trocar para %1$@";
+"settingsFirstMatesTakeOverNamed" = "Assumir no lugar de %1$@";
 "settingsFontApp" = "Fonte do app";
 "settingsFontAppDescription" = "As palavras da janela: seus painéis, botões e Ajustes.";
 "settingsFontCode" = "Fonte de código";

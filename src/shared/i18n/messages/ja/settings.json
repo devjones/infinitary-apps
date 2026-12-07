@@ -789,6 +789,7 @@
   "settingsFirstMatesSay": "ウインドウには一度に1人を表示します。ウインドウ上部かここで切り替えます。",
   "settingsFirstMatesSwitch": "切り替え",
   "settingsFirstMatesSwitchNamed": "{name} に切り替え",
+  "settingsFirstMatesTakeOverNamed": "{name} から引き継ぐ",
   "settingsFontApp": "アプリのフォント",
   "settingsFontAppDescription": "ウインドウの言葉です。パネル、ボタン、設定に使われます。",
   "settingsFontCode": "コードのフォント",

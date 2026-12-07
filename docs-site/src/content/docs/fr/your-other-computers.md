@@ -27,7 +27,7 @@ source:
   "#keep-a-copy-on-another-computer":
     "99f32f246ccf2f87"
   "#take-over":
-    "38ed2ba0a77685d8"
+    "e9f0cebe983eee11"
   "#if-the-lost-computer-comes-back":
     "9fb9c31ba707d999"
   "#how-computers-find-each-other":
@@ -252,6 +252,7 @@ Rien ne prend le relais de soi-même, et aucun minuteur n’en décide : seul v
 
 Ouvrez Infinitary sur un ordinateur qui peut faire tourner votre second, et ouvrez Réglages → **Appareils**.
 Si cet ordinateur ne peut pas contrôler votre second, **Prendre le relais** s’affiche plutôt au milieu de sa fenêtre.
+Si sa fenêtre affiche plutôt un autre second, **Prendre le relais** s’affiche sur la ligne du second qu’il ne peut pas contrôler, dans le menu en haut de la fenêtre et dans Réglages → **Appareils**.
 Sous **Contrôle**, **Prendre le relais** indique de quand date cette copie, et si l’ordinateur de votre second a signalé qu’il allait se mettre en veille ou qu’Infinitary y avait quitté.
 Il liste aussi chaque autre copie, marquée **peut-être plus récente** quand elle peut contenir plus de changements.
 Si une copie plus récente est à portée, cet ordinateur la récupère d’abord.

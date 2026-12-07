@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { takeOverOfferSchema } from "./devices";
 
 /**
  * The first mates a desktop keeps, as its window's switcher and Settings →
@@ -40,6 +41,13 @@ export const firstMateRowSchema = z.strictObject({
    * runs here (docs/devices.md, "A computer that only controls").
    */
   listedAsWork: z.boolean(),
+  /**
+   * Take over, on the row of the first mate this computer runs work for
+   * while it reads `cannot-control` and is out of reach: the offer its own
+   * cut window would show (`ViewTakeOver.offer`), so the row takes over
+   * without switching to it (docs/view.md, "A computer that cannot control").
+   */
+  takeOver: takeOverOfferSchema.optional(),
 });
 export type FirstMateRow = z.infer<typeof firstMateRowSchema>;
 

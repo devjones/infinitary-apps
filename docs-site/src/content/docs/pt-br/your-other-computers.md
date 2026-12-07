@@ -27,7 +27,7 @@ source:
   "#keep-a-copy-on-another-computer":
     "99f32f246ccf2f87"
   "#take-over":
-    "38ed2ba0a77685d8"
+    "e9f0cebe983eee11"
   "#if-the-lost-computer-comes-back":
     "9fb9c31ba707d999"
   "#how-computers-find-each-other":
@@ -252,6 +252,7 @@ Nada assume sozinho, e nenhum cronômetro decide: só o seu clique.
 
 Abra o Infinitary em um computador que pode executar seu imediato e abra Ajustes → **Dispositivos**.
 Se esse computador não puder controlar seu imediato, **Assumir** aparece no meio da janela dele em vez disso.
+Se a janela dele mostrar outro imediato, **Assumir** aparece na linha do imediato que ele não pode controlar, no menu no topo da janela e em Ajustes → **Dispositivos**.
 Em **Controlando**, **Assumir** diz de quando é esta cópia, e se o computador do seu imediato avisou que ia entrar em repouso ou que o Infinitary foi encerrado lá.
 Ele lista também cada outra cópia, marcada com **pode ser mais recente** quando ela pode ter mais mudanças.
 Se uma cópia mais recente estiver ao alcance, este computador a traz primeiro.

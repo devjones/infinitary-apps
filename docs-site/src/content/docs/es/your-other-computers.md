@@ -27,7 +27,7 @@ source:
   "#keep-a-copy-on-another-computer":
     "99f32f246ccf2f87"
   "#take-over":
-    "38ed2ba0a77685d8"
+    "e9f0cebe983eee11"
   "#if-the-lost-computer-comes-back":
     "9fb9c31ba707d999"
   "#how-computers-find-each-other":
@@ -252,6 +252,7 @@ Nada toma el relevo por sí solo, y ningún temporizador lo decide: solo tu clic
 
 Abre Infinitary en una computadora que puede ejecutar a tu primer oficial, y abre Configuración → **Dispositivos**.
 Si esa computadora no puede controlar a tu primer oficial, **Tomar el relevo** aparece en el centro de su ventana en su lugar.
+Si su ventana muestra otro primer oficial, **Tomar el relevo** aparece en la fila del primer oficial que no puede controlar, en el menú de arriba de la ventana y en Configuración → **Dispositivos**.
 En **Controlando**, **Tomar el relevo** dice de cuándo es esta copia, y si la computadora de tu primer oficial dijo que iba a entrar en reposo o que Infinitary se cerró ahí.
 También enumera cada otra copia, marcada como **puede ser más reciente** cuando puede tener más cambios.
 Si hay una copia más reciente al alcance, esta computadora la trae primero.

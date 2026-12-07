@@ -4511,6 +4511,7 @@
 "settingsFirstMatesSay" = "تعرض النافذة واحدًا في كل مرة. بدّل من أعلى النافذة أو من هنا.";
 "settingsFirstMatesSwitch" = "تبديل";
 "settingsFirstMatesSwitchNamed" = "التبديل إلى %1$@";
+"settingsFirstMatesTakeOverNamed" = "التولي بدلًا من %1$@";
 "settingsFontApp" = "خط التطبيق";
 "settingsFontAppDescription" = "كلمات النافذة: لوحاتها وأزرارها والإعدادات.";
 "settingsFontCode" = "خط الشيفرة";

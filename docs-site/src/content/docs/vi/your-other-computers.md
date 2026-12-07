@@ -27,7 +27,7 @@ source:
   "#keep-a-copy-on-another-computer":
     "99f32f246ccf2f87"
   "#take-over":
-    "38ed2ba0a77685d8"
+    "e9f0cebe983eee11"
   "#if-the-lost-computer-comes-back":
     "9fb9c31ba707d999"
   "#how-computers-find-each-other":
@@ -252,6 +252,7 @@ Không có gì tự tiếp quản, và không có bộ hẹn giờ nào quyết 
 
 Mở Infinitary trên một máy tính có thể chạy thuyền phó của bạn, và mở Cài đặt → **Thiết bị**.
 Nếu máy tính đó không thể điều khiển thuyền phó của bạn, **Tiếp quản** sẽ hiện ở giữa cửa sổ của nó.
+Nếu cửa sổ của nó đang hiện một thuyền phó khác, **Tiếp quản** sẽ hiện trên dòng của thuyền phó mà nó không thể điều khiển, trong menu ở đầu cửa sổ và trong Cài đặt → **Thiết bị**.
 Dưới **Đang điều khiển**, **Tiếp quản** cho biết bản sao này từ lúc nào, và liệu máy tính của thuyền phó có báo rằng nó sắp ngủ hoặc rằng Infinitary đã thoát ở đó hay không.
 Nó cũng liệt kê từng bản sao khác, đánh dấu **có thể mới hơn** khi bản sao đó có thể chứa nhiều thay đổi hơn.
 Nếu có một bản sao mới hơn trong tầm với, máy tính này lấy bản sao đó về trước.

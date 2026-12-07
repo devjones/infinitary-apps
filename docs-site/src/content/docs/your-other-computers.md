@@ -215,6 +215,7 @@ Nothing takes over by itself, and no timer decides: only your click does.
 
 Open Infinitary on a computer that can run your first mate, and open Settings → **Devices**.
 If that computer cannot control your first mate, **Take over** shows in the middle of its window instead.
+If its window shows another first mate instead, **Take over** shows on the row of the first mate it cannot control, in the menu at the top of the window and in Settings → **Devices**.
 Under **Controlling**, **Take over** says when this copy is from, and whether your first mate's computer said it was going to sleep or that Infinitary quit there.
 It lists each other copy too, marked **may be newer** when it may hold more changes.
 If a newer copy is in reach, this computer brings it in first.

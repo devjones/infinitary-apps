@@ -4693,6 +4693,7 @@ public enum PhoneMessages {
     public static func `settingsFirstMatesSay`() -> String { PhoneWords.format("settingsFirstMatesSay", []) }
     public static func `settingsFirstMatesSwitch`() -> String { PhoneWords.format("settingsFirstMatesSwitch", []) }
     public static func `settingsFirstMatesSwitchNamed`(`name`: String) -> String { PhoneWords.format("settingsFirstMatesSwitchNamed", [`name`]) }
+    public static func `settingsFirstMatesTakeOverNamed`(`name`: String) -> String { PhoneWords.format("settingsFirstMatesTakeOverNamed", [`name`]) }
     public static func `settingsFontApp`() -> String { PhoneWords.format("settingsFontApp", []) }
     public static func `settingsFontAppDescription`() -> String { PhoneWords.format("settingsFontAppDescription", []) }
     public static func `settingsFontCode`() -> String { PhoneWords.format("settingsFontCode", []) }
@@ -11324,6 +11325,7 @@ extension PhoneWords {
         "settingsFirstMatesSay": [],
         "settingsFirstMatesSwitch": [],
         "settingsFirstMatesSwitchNamed": ["name"],
+        "settingsFirstMatesTakeOverNamed": ["name"],
         "settingsFontApp": [],
         "settingsFontAppDescription": [],
         "settingsFontCode": [],

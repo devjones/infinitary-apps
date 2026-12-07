@@ -817,6 +817,7 @@
   "settingsFirstMatesSay": "La ventana muestra uno a la vez. Cambia en la parte superior de la ventana o aquí.",
   "settingsFirstMatesSwitch": "Cambiar",
   "settingsFirstMatesSwitchNamed": "Cambiar a {name}",
+  "settingsFirstMatesTakeOverNamed": "Tomar el relevo de {name}",
   "settingsFontApp": "Fuente de la app",
   "settingsFontAppDescription": "Las palabras de la ventana: sus paneles, botones y Configuración.",
   "settingsFontCode": "Fuente de código",

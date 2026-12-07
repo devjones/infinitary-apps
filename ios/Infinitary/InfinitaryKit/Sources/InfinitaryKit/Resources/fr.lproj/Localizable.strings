@@ -4511,6 +4511,7 @@
 "settingsFirstMatesSay" = "La fenêtre en affiche un à la fois. Changez en haut de la fenêtre, ou ici.";
 "settingsFirstMatesSwitch" = "Changer";
 "settingsFirstMatesSwitchNamed" = "Passer à %1$@";
+"settingsFirstMatesTakeOverNamed" = "Prendre le relais de %1$@";
 "settingsFontApp" = "Police de l’app";
 "settingsFontAppDescription" = "Les mots de la fenêtre : ses panneaux, ses boutons et les Réglages.";
 "settingsFontCode" = "Police du code";

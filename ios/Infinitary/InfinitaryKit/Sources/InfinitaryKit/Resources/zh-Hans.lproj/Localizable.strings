@@ -4511,6 +4511,7 @@
 "settingsFirstMatesSay" = "窗口一次显示一位。在窗口顶部或这里切换。";
 "settingsFirstMatesSwitch" = "切换";
 "settingsFirstMatesSwitchNamed" = "切换到 %1$@";
+"settingsFirstMatesTakeOverNamed" = "从 %1$@ 接手";
 "settingsFontApp" = "应用字体";
 "settingsFontAppDescription" = "窗口里的文字：面板、按钮和设置。";
 "settingsFontCode" = "代码字体";

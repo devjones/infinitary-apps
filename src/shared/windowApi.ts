@@ -718,9 +718,10 @@ export type FirstmateApi = {
     showFirstMate: (id: string) => Promise<{ shown: boolean }>;
     /**
      * Takes over as the first mate's computer from the copy this Mac keeps,
-     * once confirmed with Touch ID or the password (docs/devices.md, "Taking over").
+     * once confirmed with Touch ID or the password (docs/devices.md, "Taking over"):
+     * the shown first mate's, or the kept one `firstMate` names from its row.
      */
-    takeOver: () => Promise<{ ok: boolean; text: string }>;
+    takeOver: (firstMate?: string) => Promise<{ ok: boolean; text: string }>;
     /**
      * Try again on a Mac whose work could not be set up: checks it and sets
      * it up again now (docs/view.md, "A Mac that runs work"); answers once

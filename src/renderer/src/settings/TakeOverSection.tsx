@@ -3,6 +3,7 @@ import * as m from "@shared/i18n/messages.generated";
 import { useState } from "react";
 import { Button } from "../design";
 import { thisDesktop } from "../design/core/desktop";
+import { takeOverWhy } from "../devices/FirstMateSwitcher";
 import { joinedWhen } from "./devicesWords";
 import { ROW_GAP, SECTION_GAP, SectionLabel } from "./settingRows";
 
@@ -25,53 +26,80 @@ export function TakeOverSection({
   /** Alone in its own panel, with no section above it to keep apart from. */
   alone?: boolean;
 }) {
-  const [asking, setAsking] = useState(false);
-  const [taking, setTaking] = useState(false);
-  const [said, setSaid] = useState<string | null>(null);
-  return (
-    <TakeOverSectionView
-      name={name}
-      offer={offer}
-      alone={alone}
-      now={Date.now()}
-      asking={asking}
-      taking={taking}
-      said={said}
-      onAsk={(next) => {
-        setAsking(next);
-        setSaid(null);
-      }}
-      onTakeOver={() => {
-        setTaking(true);
-        // On success the window starts over as this computer's own first mate.
-        void window.infinitary.devices
-          .takeOver()
-          .then((outcome) => {
-            if (!outcome.ok) setSaid(outcome.text);
-          })
-          .catch(() => setSaid(m.settingsTakeOverFailed()))
-          .finally(() => {
-            setTaking(false);
-            setAsking(false);
-          });
-      }}
-    />
-  );
+  return <TakeOverSectionView name={name} offer={offer} alone={alone} {...useTakeOver()} />;
 }
 
-export type TakeOverSectionViewProps = {
-  name: string;
-  offer: TakeOverOffer;
+/**
+ * The question's state and the click that takes over: the shown first
+ * mate's, or the kept one `firstMate` names, from its row in Settings ->
+ * Devices (docs/view.md, "A computer that cannot control"). `asked` opens
+ * with the question already asked.
+ */
+export function useTakeOver(firstMate?: string, asked = false): TakeOverAsk {
+  const [asking, setAsking] = useState(asked);
+  const [taking, setTaking] = useState(false);
+  const [said, setSaid] = useState<string | null>(null);
+  return {
+    now: Date.now(),
+    asking,
+    taking,
+    said,
+    onAsk: (next) => {
+      setAsking(next);
+      setSaid(null);
+    },
+    onTakeOver: () => {
+      setTaking(true);
+      // On success the window starts over as this computer's own first mate.
+      void window.infinitary.devices
+        .takeOver(firstMate)
+        .then((outcome) => {
+          if (!outcome.ok) setSaid(outcome.text);
+        })
+        .catch(() => setSaid(m.settingsTakeOverFailed()))
+        .finally(() => {
+          setTaking(false);
+          setAsking(false);
+        });
+    },
+  };
+}
+
+export type TakeOverAsk = {
   now: number;
   asking: boolean;
   taking: boolean;
   said: string | null;
   onAsk: (asking: boolean) => void;
   onTakeOver: () => void;
+};
+
+export type TakeOverSectionViewProps = TakeOverAsk & {
+  name: string;
+  offer: TakeOverOffer;
   alone?: boolean;
 };
 
-export function TakeOverSectionView({
+export function TakeOverSectionView({ alone = false, ...row }: TakeOverSectionViewProps) {
+  return (
+    <div data-take-over="" style={{ marginTop: alone ? 0 : SECTION_GAP }}>
+      <SectionLabel>{m.settingsTakeOverLabel()}</SectionLabel>
+      <div className="fm-devices-say">
+        {m.settingsTakeOverSay({ name: row.name, when: joinedWhen(row.offer.copyAt, row.now) })}
+      </div>
+      <div className="fm-devices-box">
+        <TakeOverRowView {...row} />
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Take over's row: why it is offered, every other copy, and the button,
+ * which asks in place. The section holds it, and so does a kept first
+ * mate's row in Settings -> Devices while it asks.
+ */
+export function TakeOverRowView({
   name,
   offer,
   now,
@@ -80,100 +108,91 @@ export function TakeOverSectionView({
   said,
   onAsk,
   onTakeOver,
-  alone = false,
-}: TakeOverSectionViewProps) {
+  firstMate,
+}: TakeOverAsk & {
+  name: string;
+  offer: TakeOverOffer;
+  /** Drawn in place of this kept first mate's row (`data-first-mate-row`). */
+  firstMate?: string;
+}) {
   const running = taking || offer.asked?.state === "running";
   const answer = said ?? (offer.asked?.state === "refused" ? offer.asked.text : null);
   return (
-    <div data-take-over="" style={{ marginTop: alone ? 0 : SECTION_GAP }}>
-      <SectionLabel>{m.settingsTakeOverLabel()}</SectionLabel>
-      <div className="fm-devices-say">
-        {m.settingsTakeOverSay({ name, when: joinedWhen(offer.copyAt, now) })}
-      </div>
-      <div className="fm-devices-box">
-        <div className="fm-devices-row" data-take-over-row="">
-          <span className="fm-devices-dot" data-tone="warn" />
-          <span className="fm-devices-text">
-            <span className="fm-devices-name">
-              {offer.goodbye === "sleep"
-                ? m.settingsTakeOverSlept({ name })
-                : offer.goodbye === "quit"
-                  ? m.settingsTakeOverQuit({ name })
-                  : m.settingsTakeOverLost({ name })}
-            </span>
-            {offer.copies.map((copy) => (
-              <span className="fm-devices-detail" data-take-over-copy={copy.name} key={copy.name}>
-                {copy.copyAt === null
-                  ? m.settingsTakeOverCopyNone({ name: copy.name })
-                  : m.settingsTakeOverCopy({
-                      name: copy.name,
-                      when: joinedWhen(copy.copyAt, now),
-                      home: name,
-                    })}
-                {copy.newer && (
-                  <span className="fm-devices-version" data-tone="warn" data-newer="">
-                    {m.settingsTakeOverNewer()}
-                  </span>
-                )}
-              </span>
-            ))}
-            {!offer.ready && (
-              <span className="fm-devices-question">{m.settingsTakeOverNeverTold({ name })}</span>
-            )}
-            {asking && (
-              <>
-                <span className="fm-devices-question">
-                  {thisDesktop().windows ? m.settingsTakeOverAskWindows() : m.settingsTakeOverAsk()}
-                </span>
-                <span className="fm-devices-question">{m.settingsTakeOverAfter({ name })}</span>
-              </>
-            )}
-            {running && offer.asked?.state === "running" && (
-              <span className="fm-devices-question" role="status">
-                {offer.asked.text}
-              </span>
-            )}
-            {answer && !running && (
-              <span className="fm-devices-question" role="status" data-take-over-said="">
-                {answer}
+    <div className="fm-devices-row" data-take-over-row="" data-first-mate-row={firstMate}>
+      <span className="fm-devices-dot" data-tone="warn" />
+      <span className="fm-devices-text">
+        <span className="fm-devices-name">{takeOverWhy(name, offer)}</span>
+        {offer.copies.map((copy) => (
+          <span className="fm-devices-detail" data-take-over-copy={copy.name} key={copy.name}>
+            {copy.copyAt === null
+              ? m.settingsTakeOverCopyNone({ name: copy.name })
+              : m.settingsTakeOverCopy({
+                  name: copy.name,
+                  when: joinedWhen(copy.copyAt, now),
+                  home: name,
+                })}
+            {copy.newer && (
+              <span className="fm-devices-version" data-tone="warn" data-newer="">
+                {m.settingsTakeOverNewer()}
               </span>
             )}
           </span>
-          {asking ? (
-            <>
-              <Button
-                variant="ghost"
-                size="sm"
-                autoFocus
-                disabled={running}
-                onClick={() => onAsk(false)}
-              >
-                {m.settingsControllingStay()}
-              </Button>
-              <Button
-                variant="danger"
-                size="sm"
-                pending={running}
-                pendingLabel={m.settingsTakeOverTaking()}
-                onClick={onTakeOver}
-              >
-                {m.settingsTakeOverButton()}
-              </Button>
-            </>
-          ) : (
-            <Button
-              variant="secondary"
-              size="sm"
-              disabled={!offer.ready || running}
-              pending={running}
-              pendingLabel={m.settingsTakeOverTaking()}
-              onClick={() => onAsk(true)}
-            >
-              {m.settingsTakeOverButton()}
-            </Button>
-          )}
-        </div>
-      </div>
+        ))}
+        {!offer.ready && (
+          <span className="fm-devices-question">{m.settingsTakeOverNeverTold({ name })}</span>
+        )}
+        {asking && (
+          <>
+            <span className="fm-devices-question">
+              {thisDesktop().windows ? m.settingsTakeOverAskWindows() : m.settingsTakeOverAsk()}
+            </span>
+            <span className="fm-devices-question">{m.settingsTakeOverAfter({ name })}</span>
+          </>
+        )}
+        {running && offer.asked?.state === "running" && (
+          <span className="fm-devices-question" role="status">
+            {offer.asked.text}
+          </span>
+        )}
+        {answer && !running && (
+          <span className="fm-devices-question" role="status" data-take-over-said="">
+            {answer}
+          </span>
+        )}
+      </span>
+      {asking ? (
+        <>
+          <Button
+            variant="ghost"
+            size="sm"
+            autoFocus
+            disabled={running}
+            onClick={() => onAsk(false)}
+          >
+            {m.settingsControllingStay()}
+          </Button>
+          <Button
+            variant="danger"
+            size="sm"
+            pending={running}
+            pendingLabel={m.settingsTakeOverTaking()}
+            onClick={onTakeOver}
+          >
+            {m.settingsTakeOverButton()}
+          </Button>
+        </>
+      ) : (
+        <Button
+          variant="secondary"
+          size="sm"
+          disabled={!offer.ready || running}
+          pending={running}
+          pendingLabel={m.settingsTakeOverTaking()}
+          onClick={() => onAsk(true)}
+        >
+          {m.settingsTakeOverButton()}
+        </Button>
+      )}
     </div>
   );
 }

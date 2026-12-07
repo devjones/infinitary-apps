@@ -195,6 +195,12 @@ type ShellCore = {
   /** The switcher's menu is open, from a press on the top line or its key. */
   firstMatesOpen: boolean;
   /**
+   * The kept first mate whose row in Settings -> Devices opens with its Take
+   * over question asked, picked in the switcher (`FirstMateRow.takeOver`);
+   * the row clears it as it asks.
+   */
+  firstMateTakeOver: string | null;
+  /**
    * Whether Settings -> Secrets is offered here (`inf:secrets:shown`,
    * docs/secrets.md): a build without protected storage has no tab and its
    * command is not listed. False until read, and on a Mac that controls another.
@@ -359,6 +365,7 @@ export const useShellStore = create<ShellState>()((set, get) => ({
   devicesShown: false,
   firstMates: null,
   firstMatesOpen: false,
+  firstMateTakeOver: null,
   secretsShown: false,
   secretsCrewOff: false,
   applyThisMac: (thisMac) => {

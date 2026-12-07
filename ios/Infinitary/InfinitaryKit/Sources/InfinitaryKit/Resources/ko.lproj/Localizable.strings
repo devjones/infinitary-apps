@@ -4511,6 +4511,7 @@
 "settingsFirstMatesSay" = "창에는 한 번에 한 명씩 표시돼요. 창 위쪽이나 여기서 전환하세요.";
 "settingsFirstMatesSwitch" = "전환";
 "settingsFirstMatesSwitchNamed" = "%1$@(으)로 전환";
+"settingsFirstMatesTakeOverNamed" = "%1$@에서 이어받기";
 "settingsFontApp" = "앱 글꼴";
 "settingsFontAppDescription" = "창의 말이에요. 패널, 버튼, 설정에 쓰여요.";
 "settingsFontCode" = "코드 글꼴";

@@ -27,7 +27,7 @@ source:
   "#keep-a-copy-on-another-computer":
     "99f32f246ccf2f87"
   "#take-over":
-    "38ed2ba0a77685d8"
+    "e9f0cebe983eee11"
   "#if-the-lost-computer-comes-back":
     "9fb9c31ba707d999"
   "#how-computers-find-each-other":
@@ -252,6 +252,7 @@ Nichts übernimmt von selbst, und kein Timer entscheidet: Nur dein Klick zählt.
 
 Öffne Infinitary auf einem Computer, der deinen ersten Offizier ausführen kann, und öffne die Einstellungen → **Geräte**.
 Kann dieser Computer deinen ersten Offizier nicht steuern, erscheint **Übernehmen** stattdessen in der Mitte seines Fensters.
+Zeigt sein Fenster stattdessen einen anderen ersten Offizier, erscheint **Übernehmen** in der Zeile des ersten Offiziers, den er nicht steuern kann, im Menü oben im Fenster und in den Einstellungen → **Geräte**.
 Unter **Steuerung** sagt **Übernehmen**, von wann diese Kopie ist und ob der Computer deines ersten Offiziers gesagt hat, dass er schlafen geht oder dass Infinitary dort beendet wurde.
 Es listet auch jede andere Kopie auf, markiert mit **vielleicht neuer**, wenn sie mehr Änderungen enthalten könnte.
 Wenn eine neuere Kopie in Reichweite ist, holt dieser Computer sie zuerst.

@@ -789,6 +789,7 @@
   "settingsFirstMatesSay": "Cửa sổ hiện từng thuyền phó một. Chuyển ở đầu cửa sổ, hoặc tại đây.",
   "settingsFirstMatesSwitch": "Chuyển",
   "settingsFirstMatesSwitchNamed": "Chuyển sang {name}",
+  "settingsFirstMatesTakeOverNamed": "Tiếp quản từ {name}",
   "settingsFontApp": "Phông chữ ứng dụng",
   "settingsFontAppDescription": "Chữ trong cửa sổ: các bảng, nút và phần Cài đặt.",
   "settingsFontCode": "Phông chữ mã nguồn",

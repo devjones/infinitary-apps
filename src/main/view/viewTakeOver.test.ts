@@ -1,8 +1,6 @@
-import { randomUUID } from "node:crypto";
 import { EventEmitter } from "node:events";
-import { type FSWatcher, mkdirSync, writeFileSync } from "node:fs";
+import type { FSWatcher } from "node:fs";
 import { join } from "node:path";
-import { STANDBY_DIR } from "@core/standby/keeper";
 import {
   type FolderWatch,
   readTakeOverAsk,
@@ -11,6 +9,7 @@ import {
 } from "@core/standby/takeOver";
 import { TAKE_OVER_WORDS } from "@core/standby/words";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { keptCopy } from "../../../tests/helpers/keptCopy";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import {
   createWindowsFreshAuthentication,
@@ -40,34 +39,6 @@ const views: { dispose: () => void }[] = [];
 afterEach(() => {
   for (const each of views.splice(0)) each.dispose();
 });
-
-/** A work folder as the work's copy leaves it: a whole copy, and what the home last said. */
-function keptCopy(): string {
-  const workDir = scratchDir("infinitary-view-take-over-");
-  const stream = randomUUID();
-  mkdirSync(join(workDir, STANDBY_DIR, "copy"), { recursive: true });
-  writeFileSync(
-    join(workDir, STANDBY_DIR, "state.json"),
-    JSON.stringify({ version: 1, stream, seq: 12, at: 1_700_000_000_000 }),
-  );
-  writeFileSync(
-    join(workDir, STANDBY_DIR, "home.json"),
-    JSON.stringify({
-      name: "MacBook Pro",
-      from: {
-        userData: "/Users/someone/Library/Application Support/infinitary",
-        homeDir: "/Users/someone",
-      },
-      projects: [],
-      homeNumber: 1,
-      stream,
-      seq: 12,
-      at: 1_700_000_000_000,
-      copies: [],
-    }),
-  );
-  return workDir;
-}
 
 describe("the window's Take over", () => {
   it("ends the click's wait when the window stops waiting, with no answer from the work", async () => {

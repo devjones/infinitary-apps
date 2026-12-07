@@ -803,6 +803,7 @@
   "settingsFirstMatesSay": "The window shows one at a time. Switch at the top of the window, or here.",
   "settingsFirstMatesSwitch": "Switch",
   "settingsFirstMatesSwitchNamed": "Switch to {name}",
+  "settingsFirstMatesTakeOverNamed": "Take over from {name}",
   "settingsFontApp": "App font",
   "settingsFontAppDescription": "The words of the window: its panels, buttons and Settings.",
   "settingsFontCode": "Code font",
