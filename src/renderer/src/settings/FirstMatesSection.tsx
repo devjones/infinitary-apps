@@ -8,7 +8,7 @@ import { JoinAnotherMac } from "../devices/JoinAnotherMac";
 import { isView, type ViewMac } from "../devices/viewWords";
 import "./devices.css";
 import { SECTION_GAP, SectionLabel } from "./settingRows";
-import { TakeOverRowView, useTakeOver } from "./TakeOverSection";
+import { TakeOverCopyLines, TakeOverRowView, useTakeOver } from "./TakeOverSection";
 
 /**
  * Settings -> Devices' first section (design skill
@@ -110,12 +110,12 @@ function FirstMateRowView({
   const [asking, setAsking] = useState(false);
   const [leaving, setLeaving] = useState(false);
   // Picked in the switcher, the row opens with its Take over question asked.
-  const [askedFromSwitcher] = useState(
-    () => row.takeOver !== undefined && useShellStore.getState().firstMateTakeOver === row.id,
-  );
+  const [pickedInSwitcher] = useState(() => useShellStore.getState().firstMateTakeOver === row.id);
   useEffect(() => {
-    if (askedFromSwitcher) useShellStore.setState({ firstMateTakeOver: null });
-  }, [askedFromSwitcher]);
+    if (pickedInSwitcher) useShellStore.setState({ firstMateTakeOver: null });
+  }, [pickedInSwitcher]);
+  // Only an offer that can take over opens asked, as the switcher offers only that one.
+  const askedFromSwitcher = pickedInSwitcher && row.takeOver?.ready === true;
   const take = useTakeOver(row.id, askedFromSwitcher);
   const away = mac !== null && (mac.contact === "lost" || mac.contact === "closed");
   const tone = away ? "warn" : reachTone(row);
@@ -190,7 +190,10 @@ function FirstMateRowView({
         <span className="fm-devices-name">{row.name}</span>
         <span className="fm-devices-detail">{detail}</span>
         {row.takeOver && (
-          <span className="fm-devices-question">{takeOverWhy(row.name, row.takeOver)}</span>
+          <>
+            <span className="fm-devices-question">{takeOverWhy(row.name, row.takeOver)}</span>
+            <TakeOverCopyLines name={row.name} offer={row.takeOver} now={take.now} />
+          </>
         )}
       </span>
       {row.takeOver && (

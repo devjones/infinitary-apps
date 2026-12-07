@@ -90,7 +90,11 @@ export function switcherItems(
             {
               id: `first-mate-take-over-${row.id}`,
               label: m.settingsFirstMatesTakeOverNamed({ name: row.name }),
-              detail: takeOverWhy(row.name, row.takeOver),
+              // It cannot take over until that computer said what taking over needs.
+              detail: row.takeOver.ready
+                ? takeOverWhy(row.name, row.takeOver)
+                : m.settingsTakeOverNeverTold({ name: row.name }),
+              disabled: !row.takeOver.ready,
               onSelect: () => actions.takeOver(row.id),
             },
           ]

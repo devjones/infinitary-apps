@@ -122,6 +122,11 @@ export function TakeOverRowView({
       <span className="fm-devices-dot" data-tone="warn" />
       <span className="fm-devices-text">
         <span className="fm-devices-name">{takeOverWhy(name, offer)}</span>
+        {firstMate !== undefined && (
+          <span className="fm-devices-detail" data-take-over-copy-at="">
+            {m.settingsTakeOverSay({ name, when: joinedWhen(offer.copyAt, now) })}
+          </span>
+        )}
         {offer.copies.map((copy) => (
           <span className="fm-devices-detail" data-take-over-copy={copy.name} key={copy.name}>
             {copy.copyAt === null
@@ -194,6 +199,33 @@ export function TakeOverRowView({
         </Button>
       )}
     </div>
+  );
+}
+
+/**
+ * What a kept first mate's row says of its Take over before it asks (docs/view.md,
+ * "A computer that cannot control"): when this computer's copy is from, as
+ * the section says, and why it cannot take over while that computer never
+ * said what taking over needs.
+ */
+export function TakeOverCopyLines({
+  name,
+  offer,
+  now,
+}: {
+  name: string;
+  offer: TakeOverOffer;
+  now: number;
+}) {
+  return (
+    <>
+      <span className="fm-devices-detail" data-take-over-copy-at="">
+        {m.settingsTakeOverSay({ name, when: joinedWhen(offer.copyAt, now) })}
+      </span>
+      {!offer.ready && (
+        <span className="fm-devices-question">{m.settingsTakeOverNeverTold({ name })}</span>
+      )}
+    </>
   );
 }
 

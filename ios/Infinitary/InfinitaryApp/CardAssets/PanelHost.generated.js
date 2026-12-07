@@ -123388,6 +123388,36 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Switch to ${name}`;
   }
+  function settingsFirstMatesTakeOverNamed(input2) {
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `التولي بدلًا من ${name}`;
+      case "de":
+        return `Von ${name} übernehmen`;
+      case "es":
+        return `Tomar el relevo de ${name}`;
+      case "fr":
+        return `Prendre le relais de ${name}`;
+      case "ja":
+        return `${name} から引き継ぐ`;
+      case "ko":
+        return `${name}에서 이어받기`;
+      case "pt-BR":
+        return `Assumir no lugar de ${name}`;
+      case "vi":
+        return `Tiếp quản từ ${name}`;
+      case "zh-Hans":
+        return `从 ${name} 接手`;
+      case "zh-Hant":
+        return `從 ${name} 接手`;
+      case "en-XA":
+        return `[Ţáķé öṽéŕ ƒŕöɱ ${name} ~~~~~]`;
+      case "ar-XB":
+        return `‮Take over from ‬${name}`;
+    }
+    return `Take over from ${name}`;
+  }
   function settingsFontApp() {
     switch (currentLanguage()) {
       case "ar":
@@ -191298,6 +191328,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsFirstMatesSay,
     settingsFirstMatesSwitch,
     settingsFirstMatesSwitchNamed,
+    settingsFirstMatesTakeOverNamed,
     settingsFontApp,
     settingsFontAppDescription,
     settingsFontCode,
@@ -196667,6 +196698,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsFirstMatesSay": [],
     "settingsFirstMatesSwitch": [],
     "settingsFirstMatesSwitchNamed": ["name"],
+    "settingsFirstMatesTakeOverNamed": ["name"],
     "settingsFontApp": [],
     "settingsFontAppDescription": [],
     "settingsFontCode": [],
