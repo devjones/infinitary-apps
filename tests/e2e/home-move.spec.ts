@@ -214,6 +214,21 @@ test("the captain moves the live first mate to a computer that runs work: the ol
     expect(branches.split("\n")).toContain("footer");
   });
 
+  // #341, part 3: "The computer the first mate left keeps Can run on", and Runs turned on
+  // elsewhere leaves Can control on there too.
+  await test.step("the new home lists the old one with Can run and Can control on", async () => {
+    if (!mini) throw new Error("The work mode never started the first mate.");
+    const home = await mini;
+    const left = (await home.page.evaluate(() => window.infinitary.devices.list())).find(
+      (device) => device.name === MACBOOK.INFINITARY_DEVICE_NAME,
+    );
+    expect(left?.abilities?.control).toMatchObject({ on: true });
+    const named = JSON.parse(readFileSync(join(miniRoot, "devices", "standbys.json"), "utf8")) as {
+      standbys: { deviceId: string }[];
+    };
+    expect(named.standbys.map((each) => each.deviceId)).toContain(left?.id);
+  });
+
   await test.step("the old home opens as a window of the new home, and the work computer follows it", async () => {
     const window = await launchApp({
       userDataDir: proDir,
