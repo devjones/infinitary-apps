@@ -15,7 +15,16 @@ import { ROW_GAP, SECTION_GAP, SectionLabel } from "./settingRows";
  * in place with Stay focused, then Touch ID or the password on a Mac, or
  * Windows Hello or the Windows password on a Windows PC.
  */
-export function TakeOverSection({ name, offer }: { name: string; offer: TakeOverOffer }) {
+export function TakeOverSection({
+  name,
+  offer,
+  alone = false,
+}: {
+  name: string;
+  offer: TakeOverOffer;
+  /** Alone in its own panel, with no section above it to keep apart from. */
+  alone?: boolean;
+}) {
   const [asking, setAsking] = useState(false);
   const [taking, setTaking] = useState(false);
   const [said, setSaid] = useState<string | null>(null);
@@ -23,6 +32,7 @@ export function TakeOverSection({ name, offer }: { name: string; offer: TakeOver
     <TakeOverSectionView
       name={name}
       offer={offer}
+      alone={alone}
       now={Date.now()}
       asking={asking}
       taking={taking}
@@ -58,6 +68,7 @@ export type TakeOverSectionViewProps = {
   said: string | null;
   onAsk: (asking: boolean) => void;
   onTakeOver: () => void;
+  alone?: boolean;
 };
 
 export function TakeOverSectionView({
@@ -69,11 +80,12 @@ export function TakeOverSectionView({
   said,
   onAsk,
   onTakeOver,
+  alone = false,
 }: TakeOverSectionViewProps) {
   const running = taking || offer.asked?.state === "running";
   const answer = said ?? (offer.asked?.state === "refused" ? offer.asked.text : null);
   return (
-    <div data-take-over="" style={{ marginTop: SECTION_GAP }}>
+    <div data-take-over="" style={{ marginTop: alone ? 0 : SECTION_GAP }}>
       <SectionLabel>{m.settingsTakeOverLabel()}</SectionLabel>
       <div className="fm-devices-say">
         {m.settingsTakeOverSay({ name, when: joinedWhen(offer.copyAt, now) })}

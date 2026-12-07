@@ -19,8 +19,9 @@ export function ControlOffTakeOver() {
       style={{
         position: "absolute",
         left: "50%",
-        top: "50%",
-        transform: "translate(-50%, -50%)",
+        // Under the crew in the middle of the window, never over it.
+        bottom: "var(--space-8)",
+        transform: "translateX(-50%)",
         width: "min(560px, calc(100% - 48px))",
         padding: "var(--space-4)",
         background: "var(--bg-1)",
@@ -29,7 +30,7 @@ export function ControlOffTakeOver() {
         pointerEvents: "auto",
       }}
     >
-      <TakeOverSection name={mac.name} offer={mac.takeOver} />
+      <TakeOverSection name={mac.name} offer={mac.takeOver} alone />
     </div>
   );
 }
