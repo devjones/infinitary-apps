@@ -8,4 +8,5 @@ The event `device_joined` may carry `can`, the one switch a computer that has bo
 A view whose home does not list this change refuses an add that carries `abilities` itself, saying to update Infinitary there; an older home's strict request would refuse it.
 An older Infinitary that reads a link with `can` refuses it as damaged, and joins nothing.
 A card's open effect on Devices may carry `addFormCan`, `control` or `work`, which opens + A computer with only that switch on; a view without the change opens Devices only.
+The shell effect `inf:cards:act` answers carries `addFormCan` and `addressForm` through to the view, which before dropped them, so such a card opened Devices without the form.
 The first mate's catalog action `device-invite` takes an optional `can`, `control` or `work`, with how link, command or address, whose card carries that open effect.

@@ -420,9 +420,10 @@ describe("FirstmateAgent", () => {
       label: m.devicesAddressFormNotNow(),
     });
     const openForm = form.actions.find((action) => action.default);
-    expect(supervisor.cardActions.act(form.id, openForm?.id ?? "")).toEqual({
-      effect: { kind: "open", target: "devices", addressForm: true },
-    });
+    const formAnswer = supervisor.cardActions.act(form.id, openForm?.id ?? "");
+    expect(formAnswer).toEqual({ effect: { kind: "open", target: "devices", addressForm: true } });
+    // What reaches the view, through the channel's own answer shape.
+    expect(cardChannels["inf:cards:act"].response.parse(formAnswer)).toEqual(formAnswer);
     // INF-9920's spec, part 2: a computer asked to only take work opens the form with that
     // switch alone on, and the click carries it to Settings -> Devices.
     expect(
@@ -434,9 +435,11 @@ describe("FirstmateAgent", () => {
       label: m.devicesAddressFormOpenButton(),
       effect: { kind: "open", target: "devices", addFormCan: "work" },
     });
-    expect(supervisor.cardActions.act(workOnly.id, openWorkOnly?.id ?? "")).toEqual({
+    const workOnlyAnswer = supervisor.cardActions.act(workOnly.id, openWorkOnly?.id ?? "");
+    expect(workOnlyAnswer).toEqual({
       effect: { kind: "open", target: "devices", addFormCan: "work" },
     });
+    expect(cardChannels["inf:cards:act"].response.parse(workOnlyAnswer)).toEqual(workOnlyAnswer);
 
     session.emitTurnEnd("Offered.");
     session.resolveNextPrompt();

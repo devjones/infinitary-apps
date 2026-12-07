@@ -1466,6 +1466,10 @@ export const shellEffectSchema = z.object({
   remove: z.string().optional(),
   /** Settings -> Devices adds the Mac at this address over Remote Login on arrival. */
   add: z.string().optional(),
+  /** Settings -> Devices opens + A computer's address form on arrival. */
+  addressForm: z.literal(true).optional(),
+  /** Settings -> Devices opens + A computer with only this switch on, on arrival. */
+  addFormCan: deviceAbilitySchema.optional(),
   /** Settings -> Devices updates Firstmate on this computer, added by its address, on arrival. */
   update: z.string().optional(),
   /** Settings -> Devices opens this computer's row to turn one of its switches on arrival. */
