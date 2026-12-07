@@ -869,7 +869,6 @@
   "settingsDevicesWorkRemovalUnfinished": "لا يمكن أن يبدأ عمله بعد: لم تنتهِ إزالة سابقة على {device}.",
   "settingsDevicesWorkStarting": "عمله على {device} يبدأ الآن.",
   "settingsDevicesWorksOnce": "يعمل مرة واحدة · متبقٍّ {left}",
-  "settingsFirstMatesCannotControl": "لا يمكنه التحكم فيه",
   "settingsFirstMatesLabel": "نواب القبطان لديك",
   "settingsFirstMatesListedAsWork": "يُدرج {name} هذا الكمبيوتر كجهاز يشغّل العمل، لكن لا عمل يعمل هنا",
   "settingsFirstMatesRunsWork": "يأخذ هذا الحاسوب العمل له",

@@ -4770,7 +4770,6 @@ public enum PhoneMessages {
     public static func `settingsDevicesWorkRemovalUnfinished`(`device`: String) -> String { PhoneWords.format("settingsDevicesWorkRemovalUnfinished", [`device`]) }
     public static func `settingsDevicesWorkStarting`(`device`: String) -> String { PhoneWords.format("settingsDevicesWorkStarting", [`device`]) }
     public static func `settingsDevicesWorksOnce`(`left`: String) -> String { PhoneWords.format("settingsDevicesWorksOnce", [`left`]) }
-    public static func `settingsFirstMatesCannotControl`() -> String { PhoneWords.format("settingsFirstMatesCannotControl", []) }
     public static func `settingsFirstMatesLabel`() -> String { PhoneWords.format("settingsFirstMatesLabel", []) }
     public static func `settingsFirstMatesListedAsWork`(`name`: String) -> String { PhoneWords.format("settingsFirstMatesListedAsWork", [`name`]) }
     public static func `settingsFirstMatesRunsWork`() -> String { PhoneWords.format("settingsFirstMatesRunsWork", []) }
@@ -11507,7 +11506,6 @@ extension PhoneWords {
         "settingsDevicesWorkRemovalUnfinished": ["device"],
         "settingsDevicesWorkStarting": ["device"],
         "settingsDevicesWorksOnce": ["left"],
-        "settingsFirstMatesCannotControl": [],
         "settingsFirstMatesLabel": [],
         "settingsFirstMatesListedAsWork": ["name"],
         "settingsFirstMatesRunsWork": [],

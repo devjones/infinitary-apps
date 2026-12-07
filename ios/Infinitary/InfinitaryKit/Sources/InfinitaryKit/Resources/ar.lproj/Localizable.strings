@@ -4588,7 +4588,6 @@
 "settingsDevicesWorkRemovalUnfinished" = "لا يمكن أن يبدأ عمله بعد: لم تنتهِ إزالة سابقة على %1$@.";
 "settingsDevicesWorkStarting" = "عمله على %1$@ يبدأ الآن.";
 "settingsDevicesWorksOnce" = "يعمل مرة واحدة · متبقٍّ %1$@";
-"settingsFirstMatesCannotControl" = "لا يمكنه التحكم فيه";
 "settingsFirstMatesLabel" = "نواب القبطان لديك";
 "settingsFirstMatesListedAsWork" = "يُدرج %1$@ هذا الكمبيوتر كجهاز يشغّل العمل، لكن لا عمل يعمل هنا";
 "settingsFirstMatesRunsWork" = "يأخذ هذا الحاسوب العمل له";

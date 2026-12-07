@@ -4588,7 +4588,6 @@
 "settingsDevicesWorkRemovalUnfinished" = "Its work cannot start yet: an earlier removal on %1$@ has not finished.";
 "settingsDevicesWorkStarting" = "Its work on %1$@ is starting.";
 "settingsDevicesWorksOnce" = "works once · %1$@ left";
-"settingsFirstMatesCannotControl" = "Cannot control it";
 "settingsFirstMatesLabel" = "Your first mates";
 "settingsFirstMatesListedAsWork" = "%1$@ lists this computer as one that runs work; none runs here";
 "settingsFirstMatesRunsWork" = "This computer takes work for it";

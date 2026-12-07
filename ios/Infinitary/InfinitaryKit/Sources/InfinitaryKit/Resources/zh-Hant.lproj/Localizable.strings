@@ -4588,7 +4588,6 @@
 "settingsDevicesWorkRemovalUnfinished" = "它的工作暫時無法開始：%1$@ 上先前的一次移除還沒有完成。";
 "settingsDevicesWorkStarting" = "%1$@ 上的工作正在啟動。";
 "settingsDevicesWorksOnce" = "只能用一次 · 剩餘 %1$@";
-"settingsFirstMatesCannotControl" = "無法控制它";
 "settingsFirstMatesLabel" = "你的大副";
 "settingsFirstMatesListedAsWork" = "%1$@ 將這台電腦列為執行工作的電腦，但這裡沒有執行任何工作";
 "settingsFirstMatesRunsWork" = "這台電腦為它接工作";

@@ -4588,7 +4588,6 @@
 "settingsDevicesWorkRemovalUnfinished" = "Chưa thể khởi chạy công việc: lần gỡ bỏ trước đó trên %1$@ chưa hoàn tất.";
 "settingsDevicesWorkStarting" = "Công việc trên %1$@ đang khởi chạy.";
 "settingsDevicesWorksOnce" = "dùng một lần · còn %1$@";
-"settingsFirstMatesCannotControl" = "Không thể điều khiển thuyền phó đó";
 "settingsFirstMatesLabel" = "Các thuyền phó của bạn";
 "settingsFirstMatesListedAsWork" = "%1$@ ghi máy tính này là máy chạy công việc; nhưng không có công việc nào chạy ở đây";
 "settingsFirstMatesRunsWork" = "Máy tính này nhận công việc cho thuyền phó đó";

@@ -100,7 +100,7 @@ Joining says the same in every place the person reads it:
   It can control your first mate and takes no work.", from the `can` on `device_joined` (`deviceJoinedOnlySaid`), naming this computer as a place (`PLACE_SAID`) so a computer that controls it names the first mate's computer; the link panel's joined line says the same, and asks for no project or sign-in from a computer that only controls.
 - A computer that only controls gets no setup card (below, "Finishing its setup").
 - The first mate's card for a computer the captain asked to only take work or only control opens + A computer with only that switch on (`addFormCan`, `abilityFormOffer`, below, "Asking the first mate").
-- Settings -> Devices' first mates list says of one this computer takes work for but cannot control "This computer takes work for it · Cannot control it" (`cannotControl`, `docs/view.md`, "A computer that cannot control").
+- Settings -> Devices' first mates list says of one this computer takes work for but cannot control "Cannot control it · This computer takes work for it", with no Switch (`docs/view.md`, "A computer that cannot control").
 
 A home whose window lists no `device-add-abilities` refuses nothing new; a window that sends answers to such a home is refused with "Update Infinitary on Mac mini before choosing what a computer can do as you add it."
 (`src/main/view/viewBackend.ts`).

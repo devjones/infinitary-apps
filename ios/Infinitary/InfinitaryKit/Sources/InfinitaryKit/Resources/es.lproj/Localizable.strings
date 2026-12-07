@@ -4588,7 +4588,6 @@
 "settingsDevicesWorkRemovalUnfinished" = "Su trabajo todavía no puede empezar: una eliminación anterior en %1$@ no ha terminado.";
 "settingsDevicesWorkStarting" = "Su trabajo en %1$@ está empezando.";
 "settingsDevicesWorksOnce" = "funciona una vez · quedan %1$@";
-"settingsFirstMatesCannotControl" = "No puede controlarlo";
 "settingsFirstMatesLabel" = "Tus primeros oficiales";
 "settingsFirstMatesListedAsWork" = "%1$@ indica que este ordenador ejecuta trabajo, pero aquí no se ejecuta ninguno";
 "settingsFirstMatesRunsWork" = "Esta computadora acepta trabajo para él";

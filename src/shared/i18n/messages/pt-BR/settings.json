@@ -827,7 +827,6 @@
   "settingsDevicesWorkRemovalUnfinished": "O trabalho dele ainda não pode começar: uma remoção anterior em {device} não terminou.",
   "settingsDevicesWorkStarting": "O trabalho dele em {device} está começando.",
   "settingsDevicesWorksOnce": "funciona uma vez · faltam {left}",
-  "settingsFirstMatesCannotControl": "Não pode controlá-lo",
   "settingsFirstMatesLabel": "Seus imediatos",
   "settingsFirstMatesListedAsWork": "{name} lista este computador como um que executa trabalho; nenhum é executado aqui",
   "settingsFirstMatesRunsWork": "Este computador aceita trabalho para ele",

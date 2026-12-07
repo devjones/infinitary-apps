@@ -642,11 +642,11 @@ export class Shell {
         id,
         name: record.name ?? record.grant.at,
         own: false,
-        reach: id === shown ? "shown" : this.reachOf(id),
+        // The work link's own word that control is off here counts before the window link's refusal arrives.
+        reach: id === shown ? "shown" : cannotControl ? "cannot-control" : this.reachOf(id),
         runsWork,
         listedAsWork: !runsWork && record.grant.kind === "mac",
         takeOver: id === shown ? undefined : this.rowTakeOver(id),
-        ...(cannotControl ? { cannotControl: true as const } : {}),
       });
     }
     return {

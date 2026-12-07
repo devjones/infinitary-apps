@@ -3830,7 +3830,6 @@
   {"said":{"m":"settingsDevicesWorkRemovalUnfinished","a":{"device":"‹device›"}},"words":"Its work cannot start yet: an earlier removal on ‹device› has not finished."},
   {"said":{"m":"settingsDevicesWorkStarting","a":{"device":"‹device›"}},"words":"Its work on ‹device› is starting."},
   {"said":{"m":"settingsDevicesWorksOnce","a":{"left":"‹left›"}},"words":"works once · ‹left› left"},
-  {"said":{"m":"settingsFirstMatesCannotControl"},"words":"Cannot control it"},
   {"said":{"m":"settingsFirstMatesLabel"},"words":"Your first mates"},
   {"said":{"m":"settingsFirstMatesListedAsWork","a":{"name":"‹name›"}},"words":"‹name› lists this computer as one that runs work; none runs here"},
   {"said":{"m":"settingsFirstMatesRunsWork"},"words":"This computer takes work for it"},

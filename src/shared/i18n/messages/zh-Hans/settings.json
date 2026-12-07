@@ -799,7 +799,6 @@
   "settingsDevicesWorkRemovalUnfinished": "它的工作暂时无法开始：{device} 上之前的一次移除还没有完成。",
   "settingsDevicesWorkStarting": "{device} 上的工作正在启动。",
   "settingsDevicesWorksOnce": "仅可使用一次 · 剩余 {left}",
-  "settingsFirstMatesCannotControl": "无法控制它",
   "settingsFirstMatesLabel": "你的大副",
   "settingsFirstMatesListedAsWork": "{name} 将这台电脑列为运行工作的电脑，但这里没有运行任何工作",
   "settingsFirstMatesRunsWork": "这台电脑为它接工作",

@@ -4588,7 +4588,6 @@
 "settingsDevicesWorkRemovalUnfinished" = "まだ作業を開始できません。%1$@ で以前の削除が完了していません。";
 "settingsDevicesWorkStarting" = "%1$@ の作業を開始しています。";
 "settingsDevicesWorksOnce" = "1回だけ有効 · 残り %1$@";
-"settingsFirstMatesCannotControl" = "操作はできません";
 "settingsFirstMatesLabel" = "一等航海士";
 "settingsFirstMatesListedAsWork" = "%1$@ はこのコンピュータを作業を実行するものとして記載していますが、ここでは何も実行されません";
 "settingsFirstMatesRunsWork" = "このコンピューターがその作業を引き受けています";

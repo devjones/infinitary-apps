@@ -799,7 +799,6 @@
   "settingsDevicesWorkRemovalUnfinished": "まだ作業を開始できません。{device} で以前の削除が完了していません。",
   "settingsDevicesWorkStarting": "{device} の作業を開始しています。",
   "settingsDevicesWorksOnce": "1回だけ有効 · 残り {left}",
-  "settingsFirstMatesCannotControl": "操作はできません",
   "settingsFirstMatesLabel": "一等航海士",
   "settingsFirstMatesListedAsWork": "{name} はこのコンピュータを作業を実行するものとして記載していますが、ここでは何も実行されません",
   "settingsFirstMatesRunsWork": "このコンピューターがその作業を引き受けています",

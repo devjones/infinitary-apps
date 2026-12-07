@@ -4588,7 +4588,6 @@
 "settingsDevicesWorkRemovalUnfinished" = "Seine Arbeit kann noch nicht starten: Eine frühere Entfernung auf %1$@ ist nicht abgeschlossen.";
 "settingsDevicesWorkStarting" = "Seine Arbeit auf %1$@ startet.";
 "settingsDevicesWorksOnce" = "funktioniert einmal · noch %1$@";
-"settingsFirstMatesCannotControl" = "Kann ihn nicht steuern";
 "settingsFirstMatesLabel" = "Deine ersten Offiziere";
 "settingsFirstMatesListedAsWork" = "%1$@ führt diesen Computer als einen, der Arbeit ausführt; hier läuft keine";
 "settingsFirstMatesRunsWork" = "Dieser Computer übernimmt Arbeit für ihn";

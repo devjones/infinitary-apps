@@ -23,10 +23,9 @@ describe("your first mates", () => {
               id: "primary",
               name: "MacBook Pro",
               own: false,
-              reach: "not-answering",
+              reach: "cannot-control",
               runsWork: true,
               listedAsWork: false,
-              cannotControl: true,
             },
           ],
           joinsByAddress: true,
@@ -39,7 +38,7 @@ describe("your first mates", () => {
     );
     const row = html.slice(html.indexOf('data-first-mate-row="primary"'));
     expect(row).toContain("MacBook Pro");
-    expect(row).toContain("This computer takes work for it · Cannot control it");
-    expect(row).not.toContain("Not answering from here");
+    expect(row).toContain("Cannot control it · This computer takes work for it");
+    expect(row).not.toContain("Switch");
   });
 });

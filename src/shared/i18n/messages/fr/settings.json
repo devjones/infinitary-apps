@@ -827,7 +827,6 @@
   "settingsDevicesWorkRemovalUnfinished": "Son travail ne peut pas encore démarrer : un retrait précédent sur {device} n’est pas terminé.",
   "settingsDevicesWorkStarting": "Son travail sur {device} démarre.",
   "settingsDevicesWorksOnce": "fonctionne une fois · reste {left}",
-  "settingsFirstMatesCannotControl": "Ne peut pas le contrôler",
   "settingsFirstMatesLabel": "Vos seconds",
   "settingsFirstMatesListedAsWork": "{name} indique que cet ordinateur exécute du travail ; aucun ne tourne ici",
   "settingsFirstMatesRunsWork": "Cet ordinateur prend du travail pour lui",

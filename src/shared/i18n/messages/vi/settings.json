@@ -799,7 +799,6 @@
   "settingsDevicesWorkRemovalUnfinished": "Chưa thể khởi chạy công việc: lần gỡ bỏ trước đó trên {device} chưa hoàn tất.",
   "settingsDevicesWorkStarting": "Công việc trên {device} đang khởi chạy.",
   "settingsDevicesWorksOnce": "dùng một lần · còn {left}",
-  "settingsFirstMatesCannotControl": "Không thể điều khiển thuyền phó đó",
   "settingsFirstMatesLabel": "Các thuyền phó của bạn",
   "settingsFirstMatesListedAsWork": "{name} ghi máy tính này là máy chạy công việc; nhưng không có công việc nào chạy ở đây",
   "settingsFirstMatesRunsWork": "Máy tính này nhận công việc cho thuyền phó đó",

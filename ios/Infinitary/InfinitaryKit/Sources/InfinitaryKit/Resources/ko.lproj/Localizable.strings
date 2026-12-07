@@ -4588,7 +4588,6 @@
 "settingsDevicesWorkRemovalUnfinished" = "아직 작업을 시작할 수 없어요. %1$@에서 이전 제거가 끝나지 않았어요.";
 "settingsDevicesWorkStarting" = "%1$@의 작업을 시작하고 있어요.";
 "settingsDevicesWorksOnce" = "한 번만 사용 가능 · %1$@ 남음";
-"settingsFirstMatesCannotControl" = "조작할 수 없음";
 "settingsFirstMatesLabel" = "내 일등항해사";
 "settingsFirstMatesListedAsWork" = "%1$@은(는) 이 컴퓨터를 작업을 실행하는 컴퓨터로 표시하지만, 여기서는 아무 작업도 실행되지 않아요";
 "settingsFirstMatesRunsWork" = "이 컴퓨터가 작업을 맡아요";

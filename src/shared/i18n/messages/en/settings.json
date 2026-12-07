@@ -813,7 +813,6 @@
   "settingsDevicesWorkRemovalUnfinished": "Its work cannot start yet: an earlier removal on {device} has not finished.",
   "settingsDevicesWorkStarting": "Its work on {device} is starting.",
   "settingsDevicesWorksOnce": "works once · {left} left",
-  "settingsFirstMatesCannotControl": "Cannot control it",
   "settingsFirstMatesLabel": "Your first mates",
   "settingsFirstMatesListedAsWork": "{name} lists this computer as one that runs work; none runs here",
   "settingsFirstMatesRunsWork": "This computer takes work for it",

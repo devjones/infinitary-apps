@@ -4588,7 +4588,6 @@
 "settingsDevicesWorkRemovalUnfinished" = "Son travail ne peut pas encore démarrer : un retrait précédent sur %1$@ n’est pas terminé.";
 "settingsDevicesWorkStarting" = "Son travail sur %1$@ démarre.";
 "settingsDevicesWorksOnce" = "fonctionne une fois · reste %1$@";
-"settingsFirstMatesCannotControl" = "Ne peut pas le contrôler";
 "settingsFirstMatesLabel" = "Vos seconds";
 "settingsFirstMatesListedAsWork" = "%1$@ indique que cet ordinateur exécute du travail ; aucun ne tourne ici";
 "settingsFirstMatesRunsWork" = "Cet ordinateur prend du travail pour lui";

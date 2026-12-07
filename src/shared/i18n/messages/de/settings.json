@@ -813,7 +813,6 @@
   "settingsDevicesWorkRemovalUnfinished": "Seine Arbeit kann noch nicht starten: Eine frühere Entfernung auf {device} ist nicht abgeschlossen.",
   "settingsDevicesWorkStarting": "Seine Arbeit auf {device} startet.",
   "settingsDevicesWorksOnce": "funktioniert einmal · noch {left}",
-  "settingsFirstMatesCannotControl": "Kann ihn nicht steuern",
   "settingsFirstMatesLabel": "Deine ersten Offiziere",
   "settingsFirstMatesListedAsWork": "{name} führt diesen Computer als einen, der Arbeit ausführt; hier läuft keine",
   "settingsFirstMatesRunsWork": "Dieser Computer übernimmt Arbeit für ihn",
