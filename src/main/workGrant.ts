@@ -84,12 +84,17 @@ export class WorkGrant {
     return fold ? { fold } : {};
   }
 
-  /** Whether the home `homeKey` is the one this computer's work runs for and last said it may not control it. */
-  controlOffThere(homeKey: string): boolean {
+  /**
+   * Whether the kept entry `deviceId` is the very grant this computer's work
+   * keeps and its home last said it may not control it. Matched by device id,
+   * not home: another entry this window keeps for the same home is a
+   * separate device whose control that word says nothing of.
+   */
+  controlOffThere(deviceId: string): boolean {
     const { workDir, joined } = this.options;
     if (!workDir) return false;
     const said = controlSaidThere(workDir, joined.leftDeviceId());
-    return said?.homeKey === homeKey && !said.control;
+    return said?.deviceId === deviceId && !said.control;
   }
 
   /**

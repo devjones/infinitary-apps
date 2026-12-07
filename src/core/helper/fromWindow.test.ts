@@ -89,6 +89,7 @@ describe("a Mac's window and its work", () => {
     expect(controlSaidThere(dataDir, null)).toEqual({
       name: "MacBook Pro",
       homeKey: home,
+      deviceId: "mini",
       control: false,
     });
     expect(controlSaidThere(dataDir, "mini")).toBeNull();
@@ -98,6 +99,7 @@ describe("a Mac's window and its work", () => {
     expect(controlSaidThere(dataDir, null)).toEqual({
       name: "MacBook Pro",
       homeKey: home,
+      deviceId: "mini",
       control: true,
     });
   });
