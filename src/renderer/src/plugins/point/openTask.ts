@@ -4,6 +4,7 @@ import { minimizedRowId, presentTask } from "@shared/taskWaiting";
 import { z } from "zod";
 import { pressesSoFar } from "../../app/presses";
 import { isHeldEntry, shownEntry } from "../../app/stack";
+import { readCardsAgain } from "../../app/stackActions";
 import { useShellStore } from "../../app/store";
 import { boardOnScreen, searchedTask } from "../reads/appExecutor";
 
@@ -75,7 +76,7 @@ export async function openTask(value: OpenTaskValue, since = pressesSoFar()): Pr
   );
   if (minimized.length) {
     await Promise.all(minimized.map((card) => window.infinitary.cards.minimize(card.id, false)));
-    shell.applyCards(await window.infinitary.cards.list());
+    await readCardsAgain(useShellStore.getState);
   }
   let { waitingCardId } = presentTask(detail, useShellStore.getState().cards);
   if (!waitingCardId && showableRequiredAction(detail)) {

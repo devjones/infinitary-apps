@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { WebSocket } from "ws";
 import { FramePartsReader } from "./frameParts";
 import { replacedFrame } from "./journal";
-import { type FrameAbout, Outbox } from "./outbox";
+import { type FrameAbout, LEAST_TRIP_MS, Outbox } from "./outbox";
 
 /**
  * A socket that records what the outbox writes and pings, and answers only
@@ -453,14 +453,56 @@ describe("the order the outbox writes frames in", () => {
   });
 });
 
+describe("waiting for the device to answer for what was sent", () => {
+  // Review of #356's fix: the phone's catch-up log heard its long read answered when a short one that went ahead was.
+  it("waits for the frames sent before, however a short result goes ahead of them", () => {
+    const { socket, out } = outbox({ pieceBytes: 64, aheadTrips: 0 });
+    const busy = result(1, 400);
+    const long = result(2, 1_000);
+    out.send(busy.text, undefined, busy.about);
+    out.send(long.text, undefined, long.about);
+    let readAtAnswer: string[] | undefined;
+    out.whenAnswered((answered) => {
+      expect(answered).toBe(true);
+      readAtAnswer = framesRead(socket, false);
+    });
+    const short = result(3, 10);
+    out.send(short.text, undefined, short.about);
+    socket.answerAll();
+    expect(readAtAnswer).toEqual([busy.text, short.text, long.text]);
+  });
+
+  // Review of #356's fix: a whole list replaced behind the wait shrank what was sent, so the wait heard only the close.
+  it("hears the answer when a whole list it waits behind is replaced", () => {
+    const { socket, out } = outbox({ pieceBytes: 64, aheadTrips: 0 });
+    const busy = result(1, 400);
+    const older = push(1, "inf:cards", 1_000);
+    const newer = push(2, "inf:cards", 10);
+    out.send(busy.text, undefined, busy.about);
+    out.send(older.text, undefined, older.about);
+    const heard: boolean[] = [];
+    out.whenAnswered((answered) => heard.push(answered));
+    out.send(newer.text, undefined, newer.about);
+    socket.answerAll();
+    expect(heard).toEqual([true]);
+  });
+});
+
 /**
  * A link that carries `rate` bytes a millisecond in order, and answers each
- * ping `trip` milliseconds after the bytes before it have gone, driven a
- * millisecond at a time.
+ * ping `trip` milliseconds after the bytes before it have gone, plus what
+ * `late` adds to the ping it counts, in the order the pings went, driven a
+ * millisecond at a time. `trip` may change while it runs.
  */
-function linked(options: { pieceBytes: number; rate: number; trip: number }) {
+function linked(options: {
+  pieceBytes: number;
+  rate: number;
+  trip: number;
+  late?: (ping: number) => number;
+}) {
   let now = 0;
   let free = 0;
+  let pinged = 0;
   const pongs: { at: number; name: string }[] = [];
   const socket = new Recorded();
   const out = new Outbox(socket as unknown as WebSocket, {
@@ -476,11 +518,15 @@ function linked(options: { pieceBytes: number; rate: number; trip: number }) {
     done?.();
   };
   socket.ping = (name) => {
-    pongs.push({ at: Math.max(free, now) + options.trip, name });
+    const at = Math.max(free, now) + options.trip + (options.late?.(pinged++) ?? 0);
+    pongs.push({ at: Math.max(at, pongs.at(-1)?.at ?? 0), name });
   };
   return {
     out,
     arrived,
+    set trip(ms: number) {
+      options.trip = ms;
+    },
     now: () => now,
     tick: () => {
       now += 1;
@@ -510,8 +556,44 @@ describe("how much the outbox lets go ahead of an answer", () => {
       expect(last).toBeLessThan((total / rate) * 1.1 + trip * 12);
       // About two round trips: never past three of them and a piece, once started.
       const settled = leads.slice(Math.floor(leads.length / 2));
-      expect(Math.max(...settled)).toBeLessThanOrEqual(3 * rate * trip + 4 * 1024 * 3);
+      expect(Math.max(...settled)).toBeLessThanOrEqual(
+        3 * rate * Math.max(trip, LEAST_TRIP_MS) + 4 * 1024 * 3,
+      );
     }
+  });
+
+  // Review of #356's fix: an event-loop stall of a few milliseconds now and then held the window near one piece for good.
+  it("keeps the link full when an answer now and then comes late", () => {
+    // A fast local link: 100 MB/s, answered a millisecond after.
+    const rate = 100_000;
+    const link = linked({
+      pieceBytes: 4 * 1024,
+      rate,
+      trip: 1,
+      late: (ping) => (ping % 20 === 0 ? 5 : 0),
+    });
+    const total = 64 * 1024 * 1024;
+    link.out.send("a".repeat(total));
+    while (link.out.waiting > 0) link.tick();
+    expect(link.arrived.at(-1)?.at ?? 0).toBeLessThan((total / rate) * 1.1 + 12);
+  });
+
+  // Review of #356's fix: a round trip measured short early on kept the window small once the link's grew.
+  it("keeps the link full after its round trip grows", () => {
+    const link = linked({ pieceBytes: 4 * 1024, rate: 140, trip: 20 });
+    link.out.send("a".repeat(1024 * 1024));
+    while (link.out.waiting > 0) link.tick();
+    link.trip = 190;
+    // A quiet stretch the heartbeat names every second, as a connection's does.
+    for (let second = 0; second < 15; second++) {
+      link.out.mark();
+      for (let ms = 0; ms < 1_000; ms++) link.tick();
+    }
+    const total = 4 * 1024 * 1024;
+    const start = link.now();
+    link.out.send("b".repeat(total));
+    while (link.out.waiting > 0) link.tick();
+    expect((link.arrived.at(-1)?.at ?? 0) - start).toBeLessThan((total / 140) * 1.1 + 190 * 12);
   });
 
   // #356: a small frame, or a quiet stretch, measured the link at what it had to send and started over at 4 KiB.
