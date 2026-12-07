@@ -12,8 +12,9 @@ import { shortCommit } from "./buildIdentity";
 import { type AppCostLimitView, costLimitSchema, formatUsd } from "./costLimit";
 import { crewSpeedSchema, SPEED_NAMES } from "./crewSpeed";
 import { type DecisionsView, decisionAnswererSchema, decisionModelDone } from "./decisions";
+import { deviceAbilitySchema } from "./deviceAbilities";
 import type { DeviceMake } from "./deviceArrival";
-import { addressFormOffer, addressOffer, deviceInviteLine } from "./deviceInvite";
+import { abilityFormOffer, addressFormOffer, addressOffer, deviceInviteLine } from "./deviceInvite";
 import { anotherUserHere, COMPUTER, HERE } from "./deviceNames";
 import {
   buildsSourceThere,
@@ -239,6 +240,7 @@ export type HandoverOffer = {
     | { remove: string }
     | { add: string }
     | { addressForm: true }
+    | { addFormCan: "control" | "work" }
     | { update: string }
     | { tailscale: boolean }
     | { ability: { deviceId: string; ability: "control" | "work"; on: boolean } }
@@ -532,7 +534,8 @@ const actionLines = {
   // conversation, and words typed on a paired view - which reach the
   // Firstmate as the captain's - can neither add a device nor remove one.
   "device-invite": {
-    fields: ["kind", "command"],
+    // `abilities` is chosen by the captain in + A computer's form, which `can` opens preset.
+    fields: ["kind", "command", "abilities"],
     area: "general",
     tier: "hands",
     handover: "devices",
@@ -542,6 +545,7 @@ const actionLines = {
       name: deviceNameSchema.optional(),
       how: z.enum(["link", "command", "another-user", "address", "phone"]).optional(),
       address: remoteLoginAddressSchema.optional(),
+      can: deviceAbilitySchema.optional(),
     }),
     line: deviceInviteLine(false),
     // A Windows PC adds no computer by its address, so its first mate recommends the link.
@@ -559,6 +563,12 @@ const actionLines = {
     done: () => "made a ten-minute link to add a device",
     offer: (v, _current, here) => {
       const name = typeof v.name === "string" ? v.name : null;
+      if (v.can === "work" || v.can === "control") {
+        // A phone only shows cards and another user only takes work: neither has the other switch.
+        if (v.how === "phone" || v.how === "another-user")
+          throw new Error(`can is for a ${COMPUTER.one} added by link, command or address.`);
+        return abilityFormOffer(name, v.can);
+      }
       // A Windows PC adds no computer by its address (its own ssh keeps no
       // control connection): there the address way offers the link instead.
       if (v.how === "address" && here.platform !== "win32") {

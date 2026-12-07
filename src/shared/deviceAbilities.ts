@@ -65,6 +65,63 @@ export type DeviceAbilities = z.infer<typeof deviceAbilitiesSchema>;
 /** The two switches chosen for one device: each on for a part it has until it is turned off. */
 export type AbilityChoice = { control: boolean; work: boolean };
 
+/** Every switch on: what a link grants when its form turned none off. */
+export const GRANT_BOTH: AbilityChoice = { control: true, work: true };
+
+/**
+ * What the add form allowed a computer it adds (docs/devices.md, "Choosing
+ * what it can do"): both switches, at least one on, since an added computer
+ * does at least one thing.
+ */
+export const abilityGrantSchema = z
+  .strictObject({ control: z.boolean(), work: z.boolean() })
+  .refine((grant) => grant.control || grant.work);
+
+/**
+ * The add form's two switches after the captain turns one: turning off the
+ * only switch that is on turns the other on.
+ */
+export function turnInForm(
+  grant: AbilityChoice,
+  ability: DeviceAbility,
+  on: boolean,
+): AbilityChoice {
+  const next = { ...grant, [ability]: on };
+  if (next.control || next.work) return next;
+  return ability === "control" ? { control: false, work: true } : { control: true, work: false };
+}
+
+/**
+ * The one switch a link grants alone, its `can` part, or undefined when it
+ * grants both, so a link that grants both reads as before.
+ */
+export function grantOnly(grant: AbilityChoice): DeviceAbility | undefined {
+  if (grant.control && grant.work) return undefined;
+  return grant.control ? "control" : "work";
+}
+
+/** What a link grants, from its `can` part. */
+export function grantOf(only: DeviceAbility | undefined): AbilityChoice {
+  if (only === undefined) return GRANT_BOTH;
+  return { control: only === "control", work: only === "work" };
+}
+
+/**
+ * The switches a join keeps (docs/devices.md, "Choosing what it can do"):
+ * each part the kind it joins as has, and only where the link's grant has it
+ * on, so a join never grants more than its link's form allowed. Null when
+ * every part the kind has is one the grant turned off, such as a computer
+ * that joins to control only with a link that grants work only: that join
+ * is refused.
+ */
+export function joinedChoice(kind: Kind, grant: AbilityChoice): AbilityChoice | null {
+  const choice = {
+    control: kindHasControl(kind) && grant.control,
+    work: kindHasWork(kind) && grant.work,
+  };
+  return choice.control || choice.work ? choice : null;
+}
+
 /** Whether a device of this kind has the window part, which controls. */
 export function kindHasControl(kind: Kind): boolean {
   return kind !== "work";
@@ -188,4 +245,19 @@ export function abilityChange(
   if (on) return null;
   const left = abilitiesLeft(kind, { ...choice, [ability]: false });
   return left.length === 0 && !keepsCopy ? "last" : null;
+}
+
+/**
+ * The one switch a device joined with alone, as its `device_joined` event
+ * says it: only for a device with both parts whose link's form turned the
+ * other off, never for one that lacks a part.
+ */
+export function joinedWithOnly(device: { abilities?: DeviceAbilities | undefined }): {
+  can?: DeviceAbility;
+} {
+  const shown = device.abilities;
+  if (!shown || shown.control.fixed || shown.work.fixed) return {};
+  if (shown.control.on && !shown.work.on) return { can: "control" };
+  if (shown.work.on && !shown.control.on) return { can: "work" };
+  return {};
 }

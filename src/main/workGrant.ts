@@ -90,7 +90,15 @@ export class WorkGrant {
    * cannot control it, while its Can control is off there, and once it is
    * turned back on, that it may, until the window follows it (`open`).
    */
-  controlSaid(): { name: string; control: boolean } | null {
+  /** Whether the home `homeKey` is the one this computer's work runs for and last said it may not control it. */
+  controlOffThere(homeKey: string): boolean {
+    const { workDir, joined } = this.options;
+    if (!workDir) return false;
+    const said = controlSaidThere(workDir, joined.leftDeviceId());
+    return said?.homeKey === homeKey && !said.control;
+  }
+
+  controlSaid(): { name: string; homeKey: string; control: boolean } | null {
     const { workDir, joined } = this.options;
     if (!workDir) return null;
     const said = controlSaidThere(workDir, joined.leftDeviceId());

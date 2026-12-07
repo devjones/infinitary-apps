@@ -11,7 +11,17 @@ import {
   type PairRefusal,
   pairRequestSchema,
 } from "@shared/connection";
-import type { AbilityAnswer, DeviceAbility } from "@shared/deviceAbilities";
+import {
+  type AbilityAnswer,
+  type DeviceAbility,
+  GRANT_BOTH,
+  grantOf,
+  grantOnly,
+  joinedChoice,
+  kindHasControl,
+  kindHasWork,
+  narrowedKind,
+} from "@shared/deviceAbilities";
 import { COMPUTER, HERE } from "@shared/deviceNames";
 import {
   buildPairingLink,
@@ -338,6 +348,10 @@ export class DevicePairing implements PairedDevices {
     options: { remoteLogin?: string; via?: "ssh"; locality?: Locality; lastsMs?: number } = {},
   ): DeviceInvite {
     this.refuseWhileUnreadable();
+    // Only a link for another computer offers the add form's switches; a phone's only controls.
+    if (request.abilities && (request.kind !== "mac" || request.phone))
+      throw new Error(`Only a link that adds another ${COMPUTER.one} says what it can do.`);
+    const only = request.abilities ? grantOnly(request.abilities) : undefined;
     if (options.via && (!deviceRunsWork(request.kind) || !options.remoteLogin || request.command))
       throw new Error(
         `Only a computer that runs work, added by its address, reaches ${HERE.this} over SSH.`,
@@ -356,6 +370,7 @@ export class DevicePairing implements PairedDevices {
       ...(options.remoteLogin ? { remoteLogin: options.remoteLogin } : {}),
       ...(options.via ? { via: options.via } : {}),
       ...(options.locality ? { locality: options.locality } : {}),
+      ...(only ? { grant: grantOf(only) } : {}),
     });
     const cancel = this.schedule(lasts, () => {
       this.timers.delete(cancel);
@@ -380,6 +395,7 @@ export class DevicePairing implements PairedDevices {
         code,
         ...(options.via ? { via: options.via } : {}),
         ...(also.length > 0 ? { also } : {}),
+        ...(only ? { can: only } : {}),
       }),
       kind: request.kind,
       expiresAt,
@@ -949,20 +965,33 @@ export class DevicePairing implements PairedDevices {
       return this.foundAgain(link, listed, devicePin, request.data.found, reached, system);
     // One entry per key, so Remove always cuts the key off.
     if (listed) return refuse("paired");
+    // A join never grants more than its link's form allowed: a kind whose
+    // every part the form turned off is not what the link was made for.
+    const choice = joinedChoice(kind, link.grant ?? GRANT_BOTH);
+    if (!choice) return refuse("kind");
+    const narrowed = choice.control !== kindHasControl(kind) || choice.work !== kindHasWork(kind);
+    // With the switches file unreadable the narrower kind is kept as the true
+    // one, so the join still grants no more; adding it again widens it.
+    const entryKind = narrowed && this.abilities.unreadable() ? narrowedKind(kind, choice) : kind;
     const entry: Entry = {
       id: randomUUID(),
-      kind,
+      kind: entryKind,
       name: request.data.name,
       pairedAt: this.now(),
-      ...(deviceRunsWork(kind) && user ? { user: user.name } : {}),
+      ...(deviceRunsWork(entryKind) && user ? { user: user.name } : {}),
       onThisMac,
       keyPin: devicePin,
     };
     link.spent = true;
+    // The switches are written before the list, so a list that names the
+    // device never reads wider than the form allowed, even cut short between.
+    const keepsChoice = narrowed && entryKind === kind;
     try {
+      if (keepsChoice) this.abilities.keep(entry.id, kind, choice);
       this.save([...this.entries, entry]);
     } catch (error) {
       link.spent = false;
+      if (keepsChoice) this.abilities.forget(entry.id);
       throw error;
     }
     link.deviceId = entry.id;
@@ -977,7 +1006,7 @@ export class DevicePairing implements PairedDevices {
     try {
       this.onJoined(
         view,
-        deviceRunsWork(kind) ? request.data.found : undefined,
+        deviceRunsWork(entryKind) ? request.data.found : undefined,
         false,
         request.data.window === true,
       );

@@ -1,6 +1,8 @@
 import type { MachineLoginOutcome } from "@shared/accounts";
+import type { DeviceAbility } from "@shared/deviceAbilities";
 import { anotherUserHere, COMPUTER, HERE } from "@shared/deviceNames";
 import { type LeftReason, PAIRING_LINK_TTL_MS, userDisplayName } from "@shared/devices";
+import * as m from "@shared/i18n/messages.generated";
 
 /**
  * What a person reads in Terminal when this Mac, or another user on it,
@@ -41,6 +43,8 @@ const NOTHING_CHANGED_HERE = "Nothing changed.";
 
 /** A Mac that runs its home's work may also control it, from Firstmate opened there. */
 const OPEN_HERE = `Open Infinitary here any time to control it from ${HERE.this}, with no new link.`;
+
+const RUNS_GIVEN = "It runs only the projects you give it, with sign-ins of its own.";
 
 /**
  * Whether the work runs in the background now that it joined
@@ -98,14 +102,14 @@ export const helperWords = {
    * this computer's system, which says what another user here may read; a
    * Mac's unless the composer names another.
    */
-  ask: (place: HomePlace, user: string, platform = "darwin") =>
+  ask: (place: HomePlace, user: string, platform = "darwin", can?: DeviceAbility) =>
     place.thisMac
       ? [
           `Infinitary on ${HERE.this} asks the user ${user} to run its work.`,
           `${userDisplayName(user)} only runs work and cannot control your first mate.`,
           anotherUserHere(platform).reads,
         ]
-      : macAsk(there(place), user),
+      : macAsk(there(place), user, can),
 
   prompt: "Type yes to agree: ",
 
@@ -132,7 +136,8 @@ export const helperWords = {
   /**
    * Joined. A Mac that may also control its home (a grant of kind `mac`)
    * says it can, from Firstmate opened there (docs/view.md, "A Mac that
-   * runs work").
+   * runs work"), unless its link's add form allowed one switch alone
+   * (`only`, docs/devices.md, "Choosing what it can do").
    */
   joined: (
     place: HomePlace,
@@ -140,6 +145,7 @@ export const helperWords = {
     user: string,
     background: InBackground,
     controls = false,
+    only?: DeviceAbility,
   ) => {
     if (background === "unavailable" || background === "unknown")
       return ["Joined.", ...startupGuidance(background)];
@@ -149,7 +155,9 @@ export const helperWords = {
         ...userInBackground(user, background),
       ];
     const named = home ?? there(place);
-    const open = controls ? [OPEN_HERE] : [];
+    if (only === "control")
+      return [m.devicesTerminalJoinedControlOnly({ here: HERE.This, home: named }), OPEN_HERE];
+    const open = only === "work" ? [m.devicesTerminalWorkOnly()] : controls ? [OPEN_HERE] : [];
     switch (background) {
       case "running":
         return [
@@ -384,11 +392,12 @@ function notFinished(paths: readonly string[]): string[] {
 }
 
 /** The question a command asks before it gets Firstmate onto another Mac, or joins with it. */
-export function macAsk(home: string, user: string): string[] {
-  return [
-    `Infinitary on ${home} asks to add ${HERE.this}, as the user ${user}.`,
-    "It runs only the projects you give it, with sign-ins of its own.",
-  ];
+export function macAsk(home: string, user: string, can?: DeviceAbility): string[] {
+  const asks = `Infinitary on ${home} asks to add ${HERE.this}, as the user ${user}.`;
+  // What the link's add form allowed (docs/devices.md, "Choosing what it can do").
+  if (can === "control") return [asks, m.devicesTerminalControlOnly({ here: HERE.this })];
+  if (can === "work") return [asks, m.devicesTerminalWorkOnly(), RUNS_GIVEN];
+  return [asks, RUNS_GIVEN];
 }
 
 /**

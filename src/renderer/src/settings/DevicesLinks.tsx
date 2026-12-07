@@ -1,9 +1,12 @@
+import type { DeviceAbility } from "@shared/deviceAbilities";
 import { HERE } from "@shared/deviceNames";
 import {
   type DeviceAddresses,
   type DeviceInvite,
   firewallWords,
   type HomeFirewall,
+  LINK_SAY,
+  parsePairingLink,
   phoneRouteWords,
 } from "@shared/devices";
 import { formatDate, formatNumber } from "@shared/i18n/format";
@@ -767,6 +770,28 @@ function PhoneSteps({
   );
 }
 
+/** The one part a link made with a switch off grants (docs/devices.md, "Choosing what it can do"). */
+function canOf(link: string): DeviceAbility | undefined {
+  try {
+    return parsePairingLink(link).can;
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * A link's or a computer's command's words when + A computer's form turned a
+ * switch off: what the computer will do, in place of the link's line that it
+ * controls and takes work.
+ */
+function onlyPanelSay(make: DevicePanelMake, link: string): string[] | null {
+  const can = canOf(link);
+  if (!can || (make !== "link" && make !== "command")) return null;
+  const only =
+    can === "work" ? m.settingsDevicesPanelWorkOnly() : m.settingsDevicesPanelControlOnly();
+  return make === "link" ? [only, LINK_SAY.computer[1]] : [only, ...PANEL_WORDS.command.say];
+}
+
 /** An open link's or command's words, code, Copy, clock and Stop it. */
 function LinkBody({ invite, make, now, firewall, startCopied, onStop }: OpenLinkProps) {
   const here = useHereAs();
@@ -774,9 +799,12 @@ function LinkBody({ invite, make, now, firewall, startCopied, onStop }: OpenLink
   const text = invite.command?.text ?? invite.link;
   const [copied, copyText] = useCopied(startCopied);
   const copy = () => copyText(text);
+  const say = onlyPanelSay(make, invite.link) ?? words.say;
   return (
     <>
-      <div className="fm-devices-panel-say">{here(words.say.join(" "))}</div>
+      <div className="fm-devices-panel-say" data-device-panel-can={canOf(invite.link)}>
+        {here(say.join(" "))}
+      </div>
       {make === "phone" && (
         <>
           <div className="fm-devices-panel-say">{here(phoneRouteWords(invite.link))}</div>

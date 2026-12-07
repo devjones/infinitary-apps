@@ -310,7 +310,7 @@ export class Shell {
     return {
       role: "home",
       left: this.options.joined.left(),
-      ...(workFor ? { workFor } : {}),
+      ...(workFor ? { workFor: { name: workFor.name, control: workFor.control } } : {}),
       ...(this.homeCaughtUp ? { caughtUp: this.homeCaughtUp } : {}),
       ...(this.homeLinkBack ? { linkBack: this.homeLinkBack } : {}),
       ...(command ? { command } : {}),
@@ -636,7 +636,8 @@ export class Shell {
       (id) => kept.find((each) => each.id === id)?.record.grant.kind ?? null,
     );
     for (const { id, record } of kept) {
-      const runsWork = working.includes(id);
+      const cannotControl = this.workGrant.controlOffThere(record.grant.homeKey);
+      const runsWork = cannotControl || working.includes(id);
       rows.push({
         id,
         name: record.name ?? record.grant.at,
@@ -645,6 +646,7 @@ export class Shell {
         runsWork,
         listedAsWork: !runsWork && record.grant.kind === "mac",
         takeOver: id === shown ? undefined : this.rowTakeOver(id),
+        ...(cannotControl ? { cannotControl: true as const } : {}),
       });
     }
     return {

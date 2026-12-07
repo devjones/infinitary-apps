@@ -1388,6 +1388,13 @@ public enum PhoneMessages {
     public static func `devicesAbilityCardWorkOffTitle`(`device`: String) -> String { PhoneWords.format("devicesAbilityCardWorkOffTitle", [`device`]) }
     public static func `devicesAbilityCardWorkOn`() -> String { PhoneWords.format("devicesAbilityCardWorkOn", []) }
     public static func `devicesAbilityCardWorkOnTitle`(`device`: String) -> String { PhoneWords.format("devicesAbilityCardWorkOnTitle", [`device`]) }
+    public static func `devicesAddControlOnlyResult`(`computer`: String) -> String { PhoneWords.format("devicesAddControlOnlyResult", [`computer`]) }
+    public static func `devicesAddControlOnlyTitle`() -> String { PhoneWords.format("devicesAddControlOnlyTitle", []) }
+    public static func `devicesAddControlOnlyTitleNamed`(`device`: String) -> String { PhoneWords.format("devicesAddControlOnlyTitleNamed", [`device`]) }
+    public static func `devicesAddOnlyOpen`() -> String { PhoneWords.format("devicesAddOnlyOpen", []) }
+    public static func `devicesAddWorkOnlyResult`(`computer`: String) -> String { PhoneWords.format("devicesAddWorkOnlyResult", [`computer`]) }
+    public static func `devicesAddWorkOnlyTitle`() -> String { PhoneWords.format("devicesAddWorkOnlyTitle", []) }
+    public static func `devicesAddWorkOnlyTitleNamed`(`device`: String) -> String { PhoneWords.format("devicesAddWorkOnlyTitleNamed", [`device`]) }
     public static func `devicesAddressCardAdd`() -> String { PhoneWords.format("devicesAddressCardAdd", []) }
     public static func `devicesAddressCardAsk`() -> String { PhoneWords.format("devicesAddressCardAsk", []) }
     public static func `devicesAddressCardNoAccount`(`computer`: String) -> String { PhoneWords.format("devicesAddressCardNoAccount", [`computer`]) }
@@ -1518,7 +1525,10 @@ public enum PhoneMessages {
     public static func `devicesJoinSetUpWaiting`() -> String { PhoneWords.format("devicesJoinSetUpWaiting", []) }
     public static func `devicesJoinShows`(`computer`: String, `here`: String) -> String { PhoneWords.format("devicesJoinShows", [`computer`, `here`]) }
     public static func `devicesJoinStaysBeside`() -> String { PhoneWords.format("devicesJoinStaysBeside", []) }
+    public static func `devicesJoinTakeWork`() -> String { PhoneWords.format("devicesJoinTakeWork", []) }
     public static func `devicesJoinTryAgain`() -> String { PhoneWords.format("devicesJoinTryAgain", []) }
+    public static func `devicesJoinWorkOnly`(`address`: String, `computer`: String, `here`: String) -> String { PhoneWords.format("devicesJoinWorkOnly", [`address`, `computer`, `here`]) }
+    public static func `devicesJoinWorkOnlySay`() -> String { PhoneWords.format("devicesJoinWorkOnlySay", []) }
     public static func `devicesJoinYourAccount`() -> String { PhoneWords.format("devicesJoinYourAccount", []) }
     public static func `devicesKeepsOwnCopy`() -> String { PhoneWords.format("devicesKeepsOwnCopy", []) }
     public static func `devicesMoveLookOff`() -> String { PhoneWords.format("devicesMoveLookOff", []) }
@@ -1634,6 +1644,9 @@ public enum PhoneMessages {
     public static func `devicesSourceTooOldNext`() -> String { PhoneWords.format("devicesSourceTooOldNext", []) }
     public static func `devicesSourceWentBack`(`device`: String) -> String { PhoneWords.format("devicesSourceWentBack", [`device`]) }
     public static func `devicesTakesNoWork`(`device`: String) -> String { PhoneWords.format("devicesTakesNoWork", [`device`]) }
+    public static func `devicesTerminalControlOnly`(`here`: String) -> String { PhoneWords.format("devicesTerminalControlOnly", [`here`]) }
+    public static func `devicesTerminalJoinedControlOnly`(`here`: String, `home`: String) -> String { PhoneWords.format("devicesTerminalJoinedControlOnly", [`here`, `home`]) }
+    public static func `devicesTerminalWorkOnly`() -> String { PhoneWords.format("devicesTerminalWorkOnly", []) }
     public static func `devicesUpdateApp`() -> String { PhoneWords.format("devicesUpdateApp", []) }
     public static func `devicesUpdateAppNamed`(`device`: String) -> String { PhoneWords.format("devicesUpdateAppNamed", [`device`]) }
     public static func `devicesUpdateLater`() -> String { PhoneWords.format("devicesUpdateLater", []) }
@@ -1728,6 +1741,8 @@ public enum PhoneMessages {
     public static func `feedClaudeBypassWithheld`() -> String { PhoneWords.format("feedClaudeBypassWithheld", []) }
     public static func `feedComputerControlOff`(`name`: String, `where`: String) -> String { PhoneWords.format("feedComputerControlOff", [`name`, `where`]) }
     public static func `feedComputerControlOn`(`name`: String, `where`: String) -> String { PhoneWords.format("feedComputerControlOn", [`name`, `where`]) }
+    public static func `feedComputerJoinedControlOnly`(`name`: String, `way`: String) -> String { PhoneWords.format("feedComputerJoinedControlOnly", [`name`, `way`]) }
+    public static func `feedComputerJoinedWorkOnly`(`name`: String, `way`: String) -> String { PhoneWords.format("feedComputerJoinedWorkOnly", [`name`, `way`]) }
     public static func `feedComputerLeft`(`name`: String) -> String { PhoneWords.format("feedComputerLeft", [`name`]) }
     public static func `feedComputerOtherFirstMate`(`here`: String, `name`: String, `projects`: String) -> String { PhoneWords.format("feedComputerOtherFirstMate", [`here`, `name`, `projects`]) }
     public static func `feedComputerOutOfReach`(`here`: String, `name`: String, `projects`: String) -> String { PhoneWords.format("feedComputerOutOfReach", [`here`, `name`, `projects`]) }
@@ -1756,6 +1771,8 @@ public enum PhoneMessages {
     public static func `feedFirstmateStepFiled`(`change`: String) -> String { PhoneWords.format("feedFirstmateStepFiled", [`change`]) }
     public static func `feedFirstmateStepFiledWhy`(`change`: String, `why`: String) -> String { PhoneWords.format("feedFirstmateStepFiledWhy", [`change`, `why`]) }
     public static func `feedHandedToFirstmate`() -> String { PhoneWords.format("feedHandedToFirstmate", []) }
+    public static func `feedJoinedOnLocal`() -> String { PhoneWords.format("feedJoinedOnLocal", []) }
+    public static func `feedJoinedOnPrivate`() -> String { PhoneWords.format("feedJoinedOnPrivate", []) }
     public static func `feedMerged`() -> String { PhoneWords.format("feedMerged", []) }
     public static func `feedMergesOnItsOwn`() -> String { PhoneWords.format("feedMergesOnItsOwn", []) }
     public static func `feedModelCreditsRanOut`() -> String { PhoneWords.format("feedModelCreditsRanOut", []) }
@@ -4418,6 +4435,7 @@ public enum PhoneMessages {
     public static func `settingsDevicesAddByCommandWhen`() -> String { PhoneWords.format("settingsDevicesAddByCommandWhen", []) }
     public static func `settingsDevicesAddByLink`() -> String { PhoneWords.format("settingsDevicesAddByLink", []) }
     public static func `settingsDevicesAddByLinkWhen`() -> String { PhoneWords.format("settingsDevicesAddByLinkWhen", []) }
+    public static func `settingsDevicesAddCanRunLater`() -> String { PhoneWords.format("settingsDevicesAddCanRunLater", []) }
     public static func `settingsDevicesAddComputer`() -> String { PhoneWords.format("settingsDevicesAddComputer", []) }
     public static func `settingsDevicesAddFailed`() -> String { PhoneWords.format("settingsDevicesAddFailed", []) }
     public static func `settingsDevicesAddIt`() -> String { PhoneWords.format("settingsDevicesAddIt", []) }
@@ -4565,6 +4583,7 @@ public enum PhoneMessages {
     public static func `settingsDevicesPanelCommandLabel`() -> String { PhoneWords.format("settingsDevicesPanelCommandLabel", []) }
     public static func `settingsDevicesPanelCommandNetwork`() -> String { PhoneWords.format("settingsDevicesPanelCommandNetwork", []) }
     public static func `settingsDevicesPanelCommandRun`() -> String { PhoneWords.format("settingsDevicesPanelCommandRun", []) }
+    public static func `settingsDevicesPanelControlOnly`() -> String { PhoneWords.format("settingsDevicesPanelControlOnly", []) }
     public static func `settingsDevicesPanelCopyCommand`() -> String { PhoneWords.format("settingsDevicesPanelCopyCommand", []) }
     public static func `settingsDevicesPanelCopyLink`() -> String { PhoneWords.format("settingsDevicesPanelCopyLink", []) }
     public static func `settingsDevicesPanelLinkLabel`() -> String { PhoneWords.format("settingsDevicesPanelLinkLabel", []) }
@@ -4581,6 +4600,7 @@ public enum PhoneMessages {
     public static func `settingsDevicesPanelUserCommandLogIn`() -> String { PhoneWords.format("settingsDevicesPanelUserCommandLogIn", []) }
     public static func `settingsDevicesPanelUserCommandLogInWindows`() -> String { PhoneWords.format("settingsDevicesPanelUserCommandLogInWindows", []) }
     public static func `settingsDevicesPanelUserCommandSwitchBack`() -> String { PhoneWords.format("settingsDevicesPanelUserCommandSwitchBack", []) }
+    public static func `settingsDevicesPanelWorkOnly`() -> String { PhoneWords.format("settingsDevicesPanelWorkOnly", []) }
     public static func `settingsDevicesPhoneAppCodeLabel`() -> String { PhoneWords.format("settingsDevicesPhoneAppCodeLabel", []) }
     public static func `settingsDevicesPhoneCodeLabel`() -> String { PhoneWords.format("settingsDevicesPhoneCodeLabel", []) }
     public static func `settingsDevicesPhonePlayCodeLabel`() -> String { PhoneWords.format("settingsDevicesPhonePlayCodeLabel", []) }
@@ -4747,6 +4767,7 @@ public enum PhoneMessages {
     public static func `settingsDevicesWorkRemovalUnfinished`(`device`: String) -> String { PhoneWords.format("settingsDevicesWorkRemovalUnfinished", [`device`]) }
     public static func `settingsDevicesWorkStarting`(`device`: String) -> String { PhoneWords.format("settingsDevicesWorkStarting", [`device`]) }
     public static func `settingsDevicesWorksOnce`(`left`: String) -> String { PhoneWords.format("settingsDevicesWorksOnce", [`left`]) }
+    public static func `settingsFirstMatesCannotControl`() -> String { PhoneWords.format("settingsFirstMatesCannotControl", []) }
     public static func `settingsFirstMatesLabel`() -> String { PhoneWords.format("settingsFirstMatesLabel", []) }
     public static func `settingsFirstMatesListedAsWork`(`name`: String) -> String { PhoneWords.format("settingsFirstMatesListedAsWork", [`name`]) }
     public static func `settingsFirstMatesRunsWork`() -> String { PhoneWords.format("settingsFirstMatesRunsWork", []) }
@@ -6582,6 +6603,7 @@ public enum PhoneMessages {
     public static func `viewBrowserAddressUpdateThere`(`mac`: String) -> String { PhoneWords.format("viewBrowserAddressUpdateThere", [`mac`]) }
     public static func `viewBrowserHttpUpdateThere`(`mac`: String) -> String { PhoneWords.format("viewBrowserHttpUpdateThere", [`mac`]) }
     public static func `viewControlOnAgain`(`name`: String) -> String { PhoneWords.format("viewControlOnAgain", [`name`]) }
+    public static func `viewDevicesAddAbilitiesUpdateThere`(`mac`: String) -> String { PhoneWords.format("viewDevicesAddAbilitiesUpdateThere", [`mac`]) }
     public static func `viewFromHomeOnly`(`mac`: String) -> String { PhoneWords.format("viewFromHomeOnly", [`mac`]) }
     public static func `viewFromHomeOnlyThere`() -> String { PhoneWords.format("viewFromHomeOnlyThere", []) }
     public static func `viewGoogleUpdateThere`(`mac`: String) -> String { PhoneWords.format("viewGoogleUpdateThere", [`mac`]) }
@@ -8100,6 +8122,13 @@ extension PhoneWords {
         "devicesAbilityCardWorkOffTitle": ["device"],
         "devicesAbilityCardWorkOn": [],
         "devicesAbilityCardWorkOnTitle": ["device"],
+        "devicesAddControlOnlyResult": ["computer"],
+        "devicesAddControlOnlyTitle": [],
+        "devicesAddControlOnlyTitleNamed": ["device"],
+        "devicesAddOnlyOpen": [],
+        "devicesAddWorkOnlyResult": ["computer"],
+        "devicesAddWorkOnlyTitle": [],
+        "devicesAddWorkOnlyTitleNamed": ["device"],
         "devicesAddressCardAdd": [],
         "devicesAddressCardAsk": [],
         "devicesAddressCardNoAccount": ["computer"],
@@ -8230,7 +8259,10 @@ extension PhoneWords {
         "devicesJoinSetUpWaiting": [],
         "devicesJoinShows": ["computer", "here"],
         "devicesJoinStaysBeside": [],
+        "devicesJoinTakeWork": [],
         "devicesJoinTryAgain": [],
+        "devicesJoinWorkOnly": ["address", "computer", "here"],
+        "devicesJoinWorkOnlySay": [],
         "devicesJoinYourAccount": [],
         "devicesKeepsOwnCopy": [],
         "devicesMoveLookOff": [],
@@ -8346,6 +8378,9 @@ extension PhoneWords {
         "devicesSourceTooOldNext": [],
         "devicesSourceWentBack": ["device"],
         "devicesTakesNoWork": ["device"],
+        "devicesTerminalControlOnly": ["here"],
+        "devicesTerminalJoinedControlOnly": ["here", "home"],
+        "devicesTerminalWorkOnly": [],
         "devicesUpdateApp": [],
         "devicesUpdateAppNamed": ["device"],
         "devicesUpdateLater": [],
@@ -8440,6 +8475,8 @@ extension PhoneWords {
         "feedClaudeBypassWithheld": [],
         "feedComputerControlOff": ["name", "where"],
         "feedComputerControlOn": ["name", "where"],
+        "feedComputerJoinedControlOnly": ["name", "way"],
+        "feedComputerJoinedWorkOnly": ["name", "way"],
         "feedComputerLeft": ["name"],
         "feedComputerOtherFirstMate": ["here", "name", "projects"],
         "feedComputerOutOfReach": ["here", "name", "projects"],
@@ -8468,6 +8505,8 @@ extension PhoneWords {
         "feedFirstmateStepFiled": ["change"],
         "feedFirstmateStepFiledWhy": ["change", "why"],
         "feedHandedToFirstmate": [],
+        "feedJoinedOnLocal": [],
+        "feedJoinedOnPrivate": [],
         "feedMerged": [],
         "feedMergesOnItsOwn": [],
         "feedModelCreditsRanOut": [],
@@ -11130,6 +11169,7 @@ extension PhoneWords {
         "settingsDevicesAddByCommandWhen": [],
         "settingsDevicesAddByLink": [],
         "settingsDevicesAddByLinkWhen": [],
+        "settingsDevicesAddCanRunLater": [],
         "settingsDevicesAddComputer": [],
         "settingsDevicesAddFailed": [],
         "settingsDevicesAddIt": [],
@@ -11277,6 +11317,7 @@ extension PhoneWords {
         "settingsDevicesPanelCommandLabel": [],
         "settingsDevicesPanelCommandNetwork": [],
         "settingsDevicesPanelCommandRun": [],
+        "settingsDevicesPanelControlOnly": [],
         "settingsDevicesPanelCopyCommand": [],
         "settingsDevicesPanelCopyLink": [],
         "settingsDevicesPanelLinkLabel": [],
@@ -11293,6 +11334,7 @@ extension PhoneWords {
         "settingsDevicesPanelUserCommandLogIn": [],
         "settingsDevicesPanelUserCommandLogInWindows": [],
         "settingsDevicesPanelUserCommandSwitchBack": [],
+        "settingsDevicesPanelWorkOnly": [],
         "settingsDevicesPhoneAppCodeLabel": [],
         "settingsDevicesPhoneCodeLabel": [],
         "settingsDevicesPhonePlayCodeLabel": [],
@@ -11459,6 +11501,7 @@ extension PhoneWords {
         "settingsDevicesWorkRemovalUnfinished": ["device"],
         "settingsDevicesWorkStarting": ["device"],
         "settingsDevicesWorksOnce": ["left"],
+        "settingsFirstMatesCannotControl": [],
         "settingsFirstMatesLabel": [],
         "settingsFirstMatesListedAsWork": ["name"],
         "settingsFirstMatesRunsWork": [],
@@ -13294,6 +13337,7 @@ extension PhoneWords {
         "viewBrowserAddressUpdateThere": ["mac"],
         "viewBrowserHttpUpdateThere": ["mac"],
         "viewControlOnAgain": ["name"],
+        "viewDevicesAddAbilitiesUpdateThere": ["mac"],
         "viewFromHomeOnly": ["mac"],
         "viewFromHomeOnlyThere": [],
         "viewGoogleUpdateThere": ["mac"],

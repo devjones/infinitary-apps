@@ -1325,6 +1325,13 @@
 "devicesAbilityCardWorkOffTitle" = "%1$@ に作業を渡すのをやめますか？";
 "devicesAbilityCardWorkOn" = "そこで新しいタスクを再び開始できます。";
 "devicesAbilityCardWorkOnTitle" = "%1$@ が再び作業を引き受けられるようにしますか？";
+"devicesAddControlOnlyResult" = "一等航海士は%1$@に残ります。そのコンピューターは、そこで開いた Infinitary から一等航海士を操作でき、作業は引き受けません。";
+"devicesAddControlOnlyTitle" = "一等航海士の操作だけを行うコンピューターを追加";
+"devicesAddControlOnlyTitleNamed" = "%1$@ を一等航海士の操作専用として追加";
+"devicesAddOnlyOpen" = "そのスイッチだけをオンにしたフォームをここで開き、アドレス、リンク、コマンドのいずれかで追加してください。";
+"devicesAddWorkOnlyResult" = "一等航海士は%1$@に残ります。そのコンピューターは渡したプロジェクトだけを実行し、一等航海士は操作できません。";
+"devicesAddWorkOnlyTitle" = "作業を引き受けるだけのコンピューターを追加";
+"devicesAddWorkOnlyTitleNamed" = "%1$@ を作業の引き受け専用として追加";
 "devicesAddressCardAdd" = "追加する";
 "devicesAddressCardAsk" = "コンピューターを追加できるのはあなたのクリックだけなので、先に確認します。";
 "devicesAddressCardNoAccount" = "このアドレスにはアカウント名がないため、%1$@でのあなたのユーザー名でサインインします。そちらのアカウント名が違う場合は、先に教えてください。";
@@ -1452,7 +1459,10 @@
 "devicesJoinSetUpWaiting" = "一等航海士のコンピューターがこのコンピューターを追加するのを待っています。その後、このウインドウが自動で一等航海士を開きます。";
 "devicesJoinShows" = "%2$@ に一等航海士が表示されます。カード、タスク、会話はその %1$@ に残ります。";
 "devicesJoinStaysBeside" = "このウインドウの外で起動した一等航海士がここで動いています。このウインドウから別のコンピューターに参加するには、先にそれを停止してください。";
+"devicesJoinTakeWork" = "作業を引き受ける";
 "devicesJoinTryAgain" = "もう一度試す";
+"devicesJoinWorkOnly" = "このリンクで、%3$@ は %1$@ の %2$@ 上の一等航海士の作業を引き受けられます。一等航海士を操作することはできません。";
+"devicesJoinWorkOnlySay" = "渡したプロジェクトだけを、専用のサインインで実行します。";
 "devicesJoinYourAccount" = "アカウント";
 "devicesKeepsOwnCopy" = "専用の Infinitary のコピーで実行中";
 "devicesMoveLookOff" = "Computer cleanup ランブックがオフの間は、一等航海士は空き容量を探せません。先に 設定、ランブック でオンにしてください。";
@@ -1568,6 +1578,9 @@
 "devicesSourceTooOldNext" = "そちらに最新の Infinitary リリースをインストールしてから、もう一度「合わせる」を選んでください。";
 "devicesSourceWentBack" = "%1$@ は以前のコピーに戻りました。このコンピュータのコードからのビルドが時間内にこのコンピュータに届かなかったためです。";
 "devicesTakesNoWork" = "%1$@ は作業を引き受けません。「設定 → デバイス」で「作業を引き受けられる」をオンにしてください。";
+"devicesTerminalControlOnly" = "%1$@ で開いた Infinitary から一等航海士を操作でき、作業は引き受けません。";
+"devicesTerminalJoinedControlOnly" = "参加しました。%1$@ は %2$@ の作業を引き受けません。";
+"devicesTerminalWorkOnly" = "作業を引き受けるだけで、一等航海士は操作できません。";
 "devicesUpdateApp" = "アプリをアップデート";
 "devicesUpdateAppNamed" = "%1$@ のアプリをアップデート";
 "devicesUpdateLater" = "後でアップデート";
@@ -1660,6 +1673,8 @@
 "feedClaudeBypassWithheld" = "Claude Code のポリシーにより権限のバイパスも自動モードも使えないため、この乗組員はコマンドの実行やファイルの編集ができません";
 "feedComputerControlOff" = "%1$@ は一等航海士を操作できなくなりました。%2$@";
 "feedComputerControlOn" = "%1$@ が一等航海士を操作できるようになりました。%2$@";
+"feedComputerJoinedControlOnly" = "%1$@ が参加しました。一等航海士を操作でき、作業は引き受けません。一等航海士のタスクと会話はこのコンピューターに残ります。%2$@";
+"feedComputerJoinedWorkOnly" = "%1$@ が参加しました。作業を引き受けるだけで、一等航海士は操作できません。%2$@";
 "feedComputerLeft" = "%1$@ が離脱しました。";
 "feedComputerOtherFirstMate" = "%2$@ は現在、別の一等航海士の作業を実行しています。%3$@ での作業は%1$@削除すると停止します。";
 "feedComputerOutOfReach" = "%2$@ と連絡がつきません。戻ってきたら、%3$@ での作業の状況が%1$@更新されます。";
@@ -1688,6 +1703,8 @@
 "feedFirstmateStepFiled" = "%1$@ のマージ時に、マージカードの記載どおり一等航海士の作業として登録";
 "feedFirstmateStepFiledWhy" = "%1$@ のマージ時に、マージカードの記載どおり一等航海士の作業として登録: %2$@";
 "feedHandedToFirstmate" = "一等航海士に渡しました。一等航海士が自分のツールで行います";
+"feedJoinedOnLocal" = "このネットワーク経由でこのコンピューターに接続しました。";
+"feedJoinedOnPrivate" = "プライベートネットワーク経由でこのコンピューターに接続しました。";
 "feedMerged" = "マージ済み";
 "feedMergesOnItsOwn" = "自動でマージ";
 "feedModelCreditsRanOut" = "このモデルには追加使用量が必要ですが、使い切っています - 追加使用量に余裕が戻るか、プランがリセットされると再開します";
@@ -4245,6 +4262,7 @@
 "settingsDevicesAddByCommandWhen" = "そちらの Terminal で入力できる場合。";
 "settingsDevicesAddByLink" = "そちらの Infinitary にリンクを貼り付ける";
 "settingsDevicesAddByLinkWhen" = "そのコンピューターの前にいる場合や、Windows PC の場合。";
+"settingsDevicesAddCanRunLater" = "「一等航海士を実行できる」は、あとでその行で設定します。";
 "settingsDevicesAddComputer" = "コンピューター";
 "settingsDevicesAddFailed" = "このコンピューターを追加できませんでした。";
 "settingsDevicesAddIt" = "追加";
@@ -4390,6 +4408,7 @@
 "settingsDevicesPanelCommandLabel" = "新しいコマンド · 別のコンピューター";
 "settingsDevicesPanelCommandNetwork" = "このコンピューターから Infinitary を取得するため、両方が同じネットワークにある必要があります。";
 "settingsDevicesPanelCommandRun" = "相手のコンピューターの「ターミナル」で、作業を実行するユーザーとして一度だけ実行してください。";
+"settingsDevicesPanelControlOnly" = "一等航海士を操作でき、作業は引き受けないコンピューターを追加します。";
 "settingsDevicesPanelCopyCommand" = "コマンドをコピー";
 "settingsDevicesPanelCopyLink" = "リンクをコピー";
 "settingsDevicesPanelLinkLabel" = "新しいリンク";
@@ -4406,6 +4425,7 @@
 "settingsDevicesPanelUserCommandLogIn" = "作業を実行するユーザーでログインし、「ターミナル」でこれを一度だけ実行してください。";
 "settingsDevicesPanelUserCommandLogInWindows" = "作業を実行するユーザーで Windows にサインインし、そこで Infinitary をインストールしてから、PowerShell でこれを一度だけ実行してください。";
 "settingsDevicesPanelUserCommandSwitchBack" = "参加したと表示されたら、元のユーザーに戻ってください。";
+"settingsDevicesPanelWorkOnly" = "作業を引き受けるだけで、一等航海士は操作できないコンピューターを追加します。";
 "settingsDevicesPhoneAppCodeLabel" = "スマートフォンのカメラでこのコードを読み取ると、App Store の Infinitary が開きます";
 "settingsDevicesPhoneCodeLabel" = "スマートフォンの Infinitary でこのコードを読み取ってください";
 "settingsDevicesPhonePlayCodeLabel" = "スマートフォンのカメラでこのコードを読み取ると、Google Play の Infinitary が開きます";
@@ -4565,9 +4585,10 @@
 "settingsDevicesWorkRemovalUnfinished" = "まだ作業を開始できません。%1$@ で以前の削除が完了していません。";
 "settingsDevicesWorkStarting" = "%1$@ の作業を開始しています。";
 "settingsDevicesWorksOnce" = "1回だけ有効 · 残り %1$@";
+"settingsFirstMatesCannotControl" = "操作はできません";
 "settingsFirstMatesLabel" = "一等航海士";
 "settingsFirstMatesListedAsWork" = "%1$@ はこのコンピュータを作業を実行するものとして記載していますが、ここでは何も実行されません";
-"settingsFirstMatesRunsWork" = "このコンピュータでその作業を実行しています";
+"settingsFirstMatesRunsWork" = "このコンピューターがその作業を引き受けています";
 "settingsFirstMatesSay" = "ウインドウには一度に1人を表示します。ウインドウ上部かここで切り替えます。";
 "settingsFirstMatesSwitch" = "切り替え";
 "settingsFirstMatesSwitchNamed" = "%1$@ に切り替え";
@@ -6353,6 +6374,7 @@
 "viewBrowserAddressUpdateThere" = "ここにアドレスを入力するには、%1$@ の Infinitary をアップデートしてください。";
 "viewBrowserHttpUpdateThere" = "ここで http のサイトを開くには、%1$@ の Infinitary をアップデートしてください。";
 "viewControlOnAgain" = "このコンピューターから %1$@ の一等航海士をまた操作できます。";
+"viewDevicesAddAbilitiesUpdateThere" = "コンピューターを追加するときにできることを選ぶには、%1$@ の Infinitary をアップデートしてください。";
 "viewFromHomeOnly" = "これは %1$@ の設定にしかありません。そちらでこのカードから選んでください。";
 "viewFromHomeOnlyThere" = "これは一等航海士のコンピューターの設定にしかありません。そちらでこのカードから選んでください。";
 "viewGoogleUpdateThere" = "ここから Google にサインインするには、%1$@ の Infinitary をアップデートしてください。";

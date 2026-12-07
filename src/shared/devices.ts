@@ -2,8 +2,11 @@ import { z } from "zod";
 import { appFollowReportSchema } from "./appFollow";
 import { shortCommit } from "./buildIdentity";
 import {
+  abilityGrantSchema,
   type DeviceAbilities,
+  type DeviceAbility,
   deviceAbilitiesSchema,
+  deviceAbilitySchema,
   kindHasControl,
   kindHasWork,
 } from "./deviceAbilities";
@@ -12,6 +15,7 @@ import { dialAddressSchema, splitDialAddress } from "./dialAddress";
 import { inLanguage } from "./i18n/current.ts";
 import { SOURCE_LANGUAGE } from "./i18n/languages.ts";
 import * as m from "./i18n/messages.generated.ts";
+import { englishOf, type Said, said, saidPart, wordSaid } from "./i18n/said.ts";
 import { phoneTailscaleSchema } from "./tailscale";
 import { updateLetGoSchema, updateWorkSchema } from "./update";
 import { deviceWorkSetupSchema } from "./workSetup";
@@ -287,6 +291,13 @@ export const pairingLinkSchema = z.strictObject({
    * One optional part, so a link without it reads as before.
    */
   also: z.array(dialAddressSchema).max(PAIRING_LINK_ALSO_MAX).optional(),
+  /**
+   * The one switch the link grants alone, when its add form turned the
+   * other off (docs/devices.md, "Choosing what it can do"); absent, both.
+   * Only words read it: the home keeps what the form allowed with the link
+   * and grants no more, whatever a device says.
+   */
+  can: deviceAbilitySchema.optional(),
 });
 export type PairingLink = z.infer<typeof pairingLinkSchema>;
 
@@ -297,6 +308,7 @@ const LINK_PARTS = {
   code: "code",
   via: "via",
   also: "also",
+  can: "can",
 } as const;
 
 export function buildPairingLink(link: PairingLink): string {
@@ -308,6 +320,7 @@ export function buildPairingLink(link: PairingLink): string {
     code: parsed.code,
     ...(parsed.via ? { via: parsed.via } : {}),
     ...(parsed.also?.length ? { also: parsed.also.join(",") } : {}),
+    ...(parsed.can ? { can: parsed.can } : {}),
   });
   return `${PAIRING_LINK_PREFIX}${query.toString()}`;
 }
@@ -938,6 +951,12 @@ export const deviceInviteRequestSchema = z.strictObject({
    * `another-user` for kind `work`, which only a command adds.
    */
   command: deviceCommandForSchema.optional(),
+  /**
+   * What the add form allowed the computer this link adds, only for kind
+   * `mac` and never for a phone (docs/devices.md, "Choosing what it can
+   * do"); absent, both. The home keeps it with the link.
+   */
+  abilities: abilityGrantSchema.optional(),
 });
 export type DeviceInviteRequest = z.infer<typeof deviceInviteRequestSchema>;
 
@@ -1093,7 +1112,12 @@ export function deviceJoinedLine(joined: {
   found?: FoundTools | undefined;
   again?: boolean | undefined;
   reachedOn?: "local" | "private" | undefined;
+  can?: DeviceAbility | undefined;
 }): string {
+  if (joined.can && !joined.again) {
+    const fact = deviceJoinedOnlySaid({ ...joined, can: joined.can });
+    return wordSaid(fact) ?? englishOf(fact);
+  }
   const way =
     joined.reachedOn === "private"
       ? ` It reached ${HERE.this} on your private network.`
@@ -1114,6 +1138,31 @@ export function deviceJoinedLine(joined: {
   return joined.found
     ? `${joined.name} joined your devices. ${foundWords(joined.found)}${way}`
     : `${joined.name} joined your devices.${way}`;
+}
+
+/**
+ * The feed's line for a computer that joined with one switch alone, its
+ * link's add form having turned the other off (docs/devices.md, "Choosing
+ * what it can do"), in the catalog's words.
+ */
+export function deviceJoinedOnlySaid(joined: {
+  name: string;
+  can: DeviceAbility;
+  reachedOn?: "local" | "private" | undefined;
+}): Said {
+  const way =
+    joined.reachedOn === "private"
+      ? saidPart("feedJoinedOnPrivate")
+      : joined.reachedOn === "local"
+        ? saidPart("feedJoinedOnLocal")
+        : "";
+  return said(
+    joined.can === "work" ? "feedComputerJoinedWorkOnly" : "feedComputerJoinedControlOnly",
+    {
+      name: joined.name,
+      way,
+    },
+  );
 }
 
 export function namesInWords(names: readonly string[]): string {

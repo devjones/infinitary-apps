@@ -1,4 +1,4 @@
-import type { DeviceAbility } from "@shared/deviceAbilities";
+import type { AbilityChoice, DeviceAbility } from "@shared/deviceAbilities";
 import type { DeviceAddresses, DeviceInvite, DeviceRemoveWhen, DeviceView } from "@shared/devices";
 import { deviceJoinedLine, deviceRunsWork } from "@shared/devices";
 import type { NearbyMacsView } from "@shared/nearbyMacs";
@@ -433,6 +433,9 @@ export type DevicesTabViewProps = {
   problem: string | null;
   onAddMac: () => void;
   onCancelAddress: () => void;
+  /** What the add form allows the computer it adds; absent where no add form is drawn. */
+  addAbilities?: AbilityChoice;
+  onAddAbilities?: (choice: AbilityChoice) => void;
   onAddAt: (address: string) => void;
   /** The captain's yes on the check line. */
   onConfirm: (question: RemoteLoginConfirmQuestion) => void;

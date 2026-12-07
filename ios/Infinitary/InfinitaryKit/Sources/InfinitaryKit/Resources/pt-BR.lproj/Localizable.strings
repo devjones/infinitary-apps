@@ -1325,6 +1325,13 @@
 "devicesAbilityCardWorkOffTitle" = "Parar de dar trabalho a %1$@?";
 "devicesAbilityCardWorkOn" = "Novas tarefas podem voltar a começar lá.";
 "devicesAbilityCardWorkOnTitle" = "Permitir que %1$@ volte a aceitar trabalho?";
+"devicesAddControlOnlyResult" = "Seu imediato fica em %1$@. Aquele computador pode controlá-lo pelo Infinitary aberto lá e não aceita trabalho.";
+"devicesAddControlOnlyTitle" = "Adicionar um computador que só controla seu imediato";
+"devicesAddControlOnlyTitleNamed" = "Adicionar seu %1$@ só para controlar seu imediato";
+"devicesAddOnlyOpen" = "Abra o formulário aqui com só esse botão ligado e depois adicione-o pelo endereço, por um link ou por um comando.";
+"devicesAddWorkOnlyResult" = "Seu imediato fica em %1$@. Aquele computador executa só os projetos que você der a ele e não pode controlar seu imediato.";
+"devicesAddWorkOnlyTitle" = "Adicionar um computador que só aceita trabalho";
+"devicesAddWorkOnlyTitleNamed" = "Adicionar seu %1$@ só para aceitar trabalho";
 "devicesAddressCardAdd" = "Adicionar";
 "devicesAddressCardAsk" = "Só o seu clique pode adicionar um computador, por isso pergunto antes.";
 "devicesAddressCardNoAccount" = "Este endereço não indica nenhuma conta, então entro com seu nome de usuário em %1$@. Se sua conta lá tiver outro nome, me diga antes.";
@@ -1452,7 +1459,10 @@
 "devicesJoinSetUpWaiting" = "Esperando o computador do seu imediato adicionar este. Depois, esta janela abre o seu imediato sozinha.";
 "devicesJoinShows" = "%2$@ mostra o seu imediato. Os cartões, as tarefas e a conversa dele ficam naquele %1$@.";
 "devicesJoinStaysBeside" = "Um imediato iniciado fora desta janela está rodando aqui. Pare-o primeiro para entrar em outro computador a partir desta janela.";
+"devicesJoinTakeWork" = "Aceitar trabalho para ele";
 "devicesJoinTryAgain" = "Tentar de novo";
+"devicesJoinWorkOnly" = "Este link permite que %3$@ aceite trabalho para o imediato do %2$@ em %1$@. Ele não pode controlá-lo.";
+"devicesJoinWorkOnlySay" = "Ele executa só os projetos que você der a ele, com logins próprios.";
 "devicesJoinYourAccount" = "Sua conta";
 "devicesKeepsOwnCopy" = "Executa sua própria cópia do Infinitary";
 "devicesMoveLookOff" = "Seu imediato não pode procurar espaço enquanto o manual Computer cleanup estiver desligado. Ligue-o primeiro em Ajustes, Manuais.";
@@ -1568,6 +1578,9 @@
 "devicesSourceTooOldNext" = "Instale lá a versão mais recente do Infinitary e escolha Igualar de novo.";
 "devicesSourceWentBack" = "%1$@ voltou para a cópia que usava antes, porque o build do código deste computador não chegou a este computador a tempo.";
 "devicesTakesNoWork" = "%1$@ não aceita trabalho. Ative Pode aceitar trabalho para ele em Ajustes → Dispositivos.";
+"devicesTerminalControlOnly" = "Ele pode controlar seu imediato pelo Infinitary aberto em %1$@ e não aceita trabalho.";
+"devicesTerminalJoinedControlOnly" = "Entrou. %1$@ não aceita trabalho para %2$@.";
+"devicesTerminalWorkOnly" = "Ele só aceita trabalho e não pode controlar seu imediato.";
 "devicesUpdateApp" = "Atualizar app";
 "devicesUpdateAppNamed" = "Atualizar o app em %1$@";
 "devicesUpdateLater" = "Atualizar mais tarde";
@@ -1660,6 +1673,8 @@
 "feedClaudeBypassWithheld" = "uma política do Claude Code não deixa a este tripulante nem o bypass de permissões nem o modo automático, então ele não pode executar comandos nem editar arquivos";
 "feedComputerControlOff" = "%1$@ não pode mais controlar seu imediato.%2$@";
 "feedComputerControlOn" = "%1$@ já pode controlar seu imediato.%2$@";
+"feedComputerJoinedControlOnly" = "%1$@ entrou. Ele pode controlar seu imediato e não aceita trabalho. As tarefas e a conversa do seu imediato ficam neste computador.%2$@";
+"feedComputerJoinedWorkOnly" = "%1$@ entrou. Ele só aceita trabalho e não pode controlar seu imediato.%2$@";
 "feedComputerLeft" = "%1$@ saiu.";
 "feedComputerOtherFirstMate" = "%2$@ agora roda trabalho para outro imediato. O trabalho dele em %3$@ para quando você o remover %1$@.";
 "feedComputerOutOfReach" = "%2$@ está fora de alcance. O que ele fez em %3$@ se atualiza %1$@ quando ele voltar.";
@@ -1688,6 +1703,8 @@
 "feedFirstmateStepFiled" = "Registrada para seu imediato quando %1$@ foi mesclada, como o cartão de mesclagem listava";
 "feedFirstmateStepFiledWhy" = "Registrada para seu imediato quando %1$@ foi mesclada, como o cartão de mesclagem listava: %2$@";
 "feedHandedToFirstmate" = "Entregue ao seu imediato, que a faz com as próprias ferramentas";
+"feedJoinedOnLocal" = " Ele chegou a este computador por esta rede.";
+"feedJoinedOnPrivate" = " Ele chegou a este computador pela sua rede privada.";
 "feedMerged" = "Mesclada";
 "feedMergesOnItsOwn" = "mescla por conta própria";
 "feedModelCreditsRanOut" = "este modelo precisa de uso extra, e ele acabou - continua assim que o uso extra tiver espaço de novo ou o plano for renovado";
@@ -4245,6 +4262,7 @@
 "settingsDevicesAddByCommandWhen" = "Você pode digitar no Terminal de lá.";
 "settingsDevicesAddByLink" = "Colar um link no Infinitary de lá";
 "settingsDevicesAddByLinkWhen" = "Você está nesse computador, ou ele é um PC com Windows.";
+"settingsDevicesAddCanRunLater" = "O botão Pode executar seu imediato é definido depois, na linha dele.";
 "settingsDevicesAddComputer" = "Um computador";
 "settingsDevicesAddFailed" = "Não foi possível adicionar este computador.";
 "settingsDevicesAddIt" = "Adicionar";
@@ -4390,6 +4408,7 @@
 "settingsDevicesPanelCommandLabel" = "Novo comando · outro computador";
 "settingsDevicesPanelCommandNetwork" = "Ele baixa o Infinitary deste computador, então os dois precisam estar na mesma rede.";
 "settingsDevicesPanelCommandRun" = "Execute isto uma vez no Terminal do outro computador, como o usuário que deve rodar o trabalho dele.";
+"settingsDevicesPanelControlOnly" = "Ele adiciona um computador que pode controlar seu imediato e não aceita trabalho.";
 "settingsDevicesPanelCopyCommand" = "Copiar comando";
 "settingsDevicesPanelCopyLink" = "Copiar link";
 "settingsDevicesPanelLinkLabel" = "Novo link";
@@ -4406,6 +4425,7 @@
 "settingsDevicesPanelUserCommandLogIn" = "Faça login como o usuário que deve rodar o trabalho e execute isto uma vez no Terminal.";
 "settingsDevicesPanelUserCommandLogInWindows" = "Entre no Windows como o usuário que deve rodar o trabalho, instale o Infinitary nele e execute isto uma vez no PowerShell.";
 "settingsDevicesPanelUserCommandSwitchBack" = "Volte para o seu usuário quando ele disser que entrou.";
+"settingsDevicesPanelWorkOnly" = "Ele adiciona um computador que só aceita trabalho e não pode controlar seu imediato.";
 "settingsDevicesPhoneAppCodeLabel" = "Escaneie este código com a câmera do celular para abrir o Infinitary na App Store";
 "settingsDevicesPhoneCodeLabel" = "Escaneie este código dentro do Infinitary no seu celular";
 "settingsDevicesPhonePlayCodeLabel" = "Escaneie este código com a câmera do celular para abrir o Infinitary no Google Play";
@@ -4565,9 +4585,10 @@
 "settingsDevicesWorkRemovalUnfinished" = "O trabalho dele ainda não pode começar: uma remoção anterior em %1$@ não terminou.";
 "settingsDevicesWorkStarting" = "O trabalho dele em %1$@ está começando.";
 "settingsDevicesWorksOnce" = "funciona uma vez · faltam %1$@";
+"settingsFirstMatesCannotControl" = "Não pode controlá-lo";
 "settingsFirstMatesLabel" = "Seus imediatos";
 "settingsFirstMatesListedAsWork" = "%1$@ lista este computador como um que executa trabalho; nenhum é executado aqui";
-"settingsFirstMatesRunsWork" = "Este computador executa o trabalho dele";
+"settingsFirstMatesRunsWork" = "Este computador aceita trabalho para ele";
 "settingsFirstMatesSay" = "A janela exibe um de cada vez. Troque no topo da janela ou aqui.";
 "settingsFirstMatesSwitch" = "Trocar";
 "settingsFirstMatesSwitchNamed" = "Trocar para %1$@";
@@ -6353,6 +6374,7 @@
 "viewBrowserAddressUpdateThere" = "Atualize o Infinitary em %1$@ antes de digitar um endereço aqui.";
 "viewBrowserHttpUpdateThere" = "Atualize o Infinitary em %1$@ antes de abrir um site por http aqui.";
 "viewControlOnAgain" = "Este computador pode controlar seu imediato em %1$@ de novo.";
+"viewDevicesAddAbilitiesUpdateThere" = "Atualize o Infinitary em %1$@ antes de escolher o que um computador pode fazer ao adicioná-lo.";
 "viewFromHomeOnly" = "Isso só está nos Ajustes de %1$@. Escolha lá, neste cartão.";
 "viewFromHomeOnlyThere" = "Isso só está nos Ajustes do computador do seu imediato. Escolha lá, neste cartão.";
 "viewGoogleUpdateThere" = "Atualize o Infinitary em %1$@ para fazer login no Google daqui.";

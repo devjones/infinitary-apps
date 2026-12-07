@@ -40,6 +40,7 @@ export interface FirstMateRow {
   runsWork: boolean;
   listedAsWork: boolean;
   takeOver?: TakeOverOffer | undefined;
+  cannotControl?: true | undefined;
 }
 
 export interface FirstMatesView {
@@ -71,6 +72,12 @@ export const firstMateRowSchema: z.ZodType<FirstMateRow> = z.strictObject({
    * without switching to it (docs/view.md, "A computer that cannot control").
    */
   takeOver: takeOverOfferSchema.optional(),
+  /**
+   * This computer takes that first mate's work while its Can control your
+   * first mate is off there, as its work last heard (docs/view.md, "A
+   * computer that cannot control").
+   */
+  cannotControl: z.literal(true).optional(),
 });
 export const firstMatesViewSchema: z.ZodType<FirstMatesView> = z.strictObject({
   /** The row the window shows. */
