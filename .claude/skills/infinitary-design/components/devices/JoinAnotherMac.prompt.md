@@ -92,7 +92,11 @@ The aside reads "Your first mate stays on the computer at `192.168.1.20`.
 Control it from here?", the address in mono as the link names it.
 When the link also names a private-network address it adds ", or on your private network" before the question.
 Then "This computer shows your first mate.
-Its cards, tasks and conversation stay on that computer." and "It can also run work you give it, with sign-ins of its own.", then "To keep your first mate on this computer instead, cancel and set it up here.", with a small primary "Control it from here" and a ghost "Cancel".
+Its cards, tasks and conversation stay on that computer." and "It can also take work you give it, with sign-ins of its own.", then "To keep your first mate on this computer instead, cancel and set it up here.", with a small primary "Control it from here" and a ghost "Cancel".
+A link made with Can take work off leaves out the line on taking work.
+A link made with Can control your first mate off asks instead "This link lets this computer take work for the first mate on the Mac at `192.168.1.20`.
+It cannot control it." over "It runs only the projects you give it, with sign-ins of its own.", with a small primary "Take work for it" and a ghost "Cancel" (`AddAMac.prompt.md`, "What it can do").
+A computer that would only control, beside a first mate of its own, refuses such a link as one made for another kind, before anything is sent.
 While it dials: "Reaching the computer at `192.168.1.20`…" over "This takes a moment."
 There is no spinner.
 

@@ -5,7 +5,7 @@ source:
   "#the-computer-where-your-first-mate-lives":
     "4b2f3b5445024d6a"
   "#add-a-computer":
-    "672695e1ba6e8f81"
+    "4c6a82734bedff90"
   "#control-your-first-mate-from-another-computer":
     "6611076f89277d62"
   "#keep-several-first-mates":
@@ -13,7 +13,9 @@ source:
   "#rename-a-computer":
     "b1feef273d5da84f"
   "#choose-what-a-computer-can-do":
-    "9998e7cf3fce411f"
+    "43c4df03c159b3ad"
+  "#add-a-computer-that-only-takes-work":
+    "5984b9c3f468ad3f"
   "#a-computer-that-runs-work":
     "356750b387362295"
   "#disk-space-on-a-computer-that-runs-work":
@@ -79,7 +81,7 @@ Si Infinitary était fermé sur cet ordinateur quand il a été ajouté, il ouvr
 Un PC Windows rejoint plutôt avec **Coller son lien**.
 
 Sous l’adresse, **Impossible d’y activer la Session à distance ?** propose deux autres façons.
-Chacune ajoute le même type d’ordinateur.
+Chacune ajoute un ordinateur qui peut faire ce que disent les interrupteurs au-dessus (voir [Ajouter un ordinateur qui ne fait que prendre du travail](#add-a-computer-that-only-takes-work)).
 
 **Coller un lien dans Infinitary là-bas**, quand vous êtes devant cet ordinateur, ou que c’est un PC Windows.
 Copiez le lien, puis ouvrez Infinitary pour la première fois sur l’autre ordinateur.
@@ -141,7 +143,6 @@ Désactivez-le, et les fenêtres de cet ordinateur sont coupées aussitôt ; il 
 Désactivez-le, et les tâches déjà là-bas s'y terminent, aucune nouvelle tâche n'y démarre, et ses projets s'exécutent sur l'ordinateur où vit votre second.
 Désactiver un interrupteur demande d'abord, et désactiver le dernier de **Peut contrôler votre second**, **Peut prendre du travail** et **Peut faire tourner votre second** (plus bas) demande plutôt de retirer l'ordinateur.
 Un interrupteur qu'un ordinateur ne peut pas utiliser reste désactivé et dit pourquoi : un téléphone ne fait que contrôler, par exemple.
-Chaque ordinateur que vous ajoutez peut faire les deux jusqu'à ce que vous changiez cela.
 
 Sur l’ordinateur où vit votre second, un ordinateur qui exécute le travail a deux interrupteurs de plus :
 
@@ -152,6 +153,19 @@ Sur l’ordinateur où vit votre second, un ordinateur qui exécute le travail a
 
 Aucun interrupteur n’attend un autre.
 Sur l’ordinateur qui fait tourner votre second, désactiver **Fait tourner votre second**, **Peut faire tourner votre second** ou **Peut contrôler votre second** demande d’abord vers quel ordinateur votre second se déplace.
+
+### Ajouter un ordinateur qui ne fait que prendre du travail {#add-a-computer-that-only-takes-work}
+
+**+ Un ordinateur** affiche les deux mêmes interrupteurs sous **Ce qu’il peut faire**, tous deux activés, au-dessus de l’adresse, du lien et de la commande.
+Pour ajouter un ordinateur qui ne fait qu’exécuter le travail de vos projets, désactivez à cet endroit **Peut contrôler votre second**, puis ajoutez-le par son adresse, un lien ou une commande.
+Pour en ajouter un qui ne fait que contrôler votre second, désactivez plutôt **Peut prendre du travail**.
+Vous ne pouvez pas désactiver les deux : désactiver celui qui reste activé active l’autre.
+
+L’ordinateur rejoint avec ce que vous avez choisi, rien de plus.
+Son lien le dit là où vous le collez, et **Prendre du travail pour lui** remplace **Le contrôler d’ici** ; la commande le dit dans Terminal ; Activité le dit quand il rejoint.
+Un ordinateur qui a déjà son propre second ne peut rejoindre que pour contrôler le vôtre, donc un lien qui ne fait que prendre du travail n’y fonctionne pas.
+Que votre second s’installe sur cet ordinateur ne se choisit pas ici : une fois qu’il a rejoint, vous le choisissez sur sa ligne.
+Vous pouvez aussi demander à votre second un ordinateur qui ne fait que prendre du travail ; sa carte ouvre **+ Un ordinateur** avec cet interrupteur déjà désactivé.
 
 ## Un ordinateur qui exécute le travail {#a-computer-that-runs-work}
 
