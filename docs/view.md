@@ -43,7 +43,7 @@ A link joins only by being pasted there and confirmed: nothing on either Mac ans
 2. It asks once, naming the address the link names: "Your first mate stays on the computer at 192.168.1.20.
    Control it from here?", and for a link for a Mac "It can also take work you give it, with sign-ins of its own."
    (`JOIN_RUNS_WORK`), left out for a link that only controls (`can=control`).
-   A link that only takes work (`can=work`) asks instead "This link lets this computer take work for the first mate on the Mac at 192.168.1.20.
+   A link that only takes work (`can=work`) asks instead "This link lets this computer take work for the first mate on the computer at 192.168.1.20.
    It cannot control it." with Take work for it, and a computer that would only control, beside a first mate of its own, refuses that link as one for another kind before anything is sent (`docs/devices.md`, "Choosing what it can do").
    It explains that this Mac shows the first mate while cards, tasks and conversation stay on that Mac.
    Cancel and set it up here is the alternative for keeping the first mate on this Mac, not a move of the other Mac's record.

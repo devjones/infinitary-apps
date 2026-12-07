@@ -83,19 +83,21 @@ What a click does is one rule both Settings and the move read (`switchStep`):
   Can run your first mate is not chosen here: a line under the switches says it is set later, on the computer's row.
   A phone and another user on this computer have one part each, so their ways carry no choice.
 
+Only the form's own buttons send its answers, with the questions an add by its address asks after (`AddWith.abilities`, `src/renderer/src/settings/DevicesTab.tsx`): a link or a command a card or a row makes grants both, and an expired link's Make a new one keeps the part its link named.
 The form sends its answers with the request only when one switch is off (`abilities`, `{ control, work }`, on `inf:devices:invite` and `inf:devices:add`), and the first mate's computer keeps them with the link in memory (`Link.grant`, `src/core/devices/pairingOptions.ts`); the link itself names the one part left on, `can=work` or `can=control` (below, "The link"), so the computer that joins can say what it will be before the person confirms.
 The join never grants more than the form allowed: at `/pair` the home intersects the parts the joined kind has with the kept answers (`joinedChoice`), refuses as `kind` when nothing is left, writes the switches before the list names the device, and lists it with the narrower kind when the switches file cannot be read (`DevicePairing.claim`, `narrowedKind`).
-So a desktop with a first mate of its own, which joins only to control, is refused a link that only takes work, and a second app on this computer, which only controls, is too.
+So a desktop with a first mate of its own, which joins only to control, is refused a link that only takes work, and a second app on this computer, which only controls, is too; the joining window says "That link only takes work, and this computer only controls your first mate.
+Make a link there with Can control your first mate on."
 A computer that found its home again keeps the switches it has.
 
 Joining says the same in every place the person reads it:
 
-- The joining window asks "This link lets this computer take work for the first mate on the Mac at 192.168.1.20.
+- The joining window asks "This link lets this computer take work for the first mate on the computer at 192.168.1.20.
   It cannot control it." with Take work for it (`JoinAnotherMac`, `docs/view.md`, "Joining").
 - The command in Terminal asks with "It takes work only and cannot control your first mate." or "It can control your first mate from Infinitary opened on this computer, and takes no work.", and its last words say the same (`macAsk`, `joined`, `src/core/helper/words.ts`).
 - Activity says "Mac mini joined.
   It takes work only and cannot control your first mate." or "MacBook Air joined.
-  It can control your first mate and takes no work.", from the `can` on `device_joined` (`deviceJoinedOnlySaid`).
+  It can control your first mate and takes no work.", from the `can` on `device_joined` (`deviceJoinedOnlySaid`), naming this computer as a place (`PLACE_SAID`) so a computer that controls it names the first mate's computer; the link panel's joined line says the same, and asks for no project or sign-in from a computer that only controls.
 - A computer that only controls gets no setup card (below, "Finishing its setup").
 - The first mate's card for a computer the captain asked to only take work or only control opens + A computer with only that switch on (`addFormCan`, `abilityFormOffer`, below, "Asking the first mate").
 - Settings -> Devices' first mates list says of one this computer takes work for but cannot control "This computer takes work for it · Cannot control it" (`cannotControl`, `docs/view.md`, "A computer that cannot control").
