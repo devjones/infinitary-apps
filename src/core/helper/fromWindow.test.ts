@@ -86,11 +86,19 @@ describe("a Mac's window and its work", () => {
 
     joined.ownAbilities({ control: false, work: true });
     expect(windowFromWork(dataDir, null)).toBeNull();
-    expect(controlSaidThere(dataDir, null)).toEqual({ name: "MacBook Pro", control: false });
+    expect(controlSaidThere(dataDir, null)).toEqual({
+      name: "MacBook Pro",
+      homeKey: home,
+      control: false,
+    });
     expect(controlSaidThere(dataDir, "mini")).toBeNull();
 
     joined.ownAbilities({ control: true, work: true });
     expect(windowFromWork(dataDir, null)?.grant.deviceId).toBe("mini");
-    expect(controlSaidThere(dataDir, null)).toEqual({ name: "MacBook Pro", control: true });
+    expect(controlSaidThere(dataDir, null)).toEqual({
+      name: "MacBook Pro",
+      homeKey: home,
+      control: true,
+    });
   });
 });
