@@ -192,11 +192,17 @@ export function entryView(
  * ordinary card, scripted or not - its page is
  * born held, so none of its own behavior starts until it is shown. Task
  * records and past cards are read when shown, since opening a record marks
- * its filing opened, and nothing is prepared behind a hidden window.
+ * its filing opened, and nothing is prepared behind a hidden window or one
+ * left `resting` (./atRest.ts).
  */
-export function unpreparable(entry: StackEntry, windowShown: boolean): Unprepared | null {
+export function unpreparable(
+  entry: StackEntry,
+  windowShown: boolean,
+  resting = false,
+): Unprepared | null {
   if (!windowShown) return "window-hidden";
   if (isHeldEntry(entry)) return "held-view";
+  if (resting) return "at-rest";
   return null;
 }
 

@@ -100,6 +100,7 @@ import {
 import { cardsPutAside } from "../stackActions";
 import { useShellStore } from "../store";
 import { TOP_BAR_HEIGHT } from "../TopBar";
+import { useAtRest } from "./atRest";
 import { CardEdges, FocusEdge, FoldedRailTabs } from "./CardEdges";
 import { CardList } from "./CardList";
 import { COLUMN_ATTRIBUTE, lastColumn } from "./columnFocus";
@@ -467,15 +468,16 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
 
   // The successor a close would bring up - the stack's own rule, never the
   // next arrow - prepared at its own width once its thread history is read.
-  // Nothing is prepared behind a hidden window, and preparing marks nothing
-  // read and changes no rail.
+  // Nothing is prepared behind a hidden window or one left at rest, and
+  // preparing marks nothing read and changes no rail.
   const windowShown = useWindowShown();
+  const resting = useAtRest();
   // The conversation prepares no successor, nor is one: it draws its rounds as it opens.
   const successor =
     card && !conversationOn
       ? dismissalSuccessor(shown, index, unreadCardIds, conversation)
       : undefined;
-  const refused = successor ? unpreparable(successor, windowShown) : null;
+  const refused = successor ? unpreparable(successor, windowShown, resting) : null;
   const candidate =
     successor && refused === null && !successor.conversation ? successor : undefined;
   const candidateId = candidate?.id;
