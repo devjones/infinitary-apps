@@ -202155,6 +202155,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     remove: string().optional(),
     /** Settings -> Devices adds the Mac at this address over Remote Login on arrival. */
     add: string().optional(),
+    /** Settings -> Devices opens + A computer's address form on arrival. */
+    addressForm: literal(true).optional(),
+    /** Settings -> Devices opens + A computer with only this switch on, on arrival. */
+    addFormCan: deviceAbilitySchema.optional(),
     /** Settings -> Devices updates Firstmate on this computer, added by its address, on arrival. */
     update: string().optional(),
     /** Settings -> Devices opens this computer's row to turn one of its switches on arrival. */
