@@ -144,6 +144,7 @@
   "devicesJoinPasteSub": "Você o cria lá, em Ajustes → Dispositivos, ou pedindo ao seu imediato.",
   "devicesJoinPickHint": "Digite sua conta e depois escolha seu {computer} para preencher o endereço dele.",
   "devicesJoinReaching": "Acessando o {computer} em {address}…",
+  "devicesJoinRefusedWorkOnly": "Esse link só aceita trabalho, e {here} só controla seu imediato. Crie lá um link com “Pode controlar seu imediato” ativado.",
   "devicesJoinSetUpChip": "Configurar pelo computador do seu imediato",
   "devicesJoinSetUpCompare": "Quando ele adicionar este computador em {address}, o computador do seu imediato pede que você compare esta linha.",
   "devicesJoinSetUpCopy": "Copiar",

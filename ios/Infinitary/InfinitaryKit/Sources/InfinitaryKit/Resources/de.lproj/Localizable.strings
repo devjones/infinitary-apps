@@ -1440,6 +1440,7 @@
 "devicesJoinPasteSub" = "Du erstellst ihn dort unter Einstellungen → Geräte oder fragst deinen ersten Offizier danach.";
 "devicesJoinPickHint" = "Gib dein Konto ein und wähl dann deinen %1$@, um seine Adresse einzutragen.";
 "devicesJoinReaching" = "%2$@ unter %1$@ wird erreicht …";
+"devicesJoinRefusedWorkOnly" = "Dieser Link übernimmt nur Arbeit, und %1$@ steuert deinen ersten Offizier nur. Erstelle dort einen Link mit eingeschaltetem „Kann deinen ersten Offizier steuern“.";
 "devicesJoinSetUpChip" = "Vom Computer deines ersten Offiziers einrichten";
 "devicesJoinSetUpCompare" = "Wenn er diesen Computer unter %1$@ hinzufügt, bittet dich der Computer deines ersten Offiziers, diese Zeile zu vergleichen.";
 "devicesJoinSetUpCopy" = "Kopieren";
@@ -1673,8 +1674,12 @@
 "feedClaudeBypassWithheld" = "eine Claude-Code-Richtlinie lässt diesem Crewmitglied weder das Umgehen von Berechtigungen noch den automatischen Modus, daher kann es keine Befehle ausführen und keine Dateien bearbeiten";
 "feedComputerControlOff" = "%1$@ kann deinen ersten Offizier nicht mehr steuern.%2$@";
 "feedComputerControlOn" = "%1$@ kann deinen ersten Offizier jetzt steuern.%2$@";
-"feedComputerJoinedControlOnly" = "%1$@ ist beigetreten. Er kann deinen ersten Offizier steuern und übernimmt keine Arbeit. Die Aufgaben und die Unterhaltung deines ersten Offiziers bleiben auf diesem Computer.%2$@";
-"feedComputerJoinedWorkOnly" = "%1$@ ist beigetreten. Er übernimmt nur Arbeit und kann deinen ersten Offizier nicht steuern.%2$@";
+"feedComputerJoinedControlOnly" = "%2$@ ist beigetreten. Er kann deinen ersten Offizier steuern und übernimmt keine Arbeit. Die Aufgaben und die Unterhaltung deines ersten Offiziers bleiben auf %1$@.";
+"feedComputerJoinedControlOnlyLocal" = "%2$@ ist beigetreten. Er kann deinen ersten Offizier steuern und übernimmt keine Arbeit. Die Aufgaben und die Unterhaltung deines ersten Offiziers bleiben auf %1$@. Er hat sich in diesem Netzwerk mit %1$@ verbunden.";
+"feedComputerJoinedControlOnlyPrivate" = "%2$@ ist beigetreten. Er kann deinen ersten Offizier steuern und übernimmt keine Arbeit. Die Aufgaben und die Unterhaltung deines ersten Offiziers bleiben auf %1$@. Er hat sich in deinem privaten Netzwerk mit %1$@ verbunden.";
+"feedComputerJoinedWorkOnly" = "%1$@ ist beigetreten. Er übernimmt nur Arbeit und kann deinen ersten Offizier nicht steuern.";
+"feedComputerJoinedWorkOnlyLocal" = "%2$@ ist beigetreten. Er übernimmt nur Arbeit und kann deinen ersten Offizier nicht steuern. Er hat sich in diesem Netzwerk mit %1$@ verbunden.";
+"feedComputerJoinedWorkOnlyPrivate" = "%2$@ ist beigetreten. Er übernimmt nur Arbeit und kann deinen ersten Offizier nicht steuern. Er hat sich in deinem privaten Netzwerk mit %1$@ verbunden.";
 "feedComputerLeft" = "%1$@ hat deine Geräte verlassen.";
 "feedComputerOtherFirstMate" = "%2$@ führt jetzt Arbeit für einen anderen ersten Offizier aus. Seine Arbeit an %3$@ endet, wenn du ihn %1$@ entfernst.";
 "feedComputerOutOfReach" = "%2$@ ist außer Reichweite. Der Stand seiner Arbeit an %3$@ wird %1$@ aktualisiert, sobald er wieder da ist.";
@@ -1703,8 +1708,6 @@
 "feedFirstmateStepFiled" = "Für deinen ersten Offizier angelegt, als %1$@ zusammengeführt wurde, wie seine Karte zum Zusammenführen es aufführte";
 "feedFirstmateStepFiledWhy" = "Für deinen ersten Offizier angelegt, als %1$@ zusammengeführt wurde, wie seine Karte zum Zusammenführen es aufführte: %2$@";
 "feedHandedToFirstmate" = "An deinen ersten Offizier übergeben, der sie mit seinen eigenen Werkzeugen erledigt";
-"feedJoinedOnLocal" = " Er hat diesen Computer in diesem Netzwerk erreicht.";
-"feedJoinedOnPrivate" = " Er hat diesen Computer in deinem privaten Netzwerk erreicht.";
 "feedMerged" = "Zusammengeführt";
 "feedMergesOnItsOwn" = "führt selbst zusammen";
 "feedModelCreditsRanOut" = "dieses Modell braucht zusätzliche Nutzung, und die ist aufgebraucht - es geht weiter, sobald die zusätzliche Nutzung wieder Raum hat oder der Tarif zurückgesetzt wird";

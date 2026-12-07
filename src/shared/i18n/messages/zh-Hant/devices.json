@@ -138,6 +138,7 @@
   "devicesJoinPasteSub": "在那台電腦的「設定 → 裝置」中產生，或請你的大副產生。",
   "devicesJoinPickHint": "輸入你的帳號，再選擇你的 {computer} 來填入它的位址。",
   "devicesJoinReaching": "正在連絡位於 {address} 的 {computer}…",
+  "devicesJoinRefusedWorkOnly": "這個連結只接工作，而 {here} 只控制你的大副。請在那邊建立一個開啟「可以控制你的大副」的連結。",
   "devicesJoinSetUpChip": "從你大副的電腦上設定",
   "devicesJoinSetUpCompare": "在 {address} 加入這台電腦時，你大副的電腦會請你比對這一行。",
   "devicesJoinSetUpCopy": "拷貝",

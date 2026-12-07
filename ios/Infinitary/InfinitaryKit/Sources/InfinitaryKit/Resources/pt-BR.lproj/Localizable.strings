@@ -1440,6 +1440,7 @@
 "devicesJoinPasteSub" = "Você o cria lá, em Ajustes → Dispositivos, ou pedindo ao seu imediato.";
 "devicesJoinPickHint" = "Digite sua conta e depois escolha seu %1$@ para preencher o endereço dele.";
 "devicesJoinReaching" = "Acessando o %2$@ em %1$@…";
+"devicesJoinRefusedWorkOnly" = "Esse link só aceita trabalho, e %1$@ só controla seu imediato. Crie lá um link com “Pode controlar seu imediato” ativado.";
 "devicesJoinSetUpChip" = "Configurar pelo computador do seu imediato";
 "devicesJoinSetUpCompare" = "Quando ele adicionar este computador em %1$@, o computador do seu imediato pede que você compare esta linha.";
 "devicesJoinSetUpCopy" = "Copiar";
@@ -1673,8 +1674,12 @@
 "feedClaudeBypassWithheld" = "uma política do Claude Code não deixa a este tripulante nem o bypass de permissões nem o modo automático, então ele não pode executar comandos nem editar arquivos";
 "feedComputerControlOff" = "%1$@ não pode mais controlar seu imediato.%2$@";
 "feedComputerControlOn" = "%1$@ já pode controlar seu imediato.%2$@";
-"feedComputerJoinedControlOnly" = "%1$@ entrou. Ele pode controlar seu imediato e não aceita trabalho. As tarefas e a conversa do seu imediato ficam neste computador.%2$@";
-"feedComputerJoinedWorkOnly" = "%1$@ entrou. Ele só aceita trabalho e não pode controlar seu imediato.%2$@";
+"feedComputerJoinedControlOnly" = "%2$@ entrou. Ele pode controlar seu imediato e não aceita trabalho. As tarefas e a conversa do seu imediato ficam em %1$@.";
+"feedComputerJoinedControlOnlyLocal" = "%2$@ entrou. Ele pode controlar seu imediato e não aceita trabalho. As tarefas e a conversa do seu imediato ficam em %1$@. Ele chegou a %1$@ por esta rede.";
+"feedComputerJoinedControlOnlyPrivate" = "%2$@ entrou. Ele pode controlar seu imediato e não aceita trabalho. As tarefas e a conversa do seu imediato ficam em %1$@. Ele chegou a %1$@ pela sua rede privada.";
+"feedComputerJoinedWorkOnly" = "%1$@ entrou. Ele só aceita trabalho e não pode controlar seu imediato.";
+"feedComputerJoinedWorkOnlyLocal" = "%2$@ entrou. Ele só aceita trabalho e não pode controlar seu imediato. Ele chegou a %1$@ por esta rede.";
+"feedComputerJoinedWorkOnlyPrivate" = "%2$@ entrou. Ele só aceita trabalho e não pode controlar seu imediato. Ele chegou a %1$@ pela sua rede privada.";
 "feedComputerLeft" = "%1$@ saiu.";
 "feedComputerOtherFirstMate" = "%2$@ agora roda trabalho para outro imediato. O trabalho dele em %3$@ para quando você o remover %1$@.";
 "feedComputerOutOfReach" = "%2$@ está fora de alcance. O que ele fez em %3$@ se atualiza %1$@ quando ele voltar.";
@@ -1703,8 +1708,6 @@
 "feedFirstmateStepFiled" = "Registrada para seu imediato quando %1$@ foi mesclada, como o cartão de mesclagem listava";
 "feedFirstmateStepFiledWhy" = "Registrada para seu imediato quando %1$@ foi mesclada, como o cartão de mesclagem listava: %2$@";
 "feedHandedToFirstmate" = "Entregue ao seu imediato, que a faz com as próprias ferramentas";
-"feedJoinedOnLocal" = " Ele chegou a este computador por esta rede.";
-"feedJoinedOnPrivate" = " Ele chegou a este computador pela sua rede privada.";
 "feedMerged" = "Mesclada";
 "feedMergesOnItsOwn" = "mescla por conta própria";
 "feedModelCreditsRanOut" = "este modelo precisa de uso extra, e ele acabou - continua assim que o uso extra tiver espaço de novo ou o plano for renovado";

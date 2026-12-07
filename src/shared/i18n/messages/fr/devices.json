@@ -144,6 +144,7 @@
   "devicesJoinPasteSub": "Vous le créez là-bas, dans Réglages → Appareils, ou en le demandant à votre second.",
   "devicesJoinPickHint": "Saisissez votre compte, puis choisissez votre {computer} pour remplir son adresse.",
   "devicesJoinReaching": "Connexion à l’{computer} à l’adresse {address}…",
+  "devicesJoinRefusedWorkOnly": "Ce lien ne fait que prendre du travail, et {here} ne fait que contrôler votre second. Créez-y un lien avec « Peut contrôler votre second » activé.",
   "devicesJoinSetUpChip": "Configurer depuis l’ordinateur de votre second",
   "devicesJoinSetUpCompare": "Quand il ajoute cet ordinateur à {address}, l’ordinateur de votre second vous demande de comparer cette ligne.",
   "devicesJoinSetUpCopy": "Copier",

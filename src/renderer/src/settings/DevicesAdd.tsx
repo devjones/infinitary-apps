@@ -35,12 +35,13 @@ function OtherWays({
   busy,
   onMake,
   onCancelAddress,
+  addAbilities,
   alone,
 }: DevicesTabViewProps & { alone: boolean }) {
   // Choosing one here closes the address form, as its Cancel would, and drops a try still running.
   const instead = (what: "link" | "command") => {
     onCancelAddress();
-    onMake(what);
+    onMake(what, addAbilities);
   };
   return (
     <div className="fm-devices-other-ways" data-device-other-ways="">

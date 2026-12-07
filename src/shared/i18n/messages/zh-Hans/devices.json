@@ -138,6 +138,7 @@
   "devicesJoinPasteSub": "在那台电脑上的“设置 → 设备”中生成，或让你的大副生成。",
   "devicesJoinPickHint": "输入你的账户，然后选择你的 {computer} 来填入它的地址。",
   "devicesJoinReaching": "正在连接位于 {address} 的 {computer}…",
+  "devicesJoinRefusedWorkOnly": "此链接只接工作，而 {here} 只控制你的大副。请在那边创建一个打开“可以控制你的大副”的链接。",
   "devicesJoinSetUpChip": "从你大副的电脑上设置",
   "devicesJoinSetUpCompare": "在 {address} 添加这台电脑时，你大副的电脑会请你比对这一行。",
   "devicesJoinSetUpCopy": "拷贝",

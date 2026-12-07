@@ -1440,6 +1440,7 @@
 "devicesJoinPasteSub" = "Se crea allí, en Configuración → Dispositivos, o pidiéndoselo a tu primer oficial.";
 "devicesJoinPickHint" = "Escribe tu cuenta y luego elige tu %1$@ para completar su dirección.";
 "devicesJoinReaching" = "Conectando con la %2$@ en %1$@…";
+"devicesJoinRefusedWorkOnly" = "Ese enlace solo acepta trabajo, y %1$@ solo controla a tu primer oficial. Crea allí un enlace con «Puede controlar a tu primer oficial» activado.";
 "devicesJoinSetUpChip" = "Configurar desde la computadora de tu primer oficial";
 "devicesJoinSetUpCompare" = "Cuando agregue esta computadora en %1$@, la computadora de tu primer oficial te pide comparar esta línea.";
 "devicesJoinSetUpCopy" = "Copiar";
@@ -1673,8 +1674,12 @@
 "feedClaudeBypassWithheld" = "una política de Claude Code no deja a este tripulante ni la omisión de permisos ni el modo automático, así que no puede ejecutar comandos ni editar archivos";
 "feedComputerControlOff" = "%1$@ ya no puede controlar a tu primer oficial.%2$@";
 "feedComputerControlOn" = "%1$@ ya puede controlar a tu primer oficial.%2$@";
-"feedComputerJoinedControlOnly" = "%1$@ se unió. Puede controlar a tu primer oficial y no acepta trabajo. Las tareas y la conversación de tu primer oficial se quedan en esta computadora.%2$@";
-"feedComputerJoinedWorkOnly" = "%1$@ se unió. Solo acepta trabajo y no puede controlar a tu primer oficial.%2$@";
+"feedComputerJoinedControlOnly" = "%2$@ se unió. Puede controlar a tu primer oficial y no acepta trabajo. Las tareas y la conversación de tu primer oficial se quedan en %1$@.";
+"feedComputerJoinedControlOnlyLocal" = "%2$@ se unió. Puede controlar a tu primer oficial y no acepta trabajo. Las tareas y la conversación de tu primer oficial se quedan en %1$@. Llegó a %1$@ por esta red.";
+"feedComputerJoinedControlOnlyPrivate" = "%2$@ se unió. Puede controlar a tu primer oficial y no acepta trabajo. Las tareas y la conversación de tu primer oficial se quedan en %1$@. Llegó a %1$@ por tu red privada.";
+"feedComputerJoinedWorkOnly" = "%1$@ se unió. Solo acepta trabajo y no puede controlar a tu primer oficial.";
+"feedComputerJoinedWorkOnlyLocal" = "%2$@ se unió. Solo acepta trabajo y no puede controlar a tu primer oficial. Llegó a %1$@ por esta red.";
+"feedComputerJoinedWorkOnlyPrivate" = "%2$@ se unió. Solo acepta trabajo y no puede controlar a tu primer oficial. Llegó a %1$@ por tu red privada.";
 "feedComputerLeft" = "%1$@ salió.";
 "feedComputerOtherFirstMate" = "%2$@ ahora ejecuta trabajo para otro primer oficial. Su trabajo en %3$@ se detiene cuando lo quites %1$@.";
 "feedComputerOutOfReach" = "%2$@ está fuera de alcance. Su trabajo en %3$@ se pone al día %1$@ cuando vuelva.";
@@ -1703,8 +1708,6 @@
 "feedFirstmateStepFiled" = "Registrada para tu primer oficial cuando se fusionó %1$@, como indicaba su tarjeta de fusión";
 "feedFirstmateStepFiledWhy" = "Registrada para tu primer oficial cuando se fusionó %1$@, como indicaba su tarjeta de fusión: %2$@";
 "feedHandedToFirstmate" = "Entregada a tu primer oficial, que la hace con sus propias herramientas";
-"feedJoinedOnLocal" = " Llegó a esta computadora por esta red.";
-"feedJoinedOnPrivate" = " Llegó a esta computadora por tu red privada.";
 "feedMerged" = "Fusionada";
 "feedMergesOnItsOwn" = "fusiona por su cuenta";
 "feedModelCreditsRanOut" = "este modelo necesita uso adicional, y está agotado - sigue en cuanto el uso adicional vuelva a tener margen o el plan se restablezca";

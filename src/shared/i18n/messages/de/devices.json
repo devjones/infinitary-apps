@@ -141,6 +141,7 @@
   "devicesJoinPasteSub": "Du erstellst ihn dort unter Einstellungen → Geräte oder fragst deinen ersten Offizier danach.",
   "devicesJoinPickHint": "Gib dein Konto ein und wähl dann deinen {computer}, um seine Adresse einzutragen.",
   "devicesJoinReaching": "{computer} unter {address} wird erreicht …",
+  "devicesJoinRefusedWorkOnly": "Dieser Link übernimmt nur Arbeit, und {here} steuert deinen ersten Offizier nur. Erstelle dort einen Link mit eingeschaltetem „Kann deinen ersten Offizier steuern“.",
   "devicesJoinSetUpChip": "Vom Computer deines ersten Offiziers einrichten",
   "devicesJoinSetUpCompare": "Wenn er diesen Computer unter {address} hinzufügt, bittet dich der Computer deines ersten Offiziers, diese Zeile zu vergleichen.",
   "devicesJoinSetUpCopy": "Kopieren",

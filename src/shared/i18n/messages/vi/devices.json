@@ -138,6 +138,7 @@
   "devicesJoinPasteSub": "Bạn tạo liên kết ở đó trong Cài đặt → Thiết bị, hoặc nhờ thuyền phó của bạn.",
   "devicesJoinPickHint": "Nhập tài khoản của bạn, sau đó chọn {computer} để tự điền địa chỉ.",
   "devicesJoinReaching": "Đang liên lạc với {computer} tại {address}…",
+  "devicesJoinRefusedWorkOnly": "Liên kết này chỉ nhận công việc, còn {here} chỉ điều khiển thuyền phó của bạn. Hãy tạo ở đó một liên kết với “Có thể điều khiển thuyền phó của bạn” được bật.",
   "devicesJoinSetUpChip": "Thiết lập từ máy tính của thuyền phó",
   "devicesJoinSetUpCompare": "Khi thêm máy tính này tại {address}, máy tính của thuyền phó sẽ yêu cầu bạn đối chiếu dòng này.",
   "devicesJoinSetUpCopy": "Sao chép",

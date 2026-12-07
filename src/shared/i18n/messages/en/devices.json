@@ -141,6 +141,7 @@
   "devicesJoinPasteSub": "You make it there, in Settings → Devices, or by asking your first mate.",
   "devicesJoinPickHint": "Type your account, then pick your {computer} to fill its address.",
   "devicesJoinReaching": "Reaching the {computer} at {address}…",
+  "devicesJoinRefusedWorkOnly": "That link only takes work, and {here} only controls your first mate. Make a link there with Can control your first mate on.",
   "devicesJoinSetUpChip": "Set up from your first mate’s computer",
   "devicesJoinSetUpCompare": "When it adds this computer at {address}, your first mate’s computer asks you to compare this line.",
   "devicesJoinSetUpCopy": "Copy",

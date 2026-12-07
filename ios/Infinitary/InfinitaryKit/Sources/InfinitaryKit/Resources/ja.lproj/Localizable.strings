@@ -1440,6 +1440,7 @@
 "devicesJoinPasteSub" = "そちらの「設定 → デバイス」で作るか、一等航海士に頼んで作れます。";
 "devicesJoinPickHint" = "アカウントを入力してから %1$@ を選ぶと、アドレスが入力されます。";
 "devicesJoinReaching" = "%1$@ の %2$@ に接続中…";
+"devicesJoinRefusedWorkOnly" = "このリンクは作業を引き受けるだけで、%1$@ は一等航海士を操作するだけです。向こうで「一等航海士を操作できる」をオンにしてリンクを作成してください。";
 "devicesJoinSetUpChip" = "一等航海士のコンピューターから設定する";
 "devicesJoinSetUpCompare" = "%1$@ でこのコンピューターを追加するとき、一等航海士のコンピューターで、この行と照らし合わせるよう求められます。";
 "devicesJoinSetUpCopy" = "コピー";
@@ -1673,8 +1674,12 @@
 "feedClaudeBypassWithheld" = "Claude Code のポリシーにより権限のバイパスも自動モードも使えないため、この乗組員はコマンドの実行やファイルの編集ができません";
 "feedComputerControlOff" = "%1$@ は一等航海士を操作できなくなりました。%2$@";
 "feedComputerControlOn" = "%1$@ が一等航海士を操作できるようになりました。%2$@";
-"feedComputerJoinedControlOnly" = "%1$@ が参加しました。一等航海士を操作でき、作業は引き受けません。一等航海士のタスクと会話はこのコンピューターに残ります。%2$@";
-"feedComputerJoinedWorkOnly" = "%1$@ が参加しました。作業を引き受けるだけで、一等航海士は操作できません。%2$@";
+"feedComputerJoinedControlOnly" = "%2$@ が参加しました。一等航海士を操作でき、作業は引き受けません。一等航海士のタスクと会話は%1$@に残ります。";
+"feedComputerJoinedControlOnlyLocal" = "%2$@ が参加しました。一等航海士を操作でき、作業は引き受けません。一等航海士のタスクと会話は%1$@に残ります。このネットワーク経由で%1$@に接続しました。";
+"feedComputerJoinedControlOnlyPrivate" = "%2$@ が参加しました。一等航海士を操作でき、作業は引き受けません。一等航海士のタスクと会話は%1$@に残ります。プライベートネットワーク経由で%1$@に接続しました。";
+"feedComputerJoinedWorkOnly" = "%1$@ が参加しました。作業を引き受けるだけで、一等航海士は操作できません。";
+"feedComputerJoinedWorkOnlyLocal" = "%2$@ が参加しました。作業を引き受けるだけで、一等航海士は操作できません。このネットワーク経由で%1$@に接続しました。";
+"feedComputerJoinedWorkOnlyPrivate" = "%2$@ が参加しました。作業を引き受けるだけで、一等航海士は操作できません。プライベートネットワーク経由で%1$@に接続しました。";
 "feedComputerLeft" = "%1$@ が離脱しました。";
 "feedComputerOtherFirstMate" = "%2$@ は現在、別の一等航海士の作業を実行しています。%3$@ での作業は%1$@削除すると停止します。";
 "feedComputerOutOfReach" = "%2$@ と連絡がつきません。戻ってきたら、%3$@ での作業の状況が%1$@更新されます。";
@@ -1703,8 +1708,6 @@
 "feedFirstmateStepFiled" = "%1$@ のマージ時に、マージカードの記載どおり一等航海士の作業として登録";
 "feedFirstmateStepFiledWhy" = "%1$@ のマージ時に、マージカードの記載どおり一等航海士の作業として登録: %2$@";
 "feedHandedToFirstmate" = "一等航海士に渡しました。一等航海士が自分のツールで行います";
-"feedJoinedOnLocal" = "このネットワーク経由でこのコンピューターに接続しました。";
-"feedJoinedOnPrivate" = "プライベートネットワーク経由でこのコンピューターに接続しました。";
 "feedMerged" = "マージ済み";
 "feedMergesOnItsOwn" = "自動でマージ";
 "feedModelCreditsRanOut" = "このモデルには追加使用量が必要ですが、使い切っています - 追加使用量に余裕が戻るか、プランがリセットされると再開します";

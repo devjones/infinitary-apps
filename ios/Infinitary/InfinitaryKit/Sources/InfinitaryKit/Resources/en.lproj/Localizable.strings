@@ -1440,6 +1440,7 @@
 "devicesJoinPasteSub" = "You make it there, in Settings → Devices, or by asking your first mate.";
 "devicesJoinPickHint" = "Type your account, then pick your %1$@ to fill its address.";
 "devicesJoinReaching" = "Reaching the %2$@ at %1$@…";
+"devicesJoinRefusedWorkOnly" = "That link only takes work, and %1$@ only controls your first mate. Make a link there with Can control your first mate on.";
 "devicesJoinSetUpChip" = "Set up from your first mate’s computer";
 "devicesJoinSetUpCompare" = "When it adds this computer at %1$@, your first mate’s computer asks you to compare this line.";
 "devicesJoinSetUpCopy" = "Copy";
@@ -1673,8 +1674,12 @@
 "feedClaudeBypassWithheld" = "a Claude Code policy leaves this crewmate neither permission bypass nor auto mode, so it cannot run commands or edit files";
 "feedComputerControlOff" = "%1$@ can no longer control your first mate.%2$@";
 "feedComputerControlOn" = "%1$@ can control your first mate now.%2$@";
-"feedComputerJoinedControlOnly" = "%1$@ joined. It can control your first mate and takes no work. Your first mate's tasks and conversation stay on this computer.%2$@";
-"feedComputerJoinedWorkOnly" = "%1$@ joined. It takes work only and cannot control your first mate.%2$@";
+"feedComputerJoinedControlOnly" = "%2$@ joined. It can control your first mate and takes no work. Your first mate's tasks and conversation stay on %1$@.";
+"feedComputerJoinedControlOnlyLocal" = "%2$@ joined. It can control your first mate and takes no work. Your first mate's tasks and conversation stay on %1$@. It reached %1$@ on this network.";
+"feedComputerJoinedControlOnlyPrivate" = "%2$@ joined. It can control your first mate and takes no work. Your first mate's tasks and conversation stay on %1$@. It reached %1$@ on your private network.";
+"feedComputerJoinedWorkOnly" = "%1$@ joined. It takes work only and cannot control your first mate.";
+"feedComputerJoinedWorkOnlyLocal" = "%2$@ joined. It takes work only and cannot control your first mate. It reached %1$@ on this network.";
+"feedComputerJoinedWorkOnlyPrivate" = "%2$@ joined. It takes work only and cannot control your first mate. It reached %1$@ on your private network.";
 "feedComputerLeft" = "%1$@ left.";
 "feedComputerOtherFirstMate" = "%2$@ runs work for another first mate now. Its work on %3$@ stops when you remove it %1$@.";
 "feedComputerOutOfReach" = "%2$@ is out of reach. Its work on %3$@ catches up %1$@ when it is back.";
@@ -1703,8 +1708,6 @@
 "feedFirstmateStepFiled" = "Filed for your first mate when %1$@ merged, as its merge card listed";
 "feedFirstmateStepFiledWhy" = "Filed for your first mate when %1$@ merged, as its merge card listed: %2$@";
 "feedHandedToFirstmate" = "Handed to your first mate, which does it with its own tools";
-"feedJoinedOnLocal" = " It reached this computer on this network.";
-"feedJoinedOnPrivate" = " It reached this computer on your private network.";
 "feedMerged" = "Merged";
 "feedMergesOnItsOwn" = "merges on its own";
 "feedModelCreditsRanOut" = "this model needs extra usage, and it is used up - it goes on once extra usage has room again or the plan resets";

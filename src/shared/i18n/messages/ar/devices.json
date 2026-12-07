@@ -153,6 +153,7 @@
   "devicesJoinPasteSub": "تُنشئه هناك من الإعدادات ← الأجهزة، أو تطلبه من نائب القبطان.",
   "devicesJoinPickHint": "اكتب حسابك، ثم اختر {computer} لملء عنوانه.",
   "devicesJoinReaching": "جارٍ الوصول إلى {computer} على {address}…",
+  "devicesJoinRefusedWorkOnly": "هذا الرابط يأخذ العمل فقط، و{here} يتحكم في نائب القبطان فقط. أنشئ رابطًا هناك مع تشغيل «يمكنه التحكم في نائب القبطان».",
   "devicesJoinSetUpChip": "الإعداد من حاسوب نائب القبطان",
   "devicesJoinSetUpCompare": "عندما يضيف هذا الحاسوب على {address}، سيطلب منك حاسوب نائب القبطان مقارنة هذا السطر.",
   "devicesJoinSetUpCopy": "نسخ",

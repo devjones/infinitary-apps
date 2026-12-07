@@ -1440,6 +1440,7 @@
 "devicesJoinPasteSub" = "Bạn tạo liên kết ở đó trong Cài đặt → Thiết bị, hoặc nhờ thuyền phó của bạn.";
 "devicesJoinPickHint" = "Nhập tài khoản của bạn, sau đó chọn %1$@ để tự điền địa chỉ.";
 "devicesJoinReaching" = "Đang liên lạc với %2$@ tại %1$@…";
+"devicesJoinRefusedWorkOnly" = "Liên kết này chỉ nhận công việc, còn %1$@ chỉ điều khiển thuyền phó của bạn. Hãy tạo ở đó một liên kết với “Có thể điều khiển thuyền phó của bạn” được bật.";
 "devicesJoinSetUpChip" = "Thiết lập từ máy tính của thuyền phó";
 "devicesJoinSetUpCompare" = "Khi thêm máy tính này tại %1$@, máy tính của thuyền phó sẽ yêu cầu bạn đối chiếu dòng này.";
 "devicesJoinSetUpCopy" = "Sao chép";
@@ -1673,8 +1674,12 @@
 "feedClaudeBypassWithheld" = "một chính sách của Claude Code không cho thủy thủ này dùng chế độ bỏ qua quyền lẫn chế độ tự động, nên thủy thủ này không thể chạy lệnh hay sửa tệp";
 "feedComputerControlOff" = "%1$@ không còn điều khiển được thuyền phó của bạn.%2$@";
 "feedComputerControlOn" = "%1$@ giờ có thể điều khiển thuyền phó của bạn.%2$@";
-"feedComputerJoinedControlOnly" = "%1$@ đã tham gia. Máy này có thể điều khiển thuyền phó của bạn và không nhận công việc. Các tác vụ và cuộc trò chuyện của thuyền phó vẫn ở trên máy tính này.%2$@";
-"feedComputerJoinedWorkOnly" = "%1$@ đã tham gia. Máy này chỉ nhận công việc và không thể điều khiển thuyền phó của bạn.%2$@";
+"feedComputerJoinedControlOnly" = "%2$@ đã tham gia. Máy này có thể điều khiển thuyền phó của bạn và không nhận công việc. Các tác vụ và cuộc trò chuyện của thuyền phó vẫn ở trên %1$@.";
+"feedComputerJoinedControlOnlyLocal" = "%2$@ đã tham gia. Máy này có thể điều khiển thuyền phó của bạn và không nhận công việc. Các tác vụ và cuộc trò chuyện của thuyền phó vẫn ở trên %1$@. Máy đã liên lạc với %1$@ qua mạng này.";
+"feedComputerJoinedControlOnlyPrivate" = "%2$@ đã tham gia. Máy này có thể điều khiển thuyền phó của bạn và không nhận công việc. Các tác vụ và cuộc trò chuyện của thuyền phó vẫn ở trên %1$@. Máy đã liên lạc với %1$@ qua mạng riêng của bạn.";
+"feedComputerJoinedWorkOnly" = "%1$@ đã tham gia. Máy này chỉ nhận công việc và không thể điều khiển thuyền phó của bạn.";
+"feedComputerJoinedWorkOnlyLocal" = "%2$@ đã tham gia. Máy này chỉ nhận công việc và không thể điều khiển thuyền phó của bạn. Máy đã liên lạc với %1$@ qua mạng này.";
+"feedComputerJoinedWorkOnlyPrivate" = "%2$@ đã tham gia. Máy này chỉ nhận công việc và không thể điều khiển thuyền phó của bạn. Máy đã liên lạc với %1$@ qua mạng riêng của bạn.";
 "feedComputerLeft" = "%1$@ đã rời khỏi.";
 "feedComputerOtherFirstMate" = "%2$@ hiện đang chạy công việc cho một thuyền phó khác. Công việc của nó trên %3$@ sẽ dừng khi bạn gỡ bỏ nó %1$@.";
 "feedComputerOutOfReach" = "%2$@ đang ngoài tầm với. Công việc của nó trên %3$@ sẽ đồng bộ lại %1$@ khi máy tính quay lại.";
@@ -1703,8 +1708,6 @@
 "feedFirstmateStepFiled" = "Đã chuyển cho thuyền phó của bạn khi %1$@ được gộp, đúng như thẻ gộp đã liệt kê";
 "feedFirstmateStepFiledWhy" = "Đã chuyển cho thuyền phó của bạn khi %1$@ được gộp, đúng như thẻ gộp đã liệt kê: %2$@";
 "feedHandedToFirstmate" = "Đã giao cho thuyền phó của bạn để tự thực hiện bằng các công cụ của mình";
-"feedJoinedOnLocal" = " Máy đã liên lạc với máy tính này qua mạng này.";
-"feedJoinedOnPrivate" = " Máy đã liên lạc với máy tính này qua mạng riêng của bạn.";
 "feedMerged" = "Đã gộp";
 "feedMergesOnItsOwn" = "tự động gộp";
 "feedModelCreditsRanOut" = "mô hình này cần mức dùng thêm nhưng đã dùng hết – tác vụ sẽ tiếp tục khi mức dùng thêm còn chỗ hoặc gói đặt lại";

@@ -52,6 +52,7 @@ import {
   PasswordQuestion,
 } from "./DevicesAdd";
 import {
+  canOf,
   FirewallLine,
   homeFirewallOf,
   LinkPanelView,
@@ -185,12 +186,22 @@ export function DevicesTab() {
   );
 }
 
-/** What an add by its address carries beyond the address: each the captain's own answer. */
-type AddWith = { leave?: boolean; confirm?: string; password?: string };
+/**
+ * What an add by its address carries beyond the address: each the captain's own answer.
+ * `abilities` is + A computer's form's choice, given only by the form's own Add it and the
+ * questions that add asks after; every other add grants both.
+ */
+type AddWith = { leave?: boolean; confirm?: string; password?: string; abilities?: AbilityChoice };
 
-/** What an add sends of its form's switches: only a choice that turned one off, so an older home still adds. */
-function abilitiesToSend(choice: AbilityChoice): { abilities?: AbilityChoice } {
-  return grantOnly(choice) ? { abilities: choice } : {};
+/** What an add sends of a choice: only one that turned a switch off, so an older home still adds. */
+function abilitiesToSend(choice: AbilityChoice | undefined): { abilities?: AbilityChoice } {
+  return choice && grantOnly(choice) ? { abilities: choice } : {};
+}
+
+/** An expired link's one part left on, which its Make a new one makes again. */
+function linkCan(link: string): { can?: DeviceAbility } {
+  const can = canOf(link);
+  return can ? { can } : {};
 }
 
 function canEditAddress(device: DeviceView): boolean {
@@ -452,14 +463,16 @@ function HomeDevicesTab() {
     return () => clearInterval(tick);
   }, [panel]);
 
-  // What the add form allows the computer it adds (docs/devices.md, "Choosing what it can do"),
-  // read by each call of an add, which a later question of the same add repeats.
+  // What the add form allows the computer it adds (docs/devices.md, "Choosing what it can do").
+  // Only the form's own buttons pass it, so a card's or a row's link or add never takes up a
+  // choice left from an earlier form; an add by its address keeps it for the questions it asks.
   const [addAbilities, setAddAbilities] = useState<AbilityChoice>(GRANT_BOTH);
   const addAbilitiesNow = useRef(addAbilities);
   addAbilitiesNow.current = addAbilities;
+  const addGrants = useRef(new Map<string, AbilityChoice | undefined>());
 
   const make = useCallback(
-    async (what: DevicePanelMake, copy = false) => {
+    async (what: DevicePanelMake, copy = false, abilities?: AbilityChoice) => {
       setProblem(null);
       setBusy("link");
       try {
@@ -470,13 +483,9 @@ function HomeDevicesTab() {
           what === "phone"
             ? { kind: "mac", phone: true }
             : what === "link"
-              ? { kind: "mac", ...abilitiesToSend(addAbilitiesNow.current) }
+              ? { kind: "mac", ...abilitiesToSend(abilities) }
               : what === "command"
-                ? {
-                    kind: "mac",
-                    command: "another-mac",
-                    ...abilitiesToSend(addAbilitiesNow.current),
-                  }
+                ? { kind: "mac", command: "another-mac", ...abilitiesToSend(abilities) }
                 : { kind: "work", command: "another-user" },
         );
         if (copy) {
@@ -555,8 +564,9 @@ function HomeDevicesTab() {
   // on this one call and is kept nowhere here. The answer is kept with the
   // try (`useAddTry`), so it lands in this tab even when it opened again.
   const addAt = useCallback(async (typed: string, with_: AddWith = {}) => {
-    const { leave, confirm, password } = with_;
+    const { leave, confirm, password, abilities } = with_;
     const address = parseRemoteLoginAddress(typed) ?? typed;
+    addGrants.current.set(address, abilities);
     setProblem(null);
     setChanging(null);
     setLeaving(null);
@@ -578,7 +588,7 @@ function HomeDevicesTab() {
         ...(leave ? { leave: true as const } : {}),
         ...(confirm ? { confirm } : {}),
         ...(password ? { password } : {}),
-        ...abilitiesToSend(addAbilitiesNow.current),
+        ...abilitiesToSend(abilities),
       });
       useAddTry.getState().settle(mine, { address, answer });
     } catch (caught) {
@@ -592,6 +602,14 @@ function HomeDevicesTab() {
       useSetups.getState().addDone(address);
     }
   }, []);
+
+  // A question an add by its address asks carries that add's own choice on.
+  const sameAdd = useCallback(
+    (typed: string): AddWith => ({
+      abilities: addGrants.current.get(parseRemoteLoginAddress(typed) ?? typed),
+    }),
+    [],
+  );
 
   // An add's answer, shown where it was pressed: before the next paint, so
   // the aside never shows the add ended with nothing in its place.
@@ -1057,7 +1075,7 @@ function HomeDevicesTab() {
   // was open when it ran out.
   const shown: LinkPanel | null =
     panel?.state === "open" && panel.invite.expiresAt <= now
-      ? { state: "expired", make: panel.make }
+      ? { state: "expired", make: panel.make, ...linkCan(panel.invite.link) }
       : panel;
 
   return (
@@ -1107,13 +1125,13 @@ function HomeDevicesTab() {
       onAddAbilities={setAddAbilities}
       onAddAt={(address) => {
         if (packageUpdate) void update(packageUpdate.id, { address });
-        else void addAt(address);
+        else void addAt(address, { abilities: addAbilitiesNow.current });
       }}
       onConfirm={(question) => {
         // Each reply goes to the flow that asked it.
         if (packageUpdate && question === workerConfirming)
           void update(packageUpdate.id, { address: question.address, confirm: question.line });
-        else void addAt(question.address, { confirm: question.line });
+        else void addAt(question.address, { confirm: question.line, ...sameAdd(question.address) });
       }}
       onCancelConfirm={() => {
         useAddTry.getState().ignore();
@@ -1136,7 +1154,7 @@ function HomeDevicesTab() {
           void update(packageUpdate.id, { password, address: question.address });
         else if (question.for === "update" && question.deviceId)
           void update(question.deviceId, { password });
-        else void addAt(question.address, { password });
+        else void addAt(question.address, { password, ...sameAdd(question.address) });
       }}
       onCancelPassword={() => {
         useAddTry.getState().ignore();
@@ -1144,9 +1162,9 @@ function HomeDevicesTab() {
         setPasswording(null);
         if (!updating && !packageUpdate) setAskingAddress(true);
       }}
-      onLeaveAndAdd={(address) => void addAt(address, { leave: true })}
+      onLeaveAndAdd={(address) => void addAt(address, { leave: true, ...sameAdd(address) })}
       onCancelLeave={() => setLeaving(null)}
-      onMake={(what) => void make(what)}
+      onMake={(what, abilities) => void make(what, false, abilities)}
       onPhoneStep={(step) => void phoneStep(step)}
       onStop={() => void stop()}
       onDone={clear}

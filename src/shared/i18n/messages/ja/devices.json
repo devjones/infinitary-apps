@@ -138,6 +138,7 @@
   "devicesJoinPasteSub": "そちらの「設定 → デバイス」で作るか、一等航海士に頼んで作れます。",
   "devicesJoinPickHint": "アカウントを入力してから {computer} を選ぶと、アドレスが入力されます。",
   "devicesJoinReaching": "{address} の {computer} に接続中…",
+  "devicesJoinRefusedWorkOnly": "このリンクは作業を引き受けるだけで、{here} は一等航海士を操作するだけです。向こうで「一等航海士を操作できる」をオンにしてリンクを作成してください。",
   "devicesJoinSetUpChip": "一等航海士のコンピューターから設定する",
   "devicesJoinSetUpCompare": "{address} でこのコンピューターを追加するとき、一等航海士のコンピューターで、この行と照らし合わせるよう求められます。",
   "devicesJoinSetUpCopy": "コピー",

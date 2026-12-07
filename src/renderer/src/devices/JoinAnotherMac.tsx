@@ -87,6 +87,8 @@ type Step =
       refused: Exclude<JoinOutcome, { ok: true }>["refused"];
       address: string | null;
       byAddress?: boolean;
+      /** A link that grants work alone, refused as `kind` by a computer that only controls. */
+      workOnly?: true;
     };
 
 /** What the window may ask the shell for Join by its address; the app's own by default. */
@@ -366,7 +368,7 @@ export function JoinAnotherMac({
     // A link that grants work alone is not for a computer that joins to control only:
     // its first mate's computer would refuse it.
     if (read.can === "work" && !takesWork)
-      return setStep({ step: "refused", refused: "kind", address: null });
+      return setStep({ step: "refused", refused: "kind", address: null, workOnly: true });
     setStep({
       step: "confirm",
       address: read.address,
@@ -386,8 +388,14 @@ export function JoinAnotherMac({
     }
     // Joined: the window starts over as the other Mac's, and this one goes.
     if (outcome.ok) return;
+    const workOnly = outcome.refused === "kind" && linkAddress(value)?.can === "work";
     setValue("");
-    setStep({ step: "refused", refused: outcome.refused, address });
+    setStep({
+      step: "refused",
+      refused: outcome.refused,
+      address,
+      ...(workOnly ? { workOnly: true as const } : {}),
+    });
   };
   return (
     <JoinAnotherMacView
@@ -707,7 +715,11 @@ export function JoinAnotherMacView(props: JoinAnotherMacViewProps) {
           <p className="fm-join-head">{m.devicesJoinDidNotJoin({ here: HERE.This })}</p>
           <p className="fm-join-warn" role="alert" data-join-warn="">
             <StatusDot tone="warn" label={m.devicesJoinNotJoined()} nativeTitle={false} />
-            <span>{withAddress(joinRefusalWords(step.refused, step.address), step.address)}</span>
+            <span>
+              {step.workOnly
+                ? m.devicesJoinRefusedWorkOnly({ here: HERE.this })
+                : withAddress(joinRefusalWords(step.refused, step.address), step.address)}
+            </span>
           </p>
           <div className="fm-join-buttons">
             <Button

@@ -1,4 +1,4 @@
-import type { DeviceAbility } from "@shared/deviceAbilities";
+import { type AbilityChoice, type DeviceAbility, grantOf } from "@shared/deviceAbilities";
 import { HERE } from "@shared/deviceNames";
 import {
   type DeviceAddresses,
@@ -15,7 +15,7 @@ import { phoneAppStores } from "@shared/sitePages";
 import { TAILSCALE_CONSOLE_DNS_URL, type TailscaleStatus } from "@shared/tailscale";
 import { Fragment, useEffect, useId, useRef, useState } from "react";
 import { Button, focusWithRing, Switch } from "../design";
-import { useHereAs } from "../devices/useFirstMatePlace";
+import { useHereAs, useSaidAs } from "../devices/useFirstMatePlace";
 import type { DevicesTabViewProps, LinkPanel, PhoneStep } from "./devicesState";
 import {
   type DevicePanelMake,
@@ -451,9 +451,9 @@ export function usePanelReveal({
     setAsked({ from: shown, ring: document.activeElement?.matches(":focus-visible") === true });
   return {
     tab,
-    onMake: (what: DevicePanelMake) => {
+    onMake: (what: DevicePanelMake, abilities?: AbilityChoice) => {
       ask();
-      onMake(what);
+      onMake(what, abilities);
     },
     onPhoneStep: (step: PhoneStep) => {
       ask();
@@ -473,13 +473,16 @@ export function LinkPanelView({
   onPhoneStep,
 }: DevicesTabViewProps) {
   const here = useHereAs();
+  const saidHere = useSaidAs();
   if (!panel) return null;
   if (panel.state === "joined")
     return (
       <div className="fm-devices-panel" data-panel-state="joined" role="status">
         <span className="fm-devices-dot" data-tone="ok" />
         <div style={{ flex: 1 }}>
-          <div style={{ color: "var(--fg-1)" }}>{here(panel.line)}</div>
+          <div style={{ color: "var(--fg-1)" }}>
+            {panel.said ? saidHere(panel.said) : here(panel.line)}
+          </div>
           {panel.work && (
             <div style={{ fontSize: "var(--text-sm)", color: "var(--fg-2)" }}>
               {m.settingsDevicesJoinedGiveProject()}
@@ -512,7 +515,7 @@ export function LinkPanelView({
           variant="secondary"
           size="sm"
           disabled={busy === "link"}
-          onClick={() => onMake(panel.make)}
+          onClick={() => onMake(panel.make, panel.can ? grantOf(panel.can) : undefined)}
         >
           {m.settingsDevicesMakeNewOne()}
         </Button>
@@ -771,7 +774,7 @@ function PhoneSteps({
 }
 
 /** The one part a link made with a switch off grants (docs/devices.md, "Choosing what it can do"). */
-function canOf(link: string): DeviceAbility | undefined {
+export function canOf(link: string): DeviceAbility | undefined {
   try {
     return parsePairingLink(link).can;
   } catch {

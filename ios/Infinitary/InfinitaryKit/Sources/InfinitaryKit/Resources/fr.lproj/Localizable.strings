@@ -1440,6 +1440,7 @@
 "devicesJoinPasteSub" = "Vous le créez là-bas, dans Réglages → Appareils, ou en le demandant à votre second.";
 "devicesJoinPickHint" = "Saisissez votre compte, puis choisissez votre %1$@ pour remplir son adresse.";
 "devicesJoinReaching" = "Connexion à l’%2$@ à l’adresse %1$@…";
+"devicesJoinRefusedWorkOnly" = "Ce lien ne fait que prendre du travail, et %1$@ ne fait que contrôler votre second. Créez-y un lien avec « Peut contrôler votre second » activé.";
 "devicesJoinSetUpChip" = "Configurer depuis l’ordinateur de votre second";
 "devicesJoinSetUpCompare" = "Quand il ajoute cet ordinateur à %1$@, l’ordinateur de votre second vous demande de comparer cette ligne.";
 "devicesJoinSetUpCopy" = "Copier";
@@ -1673,8 +1674,12 @@
 "feedClaudeBypassWithheld" = "une politique Claude Code ne laisse à cet équipier ni le contournement des autorisations ni le mode automatique, donc il ne peut ni exécuter de commandes ni modifier de fichiers";
 "feedComputerControlOff" = "%1$@ ne peut plus contrôler votre second.%2$@";
 "feedComputerControlOn" = "%1$@ peut maintenant contrôler votre second.%2$@";
-"feedComputerJoinedControlOnly" = "%1$@ a rejoint. Il peut contrôler votre second et ne prend aucun travail. Les tâches et la conversation de votre second restent sur cet ordinateur.%2$@";
-"feedComputerJoinedWorkOnly" = "%1$@ a rejoint. Il prend seulement du travail et ne peut pas contrôler votre second.%2$@";
+"feedComputerJoinedControlOnly" = "%2$@ a rejoint. Il peut contrôler votre second et ne prend aucun travail. Les tâches et la conversation de votre second restent sur %1$@.";
+"feedComputerJoinedControlOnlyLocal" = "%2$@ a rejoint. Il peut contrôler votre second et ne prend aucun travail. Les tâches et la conversation de votre second restent sur %1$@. Il a joint %1$@ sur ce réseau.";
+"feedComputerJoinedControlOnlyPrivate" = "%2$@ a rejoint. Il peut contrôler votre second et ne prend aucun travail. Les tâches et la conversation de votre second restent sur %1$@. Il a joint %1$@ sur votre réseau privé.";
+"feedComputerJoinedWorkOnly" = "%1$@ a rejoint. Il prend seulement du travail et ne peut pas contrôler votre second.";
+"feedComputerJoinedWorkOnlyLocal" = "%2$@ a rejoint. Il prend seulement du travail et ne peut pas contrôler votre second. Il a joint %1$@ sur ce réseau.";
+"feedComputerJoinedWorkOnlyPrivate" = "%2$@ a rejoint. Il prend seulement du travail et ne peut pas contrôler votre second. Il a joint %1$@ sur votre réseau privé.";
 "feedComputerLeft" = "%1$@ est parti.";
 "feedComputerOtherFirstMate" = "%2$@ exécute désormais le travail d’un autre second. Son travail sur %3$@ s’arrête quand vous le retirez %1$@.";
 "feedComputerOutOfReach" = "%2$@ est hors de portée. L’état de son travail sur %3$@ sera mis à jour %1$@ à son retour.";
@@ -1703,8 +1708,6 @@
 "feedFirstmateStepFiled" = "Enregistrée pour votre second quand %1$@ a été fusionnée, comme sa carte de fusion l’indiquait";
 "feedFirstmateStepFiledWhy" = "Enregistrée pour votre second quand %1$@ a été fusionnée, comme sa carte de fusion l’indiquait : %2$@";
 "feedHandedToFirstmate" = "Remise à votre second, qui la fait avec ses propres outils";
-"feedJoinedOnLocal" = " Il a joint cet ordinateur sur ce réseau.";
-"feedJoinedOnPrivate" = " Il a joint cet ordinateur sur votre réseau privé.";
 "feedMerged" = "Fusionnée";
 "feedMergesOnItsOwn" = "fusionne seul";
 "feedModelCreditsRanOut" = "ce modèle a besoin d’utilisation supplémentaire, et elle est épuisée - le travail reprend dès que l’utilisation supplémentaire a de nouveau de la marge ou que le forfait se réinitialise";

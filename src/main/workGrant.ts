@@ -84,12 +84,6 @@ export class WorkGrant {
     return fold ? { fold } : {};
   }
 
-  /**
-   * What a window showing this computer's own first mate says of the one its
-   * work runs for (docs/view.md, "A computer that cannot control"): that it
-   * cannot control it, while its Can control is off there, and once it is
-   * turned back on, that it may, until the window follows it (`open`).
-   */
   /** Whether the home `homeKey` is the one this computer's work runs for and last said it may not control it. */
   controlOffThere(homeKey: string): boolean {
     const { workDir, joined } = this.options;
@@ -98,6 +92,12 @@ export class WorkGrant {
     return said?.homeKey === homeKey && !said.control;
   }
 
+  /**
+   * What a window showing this computer's own first mate says of the one its
+   * work runs for (docs/view.md, "A computer that cannot control"): that it
+   * cannot control it, while its Can control is off there, and once it is
+   * turned back on, that it may, until the window follows it (`open`).
+   */
   controlSaid(): { name: string; homeKey: string; control: boolean } | null {
     const { workDir, joined } = this.options;
     if (!workDir) return null;

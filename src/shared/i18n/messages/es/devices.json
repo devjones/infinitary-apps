@@ -144,6 +144,7 @@
   "devicesJoinPasteSub": "Se crea allí, en Configuración → Dispositivos, o pidiéndoselo a tu primer oficial.",
   "devicesJoinPickHint": "Escribe tu cuenta y luego elige tu {computer} para completar su dirección.",
   "devicesJoinReaching": "Conectando con la {computer} en {address}…",
+  "devicesJoinRefusedWorkOnly": "Ese enlace solo acepta trabajo, y {here} solo controla a tu primer oficial. Crea allí un enlace con «Puede controlar a tu primer oficial» activado.",
   "devicesJoinSetUpChip": "Configurar desde la computadora de tu primer oficial",
   "devicesJoinSetUpCompare": "Cuando agregue esta computadora en {address}, la computadora de tu primer oficial te pide comparar esta línea.",
   "devicesJoinSetUpCopy": "Copiar",
