@@ -1196,6 +1196,10 @@
 "commandUsageWrappedWords" = "wrapped, partager, image, bilan de l’année, publier";
 "commandViewerSavePicture" = "Enregistrer ce que montre la visionneuse";
 "commandViewerSavePictureWords" = "télécharger, image, photo, fichier, pdf, vidéo, visionneuse";
+"commandViewsLeft" = "Afficher la vue de gauche";
+"commandViewsLeftWords" = "liste, pile, conversation, vue, gauche";
+"commandViewsRight" = "Afficher la vue de droite";
+"commandViewsRightWords" = "liste, pile, conversation, vue, droite";
 "commandWhatsNewShow" = "Afficher les nouveautés";
 "commandWhatsNewShowWords" = "version, notes, nouveautés, modifications";
 "composerContinueWriting" = "Continuer à écrire";
@@ -6073,7 +6077,6 @@
 "uiCardKindDecision" = "Décision";
 "uiCardKindNote" = "Note";
 "uiCardKindTask" = "Tâche";
-"uiCardListBack" = "Revenir à la liste";
 "uiCardListLabel" = "Cartes qui vous attendent";
 "uiCardListShow" = "Liste";
 "uiCardListStack" = "Pile";
@@ -6089,6 +6092,7 @@
 "uiCardStackPrevious" = "Carte précédente";
 "uiCardStackShowNew" = "Afficher la carte nouvelle suivante";
 "uiCardTaskRecord" = "Fiche de la tâche";
+"uiCardViews" = "Vues";
 "uiConsentNotNow" = "Pas maintenant";
 "uiFileViewerNextPage" = "Page suivante";
 "uiFileViewerNotViewable" = "Ce fichier n’est ni un PDF, ni un enregistrement, ni une image, ni un son que la visionneuse peut montrer. Enregistre-le pour l’ouvrir.";

@@ -20,7 +20,6 @@
     "many": "{count} موضوعة جانبًا",
     "other": "{count} موضوعة جانبًا"
   },
-  "uiCardListBack": "العودة إلى القائمة",
   "uiCardListCount": {
     "plural": "count",
     "zero": "{count} بطاقة",
@@ -54,6 +53,7 @@
   "uiCardStackPrevious": "البطاقة السابقة",
   "uiCardStackShowNew": "عرض البطاقة الجديدة التالية",
   "uiCardTaskRecord": "سجل المهمة",
+  "uiCardViews": "طرق العرض",
   "uiConsentNotNow": "ليس الآن",
   "uiFileViewerNextPage": "الصفحة التالية",
   "uiFileViewerNotViewable": "هذا الملف ليس ملف PDF أو تسجيلًا أو صورة أو صوتًا يستطيع العارض عرضه. احفظه لتفتحه.",

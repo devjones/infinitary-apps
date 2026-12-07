@@ -16,7 +16,6 @@
     "one": "{count} put aside",
     "other": "{count} put aside"
   },
-  "uiCardListBack": "Back to list",
   "uiCardListCount": {
     "plural": "count",
     "one": "{count} card",
@@ -42,6 +41,7 @@
   "uiCardStackPrevious": "Previous card",
   "uiCardStackShowNew": "Show the next new card",
   "uiCardTaskRecord": "Task record",
+  "uiCardViews": "Views",
   "uiConsentNotNow": "Not now",
   "uiFileViewerNextPage": "Next page",
   "uiFileViewerNotViewable": "This file is not a PDF, recording, picture or sound the viewer can show. Save it to open it.",

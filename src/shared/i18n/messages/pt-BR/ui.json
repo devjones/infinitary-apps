@@ -17,7 +17,6 @@
     "many": "{count} deixados de lado",
     "other": "{count} deixados de lado"
   },
-  "uiCardListBack": "Voltar à lista",
   "uiCardListCount": {
     "plural": "count",
     "one": "{count} cartão",
@@ -45,6 +44,7 @@
   "uiCardStackPrevious": "Cartão anterior",
   "uiCardStackShowNew": "Mostrar o próximo cartão novo",
   "uiCardTaskRecord": "Registro da tarefa",
+  "uiCardViews": "Visualizações",
   "uiConsentNotNow": "Agora não",
   "uiFileViewerNextPage": "Próxima página",
   "uiFileViewerNotViewable": "Este arquivo não é um PDF, gravação, imagem ou som que o visualizador consiga mostrar. Salve-o para abri-lo.",

@@ -344,24 +344,36 @@ Focus coming back to the window counts as a move of focus, so switching back to 
 A field inside a card's or a panel's frame keeps Chromium's own blink.
 `tests/browser/caret-steady-idle.test.tsx` holds the rule.
 
+## The center views
+
+The stage has three views in one row, list, stack and conversation (`CENTER_VIEWS`, INF-10197's approved plan): the list and the stack show the waiting cards, and the conversation ([`docs/composer.md`](composer.md), "The conversation") is a view of its own, never an entry of the stack.
+`centerView` names the one on the stage: the conversation while it is open with nothing a tile opened in front of it (`conversationShown`), else the list while it rests, else the stack, which an entry open in front of the list is too.
+The switch hung left of the pager (design skill `CardStack.prompt.md`, "The view switch") is a segment per view `offeredViews` gives, the one on the stage lit, and shows whenever the stage is up; the list's segment leaves with fewer than `LIST_LEAST` entries.
+A segment runs `showView`: List shows the list (`showList` over an open entry, else `setCardView`), Stack shows the stack (`setCardView`, or closing the conversation over it), and Conversation opens it, or brings it back over the card a tile opened (`returnToConversation`).
+`views.left` and `views.right` show the view beside the lit one in the row, and stop at either end; ⇧⌘U (`cards.view`) still switches the saved look between list and stack, and `firstmate.reply` shows the conversation.
+While the conversation is shown, `CardLayer` draws it as an entry of the stage (`conversationStageEntry`), so Find, the window's parts, maximize and the reading place work as on a card; the pager shows the count of cards in place of its arrows, the stage prepares no successor and draws no peeks, an arrow steps to the stack at the entry it held, and the stack's shown entry stays new.
+Each change of view is stamped by the action that made it (`ViewMove`, `stackActions.ts`), and `useViewTurn` (`stage/viewTurn.ts`) plays only the change its own action made: the switch, its keys, the strip, an arrow and Esc out of the conversation slide by the row's order, `--move-page` over `--dur-page`, the way paging does; an entry a conversation tile opened and its return move by Depth (`viewStageMove`, `stageMoves.ts`); a change no action stamped, such as a card leaving, keeps the stack's own move.
+A slide to or from the resting list moves the list and the presentation shell past each other (`slideList`), with their Depth transitions off for that change; the shell coming in holds unseen at its first frame until its entry is ready, so the drawing that stood behind the list never shows.
+Reduced motion makes every move a cut.
+
 ## The list view
 
 The stage shows the waiting cards as a stack or as a list (the captain's INF-8704 plan; the look is the design skill's `CardStack.prompt.md`, "The list view").
-Which one is `appearance.cardView`, saved in its own `card-view` row only while it is `list` (`docs/saved-data-compatibility.md`, "The card list view"), and changed by the switch beside the pager or `cards.view`.
+Which one is `appearance.cardView`, saved in its own `card-view` row only while it is `list` (`docs/saved-data-compatibility.md`, "The card list view"), and changed by the view switch beside the pager or `cards.view`, both of which close the conversation.
 The list (`stage/CardList.tsx`) draws a fixed 48 px head ("Waiting on you" and a top-right Put every card aside minus that runs `putEveryCardAside` with `cards.minimize-all`'s key hint and reminder), then `listLines`: the entries `stackOf` returns, in its order (scrolling under the head within `min(60vh, 528px) - 48px`), then the cards put aside (`cardsPutAside`) folded at its foot, newest first.
 Each row's left 6 px cell shows an orange working dot (`StatusDot` tone `busy`, labelled "Crewmate working" on rest and in the row's description) while `entryCrewmateWorking` (`stage/entryWorking.ts`) holds for that entry (a crewmate-answered card or a task's held view whose crewmate activity is starting or running, put-aside rows included), taking precedence over the blue unread dot while keeping an unread title bright and bold; `CardLayer` passes `workingIds` beside `unreadIds`.
 Its lit row is the stack's shown entry (`cardIndex`), so the window's card commands act on it: `cards.minimize` puts it aside, `cards.done` presses its note's check, and the pager's commands light the next or previous row; they and the list's own ↓ and ↑ go round past either end (`pagedIndex`).
 `listOpen` (window memory in the stack slice) says whether an entry is open in front of the list; the list rests on the stage while `listRests` holds, that is in the list view with nothing open.
-A row's press, Enter or Space opens it (`openListRow`); Esc, the switch's Back to list or `showList` shows the list again with that row lit.
-The return rule: an open entry stays open while it is on the stack, so arrivals, other cards leaving and replies move nothing; once it leaves, the list rests, lit where the stack view would show a card (`departureIndex`), unless the conversation opened it (`ConversationEntry.opened`), which then comes up open (`listOpenAfter`, `reconcileStack`); a held view put away (`closeHeld`) shows the list unless it returns to the card it came from.
+A row's press, Enter or Space opens it (`openListRow`); Esc, the switch's List segment or `showList` shows the list again with that row lit.
+The return rule: an open entry stays open while it is on the stack, so arrivals, other cards leaving and replies move nothing; once it leaves, the list rests, lit where the stack view would show a card (`departureIndex`), unless a conversation tile opened it (`ConversationEntry.opened`), which brings the conversation back over the list as it stood when the tile was pressed (`listOpenAfter`, `reconcileStack`, `returnedConversation`); a held view put away (`closeHeld`) shows the list unless it returns to the card it came from or to the conversation.
 A lit row that leaves the resting list - through its quick action, `cards.minimize`, `cards.done` or another device - opens nothing: the list stays at rest, lit on the next row.
-With fewer than `LIST_LEAST` entries the list view shows the lone entry open, as the stack does, with no switch; it stays open when a second one arrives.
+With fewer than `LIST_LEAST` entries the list view shows the lone entry open, as the stack does, and the switch offers no List segment; it stays open when a second one arrives.
 Esc on the resting list closes nothing, a lit held view included.
 The head's minus is a Tab stop before the listbox; the resting list's listbox is the window's card part (`data-window-region`), so F6 and the part commands still land on its lit row.
 Choosing Stack lets `listOpen` go and today's rules apply.
 The stage stays mounted under the resting list, inert and hidden, preparing and drawing as it does in the stack view; the seen report and "N new"'s drawn mark wait until an entry opens, and a lit row that was new stays new.
 The resting list is never maximized and folds no rail, and a card opened from it draws no peeks.
-Both moves are Depth: the list and the presentation shell trade `--scale-stack` and opacity over `--dur-page`, the shell held at its own width and centre so the card comes forward where it was; nothing waits for a move.
+Opening a row and Esc back to the list are Depth: the list and the presentation shell trade `--scale-stack` and opacity over `--dur-page`, the shell held at its own width and centre so the card comes forward where it was; nothing waits for a move. The switch and its keys slide instead ("The center views").
 When the list returns because its open entry left, the shell already holds the next entry, so it leaves at once instead of fading a card nobody opened over the list.
 
 ## Long lists

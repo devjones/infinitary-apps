@@ -1196,6 +1196,10 @@
 "commandUsageWrappedWords" = "wrapped, compartilhar, imagem, retrospectiva, publicar";
 "commandViewerSavePicture" = "Salvar o que o visualizador mostra";
 "commandViewerSavePictureWords" = "baixar, imagem, foto, arquivo, pdf, vídeo, visualizador";
+"commandViewsLeft" = "Mostrar a visualização à esquerda";
+"commandViewsLeftWords" = "lista, pilha, conversa, visualização, esquerda";
+"commandViewsRight" = "Mostrar a visualização à direita";
+"commandViewsRightWords" = "lista, pilha, conversa, visualização, direita";
 "commandWhatsNewShow" = "Mostrar as novidades";
 "commandWhatsNewShowWords" = "lançamento, notas, novidades, alterações, versão";
 "composerContinueWriting" = "Continuar escrevendo";
@@ -6073,7 +6077,6 @@
 "uiCardKindDecision" = "Decisão";
 "uiCardKindNote" = "Nota";
 "uiCardKindTask" = "Tarefa";
-"uiCardListBack" = "Voltar à lista";
 "uiCardListLabel" = "Cartões esperando por você";
 "uiCardListShow" = "Lista";
 "uiCardListStack" = "Pilha";
@@ -6089,6 +6092,7 @@
 "uiCardStackPrevious" = "Cartão anterior";
 "uiCardStackShowNew" = "Mostrar o próximo cartão novo";
 "uiCardTaskRecord" = "Registro da tarefa";
+"uiCardViews" = "Visualizações";
 "uiConsentNotNow" = "Agora não";
 "uiFileViewerNextPage" = "Próxima página";
 "uiFileViewerNotViewable" = "Este arquivo não é um PDF, gravação, imagem ou som que o visualizador consiga mostrar. Salve-o para abri-lo.";

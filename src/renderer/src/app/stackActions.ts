@@ -21,9 +21,11 @@ import { pressesSoFar } from "./presses";
 import { focusHoldsBack, heldProjectFocus } from "./projectFocus";
 import {
   type BrowserViewFrom,
-  CONVERSATION_ENTRY_ID,
+  type CenterView,
   type ConversationEntry,
   type ConversationView,
+  centerView,
+  conversationShown,
   departureIndex,
   type EntryFrom,
   heldEntryId,
@@ -45,8 +47,10 @@ import {
   patchPanelCard,
   type RecordView,
   reconcileStack,
+  returnedConversation,
   type StackEntry,
   shownEntry,
+  stackEntry,
   stackOf,
   withoutKey,
   withoutShown,
@@ -54,6 +58,15 @@ import {
 import { noteCardPress } from "./stageCleared";
 import type { ShellGet, ShellSet, ShellState } from "./store";
 import { typingInShownCard } from "./typingInCard";
+
+/**
+ * How the stage last changed its view, stamped by the action that changed
+ * it (docs/renderer.md, "The center views"): a slide by the views' row
+ * order for the switch, its keys, the strip and Esc out of the
+ * conversation; Depth for an entry a tile opened and its return. A view
+ * changed by no stamped action, such as a card leaving, cuts.
+ */
+export type ViewMove = { seq: number; to: CenterView; motion: "slide" | "depth" };
 
 export type BrowserPageFocus = {
   taskId: string;
@@ -103,6 +116,23 @@ export type StackSlice = {
   listOpen: boolean;
   /** Shows the list again in front of the entry open over it, which stays its lit row. */
   showList: () => void;
+  /**
+   * The conversation while it is open (docs/composer.md "The conversation"),
+   * a view of the stage of its own: window memory, never saved.
+   */
+  conversation: ConversationEntry | null;
+  /** The stage's last stamped change of view (`ViewMove`). */
+  viewMove: ViewMove;
+  /**
+   * Shows one of the stage's views as its segment of the switch does
+   * (docs/renderer.md, "The center views"), sliding by their row order.
+   */
+  showView: (view: CenterView) => void;
+  /**
+   * Shows the conversation again over the entry one of its tiles opened,
+   * at the view and place it kept; a past card it opened closes.
+   */
+  returnToConversation: () => void;
   /** Lights a row of the list without opening it or marking it seen. */
   lightListRow: (index: number) => void;
   /** Opens a row of the list: its entry comes forward in front of the list. */
@@ -120,13 +150,13 @@ export type StackSlice = {
    */
   openPastCard: (cardId: string, from?: EntryFrom) => void;
   /**
-   * Opens the conversation at the front (docs/composer.md "The
-   * conversation"), at its newest round, with `at: "older"` at the older
-   * round the strip shows, or with `round` at that round's id, which it
-   * outlines for a moment. Opening it tells the Firstmate nothing.
+   * Shows the conversation (docs/composer.md "The conversation"), at its
+   * newest round, with `at: "older"` at the older round the strip shows,
+   * or with `round` at that round's id, which it outlines for a moment.
+   * Opening it tells the Firstmate nothing.
    */
   openConversation: (entry?: ConversationEntry) => void;
-  /** Closes the conversation wherever it sits; the shown entry stays shown. */
+  /** Closes the conversation: the view it stood over shows again. */
   closeConversation: () => void;
   /**
    * Keeps which view the conversation shows, so a card opened from it
@@ -134,9 +164,9 @@ export type StackSlice = {
    */
   setConversationView: (view: ConversationView) => void;
   /**
-   * Opens a card the conversation lists: a live one comes to the front and
-   * its leaving brings the conversation back up; a closed one, or one the
-   * stack does not show, opens as a past card whose Hide returns to it.
+   * Opens a card the conversation lists in front of it: a live one is
+   * shown on the stack, a closed one, or one the stack does not show, as a
+   * past card. Its Esc, Hide or leaving brings the conversation back.
    */
   openCardFromConversation: (cardId: string) => void;
   /**
@@ -170,7 +200,7 @@ export type StackSlice = {
   aimPanelCard: (panel: string, id: string, taskId: string | null) => void;
   /** Takes every card of a panel off the stack: it was removed, or the panels went off. */
   closePanelCards: (panel: string) => void;
-  /** Hide or Esc: closes the shown record, past card, conversation, browser view, Crewmate tab or panel card, if one is shown. */
+  /** Hide or Esc: closes the conversation, or the shown record, past card, browser view, Crewmate tab or panel card, if one is shown. */
   closeRecord: () => void;
   /** Closes one held view wherever it sits, as its own Hide does; the shown entry stays shown unless it was that view. */
   closeHeldEntry: (entryId: string) => void;
@@ -239,12 +269,48 @@ export type StackSlice = {
 /** A seen intent of the shared intent table (`src/shared/intents.ts`). */
 export type SeenIntent = Extract<CardIntent, { kind: "seen" }>;
 
-/** One arrow step `dir` from the shown entry, going round past either end (INF-4541). */
+/**
+ * One arrow step `dir` from the shown entry, going round past either end
+ * (INF-4541). The pager counts the stack alone: from the conversation it
+ * steps to the stack, at the entry it held.
+ */
 function pageTo(s: ShellState, dir: 1 | -1): Partial<ShellState> {
   const count = stackOf(s).length;
   const at = Math.min(Math.max(0, s.cardIndex), count - 1);
+  if (conversationShown(s)) {
+    forgetConversationVisit();
+    return {
+      conversation: null,
+      cardIndex: at,
+      listOpen: true,
+      unreadCardIds: withoutShown(s, at),
+      viewMove: moveTo(s, "stack", "slide"),
+    };
+  }
   const cardIndex = pagedIndex(at, count, dir);
   return { cardIndex, unreadCardIds: withoutShown(s, cardIndex) };
+}
+
+/** The stamp for a change of view the next draw plays (`ViewMove`). */
+export function moveTo(
+  s: Pick<ShellState, "viewMove">,
+  to: CenterView,
+  motion: ViewMove["motion"],
+): ViewMove {
+  return { seq: s.viewMove.seq + 1, to, motion };
+}
+
+/**
+ * The conversation closed: the stage shows the view it stood over, whose
+ * shown entry is seen unless the list rests (`listRests`).
+ */
+function withoutConversation(s: ShellState): Partial<ShellState> {
+  const after = { ...s, conversation: null };
+  return {
+    conversation: null,
+    unreadCardIds: listRests(after) ? s.unreadCardIds : withoutShown(after, s.cardIndex),
+    viewMove: moveTo(s, centerView(after), "slide"),
+  };
 }
 
 /** The cards the captain let through, while the focus they were pointed under still holds. */
@@ -264,15 +330,17 @@ function holdOf(
 
 /** Puts `held` at the front of the stack, shown, in place of the records `replaces` names. */
 function toFront(
-  s: Pick<ShellState, "records">,
+  s: Pick<ShellState, "records" | "conversation">,
   held: OpenRecord,
   replaces: (record: OpenRecord) => boolean,
-): Pick<ShellState, "records" | "cardIndex" | "listOpen"> {
+): Pick<ShellState, "records" | "cardIndex" | "listOpen" | "conversation"> {
   return {
     records: [held, ...s.records.filter((record) => !replaces(record))],
     cardIndex: 0,
     // In the list view a view comes forward in front of the list.
     listOpen: true,
+    // Over the conversation too, which it leaves (`dismissalSuccessor`).
+    conversation: conversationShown(s) ? null : (s.conversation ?? null),
   };
 }
 
@@ -287,7 +355,7 @@ function closeHeld(s: ShellState, match: (held: OpenRecord) => boolean): Partial
   const first = closing[0];
   if (!first) return {};
   const closingIds = new Set(closing.map(heldEntryId));
-  const entry = shownEntry(s);
+  const entry = stackEntry(s);
   const records = s.records.filter((record) => !closing.includes(record));
   const shown = stackOf({ ...s, records });
   // A tab a card opened returns to that card while it is up.
@@ -312,15 +380,28 @@ function closeHeld(s: ShellState, match: (held: OpenRecord) => boolean): Partial
         ? (s.listOpen ?? false) && opener >= 0
         : s.listOpen;
   const unreadCardIds = s.unreadCardIds.filter((id) => !closingIds.has(id));
+  // A past card a conversation tile opened gives the stage back to the conversation.
+  const returned =
+    shownClosing && s.conversation?.opened === entry.id
+      ? returnedConversation(s.conversation)
+      : undefined;
+  const after = {
+    cardView: s.cardView,
+    listOpen: returned && shown.length >= LIST_LEAST ? (returned.listOpen ?? listOpen) : listOpen,
+    conversation: returned?.conversation ?? s.conversation,
+  };
   return {
     records,
     cardIndex,
     cardDrags,
-    listOpen,
-    // The resting list's lit row is not shown, so it stays new.
-    unreadCardIds: listRests({ cardView: s.cardView, listOpen })
-      ? unreadCardIds
-      : withoutShown({ ...s, records, unreadCardIds }, cardIndex),
+    ...after,
+    ...(returned ? { viewMove: moveTo(s, "conversation", "depth") } : {}),
+    // The resting list's lit row is not shown, nor the entry behind the
+    // conversation, so it stays new.
+    unreadCardIds:
+      listRests(after) || conversationShown(after)
+        ? unreadCardIds
+        : withoutShown({ ...s, records, unreadCardIds }, cardIndex),
   };
 }
 
@@ -408,7 +489,49 @@ export function stackSlice(set: ShellSet, get: ShellGet): StackSlice {
     cardsSeeded: false,
     cardDrags: {},
     listOpen: false,
+    conversation: null,
+    viewMove: { seq: 0, to: "stack", motion: "slide" },
     showList: () => set((s) => ({ listOpen: stackOf(s).length < LIST_LEAST })),
+    showView: (view) => {
+      const s = get();
+      const from = centerView(s);
+      if (view === from) return;
+      if (view === "conversation") {
+        if (s.conversation?.opened !== undefined) get().returnToConversation();
+        else get().openConversation();
+        return;
+      }
+      if (view === "list" && s.cardView === "list" && !conversationShown(s)) {
+        // From the switch the list slides in; Esc brings it back by Depth.
+        set((now) => ({ viewMove: moveTo(now, "list", "slide") }));
+        get().showList();
+        return;
+      }
+      if (s.cardView !== view) {
+        // The view the person picks is the one the window keeps
+        // (`setCardView`), which closes the conversation.
+        get().setCardView(view);
+        return;
+      }
+      // The stack under the conversation, or the list it covered.
+      get().closeConversation();
+    },
+    returnToConversation: () => {
+      const s = get();
+      const opened = s.conversation?.opened;
+      if (!s.conversation || opened === undefined) return;
+      const past = s.records.find((held) => "pastCardId" in held && heldEntryId(held) === opened);
+      if (past && "pastCardId" in past) {
+        // Its own Hide, which returns to the conversation (`closeHeld`).
+        get().closePastCard(past.pastCardId);
+        return;
+      }
+      const back = s.conversation;
+      set((now) => ({
+        ...returnedConversation(back),
+        viewMove: moveTo(now, "conversation", "depth"),
+      }));
+    },
     lightListRow: (index) =>
       set((s) => {
         const count = stackOf(s).length;
@@ -482,41 +605,45 @@ export function stackSlice(set: ShellSet, get: ShellGet): StackSlice {
           (record) => "pastCardId" in record && record.pastCardId === cardId,
         ),
       ),
-    // One conversation: opening it again brings it to the front at the round asked.
+    // One conversation: opening it again shows it at the round asked.
     openConversation: (entry = {}) => {
       forgetConversationVisit();
-      set((s) => toFront(s, { conversation: entry }, (record) => "conversation" in record));
+      set((s) => ({ conversation: entry, viewMove: moveTo(s, "conversation", "slide") }));
     },
     closeConversation: () => {
+      if (!get().conversation) return;
       forgetConversationVisit();
-      set((s) => closeHeld(s, (record) => "conversation" in record));
+      set(withoutConversation);
     },
     setConversationView: (view) =>
-      set((s) => ({
-        records: s.records.map((record) =>
-          "conversation" in record ? { conversation: { view } } : record,
-        ),
-      })),
+      set((s) => (s.conversation ? { conversation: { ...s.conversation, view } } : s)),
     openCardFromConversation: (cardId) => {
-      const opened = (card: string | undefined) =>
-        set((s) => ({
-          records: s.records.map((record) =>
-            "conversation" in record
-              ? {
-                  conversation: {
-                    ...(record.conversation.view ? { view: record.conversation.view } : {}),
-                    ...(card ? { opened: card } : {}),
-                  },
-                }
-              : record,
-          ),
+      const s = get();
+      const from = s.conversation;
+      if (!from || !conversationShown(s)) return;
+      // The list's own state stays with the conversation, given back on return.
+      const opening = (opened: string): ConversationEntry => ({
+        ...(from.view ? { view: from.view } : {}),
+        opened,
+        listOpen: s.listOpen,
+      });
+      if (s.cards.some((card) => card.id === cardId)) {
+        set((now) => ({
+          conversation: opening(cardId),
+          viewMove: moveTo(now, "stack", "depth"),
         }));
-      if (get().cards.some((card) => card.id === cardId)) {
-        opened(cardId);
         if (get().focusCard(cardId)) return;
-        opened(undefined);
+        set({ conversation: from, listOpen: s.listOpen });
       }
-      get().openPastCard(cardId, { cardId: CONVERSATION_ENTRY_ID });
+      set((now) => ({
+        ...toFront(
+          now,
+          { pastCardId: cardId },
+          (record) => "pastCardId" in record && record.pastCardId === cardId,
+        ),
+        conversation: opening(`past:${cardId}`),
+        viewMove: moveTo(now, "stack", "depth"),
+      }));
     },
     openBrowserView: (taskId, from) =>
       set((s) =>
@@ -602,13 +729,15 @@ export function stackSlice(set: ShellSet, get: ShellGet): StackSlice {
     closePanelCards: (panel) => set((s) => closeHeld(s, (held) => isPanelCard(held, panel))),
     keepPanelCard: (panel, id, kept) => set((s) => patchPanelCard(s, panel, id, { kept })),
     aimPanelCard: (panel, id, aim) => set((s) => patchPanelCard(s, panel, id, { aim })),
-    closeRecord: () => get().closeHeldEntry(shownEntry(get())?.id ?? ""),
+    closeRecord: () => {
+      if (conversationShown(get())) get().closeConversation();
+      else get().closeHeldEntry(stackEntry(get())?.id ?? "");
+    },
     closeHeldEntry: (entryId) => {
       const entry = stackOf(get()).find((held) => held.id === entryId);
-      // A record, a past card and the conversation each let go of their reading place as they close.
+      // A record and a past card each let go of their reading place as they close.
       if (entry?.recordTaskId) get().closeTaskRecord(entry.recordTaskId);
       else if (entry?.pastCardId) get().closePastCard(entry.pastCardId);
-      else if (entry?.conversation) get().closeConversation();
       else if (entry && isHeldEntry(entry)) {
         // A card docked beside the page with a reply waiting on its
         // crewmate goes aside with the view, as any replied-under card is
@@ -655,10 +784,13 @@ export function stackSlice(set: ShellSet, get: ShellGet): StackSlice {
       const index = stackOf({ ...now, heldBackCardIds }).findIndex((card) => card.id === cardId);
       if (index < 0) return false;
       const letThrough = letThroughUnder(now);
+      // Pointed at from anywhere, it opens in front of the conversation too, which closes.
+      if (conversationShown(now)) forgetConversationVisit();
       set((s) => ({
         cardIndex: index,
         // Pointed at from anywhere, it opens in front of the list.
         listOpen: true,
+        ...(conversationShown(s) ? { conversation: null } : {}),
         cardFocusRequest: s.cardFocusRequest + 1,
         cardFocusTarget: cardId,
         cardFocusPresses: since,

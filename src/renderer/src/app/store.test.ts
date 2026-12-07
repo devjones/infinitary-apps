@@ -3,7 +3,7 @@ import type { LastTurn } from "@shared/lastTurn";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { takeCharacterEmote } from "../character/emoteSignal";
 import { keepConversationVisit, keptConversationVisit } from "./conversationVisit";
-import { CONVERSATION_ENTRY_ID, isHeldEntry, shownCard, stackOf } from "./stack";
+import { CONVERSATION_ENTRY_ID, shownEntry, stackOf } from "./stack";
 import { useShellStore } from "./store";
 import { card, DECIDE, resetShell } from "./storeTestKit";
 
@@ -275,30 +275,36 @@ describe("the last turn above the input (./LastTurn, docs/composer.md)", () => {
 
   // INF-6337's plan, the captain's Approve and build: "clicking would open
   // up a full card with something more like a chat UX" - one conversation
-  // the window holds at the front, at the round pressed, which a past card
-  // opened from it returns to and Esc's close takes away.
-  it("opens the conversation as one held entry at the round pressed, which a past card returns to", () => {
+  // the window holds, at the round pressed, which a past card opened from it
+  // returns to and Esc's close takes away. INF-10197's approved plan makes it
+  // a view of its own beside the list and the stack: "The conversation
+  // leaves the card stack's entries, so the pager counts cards only and
+  // paging never lands on it."
+  it("opens the conversation at the round pressed as a view the pager never counts, which a past card returns to", () => {
     useShellStore.setState({
       cards: [card({ id: "decision", status: "ready", actions: DECIDE })],
       records: [],
       cardIndex: 0,
     });
-    const shown = () => shownCard(state().cards, state().cardIndex, [], state().records);
+    const shown = () => shownEntry(state())?.id;
     state().openConversation();
-    expect(state().records).toEqual([{ conversation: {} }]);
-    expect(shown()?.id).toBe(CONVERSATION_ENTRY_ID);
-    expect(isHeldEntry(shown())).toBe(true);
+    expect(state().conversation).toEqual({});
+    expect(shown()).toBe(CONVERSATION_ENTRY_ID);
+    expect(stackOf(state()).map((entry) => entry.id)).toEqual(["decision"]);
+    // An arrow from the conversation steps to the stack, at the card it held.
     state().nextCard();
+    expect(state().conversation).toBeNull();
+    expect(shown()).toBe("decision");
     state().openConversation({ at: "older" });
-    expect(state().records).toEqual([{ conversation: { at: "older" } }]);
-    expect(shown()?.conversation).toEqual({ at: "older" });
-    state().openPastCard("answered", { cardId: CONVERSATION_ENTRY_ID });
-    expect(shown()?.id).toBe("past:answered");
+    expect(shownEntry(state())?.conversation).toEqual({ at: "older" });
+    state().openCardFromConversation("answered");
+    expect(shown()).toBe("past:answered");
     state().closeRecord();
-    expect(shown()?.id).toBe(CONVERSATION_ENTRY_ID);
+    expect(shown()).toBe(CONVERSATION_ENTRY_ID);
     state().closeRecord();
+    expect(state().conversation).toBeNull();
     expect(state().records).toEqual([]);
-    expect(shown()?.id).toBe("decision");
+    expect(shown()).toBe("decision");
   });
 
   // The approved plan: "A press opens the card in front, and Hide returns to the conversation".
@@ -311,14 +317,38 @@ describe("the last turn above the input (./LastTurn, docs/composer.md)", () => {
       cardIndex: 0,
       cardsSeeded: true,
     });
-    const shown = () => shownCard(state().cards, state().cardIndex, [], state().records);
+    const shown = () => shownEntry(state())?.id;
     state().openConversation();
     state().setConversationView("cards");
     state().openCardFromConversation("decision");
-    expect(shown()?.id).toBe("decision");
+    expect(shown()).toBe("decision");
     state().applyCards([other, { ...opened, minimized: true }]);
-    expect(shown()?.id).toBe(CONVERSATION_ENTRY_ID);
-    expect(state().records).toEqual([{ conversation: { view: "cards" } }]);
+    expect(shown()).toBe(CONVERSATION_ENTRY_ID);
+    expect(state().conversation).toEqual({ view: "cards" });
+  });
+
+  // INF-10197's approved plan: "Esc returns the way you came, as `ConversationEntry.opened` does now."
+  it("returns to the conversation from a live card it opened, at the view it kept, and to the list as it stood", () => {
+    const cards = ["a", "b", "c"].map((id) => card({ id, status: "ready", actions: DECIDE }));
+    useShellStore.setState({
+      cards,
+      records: [],
+      cardIndex: 0,
+      cardsSeeded: true,
+      cardView: "list",
+      listOpen: false,
+    });
+    state().openConversation();
+    state().setConversationView("cards");
+    state().openCardFromConversation("c");
+    expect(shownEntry(state())?.id).toBe("c");
+    expect(state().listOpen).toBe(true);
+    state().returnToConversation();
+    expect(shownEntry(state())?.id).toBe(CONVERSATION_ENTRY_ID);
+    expect(state().conversation).toEqual({ view: "cards" });
+    // The list it stood over rests again behind it, the card still on the stack.
+    expect(state().listOpen).toBe(false);
+    expect(stackOf(state()).map((entry) => entry.id)).toContain("c");
   });
 
   // INF-6364's review, the captain's choice: "Come back where you were reading, until you close it".
@@ -330,14 +360,14 @@ describe("the last turn above the input (./LastTurn, docs/composer.md)", () => {
     };
     state().openConversation();
     keepConversationVisit(visit);
-    state().openPastCard("answered", { cardId: CONVERSATION_ENTRY_ID });
+    state().openCardFromConversation("answered");
     state().closeRecord();
     expect(keptConversationVisit()).toBe(visit);
     state().openConversation({ at: "older" });
     expect(keptConversationVisit()).toBeNull();
     keepConversationVisit(visit);
     state().closeRecord();
-    expect(state().records).toEqual([]);
+    expect(state().conversation).toBeNull();
     expect(keptConversationVisit()).toBeNull();
   });
 

@@ -15,7 +15,6 @@
     "plural": "count",
     "other": "{count} đã gác lại"
   },
-  "uiCardListBack": "Quay lại danh sách",
   "uiCardListCount": {
     "plural": "count",
     "other": "{count} thẻ"
@@ -39,6 +38,7 @@
   "uiCardStackPrevious": "Thẻ trước",
   "uiCardStackShowNew": "Hiện thẻ mới tiếp theo",
   "uiCardTaskRecord": "Hồ sơ tác vụ",
+  "uiCardViews": "Chế độ xem",
   "uiConsentNotNow": "Để sau",
   "uiFileViewerNextPage": "Trang tiếp theo",
   "uiFileViewerNotViewable": "Tệp này không phải PDF, bản ghi, ảnh hay âm thanh mà trình xem hiển thị được. Hãy lưu để mở nó.",

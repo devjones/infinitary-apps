@@ -1196,6 +1196,10 @@
 "commandUsageWrappedWords" = "wrapped, 共有, 画像, 年間まとめ, 投稿";
 "commandViewerSavePicture" = "ビューアの表示内容を保存";
 "commandViewerSavePictureWords" = "ダウンロード, 画像, ピクチャ, ファイル, PDF, ビデオ, ビューア";
+"commandViewsLeft" = "左の表示に切り替える";
+"commandViewsLeftWords" = "リスト, スタック, 会話, 表示, 左";
+"commandViewsRight" = "右の表示に切り替える";
+"commandViewsRightWords" = "リスト, スタック, 会話, 表示, 右";
 "commandWhatsNewShow" = "新機能を表示";
 "commandWhatsNewShowWords" = "リリース, ノート, 変更, バージョン";
 "composerContinueWriting" = "入力を続ける";
@@ -6073,7 +6077,6 @@
 "uiCardKindDecision" = "判断";
 "uiCardKindNote" = "お知らせ";
 "uiCardKindTask" = "タスク";
-"uiCardListBack" = "リストに戻る";
 "uiCardListLabel" = "対応を待つカード";
 "uiCardListShow" = "リスト";
 "uiCardListStack" = "スタック";
@@ -6089,6 +6092,7 @@
 "uiCardStackPrevious" = "前のカード";
 "uiCardStackShowNew" = "次の新着カードを表示";
 "uiCardTaskRecord" = "タスクの記録";
+"uiCardViews" = "表示";
 "uiConsentNotNow" = "今はしない";
 "uiFileViewerNextPage" = "次のページ";
 "uiFileViewerNotViewable" = "このファイルは、ビューアで表示できる PDF、録画、画像、サウンドではありません。保存して開いてください。";

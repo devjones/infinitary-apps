@@ -17,7 +17,6 @@
     "many": "{count} apartadas",
     "other": "{count} apartadas"
   },
-  "uiCardListBack": "Volver a la lista",
   "uiCardListCount": {
     "plural": "count",
     "one": "{count} tarjeta",
@@ -45,6 +44,7 @@
   "uiCardStackPrevious": "Tarjeta anterior",
   "uiCardStackShowNew": "Mostrar la siguiente tarjeta nueva",
   "uiCardTaskRecord": "Registro de la tarea",
+  "uiCardViews": "Vistas",
   "uiConsentNotNow": "Ahora no",
   "uiFileViewerNextPage": "Página siguiente",
   "uiFileViewerNotViewable": "Este archivo no es un PDF, una grabación, una imagen ni un sonido que el visor pueda mostrar. Guárdalo para abrirlo.",

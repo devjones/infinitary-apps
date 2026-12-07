@@ -1196,6 +1196,10 @@
 "commandUsageWrappedWords" = "wrapped, chia sẻ, ảnh, tổng kết năm, bài đăng";
 "commandViewerSavePicture" = "Lưu nội dung trình xem đang hiển thị";
 "commandViewerSavePictureWords" = "tải xuống, ảnh, hình ảnh, tệp, pdf, video, trình xem";
+"commandViewsLeft" = "Hiện chế độ xem bên trái";
+"commandViewsLeftWords" = "danh sách, xếp chồng, cuộc trò chuyện, chế độ xem, trái";
+"commandViewsRight" = "Hiện chế độ xem bên phải";
+"commandViewsRightWords" = "danh sách, xếp chồng, cuộc trò chuyện, chế độ xem, phải";
 "commandWhatsNewShow" = "Xem có gì mới";
 "commandWhatsNewShowWords" = "phát hành, ghi chú, thay đổi, phiên bản";
 "composerContinueWriting" = "Tiếp tục viết";
@@ -6073,7 +6077,6 @@
 "uiCardKindDecision" = "Quyết định";
 "uiCardKindNote" = "Ghi chú";
 "uiCardKindTask" = "Tác vụ";
-"uiCardListBack" = "Quay lại danh sách";
 "uiCardListLabel" = "Các thẻ đang chờ bạn";
 "uiCardListShow" = "Danh sách";
 "uiCardListStack" = "Xếp chồng";
@@ -6089,6 +6092,7 @@
 "uiCardStackPrevious" = "Thẻ trước";
 "uiCardStackShowNew" = "Hiện thẻ mới tiếp theo";
 "uiCardTaskRecord" = "Hồ sơ tác vụ";
+"uiCardViews" = "Chế độ xem";
 "uiConsentNotNow" = "Để sau";
 "uiFileViewerNextPage" = "Trang tiếp theo";
 "uiFileViewerNotViewable" = "Tệp này không phải PDF, bản ghi, ảnh hay âm thanh mà trình xem hiển thị được. Hãy lưu để mở nó.";

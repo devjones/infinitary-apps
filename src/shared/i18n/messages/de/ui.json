@@ -16,7 +16,6 @@
     "one": "{count} beiseitegelegt",
     "other": "{count} beiseitegelegt"
   },
-  "uiCardListBack": "Zurück zur Liste",
   "uiCardListCount": {
     "plural": "count",
     "one": "{count} Karte",
@@ -42,6 +41,7 @@
   "uiCardStackPrevious": "Vorherige Karte",
   "uiCardStackShowNew": "Nächste neue Karte anzeigen",
   "uiCardTaskRecord": "Aufgabenprotokoll",
+  "uiCardViews": "Ansichten",
   "uiConsentNotNow": "Nicht jetzt",
   "uiFileViewerNextPage": "Nächste Seite",
   "uiFileViewerNotViewable": "Diese Datei ist kein PDF, keine Aufnahme, kein Bild und kein Ton, den der Betrachter zeigen kann. Sichere sie, um sie zu öffnen.",

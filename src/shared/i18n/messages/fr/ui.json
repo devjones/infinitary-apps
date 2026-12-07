@@ -17,7 +17,6 @@
     "many": "{count} mises de côté",
     "other": "{count} mises de côté"
   },
-  "uiCardListBack": "Revenir à la liste",
   "uiCardListCount": {
     "plural": "count",
     "one": "{count} carte",
@@ -45,6 +44,7 @@
   "uiCardStackPrevious": "Carte précédente",
   "uiCardStackShowNew": "Afficher la carte nouvelle suivante",
   "uiCardTaskRecord": "Fiche de la tâche",
+  "uiCardViews": "Vues",
   "uiConsentNotNow": "Pas maintenant",
   "uiFileViewerNextPage": "Page suivante",
   "uiFileViewerNotViewable": "Ce fichier n’est ni un PDF, ni un enregistrement, ni une image, ni un son que la visionneuse peut montrer. Enregistre-le pour l’ouvrir.",

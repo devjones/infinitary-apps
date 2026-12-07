@@ -1196,6 +1196,10 @@
 "commandUsageWrappedWords" = "wrapped, مشاركة, صورة, حصاد العام, نشر";
 "commandViewerSavePicture" = "حفظ ما يعرضه العارض";
 "commandViewerSavePictureWords" = "تنزيل, صورة, ملف, pdf, فيديو, عارض";
+"commandViewsLeft" = "إظهار العرض على اليسار";
+"commandViewsLeftWords" = "قائمة, كومة, محادثة, عرض, يسار";
+"commandViewsRight" = "إظهار العرض على اليمين";
+"commandViewsRightWords" = "قائمة, كومة, محادثة, عرض, يمين";
 "commandWhatsNewShow" = "عرض ما الجديد";
 "commandWhatsNewShowWords" = "إصدار, ملاحظات, تغييرات, نسخة";
 "composerContinueWriting" = "متابعة الكتابة";
@@ -6073,7 +6077,6 @@
 "uiCardKindDecision" = "قرار";
 "uiCardKindNote" = "ملاحظة";
 "uiCardKindTask" = "مهمة";
-"uiCardListBack" = "العودة إلى القائمة";
 "uiCardListLabel" = "بطاقات تنتظرك";
 "uiCardListShow" = "القائمة";
 "uiCardListStack" = "الكومة";
@@ -6089,6 +6092,7 @@
 "uiCardStackPrevious" = "البطاقة السابقة";
 "uiCardStackShowNew" = "عرض البطاقة الجديدة التالية";
 "uiCardTaskRecord" = "سجل المهمة";
+"uiCardViews" = "طرق العرض";
 "uiConsentNotNow" = "ليس الآن";
 "uiFileViewerNextPage" = "الصفحة التالية";
 "uiFileViewerNotViewable" = "هذا الملف ليس ملف PDF أو تسجيلًا أو صورة أو صوتًا يستطيع العارض عرضه. احفظه لتفتحه.";

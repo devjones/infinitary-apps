@@ -1196,6 +1196,10 @@
 "commandUsageWrappedWords" = "wrapped, 分享, 图片, 年度回顾, 发布";
 "commandViewerSavePicture" = "保存查看器显示的内容";
 "commandViewerSavePictureWords" = "下载, 图片, 图像, 文件, pdf, 视频, 查看器";
+"commandViewsLeft" = "显示左侧的视图";
+"commandViewsLeftWords" = "列表, 卡片堆, 对话, 视图, 左";
+"commandViewsRight" = "显示右侧的视图";
+"commandViewsRightWords" = "列表, 卡片堆, 对话, 视图, 右";
 "commandWhatsNewShow" = "显示新功能";
 "commandWhatsNewShowWords" = "发布, 说明, 更新内容, 版本";
 "composerContinueWriting" = "继续输入";
@@ -6073,7 +6077,6 @@
 "uiCardKindDecision" = "决定";
 "uiCardKindNote" = "便笺";
 "uiCardKindTask" = "任务";
-"uiCardListBack" = "返回列表";
 "uiCardListLabel" = "等你处理的卡片";
 "uiCardListShow" = "列表";
 "uiCardListStack" = "卡片堆";
@@ -6089,6 +6092,7 @@
 "uiCardStackPrevious" = "上一张卡片";
 "uiCardStackShowNew" = "显示下一张新卡片";
 "uiCardTaskRecord" = "任务记录";
+"uiCardViews" = "视图";
 "uiConsentNotNow" = "暂不";
 "uiFileViewerNextPage" = "下一页";
 "uiFileViewerNotViewable" = "这个文件不是查看器能显示的 PDF、录制内容、图片或声音。请保存后再打开。";

@@ -11,6 +11,7 @@ import {
   chordLabel,
   commandEntry,
   DEFAULT_BINDINGS,
+  DESKTOP_ARROW_CHORDS,
   isPanelCommandId,
   KEYBOARD_COMMANDS,
   type KeyBinding,
@@ -445,6 +446,7 @@ const CTRL_SYSTEM_KEYS: readonly ReservedKey[] = [
   { chord: { key: "u", ctrl: true, shift: true }, job: "types a character by its code" },
   { chord: { key: ".", ctrl: true }, job: "opens the emoji picker" },
   { chord: { key: "t", ctrl: true, alt: true }, job: "opens a terminal" },
+  ...DESKTOP_ARROW_CHORDS.map((chord) => ({ chord, job: "switches workspaces" })),
   ...Array.from({ length: 12 }, (_, index) => ({
     chord: { key: `F${index + 1}`, ctrl: true, alt: true },
     job: "switches to a text console",
