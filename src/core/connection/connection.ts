@@ -146,7 +146,7 @@ const SECRETS_PAGE: ReadonlySet<CoreInvokeChannel> = new Set<CoreInvokeChannel>(
 const LOCAL_DOOR_NAME = "Infinitary local door";
 
 import { resultText } from "./heldAnswers";
-import { Outbox } from "./outbox";
+import { type FrameAbout, Outbox } from "./outbox";
 import { holdStaged, readRequest } from "./stagedText";
 import { actionReadsFor, withoutUnreadActions } from "./taskAllow";
 import {
@@ -329,7 +329,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
   // for the one order that waits in the outbox (`whenClear`) and pushes.
   const pacing = {
     pieceBytes: options.pieceBytes ?? 4 * 1024,
-    aheadMs: options.aheadMs ?? 2_000,
+    aheadTrips: options.aheadTrips ?? 2,
     aheadBytes: Math.floor(maxBufferedBytes / 2),
   };
   const onProblem = options.onProblem ?? ((text) => console.warn(`[connection] ${text}`));
@@ -523,18 +523,18 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
       perMessageDeflate: false,
       maxPayload: CONNECTION_MAX_FRAME_BYTES,
     });
-    const send = (client: Client, frame: string) => {
+    const send = (client: Client, frame: string, about?: FrameAbout) => {
       if (client.closing || client.ws.readyState !== WebSocket.OPEN) return;
       if (behind(client)) {
         cut(client, CONNECTION_CLOSE.behind, "behind");
         return;
       }
-      client.out.send(frame);
+      client.out.send(frame, undefined, about);
     };
     /** A frame of a phone's catch-up, counted toward it; then, once all is written, its answer. */
-    const sendCatchUp = (client: Client, frame: string) => {
+    const sendCatchUp = (client: Client, frame: string, about?: FrameAbout) => {
       client.catchUp?.sent(frame);
-      send(client, frame);
+      send(client, frame, about);
     };
     const settleCatchUp = (client: Client) =>
       client.out.whenAnswered((answered) => client.catchUp?.end(answered));
@@ -553,13 +553,15 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
         if (mode === "none") continue;
         const spelled = channelIn(channel, client.spelling);
         if (mode === "live") {
-          send(client, JSON.stringify({ t: "live", channel: spelled, payload }));
+          send(client, JSON.stringify({ t: "live", channel: spelled, payload }), "live");
           continue;
         }
         // A view from before the change reads only numbered pushes: the newest
         // number again moves its cursor nowhere, so a replay still has no hole.
-        if (journal.seq > 0)
-          send(client, JSON.stringify({ t: "push", seq: journal.seq, channel: spelled, payload }));
+        const { seq } = journal;
+        const about = { seq, channel, spelling: client.spelling };
+        if (seq > 0)
+          send(client, JSON.stringify({ t: "push", seq, channel: spelled, payload }), about);
       }
     };
     // Never throws into the core's emit. A push that cannot be written would
@@ -605,6 +607,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
                 client.actionReads,
                 client.unreadLook,
               ),
+              { seq: entry.seq, channel, spelling: client.spelling },
             );
       } catch (error) {
         onProblem(`could not send ${channel}: ${(error as Error).message}`);
@@ -635,11 +638,12 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
         channel: channelIn("inf:browser:frame", client.spelling),
         payload: frame,
       });
-      client.out.send(text, () => {
+      const next = () => {
         if (client.pictures.get(frame.taskId) !== slot) return;
         client.pictures.delete(frame.taskId);
         if (slot.next) showLive(client, slot.next);
-      });
+      };
+      client.out.send(text, next, "live");
     };
     const viewerOf = (client: Client): BrowserViewer => {
       client.viewer ??= {
@@ -822,6 +826,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
           ...changeLists(homeChanges),
         }),
       );
+      const { spelling } = client;
       for (const { entry, replaced } of missed ?? [])
         sendCatchUp(
           client,
@@ -835,6 +840,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
                 client.actionReads,
                 client.unreadLook,
               ),
+          { seq: entry.seq, channel: replaced ? REPLACED_PUSH_CHANNEL : entry.channel, spelling },
         );
       client.welcomed = true;
       if (client.catchUp && !client.catchUp.waiting) settleCatchUp(client);
@@ -884,7 +890,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
           reloadWeights.set(frame.channel, wholeBytes);
         if (outcome.ok && frame.channel === "inf:tasks:board" && asksLightBoard(frame.args))
           lightBoardWeight = wholeBytes;
-        send(client, text);
+        send(client, text, "result");
         if (client.catchUp?.answered(frame.channel, text)) settleCatchUp(client);
       };
       if (refused) return reply({ ok: false, error: refused });
@@ -1622,6 +1628,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
                   payload: typeof payload === "function" ? payload(client) : payload,
                 }),
                 () => resolve(),
+                "live",
               );
             } catch {
               resolve();
@@ -1753,6 +1760,8 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
       for (const client of windows)
         client.out.send(
           JSON.stringify({ t: "live", channel: channelIn(channel, client.spelling), payload }),
+          undefined,
+          "live",
         );
       return windows.length > 0;
     },
