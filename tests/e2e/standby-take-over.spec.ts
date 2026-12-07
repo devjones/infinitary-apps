@@ -12,7 +12,7 @@ import { TAKE_OVER_WORDS } from "../../src/core/standby/words";
 import * as m from "../../src/shared/i18n/messages.generated";
 import { claimedPort } from "../helpers/claimedPort";
 import { scratchDir } from "../helpers/scratchDirs";
-import { BUILDER, openDevices, rowAction, selectDevice } from "./deviceFixtures";
+import { abilitySwitch, BUILDER, openDevices, selectDevice } from "./deviceFixtures";
 import { FIRST_CONTACT_TIMEOUT_MS } from "./helperContact";
 import { type HelperRun, startHelper } from "./helperRun";
 import {
@@ -33,8 +33,8 @@ import { pressKey } from "./windowKeys";
  * home that returns"). The home is the built app on a scratch data folder;
  * Mac Studio and Mac mini are work modes in this process, each joined to it
  * as another Mac and listening for the other copy on loopback. Mac Studio's
- * data folder's parent is that computer's app's own. The captain presses
- * Keep a copy here on both rows by keys, and both copies read in sync. Mac
+ * data folder's parent is that computer's app's own. The captain turns on
+ * Can run your first mate in both rows by keys, and both copies read in sync. Mac
  * Studio's work stops while the home saves more, so only Mac mini's copy
  * holds the newest changes. Mac Studio's app then opens as a window of the
  * home, and the home's process ends, as when that computer dies. Mac
@@ -210,19 +210,16 @@ test("a copy's window takes over once the home is gone, bringing in the newer co
       .toBe("in-reach");
   const rowOf = (id: string) => selectDevice(pro.page, id);
 
-  await test.step("Keep a copy here on both rows, by keys: each copy reads in sync", async () => {
+  await test.step("Can run your first mate turned on in both rows, by keys: each copy reads in sync", async () => {
     await openDevices(pro.page);
     for (const [id, name] of [
       [deviceId, "Mac Studio"],
       [miniId, "Mac mini"],
     ] as const) {
       await rowOf(id);
-      const keep = await rowAction(pro.page, id, "standby-keep");
-      await expect(keep).toHaveText(m.settingsDevicesStandbyKeep());
-      expect(await pro.page.getByRole("menu").getAttribute("aria-label")).toBe(
-        m.settingsDevicesRowActions({ device: name }),
-      );
-      await pressKey(keep, "Enter");
+      const keep = abilitySwitch(pro.page, id, "run");
+      await expect(keep).toHaveAccessibleName(m.settingsDevicesAbilityRunNamed({ device: name }));
+      await pressKey(keep, "Space");
     }
     await saves(pro.page, 6);
     for (const id of [deviceId, miniId])
