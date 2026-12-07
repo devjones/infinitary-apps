@@ -75,6 +75,7 @@ import type { DictationSettings } from "./dictation";
 import type { CrewCounts, FmEvent } from "./events";
 import type { FeedLine } from "./feed";
 import type { FileViewAnswer } from "./fileViewer";
+import type { MoveLeave } from "./firstMateRoles";
 import type { FirstMatesView } from "./firstMates";
 import type { CrewWord, FirstRunView } from "./firstRun";
 import type {
@@ -617,7 +618,8 @@ export type FirstmateApi = {
       /** The Ready list: each gap on that computer before the move. */
       ready: (deviceId: string) => Promise<HomeMoveReady>;
       /** The captain's click: answers at once, and progress pushes say the rest. */
-      start: (deviceId: string) => Promise<{ ok: boolean; text: string }>;
+      /** `leave` is what this computer keeps on once the first mate left (`MoveLeave`); both when absent. */
+      start: (deviceId: string, leave?: MoveLeave) => Promise<{ ok: boolean; text: string }>;
       /** Stops a move that has not stopped the first mate yet. */
       cancel: () => Promise<{ ok: boolean; text: string }>;
       /** Starts the first mate here again once the computer it moves to stayed out of reach. */

@@ -12,6 +12,7 @@ import {
 import { copyFile, open, readFile, stat } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import type { DeviceGrant, SteppedDown } from "@shared/devices";
+import { KEEP_BOTH, type MoveLeave } from "@shared/firstMateRoles";
 import {
   FILES_PER_ORDER,
   HOME_ABANDON_ORDER,
@@ -178,6 +179,13 @@ export type OutgoingHost = {
     destinationId: string,
   ) => { deviceId: string; key: string; cert: string };
   removeMovedHome: (deviceId: string) => void;
+  /**
+   * What the window `addMovedHome` added keeps on once the first mate runs
+   * at the destination (`MoveLeave`, `src/shared/firstMateRoles.ts`): named
+   * to keep a copy when `run`, and its Can control off when not `control`.
+   * Written at the stop, before the record's last files cross.
+   */
+  leaveBehind?: (deviceId: string, leave: MoveLeave) => void;
   /** The started tasks on this computer, each read against moving to `to`. */
   localTasks: (to: string) => Promise<LocalTask[]>;
   moveTask: (taskId: string, to: string) => Promise<{ ok: boolean; text: string }>;
@@ -268,6 +276,8 @@ type Crossed = { size: number; sha256: string };
 type Running = {
   move: string;
   to: string;
+  /** What this computer keeps on once the first mate runs at `to`. */
+  leave: MoveLeave;
   name: string;
   cancelled: boolean;
   frozen: boolean;
@@ -567,7 +577,10 @@ export class OutgoingHomeMove {
    * Ready list blocks it, and answers at once; the move says where it stands
    * in progress pushes, the first before this answers.
    */
-  async start(deviceId: string): Promise<{ ok: boolean; text: string }> {
+  async start(
+    deviceId: string,
+    leave: MoveLeave = KEEP_BOTH,
+  ): Promise<{ ok: boolean; text: string }> {
     if (this.running || this.starting) return { ok: false, text: HOME_MOVE_WORDS.alreadyMoving };
     this.starting = true;
     const move = randomUUID();
@@ -595,6 +608,7 @@ export class OutgoingHomeMove {
     const running: Running = {
       move,
       to: deviceId,
+      leave,
       name: ready.name,
       cancelled: false,
       frozen: false,
@@ -743,6 +757,7 @@ export class OutgoingHomeMove {
       await this.host.quiesce();
       const ownName = await this.host.ownName();
       movedHome = this.host.addMovedHome(ownName, running.to);
+      this.host.leaveBehind?.(movedHome.deviceId, running.leave);
       if (typeof running.secrets === "object")
         running.secrets.sealed = await (
           this.host.moveSecrets?.seal(running.move, {
@@ -823,6 +838,8 @@ export class OutgoingHomeMove {
       move: pending.move,
       to: pending.to,
       name: pending.name,
+      // The record it sent already says what this computer keeps (`leaveBehind` runs before the mark is written).
+      leave: KEEP_BOTH,
       cancelled: false,
       frozen: true,
     };

@@ -1437,6 +1437,8 @@ export class DevicePairing implements PairedDevices {
 
   private removeOwnEntry(deviceId: string): void {
     if (!this.entries.some((entry) => entry.id === deviceId)) return;
+    // A move that did not finish may have turned a switch of it off (`MoveLeave`).
+    this.abilities.forget(deviceId);
     this.save(this.entries.filter((entry) => entry.id !== deviceId));
     this.changed();
   }

@@ -28,6 +28,7 @@ import {
   reachAtAnswerSchema,
   thisMacSchema,
 } from "../devices";
+import { moveLeaveSchema } from "../firstMateRoles";
 import { firstMatesViewSchema } from "../firstMates";
 import {
   forgeBrowserSignInSchema,
@@ -194,7 +195,8 @@ export const deviceChannels = {
     effect: "change",
     surface: "core",
     reach: "views",
-    request: z.tuple([z.string().min(1).max(64)]),
+    // What the computer the move leaves keeps on (`MoveLeave`); both when absent (`home-move-leave`).
+    request: z.tuple([z.string().min(1).max(64), moveLeaveSchema.optional()]),
     response: z.strictObject({ ok: z.boolean(), text: z.string().min(1).max(600) }),
   },
   "inf:home-move:cancel": {

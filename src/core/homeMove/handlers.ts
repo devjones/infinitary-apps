@@ -17,8 +17,8 @@ export function homeMoveHandlers(move: OutgoingHomeMove | undefined): HomeMoveHa
       if (!move) throw new Error(NO_MOVE);
       return move.ready(deviceId);
     },
-    "inf:home-move:start": (deviceId) =>
-      move ? move.start(deviceId) : { ok: false, text: NO_MOVE },
+    "inf:home-move:start": (deviceId, leave) =>
+      move ? move.start(deviceId, leave) : { ok: false, text: NO_MOVE },
     "inf:home-move:cancel": () => (move ? move.cancel() : { ok: false, text: NO_MOVE }),
     "inf:home-move:start-here": () => (move ? move.startHere() : { ok: false, text: NO_MOVE }),
     "inf:home-move:look-for-space": (deviceId, line) =>

@@ -169,6 +169,28 @@ const ASK_AGAIN_MS = 2_000;
  * Nothing here holds up a save: reading the logs is the only work done in
  * the save's own turn, and every send happens after.
  */
+/**
+ * Names the computer a move leaves to keep a copy (docs/devices.md, "Moving
+ * the first mate"), written at the move's stop, after the stream stopped and
+ * before the record's last files cross, so the new home starts following it
+ * as a copy. Only this module writes the list: the stream itself while the
+ * first mate runs, and this once it stopped for the move.
+ */
+export function keepCopyOnLeaving(userData: string, deviceId: string): void {
+  const file = join(userData, ...STANDBYS_FILE.split("/"));
+  let standbys: Standbys;
+  try {
+    standbys = standbysSchema.parse(JSON.parse(readFileSync(file, "utf8")));
+  } catch {
+    standbys = { version: 1, standbys: [], dropping: [] };
+  }
+  if (standbys.standbys.some((each) => each.deviceId === deviceId)) return;
+  standbys.standbys.push({ deviceId, copyAt: null });
+  standbys.dropping = standbys.dropping.filter((each) => each !== deviceId);
+  mkdirSync(dirname(file), { recursive: true, mode: 0o700 });
+  writePrivate(file, `${JSON.stringify(standbys, null, 2)}\n`);
+}
+
 export class StandbyStream {
   private stream = randomUUID();
   private seq = 0;
