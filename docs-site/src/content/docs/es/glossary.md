@@ -35,7 +35,7 @@ source:
   "#controlling":
     "99168d68de8647f8"
   "#copy-of-your-first-mate":
-    "695c98fdc43cff7a"
+    "be61dea015d1c5e3"
   "#crews-browser":
     "0349846d2bc43163"
   "#crewmate":
@@ -125,7 +125,7 @@ source:
   "#tag":
     "4a071ee377be71e9"
   "#take-over":
-    "876b1dddc75c5b20"
+    "15b808858a363fc6"
   "#task":
     "bc882632075774be"
   "#task-board":
@@ -229,7 +229,7 @@ Consulta [Tus otras computadoras](/es/your-other-computers/#control-your-first-m
 
 ### Copia de tu primer oficial {#copy-of-your-first-mate}
 
-Una copia en vivo del registro de tu primer oficial, guardada por una computadora que hace trabajo, para que esa computadora pueda [tomar el relevo](#take-over).
+Una copia en vivo del registro de tu primer oficial, guardada por una computadora que tiene **Puede ejecutar a tu primer oficial** activado, para que esa computadora pueda [tomar el relevo](#take-over).
 Consulta [Tus otras computadoras](/es/your-other-computers/#keep-a-copy-on-another-computer).
 
 ### Navegador de la tripulación {#crews-browser}
@@ -442,7 +442,7 @@ Consulta [Tareas y tripulantes](/es/tasks-and-crewmates/#tags).
 
 ### Tomar el relevo {#take-over}
 
-Iniciar a tu primer oficial en una computadora que guarda una copia de él, mientras la computadora donde vive está fuera de alcance.
+Iniciar a tu primer oficial en una computadora que puede ejecutarlo, desde la copia que guarda, mientras la computadora que lo ejecuta está fuera de alcance.
 Solo tu clic lo inicia.
 Consulta [Tus otras computadoras](/es/your-other-computers/#take-over).
 

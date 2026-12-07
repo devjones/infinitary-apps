@@ -228,6 +228,9 @@ Once the switch is back on while it runs, the strip reads "This computer can con
 Meanwhile the pill reads "This computer takes work for your first mate on MacBook Pro.
 It cannot control it.
 To control it from here, turn on Can control your first mate for this computer in Settings → Devices on MacBook Pro.", and the top line "MacBook Pro cannot be controlled from here" (`pillWords`, `topLine`).
+A cut window whose computer keeps a copy (its Can run your first mate is on) still offers Take over while the first mate's computer is out of reach, which control does not change (`docs/devices.md`, "Taking over").
+The window cannot ask the home, so it reads the reach its own work writes on each change (`home-reach.json`, `docs/helper.md`) and offers Take over only while that file says out of reach (`ViewTakeOver.offer`, `watchReach`); the section stands alone in the middle of the window, in place of the board (`ControlOffTakeOver`).
+A launch that opens as its own app while control is off shows its own first mate, so its window offers no Take over; a phone can still ask that computer.
 
 ### Setting its work up again
 

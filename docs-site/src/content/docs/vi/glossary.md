@@ -35,7 +35,7 @@ source:
   "#controlling":
     "99168d68de8647f8"
   "#copy-of-your-first-mate":
-    "695c98fdc43cff7a"
+    "be61dea015d1c5e3"
   "#crews-browser":
     "0349846d2bc43163"
   "#crewmate":
@@ -125,7 +125,7 @@ source:
   "#tag":
     "4a071ee377be71e9"
   "#take-over":
-    "876b1dddc75c5b20"
+    "15b808858a363fc6"
   "#task":
     "bc882632075774be"
   "#task-board":
@@ -229,7 +229,7 @@ Xem [Các máy tính khác của bạn](/vi/your-other-computers/#control-your-f
 
 ### Bản sao của thuyền phó {#copy-of-your-first-mate}
 
-Một bản sao luôn cập nhật của hồ sơ thuyền phó, do một máy tính chạy công việc giữ, để máy đó có thể [tiếp quản](#take-over).
+Một bản sao luôn cập nhật của hồ sơ thuyền phó, do một máy tính đã bật **Có thể chạy thuyền phó của bạn** giữ, để máy đó có thể [tiếp quản](#take-over).
 Xem [Các máy tính khác của bạn](/vi/your-other-computers/#keep-a-copy-on-another-computer).
 
 ### Trình duyệt của thủy thủ đoàn {#crews-browser}
@@ -442,7 +442,7 @@ Xem [Tác vụ và thủy thủ](/vi/tasks-and-crewmates/#tags).
 
 ### Tiếp quản {#take-over}
 
-Khởi chạy thuyền phó của bạn trên một máy tính đang giữ bản sao của nó, trong khi máy tính nơi thuyền phó hoạt động đang ngoài tầm với.
+Khởi chạy thuyền phó của bạn trên một máy tính có thể chạy nó, từ bản sao mà máy đó giữ, trong khi máy tính đang chạy thuyền phó ở ngoài tầm với.
 Chỉ cú nhấp của bạn mới khởi chạy việc này.
 Xem [Các máy tính khác của bạn](/vi/your-other-computers/#take-over).
 

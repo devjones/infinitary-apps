@@ -18,7 +18,7 @@ The connection that carries a paired device's requests and pushes is `docs/conne
     Its work asks only the work requests about a conversation its home opened there, and is asked only its home's orders (`docs/helper.md`, "Holding a conversation").
   - `view`: only controls - a Mac that joined with a link before a Mac could do both, or a second app on this Mac (below, "Joining").
     A device keeps its kind until it is added again: a list saved before `mac` existed loads as it was, an old `view` keeps controlling and an old `work` keeps running work, and neither gains the other ability (`deviceControls`, `deviceRunsWork`).
-    What a device of a kind may do now is its two switches (below, "What a computer can do").
+    What a device of a kind may do now is its switches (below, "What a computer can do").
     A Mac still runs nothing until a project is set to run on it (`docs/helper.md`, "Runs on").
 - **What a device is** - the system it runs (`macos`, `linux`, `windows`, or `ios` or `android` for a phone) and its chip (`arm64` or `x64`, `deviceSystemSchema` and `deviceChipSchema`) - is the device's own word, said in every hello (`docs/connection.md`, "The handshake and the numbering") from the platform profile (`thisDeviceSystem`, `src/core/platform.ts`).
   The home keeps it beside the device's kind, never as a kind of its own, and Settings -> Devices and every other reader see it on the device as `system` and `chip`: a phone is a `view` whose system is `ios` or `android` (`isPhoneSystem`, `src/shared/devices.ts`).
@@ -32,7 +32,8 @@ The connection that carries a paired device's requests and pushes is `docs/conne
 
 ## What a computer can do
 
-Every device on the list has two switches beside its kind: **Can control your first mate** and **Can take work** (`DeviceView.abilities`, `src/shared/deviceAbilities.ts`).
+Every device on the list has four switches beside its kind: **Can control your first mate**, **Can take work**, **Can run your first mate** and **Runs your first mate** (`src/shared/firstMateRoles.ts`).
+The first two are the device's own (`DeviceView.abilities`, `src/shared/deviceAbilities.ts`); the last two show where the first mate keeps live copies of its record and where it runs (below, "Can run and Runs your first mate").
 A device does a thing only when its kind has the part and its switch is on; the kind stays what the device has installed.
 The captain sets them on the device's row in Settings -> Devices (below, "Settings -> Devices"), from this computer's window or from any computer that controls this first mate, and the first mate's computer keeps and enforces them (`inf:devices:set-ability`, `DevicePairing.setAbility`).
 
@@ -47,7 +48,7 @@ The captain sets them on the device's row in Settings -> Devices (below, "Settin
   Keeping a copy of the record there does not depend on it: a computer whose take work is off keeps its copy (below, "Keeping a copy on another computer").
 
 No switch waits on another.
-A switch is fixed, with its reason in place of its line, only where the device lacks the part (`fixedFor`): a phone never takes work; another user on this computer never controls; a computer that joined to control beside a first mate of its own, or because it takes work for another, takes no work; a second app on this computer only controls, since this computer's work is the first mate's own; a device that joined before a computer could both lacks the other part until it is added again; and the first mate's own computer always does both.
+Can control and Can take work are fixed, with its reason in place of its line, only where the device lacks the part (`fixedFor`): a phone never takes work; another user on this computer never controls; a computer that joined to control beside a first mate of its own, or because it takes work for another, takes no work; a second app on this computer only controls, since this computer's work is the first mate's own; a device that joined before a computer could both lacks the other part until it is added again; and the first mate's own computer always does both.
 Turning a computer's last ability off is refused as `last`, and the row asks to remove it instead (below, "Remove").
 Updating changes nothing: a list with no switches reads every part on, and no switches file is written until the captain turns one.
 Every way of adding a computer turns both on.
@@ -56,6 +57,24 @@ Each change says so in Activity, with the window it was changed on when that was
 Changed on MacBook Air."
 (`device_ability`).
 The first mate can only offer the captain's card for it (`device-ability`, tier `hands`), whose button opens the row with that switch's question asked; only the captain's click turns one.
+
+### Can run and Runs your first mate
+
+**Can run your first mate** is a live copy of the first mate's record on that computer (below, "Keeping a copy on another computer"): on keeps one, off stops it, and the copy's state and its Ready to take over list stand under the switch.
+Only a computer with the part that runs work can keep one, and a computer that left for another first mate keeps none of this one (`runFixedFor`).
+**Runs your first mate** is on for exactly one computer, the one the first mate runs on, and that computer has Can run and Can control on.
+Both show only in the first mate's own window, which keeps the copies and starts every move.
+
+What a click does is one rule both Settings and the move read (`switchStep`):
+
+- On a computer that does not run the first mate, Can control, Can take work and Can run turn in place, alone.
+- Turning Runs on there is a move there (below, "Moving the first mate"), with its Ready list; once the first mate runs there, that computer has every switch on.
+- On the computer that runs the first mate, turning off Runs, Can run or Can control asks which computer the first mate moves to, one button for each computer that could run it (`moveCandidates`); the move then leaves that one switch off there (`leave` on `inf:home-move:start`, contract change `home-move-leave`).
+  With no such computer, those switches stay on and fixed, saying no other computer could run the first mate yet.
+- The computer the first mate left keeps taking work and keeps Can run and Can control on, unless the captain turned one off to start the move (`leftBehind`, `leaveBehind` in `src/core/homeMove/leaveBehind.ts`): the move names it in the new home's `devices/standbys.json` and `abilities.json` at its stop, so a move that does not finish changes neither.
+- Taking over (below) turns Runs on where the captain takes over, and an old home that returns keeps Can run and Can control on.
+
+`src/shared/firstMateRoles.test.ts` checks the rule over every state three computers of every kind reach by any switch, move, takeover and return.
 
 ## Keys
 
@@ -923,14 +942,14 @@ A move leaves them behind with the old home, since they name the old computer (b
 ## Moving the first mate
 
 The captain can move the first mate, while it runs, to a paired computer that runs work, as from a MacBook to a Mac mini.
-Only the captain's click on Move your first mate here, in that computer's ⋯ menu in Settings -> Devices, starts a move; nothing moves the first mate by itself, and the first mate has no tool for it.
-The item stands in the menu of a computer that runs work, in reach, on this computer's version and not being updated or removed (design skill `components/devices/DevicesTab`, "Moving your first mate"), and only where the first mate lives, never in a window of another computer.
+Only the captain's click starts a move: turning Runs your first mate on in that computer's row in Settings -> Devices, or choosing that computer when turning Runs, Can run or Can control off on this computer's row asks where the first mate moves (above, "Can run and Runs your first mate"); nothing moves the first mate by itself, and the first mate has no tool for it.
+Move now stays off while that computer is out of reach, on another version or being updated, a computer being removed is never offered (design skill `components/devices/DevicesTab`, "Moving your first mate"), and the switches show only where the first mate lives, never in a window of another computer.
 The old home runs the move (`OutgoingHomeMove`, `src/core/homeMove/outgoing.ts`) and the computer it moves to answers its orders (`IncomingHomeMove`, `src/core/homeMove/arriving.ts`), over the connection that computer already keeps with it, under the contract change `home-move` (`src/shared/contract-changes/home-move.md`).
 Pairing and its key checks are left as they are: the new home shows the same key, so every device that trusted the old one trusts it.
 
 ### The Ready list
 
-Before the click, the item opens the Ready list under the row: each gap on that computer, asked of it with `inf:home:ready` (`homeMoveFactsSchema`, `src/shared/homeMove.ts`).
+Before the move starts, the switch opens the Ready list under the row: each gap on that computer, asked of it with `inf:home:ready` (`homeMoveFactsSchema`, `src/shared/homeMove.ts`).
 A gap that keeps the move from starting shows in `--warn`: that computer is out of reach or runs a version without the change, the two run different versions, a first mate of its own already answers there, it cannot start the first mate in the background, it offers no address another device could reach, it answers at none of the addresses it offers (below), it lacks the room the move writes, this computer lacks the room to prepare it, or a started task here cannot move now, or cannot move to that computer, and its own reason says why.
 Each address that computer offers is checked, not counted: the old home asks it `inf:home:reach` (contract change `home-move-reach`, `src/core/homeMove/reach.ts`), and it listens for 60 seconds at each of them, at that address's port, with TLS 1.3 and the key it joined with, closing each connection once its handshake ends (`ReachListener`).
 It answers each address with why it could not listen there (not its own address now, another program holds the port, or any other refusal), and its own firewall that may keep devices out, read as a home reads its own (below, "A home's firewall").
@@ -1066,8 +1085,9 @@ It raises a card for each one not signed in there, once, and takes it down when 
 ## Keeping a copy on another computer
 
 The captain can name any number of paired computers that run work to keep a live copy of the first mate's record.
-Only the captain's click on Keep a copy here, in that computer's ⋯ menu in Settings -> Devices, names one, and Stop keeping a copy in its Ready to take over list unnames it (design skill `components/devices/DevicesTab`, "Keeping a copy").
-The named computers are kept in `devices/standbys.json`, part of the record, so a move carries them; a computer no longer on the list, or the one the first mate now runs on, keeps no copy.
+This is that computer's Can run your first mate (above, "What a computer can do"): only the captain's click turning it on in that computer's row in Settings -> Devices names one, and turning it off, or Stop keeping a copy in its Ready to take over list, unnames it (design skill `components/devices/DevicesTab`, "Keeping a copy").
+A move names the computer it leaves too, unless the captain turned Can run off there to start it (above, "Can run and Runs your first mate").
+The named computers are kept in `devices/standbys.json`, part of the record, so a move carries them; a computer no longer on the list keeps no copy, and the one the first mate runs on holds the record itself.
 A removed computer's copy goes with the rest of what Infinitary set up there (`cleanUp`, `docs/helper.md`, "Removed"), and a computer the first mate moves to drops its own copy once the first mate starts there; either way the home takes it off the list without asking it anything.
 The home sends each copy (`StandbyStream`, `src/core/standby/stream.ts`) and the computer keeps it (`StandbyKeeper`, `src/core/standby/keeper.ts`), over the connection it already keeps, under the contract change `standby-copy` (`src/shared/contract-changes/standby-copy.md`).
 A computer from before is never asked; its row says to update it.
@@ -1116,7 +1136,7 @@ The home keeps that time beside the record, never in it, so keeping it is no cha
 Its Ready to take over list (`inf:standby:ready`) is the copy's own line, a gap while it is not in sync, then a line for each other copy (below, "Copies that reach each other"), then each line the Ready list for a move there shows ("The Ready list"), since taking over needs what a move there needs, except the line on this computer's own room, since a takeover stages nothing on the home.
 In place of the move's lines on Secrets and sign-ins it shows its own: whether that computer keeps the Secrets (below), and which subscriptions and hosts where projects live the first mate uses that the computer has no sign-in of its own for.
 So a host's sign-in, GitHub's included, is named once, on its own line with its button, and never again among the integrations signed in here only.
-That computer's own sign-ins are made once, from the home's window: the list names each missing one with a button that starts it there, in Settings -> Subscriptions or Settings -> Integrations under that computer, and Keep a copy here's answer names them too.
+That computer's own sign-ins are made once, from the home's window: the list names each missing one with a button that starts it there, in Settings -> Subscriptions or Settings -> Integrations under that computer, and turning Can run on answers with them too.
 A missing sign-in is a gap, since a first mate there could not work without it; a first mate that uses no sign-in shows no line on them.
 The list only says how ready each computer is; taking over is its own section below ("Taking over").
 
@@ -1245,7 +1265,7 @@ Values sealed before then stay readable to a later break of X25519 in any earlie
 
 ## Taking over
 
-A Mac or Windows PC that keeps a copy and controls the home offers Take over under Controlling in Settings -> Devices while the home is out of reach (design skill `components/devices/DevicesTab`, "Taking over"; contract change `standby-take-over`).
+A Mac or Windows PC whose Can run your first mate is on offers Take over under Controlling in Settings -> Devices while the home is out of reach, and so does one whose Can control is off: its window, cut from the home, offers Take over in its middle once its own work says the home is out of its reach (`home-reach.json`, `docs/helper.md`; `docs/view.md`, "A computer that cannot control"), and a phone can ask it too (below, "Taking over from a phone") (design skill `components/devices/DevicesTab`, "Taking over"; contract change `standby-take-over`).
 It says when its copy is from, whether that computer said it went to sleep or that Infinitary quit there, and each other copy as the home last told it, marked as maybe newer when it held more changes.
 Only the captain's click, confirmed with Touch ID or the password on a Mac, or with Windows Hello or the Windows password where Hello is off on a Windows PC, starts it: nothing takes over by itself, and no timer decides.
 The window writes the ask in its work folder (`take-over-ask.json`), and that computer's own work answers it (`TakeOverHere`, `src/core/standby/takeOver.ts`).
@@ -1290,7 +1310,7 @@ A move carries neither the key nor which takeover made the home (`take-over.json
 Settings never lists it on the home itself; a computer that takes over keeps a copy for it from then on.
 At start, and while any copy is out of its reach, the home dials each such copy at the addresses where a first mate there would answer, as that way back and pinned to its own key, only to hear a welcome (`StepDownWatch`, `src/core/standby/stepDown.ts`).
 It looks again after a second, then five, fifteen and sixty seconds, staying at a minute, and at once when a copy's reach changes; nothing promotes by itself.
-A home there with a higher number took over while this one was away: this home lists the newest task feed lines it saved after that copy's time, which never reached it, beside its record (`never-sent.json`), sets its record aside as after a move, and opens as a Mac of the new home with the way back as its grant, running work and keeping a copy from then on.
+A home there with a higher number took over while this one was away: this home lists the newest task feed lines it saved after that copy's time, which never reached it, beside its record (`never-sent.json`), sets its record aside as after a move, and opens as a Mac of the new home with the way back as its grant, running work and keeping a copy from then on: its Runs your first mate is off and its Can run your first mate and Can control on.
 Controlling in Settings shows what never reached the new home, with each task and time.
 A home that took over dials as the Mac it was before, whose grant it set aside on arriving, since another copy lists that Mac and not its way back.
 
@@ -1736,7 +1756,7 @@ Someone at that Mac allowing Infinitary there brings it into reach too, and once
 ## The saved list
 
 `devices/devices.json` holds `{ "version": 1, "devices": [{ "id", "kind", "name", "pairedAt", "user", "onThisMac", "keyPin" }] }`.
-Beside it, in files of their own so a list an older app reads is still the list it knows: `seen.json`, when each device was last in reach; `reached.json`, where each last reached this Mac (above, "Finding the home again"); `removing.json`, the computers to remove once they are back; `removed.json`, the key pins of computers removed while out of reach that have yet to hear it (below, "Remove"); `ssh.json`, how this Mac reaches each computer it added over Remote Login (above, "Kept with the device"); `package-update-addresses.json`, verified Ubuntu update addresses by worker; `systems.json`, what each device said it is in its hello (above, "The shape"), with an Android phone kept as `ios` for an older build; `android.json`, which of those phones are Android phones (`docs/saved-data-compatibility.md`); `names.json`, the names the person chose (above, "A name the person chooses"); `pushes.json`, where each paired phone's cards are pushed (`docs/phone-push.md`); and `abilities.json`, each device's true kind and both switches, kept only for a device whose switches the captain ever turned (above, "What a computer can do").
+Beside it, in files of their own so a list an older app reads is still the list it knows: `seen.json`, when each device was last in reach; `reached.json`, where each last reached this Mac (above, "Finding the home again"); `removing.json`, the computers to remove once they are back; `removed.json`, the key pins of computers removed while out of reach that have yet to hear it (below, "Remove"); `ssh.json`, how this Mac reaches each computer it added over Remote Login (above, "Kept with the device"); `package-update-addresses.json`, verified Ubuntu update addresses by worker; `systems.json`, what each device said it is in its hello (above, "The shape"), with an Android phone kept as `ios` for an older build; `android.json`, which of those phones are Android phones (`docs/saved-data-compatibility.md`); `names.json`, the names the person chose (above, "A name the person chooses"); `pushes.json`, where each paired phone's cards are pushed (`docs/phone-push.md`); and `abilities.json`, each device's true kind and its Can control and Can take work switches, kept only for a device whose switches the captain ever turned (above, "What a computer can do").
 A `systems.json` that cannot be read is never written over, and until it can be every device reads as a computer.
 A `pushes.json` that cannot be read is never written over, and until it can be no phone's cards are pushed.
 The list writes the narrower kind a device's switches leave it (`narrowedKind`): a Mac whose control is off is saved as `work`, and one whose take work alone is off as `view`, so an older app reading the list, or this one with `abilities.json` lost, never admits a controller the switches refuse.
@@ -1852,7 +1872,7 @@ A computer that runs work never loses work that never merged to a removal (`Comp
 | `inf:devices:remove` | views | `device-remove`, tier `hands`; a computer that runs work out of reach takes `when-back` or `now` |
 | `inf:devices:fold` | views | none: only a Mac's own window folds its entry into the one its work keeps ("One computer, one entry") |
 | `inf:devices:carry-on` | views | none: the captain's yes under Carry its tasks on moves an entry out of reach's tasks and projects to another computer, then removes it ("Joined again") |
-| `inf:devices:set-ability` | views | `device-ability`, tier `hands`, only offers the card: the captain's click turns one of a device's two switches (above, "What a computer can do") |
+| `inf:devices:set-ability` | views | `device-ability`, tier `hands`, only offers the card: the captain's click turns a device's Can control or Can take work (above, "What a computer can do") |
 | `inf:devices:keep` | views | none: it takes back the captain's own wait to remove a computer once it is back |
 | `inf:devices:try-again` | views | none: the captain's Try again, or the `devices.try-again` command, tries this Mac's own SSH connection once more and sets nothing |
 | `inf:devices:change-address` | views | none: the captain's Change address reaches a computer added by its address somewhere else, once a look there finds the same computer |
@@ -1964,11 +1984,22 @@ The tab after Usage, built to the agreed design in the design skill's `component
   Stopped, its mono line says since when it is out of reach, the reason's two lines stand under its summary in `--warn`, and a secondary Try again stands before the rest.
   A ghost Change address stands on every such row and opens one question in place: "Where to reach Mac mini", its address in a mono field, Change it and Cancel; while it looks, the row reads "Reaching sam@studio.local with your SSH key…", with no state or Remove.
   Add it at its address while it is out of reach finds it again on the same row: "Checking sam@mini.local…", "Reaching sam@mini.local with your SSH key…", then "Telling Mac mini where this computer is now…".
-- **What it can do**: under a device's facts, the micro label "What it can do" over its two switches, each a row with its name, one line and the switch: "Can control your first mate" with "Infinitary open there shows your first mate and its cards.", and "Can take work" with "New tasks can start there."
+- **What it can do**: under a device's facts, the micro label "What it can do" over its switches, each a row with its name, one line and the switch: "Can control your first mate" with "Infinitary open there shows your first mate and its cards.", "Can take work" with "New tasks can start there.", and, in the first mate's own window, on a computer that could run the first mate, "Can run your first mate" with "It keeps a live copy of your first mate, so it can take over if the computer that runs it is out of reach." and "Runs your first mate" with "Turn on to move your first mate here.
+  Only one computer runs it."
   (`DeviceAbilities`, `src/renderer/src/settings/DeviceAbilities.tsx`).
+  On the home's row they read "It holds your first mate's record." and "Your first mate runs here.
+  Only one computer runs it.", with Can take work fixed on.
+  Under Can run stand where the copy stands and a secondary Ready to take over, which opens its list (above, "Where each copy stands"); the ⋯ menu holds only Rename, Change address and Remove.
+  Turning Runs on opens the move's Ready list under the row, with "Once your first mate runs there, Mac mini can control and run it." and what this computer keeps (above, "Moving the first mate").
+  On the home's row, turning Runs, Can run or Can control off asks "Your first mate runs here.
+  Move it to which computer first?", says what this computer keeps, such as "This computer then keeps no copy.
+  It still controls your first mate and takes work.", and offers Move to Mac mini for each computer that could run it, with Keep it on focused; a choice opens that computer's Ready list.
+  With no such computer, those three switches stay on and fixed with "No other computer could run your first mate yet."
+  Turning Can run off on another computer asks "Stop keeping a copy on Mac mini?
+  It can no longer take over while MacBook Pro is out of reach."
   A fixed switch shows its reason in place of its line, such as "A phone only controls." or "Joined before computers could do both.
-  Add it again to change this.", stays a Tab stop, and does not turn; the home's row shows both on and fixed.
-  Turning one on asks nothing.
+  Add it again to change this.", stays a Tab stop, and does not turn.
+  Turning Can control, Can take work or Can run on asks nothing.
   Turning one off asks in place first, with Keep it on focused and a danger Turn off: "Stop MacBook Air controlling your first mate?
   Infinitary open there stops showing your first mate at once.
   It keeps taking work."
@@ -2041,8 +2072,8 @@ Asked to connect a Mac, or to remove one, the first mate calls `app_change`, and
 | `device-update { deviceId }`, too old to update from here | "Update Infinitary on Mac mini": "Its version of Infinitary is too old to update from here, so it needs a new command." and "Make the command here, then run it once in Terminal on Mac mini." (or "as Builder") | Make the command, beside Not now |
 | `device-remove { deviceId }` | "Remove MacBook Air?", named from the list itself: "It is cut off at once." and "To come back, it needs a new link. Only your click can remove a computer."; for a computer that runs work "Its task on website stops, and its unmerged work comes here first." and "Then I remove what I set up there, with its sign-ins. Only your click can remove it." | a danger Remove Mac mini, beside Keep it |
 | `device-change-address { deviceId }`, for a computer added by its address | "Change the address of Mac mini?": "Open Mac mini in Settings → Devices and type the address it answers at now." and that this computer keeps the new address only if the same computer answers | Open Mac mini, beside Not now |
-| `home-move { deviceId }`, in reach and on this version | "Move your first mate to Mac mini?": the first mate and its record would then run there, and Move your first mate here shows what differs first | Open Mac mini, beside Not now |
-| `standby-keep { deviceId }` | "Keep a copy of your first mate on Mac mini?": the live copy it keeps, which is never opened there, and "Open Mac mini in Settings → Devices and choose Keep a copy here." | Open Mac mini, beside Not now |
+| `home-move { deviceId }`, in reach and on this version | "Move your first mate to Mac mini?": the first mate and its record would then run there, this computer would still control it and keep a copy, and turning on Runs your first mate on its row shows what differs first | Open Mac mini, beside Not now |
+| `standby-keep { deviceId }` | "Keep a copy of your first mate on Mac mini?": the live copy it keeps, so it could run the first mate, which is never opened there, and "Open Mac mini in Settings → Devices and turn on Can run your first mate on its row." | Open Mac mini, beside Not now |
 | `keep-home {}`, while two first mates answer | "Keep one of your two first mates": acts that cannot be undone wait until the captain keeps one, and Settings → Devices asks which | Open Devices, beside Not now |
 | `device-forge-sign-in { deviceId }`, in reach and not signed in | "Sign in to GitHub on Mac mini": its own sign-in, nothing from this computer's, and the code under its row | Sign in, beside Not now |
 
@@ -2051,7 +2082,7 @@ A user added by a command instead starts again on this computer's own installed 
 
 The button's effect is `open` on `devices` with `make` (`link`, `command` or `user-command`), `phone`, `addressForm: true`, which opens + A computer's address form, `add: <address>`, `update: <id>` or `remove: <id>`; the captain's click opens Settings -> Devices, which makes the link or the command, adds the Mac or updates Infinitary there, or removes the device, on arrival; `phone` opens the phone panel by + A phone's rule, at Get the app with nothing made when no phone is listed or the list cannot be read, and at Join, which makes the link, when one is (`docs/ios.md`, "Joining and trust").
 A phone's link rides the optional `phone` field rather than a new `make`, so a view from before ignores it and opens Settings -> Devices with nothing made.
-The address, move and copy cards carry `item: <id>` instead, which only chooses that computer's row: its Change address, Move your first mate here and Keep a copy here stay the captain's clicks, as does Keep this one on the two first mates' question.
+The address, move and copy cards carry `item: <id>` instead, which only chooses that computer's row: its Change address, Runs your first mate and Can run your first mate stay the captain's clicks, as does Keep this one on the two first mates' question.
 The GitHub sign-in card opens Settings -> Integrations with that computer's sign-in started (`forgeSignInOn`), as its row's own Sign in does.
 On a Mac controlling this one, the same button sends nothing and says this Mac's computers and phones cannot be changed from there yet (`docs/view.md`, "Card buttons that open Settings").
 A value a line does not read, such as an address that is not one, is refused as `app_change`'s answer, and no card is offered for it; so is updating a computer out of reach, whose version the home cannot tell, or one on this Mac's version already.
@@ -2165,7 +2196,7 @@ A link that expires with nothing paired stops the listener.
 - `src/core/homeMove/reach.test.ts`: the reach check over real TLS listeners and pinned dials on loopback: only an address answering with the key the computer joined with counts; an address it does not hold, a port another program or computer holds, a closed listener, another key and a server that says nothing each read with their own reason; and the firewall it reports passes along.
 - `src/core/homeMove/space.test.ts`: the Ready list's room for a move over real files: a record needing room for itself plus the 20 GB kept free, each project counted twice on one disk, this computer's room to stage the database's copy, and Look for space to free offered on the space line only while a runbook offers the look, telling the first mate the computer and its figures once per press.
 - `src/core/homeMove/secrets.test.ts`: the Secrets in a move over the same real files, SQLite and git: the Secrets crossing after one confirmation here and taken there with no restore by hand, a refusal starting no move and dropping the lock made for it, the destination's key leaving the old record after a failure or a start here again, a copy's computer and an older or lockless one asked nothing with the Ready list saying why the Secrets stay, the first and last steps saying they stayed when Move now could not ask for them, a cancel after the confirmation ending the pass and dropping the lock, the new home's card while its keychain keeps them sealed, the approving devices the move carried allowing there while a copy's takeover starts with none, and the protected owner's pass sealing only its own move once.
-- `tests/browser/devices-tab-home-move-offer.test.tsx`: only a computer in reach on this computer's version offers Move your first mate here, and Move now stays off while a gap on its Ready list blocks the move.
+- `tests/browser/devices-tab-home-move-offer.test.tsx`: turning on Runs your first mate offers the move to a computer in reach on this computer's version, and Move now stays off while a gap on its Ready list blocks the move.
 - `src/core/devices/homeLink.test.ts`, "a device when the first mate moves to another computer": a device follows the move frame and refuses number 1 after it, and a work request left unanswered while the home moves is answered once by the new home.
 - `ios/Infinitary/InfinitaryKit/Tests/InfinitaryKitTests/PhoneHomeMoveTests.swift`: the phone follows the move frame, keeps the highest number and refuses the home left behind.
 - `tests/e2e/link-command.spec.ts` and `src/main/linkCommand.test.ts`: `infinitary link` beside a run, its links joining, and its words with no answer (`docs/run.md`, "Tests").

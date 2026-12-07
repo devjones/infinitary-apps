@@ -35,7 +35,7 @@ source:
   "#controlling":
     "99168d68de8647f8"
   "#copy-of-your-first-mate":
-    "695c98fdc43cff7a"
+    "be61dea015d1c5e3"
   "#crews-browser":
     "0349846d2bc43163"
   "#crewmate":
@@ -125,7 +125,7 @@ source:
   "#tag":
     "4a071ee377be71e9"
   "#take-over":
-    "876b1dddc75c5b20"
+    "15b808858a363fc6"
   "#task":
     "bc882632075774be"
   "#task-board":
@@ -229,7 +229,7 @@ Mac では ⌘K、Linux と Windows では Ctrl+K を押します。
 
 ### 一等航海士のコピー {#copy-of-your-first-mate}
 
-作業を実行するコンピューターが保持する、一等航海士の記録のライブコピーです。これにより、そのコンピューターが[引き継ぐ](#take-over)ことができます。
+**一等航海士を実行できる** がオンのコンピューターが保持する、一等航海士の記録のライブコピーです。これにより、そのコンピューターが[引き継ぐ](#take-over)ことができます。
 [ほかのコンピューター](/ja/your-other-computers/#keep-a-copy-on-another-computer)を参照してください。
 
 ### 乗組員のブラウザ {#crews-browser}
@@ -442,7 +442,7 @@ Codex や Claude など、すでに持っている AI プランで、一等航�
 
 ### 引き継ぐ {#take-over}
 
-一等航海士がいるコンピューターと連絡がつかない間に、一等航海士のコピーを持つコンピューターで一等航海士を起動することです。
+一等航海士を実行しているコンピューターと連絡がつかない間に、一等航海士を実行できるコンピューターで、そこに置いたコピーから一等航海士を起動することです。
 引き継ぎはあなたのクリックでしか始まりません。
 [ほかのコンピューター](/ja/your-other-computers/#take-over)を参照してください。
 

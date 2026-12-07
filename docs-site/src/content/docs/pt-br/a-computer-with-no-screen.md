@@ -17,7 +17,7 @@ source:
   "#6-connect-a-subscription":
     "303332e2e33e7a8c"
   "#if-your-other-computer-already-has-a-first-mate":
-    "aea009c1af082418"
+    "41015fc5fef7876c"
   "#update-it":
     "46c844f4a66cc1c1"
   "#stop-it":
@@ -150,7 +150,7 @@ Depois que uma assinatura responde em um computador, ele não mostra mais a prim
 Em vez disso, mantenha esse imediato e mude-o para o computador sem tela:
 
 1. Adicione o computador sem tela a ele, como em [Adicionar um computador](/pt-br/your-other-computers/#add-a-computer).
-2. No menu daquele computador, os três pontos na linha dele, escolha [Mudar seu imediato para cá](/pt-br/your-other-computers/#move-your-first-mate).
+2. Na linha daquele computador, ative [Executa seu imediato](/pt-br/your-other-computers/#move-your-first-mate).
 
 As tarefas, os cartões e a conversa dele vão junto.
 Você faz login de novo nas suas assinaturas lá, e os [Segredos](/pt-br/secrets/) ficam no computador que ele deixa.

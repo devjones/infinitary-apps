@@ -35,7 +35,7 @@ source:
   "#controlling":
     "99168d68de8647f8"
   "#copy-of-your-first-mate":
-    "695c98fdc43cff7a"
+    "be61dea015d1c5e3"
   "#crews-browser":
     "0349846d2bc43163"
   "#crewmate":
@@ -125,7 +125,7 @@ source:
   "#tag":
     "4a071ee377be71e9"
   "#take-over":
-    "876b1dddc75c5b20"
+    "15b808858a363fc6"
   "#task":
     "bc882632075774be"
   "#task-board":
@@ -229,7 +229,7 @@ Voir [Vos autres ordinateurs](/fr/your-other-computers/#control-your-first-mate-
 
 ### Copie de votre second {#copy-of-your-first-mate}
 
-Une copie à jour de la fiche de votre second, gardée par un ordinateur qui exécute le travail, pour que cet ordinateur puisse [prendre le relais](#take-over).
+Une copie à jour de la fiche de votre second, gardée par un ordinateur dont **Peut faire tourner votre second** est activé, pour que cet ordinateur puisse [prendre le relais](#take-over).
 Voir [Vos autres ordinateurs](/fr/your-other-computers/#keep-a-copy-on-another-computer).
 
 ### Navigateur de l’équipage {#crews-browser}
@@ -442,7 +442,7 @@ Voir [Tâches et équipiers](/fr/tasks-and-crewmates/#tags).
 
 ### Prendre le relais {#take-over}
 
-Démarrer votre second sur un ordinateur qui en garde une copie, pendant que l’ordinateur où il vit est hors de portée.
+Démarrer votre second sur un ordinateur qui peut le faire tourner, à partir de la copie qu’il garde, pendant que l’ordinateur qui le fait tourner est hors de portée.
 Seul votre clic le lance.
 Voir [Vos autres ordinateurs](/fr/your-other-computers/#take-over).
 

@@ -17,7 +17,7 @@ source:
   "#6-connect-a-subscription":
     "303332e2e33e7a8c"
   "#if-your-other-computer-already-has-a-first-mate":
-    "aea009c1af082418"
+    "41015fc5fef7876c"
   "#update-it":
     "46c844f4a66cc1c1"
   "#stop-it":
@@ -150,7 +150,7 @@ infinitary link
 احتفظ بنائب القبطان ذاك وانقله إلى الحاسوب الذي بلا شاشة بدلًا من ذلك:
 
 1. أضف إليه الحاسوب الذي بلا شاشة، كما في [إضافة حاسوب](/ar/your-other-computers/#add-a-computer).
-2. من قائمة ذلك الحاسوب، التي تفتحها من النقاط الثلاث في صفّه، اختر [نقل نائب القبطان إلى هنا](/ar/your-other-computers/#move-your-first-mate).
+2. في صف ذلك الحاسوب، فعّل [يشغّل نائب القبطان](/ar/your-other-computers/#move-your-first-mate).
 
 تنتقل معه مهامه وبطاقاته ومحادثته.
 تسجّل الدخول من جديد هناك إلى اشتراكاتك، وتبقى [الأسرار](/ar/secrets/) على الحاسوب الذي يغادره.
