@@ -13,13 +13,13 @@ function list(items: readonly string[]): string {
  */
 export const STANDBY_WORDS = {
   notWork: (name: string) =>
-    `${name} does not run work for your first mate, so it cannot keep a copy. Add it as a computer that runs work first.`,
+    `${name} does not run work for your first mate, so it cannot run it or keep a copy. Add it as a computer that runs work first.`,
   keeping: (name: string) =>
-    `${name} keeps a copy of your first mate's record from now on. It takes one full copy, then each change.`,
+    `${name} can run your first mate from now on: it keeps a live copy of its record, one full copy first, then each change.`,
   keepingSignIns: (signIns: readonly string[]) =>
     `It has no sign-in of its own for ${list(signIns)} yet: sign in there from its Ready to take over list.`,
   stopped: (name: string) =>
-    `${name} keeps no copy from now on. Its copy is deleted there once it is in reach.`,
+    `${name} can no longer run your first mate. Its copy is deleted there once it is in reach.`,
   notKept: (name: string) => `${name} keeps no copy of your first mate's record.`,
   copying: (name: string) => `${name} is still taking its full copy of your first mate's record.`,
   catchingUp: (name: string, behind: number) =>
@@ -79,9 +79,9 @@ export const STANDBY_WORDS = {
   // Two homes with one number (docs/devices.md, "Two homes with one number").
   noTwoHomes: "No other first mate answers with this one's number now.",
   keptHere: (other: string) =>
-    `Your first mate stays here. The one on ${other} steps down and keeps a copy once it hears this one.`,
+    `Your first mate keeps running here. ${other} stops running it and keeps a copy once it hears this one.`,
   keptOther: (other: string) =>
-    `Your first mate continues on ${other}. This computer steps down and keeps a copy of it.`,
+    `Your first mate keeps running on ${other}. This computer stops running it and keeps a copy.`,
 };
 
 /**
