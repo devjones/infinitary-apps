@@ -18,6 +18,7 @@ import { DevicesTabView } from "./DevicesTab";
 import {
   type DevicesTabViewProps,
   joinedNoticeClears,
+  joinedPanel,
   reachRefusalAfter,
   reachRefusalOf,
 } from "./devicesState";
@@ -1492,6 +1493,26 @@ describe("Settings -> Devices", () => {
     expect(joinedNoticeClears(panel, [signedIn])).toBe(true);
     expect(joinedNoticeClears({ ...panel, awaitingSignIn: false }, [signedIn])).toBe(false);
     expect(joinedNoticeClears({ ...panel, deviceId: "other" }, [signedIn])).toBe(false);
+  });
+
+  // docs/devices.md, "Choosing what it can do": a computer whose link's form turned Can take
+  // work off takes no work, so its joined panel offers no project and waits for no sign-in.
+  it("offers a project only to a computer that joined to take work", () => {
+    const joined = {
+      type: "device_joined",
+      deviceId: "mini",
+      name: "Mac mini",
+      kind: "mac",
+    } as const;
+    expect(joinedPanel({ ...joined, can: "control" })).toMatchObject({
+      work: false,
+      awaitingSignIn: false,
+    });
+    expect(joinedPanel({ ...joined, can: "work" })).toMatchObject({
+      work: true,
+      awaitingSignIn: true,
+    });
+    expect(joinedPanel(joined)).toMatchObject({ work: true, awaitingSignIn: true });
   });
 
   it("says a device joined in the same words on the panel and in the feed", () => {

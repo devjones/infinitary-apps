@@ -423,6 +423,20 @@ describe("FirstmateAgent", () => {
     expect(supervisor.cardActions.act(form.id, openForm?.id ?? "")).toEqual({
       effect: { kind: "open", target: "devices", addressForm: true },
     });
+    // INF-9920's spec, part 2: a computer asked to only take work opens the form with that
+    // switch alone on, and the click carries it to Settings -> Devices.
+    expect(
+      (await change("device-invite", { how: "link", name: "Mac mini", can: "work" })).text,
+    ).toMatch(/offered on/);
+    const workOnly = card(m.devicesAddWorkOnlyTitleNamed({ device: "Mac mini" }));
+    const openWorkOnly = workOnly.actions.find((action) => action.default);
+    expect(openWorkOnly).toMatchObject({
+      label: m.devicesAddressFormOpenButton(),
+      effect: { kind: "open", target: "devices", addFormCan: "work" },
+    });
+    expect(supervisor.cardActions.act(workOnly.id, openWorkOnly?.id ?? "")).toEqual({
+      effect: { kind: "open", target: "devices", addFormCan: "work" },
+    });
 
     session.emitTurnEnd("Offered.");
     session.resolveNextPrompt();
