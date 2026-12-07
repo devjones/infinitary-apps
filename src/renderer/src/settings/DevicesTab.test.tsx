@@ -359,6 +359,64 @@ describe("Settings -> Devices", () => {
     ).not.toContain("data-device-other-ways");
   });
 
+  // INF-9920's spec, part 2: "a What it can do group with Can control your first mate and
+  // Can take work above the link, command and address field".
+  it("asks what the computer can do above the address field, the link and the command", () => {
+    const html = render({
+      askingAddress: true,
+      addAbilities: { control: false, work: true },
+      onAddAbilities: noop,
+    });
+    const group = html.indexOf("data-device-add-abilities");
+    expect(group).toBeGreaterThan(-1);
+    expect(group).toBeLessThan(html.indexOf('id="device-remote-login"'));
+    expect(group).toBeLessThan(html.indexOf("data-device-other-ways"));
+    expect(html).toMatch(/data-ability="control"(?![^>]*data-on)/);
+    expect(html).toMatch(/data-ability="work"[^>]*data-on=""/);
+    expect(html).toContain("Can run your first mate is set later, on its row.");
+    // A Windows home's link and command alone carry it too.
+    const alone = render({
+      askingAddress: true,
+      addAbilities: { control: true, work: true },
+      onAddAbilities: noop,
+      addresses: { addresses: [], chosen: null, current: null, addsByAddress: false },
+    });
+    expect(alone.indexOf("data-device-add-abilities")).toBeLessThan(
+      alone.indexOf("data-device-other-ways"),
+    );
+    // A package update asks nothing of the kind.
+    expect(
+      render({
+        askingAddress: true,
+        addAbilities: { control: true, work: true },
+        onAddAbilities: noop,
+        packageUpdate: { ...AIR, kind: "mac", name: "Ubuntu" },
+      }),
+    ).not.toContain("data-device-add-abilities");
+  });
+
+  it("says a link made with one switch off adds a computer that does only that", () => {
+    const panel = (link: string, make: "link" | "command") =>
+      words(
+        render({
+          panel: {
+            state: "open",
+            invite: { id: "l1", link, kind: "mac", expiresAt: NOW + 581_000 },
+            make,
+          },
+        }),
+      );
+    const workOnly = panel(`${LINK.replace("as=view", "as=mac")}&can=work`, "link");
+    expect(workOnly).toContain(
+      "It adds a computer that takes work only and cannot control your first mate.",
+    );
+    expect(workOnly).not.toContain("can run work for it");
+    expect(panel(`${LINK.replace("as=view", "as=mac")}&can=control`, "command")).toContain(
+      "It adds a computer that can control your first mate and takes no work.",
+    );
+    expect(panel(LINK.replace("as=view", "as=mac"), "link")).toContain("can run work for it");
+  });
+
   it("asks for the other Mac's address, the one the captain uses with SSH", () => {
     const html = render({ askingAddress: true });
     expect(html).toContain("data-device-address-question");
