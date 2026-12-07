@@ -111120,6 +111120,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `아직 일등항해사를 실행할 수 있는 다른 컴퓨터가 없어요.`;
       case "pt-BR":
         return `Nenhum outro computador poderia executar seu imediato ainda.`;
+      case "ru":
+        return `Пока ни один другой компьютер не может запускать вашего старпома.`;
       case "vi":
         return `Chưa có máy tính nào khác có thể chạy thuyền phó của bạn.`;
       case "zh-Hans":
@@ -111211,6 +111213,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `제거 중이라 일등항해사가 그곳으로 옮기거나 그곳에 사본을 두지 않아요.`;
       case "pt-BR":
         return `Ele está sendo removido, então seu imediato nunca vai para lá nem mantém uma cópia lá.`;
+      case "ru":
+        return `Компьютер удаляется, поэтому старпом не переедет туда и не будет хранить там копию.`;
       case "vi":
         return `Máy này đang bị gỡ bỏ, nên thuyền phó không bao giờ chuyển sang đó hay giữ bản sao ở đó.`;
       case "zh-Hans":
@@ -111333,6 +111337,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `업데이트가 끝나거나 다시 연락이 닿을 때까지 기다리세요.`;
       case "pt-BR":
         return `Espere até ele terminar de atualizar ou ser alcançado de novo.`;
+      case "ru":
+        return `Подождите, пока компьютер закончит обновление или снова станет доступен.`;
       case "vi":
         return `Hãy chờ đến khi máy này cập nhật xong hoặc kết nối lại được.`;
       case "zh-Hans":
@@ -111393,6 +111399,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `일등항해사를 실행할 수 있음`;
       case "pt-BR":
         return `Pode executar seu imediato`;
+      case "ru":
+        return `Может запускать вашего старпома`;
       case "vi":
         return `Có thể chạy thuyền phó của bạn`;
       case "zh-Hans":
@@ -111422,6 +111430,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `일등항해사의 기록을 갖고 있어요.`;
       case "pt-BR":
         return `Ele guarda o registro do seu imediato.`;
+      case "ru":
+        return `Здесь хранится журнал вашего старпома.`;
       case "vi":
         return `Máy này giữ hồ sơ của thuyền phó.`;
       case "zh-Hans":
@@ -111451,6 +111461,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `일등항해사의 실시간 사본을 두므로, 일등항해사를 실행하는 컴퓨터에 연락이 닿지 않으면 이어받을 수 있어요.`;
       case "pt-BR":
         return `Ele mantém uma cópia ao vivo do seu imediato, então pode assumir se o computador que o executa estiver fora de alcance.`;
+      case "ru":
+        return `Он хранит актуальную копию вашего старпома, поэтому может принять роль, если компьютер, на котором тот работает, вне досягаемости.`;
       case "vi":
         return `Máy này giữ một bản sao cập nhật liên tục của thuyền phó, nên có thể tiếp quản nếu máy tính đang chạy thuyền phó ở ngoài tầm với.`;
       case "zh-Hans":
@@ -111481,6 +111493,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${device} 컴퓨터가 일등항해사를 실행할 수 있음`;
       case "pt-BR":
         return `${device} pode executar seu imediato`;
+      case "ru":
+        return `Компьютер ${device} может запускать вашего старпома`;
       case "vi":
         return `${device} có thể chạy thuyền phó của bạn`;
       case "zh-Hans":
@@ -111510,6 +111524,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `일등항해사를 실행 중`;
       case "pt-BR":
         return `Executa seu imediato`;
+      case "ru":
+        return `Запускает вашего старпома`;
       case "vi":
         return `Chạy thuyền phó của bạn`;
       case "zh-Hans":
@@ -111539,6 +111555,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `일등항해사가 여기에서 실행돼요. 일등항해사는 한 컴퓨터에서만 실행돼요.`;
       case "pt-BR":
         return `Seu imediato roda aqui. Só um computador o executa.`;
+      case "ru":
+        return `Ваш старпом работает здесь. Запускать его может только один компьютер.`;
       case "vi":
         return `Thuyền phó của bạn chạy ở đây. Chỉ một máy tính chạy thuyền phó.`;
       case "zh-Hans":
@@ -111568,6 +111586,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `켜면 일등항해사를 여기로 옮겨요. 일등항해사는 한 컴퓨터에서만 실행돼요.`;
       case "pt-BR":
         return `Ative para mudar seu imediato para cá. Só um computador o executa.`;
+      case "ru":
+        return `Включите, чтобы перенести старпома сюда. Запускать его может только один компьютер.`;
       case "vi":
         return `Bật để chuyển thuyền phó của bạn sang đây. Chỉ một máy tính chạy thuyền phó.`;
       case "zh-Hans":
@@ -111598,6 +111618,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${device} 컴퓨터가 일등항해사를 실행 중`;
       case "pt-BR":
         return `${device} executa seu imediato`;
+      case "ru":
+        return `Компьютер ${device} запускает вашего старпома`;
       case "vi":
         return `${device} chạy thuyền phó của bạn`;
       case "zh-Hans":
@@ -113857,6 +113879,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${device} 컴퓨터에 할 일이 남지 않아서 사본을 그대로 둬요. 대신 제거하세요.`;
       case "pt-BR":
         return `${device} ficaria sem nada para fazer, então mantém sua cópia. Remova-o em vez disso.`;
+      case "ru":
+        return `У компьютера ${device} не останется никаких дел, поэтому он сохраняет копию. Вместо этого удалите его.`;
       case "vi":
         return `${device} sẽ không còn việc gì để làm, nên vẫn giữ bản sao. Hãy gỡ bỏ nó thay vào đó.`;
       case "zh-Hans":
@@ -114482,6 +114506,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `사본만 둠`;
       case "pt-BR":
         return `Só mantém uma cópia`;
+      case "ru":
+        return `Только хранит копию`;
       case "vi":
         return `Chỉ giữ bản sao`;
       case "zh-Hans":
@@ -115732,6 +115758,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `이 컴퓨터는 조작할 수 있음과 일등항해사를 실행할 수 있음을 켠 채로 두고, 작업도 계속 맡아요.`;
       case "pt-BR":
         return `Este computador mantém Pode controlar e Pode executar seu imediato ativados e continua aceitando trabalho.`;
+      case "ru":
+        return `Этот компьютер оставит включёнными «Может управлять вашим старпомом» и «Может запускать вашего старпома» и продолжит брать задачи.`;
       case "vi":
         return `Máy tính này vẫn bật Có thể điều khiển và Có thể chạy thuyền phó của bạn, và tiếp tục nhận công việc.`;
       case "zh-Hans":
@@ -115761,6 +115789,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `이후 이 컴퓨터는 일등항해사를 조작하지 않아요. 사본을 두므로 다시 실행할 수 있고, 작업도 계속 맡아요.`;
       case "pt-BR":
         return `Este computador então deixa de controlar seu imediato. Ele mantém uma cópia, então pode executá-lo de novo, e continua aceitando trabalho.`;
+      case "ru":
+        return `После этого этот компьютер перестанет управлять вашим старпомом. Он сохранит копию, чтобы снова его запустить, и продолжит брать задачи.`;
       case "vi":
         return `Sau đó máy tính này ngừng điều khiển thuyền phó của bạn. Máy vẫn giữ một bản sao nên có thể chạy lại thuyền phó, và tiếp tục nhận công việc.`;
       case "zh-Hans":
@@ -115790,6 +115820,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `이후 이 컴퓨터는 사본을 두지 않아요. 일등항해사를 계속 조작하고 작업도 맡아요.`;
       case "pt-BR":
         return `Este computador então não mantém nenhuma cópia. Ele continua controlando seu imediato e aceitando trabalho.`;
+      case "ru":
+        return `После этого этот компьютер не будет хранить копию. Он по-прежнему управляет вашим старпомом и берёт задачи.`;
       case "vi":
         return `Sau đó máy tính này không giữ bản sao nào. Máy vẫn điều khiển thuyền phó của bạn và nhận công việc.`;
       case "zh-Hans":
@@ -116041,7 +116073,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "pt-BR":
         return `Seu imediato pausa por um momento enquanto todo o registro passa e depois roda em ${device}, e seus outros dispositivos o seguem sozinhos.`;
       case "ru":
-        return `Ваш старпом ненадолго остановится, пока переносится весь его журнал, а затем заработает на компьютере ${device}. После этого этот компьютер будет управлять им и продолжит выполнять работу, а остальные ваши устройства переключатся сами.`;
+        return `Ваш старпом ненадолго остановится, пока переносится весь его журнал, а затем заработает на компьютере ${device}. Остальные ваши устройства переключатся сами.`;
       case "vi":
         return `Thuyền phó của bạn sẽ tạm dừng một lát trong khi toàn bộ hồ sơ được chuyển sang, rồi tiếp tục chạy trên ${device}, còn các thiết bị khác của bạn sẽ tự động theo sang.`;
       case "zh-Hans":
@@ -116452,6 +116484,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `일등항해사가 그곳에서 실행되면 ${device} 컴퓨터가 일등항해사를 조작하고 실행할 수 있어요.`;
       case "pt-BR":
         return `Assim que seu imediato rodar lá, ${device} pode controlá-lo e executá-lo.`;
+      case "ru":
+        return `Когда ваш старпом заработает там, компьютер ${device} сможет управлять им и запускать его.`;
       case "vi":
         return `Khi thuyền phó của bạn chạy ở đó, ${device} có thể điều khiển và chạy thuyền phó.`;
       case "zh-Hans":
@@ -116482,6 +116516,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${device}(으)로 옮기기`;
       case "pt-BR":
         return `Mudar para ${device}`;
+      case "ru":
+        return `Перенести на ${device}`;
       case "vi":
         return `Chuyển sang ${device}`;
       case "zh-Hans":
@@ -116511,6 +116547,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `일등항해사가 여기에서 실행돼요. 먼저 어느 컴퓨터로 옮길까요?`;
       case "pt-BR":
         return `Seu imediato roda aqui. Para qual computador mudá-lo primeiro?`;
+      case "ru":
+        return `Ваш старпом работает здесь. На какой компьютер сначала его перенести?`;
       case "vi":
         return `Thuyền phó của bạn chạy ở đây. Chuyển thuyền phó sang máy tính nào trước?`;
       case "zh-Hans":
@@ -118661,6 +118699,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${device}에 사본 두기를 중지할까요? ${home}에 연락이 닿지 않는 동안 더 이상 이어받을 수 없어요.`;
       case "pt-BR":
         return `Parar de manter uma cópia em ${device}? Ele não poderá mais assumir enquanto ${home} estiver fora de alcance.`;
+      case "ru":
+        return `Перестать хранить копию на компьютере ${device}? Он больше не сможет принять роль, пока компьютер ${home} вне досягаемости.`;
       case "vi":
         return `Ngừng giữ bản sao trên ${device}? Máy sẽ không thể tiếp quản nữa trong khi ${home} đang ngoài tầm với.`;
       case "zh-Hans":
@@ -120356,7 +120396,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "pt-BR":
         return `${device} pode executar seu imediato: mantém uma cópia ao vivo do registro dele e nunca a abre por conta própria. Esta lista diz o que ainda faltaria para assumir.`;
       case "ru":
-        return `Компьютер ${device} хранит актуальную копию журнала вашего старпома и никогда не открывает её сам. В этом списке видно, чего ему ещё не хватает, чтобы подхватить старпома.`;
+        return `Компьютер ${device} может запускать вашего старпома: он хранит актуальную копию его журнала и никогда не открывает её сам. В этом списке видно, чего ему ещё не хватает, чтобы принять роль.`;
       case "vi":
         return `${device} có thể chạy thuyền phó của bạn: máy giữ một bản sao cập nhật liên tục hồ sơ của thuyền phó và không bao giờ tự mở nó. Danh sách này cho biết máy còn cần gì để có thể tiếp quản.`;
       case "zh-Hans":
@@ -123168,6 +123208,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${name}에서 이어받기`;
       case "pt-BR":
         return `Assumir no lugar de ${name}`;
+      case "ru":
+        return `Принять роль вместо компьютера ${name}`;
       case "vi":
         return `Tiếp quản từ ${name}`;
       case "zh-Hans":
@@ -128727,7 +128769,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "pt-BR":
         return `${other} também diz que executa seu imediato, com o número deste.`;
       case "ru":
-        return `Компьютер ${other} тоже отвечает как ваш старпом — с номером этого компьютера.`;
+        return `Компьютер ${other} тоже сообщает, что запускает вашего старпома, — с номером этого компьютера.`;
       case "vi":
         return `${other} cũng nói rằng nó đang chạy thuyền phó của bạn, mang cùng số hiệu với máy này.`;
       case "zh-Hans":
@@ -128758,7 +128800,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "pt-BR":
         return `Mesclagens, pushes e usos de segredos esperam até você manter um. O que você não mantiver deixa de executar seu imediato e passa a manter uma cópia do outro.`;
       case "ru":
-        return `Слияния, отправки и использование секретов ждут, пока вы не выберете, какой оставить. Тот, что вы не оставите, остановится и сохранит копию другого.`;
+        return `Слияния, отправки и использование секретов ждут, пока вы не выберете, какой оставить. Тот, что вы не оставите, перестанет запускать вашего старпома и сохранит копию другого.`;
       case "vi":
         return `Việc gộp, đẩy lên và dùng bí mật sẽ chờ cho đến khi bạn chọn giữ một bản. Bản bạn không giữ sẽ ngừng chạy thuyền phó và lưu một bản sao của bản còn lại.`;
       case "zh-Hans":
@@ -152911,7 +152953,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "pt-BR":
         return `Este Mac executou seu imediato até ${name} assumir a partir da cópia de ${when}. O que este Mac salvou depois nunca chegou a ${name}:`;
       case "ru":
-        return `Этот компьютер был компьютером вашего старпома, пока компьютер ${name} не принял роль по своей копии, сделанной ${when}. То, что этот компьютер сохранил после этого, так и не попало на компьютер ${name}:`;
+        return `Этот компьютер запускал вашего старпома, пока компьютер ${name} не принял роль по своей копии, сделанной ${when}. То, что этот компьютер сохранил после этого, так и не попало на компьютер ${name}:`;
       case "vi":
         return `Máy Mac này đã chạy thuyền phó cho đến khi ${name} tiếp quản từ bản sao lúc ${when}. Những gì máy Mac này lưu sau đó chưa bao giờ tới ${name}:`;
       case "zh-Hans":
@@ -152943,7 +152985,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "pt-BR":
         return `Este Mac executou seu imediato até ${name} assumir. O que este Mac salvou e nunca chegou a ${name}:`;
       case "ru":
-        return `Этот компьютер был компьютером вашего старпома, пока компьютер ${name} не принял роль. То, что этот компьютер сохранил и что так и не попало на компьютер ${name}:`;
+        return `Этот компьютер запускал вашего старпома, пока компьютер ${name} не принял роль. То, что этот компьютер сохранил и что так и не попало на компьютер ${name}:`;
       case "vi":
         return `Máy Mac này đã chạy thuyền phó cho đến khi ${name} tiếp quản. Những gì máy Mac này lưu nhưng chưa bao giờ tới ${name}:`;
       case "zh-Hans":
@@ -157766,7 +157808,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "pt-BR":
         return `Se ${name} voltar, ele deixa de executar seu imediato e passa a manter uma cópia.`;
       case "ru":
-        return `Если компьютер ${name} вернётся, он остановится и вместо этого сохранит копию.`;
+        return `Если компьютер ${name} вернётся, он перестанет запускать вашего старпома и вместо этого сохранит копию.`;
       case "vi":
         return `Nếu ${name} quay lại, máy đó sẽ ngừng chạy thuyền phó và giữ lại một bản sao.`;
       case "zh-Hans":
@@ -157797,7 +157839,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "pt-BR":
         return `Executar seu imediato neste computador em vez disso? Ele começa aqui a partir desta cópia, depois do Touch ID ou da sua senha.`;
       case "ru":
-        return `Стать компьютером вашего старпома? Старпом запустится здесь из этой копии после Touch ID или ввода пароля.`;
+        return `Запускать вашего старпома на этом компьютере? Он запустится здесь из этой копии после Touch ID или ввода пароля.`;
       case "vi":
         return `Chạy thuyền phó trên máy tính này thay thế? Thuyền phó sẽ khởi chạy tại đây từ bản sao này, sau khi xác nhận Touch ID hoặc mật khẩu của bạn.`;
       case "zh-Hans":
@@ -157828,7 +157870,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "pt-BR":
         return `Executar seu imediato neste computador em vez disso? Ele começa aqui a partir desta cópia, depois do Windows Hello ou da sua senha do Windows.`;
       case "ru":
-        return `Стать компьютером вашего старпома? Старпом запустится здесь из этой копии после Windows Hello или ввода пароля Windows.`;
+        return `Запускать вашего старпома на этом компьютере? Он запустится здесь из этой копии после Windows Hello или ввода пароля Windows.`;
       case "vi":
         return `Chạy thuyền phó trên máy tính này thay thế? Thuyền phó sẽ khởi chạy tại đây từ bản sao này, sau khi xác nhận Windows Hello hoặc mật khẩu Windows của bạn.`;
       case "zh-Hans":
@@ -157986,6 +158028,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `이 컴퓨터에서 이미 자체 일등항해사가 실행 중이라 아무것도 이어받지 않았어요. 먼저 여기서 Infinitary를 종료한 뒤 다시 이어받으세요.`;
       case "pt-BR":
         return `Um imediato próprio já está em execução neste computador, então nada foi assumido. Feche o Infinitary aqui primeiro e depois assuma de novo.`;
+      case "ru":
+        return `На этом компьютере уже работает собственный старпом, поэтому роль не принята. Сначала закройте Infinitary здесь, затем попробуйте снова.`;
       case "vi":
         return `Máy tính này đã chạy một thuyền phó riêng, nên không tiếp quản gì cả. Hãy thoát Infinitary tại đây trước, rồi tiếp quản lại.`;
       case "zh-Hans":
@@ -158176,7 +158220,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "pt-BR":
         return `Este computador pode executar seu imediato e mantém uma cópia do registro dele, de ${when}. Ele pode assumir enquanto ${name} estiver fora de alcance.`;
       case "ru":
-        return `Этот компьютер хранит копию журнала вашего старпома, сделанную ${when}. Он может принять роль, пока компьютер ${name} вне досягаемости.`;
+        return `Этот компьютер может запускать вашего старпома и хранит копию его журнала, сделанную ${when}. Он может принять роль, пока компьютер ${name} вне досягаемости.`;
       case "vi":
         return `Máy tính này có thể chạy thuyền phó của bạn và giữ một bản sao hồ sơ của thuyền phó, từ ${when}. Máy có thể tiếp quản trong khi ${name} đang ngoài tầm với.`;
       case "zh-Hans":
@@ -158270,7 +158314,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "pt-BR":
         return `Outro computador também diz que executa seu imediato, depois de assumir por conta própria.`;
       case "ru":
-        return `Другой компьютер тоже считает себя компьютером вашего старпома: он сам принял роль.`;
+        return `Другой компьютер тоже сообщает, что запускает вашего старпома: он сам принял роль.`;
       case "vi":
         return `Một máy tính khác cũng nói rằng nó đang chạy thuyền phó của bạn sau một lần tiếp quản riêng.`;
       case "zh-Hans":
@@ -158302,7 +158346,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "pt-BR":
         return `${other} também diz que executa seu imediato, depois de assumir por conta própria.`;
       case "ru":
-        return `Компьютер ${other} тоже считает себя компьютером вашего старпома: он сам принял роль.`;
+        return `Компьютер ${other} тоже сообщает, что запускает вашего старпома: он сам принял роль.`;
       case "vi":
         return `${other} cũng nói rằng nó đang chạy thuyền phó của bạn sau một lần tiếp quản riêng.`;
       case "zh-Hans":
@@ -158334,7 +158378,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "pt-BR":
         return `Este Mac fica com ${name}. Mantenha um em Ajustes → Dispositivos em qualquer um dos dois; o outro então deixa de executar seu imediato e mantém uma cópia.`;
       case "ru":
-        return `Этот компьютер остаётся с компьютером ${name}. Выберите, какой из двух оставить, в разделе Настройки → Устройства на любом из них — другой остановится и сохранит копию.`;
+        return `Этот компьютер остаётся с компьютером ${name}. Выберите, какой из двух оставить, в разделе Настройки → Устройства на любом из них — другой перестанет запускать вашего старпома и сохранит копию.`;
       case "vi":
         return `Máy Mac này vẫn đi theo ${name}. Hãy chọn giữ một máy trong Cài đặt → Thiết bị trên một trong hai máy; máy còn lại sẽ ngừng chạy thuyền phó và giữ một bản sao.`;
       case "zh-Hans":
