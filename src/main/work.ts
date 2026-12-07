@@ -15,6 +15,7 @@ import { settingFrom } from "@shared/envSettings";
 import { app } from "electron";
 import { hostPlatform } from "../core/platform";
 import { readSelfSourceAsync, readSelfSourceIdentity } from "../core/selfSource/resolve";
+import { keepServicesInProcess } from "./chromiumFeatures";
 import { registerFrameScheme } from "./frames/frameScheme";
 import { createAxiProcessSpawner } from "./host/axiProcess";
 import { diskDiscovery } from "./host/diskDiscovery";
@@ -167,13 +168,8 @@ export function runWorkMode(args: readonly string[], mainDir: string): void {
       args: app.isPackaged ? [] : [app.getAppPath()],
     });
   }
-  // Nothing is ever drawn, and the connection is Node's own, so Chromium's
-  // graphics and network services each run as a thread of this process
-  // rather than a process of their own, and graphics never touches the
-  // hardware: the work is one process.
-  app.disableHardwareAcceleration();
-  app.commandLine.appendSwitch("in-process-gpu");
-  app.commandLine.appendSwitch("enable-features", "NetworkServiceInProcess2");
+  // Nothing is ever drawn, and the connection is Node's own: the work is one process.
+  keepServicesInProcess(app);
   const { place, launcher, serviceManager, backgroundEnv } = workContext();
   // Chromium's own files, which Electron makes even with no window, go in
   // the work folder, never in the app's own userData: the folder the work is

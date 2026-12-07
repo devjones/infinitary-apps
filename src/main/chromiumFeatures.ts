@@ -29,12 +29,38 @@ export function disableChromiumFeatures(
   commandLine: ChromiumCommandLine,
   features: readonly string[] = DISABLED_CHROMIUM_FEATURES,
 ): void {
+  addToFeatureList(commandLine, "disable-features", features);
+}
+
+function addToFeatureList(
+  commandLine: ChromiumCommandLine,
+  list: "disable-features" | "enable-features",
+  features: readonly string[],
+): void {
   const current = commandLine
-    .getSwitchValue("disable-features")
+    .getSwitchValue(list)
     .split(",")
     .map((feature) => feature.trim())
     .filter(Boolean);
   const added = features.filter((feature) => !current.includes(feature));
   if (added.length === 0) return;
-  commandLine.appendSwitch("disable-features", [...current, ...added].join(","));
+  commandLine.appendSwitch(list, [...current, ...added].join(","));
+}
+
+/**
+ * A process that draws nothing a person sees - a background run, or the work
+ * mode - runs Chromium's graphics and network services as threads of its own
+ * process rather than as processes beside it, and graphics never touches the
+ * hardware: its hidden pages, such as a task's browser, draw on the
+ * processor. Each of those processes costs its own memory for as long as it
+ * lives (docs/run.md, "What each process holds"). Called before the app is
+ * ready, which is when Chromium reads all three.
+ */
+export function keepServicesInProcess(app: {
+  disableHardwareAcceleration: () => void;
+  commandLine: ChromiumCommandLine;
+}): void {
+  app.disableHardwareAcceleration();
+  app.commandLine.appendSwitch("in-process-gpu");
+  addToFeatureList(app.commandLine, "enable-features", ["NetworkServiceInProcess2"]);
 }
