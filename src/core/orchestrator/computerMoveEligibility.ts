@@ -8,6 +8,7 @@ import type { ComputerMoveView, TaskView } from "@shared/tasks";
 import { takesNoNewWorkWords } from "@shared/workComputer";
 import type { MoveRefusal } from "../placed/automaticPlacement";
 import type { TaskRecord } from "../storage/taskRecords";
+import { reviewOpen } from "../tasks/movingOffLine";
 import { TaskService } from "../tasks/taskService";
 import type { TaskRuntime } from "./crewRuntime";
 import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
@@ -227,6 +228,30 @@ export class ComputerMoveEligibility {
     return parsed.provider ? { provider: parsed.provider, id: parsed.id } : undefined;
   }
 
+  /**
+   * What a move of the task asked now would wait for beyond its turn and
+   * commands, which end once its waiting heavy runs leave the line (the
+   * line-wait offer, docs/heavy-runs.md, "A task that moves").
+   */
+  moveWouldWaitFor(taskId: string): string[] {
+    const record = this.options.tasks.get(taskId);
+    return record ? this.lastingBlockers(record) : [];
+  }
+
+  /** The safe pause's blockers that outlast the crewmate's turn: its merge, its page and its review. */
+  private lastingBlockers(record: TaskRecord): string[] {
+    const blockers: string[] = [];
+    if (record.pendingSettle) blockers.push("its merge is settled");
+    // A live page, or one in the captain's hands, never moves or closes under the captain.
+    if (
+      this.options.browsers?.fact(record.id)?.state === "open" ||
+      this.options.browsers?.withCaptain(record.id) === true
+    )
+      blockers.push("its browser is closed");
+    if (reviewOpen(this.options.tasks, record.id)) blockers.push("its independent review finishes");
+    return blockers;
+  }
+
   pauseBlockers(taskId: string): string[] {
     const record = this.options.tasks.get(taskId);
     if (!record) return [];
@@ -257,19 +282,7 @@ export class ComputerMoveEligibility {
       this.host.clientTaskCount(taskId) > 0
     )
       blockers.push("the commands it started finish");
-    if (record.pendingSettle) blockers.push("its merge is settled");
-    // A live page, or one in the captain's hands, never moves or closes under the captain.
-    if (
-      this.options.browsers?.fact(taskId)?.state === "open" ||
-      this.options.browsers?.withCaptain(taskId) === true
-    )
-      blockers.push("its browser is closed");
-    if (
-      this.options.tasks.graph
-        .children(taskId)
-        .some((child) => child.shape?.kind === "review" && !TaskService.isClosed(child))
-    )
-      blockers.push("its independent review finishes");
+    blockers.push(...this.lastingBlockers(record));
     for (const id of move ? [move.from, move.to] : []) {
       if (id === RUNS_ON_THIS_MAC) continue;
       if (this.host.beingUpdated(id) || this.options.machines?.ready(id, taskId) !== true)

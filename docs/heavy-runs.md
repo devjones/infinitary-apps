@@ -163,9 +163,12 @@ A fresh line reading with a run still waiting after 30 minutes queues a first-ma
 The home remembers the wake by computer and hold ID, including across restarts.
 It names the run's declaration, wait, place and reason, the waiting computer's fresh sampled processor and memory room when known, and the running holds with their task state, declarations and time since admission when known.
 It also names other computers that take work, have a fresh empty line, have no reported pressure that blocks admission, and whose fresh processor and memory room fit the declaration.
-After checking where the task can move, the notice rereads the line and room.
-If the run is no longer known to be waiting, the notice keeps the observed wait but omits sampled room and offers no move.
-The first mate offers one card only when a computer with room also passes the task’s move checks; only the captain's choice can request a move.
+After checking where each task waiting past 30 minutes in that line can move, the notice rereads the line and room.
+It offers every such task that a computer with room takes and whose move checks pass (`movable`), not only the run it is about, each with its oldest wait, its destinations and what its move would wait for beyond its turn and commands, which end once its waiting runs leave the line: its merge, its browser, its open independent review (`ComputerMoveEligibility.moveWouldWaitFor`).
+Each destination carries `moveTo`, the value `move_task` takes for it: `this-mac` for this computer, otherwise its device id.
+If the run itself is no longer known to be waiting, the notice keeps the observed wait but omits sampled room and offers its own task no move.
+The first mate keeps one card per computer's line, by the id the notice names (`lineMoveCard`, `line-move-home` for this computer), revising it in place as later waits in that line come, rather than raising a card per wait; only the captain's choice can request a move, and the first mate names that card as `move_task`'s `from_card`.
+A wake saved before `movable` offers its own run's destinations the same way.
 With no such computer the first mate shows no card unless a run holding the line looks stuck.
 The notice stops no work and changes no automatic placement.
 
@@ -320,6 +323,7 @@ A run the line has saved as running but whose wrapper has not yet been told it m
 A run whose wrapper was told to start, including one restored as running after a restart, keeps its place, and the move still waits for it to finish.
 A claim while the process table is unreadable is refused too, also when the move arrives during that read, since a moving task's claim is never granted whatever the table says.
 Cancelling the move lets the task's claims in again.
+A move that waits for the task's own independent review leaves its runs in the line until the review closes, since the review may need the crewmate's next runs and each would otherwise wait on the other (`movingOffLine`, `src/core/tasks/movingOffLine.ts`); the move still waits for the turn and commands those runs belong to.
 The home's own line reads the task's move from its record; a computer that runs work reads the home's list of tasks moving off it from the `moving` field of the `inf:computer:load` order, beside the overrides.
 The home sends that order at once when a move is asked for or cancelled, beside any round already on its way, rather than at its next two-second round.
 That computer's claims follow the new list from when its line answers the order.

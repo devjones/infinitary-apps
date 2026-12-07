@@ -1,4 +1,5 @@
 import type { LoadDemand, LoadRun } from "@shared/load";
+import { RUNS_ON_THIS_MAC } from "@shared/repos";
 import type { ComputerResourcesView } from "@shared/resources";
 import type { TypedWake } from "../orchestrator/wakes";
 import { pressureBlocksAdmission, resourceCapacity } from "./resourceCapacity";
@@ -7,15 +8,58 @@ export const LINE_WAIT_BOUND_MS = 30 * 60_000;
 const ONCE_PREFIX = "line-wait:";
 
 type Computer = { computerId: string | null; label: string };
+/** A computer a move may go to, `moveTo` the value move_task's computer takes for it. */
+type MoveDestination = Computer & { moveTo: string };
 type TaskRun = LoadRun & { key: string; taskState: "open" | "finished" | "unknown" };
+/**
+ * A task with a run past the bound in this computer's line that could move
+ * now: the oldest wait of its runs, where it could go, and what its move
+ * would still wait for once its waiting run left the line.
+ */
+export type LineMoveOffer = {
+  taskId: string;
+  key: string;
+  ageMs: number;
+  to: MoveDestination[];
+  waitsFor?: string[];
+};
 export type LineWaitFacts = Computer & {
   kind: "line-wait";
   run: TaskRun & { ageMs: number };
   running: TaskRun[];
   sourceRoom?: LoadDemand;
   destinations: (Computer & { room: LoadDemand })[];
-  moveDestinations?: Computer[];
+  /** The one move card this computer's line keeps (`lineMoveCard`). */
+  card?: string;
+  /** Every task in this computer's line that could move when the wake was queued. */
+  movable?: LineMoveOffer[];
+  /** A wake saved before `movable`: this run's own destinations, without `moveTo`. */
+  moveDestinations?: (Computer & { moveTo?: string })[];
 };
+
+/**
+ * The id of the one card offering moves out of a computer's line, so each
+ * later wait revises that card instead of raising another beside it.
+ */
+export function lineMoveCard(computerId: string | null): string {
+  return `line-move-${(computerId ?? "home").toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
+}
+
+/** The value move_task's computer takes for a computer the line names. */
+function moveTo({ computerId, label }: Computer): MoveDestination {
+  return { computerId, label, moveTo: computerId ?? RUNS_ON_THIS_MAC };
+}
+
+/** What a wake offers, reading a wake saved before `movable` as an offer for its own run. */
+export function lineMoveOffers(facts: LineWaitFacts): LineMoveOffer[] {
+  if (facts.movable) return facts.movable;
+  const to = (facts.moveDestinations ?? []).map((each) =>
+    each.moveTo ? { ...each, moveTo: each.moveTo } : moveTo(each),
+  );
+  return to.length
+    ? [{ taskId: facts.run.taskId, key: facts.run.key, ageMs: facts.run.ageMs, to }]
+    : [];
+}
 
 /** One notice per waiting hold, regardless of how often the resource feed rereads it. */
 export class LineWait {
@@ -27,6 +71,8 @@ export class LineWait {
       task: (taskId: string) => Pick<TaskRun, "key" | "taskState"> | undefined;
       takesWork: (computerId: string) => boolean;
       moveDestinations: (taskId: string, computers: Computer[]) => Promise<Computer[]>;
+      /** What a move of the task asked now would wait for once its waiting runs left the line. */
+      waitsFor?: (taskId: string) => string[];
       snapshot: () => ComputerResourcesView;
       notify: (wake: TypedWake) => unknown;
       heard: (prefix: string) => string[];
@@ -38,7 +84,7 @@ export class LineWait {
   observe(view: ComputerResourcesView): void {
     for (const facts of this.waits(view)) {
       const once = `${ONCE_PREFIX}${facts.computerId ?? "home"}:${facts.run.id}`;
-      if (!this.told.has(once) && !this.pending.has(once)) this.queue(once, facts);
+      if (!this.told.has(once) && !this.pending.has(once)) this.queue(once, facts, view);
     }
   }
 
@@ -82,34 +128,62 @@ export class LineWait {
     }
   }
 
-  private queue(once: string, facts: LineWaitFacts): void {
-    const notify = (current: LineWaitFacts, moveDestinations: Computer[]) => {
+  private queue(once: string, facts: LineWaitFacts, view: ComputerResourcesView): void {
+    const card = lineMoveCard(facts.computerId);
+    const notify = (current: LineWaitFacts, movable: LineMoveOffer[]) => {
       this.told.add(once);
-      this.options.notify({ facts: { ...current, moveDestinations }, once });
+      this.options.notify({
+        facts: movable.length ? { ...current, card, movable } : current,
+        once,
+      });
     };
-    if (facts.destinations.length === 0) {
+    // Every long wait in this line is offered on the one card, not only this run.
+    const line = [...this.waits(view)].filter(
+      (wait) => wait.computerId === facts.computerId && wait.destinations.length > 0,
+    );
+    if (line.length === 0) {
       notify(facts, []);
       return;
     }
     this.pending.add(once);
-    const publish = (eligible: Computer[]) => {
+    const publish = (eligible: Map<string, Computer[]>) => {
       this.pending.delete(once);
       // The qualifying observation earns the wake; only the move offer needs current room and a current wait.
-      for (const current of this.waits(this.options.snapshot())) {
-        if (current.computerId !== facts.computerId || current.run.id !== facts.run.id) continue;
-        notify(
-          current,
-          current.destinations
-            .filter(({ computerId }) => eligible.some((each) => each.computerId === computerId))
-            .map(({ computerId, label }) => ({ computerId, label })),
-        );
+      const current = [...this.waits(this.options.snapshot())].filter(
+        (wait) => wait.computerId === facts.computerId,
+      );
+      const offered = new Map<string, LineMoveOffer>();
+      for (const wait of current.sort((a, b) => b.run.ageMs - a.run.ageMs)) {
+        const checked = eligible.get(wait.run.id) ?? [];
+        const to = wait.destinations
+          .filter(({ computerId }) => checked.some((each) => each.computerId === computerId))
+          .map(moveTo);
+        if (!to.length || offered.has(wait.run.taskId)) continue;
+        const waitsFor = this.options.waitsFor?.(wait.run.taskId) ?? [];
+        offered.set(wait.run.taskId, {
+          taskId: wait.run.taskId,
+          key: wait.run.key,
+          ageMs: wait.run.ageMs,
+          to,
+          ...(waitsFor.length ? { waitsFor } : {}),
+        });
+      }
+      const movable = [...offered.values()];
+      const own = current.find((wait) => wait.run.id === facts.run.id);
+      if (own) {
+        notify(own, movable);
         return;
       }
       const { sourceRoom: _sourceRoom, ...observedWait } = facts;
-      notify({ ...observedWait, destinations: [] }, []);
+      notify({ ...observedWait, destinations: [] }, movable);
     };
-    void this.options
-      .moveDestinations(facts.run.taskId, facts.destinations)
-      .then(publish, () => publish([]));
+    void Promise.all(
+      line.map((wait) =>
+        this.options.moveDestinations(wait.run.taskId, wait.destinations).then(
+          (eligible) => [wait.run.id, eligible] as const,
+          () => [wait.run.id, [] as Computer[]] as const,
+        ),
+      ),
+    ).then((checked) => publish(new Map(checked)));
   }
 }

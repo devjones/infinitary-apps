@@ -135,7 +135,7 @@ it("queues only a fresh waiting hold at thirty minutes and remembers it after re
     expect(attempts).toEqual([]);
     const staleAtBound = attempts.length;
     watch.observe(view(row(current)));
-    await Promise.resolve();
+    await vi.waitFor(() => expect(inbox.allFor(FIRSTMATE_RECIPIENT)).toHaveLength(1));
     const [message] = inbox.allFor(FIRSTMATE_RECIPIENT);
     if (!message) throw new Error("No line-wait wake reached the inbox");
     expect(message.facts).toMatchObject({
@@ -160,7 +160,15 @@ it("queues only a fresh waiting hold at thirty minutes and remembers it after re
         },
       ],
       destinations: [{ computerId: "Work computer" }, { computerId: "no-account" }],
-      moveDestinations: [{ computerId: "Work computer" }],
+      card: "line-move-home",
+      movable: [
+        {
+          taskId: "479823ee",
+          key: "INF-7904",
+          ageMs: 1_800_000,
+          to: [{ computerId: "Work computer", label: "Work computer", moveTo: "Work computer" }],
+        },
+      ],
     });
     expect(inbox.wokenNames("", "line-wait:")).toEqual([`line-wait:home:${waiting.id}`]);
     inbox.markDelivered([message.id]);
@@ -269,6 +277,7 @@ it.each(["source starts", "destination fills", "destination goes stale"] as cons
           : view([], change !== "destination goes stale");
       check.resolve([destination]);
       await check.promise;
+      await vi.waitFor(() => expect(notify).toHaveBeenCalled());
       watch.observe(latest);
       expect(notify).toHaveBeenCalledExactlyOnceWith(
         expect.objectContaining({
@@ -276,10 +285,10 @@ it.each(["source starts", "destination fills", "destination goes stale"] as cons
           facts: expect.objectContaining({
             run: expect.objectContaining({ id: claim.id, state: "waiting", ageMs: WAIT }),
             destinations: [],
-            moveDestinations: [],
           }),
         }),
       );
+      expect(notify.mock.calls[0]?.[0].facts).not.toHaveProperty("movable");
       if (change === "source starts") {
         expect(notify.mock.calls[0]?.[0].facts).not.toHaveProperty("sourceRoom");
       }
@@ -288,3 +297,74 @@ it.each(["source starts", "destination fills", "destination goes stale"] as cons
     }
   },
 );
+
+// INF-10198 finding 1: seven move cards in thirteen minutes for one line, and a
+// click that refused six names before "this-mac" passed. Each long wait's wake
+// offers every task waiting long in that line on one card, and names each
+// destination by the value move_task takes.
+it("offers every long wait in a computer's line on one card, each destination as move_task names it", async () => {
+  const dir = scratchDir("line-wait-one-card-");
+  let now = Date.parse("2026-12-07T09:40:00Z");
+  const rows =
+    processesFromPs(`  118 1 118 1:17.87 45040 Tue Oct 27 11:03:36 2026
+  119 1 119 0:01.46 6320 Tue Oct 27 11:03:36 2026
+  120 1 120 0:01.12 6110 Tue Oct 27 11:03:40 2026`) ?? [];
+  const line = new LoadLine({
+    stateFile: join(dir, "holds.json"),
+    now: () => now,
+    wallClock: () => now,
+    processes: async () => rows,
+    groupExists: () => true,
+  });
+  const notify = vi.fn();
+  try {
+    await line.forTask("c0ffee01").claim({ pid: 118, demand: ASK.demand });
+    line.observe(reading.observation, rows, now);
+    const big = { ...ASK.demand, cpu: 8 };
+    const first = await line.forTask("479823ee").claim({ pid: 119, demand: big });
+    now += 60_000;
+    const second = await line.forTask("5eed5eed").claim({ pid: 120, demand: big });
+    expect([first.state, second.state]).toEqual(["waiting", "waiting"]);
+    const view = (): ComputerResourcesView => ({
+      computers: [
+        {
+          computerId: "mac-mini",
+          label: "Mac mini",
+          reading,
+          load: { status: "fresh", runs: line.snapshot().runs },
+        },
+        { ...HOME, reading, load: { status: "fresh", runs: [] } },
+      ],
+    });
+    const keys = new Map([
+      ["479823ee", "INF-10094"],
+      ["5eed5eed", "INF-10101"],
+    ]);
+    const watch = new LineWait({
+      task: (id) => ({ key: keys.get(id) ?? id, taskState: "open" }),
+      takesWork: () => true,
+      moveDestinations: async (_task, computers) => computers,
+      snapshot: view,
+      notify,
+      heard: () => [],
+    });
+    now += WAIT;
+    watch.observe(view());
+    await vi.waitFor(() => expect(notify).toHaveBeenCalledTimes(2));
+    const home = [{ computerId: null, label: "This computer", moveTo: "this-mac" }];
+    for (const [{ once, facts }] of notify.mock.calls)
+      expect({ once, card: facts.card, movable: facts.movable }).toEqual({
+        once: `line-wait:mac-mini:${facts.run.id}`,
+        card: "line-move-mac-mini",
+        movable: [
+          { taskId: "479823ee", key: "INF-10094", ageMs: WAIT + 60_000, to: home },
+          { taskId: "5eed5eed", key: "INF-10101", ageMs: WAIT, to: home },
+        ],
+      });
+    const words = renderWake({ facts: notify.mock.calls[0]?.[0].facts });
+    expect(words).toContain("with id line-move-mac-mini");
+    expect(words).toContain("revise it in place with the same id");
+  } finally {
+    line.dispose();
+  }
+});

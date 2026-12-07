@@ -12,6 +12,7 @@ import { TaskService } from "../tasks/taskService";
 import { TaskTagRefusal } from "../tasks/taskTags";
 import type { DeliveryNote } from "./answerDelivery";
 import type { AskCapture } from "./askCapture";
+import { writeCancelledLine } from "./cancelledOnCard";
 import { captainWordsIn, SCHEDULED_CITES_DIRECTION } from "./captainOverrides";
 import { cardHeldStartRefusal, unreadFirstmateChoices } from "./cardHeldStart";
 import { cardMutationText } from "./cardMutationText";
@@ -213,6 +214,24 @@ export function firstmateTaskTools(host: FirstmateTaskToolsHost): TaskToolsDeleg
             tookEffect(record.id);
             return answer.text;
           }
+          // A delivery edit, or autonomy turned off (or back to the
+          // project's, which may be off), ends a standing merge approval
+          // (taskFieldEdits). One the captain gave by a click on a
+          // card is said in that card's thread, in the first mate's words.
+          const approval = record.delivery?.mergeAuthorization;
+          const clicked =
+            (input.policies?.delivery !== undefined ||
+              (input.policies?.autonomy !== undefined && input.policies.autonomy !== true)) &&
+            approval?.status === "standing" &&
+            approval.issuer === "captain" &&
+            !approval.fromWords
+              ? approval
+              : undefined;
+          const endedWhy = input.reason?.trim();
+          if (clicked && !endedWhy)
+            throw new TaskGraphRefusal(
+              `Not updated: this edit ends the captain's merge click on card ${clicked.card.id}. Pass reason, which the app writes in that card's thread as your line.`,
+            );
           const beforePolicies = input.policies
             ? effectiveTaskPolicies(
                 record,
@@ -449,6 +468,11 @@ export function firstmateTaskTools(host: FirstmateTaskToolsHost): TaskToolsDeleg
           const policyNote = input.policies
             ? supervisor.policiesChanged(record.id, input.policies, beforePolicies)
             : "";
+          const ended = tasks.get(record.id)?.delivery?.mergeAuthorization;
+          const endedLine =
+            clicked && endedWhy && ended?.id === clicked.id && ended.status === "invalidated"
+              ? writeCancelledLine(supervisor.cards, clicked.card.id, endedWhy)
+              : false;
           // A task under another parent or in another project, or told
           // where it runs, goes there.
           if (runsOn !== undefined || input.parent !== undefined || input.project !== undefined)
@@ -465,7 +489,7 @@ export function firstmateTaskTools(host: FirstmateTaskToolsHost): TaskToolsDeleg
             supervisor.intake.graphChanged();
           }
           const now = tasks.get(record.id);
-          return `Updated ${now?.key || record.id}: ${changes.join(", ")}.${policyNote ? ` ${policyNote}` : ""}${repositoryMove ? ` ${repositoryMove.text}` : ""}${move ? ` ${move.text}` : ""}${backlog ? ` ${backlog.text}` : ""}${stopText ? ` ${stopText}` : ""}`;
+          return `Updated ${now?.key || record.id}: ${changes.join(", ")}.${policyNote ? ` ${policyNote}` : ""}${endedLine && clicked ? ` The app wrote your reason as your line under card ${clicked.card.id}, where the captain's merge click ended.` : ""}${repositoryMove ? ` ${repositoryMove.text}` : ""}${move ? ` ${move.text}` : ""}${backlog ? ` ${backlog.text}` : ""}${stopText ? ` ${stopText}` : ""}`;
         })();
         // The change took effect: the task is the message's work.
         if (about) host.asks.attach(about, "update_task");

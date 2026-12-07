@@ -3,6 +3,7 @@ import type { FmEvent } from "@shared/events";
 import { said, saidLine } from "@shared/i18n/said";
 import { RUNS_ON_THIS_MAC } from "@shared/repos";
 import { type ComputerResourcesView, FSEVENTSD_NOTICE_BYTES } from "@shared/resources";
+import type { ComputerMoveEligibility } from "../orchestrator/computerMoveEligibility";
 import type { TaskMoves } from "../orchestrator/taskMoves";
 import type { TypedWake } from "../orchestrator/wakes";
 import type { InboxStore } from "../storage/inboxStore";
@@ -34,7 +35,9 @@ export function attachComputerNotices(
       "get" | "resolve" | "leftoverNotes" | "resolveLeftoverNote" | "note" | "together"
     >;
     here: Pick<LeftBehindHere, "list">;
-    moves: Pick<TaskMoves, "readMoveOptions">;
+    moves: Pick<TaskMoves, "readMoveOptions"> & {
+      eligibility: Pick<ComputerMoveEligibility, "moveWouldWaitFor">;
+    };
     work: Pick<WorkDevices, "ask" | "inReach" | "takesCurrentWork">;
     /** Queues a first mate wake; answers null when nothing new was queued. */
     notify: (wake: TypedWake) => unknown;
@@ -139,6 +142,7 @@ export function attachComputerNotices(
         eligible.has(idOf(computerId)) ? [{ computerId, label }] : [],
       );
     },
+    waitsFor: (taskId) => options.moves.eligibility.moveWouldWaitFor(taskId),
     notify: options.notify,
     heard,
   });

@@ -150,7 +150,7 @@ it("serves one heavy-run wait and bounds the same hold by join time after admiss
     core.services.firstmate.pokeInbox();
     await waitFor(() => segments("has waited 30 minutes").length === 1, 20_000);
     expect(segments("has waited 30 minutes")[0]).toContain(
-      "Call move_task only on the captain's ask.",
+      "Call move_task only on the captain's ask, with the destination's moveTo as computer and from_card line-move-home.",
     );
     const facts = JSON.parse(segments("has waited 30 minutes")[0]?.split("\nFacts: ")[1] ?? "null");
     expect(facts.sourceRoom).toEqual({ cpu: 4, memoryBytes: 14_602_888_806 });
@@ -160,8 +160,15 @@ it("serves one heavy-run wait and bounds the same hold by join time after admiss
         expect.objectContaining({ computerId: "test-runner" }),
       ]),
     );
-    expect(facts.moveDestinations).toEqual([
-      { computerId: "desktop-builder", label: "Desktop builder" },
+    expect(facts.movable).toEqual([
+      {
+        taskId: task.id,
+        key: task.key,
+        ageMs: wait,
+        to: [
+          { computerId: "desktop-builder", label: "Desktop builder", moveTo: "desktop-builder" },
+        ],
+      },
     ]);
     await waitFor(() => !core?.services.firstmate.isBusy(), 20_000);
     const beforeRestart = provider.requestBodies().length;

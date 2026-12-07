@@ -281,6 +281,7 @@ export type CrewDelegate = {
     computer: string | null,
     keep?: string[],
     leaveBehind?: boolean,
+    asked?: { fromCard?: string; why?: string },
   ): Promise<{ ok: boolean; text: string }>;
   /**
    * Records a task started with `repairs_batch` as the repair of its
@@ -1056,6 +1057,17 @@ export function createCrewTools(delegate: CrewDelegate) {
         Type.String({ description: "The computer's name or deviceId from app_state, or this-mac" }),
       ),
       cancel: Type.Optional(Type.Boolean()),
+      from_card: Type.Optional(
+        Type.String({
+          description: "Card id whose captain choice asked this move; cancelling it then needs why",
+        }),
+      ),
+      why: Type.Optional(
+        Type.String({
+          description:
+            "With cancel of a move asked on a card: to the captain, what you cancel and why; the app writes it in that card's thread as your line",
+        }),
+      ),
       keep: Type.Optional(
         Type.Array(Type.String(), {
           description:
@@ -1075,7 +1087,13 @@ export function createCrewTools(delegate: CrewDelegate) {
         params.cancel ? null : (params.computer ?? "").trim(),
         params.keep,
         // Only the captain's yes to what stays behind moves off a computer out of reach.
-        ...(params.leave_behind === true ? [true] : []),
+        params.leave_behind === true ? true : undefined,
+        params.from_card?.trim() || params.why?.trim()
+          ? {
+              ...(params.from_card?.trim() ? { fromCard: params.from_card.trim() } : {}),
+              ...(params.why?.trim() ? { why: params.why.trim() } : {}),
+            }
+          : undefined,
       );
       return { text: done.text };
     },

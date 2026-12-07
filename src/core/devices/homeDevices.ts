@@ -63,6 +63,7 @@ import {
 } from "../privacy/appDataWatch";
 import { restClock } from "../restClock";
 import type { StandIns } from "../standIns";
+import { movingOffLine } from "../tasks/movingOffLine";
 import type { TaskService } from "../tasks/taskService";
 import { TEMP_DIR_NAME } from "../tasks/taskTemp";
 import { linuxUpdateCommand, readLinuxInstallation } from "../update/linuxInstall";
@@ -222,7 +223,7 @@ export async function startHomeDevices(options: {
   const loadLine = new LoadLine({
     stateFile: join(paths.userData, "load", "holds.json"),
     overridden: loadOverridden,
-    moving: (taskId) => tasks.movingOffComputer(RUNS_ON_THIS_MAC).includes(taskId),
+    moving: (taskId) => movingOffLine(tasks, RUNS_ON_THIS_MAC).includes(taskId),
     // Waiting runs start by their task's priority, then join time (docs/heavy-runs.md).
     priority: (taskId) => tasks.get(taskId)?.priority,
     changed: () => tasks.invalidatePresentation("load-line"),
@@ -277,7 +278,7 @@ export async function startHomeDevices(options: {
     changed: () => tasks.invalidatePresentation("computer-loads"),
     ...(options.step ? { step: options.step } : {}),
     overrides: (computerId) => tasks.passingOverridesForComputer(computerId, "load-line"),
-    moving: (computerId) => tasks.movingOffComputer(computerId),
+    moving: (computerId) => movingOffLine(tasks, computerId),
     priority: (taskId) => tasks.get(taskId)?.priority,
     priorities: (computerId) => placedPriorities(tasks.listLive(), computerId),
   });

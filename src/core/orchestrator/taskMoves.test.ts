@@ -37,6 +37,7 @@ import type { SessionSpec } from "../session/session";
 import type { TaskRecord } from "../storage/taskRecords";
 import { seedTask } from "../tasks/seedTask";
 import { seedProject } from "../workspace/seedProject";
+import { moveTaskAsked } from "./cancelledOnCard";
 import { describeStatus } from "./settleService";
 
 fakeCrewTimersEachTest();
@@ -382,6 +383,77 @@ describe("a started task's move", () => {
       ok: false,
       text: 'Unknown task "nope".',
     });
+  });
+
+  // INF-10198 finding 1: the captain chose "Move INF-10094 to this computer" on a
+  // card, the first mate cancelled the move later, and nothing in that card's
+  // thread said so. A move asked from a card keeps it, and the first mate's
+  // cancel says why there, as its own line.
+  it("writes the first mate's why for cancelling a move the captain chose on a card in that card's thread", async () => {
+    const h = await withComputers();
+    const record = started(h, "t1");
+    // Its open review holds the move at its safe pause, as INF-10165 held INF-10094's.
+    seedTask(h.tasks, {
+      id: "r1",
+      title: "Review the meter fix",
+      parentId: "t1",
+      status: "running",
+      shape: { kind: "review" },
+    });
+    const cardId = h.supervisor.cards.addFirstmateCard({
+      title: "Move work out of the line on this computer",
+      body: "<p>Fix the meter has waited 34 minutes for room.</p>",
+      actions: [
+        { id: "move", label: "Move it to Studio Mac mini", default: true },
+        { id: "leave", label: "Leave it" },
+      ],
+    });
+    const asked = { taskId: "t1", computer: MINI };
+    expect(await moveTaskAsked(h.supervisor, h.tasks, asked, { fromCard: "no-such-card" })).toEqual(
+      { ok: false, text: "Not moved: there is no card no-such-card." },
+    );
+    expect(h.tasks.get("t1")?.shape?.computer_move).toBeUndefined();
+    expect(await moveTaskAsked(h.supervisor, h.tasks, asked, { fromCard: cardId })).toMatchObject({
+      ok: true,
+    });
+    expect(h.tasks.get("t1")?.shape?.computer_move).toMatchObject({ to: MINI, card: cardId });
+    const cancel = { taskId: "t1", computer: null };
+    expect(await moveTaskAsked(h.supervisor, h.tasks, cancel)).toEqual({
+      ok: false,
+      text: `Not cancelled: the captain asked this move on card ${cardId}. Pass why, which the app writes in that card's thread as your line.`,
+    });
+    expect(h.tasks.get("t1")?.shape?.computer_move).toMatchObject({ card: cardId });
+    const why =
+      "I cancelled moving the meter fix to Studio Mac mini: its independent review needs its next turn here.";
+    expect(await moveTaskAsked(h.supervisor, h.tasks, cancel, { why })).toEqual({
+      ok: true,
+      text: `${handle(record)} stays on ${HERE.this}. The app wrote your why as your line under card ${cardId}.`,
+    });
+    expect(h.tasks.get("t1")?.shape?.computer_move).toBeUndefined();
+    expect(h.supervisor.cards.thread(cardId).messages.at(-1)).toMatchObject({
+      who: "firstmate",
+      text: why,
+    });
+  });
+
+  // INF-10198 finding 1: the move waited on review INF-10165 while the line refused
+  // the builder's runs. What a move would wait for is offered before it is asked.
+  it("says a move would wait for the task's open independent review", async () => {
+    const h = await withComputers();
+    started(h, "t1");
+    expect(h.supervisor.moves.eligibility.moveWouldWaitFor("t1")).toEqual([]);
+    const review = seedTask(h.tasks, {
+      id: "r1",
+      title: "Review the meter fix",
+      parentId: "t1",
+      status: "running",
+      shape: { kind: "review" },
+    });
+    expect(h.supervisor.moves.eligibility.moveWouldWaitFor("t1")).toEqual([
+      "its independent review finishes",
+    ]);
+    h.tasks.close(review.id, { status: "dropped", reason: "cancelled", actor: "host" });
+    expect(h.supervisor.moves.eligibility.moveWouldWaitFor("t1")).toEqual([]);
   });
 
   it("shows no move on a started task when no other computer runs work", async () => {

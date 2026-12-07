@@ -50,6 +50,7 @@ import {
 import type { AnswerDeliveryCheck } from "./answerDeliveryCheck";
 import { withAskAttribution } from "./askAttribution";
 import type { AskCapture } from "./askCapture";
+import { moveTaskAsked } from "./cancelledOnCard";
 import { captainWordsIn, heardDirection, OVERRIDE_REFUSED } from "./captainOverrides";
 import { FIRSTMATE_CARD_PREFIX, type OwnCardWrite } from "./cardEmit";
 import { ownCardLineWords } from "./cardMutationText";
@@ -283,17 +284,13 @@ export function buildFirstmateTools(host: FirstmateToolHost, answerWhole?: numbe
       return done;
     },
     crewStatus: (taskId) => supervisor.facts.crewStatus(taskId),
-    moveTask: async (taskId, computer, keep, leaveBehind) => {
-      const done =
-        computer === null
-          ? await supervisor.moves.cancelComputerMove(taskId, "firstmate")
-          : await supervisor.moves.requestComputerMove(
-              taskId,
-              computer,
-              "firstmate",
-              keep,
-              leaveBehind === true,
-            );
+    moveTask: async (taskId, computer, keep, leaveBehind, asked) => {
+      const done = await moveTaskAsked(
+        supervisor,
+        host.options.tasks,
+        { taskId, computer, keep, leaveBehind },
+        asked,
+      );
       if (done.ok) {
         host.turn.delivered = true;
         host.noteDelivery({ outcome: "action", kind: "work", tool: "move_task", ref: taskId });

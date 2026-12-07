@@ -573,6 +573,8 @@ export function placementCandidateLines(snapshot: PlacementSnapshot): string[] {
  * `unconfirmed`: `from`'s heavy-run line has not yet answered an order that
  * lists the task as moving, so the move does not look for its safe pause
  * (docs/heavy-runs.md, "A task that moves").
+ * `card`: the card whose captain choice asked the move (move_task's
+ * `from_card`); a cancel by the first mate writes who and why in its thread.
  */
 export const computerMoveSchema = z.object({
   from: z.string().min(1),
@@ -588,6 +590,7 @@ export const computerMoveSchema = z.object({
   problem: z.string().optional(),
   unconfirmed: z.literal(true).optional(),
   listed: z.literal(true).optional(),
+  card: z.string().min(1).optional(),
 });
 export type ComputerMove = z.infer<typeof computerMoveSchema>;
 

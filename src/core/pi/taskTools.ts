@@ -648,7 +648,7 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
       reason: Type.Optional(
         Type.String({
           description:
-            "Why it drops (if another task did or holds the work, covered by its key) or why on-request parks started work.",
+            "Why it drops (if another task did or holds the work, covered by its key), why on-request parks started work, or, when policies end the captain's merge click on a card, why, written in that card's thread as your line.",
         }),
       ),
       confirm: Type.Optional(
@@ -895,7 +895,9 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
         ...(params.project !== undefined ? { project: params.project } : {}),
         ...(params.repository !== undefined ? { repository: params.repository } : {}),
         ...(params.start_policy ? { startPolicy: params.start_policy } : {}),
-        ...(params.start_policy && params.reason?.trim() ? { reason: params.reason.trim() } : {}),
+        ...((params.start_policy || Object.keys(policies).length) && params.reason?.trim()
+          ? { reason: params.reason.trim() }
+          : {}),
         ...(params.captain_stop ? { captainStop: true } : {}),
         ...(params.blocked_by !== undefined ? { declaredBlockers: params.blocked_by } : {}),
         ...(params.verdict !== undefined ? { verdict: params.verdict } : {}),

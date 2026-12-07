@@ -663,17 +663,23 @@ describe("crew tools", () => {
     const moved = await byName
       .get("move_task")
       ?.execute("t1", { task_id: "ab12", computer: " Mac mini " });
-    expect(moveTask).toHaveBeenCalledWith("ab12", "Mac mini", undefined);
+    expect(moveTask).toHaveBeenCalledWith("ab12", "Mac mini", undefined, undefined, undefined);
     expect(moved?.content[0]?.text).toBe("Moving to Mac mini.");
     // Ignored files the move must carry ride as named (INF-1772 R7).
     await byName
       .get("move_task")
       ?.execute("t1", { task_id: "ab12", computer: "Mac mini", keep: [".env.local"] });
-    expect(moveTask).toHaveBeenLastCalledWith("ab12", "Mac mini", [".env.local"]);
+    expect(moveTask).toHaveBeenLastCalledWith(
+      "ab12",
+      "Mac mini",
+      [".env.local"],
+      undefined,
+      undefined,
+    );
     const cancelled = await byName
       .get("move_task")
       ?.execute("t1", { task_id: "ab12", computer: "Mac mini", cancel: true });
-    expect(moveTask).toHaveBeenLastCalledWith("ab12", null, undefined);
+    expect(moveTask).toHaveBeenLastCalledWith("ab12", null, undefined, undefined, undefined);
     expect(cancelled?.content[0]?.text).toBe("It stays.");
     const unnamed = await byName.get("move_task")?.execute("t1", { task_id: "ab12" });
     expect(unnamed?.content[0]?.text).toMatch(/Name the computer/);
@@ -682,7 +688,24 @@ describe("crew tools", () => {
     await byName
       .get("move_task")
       ?.execute("t1", { task_id: "ab12", computer: "Mac mini", leave_behind: true });
-    expect(moveTask).toHaveBeenLastCalledWith("ab12", "Mac mini", undefined, true);
+    expect(moveTask).toHaveBeenLastCalledWith("ab12", "Mac mini", undefined, true, undefined);
+    // INF-10198 finding 1: the card the captain chose the move on, and why a cancel ends it.
+    await byName.get("move_task")?.execute("t1", {
+      task_id: "ab12",
+      computer: "this-mac",
+      from_card: " line-move-home ",
+    });
+    expect(moveTask).toHaveBeenLastCalledWith("ab12", "this-mac", undefined, undefined, {
+      fromCard: "line-move-home",
+    });
+    await byName.get("move_task")?.execute("t1", {
+      task_id: "ab12",
+      cancel: true,
+      why: "Its review needs it here",
+    });
+    expect(moveTask).toHaveBeenLastCalledWith("ab12", null, undefined, undefined, {
+      why: "Its review needs it here",
+    });
   });
 
   // INF-547: a close of started work the captain did not click carries the

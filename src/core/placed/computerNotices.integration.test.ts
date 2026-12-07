@@ -31,7 +31,10 @@ function pauseAt(slot: number): DiskPause {
   return pause;
 }
 const nothingLeftBehind = async () => ({ stops: [], programs: [], runs: [], kept: [] });
-const noMoveRead = { readMoveOptions: async () => ({ ok: false as const, text: "" }) };
+const noMoveRead = {
+  readMoveOptions: async () => ({ ok: false as const, text: "" }),
+  eligibility: { moveWouldWaitFor: () => [] },
+};
 
 function home() {
   const db = freshDatabase();
