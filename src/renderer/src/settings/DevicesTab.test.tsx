@@ -667,7 +667,7 @@ describe("Settings -> Devices", () => {
     expect(html).toMatch(
       /data-device-ssh-stopped=""><span[^>]*>[^<]*<\/span><button[^>]*>Try again</,
     );
-    expect(acts(html)).toEqual(["address", "standby-keep", "remove"]);
+    expect(acts(html)).toEqual(["address", "remove"]);
     // A computer added by a command has no SSH connection to say.
     expect(acts(render({ devices: [MINI] }))).not.toContain("address");
   });

@@ -10,6 +10,7 @@ import {
   type OwnComputerNames,
   ownNameOf,
 } from "@shared/devices";
+import { type MoveLeave, moveCandidates, runFixedFor } from "@shared/firstMateRoles";
 import { switches } from "@shared/firstMates";
 import { formatNumber } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
@@ -34,7 +35,7 @@ import { thisDesktop } from "../design/core/desktop";
 import { useHereAs } from "../devices/useFirstMatePlace";
 import { isView, updateThereWords } from "../devices/viewWords";
 import { ControllingTab } from "./ControllingTab";
-import { DeviceAbilities, HOME_ABILITIES } from "./DeviceAbilities";
+import { DeviceAbilities, type FirstMateSwitches, HOME_ABILITIES } from "./DeviceAbilities";
 import { RenameQuestion, THIS_ROW } from "./DeviceRename";
 import { AddressChange, CarryQuestion, DeviceRow, RemoveQuestion } from "./DeviceRow";
 import {
@@ -1288,7 +1289,6 @@ export function DevicesTabView(
   useEffect(() => {
     setStandbyAsking((id) => (devices.some((device) => device.id === id) ? id : null));
   }, [devices]);
-  const [standbyProblem, setStandbyProblem] = useState<string | null>(null);
   const [renaming, setRenaming] = useState<string | null>(null);
   useEffect(() => {
     setRenaming((id) =>
@@ -1367,21 +1367,39 @@ export function DevicesTabView(
       }
       open(id);
     };
-  const keepCopy = (deviceId: string) => {
-    setStandbyProblem(null);
-    void window.infinitary.devices.standby
-      .name(deviceId, true)
-      .then((answer) => {
-        if (!answer.ok) setStandbyProblem(answer.text);
-      })
-      .catch(() => {});
+  // Can run and Runs your first mate (docs/devices.md, "What a computer can do"):
+  // only this computer's own window moves the first mate or names a copy.
+  const moveTo = (deviceId: string, leave: MoveLeave) =>
+    ask((id: string | null) => homeMove.ask(id, leave))(deviceId);
+  const firstMateOf = (device: DeviceView): FirstMateSwitches | undefined => {
+    if (fromAView) return undefined;
+    const standby = standbys.get(device.id);
+    const fixed = standby ? undefined : runFixedFor(device);
+    return {
+      run: { on: standby !== undefined, ...(fixed ? { fixed } : {}) },
+      runs: false,
+      standby,
+      now: props.now,
+      onRun: (on) => window.infinitary.devices.standby.name(device.id, on),
+      onMove: moveTo,
+      onReady: () => ask(setStandbyAsking)(device.id),
+    };
   };
+  const homeFirstMate: FirstMateSwitches | undefined = fromAView
+    ? undefined
+    : {
+        run: { on: true },
+        runs: true,
+        now: props.now,
+        candidates: moveCandidates(devices),
+        onMove: moveTo,
+      };
   return (
     <div data-devices="" ref={reveal.tab}>
       <LinkPanelView {...props} />
-      {(problem ?? standbyProblem) && (
+      {problem && (
         <div style={{ marginBottom: 16 }}>
-          <SettingError error={here(problem ?? standbyProblem ?? "")} surface="devices" />
+          <SettingError error={here(problem)} surface="devices" />
         </div>
       )}
       {!fromAView && standbyViews.twoHomes && <KeepHomeQuestion other={standbyViews.twoHomes} />}
@@ -1486,7 +1504,11 @@ export function DevicesTabView(
                 </div>
               )}
               {renaming !== THIS_ROW && (
-                <DeviceAbilities abilities={HOME_ABILITIES} homeLabel={home} />
+                <DeviceAbilities
+                  abilities={HOME_ABILITIES}
+                  firstMate={homeFirstMate}
+                  homeLabel={home}
+                />
               )}
               <WaysSection {...props} />
               {firewall && !panelForAnotherComputer(props.panel) && (
@@ -1523,10 +1545,8 @@ export function DevicesTabView(
                     onAskRemove={ask(props.onAskRemove)}
                     onAskCarry={props.onAskCarry ? ask(props.onAskCarry) : undefined}
                     onAskChangeAddress={ask(props.onAskChangeAddress)}
-                    onAskMoveHome={fromAView ? undefined : ask(homeMove.ask)}
                     standby={standbys.get(device.id)}
-                    onKeepCopy={fromAView ? undefined : keepCopy}
-                    onAskStandbyReady={fromAView ? undefined : ask(setStandbyAsking)}
+                    firstMate={firstMateOf(device)}
                     onAskRename={ownNames ? ask(setRenaming) : undefined}
                     askAbility={
                       props.abilityAsk?.deviceId === device.id
@@ -1577,6 +1597,7 @@ export function DevicesTabView(
                   {homeMove.asking === device.id && (
                     <HomeMoveQuestion
                       device={device}
+                      leave={homeMove.leave}
                       progress={homeMove.progress}
                       onClose={() => homeMove.ask(null)}
                     />
