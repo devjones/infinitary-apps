@@ -15,6 +15,8 @@ class Recorded extends EventEmitter {
   readyState: number = WebSocket.OPEN;
   readonly pieces: { data: Buffer; fin: boolean; done?: (error?: Error) => void }[] = [];
   readonly pings: string[] = [];
+  /** How many pieces had been written when each ping went: what its pong says arrived. */
+  readonly pingedAfter: number[] = [];
 
   send(data: Buffer, options: { binary: boolean; fin: boolean }, done?: (error?: Error) => void) {
     expect(options.binary).toBe(false);
@@ -23,6 +25,7 @@ class Recorded extends EventEmitter {
 
   ping(data: string) {
     this.pings.push(data);
+    this.pingedAfter.push(this.pieces.length);
   }
 
   answer(name: string) {
@@ -50,11 +53,11 @@ class Recorded extends EventEmitter {
  * parts joins them (`FramePartsReader`); one that does not joins each
  * message's fragments up to the one that finishes it.
  */
-function framesRead(socket: Recorded, parts: boolean): string[] {
+function framesRead(socket: Recorded, parts: boolean, pieces = socket.pieces.length): string[] {
   const frames: string[] = [];
   const reader = new FramePartsReader();
   let fragments: Buffer[] = [];
-  for (const piece of socket.pieces) {
+  for (const piece of socket.pieces.slice(0, pieces)) {
     if (parts) {
       const frame = reader.read(piece.data);
       if (frame !== undefined) frames.push(frame);
@@ -625,14 +628,18 @@ describe("how much the outbox lets go ahead of an answer", () => {
  * INF-10325's part E, checked over every sequence of up to `STEPS` of these
  * on the real outbox: pushes reach each device in their numbered order, a
  * replaced whole list only as the empty push under its number, and no
- * frame's pieces are split by another frame.
+ * frame's pieces are split by another frame. And, as the review of #356's
+ * fix asked: a wait for the device's answer (`whenAnswered`) hears it only
+ * once every frame sent before it was read whole and answered for, however
+ * later frames pass it, a whole list replaces it or the closing frame
+ * (`last`) takes its place, and it does hear it before the connection closes.
  */
 describe("the outbox's order over every sequence of sends and answers", () => {
   const STEPS = 4;
   type Step =
     | { kind: "push"; channel: string; bytes: number }
     | { kind: "frame"; about?: FrameAbout; bytes: number; order?: true }
-    | { kind: "answer" };
+    | { kind: "answer" | "answer-oldest" | "wait" | "last" };
   const STEP_KINDS: Step[] = [
     { kind: "push", channel: "inf:cards", bytes: 150 },
     { kind: "push", channel: "inf:tasks", bytes: 10 },
@@ -643,6 +650,9 @@ describe("the outbox's order over every sequence of sends and answers", () => {
     { kind: "frame", about: "live", bytes: 10 },
     { kind: "frame", bytes: 150, order: true },
     { kind: "answer" },
+    { kind: "answer-oldest" },
+    { kind: "wait" },
+    { kind: "last" },
   ];
   const WHOLE: Record<string, string[]> = {
     "inf:cards": ["inf:cards"],
@@ -654,15 +664,38 @@ describe("the outbox's order over every sequence of sends and answers", () => {
     out.parts = parts;
     const sent: { text: string; seq?: number; channel?: string }[] = [];
     let seq = 0;
+    // Pings answered so far, in the order they went, and the pieces their pongs say arrived.
     let answered = 0;
+    let arrived = 0;
+    const answerUpTo = (pings: number) => {
+      answered = pings;
+      arrived = socket.pingedAfter[pings - 1] ?? 0;
+      socket.answer(socket.pings[pings - 1] as string);
+    };
+    const waits: { before: number; heard: { answered: boolean; arrived: number }[] }[] = [];
+    let closing: string | undefined;
     for (const step of steps) {
-      if (step.kind === "answer") {
+      if (step.kind === "answer" || step.kind === "answer-oldest") {
         if (socket.pings.length > answered)
-          socket.answer(socket.pings[socket.pings.length - 1] as string);
-        answered = socket.pings.length;
+          answerUpTo(step.kind === "answer" ? socket.pings.length : answered + 1);
+        continue;
+      }
+      if (step.kind === "wait") {
+        const wait = { before: sent.length, heard: [] as { answered: boolean; arrived: number }[] };
+        waits.push(wait);
+        out.whenAnswered((yes) => wait.heard.push({ answered: yes, arrived }));
         continue;
       }
       const tag = `${sent.length}`;
+      if (step.kind === "last") {
+        const text = JSON.stringify({ t: "closing", tag });
+        if (closing === undefined) {
+          closing = text;
+          out.last(text);
+        } else out.send(text);
+        sent.push({ text });
+        continue;
+      }
       if (step.kind === "push") {
         seq++;
         const text = JSON.stringify({
@@ -675,12 +708,13 @@ describe("the outbox's order over every sequence of sends and answers", () => {
         out.send(text, undefined, { seq, channel: step.channel, spelling: "inf" });
         continue;
       }
+      if (step.kind !== "frame") continue;
       const text = JSON.stringify({ t: "frame", tag, payload: "x".repeat(step.bytes) });
       sent.push({ text });
       if (step.order) out.sendOrder(text);
       else out.send(text, undefined, step.about);
     }
-    socket.answerAll();
+    while (answered < socket.pings.length) answerUpTo(answered + 1);
     const read = framesRead(socket, parts);
     // Each frame read is one frame sent, whole, or the empty push standing in for a whole list a later one covers.
     const left = new Set(sent.map((frame) => frame.text));
@@ -706,13 +740,36 @@ describe("the outbox's order over every sequence of sends and answers", () => {
       left.delete((replaced as { text: string }).text);
       seqs.push((replaced as { seq: number }).seq);
     }
-    expect([...left]).toEqual([]);
     expect(seqs).toEqual([...seqs].sort((a, b) => a - b));
-    expect(seqs).toHaveLength(seq);
-    // The newest whole list of each kind always arrives whole.
-    for (const channel of Object.keys(WHOLE)) {
-      const newest = sent.filter((one) => one.channel === channel).at(-1);
-      if (newest) expect(read).toContain(newest.text);
+    if (closing === undefined) {
+      expect([...left]).toEqual([]);
+      expect(seqs).toHaveLength(seq);
+      // The newest whole list of each kind always arrives whole.
+      for (const channel of Object.keys(WHOLE)) {
+        const newest = sent.filter((one) => one.channel === channel).at(-1);
+        if (newest) expect(read).toContain(newest.text);
+      }
+    } else {
+      // The closing frame comes last, and only what had not begun, or came after it, is left out.
+      expect(read.at(-1)).toBe(closing);
+    }
+
+    // What a device read of each frame sent: itself, the empty push in its place, or nothing once the connection closes.
+    const readAs = (frame: { text: string; seq?: number }) => {
+      if (read.includes(frame.text)) return frame.text;
+      const stub = frame.seq === undefined ? undefined : replacedFrame(frame.seq, "inf:replaced");
+      return stub !== undefined && read.includes(stub) ? stub : undefined;
+    };
+    for (const wait of waits) {
+      expect(wait.heard).toHaveLength(1);
+      const [heard] = wait.heard as [{ answered: boolean; arrived: number }];
+      expect(heard.answered).toBe(true);
+      const answeredFor = framesRead(socket, parts, heard.arrived);
+      for (const frame of sent.slice(0, wait.before)) {
+        const as = readAs(frame) ?? closing;
+        expect(as, `${frame.text} was neither read nor closed in place of`).toBeDefined();
+        expect(answeredFor, `a wait heard before ${as} was answered for`).toContain(as);
+      }
     }
   }
 
@@ -728,6 +785,6 @@ describe("the outbox's order over every sequence of sends and answers", () => {
       for (const step of STEP_KINDS) walk([...steps, step]);
     };
     walk([]);
-    expect(cases).toBe(2 * ((9 ** (STEPS + 1) - 9) / 8));
+    expect(cases).toBe(2 * ((12 ** (STEPS + 1) - 12) / 11));
   });
 });
