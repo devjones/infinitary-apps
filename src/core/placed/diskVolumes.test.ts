@@ -156,7 +156,8 @@ describe("reading free space once per volume", () => {
     };
     const paths = [created, ...diskPaths([], tasks)];
     const discovery = countedDiscovery();
-    const reader = new DiskVolumeReader(discovery.discover);
+    const recheck = countedDiscovery();
+    const reader = new DiskVolumeReader(discovery.discover, recheck.discover);
     await reader.read(paths);
     await discovery.settled();
     for (let round = 0; round < 5; round++) {
@@ -174,13 +175,46 @@ describe("reading free space once per volume", () => {
     mkdirSync(created.path);
     vi.advanceTimersByTime(DISK_RECHECK_MS);
     await reader.read(paths);
-    await discovery.settled();
-    expect(discovery.batches).toHaveLength(2);
-    expect(discovery.batches[1]).toContain(created.path);
+    await recheck.settled();
+    expect(recheck.batches).toHaveLength(1);
+    expect(recheck.batches[0]).toContain(created.path);
     vi.advanceTimersByTime(2_000);
     const reading = await settledRound(reader, paths);
     expect(reading.volumes).toEqual([expect.objectContaining({ location: created.location })]);
+    expect(discovery.batches).toHaveLength(1);
+    expect(recheck.batches).toHaveLength(1);
+  });
+
+  /**
+   * The approved plan for fewer and lighter processes at rest: the 30-second recheck started a
+   * discovery process every time, a window left alone included. Folders that each answered
+   * before are read again on a thread; discovery's process stays for a folder that never did.
+   */
+  it("rechecks folders that answered before on a thread and starts no discovery process", async () => {
+    const home = scratchDir("infinitary-disk-recheck-");
+    const paths = diskPaths([], taskTree(home, 3, ["root", "temp", "evidence", "work"]));
+    const discovery = countedDiscovery();
+    const recheck = countedDiscovery();
+    const reader = new DiskVolumeReader(discovery.discover, recheck.discover);
+    await reader.read(paths);
+    await discovery.settled();
+    await settledRound(reader, paths);
+    for (let check = 0; check < 3; check++) {
+      vi.advanceTimersByTime(DISK_RECHECK_MS);
+      await reader.read(paths);
+      await recheck.settled();
+    }
+    expect(discovery.batches).toHaveLength(1);
+    expect(recheck.batches).toHaveLength(3);
+    // The first folder is read on its own; every other folder is the recheck's.
+    expect(recheck.batches[0]).toEqual(paths.slice(1).map(({ path }) => path));
+    const fresh: DiskPath = { path: join(home, "fresh"), location: { kind: "work-area" } };
+    mkdirSync(fresh.path);
+    vi.advanceTimersByTime(DISK_RECHECK_MS);
+    await reader.read([...paths, fresh]);
+    await discovery.settled();
     expect(discovery.batches).toHaveLength(2);
+    expect(discovery.batches[1]).toContain(fresh.path);
   });
 
   it.skipIf(process.platform !== "darwin" && process.platform !== "linux")(
