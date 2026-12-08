@@ -1,7 +1,7 @@
 ---
 source:
   start:
-    "af6a28a5aeffad70"
+    "335b5731a5818aed"
   "#getting-it":
     "bdcf9aaa5370aeb3"
   "#join-your-computer":
@@ -39,6 +39,8 @@ source:
 title: iPhone và iPad
 description: Tải Infinitary cho iPhone và iPad trên App Store, rồi tham gia máy tính của bạn để đọc thẻ và gửi tin nhắn.
 ---
+
+Nếu tổ chức tắt quyền truy cập từ xa trên máy tính của thuyền phó, iPhone hoặc iPad sẽ báo không thể kết nối với máy đó. Khi hạn chế được gỡ bỏ, bạn có thể kết nối lại mà không cần ghép đôi lại.
 
 Infinitary trên iPhone và iPad hiển thị thuyền phó trên máy tính của bạn.
 Thuyền phó của bạn, các tác vụ của nó và công việc của chúng vẫn ở trên máy tính của bạn.

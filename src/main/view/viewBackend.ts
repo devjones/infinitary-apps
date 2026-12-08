@@ -306,6 +306,7 @@ export type ViewBackendOptions = {
    * by default every address the grant keeps, then `find`.
    */
   dial?: HomeLinkOptions["dial"];
+  remoteAccessSignal?: AbortSignal;
   /**
    * What this Mac approves the other computer's Secrets uses with, made when
    * first needed (docs/secrets.md, "Remote decisions"); none, and an Allow
@@ -594,7 +595,7 @@ export class ViewBackend {
         ((grant, reached, signal) =>
           dialHome(grant, {
             reached,
-            signal,
+            signal: options.remoteAccessSignal && signal ? AbortSignal.any([options.remoteAccessSignal, signal]) : options.remoteAccessSignal ?? signal,
             ...(options.find ? { find: options.find } : {}),
             ...(options.dialTailscale ? { dialTailscale: options.dialTailscale } : {}),
           })),

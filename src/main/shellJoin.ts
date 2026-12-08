@@ -1,3 +1,4 @@
+import { REMOTE_ACCESS_DISABLED } from "@shared/managedPolicy";
 import { thisDeviceUser } from "@core/devices/deviceUser";
 import { PairRefusedError } from "@core/devices/dial";
 import type { FirstMates } from "@core/devices/firstMates";
@@ -78,7 +79,12 @@ export class ShellJoins {
    * another computer"). Beside a boot entry, which would start it again, it
    * is refused.
    */
+  private remoteOff(): boolean {
+    return this.options.policy?.current().effective.disableRemoteAccess === true;
+  }
+
   async join(text: string): Promise<JoinOutcome> {
+    if (this.remoteOff()) throw new Error(REMOTE_ACCESS_DISABLED);
     // Beside a command, the run this window's starter owns now: only it stops.
     // A view stops nothing: it keeps the first mate it shows and joins one more.
     const view = this.host.mode?.kind === "view";
@@ -185,13 +191,16 @@ export class ShellJoins {
       // as one that only controls, and sets nothing up for work there
       // (docs/devices.md, "Joining").
       const system = hostPlatformProfile().system;
-      return await this.host.tailscale.claimLink(text, {
+      const signal = this.options.policy?.remoteAccessSignal();
+      if (this.remoteOff()) throw new Error(REMOTE_ACCESS_DISABLED);
+      const grant = await this.host.tailscale.claimLink(text, {
         kind,
         name: await this.options.deviceName(),
         ...(user ? { window: true as const, user } : {}),
         ...(system === "windows" || (system && !runsWorkHere()) ? { system } : {}),
         ...(controls ? { controls: true as const } : {}),
-      });
+      }, signal);
+      return signal?.aborted || this.remoteOff() ? { ok: false, refused: "other" } : grant;
     } catch (error) {
       if (controls && error instanceof PairRefusedError && error.refused === "malformed")
         return { ok: false, refused: "malformed" };
@@ -245,6 +254,7 @@ export class ShellJoins {
    */
   async joinAt(address: string, options: JoinAtOptions = {}): Promise<JoinAtAnswer> {
     this.held = null;
+    if (this.remoteOff()) return { refused: "failed" };
     const mode = this.host.mode;
     if (!mode || this.host.switching || this.signingIn) return { refused: "failed" };
     const signIn = mode.kind === "view" ? (this.options.signIn?.() ?? null) : null;
@@ -296,6 +306,7 @@ export class ShellJoins {
    * empty first mate beside it as `join` does. False when nothing changed.
    */
   async followAdded(): Promise<boolean> {
+    if (this.remoteOff()) return false;
     // Beside a command, only the run this window's starter owns stops by itself.
     const target = this.joinTarget();
     // While no command runs there is no first mate to ask whether anything was done here.
@@ -311,7 +322,7 @@ export class ShellJoins {
     // something done keeps its own first mate, after a restart too.
     if (firstRun && firstRun.untouched !== true)
       this.options.joined.keepOwn(waiting.grant.deviceId);
-    if (firstRun?.untouched !== true) return false;
+    if (this.remoteOff() || firstRun?.untouched !== true) return false;
     // Asked again after the wait: a join, a switch or another run may have started meanwhile.
     const again = this.joinTarget();
     if (
@@ -343,6 +354,7 @@ export class ShellJoins {
    * started is still starting. The window promises only these.
    */
   followsAdded(): { follows: boolean; joins: boolean; pastes: boolean; outside: boolean } {
+    if (this.remoteOff()) return { follows: false, joins: false, pastes: false, outside: false };
     // One reading for all four, so they never describe two different commands.
     const state = this.joinState();
     const target = typeof state === "object" ? state : null;

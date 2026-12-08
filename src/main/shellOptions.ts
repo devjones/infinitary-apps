@@ -45,6 +45,7 @@ export type ViewMode = { kind: "view"; id: string; view: ViewBackend };
 export type BesideMode = { kind: "beside"; beside: BesideWindow };
 
 export type ShellOptions = {
+  policy?: import("@core/policy/managedPolicy").ManagedPolicyOwner;
   joined: JoinedHome;
   /** This computer's key reminder, once the window's profile has one (`./keyReminders.ts`). */
   keyReminders?: () => WindowKeyReminders | null;

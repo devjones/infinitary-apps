@@ -1,7 +1,7 @@
 ---
 source:
   start:
-    "f7e8a7ed6ca46fe3"
+    "1f791b6a915fd394"
   "#the-computer-where-your-first-mate-lives":
     "4b2f3b5445024d6a"
   "#add-a-computer":
@@ -41,6 +41,8 @@ source:
 title: Deine anderen Computer
 description: Füge deine anderen Computer hinzu, damit du deinen ersten Offizier von jedem aus steuern kannst, sie die Arbeit deiner Projekte ausführen lassen kannst und eine Kopie behältst, die übernehmen kann.
 ---
+
+Wenn Ihre Organisation den Fernzugriff auf einem verwalteten Computer deaktiviert, sind Erster Offizier und Crew nur über das lokale Fenster und die Befehlszeile erreichbar. Gekoppelte Geräte bleiben in der Liste und können sich nach Aufhebung der Richtlinie wieder verbinden.
 
 Dein erster Offizier lebt auf einem Computer.
 Seine Aufgaben, Karten und Unterhaltung bleiben dort.

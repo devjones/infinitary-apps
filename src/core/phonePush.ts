@@ -36,6 +36,7 @@ import type { SomeoneHere } from "./someoneHere";
  */
 
 export type PhonePushesOptions = {
+  remoteAccessSignal?: () => AbortSignal;
   /** Each paired phone that asked for pushes, with where (`DevicePairing.pushTargets`). */
   targets: () => PhonePushTarget[];
   /**
@@ -469,13 +470,19 @@ export class PhonePushes {
       sealed,
     };
     try {
+      const policySignal = this.options.remoteAccessSignal?.();
+      if (policySignal?.aborted) return false;
       const response = await this.fetchImpl(url, {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify(request),
         redirect: "error",
-        signal: AbortSignal.timeout(POST_TIMEOUT_MS),
+        signal: AbortSignal.any([
+          AbortSignal.timeout(POST_TIMEOUT_MS),
+          ...(policySignal ? [policySignal] : []),
+        ]),
       });
+      if (policySignal?.aborted) return false;
       if (response.ok) return true;
       // 410: Apple no longer takes this address. 403: the grant expired or
       // does not name it. Either way the phone registers again and hands a
@@ -513,6 +520,7 @@ export class PhonePushes {
  * first mate and sends it once nobody is (`PhoneHold`).
  */
 export function cardNotifiers(options: {
+  remoteAccessSignal?: () => AbortSignal;
   notifications: HostNotifications;
   /** Whether someone is at a computer that shows this first mate, and when the last word of it ends. */
   someoneHere: Pick<SomeoneHere, "any" | "readsOwn" | "onLeft">;
@@ -549,7 +557,9 @@ export function cardNotifiers(options: {
   const onProblem = (line: string) => console.warn(`[phone-push] ${line}`);
   // Each phone's box of letters is read once a day, checked each hour so a
   // computer that restarts often still reads it, and right after a refusal.
-  const letters = new PhoneLetters({ phones, relay: options.relay, onProblem });
+  const { remoteAccessSignal } = options;
+  const relayAccess = remoteAccessSignal ? { remoteAccessSignal } : {};
+  const letters = new PhoneLetters({ phones, relay: options.relay, onProblem, ...relayAccess });
   const every =
     options.every ??
     ((run, ms) => {
@@ -575,6 +585,7 @@ export function cardNotifiers(options: {
       }
     : undefined;
   const pushes = new PhonePushes({
+    ...relayAccess,
     targets: () => phones.pushTargets(),
     forget: (deviceId, grant) => phones.forgetPush(deviceId, grant),
     refused: (deviceId) => letters.readNow(deviceId),

@@ -1,7 +1,7 @@
 ---
 source:
   start:
-    "af6a28a5aeffad70"
+    "335b5731a5818aed"
   "#getting-it":
     "bdcf9aaa5370aeb3"
   "#join-your-computer":
@@ -39,6 +39,8 @@ source:
 title: iPhone 和 iPad
 description: 在 App Store 获取 iPhone 和 iPad 版 Infinitary，然后连接你的电脑，阅读卡片并发送消息。
 ---
+
+如果组织关闭大副所在电脑的远程访问，你的 iPhone 或 iPad 会显示该电脑无法连接。限制解除后，无需重新配对即可连接。
 
 iPhone 和 iPad 上的 Infinitary 会显示你电脑上的大副。
 你的大副、它的任务以及任务的工作都留在你的电脑上。

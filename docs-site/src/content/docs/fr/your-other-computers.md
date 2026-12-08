@@ -1,7 +1,7 @@
 ---
 source:
   start:
-    "f7e8a7ed6ca46fe3"
+    "1f791b6a915fd394"
   "#the-computer-where-your-first-mate-lives":
     "4b2f3b5445024d6a"
   "#add-a-computer":
@@ -41,6 +41,8 @@ source:
 title: Vos autres ordinateurs
 description: Ajoutez vos autres ordinateurs pour piloter votre second depuis n’importe lequel d’entre eux, leur confier le travail de vos projets et garder une copie capable de prendre le relais.
 ---
+
+Si votre organisation désactive l’accès à distance sur un ordinateur géré, seuls sa fenêtre et son interface en ligne de commande permettent d’accéder au second et à l’équipage. Les appareils jumelés restent dans la liste et peuvent se reconnecter après la levée de la restriction.
 
 Votre second vit sur un seul ordinateur.
 Ses tâches, ses cartes et sa conversation y restent.

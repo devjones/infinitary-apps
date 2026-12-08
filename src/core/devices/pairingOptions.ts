@@ -33,6 +33,7 @@ export type Link = {
 export type DevicePairingOptions = {
   /** `userData/devices`: 0700, every file in it 0600. */
   dir: string;
+  remoteAccessDisabled?: () => boolean;
   now?: () => number;
   /** Runs `run` after `ms`; answers its own cancel. Tests pass a manual clock. */
   schedule?: (ms: number, run: () => void) => () => void;

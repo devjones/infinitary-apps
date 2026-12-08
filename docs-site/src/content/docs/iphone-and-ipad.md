@@ -3,6 +3,8 @@ title: iPhone and iPad
 description: Get Infinitary for iPhone and iPad on the App Store, then join your computer to read cards and send messages.
 ---
 
+If your organization turns off remote access on the computer that holds your first mate, your iPhone or iPad shows it as out of reach. You can reconnect when the policy lifts without pairing again.
+
 Infinitary on iPhone and iPad shows the first mate on your computer.
 Your first mate, its tasks and their work stay on your computer.
 The phone shows its cards, tasks and Activity, and sends your messages and answers there.

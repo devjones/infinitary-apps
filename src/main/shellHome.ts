@@ -9,6 +9,7 @@ import type { PushChannel } from "@shared/ipc";
 import type { Attendance } from "./attendance";
 import type { OwnedRun } from "./runCommand";
 import type { SwitchablePreferences } from "./shellLooks";
+import { followHomeNetwork } from "./shellHomeNetwork";
 import type { BesideMode, HomeMode, ShellOptions, ViewMode } from "./shellOptions";
 import { LocalWindow } from "./view/localWindow";
 
@@ -126,18 +127,7 @@ export class ShellHome {
     // The core reaches the computers that run work through it (docs/helper.md),
     // each one the connection welcomed while the window opened included.
     const unreach = core.services.workDevices.attach(connection);
-    // It listens where this Mac is now, and Devices says it, as the network
-    // moves (docs/devices.md).
-    const unfollow = core.services.devices.followNetwork();
-    // And those it added by their address through its own SSH connection to
-    // each, which only an attached connection carries (docs/devices.md).
-    const stopConnections = core.services.sshConnections.start();
-    // And a reset's computers out of reach reached over Remote Login (docs/reset.md).
-    const stopFarewells = core.services.resetFarewells.start();
-    const stopSsh = () => {
-      stopFarewells();
-      return stopConnections();
-    };
+    const stopSsh = followHomeNetwork(core.services);
     // The first mate in this program hears whether someone is at this
     // computer from its own reading, and tells it when the captain acts on a phone.
     const stopHearingPhone = this.host.attendance
@@ -154,7 +144,6 @@ export class ShellHome {
       stopSsh,
       detach: () => {
         stopHearingPhone();
-        unfollow();
         unreach();
         detach();
       },

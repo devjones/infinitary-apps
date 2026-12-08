@@ -4,6 +4,7 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node
 import { createConnection, createServer, type Server as NetServer, type Socket } from "node:net";
 import { join } from "node:path";
 import { createInterface } from "node:readline";
+import { REMOTE_ACCESS_DISABLED } from "@shared/managedPolicy";
 import {
   DEFAULT_TAILSCALE_STATUS,
   type TailscaleCaller,
@@ -104,6 +105,7 @@ export function readLiveTailscaleOwner(userDataDir: string): TailscaleOwnerRecor
 }
 
 export interface TailscaleServiceOptions {
+  readonly remoteAccessDisabled?: () => boolean;
   /** App userData directory; private Tailscale state lives under `<userDataDir>/tailscale` (0700). */
   readonly userDataDir: string;
   /** Path to the `infinitary-tailscale` binary, or null when unavailable. */
@@ -413,6 +415,7 @@ export class TailscaleService {
   private incomingHandler: ((socket: Socket, caller: TailscaleCaller) => void) | null = null;
   private child: ChildProcess | null = null;
   private forwardServer: NetServer | null = null;
+  private readonly forwarded = new Set<Socket>();
   private token: string | null = null;
   private dialAddr: string | null = null;
   private writtenProxyToken: string | null = null;
@@ -436,7 +439,7 @@ export class TailscaleService {
     this.writeEnabledFn =
       options.writeEnabled ??
       ((enabled) => writeTailscaleEnabledFile(options.userDataDir, enabled));
-    const enabled = this.readEnabledFn();
+    const enabled = !this.options.remoteAccessDisabled?.() && this.readEnabledFn();
     const available = this.options.binaryPath !== null;
     this.current = {
       ...DEFAULT_TAILSCALE_STATUS,
@@ -482,12 +485,13 @@ export class TailscaleService {
    * built-in Tailscale device is running.
    */
   targets(port = this.options.listenPort): string[] {
-    if (!this.current.enabled || this.current.state !== "running") return [];
+    if (this.options.remoteAccessDisabled?.() || !this.current.enabled || this.current.state !== "running") return [];
     return tailscaleTargetsOf(this.current.ips, this.current.dnsName, port);
   }
 
   /** Starts the helper if Tailscale is enabled in saved settings. */
   async start(): Promise<void> {
+    if (this.closing || this.options.remoteAccessDisabled?.()) return;
     const enabled = this.readEnabledFn();
     if (!enabled) {
       this.updateStatus({
@@ -513,6 +517,7 @@ export class TailscaleService {
 
   /** Turns built-in Tailscale on or off and persists the setting. */
   async setEnabled(enabled: boolean): Promise<TailscaleStatus> {
+    if (this.options.remoteAccessDisabled?.()) throw new Error(REMOTE_ACCESS_DISABLED);
     this.writeEnabledFn(enabled);
     if (!enabled) {
       await this.stopHelper();
@@ -578,6 +583,7 @@ export class TailscaleService {
    * returning a raw TCP socket for `pinnedSocket` TLS 1.3 handshake.
    */
   async dial(target: string, timeoutMs = 10_000): Promise<Socket> {
+    if (this.options.remoteAccessDisabled?.()) throw new Error(REMOTE_ACCESS_DISABLED);
     if (!this.dialAddr || !this.token || !this.current.enabled) {
       throw new Error("Built-in Tailscale is not running.");
     }
@@ -590,16 +596,31 @@ export class TailscaleService {
     accept: (socket: Socket, caller: TailscaleCaller) => void,
     timeoutMs = 10_000,
   ): Promise<TailscaleListen> {
+    if (this.options.remoteAccessDisabled?.()) throw new Error(REMOTE_ACCESS_DISABLED);
     if (!this.dialAddr || !this.token || !this.current.enabled) {
       throw new Error("Built-in Tailscale is not running.");
     }
     return listenTailscaleProxy(this.dialAddr, this.token, port, accept, timeoutMs);
   }
 
+  async policyChanged(): Promise<void> {
+    if (this.options.remoteAccessDisabled?.()) {
+      const stopped = this.stopHelper(true);
+      this.updateStatus({
+        ...DEFAULT_TAILSCALE_STATUS,
+        available: this.options.binaryPath !== null,
+      });
+      await stopped;
+    } else {
+      await this.starting;
+      await this.start();
+    }
+  }
+
   /** Stops the helper and closes the private local forward channel. */
-  async close(): Promise<void> {
+  async close(immediately = false): Promise<void> {
     this.closing = true;
-    await this.stopHelper();
+    await this.stopHelper(immediately);
   }
 
   private async startHelper(): Promise<void> {
@@ -611,7 +632,7 @@ export class TailscaleService {
   }
 
   private async doStartHelper(): Promise<void> {
-    if (this.closing) return;
+    if (this.closing || this.options.remoteAccessDisabled?.()) return;
     if (!this.options.binaryPath) {
       this.updateStatus({
         ...this.current,
@@ -623,6 +644,7 @@ export class TailscaleService {
     }
 
     await this.stopHelper();
+    if (this.closing || this.options.remoteAccessDisabled?.()) return;
 
     const stateDir = join(this.options.userDataDir, "tailscale");
     try {
@@ -664,6 +686,12 @@ export class TailscaleService {
     let forwardAddr = "";
     if (this.options.listenPort > 0) {
       const forwardServer = createServer((socket) => {
+        if (this.options.remoteAccessDisabled?.() || this.token !== token) {
+          socket.destroy();
+          return;
+        }
+        this.forwarded.add(socket);
+        socket.once("close", () => this.forwarded.delete(socket));
         void this.handleForwardedSocket(socket, token);
       });
       try {
@@ -686,6 +714,10 @@ export class TailscaleService {
           enabled: true,
           state: "error",
         });
+        return;
+      }
+      if (this.closing || this.options.remoteAccessDisabled?.() || this.token !== token) {
+        forwardServer.close();
         return;
       }
       this.forwardServer = forwardServer;
@@ -763,7 +795,7 @@ export class TailscaleService {
     }
   }
 
-  private async stopHelper(): Promise<void> {
+  private async stopHelper(immediately = false): Promise<void> {
     if (this.ownerWatch) {
       clearInterval(this.ownerWatch);
       this.ownerWatch = null;
@@ -776,9 +808,17 @@ export class TailscaleService {
     this.clearOwnerInfo();
     this.rejectAllPending(new Error("Tailscale helper stopped."));
 
+    const forwardServer = this.forwardServer;
+    this.forwardServer = null;
+    const stopForwarding = forwardServer
+      ? new Promise<void>((resolve) => forwardServer.close(() => resolve()))
+      : undefined;
+    for (const socket of this.forwarded) socket.destroy();
+
     if (child) {
       try {
-        if (child.stdin?.writable) {
+        if (immediately) child.kill("SIGKILL");
+        else if (child.stdin?.writable) {
           child.stdin.write(`${JSON.stringify({ cmd: "stop" })}\n`);
           child.stdin.end();
         }
@@ -805,15 +845,12 @@ export class TailscaleService {
       });
     }
 
-    const forwardServer = this.forwardServer;
-    this.forwardServer = null;
-    if (forwardServer) {
-      await new Promise<void>((resolve) => forwardServer.close(() => resolve()));
-    }
+    await stopForwarding;
   }
 
   private async handleForwardedSocket(socket: Socket, expectedToken: string): Promise<void> {
-    await acceptForwarded(socket, expectedToken, () => this.incomingHandler);
+    await acceptForwarded(socket, expectedToken, () =>
+      this.options.remoteAccessDisabled?.() || this.token !== expectedToken ? null : this.incomingHandler);
   }
 
   private sendRequest(payload: Record<string, unknown>, timeoutMs: number): Promise<HelperEvent> {

@@ -1,7 +1,7 @@
 ---
 source:
   start:
-    "af6a28a5aeffad70"
+    "335b5731a5818aed"
   "#getting-it":
     "bdcf9aaa5370aeb3"
   "#join-your-computer":
@@ -39,6 +39,8 @@ source:
 title: iPhone과 iPad
 description: App Store에서 iPhone과 iPad용 Infinitary를 받고, 컴퓨터에 연결해 카드를 읽고 메시지를 보내세요.
 ---
+
+조직이 일등 항해사가 있는 컴퓨터의 원격 접근을 끄면 iPhone 또는 iPad에 해당 컴퓨터에 연결할 수 없다고 표시됩니다. 제한이 해제되면 다시 페어링하지 않고 연결할 수 있습니다.
 
 iPhone과 iPad용 Infinitary는 컴퓨터에 있는 일등항해사를 보여 줘요.
 일등항해사, 그 작업들, 그리고 작업 내용은 컴퓨터에 그대로 있어요.

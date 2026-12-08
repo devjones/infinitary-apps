@@ -41,16 +41,25 @@ export type HostKeyRead = HostKey | { refusal: RemoteLoginRefusal; reach?: Remot
 export function signInUser(ssh: SshProgram, address: string): Promise<string | null> {
   const typed = /^([^@]+)@/.exec(addressParts(address).address)?.[1];
   if (typed) return Promise.resolve(typed);
-  return run(ssh.program, [...ssh.args, "-G", "--", address], SCAN_TIMEOUT_MS).then((ran) => {
+  return run(
+    ssh.program,
+    [...ssh.args, "-G", "--", address],
+    SCAN_TIMEOUT_MS,
+    undefined,
+    ssh.remoteAccessSignal?.(),
+  ).then((ran) => {
     const user = ran.code === 0 ? /^user (\S+)$/m.exec(ran.stdout)?.[1] : undefined;
     return user && user.length <= 64 ? user : null;
   });
 }
 
 export function readHostKey(ssh: SshProgram, address: string): Promise<HostKeyRead> {
+  const signal = ssh.remoteAccessSignal?.();
   return resolveDestination(ssh, address).then((where) => {
-    if (!where) return { refusal: "unreachable" };
-    return where.proxied ? readThroughProxy(ssh, address) : scan(where.host, where.port);
+    if (!where || signal?.aborted) return { refusal: "unreachable" };
+    return where.proxied
+      ? readThroughProxy(ssh, address, signal)
+      : scan(where.host, where.port, signal);
   });
 }
 
@@ -70,7 +79,13 @@ export function resolveDestination(
   ssh: SshProgram,
   address: string,
 ): Promise<{ host: string; port: number; proxied: boolean } | null> {
-  return run(ssh.program, [...ssh.args, "-G", "--", address], SCAN_TIMEOUT_MS).then((ran) => {
+  return run(
+    ssh.program,
+    [...ssh.args, "-G", "--", address],
+    SCAN_TIMEOUT_MS,
+    undefined,
+    ssh.remoteAccessSignal?.(),
+  ).then((ran) => {
     if (ran.code !== 0) return null;
     const host = /^hostname (.+)$/m.exec(ran.stdout)?.[1]?.trim();
     const port = Number(/^port (\d+)$/m.exec(ran.stdout)?.[1]);
@@ -89,7 +104,11 @@ export function resolveDestination(
  * that Mac. A jump host is signed in to as the settings say, as any reach
  * of that address does.
  */
-function readThroughProxy(ssh: SshProgram, address: string): Promise<HostKeyRead> {
+function readThroughProxy(
+  ssh: SshProgram,
+  address: string,
+  signal?: AbortSignal,
+): Promise<HostKeyRead> {
   // The known-hosts command is a POSIX shell's, which a Windows PC lacks.
   if (address.startsWith("-") || hostPlatform() === "win32")
     return Promise.resolve({ refusal: "unreachable" });
@@ -142,6 +161,7 @@ function readThroughProxy(ssh: SshProgram, address: string): Promise<HostKeyRead
     ],
     SCAN_TIMEOUT_MS,
     { ...sshEnv(), [OFFERED_FILE]: offered },
+    signal,
   ).then((ran) => {
     let said = "";
     try {
@@ -163,12 +183,15 @@ function readThroughProxy(ssh: SshProgram, address: string): Promise<HostKeyRead
 }
 
 /** The keys that host offers, with no sign-in. */
-function scan(host: string, port: number): Promise<HostKeyRead> {
+function scan(host: string, port: number, signal?: AbortSignal): Promise<HostKeyRead> {
   return run(
     systemSshTool("ssh-keyscan"),
     ["-T", "15", "-t", KEY_TYPES, "-p", String(port), "--", host],
     SCAN_TIMEOUT_MS,
+    undefined,
+    signal,
   ).then(async (ran) => {
+    if (signal?.aborted) return { refusal: "unreachable" };
     const keys = ran.stdout
       .split("\n")
       .map((line) => parseKeyLine(line))
@@ -176,7 +199,7 @@ function scan(host: string, port: number): Promise<HostKeyRead> {
     const chosen = preferHostKey(keys);
     if (chosen) return chosen;
     if (hostPlatform() === "win32" && /unsupported KEX method/i.test(ran.stderr))
-      return readWithSystemSsh(host, port);
+      return readWithSystemSsh(host, port, signal);
     // macOS ssh-keyscan says "Broken pipe" when nothing answers the port.
     if (/Connection refused|connect\(\) failed|Connection reset|Broken pipe/i.test(ran.stderr))
       return { refusal: "remote-login-off" };
@@ -186,10 +209,10 @@ function scan(host: string, port: number): Promise<HostKeyRead> {
     // on GitHub's busy macOS 15 Mac (INF-6336), so the system's own ssh asks
     // again: it names a refused connection itself, and cannot tell a silent
     // port from one that sent no key either.
-    if (hostPlatform() === "darwin") return readWithSystemSsh(host, port);
+    if (hostPlatform() === "darwin") return readWithSystemSsh(host, port, signal);
     // Linux's and Windows' say nothing when the port is refused, so it is
     // asked once itself; what answers there tells the rest apart.
-    const answer = await portAnswer(host, port);
+    const answer = await portAnswer(host, port, signal);
     if (answer === "refused") return { refusal: "remote-login-off" };
     return {
       refusal: "unreachable",
@@ -213,7 +236,7 @@ function scan(host: string, port: number): Promise<HostKeyRead> {
  * stops before it signs in; a server that lets anyone in with no key at all
  * runs only `exit`.
  */
-function readWithSystemSsh(host: string, port: number): Promise<HostKeyRead> {
+function readWithSystemSsh(host: string, port: number, signal?: AbortSignal): Promise<HostKeyRead> {
   const dir = mkdtempSync(join(tmpdir(), "infinitary-host-key-"));
   const offered = join(dir, "offered");
   const none = join(dir, "none");
@@ -279,6 +302,8 @@ function readWithSystemSsh(host: string, port: number): Promise<HostKeyRead> {
       "exit",
     ],
     SCAN_TIMEOUT_MS,
+    undefined,
+    signal,
   ).then((ran) => {
     let said = "";
     try {
@@ -311,6 +336,7 @@ function readWithSystemSsh(host: string, port: number): Promise<HostKeyRead> {
 function portAnswer(
   host: string,
   port: number,
+  signal?: AbortSignal,
 ): Promise<"refused" | "open" | "silent" | "unknown"> {
   return new Promise((resolve) => {
     // A refusal comes at once; anything slower is no answer, which the scan already waited out.
@@ -319,6 +345,7 @@ function portAnswer(
       port,
       timeout: PROBE_TIMEOUT_MS,
       autoSelectFamily: false,
+      ...(signal ? { signal } : {}),
     });
     const done = (answer: "refused" | "open" | "silent" | "unknown") => {
       socket.destroy();
@@ -352,9 +379,15 @@ function run(
   args: readonly string[],
   timeoutMs: number,
   env: NodeJS.ProcessEnv = hostEnv(),
+  signal?: AbortSignal,
 ): Promise<{ code: number | null; stdout: string; stderr: string }> {
+  if (signal?.aborted) return Promise.resolve({ code: 255, stdout: "", stderr: "" });
   return new Promise((resolve) => {
-    const child = spawn(program, args, { env, stdio: ["ignore", "pipe", "pipe"] });
+    const child = spawn(program, args, {
+      env,
+      stdio: ["ignore", "pipe", "pipe"],
+      ...(signal ? { signal, killSignal: "SIGKILL" } : {}),
+    });
     let stdout = "";
     let stderr = "";
     child.stdout?.on("data", (chunk: Buffer) => {

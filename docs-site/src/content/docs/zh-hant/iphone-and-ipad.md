@@ -1,7 +1,7 @@
 ---
 source:
   start:
-    "af6a28a5aeffad70"
+    "335b5731a5818aed"
   "#getting-it":
     "bdcf9aaa5370aeb3"
   "#join-your-computer":
@@ -39,6 +39,8 @@ source:
 title: iPhone 和 iPad
 description: 在 App Store 取得 iPhone 和 iPad 版 Infinitary，然後加入你的電腦來讀卡片、傳訊息。
 ---
+
+如果組織關閉大副所在電腦的遠端存取，你的 iPhone 或 iPad 會顯示該電腦無法連線。限制解除後，無須重新配對即可連線。
 
 iPhone 和 iPad 上的 Infinitary 會顯示你電腦上的大副。
 你的大副、它的任務和這些任務的工作，都留在你的電腦上。

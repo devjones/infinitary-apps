@@ -1,7 +1,7 @@
 ---
 source:
   start:
-    "af6a28a5aeffad70"
+    "335b5731a5818aed"
   "#getting-it":
     "bdcf9aaa5370aeb3"
   "#join-your-computer":
@@ -39,6 +39,8 @@ source:
 title: iPhone et iPad
 description: Téléchargez Infinitary pour iPhone et iPad dans l’App Store, puis rejoignez votre ordinateur pour lire les cartes et envoyer des messages.
 ---
+
+Si votre organisation désactive l’accès à distance sur l’ordinateur de votre second, votre iPhone ou iPad l’indique comme inaccessible. Une fois la restriction levée, vous pouvez vous reconnecter sans refaire le jumelage.
 
 Infinitary sur iPhone et iPad affiche le second de votre ordinateur.
 Votre second, ses tâches et leur travail restent sur votre ordinateur.

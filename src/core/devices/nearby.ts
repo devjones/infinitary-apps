@@ -112,6 +112,7 @@ export function readResolveLine(line: string): string | null {
 }
 
 export type NearbyMacsOptions = {
+  remoteAccessDisabled?: () => boolean;
   /** dns-sd, or null where this Mac cannot look (not macOS, with no stand-in). */
   run: DnsSdRun | null;
   /** Avahi's `avahi-browse`, where this computer looks with it in place of dns-sd (Linux). */
@@ -180,7 +181,7 @@ export class NearbyMacs {
    * It closed (`false`): stop now.
    */
   ask(watching: boolean): NearbyMacsView {
-    if (!watching) {
+    if (!watching || this.options.remoteAccessDisabled?.()) {
       this.stop();
       return this.view();
     }

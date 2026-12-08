@@ -54,6 +54,7 @@ import { readProcessPass } from "../placed/processResources";
 import { ResourceSampler } from "../placed/resourceSampler";
 import { WorkDevices } from "../placed/workDevices";
 import { hostPlatform, thisDeviceSystem } from "../platform";
+import type { ManagedPolicyOwner } from "../policy/managedPolicy";
 import {
   AppDataWatch,
   runPrivacyLog,
@@ -139,7 +140,7 @@ export type HomeDevices = {
   cardAdds: CardAdds;
   nearbyMacs: NearbyMacs;
   homeAnnouncement: HomeAnnouncement;
-  phoneDoor?: PhoneDoor;
+  stopPhoneDoor: () => void;
   privacyWatch: AppDataWatch | null;
   /** Each computer that runs work signing in to its own subscriptions. */
   signIns: DeviceSignIns;
@@ -194,6 +195,7 @@ export async function startHomeDevices(options: {
   standIns: StandIns;
   /** Whether a computer's said policy keeps it on stable releases (`ComputersOptions.keepsStable`). */
   keepsStable?: (deviceId: string) => boolean;
+  policy: ManagedPolicyOwner;
   /** Whether an enabled runbook offers the file change service watch (`FSEVENTSD_WATCH_OFFER`). */
   fseventsdWatched?: () => boolean;
   tasks: TaskService;
@@ -211,6 +213,7 @@ export async function startHomeDevices(options: {
   homeBuild?: BuildIdentity;
 }): Promise<HomeDevices> {
   const { host, paths, standIns, tasks, emit, broadcastEvent } = options;
+  const remoteAccessDisabled = () => options.policy.current().effective.disableRemoteAccess;
   const packaged = host.app.packaged;
   const workDevices = new WorkDevices();
   const loadOverridden = (taskId: string): boolean => {
@@ -316,6 +319,7 @@ export async function startHomeDevices(options: {
   const firewall = ownFirewallLook();
   const devices = new DevicePairing({
     dir: paths.devicesDir,
+    remoteAccessDisabled,
     computer,
     ownSid: () => ownSid,
     repeat: restClock.every,
@@ -461,6 +465,8 @@ export async function startHomeDevices(options: {
     program: true,
   });
   const inviteDevice = async (request: DeviceInviteRequest): Promise<DeviceInvite> => {
+    const signal = options.policy.remoteAccessSignal();
+    signal.throwIfAborted();
     // Every Mac added now can both control and run work, so no new link
     // makes one that only controls (docs/devices.md, "The link").
     if (request.kind === "view")
@@ -498,11 +504,14 @@ export async function startHomeDevices(options: {
             packageLine("arm64", "deb"),
           ])
         : [null, null, null];
+    signal.throwIfAborted();
+    if (!request.command) return devices.invite(request);
+    const homeName = await ownComputerName({ packaged, env: process.env });
+    signal.throwIfAborted();
     const invite = devices.invite(
       request,
       download ? { lastsMs: DOWNLOAD_COMMAND_LINK_TTL_MS } : {},
     );
-    if (!request.command) return invite;
     return {
       ...invite,
       command: {
@@ -510,7 +519,7 @@ export async function startHomeDevices(options: {
         text: joinCommand({
           for: request.command,
           link: invite.link,
-          homeName: await ownComputerName({ packaged, env: process.env }),
+          homeName,
           launcher,
           // Another user on a Windows PC runs their own Infinitary from PowerShell.
           ...(hostPlatform() === "win32"
@@ -533,7 +542,10 @@ export async function startHomeDevices(options: {
   };
   // The captain's own SSH, or a development run's stand-in for it, so a test
   // never reaches a real Mac (docs/devices.md, "Adding a computer by its address").
-  const ssh = standIns.ssh ? { program: standIns.ssh, args: [] } : systemSsh();
+  const ssh = {
+    ...(standIns.ssh ? { program: standIns.ssh, args: [] } : systemSsh()),
+    remoteAccessSignal: () => options.policy.remoteAccessSignal(),
+  };
   // The computers a reset could not tell they were removed (docs/reset.md,
   // "Computers out of reach"); the shell starts its tries over Remote Login.
   const resetFarewells = new ResetFarewells({
@@ -579,6 +591,7 @@ export async function startHomeDevices(options: {
   // The adds the first mate's card began, whose end it hears (docs/devices.md, "Asking the first mate").
   const cardAdds = new CardAdds();
   const remoteLogin: RemoteLogin = new RemoteLogin({
+    remoteAccessDisabled,
     pairing: devices,
     ssh,
     flavor,
@@ -610,6 +623,7 @@ export async function startHomeDevices(options: {
   const avahiBrowse =
     !dnsSd && hostPlatform() === "linux" ? findOnPath("avahi-browse", hostEnv()) : undefined;
   const nearbyMacs = new NearbyMacs({
+    remoteAccessDisabled,
     run: dnsSd ? runDnsSd(dnsSd) : hostPlatform() === "win32" ? runWindowsDnsSd() : null,
     avahi: avahiBrowse ? runDnsSd(avahiBrowse) : null,
     ownNames: () => ownNetworkNames(),
@@ -633,28 +647,66 @@ export async function startHomeDevices(options: {
   });
   const announceFor = () =>
     homeAnnouncement.devicesChanged(
-      devices.list(),
+      remoteAccessDisabled() ? [] : devices.list(),
       devices.phoneMayJoin(),
       new Set(devices.sshConnections().map((each) => each.deviceId)),
     );
   announceFor();
   devices.subscribe(announceFor);
+  const stopDiscoveryPolicy = options.policy.subscribe(() => {
+    announceFor();
+    if (remoteAccessDisabled()) nearbyMacs.dispose();
+  });
   // A phone signed in to this computer over SSH asks the open app for a
   // one-use phone link at its door (docs/devices.md, "A phone that joins by
   // its address"); with no door, the phone says so and nothing joins. This
   // account's own `infinitary link` asks the same door for a computer's link
   // or a phone's (docs/run.md, "A link by command"). Each is answered once
   // the connection listens for it, as a computer added by its address is.
-  const phoneDoor = await PhoneDoor.open({
-    dir: paths.phoneDoorDir,
-    invite: (phone) => devices.invite({ kind: "mac", ...(phone ? { phone } : {}) }),
-    listening: () => workDevices.settled(),
-  }).catch((error: unknown) => {
-    console.warn(
-      `[devices] no phone door, so a phone cannot join by its address: ${error instanceof Error ? error.message : String(error)}`,
-    );
-    return undefined;
+  let phoneDoor: PhoneDoor | undefined;
+  let opening: Promise<void> | undefined;
+  let doorStopped = false;
+  const followDoor = () => {
+    if (remoteAccessDisabled() || doorStopped) {
+      phoneDoor?.close();
+      phoneDoor = undefined;
+      return opening;
+    }
+    if (phoneDoor || opening) return opening;
+    const signal = options.policy.remoteAccessSignal();
+    opening = PhoneDoor.open({
+      dir: paths.phoneDoorDir,
+      signal,
+      invite: (phone) => devices.invite({ kind: "mac", ...(phone ? { phone } : {}) }),
+      listening: () => workDevices.settled(),
+    })
+      .catch((error: unknown) => {
+        if (signal.aborted) return undefined;
+        console.warn(
+          `[devices] no phone door, so a phone cannot join by its address: ${error instanceof Error ? error.message : String(error)}`,
+        );
+        return undefined;
+      })
+      .then((opened) => {
+        if (remoteAccessDisabled() || doorStopped) opened?.close();
+        else phoneDoor = opened;
+      })
+      .finally(() => {
+        opening = undefined;
+        if (signal.aborted) void followDoor();
+      });
+    return opening;
+  };
+  const unwatchDoor = options.policy.subscribe(() => {
+    void followDoor();
   });
+  await followDoor();
+  const stopPhoneDoor = () => {
+    doorStopped = true;
+    unwatchDoor();
+    stopDiscoveryPolicy();
+    void followDoor();
+  };
   // The privacy watch: macOS's own log reader, or a development run's
   // stand-in for it, so a test never reads this Mac's own privacy log
   // (docs/macos-privacy.md). It finds a task by the working copy its
@@ -716,7 +768,7 @@ export async function startHomeDevices(options: {
     cardAdds,
     nearbyMacs,
     homeAnnouncement,
-    ...(phoneDoor ? { phoneDoor } : {}),
+    stopPhoneDoor,
     privacyWatch,
     signIns: deviceSignIns,
     takesNoWorkUntilUpdated: (deviceId) => computers?.takesNoWorkUntilUpdated(deviceId) === true,

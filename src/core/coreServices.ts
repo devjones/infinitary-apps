@@ -40,7 +40,6 @@ import type { DeviceSignIns } from "./devices/deviceSignIns";
 import type { FarBuild } from "./devices/farBuilds";
 import type { NearbyMacs } from "./devices/nearby";
 import type { DevicePairing } from "./devices/pairing";
-import type { PhoneDoor } from "./devices/phoneDoor";
 import type { RemoteLogin } from "./devices/remoteLogin";
 import type { ResetFarewells } from "./devices/resetFarewells";
 import type { SshConnections } from "./devices/sshConnections";
@@ -335,7 +334,7 @@ export type CoreServices = {
   homeAnnouncement: HomeAnnouncement;
   tailscale: TailscaleService;
   /** The door a phone signed in over SSH asks for a link at; closed at dispose. */
-  phoneDoor?: PhoneDoor;
+  stopPhoneDoor: () => void;
   /**
    * The privacy watch on macOS (docs/macos-privacy.md): each "data from
    * other apps" question a crewmate's search raises, on its task's

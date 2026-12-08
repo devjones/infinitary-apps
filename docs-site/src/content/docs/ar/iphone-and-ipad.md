@@ -1,7 +1,7 @@
 ---
 source:
   start:
-    "af6a28a5aeffad70"
+    "335b5731a5818aed"
   "#getting-it":
     "bdcf9aaa5370aeb3"
   "#join-your-computer":
@@ -39,6 +39,8 @@ source:
 title: iPhone وiPad
 description: احصل على Infinitary لـ iPhone وiPad من App Store، ثم انضم إلى حاسوبك لقراءة البطاقات وإرسال الرسائل.
 ---
+
+إذا أوقفت مؤسستك الوصول عن بُعد على كمبيوتر الضابط الأول، فسيظهر على iPhone أو iPad أنه غير متاح. يمكنك إعادة الاتصال عند رفع القيد دون إقران الجهاز مجددًا.
 
 يعرض Infinitary على iPhone وiPad نائب القبطان الموجود على حاسوبك.
 يبقى نائب القبطان ومهامه وعملها على حاسوبك.

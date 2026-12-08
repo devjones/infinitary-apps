@@ -5,6 +5,9 @@ Only Apple's push service wakes a closed iPhone app, and Apple takes a push for 
 So the relay holds the key and forwards bytes it cannot read; only the phone's own key opens them.
 This page is the computer's half and the shapes the phone and the relay build on (`src/shared/phonePush.ts`); the phone's half is `docs/ios.md`, "Card pushes".
 
+When the administrator sets `disableRemoteAccess`, the computer closes the phone door and refuses `infinitary link`.
+It stops sending phone pushes and relay letters; a paired iPhone or iPad sees the computer as out of reach.
+
 ## What the phone hands its computer
 
 A paired phone asks `inf:devices:push` (contract change `phone-push`) with its registration, or null to stop:

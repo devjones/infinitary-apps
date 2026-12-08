@@ -4,6 +4,7 @@ import {
   POLICY_KEY_RULES,
   type PolicySource,
   policyOf,
+  REMOTE_ACCESS_DISABLED,
 } from "@shared/managedPolicy";
 import { hostPlatform } from "../platform";
 import type { StandIns } from "../standIns";
@@ -58,6 +59,7 @@ export class ManagedPolicyOwner {
   private policy: ManagedPolicy;
   private local: PolicySource[] = [];
   private readers: PolicyAddressReader[] = [];
+  private remote = new AbortController();
   private readonly listeners = new Set<Listener>();
   private readonly watchers = new Map<string, FSWatcher>();
   private poll: NodeJS.Timeout | undefined;
@@ -73,6 +75,7 @@ export class ManagedPolicyOwner {
     private readonly addressOptions: PolicyAddressOptions = { userAgent: "Infinitary" },
   ) {
     this.policy = first;
+    if (first.effective.disableRemoteAccess) this.remote.abort(new Error(REMOTE_ACCESS_DISABLED));
   }
 
   /**
@@ -125,11 +128,18 @@ export class ManagedPolicyOwner {
   private publish(next: ManagedPolicy): void {
     if (JSON.stringify(next) === JSON.stringify(this.policy)) return;
     this.policy = next;
+    if (next.effective.disableRemoteAccess) this.remote.abort(new Error(REMOTE_ACCESS_DISABLED));
+    else if (this.remote.signal.aborted) this.remote = new AbortController();
     for (const listener of [...this.listeners]) listener(next);
   }
 
   current(): ManagedPolicy {
     return this.policy;
+  }
+
+  /** A run that started before suspension stays cancelled after the policy lifts. */
+  remoteAccessSignal(): AbortSignal {
+    return this.remote.signal;
   }
 
   /** Told each time the policy comes to something new, never for a read that found it as it was. */
@@ -252,15 +262,26 @@ export type ManagedPolicyOptions = {
  * is known; a policy address with no good copy holds the answer up to ten
  * seconds. The watches start with it.
  */
-export async function createManagedPolicy(
-  options: ManagedPolicyOptions,
-): Promise<ManagedPolicyOwner> {
+function readers(options: ManagedPolicyOptions) {
   const places = policyPlacesFor(
     options.platform ?? hostPlatform(),
     options.env ?? process.env,
     options.standIns.policyDir,
   );
-  const io = options.io ?? systemPolicyIo();
+  return { places, io: options.io ?? systemPolicyIo() };
+}
+
+export async function readManagedPolicy(options: ManagedPolicyOptions): Promise<ManagedPolicy> {
+  const owner = await createManagedPolicy(options);
+  const policy = owner.current();
+  owner.stop();
+  return policy;
+}
+
+export async function createManagedPolicy(
+  options: ManagedPolicyOptions,
+): Promise<ManagedPolicyOwner> {
+  const { places, io } = readers(options);
   const { sources, addresses } = await readLocalPolicy(places, io);
   const owner = new ManagedPolicyOwner(places, io, policyOf(sources), options.address);
   await owner.take(sources, addresses);

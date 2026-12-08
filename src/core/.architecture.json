@@ -2251,7 +2251,27 @@
     {
       "from": "helper",
       "to": "policy",
-      "why": "reads its own policy and says it to its home"
+      "why": "reads and follows its own policy before reaching its home, and says its policy to the home"
+    },
+    {
+      "from": "connection",
+      "to": "policy",
+      "why": "keeps the local door open and closes remote listeners and sockets when restricted"
+    },
+    {
+      "from": "devices",
+      "to": "policy",
+      "why": "suspends pairing, discovery and Remote Login on a managed computer"
+    },
+    {
+      "from": "standby",
+      "to": "policy",
+      "why": "refuses standby copies and take-over when remote access is restricted"
+    },
+    {
+      "from": "homeMove",
+      "to": "policy",
+      "why": "refuses moving the first mate when remote access is restricted"
     },
     {
       "from": "dispatcher",

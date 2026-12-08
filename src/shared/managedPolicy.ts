@@ -119,6 +119,10 @@ export type EffectiveOf<T extends PolicyRules> = {
   -readonly [K in keyof T]: EffectiveValueOf<T[K]>;
 };
 
+// i18n-exempt: refusal for command output and the first mate; Settings uses the catalog.
+export const REMOTE_ACCESS_DISABLED =
+  "Your organization turned off remote access on this computer.";
+
 /**
  * Where a source lives: a Mac configuration profile for the whole computer
  * or for this account, the Windows policy key for the computer or this

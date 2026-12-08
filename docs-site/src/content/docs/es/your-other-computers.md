@@ -1,7 +1,7 @@
 ---
 source:
   start:
-    "f7e8a7ed6ca46fe3"
+    "1f791b6a915fd394"
   "#the-computer-where-your-first-mate-lives":
     "4b2f3b5445024d6a"
   "#add-a-computer":
@@ -41,6 +41,8 @@ source:
 title: Tus otras computadoras
 description: Agrega tus otras computadoras para controlar a tu primer oficial desde cualquiera de ellas, dejar que hagan el trabajo de tus proyectos y guardar una copia que pueda tomar el relevo.
 ---
+
+Si tu organización desactiva el acceso remoto en un ordenador administrado, solo su ventana y su línea de comandos pueden acceder al primer oficial y a la tripulación. Los dispositivos enlazados siguen en la lista y pueden volver a conectarse cuando se levante la restricción.
 
 Tu primer oficial vive en una computadora.
 Sus tareas, tarjetas y conversación se quedan ahí.

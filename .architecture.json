@@ -352,7 +352,7 @@
     {
       "from": "core",
       "to": "tailscale helper",
-      "why": "starts built-in Tailscale, forwards incoming streams, dials out and fetches HTTPS certificates"
+      "why": "starts built-in Tailscale, forwards incoming streams, dials out and fetches HTTPS certificates only when policy allows remote access"
     },
     {
       "from": "tailscale helper",

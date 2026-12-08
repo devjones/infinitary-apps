@@ -27,6 +27,7 @@ import {
   PAIRING_LINK_TTL_MS,
   splitDialAddress,
 } from "@shared/devices";
+import { REMOTE_ACCESS_DISABLED } from "@shared/managedPolicy";
 import type {
   PhonePushAnswer,
   PhonePushLetter,
@@ -205,9 +206,11 @@ export class DevicePairing implements PairedDevices {
   /** Addresses windows gave this home (docs/devices.md, "An address a window gave"). */
   private readonly added: PairingAdded;
   private home: KeyIdentity | null = null;
+  private readonly remoteAccessDisabled: () => boolean;
 
   constructor(options: DevicePairingOptions) {
     this.dir = options.dir;
+    this.remoteAccessDisabled = options.remoteAccessDisabled ?? (() => false);
     this.now = options.now ?? Date.now;
     this.schedule = options.schedule ?? defaultSchedule;
     this.repeat = options.repeat ?? ((ms, run) => repeatOn(this.schedule, ms, run));
@@ -338,6 +341,7 @@ export class DevicePairing implements PairedDevices {
     request: DeviceInviteRequest,
     options: { remoteLogin?: string; via?: "ssh"; locality?: Locality; lastsMs?: number } = {},
   ): DeviceInvite {
+    if (this.remoteAccessDisabled()) throw new Error(REMOTE_ACCESS_DISABLED);
     this.refuseWhileUnreadable();
     const only = linkOnly(request);
     if (options.via && (!deviceRunsWork(request.kind) || !options.remoteLogin || request.command))
@@ -569,7 +573,9 @@ export class DevicePairing implements PairedDevices {
   }
 
   pushTargets(): PhonePushTarget[] {
-    return this.unreadable ? [] : this.phonePushRecords.targets(this.entries);
+    return this.remoteAccessDisabled() || this.unreadable
+      ? []
+      : this.phonePushRecords.targets(this.entries);
   }
 
   forgetPush(deviceId: string, grant: string): void {
@@ -578,7 +584,9 @@ export class DevicePairing implements PairedDevices {
 
   /** Each paired phone whose box of letters is read (docs/phone-push.md, "Letters"). */
   letterBoxes(): PhoneLetterBox[] {
-    return this.unreadable ? [] : this.phonePushRecords.letterBoxes(this.entries);
+    return this.remoteAccessDisabled() || this.unreadable
+      ? []
+      : this.phonePushRecords.letterBoxes(this.entries);
   }
 
   noteLetterRead(deviceId: string, at: number): void {
@@ -902,6 +910,8 @@ export class DevicePairing implements PairedDevices {
    * there - still does. A key the list no longer holds is `removed`.
    */
   claim(body: unknown, on: IncomingMessage): PairOutcome {
+    if (this.remoteAccessDisabled())
+      return { ok: false, refused: "unknown", reason: REMOTE_ACCESS_DISABLED };
     const refuse = (refused: PairRefusal): PairOutcome => ({
       ok: false,
       refused,
@@ -1079,7 +1089,7 @@ export class DevicePairing implements PairedDevices {
   // The connection's pairing seam (docs/connection.md).
 
   any(): boolean {
-    if (this.unreadable) return false;
+    if (this.remoteAccessDisabled() || this.unreadable) return false;
     if (this.entries.length > 0) return true;
     if (this.farewells.awaiting()) return true;
     const now = this.now();
@@ -1089,6 +1099,7 @@ export class DevicePairing implements PairedDevices {
 
   /** A phone may use a direct computer link; no code or identity leaves this owner. */
   phoneMayJoin(): boolean {
+    if (this.remoteAccessDisabled()) return false;
     return [...this.links.values()].some(
       (link) => link.kind !== "work" && !link.via && !link.spent && link.expiresAt > this.now(),
     );
@@ -1101,7 +1112,7 @@ export class DevicePairing implements PairedDevices {
 
   /** The device whose key the request's TLS socket showed, or null. */
   admit(request: IncomingMessage): PairedDevice | null {
-    if (this.unreadable) return null;
+    if (this.remoteAccessDisabled() || this.unreadable) return null;
     const devicePin = peerPin(request.socket);
     if (!devicePin) return null;
     const entry = this.entries.find((candidate) => candidate.keyPin === devicePin);

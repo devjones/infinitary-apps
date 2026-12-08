@@ -1,7 +1,7 @@
 ---
 source:
   start:
-    "af6a28a5aeffad70"
+    "335b5731a5818aed"
   "#getting-it":
     "bdcf9aaa5370aeb3"
   "#join-your-computer":
@@ -39,6 +39,8 @@ source:
 title: iPhone e iPad
 description: Baixe o Infinitary para iPhone e iPad na App Store e depois conecte-se ao seu computador para ler cartões e enviar mensagens.
 ---
+
+Se sua organização desativar o acesso remoto no computador do seu imediato, seu iPhone ou iPad vai mostrá-lo como inacessível. Quando a restrição for removida, você poderá se reconectar sem emparelhar novamente.
 
 O Infinitary no iPhone e no iPad mostra o imediato que está no seu computador.
 Seu imediato, as tarefas dele e o trabalho delas ficam no seu computador.

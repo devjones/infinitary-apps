@@ -1,7 +1,5 @@
-import { constants as cryptoConstants } from "node:crypto";
 import type { IncomingMessage, ServerResponse } from "node:http";
-import { createServer, type Server } from "node:https";
-import { Server as NetServer, type Socket } from "node:net";
+import type { Server as NetServer, Socket } from "node:net";
 import type { Duplex } from "node:stream";
 import {
   channelIn,
@@ -63,7 +61,6 @@ import { WebSocket, WebSocketServer } from "ws";
 import type { BrowserViewer } from "../browser/browserViews";
 import { createKeyIdentity } from "../devices/identity";
 import type { CoreActor } from "../dispatcher";
-import { socketPeerAddress } from "../tailscale/callerTag";
 import { listenAddresses, listenOn } from "./addresses";
 import { automationFor } from "./automationCompatibility";
 import {
@@ -102,6 +99,7 @@ import type {
 } from "./connectionTypes";
 import { CONTRACT_CHANGES, changeLists, contractChange, listsChange } from "./contractChanges";
 import * as controlOff from "./controlOff";
+import { bindConnectionListener } from "./deviceListener";
 import { readsFrameParts } from "./frameParts";
 import { heldAsks } from "./heldAsks";
 import { answerApp } from "./homeApp";
@@ -287,7 +285,11 @@ const asksLightBoard = (args: unknown): boolean =>
  * `events` once, so every device sees the same push under the same number.
  */
 export function startConnection(options: ConnectionOptions): HomeConnection {
-  const { dispatch, events, devices } = options;
+  const { dispatch, events, devices, policy } = options;
+  const remoteOff = () => policy?.current().effective.disableRemoteAccess === true;
+  const remoteSockets = new Set<Socket>();
+  const remoteServers = new Set<NetServer>();
+  let remoteEpoch = 0;
   const heartbeatMs = options.heartbeatMs ?? 30_000;
   const removalGraceMs = options.removalGraceMs ?? 1_000;
   const maxBufferedBytes = options.maxBufferedBytes ?? 32 * 1024 * 1024;
@@ -408,7 +410,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
 
   const local = options.localDoor;
   const follow = async () => {
-    const paired = !closed && devices.any();
+    const paired = !closed && !remoteOff() && devices.any();
     // The local door keeps a run going while nothing is paired.
     if (closed || (!paired && !local)) {
       await stop(closed ? CONNECTION_CLOSE.closing : CONNECTION_CLOSE.unpaired);
@@ -455,6 +457,20 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
   // (docs/devices.md, "Remove"); listening follows on the chain.
   const unsubscribe = devices.subscribe(() => {
     controlOff.cutWhatTheListRefuses(run?.clients ?? [], devices, cut);
+    void reconcile();
+  });
+  const stopPolicy = policy?.subscribe((current) => {
+    if (current.effective.disableRemoteAccess) {
+      remoteEpoch++;
+      for (const server of remoteServers) server.close();
+      for (const socket of remoteSockets) socket.destroy();
+      for (const client of run?.clients ?? []) {
+        if (!client.local) {
+          client.closing = true;
+          client.ws.terminate();
+        }
+      }
+    }
     void reconcile();
   });
   void reconcile();
@@ -1158,7 +1174,8 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
     ) => {
       socket.on("error", () => {});
       // A browser always sends an Origin; no web page reaches the home.
-      if (request.headers.origin !== undefined) return refuse(socket, "403 Forbidden");
+      if (request.headers.origin !== undefined || (!door && remoteOff()))
+        return refuse(socket, "403 Forbidden");
       if (new URL(request.url ?? "/", "http://home").pathname !== CONNECTION_PATH)
         return refuse(socket, "404 Not Found");
       if (door) {
@@ -1174,7 +1191,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
       } catch {
         device = null;
       }
-      if (!device || run?.clients !== clients || !devices.holds(device.id))
+      if (remoteOff() || !device || run?.clients !== clients || !devices.holds(device.id))
         return refuse(socket, "401 Unauthorized");
       const admitted = device;
       sockets.handleUpgrade(request, socket, head, (ws) =>
@@ -1206,42 +1223,20 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
       options.command?.(request, response);
     };
 
-    // TLS 1.3 only, with the key it is given - the home's own for devices,
-    // the door's own for the local door - on every address including
-    // loopback: a device checks the key before it sends anything, and
-    // shows its own, which pairing reads. No session is resumed, so every
-    // connection shows both keys again.
-    const tlsWith = (identity: { key: string; cert: string }) => ({
-      key: identity.key,
-      cert: identity.cert,
-      requestCert: true,
-      rejectUnauthorized: false,
-      secureOptions: cryptoConstants.SSL_OP_NO_TICKET,
-      minVersion: "TLSv1.3" as const,
-      handshakeTimeout: 10_000,
-      headersTimeout: 10_000,
-      requestTimeout: 10_000,
-      // Checked once a second only while a connection waits on its request (`checkWhileWaiting`).
-      connectionsCheckingInterval: REQUEST_CHECKS_IDLE_MS,
-    });
-    const bind = async (
+    const bind = (
       host: string,
       at: number,
       door: { open: OpenLocalDoor | null } | null,
       identity: { key: string; cert: string },
-    ): Promise<{ server: NetServer; port: number }> => {
-      // Connections the front handed on whose handshake has not finished, by
-      // address and port: a TLS socket whose handshake failed no longer
-      // knows its address, so the front, which read it first, says it.
-      const handshaking = new Set<string>();
-      // A reset's old key is shown to an address that asks for it
-      // (`identityFor`, docs/reset.md, "Computers out of reach"): TLS picks
-      // its key before the device says anything that names the key it
-      // expects, so the choice is made on the bare socket, by its address,
-      // and the socket is handed to the TLS listener that shows that key.
-      const choosing = !door && devices.identityFor;
-      const serve = (shown: { key: string; cert: string }) => {
-        const made = createServer(tlsWith(shown), (request, response) => {
+    ) =>
+      bindConnectionListener({
+        host,
+        at,
+        identity,
+        devices: door ? undefined : devices,
+        remoteOff,
+        ...(door ? {} : { remoteServers, remoteSockets }),
+        request: (request, response) => {
           const path = new URL(request.url ?? "/", "https://home").pathname;
           if (door && path === COMMAND_PATH && options.command) command(request, response, door);
           else if (!door && path === PAIR_PATH) void pair(request, response);
@@ -1249,51 +1244,9 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
           else if (!door && path === FETCH_SOURCE_PATH) void fetchSource(request, response);
           else
             response.writeHead(path === CONNECTION_PATH ? 426 : 404, { Connection: "close" }).end();
-        });
-        made.on("upgrade", (request, socket, head) => void upgrade(request, socket, head, door));
-        checkWhileWaiting(made, 1_000);
-        if (!door && (devices.noticed || devices.abandoned))
-          made.on("secureConnection", (socket) => {
-            handshaking.delete(`${socketPeerAddress(socket)}|${socket.remotePort}`);
-            devices.noticed?.(socket, shown.cert);
-          });
-        // Node starts a server's header and request timers only when it
-        // listens, and one behind the front never does.
-        if (choosing) made.emit("listening");
-        return made;
-      };
-      const tls = serve(identity);
-      const shownBy = new Map<string, Server>([[identity.cert, tls]]);
-      const server: NetServer = choosing
-        ? new KeyFront(shownBy, (socket) => {
-            const address = socketPeerAddress(socket);
-            const other = devices.identityFor?.(address);
-            const shown = other ?? identity;
-            let listener = shownBy.get(shown.cert);
-            if (!listener) {
-              listener = serve(shown);
-              shownBy.set(shown.cert, listener);
-            }
-            if (devices.abandoned) {
-              const at = `${address}|${socket.remotePort}`;
-              handshaking.add(at);
-              socket.once("close", () => {
-                if (handshaking.delete(at)) devices.abandoned?.(address, shown.cert);
-              });
-            }
-            listener.emit("connection", socket);
-          })
-        : tls;
-      await new Promise<void>((resolve, reject) => {
-        server.once("error", reject);
-        server.listen({ host, port: at }, () => {
-          server.off("error", reject);
-          resolve();
-        });
+        },
+        upgrade: (request, socket, head) => void upgrade(request, socket, head, door),
       });
-      const where = server.address();
-      return { server, port: where && typeof where === "object" ? where.port : at };
-    };
 
     // The local door: a loopback port the system chooses, so two accounts
     // on one computer each open their own, and its three files.
@@ -1358,12 +1311,19 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
         const servers: NetServer[] = [];
         const bound: string[] = [];
         let port = options.port ?? CONNECTION_PORT;
+        const epoch = remoteEpoch;
         try {
           // Read again at each listen: the key `identityTag` names may have changed.
           homeIdentity = null;
           for (const address of want.addresses) {
+            if (remoteOff() || epoch !== remoteEpoch) break;
             const made = await bind(address, port, null, ownIdentity());
             servers.push(made.server);
+            if (remoteOff() || epoch !== remoteEpoch) {
+              for (const server of servers) server.close();
+              started.chosen = "";
+              return;
+            }
             port = made.port;
             bound.push(`${address.includes(":") ? `[${address}]` : address}:${port}`);
           }
@@ -1619,7 +1579,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
     settled: () => tail,
     acceptSocket: (socket: Socket) => {
       const target = run?.servers[0];
-      if (!target || !devices.any()) {
+      if (remoteOff() || !target || !devices.any()) {
         socket.destroy();
         return false;
       }
@@ -1629,26 +1589,8 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
     close: async () => {
       closed = true;
       unsubscribe();
+      stopPolicy?.();
       await reconcile();
     },
   };
-}
-
-/**
- * The listener that picks which key a connection is shown and hands it to the
- * TLS listener showing that key (`identityFor`); those never listen
- * themselves, so closing it closes them too.
- */
-class KeyFront extends NetServer {
-  constructor(
-    private readonly shownBy: ReadonlyMap<string, Server>,
-    handOn: (socket: Socket) => void,
-  ) {
-    super(handOn);
-  }
-
-  override close(callback?: (error?: Error) => void): this {
-    for (const listener of this.shownBy.values()) listener.close();
-    return super.close(callback);
-  }
 }

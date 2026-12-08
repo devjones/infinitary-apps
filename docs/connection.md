@@ -9,6 +9,9 @@ The window on the home is one of them, through the local door below (`docs/view.
 The envelope around the contract's own requests and pushes is `src/shared/connection.ts`, which every client parses; both are published as JSON Schema in `docs/contract.json` with the version rule (`docs/contract.md`).
 How a device pairs, and the keys both sides prove themselves with, is `docs/devices.md`.
 
+When the administrator sets `disableRemoteAccess`, only the local door listens.
+The connection closes existing device sockets, unbinds every device address, and refuses forwarded sockets, including Tailscale, without touching the local door.
+
 ## When and where it listens
 
 - **For devices, only while something is paired, a link is open, or a reset's computer out of reach has yet to hear it was removed.**

@@ -1,7 +1,7 @@
 ---
 source:
   start:
-    "af6a28a5aeffad70"
+    "335b5731a5818aed"
   "#getting-it":
     "bdcf9aaa5370aeb3"
   "#join-your-computer":
@@ -39,6 +39,8 @@ source:
 title: iPhone と iPad
 description: iPhone と iPad 版 Infinitary を App Store で入手し、コンピューターに接続して、カードを読んだりメッセージを送ったりできます。
 ---
+
+組織が一等航海士のコンピュータでリモートアクセスを無効にすると、iPhoneやiPadではそのコンピュータに接続できないと表示されます。制限が解除されると、ペアリングし直さずに再接続できます。
 
 iPhone と iPad 版の Infinitary には、コンピューターにいる一等航海士が表示されます。
 一等航海士、そのタスク、タスクの作業はコンピューターに残ります。

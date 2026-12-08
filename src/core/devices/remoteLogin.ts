@@ -5,6 +5,7 @@ import { type DeviceChip, type DeviceView, deviceLabel, KEY_TEXT_PATTERN } from 
 import type { FmEvent } from "@shared/events";
 import type { HomeAtAnswer, HomeAtOptions } from "@shared/homeAt";
 import type { JoinAtOptions, LinkAtAnswer } from "@shared/joinByAddress";
+import { REMOTE_ACCESS_DISABLED } from "@shared/managedPolicy";
 import {
   LINUX_INSTALLERS,
   type LinuxInstaller,
@@ -121,6 +122,7 @@ import { PACKAGE_SETUP, type SudoRight, ubuntuPackageRelease } from "./ubuntuPac
 export type DeviceSetupEvent = Extract<FmEvent, { type: "device_setup" }>;
 
 export type RemoteLoginOptions = {
+  remoteAccessDisabled?: () => boolean;
   pairing: DevicePairing;
   ssh: SshProgram;
   /** This app's flavor, which names the data folder its copy keeps on the other Mac. */
@@ -296,6 +298,7 @@ export class RemoteLogin {
     text: string,
     options: Partial<RemoteLoginAddOptions> = {},
   ): Promise<RemoteLoginAddAnswer> {
+    if (this.options.remoteAccessDisabled?.()) throw new Error(REMOTE_ACCESS_DISABLED);
     const address = parseRemoteLoginAddress(text);
     if (!address)
       throw new Error(
@@ -424,6 +427,7 @@ export class RemoteLogin {
    * join dials first; a link this app made for itself is refused.
    */
   async linkAt(text: string, options: JoinAtOptions = {}): Promise<LinkAtAnswer> {
+    if (this.options.remoteAccessDisabled?.()) throw new Error(REMOTE_ACCESS_DISABLED);
     const address = parseRemoteLoginAddress(text);
     if (!address) return { refused: "not-an-address" };
     return this.once(address, address, () =>
@@ -436,7 +440,8 @@ export class RemoteLogin {
    * screen's Another computer (`homeAt`, ./homeAt.ts): one step each call,
    * as Join by its address asks, the first five of seven.
    */
-  homeAt(text: string, options: HomeAtOptions = {}): Promise<HomeAtAnswer> {
+  async homeAt(text: string, options: HomeAtOptions = {}): Promise<HomeAtAnswer> {
+    if (this.options.remoteAccessDisabled?.()) throw new Error(REMOTE_ACCESS_DISABLED);
     return homeAt(this.homeReach(), text, options);
   }
 
@@ -493,6 +498,7 @@ export class RemoteLogin {
     deviceId: string,
     options: RemoteLoginUpdateOptions & BeforeUpdateSteps = {},
   ): Promise<DeviceView | RemoteLoginPasswordQuestion | RemoteLoginConfirmQuestion> {
+    if (this.options.remoteAccessDisabled?.()) throw new Error(REMOTE_ACCESS_DISABLED);
     const device = this.device(deviceId);
     const oneTime = !device.remoteLogin && options.address !== undefined;
     const address = device.remoteLogin ?? parseRemoteLoginAddress(options.address ?? "");

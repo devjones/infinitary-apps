@@ -1,7 +1,7 @@
 ---
 source:
   start:
-    "af6a28a5aeffad70"
+    "335b5731a5818aed"
   "#getting-it":
     "bdcf9aaa5370aeb3"
   "#join-your-computer":
@@ -39,6 +39,8 @@ source:
 title: iPhone und iPad
 description: Hol dir Infinitary für iPhone und iPad im App Store und verbinde dich dann mit deinem Computer, um Karten zu lesen und Nachrichten zu senden.
 ---
+
+Wenn Ihre Organisation den Fernzugriff auf dem Computer Ihres Ersten Offiziers deaktiviert, zeigt Ihr iPhone oder iPad ihn als nicht erreichbar an. Nach Aufhebung der Richtlinie können Sie sich ohne erneute Kopplung verbinden.
 
 Infinitary auf iPhone und iPad zeigt den ersten Offizier auf deinem Computer.
 Dein erster Offizier, seine Aufgaben und deren Arbeit bleiben auf deinem Computer.

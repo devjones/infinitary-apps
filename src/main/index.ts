@@ -180,8 +180,14 @@ if (word) {
 } else if (link) {
   // Asked and answered before readiness, which waits for this module: no
   // screen, Dock icon, lock or core. The running app's door makes the link.
-  if (hostPlatform() === "darwin") (await import("electron")).app.setActivationPolicy("prohibited");
-  const result = await runLinkCommand(link, await commandDataDir());
+  const { app } = await import("electron");
+  if (hostPlatform() === "darwin") app.setActivationPolicy("prohibited");
+  const { readManagedPolicy } = await import("../core/policy/managedPolicy");
+  const { readStandIns } = await import("../core/standIns");
+  const result = await runLinkCommand(link, await commandDataDir(), undefined, async () => {
+    const policy = await readManagedPolicy({ standIns: readStandIns(app.isPackaged, process.env) });
+    return policy.effective.disableRemoteAccess;
+  });
   if (result.out) await new Promise((done) => process.stdout.write(result.out, done));
   if (result.error) await new Promise((done) => process.stderr.write(result.error, done));
   process.exit(result.code);

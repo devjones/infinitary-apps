@@ -3,6 +3,8 @@ title: Your other computers
 description: Add your other computers so you can control your first mate from any of them, let them run your projects' work, and keep a copy that can take over.
 ---
 
+If your organization turns off remote access on a managed computer, only its own window and command line can reach its first mate and crew. Paired devices stay listed and can reconnect when the policy lifts.
+
 Your first mate lives on one computer.
 Its tasks, cards and conversation stay there.
 From any computer you add, you can control your first mate, and any computer you add can run a project's work.

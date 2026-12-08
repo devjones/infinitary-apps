@@ -87,6 +87,7 @@ import {
 } from "./devicesState";
 import type { DevicePanelMake } from "./devicesWords";
 import { SECTION_GAP, SectionLabel, SettingError } from "./settingRows";
+import { useManagedPolicy } from "./useManagedPolicy";
 
 /**
  * Settings -> Devices (design skill components/devices/DevicesTab and
@@ -158,9 +159,11 @@ const SCROLL_KEYS = new Set(["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home
  * to a view says so in their place.
  */
 export function DevicesTab() {
+  const remoteOff = useManagedPolicy()?.effective.disableRemoteAccess === true;
   const thisMac = useShellStore((s) => s.thisMac);
   // Several first mates kept: Your first mates leads, with Leave on the shown row.
   const several = useShellStore((s) => switches(s.firstMates));
+  if (remoteOff) return <HomeDevicesTab remoteOff />;
   if (!isView(thisMac))
     return (
       <>
@@ -208,7 +211,7 @@ function canEditAddress(device: DeviceView): boolean {
   return Boolean(device.remoteLogin || device.heldOnLocalNetwork);
 }
 
-function HomeDevicesTab() {
+function HomeDevicesTab({ remoteOff = false }: { remoteOff?: boolean }) {
   const thisMac = useShellStore((s) => s.thisMac);
   const fromView = isView(thisMac);
   const [joinedUbuntuUpdate, setJoinedUbuntuUpdate] = useState(false);
@@ -1080,6 +1083,7 @@ function HomeDevicesTab() {
 
   return (
     <DevicesTabView
+      remoteOff={remoteOff}
       selection={selected}
       onSelect={setSelected}
       devices={devices}
@@ -1306,6 +1310,7 @@ function thisFacts(fromAView: boolean, names: OwnComputerNames | null): string {
 
 export function DevicesTabView(
   given: DevicesTabViewProps & {
+    remoteOff?: boolean;
     selection?: string | null;
     onSelect?: (id: string | null) => void;
   },
@@ -1433,6 +1438,33 @@ export function DevicesTabView(
       onReady: () => ask(setStandbyAsking)(device.id),
     };
   };
+  if (given.remoteOff)
+    return (
+      <div data-devices="" ref={reveal.tab}>
+        <SectionLabel>{m.settingsDevicesLabel()}</SectionLabel>
+        <div className="fm-devices-say" data-devices-remote-policy="" role="status">
+          {m.settingsPolicyHeading()} · {m.settingsPolicyRemote()}: {m.settingsPolicyRemoteOff()}
+        </div>
+        <div className="fm-devices-box" data-devices-list="">
+          <div className="fm-devices-row" data-device-row={THIS_ROW}>
+            <span className="fm-devices-dot" data-tone="ok" />
+            <span className="fm-devices-text">
+              <span className="fm-devices-name">{home}</span>
+              <span className="fm-devices-detail">{thisFacts(false, ownNames)}</span>
+            </span>
+          </div>
+          {devices.map((device) => (
+            <div className="fm-devices-row" data-device-row={device.id} key={device.id}>
+              <span className="fm-devices-dot" />
+              <span className="fm-devices-text">
+                <span className="fm-devices-name">{deviceLabel(device)}</span>
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+
   const homeFirstMate: FirstMateSwitches | undefined = fromAView
     ? undefined
     : {

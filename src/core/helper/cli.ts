@@ -6,6 +6,7 @@ import type { BuildIdentity } from "@shared/buildIdentity";
 import { runLabelOf } from "@shared/codeNames";
 import { settingFrom } from "@shared/envSettings";
 import { PROTOCOL_VERSION } from "@shared/ipc";
+import { REMOTE_ACCESS_DISABLED } from "@shared/managedPolicy";
 import { CLAUDE_PROVIDER_ID } from "@shared/providers";
 import { type WorkOutcome, workOutcomeLine } from "@shared/remoteLogin";
 import {
@@ -24,7 +25,7 @@ import { homeFinder } from "../devices/findHome";
 import { shellWord } from "../devices/shellWord";
 import type { HostCapabilities, HostChildSpawner, HostTaskBrowser } from "../host";
 import { hostPlatform } from "../platform";
-import { keepsStableNow } from "../policy/managedPolicy";
+import { keepsStableNow, readManagedPolicy } from "../policy/managedPolicy";
 import { POLICY_ADDRESS_FOLDER, policyUserAgent } from "../policy/policyAddress";
 import type { StandbyLockHost } from "../standby/lock";
 import { readStandIns } from "../standIns";
@@ -311,6 +312,18 @@ export async function runCli(args: readonly string[], context: CliContext): Prom
     io.say(helperWords.notJoined);
     return 1;
   }
+  if (command === "join" || command === "run") {
+    const policy = await readManagedPolicy({
+      env: context.env,
+      standIns: readStandIns(place.packaged, context.env),
+    });
+    if (policy.effective.disableRemoteAccess) {
+      if (rest.includes("--from-home"))
+        return answerHome({ firstmate: "refused", reason: REMOTE_ACCESS_DISABLED });
+      io.say([REMOTE_ACCESS_DISABLED]);
+      return 1;
+    }
+  }
   switch (command) {
     case "--version":
     case "version":
@@ -541,9 +554,6 @@ export async function runCli(args: readonly string[], context: CliContext): Prom
         isEnabled: () => isTailscaleEnabledInDir(dirname(dataDir)),
         preferExistingProxy: true,
       });
-      // Start this computer's built-in Tailscale device at launch when enabled;
-      // single-owner locking yields automatically when the app window is open.
-      workTailscale.startIfEnabled();
       const { serviceManager } = context;
       const started = startHelper({
         dataDir,

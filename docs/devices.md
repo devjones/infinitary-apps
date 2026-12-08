@@ -1,5 +1,9 @@
 # Devices and pairing
 
+When the administrator sets `disableRemoteAccess`, Settings → Devices names the restriction.
+Paired devices stay listed but cannot connect until the restriction lifts.
+The computer refuses pairing links, claims, new admissions, discovery, Remote Login and private-network connections in either direction.
+
 ## Who has it
 
 Every build offers multi-machine support, stable, alpha and development alike.

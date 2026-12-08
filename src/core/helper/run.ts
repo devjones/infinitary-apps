@@ -317,7 +317,7 @@ export type StartHelperOptions = {
    * the command passes this computer's own Bonjour, or a development run's
    * dns-sd stand-in (`homeFinder`); none when left out.
    */
-  findHome?: () => Promise<readonly string[]>;
+  findHome?: (signal?: AbortSignal) => Promise<readonly string[]>;
   /** Dials a Tailscale target through this computer's built-in Tailscale device when saved addresses fail. */
   dialTailscale?: (target: string, timeoutMs: number) => Promise<Socket>;
   /** This computer's built-in Tailscale controller, answered remotely when the home toggles or signs it out. */
@@ -576,6 +576,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
       userAgent: policyUserAgent(options.appVersion),
     },
   });
+  let remoteSignal: AbortSignal | undefined;
   let policyReport: ReturnType<typeof reportPolicy> | undefined;
   // This computer's own errors and heartbeat go to its own administrator's
   // managed Claude Code setup once its policy is read, while the home sends
@@ -790,7 +791,6 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     listens: () => peers.listens(),
     onCopy: (what) => peers.copyChanged(what),
   });
-  peers.start();
   const standbyLock = new StandbyLockKeeper(options.standbyLock, log);
   let takeOver: TakeOverHere | undefined;
   // A move's reach check listens with the key this computer joined with, whose pin the home keeps.
@@ -933,6 +933,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     moveReach.close();
     loadLine.dispose();
     peers.stop();
+    void options.tailscale?.close(remoteSignal?.aborted);
     downloading?.abort();
     stopUpdating.abort();
     // Every conversation lets go and writes what it holds, and a download or
@@ -1274,7 +1275,8 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
           {
             ...homeDialOptions(dataDir, grant, options.now),
             reached,
-            ...(findHome && routesFor(grant) ? { find: findHome } : {}),
+            ...(remoteSignal ? { signal: remoteSignal } : {}),
+            ...(findHome && routesFor(grant) ? { find: () => findHome(remoteSignal) } : {}),
             ...(options.dialTailscale && routesFor(grant)
               ? { dialTailscale: options.dialTailscale }
               : {}),
@@ -1392,6 +1394,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
           return options.tailscale.status();
         }
         if (channel === "inf:tailscale:set") {
+          remoteSignal?.throwIfAborted();
           const [{ enabled }] = tailscaleOrders[channel].request.parse(args);
           return options.tailscale.setEnabled(enabled);
         }
@@ -1534,10 +1537,20 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     log,
     ...(options.now ? { now: options.now } : {}),
   });
-  takeOver.start();
   void Promise.all([checkingRollback, policyOwner]).then(
     ([, owner]) => {
       if (stopped) return;
+      const followAccess = () => {
+        if (!owner.current().effective.disableRemoteAccess) return false;
+        void end("stopped");
+        return true;
+      };
+      owner.subscribe(followAccess);
+      if (followAccess()) return;
+      remoteSignal = owner.remoteAccessSignal();
+      peers.start();
+      takeOver?.start();
+      void options.tailscale?.startIfEnabled();
       heldPolicy = owner.current();
       owner.subscribe((policy) => {
         heldPolicy = policy;

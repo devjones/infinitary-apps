@@ -49,8 +49,12 @@ export class ShellTailscale {
     return dialTailscale ? { dialTailscale } : {};
   }
 
-  claimLink(text: string, device: Parameters<typeof claimLink>[1]): ReturnType<typeof claimLink> {
-    return claimLink(text, device, this.claimDialOption());
+  claimLink(
+    text: string,
+    device: Parameters<typeof claimLink>[1],
+    signal?: AbortSignal,
+  ): ReturnType<typeof claimLink> {
+    return claimLink(text, device, { ...this.claimDialOption(), ...(signal ? { signal } : {}) });
   }
 
   viewOptions(): Pick<ViewBackendOptions, "dialTailscale" | "localTailscale"> {
@@ -73,9 +77,9 @@ export class ShellTailscale {
     void dialer.startIfEnabled().catch(() => {});
   }
 
-  async stopView(): Promise<void> {
+  async stopView(immediately = false): Promise<void> {
     this.unsub?.();
     this.unsub = null;
-    await this.source.dialTailscale?.close();
+    await this.source.dialTailscale?.close(immediately);
   }
 }

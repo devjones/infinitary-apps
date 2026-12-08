@@ -4,6 +4,9 @@ How the app controls the first mate on another Mac: it joins with a link pasted 
 That Mac serves it over the connection (`docs/connection.md`) as a paired Mac's view (`docs/devices.md`); a Mac it joins as also runs that Mac's work (below, "A Mac that runs work").
 How it looks and reads is the design skill's `components/devices/JoinAnotherMac` and `RemoteControl`.
 
+When the administrator sets `disableRemoteAccess`, this computer cannot become a view or connect to another first mate.
+Turning it on closes a remote view already connected; this computer’s own window remains available.
+
 ## What this app is
 
 `Shell` (`src/main/shell.ts`) is the one place the main process asks what this app is, and it is one of two things:

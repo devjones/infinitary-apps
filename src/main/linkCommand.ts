@@ -8,6 +8,7 @@ import { CONNECTION_PORT } from "@shared/connection";
 import { COMPUTER } from "@shared/deviceNames";
 import { firewallWords, type HomeFirewall, LINK_SAY, phoneRouteWords } from "@shared/devices";
 import * as m from "@shared/i18n/messages.generated";
+import { REMOTE_ACCESS_DISABLED } from "@shared/managedPolicy";
 import { PHONE_CODE_QUIET, phoneCodeModules } from "@shared/phoneCode";
 import {
   LINK_COMMAND_PATH,
@@ -262,10 +263,13 @@ export async function runLinkCommand(
   words: readonly string[],
   dataDir: string,
   firewall: () => Promise<HomeFirewall | null> = ownFirewall,
+  remoteAccessDisabled?: () => Promise<boolean>,
 ): Promise<LinkOutput> {
   const asked = linkAsked(words);
   if (!asked) return { code: 2, out: "", error: `${LINK_WORDS.usage.join("\n")}\n` };
-  const answer = await askForLink(dataDir, asked.for);
+  const answer: LinkAnswer = (await remoteAccessDisabled?.())
+    ? { kind: "refused", reason: REMOTE_ACCESS_DISABLED }
+    : await askForLink(dataDir, asked.for);
   // The JSON is for a program, which reads the link alone.
   const keepsOut =
     answer.kind === "link" && !asked.json ? await firewall().catch(() => null) : null;

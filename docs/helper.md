@@ -4,6 +4,9 @@ How the app runs a home's work on another computer - a Mac or a Linux computer -
 It is the app itself, started in a mode of its own; it joins the home as a Mac (`mac`, which may also control the home from Infinitary opened there), or as another user on the home's own Mac, which only runs work (`work`, `docs/devices.md`), and dials it over the connection as its work (`docs/connection.md`).
 Its words in Terminal are the design skill's `components/devices/AddAMac`; a person never reads the word helper, which the code uses for this part.
 
+When the administrator sets `disableRemoteAccess`, this computer refuses `work join` and `work run` before contacting another computer.
+A live policy change stops a connected helper and its standby peers without removing enrollment.
+
 ## What it is
 
 - **The app's own executable, started as `<app> work <command> ...`.**

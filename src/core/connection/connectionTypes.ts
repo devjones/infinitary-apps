@@ -10,6 +10,7 @@ import type { SystemPackageKind } from "@shared/workUpdate";
 import type { FarBuild } from "../devices/farBuilds";
 import type { CoreDispatch } from "../dispatcher";
 import type { CoreEventBus } from "../events";
+import type { ManagedPolicyOwner } from "../policy/managedPolicy";
 import type { PhoneCatchUp } from "./catchUpLog";
 import type { LiveToViewArgs } from "./heldAsks";
 import type { HomeSource } from "./homeSource";
@@ -182,6 +183,7 @@ export type ConnectionOptions = {
   dispatch: CoreDispatch;
   events: CoreEventBus;
   devices: PairedDevices;
+  policy?: Pick<ManagedPolicyOwner, "current" | "subscribe">;
   /**
    * The private addresses of this Mac to listen on beside loopback, or
    * where to read them each time listening is reconciled. One address is
