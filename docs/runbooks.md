@@ -29,8 +29,10 @@ The dispatcher owns the attributed feed line, named from the manifest rather tha
 The manifest may declare a replacement; enabling it turns the named runbook off in the same saved update.
 Adding a runbook from elsewhere uses the existing installer; personal copies use the same guidance reader and switches.
 
-Enabled first-mate sections go through the appended-instructions door at each idle boundary, with `instructions_sha` over the exact joined text.
-They are joined in list order - the shared `BUILTIN_RUNBOOK_ORDER` (Common workflows, Delivery judgment, Testing rules, Rigor levels, Commit and PR naming, Programs, Casual projects, Lessons, Batched pull requests, Pull request comments, Outside work items, Heartbeat, Computer cleanup, Moving secrets in, Moving from kunchenguid/firstmate, Feedback, Advanced architecture, Formal verification), then added and personal ones - so a section names the runbook that holds a rule it relies on, never a place above or below it.
+Enabled first-mate sections are guides the first mate reads when their moment comes, never text every request carries (`Runbooks.firstmate`, INF-10098).
+What goes through the appended-instructions door at each idle boundary, with `instructions_sha` over its exact text, is the guide index: one line per enabled runbook with a first-mate section, naming it by its id and name and saying its moment, the manifest's `firstmateWhen`, or its description when it has none.
+The first mate reads a guide whole with `app_state`'s named read `firstmate.guide` by the runbook's id or name (`Runbooks.firstmateGuide`), as it reads its own guides (`docs/orchestrator-contract.md`, "Guides read when their moment comes"); an off runbook's guide is refused, naming the guides that are on.
+The index lists them in list order - the shared `BUILTIN_RUNBOOK_ORDER` (Common workflows, Delivery judgment, Testing rules, Rigor levels, Commit and PR naming, Programs, Casual projects, Lessons, Batched pull requests, Pull request comments, Outside work items, Heartbeat, Computer cleanup, Moving secrets in, Moving from kunchenguid/firstmate, Feedback, Advanced architecture, Formal verification), then added and personal ones - and a guide names the runbook that holds a rule it relies on, never a place above or below it.
 Runbooks are outside the first mate's hard fixed-context budget; the model's physical context window still applies.
 A switch affects the first mate's next idle boundary and newly opened crew conversations, not a prompt already running.
 No procedure is refused for exceeding the core budget.

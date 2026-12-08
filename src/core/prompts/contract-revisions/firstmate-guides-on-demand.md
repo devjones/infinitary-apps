@@ -1,0 +1,18 @@
+# Situational first mate guides load on demand
+
+INF-10098, part of INF-10069's approved plan: every first mate request carried passages only some turns need, every on runbook's first-mate guide among them, so the fixed part a model reads before the first word of conversation was larger than the rules every turn needs.
+
+What the first mate is now told:
+
+- The core keeps every rule a turn always needs, and a GUIDES line names each of its own guides and the moment it is read: plans (a choice, Start or build words on a plan or answer card, or authorized work to file or start), escalation and follow-ups (as the core's escalation and follow-ups lines say), and tradeoffs (before a question whose options differ under two or more whole-product qualities).
+- A guide is read whole with `app_state` read `firstmate.guide` and its name, and read again after a summary of the conversation. The read's `about` says the same.
+- After the instructions, the runbook text is an index: one line per on runbook with a first-mate guide, its id, name and the moment it is read (`firstmateWhen` in the runbook's manifest, else its description). The same read answers a runbook's guide whole by its id or name.
+- The plans guide holds HANDOFF's planning and start passages; the tradeoffs guide holds the tradeoff-table rule of the card authoring text, which crewmates still read in their own card rules; the escalation and follow-ups guides hold the core's escalation and filing triage passages. Each moved word for word.
+- The answer-closed wake and the create and start refusal say to follow HANDOFF and the plans guide.
+- A complete context says once how a later one reads; a later context's delivery is the one word `changes`.
+
+The rule's homes: each guide's moment is said once, in the core's GUIDES line or the runbook index; the read's mechanics are said once, in the GUIDES line.
+No typed tool is added.
+
+The fixed part the budget measures (core and tools, no runbooks) falls from 22,298 tokens to 20,560, and every on runbook's guide, about 5,000 tokens with the default runbooks on, leaves every request for an index of about 300.
+The first mate's budget falls from 29,658 to 20,796, its derived 19,772 raised by 1,024, so the smallest local window promises a 32,452-token conversation.

@@ -10,8 +10,8 @@ import { LOCAL_CONTEXT_RESERVE } from "../../src/core/pi/ollamaStream";
  *
  * Each budget is derived from the smallest local window; only the captain
  * raises one, when a trim finds that what every task needs no longer fits.
- * The captain raised the first mate's by half when the first trim under
- * "How a trim works" found its always-needed rules over the budget, and a
+ * The first mate's raise is 1,024 tokens, what remained over the derived
+ * budget once its situational guides moved behind a read, and a
  * crewmate's by 4,096 tokens when the trim after the per-task notes were
  * counted stopped at moves of conditional text the captain did not pick.
  * INF-2930's plan, which the captain approved ("fail only if we exceed budget
@@ -42,8 +42,8 @@ export const CREWMATE_BUDGET = CREWMATE_DERIVED_BUDGET + 4_096;
  */
 const FIRSTMATE_DERIVED_BUDGET = WINDOW_AFTER_RESERVE - (10 * 2_938 + 4_096);
 
-/** The captain's raise of the first mate's budget, by half. */
-export const FIRSTMATE_BUDGET = Math.floor(FIRSTMATE_DERIVED_BUDGET * 1.5);
+/** The first mate's raise over its derived budget, by 1,024 tokens, to 20,796. */
+export const FIRSTMATE_BUDGET = FIRSTMATE_DERIVED_BUDGET + 1_024;
 
 /** The conversation the smallest local window still promises the first mate. */
 export const FIRSTMATE_PROMISED_CONVERSATION = WINDOW_AFTER_RESERVE - FIRSTMATE_BUDGET;

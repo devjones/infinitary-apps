@@ -6,7 +6,7 @@ The captain-approved design is task `fm3000-opinionated-workflows-s1` (the repor
 ## The decision
 
 Sequences are guidance, not a runner.
-The first mate reads them from the built-in Common workflows runbook, served through the appended-instructions door when its switch is on (`docs/runbooks.md`).
+The first mate reads them from the built-in Common workflows runbook's guide (`sequences`) when its switch is on, through `firstmate.guide` before it plans, starts or files project work; its line in the guide index goes through the appended-instructions door (`docs/runbooks.md`).
 It opens an ask that takes more than one step as a parent task with each step a child, spawns each step when its turn comes, and bends the plan on the captain's words; an ask that takes one step is one `spawn_crewmate` with no parent (contract v4.19).
 The parent stays on request, so no crewmate starts on it; the first mate talks to each step's crewmate directly.
 Every hand-off is a decision the first mate makes on a wake it already receives.
