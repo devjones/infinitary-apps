@@ -16,6 +16,7 @@ import { writePrivate } from "../devices/identity";
 import { shellWord } from "../devices/shellWord";
 import { hostEnv } from "../hostEnv";
 import type { BackgroundContext, Service } from "./background";
+import { workerMaintenanceActive, workerRecoveryPending } from "./workerMaintenance";
 
 /**
  * A copy that does not start (docs/helper.md, "A copy that does not start").
@@ -65,9 +66,15 @@ export function trialPathOf(dataDir: string): string {
   return trialPath(dataDir);
 }
 
-export function trialInProgress(dataDir: string): boolean {
+export function trialInProgress(dataDir: string, holdsMaintenance = false): boolean {
   const path = trialPath(dataDir);
-  return existsSync(path) || existsSync(`${path}.going`) || existsSync(`${path}.ending`);
+  return (
+    workerRecoveryPending(dataDir) ||
+    (!holdsMaintenance && workerMaintenanceActive(dataDir)) ||
+    existsSync(path) ||
+    existsSync(`${path}.going`) ||
+    existsSync(`${path}.ending`)
+  );
 }
 
 function trialPath(dataDir: string): string {
@@ -91,8 +98,9 @@ export function beginTrial(
   app: string,
   previous = previousOf(app),
   packageInstaller?: number,
+  holdsMaintenance = false,
 ): void {
-  if (trialInProgress(dataDir)) throw new Error("An update is already on trial.");
+  if (trialInProgress(dataDir, holdsMaintenance)) throw new Error("An update is already on trial.");
   const trial: Trial = { version: 1, id: randomUUID(), app, previous, packageInstaller };
   const path = trialPath(dataDir);
   const claim = claimPath(path, trial);
@@ -202,6 +210,7 @@ export function recoverPackageTrial(
 }
 
 export function endTrial(dataDir: string): boolean {
+  if (workerMaintenanceActive(dataDir) || workerRecoveryPending(dataDir)) return false;
   if (takeTrial(dataDir, discardBackup) !== "ended") return false;
   forgetWentBack(dataDir);
   return true;

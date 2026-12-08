@@ -34,9 +34,9 @@ import { DevicePairing } from "../devices/pairing";
 import type { CoreEventSink } from "../events";
 import { openDatabase } from "../storage/db";
 import { TaskService } from "../tasks/taskService";
-import { HOME_ARRIVING_DIR } from "./arriving";
+import { HOME_ARRIVING_DIR, IncomingHomeMove } from "./arriving";
+import { movePending, readPendingMove, START_HERE_OFFER_MS } from "./outgoing";
 import { leaveBehind } from "./leaveBehind";
-import { movePending, START_HERE_OFFER_MS } from "./outgoing";
 import { PACK_BYTES, packBytes, readLines, readManifest } from "./packs";
 import { MOVED_AWAY_DIR, restoreAside, setAsideRecord } from "./record";
 import {
@@ -57,6 +57,27 @@ vi.mock("../utilityQos", async (importOriginal) =>
 // Real git, SQLite backups and files crossing between two folders: five times
 // the slowest test's fastest measured run (1.3 s), rounded up (docs/test-cohorts.md).
 vi.setConfig({ testTimeout: 10_000 });
+
+it("reads a pending move only when it names one move directory", () => {
+  const staging = scratchDir("pending-home-move-");
+  const move = randomUUID();
+  const record = {
+    version: 1,
+    move,
+    to: "mini",
+    name: "Mac mini",
+    homeNumber: 2,
+    manifestSha256: createHash("sha256").update("record").digest("hex"),
+    movedHome: { deviceId: "new-home", key: "home-key", cert: "home-cert" },
+  };
+  const pending = join(staging, "pending.json");
+  writeFileSync(pending, JSON.stringify(record));
+  expect(readPendingMove(staging)?.move).toBe(move);
+  for (const invalid of ["", "home-moving", join(staging, move), `${move}/files`]) {
+    writeFileSync(pending, JSON.stringify({ ...record, move: invalid }));
+    expect(() => readPendingMove(staging)).toThrow();
+  }
+});
 
 describe("moving the first mate to a computer that runs work", () => {
   it("carries the whole record with the next home number, keeps each task's key, and clones each project with its branches", async () => {

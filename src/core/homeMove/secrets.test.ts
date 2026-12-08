@@ -385,8 +385,12 @@ describe("Secrets crossing in a move", () => {
     if (!remove) throw new Error("Expected removal");
     lock.remove = async (slot) => (slot === "root" ? "locked" : remove(slot));
     await expect(to.incoming.answer("inf:home:abandon", [{ move: first }])).resolves.toEqual({
-      dropped: false,
+      dropped: true,
+      lockPending: true,
     });
+    await expect(
+      Promise.resolve().then(() => to.incoming.answer("inf:home:lock", [{ move: first }])),
+    ).rejects.toThrow("already abandoned");
     const fresh = [{ move: randomUUID(), retireLock: first }];
     await expect(to.incoming.answer("inf:home:lock", fresh)).resolves.toEqual({
       key: null,
@@ -397,6 +401,59 @@ describe("Secrets crossing in a move", () => {
     expect(result).toMatchObject({ key: expect.any(String), retiredLock: true });
     expect(result).not.toMatchObject(made as object);
     expect(lock.writes).toEqual(["root", "root"]);
+  });
+
+  it("retries a refused lock cleanup through the next outgoing move", async () => {
+    const { lock, outgoing, oldSecrets, restart } = await secretsMove();
+    const remove = lock.remove;
+    if (!remove) throw new Error("Expected custody removal");
+    lock.remove = async (slot) => (slot === "root" ? "locked" : remove(slot));
+    oldSecrets.confirmation.answer = false;
+    await expect(outgoing.start("mini")).resolves.toEqual({
+      ok: false,
+      text: HOME_MOVE_WORDS.secretsRefused,
+    });
+    const oldLock = await readStandbyLock(lock);
+    expect(oldLock).toBeDefined();
+    lock.remove = remove;
+    let freshLock: unknown;
+    oldSecrets.confirmation.beforeAnswer = async () => {
+      freshLock = await readStandbyLock(lock);
+    };
+    await expect(restart().start("mini")).resolves.toEqual({
+      ok: false,
+      text: HOME_MOVE_WORDS.secretsRefused,
+    });
+    expect(freshLock).toBeDefined();
+    expect(freshLock).not.toEqual(oldLock);
+    expect(await readStandbyLock(lock)).toBeUndefined();
+  });
+
+  it("does not adopt a move lock when a standby confirmation answers after the helper stops", async () => {
+    const { to, lock } = await secretsMove();
+    const move = randomUUID();
+    await to.incoming.answer("inf:home:lock", [{ move }]);
+    let confirm!: (answer: boolean) => void;
+    const confirmation = new Promise<boolean>((resolve) => {
+      confirm = resolve;
+    });
+    const keeper = new StandbyLockKeeper(
+      {
+        custody: lock,
+        authentication: { available: async () => true, confirm: () => confirmation },
+      },
+      () => {},
+      (key) => to.incoming.shareLock(key),
+    );
+    await expect(keeper.answer([{ request: randomUUID(), ask: true }])).resolves.toMatchObject({
+      state: "asking",
+    });
+    await keeper.stop();
+    confirm(true);
+    await expect(to.incoming.answer("inf:home:abandon", [{ move }])).resolves.toEqual({
+      dropped: true,
+    });
+    expect(await readStandbyLock(lock)).toBeUndefined();
   });
 
   it("starts no move when the confirmation here is refused, and the destination drops the lock it made for it", async () => {

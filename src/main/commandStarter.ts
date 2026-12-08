@@ -22,8 +22,9 @@ import { hostPlatform } from "@core/platform";
 import { runLabelOf } from "@shared/codeNames";
 import { settingFrom } from "@shared/envSettings";
 import type { BuildFlavor } from "@shared/userDataFolders";
+import { windowsSchtasks } from "./host/windowsSchtasks";
 import { type MacStartReason, readMacStartReason } from "./macStartReason";
-import { carriedRunEnv, windowsSchtasks } from "./startAtBootContext";
+import { carriedRunEnv } from "./startAtBootContext";
 import type { WorkContext } from "./workContext";
 
 /**

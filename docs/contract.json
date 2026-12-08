@@ -179335,6 +179335,9 @@
           "properties": {
             "dropped": {
               "type": "boolean"
+            },
+            "lockPending": {
+              "type": "boolean"
             }
           },
           "required": [

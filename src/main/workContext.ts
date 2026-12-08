@@ -16,6 +16,7 @@ import { findOnPath } from "@core/userBin";
 import { SETTING_PREFIXES, settingFrom } from "@shared/envSettings";
 import type { BuildFlavor } from "@shared/userDataFolders";
 import { app } from "electron";
+import { windowsSchtasks } from "./host/windowsSchtasks";
 import { folderSpellingFor, readPackageJsonAt, runFlavor, sourceRunIsolated } from "./userDataDir";
 
 /**
@@ -159,12 +160,7 @@ export function workContext(isolatedUserData?: string): WorkContext {
  */
 function systemServiceManager(platform: string, env: NodeJS.ProcessEnv): ServiceManager | null {
   if (platform === "darwin") return { launchctl: systemLaunchctl };
-  if (platform === "win32")
-    return serviceManagerAt(
-      platform,
-      systemSystemctl(join(env.SystemRoot?.trim() || "C:\\Windows", "System32", "schtasks.exe")),
-      env,
-    );
+  if (platform === "win32") return serviceManagerAt(platform, windowsSchtasks(env, true), env);
   if (platform !== "linux") return null;
   const systemctl = findOnPath("systemctl", hostEnv());
   return systemctl

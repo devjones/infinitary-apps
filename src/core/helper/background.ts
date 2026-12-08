@@ -1,7 +1,15 @@
 import { execFile, spawn } from "node:child_process";
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  realpathSync,
+  rmSync,
+} from "node:fs";
 import type { NetworkInterfaceInfo } from "node:os";
-import { basename, dirname, join } from "node:path";
+import { basename, dirname, isAbsolute, join, relative, sep } from "node:path";
 import { OWN_IDENTITY, type Spelling, workLabelOf, workLabels } from "@shared/codeNames";
 import { automaticStartupSchema } from "@shared/devices";
 import type { BuildFlavor } from "@shared/userDataFolders";
@@ -12,6 +20,7 @@ import { pathsOf } from "../folderMove/due";
 import { readMoveRecord } from "../folderMove/record";
 import { hostEnv } from "../hostEnv";
 import { moveLockPathFor, moveLockRunning } from "../storage/moveLock";
+import { isProfileRetired } from "../storage/retiredProfile";
 import { onHomeMac } from "./homePlace";
 import type { SystemdRuntime } from "./linuxStartup";
 import { folderHolder, STOPPED_RUN_WAIT_MS, takeFolderWithin } from "./lock";
@@ -31,7 +40,7 @@ import {
   unitWord,
   wantedBy,
 } from "./serviceLifecycle";
-import { putBack, trialPathOf } from "./updateTrial";
+import { trialPathOf } from "./updateTrial";
 import {
   createTask,
   requestRunStop,
@@ -40,6 +49,15 @@ import {
   workTaskXml,
   writeTaskFile,
 } from "./windowsTask";
+
+import {
+  workerMaintenanceActive,
+  workerMaintenanceClaim,
+  workerRecoveryPath,
+  workerRecoveryPending,
+} from "./workerMaintenance";
+
+export { workerRecoveryPending } from "./workerMaintenance";
 
 /**
  * Running in the background (docs/helper.md, "In the background"): once a
@@ -530,12 +548,23 @@ export async function startInBackground(
     app: string | null;
     readiness?: Awaited<ReturnType<typeof linuxReadiness>>;
     signal?: AbortSignal;
+    holdsMaintenance?: boolean;
   },
 ): Promise<InBackgroundNow> {
-  const moved = await moveInBackground(context, {
-    ...options,
-    label: serviceLabel(context.flavor, context.spelling),
-  });
+  const claim = options.holdsMaintenance ? () => {} : workerMaintenanceClaim(context.dataDir);
+  if (!claim || workerRecoveryPending(context.dataDir)) {
+    claim?.();
+    throw new BackgroundRestoreError("worker-maintenance", {});
+  }
+  let moved: MovedInBackground;
+  try {
+    moved = await moveInBackground(context, {
+      ...options,
+      label: serviceLabel(context.flavor, context.spelling),
+    });
+  } finally {
+    claim();
+  }
   try {
     await moved.retire();
   } catch (error) {
@@ -590,32 +619,125 @@ const workerRecoverySchema = z.object({
   remove: z.string().nullable(),
 });
 type WorkerRecovery = z.infer<typeof workerRecoverySchema>;
-const recoveryPath = (dataDir: string) => join(dataDir, "worker-recovery.json");
-
-export function workerRecoveryPending(dataDir: string): boolean {
-  return existsSync(recoveryPath(dataDir));
-}
 
 export function keepWorkerRecovery(dataDir: string, recovery: WorkerRecovery): void {
-  writePrivate(recoveryPath(dataDir), JSON.stringify(recovery));
+  writePrivate(workerRecoveryPath(dataDir), JSON.stringify(recovery));
 }
 
 /** A later allowed operation may restore the saved worker, but only after a confirmed stop. */
 export async function recoverWorker(context: BackgroundContext): Promise<boolean> {
-  const path = recoveryPath(context.dataDir);
+  const path = workerRecoveryPath(context.dataDir);
   if (!existsSync(path)) return true;
+  const joined = new JoinedHome(context.dataDir, () => {});
+  if (!joined.read() && joined.left()) return false;
+  if (isProfileRetired(dirname(context.dataDir))) return false;
+  const claim = workerMaintenanceClaim(context.dataDir);
+  if (!claim) return false;
   try {
+    if (!existsSync(path)) return true;
+    if (!joined.read() && joined.left()) return false;
     const saved = workerRecoverySchema.parse(JSON.parse(readFileSync(path, "utf8")));
-    if (!saved.definition) return false;
+    if (!ownedRecovery(context, saved) || !saved.definition) return false;
+    if (saved.pairs.some(({ from }) => !existsSync(from))) return false;
     await restoreWorkerDefinition(context, saved.definition, () => {
       if (saved.remove) rmSync(saved.remove, { recursive: true, force: true });
-      if (saved.previous) putBack(saved.pairs, saved.previous);
-      rmSync(path, { force: true });
+      // Keep every backup until the old manager has acknowledged its resume.
+      for (const { from, to } of saved.pairs) {
+        rmSync(to, { recursive: true, force: true });
+        cpSync(from, to, {
+          recursive: true,
+          verbatimSymlinks: true,
+          preserveTimestamps: true,
+          force: true,
+        });
+      }
     });
-    if (saved.definition.before) await resumeInBackground(context, saved.definition.before);
+    const prior = saved.definition.before;
+    if (prior && !(await resumeRestoredService(context, prior))) return false;
+    rmSync(path, { force: true });
+    if (saved.previous) rmSync(saved.previous, { recursive: true, force: true });
     return true;
   } catch {
     return false;
+  } finally {
+    claim();
+  }
+}
+
+function ownedRecovery(context: BackgroundContext, saved: WorkerRecovery): boolean {
+  if (isProfileRetired(dirname(context.dataDir))) return false;
+  const adapter = adapterOf(context);
+  const known = workLabels(context.flavor).map((label) => adapter.service(context, label));
+  const registered = readInstalled(context.dataDir).service;
+  if (registered) known.push(registered);
+  const services = [saved.definition?.service, saved.definition?.before].filter(Boolean);
+  if (
+    services.some(
+      (service) =>
+        !known.some(
+          (candidate) => candidate.file === service?.file && candidate.label === service?.label,
+        ),
+    )
+  )
+    return false;
+  const root = realpathSync(context.dataDir);
+  const under = (dir: string, path: string) => {
+    if (!isAbsolute(path)) return false;
+    const tail = relative(dir, path);
+    return tail !== "" && tail !== ".." && !tail.startsWith(`..${sep}`) && !isAbsolute(tail);
+  };
+  const inside = (path: string) =>
+    under(context.dataDir, path) &&
+    (realpathSync(dirname(path)) === root || under(root, realpathSync(dirname(path))));
+  if (saved.previous && !inside(saved.previous)) return false;
+  if (saved.remove && !inside(saved.remove)) return false;
+  return saved.pairs.every(
+    ({ from, to }) =>
+      saved.previous &&
+      inside(from) &&
+      under(saved.previous, from) &&
+      (inside(to) || to === saved.definition?.before?.file),
+  );
+}
+
+async function resumeRestoredService(
+  context: BackgroundContext,
+  service: Service,
+): Promise<boolean> {
+  if ("systemctl" in context) return systemdOf(context).start(service.label);
+  if ("schtasks" in context) {
+    if (!(await context.schtasks(["/Change", "/TN", service.label, "/ENABLE"])).ok) return false;
+    return startRunTask(context.schtasks, service.label);
+  }
+  return launchdOf(context).bootstrap(service);
+}
+
+export async function disposeWorkerRecovery(context: BackgroundContext): Promise<boolean> {
+  const path = workerRecoveryPath(context.dataDir);
+  if (!existsSync(path)) return true;
+  const claim = workerMaintenanceClaim(context.dataDir);
+  if (!claim) return false;
+  try {
+    if (!existsSync(path)) return true;
+    const saved = workerRecoverySchema.parse(JSON.parse(readFileSync(path, "utf8")));
+    if (!ownedRecovery(context, saved)) return false;
+    const service = saved.definition?.service;
+    if (service) {
+      const release = await stopForRestore(context, service);
+      try {
+        await discardDefinition(context, service);
+      } finally {
+        release();
+      }
+    }
+    if (saved.remove) rmSync(saved.remove, { recursive: true, force: true });
+    if (saved.previous) rmSync(saved.previous, { recursive: true, force: true });
+    rmSync(path, { force: true });
+    return true;
+  } catch {
+    return false;
+  } finally {
+    claim();
   }
 }
 
@@ -848,6 +970,7 @@ export async function reloadInBackground(
  * does; the recorded one then runs.
  */
 export async function retireStrays(context: BackgroundContext): Promise<void> {
+  if (workerMaintenanceActive(context.dataDir) || workerRecoveryPending(context.dataDir)) return;
   const { service, app } = readInstalled(context.dataDir);
   if (app) {
     const kept = dirname(app);

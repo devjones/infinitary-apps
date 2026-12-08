@@ -111,7 +111,7 @@ const PENDING_FILE = "pending.json";
 
 const pendingMoveSchema = z.object({
   version: z.literal(1),
-  move: z.string(),
+  move: homeMoveIdSchema,
   to: z.string(),
   name: z.string(),
   homeNumber: z.number().int().min(2),
@@ -844,18 +844,29 @@ export class OutgoingHomeMove {
 
   private async abandonLock(deviceId: string, move: string, signal?: AbortSignal): Promise<void> {
     this.host.moveSecrets?.drop(move, deviceId);
-    const defer = () => {
-      try {
-        const journal = this.retiredLockDir(deviceId);
-        mkdirSync(journal, { recursive: true, mode: 0o700 });
-        writePrivate(join(journal, move), "");
-      } catch (error) {
-        // i18n-exempt: diagnostic for retained move recovery, not a person-facing refusal.
-        console.warn(`[home-move] Could not retain lock cleanup: ${String(error)}`);
-      }
-    };
+    const defer = () => this.keepLockCleanup(deviceId, move);
     if (signal?.aborted) defer();
-    else await this.host.ask(deviceId, HOME_ABANDON_ORDER, [{ move }]).catch(defer);
+    else {
+      try {
+        const answer = homeMoveOrders[HOME_ABANDON_ORDER].response.parse(
+          await this.host.ask(deviceId, HOME_ABANDON_ORDER, [{ move }]),
+        );
+        if (!answer.dropped || answer.lockPending) defer();
+      } catch {
+        defer();
+      }
+    }
+  }
+
+  private keepLockCleanup(deviceId: string, move: string): void {
+    try {
+      const journal = this.retiredLockDir(deviceId);
+      mkdirSync(journal, { recursive: true, mode: 0o700 });
+      writePrivate(join(journal, move), "");
+    } catch (error) {
+      // i18n-exempt: diagnostic for retained move recovery, not a person-facing refusal.
+      console.warn(`[home-move] Could not retain lock cleanup: ${String(error)}`);
+    }
   }
 
   /**
@@ -1091,10 +1102,15 @@ export class OutgoingHomeMove {
           },
         ]),
       ) as Promise<Arrived>;
-    const abandon = () =>
-      this.untilAnswered(running, () =>
-        this.host.ask(running.to, HOME_ABANDON_ORDER, [{ move: running.move }]),
-      ) as Promise<{ dropped: boolean }>;
+    const abandon = async () => {
+      const answer = homeMoveOrders[HOME_ABANDON_ORDER].response.parse(
+        await this.untilAnswered(running, () =>
+          this.host.ask(running.to, HOME_ABANDON_ORDER, [{ move: running.move }]),
+        ),
+      );
+      if (answer.lockPending) this.keepLockCleanup(running.to, running.move);
+      return answer;
+    };
     let arrived: Arrived | null = null;
     let refusal: unknown = null;
     // Each refusal is followed by the abandon; one that did not drop the move

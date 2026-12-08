@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { systemSystemctl } from "@core/helper/background";
 import { appLauncher } from "@core/helper/launcher";
 import { userUnitsDir } from "@core/helper/serviceLifecycle";
-import { powerShellTaskLookup, type Schtasks, windowsAccount } from "@core/helper/windowsTask";
+import { windowsAccount } from "@core/helper/windowsTask";
 import { hostEnv } from "@core/hostEnv";
 import { hostPlatform } from "@core/platform";
 import { findOnPath } from "@core/userBin";
@@ -12,6 +12,7 @@ import { runLabelOf } from "@shared/codeNames";
 import { SETTING_PREFIXES, settingFrom } from "@shared/envSettings";
 import { app } from "electron";
 import type { StartEntry } from "./besideRun";
+import { windowsSchtasks } from "./host/windowsSchtasks";
 import {
   BOOT_WORDS,
   type BootResult,
@@ -43,20 +44,6 @@ export function carriedRunEnv(env: NodeJS.ProcessEnv): Record<string, string> {
       const value = env[name];
       return value ? [[name, value]] : [];
     }),
-  );
-}
-
-/**
- * This Windows computer's own schtasks, in its system folder, or a
- * development run's stand-in (`INFINITARY_SCHTASKS`), so a test never
- * registers a real task; an installed app reads no stand-in.
- */
-export function windowsSchtasks(env: NodeJS.ProcessEnv, packaged: boolean): Schtasks {
-  const standIn = packaged ? undefined : settingFrom(env, "SCHTASKS")?.trim();
-  if (standIn) return systemSystemctl(standIn);
-  return Object.assign(
-    systemSystemctl(join(env.SystemRoot?.trim() || "C:\\Windows", "System32", "schtasks.exe")),
-    { lookup: (label: string) => powerShellTaskLookup(env, label) },
   );
 }
 

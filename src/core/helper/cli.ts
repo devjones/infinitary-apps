@@ -51,7 +51,7 @@ import { cleanUp } from "./cleanUp";
 import { connectFromHome } from "./connect";
 import { findTools } from "./found";
 import { removeFromHome, restartFromHome, restartInstalled, updateFromHome } from "./fromHome";
-import { fetchedLauncher, type HelperIO, joinHome } from "./join";
+import { fetchedLauncher, type HelperIO, type JoinOptions, joinHome } from "./join";
 import { moveWork } from "./moveWork";
 import type { HelperPlace } from "./place";
 import { finishRemoval, helperStatus, startHelper, workLog } from "./run";
@@ -441,6 +441,17 @@ async function runCommand(
         io.say(["Windows did not say which user this is, so it could not join. Try again."]);
         return 1;
       }
+      const setUp = (holdsMaintenance: boolean): JoinOptions["background"] =>
+        background
+          ? ({ launcher, app }) =>
+              startInBackground(background, {
+                launcher: launcher ?? context.launcher,
+                env: context.backgroundEnv,
+                app,
+                holdsMaintenance,
+                ...(signal ? { signal } : {}),
+              })
+          : undefined;
       const outcome = await joinHome({
         text,
         platform: hostPlatform(),
@@ -462,13 +473,8 @@ async function runCommand(
         found: findTools,
         ...(background
           ? {
-              background: ({ launcher, app }) =>
-                startInBackground(background, {
-                  launcher: launcher ?? context.launcher,
-                  env: context.backgroundEnv,
-                  app,
-                  ...(signal ? { signal } : {}),
-                }),
+              background: setUp(false),
+              backgroundWhileHeld: setUp(true),
               // Finding its home again stops the run the background started first.
               recoverBackground: () => recoverWorker(background),
               pauseBackground: async () => {

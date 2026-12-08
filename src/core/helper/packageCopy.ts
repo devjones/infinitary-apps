@@ -18,6 +18,7 @@ import {
   reservePackageSwitch,
   setAside,
   setAsidePath,
+  trialInProgress,
   trialWatchOf,
   watchTrial,
 } from "./updateTrial";
@@ -30,7 +31,12 @@ export async function canKeepPackageCopy(
   context: BackgroundContext,
   service: Service,
 ): Promise<boolean> {
-  if (!("systemctl" in context) || !trialWatchOf(context, service)) return false;
+  if (
+    trialInProgress(context.dataDir) ||
+    !("systemctl" in context) ||
+    !trialWatchOf(context, service)
+  )
+    return false;
   if ((await backgroundState(context, service)) !== "running") return false;
   return new Promise((resolve) => {
     execFile(
@@ -58,6 +64,7 @@ export async function keepPackageCopy(
   )
     throw new Error("This run cannot start the home's AppImage on trial.");
   const { dataDir } = context;
+  if (trialInProgress(dataDir)) throw new Error("The previous worker update still needs recovery.");
   const previous = setAsidePath(dataDir);
   const pairs = setAside(previous, [
     { path: service.file },

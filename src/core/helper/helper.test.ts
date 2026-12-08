@@ -727,6 +727,42 @@ describe("finding the home again after its address changes", () => {
     expect(readFileSync(join(app, bin), "utf8")).toBe(contents);
   });
 
+  it("restores the prior manual app when the replacement's first registration is refused", async () => {
+    const at = await home();
+    const { dataDir, grant } = await joinedAt(at);
+    const old = join(dataDir, "app", "Firstmate 3000.app");
+    mkdirSync(old, { recursive: true });
+    writeFileSync(join(old, "version"), "previous worker");
+    writeInstalled(dataDir, { app: old, service: null });
+    const fetched = join(scratchDir("manual-worker-update-"), "Infinitary.app");
+    mkdirSync(join(fetched, "Contents", "MacOS"), { recursive: true });
+    writeFileSync(join(fetched, "Contents", "MacOS", "Infinitary"), "#!/bin/sh\n", { mode: 0o755 });
+    await expect(
+      updateFromHome(
+        {
+          dataDir,
+          expected: { homeKey: grant.homeKey, deviceId: grant.deviceId },
+          signal: new AbortController().signal,
+          backgroundEnv: {},
+          background: {
+            dataDir,
+            flavor: "dev",
+            homeDir: scratchDir("manual-worker-home-"),
+            uid: 502,
+            launchctl: async (args) => ({
+              ok: args[0] !== "bootstrap",
+              output: "Launch agent refused",
+            }),
+          },
+        },
+        fetched,
+      ),
+    ).resolves.toEqual({ firstmate: "refused", reason: "not-kept" });
+    expect(readInstalled(dataDir)).toEqual({ app: old, service: null });
+    expect(readFileSync(join(old, "version"), "utf8")).toBe("previous worker");
+    expect(existsSync(join(dataDir, "app", "Infinitary.app"))).toBe(false);
+  });
+
   // A managed suspension must not restart the fetched replacement after a refused rejoin.
   it.each([true, false])(
     "preserves the old executable on a cancelled rejoin (restore acknowledged: %s)",

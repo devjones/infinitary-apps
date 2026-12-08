@@ -171,6 +171,7 @@ import {
   recoverPackageTrial,
 } from "./updateTrial";
 import { helperWords, homeLabel } from "./words";
+import { workerMaintenanceActive } from "./workerMaintenance";
 
 /** A home that reads a computer's administrator policy (`managed-policy.md`). */
 const MANAGED_POLICY = contractChange("managed-policy");
@@ -919,6 +920,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
       });
     return conversations;
   };
+  let finishingTrial: NodeJS.Timeout | undefined;
   let ending: Promise<void> | undefined;
   const end = (how: HelperEnded): Promise<void> => {
     if (ending) return ending;
@@ -937,8 +939,10 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
       void policyOwner.then((owner) => owner.stop()).catch(() => undefined);
     orgTelemetry?.stop();
     clearInterval(alive);
+    clearTimeout(finishingTrial);
     resources.dispose();
     homeMove.stopAccepting();
+    const lockSettled = standbyLock.stop();
     const takeoverSettled = takeOver?.dispose().catch((error: unknown) => {
       // i18n-exempt: a fault in the work helper's diagnostic log
       log(`could not settle the takeover: ${String(error)}`);
@@ -973,7 +977,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     ]).finally(() => clearTimeout(limit));
     ending = letGo
       .then(() => takeoverSettled)
-      .then(() => homeMove.stop())
+      .then(() => Promise.all([homeMove.stop(), lockSettled]))
       .then(async () => {
         if (how !== "removed" || !options.cleanUp) return;
         try {
@@ -1376,7 +1380,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
       if (channel === KEPT_JOB_ORDER) return runKeptJobHere(keptRoot(placedTasks.tasksDir), args);
       // The home's pass over the working files kept apart here (docs/helper.md, "Kept working files").
       if (channel === KEPT_FILES_ORDER) return placedTasks.kept.pass(args);
-      if (channel === STANDBY_LOCK_ORDER) return standbyLock.answer(args);
+      if (channel === STANDBY_LOCK_ORDER) return standbyLock.answer(args, remoteSignal);
       if (isStandbyOrderChannel(channel)) return standby.answer(channel, args);
       if (isStandbyPeersOrderChannel(channel)) return peers.answer(channel, args);
       if (channel === DISK_ORDER) {
@@ -1479,15 +1483,24 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
         !downloading &&
         !stopped
       ) {
-        try {
-          // A package restarted before its unit switched cannot accept the AppImage's trial.
-          if (!packageKind() && endTrial(dataDir))
-            log("this copy reached the home, so the previous copy went");
-          // The home heard, at this hello, any copy this one went back from.
-          forgetWentBack(dataDir);
-        } catch (error) {
-          log(`could not end the update's trial: ${String(error)}`);
-        }
+        const finishTrial = () => {
+          if (stopped || link.state().contact !== "in-reach") return;
+          if (workerMaintenanceActive(dataDir)) {
+            finishingTrial = setTimeout(finishTrial, 100);
+            finishingTrial.unref();
+            return;
+          }
+          try {
+            // A package restarted before its unit switched cannot accept the AppImage's trial.
+            if (!packageKind() && endTrial(dataDir))
+              log("this copy reached the home, so the previous copy went");
+            forgetWentBack(dataDir);
+          } catch (error) {
+            log(`could not end the update's trial: ${String(error)}`);
+          }
+        };
+        clearTimeout(finishingTrial);
+        finishTrial();
       }
       if (state.contact === "in-reach") homeSlept = false;
       if (state.contact !== before?.contact) {

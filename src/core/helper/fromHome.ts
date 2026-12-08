@@ -37,6 +37,7 @@ import {
   watchTrial,
 } from "./updateTrial";
 import { homeLabel } from "./words";
+import { workerMaintenanceClaim } from "./workerMaintenance";
 
 /**
  * What the work mode does when its home started it over Remote Login
@@ -122,134 +123,142 @@ export async function updateFromHome(
   if (workerRecoveryPending(dataDir) && (!background || !(await recoverWorker(background))))
     return { firstmate: "refused", reason: "busy" };
   if (signal?.aborted) return restricted();
-  const readiness =
-    background && "systemctl" in background ? await linuxReadiness(background) : undefined;
-  if (signal?.aborted) return restricted();
-  const before = readInstalled(dataDir);
-  const release = await takeFolder(context, before.service);
-  if (signal?.aborted) {
-    if (release) {
+  const maintenance = workerMaintenanceClaim(dataDir);
+  if (!maintenance) return { firstmate: "refused", reason: "busy" };
+  try {
+    if (workerRecoveryPending(dataDir)) return { firstmate: "refused", reason: "busy" };
+    const readiness =
+      background && "systemctl" in background ? await linuxReadiness(background) : undefined;
+    if (signal?.aborted) return restricted();
+    const before = readInstalled(dataDir);
+    const release = await takeFolder(context, before.service);
+    if (signal?.aborted) {
+      if (release) {
+        release();
+        if (before.service && background) await resumeInBackground(background, before.service);
+      }
+      return restricted();
+    }
+    if (!release) return { firstmate: "refused", reason: "busy" };
+    if (trialInProgress(dataDir, true)) {
       release();
       if (before.service && background) await resumeInBackground(background, before.service);
+      return { firstmate: "refused", reason: "busy" };
     }
-    return restricted();
-  }
-  if (!release) return { firstmate: "refused", reason: "busy" };
-  if (trialInProgress(dataDir)) {
-    release();
-    if (before.service && background) await resumeInBackground(background, before.service);
-    return { firstmate: "refused", reason: "busy" };
-  }
-  const watch = background && before.service ? trialWatchOf(background, before.service) : null;
-  const previous = setAsidePath(dataDir);
-  let aside: { from: string; to: string }[] = [];
-  let kept: string | null = null;
-  try {
-    if (watch || signal)
-      aside = setAside(previous, [
-        ...(before.service ? [{ path: before.service.file }] : []),
-        { path: join(dataDir, "installed.json") },
-        ...(before.app ? [{ path: before.app, move: true }] : []),
-      ]);
-    kept = keepApp(fetched, dataDir);
-    if (watch) beginTrial(dataDir, kept, previous);
-  } catch {
-    if (kept) rmSync(kept, { recursive: true, force: true });
-    kept = null;
-  } finally {
-    release();
-  }
-  if (!kept) {
-    // Nothing changed here: the run it stopped starts again as it was.
-    if (watch || signal) putBack(aside, previous);
-    if (before.service && background) await resumeInBackground(background, before.service);
-    return { firstmate: "refused", reason: "not-kept" };
-  }
-  const launcher = fetchedLauncher(kept);
-  keepWhereItRuns(context);
-  let restored = true;
-  let stopped = true;
-  let recovery: BackgroundRestoreError | undefined;
-  const state =
-    background && launcher
-      ? await startInBackground(background, {
-          launcher,
-          env: context.backgroundEnv,
-          app: kept,
-          ...(readiness ? { readiness } : {}),
-          ...(signal ? { signal } : {}),
-        }).catch((error: unknown) => {
-          if (error instanceof BackgroundRestoreError) recovery = error;
-          restored = !recovery;
-          stopped = restored || (error instanceof BackgroundRestoreError && error.stopped);
-          return signal?.aborted ? null : ("failed" as const);
-        })
-      : signal?.aborted
-        ? null
-        : "none";
-  if (!stopped) {
-    keepWorkerRecovery(dataDir, {
-      definition: recovery?.restore,
-      previous,
-      pairs: aside,
-      remove: before.app === kept ? null : kept,
-    });
-    if (watch) disarmTrial(dataDir);
-    return signal?.aborted ? restricted() : { firstmate: "refused", reason: "not-kept" };
-  }
-  if (state === null) {
-    if (watch && !disarmTrial(dataDir)) return restricted();
-    rmSync(kept, { recursive: true, force: true });
-    putBack(aside, previous);
-    if (restored && before.service && background)
-      await resumeInBackground(background, before.service);
-    return restricted();
-  }
-  if (
-    signal &&
-    before.service &&
-    background &&
-    (state === "failed" || state === "unavailable" || state === "unknown")
-  ) {
-    if (watch && !disarmTrial(dataDir)) return { firstmate: "refused", reason: "not-kept" };
-    rmSync(kept, { recursive: true, force: true });
-    putBack(aside, previous);
-    if (restored) await resumeInBackground(background, before.service);
-    return { firstmate: "refused", reason: "not-kept" };
-  }
-  // A copy under another name - the app on the other side of the Infinitary
-  // rename - replaces the one here once the record names it. A background
-  // that would not move to it left the one here running as it was.
-  if (before.app && before.app !== kept) {
-    if (!background) writeInstalled(dataDir, { service: before.service, app: kept });
-    const moved = readInstalled(dataDir).app === kept;
-    if (!moved) {
-      rmSync(kept, { recursive: true, force: true });
-      if ((watch || signal) && before.service && background) {
-        if (watch && !disarmTrial(dataDir)) return { firstmate: "refused", reason: "not-kept" };
-        putBack(aside, previous);
-        await resumeInBackground(background, before.service);
-      }
+    const watch = background && before.service ? trialWatchOf(background, before.service) : null;
+    const previous = setAsidePath(dataDir);
+    let aside: { from: string; to: string }[] = [];
+    let kept: string | null = null;
+    try {
+      if (watch || signal)
+        aside = setAside(previous, [
+          ...(before.service ? [{ path: before.service.file }] : []),
+          { path: join(dataDir, "installed.json") },
+          ...(before.app ? [{ path: before.app, move: true }] : []),
+        ]);
+      kept = keepApp(fetched, dataDir);
+      if (watch) beginTrial(dataDir, kept, previous, undefined, true);
+    } catch {
+      if (kept) rmSync(kept, { recursive: true, force: true });
+      kept = null;
+    } finally {
+      release();
+    }
+    if (!kept) {
+      // Nothing changed here: the run it stopped starts again as it was.
+      if (watch || signal) putBack(aside, previous);
+      if (before.service && background) await resumeInBackground(background, before.service);
       return { firstmate: "refused", reason: "not-kept" };
     }
-    rmSync(before.app, { recursive: true, force: true });
+    const launcher = fetchedLauncher(kept);
+    keepWhereItRuns(context);
+    let restored = true;
+    let stopped = true;
+    let recovery: BackgroundRestoreError | undefined;
+    const state =
+      background && launcher
+        ? await startInBackground(background, {
+            launcher,
+            env: context.backgroundEnv,
+            app: kept,
+            holdsMaintenance: true,
+            ...(readiness ? { readiness } : {}),
+            ...(signal ? { signal } : {}),
+          }).catch((error: unknown) => {
+            if (error instanceof BackgroundRestoreError) recovery = error;
+            restored = !recovery;
+            stopped = restored || (error instanceof BackgroundRestoreError && error.stopped);
+            return signal?.aborted ? null : ("failed" as const);
+          })
+        : signal?.aborted
+          ? null
+          : "none";
+    if (!stopped) {
+      keepWorkerRecovery(dataDir, {
+        definition: recovery?.restore,
+        previous,
+        pairs: aside,
+        remove: before.app === kept ? null : kept,
+      });
+      if (watch) disarmTrial(dataDir);
+      return signal?.aborted ? restricted() : { firstmate: "refused", reason: "not-kept" };
+    }
+    if (state === null) {
+      if (watch && !disarmTrial(dataDir)) return restricted();
+      rmSync(kept, { recursive: true, force: true });
+      putBack(aside, previous);
+      if (restored && before.service && background)
+        await resumeInBackground(background, before.service);
+      return restricted();
+    }
+    if (
+      signal &&
+      before.service &&
+      background &&
+      (state === "failed" || state === "unavailable" || state === "unknown")
+    ) {
+      if (watch && !disarmTrial(dataDir)) return { firstmate: "refused", reason: "not-kept" };
+      rmSync(kept, { recursive: true, force: true });
+      putBack(aside, previous);
+      if (restored) await resumeInBackground(background, before.service);
+      return { firstmate: "refused", reason: "not-kept" };
+    }
+    // A copy under another name - the app on the other side of the Infinitary
+    // rename - replaces the one here once the record names it. A background
+    // that would not move to it left the one here running as it was.
+    if (before.app && before.app !== kept) {
+      if (!background) writeInstalled(dataDir, { service: before.service, app: kept });
+      const moved = readInstalled(dataDir).app === kept;
+      if (!moved) {
+        rmSync(kept, { recursive: true, force: true });
+        if (watch || signal) {
+          if (watch && !disarmTrial(dataDir)) return { firstmate: "refused", reason: "not-kept" };
+          putBack(aside, previous);
+          if (before.service && background) await resumeInBackground(background, before.service);
+        }
+        return { firstmate: "refused", reason: "not-kept" };
+      }
+      rmSync(before.app, { recursive: true, force: true });
+    }
+    // Only a copy the background started now can reach the home within the
+    // trial's wait; one that starts at the next login, or not at all, is kept
+    // with no trial, so the update is not taken back and refused here for good.
+    if (watch && before.service && state === "running")
+      await watchTrial(dataDir, watch, {
+        ...(context.trialSeconds === undefined ? {} : { seconds: context.trialSeconds }),
+        restore: {
+          restore: aside,
+          remove: before.app === kept ? [] : [kept],
+          commands: watch.reload(before.service),
+        },
+      });
+    else if (watch ? disarmTrial(dataDir) : signal) {
+      rmSync(previous, { recursive: true, force: true });
+    }
+    return { firstmate: "updated", background: state };
+  } finally {
+    maintenance();
   }
-  // Only a copy the background started now can reach the home within the
-  // trial's wait; one that starts at the next login, or not at all, is kept
-  // with no trial, so the update is not taken back and refused here for good.
-  if (watch && before.service && state === "running")
-    await watchTrial(dataDir, watch, {
-      ...(context.trialSeconds === undefined ? {} : { seconds: context.trialSeconds }),
-      restore: {
-        restore: aside,
-        remove: before.app === kept ? [] : [kept],
-        commands: watch.reload(before.service),
-      },
-    });
-  else if (watch ? disarmTrial(dataDir) : signal) {
-    rmSync(previous, { recursive: true, force: true });
-  }
-  return { firstmate: "updated", background: state };
 }
 
 /**
@@ -269,44 +278,59 @@ export async function restartInstalled(
   if (workerRecoveryPending(dataDir) && (!background || !(await recoverWorker(background))))
     return { firstmate: "refused", reason: "busy" };
   if (signal?.aborted) return restricted();
-  const readiness =
-    background && "systemctl" in background ? await linuxReadiness(background) : undefined;
-  const before = readInstalled(dataDir);
-  const release = await takeFolder(context, before.service);
-  if (signal?.aborted) {
-    if (release) {
-      release();
-      if (before.service && background) await resumeInBackground(background, before.service);
+  const maintenance = workerMaintenanceClaim(dataDir);
+  if (!maintenance) return { firstmate: "refused", reason: "busy" };
+  try {
+    if (workerRecoveryPending(dataDir)) return { firstmate: "refused", reason: "busy" };
+    const readiness =
+      background && "systemctl" in background ? await linuxReadiness(background) : undefined;
+    const before = readInstalled(dataDir);
+    const release = await takeFolder(context, before.service);
+    if (signal?.aborted) {
+      if (release) {
+        release();
+        if (before.service && background) await resumeInBackground(background, before.service);
+      }
+      return restricted();
     }
-    return restricted();
+    if (!release) return { firstmate: "refused", reason: "busy" };
+    release();
+    keepWhereItRuns(context);
+    let restored = true;
+    const state = background
+      ? await startInBackground(background, {
+          launcher,
+          env: context.backgroundEnv,
+          app: null,
+          holdsMaintenance: true,
+          ...(readiness ? { readiness } : {}),
+          ...(signal ? { signal } : {}),
+        }).catch((error: unknown) => {
+          restored = !(error instanceof BackgroundRestoreError);
+          if (error instanceof BackgroundRestoreError && error.restore)
+            keepWorkerRecovery(dataDir, {
+              definition: error.restore,
+              previous: null,
+              pairs: [],
+              remove: null,
+            });
+          return signal?.aborted ? null : ("failed" as const);
+        })
+      : "none";
+    if (state === null) {
+      if (restored && before.service && background)
+        await resumeInBackground(background, before.service);
+      return restricted();
+    }
+    if (signal && (state === "failed" || state === "unavailable" || state === "unknown")) {
+      if (restored && before.service && background)
+        await resumeInBackground(background, before.service);
+      return { firstmate: "refused", reason: "failed" };
+    }
+    return { firstmate: "updated", background: state };
+  } finally {
+    maintenance();
   }
-  if (!release) return { firstmate: "refused", reason: "busy" };
-  release();
-  keepWhereItRuns(context);
-  let restored = true;
-  const state = background
-    ? await startInBackground(background, {
-        launcher,
-        env: context.backgroundEnv,
-        app: null,
-        ...(readiness ? { readiness } : {}),
-        ...(signal ? { signal } : {}),
-      }).catch((error: unknown) => {
-        restored = !(error instanceof BackgroundRestoreError);
-        return signal?.aborted ? null : ("failed" as const);
-      })
-    : "none";
-  if (state === null) {
-    if (restored && before.service && background)
-      await resumeInBackground(background, before.service);
-    return restricted();
-  }
-  if (signal && (state === "failed" || state === "unavailable" || state === "unknown")) {
-    if (restored && before.service && background)
-      await resumeInBackground(background, before.service);
-    return { firstmate: "refused", reason: "failed" };
-  }
-  return { firstmate: "updated", background: state };
 }
 
 /**

@@ -70,6 +70,7 @@ const ARRIVED_FILE = "arrived.json";
 const ARRIVING_FILE = "arriving.json";
 /** The lock this computer made for the move, which the move's abandon removes: its public half. */
 const LOCK_MADE_FILE = "lock-made.json";
+const ABANDONED_FILE = "abandoned.json";
 /** How many files of one pack are written at once. */
 const WRITES_AT_ONCE = 16;
 /** What the destination kept whole of the move as it arrived (`ReceivedList`). */
@@ -156,7 +157,10 @@ export class IncomingHomeMove {
   /** Each arrive running now, by move: asked again, it answers the same one. */
   private readonly arriving = new Map<string, Promise<Arrived>>();
   /** Each move's abandon while it runs, so a re-ask or an arrive never settles it twice. */
-  private readonly abandoning = new Map<string, Promise<{ dropped: boolean }>>();
+  private readonly abandoning = new Map<
+    string,
+    Promise<{ dropped: boolean; lockPending?: boolean }>
+  >();
   /** The takeovers among the arrives: each project is cloned again from where it lives. */
   private readonly fromCopy = new Set<string>();
   /** Takeovers laying out their files here, which no move may take from or remove. */
@@ -204,6 +208,11 @@ export class IncomingHomeMove {
     args: unknown,
     signal: AbortSignal,
   ): Promise<unknown> {
+    if (channel !== HOME_ABANDON_ORDER && Array.isArray(args)) {
+      const move = homeMoveIdSchema.safeParse(args[0]?.move);
+      if (move.success && existsSync(join(this.dirOf(move.data), ABANDONED_FILE)))
+        throw new Error("Home move already abandoned");
+    }
     switch (channel) {
       case HOME_READY_ORDER:
         homeMoveOrders[HOME_READY_ORDER].request.parse(args);
@@ -410,7 +419,7 @@ export class IncomingHomeMove {
     move: string,
     cancelled = false,
     signal?: AbortSignal,
-  ): Promise<{ dropped: boolean }> {
+  ): Promise<{ dropped: boolean; lockPending?: boolean }> {
     const running = this.abandoning.get(move);
     if (running) return running;
     const abandoned = this.abandonOnce(move, signal)
@@ -425,24 +434,33 @@ export class IncomingHomeMove {
     return abandoned;
   }
 
-  private async abandonOnce(move: string, signal?: AbortSignal): Promise<{ dropped: boolean }> {
+  private async abandonOnce(
+    move: string,
+    signal?: AbortSignal,
+  ): Promise<{ dropped: boolean; lockPending?: boolean }> {
     const dir = this.dirOf(move);
     if (this.arriving.has(move) || existsSync(join(dir, ARRIVED_FILE))) return { dropped: false };
     if (await this.settleStarting(move, signal)) return { dropped: false };
     signal?.throwIfAborted();
     this.undo(move);
     const custody = this.options.lock;
-    if (
+    const lockPending = Boolean(
       custody &&
-      !(await withStandbyLock(custody, async () => {
-        signal?.throwIfAborted();
-        return this.dropLockMade(move);
-      }))
-    )
-      return { dropped: false };
+        !(await withStandbyLock(custody, async () => {
+          signal?.throwIfAborted();
+          return this.dropLockMade(move);
+        })),
+    );
     this.closeReceived(move);
     this.closeEarlier(move);
-    rmSync(dir, { recursive: true, force: true });
+    if (lockPending) {
+      writePrivate(join(dir, ABANDONED_FILE), "{}\n");
+      for (const file of readdirSync(dir))
+        if (file !== LOCK_MADE_FILE && file !== ABANDONED_FILE)
+          rmSync(join(dir, file), { recursive: true, force: true });
+      return { dropped: true, lockPending: true };
+    }
+    if (!existsSync(join(dir, ABANDONED_FILE))) rmSync(dir, { recursive: true, force: true });
     return { dropped: true };
   }
 
@@ -512,7 +530,8 @@ export class IncomingHomeMove {
       )
         return false;
       const dir = this.dirOf(name);
-      if (existsSync(join(dir, ARRIVED_FILE)) || existsSync(join(dir, ARRIVING_FILE))) return false;
+      if ([ARRIVED_FILE, ARRIVING_FILE, ABANDONED_FILE].some((file) => existsSync(join(dir, file))))
+        return false;
       const files = join(dir, "files");
       return (
         !existsSync(join(files, HOME_MOVE_MANIFEST_LINES)) &&
@@ -822,7 +841,11 @@ export class IncomingHomeMove {
     // An arrive asked while its abandon runs waits for it, and then answers from what it left.
     const abandoning = this.abandoning.get(order.move);
     const arrived = (abandoning ? abandoning.catch(() => {}) : Promise.resolve())
-      .then(() => this.arriveOnce(order))
+      .then(() => {
+        if (existsSync(join(this.dirOf(order.move), ABANDONED_FILE)))
+          throw new Error("Home move already abandoned");
+        return this.arriveOnce(order);
+      })
       .finally(() => this.arriving.delete(order.move));
     this.arriving.set(order.move, arrived);
     return arrived;

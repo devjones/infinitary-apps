@@ -10,10 +10,12 @@ import { STANDBY_DIR } from "../standby/keeper";
 import { holdsUnmergedWork } from "../workspace/unmergedWork";
 import {
   type BackgroundContext,
+  disposeWorkerRecovery,
   forgetInstalled,
   readInstalled,
   serviceFiles,
   stopInBackground,
+  workerRecoveryPending,
 } from "./background";
 import { HomeRoute, ROUTE_FILE } from "./route";
 import { cancelTrialForRemoval, trialPathOf } from "./updateTrial";
@@ -155,6 +157,11 @@ export async function cleanUp(options: CleanUpOptions): Promise<CleanUpResult> {
   };
   try {
     if (!cancelTrialForRemoval(dataDir)) return finishLater();
+    if (
+      workerRecoveryPending(dataDir) &&
+      (!options.background || !(await disposeWorkerRecovery(options.background)))
+    )
+      return finishLater();
   } catch {
     return finishLater();
   }

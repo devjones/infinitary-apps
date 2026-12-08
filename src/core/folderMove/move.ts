@@ -13,6 +13,7 @@ import {
 import { basename, dirname, isAbsolute, join, relative } from "node:path";
 import { isWordState } from "@shared/wordProfiles";
 import { folderHolder, processAlive } from "../helper/lock";
+import { workerMaintenanceActive, workerRecoveryPending } from "../helper/workerMaintenance";
 import { assertSavedDataCompatible } from "../storage/db";
 import {
   acquireMoveLock,
@@ -301,6 +302,12 @@ export async function runMove(
   choice?: MoveChoice,
 ): Promise<MoveOutcome> {
   const { from, to } = move;
+  const workerBusy = () =>
+    [from, to].some(
+      (dir) =>
+        workerMaintenanceActive(join(dir, "work")) || workerRecoveryPending(join(dir, "work")),
+    );
+  if (workerBusy()) return { kind: "refused", refusal: { reason: "busy" } };
   const now = deps.now ?? (() => new Date());
   const alive = deps.alive ?? processAlive;
   const pid = deps.pid ?? process.pid;
@@ -353,6 +360,7 @@ export async function runMove(
     return { kind: "refused", refusal: { reason: "busy" } };
   }
   try {
+    if (workerBusy()) return { kind: "refused", refusal: { reason: "busy" } };
     if (resuming) return await finish(resuming, deps, copyOptions);
     let staged = toCommit;
     if (!staged) {

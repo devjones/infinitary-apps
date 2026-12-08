@@ -50,7 +50,24 @@ export const STANDBY_LOCK_REASON =
  */
 export class StandbyLockKeeper {
   /** The one request the home made, and where it stands. */
-  private current: { request: string; state: StandbyLock } | null = null;
+  private current: { request: string; state: StandbyLock; signal: AbortSignal } | null = null;
+  private readonly lifetime = new AbortController();
+  private readonly mutations = new Set<Promise<StandbyLock>>();
+
+  async stop(): Promise<void> {
+    this.lifetime.abort();
+    await Promise.allSettled(this.mutations);
+  }
+
+  private mutate(custody: SecretCustody, signal: AbortSignal, work: () => Promise<StandbyLock>) {
+    signal.throwIfAborted();
+    const pending = withStandbyLock(custody, () => {
+      signal.throwIfAborted();
+      return work();
+    }).finally(() => this.mutations.delete(pending));
+    this.mutations.add(pending);
+    return pending;
+  }
 
   constructor(
     private readonly host: StandbyLockHost | undefined,
@@ -58,22 +75,27 @@ export class StandbyLockKeeper {
     private readonly share?: (key: string) => void,
   ) {}
 
-  async answer(args: unknown): Promise<StandbyLock> {
+  async answer(args: unknown, policy?: AbortSignal): Promise<StandbyLock> {
+    const signal = policy ? AbortSignal.any([this.lifetime.signal, policy]) : this.lifetime.signal;
+    signal.throwIfAborted();
     const [{ request, ask, hybrid, upgrade }] =
       standbyOrders[STANDBY_LOCK_ORDER].request.parse(args);
-    if (this.current?.request === request) return this.current.state;
-    if (upgrade) return this.upgrade(upgrade);
+    if (this.current?.request === request && !this.current.signal.aborted)
+      return this.current.state;
+    if (upgrade) return this.upgrade(upgrade, signal);
     if (!ask) return { state: "none", key: null };
     const host = this.host;
     if (!host || !(await host.authentication.available().catch(() => false)))
       return { state: "unavailable", key: null };
-    const entry = { request, state: { state: "asking", key: null } as StandbyLock };
+    signal.throwIfAborted();
+    const entry = { request, signal, state: { state: "asking", key: null } as StandbyLock };
     this.current = entry;
-    void this.confirm(host, hybrid === true).then(
+    void this.confirm(host, hybrid === true, signal).then(
       (state) => {
-        if (this.current === entry) entry.state = state;
+        if (this.current === entry && !signal.aborted) entry.state = state;
       },
       (error: unknown) => {
+        if (signal.aborted) return;
         this.log(
           `keeping secrets failed: ${error instanceof Error ? error.message : String(error)}`,
         );
@@ -89,21 +111,27 @@ export class StandbyLockKeeper {
    * no confirmation, and only when `confirmed` is this computer's own lock,
    * so that earlier consent carries. The lock itself is never written.
    */
-  private async upgrade(confirmed: string): Promise<StandbyLock> {
+  private async upgrade(confirmed: string, signal: AbortSignal): Promise<StandbyLock> {
     const custody = this.host?.custody;
     if (!custody) return { state: "unavailable", key: null };
-    return withStandbyLock(custody, async () => {
+    return this.mutate(custody, signal, async () => {
       const held = await readStandbyLock(custody);
+      signal.throwIfAborted();
       if (held === "unavailable") return { state: "unavailable", key: null };
       if (!held || held.publicKey !== confirmed) return { state: "none", key: null };
       const half = await keepHalf(custody);
+      signal.throwIfAborted();
       if (half === "unavailable") return { state: "unavailable", key: null };
       this.share?.(held.publicKey);
       return { state: "kept", key: held.publicKey, ...(half ? { pq: half.publicKey } : {}) };
     });
   }
 
-  private async confirm(host: StandbyLockHost, hybrid: boolean): Promise<StandbyLock> {
+  private async confirm(
+    host: StandbyLockHost,
+    hybrid: boolean,
+    signal: AbortSignal,
+  ): Promise<StandbyLock> {
     let confirmed = false;
     try {
       confirmed = (await host.authentication.confirm(STANDBY_LOCK_REASON)) === true;
@@ -111,8 +139,9 @@ export class StandbyLockKeeper {
       /* A failed or cancelled confirmation keeps nothing. */
     }
     if (!confirmed) return { state: "refused", key: null };
-    return withStandbyLock(host.custody, async () => {
+    return this.mutate(host.custody, signal, async () => {
       const held = await readStandbyLock(host.custody);
+      signal.throwIfAborted();
       if (held === "unavailable") return { state: "unavailable", key: null };
       let key = held?.publicKey;
       if (!key) {
@@ -127,7 +156,9 @@ export class StandbyLockKeeper {
         key = made.publicKey;
       }
       // A half this store cannot keep now leaves the lock X25519 until the home's next upgrade.
+      signal.throwIfAborted();
       const half = hybrid ? await keepHalf(host.custody) : undefined;
+      signal.throwIfAborted();
       this.share?.(key);
       return {
         state: "kept",

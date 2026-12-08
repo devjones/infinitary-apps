@@ -1,0 +1,18 @@
+import { join } from "node:path";
+import { systemSystemctl } from "@core/helper/background";
+import { powerShellTaskLookup, type Schtasks } from "@core/helper/windowsTask";
+import { settingFrom } from "@shared/envSettings";
+
+/**
+ * This Windows computer's own schtasks, in its system folder, or a
+ * development run's stand-in (`INFINITARY_SCHTASKS`), so a test never
+ * registers a real task; an installed app reads no stand-in.
+ */
+export function windowsSchtasks(env: NodeJS.ProcessEnv, packaged: boolean): Schtasks {
+  const standIn = packaged ? undefined : settingFrom(env, "SCHTASKS")?.trim();
+  if (standIn) return systemSystemctl(standIn);
+  return Object.assign(
+    systemSystemctl(join(env.SystemRoot?.trim() || "C:\\Windows", "System32", "schtasks.exe")),
+    { lookup: (label: string) => powerShellTaskLookup(env, label) },
+  );
+}
