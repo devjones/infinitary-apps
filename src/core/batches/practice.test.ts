@@ -407,6 +407,45 @@ describe("a practice combine of the changes waiting in line", () => {
     expect(told).toMatchObject({ taskId: "task-part", on: main, branch: "main", members: [] });
   });
 
+  // Intent: INF-10344: a rebuild instruction names one base. A version rebuilt on a batch that
+  // closed without merging, whose change is back in line ahead of it, is told onto a practice
+  // version on the default branch and is not also asked to rebuild on the batch's version.
+  it("tells a version rebuilt on a batch that closed unmerged, when it clashes with the default branch, a reason that names no batch version", async () => {
+    const at = host();
+    const parser = change(at, PARSER);
+    const batch = await combine({
+      repoDir: at.home,
+      defaultBranch: "main",
+      changes: [parser],
+      at: AT,
+    });
+    run(at.home, "push", "--quiet", "origin", `${batch.head}:refs/heads/infinitary-batch/7`);
+    const waiting = {
+      ...report(at, "task-waiting", "'date', 'total', 'tax'", 2_000, batch.head),
+      onBatch: { head: batch.head, members: [{ taskId: parser.taskId, head: parser.head }] },
+    };
+    // The batch closed unmerged, and a later change wrote the same line on the default branch.
+    run(at.work, "checkout", "--quiet", "-B", "main", "origin/main");
+    write(at.work, SHARED, "export const rows = ['date', 'net'];\n");
+    run(at.work, "commit", "-qam", "feat(report): show the net");
+    run(at.work, "push", "--quiet", "origin", "HEAD:refs/heads/main");
+    const main = run(at.bare, "rev-parse", "main");
+    const home = practiceAt(at, { line: [parser, waiting] });
+
+    await home.run();
+
+    expect(home.told).toHaveLength(1);
+    const [{ told, reason }] = home.told as [Told];
+    expect(reason).toBe(LEFT_OUT_WORDS.conflict);
+    expect(told).toMatchObject({
+      taskId: "task-waiting",
+      practice: true,
+      members: [{ taskId: parser.taskId, head: parser.head }],
+    });
+    expect(told.branch.startsWith(PRACTICE_REF_PREFIX)).toBe(true);
+    expect(run(at.home, "rev-parse", `${told.on}^`)).toBe(main);
+  });
+
   it("practices with the project's merge setting, as the next batch combines", async () => {
     const at = host();
     const waiting = report(at, "task-waiting", "'tax'", 1_000);
@@ -881,6 +920,7 @@ describe("a version rebuilt on a practice version when the open batch drops a ch
   function passesAt(at: Host, start: Partial<BatchRecord>) {
     let record: BatchRecord = { ...EMPTY_BATCH_RECORD, ...start };
     const told: BatchRebuild[] = [];
+    const reasons: string[] = [];
     const forge = { defaultBranch: async () => "main" } as unknown as Forge;
     const repo = { id: "repo-meter", path: at.home, origin: null } as unknown as RepoView;
     const options: ConstructorParameters<typeof BatchRebuilds>[0]["options"] &
@@ -889,7 +929,10 @@ describe("a version rebuilt on a practice version when the open batch drops a ch
       live: () => true,
       now: () => AT,
       practice: true,
-      rebuild: ({ told: t }) => told.push(t),
+      rebuild: ({ told: t, reason }) => {
+        told.push(t);
+        reasons.push(reason);
+      },
       settle: () => {},
       taskNote: () => {},
     };
@@ -912,6 +955,7 @@ describe("a version rebuilt on a practice version when the open batch drops a ch
     });
     return {
       told,
+      reasons,
       record: () => record,
       set: (next: Partial<BatchRecord>) => {
         record = { ...record, ...next };
@@ -1028,6 +1072,9 @@ describe("a version rebuilt on a practice version when the open batch drops a ch
 
     expect(home.told).toHaveLength(2);
     const second = home.told[1] as BatchRebuild;
+    // The reason names no version of its own, so it cannot ask for the open batch's version while
+    // the tell names a practice version.
+    expect(home.reasons[1]).toBe(LEFT_OUT_WORDS.clashesBatch);
     expect(second).toMatchObject({
       taskId: rebuilt.taskId,
       head: rebuilt.head,

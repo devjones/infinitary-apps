@@ -424,11 +424,16 @@ export class BatchPractice {
         reason = LEFT_OUT_WORDS.aheadInLine(
           ahead.find((m) => m.taskId === left.ahead)?.title ?? "",
         );
-      // A rebuilt version's batch reason names no change ahead: name the first one it clashes
-      // with, skipping each it carries at that change's version, whose copy is already in it, so
-      // git would read the two as clashing over lines the crewmate already resolved. With none,
-      // the batch reason stands.
-      else if (!mainClash)
+      // A rebuilt version's batch reason names no change ahead, and asks for a rebuild on the
+      // batch's version as it is now: told onto any other version, a crewmate that follows it
+      // leaves out the changes ahead, which the next practice tells it back onto (INF-10344).
+      // Name the first change ahead it clashes with, skipping each it carries at that change's
+      // version, whose copy is already in it, so git would read the two as clashing over lines
+      // the crewmate already resolved; with none, what it no longer combines with beneath them:
+      // the open batch's changes, or the branch work goes into.
+      else if (!mainClash) {
+        if (change.onBatch && on !== open?.head)
+          reason = open ? LEFT_OUT_WORDS.clashesBatch : LEFT_OUT_WORDS.conflict;
         for (const member of ahead) {
           const inVersion = change.onBatch?.members.some(
             (built) => built.taskId === member.taskId && built.head === member.head,
@@ -441,6 +446,7 @@ export class BatchPractice {
             break;
           }
         }
+      }
       if (!stands()) return;
       let branch = defaultBranch;
       if (members.length) {
