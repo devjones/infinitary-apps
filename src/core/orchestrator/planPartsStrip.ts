@@ -1,6 +1,6 @@
 import { type DomNode, ELEMENT_TYPES, NON_COPY, textOf } from "@shared/cardHeadings";
 import { type Said, type SaidPart, said, saidMark, saidPart } from "@shared/i18n/said";
-import type { PlanNeed, PlanPart } from "@shared/planParts";
+import { isAnswerPart, type PlanNeed, type PlanPart } from "@shared/planParts";
 import type { RequiredAction } from "@shared/requiredActions";
 import { effectiveTaskPolicies } from "@shared/taskPolicies";
 import { parseDocument } from "htmlparser2";
@@ -34,12 +34,14 @@ import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
  * rows as a plain list instead of the chart (`rowList`). A card that declares
  * no parts gets no strip: the empty string.
  *
- * On every card that declares parts, one included, each part's row also
- * carries its careful review tick, one checkbox named `careful` whose value
+ * On every card with a part that ships a change, one included, each such
+ * part's row also carries its careful review tick, one checkbox named `careful` whose value
  * is the part's id, so careful review is asked apart from every question's
  * options and beside the condition that builds the part (INF-7994, the
  * captain's "careful review vs not is an orthogonal choice"), and a plan of
- * one part can still be built carefully (INF-9056). A part whose planner gave a
+ * one part can still be built carefully (INF-9056). An answer part's row
+ * says it finds the answer and changes nothing, and takes no tick, since an
+ * answer ships nothing to review (#401). A part whose planner gave a
  * `review` reason arrives ticked and marked recommended, its reason under
  * it. The ticks form one question whose prompt is the hidden group label;
  * `carefulFromAnswers` reads its answer, and a tick on a part the answers
@@ -62,7 +64,7 @@ export function planPartsStrip(
   // Each row is numbered, so a part names another by its number.
   const named = (id: string) => ({ part: String([...byId.keys()].indexOf(id) + 1) });
   const policiesOf = (part: PlanPart) => {
-    if (part.kind === "plan") return null;
+    if (isAnswerPart(part)) return null;
     const repoId = repoOf(part);
     return effectiveTaskPolicies(
       { kind: "work", status: "open", shape: {} },
@@ -270,13 +272,18 @@ export function planPartsStrip(
           "data-inf-plan-only-if",
         )
       : "";
-    const plans = part.kind === "plan" ? line(said("planPartPlansFirst")) : "";
+    const plans =
+      part.kind === "plan"
+        ? line(said("planPartPlansFirst"))
+        : isAnswerPart(part)
+          ? line(said("planPartAnswers"))
+          : "";
     return {
       key: partKey(part.id),
       id: part.id,
       number: String(at + 1),
       label: `<strong>${escapeCardText(part.title)}</strong>`,
-      lines: `${starts}${onlyIf}${plans}${ticks ? carefulTick(part, String(at + 1)) : ""}`,
+      lines: `${starts}${onlyIf}${plans}${ticks && !isAnswerPart(part) ? carefulTick(part, String(at + 1)) : ""}`,
       start: startOf(waits),
       waits,
       order: PLAN_ROWS + at,

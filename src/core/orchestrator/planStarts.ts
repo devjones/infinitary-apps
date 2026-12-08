@@ -6,7 +6,9 @@ import { CardRefusedError } from "../session/tools";
 import type { CardResolution } from "../storage/cardStore";
 import type { TaskRecord } from "../storage/taskRecords";
 import {
+  answerPartRefusal,
   mergedNeedRefusal,
+  missingKindRefusal,
   planChainRefusal,
   type StartedPlan,
   splitPlanDeclaration,
@@ -51,7 +53,9 @@ export type PlanEventCheck = { eventRefusal?(event: PlanEvent): string | undefin
 /**
  * Refuses a plan card whose declaration start_plan could not file, before the
  * card goes up: parts on a task that is no answer, a chain with a cycle or
- * an unresolved reference, a merged need that does not say why
+ * an unresolved reference, a part that names no kind
+ * (`missingKindRefusal`), a review or a merged need on an answer part
+ * (`answerPartRefusal`), a merged need that does not say why
  * (`mergedNeedRefusal`), a part waiting for an outside event Automation
  * cannot watch, or careful review asked in the card's own words where the
  * app asks it on each part's row (`carefulAskRefusal`). A step's part
@@ -79,7 +83,10 @@ export function checkPlanDeclaration(
     );
   const careful = carefulAskRefusal(input.planParts, input.body ?? "");
   if (careful) throw new CardRefusedError(`Card refused: ${careful}`, "shape", careful);
-  const unsaid = mergedNeedRefusal(input.planParts);
+  const unsaid =
+    missingKindRefusal(input.planParts) ??
+    answerPartRefusal(input.planParts, input.planParts) ??
+    mergedNeedRefusal(input.planParts);
   if (unsaid) throw new CardRefusedError(`Card refused: ${unsaid}`, "shape", unsaid);
   const steps = input.requiredActions ?? [];
   const split = splitPlanDeclaration(input.planParts, steps);
