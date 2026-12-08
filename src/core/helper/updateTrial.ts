@@ -129,29 +129,33 @@ export function claimWorkerInstall(
   }
 }
 
+export async function waitForWorkerInstall(
+  dataDir: string,
+  revision: string,
+  deferred = false,
+): Promise<() => void> {
+  for (;;) {
+    try {
+      return claimWorkerInstall(dataDir, revision, deferred);
+    } catch (error) {
+      if (
+        !(error instanceof WorkerInstallBusyError) ||
+        isProfileRetired(dirname(dataDir)) ||
+        workerInstallRevision(dataDir) !== revision
+      )
+        throw error;
+      await delay(100);
+    }
+  }
+}
+
 export function deferWorkerInstall(
   dataDir: string,
   work: () => Promise<void>,
 ): () => Promise<void> {
   const revision = workerInstallRevision(dataDir);
   return async () => {
-    let release: () => void;
-    for (;;) {
-      try {
-        release = claimWorkerInstall(dataDir, revision, true);
-        break;
-      } catch (error) {
-        if (
-          !(error instanceof WorkerInstallBusyError) ||
-          isProfileRetired(dirname(dataDir)) ||
-          workerInstallRevision(dataDir) !== revision
-        )
-          throw error;
-        // The exact trial still owns its handoff. A contender may be testing
-        // the claim only to find that the trial does not let it install.
-        await delay(100);
-      }
-    }
+    const release = await waitForWorkerInstall(dataDir, revision, true);
     try {
       await work();
     } finally {
@@ -344,7 +348,7 @@ export type TrialRestore = {
  * still open then is taken (one rename), each thing set aside is put back at
  * its place without first deleting the current copy, what the new copy set
  * up goes, the trial is kept as what went back,
- * and the service manager's own commands run last.
+ * and the manager must acknowledge starting the restored worker before the backup is removed.
  */
 export function watcherScript(
   at: {
@@ -384,45 +388,33 @@ export function watcherScript(
             "done",
           ]
         : [`mv ${claim} ${going} 2>/dev/null || exit 0`]),
-    ...(at.packageInstaller || at.lostWatcher
-      ? []
-      : [
-          `trap ${q(`rm -f ${trial} ${going}`)} EXIT`,
-          `if [ ! -e ${q(at.previous)} ]; then exit 0; fi`,
-        ]),
   ];
-  for (const { from, to, copy } of restore.restore) {
-    if (copy) {
-      // i18n-exempt: shell commands; stage on the destination filesystem before replacing a file.
-      lines.push(
-        `if [ -e ${q(from)} ]; then`,
-        `  tmp=$(mktemp ${q(join(dirname(to), ".infinitary-restore.XXXXXX"))}) || exit 1`,
-        `  if ! cp -p ${q(from)} "$tmp" || ! mv -f "$tmp" ${q(to)}; then rm -f "$tmp"; exit 1; fi`,
-        "fi",
-      );
-      continue;
-    }
+  for (const { from, to } of restore.restore) {
     const failed = q(`${to}.failed`);
-    // i18n-exempt: shell lines.
+    // i18n-exempt: shell commands; keep the backup retryable until the manager acknowledges it.
     lines.push(
-      `if [ -e ${q(from)} ]; then`,
-      `  rm -rf ${failed}`,
-      `  if [ -e ${q(to)} ]; then mv ${q(to)} ${failed} || exit 1; fi`,
-      `  mv ${q(from)} ${q(to)} || { mv ${failed} ${q(to)}; rm -f ${going}; exit 1; }`,
-      `  rm -rf ${failed}`,
-      "fi",
+      `[ -e ${q(from)} ] || exit 1`,
+      `tmp=$(mktemp -d ${q(join(dirname(to), ".infinitary-restore.XXXXXX"))}) || exit 1`,
+      `if ! cp -pPR ${q(from)} "$tmp/restored"; then rm -rf "$tmp"; exit 1; fi`,
+      `if [ -e ${q(to)} ]; then rm -rf ${failed}; mv ${q(to)} ${failed} || exit 1; fi`,
+      `mv "$tmp/restored" ${q(to)} || { mv ${failed} ${q(to)}; rm -rf "$tmp"; exit 1; }`,
+      `rm -rf "$tmp" ${failed}`,
     );
   }
   // i18n-exempt: shell lines.
   for (const path of restore.remove) lines.push(`rm -rf ${q(path)}`);
-  // i18n-exempt: shell lines.
-  lines.push(
-    `rm -rf ${q(at.previous)}`,
-    `rm -f ${trial}`,
-    `mv ${going} ${q(at.back)}`,
-    "trap - EXIT",
-  );
-  for (const command of restore.commands) lines.push(command.map(q).join(" "));
+  const resume = restore.commands.map((command) => {
+    const ask = command.map(q).join(" ");
+    // launchd can report that the prior label is absent; bootstrap still has to acknowledge it.
+    return command[1] === "bootout" ? `(${ask} || :)` : ask;
+  });
+  if (resume.length) {
+    // i18n-exempt: a failed manager start leaves the trial claimed and its backup intact.
+    if (at.lostWatcher) lines.push(`${resume.join(" && ")} || exit 1`);
+    else lines.push(`until ${resume.join(" && ")}; do sleep 5; done`);
+  }
+  // i18n-exempt: shell cleanup runs only after the restored service starts.
+  lines.push(`rm -rf ${q(at.previous)}`, `rm -f ${trial}`, `mv ${going} ${q(at.back)}`);
   return lines.join("\n");
 }
 
@@ -616,8 +608,15 @@ export function putBack(pairs: readonly RestorePair[], previous: string): void {
       const temp = mkdtempSync(join(dirname(to), ".infinitary-restore-"));
       const staged = join(temp, basename(to));
       try {
-        cpSync(from, staged, { verbatimSymlinks: true, preserveTimestamps: true });
-        renameSync(staged, to);
+        cpSync(from, staged, { recursive: true, verbatimSymlinks: true, preserveTimestamps: true });
+        const displaced = join(temp, "displaced");
+        if (existsSync(to)) renameSync(to, displaced);
+        try {
+          renameSync(staged, to);
+        } catch (error) {
+          if (existsSync(displaced)) renameSync(displaced, to);
+          throw error;
+        }
       } finally {
         rmSync(temp, { recursive: true, force: true });
       }

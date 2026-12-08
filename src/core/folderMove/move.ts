@@ -13,7 +13,7 @@ import {
 import { basename, dirname, isAbsolute, join, relative } from "node:path";
 import { isWordState } from "@shared/wordProfiles";
 import { folderHolder, processAlive } from "../helper/lock";
-import { workerMaintenanceActive, workerRecoveryPending } from "../helper/workerMaintenance";
+import { trialInProgress } from "../helper/updateTrial";
 import { assertSavedDataCompatible } from "../storage/db";
 import {
   acquireMoveLock,
@@ -304,11 +304,7 @@ export async function runMove(
   workerRevisionStillMatches?: () => boolean,
 ): Promise<MoveOutcome> {
   const { from, to } = move;
-  const workerBusy = () =>
-    [from, to].some(
-      (dir) =>
-        workerMaintenanceActive(join(dir, "work")) || workerRecoveryPending(join(dir, "work")),
-    );
+  const workerBusy = () => [from, to].some((dir) => trialInProgress(join(dir, "work")));
   if (workerBusy()) return { kind: "refused", refusal: { reason: "busy" } };
   const now = deps.now ?? (() => new Date());
   const alive = deps.alive ?? processAlive;

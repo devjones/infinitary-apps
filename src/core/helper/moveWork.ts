@@ -15,7 +15,7 @@ import {
 import { fetchedLauncher } from "./join";
 import { type HelperPlace, workFolderNow } from "./place";
 import type { Launcher } from "./serviceLifecycle";
-import { claimWorkerInstall, workerInstallRevision } from "./updateTrial";
+import { waitForWorkerInstall, workerInstallRevision } from "./updateTrial";
 
 /**
  * The work's own part in the one-time move of the Infinitary rename
@@ -174,7 +174,7 @@ export async function handBackgroundOver(
 ): Promise<boolean> {
   let release: () => void;
   try {
-    release = claimWorkerInstall(dataDir, revision);
+    release = await waitForWorkerInstall(dataDir, revision);
   } catch {
     return false;
   }

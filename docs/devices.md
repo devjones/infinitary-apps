@@ -1248,13 +1248,14 @@ None of these asks anything of that computer.
 A computer that keeps a copy whose sealed file already holds its key moves as before, with no question (below, "Secrets on a computer that keeps a copy").
 
 Move now asks that computer for its lock with `inf:home:lock`, bound to the move's id: it answers the public half of its own lock, the one a copy keeps, or makes one now in the same keychain item when it keeps none, and notes in the move's folder that it made it (`IncomingHomeMove.lock`, `src/core/homeMove/arriving.ts`).
-If managed policy interrupts confirmation, the old home remembers the deferred lock cleanup across restart.
+Before asking for a key, the old home records the destination and move ID so it can reconcile ownership after an interruption.
 A fresh, allowed request retires the lock only while the abandoned move owns it exclusively.
 Sharing that lock with a standby copy or another move ends exclusive ownership.
 A cleanup the custody store refuses stays pending without offering its key to a fresh move.
 A destination that already undid an arrival reports it gone even when lock cleanup is still pending.
 The next move resolves pending exclusive lock ownership before offering a key.
-It keeps resumable files and replays explicit cancellations.
+Every new move replays unacknowledged cancellations before reading reusable files, even when it needs no Secrets confirmation.
+The destination acknowledges Cancel only after removing the unfinished files, and keeps exclusive ownership records until custody is retired or adopted.
 Confirmed local recovery defers this work until the destination is reachable.
 
 A computer whose hello lists `standby-secrets-hybrid` also answers its lock's ML-KEM half (below, "The post-quantum half").

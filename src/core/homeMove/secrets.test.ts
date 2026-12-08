@@ -11,6 +11,7 @@ import { join } from "node:path";
 import type { HomeMoveOrderChannel } from "@shared/homeMove";
 import { SECRET_DEVICE_WORDS, SECRETS_WORDS } from "@shared/secrets";
 import { describe, expect, it, vi } from "vitest";
+import { deferred } from "../../../tests/helpers/deferred";
 import {
   type DisposableCustody,
   disposableCustody,
@@ -488,8 +489,127 @@ describe("Secrets crossing in a move", () => {
       ok: false,
       text: HOME_MOVE_WORDS.secretsRefused,
     });
-    expect(orders.slice(2)).toEqual(["inf:home:abandon", "inf:home:lock", "inf:home:abandon"]);
+    expect(orders[0]).toBe("inf:home:abandon");
+    expect(orders.slice(-2)).toEqual(["inf:home:lock", "inf:home:abandon"]);
     expect(existsSync(join(journal, move))).toBe(false);
+  });
+
+  it("records the destination and move before asking it to create a key", async () => {
+    const { old, oldSecrets, to, outgoing } = await secretsMove();
+    const journal = join(
+      old.userData,
+      "home-moving",
+      "retired-locks",
+      createHash("sha256").update("mini").digest("hex"),
+    );
+    const answer = to.incoming.answer.bind(to.incoming);
+    let recordedAtRequest = false;
+    let move = "";
+    to.incoming.answer = (channel, args) => {
+      if (channel === "inf:home:lock") {
+        move = (args as [{ move: string }])[0].move;
+        recordedAtRequest = existsSync(join(journal, move));
+      }
+      return answer(channel, args);
+    };
+    oldSecrets.confirmation.answer = false;
+    await expect(outgoing.start("mini")).resolves.toEqual({
+      ok: false,
+      text: HOME_MOVE_WORDS.secretsRefused,
+    });
+    expect(recordedAtRequest).toBe(true);
+    expect(existsSync(join(journal, move))).toBe(false);
+  });
+
+  it("acknowledges deferred Cancel before a move that already has a standby copy", async () => {
+    const { old, to, outgoing, orders, progress } = await secretsMove({ secretsGoTo: () => true });
+    const move = randomUUID();
+    const partial = join(to.homeData, "work", HOME_ARRIVING_DIR, move, "files");
+    mkdirSync(partial, { recursive: true });
+    writeFileSync(join(partial, "notes.md"), "cancelled partial copy");
+    const journal = join(
+      old.userData,
+      "home-moving",
+      "retired-locks",
+      createHash("sha256").update("mini").digest("hex"),
+    );
+    mkdirSync(journal, { recursive: true });
+    writeFileSync(join(journal, move), "cancelled");
+    expect((await outgoing.start("mini")).ok).toBe(true);
+    expect(orders[0]).toBe("inf:home:abandon");
+    expect(existsSync(partial)).toBe(false);
+    expect(existsSync(join(journal, move))).toBe(false);
+    expect(await finished(progress)).toMatchObject({ stage: "moved" });
+    expect(orders).not.toContain("inf:home:lock");
+  });
+
+  it("keeps an earlier exclusive key marker when acknowledging another move’s Cancel", async () => {
+    const { lock, to } = await secretsMove();
+    const move = randomUUID();
+    const held = await to.incoming.answer("inf:home:lock", [{ move }]);
+    const dir = join(to.homeData, "work", HOME_ARRIVING_DIR, move);
+    const partial = join(dir, "files");
+    mkdirSync(partial, { recursive: true });
+    writeFileSync(join(partial, "notes.md"), "earlier copy");
+    await expect(
+      to.incoming.answer("inf:home:abandon", [{ move: randomUUID(), cancelled: true }]),
+    ).resolves.toMatchObject({ dropped: true });
+    expect(existsSync(partial)).toBe(false);
+    expect(existsSync(join(dir, "lock-made.json"))).toBe(true);
+    const next = await to.incoming.answer("inf:home:lock", [
+      { move: randomUUID(), retireLock: move },
+    ]);
+    expect(next).toMatchObject({ key: expect.any(String), retiredLock: true });
+    expect(next).not.toMatchObject(held as object);
+    expect(await readStandbyLock(lock)).toBeDefined();
+  });
+
+  it("finishes a concurrent explicit Cancel even when a plain abandon is in progress", async () => {
+    const { lock, to } = await secretsMove();
+    const move = randomUUID();
+    await to.incoming.answer("inf:home:lock", [{ move }]);
+    const earlier = join(to.homeData, "work", HOME_ARRIVING_DIR, randomUUID(), "files");
+    mkdirSync(earlier, { recursive: true });
+    writeFileSync(join(earlier, "notes.md"), "earlier copy");
+    const started = deferred<void>();
+    const proceed = deferred<void>();
+    const remove = lock.remove;
+    if (!remove) throw new Error("Expected custody removal");
+    lock.remove = async (slot) => {
+      started.resolve();
+      await proceed.promise;
+      return remove(slot);
+    };
+    const plain = to.incoming.answer("inf:home:abandon", [{ move }]);
+    await started.promise;
+    const cancel = to.incoming.answer("inf:home:abandon", [{ move, cancelled: true }]);
+    proceed.resolve();
+    await expect(plain).resolves.toMatchObject({ dropped: true });
+    await expect(cancel).resolves.toMatchObject({ dropped: true });
+    expect(existsSync(earlier)).toBe(false);
+  });
+
+  it("acknowledges retirement of a completed arrival without removing its adopted key", async () => {
+    const { to, outgoing, lock, progress } = await secretsMove();
+    const answer = to.incoming.answer.bind(to.incoming);
+    let arrived = "";
+    to.incoming.answer = (channel, args) => {
+      if (channel === "inf:home:arrive") arrived = (args as [{ move: string }])[0].move;
+      return answer(channel, args);
+    };
+    expect((await outgoing.start("mini")).ok).toBe(true);
+    expect(await finished(progress)).toMatchObject({ stage: "moved" });
+    if (!arrived) throw new Error("Expected an arrived move");
+    const held = await readStandbyLock(lock);
+    if (!held || held === "unavailable") throw new Error("Expected the adopted key");
+    const marker = join(to.homeData, "work", HOME_ARRIVING_DIR, arrived, "lock-made.json");
+    // Older destinations left the exclusive marker beside the completed receipt.
+    writeFileSync(marker, JSON.stringify({ key: held.publicKey }));
+    await expect(
+      answer("inf:home:lock", [{ move: randomUUID(), retireLock: arrived }]),
+    ).resolves.toMatchObject({ key: held.publicKey, retiredLock: true });
+    expect(await readStandbyLock(lock)).toEqual(held);
+    expect(existsSync(marker)).toBe(false);
   });
 
   it("records refused custody cleanup after a failed transfer for the next outgoing move", async () => {

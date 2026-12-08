@@ -737,6 +737,11 @@ export class OutgoingHomeMove {
     let secrets: Running["secrets"];
     let left = 0;
     try {
+      if (!(await this.replayCancelled(deviceId, signal)))
+        return {
+          ok: false,
+          text: HOME_MOVE_WORDS.outOfReach(this.host.computer(deviceId)?.name ?? deviceId),
+        };
       const checked = await this.check(deviceId, leave, address, {}, signal);
       ready = checked.ready;
       left = checked.left;
@@ -804,23 +809,13 @@ export class OutgoingHomeMove {
     signal?.addEventListener("abort", drop, { once: true });
     try {
       const journal = this.retiredLockDir(deviceId);
-      let retireLocks = existsSync(journal)
+      const retireLocks = existsSync(journal)
         ? readdirSync(journal).filter((id) => homeMoveIdSchema.safeParse(id).success)
         : [];
-      for (const id of retireLocks) {
-        const file = join(journal, id);
-        if (readFileSync(file, "utf8") !== "cancelled") continue;
-        signal?.throwIfAborted();
-        const answer = homeMoveOrders[HOME_ABANDON_ORDER].response.parse(
-          await this.host.ask(deviceId, HOME_ABANDON_ORDER, [{ move: id, cancelled: true }]),
-        );
-        if (!answer.dropped) return "unavailable";
-        if (!answer.lockPending) rmSync(file, { force: true });
-      }
-      retireLocks = retireLocks.filter((id) => existsSync(join(journal, id)));
       const [retireLock] = retireLocks;
       signal?.throwIfAborted();
       const hybrid = moving.hybrid?.(deviceId) === true;
+      this.keepLockCleanup(deviceId, move);
       asked = true;
       const { key, pq, retiredLock, retiredLocks } = homeMoveOrders[HOME_LOCK_ORDER].response.parse(
         await this.host.ask(deviceId, HOME_LOCK_ORDER, [
@@ -855,6 +850,37 @@ export class OutgoingHomeMove {
     return join(this.host.stagingDir, "retired-locks", device);
   }
 
+  private async replayCancelled(deviceId: string, signal?: AbortSignal): Promise<boolean> {
+    const journal = this.retiredLockDir(deviceId);
+    try {
+      signal?.throwIfAborted();
+      if (!existsSync(journal)) return true;
+      for (const id of readdirSync(journal)) {
+        if (!homeMoveIdSchema.safeParse(id).success) continue;
+        const file = join(journal, id);
+        if (readFileSync(file, "utf8") !== "cancelled") continue;
+        signal?.throwIfAborted();
+        const answer = homeMoveOrders[HOME_ABANDON_ORDER].response.parse(
+          await this.host.ask(deviceId, HOME_ABANDON_ORDER, [{ move: id, cancelled: true }]),
+        );
+        if (!answer.dropped) return false;
+        if (answer.lockPending) writePrivate(file, "");
+        else rmSync(file, { force: true });
+      }
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  private clearLockCleanup(deviceId: string, move: string): void {
+    try {
+      rmSync(join(this.retiredLockDir(deviceId), move), { force: true });
+    } catch {
+      // Replaying an acknowledged receipt is safe after adoption or retirement.
+    }
+  }
+
   private async abandonLock(
     deviceId: string,
     move: string,
@@ -862,19 +888,17 @@ export class OutgoingHomeMove {
     cancelled?: boolean,
   ): Promise<void> {
     this.host.moveSecrets?.drop(move, deviceId);
-    const defer = () => this.keepLockCleanup(deviceId, move, cancelled);
-    if (signal?.aborted) defer();
-    else {
-      try {
-        const answer = homeMoveOrders[HOME_ABANDON_ORDER].response.parse(
-          await this.host.ask(deviceId, HOME_ABANDON_ORDER, [
-            { move, ...(cancelled ? { cancelled } : {}) },
-          ]),
-        );
-        if (!answer.dropped || answer.lockPending) defer();
-      } catch {
-        defer();
-      }
+    this.keepLockCleanup(deviceId, move, cancelled);
+    if (signal?.aborted) return;
+    try {
+      const answer = homeMoveOrders[HOME_ABANDON_ORDER].response.parse(
+        await this.host.ask(deviceId, HOME_ABANDON_ORDER, [
+          { move, ...(cancelled ? { cancelled } : {}) },
+        ]),
+      );
+      if (answer.dropped && !answer.lockPending) this.clearLockCleanup(deviceId, move);
+    } catch {
+      // The durable receipt remains until an acknowledged disposition.
     }
   }
 
@@ -909,8 +933,8 @@ export class OutgoingHomeMove {
       return { ok: false, text: HOME_MOVE_WORDS.stillAsking(running.name) };
     try {
       this.keepLockCleanup(pending.to, pending.move);
-    } catch (error) {
-      return { ok: false, text: HOME_MOVE_WORDS.notDropped(running.name, reason(error)) };
+    } catch {
+      // A request made by this version already has its receipt. Local recovery does not require another write.
     }
     running.startedHere = true;
     this.host.moveSecrets?.drop(pending.move, pending.to);
@@ -1050,21 +1074,25 @@ export class OutgoingHomeMove {
       // A move that failed before the stop leaves what arrived for the next
       // one to take, where the destination keeps it; a Cancel drops it, and
       // what earlier unfinished moves left there with it.
-      if (!running.signal?.aborted && (cancelled || running.frozen || !running.resumes))
-        await this.abandonLock(
-          running.to,
-          running.move,
-          running.signal,
-          cancelled && Boolean(running.resumes),
-        );
-      else if (typeof running.secrets === "object" || (cancelled && running.resumes))
-        await this.abandonLock(
-          running.to,
-          running.move,
-          AbortSignal.abort(),
-          cancelled && Boolean(running.resumes),
-        );
-      else this.host.moveSecrets?.drop(running.move, running.to);
+      try {
+        if (!running.signal?.aborted && (cancelled || running.frozen || !running.resumes))
+          await this.abandonLock(
+            running.to,
+            running.move,
+            running.signal,
+            cancelled && Boolean(running.resumes),
+          );
+        else if (typeof running.secrets === "object" || (cancelled && running.resumes))
+          await this.abandonLock(
+            running.to,
+            running.move,
+            AbortSignal.abort(),
+            cancelled && Boolean(running.resumes),
+          );
+        else this.host.moveSecrets?.drop(running.move, running.to);
+      } catch {
+        // A local disk error must not stop the first mate from resuming here.
+      }
       if (movedHome) this.host.removeMovedHome(movedHome.deviceId);
       rmSync(join(this.host.stagingDir, running.move), { recursive: true, force: true });
       if (running.frozen) {
@@ -1137,6 +1165,7 @@ export class OutgoingHomeMove {
         ),
       );
       if (answer.lockPending) this.keepLockCleanup(running.to, running.move);
+      else if (answer.dropped) this.clearLockCleanup(running.to, running.move);
       return answer;
     };
     let arrived: Arrived | null = null;
@@ -1175,6 +1204,7 @@ export class OutgoingHomeMove {
     // The first mate runs on the destination now: nothing here starts it
     // again, and the mark stays until this computer starts again as a Mac of it.
     rmSync(join(this.host.stagingDir, running.move), { recursive: true, force: true });
+    this.clearLockCleanup(running.to, running.move);
     // The addresses that answered before the stop go first, so every device dials one that answered.
     const addresses = answeredFirst(arrived.addresses, pending.reached ?? []);
     const [at, ...also] = addresses as [string, ...string[]];

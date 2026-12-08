@@ -217,6 +217,44 @@ describe("the work mode started by its home over Remote Login", () => {
     ]);
   });
 
+  it("records the paused worker and resumes it only once when installed restart is suspended", async () => {
+    const at = await joined();
+    const manager = at.background;
+    if (!("launchctl" in manager)) throw new Error("Expected launchd");
+    const policy = new AbortController();
+    const before = readInstalled(at.dataDir);
+    let pause: unknown;
+    let stopped = 0;
+    const path = join(at.dataDir, "worker-recovery.json");
+    const outcome = await restartInstalled(
+      {
+        dataDir: at.dataDir,
+        expected: EXPECTED,
+        backgroundEnv: {},
+        signal: policy.signal,
+        background: {
+          ...manager,
+          launchctl: async (args) => {
+            if (args[0] === "bootout" && ++stopped === 1)
+              pause = existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : null;
+            if (args[0] === "bootout" && stopped === 2) policy.abort();
+            return manager.launchctl(args);
+          },
+        },
+      },
+      { executable: "/Applications/Infinitary.app/Contents/MacOS/Infinitary", args: [] },
+    );
+    expect(outcome).toEqual({ firstmate: "refused", reason: REMOTE_ACCESS_DISABLED_REASON });
+    expect(pause).toMatchObject({
+      priorInstall: before,
+      enrollment: [EXPECTED.homeKey, EXPECTED.deviceId],
+    });
+    expect(at.asked.filter(([verb]) => verb === "bootstrap")).toEqual([
+      ["bootstrap", "gui/502", before.service?.file],
+    ]);
+    expect(existsSync(path)).toBe(false);
+  });
+
   it("updates to the copy the home sent: stops the run, keeps the copy, starts it again", async () => {
     const at = await joined();
     const sent = bundleAt(scratchDir("infinitary-from-home-sent-"), "the home's version");
@@ -572,13 +610,21 @@ describe("the work mode started by its home over Remote Login", () => {
 
   // An update over Remote Login is on trial too (INF-5468's plan, piece 2):
   // a copy that never reaches the home is taken away within the wait.
-  it("goes back to the copy it replaced when the one the home sent never reaches the home", async () => {
+  it("goes back to the copy it replaced when the one the home sent never reaches the home", {
+    timeout: 15_000,
+  }, async () => {
     const at = await joined();
     // A launchctl of the test's own, so the watcher the update leaves can ask it too.
     const dir = scratchDir("infinitary-from-home-launchctl-");
     const log = join(dir, "asked.log");
     const program = join(dir, "launchctl");
-    writeFileSync(program, `#!/bin/sh\necho "$*" >> "${log}"\n`, { mode: 0o755 });
+    const refuse = join(dir, "refuse-once");
+    const refused = join(dir, "refused");
+    writeFileSync(
+      program,
+      `#!/bin/sh\necho "$*" >> "${log}"\nif [ "$1" = bootstrap ] && [ -e "${refuse}" ]; then mv "${refuse}" "${refused}"; exit 1; fi\n`,
+      { mode: 0o755 },
+    );
     const background: BackgroundContext = { ...at.background, launchctl: launchctlAt(program) };
     const asked = () => (existsSync(log) ? readFileSync(log, "utf8").trim().split("\n") : []);
     const file = join(at.background.homeDir, "Library", "LaunchAgents", `${label}.plist`);
@@ -587,7 +633,14 @@ describe("the work mode started by its home over Remote Login", () => {
     const sent = bundleAt(scratchDir("infinitary-from-home-sent-"), "the home's version");
 
     const outcome = await updateFromHome(
-      { dataDir: at.dataDir, background, backgroundEnv: {}, expected: EXPECTED, trialSeconds: 1 },
+      {
+        dataDir: at.dataDir,
+        background,
+        backgroundEnv: {},
+        expected: EXPECTED,
+        trialSeconds: 1,
+        signal: new AbortController().signal,
+      },
       sent,
     );
     expect(outcome).toEqual({ firstmate: "updated", background: "running" });
@@ -595,12 +648,20 @@ describe("the work mode started by its home over Remote Login", () => {
       "the home's version",
     );
 
-    // Nothing ends the trial: the watcher puts the old copy, agent and record
-    // back, then has launchd read the agent anew.
-    const startedNew = asked().length;
+    writeFileSync(refuse, "");
+    await expect.poll(() => existsSync(refused), { timeout: 8_000 }).toBe(true);
+    expect(existsSync(trialPathOf(at.dataDir))).toBe(true);
+    expect(existsSync(join(at.dataDir, "app", "before-update"))).toBe(true);
+    expect(existsSync(join(at.dataDir, "app", "went-back.json"))).toBe(false);
     await expect
-      .poll(() => asked().slice(startedNew), { timeout: 8_000 })
-      .toEqual([`bootout gui/502/${label}`, `bootstrap gui/502 ${file}`]);
+      .poll(() => existsSync(join(at.dataDir, "app", "went-back.json")), { timeout: 8_000 })
+      .toBe(true);
+    expect(asked().slice(-4)).toEqual([
+      `bootout gui/502/${label}`,
+      `bootstrap gui/502 ${file}`,
+      `bootout gui/502/${label}`,
+      `bootstrap gui/502 ${file}`,
+    ]);
     expect(readFileSync(join(at.kept, "Contents", "MacOS", "Firstmate 3000"), "utf8")).toContain(
       "the old version",
     );

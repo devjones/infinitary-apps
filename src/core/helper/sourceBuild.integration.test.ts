@@ -32,16 +32,20 @@ const LAUNCHER = { executable: "/Applications/Infinitary.app/Contents/MacOS/Infi
 /** A Mac's background set up for the installed app, with launchctl a stand-in that writes down what it was asked. */
 async function macAt() {
   const homeDir = scratchDir("infinitary-source-home-");
+  const asked: string[][] = [];
   const context: BackgroundContext = {
     flavor: "dev",
     dataDir: join(scratchDir("infinitary-source-"), "work"),
     homeDir,
     uid: 502,
-    launchctl: async () => ({ ok: true, output: "" }),
+    launchctl: async (args) => {
+      asked.push([...args]);
+      return { ok: true, output: "" };
+    },
   };
   await startInBackground(context, { launcher: LAUNCHER, env: {}, app: null });
   const agent = join(homeDir, "Library", "LaunchAgents", `${serviceLabel("dev")}.plist`);
-  return { context, agent };
+  return { context, agent, asked };
 }
 
 /** The home's committed tree as one gzipped tar, which the stand-in home sends to the sink. */
@@ -119,7 +123,7 @@ describe("building the home's source on a Mac", () => {
   });
 
   it("runs deferred reload after a transient maintenance claim", async () => {
-    const { context } = await macAt();
+    const { context, agent, asked } = await macAt();
     const { run } = steps();
     const built = await buildSourceHere({
       dataDir: context.dataDir,
@@ -134,9 +138,15 @@ describe("building the home's source on a Mac", () => {
     if (!("afterRun" in built) || !built.afterRun) throw new Error("Expected deferred install");
     const release = workerMaintenanceClaim(context.dataDir);
     if (!release) throw new Error("Expected maintenance claim");
+    asked.length = 0;
     const handoff = built.afterRun();
+    expect(asked).toEqual([]);
     release();
-    await expect(handoff).resolves.toBeUndefined();
+    await handoff;
+    expect(asked).toEqual([
+      ["bootout", `gui/502/${serviceLabel("dev")}`],
+      ["bootstrap", "gui/502", agent],
+    ]);
   });
 
   it("leaves the registered worker and backup untouched when a maintenance owner arrives during a build", async () => {

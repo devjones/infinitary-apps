@@ -561,11 +561,12 @@ export async function startInBackground(
   },
 ): Promise<InBackgroundNow> {
   const claim = options.holdsMaintenance ? () => {} : workerMaintenanceClaim(context.dataDir);
+  const paused = options.holdsMaintenance && workerPausePending(context.dataDir);
   if (
     !claim ||
     (!options.holdsMaintenance && trialInProgress(context.dataDir, true)) ||
     (workerRecoveryPending(context.dataDir) &&
-      (!options.holdsMaintenance || !options.recoveryFiles))
+      (!options.holdsMaintenance || (!options.recoveryFiles && !paused)))
   ) {
     claim?.();
     throw new BackgroundRestoreError("worker-maintenance", {});
@@ -574,9 +575,7 @@ export async function startInBackground(
     const moved = await moveInBackground(context, {
       ...options,
       label: serviceLabel(context.flavor, context.spelling),
-      recoveryFiles:
-        options.recoveryFiles ??
-        (options.signal ? { previous: null, pairs: [], remove: null } : undefined),
+      recoveryFiles: options.recoveryFiles ?? (options.signal || paused ? pauseFiles : undefined),
     });
     try {
       await moved.retire();
@@ -630,6 +629,7 @@ const workerDefinitionSchema = z.object({
 type WorkerDefinition = z.infer<typeof workerDefinitionSchema>;
 const workerRecoverySchema = z.object({
   definition: workerDefinitionSchema.optional(),
+  pauseOnly: z.literal(true).optional(),
   priorInstall: installedSchema.omit({ version: true }).nullable().optional(),
   enrollment: z.tuple([z.string(), z.string()]).optional(),
   previous: z.string().nullable(),
@@ -639,7 +639,7 @@ const workerRecoverySchema = z.object({
 type WorkerRecovery = z.infer<typeof workerRecoverySchema>;
 export type WorkerRecoveryFiles = Omit<
   WorkerRecovery,
-  "definition" | "priorInstall" | "enrollment"
+  "definition" | "priorInstall" | "enrollment" | "pauseOnly"
 >;
 
 function workerEnrollment(dataDir: string): [string, string] | undefined {
@@ -647,13 +647,38 @@ function workerEnrollment(dataDir: string): [string, string] | undefined {
   return grant && [grant.homeKey, grant.deviceId];
 }
 
+const pauseFiles: WorkerRecoveryFiles = { previous: null, pairs: [], remove: null };
+
+export function workerPausePending(dataDir: string): boolean {
+  const path = workerRecoveryPath(dataDir);
+  if (!existsSync(path)) return false;
+  try {
+    const saved = workerRecoverySchema.parse(JSON.parse(readFileSync(path, "utf8")));
+    return (
+      saved.pauseOnly === true &&
+      !saved.definition &&
+      saved.previous === null &&
+      saved.pairs.length === 0 &&
+      saved.remove === null &&
+      JSON.stringify(saved.enrollment) === JSON.stringify(workerEnrollment(dataDir)) &&
+      JSON.stringify(saved.priorInstall) === JSON.stringify(readInstalled(dataDir))
+    );
+  } catch {
+    return false;
+  }
+}
+
 export function stageWorkerRecovery(dataDir: string, files: WorkerRecoveryFiles): void {
-  if (workerRecoveryPending(dataDir)) throw new Error("Worker recovery is already pending.");
-  keepWorkerRecovery(dataDir, {
-    ...files,
-    priorInstall: readInstalled(dataDir),
-    enrollment: workerEnrollment(dataDir),
-  });
+  if (workerRecoveryPending(dataDir) && !workerPausePending(dataDir))
+    throw new Error("Worker recovery is already pending.");
+  writePrivate(
+    workerRecoveryPath(dataDir),
+    JSON.stringify({
+      ...files,
+      priorInstall: readInstalled(dataDir),
+      enrollment: workerEnrollment(dataDir),
+    }),
+  );
 }
 
 export function clearWorkerRecovery(dataDir: string): void {
@@ -688,10 +713,15 @@ export async function recoverWorker(
       saved.pairs.some(({ from }) => !existsSync(from))
     )
       return false;
+    const prior = saved.definition?.before ?? saved.priorInstall?.service;
+    if (saved.pauseOnly && (!prior || !workerPausePending(context.dataDir))) return false;
     const restore = () => restoreRecoveryArtifacts(context.dataDir, saved);
     if (saved.definition) await restoreWorkerDefinition(context, saved.definition, restore);
     else {
-      const release = await takeFolderWithin(context.dataDir, STOPPED_RUN_WAIT_MS);
+      const release =
+        saved.pauseOnly && prior
+          ? await stopForRestore(context, prior)
+          : await takeFolderWithin(context.dataDir, STOPPED_RUN_WAIT_MS);
       if (!release) return false;
       try {
         restore();
@@ -699,7 +729,6 @@ export async function recoverWorker(
         release();
       }
     }
-    const prior = saved.definition?.before ?? saved.priorInstall?.service;
     if (prior && !(await resumeRestoredService(context, prior))) return false;
     rmSync(path, { force: true });
     if (saved.previous) rmSync(saved.previous, { recursive: true, force: true });
@@ -835,7 +864,10 @@ export async function resumePausedWorker(
   context: BackgroundContext,
   service: Service,
 ): Promise<boolean> {
-  if (await resumeRestoredService(context, service).catch(() => false)) return true;
+  if (await resumeRestoredService(context, service).catch(() => false)) {
+    if (workerPausePending(context.dataDir)) clearWorkerRecovery(context.dataDir);
+    return true;
+  }
   if (!workerRecoveryPending(context.dataDir))
     stageWorkerRecovery(context.dataDir, { previous: null, pairs: [], remove: null });
   return false;
@@ -999,7 +1031,7 @@ export async function moveInBackground(
     const path = workerRecoveryPath(context.dataDir);
     if (existsSync(path)) {
       const staged = workerRecoverySchema.parse(JSON.parse(readFileSync(path, "utf8")));
-      const { priorInstall, definition, enrollment, ...files } = staged;
+      const { priorInstall, definition, enrollment, pauseOnly: _pauseOnly, ...files } = staged;
       if (
         definition ||
         JSON.stringify(files) !== JSON.stringify(journal) ||
@@ -1238,6 +1270,21 @@ export async function pauseInBackground(
   service: Service,
 ): Promise<void> {
   await adapterOf(context).pause(context, service);
+}
+
+/** Record the installed worker before pausing it under its maintenance claim. */
+export async function pauseInstalledWorker(
+  context: BackgroundContext,
+  service: Service,
+): Promise<void> {
+  if (!workerRecoveryPending(context.dataDir))
+    keepWorkerRecovery(context.dataDir, {
+      ...pauseFiles,
+      pauseOnly: true,
+      priorInstall: readInstalled(context.dataDir),
+      enrollment: workerEnrollment(context.dataDir),
+    });
+  await pauseInBackground(context, service);
 }
 
 /**

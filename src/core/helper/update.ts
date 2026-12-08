@@ -48,6 +48,7 @@ import {
   setAsidePath,
   trialInProgress,
   trialWatchOf,
+  waitForWorkerInstall,
   watchTrial,
   workerInstallRevision,
 } from "./updateTrial";
@@ -667,7 +668,7 @@ async function moveThenHandOver(
   }
   const work = join(at.to, basename(options.dataDir));
   if (!movedRevision) return;
-  const release = claimWorkerInstall(work, movedRevision);
+  const release = await waitForWorkerInstall(work, movedRevision);
   try {
     const app = join(work, "app", basename(at.kept));
     const launcher = fetchedLauncher(app);

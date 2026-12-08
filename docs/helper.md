@@ -557,12 +557,16 @@ Three other routes keep a trial the same way, each setting aside what it replace
   The record remains until the replacement is committed or the service manager acknowledges starting the restored worker.
   Installation, deferred update writes, and removal share a maintenance claim.
   Deferred updates wait for the claim without skipping their trial watcher, and a handover uses the exact installation that moved.
-  An outstanding trial blocks competing installation, and a pending recovery blocks profile moves until the old service resumes or removal disposes of it.
+  An outstanding trial or pending recovery blocks competing installation and profile moves.
+  A maintenance command records the installed worker before pausing it, and releases that record only after the manager acknowledges resume or a replacement is committed.
+  Committed removal disposes of the record without resuming the removed worker.
   Going back restores both files, takes the kept copy away, and starts the installed app again using launchd (`bootout`, then `bootstrap`) or systemd (`daemon-reload`, then `restart`).
 - A copy under the other name of the rename, whose work stays in its folder: `installed.json` is copied aside before the background moves, and once the run let the folder go the old copy and its agent's file are moved aside before the old agent is let go.
   Going back puts the three back, takes the new copy and its agent away, and starts the old agent again.
-- An update over Remote Login ("Started by the home"): the agent's file and `installed.json` are copied aside and the copy kept here moved aside before the sent copy is kept; the watcher starts once the background is running again.
-  Going back puts them back and has the service manager read the agent anew.
+- An update over Remote Login ("Started by the home"): the agent's file, `installed.json`, and the kept app are backed up before the sent copy replaces them.
+  The watcher starts once the background is running again.
+  Going back restores the bundle or executable with the agent and record.
+  The watcher keeps its trial and backup while the manager refuses to start the restored worker.
 
 A copy under the other name whose work moves into the other spelling's data folder keeps no trial: the move retires the older folder, which the copy before it cannot open again.
 A route whose background starts only at the next login, or not at all, keeps no trial either: the new copy could not reach the home within the wait, so the trial and what was set aside go and the new copy stays.

@@ -1,5 +1,5 @@
 import { type ChildProcess, spawn } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmdirSync, writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import { workLabelOf } from "@shared/codeNames";
 import { afterEach, describe, expect, it } from "vitest";
@@ -8,7 +8,8 @@ import { pauseInBackground, readInstalled, writeInstalled } from "../helper/back
 import { handBackgroundOver, moveWork } from "../helper/moveWork";
 import { helperPlace } from "../helper/place";
 import { SESSION_AGENT_FILE } from "../helper/runAgent";
-import { workerInstallRevision } from "../helper/updateTrial";
+import { beginTrial, disarmTrial, workerInstallRevision } from "../helper/updateTrial";
+import { workerMaintenanceClaim } from "../helper/workerMaintenance";
 import { isProfileRetired } from "../storage/retiredProfile";
 import { runMove } from "./move";
 import {
@@ -396,7 +397,29 @@ describe("taking over from the older copy that holds the saved work", () => {
       claudeConfigDir: scratchDir("infinitary-take-over-claude-"),
       hostname: HOSTNAME,
     };
-    expect((await runMove(move, deps)).kind).toBe("moved");
+    for (const profile of [move.from, move.to]) {
+      const work = join(profile, "work");
+      mkdirSync(join(work, "app"), { recursive: true });
+      beginTrial(work, join(work, "app", "Infinitary.app"));
+      expect(await runMove(move, deps)).toEqual({ kind: "refused", refusal: { reason: "busy" } });
+      expect(isProfileRetired(move.from)).toBe(false);
+      expect(disarmTrial(work)).toBe(true);
+      if (profile === move.to) {
+        rmdirSync(join(work, "app"));
+        rmdirSync(work);
+      }
+    }
+    let movedRevision: string | undefined;
+    expect(
+      (
+        await runMove(move, {
+          ...deps,
+          workerMoved: (work) => {
+            movedRevision = workerInstallRevision(work);
+          },
+        })
+      ).kind,
+    ).toBe("moved");
     const dataDir = join(move.to, "work");
     const label = workLabelOf("inf", "release");
     const handover = {
@@ -417,10 +440,15 @@ describe("taking over from the older copy that holds the saved work", () => {
       env: {},
       log: () => {},
     };
-    const movedRevision = workerInstallRevision(dataDir);
+    if (!movedRevision) throw new Error("Expected the moved installation revision");
     writeInstalled(dataDir, readInstalled(dataDir));
     await expect(handBackgroundOver(dataDir, handover, movedRevision)).resolves.toBe(false);
-    const handed = await handBackgroundOver(dataDir, handover);
+    const release = workerMaintenanceClaim(dataDir);
+    if (!release) throw new Error("Expected maintenance claim");
+    const waiting = handBackgroundOver(dataDir, handover, workerInstallRevision(dataDir));
+    expect(readInstalled(dataDir).service?.label).toBe(OLDER_LABEL);
+    release();
+    const handed = await waiting;
     expect(handed).toBe(true);
     expect(readInstalled(dataDir).service?.label).toBe(label);
     expect(existsSync(at.service.file)).toBe(false);

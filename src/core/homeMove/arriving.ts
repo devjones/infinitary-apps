@@ -9,7 +9,7 @@ import {
   rmSync,
   statSync,
 } from "node:fs";
-import { mkdir, open, rm, writeFile } from "node:fs/promises";
+import { mkdir, open, rm, rmdir, writeFile } from "node:fs/promises";
 import { connect } from "node:net";
 import { basename, dirname, isAbsolute, join, relative, sep } from "node:path";
 import { LOCAL_DOOR_FOLDER } from "@shared/connection";
@@ -289,11 +289,13 @@ export class IncomingHomeMove {
         if (id === move) continue;
         signal.throwIfAborted();
         const old = this.dirOf(id);
-        if (
+        if (existsSync(join(old, ARRIVED_FILE))) {
+          rmSync(join(old, LOCK_MADE_FILE), { force: true });
+        } else if (
           this.arriving.has(id) ||
           this.abandoning.has(id) ||
           this.layingOut.has(id) ||
-          [ARRIVING_FILE, ARRIVED_FILE].some((file) => existsSync(join(old, file)))
+          existsSync(join(old, ARRIVING_FILE))
         ) {
           if (existsSync(join(old, LOCK_MADE_FILE))) return { key: null, ...acknowledged() };
         } else if (!(await this.dropLockMade(id))) return { key: null, ...acknowledged() };
@@ -440,15 +442,14 @@ export class IncomingHomeMove {
     signal?: AbortSignal,
   ): Promise<{ dropped: boolean; lockPending?: boolean }> {
     const running = this.abandoning.get(move);
-    if (running) return running;
-    const abandoned = this.abandonOnce(move, signal)
-      .then((answer) => {
-        // The captain cancelled: what earlier unfinished moves left goes too.
-        if (!signal?.aborted && answer.dropped && cancelled)
-          void this.track(this.dropUnfinished(move));
-        return answer;
-      })
-      .finally(() => this.abandoning.delete(move));
+    const cleanup = async (answer: { dropped: boolean; lockPending?: boolean }) => {
+      if (answer.dropped && cancelled) await this.dropUnfinished(move, signal, true);
+      return answer;
+    };
+    if (running && !cancelled) return running;
+    const abandoned = (running ?? this.abandonOnce(move, signal)).then(cleanup).finally(() => {
+      if (this.abandoning.get(move) === abandoned) this.abandoning.delete(move);
+    });
     this.abandoning.set(move, abandoned);
     return abandoned;
   }
@@ -515,6 +516,7 @@ export class IncomingHomeMove {
     const dir = this.dirOf(move);
     writePrivate(join(dir, ARRIVED_FILE), `${JSON.stringify(arrived)}\n`);
     rmSync(join(dir, ARRIVING_FILE), { force: true });
+    rmSync(join(dir, LOCK_MADE_FILE), { force: true });
     rmSync(join(dir, "files"), { recursive: true, force: true });
     this.closeReceived(move);
     this.closeEarlier(move);
@@ -577,20 +579,40 @@ export class IncomingHomeMove {
    * The files go off the event loop's thread, since a folder may hold a
    * million of them.
    */
-  private async dropUnfinished(move: string): Promise<void> {
+  private async dropUnfinished(
+    move: string,
+    signal?: AbortSignal,
+    requireCleanup = false,
+  ): Promise<void> {
     for (const earlier of this.unfinished(move)) {
+      signal?.throwIfAborted();
       try {
         this.closeReceived(earlier);
+        const dir = this.dirOf(earlier);
         for (const [asking, lists] of this.earlier)
-          if (lists.some((each) => each.dir === this.dirOf(earlier))) this.closeEarlier(asking);
-        await rm(this.dirOf(earlier), { recursive: true, force: true });
+          if (lists.some((each) => each.dir === dir)) this.closeEarlier(asking);
+        for (const file of [
+          "files",
+          RECEIVED_FILE,
+          `${RECEIVED_FILE}-wal`,
+          `${RECEIVED_FILE}-shm`,
+        ]) {
+          signal?.throwIfAborted();
+          await rm(join(dir, file), { recursive: true, force: true });
+        }
+        await rmdir(dir).catch((error: NodeJS.ErrnoException) => {
+          if (error.code !== "ENOENT" && error.code !== "ENOTEMPTY" && error.code !== "EEXIST")
+            throw error;
+        });
         // i18n-exempt: a line of the work log, not shown
         this.options.log(`removed what an earlier move left: ${earlier}`);
       } catch (caught) {
+        if (requireCleanup) throw caught;
         // i18n-exempt: a line of the work log, not shown
         this.options.log(`could not remove what an earlier move left: ${String(caught)}`);
       }
     }
+    signal?.throwIfAborted();
   }
 
   private closeEarlier(move: string): void {

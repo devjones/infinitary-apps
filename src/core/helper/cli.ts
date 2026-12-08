@@ -37,7 +37,7 @@ import {
   agentProbe,
   type BackgroundContext,
   linuxReadiness,
-  pauseInBackground,
+  pauseInstalledWorker,
   pauseNewerWork,
   RUN_AGENT_ENV,
   readInstalled,
@@ -46,6 +46,7 @@ import {
   type ServiceManager,
   startInBackground,
   stopUnjoinedTask,
+  workerRecoveryPending,
 } from "./background";
 import { cleanUp } from "./cleanUp";
 import { connectFromHome } from "./connect";
@@ -481,8 +482,11 @@ async function runCommand(
               pauseBackground: async () => {
                 const { service } = readInstalled(place.dataDir);
                 if (!service) return null;
-                await pauseInBackground(background, service);
-                return () => resumePausedWorker(background, service);
+                await pauseInstalledWorker(background, service);
+                return () =>
+                  workerRecoveryPending(place.dataDir)
+                    ? resumePausedWorker(background, service)
+                    : Promise.resolve(true);
               },
             }
           : {}),
