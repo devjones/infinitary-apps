@@ -40,7 +40,7 @@ import { served } from "./providerRequest";
 import { seedQuotaFixture } from "./quotaFixtures";
 import { expandDock, nowRow, recordBar, recordCard } from "./rails";
 import { HELD_MOVE_TURN_MARKER, heldMoveTurn } from "./scenarios/heldMoveTurn";
-import { cardSurface, cardThread, shownCard } from "./stack";
+import { cardSurface, cardThread, showCard, shownCard } from "./stack";
 import { starterFor } from "./starters";
 import { pressKey, pressWindowKey, runFromSearch, typeInto } from "./windowKeys";
 
@@ -459,8 +459,9 @@ test("a move asked from a card needs a why to cancel, and the why is the first m
   ]);
   await expect.poll(async () => (await view(page, id))?.computerMove).toBeUndefined();
 
+  // The stand-in computer's own setup card can sit in front of this one.
+  await showCard(page, title);
   const card = shownCard(page, title);
-  await expect(card).toBeVisible({ timeout: 30_000 });
   const chat = card.locator("[data-card-chat-opens]");
   if (await chat.count()) await pressKey(chat, "Enter");
   const line = cardThread(page, cardId).locator('[data-thread-message="firstmate"]').last();
