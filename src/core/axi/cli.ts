@@ -163,6 +163,7 @@ export function unknownCommandAnswer<Context>(tool: TaskAxiCli<Context>, command
     `\`${tool.name}\` alone shows ${tool.bare}`,
     `\`${tool.name} --help\` describes each command`,
   ];
+  // i18n-exempt: served to the crew in English
   return `${encode({ error: `Unknown command: ${command}`, code: "VALIDATION_ERROR", help })}\n`;
 }
 
