@@ -45,6 +45,34 @@ export function resolveSelfSourceDir(location: SelfSourceLocation): string {
   return location.appPath;
 }
 
+/**
+ * What a read of the source facts depends on that can change while the app
+ * runs, read without walking the indexed files: where the source is, the
+ * running version and commit, and each index file's size, change time and
+ * file number. An update or a move of the source changes it, so facts kept
+ * under one stamp never stand for another (`SourceFactsRead`).
+ */
+export function selfSourceStamp(
+  location: SelfSourceLocation & { computer: string; version: string },
+): string {
+  const root = resolveSelfSourceDir(location);
+  const indexes = [
+    join(root, "self-map.json"),
+    ...(location.isPackaged ? [join(location.resourcesPath, "self-map.json")] : []),
+  ];
+  return JSON.stringify([
+    location.computer,
+    location.version,
+    location.isPackaged,
+    root,
+    location.sourceCommit ?? null,
+    ...indexes.map((path) => {
+      const found = statSync(path, { throwIfNoEntry: false });
+      return found ? [found.size, found.mtimeMs, found.ino] : null;
+    }),
+  ]);
+}
+
 /** Facts are read again for every conversation, never cached across updates or moves. */
 export type SelfSourceFacts = SourceIdentity & {
   root: string;
