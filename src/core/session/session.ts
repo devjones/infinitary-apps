@@ -258,10 +258,10 @@ export type SessionSpec = {
    * when its row of the Web search list is off or the app's routed
    * `web_search` serves the session instead (docs/web-search.md). A function
    * is asked before each of Claude's searches, so a switch turned off reaches
-   * a session already open; only this computer's factories take one. Absent
-   * keeps it.
+   * a session already open; on a computer that runs work it asks the home.
+   * Absent keeps it.
    */
-  providerSearch?: false | (() => boolean);
+  providerSearch?: false | (() => boolean | Promise<boolean>);
   /**
    * A one-shot Claude session that searches for the app (docs/web-search.md,
    * "Claude for other crewmates"): its only tool is the client's WebSearch,

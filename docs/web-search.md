@@ -22,8 +22,8 @@ The phone shows no Web search list: its Intelligence page lists accounts only, a
 
 ## Which source a search uses
 
-`searchOrder` (`src/shared/webSearch.ts`) gives the rows a search tries, read at each call: the crewmate's own provider's row first when it is on and this home can serve it, then every other row that is on, in the list's order.
-A plan row the home has no connected account for is skipped.
+`searchOrder` (`src/shared/webSearch.ts`) gives the rows a search tries, read at each call: the crewmate's own provider's row first when it is on, then every other row that is on, in the list's order.
+A plan row the crewmate's computer has no connected account for is skipped.
 A row that is off is never asked: `WebSearchService.search` (`src/core/search/webSearchService.ts`) reads the switch again just before it asks each row, so a switch turned off while a search runs stops the rows after it.
 A row that finds pages answers; a row that finds none, fails or is limited for now passes the search to the next row.
 
@@ -38,22 +38,32 @@ What a crewmate session is served is read when it opens (`servedWebSearch`, `cre
 - With every row off or unreachable, a crewmate has no search tool and reads the no-search-tool line (`crewmateSearchLine`, `src/core/pi/piResources.ts`).
 
 The app's `web_search` (`WEB_SEARCH_TOOL`, `src/core/pi/webSearchTool.ts`) takes one query and answers up to ten pages between reader-data marks, each with its title, address and excerpt, naming the source that answered (`web_search "<query>" with Exa Free: 3 pages.`).
+A source's own words on an error never reach the crewmate: the answer names the source and a fixed reason.
 When no row finds anything it says which rows were limited or failed and that the crewmate should try again later or use addresses it knows, never a browser; with every row off it says it sent nothing.
 
 ## The sources
 
-- **Codex** runs part 2's search session (`runCodexSearch`, `src/core/pi/codexSearch.ts`) on a Codex account: the crewmate's own when it is a Codex crewmate whose account this home holds, otherwise the account the account policy picks for the task (`selectForSpawn`), on the cheapest Codex model work may use.
+The rows are one module for every computer (`webSearchRows`, `src/core/search/webSearchRows.ts`); each computer gives its own accounts.
+
+- **Codex** runs part 2's search session (`runCodexSearch`, `src/core/pi/codexSearch.ts`) on a Codex account: the crewmate's own when it is a Codex crewmate, otherwise the account the account policy picks for the task, on the cheapest Codex model work may use.
 - **Claude** runs a one-shot Claude client session whose only tool is WebSearch and whose only user words are the query (`runClaudeSearch`, `src/core/search/claudeSearch.ts`), on the Claude account the account policy picks, from the root folder of the drive so no path of a working copy leaves with it.
   The pages are read off WebSearch's own output, never from the model's words.
 - **Exa Free** sends the query alone, as a POST to `https://mcp.exa.ai/mcp?tools=web_search_exa` with no key, header or cookie of the person's (`exaSearch`, `src/core/search/exaSearch.ts`), asking for five pages.
   A rate-limited answer (HTTP 429, or Exa's `ai.exa/rateLimited` mark) reads as limited for now.
   An unpackaged run may name a stand-in on this computer in `INFINITARY_EXA_URL` (`exaFreeUrl`); the hermetic journeys point it at a closed port unless a spec serves its own.
 
+A search's activity line names its source once the answer comes back: `Searched the web with Exa Free for "<query>"` (`CrewActions`, `src/core/tasks/crewActions.ts`), and a Claude crewmate's own WebSearch reads `Searched the web with Claude for "<query>"`.
+
 A plan row's search is counted on the account it ran on, under the task that asked (`recordUsage`, `docs/usage.md`).
 
 ## Where it runs
 
-Every `web_search` call runs at the home, for a crewmate here or on another computer, so the switches and the plan accounts it spends are the home's.
-A computer that runs work asks its home with `inf:work:web-search` (`src/shared/workTools.ts`).
+A search runs on the crewmate's own computer, on that computer's own accounts, and the switches are always the home's.
+For a crewmate here the home runs it (`homeWebSearch`, `src/core/search/homeWebSearch.ts`): the account policy's pick is `selectForSpawn`, and a crewmate's own row runs on its own account when this home holds it.
+On a computer that runs work the search runs there, beside the crewmate (`besideWebSearch`, `src/core/helper/besideWebSearch.ts`): its plan rows bind that computer's own accounts as its conversations do (`bindHere`), and a row with no account there is skipped.
+That computer asks its home only `inf:work:web-search-choice`, before each search and again before each row, which answers the list as it stands and the model each plan row searches with, since only the home knows which models work may use.
+An unanswered ask reads every row as off, so the search sends nothing.
+What a plan row's search spent there is booked at the home with `inf:work:web-search-usage`, on the account and model it ran on there.
+
 A home serves `web_search` to a placed crewmate, and sends `providerSearch: false` to take away its own provider's search, only when that computer's hello lists the `web-search-list` change (`src/shared/contract-changes/web-search-list.md`); a crewmate on an older computer keeps its own provider's search as before.
-A placed Claude crewmate's WebSearch follows the Claude switch as it stood when its session opened there.
+A placed Claude crewmate that keeps its WebSearch is sent `providerSearch: "ask"`: before each WebSearch its session there reads the Claude row in `inf:work:web-search-choice`, and an unanswered ask refuses the search.

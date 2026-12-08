@@ -43,7 +43,7 @@ source:
   "#usage":
     "b5ee4ecde9b11381"
   "#web-search":
-    "f145a6ba6fe9d6ee"
+    "394c8fbe864b2016"
   "#long-conversations":
     "929a6d93f00adcc5"
 title: Gói đăng ký và hạn mức
@@ -381,6 +381,7 @@ Dưới **Trí tuệ**, sau **Mô hình**, **Tìm kiếm trên web** liệt kê 
 
 Mọi nguồn đều bắt đầu ở trạng thái được cho phép.
 Thủy thủ tìm kiếm bằng tìm kiếm của gói riêng khi nguồn đó được cho phép, nếu không thì bằng nguồn được cho phép đầu tiên trong danh sách.
+Thủy thủ làm việc trên một máy tính khác của bạn sẽ tìm kiếm từ máy đó, bằng các gói đăng ký được kết nối ở đó, và bỏ qua gói mà máy đó không có.
 Chỉ những từ thủy thủ tìm kiếm được gửi đi, không bao giờ là dự án của bạn.
 Khi Exa Free đang bận, thủy thủ được báo rằng nguồn này tạm thời bị giới hạn và thử lại sau hoặc dùng những địa chỉ đã biết.
 Tắt mọi nguồn thì thủy thủ đoàn của bạn không có công cụ tìm kiếm.

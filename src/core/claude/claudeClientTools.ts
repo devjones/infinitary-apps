@@ -318,11 +318,11 @@ const WEB_SEARCH_OFF_REFUSAL =
  * refuses the call once the row is off, so a switch turned off reaches a
  * session already open.
  */
-export function claudeWebSearchGate(allowed: () => boolean): HookCallback {
+export function claudeWebSearchGate(allowed: () => boolean | Promise<boolean>): HookCallback {
   return async (input) => {
     if (input.hook_event_name !== "PreToolUse" || input.tool_name !== CLAUDE_WEB_SEARCH_TOOL)
       return {};
-    if (allowed()) return {};
+    if (await allowed()) return {};
     return {
       hookSpecificOutput: {
         hookEventName: "PreToolUse",

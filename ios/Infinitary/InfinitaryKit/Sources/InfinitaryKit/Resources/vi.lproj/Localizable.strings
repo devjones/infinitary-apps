@@ -379,6 +379,7 @@
 "accountsSavedResetUsedChecking" = "Đã dùng một lượt đặt lại đã lưu trên %1$@. Infinitary đang kiểm tra lại hạn mức.";
 "accountsUseSavedResetsSignInFirst" = "Codex chưa đăng nhập vào %1$@, nên Tự động dùng lượt đặt lại đã lưu vẫn tắt. Hãy bật tùy chọn này trên dòng của tài khoản trong Cài đặt để đăng nhập Codex.";
 "activityPanelLinesLabel" = "Các dòng hoạt động";
+"activitySearchedWebWith" = "Đã tìm trên web bằng %2$@: \"%1$@\"";
 "attachCancelled" = "Đã hủy %1$@";
 "automationEventsSkipped" = "Sự kiện đã bỏ qua";
 "automationKeptOffer" = "Tự động hóa hiện trả lời “%2$@” bằng “%1$@”, không hiện thẻ - %3$@";

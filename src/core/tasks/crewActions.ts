@@ -1,10 +1,14 @@
 import { closeSync, openSync, readSync, statSync } from "node:fs";
 import { basename } from "node:path";
+import * as m from "@shared/i18n/messages.generated";
 import type { TaskActionLine } from "@shared/tasks";
 import { cutText } from "@shared/textCut";
+import { ROUTED_SEARCH } from "@shared/webSearch";
 import { runsTaskCommand } from "../axi/names";
 import { redactObserveText } from "../observe/redact";
+import { WEB_SEARCH_SOURCE_NAMES } from "../search/webSearchService";
 import {
+  bareToolName,
   type SessionDialect,
   type SessionToolCall,
   sessionAssistantLines,
@@ -46,6 +50,8 @@ type Followed = {
   /** The time of the newest call read, for a call whose line names none. */
   lastAt: number;
   actions: TaskActionLine[];
+  /** Its routed web searches still waiting for the answer that names their source, by query. */
+  searches: { index: number; query: string }[];
   /** The newest sentence the crewmate wrote in it, when it wrote one. */
   said: TaskActionLine | null;
 };
@@ -125,7 +131,16 @@ export class CrewActions {
     if (!held) {
       const dialect = sessionDialectAt(path);
       if (!dialect) return [];
-      held = { dialect, worktree, offset: 0, ino, lastAt: 0, actions: [], said: null };
+      held = {
+        dialect,
+        worktree,
+        offset: 0,
+        ino,
+        lastAt: 0,
+        actions: [],
+        searches: [],
+        said: null,
+      };
     }
     this.followed.delete(path);
     this.followed.set(path, held);
@@ -144,13 +159,84 @@ export class CrewActions {
           if (sentence) held.said = { at, text: sentence };
           for (const call of line.calls) {
             if (this.options.appTools.has(call.name) || isAppCommand(call)) continue;
+            if (bareToolName(call.name) === ROUTED_SEARCH.tool)
+              held.searches.push({
+                index: held.actions.length,
+                query: firstLine(call.arguments.query),
+              });
             held.actions.push({ at, text: actionText(call, worktree) });
           }
         }
+        if (held.searches.length > 0) nameSearchSources(text, held);
       }
     }
     return held.actions;
   }
+}
+
+/**
+ * The routed `web_search`'s answer opens by naming the row that answered,
+ * `web_search "<query>" with <source>` (`WebSearchService`); read off the
+ * answer's first words, never the pages under them, it names that search's
+ * action: `Searched the web with Exa Free for "<query>"`.
+ */
+const ROUTED_ANSWER = /^web_search ("(?:[^"\\]|\\.)*") with (Codex|Claude|Exa Free)\b/;
+
+function nameSearchSources(text: string, held: Followed): void {
+  for (const line of text.split("\n")) {
+    if (!line.includes('web_search \\"')) continue;
+    for (const answer of answersIn(line)) {
+      const found = ROUTED_ANSWER.exec(answer);
+      if (!found) continue;
+      let query: string;
+      try {
+        query = JSON.parse(found[1] ?? "") as string;
+      } catch {
+        continue;
+      }
+      const at = held.searches.findIndex((search) => search.query === query);
+      const search = at < 0 ? undefined : held.searches.splice(at, 1)[0];
+      const action = search ? held.actions[search.index] : undefined;
+      if (action) action.text = oneLine(searchedTheWeb(query, found[2]));
+    }
+  }
+}
+
+/** A web search's action, naming its source once it is known. */
+function searchedTheWeb(query: string, source?: string): string {
+  if (source && query) return m.activitySearchedWebWith({ source, query });
+  return query ? `Searched the web for "${query}"` : "Searched the web";
+}
+
+/** The text of the tool answers one session line holds, in either dialect. */
+function answersIn(line: string): string[] {
+  let entry: unknown;
+  try {
+    entry = JSON.parse(line);
+  } catch {
+    return [];
+  }
+  const message = (entry as { message?: { role?: unknown; content?: unknown } }).message;
+  const content = message?.content;
+  if (!Array.isArray(content)) return [];
+  if (message?.role === "toolResult") return textsOf(content);
+  return content.flatMap((part: { type?: unknown; content?: unknown }) =>
+    part?.type !== "tool_result"
+      ? []
+      : typeof part.content === "string"
+        ? [part.content]
+        : Array.isArray(part.content)
+          ? textsOf(part.content)
+          : [],
+  );
+}
+
+function textsOf(parts: unknown[]): string[] {
+  return parts.flatMap((part) =>
+    part && typeof part === "object" && typeof (part as { text?: unknown }).text === "string"
+      ? [(part as { text: string }).text]
+      : [],
+  );
 }
 
 /** A shell call that runs one of the app's own task commands, such as `infinitary-browser-axi`. */
@@ -251,11 +337,12 @@ function readingOf(call: SessionToolCall, worktree: string): string {
       const url = firstLine(args.url);
       return url ? `Read ${url}` : "Read a web page";
     }
+    // Claude's client WebSearch is the Claude row's own search; the routed
+    // `web_search` is named once its answer says which row answered.
     case "websearch":
-    case "web_search": {
-      const query = firstLine(args.query);
-      return query ? `Searched the web for "${query}"` : "Searched the web";
-    }
+      return searchedTheWeb(firstLine(args.query), WEB_SEARCH_SOURCE_NAMES.claude);
+    case "web_search":
+      return searchedTheWeb(firstLine(args.query));
     default:
       return `Used ${call.name}`;
   }

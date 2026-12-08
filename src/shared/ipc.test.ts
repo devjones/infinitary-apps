@@ -897,7 +897,8 @@ describe("ipc contract", () => {
       "inf:work:tasks",
       "inf:work:typeface",
       "inf:work:use-integration",
-      "inf:work:web-search",
+      "inf:work:web-search-choice",
+      "inf:work:web-search-usage",
     ]);
     for (const channel of WORK_INVOKE_CHANNELS)
       expect(VIEW_INVOKE_CHANNELS as readonly string[]).not.toContain(channel);

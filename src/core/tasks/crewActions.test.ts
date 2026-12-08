@@ -2,6 +2,7 @@ import { appendFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { webSearchAnswer } from "../pi/codexSearch";
 import type { TaskRecord } from "../storage/taskRecords";
 import { ACTION_TEXT_MAX, CrewActions } from "./crewActions";
 
@@ -176,6 +177,77 @@ describe("a crewmate's actions, read from its kept session", () => {
     expect(read).toHaveLength(4);
     expect(read[3]?.text).toHaveLength(ACTION_TEXT_MAX);
     expect(read[3]?.text.endsWith("…")).toBe(true);
+  });
+
+  // INF-10079's approved plan, part 3: a web search's activity line names the source that answered.
+  it("names the source a web search's answer opens with, once the answer comes back", () => {
+    const { reader, write } = setup();
+    const pages = {
+      searched: true,
+      sources: [{ title: "BrowserWindow", url: "https://www.electronjs.org/docs", excerpt: "" }],
+    };
+    const piAnswer = (seconds: number, id: string, text: string): Line => ({
+      type: "message",
+      timestamp: iso(seconds),
+      message: {
+        role: "toolResult",
+        toolCallId: id,
+        toolName: "web_search",
+        content: [{ type: "text", text }],
+      },
+    });
+    const path = write(
+      "t7",
+      "2026-10-07T10-00-00-000Z_pi.jsonl",
+      jsonl([
+        { type: "session", version: 3, id: "pi-7", timestamp: iso(0), cwd: WORKTREE },
+        piCall(1, "web_search", { query: "electron showInactive" }),
+      ]),
+    );
+    expect(reader.of(task("t7")).map((action) => action.text)).toEqual([
+      'Searched the web for "electron showInactive"',
+    ]);
+    appendFileSync(
+      path,
+      jsonl([
+        piAnswer(2, "c1", webSearchAnswer("electron showInactive", pages, T0, "Exa Free").text),
+        piCall(3, "web_search", { query: 'macOS "focus" stealing' }),
+        piAnswer(4, "c3", webSearchAnswer('macOS "focus" stealing', pages, T0, "Codex").text),
+      ]),
+    );
+    expect(reader.of(task("t7")).map((action) => action.text)).toEqual([
+      'Searched the web with Exa Free for "electron showInactive"',
+      'Searched the web with Codex for "macOS "focus" stealing"',
+    ]);
+
+    write(
+      "t8",
+      `${SESSION}.jsonl`,
+      jsonl([
+        CLAUDE_HEAD,
+        claudeCall(1, "mcp__infinitary__web_search", { query: "electron showInactive" }),
+        {
+          type: "user",
+          sessionId: SESSION,
+          timestamp: iso(2),
+          message: {
+            role: "user",
+            content: [
+              {
+                type: "tool_result",
+                tool_use_id: "t1",
+                content: webSearchAnswer("electron showInactive", pages, T0, "Claude").text,
+              },
+            ],
+          },
+        },
+        claudeCall(3, "WebSearch", { query: "electron focus" }),
+      ]),
+    );
+    expect(reader.of(task("t8")).map((action) => action.text)).toEqual([
+      'Searched the web with Claude for "electron showInactive"',
+      'Searched the web with Claude for "electron focus"',
+    ]);
   });
 
   it("follows a growing session: a call shows once its line is whole, and a shorter file is read again", () => {

@@ -43,7 +43,7 @@ source:
   "#usage":
     "b5ee4ecde9b11381"
   "#web-search":
-    "f145a6ba6fe9d6ee"
+    "394c8fbe864b2016"
   "#long-conversations":
     "929a6d93f00adcc5"
 title: Abos und Kontingent
@@ -381,6 +381,7 @@ Unter **Intelligenz** listet **Websuche** nach **Modelle** auf, womit deine Crew
 
 Jede Quelle ist zu Beginn erlaubt.
 Ein Crewmitglied sucht mit der Suche seines eigenen Tarifs, wenn diese Quelle erlaubt ist, und sonst mit der ersten erlaubten Quelle der Liste.
+Ein Crewmitglied, das auf einem anderen deiner Computer arbeitet, sucht von diesem Computer aus, mit den dort verbundenen Abos, und überspringt einen Tarif, für den dieser Computer keines hat.
 Gesendet werden nur die Wörter, nach denen es sucht, nie dein Projekt.
 Ist Exa Free ausgelastet, erfährt das Crewmitglied, dass es vorerst begrenzt ist, und versucht es später noch einmal oder nutzt Adressen, die es kennt.
 Schalte jede Quelle aus, und deine Crew hat kein Suchwerkzeug.

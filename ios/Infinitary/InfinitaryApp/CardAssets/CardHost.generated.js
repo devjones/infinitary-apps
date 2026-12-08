@@ -19277,6 +19277,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Codex is not signed in to ${account} yet, so Use saved resets on their own stays off. Turn it on from the account's row in Settings to sign Codex in.`;
   }
+  function activitySearchedWebWith(input2) {
+    const query = input2.query;
+    const source = input2.source;
+    switch (currentLanguage()) {
+      case "ar":
+        return `بحث في الويب باستخدام ${source} عن "${query}"`;
+      case "de":
+        return `Mit ${source} im Web nach „${query}“ gesucht`;
+      case "es":
+        return `Buscó en la web con ${source}: "${query}"`;
+      case "fr":
+        return `A cherché sur le web avec ${source} : « ${query} »`;
+      case "ja":
+        return `${source} でウェブを検索：「${query}」`;
+      case "ko":
+        return `${source}(으)로 웹에서 "${query}" 검색`;
+      case "pt-BR":
+        return `Pesquisou na web com ${source}: "${query}"`;
+      case "vi":
+        return `Đã tìm trên web bằng ${source}: "${query}"`;
+      case "zh-Hans":
+        return `用 ${source} 在网上搜索了“${query}”`;
+      case "zh-Hant":
+        return `用 ${source} 在網路上搜尋了「${query}」`;
+      case "en-XA":
+        return `[Šéáŕçĥéð ţĥé ŵéƀ ŵîţĥ ${source} ƒöŕ "${query}" ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Searched the web with ‬${source}‮ for "‬${query}‮"‬`;
+    }
+    return `Searched the web with ${source} for "${query}"`;
+  }
   function attachCancelled(input2) {
     const name = input2.name;
     switch (currentLanguage()) {
@@ -190573,6 +190604,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     accountsSavedResetUsedAutoChecking,
     accountsSavedResetUsedChecking,
     accountsUseSavedResetsSignInFirst,
+    activitySearchedWebWith,
     attachCancelled,
     automationEventsSkipped,
     automationKeptOffer,
@@ -196022,6 +196054,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "accountsSavedResetUsedAutoChecking": ["account"],
     "accountsSavedResetUsedChecking": ["account"],
     "accountsUseSavedResetsSignInFirst": ["account"],
+    "activitySearchedWebWith": ["query", "source"],
     "attachCancelled": ["name"],
     "automationEventsSkipped": [],
     "automationKeptOffer": ["choice", "offer", "rule"],

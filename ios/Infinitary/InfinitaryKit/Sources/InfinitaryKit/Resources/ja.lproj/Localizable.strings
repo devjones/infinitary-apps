@@ -379,6 +379,7 @@
 "accountsSavedResetUsedChecking" = "%1$@ の保存済みのリセットを使いました。Infinitary が利用枠を読み取り直しています。";
 "accountsUseSavedResetsSignInFirst" = "Codex はまだ %1$@ にサインインしていないため、「保存済みのリセットを自動で使う」はオフのままです。設定でこのアカウントの行からオンにすると、Codex がサインインします。";
 "activityPanelLinesLabel" = "アクティビティの行";
+"activitySearchedWebWith" = "%2$@ でウェブを検索：「%1$@」";
 "attachCancelled" = "%1$@ を取り消しました";
 "automationEventsSkipped" = "スキップしたイベント";
 "automationKeptOffer" = "自動化はこれから、「%2$@」にカードなしで「%1$@」と答えます - %3$@";

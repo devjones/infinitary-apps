@@ -141,13 +141,15 @@ export async function exaSearch(
   if (!reply) return { searched: false, sources: [], failure: "Exa sent an empty answer" };
   if (reply.error)
     // i18n-exempt: served to a crewmate model
-    return { searched: false, sources: [], failure: reply.error.message || "Exa sent an error" };
+    return { searched: false, sources: [], failure: "Exa sent an error" };
   // The free address answers a limit with 200 and this mark, not a 429.
   if (reply.result?._meta?.["ai.exa/rateLimited"] === true)
     return { searched: false, sources: [], limited: true };
-  const text = reply.result?.content?.find((part) => part.type === "text" && part.text)?.text;
+  // Exa's own words on an error stay out of the answer: only its pages
+  // reach the crewmate, and only between reader-data marks.
   if (reply.result?.isError)
     // i18n-exempt: served to a crewmate model
-    return { searched: false, sources: [], failure: text?.trim() || "Exa sent an error" };
+    return { searched: false, sources: [], failure: "Exa sent an error" };
+  const text = reply.result?.content?.find((part) => part.type === "text" && part.text)?.text;
   return { searched: true, sources: text ? exaSources(text) : [] };
 }

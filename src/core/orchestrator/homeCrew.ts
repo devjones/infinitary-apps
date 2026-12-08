@@ -155,7 +155,7 @@ export function startHomeCrew({
   later,
 }: {
   /** The app's routed web search (docs/web-search.md). */
-  webSearch?: import("../search/webSearchService").WebSearchService;
+  webSearch?: import("../search/webSearchService").HomeWebSearch;
   captainPlaces: CaptainPlaces;
   decisions: DecisionModels;
   tasks: TaskService;

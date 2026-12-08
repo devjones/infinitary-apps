@@ -373,7 +373,7 @@ export type CrewSupervisorOptions = {
   /** Where long conversations summarize (Settings → Intelligence), read as each prompt goes. */
   summaryPoint?: () => import("@shared/summaryPoint").SummaryPoint;
   /** The app's routed web search, from the Web search list (docs/web-search.md). */
-  webSearch?: import("../search/webSearchService").WebSearchService;
+  webSearch?: import("../search/webSearchService").HomeWebSearch;
   /**
    * The version of the home's personal set a conversation on this Mac reads
    * (docs/personal-resources.md): its timeline names it, and the Info tab.

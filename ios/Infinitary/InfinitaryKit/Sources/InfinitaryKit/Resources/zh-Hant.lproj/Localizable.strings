@@ -379,6 +379,7 @@
 "accountsSavedResetUsedChecking" = "已使用 %1$@ 的一次已儲存的重設。Infinitary 正在重新檢查它的額度。";
 "accountsUseSavedResetsSignInFirst" = "Codex 尚未登入 %1$@，因此「自動使用已儲存的重設」保持關閉。請在設定中該帳號那一列開啟它，讓 Codex 登入。";
 "activityPanelLinesLabel" = "動態項目";
+"activitySearchedWebWith" = "用 %2$@ 在網路上搜尋了「%1$@」";
 "attachCancelled" = "已取消 %1$@";
 "automationEventsSkipped" = "已略過的事件";
 "automationKeptOffer" = "自動化現在會以「%1$@」答覆「%2$@」，不出卡片 - %3$@";

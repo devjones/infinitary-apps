@@ -379,6 +379,7 @@
 "accountsSavedResetUsedChecking" = "Einen gespeicherten Reset von %1$@ eingelöst. Infinitary prüft sein Kontingent erneut.";
 "accountsUseSavedResetsSignInFirst" = "Codex ist noch nicht bei %1$@ angemeldet, daher bleibt „Gespeicherte Resets selbst einlösen“ aus. Schalte es in den Einstellungen bei der Zeile des Kontos ein, um Codex anzumelden.";
 "activityPanelLinesLabel" = "Aktivitätszeilen";
+"activitySearchedWebWith" = "Mit %2$@ im Web nach „%1$@“ gesucht";
 "attachCancelled" = "%1$@ abgebrochen";
 "automationEventsSkipped" = "Übersprungene Ereignisse";
 "automationKeptOffer" = "Automatisierung beantwortet „%2$@“ jetzt mit „%1$@“, ohne Karte - %3$@";

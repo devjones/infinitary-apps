@@ -14,9 +14,9 @@ import { type WebSource, webSearchAnswer } from "../pi/codexSearch";
  * The app's routed `web_search` (docs/web-search.md): each search reads the
  * Web search list as it stands at the call and tries its rows in
  * `searchOrder`, the crewmate's own provider's row first when it is on. A row
- * that is off is never asked. It runs at the home for every crewmate, here or
- * on another computer, so the switches and the plan accounts it spends are
- * the home's.
+ * that is off is never asked. It runs on the crewmate's own computer, on that
+ * computer's accounts; the switches are always the home's, read there at
+ * the home and asked of it from a computer that runs work.
  */
 
 /** Who searches: the crewmate's task, and its own provider's row, account and model when it has one. */
@@ -40,7 +40,7 @@ export type RowSearchOutcome = {
   model?: { provider: string; id: string };
 };
 
-/** One row's search; absent where this home cannot serve that row. */
+/** One row's search; absent where this computer cannot serve that row. */
 export type RowSearch = (
   caller: WebSearchCaller,
   query: string,
@@ -48,9 +48,13 @@ export type RowSearch = (
 ) => Promise<RowSearchOutcome>;
 
 export type WebSearchServiceOptions = {
-  /** The saved choice, read at each call (`SettingsStore.getWebSearch`). */
-  choice(): WebSearchChoice;
-  /** Whether a plan row has an account connected on this home. */
+  /**
+   * The home's saved choice, read at the start of each search and again
+   * before each row is asked (`SettingsStore.getWebSearch`, or
+   * `inf:work:web-search-choice` from a computer that runs work).
+   */
+  choice(): WebSearchChoice | Promise<WebSearchChoice>;
+  /** Whether a plan row has an account connected on this computer. */
   connected(row: WebSearchPlanRow): boolean;
   rows: Partial<Record<WebSearchRow, RowSearch>>;
   /** Books a search's usage on the account it ran on (docs/usage.md). */
@@ -76,23 +80,13 @@ export type WebSearchAnswer = { text: string; isError: boolean; source?: WebSear
 export class WebSearchService {
   constructor(private readonly options: WebSearchServiceOptions) {}
 
-  /** Whether this home can send a row's searches now: it has the row, and a plan row has an account. */
-  private serves = (row: WebSearchPlanRow) =>
+  /** Whether this computer can send a row's searches now: it has the row, and a plan row has an account. */
+  protected serves = (row: WebSearchPlanRow) =>
     this.options.rows[row] !== undefined && this.options.connected(row);
 
-  /** What a crewmate session opening now is served (`servedWebSearch`). */
-  served(providerId: string | undefined, backend: BackendId): ServedWebSearch {
-    return servedWebSearch(this.options.choice(), this.serves, providerId, backend);
-  }
-
-  /** Whether a row's switch is on now: a Claude crewmate's own WebSearch asks it before each search. */
-  allowed(row: WebSearchRow): boolean {
-    return this.options.choice()[row] !== false;
-  }
-
   /** The rows this search would try, in order, read at the call. */
-  order(caller: Pick<WebSearchCaller, "own">): WebSearchRow[] {
-    return searchOrder(this.options.choice(), this.serves, caller.own).filter(
+  async order(caller: Pick<WebSearchCaller, "own">): Promise<WebSearchRow[]> {
+    return searchOrder(await this.options.choice(), this.serves, caller.own).filter(
       (row) => this.options.rows[row] !== undefined,
     );
   }
@@ -104,7 +98,7 @@ export class WebSearchService {
     signal?: AbortSignal,
   ): Promise<WebSearchAnswer> {
     const asked = JSON.stringify(query.replace(/\s+/g, " ").trim());
-    const order = this.order(caller);
+    const order = await this.order(caller);
     if (order.length === 0)
       return {
         // i18n-exempt: served to a crewmate model
@@ -115,7 +109,7 @@ export class WebSearchService {
     let empty: WebSearchRow | undefined;
     for (const row of order) {
       // Each row is read again before it is asked, so a switch turned off mid-search stops the rest.
-      if (!this.allowed(row)) continue;
+      if ((await this.options.choice())[row] === false) continue;
       const search = this.options.rows[row];
       if (!search) continue;
       const outcome = await search(caller, query, signal);
@@ -162,4 +156,53 @@ export class WebSearchService {
 
 function oneLine(text: string): string {
   return text.replace(/\s+/g, " ").trim();
+}
+
+/**
+ * The home's own routed search, for its own crewmates, and what it serves
+ * a crewmate session as it opens, here or on another computer: there each
+ * search runs beside the crewmate, which asks the home only the choice.
+ */
+export class HomeWebSearch extends WebSearchService {
+  constructor(
+    private readonly home: Omit<WebSearchServiceOptions, "choice"> & {
+      choice(): WebSearchChoice;
+      /** The model each plan row searches with where the crewmate does not own it. */
+      models(): Partial<Record<WebSearchPlanRow, { provider: string; id: string }>>;
+    },
+  ) {
+    super(home);
+  }
+
+  /**
+   * What a crewmate session opening now is served (`servedWebSearch`). On
+   * another computer that computer's own accounts serve the plan rows, and a
+   * row with none there is skipped at the search.
+   */
+  served(providerId: string | undefined, backend: BackendId, here = true): ServedWebSearch {
+    return servedWebSearch(
+      this.home.choice(),
+      here ? this.serves : () => true,
+      providerId,
+      backend,
+    );
+  }
+
+  /** Whether a row's switch is on now: a Claude crewmate's own WebSearch asks it before each search. */
+  allowed(row: WebSearchRow): boolean {
+    return this.home.choice()[row] !== false;
+  }
+
+  /** What a computer that runs work is answered before each search and each row (`inf:work:web-search-choice`). */
+  answer(): {
+    choice: WebSearchChoice;
+    models: Partial<Record<WebSearchPlanRow, { provider: string; id: string }>>;
+  } {
+    return { choice: this.home.choice(), models: this.home.models() };
+  }
+
+  /** A search a computer that runs work ran, booked here on the account it ran on there. */
+  book(input: Parameters<WebSearchServiceOptions["recordUsage"]>[0]): void {
+    this.home.recordUsage(input);
+  }
 }

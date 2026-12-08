@@ -379,6 +379,7 @@
 "accountsSavedResetUsedChecking" = "استُخدمت إعادة تعيين محفوظة لـ %1$@. يعيد Infinitary التحقق من رصيده.";
 "accountsUseSavedResetsSignInFirst" = "لم يسجّل Codex الدخول إلى %1$@ بعد، لذا يبقى «استخدام إعادات التعيين المحفوظة تلقائيًا» متوقفًا. شغّله من صف الحساب في الإعدادات ليسجّل Codex الدخول.";
 "activityPanelLinesLabel" = "أسطر النشاط";
+"activitySearchedWebWith" = "بحث في الويب باستخدام %2$@ عن \"%1$@\"";
 "attachCancelled" = "أُلغي %1$@";
 "automationEventsSkipped" = "أحداث متخطاة";
 "automationKeptOffer" = "الأتمتة تجيب الآن عن «%2$@» بـ«%1$@»، دون بطاقة - %3$@";

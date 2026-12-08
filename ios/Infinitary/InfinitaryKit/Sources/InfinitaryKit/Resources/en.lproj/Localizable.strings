@@ -379,6 +379,7 @@
 "accountsSavedResetUsedChecking" = "Used a saved reset on %1$@. Infinitary is checking its allowance again.";
 "accountsUseSavedResetsSignInFirst" = "Codex is not signed in to %1$@ yet, so Use saved resets on their own stays off. Turn it on from the account's row in Settings to sign Codex in.";
 "activityPanelLinesLabel" = "Activity lines";
+"activitySearchedWebWith" = "Searched the web with %2$@ for \"%1$@\"";
 "attachCancelled" = "Cancelled %1$@";
 "automationEventsSkipped" = "Events skipped";
 "automationKeptOffer" = "Automation now answers “%2$@” with “%1$@”, with no card - %3$@";

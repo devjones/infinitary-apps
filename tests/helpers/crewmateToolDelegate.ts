@@ -28,6 +28,11 @@ export function crewmateToolDelegate(): Required<
     calls,
     contributionNotes: false,
     requestedSpeed: () => "standard",
+    providerSearch: () => true,
+    webSearchChoice: () => ({ choice: {}, models: {} }),
+    onWebSearchUsage: (input) => {
+      calls.push({ callback: "onWebSearchUsage", input });
+    },
     onSpeed: (model, selection) => {
       calls.push({ callback: "onSpeed", input: { model, selection } });
     },

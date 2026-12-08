@@ -43,7 +43,7 @@ source:
   "#usage":
     "b5ee4ecde9b11381"
   "#web-search":
-    "f145a6ba6fe9d6ee"
+    "394c8fbe864b2016"
   "#long-conversations":
     "929a6d93f00adcc5"
 title: Assinaturas e franquia
@@ -381,6 +381,7 @@ Em **Inteligência**, depois de **Modelos**, **Pesquisa na web** lista com o que
 
 Toda fonte começa permitida.
 Um tripulante pesquisa com a pesquisa do próprio plano quando essa fonte está permitida e, caso contrário, com a primeira fonte permitida da lista.
+Um tripulante que trabalha em outro dos seus computadores pesquisa a partir desse computador, com as assinaturas conectadas lá, e pula um plano que esse computador não tem.
 Só as palavras que ele pesquisa são enviadas, nunca o seu projeto.
 Quando a Exa Free está ocupada, o tripulante fica sabendo que ela está limitada por enquanto e tenta de novo mais tarde ou usa endereços que já conhece.
 Desligue todas as fontes e sua tripulação fica sem ferramenta de pesquisa.

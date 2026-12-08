@@ -119,12 +119,6 @@ export type CrewmateSpec = CrewmateToolDelegate & {
    * the provider's own search as the catalog names it.
    */
   search?: CrewSearch | null;
-  /**
-   * Its provider's own search with the coding set: false takes it away, and
-   * a function, at the home, is asked before each Claude WebSearch
-   * (`SessionSpec.providerSearch`).
-   */
-  providerSearch?: false | (() => boolean);
   /** What its shell carries: its task's commands (docs/axi-commands.md). */
   shell?: TaskShell;
   /**

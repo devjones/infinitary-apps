@@ -334,6 +334,7 @@ Under **Intelligence**, after **Models**, **Web search** lists what your crew ma
 
 Every source starts allowed.
 A crewmate searches with its own plan's search when that source is allowed, and otherwise with the first allowed source in the list.
+A crewmate working on another of your computers searches from that computer, with the subscriptions connected there, and skips a plan that computer has none of.
 Only the words it searches for are sent, never your project.
 When Exa Free is busy, the crewmate hears that it is limited for now and tries again later or uses addresses it knows.
 Turn every source off and your crew has no search tool.

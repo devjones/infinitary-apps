@@ -379,6 +379,7 @@
 "accountsSavedResetUsedChecking" = "Se usó un restablecimiento guardado de %1$@. Infinitary vuelve a consultar su asignación.";
 "accountsUseSavedResetsSignInFirst" = "Codex todavía no inició sesión en %1$@, así que «Usar restablecimientos guardados por sí solo» sigue desactivado. Actívalo en la fila de la cuenta en Ajustes para iniciar sesión en Codex.";
 "activityPanelLinesLabel" = "Líneas de actividad";
+"activitySearchedWebWith" = "Buscó en la web con %2$@: \"%1$@\"";
 "attachCancelled" = "Se canceló %1$@";
 "automationEventsSkipped" = "Eventos omitidos";
 "automationKeptOffer" = "La automatización ahora responde a «%2$@» con «%1$@», sin tarjeta - %3$@";

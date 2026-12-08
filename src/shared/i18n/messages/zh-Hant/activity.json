@@ -1,3 +1,4 @@
 {
-  "activityPanelLinesLabel": "動態項目"
+  "activityPanelLinesLabel": "動態項目",
+  "activitySearchedWebWith": "用 {source} 在網路上搜尋了「{query}」"
 }

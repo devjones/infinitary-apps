@@ -43,7 +43,7 @@ source:
   "#usage":
     "b5ee4ecde9b11381"
   "#web-search":
-    "f145a6ba6fe9d6ee"
+    "394c8fbe864b2016"
   "#long-conversations":
     "929a6d93f00adcc5"
 title: Abonnements et allocation
@@ -381,6 +381,7 @@ Sous **Intelligence**, après **Modèles**, **Recherche web** liste ce avec quoi
 
 Chaque source est autorisée au départ.
 Un équipier cherche avec la recherche de son propre forfait quand cette source est autorisée, et sinon avec la première source autorisée de la liste.
+Un équipier qui travaille sur un autre de vos ordinateurs cherche depuis cet ordinateur, avec les abonnements qui y sont connectés, et passe un forfait dont cet ordinateur n’a aucun abonnement.
 Seuls les mots qu’il cherche sont envoyés, jamais votre projet.
 Quand Exa Free est saturé, l’équipier apprend qu’il est limité pour l’instant et réessaie plus tard ou utilise des adresses qu’il connaît.
 Désactivez toutes les sources et votre équipage n’a plus d’outil de recherche.

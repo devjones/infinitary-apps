@@ -1,3 +1,4 @@
 {
-  "activityPanelLinesLabel": "アクティビティの行"
+  "activityPanelLinesLabel": "アクティビティの行",
+  "activitySearchedWebWith": "{source} でウェブを検索：「{query}」"
 }

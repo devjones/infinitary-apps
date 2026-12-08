@@ -395,15 +395,6 @@ export const WORK_TOOL_REQUESTS = {
     request: asked({ input: recordKnowledgeInputSchema }),
     response: toolTextSchema,
   },
-  // The app's routed web search, answered at the home from its Web search list (`web-search-list.md`).
-  "inf:work:web-search": {
-    tool: "web_search",
-    slot: "onWebSearch",
-    carries: ["input"],
-    effect: "read",
-    request: asked({ input: z.object({ query: z.string().min(1).max(2000) }) }),
-    response: toolTextSchema,
-  },
 } as const satisfies Record<`inf:work:${string}`, WorkToolRequest>;
 
 export type WorkToolChannel = keyof typeof WORK_TOOL_REQUESTS;
