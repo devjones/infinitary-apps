@@ -523,9 +523,7 @@ describe("where a card's work came from", () => {
       const from = { kind: "from", at: origin?.createdAt, key: origin?.key, title };
       expect(tasks.capture.originAbout(found.id)).toEqual(from);
       // The first mate starting it on the finder's report names the same task.
-      expect(tasks.capture.saveOrigin(found.id, { kind: "report", taskId: "0f2238c4" })).toBe(
-        true,
-      );
+      expect(tasks.capture.saveOrigin(found.id, { kind: "report", taskId: "0f2238c4" })).toBe(true);
       expect(tasks.capture.originAbout(found.id)).toEqual(from);
       // A message aimed at the follow-up alone still reads as the captain's.
       said("4b7e9f10", "look at the Settings shortcut first", found.id, "tool:steer_crewmate");
@@ -590,7 +588,11 @@ describe("where a card's work came from", () => {
       chains.forEach((chain, index) => {
         const ids = [0, ...chain.map((_, hop) => hop + 1)].map((at) => `c${index}-t${at}`);
         const text = `ship chain ${index}`;
-        seedTask(tasks, { id: ids[0] as string, title: `Chain ${index} start`, status: "completed" });
+        seedTask(tasks, {
+          id: ids[0] as string,
+          title: `Chain ${index} start`,
+          status: "completed",
+        });
         said(`c${index}-ask`, text, ids[0] as string, "tool:spawn_crewmate", true);
         chain.forEach((hop, at) => {
           const [earlier, id] = [ids[at] as string, ids[at + 1] as string];
@@ -616,7 +618,12 @@ describe("where a card's work came from", () => {
               ? { shape: { kind: "implement" as const, basis: tasks.get(earlier)?.key } }
               : {}),
             ...(hop === "program"
-              ? { shape: { kind: "research" as const, program: { script: "return null;", bound: 2 } } }
+              ? {
+                  shape: {
+                    kind: "research" as const,
+                    program: { script: "return null;", bound: 2 },
+                  },
+                }
               : {}),
           });
           if (hop === "handed") tasks.graph.link(earlier, id, "replaced-by", "firstmate");
