@@ -349,29 +349,31 @@ export class TaskStarts {
       const at = this.writer.now();
       this.writer.patch(id, { backlogSince: null, idleSince: at, updatedAt: at });
       const actor = input.actor === "captain" ? "captain" : "firstmate";
-      // A crash-held turn stays held (docs/inbox.md), so its line says so.
-      const held = input.crashHeld
-        ? saidLine(
-            said(
-              actor === "captain"
-                ? "taskRecordLeftBacklogHeldYou"
-                : "taskRecordLeftBacklogHeldFirstmate",
-            ),
-          )
-        : undefined;
-      const based =
-        input.actor !== "captain" && input.basis ? startedOnActivity(input.basis) : undefined;
+      const basis = input.actor !== "captain" ? input.basis : undefined;
+      // A crash-held turn stays held (docs/inbox.md), so its line says so,
+      // beside the basis a first mate's start rested on.
+      const line = basis
+        ? startedOnActivity(basis, input.crashHeld)
+        : input.crashHeld
+          ? saidLine(
+              said(
+                actor === "captain"
+                  ? "taskRecordLeftBacklogHeldYou"
+                  : "taskRecordLeftBacklogHeldFirstmate",
+              ),
+            )
+          : undefined;
       this.writer.addEvent({
         taskId: id,
         at,
         actor: input.actor,
         kind: "note",
-        text: based?.text ?? held?.text ?? leftBacklogActivity(actor),
+        text: line?.text ?? leftBacklogActivity(actor),
         data: {
-          ...(held ? { said: held.said } : {}),
+          ...(line ? { said: line.said } : {}),
           backlog: "left",
           waited: at - record.backlogSince,
-          ...(based && input.basis ? { basis: input.basis, said: based.said } : {}),
+          ...(basis ? { basis } : {}),
           ...(input.via ? { via: input.via } : {}),
           ...(input.panel ? { panel: input.panel } : {}),
           news: true,

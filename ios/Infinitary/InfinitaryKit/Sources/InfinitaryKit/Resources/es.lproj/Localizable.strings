@@ -5992,7 +5992,9 @@
 "taskBacklogCrewStopped" = "Su tripulante detuvo esta tarea y la movió a Pendientes: %2$@. Espera a: %1$@. Su trabajo se conserva.";
 "taskBacklogReviewStopped" = "Su revisión %1$@ detuvo esta tarea y la movió a Pendientes: %3$@. Espera a: %2$@. Su trabajo se conserva.";
 "taskBacklogStartedOnReason" = "Tu primer oficial volvió a iniciar esta tarea desde Pendientes: %1$@. Su tripulante continúa en la misma conversación.";
+"taskBacklogStartedOnReasonHeld" = "Tu primer oficial volvió a iniciar esta tarea desde Pendientes: %1$@. La app se cerró de forma inesperada dos veces durante su turno, así que el turno sigue retenido hasta que tu primer oficial lo guíe, lo reinicie o lo mueva.";
 "taskBacklogStartedOnWords" = "Tu primer oficial volvió a iniciar esta tarea desde Pendientes por tus palabras: «%1$@». Su tripulante continúa en la misma conversación.";
+"taskBacklogStartedOnWordsHeld" = "Tu primer oficial volvió a iniciar esta tarea desde Pendientes por tus palabras: «%1$@». La app se cerró de forma inesperada dos veces durante su turno, así que el turno sigue retenido hasta que tu primer oficial lo guíe, lo reinicie o lo mueva.";
 "taskBrowserDriverCaptain" = "tienes el control";
 "taskBrowserDriverCrewmate" = "el tripulante lo está manejando";
 "taskBrowserDriverNobody" = "nadie lo está manejando";

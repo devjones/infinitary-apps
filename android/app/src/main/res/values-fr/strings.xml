@@ -7054,7 +7054,9 @@
     <string name="taskBacklogCrewStopped">Son équipier a arrêté cette tâche et l’a déplacée dans Réserve : %2$s. Elle attend : %1$s. Son travail est conservé.</string>
     <string name="taskBacklogReviewStopped">Sa revue %1$s a arrêté cette tâche et l’a déplacée dans Réserve : %3$s. Elle attend : %2$s. Son travail est conservé.</string>
     <string name="taskBacklogStartedOnReason">Votre second a redémarré cette tâche depuis Réserve : %1$s. Son équipier continue dans la même conversation.</string>
+    <string name="taskBacklogStartedOnReasonHeld">Votre second a redémarré cette tâche depuis Réserve : %1$s. L\'app s\'est arrêtée de façon inattendue deux fois pendant son tour, donc le tour reste retenu jusqu\'à ce que votre second l\'oriente, le relance ou le déplace.</string>
     <string name="taskBacklogStartedOnWords">Votre second a redémarré cette tâche depuis Réserve sur vos mots : « %1$s ». Son équipier continue dans la même conversation.</string>
+    <string name="taskBacklogStartedOnWordsHeld">Votre second a redémarré cette tâche depuis Réserve sur vos mots : « %1$s ». L\'app s\'est arrêtée de façon inattendue deux fois pendant son tour, donc le tour reste retenu jusqu\'à ce que votre second l\'oriente, le relance ou le déplace.</string>
     <string name="taskBrowserDriverCaptain">vous avez la main</string>
     <string name="taskBrowserDriverCrewmate">l’équipier pilote</string>
     <string name="taskBrowserDriverNobody">personne ne pilote</string>

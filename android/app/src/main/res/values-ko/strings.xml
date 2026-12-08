@@ -6630,7 +6630,9 @@
     <string name="taskBacklogCrewStopped">담당 선원이 이 작업을 중지하고 백로그로 옮겼어요: %2$s. 기다리는 것: %1$s. 작업 내용은 그대로예요.</string>
     <string name="taskBacklogReviewStopped">검토 %1$s이(가) 이 작업을 중지하고 백로그로 옮겼어요: %3$s. 기다리는 것: %2$s. 작업 내용은 그대로예요.</string>
     <string name="taskBacklogStartedOnReason">일등항해사가 이 작업을 백로그에서 다시 시작했어요: %1$s. 담당 선원이 같은 대화에서 이어서 해요.</string>
+    <string name="taskBacklogStartedOnReasonHeld">일등항해사가 이 작업을 백로그에서 다시 시작했어요: %1$s. 이 작업의 턴 중에 앱이 예기치 않게 두 번 멈춰서, 일등항해사가 방향을 알려 주거나 다시 시작하거나 옮길 때까지 턴은 멈춰 둔 상태로 있어요.</string>
     <string name="taskBacklogStartedOnWords">일등항해사가 선장님의 말에 따라 이 작업을 백로그에서 다시 시작했어요: “%1$s”. 담당 선원이 같은 대화에서 이어서 해요.</string>
+    <string name="taskBacklogStartedOnWordsHeld">일등항해사가 선장님의 말에 따라 이 작업을 백로그에서 다시 시작했어요: “%1$s”. 이 작업의 턴 중에 앱이 예기치 않게 두 번 멈춰서, 일등항해사가 방향을 알려 주거나 다시 시작하거나 옮길 때까지 턴은 멈춰 둔 상태로 있어요.</string>
     <string name="taskBrowserDriverCaptain">선장님이 조작 중이에요</string>
     <string name="taskBrowserDriverCrewmate">선원이 조작 중이에요</string>
     <string name="taskBrowserDriverNobody">조작하는 사람이 없어요</string>

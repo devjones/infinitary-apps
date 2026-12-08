@@ -7690,7 +7690,9 @@
     <string name="taskBacklogCrewStopped">أوقف فرد الطاقم هذه المهمة ونقلها إلى المهام المؤجلة: %2$s. تنتظر: %1$s. عملها محفوظ.</string>
     <string name="taskBacklogReviewStopped">أوقفت المراجعة %1$s هذه المهمة ونقلتها إلى المهام المؤجلة: %3$s. تنتظر: %2$s. عملها محفوظ.</string>
     <string name="taskBacklogStartedOnReason">بدأ نائب القبطان هذه المهمة من جديد من المهام المؤجلة: %1$s. يواصل فرد الطاقم في المحادثة نفسها.</string>
+    <string name="taskBacklogStartedOnReasonHeld">بدأ نائب القبطان هذه المهمة من جديد من المهام المؤجلة: %1$s. توقّف التطبيق فجأة مرتين أثناء دورها، لذا يبقى الدور موقوفًا حتى يوجّهه نائب القبطان أو يعيد تشغيله أو ينقله.</string>
     <string name="taskBacklogStartedOnWords">بدأ نائب القبطان هذه المهمة من جديد من المهام المؤجلة بناءً على كلماتك: «%1$s». يواصل فرد الطاقم في المحادثة نفسها.</string>
+    <string name="taskBacklogStartedOnWordsHeld">بدأ نائب القبطان هذه المهمة من جديد من المهام المؤجلة بناءً على كلماتك: «%1$s». توقّف التطبيق فجأة مرتين أثناء دورها، لذا يبقى الدور موقوفًا حتى يوجّهه نائب القبطان أو يعيد تشغيله أو ينقله.</string>
     <string name="taskBrowserDriverCaptain">التحكم بيدك</string>
     <string name="taskBrowserDriverCrewmate">فرد الطاقم يتحكم فيه</string>
     <string name="taskBrowserDriverNobody">لا أحد يتحكم فيه</string>

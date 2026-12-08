@@ -5992,7 +5992,9 @@
 "taskBacklogCrewStopped" = "它的船員停止了這個任務並移到待辦清單：%2$@。它在等待：%1$@。工作會保留。";
 "taskBacklogReviewStopped" = "它的審查 %1$@ 停止了這個任務並移到待辦清單：%3$@。它在等待：%2$@。工作會保留。";
 "taskBacklogStartedOnReason" = "你的大副從待辦清單重新開始了這個任務：%1$@。它的船員會在同一段對話中繼續。";
+"taskBacklogStartedOnReasonHeld" = "你的大副從待辦清單重新開始了這個任務：%1$@。應用程式在它的回合中意外停止了兩次，所以這個回合會一直暫停，直到你的大副給它指引、重新開始它或移走它。";
 "taskBacklogStartedOnWords" = "你的大副依照你的話從待辦清單重新開始了這個任務：「%1$@」。它的船員會在同一段對話中繼續。";
+"taskBacklogStartedOnWordsHeld" = "你的大副依照你的話從待辦清單重新開始了這個任務：「%1$@」。應用程式在它的回合中意外停止了兩次，所以這個回合會一直暫停，直到你的大副給它指引、重新開始它或移走它。";
 "taskBrowserDriverCaptain" = "你正在操作";
 "taskBrowserDriverCrewmate" = "船員正在操作";
 "taskBrowserDriverNobody" = "沒有人在操作";

@@ -6842,7 +6842,9 @@
     <string name="taskBacklogCrewStopped">Its crewmate stopped this task and moved it to the backlog: %2$s. It waits until %1$s. Its work is kept.</string>
     <string name="taskBacklogReviewStopped">Its review %1$s stopped this task and moved it to the backlog: %3$s. It waits until %2$s. Its work is kept.</string>
     <string name="taskBacklogStartedOnReason">Your first mate started this task again from the backlog: %1$s. Its crewmate carries on in the same conversation.</string>
+    <string name="taskBacklogStartedOnReasonHeld">Your first mate started this task again from the backlog: %1$s. The app stopped unexpectedly twice during its turn, so the turn stays held until your first mate steers it, restarts it or moves it.</string>
     <string name="taskBacklogStartedOnWords">Your first mate started this task again from the backlog on your words: “%1$s”. Its crewmate carries on in the same conversation.</string>
+    <string name="taskBacklogStartedOnWordsHeld">Your first mate started this task again from the backlog on your words: “%1$s”. The app stopped unexpectedly twice during its turn, so the turn stays held until your first mate steers it, restarts it or moves it.</string>
     <string name="taskBrowserDriverCaptain">you have control</string>
     <string name="taskBrowserDriverCrewmate">the crewmate is driving</string>
     <string name="taskBrowserDriverNobody">nobody is driving</string>

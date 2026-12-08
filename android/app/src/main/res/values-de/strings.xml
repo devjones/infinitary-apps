@@ -6842,7 +6842,9 @@
     <string name="taskBacklogCrewStopped">Ihr Crewmitglied hat diese Aufgabe gestoppt und ins Backlog verschoben: %2$s. Sie wartet auf: %1$s. Ihre Arbeit bleibt erhalten.</string>
     <string name="taskBacklogReviewStopped">Ihr Review %1$s hat diese Aufgabe gestoppt und ins Backlog verschoben: %3$s. Sie wartet auf: %2$s. Ihre Arbeit bleibt erhalten.</string>
     <string name="taskBacklogStartedOnReason">Dein erster Offizier hat diese Aufgabe wieder aus dem Backlog gestartet: %1$s. Ihr Crewmitglied macht im selben Gespräch weiter.</string>
+    <string name="taskBacklogStartedOnReasonHeld">Dein erster Offizier hat diese Aufgabe wieder aus dem Backlog gestartet: %1$s. Die App wurde während ihres Zugs zweimal unerwartet beendet, deshalb bleibt der Zug angehalten, bis dein erster Offizier ihn lenkt, neu startet oder verschiebt.</string>
     <string name="taskBacklogStartedOnWords">Dein erster Offizier hat diese Aufgabe auf deine Worte hin wieder aus dem Backlog gestartet: „%1$s“. Ihr Crewmitglied macht im selben Gespräch weiter.</string>
+    <string name="taskBacklogStartedOnWordsHeld">Dein erster Offizier hat diese Aufgabe auf deine Worte hin wieder aus dem Backlog gestartet: „%1$s“. Die App wurde während ihres Zugs zweimal unerwartet beendet, deshalb bleibt der Zug angehalten, bis dein erster Offizier ihn lenkt, neu startet oder verschiebt.</string>
     <string name="taskBrowserDriverCaptain">du hast die Steuerung</string>
     <string name="taskBrowserDriverCrewmate">das Crewmitglied steuert</string>
     <string name="taskBrowserDriverNobody">niemand steuert</string>

@@ -5992,7 +5992,9 @@
 "taskBacklogCrewStopped" = "O tripulante dela parou esta tarefa e a moveu para o Backlog: %2$@. Ela aguarda: %1$@. O trabalho dela fica guardado.";
 "taskBacklogReviewStopped" = "A revisão %1$@ parou esta tarefa e a moveu para o Backlog: %3$@. Ela aguarda: %2$@. O trabalho dela fica guardado.";
 "taskBacklogStartedOnReason" = "Seu imediato iniciou esta tarefa de novo a partir do Backlog: %1$@. O tripulante dela continua na mesma conversa.";
+"taskBacklogStartedOnReasonHeld" = "Seu imediato iniciou esta tarefa de novo a partir do Backlog: %1$@. O app parou de forma inesperada duas vezes durante a vez dela, então a vez continua retida até seu imediato orientá-la, reiniciá-la ou movê-la.";
 "taskBacklogStartedOnWords" = "Seu imediato iniciou esta tarefa de novo a partir do Backlog com base nas suas palavras: “%1$@”. O tripulante dela continua na mesma conversa.";
+"taskBacklogStartedOnWordsHeld" = "Seu imediato iniciou esta tarefa de novo a partir do Backlog com base nas suas palavras: “%1$@”. O app parou de forma inesperada duas vezes durante a vez dela, então a vez continua retida até seu imediato orientá-la, reiniciá-la ou movê-la.";
 "taskBrowserDriverCaptain" = "você tem o controle";
 "taskBrowserDriverCrewmate" = "o tripulante está conduzindo";
 "taskBrowserDriverNobody" = "ninguém está conduzindo";

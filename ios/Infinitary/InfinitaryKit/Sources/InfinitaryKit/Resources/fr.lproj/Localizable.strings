@@ -5992,7 +5992,9 @@
 "taskBacklogCrewStopped" = "Son équipier a arrêté cette tâche et l’a déplacée dans Réserve : %2$@. Elle attend : %1$@. Son travail est conservé.";
 "taskBacklogReviewStopped" = "Sa revue %1$@ a arrêté cette tâche et l’a déplacée dans Réserve : %3$@. Elle attend : %2$@. Son travail est conservé.";
 "taskBacklogStartedOnReason" = "Votre second a redémarré cette tâche depuis Réserve : %1$@. Son équipier continue dans la même conversation.";
+"taskBacklogStartedOnReasonHeld" = "Votre second a redémarré cette tâche depuis Réserve : %1$@. L'app s'est arrêtée de façon inattendue deux fois pendant son tour, donc le tour reste retenu jusqu'à ce que votre second l'oriente, le relance ou le déplace.";
 "taskBacklogStartedOnWords" = "Votre second a redémarré cette tâche depuis Réserve sur vos mots : « %1$@ ». Son équipier continue dans la même conversation.";
+"taskBacklogStartedOnWordsHeld" = "Votre second a redémarré cette tâche depuis Réserve sur vos mots : « %1$@ ». L'app s'est arrêtée de façon inattendue deux fois pendant son tour, donc le tour reste retenu jusqu'à ce que votre second l'oriente, le relance ou le déplace.";
 "taskBrowserDriverCaptain" = "vous avez la main";
 "taskBrowserDriverCrewmate" = "l’équipier pilote";
 "taskBrowserDriverNobody" = "personne ne pilote";

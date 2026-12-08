@@ -7054,7 +7054,9 @@
     <string name="taskBacklogCrewStopped">O tripulante dela parou esta tarefa e a moveu para o Backlog: %2$s. Ela aguarda: %1$s. O trabalho dela fica guardado.</string>
     <string name="taskBacklogReviewStopped">A revisão %1$s parou esta tarefa e a moveu para o Backlog: %3$s. Ela aguarda: %2$s. O trabalho dela fica guardado.</string>
     <string name="taskBacklogStartedOnReason">Seu imediato iniciou esta tarefa de novo a partir do Backlog: %1$s. O tripulante dela continua na mesma conversa.</string>
+    <string name="taskBacklogStartedOnReasonHeld">Seu imediato iniciou esta tarefa de novo a partir do Backlog: %1$s. O app parou de forma inesperada duas vezes durante a vez dela, então a vez continua retida até seu imediato orientá-la, reiniciá-la ou movê-la.</string>
     <string name="taskBacklogStartedOnWords">Seu imediato iniciou esta tarefa de novo a partir do Backlog com base nas suas palavras: “%1$s”. O tripulante dela continua na mesma conversa.</string>
+    <string name="taskBacklogStartedOnWordsHeld">Seu imediato iniciou esta tarefa de novo a partir do Backlog com base nas suas palavras: “%1$s”. O app parou de forma inesperada duas vezes durante a vez dela, então a vez continua retida até seu imediato orientá-la, reiniciá-la ou movê-la.</string>
     <string name="taskBrowserDriverCaptain">você tem o controle</string>
     <string name="taskBrowserDriverCrewmate">o tripulante está conduzindo</string>
     <string name="taskBrowserDriverNobody">ninguém está conduzindo</string>

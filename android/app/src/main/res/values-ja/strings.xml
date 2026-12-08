@@ -6630,7 +6630,9 @@
     <string name="taskBacklogCrewStopped">担当の乗組員がこのタスクを停止し、バックログに移動しました: %2$s。待っているもの: %1$s。作業は保持されます。</string>
     <string name="taskBacklogReviewStopped">レビュー %1$s がこのタスクを停止し、バックログに移動しました: %3$s。待っているもの: %2$s。作業は保持されます。</string>
     <string name="taskBacklogStartedOnReason">一等航海士がこのタスクをバックログから再開しました: %1$s。担当の乗組員が同じ会話で続けます。</string>
+    <string name="taskBacklogStartedOnReasonHeld">一等航海士がこのタスクをバックログから再開しました: %1$s。このタスクのターン中にアプリが予期せず2回停止したため、一等航海士が指示を送るか、再開するか、移すまでターンは保留のままです。</string>
     <string name="taskBacklogStartedOnWords">一等航海士があなたの言葉を受けてこのタスクをバックログから再開しました:「%1$s」。担当の乗組員が同じ会話で続けます。</string>
+    <string name="taskBacklogStartedOnWordsHeld">一等航海士があなたの言葉を受けてこのタスクをバックログから再開しました:「%1$s」。このタスクのターン中にアプリが予期せず2回停止したため、一等航海士が指示を送るか、再開するか、移すまでターンは保留のままです。</string>
     <string name="taskBrowserDriverCaptain">あなたが操作中</string>
     <string name="taskBrowserDriverCrewmate">乗組員が操作中</string>
     <string name="taskBrowserDriverNobody">誰も操作していません</string>

@@ -60,11 +60,18 @@ export function leftBacklogActivity(actor: "captain" | "firstmate"): string {
 }
 
 /** The record's Activity line when the first mate starts a task from the backlog on a basis it named. */
-export function startedOnActivity(basis: BacklogStart): { text: string; said: Said } {
+export function startedOnActivity(
+  basis: BacklogStart,
+  crashHeld = false,
+): { text: string; said: Said } {
   return saidLine(
     "words" in basis
-      ? said("taskBacklogStartedOnWords", { words: basis.words.trim() })
-      : said("taskBacklogStartedOnReason", { reason: clause(basis.reason) }),
+      ? said(crashHeld ? "taskBacklogStartedOnWordsHeld" : "taskBacklogStartedOnWords", {
+          words: basis.words.trim(),
+        })
+      : said(crashHeld ? "taskBacklogStartedOnReasonHeld" : "taskBacklogStartedOnReason", {
+          reason: clause(basis.reason),
+        }),
   );
 }
 

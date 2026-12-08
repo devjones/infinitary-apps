@@ -5992,7 +5992,9 @@
 "taskBacklogCrewStopped" = "Thủy thủ của tác vụ đã dừng tác vụ này và chuyển về Kho chờ: %2$@. Đang chờ: %1$@. Công việc vẫn được giữ lại.";
 "taskBacklogReviewStopped" = "Lượt rà soát %1$@ đã dừng tác vụ này và chuyển về Kho chờ: %3$@. Đang chờ: %2$@. Công việc vẫn được giữ lại.";
 "taskBacklogStartedOnReason" = "Thuyền phó của bạn đã bắt đầu lại tác vụ này từ Kho chờ: %1$@. Thủy thủ tiếp tục trong cùng cuộc trò chuyện.";
+"taskBacklogStartedOnReasonHeld" = "Thuyền phó của bạn đã bắt đầu lại tác vụ này từ Kho chờ: %1$@. Ứng dụng đã dừng bất ngờ hai lần trong lượt của tác vụ, nên lượt đó vẫn được giữ lại cho đến khi thuyền phó của bạn định hướng, khởi động lại hoặc chuyển nó.";
 "taskBacklogStartedOnWords" = "Thuyền phó của bạn đã bắt đầu lại tác vụ này từ Kho chờ theo lời bạn: “%1$@”. Thủy thủ tiếp tục trong cùng cuộc trò chuyện.";
+"taskBacklogStartedOnWordsHeld" = "Thuyền phó của bạn đã bắt đầu lại tác vụ này từ Kho chờ theo lời bạn: “%1$@”. Ứng dụng đã dừng bất ngờ hai lần trong lượt của tác vụ, nên lượt đó vẫn được giữ lại cho đến khi thuyền phó của bạn định hướng, khởi động lại hoặc chuyển nó.";
 "taskBrowserDriverCaptain" = "bạn đang điều khiển";
 "taskBrowserDriverCrewmate" = "thủy thủ đang điều khiển";
 "taskBrowserDriverNobody" = "không ai đang điều khiển";

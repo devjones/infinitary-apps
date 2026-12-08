@@ -173407,6 +173407,38 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Your first mate started this task again from the backlog: ${reason}. Its crewmate carries on in the same conversation.`;
   }
+  function taskBacklogStartedOnReasonHeld(input2) {
+    const reason = input2.reason;
+    switch (currentLanguage()) {
+      case "ar":
+        return `بدأ نائب القبطان هذه المهمة من جديد من المهام المؤجلة: ${reason}. توقّف التطبيق فجأة مرتين أثناء دورها، لذا يبقى الدور موقوفًا حتى يوجّهه نائب القبطان أو يعيد تشغيله أو ينقله.`;
+      case "de":
+        return `Dein erster Offizier hat diese Aufgabe wieder aus dem Backlog gestartet: ${reason}. Die App wurde während ihres Zugs zweimal unerwartet beendet, deshalb bleibt der Zug angehalten, bis dein erster Offizier ihn lenkt, neu startet oder verschiebt.`;
+      case "es":
+        return `Tu primer oficial volvió a iniciar esta tarea desde Pendientes: ${reason}. La app se cerró de forma inesperada dos veces durante su turno, así que el turno sigue retenido hasta que tu primer oficial lo guíe, lo reinicie o lo mueva.`;
+      case "fr":
+        return `Votre second a redémarré cette tâche depuis Réserve : ${reason}. L'app s'est arrêtée de façon inattendue deux fois pendant son tour, donc le tour reste retenu jusqu'à ce que votre second l'oriente, le relance ou le déplace.`;
+      case "ja":
+        return `一等航海士がこのタスクをバックログから再開しました: ${reason}。このタスクのターン中にアプリが予期せず2回停止したため、一等航海士が指示を送るか、再開するか、移すまでターンは保留のままです。`;
+      case "ko":
+        return `일등항해사가 이 작업을 백로그에서 다시 시작했어요: ${reason}. 이 작업의 턴 중에 앱이 예기치 않게 두 번 멈춰서, 일등항해사가 방향을 알려 주거나 다시 시작하거나 옮길 때까지 턴은 멈춰 둔 상태로 있어요.`;
+      case "pt-BR":
+        return `Seu imediato iniciou esta tarefa de novo a partir do Backlog: ${reason}. O app parou de forma inesperada duas vezes durante a vez dela, então a vez continua retida até seu imediato orientá-la, reiniciá-la ou movê-la.`;
+      case "ru":
+        return `Ваш старпом снова запустил эту задачу из бэклога: ${reason}. Приложение дважды неожиданно остановилось во время её хода, поэтому ход задержан, пока ваш старпом не направит её, не перезапустит или не перенесёт.`;
+      case "vi":
+        return `Thuyền phó của bạn đã bắt đầu lại tác vụ này từ Kho chờ: ${reason}. Ứng dụng đã dừng bất ngờ hai lần trong lượt của tác vụ, nên lượt đó vẫn được giữ lại cho đến khi thuyền phó của bạn định hướng, khởi động lại hoặc chuyển nó.`;
+      case "zh-Hans":
+        return `你的大副从待办列表重新开始了这个任务：${reason}。应用在它的回合中意外停止了两次，所以这个回合会一直暂停，直到你的大副给它指引、重新开始它或移走它。`;
+      case "zh-Hant":
+        return `你的大副從待辦清單重新開始了這個任務：${reason}。應用程式在它的回合中意外停止了兩次，所以這個回合會一直暫停，直到你的大副給它指引、重新開始它或移走它。`;
+      case "en-XA":
+        return `[Ýöûŕ ƒîŕšţ ɱáţé šţáŕţéð ţĥîš ţášķ áĝáîñ ƒŕöɱ ţĥé ƀáçķļöĝ: ${reason}. Ţĥé áþþ šţöþþéð ûñéẋþéçţéðļý ţŵîçé ðûŕîñĝ îţš ţûŕñ, šö ţĥé ţûŕñ šţáýš ĥéļð ûñţîļ ýöûŕ ƒîŕšţ ɱáţé šţééŕš îţ, ŕéšţáŕţš îţ öŕ ɱöṽéš îţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your first mate started this task again from the backlog: ‬${reason}‮. The app stopped unexpectedly twice during its turn, so the turn stays held until your first mate steers it, restarts it or moves it.‬`;
+    }
+    return `Your first mate started this task again from the backlog: ${reason}. The app stopped unexpectedly twice during its turn, so the turn stays held until your first mate steers it, restarts it or moves it.`;
+  }
   function taskBacklogStartedOnWords(input2) {
     const words2 = input2.words;
     switch (currentLanguage()) {
@@ -173438,6 +173470,38 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Your first mate started this task again from the backlog on your words: “‬${words2}‮”. Its crewmate carries on in the same conversation.‬`;
     }
     return `Your first mate started this task again from the backlog on your words: “${words2}”. Its crewmate carries on in the same conversation.`;
+  }
+  function taskBacklogStartedOnWordsHeld(input2) {
+    const words2 = input2.words;
+    switch (currentLanguage()) {
+      case "ar":
+        return `بدأ نائب القبطان هذه المهمة من جديد من المهام المؤجلة بناءً على كلماتك: «${words2}». توقّف التطبيق فجأة مرتين أثناء دورها، لذا يبقى الدور موقوفًا حتى يوجّهه نائب القبطان أو يعيد تشغيله أو ينقله.`;
+      case "de":
+        return `Dein erster Offizier hat diese Aufgabe auf deine Worte hin wieder aus dem Backlog gestartet: „${words2}“. Die App wurde während ihres Zugs zweimal unerwartet beendet, deshalb bleibt der Zug angehalten, bis dein erster Offizier ihn lenkt, neu startet oder verschiebt.`;
+      case "es":
+        return `Tu primer oficial volvió a iniciar esta tarea desde Pendientes por tus palabras: «${words2}». La app se cerró de forma inesperada dos veces durante su turno, así que el turno sigue retenido hasta que tu primer oficial lo guíe, lo reinicie o lo mueva.`;
+      case "fr":
+        return `Votre second a redémarré cette tâche depuis Réserve sur vos mots : « ${words2} ». L'app s'est arrêtée de façon inattendue deux fois pendant son tour, donc le tour reste retenu jusqu'à ce que votre second l'oriente, le relance ou le déplace.`;
+      case "ja":
+        return `一等航海士があなたの言葉を受けてこのタスクをバックログから再開しました:「${words2}」。このタスクのターン中にアプリが予期せず2回停止したため、一等航海士が指示を送るか、再開するか、移すまでターンは保留のままです。`;
+      case "ko":
+        return `일등항해사가 선장님의 말에 따라 이 작업을 백로그에서 다시 시작했어요: “${words2}”. 이 작업의 턴 중에 앱이 예기치 않게 두 번 멈춰서, 일등항해사가 방향을 알려 주거나 다시 시작하거나 옮길 때까지 턴은 멈춰 둔 상태로 있어요.`;
+      case "pt-BR":
+        return `Seu imediato iniciou esta tarefa de novo a partir do Backlog com base nas suas palavras: “${words2}”. O app parou de forma inesperada duas vezes durante a vez dela, então a vez continua retida até seu imediato orientá-la, reiniciá-la ou movê-la.`;
+      case "ru":
+        return `Ваш старпом снова запустил эту задачу из бэклога по вашим словам: «${words2}». Приложение дважды неожиданно остановилось во время её хода, поэтому ход задержан, пока ваш старпом не направит её, не перезапустит или не перенесёт.`;
+      case "vi":
+        return `Thuyền phó của bạn đã bắt đầu lại tác vụ này từ Kho chờ theo lời bạn: “${words2}”. Ứng dụng đã dừng bất ngờ hai lần trong lượt của tác vụ, nên lượt đó vẫn được giữ lại cho đến khi thuyền phó của bạn định hướng, khởi động lại hoặc chuyển nó.`;
+      case "zh-Hans":
+        return `你的大副根据你的话从待办列表重新开始了这个任务：“${words2}”。应用在它的回合中意外停止了两次，所以这个回合会一直暂停，直到你的大副给它指引、重新开始它或移走它。`;
+      case "zh-Hant":
+        return `你的大副依照你的話從待辦清單重新開始了這個任務：「${words2}」。應用程式在它的回合中意外停止了兩次，所以這個回合會一直暫停，直到你的大副給它指引、重新開始它或移走它。`;
+      case "en-XA":
+        return `[Ýöûŕ ƒîŕšţ ɱáţé šţáŕţéð ţĥîš ţášķ áĝáîñ ƒŕöɱ ţĥé ƀáçķļöĝ öñ ýöûŕ ŵöŕðš: “${words2}”. Ţĥé áþþ šţöþþéð ûñéẋþéçţéðļý ţŵîçé ðûŕîñĝ îţš ţûŕñ, šö ţĥé ţûŕñ šţáýš ĥéļð ûñţîļ ýöûŕ ƒîŕšţ ɱáţé šţééŕš îţ, ŕéšţáŕţš îţ öŕ ɱöṽéš îţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your first mate started this task again from the backlog on your words: “‬${words2}‮”. The app stopped unexpectedly twice during its turn, so the turn stays held until your first mate steers it, restarts it or moves it.‬`;
+    }
+    return `Your first mate started this task again from the backlog on your words: “${words2}”. The app stopped unexpectedly twice during its turn, so the turn stays held until your first mate steers it, restarts it or moves it.`;
   }
   function taskBrowserDriverCaptain() {
     switch (currentLanguage()) {
@@ -192288,7 +192352,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     taskBacklogCrewStopped,
     taskBacklogReviewStopped,
     taskBacklogStartedOnReason,
+    taskBacklogStartedOnReasonHeld,
     taskBacklogStartedOnWords,
+    taskBacklogStartedOnWordsHeld,
     taskBrowserDriverCaptain,
     taskBrowserDriverCrewmate,
     taskBrowserDriverNobody,
@@ -197646,7 +197712,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "taskBacklogCrewStopped": ["until", "why"],
     "taskBacklogReviewStopped": ["review", "until", "why"],
     "taskBacklogStartedOnReason": ["reason"],
+    "taskBacklogStartedOnReasonHeld": ["reason"],
     "taskBacklogStartedOnWords": ["words"],
+    "taskBacklogStartedOnWordsHeld": ["words"],
     "taskBrowserDriverCaptain": [],
     "taskBrowserDriverCrewmate": [],
     "taskBrowserDriverNobody": [],
