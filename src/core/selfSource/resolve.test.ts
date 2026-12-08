@@ -34,7 +34,7 @@ it("stamps the installed source anew when it is updated or moved", () => {
   const before = selfSourceStamp(installed.location);
   expect(selfSourceStamp(installed.location)).toBe(before);
   // An update rewrites the index under the same running app.
-  installed.map.modules["src/shared/selfSource.ts"] = "out/main";
+  installed.map.modules["src/shared/work.ts"] = ["out/main"];
   installed.write();
   const updated = selfSourceStamp(installed.location);
   expect(updated).not.toBe(before);
