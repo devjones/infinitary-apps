@@ -73,7 +73,8 @@ async function answered(
 /**
  * Asks every device on the list but `to` at once. A Mac whose window and
  * work are both connected is asked both ways, and reached an address only
- * where both did, since each of them follows the first mate after the move.
+ * where each answer that arrived reached it, since each of them follows the
+ * first mate after the move.
  */
 export async function devicesReach(
   host: DevicesReachHost,
