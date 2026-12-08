@@ -70,11 +70,13 @@ export function home(
     checkedOut?: CheckedOut;
     /** A declared fix's branch builds on the newest held version, as git reads it (combine.held.test.ts). */
     fixOnHeld?: boolean;
+    /** The host, where a case needs one holding more than the pushed branch and the batch. */
+    forge?: BatchHostForge;
   } = {},
 ) {
   const head = where.head ?? HEAD;
   const story: ChangePresentation = { ...STORY, head };
-  const forge = new BatchHostForge(head);
+  const forge = where.forge ?? new BatchHostForge(head);
   const approvals = new Map<string, string>();
   const conflicting = new Set<string>();
   const heard = {

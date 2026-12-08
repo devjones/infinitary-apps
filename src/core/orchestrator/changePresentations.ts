@@ -72,6 +72,7 @@ import { storyLedgers } from "../storage/changeProjection";
 import { clickedShownRevision } from "../tasks/taskDeliveries";
 import type { TaskService } from "../tasks/taskService";
 import { requireNamed } from "../workspace/naming";
+import { releaseClosedStoryPull } from "./closedStoryPull";
 import type { PublicationOpening } from "./publicationOpening";
 import { acceptedValidationOf, storyValidationOf, validationSummaryOf } from "./reviewCarry";
 import { atVersion, sameStoryWords, shownRevision } from "./storyRevisions";
@@ -1033,13 +1034,13 @@ export class ChangePresentations {
         throw new Error("Use the saved title for the pull request and merge card.");
       if (!hostedPresentation(story.destination))
         throw new Error("A batch needs a host that keeps a description.");
-      if (this.ledger(taskId, branch).published)
-        throw new Error("This story is already published on its own pull request.");
+      const released = await releaseClosedStoryPull(this.ledger(taskId, branch), forge);
       await this.validateCurrent(story, forge, branch);
       if (story.liveValidation?.verdict) this.currentValidation(taskId, story);
       opening?.beforePublish?.(story.head);
       await this.save(taskId, branch, (kept) => ({
         ...this.required(kept),
+        ...released,
         completion: {
           revision: named,
           head: story.head,

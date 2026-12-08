@@ -412,7 +412,9 @@ export class MergeCardSteps {
             repoId ? this.context.options.repos.get(repoId)?.workingBranch : undefined,
           )
         : null);
-    if (open === undefined) {
+    // Read again after the published story's pull request was found closed: a change that
+    // joins a batch then goes on as its pushed branch, which open_change confirms.
+    if (!open) {
       try {
         open = await changeFor();
       } catch (caught) {
