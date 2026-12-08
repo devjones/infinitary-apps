@@ -9,6 +9,14 @@ import type { CustomCompaction } from "@shared/customApi";
  */
 const stated = new Map<string, Map<string, CustomCompaction>>();
 
+export function customSummaryOutputLimit(
+  budget: number,
+  modelLimit: number,
+  requestedLimit?: number,
+): number {
+  return Math.min(budget, modelLimit, requestedLimit ?? modelLimit);
+}
+
 export function setCustomCompaction(
   provider: string,
   models: Iterable<[string, CustomCompaction]>,

@@ -7,7 +7,7 @@ import {
   customProtocolSchema,
   isCustomApiProvider,
 } from "@shared/customApi";
-import { customCacheRetention } from "./customCompaction";
+import { customCacheRetention, customSummaryOutputLimit } from "./customCompaction";
 import type { ObservedRequest } from "./piEvents";
 import type { ModelRuntime } from "./types";
 import {
@@ -74,7 +74,10 @@ const KEPT_REQUESTS = 32;
  * the provider's raw stream named, and its final message once it ends
  * (docs/usage.md, "What a request was").
  */
-export function observeRequests(runtime: ModelRuntime): {
+export function observeRequests(
+  runtime: ModelRuntime,
+  customSummaryBudget?: () => number | undefined,
+): {
   runtime: ModelRuntime;
   requests: readonly ObservedRequest[];
 } {
@@ -83,13 +86,15 @@ export function observeRequests(runtime: ModelRuntime): {
   const stream: ModelRuntime["streamSimple"] = (model, context, options) => {
     const counts = readsCounts(model.api) ? reportedCounts() : undefined;
     let forwarded = false;
+    // Pi's completeSummarization alone requests retention "none"; turns
+    // and cache warms never name it in the request options.
+    const summary = options?.cacheRetention === "none";
+    const budget =
+      summary && isCustomApiProvider(model.provider) ? customSummaryBudget?.() : undefined;
     const request: ObservedRequest = {
       seq: sent++,
       lifetimeMs: retentionLifetimeMs(model, sentRetention(model, options)),
-      // Pi's completeSummarization, the one path every summary call takes, is
-      // the only sender of retention "none"; a turn or a cache warm (a copy
-      // of a turn's options) never names it.
-      ...(options?.cacheRetention === "none" ? { summary: true } : {}),
+      ...(summary ? { summary: true } : {}),
     };
     // The clamp Pi's adapters apply to every request's output allowance (`buildBaseOptions`), on
     // the transcript Pi's runtime hands them, its instructions included.
@@ -101,6 +106,9 @@ export function observeRequests(runtime: ModelRuntime): {
     if (requests.length > KEPT_REQUESTS) requests.shift();
     const source = runtime.streamSimple(model, context, {
       ...options,
+      ...(budget === undefined
+        ? {}
+        : { maxTokens: customSummaryOutputLimit(budget, model.maxTokens, options?.maxTokens) }),
       onProviderStreamEvent: async (data, served) => {
         forwarded = true;
         if (counts) readReportedCounts(model.api, data, counts);

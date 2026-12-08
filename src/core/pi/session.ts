@@ -458,6 +458,7 @@ class PiRollingSession implements ModelSession {
       local: boolean;
       perTurn: boolean;
       compaction: SessionSpec["compaction"];
+      summaryBudget: { maxTokens: number | undefined };
       /** Drop a failed turn's thinking from the live state (the runaway hardening). */
       stripFailed: boolean;
       stamp: ContractStamp | undefined;
@@ -613,6 +614,7 @@ class PiRollingSession implements ModelSession {
       const reserve = budgetCustomCompaction(
         this.session,
         compactionNow(this.options.compaction),
+        this.options.summaryBudget,
         this.options.local ? LOCAL_CONTEXT_RESERVE : DEFAULT_COMPACTION_SETTINGS.reserveTokens,
       );
       if (this.options.local) {
@@ -1243,8 +1245,10 @@ async function openOneShot(
 function budgetCustomCompaction(
   session: AgentSession,
   compaction: SessionCompaction | undefined,
+  summaryBudget: { maxTokens: number | undefined },
   defaultReserve = DEFAULT_COMPACTION_SETTINGS.reserveTokens,
 ): number {
+  summaryBudget.maxTokens = undefined;
   const model = session.model;
   if (!model) return defaultReserve;
   const custom = isCustomApiProvider(model.provider);
@@ -1255,10 +1259,11 @@ function budgetCustomCompaction(
   const quarter = Math.max(1, Math.floor(historyRoom / 4));
   const stated = custom ? customCompaction(model.provider, model.id) : undefined;
   const within = (tokens: number) => Math.max(1, Math.min(tokens, historyRoom));
+  const summaryShare = 0.8;
   const reserve = custom
     ? stated?.reserveTokens
       ? within(stated.reserveTokens)
-      : Math.min(DEFAULT_COMPACTION_SETTINGS.reserveTokens, Math.ceil(quarter / 0.8))
+      : Math.min(DEFAULT_COMPACTION_SETTINGS.reserveTokens, Math.ceil(quarter / summaryShare))
     : defaultReserve;
   const ceiling = compactionCeiling(session, model, compaction, reserve);
   // Pi triggers above window - reserve. Recompute rather than retaining a
@@ -1281,6 +1286,9 @@ function budgetCustomCompaction(
       reserveTokens,
     },
   });
+  // Pi 1.8 uses the model's output limit for summaries. Keep the summary's
+  // share of the history reserve separate from an earlier trigger for price.
+  summaryBudget.maxTokens = custom ? Math.max(1, Math.floor(reserve * summaryShare)) : undefined;
   return reserve;
 }
 
@@ -1368,7 +1376,8 @@ async function openRolling(
   );
   await resourceLoader.reload();
 
-  const observed = observeRequests(binding.runtime);
+  const summaryBudget: { maxTokens: number | undefined } = { maxTokens: undefined };
+  const observed = observeRequests(binding.runtime, () => summaryBudget.maxTokens);
   const { session } = await createAgentSession({
     cwd: spec.cwd,
     agentDir: deps.agentDir,
@@ -1396,6 +1405,7 @@ async function openRolling(
     local,
     perTurn: spec.thinking.perTurn === true,
     compaction: spec.compaction,
+    summaryBudget,
     stripFailed: spec.bounds?.watched !== undefined,
     stamp: record.stamp,
     instructions,
@@ -1519,7 +1529,8 @@ async function openCoding(
   // bash shadows Pi's blocking bash), so the builtin never competes.
   const customNames = new Set(customTools.map((tool) => tool.name));
   const builtins = spec.fenced ? [] : PI_CODING_BUILTINS.filter((name) => !customNames.has(name));
-  const observed = observeRequests(runtime);
+  const summaryBudget: { maxTokens: number | undefined } = { maxTokens: undefined };
+  const observed = observeRequests(runtime, () => summaryBudget.maxTokens);
   const { session } = await createAgentSession({
     cwd: spec.cwd,
     agentDir: deps.agentDir,
@@ -1546,6 +1557,7 @@ async function openCoding(
     local: false,
     perTurn: spec.thinking.perTurn === true,
     compaction: spec.compaction,
+    summaryBudget,
     stripFailed: spec.bounds?.watched !== undefined,
     stamp: record.stamp,
     instructions: { current: undefined },

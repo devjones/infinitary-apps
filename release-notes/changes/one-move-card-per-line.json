@@ -11,6 +11,17 @@
       "provenance": {
         "origin": "change"
       }
+    },
+    {
+      "id": "custom-model-summary-output-budget",
+      "kind": "fix",
+      "area": "firstmate",
+      "title": "Long conversations keep going on smaller custom models",
+      "body": "When your first mate shortens a long conversation, it now leaves room for the next reply instead of asking a smaller custom model for a summary that can crowd out that reply.",
+      "noPicture": "The fix changes the requests behind a conversation, not how a successful reply is drawn.",
+      "provenance": {
+        "origin": "change"
+      }
     }
   ],
   "exclusions": []
