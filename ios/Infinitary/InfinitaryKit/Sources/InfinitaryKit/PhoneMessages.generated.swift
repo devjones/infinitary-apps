@@ -5743,6 +5743,7 @@ public enum PhoneMessages {
     public static func `settingsUsageConnectionAddHeader`() -> String { PhoneWords.format("settingsUsageConnectionAddHeader", []) }
     public static func `settingsUsageConnectionAddress`() -> String { PhoneWords.format("settingsUsageConnectionAddress", []) }
     public static func `settingsUsageConnectionAddressHint`() -> String { PhoneWords.format("settingsUsageConnectionAddressHint", []) }
+    public static func `settingsUsageConnectionAddressHintGrpc`() -> String { PhoneWords.format("settingsUsageConnectionAddressHintGrpc", []) }
     public static func `settingsUsageConnectionCancel`() -> String { PhoneWords.format("settingsUsageConnectionCancel", []) }
     public static func `settingsUsageConnectionClaudeCode`(`host`: String) -> String { PhoneWords.format("settingsUsageConnectionClaudeCode", [`host`]) }
     public static func `settingsUsageConnectionClaudeCodeWords`(`host`: String) -> String { PhoneWords.format("settingsUsageConnectionClaudeCodeWords", [`host`]) }
@@ -5767,6 +5768,7 @@ public enum PhoneMessages {
     public static func `settingsUsageConnectionProblemNotFound`() -> String { PhoneWords.format("settingsUsageConnectionProblemNotFound", []) }
     public static func `settingsUsageConnectionProblemPlainHttp`() -> String { PhoneWords.format("settingsUsageConnectionProblemPlainHttp", []) }
     public static func `settingsUsageConnectionProblemSecretsLocked`() -> String { PhoneWords.format("settingsUsageConnectionProblemSecretsLocked", []) }
+    public static func `settingsUsageConnectionProtocol`() -> String { PhoneWords.format("settingsUsageConnectionProtocol", []) }
     public static func `settingsUsageConnectionReads`() -> String { PhoneWords.format("settingsUsageConnectionReads", []) }
     public static func `settingsUsageConnectionReadsClaudeCode`() -> String { PhoneWords.format("settingsUsageConnectionReadsClaudeCode", []) }
     public static func `settingsUsageConnectionReadsStandard`() -> String { PhoneWords.format("settingsUsageConnectionReadsStandard", []) }
@@ -12355,6 +12357,7 @@ extension PhoneWords {
         "settingsUsageConnectionAddHeader": [],
         "settingsUsageConnectionAddress": [],
         "settingsUsageConnectionAddressHint": [],
+        "settingsUsageConnectionAddressHintGrpc": [],
         "settingsUsageConnectionCancel": [],
         "settingsUsageConnectionClaudeCode": ["host"],
         "settingsUsageConnectionClaudeCodeWords": ["host"],
@@ -12379,6 +12382,7 @@ extension PhoneWords {
         "settingsUsageConnectionProblemNotFound": [],
         "settingsUsageConnectionProblemPlainHttp": [],
         "settingsUsageConnectionProblemSecretsLocked": [],
+        "settingsUsageConnectionProtocol": [],
         "settingsUsageConnectionReads": [],
         "settingsUsageConnectionReadsClaudeCode": [],
         "settingsUsageConnectionReadsStandard": [],
