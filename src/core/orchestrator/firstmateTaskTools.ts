@@ -12,7 +12,7 @@ import { TaskService } from "../tasks/taskService";
 import { TaskTagRefusal } from "../tasks/taskTags";
 import type { DeliveryNote } from "./answerDelivery";
 import type { AskCapture } from "./askCapture";
-import { writeCancelledLine } from "./cancelledOnCard";
+import { cancelWhyRefusal, clickedMergeCards, writeCancelledLines } from "./cancelledOnCard";
 import { captainWordsIn, SCHEDULED_CITES_DIRECTION } from "./captainOverrides";
 import { cardHeldStartRefusal, unreadFirstmateChoices } from "./cardHeldStart";
 import { cardMutationText } from "./cardMutationText";
@@ -214,23 +214,35 @@ export function firstmateTaskTools(host: FirstmateTaskToolsHost): TaskToolsDeleg
             tookEffect(record.id);
             return answer.text;
           }
-          // A delivery edit, or autonomy turned off (or back to the
-          // project's, which may be off), ends a standing merge approval
-          // (taskFieldEdits). One the captain gave by a click on a
-          // card is said in that card's thread, in the first mate's words.
-          const approval = record.delivery?.mergeAuthorization;
-          const clicked =
-            (input.policies?.delivery !== undefined ||
-              (input.policies?.autonomy !== undefined && input.policies.autonomy !== true)) &&
-            approval?.status === "standing" &&
-            approval.issuer === "captain" &&
-            !approval.fromWords
-              ? approval
-              : undefined;
+          // A delivery edit, or autonomy left off, ends a standing merge
+          // approval and those queued behind it (taskFieldEdits). Those the
+          // captain gave by a click on a card are said there, in the first
+          // mate's words.
+          const repo = record.repoId ? host.options.repos.get(record.repoId) : undefined;
+          const shape = record.shape ?? { kind: "unclear" as const };
+          const endsApproval =
+            input.policies?.delivery !== undefined ||
+            (input.policies?.autonomy !== undefined &&
+              effectiveTaskPolicies(
+                {
+                  ...record,
+                  shape: {
+                    ...shape,
+                    policies: { ...shape.policies, ...input.policies, revision: 0 },
+                  },
+                },
+                repo,
+              )?.autonomy.value === false);
+          const clicked = endsApproval
+            ? clickedMergeCards(record.delivery?.mergeAuthorization)
+            : [];
           const endedWhy = input.reason?.trim();
-          if (clicked && !endedWhy)
+          const whyRefused = clicked.length
+            ? cancelWhyRefusal(endedWhy, clicked, "reason")
+            : undefined;
+          if (whyRefused)
             throw new TaskGraphRefusal(
-              `Not updated: this edit ends the captain's merge click on card ${clicked.card.id}. Pass reason, which the app writes in that card's thread as your line.`,
+              `Not updated: this edit ends the captain's merge click; ${whyRefused}`,
             );
           const beforePolicies = input.policies
             ? effectiveTaskPolicies(
@@ -469,10 +481,10 @@ export function firstmateTaskTools(host: FirstmateTaskToolsHost): TaskToolsDeleg
             ? supervisor.policiesChanged(record.id, input.policies, beforePolicies)
             : "";
           const ended = tasks.get(record.id)?.delivery?.mergeAuthorization;
-          const endedLine =
-            clicked && endedWhy && ended?.id === clicked.id && ended.status === "invalidated"
-              ? writeCancelledLine(supervisor.cards, clicked.card.id, endedWhy)
-              : false;
+          const wrote =
+            clicked.length && ended?.status !== "standing"
+              ? writeCancelledLines(supervisor.cards, clicked, endedWhy)
+              : [];
           // A task under another parent or in another project, or told
           // where it runs, goes there.
           if (runsOn !== undefined || input.parent !== undefined || input.project !== undefined)
@@ -489,7 +501,7 @@ export function firstmateTaskTools(host: FirstmateTaskToolsHost): TaskToolsDeleg
             supervisor.intake.graphChanged();
           }
           const now = tasks.get(record.id);
-          return `Updated ${now?.key || record.id}: ${changes.join(", ")}.${policyNote ? ` ${policyNote}` : ""}${endedLine && clicked ? ` The app wrote your reason as your line under card ${clicked.card.id}, where the captain's merge click ended.` : ""}${repositoryMove ? ` ${repositoryMove.text}` : ""}${move ? ` ${move.text}` : ""}${backlog ? ` ${backlog.text}` : ""}${stopText ? ` ${stopText}` : ""}`;
+          return `Updated ${now?.key || record.id}: ${changes.join(", ")}.${policyNote ? ` ${policyNote}` : ""}${wrote.length ? ` The app wrote your reason as your line under card ${wrote.join(", ")}, where the captain's merge click ended.` : ""}${repositoryMove ? ` ${repositoryMove.text}` : ""}${move ? ` ${move.text}` : ""}${backlog ? ` ${backlog.text}` : ""}${stopText ? ` ${stopText}` : ""}`;
         })();
         // The change took effect: the task is the message's work.
         if (about) host.asks.attach(about, "update_task");

@@ -14,6 +14,7 @@ import type { TaskRecord } from "../storage/taskRecords";
 import { TaskService } from "../tasks/taskService";
 import type { TaskWorkspace } from "../workspace/workspaceService";
 import { answersByShape, type ClosingPlace } from "./askEnding";
+import { clickedMergeCards, writeCancelledLines } from "./cancelledOnCard";
 import type { AnswerTaskClosedPayload } from "./captainWakes";
 import { escapeCardText } from "./cardText";
 import type { PrOutcome } from "./changeMerge";
@@ -401,6 +402,7 @@ export class TaskClosing {
     // clears the worktree it kept (WI-7).
     let answerHandoffQueued = false;
     let sentence: string | undefined;
+    let clicked: string[] = [];
     step("close-record", () => {
       if (!record || record.status === "done" || record.status === "dropped") {
         this.host.inbox.purgeTask(taskId);
@@ -419,7 +421,7 @@ export class TaskClosing {
       this.closeAndPurge(
         [taskId],
         () => {
-          this.endApprovals(open, close.reason);
+          clicked = this.endApprovals(open, close.reason);
           this.host.tasks.close(taskId, {
             status: close.status,
             reason: close.reason,
@@ -463,6 +465,7 @@ export class TaskClosing {
     // poking here cannot race the lane purge that precedes its insertion.
     if (answerHandoffQueued) this.host.pokeInbox();
     step("close-cards", () => {
+      if (close.actor === "firstmate") writeCancelledLines(this.host.cards, clicked, sentence);
       this.host.cards.retireTaskCards(taskId, close.reason, {
         keepNotes: close.status === "done",
       });
@@ -524,10 +527,13 @@ export class TaskClosing {
    * A standing approval ends with its task, whichever way it closes: spent
    * by a merge, revoked by any other close (FI3-304), a cancelled or failed
    * turn's included. Approvals of its other pull requests waiting behind it
-   * end too (INF-2746). Runs inside the close's own transaction.
+   * end too (INF-2746). Runs inside the close's own transaction. Answers
+   * the cards of the captain's clicks a close other than a merge ended, so
+   * a close of the first mate's says its sentence there.
    */
-  private endApprovals(open: TaskRecord, reason: ClosingReason): void {
+  private endApprovals(open: TaskRecord, reason: ClosingReason): string[] {
     const standing = standingAuthorization(open.delivery);
+    const clicked = reason === "merged" ? [] : clickedMergeCards(standing);
     const ended = open.delivery?.mergeAuthorization;
     if (standing) {
       this.host.tasks.delivery.recordPermissionRecords(open.id, {
@@ -546,6 +552,7 @@ export class TaskClosing {
         mergeAuthorization: { ...ended, queued: undefined },
       });
     }
+    return clicked;
   }
 
   /**
@@ -597,9 +604,10 @@ export class TaskClosing {
     this.host.endLiveTask(taskId);
     const sentence = status === "cancelled" ? this.takeClosingSentence(taskId, actor) : undefined;
     this.leaveLine(taskId, record, status);
+    let clicked: string[] = [];
     this.closeAndPurge([taskId], () => {
       const open = this.host.tasks.get(taskId);
-      if (open && !TaskService.isClosed(open)) this.endApprovals(open, status);
+      if (open && !TaskService.isClosed(open)) clicked = this.endApprovals(open, status);
       if (status === "cancelled") {
         this.host.tasks.close(taskId, {
           status: "dropped",
@@ -625,6 +633,7 @@ export class TaskClosing {
       }
     });
     if (status === "cancelled") void this.closeOpenPullRequest(taskId);
+    if (actor === "firstmate") writeCancelledLines(this.host.cards, clicked, sentence);
     this.host.cards.retireTaskCards(taskId, status);
     if (record && status === "cancelled") this.placeOutcome(record, "cancelled", actor, sentence);
     this.host.asksMoved?.();

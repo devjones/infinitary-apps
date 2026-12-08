@@ -3,6 +3,7 @@ import type { FmEvent } from "@shared/events";
 import { said, saidLine } from "@shared/i18n/said";
 import { RUNS_ON_THIS_MAC } from "@shared/repos";
 import { type ComputerResourcesView, FSEVENTSD_NOTICE_BYTES } from "@shared/resources";
+import type { CardService } from "../orchestrator/cardService";
 import type { ComputerMoveEligibility } from "../orchestrator/computerMoveEligibility";
 import type { TaskMoves } from "../orchestrator/taskMoves";
 import type { TypedWake } from "../orchestrator/wakes";
@@ -34,6 +35,8 @@ export function attachComputerNotices(
       TaskService,
       "get" | "resolve" | "leftoverNotes" | "resolveLeftoverNote" | "note" | "together"
     >;
+    /** The move card's id in its series, past the ones the captain already answered. */
+    cards?: Pick<CardService, "offerCardId">;
     here: Pick<LeftBehindHere, "list">;
     moves: Pick<TaskMoves, "readMoveOptions"> & {
       eligibility: Pick<ComputerMoveEligibility, "moveWouldWaitFor">;
@@ -126,6 +129,9 @@ export function attachComputerNotices(
         }
       );
     },
+    ...(options.cards
+      ? { cardId: (stable: string) => options.cards?.offerCardId(stable) ?? stable }
+      : {}),
     snapshot: () => feed.computerResourceFeed.snapshot(),
     takesWork: (id) => options.work.inReach(id) && options.work.takesCurrentWork(id),
     moveDestinations: async (taskId, computers) => {

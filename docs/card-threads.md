@@ -408,10 +408,16 @@ The line is written on an open card, an ended card still on the stack, or a clos
 When it writes the line, the started task keeps which card and which captain's reply started it (`TaskCapture.recordStartedFromCard`), so the card's own answer task closes `carried_on` by it without an override (`docs/task-record.md`, "One close as done").
 The window links the key as it links every key it draws (`KeyedText`), and on an ended card the ended line sits among the messages by when the card ended, so the started line reads under it (INF-3071's plan, its second change; INF-3060's finding 5).
 
-When the first mate cancels an effect the captain chose on a card, the app writes the first mate's own why in that card's thread as its line (`writeCancelledLine`, `src/core/orchestrator/cancelledOnCard.ts`).
-The line is the first mate's words, not the app's, so it reads in the language the first mate writes in, and the thread's author label says who cancelled it; on a card someone else wrote it is a contribution, so it neither answers the card nor brings it back.
-It covers the two effects the crew can end: a move asked from the card (`move_task`'s `from_card`, whose cancel then needs `why`), and the captain's kept merge click, which the first mate's `update_task` ends when it changes the task's delivery or turns its autonomy off, and which then needs `reason`.
-Without the why the tool refuses and nothing changes; the line is written on an open or closed card alike, and the tool's answer says it wrote it (INF-10198's finding 1: a move the captain chose was cancelled, and nothing in the card's thread said so).
+When the first mate cancels an effect the captain chose on a card, the app writes the first mate's own why in that card's thread as its reply (`writeCancelledLine`, `src/core/orchestrator/cancelledOnCard.ts`, through `CardService.replyAs`, so a closed card's line is a dated clarification).
+The line is the first mate's words, not the app's, so it reads in the language the first mate writes in, and the thread's author label says who cancelled it.
+It covers every way the first mate ends a captain's choice on a card:
+
+- a move asked from the card (`move_task`'s `from_card`), whose cancel needs `why`;
+- the captain's kept merge click, and those of the task's other pull requests queued behind it (`clickedMergeCards`), which `update_task` ends when it changes the task's delivery or leaves its autonomy off, and then needs `reason`;
+- the same clicks, which `interrupt_crewmate` `interrupt` ends and then needs `closing_sentence`;
+- the same clicks, which the first mate's close of the task ends (settle or `interrupt_crewmate` `cancel`), saying its closing sentence.
+
+Without the why the tool refuses and nothing changes, and the tool's answer names the cards it wrote on (INF-10198's finding 1: a move the captain chose was cancelled, and nothing in the card's thread said so).
 
 That is the captain's Q2 as the captain corrected it: "crewmate should not answer the user with 'not mine'. it should just close the card and pass the decision to firstmate to execute."
 

@@ -1,31 +1,18 @@
-import type { Card, CardContributor, CardMessage, CardMessageWho } from "@shared/cards";
+import { CARD_REPLY_MAX_CHARS } from "@shared/cards";
 import { resolveFirstmateCardId } from "../pi/cardTool";
+import type { MergeAuthorization } from "../storage/taskRecordTypes";
 import type { TaskService } from "../tasks/taskService";
-import type { CardCaller, MessageFacts } from "./cardThreads";
+import type { CardService } from "./cardService";
 import type { TaskMoves } from "./taskMoves";
 
-export type CancelledLineCards = {
-  stored(id: string): Card | undefined;
-  contributorOf(caller: CardCaller): CardContributor;
-  addMessage(
-    cardId: string,
-    who: CardMessageWho,
-    text: string,
-    submission?: unknown,
-    answers?: undefined,
-    revision?: undefined,
-    interim?: boolean,
-    facts?: MessageFacts,
-  ): CardMessage;
-};
+export type CancelledLineCards = Pick<CardService, "stored" | "replyAs">;
 
 /**
  * The first mate cancelled an effect the captain chose on a card: the app
- * writes the first mate's why, as its own line, in that card's thread, open
- * or closed. The line is the first mate's words, never the app's, so it
- * reads in the language the first mate writes in. On a card someone else
- * wrote it is a contribution, so it neither answers nor brings the card back.
- * Answers whether the card was there to write it in.
+ * writes the first mate's why in that card's thread as its own reply, open
+ * or closed (a closed card's line is a dated clarification). The line is the
+ * first mate's words, never the app's, so it reads in the language the first
+ * mate writes in. Answers whether it was written.
  */
 export function writeCancelledLine(
   cards: CancelledLineCards,
@@ -33,13 +20,50 @@ export function writeCancelledLine(
   why: string,
 ): boolean {
   const id = cardId.trim();
-  const card = cards.stored(id);
-  const text = why.trim();
-  if (!card || !text) return false;
-  const facts: MessageFacts =
-    card.author === "firstmate" ? {} : { contributor: cards.contributorOf({ actor: "firstmate" }) };
-  cards.addMessage(id, "firstmate", text, undefined, undefined, undefined, false, facts);
-  return true;
+  if (!cards.stored(id)) return false;
+  return cards.replyAs({ actor: "firstmate" }, { cardId: id, text: why }).effect !== "refused";
+}
+
+/**
+ * Why the first mate's why cannot be written as a thread line, checked
+ * before the effect it explains is cancelled.
+ */
+export function cancelWhyRefusal(
+  why: string | undefined,
+  cards: string[],
+  param = "why",
+): string | undefined {
+  const on = cards.join(", ");
+  const text = why?.trim() ?? "";
+  if (!text)
+    // i18n-exempt: a tool answer served to the first mate
+    return `the captain chose it on card ${on}; pass ${param}, which the app writes in that card's thread as your line.`;
+  if (text.length > CARD_REPLY_MAX_CHARS)
+    // i18n-exempt: a tool answer served to the first mate
+    return `${param} is at most ${CARD_REPLY_MAX_CHARS} characters; say it shorter.`;
+  return undefined;
+}
+
+/**
+ * The cards whose captain clicks a merge approval holds: the standing one
+ * and the approvals of the task's other pull requests queued behind it,
+ * which end with it. An approval from the captain's words has no card.
+ */
+export function clickedMergeCards(approval: MergeAuthorization | undefined): string[] {
+  if (approval?.status !== "standing") return [];
+  return [approval, ...(approval.queued ?? [])]
+    .filter((each) => each.issuer === "captain" && !each.fromWords && each.card?.id)
+    .map((each) => each.card.id);
+}
+
+/** Writes the first mate's why on each card; answers the cards it wrote on. */
+export function writeCancelledLines(
+  cards: CancelledLineCards,
+  cardIds: string[],
+  why: string | undefined,
+): string[] {
+  if (!why?.trim()) return [];
+  return [...new Set(cardIds)].filter((id) => writeCancelledLine(cards, id, why));
 }
 
 /**
@@ -60,12 +84,9 @@ export async function moveTaskAsked(
   const move = record?.shape?.computer_move;
   const why = asked?.why?.trim();
   if (ask.computer === null) {
-    if (move?.card && !why)
-      return {
-        ok: false,
-        // i18n-exempt: a tool answer served to the first mate
-        text: `Not cancelled: the captain asked this move on card ${move.card}. Pass why, which the app writes in that card's thread as your line.`,
-      };
+    const refused = move?.card ? cancelWhyRefusal(why, [move.card]) : undefined;
+    // i18n-exempt: a tool answer served to the first mate
+    if (refused) return { ok: false, text: `Not cancelled: ${refused}` };
     const done = await supervisor.moves.cancelComputerMove(ask.taskId, "firstmate");
     if (!done.ok || !move?.card || !why) return done;
     return writeCancelledLine(supervisor.cards, move.card, why)

@@ -17,6 +17,7 @@ import type { TaskService } from "../tasks/taskService";
 import type { RepoRegistry } from "../workspace/repoRegistry";
 import type { WorkspaceService } from "../workspace/workspaceService";
 import type { AskEnding } from "./askEnding";
+import type { CardService } from "./cardService";
 import type { MergeBoundary, MergeGuard, PrOutcome } from "./changeMerge";
 import type { MergedStory } from "./mergedStory";
 import type { GuidanceUnfit, TypedWake } from "./wakes";
@@ -69,6 +70,9 @@ export type SettleCards = {
     withdrawHostCard(id: string, reason: string): void;
   };
   addFirstmateCard(input: EmittedCardInput): string;
+  /** The first mate's thread line on a card that is not its question's answer (`writeCancelledLine`). */
+  stored(id: string): Card | undefined;
+  replyAs: CardService["replyAs"];
   closedByCaptain(taskId: string): Card[];
   openMergeAction(taskId: string, scope?: { review?: string }): OpenMergeAction | undefined;
   releaseNotes(taskId: string): void;

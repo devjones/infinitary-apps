@@ -327,7 +327,7 @@ A move that waits for the task's own independent review leaves its runs in the l
 The home's own line reads the task's move from its record; a computer that runs work reads the home's list of tasks moving off it from the `moving` field of the `inf:computer:load` order, beside the overrides.
 The home sends that order at once when a move is asked for or cancelled, beside any round already on its way, rather than at its next two-second round.
 That computer's claims follow the new list from when its line answers the order.
-A move or a cancel counts only once that line answered an order carrying it (`ComputerLoads.confirm`, `SourceConfirmations`), so a computer that is slow or does not answer never looks as if it had the change.
+A move or a cancel counts only once that line answered an order sent after it, one listing the task as moving or, while its review is open, leaving it out (`ComputerLoads.confirm`, `SourceConfirmations`), so a computer that is slow or does not answer never looks as if it had the change.
 Until then the answer to the move or the cancel says that computer has not confirmed it yet, and the task's record keeps it unconfirmed, so a restart asks that line again.
 A move is written unconfirmed before anything reads it, and it does not look for its safe pause before that answer, at a turn's end, a command's exit or the shared tick alike; its footer says it moves once that computer confirms it.
 So a run the line granted just before it had the move is read as running, and the move waits for it.

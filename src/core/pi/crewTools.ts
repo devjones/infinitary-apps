@@ -269,7 +269,7 @@ export type CrewDelegate = {
     taskId: string,
     mode: "interrupt" | "cancel",
     closingSentence?: string,
-  ): Promise<{ approvalEnded?: true } | undefined>;
+  ): Promise<{ approvalEnded?: true; refused?: string; wrote?: string[] } | undefined>;
   crewStatus(taskId?: string): CrewStatusEntry[];
   /**
    * Moves a started task to another computer at a safe pause, or cancels
@@ -941,7 +941,10 @@ export function createCrewTools(delegate: CrewDelegate) {
       task_id: Type.String({ description: "Task id or key" }),
       mode: stringEnum(["interrupt", "cancel"]),
       closing_sentence: Type.Optional(
-        Type.String({ description: "Required with cancel, as settle_task's." }),
+        Type.String({
+          description:
+            "Required with cancel, as settle_task's. With interrupt, required when it ends the captain's merge click on a card: why, written in that card's thread as your line.",
+        }),
       ),
     }),
     run: async (params) => {
@@ -950,13 +953,17 @@ export function createCrewTools(delegate: CrewDelegate) {
       const done = await delegate.interruptCrewmate(
         delegate.taskId?.(params.task_id) ?? params.task_id,
         params.mode,
-        ...(params.mode === "cancel" && sentence ? [sentence] : []),
+        ...(sentence ? [sentence] : []),
       );
+      if (done?.refused) return { text: done.refused };
+      const wrote = done?.wrote?.length
+        ? ` The app wrote your closing sentence as your line under card ${done.wrote.join(", ")}.`
+        : "";
       return {
         text:
           params.mode === "cancel"
-            ? `Cancelled task ${params.task_id}.`
-            : `Interrupted task ${params.task_id}; it remains steerable.${done?.approvalEnded ? ` ${STOP_ENDED_APPROVAL}` : ""}`,
+            ? `Cancelled task ${params.task_id}.${wrote}`
+            : `Interrupted task ${params.task_id}; it remains steerable.${done?.approvalEnded ? ` ${STOP_ENDED_APPROVAL}` : ""}${wrote}`,
       };
     },
   });
@@ -1045,7 +1052,7 @@ export function createCrewTools(delegate: CrewDelegate) {
     description:
       "Moves started work to another work computer or this Mac at a safe pause: " +
       "its crewmate's turn and running commands finish first, and a heavy run still waiting in its " +
-      "computer's line leaves it, for its crewmate to run again there. It keeps " +
+      "computer's line leaves it, for its crewmate to run again there, unless the task's own review is open, which may need those runs. It keeps " +
       "its key, branch, uncommitted work, files and record, and continues in a new conversation " +
       "there on the same model. Only on the captain's ask, never to balance load. cancel stops a " +
       "move before crossing starts. Files git ignores stay behind and go with the old copy unless keep names them. " +

@@ -34,7 +34,7 @@ export type LineWaitFacts = Computer & {
   /** Every task in this computer's line that could move when the wake was queued. */
   movable?: LineMoveOffer[];
   /** A wake saved before `movable`: this run's own destinations, without `moveTo`. */
-  moveDestinations?: (Computer & { moveTo?: string })[];
+  moveDestinations?: Computer[];
 };
 
 /**
@@ -53,9 +53,7 @@ function moveTo({ computerId, label }: Computer): MoveDestination {
 /** What a wake offers, reading a wake saved before `movable` as an offer for its own run. */
 export function lineMoveOffers(facts: LineWaitFacts): LineMoveOffer[] {
   if (facts.movable) return facts.movable;
-  const to = (facts.moveDestinations ?? []).map((each) =>
-    each.moveTo ? { ...each, moveTo: each.moveTo } : moveTo(each),
-  );
+  const to = (facts.moveDestinations ?? []).map(moveTo);
   return to.length
     ? [{ taskId: facts.run.taskId, key: facts.run.key, ageMs: facts.run.ageMs, to }]
     : [];
@@ -73,6 +71,12 @@ export class LineWait {
       moveDestinations: (taskId: string, computers: Computer[]) => Promise<Computer[]>;
       /** What a move of the task asked now would wait for once its waiting runs left the line. */
       waitsFor?: (taskId: string) => string[];
+      /**
+       * The id the line's card goes up under: emit_card refuses a card with
+       * actions under an id the captain already answered with a choice, so
+       * after a choice the next wait offers the next id in the series.
+       */
+      cardId?: (stableId: string) => string;
       snapshot: () => ComputerResourcesView;
       notify: (wake: TypedWake) => unknown;
       heard: (prefix: string) => string[];
@@ -129,7 +133,8 @@ export class LineWait {
   }
 
   private queue(once: string, facts: LineWaitFacts, view: ComputerResourcesView): void {
-    const card = lineMoveCard(facts.computerId);
+    const stable = lineMoveCard(facts.computerId);
+    const card = this.options.cardId?.(stable) ?? stable;
     const notify = (current: LineWaitFacts, movable: LineMoveOffer[]) => {
       this.told.add(once);
       this.options.notify({

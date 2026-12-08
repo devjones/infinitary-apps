@@ -420,7 +420,7 @@ describe("a started task's move", () => {
     const cancel = { taskId: "t1", computer: null };
     expect(await moveTaskAsked(h.supervisor, h.tasks, cancel)).toEqual({
       ok: false,
-      text: `Not cancelled: the captain asked this move on card ${cardId}. Pass why, which the app writes in that card's thread as your line.`,
+      text: `Not cancelled: the captain chose it on card ${cardId}; pass why, which the app writes in that card's thread as your line.`,
     });
     expect(h.tasks.get("t1")?.shape?.computer_move).toMatchObject({ card: cardId });
     const why =

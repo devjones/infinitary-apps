@@ -50,7 +50,12 @@ import {
 import type { AnswerDeliveryCheck } from "./answerDeliveryCheck";
 import { withAskAttribution } from "./askAttribution";
 import type { AskCapture } from "./askCapture";
-import { moveTaskAsked } from "./cancelledOnCard";
+import {
+  cancelWhyRefusal,
+  clickedMergeCards,
+  moveTaskAsked,
+  writeCancelledLines,
+} from "./cancelledOnCard";
 import { captainWordsIn, heardDirection, OVERRIDE_REFUSED } from "./captainOverrides";
 import { FIRSTMATE_CARD_PREFIX, type OwnCardWrite } from "./cardEmit";
 import { ownCardLineWords } from "./cardMutationText";
@@ -263,6 +268,18 @@ export function buildFirstmateTools(host: FirstmateToolHost, answerWhole?: numbe
     interruptCrewmate: async (taskId, mode, closingSentence) => {
       // About the task even when refused; its work once it takes effect.
       host.asks.attach(taskId, "interrupt_crewmate", undefined, "tie");
+      // A stop or a cancel ends the captain's kept merge clicks
+      // (`recordInterrupt`), said on their cards in the first mate's words.
+      const record = host.options.tasks.get(taskId) ?? host.options.tasks.resolve(taskId);
+      const clicked = clickedMergeCards(record?.delivery?.mergeAuthorization);
+      const refused = clicked.length
+        ? cancelWhyRefusal(closingSentence, clicked, "closing_sentence")
+        : undefined;
+      // i18n-exempt: a tool answer served to the first mate
+      if (refused)
+        return {
+          refused: `Not interrupted: it ends the captain's merge click; ${refused}`,
+        };
       const done = await supervisor.sessions.interruptCrewmate(
         taskId,
         mode,
@@ -273,6 +290,9 @@ export function buildFirstmateTools(host: FirstmateToolHost, answerWhole?: numbe
         },
         closingSentence,
       );
+      const wrote = done.approvalEnded
+        ? writeCancelledLines(supervisor.cards, clicked, closingSentence)
+        : [];
       host.asks.attach(taskId, "interrupt_crewmate");
       host.turn.delivered = true;
       host.noteDelivery({
@@ -281,7 +301,7 @@ export function buildFirstmateTools(host: FirstmateToolHost, answerWhole?: numbe
         tool: "interrupt_crewmate",
         ref: taskId,
       });
-      return done;
+      return { ...done, ...(wrote.length ? { wrote } : {}) };
     },
     crewStatus: (taskId) => supervisor.facts.crewStatus(taskId),
     moveTask: async (taskId, computer, keep, leaveBehind, asked) => {
