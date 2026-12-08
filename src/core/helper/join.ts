@@ -24,7 +24,7 @@ import {
 } from "../devices/dial";
 import { HomeLink } from "../devices/homeLink";
 import { type Joined, JoinedHome } from "../devices/joinedHome";
-import { BackgroundRestoreError, readInstalled } from "./background";
+import { BackgroundRestoreError, readInstalled, writeInstalled } from "./background";
 import type { CleanUpResult } from "./cleanUp";
 import { adoptWindowGrant } from "./fromWindow";
 import { homePlace } from "./homePlace";
@@ -300,6 +300,7 @@ async function findAgain(
   const background = copy.failed
     ? "failed"
     : await inBackground(options, copy.kept, (outcome) => {
+        if (outcome === "stop-unconfirmed") return;
         const committed = outcome === "kept" && readInstalled(dataDir).app === copy.kept;
         copy.settle?.(committed);
         mayResume =
@@ -627,7 +628,11 @@ function stageFetchedAgain(
 } {
   const installed = readInstalled(dataDir);
   const before = installed.app;
-  if (!options.fetched || !options.background || options.dial?.signal?.aborted)
+  if (
+    !options.fetched ||
+    (!options.background && installed.service) ||
+    options.dial?.signal?.aborted
+  )
     return { kept: before };
   const target = join(dataDir, "app", basename(options.fetched.app));
   let stagedDir: string | undefined;
@@ -666,13 +671,17 @@ function stageFetchedAgain(
 async function inBackground(
   options: JoinOptions,
   kept: string | null,
-  settle?: (outcome: "kept" | "unchanged" | "cancelled" | "restore-failed") => void,
+  settle?: (
+    outcome: "kept" | "unchanged" | "cancelled" | "restore-failed" | "stop-unconfirmed",
+  ) => void,
 ): Promise<InBackground> {
   if (options.dial?.signal?.aborted) {
     settle?.("cancelled");
     return "none";
   }
   if (!options.background) {
+    const installed = readInstalled(options.dataDir);
+    if (!installed.service && kept) writeInstalled(options.dataDir, { ...installed, app: kept });
     settle?.("kept");
     return "none";
   }
@@ -680,17 +689,21 @@ async function inBackground(
   try {
     result = await options.background({ launcher: fetchedLauncher(kept), app: kept });
   } catch (error) {
-    if (options.dial?.signal?.aborted) {
-      settle?.(error instanceof BackgroundRestoreError ? "restore-failed" : "cancelled");
-      return "none";
-    }
     if (error instanceof BackgroundRestoreError) {
-      settle?.("restore-failed");
-      return "failed";
+      settle?.(error.stopped ? "restore-failed" : "stop-unconfirmed");
+      return options.dial?.signal?.aborted ? "none" : "failed";
+    }
+    if (options.dial?.signal?.aborted) {
+      settle?.("cancelled");
+      return "none";
     }
     result = "failed";
   }
-  settle?.(result === "running" || result === "at-login" ? "kept" : "unchanged");
+  const manual =
+    (result === "unavailable" || result === "unknown") &&
+    !readInstalled(options.dataDir).service &&
+    readInstalled(options.dataDir).app === kept;
+  settle?.(result === "running" || result === "at-login" || manual ? "kept" : "unchanged");
   if (options.dial?.signal?.aborted) return result;
   // The initial name-only welcome precedes setup. Report its outcome before a
   // command exits without a worker, without making the computer reachable.

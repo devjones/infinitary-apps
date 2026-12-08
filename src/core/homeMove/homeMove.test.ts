@@ -1007,6 +1007,43 @@ describe("moving the first mate to a computer that runs work", () => {
     expect(held).toEqual([]);
   });
 
+  it("withdraws a waiting task synchronously at suspension while placement is still being read", async () => {
+    const policy = new AbortController();
+    let releaseRead!: () => void;
+    let sawPolling!: () => void;
+    const heldRead = new Promise<void>((resolve) => {
+      releaseRead = resolve;
+    });
+    const polling = new Promise<void>((resolve) => {
+      sawPolling = resolve;
+    });
+    const withdrawn: unknown[] = [];
+    let reads = 0;
+    const { outgoing, progress } = move(oldHome(), destination(), {
+      remoteAccessSignal: () => policy.signal,
+      localTasks: async (_to, signal) => {
+        expect(signal).toBe(policy.signal);
+        if (++reads === 3) {
+          sawPolling();
+          await heldRead;
+        }
+        return [{ id: "task-1", handle: 'INF-1 "Fix the footer"', movable: true }];
+      },
+      moveTask: async () => ({ ok: true, at: 12, text: "Move requested" }),
+      cancelTask: (...request) => withdrawn.push(request),
+    });
+    await expect(outgoing.start("mini")).resolves.toMatchObject({ ok: true });
+    await polling;
+    try {
+      policy.abort();
+      expect(withdrawn).toEqual([["task-1", "mini", 12]]);
+    } finally {
+      releaseRead();
+    }
+    expect(await finished(progress)).toMatchObject({ stage: "cancelled" });
+    expect(withdrawn).toHaveLength(1);
+  });
+
   it("stops a project part-way across when the move is cancelled, sending none of its later pieces", async () => {
     const old = oldHome();
     // A project whose bundle takes three pieces: a committed nine-megabyte file that does not compress, such as a photo.

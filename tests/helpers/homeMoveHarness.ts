@@ -185,7 +185,7 @@ export function move(
     ...overrides,
   };
   const outgoing = new OutgoingHomeMove(host);
-  return { outgoing, progress, handOvers, held, orders };
+  return { outgoing, restart: () => new OutgoingHomeMove(host), progress, handOvers, held, orders };
 }
 
 export async function finished(progress: HomeMoveProgress[]): Promise<HomeMoveProgress> {

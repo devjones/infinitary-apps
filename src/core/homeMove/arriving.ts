@@ -233,8 +233,8 @@ export class IncomingHomeMove {
         return this.abandon(move, cancelled === true, signal);
       }
       case HOME_LOCK_ORDER: {
-        const [{ move, hybrid }] = homeMoveOrders[HOME_LOCK_ORDER].request.parse(args);
-        return this.lock(move, hybrid === true, signal);
+        const [{ move, hybrid, retireLock }] = homeMoveOrders[HOME_LOCK_ORDER].request.parse(args);
+        return this.lock(move, hybrid === true, signal, retireLock);
       }
     }
   }
@@ -252,10 +252,25 @@ export class IncomingHomeMove {
     move: string,
     hybrid: boolean,
     signal: AbortSignal,
-  ): Promise<{ key: string | null; pq?: string }> {
+    retireLock?: string,
+  ): Promise<{ key: string | null; pq?: string; retiredLock?: boolean }> {
     const custody = this.options.lock;
     const dir = this.dirOf(move);
     if (!custody || existsSync(join(dir, ARRIVED_FILE))) return { key: null };
+    let retiredLock: boolean | undefined;
+    if (retireLock && retireLock !== move) {
+      signal.throwIfAborted();
+      const old = this.dirOf(retireLock);
+      // A move with transferred files or an arrival can still need the lock. Do not touch its record.
+      const inUse =
+        this.arriving.has(retireLock) ||
+        this.abandoning.has(retireLock) ||
+        [ARRIVING_FILE, ARRIVED_FILE, "files", RECEIVED_FILE].some((file) =>
+          existsSync(join(old, file)),
+        );
+      retiredLock = inUse || (await this.dropLockMade(retireLock));
+      signal.throwIfAborted();
+    }
     const held = await readStandbyLock(custody);
     signal.throwIfAborted();
     if (held === "unavailable") return { key: null };
@@ -274,25 +289,35 @@ export class IncomingHomeMove {
     }
     signal.throwIfAborted();
     const half = hybrid ? await keepHalf(custody) : undefined;
-    return { key, ...(half && half !== "unavailable" ? { pq: half.publicKey } : {}) };
+    return {
+      key,
+      ...(half && half !== "unavailable" ? { pq: half.publicKey } : {}),
+      ...(retiredLock !== undefined ? { retiredLock } : {}),
+    };
   }
 
   /** A lock made for a move that did not finish goes, while it is still the one made then. */
-  private async dropLockMade(move: string): Promise<void> {
+  private async dropLockMade(move: string): Promise<boolean> {
     const file = join(this.dirOf(move), LOCK_MADE_FILE);
     const custody = this.options.lock;
-    if (!custody || !existsSync(file)) return;
+    if (!custody || !existsSync(file)) return true;
     try {
       const { key } = JSON.parse(readFileSync(file, "utf8")) as { key?: unknown };
       const held = await readStandbyLock(custody);
-      // Its half was made after it, so it goes too.
-      if (held && held !== "unavailable" && held.publicKey === key) {
-        await custody.remove?.("root");
-        await custody.remove?.("post-quantum");
+      if (held === "unavailable") return false;
+      // Remove the half first: the root still identifies a partial cleanup on a later retry.
+      if (held && held.publicKey === key) {
+        const half = await custody.remove?.("post-quantum");
+        if (half !== "removed" && half !== "absent") return false;
+        const root = await custody.remove?.("root");
+        if (root !== "removed" && root !== "absent") return false;
       }
+      rmSync(file, { force: true });
+      return true;
     } catch (caught) {
       // i18n-exempt: a line of the work log, not shown
       this.options.log(`could not remove the lock made for a move: ${String(caught)}`);
+      return false;
     }
   }
 

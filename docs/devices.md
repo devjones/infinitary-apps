@@ -1248,6 +1248,9 @@ None of these asks anything of that computer.
 A computer that keeps a copy whose sealed file already holds its key moves as before, with no question (below, "Secrets on a computer that keeps a copy").
 
 Move now asks that computer for its lock with `inf:home:lock`, bound to the move's id: it answers the public half of its own lock, the one a copy keeps, or makes one now in the same keychain item when it keeps none, and notes in the move's folder that it made it (`IncomingHomeMove.lock`, `src/core/homeMove/arriving.ts`).
+If managed policy interrupts confirmation, the old home remembers the deferred lock cleanup across restart.
+A fresh, allowed lock request can retire the abandoned move's lock without dropping transferred files or touching an arrival.
+
 A computer whose hello lists `standby-secrets-hybrid` also answers its lock's ML-KEM half (below, "The post-quantum half").
 Nobody is asked there: the captain confirms on the computer the Secrets leave.
 The old home then asks its own Touch ID, password or polkit prompt once, through the protected owner (`ProtectedSecrets.confirmMove`, which hands it to `RecoverySealing` in `src/core/secrets/recoverySealing.ts`), naming the destination.

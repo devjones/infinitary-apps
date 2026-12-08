@@ -182,7 +182,12 @@ export class ComputerMoveEligibility {
     return undefined;
   }
 
-  async destinationRefusal(record: TaskRecord, to: string): Promise<MoveRefusal | undefined> {
+  async destinationRefusal(
+    record: TaskRecord,
+    to: string,
+    signal?: AbortSignal,
+  ): Promise<MoveRefusal | undefined> {
+    signal?.throwIfAborted();
     const name = this.computerName(to);
     const repo = record.repoId ? this.options.repos.get(record.repoId) : undefined;
     // What a start reads of a computer: its system, chip and programs, and
@@ -194,6 +199,7 @@ export class ComputerMoveEligibility {
         repo,
         to === RUNS_ON_THIS_MAC ? null : to,
         name,
+        signal,
       );
     if (to === RUNS_ON_THIS_MAC) return eligible();
     const machines = this.options.machines;
@@ -208,6 +214,7 @@ export class ComputerMoveEligibility {
     const model = this.modelOfTask(record);
     if (model) {
       const pool = await machines.served(to, false, record.id).catch(() => undefined);
+      signal?.throwIfAborted();
       const serves = pool
         ? (pool.modelAccounts?.has(offeringKey(model)) ?? pool.accounts.has(model.provider))
         : false;

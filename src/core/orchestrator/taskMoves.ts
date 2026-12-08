@@ -602,7 +602,12 @@ export class TaskMoves {
    * not answer, for the home move's Ready list, which names that computer
    * once instead of each task (docs/devices.md, "The Ready list").
    */
-  async readMoveOptions(taskId: string, only?: ReadonlySet<string>): Promise<ReadMoveOptions> {
+  async readMoveOptions(
+    taskId: string,
+    only?: ReadonlySet<string>,
+    signal?: AbortSignal,
+  ): Promise<ReadMoveOptions> {
+    signal?.throwIfAborted();
     const record = this.options.tasks.get(taskId);
     if (!record) return { ok: false, text: `Unknown task "${taskId}".` };
     const refused = this.moveRefusal(record);
@@ -615,7 +620,8 @@ export class TaskMoves {
     );
     const destinations: ReadDestination[] = [];
     for (const id of ids) {
-      const refused = await this.eligibility.destinationRefusal(record, id);
+      const refused = await this.eligibility.destinationRefusal(record, id, signal);
+      signal?.throwIfAborted();
       destinations.push({
         id,
         name: this.computerName(id),
@@ -701,7 +707,8 @@ export class TaskMoves {
         ok: false,
         text: `${handle} cannot move: ${outside} is outside its working copy; keep names files in it.`,
       };
-    const unavailable = await this.eligibility.destinationRefusal(record, to);
+    const unavailable = await this.eligibility.destinationRefusal(record, to, signal);
+    signal?.throwIfAborted();
     if (unavailable) return { ok: false, text: `${handle} cannot move: ${unavailable.text}` };
     const fromName = this.computerName(from);
     const toName = this.computerName(to);

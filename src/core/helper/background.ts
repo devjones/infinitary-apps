@@ -14,7 +14,7 @@ import { hostEnv } from "../hostEnv";
 import { moveLockPathFor, moveLockRunning } from "../storage/moveLock";
 import { onHomeMac } from "./homePlace";
 import type { SystemdRuntime } from "./linuxStartup";
-import { folderHolder } from "./lock";
+import { folderHolder, STOPPED_RUN_WAIT_MS, takeFolderWithin } from "./lock";
 import {
   agentPlist,
   agentUnit,
@@ -536,12 +536,41 @@ export async function startInBackground(
     ...options,
     label: serviceLabel(context.flavor, context.spelling),
   });
-  await moved.retire();
+  try {
+    await moved.retire();
+  } catch (error) {
+    // i18n-exempt: service-manager diagnostics, not user-facing text.
+    console.warn(
+      `[background] Replacement is registered; retiring its predecessor failed: ${String(error)}`,
+    );
+  }
   return moved.state;
 }
 
-/** The previous service definition is on disk, but its manager refused to restore it. */
-export class BackgroundRestoreError extends Error {}
+/** Confirm the manager stopped admitting runs and wait for the existing run to release its folder. */
+async function stopForRestore(context: BackgroundContext, service: Service): Promise<void> {
+  if ("systemctl" in context) {
+    if ((await systemdOf(context).stop(service.label)).kept) throw new Error(service.label);
+  } else if ("schtasks" in context) {
+    if (!(await context.schtasks(["/Change", "/TN", service.label, "/DISABLE"])).ok)
+      throw new Error(service.label);
+    requestRunStop(context.dataDir);
+  } else if ((await launchdOf(context).stop(service.label)).kept) throw new Error(service.label);
+  const release = await takeFolderWithin(context.dataDir, STOPPED_RUN_WAIT_MS);
+  if (!release) throw new Error(service.label);
+  release();
+}
+
+/** The previous service or its executable could not be safely restored. */
+export class BackgroundRestoreError extends Error {
+  constructor(
+    label: string,
+    options: ErrorOptions,
+    readonly stopped = false,
+  ) {
+    super(label, options);
+  }
+}
 
 /** What a move answers: how the agent it set up started, and what takes the one before it away. */
 export type MovedInBackground = {
@@ -603,9 +632,11 @@ export async function moveInBackground(
       priorFile && "systemctl" in context && systemdOf(context).startsAtLogin(service.file),
     );
     const restoreDefinition = async () => {
+      let stopped = false;
       try {
-        if (before) await adapter.pause(context, service);
-        else {
+        await stopForRestore(context, service);
+        stopped = true;
+        if (!before) {
           for (const file of serviceFiles(service)) rmSync(file, { force: true });
           await adapter.unload(context, service);
         }
@@ -620,7 +651,7 @@ export async function moveInBackground(
           if (!(await systemd.reload())) throw new Error(service.label);
         }
       } catch (cause) {
-        throw new BackgroundRestoreError(service.label, { cause });
+        throw new BackgroundRestoreError(service.label, { cause }, stopped);
       }
     };
     const record = () => writeInstalled(context.dataDir, { service, app: options.app });
@@ -655,11 +686,22 @@ export async function moveInBackground(
     if ("systemctl" in context)
       writeAutomaticStartup(context.dataDir, state === "running" ? "available" : state);
   } catch (error) {
-    await takeAway().catch(() => undefined);
+    try {
+      if (signal) await stopForRestore(context, service);
+      await takeAway();
+    } catch (cause) {
+      if (signal) throw new BackgroundRestoreError(service.label, { cause });
+    }
     throw error;
   }
   if (state === "failed" || state === "unavailable" || state === "unknown") {
-    await takeAway();
+    try {
+      if (signal) await stopForRestore(context, service);
+      await takeAway();
+    } catch (cause) {
+      if (signal) throw new BackgroundRestoreError(service.label, { cause });
+      throw cause;
+    }
     if (!signal) await adapter.resume(context, before);
     return { state, retire: nothing };
   }

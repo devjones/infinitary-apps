@@ -35,6 +35,7 @@ import { CoreEventBus } from "../events";
 import {
   type BackgroundContext,
   BackgroundRestoreError,
+  readInstalled,
   separateMac,
   serviceLabel,
   writeInstalled,
@@ -701,6 +702,31 @@ describe("finding the home again after its address changes", () => {
     expect(new JoinedHome(dataDir).read()?.grant.deviceId).toBe(grant.deviceId);
   });
 
+  it("keeps a freshly fetched manual worker on rejoin without a background adapter", async () => {
+    const at = await home();
+    const { dataDir } = await joinedAt(at);
+    const bin = join("Contents", "MacOS", "Firstmate 3000");
+    const fetched = join(scratchDir("infinitary-manual-rejoin-"), "Firstmate 3000.app");
+    mkdirSync(join(fetched, "Contents", "MacOS"), { recursive: true });
+    const contents = "#!/bin/sh\n# replacement manual worker\n";
+    writeFileSync(join(fetched, bin), contents, { mode: 0o755 });
+    await at.move();
+    await expect(
+      joinHome({
+        text: await at.link(),
+        dataDir,
+        io: person().io,
+        device: { name: "MacBook Pro", user: BUILDER },
+        timeoutMs: 2_000,
+        dial: { signal: new AbortController().signal },
+        fetched: { app: fetched },
+      }),
+    ).resolves.toMatchObject({ ok: true, again: true, background: "none" });
+    const app = join(dataDir, "app", "Firstmate 3000.app");
+    expect(readInstalled(dataDir)).toEqual({ service: null, app });
+    expect(readFileSync(join(app, bin), "utf8")).toBe(contents);
+  });
+
   // A managed suspension must not restart the fetched replacement after a refused rejoin.
   it.each([true, false])(
     "preserves the old executable on a cancelled rejoin (restore acknowledged: %s)",
@@ -735,7 +761,9 @@ describe("finding the home again after its address changes", () => {
         background: async ({ launcher }) => {
           expect(readFileSync(launcher?.executable ?? "", "utf8")).toContain("replacement version");
           policy.abort();
-          throw restored ? policy.signal.reason : new BackgroundRestoreError("work.service");
+          throw restored
+            ? policy.signal.reason
+            : new BackgroundRestoreError("work.service", {}, true);
         },
       });
       const original = "#!/bin/sh\n# enrolled version\n";

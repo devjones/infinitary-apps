@@ -70,7 +70,7 @@ function secretsAt(dir: string, custody: DisposableCustody) {
     answer: boolean;
     available: boolean;
     reasons: string[];
-    beforeAnswer?: () => void;
+    beforeAnswer?: () => void | Promise<void>;
   } = { answer: true, available: true, reasons: [] };
   const settings = new SecretsSettings({
     open: (initialize) =>
@@ -83,7 +83,7 @@ function secretsAt(dir: string, custody: DisposableCustody) {
           available: async () => confirmation.available,
           confirm: async (reason) => {
             confirmation.reasons.push(reason);
-            confirmation.beforeAnswer?.();
+            await confirmation.beforeAnswer?.();
             return confirmation.answer;
           },
         },
@@ -318,23 +318,28 @@ describe("Secrets crossing in a move", () => {
   // A late local confirmation cannot move Secrets after the originating policy stopped the request.
   it("defers remote lock cleanup when policy suspends Secrets confirmation", async () => {
     let policy = new AbortController();
-    const { oldSecrets, lock, outgoing, orders, progress } = await secretsMove({
+    const { oldSecrets, lock, outgoing, restart, orders, progress } = await secretsMove({
       remoteAccessSignal: () => policy.signal,
     });
     oldSecrets.confirmation.beforeAnswer = () => policy.abort();
     await expect(outgoing.start("mini")).resolves.toMatchObject({ ok: false });
     expect(progress).toEqual([]);
     expect(orders).toEqual(["inf:home:ready", "inf:home:reach", "inf:home:lock"]);
-    expect(await readStandbyLock(lock)).toBeDefined();
+    const previous = await readStandbyLock(lock);
+    expect(previous).toBeDefined();
 
     policy = new AbortController();
-    delete oldSecrets.confirmation.beforeAnswer;
+    let replacement: unknown;
+    oldSecrets.confirmation.beforeAnswer = async () => {
+      replacement = await readStandbyLock(lock);
+    };
     oldSecrets.confirmation.answer = false;
-    await expect(outgoing.start("mini")).resolves.toMatchObject({ ok: false });
+    await expect(restart().start("mini")).resolves.toMatchObject({ ok: false });
+    expect(replacement).toBeDefined();
+    expect(replacement).not.toEqual(previous);
     expect(orders.slice(3)).toEqual([
       "inf:home:ready",
       "inf:home:reach",
-      "inf:home:abandon",
       "inf:home:lock",
       "inf:home:abandon",
     ]);

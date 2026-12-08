@@ -5,6 +5,7 @@ import {
   existsSync,
   mkdirSync,
   openSync,
+  readdirSync,
   readFileSync,
   rmSync,
   writeSync,
@@ -34,6 +35,7 @@ import {
   type HomeMoveReady,
   type HomeReachAnswer,
   homeMoveFactsSchema,
+  homeMoveIdSchema,
   homeMoveOrders,
   homeMoveText,
   homeReachAnswerSchema,
@@ -209,7 +211,7 @@ export type OutgoingHost = {
    */
   leaveBehind?: (deviceId: string, leave: MoveLeave) => void;
   /** The started tasks on this computer, each read against moving to `to`. */
-  localTasks: (to: string) => Promise<LocalTask[]>;
+  localTasks: (to: string, signal?: AbortSignal) => Promise<LocalTask[]>;
   moveTask: (
     taskId: string,
     to: string,
@@ -383,7 +385,6 @@ export class OutgoingHomeMove {
   private running: Running | null = null;
   /** A click whose Ready list is being read: a second click waits for nothing and is refused. */
   private starting = false;
-  private readonly abandonedLocks = new Map<string, Set<string>>();
   /** The record's size, one walk at a time: in flight, or answered at `at`. */
   private size: { read: Promise<MoveSize>; at?: number } | null = null;
 
@@ -521,7 +522,16 @@ export class OutgoingHomeMove {
         text: words.spaceHere(await this.host.ownName(), free, needsHere),
         ...offer(free, needsHere),
       });
-    const tasks = await this.host.localTasks(deviceId);
+    let tasks: LocalTask[];
+    try {
+      signal?.throwIfAborted();
+      tasks = await this.host.localTasks(deviceId, signal);
+      signal?.throwIfAborted();
+    } catch (error) {
+      if (!signal?.aborted) throw error;
+      gaps.push({ id: "out-of-reach", level: "blocks", text: words.outOfReach(name) });
+      return { deviceId, name, gaps, secrets };
+    }
     // A computer that stopped answering is its own line, once, never a reason a task cannot move.
     if (tasks.some((task) => !task.movable && task.unanswered))
       gaps.push({ id: "stopped-answering", level: "blocks", text: words.stoppedAnswering(name) });
@@ -793,20 +803,23 @@ export class OutgoingHomeMove {
     const drop = () => moving.drop(move, deviceId);
     signal?.addEventListener("abort", drop, { once: true });
     try {
-      // Retire an earlier confirmation's move-only lock before the next move can reuse it.
-      const waiting = this.abandonedLocks.get(deviceId);
-      for (const prior of waiting ?? []) {
-        signal?.throwIfAborted();
-        await this.host.ask(deviceId, HOME_ABANDON_ORDER, [{ move: prior }]);
-        waiting?.delete(prior);
-      }
-      if (waiting?.size === 0) this.abandonedLocks.delete(deviceId);
+      const journal = this.retiredLockDir(deviceId);
+      const retireLock = existsSync(journal)
+        ? readdirSync(journal).find((id) => homeMoveIdSchema.safeParse(id).success)
+        : undefined;
       signal?.throwIfAborted();
       const hybrid = moving.hybrid?.(deviceId) === true;
       asked = true;
-      const { key, pq } = homeMoveOrders[HOME_LOCK_ORDER].response.parse(
-        await this.host.ask(deviceId, HOME_LOCK_ORDER, [{ move, ...(hybrid ? { hybrid } : {}) }]),
+      const { key, pq, retiredLock } = homeMoveOrders[HOME_LOCK_ORDER].response.parse(
+        await this.host.ask(deviceId, HOME_LOCK_ORDER, [
+          {
+            move,
+            ...(hybrid ? { hybrid } : {}),
+            ...(retireLock ? { retireLock } : {}),
+          },
+        ]),
       );
+      if (retireLock && retiredLock) rmSync(join(journal, retireLock), { force: true });
       signal?.throwIfAborted();
       if (key && isLockKey(key))
         answer = await moving.confirm(
@@ -824,12 +837,22 @@ export class OutgoingHomeMove {
     return answer;
   }
 
+  private retiredLockDir(deviceId: string): string {
+    const device = createHash("sha256").update(deviceId).digest("hex");
+    return join(this.host.stagingDir, "retired-locks", device);
+  }
+
   private async abandonLock(deviceId: string, move: string, signal?: AbortSignal): Promise<void> {
     this.host.moveSecrets?.drop(move, deviceId);
     const defer = () => {
-      const waiting = this.abandonedLocks.get(deviceId) ?? new Set<string>();
-      waiting.add(move);
-      this.abandonedLocks.set(deviceId, waiting);
+      try {
+        const journal = this.retiredLockDir(deviceId);
+        mkdirSync(journal, { recursive: true, mode: 0o700 });
+        writePrivate(join(journal, move), "");
+      } catch (error) {
+        // i18n-exempt: diagnostic for retained move recovery, not a person-facing refusal.
+        console.warn(`[home-move] Could not retain lock cleanup: ${String(error)}`);
+      }
     };
     if (signal?.aborted) defer();
     else await this.host.ask(deviceId, HOME_ABANDON_ORDER, [{ move }]).catch(defer);
@@ -1199,10 +1222,15 @@ export class OutgoingHomeMove {
     const check = () => {
       if (running.cancelled || running.signal?.aborted) throw new Cancelled();
     };
+    const withdraw = () => {
+      for (const [id, at] of asked) this.host.cancelTask(id, running.to, at);
+      asked.clear();
+    };
+    running.signal?.addEventListener("abort", withdraw, { once: true });
     try {
       for (;;) {
         check();
-        const local = await this.host.localTasks(running.to);
+        const local = await this.host.localTasks(running.to, running.signal);
         check();
         if (local.some((task) => !task.movable && task.unanswered && !asked.has(task.id)))
           throw new Error(words.stoppedAnswering(running.name));
@@ -1235,8 +1263,8 @@ export class OutgoingHomeMove {
         await new Promise((resolve) => setTimeout(resolve, 1_000));
       }
     } finally {
-      if (running.cancelled || running.signal?.aborted)
-        for (const [id, at] of asked) this.host.cancelTask(id, running.to, at);
+      running.signal?.removeEventListener("abort", withdraw);
+      if (running.cancelled || running.signal?.aborted) withdraw();
     }
   }
 

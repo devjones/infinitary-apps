@@ -6,11 +6,8 @@ import { FirstMates, PRIMARY } from "@core/devices/firstMates";
 import { createKeyIdentity } from "@core/devices/identity";
 import { JoinedHome } from "@core/devices/joinedHome";
 import { lockFolder } from "@core/helper/lock";
-<<<<<<< HEAD
 import { readTakeOverAsk, writeHomeReach } from "@core/standby/takeOver";
-=======
 import { createManagedPolicy } from "@core/policy/managedPolicy";
->>>>>>> 12a77fa8eb3 (fix(policy): cancel move preflight and preserve registered workers)
 import type { CardDraft } from "@shared/cardDrafts";
 import type { Card } from "@shared/cards";
 import { deviceGrantSchema } from "@shared/devices";

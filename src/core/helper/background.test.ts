@@ -376,6 +376,31 @@ describe("moving the background between the app's two names", () => {
     expect(readInstalled(ctx.dataDir).service).toEqual({ label, file });
   });
 
+  it("reports the committed replacement even if retiring the predecessor throws", async () => {
+    const { ctx } = context();
+    if (!("launchctl" in ctx)) throw new Error("Expected launchd");
+    const old = keptByFirstmate(ctx);
+    const launchctl = ctx.launchctl;
+    const app = "/Applications/Infinitary.app";
+    await expect(
+      startInBackground(
+        {
+          ...ctx,
+          launchctl: async (args) => {
+            if (args[0] === "bootout" && args[1]?.endsWith(`/${old.label}`))
+              throw new Error("The service manager stopped answering");
+            return launchctl(args);
+          },
+        },
+        { launcher: LAUNCHER, env: {}, app },
+      ),
+    ).resolves.toBe("running");
+    expect(readInstalled(ctx.dataDir)).toMatchObject({
+      app,
+      service: { label: serviceLabel("dev") },
+    });
+  });
+
   it("leaves the old agent as it was when the service manager refuses the new one", async () => {
     const { ctx, asked } = context({ bootstrap: false });
     const old = keptByFirstmate(ctx);

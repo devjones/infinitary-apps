@@ -1,21 +1,11 @@
 import type { BrowserViewer } from "@core/browser/browserViews";
-<<<<<<< HEAD
 import { dialHome } from "@core/devices/dial";
-=======
-import type { HomeConnection } from "@core/connection/connection";
-import { thisDeviceUser } from "@core/devices/deviceUser";
-import { dialHome, PairRefusedError } from "@core/devices/dial";
->>>>>>> 12a77fa8eb3 (fix(policy): cancel move preflight and preserve registered workers)
 import { FirstMates, OWN, PRIMARY, runsWorkFor } from "@core/devices/firstMates";
 import { reachShown } from "@core/devices/reachAnother";
 import { homeDialOptions } from "@core/helper/route";
 import { setUpWork } from "@core/helper/workSetup";
 import type { HostNotifications } from "@core/host";
 import type { Core } from "@core/index";
-<<<<<<< HEAD
-=======
-import { hostPlatform, hostPlatformProfile } from "@core/platform";
->>>>>>> 12a77fa8eb3 (fix(policy): cancel move preflight and preserve registered workers)
 import { COMPUTER, HERE } from "@shared/deviceNames";
 import type { JoinOutcome, TakeOverOffer, ThisMac } from "@shared/devices";
 import type { FirstMateReach, FirstMatesView } from "@shared/firstMates";
@@ -30,21 +20,12 @@ import type { PictureSource } from "./frames/frameProtocol";
 import { InstalledKeymap, type SizeCommandHandlers } from "./keyboard";
 import { OwnLookOver } from "./ownLookOver";
 import { PresenceWatch } from "./presenceWatch";
-<<<<<<< HEAD
 import type { OwnedRun } from "./runCommand";
 import { closeHome, ShellHome } from "./shellHome";
 import { runsWorkHere, ShellJoins } from "./shellJoin";
 import { SwitchablePreferences } from "./shellLooks";
 import type { BesideMode, HomeMode, ShellOptions, ViewMode } from "./shellOptions";
 import { ShellTailscale } from "./shellTailscale";
-=======
-import { type OwnedRun, sameRun } from "./runCommand";
-import { closeHome, followHomeNetwork } from "./shellHomeNetwork";
-import { SwitchablePreferences } from "./shellLooks";
-import type { ShellOptions } from "./shellOptions";
-import { ShellTailscale } from "./shellTailscale";
-import { LocalWindow } from "./view/localWindow";
->>>>>>> 12a77fa8eb3 (fix(policy): cancel move preflight and preserve registered workers)
 import { VIEW_PUSHES, ViewBackend, WINDOW_LOOK } from "./view/viewBackend";
 import { sizeCommands } from "./windowSize";
 import { WorkGrant } from "./workGrant";
@@ -82,46 +63,6 @@ const FIRST_MATE_PUSHES: ReadonlySet<PushChannel> = new Set<PushChannel>([
  * the core starts - once per process, so a second start means relaunching
  * the app.
  */
-<<<<<<< HEAD
-=======
-
-type HomeMode = {
-  kind: "home";
-  core: Core;
-  connection: HomeConnection;
-  /**
-   * The window here as a view of this first mate, over the local door
-   * (docs/view.md, "The window on the first mate's own computer"); none
-   * with no window, or while the door could not open.
-   */
-  window: LocalWindow | null;
-  /** Ends this Mac's own SSH connections to the computers it reaches that way, within their bound. */
-  stopSsh: () => Promise<void>;
-  detach: () => void;
-  /**
-   * Another kept first mate the window shows while this one keeps running
-   * (docs/view.md, "Several first mates"); null while it shows this one.
-   */
-  shown: { id: string; view: ViewBackend } | null;
-};
-/** A view of one kept first mate, by its id on the list (`FirstMates`), with no core here. */
-type ViewMode = { kind: "view"; id: string; view: ViewBackend };
-/**
- * The window opened while a command runs this computer's first mate in
- * another program (docs/run.md, "The window opened beside it"): a view of
- * it over its local door, with no core here (`BesideWindow`).
- */
-type BesideMode = { kind: "beside"; beside: BesideWindow };
-
-/**
- * Whether this computer may run its home's work (docs/devices.md, "Joining"):
- * a Mac, a Linux computer and a Windows PC all may.
- */
-function runsWorkHere(): boolean {
-  return systemRunsWork(hostPlatformProfile().system ?? undefined);
-}
-
->>>>>>> 12a77fa8eb3 (fix(policy): cancel move preflight and preserve registered workers)
 export class Shell {
   readonly preferences = new SwitchablePreferences();
   readonly tailscale: ShellTailscale;

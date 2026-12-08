@@ -620,7 +620,6 @@ export class WindowsJobs {
     return lists;
   }
 
-<<<<<<< HEAD
   /**
    * End every program still in the job kept under `pid` whose leader had the
    * birth `started`, by force, and let the job go: what a job's leader
@@ -643,14 +642,6 @@ export class WindowsJobs {
     }
   }
 
-  /** Terminates the retained job even if its leader already exited. */
-  terminate(pid: number): boolean {
-    const job = this.jobs.get(pid);
-    return job !== undefined && system().terminateJob(job.handle, 1) !== 0;
-  }
-
-=======
->>>>>>> 12a77fa8eb3 (fix(policy): cancel move preflight and preserve registered workers)
   release(pid: number): void {
     const job = this.jobs.get(pid);
     if (!job) return;

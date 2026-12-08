@@ -418,9 +418,16 @@ export const homeMoveOrders = {
   [HOME_LOCK_ORDER]: {
     effect: "change",
     /** `hybrid` asks the lock's ML-KEM half too (`standby-secrets-hybrid`). */
-    request: z.tuple([z.object({ move: homeMoveIdSchema, hybrid: z.boolean().optional() })]),
+    request: z.tuple([
+      z.object({
+        move: homeMoveIdSchema,
+        hybrid: z.boolean().optional(),
+        retireLock: homeMoveIdSchema.optional(),
+      }),
+    ]),
     response: z.object({
       key: z.string().min(1).max(200).nullable(),
+      retiredLock: z.boolean().optional(),
       /** The lock's ML-KEM-768 public half, when asked and this computer keeps one. */
       pq: z.string().min(1).max(LOCK_HALF_KEY_CHARS).optional(),
     }),

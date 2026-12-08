@@ -161,6 +161,7 @@ export async function updateFromHome(
   const launcher = fetchedLauncher(kept);
   keepWhereItRuns(context);
   let restored = true;
+  let stopped = true;
   const state =
     background && launcher
       ? await startInBackground(background, {
@@ -171,11 +172,16 @@ export async function updateFromHome(
           ...(signal ? { signal } : {}),
         }).catch((error: unknown) => {
           restored = !(error instanceof BackgroundRestoreError);
+          stopped = restored || (error instanceof BackgroundRestoreError && error.stopped);
           return signal?.aborted ? null : ("failed" as const);
         })
       : signal?.aborted
         ? null
         : "none";
+  if (!stopped) {
+    if (watch) disarmTrial(dataDir);
+    return signal?.aborted ? restricted() : { firstmate: "refused", reason: "not-kept" };
+  }
   if (state === null) {
     if (watch && !disarmTrial(dataDir)) return restricted();
     rmSync(kept, { recursive: true, force: true });

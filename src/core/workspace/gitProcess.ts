@@ -89,10 +89,10 @@ export function runGitProcess(
     let settled = false;
     let stoppingTree: Promise<void> | undefined;
     const stop = (why?: Error): void => {
+      failure ??= why;
       if (killed || (!ownGroup && !owned && (child.exitCode !== null || child.signalCode !== null)))
         return;
       killed = true;
-      failure ??= why;
       if (owned && pid !== undefined) {
         stoppingTree = drainWindowsJob(owned, pid);
         return;
@@ -105,7 +105,18 @@ export function runGitProcess(
       child.stderr.destroy();
       child.kill("SIGTERM");
     };
-    const timer = timeoutMs ? setTimeout(() => stop(), timeoutMs) : undefined;
+    // i18n-exempt: Git process diagnostics, not user-facing refusal text.
+    const timer = timeoutMs
+      ? setTimeout(
+          () =>
+            stop(
+              Object.assign(new Error(`Git timed out after ${timeoutMs} ms`), {
+                code: "ETIMEDOUT",
+              }),
+            ),
+          timeoutMs,
+        )
+      : undefined;
     const onAbort = () => stop(signal ? abortError(signal) : undefined);
     signal?.addEventListener("abort", onAbort, { once: true });
     const settle = (code: number | null, ended: NodeJS.Signals | null): void => {

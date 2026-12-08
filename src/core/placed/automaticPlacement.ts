@@ -905,7 +905,9 @@ export class AutomaticPlacement {
     repo: RepoView | undefined,
     computerId: string | null,
     name: string,
+    signal?: AbortSignal,
   ): Promise<MoveRefusal | undefined> {
+    signal?.throwIfAborted();
     const requirements = resolvePlacementRequirements({
       ...(repo?.placementRequirements ? { project: repo.placementRequirements } : {}),
       ...(record.shape?.placement_requirements
@@ -916,6 +918,7 @@ export class AutomaticPlacement {
     });
     const origin = repo?.origin ? withoutSignIn(repo.origin) : undefined;
     const read = await this.facts(computerId, repo?.path ?? tmpdir(), requirements.tools, origin);
+    signal?.throwIfAborted();
     if (!read) {
       // Only a computer connected on a version that never answers these
       // facts answered at all; one that dropped its connection has no version.
