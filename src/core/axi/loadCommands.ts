@@ -56,7 +56,9 @@ const MIB = 1024 ** 2;
  * declaration names. It reports only; the app never resizes a declaration.
  */
 export function peakLine(peak: LoadPeak): string {
+  // i18n-exempt: part of the wrapper's answer served to a model in English
   const declared = `${Math.ceil(peak.demand.memoryBytes / MIB)} MiB declared`;
+  // i18n-exempt: part of the wrapper's answer served to a model in English
   const every = `one every ${RESOURCE_REFRESH_MS / 1000} seconds`;
   // i18n-exempt: a line the crewmate's shell reads, served to a model in English
   const measured =
