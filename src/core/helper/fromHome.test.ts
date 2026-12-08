@@ -23,9 +23,10 @@ import {
   startInBackground,
 } from "./background";
 import { cleanUp, LEFT_CLAUDE_ACCOUNTS } from "./cleanUp";
-import { removeFromHome, restartFromHome, updateFromHome } from "./fromHome";
+import { removeFromHome, restartFromHome, restartInstalled, updateFromHome } from "./fromHome";
 import { lockFolder } from "./lock";
 import { finishRemoval, helperStatus } from "./run";
+import { beginTrial, trialPathOf } from "./updateTrial";
 import { helperWords } from "./words";
 
 /**
@@ -98,6 +99,55 @@ afterEach(() => {
 });
 
 describe("the work mode started by its home over Remote Login", () => {
+  it("refuses package restart while the previous update can still roll back", async () => {
+    const at = await joined();
+    beginTrial(at.dataDir, at.kept);
+    await expect(
+      restartInstalled(
+        {
+          dataDir: at.dataDir,
+          background: at.background,
+          backgroundEnv: {},
+          expected: EXPECTED,
+        },
+        { executable: join(at.kept, "Contents", "MacOS", "Firstmate 3000"), args: [] },
+      ),
+    ).resolves.toEqual({
+      firstmate: "refused",
+      reason: "busy",
+    });
+    expect(existsSync(trialPathOf(at.dataDir))).toBe(true);
+    expect(at.asked).toEqual([]);
+  });
+
+  it("does not mark enrollment removed while another worker installation is starting", async () => {
+    const at = await joined();
+    const manager = at.background;
+    if (!("launchctl" in manager)) throw new Error("Expected launchd");
+    const before = new JoinedHome(at.dataDir, () => {}).read();
+    const sent = bundleAt(scratchDir("infinitary-install-race-"), "the newer copy");
+    const removal = {
+      dataDir: at.dataDir,
+      background: manager,
+      backgroundEnv: {},
+      expected: EXPECTED,
+    };
+    let refused: unknown;
+    const installing = {
+      ...manager,
+      launchctl: async (args: readonly string[]) => {
+        if (args[0] === "bootstrap") refused = await removeFromHome(removal);
+        return manager.launchctl(args);
+      },
+    };
+    await expect(updateFromHome({ ...removal, background: installing }, sent)).resolves.toEqual({
+      firstmate: "updated",
+      background: "running",
+    });
+    expect(refused).toEqual({ firstmate: "refused", reason: "busy" });
+    expect(new JoinedHome(at.dataDir, () => {}).read()).toEqual(before);
+  });
+
   // Restriction may reach the receiver while a remote removal waits for the running work.
   it("preserves enrollment and restores the existing service when a remote removal is suspended", async () => {
     const at = await joined();

@@ -25,6 +25,7 @@ import {
   agentProbe,
   type BackgroundContext,
   BackgroundRestoreError,
+  disposeWorkerRecovery,
   keepWorkerRecovery,
   moveInBackground,
   pauseNewerWork,
@@ -407,10 +408,10 @@ describe("moving the background between the app's two names", () => {
     const { ctx } = context();
     if (!("launchctl" in ctx)) throw new Error("Expected launchd");
     const record = join(ctx.dataDir, "installed.json");
-    const app = join(ctx.dataDir, "worker");
-    const previous = join(ctx.dataDir, "backup");
+    const app = join(ctx.dataDir, "app", "Infinitary.app");
+    const previous = join(ctx.dataDir, "app", "before-update");
     mkdirSync(previous, { recursive: true });
-    const backup = join(previous, "worker");
+    const backup = join(previous, "1-Infinitary.app");
     writeFileSync(backup, "previous worker");
     writeFileSync(app, "replacement worker");
     let loaded = false;
@@ -434,25 +435,41 @@ describe("moving the background between the app's two names", () => {
         env: {},
         app,
         signal: new AbortController().signal,
+        recoveryFiles: { previous, pairs: [{ from: backup, to: app }], remove: null },
       });
       throw new Error("Expected the post-start record write to fail");
     } catch (error) {
       if (!(error instanceof BackgroundRestoreError)) throw error;
       expect(error.stopped).toBe(false);
-      keepWorkerRecovery(ctx.dataDir, {
-        definition: error.restore,
-        previous,
-        pairs: [{ from: backup, to: app }],
-        remove: null,
-      });
     }
     await expect(recoverWorker(managed)).resolves.toBe(false);
     expect(readFileSync(backup, "utf8")).toBe("previous worker");
     expect(readFileSync(app, "utf8")).toBe("replacement worker");
     stopAllowed = true;
+    rmSync(record, { recursive: true });
     await expect(recoverWorker(managed)).resolves.toBe(true);
     expect(readFileSync(app, "utf8")).toBe("previous worker");
     expect(workerRecoveryPending(ctx.dataDir)).toBe(false);
+  });
+
+  it("does not remove retained work named by a stale worker recovery record", async () => {
+    const { ctx, asked } = context();
+    const retained = join(ctx.dataDir, "worktrees", "project");
+    mkdirSync(retained, { recursive: true });
+    const note = join(retained, "draft.md");
+    writeFileSync(note, "unpublished work\n");
+    const service = { label: serviceLabel("dev"), file: agentFile(ctx, serviceLabel("dev")) };
+    keepWorkerRecovery(ctx.dataDir, {
+      definition: { service, before: null, priorFile: null, priorLogin: false },
+      previous: retained,
+      pairs: [],
+      remove: retained,
+    });
+    await expect(recoverWorker(ctx)).resolves.toBe(false);
+    await expect(disposeWorkerRecovery(ctx)).resolves.toBe(false);
+    expect(readFileSync(note, "utf8")).toBe("unpublished work\n");
+    expect(workerRecoveryPending(ctx.dataDir)).toBe(true);
+    expect(asked).toEqual([]);
   });
 
   it("starts this app's own agent first, then takes the other one away", async () => {

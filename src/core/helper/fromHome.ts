@@ -126,7 +126,7 @@ export async function updateFromHome(
   const maintenance = workerMaintenanceClaim(dataDir);
   if (!maintenance) return { firstmate: "refused", reason: "busy" };
   try {
-    if (workerRecoveryPending(dataDir)) return { firstmate: "refused", reason: "busy" };
+    if (trialInProgress(dataDir, true)) return { firstmate: "refused", reason: "busy" };
     const readiness =
       background && "systemctl" in background ? await linuxReadiness(background) : undefined;
     if (signal?.aborted) return restricted();
@@ -140,6 +140,11 @@ export async function updateFromHome(
       return restricted();
     }
     if (!release) return { firstmate: "refused", reason: "busy" };
+    const current = new JoinedHome(dataDir, () => {}).read();
+    if (!current || !expectedHere(current.grant, context.expected)) {
+      release();
+      return { firstmate: "refused", reason: "not-joined" };
+    }
     if (trialInProgress(dataDir, true)) {
       release();
       if (before.service && background) await resumeInBackground(background, before.service);
@@ -150,7 +155,7 @@ export async function updateFromHome(
     let aside: { from: string; to: string }[] = [];
     let kept: string | null = null;
     try {
-      if (watch || signal)
+      if (watch || signal || (!before.service && before.app && background))
         aside = setAside(previous, [
           ...(before.service ? [{ path: before.service.file }] : []),
           { path: join(dataDir, "installed.json") },
@@ -166,14 +171,13 @@ export async function updateFromHome(
     }
     if (!kept) {
       // Nothing changed here: the run it stopped starts again as it was.
-      if (watch || signal) putBack(aside, previous);
+      if (aside.length) putBack(aside, previous);
       if (before.service && background) await resumeInBackground(background, before.service);
       return { firstmate: "refused", reason: "not-kept" };
     }
     const launcher = fetchedLauncher(kept);
     keepWhereItRuns(context);
     let restored = true;
-    let stopped = true;
     let recovery: BackgroundRestoreError | undefined;
     const state =
       background && launcher
@@ -182,21 +186,29 @@ export async function updateFromHome(
             env: context.backgroundEnv,
             app: kept,
             holdsMaintenance: true,
+            ...(!before.service || signal
+              ? {
+                  recoveryFiles: {
+                    previous: aside.length ? previous : null,
+                    pairs: aside,
+                    remove: before.app === kept ? null : kept,
+                  },
+                }
+              : {}),
             ...(readiness ? { readiness } : {}),
             ...(signal ? { signal } : {}),
           }).catch((error: unknown) => {
             if (error instanceof BackgroundRestoreError) recovery = error;
             restored = !recovery;
-            stopped = restored || (error instanceof BackgroundRestoreError && error.stopped);
             return signal?.aborted ? null : ("failed" as const);
           })
         : signal?.aborted
           ? null
           : "none";
-    if (!stopped) {
+    if (!restored) {
       keepWorkerRecovery(dataDir, {
         definition: recovery?.restore,
-        previous,
+        previous: aside.length ? previous : null,
         pairs: aside,
         remove: before.app === kept ? null : kept,
       });
@@ -212,15 +224,14 @@ export async function updateFromHome(
       return restricted();
     }
     if (
-      signal &&
-      before.service &&
       background &&
-      (state === "failed" || state === "unavailable" || state === "unknown")
+      ((state === "failed" && (signal || !before.service)) ||
+        (before.service && signal && (state === "unavailable" || state === "unknown")))
     ) {
       if (watch && !disarmTrial(dataDir)) return { firstmate: "refused", reason: "not-kept" };
       rmSync(kept, { recursive: true, force: true });
       putBack(aside, previous);
-      if (restored) await resumeInBackground(background, before.service);
+      if (before.service) await resumeInBackground(background, before.service);
       return { firstmate: "refused", reason: "not-kept" };
     }
     // A copy under another name - the app on the other side of the Infinitary
@@ -252,7 +263,7 @@ export async function updateFromHome(
           commands: watch.reload(before.service),
         },
       });
-    else if (watch ? disarmTrial(dataDir) : signal) {
+    else if (watch ? disarmTrial(dataDir) : aside.length > 0) {
       rmSync(previous, { recursive: true, force: true });
     }
     return { firstmate: "updated", background: state };
@@ -281,7 +292,7 @@ export async function restartInstalled(
   const maintenance = workerMaintenanceClaim(dataDir);
   if (!maintenance) return { firstmate: "refused", reason: "busy" };
   try {
-    if (workerRecoveryPending(dataDir)) return { firstmate: "refused", reason: "busy" };
+    if (trialInProgress(dataDir, true)) return { firstmate: "refused", reason: "busy" };
     const readiness =
       background && "systemctl" in background ? await linuxReadiness(background) : undefined;
     const before = readInstalled(dataDir);
@@ -294,6 +305,11 @@ export async function restartInstalled(
       return restricted();
     }
     if (!release) return { firstmate: "refused", reason: "busy" };
+    const current = new JoinedHome(dataDir, () => {}).read();
+    if (!current || !expectedHere(current.grant, context.expected)) {
+      release();
+      return { firstmate: "refused", reason: "not-joined" };
+    }
     release();
     keepWhereItRuns(context);
     let restored = true;
@@ -369,50 +385,60 @@ export async function restartFromHome(context: FromHomeContext): Promise<WorkOut
 export async function removeFromHome(context: FromHomeContext): Promise<WorkOutcome> {
   const { dataDir, background, signal } = context;
   if (signal?.aborted) return restricted();
-  const joinedHome = new JoinedHome(dataDir, () => {});
-  const joined = joinedHome.read();
-  if (!joined && !joinedHome.unfinished()) return { firstmate: "refused", reason: "not-joined" };
-  // A removal that has not finished has let its home go already, whichever it was.
-  if (joined && !expectedHere(joined.grant, context.expected))
-    return { firstmate: "refused", reason: "other-home" };
-  const { service } = readInstalled(dataDir);
-  const release = await takeFolder(context, service);
-  if (signal?.aborted) {
-    if (release) {
-      release();
-      if (service && background) await resumeInBackground(background, service);
-    }
-    return restricted();
-  }
-  if (!release) return { firstmate: "refused", reason: "busy" };
-  let outcome: WorkOutcome;
-  let claudeLater = false;
+  const maintenance = workerMaintenanceClaim(dataDir);
+  if (!maintenance) return { firstmate: "refused", reason: "busy" };
   try {
-    // Noted as not finished until the removal says what it could not remove.
-    if (joined)
-      joinedHome.leave(
-        {
-          name: homeLabel(homePlace(joined.grant), joined.name),
-          reason: "removed",
-          at: (context.now ?? Date.now)(),
-        },
-        [],
-      );
-    const { unremoved, claude, ...result } = await cleanUp({ dataDir, background });
-    claudeLater = claude === "later";
-    outcome = {
-      firstmate: "removed",
-      ...result,
-      ...(unremoved ? { unremoved: unremoved.slice(0, 64) } : {}),
-    };
+    const joinedHome = new JoinedHome(dataDir, () => {});
+    const joined = joinedHome.read();
+    if (!joined && !joinedHome.unfinished()) return { firstmate: "refused", reason: "not-joined" };
+    // A removal that has not finished has let its home go already, whichever it was.
+    if (joined && !expectedHere(joined.grant, context.expected))
+      return { firstmate: "refused", reason: "other-home" };
+    const { service } = readInstalled(dataDir);
+    const release = await takeFolder(context, service);
+    if (signal?.aborted) {
+      if (release) {
+        release();
+        if (service && background) await resumeInBackground(background, service);
+      }
+      return restricted();
+    }
+    if (!release) return { firstmate: "refused", reason: "busy" };
+    let outcome: WorkOutcome;
+    let claudeLater = false;
+    try {
+      // Noted as not finished until the removal says what it could not remove.
+      if (joined)
+        joinedHome.leave(
+          {
+            name: homeLabel(homePlace(joined.grant), joined.name),
+            reason: "removed",
+            at: (context.now ?? Date.now)(),
+          },
+          [],
+        );
+      const { unremoved, claude, ...result } = await cleanUp({
+        dataDir,
+        background,
+        holdsMaintenance: true,
+      });
+      claudeLater = claude === "later";
+      outcome = {
+        firstmate: "removed",
+        ...result,
+        ...(unremoved ? { unremoved: unremoved.slice(0, 64) } : {}),
+      };
+    } finally {
+      release();
+    }
+    // The Claude login Firstmate made here is signed out only in this user's
+    // login session, by the work's own run: started again now, the agent does
+    // that and finishes the removal, or does at the next login.
+    if (claudeLater && service && background) await resumeInBackground(background, service);
+    return outcome;
   } finally {
-    release();
+    maintenance();
   }
-  // The Claude login Firstmate made here is signed out only in this user's
-  // login session, by the work's own run: started again now, the agent does
-  // that and finishes the removal, or does at the next login.
-  if (claudeLater && service && background) await resumeInBackground(background, service);
-  return outcome;
 }
 
 /**

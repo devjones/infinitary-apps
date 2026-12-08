@@ -20,6 +20,8 @@ import {
   sourceBuildDir,
 } from "./sourceBuild";
 
+import { workerMaintenanceClaim } from "./workerMaintenance";
+
 // INF-5635's plan, piece 3: Match sends a committed source archive that a Mac builds and runs;
 // a failing build leaves it on its old copy and says why.
 
@@ -114,6 +116,38 @@ describe("building the home's source on a Mac", () => {
       source: true,
     });
     expect(runsSourceBuild(context.dataDir, dir, false)).toBe(true);
+  });
+
+  it("leaves the registered worker and backup untouched when a maintenance owner arrives during a build", async () => {
+    const { context, agent } = await macAt();
+    const before = readFileSync(agent, "utf8");
+    const backup = join(context.dataDir, "app", "before-update");
+    mkdirSync(backup, { recursive: true });
+    const saved = join(backup, "0-agent.plist");
+    writeFileSync(saved, before);
+    const { run } = steps();
+    let release: (() => void) | null = null;
+    try {
+      await expect(
+        buildSourceHere({
+          dataDir: context.dataDir,
+          grant: GRANT,
+          commit: COMMIT,
+          background: { context, env: {} },
+          platform: "darwin",
+          tools: { node: "/usr/local/bin/node", pnpm: "/usr/local/bin/pnpm" },
+          fetch: homeSource(),
+          run: async (file, args, options) => {
+            if (args.includes("build")) release = workerMaintenanceClaim(context.dataDir);
+            return run(file, args, options);
+          },
+        }),
+      ).resolves.toMatchObject({ failed: "keep" });
+      expect(readFileSync(agent, "utf8")).toBe(before);
+      expect(readFileSync(saved, "utf8")).toBe(before);
+    } finally {
+      (release as (() => void) | null)?.();
+    }
   });
 
   it("changes nothing and says the step when its install fails", async () => {

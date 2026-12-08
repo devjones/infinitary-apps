@@ -2,6 +2,7 @@ import { execFile, spawn } from "node:child_process";
 import {
   cpSync,
   existsSync,
+  lstatSync,
   mkdirSync,
   readdirSync,
   readFileSync,
@@ -10,10 +11,17 @@ import {
 } from "node:fs";
 import type { NetworkInterfaceInfo } from "node:os";
 import { basename, dirname, isAbsolute, join, relative, sep } from "node:path";
-import { OWN_IDENTITY, type Spelling, workLabelOf, workLabels } from "@shared/codeNames";
+import {
+  OWN_IDENTITY,
+  type Spelling,
+  spellingOfMacApp,
+  workLabelOf,
+  workLabels,
+} from "@shared/codeNames";
 import { automaticStartupSchema } from "@shared/devices";
 import type { BuildFlavor } from "@shared/userDataFolders";
 import { z } from "zod";
+import { LINUX_APP_FILE } from "../devices/farSystems";
 import { writePrivate } from "../devices/identity";
 import { JoinedHome } from "../devices/joinedHome";
 import { pathsOf } from "../folderMove/due";
@@ -40,7 +48,7 @@ import {
   unitWord,
   wantedBy,
 } from "./serviceLifecycle";
-import { trialPathOf } from "./updateTrial";
+import { disarmTrial, setAsidePath, trialPathOf } from "./updateTrial";
 import {
   createTask,
   requestRunStop,
@@ -549,6 +557,7 @@ export async function startInBackground(
     readiness?: Awaited<ReturnType<typeof linuxReadiness>>;
     signal?: AbortSignal;
     holdsMaintenance?: boolean;
+    recoveryFiles?: WorkerRecoveryFiles;
   },
 ): Promise<InBackgroundNow> {
   const claim = options.holdsMaintenance ? () => {} : workerMaintenanceClaim(context.dataDir);
@@ -561,6 +570,9 @@ export async function startInBackground(
     moved = await moveInBackground(context, {
       ...options,
       label: serviceLabel(context.flavor, context.spelling),
+      recoveryFiles:
+        options.recoveryFiles ??
+        (options.signal ? { previous: null, pairs: [], remove: null } : undefined),
     });
   } finally {
     claim();
@@ -614,14 +626,17 @@ const workerDefinitionSchema = z.object({
 type WorkerDefinition = z.infer<typeof workerDefinitionSchema>;
 const workerRecoverySchema = z.object({
   definition: workerDefinitionSchema.optional(),
+  priorInstall: installedSchema.omit({ version: true }).nullable().optional(),
   previous: z.string().nullable(),
   pairs: z.array(z.object({ from: z.string(), to: z.string(), copy: z.literal(true).optional() })),
   remove: z.string().nullable(),
 });
 type WorkerRecovery = z.infer<typeof workerRecoverySchema>;
+export type WorkerRecoveryFiles = Omit<WorkerRecovery, "definition" | "priorInstall">;
 
 export function keepWorkerRecovery(dataDir: string, recovery: WorkerRecovery): void {
-  writePrivate(workerRecoveryPath(dataDir), JSON.stringify(recovery));
+  const path = workerRecoveryPath(dataDir);
+  if (!existsSync(path)) writePrivate(path, JSON.stringify(recovery));
 }
 
 /** A later allowed operation may restore the saved worker, but only after a confirmed stop. */
@@ -639,19 +654,9 @@ export async function recoverWorker(context: BackgroundContext): Promise<boolean
     const saved = workerRecoverySchema.parse(JSON.parse(readFileSync(path, "utf8")));
     if (!ownedRecovery(context, saved) || !saved.definition) return false;
     if (saved.pairs.some(({ from }) => !existsSync(from))) return false;
-    await restoreWorkerDefinition(context, saved.definition, () => {
-      if (saved.remove) rmSync(saved.remove, { recursive: true, force: true });
-      // Keep every backup until the old manager has acknowledged its resume.
-      for (const { from, to } of saved.pairs) {
-        rmSync(to, { recursive: true, force: true });
-        cpSync(from, to, {
-          recursive: true,
-          verbatimSymlinks: true,
-          preserveTimestamps: true,
-          force: true,
-        });
-      }
-    });
+    await restoreWorkerDefinition(context, saved.definition, () =>
+      restoreRecoveryArtifacts(context.dataDir, saved),
+    );
     const prior = saved.definition.before;
     if (prior && !(await resumeRestoredService(context, prior))) return false;
     rmSync(path, { force: true });
@@ -662,6 +667,24 @@ export async function recoverWorker(context: BackgroundContext): Promise<boolean
   } finally {
     claim();
   }
+}
+
+function restoreRecoveryArtifacts(dataDir: string, saved: WorkerRecovery): void {
+  if (existsSync(trialPathOf(dataDir)) && !disarmTrial(dataDir))
+    throw new Error("The prior update still owns the trial.");
+  if (saved.remove) rmSync(saved.remove, { recursive: true, force: true });
+  // Keep every backup until the old manager has acknowledged its resume.
+  for (const { from, to } of saved.pairs) {
+    rmSync(to, { recursive: true, force: true });
+    cpSync(from, to, {
+      recursive: true,
+      verbatimSymlinks: true,
+      preserveTimestamps: true,
+      force: true,
+    });
+  }
+  if (saved.priorInstall) writeInstalled(dataDir, saved.priorInstall);
+  else if (saved.priorInstall === null) rmSync(join(dataDir, "installed.json"), { force: true });
 }
 
 function ownedRecovery(context: BackgroundContext, saved: WorkerRecovery): boolean {
@@ -681,23 +704,51 @@ function ownedRecovery(context: BackgroundContext, saved: WorkerRecovery): boole
   )
     return false;
   const root = realpathSync(context.dataDir);
-  const under = (dir: string, path: string) => {
+  const appDir = join(context.dataDir, "app");
+  const inside = (path: string) => {
     if (!isAbsolute(path)) return false;
-    const tail = relative(dir, path);
-    return tail !== "" && tail !== ".." && !tail.startsWith(`..${sep}`) && !isAbsolute(tail);
+    const parent = dirname(path);
+    const tail = relative(root, realpathSync(parent));
+    return tail !== ".." && !tail.startsWith(`..${sep}`) && !isAbsolute(tail);
   };
-  const inside = (path: string) =>
-    under(context.dataDir, path) &&
-    (realpathSync(dirname(path)) === root || under(root, realpathSync(dirname(path))));
-  if (saved.previous && !inside(saved.previous)) return false;
-  if (saved.remove && !inside(saved.remove)) return false;
-  return saved.pairs.every(
-    ({ from, to }) =>
-      saved.previous &&
-      inside(from) &&
-      under(saved.previous, from) &&
-      (inside(to) || to === saved.definition?.before?.file),
-  );
+  const worker = (path: string) => {
+    const name = basename(path);
+    return (
+      dirname(path) === appDir &&
+      inside(path) &&
+      (name === LINUX_APP_FILE ||
+        Boolean(spellingOfMacApp(name, "dev") || spellingOfMacApp(name, "release")))
+    );
+  };
+  const setAside = saved.previous === setAsidePath(context.dataDir);
+  const rejoin =
+    saved.previous !== null &&
+    dirname(saved.previous) === context.dataDir &&
+    /^\.rejoin-[a-zA-Z0-9]{6}$/.test(basename(saved.previous));
+  if (saved.previous && (!(setAside || rejoin) || !inside(saved.previous))) return false;
+  if (saved.remove && !worker(saved.remove)) return false;
+  const seen = new Set<string>();
+  return saved.pairs.every(({ from, to }) => {
+    if (
+      !saved.previous ||
+      dirname(from) !== saved.previous ||
+      !inside(from) ||
+      seen.has(to) ||
+      (existsSync(from) && lstatSync(from).isSymbolicLink())
+    )
+      return false;
+    seen.add(to);
+    const name = basename(to);
+    if (rejoin) return worker(to) && basename(from) === name && saved.remove === null;
+    if (to === saved.definition?.before?.file) return basename(from) === `0-${name}`;
+    if (to === join(context.dataDir, "installed.json"))
+      return basename(from) === `0-${name}` || basename(from) === `1-${name}`;
+    return (
+      worker(to) &&
+      (basename(from) === `1-${name}` || basename(from) === `2-${name}`) &&
+      to !== saved.remove
+    );
+  });
 }
 
 async function resumeRestoredService(
@@ -712,10 +763,13 @@ async function resumeRestoredService(
   return launchdOf(context).bootstrap(service);
 }
 
-export async function disposeWorkerRecovery(context: BackgroundContext): Promise<boolean> {
+export async function disposeWorkerRecovery(
+  context: BackgroundContext,
+  holdsMaintenance = false,
+): Promise<boolean> {
   const path = workerRecoveryPath(context.dataDir);
   if (!existsSync(path)) return true;
-  const claim = workerMaintenanceClaim(context.dataDir);
+  const claim = holdsMaintenance ? () => {} : workerMaintenanceClaim(context.dataDir);
   if (!claim) return false;
   try {
     if (!existsSync(path)) return true;
@@ -814,6 +868,7 @@ export async function moveInBackground(
     app: string | null;
     readiness?: Awaited<ReturnType<typeof linuxReadiness>>;
     signal?: AbortSignal;
+    recoveryFiles?: WorkerRecoveryFiles;
   },
 ): Promise<MovedInBackground> {
   const signal = options.signal;
@@ -831,11 +886,13 @@ export async function moveInBackground(
   const adapter = adapterOf(context);
   const service = adapter.service(context, options.label);
   const text = { launcher: options.launcher, env: options.env };
-  const before = readInstalled(context.dataDir).service;
+  const installed = readInstalled(context.dataDir);
+  const before = installed.service;
+  const transactional = Boolean(signal || options.recoveryFiles);
   const nothing = async () => {};
   const sameLabel = before?.label === service.label;
   const priorFile =
-    signal && sameLabel && existsSync(service.file)
+    transactional && sameLabel && existsSync(service.file)
       ? readFileSync(service.file).toString("base64")
       : null;
   const rollback: WorkerDefinition = {
@@ -847,28 +904,51 @@ export async function moveInBackground(
     ),
   };
   const record = () => writeInstalled(context.dataDir, { service, app: options.app });
+  const journal = options.recoveryFiles;
+  const clearJournal = () => {
+    if (journal) rmSync(workerRecoveryPath(context.dataDir), { force: true });
+  };
+  const provisional = journal && {
+    ...journal,
+    definition: rollback,
+    priorInstall: existsSync(join(context.dataDir, "installed.json")) ? installed : null,
+  };
+  if (provisional) keepWorkerRecovery(context.dataDir, provisional);
+  const restore = () =>
+    restoreWorkerDefinition(
+      context,
+      rollback,
+      provisional &&
+        (() => {
+          restoreRecoveryArtifacts(context.dataDir, provisional);
+        }),
+    );
   let state: InBackgroundNow;
   try {
     adapter.write(context, service, text);
-    if (!signal && (!before || sameLabel)) record();
+    if (!transactional && (!before || sameLabel)) record();
     state = await adapter.load(context, service, signal);
     signal?.throwIfAborted();
     if (state === "running" || state === "at-login") {
-      if (signal || (before && !sameLabel)) record();
+      if (transactional || (before && !sameLabel)) record();
     }
   } catch (error) {
-    if (signal || (before && !sameLabel)) await restoreWorkerDefinition(context, rollback);
+    if (transactional || (before && !sameLabel)) await restore();
+    clearJournal();
     throw error;
   }
-  if (signal && state !== "running" && state !== "at-login") {
-    await restoreWorkerDefinition(context, rollback);
+  if (transactional && state !== "running" && state !== "at-login") {
+    await restore();
+    clearJournal();
     return { state, retire: nothing };
   }
-  if (!signal && before && !sameLabel && state !== "running" && state !== "at-login") {
+  if (!transactional && before && !sameLabel && state !== "running" && state !== "at-login") {
     await discardDefinition(context, service);
     await adapter.resume(context, before);
+    clearJournal();
     return { state, retire: nothing };
   }
+  clearJournal();
   if ("systemctl" in context) {
     try {
       writeAutomaticStartup(context.dataDir, state === "running" ? "available" : state);

@@ -93,8 +93,8 @@ export function holderAlive(
   return !predatesBoot(path) && alive(pid);
 }
 
-export function folderHolder(dir: string, alive = processAlive): number | null {
-  const path = join(dir, LOCK_FILE);
+export function folderHolder(dir: string, alive = processAlive, file = LOCK_FILE): number | null {
+  const path = join(dir, file);
   const pid = holderIn(path);
   return pid !== null && holderAlive(path, pid, alive) ? pid : null;
 }
@@ -105,13 +105,13 @@ export function folderHolder(dir: string, alive = processAlive): number | null {
  */
 export function lockFolder(
   dir: string,
-  options: { pid?: number; alive?: (pid: number) => boolean } = {},
+  options: { pid?: number; alive?: (pid: number) => boolean; file?: string } = {},
 ): () => void {
   const pid = options.pid ?? process.pid;
   const alive = options.alive ?? processAlive;
   mkdirSync(dir, { recursive: true, mode: 0o700 });
   chmodSync(dir, 0o700);
-  const path = join(dir, LOCK_FILE);
+  const path = join(dir, options.file ?? LOCK_FILE);
   for (let attempt = 0; attempt < 2; attempt += 1) {
     let fd: number;
     try {

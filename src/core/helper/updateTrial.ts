@@ -8,6 +8,7 @@ import {
   readFileSync,
   renameSync,
   rmSync,
+  statSync,
 } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import { UPDATE_RETURN_MS } from "@shared/workUpdate";
@@ -16,7 +17,11 @@ import { writePrivate } from "../devices/identity";
 import { shellWord } from "../devices/shellWord";
 import { hostEnv } from "../hostEnv";
 import type { BackgroundContext, Service } from "./background";
-import { workerMaintenanceActive, workerRecoveryPending } from "./workerMaintenance";
+import {
+  workerMaintenanceActive,
+  workerMaintenanceClaim,
+  workerRecoveryPending,
+} from "./workerMaintenance";
 
 /**
  * A copy that does not start (docs/helper.md, "A copy that does not start").
@@ -75,6 +80,57 @@ export function trialInProgress(dataDir: string, holdsMaintenance = false): bool
     existsSync(`${path}.going`) ||
     existsSync(`${path}.ending`)
   );
+}
+
+/** A staged install may only write against the installation it read before fetching. */
+export function workerInstallRevision(dataDir: string): string {
+  return [join(dataDir, "installed.json"), join(dataDir, "app"), trialPath(dataDir)]
+    .map((path) => {
+      try {
+        const entry = statSync(path, { bigint: true });
+        return `${entry.ino}:${entry.mtimeNs}:${entry.ctimeNs}`;
+      } catch (error) {
+        if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+        return "";
+      }
+    })
+    .join("/");
+}
+
+export function claimWorkerInstall(
+  dataDir: string,
+  revision: string,
+  deferred = false,
+): () => void {
+  const release = workerMaintenanceClaim(dataDir);
+  if (!release) throw new Error("Another worker maintenance operation is active.");
+  try {
+    if (
+      (!deferred && trialInProgress(dataDir, true)) ||
+      workerRecoveryPending(dataDir) ||
+      workerInstallRevision(dataDir) !== revision
+    )
+      throw new Error("The installed worker changed before this update could continue.");
+    return release;
+  } catch (error) {
+    release();
+    throw error;
+  }
+}
+
+export function deferWorkerInstall(
+  dataDir: string,
+  work: () => Promise<void>,
+): () => Promise<void> {
+  const revision = workerInstallRevision(dataDir);
+  return async () => {
+    const release = claimWorkerInstall(dataDir, revision, true);
+    try {
+      await work();
+    } finally {
+      release();
+    }
+  };
 }
 
 function trialPath(dataDir: string): string {

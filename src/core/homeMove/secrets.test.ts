@@ -1,4 +1,5 @@
 import {
+  createHash,
   createPrivateKey,
   generateKeyPairSync,
   type KeyObject,
@@ -391,6 +392,9 @@ describe("Secrets crossing in a move", () => {
     await expect(
       Promise.resolve().then(() => to.incoming.answer("inf:home:lock", [{ move: first }])),
     ).rejects.toThrow("already abandoned");
+    await expect(to.incoming.answer("inf:home:lock", [{ move: randomUUID() }])).resolves.toEqual({
+      key: null,
+    });
     const fresh = [{ move: randomUUID(), retireLock: first }];
     await expect(to.incoming.answer("inf:home:lock", fresh)).resolves.toEqual({
       key: null,
@@ -401,6 +405,65 @@ describe("Secrets crossing in a move", () => {
     expect(result).toMatchObject({ key: expect.any(String), retiredLock: true });
     expect(result).not.toMatchObject(made as object);
     expect(lock.writes).toEqual(["root", "root"]);
+  });
+
+  it("resolves the lock owner before confirming when a different deferred ID sorts first", async () => {
+    const { lock, to, old, outgoing, oldSecrets } = await secretsMove();
+    const noLock = "00000000-0000-4000-8000-000000000001";
+    const owner = randomUUID();
+    await to.incoming.answer("inf:home:lock", [{ move: owner }]);
+    const held = await readStandbyLock(lock);
+    expect(held).toBeDefined();
+    const journal = join(
+      old.userData,
+      "home-moving",
+      "retired-locks",
+      createHash("sha256").update("mini").digest("hex"),
+    );
+    mkdirSync(journal, { recursive: true });
+    for (const id of [noLock, owner]) writeFileSync(join(journal, id), "");
+    let fresh: unknown;
+    oldSecrets.confirmation.beforeAnswer = async () => {
+      fresh = await readStandbyLock(lock);
+    };
+    oldSecrets.confirmation.answer = false;
+    await expect(outgoing.start("mini")).resolves.toEqual({
+      ok: false,
+      text: HOME_MOVE_WORDS.secretsRefused,
+    });
+    expect(fresh).toBeDefined();
+    expect(fresh).not.toEqual(held);
+    expect(await readStandbyLock(lock)).toBeUndefined();
+  });
+
+  it("records refused custody cleanup after a failed transfer for the next outgoing move", async () => {
+    const { lock, to, outgoing, oldSecrets, progress, restart } = await secretsMove();
+    const remove = lock.remove;
+    if (!remove) throw new Error("Expected custody removal");
+    lock.remove = async (slot) => (slot === "root" ? "locked" : remove(slot));
+    let askedToRetire: string[] = [];
+    let interrupted = "";
+    const answer = to.incoming.answer.bind(to.incoming);
+    to.incoming.answer = (channel, args) => {
+      if (channel === "inf:home:lock") {
+        const [order] = args as [{ move: string; retireLocks?: string[] }];
+        if (!interrupted) interrupted = order.move;
+        else askedToRetire = order.retireLocks ?? [];
+      }
+      if (channel === "inf:home:pack") return Promise.reject(new Error("Transfer interrupted"));
+      return answer(channel, args);
+    };
+    expect((await outgoing.start("mini")).ok).toBe(true);
+    expect(await finished(progress)).toMatchObject({ stage: "failed" });
+    expect(await readStandbyLock(lock)).toBeDefined();
+    lock.remove = remove;
+    oldSecrets.confirmation.answer = false;
+    await expect(restart().start("mini")).resolves.toEqual({
+      ok: false,
+      text: HOME_MOVE_WORDS.secretsRefused,
+    });
+    expect(askedToRetire).toEqual([interrupted]);
+    expect(await readStandbyLock(lock)).toBeUndefined();
   });
 
   it("retries a refused lock cleanup through the next outgoing move", async () => {

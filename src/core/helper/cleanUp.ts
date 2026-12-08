@@ -18,7 +18,8 @@ import {
   workerRecoveryPending,
 } from "./background";
 import { HomeRoute, ROUTE_FILE } from "./route";
-import { cancelTrialForRemoval, trialPathOf } from "./updateTrial";
+import { cancelTrialForRemoval, disarmTrial, trialPathOf } from "./updateTrial";
+import { workerMaintenanceClaim } from "./workerMaintenance";
 import { WorkingCopies } from "./workingCopies";
 
 /**
@@ -120,6 +121,7 @@ const LEFTOVERS = [
 
 export type CleanUpOptions = {
   dataDir: string;
+  holdsMaintenance?: boolean;
   /** Where the agent was set up; null leaves launchd alone, as a test that set none up does. */
   background: BackgroundContext | null;
   /**
@@ -155,13 +157,30 @@ export async function cleanUp(options: CleanUpOptions): Promise<CleanUpResult> {
     joinedHome.setUnfinished(unremoved);
     return { kept: [], unremoved };
   };
+  const release = options.holdsMaintenance ? () => {} : workerMaintenanceClaim(dataDir);
+  if (!release) return { kept: [], unremoved: [trial] };
   try {
-    if (!cancelTrialForRemoval(dataDir)) return finishLater();
+    return await cleanUpWhileHeld(options, finishLater);
+  } finally {
+    release();
+  }
+}
+
+async function cleanUpWhileHeld(
+  options: CleanUpOptions,
+  finishLater: () => CleanUpResult,
+): Promise<CleanUpResult> {
+  const { dataDir } = options;
+  const joinedHome = new JoinedHome(dataDir, () => {});
+  try {
     if (
       workerRecoveryPending(dataDir) &&
-      (!options.background || !(await disposeWorkerRecovery(options.background)))
+      (!options.background ||
+        !disarmTrial(dataDir) ||
+        !(await disposeWorkerRecovery(options.background, true)))
     )
       return finishLater();
+    if (!cancelTrialForRemoval(dataDir)) return finishLater();
   } catch {
     return finishLater();
   }

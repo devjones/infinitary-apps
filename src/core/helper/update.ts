@@ -40,6 +40,8 @@ import { canKeepPackageCopy, keepPackageCopy } from "./packageCopy";
 import { homeDialOptions } from "./route";
 import {
   beginTrial,
+  claimWorkerInstall,
+  deferWorkerInstall,
   previousOf,
   putBack,
   setAside,
@@ -47,6 +49,7 @@ import {
   trialInProgress,
   trialWatchOf,
   watchTrial,
+  workerInstallRevision,
 } from "./updateTrial";
 
 /**
@@ -154,6 +157,7 @@ export async function canRestart(
 export async function updateHere(options: UpdateHereOptions): Promise<UpdatedHere> {
   const { dataDir, grant } = options;
   if (trialInProgress(dataDir)) throw new Error("The previous update is still on trial.");
+  const revision = workerInstallRevision(dataDir);
   const installed = readInstalled(dataDir);
   const first = keepsFirst(options, installed);
   const { chip } = thisDeviceSystem();
@@ -189,13 +193,25 @@ export async function updateHere(options: UpdateHereOptions): Promise<UpdatedHer
         },
         readsSystem && chip ? { system, chip } : undefined,
       );
-      if (packageCopy && options.background && installed.service) {
-        await keepPackageCopy(options.background, installed.service, bundle, options.trialSeconds);
-        return { restarts: true };
+      options.signal?.throwIfAborted();
+      const release = claimWorkerInstall(dataDir, revision);
+      try {
+        if (packageCopy && options.background && installed.service) {
+          await keepPackageCopy(
+            options.background,
+            installed.service,
+            bundle,
+            options.trialSeconds,
+            true,
+          );
+          return { restarts: true };
+        }
+        afterRun = first
+          ? keepFirst(first, bundle, options)
+          : await keepHere(options, installed, bundle);
+      } finally {
+        release();
       }
-      afterRun = first
-        ? keepFirst(first, bundle, options)
-        : await keepHere(options, installed, bundle);
     } finally {
       rmSync(into, { recursive: true, force: true });
     }
@@ -293,18 +309,18 @@ function keepFirst(
     throw error;
   }
   const reload = () => reloadInBackground(context, service);
-  if (!watch) return reload;
-  if (!openTrial(dataDir, kept, previous, options.log)) return reload;
+  if (!watch) return deferWorkerInstall(dataDir, reload);
+  if (!openTrial(dataDir, kept, previous, options.log)) return deferWorkerInstall(dataDir, reload);
   const restore = {
     restore: pairs,
     // The copy put back at the same path takes the new one's place.
     remove: replaced ? [] : [kept],
     commands: watch.reload(service),
   };
-  return async () => {
+  return deferWorkerInstall(dataDir, async () => {
     await watchTrial(dataDir, watch, { seconds: options.trialSeconds, restore });
     await reload();
-  };
+  });
 }
 
 /**
@@ -319,7 +335,7 @@ function openTrial(
   log: UpdateHereOptions["log"],
 ): boolean {
   try {
-    beginTrial(dataDir, app, previous);
+    beginTrial(dataDir, app, previous, undefined, true);
     return true;
   } catch (error) {
     rmSync(previous, { recursive: true, force: true });
@@ -372,7 +388,9 @@ async function keepOnTrial(
   keepApp(bundle, dataDir, { previous: previousOf(kept) });
   // With no trial written, nothing could go back: the previous copy goes.
   if (!openTrial(dataDir, kept, previousOf(kept), options.log)) return undefined;
-  return async () => watchTrial(dataDir, watch, { seconds: options.trialSeconds });
+  return deferWorkerInstall(dataDir, () =>
+    watchTrial(dataDir, watch, { seconds: options.trialSeconds }),
+  );
 }
 
 export type DownloadHereOptions = UpdateHereOptions & {
@@ -418,6 +436,7 @@ const CODESIGN = "/usr/bin/codesign";
 export async function downloadHere(options: DownloadHereOptions): Promise<DownloadedHere> {
   const { dataDir } = options;
   if (trialInProgress(dataDir)) return { fallback: "failed", received: 0 };
+  const revision = workerInstallRevision(dataDir);
   const installed = readInstalled(dataDir);
   const first = keepsFirst(options, installed);
   if (!installed.app && !first) return { ...(await updateHere(options)), received: 0 };
@@ -437,9 +456,14 @@ export async function downloadHere(options: DownloadHereOptions): Promise<Downlo
     if (!bundle) return { fallback: "failed", ...last };
     options.onProgress({ ...last, state: "updating" });
     const got = join(into, bundle);
-    const afterRun = first
-      ? keepFirst(first, got, options)
-      : await keepHere(options, installed, got);
+    options.signal.throwIfAborted();
+    const release = claimWorkerInstall(dataDir, revision);
+    let afterRun: UpdatedHere["afterRun"];
+    try {
+      afterRun = first ? keepFirst(first, got, options) : await keepHere(options, installed, got);
+    } finally {
+      release();
+    }
     return {
       restarts: await canRestart(options, installed.service),
       ...last,
@@ -518,7 +542,7 @@ async function keepRenamed(
   if (!installed.service || !background) {
     // Nothing starts it in the background: the next run started here is the new copy.
     writeInstalled(dataDir, { service: null, app: kept });
-    return async () => rmSync(old, { recursive: true, force: true });
+    return deferWorkerInstall(dataDir, async () => rmSync(old, { recursive: true, force: true }));
   }
   const { context, env } = background;
   const launcher = fetchedLauncher(kept);
@@ -530,8 +554,9 @@ async function keepRenamed(
   const theirs = spelling && userDataFolderOf(spelling, context.flavor);
   if (theirs && spellingOfUserDataFolder(basename(from)) && theirs !== basename(from)) {
     const to = join(dirname(from), theirs);
+    const revision = workerInstallRevision(dataDir);
     return async () =>
-      moveThenHandOver({ ...options, background }, { from, to, old, kept, spelling });
+      moveThenHandOver({ ...options, background }, { from, to, old, kept, spelling, revision });
   }
   // On trial where the agent can be asked from outside the run: the record
   // is set aside before the move rewrites it, and the old copy and agent file
@@ -568,12 +593,12 @@ async function keepRenamed(
     moved.state !== "running" ||
     !openTrial(dataDir, kept, previous, options.log)
   )
-    return async () => {
+    return deferWorkerInstall(dataDir, async () => {
       rmSync(previous, { recursive: true, force: true });
       rmSync(old, { recursive: true, force: true });
       await moved.retire();
-    };
-  return async () => {
+    });
+  return deferWorkerInstall(dataDir, async () => {
     // The old copy and agent file wait inside the trial's previous, which
     // ending the trial takes away; its agent is let go last, which ends this run.
     const restore = {
@@ -589,7 +614,7 @@ async function keepRenamed(
     };
     await watchTrial(dataDir, watch, { seconds: options.trialSeconds, restore });
     await moved.retire();
-  };
+  });
 }
 
 /**
@@ -603,7 +628,7 @@ async function moveThenHandOver(
   options: UpdateHereOptions & {
     background: { context: BackgroundContext; env: Readonly<Record<string, string>> };
   },
-  at: { from: string; to: string; old: string; kept: string; spelling: Spelling },
+  at: { from: string; to: string; old: string; kept: string; spelling: Spelling; revision: string },
 ): Promise<void> {
   const { context, env } = options.background;
   const log = options.log ?? (() => {});
@@ -615,34 +640,50 @@ async function moveThenHandOver(
       claudeConfigDir: defaultClaudeConfigDir(),
       hostname: hostname(),
     },
+    undefined,
+    () => workerInstallRevision(options.dataDir) === at.revision,
   );
   if (outcome.kind !== "moved") {
     log(
       `could not move the work into ${at.to}, so nothing changed: ${outcome.kind === "refused" ? outcome.refusal.reason : outcome.kind}`,
     );
-    rmSync(at.kept, { recursive: true, force: true });
+    try {
+      const release = claimWorkerInstall(options.dataDir, at.revision, true);
+      try {
+        rmSync(at.kept, { recursive: true, force: true });
+      } finally {
+        release();
+      }
+    } catch {
+      // The newer owner or the retired profile keeps its files.
+    }
     return;
   }
   const work = join(at.to, basename(options.dataDir));
-  const app = join(work, "app", basename(at.kept));
-  const launcher = fetchedLauncher(app);
-  const moved = launcher
-    ? await moveInBackground(
-        { ...context, dataDir: work, spelling: at.spelling },
-        { label: workLabelOf(at.spelling, context.flavor), launcher, env, app },
-      ).catch(() => null)
-    : null;
-  if (!moved || moved.state === "failed") {
-    // The agent before it names the folder that moved: from its next load
-    // it starts the kept copy here, whose run hands it to that app's label.
-    const before = readInstalled(work).service;
-    if (before && launcher)
-      rewriteInBackground({ ...context, dataDir: work }, before, { launcher, env, app });
-    log(`moved the work into ${at.to}, but could not start it in the background there`);
-    return;
+  const release = claimWorkerInstall(work, workerInstallRevision(work));
+  try {
+    const app = join(work, "app", basename(at.kept));
+    const launcher = fetchedLauncher(app);
+    const moved = launcher
+      ? await moveInBackground(
+          { ...context, dataDir: work, spelling: at.spelling },
+          { label: workLabelOf(at.spelling, context.flavor), launcher, env, app },
+        ).catch(() => null)
+      : null;
+    if (!moved || moved.state === "failed") {
+      // The agent before it names the folder that moved: from its next load
+      // it starts the kept copy here, whose run hands it to that app's label.
+      const before = readInstalled(work).service;
+      if (before && launcher)
+        rewriteInBackground({ ...context, dataDir: work }, before, { launcher, env, app });
+      log(`moved the work into ${at.to}, but could not start it in the background there`);
+      return;
+    }
+    rmSync(join(work, "app", basename(at.old)), { recursive: true, force: true });
+    await moved.retire();
+  } finally {
+    release();
   }
-  rmSync(join(work, "app", basename(at.old)), { recursive: true, force: true });
-  await moved.retire();
 }
 
 /**

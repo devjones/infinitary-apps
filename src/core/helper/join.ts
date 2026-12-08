@@ -28,6 +28,7 @@ import {
   BackgroundRestoreError,
   keepWorkerRecovery,
   readInstalled,
+  type WorkerRecoveryFiles,
   workerRecoveryPending,
   writeInstalled,
 } from "./background";
@@ -37,6 +38,7 @@ import { homePlace } from "./homePlace";
 import { FolderBusyError, lockFolder, STOPPED_RUN_WAIT_MS, takeFolderWithin } from "./lock";
 import { homeDialOptions } from "./route";
 import type { Launcher } from "./serviceLifecycle";
+import { trialInProgress } from "./updateTrial";
 import {
   afterInstall,
   type HomePlace,
@@ -110,7 +112,10 @@ export type JoinOptions = {
    * itself.
    */
   background?: (setUp: { launcher: Launcher | null; app: string | null }) => Promise<InBackground>;
-  backgroundWhileHeld?: JoinOptions["background"];
+  backgroundWhileHeld?: (
+    setUp: Parameters<NonNullable<JoinOptions["background"]>>[0],
+    recoveryFiles?: WorkerRecoveryFiles,
+  ) => Promise<InBackground>;
   /**
    * Stops the run the background started, so the folder is free to find the
    * home again, and answers how to load it again as it was; null when
@@ -138,7 +143,7 @@ export type JoinOptions = {
    * this computer while it was out of reach says so; nothing is removed when
    * absent.
    */
-  cleanUp?: () => Promise<CleanUpResult>;
+  cleanUp?: (holdsMaintenance?: boolean) => Promise<CleanUpResult>;
 };
 
 /**
@@ -221,39 +226,46 @@ async function joinWith(options: JoinOptions): Promise<JoinOutcome> {
   if (already) return leaveFor(options, link, place, already);
   // The window here joined that home as this Mac, and its work never kept
   // the grant: the work takes the window's, and finds the home again with it.
-  if (adoptWindowGrant(dataDir, link.key)) return findAgain(options, link, place);
+  const maintenance = workerMaintenanceClaim(dataDir);
+  if (!maintenance) return refuse("busy", helperWords.busy);
+  try {
+    if (trialInProgress(dataDir, true)) return refuse("busy", helperWords.busy);
+    if (adoptWindowGrant(dataDir, link.key)) return findAgain(options, link, place);
 
-  let release: () => void;
-  try {
-    release = lockFolder(dataDir);
-  } catch (error) {
-    if (error instanceof FolderBusyError) return refuse("busy", helperWords.busy);
-    throw error;
-  }
-  let used: Used;
-  try {
-    // Read again under the lock: a join may have finished between.
-    const raced = joinedHome.read();
-    if (raced) return alreadyJoined(io, raced, options.interfaces);
-    const outcome = await joinWithLink(options, link, place, { probed: false, asked: false });
-    if (!outcome.ok) return outcome;
-    used = outcome;
+    let release: () => void;
+    try {
+      release = lockFolder(dataDir);
+    } catch (error) {
+      if (error instanceof FolderBusyError) return refuse("busy", helperWords.busy);
+      throw error;
+    }
+    let used: Used;
+    try {
+      // Read again under the lock: a join may have finished between.
+      const raced = joinedHome.read();
+      if (raced) return alreadyJoined(io, raced, options.interfaces);
+      const outcome = await joinWithLink(options, link, place, { probed: false, asked: false });
+      if (!outcome.ok) return outcome;
+      used = outcome;
+    } finally {
+      release();
+    }
+    // Out of the folder's lock, so the run the background starts can take it.
+    const background = await inBackground(options, used.kept, undefined, true);
+    io.say(
+      helperWords.joined(
+        place,
+        used.name,
+        options.device.user.name,
+        background,
+        used.grant.kind === "mac",
+        link.can,
+      ),
+    );
+    return { ok: true, grant: used.grant, name: used.name, background, again: false };
   } finally {
-    release();
+    maintenance();
   }
-  // Out of the folder's lock, so the run the background starts can take it.
-  const background = await inBackground(options, used.kept);
-  io.say(
-    helperWords.joined(
-      place,
-      used.name,
-      options.device.user.name,
-      background,
-      used.grant.kind === "mac",
-      link.can,
-    ),
-  );
-  return { ok: true, grant: used.grant, name: used.name, background, again: false };
 }
 
 /**
@@ -284,7 +296,7 @@ async function findAgain(
   const maintenance = workerMaintenanceClaim(dataDir);
   if (!maintenance) return refuse("busy", helperWords.busy);
   try {
-    if (workerRecoveryPending(dataDir)) return refuse("busy", helperWords.busy);
+    if (trialInProgress(dataDir, true)) return refuse("busy", helperWords.busy);
     let resume = (await options.pauseBackground?.()) ?? null;
     const release = await takeFolderWithin(
       dataDir,
@@ -319,7 +331,7 @@ async function findAgain(
           options,
           copy.kept,
           (outcome, error) => {
-            if (outcome === "stop-unconfirmed") {
+            if (outcome === "stop-unconfirmed" || outcome === "restore-failed") {
               if (copy.saveRecovery) copy.saveRecovery(error);
               else if (error?.restore)
                 keepWorkerRecovery(dataDir, {
@@ -332,17 +344,10 @@ async function findAgain(
             }
             const committed = outcome === "kept" && readInstalled(dataDir).app === copy.kept;
             copy.settle?.(committed);
-            if (outcome === "restore-failed" && error?.restore)
-              keepWorkerRecovery(dataDir, {
-                definition: error.restore,
-                previous: null,
-                pairs: [],
-                remove: null,
-              });
-            mayResume =
-              outcome === "cancelled" || (again && !committed && outcome !== "restore-failed");
+            mayResume = outcome === "cancelled" || (again && !committed);
           },
           true,
+          copy.recoveryFiles,
         );
     if (copy.failed || mayResume) await resume?.();
     if (options.dial?.signal?.aborted) return restricted(io);
@@ -397,7 +402,7 @@ async function findWithLink(
       options.cleanUp ? [] : undefined,
     );
     removed();
-    const cleaned = await options.cleanUp?.();
+    const cleaned = await options.cleanUp?.(true);
     io.say([
       ...helperWords.removedEarlier(place, joined.name),
       // Joining anew clears the note, so nothing tries again on its own.
@@ -480,67 +485,74 @@ async function leaveFor(
   if (options.dial?.signal?.aborted) return restricted(io);
   if (answer.trim().toLowerCase() !== "yes") return refuse("joined", helperWords.declined);
 
-  let resume = (await options.pauseBackground?.()) ?? null;
-  const release = await takeFolderWithin(
-    dataDir,
-    resume ? (options.lockWaitMs ?? STOPPED_RUN_WAIT_MS) : 0,
-    options.dial?.signal,
-  );
-  if (!release) {
-    await resume?.();
-    if (options.dial?.signal?.aborted) return restricted(io);
-    return refuse("busy", helperWords.busy);
-  }
-  const joinedHome = new JoinedHome(dataDir, () => {});
-  let outcome: Used | Refused;
-  let left = { kept: 0, unremoved: 0 };
+  const maintenance = workerMaintenanceClaim(dataDir);
+  if (!maintenance) return refuse("busy", helperWords.busy);
   try {
-    // Read again under the lock: a join or removal may have finished between.
-    const joined = joinedHome.read();
-    if (options.dial?.signal?.aborted) {
-      outcome = restricted(io);
-    } else if (joined?.grant.homeKey !== already.grant.homeKey) {
-      outcome = refuse("busy", helperWords.busy);
-    } else {
-      // Noted as not finished until the removal says what it could not remove.
-      joinedHome.leave(
-        { name: from, reason: "left", at: (options.now ?? Date.now)() },
-        options.cleanUp ? [] : undefined,
-      );
-      // A removal takes the background away with the rest.
-      resume = null;
-      const cleaned = await options.cleanUp?.();
-      left = { kept: cleaned?.kept.length ?? 0, unremoved: cleaned?.unremoved?.length ?? 0 };
-      io.say([
-        ...helperWords.leftHome(from),
-        // Joining anew clears the note, so nothing tries again on its own.
-        ...(cleaned
-          ? helperWords.cleanedUp(cleaned.kept, cleaned.unreadable, cleaned.unremoved, {
-              triesAgain: false,
-              ...(cleaned.claude ? { claude: cleaned.claude } : {}),
-            })
-          : []),
-      ]);
-      outcome = await joinWithLink(options, link, place, { probed: true, asked: true });
+    if (trialInProgress(dataDir, true)) return refuse("busy", helperWords.busy);
+    let resume = (await options.pauseBackground?.()) ?? null;
+    const release = await takeFolderWithin(
+      dataDir,
+      resume ? (options.lockWaitMs ?? STOPPED_RUN_WAIT_MS) : 0,
+      options.dial?.signal,
+    );
+    if (!release) {
+      await resume?.();
+      if (options.dial?.signal?.aborted) return restricted(io);
+      return refuse("busy", helperWords.busy);
     }
+    const joinedHome = new JoinedHome(dataDir, () => {});
+    let outcome: Used | Refused;
+    let left = { kept: 0, unremoved: 0 };
+    try {
+      // Read again under the lock: a join or removal may have finished between.
+      const joined = joinedHome.read();
+      if (options.dial?.signal?.aborted) {
+        outcome = restricted(io);
+      } else if (joined?.grant.homeKey !== already.grant.homeKey) {
+        outcome = refuse("busy", helperWords.busy);
+      } else {
+        // Noted as not finished until the removal says what it could not remove.
+        joinedHome.leave(
+          { name: from, reason: "left", at: (options.now ?? Date.now)() },
+          options.cleanUp ? [] : undefined,
+        );
+        // A removal takes the background away with the rest.
+        resume = null;
+        const cleaned = await options.cleanUp?.(true);
+        left = { kept: cleaned?.kept.length ?? 0, unremoved: cleaned?.unremoved?.length ?? 0 };
+        io.say([
+          ...helperWords.leftHome(from),
+          // Joining anew clears the note, so nothing tries again on its own.
+          ...(cleaned
+            ? helperWords.cleanedUp(cleaned.kept, cleaned.unreadable, cleaned.unremoved, {
+                triesAgain: false,
+                ...(cleaned.claude ? { claude: cleaned.claude } : {}),
+              })
+            : []),
+        ]);
+        outcome = await joinWithLink(options, link, place, { probed: true, asked: true });
+      }
+    } finally {
+      release();
+    }
+    if (!outcome.ok) {
+      await resume?.();
+      return outcome;
+    }
+    const background = await inBackground(options, outcome.kept, undefined, true);
+    io.say(
+      helperWords.joined(
+        place,
+        outcome.name,
+        options.device.user.name,
+        background,
+        outcome.grant.kind === "mac",
+      ),
+    );
+    return { ok: true, grant: outcome.grant, name: outcome.name, background, again: false, left };
   } finally {
-    release();
+    maintenance();
   }
-  if (!outcome.ok) {
-    await resume?.();
-    return outcome;
-  }
-  const background = await inBackground(options, outcome.kept);
-  io.say(
-    helperWords.joined(
-      place,
-      outcome.name,
-      options.device.user.name,
-      background,
-      outcome.grant.kind === "mac",
-    ),
-  );
-  return { ok: true, grant: outcome.grant, name: outcome.name, background, again: false, left };
 }
 
 /**
@@ -660,6 +672,7 @@ function stageFetchedAgain(
   failed?: true;
   settle?: (kept: boolean) => void;
   saveRecovery?: (error?: BackgroundRestoreError) => void;
+  recoveryFiles?: WorkerRecoveryFiles;
 } {
   const installed = readInstalled(dataDir);
   const before = installed.app;
@@ -685,15 +698,25 @@ function stageFetchedAgain(
       previous = join(stagedDir, basename(target));
     }
     const kept = keepApp(options.fetched.app, dataDir, previous ? { previous } : {});
+    const recoveryFiles: WorkerRecoveryFiles = {
+      previous: stagedDir ?? null,
+      pairs: previous ? [{ from: previous, to: kept }] : [],
+      remove: before === kept ? null : kept,
+    };
     return {
       kept,
-      saveRecovery: (error) =>
-        keepWorkerRecovery(dataDir, {
-          definition: error?.restore,
-          previous: stagedDir ?? null,
-          pairs: previous ? [{ from: previous, to: kept }] : [],
-          remove: before === kept ? null : kept,
-        }),
+      recoveryFiles,
+      saveRecovery: (error) => {
+        keepWorkerRecovery(dataDir, { ...recoveryFiles, definition: error?.restore });
+        if (error?.stopped && previous) {
+          rmSync(target, { recursive: true, force: true });
+          cpSync(previous, target, {
+            recursive: true,
+            verbatimSymlinks: true,
+            preserveTimestamps: true,
+          });
+        }
+      },
       settle: (committed) => {
         if (committed) {
           if (before && before !== kept) rmSync(before, { recursive: true, force: true });
@@ -718,6 +741,7 @@ async function inBackground(
     error?: BackgroundRestoreError,
   ) => void,
   holdsMaintenance = false,
+  recoveryFiles?: WorkerRecoveryFiles,
 ): Promise<InBackground> {
   if (options.dial?.signal?.aborted) {
     settle?.("cancelled");
@@ -732,7 +756,7 @@ async function inBackground(
   }
   let result: InBackground;
   try {
-    result = await setup({ launcher: fetchedLauncher(kept), app: kept });
+    result = await setup({ launcher: fetchedLauncher(kept), app: kept }, recoveryFiles);
   } catch (error) {
     if (error instanceof BackgroundRestoreError) {
       settle?.(error.stopped ? "restore-failed" : "stop-unconfirmed", error);

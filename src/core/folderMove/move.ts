@@ -300,6 +300,7 @@ export async function runMove(
   move: FolderMove,
   deps: MoveDeps,
   choice?: MoveChoice,
+  workerRevisionStillMatches?: () => boolean,
 ): Promise<MoveOutcome> {
   const { from, to } = move;
   const workerBusy = () =>
@@ -360,7 +361,8 @@ export async function runMove(
     return { kind: "refused", refusal: { reason: "busy" } };
   }
   try {
-    if (workerBusy()) return { kind: "refused", refusal: { reason: "busy" } };
+    if (workerBusy() || workerRevisionStillMatches?.() === false)
+      return { kind: "refused", refusal: { reason: "busy" } };
     if (resuming) return await finish(resuming, deps, copyOptions);
     let staged = toCommit;
     if (!staged) {

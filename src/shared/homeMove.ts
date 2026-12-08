@@ -423,11 +423,13 @@ export const homeMoveOrders = {
         move: homeMoveIdSchema,
         hybrid: z.boolean().optional(),
         retireLock: homeMoveIdSchema.optional(),
+        retireLocks: z.array(homeMoveIdSchema).optional(),
       }),
     ]),
     response: z.object({
       key: z.string().min(1).max(200).nullable(),
       retiredLock: z.boolean().optional(),
+      retiredLocks: z.array(homeMoveIdSchema).optional(),
       /** The lock's ML-KEM-768 public half, when asked and this computer keeps one. */
       pq: z.string().min(1).max(LOCK_HALF_KEY_CHARS).optional(),
     }),

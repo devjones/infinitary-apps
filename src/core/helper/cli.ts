@@ -441,14 +441,15 @@ async function runCommand(
         io.say(["Windows did not say which user this is, so it could not join. Try again."]);
         return 1;
       }
-      const setUp = (holdsMaintenance: boolean): JoinOptions["background"] =>
+      const setUp = (holdsMaintenance: boolean): JoinOptions["backgroundWhileHeld"] =>
         background
-          ? ({ launcher, app }) =>
+          ? ({ launcher, app }, recoveryFiles) =>
               startInBackground(background, {
                 launcher: launcher ?? context.launcher,
                 env: context.backgroundEnv,
                 app,
                 holdsMaintenance,
+                recoveryFiles,
                 ...(signal ? { signal } : {}),
               })
           : undefined;
@@ -485,7 +486,8 @@ async function runCommand(
               },
             }
           : {}),
-        cleanUp: () => cleanUp({ dataDir: place.dataDir, background }),
+        cleanUp: (holdsMaintenance) =>
+          cleanUp({ dataDir: place.dataDir, background, holdsMaintenance }),
       });
       if (signal?.aborted) return refused();
       if (fromHome)

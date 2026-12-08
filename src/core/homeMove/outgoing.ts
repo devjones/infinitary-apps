@@ -804,24 +804,26 @@ export class OutgoingHomeMove {
     signal?.addEventListener("abort", drop, { once: true });
     try {
       const journal = this.retiredLockDir(deviceId);
-      const retireLock = existsSync(journal)
-        ? readdirSync(journal).find((id) => homeMoveIdSchema.safeParse(id).success)
-        : undefined;
+      const retireLocks = existsSync(journal)
+        ? readdirSync(journal).filter((id) => homeMoveIdSchema.safeParse(id).success)
+        : [];
+      const [retireLock] = retireLocks;
       signal?.throwIfAborted();
       const hybrid = moving.hybrid?.(deviceId) === true;
       asked = true;
-      const { key, pq, retiredLock } = homeMoveOrders[HOME_LOCK_ORDER].response.parse(
+      const { key, pq, retiredLock, retiredLocks } = homeMoveOrders[HOME_LOCK_ORDER].response.parse(
         await this.host.ask(deviceId, HOME_LOCK_ORDER, [
           {
             move,
             ...(hybrid ? { hybrid } : {}),
-            ...(retireLock ? { retireLock } : {}),
+            ...(retireLock ? { retireLock, retireLocks } : {}),
           },
         ]),
       );
-      if (retireLock && retiredLock) rmSync(join(journal, retireLock), { force: true });
+      for (const retired of retiredLocks ?? (retireLock && retiredLock ? [retireLock] : []))
+        if (retireLocks.includes(retired)) rmSync(join(journal, retired), { force: true });
       signal?.throwIfAborted();
-      if (key && isLockKey(key))
+      if (key && isLockKey(key) && !retireLocks.some((id) => existsSync(join(journal, id))))
         answer = await moving.confirm(
           move,
           { device: deviceId, key, ...(hybrid && pq && isHalfKey(pq) ? { pq } : {}) },
@@ -842,14 +844,21 @@ export class OutgoingHomeMove {
     return join(this.host.stagingDir, "retired-locks", device);
   }
 
-  private async abandonLock(deviceId: string, move: string, signal?: AbortSignal): Promise<void> {
+  private async abandonLock(
+    deviceId: string,
+    move: string,
+    signal?: AbortSignal,
+    cancelled?: boolean,
+  ): Promise<void> {
     this.host.moveSecrets?.drop(move, deviceId);
     const defer = () => this.keepLockCleanup(deviceId, move);
     if (signal?.aborted) defer();
     else {
       try {
         const answer = homeMoveOrders[HOME_ABANDON_ORDER].response.parse(
-          await this.host.ask(deviceId, HOME_ABANDON_ORDER, [{ move }]),
+          await this.host.ask(deviceId, HOME_ABANDON_ORDER, [
+            { move, ...(cancelled ? { cancelled } : {}) },
+          ]),
         );
         if (!answer.dropped || answer.lockPending) defer();
       } catch {
@@ -1028,17 +1037,17 @@ export class OutgoingHomeMove {
       // one to take, where the destination keeps it; a Cancel drops it, and
       // what earlier unfinished moves left there with it.
       if (!running.signal?.aborted && (cancelled || running.frozen || !running.resumes))
-        void this.host
-          .ask(running.to, HOME_ABANDON_ORDER, [
-            { move: running.move, ...(cancelled && running.resumes ? { cancelled } : {}) },
-          ])
-          .catch(() => {});
+        await this.abandonLock(
+          running.to,
+          running.move,
+          running.signal,
+          cancelled && Boolean(running.resumes),
+        );
+      else if (typeof running.secrets === "object" && !running.frozen)
+        await this.abandonLock(running.to, running.move, AbortSignal.abort());
+      else this.host.moveSecrets?.drop(running.move, running.to);
       if (movedHome) this.host.removeMovedHome(movedHome.deviceId);
       rmSync(join(this.host.stagingDir, running.move), { recursive: true, force: true });
-      // A cancel before the stop ends the pass too, which nothing sealed with yet.
-      if (running.signal?.aborted && typeof running.secrets === "object" && !running.frozen)
-        await this.abandonLock(running.to, running.move, running.signal);
-      else this.host.moveSecrets?.drop(running.move, running.to);
       if (running.frozen) {
         // The first mate stopped: it starts again whole, here.
         this.say(running, "failed", words.failedAfterStop(running.name, reason(caught)));

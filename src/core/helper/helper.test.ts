@@ -727,41 +727,47 @@ describe("finding the home again after its address changes", () => {
     expect(readFileSync(join(app, bin), "utf8")).toBe(contents);
   });
 
-  it("restores the prior manual app when the replacement's first registration is refused", async () => {
-    const at = await home();
-    const { dataDir, grant } = await joinedAt(at);
-    const old = join(dataDir, "app", "Firstmate 3000.app");
-    mkdirSync(old, { recursive: true });
-    writeFileSync(join(old, "version"), "previous worker");
-    writeInstalled(dataDir, { app: old, service: null });
-    const fetched = join(scratchDir("manual-worker-update-"), "Infinitary.app");
-    mkdirSync(join(fetched, "Contents", "MacOS"), { recursive: true });
-    writeFileSync(join(fetched, "Contents", "MacOS", "Infinitary"), "#!/bin/sh\n", { mode: 0o755 });
-    await expect(
-      updateFromHome(
-        {
-          dataDir,
-          expected: { homeKey: grant.homeKey, deviceId: grant.deviceId },
-          signal: new AbortController().signal,
-          backgroundEnv: {},
-          background: {
+  it.each(["Firstmate 3000.app", "Infinitary.app"])(
+    "restores the prior manual app when first registration of %s is refused",
+    async (name) => {
+      const at = await home();
+      const { dataDir, grant } = await joinedAt(at);
+      const old = join(dataDir, "app", name);
+      mkdirSync(old, { recursive: true });
+      writeFileSync(join(old, "version"), "previous worker");
+      writeInstalled(dataDir, { app: old, service: null });
+      const fetched = join(scratchDir("manual-worker-update-"), "Infinitary.app");
+      mkdirSync(join(fetched, "Contents", "MacOS"), { recursive: true });
+      writeFileSync(join(fetched, "Contents", "MacOS", "Infinitary"), "#!/bin/sh\n", {
+        mode: 0o755,
+      });
+      await expect(
+        updateFromHome(
+          {
             dataDir,
-            flavor: "dev",
-            homeDir: scratchDir("manual-worker-home-"),
-            uid: 502,
-            launchctl: async (args) => ({
-              ok: args[0] !== "bootstrap",
-              output: "Launch agent refused",
-            }),
+            expected: { homeKey: grant.homeKey, deviceId: grant.deviceId },
+            signal: new AbortController().signal,
+            backgroundEnv: {},
+            background: {
+              dataDir,
+              flavor: "dev",
+              homeDir: scratchDir("manual-worker-home-"),
+              uid: 502,
+              launchctl: async (args) => ({
+                ok: args[0] !== "bootstrap",
+                output: "Launch agent refused",
+              }),
+            },
           },
-        },
-        fetched,
-      ),
-    ).resolves.toEqual({ firstmate: "refused", reason: "not-kept" });
-    expect(readInstalled(dataDir)).toEqual({ app: old, service: null });
-    expect(readFileSync(join(old, "version"), "utf8")).toBe("previous worker");
-    expect(existsSync(join(dataDir, "app", "Infinitary.app"))).toBe(false);
-  });
+          fetched,
+        ),
+      ).resolves.toEqual({ firstmate: "refused", reason: "not-kept" });
+      expect(readInstalled(dataDir)).toEqual({ app: old, service: null });
+      expect(readFileSync(join(old, "version"), "utf8")).toBe("previous worker");
+      if (name !== "Infinitary.app")
+        expect(existsSync(join(dataDir, "app", "Infinitary.app"))).toBe(false);
+    },
+  );
 
   // A managed suspension must not restart the fetched replacement after a refused rejoin.
   it.each([true, false])(
@@ -829,7 +835,7 @@ describe("finding the home again after its address changes", () => {
           steps.push("resumed");
         };
       },
-      cleanUp: () => cleanUp({ dataDir, background: null }),
+      cleanUp: (holdsMaintenance) => cleanUp({ dataDir, background: null, holdsMaintenance }),
     });
     expect(outcome).toMatchObject({ ok: true, again: false });
     // Joining anew asks its yes, as any join does.
@@ -865,7 +871,7 @@ describe("finding the home again after its address changes", () => {
       io,
       device: { name: "MacBook Pro", user: BUILDER },
       timeoutMs: 2_000,
-      cleanUp: () => cleanUp({ dataDir, background: null }),
+      cleanUp: (holdsMaintenance) => cleanUp({ dataDir, background: null, holdsMaintenance }),
     });
     expect(outcome).toMatchObject({ ok: true, again: false });
     expect(said).toEqual([
@@ -1024,13 +1030,13 @@ describe("leaving a home that is gone for a new one", () => {
           steps.push("resumed");
         };
       },
-      cleanUp: async () => {
+      cleanUp: async (holdsMaintenance) => {
         // As a removal: the old grant is gone and the note says it has not finished.
         const joinedHome = new JoinedHome(dataDir);
         steps.push(
           `cleaned ${JSON.stringify({ joined: joinedHome.read(), left: joinedHome.left()?.reason, unfinished: joinedHome.unfinished() })}`,
         );
-        await cleanUp({ dataDir, background: null });
+        await cleanUp({ dataDir, background: null, holdsMaintenance });
         return { kept: [kept] };
       },
       background: async () => "running",
@@ -1075,7 +1081,7 @@ describe("leaving a home that is gone for a new one", () => {
       device: { name: "MacBook Pro", user: BUILDER },
       timeoutMs: 2_000,
       fetched: { app },
-      cleanUp: () => cleanUp({ dataDir, background: null }),
+      cleanUp: (holdsMaintenance) => cleanUp({ dataDir, background: null, holdsMaintenance }),
     });
     expect(outcome).toMatchObject({ ok: true, again: false });
     expect(asked).toEqual([[...helperWords.askLeave(from), helperWords.prompt]]);
@@ -1138,7 +1144,7 @@ describe("leaving a home that is gone for a new one", () => {
       io,
       device: { name: "MacBook Pro", user: BUILDER },
       timeoutMs: 2_000,
-      cleanUp: () => cleanUp({ dataDir, background: null }),
+      cleanUp: (holdsMaintenance) => cleanUp({ dataDir, background: null, holdsMaintenance }),
     });
     expect(outcome).toMatchObject({ ok: false, reason: "expired" });
     expect(said.slice(-2)).toEqual(helperWords.expired(thisMac));

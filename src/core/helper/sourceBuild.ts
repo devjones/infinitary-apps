@@ -31,12 +31,15 @@ import { homeDialOptions } from "./route";
 import type { Launcher } from "./serviceLifecycle";
 import {
   beginTrial,
+  claimWorkerInstall,
+  deferWorkerInstall,
   putBack,
   setAside,
   setAsidePath,
   trialInProgress,
   trialWatchOf,
   watchTrial,
+  workerInstallRevision,
 } from "./updateTrial";
 
 /**
@@ -239,6 +242,7 @@ export async function buildSourceHere(options: SourceBuildOptions): Promise<Sour
   const { dataDir, commit, log } = options;
   if ((options.platform ?? hostPlatform()) !== "darwin") return { failed: "system" };
   if (trialInProgress(dataDir)) return { failed: "keep" };
+  const revision = workerInstallRevision(dataDir);
   const installed = readInstalled(dataDir);
   const background = options.background;
   if (!background || !("launchctl" in background.context) || !installed.service)
@@ -254,7 +258,17 @@ export async function buildSourceHere(options: SourceBuildOptions): Promise<Sour
     // i18n-exempt: a log line, never shown
     log?.(`the build of ${commit} kept here is used again`);
   }
-  return keepSource(options, background, installed.service, dir);
+  try {
+    options.signal?.throwIfAborted();
+    const release = claimWorkerInstall(dataDir, revision);
+    try {
+      return keepSource(options, background, installed.service, dir);
+    } finally {
+      release();
+    }
+  } catch (error) {
+    return { failed: "keep", detail: String(error) };
+  }
 }
 
 /** Gets, installs and builds into a partial folder, renamed to `dir` once whole; answers a failure, or null. */
@@ -355,25 +369,25 @@ function keepSource(
   }
   pruneBuilds(dataDir, [dir, ...(options.running ? [options.running] : [])]);
   const reload = () => reloadInBackground(context, service);
-  if (!watch) return { restarts: true, afterRun: reload };
+  if (!watch) return { restarts: true, afterRun: deferWorkerInstall(dataDir, reload) };
   try {
-    beginTrial(dataDir, dir, previous);
+    beginTrial(dataDir, dir, previous, undefined, true);
   } catch (error) {
     rmSync(previous, { recursive: true, force: true });
     // i18n-exempt: a log line, never shown
     log?.(`could not keep the previous copy on trial: ${String(error)}`);
-    return { restarts: true, afterRun: reload };
+    return { restarts: true, afterRun: deferWorkerInstall(dataDir, reload) };
   }
   const restore = { restore: pairs, remove: [dir], commands: watch.reload(service) };
   return {
     restarts: true,
-    afterRun: async () => {
+    afterRun: deferWorkerInstall(dataDir, async () => {
       await watchTrial(dataDir, watch, {
         ...(options.trialSeconds ? { seconds: options.trialSeconds } : {}),
         restore,
       });
       await reload();
-    },
+    }),
   };
 }
 

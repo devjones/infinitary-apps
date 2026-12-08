@@ -1,6 +1,20 @@
-import { expect, it } from "vitest";
-import { windowsSchtasks } from "./windowsSchtasks";
+import { expect, it, vi } from "vitest";
+import { workContext } from "../workContext";
 
-it("gives the real Windows worker manager an exact task lookup without running a stand-in", () => {
-  expect(windowsSchtasks({}, true).lookup).toBeTypeOf("function");
+vi.mock("electron", () => ({
+  app: {
+    isPackaged: true,
+    commandLine: { hasSwitch: () => false },
+    getAppPath: () => "/Infinitary/resources/app.asar",
+    getPath: () => "/Users/worker/AppData/Roaming",
+  },
+}));
+vi.mock("@core/platform", async (original) => ({
+  ...(await original<typeof import("@core/platform")>()),
+  hostPlatform: () => "win32",
+}));
+
+it("assembles the installed Windows worker with exact task lookup", () => {
+  const manager = workContext().serviceManager;
+  expect(manager && "schtasks" in manager && manager.schtasks.lookup).toBeTypeOf("function");
 });

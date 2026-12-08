@@ -53,6 +53,7 @@ export async function keepPackageCopy(
   service: Service,
   bundle: string,
   seconds?: number,
+  holdsMaintenance = false,
 ): Promise<void> {
   const watch = trialWatchOf(context, service);
   const systemctl = "systemctl" in context ? context.systemctl.program : undefined;
@@ -64,7 +65,8 @@ export async function keepPackageCopy(
   )
     throw new Error("This run cannot start the home's AppImage on trial.");
   const { dataDir } = context;
-  if (trialInProgress(dataDir)) throw new Error("The previous worker update still needs recovery.");
+  if (trialInProgress(dataDir, holdsMaintenance))
+    throw new Error("The previous worker update still needs recovery.");
   const previous = setAsidePath(dataDir);
   const pairs = setAside(previous, [
     { path: service.file },
@@ -82,7 +84,7 @@ export async function keepPackageCopy(
     kept = keepApp(bundle, dataDir);
     const copy = fetchedLauncher(kept);
     if (!copy) throw new Error("This run could not keep the home's AppImage.");
-    beginTrial(dataDir, kept, previous, process.pid);
+    beginTrial(dataDir, kept, previous, process.pid, holdsMaintenance);
     trial = true;
     const restore = { restore: pairs, remove: [kept], commands: watch.reload(service) };
     const guarded = packageTrialWatch(dataDir, watch, systemctl, restore, [

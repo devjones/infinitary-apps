@@ -242,8 +242,9 @@ export class IncomingHomeMove {
         return this.abandon(move, cancelled === true, signal);
       }
       case HOME_LOCK_ORDER: {
-        const [{ move, hybrid, retireLock }] = homeMoveOrders[HOME_LOCK_ORDER].request.parse(args);
-        return this.lock(move, hybrid === true, signal, retireLock);
+        const [{ move, hybrid, retireLock, retireLocks }] =
+          homeMoveOrders[HOME_LOCK_ORDER].request.parse(args);
+        return this.lock(move, hybrid === true, signal, retireLock, retireLocks);
       }
     }
   }
@@ -262,27 +263,44 @@ export class IncomingHomeMove {
     hybrid: boolean,
     signal: AbortSignal,
     retireLock?: string,
-  ): Promise<{ key: string | null; pq?: string; retiredLock?: boolean }> {
+    retireLocks?: string[],
+  ): Promise<{ key: string | null; pq?: string; retiredLock?: boolean; retiredLocks?: string[] }> {
     const custody = this.options.lock;
     const dir = this.dirOf(move);
     if (!custody || existsSync(join(dir, ARRIVED_FILE))) return { key: null };
     return withStandbyLock(custody, async () => {
       signal.throwIfAborted();
-      let retiredLock: boolean | undefined;
-      if (retireLock && retireLock !== move) {
+      const retired: string[] = [];
+      const acknowledged = () => ({
+        ...(retireLock ? { retiredLock: retired.includes(retireLock) } : {}),
+        ...(retireLocks ? { retiredLocks: retired } : {}),
+      });
+      const pending = new Set([...(retireLocks ?? []), ...(retireLock ? [retireLock] : [])]);
+      if (existsSync(this.options.arrivingDir)) {
+        for (const id of readdirSync(this.options.arrivingDir)) {
+          if (
+            homeMoveIdSchema.safeParse(id).success &&
+            existsSync(join(this.dirOf(id), ABANDONED_FILE))
+          )
+            pending.add(id);
+        }
+      }
+      for (const id of pending) {
+        if (id === move) continue;
         signal.throwIfAborted();
-        const old = this.dirOf(retireLock);
-        // A move with transferred files or an arrival can still need the lock. Do not touch its record.
-        const inUse =
-          this.arriving.has(retireLock) ||
-          this.abandoning.has(retireLock) ||
+        const old = this.dirOf(id);
+        if (
+          this.arriving.has(id) ||
+          this.abandoning.has(id) ||
           [ARRIVING_FILE, ARRIVED_FILE, "files", RECEIVED_FILE].some((file) =>
             existsSync(join(old, file)),
-          );
-        retiredLock = inUse || (await this.dropLockMade(retireLock));
-        signal.throwIfAborted();
-        if (!retiredLock) return { key: null, retiredLock: false };
+          )
+        ) {
+          if (existsSync(join(old, LOCK_MADE_FILE))) return { key: null, ...acknowledged() };
+        } else if (!(await this.dropLockMade(id))) return { key: null, ...acknowledged() };
+        if (retireLocks?.includes(id) || id === retireLock) retired.push(id);
       }
+      signal.throwIfAborted();
       const held = await readStandbyLock(custody);
       signal.throwIfAborted();
       if (held === "unavailable") return { key: null };
@@ -305,7 +323,7 @@ export class IncomingHomeMove {
       return {
         key,
         ...(half && half !== "unavailable" ? { pq: half.publicKey } : {}),
-        ...(retiredLock !== undefined ? { retiredLock } : {}),
+        ...acknowledged(),
       };
     });
   }
@@ -444,9 +462,12 @@ export class IncomingHomeMove {
     signal?.throwIfAborted();
     this.undo(move);
     const custody = this.options.lock;
+    const abandoned = join(dir, ABANDONED_FILE);
+    const wasAbandoned = existsSync(abandoned);
     const lockPending = Boolean(
       custody &&
         !(await withStandbyLock(custody, async () => {
+          if (existsSync(join(dir, LOCK_MADE_FILE))) writePrivate(abandoned, "{}\n");
           signal?.throwIfAborted();
           return this.dropLockMade(move);
         })),
@@ -454,13 +475,12 @@ export class IncomingHomeMove {
     this.closeReceived(move);
     this.closeEarlier(move);
     if (lockPending) {
-      writePrivate(join(dir, ABANDONED_FILE), "{}\n");
       for (const file of readdirSync(dir))
         if (file !== LOCK_MADE_FILE && file !== ABANDONED_FILE)
           rmSync(join(dir, file), { recursive: true, force: true });
       return { dropped: true, lockPending: true };
     }
-    if (!existsSync(join(dir, ABANDONED_FILE))) rmSync(dir, { recursive: true, force: true });
+    if (!wasAbandoned) rmSync(dir, { recursive: true, force: true });
     return { dropped: true };
   }
 

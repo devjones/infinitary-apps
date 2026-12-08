@@ -1253,6 +1253,7 @@ A fresh, allowed request retires the lock only while the abandoned move owns it 
 Sharing that lock with a standby copy or another move ends exclusive ownership.
 A cleanup the custody store refuses stays pending without offering its key to a fresh move.
 A destination that already undid an arrival reports it gone even when lock cleanup is still pending.
+The next move resolves pending exclusive lock ownership before offering a key, without dropping files from resumable transfers.
 
 A computer whose hello lists `standby-secrets-hybrid` also answers its lock's ML-KEM half (below, "The post-quantum half").
 Nobody is asked there: the captain confirms on the computer the Secrets leave.
