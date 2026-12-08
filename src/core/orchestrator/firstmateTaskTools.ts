@@ -1,6 +1,7 @@
 import { formatUsd } from "@shared/costLimit";
 import { standingOverride } from "@shared/holds";
 import { effectiveTaskPolicies } from "@shared/taskPolicies";
+import type { BacklogStart } from "@shared/taskQueue";
 import { cutText } from "@shared/textCut";
 import type { TaskToolsDelegate } from "../pi/taskTools";
 import type { TaskRecord } from "../storage/taskRecords";
@@ -92,6 +93,32 @@ export function firstmateTaskTools(host: FirstmateTaskToolsHost): TaskToolsDeleg
     host.asks.attach(ref, "update_task");
     if (app !== undefined) host.turn.replyFacts.app = app;
     host.noteDelivery({ outcome: "action", kind: "work", tool: "update_task", ref });
+  };
+  /**
+   * What a first mate's start of a task its crew stopped rests on: the
+   * captain's words it cites (`from`, else this turn's), or the reason the
+   * stop's wait cleared. Neither refuses with what passes, as consent for
+   * the start; a task with no crew stop needs none.
+   */
+  const crewStopBasis = (
+    record: TaskRecord,
+    input: { from?: string; reason?: string },
+  ): BacklogStart | { refused: string } | undefined => {
+    const stop = tasks.starts.crewStopOf(record);
+    if (!stop) return undefined;
+    if (input.from) {
+      const cited = captainWordsIn(host.turn, input.from, (cite) =>
+        supervisor.overrides.citedCaptainWords(record.id, cite, { partOf: true }),
+      );
+      return cited.ok ? { words: cited.words } : { refused: cited.text };
+    }
+    if (input.reason) return { reason: input.reason };
+    const turnWords = host.turn.asked.join("\n").trim();
+    if (turnWords) return { words: turnWords };
+    const who = stop.by === "review" ? `its review ${stop.review ?? ""}` : "its crewmate";
+    return {
+      refused: `Not started: ${record.key || record.id} waits in the backlog on a stop ${who} declared: "${stop.why}", until ${stop.until}. Start it on the captain's words (this turn's, or cited with from), or pass reason naming how that wait cleared; if neither holds, ask the captain on one card.`,
+    };
   };
   const asText = (run: () => string): string => {
     try {
@@ -694,9 +721,15 @@ export function firstmateTaskTools(host: FirstmateTaskToolsHost): TaskToolsDeleg
       // INF-6091 finding 1: the first mate's own open card still asks.
       const held = cardHeldStartRefusal(record, cardHold(record.id));
       if (held) return held;
+      // A stop the crew declared ends only on a recorded start (INF-10347's
+      // plan, part crew-stop; the captain's starter answer "fm-cites"): the
+      // first mate starts it on the captain's words or the reason that cleared.
+      const basis = crewStopBasis(record, input);
+      if (basis && "refused" in basis) return basis.refused;
       // A message of the captain's asking for it makes its answer theirs.
       const text = await supervisor.starts.startQueuedNow(record.id, {
         ...(host.asks.current() ? { captainAsked: true } : {}),
+        ...(basis ? { basis } : {}),
       });
       // A refusal comes back as text; a start now running behind the
       // answer (INF-3060), or a task a crewmate now holds, took effect.

@@ -396,6 +396,22 @@ export const moveOptionsSchema = z.discriminatedUnion("ok", [
 ]);
 export type MoveOptions = z.infer<typeof moveOptionsSchema>;
 
+/**
+ * A stop the crew declared (INF-10347's plan, part crew-stop): the task's
+ * own crewmate, or the review of its change (by that review's key), moved
+ * it to the backlog with why it stopped and what it waits until. The host
+ * keeps the words as written and acts on neither: only a recorded start
+ * ends the stop.
+ */
+export const crewStopSchema = z.strictObject({
+  by: z.enum(["crewmate", "review"]),
+  /** The review's key, when the review stopped the change it reads. */
+  review: z.string().optional(),
+  why: z.string(),
+  until: z.string(),
+});
+export type CrewStop = z.infer<typeof crewStopSchema>;
+
 export const taskViewSchema = z.object({
   id: z.string(),
   /** `<PROJECT_KEY>-<seq>`, the conversational handle (D6). */
@@ -579,6 +595,13 @@ export const taskViewSchema = z.object({
    * It waits there for Start with its work kept. Absent otherwise, and on an older home.
    */
   backlogSince: z.number().optional(),
+  /**
+   * Who stopped it, when the crew did (INF-10347's plan, part crew-stop):
+   * its crewmate, or the review of its change, with why and what it waits
+   * until, as they wrote them. Absent when the captain or the first mate
+   * moved it, and on an older home.
+   */
+  backlogStop: crewStopSchema.optional(),
   /**
    * When the captain pinned it to the top of Tasks (INF-3127): it lists in
    * Pinned whatever its state. Absent while it is not pinned, and on an older home.

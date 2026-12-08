@@ -1175,6 +1175,8 @@ export class Reviews {
   async returnToReview(builder: TaskRecord, excerpt: string, answer = true): Promise<ReviewReturn> {
     const review = this.openReviewOf(builder.id);
     if (!review || !builder.delivery?.reviewedAt) return "none";
+    // A change waiting in the backlog returns no version to review until a recorded start (#357).
+    if (builder.status === "active" && builder.backlogSince != null) return "none";
     const facts = await this.reviewFacts(builder);
     this.lostReturns.delete(builder.id);
     const validation = builder.delivery?.liveValidation;

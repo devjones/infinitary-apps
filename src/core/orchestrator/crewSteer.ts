@@ -936,6 +936,14 @@ export class CrewSteer {
       return "recorded-held";
     }
     if (task?.session && !task.turn.closing) {
+      // A crew's own stop leaves its turn running in the backlog (#357): the
+      // host's news, a review handoff among it, waits for the recorded start.
+      if (task.turn.busy && sentByHost && this.core.facts.inBacklog(taskId)) {
+        const kept = enqueue();
+        this.recordSteer(taskId, message, source, "recorded-held", kept);
+        this.tellBacklogNews(taskId, message);
+        return "recorded-held";
+      }
       if (task.turn.busy && !task.turn.running) {
         const id = enqueue();
         task.queuedSteers.push({ inboxId: id, since: this.core.now() });

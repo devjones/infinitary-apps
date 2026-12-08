@@ -89,6 +89,14 @@ export type ReportDeclaration = {
    * from it, a recorded wait that holds its start and merge (`TaskService.graph.linkWaits`).
    */
   waitsOn?: string[];
+  /**
+   * A stop its crewmate declares (INF-10347's plan, part crew-stop): the
+   * project's instructions, a check asking for a person or the captain's
+   * words said to pause or ask, named in `why`, with what it waits until.
+   * The task - for a review, the change it reads - goes to the backlog
+   * until a recorded start (`HostOps.crewStop`).
+   */
+  stop?: { why: string; until: string };
 };
 
 /**

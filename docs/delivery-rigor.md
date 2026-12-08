@@ -289,6 +289,10 @@ The host owns the derivation, the reviewer's brief, the typed record and direct 
 The first mate reads the recorded summary when it next acts and is woken for decisions, blocked reviews and failed handoffs, not routine relays.
 Since FI3-566 (cut C) those instructions sit where each step arises: the first mate's core says when to commission a review and to carry the captain's latest decision into every fix and review steer, each review wake names the step it asks for, and the builder's direct findings handoff carries how to fix a finding (`REVIEW_FIX_RULES` in `REVIEW_HANDOFF_NEXT`, `reportWakes.ts`).
 
+A stop comes before every handoff (#357; INF-10347's plan, part crew-stop): the fix, reread, proof and decision handoffs, the careful-change skill and the delivery runbook tell the crew that the project's instructions, a check that asks for a person and the captain's words come first, and when one says to pause or ask, the builder or the reviewer reports with `stop`.
+The change then waits in the backlog: `returnToReview` returns none of its versions and every handoff waits on its lane until a recorded start (`docs/task-board.md`, "A stop the crew declared").
+The host never infers a stop from a wait on the captain and keeps no round count or cap.
+
 1. **A Careful builder finishes locally and emits no card.**
    The Careful section has it commit its work on its branch, report under the five headings with `needs_firstmate` asking for the review, and neither push, open a PR nor emit a merge card until the host delivers the reviewed handoff; the host refuses none of those by the care's name, so an early card is the first mate's to question, not the host's to refuse (`resources/runbooks/care/guide.md`).
    A Careful repair of a held batch is an exception to the proof handoff's "report without pushing": the Batched pull requests runbook's Careful section has it push and confirm its story once the code review passes, since the batch's run with its fix is its delivery check (`docs/forge.md`, "A held batch").

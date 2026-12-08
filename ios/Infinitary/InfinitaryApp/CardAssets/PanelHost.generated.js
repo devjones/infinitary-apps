@@ -173545,6 +173545,129 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Infinitary is open source. If you find it useful, a star on GitHub helps more people discover it.`;
   }
+  function taskBacklogCrewStopped(input2) {
+    const until = input2.until;
+    const why = input2.why;
+    switch (currentLanguage()) {
+      case "ar":
+        return `أوقف فرد الطاقم هذه المهمة ونقلها إلى المهام المؤجلة: ${why}. تنتظر: ${until}. عملها محفوظ.`;
+      case "de":
+        return `Ihr Crewmitglied hat diese Aufgabe gestoppt und ins Backlog verschoben: ${why}. Sie wartet auf: ${until}. Ihre Arbeit bleibt erhalten.`;
+      case "es":
+        return `Su tripulante detuvo esta tarea y la movió a Pendientes: ${why}. Espera a: ${until}. Su trabajo se conserva.`;
+      case "fr":
+        return `Son équipier a arrêté cette tâche et l’a déplacée dans Réserve : ${why}. Elle attend : ${until}. Son travail est conservé.`;
+      case "ja":
+        return `担当の乗組員がこのタスクを停止し、バックログに移動しました: ${why}。待っているもの: ${until}。作業は保持されます。`;
+      case "ko":
+        return `담당 선원이 이 작업을 중지하고 백로그로 옮겼어요: ${why}. 기다리는 것: ${until}. 작업 내용은 그대로예요.`;
+      case "pt-BR":
+        return `O tripulante dela parou esta tarefa e a moveu para o Backlog: ${why}. Ela aguarda: ${until}. O trabalho dela fica guardado.`;
+      case "vi":
+        return `Thủy thủ của tác vụ đã dừng tác vụ này và chuyển về Kho chờ: ${why}. Đang chờ: ${until}. Công việc vẫn được giữ lại.`;
+      case "zh-Hans":
+        return `它的船员停止了这个任务并移到待办列表：${why}。它在等待：${until}。工作已保留。`;
+      case "zh-Hant":
+        return `它的船員停止了這個任務並移到待辦清單：${why}。它在等待：${until}。工作會保留。`;
+      case "en-XA":
+        return `[Îţš çŕéŵɱáţé šţöþþéð ţĥîš ţášķ áñð ɱöṽéð îţ ţö ţĥé ƀáçķļöĝ: ${why}. Îţ ŵáîţš ûñţîļ ${until}. Îţš ŵöŕķ îš ķéþţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Its crewmate stopped this task and moved it to the backlog: ‬${why}‮. It waits until ‬${until}‮. Its work is kept.‬`;
+    }
+    return `Its crewmate stopped this task and moved it to the backlog: ${why}. It waits until ${until}. Its work is kept.`;
+  }
+  function taskBacklogReviewStopped(input2) {
+    const review = input2.review;
+    const until = input2.until;
+    const why = input2.why;
+    switch (currentLanguage()) {
+      case "ar":
+        return `أوقفت المراجعة ${review} هذه المهمة ونقلتها إلى المهام المؤجلة: ${why}. تنتظر: ${until}. عملها محفوظ.`;
+      case "de":
+        return `Ihr Review ${review} hat diese Aufgabe gestoppt und ins Backlog verschoben: ${why}. Sie wartet auf: ${until}. Ihre Arbeit bleibt erhalten.`;
+      case "es":
+        return `Su revisión ${review} detuvo esta tarea y la movió a Pendientes: ${why}. Espera a: ${until}. Su trabajo se conserva.`;
+      case "fr":
+        return `Sa revue ${review} a arrêté cette tâche et l’a déplacée dans Réserve : ${why}. Elle attend : ${until}. Son travail est conservé.`;
+      case "ja":
+        return `レビュー ${review} がこのタスクを停止し、バックログに移動しました: ${why}。待っているもの: ${until}。作業は保持されます。`;
+      case "ko":
+        return `검토 ${review}이(가) 이 작업을 중지하고 백로그로 옮겼어요: ${why}. 기다리는 것: ${until}. 작업 내용은 그대로예요.`;
+      case "pt-BR":
+        return `A revisão ${review} parou esta tarefa e a moveu para o Backlog: ${why}. Ela aguarda: ${until}. O trabalho dela fica guardado.`;
+      case "vi":
+        return `Lượt rà soát ${review} đã dừng tác vụ này và chuyển về Kho chờ: ${why}. Đang chờ: ${until}. Công việc vẫn được giữ lại.`;
+      case "zh-Hans":
+        return `它的审查 ${review} 停止了这个任务并移到待办列表：${why}。它在等待：${until}。工作已保留。`;
+      case "zh-Hant":
+        return `它的審查 ${review} 停止了這個任務並移到待辦清單：${why}。它在等待：${until}。工作會保留。`;
+      case "en-XA":
+        return `[Îţš ŕéṽîéŵ ${review} šţöþþéð ţĥîš ţášķ áñð ɱöṽéð îţ ţö ţĥé ƀáçķļöĝ: ${why}. Îţ ŵáîţš ûñţîļ ${until}. Îţš ŵöŕķ îš ķéþţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Its review ‬${review}‮ stopped this task and moved it to the backlog: ‬${why}‮. It waits until ‬${until}‮. Its work is kept.‬`;
+    }
+    return `Its review ${review} stopped this task and moved it to the backlog: ${why}. It waits until ${until}. Its work is kept.`;
+  }
+  function taskBacklogStartedOnReason(input2) {
+    const reason = input2.reason;
+    switch (currentLanguage()) {
+      case "ar":
+        return `بدأ نائب القبطان هذه المهمة من جديد من المهام المؤجلة: ${reason}. يواصل فرد الطاقم في المحادثة نفسها.`;
+      case "de":
+        return `Dein erster Offizier hat diese Aufgabe wieder aus dem Backlog gestartet: ${reason}. Ihr Crewmitglied macht im selben Gespräch weiter.`;
+      case "es":
+        return `Tu primer oficial volvió a iniciar esta tarea desde Pendientes: ${reason}. Su tripulante continúa en la misma conversación.`;
+      case "fr":
+        return `Votre second a redémarré cette tâche depuis Réserve : ${reason}. Son équipier continue dans la même conversation.`;
+      case "ja":
+        return `一等航海士がこのタスクをバックログから再開しました: ${reason}。担当の乗組員が同じ会話で続けます。`;
+      case "ko":
+        return `일등항해사가 이 작업을 백로그에서 다시 시작했어요: ${reason}. 담당 선원이 같은 대화에서 이어서 해요.`;
+      case "pt-BR":
+        return `Seu imediato iniciou esta tarefa de novo a partir do Backlog: ${reason}. O tripulante dela continua na mesma conversa.`;
+      case "vi":
+        return `Thuyền phó của bạn đã bắt đầu lại tác vụ này từ Kho chờ: ${reason}. Thủy thủ tiếp tục trong cùng cuộc trò chuyện.`;
+      case "zh-Hans":
+        return `你的大副从待办列表重新开始了这个任务：${reason}。它的船员在同一对话中继续。`;
+      case "zh-Hant":
+        return `你的大副從待辦清單重新開始了這個任務：${reason}。它的船員會在同一段對話中繼續。`;
+      case "en-XA":
+        return `[Ýöûŕ ƒîŕšţ ɱáţé šţáŕţéð ţĥîš ţášķ áĝáîñ ƒŕöɱ ţĥé ƀáçķļöĝ: ${reason}. Îţš çŕéŵɱáţé çáŕŕîéš öñ îñ ţĥé šáɱé çöñṽéŕšáţîöñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your first mate started this task again from the backlog: ‬${reason}‮. Its crewmate carries on in the same conversation.‬`;
+    }
+    return `Your first mate started this task again from the backlog: ${reason}. Its crewmate carries on in the same conversation.`;
+  }
+  function taskBacklogStartedOnWords(input2) {
+    const words2 = input2.words;
+    switch (currentLanguage()) {
+      case "ar":
+        return `بدأ نائب القبطان هذه المهمة من جديد من المهام المؤجلة بناءً على كلماتك: «${words2}». يواصل فرد الطاقم في المحادثة نفسها.`;
+      case "de":
+        return `Dein erster Offizier hat diese Aufgabe auf deine Worte hin wieder aus dem Backlog gestartet: „${words2}“. Ihr Crewmitglied macht im selben Gespräch weiter.`;
+      case "es":
+        return `Tu primer oficial volvió a iniciar esta tarea desde Pendientes por tus palabras: «${words2}». Su tripulante continúa en la misma conversación.`;
+      case "fr":
+        return `Votre second a redémarré cette tâche depuis Réserve sur vos mots : « ${words2} ». Son équipier continue dans la même conversation.`;
+      case "ja":
+        return `一等航海士があなたの言葉を受けてこのタスクをバックログから再開しました:「${words2}」。担当の乗組員が同じ会話で続けます。`;
+      case "ko":
+        return `일등항해사가 선장님의 말에 따라 이 작업을 백로그에서 다시 시작했어요: “${words2}”. 담당 선원이 같은 대화에서 이어서 해요.`;
+      case "pt-BR":
+        return `Seu imediato iniciou esta tarefa de novo a partir do Backlog com base nas suas palavras: “${words2}”. O tripulante dela continua na mesma conversa.`;
+      case "vi":
+        return `Thuyền phó của bạn đã bắt đầu lại tác vụ này từ Kho chờ theo lời bạn: “${words2}”. Thủy thủ tiếp tục trong cùng cuộc trò chuyện.`;
+      case "zh-Hans":
+        return `你的大副根据你的话从待办列表重新开始了这个任务：“${words2}”。它的船员在同一对话中继续。`;
+      case "zh-Hant":
+        return `你的大副依照你的話從待辦清單重新開始了這個任務：「${words2}」。它的船員會在同一段對話中繼續。`;
+      case "en-XA":
+        return `[Ýöûŕ ƒîŕšţ ɱáţé šţáŕţéð ţĥîš ţášķ áĝáîñ ƒŕöɱ ţĥé ƀáçķļöĝ öñ ýöûŕ ŵöŕðš: “${words2}”. Îţš çŕéŵɱáţé çáŕŕîéš öñ îñ ţĥé šáɱé çöñṽéŕšáţîöñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your first mate started this task again from the backlog on your words: “‬${words2}‮”. Its crewmate carries on in the same conversation.‬`;
+    }
+    return `Your first mate started this task again from the backlog on your words: “${words2}”. Its crewmate carries on in the same conversation.`;
+  }
   function taskBrowserDriverCaptain() {
     switch (currentLanguage()) {
       case "ar":
@@ -175237,6 +175360,71 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `It is with your first mate.`;
   }
+  function taskNextMoveCrewStopped(input2) {
+    const ago = input2.ago;
+    const until = input2.until;
+    const why = input2.why;
+    switch (currentLanguage()) {
+      case "ar":
+        return `أوقفها فرد الطاقم قبل ${ago} ونقلها إلى المهام المؤجلة: ${why}. تنتظر: ${until}، ولا يعود شيء إلى المراجعة حتى تبدأ.`;
+      case "de":
+        return `Ihr Crewmitglied hat sie vor ${ago} gestoppt und ins Backlog verschoben: ${why}. Sie wartet auf: ${until}, und nichts geht zurück ins Review, bis sie startet.`;
+      case "es":
+        return `Su tripulante la detuvo hace ${ago} y la movió a Pendientes: ${why}. Espera a: ${until}, y nada vuelve a revisión hasta que se inicie.`;
+      case "fr":
+        return `Son équipier l’a arrêtée il y a ${ago} et l’a déplacée dans Réserve : ${why}. Elle attend : ${until}, et rien ne retourne en revue avant qu’elle démarre.`;
+      case "ja":
+        return `担当の乗組員が ${ago} 前に停止し、バックログに移動しました: ${why}。待っているもの: ${until}。開始されるまで、何もレビューに戻りません。`;
+      case "ko":
+        return `담당 선원이 ${ago} 전에 중지하고 백로그로 옮겼어요: ${why}. 기다리는 것: ${until}. 시작하기 전까지는 아무것도 검토로 돌아가지 않아요.`;
+      case "pt-BR":
+        return `O tripulante dela a parou há ${ago} e a moveu para o Backlog: ${why}. Ela aguarda: ${until}, e nada volta para revisão até ela começar.`;
+      case "vi":
+        return `Thủy thủ của tác vụ đã dừng nó ${ago} trước và chuyển về Kho chờ: ${why}. Đang chờ: ${until}, và không có gì quay lại rà soát cho đến khi nó bắt đầu.`;
+      case "zh-Hans":
+        return `它的船员在 ${ago} 前停止了它并移到待办列表：${why}。它在等待：${until}。在它开始之前，不会有任何内容回到审查。`;
+      case "zh-Hant":
+        return `它的船員在 ${ago} 前停止了它並移到待辦清單：${why}。它在等待：${until}。在它開始之前，不會有任何內容回到審查。`;
+      case "en-XA":
+        return `[Îţš çŕéŵɱáţé šţöþþéð îţ ${ago} áĝö áñð ɱöṽéð îţ ţö ţĥé ƀáçķļöĝ: ${why}. Îţ ŵáîţš ûñţîļ ${until}, áñð ñöţĥîñĝ ŕéţûŕñš ţö ŕéṽîéŵ ûñţîļ îţ šţáŕţš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Its crewmate stopped it ‬${ago}‮ ago and moved it to the backlog: ‬${why}‮. It waits until ‬${until}‮, and nothing returns to review until it starts.‬`;
+    }
+    return `Its crewmate stopped it ${ago} ago and moved it to the backlog: ${why}. It waits until ${until}, and nothing returns to review until it starts.`;
+  }
+  function taskNextMoveReviewStopped(input2) {
+    const ago = input2.ago;
+    const review = input2.review;
+    const until = input2.until;
+    const why = input2.why;
+    switch (currentLanguage()) {
+      case "ar":
+        return `أوقفتها المراجعة ${review} قبل ${ago} ونقلتها إلى المهام المؤجلة: ${why}. تنتظر: ${until}، ولا يعود شيء إلى المراجعة حتى تبدأ.`;
+      case "de":
+        return `Ihr Review ${review} hat sie vor ${ago} gestoppt und ins Backlog verschoben: ${why}. Sie wartet auf: ${until}, und nichts geht zurück ins Review, bis sie startet.`;
+      case "es":
+        return `Su revisión ${review} la detuvo hace ${ago} y la movió a Pendientes: ${why}. Espera a: ${until}, y nada vuelve a revisión hasta que se inicie.`;
+      case "fr":
+        return `Sa revue ${review} l’a arrêtée il y a ${ago} et l’a déplacée dans Réserve : ${why}. Elle attend : ${until}, et rien ne retourne en revue avant qu’elle démarre.`;
+      case "ja":
+        return `レビュー ${review} が ${ago} 前に停止し、バックログに移動しました: ${why}。待っているもの: ${until}。開始されるまで、何もレビューに戻りません。`;
+      case "ko":
+        return `검토 ${review}이(가) ${ago} 전에 중지하고 백로그로 옮겼어요: ${why}. 기다리는 것: ${until}. 시작하기 전까지는 아무것도 검토로 돌아가지 않아요.`;
+      case "pt-BR":
+        return `A revisão ${review} a parou há ${ago} e a moveu para o Backlog: ${why}. Ela aguarda: ${until}, e nada volta para revisão até ela começar.`;
+      case "vi":
+        return `Lượt rà soát ${review} đã dừng nó ${ago} trước và chuyển về Kho chờ: ${why}. Đang chờ: ${until}, và không có gì quay lại rà soát cho đến khi nó bắt đầu.`;
+      case "zh-Hans":
+        return `它的审查 ${review} 在 ${ago} 前停止了它并移到待办列表：${why}。它在等待：${until}。在它开始之前，不会有任何内容回到审查。`;
+      case "zh-Hant":
+        return `它的審查 ${review} 在 ${ago} 前停止了它並移到待辦清單：${why}。它在等待：${until}。在它開始之前，不會有任何內容回到審查。`;
+      case "en-XA":
+        return `[Îţš ŕéṽîéŵ ${review} šţöþþéð îţ ${ago} áĝö áñð ɱöṽéð îţ ţö ţĥé ƀáçķļöĝ: ${why}. Îţ ŵáîţš ûñţîļ ${until}, áñð ñöţĥîñĝ ŕéţûŕñš ţö ŕéṽîéŵ ûñţîļ îţ šţáŕţš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Its review ‬${review}‮ stopped it ‬${ago}‮ ago and moved it to the backlog: ‬${why}‮. It waits until ‬${until}‮, and nothing returns to review until it starts.‬`;
+    }
+    return `Its review ${review} stopped it ${ago} ago and moved it to the backlog: ${why}. It waits until ${until}, and nothing returns to review until it starts.`;
+  }
   function taskNoteReworkHeld(input2) {
     const title = input2.title;
     switch (currentLanguage()) {
@@ -176316,6 +176504,67 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Your first mate does it when you press Start‬`;
     }
     return `Your first mate does it when you press Start`;
+  }
+  function taskStatusStoppedByCrewmate(input2) {
+    const why = input2.why;
+    switch (currentLanguage()) {
+      case "ar":
+        return `أوقفها فرد الطاقم · ${why}`;
+      case "de":
+        return `Von ihrem Crewmitglied gestoppt · ${why}`;
+      case "es":
+        return `Detenida por su tripulante · ${why}`;
+      case "fr":
+        return `Arrêtée par son équipier · ${why}`;
+      case "ja":
+        return `担当の乗組員が停止 · ${why}`;
+      case "ko":
+        return `담당 선원이 중지함 · ${why}`;
+      case "pt-BR":
+        return `Parada pelo tripulante dela · ${why}`;
+      case "vi":
+        return `Thủy thủ của tác vụ đã dừng · ${why}`;
+      case "zh-Hans":
+        return `由它的船员停止 · ${why}`;
+      case "zh-Hant":
+        return `由它的船員停止 · ${why}`;
+      case "en-XA":
+        return `[Šţöþþéð ƀý îţš çŕéŵɱáţé · ${why} ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Stopped by its crewmate · ‬${why}`;
+    }
+    return `Stopped by its crewmate · ${why}`;
+  }
+  function taskStatusStoppedByReview(input2) {
+    const review = input2.review;
+    const why = input2.why;
+    switch (currentLanguage()) {
+      case "ar":
+        return `أوقفتها المراجعة ${review} · ${why}`;
+      case "de":
+        return `Von ihrem Review ${review} gestoppt · ${why}`;
+      case "es":
+        return `Detenida por su revisión ${review} · ${why}`;
+      case "fr":
+        return `Arrêtée par sa revue ${review} · ${why}`;
+      case "ja":
+        return `レビュー ${review} が停止 · ${why}`;
+      case "ko":
+        return `검토 ${review}이(가) 중지함 · ${why}`;
+      case "pt-BR":
+        return `Parada pela revisão ${review} · ${why}`;
+      case "vi":
+        return `Lượt rà soát ${review} đã dừng · ${why}`;
+      case "zh-Hans":
+        return `由它的审查 ${review} 停止 · ${why}`;
+      case "zh-Hant":
+        return `由它的審查 ${review} 停止 · ${why}`;
+      case "en-XA":
+        return `[Šţöþþéð ƀý îţš ŕéṽîéŵ ${review} · ${why} ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Stopped by its review ‬${review}‮ · ‬${why}`;
+    }
+    return `Stopped by its review ${review} · ${why}`;
   }
   function taskStatusWithFirstmate() {
     switch (currentLanguage()) {
@@ -192257,6 +192506,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     starAskButton,
     starAskLabel,
     starAskWords,
+    taskBacklogCrewStopped,
+    taskBacklogReviewStopped,
+    taskBacklogStartedOnReason,
+    taskBacklogStartedOnWords,
     taskBrowserDriverCaptain,
     taskBrowserDriverCrewmate,
     taskBrowserDriverNobody,
@@ -192306,6 +192559,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     taskLeftoversOthers,
     taskMoveCrashHeld,
     taskMoveWithFirstmate,
+    taskNextMoveCrewStopped,
+    taskNextMoveReviewStopped,
     taskNoteReworkHeld,
     taskNoteSameFiles,
     taskOverrideDirectionGone,
@@ -192340,6 +192595,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     taskStatusComputerRestarting,
     taskStatusComputerUpdating,
     taskStatusFirstmateOnStart,
+    taskStatusStoppedByCrewmate,
+    taskStatusStoppedByReview,
     taskStatusWithFirstmate,
     taskTabActivity,
     taskTabCards,
@@ -197607,6 +197864,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "starAskButton": [],
     "starAskLabel": [],
     "starAskWords": [],
+    "taskBacklogCrewStopped": ["until", "why"],
+    "taskBacklogReviewStopped": ["review", "until", "why"],
+    "taskBacklogStartedOnReason": ["reason"],
+    "taskBacklogStartedOnWords": ["words"],
     "taskBrowserDriverCaptain": [],
     "taskBrowserDriverCrewmate": [],
     "taskBrowserDriverNobody": [],
@@ -197656,6 +197917,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "taskLeftoversOthers": ["count", "size"],
     "taskMoveCrashHeld": [],
     "taskMoveWithFirstmate": [],
+    "taskNextMoveCrewStopped": ["ago", "until", "why"],
+    "taskNextMoveReviewStopped": ["ago", "review", "until", "why"],
     "taskNoteReworkHeld": ["title"],
     "taskNoteSameFiles": ["head", "reviewed"],
     "taskOverrideDirectionGone": ["direction", "holds"],
@@ -197690,6 +197953,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "taskStatusComputerRestarting": ["computer"],
     "taskStatusComputerUpdating": ["computer"],
     "taskStatusFirstmateOnStart": [],
+    "taskStatusStoppedByCrewmate": ["why"],
+    "taskStatusStoppedByReview": ["review", "why"],
     "taskStatusWithFirstmate": [],
     "taskTabActivity": [],
     "taskTabCards": [],
@@ -214382,7 +214647,9 @@ ${FRAME_KEYBOARD_SCRIPT}
       return reading("starting", "");
     }
     if (task.status === "active" && task.backlogSince !== void 0) {
-      return { ...reading("backlog", STARTED_BACKLOG_REASON), since: task.backlogSince };
+      const stop = task.backlogStop;
+      const reason2 = !stop ? STARTED_BACKLOG_REASON : stop.by === "review" ? taskStatusStoppedByReview({ review: stop.review ?? "", why: stop.why }) : taskStatusStoppedByCrewmate({ why: stop.why });
+      return { ...reading("backlog", reason2), since: task.backlogSince };
     }
     if (task.startNotice && (task.status === "open" || task.status === "active")) {
       const mark = task.startPolicy === "on-request" ? "backlog" : "queued";
@@ -214815,6 +215082,13 @@ ${FRAME_KEYBOARD_SCRIPT}
     }),
     object({ ok: literal(false), text: string().min(1) })
   ]);
+  const crewStopSchema = strictObject({
+    by: _enum(["crewmate", "review"]),
+    /** The review's key, when the review stopped the change it reads. */
+    review: string().optional(),
+    why: string(),
+    until: string()
+  });
   const taskViewSchema = object({
     id: string(),
     /** `<PROJECT_KEY>-<seq>`, the conversational handle (D6). */
@@ -214986,6 +215260,13 @@ ${FRAME_KEYBOARD_SCRIPT}
      * It waits there for Start with its work kept. Absent otherwise, and on an older home.
      */
     backlogSince: number().optional(),
+    /**
+     * Who stopped it, when the crew did (INF-10347's plan, part crew-stop):
+     * its crewmate, or the review of its change, with why and what it waits
+     * until, as they wrote them. Absent when the captain or the first mate
+     * moved it, and on an older home.
+     */
+    backlogStop: crewStopSchema.optional(),
     /**
      * When the captain pinned it to the top of Tasks (INF-3127): it lists in
      * Pinned whatever its state. Absent while it is not pinned, and on an older home.

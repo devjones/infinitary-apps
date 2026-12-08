@@ -666,9 +666,14 @@ export class CrewFacts {
               ),
             );
       // A started task in the backlog (INF-2062) waits for start_now, with how long it has.
+      // A stop its crew declared (#357) names who, why and until, and what a start rests on.
+      const stop = this.core.options.tasks.starts.crewStopOf(record);
+      // i18n-exempt: crew_status, served only to the first mate's model
       const backlog =
         record.status === "active" && record.backlogSince != null
-          ? `started, in the backlog ${formatDurationShort(Math.max(0, this.core.now() - record.backlogSince))}; start_now picks it up`
+          ? stop
+            ? `stopped by ${stop.by === "review" ? `its review ${stop.review ?? ""}` : "its crewmate"}, in the backlog ${formatDurationShort(Math.max(0, this.core.now() - record.backlogSince))}: ${stop.why}; until ${stop.until}. start_now picks it up with from naming the captain's words to start it, or reason naming what cleared`
+            : `started, in the backlog ${formatDurationShort(Math.max(0, this.core.now() - record.backlogSince))}; start_now picks it up`
           : undefined;
       const gate = starting
         ? undefined

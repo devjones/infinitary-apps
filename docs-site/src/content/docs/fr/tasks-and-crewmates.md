@@ -7,7 +7,7 @@ source:
   "#the-mark-beside-each-task":
     "031faab8fbe2762e"
   "#the-task-board":
-    "dcf26d19e2edd05a"
+    "3e251e34b174a872"
   "#a-tasks-card":
     "997a51cc0eb237c2"
   "#a-task-split-into-parts":
@@ -112,6 +112,11 @@ Pour déplacer une tâche, faites glisser sa vignette vers une autre colonne, ou
 
 Un déplacement qui lancerait le travail ou l’écarterait demande d’abord une fois.
 Le tableau ne fusionne jamais rien : une fusion n’a lieu que sur la carte de fusion de la tâche.
+
+Un équipier peut arrêter sa propre tâche quand les instructions du projet, une vérification ou vos mots disent de faire une pause avant que sa revue continue.
+La tâche retourne dans Réserve, et son statut indique qui l’a arrêtée et pourquoi.
+Rien ne retourne en revue tant que vous n’appuyez pas sur **Démarrer**, ou que votre second ne la démarre pas sur vos mots ou une fois réglé ce qu’elle attendait.
+Son **Activité** indique qui l’a redémarrée et sur quoi.
 
 ## La carte d’une tâche {#a-tasks-card}
 

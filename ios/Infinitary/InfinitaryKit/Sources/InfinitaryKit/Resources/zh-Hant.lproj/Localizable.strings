@@ -5989,6 +5989,10 @@
 "starAskButton" = "在 GitHub 上點星";
 "starAskLabel" = "開源";
 "starAskWords" = "Infinitary 是開源的。如果你覺得它有用，在 GitHub 上點一顆星能幫助更多人發現它。";
+"taskBacklogCrewStopped" = "它的船員停止了這個任務並移到待辦清單：%2$@。它在等待：%1$@。工作會保留。";
+"taskBacklogReviewStopped" = "它的審查 %1$@ 停止了這個任務並移到待辦清單：%3$@。它在等待：%2$@。工作會保留。";
+"taskBacklogStartedOnReason" = "你的大副從待辦清單重新開始了這個任務：%1$@。它的船員會在同一段對話中繼續。";
+"taskBacklogStartedOnWords" = "你的大副依照你的話從待辦清單重新開始了這個任務：「%1$@」。它的船員會在同一段對話中繼續。";
 "taskBrowserDriverCaptain" = "你正在操作";
 "taskBrowserDriverCrewmate" = "船員正在操作";
 "taskBrowserDriverNobody" = "沒有人在操作";
@@ -6036,6 +6040,8 @@
 "taskLeftoversEvidence" = "證據資料夾，%1$@";
 "taskMoveCrashHeld" = "應用程式在它的回合中意外停止了兩次，所以由你的大副決定如何繼續。";
 "taskMoveWithFirstmate" = "它在你的大副手上。";
+"taskNextMoveCrewStopped" = "它的船員在 %1$@ 前停止了它並移到待辦清單：%3$@。它在等待：%2$@。在它開始之前，不會有任何內容回到審查。";
+"taskNextMoveReviewStopped" = "它的審查 %2$@ 在 %1$@ 前停止了它並移到待辦清單：%4$@。它在等待：%3$@。在它開始之前，不會有任何內容回到審查。";
 "taskNoteReworkHeld" = "在新版本的檢查結束前，暫不把合併卡片「%1$@」交給你。";
 "taskNoteSameFiles" = "%1$@ 與 %2$@ 檔案相同，因此那裡的審查和證明也涵蓋它。";
 "taskOverrideDirectionGone" = "你的指引 d:%1$@ 已不再有效，它在這項任務上不再越過%2$@的暫緩。";
@@ -6070,6 +6076,8 @@
 "taskStatusComputerRestarting" = "%1$@ 正在重新啟動";
 "taskStatusComputerUpdating" = "%1$@ 正在更新";
 "taskStatusFirstmateOnStart" = "按下開始後由你的大副處理";
+"taskStatusStoppedByCrewmate" = "由它的船員停止 · %1$@";
+"taskStatusStoppedByReview" = "由它的審查 %1$@ 停止 · %2$@";
 "taskStatusWithFirstmate" = "由大副處理";
 "taskTabActivity" = "動態";
 "taskTabCards" = "卡片";

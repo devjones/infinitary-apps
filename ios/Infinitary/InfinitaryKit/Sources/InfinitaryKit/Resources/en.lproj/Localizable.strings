@@ -5989,6 +5989,10 @@
 "starAskButton" = "Star on GitHub";
 "starAskLabel" = "Open source";
 "starAskWords" = "Infinitary is open source. If you find it useful, a star on GitHub helps more people discover it.";
+"taskBacklogCrewStopped" = "Its crewmate stopped this task and moved it to the backlog: %2$@. It waits until %1$@. Its work is kept.";
+"taskBacklogReviewStopped" = "Its review %1$@ stopped this task and moved it to the backlog: %3$@. It waits until %2$@. Its work is kept.";
+"taskBacklogStartedOnReason" = "Your first mate started this task again from the backlog: %1$@. Its crewmate carries on in the same conversation.";
+"taskBacklogStartedOnWords" = "Your first mate started this task again from the backlog on your words: “%1$@”. Its crewmate carries on in the same conversation.";
 "taskBrowserDriverCaptain" = "you have control";
 "taskBrowserDriverCrewmate" = "the crewmate is driving";
 "taskBrowserDriverNobody" = "nobody is driving";
@@ -6036,6 +6040,8 @@
 "taskLeftoversEvidence" = "the evidence folder, %1$@";
 "taskMoveCrashHeld" = "The app stopped unexpectedly twice during its turn, so your first mate chooses how it goes on.";
 "taskMoveWithFirstmate" = "It is with your first mate.";
+"taskNextMoveCrewStopped" = "Its crewmate stopped it %1$@ ago and moved it to the backlog: %3$@. It waits until %2$@, and nothing returns to review until it starts.";
+"taskNextMoveReviewStopped" = "Its review %2$@ stopped it %1$@ ago and moved it to the backlog: %4$@. It waits until %3$@, and nothing returns to review until it starts.";
 "taskNoteReworkHeld" = "Kept the merge card “%1$@” from you until its new version's checks end.";
 "taskNoteSameFiles" = "%1$@ has the same files as %2$@, so the review and proof there cover it.";
 "taskOverrideDirectionGone" = "Your direction d:%1$@ no longer stands, so it stops passing %2$@ on this task.";
@@ -6070,6 +6076,8 @@
 "taskStatusComputerRestarting" = "%1$@ is restarting";
 "taskStatusComputerUpdating" = "%1$@ is updating";
 "taskStatusFirstmateOnStart" = "Your first mate does it when you press Start";
+"taskStatusStoppedByCrewmate" = "Stopped by its crewmate · %1$@";
+"taskStatusStoppedByReview" = "Stopped by its review %1$@ · %2$@";
 "taskStatusWithFirstmate" = "With your first mate";
 "taskTabActivity" = "Activity";
 "taskTabCards" = "Cards";

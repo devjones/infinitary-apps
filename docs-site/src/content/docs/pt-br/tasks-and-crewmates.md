@@ -7,7 +7,7 @@ source:
   "#the-mark-beside-each-task":
     "031faab8fbe2762e"
   "#the-task-board":
-    "dcf26d19e2edd05a"
+    "3e251e34b174a872"
   "#a-tasks-card":
     "997a51cc0eb237c2"
   "#a-task-split-into-parts":
@@ -112,6 +112,11 @@ Para mover uma tarefa, arraste o bloco dela para outra coluna ou use o menu ⋯ 
 
 Um movimento que iniciaria ou abandonaria um trabalho pergunta uma vez antes.
 O quadro nunca mescla nada: uma mesclagem só acontece no cartão de mesclagem da tarefa.
+
+Um tripulante pode parar a própria tarefa quando as instruções do projeto, uma verificação ou as suas palavras dizem para pausar antes que a revisão continue.
+A tarefa volta para o Backlog, e o status dela diz quem a parou e por quê.
+Nada volta para revisão até você pressionar **Iniciar**, ou seu imediato iniciá-la com base nas suas palavras ou quando o que ela aguardava se resolver.
+A **Atividade** dela diz quem a iniciou de novo e com base em quê.
 
 ## O cartão da tarefa {#a-tasks-card}
 

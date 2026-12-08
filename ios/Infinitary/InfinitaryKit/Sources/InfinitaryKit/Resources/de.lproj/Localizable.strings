@@ -5989,6 +5989,10 @@
 "starAskButton" = "Auf GitHub mit einem Stern markieren";
 "starAskLabel" = "Open Source";
 "starAskWords" = "Infinitary ist Open Source. Wenn du es nützlich findest, hilft ein Stern auf GitHub mehr Menschen, es zu entdecken.";
+"taskBacklogCrewStopped" = "Ihr Crewmitglied hat diese Aufgabe gestoppt und ins Backlog verschoben: %2$@. Sie wartet auf: %1$@. Ihre Arbeit bleibt erhalten.";
+"taskBacklogReviewStopped" = "Ihr Review %1$@ hat diese Aufgabe gestoppt und ins Backlog verschoben: %3$@. Sie wartet auf: %2$@. Ihre Arbeit bleibt erhalten.";
+"taskBacklogStartedOnReason" = "Dein erster Offizier hat diese Aufgabe wieder aus dem Backlog gestartet: %1$@. Ihr Crewmitglied macht im selben Gespräch weiter.";
+"taskBacklogStartedOnWords" = "Dein erster Offizier hat diese Aufgabe auf deine Worte hin wieder aus dem Backlog gestartet: „%1$@“. Ihr Crewmitglied macht im selben Gespräch weiter.";
 "taskBrowserDriverCaptain" = "du hast die Steuerung";
 "taskBrowserDriverCrewmate" = "das Crewmitglied steuert";
 "taskBrowserDriverNobody" = "niemand steuert";
@@ -6036,6 +6040,8 @@
 "taskLeftoversEvidence" = "der Belegordner, %1$@";
 "taskMoveCrashHeld" = "Die App wurde während ihres Zugs zweimal unerwartet beendet, deshalb entscheidet dein erster Offizier, wie es weitergeht.";
 "taskMoveWithFirstmate" = "Sie liegt bei deinem ersten Offizier.";
+"taskNextMoveCrewStopped" = "Ihr Crewmitglied hat sie vor %1$@ gestoppt und ins Backlog verschoben: %3$@. Sie wartet auf: %2$@, und nichts geht zurück ins Review, bis sie startet.";
+"taskNextMoveReviewStopped" = "Ihr Review %2$@ hat sie vor %1$@ gestoppt und ins Backlog verschoben: %4$@. Sie wartet auf: %3$@, und nichts geht zurück ins Review, bis sie startet.";
 "taskNoteReworkHeld" = "Die Karte zum Zusammenführen „%1$@“ zurückgehalten, bis die Überprüfungen ihrer neuen Version fertig sind.";
 "taskNoteSameFiles" = "%1$@ hat dieselben Dateien wie %2$@, daher gelten das Review und der Nachweis dort auch hierfür.";
 "taskOverrideDirectionGone" = "Deine Vorgabe d:%1$@ gilt nicht mehr, daher halten diese Punkte die Aufgabe wieder zurück: %2$@.";
@@ -6070,6 +6076,8 @@
 "taskStatusComputerRestarting" = "%1$@ wird neu gestartet";
 "taskStatusComputerUpdating" = "%1$@ wird aktualisiert";
 "taskStatusFirstmateOnStart" = "Dein erster Offizier erledigt sie, wenn du auf Starten drückst";
+"taskStatusStoppedByCrewmate" = "Von ihrem Crewmitglied gestoppt · %1$@";
+"taskStatusStoppedByReview" = "Von ihrem Review %1$@ gestoppt · %2$@";
 "taskStatusWithFirstmate" = "Bei deinem ersten Offizier";
 "taskTabActivity" = "Aktivität";
 "taskTabCards" = "Karten";

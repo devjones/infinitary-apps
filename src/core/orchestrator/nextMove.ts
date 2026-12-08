@@ -1,6 +1,8 @@
 import { type Card, cardWord } from "@shared/cards";
+import * as m from "@shared/i18n/messages.generated";
 import { formatDurationShort } from "@shared/quotaSignals";
 import { assignedToFirstmate } from "@shared/routingPolicy";
+import type { CrewStop } from "@shared/tasks";
 import { FIRSTMATE_RECIPIENT } from "../storage/inboxStore";
 import type { TaskRecord } from "../storage/taskRecords";
 import { TaskService } from "../tasks/taskService";
@@ -60,6 +62,8 @@ type Standing = {
   stands: "on-request" | "backlog" | "filing";
   begun: NextMoveBegun;
   since: number;
+  /** The stop its crew declared, when that moved it to the backlog (#357). */
+  stop?: CrewStop;
 };
 
 /**
@@ -177,7 +181,8 @@ export class NextMove {
       ...questionsNaming(record.id, tasks).map((asking) => asking.closedAt ?? 0),
     );
     const stands = !open ? "backlog" : begun ? "on-request" : "filing";
-    return { record, stands, begun: found.begun, since };
+    const stop = open ? undefined : tasks.starts.crewStopOf(record);
+    return { record, stands, begun: found.begun, since, ...(stop ? { stop } : {}) };
   }
 
   /**
@@ -448,6 +453,7 @@ export class NextMove {
           stands: found.stands,
           begun: found.begun,
           standingMs: now - since,
+          ...(found.stop ? { stop: found.stop } : {}),
         },
         once,
       };
@@ -516,8 +522,18 @@ export class NextMove {
           : found.begun.why === "waited-on" && found.begun.via
             ? `Started work waits on ${escapeCardText(found.begun.via.title)}, which it is a part of: ${escapeCardText(found.begun.task.title)}.`
             : `Started work waits on it: ${escapeCardText(found.begun.task.title)}.`;
-    const stands =
-      found.stands === "backlog"
+    const stop = found.stop;
+    const ago = formatDurationShort(now - found.since);
+    const stopped = stop && {
+      ago,
+      why: escapeCardText(stop.why),
+      until: escapeCardText(stop.until),
+    };
+    const stands = stopped
+      ? stop?.by === "review"
+        ? m.taskNextMoveReviewStopped({ review: stop.review ?? "", ...stopped })
+        : m.taskNextMoveCrewStopped(stopped)
+      : found.stands === "backlog"
         ? `It went back to the backlog ${formatDurationShort(now - found.since)} ago, and nothing will start it again.`
         : `It has waited ${formatDurationShort(now - found.since)} for a start nobody has given, and nothing will start it.`;
     const card: Card = {

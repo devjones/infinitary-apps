@@ -11,6 +11,7 @@
 
 import { formatDurationShort } from "@shared/quotaSignals";
 import type { WorkWait } from "@shared/recovery";
+import type { CrewStop } from "@shared/tasks";
 import { type AppToolWordsMode, appTool } from "../axi/appToolWords";
 import { type HoldRefusal, type HoldWay, renderHold } from "./holds";
 import {
@@ -137,6 +138,8 @@ export type IdleFacts =
        */
       begun: NextMoveBegun;
       standingMs: number;
+      /** The stop its crew declared, when that is what moved it to the backlog (#357). */
+      stop?: CrewStop;
     }
   | {
       /** Rung 2 (and its repeat) on a task a captain gate holds with no card up. */
@@ -266,6 +269,17 @@ export type NextMoveBegun =
   | { why: "waited-on"; task: NamedTask; via?: NamedTask }
   | { why: "started" }
   | { why: "filed"; task: NamedTask };
+
+/**
+ * A change its crew stopped (#357): the first mate starts it only on the
+ * captain's words or on the reason that cleared, and the host keeps every
+ * review handoff until that start.
+ */
+function crewStopWake(facts: { key: string; task: WakeTask; standingMs: number }, stop: CrewStop) {
+  // i18n-exempt: served to the first mate's model, never shown to a person
+  const who = stop.by === "review" ? `its review ${stop.review ?? ""}` : "its crewmate";
+  return `[fm-op] task ${facts.key} "${facts.task.title}" was stopped by ${who} ${formatDurationShort(facts.standingMs)} ago and waits in the backlog: ${stop.why}. It waits until ${stop.until}. While it waits nothing returns to review and no review handoff reaches it. Start it with update_task start_now only on the captain's words to start it (from naming where they are, or this turn's) or once what it waits for has cleared (reason naming what cleared); otherwise put the stop to the captain on a card naming it in task_id, or drop it with update_task drop and a reason if it is no longer needed. You are told this once: if it still stands after this turn, the app shows the captain one card about it.`;
+}
 
 function begunWords(begun: Exclude<NextMoveBegun, { why: "filed" }>): string {
   if (begun.why === "started") return "it started before";
@@ -410,6 +424,7 @@ export const IDLE_WORDS: KindWords<IdleFacts> = {
   "backlog-news": (facts) =>
     `[fm-op] task ${facts.task.id} "${facts.task.title}" has waited in the backlog for ${formatDurationShort(facts.waitedMs)}, and news from the app reached it there; its crewmate hears it only once it starts again. If the news means it can move, start it with update_task start_now; otherwise leave it parked. You are told this once per stay in the backlog. The news: ${facts.news}`,
   "next-move": (facts) => {
+    if (facts.stop) return crewStopWake(facts, facts.stop);
     if (facts.begun.why === "filed") {
       const origin = `${facts.begun.task.key} "${facts.begun.task.title}"`;
       return `[fm-op] task ${facts.key} "${facts.task.title}", a crewmate's filing from ${origin}, has waited on request for ${formatDurationShort(facts.standingMs)} with no verdict, no start, no drop and no stop from the captain, so nobody has judged it. Give it one of four outcomes: start it now with update_task start_now; queue it behind its wait with update_task start_policy when-ready and blocked_by naming the work it waits on; leave it for the captain's Start with update_task verdict and priority, saying why it waits for their Start and what waiting costs; or drop it with update_task drop and a reason, with replaced_by naming the task that covers it when one does. If the captain asked for it to wait, record that with update_task captain_stop true. You are told this once.`;

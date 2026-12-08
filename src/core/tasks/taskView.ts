@@ -5,7 +5,13 @@ import { captainActionResult } from "@shared/requiredActions";
 import { assignedToFirstmate } from "@shared/routingPolicy";
 import type { ProjectTagView } from "@shared/tags";
 import { cardMerges, taskMovesOf } from "@shared/taskMoves";
-import { BOARD_RECENT_MS, type ProjectView, type TaskPlace, type TaskView } from "@shared/tasks";
+import {
+  BOARD_RECENT_MS,
+  type CrewStop,
+  type ProjectView,
+  type TaskPlace,
+  type TaskView,
+} from "@shared/tasks";
 import { goesIntoOwnBranch } from "@shared/workingBranch";
 import type { WorkPosture } from "@shared/workPosture";
 import { reviewCoversHead, reviewSameFilesAt } from "../orchestrator/reviewCarry";
@@ -400,7 +406,10 @@ export function viewOf(
     ...(captainWait ? { captainWait } : {}),
     ...startMarksOf(record, startAttempt),
     ...(record.status === "active" && record.backlogSince != null
-      ? { backlogSince: record.backlogSince }
+      ? {
+          backlogSince: record.backlogSince,
+          ...backlogStopOf(options.tasks.starts.crewStopOf(record)),
+        }
       : {}),
     ...(record.pinnedAt != null ? { pinnedAt: record.pinnedAt } : {}),
     ...tagsOf(options.tasks.tagsOf(record.id)),
@@ -583,6 +592,10 @@ function push(map: Map<string, TaskRecord[]>, key: string, value: TaskRecord): v
   const list = map.get(key);
   if (list) list.push(value);
   else map.set(key, [value]);
+}
+
+function backlogStopOf(stop: CrewStop | undefined): { backlogStop?: CrewStop } {
+  return stop ? { backlogStop: stop } : {};
 }
 
 function startMarksOf(

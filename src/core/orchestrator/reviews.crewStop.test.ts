@@ -1,0 +1,236 @@
+import { execFileSync } from "node:child_process";
+import { describe, expect, it, vi } from "vitest";
+import {
+  fakeCrewmate,
+  fakeCrewTimersEachTest,
+  intentOf,
+  reportTurn,
+  setup,
+  tick,
+  typedReview,
+} from "../../../tests/helpers/crewHarness";
+import { gitRepo } from "../../../tests/helpers/crewHarnessGit";
+import { SUPERVISOR_STEER } from "./crewRuntime";
+import { REVIEW_HANDOFF_NEXT } from "./reportWakes";
+
+// This file chains real git and is not about the utility-QoS clamp, so what
+// the product spawns runs at this run's own priority (tests/helpers/unclampedQos.ts).
+vi.mock("../utilityQos", async (importOriginal) =>
+  (await import("../../../tests/helpers/unclampedQos")).unclampedQos(importOriginal),
+);
+
+fakeCrewTimersEachTest();
+
+// The outside request #357: a change went round review and repair again
+// after its project's instructions said to pause, and its author asked for
+// a stop with a visible reason and a record of who resumed it. INF-10347's
+// approved plan, part crew-stop: a crewmate's or a reviewer's report may
+// declare a stop, and the change then waits in the backlog until a
+// recorded start.
+const F1 = {
+  id: "F1",
+  severity: "warning" as const,
+  file: "src/core/orchestrator/batchRepair.ts",
+  line: 214,
+  text: "The held batch's coordination with the other repair belongs to the first mate, not this change.",
+  action: "auto-fix" as const,
+};
+const STOP = {
+  why: "CONTRIBUTING.md says a change to the release workflow waits for a maintainer before another review round",
+  until: "a maintainer replies on the release workflow change",
+};
+
+type Event = "call" | "builderStop" | "reverdict" | "reviewerStop" | "start";
+
+/** A Careful builder whose open review returned F1 at its committed head. */
+async function reviewedBuilder() {
+  const repo = gitRepo();
+  const builder = fakeCrewmate();
+  const reviewer = fakeCrewmate();
+  const env = setup(builder, {
+    routedModel: { provider: "openai-codex", id: "gpt-5.5" },
+    crewmates: [reviewer],
+  });
+  const { supervisor, tasks, repos, workspace, specs } = env;
+  const { repo: view } = await repos.setup({ kind: "adopt", path: repo.dir, name: repo.name });
+  repos.configure(view.id, { delivery: "direct-pr" });
+  const { taskId } = await supervisor.intake.commission({
+    title: "Keep a held batch's fixes in one repair set",
+    intent: intentOf("Repair the held batch"),
+    repoId: view.id,
+    shape: { rigor_ask: "reviewed" },
+  });
+  await tick();
+  await reportTurn(builder, taskId, "The repair set is committed.");
+  const head = execFileSync("git", ["-C", repo.dir, "rev-parse", "HEAD"], {
+    encoding: "utf8",
+  }).trim();
+  vi.mocked(workspace.branchHead).mockResolvedValue(head);
+  const { taskId: reviewId } = await supervisor.intake.commission({
+    title: "Review",
+    intent: intentOf("Repair the held batch"),
+    shape: { review_of: taskId },
+  });
+  await tick();
+  const handoffs = (crew: ReturnType<typeof fakeCrewmate>, stage: string) =>
+    [...crew.promptCalls, ...vi.mocked(crew.steer).mock.calls.map(([text]) => text)].filter(
+      (text) => text.startsWith("Host handoff from") && text.includes(stage),
+    );
+  const fixes = () => handoffs(builder, "Auto-fix findings");
+  let inTurn = false;
+  const verdict = async (text: string, stop?: typeof STOP) => {
+    const delivered = fixes().length;
+    await specs[1]?.onReport?.(text, undefined, {
+      validation: typedReview(tasks, reviewId, { code: "findings", findings: [F1] }),
+      ...(stop ? { stop } : {}),
+    });
+    await reportTurn(reviewer, reviewId, text);
+    await tick();
+    // A fix handoff the builder hears starts its turn.
+    if (fixes().length > delivered) inTurn = true;
+  };
+  await verdict("F1 needs a hand-over.");
+  /** A builder turn on the first mate's words, which reach it in the backlog too. */
+  const builderTurn = async () => {
+    if (inTurn) return;
+    const turns = builder.promptCalls.length;
+    await supervisor.steer.steerCrewmate(taskId, "Say where F1 stands.");
+    await vi.waitFor(() => expect(builder.promptCalls).toHaveLength(turns + 1));
+    inTurn = true;
+  };
+  const builderReports = async (text: string, stop?: typeof STOP) => {
+    await builderTurn();
+    await specs[0]?.onReport?.(text, undefined, stop ? { stop } : undefined);
+    await reportTurn(builder, taskId, text);
+    inTurn = false;
+    await tick();
+  };
+  return {
+    ...env,
+    repo,
+    taskId,
+    reviewId,
+    builder,
+    reviewer,
+    inBacklog: () => tasks.get(taskId)?.backlogSince != null,
+    rereads: () => handoffs(reviewer, REVIEW_HANDOFF_NEXT.reread),
+    fixes,
+    builderTurn,
+    builderReports,
+    verdict,
+    /** The captain's Start, the recorded start; the builder hears what waited in a turn. */
+    start: async () => {
+      const turns = builder.promptCalls.length;
+      await supervisor.starts.startQueuedNow(taskId, { audience: "captain" });
+      await vi.waitFor(() => expect(builder.promptCalls.length).toBeGreaterThan(turns));
+      inTurn = true;
+    },
+  };
+}
+
+describe("a stop the crew declared holds the review relay (#357)", () => {
+  // The builder stops in a turn of its own: the host's handoffs that arrive
+  // while that turn still runs wait on its lane with the rest.
+  it("keeps a host handoff that arrives during the stopping turn", async () => {
+    const env = await reviewedBuilder();
+    try {
+      await env.specs[0]?.onReport?.("Stopping for the maintainer.", undefined, { stop: STOP });
+      expect(env.inBacklog()).toBe(true);
+      const steers = vi.mocked(env.builder.steer).mock.calls.length;
+      const delivery = await env.supervisor.steer.steerInternal(
+        env.taskId,
+        "Host handoff from the review: a check finished.",
+        SUPERVISOR_STEER,
+      );
+      expect(delivery).toBe("recorded-held");
+      expect(vi.mocked(env.builder.steer).mock.calls).toHaveLength(steers);
+    } finally {
+      env.repo.dispose();
+    }
+  });
+
+  // The stop's who and why are on the task's line, and a reviewer's stop
+  // names the review on the change it reads.
+  it("records who stopped the change and why, and a reviewer's stop moves the change it reads", async () => {
+    const env = await reviewedBuilder();
+    try {
+      await env.builderReports("F1 is answered; nothing to commit.");
+      expect(env.rereads()).toHaveLength(1);
+      await env.verdict("The release workflow waits for a maintainer.", STOP);
+      expect(env.inBacklog()).toBe(true);
+      const review = env.tasks.get(env.reviewId);
+      const builder = env.tasks.get(env.taskId);
+      expect(builder && env.tasks.starts.crewStopOf(builder)).toEqual({
+        by: "review",
+        review: review?.key || env.reviewId,
+        ...STOP,
+      });
+      expect(env.tasks.get(env.reviewId)?.backlogSince ?? null).toBeNull();
+    } finally {
+      env.repo.dispose();
+    }
+  });
+
+  // Rule: while a stopped change waits in the backlog, the app returns none
+  // of its versions to review and delivers no review handoff to it until a
+  // recorded start. Bounded: every sequence of up to four events over a
+  // builder report, the builder's stop, the reviewer's findings verdict, the
+  // reviewer's verdict that also stops, and the captain's Start, each from a
+  // fresh review at an unchanged version. A verdict needs the reviewer
+  // reading a returned report; a Start needs the change in the backlog.
+  const EVENTS: Event[] = ["call", "builderStop", "reverdict", "reviewerStop", "start"];
+  type Model = { backlog: boolean; reading: boolean; spent: boolean };
+  const step = (model: Model, event: Event): Model | undefined => {
+    if (event === "start") return model.backlog ? { ...model, backlog: false } : undefined;
+    if (event === "reverdict" || event === "reviewerStop") {
+      if (!model.reading) return undefined;
+      return { backlog: model.backlog || event === "reviewerStop", reading: false, spent: false };
+    }
+    // A report: the stop applies before the turn's end returns anything.
+    const backlog = model.backlog || event === "builderStop";
+    const returned = !backlog && !model.spent;
+    return { backlog, reading: model.reading || returned, spent: model.spent || returned };
+  };
+  const sequences = (length: number): Event[][] =>
+    length === 0
+      ? [[]]
+      : sequences(length - 1).flatMap((rest) => EVENTS.map((event) => [...rest, event]));
+  const valid = (sequence: Event[]) => {
+    let model: Model | undefined = { backlog: false, reading: false, spent: false };
+    for (const event of sequence) {
+      model = model && step(model, event);
+      if (!model) return false;
+    }
+    // Only sequences where a stop happens test the rule.
+    return sequence.some((event) => event === "builderStop" || event === "reviewerStop");
+  };
+  const cases = [1, 2, 3, 4].flatMap((length) => sequences(length)).filter(valid);
+
+  it(`returns nothing to review and hands nothing to the change while it waits (${cases.length} sequences)`, async () => {
+    for (const sequence of cases) {
+      const env = await reviewedBuilder();
+      try {
+        let model: Model = { backlog: false, reading: false, spent: false };
+        for (const [index, event] of sequence.entries()) {
+          const label = `${sequence.join(",")} @${index}`;
+          const rereads = env.rereads().length;
+          const fixes = env.fixes().length;
+          if (event === "call") await env.builderReports(`call ${index}: no new commit for F1.`);
+          if (event === "builderStop")
+            await env.builderReports(`stop ${index}: the maintainer decides first.`, STOP);
+          if (event === "reverdict") await env.verdict(`F1 still stands ${index}.`);
+          if (event === "reviewerStop") await env.verdict(`stop ${index}: maintainer first.`, STOP);
+          if (event === "start") await env.start();
+          model = step(model, event) as Model;
+          expect(env.inBacklog(), label).toBe(model.backlog);
+          if (model.backlog) {
+            expect(env.rereads(), label).toHaveLength(rereads);
+            expect(env.fixes(), label).toHaveLength(fixes);
+          }
+        }
+      } finally {
+        env.repo.dispose();
+      }
+    }
+  }, 70_000);
+});
