@@ -319,8 +319,7 @@ test("a computer that answers at none of the addresses it would give your device
   const ready = pro.page.locator(`[data-home-move="${joined.grant.deviceId}"]`);
   const moveNow = ready.getByRole("button", { name: m.settingsDevicesMoveNow() });
   const openReady = async () => {
-    const ask = await rowAction(pro.page, joined.grant.deviceId, "home-move");
-    await pressKey(ask, "Enter");
+    await pressKey(abilitySwitch(pro.page, joined.grant.deviceId, "runs"), "Space");
     await expect(ready).toBeVisible();
   };
 
