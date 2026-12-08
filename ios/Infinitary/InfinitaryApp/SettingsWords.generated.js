@@ -19063,7 +19063,7 @@ ${events}` : prompt;
      */
     merged: literal(true).optional()
   });
-  const batchRecordSchema = object({
+  const batchRecordShape = object({
     line: array(batchChangeSchema),
     open: openBatchSchema.optional(),
     receipts: array(batchReceiptSchema),
@@ -19122,6 +19122,7 @@ ${events}` : prompt;
      */
     practiced: array(string()).optional()
   });
+  const batchRecordSchema = batchRecordShape;
   discriminatedUnion("action", [
     object({ action: literal("try-again"), head: string().min(1) }),
     object({
