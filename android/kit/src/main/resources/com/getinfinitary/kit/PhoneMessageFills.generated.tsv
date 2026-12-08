@@ -6023,6 +6023,8 @@ settleFollowupDeferred
 settleFollowupDeferredSentence		
 settleFollowupFilingVerdict	verdict	
 settleIntoBranch	branch	
+settleLinesGenerated	lines	
+settleLinesGeneratedRest	lines	
 settleMerging		
 settleMergingAfterTurn		
 settleMergingChange	change	
