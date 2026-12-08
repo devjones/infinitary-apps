@@ -296,7 +296,10 @@ export async function followTrial(
       if (written) {
         const taken = { ...trial, head: written, generated: written, pushed: options.now() };
         const { failed: _failed, passed: _passed, ...run } = taken;
-        return owner.save(repo.id, setTrial(record, repair, run));
+        return owner.save(repo.id, {
+          ...setTrial(record, repair, run),
+          regenerated: options.now(),
+        });
       }
     }
     return drop(pushed);
@@ -410,7 +413,7 @@ export function approvedFixInLine(
   if (record.line.some((entry) => entry.taskId === trial.task && entry.head === trial.version))
     return record;
   if (options.approved(trial.task, trial.version, repo) !== true) return record;
-  const { commit: _commit, fix: _fix, ...change } = fix;
+  const { commit: _commit, fix: _fix, generatedKept: _kept, ...change } = fix;
   return { ...record, line: [...record.line, { ...change, at: options.now() }] };
 }
 
@@ -423,7 +426,7 @@ export function mergedAtTrial(record: BatchRecord, merged: string): BatchRecord 
   const trial = repairTrialOf(record);
   const fix = trial?.members.at(-1);
   if (!trial || !fix || trial.head !== merged) return undefined;
-  const { commit: _commit, fix: _fix, ...change } = fix;
+  const { commit: _commit, fix: _fix, generatedKept: _kept, ...change } = fix;
   return promoted(
     record,
     record.line.find((entry) => entry.taskId === trial.task && entry.head === trial.version) ??

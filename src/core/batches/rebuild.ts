@@ -201,6 +201,7 @@ export class BatchRebuilds {
           head: change.head,
           batch: open.head,
           onBatch: change.onBatch.head,
+          ...(record.regenerated !== undefined ? { regenerates: true } : {}),
         });
         tried.add(key);
         if (clashes && this.host.stillAt(repo))
@@ -228,6 +229,7 @@ export class BatchRebuilds {
         head: change.head,
         batch: open.head,
         ...(merged ? { merged } : {}),
+        ...(record.regenerated !== undefined ? { regenerates: true } : {}),
       });
       // One that cannot be read at this version, as a moved branch, is tried again only once
       // the batch's version or the change's version moves.
