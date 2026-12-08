@@ -1501,6 +1501,7 @@ export function captainAxi(
     description: DESCRIPTION,
     version,
     commands: commands(cwd),
+    bare: "your open cards, your tasks by lane, your crew and your plan allowance",
     home,
     connect,
   };

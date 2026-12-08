@@ -246,6 +246,7 @@ export function secretsAxi(
     description:
       "Request approved program operations using secret references, ask the captain to keep a secret, or bring secrets from another tool. Task names are context, not secret authority. No value-returning command.",
     commands: COMMANDS,
+    bare: "the secrets the captain added, as the list command does",
     home: (connection) => call(connection, "list", "secrets.list", {}),
   };
 }

@@ -54,6 +54,7 @@ export function loadAxi(
     version,
     connect,
     // i18n-exempt: command help served to a model in English
+    bare: "this task's declared runs with each run's id, command and folder",
     home: async (connection) =>
       `${output(await connection.call("load", "load.read", {}))}${encode({ help: [`Use ${LOAD_COMMAND} run --processors <number> --memory-mib <number> -- <program> [arguments]`, "The caller declares the whole run's needs, including processes it starts outside its tree.", `Use ${LOAD_COMMAND} cancel <id> to stop one of this task's runs, waiting or running; never stop a run by its command text or a process number.`] })}\n`,
     commands: {

@@ -212,6 +212,7 @@ export function integrationsAxi(
     description: DESCRIPTION,
     version,
     commands: COMMANDS,
+    bare: "each integration with who it is signed in as and its actions",
     home,
     connect,
   };

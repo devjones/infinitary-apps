@@ -872,6 +872,7 @@ export function appToolAxi(
     commands,
     helpNotes: APP_TOOL_FLAG_FORMS,
     fullHelp: true,
+    bare: "its commands for this task and, where the app keeps one, this task's state for it",
     home: async (connection) => {
       const reply = await connection.call(def.command, "app.home", { command: def.command });
       return renderAppToolReply(def.command, def.command, reply, homeHelp);

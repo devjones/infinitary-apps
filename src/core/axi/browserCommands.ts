@@ -617,6 +617,7 @@ export function browserAxi(
     description: DESCRIPTION,
     version,
     commands: browserCommands(),
+    bare: "the page as it is now, with its refs",
     home,
     connect,
   };

@@ -154,6 +154,7 @@ export function filesAxi(
     description: DESCRIPTION,
     version,
     commands: COMMANDS,
+    bare: "the captain's computers by name",
     home,
     connect,
   };
