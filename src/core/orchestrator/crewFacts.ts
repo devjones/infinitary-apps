@@ -162,9 +162,10 @@ export class CrewFacts {
     // A row past the newest a send let through (`admit`) is not due to this delivery. A change its
     // crew stopped hears no review handoff until a recorded start, whatever a send let through (#357).
     const stopped = this.crewStopped(taskId);
+    const stopHeld = (row: InboxRow) => stopped && reviewHandoff(row.facts);
     const pending = this.core.options.inbox
       .pending(taskId, now, { maxAttempts: INBOX_ATTEMPT_MAX })
-      .filter((row) => row.id <= through && !(stopped && reviewHandoff(row.facts)));
+      .filter((row) => row.id <= through && !stopHeld(row));
     // A captain's guidance mark is read in the order of its marks, which a declaration clears
     // through: marked rows wait behind a lower mark the conversation has not taken, so the
     // crewmate never declares a newer mark first and leaves an older one unread. A row the first
@@ -179,9 +180,12 @@ export class CrewFacts {
     // its link takes - as a prefix of that order, so what is left stays due behind what it follows.
     const marked = this.unreadMarks(taskId);
     const listed = new Set(pending.map((row) => row.id));
+    // A marked row the stop holds stays in `marked`, so the marks after it wait behind it.
     const rows = [
       ...pending,
-      ...marked.filter((row) => !listed.has(row.id) && row.id <= through && dueNow(row, now)),
+      ...marked.filter(
+        (row) => !listed.has(row.id) && row.id <= through && dueNow(row, now) && !stopHeld(row),
+      ),
     ];
     const due = new Set(rows.map((row) => row.id));
     const setAside = this.strandedRows(taskId);

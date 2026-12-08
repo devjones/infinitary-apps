@@ -629,19 +629,22 @@ export function guidanceOf(
       ...(facts.leads !== undefined ? { leads: facts.leads } : {}),
       ...(facts.refused !== undefined ? { refused: facts.refused } : {}),
     };
-  if (
-    (facts?.kind === "attachments-kept" ||
-      facts?.kind === "attachments-dropped" ||
-      facts?.kind === "response-request" ||
-      facts?.kind === "responses-cancelled") &&
-    typeof facts.guidance !== "string"
-  )
-    return guidanceOf(facts.guidance);
-  return undefined;
+  const inner = wrappedOf(facts);
+  return inner ? guidanceOf(inner) : undefined;
 }
 
-/** A lane row's own kind beneath the wrappers a send puts on it (`guidanceOf` reads the same). */
+/** A lane row's own kind beneath the wrappers a send puts on it. */
 export function innerKindOf(facts: WakeFacts | undefined): WakeFacts["kind"] | undefined {
+  const inner = wrappedOf(facts);
+  return inner ? innerKindOf(inner) : facts?.kind;
+}
+
+/**
+ * The message one wrapper a send puts on a lane row carries - its guidance mark, its pictures, a
+ * tracked answer's request or cancellation - if it carries one; `guidanceOf` and `innerKindOf`
+ * both unwrap through it, so a crew stop's hold (#357) and the mark order read the same rows.
+ */
+function wrappedOf(facts: WakeFacts | undefined): WakeFacts | undefined {
   if (
     (facts?.kind === "kept-merge-guidance" ||
       facts?.kind === "attachments-kept" ||
@@ -650,8 +653,8 @@ export function innerKindOf(facts: WakeFacts | undefined): WakeFacts["kind"] | u
       facts?.kind === "responses-cancelled") &&
     typeof facts.guidance !== "string"
   )
-    return innerKindOf(facts.guidance);
-  return facts?.kind;
+    return facts.guidance;
+  return undefined;
 }
 
 /**

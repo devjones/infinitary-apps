@@ -12,6 +12,8 @@ import {
 } from "../../../tests/helpers/crewHarness";
 import { gitRepo } from "../../../tests/helpers/crewHarnessGit";
 import { pngImage } from "../../../tests/helpers/images";
+import { standingApproval } from "../../../tests/helpers/settleHarness";
+import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import { SUPERVISOR_STEER } from "./crewRuntime";
 import { REVIEW_HANDOFF_NEXT, REVIEW_NEW_HEAD_NEXT } from "./reportWakes";
 
@@ -214,6 +216,48 @@ describe("a stop the crew declared holds the review relay (#357)", () => {
         expect(env.choices().join("\n")).toContain('The captain chose "Split the batch"'),
       );
       expect(env.choices().join("\n")).toContain('The captain chose "Keep the batch together"');
+    } finally {
+      env.repo.dispose();
+    }
+  });
+
+  // Under a kept merge approval the captain's choice carries a guidance mark: the marked row stays
+  // held through a turn on the first mate's words, and reaches the builder at the start.
+  it("holds the captain's marked choice past the first mate's message until the start", async () => {
+    const env = await reviewedBuilder(fakeQueuedSteerCrewmate());
+    try {
+      await env.builderReports("F1 is answered; nothing to commit.");
+      await env.builderReports("The maintainer decides first.", STOP);
+      const review = env.tasks.get(env.reviewId);
+      const head = review?.delivery?.headSha ?? "the reviewed version";
+      seedDelivery(env.tasks, env.taskId, {
+        mergeAuthorization: standingApproval({ approvedHead: head }),
+      });
+      const sent = await env.supervisor.steer.steerCrewmate(
+        env.taskId,
+        {
+          facts: {
+            kind: "review-handoff",
+            from: review?.key || env.reviewId,
+            head,
+            stage: "decision",
+            excerpt: 'The captain chose "Keep the batch together" on "F1 needs a hand-over".',
+          },
+          once: "review-decision:card-marked:",
+        },
+        "captain",
+        { via: "card", cardId: "card-marked" },
+      );
+      expect(sent).toBe("recorded-held");
+      expect(env.inbox.allFor(env.taskId).map((row) => row.facts?.kind)).toContain(
+        "kept-merge-guidance",
+      );
+      await env.builderReports("F1 waits for the maintainer.");
+      expect(env.choices()).toEqual([]);
+      await env.start();
+      await vi.waitFor(() =>
+        expect(env.choices().join("\n")).toContain('The captain chose "Keep the batch together"'),
+      );
     } finally {
       env.repo.dispose();
     }
