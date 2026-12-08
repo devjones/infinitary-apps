@@ -792,6 +792,11 @@ export class CrewSteer {
     // The host's own steer - a timed wait's end, a closed dependency, a
     // check's result - waits on a started task's lane in the backlog.
     const sentByHost = given.actor === "supervisor";
+    // A change its crew stopped hears no review handoff until a recorded start, the captain's
+    // choice on its reviewer's card among them (#357): such a send waits as the host's does.
+    const waits =
+      sentByHost ||
+      this.core.facts.stopHolds(taskId, typeof body === "string" ? undefined : body.facts);
     let recovered = false;
     const enqueue = (): number => {
       if (this.core.restarts.observing(taskId)) {
@@ -879,7 +884,7 @@ export class CrewSteer {
       });
       if (guidance) this.captainRows.add(id);
       // A host steer to a task in the backlog waits there; any other send takes its turn.
-      if (!(sentByHost && this.core.facts.inBacklog(taskId))) this.core.facts.admit(taskId, id);
+      if (!(waits && this.core.facts.inBacklog(taskId))) this.core.facts.admit(taskId, id);
       onRecorded?.(id, durable);
       return id;
     };
@@ -938,11 +943,11 @@ export class CrewSteer {
     }
     if (task?.session && !task.turn.closing) {
       // A crew's own stop leaves its turn running in the backlog (#357): the
-      // host's news, a review handoff among it, waits for the recorded start.
-      if (task.turn.busy && sentByHost && this.core.facts.inBacklog(taskId)) {
+      // host's news and every review handoff wait for the recorded start.
+      if (task.turn.busy && waits && this.core.facts.inBacklog(taskId)) {
         const kept = enqueue();
         this.recordSteer(taskId, message, source, "recorded-held", kept);
-        this.tellBacklogNews(taskId, message);
+        if (sentByHost) this.tellBacklogNews(taskId, message);
         return "recorded-held";
       }
       if (task.turn.busy && !task.turn.running) {
@@ -1007,7 +1012,7 @@ export class CrewSteer {
         return "recorded-sending";
       }
       const pending = enqueue();
-      if (this.core.facts.laneHeld(taskId) || (sentByHost && this.core.facts.inBacklog(taskId))) {
+      if (this.core.facts.laneHeld(taskId) || (waits && this.core.facts.inBacklog(taskId))) {
         // Kept on the lane until the account serves again, or the task leaves the backlog.
         this.recordSteer(taskId, message, source, "recorded-held", pending);
         if (sentByHost) this.tellBacklogNews(taskId, message);
@@ -1026,7 +1031,7 @@ export class CrewSteer {
       return "recorded-queued";
     }
     const resumeId = enqueue();
-    if (this.core.facts.laneHeld(taskId) || (sentByHost && this.core.facts.inBacklog(taskId))) {
+    if (this.core.facts.laneHeld(taskId) || (waits && this.core.facts.inBacklog(taskId))) {
       this.recordSteer(taskId, message, source, "recorded-held", resumeId);
       if (sentByHost) this.tellBacklogNews(taskId, message);
       return "recorded-held";

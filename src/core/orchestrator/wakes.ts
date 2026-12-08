@@ -640,6 +640,20 @@ export function guidanceOf(
   return undefined;
 }
 
+/** A lane row's own kind beneath the wrappers a send puts on it (`guidanceOf` reads the same). */
+export function innerKindOf(facts: WakeFacts | undefined): WakeFacts["kind"] | undefined {
+  if (
+    (facts?.kind === "kept-merge-guidance" ||
+      facts?.kind === "attachments-kept" ||
+      facts?.kind === "attachments-dropped" ||
+      facts?.kind === "response-request" ||
+      facts?.kind === "responses-cancelled") &&
+    typeof facts.guidance !== "string"
+  )
+    return innerKindOf(facts.guidance);
+  return facts?.kind;
+}
+
 /**
  * A lane row's message with its guidance mark, beneath the same wrappers, numbered anew, and the
  * message rows it leads (`leads`).

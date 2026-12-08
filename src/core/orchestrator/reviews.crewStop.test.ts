@@ -11,6 +11,7 @@ import {
   typedReview,
 } from "../../../tests/helpers/crewHarness";
 import { gitRepo } from "../../../tests/helpers/crewHarnessGit";
+import { pngImage } from "../../../tests/helpers/images";
 import { SUPERVISOR_STEER } from "./crewRuntime";
 import { REVIEW_HANDOFF_NEXT, REVIEW_NEW_HEAD_NEXT } from "./reportWakes";
 
@@ -120,6 +121,7 @@ async function reviewedBuilder(builder = fakeCrewmate()) {
     reviewer,
     inBacklog: () => tasks.get(taskId)?.backlogSince != null,
     rereads: () => handoffs(reviewer, REVIEW_HANDOFF_NEXT.reread),
+    choices: () => handoffs(builder, "The captain chose"),
     fixes,
     builderTurn,
     builderReports,
@@ -172,6 +174,46 @@ describe("a stop the crew declared holds the review relay (#357)", () => {
       expect(env.fixes()).toHaveLength(fixes);
       await env.start();
       await vi.waitFor(() => expect(env.fixes()).toHaveLength(fixes + 1));
+    } finally {
+      env.repo.dispose();
+    }
+  });
+
+  // The captain's choice on the reviewer's card is a review handoff too: it waits for the start
+  // plain or wrapped with the pictures it carries, past a turn on the first mate's words.
+  it("holds the captain's choice on the reviewer's card, pictures and all, until the start", async () => {
+    const env = await reviewedBuilder(fakeQueuedSteerCrewmate());
+    try {
+      await env.builderReports("F1 is answered; nothing to commit.");
+      await env.builderReports("The maintainer decides first.", STOP);
+      const review = env.tasks.get(env.reviewId);
+      const choice = (card: string, label: string) => ({
+        facts: {
+          kind: "review-handoff" as const,
+          from: review?.key || env.reviewId,
+          head: review?.delivery?.headSha ?? "the reviewed version",
+          stage: "decision" as const,
+          excerpt: `The captain chose "${label}" on "F1 needs a hand-over".`,
+        },
+        once: `review-decision:${card}:`,
+      });
+      const send = (card: string, label: string, images = {}) =>
+        env.supervisor.steer.steerCrewmate(env.taskId, choice(card, label), "captain", {
+          via: "card",
+          cardId: card,
+          ...images,
+        });
+      expect(await send("card-plain", "Keep the batch together")).toBe("recorded-held");
+      expect(await send("card-pictured", "Split the batch", { images: [pngImage, pngImage] })).toBe(
+        "recorded-held",
+      );
+      await env.builderReports("F1 waits for the maintainer.");
+      expect(env.choices()).toEqual([]);
+      await env.start();
+      await vi.waitFor(() =>
+        expect(env.choices().join("\n")).toContain('The captain chose "Split the batch"'),
+      );
+      expect(env.choices().join("\n")).toContain('The captain chose "Keep the batch together"');
     } finally {
       env.repo.dispose();
     }

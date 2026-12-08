@@ -43,9 +43,11 @@ import {
   type GuidanceUnfit,
   guidanceMarkOf,
   guidanceOf,
+  innerKindOf,
   laneTurnText,
   oneRequestOfRows,
   rowAttachments,
+  type WakeFacts,
 } from "./wakes";
 import { deliverableOf } from "./workShape";
 
@@ -162,7 +164,7 @@ export class CrewFacts {
     const stopped = this.crewStopped(taskId);
     const pending = this.core.options.inbox
       .pending(taskId, now, { maxAttempts: INBOX_ATTEMPT_MAX })
-      .filter((row) => row.id <= through && !(stopped && row.facts?.kind === "review-handoff"));
+      .filter((row) => row.id <= through && !(stopped && reviewHandoff(row.facts)));
     // A captain's guidance mark is read in the order of its marks, which a declaration clears
     // through: marked rows wait behind a lower mark the conversation has not taken, so the
     // crewmate never declares a newer mark first and leaves an older one unread. A row the first
@@ -411,6 +413,11 @@ export class CrewFacts {
   inBacklog(taskId: string): boolean {
     const record = this.core.options.tasks.get(taskId);
     return record?.status === "active" && record.backlogSince != null;
+  }
+
+  /** Whether a crew stop holds this message on the task's lane until a recorded start (#357). */
+  stopHolds(taskId: string, facts: WakeFacts | undefined): boolean {
+    return reviewHandoff(facts) && this.crewStopped(taskId);
   }
 
   private crewStopped(taskId: string): boolean {
@@ -984,4 +991,8 @@ export function serveabilityOf(options: CrewSupervisorOptions): AccountServeabil
     known: (account) => machines?.knows(account) ?? true,
     movesByItself: (taskId, account) => here?.movesByItself?.(taskId, account) ?? false,
   };
+}
+
+function reviewHandoff(facts: WakeFacts | undefined): boolean {
+  return innerKindOf(facts) === "review-handoff";
 }
