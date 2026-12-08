@@ -51,12 +51,14 @@ async function started() {
   const dir = scratchDir("load-peak-");
   let rows = [...wrapper(), ...group(3100 + 2800)];
   let live = true;
+  const signals: string[] = [];
   const line = new LoadLine({
     stateFile: join(dir, "holds.json"),
     now: () => 0,
     wallClock: () => 0,
     processes: async () => rows,
     groupExists: (pid) => pid === GROUP && live,
+    stopGroup: (_group, signal) => signals.push(signal),
   });
   lines.push(line);
   line.observe(reading, rows);
@@ -69,6 +71,7 @@ async function started() {
       .map((text) => JSON.parse(text) as LoadJournalEntry);
   return {
     line,
+    signals,
     id: run.id,
     journal,
     release: () => journal().find((entry) => entry.event === "release" && entry.hold === run.id),
@@ -190,6 +193,23 @@ describe("a run's measured peak", () => {
       ended: false,
     });
     expect(f.release()).toBeUndefined();
+  });
+
+  // Review finding peak-loses-cancel-reason: the wrapper's request can see a cancelled run's
+  // group end before the cancel's own poll does; the release still names the cancel.
+  it("keeps the cancel as the release reason when the peak request sees the group end first", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "Date"] });
+    const f = await started();
+    f.read(2 * 1024 * 1024);
+    const cancelled = f.line.forTask("INF-10498").cancel(f.id);
+    await vi.waitFor(() => expect(f.signals).toEqual(["SIGTERM"]));
+    f.end();
+    const answer = await f.line.forTask("INF-10498").peak(CALLER);
+    expect(answer).toEqual({ id: f.id, demand, peakBytes: 2 * gib, readings: 1, ended: true });
+    await vi.advanceTimersByTimeAsync(200);
+    expect(await cancelled).toEqual({ id: f.id, state: "running", signal: "TERM" });
+    expect(f.release()).toMatchObject({ why: "its task cancelled it", peakBytes: 2 * gib });
+    expect(f.journal().filter((entry) => entry.event === "release")).toHaveLength(1);
   });
 
   it("answers another task as if the run did not exist", async () => {

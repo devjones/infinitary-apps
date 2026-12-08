@@ -316,12 +316,16 @@ async function within<T>(
 }
 
 /**
- * The load wrapper's own operations, which the host answers without a command
- * process; their help is the dispatcher's, in a command process as before.
+ * The load wrapper's own operations, its claims, launch receipt and end-of-run
+ * peak, which the host answers without a command process; their help is the
+ * dispatcher's, in a command process as before.
  */
 function loadOperation(argv: string[]): boolean {
   const flags = argv.includes("--") ? argv.slice(0, argv.indexOf("--")) : argv;
-  return (argv[0] === "claim" || argv[0] === "receipt") && !flags.includes("--help");
+  return (
+    (argv[0] === "claim" || argv[0] === "receipt" || argv[0] === "peak") &&
+    !flags.includes("--help")
+  );
 }
 
 /**
@@ -793,7 +797,8 @@ export class AxiChannel {
   ): Promise<ChannelReply<OpAnswer>> {
     const { tool, deadline } = command;
     const parkedKey =
-      tool === LOAD_COMMAND && (message.op === "load.claim" || message.op === "load.receipt")
+      tool === LOAD_COMMAND &&
+      (message.op === "load.claim" || message.op === "load.receipt" || message.op === "load.peak")
         ? `${tool}:${message.command}`
         : tool;
     const parked = grant.parked.get(parkedKey);

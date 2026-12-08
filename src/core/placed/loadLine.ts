@@ -1062,9 +1062,6 @@ export class LoadLine {
    */
   private async peak(taskId: string, caller: number): Promise<LoadPeak> {
     this.check();
-    if (!Number.isSafeInteger(caller) || caller <= 0)
-      // i18n-exempt: a refusal the crewmate's command reads, served to a model in English
-      throw new Error("Name the run's caller by its positive process number.");
     const rows = await this.rowsFor(caller);
     this.check();
     // The wrapper asks while it lives, so its birth stamp tells its run from an
@@ -1538,6 +1535,9 @@ export class LoadLine {
           until: this.now() + KEPT_PLACE_MS,
         });
       }
+      // Whichever pass sees a cancelled run's group end first releases it, and
+      // the cancel then finds nothing left to release: the reason stays the cancel.
+      const reason = this.cancelling.has(held.id) ? CANCELLED_WHY : why;
       const peak = this.peakFields(held);
       this.peaks.delete(held.id);
       if (held.state === "running")
@@ -1557,7 +1557,7 @@ export class LoadLine {
         hold: held.id,
         demand: held.demand,
         ...peak,
-        why: held.state === "waiting" ? `it left the line: ${why}` : why,
+        why: held.state === "waiting" ? `it left the line: ${reason}` : reason,
       });
     }
     this.leftRuns = this.leftRuns.filter((run) => run.until > now);

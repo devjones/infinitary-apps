@@ -914,11 +914,14 @@ describe("the declared heavy-run line through its native command", () => {
       expect(await a.ended).toBe(0);
       await expect.poll(b.output).toContain("started");
       // INF-8949 fix 5: a run that waited says it started and how long it waited;
-      // a run that never waited prints nothing of the line's.
+      // a run that never waited prints no start line. Its only line is the end line
+      // (INF-10486, run-peak-line), unmeasured since this file gives no process readings.
       expect(b.errors().slice(told.length)).toBe(
         "waitedMinutes: 76\nstate: running after 76 minutes in line; the program starts now\n",
       );
-      expect(a.errors()).toBe("");
+      expect(a.errors()).toBe(
+        "peak memory not measured: the run ended before the line's first reading of it (one every 2 seconds); 64 MiB declared\n",
+      );
     } finally {
       for (const each of started) each.child.stdin.end();
       channel.close();
