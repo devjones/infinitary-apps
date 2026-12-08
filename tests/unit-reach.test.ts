@@ -463,12 +463,15 @@ describe("local direct unit reach", () => {
     expect(directUnitReach(["src/shared/voice.ts"], readers, root)).toEqual([]);
   });
 
+  // docs/testing.md, "What a task branch requests": the record owners device pairing keeps behind
+  // its own methods select the tests that drive them. These are readers the Linux reach step runs;
+  // Mac-listed and probe readers such as sshConnections.test.ts run elsewhere by design.
   it("keeps the device pairing's readers selected for the record owners behind its methods", () => {
     const readers: Record<string, string[]> = {
       "src/core/devices/pairingSshRecords.ts": [
+        "src/core/devices/computerRestart.test.ts",
         "src/core/devices/pairing.test.ts",
-        "src/core/devices/remoteLogin.test.ts",
-        "src/core/devices/sshConnections.test.ts",
+        "src/core/placed/placedUpdateSave.test.ts",
       ],
       "src/core/devices/pairingSystems.ts": [
         "src/core/devices/pairing.test.ts",
