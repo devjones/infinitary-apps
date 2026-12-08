@@ -182,6 +182,45 @@ describe("Linux worker setup and reconnect classification", () => {
     expect(readInstalled(at.context.dataDir)).toEqual(before);
   });
 
+  // Rejoining must not register the new executable if systemd rejects its same-label unit.
+  it("keeps the registered app when systemd refuses to reload the replacement unit", async () => {
+    const at = setup({ runtime: "systemd", user: true });
+    if (!("systemctl" in at.context)) throw new Error("Expected systemd");
+    const launcher = { executable: "/opt/infinitary/infinitary", args: [] };
+    await startInBackground(at.context, { launcher, env: {}, app: "/opt/infinitary" });
+    const before = readInstalled(at.context.dataDir);
+    const file = before.service?.file ?? "";
+    const unit = readFileSync(file, "utf8");
+    const original = at.context.systemctl;
+    let rejected = false;
+    await expect(
+      startInBackground(
+        {
+          ...at.context,
+          systemctl: async (args) => {
+            if (
+              args[1] === "daemon-reload" &&
+              readFileSync(file, "utf8").includes("/opt/preview")
+            ) {
+              rejected = true;
+              return { ok: false, output: "Failed to reload the daemon" };
+            }
+            return original(args);
+          },
+        },
+        {
+          launcher: { ...launcher, executable: "/opt/preview/infinitary" },
+          env: {},
+          app: "/opt/preview",
+          signal: new AbortController().signal,
+        },
+      ),
+    ).resolves.toBe("failed");
+    expect(rejected).toBe(true);
+    expect(readInstalled(at.context.dataDir)).toEqual(before);
+    expect(readFileSync(file, "utf8")).toBe(unit);
+  });
+
   for (const expected of ["unavailable", "unknown", "at-login", "running", "failed"] as const) {
     it(`does not infer an update restart from a saved unit when startup is ${expected}`, async () => {
       const { context } = setup({

@@ -685,17 +685,18 @@ describe("finding the home again after its address changes", () => {
       timeoutMs: 2_000,
       dial: { signal: policy.signal },
       fetched: { app: fetched },
-      pauseBackground: async () => async () => {},
+      pauseBackground: async () => async () => {
+        ranBefore = readFileSync(join(before, bin), "utf8");
+      },
       background: async ({ launcher }) => {
         replacement = launcher?.executable;
-        ranBefore = readFileSync(join(before, bin), "utf8");
+        expect(replacement).toBe(join(before, bin));
         return "failed";
       },
     });
     expect(answer).toMatchObject({ ok: true, again: true, background: "failed" });
     expect(ranBefore).toBe(original);
-    expect(replacement).toBeDefined();
-    expect(existsSync(replacement ?? "")).toBe(false);
+    expect(replacement).toBe(join(before, bin));
     expect(readFileSync(join(before, bin), "utf8")).toBe(original);
     expect(new JoinedHome(dataDir).read()?.grant.deviceId).toBe(grant.deviceId);
   });

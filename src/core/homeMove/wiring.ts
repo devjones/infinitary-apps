@@ -256,9 +256,11 @@ export function outgoingHomeMove(
       }
       return found;
     },
-    moveTask: (taskId, to) => services.supervisor.moves.requestComputerMove(taskId, to, "captain"),
-    cancelTask: (taskId) => {
-      void services.supervisor.moves.cancelComputerMove(taskId, "captain");
+    moveTask: (taskId, to, signal) =>
+      services.supervisor.moves.requestComputerMove(taskId, to, "captain", [], false, signal),
+    cancelTask: (taskId, to, at) => {
+      if (at !== undefined)
+        void services.supervisor.moves.cancelComputerMove(taskId, "captain", { to, at });
     },
     projects: () => {
       const projects = services.repos

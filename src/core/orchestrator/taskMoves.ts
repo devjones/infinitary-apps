@@ -671,7 +671,9 @@ export class TaskMoves {
     by: "captain" | "firstmate",
     keep: readonly string[] = [],
     leaveBehind = false,
-  ): Promise<{ ok: boolean; text: string }> {
+    signal?: AbortSignal,
+  ): Promise<{ ok: boolean; text: string; at?: number }> {
+    signal?.throwIfAborted();
     const record = this.options.tasks.get(taskId) ?? this.options.tasks.resolve(taskId);
     if (!record) return { ok: false, text: `Unknown task "${taskId}".` };
     const handle = `${record.key || record.id} "${record.title}"`;
@@ -727,6 +729,7 @@ export class TaskMoves {
       ? this.moveRefusal(now, replacing && this.waitsOnAwaySource(now))
       : `Unknown task "${taskId}".`;
     if (again) return { ok: false, text: again };
+    signal?.throwIfAborted();
     const who = by === "captain" ? "the captain" : "the first mate";
     const at = this.host.now();
     // A computer out of reach cannot answer; its move leaves it as it is.
@@ -754,12 +757,31 @@ export class TaskMoves {
       },
     );
     this.host.broadcastCrewCounts();
-    if (!(await this.confirmations.move(record.id, from, at)))
-      return { ok: true, text: SourceConfirmations.unconfirmedMove(handle, toName, fromName) };
+    let withdrawn = false;
+    const withdraw = () => {
+      if (withdrawn) return;
+      withdrawn = true;
+      void this.cancelComputerMove(record.id, by, { to, at });
+    };
+    signal?.addEventListener("abort", withdraw, { once: true });
+    try {
+      signal?.throwIfAborted();
+      if (!(await this.confirmations.move(record.id, from, at)))
+        return {
+          ok: true,
+          ...(signal ? { at } : {}),
+          text: SourceConfirmations.unconfirmedMove(handle, toName, fromName),
+        };
+      signal?.throwIfAborted();
+    } finally {
+      signal?.removeEventListener("abort", withdraw);
+      if (signal?.aborted) withdraw();
+    }
     const waiting = this.eligibility.pauseBlockers(record.id);
     // The answer comes before the move lands, so it says only that it was asked.
     return {
       ok: true,
+      ...(signal ? { at } : {}),
       text: waiting.length
         ? `Asked to move ${handle} to ${toName}; it has not moved yet and moves once ${waiting.join(" and ")}. Messages to it wait from when its work starts crossing until it is open on ${toName}.`
         : away
@@ -803,12 +825,13 @@ export class TaskMoves {
   async cancelComputerMove(
     taskId: string,
     by: "captain" | "firstmate",
+    only?: { to: string; at: number },
   ): Promise<{ ok: boolean; text: string }> {
     const record = this.options.tasks.get(taskId) ?? this.options.tasks.resolve(taskId);
     if (!record) return { ok: false, text: `Unknown task "${taskId}".` };
     const handle = `${record.key || record.id} "${record.title}"`;
     const move = record.shape?.computer_move;
-    if (!move || move.phase === "undoing")
+    if (!move || move.phase === "undoing" || (only && (move.to !== only.to || move.at !== only.at)))
       return { ok: false, text: `${handle} is not moving to another computer.` };
     if (move.phase !== "waiting" || this.computerMoving.has(record.id))
       return {

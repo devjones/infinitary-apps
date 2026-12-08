@@ -300,14 +300,13 @@ async function findAgain(
   const background = copy.failed
     ? "failed"
     : await inBackground(options, copy.kept, (outcome) => {
-        copy.settle?.(outcome === "kept" && readInstalled(dataDir).app === copy.kept);
-        mayResume = outcome === "cancelled";
+        const committed = outcome === "kept" && readInstalled(dataDir).app === copy.kept;
+        copy.settle?.(committed);
+        mayResume =
+          outcome === "cancelled" || (again && !committed && outcome !== "restore-failed");
       });
-  if (copy.failed) await resume?.();
-  if (options.dial?.signal?.aborted) {
-    if (mayResume) await resume?.();
-    return restricted(io);
-  }
+  if (copy.failed || mayResume) await resume?.();
+  if (options.dial?.signal?.aborted) return restricted(io);
   const user = options.device.user.name;
   io.say(
     again
@@ -640,13 +639,12 @@ function stageFetchedAgain(
     }
   };
   try {
-    // An existing manager can resume its old definition before reporting a refused replacement.
+    // Keep the old bytes until the manager acknowledges the canonical path.
     if (before === target && existsSync(before)) {
       stagedDir = mkdtempSync(join(dataDir, ".rejoin-"));
-      if (!installed.service) previous = join(stagedDir, basename(target));
+      previous = join(stagedDir, basename(target));
     }
-    const alternate = stagedDir && !previous ? stagedDir : undefined;
-    const kept = keepApp(options.fetched.app, alternate ?? dataDir, previous ? { previous } : {});
+    const kept = keepApp(options.fetched.app, dataDir, previous ? { previous } : {});
     return {
       kept,
       settle: (committed) => {
@@ -654,8 +652,7 @@ function stageFetchedAgain(
           if (before && before !== kept) rmSync(before, { recursive: true, force: true });
         } else if (previous) restore();
         else if (kept !== before) rmSync(kept, { recursive: true, force: true });
-        if (stagedDir && !(committed && alternate))
-          rmSync(stagedDir, { recursive: true, force: true });
+        if (stagedDir) rmSync(stagedDir, { recursive: true, force: true });
       },
     };
   } catch {
@@ -669,7 +666,7 @@ function stageFetchedAgain(
 async function inBackground(
   options: JoinOptions,
   kept: string | null,
-  settle?: (outcome: "kept" | "cancelled" | "restore-failed") => void,
+  settle?: (outcome: "kept" | "unchanged" | "cancelled" | "restore-failed") => void,
 ): Promise<InBackground> {
   if (options.dial?.signal?.aborted) {
     settle?.("cancelled");
@@ -687,9 +684,13 @@ async function inBackground(
       settle?.(error instanceof BackgroundRestoreError ? "restore-failed" : "cancelled");
       return "none";
     }
+    if (error instanceof BackgroundRestoreError) {
+      settle?.("restore-failed");
+      return "failed";
+    }
     result = "failed";
   }
-  settle?.("kept");
+  settle?.(result === "running" || result === "at-login" ? "kept" : "unchanged");
   if (options.dial?.signal?.aborted) return result;
   // The initial name-only welcome precedes setup. Report its outcome before a
   // command exits without a worker, without making the computer reachable.

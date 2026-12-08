@@ -210,8 +210,12 @@ export type OutgoingHost = {
   leaveBehind?: (deviceId: string, leave: MoveLeave) => void;
   /** The started tasks on this computer, each read against moving to `to`. */
   localTasks: (to: string) => Promise<LocalTask[]>;
-  moveTask: (taskId: string, to: string) => Promise<{ ok: boolean; text: string }>;
-  cancelTask: (taskId: string) => void;
+  moveTask: (
+    taskId: string,
+    to: string,
+    signal?: AbortSignal,
+  ) => Promise<{ ok: boolean; text: string; at?: number }>;
+  cancelTask: (taskId: string, to: string, at?: number) => void;
   /** The project folders the first mate keeps, but the personal workspace, which is in the record. */
   projects: () => { id: string; path: string }[];
   /** This home's subscriptions, by provider, and the hosts where projects live it is signed in to. */
@@ -379,6 +383,7 @@ export class OutgoingHomeMove {
   private running: Running | null = null;
   /** A click whose Ready list is being read: a second click waits for nothing and is refused. */
   private starting = false;
+  private readonly abandonedLocks = new Map<string, Set<string>>();
   /** The record's size, one walk at a time: in flight, or answered at `at`. */
   private size: { read: Promise<MoveSize>; at?: number } | null = null;
 
@@ -736,14 +741,17 @@ export class OutgoingHomeMove {
       // the Ready list the captain read may have said they go.
       if (checked.stay) secrets = "stay";
       if (checked.secrets === "move") {
-        const answer = await this.confirmSecrets(move, deviceId, ready.name);
+        const answer = await this.confirmSecrets(move, deviceId, ready.name, signal);
         if (answer === "refused") return { ok: false, text: HOME_MOVE_WORDS.secretsRefused };
         secrets = answer === "confirmed" ? { sealed: false } : "stay";
       }
     } finally {
       this.starting = false;
     }
-    if (signal?.aborted) return { ok: false, text: HOME_MOVE_WORDS.outOfReach(ready.name) };
+    if (signal?.aborted) {
+      if (typeof secrets === "object") await this.abandonLock(deviceId, move, signal);
+      return { ok: false, text: HOME_MOVE_WORDS.outOfReach(ready.name) };
+    }
     const resumes = this.host.speaksResume?.(deviceId) === true;
     const running: Running = {
       move,
@@ -776,27 +784,55 @@ export class OutgoingHomeMove {
     move: string,
     deviceId: string,
     name: string,
+    signal?: AbortSignal,
   ): Promise<"confirmed" | "refused" | "unavailable"> {
     const moving = this.host.moveSecrets;
-    if (!moving) return "unavailable";
+    if (!moving || signal?.aborted) return "unavailable";
     let answer: "confirmed" | "refused" | "unavailable" = "unavailable";
+    let asked = false;
+    const drop = () => moving.drop(move, deviceId);
+    signal?.addEventListener("abort", drop, { once: true });
     try {
+      // Retire an earlier confirmation's move-only lock before the next move can reuse it.
+      const waiting = this.abandonedLocks.get(deviceId);
+      for (const prior of waiting ?? []) {
+        signal?.throwIfAborted();
+        await this.host.ask(deviceId, HOME_ABANDON_ORDER, [{ move: prior }]);
+        waiting?.delete(prior);
+      }
+      if (waiting?.size === 0) this.abandonedLocks.delete(deviceId);
+      signal?.throwIfAborted();
       const hybrid = moving.hybrid?.(deviceId) === true;
+      asked = true;
       const { key, pq } = homeMoveOrders[HOME_LOCK_ORDER].response.parse(
         await this.host.ask(deviceId, HOME_LOCK_ORDER, [{ move, ...(hybrid ? { hybrid } : {}) }]),
       );
+      signal?.throwIfAborted();
       if (key && isLockKey(key))
         answer = await moving.confirm(
           move,
           { device: deviceId, key, ...(hybrid && pq && isHalfKey(pq) ? { pq } : {}) },
           name,
         );
+      signal?.throwIfAborted();
     } catch {
       answer = "unavailable";
+    } finally {
+      signal?.removeEventListener("abort", drop);
+      if (asked && answer !== "confirmed") await this.abandonLock(deviceId, move, signal);
     }
-    if (answer !== "confirmed")
-      await this.host.ask(deviceId, HOME_ABANDON_ORDER, [{ move }]).catch(() => {});
     return answer;
+  }
+
+  private async abandonLock(deviceId: string, move: string, signal?: AbortSignal): Promise<void> {
+    this.host.moveSecrets?.drop(move, deviceId);
+    const defer = () => {
+      const waiting = this.abandonedLocks.get(deviceId) ?? new Set<string>();
+      waiting.add(move);
+      this.abandonedLocks.set(deviceId, waiting);
+    };
+    if (signal?.aborted) defer();
+    else await this.host.ask(deviceId, HOME_ABANDON_ORDER, [{ move }]).catch(defer);
   }
 
   /**
@@ -956,7 +992,7 @@ export class OutgoingHomeMove {
       // A move that failed before the stop leaves what arrived for the next
       // one to take, where the destination keeps it; a Cancel drops it, and
       // what earlier unfinished moves left there with it.
-      if (cancelled || running.frozen || !running.resumes)
+      if (!running.signal?.aborted && (cancelled || running.frozen || !running.resumes))
         void this.host
           .ask(running.to, HOME_ABANDON_ORDER, [
             { move: running.move, ...(cancelled && running.resumes ? { cancelled } : {}) },
@@ -965,7 +1001,9 @@ export class OutgoingHomeMove {
       if (movedHome) this.host.removeMovedHome(movedHome.deviceId);
       rmSync(join(this.host.stagingDir, running.move), { recursive: true, force: true });
       // A cancel before the stop ends the pass too, which nothing sealed with yet.
-      this.host.moveSecrets?.drop(running.move, running.to);
+      if (running.signal?.aborted && typeof running.secrets === "object" && !running.frozen)
+        await this.abandonLock(running.to, running.move, running.signal);
+      else this.host.moveSecrets?.drop(running.move, running.to);
       if (running.frozen) {
         // The first mate stopped: it starts again whole, here.
         this.say(running, "failed", words.failedAfterStop(running.name, reason(caught)));
@@ -1157,40 +1195,48 @@ export class OutgoingHomeMove {
   /** Every started task here moves to the destination first, keeping its key, branch and files. */
   private async moveTasks(running: Running): Promise<void> {
     const words = HOME_MOVE_WORDS;
-    const asked = new Set<string>();
-    for (;;) {
-      const local = await this.host.localTasks(running.to);
-      if (local.some((task) => !task.movable && task.unanswered && !asked.has(task.id)))
-        throw new Error(words.stoppedAnswering(running.name));
-      const stays = local.find((task) => !task.movable && !asked.has(task.id));
-      if (stays) throw new Error(words.taskStays(stays.refusal ?? stays.id));
-      // A task asked to move that stays here, its move waiting on a problem or gone, stops the move.
-      for (const task of local) {
-        if (!asked.has(task.id)) continue;
-        if (task.moving?.to === running.to && task.moving.problem)
-          throw new Error(words.taskStays(task.moving.problem));
-        if (task.moving?.to !== running.to) throw new Error(words.taskStopped(task.handle));
+    const asked = new Map<string, number | undefined>();
+    const check = () => {
+      if (running.cancelled || running.signal?.aborted) throw new Cancelled();
+    };
+    try {
+      for (;;) {
+        check();
+        const local = await this.host.localTasks(running.to);
+        check();
+        if (local.some((task) => !task.movable && task.unanswered && !asked.has(task.id)))
+          throw new Error(words.stoppedAnswering(running.name));
+        const stays = local.find((task) => !task.movable && !asked.has(task.id));
+        if (stays) throw new Error(words.taskStays(stays.refusal ?? stays.id));
+        // A task asked to move that stays here, its move waiting on a problem or gone, stops the move.
+        for (const task of local) {
+          if (!asked.has(task.id)) continue;
+          if (task.moving?.to === running.to && task.moving.problem)
+            throw new Error(words.taskStays(task.moving.problem));
+          if (task.moving?.to !== running.to) throw new Error(words.taskStopped(task.handle));
+        }
+        const left = local.filter((task) => task.movable || asked.has(task.id));
+        if (!left.length) return;
+        for (const task of left) {
+          if (asked.has(task.id)) continue;
+          check();
+          const done = await this.host.moveTask(task.id, running.to, running.signal);
+          if (done.ok) asked.set(task.id, done.at);
+          check();
+          if (!done.ok) throw new Error(done.text);
+        }
+        this.say(
+          running,
+          "tasks",
+          words.tasks(left.length, running.name),
+          asked.size - left.length,
+          asked.size,
+        );
+        await new Promise((resolve) => setTimeout(resolve, 1_000));
       }
-      const left = local.filter((task) => task.movable || asked.has(task.id));
-      if (!left.length) return;
-      if (running.cancelled) {
-        for (const id of asked) this.host.cancelTask(id);
-        throw new Cancelled();
-      }
-      for (const task of left) {
-        if (asked.has(task.id)) continue;
-        asked.add(task.id);
-        const done = await this.host.moveTask(task.id, running.to);
-        if (!done.ok) throw new Error(done.text);
-      }
-      this.say(
-        running,
-        "tasks",
-        words.tasks(left.length, running.name),
-        asked.size - left.length,
-        asked.size,
-      );
-      await new Promise((resolve) => setTimeout(resolve, 1_000));
+    } finally {
+      if (running.cancelled || running.signal?.aborted)
+        for (const [id, at] of asked) this.host.cancelTask(id, running.to, at);
     }
   }
 

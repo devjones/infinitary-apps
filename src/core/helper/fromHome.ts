@@ -184,6 +184,18 @@ export async function updateFromHome(
       await resumeInBackground(background, before.service);
     return restricted();
   }
+  if (
+    signal &&
+    before.service &&
+    background &&
+    (state === "failed" || state === "unavailable" || state === "unknown")
+  ) {
+    if (watch && !disarmTrial(dataDir)) return { firstmate: "refused", reason: "not-kept" };
+    rmSync(kept, { recursive: true, force: true });
+    putBack(aside, previous);
+    if (restored) await resumeInBackground(background, before.service);
+    return { firstmate: "refused", reason: "not-kept" };
+  }
   // A copy under another name - the app on the other side of the Infinitary
   // rename - replaces the one here once the record names it. A background
   // that would not move to it left the one here running as it was.
@@ -264,6 +276,11 @@ export async function restartInstalled(
     if (restored && before.service && background)
       await resumeInBackground(background, before.service);
     return restricted();
+  }
+  if (signal && (state === "failed" || state === "unavailable" || state === "unknown")) {
+    if (restored && before.service && background)
+      await resumeInBackground(background, before.service);
+    return { firstmate: "refused", reason: "failed" };
   }
   return { firstmate: "updated", background: state };
 }

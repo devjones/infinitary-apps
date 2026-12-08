@@ -66,7 +66,12 @@ function secretsAt(dir: string, custody: DisposableCustody) {
   const sent: string[] = [];
   const cards: { title: string; actions: { label: string; effect?: unknown }[] }[] = [];
   const withdrawn: string[] = [];
-  const confirmation = { answer: true, available: true, reasons: [] as string[] };
+  const confirmation: {
+    answer: boolean;
+    available: boolean;
+    reasons: string[];
+    beforeAnswer?: () => void;
+  } = { answer: true, available: true, reasons: [] };
   const settings = new SecretsSettings({
     open: (initialize) =>
       ProtectedSecrets.open({
@@ -78,6 +83,7 @@ function secretsAt(dir: string, custody: DisposableCustody) {
           available: async () => confirmation.available,
           confirm: async (reason) => {
             confirmation.reasons.push(reason);
+            confirmation.beforeAnswer?.();
             return confirmation.answer;
           },
         },
@@ -307,6 +313,33 @@ describe("Secrets crossing in a move", () => {
     // The old home approved from no device, so none start there.
     expect((await newSecrets.settings.view()).devices).toEqual([]);
     taken.dispose();
+  });
+
+  // A late local confirmation cannot move Secrets after the originating policy stopped the request.
+  it("defers remote lock cleanup when policy suspends Secrets confirmation", async () => {
+    let policy = new AbortController();
+    const { oldSecrets, lock, outgoing, orders, progress } = await secretsMove({
+      remoteAccessSignal: () => policy.signal,
+    });
+    oldSecrets.confirmation.beforeAnswer = () => policy.abort();
+    await expect(outgoing.start("mini")).resolves.toMatchObject({ ok: false });
+    expect(progress).toEqual([]);
+    expect(orders).toEqual(["inf:home:ready", "inf:home:reach", "inf:home:lock"]);
+    expect(await readStandbyLock(lock)).toBeDefined();
+
+    policy = new AbortController();
+    delete oldSecrets.confirmation.beforeAnswer;
+    oldSecrets.confirmation.answer = false;
+    await expect(outgoing.start("mini")).resolves.toMatchObject({ ok: false });
+    expect(orders.slice(3)).toEqual([
+      "inf:home:ready",
+      "inf:home:reach",
+      "inf:home:abandon",
+      "inf:home:lock",
+      "inf:home:abandon",
+    ]);
+    expect(await readStandbyLock(lock)).toBeUndefined();
+    expect(progress).toEqual([]);
   });
 
   it("starts no move when the confirmation here is refused, and the destination drops the lock it made for it", async () => {

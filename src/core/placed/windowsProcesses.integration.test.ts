@@ -318,25 +318,40 @@ describe.skipIf(!windows)("the Windows reading of programs", () => {
       signal: policy.signal,
     });
     void pending.catch(() => {});
-    const socket = await server.next();
+    let socket: Socket | undefined;
     let transportPid: number | undefined;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const deadline = new Promise<never>((_, reject) => {
+      timer = setTimeout(() => reject(new Error("The clone transport did not settle")), 10_000);
+    });
+    const accept = server.next().then((accepted) => {
+      if (policy.signal.aborted) accepted.destroy();
+      else socket = accepted;
+      return accepted;
+    });
     try {
-      const line = await new Promise<string>((resolve) => {
-        let text = "";
-        socket.on("data", (chunk) => {
-          text += chunk.toString();
-          if (text.includes("\n")) resolve(text);
-        });
-      });
+      const accepted = await Promise.race([deadline, accept]);
+      const line = await Promise.race([
+        deadline,
+        new Promise<string>((resolve) => {
+          let text = "";
+          accepted.on("data", (chunk) => {
+            text += chunk.toString();
+            if (text.includes("\n")) resolve(text);
+          });
+        }),
+      ]);
       const [pid, leaderPid] = JSON.parse(line) as [number, number];
       transportPid = pid;
       await expect.poll(() => alive(leaderPid)).toBe(false);
       expect(alive(pid)).toBe(true);
       policy.abort();
-      await expect(pending).rejects.toMatchObject({ name: "AbortError" });
+      await expect(Promise.race([deadline, pending])).rejects.toMatchObject({ name: "AbortError" });
       expect(alive(pid)).toBe(false);
     } finally {
+      if (timer) clearTimeout(timer);
       policy.abort();
+      socket?.destroy();
       if (transportPid !== undefined && alive(transportPid)) process.kill(transportPid);
     }
   });

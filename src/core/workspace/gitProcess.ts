@@ -1,7 +1,8 @@
-import { spawn } from "node:child_process";
+import { execFile, spawn } from "node:child_process";
 import { existsSync } from "node:fs";
 import { win32 } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
+import { hostEnv } from "../hostEnv";
 import { windowsBash } from "../pi/windowsBash";
 import { WindowsJobs } from "../placed/windowsProcesses";
 import { hostPlatform } from "../platform";
@@ -88,22 +89,21 @@ export function runGitProcess(
     let settled = false;
     let stoppingTree: Promise<void> | undefined;
     const stop = (why?: Error): void => {
-      if (killed || (!owned && (child.exitCode !== null || child.signalCode !== null))) return;
+      if (killed || (!ownGroup && !owned && (child.exitCode !== null || child.signalCode !== null)))
+        return;
       killed = true;
       failure ??= why;
       if (owned && pid !== undefined) {
         stoppingTree = drainWindowsJob(owned, pid);
         return;
       }
-      // Its helpers hold these pipes too: the run ends when git does.
+      if (ownGroup && pid !== undefined) {
+        stoppingTree = drainUnixGroup(pid);
+        return;
+      }
       child.stdout.destroy();
       child.stderr.destroy();
-      try {
-        if (ownGroup && child.pid !== undefined) process.kill(-child.pid, "SIGTERM");
-        else child.kill("SIGTERM");
-      } catch {
-        child.kill("SIGTERM");
-      }
+      child.kill("SIGTERM");
     };
     const timer = timeoutMs ? setTimeout(() => stop(), timeoutMs) : undefined;
     const onAbort = () => stop(signal ? abortError(signal) : undefined);
@@ -167,9 +167,51 @@ export function runGitProcess(
 }
 
 async function drainWindowsJob(jobs: WindowsJobs, pid: number): Promise<void> {
-  while (jobs.exists(pid)) {
+  await drainOwnedProcesses(pid, () => {
+    if (!jobs.exists(pid)) return true;
     jobs.stop(pid, true);
-    if (jobs.exists(pid)) await delay(25);
+    return !jobs.exists(pid);
+  });
+}
+
+async function drainUnixGroup(pid: number): Promise<void> {
+  await drainOwnedProcesses(pid, async (attempt) => {
+    try {
+      process.kill(-pid, attempt === 0 ? "SIGTERM" : "SIGKILL");
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code === "ESRCH") return true;
+    }
+    // Orphaned zombies cannot touch the folder but may stay in the process table until reaped.
+    if (attempt === 0) return false;
+    return new Promise<boolean>((resolve) => {
+      execFile(
+        "/bin/ps",
+        ["-A", "-o", "pgid=,stat="],
+        { env: hostEnv(), timeout: 1_000, maxBuffer: 4 * 1024 * 1024 },
+        (error, stdout) => {
+          resolve(
+            !error &&
+              !stdout.split("\n").some((line) => {
+                const [group, state] = line.trim().split(/\s+/, 2);
+                return Number(group) === pid && !state?.startsWith("Z");
+              }),
+          );
+        },
+      );
+    });
+  });
+}
+
+async function drainOwnedProcesses(
+  pid: number,
+  ended: (attempt: number) => boolean | Promise<boolean>,
+): Promise<void> {
+  for (let attempt = 0; !(await ended(attempt)); attempt++) {
+    if (attempt === 6) {
+      // i18n-exempt: process diagnostics, not user-facing refusal text.
+      console.warn(`[git] Still waiting for process group ${pid}; keeping the work folder held.`);
+    }
+    await delay(Math.min(25 * 2 ** attempt, 1_000));
   }
 }
 

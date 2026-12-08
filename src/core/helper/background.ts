@@ -602,35 +602,41 @@ export async function moveInBackground(
     const priorLogin = Boolean(
       priorFile && "systemctl" in context && systemdOf(context).startsAtLogin(service.file),
     );
-    adapter.write(context, service, text);
+    const restoreDefinition = async () => {
+      try {
+        if (before) await adapter.pause(context, service);
+        else {
+          for (const file of serviceFiles(service)) rmSync(file, { force: true });
+          await adapter.unload(context, service);
+        }
+        if (priorFile) {
+          writePrivate(service.file, priorFile);
+          if ("schtasks" in context && !(await createTask(context.schtasks, service)))
+            throw new Error(service.label);
+        } else rmSync(service.file, { force: true });
+        if (before && "systemctl" in context) {
+          const systemd = systemdOf(context);
+          systemd.atLogin(service.file, priorLogin);
+          if (!(await systemd.reload())) throw new Error(service.label);
+        }
+      } catch (cause) {
+        throw new BackgroundRestoreError(service.label, { cause });
+      }
+    };
     const record = () => writeInstalled(context.dataDir, { service, app: options.app });
-    if (!signal) record();
     let state: InBackgroundNow;
     try {
+      adapter.write(context, service, text);
+      if (!signal) record();
       state = await adapter.load(context, service, signal);
       signal?.throwIfAborted();
     } catch (error) {
-      if (signal?.aborted)
-        try {
-          if (before) await adapter.pause(context, service);
-          else {
-            for (const file of serviceFiles(service)) rmSync(file, { force: true });
-            await adapter.unload(context, service);
-          }
-          if (priorFile) {
-            writePrivate(service.file, priorFile);
-            if ("schtasks" in context && !(await createTask(context.schtasks, service)))
-              throw new Error(service.label);
-          } else rmSync(service.file, { force: true });
-          if (before && "systemctl" in context) {
-            const systemd = systemdOf(context);
-            systemd.atLogin(service.file, priorLogin);
-            if (!(await systemd.reload())) throw new Error(service.label);
-          }
-        } catch (cause) {
-          throw new BackgroundRestoreError(service.label, { cause });
-        }
+      if (signal && (before || signal.aborted)) await restoreDefinition();
       throw error;
+    }
+    if (signal && before && state !== "running" && state !== "at-login") {
+      await restoreDefinition();
+      return { state, retire: nothing };
     }
     if (signal) record();
     if ("systemctl" in context)
@@ -654,7 +660,7 @@ export async function moveInBackground(
   }
   if (state === "failed" || state === "unavailable" || state === "unknown") {
     await takeAway();
-    await adapter.resume(context, before);
+    if (!signal) await adapter.resume(context, before);
     return { state, retire: nothing };
   }
   writeInstalled(context.dataDir, {

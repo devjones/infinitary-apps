@@ -982,6 +982,31 @@ describe("moving the first mate to a computer that runs work", () => {
     expect(outgoing.moving()).toBe(false);
   });
 
+  // A managed suspension withdraws only this move's waiting requests and admits no later task.
+  it("withdraws its pending task request when policy changes during admission", async () => {
+    const policy = new AbortController();
+    const submitted: string[] = [];
+    const withdrawn: unknown[] = [];
+    const { outgoing, held, progress } = move(oldHome(), destination(), {
+      remoteAccessSignal: () => policy.signal,
+      localTasks: async () => [
+        { id: "task-1", handle: 'INF-1 "Fix the footer"', movable: true },
+        { id: "task-2", handle: 'INF-2 "Fix the header"', movable: true },
+      ],
+      moveTask: async (id) => {
+        submitted.push(id);
+        policy.abort();
+        return { ok: true, at: 12, text: "Move requested" };
+      },
+      cancelTask: (...request) => withdrawn.push(request),
+    });
+    await expect(outgoing.start("mini")).resolves.toMatchObject({ ok: true });
+    expect(await finished(progress)).toMatchObject({ stage: "cancelled" });
+    expect(submitted).toEqual(["task-1"]);
+    expect(withdrawn).toEqual([["task-1", "mini", 12]]);
+    expect(held).toEqual([]);
+  });
+
   it("stops a project part-way across when the move is cancelled, sending none of its later pieces", async () => {
     const old = oldHome();
     // A project whose bundle takes three pieces: a committed nine-megabyte file that does not compress, such as a photo.
