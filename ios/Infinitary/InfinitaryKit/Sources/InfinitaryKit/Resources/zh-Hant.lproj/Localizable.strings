@@ -1487,6 +1487,8 @@
 "devicesMoveLookRoom" = "%1$@ 現在有足夠空間進行移動。";
 "devicesMoveLookStarted" = "你的大副正在 %1$@ 上開始查看。它的卡片會列出可以刪除的內容。";
 "devicesMoveReachAt" = "%1$@：%2$@。";
+"devicesMoveReachDeviceNone" = "%2$@ 在它會提供給你裝置的所有位址上都沒能連線到 %1$@，所以搬移後可能無法在那裡連線到你的大副。立即搬移仍然可用。";
+"devicesMoveReachDevices" = "%2$@ 已連線到 %1$@，搬移後也能在那裡連線到你的大副。";
 "devicesMoveReachFailed" = "%1$@ 無法在那裡監聽";
 "devicesMoveReachInUse" = "%1$@ 無法在那裡監聽，因為另一個程式正在使用該連接埠";
 "devicesMoveReachLocalNetwork" = "macOS 沒有允許這台 Mac 上的 Infinitary 使用你的區域網路，所以它無法在那裡連上 %1$@。請在「系統設定」›「隱私權與安全性」›「區域網路」中允許，然後再試一次。";
@@ -1495,6 +1497,7 @@
 "devicesMoveReachNotHere" = "%1$@ 無法在那裡監聽，因為這個位址現在不是它的";
 "devicesMoveReachOtherKey" = "另一台電腦作了回應";
 "devicesMoveReachRefused" = "連線被拒絕或中斷";
+"devicesMoveReachUnchecked" = "未檢查：%2$@。它們現在沒有連線，或執行的 Infinitary 無法檢查能否連線到 %1$@。";
 "devicesMoveReached" = "%2$@ 在 %1$@ 作了回應，移動後你的裝置會先嘗試這個位址。";
 "devicesMoveReachedTailscale" = "%2$@ 透過 Tailscale 在 %1$@ 作了回應，移動後你的裝置會先嘗試這個位址。";
 "devicesMoveSpace" = "%1$@ 有 %2$@ 可用空間，而這次移動大約需要 %3$@。請先在那裡騰出約 %4$@。";

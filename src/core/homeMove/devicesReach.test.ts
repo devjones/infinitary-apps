@@ -1,0 +1,151 @@
+import { join } from "node:path";
+import type { HomeDialAsk } from "@shared/homeMove";
+import { formatList } from "@shared/i18n/format";
+import * as m from "@shared/i18n/messages.generated";
+import { describe, expect, it, vi } from "vitest";
+import {
+  destination,
+  MINI_PIN,
+  move,
+  oldHome,
+  ROOMY,
+  VERSION,
+} from "../../../tests/helpers/homeMoveHarness";
+import { HomeDialTimeoutError, HomeKeyMismatchError } from "../devices/dial";
+import { HOME_ARRIVING_DIR, IncomingHomeMove } from "./arriving";
+import { type DevicesReachHost, devicesReach } from "./devicesReach";
+import { answerDial } from "./reach";
+
+// The move's git runs at the test run's own priority (docs/test-cohorts.md, "Budgets").
+vi.mock("../utilityQos", async (importOriginal) =>
+  (await import("../../../tests/helpers/unclampedQos")).unclampedQos(importOriginal),
+);
+
+/**
+ * Your other devices check the new computer too (outside request #386: the
+ * Mac's window was left empty after a move its home could reach but the Mac
+ * could not). The captain's answer: a device that could not reach it warns
+ * on the Ready list, and Move now still goes.
+ */
+describe("your devices check the computer the first mate moves to", () => {
+  const LISTENS = ["192.168.1.30:47623", "100.64.0.9:47623"];
+  const DEVICES = [
+    { id: "mini", kind: "work", name: "Mac mini" },
+    { id: "air", kind: "view", name: "MacBook Air" },
+    { id: "linux", kind: "work", name: "Linux box" },
+    // A Mac whose window and work both follow the first mate after the move.
+    { id: "studio", kind: "mac", name: "Mac Studio" },
+    { id: "phone", kind: "view", name: "iPhone", system: "ios" },
+    { id: "old", kind: "work", name: "Old laptop" },
+    { id: "slow", kind: "work", name: "Office PC" },
+  ] as const;
+
+  // Real git and a copy across both sides; five times its fastest measured run (1.1 s), rounded up (docs/test-cohorts.md).
+  it("names who reached it, warns of each device that reached none of its addresses, names who was not checked, and Move now still goes", {
+    timeout: 6_000,
+  }, async () => {
+    const old = oldHome();
+    const to = destination();
+    // Mac mini listens at two addresses, and cannot at a third it does not hold.
+    to.incoming = new IncomingHomeMove({
+      homeData: to.homeData,
+      arrivingDir: join(to.homeData, "work", HOME_ARRIVING_DIR),
+      homeDir: to.homeDir,
+      claudeDir: null,
+      appVersion: VERSION,
+      addresses: () => [...LISTENS, "172.31.254.77:47623"],
+      reach: {
+        answer: async () => ({
+          addresses: [
+            ...LISTENS.map((address) => ({ address })),
+            { address: "172.31.254.77:47623", failure: "not-here" as const },
+          ],
+        }),
+        close: () => {},
+      },
+      background: true,
+      free: () => ROOMY,
+      startHome: async () => true,
+      log: () => {},
+    });
+    // What each device's own dial meets at each address.
+    const meets: Record<string, (address: string) => Error | null> = {
+      air: () => null,
+      linux: () => new HomeDialTimeoutError("no answer in 5000 ms"),
+      // Its work reaches only the first address and its window only the second.
+      "studio:work": (address) =>
+        address === LISTENS[0] ? null : new Error("connect ECONNREFUSED"),
+      "studio:window": (address) => (address === LISTENS[1] ? null : new HomeKeyMismatchError()),
+    };
+    const asked: { device: string; ask: HomeDialAsk }[] = [];
+    const answer = (device: string, ask: HomeDialAsk) => {
+      asked.push({ device, ask });
+      return answerDial(ask, async (address) => {
+        const met = meets[device]?.(address);
+        if (met) throw met;
+      });
+    };
+    const host: DevicesReachHost = {
+      devices: () => DEVICES,
+      work: {
+        // Old laptop is not connected; Office PC answers nothing in time.
+        speaks: (id) => ["mini", "linux", "studio", "slow"].includes(id),
+        ask: (id, ask) =>
+          id === "slow" ? new Promise(() => {}) : answer(id === "studio" ? "studio:work" : id, ask),
+      },
+      window: {
+        speaks: (id) => ["air", "studio", "phone"].includes(id),
+        ask: (id, _name, ask) => answer(id === "studio" ? "studio:window" : id, ask),
+      },
+    };
+    const { outgoing } = move(old, to, {
+      devicesReach: (deviceId, ask) => devicesReach(host, deviceId, ask, 200),
+    });
+
+    const ready = await outgoing.ready("mini");
+    expect(ready.gaps.filter((gap) => gap.id.startsWith("device"))).toEqual([
+      {
+        id: "devices-reached",
+        level: "notes",
+        text: m.devicesMoveReachDevices({ devices: "MacBook Air", computer: "Mac mini" }),
+      },
+      {
+        id: "device-reach-linux",
+        level: "notes",
+        tone: "warn",
+        text: m.devicesMoveReachDeviceNone({ device: "Linux box", computer: "Mac mini" }),
+        tried: LISTENS.map((address) => ({ address, why: m.devicesMoveReachNoAnswer() })),
+      },
+      {
+        id: "device-reach-studio",
+        level: "notes",
+        tone: "warn",
+        text: m.devicesMoveReachDeviceNone({ device: "Mac Studio", computer: "Mac mini" }),
+        tried: [
+          { address: LISTENS[0], why: m.devicesMoveReachOtherKey() },
+          { address: LISTENS[1], why: m.devicesMoveReachRefused() },
+        ],
+      },
+      {
+        id: "devices-unchecked",
+        level: "notes",
+        text: m.devicesMoveReachUnchecked({
+          // In the order Settings -> Devices lists them, joined as the window's language joins a list.
+          devices: formatList(["iPhone", "Old laptop", "Office PC"]),
+          computer: "Mac mini",
+        }),
+      },
+    ]);
+    expect(ready.gaps.filter((gap) => gap.level === "blocks")).toEqual([]);
+    // Each device dials only where Mac mini listens, pinned to the key Mac mini joined with; the phone is never asked.
+    expect(asked.map(({ device }) => device).sort()).toEqual(
+      ["air", "linux", "studio:window", "studio:work"].sort(),
+    );
+    for (const each of asked) expect(each.ask).toEqual({ addresses: LISTENS, pin: MINI_PIN });
+
+    // Move now goes, and asks no device again.
+    asked.length = 0;
+    expect((await outgoing.start("mini")).ok).toBe(true);
+    expect(asked).toEqual([]);
+  });
+});

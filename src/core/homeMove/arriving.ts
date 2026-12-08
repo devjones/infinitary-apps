@@ -17,6 +17,7 @@ import { PAIRING_LINK_ALSO_MAX } from "@shared/devices";
 import {
   HOME_ABANDON_ORDER,
   HOME_ARRIVE_ORDER,
+  HOME_DIAL_ORDER,
   HOME_HOLDS_ORDER,
   HOME_LOCK_ORDER,
   HOME_MOVE_MANIFEST,
@@ -25,6 +26,8 @@ import {
   HOME_REACH_ORDER,
   HOME_READY_ORDER,
   HOME_RECEIVE_ORDER,
+  type HomeDialAnswer,
+  type HomeDialAsk,
   type HomeMoveFacts,
   type HomeMoveManifestHead,
   type HomeMoveOrderChannel,
@@ -109,6 +112,11 @@ export type IncomingHomeMoveOptions = {
    * (`home-move-reach`), and stops before an arrive places anything.
    */
   reach: { answer: () => Promise<HomeReachAnswer>; close: () => void };
+  /**
+   * This computer's side of your devices' check of another computer a first
+   * mate moves to (`inf:home:dial`, `answerDial`); absent where it cannot dial.
+   */
+  dial?: (ask: HomeDialAsk) => Promise<HomeDialAnswer>;
   /** Reads a disk's free space; `statfsFree` unless a test stands in a disk of known room. */
   free?: FreeBytes;
   /** Starts the first mate here in the background; answers whether it started. */
@@ -173,6 +181,12 @@ export class IncomingHomeMove {
       case HOME_REACH_ORDER:
         homeMoveOrders[HOME_REACH_ORDER].request.parse(args);
         return this.options.reach.answer();
+      case HOME_DIAL_ORDER: {
+        const [ask] = homeMoveOrders[HOME_DIAL_ORDER].request.parse(args);
+        if (!this.options.dial)
+          return Promise.reject(new Error("This computer cannot dial for a move's check."));
+        return this.options.dial(ask);
+      }
       case HOME_RECEIVE_ORDER:
         return this.receive(homeMoveOrders[HOME_RECEIVE_ORDER].request.parse(args)[0]);
       case HOME_PACK_ORDER:

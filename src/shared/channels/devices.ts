@@ -37,7 +37,7 @@ import {
   forgeKeySignInSchema,
 } from "../forges";
 import { homeAtAnswerSchema, homeAtOptionsSchema } from "../homeAt";
-import { homeMoveReadySchema } from "../homeMove";
+import { homeDialAnswerSchema, homeDialAskSchema, homeMoveReadySchema } from "../homeMove";
 import {
   joinAtAnswerSchema,
   joinAtOptionsSchema,
@@ -823,6 +823,16 @@ export const deviceChannels = {
     surface: "host",
     request: z.tuple([]),
     response: tailscaleStatusSchema,
+  },
+  // Dials the addresses a first mate's computer asks, pinned to the key it
+  // names, for your devices' check before it moves its first mate there
+  // (docs/devices.md, "The Ready list"): only a window answers it, asked by
+  // `inf:view:ask`, and only one whose hello lists `home-move-reach-devices`.
+  "inf:devices:reach": {
+    effect: "read",
+    surface: "host",
+    request: z.tuple([homeDialAskSchema]),
+    response: homeDialAnswerSchema,
   },
   // Joins Firstmate on another Mac with a link its person pasted, after they
   // confirmed it. On success the window starts over as the other Mac's; this

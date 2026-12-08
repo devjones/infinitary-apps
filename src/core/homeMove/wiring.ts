@@ -3,10 +3,12 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 import { deviceLabel, deviceRunsWork } from "@shared/devices";
 import {
+  HOME_DIAL_ORDER,
   HOME_MOVE_ADDED_ADDRESS_CHANGE,
   HOME_MOVE_CHANGE,
   HOME_MOVE_PACKS_CHANGE,
   HOME_MOVE_REACH_CHANGE,
+  HOME_MOVE_REACH_DEVICES_CHANGE,
   HOME_MOVE_RESUME_CHANGE,
   HOME_MOVE_SECRETS_CHANGE,
 } from "@shared/homeMove";
@@ -26,6 +28,8 @@ import { hostEnv } from "../hostEnv";
 import { hostPlatform } from "../platform";
 import { sealedFor } from "../standby/sealedSecrets";
 import { readStandIns } from "../standIns";
+import type { ViewWindows } from "../viewWindows";
+import { DEVICE_REACH_WAIT_MS, devicesReach } from "./devicesReach";
 import { leaveBehind } from "./leaveBehind";
 import { type HomeHandOver, type LocalTask, OutgoingHomeMove } from "./outgoing";
 import { pinnedReach, pinnedReachThrough } from "./reach";
@@ -106,6 +110,8 @@ export function outgoingHomeMove(
   emit: CoreEventSink,
   onHomeMoved: (handOver: HomeHandOver | null) => void,
   stopCopies: () => void = () => {},
+  /** The windows this home asks, by the same asks the first mate's own go through. */
+  viewWindows?: Pick<ViewWindows, "ask">,
 ): OutgoingHomeMove {
   const userData = services.paths.userData;
   const ownName = () => ownComputerName({ packaged: host.app.packaged, env: process.env });
@@ -148,6 +154,39 @@ export function outgoingHomeMove(
       services.tailscale.status().state === "running"
         ? pinnedReachThrough((target, timeoutMs) => services.tailscale.dial(target, timeoutMs))
         : null,
+    devicesReach: (to, ask) =>
+      devicesReach(
+        {
+          devices: () => services.computers.list(),
+          work: {
+            speaks: (deviceId) =>
+              services.workDevices.inReach(deviceId) &&
+              (services.workDevices
+                .version(deviceId)
+                ?.changes?.includes(HOME_MOVE_REACH_DEVICES_CHANGE) ??
+                false),
+            ask: (deviceId, dialAsk) =>
+              services.workDevices.ask(deviceId, HOME_DIAL_ORDER, [dialAsk]),
+          },
+          window: {
+            speaks: (deviceId) =>
+              viewWindows !== undefined &&
+              services.workDevices.viewSupports(deviceId, HOME_MOVE_REACH_DEVICES_CHANGE),
+            ask: async (deviceId, name, dialAsk) =>
+              (
+                await viewWindows?.ask(
+                  { deviceId, name },
+                  "inf:devices:reach",
+                  [dialAsk],
+                  undefined,
+                  { change: HOME_MOVE_REACH_DEVICES_CHANGE, waitMs: DEVICE_REACH_WAIT_MS },
+                )
+              )?.result,
+          },
+        },
+        to,
+        ask,
+      ),
     ...(dnsSd ? { localNetworkRefused: () => localNetworkRefused(runDnsSd(dnsSd)) } : {}),
     homeNumber: () => services.devices.homeNumber(),
     raiseHomeNumber: (homeNumber) => services.devices.raiseHomeNumber(homeNumber),

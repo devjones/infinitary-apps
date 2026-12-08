@@ -262,7 +262,7 @@ export function HomeMoveQuestion({
       ) : ready ? (
         <ul className="fm-devices-move-gaps" data-home-move-gaps="">
           {ready.gaps.map((gap) => (
-            <li key={gap.id} data-level={gap.level} data-gap={gap.id}>
+            <li key={gap.id} data-level={gap.level} data-tone={gap.tone} data-gap={gap.id}>
               {here(gap.text)}
               <ReachTried gap={gap} />
               {gap.id === "reach" && ready.canGiveAddress && (

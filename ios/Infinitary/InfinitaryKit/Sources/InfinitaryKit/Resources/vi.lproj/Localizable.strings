@@ -1487,6 +1487,8 @@
 "devicesMoveLookRoom" = "%1$@ hiện đã đủ chỗ cho việc chuyển sang.";
 "devicesMoveLookStarted" = "Thuyền phó của bạn đang bắt đầu kiểm tra trên %1$@. Thẻ của thuyền phó sẽ liệt kê những gì có thể dọn bớt.";
 "devicesMoveReachAt" = "Tại %1$@: %2$@.";
+"devicesMoveReachDeviceNone" = "%2$@ không kết nối được tới %1$@ ở địa chỉ nào nó sẽ đưa cho thiết bị của bạn, nên sau khi chuyển có thể không kết nối được tới thuyền phó ở đó. Chuyển ngay vẫn dùng được.";
+"devicesMoveReachDevices" = "%2$@ đã kết nối được tới %1$@, nên sau khi chuyển vẫn kết nối được tới thuyền phó ở đó.";
 "devicesMoveReachFailed" = "%1$@ không thể lắng nghe ở đó";
 "devicesMoveReachInUse" = "%1$@ không thể lắng nghe ở đó vì một chương trình khác đang dùng cổng đó";
 "devicesMoveReachLocalNetwork" = "macOS chưa cho phép Infinitary dùng mạng cục bộ của bạn trên máy Mac này, nên nó không liên lạc được với %1$@ ở đó. Hãy cho phép trong Cài đặt hệ thống › Quyền riêng tư & Bảo mật › Mạng cục bộ, rồi thử lại.";
@@ -1495,6 +1497,7 @@
 "devicesMoveReachNotHere" = "%1$@ không thể lắng nghe ở đó vì địa chỉ này giờ không còn là của nó";
 "devicesMoveReachOtherKey" = "một máy tính khác đã phản hồi";
 "devicesMoveReachRefused" = "kết nối bị từ chối hoặc bị ngắt";
+"devicesMoveReachUnchecked" = "Chưa kiểm tra: %2$@. Mỗi thiết bị hiện không kết nối, hoặc chạy Infinitary chưa kiểm tra được việc kết nối tới %1$@.";
 "devicesMoveReached" = "%2$@ đã phản hồi tại %1$@, nơi thiết bị của bạn thử kết nối trước tiên sau khi chuyển.";
 "devicesMoveReachedTailscale" = "%2$@ đã phản hồi qua Tailscale tại %1$@, nơi thiết bị của bạn thử kết nối trước tiên sau khi chuyển.";
 "devicesMoveSpace" = "%1$@ còn trống %2$@ trong khi việc chuyển cần khoảng %3$@. Hãy giải phóng thêm khoảng %4$@ ở đó trước.";

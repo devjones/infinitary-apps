@@ -11,6 +11,8 @@ import { writeTailscaleStandIn } from "../../../tests/helpers/tailscaleStandIn";
 import { createKeyIdentity } from "../devices/identity";
 import { type ClientTailscaleDialer, createClientTailscaleDialer } from "../tailscale/clientDialer";
 import {
+  answerDial,
+  answerReachAsk,
   dialReach,
   pinnedReach,
   pinnedReachThrough,
@@ -267,5 +269,33 @@ describe("the reach check before a move", () => {
       ...own.slice(0, PAIRING_LINK_ALSO_MAX - 1),
       ...tailnet,
     ]);
+  });
+});
+
+describe("a device's own dial for your devices' check", () => {
+  it("answers each address with why where the pinned key did not answer, as a window answers the home's ask", async () => {
+    const [own, silent, closed] = await Promise.all([claimedPort(), claimedPort(), claimedPort()]);
+    await silentAt(silent);
+    const { mini, listener } = listenerAt([`127.0.0.1:${own}`]);
+    await listener.answer();
+    const addresses = [`127.0.0.1:${own}`, `127.0.0.1:${silent}`, `127.0.0.1:${closed}`];
+
+    expect(await answerDial({ addresses, pin: mini.pin }, pinnedReach, 1_000)).toEqual({
+      addresses: [
+        { address: `127.0.0.1:${own}` },
+        { address: `127.0.0.1:${silent}`, why: "no-answer" },
+        { address: `127.0.0.1:${closed}`, why: "refused" },
+      ],
+    });
+    // Another computer's key at the address Mac mini listens: not reached.
+    const another = createKeyIdentity("Mac mini");
+    expect(
+      await answerDial({ addresses: [`127.0.0.1:${own}`], pin: another.pin }, pinnedReach, 1_000),
+    ).toEqual({ addresses: [{ address: `127.0.0.1:${own}`, why: "other-key" }] });
+    // The window's ask arrives as the home sent it; one that is not an ask is refused before any dial.
+    expect(await answerReachAsk([{ addresses: [`127.0.0.1:${own}`], pin: mini.pin }])).toEqual({
+      addresses: [{ address: `127.0.0.1:${own}` }],
+    });
+    await expect(answerReachAsk([{ addresses: [], pin: mini.pin }])).rejects.toThrow();
   });
 });

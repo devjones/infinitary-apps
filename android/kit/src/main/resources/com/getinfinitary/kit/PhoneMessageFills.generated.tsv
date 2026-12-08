@@ -1551,6 +1551,8 @@ devicesMoveLookOff
 devicesMoveLookRoom	computer	
 devicesMoveLookStarted	computer	
 devicesMoveReachAt	address,why	
+devicesMoveReachDeviceNone	computer,device	
+devicesMoveReachDevices	computer,devices	
 devicesMoveReachFailed	computer	
 devicesMoveReachInUse	computer	
 devicesMoveReachLocalNetwork	computer	
@@ -1559,6 +1561,7 @@ devicesMoveReachNone	computer
 devicesMoveReachNotHere	computer	
 devicesMoveReachOtherKey		
 devicesMoveReachRefused		
+devicesMoveReachUnchecked	computer,devices	
 devicesMoveReached	address,computer	
 devicesMoveReachedTailscale	address,computer	
 devicesMoveSpace	computer,free,needs,short	

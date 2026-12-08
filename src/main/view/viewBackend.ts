@@ -18,6 +18,7 @@ import { computerName } from "@core/devices/computerName";
 import { dialHome } from "@core/devices/dial";
 import { HomeLink, type HomeLinkOptions, type HomeLinkState } from "@core/devices/homeLink";
 import type { Joined, JoinedHome } from "@core/devices/joinedHome";
+import { answerReachAsk } from "@core/homeMove/reach";
 import type { HostNotifications } from "@core/host";
 import { hostPlatform } from "@core/platform";
 import type { FreshAuthentication } from "@core/secrets/approvals";
@@ -660,9 +661,11 @@ export class ViewBackend {
             (asked, args) =>
               isLocalTailscaleWindowChannel(asked)
                 ? answerLocalTailscale(options.localTailscale, asked, args)
-                : WINDOW_ONLY_CHANNELS.has(asked)
-                  ? Promise.resolve(answerKeyReminders(options.keyReminders?.(), asked, args))
-                  : this.dispatch(asked as CoreInvokeChannel, [...args]),
+                : asked === "inf:devices:reach"
+                  ? answerReachAsk(args)
+                  : WINDOW_ONLY_CHANNELS.has(asked)
+                    ? Promise.resolve(answerKeyReminders(options.keyReminders?.(), asked, args))
+                    : this.dispatch(asked as CoreInvokeChannel, [...args]),
             (id, answer) => this.link.invoke("inf:view:answer", [id, answer]),
           );
         // A streamed reply piece or a tool's start or end, outside the numbering.

@@ -1879,6 +1879,8 @@
     <string name="devicesMoveLookRoom">На компьютере %1$s теперь хватает места для переноса.</string>
     <string name="devicesMoveLookStarted">Старпом начинает проверку на компьютере %1$s. В его карточке будет список того, что можно удалить.</string>
     <string name="devicesMoveReachAt">По адресу %1$s: %2$s.</string>
+    <string name="devicesMoveReachDeviceNone">Устройство %2$s не смогло связаться с компьютером %1$s ни по одному из адресов, которые он дал бы вашим устройствам, поэтому после переноса оно может не связаться там со старпомом. «Перенести сейчас» всё равно работает.</string>
+    <string name="devicesMoveReachDevices">Связались с компьютером %1$s: %2$s. После переноса они смогут связаться там со старпомом.</string>
     <string name="devicesMoveReachFailed">компьютер %1$s не смог принимать подключения по этому адресу</string>
     <string name="devicesMoveReachInUse">компьютер %1$s не смог принимать подключения по этому адресу: этот порт занят другой программой</string>
     <string name="devicesMoveReachLocalNetwork">macOS не разрешила Infinitary использовать вашу локальную сеть на этом Mac, поэтому он не смог связаться там с компьютером %1$s. Разрешите это в Системных настройках › Конфиденциальность и безопасность › Локальная сеть, затем попробуйте снова.</string>
@@ -1887,6 +1889,7 @@
     <string name="devicesMoveReachNotHere">компьютер %1$s не смог принимать подключения по этому адресу: этот адрес ему больше не принадлежит</string>
     <string name="devicesMoveReachOtherKey">по этому адресу ответил другой компьютер</string>
     <string name="devicesMoveReachRefused">подключение было отклонено или прервано</string>
+    <string name="devicesMoveReachUnchecked">Не проверены: %2$s. Каждое сейчас не подключено или работает на Infinitary, который не может проверить, связывается ли оно с компьютером %1$s.</string>
     <string name="devicesMoveReached">Компьютер %2$s ответил по адресу %1$s; после переноса ваши устройства сначала попробуют этот адрес.</string>
     <string name="devicesMoveReachedTailscale">Компьютер %2$s ответил через Tailscale по адресу %1$s; после переноса ваши устройства сначала попробуют этот адрес.</string>
     <string name="devicesMoveSpace">На компьютере %1$s свободно %2$s, а для переноса нужно около %3$s. Сначала освободите там около %4$s.</string>

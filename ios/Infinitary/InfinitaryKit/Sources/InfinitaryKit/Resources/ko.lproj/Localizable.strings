@@ -1487,6 +1487,8 @@
 "devicesMoveLookRoom" = "이제 %1$@에 이동할 공간이 있어요.";
 "devicesMoveLookStarted" = "일등항해사가 %1$@에서 살펴보기를 시작하고 있어요. 그 카드에 지울 수 있는 항목이 나와요.";
 "devicesMoveReachAt" = "%1$@: %2$@.";
+"devicesMoveReachDeviceNone" = "%2$@이(가) 기기에 알려 줄 주소 중 어디에서도 %1$@에 연결하지 못해, 옮긴 뒤 그곳의 일등항해사에 연결하지 못할 수 있어요. 지금 옮기기는 그대로 쓸 수 있어요.";
+"devicesMoveReachDevices" = "%2$@이(가) %1$@에 연결했어요. 옮긴 뒤에도 그곳의 일등항해사에 연결할 수 있어요.";
 "devicesMoveReachFailed" = "%1$@이(가) 그곳에서 연결을 기다릴 수 없음";
 "devicesMoveReachInUse" = "다른 프로그램이 그 포트를 쓰고 있어 %1$@이(가) 그곳에서 연결을 기다릴 수 없음";
 "devicesMoveReachLocalNetwork" = "macOS가 이 Mac에서 Infinitary의 로컬 네트워크 사용을 허용하지 않아서 그곳의 %1$@에 연결하지 못했어요. 시스템 설정 › 개인정보 보호 및 보안 › 로컬 네트워크에서 허용한 다음 다시 시도하세요.";
@@ -1495,6 +1497,7 @@
 "devicesMoveReachNotHere" = "이 주소가 지금 %1$@의 주소가 아니라서 그곳에서 연결을 기다릴 수 없음";
 "devicesMoveReachOtherKey" = "다른 컴퓨터가 응답함";
 "devicesMoveReachRefused" = "연결이 거부되었거나 끊김";
+"devicesMoveReachUnchecked" = "확인하지 못함: %2$@. 지금 연결되어 있지 않거나, %1$@에 연결되는지 확인할 수 없는 Infinitary를 쓰고 있어요.";
 "devicesMoveReached" = "%2$@이(가) %1$@에서 응답했어요. 이동 후 기기는 이 주소로 먼저 연결을 시도해요.";
 "devicesMoveReachedTailscale" = "%2$@이(가) Tailscale을 통해 %1$@에서 응답했어요. 이동 후 기기는 이 주소로 먼저 연결을 시도해요.";
 "devicesMoveSpace" = "%1$@의 여유 공간은 %2$@이고 이동에는 약 %3$@이(가) 필요해요. 먼저 그곳에서 약 %4$@을(를) 확보하세요.";

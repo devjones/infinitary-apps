@@ -1487,6 +1487,8 @@
 "devicesMoveLookRoom" = "%1$@ has room for the move now.";
 "devicesMoveLookStarted" = "Your first mate is starting a look on %1$@. Its card will list what can go.";
 "devicesMoveReachAt" = "At %1$@: %2$@.";
+"devicesMoveReachDeviceNone" = "%2$@ could not reach %1$@ at any address it would give your devices, so it may not reach your first mate there after the move. Move now still goes.";
+"devicesMoveReachDevices" = "%2$@ reached %1$@, so they can reach your first mate there after the move.";
 "devicesMoveReachFailed" = "%1$@ could not listen there";
 "devicesMoveReachInUse" = "%1$@ could not listen there, since another program uses that port";
 "devicesMoveReachLocalNetwork" = "macOS has not let Infinitary use your local network on this Mac, so it could not reach %1$@ there. Allow it in System Settings › Privacy & Security › Local Network, then try again.";
@@ -1495,6 +1497,7 @@
 "devicesMoveReachNotHere" = "%1$@ could not listen there, since the address is not its own now";
 "devicesMoveReachOtherKey" = "another computer answered there";
 "devicesMoveReachRefused" = "the connection was refused or dropped";
+"devicesMoveReachUnchecked" = "Not checked: %2$@. Each is not connected now, or runs an Infinitary that cannot check whether it reaches %1$@.";
 "devicesMoveReached" = "%2$@ answered at %1$@, where your devices try it first after the move.";
 "devicesMoveReachedTailscale" = "%2$@ answered over Tailscale at %1$@, where your devices try it first after the move.";
 "devicesMoveSpace" = "%1$@ has %2$@ free and the move needs about %3$@. Free about %4$@ there first.";

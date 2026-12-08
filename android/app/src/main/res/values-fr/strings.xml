@@ -1814,6 +1814,8 @@
     <string name="devicesMoveLookRoom">%1$s a maintenant la place pour le déplacement.</string>
     <string name="devicesMoveLookStarted">Votre second commence un examen sur %1$s. Sa carte listera ce qui peut partir.</string>
     <string name="devicesMoveReachAt">À %1$s : %2$s.</string>
+    <string name="devicesMoveReachDeviceNone">%2$s n’a pu joindre %1$s à aucune des adresses qu’il donnerait à vos appareils, et risque de ne pas joindre votre second là-bas après le déplacement. Déplacer maintenant reste possible.</string>
+    <string name="devicesMoveReachDevices">%2$s ont joint %1$s, et pourront joindre votre second là-bas après le déplacement.</string>
     <string name="devicesMoveReachFailed">%1$s n’a pas pu y écouter</string>
     <string name="devicesMoveReachInUse">%1$s n’a pas pu y écouter, car un autre programme utilise ce port</string>
     <string name="devicesMoveReachLocalNetwork">macOS n’a pas laissé Infinitary utiliser votre réseau local sur ce Mac, qui n’a donc pas pu joindre %1$s là-bas. Autorisez-le dans Réglages Système › Confidentialité et sécurité › Réseau local, puis réessayez.</string>
@@ -1822,6 +1824,7 @@
     <string name="devicesMoveReachNotHere">%1$s n’a pas pu y écouter, car cette adresse n’est plus la sienne</string>
     <string name="devicesMoveReachOtherKey">un autre ordinateur a répondu</string>
     <string name="devicesMoveReachRefused">la connexion a été refusée ou coupée</string>
+    <string name="devicesMoveReachUnchecked">Non vérifiés : %2$s. Chacun n’est pas connecté maintenant, ou a un Infinitary qui ne peut pas vérifier s’il joint %1$s.</string>
     <string name="devicesMoveReached">%2$s a répondu à %1$s, où vos appareils l’essaient en premier après le déplacement.</string>
     <string name="devicesMoveReachedTailscale">%2$s a répondu via Tailscale à %1$s, où vos appareils l’essaient en premier après le déplacement.</string>
     <string name="devicesMoveSpace">%1$s a %2$s d’espace libre et le déplacement demande environ %3$s. Libérez d’abord environ %4$s sur cet ordinateur.</string>

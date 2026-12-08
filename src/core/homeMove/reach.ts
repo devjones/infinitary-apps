@@ -5,10 +5,14 @@ import { CONNECTION_PORT } from "@shared/connection";
 import { type HomeFirewall, PAIRING_LINK_ALSO_MAX, splitDialAddress } from "@shared/devices";
 import {
   HOME_REACH_LISTEN_MS,
+  type HomeDialAnswer,
+  type HomeDialAsk,
+  type HomeDialWhy,
   type HomeReachAnswer,
   type HomeReachListenFailure,
 } from "@shared/homeMove";
 import { isTailscaleDialTarget } from "@shared/tailscale";
+import { parseInvokeRequest } from "@shared/ipc";
 import { onLocalNetwork } from "../connection/addresses";
 import {
   HomeDialTimeoutError,
@@ -35,11 +39,7 @@ export const REACH_DIAL_MS = 5_000;
 const FIREWALL_LOOK_MS = 3_000;
 
 /** Why the old home could not reach the destination at one address. */
-export type ReachWhy =
-  | { kind: "no-answer" }
-  | { kind: "refused" }
-  | { kind: "other-key" }
-  | { kind: "listen"; failure: HomeReachListenFailure };
+export type ReachWhy = { kind: HomeDialWhy } | { kind: "listen"; failure: HomeReachListenFailure };
 
 export type ReachResult = {
   /** The addresses that answered with the destination's key, in the order it offered them. */
@@ -126,20 +126,13 @@ export async function dialReach(
         // Its own reason says more than the dial's, another key's included: it could not listen there.
         if (failure) return { kind: "listen", failure };
         mismatch = caught instanceof HomeKeyMismatchError;
-        if (!throughTailscale || !isTailscaleDialTarget(address)) {
-          if (mismatch) return { kind: "other-key" };
-          return caught instanceof HomeDialTimeoutError
-            ? { kind: "no-answer" }
-            : { kind: "refused" };
-        }
+        if (!throughTailscale || !isTailscaleDialTarget(address)) return { kind: dialWhy(caught) };
         try {
           await throughTailscale(address, pin, timeoutMs);
           return null;
         } catch (again) {
           if (mismatch || again instanceof HomeKeyMismatchError) return { kind: "other-key" };
-          return caught instanceof HomeDialTimeoutError
-            ? { kind: "no-answer" }
-            : { kind: "refused" };
+          return { kind: dialWhy(caught) };
         }
       }
     }),
@@ -152,6 +145,46 @@ export async function dialReach(
     else answered.push(address);
   });
   return { answered, tried, ...(answer.firewall ? { firewall: answer.firewall } : {}) };
+}
+
+/** Why a pinned dial did not reach its address, from what it threw. */
+function dialWhy(caught: unknown): HomeDialWhy {
+  if (caught instanceof HomeKeyMismatchError) return "other-key";
+  return caught instanceof HomeDialTimeoutError ? "no-answer" : "refused";
+}
+
+/**
+ * A device's side of your devices' check (`home-move-reach-devices`): a
+ * computer that runs work answering `inf:home:dial`, or a window answering
+ * `inf:devices:reach`, dials every address it was asked at once, pinned to
+ * the pin the home sent, and answers each with why where that key did not
+ * answer.
+ */
+export async function answerDial(
+  ask: HomeDialAsk,
+  dial: ReachDial,
+  timeoutMs = REACH_DIAL_MS,
+): Promise<HomeDialAnswer> {
+  const addresses = await Promise.all(
+    ask.addresses.map(async (address) => {
+      try {
+        await dial(address, ask.pin, timeoutMs);
+        return { address };
+      } catch (caught) {
+        return { address, why: dialWhy(caught) };
+      }
+    }),
+  );
+  return { addresses };
+}
+
+/** A window's answer to `inf:devices:reach`, asked by the home over `inf:view:ask`. */
+export async function answerReachAsk(
+  args: readonly unknown[],
+  dial: ReachDial = pinnedReach,
+): Promise<HomeDialAnswer> {
+  const [ask] = parseInvokeRequest("inf:devices:reach", args);
+  return answerDial(ask, dial);
 }
 
 /** `addresses` with those in `first` ahead, each side in its own order. */

@@ -154,7 +154,7 @@ export function StandbyQuestion({
       ) : ready ? (
         <ul className="fm-devices-move-gaps" data-standby-gaps="">
           {ready.gaps.map((gap) => (
-            <li key={gap.id} data-level={gap.level} data-gap={gap.id}>
+            <li key={gap.id} data-level={gap.level} data-tone={gap.tone} data-gap={gap.id}>
               {here(gap.text)}
               <ReachTried gap={gap} />
               <LookForSpace deviceId={device.id} label={label} gap={gap} />
