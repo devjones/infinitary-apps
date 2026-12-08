@@ -80,6 +80,7 @@ import { firstTabbable, lastTabbable } from "../regions";
 import { foldRails, useShellLayout } from "../shellLayout";
 import {
   type CenterView,
+  CONVERSATION_ENTRY_ID,
   cardFindable,
   conversationShown,
   conversationStageEntry,
@@ -724,6 +725,11 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
     : -1;
   const departed = stage.outgoing !== null && outgoingIndex < 0;
   if (departed) departedKey.current = stage.outgoing?.key ?? null;
+  // The conversation is no entry of the stack, so it leaves as a departure,
+  // without waiting for the card it gives way to; that card then plays the
+  // view's move when it appears, as a held page does.
+  const conversationLeft = useRef(false);
+  conversationLeft.current = departed && stage.outgoing?.id === CONVERSATION_ENTRY_ID;
   // The number previews the latest selection; the unread cues describe the
   // drawing a person can still read until the stage starts its reveal.
   const heldIndex = heldPagerIndex(stage.revealed, outgoingIndex);
@@ -834,7 +840,13 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
     }
     const move = moves.current.get(key) ?? pendingMove.current;
     moves.current.set(key, move);
-    const comes = leaving && !incomingReady.current ? incomingHeld.current : null;
+    const comes =
+      leaving && !incomingReady.current
+        ? (incomingHeld.current ??
+          (conversationLeft.current && (move.kind === "page" || move.kind === "depth")
+            ? (shownSlot.current ?? null)
+            : null))
+        : null;
     const opened = cardId ?? null;
     if (comes) {
       forward.current = { key: comes, move };

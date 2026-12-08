@@ -287,10 +287,35 @@ test("the switch and ⌥⌘ arrows walk list, stack and conversation, and Esc re
     await pressWindowKey(app, "Right", ["meta", "alt"]);
     await expect(litView(page)).toHaveAttribute("data-card-view", "conversation");
 
-    // The Stack segment goes back to the stack's own card.
+    // The Stack segment goes back to the stack's own card, which slides in
+    // from the left as the conversation leaves to the right (the approved
+    // motion: "Slide sideways between views; a card still comes forward").
+    await stageAtRest(page);
+    await page.evaluate(() => {
+      const played: { entry: string | null; from: string }[] = [];
+      (window as unknown as { stageMoves: typeof played }).stageMoves = played;
+      const animate = Element.prototype.animate;
+      Element.prototype.animate = function (this: Element, frames, options) {
+        const first = Array.isArray(frames) ? frames[0] : undefined;
+        played.push({
+          entry: this.getAttribute("data-stage-entry"),
+          from: String(first?.transform ?? ""),
+        });
+        return animate.call(this, frames, options);
+      };
+    });
     await viewSwitch(page, "stack").click();
     await expect(conversation(page)).toHaveCount(0);
     await expect(shownCard(page, front)).toBeVisible();
+    await stageAtRest(page);
+    const played = await page.evaluate(
+      () =>
+        (window as unknown as { stageMoves: { entry: string | null; from: string }[] }).stageMoves,
+    );
+    expect(played).toContainEqual({
+      entry: "shown",
+      from: expect.stringMatching(/^translateX\(-\d/),
+    });
 
     // From the keyboard in the conversation's Cards view: ↓ moves between tiles, Enter
     // opens the lit tile's card in front, and Esc brings the conversation back as it stood.
