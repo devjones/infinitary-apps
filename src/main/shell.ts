@@ -1050,10 +1050,7 @@ export class Shell {
         reach: id === shown ? "shown" : this.reachOf(id),
         runsWork,
         listedAsWork: !runsWork && record.grant.kind === "mac",
-        ...(() => {
-          const takeOver = id === shown ? undefined : this.rowTakeOver(id);
-          return takeOver ? { takeOver } : {};
-        })(),
+        takeOver: id === shown ? undefined : this.rowTakeOver(id),
       });
     }
     return {
