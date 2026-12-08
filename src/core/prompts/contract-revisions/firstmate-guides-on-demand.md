@@ -14,5 +14,5 @@ What the first mate is now told:
 The rule's homes: each guide's moment is said once, in the core's GUIDES line or the runbook index; the read's mechanics are said once, in the GUIDES line.
 No typed tool is added.
 
-The fixed part the budget measures (core and tools, no runbooks) falls from 22,298 tokens to 19,411, and every on runbook's guide, about 5,000 tokens with the default runbooks on, leaves every request for an index of about 300.
+The fixed part the budget measures (core and tools, no runbooks) falls from 22,328 tokens to 19,623, and every on runbook's guide, about 5,000 tokens with the default runbooks on, leaves every request for an index of about 300.
 The first mate's budget falls from 29,658 to its derived 19,772, so the smallest local window promises a 33,476-token conversation.
