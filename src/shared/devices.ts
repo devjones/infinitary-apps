@@ -10,12 +10,13 @@ import {
   kindHasControl,
   kindHasWork,
 } from "./deviceAbilities";
-import { COMPUTER, HERE, isPhoneSystem, PLACE_SAID } from "./deviceNames";
+import { deviceJoinedOnlySaid } from "./deviceJoined";
+import { COMPUTER, HERE, isPhoneSystem } from "./deviceNames";
 import { dialAddressSchema, splitDialAddress } from "./dialAddress";
 import { inLanguage } from "./i18n/current.ts";
 import { SOURCE_LANGUAGE } from "./i18n/languages.ts";
 import * as m from "./i18n/messages.generated.ts";
-import { englishOf, type Said, said, wordSaid } from "./i18n/said.ts";
+import { englishOf, wordSaid } from "./i18n/said.ts";
 import { phoneTailscaleSchema } from "./tailscale";
 import { updateLetGoSchema, updateWorkSchema } from "./update";
 import { deviceWorkSetupSchema } from "./workSetup";
@@ -1138,33 +1139,6 @@ export function deviceJoinedLine(joined: {
   return joined.found
     ? `${joined.name} joined your devices. ${foundWords(joined.found)}${way}`
     : `${joined.name} joined your devices.${way}`;
-}
-
-/**
- * The feed's line for a computer that joined with one switch alone, its
- * link's add form having turned the other off (docs/devices.md, "Choosing
- * what it can do"), in the catalog's words.
- */
-export function deviceJoinedOnlySaid(joined: {
-  name: string;
-  can: DeviceAbility;
-  reachedOn?: "local" | "private" | undefined;
-}): Said {
-  // Whole sentences per way, since a computer that controls this one renames only a
-  // top-level place blank (`placesAs`).
-  const { name } = joined;
-  const computer = PLACE_SAID.this;
-  if (joined.can === "work")
-    return joined.reachedOn === "private"
-      ? said("feedComputerJoinedWorkOnlyPrivate", { name, computer })
-      : joined.reachedOn === "local"
-        ? said("feedComputerJoinedWorkOnlyLocal", { name, computer })
-        : said("feedComputerJoinedWorkOnly", { name });
-  return joined.reachedOn === "private"
-    ? said("feedComputerJoinedControlOnlyPrivate", { name, computer })
-    : joined.reachedOn === "local"
-      ? said("feedComputerJoinedControlOnlyLocal", { name, computer })
-      : said("feedComputerJoinedControlOnly", { name, computer });
 }
 
 export function namesInWords(names: readonly string[]): string {

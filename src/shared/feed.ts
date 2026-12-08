@@ -1,6 +1,7 @@
 import { cutText } from "@shared/textCut";
 import { z } from "zod";
-import { deviceJoinedLine, deviceJoinedOnlySaid } from "./devices";
+import { deviceJoinedOnlySaid } from "./deviceJoined";
+import { deviceJoinedLine } from "./devices";
 import type { FmEvent } from "./events";
 import {
   englishOf,

@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
+import { deviceJoinedOnlySaid } from "./deviceJoined";
 import { placesAs } from "./deviceNames";
 import {
   approvesSecretUses,
   buildPairingLink,
   deviceControls,
   deviceJoinedLine,
-  deviceJoinedOnlySaid,
   deviceLabel,
   deviceMayBe,
   deviceNameSchema,
