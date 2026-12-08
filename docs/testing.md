@@ -344,7 +344,7 @@ A full run never stops at its first failure: it reports every failure, later tes
 A journey's waits run on the load clock and end by their wall cap, 20 times their budget and at most 10 minutes or their own budget where that is longer; a graded run keeps the wall clock (`docs/e2e-contracts.md`, "Waits run on the load clock").
 A unit test's limits and waits run on the same clock and cap, and each `ci.yml` test step ends at 30 minutes (`docs/test-cohorts.md`, "Budgets").
 Above every wait sit the whole check's limits (INF-1083, the captain's check limits).
-A pull request's journeys and journeys on request end their run at 75 minutes (Playwright's `globalTimeout`, which `playwright.config.ts` reads from the workflow's `INFINITARY_E2E_RUN_MINUTES`) and their command at 90 (the step's `timeout-minutes`), on the Mac mini and on the Linux overflow alike.
+A pull request's journeys and journeys on request end their run at 75 minutes (Playwright's `globalTimeout`, which `playwright.config.ts` reads from the workflow's `INFINITARY_E2E_RUN_MINUTES`) and their command at 90 (the step's `timeout-minutes`), on the Mac and on the Linux overflow alike.
 Each journey job of the full Mac check in `verify.yml` ends its run at 150 minutes and its command at 180.
 The Mac command's 90 minutes include the build and run; it does not wait for a command lease.
 
@@ -1430,7 +1430,8 @@ If no passing run has usable timings, the chooser still schedules every explicit
 Missing timing artifacts change placement, never selection or the need for a new full run; unreadable selections remain an error.
 It asks GitHub again after an error, three times over about fourteen seconds (github-script's `retries`), since GitHub sometimes answers a list with a server error and an empty body, which would otherwise stop the request before any journey runs.
 An artifact-list error that outlasts those, or a failed download, still fails the chooser.
-`scripts/journey-budget.ts` places every chosen file on Linux, and on the Mac mini (the `journeys` kind's queue or the `MAC_RUNNER` label) only the chosen files that hold a test tagged `MAC_ONLY_TAG`, whose `affected-journeys` job runs only those tests (`--grep @mac-only`), as "Tests that need a Mac" says.
+`scripts/journey-budget.ts` places every chosen file on Linux, and on the Mac only the chosen files that hold a test tagged `MAC_ONLY_TAG`, whose `affected-journeys` job runs only those tests (`--grep @mac-only`), as "Tests that need a Mac" says.
+That Mac part runs on GitHub's `macos-15`, as the swept batch's Mac lanes do, unless it holds a journey GitHub's Mac runs too close to a fixed line (`PROJECT_MAC_JOURNEYS`, `tests/e2e/lanes.ts`): the chooser then prints `project-mac` true and the part takes the `journeys` kind's queue or the `MAC_RUNNER` label, as the sweep's sixth desktop group takes the project's Mac.
 A file with a tagged test runs on both: its tagged tests on the Mac, and its other tests on Linux, where its tagged tests skip or run their shared steps.
 A tagged test still needs native proof; a Linux-only request does not claim to provide that proof.
 `linux-overflow` packs the chosen files into six-minute groups separately for parallel and desktop files, on Linux machines running beside the Mac.
@@ -1585,8 +1586,8 @@ Its `site_visit` input lets the `sample` part's iPad check visit the public priv
 
 `journeys.yml` also runs on request for any branch, with the journeys it names: `POST /repos/{owner}/{repo}/actions/workflows/journeys.yml/dispatches` with `{"ref":"<branch>","inputs":{"files":"now-panel task-crewmate.spec.ts"}}`.
 The names are read as a `Journeys:` trailer's are, separated by spaces or commas, and a name that is no journey fails the chooser (`scripts/affected-journeys.ts --named`).
-The chooser places every named file on Linux and their tagged tests on the Mac mini.
-Its `mac_all` input runs every named journey on the Mac mini as well, every test of it, for a check of the Mac itself such as a `starve` experiment.
+The chooser places every named file on Linux and their tagged tests on the Mac, GitHub's unless the part holds a `PROJECT_MAC_JOURNEYS` journey ("Journeys on the pull request").
+Its `mac_all` input runs every named journey on the Mac as well, every test of it, for a check of the Mac itself such as a `starve` experiment.
 `mac_all` and `mac_once` place their files on the Mac even when `platforms` names only Linux, since a request that asks for a Mac round gets one (`scripts/journey-budget.ts`; INF-6259's weekly audit found one passed with its Mac round never run).
 Its `base` input, the comparison that decides which named files the change edits, is read where the checkout holds it, or else as the branch of that name where the project lives, so `main` reads `origin/main`; a base that names neither stops each job with words before it runs a journey (`comparisonBase`, `scripts/journey-runs.ts`).
 It is a computer's route for journeys in CI mode ("Where the heavy checks run"), such as a journey a change is still being written against.
@@ -1949,7 +1950,7 @@ A virtual Mac runs the journeys like the Mac mini does only when its image holds
 `scripts/virtual-mac/image.sh [name]` builds that image with tart (`brew install cirruslabs/cli/tart`, or name it with `TART`), under tart's own `TART_HOME`, `~/.tart` by default.
 It clones Cirrus Labs' `macos-tahoe-xcode` image of the Xcode `scripts/phone-pin.json` names with 6 CPUs and 16 GB by default (the granted size under a borrow) as `infinitary-lane`, and `provision.sh` adds Node 24, the `packageManager` pnpm, a warm pnpm store and the two things below inside it.
 Each part checks itself as the image is built, and the image is renamed into place only once all of them pass, so a fix lands in the script and never in an image by hand.
-`scripts/virtual-mac/run.sh <files>` runs journeys in a fresh clone of the image the way `journeys.yml` runs them on the Mac mini, on the working copy's committed version, keeps the run's log and `test-results/runs/` in `test-results/virtual-mac/`, and deletes the clone.
+`scripts/virtual-mac/run.sh <files>` runs journeys in a fresh clone of the image the way `journeys.yml` runs them on the Mac, on the working copy's committed version, keeps the run's log and `test-results/runs/` in `test-results/virtual-mac/`, and deletes the clone.
 `scripts/virtual-mac/phone.sh` retains its legacy lifecycle for existing callers and cleanup; no current workflow calls it, and it is not the route for phone proof.
 
 ### One image for every project
@@ -2016,7 +2017,7 @@ Other jobs read `fromJSON(vars.MAC_QUEUES || '{}').<kind>` before their old labe
 | `split` | `verify.yml`'s Mac lanes, the full Mac check: native tests, replay and package; parallel journeys; two desktop journeys groups | in a virtual Mac only |
 | `native` | `verify.yml`'s native tests, replay and package and its parallel journeys, ahead of `split`; the swept batch and the alpha pass `macos-15` for every Mac lane instead | GitHub's own `macos-15`, not the placement service |
 | `check` | none of its own: the full Mac check's lanes fall back to it after `split` and `journeys` | anywhere |
-| `journeys` | `journeys.yml`'s `affected-journeys` | anywhere |
+| `journeys` | `journeys.yml`'s `affected-journeys` when its part holds a `PROJECT_MAC_JOURNEYS` journey; any other part runs on GitHub's `macos-15` | anywhere |
 | `phone` | `phone.yml`'s `native-phone` | on any compute Mac's phone place |
 | `phone_small` | `phone.yml`'s `native-phone` when the request job dealt one or two jobs | as `phone`, ahead of a bigger check's `phone` jobs |
 | `testflight` | `ios-release.yml`'s `testflight`, which signs after the separate unsigned phone job succeeds | on the real Mac |
