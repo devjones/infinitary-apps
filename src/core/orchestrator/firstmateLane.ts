@@ -171,7 +171,10 @@ export class FirstmateLane {
       return;
     }
     this.clearCoalesceTimer();
-    const sourceFacts = await this.host.sourceFacts();
+    // Without a source reader the drain goes on in the same tick, as turn order relies on.
+    const sourceFacts = this.host.options.selfSourceFactsAsync
+      ? await this.host.sourceFacts()
+      : undefined;
     if (this.host.disposed() || this.host.running()) return;
     // A quit that lands while the drain waits ends it before it reads the
     // lane again: the rows stay undelivered for the next boot.

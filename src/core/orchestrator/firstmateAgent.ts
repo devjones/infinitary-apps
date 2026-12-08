@@ -505,7 +505,9 @@ export class FirstmateAgent {
     // drain. Acquire the attachment only after it finishes, as drainInbox
     // does, so neither a steer nor admission retains a conversation replaced
     // meanwhile; later turns take the newest read at once.
-    const sourceFacts = await this.sourceRead.forCaptain();
+    const sourceFacts = this.options.selfSourceFactsAsync
+      ? await this.sourceRead.forCaptain()
+      : undefined;
     if (this.disposed || this.takeBacks.dropped(ask.id)) return;
     const session = await this.seat.ensureSession();
     if (this.takeBacks.dropped(ask.id)) return;
