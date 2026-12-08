@@ -62,7 +62,7 @@ import {
   startedHere,
 } from "./besideRun";
 import { type CardOverlayHost, cardOverlayAbsence, startCardOverlay } from "./cardOverlayWindow";
-import { disableChromiumFeatures } from "./chromiumFeatures";
+import { setChromiumSwitches } from "./chromiumFeatures";
 import { commandStarter, moveLoginToCommand } from "./commandStarter";
 import { windowFileViews } from "./frames/fileViews";
 import { frameFontFiles } from "./frames/fontFiles";
@@ -273,9 +273,9 @@ export async function startApp(
   // starts with, so it is set before the app is ready.
   app.commandLine.appendSwitch("enable-blink-features", FRAME_FOCUS_BLINK_FEATURE);
 
-  // Chromium features the app never uses, off before Chromium reads its
-  // feature list, so a quit never waits on one of them (./chromiumFeatures.ts).
-  disableChromiumFeatures(app.commandLine);
+  // Chromium's switches and the features the app never uses, set before
+  // Chromium reads them (./chromiumFeatures.ts).
+  setChromiumSwitches(app.commandLine);
 
   // userData is decided before anything reads it - above all before the
   // single-instance lock, which lives inside it (./userDataDir.ts). The

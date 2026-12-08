@@ -3,7 +3,7 @@
   "exclusions": [
     {
       "id": "fewer-processes-at-rest",
-      "reason": "Process layout only: the background run rechecks free space on a thread instead of starting a process every 30 seconds, and the card stage lets its prepared card go after a minute nobody touches the window. No view, words or steps change."
+      "reason": "Memory at rest only: the background run rechecks free space on a thread instead of a new process every 30 seconds, the card stage lets its prepared card go after a minute untouched, the window's preload no longer carries every language's words, and its canvases draw on the CPU at the same 60 frames a second. No view, words or steps change."
     }
   ]
 }

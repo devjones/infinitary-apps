@@ -38,3 +38,23 @@ export function disableChromiumFeatures(
   if (added.length === 0) return;
   commandLine.appendSwitch("disable-features", [...current, ...added].join(","));
 }
+
+/**
+ * Switches the window's Chromium starts with, besides the features above.
+ *
+ * `disable-accelerated-2d-canvas` draws every 2D canvas on the CPU. Any one
+ * canvas drawn on the GPU - the first mate figure, the crew orbit, the
+ * glow's offscreen canvases - opens Chromium's canvas drawing context in the
+ * graphics process, about 110 MB held for as long as the window lives, and no
+ * single canvas held it alone. So the switch is the whole process's rather
+ * than a hint per canvas, and a canvas added later cannot bring it back. On
+ * the CPU the figures keep 60 frames a second for the same processor time.
+ * WebGL is not a 2D canvas and stays on the GPU.
+ */
+export const CHROMIUM_SWITCHES: readonly string[] = ["disable-accelerated-2d-canvas"];
+
+/** Sets `CHROMIUM_SWITCHES` and turns off `DISABLED_CHROMIUM_FEATURES`, before the app is ready. */
+export function setChromiumSwitches(commandLine: ChromiumCommandLine): void {
+  for (const name of CHROMIUM_SWITCHES) commandLine.appendSwitch(name);
+  disableChromiumFeatures(commandLine);
+}

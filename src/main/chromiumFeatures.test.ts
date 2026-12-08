@@ -1,10 +1,17 @@
 import { expect, it } from "vitest";
-import { type ChromiumCommandLine, disableChromiumFeatures } from "./chromiumFeatures";
+import {
+  type ChromiumCommandLine,
+  disableChromiumFeatures,
+  setChromiumSwitches,
+} from "./chromiumFeatures";
 
 /** Chromium's command line: one value per switch, the last one written. */
-function commandLine(initial: Record<string, string> = {}): ChromiumCommandLine {
+function commandLine(
+  initial: Record<string, string> = {},
+): ChromiumCommandLine & { switches: Map<string, string> } {
   const switches = new Map(Object.entries(initial));
   return {
+    switches,
     getSwitchValue: (name) => switches.get(name) ?? "",
     appendSwitch(name, value = "") {
       switches.set(name, value);
@@ -26,4 +33,16 @@ it("keeps a list set before the app's code ran, such as Playwright's", () => {
     "Translate",
     "DIPS",
   ]);
+});
+
+// Intent: the captain's ask to trim the window's graphics process at rest
+// while the figures keep 60 frames a second: its 2D canvases draw on the CPU.
+it("draws the window's 2D canvases on the CPU and still turns the unused features off", () => {
+  const line = commandLine({ "disable-features": "Translate" });
+  setChromiumSwitches(line);
+  expect([...line.switches.keys()].sort()).toEqual([
+    "disable-accelerated-2d-canvas",
+    "disable-features",
+  ]);
+  expect(line.getSwitchValue("disable-features")).toBe("Translate,DIPS");
 });
