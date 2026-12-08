@@ -2,6 +2,7 @@ import { appendFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { WEB_SEARCH_OFF_REFUSAL } from "../claude/claudeClientTools";
 import { webSearchAnswer } from "../pi/codexSearch";
 import type { TaskRecord } from "../storage/taskRecords";
 import { ACTION_TEXT_MAX, CrewActions } from "./crewActions";
@@ -42,6 +43,19 @@ function claudeText(seconds: number, text: string): Line {
     uuid: `w${seconds}`,
     timestamp: iso(seconds),
     message: { id: `m${seconds}`, role: "assistant", content: [{ type: "text", text }] },
+  };
+}
+
+/** A Claude client's line for one call's answer, as it writes a tool result. */
+function claudeAnswer(seconds: number, id: string, content: string, isError = false): Line {
+  return {
+    type: "user",
+    sessionId: SESSION,
+    timestamp: iso(seconds),
+    message: {
+      role: "user",
+      content: [{ type: "tool_result", tool_use_id: id, content, is_error: isError }],
+    },
   };
 }
 
@@ -220,7 +234,7 @@ describe("a crewmate's actions, read from its kept session", () => {
       'Searched the web with Codex for "macOS "focus" stealing"',
     ]);
 
-    write(
+    const t8 = write(
       "t8",
       `${SESSION}.jsonl`,
       jsonl([
@@ -242,11 +256,27 @@ describe("a crewmate's actions, read from its kept session", () => {
           },
         },
         claudeCall(3, "WebSearch", { query: "electron focus" }),
+        claudeCall(4, "WebSearch", { query: "electron blur" }),
+      ]),
+    );
+    // Claude's own WebSearch waits for its answer too.
+    expect(reader.of(task("t8")).map((action) => action.text)).toEqual([
+      'Searched the web with Claude for "electron showInactive"',
+      'Searched the web for "electron focus"',
+      'Searched the web for "electron blur"',
+    ]);
+    // The first answers with Claude's pages; the switch, turned off by then, refuses the second.
+    appendFileSync(
+      t8,
+      jsonl([
+        claudeAnswer(5, "t3", 'Web search results for query: "electron focus"\n\nLinks: []'),
+        claudeAnswer(6, "t4", WEB_SEARCH_OFF_REFUSAL, true),
       ]),
     );
     expect(reader.of(task("t8")).map((action) => action.text)).toEqual([
       'Searched the web with Claude for "electron showInactive"',
       'Searched the web with Claude for "electron focus"',
+      'Searched the web for "electron blur"',
     ]);
   });
 

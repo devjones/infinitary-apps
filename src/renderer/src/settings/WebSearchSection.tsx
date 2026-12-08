@@ -3,6 +3,7 @@ import type { WebSearchRow } from "@shared/webSearch";
 import { useEffect } from "react";
 import { Switch } from "../design";
 import { ROW_GAP, SECTION_GAP, SETTINGS_QUIET_TEXT, SectionLabel, SettingRow } from "./settingRows";
+import { useDeviceSignIns } from "./useDeviceSignIns";
 import { useSettingSave } from "./useSettingSave";
 
 /** Each row's name, what it spends and where its queries go. */
@@ -32,16 +33,21 @@ const ROW_WORDS: Record<
 /**
  * The Web search list (docs/web-search.md): the sources crewmates search
  * with instead of opening a browser, each with a switch. A plan row shows
- * only while its plan is connected; Exa Free always shows, last. The list is
- * read again whenever the connected accounts change (`accountsKey`). Saves
- * queue in order, so the switch stays enabled and keeps keyboard focus.
+ * only while its plan is connected here or on a computer that runs work; Exa
+ * Free always shows, last. The list is read again whenever those accounts
+ * change (`accountsKey` here, `thereKey` on the computers). Saves queue in
+ * order, so the switch stays enabled and keeps keyboard focus.
  */
 export function WebSearchSection({ accountsKey }: { accountsKey: string }) {
   const save = useSettingSave(() => window.infinitary.settings.getWebSearch());
-  // biome-ignore lint/correctness/useExhaustiveDependencies: accountsKey is the reason to read again
+  const thereKey = useDeviceSignIns()
+    .flatMap((device) => device.signIns?.accounts ?? [])
+    .map((account) => `${account.providerId}:${account.id}:${account.enabled ? 1 : 0}`)
+    .join(",");
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the keys are the reason to read again
   useEffect(() => {
     void save.refresh();
-  }, [save.refresh, accountsKey]);
+  }, [save.refresh, accountsKey, thereKey]);
   const rows = save.value?.rows ?? [];
   return (
     // A section of its own between Models and the rows under it: the board

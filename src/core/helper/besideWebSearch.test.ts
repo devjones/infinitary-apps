@@ -9,7 +9,7 @@ import type {
   SessionFactory,
   SessionSpec,
 } from "../session/session";
-import { besideWebSearch, type HomeSearchChoice } from "./besideWebSearch";
+import { besideWebSearch, conversationWebSearch, type HomeSearchChoice } from "./besideWebSearch";
 
 /** The Pi runtime a Codex binding carries. */
 type ModelRuntime = Extract<SessionBinding, { backend: "pi" }>["runtime"];
@@ -208,5 +208,73 @@ describe("a web search runs beside the crewmate, on its computer's own accounts"
     expect(there.opened).toEqual([]);
     expect(there.fetched).toEqual([]);
     expect(there.booked).toEqual([]);
+  });
+});
+
+/**
+ * The goal's formal rule, on a Claude crewmate placed on a computer that runs
+ * work: its own WebSearch asks the home before each call whether the Claude
+ * row is on (`providerSearch: "ask"`), so no query reaches Claude once the
+ * row is off, or while the home cannot answer.
+ */
+describe("a placed Claude crewmate's own WebSearch asks the home before each call", () => {
+  function claudeCrewmate(answers: (WebSearchChoice | Error)[]) {
+    const asked: string[] = [];
+    const gate = conversationWebSearch({
+      here: undefined,
+      sessions: {} as Record<"pi" | "claude", SessionFactory>,
+      bind: async () => {
+        throw new Error("a gate binds nothing");
+      },
+      ask: async (channel) => {
+        asked.push(channel);
+        const answer = answers.shift() ?? new Error("the home is out of reach");
+        if (answer instanceof Error) throw answer;
+        return { choice: answer, models: {} } satisfies HomeSearchChoice;
+      },
+      log: () => {},
+      taskId: "task-4",
+      binding: { backend: "claude", accountId: "acct-claude-there" },
+      model: HAIKU,
+      project: "infinitary",
+      providerSearch: "ask",
+    }).providerSearch;
+    return { gate, asked };
+  }
+
+  it("lets a search through while the row is on, refuses it once the row is off or the home cannot answer", async () => {
+    const { gate, asked } = claudeCrewmate([{}, { claude: false }, new Error("link dropped")]);
+    if (typeof gate !== "function") throw new Error(`expected a gate, got ${String(gate)}`);
+    expect(await gate()).toBe(true);
+    expect(await gate()).toBe(false);
+    expect(await gate()).toBe(false);
+    expect(asked).toEqual([
+      "inf:work:web-search-choice",
+      "inf:work:web-search-choice",
+      "inf:work:web-search-choice",
+    ]);
+  });
+
+  it("gives a crewmate with no own row no provider search to ask about", () => {
+    const asked: string[] = [];
+    const placed = conversationWebSearch({
+      here: undefined,
+      sessions: {} as Record<"pi" | "claude", SessionFactory>,
+      bind: async () => {
+        throw new Error("a gate binds nothing");
+      },
+      ask: async (channel) => {
+        asked.push(channel);
+        return { choice: {}, models: {} } satisfies HomeSearchChoice;
+      },
+      log: () => {},
+      taskId: "task-5",
+      binding: { backend: "pi", accountId: "acct-xai" } as SessionBinding,
+      model: { provider: "xai", id: "grok-5" },
+      project: "infinitary",
+      providerSearch: "ask",
+    });
+    expect(placed.providerSearch).toBe(false);
+    expect(asked).toEqual([]);
   });
 });

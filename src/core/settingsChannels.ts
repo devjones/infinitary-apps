@@ -21,7 +21,15 @@ import { modelLookup } from "./pi/modelRuntime";
 export function plainSettingsChannels(
   services: Pick<
     CoreServices,
-    "runbooks" | "costLimit" | "settings" | "usage" | "auth" | "availableModels" | "slots" | "vault"
+    | "runbooks"
+    | "costLimit"
+    | "settings"
+    | "usage"
+    | "auth"
+    | "availableModels"
+    | "slots"
+    | "vault"
+    | "deviceSignIns"
   > &
     Partial<Pick<CoreServices, "placed">>,
 ) {
@@ -77,13 +85,17 @@ function summaryPointView(
 }
 
 /**
- * The Web search list as Settings draws it: a plan row while this home holds
- * an enabled account of its provider, Exa Free always.
+ * The Web search list as Settings draws it: a plan row while this home or a
+ * computer that runs work holds an enabled account of its provider, since a
+ * crewmate there searches with that computer's own account; Exa Free always.
  */
 export function webSearchSettingsView(
-  services: Pick<CoreServices, "settings" | "vault">,
+  services: Pick<CoreServices, "settings" | "vault" | "deviceSignIns">,
 ): WebSearchView {
+  const there = services.deviceSignIns.view().flatMap((device) => device.signIns?.accounts ?? []);
   return webSearchView(services.settings.getWebSearch(), (row) =>
-    services.vault.list(WEB_SEARCH_PLAN_PROVIDERS[row]).some((account) => account.enabled),
+    [...services.vault.list(WEB_SEARCH_PLAN_PROVIDERS[row]), ...there].some(
+      (account) => account.enabled && account.providerId === WEB_SEARCH_PLAN_PROVIDERS[row],
+    ),
   );
 }

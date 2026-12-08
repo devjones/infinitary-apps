@@ -5,6 +5,7 @@ import type { TaskActionLine } from "@shared/tasks";
 import { cutText } from "@shared/textCut";
 import { ROUTED_SEARCH } from "@shared/webSearch";
 import { runsTaskCommand } from "../axi/names";
+import { CLAUDE_WEB_SEARCH_TOOL, WEB_SEARCH_OFF_REFUSAL } from "../claude/claudeClientTools";
 import { redactObserveText } from "../observe/redact";
 import { WEB_SEARCH_SOURCE_NAMES } from "../search/webSearchService";
 import {
@@ -52,6 +53,8 @@ type Followed = {
   actions: TaskActionLine[];
   /** Its routed web searches still waiting for the answer that names their source, by query. */
   searches: { index: number; query: string }[];
+  /** Claude's own WebSearch calls still waiting for their answer, by call id. */
+  clientSearches: { index: number; id: string; query: string }[];
   /** The newest sentence the crewmate wrote in it, when it wrote one. */
   said: TaskActionLine | null;
 };
@@ -139,6 +142,7 @@ export class CrewActions {
         lastAt: 0,
         actions: [],
         searches: [],
+        clientSearches: [],
         said: null,
       };
     }
@@ -164,10 +168,17 @@ export class CrewActions {
                 index: held.actions.length,
                 query: firstLine(call.arguments.query),
               });
+            else if (call.name === CLAUDE_WEB_SEARCH_TOOL && call.id)
+              held.clientSearches.push({
+                index: held.actions.length,
+                id: call.id,
+                query: firstLine(call.arguments.query),
+              });
             held.actions.push({ at, text: actionText(call, worktree) });
           }
         }
         if (held.searches.length > 0) nameSearchSources(text, held);
+        if (held.clientSearches.length > 0) nameClientSearches(text, held);
       }
     }
     return held.actions;
@@ -185,7 +196,7 @@ const ROUTED_ANSWER = /^web_search ("(?:[^"\\]|\\.)*") with (Codex|Claude|Exa Fr
 function nameSearchSources(text: string, held: Followed): void {
   for (const line of text.split("\n")) {
     if (!line.includes('web_search \\"')) continue;
-    for (const answer of answersIn(line)) {
+    for (const { text: answer } of answersIn(line)) {
       const found = ROUTED_ANSWER.exec(answer);
       if (!found) continue;
       let query: string;
@@ -202,33 +213,56 @@ function nameSearchSources(text: string, held: Followed): void {
   }
 }
 
+/**
+ * Claude's own WebSearch names Claude once its answer comes back, unless the
+ * answer is the switch's refusal (`claudeWebSearchGate`), which sent nothing.
+ */
+function nameClientSearches(text: string, held: Followed): void {
+  for (const line of text.split("\n")) {
+    if (!line.includes("tool_result") && !line.includes("toolResult")) continue;
+    for (const answer of answersIn(line)) {
+      const at = held.clientSearches.findIndex((search) => search.id === answer.id);
+      if (at < 0) continue;
+      const search = held.clientSearches.splice(at, 1)[0];
+      const action = search ? held.actions[search.index] : undefined;
+      if (action && search && !answer.text.includes(WEB_SEARCH_OFF_REFUSAL))
+        action.text = oneLine(searchedTheWeb(search.query, WEB_SEARCH_SOURCE_NAMES.claude));
+    }
+  }
+}
+
 /** A web search's action, naming its source once it is known. */
 function searchedTheWeb(query: string, source?: string): string {
   if (source && query) return m.activitySearchedWebWith({ source, query });
   return query ? `Searched the web for "${query}"` : "Searched the web";
 }
 
-/** The text of the tool answers one session line holds, in either dialect. */
-function answersIn(line: string): string[] {
+/** The tool answers one session line holds, in either dialect, each with the call id it answers. */
+function answersIn(line: string): { id: string; text: string }[] {
   let entry: unknown;
   try {
     entry = JSON.parse(line);
   } catch {
     return [];
   }
-  const message = (entry as { message?: { role?: unknown; content?: unknown } }).message;
+  const message = (
+    entry as { message?: { role?: unknown; content?: unknown; toolCallId?: unknown } }
+  ).message;
   const content = message?.content;
   if (!Array.isArray(content)) return [];
-  if (message?.role === "toolResult") return textsOf(content);
-  return content.flatMap((part: { type?: unknown; content?: unknown }) =>
-    part?.type !== "tool_result"
-      ? []
-      : typeof part.content === "string"
+  if (message?.role === "toolResult")
+    return textsOf(content).map((text) => ({ id: String(message.toolCallId ?? ""), text }));
+  return content.flatMap((part: { type?: unknown; content?: unknown; tool_use_id?: unknown }) => {
+    if (part?.type !== "tool_result") return [];
+    const id = String(part.tool_use_id ?? "");
+    const texts =
+      typeof part.content === "string"
         ? [part.content]
         : Array.isArray(part.content)
           ? textsOf(part.content)
-          : [],
-  );
+          : [];
+    return texts.map((text) => ({ id, text }));
+  });
 }
 
 function textsOf(parts: unknown[]): string[] {
@@ -337,10 +371,9 @@ function readingOf(call: SessionToolCall, worktree: string): string {
       const url = firstLine(args.url);
       return url ? `Read ${url}` : "Read a web page";
     }
-    // Claude's client WebSearch is the Claude row's own search; the routed
-    // `web_search` is named once its answer says which row answered.
+    // Named with its source once its answer comes back (`nameSearchSources`,
+    // `nameClientSearches`).
     case "websearch":
-      return searchedTheWeb(firstLine(args.query), WEB_SEARCH_SOURCE_NAMES.claude);
     case "web_search":
       return searchedTheWeb(firstLine(args.query));
     default:

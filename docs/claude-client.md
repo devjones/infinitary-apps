@@ -386,8 +386,8 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   The crew contract's integration test holds it on the installed client: the new conversation's first request carries the model it was handed.
   The client books a fallback's retry under the model that answered it, so that turn's usage has a row per model (`docs/usage.md`).
   The app leaves the client's fallback as the client ships it: it passes no fallback model and does not set `CLAUDE_CODE_DISABLE_REFUSAL_FALLBACK`.
-- **The web search's one-shot (`docs/web-search.md`, "Claude for other crewmates").**
-  When the routed `web_search` asks Claude's row, `runClaudeSearch` (`src/core/search/claudeSearch.ts`) opens one one-shot session on a Claude plan account the account policy picks, its spec carrying `clientSearch`.
+- **The web search's one-shot (`docs/web-search.md`, "The sources").**
+  When the routed `web_search` asks Claude's row, `runClaudeSearch` (`src/core/search/claudeSearch.ts`) opens one one-shot session on a Claude plan account of the crewmate's own computer, its spec carrying `clientSearch`: the account policy's pick at the home, that computer's own account on a computer that runs work (`bindHere`).
   Its only tool is the client's WebSearch (`tools` and `allowedTools` both name it alone), each search's output is read off a `PostToolUse` hook, and its usage is booked on that account.
 - **The kind classifier on Claude (W1 S10).**
   `createClaudeSessionFactory` (`src/core/claude/session.ts`) is Claude's `SessionFactory` on the one session contract (`src/core/session/`), and for the question it serves the one-shot shape: the question's session (`questionSessionSpec`), the adapted decision model's session for a Claude-served model (`docs/decision-models.md`).
