@@ -451,8 +451,10 @@ test("a move asked from a card needs a why to cancel, and the why is the first m
   expect((await view(page, id))?.computerMove?.state).toBe("waiting");
 
   const why = `You asked to keep ${key} here after all, so I cancelled its move to the ${MINI}.`;
-  // e2e-typed-words: the captain changes their mind
-  await ask(app, "Keep it here after all.", [
+  // A scripted turn is found by its words, and the first script with these words is the closed
+  // refusal above, so this ask says it differently.
+  // e2e-typed-words: the captain says it again
+  await ask(app, "Please keep the footer fix on this computer.", [
     { name: "move_task", args: { task_id: key, cancel: true, why } },
   ]);
   await expect.poll(async () => (await view(page, id))?.computerMove).toBeUndefined();
