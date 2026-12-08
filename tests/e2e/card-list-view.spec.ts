@@ -9,6 +9,7 @@ import { conversation, conversationTile, conversationView } from "./lastTurn";
 import { launchApp, shippedChromiumEntry } from "./launch";
 import { promptInput } from "./prompt";
 import { expectNoCard, pager, shownCard, stageAtRest } from "./stack";
+import { MAC_ONLY_TAG } from "./tags";
 import { focusOn, pressWindowKey, regionAfter, runFromSearch } from "./windowKeys";
 
 // The card list view (the captain's ask: "switch between the stack view and
@@ -265,11 +266,7 @@ test("the view commands walk list, stack and conversation, and Esc returns the w
     await expect(litView(page)).toHaveAttribute("data-card-view", "stack");
     await expect(page.locator("[data-card-view-switch] [data-card-view]")).toHaveCount(3);
 
-    // Ctrl+Alt+Arrow belongs to the desktop on Ctrl systems (docs/keyboard.md).
-    const step = (direction: "left" | "right") =>
-      process.platform === "darwin"
-        ? pressWindowKey(app, direction === "left" ? "Left" : "Right", ["meta", "alt"])
-        : runFromSearch(app, page, `views.${direction}`);
+    const step = (direction: "left" | "right") => runFromSearch(app, page, `views.${direction}`);
     await step("left");
     await expect(litView(page)).toHaveAttribute("data-card-view", "list");
     await expect(rows(page)).toHaveCount(waiting);
@@ -348,6 +345,25 @@ test("the view commands walk list, stack and conversation, and Esc returns the w
     await expect(conversation(page)).toHaveCount(0);
     await expect(litView(page)).toHaveAttribute("data-card-view", "stack");
     await expect(page.locator("[data-last-turn]")).toHaveCount(1);
+  } finally {
+    await launched.close();
+  }
+});
+
+test("the Mac’s default view shortcuts reach all three views", { tag: MAC_ONLY_TAG }, async () => {
+  test.skip(process.platform !== "darwin", "Ctrl+Alt+Arrow belongs to the desktop on Ctrl systems");
+  const userDataDir = scratchDir("infinitary-center-view-shortcuts-");
+  seed(userDataDir);
+  const launched = await launchApp({ userDataDir, withMockProvider: true });
+  try {
+    const { app, page } = launched;
+    await expect(litView(page)).toHaveAttribute("data-card-view", "stack");
+    await pressWindowKey(app, "Left", ["meta", "alt"]);
+    await expect(litView(page)).toHaveAttribute("data-card-view", "list");
+    await pressWindowKey(app, "Right", ["meta", "alt"]);
+    await expect(litView(page)).toHaveAttribute("data-card-view", "stack");
+    await pressWindowKey(app, "Right", ["meta", "alt"]);
+    await expect(litView(page)).toHaveAttribute("data-card-view", "conversation");
   } finally {
     await launched.close();
   }
