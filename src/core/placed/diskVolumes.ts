@@ -114,7 +114,10 @@ export class DiscoveryProbes {
   };
 }
 
-/** Without Electron, a worker reads the list; one blocked in a read cannot be stopped. */
+/**
+ * The thread seam: a worker reads the list, and one blocked in a read cannot be stopped. It is the
+ * default discovery without Electron, and every recheck of folders that answered before.
+ */
 function workerProbes(): DiskDiscovery {
   return new DiscoveryProbes((paths, message, exited) => {
     const worker = new Worker(READ_VOLUME, { eval: true, workerData: paths, env: hostEnv() });

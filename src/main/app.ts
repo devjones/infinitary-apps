@@ -276,7 +276,7 @@ export async function startApp(
   // Chromium features the app never uses, off before Chromium reads its
   // feature list, so a quit never waits on one of them (./chromiumFeatures.ts).
   disableChromiumFeatures(app.commandLine);
-  // A run draws nothing a person sees, like the work mode (./chromiumFeatures.ts).
+  // A run shows no window of its own, like the work mode (./chromiumFeatures.ts).
   if (windowless) keepServicesInProcess(app);
 
   // userData is decided before anything reads it - above all before the

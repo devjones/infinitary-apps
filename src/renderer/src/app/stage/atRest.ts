@@ -10,10 +10,18 @@ export const PREPARED_REST_MS = 60_000;
 
 /**
  * What counts as the captain using the window again. The page hears none of
- * these inside a card's frame, so a press there counts through the frame's
- * own `pressed` notice (../presses).
+ * these inside a card's frame: a press there counts through the frame's own
+ * `pressed` notice (../presses), and a wheel over a card's body as the scroll
+ * of the card's own scroller, which a capture listener on the window hears.
  */
-export const ACTIVITY_EVENTS = ["pointerdown", "pointermove", "keydown", "wheel", "focus"] as const;
+export const ACTIVITY_EVENTS = [
+  "pointerdown",
+  "pointermove",
+  "keydown",
+  "wheel",
+  "scroll",
+  "focus",
+] as const;
 
 type Clock = {
   now: () => number;

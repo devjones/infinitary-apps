@@ -48,13 +48,13 @@ function addToFeatureList(
 }
 
 /**
- * A process that draws nothing a person sees - a background run, or the work
+ * A process that shows no window of its own - a background run, or the work
  * mode - runs Chromium's graphics and network services as threads of its own
  * process rather than as processes beside it, and graphics never touches the
- * hardware: its hidden pages, such as a task's browser, draw on the
- * processor. Each of those processes costs its own memory for as long as it
- * lives (docs/run.md, "What each process holds"). Called before the app is
- * ready, which is when Chromium reads all three.
+ * hardware: its task-browser pages draw on the processor. Each of those
+ * processes costs its own memory for as long as it lives (docs/run.md, "What
+ * each process holds"). Called before the app is ready, which is when
+ * Chromium reads all three.
  */
 export function keepServicesInProcess(app: {
   disableHardwareAcceleration: () => void;

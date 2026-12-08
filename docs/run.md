@@ -324,9 +324,8 @@ The first mate stores each setting once and tells the window, the window applies
 
 ## What each process holds
 
-The command draws nothing a person sees, so it keeps no graphics or network process of its own: Chromium's graphics and network services run as threads of the command's process, and the hidden pages of a task's browser draw on the processor (`keepServicesInProcess`, `src/main/chromiumFeatures.ts`).
+The command shows no window of its own, so it keeps no graphics or network process of its own: Chromium's graphics and network services run as threads of the command's process, and the pages of a task's browser, whose pictures the window shows (`docs/task-browser.md`, "The view"), draw on the processor (`keepServicesInProcess`, `src/main/chromiumFeatures.ts`).
 The work mode runs the same way (`src/main/work.ts`).
-A page that asks for WebGL in a task's browser gets Chromium's processor drawing, not the graphics card.
 
 The packaged app cannot run the command as plain Node: its `runAsNode` fuse is off (`docs/architecture.md`, "Electron fuses"), so the command stays an Electron process.
 

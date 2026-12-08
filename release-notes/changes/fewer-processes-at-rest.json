@@ -3,7 +3,7 @@
   "exclusions": [
     {
       "id": "fewer-processes-at-rest",
-      "reason": "Process layout only: the background run rechecks free space on a thread instead of starting a process every 30 seconds, keeps Chromium's graphics and network services inside its own process, and the card stage lets its prepared card go after a minute nobody touches the window. Nothing on screen changes."
+      "reason": "Process layout only: the background run rechecks free space on a thread instead of starting a process every 30 seconds, and keeps Chromium's graphics and network services inside its own process, so a task browser's pages draw on the processor there; the card stage lets its prepared card go after a minute nobody touches the window. No view, words or steps change."
     }
   ]
 }

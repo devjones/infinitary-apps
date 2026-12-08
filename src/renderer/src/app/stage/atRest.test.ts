@@ -71,6 +71,25 @@ describe("a window at rest", () => {
     expect(seen).toEqual([true]);
   });
 
+  /**
+   * The review of this change: a person reading a long card scrolls its body with the pointer over
+   * its frame, and the page hears only the scroll of the card's own scroller.
+   */
+  it("counts a scroll of the card's scroller as a touch", () => {
+    const time = fakeClock();
+    const window = new EventTarget();
+    const seen: boolean[] = [];
+    watchRest(window, 60_000, (resting) => seen.push(resting), time.clock);
+    time.advance(59_000);
+    window.dispatchEvent(new Event("scroll"));
+    time.advance(59_000);
+    expect(seen).toEqual([]);
+    time.advance(1_000);
+    expect(seen).toEqual([true]);
+    window.dispatchEvent(new Event("scroll"));
+    expect(seen).toEqual([true, false]);
+  });
+
   it("counts a press a card's frame reports as a touch", () => {
     const time = fakeClock();
     const window = new EventTarget();
