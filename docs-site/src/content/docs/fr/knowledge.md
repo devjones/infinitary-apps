@@ -1,7 +1,7 @@
 ---
 source:
   start:
-    "edf8f2911835f4f9"
+    "660e0826e0708ebf"
   "#give-a-standing-direction":
     "2a582127e9b73a95"
   "#who-follows-a-direction":
@@ -29,8 +29,8 @@ Elles contiennent trois sortes de choses :
 - Le contexte personnel : ce que vous dites de vous à votre second.
 - Les sources enregistrées : des articles et des pages que vous avez demandé à votre équipage de garder, avec ce qu’ils disent.
 
-<img class="picture-dark" src="/pictures/knowledge-dark.webp" alt="La carte Connaissances sur son onglet Consignes : quatre consignes dans vos propres mots, une pour Partout, une pour votre second uniquement et une pour chacun des projets harbor et website, avec la consigne de publication de Harbor sélectionnée." width="967" height="544" />
-<img class="picture-light" src="/pictures/knowledge-light.webp" alt="La carte Connaissances sur son onglet Consignes : quatre consignes dans vos propres mots, une pour Partout, une pour votre second uniquement et une pour chacun des projets harbor et website, avec la consigne de publication de Harbor sélectionnée." width="967" height="544" />
+<img class="picture-dark" src="/pictures/knowledge-dark.webp" alt="La carte Connaissances sur son onglet Consignes : quatre consignes dans vos propres mots, une pour Partout, une pour votre second uniquement et une pour chacun des projets harbor et website, avec la consigne de publication de Harbor sélectionnée." width="1031" height="580" />
+<img class="picture-light" src="/pictures/knowledge-light.webp" alt="La carte Connaissances sur son onglet Consignes : quatre consignes dans vos propres mots, une pour Partout, une pour votre second uniquement et une pour chacun des projets harbor et website, avec la consigne de publication de Harbor sélectionnée." width="1031" height="580" />
 
 ## Donner une consigne permanente {#give-a-standing-direction}
 

@@ -72,7 +72,7 @@ Directions are instructions to weigh with the work, not data to search: they nev
 - `record_knowledge` refuses a direction and points at `app_change`.
 - A crewmate never writes a direction; it reports the captain's words or choice with `needs_firstmate`.
 - Project scope is exact: project directions follow the project identifier, never a matching name, and a removed project's directions do not pass to a same-name replacement.
-- First mate only directions stay private to the first mate; a crewmate receives its own project's directions and every everywhere one.
+- First mate only directions stay private to the first mate; a crewmate receives its own project's directions and every everywhere one, a task with no project included.
   The captain scope's name says so ("First mate only", `CAPTAIN_SCOPE_NAME`), wherever the window shows it in the window's language, and so does the first mate's `direction` line, so an instruction meant for crewmates goes in a project's scope or everywhere (INF-1217).
   The everywhere scope is named "Everywhere" (`EVERYWHERE_SCOPE_NAME`) and reaches a project added after it was kept (#395).
 

@@ -44,7 +44,7 @@ export const CAPTAIN_SCOPE_NAME = "First mate only";
 
 /**
  * The everywhere scope's name where directions are listed (#395): the first
- * mate and every crewmate in every project read it, a project added later
+ * mate and every crewmate read it, in every project or none, a project added later
  * included (`StandingDirections.visible`). The Knowledge panel says the same
  * in the window's language (`directionScopeName`,
  * `src/panels/knowledge/words.ts`).
@@ -286,9 +286,9 @@ export class StandingDirections {
       change.op === "retire" || (change.op === "revise" && change.scope === undefined)
         ? (previous?.scope ?? PRIVATE_SCOPE)
         : this.scope(change.scope ?? PRIVATE_SCOPE);
-    // Widening a direction to every crewmate also makes a heard one a yes in
-    // every project, so it rests on the captain's own words for it (#395's
-    // approved plan): the change must carry where they were heard.
+    // The first mate widens a direction to every crewmate only on the
+    // captain's own words or click (#395's approved plan), while an add's
+    // scope stays its own judgment: the change must carry where they were heard.
     if (
       change.op === "revise" &&
       scope === EVERYWHERE_SCOPE &&

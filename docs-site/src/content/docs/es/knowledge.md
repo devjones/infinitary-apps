@@ -1,7 +1,7 @@
 ---
 source:
   start:
-    "edf8f2911835f4f9"
+    "660e0826e0708ebf"
   "#give-a-standing-direction":
     "2a582127e9b73a95"
   "#who-follows-a-direction":
@@ -29,8 +29,8 @@ Contiene tres tipos de cosas:
 - Contexto personal: lo que le cuentas a tu primer oficial sobre ti.
 - Fuentes guardadas: artículos y páginas que pediste a tu tripulación que guarde, con lo que dicen.
 
-<img class="picture-dark" src="/pictures/knowledge-dark.webp" alt="La tarjeta de Conocimiento en su pestaña Directions: cuatro directrices con tus propias palabras, una para En todas partes, una solo para tu primer oficial y una para cada uno de los proyectos harbor y website, con la directriz de publicación de Harbor seleccionada." width="967" height="544" />
-<img class="picture-light" src="/pictures/knowledge-light.webp" alt="La tarjeta de Conocimiento en su pestaña Directions: cuatro directrices con tus propias palabras, una para En todas partes, una solo para tu primer oficial y una para cada uno de los proyectos harbor y website, con la directriz de publicación de Harbor seleccionada." width="967" height="544" />
+<img class="picture-dark" src="/pictures/knowledge-dark.webp" alt="La tarjeta de Conocimiento en su pestaña Directions: cuatro directrices con tus propias palabras, una para En todas partes, una solo para tu primer oficial y una para cada uno de los proyectos harbor y website, con la directriz de publicación de Harbor seleccionada." width="1031" height="580" />
+<img class="picture-light" src="/pictures/knowledge-light.webp" alt="La tarjeta de Conocimiento en su pestaña Directions: cuatro directrices con tus propias palabras, una para En todas partes, una solo para tu primer oficial y una para cada uno de los proyectos harbor y website, con la directriz de publicación de Harbor seleccionada." width="1031" height="580" />
 
 ## Dar una directriz permanente {#give-a-standing-direction}
 

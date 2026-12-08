@@ -9,19 +9,21 @@
  * 1. The first mate reads every direction. A crewmate reads an Everywhere
  *    direction whatever its project, one added after the direction was
  *    kept included, and its own project's; never a First mate only one or
- *    another project's.
+ *    another project's. A crewmate on a task with no project reads the
+ *    Everywhere directions alone.
  * 2. A direction is a yes on a task - a kept yes and a cited override alike -
  *    exactly when the task's crewmate reads it and its current revision was
  *    heard from the captain (the captain's pick: "Yes: it is a yes in every
- *    project, like a project direction").
+ *    project, like a project direction", and on this change's review for a
+ *    task with no project: "count a heard one as yes").
  * 3. A revise may move a direction to any scope, keeping its id and history;
  *    widening it to Everywhere needs the captain's words cited, and without
  *    them nothing is saved.
  *
  * Bound: the scopes Everywhere, First mate only and two projects; heard or
- * not; crewmates of those two projects and of a third registered before or
- * after the directions were kept; and every move between the four scopes,
- * cited or not.
+ * not; crewmates of those two projects, of a third registered before or
+ * after the directions were kept, and of a task with no project; and every
+ * move between the four scopes, cited or not.
  */
 import { describe, expect, it } from "vitest";
 import { CaptainOverrides } from "../orchestrator/captainOverrides";
@@ -39,6 +41,9 @@ const LIGHTHOUSE: KnowledgeProject = {
   name: "lighthouse",
   path: "/projects/lighthouse",
 };
+
+/** A task with no project, such as one in the default workspace: its crew is served with no project id. */
+const NO_PROJECT = { id: "", name: "no project" };
 
 const SCOPES = [EVERYWHERE_SCOPE, PRIVATE_SCOPE, HARBOR.id, DOCK.id] as const;
 type Scope = (typeof SCOPES)[number];
@@ -95,13 +100,13 @@ describe("who reads each direction scope, and which count as a yes", () => {
       );
       expect([...firstmate].sort()).toEqual(cases.map((c) => idOf(c.scope, c.heard)).sort());
 
-      for (const project of [HARBOR, DOCK, LIGHTHOUSE]) {
+      for (const project of [HARBOR, DOCK, LIGHTHOUSE, NO_PROJECT]) {
         const taskId = `t-${project.name}`;
         seedTask(tasks, {
           id: taskId,
           title: `Work in ${project.name}`,
           status: "running",
-          repoId: project.id,
+          ...(project.id ? { repoId: project.id } : {}),
         });
         const record = tasks.get(taskId);
         if (!record) throw new Error("No task.");

@@ -11,11 +11,13 @@ What the first mate is now told:
 - The prompt's directions rule adds one sentence: same-worded directions kept for several projects earn one offer on a card to keep them as one everywhere direction, retiring the copies. Home: the core.
 - `update_task`'s `override` may cite a heard direction of the task's project or everywhere. Home: that parameter.
 - A refusal of a cited direction no crew of the task reads names First mate only and other projects' directions, where it named directions for everywhere (`captainOverrides.ts`).
+- The refusal that a task with no project has no direction to cite is gone: such a task may cite a heard everywhere direction (`captainOverrides.ts`).
 - The Standing directions block and the direction read name an everywhere direction's `project` as "Everywhere" (`EVERYWHERE_SCOPE_NAME`, `src/core/knowledge/directions.ts`).
 
 What a crewmate is now told:
 
 - Its Standing directions block carries every everywhere direction beside its project's, whole on the first turn and again on a change or a fold.
+- A crewmate on a task with no project now gets a Standing directions block too, holding the everywhere directions alone, and a heard one counts as its yes (the captain's pick on this change's review).
 - The validation resource rule, `github_write`'s `allowance` and the kept-write hold's way name a served or heard direction where they named a project direction, since an everywhere direction is a yes too.
 - A reviewer's brief names the direction the task's crew is served where it named a project direction.
 

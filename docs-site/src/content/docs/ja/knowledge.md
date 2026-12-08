@@ -1,7 +1,7 @@
 ---
 source:
   start:
-    "edf8f2911835f4f9"
+    "660e0826e0708ebf"
   "#give-a-standing-direction":
     "2a582127e9b73a95"
   "#who-follows-a-direction":
@@ -29,8 +29,8 @@ description: 一等航海士が守り続ける方針、あなた自身につい�
 - 個人的な情報：あなたが自分について一等航海士に伝えたこと。
 - 保存した出典：乗組員に残すよう頼んだ記事やページと、その内容。
 
-<img class="picture-dark" src="/pictures/knowledge-dark.webp" alt="「方針」タブを開いたナレッジのカード：あなた自身の言葉による 4 つの方針（すべての場所向けが 1 つ、一等航海士のみ向けが 1 つ、harbor と website の各プロジェクト向けが 1 つずつ）があり、Harbor のリリースに関する方針が選ばれている。" width="967" height="544" />
-<img class="picture-light" src="/pictures/knowledge-light.webp" alt="「方針」タブを開いたナレッジのカード：あなた自身の言葉による 4 つの方針（すべての場所向けが 1 つ、一等航海士のみ向けが 1 つ、harbor と website の各プロジェクト向けが 1 つずつ）があり、Harbor のリリースに関する方針が選ばれている。" width="967" height="544" />
+<img class="picture-dark" src="/pictures/knowledge-dark.webp" alt="「方針」タブを開いたナレッジのカード：あなた自身の言葉による 4 つの方針（すべての場所向けが 1 つ、一等航海士のみ向けが 1 つ、harbor と website の各プロジェクト向けが 1 つずつ）があり、Harbor のリリースに関する方針が選ばれている。" width="1031" height="580" />
+<img class="picture-light" src="/pictures/knowledge-light.webp" alt="「方針」タブを開いたナレッジのカード：あなた自身の言葉による 4 つの方針（すべての場所向けが 1 つ、一等航海士のみ向けが 1 つ、harbor と website の各プロジェクト向けが 1 つずつ）があり、Harbor のリリースに関する方針が選ばれている。" width="1031" height="580" />
 
 ## 方針を伝える {#give-a-standing-direction}
 

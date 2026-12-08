@@ -155,7 +155,8 @@ describe("an override citing a heard direction", () => {
       expect(answer).toContain(why);
       expect(h.tasks.get("t-release")?.delivery?.override).toBeUndefined();
     }
-    // A task with no project has no project direction to cite.
+    // A task with no project reads no project's directions, so it cannot cite
+    // one (it may cite a heard Everywhere one: the captain's pick on #395's review).
     seedTask(h.tasks, { id: "t-loose", title: "Tidy the release notes", status: "idle" });
     const loose = await override(h, "t-loose", {
       holds: ["checks"],
@@ -163,7 +164,7 @@ describe("an override citing a heard direction", () => {
       from: "d:lighthouse",
     });
     expect(loose).toContain(OVERRIDE_REFUSED);
-    expect(loose).toContain("belongs to no project");
+    expect(loose).toContain("d:lighthouse is not a direction");
     expect(h.tasks.get("t-loose")?.delivery?.override).toBeUndefined();
   });
 

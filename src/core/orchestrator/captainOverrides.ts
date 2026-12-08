@@ -97,8 +97,6 @@ const CITED_DIRECTION_WHY = {
     "The standing directions cannot be read here, so no direction can be cited; cite the captain's own words.",
   unreadable: (reason: string) =>
     `The standing directions cannot be read now (${reason}); cite the captain's own words.`,
-  noProject: (handle: string) =>
-    `${handle} belongs to no project, so no project direction reaches it; cite the captain's own words.`,
   notProject: (id: string, handle: string) =>
     `d:${id} is not a direction ${handle}'s crew reads: a First mate only one, or one of another project, passes no hold here. Cite a current direction of its project or everywhere, or the captain's own words.`,
   missing: (id: string) =>
@@ -352,14 +350,13 @@ export class CaptainOverrides {
     const refused = (why: string) => ({ ok: false as const, text: `${OVERRIDE_REFUSED} ${why}` });
     const directions = this.options.knowledge?.directions;
     if (!directions) return refused(CITED_DIRECTION_WHY.noKnowledge);
-    if (!record.repoId) return refused(CITED_DIRECTION_WHY.noProject(handle));
     const all = directions.revisions();
     if (!(all instanceof Map)) return refused(CITED_DIRECTION_WHY.unreadable(all.reason));
     const known = all.get(id);
     if (!known || known.retired) return refused(CITED_DIRECTION_WHY.missing(id));
     // The directions this task's crew is served are the ones it may cite.
     const row = directions
-      .standing({ kind: "crewmate", taskId, repoId: record.repoId })
+      .standing({ kind: "crewmate", taskId, repoId: record.repoId ?? "" })
       .find((entry) => entry.id === id);
     if (!row) return refused(CITED_DIRECTION_WHY.notProject(id, handle));
     if (row.origin !== "captain-turn" || !row.heard)
@@ -700,7 +697,7 @@ export class CaptainOverrides {
       const covers = requestWriteEffectOf(standing)?.standing ?? "";
       const scope =
         (card.taskId ? this.options.tasks.get(card.taskId)?.repoId : undefined) ?? undefined;
-      // A revision names no scope: it keeps the one of the direction it revises.
+      // A revision that names no scope keeps the one of the direction it revises.
       const savedScope =
         saved.scope ??
         (whole && scope && card.taskId

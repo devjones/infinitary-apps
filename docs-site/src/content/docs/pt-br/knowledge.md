@@ -1,7 +1,7 @@
 ---
 source:
   start:
-    "edf8f2911835f4f9"
+    "660e0826e0708ebf"
   "#give-a-standing-direction":
     "2a582127e9b73a95"
   "#who-follows-a-direction":
@@ -29,8 +29,8 @@ Ele guarda três tipos de coisa:
 - Contexto pessoal: o que você conta ao seu imediato sobre você.
 - Fontes salvas: artigos e páginas que você pediu para sua tripulação guardar, com o que eles dizem.
 
-<img class="picture-dark" src="/pictures/knowledge-dark.webp" alt="O cartão de Conhecimento na aba Diretrizes: quatro diretrizes com as suas próprias palavras, uma para Em todo lugar, uma só para o seu imediato e uma para cada um dos projetos harbor e website, com a diretriz de lançamento do Harbor selecionada." width="967" height="544" />
-<img class="picture-light" src="/pictures/knowledge-light.webp" alt="O cartão de Conhecimento na aba Diretrizes: quatro diretrizes com as suas próprias palavras, uma para Em todo lugar, uma só para o seu imediato e uma para cada um dos projetos harbor e website, com a diretriz de lançamento do Harbor selecionada." width="967" height="544" />
+<img class="picture-dark" src="/pictures/knowledge-dark.webp" alt="O cartão de Conhecimento na aba Diretrizes: quatro diretrizes com as suas próprias palavras, uma para Em todo lugar, uma só para o seu imediato e uma para cada um dos projetos harbor e website, com a diretriz de lançamento do Harbor selecionada." width="1031" height="580" />
+<img class="picture-light" src="/pictures/knowledge-light.webp" alt="O cartão de Conhecimento na aba Diretrizes: quatro diretrizes com as suas próprias palavras, uma para Em todo lugar, uma só para o seu imediato e uma para cada um dos projetos harbor e website, com a diretriz de lançamento do Harbor selecionada." width="1031" height="580" />
 
 ## Dar uma diretriz permanente {#give-a-standing-direction}
 

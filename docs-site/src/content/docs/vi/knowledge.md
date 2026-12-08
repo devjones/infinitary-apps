@@ -1,7 +1,7 @@
 ---
 source:
   start:
-    "edf8f2911835f4f9"
+    "660e0826e0708ebf"
   "#give-a-standing-direction":
     "2a582127e9b73a95"
   "#who-follows-a-direction":
@@ -29,8 +29,8 @@ Nó chứa ba loại:
 - Ngữ cảnh cá nhân: những gì bạn kể với thuyền phó về bản thân.
 - Nguồn đã lưu: các bài viết và trang bạn đã nhờ thủy thủ đoàn giữ lại, cùng nội dung của chúng.
 
-<img class="picture-dark" src="/pictures/knowledge-dark.webp" alt="Thẻ Kiến thức ở thẻ mục Chỉ dẫn: bốn chỉ dẫn bằng lời của chính bạn, một cho Mọi nơi, một chỉ cho thuyền phó của bạn và mỗi cái một cho dự án harbor và website, với chỉ dẫn phát hành Harbor đang được chọn." width="967" height="544" />
-<img class="picture-light" src="/pictures/knowledge-light.webp" alt="Thẻ Kiến thức ở thẻ mục Chỉ dẫn: bốn chỉ dẫn bằng lời của chính bạn, một cho Mọi nơi, một chỉ cho thuyền phó của bạn và mỗi cái một cho dự án harbor và website, với chỉ dẫn phát hành Harbor đang được chọn." width="967" height="544" />
+<img class="picture-dark" src="/pictures/knowledge-dark.webp" alt="Thẻ Kiến thức ở thẻ mục Chỉ dẫn: bốn chỉ dẫn bằng lời của chính bạn, một cho Mọi nơi, một chỉ cho thuyền phó của bạn và mỗi cái một cho dự án harbor và website, với chỉ dẫn phát hành Harbor đang được chọn." width="1031" height="580" />
+<img class="picture-light" src="/pictures/knowledge-light.webp" alt="Thẻ Kiến thức ở thẻ mục Chỉ dẫn: bốn chỉ dẫn bằng lời của chính bạn, một cho Mọi nơi, một chỉ cho thuyền phó của bạn và mỗi cái một cho dự án harbor và website, với chỉ dẫn phát hành Harbor đang được chọn." width="1031" height="580" />
 
 ## Đưa ra một chỉ dẫn cố định {#give-a-standing-direction}
 

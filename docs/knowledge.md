@@ -13,7 +13,7 @@ Saving an article does not mean the captain believes it, and neither a stored cl
 
 Knowledge runs in every build, including stable.
 The panel, browser, tools, context and purge share the same service.
-A task held on another computer (`docs/helper.md`) receives its project directions on its served turns, as a task here does once that computer reports its conversation's folds, and has the same Knowledge tools as one on this Mac: each call asks this Mac to read or write under the same actor and factual access, and nothing of the collection is kept there.
+A task held on another computer (`docs/helper.md`) receives its everywhere and project directions on its served turns, as a task here does once that computer reports its conversation's folds, and has the same Knowledge tools as one on this Mac: each call asks this Mac to read or write under the same actor and factual access, and nothing of the collection is kept there.
 
 ## Where it is kept
 
@@ -66,7 +66,7 @@ A crewmate cannot retire an entry or change a direction.
 Task tools offer no saving grant, and a task shape an older build saved with its `knowledge_access` grant reads without it (`docs/saved-data-compatibility.md`, "Retired task fields").
 Every reference stays inside its collection, and an unreadable entry is indistinguishable from a missing one.
 Project directions follow exact identifiers, never a matching project name.
-Only that project's directions and the Everywhere ones reach a crewmate, including fresh, resumed and placed turns; First mate only directions stay with the first mate.
+Only that project's directions and the Everywhere ones reach a crewmate, including fresh, resumed and placed turns; a crewmate on a task with no project reads the Everywhere ones alone, and a heard one is its yes too; First mate only directions stay with the first mate.
 A direction is saved for one repository, and reaches a crewmate in every repository of the same project (`KnowledgeDeps.projects.together`).
 A development practice the captain states for a project, such as how its tests, style, structure or commits work, is never a direction: it is how that project works, so the first mate has a crewmate write it into the project's own `AGENTS.md`, or the `CLAUDE.md` it keeps instead.
 How the first mate runs a project's work, such as who merges, when work starts and which models it uses, stays a direction.

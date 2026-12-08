@@ -217226,7 +217226,7 @@ ${startersHtml()}`;
     }).optional(),
     answer: object({ at: number(), action: string(), label: string() }).optional(),
     outcome: words$1.optional(),
-    /** Source of the approval, once granted: a kept card, standing override, or project direction. */
+    /** Source of the approval, once granted: a kept card, standing override, or a direction the task's crew is served. */
     yes: string().min(1).max(200).optional(),
     /** The named source as of the request, never rebound to later words under the same id. */
     allowanceSnapshot: object({ at: number(), revision: number().int().positive().optional() }).optional()
