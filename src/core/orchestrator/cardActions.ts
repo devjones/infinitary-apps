@@ -1628,6 +1628,10 @@ export class CardActions {
     this.browsers.browserReturned(taskId, returned);
   }
 
+  cancelBrowserHandoffs(taskId: string): void {
+    this.browsers.cancelBrowserHandoffs(taskId);
+  }
+
   pageUnanswered(taskId: string, unanswered: PageUnanswered): void {
     this.browsers.pageUnanswered(taskId, unanswered);
   }
