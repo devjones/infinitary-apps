@@ -302,7 +302,11 @@ type Adapter = {
    * manager's own limit: running once started, at-login with nobody logged
    * in as this user, failed when the manager refused.
    */
-  restart: (context: BackgroundContext, service: Service) => Promise<InBackgroundNow>;
+  restart: (
+    context: BackgroundContext,
+    service: Service,
+    signal?: AbortSignal,
+  ) => Promise<InBackgroundNow>;
   state: (context: BackgroundContext, service: Service) => Promise<InBackgroundNow>;
 };
 
@@ -344,7 +348,7 @@ const AGENTS: Record<"launchd" | "systemd" | "schtasks", Adapter> = {
     resume: async (context, service) => {
       await launchdOf(context).bootstrap(service);
     },
-    restart: (context, service) => launchdOf(context).restart(service),
+    restart: (context, service, signal) => launchdOf(context).restart(service, signal),
     state: (context, service) => launchdOf(context).state(service.label),
   },
   systemd: {
@@ -365,7 +369,7 @@ const AGENTS: Record<"launchd" | "systemd" | "schtasks", Adapter> = {
     resume: async (context, service) => {
       await systemdOf(context).start(service.label);
     },
-    restart: (context, service) => systemdOf(context).restart(service.label),
+    restart: (context, service, signal) => systemdOf(context).restart(service.label, signal),
     state: (context, service) => systemdOf(context).state(service.label),
   },
   /**
@@ -411,8 +415,11 @@ const AGENTS: Record<"launchd" | "systemd" | "schtasks", Adapter> = {
       await startRunTask(schtasks, service.label);
     },
     // The run is asked to stop itself; the task's repeat starts it again within a minute.
-    restart: async (context, service) => {
-      if (!(await schedulerOf(context).schtasks(["/Query", "/TN", service.label])).ok)
+    restart: async (context, service, signal) => {
+      if (
+        !(await schedulerOf(context).schtasks(["/Query", "/TN", service.label])).ok ||
+        signal?.aborted
+      )
         return "failed";
       requestRunStop(context.dataDir);
       return "running";
@@ -511,7 +518,12 @@ export function serviceFiles(service: Service): string[] {
  */
 export async function startInBackground(
   context: BackgroundContext,
-  options: { launcher: Launcher; env: Readonly<Record<string, string>>; app: string | null },
+  options: {
+    launcher: Launcher;
+    env: Readonly<Record<string, string>>;
+    app: string | null;
+    readiness?: Awaited<ReturnType<typeof linuxReadiness>>;
+  },
 ): Promise<InBackgroundNow> {
   const moved = await moveInBackground(context, {
     ...options,
@@ -553,10 +565,11 @@ export async function moveInBackground(
     launcher: Launcher;
     env: Readonly<Record<string, string>>;
     app: string | null;
+    readiness?: Awaited<ReturnType<typeof linuxReadiness>>;
   },
 ): Promise<MovedInBackground> {
   if ("systemctl" in context) {
-    const readiness = await linuxReadiness(context);
+    const readiness = options.readiness ?? (await linuxReadiness(context));
     if (readiness === "unavailable" || readiness === "unknown") {
       const installed = readInstalled(context.dataDir);
       if (!installed.service) writeInstalled(context.dataDir, { ...installed, app: options.app });
@@ -794,8 +807,10 @@ export async function pauseInBackground(
 export async function restartInBackground(
   context: BackgroundContext,
   service: Service,
+  signal?: AbortSignal,
 ): Promise<InBackgroundNow> {
-  return adapterOf(context).restart(context, service);
+  signal?.throwIfAborted();
+  return adapterOf(context).restart(context, service, signal);
 }
 
 /** Starts the agent again after a pause that changed nothing. */

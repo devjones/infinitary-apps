@@ -6,7 +6,8 @@ import {
   restartRefusalSaid,
 } from "@shared/deviceRestart";
 import { type DeviceView, deviceLabel, deviceRunsWork } from "@shared/devices";
-import { type Said, said } from "@shared/i18n/said";
+import { englishOf, type Said, said, wordSaid } from "@shared/i18n/said";
+import { REMOTE_ACCESS_DISABLED_REASON } from "@shared/managedPolicy";
 import { runsForAnotherFirstmate } from "@shared/sshConnection";
 import {
   RESTART_SAVE_MS,
@@ -20,6 +21,7 @@ import type { WorkDevices } from "../placed/workDevices";
 
 /** What a restart over SSH came to there (`RemoteLogin.restartThere`). */
 export type RestartOverSsh =
+  | typeof REMOTE_ACCESS_DISABLED_REASON
   | "restarted"
   | "update-instead"
   | "not-logged-in"
@@ -115,6 +117,14 @@ export class ComputerRestarts {
         }
       }
       const refused = await this.ask(device, route);
+      if (refused === REMOTE_ACCESS_DISABLED_REASON) {
+        const heading = said("settingsPolicyHeading");
+        const reason = said("settingsPolicyRemoteOff");
+        const words = (fact: Said) => wordSaid(fact) ?? englishOf(fact);
+        note(heading, "warn");
+        note(reason, "warn");
+        return { refused: "failed", lines: [words(heading), words(reason)] };
+      }
       if (refused) return refuse(refused);
       const came = await back.came();
       if (came) note(said("devicesRestarted", { device: label }));
@@ -135,7 +145,7 @@ export class ComputerRestarts {
   private async ask(
     device: DeviceView,
     route: "ssh" | "connection",
-  ): Promise<DeviceRestartRefusal | null> {
+  ): Promise<DeviceRestartRefusal | typeof REMOTE_ACCESS_DISABLED_REASON | null> {
     if (route === "ssh") {
       const outcome = (await this.host.restartOverSsh?.(device)) ?? "out-of-reach";
       return outcome === "restarted" ? null : outcome;

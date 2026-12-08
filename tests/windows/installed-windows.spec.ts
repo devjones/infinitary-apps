@@ -990,12 +990,12 @@ test("the Windows installer installs for this person, offers Git, starts the com
       keep("work-join-console.txt", consoleText(consolePid));
       if (evidence) screenshot(join(evidence, "work-join-console.png"));
 
-      // Task Scheduler runs `work run` as this person in their session, again each minute after it ends.
+      // Task Scheduler runs `work run --background` as this person in their session, again each minute after it ends.
       await expect.poll(() => runTask(label)?.state, { timeout: 120_000 }).toBe("Running");
       const task = runTask(label);
       keep("work-task.json", JSON.stringify(task, null, 2));
       expect(task?.execute.toLowerCase()).toBe(executable.toLowerCase());
-      expect(task?.arguments).toBe("work run");
+      expect(task?.arguments).toBe("work run --background");
       expect(task?.logonType).toBe("Interactive");
       const again = ps<string>(
         "@((Get-ScheduledTask -TaskPath '\\' -TaskName $env:WORK_TASK).Triggers | ForEach-Object { $_.Repetition.Interval } | Where-Object { $_ }) -join ' '",
@@ -1085,7 +1085,7 @@ test("the Windows installer installs for this person, offers Git, starts the com
       const task = runTask(label);
       keep("window-work-task.json", JSON.stringify(task, null, 2));
       expect(task?.execute.toLowerCase()).toBe(executable.toLowerCase());
-      expect(task?.arguments).toBe("work run");
+      expect(task?.arguments).toBe("work run --background");
       expect(task?.logonType).toBe("Interactive");
       await expect.poll(() => home.reached, { timeout: 120_000 }).toContain(device?.id);
       // The run the window started has gone while the joined work run reaches the home, before

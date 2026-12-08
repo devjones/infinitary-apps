@@ -8,6 +8,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { join } from "node:path";
+import { REMOTE_ACCESS_DISABLED_REASON } from "@shared/managedPolicy";
 import { workOutcomeLine } from "@shared/remoteLogin";
 import { afterEach, describe, expect, it } from "vitest";
 import { claudeOnComputer } from "../../../tests/helpers/computerClaude";
@@ -23,6 +24,7 @@ import {
 } from "./background";
 import { cleanUp, LEFT_CLAUDE_ACCOUNTS } from "./cleanUp";
 import { removeFromHome, restartFromHome, updateFromHome } from "./fromHome";
+import { lockFolder } from "./lock";
 import { finishRemoval, helperStatus } from "./run";
 import { helperWords } from "./words";
 
@@ -96,6 +98,38 @@ afterEach(() => {
 });
 
 describe("the work mode started by its home over Remote Login", () => {
+  // Restriction may reach the receiver while a remote removal waits for the running work.
+  it("preserves enrollment and restores the existing service when a remote removal is suspended", async () => {
+    const at = await joined();
+    const saved = new JoinedHome(at.dataDir, () => {}).read();
+    const release = lockFolder(at.dataDir);
+    const policy = new AbortController();
+    const removing = removeFromHome({
+      dataDir: at.dataDir,
+      background: at.background,
+      backgroundEnv: {},
+      expected: EXPECTED,
+      signal: policy.signal,
+    });
+    try {
+      expect(at.asked).toContainEqual(["bootout", `gui/502/${label}`]);
+      policy.abort();
+      release();
+      await expect(removing).resolves.toEqual({
+        firstmate: "refused",
+        reason: REMOTE_ACCESS_DISABLED_REASON,
+      });
+      expect(new JoinedHome(at.dataDir, () => {}).read()).toEqual(saved);
+      expect(at.asked).toContainEqual([
+        "bootstrap",
+        "gui/502",
+        readInstalled(at.dataDir).service?.file,
+      ]);
+    } finally {
+      release();
+    }
+  });
+
   it("updates to the copy the home sent: stops the run, keeps the copy, starts it again", async () => {
     const at = await joined();
     const sent = bundleAt(scratchDir("infinitary-from-home-sent-"), "the home's version");

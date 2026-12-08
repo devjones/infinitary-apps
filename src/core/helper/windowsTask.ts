@@ -331,6 +331,41 @@ export async function createTask(
   return (await schtasks(["/Create", "/TN", options.label, "/XML", options.file, "/F"])).ok;
 }
 
+/** Upgrades the action of a kept legacy work task without restarting it or changing its triggers. */
+export async function markLegacyWorkTask(
+  schtasks: Schtasks,
+  task: { label: string; file: string },
+): Promise<void> {
+  let kept: string;
+  try {
+    kept = readFileSync(task.file)
+      .toString("utf16le")
+      .replace(/^\uFEFF/, "");
+  } catch {
+    return;
+  }
+  const argsOf = (xml: string) => /<Arguments>([^<]*)<\/Arguments>/.exec(xml)?.[1];
+  const commandOf = (xml: string) => /<Command>([^<]*)<\/Command>/.exec(xml)?.[1];
+  const args = argsOf(kept);
+  const command = commandOf(kept);
+  if (!command || !args || !/(^| )work run$/.test(args)) return;
+  const read = await schtasks(["/Query", "/TN", task.label, "/XML"]);
+  const xml = read.output.replace(/\0/g, "").replace(/^[^<]*/, "");
+  if (!read.ok || argsOf(xml) !== args || commandOf(xml) !== command) return;
+  const marked = xml.replace(
+    /<Arguments>[^<]*<\/Arguments>/,
+    () => `<Arguments>${args} --background</Arguments>`,
+  );
+  const staged = `${task.file}.${process.pid}.background`;
+  try {
+    writeTaskFile(staged, marked);
+    if (await createTask(schtasks, { label: task.label, file: staged }))
+      writeTaskFile(task.file, marked);
+  } finally {
+    rmSync(staged, { force: true });
+  }
+}
+
 /** Asks Task Scheduler to start the task now: true once it took the request. */
 export async function startRunTask(schtasks: Schtasks, label: string): Promise<boolean> {
   return (await schtasks(["/Run", "/TN", label])).ok;

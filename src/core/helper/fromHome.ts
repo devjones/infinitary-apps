@@ -1,12 +1,14 @@
 import { rmSync } from "node:fs";
 import { join } from "node:path";
 import type { DeviceGrant } from "@shared/devices";
+import { REMOTE_ACCESS_DISABLED_REASON } from "@shared/managedPolicy";
 import { POLICY_STABLE, type WorkOutcome } from "@shared/remoteLogin";
 import { isStableVersion } from "@shared/semver";
 import type { ExpectedHome } from "@shared/sshConnection";
 import { JoinedHome } from "../devices/joinedHome";
 import {
   type BackgroundContext,
+  linuxReadiness,
   pauseInBackground,
   readInstalled,
   restartInBackground,
@@ -44,7 +46,13 @@ import { homeLabel } from "./words";
  * folder: that is `busy`, and the background is loaded again as it was.
  */
 
+const restricted = (): WorkOutcome => ({
+  firstmate: "refused",
+  reason: REMOTE_ACCESS_DISABLED_REASON,
+});
+
 export type FromHomeContext = {
+  signal?: AbortSignal;
   dataDir: string;
   /**
    * The home and computer the home expects this folder to run work for:
@@ -93,7 +101,8 @@ export async function updateFromHome(
   context: FromHomeContext,
   fetched: string,
 ): Promise<WorkOutcome> {
-  const { dataDir, background } = context;
+  const { dataDir, background, signal } = context;
+  if (signal?.aborted) return restricted();
   const joined = new JoinedHome(dataDir, () => {}).read();
   if (!joined) return { firstmate: "refused", reason: "not-joined" };
   if (!expectedHere(joined.grant, context.expected))
@@ -105,8 +114,18 @@ export async function updateFromHome(
     (await (context.keepsStable?.() ?? Promise.resolve(false)).catch(() => true))
   )
     return { firstmate: "refused", reason: POLICY_STABLE };
+  const readiness =
+    background && "systemctl" in background ? await linuxReadiness(background) : undefined;
+  if (signal?.aborted) return restricted();
   const before = readInstalled(dataDir);
   const release = await takeFolder(context, before.service);
+  if (signal?.aborted) {
+    if (release) {
+      release();
+      if (before.service && background) await resumeInBackground(background, before.service);
+    }
+    return restricted();
+  }
   if (!release) return { firstmate: "refused", reason: "busy" };
   if (trialInProgress(dataDir)) {
     release();
@@ -146,6 +165,7 @@ export async function updateFromHome(
           launcher,
           env: context.backgroundEnv,
           app: kept,
+          ...(readiness ? { readiness } : {}),
         }).catch(() => "failed" as const)
       : "none";
   // A copy under another name - the app on the other side of the Infinitary
@@ -191,13 +211,23 @@ export async function restartInstalled(
   context: FromHomeContext,
   launcher: Launcher,
 ): Promise<WorkOutcome> {
-  const { dataDir, background } = context;
+  const { dataDir, background, signal } = context;
+  if (signal?.aborted) return restricted();
   const joined = new JoinedHome(dataDir, () => {}).read();
   if (!joined) return { firstmate: "refused", reason: "not-joined" };
   if (!expectedHere(joined.grant, context.expected))
     return { firstmate: "refused", reason: "other-home" };
+  const readiness =
+    background && "systemctl" in background ? await linuxReadiness(background) : undefined;
   const before = readInstalled(dataDir);
   const release = await takeFolder(context, before.service);
+  if (signal?.aborted) {
+    if (release) {
+      release();
+      if (before.service && background) await resumeInBackground(background, before.service);
+    }
+    return restricted();
+  }
   if (!release) return { firstmate: "refused", reason: "busy" };
   release();
   keepWhereItRuns(context);
@@ -206,6 +236,7 @@ export async function restartInstalled(
         launcher,
         env: context.backgroundEnv,
         app: null,
+        ...(readiness ? { readiness } : {}),
       }).catch(() => "failed" as const)
     : "none";
   return { firstmate: "updated", background: state };
@@ -220,14 +251,18 @@ export async function restartInstalled(
  * logged in as this user, and `failed` when the manager refused.
  */
 export async function restartFromHome(context: FromHomeContext): Promise<WorkOutcome> {
-  const { dataDir, background } = context;
+  const { dataDir, background, signal } = context;
+  if (signal?.aborted) return restricted();
   const joined = new JoinedHome(dataDir, () => {}).read();
   if (!joined) return { firstmate: "refused", reason: "not-joined" };
   if (!expectedHere(joined.grant, context.expected))
     return { firstmate: "refused", reason: "other-home" };
   const { service } = readInstalled(dataDir);
   if (!background || !service) return { firstmate: "refused", reason: "not-set-up" };
-  const state = await restartInBackground(background, service).catch(() => "failed" as const);
+  const state = await restartInBackground(background, service, signal).catch(
+    () => "failed" as const,
+  );
+  if (signal?.aborted) return restricted();
   if (state === "running") return { firstmate: "restarted" };
   return { firstmate: "refused", reason: state === "at-login" ? "not-logged-in" : "failed" };
 }
@@ -241,7 +276,8 @@ export async function restartFromHome(context: FromHomeContext): Promise<WorkOut
  * login Firstmate made here is left to the work's own run, which it starts.
  */
 export async function removeFromHome(context: FromHomeContext): Promise<WorkOutcome> {
-  const { dataDir, background } = context;
+  const { dataDir, background, signal } = context;
+  if (signal?.aborted) return restricted();
   const joinedHome = new JoinedHome(dataDir, () => {});
   const joined = joinedHome.read();
   if (!joined && !joinedHome.unfinished()) return { firstmate: "refused", reason: "not-joined" };
@@ -250,6 +286,13 @@ export async function removeFromHome(context: FromHomeContext): Promise<WorkOutc
     return { firstmate: "refused", reason: "other-home" };
   const { service } = readInstalled(dataDir);
   const release = await takeFolder(context, service);
+  if (signal?.aborted) {
+    if (release) {
+      release();
+      if (service && background) await resumeInBackground(background, service);
+    }
+    return restricted();
+  }
   if (!release) return { firstmate: "refused", reason: "busy" };
   let outcome: WorkOutcome;
   let claudeLater = false;
@@ -305,9 +348,14 @@ async function takeFolder(
   context: FromHomeContext,
   service: Service | null,
 ): Promise<(() => void) | null> {
-  const { background, dataDir } = context;
+  const { background, dataDir, signal } = context;
+  if (signal?.aborted) return null;
   if (service && background) await pauseInBackground(background, service);
-  const release = await takeFolderWithin(dataDir, context.lockWaitMs ?? STOPPED_RUN_WAIT_MS);
+  const release = await takeFolderWithin(
+    dataDir,
+    context.lockWaitMs ?? STOPPED_RUN_WAIT_MS,
+    signal,
+  );
   if (!release && service && background) await resumeInBackground(background, service);
   return release;
 }

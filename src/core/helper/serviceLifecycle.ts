@@ -382,10 +382,13 @@ export async function loadAgent(
   uid: number,
   agent: Agent,
   started?: (facts: MacStartFacts) => void,
+  signal?: AbortSignal,
 ): Promise<MacLoad> {
   const domain = `gui/${uid}`;
   const job = `${domain}/${agent.label}`;
+  signal?.throwIfAborted();
   await launchctl(["bootout", job]);
+  signal?.throwIfAborted();
   if ((await launchctl(["bootstrap", domain, agent.file])).ok) {
     const atLoad = await watchJobStart(launchctl, job, 0);
     if (atLoad.start === "unreadable") return "running";
@@ -393,6 +396,7 @@ export async function loadAgent(
       started?.({ outcome: "started", runs: atLoad.runs, directStart: false });
       return "running";
     }
+    if (signal?.aborted) return "never-ran";
     const after = await startJobDirectly(launchctl, job, 0);
     if (after.start === "unreadable") return "running";
     const outcome = after.start === "started" ? "started" : "never-ran";
@@ -437,8 +441,8 @@ export function launchdLifecycle(launchctl: Launchctl, uid: number) {
   const job = (label: string) => `${domain}/${label}`;
   return {
     write: writeAgent,
-    load: (agent: Agent, started?: (facts: MacStartFacts) => void) =>
-      loadAgent(launchctl, uid, agent, started),
+    load: (agent: Agent, started?: (facts: MacStartFacts) => void, signal?: AbortSignal) =>
+      loadAgent(launchctl, uid, agent, started, signal),
     /** Loads the file again with no check of its start: a resume after a pause that changed nothing. */
     async bootstrap(agent: Agent): Promise<boolean> {
       return (await launchctl(["bootstrap", domain, agent.file])).ok;
@@ -460,8 +464,9 @@ export function launchdLifecycle(launchctl: Launchctl, uid: number) {
      * stop that hangs past launchd's own limit: running once started,
      * at-login with nobody logged in as this user, failed when launchd refused.
      */
-    async restart(agent: Agent): Promise<InBackgroundNow> {
+    async restart(agent: Agent, signal?: AbortSignal): Promise<InBackgroundNow> {
       if (!(await launchctl(["print", domain])).ok) return "at-login";
+      signal?.throwIfAborted();
       await launchctl(["bootout", job(agent.label)]);
       if ((await launchctl(["bootstrap", domain, agent.file])).ok) return "running";
       // A bootout that answered before the run went leaves it loaded: launchd
@@ -550,11 +555,14 @@ export function systemdLifecycle(
      * `write`, when given, writes the unit once systemd can be asked, so
      * nothing is written where it cannot start.
      */
-    async load(unit: string, write?: () => void): Promise<InBackgroundNow> {
+    async load(unit: string, write?: () => void, signal?: AbortSignal): Promise<InBackgroundNow> {
       const ready = await readiness();
+      signal?.throwIfAborted();
       if (ready !== "available") return ready;
       write?.();
-      if ((await lifecycle.reload()) && (await user(["restart", unit])).ok) return "running";
+      const reloaded = await lifecycle.reload();
+      signal?.throwIfAborted();
+      if (reloaded && (await user(["restart", unit])).ok) return "running";
       const after = await readiness();
       return after === "available" ? "failed" : after;
     },
@@ -581,8 +589,9 @@ export function systemdLifecycle(
       return (await user(["start", unit])).ok;
     },
     /** Stops its run and starts it again; the unit's own TimeoutStopSec forces a stop that hangs past 20 s. */
-    async restart(unit: string): Promise<InBackgroundNow> {
+    async restart(unit: string, signal?: AbortSignal): Promise<InBackgroundNow> {
       const ready = await readiness();
+      signal?.throwIfAborted();
       if (ready !== "available") return ready;
       return (await user(["restart", unit])).ok ? "running" : "failed";
     },

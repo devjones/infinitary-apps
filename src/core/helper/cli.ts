@@ -57,6 +57,7 @@ import { finishRemoval, helperStatus, startHelper, workLog } from "./run";
 import { startRunAgent } from "./runAgent";
 import { type Launcher, userUnitsDir } from "./serviceLifecycle";
 import { runsSourceBuild } from "./sourceBuild";
+import { markLegacyWorkTask } from "./windowsTask";
 import { helperWords } from "./words";
 
 /**
@@ -322,15 +323,32 @@ export async function runCli(args: readonly string[], context: CliContext): Prom
     standIns: readStandIns(context.place.packaged, context.env),
   });
   const service = command === "run" ? readInstalled(context.place.dataDir).service : null;
-  const installed =
-    command === "run" &&
-    ((rest.length === 1 && rest[0] === "--background") ||
-      (rest.length === 0 &&
-        service &&
-        (context.env[RUN_AGENT_ENV] === service.label ||
-          context.env.XPC_SERVICE_NAME === service.label ||
-          (hostPlatform() === "linux" && Boolean(context.env.INVOCATION_ID)))));
+  const manager = context.serviceManager;
   try {
+    let installed = command === "run" && rest.length === 1 && rest[0] === "--background";
+    if (service && rest.length === 0) {
+      installed =
+        context.env[RUN_AGENT_ENV] === service.label ||
+        context.env.XPC_SERVICE_NAME === service.label;
+      if (!installed && manager && "systemctl" in manager && context.env.INVOCATION_ID) {
+        const pid = await manager.systemctl([
+          "--user",
+          "show",
+          "--property=MainPID",
+          "--value",
+          service.label,
+        ]);
+        installed = pid.ok && pid.output.trim() === String(process.pid);
+      }
+      if (
+        !installed &&
+        manager &&
+        "schtasks" in manager &&
+        owner.current().effective.disableRemoteAccess
+      ) {
+        await markLegacyWorkTask(manager.schtasks, service);
+      }
+    }
     if (!installed) return await runCommand(args, context, owner);
     const stop = context.stopSignal().then(() => true);
     const wrapped = { ...context, stopSignal: () => stop.then(() => {}) };
@@ -513,6 +531,7 @@ async function runCommand(
             // The helper's run (./run.ts) keeps each address's last good copy here.
             folder: join(place.dataDir, POLICY_ADDRESS_FOLDER),
           }),
+        ...(signal ? { signal } : {}),
       };
       if (command === "restart") {
         if (flags.fetched || flags.onHomeMac !== undefined) break;
@@ -665,17 +684,20 @@ async function runCommand(
         // this work folder, in the background, as the window's would.
         ...(serviceManager
           ? {
-              startHome: async () =>
-                (await startRunAgent({
-                  label: runLabelOf(place.flavor),
-                  dataDir: dirname(dataDir),
-                  homeDir: homedir(),
-                  uid,
-                  unitsDir: userUnitsDir(context.env, homedir()),
-                  launcher: fetchedLauncher(readInstalled(dataDir).app) ?? context.launcher,
-                  env: context.backgroundEnv,
-                  ...serviceManager,
-                })) === "running",
+              startHome: async (signal) =>
+                (await startRunAgent(
+                  {
+                    label: runLabelOf(place.flavor),
+                    dataDir: dirname(dataDir),
+                    homeDir: homedir(),
+                    uid,
+                    unitsDir: userUnitsDir(context.env, homedir()),
+                    launcher: fetchedLauncher(readInstalled(dataDir).app) ?? context.launcher,
+                    env: context.backgroundEnv,
+                    ...serviceManager,
+                  },
+                  signal,
+                )) === "running",
             }
           : {}),
       });

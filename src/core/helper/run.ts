@@ -443,7 +443,7 @@ export type StartHelperOptions = {
    * (docs/devices.md, "Moving the first mate"), answering whether it
    * started; a computer that cannot start one takes no move.
    */
-  startHome?: () => Promise<boolean>;
+  startHome?: (signal?: AbortSignal) => Promise<boolean>;
   /** Where a first mate here would answer; this computer's own offered addresses unless a test says. */
   homeAddresses?: () => string[];
   /** This user's home folder, where a moved first mate's projects and Claude conversations land; the real one unless a test says. */
@@ -843,8 +843,8 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     ...(options.homeMoveFree ? { free: options.homeMoveFree } : {}),
     ...(options.standbyLock ? { lock: options.standbyLock.custody } : {}),
     // The first mate running here keeps no copy of its own record: the copy goes once it starts.
-    startHome: async () => {
-      const started = (await options.startHome?.()) ?? false;
+    startHome: async (signal) => {
+      const started = (await options.startHome?.(signal)) ?? false;
       if (started)
         await standby.answer(STANDBY_DROP_ORDER, []).catch((error: unknown) => {
           log(`could not drop the copy kept here: ${String(error)}`);
@@ -1521,7 +1521,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     firstMateHere: () => homeMove.firstMateRunning(),
     arrive: (order) => homeMove.takeOver(order),
     filesOf: (move) => homeMove.filesOf(move),
-    recover: (move) => homeMove.recover(move),
+    recover: (move, signal) => homeMove.recover(move, signal),
     copies: {
       inReach: () => peers.inReach(),
       ask: (deviceId, channel, args) => peers.ask(deviceId, channel, args),

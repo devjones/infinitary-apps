@@ -399,9 +399,12 @@ async function leaveFor(
     await probeHome(already.grant, already.grant.homeKey, {
       timeoutMs: options.timeoutMs,
       ...homeDialOptions(dataDir, already.grant, options.now),
+      ...(options.dial?.signal ? { signal: options.dial.signal } : {}),
     });
+    if (options.dial?.signal?.aborted) return restricted(io);
     return alreadyJoined(io, already, options.interfaces);
   } catch {
+    if (options.dial?.signal?.aborted) return restricted(io);
     // Out of reach, or something else answers there: the person decides.
   }
   try {

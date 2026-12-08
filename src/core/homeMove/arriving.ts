@@ -121,7 +121,7 @@ export type IncomingHomeMoveOptions = {
   /** Reads a disk's free space; `statfsFree` unless a test stands in a disk of known room. */
   free?: FreeBytes;
   /** Starts the first mate here in the background; answers whether it started. */
-  startHome: () => Promise<boolean>;
+  startHome: (signal?: AbortSignal) => Promise<boolean>;
   /**
    * This computer's own lock for the first mate's Secrets, the custody a
    * copy's lock lives in (docs/devices.md, "Secrets in a move"); absent, no
@@ -203,7 +203,7 @@ export class IncomingHomeMove {
         });
       case HOME_ABANDON_ORDER: {
         const [{ move, cancelled }] = homeMoveOrders[HOME_ABANDON_ORDER].request.parse(args);
-        return this.abandon(move, cancelled === true);
+        return this.abandon(move, cancelled === true, signal);
       }
       case HOME_LOCK_ORDER: {
         const [{ move, hybrid }] = homeMoveOrders[HOME_LOCK_ORDER].request.parse(args);
@@ -293,17 +293,22 @@ export class IncomingHomeMove {
    * addresses and the home number it took; any other is undone, its set-aside folders put back and its
    * files dropped, and answers null.
    */
-  async recover(move: string): Promise<{ addresses: string[]; homeNumber: number } | null> {
+  async recover(
+    move: string,
+    signal?: AbortSignal,
+  ): Promise<{ addresses: string[]; homeNumber: number } | null> {
+    signal?.throwIfAborted();
     const dir = this.dirOf(move);
     const arrivedFile = join(dir, ARRIVED_FILE);
     const settled = existsSync(arrivedFile)
       ? (JSON.parse(readFileSync(arrivedFile, "utf8")) as Arrived)
-      : await this.settleStarting(move);
+      : await this.settleStarting(move, signal);
     if (settled)
       return {
         addresses: settled.addresses,
         homeNumber: readHomeNumber(join(this.options.homeData, "devices")),
       };
+    signal?.throwIfAborted();
     this.undo(move);
     this.closeReceived(move);
     rmSync(dir, { recursive: true, force: true });
@@ -326,13 +331,17 @@ export class IncomingHomeMove {
    * An arrive cut short while the first mate started is settled first: a
    * first mate running here keeps the move.
    */
-  private abandon(move: string, cancelled = false): Promise<{ dropped: boolean }> {
+  private abandon(
+    move: string,
+    cancelled = false,
+    signal?: AbortSignal,
+  ): Promise<{ dropped: boolean }> {
     const running = this.abandoning.get(move);
     if (running) return running;
-    const abandoned = this.abandonOnce(move)
+    const abandoned = this.abandonOnce(move, signal)
       .then((answer) => {
         // The captain cancelled: what earlier unfinished moves left goes too.
-        if (answer.dropped && cancelled) void this.dropUnfinished(move);
+        if (!signal?.aborted && answer.dropped && cancelled) void this.dropUnfinished(move);
         return answer;
       })
       .finally(() => this.abandoning.delete(move));
@@ -340,10 +349,11 @@ export class IncomingHomeMove {
     return abandoned;
   }
 
-  private async abandonOnce(move: string): Promise<{ dropped: boolean }> {
+  private async abandonOnce(move: string, signal?: AbortSignal): Promise<{ dropped: boolean }> {
     const dir = this.dirOf(move);
     if (this.arriving.has(move) || existsSync(join(dir, ARRIVED_FILE))) return { dropped: false };
-    if (await this.settleStarting(move)) return { dropped: false };
+    if (await this.settleStarting(move, signal)) return { dropped: false };
+    signal?.throwIfAborted();
     this.undo(move);
     await this.dropLockMade(move);
     this.closeReceived(move);
@@ -359,15 +369,17 @@ export class IncomingHomeMove {
    * arrived; one that cannot start is left for the undo. Answers the
    * arrival, or null.
    */
-  private async settleStarting(move: string): Promise<Arrived | null> {
+  private async settleStarting(move: string, signal?: AbortSignal): Promise<Arrived | null> {
+    signal?.throwIfAborted();
     const dir = this.dirOf(move);
     const arrivingFile = join(dir, ARRIVING_FILE);
     if (!existsSync(arrivingFile)) return null;
     const state = JSON.parse(readFileSync(arrivingFile, "utf8")) as Arriving;
     if (!state.starting || !state.addresses?.length) return null;
     let started = await firstMateAnswers(join(this.options.homeData, LOCAL_DOOR_FOLDER));
+    if (!started) signal?.throwIfAborted();
     try {
-      if (!started) started = await this.options.startHome();
+      if (!started) started = await this.options.startHome(signal);
     } catch (caught) {
       this.options.log(`could not start the first mate here: ${String(caught)}`);
     }
@@ -735,8 +747,9 @@ export class IncomingHomeMove {
     const arrivedFile = join(dir, ARRIVED_FILE);
     if (existsSync(arrivedFile)) return JSON.parse(readFileSync(arrivedFile, "utf8")) as Arrived;
     if (existsSync(join(dir, ARRIVING_FILE))) {
-      const settled = await this.settleStarting(order.move);
+      const settled = await this.settleStarting(order.move, signal);
       if (settled) return settled;
+      signal?.throwIfAborted();
       this.undo(order.move);
       throw new Error("The move was cut short here and is undone. Move your first mate again.");
     }
@@ -829,7 +842,7 @@ export class IncomingHomeMove {
       state.starting = true;
       keep();
       try {
-        started = await this.options.startHome();
+        started = await this.options.startHome(signal);
       } catch (caught) {
         this.options.log(`could not start the first mate here: ${String(caught)}`);
       }

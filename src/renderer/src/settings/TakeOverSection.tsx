@@ -259,7 +259,13 @@ export function TwoHomesNote({ name, other }: { name: string; other: string | nu
  * so the other steps down once it hears it; Keep the other steps this one
  * down to it.
  */
-export function KeepHomeQuestion({ other }: { other: { deviceId: string; name: string } }) {
+export function KeepHomeQuestion({
+  other,
+  localOnly,
+}: {
+  other: { deviceId: string; name: string };
+  localOnly?: boolean;
+}) {
   const [keeping, setKeeping] = useState<string | null>(null);
   const [said, setSaid] = useState<string | null>(null);
   const keep = (choice: string) => {
@@ -274,6 +280,7 @@ export function KeepHomeQuestion({ other }: { other: { deviceId: string; name: s
   return (
     <KeepHomeQuestionView
       other={other.name}
+      localOnly={localOnly === true}
       keeping={keeping}
       said={said}
       onKeep={(here) => keep(here ? "here" : other.deviceId)}
@@ -285,11 +292,13 @@ export function KeepHomeQuestionView({
   other,
   keeping,
   said,
+  localOnly,
   onKeep,
 }: {
   other: string;
   keeping: string | null;
   said: string | null;
+  localOnly?: boolean;
   onKeep: (here: boolean) => void;
 }) {
   return (
@@ -307,15 +316,17 @@ export function KeepHomeQuestionView({
               </span>
             )}
           </span>
-          <Button
-            variant="ghost"
-            size="sm"
-            disabled={keeping !== null}
-            pending={keeping !== null && keeping !== "here"}
-            onClick={() => onKeep(false)}
-          >
-            {m.settingsKeepHomeOther({ other })}
-          </Button>
+          {!localOnly && (
+            <Button
+              variant="ghost"
+              size="sm"
+              disabled={keeping !== null}
+              pending={keeping !== null && keeping !== "here"}
+              onClick={() => onKeep(false)}
+            >
+              {m.settingsKeepHomeOther({ other })}
+            </Button>
+          )}
           <Button
             variant="secondary"
             size="sm"

@@ -1484,6 +1484,7 @@ export function DevicesTabView(
           {m.settingsPolicyHeading()} · {m.settingsPolicyRemote()}: {m.settingsPolicyRemoteOff()}
         </div>
         {problem && <SettingError error={here(problem)} surface="devices" />}
+        {standbyViews.twoHomes && <KeepHomeQuestion other={standbyViews.twoHomes} localOnly />}
         <div className="fm-devices-box" data-devices-list="">
           {ownRow}
           {devices.map((device) => (
