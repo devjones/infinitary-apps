@@ -131,6 +131,12 @@ export type StackSlice = {
    * card layer alone, from the stage's width and the Appearance switch.
    */
   viewBand: 1 | 2 | 3;
+  /**
+   * How far the card's column stands right of the stage's centre side by
+   * side, in px (0 in one view), written by the card layer alone: the main
+   * message and its strip stand under the card's column, as the pager does.
+   */
+  cardColumnShift: number;
   /** The column last asked to take the keyboard (`focusColumn`), for the card layer to focus. */
   columnFocus: { view: CenterView; seq: number };
   /**
@@ -521,6 +527,7 @@ export function stackSlice(set: ShellSet, get: ShellGet): StackSlice {
     conversation: null,
     viewMove: { seq: 0, to: "stack", motion: "slide" },
     viewBand: 1,
+    cardColumnShift: 0,
     columnFocus: { view: "stack", seq: 0 },
     focusColumn: (view) => {
       const s = get();

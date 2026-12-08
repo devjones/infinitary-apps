@@ -470,10 +470,11 @@ Where the stage's views stand side by side (`docs/renderer.md`, "Side-by-side vi
 `views.left` and `views.right` (⌥⌘← and ⌥⌘→) put the keyboard in the column beside the focused one in the row, opening the conversation where it is not on screen and giving the list back in its place, and stop at either end; `cards.view` (⇧⌘U) moves between the list and the card, and `firstmate.reply` puts the keyboard in the conversation.
 In the list's column ↑ and ↓ light a row and show its card beside the list at once; Enter or a row's press puts the keyboard in the card's column.
 A conversation tile shows its card in the card's column, and Esc there goes back to the conversation.
-Esc goes back to the column the keyboard came from while that one still stands (`columnEscape`, `stage/columnFocus.ts`), else to the card's; in the conversation's column it also closes the conversation, but only in two columns, where the list stands behind it; in the list's column it does nothing.
+Esc goes back to the column the keyboard came from while that one still stands (`columnEscape`, `stage/viewColumns.ts`), else to the card's; in the conversation's column it also closes the conversation, but only in two columns, where the list stands behind it; in the list's column it does nothing.
 A held view in the card's column closes on Esc as it does on the stage, and the keyboard goes back to the column it came from.
 Each column is a part of its own for F6: the list lands on its lit row, the conversation on its newest card tile, or on the column itself while it holds none.
 `cards.previous` and `cards.next` (⇧⌘[ and ⇧⌘]) page the card's column from any column.
+On a maximized card a view key or a segment's press restores the card first, as Esc does, then puts the keyboard in the column it asked for.
 `viewColumns.test.ts` checks every stage width up to 6,000 px and every stack length up to four, with and without the conversation, for the bands, the columns' places and where Esc and the view keys leave the keyboard; `tests/e2e/side-by-side-views.spec.ts` walks them in the window.
 
 ## Moving by a key of your own

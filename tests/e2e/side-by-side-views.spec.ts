@@ -68,6 +68,11 @@ const litViews = (page: Page) =>
     .evaluateAll((lit) => lit.map((segment) => segment.getAttribute("data-card-view")));
 const underlined = (page: Page) =>
   page.locator("[data-card-view-switch] [data-focused]").getAttribute("data-card-view");
+/** The horizontal centre of an element's box, in window px. */
+const centreOf = async (page: Page, selector: string) => {
+  const box = await page.locator(selector).first().boundingBox();
+  return box ? Math.round(box.x + box.width / 2) : null;
+};
 const litRow = (page: Page) =>
   column(page, "list").locator('[role="option"][aria-selected="true"]');
 
@@ -112,8 +117,10 @@ test("a wide window walks the list, the card and the conversation as columns, an
     await expect(column(page, "list")).toHaveCount(0);
     await expect.poll(() => focusedColumn(page)).toBe("conversation");
     await expect.poll(() => litViews(page)).toEqual(["stack", "conversation"]);
-    // The card stays where it was beside it.
+    // The card stays where it was beside it, with the main message under it.
     await expect(shownCard(page, seeds[1].title)).toBeVisible();
+    const cardCentre = await centreOf(page, '[data-view-column="stack"]');
+    await expect.poll(() => centreOf(page, "[data-prompt-dock]")).toBe(cardCentre);
 
     // Esc in two columns closes the conversation and goes back to the card.
     await pressWindowKey(app, "Escape");
@@ -160,6 +167,28 @@ test("a wider window stands all three columns, a maximized card covers them, and
     await expect(page.locator("[data-card-layer][data-card-maximized]")).toHaveCount(0);
     await expect(column(page, "list")).toBeVisible();
     await expect(column(page, "conversation")).toBeVisible();
+
+    // On a maximized card a view key restores it and puts the keyboard in the column asked for.
+    await shownCard(page, seeds[0].title).locator("[data-card-size-toggle]").click();
+    await expect(page.locator("[data-card-layer][data-card-maximized]")).toBeVisible();
+    await pressWindowKey(app, "Left", ["meta", "alt"]);
+    await expect(page.locator("[data-card-layer][data-card-maximized]")).toHaveCount(0);
+    await expect.poll(() => focusedColumn(page)).toBe("list");
+
+    // Fewer columns keep the one that holds the keyboard: the list, then the conversation.
+    await resizeWindow(app, page, { width: 1920, height: 1200 });
+    await expect(column(page, "conversation")).toHaveCount(0);
+    await expect(column(page, "list")).toBeVisible();
+    await expect.poll(() => focusedColumn(page)).toBe("list");
+    await resizeWindow(app, page, { width: 2600, height: 1200 });
+    await expect(column(page, "conversation")).toBeVisible();
+    await pressWindowKey(app, "Right", ["meta", "alt"]);
+    await pressWindowKey(app, "Right", ["meta", "alt"]);
+    await expect.poll(() => focusedColumn(page)).toBe("conversation");
+    await resizeWindow(app, page, { width: 1920, height: 1200 });
+    await expect(column(page, "list")).toHaveCount(0);
+    await expect(column(page, "conversation")).toBeVisible();
+    await resizeWindow(app, page, { width: 2600, height: 1200 });
 
     // Turned off in Appearance, the same window shows one view.
     await page.getByRole("button", { name: "Settings", exact: true }).click();

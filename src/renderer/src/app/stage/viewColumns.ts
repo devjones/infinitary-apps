@@ -126,10 +126,7 @@ export function columnBeside(count: number, from: CenterView, dir: 1 | -1): Cent
  * stands in place of is asked for, else nothing. Null when `to` cannot
  * stand: the list with fewer than `LIST_LEAST` entries.
  */
-export function columnChange(
-  facts: ColumnFacts,
-  to: CenterView,
-): "open" | "close" | "none" | null {
+export function columnChange(facts: ColumnFacts, to: CenterView): "open" | "close" | "none" | null {
   const on = columnsOnScreen(facts);
   if (!on) return null;
   if (on.includes(to)) return "none";
