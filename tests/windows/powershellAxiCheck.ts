@@ -141,7 +141,8 @@ async function pollUntil<T>(
  * with `infinitary-load-axi cancel`, which on Windows ends the run's job, the bare command
  * lists the run's command and folder from its Windows process, and the wrapper says a signal
  * ended the run after its program started. Fails when the listing misses the run, the cancel
- * is refused, the run outlives it, or the wrapper ends without its ended line.
+ * is refused, the run outlives it, or the wrapper ends without its ended line and then its
+ * peak line.
  */
 async function cancelOwnRun(
   ps: PowerShellTarget,
@@ -201,6 +202,18 @@ async function cancelOwnRun(
       throw new Error(
         `${ps.name} cancelled run expected exit 143 and its ended line, got ${exitCode}: ${errors}`,
       );
+    // INF-10486 part run-peak-line: the wrapper's last line names the run's peak memory
+    // beside its 1024 MiB declaration, after the ended line; this line is fed no readings
+    // unless the check's sampler ran, so either wording names the declaration.
+    await pollUntil(
+      () => errors,
+      (text) =>
+        /\npeak memory (\d+ MiB measured of 1024 MiB declared \(summed resident memory of the run's processes, highest of \d+ readings?, one every 2 seconds\)|not measured: the run ended before the line's first reading of it \(one every 2 seconds\); 1024 MiB declared)\r?\n$/.test(
+          text.slice(text.indexOf(endedLine)),
+        ),
+      30_000,
+      `${ps.name} cancelled run's peak line after its ended line (${errors})`,
+    );
     if (line.snapshot().runs.length !== 0)
       throw new Error(
         `${ps.name} cancelled run still in the line: ${JSON.stringify(line.snapshot().runs)}`,
