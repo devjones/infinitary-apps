@@ -6843,6 +6843,7 @@
     <plurals name="uiTaskFactsPlanSkipped">
         <item quantity="other">· bỏ qua %1$s</item>
     </plurals>
+    <string name="uiTaskFactsPriority">Mức ưu tiên</string>
     <string name="uiTaskFactsProgress">Tiến độ</string>
     <string name="uiTaskFactsProject">Dự án</string>
     <string name="uiTaskFactsReadDaysBefore">đọc trước đó %1$s ng</string>
@@ -6855,11 +6856,17 @@
     <string name="uiTaskFactsShowEarlier">Hiện các mục trước · %1$s</string>
     <string name="uiTaskFactsSkipped">đã bỏ qua</string>
     <string name="uiTaskFactsTask">Tác vụ</string>
+    <string name="uiTaskPriorityHigh">Cao</string>
+    <string name="uiTaskPriorityLow">Thấp</string>
+    <string name="uiTaskPriorityUrgent">Khẩn cấp</string>
     <string name="uiTaskResourceRun">Lượt chạy</string>
     <plurals name="uiTaskResourceRunFree">
         <item quantity="other">đứng đầu hàng chờ · còn trống %2$s bộ xử lý và %1$s GB</item>
     </plurals>
+    <string name="uiTaskResourceRunHigh">ưu tiên cao</string>
+    <string name="uiTaskResourceRunLow">ưu tiên thấp</string>
     <string name="uiTaskResourceRunUnavailable">Không có trạng thái lượt chạy trên %1$s</string>
+    <string name="uiTaskResourceRunUrgent">khẩn cấp</string>
     <plurals name="uiTaskResourceRunWaited">
         <item quantity="other">đã chờ %1$s phút</item>
     </plurals>

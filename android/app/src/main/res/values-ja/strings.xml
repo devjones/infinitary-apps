@@ -6843,6 +6843,7 @@
     <plurals name="uiTaskFactsPlanSkipped">
         <item quantity="other">· %1$s件スキップ</item>
     </plurals>
+    <string name="uiTaskFactsPriority">優先度</string>
     <string name="uiTaskFactsProgress">進捗</string>
     <string name="uiTaskFactsProject">プロジェクト</string>
     <string name="uiTaskFactsReadDaysBefore">%1$s日前に取得</string>
@@ -6855,11 +6856,17 @@
     <string name="uiTaskFactsShowEarlier">以前の項目を表示 · %1$s</string>
     <string name="uiTaskFactsSkipped">スキップ</string>
     <string name="uiTaskFactsTask">タスク</string>
+    <string name="uiTaskPriorityHigh">高</string>
+    <string name="uiTaskPriorityLow">低</string>
+    <string name="uiTaskPriorityUrgent">緊急</string>
     <string name="uiTaskResourceRun">実行</string>
     <plurals name="uiTaskResourceRunFree">
         <item quantity="other">次に実行 · 空き %2$s プロセッサ・%1$s GB</item>
     </plurals>
+    <string name="uiTaskResourceRunHigh">優先度高</string>
+    <string name="uiTaskResourceRunLow">優先度低</string>
     <string name="uiTaskResourceRunUnavailable">%1$s の実行状況を取得できません</string>
+    <string name="uiTaskResourceRunUrgent">緊急</string>
     <plurals name="uiTaskResourceRunWaited">
         <item quantity="other">%1$s 分待機中</item>
     </plurals>

@@ -6843,6 +6843,7 @@
     <plurals name="uiTaskFactsPlanSkipped">
         <item quantity="other">· 略過 %1$s 項</item>
     </plurals>
+    <string name="uiTaskFactsPriority">優先順序</string>
     <string name="uiTaskFactsProgress">進度</string>
     <string name="uiTaskFactsProject">專案</string>
     <string name="uiTaskFactsReadDaysBefore">選擇前 %1$s 天讀取</string>
@@ -6855,11 +6856,17 @@
     <string name="uiTaskFactsShowEarlier">顯示較早的項目 · %1$s</string>
     <string name="uiTaskFactsSkipped">已略過</string>
     <string name="uiTaskFactsTask">任務</string>
+    <string name="uiTaskPriorityHigh">高</string>
+    <string name="uiTaskPriorityLow">低</string>
+    <string name="uiTaskPriorityUrgent">緊急</string>
     <string name="uiTaskResourceRun">執行</string>
     <plurals name="uiTaskResourceRunFree">
         <item quantity="other">排在最前 · 閒置 %2$s 個處理器和 %1$s GB</item>
     </plurals>
+    <string name="uiTaskResourceRunHigh">高優先順序</string>
+    <string name="uiTaskResourceRunLow">低優先順序</string>
     <string name="uiTaskResourceRunUnavailable">無法取得 %1$s 上的執行狀態</string>
+    <string name="uiTaskResourceRunUrgent">緊急</string>
     <plurals name="uiTaskResourceRunWaited">
         <item quantity="other">已等待 %1$s 分鐘</item>
     </plurals>

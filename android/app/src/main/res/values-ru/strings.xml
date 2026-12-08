@@ -7503,6 +7503,7 @@
         <item quantity="many">· пропущено: %1$s</item>
         <item quantity="other">· пропущено: %1$s</item>
     </plurals>
+    <string name="uiTaskFactsPriority">Приоритет</string>
     <string name="uiTaskFactsProgress">Прогресс</string>
     <string name="uiTaskFactsProject">Проект</string>
     <string name="uiTaskFactsReadDaysBefore">данные за %1$s д до выбора</string>
@@ -7515,6 +7516,9 @@
     <string name="uiTaskFactsShowEarlier">Показать более ранние · %1$s</string>
     <string name="uiTaskFactsSkipped">пропущено</string>
     <string name="uiTaskFactsTask">Задача</string>
+    <string name="uiTaskPriorityHigh">Высокий</string>
+    <string name="uiTaskPriorityLow">Низкий</string>
+    <string name="uiTaskPriorityUrgent">Срочно</string>
     <string name="uiTaskResourceRun">Запуск</string>
     <plurals name="uiTaskResourceRunFree">
         <item quantity="one">первый в очереди · свободно: %2$s процессор и %1$s ГБ</item>
@@ -7522,7 +7526,10 @@
         <item quantity="many">первый в очереди · свободно: %2$s процессоров и %1$s ГБ</item>
         <item quantity="other">первый в очереди · свободно: %2$s процессора и %1$s ГБ</item>
     </plurals>
+    <string name="uiTaskResourceRunHigh">высокий приоритет</string>
+    <string name="uiTaskResourceRunLow">низкий приоритет</string>
     <string name="uiTaskResourceRunUnavailable">Состояние запуска недоступно на компьютере %1$s</string>
+    <string name="uiTaskResourceRunUrgent">срочно</string>
     <plurals name="uiTaskResourceRunWaited">
         <item quantity="one">ожидание: %1$s минута</item>
         <item quantity="few">ожидание: %1$s минуты</item>

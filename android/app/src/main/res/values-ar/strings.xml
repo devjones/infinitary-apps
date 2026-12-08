@@ -7943,6 +7943,7 @@
         <item quantity="many">· تم تخطي %1$s</item>
         <item quantity="other">· تم تخطي %1$s</item>
     </plurals>
+    <string name="uiTaskFactsPriority">الأولوية</string>
     <string name="uiTaskFactsProgress">التقدّم</string>
     <string name="uiTaskFactsProject">المشروع</string>
     <string name="uiTaskFactsReadDaysBefore">قُرئ قبل %1$s ي</string>
@@ -7955,6 +7956,9 @@
     <string name="uiTaskFactsShowEarlier">عرض الأقدم · %1$s</string>
     <string name="uiTaskFactsSkipped">متخطّى</string>
     <string name="uiTaskFactsTask">المهمة</string>
+    <string name="uiTaskPriorityHigh">عالية</string>
+    <string name="uiTaskPriorityLow">منخفضة</string>
+    <string name="uiTaskPriorityUrgent">عاجلة</string>
     <string name="uiTaskResourceRun">التشغيل</string>
     <plurals name="uiTaskResourceRunFree">
         <item quantity="zero">الأول في الدور · المتاح: %2$s معالج و%1$s غيغابايت</item>
@@ -7964,7 +7968,10 @@
         <item quantity="many">الأول في الدور · المتاح: %2$s معالج و%1$s غيغابايت</item>
         <item quantity="other">الأول في الدور · المتاح: %2$s معالج و%1$s غيغابايت</item>
     </plurals>
+    <string name="uiTaskResourceRunHigh">أولوية عالية</string>
+    <string name="uiTaskResourceRunLow">أولوية منخفضة</string>
     <string name="uiTaskResourceRunUnavailable">حالة التشغيل غير متاحة على %1$s</string>
+    <string name="uiTaskResourceRunUrgent">عاجلة</string>
     <plurals name="uiTaskResourceRunWaited">
         <item quantity="zero">ينتظر منذ %1$s دقيقة</item>
         <item quantity="one">ينتظر منذ دقيقة واحدة</item>

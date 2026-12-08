@@ -7063,6 +7063,7 @@
         <item quantity="one">· %1$s übersprungen</item>
         <item quantity="other">· %1$s übersprungen</item>
     </plurals>
+    <string name="uiTaskFactsPriority">Priorität</string>
     <string name="uiTaskFactsProgress">Fortschritt</string>
     <string name="uiTaskFactsProject">Projekt</string>
     <string name="uiTaskFactsReadDaysBefore">%1$s Tg. vorher gelesen</string>
@@ -7075,12 +7076,18 @@
     <string name="uiTaskFactsShowEarlier">Früheres anzeigen · %1$s</string>
     <string name="uiTaskFactsSkipped">übersprungen</string>
     <string name="uiTaskFactsTask">Aufgabe</string>
+    <string name="uiTaskPriorityHigh">Hoch</string>
+    <string name="uiTaskPriorityLow">Niedrig</string>
+    <string name="uiTaskPriorityUrgent">Dringend</string>
     <string name="uiTaskResourceRun">Lauf</string>
     <plurals name="uiTaskResourceRunFree">
         <item quantity="one">als Nächster an der Reihe · %2$s Prozessor und %1$s GB frei</item>
         <item quantity="other">als Nächster an der Reihe · %2$s Prozessoren und %1$s GB frei</item>
     </plurals>
+    <string name="uiTaskResourceRunHigh">hohe Priorität</string>
+    <string name="uiTaskResourceRunLow">niedrige Priorität</string>
     <string name="uiTaskResourceRunUnavailable">Laufstatus auf %1$s nicht verfügbar</string>
+    <string name="uiTaskResourceRunUrgent">dringend</string>
     <plurals name="uiTaskResourceRunWaited">
         <item quantity="one">wartet seit %1$s Minute</item>
         <item quantity="other">wartet seit %1$s Minuten</item>

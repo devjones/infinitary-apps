@@ -7063,6 +7063,7 @@
         <item quantity="one">· %1$s skipped</item>
         <item quantity="other">· %1$s skipped</item>
     </plurals>
+    <string name="uiTaskFactsPriority">Priority</string>
     <string name="uiTaskFactsProgress">Progress</string>
     <string name="uiTaskFactsProject">Project</string>
     <string name="uiTaskFactsReadDaysBefore">read %1$sd before</string>
@@ -7075,12 +7076,18 @@
     <string name="uiTaskFactsShowEarlier">Show earlier · %1$s</string>
     <string name="uiTaskFactsSkipped">skipped</string>
     <string name="uiTaskFactsTask">Task</string>
+    <string name="uiTaskPriorityHigh">High</string>
+    <string name="uiTaskPriorityLow">Low</string>
+    <string name="uiTaskPriorityUrgent">Urgent</string>
     <string name="uiTaskResourceRun">Run</string>
     <plurals name="uiTaskResourceRunFree">
         <item quantity="one">first in line · %2$s processor and %1$s GB free</item>
         <item quantity="other">first in line · %2$s processors and %1$s GB free</item>
     </plurals>
+    <string name="uiTaskResourceRunHigh">high priority</string>
+    <string name="uiTaskResourceRunLow">low priority</string>
     <string name="uiTaskResourceRunUnavailable">Run status unavailable on %1$s</string>
+    <string name="uiTaskResourceRunUrgent">urgent</string>
     <plurals name="uiTaskResourceRunWaited">
         <item quantity="one">waited %1$s minute</item>
         <item quantity="other">waited %1$s minutes</item>

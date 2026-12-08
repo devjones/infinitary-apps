@@ -6400,6 +6400,7 @@ uiTaskFactsOpen
 uiTaskFactsPlanCount	done,total	
 uiTaskFactsPlanDotsName	done,total	
 uiTaskFactsPlanSkipped	count	count
+uiTaskFactsPriority		
 uiTaskFactsProgress		
 uiTaskFactsProject		
 uiTaskFactsReadDaysBefore	days	
@@ -6412,9 +6413,15 @@ uiTaskFactsReview
 uiTaskFactsShowEarlier	count	
 uiTaskFactsSkipped		
 uiTaskFactsTask		
+uiTaskPriorityHigh		
+uiTaskPriorityLow		
+uiTaskPriorityUrgent		
 uiTaskResourceRun		
 uiTaskResourceRunFree	memory,processors	processors
+uiTaskResourceRunHigh		
+uiTaskResourceRunLow		
 uiTaskResourceRunUnavailable	computer	
+uiTaskResourceRunUrgent		
 uiTaskResourceRunWaited	minutes	minutes
 uiTaskResourceRunWaitedUnderMinute		
 uiTaskResourceUse		
