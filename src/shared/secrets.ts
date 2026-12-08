@@ -430,7 +430,7 @@ export const secretActionSchema = z.discriminatedUnion("kind", [
 export const approvalDeviceIdSchema = z.string().regex(/^[A-Za-z0-9-]{1,64}$/);
 /** What a phone asks: its own enrollment and the uses waiting now. */
 export const secretApprovalsInputSchema = z.strictObject({ device: approvalDeviceIdSchema });
-export const secretApprovalsSchema = z.strictObject({
+const secretApprovalsShape = {
   availability: secretsViewSchema.shape.availability,
   /** The enforcing home a decision names; null until storage opens. */
   home: z.string().nullable(),
@@ -533,7 +533,15 @@ export const secretApprovalsSchema = z.strictObject({
       }),
     )
     .optional(),
-});
+};
+/**
+ * Named, so a declaration that holds the schema, such as `invokeContract`
+ * where two channels answer with it, prints this name instead of its whole
+ * shape: that type's printed length sits at the compiler's limit (TS7056).
+ */
+export interface SecretApprovalsSchema
+  extends z.ZodObject<typeof secretApprovalsShape, z.core.$strict> {}
+export const secretApprovalsSchema: SecretApprovalsSchema = z.strictObject(secretApprovalsShape);
 /** A setup confirmed on the asking computer: its card's one-time pass. */
 export const secretEnrollConfirmInputSchema = z.strictObject({ pass: z.string().min(1).max(128) });
 /** Whether the home saved the approving device. */
