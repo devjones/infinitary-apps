@@ -219498,7 +219498,7 @@ ${startersHtml()}`;
     why: string(),
     until: string()
   });
-  const taskViewSchema = object({
+  const taskViewShape = {
     id: string(),
     /** `<PROJECT_KEY>-<seq>`, the conversational handle (D6). */
     key: string(),
@@ -219690,7 +219690,8 @@ ${startersHtml()}`;
     updatedAt: number(),
     startedAt: number().nullable(),
     closedAt: number().nullable()
-  });
+  };
+  const taskViewSchema = object(taskViewShape);
   function isUnstartedWork(task) {
     return task.kind === "work" && task.status === "open" && task.startedAt == null && task.activity == null;
   }

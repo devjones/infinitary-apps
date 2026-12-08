@@ -215173,7 +215173,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     why: string(),
     until: string()
   });
-  const taskViewSchema = object({
+  const taskViewShape = {
     id: string(),
     /** `<PROJECT_KEY>-<seq>`, the conversational handle (D6). */
     key: string(),
@@ -215365,7 +215365,8 @@ ${FRAME_KEYBOARD_SCRIPT}
     updatedAt: number(),
     startedAt: number().nullable(),
     closedAt: number().nullable()
-  });
+  };
+  const taskViewSchema = object(taskViewShape);
   function isUnstartedWork(task) {
     return task.kind === "work" && task.status === "open" && task.startedAt == null && task.activity == null;
   }

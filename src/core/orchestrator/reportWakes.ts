@@ -534,6 +534,7 @@ export const SETTLED_FINDINGS_RULES =
  * repair again after its project's instructions said to pause. The crew
  * reports a stop; the host never infers one and counts no rounds.
  */
+// i18n-exempt: served to the crew in a review handoff, stays English
 const REVIEW_PAUSE_RULE =
   "The project's instructions, a check that asks for a person and the captain's words come before this handoff: when one says to pause or ask before it goes on, go no further and report with stop, why naming that instruction, check or words and until naming what starts it again.";
 
