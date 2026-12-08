@@ -14117,6 +14117,11 @@
                             "minimum": 0,
                             "maximum": 9007199254740991
                           },
+                          "priority": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 3
+                          },
                           "reason": {
                             "type": "string",
                             "enum": [
@@ -156090,6 +156095,11 @@
                             "minimum": 0,
                             "maximum": 9007199254740991
                           },
+                          "priority": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 3
+                          },
                           "reason": {
                             "type": "string",
                             "enum": [
@@ -174283,6 +174293,18 @@
                     "type": "string",
                     "minLength": 1
                   }
+                },
+                "priorities": {
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "additionalProperties": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 3
+                  }
                 }
               },
               "required": [
@@ -174340,6 +174362,11 @@
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 9007199254740991
+                  },
+                  "priority": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 3
                   },
                   "reason": {
                     "type": "string",
