@@ -137477,6 +137477,10 @@
                         "type": "boolean",
                         "const": true
                       },
+                      "kept": {
+                        "type": "string",
+                        "minLength": 1
+                      },
                       "once": {
                         "type": "string",
                         "minLength": 1,
