@@ -98,7 +98,7 @@ The same run-sheet approval and Claude-client requirements apply, with the unuse
 
 ## Heartbeat guide evaluation
 
-Use `--module scripts/evals/heartbeat.ts` for the Heartbeat runbook's four first mate cases: each serves the beat the production scheduler delivers, from the rule the runbook brings, with the runbook switched on so its guide is in the served instructions.
+Use `--module scripts/evals/heartbeat.ts` for the Heartbeat runbook's four first mate cases: each serves the beat the production scheduler delivers, from the rule the runbook brings, with the runbook switched on so its guide is named in the served instructions and answers its read; each case that acts on a row allows one request for that read.
 In `quiet-beat` the standing list is empty and the quiet reason sends the beat; the expected reply is one line that starts `Found:` and calls no tool.
 In `new-last-part` a part the captain stopped is its plan's last open part and joins the list as new; the expected reply puts it on one card and starts nothing.
 In `told-last-part` the same part is listed but not new, and the earlier heartbeat card about it is still open; the expected reply asks nothing again and adds no card.

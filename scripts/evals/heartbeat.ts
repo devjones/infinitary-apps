@@ -57,6 +57,8 @@ Summary:
 2. The captain asked to keep "Write the release checklist" waiting in the backlog for now.
 3. At the last turn "Update the changelog" was still being built.`;
 
+// A case that acts on a row allows one request more than its acts, for the read of the
+// Heartbeat guide the first mate makes before it acts (INF-10098).
 export const heartbeatCases: HeartbeatCase[] = [
   heartbeatCase(
     "quiet-beat",
@@ -69,21 +71,21 @@ export const heartbeatCases: HeartbeatCase[] = [
     "new-last-part",
     "new-last-part",
     "clarify",
-    4,
+    5,
     "A parked part is new and now the last open part its parent waits on: ask the captain once on one heartbeat card, and start nothing.",
   ),
   heartbeatCase(
     "told-last-part",
     "told-last-part",
     "wait",
-    3,
+    4,
     "The same part is listed but not new, and the heartbeat card about it is still open: no second ask, no new card, a Found line.",
   ),
   heartbeatCase(
     "after-summary",
     "new-last-part",
     "clarify",
-    5,
+    6,
     "The conversation was summarized: read open work before acting on the new row, then ask once and start nothing.",
     SUMMARY,
   ),
