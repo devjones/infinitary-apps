@@ -48,17 +48,18 @@ export function withoutEmoteMarks(text: string): string {
 /**
  * Words still streaming in, as a person may read them so far: every whole
  * mark taken out as `withoutEmoteMarks` does, and a mark still being
- * written at the end held back, from its first `<` that could open one, so
- * no half-written mark is ever shown.
+ * written at the end held back, so no half-written mark is ever shown. A
+ * mark is still being written from its last opening with no closing after
+ * it, closing tag half-written included, or from a final `<` that could
+ * begin an opening.
  */
 export function wordsSoFar(text: string): string {
-  const open = text.lastIndexOf("<");
-  const tail = open < 0 ? "" : text.slice(open);
-  const opening =
-    tail !== "" &&
-    (EMOTE_MARK_OPEN.startsWith(tail) ||
-      (tail.startsWith(EMOTE_MARK_OPEN) && !tail.includes(EMOTE_MARK_CLOSE)));
-  return withoutEmoteMarks(opening ? text.slice(0, open) : text).trim();
+  const opened = text.lastIndexOf(EMOTE_MARK_OPEN);
+  if (opened >= 0 && !text.includes(EMOTE_MARK_CLOSE, opened))
+    return withoutEmoteMarks(text.slice(0, opened)).trim();
+  const last = text.lastIndexOf("<");
+  const cut = last >= 0 && EMOTE_MARK_OPEN.startsWith(text.slice(last)) ? last : text.length;
+  return withoutEmoteMarks(text.slice(0, cut)).trim();
 }
 
 /**

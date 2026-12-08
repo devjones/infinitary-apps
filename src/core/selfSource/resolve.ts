@@ -201,10 +201,11 @@ export async function readSelfSourceAsync(
 }
 
 /**
- * Indexed files checked side by side. Every first-mate turn waits on this
- * walk: checked one after another, an install's four thousand files take
- * about thirteen thousand awaited filesystem calls, seconds per turn on a
- * loaded computer. A bounded number keeps Node's small filesystem thread
+ * Indexed files checked side by side. A conversation's opening, the
+ * operational drains and a captain's turn whose source changed wait on this
+ * walk (`SourceFactsRead`): checked one after another, an install's four
+ * thousand files take about thirteen thousand awaited filesystem calls,
+ * seconds per turn on a loaded computer. A bounded number keeps Node's small filesystem thread
  * pool open to the app's other filesystem work meanwhile.
  */
 export const SOURCE_CHECKS_AT_ONCE = 16;

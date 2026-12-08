@@ -68,6 +68,35 @@ describe("emote marks", () => {
     expect(wordsSoFar("<emote>salute</emote>")).toBe("");
     // A `<` that cannot open a mark is the model's own words.
     expect(wordsSoFar("Use a <b> tag")).toBe("Use a <b> tag");
+    // Stopped inside the closing tag, the mark is still half-written (INF-10620's review).
+    expect(wordsSoFar("Hello <emote>greet</")).toBe("Hello");
+    expect(wordsSoFar("<emote>salute</emo")).toBe("");
+  });
+
+  // The rule this change's words promise: no half-written mark is ever shown.
+  // Bounded check: every prefix of each reply shape below, with every emote
+  // the first mate may write, alone, leading, inside, trailing and twice.
+  it("shows no part of a mark at any point a reply may stop while streaming", () => {
+    const shapes = (mark: string, other: string) => [
+      mark,
+      `${mark} On it.`,
+      `Looking now. ${mark} It is green.`,
+      `Done.\n${mark}`,
+      `${mark} Two checks passed. ${other}`,
+    ];
+    let prefixes = 0;
+    for (const emote of FIRSTMATE_EMOTES) {
+      const other = emoteMark(FIRSTMATE_EMOTES.find((name) => name !== emote) ?? emote);
+      for (const reply of shapes(emoteMark(emote), other)) {
+        for (let end = 0; end <= reply.length; end++) {
+          const shown = wordsSoFar(reply.slice(0, end));
+          expect(shown, JSON.stringify(reply.slice(0, end))).not.toContain("<");
+          expect(shown, JSON.stringify(reply.slice(0, end))).not.toContain(">");
+          prefixes++;
+        }
+      }
+    }
+    expect(prefixes).toBeGreaterThan(1000);
   });
 
   it("holds the host's own emote words to the shared rule: clean within the limit, or none", () => {
