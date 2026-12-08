@@ -221,6 +221,22 @@ export class TaskPlacement {
   }
 
   /**
+   * Whether work of this shape would route on its usual ladder where it runs
+   * now (`machine` null for this Mac): a dry run of `routeTask` with no held
+   * choice, recorded nowhere, which a spent allowance's reading uses to see
+   * that the allowance is back before its reset (`SpentStarts.allowanceRead`).
+   * False with no routing or an unread computer.
+   */
+  async routesOnLadder(machine: string | null, shape: WorkShape): Promise<boolean> {
+    const router = this.options.router;
+    if (!router) return false;
+    const pool = machine ? await this.options.machines?.served(machine, false) : undefined;
+    if (machine && !pool) return false;
+    const options = await router.prepare(pool ? { pool } : {});
+    return router.preview("", shape, options).result.choice !== undefined;
+  }
+
+  /**
    * The reviewer question's models where a review would run (INF-5021): the
    * usual pick, a dry run of `routeTask` that records nothing, and each
    * model a person placed that the computer's sign-ins serve, with why it
