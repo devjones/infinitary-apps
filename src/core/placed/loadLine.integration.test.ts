@@ -1,6 +1,14 @@
 import { type ChildProcessWithoutNullStreams, spawn } from "node:child_process";
 import { once } from "node:events";
-import { cpSync, existsSync, mkdirSync, readFileSync, realpathSync, renameSync } from "node:fs";
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  realpathSync,
+  renameSync,
+  writeFileSync,
+} from "node:fs";
 import { createConnection } from "node:net";
 import { join, resolve } from "node:path";
 import { loadSnapshotSchema } from "@shared/load";
@@ -1226,5 +1234,90 @@ describe("the declared heavy-run line through its native command", () => {
       channel.close();
       await first.ended;
     }
+  });
+});
+
+/**
+ * INF-10643: job control moves the wrapper's waiting child into a group of its own from both
+ * sides of the fork, and on macOS the child's side can lose that race, about one run in 75 on
+ * a Mac mini, so bash printed "child setpgid (N to N): Operation not permitted" on the caller's
+ * error output. Fixture: the real wrapper and native supervisor, behind a launcher stand-in
+ * that admits every claim at once, since the race is in the fork before any claim. At that
+ * rate 400 runs let the old fork pass about once in 190 runs of this test on a Mac.
+ * Failure: any run whose error output is not the program's own, or whose program loses the
+ * caller's descriptor 3 or gains the wrapper's spare descriptor 4.
+ */
+describe("the load wrapper's fork into a group of its own", () => {
+  it("leaves the caller's error output and descriptors to the program, run after run", async () => {
+    const dir = scratchDir("infinitary-load-fork-");
+    const packagedBin = join(dir, "resources/axi-bin");
+    mkdirSync(packagedBin, { recursive: true });
+    cpSync(join(bin, "infinitary-load-run"), join(packagedBin, "infinitary-load-run"));
+    writeFileSync(
+      join(packagedBin, "infinitary-load-axi"),
+      "#!/bin/sh\ncase $1 in claim) printf 'state: running\\nhold: stand-in\\n' ;; esac\n",
+      { mode: 0o755 },
+    );
+    mkdirSync(join(dir, "resources/load-bin"));
+    cpSync(
+      resolve(bin, "../../vendor/load-bin/infinitary-load-supervisor"),
+      join(dir, "resources/load-bin/infinitary-load-supervisor"),
+    );
+    const program = "echo said >&2; echo three >&3; if (: >&4) 2>/dev/null; then echo four >&3; fi";
+    const runOnce = () =>
+      new Promise<{ code: number | null; output: string; errors: string; extra: string }>(
+        (done, fail) => {
+          const child = spawn(
+            "/bin/bash",
+            [
+              join(packagedBin, "infinitary-load-run"),
+              ...["run", "--processors", "1", "--memory-mib", "64", "--", "/bin/sh", "-c", program],
+            ],
+            {
+              cwd: dir,
+              env: hostEnv({ INFINITARY_LOAD_HOLD: "" }),
+              stdio: ["ignore", "pipe", "pipe", "pipe"],
+            },
+          );
+          const [, output, errors, extra] = child.stdio;
+          if (!output || !errors || !extra) throw new Error("spawn opened fewer pipes than asked");
+          const read = { output: "", errors: "", extra: "" };
+          output.on("data", (chunk) => {
+            read.output += chunk;
+          });
+          errors.on("data", (chunk) => {
+            read.errors += chunk;
+          });
+          extra.on("data", (chunk) => {
+            read.extra += chunk;
+          });
+          child.once("error", fail);
+          child.once("close", (code) => done({ code, ...read }));
+        },
+      );
+    const runs: Awaited<ReturnType<typeof runOnce>>[] = [];
+    let started = 0;
+    // Eight at a time: on a Mac the race came about as often in parallel as one run at a time.
+    await Promise.all(
+      Array.from({ length: 8 }, async () => {
+        while (started < 400) {
+          started += 1;
+          runs.push(await runOnce());
+        }
+      }),
+    );
+    expect(runs).toHaveLength(400);
+    // Every differing run, not only the first, so a failure says how often the race came.
+    expect(
+      runs.filter(
+        (run) =>
+          !(
+            run.code === 0 &&
+            run.output === "" &&
+            run.errors === "said\n" &&
+            run.extra === "three\n"
+          ),
+      ),
+    ).toEqual([]);
   });
 });
