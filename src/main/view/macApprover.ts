@@ -117,7 +117,8 @@ const CONFIRM_HERE = "secret-enroll-confirm-here";
  * P-256 key is made and kept here, in this Mac's own custody; a Windows PC's
  * RSA-2048 key is held by Windows Hello. The home learns only its public
  * half, once the captain compares the code on both screens and confirms it
- * on the home. Each Allow on a use card in this window asks for this Mac's
+ * on the home, or, while the home cannot confirm the person, in this window
+ * with this computer's own confirmation (`confirmSetUp`). Each Allow on a use card in this window asks for this Mac's
  * Touch ID or password, or for Windows Hello on a PC, then signs that one
  * use's challenge. A Deny needs no key; a saved decision is the home's to make.
  */
