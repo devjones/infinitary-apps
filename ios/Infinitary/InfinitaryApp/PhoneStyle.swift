@@ -93,15 +93,18 @@ extension View {
     /// INF-10756: the did-show counts as much as the will-show. When a key from an attached hardware keyboard brings the
     /// hidden keyboard back, iOS 27 can post the will-show with no height and only the did-show after it with the
     /// keyboard's height (phone run 48124849302), so reading will-shows alone left Done away with the keyboard up.
-    func onPhoneKeyboard(takesText: @escaping @MainActor () -> Bool = phoneFocusTakesText,
+    /// A test posts its notices to a center of its own, since UIKit and the app's own windows would take them for a
+    /// real keyboard.
+    func onPhoneKeyboard(center: NotificationCenter = .default,
+                         takesText: @escaping @MainActor () -> Bool = phoneFocusTakesText,
                          _ change: @escaping @MainActor (Bool) -> Void) -> some View {
-        onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { note in
+        onReceive(center.publisher(for: UIResponder.keyboardWillShowNotification)) { note in
             if phoneKeyboardArrives(note, takesText: takesText()) { change(true) }
         }
-        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardDidShowNotification)) { note in
+        .onReceive(center.publisher(for: UIResponder.keyboardDidShowNotification)) { note in
             if phoneKeyboardArrives(note, takesText: takesText()) { change(true) }
         }
-        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in change(false) }
+        .onReceive(center.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in change(false) }
     }
 }
 

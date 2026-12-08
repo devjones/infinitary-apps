@@ -325,27 +325,23 @@ import XCTest
         let window = UIWindow(windowScene: scene)
         defer { window.isHidden = true; window.rootViewController = nil }
         let keyboard = KeyboardReadings()
+        let center = NotificationCenter()
         // The reply held the keyboard's focus through every press, which the journey asserts after each one.
-        window.rootViewController = UIHostingController(rootView: Color.clear.onPhoneKeyboard(takesText: { true }) { up in
-            keyboard.changes.append(up)
-        })
+        window.rootViewController = UIHostingController(rootView: Color.clear
+            .onPhoneKeyboard(center: center, takesText: { true }) { up in keyboard.changes.append(up) }
+            .onAppear { keyboard.appeared = true })
         window.makeKeyAndVisible()
-        func post(_ name: Notification.Name, _ end: CGRect) {
-            NotificationCenter.default.post(name: name, object: nil,
-                                            userInfo: [UIResponder.keyboardFrameEndUserInfoKey: NSValue(cgRect: end)])
+        // SwiftUI starts listening once it draws the view, so a notice posted before then goes unheard.
+        var deadline = PhoneWaitDeadline(10)
+        while !keyboard.appeared {
+            if deadline.expired() { XCTFail("The hosted view never appeared"); return }
+            try await Task.sleep(for: .seconds(PhoneWaitDeadline.tick))
         }
-        // The app under test hears these notices too, so the keyboard leaves again for the tests after this one.
-        defer {
-            post(UIResponder.keyboardWillHideNotification, CGRect(x: 0, y: 852, width: 393, height: 328))
-            post(UIResponder.keyboardDidHideNotification, CGRect(x: 0, y: 852, width: 393, height: 328))
+        func post(_ name: Notification.Name, _ end: CGRect) {
+            center.post(name: name, object: nil, userInfo: [UIResponder.keyboardFrameEndUserInfoKey: NSValue(cgRect: end)])
         }
         let shown = CGRect(x: 0, y: 524, width: 393, height: 328)
         post(UIResponder.keyboardWillShowNotification, shown)
-        var deadline = PhoneWaitDeadline(10)
-        while keyboard.changes.isEmpty {
-            if deadline.expired() { throw PhoneError.refused("The hosted view never read the reply's keyboard arriving") }
-            try await Task.sleep(for: .seconds(PhoneWaitDeadline.tick))
-        }
         post(UIResponder.keyboardDidShowNotification, shown)
         post(UIResponder.keyboardWillHideNotification, CGRect(x: 0, y: 852, width: 393, height: 270))
         post(UIResponder.keyboardDidHideNotification, CGRect(x: 0, y: 852, width: 393, height: 270))
@@ -353,12 +349,18 @@ import XCTest
         post(UIResponder.keyboardWillShowNotification, CGRect(x: 0, y: 852, width: 393, height: 0))
         post(UIResponder.keyboardDidShowNotification, shown)
         post(UIResponder.keyboardDidShowNotification, shown)
-        XCTAssertEqual(keyboard.changes, [true, true, false, true, true],
+        let expected = [true, true, false, true, true]
+        deadline = PhoneWaitDeadline(10)
+        while keyboard.changes.count < expected.count, !deadline.expired() {
+            try await Task.sleep(for: .seconds(PhoneWaitDeadline.tick))
+        }
+        XCTAssertEqual(keyboard.changes, expected,
                        "The keyboard leaves at the will-hide, the notices with no height leave it away, and it is up again at the did-show of its height")
     }
 }
 
 @MainActor private final class KeyboardReadings {
+    var appeared = false
     var changes: [Bool] = []
 }
 
