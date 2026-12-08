@@ -4,8 +4,9 @@ How the app runs a home's work on another computer - a Mac or a Linux computer -
 It is the app itself, started in a mode of its own; it joins the home as a Mac (`mac`, which may also control the home from Infinitary opened there), or as another user on the home's own Mac, which only runs work (`work`, `docs/devices.md`), and dials it over the connection as its work (`docs/connection.md`).
 Its words in Terminal are the design skill's `components/devices/AddAMac`; a person never reads the word helper, which the code uses for this part.
 
-When the administrator sets `disableRemoteAccess`, this computer refuses `work join` and `work run` before contacting another computer.
-A live policy change stops a connected helper and its standby peers without removing enrollment.
+When the administrator sets `disableRemoteAccess`, this computer refuses `work join`, an interactive `work run`, and remote setup and maintenance commands.
+An installed background run waits without network activity until the policy lifts.
+A live policy change stops the connected work run and its standby peers without removing enrollment.
 
 ## What it is
 
@@ -237,7 +238,7 @@ The home does only what its captain chose there - adding it by a click, and upda
 
 ## In the background
 
-Once joined, the computer's own service manager starts `<app> work run` as that user whenever they are logged in, including while another user is at the screen (captain's pick on FI3-673): launchd on a Mac, that user's own systemd on Linux, and that user's own Task Scheduler on Windows.
+Once joined, the computer's own service manager starts `<app> work run --background` as that user whenever they are logged in, including while another user is at the screen (captain's pick on FI3-673): launchd on a Mac, that user's own systemd on Linux, and that user's own Task Scheduler on Windows.
 One seam sets it up, stops and starts its run, says whether it runs and takes it away (`startInBackground`, `stopInBackground`, `pauseInBackground`, `resumeInBackground`, `backgroundState`; `src/core/helper/background.ts`), with an adapter for each manager; the app picks one by its system (`workContext`, `src/main/workContext.ts`).
 The program it starts is the one that started the join - this computer's own app for another user here, the kept copy in `app/` on another computer, a Mac's bundle or a Linux AppImage (`fetchedLauncher`) - as it starts again past its next update (`appLauncher`, `src/core/helper/launcher.ts`): a Mac's app or a Linux package's own program, never the Ubuntu, Fedora or Arch package's launcher, which the person's own starts use (`docs/linux-packages.md`, "The sandbox"), the AppImage file rather than the folder its runtime mounted for one run, and on NixOS the command its profile puts on the search path rather than one version's place in the store.
 A removal that could not finish keeps the agent, which runs again and finishes it (below, "Removed").
@@ -286,7 +287,7 @@ Chromium chooses its platform once, at its start, before the app's code runs, an
 A computer whose search path holds no systemctl sets nothing up in the background: its work runs only while someone runs `work run`.
 
 **On Windows** it is a task in that user's own Task Scheduler under the same label, `com.getinfinitary.infinitary.work` (`.dev.work` for the development flavor), whose file the join writes in the data folder as UTF-16 and registers with `schtasks /Create /XML` (`workTaskXml`, `src/core/helper/windowsTask.ts`), as the command's own task is (`docs/run.md`, "On Windows").
-It runs `<app> work run` as that user in their signed-in session (`InteractiveToken`), with no administrator (`LeastPrivilege`), at the priority of an app the person started, with no time limit (INF-4260's plan, piece 10, the captain's pick: "While you are signed in to Windows, as on a Mac.
+It runs `<app> work run --background` as that user in their signed-in session (`InteractiveToken`), with no administrator (`LeastPrivilege`), at the priority of an app the person started, with no time limit (INF-4260's plan, piece 10, the captain's pick: "While you are signed in to Windows, as on a Mac.
 It needs no administrator.").
 It starts at their sign-in, and the join runs it at once (`schtasks /Run`).
 Task Scheduler's own restart on failure does not start a program that ended again, so the task also repeats every minute with no end (`WORK_TASK_AGAIN`), and Task Scheduler starts nothing while its run still goes (`IgnoreNew`): a run that crashed, or ended with 75 for an update, starts again within a minute, and only while that user is signed in, since its session is the task's only one.

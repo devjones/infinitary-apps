@@ -18,6 +18,7 @@ import { RUNS_ON_THIS_MAC } from "@shared/repos";
 import { CLEANUP_LOOK_OFFER } from "@shared/runbooks";
 import { STANDBY_SECRETS_HYBRID_CHANGE } from "@shared/standby";
 import { defaultClaudeConfigDir } from "../claude/claudeQuota";
+import { DeviceOutOfReachError } from "../connection/connection";
 import type { CoreServices } from "../coreServices";
 import { ownComputerName } from "../devices/computerName";
 import { runDnsSd, SYSTEM_DNS_SD } from "../devices/dnsSd";
@@ -133,11 +134,23 @@ export function outgoingHomeMove(
         ? { name: deviceLabel(device), runsWork: deviceRunsWork(device.kind) }
         : undefined;
     },
-    ask: (deviceId, channel, args) => {
-      services.policy.remoteAccessSignal().throwIfAborted();
-      return services.workDevices.ask(deviceId, channel, args);
+    ask: async (deviceId, channel, args) => {
+      const signal = services.policy.remoteAccessSignal();
+      const checkReach = () => {
+        if (signal.aborted) throw new DeviceOutOfReachError(undefined, { deviceId });
+      };
+      checkReach();
+      try {
+        const answer = await services.workDevices.ask(deviceId, channel, args);
+        checkReach();
+        return answer;
+      } catch (error) {
+        checkReach();
+        throw error;
+      }
     },
-    inReach: (deviceId) => services.workDevices.inReach(deviceId),
+    inReach: (deviceId) =>
+      !services.policy.remoteAccessSignal().aborted && services.workDevices.inReach(deviceId),
     speaksMove: (deviceId) =>
       services.workDevices.inReach(deviceId) &&
       // The record crosses only in packs (`home-move-packs`), and only to a

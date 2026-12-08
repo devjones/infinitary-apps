@@ -8,7 +8,7 @@ import { CONNECTION_PORT } from "@shared/connection";
 import { COMPUTER } from "@shared/deviceNames";
 import { firewallWords, type HomeFirewall, LINK_SAY, phoneRouteWords } from "@shared/devices";
 import * as m from "@shared/i18n/messages.generated";
-import { REMOTE_ACCESS_DISABLED } from "@shared/managedPolicy";
+import { REMOTE_ACCESS_DISABLED, REMOTE_ACCESS_DISABLED_REASON } from "@shared/managedPolicy";
 import { PHONE_CODE_QUIET, phoneCodeModules } from "@shared/phoneCode";
 import {
   LINK_COMMAND_PATH,
@@ -208,7 +208,13 @@ export function linkOutput(
     case "controls":
       return fail(LINK_WORDS.controls);
     case "refused":
-      return fail(LINK_WORDS.refused(answer.reason));
+      return fail(
+        answer.reason === REMOTE_ACCESS_DISABLED_REASON || answer.reason === REMOTE_ACCESS_DISABLED
+          ? [
+              `${m.settingsPolicyHeading()} · ${m.settingsPolicyRemote()}: ${m.settingsPolicyRemoteOff()}`,
+            ]
+          : LINK_WORDS.refused(answer.reason),
+      );
   }
   if (asked.json)
     return {
@@ -268,7 +274,7 @@ export async function runLinkCommand(
   const asked = linkAsked(words);
   if (!asked) return { code: 2, out: "", error: `${LINK_WORDS.usage.join("\n")}\n` };
   const answer: LinkAnswer = (await remoteAccessDisabled?.())
-    ? { kind: "refused", reason: REMOTE_ACCESS_DISABLED }
+    ? { kind: "refused", reason: REMOTE_ACCESS_DISABLED_REASON }
     : await askForLink(dataDir, asked.for);
   // The JSON is for a program, which reads the link alone.
   const keepsOut =

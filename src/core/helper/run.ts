@@ -110,7 +110,7 @@ import { type LoadLine, workLoadLine } from "../placed/loadLine";
 import { answerPlacementFacts } from "../placed/placementFacts";
 import { readProcessPass } from "../placed/processResources";
 import { ResourceSampler } from "../placed/resourceSampler";
-import { createManagedPolicy } from "../policy/managedPolicy";
+import { createManagedPolicy, type ManagedPolicyOwner } from "../policy/managedPolicy";
 import { POLICY_ADDRESS_FOLDER, policyUserAgent } from "../policy/policyAddress";
 import { policyForHome, reportPolicy } from "../policy/reportPolicy";
 import { restClock } from "../restClock";
@@ -214,6 +214,7 @@ export type HelperRun = {
 };
 
 export type StartHelperOptions = {
+  managedPolicy?: ManagedPolicyOwner;
   source?: import("../selfSource/resolve").SelfSourceReader;
   dataDir: string;
   say: (lines: readonly string[]) => void;
@@ -569,14 +570,17 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
   // This computer's administrator policy, read whole before the link to the
   // home starts (below), and said to the home as it reaches it and on each
   // change (docs/managed-policy.md, "On every computer").
-  const policyOwner = createManagedPolicy({
+  const policyOwner = options.managedPolicy
+    ? Promise.resolve(options.managedPolicy)
+    : createManagedPolicy({
     standIns: { policyDir },
     address: {
       folder: join(dataDir, POLICY_ADDRESS_FOLDER),
       userAgent: policyUserAgent(options.appVersion),
     },
   });
-  let remoteSignal: AbortSignal | undefined;
+  let stopFollowingPolicy: (() => void) | undefined;
+  let remoteSignal: AbortSignal = AbortSignal.abort();
   let policyReport: ReturnType<typeof reportPolicy> | undefined;
   // This computer's own errors and heartbeat go to its own administrator's
   // managed Claude Code setup once its policy is read, while the home sends
@@ -817,6 +821,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
   // "Moving the first mate"): its record lands in the app's own data folder,
   // beside this work folder.
   const homeMove = new IncomingHomeMove({
+    remoteAccessSignal: () => remoteSignal,
     homeData: dirname(dataDir),
     arrivingDir: join(dataDir, HOME_ARRIVING_DIR),
     homeDir: options.homeFolder ?? homedir(),
@@ -923,9 +928,11 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     // still waiting on the home is refused. The conversations hear the stop
     // first, so they read those refusals as the stop's, not the home's.
     conversationsHeld?.host.stopping();
-    link.close();
+    link.close(remoteSignal.aborted);
     policyReport?.stop();
-    void policyOwner.then((owner) => owner.stop()).catch(() => undefined);
+    stopFollowingPolicy?.();
+    if (!options.managedPolicy)
+      void policyOwner.then((owner) => owner.stop()).catch(() => undefined);
     orgTelemetry?.stop();
     clearInterval(alive);
     resources.dispose();
@@ -1501,6 +1508,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
   // The captain's Take over, asked by this computer's window once confirmed
   // (docs/devices.md, "Taking over"): only while the home is out of reach.
   takeOver = new TakeOverHere({
+    remoteAccessSignal: () => remoteSignal,
     workDir: dataDir,
     own: async () => {
       const kept = joinedHome.read();
@@ -1541,20 +1549,17 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     ([, owner]) => {
       if (stopped) return;
       const followAccess = () => {
-        if (!owner.current().effective.disableRemoteAccess) return false;
+        heldPolicy = owner.current();
+        if (!heldPolicy.effective.disableRemoteAccess) return false;
         void end("stopped");
         return true;
       };
-      owner.subscribe(followAccess);
-      if (followAccess()) return;
       remoteSignal = owner.remoteAccessSignal();
+      stopFollowingPolicy = owner.subscribe(followAccess);
+      if (followAccess()) return;
       peers.start();
       takeOver?.start();
       void options.tailscale?.startIfEnabled();
-      heldPolicy = owner.current();
-      owner.subscribe((policy) => {
-        heldPolicy = policy;
-      });
       void orgTelemetry?.start();
       policyReport = reportPolicy(owner, {
         say: (policy) =>
@@ -1564,7 +1569,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
           link.state().contact === "in-reach" &&
           listsChange(link.state().homeChanges, MANAGED_POLICY),
       });
-      link.start();
+      link.start(remoteSignal);
     },
     (error: unknown) => {
       // Without its policy this computer cannot tell what its administrator

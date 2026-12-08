@@ -4,8 +4,9 @@ import { COMPUTER } from "@shared/deviceNames";
 import { type DeviceChip, type DeviceView, deviceLabel, KEY_TEXT_PATTERN } from "@shared/devices";
 import type { FmEvent } from "@shared/events";
 import type { HomeAtAnswer, HomeAtOptions } from "@shared/homeAt";
+import * as m from "@shared/i18n/messages.generated";
 import type { JoinAtOptions, LinkAtAnswer } from "@shared/joinByAddress";
-import { REMOTE_ACCESS_DISABLED } from "@shared/managedPolicy";
+import { REMOTE_ACCESS_DISABLED, REMOTE_ACCESS_DISABLED_REASON } from "@shared/managedPolicy";
 import {
   LINUX_INSTALLERS,
   type LinuxInstaller,
@@ -746,6 +747,8 @@ export class RemoteLogin {
                 step.caution(remoteLoginWords.notInBackground(device, "update"), { deviceId });
               return this.device(deviceId);
             }
+            if (outcome?.firstmate === "refused" && outcome.reason === REMOTE_ACCESS_DISABLED_REASON)
+              return step.policyRefused();
             if (outcome?.firstmate === "refused" && outcome.reason === POLICY_STABLE)
               return step.policyStable(name, this.options.version ?? "");
             if (outcome?.firstmate === "refused")
@@ -1158,6 +1161,7 @@ export class RemoteLogin {
             return device;
           }
           if (outcome?.firstmate === "refused") {
+            if (outcome.reason === REMOTE_ACCESS_DISABLED_REASON) return step.policyRefused(name);
             const refusal = joinRefusal(outcome.reason);
             // The other Firstmate answered there after all, so it stays.
             return step.refuse(
@@ -1477,6 +1481,15 @@ export class RemoteLogin {
         unneeded();
         const said = remoteLoginWords.packageAddressRefused(device ? deviceLabel(device) : address);
         for (const line of said) emit("refused", line, "warn");
+        throw new RemoteLoginRefusedError("failed", said);
+      },
+      policyRefused: (name?: string): never => {
+        unneeded();
+        const said = [
+          `${m.settingsPolicyHeading()} · ${m.settingsPolicyRemote()}`,
+          m.settingsPolicyRemoteOff(),
+        ] as const;
+        for (const line of said) emit("refused", line, "warn", name ? { name } : {});
         throw new RemoteLoginRefusedError("failed", said);
       },
       uncertain: (name: string): never => {

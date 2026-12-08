@@ -340,7 +340,7 @@ export type ViewBackendOptions = {
    */
   find?: () => Promise<readonly string[]>;
   /** Dials a Tailscale target through this computer's built-in Tailscale device when saved addresses fail. */
-  dialTailscale?: (target: string, timeoutMs: number) => Promise<Socket>;
+  dialTailscale?: (target: string, timeoutMs: number, signal?: AbortSignal) => Promise<Socket>;
   /**
    * How this window dials directly for your devices' check before a move
    * (`inf:devices:reach`); `pinnedReach` unless a test stands in a network
@@ -756,7 +756,7 @@ export class ViewBackend {
             this.sayTailscale(localTailscale.status());
         })
       : undefined;
-    this.link.start();
+    this.link.start(options.remoteAccessSignal);
   }
 
   // Its home hears its own private network beside the status once it lists the change.

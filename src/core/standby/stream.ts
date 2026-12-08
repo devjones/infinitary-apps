@@ -1575,8 +1575,8 @@ export class StandbyStream {
     );
   }
 
-  /** Stops everything: no watch, no send; SQLite folds its logs back by itself again. */
-  dispose(): void {
+  /** Stops following copies without forgetting their last acknowledged positions. */
+  suspend(): void {
     if (this.disposed) return;
     for (const follower of this.followers.values()) {
       if (follower.phase !== "away") this.keepCopyAt(follower.deviceId, follower.copyAt);
@@ -1585,9 +1585,14 @@ export class StandbyStream {
     }
     this.followers.clear();
     this.deactivate();
-    this.disposed = true;
     this.checkSettled();
     this.stopReach?.();
+    this.stopReach = null;
+  }
+
+  dispose(): void {
+    this.suspend();
+    this.disposed = true;
   }
 }
 

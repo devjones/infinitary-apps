@@ -1007,7 +1007,7 @@ export async function startApp(
         policy,
         ...viewTailscale(dataDir, app.isPackaged, process.resourcesPath, remoteAccessDisabled),
         joined: new JoinedHome(join(dataDir, "joined")),
-        signIn: shellSignIn(dataDir, app.isPackaged),
+        signIn: shellSignIn(dataDir, app.isPackaged, () => policy.remoteAccessSignal()),
         // Beside a run: its local door, its pictures, and this window's own look.
         ...(besideRun
           ? {

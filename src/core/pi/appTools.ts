@@ -18,6 +18,7 @@ import type { IntegrationsView } from "@shared/integrations";
 import type { CoreInvokeChannel } from "@shared/ipc";
 import type { KeymapSnapshot } from "@shared/keymap";
 import type { KnowledgeDirectionChanged, KnowledgeDirectionHeard } from "@shared/knowledge";
+import { REMOTE_ACCESS_DISABLED } from "@shared/managedPolicy";
 import { knownPanels } from "@shared/panelArrangement";
 import type { Layout } from "@shared/preferences";
 import { runbookGatesOf } from "@shared/surfaces";
@@ -105,6 +106,19 @@ export async function handoverOffer(
   platform = "darwin",
 ): Promise<HandoverOffer> {
   const line: ActionLine = ACTIONS[action];
+  if (
+    [
+      "device-invite",
+      "device-remove",
+      "device-address",
+      "device-update",
+      "device-tailscale",
+      "device-sign-in",
+    ].includes(action)
+  ) {
+    const policy = await dispatch("inf:policy:get", []);
+    if (policy.effective.disableRemoteAccess) throw new Error(REMOTE_ACCESS_DISABLED);
+  }
   if (!line.offer)
     return {
       cardId: `app-${action}`,

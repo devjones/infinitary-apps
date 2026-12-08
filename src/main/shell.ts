@@ -183,9 +183,10 @@ export class Shell {
 
   async start(): Promise<void> {
     this.stopPolicy = this.options.policy?.subscribe((policy) => {
-      if (this.mode?.kind !== "home") this.options.broadcast("inf:policy", policy);
-      if (policy.effective.disableRemoteAccess) this.stopRemoteView();
-      else this.openLinks();
+      if (policy.effective.disableRemoteAccess) {
+        void this.tailscale.stopView(true).catch((error: unknown) => console.warn(String(error)));
+        this.stopRemoteView();
+      } else this.openLinks();
     });
     if (!this.options.headless) {
       const attendance = new Attendance({
@@ -428,8 +429,6 @@ export class Shell {
     rawArgs: unknown[],
     viewer?: BrowserViewer,
   ): Promise<InvokeResponse<C>> {
-    if (channel === "inf:policy:get" && this.options.policy)
-      return this.options.policy.current() as InvokeResponse<C>;
     const mode = this.mode;
     if (!mode) throw new Error("Infinitary is still starting.");
     // Another first mate shown: its requests go over its link, but for this
@@ -887,7 +886,6 @@ export class Shell {
       this.followLook();
       this.options.restartWindows();
     } else if (mode?.kind === "view") {
-      void this.tailscale.stopView(true).catch((error: unknown) => console.warn(String(error)));
       this.mode = null;
       this.options.relaunch();
     }

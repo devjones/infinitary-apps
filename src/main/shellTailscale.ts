@@ -44,7 +44,8 @@ export class ShellTailscale {
     const mode = this.getMode();
     const dialTailscale =
       mode?.kind === "home" && "core" in mode
-        ? (at: string, timeoutMs?: number) => mode.core.services.tailscale.dial(at, timeoutMs)
+        ? (at: string, timeoutMs?: number, signal?: AbortSignal) =>
+            mode.core.services.tailscale.dial(at, timeoutMs, signal)
         : this.source.dialTailscale?.dial;
     return dialTailscale ? { dialTailscale } : {};
   }
@@ -61,7 +62,10 @@ export class ShellTailscale {
     const mode = this.getMode();
     if (mode?.kind === "home" && "core" in mode) {
       const ts = mode.core.services.tailscale;
-      return { dialTailscale: (at, timeoutMs) => ts.dial(at, timeoutMs), localTailscale: ts };
+      return {
+        dialTailscale: (at, timeoutMs, signal) => ts.dial(at, timeoutMs, signal),
+        localTailscale: ts,
+      };
     }
     const dialer = this.source.dialTailscale;
     return dialer ? { dialTailscale: dialer.dial, localTailscale: dialer } : {};

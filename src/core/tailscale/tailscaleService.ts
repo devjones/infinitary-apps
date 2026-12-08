@@ -254,14 +254,16 @@ export async function dialTailscaleProxy(
   token: string,
   target: string,
   timeoutMs = 10_000,
+  signal?: AbortSignal,
 ): Promise<Socket> {
+  signal?.throwIfAborted();
   const [host, portStr] = dialAddr.split(":");
   const port = Number(portStr);
   if (!host || !Number.isFinite(port)) {
     throw new Error(`Invalid Tailscale dial proxy address: ${dialAddr}`);
   }
   const socket = await new Promise<Socket>((resolve, reject) => {
-    const conn = createConnection({ host, port });
+    const conn = createConnection({ host, port, ...(signal ? { signal } : {}) });
     const timer = setTimeout(() => {
       conn.destroy();
       reject(new Error("Timed out connecting to Tailscale dial proxy."));
@@ -277,8 +279,10 @@ export async function dialTailscaleProxy(
   });
 
   try {
+    signal?.throwIfAborted();
     socket.write(`${JSON.stringify({ token, target })}\n`);
     const respLine = await readHeaderLine(socket, timeoutMs);
+    signal?.throwIfAborted();
     const resp = JSON.parse(respLine) as { ok?: boolean; error?: string };
     if (!resp.ok) {
       socket.destroy();
@@ -582,12 +586,12 @@ export class TailscaleService {
    * Dials a remote `host:port` through this computer's built-in Tailscale device,
    * returning a raw TCP socket for `pinnedSocket` TLS 1.3 handshake.
    */
-  async dial(target: string, timeoutMs = 10_000): Promise<Socket> {
+  async dial(target: string, timeoutMs = 10_000, signal?: AbortSignal): Promise<Socket> {
     if (this.options.remoteAccessDisabled?.()) throw new Error(REMOTE_ACCESS_DISABLED);
     if (!this.dialAddr || !this.token || !this.current.enabled) {
       throw new Error("Built-in Tailscale is not running.");
     }
-    return dialTailscaleProxy(this.dialAddr, this.token, target, timeoutMs);
+    return dialTailscaleProxy(this.dialAddr, this.token, target, timeoutMs, signal);
   }
 
   /** Listens on `port` of this computer's built-in Tailscale device until the answer's `close` (`listenTailscaleProxy`). */
@@ -709,6 +713,7 @@ export class TailscaleService {
         });
       } catch {
         forwardServer.close();
+        if (this.closing || this.options.remoteAccessDisabled?.() || this.token !== token) return;
         this.updateStatus({
           ...this.current,
           enabled: true,
@@ -748,7 +753,8 @@ export class TailscaleService {
 
     const rl = createInterface({ input: child.stdout });
     rl.on("line", (line) => {
-      this.handleHelperLine(line);
+      if (this.child === child && !this.options.remoteAccessDisabled?.())
+        this.handleHelperLine(line);
     });
 
     child.once("exit", (code, signal) => {
@@ -777,6 +783,7 @@ export class TailscaleService {
         },
         READY_TIMEOUT_MS,
       );
+      if (this.child !== child || this.options.remoteAccessDisabled?.()) return;
       if (ready.event === "error") {
         throw new Error(ready.message ?? "Failed to start Tailscale.");
       }
@@ -785,7 +792,9 @@ export class TailscaleService {
         this.writeDialProxyInfo(stateDir, this.dialAddr, token);
       }
     } catch (err) {
+      if (this.token !== token || this.closing || this.options.remoteAccessDisabled?.()) return;
       await this.stopHelper();
+      if (this.child || this.closing || this.options.remoteAccessDisabled?.()) return;
       this.updateStatus({
         ...this.current,
         enabled: true,

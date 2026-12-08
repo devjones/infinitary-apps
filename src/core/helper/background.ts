@@ -183,7 +183,7 @@ export function servicePlist(options: {
   return agentPlist({
     label: options.label,
     launcher: options.launcher,
-    command: ["work", "run"],
+    command: ["work", "run", "--background"],
     keepAlive: { whilePresent: [join(options.dataDir, "home.json")] },
     interactive: options.interactive === true,
     log: join(options.dataDir, "service.log"),
@@ -205,7 +205,7 @@ export function serviceUnit(options: {
     title: 'Infinitary\'s work for this user (docs/helper.md, "In the background").',
     description: "Infinitary work",
     launcher: options.launcher,
-    command: ["work", "run"],
+    command: ["work", "run", "--background"],
     keepAlive: {
       whilePresent: [join(options.dataDir, "home.json"), join(options.dataDir, "left.json")],
     },

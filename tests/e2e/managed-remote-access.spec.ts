@@ -9,8 +9,8 @@ import { claimLink } from "../../src/core/devices/dial";
 import { appPathsFor } from "../../src/core/paths";
 import * as m from "../../src/shared/i18n/messages.generated";
 import { REMOTE_ACCESS_DISABLED } from "../../src/shared/managedPolicy";
+import { answersAt } from "../helpers/answersAt";
 import { connectClient } from "../helpers/connectionClient";
-import { answersAt } from "../helpers/connectionHome";
 import { scratchDir } from "../helpers/scratchDirs";
 import { openDevices } from "./deviceFixtures";
 import { builtAppDir, hermeticEnv, launchApp } from "./launch";
@@ -60,7 +60,9 @@ test("a managed startup keeps the local window and refuses remote commands and t
       );
       await expect(result).rejects.toMatchObject({
         code: 1,
-        [args[0] === "link" ? "stderr" : "stdout"]: expect.stringContaining(REMOTE_ACCESS_DISABLED),
+        [args[0] === "link" ? "stderr" : "stdout"]: expect.stringContaining(
+          m.settingsPolicyRemoteOff(),
+        ),
       });
     }
   } finally {

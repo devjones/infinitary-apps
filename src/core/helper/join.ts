@@ -9,6 +9,8 @@ import {
   parsePairingLink,
   splitDialAddress,
 } from "@shared/devices";
+import * as m from "@shared/i18n/messages.generated";
+import { REMOTE_ACCESS_DISABLED_REASON } from "@shared/managedPolicy";
 import type { WebSocket } from "ws";
 import { isLoopback, isThisMachine, LOOPBACK_ADDRESS } from "../connection/addresses";
 import {
@@ -192,6 +194,7 @@ export async function joinHome(options: JoinOptions): Promise<JoinOutcome> {
 async function joinWith(options: JoinOptions): Promise<JoinOutcome> {
   const { io, dataDir } = options;
   const refuse = refuser(io);
+  if (options.dial?.signal?.aborted) return restricted(io);
   let link: PairingLink;
   try {
     link = parsePairingLink(options.text);
@@ -261,6 +264,7 @@ async function findAgain(
   try {
     await probeHome(link, link.key, linkDial(options));
   } catch (error) {
+    if (options.dial?.signal?.aborted) return restricted(io);
     return error instanceof HomeKeyMismatchError
       ? refuse("not-that-mac", helperWords.notThatMac(place))
       : refuse("unreachable", helperWords.unreachable(place));
@@ -321,6 +325,7 @@ async function findWithLink(
   removed: () => void,
 ): Promise<Used | Refused> {
   const { io } = options;
+  if (options.dial?.signal?.aborted) return restricted(io);
   // Read again under the lock: a removal may have finished between.
   const joined = joinedHome.read();
   if (!joined || joined.grant.homeKey !== link.key) return refuser(io)("busy", helperWords.busy);
@@ -358,8 +363,10 @@ async function findWithLink(
     ]);
     return joinWithLink(options, link, place, { probed: true, asked: false });
   }
+  if (options.dial?.signal?.aborted) return restricted(io);
   joinedHome.dialAt(grant.at, grant.via);
   const heard = await hearHome(grant, joinHearing(options));
+  if (options.dial?.signal?.aborted) return restricted(io);
   return {
     ok: true,
     grant: keepHeard(joinedHome, grant, heard),
@@ -400,6 +407,7 @@ async function leaveFor(
   try {
     await probeHome(link, link.key, linkDial(options));
   } catch (error) {
+    if (options.dial?.signal?.aborted) return restricted(io);
     return error instanceof HomeKeyMismatchError
       ? refuse("not-that-mac", helperWords.notThatMac(place))
       : refuse("unreachable", helperWords.unreachable(place));
@@ -419,6 +427,7 @@ async function leaveFor(
         ],
         helperWords.prompt,
       );
+  if (options.dial?.signal?.aborted) return restricted(io);
   if (answer.trim().toLowerCase() !== "yes") return refuse("joined", helperWords.declined);
 
   let resume = (await options.pauseBackground?.()) ?? null;
@@ -436,7 +445,9 @@ async function leaveFor(
   try {
     // Read again under the lock: a join or removal may have finished between.
     const joined = joinedHome.read();
-    if (joined?.grant.homeKey !== already.grant.homeKey) {
+    if (options.dial?.signal?.aborted) {
+      outcome = restricted(io);
+    } else if (joined?.grant.homeKey !== already.grant.homeKey) {
       outcome = refuse("busy", helperWords.busy);
     } else {
       // Noted as not finished until the removal says what it could not remove.
@@ -517,6 +528,7 @@ async function joinWithLink(
     try {
       await probeHome(link, link.key, linkDial(options));
     } catch (error) {
+      if (options.dial?.signal?.aborted) return restricted(io);
       return error instanceof HomeKeyMismatchError
         ? refuse("not-that-mac", helperWords.notThatMac(place))
         : refuse("unreachable", helperWords.unreachable(place));
@@ -528,6 +540,7 @@ async function joinWithLink(
       helperWords.ask(place, options.device.user.name, options.platform, link.can),
       helperWords.prompt,
     );
+    if (options.dial?.signal?.aborted) return restricted(io);
     if (answer.trim().toLowerCase() !== "yes") return refuse("declined", helperWords.declined);
   }
 
@@ -553,12 +566,17 @@ async function joinWithLink(
     if (kept) rmSync(kept, { recursive: true, force: true });
     return linkRefused(io, error, place);
   }
+  if (options.dial?.signal?.aborted) {
+    if (kept) rmSync(kept, { recursive: true, force: true });
+    return restricted(io);
+  }
   const joinedHome = new JoinedHome(dataDir, () => {});
   joinedHome.join(grant, (options.now ?? Date.now)());
 
   // Once, to hear the home say its own name, and where this computer runs,
   // before its background is set up.
   const heard = await hearHome(grant, joinHearing(options));
+  if (options.dial?.signal?.aborted) return restricted(io);
   return {
     ok: true,
     grant: keepHeard(joinedHome, grant, heard),
@@ -601,7 +619,7 @@ function keepFetchedAgain(options: JoinOptions, dataDir: string): string | null 
 
 /** Sets it up in the background from the copy kept here, or from this program; `none` with nothing to do it. */
 async function inBackground(options: JoinOptions, kept: string | null): Promise<InBackground> {
-  if (!options.background) return "none";
+  if (options.dial?.signal?.aborted || !options.background) return "none";
   const result = await options
     .background({ launcher: fetchedLauncher(kept), app: kept })
     .catch((): InBackground => "failed");
@@ -619,6 +637,12 @@ async function inBackground(options: JoinOptions, kept: string | null): Promise<
       automaticStartup: result === "running" ? "available" : result,
     });
   return result;
+}
+
+function restricted(io: HelperIO): Refused {
+  return refuser(io)(REMOTE_ACCESS_DISABLED_REASON, [
+    `${m.settingsPolicyHeading()} · ${m.settingsPolicyRemote()}: ${m.settingsPolicyRemoteOff()}`,
+  ]);
 }
 
 function linkRefused(io: HelperIO, error: unknown, place: HomePlace): Refused {
@@ -715,6 +739,7 @@ export function fetchedLauncher(kept: string | null): Launcher | null {
 export type HomeHeard = { name: string | null; onHomeMac: boolean | null };
 
 export type Hearing = {
+  signal?: AbortSignal;
   dial: (grant: DeviceGrant) => Promise<WebSocket>;
   protocolVersion?: string;
   timeoutMs?: number;
@@ -724,6 +749,7 @@ export type Hearing = {
 function joinHearing(options: JoinOptions): Hearing {
   return {
     dial: (dialed) => dialHome(dialed, linkDial(options)),
+    ...(options.dial?.signal ? { signal: options.dial.signal } : {}),
     ...(options.protocolVersion ? { protocolVersion: options.protocolVersion } : {}),
     ...(options.timeoutMs === undefined ? {} : { timeoutMs: options.timeoutMs }),
   };
@@ -737,6 +763,9 @@ function joinHearing(options: JoinOptions): Hearing {
 export async function hearHome(grant: DeviceGrant, hearing: Hearing): Promise<HomeHeard | null> {
   return new Promise((resolve) => {
     let settled = false;
+    const abort = () => resolve(null);
+    if (hearing.signal?.aborted) return resolve(null);
+    hearing.signal?.addEventListener("abort", abort, { once: true });
     const link = new HomeLink({
       grant,
       as: "work",
@@ -749,13 +778,14 @@ export async function hearHome(grant: DeviceGrant, hearing: Hearing): Promise<Ho
       onState: (state) => {
         if (settled || state.contact === "reaching") return;
         settled = true;
+        hearing.signal?.removeEventListener("abort", abort);
         link.close();
         resolve(
           state.contact === "in-reach" ? { name: state.name, onHomeMac: state.onHomeMac } : null,
         );
       },
     });
-    link.start();
+    link.start(hearing.signal);
   });
 }
 

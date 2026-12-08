@@ -165,7 +165,7 @@ export function workTaskXml(options: { launcher: Launcher; account: string }): s
     launcher: options.launcher,
     account: options.account,
     atLogin: true,
-    words: ["work", "run"],
+    words: ["work", "run", "--background"],
     description: "Runs Infinitary's work for its home (docs/helper.md).",
     again: true,
   });

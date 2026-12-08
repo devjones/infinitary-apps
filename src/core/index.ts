@@ -156,11 +156,11 @@ export async function startCore(given: HostCapabilities, options: CoreOptions = 
   const followCopies = () => {
     if (remoteOff()) {
       homeMove?.cancel();
-      standbys?.dispose();
-      standbys = undefined;
+      standbys?.policyChanged();
       return;
     }
-    if (!homeMove || paused || standbys) return;
+    if (standbys) return standbys.policyChanged();
+    if (!homeMove || paused) return;
     standbys = standbyCopies(
       services,
       events.emit,
@@ -176,18 +176,9 @@ export async function startCore(given: HostCapabilities, options: CoreOptions = 
       host.secrets?.standbyLock,
     );
   };
-  let resumePending = paused;
-  const resumeMove = async () => {
-    if (!resumePending || remoteOff()) return;
-    resumePending = false;
-    await homeMove?.resume();
-  };
-  const stopCopiesPolicy = services.policy.subscribe(() => {
-    followCopies();
-    void resumeMove().catch((error: unknown) => console.warn(String(error)));
-  });
+  const stopCopiesPolicy = services.policy.subscribe(followCopies);
   followCopies();
-  if (paused) await resumeMove();
+  if (paused) await homeMove?.resume();
   else askSignInsAgainAt(services, (sink) => events.subscribe(sink));
   // The connection file (docs/custom-api.md, "Connection file").
   const customApiFile = followCustomApiFile(services.settings, services.vault, () => {

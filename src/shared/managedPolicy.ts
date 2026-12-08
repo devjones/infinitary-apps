@@ -604,3 +604,5 @@ export class PolicyLocked extends Error {
     this.name = "PolicyLocked";
   }
 }
+
+export const REMOTE_ACCESS_DISABLED_REASON = "remote-access-disabled";

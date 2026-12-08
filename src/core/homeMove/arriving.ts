@@ -90,6 +90,7 @@ type Arriving = {
 };
 
 export type IncomingHomeMoveOptions = {
+  remoteAccessSignal?: () => AbortSignal;
   /** The data folder the first mate's record lands in: the app's own, beside the work folder. */
   homeData: string;
   /**
@@ -174,6 +175,8 @@ export class IncomingHomeMove {
   constructor(private readonly options: IncomingHomeMoveOptions) {}
 
   answer(channel: HomeMoveOrderChannel, args: unknown): Promise<unknown> {
+    const signal = this.options.remoteAccessSignal?.();
+    signal?.throwIfAborted();
     switch (channel) {
       case HOME_READY_ORDER:
         homeMoveOrders[HOME_READY_ORDER].request.parse(args);
@@ -194,7 +197,10 @@ export class IncomingHomeMove {
       case HOME_HOLDS_ORDER:
         return this.holds(homeMoveOrders[HOME_HOLDS_ORDER].request.parse(args)[0]);
       case HOME_ARRIVE_ORDER:
-        return this.arrive(homeMoveOrders[HOME_ARRIVE_ORDER].request.parse(args)[0]);
+        return this.arrive({
+          ...homeMoveOrders[HOME_ARRIVE_ORDER].request.parse(args)[0],
+          ...(signal ? { signal } : {}),
+        });
       case HOME_ABANDON_ORDER: {
         const [{ move, cancelled }] = homeMoveOrders[HOME_ABANDON_ORDER].request.parse(args);
         return this.abandon(move, cancelled === true);
@@ -263,7 +269,12 @@ export class IncomingHomeMove {
    * folder, whose projects carry no bundle and are cloned again from where
    * they live. As for a move, anything that fails is undone before it answers.
    */
-  takeOver(order: { move: string; homeNumber: number; manifestSha256: string }): Promise<Arrived> {
+  takeOver(order: {
+    move: string;
+    homeNumber: number;
+    manifestSha256: string;
+    signal?: AbortSignal;
+  }): Promise<Arrived> {
     this.fromCopy.add(order.move);
     return this.arrive(order).finally(() => {
       this.fromCopy.delete(order.move);
@@ -691,6 +702,7 @@ export class IncomingHomeMove {
     move: string;
     homeNumber: number;
     manifestSha256: string;
+    signal?: AbortSignal;
   }): Promise<Arrived> {
     const running = this.arriving.get(order.move);
     if (running) return running;
@@ -715,7 +727,10 @@ export class IncomingHomeMove {
     move: string;
     homeNumber: number;
     manifestSha256: string;
+    signal?: AbortSignal;
   }): Promise<Arrived> {
+    const signal = order.signal;
+    signal?.throwIfAborted();
     const dir = this.dirOf(order.move);
     const arrivedFile = join(dir, ARRIVED_FILE);
     if (existsSync(arrivedFile)) return JSON.parse(readFileSync(arrivedFile, "utf8")) as Arrived;
@@ -739,6 +754,7 @@ export class IncomingHomeMove {
       if (!(await this.whole(order.move, files, file)))
         throw new Error(`${file.path} did not arrive whole.`);
       await turn();
+      signal?.throwIfAborted();
     }
     const { homeData, homeDir, claudeDir } = this.options;
     const ownAddresses = this.options.addresses();
@@ -763,6 +779,7 @@ export class IncomingHomeMove {
       // What this data folder held of a first mate of its own, the window's
       // own grant to another home and its local-only repository go aside:
       // nothing here is deleted.
+      signal?.throwIfAborted();
       setAsideRecord(
         homeData,
         order.move,
@@ -775,11 +792,13 @@ export class IncomingHomeMove {
         if (!landing || (file.path.startsWith("claude/") && !claudeDir)) continue;
         place(join(files, ...file.path.split("/")), landing);
         await turn();
+        signal?.throwIfAborted();
       }
       rewriteDatabases(homeData, [manifest.from.userData], homeData);
       // The new home asks for each sign-in the old one had: none crossed.
       if (manifest.signIns) keepSignInsToAsk(homeData, manifest.name, manifest.signIns);
       for (const project of manifest.projects) {
+        signal?.throwIfAborted();
         const to = await this.cloneProject(
           project,
           manifest,
@@ -792,6 +811,7 @@ export class IncomingHomeMove {
         );
         if (to !== project.path) rewriteDatabases(homeData, [project.path], to);
       }
+      signal?.throwIfAborted();
       const devices = join(homeData, "devices");
       writeHomeNumber(devices, order.homeNumber);
       if (checked && !ownAddresses.includes(checked.at)) {

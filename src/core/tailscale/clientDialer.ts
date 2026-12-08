@@ -152,7 +152,9 @@ export function createClientTailscaleDialer(
   const throughHelper = async <T>(
     viaProxy: (proxy: { addr: string; token: string }) => Promise<T>,
     viaOwn: (ts: TailscaleService) => Promise<T>,
+    signal?: AbortSignal,
   ): Promise<T> => {
+    signal?.throwIfAborted();
     if (options.remoteAccessDisabled?.()) throw new Error(REMOTE_ACCESS_DISABLED);
     if (!checkEnabled()) {
       throw new Error("Built-in Tailscale is not enabled on this computer.");
@@ -163,6 +165,7 @@ export function createClientTailscaleDialer(
         try {
           return await viaProxy(proxy);
         } catch {
+          signal?.throwIfAborted();
           // Proxy may be stale; check live owner before starting a helper.
         }
       }
@@ -176,6 +179,7 @@ export function createClientTailscaleDialer(
     if (!binaryPath) {
       throw new Error("Built-in Tailscale helper is not available on this computer.");
     }
+    if (options.remoteAccessDisabled?.()) throw new Error(REMOTE_ACCESS_DISABLED);
     const ts = ensureService();
     await ts.ensureStarted();
     return viaOwn(ts);
@@ -196,10 +200,11 @@ export function createClientTailscaleDialer(
       if (!options.preferExistingProxy && !checkEnabled()) return;
       await ensureService().ensureStarted();
     },
-    dial: (target: string, timeoutMs?: number): Promise<Socket> =>
+    dial: (target: string, timeoutMs?: number, signal?: AbortSignal): Promise<Socket> =>
       throughHelper(
-        (proxy) => dialTailscaleProxy(proxy.addr, proxy.token, target, timeoutMs),
-        (ts) => ts.dial(target, timeoutMs),
+        (proxy) => dialTailscaleProxy(proxy.addr, proxy.token, target, timeoutMs, signal),
+        (ts) => ts.dial(target, timeoutMs, signal),
+        signal,
       ),
     listen: (port, accept) =>
       throughHelper(

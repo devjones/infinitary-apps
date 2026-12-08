@@ -956,6 +956,10 @@ function HomeDevicesTab({ remoteOff = false }: { remoteOff?: boolean }) {
       shell.clearPendingDeviceArrival();
       return true;
     };
+    if (remoteOff) {
+      if (takeArrival()) setProblem(m.settingsPolicyRemoteOff());
+      return;
+    }
     if ("tailscale" in arrival) {
       if (takeArrival()) {
         const pushes = tailscalePushes.current;
@@ -1045,6 +1049,7 @@ function HomeDevicesTab({ remoteOff = false }: { remoteOff?: boolean }) {
     };
   }, [
     arrival,
+    remoteOff,
     make,
     phoneStep,
     remove,
@@ -1438,6 +1443,39 @@ export function DevicesTabView(
       onReady: () => ask(setStandbyAsking)(device.id),
     };
   };
+  const ownRow =
+    renaming === THIS_ROW && ownNames ? (
+      <RenameQuestion
+        row={THIS_ROW}
+        ownName={ownNames.name}
+        shown={ownNames.chosen ?? ownNames.name}
+        onClose={(saved) => {
+          if (saved) readOwnNames();
+          setRenaming(null);
+        }}
+      />
+    ) : (
+      <div className="fm-devices-row" data-device-row={THIS_ROW}>
+        <span className="fm-devices-dot" data-tone="ok" />
+        <span className="fm-devices-text">
+          <span className="fm-devices-name">{home}</span>
+          <span className="fm-devices-detail">{thisFacts(fromAView, ownNames)}</span>
+        </span>
+        {ownNames && (
+          <RowMenu
+            className="fm-devices-more"
+            label={m.settingsDevicesRowActions({ device: home })}
+            items={[
+              {
+                id: "rename",
+                label: m.settingsDevicesRename(),
+                onSelect: () => ask(setRenaming)(THIS_ROW),
+              },
+            ]}
+          />
+        )}
+      </div>
+    );
   if (given.remoteOff)
     return (
       <div data-devices="" ref={reveal.tab}>
@@ -1445,14 +1483,9 @@ export function DevicesTabView(
         <div className="fm-devices-say" data-devices-remote-policy="" role="status">
           {m.settingsPolicyHeading()} · {m.settingsPolicyRemote()}: {m.settingsPolicyRemoteOff()}
         </div>
+        {problem && <SettingError error={here(problem)} surface="devices" />}
         <div className="fm-devices-box" data-devices-list="">
-          <div className="fm-devices-row" data-device-row={THIS_ROW}>
-            <span className="fm-devices-dot" data-tone="ok" />
-            <span className="fm-devices-text">
-              <span className="fm-devices-name">{home}</span>
-              <span className="fm-devices-detail">{thisFacts(false, ownNames)}</span>
-            </span>
-          </div>
+          {ownRow}
           {devices.map((device) => (
             <div className="fm-devices-row" data-device-row={device.id} key={device.id}>
               <span className="fm-devices-dot" />
@@ -1462,6 +1495,17 @@ export function DevicesTabView(
             </div>
           ))}
         </div>
+        {homeMove.progress?.startHere &&
+          devices
+            .filter((device) => device.id === homeMove.progress?.deviceId)
+            .map((device) => (
+              <HomeMoveQuestion
+                key={device.id}
+                device={device}
+                progress={homeMove.progress}
+                onClose={() => homeMove.ask(null)}
+              />
+            ))}
       </div>
     );
 
@@ -1551,38 +1595,7 @@ export function DevicesTabView(
         >
           {!selectedPeer && (
             <>
-              {renaming === THIS_ROW && ownNames ? (
-                <RenameQuestion
-                  row={THIS_ROW}
-                  ownName={ownNames.name}
-                  shown={ownNames.chosen ?? ownNames.name}
-                  onClose={(saved) => {
-                    if (saved) readOwnNames();
-                    setRenaming(null);
-                  }}
-                />
-              ) : (
-                <div className="fm-devices-row" data-device-row={THIS_ROW}>
-                  <span className="fm-devices-dot" data-tone="ok" />
-                  <span className="fm-devices-text">
-                    <span className="fm-devices-name">{home}</span>
-                    <span className="fm-devices-detail">{thisFacts(fromAView, ownNames)}</span>
-                  </span>
-                  {ownNames && (
-                    <RowMenu
-                      className="fm-devices-more"
-                      label={m.settingsDevicesRowActions({ device: home })}
-                      items={[
-                        {
-                          id: "rename",
-                          label: m.settingsDevicesRename(),
-                          onSelect: () => ask(setRenaming)(THIS_ROW),
-                        },
-                      ]}
-                    />
-                  )}
-                </div>
-              )}
+              {ownRow}
               {renaming !== THIS_ROW && (
                 <DeviceAbilities
                   abilities={HOME_ABILITIES}

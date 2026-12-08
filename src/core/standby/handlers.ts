@@ -31,14 +31,19 @@ export function standbyHandlers(
         address,
         network: reachedNetwork(splitDialAddress(address)?.host ?? ""),
       })),
-    "inf:standby:name": (deviceId, on) => read?.()?.name(deviceId, on) ?? refuse(),
-    "inf:standby:keep-secrets": (deviceId) => read?.()?.keepSecrets(deviceId) ?? refuse(),
+    "inf:standby:name": (deviceId, on) =>
+      remoteOff() ? refuse() : (read?.()?.name(deviceId, on) ?? refuse()),
+    "inf:standby:keep-secrets": (deviceId) =>
+      remoteOff() ? refuse() : (read?.()?.keepSecrets(deviceId) ?? refuse()),
     "inf:standby:ready": (deviceId) => {
       const standbys = read?.();
-      if (!standbys) throw new Error(refuse().text);
+      if (!standbys || remoteOff()) throw new Error(refuse().text);
       return standbys.ready(deviceId);
     },
-    "inf:standby:other-home": (other) => ({ ok: read?.()?.otherHome(other).ok ?? false }),
-    "inf:standby:keep-home": (choice) => read?.()?.keepHome(choice) ?? refuse(),
+    "inf:standby:other-home": (other) => ({
+      ok: !remoteOff() && (read?.()?.otherHome(other).ok ?? false),
+    }),
+    "inf:standby:keep-home": (choice) =>
+      remoteOff() && choice !== "here" ? refuse() : (read?.()?.keepHome(choice) ?? refuse()),
   };
 }

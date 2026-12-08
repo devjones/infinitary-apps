@@ -192,6 +192,7 @@ export function askTakeOver(
 }
 
 export type TakeOverHereOptions = {
+  remoteAccessSignal?: () => AbortSignal;
   /** The work folder, which holds the copy and the window's ask. */
   workDir: string;
   /** This computer, as the home's list names it; null before it joined. */
@@ -211,6 +212,7 @@ export type TakeOverHereOptions = {
     move: string;
     homeNumber: number;
     manifestSha256: string;
+    signal?: AbortSignal;
   }) => Promise<{ addresses: string[] }>;
   filesOf: (move: string) => string;
   /**
@@ -252,6 +254,7 @@ export class TakeOverHere {
   private running: Promise<void> | null = null;
   private timer: NodeJS.Timeout | null = null;
   private disposed = false;
+  private readonly lifetime = new AbortController();
 
   constructor(private readonly options: TakeOverHereOptions) {}
 
@@ -272,6 +275,7 @@ export class TakeOverHere {
 
   dispose(): void {
     this.disposed = true;
+    this.lifetime.abort();
     this.watcher?.close();
     this.watcher = null;
     if (this.timer) clearInterval(this.timer);
@@ -306,6 +310,8 @@ export class TakeOverHere {
 
   private async run(ask: TakeOverAsk): Promise<void> {
     const { workDir } = this.options;
+    const policy = this.options.remoteAccessSignal?.();
+    const signal = AbortSignal.any([this.lifetime.signal, ...(policy ? [policy] : [])]);
     const words = TAKE_OVER_WORDS;
     const now = this.options.now ?? Date.now;
     this.answer(ask.id, "running", words.running);
@@ -336,8 +342,11 @@ export class TakeOverHere {
       // A newer copy on another computer in reach is brought in first; the
       // copy here stays as it is: its files are cloned where the disk can,
       // copied where not.
+      signal.throwIfAborted();
       const newer = await this.newest(copy as Where, homeNumber);
+      signal.throwIfAborted();
       const brought = newer ? await this.bringIn(newer, ownCopy, files) : null;
+      signal.throwIfAborted();
       const paths = brought ? brought.paths : lay(ownCopy, files);
       const at = (path: string) => join(files, ...path.split("/"));
       // The new home keeps no copy of itself, and names the old one's way back a copy to keep.
@@ -359,6 +368,7 @@ export class TakeOverHere {
       const listed: HomeMoveManifest["files"] = [];
       for (const path of paths) {
         if (!existsSync(at(path))) continue;
+        signal.throwIfAborted();
         listed.push({ path, size: statSync(at(path)).size, sha256: await hashFile(at(path)) });
       }
       const manifest: HomeMoveManifest = {
@@ -371,7 +381,8 @@ export class TakeOverHere {
       };
       writePrivate(join(files, HOME_MOVE_MANIFEST), `${JSON.stringify(manifest)}\n`);
       const manifestSha256 = await hashFile(join(files, HOME_MOVE_MANIFEST));
-      const arrived = await this.options.arrive({ move, homeNumber, manifestSha256 });
+      signal.throwIfAborted();
+      const arrived = await this.options.arrive({ move, homeNumber, manifestSha256, signal });
       this.options.started(arrived.addresses, homeNumber);
       this.options.log(`took over as the home from the copy, as home ${homeNumber}`);
       this.answer(

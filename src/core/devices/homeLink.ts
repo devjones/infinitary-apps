@@ -480,8 +480,19 @@ export class HomeLink {
     return this.open ? { welcome: this.welcomes, run: localDoorRunOf(this.open) } : null;
   }
 
+  private stopOnAbort: (() => void) | undefined;
+
   /** Starts dialing; it keeps dialing until it is closed or the home removes the device. */
-  start(): void {
+  start(signal?: AbortSignal): void {
+    if (signal?.aborted) {
+      this.close(true);
+      return;
+    }
+    if (signal && !this.stopOnAbort && !this.stopped) {
+      const abort = () => this.close(true);
+      signal.addEventListener("abort", abort, { once: true });
+      this.stopOnAbort = () => signal.removeEventListener("abort", abort);
+    }
     if (this.stopped || this.attempting || this.open) return;
     void this.attempt();
   }
@@ -574,15 +585,18 @@ export class HomeLink {
     return heard;
   }
 
-  close(): void {
+  close(immediately = false): void {
     if (this.stopped) return;
+    this.stopOnAbort?.();
+    this.stopOnAbort = undefined;
     this.stopped = true;
     if (this.retryTimer) clearTimeout(this.retryTimer);
     const socket = this.socket;
     this.socket = null;
     this.open = null;
     try {
-      socket?.close(1000, "closing");
+      if (immediately) socket?.terminate();
+      else socket?.close(1000, "closing");
     } catch {
       socket?.terminate();
     }

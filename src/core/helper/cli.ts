@@ -5,8 +5,9 @@ import { createInterface } from "node:readline";
 import type { BuildIdentity } from "@shared/buildIdentity";
 import { runLabelOf } from "@shared/codeNames";
 import { settingFrom } from "@shared/envSettings";
+import * as m from "@shared/i18n/messages.generated";
 import { PROTOCOL_VERSION } from "@shared/ipc";
-import { REMOTE_ACCESS_DISABLED } from "@shared/managedPolicy";
+import { REMOTE_ACCESS_DISABLED_REASON } from "@shared/managedPolicy";
 import { CLAUDE_PROVIDER_ID } from "@shared/providers";
 import { type WorkOutcome, workOutcomeLine } from "@shared/remoteLogin";
 import {
@@ -25,7 +26,7 @@ import { homeFinder } from "../devices/findHome";
 import { shellWord } from "../devices/shellWord";
 import type { HostCapabilities, HostChildSpawner, HostTaskBrowser } from "../host";
 import { hostPlatform } from "../platform";
-import { keepsStableNow, readManagedPolicy } from "../policy/managedPolicy";
+import { createManagedPolicy, keepsStableNow, type ManagedPolicyOwner } from "../policy/managedPolicy";
 import { POLICY_ADDRESS_FOLDER, policyUserAgent } from "../policy/policyAddress";
 import type { StandbyLockHost } from "../standby/lock";
 import { readStandIns } from "../standIns";
@@ -38,6 +39,7 @@ import {
   linuxReadiness,
   pauseInBackground,
   pauseNewerWork,
+  RUN_AGENT_ENV,
   readInstalled,
   resumeInBackground,
   type ServiceManager,
@@ -127,7 +129,7 @@ export type CliContext = Pick<
     workingIn?: (dataDir: string) => void;
   };
 
-function terminalIO(context: CliContext): HelperIO {
+function terminalIO(context: CliContext, signal?: AbortSignal): HelperIO {
   const write = (lines: readonly string[]) => {
     for (const line of lines) context.stdout.write(`${line}\n`);
   };
@@ -137,6 +139,8 @@ function terminalIO(context: CliContext): HelperIO {
       new Promise((resolve) => {
         write(lines);
         const reader = createInterface({ input: context.stdin, output: context.stdout });
+        const stop = () => reader.close();
+        signal?.addEventListener("abort", stop, { once: true });
         // A terminal shows what was typed; piped in, the answer is shown
         // here, so a transcript reads the same either way.
         const echo = (answer: string) => {
@@ -150,10 +154,12 @@ function terminalIO(context: CliContext): HelperIO {
           resolve(answer);
         });
         reader.once("close", () => {
+          signal?.removeEventListener("abort", stop);
           if (answered) return;
           echo("");
           resolve("");
         });
+        if (signal?.aborted) stop();
       }),
   };
 }
@@ -256,13 +262,18 @@ function readFlags(rest: readonly string[]): {
  * an argument: the link, and the private socket its SSH session forwards
  * here for this join (`sshJoinSchema`).
  */
-async function readJoin(stdin: NodeJS.ReadableStream): Promise<SshJoin | null> {
-  return readSshMessage(sshJoinSchema, await readLine(stdin));
+async function readJoin(
+  stdin: NodeJS.ReadableStream,
+  signal?: AbortSignal,
+): Promise<SshJoin | null> {
+  return readSshMessage(sshJoinSchema, await readLine(stdin, signal));
 }
 
-function readLine(stdin: NodeJS.ReadableStream): Promise<string> {
+function readLine(stdin: NodeJS.ReadableStream, signal?: AbortSignal): Promise<string> {
   return new Promise((resolve) => {
     const reader = createInterface({ input: stdin });
+    const stop = () => reader.close();
+    signal?.addEventListener("abort", stop, { once: true });
     let answered = false;
     reader.once("line", (line) => {
       answered = true;
@@ -270,8 +281,10 @@ function readLine(stdin: NodeJS.ReadableStream): Promise<string> {
       resolve(line.trim());
     });
     reader.once("close", () => {
+      signal?.removeEventListener("abort", stop);
       if (!answered) resolve("");
     });
+    if (signal?.aborted) stop();
   });
 }
 
@@ -293,10 +306,66 @@ const RESTARTED_EXIT = 75;
 const SILENT: HelperIO = { say: () => {}, ask: async () => "" };
 
 export async function runCli(args: readonly string[], context: CliContext): Promise<number> {
+  const [command, ...rest] = args;
+  if (
+    command !== "run" &&
+    command !== "join" &&
+    !(
+      command &&
+      ["connect", "update", "restart", "remove"].includes(command) &&
+      rest.includes("--from-home")
+    )
+  )
+    return runCommand(args, context);
+  const owner = await createManagedPolicy({
+    env: context.env,
+    standIns: readStandIns(context.place.packaged, context.env),
+  });
+  const service = command === "run" ? readInstalled(context.place.dataDir).service : null;
+  const installed =
+    command === "run" &&
+    ((rest.length === 1 && rest[0] === "--background") ||
+      (rest.length === 0 &&
+        service &&
+        (context.env[RUN_AGENT_ENV] === service.label ||
+          context.env.XPC_SERVICE_NAME === service.label ||
+          (hostPlatform() === "linux" && Boolean(context.env.INVOCATION_ID)))));
+  try {
+    if (!installed) return await runCommand(args, context, owner);
+    const stop = context.stopSignal().then(() => true);
+    const wrapped = { ...context, stopSignal: () => stop.then(() => {}) };
+    let code = 0;
+    for (;;) {
+      if (owner.current().effective.disableRemoteAccess) {
+        let unwatch: (() => void) | undefined;
+        const lifted = new Promise<false>((resolve) => {
+          unwatch = owner.subscribe((policy) => {
+            if (!policy.effective.disableRemoteAccess) resolve(false);
+          });
+        });
+        const stopped = await Promise.race([stop, lifted]);
+        unwatch?.();
+        if (stopped) return code;
+      }
+      const runPolicy = owner.remoteAccessSignal();
+      code = await runCommand(["run"], wrapped, owner);
+      if (!runPolicy.aborted) return code;
+    }
+  } finally {
+    owner.stop();
+  }
+}
+
+async function runCommand(
+  args: readonly string[],
+  context: CliContext,
+  owner?: ManagedPolicyOwner,
+): Promise<number> {
   // Before any command looks for git or runs it: a clone, a crewmate's
   // shell, a removal's look at a working copy (docs/helper.md, "Running").
   if (context.appGit) adoptBundledGit(context.appGit, context.env);
-  const io = terminalIO(context);
+  const signal = owner?.remoteAccessSignal();
+  const io = terminalIO(context, signal);
   const answerHome = (outcome: WorkOutcome): number => {
     context.stdout.write(`${workOutcomeLine(outcome)}\n`);
     return outcome.firstmate === "refused" ? 1 : 0;
@@ -312,18 +381,15 @@ export async function runCli(args: readonly string[], context: CliContext): Prom
     io.say(helperWords.notJoined);
     return 1;
   }
-  if (command === "join" || command === "run") {
-    const policy = await readManagedPolicy({
-      env: context.env,
-      standIns: readStandIns(place.packaged, context.env),
-    });
-    if (policy.effective.disableRemoteAccess) {
-      if (rest.includes("--from-home"))
-        return answerHome({ firstmate: "refused", reason: REMOTE_ACCESS_DISABLED });
-      io.say([REMOTE_ACCESS_DISABLED]);
-      return 1;
-    }
-  }
+  const refused = () => {
+    if (rest.includes("--from-home"))
+      return answerHome({ firstmate: "refused", reason: REMOTE_ACCESS_DISABLED_REASON });
+    io.say([
+      `${m.settingsPolicyHeading()} · ${m.settingsPolicyRemote()}: ${m.settingsPolicyRemoteOff()}`,
+    ]);
+    return 1;
+  };
+  if (signal?.aborted) return refused();
   switch (command) {
     case "--version":
     case "version":
@@ -344,7 +410,8 @@ export async function runCli(args: readonly string[], context: CliContext): Prom
       // Over SSH, an Ubuntu package joins from the program already installed,
       // with no fetched copy. A command still names one word, the link.
       if (fromHome ? flags.words.length !== 0 : flags.words.length !== 1) break;
-      const sent = fromHome ? await readJoin(context.stdin) : null;
+      const sent = fromHome ? await readJoin(context.stdin, signal) : null;
+      if (signal?.aborted) return refused();
       const text = fromHome ? (sent?.link ?? "") : (flags.words[0] ?? "");
       const user = userInfo();
       const uid = process.getuid?.() ?? user.uid;
@@ -369,7 +436,10 @@ export async function runCli(args: readonly string[], context: CliContext): Prom
         // The home's captain agreed to leave a home this user runs work for that does not answer.
         ...(sent?.leave ? { leave: true } : {}),
         // Over the home's SSH, every dial with the link goes through the socket it forwards here.
-        ...(sent?.socket ? { dial: { target: { socket: sent.socket } } } : {}),
+        dial: {
+          ...(sent?.socket ? { target: { socket: sent.socket } } : {}),
+          ...(signal ? { signal } : {}),
+        },
         found: findTools,
         ...(background
           ? {
@@ -390,6 +460,7 @@ export async function runCli(args: readonly string[], context: CliContext): Prom
           : {}),
         cleanUp: () => cleanUp({ dataDir: place.dataDir, background }),
       });
+      if (signal?.aborted) return refused();
       if (fromHome)
         return answerHome(
           outcome.ok
@@ -467,6 +538,7 @@ export async function runCli(args: readonly string[], context: CliContext): Prom
         expected: flags.expected,
         input: context.stdin,
         output: context.stdout,
+        ...(signal ? { signal } : {}),
         agent: (() => {
           const { service } = readInstalled(place.dataDir);
           const probe = background && service ? agentProbe(background, service) : null;
@@ -553,9 +625,11 @@ export async function runCli(args: readonly string[], context: CliContext): Prom
         computerName: () => hostname(),
         isEnabled: () => isTailscaleEnabledInDir(dirname(dataDir)),
         preferExistingProxy: true,
+        remoteAccessDisabled: () => owner?.current().effective.disableRemoteAccess === true,
       });
       const { serviceManager } = context;
       const started = startHelper({
+        ...(owner ? { managedPolicy: owner } : {}),
         dataDir,
         say: io.say,
         packaged: place.packaged,
