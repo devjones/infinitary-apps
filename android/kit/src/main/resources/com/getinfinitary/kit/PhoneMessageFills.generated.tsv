@@ -4605,6 +4605,8 @@ settingsDevicesTailscaleOff
 settingsDevicesTailscaleOffPlace	place	
 settingsDevicesTailscaleOnPlace	place	
 settingsDevicesTailscaleOtherTailnet	device,home,tailnet	
+settingsDevicesTailscalePhoneInApp		
+settingsDevicesTailscalePhoneTurnOn	device	
 settingsDevicesTailscaleSignIn		
 settingsDevicesTailscaleSignOut		
 settingsDevicesTailscaleStarting		
@@ -4630,8 +4632,6 @@ settingsDevicesWayCount	count	count
 settingsDevicesWaysCopyCommand		
 settingsDevicesWaysCopyLink		
 settingsDevicesWaysFoot		
-settingsDevicesTailscalePhoneInApp		
-settingsDevicesTailscalePhoneTurnOn	device	
 settingsDevicesWaysInternet		
 settingsDevicesWaysInternetLine		
 settingsDevicesWaysLabel		

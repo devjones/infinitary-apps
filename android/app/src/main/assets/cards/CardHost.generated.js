@@ -120382,6 +120382,69 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `On another Tailscale network, ${tailnet}. On another network, ${device} cannot reach ${home}.`;
   }
+  function settingsDevicesTailscalePhoneInApp() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `على Tailscale داخل Infinitary.`;
+      case "de":
+        return `Mit Tailscale verbunden in Infinitary.`;
+      case "es":
+        return `En Tailscale dentro de Infinitary.`;
+      case "fr":
+        return `Sur Tailscale dans Infinitary.`;
+      case "ja":
+        return `InfinitaryでTailscaleに参加しています。`;
+      case "ko":
+        return `Infinitary에서 Tailscale에 있습니다.`;
+      case "pt-BR":
+        return `No Tailscale dentro do Infinitary.`;
+      case "ru":
+        return `В Tailscale в Infinitary.`;
+      case "vi":
+        return `Đang dùng Tailscale trong Infinitary.`;
+      case "zh-Hans":
+        return `在 Infinitary 中使用 Tailscale。`;
+      case "zh-Hant":
+        return `在 Infinitary 中使用 Tailscale。`;
+      case "en-XA":
+        return `[Öñ Ţáîļšçáļé îñ Îñƒîñîţáŕý. ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮On Tailscale in Infinitary.‬`;
+    }
+    return `On Tailscale in Infinitary.`;
+  }
+  function settingsDevicesTailscalePhoneTurnOn(input2) {
+    const device = input2.device;
+    switch (currentLanguage()) {
+      case "ar":
+        return `شغّله في Infinitary على ${device}، ضمن الإعدادات، الأجهزة.`;
+      case "de":
+        return `Schalte es in Infinitary auf ${device} ein, unter Einstellungen, Geräte.`;
+      case "es":
+        return `Actívalo en Infinitary en ${device}, en Configuración, Dispositivos.`;
+      case "fr":
+        return `Activez-le dans Infinitary sur ${device}, dans Réglages, Appareils.`;
+      case "ja":
+        return `${device}のInfinitaryで、設定のデバイスからオンにしてください。`;
+      case "ko":
+        return `${device}의 Infinitary에서 설정, 기기에서 켜세요.`;
+      case "pt-BR":
+        return `Ative no Infinitary em ${device}, em Ajustes, Dispositivos.`;
+      case "ru":
+        return `Включите его в Infinitary на устройстве ${device}: Настройки, Устройства.`;
+      case "vi":
+        return `Hãy bật trong Infinitary trên ${device}, ở Cài đặt, Thiết bị.`;
+      case "zh-Hans":
+        return `请在 ${device} 上的 Infinitary 中打开它：设置，设备。`;
+      case "zh-Hant":
+        return `請在 ${device} 上的 Infinitary 中開啟它：設定，裝置。`;
+      case "en-XA":
+        return `[Ţûŕñ îţ öñ îñ Îñƒîñîţáŕý öñ ${device}, ûñðéŕ Šéţţîñĝš, Ðéṽîçéš. ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Turn it on in Infinitary on ‬${device}‮, under Settings, Devices.‬`;
+    }
+    return `Turn it on in Infinitary on ${device}, under Settings, Devices.`;
+  }
   function settingsDevicesTailscaleSignIn() {
     switch (currentLanguage()) {
       case "ar":
@@ -121077,69 +121140,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "de":
         return `Erneut versuchen, ${device} zu erreichen`;
       case "es":
-  function settingsDevicesTailscalePhoneInApp() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `على Tailscale داخل Infinitary.`;
-      case "de":
-        return `Mit Tailscale verbunden in Infinitary.`;
-      case "es":
-        return `En Tailscale dentro de Infinitary.`;
-      case "fr":
-        return `Sur Tailscale dans Infinitary.`;
-      case "ja":
-        return `InfinitaryでTailscaleに参加しています。`;
-      case "ko":
-        return `Infinitary에서 Tailscale에 있습니다.`;
-      case "pt-BR":
-        return `No Tailscale dentro do Infinitary.`;
-      case "ru":
-        return `В Tailscale в Infinitary.`;
-      case "vi":
-        return `Đang dùng Tailscale trong Infinitary.`;
-      case "zh-Hans":
-        return `在 Infinitary 中使用 Tailscale。`;
-      case "zh-Hant":
-        return `在 Infinitary 中使用 Tailscale。`;
-      case "en-XA":
-        return `[Öñ Ţáîļšçáļé îñ Îñƒîñîţáŕý. ~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮On Tailscale in Infinitary.‬`;
-    }
-    return `On Tailscale in Infinitary.`;
-  }
-  function settingsDevicesTailscalePhoneTurnOn(input2) {
-    const device = input2.device;
-    switch (currentLanguage()) {
-      case "ar":
-        return `شغّله في Infinitary على ${device}، ضمن الإعدادات، الأجهزة.`;
-      case "de":
-        return `Schalte es in Infinitary auf ${device} ein, unter Einstellungen, Geräte.`;
-      case "es":
-        return `Actívalo en Infinitary en ${device}, en Configuración, Dispositivos.`;
-      case "fr":
-        return `Activez-le dans Infinitary sur ${device}, dans Réglages, Appareils.`;
-      case "ja":
-        return `${device}のInfinitaryで、設定のデバイスからオンにしてください。`;
-      case "ko":
-        return `${device}의 Infinitary에서 설정, 기기에서 켜세요.`;
-      case "pt-BR":
-        return `Ative no Infinitary em ${device}, em Ajustes, Dispositivos.`;
-      case "ru":
-        return `Включите его в Infinitary на устройстве ${device}: Настройки, Устройства.`;
-      case "vi":
-        return `Hãy bật trong Infinitary trên ${device}, ở Cài đặt, Thiết bị.`;
-      case "zh-Hans":
-        return `请在 ${device} 上的 Infinitary 中打开它：设置，设备。`;
-      case "zh-Hant":
-        return `請在 ${device} 上的 Infinitary 中開啟它：設定，裝置。`;
-      case "en-XA":
-        return `[Ţûŕñ îţ öñ îñ Îñƒîñîţáŕý öñ ${device}, ûñðéŕ Šéţţîñĝš, Ðéṽîçéš. ~~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮Turn it on in Infinitary on ‬${device}‮, under Settings, Devices.‬`;
-    }
-    return `Turn it on in Infinitary on ${device}, under Settings, Devices.`;
-  }
         return `Volver a intentar conectar con ${device}`;
       case "fr":
         return `Réessayer de joindre ${device}`;
@@ -188073,6 +188073,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     devicesPackageOnlyUpdate,
     devicesPackageOrderCard,
     devicesPackageOrderMatch,
+    devicesPhoneTailscaleOnlyPhone,
     devicesReachAskAgain,
     devicesReachCheck,
     devicesReachCheckNoKey,
@@ -188760,7 +188761,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     panelMarkDetails,
     panelMarkFailing,
     panelMarkPaused,
-    devicesPhoneTailscaleOnlyPhone,
     panelMarkStopped,
     panelMountFailed,
     panelMountNoEntry,
@@ -190015,6 +190015,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsDevicesTailscaleOffPlace,
     settingsDevicesTailscaleOnPlace,
     settingsDevicesTailscaleOtherTailnet,
+    settingsDevicesTailscalePhoneInApp,
+    settingsDevicesTailscalePhoneTurnOn,
     settingsDevicesTailscaleSignIn,
     settingsDevicesTailscaleSignOut,
     settingsDevicesTailscaleStarting,
@@ -190725,8 +190727,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsRunbookFromFirstmateName,
     settingsRunbookHeartbeatDescription,
     settingsRunbookHeartbeatName,
-    settingsDevicesTailscalePhoneInApp,
-    settingsDevicesTailscalePhoneTurnOn,
     settingsRunbookLessonsDescription,
     settingsRunbookLessonsName,
     settingsRunbookNamingDescription,
@@ -193410,6 +193410,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "devicesPackageOnlyUpdate": [],
     "devicesPackageOrderCard": [],
     "devicesPackageOrderMatch": [],
+    "devicesPhoneTailscaleOnlyPhone": [],
     "devicesReachAskAgain": [],
     "devicesReachCheck": [],
     "devicesReachCheckNoKey": ["port"],
@@ -194119,7 +194120,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "panelRemoveQuestion": ["title"],
     "panelRemoveQuestionAdded": ["maker", "title"],
     "panelRemoveQuestionAddedShared": ["maker", "title"],
-    "devicesPhoneTailscaleOnlyPhone": [],
     "panelRemoveQuestionShared": ["title"],
     "panelRemoveZone": [],
     "panelRemoving": [],
@@ -195352,6 +195352,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsDevicesTailscaleOffPlace": ["place"],
     "settingsDevicesTailscaleOnPlace": ["place"],
     "settingsDevicesTailscaleOtherTailnet": ["device", "home", "tailnet"],
+    "settingsDevicesTailscalePhoneInApp": [],
+    "settingsDevicesTailscalePhoneTurnOn": ["device"],
     "settingsDevicesTailscaleSignIn": [],
     "settingsDevicesTailscaleSignOut": [],
     "settingsDevicesTailscaleStarting": [],
@@ -196084,8 +196086,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsRunbooksExampleSkill": [],
     "settingsRunbooksFolder": [],
     "settingsRunbooksFolderHere": [],
-    "settingsDevicesTailscalePhoneInApp": [],
-    "settingsDevicesTailscalePhoneTurnOn": ["device"],
     "settingsRunbooksFolderRemote": ["computer"],
     "settingsRunbooksMakeYourOwn": [],
     "settingsRunbooksOpenFailed": [],
@@ -211138,6 +211138,55 @@ ${startersHtml()}`;
     if (v6 !== void 0) return IPV6.test(v6) && v6.includes(":") ? { host: v6, port } : null;
     return name !== void 0 && HOST_NAME.test(name) ? { host: name, port } : null;
   }
+  const tailscaleStateSchema = _enum(["off", "starting", "needs-login", "running", "error"]);
+  strictObject({
+    nodeName: string().max(255).optional(),
+    dnsName: string().max(255).optional(),
+    loginName: string().max(255).optional(),
+    displayName: string().max(255).optional(),
+    tailscaleIP: string().max(64).optional()
+  });
+  const tailscaleStatusSchema = strictObject({
+    enabled: boolean(),
+    state: tailscaleStateSchema,
+    available: boolean(),
+    authUrl: string().max(2048).optional(),
+    account: string().max(255).optional(),
+    tailnet: string().max(255).optional(),
+    deviceName: string().max(255).optional(),
+    dnsName: string().max(255).optional(),
+    ips: array(string().max(64)).max(8),
+    keyExpiry: string().max(64).optional(),
+    magicDnsEnabled: boolean().optional(),
+    httpsEnabled: boolean().optional(),
+    certDomains: array(string().max(255)).max(8).optional(),
+    error: string().max(500).optional()
+  });
+  strictObject({
+    privateNetwork: boolean()
+  });
+  const phoneTailscaleSchema = strictObject({
+    inApp: boolean(),
+    privateNetwork: boolean()
+  });
+  strictObject({
+    deviceId: string().min(1).max(64),
+    status: tailscaleStatusSchema,
+    needsUpdate: literal(true).optional(),
+    /** It holds a private-network address of its own (`computer-private-network`). */
+    privateNetwork: literal(true).optional()
+  });
+  ({
+    "inf:tailscale:status": {
+      request: tuple([])
+    },
+    "inf:tailscale:set": {
+      request: tuple([strictObject({ enabled: boolean() })])
+    },
+    "inf:tailscale:logout": {
+      request: tuple([])
+    }
+  });
   const updateChannelSchema = _enum(["stable", "alpha"]);
   const updateWorkSchema = object({
     state: _enum(["saving", "resuming"]),
@@ -211519,6 +211568,14 @@ ${startersHtml()}`;
      * computer's built-in Tailscale device. Display-only; never decides admission.
      */
     tailscaleCaller: string().min(1).max(255).optional(),
+    /**
+     * A phone's own Tailscale, as it last said it while connected since this
+     * computer started (`phone-tailscale`; docs/devices.md, "Who is on
+     * Tailscale"); absent from a phone that has not said it, such as one on an
+     * older app, and from every other device. A view that does not list
+     * `phone-tailscale` is sent the list without it.
+     */
+    phoneTailscale: phoneTailscaleSchema.optional(),
     /** How many tasks run there now. */
     tasks: number().int().nonnegative().optional(),
     /** The projects whose Runs on names it. */
@@ -211878,55 +211935,6 @@ ${startersHtml()}`;
        * waits for an update there (docs/view.md, "A first mate on an older version").
        */
       devicesNeedUpdateThere: literal(true).optional(),
-  const tailscaleStateSchema = _enum(["off", "starting", "needs-login", "running", "error"]);
-  strictObject({
-    nodeName: string().max(255).optional(),
-    dnsName: string().max(255).optional(),
-    loginName: string().max(255).optional(),
-    displayName: string().max(255).optional(),
-    tailscaleIP: string().max(64).optional()
-  });
-  const tailscaleStatusSchema = strictObject({
-    enabled: boolean(),
-    state: tailscaleStateSchema,
-    available: boolean(),
-    authUrl: string().max(2048).optional(),
-    account: string().max(255).optional(),
-    tailnet: string().max(255).optional(),
-    deviceName: string().max(255).optional(),
-    dnsName: string().max(255).optional(),
-    ips: array(string().max(64)).max(8),
-    keyExpiry: string().max(64).optional(),
-    magicDnsEnabled: boolean().optional(),
-    httpsEnabled: boolean().optional(),
-    certDomains: array(string().max(255)).max(8).optional(),
-    error: string().max(500).optional()
-  });
-  strictObject({
-    privateNetwork: boolean()
-  });
-  const phoneTailscaleSchema = strictObject({
-    inApp: boolean(),
-    privateNetwork: boolean()
-  });
-  strictObject({
-    deviceId: string().min(1).max(64),
-    status: tailscaleStatusSchema,
-    needsUpdate: literal(true).optional(),
-    /** It holds a private-network address of its own (`computer-private-network`). */
-    privateNetwork: literal(true).optional()
-  });
-  ({
-    "inf:tailscale:status": {
-      request: tuple([])
-    },
-    "inf:tailscale:set": {
-      request: tuple([strictObject({ enabled: boolean() })])
-    },
-    "inf:tailscale:logout": {
-      request: tuple([])
-    }
-  });
       /**
        * This computer dials the first mate at addresses it keeps, rather than
        * only through that computer's own SSH, so while it is out of reach
@@ -212323,14 +212331,6 @@ ${startersHtml()}`;
     strictObject({
       asks: literal("leave"),
       address: string().min(1).max(255),
-    /**
-     * A phone's own Tailscale, as it last said it while connected since this
-     * computer started (`phone-tailscale`; docs/devices.md, "Who is on
-     * Tailscale"); absent from a phone that has not said it, such as one on an
-     * older app, and from every other device. A view that does not list
-     * `phone-tailscale` is sent the list without it.
-     */
-    phoneTailscale: phoneTailscaleSchema.optional(),
       name: string().min(1).max(255).optional()
     }),
     remoteLoginConfirmQuestionSchema,
