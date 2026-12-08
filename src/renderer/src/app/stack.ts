@@ -45,10 +45,9 @@ export type PanelCardEntry = {
  * stack: which round it opens at - the newest, the round the strip was
  * pressed on (`round`, its id), or the older message of the two the strip
  * shows on a home whose rounds carry no id (`at`) - which of its views it
- * shows, and the stage entry a tile opened in front of it (`opened`), whose
- * Esc or leaving brings the conversation back. `listOpen` is the list's own
- * state when that entry opened, given back with the conversation. An entry
- * with neither a view nor an opened card is a fresh open.
+ * shows, and the entry covering it (`opened`), whose Esc or leaving brings
+ * the conversation back. `listOpen` is the list's own state when that entry
+ * opened, given back with the conversation.
  */
 export type ConversationView = "everything" | "cards";
 export type ConversationEntry = {
@@ -199,8 +198,7 @@ export function conversationStageEntry(entry: ConversationEntry): StackEntry {
 }
 
 /**
- * Whether the conversation is the view on the stage: open, and no entry a
- * tile opened stands in front of it.
+ * Whether the conversation is open without another entry in front of it.
  */
 export function conversationShown(s: Partial<Pick<StackState, "conversation">>): boolean {
   return s.conversation != null && s.conversation.opened === undefined;
@@ -592,9 +590,8 @@ function sameIds(prev: string[], next: string[]): string[] {
 }
 
 /**
- * The conversation shown again over the entry a tile opened: its view kept,
- * at the place its visit kept (a return is no fresh open), and the list as
- * it stood when the tile was pressed.
+ * The conversation resumes its reading visit and restores the list as it
+ * stood before the covering entry opened.
  */
 export function returnedConversation(
   entry: ConversationEntry,

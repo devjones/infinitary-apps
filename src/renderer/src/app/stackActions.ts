@@ -341,17 +341,30 @@ function holdOf(
 
 /** Puts `held` at the front of the stack, shown, in place of the records `replaces` names. */
 function toFront(
-  s: Pick<ShellState, "records" | "conversation">,
+  s: Pick<ShellState, "records" | "conversation" | "listOpen" | "viewMove">,
   held: OpenRecord,
   replaces: (record: OpenRecord) => boolean,
-): Pick<ShellState, "records" | "cardIndex" | "listOpen" | "conversation"> {
+): Pick<ShellState, "records" | "cardIndex" | "listOpen" | "conversation" | "viewMove"> {
+  const conversation = s.conversation;
+  const covering = conversation != null && conversation.opened === undefined;
+  const replacingOpener =
+    conversation?.opened !== undefined &&
+    s.records.some((record) => heldEntryId(record) === conversation.opened && replaces(record));
   return {
     records: [held, ...s.records.filter((record) => !replaces(record))],
     cardIndex: 0,
     // In the list view a view comes forward in front of the list.
     listOpen: true,
-    // Over the conversation too, which it leaves (`dismissalSuccessor`).
-    conversation: conversationShown(s) ? null : (s.conversation ?? null),
+    // Closing the held entry (or its replacement tab) resumes the same reading visit.
+    conversation:
+      conversation && (covering || replacingOpener)
+        ? {
+            ...conversation,
+            opened: heldEntryId(held),
+            listOpen: covering ? s.listOpen : conversation.listOpen,
+          }
+        : conversation,
+    viewMove: covering ? moveTo(s, "stack", "depth") : s.viewMove,
   };
 }
 
@@ -391,7 +404,7 @@ function closeHeld(s: ShellState, match: (held: OpenRecord) => boolean): Partial
         ? (s.listOpen ?? false) && opener >= 0
         : s.listOpen;
   const unreadCardIds = s.unreadCardIds.filter((id) => !closingIds.has(id));
-  // A past card a conversation tile opened gives the stage back to the conversation.
+  // An entry covering the conversation gives back its reading visit.
   const returned =
     shownClosing && s.conversation?.opened === entry.id
       ? returnedConversation(s.conversation)
