@@ -497,11 +497,15 @@ export class Runbooks {
    * reads a guide whole through `firstmateGuide` when its moment comes.
    */
   firstmate(): { text: string; sha: string } {
-    const lines = this.guideEntries().map(
+    const entries = this.guideEntries();
+    const on = new Set(entries.map(({ manifest }) => manifest.id));
+    const lines = entries.map(({ manifest }) => {
+      // A read of the replaced id answers the copy only while the replaced runbook is off; with both on it answers the built-in.
+      const stands =
+        manifest.replaces && !on.has(manifest.replaces) ? manifest.replaces : undefined;
       // i18n-exempt: served to the first mate, a model, never shown
-      ({ manifest }) =>
-        `${runbookIndexEntry(manifest)}${manifest.replaces ? `in place of ${manifest.replaces}, so a read of ${manifest.replaces} answers it; ` : ""}${manifest.firstmateWhen ?? manifest.description}`,
-    );
+      return `${runbookIndexEntry(manifest)}${stands ? `in place of ${stands}, so a read of ${stands} answers it; ` : ""}${manifest.firstmateWhen ?? manifest.description}`;
+    });
     const text = lines.length > 0 ? [RUNBOOK_GUIDES_LEAD, ...lines].join("\n") : "";
     return { text, sha: createHash("sha256").update(text).digest("hex") };
   }

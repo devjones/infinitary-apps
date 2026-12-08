@@ -148,15 +148,15 @@ export const SEQ_SAVED_CARD_BODY = `<p>The about page keeps one paragraph and th
 export const SEQ_SAVED_SPEC =
   "Agreed spec: the about page keeps one paragraph and the version line, and drops the credits list.";
 
-/**
- * The ideation plan line of a sequences document, as the Firstmate relays a
- * step's line (one line, no bullet; `SEQ_IMPLEMENT_LINE`).
- */
 /** The guide text an `app_state` guide read answered, as the tool result carries it. */
 function guideTextOf(result: string): string {
   const json = result.slice(result.indexOf("{"));
   return (JSON.parse(json) as { value?: { text?: string } }).value?.text ?? "";
 }
+/**
+ * The ideation plan line of a sequences document, as the Firstmate relays a
+ * step's line (one line, no bullet; `SEQ_IMPLEMENT_LINE`).
+ */
 function planLineOf(document: string): string | undefined {
   return document
     .match(/^- (plan: a read-only step\.[\s\S]*?)\n(?=- |#)/m)?.[1]

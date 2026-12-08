@@ -116,6 +116,24 @@ describe("every guide the first mate is told of, its read answers whole", () => 
     expect(value).toEqual({ guide: "my-workflows", runbook: "My workflows", text: edited.trim() });
   });
 
+  // docs/runbooks.md lets a person turn the built-in back on beside its copy; the read of its id then
+  // answers the built-in, so the copy's line must not claim it (INF-10098 review F7).
+  it("names only the copy, and answers the built-in by its id, once the built-in is back on beside it", async () => {
+    const personal = join(scratchDir("inf-guide-both-on-"), "runbooks");
+    const books = new Runbooks(root, new SettingsStore(openInMemoryDatabase()), () => [], personal);
+    books.copy("sequences", "my-workflows", "My workflows");
+    books.set("my-workflows", true);
+    books.set("sequences", true);
+    const index = books.firstmate().text;
+    expect(index).toMatch(/^- my-workflows \(My workflows\): /m);
+    expect(index).not.toContain("in place of sequences");
+    expect(index).toMatch(/^- sequences \(/m);
+    const builtin = readFileSync(join(root, "sequences", "guide.md"), "utf8").trim();
+    expect(JSON.parse(await appState(books)("sequences")).value.guide).toBe("sequences");
+    expect(JSON.parse(await appState(books)("sequences")).value.text).toBe(builtin);
+    expect(JSON.parse(await appState(books)("my-workflows")).value.guide).toBe("my-workflows");
+  });
+
   it("answers each guide the core's GUIDES line names whole, and names every one it has", async () => {
     const line = FIRSTMATE_PROMPT_CORE.slice(FIRSTMATE_PROMPT_CORE.indexOf("GUIDES hold"));
     const sentence = line.slice(line.indexOf("Yours:"), line.indexOf("Your runbooks'"));
