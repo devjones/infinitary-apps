@@ -24,14 +24,18 @@ import {
 import {
   agentProbe,
   type BackgroundContext,
+  BackgroundRestoreError,
+  keepWorkerRecovery,
   moveInBackground,
   pauseNewerWork,
   readInstalled,
+  recoverWorker,
   retireStrays,
   serviceLabel,
   servicePlist,
   startInBackground,
   stopInBackground,
+  workerRecoveryPending,
   writeInstalled,
 } from "./background";
 import { lockFolder } from "./lock";
@@ -302,6 +306,33 @@ describe("running in the background on Windows", () => {
     return { ctx, asked };
   }
 
+  it("restores a refused registration when Windows confirms the replacement task never existed", async () => {
+    const { ctx } = windowsContext();
+    if (!("schtasks" in ctx)) throw new Error("Expected Task Scheduler");
+    const service = { label: "previous worker", file: join(ctx.dataDir, "previous.xml") };
+    writeInstalled(ctx.dataDir, { service, app: "previous app" });
+    const schtasks = Object.assign(
+      async (args: readonly string[]) => ({
+        ok: args[0] !== "/Create" && args[0] !== "/Change",
+        output: "Task Scheduler answer",
+      }),
+      { lookup: async () => "gone" as const },
+    );
+    await expect(
+      startInBackground(
+        { ...ctx, schtasks },
+        {
+          launcher: PC_LAUNCHER,
+          env: {},
+          app: "new app",
+          signal: new AbortController().signal,
+        },
+      ),
+    ).resolves.toBe("failed");
+    expect(readInstalled(ctx.dataDir)).toEqual({ service, app: "previous app" });
+    expect(existsSync(join(ctx.dataDir, `${serviceLabel("dev")}.xml`))).toBe(false);
+  });
+
   it("registers this account's own task that runs the work mode while it is signed in, and starts it now", async () => {
     const { ctx, asked } = windowsContext();
     expect(await startInBackground(ctx, { launcher: PC_LAUNCHER, env: {}, app: null })).toBe(
@@ -356,6 +387,73 @@ describe("moving the background between the app's two names", () => {
     writeInstalled(ctx.dataDir, { service: { label: FIRSTMATE, file }, app: null });
     return { label: FIRSTMATE, file };
   };
+
+  it("does not record an executable after a first managed registration is refused", async () => {
+    const { ctx } = context({ bootstrap: false });
+    const app = "/Applications/Infinitary.app";
+    await expect(
+      startInBackground(ctx, {
+        launcher: LAUNCHER,
+        env: {},
+        app,
+        signal: new AbortController().signal,
+      }),
+    ).resolves.toBe("failed");
+    expect(readInstalled(ctx.dataDir)).toEqual({ service: null, app: null });
+    expect(existsSync(agentFile(ctx, serviceLabel("dev")))).toBe(false);
+  });
+
+  it("confirms a stop after a record-write failure and preserves the backup for recovery on retry", async () => {
+    const { ctx } = context();
+    if (!("launchctl" in ctx)) throw new Error("Expected launchd");
+    const record = join(ctx.dataDir, "installed.json");
+    const app = join(ctx.dataDir, "worker");
+    const previous = join(ctx.dataDir, "backup");
+    mkdirSync(previous, { recursive: true });
+    const backup = join(previous, "worker");
+    writeFileSync(backup, "previous worker");
+    writeFileSync(app, "replacement worker");
+    let loaded = false;
+    let stopAllowed = false;
+    const launchctl = ctx.launchctl;
+    const managed = {
+      ...ctx,
+      launchctl: async (args: readonly string[]) => {
+        if (args[0] === "bootstrap") {
+          loaded = true;
+          mkdirSync(record);
+        }
+        if (args[0] === "bootout" && loaded && !stopAllowed)
+          return { ok: false, output: "Service remains loaded" };
+        return launchctl(args);
+      },
+    };
+    try {
+      await startInBackground(managed, {
+        launcher: LAUNCHER,
+        env: {},
+        app,
+        signal: new AbortController().signal,
+      });
+      throw new Error("Expected the post-start record write to fail");
+    } catch (error) {
+      if (!(error instanceof BackgroundRestoreError)) throw error;
+      expect(error.stopped).toBe(false);
+      keepWorkerRecovery(ctx.dataDir, {
+        definition: error.restore,
+        previous,
+        pairs: [{ from: backup, to: app }],
+        remove: null,
+      });
+    }
+    await expect(recoverWorker(managed)).resolves.toBe(false);
+    expect(readFileSync(backup, "utf8")).toBe("previous worker");
+    expect(readFileSync(app, "utf8")).toBe("replacement worker");
+    stopAllowed = true;
+    await expect(recoverWorker(managed)).resolves.toBe(true);
+    expect(readFileSync(app, "utf8")).toBe("previous worker");
+    expect(workerRecoveryPending(ctx.dataDir)).toBe(false);
+  });
 
   it("starts this app's own agent first, then takes the other one away", async () => {
     const { ctx, asked } = context();

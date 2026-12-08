@@ -551,6 +551,8 @@ If removal finds the watcher already restoring, it leaves the unit alone until r
 Three other routes keep a trial the same way, each setting aside what it replaces in `app/before-update/`, the trial's previous, which ending the trial takes away whole (`setAside`):
 
 - A Mac’s or Linux package worker’s first copy ("Updated by its home"): the agent or unit and `installed.json` are copied aside before the service is rewritten.
+  If the manager cannot confirm that a replacement stopped, the worker retains the old copy and refuses to overwrite it.
+  A later allowed rejoin or update tries that rollback before preparing another replacement.
   Going back restores both files, takes the kept copy away, and starts the installed app again using launchd (`bootout`, then `bootstrap`) or systemd (`daemon-reload`, then `restart`).
 - A copy under the other name of the rename, whose work stays in its folder: `installed.json` is copied aside before the background moves, and once the run let the folder go the old copy and its agent's file are moved aside before the old agent is let go.
   Going back puts the three back, takes the new copy and its agent away, and starts the old agent again.

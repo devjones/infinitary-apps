@@ -43,7 +43,7 @@ import { PairingAdded } from "../devices/pairingAdded";
 import { ADDED_ADDRESSES_FILE } from "../devices/pairingRecords";
 import { rewriteDatabases } from "../folderMove/rewrite";
 import type { SecretCustody } from "../secrets/custody";
-import { keepHalf, readStandbyLock } from "../standby/lock";
+import { keepHalf, readStandbyLock, withStandbyLock } from "../standby/lock";
 import { makeLock } from "../standby/sealedSecrets";
 import { git } from "../workspace/git";
 import {
@@ -257,43 +257,60 @@ export class IncomingHomeMove {
     const custody = this.options.lock;
     const dir = this.dirOf(move);
     if (!custody || existsSync(join(dir, ARRIVED_FILE))) return { key: null };
-    let retiredLock: boolean | undefined;
-    if (retireLock && retireLock !== move) {
+    return withStandbyLock(custody, async () => {
       signal.throwIfAborted();
-      const old = this.dirOf(retireLock);
-      // A move with transferred files or an arrival can still need the lock. Do not touch its record.
-      const inUse =
-        this.arriving.has(retireLock) ||
-        this.abandoning.has(retireLock) ||
-        [ARRIVING_FILE, ARRIVED_FILE, "files", RECEIVED_FILE].some((file) =>
-          existsSync(join(old, file)),
-        );
-      retiredLock = inUse || (await this.dropLockMade(retireLock));
-      signal.throwIfAborted();
-    }
-    const held = await readStandbyLock(custody);
-    signal.throwIfAborted();
-    if (held === "unavailable") return { key: null };
-    let key = held?.publicKey;
-    if (!key) {
-      const made = makeLock();
-      const bytes = Buffer.from(JSON.stringify(made));
-      try {
-        if ((await custody.write("root", bytes)) !== "stored") return { key: null };
-      } finally {
-        bytes.fill(0);
+      let retiredLock: boolean | undefined;
+      if (retireLock && retireLock !== move) {
+        signal.throwIfAborted();
+        const old = this.dirOf(retireLock);
+        // A move with transferred files or an arrival can still need the lock. Do not touch its record.
+        const inUse =
+          this.arriving.has(retireLock) ||
+          this.abandoning.has(retireLock) ||
+          [ARRIVING_FILE, ARRIVED_FILE, "files", RECEIVED_FILE].some((file) =>
+            existsSync(join(old, file)),
+          );
+        retiredLock = inUse || (await this.dropLockMade(retireLock));
+        signal.throwIfAborted();
+        if (!retiredLock) return { key: null, retiredLock: false };
       }
-      mkdirSync(dir, { recursive: true, mode: 0o700 });
-      writePrivate(join(dir, LOCK_MADE_FILE), `${JSON.stringify({ key: made.publicKey })}\n`);
-      key = made.publicKey;
+      const held = await readStandbyLock(custody);
+      signal.throwIfAborted();
+      if (held === "unavailable") return { key: null };
+      let key = held?.publicKey;
+      if (!key) {
+        const made = makeLock();
+        const bytes = Buffer.from(JSON.stringify(made));
+        try {
+          if ((await custody.write("root", bytes)) !== "stored") return { key: null };
+        } finally {
+          bytes.fill(0);
+        }
+        mkdirSync(dir, { recursive: true, mode: 0o700 });
+        writePrivate(join(dir, LOCK_MADE_FILE), `${JSON.stringify({ key: made.publicKey })}\n`);
+        key = made.publicKey;
+      }
+      signal.throwIfAborted();
+      const half = hybrid ? await keepHalf(custody) : undefined;
+      this.shareLock(key, move);
+      return {
+        key,
+        ...(half && half !== "unavailable" ? { pq: half.publicKey } : {}),
+        ...(retiredLock !== undefined ? { retiredLock } : {}),
+      };
+    });
+  }
+
+  /** Once another move or a standby copy uses the key, no earlier move may delete it. */
+  shareLock(key: string, except?: string): void {
+    const dir = this.options.arrivingDir;
+    if (!existsSync(dir)) return;
+    for (const move of readdirSync(dir)) {
+      if (move === except || !homeMoveIdSchema.safeParse(move).success) continue;
+      const marker = join(this.dirOf(move), LOCK_MADE_FILE);
+      if (existsSync(marker) && JSON.parse(readFileSync(marker, "utf8")).key === key)
+        rmSync(marker, { force: true });
     }
-    signal.throwIfAborted();
-    const half = hybrid ? await keepHalf(custody) : undefined;
-    return {
-      key,
-      ...(half && half !== "unavailable" ? { pq: half.publicKey } : {}),
-      ...(retiredLock !== undefined ? { retiredLock } : {}),
-    };
   }
 
   /** A lock made for a move that did not finish goes, while it is still the one made then. */
@@ -414,7 +431,15 @@ export class IncomingHomeMove {
     if (await this.settleStarting(move, signal)) return { dropped: false };
     signal?.throwIfAborted();
     this.undo(move);
-    await this.dropLockMade(move);
+    const custody = this.options.lock;
+    if (
+      custody &&
+      !(await withStandbyLock(custody, async () => {
+        signal?.throwIfAborted();
+        return this.dropLockMade(move);
+      }))
+    )
+      return { dropped: false };
     this.closeReceived(move);
     this.closeEarlier(move);
     rmSync(dir, { recursive: true, force: true });

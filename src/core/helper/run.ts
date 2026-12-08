@@ -795,7 +795,6 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     listens: () => peers.listens(),
     onCopy: (what) => peers.copyChanged(what),
   });
-  const standbyLock = new StandbyLockKeeper(options.standbyLock, log);
   let takeOver: TakeOverHere | undefined;
   // A move's reach check listens with the key this computer joined with, whose pin the home keeps.
   const moveFirewall = options.homeFirewall ?? ownFirewallLook();
@@ -853,6 +852,9 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     },
     log,
   });
+  const standbyLock = new StandbyLockKeeper(options.standbyLock, log, (key) =>
+    homeMove.shareLock(key),
+  );
   // The conversations the home opened here, loaded with the first one: a
   // computer never given work never loads a model's code.
   let conversations: Promise<Conversations> | undefined;

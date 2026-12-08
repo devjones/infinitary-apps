@@ -9,13 +9,16 @@ import { JoinedHome } from "../devices/joinedHome";
 import {
   type BackgroundContext,
   BackgroundRestoreError,
+  keepWorkerRecovery,
   linuxReadiness,
   pauseInBackground,
   readInstalled,
+  recoverWorker,
   restartInBackground,
   resumeInBackground,
   type Service,
   startInBackground,
+  workerRecoveryPending,
   writeInstalled,
 } from "./background";
 import { cleanUp } from "./cleanUp";
@@ -115,6 +118,10 @@ export async function updateFromHome(
     (await (context.keepsStable?.() ?? Promise.resolve(false)).catch(() => true))
   )
     return { firstmate: "refused", reason: POLICY_STABLE };
+  if (signal?.aborted) return restricted();
+  if (workerRecoveryPending(dataDir) && (!background || !(await recoverWorker(background))))
+    return { firstmate: "refused", reason: "busy" };
+  if (signal?.aborted) return restricted();
   const readiness =
     background && "systemctl" in background ? await linuxReadiness(background) : undefined;
   if (signal?.aborted) return restricted();
@@ -162,6 +169,7 @@ export async function updateFromHome(
   keepWhereItRuns(context);
   let restored = true;
   let stopped = true;
+  let recovery: BackgroundRestoreError | undefined;
   const state =
     background && launcher
       ? await startInBackground(background, {
@@ -171,7 +179,8 @@ export async function updateFromHome(
           ...(readiness ? { readiness } : {}),
           ...(signal ? { signal } : {}),
         }).catch((error: unknown) => {
-          restored = !(error instanceof BackgroundRestoreError);
+          if (error instanceof BackgroundRestoreError) recovery = error;
+          restored = !recovery;
           stopped = restored || (error instanceof BackgroundRestoreError && error.stopped);
           return signal?.aborted ? null : ("failed" as const);
         })
@@ -179,6 +188,12 @@ export async function updateFromHome(
         ? null
         : "none";
   if (!stopped) {
+    keepWorkerRecovery(dataDir, {
+      definition: recovery?.restore,
+      previous,
+      pairs: aside,
+      remove: before.app === kept ? null : kept,
+    });
     if (watch) disarmTrial(dataDir);
     return signal?.aborted ? restricted() : { firstmate: "refused", reason: "not-kept" };
   }
@@ -251,6 +266,9 @@ export async function restartInstalled(
   if (!joined) return { firstmate: "refused", reason: "not-joined" };
   if (!expectedHere(joined.grant, context.expected))
     return { firstmate: "refused", reason: "other-home" };
+  if (workerRecoveryPending(dataDir) && (!background || !(await recoverWorker(background))))
+    return { firstmate: "refused", reason: "busy" };
+  if (signal?.aborted) return restricted();
   const readiness =
     background && "systemctl" in background ? await linuxReadiness(background) : undefined;
   const before = readInstalled(dataDir);

@@ -21,6 +21,22 @@ import {
  */
 export type StandbyLockHost = { custody: SecretCustody; authentication: FreshAuthentication };
 
+const lockOperations = new WeakMap<SecretCustody, Promise<unknown>>();
+
+/** The move and standby owners share one custody item and must not change it concurrently. */
+export async function withStandbyLock<T>(
+  custody: SecretCustody,
+  work: () => Promise<T>,
+): Promise<T> {
+  const next = (lockOperations.get(custody) ?? Promise.resolve()).then(work, work);
+  lockOperations.set(custody, next);
+  try {
+    return await next;
+  } finally {
+    if (lockOperations.get(custody) === next) lockOperations.delete(custody);
+  }
+}
+
 /** What the computer's own confirmation dialog says. */
 export const STANDBY_LOCK_REASON =
   "Keep your first mate's secrets on this computer, sealed with its own lock.";
@@ -39,6 +55,7 @@ export class StandbyLockKeeper {
   constructor(
     private readonly host: StandbyLockHost | undefined,
     private readonly log: (line: string) => void,
+    private readonly share?: (key: string) => void,
   ) {}
 
   async answer(args: unknown): Promise<StandbyLock> {
@@ -75,12 +92,15 @@ export class StandbyLockKeeper {
   private async upgrade(confirmed: string): Promise<StandbyLock> {
     const custody = this.host?.custody;
     if (!custody) return { state: "unavailable", key: null };
-    const held = await readStandbyLock(custody);
-    if (held === "unavailable") return { state: "unavailable", key: null };
-    if (!held || held.publicKey !== confirmed) return { state: "none", key: null };
-    const half = await keepHalf(custody);
-    if (half === "unavailable") return { state: "unavailable", key: null };
-    return { state: "kept", key: held.publicKey, ...(half ? { pq: half.publicKey } : {}) };
+    return withStandbyLock(custody, async () => {
+      const held = await readStandbyLock(custody);
+      if (held === "unavailable") return { state: "unavailable", key: null };
+      if (!held || held.publicKey !== confirmed) return { state: "none", key: null };
+      const half = await keepHalf(custody);
+      if (half === "unavailable") return { state: "unavailable", key: null };
+      this.share?.(held.publicKey);
+      return { state: "kept", key: held.publicKey, ...(half ? { pq: half.publicKey } : {}) };
+    });
   }
 
   private async confirm(host: StandbyLockHost, hybrid: boolean): Promise<StandbyLock> {
@@ -91,27 +111,30 @@ export class StandbyLockKeeper {
       /* A failed or cancelled confirmation keeps nothing. */
     }
     if (!confirmed) return { state: "refused", key: null };
-    const held = await readStandbyLock(host.custody);
-    if (held === "unavailable") return { state: "unavailable", key: null };
-    let key = held?.publicKey;
-    if (!key) {
-      const made = makeLock();
-      const bytes = Buffer.from(JSON.stringify(made));
-      try {
-        if ((await host.custody.write("root", bytes)) !== "stored")
-          return { state: "unavailable", key: null };
-      } finally {
-        bytes.fill(0);
+    return withStandbyLock(host.custody, async () => {
+      const held = await readStandbyLock(host.custody);
+      if (held === "unavailable") return { state: "unavailable", key: null };
+      let key = held?.publicKey;
+      if (!key) {
+        const made = makeLock();
+        const bytes = Buffer.from(JSON.stringify(made));
+        try {
+          if ((await host.custody.write("root", bytes)) !== "stored")
+            return { state: "unavailable", key: null };
+        } finally {
+          bytes.fill(0);
+        }
+        key = made.publicKey;
       }
-      key = made.publicKey;
-    }
-    // A half this store cannot keep now leaves the lock X25519 until the home's next upgrade.
-    const half = hybrid ? await keepHalf(host.custody) : undefined;
-    return {
-      state: "kept",
-      key,
-      ...(half && half !== "unavailable" ? { pq: half.publicKey } : {}),
-    };
+      // A half this store cannot keep now leaves the lock X25519 until the home's next upgrade.
+      const half = hybrid ? await keepHalf(host.custody) : undefined;
+      this.share?.(key);
+      return {
+        state: "kept",
+        key,
+        ...(half && half !== "unavailable" ? { pq: half.publicKey } : {}),
+      };
+    });
   }
 }
 

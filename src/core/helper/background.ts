@@ -31,7 +31,7 @@ import {
   unitWord,
   wantedBy,
 } from "./serviceLifecycle";
-import { trialPathOf } from "./updateTrial";
+import { putBack, trialPathOf } from "./updateTrial";
 import {
   createTask,
   requestRunStop,
@@ -548,17 +548,19 @@ export async function startInBackground(
 }
 
 /** Confirm the manager stopped admitting runs and wait for the existing run to release its folder. */
-async function stopForRestore(context: BackgroundContext, service: Service): Promise<void> {
+async function stopForRestore(context: BackgroundContext, service: Service): Promise<() => void> {
   if ("systemctl" in context) {
     if ((await systemdOf(context).stop(service.label)).kept) throw new Error(service.label);
   } else if ("schtasks" in context) {
-    if (!(await context.schtasks(["/Change", "/TN", service.label, "/DISABLE"])).ok)
+    const disabled = await context.schtasks(["/Change", "/TN", service.label, "/DISABLE"]);
+    if (disabled.ok) requestRunStop(context.dataDir);
+    else if ((await context.schtasks.lookup?.(service.label)) !== "gone")
       throw new Error(service.label);
-    requestRunStop(context.dataDir);
   } else if ((await launchdOf(context).stop(service.label)).kept) throw new Error(service.label);
+  if (folderHolder(context.dataDir) === process.pid) return () => {};
   const release = await takeFolderWithin(context.dataDir, STOPPED_RUN_WAIT_MS);
   if (!release) throw new Error(service.label);
-  release();
+  return release;
 }
 
 /** The previous service or its executable could not be safely restored. */
@@ -567,8 +569,92 @@ export class BackgroundRestoreError extends Error {
     label: string,
     options: ErrorOptions,
     readonly stopped = false,
+    readonly restore?: WorkerDefinition,
   ) {
     super(label, options);
+  }
+}
+
+const serviceSchema = z.object({ label: z.string().min(1), file: z.string().min(1) });
+const workerDefinitionSchema = z.object({
+  service: serviceSchema,
+  before: serviceSchema.nullable(),
+  priorFile: z.string().nullable(),
+  priorLogin: z.boolean(),
+});
+type WorkerDefinition = z.infer<typeof workerDefinitionSchema>;
+const workerRecoverySchema = z.object({
+  definition: workerDefinitionSchema.optional(),
+  previous: z.string().nullable(),
+  pairs: z.array(z.object({ from: z.string(), to: z.string(), copy: z.literal(true).optional() })),
+  remove: z.string().nullable(),
+});
+type WorkerRecovery = z.infer<typeof workerRecoverySchema>;
+const recoveryPath = (dataDir: string) => join(dataDir, "worker-recovery.json");
+
+export function workerRecoveryPending(dataDir: string): boolean {
+  return existsSync(recoveryPath(dataDir));
+}
+
+export function keepWorkerRecovery(dataDir: string, recovery: WorkerRecovery): void {
+  writePrivate(recoveryPath(dataDir), JSON.stringify(recovery));
+}
+
+/** A later allowed operation may restore the saved worker, but only after a confirmed stop. */
+export async function recoverWorker(context: BackgroundContext): Promise<boolean> {
+  const path = recoveryPath(context.dataDir);
+  if (!existsSync(path)) return true;
+  try {
+    const saved = workerRecoverySchema.parse(JSON.parse(readFileSync(path, "utf8")));
+    if (!saved.definition) return false;
+    await restoreWorkerDefinition(context, saved.definition, () => {
+      if (saved.remove) rmSync(saved.remove, { recursive: true, force: true });
+      if (saved.previous) putBack(saved.pairs, saved.previous);
+      rmSync(path, { force: true });
+    });
+    if (saved.definition.before) await resumeInBackground(context, saved.definition.before);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+async function discardDefinition(context: BackgroundContext, service: Service): Promise<void> {
+  for (const file of serviceFiles(service)) rmSync(file, { force: true });
+  await adapterOf(context).unload(context, service);
+}
+
+async function restoreWorkerDefinition(
+  context: BackgroundContext,
+  saved: WorkerDefinition,
+  restoreFiles?: () => void,
+): Promise<void> {
+  const { service, before, priorFile, priorLogin } = saved;
+  let stopped = false;
+  let release: (() => void) | undefined;
+  try {
+    release = await stopForRestore(context, service);
+    stopped = true;
+    if (before?.label !== service.label) {
+      await discardDefinition(context, service);
+      restoreFiles?.();
+      return;
+    }
+    if (priorFile !== null) {
+      writePrivate(service.file, Buffer.from(priorFile, "base64"));
+      if ("schtasks" in context && !(await createTask(context.schtasks, service)))
+        throw new Error(service.label);
+    } else rmSync(service.file, { force: true });
+    if ("systemctl" in context) {
+      const systemd = systemdOf(context);
+      systemd.atLogin(service.file, priorLogin);
+      if (!(await systemd.reload())) throw new Error(service.label);
+    }
+    restoreFiles?.();
+  } catch (cause) {
+    throw new BackgroundRestoreError(service.label, { cause }, stopped, saved);
+  } finally {
+    release?.();
   }
 }
 
@@ -615,8 +701,8 @@ export async function moveInBackground(
     signal?.throwIfAborted();
     if (readiness === "unavailable" || readiness === "unknown") {
       const installed = readInstalled(context.dataDir);
-      if (!installed.service) writeInstalled(context.dataDir, { ...installed, app: options.app });
       writeAutomaticStartup(context.dataDir, readiness);
+      if (!installed.service) writeInstalled(context.dataDir, { ...installed, app: options.app });
       return { state: readiness, retire: async () => {} };
     }
   }
@@ -625,90 +711,51 @@ export async function moveInBackground(
   const text = { launcher: options.launcher, env: options.env };
   const before = readInstalled(context.dataDir).service;
   const nothing = async () => {};
-  if (!before || before.label === service.label) {
-    const priorFile =
-      signal && before && existsSync(service.file) ? readFileSync(service.file) : null;
-    const priorLogin = Boolean(
+  const sameLabel = before?.label === service.label;
+  const priorFile =
+    signal && sameLabel && existsSync(service.file)
+      ? readFileSync(service.file).toString("base64")
+      : null;
+  const rollback: WorkerDefinition = {
+    service,
+    before,
+    priorFile,
+    priorLogin: Boolean(
       priorFile && "systemctl" in context && systemdOf(context).startsAtLogin(service.file),
-    );
-    const restoreDefinition = async () => {
-      let stopped = false;
-      try {
-        await stopForRestore(context, service);
-        stopped = true;
-        if (!before) {
-          for (const file of serviceFiles(service)) rmSync(file, { force: true });
-          await adapter.unload(context, service);
-        }
-        if (priorFile) {
-          writePrivate(service.file, priorFile);
-          if ("schtasks" in context && !(await createTask(context.schtasks, service)))
-            throw new Error(service.label);
-        } else rmSync(service.file, { force: true });
-        if (before && "systemctl" in context) {
-          const systemd = systemdOf(context);
-          systemd.atLogin(service.file, priorLogin);
-          if (!(await systemd.reload())) throw new Error(service.label);
-        }
-      } catch (cause) {
-        throw new BackgroundRestoreError(service.label, { cause }, stopped);
-      }
-    };
-    const record = () => writeInstalled(context.dataDir, { service, app: options.app });
-    let state: InBackgroundNow;
-    try {
-      adapter.write(context, service, text);
-      if (!signal) record();
-      state = await adapter.load(context, service, signal);
-      signal?.throwIfAborted();
-    } catch (error) {
-      if (signal && (before || signal.aborted)) await restoreDefinition();
-      throw error;
-    }
-    if (signal && before && state !== "running" && state !== "at-login") {
-      await restoreDefinition();
-      return { state, retire: nothing };
-    }
-    if (signal) record();
-    if ("systemctl" in context)
-      writeAutomaticStartup(context.dataDir, state === "running" ? "available" : state);
-    return { state, retire: nothing };
-  }
-  const takeAway = async () => {
-    for (const file of serviceFiles(service)) rmSync(file, { force: true });
-    await adapter.unload(context, service);
+    ),
   };
+  const record = () => writeInstalled(context.dataDir, { service, app: options.app });
   let state: InBackgroundNow;
   try {
     adapter.write(context, service, text);
+    if (!signal && (!before || sameLabel)) record();
     state = await adapter.load(context, service, signal);
     signal?.throwIfAborted();
-    if ("systemctl" in context)
-      writeAutomaticStartup(context.dataDir, state === "running" ? "available" : state);
-  } catch (error) {
-    try {
-      if (signal) await stopForRestore(context, service);
-      await takeAway();
-    } catch (cause) {
-      if (signal) throw new BackgroundRestoreError(service.label, { cause });
+    if (state === "running" || state === "at-login") {
+      if (signal || (before && !sameLabel)) record();
     }
+  } catch (error) {
+    if (signal || (before && !sameLabel)) await restoreWorkerDefinition(context, rollback);
     throw error;
   }
-  if (state === "failed" || state === "unavailable" || state === "unknown") {
-    try {
-      if (signal) await stopForRestore(context, service);
-      await takeAway();
-    } catch (cause) {
-      if (signal) throw new BackgroundRestoreError(service.label, { cause });
-      throw cause;
-    }
-    if (!signal) await adapter.resume(context, before);
+  if (signal && state !== "running" && state !== "at-login") {
+    await restoreWorkerDefinition(context, rollback);
     return { state, retire: nothing };
   }
-  writeInstalled(context.dataDir, {
-    service,
-    app: options.app,
-  });
+  if (!signal && before && !sameLabel && state !== "running" && state !== "at-login") {
+    await discardDefinition(context, service);
+    await adapter.resume(context, before);
+    return { state, retire: nothing };
+  }
+  if ("systemctl" in context) {
+    try {
+      writeAutomaticStartup(context.dataDir, state === "running" ? "available" : state);
+    } catch (error) {
+      // i18n-exempt: auxiliary startup status cannot roll back an installed service.
+      console.warn(`[background] Could not save automatic startup status: ${String(error)}`);
+    }
+  }
+  if (!before || sameLabel) return { state, retire: nothing };
   return {
     state,
     retire: async () => {

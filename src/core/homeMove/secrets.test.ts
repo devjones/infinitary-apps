@@ -1,4 +1,10 @@
-import { createPrivateKey, generateKeyPairSync, type KeyObject, sign } from "node:crypto";
+import {
+  createPrivateKey,
+  generateKeyPairSync,
+  type KeyObject,
+  randomUUID,
+  sign,
+} from "node:crypto";
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { HomeMoveOrderChannel } from "@shared/homeMove";
@@ -25,7 +31,7 @@ import { readApproverKey } from "../secrets/approverKey";
 import { httpSecretBroker } from "../secrets/httpBroker";
 import { ProtectedSecrets } from "../secrets/protected";
 import { SecretsSettings } from "../secrets/settings";
-import { readStandbyHalf, readStandbyLock } from "../standby/lock";
+import { readStandbyHalf, readStandbyLock, StandbyLockKeeper } from "../standby/lock";
 import {
   makeHalf,
   makeLock,
@@ -345,6 +351,52 @@ describe("Secrets crossing in a move", () => {
     ]);
     expect(await readStandbyLock(lock)).toBeUndefined();
     expect(progress).toEqual([]);
+  });
+
+  it("keeps a move-created lock once a standby copy adopts it", async () => {
+    const { to, lock } = await secretsMove();
+    const first = randomUUID();
+    const made = await to.incoming.answer("inf:home:lock", [{ move: first }]);
+    const keeper = new StandbyLockKeeper(
+      { custody: lock, authentication: { available: async () => true, confirm: async () => true } },
+      () => {},
+      (key) => to.incoming.shareLock(key),
+    );
+    const request = [{ request: randomUUID(), ask: true }];
+    await keeper.answer(request);
+    await vi.waitFor(async () =>
+      expect(await keeper.answer(request)).toMatchObject({ state: "kept" }),
+    );
+    await expect(
+      to.incoming.answer("inf:home:lock", [{ move: randomUUID(), retireLock: first }]),
+    ).resolves.toMatchObject(made as object);
+    await expect(to.incoming.answer("inf:home:abandon", [{ move: first }])).resolves.toEqual({
+      dropped: true,
+    });
+    expect(lock.writes).toEqual(["root"]);
+    expect(await readStandbyLock(lock)).toMatchObject({ publicKey: (made as { key: string }).key });
+  });
+
+  it("retains a refused retirement marker and does not offer its key until cleanup succeeds", async () => {
+    const { to, lock } = await secretsMove();
+    const first = randomUUID();
+    const made = await to.incoming.answer("inf:home:lock", [{ move: first }]);
+    const remove = lock.remove;
+    if (!remove) throw new Error("Expected removal");
+    lock.remove = async (slot) => (slot === "root" ? "locked" : remove(slot));
+    await expect(to.incoming.answer("inf:home:abandon", [{ move: first }])).resolves.toEqual({
+      dropped: false,
+    });
+    const fresh = [{ move: randomUUID(), retireLock: first }];
+    await expect(to.incoming.answer("inf:home:lock", fresh)).resolves.toEqual({
+      key: null,
+      retiredLock: false,
+    });
+    lock.remove = remove;
+    const result = await to.incoming.answer("inf:home:lock", fresh);
+    expect(result).toMatchObject({ key: expect.any(String), retiredLock: true });
+    expect(result).not.toMatchObject(made as object);
+    expect(lock.writes).toEqual(["root", "root"]);
   });
 
   it("starts no move when the confirmation here is refused, and the destination drops the lock it made for it", async () => {

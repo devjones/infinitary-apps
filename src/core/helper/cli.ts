@@ -41,6 +41,7 @@ import {
   pauseNewerWork,
   RUN_AGENT_ENV,
   readInstalled,
+  recoverWorker,
   resumeInBackground,
   type ServiceManager,
   startInBackground,
@@ -469,6 +470,7 @@ async function runCommand(
                   ...(signal ? { signal } : {}),
                 }),
               // Finding its home again stops the run the background started first.
+              recoverBackground: () => recoverWorker(background),
               pauseBackground: async () => {
                 const { service } = readInstalled(place.dataDir);
                 if (!service) return null;

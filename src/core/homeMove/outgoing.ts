@@ -884,7 +884,8 @@ export class OutgoingHomeMove {
     this.host.moveSecrets?.drop(pending.move, pending.to);
     this.host.raiseHomeNumber(pending.homeNumber + 1);
     this.host.removeMovedHome(pending.movedHome.deviceId);
-    rmSync(this.host.stagingDir, { recursive: true, force: true });
+    rmSync(join(this.host.stagingDir, PENDING_FILE), { force: true });
+    rmSync(join(this.host.stagingDir, pending.move), { recursive: true, force: true });
     this.say(running, "failed", HOME_MOVE_WORDS.startedHere(running.name));
     this.host.onStopped();
     return { ok: true, text: HOME_MOVE_WORDS.startedHere(running.name) };
@@ -1120,7 +1121,8 @@ export class OutgoingHomeMove {
     if (!arrived) {
       this.host.moveSecrets?.drop(pending.move, pending.to);
       this.host.removeMovedHome(pending.movedHome.deviceId);
-      rmSync(this.host.stagingDir, { recursive: true, force: true });
+      rmSync(join(this.host.stagingDir, PENDING_FILE), { force: true });
+      rmSync(join(this.host.stagingDir, pending.move), { recursive: true, force: true });
       // The first mate stopped: it starts again whole, here.
       this.say(running, "failed", words.failedAfterStop(running.name, reason(refusal)));
       this.host.onStopped();

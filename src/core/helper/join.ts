@@ -24,7 +24,13 @@ import {
 } from "../devices/dial";
 import { HomeLink } from "../devices/homeLink";
 import { type Joined, JoinedHome } from "../devices/joinedHome";
-import { BackgroundRestoreError, readInstalled, writeInstalled } from "./background";
+import {
+  BackgroundRestoreError,
+  keepWorkerRecovery,
+  readInstalled,
+  workerRecoveryPending,
+  writeInstalled,
+} from "./background";
 import type { CleanUpResult } from "./cleanUp";
 import { adoptWindowGrant } from "./fromWindow";
 import { homePlace } from "./homePlace";
@@ -108,6 +114,7 @@ export type JoinOptions = {
    * home again, and answers how to load it again as it was; null when
    * nothing runs in the background. Nothing is stopped when absent.
    */
+  recoverBackground?: () => Promise<boolean>;
   pauseBackground?: () => Promise<(() => Promise<void>) | null>;
   /** How long to wait for a stopped run to let the folder go. */
   lockWaitMs?: number;
@@ -203,6 +210,9 @@ async function joinWith(options: JoinOptions): Promise<JoinOutcome> {
   }
   if (!deviceRunsWork(link.kind)) return refuse("kind", helperWords.viewLink);
   const place = homePlace(link, options.interfaces);
+  if (workerRecoveryPending(dataDir) && !(await options.recoverBackground?.()))
+    return refuse("busy", helperWords.busy);
+  if (options.dial?.signal?.aborted) return restricted(io);
   const joinedHome = new JoinedHome(dataDir, () => {});
   const already = joinedHome.read();
   if (already?.grant.homeKey === link.key) return findAgain(options, link, place);
@@ -299,8 +309,11 @@ async function findAgain(
   let mayResume = false;
   const background = copy.failed
     ? "failed"
-    : await inBackground(options, copy.kept, (outcome) => {
-        if (outcome === "stop-unconfirmed") return;
+    : await inBackground(options, copy.kept, (outcome, error) => {
+        if (outcome === "stop-unconfirmed") {
+          copy.saveRecovery?.(error);
+          return;
+        }
         const committed = outcome === "kept" && readInstalled(dataDir).app === copy.kept;
         copy.settle?.(committed);
         mayResume =
@@ -625,6 +638,7 @@ function stageFetchedAgain(
   kept: string | null;
   failed?: true;
   settle?: (kept: boolean) => void;
+  saveRecovery?: (error?: BackgroundRestoreError) => void;
 } {
   const installed = readInstalled(dataDir);
   const before = installed.app;
@@ -652,6 +666,13 @@ function stageFetchedAgain(
     const kept = keepApp(options.fetched.app, dataDir, previous ? { previous } : {});
     return {
       kept,
+      saveRecovery: (error) =>
+        keepWorkerRecovery(dataDir, {
+          definition: error?.restore,
+          previous: stagedDir ?? null,
+          pairs: previous ? [{ from: previous, to: kept }] : [],
+          remove: before === kept ? null : kept,
+        }),
       settle: (committed) => {
         if (committed) {
           if (before && before !== kept) rmSync(before, { recursive: true, force: true });
@@ -673,6 +694,7 @@ async function inBackground(
   kept: string | null,
   settle?: (
     outcome: "kept" | "unchanged" | "cancelled" | "restore-failed" | "stop-unconfirmed",
+    error?: BackgroundRestoreError,
   ) => void,
 ): Promise<InBackground> {
   if (options.dial?.signal?.aborted) {
@@ -690,7 +712,7 @@ async function inBackground(
     result = await options.background({ launcher: fetchedLauncher(kept), app: kept });
   } catch (error) {
     if (error instanceof BackgroundRestoreError) {
-      settle?.(error.stopped ? "restore-failed" : "stop-unconfirmed");
+      settle?.(error.stopped ? "restore-failed" : "stop-unconfirmed", error);
       return options.dial?.signal?.aborted ? "none" : "failed";
     }
     if (options.dial?.signal?.aborted) {
