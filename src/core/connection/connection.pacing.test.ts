@@ -168,7 +168,9 @@ describe("pacing and liveness", () => {
     }) as CoreDispatch;
     const at = await home({ dispatch, heartbeatMs: 1_000, pieceBytes: 1024 });
     const grant = await at.join();
-    const link = await slowLink(at.at, 64 * 1024);
+    // Fast enough that the 217 KiB it carries crosses in about a second, within the test's limit on a busy
+    // runner, and slow enough that the card list is still being sent when both reads arrive.
+    const link = await slowLink(at.at, 256 * 1024);
     try {
       const device = await connectClient(grant, { dial: link.dial });
       const arrived: string[] = [];
