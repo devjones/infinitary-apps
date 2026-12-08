@@ -1196,6 +1196,10 @@
 "commandUsageWrappedWords" = "wrapped, поделиться, изображение, итоги года, пост";
 "commandViewerSavePicture" = "Сохранить то, что показывает просмотр";
 "commandViewerSavePictureWords" = "скачать, картинка, изображение, файл, pdf, видео, просмотр";
+"commandViewsLeft" = "Показать вид слева";
+"commandViewsLeftWords" = "список, стопка, разговор, вид, слева";
+"commandViewsRight" = "Показать вид справа";
+"commandViewsRightWords" = "список, стопка, разговор, вид, справа";
 "commandWhatsNewShow" = "Показать, что нового";
 "commandWhatsNewShowWords" = "выпуск, заметки, изменения, версия";
 "composerContinueWriting" = "Продолжить писать";
@@ -6073,7 +6077,6 @@
 "uiCardKindDecision" = "Решение";
 "uiCardKindNote" = "Заметка";
 "uiCardKindTask" = "Задача";
-"uiCardListBack" = "Назад к списку";
 "uiCardListLabel" = "Карточки, которые ждут вас";
 "uiCardListShow" = "Список";
 "uiCardListStack" = "Стопка";
@@ -6089,6 +6092,7 @@
 "uiCardStackPrevious" = "Предыдущая карточка";
 "uiCardStackShowNew" = "Показать следующую новую карточку";
 "uiCardTaskRecord" = "Журнал задачи";
+"uiCardViews" = "Виды";
 "uiConsentNotNow" = "Не сейчас";
 "uiFileViewerNextPage" = "Следующая страница";
 "uiFileViewerNotViewable" = "Этот файл не PDF, не запись, не изображение и не звук, которые может показать просмотр. Сохраните его, чтобы открыть.";
