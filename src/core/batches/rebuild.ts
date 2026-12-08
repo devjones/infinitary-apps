@@ -42,6 +42,7 @@ export type RebuildOwner = {
     | "merged"
     | "mergedBase"
     | "now"
+    | "practice"
     | "rebuild"
     | "rebuildApproval"
     | "settle"
@@ -184,14 +185,16 @@ export class BatchRebuilds {
       // A version rebuilt on a batch whose changes no longer stand in the open batch at their
       // versions, nor merged at them, is carried as its own difference from that version, as
       // the combine carries it; only one whose difference clashes with the open batch as it is
-      // now is told once to rebuild on it (INF-10199).
+      // now is told once to rebuild on it (INF-10199). One that practice tries behind the
+      // changes still waiting ahead of it is left to practice (`practiceJudges`).
       const isFix = declarationsOf(record, change).length > 0;
       if (change.onBatch && !isFix) {
         const key = `carried:${change.taskId}:${change.head}:${open.head}`;
         if (
           this.batchStands(record, change.onBatch) ||
           rebuildTold(record, change) ||
-          tried.has(key)
+          tried.has(key) ||
+          this.practiceJudges(record, change)
         )
           continue;
         const clashes = await (this.host.options.clashes ?? clashesWithBatch)({
@@ -571,6 +574,27 @@ export class BatchRebuilds {
       record,
       onBatch.members,
       record.line.map(({ taskId, head }) => ({ taskId, head })),
+    );
+  }
+
+  /**
+   * Whether this pass's practice judges a rebuilt version whose batch
+   * version carried changes that still wait in line (docs/forge.md, "A
+   * change rebuilt while it waits"). Tried against the open batch alone, its
+   * own difference clashes with lines only those changes add, and a rebuild
+   * on the open batch's version leaves them out, so the next practice tells
+   * it back onto them, again and again with no change to its work
+   * (INF-10344). Practice tries it behind them and names a version that
+   * carries them. The conditions are the ones under which practice tells a
+   * clashing change at all: it never tells a stacked change, a part on a
+   * part that has not merged, or a version whose rebuild stands.
+   */
+  private practiceJudges(record: BatchRecord, change: BatchChange): boolean {
+    if (!this.host.options.practice || stacked(change) || rebuildStands(record, change))
+      return false;
+    if (change.after && !this.mergedBase(record, change.after)) return false;
+    return (change.onBatch?.members ?? []).some((carried) =>
+      record.line.some((entry) => entry.taskId === carried.taskId),
     );
   }
 
