@@ -1,7 +1,7 @@
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { DECLINED_FINDINGS, REVIEW_NEW_HEAD_NEXT } from "../src/core/orchestrator/reportWakes";
 import { renderWake, type WakeFacts } from "../src/core/orchestrator/wakes";
-import { SEQUENCES_SEED } from "../src/core/personal/sequencesSkill";
 import {
   crewmateOwesCompletionRefusal,
   NOTE_NAMES_TASK_REFUSAL,
@@ -17,6 +17,9 @@ import {
   FIRSTMATE_HANDOFF,
 } from "../src/core/prompts/cardContract";
 import { FIRSTMATE_GUIDES, type FirstmateGuideName } from "../src/core/prompts/firstmateGuides";
+import { Runbooks } from "../src/core/runbooks/runbooks";
+import { openInMemoryDatabase } from "../src/core/storage/db";
+import { SettingsStore } from "../src/core/storage/settingsStore";
 import { firstmateTools } from "./helpers/firstmateTools";
 import {
   FIRSTMATE_BUDGET,
@@ -45,11 +48,22 @@ import { intentsWithoutSentence, type ProtectedIntent } from "./helpers/protecte
 type ServedTool = { name: string; description: string; parameters: Schema };
 type Schema = { description?: string; properties?: Record<string, Schema> };
 
+/**
+ * The bundled runbooks as a fresh install has them on: the first mate is served their guide
+ * index after its prompt and reads each guide whole when its moment comes (INF-10098).
+ */
+const books = new Runbooks(
+  join(__dirname, "../resources/runbooks"),
+  new SettingsStore(openInMemoryDatabase()),
+);
+/** The Common workflows guide, as the first mate's read of the sequences guide answers it. */
+const sequencesGuide = () => books.firstmateGuide("sequences").text;
+
 async function fixedContext(includeRunbooks = true) {
   const tools = piToolsOf(await firstmateTools());
   return {
     systemPrompt: includeRunbooks
-      ? `${buildFirstmateSystemPrompt()}\n\n${SEQUENCES_SEED.trim()}`
+      ? `${buildFirstmateSystemPrompt()}\n\n${books.firstmate().text}`
       : buildFirstmateSystemPrompt(),
     tools,
     served: tools as unknown as ServedTool[],
@@ -92,7 +106,7 @@ describe("the Firstmate's fixed context (contract v4.59)", () => {
 
   it("names a prototype only where it sends the ask to a plan (FI3-872)", async () => {
     const { systemPrompt, tools } = await fixedContext();
-    const mentions = `${systemPrompt}\n${JSON.stringify(tools)}`
+    const mentions = `${systemPrompt}\n${sequencesGuide()}\n${JSON.stringify(tools)}`
       .replace(/\s+/g, " ")
       .split(/(?<=\.)\s+/)
       .filter((sentence) => /prototype/i.test(sentence));
@@ -429,7 +443,7 @@ const LEDGER: { rule: string; home: Home; says: string }[] = [
   {
     rule: "a parent completes with its last step",
     home: "sequences",
-    says: "The parent completes when its last step merges.",
+    says: "The parent completes when its last step merges",
   },
   {
     rule: "a delivery ask leaves the repository's default as it was",
@@ -923,7 +937,7 @@ describe("every rule the trim took out of one text is still served (contract v4.
       if (home === "authoring") return FIRSTMATE_CARD_AUTHORING;
       if (home === "replies") return CARD_REPLY;
       if (home === "handoff") return FIRSTMATE_HANDOFF;
-      if (home === "sequences") return SEQUENCES_SEED;
+      if (home === "sequences") return sequencesGuide();
       if ("guide" in home) return FIRSTMATE_GUIDES[home.guide];
       if ("wake" in home) return renderWake({ facts: WAKES[home.wake] });
       if ("refusal" in home) return REFUSALS[home.refusal];
@@ -954,7 +968,8 @@ describe("every rule the trim took out of one text is still served (contract v4.
     expect(systemPrompt).toContain(FIRSTMATE_CARD_AUTHORING);
     expect(systemPrompt).toContain(CARD_REPLY);
     expect(systemPrompt).toContain(FIRSTMATE_HANDOFF);
-    expect(systemPrompt).toContain(SEQUENCES_SEED.trim());
+    // The sequences home is the guide its index line names, read whole when it is needed.
+    expect(systemPrompt).toMatch(/^- sequences \(/m);
     const tools = new Set(served.map((tool) => tool.name));
     for (const { home } of [...LEDGER, ...PROTECTED]) {
       if (typeof home !== "string" && "tool" in home) expect(tools, home.tool).toContain(home.tool);

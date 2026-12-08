@@ -44,6 +44,11 @@ export const RUNBOOK_GUIDES_LEAD =
   // i18n-exempt: served to the first mate, a model, never shown
   "Runbook guides, each read whole the same way by its name when its moment comes:";
 
+/** How the guide index opens a runbook's line: the name its read takes, then its name for people. */
+export function runbookIndexEntry(manifest: Pick<RunbookManifest, "id" | "name">): string {
+  return `- ${manifest.id} (${manifest.name}): `;
+}
+
 type Entry = {
   manifest: RunbookManifest;
   dir: string;
@@ -493,22 +498,26 @@ export class Runbooks {
    */
   firstmate(): { text: string; sha: string } {
     const lines = this.guideEntries().map(
+      // i18n-exempt: served to the first mate, a model, never shown
       ({ manifest }) =>
-        `- ${manifest.id} (${manifest.name}): ${manifest.firstmateWhen ?? manifest.description}`,
+        `${runbookIndexEntry(manifest)}${manifest.replaces ? `in place of ${manifest.replaces}, so a read of ${manifest.replaces} answers it; ` : ""}${manifest.firstmateWhen ?? manifest.description}`,
     );
     const text = lines.length > 0 ? [RUNBOOK_GUIDES_LEAD, ...lines].join("\n") : "";
     return { text, sha: createHash("sha256").update(text).digest("hex") };
   }
   /**
-   * One on runbook's first-mate guide, whole, by the runbook's id or name:
-   * the guide the index line names, as it was served before the index.
+   * One on runbook's first-mate guide, whole, by the runbook's id or name,
+   * or by the id of the runbook it replaces: the guide the index line names,
+   * as it was served before the index.
    */
   firstmateGuide(name: string): { runbook: string; name: string; text: string } {
     const entries = this.guideEntries();
     const wanted = name.trim().toLowerCase();
     const entry =
       entries.find(({ manifest }) => manifest.id === name.trim()) ??
-      entries.find(({ manifest }) => manifest.name.toLowerCase() === wanted);
+      entries.find(({ manifest }) => manifest.name.toLowerCase() === wanted) ??
+      // The core names a built-in's guide, such as sequences, by its id; an on replacement answers for it.
+      entries.find(({ manifest }) => manifest.replaces === name.trim());
     if (!entry?.manifest.firstmate)
       throw new Error(
         // i18n-exempt: answered to the first mate's read, a model, never shown

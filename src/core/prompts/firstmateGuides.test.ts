@@ -1,6 +1,7 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { createAppTools } from "../pi/appTools";
 import { FIRSTMATE_PROMPT_CORE } from "../pi/piResources";
 import { BUILTIN_RUNBOOK_ORDER, Runbooks } from "../runbooks/runbooks";
@@ -97,6 +98,24 @@ describe("every guide the first mate is told of, its read answers whole", () => 
     });
   }
 
+  // The core names the sequences guide by the built-in's id; a person's copy that replaces it is
+  // the guide that read must answer while it is on (INF-10098 review F2).
+  it("answers a built-in's guide name with the on copy that replaces it, and says so on its line", async () => {
+    const personal = join(scratchDir("inf-guide-replacement-"), "runbooks");
+    const books = new Runbooks(root, new SettingsStore(openInMemoryDatabase()), () => [], personal);
+    books.copy("sequences", "my-workflows", "My workflows");
+    const guide = join(personal, "my-workflows", "guide.md");
+    const edited = readFileSync(guide, "utf8").replace("# Common workflows", "# My workflows");
+    writeFileSync(guide, edited);
+    books.set("my-workflows", true);
+    expect(books.firstmate().text).toContain(
+      "- my-workflows (My workflows): in place of sequences, so a read of sequences answers it; ",
+    );
+    expect(books.firstmate().text).not.toMatch(/^- sequences /m);
+    const { value } = JSON.parse(await appState(books)("sequences"));
+    expect(value).toEqual({ guide: "my-workflows", runbook: "My workflows", text: edited.trim() });
+  });
+
   it("answers each guide the core's GUIDES line names whole, and names every one it has", async () => {
     const line = FIRSTMATE_PROMPT_CORE.slice(FIRSTMATE_PROMPT_CORE.indexOf("GUIDES hold"));
     const sentence = line.slice(line.indexOf("Yours:"), line.indexOf("Your runbooks'"));
@@ -116,7 +135,7 @@ describe("every guide the first mate is told of, its read answers whole", () => 
     );
     expect(JSON.parse(await read("follow-ups")).value.text).toBe(FOLLOW_UPS_GUIDE);
     expect(FOLLOW_UPS_GUIDE).toMatch(
-      /^Search tasks first;.*naming each key checked, its fate and those unchecked\.$/,
+      /^Search tasks first;.*Partial or unsure tasks stay with a verdict\.$/,
     );
   });
 });

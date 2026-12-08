@@ -9,6 +9,7 @@ import {
   FIRSTMATE_EMIT_CARD_DESCRIPTION,
   FIRSTMATE_HANDOFF,
 } from "../prompts/cardContract";
+import { ESCALATION_GUIDE, FOLLOW_UPS_GUIDE } from "../prompts/firstmateGuides";
 import { FLEET_WORK } from "../prompts/fleetWork";
 import { CLAUDE_SEAT_TOOL_PREFIX } from "../storage/sessionReader";
 import { CREWMATE_TOOLS } from "./crewmateTaskTools";
@@ -120,14 +121,14 @@ describe("FIRSTMATE_PROMPT_CORE (contract v1)", () => {
     // v4.6 a step under the ask's parent, grounded on its basis. Since v4.19
     // only an ask of more than one step has a parent, and the next step is
     // filed in the same turn.
-    expect(core).toContain("Follow the appended sequencing instructions");
+    expect(core).toContain("Follow the sequences guide");
     expect(SEQUENCES_SEED).toContain("An ask that takes one step is that step alone,");
     expect(core).toContain("the parent is create_task");
     expect(core).toContain("the next is create_task on request with parent and basis");
     // A parent stays on request: the false "carries no crewmate" invariant
     // the model used to explain a duplicate crewmate away is gone.
     expect(core).toContain(
-      "bending them only on the user's words, never your reading of the ask's size",
+      "bending it only on the user's words, never your reading of the ask's size",
     );
     expect(SEQUENCES_SEED).toContain("parent task, left on\nrequest");
     expect(core).not.toContain("A parent carries no crewmate");
@@ -374,8 +375,10 @@ describe("FIRSTMATE_PROMPT_CORE (contract v1.5 and v1.6, cards/tasks/agents P0 a
 
   it("triages a crewmate's filings from its report, never from a message per filing", () => {
     expect(core).toContain("A crewmate's report names the follow-ups it filed that turn");
-    expect(core).toContain("update_task start_policy when-ready");
-    expect(core).toContain("No message comes per filing.");
+    expect(core).toContain("triage them by the follow-ups guide");
+    // INF-10098: the triage itself is the follow-ups guide's, read when a report names filings.
+    expect(FOLLOW_UPS_GUIDE).toContain("update_task start_policy when-ready");
+    expect(FOLLOW_UPS_GUIDE).toContain("No message comes per filing.");
     expect(core).toContain("Never drop by age;");
     expect(core).toContain("at a release cut re-verify filings older than the last release");
     expect(core).not.toMatch(/\bpropose\b/);
@@ -386,7 +389,9 @@ describe("FIRSTMATE_PROMPT_CORE (contract v1.4 and v1.7, host-run settle outcome
   const core = FIRSTMATE_PROMPT_CORE;
 
   it("offers exactly one non-default premium choice on blocked reports, only when available", () => {
-    const served = buildFirstmateSystemPrompt();
+    // INF-10098: the core sends the first mate to the escalation guide, which holds the offer.
+    expect(buildFirstmateSystemPrompt()).toContain("read the escalation guide");
+    const served = `${buildFirstmateSystemPrompt()}\n\n${ESCALATION_GUIDE}`;
     expect(served).toContain(
       "Exhausted repairs follow stall recovery; only captain-owned decisions/access/information earn a card",
     );
@@ -517,14 +522,16 @@ describe("FIRSTMATE_PROMPT_CORE (contract v3.3, delivery rigor phase 2: the revi
     );
     // The rule sits with the escalation trigger it extends: the stronger
     // model is still only the captain's say-so (v3.1).
+    expect(core).toContain("Escalation is the user's move:");
     expect(core.indexOf("The host derives rigor")).toBeGreaterThan(
-      core.indexOf("Escalation is the user's move."),
+      core.indexOf("Escalation is the user's move:"),
     );
   });
 
   // Source: INF-1554 F2, "Give takeovers their own title prefix so they start right away".
   it("starts a takeover filing now from its origin's branch, unlike a Continue filing", () => {
-    const takeover = core.slice(core.indexOf('For "Take over: …"'));
+    // INF-10098: takeover and Continue filings are the follow-ups guide's.
+    const takeover = FOLLOW_UPS_GUIDE.slice(FOLLOW_UPS_GUIDE.indexOf('For "Take over: …"'));
     expect(takeover).toMatch(
       /^For "Take over: …", reuse an existing takeover, set branch_from to the origin, start now, hand files via steer_crewmate files_from, and link related and blocks from successor to origin; never block the successor on the origin\. Merge wakes and settle_task results name "Continue: …" tasks that start themselves/,
     );
