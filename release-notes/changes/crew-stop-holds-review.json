@@ -9,7 +9,7 @@
       "picture": {
         "dark": "crew-stop-holds-review-dark.webp",
         "light": "crew-stop-holds-review-light.webp",
-        "alt": "A task tile in the Backlog column reading Stopped by its crewmate, with the reason the project's instructions gave"
+        "alt": "The task board's Backlog column with a tile reading Stopped by its crewmate, and the tile's summary giving the reason the project's instructions gave"
       },
       "docsSite": ["tasks-and-crewmates"],
       "provenance": { "origin": "change" }

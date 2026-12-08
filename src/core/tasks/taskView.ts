@@ -293,6 +293,10 @@ export function viewOf(
     ? (options.cards.shownAs?.(waitingCard.id) ?? waitingCard.id)
     : null;
   const answerNote = options.cards.answerNoteForTask?.(record.id);
+  const crewStop =
+    record.status === "active" && record.backlogSince != null
+      ? options.tasks.starts.crewStopOf(record)
+      : undefined;
   // A declaration remains an operational hold, not proof that a ready
   // decision is available to the captain (FI3-702).
   const captainWait = record.status === "active" && Boolean(record.delivery?.captainWait);
@@ -349,6 +353,7 @@ export function viewOf(
       parts: (graph.children.get(record.id)?.total ?? 0) > 0,
       handed: assignedToFirstmate(record) && options.tasks.starts.handedToFirstmate(record.id),
       ...(filing ? { filing } : {}),
+      ...(crewStop ? { stop: crewStop } : {}),
     }),
     closedReason: record.closedReason,
     ...(replaced(record) ? { replacedBy: graph.replacedBy.get(record.id) } : {}),
@@ -408,7 +413,7 @@ export function viewOf(
     ...(record.status === "active" && record.backlogSince != null
       ? {
           backlogSince: record.backlogSince,
-          ...backlogStopOf(options.tasks.starts.crewStopOf(record)),
+          ...backlogStopOf(crewStop),
         }
       : {}),
     ...(record.pinnedAt != null ? { pinnedAt: record.pinnedAt } : {}),
