@@ -3,11 +3,13 @@ import { lookup } from "node:dns/promises";
 import { mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { isIP } from "node:net";
 import { dirname, join } from "node:path";
+import { createSecureContext } from "node:tls";
 import * as m from "@shared/i18n/messages.generated";
 import type { SecretConsumer } from "@shared/secrets";
 import type { UsageReportingRefusalReason } from "@shared/usage";
 import {
   type UsageConnectionProblem,
+  type UsageConnectionProtocol,
   type UsageConnectionSave,
   type UsageConnectionSaved,
   type UsageConnectionView,
@@ -15,6 +17,7 @@ import {
 } from "@shared/usageConnection";
 import { z } from "zod";
 import { claudeLoginEmail, defaultClaudeConfigDir } from "../claude/claudeQuota";
+import { grpcCollector } from "../claude/otlpGrpc";
 import type { CoreServices } from "../coreServices";
 import { hostEnv } from "../hostEnv";
 import {
@@ -25,6 +28,7 @@ import {
 import type { IntegrationKeys } from "../integrations/secrets";
 import type { AppPaths } from "../paths";
 import {
+  assertCustomApiAddresses,
   assertCustomHeaders,
   type CustomNetworkMode,
   classifyCustomApiAddresses,
@@ -35,6 +39,7 @@ import { canonical, sha256 } from "../secrets/custody";
 import type { HomeUsageFacts } from "../storage/homeUsage";
 import { collectorFailureOf, computerRoots } from "../trustedRoots";
 import { type CompanyHosts, companyUsageDestinations, hostnameOf } from "./companyDestination";
+import { otlpProtobuf } from "./otlpProtobuf";
 import { appSessionWords } from "./sessionWords";
 import type { UsageReportDestination } from "./usageReporter";
 import type { OtlpSignal } from "./usageReportFormats";
@@ -60,6 +65,8 @@ const savedSchema = z.object({
   endpoint: z.string(),
   mode: z.enum(["public", "private", "local"]),
   format: usageConnectionFormatSchema,
+  /** Written only over gRPC, so a file saved before the choice existed reads as OTLP/HTTP. */
+  protocol: z.literal("grpc").optional(),
   headers: z.array(z.object({ name: z.string(), ref: z.string() })),
   /** Written only while on, so a file saved before the switch existed, or by a build without it, reads as off. */
   words: z.literal(true).optional(),
@@ -114,8 +121,9 @@ const lookupAll: McpResolver = async (hostname) =>
 
 /**
  * The reporting connection a person adds (docs/usage-report.md, "The
- * person's reporting connection"): an OTLP/HTTP address reached the way an
- * MCP server's is - its network class read on Save and held on every send -
+ * person's reporting connection"): an OTLP/HTTP or OTLP/gRPC address reached
+ * the way an MCP server's is - its network class read on Save and held on
+ * every send -
  * but checked against the computer's trusted list, as the company setup's
  * collector is, its headers kept as hidden Secrets entries the module never
  * reads back, and the one format the tool reading it takes. Save is the person's
@@ -141,10 +149,19 @@ export function usageConnection(deps: UsageConnectionDeps): UsageConnection {
   let timer: ReturnType<typeof setTimeout> | undefined;
   let refusal: UsageReportingRefusalReason | undefined;
 
+  const sendAll = (
+    connection: SavedConnection,
+    bodies: Partial<Record<OtlpSignal, string>>,
+    headers?: Headers,
+  ): Promise<SignalAnswers> =>
+    connection.protocol === "grpc"
+      ? exportAll(connection, bodies, resolve, headers)
+      : postAll(connection, bodies, fetchFor(connection), headers);
+
   deps.keys.registerBroker(
     reportBroker(
       () => saved,
-      fetchFor,
+      sendAll,
       () => (unreadable ? undefined : (saved?.headers.map((header) => header.ref) ?? [])),
     ),
   );
@@ -166,7 +183,7 @@ export function usageConnection(deps: UsageConnectionDeps): UsageConnection {
     let answers: SignalAnswers;
     try {
       if (connection.headers.length === 0) {
-        answers = await postAll(connection, bodies, fetchFor(connection));
+        answers = await sendAll(connection, bodies);
       } else {
         const used = await deps.keys.use({
           id: randomUUID(),
@@ -192,6 +209,13 @@ export function usageConnection(deps: UsageConnectionDeps): UsageConnection {
           `[usage report] ${host} unreachable for a ${signal} batch (${answer.failure}); dropped`,
         );
         failed ??= answer.failure;
+      } else if ("grpc" in answer) {
+        if (answer.grpc !== 0) {
+          console.warn(
+            `[usage report] ${host} refused a ${signal} batch (gRPC ${answer.grpc}); dropped`,
+          );
+          failed ??= "refused";
+        }
       } else if (answer.status < 200 || answer.status >= 300) {
         console.warn(
           `[usage report] ${host} refused a ${signal} batch (HTTP ${answer.status}); dropped`,
@@ -207,7 +231,12 @@ export function usageConnection(deps: UsageConnectionDeps): UsageConnection {
     id: "person-connection",
     format: connection.format,
     endpoints: Object.fromEntries(
-      SIGNALS.map((signal) => [signal, `${connection.endpoint}/v1/${signal}`]),
+      SIGNALS.map((signal) => [
+        signal,
+        connection.protocol === "grpc"
+          ? connection.endpoint
+          : `${connection.endpoint}/v1/${signal}`,
+      ]),
     ),
     // Kept headers never leave Secrets: `post` sends through the broker.
     headers: () => Promise.resolve({}),
@@ -242,7 +271,13 @@ export function usageConnection(deps: UsageConnectionDeps): UsageConnection {
     async save(input) {
       const kept: string[] = [];
       try {
-        const place = await placeOf(input.endpoint, resolve);
+        // An older window sends no protocol: the one saved stays at the same address.
+        let protocol: UsageConnectionProtocol = input.protocol ?? saved?.protocol ?? "http";
+        let place = await placeOf(input.endpoint, protocol, resolve);
+        if (!input.protocol && protocol !== "http" && place.endpoint !== saved?.endpoint) {
+          protocol = "http";
+          place = await placeOf(input.endpoint, protocol, resolve);
+        }
         const sameAddress = saved?.endpoint === place.endpoint;
         const headers = input.headers.map((header) => {
           const value = header.value ?? "";
@@ -265,6 +300,7 @@ export function usageConnection(deps: UsageConnectionDeps): UsageConnection {
         const next: SavedConnection = {
           ...place,
           format: input.format,
+          ...(protocol === "grpc" ? { protocol: "grpc" as const } : {}),
           headers: [],
           ...(input.words ? { words: true as const } : {}),
         };
@@ -349,15 +385,21 @@ function viewOf(saved: SavedConnection | null): UsageConnectionView {
     ? {
         endpoint: saved.endpoint,
         format: saved.format,
+        ...(saved.protocol ? { protocol: saved.protocol } : {}),
         headers: saved.headers.map(({ name }) => ({ name })),
         ...(saved.words ? { words: true } : {}),
       }
     : null;
 }
 
-/** The address's network class now, from every DNS answer of its name, as an MCP server's is read. */
+/**
+ * The address's network class now, from every DNS answer of its name, as an
+ * MCP server's is read. Over gRPC it saves as its origin, since a gRPC call
+ * names its own path.
+ */
 async function placeOf(
   endpoint: string,
+  protocol: UsageConnectionProtocol,
   resolve: McpResolver,
 ): Promise<{ endpoint: string; mode: CustomNetworkMode }> {
   let hostname: string;
@@ -382,6 +424,7 @@ async function placeOf(
     throw new Refused("plain-http");
   try {
     const base = holdMcpDestination(endpoint.trim(), mode).baseUrl;
+    if (protocol === "grpc") return { endpoint: new URL(base).origin, mode };
     // A signal's own address, as a tool's guide often shows, saves as the base it sits under.
     return { endpoint: base.replace(/\/v1\/(?:metrics|logs|traces)$/, ""), mode };
   } catch {
@@ -389,9 +432,12 @@ async function placeOf(
   }
 }
 
-/** Each signal's answer: the collector's HTTP status, or why it gave none. */
+/** Each signal's answer: the collector's HTTP status or gRPC status code, or why it gave none. */
 type SignalAnswers = Partial<
-  Record<OtlpSignal, { status: number } | { failure: "secure-connection" | "unreachable" }>
+  Record<
+    OtlpSignal,
+    { status: number } | { grpc: number } | { failure: "secure-connection" | "unreachable" }
+  >
 >;
 
 /**
@@ -436,6 +482,71 @@ async function postAll(
 }
 
 /**
+ * Sends each signal's body as one OTLP/gRPC Export call to the saved origin,
+ * as protobuf, on a channel made for this send alone: the name is resolved
+ * again and every answer held to the saved network class, the channel
+ * connects only to those addresses, and a secure origin is checked against
+ * the computer's trusted list, as the HTTP posts are. A signal that gets no
+ * answer ends the send, as in `postAll`.
+ */
+async function exportAll(
+  connection: SavedConnection,
+  bodies: Partial<Record<OtlpSignal, string>>,
+  resolve: McpResolver,
+  headers: Headers = new Headers(),
+): Promise<SignalAnswers> {
+  const answers: SignalAnswers = {};
+  const signals = SIGNALS.filter((signal) => bodies[signal] !== undefined);
+  const url = new URL(connection.endpoint);
+  const hostname = url.hostname.replace(/^\[|\]$/g, "");
+  let addresses: readonly string[];
+  try {
+    addresses = isIP(hostname) ? [hostname] : await resolve(hostname);
+    assertCustomApiAddresses(addresses, connection.mode);
+  } catch {
+    for (const signal of signals) answers[signal] = { failure: "unreachable" };
+    return answers;
+  }
+  const collector = grpcCollector(
+    url.origin,
+    url.protocol === "https:" ? createSecureContext({ ca: computerRoots() }) : undefined,
+    (line) => console.warn(`[usage report] ${url.host}: ${line}`),
+    addresses,
+  );
+  const metadata = Object.fromEntries(headers);
+  let failed: { failure: "secure-connection" | "unreachable" } | undefined;
+  try {
+    for (const signal of signals) {
+      if (failed) {
+        answers[signal] = failed;
+        continue;
+      }
+      let message: Buffer;
+      try {
+        message = otlpProtobuf(signal, JSON.parse(bodies[signal] as string));
+      } catch (caught) {
+        const reason = caught instanceof Error ? caught.message : "error";
+        console.warn(
+          `[usage report] ${url.host}: a ${signal} batch cannot be written as protobuf (${reason}); dropped`,
+        );
+        continue;
+      }
+      const answer = await collector.send(signal, message, metadata, POST_TIMEOUT_MS);
+      if (answer.answered) answers[signal] = { grpc: answer.code };
+      else {
+        failed = {
+          failure: answer.failure === "secure-connection" ? "secure-connection" : "unreachable",
+        };
+        answers[signal] = failed;
+      }
+    }
+  } finally {
+    collector.close();
+  }
+  return answers;
+}
+
+/**
  * A batch to the saved address - what waited up to ten minutes, or the
  * last send at quit - its kept headers applied inside Secrets. It binds the saved address and each signal's body; a body never
  * reaches the journal, only its digest. Its result is each signal's answer,
@@ -444,7 +555,11 @@ async function postAll(
  */
 function reportBroker(
   current: () => SavedConnection | null,
-  fetchFor: (saved: SavedConnection) => typeof fetch,
+  sendAll: (
+    connection: SavedConnection,
+    bodies: Partial<Record<OtlpSignal, string>>,
+    headers: Headers,
+  ) => Promise<SignalAnswers>,
   named: () => readonly string[] | undefined,
 ): SecretBroker {
   return {
@@ -473,7 +588,13 @@ function reportBroker(
           operation: m.settingsUsageConnectionUseOperation({
             host: new URL(connection.endpoint).host,
           }),
-          inputDigest: sha256(canonical({ endpoint: connection.endpoint, bodies: bound })),
+          inputDigest: sha256(
+            canonical({
+              endpoint: connection.endpoint,
+              ...(connection.protocol ? { protocol: connection.protocol } : {}),
+              bodies: bound,
+            }),
+          ),
           read: false,
           result: m.settingsUsageConnectionUseResult(),
           secrets,
@@ -486,7 +607,7 @@ function reportBroker(
             if (!value) throw new Error("Credential unavailable.");
             headers.set(header.name, value.toString("utf8"));
           });
-          return postAll(connection, bound, fetchFor(connection), headers);
+          return sendAll(connection, bound, headers);
         },
       };
     },
