@@ -203,14 +203,16 @@ async function cancelOwnRun(
         `${ps.name} cancelled run expected exit 143 and its ended line, got ${exitCode}: ${errors}`,
       );
     // INF-10486 part run-peak-line: the wrapper's last line names the run's peak memory
-    // beside its 1024 MiB declaration, after the ended line; this line is fed no readings
-    // unless the check's sampler ran, so either wording names the declaration.
+    // beside its 1024 MiB declaration, after the ended line. This check feeds the line
+    // readings with no process table, which records no peak, so the line says so.
+    const peakLine =
+      "peak memory not measured: the run ended before the line's first reading of it (one every 2 seconds); 1024 MiB declared";
     await pollUntil(
       () => errors,
-      (text) =>
-        /\npeak memory (\d+ MiB measured of 1024 MiB declared \(summed resident memory of the run's processes, highest of \d+ readings?, one every 2 seconds\)|not measured: the run ended before the line's first reading of it \(one every 2 seconds\); 1024 MiB declared)\r?\n$/.test(
-          text.slice(text.indexOf(endedLine)),
-        ),
+      (text) => {
+        const after = text.slice(text.indexOf(endedLine) + endedLine.length).trim();
+        return after === peakLine;
+      },
       30_000,
       `${ps.name} cancelled run's peak line after its ended line (${errors})`,
     );
