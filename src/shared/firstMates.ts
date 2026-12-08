@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { takeOverOfferSchema } from "./devices";
+import { type TakeOverOffer, takeOverOfferSchema } from "./devices";
 
 /**
  * The first mates a desktop keeps, as its window's switcher and Settings →
@@ -26,7 +26,30 @@ export const firstMateReachSchema = z.enum([
 ]);
 export type FirstMateReach = z.infer<typeof firstMateReachSchema>;
 
-export const firstMateRowSchema = z.strictObject({
+/**
+ * The row and the view are written out as interfaces, so the channel
+ * contract's declaration names them instead of spelling them out; spelled
+ * out, with the row's Take over, they pushed `invokeContract` past what the
+ * compiler will write (TS7056).
+ */
+export interface FirstMateRow {
+  id: string;
+  name: string;
+  own: boolean;
+  reach: FirstMateReach;
+  runsWork: boolean;
+  listedAsWork: boolean;
+  takeOver?: TakeOverOffer | undefined;
+}
+
+export interface FirstMatesView {
+  shown: string;
+  rows: FirstMateRow[];
+  joinsByAddress: boolean;
+  keeps: boolean;
+}
+
+export const firstMateRowSchema: z.ZodType<FirstMateRow> = z.strictObject({
   /** `own`, or the kept first mate's id on this computer's list. */
   id: z.string().min(1).max(64),
   /** Its computer's name: this computer's own for its own first mate. */
@@ -49,9 +72,7 @@ export const firstMateRowSchema = z.strictObject({
    */
   takeOver: takeOverOfferSchema.optional(),
 });
-export type FirstMateRow = z.infer<typeof firstMateRowSchema>;
-
-export const firstMatesViewSchema = z.strictObject({
+export const firstMatesViewSchema: z.ZodType<FirstMatesView> = z.strictObject({
   /** The row the window shows. */
   shown: z.string().min(1).max(64),
   /** This computer's own first mate first, where it hosts one, then each kept one in the order it was added. */
@@ -66,7 +87,6 @@ export const firstMatesViewSchema = z.strictObject({
    */
   keeps: z.boolean(),
 });
-export type FirstMatesView = z.infer<typeof firstMatesViewSchema>;
 
 /** The switcher and its key show only while more than one first mate is kept. */
 export function switches(view: FirstMatesView | null): boolean {
