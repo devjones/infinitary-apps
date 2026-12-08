@@ -1,4 +1,5 @@
 import { join } from "node:path";
+import { KEEP_BOTH } from "@shared/firstMateRoles";
 import type { HomeDialAsk } from "@shared/homeMove";
 import { formatList } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
@@ -102,7 +103,7 @@ describe("your devices check the computer the first mate moves to", () => {
       devicesReach: (deviceId, ask) => devicesReach(host, deviceId, ask, 200),
     });
 
-    const ready = await outgoing.ready("mini");
+    const ready = await outgoing.ready("mini", KEEP_BOTH, { devices: true });
     expect(ready.gaps.filter((gap) => gap.id.startsWith("device"))).toEqual([
       {
         id: "devices-reached",
@@ -143,8 +144,13 @@ describe("your devices check the computer the first mate moves to", () => {
     );
     for (const each of asked) expect(each.ask).toEqual({ addresses: LISTENS, pin: MINI_PIN });
 
-    // Move now goes, and asks no device again.
+    // The takeover list and Look for space read the list without them, and ask no device.
     asked.length = 0;
+    const plain = await outgoing.ready("mini");
+    expect(plain.gaps.filter((gap) => gap.id.startsWith("device"))).toEqual([]);
+    expect(asked).toEqual([]);
+
+    // Move now goes, and asks no device again.
     expect((await outgoing.start("mini")).ok).toBe(true);
     expect(asked).toEqual([]);
   });

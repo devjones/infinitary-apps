@@ -386,13 +386,18 @@ export class OutgoingHomeMove {
     return this.running !== null;
   }
 
-  /** The Ready list for `deviceId`: each gap the captain should know before moving there. */
+  /**
+   * The Ready list for `deviceId`: each gap the captain should know before
+   * moving there. `devices` asks your other devices to check that computer
+   * too, which only the move's own Ready list shows (`inf:home-move:ready`).
+   */
   async ready(
     deviceId: string,
     leave: MoveLeave = KEEP_BOTH,
     address?: string,
+    options: { devices?: boolean } = {},
   ): Promise<HomeMoveReady> {
-    return (await this.check(deviceId, leave, address, { devices: true })).ready;
+    return (await this.check(deviceId, leave, address, options)).ready;
   }
 
   /**
