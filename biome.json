@@ -343,6 +343,7 @@
         "!src/core/claude/claudeToolWait.integration.test.ts",
         "!src/core/claude/claudeCrewCard.integration.test.ts",
         "!src/core/claude/claudeToolNames.integration.test.ts",
+        "!src/core/claude/claudeWebSearchActivity.integration.test.ts",
         "!src/core/claude/claudeLoginMissing.integration.test.ts",
         "!src/core/claude/claudeSession.contract.integration.test.ts",
         "!src/core/claude/claudeRollingSession.integration.test.ts",
