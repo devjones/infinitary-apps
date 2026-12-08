@@ -127,7 +127,7 @@ describe("an override citing a heard direction", () => {
       text: "Release checks may merge without asking.",
       reason: "The first mate's reading of an earlier choice.",
     });
-    heard(knowledge, "everywhere", "captain", "Merge on green everywhere.");
+    heard(knowledge, "first-mate-only", "captain", "Merge on green everywhere.");
     heard(knowledge, "lighthouse", other.id, "Lighthouse checks may merge without asking.");
     heard(knowledge, "retired", repo, "Retired rule.");
     knowledge.directions.change({
@@ -140,8 +140,12 @@ describe("an override citing a heard direction", () => {
 
     const attempts = [
       ["d:own-judgment", "d:own-judgment's current revision was not heard from the captain"],
-      ["d:everywhere", "d:everywhere is not a direction of"],
-      ["d:lighthouse", "d:lighthouse is not a direction of"],
+      ["d:first-mate-only", "d:first-mate-only is not a direction"],
+      [
+        "d:first-mate-only",
+        "a First mate only one, or one of another project, passes no hold here",
+      ],
+      ["d:lighthouse", "d:lighthouse is not a direction"],
       ["d:retired", "There is no current direction d:retired"],
       ["d:nowhere", "There is no current direction d:nowhere"],
     ] as const;

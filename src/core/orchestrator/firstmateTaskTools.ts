@@ -600,7 +600,7 @@ export function firstmateTaskTools(host: FirstmateTaskToolsHost): TaskToolsDeleg
         // report (INF-1582 finding 2). A scheduled check carries none.
         // A click on a merge is his approval of it, never words that pass
         // the checks (INF-1966): the host says which, from the card's action.
-        // A heard direction of the task's project is his words too, kept on
+        // A heard direction of the task's project or everywhere is his words too, kept on
         // the record, so a scheduled check may cite it (INF-7021).
         const from = input.from?.trim();
         const cited = from?.startsWith("d:")

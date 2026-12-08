@@ -117,7 +117,7 @@ source:
   "#signed-in-sites":
     "2351c3627608cfc8"
   "#standing-direction":
-    "adca11ae507d09d7"
+    "d15c59cf2426df2f"
   "#subscription":
     "d90a3416b6a35fd7"
   "#t":
@@ -424,6 +424,7 @@ Consulta [El navegador de la tripulación](/es/the-crews-browser/#signed-in-site
 Cómo quieres que se lleve tu trabajo de ahora en adelante, en tus propias palabras, que tu primer oficial guarda y sigue.
 Una directriz para un proyecto la leen tu primer oficial y cada tripulante en las tareas de ese proyecto.
 Una directriz de **Solo el primer oficial** la lee solo tu primer oficial.
+Una directriz de **En todas partes** la leen tu primer oficial y cada tripulante en cada proyecto.
 Consulta [Conocimiento](/es/knowledge/#give-a-standing-direction).
 
 ### Suscripción {#subscription}

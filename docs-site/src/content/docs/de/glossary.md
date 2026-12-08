@@ -117,7 +117,7 @@ source:
   "#signed-in-sites":
     "2351c3627608cfc8"
   "#standing-direction":
-    "adca11ae507d09d7"
+    "d15c59cf2426df2f"
   "#subscription":
     "d90a3416b6a35fd7"
   "#t":
@@ -424,6 +424,7 @@ Siehe [Der Browser der Crew](/de/the-crews-browser/#signed-in-sites).
 Wie deine Arbeit ab jetzt laufen soll, in deinen eigenen Worten, was dein erster Offizier behält und befolgt.
 Eine Vorgabe für ein Projekt lesen dein erster Offizier und jedes Crewmitglied bei den Aufgaben dieses Projekts.
 Eine Vorgabe mit **Nur erster Offizier** liest dein erster Offizier allein.
+Eine Vorgabe für **Überall** lesen dein erster Offizier und jedes Crewmitglied in jedem Projekt.
 Siehe [Wissen](/de/knowledge/#give-a-standing-direction).
 
 ### Abo {#subscription}

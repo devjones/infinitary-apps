@@ -117,7 +117,7 @@ source:
   "#signed-in-sites":
     "2351c3627608cfc8"
   "#standing-direction":
-    "adca11ae507d09d7"
+    "d15c59cf2426df2f"
   "#subscription":
     "d90a3416b6a35fd7"
   "#t":
@@ -424,6 +424,7 @@ Veja [O navegador da tripulação](/pt-br/the-crews-browser/#signed-in-sites).
 Como você quer que o seu trabalho seja conduzido daqui em diante, com as suas palavras, que o seu imediato guarda e segue.
 Uma diretriz para um projeto é lida pelo seu imediato e por todo tripulante nas tarefas desse projeto.
 Uma diretriz **Só o imediato** é lida apenas pelo seu imediato.
+Uma diretriz de **Em todo lugar** é lida pelo seu imediato e por cada tripulante em cada projeto.
 Veja [Conhecimento](/pt-br/knowledge/#give-a-standing-direction).
 
 ### Assinatura {#subscription}

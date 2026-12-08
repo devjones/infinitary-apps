@@ -100,7 +100,7 @@ const CITED_DIRECTION_WHY = {
   noProject: (handle: string) =>
     `${handle} belongs to no project, so no project direction reaches it; cite the captain's own words.`,
   notProject: (id: string, handle: string) =>
-    `d:${id} is not a direction of ${handle}'s project: one that applies everywhere, or to another project, passes no hold here. Cite a current direction of its project, or the captain's own words.`,
+    `d:${id} is not a direction ${handle}'s crew reads: a First mate only one, or one of another project, passes no hold here. Cite a current direction of its project or everywhere, or the captain's own words.`,
   missing: (id: string) =>
     `There is no current direction d:${id}: it is unknown or retired. Read your standing directions again, or cite the captain's own words.`,
   unheard: (id: string) =>
@@ -114,7 +114,7 @@ const CITED_DIRECTION_WHY = {
 /** What else a scheduled check may cite for an override, after its refusal of the captain's words. */
 // i18n-exempt: served to the first mate, never shown to a person
 export const SCHEDULED_CITES_DIRECTION =
-  "A heard direction of the task's project, cited by its d: id, may still record one.";
+  "A heard direction of the task's project or everywhere, cited by its d: id, may still record one.";
 
 /** How a direction change refused on its cited words begins. */
 // i18n-exempt: a refusal served to the first mate, never shown to a person
@@ -334,7 +334,7 @@ export class CaptainOverrides {
 
   /**
    * The captain's standing direction an override cites by its `d:` id
-   * (INF-7021): a current direction of the task's project whose current
+   * (INF-7021): a current direction of the task's project or everywhere whose current
    * revision is the captain's own, heard from their words - the yes
    * `keptYeses` counts. Its words are the direction's text, kept with its
    * id and revision so the override ends when it changes

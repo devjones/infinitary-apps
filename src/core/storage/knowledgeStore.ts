@@ -542,7 +542,7 @@ export class KnowledgeStore {
     this.db
       .prepare(`INSERT INTO directions VALUES (@id, @scope, @text, @origin, @revision,
       @retired, @createdAt, @updatedAt) ON CONFLICT(id) DO UPDATE SET
-      text=excluded.text, origin=excluded.origin, revision=excluded.revision,
+      scope=excluded.scope, text=excluded.text, origin=excluded.origin, revision=excluded.revision,
       retired=excluded.retired, updated_at=excluded.updated_at`)
       .run({ ...row, retired: Number(row.retired) });
     this.db

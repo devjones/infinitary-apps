@@ -52,6 +52,14 @@ export const MAX = {
 /** The collection Firstmate keeps for the captain alone, beside each project's. */
 export const PRIVATE_SCOPE = "captain";
 
+/**
+ * The standing directions' scope that the first mate and every crewmate in
+ * every project read (docs/knowledge.md, "Who reads a direction"). It holds
+ * directions only, never knowledge entries. A project id is eight hex
+ * characters, so this word never names a project.
+ */
+export const EVERYWHERE_SCOPE = "everywhere";
+
 /** Who is asking: the host stamps it from the session, never from the model's words. */
 export type KnowledgeActor =
   | { kind: "firstmate"; origin: KnowledgeOrigin; canCreate: boolean }
