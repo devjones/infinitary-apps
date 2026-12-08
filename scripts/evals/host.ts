@@ -575,9 +575,8 @@ export async function approvalHost(
           "close_card",
           ...(knowledge ? ["knowledge"] : []),
           ...(knowledge || appActions.length ? ["app_change"] : []),
-          // The first mate reads its situational guides through app_state, as in the
-          // app; with no reads or actions connected every other use answers that the
-          // app is not connected.
+          // Served as in the app, so the first mate can read its guides; a read or
+          // action that needs the app's requests answers only where the case connects it.
           "app_state",
         ]
       : [

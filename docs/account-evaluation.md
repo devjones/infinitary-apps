@@ -256,7 +256,7 @@ Every case gets fresh disposable state and ids; fixture tasks enter through `see
 Crew dispatch opens inert sessions only; it never opens another model session, creates a git repository or merges.
 Tools come from the production seat/crewmate presets, restricted to the fictional graph, crew and cards (builder reviews only get read/report/card tools, plus `start_program` in a case that serves programs).
 Coding built-ins, project discovery/setup, schedules, sign-in operations and real-account writes are disconnected.
-Every first mate case has `app_state`, as the app's first mate does, so it reads a guide its instructions name (`firstmate.guide`) from the production read over those runbooks; its other reads and actions answer only where the case connects them (`tests/eval-host-runbooks.test.ts`).
+Every first mate case has `app_state`, as the app's first mate does, so it reads a guide its instructions name (`firstmate.guide`) from the production read over those runbooks; a read or action that needs the app's requests answers only where the case connects it (`tests/eval-host-runbooks.test.ts`).
 Only `settle_task` done, why `answered`, may close a fictional internal answer; merges, discards and releases are refused before execution.
 The evaluated turn runs outside the first mate's own turn, so a filing whose `origin` names the card choice the case's wake carries, by the wake's card id or the record's, has that origin dropped and is filed unnamed, as the turn had read it; an origin naming the wake's task or choice stays refused (`approvalHost`).
 
