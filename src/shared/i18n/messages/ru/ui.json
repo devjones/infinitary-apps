@@ -18,7 +18,6 @@
     "many": "{count} в стороне",
     "other": "{count} в стороне"
   },
-  "uiCardListBack": "Назад к списку",
   "uiCardListCount": {
     "plural": "count",
     "one": "{count} карточка",
@@ -48,6 +47,7 @@
   "uiCardStackPrevious": "Предыдущая карточка",
   "uiCardStackShowNew": "Показать следующую новую карточку",
   "uiCardTaskRecord": "Журнал задачи",
+  "uiCardViews": "Виды",
   "uiConsentNotNow": "Не сейчас",
   "uiFileViewerNextPage": "Следующая страница",
   "uiFileViewerNotViewable": "Этот файл не PDF, не запись, не изображение и не звук, которые может показать просмотр. Сохраните его, чтобы открыть.",

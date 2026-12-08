@@ -291,6 +291,17 @@ function pageTo(s: ShellState, dir: 1 | -1): Partial<ShellState> {
   return { cardIndex, unreadCardIds: withoutShown(s, cardIndex) };
 }
 
+/** Brings a card put aside back, then `then`: the shared owner accepts the restore before this window shows it. */
+function restoreCard(get: ShellGet, set: ShellSet, cardId: string, then: () => void): void {
+  void window.infinitary.cards
+    .minimize(cardId, false)
+    .then(() => readCardsAgain(get))
+    .then(then)
+    .catch((error: unknown) => {
+      set((s) => ({ cardActionErrors: { ...s.cardActionErrors, [cardId]: String(error) } }));
+    });
+}
+
 /** The stamp for a change of view the next draw plays (`ViewMove`). */
 export function moveTo(
   s: Pick<ShellState, "viewMove">,
@@ -491,7 +502,12 @@ export function stackSlice(set: ShellSet, get: ShellGet): StackSlice {
     listOpen: false,
     conversation: null,
     viewMove: { seq: 0, to: "stack", motion: "slide" },
-    showList: () => set((s) => ({ listOpen: stackOf(s).length < LIST_LEAST })),
+    showList: () => {
+      // Showing the list leaves the conversation, and a card a tile opened
+      // no longer goes back to it.
+      if (get().conversation) forgetConversationVisit();
+      set((s) => ({ listOpen: stackOf(s).length < LIST_LEAST, conversation: null }));
+    },
     showView: (view) => {
       const s = get();
       const from = centerView(s);
@@ -501,7 +517,7 @@ export function stackSlice(set: ShellSet, get: ShellGet): StackSlice {
         else get().openConversation();
         return;
       }
-      if (view === "list" && s.cardView === "list" && !conversationShown(s)) {
+      if (view === "list" && s.cardView === "list") {
         // From the switch the list slides in; Esc brings it back by Depth.
         set((now) => ({ viewMove: moveTo(now, "list", "slide") }));
         get().showList();
@@ -627,7 +643,13 @@ export function stackSlice(set: ShellSet, get: ShellGet): StackSlice {
         opened,
         listOpen: s.listOpen,
       });
-      if (s.cards.some((card) => card.id === cardId)) {
+      const live = s.cards.find((card) => card.id === cardId);
+      if (live?.minimized && !changesOff(s.thisMac)) {
+        // A card put aside comes back first; the conversation stays in front until it can.
+        restoreCard(get, set, cardId, () => get().openCardFromConversation(cardId));
+        return;
+      }
+      if (live) {
         set((now) => ({
           conversation: opening(cardId),
           viewMove: moveTo(now, "stack", "depth"),
@@ -765,16 +787,7 @@ export function stackSlice(set: ShellSet, get: ShellGet): StackSlice {
       const minimized = get().cards.find((card) => card.id === cardId)?.minimized;
       if (minimized) {
         if (changesOff(get().thisMac)) return false;
-        // The shared owner accepts the restore before this window shows it.
-        void window.infinitary.cards
-          .minimize(cardId, false)
-          .then(() => readCardsAgain(get))
-          .then(() => {
-            get().focusCard(cardId, since);
-          })
-          .catch((error: unknown) => {
-            set((s) => ({ cardActionErrors: { ...s.cardActionErrors, [cardId]: String(error) } }));
-          });
+        restoreCard(get, set, cardId, () => get().focusCard(cardId, since));
         return true;
       }
       // Pointing at a card the focus holds back lets it through while that
@@ -934,10 +947,16 @@ export function stackSlice(set: ShellSet, get: ShellGet): StackSlice {
         const cardIndex = newCardIndex(shown, at, s.unreadCardIds, s.newPass);
         const entry = shown[cardIndex];
         if (!entry) return {};
+        const leaving = conversationShown(s);
+        if (leaving) forgetConversationVisit();
         return {
           cardIndex,
           unreadCardIds: withoutShown(s, cardIndex),
           newPass: newPassAfter(shown, shown[at], entry, s.unreadCardIds, s.newPass),
+          // The new card shows in front, so the conversation it stood behind closes.
+          ...(leaving
+            ? { conversation: null, listOpen: true, viewMove: moveTo(s, "stack", "slide") }
+            : {}),
         };
       }),
   };

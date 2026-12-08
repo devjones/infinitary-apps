@@ -128,10 +128,10 @@ describe("a lone entry", () => {
         listOpen: next() < 0.5,
       });
       const lone = records.length + cards.length < LIST_LEAST;
-      // The switch, as ⇧⌘U or the List button sends it.
+      // The switch, as ⇧⌘U or the List segment sends it.
       useShellStore.getState().setCardView("list");
       expect(useShellStore.getState().listOpen).toBe(lone);
-      // Back to the list, as Esc or Back to list sends it.
+      // Back to the list, as Esc from a card opened from it sends it.
       useShellStore.setState({ listOpen: true });
       useShellStore.getState().showList();
       expect(useShellStore.getState().listOpen).toBe(lone);
@@ -198,7 +198,8 @@ describe("the return rule", () => {
         expect(list.conversation).toEqual({ opened: undefined });
         expect(conversationShown(list)).toBe(true);
       } else {
-        expect(list.conversation ?? conversation).toBe(conversation);
+        // The state names the conversation only when it changes.
+        expect("conversation" in list ? list.conversation : conversation).toBe(conversation);
       }
       // A row only lit on the resting list is still new.
       const litId = lit[list.cardIndex]?.id;

@@ -3,7 +3,7 @@ import type { LastTurn } from "@shared/lastTurn";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { takeCharacterEmote } from "../character/emoteSignal";
 import { keepConversationVisit, keptConversationVisit } from "./conversationVisit";
-import { CONVERSATION_ENTRY_ID, shownEntry, stackOf } from "./stack";
+import { CONVERSATION_ENTRY_ID, centerView, shownEntry, stackOf } from "./stack";
 import { useShellStore } from "./store";
 import { card, DECIDE, resetShell } from "./storeTestKit";
 
@@ -349,6 +349,52 @@ describe("the last turn above the input (./LastTurn, docs/composer.md)", () => {
     // The list it stood over rests again behind it, the card still on the stack.
     expect(state().listOpen).toBe(false);
     expect(stackOf(state()).map((entry) => entry.id)).toContain("c");
+  });
+
+  // INF-10197's approved switch, "lit where you are": the List segment shows the resting list,
+  // even over a card opened from it, and leaves the conversation behind.
+  it("shows the resting list from the conversation over a card opened from the list, and forgets the tile's card", () => {
+    const cards = ["a", "b", "c"].map((id) => card({ id, status: "ready", actions: DECIDE }));
+    useShellStore.setState({
+      cards,
+      records: [],
+      cardIndex: 1,
+      cardsSeeded: true,
+      cardView: "list",
+    });
+    state().openListRow(1);
+    expect(state().listOpen).toBe(true);
+    state().openConversation();
+    state().showView("list");
+    expect(centerView(state())).toBe("list");
+    expect(state().listOpen).toBe(false);
+    expect(state().conversation).toBeNull();
+
+    // A card a tile opened, then the list: that card no longer returns to the conversation.
+    state().openConversation();
+    state().openCardFromConversation("c");
+    state().showView("list");
+    expect(state().conversation).toBeNull();
+    state().openListRow(2);
+    state().applyCards(cards.filter((item) => item.id !== "c"));
+    expect(centerView(state())).toBe("list");
+  });
+
+  // Main's rule: only a card that is shown is marked read, so N new leaves the conversation.
+  it("shows the next new card in front of the conversation, which closes", () => {
+    const cards = ["a", "b"].map((id) => card({ id, status: "ready", actions: DECIDE }));
+    useShellStore.setState({
+      cards,
+      records: [],
+      cardIndex: 0,
+      cardsSeeded: true,
+      unreadCardIds: ["b"],
+    });
+    state().openConversation();
+    state().showNewCard();
+    expect(state().conversation).toBeNull();
+    expect(shownEntry(state())?.id).toBe("b");
+    expect(state().unreadCardIds).not.toContain("b");
   });
 
   // INF-6364's review, the captain's choice: "Come back where you were reading, until you close it".
