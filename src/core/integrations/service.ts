@@ -551,21 +551,15 @@ export class IntegrationsService {
 
   /**
    * Whether an unsafe data reader's call runs without the captain's click:
-   * only a read the captain set to Always allow, on a kind other than an MCP
-   * server, which receives what the call asks and may pass it on, and other
-   * than a place that asks the person itself, whose question no reader's card
-   * would carry. Every
-   * change or send waits, whatever its rule, and no allowance for the rest
-   * of a task covers a reader.
+   * only a read the captain saved at Always allow themselves, on a kind
+   * other than an MCP server, which receives what the call asks and may pass
+   * it on. A place that asks itself starts its reads at allow with no choice
+   * of the captain's (`placeAsks`), and that start never runs a reader's
+   * read. Every change or send waits, whatever its rule, and no allowance
+   * for the rest of a task covers a reader.
    */
   private runsForReader(row: Row, spec: IntegrationActionSpec): boolean {
-    return (
-      spec.effect === "reads" &&
-      row.binding.kind !== "mcp" &&
-      // A place that asks itself would put its question on no reader's card.
-      row.binding.asksItself === undefined &&
-      this.allowed(row, spec)
-    );
+    return spec.effect === "reads" && row.binding.kind !== "mcp" && this.granted(row, spec);
   }
 
   /**
@@ -1053,10 +1047,12 @@ Do not repeat this call; read ${name} to check what happened first.`
   }
 
   private allowed(row: Row, spec: IntegrationActionSpec): boolean {
-    return (
-      this.options.store.approvals()[row.ref]?.[spec.name] === actionSignature(spec) ||
-      placeAsks(this.options.store, row, spec)
-    );
+    return this.granted(row, spec) || placeAsks(this.options.store, row, spec);
+  }
+
+  /** The captain saved Always allow for this action as it now reads. */
+  private granted(row: Row, spec: IntegrationActionSpec): boolean {
+    return this.options.store.approvals()[row.ref]?.[spec.name] === actionSignature(spec);
   }
 
   private grant(row: Row, spec: IntegrationActionSpec, allowed: boolean): void {
