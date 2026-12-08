@@ -33,7 +33,7 @@ const CONTROLLERS = new Set([AIR, PC]);
 const NAMES: Record<string, string> = {
   [AIR]: "MacBook Air",
   [PC]: "Studio PC",
-  [PHONE]: "Kun’s iPhone",
+  [PHONE]: "Planning iPhone",
   [WORKER]: "Build Mac",
 };
 const HOME_NAME = "Basement server";
@@ -49,6 +49,7 @@ function fixture() {
   const dir = scratchDir("secrets-from-controller-");
   const custody = disposableCustody();
   const cards: Raised[] = [];
+  const withdrawn: { id: string; reason: string }[] = [];
   const elsewhere: SecretChangeElsewhere[] = [];
   let canConfirm = true;
   let confirms = 0;
@@ -70,7 +71,9 @@ function fixture() {
     raise: (card) => {
       cards.push(card);
     },
-    withdraw: () => {},
+    withdraw: (id, reason) => {
+      withdrawn.push({ id, reason });
+    },
     changed: () => {},
     changedElsewhere: (change) => {
       elsewhere.push(change);
@@ -95,6 +98,7 @@ function fixture() {
   return {
     settings,
     cards,
+    withdrawn,
     elsewhere,
     from,
     devices,
@@ -121,7 +125,7 @@ function fixture() {
 }
 
 describe("Setting up an approver from a computer that controls a home that cannot confirm", () => {
-  it("saves the Mac after its own confirmation, records it, and the home asks nothing", async () => {
+  it("saves the Mac's own key once its window's program confirms, records it, and the home asks nothing", async () => {
     const f = fixture();
     await f.open();
     const before = f.confirms();
@@ -161,6 +165,10 @@ describe("Setting up an approver from a computer that controls a home that canno
     expect(f.confirms()).toBe(before);
     expect(f.elsewhere).toEqual([{ kind: "approver", window: AIR, device: "MacBook Air" }]);
     expect((await f.settings.view()).phones ?? []).toEqual([]);
+    // The code card comes down everywhere once its question is answered.
+    expect(f.withdrawn).toEqual([
+      { id: "card-secrets-enroll-air-key", reason: SECRET_DEVICE_WORDS.enrolled("MacBook Air") },
+    ]);
   });
 
   it("sets up a phone's row from a Windows PC's window, confirmed on the PC", async () => {
@@ -168,7 +176,7 @@ describe("Setting up an approver from a computer that controls a home that canno
     await f.open();
     await f.from(PC, () => f.settings.action({ kind: "ask-phone", paired: PHONE }));
     await f.from(PHONE, () =>
-      f.settings.enroll({ device: "phone-key", label: "Kun’s iPhone", key: approvalKey() }),
+      f.settings.enroll({ device: "phone-key", label: "Planning iPhone", key: approvalKey() }),
     );
     expect(await f.passFor(PHONE, "phone-key")).toBeUndefined();
     const pass = (await f.passFor(PC, "phone-key")) ?? "";
@@ -259,7 +267,7 @@ describe("A home that can confirm the person keeps setting up on its own card", 
 describe("An approving device is saved only after a fresh confirmation where the rule allows", () => {
   const WINDOWS = ["", AIR, PC, PHONE, WORKER] as const;
   const ROWS = [AIR, PHONE] as const;
-  const STEPS = ["none", "cancel", "replay", "home-can-confirm"] as const;
+  const STEPS = ["none", "cancel", "replay", "home-can-confirm", "re-offer"] as const;
   const cases = WINDOWS.flatMap((asker) =>
     ROWS.flatMap((row) =>
       WINDOWS.flatMap((confirmer) =>
@@ -286,6 +294,15 @@ describe("An approving device is saved only after a fresh confirmation where the
       if (c.step === "cancel")
         await f.from(c.asker, () => f.settings.action({ kind: "cancel-phone", paired: c.row }));
       if (c.step === "home-can-confirm") f.setCanConfirm(true);
+      // The device offers another key before the press: the pass in hand was for the earlier code.
+      if (c.step === "re-offer")
+        await f.from(c.row, () =>
+          f.settings.enroll({
+            device: "row-key",
+            label: NAMES[c.row] ?? c.row,
+            key: approvalKey(),
+          }),
+        );
       const homeBefore = f.confirms();
       const first = await f.from(c.confirmer, () => f.settings.confirmEnrollment({ pass }));
       const second =
@@ -298,7 +315,8 @@ describe("An approving device is saved only after a fresh confirmation where the
         CONTROLLERS.has(c.asker) &&
         c.confirmer === c.asker &&
         c.step !== "cancel" &&
-        c.step !== "home-can-confirm";
+        c.step !== "home-can-confirm" &&
+        c.step !== "re-offer";
       const ok =
         first.saved === expected &&
         !second.saved &&

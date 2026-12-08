@@ -73,6 +73,8 @@ export class SecretEnrollments {
   private readonly needs = new ApproverNeeds();
   /** The label of the device each card a controlling computer confirms sets up, by card group. */
   private readonly labels = new Map<string, string>();
+  /** Whether each controlling computer's confirmed setup saved, by card group, until `confirm` reads it. */
+  private readonly saved = new Map<string, boolean>();
 
   constructor(private readonly host: EnrollHost) {}
 
@@ -92,6 +94,7 @@ export class SecretEnrollments {
     for (const [device, from] of this.offeredFrom) {
       if (from !== paired) continue;
       this.offeredFrom.delete(device);
+      this.labels.delete(`enroll-${device}`);
       this.host.drop(`enroll-${device}`);
       this.host.withdraw(`card-secrets-enroll-${device}`, SECRET_DEVICE_WORDS.cancelled);
     }
@@ -150,9 +153,11 @@ export class SecretEnrollments {
     if (!controller && !(await owner.canConfirm())) return;
     if (paired) this.offeredFrom.set(input.device, paired);
     else this.offeredFrom.delete(input.device);
+    const group = `enroll-${input.device}`;
     const settled = () => {
       if (paired) this.asked.delete(paired);
       this.offeredFrom.delete(input.device);
+      this.labels.delete(group);
     };
     const next = (devices: ApprovalDevice[]): ApprovalDevice[] => [
       ...devices.filter((one) => one.device !== input.device),
@@ -165,7 +170,6 @@ export class SecretEnrollments {
         ...(controller ? { confirmedOn: controller } : {}),
       },
     ];
-    const group = `enroll-${input.device}`;
     const there = controller
       ? m.secretsEnrollConfirmOn({
           home: this.host.homeName() ?? HOME.the,
@@ -214,9 +218,14 @@ export class SecretEnrollments {
             controller,
           )) === "stored";
         settled();
-        this.host.say(
-          saved ? SECRET_DEVICE_WORDS.enrolled(input.label) : SECRET_DEVICE_WORDS.unchanged,
-        );
+        this.saved.set(group, saved);
+        const line = saved
+          ? SECRET_DEVICE_WORDS.enrolled(input.label)
+          : SECRET_DEVICE_WORDS.unchanged;
+        this.host.say(line);
+        // Its pass is spent, so no window can answer the card any more: it comes down
+        // everywhere, as the home's own card does once answered.
+        this.host.withdraw(`card-secrets-${group}`, line);
         if (saved)
           this.host.changedElsewhere?.({
             kind: "approver",
@@ -240,8 +249,9 @@ export class SecretEnrollments {
     const offered = this.host.offeredTo(view).find((one) => one.pass === pass);
     const owner = await this.host.owner().catch(() => undefined);
     if (!offered || !owner || (await owner.canConfirm())) return { saved: false };
-    const before = owner.authority()?.revision;
     await this.host.spend(pass);
-    return { saved: owner.authority()?.revision !== before };
+    const saved = this.saved.get(offered.group) ?? false;
+    this.saved.delete(offered.group);
+    return { saved };
   }
 }

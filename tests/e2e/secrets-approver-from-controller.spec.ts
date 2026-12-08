@@ -27,7 +27,8 @@ import { focusOn, pressKey } from "./windowKeys";
  * the real link with a real P-256 key.
  * Completion signal: the switch on both windows' phone rows, the card's
  * actions in both windows, both confirmation counts, the home's saved
- * approving device with the computer that confirmed it, and the home's feed line.
+ * approving device with the computer that confirmed it, the home's feed line,
+ * and the card gone from both windows once answered.
  * Prerequisites: Electron and the built renderer; no account, native store or
  * network. Shared resources: none beyond the loopback links.
  */
@@ -173,6 +174,9 @@ test("a window on a computer that controls a first mate that cannot confirm sets
         await expect(
           feedLine(pro.page, m.secretsWindowApprover({ computer: AIR, device: PHONE.label })),
         ).toBeVisible();
+        // The answered card comes down in both windows.
+        await expect(card).toHaveCount(0);
+        await expect(shownCard(pro.page, title)).toHaveCount(0);
       });
     } finally {
       await phone.close();

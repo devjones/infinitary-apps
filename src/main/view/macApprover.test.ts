@@ -775,7 +775,7 @@ describe("a computer that sets up an approver on a home that cannot confirm", ()
     expect((await w.settings.ready())?.protected.authority()?.devices).toMatchObject([
       { label: "Studio Mac", paired: PAIRED, confirmedOn: PAIRED },
     ]);
-    // Spent once: a second press sends a pass the home no longer holds.
+    // Spent once: the window no longer offers Confirm and allow, and refuses a second press itself.
     await mac.refresh();
     expect((mac.shown([card]) as [Raised])[0]?.actions.map((action) => action.label)).toEqual([
       SECRET_DEVICE_WORDS.notNow,
@@ -785,7 +785,7 @@ describe("a computer that sets up an approver on a home that cannot confirm", ()
     });
   });
 
-  it("sets up a phone from a window that keeps no approval key, and one with no confirmation offers nothing", async () => {
+  it("sets up a phone from a window that keeps no approval key, and one with no confirmation refuses Confirm and allow", async () => {
     const w = world();
     await w.settings.put(INPUT);
     w.homeCanConfirm(false);
@@ -806,9 +806,12 @@ describe("a computer that sets up an approver on a home that cannot confirm", ()
     const key = generateKeyPairSync("ec", { namedCurve: "prime256v1" })
       .publicKey.export({ format: "der", type: "spki" })
       .toString("base64");
-    await asAView(() => w.settings.enroll({ device: "iphone-key", label: "Kun’s iPhone", key }), {
-      view: "an-iphone",
-    });
+    await asAView(
+      () => w.settings.enroll({ device: "iphone-key", label: "Planning iPhone", key }),
+      {
+        view: "an-iphone",
+      },
+    );
     await linux.refresh();
     await none.refresh();
     const card = w.cards.at(-1);
@@ -820,6 +823,6 @@ describe("a computer that sets up an approver on a home that cannot confirm", ()
     });
     expect(await linux.act(card?.id ?? "", confirm)).toEqual({});
     expect(answer.asked).toBe(1);
-    expect((await w.settings.view()).devices).toMatchObject([{ label: "Kun’s iPhone" }]);
+    expect((await w.settings.view()).devices).toMatchObject([{ label: "Planning iPhone" }]);
   });
 });
