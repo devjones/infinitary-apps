@@ -301,16 +301,13 @@ export type ViewBackendOptions = {
   approver?: () => MacApproverHost | undefined;
   secretClipboard?: SecretClipboard;
   /**
-   * What this computer confirms Take over with, where it is not the
-   * approver's (docs/devices.md, "Taking over"): a Windows PC's Windows
-   * Hello or Windows password. The approver's Touch ID or password when absent.
-   */
-  takeOverAuthentication?: () => FreshAuthentication | undefined;
-  /**
    * This computer's own system confirmation on every system - Touch ID or a
    * Mac's password, Windows Hello or a Windows password, polkit - with which
    * it confirms setting up an approving device on a home that cannot confirm
    * the person (docs/secrets.md, "Setting up from a computer that controls it").
+   * A Windows PC also confirms Take over with it, since a copy there approves no
+   * other computer's uses (docs/devices.md, "Taking over"); elsewhere Take over
+   * asks the approver's Touch ID or password.
    */
   ownAuthentication?: () => FreshAuthentication | undefined;
   /** The system this computer runs, whose words Take over says; this process's own by default. */
@@ -527,7 +524,9 @@ export class ViewBackend {
             workDir: options.workDir,
             deviceId: options.record.grant.deviceId,
             authentication: () =>
-              options.takeOverAuthentication?.() ?? macAuthentication(options.approver?.()),
+              ((options.platform ?? hostPlatform()) === "win32"
+                ? options.ownAuthentication?.()
+                : undefined) ?? macAuthentication(options.approver?.()),
             words: viewTakeOverWords(options.platform ?? hostPlatform()),
             started: () => options.onMovedHere?.(),
             changed: () => this.changed(),

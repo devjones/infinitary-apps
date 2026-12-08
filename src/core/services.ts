@@ -1,5 +1,5 @@
 import { join, resolve } from "node:path";
-import { approvesSecretUses, deviceControls, isPhone } from "@shared/devices";
+import { approvesSecretUses, isControllingComputer } from "@shared/devices";
 import { settingFrom } from "@shared/envSettings";
 import { installSshHostName, type KnownForgeHost } from "@shared/forge";
 import { saidLine } from "@shared/i18n/said";
@@ -1032,9 +1032,7 @@ export async function createServices(
     // Never a phone or a computer that only runs work (docs/secrets.md, "Setting up from a computer that controls it").
     controller: (id) =>
       workDevices.viewSupports(id, SECRET_APPROVER_FROM_CONTROLLER) &&
-      devices
-        .list()
-        .some((device) => device.id === id && !isPhone(device) && deviceControls(device.kind)),
+      devices.list().some((device) => device.id === id && isControllingComputer(device)),
     note: (line) => broadcastEvent({ type: "firstmate_note", ...saidLine(line), tone: "info" }),
   });
   workDevices.onViewDevice(() => emit("inf:secrets:changed", {}));

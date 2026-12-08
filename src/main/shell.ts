@@ -208,7 +208,7 @@ export type ShellOptions = {
   /** This Mac's approver of Secrets uses, made when it becomes a view (`ViewBackendOptions.approver`). */
   approver?: ViewBackendOptions["approver"];
   secretClipboard?: ViewBackendOptions["secretClipboard"];
-  /** This computer's own system confirmation (`ViewBackendOptions.ownAuthentication`), which on a Windows PC also confirms Take over. */
+  /** This computer's own system confirmation (`ViewBackendOptions.ownAuthentication`). */
   ownAuthentication?: ViewBackendOptions["ownAuthentication"];
   /** How a view hears its home's announcement (`ViewBackendOptions.find`). */
   findHome?: () => Promise<readonly string[]>;
@@ -1482,12 +1482,7 @@ export class Shell {
       ...(this.options.approver ? { approver: this.options.approver } : {}),
       ...(this.options.secretClipboard ? { secretClipboard: this.options.secretClipboard } : {}),
       ...(this.options.ownAuthentication
-        ? {
-            ownAuthentication: this.options.ownAuthentication,
-            ...(hostPlatform() === "win32"
-              ? { takeOverAuthentication: this.options.ownAuthentication }
-              : {}),
-          }
+        ? { ownAuthentication: this.options.ownAuthentication }
         : {}),
       name: this.options.deviceName,
       ...(this.options.appVersion ? { appVersion: this.options.appVersion } : {}),
