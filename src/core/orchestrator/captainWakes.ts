@@ -535,6 +535,7 @@ function renderBrowserReturnedLead(
   after: string,
 ): string {
   if (facts.saved) {
+    // i18n-exempt: a wake served to the crewmate's model, never shown to a person
     const kept = facts.kept
       ? `${facts.kept}, and your browser is yours again: its page at ${facts.site} opened with that sign-in`
       : `${facts.site}, and your browser is yours again: its page opened with that sign-in`;
