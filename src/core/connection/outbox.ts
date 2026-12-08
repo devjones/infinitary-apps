@@ -185,6 +185,10 @@ export class Outbox {
     this.write(text, false, done, about);
   }
 
+  live(text: string, done?: (error?: Error) => void): void {
+    this.write(text, false, done, "live");
+  }
+
   /** Sends an order that joined through `whenClear`, its bytes counted in `waitingOrder` too. */
   sendOrder(text: string, done?: (error?: Error) => void): void {
     this.write(text, true, done);
