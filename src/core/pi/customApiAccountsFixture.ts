@@ -34,9 +34,11 @@ beforeEach(() => {
 });
 afterEach(async () => {
   try {
+    // Every account, not only custom connections: a stock provider's account
+    // (an OpenRouter key) keeps a runtime whose catalog refresh writes into
+    // the store until the account is removed.
     for (const vault of vaults.splice(0))
-      for (const account of vault.list())
-        if (account.providerId.startsWith("fm-custom-")) await vault.remove(account.id);
+      for (const account of vault.list()) await vault.remove(account.id);
     await catalogRefreshesSettled();
     for (const server of servers.splice(0)) {
       server.closeAllConnections();
