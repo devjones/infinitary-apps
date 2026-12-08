@@ -169,5 +169,21 @@
   "integrationsSignInPageNotSignedIn": "{name} にサインインしていません。このタブを閉じて Infinitary に戻れます。",
   "integrationsSignInPageSignedIn": "{name} にサインインしました。このタブを閉じて Infinitary に戻れます。",
   "integrationsSignInTimedOut": "{name} のサインインがタイムアウトしました。15 分以内にページから応答がありませんでした。もう一度お試しください。",
-  "integrationsSignInWaiting": "ブラウザで {name} へのサインインを完了してください。"
+  "integrationsSignInWaiting": "ブラウザで {name} へのサインインを完了してください。",
+  "integrationsSlackMcpOff": "このアプリで MCP がオフになっているため、Slack が接続を断りました。Slack のアプリページでアプリを開き、設定で MCP をオンにしてから、もう一度接続してください。",
+  "integrationsSlackOfferBody": "{name} は、チームが Slack のページで作るアプリを通して接続します。そのページは Infinitary が記入します。そのツールは、常に許可を選ぶまでカードであなたに確認します。",
+  "integrationsSlackOfferOpen": "連携を開くと Slack の設定が開きます。接続を押すまで何も始まりません。",
+  "integrationsSlackSetupClientId": "Client ID",
+  "integrationsSlackSetupClientSecret": "Client Secret",
+  "integrationsSlackSetupConnect": "接続",
+  "integrationsSlackSetupConnecting": "接続中…",
+  "integrationsSlackSetupLead": "Slack は、ワークスペースで作られたアプリを通してのみ Infinitary のようなアプリを受け入れます。Slack のページは記入済みで開き、2 分ほどで終わります。",
+  "integrationsSlackSetupName": "Infinitary での名前",
+  "integrationsSlackSetupOpenPage": "Slack のページを開く",
+  "integrationsSlackSetupStays": "Infinitary は Client Secret をこのコンピュータのシークレットに保管します。一等航海士と乗組員がそれを見ることはありません。",
+  "integrationsSlackSetupStepAdmin": "ワークスペースで新しいアプリに管理者の承認が必要な場合、Slack が管理者に依頼します。承認されてから接続してください。",
+  "integrationsSlackSetupStepConnect": "接続を押し、ブラウザで Slack にサインインして Allow を押します。",
+  "integrationsSlackSetupStepCopy": "アプリの Basic Information ページで、Client ID と Client Secret をここにコピーします。",
+  "integrationsSlackSetupStepPage": "Slack のページを開くを押し、ワークスペースを選んで Create を押します。Infinitary が記入した内容はそのままにします。",
+  "integrationsSlackSetupTitle": "チーム自身のアプリで Slack を接続"
 }

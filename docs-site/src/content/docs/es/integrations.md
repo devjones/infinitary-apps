@@ -14,6 +14,8 @@ source:
     "f9ae5a5fa215678d"
   "#a-server-that-asks-you-to-sign-in":
     "1a7eba7bde140bc3"
+  "#slack":
+    "55d4e0fab1814ffe"
   "#a-server-that-needs-an-app-of-your-own":
     "6c3a81ca5eb21447"
   "#what-each-action-may-do-without-asking-you":
@@ -214,6 +216,25 @@ Infinitary guarda el inicio de sesión en [Secretos](/es/secrets/) y lo renueva 
 Cuando el servicio le pone fin, la fila dice **necesita volver a iniciar sesión**, con **Volver a iniciar sesión** en la fila y en su menú.
 Volver a iniciar sesión conserva el interruptor de cada acción, y devuelve todas las acciones a **Te pregunta**.
 Quitar el servidor olvida el inicio de sesión, y le pone fin en el servicio cuando el servicio lo permite.
+
+#### Slack {#slack}
+
+**Slack**, junto a **Servidor MCP**, conecta Slack a través de una app que tu equipo crea en su propio espacio de trabajo, porque Slack no deja entrar a una app como Infinitary de otra forma.
+
+1. Pulsa **Slack**, que abre **Conectar Slack con la app propia de tu equipo**.
+2. Pulsa **Abrir la página de Slack**, elige tu espacio de trabajo y pulsa **Create**.
+   Infinitary rellena la app: su nombre, lo que puede hacer y la dirección de retorno `http://localhost:47613/callback`.
+3. Si tu espacio de trabajo necesita que un administrador apruebe las apps nuevas, espera su aprobación.
+4. En la página **Basic Information** de la app, copia su **Client ID** y su **Client Secret** en la configuración.
+5. Pulsa **Conectar**, inicia sesión en Slack en tu navegador y pulsa **Allow**.
+
+Infinitary guarda el Client Secret en [Secretos](/es/secrets/), y tu primer oficial y tu tripulación nunca lo ven.
+Las acciones de Slack actúan en Slack como tú.
+Buscar y leer leen, enviar y programar un mensaje envían, y todo lo demás, como una reacción o un canvas, cambia.
+**Permitir para esta tarea** y **Permitir siempre aquí** en un mensaje cubren una conversación, así que un mensaje a otra conversación te vuelve a preguntar.
+Cuando Slack pide a Infinitary que vaya más despacio, esa acción espera lo que Slack diga antes de volver a ejecutarse.
+Para conectar un segundo espacio de trabajo, pulsa **Slack** otra vez y dale otro nombre a su fila.
+Tu primer oficial también puede ofrecerte Slack en una tarjeta: su **Abrir Integraciones** abre esta configuración, y nada empieza hasta que pulses **Conectar**.
 
 #### Un servidor que necesita una app propia {#a-server-that-needs-an-app-of-your-own}
 

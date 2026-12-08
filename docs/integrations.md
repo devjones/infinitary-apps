@@ -337,6 +337,28 @@ A sign-in whose server is gone is forgotten at launch, only when both files read
 Answers and event summaries from a server at an address reach agents fenced as data from outside (`mcp-data`, "Data from outside"), kept for no days, so a read ties no conversation or panel to another kind's deletion; a program's stay unfenced.
 An older build reads `mcp.json` as before and still lists the server; its requests are refused until it signs in, which it cannot.
 
+## Slack
+
+Slack's own MCP server, `https://mcp.slack.com/mcp`, lets no app register itself and serves only a workspace's internal apps and Marketplace apps, so each team connects through an app it makes in its own workspace (`src/shared/slack.ts`, `src/core/integrations/providers/mcp/slack.ts`).
+A Slack row is an MCP server row, kind `mcp`, that the binding knows by its address: no new kind, so no view that reads the closed set of kinds changes, and an older build lists it as the MCP server it is.
+Settings offers the Slack chip beside the MCP picks on a home that takes an app of the person's own (`thisMac.mcpOwnApps`), always, so a second workspace adds a row of its own under another name.
+It opens Slack's setup in the MCP form's place (`SlackSetup.tsx`), whose wait for the browser is the form's own ("MCP servers that sign in"):
+
+1. Open Slack's page, `https://api.slack.com/apps?new_app=1&manifest_json=…`, filled in from `slackManifest`: the app named Infinitary, only user scopes - the 32 Slack's server names in `scopes_supported`, since the sign-in asks for each - no bot, renewal keys that rotate, the one return address `http://localhost:47613/callback`, and the app's MCP switch on (`is_mcp_enabled`), without which Slack's server answers every request 400.
+2. Create it in the workspace; an admin may need to approve it first.
+3. Paste the app's Client ID and Client Secret; the secret goes only to the home, which keeps it in Secrets as the "<name> sign-in app" entry.
+4. Connect adds the server at Slack's address with that app (`inf:integrations:add` with `app`), which opens Slack's sign-in in the browser; sign-in, renewal, Sign in again and revocation are the own app's ("An app of the person's own").
+
+A 400 from Slack's server says the app's MCP switch is off and how to turn it on, rather than that the address is no MCP server.
+Slack's tools are its own list, with effects from a table (`SLACK_TOOL_EFFECTS`) rather than the server's read-only marks: searching and reading read, sending and scheduling a message send, and everything else - a draft, a reaction, a canvas, a list, a file, a new conversation - changes, as does a tool the table does not name.
+A send's yes covers one conversation: its scope is the `channel_id` it names (`IntegrationActionSpec.scope`), so Allow for this task and Always allow here run a later send there and ask again for another conversation, while a send naming none is covered only as that exact call.
+A 429 from Slack holds that tool alone on that row for its `Retry-After`, in seconds or as a date, capped at an hour, or a minute when it gives none: the call answers that nothing ran and when to call again, and a call before then is refused without reaching Slack.
+The row's `about`, read by `show`, says how a Slack message link names its conversation and timestamp (`p` and 16 digits, a dot before the last six), that `thread_ts` names a thread, which tool reads each, and that every action acts as the person who signed in.
+Answers are fenced as data from outside like every server at an address.
+The first mate's `integration-add` with kind `mcp` and Slack's address puts up a card whose click opens Slack's setup (`settingsItem` `slack?name=…`), never the MCP form and never a sign-in.
+A development or end-to-end run may set `INFINITARY_SLACK_URL`, which the binding reaches in Slack's address's place while the row keeps Slack's address; a packaged app ignores it.
+The phone gets nothing new: a Slack row shows there as the MCP server row it is.
+
 ## An MCP server's events
 
 An MCP server that lets a client subscribe to its resources tells one event, `resource_changed` ("A resource changed"): the binding subscribes when a rule first looks, through the 2026-07-28 era's `subscriptions/listen` or the 2025 era's per-resource subscribe, and keeps each change it hears with its resource's address.

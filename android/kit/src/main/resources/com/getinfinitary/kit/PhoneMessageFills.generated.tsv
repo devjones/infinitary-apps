@@ -2053,6 +2053,22 @@ integrationsSignInPageNotSignedIn	name
 integrationsSignInPageSignedIn	name	
 integrationsSignInTimedOut	name	
 integrationsSignInWaiting	name	
+integrationsSlackMcpOff		
+integrationsSlackOfferBody	name	
+integrationsSlackOfferOpen		
+integrationsSlackSetupClientId		
+integrationsSlackSetupClientSecret		
+integrationsSlackSetupConnect		
+integrationsSlackSetupConnecting		
+integrationsSlackSetupLead		
+integrationsSlackSetupName		
+integrationsSlackSetupOpenPage		
+integrationsSlackSetupStays		
+integrationsSlackSetupStepAdmin		
+integrationsSlackSetupStepConnect		
+integrationsSlackSetupStepCopy		
+integrationsSlackSetupStepPage		
+integrationsSlackSetupTitle		
 keptCap		
 keptChecks		
 keptChecksFailed		

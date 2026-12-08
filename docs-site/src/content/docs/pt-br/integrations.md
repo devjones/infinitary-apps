@@ -14,6 +14,8 @@ source:
     "f9ae5a5fa215678d"
   "#a-server-that-asks-you-to-sign-in":
     "1a7eba7bde140bc3"
+  "#slack":
+    "55d4e0fab1814ffe"
   "#a-server-that-needs-an-app-of-your-own":
     "6c3a81ca5eb21447"
   "#what-each-action-may-do-without-asking-you":
@@ -214,6 +216,25 @@ O Infinitary guarda o login em [Segredos](/pt-br/secrets/) e o renova sozinho.
 Quando o serviço o encerra, a linha diz **precisa fazer login de novo**, com **Fazer login de novo** na linha e no menu dela.
 Fazer login de novo mantém o botão de cada ação como estava e volta todas as ações para **Pergunta a você**.
 Remover o servidor esquece o login e o encerra no serviço, quando o serviço permite isso.
+
+#### Slack {#slack}
+
+**Slack**, ao lado de **Servidor MCP**, conecta o Slack por um app que sua equipe cria no próprio workspace, já que o Slack não deixa entrar um app como o Infinitary de outro jeito.
+
+1. Pressione **Slack**, que abre **Conectar o Slack pelo app da sua equipe**.
+2. Pressione **Abrir a página do Slack**, escolha seu workspace e pressione **Create**.
+   O Infinitary preenche o app: o nome, o que ele pode fazer e o endereço de retorno `http://localhost:47613/callback`.
+3. Se o seu workspace exige que um administrador aprove apps novos, espere a aprovação.
+4. Na página **Basic Information** do app, copie o **Client ID** e o **Client Secret** dele para a configuração.
+5. Pressione **Conectar**, entre no Slack no navegador e pressione **Allow**.
+
+O Infinitary guarda o Client Secret em [Segredos](/pt-br/secrets/), e seu imediato e sua tripulação nunca o veem.
+As ações do Slack agem no Slack como você.
+Pesquisar e ler leem, enviar e agendar uma mensagem enviam, e todo o resto, como uma reação ou um canvas, altera.
+**Permitir nesta tarefa** e **Sempre permitir aqui** em uma mensagem cobrem uma conversa, então uma mensagem para outra conversa ainda pergunta a você.
+Quando o Slack pede ao Infinitary para ir mais devagar, essa ação espera o tempo que o Slack disser antes de rodar de novo.
+Para conectar um segundo workspace, pressione **Slack** de novo e dê outro nome à linha dele.
+Seu imediato também pode oferecer o Slack em um cartão: o **Abrir Integrações** dele abre esta configuração, e nada começa até você pressionar **Conectar**.
 
 #### Um servidor que precisa de um app seu {#a-server-that-needs-an-app-of-your-own}
 

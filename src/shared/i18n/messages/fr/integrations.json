@@ -177,5 +177,21 @@
   "integrationsSignInPageNotSignedIn": "Non connecté à {name}. Vous pouvez fermer cet onglet et revenir à Infinitary.",
   "integrationsSignInPageSignedIn": "Connecté à {name}. Vous pouvez fermer cet onglet et revenir à Infinitary.",
   "integrationsSignInTimedOut": "La connexion à {name} a expiré : sa page n’a rien renvoyé en 15 minutes. Réessayez.",
-  "integrationsSignInWaiting": "Terminez la connexion à {name} dans votre navigateur."
+  "integrationsSignInWaiting": "Terminez la connexion à {name} dans votre navigateur.",
+  "integrationsSlackMcpOff": "Slack a refusé la connexion car MCP est désactivé pour cette app. Ouvrez l'app sur la page des apps de Slack, activez MCP dans ses réglages, puis reconnectez-vous.",
+  "integrationsSlackOfferBody": "{name} se connecte par une app que votre équipe crée sur la page de Slack, qu'Infinitary remplit. Ses outils vous demandent ensuite sur une carte jusqu'à ce que vous choisissiez Toujours autoriser.",
+  "integrationsSlackOfferOpen": "Ouvrir Intégrations : la configuration de Slack s'ouvre, et rien ne démarre avant que vous appuyiez sur Connecter.",
+  "integrationsSlackSetupClientId": "Client ID",
+  "integrationsSlackSetupClientSecret": "Client Secret",
+  "integrationsSlackSetupConnect": "Connecter",
+  "integrationsSlackSetupConnecting": "Connexion…",
+  "integrationsSlackSetupLead": "Slack ne laisse entrer une app comme Infinitary que par une app créée dans votre espace de travail. La page de Slack arrive remplie, et cela prend environ deux minutes.",
+  "integrationsSlackSetupName": "Nom dans Infinitary",
+  "integrationsSlackSetupOpenPage": "Ouvrir la page de Slack",
+  "integrationsSlackSetupStays": "Infinitary garde le Client Secret dans Secrets sur cet ordinateur. Votre second et votre équipage ne le voient jamais.",
+  "integrationsSlackSetupStepAdmin": "Si votre espace de travail exige qu'un administrateur approuve les nouvelles apps, Slack le lui demande. Attendez son accord avant de vous connecter.",
+  "integrationsSlackSetupStepConnect": "Appuyez sur Connecter, puis connectez-vous à Slack dans votre navigateur et appuyez sur Allow.",
+  "integrationsSlackSetupStepCopy": "Sur la page Basic Information de l'app, copiez ici son Client ID et son Client Secret.",
+  "integrationsSlackSetupStepPage": "Appuyez sur Ouvrir la page de Slack, choisissez votre espace de travail et appuyez sur Create. Laissez tel quel ce qu'Infinitary a rempli.",
+  "integrationsSlackSetupTitle": "Connecter Slack par l'app de votre équipe"
 }

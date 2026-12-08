@@ -71549,6 +71549,503 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Finish signing in to ${name} in your browser.`;
   }
+  function integrationsSlackMcpOff() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `رفض Slack الاتصال لأن MCP متوقف لهذا التطبيق. افتح التطبيق في صفحة تطبيقات Slack، وشغّل MCP في إعداداته، ثم اتصل مرة أخرى.`;
+      case "de":
+        return `Slack hat die Verbindung abgelehnt, weil MCP für diese App aus ist. Öffne die App auf Slacks App-Seite, schalte MCP in ihren Einstellungen ein und verbinde dann erneut.`;
+      case "es":
+        return `Slack rechazó la conexión porque MCP está desactivado para esta app. Abre la app en la página de apps de Slack, activa MCP en su configuración y vuelve a conectar.`;
+      case "fr":
+        return `Slack a refusé la connexion car MCP est désactivé pour cette app. Ouvrez l'app sur la page des apps de Slack, activez MCP dans ses réglages, puis reconnectez-vous.`;
+      case "ja":
+        return `このアプリで MCP がオフになっているため、Slack が接続を断りました。Slack のアプリページでアプリを開き、設定で MCP をオンにしてから、もう一度接続してください。`;
+      case "ko":
+        return `이 앱의 MCP가 꺼져 있어 Slack이 연결을 거절했습니다. Slack 앱 페이지에서 앱을 열고 설정에서 MCP를 켠 뒤 다시 연결하세요.`;
+      case "pt-BR":
+        return `O Slack recusou a conexão porque o MCP está desligado para este app. Abra o app na página de apps do Slack, ligue o MCP nas configurações dele e conecte de novo.`;
+      case "ru":
+        return `Slack отклонил подключение, потому что MCP для этого приложения выключен. Откройте приложение на странице приложений Slack, включите MCP в его настройках и подключитесь снова.`;
+      case "vi":
+        return `Slack đã từ chối kết nối vì MCP đang tắt cho ứng dụng này. Mở ứng dụng trên trang ứng dụng của Slack, bật MCP trong phần cài đặt của nó, rồi kết nối lại.`;
+      case "zh-Hans":
+        return `这个应用的 MCP 已关闭，Slack 拒绝了连接。在 Slack 的应用页面打开这个应用，在设置中打开 MCP，然后再连接。`;
+      case "zh-Hant":
+        return `這個應用程式的 MCP 已關閉，Slack 拒絕了連線。在 Slack 的應用程式頁面開啟這個應用程式，在設定中開啟 MCP，然後再連線。`;
+      case "en-XA":
+        return `[Šļáçķ ţûŕñéð ţĥé çöññéçţîöñ áŵáý ƀéçáûšé ṀÇÞ îš öƒƒ ƒöŕ ţĥîš áþþ. Öþéñ ţĥé áþþ öñ Šļáçķ'š áþþ þáĝé, ţûŕñ ṀÇÞ öñ îñ îţš šéţţîñĝš, ţĥéñ çöññéçţ áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Slack turned the connection away because MCP is off for this app. Open the app on Slack's app page, turn MCP on in its settings, then connect again.‬`;
+    }
+    return `Slack turned the connection away because MCP is off for this app. Open the app on Slack's app page, turn MCP on in its settings, then connect again.`;
+  }
+  function integrationsSlackOfferBody(input2) {
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يتصل ${name} عبر تطبيق ينشئه فريقك في صفحة Slack، ويملؤه Infinitary. ثم تسألك أدواته على بطاقة حتى تختار السماح دائمًا.`;
+      case "de":
+        return `${name} verbindet sich über eine App, die dein Team auf Slacks Seite erstellt und die Infinitary ausfüllt. Ihre Werkzeuge fragen dich dann auf einer Karte, bis du Immer erlauben wählst.`;
+      case "es":
+        return `${name} se conecta a través de una app que tu equipo crea en la página de Slack y que Infinitary rellena. Sus herramientas te preguntan en una tarjeta hasta que elijas Permitir siempre.`;
+      case "fr":
+        return `${name} se connecte par une app que votre équipe crée sur la page de Slack, qu'Infinitary remplit. Ses outils vous demandent ensuite sur une carte jusqu'à ce que vous choisissiez Toujours autoriser.`;
+      case "ja":
+        return `${name} は、チームが Slack のページで作るアプリを通して接続します。そのページは Infinitary が記入します。そのツールは、常に許可を選ぶまでカードであなたに確認します。`;
+      case "ko":
+        return `${name}은(는) 팀이 Slack 페이지에서 만드는 앱을 통해 연결되며, 그 페이지는 Infinitary가 채웁니다. 그 도구는 항상 허용을 고를 때까지 카드로 물어봅니다.`;
+      case "pt-BR":
+        return `${name} se conecta por um app que sua equipe cria na página do Slack, que o Infinitary preenche. As ferramentas dele perguntam a você em um cartão até você escolher Sempre permitir.`;
+      case "ru":
+        return `${name} подключается через приложение, которое ваша команда создаёт на странице Slack, а Infinitary заполняет. Его инструменты спрашивают вас на карточке, пока вы не выберете «Разрешать всегда».`;
+      case "vi":
+        return `${name} kết nối qua một ứng dụng nhóm bạn tạo trên trang của Slack, do Infinitary điền sẵn. Sau đó các công cụ của nó hỏi bạn trên một thẻ cho đến khi bạn chọn Luôn cho phép.`;
+      case "zh-Hans":
+        return `${name} 通过你的团队在 Slack 页面上创建的应用连接，页面由 Infinitary 填好。之后它的工具会在卡片上询问你，直到你选择始终允许。`;
+      case "zh-Hant":
+        return `${name} 透過你的團隊在 Slack 頁面上建立的應用程式連線，頁面由 Infinitary 填好。之後它的工具會在卡片上詢問你，直到你選擇一律允許。`;
+      case "en-XA":
+        return `[${name} çöññéçţš ţĥŕöûĝĥ áñ áþþ ýöûŕ ţéáɱ ɱáķéš öñ Šļáçķ'š þáĝé, ŵĥîçĥ Îñƒîñîţáŕý ƒîļļš îñ. Îţš ţööļš ţĥéñ ášķ ýöû öñ á çáŕð ûñţîļ ýöû çĥööšé Åļŵáýš áļļöŵ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${name}‮ connects through an app your team makes on Slack's page, which Infinitary fills in. Its tools then ask you on a card until you choose Always allow.‬`;
+    }
+    return `${name} connects through an app your team makes on Slack's page, which Infinitary fills in. Its tools then ask you on a card until you choose Always allow.`;
+  }
+  function integrationsSlackOfferOpen() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `فتح التكاملات: يُفتح إعداد Slack، ولا يبدأ شيء حتى تضغط اتصال.`;
+      case "de":
+        return `Integrationen öffnen: Die Einrichtung für Slack öffnet sich, und nichts beginnt, bevor du Verbinden drückst.`;
+      case "es":
+        return `Abrir Integraciones: se abre la configuración de Slack, y nada empieza hasta que pulses Conectar.`;
+      case "fr":
+        return `Ouvrir Intégrations : la configuration de Slack s'ouvre, et rien ne démarre avant que vous appuyiez sur Connecter.`;
+      case "ja":
+        return `連携を開くと Slack の設定が開きます。接続を押すまで何も始まりません。`;
+      case "ko":
+        return `연동 열기: Slack 설정이 열리고, 연결을 누를 때까지 아무것도 시작되지 않습니다.`;
+      case "pt-BR":
+        return `Abrir Integrações: a configuração do Slack abre, e nada começa até você pressionar Conectar.`;
+      case "ru":
+        return `Открыть Интеграции: откроется настройка Slack, и ничего не начнётся, пока вы не нажмёте «Подключить».`;
+      case "vi":
+        return `Mở Tích hợp: phần thiết lập Slack mở ra, và không gì bắt đầu cho đến khi bạn nhấn Kết nối.`;
+      case "zh-Hans":
+        return `打开集成：Slack 的设置会打开，你按下连接之前什么都不会开始。`;
+      case "zh-Hant":
+        return `開啟整合：Slack 的設定會開啟，你按下連線之前什麼都不會開始。`;
+      case "en-XA":
+        return `[Öþéñ Îñţéĝŕáţîöñš: Šļáçķ'š šéţûþ öþéñš, áñð ñöţĥîñĝ šţáŕţš ûñţîļ ýöû þŕéšš Çöññéçţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Open Integrations: Slack's setup opens, and nothing starts until you press Connect.‬`;
+    }
+    return `Open Integrations: Slack's setup opens, and nothing starts until you press Connect.`;
+  }
+  function integrationsSlackSetupClientId() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `Client ID`;
+      case "de":
+        return `Client ID`;
+      case "es":
+        return `Client ID`;
+      case "fr":
+        return `Client ID`;
+      case "ja":
+        return `Client ID`;
+      case "ko":
+        return `Client ID`;
+      case "pt-BR":
+        return `Client ID`;
+      case "ru":
+        return `Client ID`;
+      case "vi":
+        return `Client ID`;
+      case "zh-Hans":
+        return `Client ID`;
+      case "zh-Hant":
+        return `Client ID`;
+      case "en-XA":
+        return `[Çļîéñţ ÎÐ ~~~]`;
+      case "ar-XB":
+        return `‮Client ID‬`;
+    }
+    return `Client ID`;
+  }
+  function integrationsSlackSetupClientSecret() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `Client Secret`;
+      case "de":
+        return `Client Secret`;
+      case "es":
+        return `Client Secret`;
+      case "fr":
+        return `Client Secret`;
+      case "ja":
+        return `Client Secret`;
+      case "ko":
+        return `Client Secret`;
+      case "pt-BR":
+        return `Client Secret`;
+      case "ru":
+        return `Client Secret`;
+      case "vi":
+        return `Client Secret`;
+      case "zh-Hans":
+        return `Client Secret`;
+      case "zh-Hant":
+        return `Client Secret`;
+      case "en-XA":
+        return `[Çļîéñţ Šéçŕéţ ~~~~~]`;
+      case "ar-XB":
+        return `‮Client Secret‬`;
+    }
+    return `Client Secret`;
+  }
+  function integrationsSlackSetupConnect() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `اتصال`;
+      case "de":
+        return `Verbinden`;
+      case "es":
+        return `Conectar`;
+      case "fr":
+        return `Connecter`;
+      case "ja":
+        return `接続`;
+      case "ko":
+        return `연결`;
+      case "pt-BR":
+        return `Conectar`;
+      case "ru":
+        return `Подключить`;
+      case "vi":
+        return `Kết nối`;
+      case "zh-Hans":
+        return `连接`;
+      case "zh-Hant":
+        return `連線`;
+      case "en-XA":
+        return `[Çöññéçţ ~~~]`;
+      case "ar-XB":
+        return `‮Connect‬`;
+    }
+    return `Connect`;
+  }
+  function integrationsSlackSetupConnecting() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `جارٍ الاتصال…`;
+      case "de":
+        return `Verbinde…`;
+      case "es":
+        return `Conectando…`;
+      case "fr":
+        return `Connexion…`;
+      case "ja":
+        return `接続中…`;
+      case "ko":
+        return `연결 중…`;
+      case "pt-BR":
+        return `Conectando…`;
+      case "ru":
+        return `Подключение…`;
+      case "vi":
+        return `Đang kết nối…`;
+      case "zh-Hans":
+        return `正在连接…`;
+      case "zh-Hant":
+        return `正在連線…`;
+      case "en-XA":
+        return `[Çöññéçţîñĝ… ~~~~]`;
+      case "ar-XB":
+        return `‮Connecting…‬`;
+    }
+    return `Connecting…`;
+  }
+  function integrationsSlackSetupLead() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يسمح Slack لتطبيق مثل Infinitary بالدخول إلا عبر تطبيق أُنشئ في مساحة عملك. تصل صفحة Slack معبّأة، ويستغرق الأمر نحو دقيقتين.`;
+      case "de":
+        return `Slack lässt eine App wie Infinitary nur über eine App herein, die in deinem Workspace erstellt wurde. Slacks Seite kommt ausgefüllt an, und es dauert etwa zwei Minuten.`;
+      case "es":
+        return `Slack solo deja entrar a una app como Infinitary a través de una app creada en tu espacio de trabajo. La página de Slack llega rellenada y tarda unos dos minutos.`;
+      case "fr":
+        return `Slack ne laisse entrer une app comme Infinitary que par une app créée dans votre espace de travail. La page de Slack arrive remplie, et cela prend environ deux minutes.`;
+      case "ja":
+        return `Slack は、ワークスペースで作られたアプリを通してのみ Infinitary のようなアプリを受け入れます。Slack のページは記入済みで開き、2 分ほどで終わります。`;
+      case "ko":
+        return `Slack은 워크스페이스에서 만든 앱을 통해서만 Infinitary 같은 앱을 받아들입니다. Slack 페이지가 채워진 채로 열리며, 2분 정도 걸립니다.`;
+      case "pt-BR":
+        return `O Slack só deixa entrar um app como o Infinitary por meio de um app criado no seu workspace. A página do Slack chega preenchida, e leva uns dois minutos.`;
+      case "ru":
+        return `Slack пускает приложение вроде Infinitary только через приложение, созданное в вашем рабочем пространстве. Страница Slack открывается заполненной, это займёт около двух минут.`;
+      case "vi":
+        return `Slack chỉ cho một ứng dụng như Infinitary vào qua một ứng dụng được tạo trong workspace của bạn. Trang của Slack mở ra đã điền sẵn, mất khoảng hai phút.`;
+      case "zh-Hans":
+        return `Slack 只通过在你的工作区中创建的应用接入 Infinitary 这样的应用。Slack 的页面会预先填好，大约需要两分钟。`;
+      case "zh-Hant":
+        return `Slack 只透過在你的工作區中建立的應用程式接入 Infinitary 這樣的應用程式。Slack 的頁面會預先填好，大約需要兩分鐘。`;
+      case "en-XA":
+        return `[Šļáçķ ļéţš áñ áþþ ļîķé Îñƒîñîţáŕý îñ öñļý ţĥŕöûĝĥ áñ áþþ ɱáðé îñ ýöûŕ ŵöŕķšþáçé. Šļáçķ'š þáĝé áŕŕîṽéš ƒîļļéð îñ, áñð îţ ţáķéš áƀöûţ ţŵö ɱîñûţéš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Slack lets an app like Infinitary in only through an app made in your workspace. Slack's page arrives filled in, and it takes about two minutes.‬`;
+    }
+    return `Slack lets an app like Infinitary in only through an app made in your workspace. Slack's page arrives filled in, and it takes about two minutes.`;
+  }
+  function integrationsSlackSetupName() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الاسم في Infinitary`;
+      case "de":
+        return `Name in Infinitary`;
+      case "es":
+        return `Nombre en Infinitary`;
+      case "fr":
+        return `Nom dans Infinitary`;
+      case "ja":
+        return `Infinitary での名前`;
+      case "ko":
+        return `Infinitary에서 쓸 이름`;
+      case "pt-BR":
+        return `Nome no Infinitary`;
+      case "ru":
+        return `Название в Infinitary`;
+      case "vi":
+        return `Tên trong Infinitary`;
+      case "zh-Hans":
+        return `在 Infinitary 中的名称`;
+      case "zh-Hant":
+        return `在 Infinitary 中的名稱`;
+      case "en-XA":
+        return `[Ñáɱé îñ Îñƒîñîţáŕý ~~~~~~]`;
+      case "ar-XB":
+        return `‮Name in Infinitary‬`;
+    }
+    return `Name in Infinitary`;
+  }
+  function integrationsSlackSetupOpenPage() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `فتح صفحة Slack`;
+      case "de":
+        return `Slacks Seite öffnen`;
+      case "es":
+        return `Abrir la página de Slack`;
+      case "fr":
+        return `Ouvrir la page de Slack`;
+      case "ja":
+        return `Slack のページを開く`;
+      case "ko":
+        return `Slack 페이지 열기`;
+      case "pt-BR":
+        return `Abrir a página do Slack`;
+      case "ru":
+        return `Открыть страницу Slack`;
+      case "vi":
+        return `Mở trang của Slack`;
+      case "zh-Hans":
+        return `打开 Slack 的页面`;
+      case "zh-Hant":
+        return `開啟 Slack 的頁面`;
+      case "en-XA":
+        return `[Öþéñ Šļáçķ'š þáĝé ~~~~~~]`;
+      case "ar-XB":
+        return `‮Open Slack's page‬`;
+    }
+    return `Open Slack's page`;
+  }
+  function integrationsSlackSetupStays() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يحفظ Infinitary الـ Client Secret في الأسرار على هذا الحاسوب. لا يراه نائب القبطان ولا الطاقم أبدًا.`;
+      case "de":
+        return `Infinitary bewahrt das Client Secret in Geheimnisse auf diesem Computer auf. Dein erster Offizier und deine Crew sehen es nie.`;
+      case "es":
+        return `Infinitary guarda el Client Secret en Secretos en esta computadora. Tu primer oficial y tu tripulación nunca lo ven.`;
+      case "fr":
+        return `Infinitary garde le Client Secret dans Secrets sur cet ordinateur. Votre second et votre équipage ne le voient jamais.`;
+      case "ja":
+        return `Infinitary は Client Secret をこのコンピュータのシークレットに保管します。一等航海士と乗組員がそれを見ることはありません。`;
+      case "ko":
+        return `Infinitary는 Client Secret을 이 컴퓨터의 비밀 정보에 보관합니다. 일등항해사와 선원들은 그것을 볼 수 없습니다.`;
+      case "pt-BR":
+        return `O Infinitary guarda o Client Secret em Segredos neste computador. Seu imediato e sua tripulação nunca o veem.`;
+      case "ru":
+        return `Infinitary хранит Client Secret в Секретах на этом компьютере. Ваш старпом и экипаж никогда его не видят.`;
+      case "vi":
+        return `Infinitary giữ Client Secret trong mục Bí mật trên máy tính này. Thuyền phó và thủy thủ đoàn của bạn không bao giờ thấy được.`;
+      case "zh-Hans":
+        return `Infinitary 把 Client Secret 保存在这台电脑的机密中。你的大副和船员永远看不到它。`;
+      case "zh-Hant":
+        return `Infinitary 把 Client Secret 保存在這台電腦的機密中。你的大副和船員永遠看不到它。`;
+      case "en-XA":
+        return `[Îñƒîñîţáŕý ķééþš ţĥé Çļîéñţ Šéçŕéţ îñ Šéçŕéţš öñ ţĥîš çöɱþûţéŕ. Ýöûŕ ƒîŕšţ ɱáţé áñð ýöûŕ çŕéŵ ñéṽéŕ šéé îţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Infinitary keeps the Client Secret in Secrets on this computer. Your first mate and your crew never see it.‬`;
+    }
+    return `Infinitary keeps the Client Secret in Secrets on this computer. Your first mate and your crew never see it.`;
+  }
+  function integrationsSlackSetupStepAdmin() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إذا كانت مساحة عملك تحتاج إلى موافقة مسؤول على التطبيقات الجديدة، فسيطلبها Slack منه. انتظر موافقته قبل أن تتصل.`;
+      case "de":
+        return `Wenn in deinem Workspace ein Admin neue Apps genehmigen muss, fragt Slack ihn. Warte auf die Genehmigung, bevor du verbindest.`;
+      case "es":
+        return `Si tu espacio de trabajo necesita que un administrador apruebe las apps nuevas, Slack se lo pide. Espera su aprobación antes de conectar.`;
+      case "fr":
+        return `Si votre espace de travail exige qu'un administrateur approuve les nouvelles apps, Slack le lui demande. Attendez son accord avant de vous connecter.`;
+      case "ja":
+        return `ワークスペースで新しいアプリに管理者の承認が必要な場合、Slack が管理者に依頼します。承認されてから接続してください。`;
+      case "ko":
+        return `워크스페이스에서 새 앱에 관리자 승인이 필요하면 Slack이 관리자에게 요청합니다. 승인을 받은 뒤 연결하세요.`;
+      case "pt-BR":
+        return `Se o seu workspace exige que um administrador aprove apps novos, o Slack pede a ele. Espere a aprovação antes de conectar.`;
+      case "ru":
+        return `Если в вашем рабочем пространстве новые приложения одобряет администратор, Slack спросит его. Дождитесь одобрения, прежде чем подключаться.`;
+      case "vi":
+        return `Nếu workspace của bạn cần quản trị viên duyệt ứng dụng mới, Slack sẽ hỏi họ. Hãy chờ họ duyệt rồi mới kết nối.`;
+      case "zh-Hans":
+        return `如果你的工作区要求管理员批准新应用，Slack 会请管理员批准。批准后再连接。`;
+      case "zh-Hant":
+        return `如果你的工作區要求管理員核准新應用程式，Slack 會請管理員核准。核准後再連線。`;
+      case "en-XA":
+        return `[Îƒ ýöûŕ ŵöŕķšþáçé ñééðš áñ áðɱîñ ţö áþþŕöṽé ñéŵ áþþš, Šļáçķ ášķš ţĥéɱ. Ŵáîţ ƒöŕ ţĥéîŕ áþþŕöṽáļ ƀéƒöŕé ýöû çöññéçţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮If your workspace needs an admin to approve new apps, Slack asks them. Wait for their approval before you connect.‬`;
+    }
+    return `If your workspace needs an admin to approve new apps, Slack asks them. Wait for their approval before you connect.`;
+  }
+  function integrationsSlackSetupStepConnect() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `اضغط اتصال، ثم سجّل الدخول إلى Slack في متصفحك واضغط Allow.`;
+      case "de":
+        return `Drücke Verbinden, melde dich dann im Browser bei Slack an und drücke Allow.`;
+      case "es":
+        return `Pulsa Conectar, luego inicia sesión en Slack en tu navegador y pulsa Allow.`;
+      case "fr":
+        return `Appuyez sur Connecter, puis connectez-vous à Slack dans votre navigateur et appuyez sur Allow.`;
+      case "ja":
+        return `接続を押し、ブラウザで Slack にサインインして Allow を押します。`;
+      case "ko":
+        return `연결을 누른 뒤 브라우저에서 Slack에 로그인하고 Allow를 누르세요.`;
+      case "pt-BR":
+        return `Pressione Conectar, depois entre no Slack no navegador e pressione Allow.`;
+      case "ru":
+        return `Нажмите «Подключить», затем войдите в Slack в браузере и нажмите Allow.`;
+      case "vi":
+        return `Nhấn Kết nối, rồi đăng nhập Slack trong trình duyệt và nhấn Allow.`;
+      case "zh-Hans":
+        return `按下连接，然后在浏览器中登录 Slack 并按 Allow。`;
+      case "zh-Hant":
+        return `按下連線，然後在瀏覽器中登入 Slack 並按 Allow。`;
+      case "en-XA":
+        return `[Þŕéšš Çöññéçţ, ţĥéñ šîĝñ îñ ţö Šļáçķ îñ ýöûŕ ƀŕöŵšéŕ áñð þŕéšš Åļļöŵ. ~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Press Connect, then sign in to Slack in your browser and press Allow.‬`;
+    }
+    return `Press Connect, then sign in to Slack in your browser and press Allow.`;
+  }
+  function integrationsSlackSetupStepCopy() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `في صفحة Basic Information للتطبيق، انسخ الـ Client ID والـ Client Secret هنا.`;
+      case "de":
+        return `Kopiere auf der Seite Basic Information der App ihre Client ID und ihr Client Secret hierher.`;
+      case "es":
+        return `En la página Basic Information de la app, copia aquí su Client ID y su Client Secret.`;
+      case "fr":
+        return `Sur la page Basic Information de l'app, copiez ici son Client ID et son Client Secret.`;
+      case "ja":
+        return `アプリの Basic Information ページで、Client ID と Client Secret をここにコピーします。`;
+      case "ko":
+        return `앱의 Basic Information 페이지에서 Client ID와 Client Secret을 여기에 복사하세요.`;
+      case "pt-BR":
+        return `Na página Basic Information do app, copie aqui o Client ID e o Client Secret dele.`;
+      case "ru":
+        return `На странице приложения Basic Information скопируйте сюда его Client ID и Client Secret.`;
+      case "vi":
+        return `Trên trang Basic Information của ứng dụng, sao chép Client ID và Client Secret của nó vào đây.`;
+      case "zh-Hans":
+        return `在应用的 Basic Information 页面，把它的 Client ID 和 Client Secret 复制到这里。`;
+      case "zh-Hant":
+        return `在應用程式的 Basic Information 頁面，把它的 Client ID 和 Client Secret 複製到這裡。`;
+      case "en-XA":
+        return `[Öñ ţĥé áþþ'š Ɓášîç Îñƒöŕɱáţîöñ þáĝé, çöþý îţš Çļîéñţ ÎÐ áñð Çļîéñţ Šéçŕéţ ĥéŕé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮On the app's Basic Information page, copy its Client ID and Client Secret here.‬`;
+    }
+    return `On the app's Basic Information page, copy its Client ID and Client Secret here.`;
+  }
+  function integrationsSlackSetupStepPage() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `اضغط فتح صفحة Slack، واختر مساحة عملك، ثم اضغط Create. اترك ما ملأه Infinitary كما هو.`;
+      case "de":
+        return `Drücke Slacks Seite öffnen, wähle deinen Workspace und drücke Create. Lass, was Infinitary ausgefüllt hat, wie es ist.`;
+      case "es":
+        return `Pulsa Abrir la página de Slack, elige tu espacio de trabajo y pulsa Create. Deja como está lo que Infinitary rellenó.`;
+      case "fr":
+        return `Appuyez sur Ouvrir la page de Slack, choisissez votre espace de travail et appuyez sur Create. Laissez tel quel ce qu'Infinitary a rempli.`;
+      case "ja":
+        return `Slack のページを開くを押し、ワークスペースを選んで Create を押します。Infinitary が記入した内容はそのままにします。`;
+      case "ko":
+        return `Slack 페이지 열기를 누르고 워크스페이스를 고른 뒤 Create를 누르세요. Infinitary가 채운 내용은 그대로 두세요.`;
+      case "pt-BR":
+        return `Pressione Abrir a página do Slack, escolha seu workspace e pressione Create. Deixe como está o que o Infinitary preencheu.`;
+      case "ru":
+        return `Нажмите «Открыть страницу Slack», выберите рабочее пространство и нажмите Create. Оставьте заполненное Infinitary как есть.`;
+      case "vi":
+        return `Nhấn Mở trang của Slack, chọn workspace của bạn rồi nhấn Create. Giữ nguyên những gì Infinitary đã điền.`;
+      case "zh-Hans":
+        return `按下打开 Slack 的页面，选择你的工作区，然后按 Create。Infinitary 填好的内容保持不变。`;
+      case "zh-Hant":
+        return `按下開啟 Slack 的頁面，選擇你的工作區，然後按 Create。Infinitary 填好的內容保持不變。`;
+      case "en-XA":
+        return `[Þŕéšš Öþéñ Šļáçķ'š þáĝé, çĥööšé ýöûŕ ŵöŕķšþáçé áñð þŕéšš Çŕéáţé. Ļéáṽé ŵĥáţ Îñƒîñîţáŕý ƒîļļéð îñ áš îţ îš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Press Open Slack's page, choose your workspace and press Create. Leave what Infinitary filled in as it is.‬`;
+    }
+    return `Press Open Slack's page, choose your workspace and press Create. Leave what Infinitary filled in as it is.`;
+  }
+  function integrationsSlackSetupTitle() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ربط Slack عبر تطبيق فريقك الخاص`;
+      case "de":
+        return `Slack über die eigene App deines Teams verbinden`;
+      case "es":
+        return `Conectar Slack con la app propia de tu equipo`;
+      case "fr":
+        return `Connecter Slack par l'app de votre équipe`;
+      case "ja":
+        return `チーム自身のアプリで Slack を接続`;
+      case "ko":
+        return `팀의 자체 앱으로 Slack 연결`;
+      case "pt-BR":
+        return `Conectar o Slack pelo app da sua equipe`;
+      case "ru":
+        return `Подключить Slack через приложение вашей команды`;
+      case "vi":
+        return `Kết nối Slack qua ứng dụng riêng của nhóm bạn`;
+      case "zh-Hans":
+        return `通过团队自己的应用连接 Slack`;
+      case "zh-Hant":
+        return `透過團隊自己的應用程式連線 Slack`;
+      case "en-XA":
+        return `[Çöññéçţ Šļáçķ ţĥŕöûĝĥ ýöûŕ ţéáɱ'š öŵñ áþþ ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Connect Slack through your team's own app‬`;
+    }
+    return `Connect Slack through your team's own app`;
+  }
   function keptCap() {
     switch (currentLanguage()) {
       case "ar":
@@ -191440,6 +191937,22 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     integrationsSignInPageSignedIn,
     integrationsSignInTimedOut,
     integrationsSignInWaiting,
+    integrationsSlackMcpOff,
+    integrationsSlackOfferBody,
+    integrationsSlackOfferOpen,
+    integrationsSlackSetupClientId,
+    integrationsSlackSetupClientSecret,
+    integrationsSlackSetupConnect,
+    integrationsSlackSetupConnecting,
+    integrationsSlackSetupLead,
+    integrationsSlackSetupName,
+    integrationsSlackSetupOpenPage,
+    integrationsSlackSetupStays,
+    integrationsSlackSetupStepAdmin,
+    integrationsSlackSetupStepConnect,
+    integrationsSlackSetupStepCopy,
+    integrationsSlackSetupStepPage,
+    integrationsSlackSetupTitle,
     keptCap,
     keptChecks,
     keptChecksFailed,
@@ -196867,6 +197380,22 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "integrationsSignInPageSignedIn": ["name"],
     "integrationsSignInTimedOut": ["name"],
     "integrationsSignInWaiting": ["name"],
+    "integrationsSlackMcpOff": [],
+    "integrationsSlackOfferBody": ["name"],
+    "integrationsSlackOfferOpen": [],
+    "integrationsSlackSetupClientId": [],
+    "integrationsSlackSetupClientSecret": [],
+    "integrationsSlackSetupConnect": [],
+    "integrationsSlackSetupConnecting": [],
+    "integrationsSlackSetupLead": [],
+    "integrationsSlackSetupName": [],
+    "integrationsSlackSetupOpenPage": [],
+    "integrationsSlackSetupStays": [],
+    "integrationsSlackSetupStepAdmin": [],
+    "integrationsSlackSetupStepConnect": [],
+    "integrationsSlackSetupStepCopy": [],
+    "integrationsSlackSetupStepPage": [],
+    "integrationsSlackSetupTitle": [],
     "keptCap": [],
     "keptChecks": [],
     "keptChecksFailed": [],

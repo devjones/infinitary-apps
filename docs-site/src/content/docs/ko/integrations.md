@@ -14,6 +14,8 @@ source:
     "f9ae5a5fa215678d"
   "#a-server-that-asks-you-to-sign-in":
     "1a7eba7bde140bc3"
+  "#slack":
+    "55d4e0fab1814ffe"
   "#a-server-that-needs-an-app-of-your-own":
     "6c3a81ca5eb21447"
   "#what-each-action-may-do-without-asking-you":
@@ -214,6 +216,25 @@ Infinitary는 이 로그인을 [비밀 정보](/ko/secrets/)에 보관하고 스
 서비스가 로그인을 끝내면 줄에 **다시 로그인해야 함**이라고 표시되고, 줄과 그 메뉴에 **다시 로그인**이 있어요.
 다시 로그인해도 각 동작의 스위치는 그대로이고, 모든 동작은 **묻기**로 돌아가요.
 서버를 제거하면 그 로그인을 잊고, 서비스가 허용하는 경우에는 서비스 쪽에서도 로그인을 끝내요.
+
+#### Slack {#slack}
+
+**MCP 서버** 옆의 **Slack**은 팀이 자체 워크스페이스에서 만드는 앱을 통해 Slack을 연결합니다. Slack은 다른 방법으로는 Infinitary 같은 앱을 받아들이지 않기 때문입니다.
+
+1. **Slack**을 누르면 **팀의 자체 앱으로 Slack 연결**이 열립니다.
+2. **Slack 페이지 열기**를 누르고 워크스페이스를 고른 뒤 **Create**를 누릅니다.
+   Infinitary가 앱의 이름, 할 수 있는 일, 돌아올 주소 `http://localhost:47613/callback`을 채웁니다.
+3. 워크스페이스에서 새 앱에 관리자 승인이 필요하면 승인을 기다립니다.
+4. 앱의 **Basic Information** 페이지에서 **Client ID**와 **Client Secret**을 설정에 복사합니다.
+5. **연결**을 누르고 브라우저에서 Slack에 로그인한 뒤 **Allow**를 누릅니다.
+
+Infinitary는 Client Secret을 [비밀 정보](/ko/secrets/)에 보관하며, 일등항해사와 선원들은 그것을 볼 수 없습니다.
+Slack 작업은 Slack에서 사용자 본인으로 실행됩니다.
+검색과 읽기는 읽기, 메시지 보내기와 예약은 보내기, 반응이나 캔버스 같은 나머지는 변경입니다.
+메시지에 대한 **이 작업에 허용**과 **여기서 항상 허용**은 대화 하나에만 적용되므로, 다른 대화로 보내는 메시지는 다시 물어봅니다.
+Slack이 Infinitary에 속도를 늦추라고 하면, 그 작업은 Slack이 말한 만큼 기다린 뒤 다시 실행됩니다.
+두 번째 워크스페이스를 연결하려면 **Slack**을 다시 누르고 그 행에 다른 이름을 붙입니다.
+일등항해사도 카드로 Slack을 제안할 수 있습니다. 카드의 **연동 열기**가 이 설정을 열며, **연결**을 누를 때까지 아무것도 시작되지 않습니다.
 
 #### 직접 만든 앱이 필요한 서버 {#a-server-that-needs-an-app-of-your-own}
 

@@ -29,6 +29,7 @@ import {
   NOTICE_ACCEPTED,
 } from "@shared/integrations";
 import type { KeptOutsideData } from "@shared/savedOutsideData";
+import { SLACK_NAME } from "@shared/slack";
 import { type FormEvent, Fragment, useCallback, useEffect, useId, useRef, useState } from "react";
 import { useCopyCode } from "../accounts/CopyCode";
 import { useShellStore } from "../app/store";
@@ -65,6 +66,7 @@ import { McpAddForm, type McpFormWait, McpSignInWait, takeMcpFormAttempt } from 
 import { McpCommandEditor } from "./McpCommandEditor";
 import { OutsideDataRow } from "./OutsideDataRow";
 import { PrivateSitesSection } from "./PrivateSitesSection";
+import { SlackSetup } from "./SlackSetup";
 import {
   LABEL_GAP,
   ROW_GAP,
@@ -136,6 +138,8 @@ export function IntegrationsTab() {
     null,
   );
   const mcpForm = useRef(0);
+  /** Slack's setup takes the MCP form's place, with the name a card asked for (docs/integrations.md, "Slack"). */
+  const [slackSetup, setSlackSetup] = useState<{ name?: string } | null>(null);
   /**
    * Where an MCP server's sign-in waits for the browser: the form that
    * connected, by its key and the server's name, or the row signing in
@@ -360,8 +364,17 @@ export function IntegrationsTab() {
       void window.infinitary.integrations.cancelSignIn({ attempt }).then(setView, () => undefined);
     mcpForm.current++;
     setMcpPreset(preset);
+    setSlackSetup(null);
     setAdding(true);
   }, []);
+  // Slack's setup opens in the form's place, with the form's own wait.
+  const openSlackSetup = useCallback(
+    (asked: { name?: string }) => {
+      openMcpForm(null);
+      setSlackSetup(asked);
+    },
+    [openMcpForm],
+  );
   // A signed-out MCP server signs in again in the browser; its row waits meanwhile.
   const mcpSignInAgain = (id: string) => {
     setError(null);
@@ -395,6 +408,26 @@ export function IntegrationsTab() {
       ? mcpSignInWait
       : null;
 
+  const formSigningIn = (attempt: Omit<McpFormWait, "form"> | null) =>
+    setMcpWait((current) =>
+      attempt !== null
+        ? { form: mcpFormKey, ...attempt }
+        : typeof current === "object" && current?.form === mcpFormKey
+          ? null
+          : current,
+    );
+  const formAdded = (id: string) => {
+    // A replaced form's late addition leaves the form that replaced it open.
+    if (mcpForm.current !== mcpFormKey) return;
+    setAdding(false);
+    setEditing(null);
+    setOpen(id);
+  };
+  const formCancel = () => {
+    setAdding(false);
+    addChip.current?.focus();
+  };
+
   // A card's MCP server (`settingsItem` "mcp?name=…&runs=…") opens the form
   // filled in; connecting stays the captain's press.
   const mcpArrival = useShellStore((s) =>
@@ -411,6 +444,18 @@ export function IntegrationsTab() {
       go: false,
     });
   }, [mcpArrival, loaded, openMcpForm]);
+  // A card's Slack (`settingsItem` "slack?name=…") opens Slack's setup; nothing starts before Connect.
+  const slackArrival = useShellStore((s) =>
+    s.settingsItem?.section === "integrations" && /^slack(\?|$)/.test(s.settingsItem.item)
+      ? s.settingsItem.item
+      : null,
+  );
+  useEffect(() => {
+    if (!slackArrival || !loaded) return;
+    useShellStore.getState().clearSettingsItem();
+    const name = new URLSearchParams(slackArrival.slice("slack".length)).get("name");
+    openSlackSetup(name ? { name } : {});
+  }, [slackArrival, loaded, openSlackSetup]);
 
   // A card's "Sign in to GitHub" lands here with the sign-in to start, so
   // the code is on screen when the tab opens; a card's Google sign-in opens
@@ -781,35 +826,44 @@ export function IntegrationsTab() {
                     <span>{pick.name}</span>
                   </button>
                 ))}
+              {/* Slack signs in only with the team's own app; a second workspace adds another row. */}
+              {view.addable.some((entry) => entry.kind === "mcp") &&
+                (!isView(thisMac) || thisMac.mcpOwnApps === true) && (
+                  <button
+                    type="button"
+                    className="fm-connect-chip"
+                    data-integration-slack=""
+                    aria-label={m.integrationsMcpAdd({ name: SLACK_NAME })}
+                    aria-expanded={adding && slackSetup !== null}
+                    onClick={() => openSlackSetup({})}
+                  >
+                    {plusIcon}
+                    <span>{SLACK_NAME}</span>
+                  </button>
+                )}
               {hostSignIn.chips}
             </div>
-            {adding && (
+            {adding && slackSetup && (
+              <SlackSetup
+                key={mcpForm.current}
+                name={slackSetup.name}
+                attempts={!isView(thisMac) || thisMac.signInAttempts === true}
+                waiting={formWait}
+                onSigningIn={formSigningIn}
+                onAdded={formAdded}
+                onCancel={formCancel}
+              />
+            )}
+            {adding && !slackSetup && (
               <McpAddForm
                 key={mcpForm.current}
                 preset={mcpPreset}
                 attempts={!isView(thisMac) || thisMac.signInAttempts === true}
                 ownApps={!isView(thisMac) || thisMac.mcpOwnApps === true}
                 waiting={formWait}
-                onSigningIn={(attempt) =>
-                  setMcpWait((current) =>
-                    attempt !== null
-                      ? { form: mcpFormKey, ...attempt }
-                      : typeof current === "object" && current?.form === mcpFormKey
-                        ? null
-                        : current,
-                  )
-                }
-                onAdded={(id) => {
-                  // A replaced form's late addition leaves the form that replaced it open.
-                  if (mcpForm.current !== mcpFormKey) return;
-                  setAdding(false);
-                  setEditing(null);
-                  setOpen(id);
-                }}
-                onCancel={() => {
-                  setAdding(false);
-                  addChip.current?.focus();
-                }}
+                onSigningIn={formSigningIn}
+                onAdded={formAdded}
+                onCancel={formCancel}
               />
             )}
             {hostSignIn.foot}

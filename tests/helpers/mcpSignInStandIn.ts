@@ -49,8 +49,11 @@ type Code = {
   scope?: string;
 };
 
-export type SignInStandIn = {
-  notes: NotesHttpServer;
+/** The MCP server behind a sign-in: its address and how it closes. */
+export type SignedInServer = { url: string; close: () => Promise<void> };
+
+export type SignInStandIn<Server extends SignedInServer = NotesHttpServer> = {
+  notes: Server;
   /** The server's address, as a person adds it. */
   url: string;
   /** The sign-in's own address, another than the server's. */
@@ -99,10 +102,22 @@ function json(reply: ServerResponse, status: number, body: unknown) {
   reply.end(JSON.stringify(body));
 }
 
-export async function serveSignInNotes(
+export function serveSignInNotes(
   era: StandInEra,
   options: SignInStandInOptions = {},
 ): Promise<SignInStandIn> {
+  return serveSignIn((guard) => serveNotesHttp(era, undefined, guard), options);
+}
+
+/**
+ * The sign-in in front of any MCP server `serve` starts: `guard` answers
+ * the sign-in's documents and every request without a key it issued, and
+ * the server answers the rest (`slackStandIn.ts` serves Slack's tools).
+ */
+export async function serveSignIn<Server extends SignedInServer>(
+  serve: (guard: (request: IncomingMessage, reply: ServerResponse) => boolean) => Promise<Server>,
+  options: SignInStandInOptions = {},
+): Promise<SignInStandIn<Server>> {
   const clients = new Map<string, Client>();
   if (options.ownApp)
     clients.set(options.ownApp.id, {
@@ -281,7 +296,7 @@ export async function serveSignInNotes(
   await new Promise<void>((resolve) => signIn.listen(0, "127.0.0.1", resolve));
   issuer = `http://127.0.0.1:${(signIn.address() as AddressInfo).port}`;
 
-  const notes = await serveNotesHttp(era, undefined, (request, reply) => {
+  const notes = await serve((request, reply) => {
     const url = new URL(request.url ?? "/", notesOrigin);
     if (url.pathname === "/.well-known/oauth-protected-resource/mcp") {
       json(reply, 200, {
@@ -302,7 +317,7 @@ export async function serveSignInNotes(
   });
   notesOrigin = new URL(notes.url).origin;
 
-  const standIn: SignInStandIn = {
+  const standIn: SignInStandIn<Server> = {
     notes,
     url: notes.url,
     issuer,

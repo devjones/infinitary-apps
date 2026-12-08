@@ -14,6 +14,8 @@ source:
     "f9ae5a5fa215678d"
   "#a-server-that-asks-you-to-sign-in":
     "1a7eba7bde140bc3"
+  "#slack":
+    "55d4e0fab1814ffe"
   "#a-server-that-needs-an-app-of-your-own":
     "6c3a81ca5eb21447"
   "#what-each-action-may-do-without-asking-you":
@@ -214,6 +216,25 @@ Infinitary 把这个登录保存在[机密](/zh-hans/secrets/)中，并自行为
 当服务结束这个登录时，这一行会显示“**需要重新登录**”，行上和它的菜单中都有“**重新登录**”。
 重新登录会保留每个操作的开关状态，并把每个操作都恢复为“**询问你**”。
 移除服务器会忘记这个登录，并在服务允许的情况下在服务那边结束它。
+
+#### Slack {#slack}
+
+**MCP 服务器** 旁边的 **Slack** 通过你的团队在自己的工作区中创建的应用连接 Slack，因为 Slack 不让 Infinitary 这样的应用以其他方式接入。
+
+1. 按下 **Slack**，打开 **通过团队自己的应用连接 Slack**。
+2. 按下 **打开 Slack 的页面**，选择你的工作区，然后按 **Create**。
+   Infinitary 会填好应用：它的名称、它能做什么，以及返回地址 `http://localhost:47613/callback`。
+3. 如果你的工作区要求管理员批准新应用，请等待批准。
+4. 在应用的 **Basic Information** 页面，把它的 **Client ID** 和 **Client Secret** 复制到设置中。
+5. 按下 **连接**，在浏览器中登录 Slack，然后按 **Allow**。
+
+Infinitary 把 Client Secret 保存在[机密](/zh-hans/secrets/)中，你的大副和船员永远看不到它。
+Slack 的操作在 Slack 中以你的身份进行。
+搜索和读取属于读取，发送和定时发送消息属于发送，其余的，例如表情回应或画布，属于更改。
+对消息选择 **在此任务中允许** 和 **在这里始终允许** 只涵盖一个会话，所以发往其他会话的消息仍会询问你。
+当 Slack 要求 Infinitary 放慢速度时，该操作会按 Slack 说的时间等待，然后才再次运行。
+要连接第二个工作区，再按一次 **Slack**，并给它的那一行另起一个名称。
+你的大副也可以在卡片上向你提供 Slack：卡片上的 **打开集成** 会打开这个设置，你按下 **连接** 之前什么都不会开始。
 
 #### 需要你自己的应用的服务器 {#a-server-that-needs-an-app-of-your-own}
 

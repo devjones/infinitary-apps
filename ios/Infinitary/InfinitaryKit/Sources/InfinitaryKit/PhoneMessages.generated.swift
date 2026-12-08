@@ -2059,6 +2059,22 @@ public enum PhoneMessages {
     public static func `integrationsSignInPageSignedIn`(`name`: String) -> String { PhoneWords.format("integrationsSignInPageSignedIn", [`name`]) }
     public static func `integrationsSignInTimedOut`(`name`: String) -> String { PhoneWords.format("integrationsSignInTimedOut", [`name`]) }
     public static func `integrationsSignInWaiting`(`name`: String) -> String { PhoneWords.format("integrationsSignInWaiting", [`name`]) }
+    public static func `integrationsSlackMcpOff`() -> String { PhoneWords.format("integrationsSlackMcpOff", []) }
+    public static func `integrationsSlackOfferBody`(`name`: String) -> String { PhoneWords.format("integrationsSlackOfferBody", [`name`]) }
+    public static func `integrationsSlackOfferOpen`() -> String { PhoneWords.format("integrationsSlackOfferOpen", []) }
+    public static func `integrationsSlackSetupClientId`() -> String { PhoneWords.format("integrationsSlackSetupClientId", []) }
+    public static func `integrationsSlackSetupClientSecret`() -> String { PhoneWords.format("integrationsSlackSetupClientSecret", []) }
+    public static func `integrationsSlackSetupConnect`() -> String { PhoneWords.format("integrationsSlackSetupConnect", []) }
+    public static func `integrationsSlackSetupConnecting`() -> String { PhoneWords.format("integrationsSlackSetupConnecting", []) }
+    public static func `integrationsSlackSetupLead`() -> String { PhoneWords.format("integrationsSlackSetupLead", []) }
+    public static func `integrationsSlackSetupName`() -> String { PhoneWords.format("integrationsSlackSetupName", []) }
+    public static func `integrationsSlackSetupOpenPage`() -> String { PhoneWords.format("integrationsSlackSetupOpenPage", []) }
+    public static func `integrationsSlackSetupStays`() -> String { PhoneWords.format("integrationsSlackSetupStays", []) }
+    public static func `integrationsSlackSetupStepAdmin`() -> String { PhoneWords.format("integrationsSlackSetupStepAdmin", []) }
+    public static func `integrationsSlackSetupStepConnect`() -> String { PhoneWords.format("integrationsSlackSetupStepConnect", []) }
+    public static func `integrationsSlackSetupStepCopy`() -> String { PhoneWords.format("integrationsSlackSetupStepCopy", []) }
+    public static func `integrationsSlackSetupStepPage`() -> String { PhoneWords.format("integrationsSlackSetupStepPage", []) }
+    public static func `integrationsSlackSetupTitle`() -> String { PhoneWords.format("integrationsSlackSetupTitle", []) }
     public static func `keptCap`() -> String { PhoneWords.format("keptCap", []) }
     public static func `keptChecks`() -> String { PhoneWords.format("keptChecks", []) }
     public static func `keptChecksFailed`() -> String { PhoneWords.format("keptChecksFailed", []) }
@@ -8760,6 +8776,22 @@ extension PhoneWords {
         "integrationsSignInPageSignedIn": ["name"],
         "integrationsSignInTimedOut": ["name"],
         "integrationsSignInWaiting": ["name"],
+        "integrationsSlackMcpOff": [],
+        "integrationsSlackOfferBody": ["name"],
+        "integrationsSlackOfferOpen": [],
+        "integrationsSlackSetupClientId": [],
+        "integrationsSlackSetupClientSecret": [],
+        "integrationsSlackSetupConnect": [],
+        "integrationsSlackSetupConnecting": [],
+        "integrationsSlackSetupLead": [],
+        "integrationsSlackSetupName": [],
+        "integrationsSlackSetupOpenPage": [],
+        "integrationsSlackSetupStays": [],
+        "integrationsSlackSetupStepAdmin": [],
+        "integrationsSlackSetupStepConnect": [],
+        "integrationsSlackSetupStepCopy": [],
+        "integrationsSlackSetupStepPage": [],
+        "integrationsSlackSetupTitle": [],
         "keptCap": [],
         "keptChecks": [],
         "keptChecksFailed": [],

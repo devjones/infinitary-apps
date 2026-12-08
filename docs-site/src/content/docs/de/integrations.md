@@ -14,6 +14,8 @@ source:
     "f9ae5a5fa215678d"
   "#a-server-that-asks-you-to-sign-in":
     "1a7eba7bde140bc3"
+  "#slack":
+    "55d4e0fab1814ffe"
   "#a-server-that-needs-an-app-of-your-own":
     "6c3a81ca5eb21447"
   "#what-each-action-may-do-without-asking-you":
@@ -214,6 +216,25 @@ Infinitary bewahrt die Anmeldung in [Geheimnisse](/de/secrets/) auf und erneuert
 Wenn der Dienst sie beendet, sagt die Zeile **muss neu angemeldet werden**, mit **Erneut anmelden** in der Zeile und in ihrem Menü.
 Beim erneuten Anmelden bleibt der Schalter jeder Aktion, wie er ist, und jede Aktion steht wieder auf **Fragt dich**.
 Wenn du den Server entfernst, vergisst Infinitary die Anmeldung und beendet sie beim Dienst, sofern der Dienst das zulässt.
+
+#### Slack {#slack}
+
+**Slack** neben **MCP-Server** verbindet Slack über eine App, die dein Team in seinem eigenen Workspace erstellt, denn anders lässt Slack eine App wie Infinitary nicht herein.
+
+1. Drück **Slack**; es öffnet sich **Slack über die eigene App deines Teams verbinden**.
+2. Drück **Slacks Seite öffnen**, wähle deinen Workspace und drück **Create**.
+   Infinitary füllt die App aus: ihren Namen, was sie tun darf, und die Rücksprungadresse `http://localhost:47613/callback`.
+3. Wenn in deinem Workspace ein Admin neue Apps genehmigen muss, warte auf die Genehmigung.
+4. Kopiere auf der Seite **Basic Information** der App ihre **Client ID** und ihr **Client Secret** in die Einrichtung.
+5. Drück **Verbinden**, melde dich im Browser bei Slack an und drück **Allow**.
+
+Infinitary bewahrt das Client Secret in [Geheimnisse](/de/secrets/) auf, und dein erster Offizier und deine Crew sehen es nie.
+Die Aktionen von Slack handeln in Slack als du.
+Suchen und Lesen liest, eine Nachricht senden und planen sendet, und alles andere, etwa eine Reaktion oder ein Canvas, ändert.
+**Für diese Aufgabe erlauben** und **Hier immer erlauben** für eine Nachricht gelten für eine Unterhaltung, eine Nachricht an eine andere Unterhaltung fragt dich also wieder.
+Wenn Slack Infinitary bittet, langsamer zu machen, wartet diese Aktion so lange, wie Slack sagt, bevor sie wieder läuft.
+Für einen zweiten Workspace drück **Slack** noch einmal und gib seiner Zeile einen anderen Namen.
+Dein erster Offizier kann dir Slack auch auf einer Karte anbieten: ihr **Integrationen öffnen** öffnet diese Einrichtung, und nichts beginnt, bevor du **Verbinden** drückst.
 
 #### Ein Server, der eine eigene App braucht {#a-server-that-needs-an-app-of-your-own}
 

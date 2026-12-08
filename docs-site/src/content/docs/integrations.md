@@ -186,6 +186,25 @@ When the service ends it, the row says **needs a sign-in again**, with **Sign in
 Signing in again keeps each action's switch, and sets every action back to **Asks you**.
 Removing the server forgets the sign-in, and ends it at the service where the service allows that.
 
+#### Slack
+
+**Slack**, beside **MCP server**, connects Slack through an app your team makes in its own workspace, since Slack lets an app like Infinitary in no other way.
+
+1. Press **Slack**, which opens **Connect Slack through your team's own app**.
+2. Press **Open Slack's page**, choose your workspace and press **Create**.
+   Infinitary fills the app in: its name, what it may do, and the return address `http://localhost:47613/callback`.
+3. If your workspace needs an admin to approve new apps, wait for their approval.
+4. On the app's **Basic Information** page, copy its **Client ID** and **Client Secret** into the setup.
+5. Press **Connect**, sign in to Slack in your browser and press **Allow**.
+
+Infinitary keeps the Client Secret in [Secrets](/secrets/), and your first mate and your crew never see it.
+Slack's actions act in Slack as you.
+Searching and reading read, sending and scheduling a message send, and everything else, such as a reaction or a canvas, changes.
+**Allow for this task** and **Always allow here** on a message cover one conversation, so a message to another conversation still asks you.
+When Slack asks Infinitary to slow down, that action waits as long as Slack says before it runs again.
+To connect a second workspace, press **Slack** again and give its row another name.
+Your first mate can offer Slack on a card too: its **Open Integrations** opens this setup, and nothing starts until you press **Connect**.
+
 #### A server that needs an app of your own
 
 Some services, such as Slack, Asana, HubSpot and GitHub, do not let Infinitary register itself to sign in.

@@ -22,6 +22,7 @@ import {
   MCP_OWN_APP_PORT,
   mcpOwnAppReturn,
 } from "@shared/integrations";
+import { isSlackAddress } from "@shared/slack";
 import { cutText, cutTextEnd } from "@shared/textCut";
 import { z } from "zod";
 import { type HttpCredential, httpSecretBroker } from "../../../secrets/httpBroker";
@@ -59,6 +60,7 @@ import {
   SIGN_IN_REQUEST_MS,
   signInToServer,
 } from "./signIn";
+import { SLACK_ABOUT, slackChannelScope, slackEffect, slackRateWaits, slackScoped } from "./slack";
 import {
   type McpSavedResource,
   type McpSavedServer,
@@ -138,6 +140,12 @@ export type McpIntegrationOptions = {
    * localhost or 127.0.0.1 with a port from 1024 to 65535. Absent is off.
    */
   restrictLoopback?: () => boolean;
+  /**
+   * Where a server saved at Slack's address is reached instead: a stand-in
+   * Slack an unpackaged run names (`INFINITARY_SLACK_URL`). A packaged run
+   * names none and reaches Slack.
+   */
+  slackReach?: string;
 };
 
 export const MCP_RESOURCE_EVENT = "resource_changed";
@@ -188,6 +196,8 @@ type Link = {
   /** The end of what the program wrote to stderr, for the words when it fails to start. */
   stderr: string;
   closed: boolean;
+  /** It reaches Slack's MCP server, whose refusals have words of their own. */
+  slack?: true;
 };
 
 /** A server could not be reached or started; the message says why in the person's words. */
@@ -246,6 +256,10 @@ export function mcpIntegration(
   const exchanging = new Map<string, { signIn: McpSavedSignIn; token: string }>();
   /** The network class each sign-in address the broker sends to was reached under. */
   const brokerNetworks = new Map<string, NonNullable<McpSavedServer["network"]>>();
+  const slackWaits = slackRateWaits(now);
+  /** The address a saved line's address is reached at: Slack's stand-in in a run that names one. */
+  const reachOf = (address: string): string =>
+    options.slackReach && isSlackAddress(address) ? options.slackReach : address;
 
   const save = (next: McpSavedServer[]) => {
     store.write(next);
@@ -316,8 +330,10 @@ export function mcpIntegration(
   ): Transport => {
     const runs = parseRuns(server.runs);
     if (runs.kind === "address") {
-      const destination = holdMcpDestination(runs.url, server.network ?? "public", restrict());
-      const guarded = guardedMcpFetch(destination, options.resolve);
+      const destination = holdMcpDestination(reachOf(runs.url), server.network ?? "public", restrict());
+      const reached = guardedMcpFetch(destination, options.resolve);
+      if (isSlackAddress(runs.url)) link.slack = true;
+      const guarded = link.slack ? slackWaits.watch(server.id, reached) : reached;
       // Listening for a sign-in's ask sends no key: it is what a server says
       // before anyone has signed in.
       if (heard) {
@@ -1126,6 +1142,15 @@ export function mcpIntegration(
     return moving;
   };
 
+  const slackServer = (server: Pick<McpSavedServer, "runs">): boolean => {
+    try {
+      const runs = parseRuns(server.runs);
+      return runs.kind === "address" && isSlackAddress(runs.url);
+    } catch {
+      return false;
+    }
+  };
+
   const connectionOf = (server: McpSavedServer): IntegrationConnection => ({
     id: server.id,
     account: null,
@@ -1134,7 +1159,8 @@ export function mcpIntegration(
     name: server.name,
     runs: server.runs,
     ...(!isAddress(server.runs) ? { canEditRuns: true as const } : {}),
-    actions: actionsOf(server),
+    actions: actionsOf(server, slackServer(server)),
+    ...(slackServer(server) ? { about: SLACK_ABOUT } : {}),
     ...(server.subscribe && server.resources.length > 0 ? { events: [eventOf()] } : {}),
     ...(signIns.some((entry) => entry.id === server.id) ? { signIn: true as const } : {}),
     ...(isAddress(server.runs) ? { fence: MCP_DATA_FENCE } : {}),
@@ -1168,8 +1194,8 @@ export function mcpIntegration(
             "Runs names a key kept in Secrets: write the key itself, and Infinitary keeps it in Secrets for this server.",
           );
         if (parsed.kind === "address") {
-          network = (await readMcpDestination(parsed.url, options.resolve, restrict())).mode;
-          address = parsed.url;
+          address = reachOf(parsed.url);
+          network = (await readMcpDestination(address, options.resolve, restrict())).mode;
         }
       } catch (error) {
         throw new McpConnectError(wordsOf(error));
@@ -1321,7 +1347,8 @@ export function mcpIntegration(
       const server = serverOf(id);
       if (!isAddress(server.runs))
         throw new McpConnectError(`${server.name} runs on this computer and has no sign-in.`);
-      const { url } = parseRuns(server.runs) as Extract<McpRuns, { kind: "address" }>;
+      const { url: saved } = parseRuns(server.runs) as Extract<McpRuns, { kind: "address" }>;
+      const url = reachOf(saved);
       const network = server.network ?? "public";
       await stop(id);
       const earlier = signIns.find((entry) => entry.id === id);
@@ -1410,6 +1437,9 @@ export function mcpIntegration(
       }
       const tool = server.tools.find((entry) => entry.action === action);
       if (!tool) return { text: `${server.name} has no action ${action}.`, refused: "invalid" };
+      const slack = slackServer(server);
+      const waiting = slack ? slackWaits.refusal(id, tool.tool) : undefined;
+      if (waiting) return waiting;
       // The service checked this tool's current declaration and either a
       // persistent grant or the captain's once-only choice before reaching it.
       const linked = await linkOf(id);
@@ -1425,6 +1455,12 @@ export function mcpIntegration(
         const out = signedOutBy(id, error);
         if (out) throw out;
         if (error instanceof McpConnectError) throw error;
+        // Slack refused the call for its rate: the tool did not run, and waits out its Retry-After.
+        const waited =
+          slack && SdkHttpError.isInstance(error) && error.status === 429
+            ? slackWaits.limited(id, tool.tool)
+            : undefined;
+        if (waited) return waited;
         // The call left for the server: whether its tool acted is not known.
         throw new IntegrationOutcomeUnknown(error instanceof Error ? error.message : String(error));
       }
@@ -1624,14 +1660,21 @@ export function actionName(tool: string, taken: Set<string>): string {
 
 const looseInput = z.record(z.string(), z.unknown());
 
-function actionsOf(server: McpSavedServer): IntegrationActionSpec[] {
+/**
+ * The server's tools as actions: each reads when the server marks it
+ * read-only and changes otherwise, except at Slack's address, where the
+ * binding's own table says what each does and a send's yes covers one
+ * conversation (`./slack.ts`).
+ */
+function actionsOf(server: McpSavedServer, slack: boolean): IntegrationActionSpec[] {
   const actions: IntegrationActionSpec[] = server.tools.map((tool) => ({
     name: tool.action,
     label: clip(tool.title ?? tool.tool, 64),
-    effect: tool.readOnly ? "reads" : "changes",
+    effect: slack ? slackEffect(tool.tool) : tool.readOnly ? "reads" : "changes",
     description: tool.description ?? `The server's ${tool.tool} tool.`,
     input: looseInput,
     schema: tool.schema,
+    ...(slack && slackScoped(tool.tool) ? { scope: slackChannelScope } : {}),
   }));
   if (server.resources.length > 0 || server.noResources) {
     const named = server.resources
@@ -1758,6 +1801,9 @@ function wordsOf(error: unknown, link?: Link): string {
     return `The server asks for a sign-in, which an ${INTEGRATION_KIND_NAMES.mcp} added here cannot give yet.`;
   if (SdkHttpError.isInstance(error) && error.status === 404)
     return "Nothing answers at that address.";
+  // Slack answers 400 to every request from an app whose MCP switch is off.
+  if (link?.slack && SdkHttpError.isInstance(error) && error.status === 400)
+    return m.integrationsSlackMcpOff();
   const code = (error as NodeJS.ErrnoException | undefined)?.code;
   if (code === "ENOENT") return "That program could not be found on this computer.";
   if (code && /CERT|SELF_SIGNED|UNABLE_TO_VERIFY|ALTNAME/.test(code))

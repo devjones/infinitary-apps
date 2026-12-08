@@ -279,6 +279,7 @@ export class IntegrationsService {
       ...(view.paused ? { paused: true } : {}),
       ...(view.held ? { held: view.held, heldWhy: HELD_ROSTER_WORDS[view.held] } : {}),
       ...(view.asker ? { asks: placeAsksWords(view.asker) } : {}),
+      ...(row.connection.about ? { about: row.connection.about } : {}),
       actions: row.connection.actions.map((spec) => {
         const enabled = !row.settings.off?.includes(spec.name);
         return {

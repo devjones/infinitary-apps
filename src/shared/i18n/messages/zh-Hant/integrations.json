@@ -169,5 +169,21 @@
   "integrationsSignInPageNotSignedIn": "未登入 {name}。你可以關閉此分頁，回到 Infinitary。",
   "integrationsSignInPageSignedIn": "已登入 {name}。你可以關閉此分頁，回到 Infinitary。",
   "integrationsSignInTimedOut": "{name} 的登入已逾時：15 分鐘內頁面沒有傳回任何內容。請再試一次。",
-  "integrationsSignInWaiting": "請在瀏覽器中完成登入 {name}。"
+  "integrationsSignInWaiting": "請在瀏覽器中完成登入 {name}。",
+  "integrationsSlackMcpOff": "這個應用程式的 MCP 已關閉，Slack 拒絕了連線。在 Slack 的應用程式頁面開啟這個應用程式，在設定中開啟 MCP，然後再連線。",
+  "integrationsSlackOfferBody": "{name} 透過你的團隊在 Slack 頁面上建立的應用程式連線，頁面由 Infinitary 填好。之後它的工具會在卡片上詢問你，直到你選擇一律允許。",
+  "integrationsSlackOfferOpen": "開啟整合：Slack 的設定會開啟，你按下連線之前什麼都不會開始。",
+  "integrationsSlackSetupClientId": "Client ID",
+  "integrationsSlackSetupClientSecret": "Client Secret",
+  "integrationsSlackSetupConnect": "連線",
+  "integrationsSlackSetupConnecting": "正在連線…",
+  "integrationsSlackSetupLead": "Slack 只透過在你的工作區中建立的應用程式接入 Infinitary 這樣的應用程式。Slack 的頁面會預先填好，大約需要兩分鐘。",
+  "integrationsSlackSetupName": "在 Infinitary 中的名稱",
+  "integrationsSlackSetupOpenPage": "開啟 Slack 的頁面",
+  "integrationsSlackSetupStays": "Infinitary 把 Client Secret 保存在這台電腦的機密中。你的大副和船員永遠看不到它。",
+  "integrationsSlackSetupStepAdmin": "如果你的工作區要求管理員核准新應用程式，Slack 會請管理員核准。核准後再連線。",
+  "integrationsSlackSetupStepConnect": "按下連線，然後在瀏覽器中登入 Slack 並按 Allow。",
+  "integrationsSlackSetupStepCopy": "在應用程式的 Basic Information 頁面，把它的 Client ID 和 Client Secret 複製到這裡。",
+  "integrationsSlackSetupStepPage": "按下開啟 Slack 的頁面，選擇你的工作區，然後按 Create。Infinitary 填好的內容保持不變。",
+  "integrationsSlackSetupTitle": "透過團隊自己的應用程式連線 Slack"
 }

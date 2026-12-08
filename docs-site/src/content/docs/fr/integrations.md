@@ -14,6 +14,8 @@ source:
     "f9ae5a5fa215678d"
   "#a-server-that-asks-you-to-sign-in":
     "1a7eba7bde140bc3"
+  "#slack":
+    "55d4e0fab1814ffe"
   "#a-server-that-needs-an-app-of-your-own":
     "6c3a81ca5eb21447"
   "#what-each-action-may-do-without-asking-you":
@@ -214,6 +216,25 @@ Infinitary garde la connexion dans [Secrets](/fr/secrets/) et la renouvelle de l
 Quand le service y met fin, la ligne indique **doit se reconnecter**, avec **Se reconnecter** sur la ligne et dans son menu.
 Se reconnecter garde l’interrupteur de chaque action, et remet chaque action sur **Vous demande**.
 Retirer le serveur oublie la connexion, et y met fin auprès du service quand celui-ci le permet.
+
+#### Slack {#slack}
+
+**Slack**, à côté de **Serveur MCP**, connecte Slack par une app que votre équipe crée dans son propre espace de travail, car Slack ne laisse entrer une app comme Infinitary d'aucune autre façon.
+
+1. Appuyez sur **Slack**, qui ouvre **Connecter Slack par l'app de votre équipe**.
+2. Appuyez sur **Ouvrir la page de Slack**, choisissez votre espace de travail et appuyez sur **Create**.
+   Infinitary remplit l'app : son nom, ce qu'elle peut faire et l'adresse de retour `http://localhost:47613/callback`.
+3. Si votre espace de travail exige qu'un administrateur approuve les nouvelles apps, attendez son accord.
+4. Sur la page **Basic Information** de l'app, copiez son **Client ID** et son **Client Secret** dans la configuration.
+5. Appuyez sur **Connecter**, connectez-vous à Slack dans votre navigateur et appuyez sur **Allow**.
+
+Infinitary garde le Client Secret dans [Secrets](/fr/secrets/), et votre second et votre équipage ne le voient jamais.
+Les actions de Slack agissent dans Slack en votre nom.
+Chercher et lire lisent, envoyer et programmer un message envoient, et tout le reste, comme une réaction ou un canevas, modifie.
+**Autoriser pour cette tâche** et **Toujours autoriser ici** sur un message couvrent une conversation : un message vers une autre conversation vous demande encore.
+Quand Slack demande à Infinitary de ralentir, cette action attend le temps que Slack indique avant de repartir.
+Pour connecter un deuxième espace de travail, appuyez de nouveau sur **Slack** et donnez un autre nom à sa ligne.
+Votre second peut aussi vous proposer Slack sur une carte : son **Ouvrir Intégrations** ouvre cette configuration, et rien ne démarre avant que vous appuyiez sur **Connecter**.
 
 #### Un serveur qui a besoin de votre propre app {#a-server-that-needs-an-app-of-your-own}
 

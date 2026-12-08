@@ -189,5 +189,21 @@
   "integrationsSignInPageNotSignedIn": "لم يتم تسجيل الدخول إلى {name}. يمكنك إغلاق هذا التبويب والعودة إلى Infinitary.",
   "integrationsSignInPageSignedIn": "تم تسجيل الدخول إلى {name}. يمكنك إغلاق هذا التبويب والعودة إلى Infinitary.",
   "integrationsSignInTimedOut": "انتهت مهلة تسجيل الدخول إلى {name}: لم يرجع شيء من صفحته خلال 15 دقيقة. حاول مرة أخرى.",
-  "integrationsSignInWaiting": "أكمل تسجيل الدخول إلى {name} في متصفحك."
+  "integrationsSignInWaiting": "أكمل تسجيل الدخول إلى {name} في متصفحك.",
+  "integrationsSlackMcpOff": "رفض Slack الاتصال لأن MCP متوقف لهذا التطبيق. افتح التطبيق في صفحة تطبيقات Slack، وشغّل MCP في إعداداته، ثم اتصل مرة أخرى.",
+  "integrationsSlackOfferBody": "يتصل {name} عبر تطبيق ينشئه فريقك في صفحة Slack، ويملؤه Infinitary. ثم تسألك أدواته على بطاقة حتى تختار السماح دائمًا.",
+  "integrationsSlackOfferOpen": "فتح التكاملات: يُفتح إعداد Slack، ولا يبدأ شيء حتى تضغط اتصال.",
+  "integrationsSlackSetupClientId": "Client ID",
+  "integrationsSlackSetupClientSecret": "Client Secret",
+  "integrationsSlackSetupConnect": "اتصال",
+  "integrationsSlackSetupConnecting": "جارٍ الاتصال…",
+  "integrationsSlackSetupLead": "لا يسمح Slack لتطبيق مثل Infinitary بالدخول إلا عبر تطبيق أُنشئ في مساحة عملك. تصل صفحة Slack معبّأة، ويستغرق الأمر نحو دقيقتين.",
+  "integrationsSlackSetupName": "الاسم في Infinitary",
+  "integrationsSlackSetupOpenPage": "فتح صفحة Slack",
+  "integrationsSlackSetupStays": "يحفظ Infinitary الـ Client Secret في الأسرار على هذا الحاسوب. لا يراه نائب القبطان ولا الطاقم أبدًا.",
+  "integrationsSlackSetupStepAdmin": "إذا كانت مساحة عملك تحتاج إلى موافقة مسؤول على التطبيقات الجديدة، فسيطلبها Slack منه. انتظر موافقته قبل أن تتصل.",
+  "integrationsSlackSetupStepConnect": "اضغط اتصال، ثم سجّل الدخول إلى Slack في متصفحك واضغط Allow.",
+  "integrationsSlackSetupStepCopy": "في صفحة Basic Information للتطبيق، انسخ الـ Client ID والـ Client Secret هنا.",
+  "integrationsSlackSetupStepPage": "اضغط فتح صفحة Slack، واختر مساحة عملك، ثم اضغط Create. اترك ما ملأه Infinitary كما هو.",
+  "integrationsSlackSetupTitle": "ربط Slack عبر تطبيق فريقك الخاص"
 }
