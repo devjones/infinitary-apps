@@ -77108,6 +77108,10 @@
                 ]
               }
             ]
+          },
+          "browserDisabled": {
+            "type": "boolean",
+            "const": true
           }
         },
         "required": [
@@ -83420,6 +83424,10 @@
                   }
                 },
                 "unreachable": {
+                  "type": "boolean",
+                  "const": true
+                },
+                "browserDisabled": {
                   "type": "boolean",
                   "const": true
                 }
@@ -160865,6 +160873,9 @@
             "browsers": {
               "type": "boolean"
             },
+            "taskCommands": {
+              "type": "boolean"
+            },
             "personal": {
               "type": "object",
               "properties": {
@@ -169718,6 +169729,40 @@
   "browserOrders": {
     "since": "4.1.0",
     "requests": {
+      "inf:task-browser:policy": {
+        "effect": "change",
+        "request": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "object",
+              "properties": {
+                "disabled": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "disabled"
+              ]
+            }
+          ],
+          "items": false,
+          "minItems": 1,
+          "maxItems": 1
+        },
+        "response": {
+          "type": "object",
+          "properties": {
+            "ok": {
+              "type": "boolean",
+              "const": true
+            }
+          },
+          "required": [
+            "ok"
+          ]
+        }
+      },
       "inf:task-browser:facts": {
         "effect": "read",
         "request": {
