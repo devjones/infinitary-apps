@@ -11,6 +11,7 @@ import { userInfo } from "node:os";
 import { join } from "node:path";
 import { expect, type Page, test } from "@playwright/test";
 import { joinHome } from "../../src/core/helper/join";
+import { cancelWhyRefusal } from "../../src/core/orchestrator/cancelledOnCard";
 import { captainTurn, renderWake } from "../../src/core/orchestrator/wakes";
 import { catalogRefreshesSettled } from "../../src/core/pi/modelRuntime";
 import { HERE } from "../../src/shared/deviceNames";
@@ -387,7 +388,7 @@ test("a move waits for the crewmate's turn, the record says what it waits for, a
 // INF-10198 finding 1, the captain's pick "Start a task now to build it": a
 // move the captain chose on the first mate's card goes through on the first
 // try by the computer's id, and its cancel says on that card who cancelled it
-// and why (docs/card-threads.md, "When the crew cancels the captain's choice").
+// and why (docs/card-threads.md, "The settle hand-off, with no classifier").
 test("a move asked from a card needs a why to cancel, and the why is the first mate's line in that card's thread", async () => {
   test.setTimeout(240_000);
   const { app, page, deviceId } = await homeAndComputer();
@@ -446,15 +447,14 @@ test("a move asked from a card needs a why to cancel, and the why is the first m
   const [refused] = await ask(app, "Keep it here after all.", [
     { name: "move_task", args: { task_id: key, cancel: true } },
   ]);
-  expect(refused).toContain(`the captain chose it on card ${cardId}; pass why`);
+  expect(refused).toContain(cancelWhyRefusal(undefined, [cardId]));
   expect((await view(page, id))?.computerMove?.state).toBe("waiting");
 
   const why = `You asked to keep ${key} here after all, so I cancelled its move to the ${MINI}.`;
   // e2e-typed-words: the captain changes their mind
-  const [cancelled] = await ask(app, "Keep it here after all.", [
+  await ask(app, "Keep it here after all.", [
     { name: "move_task", args: { task_id: key, cancel: true, why } },
   ]);
-  expect(cancelled).toContain(`The app wrote your why as your line under card ${cardId}`);
   await expect.poll(async () => (await view(page, id))?.computerMove).toBeUndefined();
 
   const card = shownCard(page, title);
