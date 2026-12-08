@@ -319,7 +319,9 @@ export class AddressSignIn {
   > {
     const trust = this.options.trust;
     if (trust.hostTrustCannotBeRead()) return { refusal: "failed" };
+    const signal = this.options.ssh.remoteAccessSignal?.();
     const live = await readHostKey(this.options.ssh, address);
+    signal?.throwIfAborted();
     if ("refusal" in live) return live;
     const remembered = trust.rememberedHost(address);
     if (remembered)

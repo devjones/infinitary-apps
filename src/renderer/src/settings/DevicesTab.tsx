@@ -159,17 +159,20 @@ const SCROLL_KEYS = new Set(["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home
  * to a view says so in their place.
  */
 export function DevicesTab() {
-  const remoteOff = useManagedPolicy()?.effective.disableRemoteAccess === true;
+  const policy = useManagedPolicy();
+  const remoteOff = policy?.effective.disableRemoteAccess === true;
   const thisMac = useShellStore((s) => s.thisMac);
   // Several first mates kept: Your first mates leads, with Leave on the shown row.
   const several = useShellStore((s) => switches(s.firstMates));
   if (remoteOff) return <HomeDevicesTab remoteOff />;
   if (!isView(thisMac))
     return (
-      <>
-        <FirstMatesSection />
-        <HomeDevicesTab />
-      </>
+      policy && (
+        <>
+          <FirstMatesSection />
+          <HomeDevicesTab />
+        </>
+      )
     );
   return (
     <>

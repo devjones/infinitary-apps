@@ -201,10 +201,12 @@ export function standbyCopies(
   }
   // A computer no longer on the list keeps no copy: removed, or the
   // computer this first mate now runs on after a move.
+  const remoteOff = () => services.policy.remoteAccessSignal().aborted;
   // While what each computer may do cannot be read, a computer whose take
   // work was off reads as one that only controls, so nothing listed is
   // forgotten for its kind then (docs/devices.md, "What a computer can do").
   const sweep = () => {
+    if (remoteOff()) return;
     const kindsKnown = !services.devices.abilitiesUnreadable();
     for (const deviceId of stream.listed()) {
       const found = computer(deviceId);
@@ -276,9 +278,11 @@ export function standbyCopies(
   // A first mate started from a copy takes the secrets sealed to this
   // computer's own lock first, before any sealing of its own.
   void secrets.adopt().then(() => sweep());
-  keepWayBack();
-  stream.start();
-  watch.start();
+  if (!remoteOff()) {
+    keepWayBack();
+    stream.start();
+    watch.start();
+  }
   services.devices.offerCopies(
     () => stream.addresses(),
     () => stream.listening(),
@@ -311,10 +315,13 @@ export function standbyCopies(
   };
   return {
     policyChanged: () => {
-      if (services.policy.remoteAccessSignal().aborted) stream.suspend();
+      if (remoteOff()) stream.suspend();
       else {
+        keepWayBack();
         stream.start();
+        watch.start();
         watch.look();
+        sweep();
       }
     },
     stream,

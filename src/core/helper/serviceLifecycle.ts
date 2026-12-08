@@ -29,7 +29,10 @@ export type LaunchctlResult = { ok: boolean; output: string; code?: number };
  * process of its own can run too (`reloadInBackground`), and is absent for
  * a stand-in asked in this process.
  */
-export type Launchctl = ((args: readonly string[]) => Promise<LaunchctlResult>) & {
+export type Launchctl = ((
+  args: readonly string[],
+  output?: "unicode-xml",
+) => Promise<LaunchctlResult>) & {
   readonly program?: string;
   /**
    * How long a job just loaded or asked to start is watched for its start

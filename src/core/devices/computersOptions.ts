@@ -23,6 +23,7 @@ export type DeviceUpdateEvent = Extract<FmEvent, { type: "device_update" }>;
 /** What the list needs; a restart's SSH route and feed lines are `RestartHost`'s. */
 export type ComputersOptions = Pick<RestartHost, "restartOverSsh" | "onNote"> & {
   pairing: DevicePairing;
+  remoteAccessSignal?: () => AbortSignal;
   work: WorkDevices;
   tasks: TaskService;
   repos: RepoRegistry;

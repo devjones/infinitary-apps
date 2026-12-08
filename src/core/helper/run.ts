@@ -936,7 +936,10 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     orgTelemetry?.stop();
     clearInterval(alive);
     resources.dispose();
-    takeOver?.dispose();
+    const takeoverSettled = takeOver?.dispose().catch((error: unknown) => {
+      // i18n-exempt: a fault in the work helper's diagnostic log
+      log(`could not settle the takeover: ${String(error)}`);
+    });
     moveReach.close();
     loadLine.dispose();
     peers.stop();
@@ -966,6 +969,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
       }),
     ]).finally(() => clearTimeout(limit));
     ending = letGo
+      .then(() => takeoverSettled)
       .then(async () => {
         if (how !== "removed" || !options.cleanUp) return;
         try {

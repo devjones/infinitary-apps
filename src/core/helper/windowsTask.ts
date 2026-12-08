@@ -103,11 +103,12 @@ function xmlText(text: string): string {
 }
 
 function fromXml(text: string): string {
-  return text
-    .replace(/&quot;/g, '"')
-    .replace(/&gt;/g, ">")
-    .replace(/&lt;/g, "<")
-    .replace(/&amp;/g, "&");
+  const named: Record<string, string> = { quot: '"', apos: "'", gt: ">", lt: "<", amp: "&" };
+  return text.replace(/&(#x[\da-fA-F]+|#\d+|quot|apos|gt|lt|amp);/g, (entity, ref: string) => {
+    if (ref[0] !== "#") return named[ref] ?? entity;
+    const code = ref[1] === "x" ? parseInt(ref.slice(2), 16) : Number(ref.slice(1));
+    return code <= 0x10ffff ? String.fromCodePoint(code) : entity;
+  });
 }
 
 /**
@@ -344,18 +345,26 @@ export async function markLegacyWorkTask(
   } catch {
     return;
   }
-  const argsOf = (xml: string) => /<Arguments>([^<]*)<\/Arguments>/.exec(xml)?.[1];
-  const commandOf = (xml: string) => /<Command>([^<]*)<\/Command>/.exec(xml)?.[1];
-  const args = argsOf(kept);
-  const command = commandOf(kept);
-  if (!command || !args || !/(^| )work run$/.test(args)) return;
-  const read = await schtasks(["/Query", "/TN", task.label, "/XML"]);
-  const xml = read.output.replace(/\0/g, "").replace(/^[^<]*/, "");
-  if (!read.ok || argsOf(xml) !== args || commandOf(xml) !== command) return;
-  const marked = xml.replace(
-    /<Arguments>[^<]*<\/Arguments>/,
-    () => `<Arguments>${args} --background</Arguments>`,
-  );
+  const action = (xml: string) => {
+    const execs = [...xml.matchAll(/<Exec(?:\s[^>]*)?>([\s\S]*?)<\/Exec>/g)];
+    if (execs.length !== 1) return null;
+    const exec = execs[0];
+    const args = /<Arguments>([^<]*)<\/Arguments>/.exec(exec?.[1] ?? "");
+    const command = /<Command>([^<]*)<\/Command>/.exec(exec?.[1] ?? "")?.[1];
+    if (!args?.[1] || !command || exec?.index === undefined) return null;
+    const end =
+      exec.index + exec[0].indexOf(">") + 1 + args.index + args[0].length - "</Arguments>".length;
+    return { command: fromXml(command), args: fromXml(args[1]), end };
+  };
+  const before = action(kept);
+  if (!before || !/(^| )work run$/.test(before.args)) return;
+  const read = await schtasks(["/Query", "/TN", task.label, "/XML"], "unicode-xml");
+  if (!read.ok) return;
+  const xml = read.output.replace(/^\uFEFF/, "");
+  const registered = action(xml);
+  if (!registered || registered.args !== before.args || registered.command !== before.command)
+    return;
+  const marked = `${xml.slice(0, registered.end)} --background${xml.slice(registered.end)}`;
   const staged = `${task.file}.${process.pid}.background`;
   try {
     writeTaskFile(staged, marked);

@@ -1,3 +1,4 @@
+import { AsyncLocalStorage } from "node:async_hooks";
 import { randomUUID } from "node:crypto";
 import type { AbilityChoice } from "@shared/deviceAbilities";
 import { COMPUTER } from "@shared/deviceNames";
@@ -254,7 +255,19 @@ export class RemoteLogin {
   /** Signing in by address with the yeses and key this core's pairing keeps. */
   private readonly signIn: AddressSignIn;
 
-  constructor(private readonly options: RemoteLoginOptions) {
+  private readonly options: RemoteLoginOptions;
+  private readonly operation = new AsyncLocalStorage<AbortSignal>();
+
+  constructor(options: RemoteLoginOptions) {
+    const signal = options.ssh.remoteAccessSignal;
+    // Step helpers share the entry signal even when preparing a build or falling back
+    // to a different SSH route. A policy lift must not revive an earlier operation.
+    this.options = options = signal
+      ? {
+          ...options,
+          ssh: { ...options.ssh, remoteAccessSignal: () => this.operation.getStore() ?? signal() },
+        }
+      : options;
     this.signIn = new AddressSignIn({
       ssh: options.ssh,
       trust: options.pairing,
@@ -443,7 +456,7 @@ export class RemoteLogin {
    */
   async homeAt(text: string, options: HomeAtOptions = {}): Promise<HomeAtAnswer> {
     if (this.options.remoteAccessDisabled?.()) throw new Error(REMOTE_ACCESS_DISABLED);
-    return homeAt(this.homeReach(), text, options);
+    return this.withOperation(() => homeAt(this.homeReach(), text, options));
   }
 
   /** Cancel on that screen: the setup at `text` stops at its next step. */
@@ -675,6 +688,7 @@ export class RemoteLogin {
                   copy: { state: "preparing" },
                 });
               const build = await this.builds.for(far, chip);
+              this.operation.getStore()?.throwIfAborted();
               if ("refusal" in build) return step.refuse(build.refusal);
               const script = far.update[build.form];
               if (!script) return step.refuse("failed");
@@ -736,6 +750,7 @@ export class RemoteLogin {
               // Stopped before it started there: what stopped it, never what SSH answered after.
               if (ran.stopped && !starting) return step.stopped(name, ran.stopped);
             }
+            this.operation.getStore()?.throwIfAborted();
             const outcome = readWorkOutcome(ran.stdout);
             if (outcome?.firstmate === "updated") {
               if (outcome.background === "unavailable" || outcome.background === "unknown") {
@@ -796,7 +811,7 @@ export class RemoteLogin {
     if (!address) return false;
     const step = this.stepper(address, "remove", device);
     step.say("removing", remoteLoginWords.removing(device), { deviceId: device.id });
-    const outcome = await this.removeOver(address, device.id);
+    const outcome = await this.withMaintenance(() => this.removeOver(address, device.id));
     if (outcome === "unremoved") {
       step.caution(remoteLoginWords.notAllRemovedThere(device, 0), { deviceId: device.id });
       return true;
@@ -822,7 +837,9 @@ export class RemoteLogin {
    * there is another home's or another computer's, which is never touched.
    */
   async cleanUpThere(cleanup: SshCleanup): Promise<"done" | "failed"> {
-    const outcome = await this.removeOver(cleanup.address, cleanup.deviceId);
+    const outcome = await this.withMaintenance(() =>
+      this.removeOver(cleanup.address, cleanup.deviceId),
+    );
     if (outcome === "failed" || outcome === REMOTE_ACCESS_DISABLED_REASON) return "failed";
     const named = { name: cleanup.name };
     const say = (text: string, tone: "info" | "warn") =>
@@ -949,6 +966,7 @@ export class RemoteLogin {
         if ("refusal" in got) return step.refuse(got.refusal, { name });
         build = got;
       }
+      this.operation.getStore()?.throwIfAborted();
       let unpack = build ? at.far.unpack[build.form] : null;
       if (!at.package && !download && !unpack) return step.refuse("failed", { name });
       // A Mac, unless the look found this Mac itself: then another user here.
@@ -1200,6 +1218,10 @@ export class RemoteLogin {
    * home's; `failed` otherwise.
    */
   async restartThere(device: DeviceView): Promise<RestartOverSsh> {
+    return this.withMaintenance(() => this.restartOver(device));
+  }
+
+  private async restartOver(device: DeviceView): Promise<RestartOverSsh> {
     const address = device.remoteLogin;
     if (!address) return "out-of-reach";
     if (await this.changedKey(address)) return "out-of-reach";
@@ -1388,9 +1410,32 @@ export class RemoteLogin {
     if (this.underWay.has(key)) throw new Error(`${label} is being set up already.`);
     this.underWay.add(key);
     try {
-      return await run();
+      return await this.withOperation(run);
     } finally {
       this.underWay.delete(key);
+    }
+  }
+
+  private async withMaintenance<T>(
+    run: () => Promise<T>,
+  ): Promise<T | typeof REMOTE_ACCESS_DISABLED_REASON> {
+    const signal = this.options.ssh.remoteAccessSignal?.();
+    try {
+      return await this.withOperation(run);
+    } catch (error) {
+      if (signal?.aborted) return REMOTE_ACCESS_DISABLED_REASON;
+      throw error;
+    }
+  }
+
+  private async withOperation<T>(run: () => Promise<T>): Promise<T> {
+    const signal = this.options.ssh.remoteAccessSignal?.();
+    if (!signal) return run();
+    signal.throwIfAborted();
+    try {
+      return await this.operation.run(signal, run);
+    } finally {
+      signal.throwIfAborted();
     }
   }
 

@@ -290,7 +290,11 @@ type Adapter = {
   /** Writes the agent's file, and whatever makes it start at login. */
   write: (context: BackgroundContext, service: Service, text: AgentText) => void;
   /** Starts it now, as the system answers: running, at the next login, or failed. */
-  load: (context: BackgroundContext, service: Service) => Promise<InBackgroundNow>;
+  load: (
+    context: BackgroundContext,
+    service: Service,
+    signal?: AbortSignal,
+  ) => Promise<InBackgroundNow>;
   /** Lets it go once its files are gone; run from the agent itself, this ends its process. */
   unload: (context: BackgroundContext, service: Service) => Promise<void>;
   /** Stops its run without taking it away. */
@@ -337,8 +341,8 @@ const AGENTS: Record<"launchd" | "systemd" | "schtasks", Adapter> = {
     // runs the work, which nothing else here runs instead; the window's run
     // agent lets such a job go, since the window runs its first mate itself
     // (`startRunAgent`, ./runAgent.ts).
-    load: async (context, service) => {
-      const loaded = await launchdOf(context).load(service);
+    load: async (context, service, signal) => {
+      const loaded = await launchdOf(context).load(service, undefined, signal);
       return loaded === "never-ran" ? "failed" : loaded;
     },
     unload: async (context, service) => {
@@ -362,7 +366,7 @@ const AGENTS: Record<"launchd" | "systemd" | "schtasks", Adapter> = {
         serviceUnit({ dataDir: context.dataDir, ...text }),
         true,
       ),
-    load: (context, service) => systemdOf(context).load(service.label),
+    load: (context, service, signal) => systemdOf(context).load(service.label, undefined, signal),
     // Not waited for: run from the service itself, the stop ends this process.
     unload: (context, service) => systemdOf(context).letGo(service.label),
     pause: (context, service) => paused(service, systemdOf(context).stop(service.label)),
@@ -390,9 +394,11 @@ const AGENTS: Record<"launchd" | "systemd" | "schtasks", Adapter> = {
         workTaskXml({ launcher: text.launcher, account: schedulerOf(context).account }),
       );
     },
-    load: async (context, service) => {
+    load: async (context, service, signal) => {
       const { schtasks } = schedulerOf(context);
+      signal?.throwIfAborted();
       if (!(await createTask(schtasks, service))) return "failed";
+      signal?.throwIfAborted();
       // Started now, not at the next minute: a run going already is left alone.
       return (await startRunTask(schtasks, service.label)) ? "running" : "failed";
     },
@@ -523,6 +529,7 @@ export async function startInBackground(
     env: Readonly<Record<string, string>>;
     app: string | null;
     readiness?: Awaited<ReturnType<typeof linuxReadiness>>;
+    signal?: AbortSignal;
   },
 ): Promise<InBackgroundNow> {
   const moved = await moveInBackground(context, {
@@ -566,10 +573,14 @@ export async function moveInBackground(
     env: Readonly<Record<string, string>>;
     app: string | null;
     readiness?: Awaited<ReturnType<typeof linuxReadiness>>;
+    signal?: AbortSignal;
   },
 ): Promise<MovedInBackground> {
+  const signal = options.signal;
+  signal?.throwIfAborted();
   if ("systemctl" in context) {
     const readiness = options.readiness ?? (await linuxReadiness(context));
+    signal?.throwIfAborted();
     if (readiness === "unavailable" || readiness === "unknown") {
       const installed = readInstalled(context.dataDir);
       if (!installed.service) writeInstalled(context.dataDir, { ...installed, app: options.app });
@@ -583,12 +594,27 @@ export async function moveInBackground(
   const before = readInstalled(context.dataDir).service;
   const nothing = async () => {};
   if (!before || before.label === service.label) {
+    const priorFile =
+      signal && before && existsSync(service.file) ? readFileSync(service.file) : null;
     adapter.write(context, service, text);
-    writeInstalled(context.dataDir, {
-      service,
-      app: options.app,
-    });
-    const state = await adapter.load(context, service);
+    const record = () => writeInstalled(context.dataDir, { service, app: options.app });
+    if (!signal) record();
+    let state: InBackgroundNow;
+    try {
+      state = await adapter.load(context, service, signal);
+      signal?.throwIfAborted();
+    } catch (error) {
+      if (signal?.aborted) {
+        if (before) await adapter.pause(context, service);
+        else await adapter.unload(context, service);
+        if (priorFile) {
+          writePrivate(service.file, priorFile);
+          if ("schtasks" in context) await createTask(context.schtasks, service);
+        } else rmSync(service.file, { force: true });
+      }
+      throw error;
+    }
+    if (signal) record();
     if ("systemctl" in context)
       writeAutomaticStartup(context.dataDir, state === "running" ? "available" : state);
     return { state, retire: nothing };
@@ -600,7 +626,8 @@ export async function moveInBackground(
   let state: InBackgroundNow;
   try {
     adapter.write(context, service, text);
-    state = await adapter.load(context, service);
+    state = await adapter.load(context, service, signal);
+    signal?.throwIfAborted();
     if ("systemctl" in context)
       writeAutomaticStartup(context.dataDir, state === "running" ? "available" : state);
   } catch (error) {
@@ -840,22 +867,41 @@ export const systemLaunchctl: Launchctl = launchctlAt("/bin/launchctl");
 
 /** A development run's stand-in for launchctl or systemctl, which tests use so no real agent is ever loaded. */
 export function launchctlAt(program: string): Launchctl {
-  return Object.assign((args: readonly string[]) => runManager(program, args), { program });
+  return Object.assign(
+    (args: readonly string[], output?: "unicode-xml") => runManager(program, args, output),
+    { program },
+  );
 }
 
 /** This Linux computer's own systemctl, where its search path finds it. */
 export function systemSystemctl(program: string): Systemctl {
-  return Object.assign((args: readonly string[]) => runManager(program, args), { program });
+  return launchctlAt(program);
 }
 
-function runManager(program: string, args: readonly string[]): Promise<LaunchctlResult> {
+function runManager(
+  program: string,
+  args: readonly string[],
+  output?: "unicode-xml",
+): Promise<LaunchctlResult> {
   return new Promise((resolve) => {
-    execFile(program, [...args], { env: hostEnv(), timeout: 15_000 }, (error, stdout, stderr) =>
-      resolve({
-        ok: !error,
-        output: `${String(stdout)}${String(stderr)}`.trim(),
-        ...(!error ? { code: 0 } : typeof error.code === "number" ? { code: error.code } : {}),
-      }),
+    execFile(
+      program,
+      [...args],
+      { env: hostEnv(), timeout: 15_000, encoding: "buffer" },
+      (error, stdout, stderr) => {
+        let text = `${stdout.toString("utf8")}${stderr.toString("utf8")}`.trim();
+        if (output === "unicode-xml" && !error) {
+          // The scheduler writes XML to a pipe as UTF-16LE, including without a BOM.
+          const utf16 =
+            (stdout[0] === 0xff && stdout[1] === 0xfe) || (stdout[0] === 0x3c && stdout[1] === 0);
+          text = stdout.toString(utf16 ? "utf16le" : "utf8").replace(/^\uFEFF/, "");
+        }
+        resolve({
+          ok: !error,
+          output: text,
+          ...(!error ? { code: 0 } : typeof error.code === "number" ? { code: error.code } : {}),
+        });
+      },
     );
   });
 }

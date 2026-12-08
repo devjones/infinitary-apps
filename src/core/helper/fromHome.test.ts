@@ -130,6 +130,43 @@ describe("the work mode started by its home over Remote Login", () => {
     }
   });
 
+  // Managed remote-off stops a maintenance operation before the agent or its new copy is committed.
+  it("restores the prior copy if policy changes while its replacement is loading", async () => {
+    const at = await joined();
+    const manager = at.background;
+    if (!("launchctl" in manager)) throw new Error("Expected launchd");
+    const before = readInstalled(at.dataDir);
+    const agent = readFileSync(before.service?.file ?? "", "utf8");
+    const sent = bundleAt(scratchDir("infinitary-from-home-sent-"), "the home's version");
+    const policy = new AbortController();
+    let stopped = 0;
+    const outcome = await updateFromHome(
+      {
+        dataDir: at.dataDir,
+        background: {
+          ...manager,
+          launchctl: async (args) => {
+            if (args[0] === "bootout" && ++stopped === 2) policy.abort();
+            return manager.launchctl(args);
+          },
+        },
+        backgroundEnv: {},
+        expected: EXPECTED,
+        signal: policy.signal,
+      },
+      sent,
+    );
+    expect(outcome).toEqual({ firstmate: "refused", reason: REMOTE_ACCESS_DISABLED_REASON });
+    expect(readInstalled(at.dataDir)).toEqual(before);
+    expect(readFileSync(before.service?.file ?? "", "utf8")).toBe(agent);
+    expect(readFileSync(join(at.kept, "Contents", "MacOS", "Firstmate 3000"), "utf8")).toContain(
+      "the old version",
+    );
+    expect(at.asked.filter(([verb]) => verb === "bootstrap")).toEqual([
+      ["bootstrap", "gui/502", before.service?.file],
+    ]);
+  });
+
   it("updates to the copy the home sent: stops the run, keeps the copy, starts it again", async () => {
     const at = await joined();
     const sent = bundleAt(scratchDir("infinitary-from-home-sent-"), "the home's version");

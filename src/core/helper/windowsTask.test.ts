@@ -3,6 +3,7 @@ import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "n
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { systemSystemctl } from "./background";
 import type { Launchctl } from "./serviceLifecycle";
 import {
   markLegacyWorkTask,
@@ -61,16 +62,21 @@ function schtasks(ok = true) {
 it("marks a registered legacy work task without starting it or changing its other settings", async () => {
   const file = join(scratchDir("legacy-work-task-"), "work.xml");
   const label = "com.getinfinitary.infinitary.work";
-  const legacy = workTaskXml({ launcher: LAUNCHER, account: "DESKTOP-7Q2\\ada" }).replace(
-    "work run --background",
-    "work run",
-  );
+  const legacy = workTaskXml({
+    launcher: { ...LAUNCHER, executable: "C:\\Users\\François & Léa\\Infinitary.exe" },
+    account: "DESKTOP-7Q2\\Léa",
+  }).replace("work run --background", "work run");
   writeTaskFile(file, legacy);
   const calls: string[][] = [];
-  let registered = legacy;
-  const scheduler: Schtasks = async (args) => {
+  const original = legacy.replace("François &amp; Léa", "Fran&#231;ois &#x26; Léa");
+  let registered = original;
+  const scheduler: Schtasks = async (args, output) => {
     calls.push([...args]);
-    if (args[0] === "/Query") return { ok: true, output: registered };
+    if (args[0] === "/Query")
+      return systemSystemctl(process.execPath)(
+        ["-e", "process.stdout.write(Buffer.from(process.argv[1], 'utf16le'))", registered],
+        output,
+      );
     if (args[0] === "/Create") {
       registered = readFileSync(args[4] as string)
         .toString("utf16le")
@@ -81,7 +87,7 @@ it("marks a registered legacy work task without starting it or changing its othe
   };
   await markLegacyWorkTask(scheduler, { label, file });
   expect(registered).toBe(
-    legacy.replace(
+    original.replace(
       "<Arguments>work run</Arguments>",
       "<Arguments>work run --background</Arguments>",
     ),

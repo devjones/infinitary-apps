@@ -273,9 +273,11 @@ async function findAgain(
   const release = await takeFolderWithin(
     dataDir,
     resume ? (options.lockWaitMs ?? STOPPED_RUN_WAIT_MS) : 0,
+    options.dial?.signal,
   );
   if (!release) {
     await resume?.();
+    if (options.dial?.signal?.aborted) return restricted(io);
     return refuse("busy", helperWords.busy);
   }
   const joinedHome = new JoinedHome(dataDir, () => {});
@@ -437,9 +439,11 @@ async function leaveFor(
   const release = await takeFolderWithin(
     dataDir,
     resume ? (options.lockWaitMs ?? STOPPED_RUN_WAIT_MS) : 0,
+    options.dial?.signal,
   );
   if (!release) {
     await resume?.();
+    if (options.dial?.signal?.aborted) return restricted(io);
     return refuse("busy", helperWords.busy);
   }
   const joinedHome = new JoinedHome(dataDir, () => {});

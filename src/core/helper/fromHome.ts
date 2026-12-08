@@ -137,9 +137,9 @@ export async function updateFromHome(
   let aside: { from: string; to: string }[] = [];
   let kept: string | null = null;
   try {
-    if (watch && before.service)
+    if (watch || signal)
       aside = setAside(previous, [
-        { path: before.service.file },
+        ...(before.service ? [{ path: before.service.file }] : []),
         { path: join(dataDir, "installed.json") },
         ...(before.app ? [{ path: before.app, move: true }] : []),
       ]);
@@ -153,7 +153,7 @@ export async function updateFromHome(
   }
   if (!kept) {
     // Nothing changed here: the run it stopped starts again as it was.
-    if (watch) putBack(aside, previous);
+    if (watch || signal) putBack(aside, previous);
     if (before.service && background) await resumeInBackground(background, before.service);
     return { firstmate: "refused", reason: "not-kept" };
   }
@@ -166,8 +166,18 @@ export async function updateFromHome(
           env: context.backgroundEnv,
           app: kept,
           ...(readiness ? { readiness } : {}),
-        }).catch(() => "failed" as const)
-      : "none";
+          ...(signal ? { signal } : {}),
+        }).catch(() => (signal?.aborted ? null : ("failed" as const)))
+      : signal?.aborted
+        ? null
+        : "none";
+  if (state === null) {
+    if (watch && !disarmTrial(dataDir)) return restricted();
+    rmSync(kept, { recursive: true, force: true });
+    putBack(aside, previous);
+    if (before.service && background) await resumeInBackground(background, before.service);
+    return restricted();
+  }
   // A copy under another name - the app on the other side of the Infinitary
   // rename - replaces the one here once the record names it. A background
   // that would not move to it left the one here running as it was.
@@ -176,8 +186,8 @@ export async function updateFromHome(
     const moved = readInstalled(dataDir).app === kept;
     if (!moved) {
       rmSync(kept, { recursive: true, force: true });
-      if (watch && before.service && background) {
-        if (!disarmTrial(dataDir)) return { firstmate: "refused", reason: "not-kept" };
+      if ((watch || signal) && before.service && background) {
+        if (watch && !disarmTrial(dataDir)) return { firstmate: "refused", reason: "not-kept" };
         putBack(aside, previous);
         await resumeInBackground(background, before.service);
       }
@@ -197,7 +207,7 @@ export async function updateFromHome(
         commands: watch.reload(before.service),
       },
     });
-  else if (watch && disarmTrial(dataDir)) {
+  else if (watch ? disarmTrial(dataDir) : signal) {
     rmSync(previous, { recursive: true, force: true });
   }
   return { firstmate: "updated", background: state };
@@ -237,8 +247,13 @@ export async function restartInstalled(
         env: context.backgroundEnv,
         app: null,
         ...(readiness ? { readiness } : {}),
-      }).catch(() => "failed" as const)
+        ...(signal ? { signal } : {}),
+      }).catch(() => (signal?.aborted ? null : ("failed" as const)))
     : "none";
+  if (state === null) {
+    if (before.service && background) await resumeInBackground(background, before.service);
+    return restricted();
+  }
   return { firstmate: "updated", background: state };
 }
 

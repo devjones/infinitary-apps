@@ -356,17 +356,19 @@ export class Computers {
    * with none this refuses, so the question is asked.
    */
   async remove(deviceId: string, when?: DeviceRemoveWhen): Promise<DeviceView> {
+    const signal = this.options.remoteAccessSignal?.();
+    signal?.throwIfAborted();
     const device = this.options.pairing.list().find((entry) => entry.id === deviceId);
     if (!device) throw new Error("No device with that id is on the list.");
     if (!deviceRunsWork(device.kind)) return this.options.pairing.remove(deviceId);
     const { label } = devicePlace([device], deviceId);
     if (this.removing.has(deviceId)) throw new Error(`${label} is being removed already.`);
-    if (this.options.work.inReach(deviceId)) return this.removeWithWork(device);
+    if (this.options.work.inReach(deviceId)) return this.removeWithWork(device, signal);
     if (when === "when-back") {
       this.options.pairing.removeWhenBack(deviceId, true);
       return this.viewOf(deviceId) ?? device;
     }
-    if (when === "now") return this.removeNow(device);
+    if (when === "now") return this.removeNow(device, signal);
     const away = servedAwayWord(
       this.options.reachOf?.(deviceId) === "connecting",
       this.updatingOf(deviceId),
@@ -833,22 +835,27 @@ export class Computers {
     return view;
   }
 
-  private async removeWithWork(device: DeviceView): Promise<DeviceView> {
+  private async removeWithWork(
+    device: DeviceView,
+    signal = this.options.remoteAccessSignal?.(),
+  ): Promise<DeviceView> {
+    signal?.throwIfAborted();
     const { label } = devicePlace([device], device.id);
     const runs = this.moveProjectsHome(device.id);
     this.removing.set(device.id, { stage: "bringing-work", runs });
     this.changed();
     try {
       await this.options.stopTasks(device.id);
+      signal?.throwIfAborted();
       await this.options.bringHome(device.id);
       this.removing.set(device.id, { stage: "cleaning-up", runs });
       this.changed();
-      // Off the list: cut off at once, it removes what Firstmate set up
-      // there; one this Mac reaches over its own SSH is also cleaned up over
-      // it, in case it never heard.
+      // A device reached over SSH also gets cleanup there in case it missed the removal.
+      signal?.throwIfAborted();
       const gone = this.options.pairing.remove(device.id, { cleanUpThere: true });
       return { ...gone, runs };
     } catch (caught) {
+      signal?.throwIfAborted();
       const why = caught instanceof Error ? caught.message : String(caught);
       throw new Error(`Could not bring ${label}'s work here: ${why}. It stays on your list.`);
     } finally {
@@ -862,14 +869,14 @@ export class Computers {
    * stay there with any unmerged work, and it removes what Firstmate set
    * up there once it is back and learns it was removed.
    */
-  private async removeNow(device: DeviceView): Promise<DeviceView> {
+  private async removeNow(device: DeviceView, signal?: AbortSignal): Promise<DeviceView> {
     const { label } = devicePlace([device], device.id);
     const runs = this.moveProjectsHome(device.id);
     // Held while it runs, so a contact meanwhile starts no second removal.
     this.removing.set(device.id, { stage: "cleaning-up", runs });
     this.changed();
     try {
-      return await this.removeNowHeld(device, label, runs);
+      return await this.removeNowHeld(device, label, runs, signal);
     } finally {
       this.removing.delete(device.id);
       this.changed();
@@ -880,8 +887,18 @@ export class Computers {
     device: DeviceView,
     label: string,
     runs: string[],
+    signal?: AbortSignal,
   ): Promise<DeviceView> {
     await this.options.stopTasks(device.id);
+    signal?.throwIfAborted();
+    // Added by its address, what Firstmate set up there is removed over
+    // Remote Login now; when that cannot be done yet, this Mac tries again
+    // over SSH later (`DevicePairing.sshCleanups`). Otherwise it hears it was
+    // removed the next time it dials, and removes that itself.
+    const removedThere = device.remoteLogin
+      ? await (this.options.removeThere?.(device) ?? Promise.resolve(false)).catch(() => false)
+      : false;
+    signal?.throwIfAborted();
     for (const record of this.options.tasks.list()) {
       if (record.deviceId !== device.id || record.workspaceState !== "present") continue;
       if (!TaskService.isClosed(record)) continue;
@@ -892,13 +909,6 @@ export class Computers {
         { news: true, data: { device: device.id } },
       );
     }
-    // Added by its address, what Firstmate set up there is removed over
-    // Remote Login now; when that cannot be done yet, this Mac tries again
-    // over SSH later (`DevicePairing.sshCleanups`). Otherwise it hears it was
-    // removed the next time it dials, and removes that itself.
-    const removedThere = device.remoteLogin
-      ? await (this.options.removeThere?.(device) ?? Promise.resolve(false)).catch(() => false)
-      : false;
     const gone = this.options.pairing.remove(device.id, {
       farewell: !removedThere,
       cleanUpThere: !removedThere,

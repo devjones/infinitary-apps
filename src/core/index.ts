@@ -154,11 +154,7 @@ export async function startCore(given: HostCapabilities, options: CoreOptions = 
   // "Keeping a copy on another computer").
   const remoteOff = () => services.policy.current().effective.disableRemoteAccess;
   const followCopies = () => {
-    if (remoteOff()) {
-      homeMove?.cancel();
-      standbys?.policyChanged();
-      return;
-    }
+    if (remoteOff()) homeMove?.cancel();
     if (standbys) return standbys.policyChanged();
     if (!homeMove || paused) return;
     standbys = standbyCopies(

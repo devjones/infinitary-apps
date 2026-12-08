@@ -276,13 +276,14 @@ export class TakeOverHere {
     this.look();
   }
 
-  dispose(): void {
+  async dispose(): Promise<void> {
     this.disposed = true;
     this.lifetime.abort();
     this.watcher?.close();
     this.watcher = null;
     if (this.timer) clearInterval(this.timer);
     this.timer = null;
+    await this.running;
   }
 
   /**
@@ -347,9 +348,9 @@ export class TakeOverHere {
       // copy here stays as it is: its files are cloned where the disk can,
       // copied where not.
       signal.throwIfAborted();
-      const newer = await this.newest(copy as Where, homeNumber);
+      const newer = await this.newest(copy as Where, homeNumber, signal);
       signal.throwIfAborted();
-      const brought = newer ? await this.bringIn(newer, ownCopy, files) : null;
+      const brought = newer ? await this.bringIn(newer, ownCopy, files, signal) : null;
       signal.throwIfAborted();
       const paths = brought ? brought.paths : lay(ownCopy, files);
       const at = (path: string) => join(files, ...path.split("/"));
@@ -445,17 +446,20 @@ export class TakeOverHere {
   private async newest(
     own: Where,
     claim: number,
+    signal: AbortSignal,
   ): Promise<{ deviceId: string; name: string; where: Where } | null> {
     const copies = this.options.copies;
     if (!copies) return null;
     let newest: { deviceId: string; name: string; where: Where; gathers: boolean } | null = null;
     for (const other of copies.inReach()) {
+      signal.throwIfAborted();
       let where: z.infer<(typeof copyOrders)[typeof COPY_WHERE_ORDER]["response"]>;
       try {
         where = copyOrders[COPY_WHERE_ORDER].response.parse(
           await copies.ask(other.deviceId, COPY_WHERE_ORDER, []),
         );
       } catch (error) {
+        signal.throwIfAborted();
         this.options.log(`could not ask ${other.deviceId} where its copy stands: ${String(error)}`);
         continue;
       }
@@ -477,6 +481,7 @@ export class TakeOverHere {
     from: { deviceId: string; name: string; where: Where },
     ownCopy: string,
     to: string,
+    signal: AbortSignal,
   ): Promise<{ paths: string[]; stream: string | null; seq: number; name: string }> {
     const copies = this.options.copies;
     if (!copies) throw new Refused(TAKE_OVER_WORDS.newerCannotGive(from.name));
@@ -484,6 +489,7 @@ export class TakeOverHere {
     const listed: { path: string; size: number; sha256: string }[] = [];
     let first: { stream: string | null; seq: number } | null = null;
     for (let page: number | null = 0; page !== null; ) {
+      signal.throwIfAborted();
       const answer = copyOrders[COPY_FILES_ORDER].response.parse(
         await copies.ask(from.deviceId, COPY_FILES_ORDER, [{ from: page }]),
       );
@@ -495,6 +501,7 @@ export class TakeOverHere {
     if (!first || first.stream !== from.where.stream || first.seq !== from.where.seq) throw moved();
     const paths: string[] = [];
     for (const file of listed) {
+      signal.throwIfAborted();
       const dest = join(to, ...file.path.split("/"));
       mkdirSync(dirname(dest), { recursive: true, mode: 0o700 });
       const here = join(ownCopy, ...file.path.split("/"));
@@ -504,10 +511,11 @@ export class TakeOverHere {
         (await hashFile(here)) === file.sha256
       )
         copyFileSync(here, dest, constants.COPYFILE_FICLONE);
-      else await this.fetch(from.deviceId, file, dest);
+      else await this.fetch(from.deviceId, file, dest, signal);
       if ((await hashFile(dest)) !== file.sha256) throw moved();
       paths.push(file.path);
     }
+    signal.throwIfAborted();
     const after = copyOrders[COPY_WHERE_ORDER].response.parse(
       await copies.ask(from.deviceId, COPY_WHERE_ORDER, []),
     );
@@ -520,15 +528,18 @@ export class TakeOverHere {
     deviceId: string,
     file: { path: string; size: number },
     dest: string,
+    signal: AbortSignal,
   ): Promise<void> {
     const copies = this.options.copies;
     if (!copies) return;
     const handle = await open(dest, "w", 0o600);
     try {
       for (let offset = 0; offset < file.size; ) {
+        signal.throwIfAborted();
         const { data } = copyOrders[COPY_PIECE_ORDER].response.parse(
           await copies.ask(deviceId, COPY_PIECE_ORDER, [{ path: file.path, offset }]),
         );
+        signal.throwIfAborted();
         const bytes = Buffer.from(data, "base64");
         if (bytes.length === 0) break;
         await handle.write(bytes, 0, bytes.length, offset);

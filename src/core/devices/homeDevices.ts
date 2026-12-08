@@ -786,6 +786,7 @@ export async function startHomeDevices(options: {
     attachCrew: ({ supervisor, placed, repos, ticker }) => {
       // Your devices, and Remove for a computer that runs work (docs/devices.md).
       const list = new Computers({
+        remoteAccessSignal: () => options.policy.remoteAccessSignal(),
         pairing: devices,
         work: workDevices,
         tasks,

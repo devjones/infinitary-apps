@@ -821,6 +821,7 @@ export class IncomingHomeMove {
             keep();
           },
           this.fromCopy.has(order.move),
+          signal,
         );
         if (to !== project.path) rewriteDatabases(homeData, [project.path], to);
       }
@@ -874,7 +875,8 @@ export class IncomingHomeMove {
     manifest: HomeMoveManifestHead,
     files: string,
     made: (clone: string) => void,
-    fromRemotes = false,
+    fromRemotes: boolean,
+    signal?: AbortSignal,
   ): Promise<string> {
     let to = this.landingOfProject(project.path, manifest);
     // A folder already there is never written over: the project lands beside it.
@@ -882,50 +884,66 @@ export class IncomingHomeMove {
       to = `${this.landingOfProject(project.path, manifest)}-${n}`;
     made(to);
     mkdirSync(dirname(to), { recursive: true });
+    const options = signal ? { signal } : {};
+    const ignoreGitFailure = () => signal?.throwIfAborted();
     if (project.bundle) {
       const bundle = join(files, ...project.bundle.split("/"));
-      await git(dirname(to), ["clone", bundle, to], { timeoutMs: 30 * 60_000 });
+      await git(dirname(to), ["clone", bundle, to], { timeoutMs: 30 * 60_000, ...options });
       // Every branch and tag as the old home kept it, not only the one checked out.
-      await git(to, [
-        "fetch",
-        "--update-head-ok",
-        bundle,
-        "+refs/heads/*:refs/heads/*",
-        "+refs/tags/*:refs/tags/*",
-      ]);
-      await git(to, ["remote", "remove", "origin"]).catch(() => "");
-    } else if (fromRemotes && project.remotes[0] && (await cloned(project.remotes[0], to))) {
+      await git(
+        to,
+        [
+          "fetch",
+          "--update-head-ok",
+          bundle,
+          "+refs/heads/*:refs/heads/*",
+          "+refs/tags/*:refs/tags/*",
+        ],
+        options,
+      );
+      await git(to, ["remote", "remove", "origin"], options).catch(ignoreGitFailure);
+    } else if (
+      fromRemotes &&
+      project.remotes[0] &&
+      (await cloned(project.remotes[0], to, signal))
+    ) {
       // Taking over: cloned again from where it lives, with this computer's own sign-in.
     } else {
       if (fromRemotes && project.remotes.length)
         this.options.log(`could not clone ${project.path} again; it starts empty`);
       mkdirSync(to, { recursive: true });
-      if (project.remotes.length) await git(to, ["init"]);
+      if (project.remotes.length) await git(to, ["init"], options);
     }
     for (const remote of project.remotes)
-      await git(to, ["remote", "add", remote.name, remote.url]).catch(() =>
-        git(to, ["remote", "set-url", remote.name, remote.url]),
+      await git(to, ["remote", "add", remote.name, remote.url], options).catch(() =>
+        git(to, ["remote", "set-url", remote.name, remote.url], options),
       );
     // What the old home last fetched from each remote, so its branches compare as they did there.
     if (project.bundle && project.remotes.length)
-      await git(to, [
-        "fetch",
-        join(files, ...project.bundle.split("/")),
-        "+refs/remotes/*:refs/remotes/*",
-      ]).catch(() => "");
+      await git(
+        to,
+        ["fetch", join(files, ...project.bundle.split("/")), "+refs/remotes/*:refs/remotes/*"],
+        options,
+      ).catch(ignoreGitFailure);
     return to;
   }
 }
 
 /** Clones a project again from one of its remotes; false when it could not, leaving nothing. */
-async function cloned(remote: { name: string; url: string }, to: string): Promise<boolean> {
+async function cloned(
+  remote: { name: string; url: string },
+  to: string,
+  signal?: AbortSignal,
+): Promise<boolean> {
   try {
     await git(dirname(to), ["clone", "--origin", remote.name, remote.url, to], {
       timeoutMs: 30 * 60_000,
+      ...(signal ? { signal } : {}),
     });
     return true;
   } catch {
     rmSync(to, { recursive: true, force: true });
+    signal?.throwIfAborted();
     return false;
   }
 }
