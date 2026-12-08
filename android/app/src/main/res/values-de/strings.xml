@@ -4516,6 +4516,8 @@
     <string name="settingsAppearanceKeepMaximized">Karten maximiert lassen</string>
     <string name="settingsAppearanceKeepMaximizedDescription">Nachdem du eine Karte maximiert hast, bleibt jede Karte maximiert, bis du eine wiederherstellst.</string>
     <string name="settingsAppearanceOwnLook">Nur auf %2$s eingestellt. %1$s behält seine eigene Einstellung.</string>
+    <string name="settingsAppearanceSideBySide">Ansichten in breiten Fenstern nebeneinander zeigen</string>
+    <string name="settingsAppearanceSideBySideDescription">In einem breiten Fenster erscheinen die Liste, die Karte und die Unterhaltung als Spalten.</string>
     <string name="settingsAppearanceSize">Größe</string>
     <string name="settingsAppearanceSizeDescription">Text und alles drumherum größer machen.</string>
     <string name="settingsAppearanceSizeDescriptionKey">Text und alles drumherum größer machen. %1$s ändert dieselbe Größe.</string>

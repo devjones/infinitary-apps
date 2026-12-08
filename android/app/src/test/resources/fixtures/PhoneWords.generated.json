@@ -3048,6 +3048,8 @@
   {"said":{"m":"settingsAppearanceKeepMaximized"},"words":"Keep cards maximized"},
   {"said":{"m":"settingsAppearanceKeepMaximizedDescription"},"words":"After you maximize a card, every card stays maximized until you restore one."},
   {"said":{"m":"settingsAppearanceOwnLook","a":{"computer":"‹computer›","place":"‹place›"}},"words":"Set on ‹place› only. ‹computer› keeps its own."},
+  {"said":{"m":"settingsAppearanceSideBySide"},"words":"Show views side by side on wide windows"},
+  {"said":{"m":"settingsAppearanceSideBySideDescription"},"words":"On a wide window, the list, the card and the conversation show as columns."},
   {"said":{"m":"settingsAppearanceSize"},"words":"Size"},
   {"said":{"m":"settingsAppearanceSizeDescription"},"words":"Make text and everything around it larger."},
   {"said":{"m":"settingsAppearanceSizeDescriptionKey","a":{"key":"‹key›"}},"words":"Make text and everything around it larger. ‹key› changes the same size."},

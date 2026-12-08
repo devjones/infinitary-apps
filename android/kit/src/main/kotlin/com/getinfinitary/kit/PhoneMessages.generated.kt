@@ -4024,6 +4024,8 @@ object PhoneMessages {
     fun `settingsAppearanceKeepMaximized`(): String = PhoneWords.format("settingsAppearanceKeepMaximized", listOf())
     fun `settingsAppearanceKeepMaximizedDescription`(): String = PhoneWords.format("settingsAppearanceKeepMaximizedDescription", listOf())
     fun `settingsAppearanceOwnLook`(`computer`: String, `place`: String): String = PhoneWords.format("settingsAppearanceOwnLook", listOf(`computer`, `place`))
+    fun `settingsAppearanceSideBySide`(): String = PhoneWords.format("settingsAppearanceSideBySide", listOf())
+    fun `settingsAppearanceSideBySideDescription`(): String = PhoneWords.format("settingsAppearanceSideBySideDescription", listOf())
     fun `settingsAppearanceSize`(): String = PhoneWords.format("settingsAppearanceSize", listOf())
     fun `settingsAppearanceSizeDescription`(): String = PhoneWords.format("settingsAppearanceSizeDescription", listOf())
     fun `settingsAppearanceSizeDescriptionKey`(`key`: String): String = PhoneWords.format("settingsAppearanceSizeDescriptionKey", listOf(`key`))

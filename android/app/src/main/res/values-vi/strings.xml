@@ -4351,6 +4351,8 @@
     <string name="settingsAppearanceKeepMaximized">Giữ thẻ ở trạng thái phóng to</string>
     <string name="settingsAppearanceKeepMaximizedDescription">Sau khi bạn phóng to một thẻ, mọi thẻ đều giữ nguyên trạng thái phóng to cho đến khi bạn thu nhỏ lại một thẻ.</string>
     <string name="settingsAppearanceOwnLook">Chỉ đặt trên %2$s. %1$s giữ cài đặt riêng.</string>
+    <string name="settingsAppearanceSideBySide">Hiển thị các chế độ xem cạnh nhau trên cửa sổ rộng</string>
+    <string name="settingsAppearanceSideBySideDescription">Trên cửa sổ rộng, danh sách, thẻ và cuộc trò chuyện hiển thị thành các cột.</string>
     <string name="settingsAppearanceSize">Kích thước</string>
     <string name="settingsAppearanceSizeDescription">Làm chữ và mọi thành phần xung quanh lớn hơn.</string>
     <string name="settingsAppearanceSizeDescriptionKey">Làm chữ và mọi thành phần xung quanh lớn hơn. %1$s cũng chỉnh cùng kích thước này.</string>

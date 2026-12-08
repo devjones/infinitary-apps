@@ -4681,6 +4681,8 @@
     <string name="settingsAppearanceKeepMaximized">Manter os cartões maximizados</string>
     <string name="settingsAppearanceKeepMaximizedDescription">Depois que você maximiza um cartão, todos ficam maximizados até você restaurar um.</string>
     <string name="settingsAppearanceOwnLook">Definido só em %2$s. %1$s mantém o próprio.</string>
+    <string name="settingsAppearanceSideBySide">Mostrar as visualizações lado a lado em janelas largas</string>
+    <string name="settingsAppearanceSideBySideDescription">Em uma janela larga, a lista, o cartão e a conversa aparecem como colunas.</string>
     <string name="settingsAppearanceSize">Tamanho</string>
     <string name="settingsAppearanceSizeDescription">Aumente o texto e tudo ao redor dele.</string>
     <string name="settingsAppearanceSizeDescriptionKey">Aumente o texto e tudo ao redor dele. %1$s muda o mesmo tamanho.</string>

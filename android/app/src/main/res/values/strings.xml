@@ -4516,6 +4516,8 @@
     <string name="settingsAppearanceKeepMaximized">Keep cards maximized</string>
     <string name="settingsAppearanceKeepMaximizedDescription">After you maximize a card, every card stays maximized until you restore one.</string>
     <string name="settingsAppearanceOwnLook">Set on %2$s only. %1$s keeps its own.</string>
+    <string name="settingsAppearanceSideBySide">Show views side by side on wide windows</string>
+    <string name="settingsAppearanceSideBySideDescription">On a wide window, the list, the card and the conversation show as columns.</string>
     <string name="settingsAppearanceSize">Size</string>
     <string name="settingsAppearanceSizeDescription">Make text and everything around it larger.</string>
     <string name="settingsAppearanceSizeDescriptionKey">Make text and everything around it larger. %1$s changes the same size.</string>
