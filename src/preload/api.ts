@@ -1,3 +1,4 @@
+import { KEEP_BOTH } from "@shared/firstMateRoles";
 import {
   type CoreInvokeChannel,
   type InvokeChannel,
@@ -340,14 +341,18 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
       restart: (deviceId) => invoke("inf:devices:restart", deviceId),
       carryOn: (from, to) => invoke("inf:devices:carry-on", from, to),
       homeMove: {
-        ready: (deviceId, leave) =>
-          leave
-            ? invoke("inf:home-move:ready", deviceId, leave)
-            : invoke("inf:home-move:ready", deviceId),
-        start: (deviceId, leave) =>
-          leave
-            ? invoke("inf:home-move:start", deviceId, leave)
-            : invoke("inf:home-move:start", deviceId),
+        ready: (deviceId, leave, address) =>
+          address
+            ? invoke("inf:home-move:ready", deviceId, leave ?? KEEP_BOTH, address)
+            : leave
+              ? invoke("inf:home-move:ready", deviceId, leave)
+              : invoke("inf:home-move:ready", deviceId),
+        start: (deviceId, leave, address) =>
+          address
+            ? invoke("inf:home-move:start", deviceId, leave ?? KEEP_BOTH, address)
+            : leave
+              ? invoke("inf:home-move:start", deviceId, leave)
+              : invoke("inf:home-move:start", deviceId),
         cancel: () => invoke("inf:home-move:cancel"),
         startHere: () => invoke("inf:home-move:start-here"),
         lookForSpace: (deviceId, line) => invoke("inf:home-move:look-for-space", deviceId, line),

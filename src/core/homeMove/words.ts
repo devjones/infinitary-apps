@@ -114,6 +114,10 @@ export const HOME_MOVE_WORDS = {
     isTailscaleDialTarget(address)
       ? m.devicesMoveReachedTailscale({ computer: name, address })
       : m.devicesMoveReached({ computer: name, address }),
+  givenAddressFailed: (name: string, address: string, result?: string) =>
+    result === "other-key"
+      ? m.settingsControllingReachOtherKey({ name, address })
+      : m.settingsControllingReachNoAnswer({ address }),
   space: (name: string, free: number, needs: number) =>
     m.devicesMoveSpace({ computer: name, ...spaceFigures(free, needs) }),
   /** `name` is this computer's own, which stages the move. */

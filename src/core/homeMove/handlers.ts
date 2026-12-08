@@ -13,12 +13,12 @@ const NO_MOVE = "This first mate cannot move to another computer.";
 /** Settings -> Devices' requests about moving the first mate (docs/devices.md, "Moving the first mate"). */
 export function homeMoveHandlers(move: OutgoingHomeMove | undefined): HomeMoveHandlers {
   return {
-    "inf:home-move:ready": (deviceId, leave) => {
+    "inf:home-move:ready": (deviceId, leave, address) => {
       if (!move) throw new Error(NO_MOVE);
-      return move.ready(deviceId, leave);
+      return move.ready(deviceId, leave, address);
     },
-    "inf:home-move:start": (deviceId, leave) =>
-      move ? move.start(deviceId, leave) : { ok: false, text: NO_MOVE },
+    "inf:home-move:start": (deviceId, leave, address) =>
+      move ? move.start(deviceId, leave, address) : { ok: false, text: NO_MOVE },
     "inf:home-move:cancel": () => (move ? move.cancel() : { ok: false, text: NO_MOVE }),
     "inf:home-move:start-here": () => (move ? move.startHere() : { ok: false, text: NO_MOVE }),
     "inf:home-move:look-for-space": (deviceId, line) =>
