@@ -53,7 +53,8 @@ export type PlanEventCheck = { eventRefusal?(event: PlanEvent): string | undefin
 /**
  * Refuses a plan card whose declaration start_plan could not file, before the
  * card goes up: parts on a task that is no answer, a chain with a cycle or
- * an unresolved reference, a part that names no kind
+ * an unresolved reference, a step's `when` on a card that is no plan's, a
+ * part that names no kind
  * (`missingKindRefusal`), a review or a merged need on an answer part
  * (`answerPartRefusal`), a merged need that does not say why
  * (`mergedNeedRefusal`), a part waiting for an outside event Automation
@@ -70,6 +71,13 @@ export function checkPlanDeclaration(
   input: { body?: string; planParts?: PlanPart[]; requiredActions?: RequiredAction[] },
   events?: PlanEventCheck,
 ): void {
+  const conditional = input.requiredActions?.find((step) => step.when);
+  if (conditional && !isAnswer)
+    throw new CardRefusedError(
+      `Card refused: step ${conditional.id} carries when, which only a plan card's step takes, since only start_plan reads the captain's answers. Leave when out of a merge card's required actions.`,
+      "shape",
+      "a step's when on a task that is not an answer",
+    );
   if (input.planParts === undefined) {
     if (input.requiredActions !== undefined)
       tasks.delivery.validateRequiredActions(taskId, input.requiredActions);
@@ -81,7 +89,7 @@ export function checkPlanDeclaration(
       "shape",
       "parts on a task that is not an answer",
     );
-  const careful = carefulAskRefusal(input.planParts, input.body ?? "");
+  const careful = carefulAskRefusal(input.planParts, input.body ?? "", input.requiredActions);
   if (careful) throw new CardRefusedError(`Card refused: ${careful}`, "shape", careful);
   const unsaid =
     missingKindRefusal(input.planParts) ??

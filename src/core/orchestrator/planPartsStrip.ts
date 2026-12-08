@@ -262,16 +262,7 @@ export function planPartsStrip(
       ),
       needs,
     );
-    const onlyIf = part.when
-      ? line(
-          said("planPartOnlyIf", {
-            choice: part.when.values
-              .map((value) => labels.get(`${part.when?.question}\u0000${value}`) ?? value)
-              .join(" / "),
-          }),
-          "data-inf-plan-only-if",
-        )
-      : "";
+    const onlyIf = onlyIfLine(part.when);
     const plans =
       part.kind === "plan"
         ? line(said("planPartPlansFirst"))
@@ -289,6 +280,19 @@ export function planPartsStrip(
       order: PLAN_ROWS + at,
       ...(part.when ? { onlyIf: true } : {}),
     };
+  }
+
+  /** A part's or step's `when`, in the words of the options it names. */
+  function onlyIfLine(when: PlanPart["when"] | RequiredAction["when"]): string {
+    if (!when) return "";
+    return line(
+      said("planPartOnlyIf", {
+        choice: when.values
+          .map((value) => labels.get(`${when.question}\u0000${value}`) ?? value)
+          .join(" / "),
+      }),
+      "data-inf-plan-only-if",
+    );
   }
 
   function stepRow(step: RequiredAction): ChartRow {
@@ -313,16 +317,17 @@ export function planPartsStrip(
       id: step.id,
       number: saidMark(said("planStepYou")),
       label: `<strong>${escapeCardText(step.title)}</strong>`,
-      lines: list(
+      lines: `${list(
         said("planStepAsksAtApproval"),
         (need) => said("planStepAsksAfter", { need }),
         said("planStepAsksAfterAll"),
         needs,
-      ),
+      )}${onlyIfLine(step.when)}`,
       start: startOf(waits),
       waits,
       order: PLAN_ROWS + parts.length + [...steps.keys()].indexOf(step.id),
       step: true,
+      ...(step.when ? { onlyIf: true } : {}),
     };
   }
 
@@ -553,25 +558,31 @@ function carefulTick(part: PlanPart, number: string): string {
  * Why a plan card's own words ask careful review where the app now asks it
  * itself (INF-7994): a part declaring `when.careful`, which offers careful
  * review as one more option of its question, or on a card that declares
- * parts, a part whose `when` names the ticks' answer where the card draws
- * them (`drawsCarefulTicks`), a body control named
- * as the app's ticks, or a checkbox question, not one a part's `when` names,
- * whose options are part ids. Undefined when none.
+ * parts, a part or step whose `when` names the ticks' answer where the card
+ * draws them (`drawsCarefulTicks`), a body control named as the app's ticks,
+ * or a checkbox question, not one a part's or step's `when` names, whose
+ * options are part ids. Undefined when none.
  */
-export function carefulAskRefusal(parts: readonly PlanPart[], body: string): string | undefined {
+export function carefulAskRefusal(
+  parts: readonly PlanPart[],
+  body: string,
+  steps: readonly RequiredAction[] = [],
+): string | undefined {
   const offered = parts.find((part) => part.when?.careful?.length);
   if (offered)
     // i18n-exempt: a refusal served to the model that declares the chain, never shown to a person
     return `part ${offered.id} declares when.careful, which offers careful review as an option of its question. Careful review is never an option of another question: drop when.careful and the careful option, and give the part a review reason if you recommend a careful review of it. The app draws a careful review tick on each change part's row.`;
   if (!parts.length) return undefined;
   const gate = drawsCarefulTicks(parts)
-    ? parts.find((part) => part.when?.question === CAREFUL_TICKS_NAME)
+    ? [...parts, ...steps].find((one) => one.when?.question === CAREFUL_TICKS_NAME)
     : undefined;
   if (gate)
     // i18n-exempt: a refusal served to the model that declares the chain, never shown to a person
-    return `part ${gate.id}'s when names ${CAREFUL_TICKS_NAME}, the answer of the app's careful review ticks, so a careful review tick would decide whether the part is built. Name the question that chooses the approach instead.`;
+    return `${parts.includes(gate as PlanPart) ? "part" : "step"} ${gate.id}'s when names ${CAREFUL_TICKS_NAME}, the answer of the app's careful review ticks, so a careful review tick would decide whether it is filed. Name the question that chooses the approach instead.`;
   const ids = new Set(parts.map((part) => part.id));
-  const gating = new Set(parts.flatMap((part) => (part.when ? [part.when.question] : [])));
+  const gating = new Set(
+    [...parts, ...steps].flatMap((one) => (one.when ? [one.when.question] : [])),
+  );
   const boxes = new Map<string, string[]>();
   const walk = (nodes: DomNode[]): void => {
     for (const node of nodes as LabelNode[]) {

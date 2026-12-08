@@ -279,8 +279,8 @@ export type ResolvedPlan = {
 };
 
 /**
- * The declaration as approved: the captain's answers decide each part with
- * a `when`, then the first mate's changes apply. A dropped part or step
+ * The declaration as approved: the captain's answers decide each part and
+ * step with a `when`, then the first mate's changes apply. A dropped part or step
  * hands its own needs to whatever needed it, so the chain keeps its order
  * and no wait on it is left behind. A dropped part's outside event is not
  * handed on, since a part waits for one event at most and the event was the
@@ -314,11 +314,10 @@ export function resolvePlan(
         change.repo ||
         change.kind ||
         change.needs ||
-        change.include ||
         change.waits_for !== undefined)
     )
       // i18n-exempt: served only to the model that declared or files the chain
-      return { refused: `changes may only drop step ${change.id}.` };
+      return { refused: `changes may only drop or include step ${change.id}.` };
     // i18n-exempt: served only to the model that declared or files the chain
     if (change.drop) dropped.set(change.id, "dropped by the approval's words");
     if (change.include) included.add(change.id);
@@ -342,14 +341,14 @@ export function resolvePlan(
     changes.filter((change) => parts.has(change.id)),
   );
   if (merging) return { refused: merging };
-  for (const part of parts.values()) {
-    if (!part.when || included.has(part.id) || dropped.has(part.id)) continue;
-    const answer = answers.find((entry) => entry.name === part.when?.question);
-    if (!answer?.values.some((value) => part.when?.values.includes(value)))
+  for (const { id, when } of [...parts.values(), ...steps.values()]) {
+    if (!when || included.has(id) || dropped.has(id)) continue;
+    const answer = answers.find((entry) => entry.name === when.question);
+    if (!answer?.values.some((value) => when.values.includes(value)))
       dropped.set(
-        part.id,
+        id,
         // i18n-exempt: served only to the model that declared or files the chain
-        `only when ${part.when.question} is ${part.when.values.join(" or ")}; the captain answered ${answer?.values.join(", ") || "nothing"}`,
+        `only when ${when.question} is ${when.values.join(" or ")}; the captain answered ${answer?.values.join(", ") || "nothing"}`,
       );
   }
   const needsOf = (id: string): PlanNeed[] =>
@@ -471,6 +470,12 @@ export type StartedPlan = {
     event?: PlanEvent;
   }[];
   left: { id: string; why: string }[];
+  /**
+   * Each filed step no filed part needs, on a plan that declared parts, so
+   * the first mate reads whether the approval still wants it, as when the
+   * part it was for was left out (INF-10718, finding 1).
+   */
+  unneeded: string[];
   careful: string[];
   /** Each unstarted task whose wait on the plan moved to the filed parts, in the same write. */
   carried: { waiter: TaskRecord; to: TaskRecord[] }[];
@@ -605,7 +610,8 @@ export function startPlan(
           });
           filed.set(part.id, record);
         }
-        const steps = resolved.steps.map((step) => ({
+        // A filed step's condition was met or included, so its task keeps no `when`.
+        const steps = resolved.steps.map(({ when: _met, ...step }) => ({
           ...step,
           prerequisites: [
             ...step.prerequisites,
@@ -689,6 +695,7 @@ function summary(
   again: boolean,
 ): Omit<StartedPlan, "carried"> {
   const parts = new Map(record.parts.map((part) => [part.id, part]));
+  const needed = new Set(record.parts.flatMap((part) => part.needs.map((need) => need.on)));
   const filed = Object.entries(record.tasks).flatMap(([id, taskId]) => {
     const task = tasks.get(taskId);
     if (!task) return [];
@@ -704,5 +711,8 @@ function summary(
       },
     ];
   });
-  return { filed, left, careful, again };
+  const unneeded = chain.parts.length
+    ? filed.flatMap((entry) => (entry.kind === "step" && !needed.has(entry.id) ? [entry.id] : []))
+    : [];
+  return { filed, left, unneeded, careful, again };
 }

@@ -8,6 +8,16 @@ const whyOnlyYou = z
   .max(100)
   .regex(/^[^\r\n\u2028\u2029]+$/);
 
+/**
+ * A plan card's step filed only when the captain's answer to `question` holds one of `values`,
+ * as a part's `when` (docs/required-actions.md, "A plan's steps"); start_plan reads it and the
+ * step it files no longer carries it.
+ */
+export const requiredActionWhenSchema = z.object({
+  question: z.string().min(1).max(64),
+  values: z.array(z.string().min(1).max(200)).min(1).max(20),
+});
+
 /** Display-only obligations, never executable instructions or permission to run them. */
 export const requiredActionSchema = z.object({
   id: z
@@ -31,6 +41,7 @@ export const requiredActionSchema = z.object({
       minVersion: z.string().regex(/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/),
     }),
   ]),
+  when: requiredActionWhenSchema.optional(),
 });
 export const requiredActionsSchema = z.array(requiredActionSchema).max(20);
 // Kept cards and offers predate the reason; only authors of new steps must supply it.
