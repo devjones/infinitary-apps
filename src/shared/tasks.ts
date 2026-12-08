@@ -412,7 +412,7 @@ export const crewStopSchema = z.strictObject({
 });
 export type CrewStop = z.infer<typeof crewStopSchema>;
 
-export const taskViewSchema = z.object({
+const taskViewShape = {
   id: z.string(),
   /** `<PROJECT_KEY>-<seq>`, the conversational handle (D6). */
   key: z.string(),
@@ -616,7 +616,13 @@ export const taskViewSchema = z.object({
   updatedAt: z.number(),
   startedAt: z.number().nullable(),
   closedAt: z.number().nullable(),
-});
+};
+// An interface, unlike a type alias, makes the IPC contracts' inferred types
+// print this shape by name; inlined, they pass the compiler's serialization
+// limit (TS7056).
+type TaskViewFields = typeof taskViewShape;
+export interface TaskViewShape extends TaskViewFields {}
+export const taskViewSchema: z.ZodObject<TaskViewShape> = z.object(taskViewShape);
 export type TaskView = z.infer<typeof taskViewSchema>;
 
 /**
