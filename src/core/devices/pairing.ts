@@ -36,7 +36,7 @@ import type {
 } from "@shared/phonePush";
 import { devicePlace } from "@shared/signIns";
 import type { PhoneStandby } from "@shared/standbyPhone";
-import { tailscaleCallerLabel } from "@shared/tailscale";
+import { type PhoneTailscale, tailscaleCallerLabel } from "@shared/tailscale";
 import type { z } from "zod";
 import {
   isThisMachine,
@@ -195,6 +195,8 @@ export class DevicePairing implements PairedDevices {
   private reachedAt = new Map<string, string>();
   /** Display-only Tailscale caller name for devices admitted over built-in Tailscale. */
   private readonly tailscaleCallers = new Map<string, string>();
+  /** What each phone last said of its own Tailscale (`phone-tailscale`); never saved. */
+  private readonly phoneTailscales = new Map<string, PhoneTailscale>();
   /**
    * Whether each device listed before the list kept where it joined from
    * dials from this Mac itself, as its newest connection found it.
@@ -558,6 +560,7 @@ export class DevicePairing implements PairedDevices {
     }
     if (this.reachedAt.delete(deviceId)) this.saveReached();
     this.tailscaleCallers.delete(deviceId);
+    this.phoneTailscales.delete(deviceId);
     if (this.systems.delete(deviceId) && !this.systemsUnreadable) this.saveSystems();
     this.names.forget(deviceId);
     this.abilities.forget(deviceId);
@@ -576,6 +579,21 @@ export class DevicePairing implements PairedDevices {
     if (!isPhone({ system: this.systems.get(deviceId)?.system }))
       throw new Error("Only a paired phone has its cards pushed.");
     return this.phonePushRecords.set(deviceId, registration);
+  }
+
+  /** Only a phone on the paired list says its own Tailscale. */
+  setPhoneTailscale(deviceId: string, report: PhoneTailscale): void {
+    if (!this.entries.some((entry) => entry.id === deviceId))
+      throw new Error("No device with that id is on the list.");
+    if (!isPhone({ system: this.systems.get(deviceId)?.system }))
+      throw new Error("Only a paired phone says its own Tailscale.");
+    const kept = this.phoneTailscales.get(deviceId);
+    if (kept?.inApp === report.inApp && kept.privateNetwork === report.privateNetwork) return;
+    this.phoneTailscales.set(deviceId, {
+      inApp: report.inApp,
+      privateNetwork: report.privateNetwork,
+    });
+    this.changed();
   }
 
   pushTargets(): PhonePushTarget[] {
@@ -1673,6 +1691,7 @@ export class DevicePairing implements PairedDevices {
     }
     const reachedOn = classified.network;
     const tailscaleCaller = this.tailscaleCallers.get(entry.id);
+    const phoneTailscale = this.phoneTailscales.get(entry.id);
     return {
       ...this.names.shown(view),
       ...(remoteLogin ? { remoteLogin } : {}),
@@ -1687,6 +1706,7 @@ export class DevicePairing implements PairedDevices {
         phone: isPhone({ system: said?.system }),
         onThisMac: entry.onThisMac,
       }),
+      ...(phoneTailscale ? { phoneTailscale } : {}),
     };
   }
 

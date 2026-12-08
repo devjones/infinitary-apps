@@ -14569,6 +14569,21 @@
               "minLength": 1,
               "maxLength": 255
             },
+            "phoneTailscale": {
+              "type": "object",
+              "properties": {
+                "inApp": {
+                  "type": "boolean"
+                },
+                "privateNetwork": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "inApp",
+                "privateNetwork"
+              ]
+            },
             "tasks": {
               "type": "integer",
               "minimum": 0,
@@ -15193,6 +15208,21 @@
                 "type": "string",
                 "minLength": 1,
                 "maxLength": 255
+              },
+              "phoneTailscale": {
+                "type": "object",
+                "properties": {
+                  "inApp": {
+                    "type": "boolean"
+                  },
+                  "privateNetwork": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "inApp",
+                  "privateNetwork"
+                ]
               },
               "tasks": {
                 "type": "integer",
@@ -16319,6 +16349,21 @@
                 "type": "string",
                 "minLength": 1,
                 "maxLength": 255
+              },
+              "phoneTailscale": {
+                "type": "object",
+                "properties": {
+                  "inApp": {
+                    "type": "boolean"
+                  },
+                  "privateNetwork": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "inApp",
+                  "privateNetwork"
+                ]
               },
               "tasks": {
                 "type": "integer",
@@ -18219,6 +18264,46 @@
         ]
       }
     },
+    "inf:devices:phone-tailscale": {
+      "effect": "read",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "object",
+            "properties": {
+              "inApp": {
+                "type": "boolean"
+              },
+              "privateNetwork": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "inApp",
+              "privateNetwork"
+            ],
+            "additionalProperties": false
+          }
+        ],
+        "items": false,
+        "minItems": 1,
+        "maxItems": 1
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "const": true
+          }
+        },
+        "required": [
+          "ok"
+        ]
+      }
+    },
     "inf:devices:remove": {
       "effect": "change",
       "reach": "views",
@@ -18609,6 +18694,21 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 255
+          },
+          "phoneTailscale": {
+            "type": "object",
+            "properties": {
+              "inApp": {
+                "type": "boolean"
+              },
+              "privateNetwork": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "inApp",
+              "privateNetwork"
+            ]
           },
           "tasks": {
             "type": "integer",
@@ -19199,6 +19299,21 @@
             "minLength": 1,
             "maxLength": 255
           },
+          "phoneTailscale": {
+            "type": "object",
+            "properties": {
+              "inApp": {
+                "type": "boolean"
+              },
+              "privateNetwork": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "inApp",
+              "privateNetwork"
+            ]
+          },
           "tasks": {
             "type": "integer",
             "minimum": 0,
@@ -19746,6 +19861,21 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 255
+          },
+          "phoneTailscale": {
+            "type": "object",
+            "properties": {
+              "inApp": {
+                "type": "boolean"
+              },
+              "privateNetwork": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "inApp",
+              "privateNetwork"
+            ]
           },
           "tasks": {
             "type": "integer",
@@ -20646,6 +20776,21 @@
                 "type": "string",
                 "minLength": 1,
                 "maxLength": 255
+              },
+              "phoneTailscale": {
+                "type": "object",
+                "properties": {
+                  "inApp": {
+                    "type": "boolean"
+                  },
+                  "privateNetwork": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "inApp",
+                  "privateNetwork"
+                ]
               },
               "tasks": {
                 "type": "integer",
@@ -155242,6 +155387,21 @@
               "type": "string",
               "minLength": 1,
               "maxLength": 255
+            },
+            "phoneTailscale": {
+              "type": "object",
+              "properties": {
+                "inApp": {
+                  "type": "boolean"
+                },
+                "privateNetwork": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "inApp",
+                "privateNetwork"
+              ]
             },
             "tasks": {
               "type": "integer",
