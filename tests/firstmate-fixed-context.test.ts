@@ -87,10 +87,10 @@ const FIXED_CONTEXT_BOUNDARY = FIRSTMATE_BUDGET;
 
 describe("the Firstmate's fixed context (contract v4.59)", () => {
   it("stays under its hard line by the app's own count", async () => {
-    // (65,536 - 12,288 - 33,476) + 1,024, leaving 32,452 of the 64K window's
+    // 65,536 - 12,288 - 33,476, leaving 33,476 of the 64K window's
     // conversation. The pin is the derivation, not a ceiling kept beside it.
-    expect(PROMISED_CONVERSATION).toBe(32_452);
-    expect(FIXED_CONTEXT_BOUNDARY).toBe(20_796);
+    expect(PROMISED_CONVERSATION).toBe(33_476);
+    expect(FIXED_CONTEXT_BOUNDARY).toBe(19_772);
     // INF-2930: it fails only past the hard line; the prompt-budget check on
     // main holds the budget and files the trim.
     const tokens = fixedTokens(await fixedContext(false));
@@ -126,7 +126,7 @@ describe("the Firstmate's fixed context (contract v4.59)", () => {
     // while an overrun waits for its trim.
     expect(fits(roomAtHardLine(FIXED_CONTEXT_BOUNDARY, RAISED_HARD_LINE_FACTOR))).toBe(true);
     // The boundary leaves exactly that conversation, no separately kept slack.
-    expect(OLLAMA_MIN_CONTEXT - LOCAL_CONTEXT_RESERVE - FIXED_CONTEXT_BOUNDARY).toBe(32_452);
+    expect(OLLAMA_MIN_CONTEXT - LOCAL_CONTEXT_RESERVE - FIXED_CONTEXT_BOUNDARY).toBe(33_476);
     // The check is the real one: it refuses what cannot fit.
     const room = OLLAMA_MIN_CONTEXT - LOCAL_CONTEXT_RESERVE - fixedTokens({ systemPrompt, tools });
     expect(fits(room)).toBe(true);
@@ -241,17 +241,17 @@ const LEDGER: { rule: string; home: Home; says: string }[] = [
   // runbook's.
   {
     rule: "a review is commissioned when the builder's report or the captain asks for one",
-    home: "core",
+    home: { guide: "delivery" },
     says: "when a builder's report or the captain asks for one, spawn_crewmate with review_of naming that task and the user's words",
   },
   {
     rule: "what each care asks is the care guidance's, never a hold of the host's",
-    home: "core",
+    home: { guide: "delivery" },
     says: "what each care asks is the care guidance's, never a hold of the host's",
   },
   {
     rule: "every fix and review steer carries the captain's latest decision",
-    home: "core",
+    home: { guide: "delivery" },
     says: "Carry the latest captain decision into every fix and review steer; a genuinely new, materially different problem is still reviewable.",
   },
   {
@@ -471,7 +471,7 @@ const LEDGER: { rule: string; home: Home; says: string }[] = [
   },
   {
     rule: "who merges a reviewed task once it passes and is green",
-    home: "core",
+    home: { guide: "delivery" },
     says: "Green: the crewmate's merge card decides, never you; the app merges from it with autonomy on.",
   },
   {
@@ -517,7 +517,7 @@ const LEDGER: { rule: string; home: Home; says: string }[] = [
   },
   {
     rule: "a red check is diagnosed before it is fixed",
-    home: "core",
+    home: { guide: "delivery" },
     says: "Read PR ci from its report or crew_status. Not green: failed-step/log diagnosis;",
   },
   {
@@ -598,12 +598,12 @@ const LEDGER: { rule: string; home: Home; says: string }[] = [
   },
   {
     rule: "flowing text in a figure is foreignObject",
-    home: "authoring",
+    home: { guide: "figures" },
     says: "text elements do not wrap, so shorten labels or use foreignObject for flowing text",
   },
   {
     rule: "each figure lights its own element",
-    home: "authoring",
+    home: { guide: "figures" },
     says: "one accent per figure, not per card",
   },
   {
@@ -861,13 +861,13 @@ const PROTECTED: { intent: ProtectedIntent; rule: string; home: Home; says: stri
   {
     intent: "merges",
     rule: "the crewmate's merge card decides a green change, never the first mate",
-    home: "core",
+    home: { guide: "delivery" },
     says: "Green: the crewmate's merge card decides, never you;",
   },
   {
     intent: "merges",
     rule: "merge consent is never inferred",
-    home: "core",
+    home: { guide: "delivery" },
     says: "never infer merge consent.",
   },
   {
@@ -885,7 +885,7 @@ const PROTECTED: { intent: ProtectedIntent; rule: string; home: Home; says: stri
   {
     intent: "tests",
     rule: "a red check is diagnosed before it is fixed or rerun",
-    home: "core",
+    home: { guide: "delivery" },
     says: "Not green: failed-step/log diagnosis; own regression repair; evidenced flake reserve one failed-job rerun;",
   },
   {

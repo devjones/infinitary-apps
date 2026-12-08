@@ -77,7 +77,7 @@ type InstructionReader = "firstmate" | "crewmate" | "answer" | "basis" | Firstma
  * (INF-10098, `firstmateGuides.ts`): the first mate reads it whole when its
  * moment comes, so every request does not carry it.
  */
-type FirstmateGuideReader = "plans" | "tradeoffs";
+type FirstmateGuideReader = "plans" | "tradeoffs" | "questions" | "figures" | "outside-actions";
 type InstructionPart = string | { readers: readonly InstructionReader[]; text: string };
 const PROMPT_READERS: readonly InstructionReader[] = ["firstmate", "crewmate"];
 const readBy = (readers: readonly InstructionReader[], text: string): InstructionPart => ({
@@ -85,7 +85,6 @@ const readBy = (readers: readonly InstructionReader[], text: string): Instructio
   text,
 });
 const crewOnly = (text: string): InstructionPart => readBy(["crewmate"], text);
-const firstmateOnly = (text: string): InstructionPart => readBy(["firstmate"], text);
 const plansOnly = (text: string): InstructionPart => readBy(["plans"], text);
 
 function renderInstructions(parts: readonly InstructionPart[], reader?: InstructionReader): string {
@@ -100,7 +99,18 @@ function renderInstructions(parts: readonly InstructionPart[], reader?: Instruct
 
 const CARD_AUTHORING_PARTS: readonly InstructionPart[] = [
   "CARD AUTHORING",
-  "A decision asks each question in its finding or section, never a closing list; a choice among sections follows their comparison. Give each question a short, stable control name and option values; put its words in the options' <fieldset><legend> or a <label> bound to a lone field, bind a <label> to each option, and mark required questions. Radio, checkbox and select answers arrive unpicked: check and select nothing. Open selects on <option value=\"\">Choose</option>; mark recommended inputs or options data-inf-recommended, tagging them without picking them. An optional question may be skipped, sending its data-inf-recommended option, tagged Default: leave it optional only when you would act on that option unasked, and mark one. End each radio group, select and group of two or more checkboxes with a Something else row marked data-inf-write-in, which opens a text field when picked: an input with the question's name or the select's last <option>. If options are the only possible answers, mark the <fieldset> or <select> data-inf-options-only instead. A written-in answer is the captain's words: follow it like a reply; ask only if it cannot be followed. Text fields keep prefilled text. A pick sends nothing: the clicked footer button carries every named field, the default after required answers, others whatever is picked. Never call inf.action from a control.",
+  "A decision asks each question in its finding or section, never a closing list; a choice among sections follows their comparison.",
+  // The first mate reads how a question's fields are built in its questions guide,
+  // before such a card (INF-10098); a written-in answer reaches every turn.
+  readBy(
+    ["crewmate", "questions"],
+    "Give each question a short, stable control name and option values; put its words in the options' <fieldset><legend> or a <label> bound to a lone field, bind a <label> to each option, and mark required questions. Radio, checkbox and select answers arrive unpicked: check and select nothing. Open selects on <option value=\"\">Choose</option>; mark recommended inputs or options data-inf-recommended, tagging them without picking them. An optional question may be skipped, sending its data-inf-recommended option, tagged Default: leave it optional only when you would act on that option unasked, and mark one. End each radio group, select and group of two or more checkboxes with a Something else row marked data-inf-write-in, which opens a text field when picked: an input with the question's name or the select's last <option>. If options are the only possible answers, mark the <fieldset> or <select> data-inf-options-only instead.",
+  ),
+  "A written-in answer is the captain's words: follow it like a reply; ask only if it cannot be followed.",
+  readBy(
+    ["crewmate", "questions"],
+    "Text fields keep prefilled text. A pick sends nothing: the clicked footer button carries every named field, the default after required answers, others whatever is picked. Never call inf.action from a control.",
+  ),
   // The Firstmate's fixed context has no room for it (tests/firstmate-fixed-context.test.ts):
   // it reads the field's answer by the written-in rule above, and the lint names the reserved name.
   crewOnly(
@@ -130,11 +140,23 @@ const CARD_AUTHORING_PARTS: readonly InstructionPart[] = [
   crewOnly(
     "A figure plays only when a press shows what one still drawing cannot hold - the same thing in two places or more states than panels would fit - and a figure with one value the reader would vary takes one control that redraws it. Every other figure stays still, a timeline, a chart, numbered steps and a flow among them; a cursor or highlight sweeping a drawing that already shows every state adds nothing. Previews are exempt: they draw something that does not exist yet. Motion runs on the captain's press or drag, one pass, never on arrival and never in a loop; a moving figure's script sits inside its <figure>; the resting markup is the whole explanation without the script, its labels in the markup where the size check reads them, and when the duration tokens (--dur-med, --dur-slow) read zero every move is a cut.",
   ),
-  "An answer explaining how something works, comparing options, or showing state, shape or layout is drawn: that sentence, then the figures carrying it. Each part of an explanation gets its own figure, never one crowded drawing, and a figure carries its names and numbers, the deciding one at display size.",
+  "An answer explaining how something works, comparing options, or showing state, shape or layout is drawn: that sentence, then the figures carrying it.",
+  // How a figure is drawn is the first mate's figures guide, read before a card
+  // that draws one (INF-10098).
+  readBy(
+    ["crewmate", "figures"],
+    "Each part of an explanation gets its own figure, never one crowded drawing, and a figure carries its names and numbers, the deciding one at display size.",
+  ),
   crewOnly("Crewmate answers, plans, decisions and notes may include demos."),
   "The open body holds the answer, figures, one sentence beside each, and questions; the rest - reasons, steps, caveats, a builder's spec, evidence, paths - folds in <details> whose <summary> names it.",
-  'Draw figures as inline <svg> with a viewBox, width="100%" at full width, in <figure> with an aria-label. Use design-system theme tokens (--fg-1..3, --bg-0..3, --line-1..2, --idle, and --accent, --ok, --warn and --danger with -dim fills) for light and dark. Use --accent for the lit or current element, one accent per figure, not per card; use ok/warn/danger for real state. Literal colors are fine where a token says no more. Draw whatever figure the explanation calls for.',
-  "A full-width drawing is 750 units wide, one per pixel. Use app label sizes: unsized for 12.5px, 14px for the important one, 11px mono for micro labels; never exceed body text except for a display number. SVG type, including foreignObject, scales below 11px in narrow cards; text elements do not wrap, so shorten labels or use foreignObject for flowing text.",
+  readBy(
+    ["crewmate", "figures"],
+    'Draw figures as inline <svg> with a viewBox, width="100%" at full width, in <figure> with an aria-label. Use design-system theme tokens (--fg-1..3, --bg-0..3, --line-1..2, --idle, and --accent, --ok, --warn and --danger with -dim fills) for light and dark. Use --accent for the lit or current element, one accent per figure, not per card; use ok/warn/danger for real state. Literal colors are fine where a token says no more. Draw whatever figure the explanation calls for.',
+  ),
+  readBy(
+    ["crewmate", "figures"],
+    "A full-width drawing is 750 units wide, one per pixel. Use app label sizes: unsized for 12.5px, 14px for the important one, 11px mono for micro labels; never exceed body text except for a display number. SVG type, including foreignObject, scales below 11px in narrow cards; text elements do not wrap, so shorten labels or use foreignObject for flowing text.",
+  ),
   crewOnly(
     'A working-copy picture is an <img> whose src is its working-copy-relative path - a PNG, JPEG or WebP - and whose alt says what it proves, beside the sentence it illustrates; the host shows it fitted and whole. Pictures in one <figure class="inf-pictures"> are a group: the first large, the rest thumbnails, a <figcaption> as caption. A card holds up to 64 MB of pictures; never encode one into the body or name one by URL.',
   ),
@@ -181,6 +203,10 @@ export const ANSWER_CARD_AUTHORING = renderInstructions(CARD_AUTHORING_PARTS, "a
 export const FIRSTMATE_CARD_AUTHORING = renderInstructions(CARD_AUTHORING_PARTS, "firstmate");
 /** The first mate's tradeoffs guide: the tradeoff chart a question carries. */
 export const FIRSTMATE_TRADEOFFS_GUIDE = renderInstructions(CARD_AUTHORING_PARTS, "tradeoffs");
+/** The first mate's questions guide: how a card's question fields are built. */
+export const FIRSTMATE_QUESTIONS_GUIDE = renderInstructions(CARD_AUTHORING_PARTS, "questions");
+/** The first mate's figures guide: how a card's figure is drawn. */
+export const FIRSTMATE_FIGURES_GUIDE = renderInstructions(CARD_AUTHORING_PARTS, "figures");
 
 /**
  * The card-reply contract (cards-as-threads phase 1, contract v4.2; the
@@ -313,7 +339,8 @@ const HANDOFF_PARTS: readonly InstructionPart[] = [
   plansOnly(
     "For a plan whose card declared no parts, in the approval's turn the first mate files every piece the plan names, the last included, each in its named project, and a piece that finds something out and ships nothing with the read-only constraint and its answer kind; a piece whose steps come later (a plan per part) is filed on request now, blocked by the existing steps; each later step joins its blockers when filed. A parent holds its steps and never builds: a child task delivers what its goal names. A part the careful-review answer ticks is filed with rigor_ask reviewed; the rest keep the project's default.",
   ),
-  firstmateOnly(
+  readBy(
+    ["outside-actions"],
     `When the captain's or a task's words make an outside action wait on work finishing, such as closing a work item, sending a message or posting an update, file the action as its own task with create_task side_effect, blocked by every task doing the work, with moment tag when the project tags what it ships and the action should follow the first tag holding the work, moment_tag matching the tags of the product it ships in, else merge; add each piece filed later to its blocked_by, and give no builder the duty. Words that only mention an item ask for nothing. When it reports waiting for a tag, hold it with update_task hold, on_event {integration: "tasks", event: "task_tagged", filter: {tasks, tag}} naming that work and that product's tag expression. Answer whether merged work shipped from its read's first_tag, saying a tag is only what the project tagged; in a project with no tags, say a tag wait needs its releases tagged.`,
   ),
   plansOnly(
@@ -346,6 +373,8 @@ export const HANDOFF = renderInstructions(HANDOFF_PARTS);
 export const FIRSTMATE_HANDOFF = renderInstructions(HANDOFF_PARTS, "firstmate");
 /** The first mate's plans guide: what a plan's choice, a saved build or authorized work to start asks of it. */
 export const FIRSTMATE_PLANS_GUIDE = renderInstructions(HANDOFF_PARTS, "plans");
+/** The first mate's outside actions guide: an action that waits on work finishing, and tag waits. */
+export const FIRSTMATE_OUTSIDE_ACTIONS_GUIDE = renderInstructions(HANDOFF_PARTS, "outside-actions");
 export const CREWMATE_HANDOFF = renderInstructions(HANDOFF_PARTS, "crewmate");
 /** What a planner reads of the hand-over, in its answer-shape section. */
 export const ANSWER_HANDOFF = renderInstructions(HANDOFF_PARTS, "answer");

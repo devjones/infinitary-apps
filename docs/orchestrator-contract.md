@@ -40,7 +40,7 @@ Its prompt keeps one line naming each guide and its moment, and every rule a tur
 It reads one whole with `app_state`'s named read `firstmate.guide`, by name, the way it reads anything else on demand: the captain's answer on that plan was that the first mate's reads go through commands as much as possible, so a guide adds no typed tool, and once the first mate's commands are on, the same read is a command's.
 A summary of its conversation drops what it read, so the prompt tells it to read a guide again after one.
 
-- **Its own guides** (`src/core/prompts/firstmateGuides.ts`): `plans`, the hand-over's parts for a plan's choice, a saved build and authorized work to file or start (`FIRSTMATE_PLANS_GUIDE`, the `plans` reader of `HANDOFF_PARTS`); `escalation`, how a rejected result or a stronger-model click is answered and offered; `follow-ups`, a crewmate's filings, takeovers, `Continue: …` filings and covered work; `tradeoffs`, the tradeoff chart (`FIRSTMATE_TRADEOFFS_GUIDE`, the `tradeoffs` reader of `CARD_AUTHORING_PARTS`).
+- **Its own guides** (`src/core/prompts/firstmateGuides.ts`): `plans`, the hand-over's parts for a plan's choice, a saved build and authorized work to file or start (`FIRSTMATE_PLANS_GUIDE`, the `plans` reader of `HANDOFF_PARTS`); `escalation`, how a rejected result or a stronger-model click is answered and offered; `follow-ups`, a crewmate's filings, takeovers, `Continue: …` filings and covered work; `tradeoffs`, the tradeoff chart (`FIRSTMATE_TRADEOFFS_GUIDE`, the `tradeoffs` reader of `CARD_AUTHORING_PARTS`); `questions`, a question's fields, and `figures`, how a figure is drawn (the readers of the same names); `delivery`, checks, merges, holds, reviews, rigor and waits between tasks (`DELIVERY_GUIDE`); `outside-actions`, an outside action that waits on work finishing, a tag wait and whether merged work shipped (the `outside-actions` reader).
   HANDOFF keeps the consent lines every turn needs: what acceptance authorizes, the latest answers, an outside action's own task, whom to steer and that nothing grants merge permission.
 - **Its runbooks' guides**: every enabled runbook's first-mate section, Common workflows included, under one index line each (`docs/runbooks.md`, "Serving and switches").
 
@@ -193,11 +193,11 @@ A rule that the core, a tool description and a parameter each stated is said onc
 - **emit_card describes only its top-level parameters.**
   A Claude seat was served no nested description until INF-744, so each nested rule rides its top-level parameter's description, such as `actions` or `asks_again`, or `CARD_MECHANICS`; `claudeToolSurface.test.ts` holds that no app tool describes a nested parameter.
 
-The first mate's budget is derived and then raised: the 65,536-token floor, minus the 12,288 reserve, minus a promised 33,476-token conversation, is 19,772, raised by 1,024 to 20,796, what remained once the first mate's situational guides moved behind a read, which leaves the conversation 32,452.
+The first mate's budget is derived: the 65,536-token floor, minus the 12,288 reserve, minus a promised 33,476-token conversation, is 19,772, which its fixed part fits since its situational guides moved behind a read.
 A crewmate's budget, for each runtime and kind of work, is derived from the same floor and reserve: the conversation is promised at least as much room as the fixed part takes, so the budget is half of what the floor leaves after the reserve, 26,624, and the captain raised that by 4,096 to 30,720 when the trim after the per-task notes were counted stopped at moves of conditional text the captain did not pick, which leaves the conversation 22,528.
 `tests/helpers/promptBudget.ts` is the one measurement both read.
 Each budget has two lines (`docs/testing.md`, "The prompt budget's two lines").
-`tests/firstmate-fixed-context.test.ts` and `tests/crewmate-fixed-context.test.ts` fail a change only past the hard line: a quarter over the first mate's raised budget, 25,995, and one and a half times a crewmate's raised budget, 46,080.
+`tests/firstmate-fixed-context.test.ts` and `tests/crewmate-fixed-context.test.ts` fail a change only past the hard line: a quarter over the first mate's budget, 24,715, and one and a half times a crewmate's raised budget, 46,080.
 The prompt-budget check on main fails past the budget itself, and a red run files one trim task, which works as "How a trim works" says.
 A change that would cross the budget trims first where it can.
 A revision never raises a budget on its own.

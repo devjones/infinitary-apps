@@ -22,7 +22,7 @@ import {
   HANDOFF,
   handoffSentences,
 } from "../prompts/cardContract";
-import { FIRSTMATE_GUIDES, FOLLOW_UPS_GUIDE } from "../prompts/firstmateGuides";
+import { DELIVERY_GUIDE, FIRSTMATE_GUIDES, FOLLOW_UPS_GUIDE } from "../prompts/firstmateGuides";
 import { CREWMATE_TOOLS } from "./crewmateTaskTools";
 import { AFTER_MERGE_STORY_RULE, PREPARE_CHANGE_STORY_DESCRIPTION } from "./forgeTools";
 import {
@@ -71,7 +71,7 @@ describe("continuation instructions served at the seven moments", () => {
     // the waiter's start and merge until the other task closes; INF-5269's
     // default-on rule starts it at that task's approval on batched pull
     // requests unless the waiter needs it merged.
-    expect(FIRSTMATE_PROMPT_CORE).toContain(
+    expect(DELIVERY_GUIDE).toContain(
       "Record every wait that turn with link_tasks blocks from the task whose close gives what the waiter needs; it holds start and merge until then, except that on batched pull requests the start comes at that task's merge approval: when the waiter needs it merged, such as for a release, add that wait with update_task blocked_by and needs_merge in one call instead, since a link alone can start it at once.",
     );
   });
@@ -732,7 +732,7 @@ describe("the card contract is re-homed by kind (contract v3.6, captain lock 1)"
     expect(FIRSTMATE_PROMPT_CORE).not.toContain(
       "retry, a stronger model on the user's word, or discard",
     );
-    expect(FIRSTMATE_PROMPT_CORE).toContain("carrying the wake's other ways");
+    expect(DELIVERY_GUIDE).toContain("carrying the wake's other ways");
   });
 });
 
