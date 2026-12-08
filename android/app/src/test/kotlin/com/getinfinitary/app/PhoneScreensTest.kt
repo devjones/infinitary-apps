@@ -1,0 +1,154 @@
+package com.getinfinitary.app
+
+import android.app.Application
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
+import androidx.test.core.app.ApplicationProvider
+import com.getinfinitary.kit.JoinedMac
+import com.getinfinitary.kit.PhoneCardRequest
+import com.getinfinitary.kit.PhoneMessages
+import com.getinfinitary.kit.PhoneReach
+import com.getinfinitary.kit.PhoneSession
+import com.getinfinitary.kit.PhoneWords
+import com.getinfinitary.kit.StandInComputer
+import com.getinfinitary.kit.list
+import com.getinfinitary.kit.text
+import com.getinfinitary.kit.whole
+import com.github.takahirom.roborazzi.captureRoboImage
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import org.robolectric.shadows.ShadowLooper
+import java.util.concurrent.TimeUnit
+import java.io.File
+
+/**
+ * The Android app's first screens, from INF-10375's ask: joining a computer, and Home's card row with choices shown at
+ * the tap. Home reads a stand-in computer holding the iPhone kit's own Home fixture through the real session. Each test
+ * also takes the screen's picture in light and dark, in Arabic and at 200% text, into `build/outputs/roborazzi`.
+ *
+ * Robolectric has no System WebView, so a card's body is not drawn here; the emulator's live run shows it.
+ */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(application = Application::class, sdk = [35], qualifiers = "w411dp-h891dp-xxhdpi")
+class PhoneScreensTest {
+    @get:Rule val compose = createComposeRule()
+
+    private val context: Application = ApplicationProvider.getApplicationContext()
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+    private val pictures = File("build/outputs/roborazzi")
+    private val mac = JoinedMac(listOf("192.168.1.20:47623"), "a".repeat(43), "phone-1", "Studio")
+
+    @Before fun words() { PhoneWords.source = ResourceWords(context.resources, context.packageName) }
+
+    @After fun end() = scope.cancel()
+
+    /**
+     * Waits for `condition` while moving the main looper's clock: the session's waits run on Robolectric's paused main
+     * looper, whose clock stands still unless a test moves it.
+     */
+    private fun until(condition: () -> Boolean) = compose.waitUntil(5_000) {
+        ShadowLooper.idleMainLooper(50, TimeUnit.MILLISECONDS)
+        condition()
+    }
+
+    private fun picture(name: String) = compose.onRoot().captureRoboImage(File(pictures, "$name.png").path)
+
+    /** A session joined to the stand-in, in reach with the fixture's cards once every first read is answered. */
+    private fun inReach(computer: StandInComputer, dark: Boolean = false): PhoneSession {
+        val session = PhoneSession(mac, { computer }, scope, "1.0.0")
+        // Home is on screen first: the test's main looper runs the session only while Compose has content to idle.
+        compose.setContent { PhoneLook(dark = dark) { HomeScreen(PhoneHome(context, scope, "1.0.0"), session) } }
+        session.start()
+        until { computer.sent.isNotEmpty() }
+        computer.welcome(seq = 0, catchUp = "reload")
+        // The stand-in answers each first read as it arrives; the reach waits on all of them.
+        until { computer.answer(); session.reach.value == PhoneReach.InReach }
+        return session
+    }
+
+    @Test fun joiningOffersTheCameraCodeAndAPastedLink() {
+        compose.setContent { PhoneLook(dark = false) { JoinScreen(PhoneHome(context, scope, "1.0.0")) } }
+        compose.onNodeWithText(PhoneMessages.`phoneJoinScanTitle`()).assertIsDisplayed()
+        compose.onNodeWithText(PhoneMessages.`phoneJoinPasteTitle`()).assertIsDisplayed()
+        picture("join-light")
+    }
+
+    @Test @Config(qualifiers = "+night") fun joiningInDark() {
+        compose.setContent { PhoneLook(dark = true) { JoinScreen(PhoneHome(context, scope, "1.0.0")) } }
+        compose.onNodeWithText(PhoneMessages.`phoneJoinScanTitle`()).assertIsDisplayed()
+        picture("join-dark")
+    }
+
+    @Test @Config(qualifiers = "ar") fun joiningInArabicReadsRightToLeft() {
+        compose.setContent { PhoneLook(dark = false) { JoinScreen(PhoneHome(context, scope, "1.0.0")) } }
+        compose.onNodeWithText(PhoneMessages.`phoneJoinScanTitle`()).assertIsDisplayed()
+        picture("join-arabic")
+    }
+
+    @Test @Config(fontScale = 2.0f) fun joiningAtTwiceTheTextSize() {
+        compose.setContent { PhoneLook(dark = false) { JoinScreen(PhoneHome(context, scope, "1.0.0")) } }
+        compose.onNodeWithText(PhoneMessages.`phoneJoinScanTitle`()).assertIsDisplayed()
+        picture("join-text-200")
+    }
+
+    @Test fun reachingSaysSoUnderTheBar() {
+        val session = PhoneSession(mac, { StandInComputer() }, scope, "1.0.0")
+        session.start()
+        compose.setContent { PhoneLook(dark = false) { HomeScreen(PhoneHome(context, scope, "1.0.0"), session) } }
+        compose.onNodeWithTag("reach-line").assertIsDisplayed()
+        compose.onNodeWithText(PhoneMessages.`phoneReachReaching`()).assertIsDisplayed()
+        picture("home-reaching")
+    }
+
+    @Test fun homeShowsTheComputersCardsOnTheStage() {
+        inReach(StandInComputer())
+        // The fixture's third card is put aside, so the stage holds two, and the reach line says nothing while in reach.
+        compose.onNodeWithText("Chart the northern entrance").assertIsDisplayed()
+        compose.onNodeWithText(PhoneMessages.`phoneCardsPagerPosition`(`position` = "1", `total` = "2")).assertIsDisplayed()
+        compose.onNodeWithTag("reach-line").assertDoesNotExist()
+        picture("home-light")
+    }
+
+    @Test @Config(qualifiers = "+night") fun homeInDark() {
+        inReach(StandInComputer(), dark = true)
+        compose.onNodeWithText("Chart the northern entrance").assertIsDisplayed()
+        picture("home-dark")
+    }
+
+    @Test fun aChoiceLeavesAtTheTapAndARefusalBringsItBackWithTheComputersWords() {
+        val computer = StandInComputer()
+        val session = inReach(computer)
+        val before = computer.invokes.size
+        compose.onNodeWithTag("card-action-publish").performClick()
+        until { computer.invokes.size > before }
+
+        val act = computer.invokes.last()
+        assertEquals(PhoneCardRequest.`act`.raw, act["channel"].text)
+        assertEquals(listOf("c-chart", "publish", "chrome"), act["args"].list.take(3).map { it.text })
+        // Shown at the tap: the stage moves to the next card before the computer answers.
+        until { session.cards.value.none { it.id == "c-chart" } }
+        compose.onNodeWithText("The buoy count is in").assertIsDisplayed()
+
+        computer.frame("t" to "result", "id" to act["id"].whole, "ok" to false, "error" to "The chart is already published")
+        until { session.cards.value.any { it.id == "c-chart" } }
+        compose.onNodeWithTag("change-notice").assertIsDisplayed()
+        compose.onNodeWithText("The chart is already published").assertIsDisplayed()
+        picture("home-refused")
+    }
+}

@@ -270,7 +270,7 @@ private fun CardPage(session: PhoneSession, card: PhoneCard, shown: Boolean) {
     val bodyDrawn: (Int) -> Unit = { height = it }
     val bodyRead: (JsonElement) -> Unit = { reading = it }
     val reply = words[card.id].orEmpty()
-    val refusal = session.changeRefusal
+    val refusal by session.changesOff.collectAsState()
 
     LaunchedEffect(shown) {
         if (!shown) return@LaunchedEffect
@@ -296,7 +296,7 @@ private fun CardPage(session: PhoneSession, card: PhoneCard, shown: Boolean) {
         }
         busy = true
         val words = reply
-        scope.launch {
+        session.launch {
             try {
                 session.change(
                     PhoneIntent.Kind.Choose(card.id, card.lifecycleId, card.offerId), PhoneCardRequest.`act`,
@@ -315,7 +315,7 @@ private fun CardPage(session: PhoneSession, card: PhoneCard, shown: Boolean) {
         if (text.isEmpty()) return
         val before = PhoneIntentLedger.captainMessages(threads[card.id])
         drafts.type(card.id, "")
-        scope.launch {
+        session.launch {
             runCatching {
                 session.change(
                     PhoneIntent.Kind.Reply(card.id, text, before), PhoneCardRequest.`reply`,
@@ -328,7 +328,7 @@ private fun CardPage(session: PhoneSession, card: PhoneCard, shown: Boolean) {
     }
 
     fun putAside() {
-        scope.launch {
+        session.launch {
             runCatching {
                 session.change(
                     PhoneIntent.Kind.PutAside(card.id, card.lifecycleId, card.offerId), PhoneCardRequest.`minimize`,
@@ -359,7 +359,7 @@ private fun CardPage(session: PhoneSession, card: PhoneCard, shown: Boolean) {
             }
         }
         val bodyHeight = if (height > 0) height.dp else 48.dp
-        AndroidView(
+        if (CardBody.supported) AndroidView(
             modifier = Modifier.fillMaxWidth().height(bodyHeight).padding(horizontal = PhoneTheme.space4).testTag("card-body"),
             factory = { viewContext ->
                 CardBody(viewContext, card, dark, drafts.fill(card.id), object : CardBody.Events {

@@ -21,7 +21,7 @@ import javax.security.auth.x500.X500Principal
  * presents over TLS; the computer trusts the key, not the certificate's name or dates.
  */
 class PhoneKeys(private val context: Context) : PhoneIdentity {
-    private val store = KeyStore.getInstance(STORE).apply { load(null) }
+    private val store by lazy { KeyStore.getInstance(STORE).apply { load(null) } }
 
     override val privateKey: PrivateKey get() = entry().privateKey
     override val certificate: X509Certificate get() = entry().certificate as X509Certificate

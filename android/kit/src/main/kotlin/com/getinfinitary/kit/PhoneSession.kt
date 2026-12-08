@@ -139,6 +139,12 @@ class PhoneSession(
 
     val canChange: Boolean get() = contact == PhoneReach.InReach && _access.value == "full"
 
+    private val _changesOff = MutableStateFlow<String?>(PhoneMessages.`phoneSessionOutOfReach`())
+    /** `changeRefusal` as it changes, for screens that turn their controls off with it. */
+    val changesOff: StateFlow<String?> = _changesOff.asStateFlow()
+
+    private fun refreshChangesOff() { _changesOff.value = changeRefusal }
+
     /** The words a refused change says: changes are off while the computer is out of reach or lets this phone only read. */
     val changeRefusal: String?
         get() = when {
@@ -222,7 +228,7 @@ class PhoneSession(
         endPause()
         finishLeave(PhoneError.Unavailable)
         failCalls()
-        _access.value = "read"; _firstmateBusy.value = false
+        _access.value = "read"; _firstmateBusy.value = false; refreshChangesOff()
         socket?.cancel(1001); socket = null; serving = null
         // A deliberate close has nothing to be patient about: a reopen reads Reaching until its dial is in reach.
         heard = null
@@ -240,7 +246,7 @@ class PhoneSession(
             failCalls()
             pending.clear(); waitingSince.clear(); dirty.clear(); ready.clear()
             _catchingUp.value = null
-            _access.value = "read"; _firstmateBusy.value = false
+            _access.value = "read"; _firstmateBusy.value = false; refreshChangesOff()
             // Out of reach stays while later rounds try again on their own; a reopen says it is reaching.
             if (attempt == 0 || woken) setContact(PhoneReach.Reaching)
             woken = false
@@ -428,6 +434,7 @@ class PhoneSession(
 
     private fun setContact(value: PhoneReach) {
         contact = value
+        refreshChangesOff()
         settleReach()
     }
 
@@ -504,6 +511,7 @@ class PhoneSession(
         val changes = frame["changes"].list.mapNotNull { it.text }.toSet()
         val major = frame["protocolVersion"].text?.substringBefore('.')?.toIntOrNull() ?: 0
         olderComputer = major in 1 until (PhoneContract.version.substringBefore('.').toIntOrNull() ?: 0)
+        refreshChangesOff()
         val folded = major >= PhoneContract.foldedInto16Since
         sceneObservations = major >= PhoneContract.sceneObservationsSince || PhoneContract.sceneObservations in changes
         cardNotes = folded || PhoneContract.cardAnnotations in changes
@@ -717,7 +725,8 @@ class PhoneSession(
             return value
         } catch (error: Throwable) {
             when (error) {
-                is PhoneError.Unconfirmed -> ledger.lose(id, welcomes)
+                // A caller that stopped waiting never learns the outcome, which stays the computer's to report.
+                is PhoneError.Unconfirmed, is kotlinx.coroutines.CancellationException -> ledger.lose(id, welcomes)
                 else -> {
                     ledger.drop(id)?.let { _changeNotice.value = PhoneChangeNotice(error.message ?: PhoneMessages.`phoneSessionRequestRefused`(), it.place) }
                     restore?.invoke()
@@ -732,6 +741,12 @@ class PhoneSession(
     fun say(words: String, place: String? = null) {
         _changeNotice.value = PhoneChangeNotice(words, place)
     }
+
+    /**
+     * Runs a screen's change on the session's own scope, so it outlives the card or screen that made it: a card that
+     * leaves at the tap must still hear its refusal.
+     */
+    fun launch(block: suspend PhoneSession.() -> Unit): Job = scope.launch { block() }
 
     fun noticeShown(notice: PhoneChangeNotice) {
         if (_changeNotice.value?.id == notice.id) _changeNotice.value = null

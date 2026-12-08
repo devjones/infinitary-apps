@@ -201,6 +201,9 @@ class CardBody(
 
     companion object {
         const val ORIGIN = "https://appassets.androidplatform.net"
+
+        /** Whether this phone's System WebView can carry the page's messages; one from before 2020 cannot. */
+        val supported: Boolean get() = WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)
         private const val BRIDGE = "cardHostAndroid"
 
         /**
