@@ -1615,9 +1615,18 @@ describe("FirstmateAgent", () => {
     await agent.converse("stop both crewmates for now");
     seedDelivery(tasks, "kept", { mergeAuthorization: standingApproval() });
     const interrupt = toolsOf(specs).get("interrupt_crewmate");
-    const said = async (taskId: string) =>
-      (await interrupt?.execute(taskId, { task_id: taskId, mode: "interrupt" }))?.content[0]?.text;
-    expect(await said("kept")).toBe(
+    const said = async (taskId: string, closing_sentence?: string) =>
+      (
+        await interrupt?.execute(taskId, {
+          task_id: taskId,
+          mode: "interrupt",
+          ...(closing_sentence ? { closing_sentence } : {}),
+        })
+      )?.content[0]?.text;
+    // A stop that ends a captain's merge click must carry its why; firstmateAgent.cancelledOnCard
+    // owns where that why is written.
+    const why = "I stopped the reset date read for now, which ends its merge.";
+    expect(await said("kept", why)).toBe(
       `Interrupted task kept; it remains steerable. ${STOP_ENDED_APPROVAL}`,
     );
     expect(tasks.get("kept")?.delivery?.mergeAuthorization?.status).toBe("revoked");
