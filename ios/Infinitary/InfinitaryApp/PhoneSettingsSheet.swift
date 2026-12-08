@@ -126,6 +126,12 @@ struct PhoneSettingsSheet: View {
                     }
                 }
         }
+        // The bar's Command-Comma behind the sheet does not answer while the sheet shows, so the sheet keeps its own
+        // for docs/ios.md's rule that Command-Comma opens the list from any page.
+        .background {
+            Button(PhoneMessages.phoneCommonSettings()) { arrive(PhoneSettingsRequest(place: .list)) }
+                .keyboardShortcut(",", modifiers: .command).hidden()
+        }
         // INF-3454: Integrations shows once the computer answered its connections; one that cannot hides it.
         .task(id: session.contact) { await google?.refresh() }
         .task(id: watch) { await follow() }
