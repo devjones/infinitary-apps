@@ -1263,7 +1263,11 @@ describe("the load wrapper's fork into a group of its own", () => {
       resolve(bin, "../../vendor/load-bin/infinitary-load-supervisor"),
       join(dir, "resources/load-bin/infinitary-load-supervisor"),
     );
-    const program = "echo said >&2; echo three >&3; if (: >&4) 2>/dev/null; then echo four >&3; fi";
+    // The program outlasts the started signal by 0.2 seconds. A wrapper that takes that signal
+    // only as bash reaps the run loses the program's status (INF-10840), a separate race that
+    // ended one of 400 instant runs 255 on a hosted Linux runner.
+    const program =
+      "echo said >&2; echo three >&3; if (: >&4) 2>/dev/null; then echo four >&3; fi; sleep 0.2";
     const runOnce = () =>
       new Promise<{ code: number | null; output: string; errors: string; extra: string }>(
         (done, fail) => {
