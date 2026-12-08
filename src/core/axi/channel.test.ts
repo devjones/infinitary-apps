@@ -512,6 +512,11 @@ describe("the task channel and the infinitary-browser-axi launcher", () => {
         cancel: async (hold) => {
           throw new Error(`This task has no run ${hold} in this computer's line.`);
         },
+        peak: async (caller) => {
+          throw new Error(
+            `This task has no run whose caller is ${caller} in this computer's line.`,
+          );
+        },
       },
     });
     const load = (args: string[]) => shell(granted, args, {}, "infinitary-load-axi");

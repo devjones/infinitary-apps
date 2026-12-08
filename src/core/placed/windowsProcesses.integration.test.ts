@@ -601,6 +601,25 @@ describe.skipIf(!windows)("a heavy run on Windows through its command", () => {
         expect(journalEvents(dir)).not.toContain("exited");
         child.stdin?.end("finish\n");
         expect(await ended).toBe(7);
+        // INF-10486 part run-peak-line: the wrapper's last line names the peak of the one
+        // reading above, as the run's release entry writes it, after the program's output.
+        const release = readFileSync(join(dir, JOURNAL_FILE), "utf8")
+          .split("\n")
+          .filter(Boolean)
+          .map(
+            (entry) =>
+              JSON.parse(entry) as { event: string; peakBytes?: number; readings?: number },
+          )
+          .find((entry) => entry.event === "release");
+        expect(release?.readings).toBe(1);
+        // The exit can come before the wrapper's last output arrives.
+        await expect
+          .poll(() => errors)
+          .toMatch(
+            new RegExp(
+              `peak memory ${Math.ceil((release?.peakBytes ?? 0) / 1024 ** 2)} MiB measured of 1024 MiB declared \\(summed resident memory of the run's processes, highest of 1 reading, one every 2 seconds\\)\\n$`,
+            ),
+          );
         await expect.poll(() => line.snapshot().runs, { timeout: 30_000 }).toEqual([]);
       } finally {
         clearInterval(fresh);

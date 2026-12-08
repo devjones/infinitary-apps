@@ -862,6 +862,13 @@ export class AxiChannel {
           return { text: "Name the run to cancel by its id.", refused: "invalid" };
         return { data: await load.cancel(hold) };
       }
+      if (message.op === "load.peak") {
+        const caller = (message.input as { caller?: unknown } | undefined)?.caller;
+        if (typeof caller !== "number" || !Number.isSafeInteger(caller) || caller <= 0)
+          // i18n-exempt: a refusal the crewmate's command reads, served to a model in English
+          return { text: "Name the run's caller by its process number.", refused: "invalid" };
+        return { data: await load.peak(caller) };
+      }
       if (message.op === "load.receipt") {
         await load.receipt(
           message.input as LoadReceipt,
