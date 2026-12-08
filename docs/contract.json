@@ -106041,6 +106041,28 @@
                 "secrets"
               ]
             }
+          },
+          "confirmHere": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "card": {
+                  "type": "string"
+                },
+                "pass": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "card",
+                "pass",
+                "label"
+              ]
+            }
           }
         },
         "required": [
@@ -106321,6 +106343,28 @@
                 "secrets"
               ]
             }
+          },
+          "confirmHere": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "card": {
+                  "type": "string"
+                },
+                "pass": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "card",
+                "pass",
+                "label"
+              ]
+            }
           }
         },
         "required": [
@@ -106329,6 +106373,43 @@
           "device",
           "offered",
           "waiting"
+        ]
+      }
+    },
+    "inf:secrets:enroll-confirm": {
+      "effect": "change",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "object",
+            "properties": {
+              "pass": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              }
+            },
+            "required": [
+              "pass"
+            ],
+            "additionalProperties": false
+          }
+        ],
+        "items": false,
+        "minItems": 1,
+        "maxItems": 1
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "saved": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "saved"
         ]
       }
     },
@@ -106792,6 +106873,9 @@
             ]
           },
           "signedRemovalsHere": {
+            "type": "boolean"
+          },
+          "setUpHere": {
             "type": "boolean"
           },
           "pairedCopyHere": {
@@ -107598,6 +107682,9 @@
             ]
           },
           "signedRemovalsHere": {
+            "type": "boolean"
+          },
+          "setUpHere": {
             "type": "boolean"
           },
           "pairedCopyHere": {
@@ -108886,6 +108973,9 @@
             ]
           },
           "signedRemovalsHere": {
+            "type": "boolean"
+          },
+          "setUpHere": {
             "type": "boolean"
           },
           "pairedCopyHere": {

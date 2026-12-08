@@ -210,6 +210,8 @@ export type ShellOptions = {
   secretClipboard?: ViewBackendOptions["secretClipboard"];
   /** What this computer confirms Take over with where the approver is not it (`ViewBackendOptions.takeOverAuthentication`). */
   takeOverAuthentication?: ViewBackendOptions["takeOverAuthentication"];
+  /** This computer's own system confirmation, for setting up an approver on a home that cannot confirm (`ViewBackendOptions.ownAuthentication`). */
+  ownAuthentication?: ViewBackendOptions["ownAuthentication"];
   /** How a view hears its home's announcement (`ViewBackendOptions.find`). */
   findHome?: () => Promise<readonly string[]>;
   now?: () => number;
@@ -1483,6 +1485,9 @@ export class Shell {
       ...(this.options.secretClipboard ? { secretClipboard: this.options.secretClipboard } : {}),
       ...(this.options.takeOverAuthentication
         ? { takeOverAuthentication: this.options.takeOverAuthentication }
+        : {}),
+      ...(this.options.ownAuthentication
+        ? { ownAuthentication: this.options.ownAuthentication }
         : {}),
       name: this.options.deviceName,
       ...(this.options.appVersion ? { appVersion: this.options.appVersion } : {}),

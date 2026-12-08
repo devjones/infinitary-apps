@@ -1493,6 +1493,9 @@ export async function startApp(
         ...(hostPlatform() === "win32"
           ? { takeOverAuthentication: () => secrets?.authentication }
           : {}),
+        // Setting up an approver on a home that cannot confirm the person is
+        // confirmed with this computer's own system confirmation, on every system.
+        ownAuthentication: () => secrets?.authentication,
         ...(findHome ? { findHome } : {}),
         // A view runs no core, and still tells this Mac when its own app has an update.
         // Its update channel is kept in the data folder, beside a run too.

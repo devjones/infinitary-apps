@@ -35,6 +35,8 @@ const pairedSecretsChannels = [
   "inf:secrets:bring",
   "inf:secrets:decide",
   "inf:secrets:enroll",
+  // A controlling computer's program confirms an approver's setup on a home that cannot confirm (#372).
+  "inf:secrets:enroll-confirm",
   "inf:secrets:entry",
   "inf:secrets:history",
   "inf:secrets:keep",

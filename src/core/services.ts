@@ -1,5 +1,5 @@
 import { join, resolve } from "node:path";
-import { approvesSecretUses } from "@shared/devices";
+import { approvesSecretUses, deviceControls, isPhone } from "@shared/devices";
 import { settingFrom } from "@shared/envSettings";
 import { installSshHostName, type KnownForgeHost } from "@shared/forge";
 import { saidLine } from "@shared/i18n/said";
@@ -99,7 +99,7 @@ import { PlacedWorkScores } from "./routing/placedWork";
 import { Runbooks } from "./runbooks/runbooks";
 import { beginRunNote } from "./runNote";
 import type { SecretBroker } from "./secrets/brokers";
-import { SIGNED_SECRET_REMOVALS } from "./secrets/fromAWindow";
+import { SECRET_APPROVER_FROM_CONTROLLER, SIGNED_SECRET_REMOVALS } from "./secrets/fromAWindow";
 import type { SecretsSettings } from "./secrets/settings";
 import { hostSecretsInstall, startSecrets } from "./secrets/wiring";
 import { readSelfSource, readSelfSourceIdentity, resolveSelfSourceDir } from "./selfSource/resolve";
@@ -1029,6 +1029,12 @@ export async function createServices(
       const device = devices.list().find((listed) => listed.id === id);
       return !device || approvesSecretUses(device);
     },
+    // Never a phone or a computer that only runs work (docs/secrets.md, "Setting up from a computer that controls it").
+    controller: (id) =>
+      workDevices.viewSupports(id, SECRET_APPROVER_FROM_CONTROLLER) &&
+      devices
+        .list()
+        .some((device) => device.id === id && !isPhone(device) && deviceControls(device.kind)),
     note: (line) => broadcastEvent({ type: "firstmate_note", ...saidLine(line), tone: "info" }),
   });
   workDevices.onViewDevice(() => emit("inf:secrets:changed", {}));

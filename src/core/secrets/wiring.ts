@@ -98,6 +98,8 @@ export function startSecrets(options: {
   approvingMac?: (paired: string) => boolean;
   /** Whether a paired device may still approve secret uses (`ProtectedSecretsOptions.approves`). */
   approves?: (paired: string) => boolean;
+  /** Whether a paired device is a computer that controls this first mate and sets up approving devices for it. */
+  controller?: (device: string) => boolean;
   /** A paired device's name, for the feed line a change from its window adds. */
   computerName?: (device: string) => string | undefined;
   /** Puts a line in the feed. */
@@ -144,6 +146,8 @@ export function startSecrets(options: {
     changed,
     keyBrings: (nonce) => secretBrings.keyBrings(nonce),
     ...(options.approvingMac ? { approvingMac: options.approvingMac } : {}),
+    ...(options.controller ? { controller: options.controller } : {}),
+    ...(options.computerName ? { computerName: options.computerName } : {}),
     ...(options.homeName ? { homeName: options.homeName } : {}),
     changedElsewhere: (change) =>
       options.note?.(

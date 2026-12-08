@@ -59,7 +59,7 @@ async function standing(owner: AskOwner | undefined): Promise<Standing | undefin
 type Pass = {
   group: string;
   run: () => Promise<void>;
-  place: "card" | "settings" | "keep";
+  place: "card" | "settings" | "keep" | "controller";
   ask?: string;
 };
 
