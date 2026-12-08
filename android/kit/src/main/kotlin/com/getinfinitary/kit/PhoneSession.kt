@@ -728,6 +728,11 @@ class PhoneSession(
         }
     }
 
+    /** Words the phone itself says in the change notice, such as an answer the card needs before its default choice. */
+    fun say(words: String, place: String? = null) {
+        _changeNotice.value = PhoneChangeNotice(words, place)
+    }
+
     fun noticeShown(notice: PhoneChangeNotice) {
         if (_changeNotice.value?.id == notice.id) _changeNotice.value = null
     }

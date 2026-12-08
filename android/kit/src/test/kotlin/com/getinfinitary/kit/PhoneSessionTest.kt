@@ -26,30 +26,13 @@ import java.io.File
  * patience, the replay of what was missed, a removed phone, and a change shown at the tap that the computer refuses.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
+private typealias Computer = StandInComputer
+
 class PhoneSessionTest {
-    private val fixture = PhoneJson.parse(File(System.getProperty("infinitary.iosFixtures"), "PhoneIntents.json").readText())
-    private val home = fixture["home"]!!
+    private val home = StandInComputer.home
     private val mac = JoinedMac(listOf("192.168.1.20:47623"), "a".repeat(43), "phone-1", "Studio")
 
     @Before fun words() = EnglishWords.use()
-
-    /** A computer's end of one connection: what the phone sent, and frames to send it. */
-    private class Computer : PhoneSocket {
-        val inbox = Channel<String>(Channel.UNLIMITED)
-        val sent = mutableListOf<JsonObject>()
-        var cancelled: Int? = null
-        override var pongs = 0
-        override var closeCode: Int? = null
-        override fun send(text: String) {
-            if (cancelled != null) throw PhoneSocketEnded(cancelled)
-            sent += PhoneJson.parse(text) as JsonObject
-        }
-        override suspend fun receive(): String =
-            inbox.receiveCatching().getOrNull() ?: throw PhoneSocketEnded(closeCode)
-        override fun cancel(code: Int) { if (cancelled == null) cancelled = code; inbox.close() }
-        fun frame(vararg fields: Pair<String, Any?>) { inbox.trySend(PhoneJson.write(json(fields.toMap()) as JsonObject)) }
-        val invokes get() = sent.filter { it["t"].text == "invoke" }
-    }
 
     private inner class Harness(val test: TestScope, val dials: MutableList<() -> PhoneSocket>) {
         val computers = mutableListOf<Computer>()
@@ -66,31 +49,9 @@ class PhoneSessionTest {
 
         fun computer(): Computer = Computer().also { computers += it; dials += { it } }
 
-        /** Answers every read the phone has out, as a computer holding `cards` does. */
-        fun answer(computer: Computer, cards: JsonElement = home) {
-            for (read in computer.invokes.drop(answeredCount[computer] ?: 0)) {
-                val value: JsonElement = when (read["channel"].text) {
-                    PhoneContract.cards -> cards
-                    PhoneContract.feed -> JsonArray(emptyList())
-                    PhoneRequest.`board`.raw -> PhoneJson.obj("tasks" to JsonArray(emptyList()))
-                    PhoneRequest.`firstRun`.raw -> PhoneJson.obj("done" to JsonPrimitive(true))
-                    else -> kotlinx.serialization.json.JsonNull
-                }
-                computer.frame("t" to "result", "id" to read["id"].whole, "ok" to true, "value" to value)
-            }
-            answeredCount[computer] = computer.invokes.size
-            test.runCurrent()
-        }
-        private val answeredCount = mutableMapOf<Computer, Int>()
+        fun answer(computer: Computer, cards: JsonElement = home) { computer.answer(cards); test.runCurrent() }
 
-        fun welcome(computer: Computer, seq: Int, catchUp: String, access: String = "full") {
-            computer.frame(
-                "t" to "welcome", "epoch" to "e1", "seq" to seq, "catchUp" to catchUp, "access" to access,
-                "name" to "Studio", "protocolVersion" to PhoneContract.version,
-                "changes" to listOf(PhoneContract.catchUpShown),
-            )
-            test.runCurrent()
-        }
+        fun welcome(computer: Computer, seq: Int, catchUp: String, access: String = "full") { computer.welcome(seq, catchUp, access); test.runCurrent() }
     }
 
     private fun TestScope.harness() = Harness(this, mutableListOf())
@@ -245,19 +206,5 @@ class PhoneSessionTest {
         assertEquals(10_000, PhoneSession.wait(3, 1.25))
         assertEquals(14_000, PhoneSession.wait(5, 1.0))
         assertEquals(14_000, PhoneSession.wait(40, 1.25))
-    }
-
-    companion object {
-        /** A frame's fields as JSON: maps, lists, words, numbers and flags as written in the test. */
-        fun json(value: Any?): JsonElement = when (value) {
-            null -> kotlinx.serialization.json.JsonNull
-            is JsonElement -> value
-            is String -> JsonPrimitive(value)
-            is Number -> JsonPrimitive(value)
-            is Boolean -> JsonPrimitive(value)
-            is Map<*, *> -> JsonObject(value.entries.associate { (key, field) -> key as String to json(field) })
-            is List<*> -> JsonArray(value.map(::json))
-            else -> error("No JSON for $value")
-        }
     }
 }
