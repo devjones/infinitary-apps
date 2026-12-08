@@ -33,11 +33,13 @@ import { FIRST_CONTACT_TIMEOUT_MS } from "./helperContact";
 import { type HelperRun, startHelper } from "./helperRun";
 import { type LaunchedApp, launchApp } from "./launch";
 import { MOCK_PROVIDER_ID, mockModelsJson } from "./mockModels";
+import { regionShot } from "./pictures";
 import { promptInput } from "./prompt";
 import { served } from "./providerRequest";
 import { seedQuotaFixture } from "./quotaFixtures";
 import { expandDock, nowRow, recordBar, recordCard } from "./rails";
 import { HELD_MOVE_TURN_MARKER, heldMoveTurn } from "./scenarios/heldMoveTurn";
+import { cardSurface, cardThread, shownCard } from "./stack";
 import { starterFor } from "./starters";
 import { pressKey, pressWindowKey, runFromSearch, typeInto } from "./windowKeys";
 
@@ -380,6 +382,92 @@ test("a move waits for the crewmate's turn, the record says what it waits for, a
   await expect.poll(async () => (await view(page, id))?.activity, { timeout: 60_000 }).toBe("idle");
   expect((await view(page, id))?.executionDeviceId ?? null).toBeNull();
   expect(existsSync(join(app.userDataDir, "worktrees", id))).toBe(true);
+});
+
+// INF-10198 finding 1, the captain's pick "Start a task now to build it": a
+// move the captain chose on the first mate's card goes through on the first
+// try by the computer's id, and its cancel says on that card who cancelled it
+// and why (docs/card-threads.md, "When the crew cancels the captain's choice").
+test("a move asked from a card needs a why to cancel, and the why is the first mate's line in that card's thread", async () => {
+  test.setTimeout(240_000);
+  const { app, page, deviceId } = await homeAndComputer();
+  const { repo } = await page.evaluate(async (path) => {
+    const result = await window.infinitary.repos.setup({ kind: "adopt", path, name: "website" });
+    await window.infinitary.devices.runsOn(result.repo.id, null);
+    return result;
+  }, projectWithOrigin());
+  const mock = app.mockProvider;
+  if (!mock) throw new Error("The stand-in provider did not start.");
+  const words = `Fix the footer in website ${HELD_MOVE_TURN_MARKER}.`;
+  await ask(app, words, [
+    {
+      name: "spawn_crewmate",
+      args: {
+        title: "Fix the footer",
+        goal: `The footer is fixed ${HELD_MOVE_TURN_MARKER}.`,
+        user_words: words,
+        repo_id: repo.id,
+        shape: { skipped_plan_because: "A one-line fix" },
+      },
+    },
+  ]);
+  const { key, id } = await started(page, "Fix the footer");
+  await expect.poll(() => mock.heldRequests(), { timeout: 60_000 }).toBe(1);
+
+  const title = "Move the footer fix to the Mac mini?";
+  // e2e-typed-words: the captain asks where the footer fix should run
+  await ask(app, "Can the footer fix run somewhere else?", [
+    {
+      name: "emit_card",
+      args: {
+        id: "line-move-mac-mini",
+        title,
+        body: `<p>${key} could run on the ${MINI} instead.</p>`,
+        actions: [
+          { id: "move", label: "Move it", default: true },
+          { id: "leave", label: "Leave it here" },
+        ],
+      },
+    },
+  ]);
+  const cardId = (await page.evaluate(() => window.infinitary.cards.list())).find(
+    (card) => card.title === title,
+  )?.id;
+  if (!cardId) throw new Error(`No card "${title}" went up`);
+
+  // e2e-typed-words: the captain picks the move
+  const [moved] = await ask(app, "Move it.", [
+    { name: "move_task", args: { task_id: key, computer: deviceId, from_card: cardId } },
+  ]);
+  expect(moved).not.toMatch(/^Not /);
+  await expect.poll(async () => (await view(page, id))?.computerMove?.state).toBe("waiting");
+
+  // e2e-typed-words: the captain changes their mind
+  const [refused] = await ask(app, "Keep it here after all.", [
+    { name: "move_task", args: { task_id: key, cancel: true } },
+  ]);
+  expect(refused).toContain(`the captain chose it on card ${cardId}; pass why`);
+  expect((await view(page, id))?.computerMove?.state).toBe("waiting");
+
+  const why = `You asked to keep ${key} here after all, so I cancelled its move to the ${MINI}.`;
+  // e2e-typed-words: the captain changes their mind
+  const [cancelled] = await ask(app, "Keep it here after all.", [
+    { name: "move_task", args: { task_id: key, cancel: true, why } },
+  ]);
+  expect(cancelled).toContain(`The app wrote your why as your line under card ${cardId}`);
+  await expect.poll(async () => (await view(page, id))?.computerMove).toBeUndefined();
+
+  const card = shownCard(page, title);
+  await expect(card).toBeVisible({ timeout: 30_000 });
+  const chat = card.locator("[data-card-chat-opens]");
+  if (await chat.count()) await pressKey(chat, "Enter");
+  const line = cardThread(page, cardId).locator('[data-thread-message="firstmate"]').last();
+  await expect(line).toContainText(why);
+  await regionShot(cardSurface(page), test.info().outputPath("move-cancel-thread.png"));
+
+  mock.releaseHeldCrew();
+  await expect.poll(async () => (await view(page, id))?.activity, { timeout: 60_000 }).toBe("idle");
+  expect((await view(page, id))?.executionDeviceId ?? null).toBeNull();
 });
 
 test("a computer out of reach cannot take a task: the picker says why, and the task stays here with its work", async () => {
