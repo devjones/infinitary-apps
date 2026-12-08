@@ -50,6 +50,7 @@ import { HomeRoute, ROUTE_LEASE_MS } from "./route";
 import { type HelperRun, helperStatus, startHelper } from "./run";
 import type { HeldSignIns } from "./signIns";
 import { afterInstall, helperWords, INSTALLED_STAYS } from "./words";
+import { workerMaintenanceClaim } from "./workerMaintenance";
 
 /**
  * What runs work for a home, joining and running (docs/helper.md), against
@@ -1252,7 +1253,15 @@ describe("running work for a home", () => {
     const { started, said } = start(at.dataDir);
     if (!started.ok) throw new Error(started.reason);
     await expect.poll(() => started.run.state().contact).toBe("in-reach");
-    at.pairing.remove(at.deviceId);
+    const release = workerMaintenanceClaim(at.dataDir);
+    if (!release) throw new Error("Expected worker maintenance claim");
+    try {
+      at.pairing.remove(at.deviceId);
+      await expect.poll(() => started.run.state().removed).toBe(true);
+      expect(new JoinedHome(at.dataDir).read()?.grant.deviceId).toBe(at.deviceId);
+    } finally {
+      release();
+    }
     expect(await started.run.ended).toBe("removed");
     expect(said.slice(-2)).toEqual(helperWords.removed(thisMac, "MacBook Pro"));
     expect(new JoinedHome(at.dataDir).read()).toBeNull();

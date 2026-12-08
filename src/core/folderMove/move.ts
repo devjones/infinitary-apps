@@ -157,6 +157,7 @@ export type MoveDeps = {
   /** This computer's name, as Chromium writes it into its single-instance lock. */
   hostname: string;
   progress?: (progress: MoveProgress) => void;
+  workerMoved?: (work: string) => void;
   pid?: number;
   execPath?: string;
   alive?: (pid: number) => boolean;
@@ -363,7 +364,12 @@ export async function runMove(
   try {
     if (workerBusy() || workerRevisionStillMatches?.() === false)
       return { kind: "refused", refusal: { reason: "busy" } };
-    if (resuming) return await finish(resuming, deps, copyOptions);
+    const finishMove = async (record: MoveRecord) => {
+      const outcome = await finish(record, deps, copyOptions);
+      if (outcome.kind === "moved") deps.workerMoved?.(join(to, "work"));
+      return outcome;
+    };
+    if (resuming) return await finishMove(resuming);
     let staged = toCommit;
     if (!staged) {
       const stagedOutcome = await stageMove(move, deps);
@@ -380,7 +386,7 @@ export async function runMove(
     const committed: MoveRecord = { ...record, state: "committed" };
     writeMoveRecord(to, committed);
     clearStages(to);
-    return await finish(committed, deps, copyOptions);
+    return await finishMove(committed);
   } catch (error) {
     const committed = readMoveRecord(to) !== undefined || isProfileRetired(from);
     return {

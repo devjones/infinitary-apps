@@ -10,9 +10,10 @@ import {
   backgroundState,
   readAutomaticStartup,
   readInstalled,
+  recoverWorker,
   restartInBackground,
-  resumeInBackground,
   startInBackground,
+  workerRecoveryPending,
   writeInstalled,
 } from "./background";
 import { linuxStartup, systemdRuntime } from "./linuxStartup";
@@ -136,7 +137,6 @@ describe("Linux worker setup and reconnect classification", () => {
         signal: policy.signal,
       }),
     ).rejects.toThrow("Managed remote access is off");
-    await resumeInBackground(updating, service);
     expect(loaded).toHaveLength(2);
     expect(loaded[0]).toMatchObject({ atLogin: true });
     expect(loaded[0]?.unit).toContain("/opt/infinitary-preview/infinitary");
@@ -146,6 +146,38 @@ describe("Linux worker setup and reconnect classification", () => {
       ["--user", "start", service.label],
     ]);
     expect(readInstalled(at.context.dataDir)).toEqual(before);
+  });
+
+  it("keeps a restored definition pending until systemd acknowledges the prior worker start", async () => {
+    const at = setup({ runtime: "systemd", user: true });
+    if (!("systemctl" in at.context)) throw new Error("Expected systemd");
+    const launcher = { executable: "/opt/infinitary/infinitary", args: [] };
+    await startInBackground(at.context, { launcher, env: {}, app: null });
+    const saved = readInstalled(at.context.dataDir);
+    const policy = new AbortController();
+    let resume = false;
+    const manager = at.context.systemctl;
+    const context: BackgroundContext = {
+      ...at.context,
+      systemctl: async (args) => {
+        if (args[1] === "restart") policy.abort(new Error("Managed remote access is off"));
+        if (args[1] === "start" && !resume) return { ok: false, output: "Start refused" };
+        return manager(args);
+      },
+    };
+    await expect(
+      startInBackground(context, {
+        launcher: { ...launcher, executable: "/opt/infinitary-preview/infinitary" },
+        env: {},
+        app: null,
+        signal: policy.signal,
+      }),
+    ).rejects.toBeInstanceOf(BackgroundRestoreError);
+    expect(workerRecoveryPending(context.dataDir)).toBe(true);
+    expect(readInstalled(context.dataDir)).toEqual(saved);
+    resume = true;
+    await expect(recoverWorker(context)).resolves.toBe(true);
+    expect(workerRecoveryPending(context.dataDir)).toBe(false);
   });
 
   // Managed cancellation cannot claim the prior definition is restored if the manager refused it.

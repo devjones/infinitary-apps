@@ -633,12 +633,18 @@ async function moveThenHandOver(
   const { context, env } = options.background;
   const log = options.log ?? (() => {});
   const { runMove } = await import("../folderMove/move");
+  let movedRevision: string | undefined;
   const outcome = await runMove(
     { from: at.from, to: at.to },
-    options.moveDeps ?? {
-      platform: hostPlatform(),
-      claudeConfigDir: defaultClaudeConfigDir(),
-      hostname: hostname(),
+    {
+      ...(options.moveDeps ?? {
+        platform: hostPlatform(),
+        claudeConfigDir: defaultClaudeConfigDir(),
+        hostname: hostname(),
+      }),
+      workerMoved: (work) => {
+        movedRevision = workerInstallRevision(work);
+      },
     },
     undefined,
     () => workerInstallRevision(options.dataDir) === at.revision,
@@ -660,7 +666,8 @@ async function moveThenHandOver(
     return;
   }
   const work = join(at.to, basename(options.dataDir));
-  const release = claimWorkerInstall(work, workerInstallRevision(work));
+  if (!movedRevision) return;
+  const release = claimWorkerInstall(work, movedRevision);
   try {
     const app = join(work, "app", basename(at.kept));
     const launcher = fetchedLauncher(app);

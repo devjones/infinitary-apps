@@ -292,9 +292,8 @@ export class IncomingHomeMove {
         if (
           this.arriving.has(id) ||
           this.abandoning.has(id) ||
-          [ARRIVING_FILE, ARRIVED_FILE, "files", RECEIVED_FILE].some((file) =>
-            existsSync(join(old, file)),
-          )
+          this.layingOut.has(id) ||
+          [ARRIVING_FILE, ARRIVED_FILE].some((file) => existsSync(join(old, file)))
         ) {
           if (existsSync(join(old, LOCK_MADE_FILE))) return { key: null, ...acknowledged() };
         } else if (!(await this.dropLockMade(id))) return { key: null, ...acknowledged() };
@@ -307,18 +306,20 @@ export class IncomingHomeMove {
       let key = held?.publicKey;
       if (!key) {
         const made = makeLock();
+        mkdirSync(dir, { recursive: true, mode: 0o700 });
+        writePrivate(join(dir, LOCK_MADE_FILE), `${JSON.stringify({ key: made.publicKey })}\n`);
         const bytes = Buffer.from(JSON.stringify(made));
         try {
+          signal.throwIfAborted();
           if ((await custody.write("root", bytes)) !== "stored") return { key: null };
         } finally {
           bytes.fill(0);
         }
-        mkdirSync(dir, { recursive: true, mode: 0o700 });
-        writePrivate(join(dir, LOCK_MADE_FILE), `${JSON.stringify({ key: made.publicKey })}\n`);
         key = made.publicKey;
       }
       signal.throwIfAborted();
       const half = hybrid ? await keepHalf(custody) : undefined;
+      signal.throwIfAborted();
       this.shareLock(key, move);
       return {
         key,

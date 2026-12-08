@@ -314,7 +314,7 @@ describe("running in the background on Windows", () => {
     writeInstalled(ctx.dataDir, { service, app: "previous app" });
     const schtasks = Object.assign(
       async (args: readonly string[]) => ({
-        ok: args[0] !== "/Create" && args[0] !== "/Change",
+        ok: args[0] !== "/Create" && !args.includes("/DISABLE"),
         output: "Task Scheduler answer",
       }),
       { lookup: async () => "gone" as const },
@@ -450,6 +450,27 @@ describe("moving the background between the app's two names", () => {
     await expect(recoverWorker(managed)).resolves.toBe(true);
     expect(readFileSync(app, "utf8")).toBe("previous worker");
     expect(workerRecoveryPending(ctx.dataDir)).toBe(false);
+  });
+
+  it("rejects a prior install record that identifies retained work as its executable", async () => {
+    const { ctx, asked } = context();
+    const retained = join(ctx.dataDir, "worktrees", "project");
+    mkdirSync(retained, { recursive: true });
+    const note = join(retained, "draft.md");
+    writeFileSync(note, "unpublished work\n");
+    const service = { label: serviceLabel("dev"), file: agentFile(ctx, serviceLabel("dev")) };
+    keepWorkerRecovery(ctx.dataDir, {
+      definition: { service, before: null, priorFile: null, priorLogin: false },
+      priorInstall: { service: null, app: retained },
+      previous: null,
+      pairs: [],
+      remove: null,
+    });
+    await expect(recoverWorker(ctx)).resolves.toBe(false);
+    await expect(disposeWorkerRecovery(ctx)).resolves.toBe(false);
+    expect(readInstalled(ctx.dataDir)).toEqual({ app: null, service: null });
+    expect(readFileSync(note, "utf8")).toBe("unpublished work\n");
+    expect(asked).toEqual([]);
   });
 
   it("does not remove retained work named by a stale worker recovery record", async () => {

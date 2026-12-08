@@ -553,8 +553,10 @@ Three other routes keep a trial the same way, each setting aside what it replace
 - A Mac’s or Linux package worker’s first copy ("Updated by its home"): the agent or unit and `installed.json` are copied aside before the service is rewritten.
   If the manager cannot confirm that a replacement stopped, the worker retains the old copy and refuses to overwrite it.
   A later allowed rejoin or update tries that rollback before preparing another replacement.
-  The installer records provisional ownership before asking the service manager to start a replacement.
+  The installer keeps a backup and records provisional ownership before replacing the executable.
+  The record remains until the replacement is committed or the service manager acknowledges starting the restored worker.
   Installation, deferred update writes, and removal share a maintenance claim.
+  Deferred updates wait for the claim without skipping their trial watcher, and a handover uses the exact installation that moved.
   An outstanding trial blocks competing installation, and a pending recovery blocks profile moves until the old service resumes or removal disposes of it.
   Going back restores both files, takes the kept copy away, and starts the installed app again using launchd (`bootout`, then `bootstrap`) or systemd (`daemon-reload`, then `restart`).
 - A copy under the other name of the rename, whose work stays in its folder: `installed.json` is copied aside before the background moves, and once the run let the folder go the old copy and its agent's file are moved aside before the old agent is let go.

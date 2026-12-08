@@ -48,7 +48,7 @@ import {
   unitWord,
   wantedBy,
 } from "./serviceLifecycle";
-import { disarmTrial, setAsidePath, trialPathOf } from "./updateTrial";
+import { disarmTrial, setAsidePath, trialInProgress, trialPathOf } from "./updateTrial";
 import {
   createTask,
   requestRunStop,
@@ -561,31 +561,35 @@ export async function startInBackground(
   },
 ): Promise<InBackgroundNow> {
   const claim = options.holdsMaintenance ? () => {} : workerMaintenanceClaim(context.dataDir);
-  if (!claim || workerRecoveryPending(context.dataDir)) {
+  if (
+    !claim ||
+    (!options.holdsMaintenance && trialInProgress(context.dataDir, true)) ||
+    (workerRecoveryPending(context.dataDir) &&
+      (!options.holdsMaintenance || !options.recoveryFiles))
+  ) {
     claim?.();
     throw new BackgroundRestoreError("worker-maintenance", {});
   }
-  let moved: MovedInBackground;
   try {
-    moved = await moveInBackground(context, {
+    const moved = await moveInBackground(context, {
       ...options,
       label: serviceLabel(context.flavor, context.spelling),
       recoveryFiles:
         options.recoveryFiles ??
         (options.signal ? { previous: null, pairs: [], remove: null } : undefined),
     });
+    try {
+      await moved.retire();
+    } catch (error) {
+      // i18n-exempt: service-manager diagnostics, not user-facing text.
+      console.warn(
+        `[background] Replacement is registered; retiring its predecessor failed: ${String(error)}`,
+      );
+    }
+    return moved.state;
   } finally {
     claim();
   }
-  try {
-    await moved.retire();
-  } catch (error) {
-    // i18n-exempt: service-manager diagnostics, not user-facing text.
-    console.warn(
-      `[background] Replacement is registered; retiring its predecessor failed: ${String(error)}`,
-    );
-  }
-  return moved.state;
 }
 
 /** Confirm the manager stopped admitting runs and wait for the existing run to release its folder. */
@@ -627,12 +631,34 @@ type WorkerDefinition = z.infer<typeof workerDefinitionSchema>;
 const workerRecoverySchema = z.object({
   definition: workerDefinitionSchema.optional(),
   priorInstall: installedSchema.omit({ version: true }).nullable().optional(),
+  enrollment: z.tuple([z.string(), z.string()]).optional(),
   previous: z.string().nullable(),
   pairs: z.array(z.object({ from: z.string(), to: z.string(), copy: z.literal(true).optional() })),
   remove: z.string().nullable(),
 });
 type WorkerRecovery = z.infer<typeof workerRecoverySchema>;
-export type WorkerRecoveryFiles = Omit<WorkerRecovery, "definition" | "priorInstall">;
+export type WorkerRecoveryFiles = Omit<
+  WorkerRecovery,
+  "definition" | "priorInstall" | "enrollment"
+>;
+
+function workerEnrollment(dataDir: string): [string, string] | undefined {
+  const grant = new JoinedHome(dataDir, () => {}).read()?.grant;
+  return grant && [grant.homeKey, grant.deviceId];
+}
+
+export function stageWorkerRecovery(dataDir: string, files: WorkerRecoveryFiles): void {
+  if (workerRecoveryPending(dataDir)) throw new Error("Worker recovery is already pending.");
+  keepWorkerRecovery(dataDir, {
+    ...files,
+    priorInstall: readInstalled(dataDir),
+    enrollment: workerEnrollment(dataDir),
+  });
+}
+
+export function clearWorkerRecovery(dataDir: string): void {
+  rmSync(workerRecoveryPath(dataDir), { force: true });
+}
 
 export function keepWorkerRecovery(dataDir: string, recovery: WorkerRecovery): void {
   const path = workerRecoveryPath(dataDir);
@@ -640,24 +666,40 @@ export function keepWorkerRecovery(dataDir: string, recovery: WorkerRecovery): v
 }
 
 /** A later allowed operation may restore the saved worker, but only after a confirmed stop. */
-export async function recoverWorker(context: BackgroundContext): Promise<boolean> {
+export async function recoverWorker(
+  context: BackgroundContext,
+  holdsMaintenance = false,
+): Promise<boolean> {
   const path = workerRecoveryPath(context.dataDir);
   if (!existsSync(path)) return true;
   const joined = new JoinedHome(context.dataDir, () => {});
   if (!joined.read() && joined.left()) return false;
   if (isProfileRetired(dirname(context.dataDir))) return false;
-  const claim = workerMaintenanceClaim(context.dataDir);
+  const claim = holdsMaintenance ? () => {} : workerMaintenanceClaim(context.dataDir);
   if (!claim) return false;
   try {
     if (!existsSync(path)) return true;
     if (!joined.read() && joined.left()) return false;
     const saved = workerRecoverySchema.parse(JSON.parse(readFileSync(path, "utf8")));
-    if (!ownedRecovery(context, saved) || !saved.definition) return false;
-    if (saved.pairs.some(({ from }) => !existsSync(from))) return false;
-    await restoreWorkerDefinition(context, saved.definition, () =>
-      restoreRecoveryArtifacts(context.dataDir, saved),
-    );
-    const prior = saved.definition.before;
+    if (
+      (saved.enrollment &&
+        JSON.stringify(saved.enrollment) !== JSON.stringify(workerEnrollment(context.dataDir))) ||
+      !ownedRecovery(context, saved) ||
+      saved.pairs.some(({ from }) => !existsSync(from))
+    )
+      return false;
+    const restore = () => restoreRecoveryArtifacts(context.dataDir, saved);
+    if (saved.definition) await restoreWorkerDefinition(context, saved.definition, restore);
+    else {
+      const release = await takeFolderWithin(context.dataDir, STOPPED_RUN_WAIT_MS);
+      if (!release) return false;
+      try {
+        restore();
+      } finally {
+        release();
+      }
+    }
+    const prior = saved.definition?.before ?? saved.priorInstall?.service;
     if (prior && !(await resumeRestoredService(context, prior))) return false;
     rmSync(path, { force: true });
     if (saved.previous) rmSync(saved.previous, { recursive: true, force: true });
@@ -691,9 +733,19 @@ function ownedRecovery(context: BackgroundContext, saved: WorkerRecovery): boole
   if (isProfileRetired(dirname(context.dataDir))) return false;
   const adapter = adapterOf(context);
   const known = workLabels(context.flavor).map((label) => adapter.service(context, label));
-  const registered = readInstalled(context.dataDir).service;
-  if (registered) known.push(registered);
-  const services = [saved.definition?.service, saved.definition?.before].filter(Boolean);
+  const same = (a: Service | null, b: Service | null) =>
+    a?.file === b?.file && a?.label === b?.label;
+  if (
+    saved.priorInstall &&
+    saved.definition &&
+    !same(saved.priorInstall.service, saved.definition.before)
+  )
+    return false;
+  const services = [
+    saved.definition?.service,
+    saved.definition?.before,
+    saved.priorInstall?.service,
+  ].filter(Boolean);
   if (
     services.some(
       (service) =>
@@ -720,6 +772,11 @@ function ownedRecovery(context: BackgroundContext, saved: WorkerRecovery): boole
         Boolean(spellingOfMacApp(name, "dev") || spellingOfMacApp(name, "release")))
     );
   };
+  if (
+    saved.priorInstall?.app &&
+    (!worker(saved.priorInstall.app) || saved.priorInstall.app === saved.remove)
+  )
+    return false;
   const setAside = saved.previous === setAsidePath(context.dataDir);
   const rejoin =
     saved.previous !== null &&
@@ -740,11 +797,21 @@ function ownedRecovery(context: BackgroundContext, saved: WorkerRecovery): boole
     seen.add(to);
     const name = basename(to);
     if (rejoin) return worker(to) && basename(from) === name && saved.remove === null;
-    if (to === saved.definition?.before?.file) return basename(from) === `0-${name}`;
-    if (to === join(context.dataDir, "installed.json"))
-      return basename(from) === `0-${name}` || basename(from) === `1-${name}`;
+    if (to === (saved.definition?.before ?? saved.priorInstall?.service)?.file)
+      return basename(from) === `0-${name}`;
+    if (to === join(context.dataDir, "installed.json")) {
+      if (basename(from) !== `0-${name}` && basename(from) !== `1-${name}`) return false;
+      const backed = installedSchema.parse(JSON.parse(readFileSync(from, "utf8")));
+      const oldService = saved.definition?.before ?? saved.priorInstall?.service ?? null;
+      return (
+        same(backed.service, oldService) &&
+        (!backed.app || worker(backed.app)) &&
+        (!saved.priorInstall || backed.app === saved.priorInstall.app)
+      );
+    }
     return (
       worker(to) &&
+      (!saved.priorInstall?.app || to === saved.priorInstall.app) &&
       (basename(from) === `1-${name}` || basename(from) === `2-${name}`) &&
       to !== saved.remove
     );
@@ -761,6 +828,17 @@ async function resumeRestoredService(
     return startRunTask(context.schtasks, service.label);
   }
   return launchdOf(context).bootstrap(service);
+}
+
+/** A paused worker whose start is refused remains recoverable by the same enrollment. */
+export async function resumePausedWorker(
+  context: BackgroundContext,
+  service: Service,
+): Promise<boolean> {
+  if (await resumeRestoredService(context, service).catch(() => false)) return true;
+  if (!workerRecoveryPending(context.dataDir))
+    stageWorkerRecovery(context.dataDir, { previous: null, pairs: [], remove: null });
+  return false;
 }
 
 export async function disposeWorkerRecovery(
@@ -879,7 +957,10 @@ export async function moveInBackground(
     if (readiness === "unavailable" || readiness === "unknown") {
       const installed = readInstalled(context.dataDir);
       writeAutomaticStartup(context.dataDir, readiness);
-      if (!installed.service) writeInstalled(context.dataDir, { ...installed, app: options.app });
+      if (!installed.service) {
+        writeInstalled(context.dataDir, { ...installed, app: options.app });
+        if (options.recoveryFiles) clearWorkerRecovery(context.dataDir);
+      }
       return { state: readiness, retire: async () => {} };
     }
   }
@@ -912,10 +993,25 @@ export async function moveInBackground(
     ...journal,
     definition: rollback,
     priorInstall: existsSync(join(context.dataDir, "installed.json")) ? installed : null,
+    enrollment: workerEnrollment(context.dataDir),
   };
-  if (provisional) keepWorkerRecovery(context.dataDir, provisional);
-  const restore = () =>
-    restoreWorkerDefinition(
+  if (provisional) {
+    const path = workerRecoveryPath(context.dataDir);
+    if (existsSync(path)) {
+      const staged = workerRecoverySchema.parse(JSON.parse(readFileSync(path, "utf8")));
+      const { priorInstall, definition, enrollment, ...files } = staged;
+      if (
+        definition ||
+        JSON.stringify(files) !== JSON.stringify(journal) ||
+        (enrollment && JSON.stringify(enrollment) !== JSON.stringify(provisional.enrollment))
+      )
+        throw new BackgroundRestoreError("worker-maintenance", {});
+      provisional.priorInstall = priorInstall ?? provisional.priorInstall;
+      writePrivate(path, JSON.stringify(provisional));
+    } else keepWorkerRecovery(context.dataDir, provisional);
+  }
+  const restore = async () => {
+    await restoreWorkerDefinition(
       context,
       rollback,
       provisional &&
@@ -923,6 +1019,9 @@ export async function moveInBackground(
           restoreRecoveryArtifacts(context.dataDir, provisional);
         }),
     );
+    if (provisional && before && !(await resumeRestoredService(context, before)))
+      throw new BackgroundRestoreError(before.label, {}, true, rollback);
+  };
   let state: InBackgroundNow;
   try {
     adapter.write(context, service, text);

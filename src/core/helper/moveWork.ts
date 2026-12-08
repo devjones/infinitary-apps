@@ -15,6 +15,7 @@ import {
 import { fetchedLauncher } from "./join";
 import { type HelperPlace, workFolderNow } from "./place";
 import type { Launcher } from "./serviceLifecycle";
+import { claimWorkerInstall, workerInstallRevision } from "./updateTrial";
 
 /**
  * The work's own part in the one-time move of the Infinitary rename
@@ -79,7 +80,14 @@ export async function moveWork(options: MoveWorkOptions): Promise<MovedWork> {
     return stay("its agent is under this app's own label already");
   // The move itself loads only when one is due.
   const { runMove } = await import("../folderMove/move");
-  let outcome = await runMove(move, options.deps);
+  let revision: string | undefined;
+  const moveDeps = {
+    ...options.deps,
+    workerMoved: (dir: string) => {
+      revision = workerInstallRevision(dir);
+    },
+  };
+  let outcome = await runMove(move, moveDeps);
   // Starts the agent a take-over let go again, for a run that ends without
   // the work before anything was committed: on `stay` this run carries the
   // work from the older folder itself, and once committed the older folder
@@ -110,7 +118,7 @@ export async function moveWork(options: MoveWorkOptions): Promise<MovedWork> {
         `stopped the older copy's ${taken.copy === "work" ? "background work" : "run"} holding ${move.from}${taken.unloaded ? `, after letting its agent ${taken.unloaded.label} go` : ""}`,
       );
       resumeOnLater = () => resume(taken.unloaded);
-      outcome = await runMove(move, options.deps);
+      outcome = await runMove(move, moveDeps);
     } else if (taken.kind === "still-running") {
       // i18n-exempt: a note in the work's own log, which a person reading a fault reads in English
       log(`the older copy holding ${move.from} did not stop when asked`);
@@ -140,7 +148,7 @@ export async function moveWork(options: MoveWorkOptions): Promise<MovedWork> {
   });
   if (now.dataDir !== join(move.to, "work")) return stay("its work is not in this app's folder");
   log(`moved the work from ${move.from} into ${move.to}`);
-  return (await handBackgroundOver(now.dataDir, { ...options, ...place }))
+  return revision && (await handBackgroundOver(now.dataDir, { ...options, ...place }, revision))
     ? { kind: "handed-over" }
     : { kind: "here", dataDir: now.dataDir };
 }
@@ -162,28 +170,39 @@ export type BackgroundHandOver = Pick<HelperPlace, "spelling" | "flavor"> &
 export async function handBackgroundOver(
   dataDir: string,
   options: BackgroundHandOver,
+  revision = workerInstallRevision(dataDir),
 ): Promise<boolean> {
-  const installed = readInstalled(dataDir);
-  const background = options.background(dataDir, options.spelling);
-  const label = workLabelOf(options.spelling, options.flavor);
-  if (!installed.service || !background || installed.service.label === label) return false;
-  const moved = await moveInBackground(background, {
-    label,
-    launcher: fetchedLauncher(installed.app) ?? options.launcher,
-    env: options.env,
-    app: installed.app,
-  });
-  if (moved.state === "failed") {
-    // The agent before it runs on as it was loaded, naming the older
-    // folder; its file names this one from its next load.
-    rewriteInBackground(background, installed.service, {
+  let release: () => void;
+  try {
+    release = claimWorkerInstall(dataDir, revision);
+  } catch {
+    return false;
+  }
+  try {
+    const installed = readInstalled(dataDir);
+    const background = options.background(dataDir, options.spelling);
+    const label = workLabelOf(options.spelling, options.flavor);
+    if (!installed.service || !background || installed.service.label === label) return false;
+    const moved = await moveInBackground(background, {
+      label,
       launcher: fetchedLauncher(installed.app) ?? options.launcher,
       env: options.env,
       app: installed.app,
     });
-    options.log("could not start the background under this app's own label");
-    return false;
+    if (moved.state === "failed") {
+      // The agent before it runs on as it was loaded, naming the older
+      // folder; its file names this one from its next load.
+      rewriteInBackground(background, installed.service, {
+        launcher: fetchedLauncher(installed.app) ?? options.launcher,
+        env: options.env,
+        app: installed.app,
+      });
+      options.log("could not start the background under this app's own label");
+      return false;
+    }
+    await moved.retire();
+    return true;
+  } finally {
+    release();
   }
-  await moved.retire();
-  return true;
 }

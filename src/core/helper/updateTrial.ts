@@ -11,11 +11,14 @@ import {
   statSync,
 } from "node:fs";
 import { basename, dirname, join } from "node:path";
+import { setTimeout as delay } from "node:timers/promises";
 import { UPDATE_RETURN_MS } from "@shared/workUpdate";
 import { z } from "zod";
 import { writePrivate } from "../devices/identity";
+import { JoinedHome } from "../devices/joinedHome";
 import { shellWord } from "../devices/shellWord";
 import { hostEnv } from "../hostEnv";
+import { isProfileRetired } from "../storage/retiredProfile";
 import type { BackgroundContext, Service } from "./background";
 import {
   workerMaintenanceActive,
@@ -71,10 +74,14 @@ export function trialPathOf(dataDir: string): string {
   return trialPath(dataDir);
 }
 
-export function trialInProgress(dataDir: string, holdsMaintenance = false): boolean {
+export function trialInProgress(
+  dataDir: string,
+  holdsMaintenance = false,
+  ownsRecovery = false,
+): boolean {
   const path = trialPath(dataDir);
   return (
-    workerRecoveryPending(dataDir) ||
+    (!ownsRecovery && workerRecoveryPending(dataDir)) ||
     (!holdsMaintenance && workerMaintenanceActive(dataDir)) ||
     existsSync(path) ||
     existsSync(`${path}.going`) ||
@@ -84,7 +91,8 @@ export function trialInProgress(dataDir: string, holdsMaintenance = false): bool
 
 /** A staged install may only write against the installation it read before fetching. */
 export function workerInstallRevision(dataDir: string): string {
-  return [join(dataDir, "installed.json"), join(dataDir, "app"), trialPath(dataDir)]
+  const grant = new JoinedHome(dataDir, () => {}).read()?.grant;
+  const revision = [join(dataDir, "installed.json"), join(dataDir, "app"), trialPath(dataDir)]
     .map((path) => {
       try {
         const entry = statSync(path, { bigint: true });
@@ -95,7 +103,10 @@ export function workerInstallRevision(dataDir: string): string {
       }
     })
     .join("/");
+  return JSON.stringify([revision, grant?.homeKey ?? null, grant?.deviceId ?? null]);
 }
+
+class WorkerInstallBusyError extends Error {}
 
 export function claimWorkerInstall(
   dataDir: string,
@@ -103,7 +114,7 @@ export function claimWorkerInstall(
   deferred = false,
 ): () => void {
   const release = workerMaintenanceClaim(dataDir);
-  if (!release) throw new Error("Another worker maintenance operation is active.");
+  if (!release) throw new WorkerInstallBusyError("Another worker maintenance operation is active.");
   try {
     if (
       (!deferred && trialInProgress(dataDir, true)) ||
@@ -124,7 +135,23 @@ export function deferWorkerInstall(
 ): () => Promise<void> {
   const revision = workerInstallRevision(dataDir);
   return async () => {
-    const release = claimWorkerInstall(dataDir, revision, true);
+    let release: () => void;
+    for (;;) {
+      try {
+        release = claimWorkerInstall(dataDir, revision, true);
+        break;
+      } catch (error) {
+        if (
+          !(error instanceof WorkerInstallBusyError) ||
+          isProfileRetired(dirname(dataDir)) ||
+          workerInstallRevision(dataDir) !== revision
+        )
+          throw error;
+        // The exact trial still owns its handoff. A contender may be testing
+        // the claim only to find that the trial does not let it install.
+        await delay(100);
+      }
+    }
     try {
       await work();
     } finally {
@@ -155,8 +182,10 @@ export function beginTrial(
   previous = previousOf(app),
   packageInstaller?: number,
   holdsMaintenance = false,
+  ownsRecovery = false,
 ): void {
-  if (trialInProgress(dataDir, holdsMaintenance)) throw new Error("An update is already on trial.");
+  if (trialInProgress(dataDir, holdsMaintenance, ownsRecovery))
+    throw new Error("An update is already on trial.");
   const trial: Trial = { version: 1, id: randomUUID(), app, previous, packageInstaller };
   const path = trialPath(dataDir);
   const claim = claimPath(path, trial);

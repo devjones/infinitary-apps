@@ -6,7 +6,7 @@ import {
   randomUUID,
   sign,
 } from "node:crypto";
-import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { HomeMoveOrderChannel } from "@shared/homeMove";
 import { SECRET_DEVICE_WORDS, SECRETS_WORDS } from "@shared/secrets";
@@ -47,7 +47,7 @@ import {
 import { StandbySecrets, type StandbySecretsOptions } from "../standby/secrets";
 import { STANDBY_WORDS } from "../standby/words";
 import { HOME_ARRIVING_DIR, IncomingHomeMove } from "./arriving";
-import { type OutgoingHost, START_HERE_OFFER_MS } from "./outgoing";
+import { type OutgoingHost, readPendingMove, START_HERE_OFFER_MS } from "./outgoing";
 import { moveSecretsHost } from "./secrets";
 import { HOME_MOVE_WORDS } from "./words";
 
@@ -378,6 +378,38 @@ describe("Secrets crossing in a move", () => {
     expect(await readStandbyLock(lock)).toMatchObject({ publicKey: (made as { key: string }).key });
   });
 
+  it("records exclusive ownership before the destination stores a new root", async () => {
+    const { to, lock } = await secretsMove();
+    const move = randomUUID();
+    const marker = join(to.homeData, "work", HOME_ARRIVING_DIR, move, "lock-made.json");
+    const write = lock.write;
+    let ownedBeforeStore = false;
+    lock.write = async (slot, bytes) => {
+      if (slot === "root") ownedBeforeStore = existsSync(marker);
+      return write(slot, bytes);
+    };
+    await expect(to.incoming.answer("inf:home:lock", [{ move }])).resolves.toMatchObject({
+      key: expect.any(String),
+    });
+    expect(ownedBeforeStore).toBe(true);
+  });
+
+  it("keeps the earlier exclusive owner when hybrid negotiation is suspended", async () => {
+    const { to, lock } = await secretsMove();
+    const owner = randomUUID();
+    const marker = join(to.homeData, "work", HOME_ARRIVING_DIR, owner, "lock-made.json");
+    await to.incoming.answer("inf:home:lock", [{ move: owner }]);
+    const write = lock.write;
+    lock.write = async (slot, bytes) => {
+      if (slot === "post-quantum") to.incoming.stopAccepting();
+      return write(slot, bytes);
+    };
+    await expect(
+      to.incoming.answer("inf:home:lock", [{ move: randomUUID(), hybrid: true }]),
+    ).rejects.toThrow();
+    expect(existsSync(marker)).toBe(true);
+  });
+
   it("retains a refused retirement marker and does not offer its key until cleanup succeeds", async () => {
     const { to, lock } = await secretsMove();
     const first = randomUUID();
@@ -412,6 +444,9 @@ describe("Secrets crossing in a move", () => {
     const noLock = "00000000-0000-4000-8000-000000000001";
     const owner = randomUUID();
     await to.incoming.answer("inf:home:lock", [{ move: owner }]);
+    const partial = join(to.homeData, "work", HOME_ARRIVING_DIR, owner, "files");
+    mkdirSync(partial, { recursive: true });
+    writeFileSync(join(partial, "notes.md"), "retained partial copy");
     const held = await readStandbyLock(lock);
     expect(held).toBeDefined();
     const journal = join(
@@ -434,6 +469,27 @@ describe("Secrets crossing in a move", () => {
     expect(fresh).toBeDefined();
     expect(fresh).not.toEqual(held);
     expect(await readStandbyLock(lock)).toBeUndefined();
+    expect(existsSync(join(partial, "notes.md"))).toBe(true);
+  });
+
+  it("replays a deferred Cancel instead of treating it as resumable cleanup", async () => {
+    const { old, oldSecrets, outgoing, orders } = await secretsMove();
+    const move = randomUUID();
+    const journal = join(
+      old.userData,
+      "home-moving",
+      "retired-locks",
+      createHash("sha256").update("mini").digest("hex"),
+    );
+    mkdirSync(journal, { recursive: true });
+    writeFileSync(join(journal, move), "cancelled");
+    oldSecrets.confirmation.answer = false;
+    await expect(outgoing.start("mini")).resolves.toEqual({
+      ok: false,
+      text: HOME_MOVE_WORDS.secretsRefused,
+    });
+    expect(orders.slice(2)).toEqual(["inf:home:abandon", "inf:home:lock", "inf:home:abandon"]);
+    expect(existsSync(join(journal, move))).toBe(false);
   });
 
   it("records refused custody cleanup after a failed transfer for the next outgoing move", async () => {
@@ -557,6 +613,31 @@ describe("Secrets crossing in a move", () => {
     expect(await readStandbyLock(lock)).toBeUndefined();
   });
 
+  it("retains the frozen move’s lock when suspension arrives before its commit mark", async () => {
+    let policy = new AbortController();
+    const { lock, oldSecrets, outgoing, progress, restart } = await secretsMove({
+      remoteAccessSignal: () => policy.signal,
+      quiesce: async () => policy.abort(),
+    });
+    expect((await outgoing.start("mini")).ok).toBe(true);
+    expect(await finished(progress)).toMatchObject({ stage: "failed" });
+    const previous = await readStandbyLock(lock);
+    expect(previous).toBeDefined();
+    policy = new AbortController();
+    oldSecrets.confirmation.answer = false;
+    let replacement: unknown;
+    oldSecrets.confirmation.beforeAnswer = async () => {
+      replacement = await readStandbyLock(lock);
+    };
+    await expect(restart().start("mini")).resolves.toEqual({
+      ok: false,
+      text: HOME_MOVE_WORDS.secretsRefused,
+    });
+    expect(replacement).toBeDefined();
+    expect(replacement).not.toEqual(previous);
+    expect(await readStandbyLock(lock)).toBeUndefined();
+  });
+
   it("takes the destination's key out when the captain starts the first mate here again", async () => {
     let clock = 1_000_000;
     let arrives = 0;
@@ -585,7 +666,12 @@ describe("Secrets crossing in a move", () => {
     await vi.waitFor(() => expect(progress.at(-1)).toMatchObject({ startHere: true }), {
       timeout: 5_000,
     });
+    const staging = join(old.userData, "home-moving");
+    const move = readPendingMove(staging)?.move;
+    if (!move) throw new Error("Expected frozen move");
     expect(outgoing.startHere().ok).toBe(true);
+    const device = createHash("sha256").update("mini").digest("hex");
+    expect(existsSync(join(staging, "retired-locks", device, move))).toBe(true);
     expect(sealedFor(old.userData, "mini")).toBe(false);
   });
 

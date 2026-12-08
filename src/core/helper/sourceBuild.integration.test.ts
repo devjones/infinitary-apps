@@ -118,6 +118,27 @@ describe("building the home's source on a Mac", () => {
     expect(runsSourceBuild(context.dataDir, dir, false)).toBe(true);
   });
 
+  it("runs deferred reload after a transient maintenance claim", async () => {
+    const { context } = await macAt();
+    const { run } = steps();
+    const built = await buildSourceHere({
+      dataDir: context.dataDir,
+      grant: GRANT,
+      commit: COMMIT,
+      background: { context, env: {} },
+      platform: "darwin",
+      tools: { node: "/usr/local/bin/node", pnpm: "/usr/local/bin/pnpm" },
+      fetch: homeSource(),
+      run,
+    });
+    if (!("afterRun" in built) || !built.afterRun) throw new Error("Expected deferred install");
+    const release = workerMaintenanceClaim(context.dataDir);
+    if (!release) throw new Error("Expected maintenance claim");
+    const handoff = built.afterRun();
+    release();
+    await expect(handoff).resolves.toBeUndefined();
+  });
+
   it("leaves the registered worker and backup untouched when a maintenance owner arrives during a build", async () => {
     const { context, agent } = await macAt();
     const before = readFileSync(agent, "utf8");

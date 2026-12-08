@@ -7,6 +7,7 @@ import { olderRunAgent, type TakeOverDeps } from "@core/folderMove/takeOver";
 import { pauseInBackground, resumeInBackground } from "@core/helper/background";
 import { handBackgroundOver } from "@core/helper/moveWork";
 import { userUnitsDir } from "@core/helper/serviceLifecycle";
+import { workerInstallRevision } from "@core/helper/updateTrial";
 import { APP_IDENTITIES } from "@shared/codeNames";
 import { spellingOfUserDataFolder } from "@shared/userDataFolders";
 import { hostPlatform } from "../core/platform";
@@ -34,7 +35,7 @@ export function handOverReach(
   move: FolderMove,
   work: WorkContext,
 ): {
-  deps: Pick<MoveDeps, "platform" | "claudeConfigDir" | "hostname">;
+  deps: Pick<MoveDeps, "platform" | "claudeConfigDir" | "hostname" | "workerMoved">;
   takeOver: TakeOverDeps;
   handBackground?: () => Promise<unknown>;
 } {
@@ -60,11 +61,15 @@ export function handOverReach(
     uid: process.getuid?.() ?? userInfo().uid,
     ...serviceManager,
   };
+  let revision: string | undefined;
   return {
     deps: {
       platform: hostPlatform(),
       claudeConfigDir: defaultClaudeConfigDir(),
       hostname: hostname(),
+      workerMoved: (work) => {
+        revision = workerInstallRevision(work);
+      },
     },
     takeOver: {
       platform: hostPlatform(),
@@ -80,23 +85,28 @@ export function handOverReach(
     ...(serviceManager
       ? {
           handBackground: async () => {
+            if (!revision) return false;
             const dataDir = join(move.to, "work");
             const { workLog } = await import("@core/helper/run");
-            return handBackgroundOver(dataDir, {
-              spelling: work.place.spelling,
-              flavor: work.place.flavor,
-              background: (dir, spelling) => ({
+            return handBackgroundOver(
+              dataDir,
+              {
+                spelling: work.place.spelling,
                 flavor: work.place.flavor,
-                dataDir: dir,
-                spelling,
-                homeDir: homedir(),
-                uid: process.getuid?.() ?? userInfo().uid,
-                ...serviceManager,
-              }),
-              launcher: work.launcher,
-              env: work.backgroundEnv,
-              log: workLog(dataDir),
-            });
+                background: (dir, spelling) => ({
+                  flavor: work.place.flavor,
+                  dataDir: dir,
+                  spelling,
+                  homeDir: homedir(),
+                  uid: process.getuid?.() ?? userInfo().uid,
+                  ...serviceManager,
+                }),
+                launcher: work.launcher,
+                env: work.backgroundEnv,
+                log: workLog(dataDir),
+              },
+              revision,
+            );
           },
         }
       : {}),

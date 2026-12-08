@@ -171,7 +171,7 @@ import {
   recoverPackageTrial,
 } from "./updateTrial";
 import { helperWords, homeLabel } from "./words";
-import { workerMaintenanceActive } from "./workerMaintenance";
+import { workerMaintenanceActive, workerMaintenanceClaim } from "./workerMaintenance";
 
 /** A home that reads a computer's administrator policy (`managed-policy.md`). */
 const MANAGED_POLICY = contractChange("managed-policy");
@@ -388,7 +388,7 @@ export type StartHelperOptions = {
    * (`cleanUp`), after every conversation and sign-in let go; nothing is
    * removed when absent.
    */
-  cleanUp?: () => Promise<CleanUpResult>;
+  cleanUp?: (holdsMaintenance?: boolean) => Promise<CleanUpResult>;
   /**
    * Brings Firstmate here to the home's version when the home asks
    * (`updateHere`), unless a test stands in its own. `signal` aborts when
@@ -921,6 +921,8 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     return conversations;
   };
   let finishingTrial: NodeJS.Timeout | undefined;
+  let removalRetry: NodeJS.Timeout | undefined;
+  let removalClaim: (() => void) | undefined;
   let ending: Promise<void> | undefined;
   const end = (how: HelperEnded): Promise<void> => {
     if (ending) return ending;
@@ -940,6 +942,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     orgTelemetry?.stop();
     clearInterval(alive);
     clearTimeout(finishingTrial);
+    clearTimeout(removalRetry);
     resources.dispose();
     homeMove.stopAccepting();
     const lockSettled = standbyLock.stop();
@@ -981,7 +984,9 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
       .then(async () => {
         if (how !== "removed" || !options.cleanUp) return;
         try {
-          const { kept, unreadable, unremoved, claude } = await options.cleanUp();
+          const { kept, unreadable, unremoved, claude } = await options.cleanUp(
+            Boolean(removalClaim),
+          );
           say(helperWords.cleanedUp(kept, unreadable, unremoved, claude ? { claude } : {}));
         } catch (error) {
           log(`could not remove what was set up here: ${String(error)}`);
@@ -995,7 +1000,8 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
             log(`could not finish what the update left for last: ${String(error)}`),
           );
         finish(how);
-      });
+      })
+      .finally(() => removalClaim?.());
     return ending;
   };
 
@@ -1457,13 +1463,30 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
         }
       }
       if (state.removed) {
-        // Noted as not finished until the removal says what it could not remove.
-        joinedHome.leave(
-          { name: homeLabel(place, name), reason: "removed", at: (options.now ?? Date.now)() },
-          options.cleanUp ? [] : undefined,
-        );
-        say(helperWords.removed(place, name));
-        void end("removed");
+        const remove = () => {
+          if (stopped || remoteSignal.aborted || !link.state().removed) return;
+          const claim = workerMaintenanceClaim(dataDir);
+          if (!claim) {
+            removalRetry = setTimeout(remove, 100);
+            removalRetry.unref();
+            return;
+          }
+          removalClaim = claim;
+          try {
+            joinedHome.leave(
+              { name: homeLabel(place, name), reason: "removed", at: (options.now ?? Date.now)() },
+              options.cleanUp ? [] : undefined,
+            );
+            say(helperWords.removed(place, name));
+            void end("removed");
+          } catch (error) {
+            claim();
+            removalClaim = undefined;
+            throw error;
+          }
+        };
+        clearTimeout(removalRetry);
+        remove();
         return;
       }
       const before = said;

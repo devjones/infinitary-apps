@@ -804,9 +804,20 @@ export class OutgoingHomeMove {
     signal?.addEventListener("abort", drop, { once: true });
     try {
       const journal = this.retiredLockDir(deviceId);
-      const retireLocks = existsSync(journal)
+      let retireLocks = existsSync(journal)
         ? readdirSync(journal).filter((id) => homeMoveIdSchema.safeParse(id).success)
         : [];
+      for (const id of retireLocks) {
+        const file = join(journal, id);
+        if (readFileSync(file, "utf8") !== "cancelled") continue;
+        signal?.throwIfAborted();
+        const answer = homeMoveOrders[HOME_ABANDON_ORDER].response.parse(
+          await this.host.ask(deviceId, HOME_ABANDON_ORDER, [{ move: id, cancelled: true }]),
+        );
+        if (!answer.dropped) return "unavailable";
+        if (!answer.lockPending) rmSync(file, { force: true });
+      }
+      retireLocks = retireLocks.filter((id) => existsSync(join(journal, id)));
       const [retireLock] = retireLocks;
       signal?.throwIfAborted();
       const hybrid = moving.hybrid?.(deviceId) === true;
@@ -851,7 +862,7 @@ export class OutgoingHomeMove {
     cancelled?: boolean,
   ): Promise<void> {
     this.host.moveSecrets?.drop(move, deviceId);
-    const defer = () => this.keepLockCleanup(deviceId, move);
+    const defer = () => this.keepLockCleanup(deviceId, move, cancelled);
     if (signal?.aborted) defer();
     else {
       try {
@@ -867,15 +878,11 @@ export class OutgoingHomeMove {
     }
   }
 
-  private keepLockCleanup(deviceId: string, move: string): void {
-    try {
-      const journal = this.retiredLockDir(deviceId);
-      mkdirSync(journal, { recursive: true, mode: 0o700 });
-      writePrivate(join(journal, move), "");
-    } catch (error) {
-      // i18n-exempt: diagnostic for retained move recovery, not a person-facing refusal.
-      console.warn(`[home-move] Could not retain lock cleanup: ${String(error)}`);
-    }
+  private keepLockCleanup(deviceId: string, move: string, cancelled = false): void {
+    const journal = this.retiredLockDir(deviceId);
+    const file = join(journal, move);
+    mkdirSync(journal, { recursive: true, mode: 0o700 });
+    if (cancelled || !existsSync(file)) writePrivate(file, cancelled ? "cancelled" : "");
   }
 
   /**
@@ -900,6 +907,11 @@ export class OutgoingHomeMove {
       now - running.outSince < (this.host.offerMs ?? START_HERE_OFFER_MS)
     )
       return { ok: false, text: HOME_MOVE_WORDS.stillAsking(running.name) };
+    try {
+      this.keepLockCleanup(pending.to, pending.move);
+    } catch (error) {
+      return { ok: false, text: HOME_MOVE_WORDS.notDropped(running.name, reason(error)) };
+    }
     running.startedHere = true;
     this.host.moveSecrets?.drop(pending.move, pending.to);
     this.host.raiseHomeNumber(pending.homeNumber + 1);
@@ -986,6 +998,7 @@ export class OutgoingHomeMove {
       this.say(running, "stopping", words.stopping);
       this.host.hold(words.holding(running.name));
       await this.host.quiesce();
+      running.signal?.throwIfAborted();
       const ownName = await this.host.ownName();
       movedHome = this.host.addMovedHome(ownName, running.to);
       this.host.leaveBehind?.(movedHome.deviceId, running.leave);
@@ -1029,6 +1042,7 @@ export class OutgoingHomeMove {
         movedHome,
         reached: running.reached,
       };
+      running.signal?.throwIfAborted();
       writePendingMove(this.host.stagingDir, pending);
     } catch (caught) {
       const cancelled = caught instanceof Cancelled;
@@ -1043,8 +1057,13 @@ export class OutgoingHomeMove {
           running.signal,
           cancelled && Boolean(running.resumes),
         );
-      else if (typeof running.secrets === "object" && !running.frozen)
-        await this.abandonLock(running.to, running.move, AbortSignal.abort());
+      else if (typeof running.secrets === "object" || (cancelled && running.resumes))
+        await this.abandonLock(
+          running.to,
+          running.move,
+          AbortSignal.abort(),
+          cancelled && Boolean(running.resumes),
+        );
       else this.host.moveSecrets?.drop(running.move, running.to);
       if (movedHome) this.host.removeMovedHome(movedHome.deviceId);
       rmSync(join(this.host.stagingDir, running.move), { recursive: true, force: true });
@@ -1642,14 +1661,14 @@ export class OutgoingHomeMove {
     let refused = false;
     for (;;) {
       if (!running.frozen && running.cancelled) throw new Cancelled();
-      if (!running.frozen) running.signal?.throwIfAborted();
+      running.signal?.throwIfAborted();
       try {
         const answer = await this.host.ask(running.to, channel, args);
-        if (!running.frozen) running.signal?.throwIfAborted();
+        running.signal?.throwIfAborted();
         return answer;
       } catch (caught) {
         if (!running.frozen && running.cancelled) throw new Cancelled();
-        if (!running.frozen) running.signal?.throwIfAborted();
+        running.signal?.throwIfAborted();
         if (caught instanceof DeviceOutOfReachError && !running.frozen) {
           await this.untilBack(running);
           continue;

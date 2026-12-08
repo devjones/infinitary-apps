@@ -26,8 +26,10 @@ import { HomeLink } from "../devices/homeLink";
 import { type Joined, JoinedHome } from "../devices/joinedHome";
 import {
   BackgroundRestoreError,
+  clearWorkerRecovery,
   keepWorkerRecovery,
   readInstalled,
+  stageWorkerRecovery,
   type WorkerRecoveryFiles,
   workerRecoveryPending,
   writeInstalled,
@@ -122,7 +124,7 @@ export type JoinOptions = {
    * nothing runs in the background. Nothing is stopped when absent.
    */
   recoverBackground?: () => Promise<boolean>;
-  pauseBackground?: () => Promise<(() => Promise<void>) | null>;
+  pauseBackground?: () => Promise<(() => Promise<void | boolean>) | null>;
   /** How long to wait for a stopped run to let the folder go. */
   lockWaitMs?: number;
   /**
@@ -349,7 +351,15 @@ async function findAgain(
           true,
           copy.recoveryFiles,
         );
-    if (copy.failed || mayResume) await resume?.();
+    if (copy.failed || mayResume) {
+      const pending = workerRecoveryPending(dataDir);
+      const resumed = !copy.recoveryFiles || pending ? await resume?.() : true;
+      if (pending && resumed !== false) {
+        clearWorkerRecovery(dataDir);
+        if (copy.recoveryFiles?.previous)
+          rmSync(copy.recoveryFiles.previous, { recursive: true, force: true });
+      }
+    }
     if (options.dial?.signal?.aborted) return restricted(io);
     const user = options.device.user.name;
     io.say(
@@ -688,21 +698,33 @@ function stageFetchedAgain(
   const restore = () => {
     if (previous && existsSync(previous)) {
       rmSync(target, { recursive: true, force: true });
-      renameSync(previous, target);
-    }
+      cpSync(previous, target, {
+        recursive: true,
+        verbatimSymlinks: true,
+        preserveTimestamps: true,
+      });
+    } else if (target !== before) rmSync(target, { recursive: true, force: true });
   };
+  let staged = false;
   try {
-    // Keep the old bytes until the manager acknowledges the canonical path.
+    // The durable backup is complete before the canonical path moves.
     if (before === target && existsSync(before)) {
       stagedDir = mkdtempSync(join(dataDir, ".rejoin-"));
       previous = join(stagedDir, basename(target));
+      cpSync(before, previous, {
+        recursive: true,
+        verbatimSymlinks: true,
+        preserveTimestamps: true,
+      });
     }
-    const kept = keepApp(options.fetched.app, dataDir, previous ? { previous } : {});
     const recoveryFiles: WorkerRecoveryFiles = {
       previous: stagedDir ?? null,
-      pairs: previous ? [{ from: previous, to: kept }] : [],
-      remove: before === kept ? null : kept,
+      pairs: previous ? [{ from: previous, to: target }] : [],
+      remove: before === target ? null : target,
     };
+    stageWorkerRecovery(dataDir, recoveryFiles);
+    staged = true;
+    const kept = keepApp(options.fetched.app, dataDir);
     return {
       kept,
       recoveryFiles,
@@ -720,14 +742,15 @@ function stageFetchedAgain(
       settle: (committed) => {
         if (committed) {
           if (before && before !== kept) rmSync(before, { recursive: true, force: true });
-        } else if (previous) restore();
-        else if (kept !== before) rmSync(kept, { recursive: true, force: true });
-        if (stagedDir) rmSync(stagedDir, { recursive: true, force: true });
+        } else if (workerRecoveryPending(dataDir)) restore();
+        if (committed) clearWorkerRecovery(dataDir);
+        if (stagedDir && !workerRecoveryPending(dataDir))
+          rmSync(stagedDir, { recursive: true, force: true });
       },
     };
   } catch {
-    restore();
-    if (stagedDir) rmSync(stagedDir, { recursive: true, force: true });
+    if (staged) restore();
+    else if (stagedDir) rmSync(stagedDir, { recursive: true, force: true });
     return { kept: before, failed: true };
   }
 }

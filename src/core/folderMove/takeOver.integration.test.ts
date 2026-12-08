@@ -8,6 +8,7 @@ import { pauseInBackground, readInstalled, writeInstalled } from "../helper/back
 import { handBackgroundOver, moveWork } from "../helper/moveWork";
 import { helperPlace } from "../helper/place";
 import { SESSION_AGENT_FILE } from "../helper/runAgent";
+import { workerInstallRevision } from "../helper/updateTrial";
 import { isProfileRetired } from "../storage/retiredProfile";
 import { runMove } from "./move";
 import {
@@ -398,16 +399,16 @@ describe("taking over from the older copy that holds the saved work", () => {
     expect((await runMove(move, deps)).kind).toBe("moved");
     const dataDir = join(move.to, "work");
     const label = workLabelOf("inf", "release");
-    const handed = await handBackgroundOver(dataDir, {
-      spelling: "inf",
-      flavor: "release",
-      background: (dir, spelling) => ({
-        flavor: "release",
+    const handover = {
+      spelling: "inf" as const,
+      flavor: "release" as const,
+      background: (dir: string, spelling: "inf" | "fm") => ({
+        flavor: "release" as const,
         dataDir: dir,
         spelling,
         homeDir: at.homeDir,
         uid: 502,
-        launchctl: async (args) => {
+        launchctl: async (args: readonly string[]) => {
           at.asked.push([...args]);
           return { ok: true, output: "" };
         },
@@ -415,7 +416,11 @@ describe("taking over from the older copy that holds the saved work", () => {
       launcher: { executable: "/Applications/Infinitary.app/Contents/MacOS/Infinitary", args: [] },
       env: {},
       log: () => {},
-    });
+    };
+    const movedRevision = workerInstallRevision(dataDir);
+    writeInstalled(dataDir, readInstalled(dataDir));
+    await expect(handBackgroundOver(dataDir, handover, movedRevision)).resolves.toBe(false);
+    const handed = await handBackgroundOver(dataDir, handover);
     expect(handed).toBe(true);
     expect(readInstalled(dataDir).service?.label).toBe(label);
     expect(existsSync(at.service.file)).toBe(false);

@@ -42,7 +42,7 @@ import {
   RUN_AGENT_ENV,
   readInstalled,
   recoverWorker,
-  resumeInBackground,
+  resumePausedWorker,
   type ServiceManager,
   startInBackground,
   stopUnjoinedTask,
@@ -482,7 +482,7 @@ async function runCommand(
                 const { service } = readInstalled(place.dataDir);
                 if (!service) return null;
                 await pauseInBackground(background, service);
-                return () => resumeInBackground(background, service);
+                return () => resumePausedWorker(background, service);
               },
             }
           : {}),
@@ -628,7 +628,8 @@ async function runCommand(
           })
         ).login;
       const inBackground = backgroundOf(context, uid, { dataDir, spelling: folderSpelling });
-      const removing = () => cleanUp({ dataDir, background: inBackground, signOutClaude });
+      const removing = (holdsMaintenance?: boolean) =>
+        cleanUp({ dataDir, background: inBackground, signOutClaude, holdsMaintenance });
       // A removal an earlier run could not finish comes first: its home is gone.
       const finished = await finishRemoval({
         dataDir,
