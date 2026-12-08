@@ -1,25 +1,4 @@
 import type { CoreServices } from "@core/coreServices";
-import { probeHome } from "@core/devices/dial";
-import { homeDialOptions } from "@core/helper/route";
-import type { DeviceGrant } from "@shared/devices";
-
-export async function checkKeptHome(
-  grant: DeviceGrant,
-  workDir?: string,
-  signal?: AbortSignal,
-): Promise<boolean> {
-  const route = workDir ? homeDialOptions(workDir, grant) : {};
-  if (grant.via === "ssh" && !route.target) return false;
-  return probeHome(grant, grant.homeKey, {
-    ...route,
-    timeoutMs: 5_000,
-    ...(signal ? { signal } : {}),
-  }).then(
-    () => true,
-    () => false,
-  );
-}
-
 export function followHomeNetwork(
   services: Pick<CoreServices, "policy" | "devices" | "sshConnections" | "resetFarewells">,
 ): () => Promise<void> {

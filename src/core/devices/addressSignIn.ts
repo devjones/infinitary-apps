@@ -141,6 +141,25 @@ export class AddressSignIn {
    * refused.
    */
   async linkAt(text: string, options: JoinAtOptions, self: string | null): Promise<LinkAtAnswer> {
+    const signal = this.options.ssh.remoteAccessSignal?.();
+    if (!signal) return this.requestLink(text, options, self);
+    signal.throwIfAborted();
+    const request = new AddressSignIn({
+      ...this.options,
+      ssh: { ...this.options.ssh, remoteAccessSignal: () => signal },
+    });
+    try {
+      return await request.requestLink(text, options, self);
+    } finally {
+      signal.throwIfAborted();
+    }
+  }
+
+  private async requestLink(
+    text: string,
+    options: JoinAtOptions,
+    self: string | null,
+  ): Promise<LinkAtAnswer> {
     const address = parseRemoteLoginAddress(text);
     if (!address) return { refused: "not-an-address" };
     // Only a program that reads it hears where it could not reach.

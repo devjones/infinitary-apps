@@ -133,7 +133,7 @@ export class Computers {
   /** Removals under way, with the projects each computer ran when it began. */
   private readonly removing = new Map<string, Removing>();
   /** Computers out of reach whose tasks are being carried on, with where they go (`carryOn`). */
-  private readonly carrying = new Map<string, string>();
+  private readonly carrying = new Map<string, { to: string; signal: AbortSignal | undefined }>();
   private readonly updating = new Set<string>();
   /** The line that updates Infinitary's system package by hand, once looked up. */
   private readonly packageLines = new PackageLines(
@@ -287,7 +287,7 @@ export class Computers {
       const removal: DeviceRemovalStage | undefined =
         removing?.stage ?? (pairing.removingWhenBack(device.id) ? "when-back" : undefined);
       const stranded = !inReach && !version && pairing.addressChanged(device.id, listening);
-      const carrying = this.carrying.get(device.id);
+      const carrying = this.carrying.get(device.id)?.to;
       const earlier = away
         .filter(
           (other) =>
@@ -349,12 +349,7 @@ export class Computers {
     });
   }
 
-  /**
-   * Remove (docs/devices.md, "Remove"): a Mac that controls this Firstmate
-   * is cut off at once. A computer that runs work in reach has its work
-   * brought here first; out of reach, `when` is the captain's choice, and
-   * with none this refuses, so the question is asked.
-   */
+  /** A computer out of reach needs a removal choice, since its work cannot come home. */
   async remove(deviceId: string, when?: DeviceRemoveWhen): Promise<DeviceView> {
     const signal = this.options.remoteAccessSignal?.();
     signal?.throwIfAborted();
@@ -723,6 +718,8 @@ export class Computers {
    * so does `from`, with a line saying why.
    */
   async carryOn(from: string, to: string): Promise<DeviceCarryOn> {
+    const signal = this.options.remoteAccessSignal?.();
+    signal?.throwIfAborted();
     const { pairing, work, tasks, repos } = this.options;
     const devices = pairing.list();
     const source = devices.find((device) => device.id === from);
@@ -758,6 +755,7 @@ export class Computers {
     const stayed: string[] = [];
     let moving = 0;
     for (const record of started) {
+      signal?.throwIfAborted();
       const answer = await carry(record.id, to).catch((caught: unknown) => ({
         ok: false,
         text: caught instanceof Error ? caught.message : String(caught),
@@ -766,20 +764,15 @@ export class Computers {
       else stayed.push(answer.text);
     }
     // Only an entry whose every task moved goes: it is removed once they have.
-    if (stayed.length === 0) {
-      this.carrying.set(from, to);
+    if (!signal?.aborted && stayed.length === 0) {
+      this.carrying.set(from, { to, signal });
       this.settleCarries();
     }
     this.changed();
     return { moving, stayed };
   }
 
-  /**
-   * A carry whose moves are over: with no task started there any more, the
-   * computer out of reach is removed now, as Remove now does; with one
-   * still there, its move refused or ended unfinished, the computer stays
-   * on the list and the feed says so.
-   */
+  /** An entry goes only once all the work that was to move has settled elsewhere. */
   private settleCarries(): void {
     if (this.carrying.size === 0) return;
     const counts = this.options.tasks.activeCountsByDevice();
@@ -788,7 +781,11 @@ export class Computers {
     const moving = this.options.tasks
       .listWithComputerMove()
       .filter((record) => record.status === "active");
-    for (const [from, to] of [...this.carrying]) {
+    for (const [from, { to, signal }] of [...this.carrying]) {
+      if (signal?.aborted) {
+        this.carrying.delete(from);
+        continue;
+      }
       // A review left there is settled: Remove now stops it.
       const left = (counts.get(from) ?? 0) - (reviews.get(from) ?? 0);
       if (left > 0 && moving.some((record) => record.shape?.computer_move?.from === from)) continue;
@@ -804,7 +801,7 @@ export class Computers {
         );
         continue;
       }
-      void this.removeNow(device)
+      void this.removeNow(device, signal)
         .then(() =>
           this.sayUpdate({
             type: "device_update",
@@ -864,12 +861,12 @@ export class Computers {
     }
   }
 
-  /**
-   * Remove now, out of reach: its tasks stop here, their working copies
-   * stay there with any unmerged work, and it removes what Firstmate set
-   * up there once it is back and learns it was removed.
-   */
-  private async removeNow(device: DeviceView, signal?: AbortSignal): Promise<DeviceView> {
+  /** Remove now leaves unmerged work there and sends cleanup when the device next answers. */
+  private async removeNow(
+    device: DeviceView,
+    signal = this.options.remoteAccessSignal?.(),
+  ): Promise<DeviceView> {
+    signal?.throwIfAborted();
     const { label } = devicePlace([device], device.id);
     const runs = this.moveProjectsHome(device.id);
     // Held while it runs, so a contact meanwhile starts no second removal.

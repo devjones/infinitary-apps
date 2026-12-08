@@ -172,11 +172,34 @@ export class IncomingHomeMove {
    */
   private readonly earlier = new Map<string, { dir: string; list: ReceivedList }[]>();
 
+  private readonly lifetime = new AbortController();
+  private readonly mutations = new Set<Promise<unknown>>();
+
   constructor(private readonly options: IncomingHomeMoveOptions) {}
 
+  async stop(): Promise<void> {
+    this.lifetime.abort();
+    while (this.mutations.size) await Promise.allSettled([...this.mutations]);
+  }
+
+  private track<T>(work: Promise<T>): Promise<T> {
+    const tracked = work.finally(() => this.mutations.delete(tracked));
+    this.mutations.add(tracked);
+    return tracked;
+  }
+
   answer(channel: HomeMoveOrderChannel, args: unknown): Promise<unknown> {
-    const signal = this.options.remoteAccessSignal?.();
-    signal?.throwIfAborted();
+    const policy = this.options.remoteAccessSignal?.();
+    const signal = policy ? AbortSignal.any([this.lifetime.signal, policy]) : this.lifetime.signal;
+    signal.throwIfAborted();
+    return this.track(this.answerWhile(channel, args, signal));
+  }
+
+  private answerWhile(
+    channel: HomeMoveOrderChannel,
+    args: unknown,
+    signal: AbortSignal,
+  ): Promise<unknown> {
     switch (channel) {
       case HOME_READY_ORDER:
         homeMoveOrders[HOME_READY_ORDER].request.parse(args);
@@ -191,15 +214,15 @@ export class IncomingHomeMove {
         return this.options.dial(ask);
       }
       case HOME_RECEIVE_ORDER:
-        return this.receive(homeMoveOrders[HOME_RECEIVE_ORDER].request.parse(args)[0]);
+        return this.receive(homeMoveOrders[HOME_RECEIVE_ORDER].request.parse(args)[0], signal);
       case HOME_PACK_ORDER:
-        return this.pack(homeMoveOrders[HOME_PACK_ORDER].request.parse(args)[0]);
+        return this.pack(homeMoveOrders[HOME_PACK_ORDER].request.parse(args)[0], signal);
       case HOME_HOLDS_ORDER:
-        return this.holds(homeMoveOrders[HOME_HOLDS_ORDER].request.parse(args)[0]);
+        return this.holds(homeMoveOrders[HOME_HOLDS_ORDER].request.parse(args)[0], signal);
       case HOME_ARRIVE_ORDER:
         return this.arrive({
           ...homeMoveOrders[HOME_ARRIVE_ORDER].request.parse(args)[0],
-          ...(signal ? { signal } : {}),
+          signal,
         });
       case HOME_ABANDON_ORDER: {
         const [{ move, cancelled }] = homeMoveOrders[HOME_ABANDON_ORDER].request.parse(args);
@@ -207,7 +230,7 @@ export class IncomingHomeMove {
       }
       case HOME_LOCK_ORDER: {
         const [{ move, hybrid }] = homeMoveOrders[HOME_LOCK_ORDER].request.parse(args);
-        return this.lock(move, hybrid === true);
+        return this.lock(move, hybrid === true, signal);
       }
     }
   }
@@ -221,11 +244,16 @@ export class IncomingHomeMove {
    * `hybrid` ask answers the lock's ML-KEM half too, kept in its own item
    * (docs/devices.md, "The post-quantum half").
    */
-  private async lock(move: string, hybrid: boolean): Promise<{ key: string | null; pq?: string }> {
+  private async lock(
+    move: string,
+    hybrid: boolean,
+    signal: AbortSignal,
+  ): Promise<{ key: string | null; pq?: string }> {
     const custody = this.options.lock;
     const dir = this.dirOf(move);
     if (!custody || existsSync(join(dir, ARRIVED_FILE))) return { key: null };
     const held = await readStandbyLock(custody);
+    signal.throwIfAborted();
     if (held === "unavailable") return { key: null };
     let key = held?.publicKey;
     if (!key) {
@@ -240,6 +268,7 @@ export class IncomingHomeMove {
       writePrivate(join(dir, LOCK_MADE_FILE), `${JSON.stringify({ key: made.publicKey })}\n`);
       key = made.publicKey;
     }
+    signal.throwIfAborted();
     const half = hybrid ? await keepHalf(custody) : undefined;
     return { key, ...(half && half !== "unavailable" ? { pq: half.publicKey } : {}) };
   }
@@ -341,7 +370,8 @@ export class IncomingHomeMove {
     const abandoned = this.abandonOnce(move, signal)
       .then((answer) => {
         // The captain cancelled: what earlier unfinished moves left goes too.
-        if (!signal?.aborted && answer.dropped && cancelled) void this.dropUnfinished(move);
+        if (!signal?.aborted && answer.dropped && cancelled)
+          void this.track(this.dropUnfinished(move));
         return answer;
       })
       .finally(() => this.abandoning.delete(move));
@@ -398,7 +428,7 @@ export class IncomingHomeMove {
     for (const suffix of ["", "-wal", "-shm"])
       rmSync(join(dir, `${RECEIVED_FILE}${suffix}`), { force: true });
     // The move arrived: what earlier unfinished moves left can serve no other.
-    void this.dropUnfinished(move);
+    void this.track(this.dropUnfinished(move));
     return arrived;
   }
 
@@ -481,7 +511,10 @@ export class IncomingHomeMove {
    * files. Any other copy an earlier move left of that path is removed, so
    * what is left there only ever counts what a later move may still use.
    */
-  private async holds(order: { move: string; files: RecordFile[] }): Promise<{ lacks: number[] }> {
+  private async holds(
+    order: { move: string; files: RecordFile[] },
+    signal: AbortSignal,
+  ): Promise<{ lacks: number[] }> {
     const dir = this.dirOf(order.move);
     if (existsSync(join(dir, ARRIVED_FILE))) return { lacks: [] };
     const received = this.receivedOf(order.move);
@@ -512,6 +545,7 @@ export class IncomingHomeMove {
     };
     const lacks: number[] = [];
     const holdsOne = async (file: RecordFile): Promise<boolean> => {
+      signal.throwIfAborted();
       const mine = at(dir, file.path);
       if (sized(mine, file.size)) {
         if (received.holds(file)) return true;
@@ -526,6 +560,7 @@ export class IncomingHomeMove {
         if (!existsSync(there)) continue;
         if (!taken && sized(there, file.size) && (await hashFile(there)) === file.sha256) {
           received.forget([file.path]);
+          signal.throwIfAborted();
           await mkdir(dirname(mine), { recursive: true, mode: 0o700 });
           renameSync(there, mine);
           received.keep([file]);
@@ -541,7 +576,7 @@ export class IncomingHomeMove {
       for (let index = next++; index < order.files.length; index = next++)
         if (!(await holdsOne(order.files[index] as RecordFile))) lacks.push(index);
     };
-    await Promise.all(Array.from({ length: WRITES_AT_ONCE }, asker));
+    await allWrites(Array.from({ length: WRITES_AT_ONCE }, asker));
     return { lacks: lacks.sort((a, b) => a - b) };
   }
 
@@ -605,16 +640,20 @@ export class IncomingHomeMove {
    * one piece of a larger file, checked whole once its last piece is in.
    * Each file kept whole is noted with the hash it was checked against.
    */
-  private async pack(order: {
-    move: string;
-    files?: RecordFile[];
-    piece?: { path: string; size: number; offset: number; sha256?: string };
-    deflated: boolean;
-    data: string;
-  }): Promise<{ kept: number }> {
+  private async pack(
+    order: {
+      move: string;
+      files?: RecordFile[];
+      piece?: { path: string; size: number; offset: number; sha256?: string };
+      deflated: boolean;
+      data: string;
+    },
+    signal: AbortSignal,
+  ): Promise<{ kept: number }> {
     const dir = this.dirOf(order.move);
     if (existsSync(join(dir, ARRIVED_FILE))) return { kept: order.files?.length ?? 1 };
     const bytes = await unpackBytes(order);
+    signal.throwIfAborted();
     const at = (path: string) => join(dir, "files", ...path.split("/"));
     const received = this.receivedOf(order.move);
     if (order.files) {
@@ -626,11 +665,12 @@ export class IncomingHomeMove {
       let next = 0;
       const writer = async () => {
         for (let index = next++; index < parts.length; index = next++) {
+          signal.throwIfAborted();
           const file = order.files?.[index] as RecordFile;
           await writeFile(at(file.path), parts[index] as Buffer, { mode: 0o600 });
         }
       };
-      await Promise.all(Array.from({ length: WRITES_AT_ONCE }, writer));
+      await allWrites(Array.from({ length: WRITES_AT_ONCE }, writer));
       received.keep(order.files);
       return { kept: order.files.length };
     }
@@ -643,6 +683,7 @@ export class IncomingHomeMove {
     // The first piece starts the file over: a file sent again after it changed is whole again.
     const handle = await open(file, piece.offset === 0 ? "w" : "r+", 0o600);
     try {
+      signal.throwIfAborted();
       if (bytes.length) await handle.write(bytes, 0, bytes.length, piece.offset);
       if (piece.offset + bytes.length >= piece.size) await handle.truncate(piece.size);
     } finally {
@@ -682,14 +723,17 @@ export class IncomingHomeMove {
     };
   }
 
-  private async receive(piece: {
-    move: string;
-    path: string;
-    size: number;
-    sha256: string;
-    offset: number;
-    data: string;
-  }): Promise<{ complete: boolean }> {
+  private async receive(
+    piece: {
+      move: string;
+      path: string;
+      size: number;
+      sha256: string;
+      offset: number;
+      data: string;
+    },
+    signal: AbortSignal,
+  ): Promise<{ complete: boolean }> {
     const dir = this.dirOf(piece.move);
     if (existsSync(join(dir, ARRIVED_FILE))) return { complete: true };
     const file = join(dir, "files", ...piece.path.split("/"));
@@ -699,6 +743,7 @@ export class IncomingHomeMove {
     // The first piece starts the file over: a file sent again after it changed is whole again.
     const handle = await open(file, piece.offset === 0 ? "w" : "r+", 0o600);
     try {
+      signal.throwIfAborted();
       if (bytes.length) await handle.write(bytes, 0, bytes.length, piece.offset);
       if (piece.offset + bytes.length >= piece.size) await handle.truncate(piece.size);
     } finally {
@@ -946,6 +991,13 @@ async function cloned(
     signal?.throwIfAborted();
     return false;
   }
+}
+
+/** A rejected write cannot leave other writers running behind the order's answer. */
+async function allWrites(work: Promise<void>[]): Promise<void> {
+  const answers = await Promise.allSettled(work);
+  const failed = answers.find((answer) => answer.status === "rejected");
+  if (failed) throw failed.reason;
 }
 
 /** Puts one arrived file in place, across disks when it must. */

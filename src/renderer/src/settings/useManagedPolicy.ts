@@ -2,7 +2,14 @@ import type { ManagedPolicy } from "@shared/managedPolicy";
 import { useEffect, useState } from "react";
 
 export function useManagedPolicy(): ManagedPolicy | null {
-  const [policy, setPolicy] = useState<ManagedPolicy | null>(null);
+  return useManagedPolicyRead().policy;
+}
+
+export function useManagedPolicyRead() {
+  const [read, setRead] = useState<{ policy: ManagedPolicy | null; failed: boolean }>({
+    policy: null,
+    failed: false,
+  });
 
   useEffect(() => {
     let live = true;
@@ -10,12 +17,14 @@ export function useManagedPolicy(): ManagedPolicy | null {
     void window.infinitary.policy
       .get()
       .then((read) => {
-        if (live && !pushed) setPolicy(read);
+        if (live && !pushed) setRead({ policy: read, failed: false });
       })
-      .catch(() => {});
+      .catch(() => {
+        if (live && !pushed) setRead({ policy: null, failed: true });
+      });
     const stop = window.infinitary.policy.onChange((next) => {
       pushed = true;
-      setPolicy(next);
+      setRead({ policy: next, failed: false });
     });
     return () => {
       live = false;
@@ -23,5 +32,5 @@ export function useManagedPolicy(): ManagedPolicy | null {
     };
   }, []);
 
-  return policy;
+  return read;
 }

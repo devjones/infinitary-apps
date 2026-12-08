@@ -27,7 +27,7 @@ import {
 import { DeviceOutOfReachError } from "../connection/connection";
 import { readStandbyLock } from "../standby/lock";
 import { HOME_ARRIVING_DIR, IncomingHomeMove } from "./arriving";
-import { sha256Of } from "./packs";
+import { packBytes, sha256Of } from "./packs";
 import { HOME_MOVE_WORDS } from "./words";
 
 // The move's git runs at the test run's own priority (docs/test-cohorts.md, "Budgets").
@@ -136,6 +136,26 @@ async function interruptedMove(old: Old, to: To, landing: number): Promise<Map<s
 // 12.7 hours, then failed when the destination went out of reach, and the
 // next click started from zero.
 describe("a move picks up where it stopped", () => {
+  // Managed remote-off cancels an inbound pack and drains it before the helper unlocks.
+  it("leaves no record file from a pack suspended during decompression", async () => {
+    const to = destination();
+    const moveId = randomUUID();
+    const path = "crewmates/task-1/evidence/summary.md";
+    const bytes = Buffer.from("## Verification\nAll report exports completed.\n".repeat(80));
+    const pack = await packBytes(bytes);
+    const pending = to.incoming.answer(HOME_PACK_ORDER, [
+      {
+        move: moveId,
+        ...pack,
+        files: [{ path, size: bytes.length, sha256: sha256Of(bytes) }],
+      },
+    ]);
+    const refusal = expect(pending).rejects.toMatchObject({ name: "AbortError" });
+    await to.incoming.stop();
+    await refusal;
+    expect(existsSync(join(arriving(to), moveId, "files", path))).toBe(false);
+  });
+
   it("waits for a destination that drops half way and carries on once it is back, each file crossing once", async () => {
     const old = oldHome();
     const written = evidence(old, 40);

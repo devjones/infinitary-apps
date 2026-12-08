@@ -1103,8 +1103,11 @@ export class Shell {
       return;
     }
     const view = checks.view;
+    const signal = this.options.policy?.remoteAccessSignal();
+    const background = work.background;
     checks.running = (async () => {
       do {
+        if (signal?.aborted) return;
         checks.again = false;
         const record = this.options.joined.read();
         if (record?.grant.kind !== "mac") return;
@@ -1113,13 +1116,16 @@ export class Shell {
           grant: record.grant,
           name: record.name ?? null,
           joinedAt: record.joinedAt,
-          ...(work.background ? { background: work.background } : {}),
+          ...(background
+            ? { background: (options) => background({ ...options, ...(signal ? { signal } : {}) }) }
+            : {}),
           ...(work.appPath ? { appPath: work.appPath } : {}),
         }).catch((error: unknown): WorkSetupReport | null => {
           console.warn(`[shell] could not check ${HERE.this}'s work: ${(error as Error).message}`);
           return null;
         });
-        this.tellWork(view, await found);
+        const report = await found;
+        if (!signal?.aborted) this.tellWork(view, report);
       } while (checks.again && this.mode?.kind === "view" && this.mode.view === view);
     })();
     try {

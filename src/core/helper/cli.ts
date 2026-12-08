@@ -466,6 +466,7 @@ async function runCommand(
                   launcher: launcher ?? context.launcher,
                   env: context.backgroundEnv,
                   app,
+                  ...(signal ? { signal } : {}),
                 }),
               // Finding its home again stops the run the background started first.
               pauseBackground: async () => {

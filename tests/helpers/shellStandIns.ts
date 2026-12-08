@@ -14,6 +14,7 @@ import type { Card } from "@shared/cards";
 import type { DeviceKind } from "@shared/devices";
 import { HOME_CAPABILITIES } from "@shared/ipc";
 import { DEFAULT_SAVED_KEYMAP, type SavedKeymap } from "@shared/keymap";
+import { policyOf } from "@shared/managedPolicy";
 import type { PanelFiles } from "@shared/personal/panelFiles";
 import { DEFAULT_SHELL_PREFERENCES, type ShellPreferences } from "@shared/preferences";
 import { DEFAULT_TAILSCALE_STATUS, type TailscaleStatus } from "@shared/tailscale";
@@ -298,6 +299,7 @@ export function ownCore(): OwnCore {
       workDevices: { attach, tellGoodbye: goodbye },
       devices: { followNetwork: follow },
       sshConnections: ssh,
+      policy: { current: () => policyOf([]), subscribe: () => () => {} },
       // A reset's computers out of reach, which nothing here waits on.
       resetFarewells: { start: () => () => {}, resume: () => {} },
       settings: { getDictation: () => ({ enabled: true }) },

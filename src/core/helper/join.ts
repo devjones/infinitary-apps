@@ -297,6 +297,10 @@ async function findAgain(
   const { again } = outcome;
   const kept = again ? keepFetchedAgain(options, dataDir) : outcome.kept;
   const background = await inBackground(options, kept);
+  if (options.dial?.signal?.aborted) {
+    await resume?.();
+    return restricted(io);
+  }
   const user = options.device.user.name;
   io.say(
     again

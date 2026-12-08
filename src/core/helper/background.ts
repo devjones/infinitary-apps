@@ -596,6 +596,9 @@ export async function moveInBackground(
   if (!before || before.label === service.label) {
     const priorFile =
       signal && before && existsSync(service.file) ? readFileSync(service.file) : null;
+    const priorLogin = Boolean(
+      priorFile && "systemctl" in context && systemdOf(context).startsAtLogin(service.file),
+    );
     adapter.write(context, service, text);
     const record = () => writeInstalled(context.dataDir, { service, app: options.app });
     if (!signal) record();
@@ -606,11 +609,19 @@ export async function moveInBackground(
     } catch (error) {
       if (signal?.aborted) {
         if (before) await adapter.pause(context, service);
-        else await adapter.unload(context, service);
+        else {
+          for (const file of serviceFiles(service)) rmSync(file, { force: true });
+          await adapter.unload(context, service);
+        }
         if (priorFile) {
           writePrivate(service.file, priorFile);
           if ("schtasks" in context) await createTask(context.schtasks, service);
         } else rmSync(service.file, { force: true });
+        if (before && "systemctl" in context) {
+          const systemd = systemdOf(context);
+          systemd.atLogin(service.file, priorLogin);
+          await systemd.reload();
+        }
       }
       throw error;
     }

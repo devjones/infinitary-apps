@@ -1,4 +1,4 @@
-import { mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { DeviceGrant } from "@shared/devices";
 import { describe, expect, it } from "vitest";
@@ -10,11 +10,12 @@ import {
   readAutomaticStartup,
   readInstalled,
   restartInBackground,
+  resumeInBackground,
   startInBackground,
   writeInstalled,
 } from "./background";
 import { linuxStartup, systemdRuntime } from "./linuxStartup";
-import type { Systemctl } from "./serviceLifecycle";
+import { type Systemctl, wantedBy } from "./serviceLifecycle";
 import { updateHere } from "./update";
 
 // INF-1575/INF-1617: keep joining when automatic startup is unsupported, without a next-login promise.
@@ -100,6 +101,52 @@ describe("Linux worker setup and reconnect classification", () => {
     };
     return { context, calls };
   }
+  // The managed stop restores the previous effective unit, including a disabled login link.
+  it("reloads the restored unit before resuming work when policy cancels a replacement", async () => {
+    const at = setup({ runtime: "systemd", user: true });
+    if (!("systemctl" in at.context)) throw new Error("Expected systemd");
+    const launcher = { executable: "/opt/infinitary/infinitary", args: [] };
+    await startInBackground(at.context, { launcher, env: {}, app: null });
+    const before = readInstalled(at.context.dataDir);
+    const service = before.service;
+    if (!service) throw new Error("No prior unit");
+    const unit = readFileSync(service.file, "utf8");
+    rmSync(wantedBy(service.file));
+    const policy = new AbortController();
+    const loaded: { unit: string; atLogin: boolean }[] = [];
+    const manager = at.context.systemctl;
+    const updating: BackgroundContext = {
+      ...at.context,
+      systemctl: async (args) => {
+        if (args[1] === "daemon-reload")
+          loaded.push({
+            unit: readFileSync(service.file, "utf8"),
+            atLogin: existsSync(wantedBy(service.file)),
+          });
+        if (args[1] === "restart") policy.abort(new Error("Managed remote access is off"));
+        return manager(args);
+      },
+    };
+    await expect(
+      startInBackground(updating, {
+        launcher: { ...launcher, executable: "/opt/infinitary-preview/infinitary" },
+        env: {},
+        app: null,
+        signal: policy.signal,
+      }),
+    ).rejects.toThrow("Managed remote access is off");
+    await resumeInBackground(updating, service);
+    expect(loaded).toHaveLength(2);
+    expect(loaded[0]).toMatchObject({ atLogin: true });
+    expect(loaded[0]?.unit).toContain("/opt/infinitary-preview/infinitary");
+    expect(loaded[1]).toEqual({ unit, atLogin: false });
+    expect(at.calls.slice(-2)).toEqual([
+      ["--user", "daemon-reload"],
+      ["--user", "start", service.label],
+    ]);
+    expect(readInstalled(at.context.dataDir)).toEqual(before);
+  });
+
   for (const expected of ["unavailable", "unknown", "at-login", "running", "failed"] as const) {
     it(`does not infer an update restart from a saved unit when startup is ${expected}`, async () => {
       const { context } = setup({

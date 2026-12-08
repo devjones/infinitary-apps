@@ -1,4 +1,6 @@
 import { spawn } from "node:child_process";
+import { join } from "node:path";
+import { hostEnv } from "../hostEnv";
 import { hostPlatform } from "../platform";
 
 /**
@@ -15,8 +17,8 @@ import { hostPlatform } from "../platform";
  * Stopping git alone left them running with no parent, holding the host's
  * connection until the host dropped it, two more for every stopped attempt
  * (INF-3158). A program that put itself in a session of its own, as git's
- * detached maintenance does, is not stopped. Windows has no process group
- * to signal: there a stop ends git alone, as before.
+ * detached maintenance does, is not stopped. On Windows, stop the tree
+ * with taskkill and wait for it before handing the folder back.
  */
 export function runGitProcess(
   file: string,
@@ -30,7 +32,8 @@ export function runGitProcess(
 ): Promise<string> {
   const { maxBuffer, timeoutMs, signal } = options;
   const cmd = [file, ...args].join(" ");
-  const ownGroup = (Boolean(timeoutMs) || signal !== undefined) && hostPlatform() !== "win32";
+  const windows = hostPlatform() === "win32";
+  const ownGroup = (Boolean(timeoutMs) || signal !== undefined) && !windows;
   return new Promise((resolve, reject) => {
     if (signal?.aborted) {
       reject(Object.assign(abortError(signal), { cmd, stdout: "", stderr: "" }));
@@ -42,10 +45,32 @@ export function runGitProcess(
     let failure: Error | undefined;
     let killed = false;
     let settled = false;
+    let stoppingTree: Promise<void> | undefined;
     const stop = (why?: Error): void => {
       if (killed || child.exitCode !== null || child.signalCode !== null) return;
       killed = true;
       failure ??= why;
+      if (windows && child.pid !== undefined) {
+        const pid = child.pid;
+        stoppingTree = new Promise<void>((done) => {
+          const env = hostEnv();
+          const taskkill = spawn(
+            join(env.SystemRoot ?? "C:\\Windows", "System32", "taskkill.exe"),
+            ["/F", "/T", "/PID", String(pid)],
+            { env, stdio: "ignore", windowsHide: true },
+          );
+          taskkill.once("error", (error) => {
+            failure ??= error;
+          });
+          taskkill.once("close", (code) => {
+            if (code !== 0) child.kill();
+            child.stdout.destroy();
+            child.stderr.destroy();
+            done();
+          });
+        });
+        return;
+      }
       // Its helpers hold these pipes too: the run ends when git does.
       child.stdout.destroy();
       child.stderr.destroy();
@@ -97,7 +122,10 @@ export function runGitProcess(
       child.stderr.destroy();
       settle(null, null);
     });
-    child.once("close", settle);
+    child.once("close", (code, ended) => {
+      if (stoppingTree) void stoppingTree.then(() => settle(code, ended));
+      else settle(code, ended);
+    });
   });
 }
 

@@ -1049,7 +1049,7 @@ export async function startApp(
           appPath: process.execPath,
           ...(serviceManager
             ? {
-                background: ({ launcher, app: kept }) =>
+                background: ({ launcher, app: kept, signal }) =>
                   startInBackground(
                     {
                       flavor: work.place.flavor,
@@ -1059,7 +1059,12 @@ export async function startApp(
                       uid: process.getuid?.() ?? userInfo().uid,
                       ...serviceManager,
                     },
-                    { launcher: launcher ?? work.launcher, env: work.backgroundEnv, app: kept },
+                    {
+                      launcher: launcher ?? work.launcher,
+                      env: work.backgroundEnv,
+                      app: kept,
+                      ...(signal ? { signal } : {}),
+                    },
                   ),
               }
             : {}),
