@@ -1791,6 +1791,13 @@
     <string name="devicesAbilityCardWorkOffTitle">هل تتوقف عن إعطاء %1$s عملًا؟</string>
     <string name="devicesAbilityCardWorkOn">يمكن أن تبدأ مهام جديدة هناك مجددًا.</string>
     <string name="devicesAbilityCardWorkOnTitle">هل تسمح لـ %1$s بأخذ العمل مجددًا؟</string>
+    <string name="devicesAddControlOnlyResult">يبقى نائب القبطان على %1$s. ويمكن لذلك الحاسوب التحكم فيه من Infinitary المفتوح هناك، ولا يأخذ أي عمل.</string>
+    <string name="devicesAddControlOnlyTitle">إضافة حاسوب يتحكم في نائب القبطان فقط</string>
+    <string name="devicesAddControlOnlyTitleNamed">إضافة %1$s للتحكم في نائب القبطان فقط</string>
+    <string name="devicesAddOnlyOpen">افتح الاستمارة هنا مع تشغيل ذلك المفتاح وحده، ثم أضِفه بعنوانه أو برابط أو بأمر.</string>
+    <string name="devicesAddWorkOnlyResult">يبقى نائب القبطان على %1$s. ولا يشغّل ذلك الحاسوب إلا المشاريع التي تعطيها له، ولا يمكنه التحكم في نائب القبطان.</string>
+    <string name="devicesAddWorkOnlyTitle">إضافة حاسوب يأخذ العمل فقط</string>
+    <string name="devicesAddWorkOnlyTitleNamed">إضافة %1$s ليأخذ العمل فقط</string>
     <string name="devicesAddressCardAdd">إضافته</string>
     <string name="devicesAddressCardAsk">لا يضيف حاسوبًا إلا نقرتك، لذا أسأل أولًا.</string>
     <string name="devicesAddressCardNoAccount">لا يذكر هذا العنوان أي حساب، لذا أسجّل الدخول باسم المستخدم الخاص بك على %1$s. إن كان لحسابك هناك اسم آخر، فأخبرني أولًا.</string>
@@ -1923,6 +1930,7 @@
     <string name="devicesJoinPasteSub">تُنشئه هناك من الإعدادات ← الأجهزة، أو تطلبه من نائب القبطان.</string>
     <string name="devicesJoinPickHint">اكتب حسابك، ثم اختر %1$s لملء عنوانه.</string>
     <string name="devicesJoinReaching">جارٍ الوصول إلى %2$s على %1$s…</string>
+    <string name="devicesJoinRefusedWorkOnly">هذا الرابط يأخذ العمل فقط، و%1$s يتحكم في نائب القبطان فقط. أنشئ رابطًا هناك مع تشغيل «يمكنه التحكم في نائب القبطان».</string>
     <string name="devicesJoinSetUpChip">الإعداد من حاسوب نائب القبطان</string>
     <string name="devicesJoinSetUpCompare">عندما يضيف هذا الحاسوب على %1$s، سيطلب منك حاسوب نائب القبطان مقارنة هذا السطر.</string>
     <string name="devicesJoinSetUpCopy">نسخ</string>
@@ -1942,7 +1950,10 @@
     <string name="devicesJoinSetUpWaiting">في انتظار أن يضيف حاسوب نائب القبطان هذا الحاسوب. بعدها تفتح هذه النافذة نائب القبطان بنفسها.</string>
     <string name="devicesJoinShows">يعرض %2$s نائب القبطان. وتبقى بطاقاته ومهامه ومحادثته على ذلك %1$s.</string>
     <string name="devicesJoinStaysBeside">يعمل هنا نائب قبطان بدأ تشغيله خارج هذه النافذة. أوقفه أولًا للانضمام إلى حاسوب آخر من هذه النافذة.</string>
+    <string name="devicesJoinTakeWork">أخذ العمل له</string>
     <string name="devicesJoinTryAgain">المحاولة مرة أخرى</string>
+    <string name="devicesJoinWorkOnly">يتيح هذا الرابط لـ %3$s أن يأخذ العمل لنائب القبطان على %2$s على %1$s. ولا يمكنه التحكم فيه.</string>
+    <string name="devicesJoinWorkOnlySay">لا يشغّل إلا المشاريع التي تعطيها له، بتسجيلات دخول خاصة به.</string>
     <string name="devicesJoinYourAccount">حسابك</string>
     <string name="devicesKeepsOwnCopy">يشغّل نسخة خاصة به من Infinitary</string>
     <string name="devicesMoveLookOff">لا يستطيع نائب القبطان البحث عن مساحة ما دام دليل التشغيل Computer cleanup متوقفًا. شغّله أولًا من الإعدادات، أدلة التشغيل.</string>
@@ -2058,6 +2069,9 @@
     <string name="devicesSourceTooOldNext">ثبّت أحدث إصدار من Infinitary هناك، ثم اختر «مطابقة» مرة أخرى.</string>
     <string name="devicesSourceWentBack">عاد %1$s إلى النسخة التي كان يشغّلها من قبل، لأن بناءه لشيفرة هذا الحاسوب لم يصل إلى هذا الحاسوب في الوقت المحدد.</string>
     <string name="devicesTakesNoWork">لا يأخذ %1$s عملًا. فعّل يمكنه أخذ العمل له في الإعدادات ← الأجهزة.</string>
+    <string name="devicesTerminalControlOnly">يمكنه التحكم في نائب القبطان من Infinitary المفتوح على %1$s، ولا يأخذ أي عمل.</string>
+    <string name="devicesTerminalJoinedControlOnly">تم الانضمام. لا يأخذ %1$s أي عمل لـ %2$s.</string>
+    <string name="devicesTerminalWorkOnly">يأخذ العمل فقط، ولا يمكنه التحكم في نائب القبطان.</string>
     <string name="devicesUpdateApp">تحديث التطبيق</string>
     <string name="devicesUpdateAppNamed">تحديث التطبيق على %1$s</string>
     <string name="devicesUpdateLater">التحديث لاحقًا</string>
@@ -2166,6 +2180,12 @@
     <string name="feedClaudeBypassWithheld">سياسة Claude Code لا تترك لفرد الطاقم هذا تجاوز الأذونات ولا الوضع التلقائي، لذا لا يستطيع تشغيل الأوامر أو تعديل الملفات</string>
     <string name="feedComputerControlOff">لم يعد بإمكان %1$s التحكم في نائب القبطان.%2$s</string>
     <string name="feedComputerControlOn">يمكن لـ %1$s التحكم في نائب القبطان الآن.%2$s</string>
+    <string name="feedComputerJoinedControlOnly">انضم %2$s. يمكنه التحكم في نائب القبطان ولا يأخذ أي عمل. وتبقى مهام نائب القبطان ومحادثته على %1$s.</string>
+    <string name="feedComputerJoinedControlOnlyLocal">انضم %2$s. يمكنه التحكم في نائب القبطان ولا يأخذ أي عمل. وتبقى مهام نائب القبطان ومحادثته على %1$s. وصل إلى %1$s على هذه الشبكة.</string>
+    <string name="feedComputerJoinedControlOnlyPrivate">انضم %2$s. يمكنه التحكم في نائب القبطان ولا يأخذ أي عمل. وتبقى مهام نائب القبطان ومحادثته على %1$s. وصل إلى %1$s على شبكتك الخاصة.</string>
+    <string name="feedComputerJoinedWorkOnly">انضم %1$s. يأخذ العمل فقط ولا يمكنه التحكم في نائب القبطان.</string>
+    <string name="feedComputerJoinedWorkOnlyLocal">انضم %2$s. يأخذ العمل فقط ولا يمكنه التحكم في نائب القبطان. وصل إلى %1$s على هذه الشبكة.</string>
+    <string name="feedComputerJoinedWorkOnlyPrivate">انضم %2$s. يأخذ العمل فقط ولا يمكنه التحكم في نائب القبطان. وصل إلى %1$s على شبكتك الخاصة.</string>
     <string name="feedComputerLeft">غادر %1$s.</string>
     <string name="feedComputerOtherFirstMate">يشغّل %2$s الآن عملًا لنائب قبطان آخر. يتوقف عمله في %3$s عند إزالته %1$s.</string>
     <string name="feedComputerOutOfReach">%2$s خارج المتناول. يُحدَّث %1$s سجل عمله في %3$s عند عودته.</string>
@@ -5591,6 +5611,7 @@
     <string name="settingsDevicesAddByCommandWhen">يمكنك الكتابة في Terminal هناك.</string>
     <string name="settingsDevicesAddByLink">لصق رابط في Infinitary هناك</string>
     <string name="settingsDevicesAddByLinkWhen">أنت عند ذلك الحاسوب، أو هو حاسوب Windows.</string>
+    <string name="settingsDevicesAddCanRunLater">يُضبط مفتاح يمكنه تشغيل نائب القبطان لاحقًا، في صفّه.</string>
     <string name="settingsDevicesAddComputer">حاسوب</string>
     <string name="settingsDevicesAddFailed">تعذّرت إضافة هذا الحاسوب.</string>
     <string name="settingsDevicesAddIt">إضافته</string>
@@ -5752,6 +5773,7 @@
     <string name="settingsDevicesPanelCommandLabel">أمر جديد · حاسوب آخر</string>
     <string name="settingsDevicesPanelCommandNetwork">يجلب Infinitary من هذا الحاسوب، لذا يجب أن يكون الحاسوبان على الشبكة نفسها.</string>
     <string name="settingsDevicesPanelCommandRun">شغّل هذا مرة واحدة في Terminal على الحاسوب الآخر، باسم المستخدم الذي يجب أن يشغّل عمله.</string>
+    <string name="settingsDevicesPanelControlOnly">يضيف حاسوبًا يمكنه التحكم في نائب القبطان، ولا يأخذ أي عمل.</string>
     <string name="settingsDevicesPanelCopyCommand">نسخ الأمر</string>
     <string name="settingsDevicesPanelCopyLink">نسخ الرابط</string>
     <string name="settingsDevicesPanelLinkLabel">رابط جديد</string>
@@ -5768,6 +5790,7 @@
     <string name="settingsDevicesPanelUserCommandLogIn">سجّل الدخول باسم المستخدم الذي يجب أن يشغّل العمل، وشغّل هذا مرة واحدة في Terminal.</string>
     <string name="settingsDevicesPanelUserCommandLogInWindows">سجّل الدخول إلى Windows باسم المستخدم الذي يجب أن يشغّل العمل، وثبّت Infinitary له، ثم شغّل هذا مرة واحدة في PowerShell.</string>
     <string name="settingsDevicesPanelUserCommandSwitchBack">عُد عندما يظهر أنه انضم.</string>
+    <string name="settingsDevicesPanelWorkOnly">يضيف حاسوبًا يأخذ العمل فقط، ولا يمكنه التحكم في نائب القبطان.</string>
     <string name="settingsDevicesPhoneAppCodeLabel">امسح هذا الرمز بكاميرا هاتفك لفتح Infinitary على App Store</string>
     <string name="settingsDevicesPhoneCodeLabel">امسح هذا الرمز داخل Infinitary على هاتفك</string>
     <string name="settingsDevicesPhonePlayCodeLabel">امسح هذا الرمز بكاميرا هاتفك لفتح Infinitary على Google Play</string>
@@ -5985,7 +6008,7 @@
     <string name="settingsDevicesWorksOnce">يعمل مرة واحدة · متبقٍّ %1$s</string>
     <string name="settingsFirstMatesLabel">نواب القبطان لديك</string>
     <string name="settingsFirstMatesListedAsWork">يُدرج %1$s هذا الكمبيوتر كجهاز يشغّل العمل، لكن لا عمل يعمل هنا</string>
-    <string name="settingsFirstMatesRunsWork">يشغّل هذا الكمبيوتر عمله</string>
+    <string name="settingsFirstMatesRunsWork">يأخذ هذا الحاسوب العمل له</string>
     <string name="settingsFirstMatesSay">تعرض النافذة واحدًا في كل مرة. بدّل من أعلى النافذة أو من هنا.</string>
     <string name="settingsFirstMatesSwitch">تبديل</string>
     <string name="settingsFirstMatesSwitchNamed">التبديل إلى %1$s</string>
@@ -8147,6 +8170,7 @@
     <string name="viewBrowserAddressUpdateThere">حدّث Infinitary على %1$s قبل كتابة عنوان هنا.</string>
     <string name="viewBrowserHttpUpdateThere">حدّث Infinitary على %1$s قبل فتح موقع عبر http هنا.</string>
     <string name="viewControlOnAgain">يمكن لهذا الحاسوب التحكم في نائب القبطان على %1$s مجددًا.</string>
+    <string name="viewDevicesAddAbilitiesUpdateThere">حدّث Infinitary على %1$s قبل اختيار ما يمكن للحاسوب فعله عند إضافته.</string>
     <string name="viewFromHomeOnly">هذا موجود في الإعدادات على %1$s فقط. اختره من هذه البطاقة هناك.</string>
     <string name="viewFromHomeOnlyThere">هذا موجود في الإعدادات على حاسوب نائب القبطان فقط. اختره من هذه البطاقة هناك.</string>
     <string name="viewGoogleUpdateThere">حدّث Infinitary على %1$s لتسجيل الدخول إلى Google من هنا.</string>

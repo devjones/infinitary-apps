@@ -1617,6 +1617,13 @@
     <string name="devicesAbilityCardWorkOffTitle">¿Dejar de dar trabajo a %1$s?</string>
     <string name="devicesAbilityCardWorkOn">Allí pueden volver a empezar tareas nuevas.</string>
     <string name="devicesAbilityCardWorkOnTitle">¿Permitir que %1$s vuelva a aceptar trabajo?</string>
+    <string name="devicesAddControlOnlyResult">Tu primer oficial se queda en %1$s. Esa computadora puede controlarlo desde Infinitary abierto allí y no acepta trabajo.</string>
+    <string name="devicesAddControlOnlyTitle">Agregar una computadora que solo controle a tu primer oficial</string>
+    <string name="devicesAddControlOnlyTitleNamed">Agregar tu %1$s solo para controlar a tu primer oficial</string>
+    <string name="devicesAddOnlyOpen">Abre aquí el formulario con solo ese interruptor activado y luego agrégala por su dirección, un enlace o un comando.</string>
+    <string name="devicesAddWorkOnlyResult">Tu primer oficial se queda en %1$s. Esa computadora solo ejecuta los proyectos que le des y no puede controlar a tu primer oficial.</string>
+    <string name="devicesAddWorkOnlyTitle">Agregar una computadora que solo acepte trabajo</string>
+    <string name="devicesAddWorkOnlyTitleNamed">Agregar tu %1$s solo para aceptar trabajo</string>
     <string name="devicesAddressCardAdd">Agregarla</string>
     <string name="devicesAddressCardAsk">Solo tu clic puede agregar una computadora, así que pregunto primero.</string>
     <string name="devicesAddressCardNoAccount">Esta dirección no indica ninguna cuenta, así que inicio sesión con tu nombre de usuario en %1$s. Si tu cuenta allí tiene otro nombre, dímelo antes.</string>
@@ -1740,6 +1747,7 @@
     <string name="devicesJoinPasteSub">Se crea allí, en Configuración → Dispositivos, o pidiéndoselo a tu primer oficial.</string>
     <string name="devicesJoinPickHint">Escribe tu cuenta y luego elige tu %1$s para completar su dirección.</string>
     <string name="devicesJoinReaching">Conectando con la %2$s en %1$s…</string>
+    <string name="devicesJoinRefusedWorkOnly">Ese enlace solo acepta trabajo, y %1$s solo controla a tu primer oficial. Crea allí un enlace con «Puede controlar a tu primer oficial» activado.</string>
     <string name="devicesJoinSetUpChip">Configurar desde la computadora de tu primer oficial</string>
     <string name="devicesJoinSetUpCompare">Cuando agregue esta computadora en %1$s, la computadora de tu primer oficial te pide comparar esta línea.</string>
     <string name="devicesJoinSetUpCopy">Copiar</string>
@@ -1759,7 +1767,10 @@
     <string name="devicesJoinSetUpWaiting">Esperando a que la computadora de tu primer oficial agregue esta. Después, esta ventana abre a tu primer oficial por sí sola.</string>
     <string name="devicesJoinShows">%2$s muestra a tu primer oficial. Sus tarjetas, tareas y conversación se quedan en esa %1$s.</string>
     <string name="devicesJoinStaysBeside">Aquí se ejecuta un primer oficial iniciado fuera de esta ventana. Detenlo primero para unirte a otra computadora desde esta ventana.</string>
+    <string name="devicesJoinTakeWork">Aceptar trabajo para él</string>
     <string name="devicesJoinTryAgain">Volver a intentarlo</string>
+    <string name="devicesJoinWorkOnly">Este enlace permite que %3$s acepte trabajo para el primer oficial de la %2$s en %1$s. No puede controlarlo.</string>
+    <string name="devicesJoinWorkOnlySay">Solo ejecuta los proyectos que le des, con sus propios inicios de sesión.</string>
     <string name="devicesJoinYourAccount">Tu cuenta</string>
     <string name="devicesKeepsOwnCopy">Ejecuta su propia copia de Infinitary</string>
     <string name="devicesMoveLookOff">Tu primer oficial no puede buscar espacio mientras el manual Computer cleanup esté desactivado. Actívalo primero en Configuración, Manuales.</string>
@@ -1875,6 +1886,9 @@
     <string name="devicesSourceTooOldNext">Instala allí la versión más reciente de Infinitary y vuelve a elegir Igualar.</string>
     <string name="devicesSourceWentBack">%1$s volvió a la copia que usaba antes, porque su compilación del código de este ordenador no llegó a tiempo a este ordenador.</string>
     <string name="devicesTakesNoWork">%1$s no acepta trabajo. Activa Puede aceptar trabajo para él en Configuración → Dispositivos.</string>
+    <string name="devicesTerminalControlOnly">Puede controlar a tu primer oficial desde Infinitary abierto en %1$s y no acepta trabajo.</string>
+    <string name="devicesTerminalJoinedControlOnly">Se unió. %1$s no acepta trabajo para %2$s.</string>
+    <string name="devicesTerminalWorkOnly">Solo acepta trabajo y no puede controlar a tu primer oficial.</string>
     <string name="devicesUpdateApp">Actualizar app</string>
     <string name="devicesUpdateAppNamed">Actualizar la app en %1$s</string>
     <string name="devicesUpdateLater">Actualizar más tarde</string>
@@ -1977,6 +1991,12 @@
     <string name="feedClaudeBypassWithheld">una política de Claude Code no deja a este tripulante ni la omisión de permisos ni el modo automático, así que no puede ejecutar comandos ni editar archivos</string>
     <string name="feedComputerControlOff">%1$s ya no puede controlar a tu primer oficial.%2$s</string>
     <string name="feedComputerControlOn">%1$s ya puede controlar a tu primer oficial.%2$s</string>
+    <string name="feedComputerJoinedControlOnly">%2$s se unió. Puede controlar a tu primer oficial y no acepta trabajo. Las tareas y la conversación de tu primer oficial se quedan en %1$s.</string>
+    <string name="feedComputerJoinedControlOnlyLocal">%2$s se unió. Puede controlar a tu primer oficial y no acepta trabajo. Las tareas y la conversación de tu primer oficial se quedan en %1$s. Llegó a %1$s por esta red.</string>
+    <string name="feedComputerJoinedControlOnlyPrivate">%2$s se unió. Puede controlar a tu primer oficial y no acepta trabajo. Las tareas y la conversación de tu primer oficial se quedan en %1$s. Llegó a %1$s por tu red privada.</string>
+    <string name="feedComputerJoinedWorkOnly">%1$s se unió. Solo acepta trabajo y no puede controlar a tu primer oficial.</string>
+    <string name="feedComputerJoinedWorkOnlyLocal">%2$s se unió. Solo acepta trabajo y no puede controlar a tu primer oficial. Llegó a %1$s por esta red.</string>
+    <string name="feedComputerJoinedWorkOnlyPrivate">%2$s se unió. Solo acepta trabajo y no puede controlar a tu primer oficial. Llegó a %1$s por tu red privada.</string>
     <string name="feedComputerLeft">%1$s salió.</string>
     <string name="feedComputerOtherFirstMate">%2$s ahora ejecuta trabajo para otro primer oficial. Su trabajo en %3$s se detiene cuando lo quites %1$s.</string>
     <string name="feedComputerOutOfReach">%2$s está fuera de alcance. Su trabajo en %3$s se pone al día %1$s cuando vuelva.</string>
@@ -5087,6 +5107,7 @@
     <string name="settingsDevicesAddByCommandWhen">Puedes escribir en Terminal allí.</string>
     <string name="settingsDevicesAddByLink">Pegar un enlace en Infinitary allí</string>
     <string name="settingsDevicesAddByLinkWhen">Estás en esa computadora, o es una PC con Windows.</string>
+    <string name="settingsDevicesAddCanRunLater">El interruptor Puede ejecutar a tu primer oficial se configura después, en su fila.</string>
     <string name="settingsDevicesAddComputer">Una computadora</string>
     <string name="settingsDevicesAddFailed">No se pudo agregar esta computadora.</string>
     <string name="settingsDevicesAddIt">Agregar</string>
@@ -5242,6 +5263,7 @@
     <string name="settingsDevicesPanelCommandLabel">Comando nuevo · otra computadora</string>
     <string name="settingsDevicesPanelCommandNetwork">Obtiene Infinitary de esta computadora, así que las dos necesitan estar en la misma red.</string>
     <string name="settingsDevicesPanelCommandRun">Ejecuta esto una vez en Terminal en la otra computadora, con el usuario que debe ejecutar su trabajo.</string>
+    <string name="settingsDevicesPanelControlOnly">Agrega una computadora que puede controlar a tu primer oficial y no acepta trabajo.</string>
     <string name="settingsDevicesPanelCopyCommand">Copiar comando</string>
     <string name="settingsDevicesPanelCopyLink">Copiar enlace</string>
     <string name="settingsDevicesPanelLinkLabel">Enlace nuevo</string>
@@ -5258,6 +5280,7 @@
     <string name="settingsDevicesPanelUserCommandLogIn">Inicia sesión con el usuario que debe ejecutar el trabajo y ejecuta esto una vez en Terminal.</string>
     <string name="settingsDevicesPanelUserCommandLogInWindows">Inicia sesión en Windows con el usuario que debe ejecutar el trabajo, instala Infinitary allí y ejecuta esto una vez en PowerShell.</string>
     <string name="settingsDevicesPanelUserCommandSwitchBack">Vuelve a tu usuario cuando diga que se unió.</string>
+    <string name="settingsDevicesPanelWorkOnly">Agrega una computadora que solo acepta trabajo y no puede controlar a tu primer oficial.</string>
     <string name="settingsDevicesPhoneAppCodeLabel">Escanea este código con la cámara de tu teléfono para abrir Infinitary en el App Store</string>
     <string name="settingsDevicesPhoneCodeLabel">Escanea este código dentro de Infinitary en tu teléfono</string>
     <string name="settingsDevicesPhonePlayCodeLabel">Escanea este código con la cámara de tu teléfono para abrir Infinitary en Google Play</string>
@@ -5454,7 +5477,7 @@
     <string name="settingsDevicesWorksOnce">funciona una vez · quedan %1$s</string>
     <string name="settingsFirstMatesLabel">Tus primeros oficiales</string>
     <string name="settingsFirstMatesListedAsWork">%1$s indica que este ordenador ejecuta trabajo, pero aquí no se ejecuta ninguno</string>
-    <string name="settingsFirstMatesRunsWork">Este ordenador ejecuta su trabajo</string>
+    <string name="settingsFirstMatesRunsWork">Esta computadora acepta trabajo para él</string>
     <string name="settingsFirstMatesSay">La ventana muestra uno a la vez. Cambia en la parte superior de la ventana o aquí.</string>
     <string name="settingsFirstMatesSwitch">Cambiar</string>
     <string name="settingsFirstMatesSwitchNamed">Cambiar a %1$s</string>
@@ -7475,6 +7498,7 @@
     <string name="viewBrowserAddressUpdateThere">Actualiza Infinitary en %1$s antes de escribir una dirección aquí.</string>
     <string name="viewBrowserHttpUpdateThere">Actualiza Infinitary en %1$s antes de abrir un sitio por http aquí.</string>
     <string name="viewControlOnAgain">Esta computadora puede volver a controlar a tu primer oficial en %1$s.</string>
+    <string name="viewDevicesAddAbilitiesUpdateThere">Actualiza Infinitary en %1$s antes de elegir qué puede hacer una computadora al agregarla.</string>
     <string name="viewFromHomeOnly">Esto solo está en Configuración en %1$s. Elígelo allí en esta tarjeta.</string>
     <string name="viewFromHomeOnlyThere">Esto solo está en Configuración en la computadora de tu primer oficial. Elígelo allí en esta tarjeta.</string>
     <string name="viewGoogleUpdateThere">Actualiza Infinitary en %1$s para iniciar sesión en Google desde aquí.</string>
