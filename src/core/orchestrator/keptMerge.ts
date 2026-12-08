@@ -3,6 +3,7 @@ import { forgePlace } from "@shared/forge";
 import type { ForgePull } from "../forge";
 import type { MergeAuthorization, MergeWait } from "../storage/taskRecords";
 import { TaskService } from "../tasks/taskService";
+import { detachedRepairAssessment } from "./carefulRepair";
 import { mergedReceipt, otherMergedFacts } from "./changeMerge";
 import type { KeptApproval } from "./keptApproval";
 import {
@@ -155,7 +156,15 @@ export class KeptMerge {
       }
       // The next approval comes to the front when the one there ended.
       this.approvals.promoteQueued(taskId);
-      const front = standingAuthorization(this.host.tasks.get(taskId)?.delivery);
+      const record = this.host.tasks.get(taskId);
+      const front = standingAuthorization(record?.delivery);
+      if (
+        !front &&
+        !record?.pendingSettle &&
+        !this.locks.working(taskId) &&
+        detachedRepairAssessment(record)
+      )
+        this.host.assessRepair?.(taskId);
       if (!front || ran.has(front.id)) return;
       ran.add(front.id);
       if (!(await this.runFront(taskId, front))) return;
@@ -516,7 +525,8 @@ export class KeptMerge {
         [...(top?.status === "standing" ? [top] : []), ...others].some(
           (item) => item.retryAt !== undefined && item.retryAt <= now,
         ) ||
-        (top?.status !== "standing" && others.length > 0);
+        (top?.status !== "standing" &&
+          (others.length > 0 || detachedRepairAssessment(record) !== undefined));
       if (!due) continue;
       void this.runMergeAuthorization(record.id).catch((caught: unknown) => {
         console.warn("[settle] a kept merge approval could not run:", caught);
@@ -663,7 +673,8 @@ export class KeptMerge {
       if (approval) this.approvals.restoreQueueMarks(record.id, approval);
       if (
         !standingAuthorization(record.delivery) &&
-        !record.delivery?.mergeAuthorization?.queued?.length
+        !record.delivery?.mergeAuthorization?.queued?.length &&
+        !detachedRepairAssessment(record)
       )
         continue;
       void this.runMergeAuthorization(record.id).catch((caught: unknown) => {

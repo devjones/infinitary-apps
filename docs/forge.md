@@ -1480,6 +1480,10 @@ Evidence: `src/core/batches/line.test.ts`, `combine.test.ts` and `combine.held.t
 The merge card measures a change rebuilt on a batch from the batch version it builds on, using the same recorded rebuild versions and Git ancestry as the batch.
 The count is the net diff from that version, not a sum of each commit's edits or of the batch's changes.
 
+A repair of a captain-approved Careful change goes through builder validation and lineage, without a routine reread of code or proof.
+A separately commissioned fix for a held batch is a new change.
+Neither route changes the batch's check gate or merge consent ([delivery rigor](delivery-rigor.md#repairs-after-approval)).
+
 ### Credit on a batch's commit
 
 The commit the combine writes for a change names everyone who wrote that change's own commits, so a batch never leaves the default branch with only the name of whoever made the branch's last commit (`changeCredit`, `src/core/batches/combine.ts`).

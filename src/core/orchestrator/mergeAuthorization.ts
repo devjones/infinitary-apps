@@ -29,6 +29,12 @@ import type {
 } from "../storage/taskRecords";
 import { TaskGraph } from "../tasks/taskGraph";
 import type { TaskService } from "../tasks/taskService";
+import {
+  carefulRepairFrom,
+  carefulRepairHistory,
+  currentCarefulApproval,
+  endedCarefulHistory,
+} from "./carefulRepair";
 import type { PrOutcome } from "./changeMerge";
 import { BATCH_SENT_BACK_WORDS } from "./deliveryWakes";
 import { publicationRepo } from "./publicationRepo";
@@ -723,7 +729,8 @@ export function declareMergeGuidance(
   if (input.impact === "changed-work") {
     const reason =
       "its crewmate declared that the captain's newer guidance changes the approved work";
-    tasks.delivery.recordPermissionRecords(taskId, {
+    tasks.delivery.recordApprovedChangeReading(taskId, {
+      ...endedCarefulHistory(task, authorization.card.offerId),
       mergeAuthorization: {
         ...authorization,
         status: "invalidated",
@@ -899,6 +906,7 @@ export function declareMergeRepair(
   facts: LineageFacts,
   now: number,
   batch?: BatchRecord,
+  repairAtTarget = false,
 ): { text: string; read: boolean } {
   const task = tasks.get(taskId);
   if (!task) return { read: false, text: "Repair declaration refused: task not found." };
@@ -945,6 +953,32 @@ export function declareMergeRepair(
     at: now,
     ...(repairedReading ? { changeReading: repairedReading } : {}),
   };
+  const approval = currentCarefulApproval(task);
+  const tip = candidateHead(authorization);
+  const told = batch?.rebuilds?.find((entry) => entry.taskId === taskId && entry.head === tip);
+  const retired =
+    told &&
+    [told, ...(told.earlier ?? [])].some(
+      (base) => base.on === step.newBase && base.restoredApproval === authorization.id,
+    );
+  const qualifies =
+    approval &&
+    repairAtTarget &&
+    !retired &&
+    outstandingGuidance(authorization) === undefined &&
+    approval.target.branch === authorization.target.branch &&
+    approval.target.prNumber === authorization.target.prNumber &&
+    carefulRepairFrom(approval) === step.fromHead &&
+    tip === step.fromHead &&
+    facts.known &&
+    facts.toHeadHere &&
+    facts.baseInTo &&
+    unaccountedPaths(facts, step.changedPaths).length === 0;
+  const history = qualifies
+    ? carefulRepairHistory(task, approval, step)
+    : approval && step.impact === "changed-work"
+      ? endedCarefulHistory(task, approval.offerId)
+      : {};
   const patch = (
     next: Partial<MergeAuthorization>,
     note: string | { text: string; said: Said },
@@ -963,6 +997,7 @@ export function declareMergeRepair(
         ...next,
       },
       ...(approvedReading || repairedReading ? { versionReadings } : {}),
+      ...history,
     });
     const line = typeof note === "string" ? { text: note } : note;
     tasks.note(taskId, line.text, {
@@ -995,7 +1030,6 @@ export function declareMergeRepair(
       text: `Recorded: ${whoseApproval(authorization)} kept merge approval no longer covers this change. Drive the checks green and put up a new merge card; ${holds ? "the captain decides again" : "this task merges on its own, so the app approves that card once its checks pass, unless that card asks the captain first"}.`,
     };
   }
-  const tip = candidateHead(authorization);
   const undecided = authorization.undecided;
   // An unknown is the crewmate's last word on that repair: an independent
   // assessment decides it, never the crewmate's own later none.
@@ -1019,12 +1053,6 @@ export function declareMergeRepair(
       text: `Repair declaration refused: a repair starts from ${tip}, the newest head the captain's approval covers. Declare the repair from that head, or changed-work if the work changed.`,
     };
   }
-  const told = batch?.rebuilds?.find((entry) => entry.taskId === taskId && entry.head === tip);
-  const retired =
-    told &&
-    [told, ...(told.earlier ?? [])].some(
-      (base) => base.on === step.newBase && base.restoredApproval === authorization.id,
-    );
   // An already-undecided repair prevents reconciliation; a later unknown must not start an assessment here either.
   if (retired)
     return {
@@ -1165,6 +1193,14 @@ export function decideMergeRepair(
     return { decided: "stale" };
   }
   const assessment = { ...undecided.assessment, verdict, decidedAt: now };
+  const builder = tasks.get(builderId);
+  const approval = currentCarefulApproval(builder);
+  const history =
+    builder && approval?.repair?.impact === "unknown" && approval.repair.toHead === undecided.toHead
+      ? verdict === "none" || verdict === "changed-work"
+        ? carefulRepairHistory(builder, approval, { ...undecided, impact: verdict })
+        : endedCarefulHistory(builder, approval.offerId)
+      : {};
   if (verdict === "none") {
     const step: MergeRepairStep = {
       ...undecided,
@@ -1185,7 +1221,8 @@ export function decideMergeRepair(
       ],
       assessment,
     };
-    tasks.delivery.recordPermissionRecords(builderId, {
+    tasks.delivery.recordApprovedChangeReading(builderId, {
+      ...history,
       mergeAuthorization: {
         ...authorization,
         lineage: [...authorization.lineage, step],
@@ -1205,7 +1242,8 @@ export function decideMergeRepair(
   const reason = assessmentEndReason(verdict);
   const assessed = { ...undecided, assessment };
   const holds = changedWorkHolds(tasks, builderId);
-  tasks.delivery.recordPermissionRecords(builderId, {
+  tasks.delivery.recordApprovedChangeReading(builderId, {
+    ...history,
     mergeAuthorization: {
       ...authorization,
       status: "invalidated",
@@ -1347,7 +1385,8 @@ export function keptNote(
     case "repair":
       return `${kept} The pull request is past the version the approval covers (${head}), or the task's branch holds commits past it that were never pushed. Steer the crewmate to push any such commits and declare what changed. ${declare}`;
     case "evidence":
-      return `${kept} The crewmate declared its repair from ${head} unknown, so an independent read decides it once its turn ends: on Careful work whose repaired version no passed review covers, that version's review answers it with its first line - start the review if none is open - and the host has a separate crewmate assess it only if the review leaves it unanswered within an hour; otherwise the host has that crewmate assess it at once. none keeps the approval and the host merges; any other answer ends it, and the host tells the crewmate to put up a new merge card.`;
+      // i18n-exempt: tool guidance served only to the first mate
+      return `${kept} The crewmate declared its repair from ${head} unknown. The host starts an independent impact assessment once its turn ends. Only when the task's current report says Careful review is owed does that review answer first; start it if none is open. The host starts the assessment if the review leaves it unanswered within an hour. Do not commission a review for a repair the host routes without routine review. none keeps the approval and the host merges after the gates pass; any other answer ends it and requires a new merge card.`;
     case "checks":
       return checks === "red"
         ? `${kept} For ${head}, the checks failed and the merge waits for a fix. The crewmate reads failed logs and fixes the cause; a changed version is declared as a repair.${batchNote ? ` ${batchNote}` : ""} ${declare}`

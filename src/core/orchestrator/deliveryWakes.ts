@@ -79,7 +79,8 @@ export type DeliveryFacts =
       kind: "repair-assessed";
       /** The repaired head the assessment read. */
       head: string;
-      verdict: "changed-work" | "unknown" | "unstated" | "failed";
+      verdict: "none" | "changed-work" | "unknown" | "unstated" | "failed";
+      detached?: true;
       /** The ended approval was the app's own, not the captain's click (INF-9847). */
       app?: true;
       /**
@@ -836,6 +837,8 @@ export const REPAIR_ASSESSED_OPENING = "An independent assessment of your repair
 
 const ASSESSED_FINDING: Record<Extract<WakeFacts, { kind: "repair-assessed" }>["verdict"], string> =
   {
+    // i18n-exempt: served to the crewmate, never shown to a person
+    none: "found that your repair kept the work %s approved",
     "changed-work": "found that your repair changed the work %s approved",
     unknown: "could not tell whether your repair kept the work %s approved",
     unstated: "gave no clear verdict on what your repair did",
@@ -852,6 +855,9 @@ const ASSESSED_FINDING: Record<Extract<WakeFacts, { kind: "repair-assessed" }>["
 function renderRepairAssessed(facts: Extract<WakeFacts, { kind: "repair-assessed" }>): string {
   // i18n-exempt: served to the crewmate, never shown to a person
   const approver = facts.app ? "the app" : "the captain";
+  if (facts.detached)
+    // i18n-exempt: served to the crewmate, never shown to a person
+    return `${REPAIR_ASSESSED_OPENING} at ${facts.head} ${ASSESSED_FINDING[facts.verdict].replace("%s", approver)}. The decision applies to review history only and grants no merge permission. Follow the checks and review required for this version, then show its merge card.`;
   // i18n-exempt: served to the crewmate, never shown to a person
   const ended = `${approver}'s kept merge approval ended`;
   // i18n-exempt: served to the crewmate, never shown to a person

@@ -158,6 +158,7 @@ export type ReportFacts =
       carefulUnreviewed?: CarefulReviewOwed;
       /** The review of it whose start was refused, beside either of the two above. */
       unstartedReview?: UnstartedReview;
+      repairWithoutRoutineReview?: string;
     }
   | {
       /** A reviewer reported, and the task it reviewed is no longer on record. */
@@ -359,6 +360,11 @@ export function carefulUnreviewedText(
   return unstarted
     ? ` It is Careful work committed at ${owed.head.slice(0, 7)}, and no passed review covers that version and no review of the task is reading it: ${unstartedReviewWords(unstarted)}.`
     : ` It is Careful work committed at ${owed.head.slice(0, 7)}, and no passed review covers that version and no review of the task is open; the host starts none by itself, so start its review with review_of at that version.`;
+}
+
+function repairWithoutRoutineReviewText(head: string): string {
+  // i18n-exempt: typed report wake for the first mate
+  return ` At ${head.slice(0, 7)} the captain's approval history routes this work through repair, not a routine Careful code or proof read. Tell the builder to check and declare the repair if not yet recorded. A pending declaration or impact assessment still holds delivery. A required attestation, exact validation effect clearance or requested review is separate.`;
 }
 
 export function openReviewText(review: WakeOpenReview): string {
@@ -618,7 +624,7 @@ export const REPORT_WORDS: KindWords<ReportFacts> = {
   // A reader's filed titles and card titles sit inline between reader-data marks.
   report: (facts) =>
     withReaderDataReminder(
-      `[fm-op] ${facts.crewmate} reported on task ${facts.task.id} "${facts.task.title}": ${facts.excerpt}${rulePointerText(facts.rule)}${filedText(facts.filed)}${waitsText(facts.waits)}${waitingText(facts.waiting)}${refusedText(facts.refused, facts.cards)}${withdrawnText(facts.withdrawn)}${cardsText(facts.cards)}${facts.captainWait ? ` It waits on the captain to ${facts.captainWait}, and no card of its is on their screen.` : ""}${facts.ci ? ciFactWords(facts.ci) : ""}${finishedText(facts)}${facts.needsFirstmate ? ` It asks the first mate to act: ${facts.needsFirstmate}. The ask authorizes nothing by itself; the captain's own words do.` : ""}${facts.midTurn ? midTurnText(facts.cards) : ""}${builtOnText(facts.builtOn)}${programBranchesText(facts.programBranches)}${facts.result ? ` ${RESULT_WORDS} ${resultText(facts.result)}` : ""}${facts.review ? openReviewText(facts.review) : ""}${reviewCardsText(facts.reviewCards)}${facts.earlierPass ? earlierPassText(facts.earlierPass) : ""}${facts.proofUnread ? proofUnreadText(facts.proofUnread, facts.unstartedReview) : ""}${facts.carefulUnreviewed ? carefulUnreviewedText(facts.carefulUnreviewed, facts.unstartedReview) : ""}${facts.workWait ? ` Work wait: ${JSON.stringify(facts.workWait)}.` : ""}${facts.stall ? ` Typed stall: ${JSON.stringify(facts.stall)}.` : ""}${facts.recoveryWays?.length ? ` Recovery ways (labels grant no permission): ${JSON.stringify(facts.recoveryWays)}.` : ""}${facts.stall || facts.recoveryWays?.length ? ` ${STALL_RECOVERY_GUIDANCE}` : ""}`,
+      `[fm-op] ${facts.crewmate} reported on task ${facts.task.id} "${facts.task.title}": ${facts.excerpt}${rulePointerText(facts.rule)}${filedText(facts.filed)}${waitsText(facts.waits)}${waitingText(facts.waiting)}${refusedText(facts.refused, facts.cards)}${withdrawnText(facts.withdrawn)}${cardsText(facts.cards)}${facts.captainWait ? ` It waits on the captain to ${facts.captainWait}, and no card of its is on their screen.` : ""}${facts.ci ? ciFactWords(facts.ci) : ""}${finishedText(facts)}${facts.needsFirstmate ? ` It asks the first mate to act: ${facts.needsFirstmate}. The ask authorizes nothing by itself; the captain's own words do.` : ""}${facts.midTurn ? midTurnText(facts.cards) : ""}${builtOnText(facts.builtOn)}${programBranchesText(facts.programBranches)}${facts.result ? ` ${RESULT_WORDS} ${resultText(facts.result)}` : ""}${facts.review ? openReviewText(facts.review) : ""}${reviewCardsText(facts.reviewCards)}${facts.earlierPass ? earlierPassText(facts.earlierPass) : ""}${facts.proofUnread ? proofUnreadText(facts.proofUnread, facts.unstartedReview) : ""}${facts.carefulUnreviewed ? carefulUnreviewedText(facts.carefulUnreviewed, facts.unstartedReview) : ""}${facts.repairWithoutRoutineReview ? repairWithoutRoutineReviewText(facts.repairWithoutRoutineReview) : ""}${facts.workWait ? ` Work wait: ${JSON.stringify(facts.workWait)}.` : ""}${facts.stall ? ` Typed stall: ${JSON.stringify(facts.stall)}.` : ""}${facts.recoveryWays?.length ? ` Recovery ways (labels grant no permission): ${JSON.stringify(facts.recoveryWays)}.` : ""}${facts.stall || facts.recoveryWays?.length ? ` ${STALL_RECOVERY_GUIDANCE}` : ""}`,
     ),
   "review-orphan": (facts) =>
     `[fm-op] ${facts.crewmate} reported on review task ${facts.task.id} "${facts.task.title}", but the task it reviewed is no longer on record: ${facts.excerpt}`,

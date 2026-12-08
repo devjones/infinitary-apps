@@ -330,7 +330,7 @@ export class CrewSupervisor {
       policiesChanged: (taskId, edits, before) => this.policiesChanged(taskId, edits, before),
       refreshReview: (task, rows) => this.reviewReads.refreshReview(task, rows),
       reviewBuilderOf: (record) => this.reviewReads.reviewBuilderOf(record),
-      reviewToReread: (builder) => this.reviewReads.reviewToReread(builder),
+      reviewToReread: (builder, head) => this.reviewReads.reviewToReread(builder, head),
       routeCrewEvent: (taskId, wake, origin) => this.routeCrewEvent(taskId, wake, origin),
     };
     const sessions = new CrewSessions(core);

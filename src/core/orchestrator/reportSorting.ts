@@ -3,6 +3,7 @@ import { capWithOverflow } from "../overflow";
 import { startedProgramBranches } from "../program/programRunner";
 import { builtOnRows } from "../tasks/taskQuery";
 import { boundedRecoveryOf, type ReportDeclaration } from "../tasks/taskTurns";
+import { routineRepairReviewDeferred } from "./carefulRepair";
 import { ciFactOf } from "./ciFact";
 import type { CrewCore } from "./crewCore";
 import type { RelayWoken, TaskRuntime } from "./crewRuntime";
@@ -198,7 +199,12 @@ export class ReportSorting {
       key: held.key || held.id,
       title: held.title,
     }));
-    const reread = record ? this.core.reviewToReread(record) : undefined;
+    // A pass that does not cover the version now on offer is named, so an
+    // earlier review never reads as covering later work (INF-3141).
+    const earlierPass = earlierPassOf(record?.delivery);
+    const head =
+      task.committed?.head ?? record?.delivery?.validationHead ?? record?.delivery?.headSha;
+    const reread = record ? this.core.reviewToReread(record, head) : undefined;
     // What the host did with this report for that review: a relay made
     // mid-turn says what the turn's end will do (`Reviews.answerReturn`).
     const review = reread && {
@@ -212,9 +218,8 @@ export class ReportSorting {
             ) ?? "none")
           : "none"),
     };
-    // A pass that does not cover the version now on offer is named, so an
-    // earlier review never reads as covering later work (INF-3141).
-    const earlierPass = earlierPassOf(record?.delivery);
+    const repairWithoutRoutineReview =
+      record && head && routineRepairReviewDeferred(record, head) ? head : undefined;
     const builtOn = wakeBuiltOn(builtOnRows(this.core.options.tasks, task.id));
     const programBranches = startedProgramBranches(this.core.options.tasks, task.id);
     const witnesses = this.core.ladder.witnesses(task.id, this.core.now());
@@ -274,6 +279,7 @@ export class ReportSorting {
         ...(ci ? { ci } : {}),
         ...(review ? { review } : {}),
         ...(earlierPass ? { earlierPass } : {}),
+        ...(repairWithoutRoutineReview ? { repairWithoutRoutineReview } : {}),
         ...(witnesses.proofUnread ? { proofUnread: witnesses.proofUnread } : {}),
         ...(witnesses.carefulUnreviewed ? { carefulUnreviewed: witnesses.carefulUnreviewed } : {}),
         ...(witnesses.unstartedReview ? { unstartedReview: witnesses.unstartedReview } : {}),

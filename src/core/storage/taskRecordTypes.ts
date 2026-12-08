@@ -131,6 +131,23 @@ export type CompletionOffer = {
  */
 export type MergeClick = { cardId: string; offerId: string; at: number };
 
+/** Review history, not authority to merge or to attest another head. */
+export type CarefulApproval = {
+  offerId: string;
+  at: number;
+  target: NonNullable<CompletionOffer["destination"]> & { prNumber?: number; base?: string };
+  head: string;
+  reviewHead: string;
+  proofHead: string;
+  proofRevision: number;
+  scenarioRevision: number;
+  scope: "same-change" | "unchanged-work-only";
+  attestationHead?: string;
+  pendingAssessment?: MergeRepairStep;
+  repair?: Pick<MergeRepairStep, "fromHead" | "toHead" | "impact" | "validation" | "at">;
+  ended?: true;
+};
+
 /**
  * The captain's own click on a merge card of the task's own change
  * (`SeenMerge.act`): `approved` for its merge, `chose` for any other button
@@ -465,6 +482,7 @@ export type TaskDelivery = {
    */
   presentations?: import("@shared/changePresentation").ChangePresentationRecord[];
   liveValidation?: LiveValidation;
+  carefulApprovals?: CarefulApproval[];
   validationAssignment?: {
     head: string;
     revision: number;

@@ -113,7 +113,7 @@ export type CrewCore = {
   /** The builder a review task reads: its parent, the one stored join. */
   reviewBuilderOf(record: PlacementRecord | undefined): TaskRecord | undefined;
   /** A builder's open review whose last verdict was findings or blocked, while no cap holds its re-reviews. */
-  reviewToReread(builder: TaskRecord): WakeOpenReview | undefined;
+  reviewToReread(builder: TaskRecord, currentHead?: string): WakeOpenReview | undefined;
   /** The one router for crew lifecycle events. */
   routeCrewEvent(taskId: string, wake: TypedWake, origin: ServedWakeOrigin): number | null | void;
 };

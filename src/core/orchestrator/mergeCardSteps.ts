@@ -12,6 +12,7 @@ import {
   isSignInForgeFailure,
 } from "../forge";
 import { currentChange } from "../storage/changeProjection";
+import { carefulRepairValidation, routineRepairReviewDeferred } from "./carefulRepair";
 import { type ChangeContext, changeWords, crewSignInText, numberLabel } from "./changeContext";
 import type { ChangePublication } from "./changePublication";
 import { type MergedStory, mergedAheadWords, mergedStory } from "./mergedStory";
@@ -359,17 +360,30 @@ export class MergeCardSteps {
     // The captain's recorded override that passes the proof hold at this
     // version passes this step too (INF-3883): the first mate declared it on
     // their words, so the card no longer waits for proof they let go.
-    const delivery = options.tasks.get(taskId)?.delivery;
+    const currentRecord = options.tasks.get(taskId);
+    const delivery = currentRecord?.delivery;
     const validation = delivery?.liveValidation;
     let shown = newest.revision;
     if (validation) {
       const acceptance = acceptedValidation(validation, head, sameFilesOf(delivery));
-      if (!acceptance.ready && !overridePasses(delivery, "proof", head))
+      if (
+        !acceptance.ready &&
+        !overridePasses(delivery, "proof", head) &&
+        !carefulRepairValidation(currentRecord, head)
+      ) {
+        if (currentRecord && routineRepairReviewDeferred(currentRecord, head))
+          return stop(
+            "proof",
+            // i18n-exempt: a tool refusal shown only to the crewmate
+            "The repair needs a verified declaration and completed validation at this version. An unresolved impact assessment still holds.",
+            "crewmate",
+          );
         return stop(
           "proof",
           `${acceptance.missing ?? acceptance.reason} ${softHoldWords("proof", "crewmate")}`,
           acceptance.by ?? "crewmate",
         );
+      }
       // Proof accepted after the story, with the same scenarios: the same
       // words again, with the summary accepted now.
       try {
@@ -378,7 +392,10 @@ export class MergeCardSteps {
           shown = refreshed;
           const fallback = await presentations.recordFallbackWords(taskId, refreshed);
           did.push(
-            `Prepared story revision ${refreshed} with the same words and the live validation accepted since.`,
+            acceptance.ready
+              ? `Prepared story revision ${refreshed} with the same words and the live validation accepted since.`
+              : // i18n-exempt: tool progress served only to the crewmate
+                `Prepared story revision ${refreshed} with the same words and the repaired version’s validation record.`,
             ...(fallback ? [fallback] : []),
           );
         }

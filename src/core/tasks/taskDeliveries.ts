@@ -21,7 +21,6 @@ import {
   validationConsentWords,
 } from "@shared/liveValidation";
 import { isForkReview } from "@shared/mergeReview";
-import { storyAtOrigin } from "@shared/presentationDestination";
 import {
   type CaptainAction,
   captainActionResult,
@@ -67,6 +66,7 @@ import type {
 } from "../storage/taskRecords";
 import { fileFirstmateSteps } from "./firstmateSteps";
 import { decideValidation, recordValidation } from "./liveValidation";
+import { deliveryRetiredAtOrigin } from "./taskDeliveryRetire";
 import { TaskGraphRefusal } from "./taskGraph";
 import { TaskService } from "./taskService";
 import { type DeliveryObservation, keyOrId, type TaskWriter } from "./taskWriter";
@@ -368,7 +368,7 @@ export class TaskDeliveries {
   /** Bind the reading to the exact approval and version in the same transaction. */
   recordApprovedChangeReading(
     id: string,
-    reading: Pick<TaskDelivery, "mergeAuthorization" | "versionReadings">,
+    reading: Pick<TaskDelivery, "mergeAuthorization" | "versionReadings" | "carefulApprovals">,
   ): void {
     this.writer.writeDeliveryRecords(id, reading);
   }
@@ -426,41 +426,8 @@ export class TaskDeliveries {
   /** Retire active ledgers only; the change record keeps its historical versions. */
   retirePresentationsAtOrigin(repoId: string, former: string, next: string | null): void {
     for (const task of this.tasks.listLive()) {
-      if (task.repoId !== repoId) continue;
-      const ledgers = storyLedgers(task.delivery);
-      const kept = ledgers.filter((ledger) => {
-        const story = ledger.revisions.at(-1);
-        return (
-          !story ||
-          !storyAtOrigin(story.destination, former) ||
-          storyAtOrigin(story.destination, next) ||
-          (task.delivery?.publicationOrigin != null &&
-            storyAtOrigin(story.destination, task.delivery.publicationOrigin))
-        );
-      });
-      const retired = ledgers.filter((ledger) => !kept.includes(ledger));
-      const offers = task.delivery?.completionOffers;
-      const completionOffers = offers?.map((offer) => {
-        const { destination: bound, presentationRevision } = offer;
-        const moved = bound
-          ? bound.repoId === repoId &&
-            bound.origin === former &&
-            task.delivery?.publicationOrigin !== former
-          : presentationRevision !== undefined &&
-            retired.some(
-              (ledger) =>
-                (ledger.branch ?? task.branch) ===
-                  currentChange(task.delivery, task.branch).branch &&
-                (ledger.revisions.at(-1)?.revision ?? 0) >= presentationRevision,
-            );
-        return moved && !offer.retired ? { ...offer, retired: true as const } : offer;
-      });
-      if (!retired.length && !completionOffers?.some((offer, i) => offer !== offers?.[i])) continue;
-      this.writer.writeDeliveryRecords(task.id, {
-        presentation: undefined,
-        presentations: kept.length ? kept : undefined,
-        completionOffers,
-      });
+      const retired = deliveryRetiredAtOrigin(task, repoId, former, next);
+      if (retired) this.writer.writeDeliveryRecords(task.id, retired);
     }
   }
 
