@@ -158,6 +158,17 @@ export function columnEscape(
 }
 
 /**
+ * Whether the conversation stays when fewer columns stand, from the column
+ * the keyboard was last in, as the approved plan's preview decides every
+ * change of width: one view keeps it, in front, only when it was last in it;
+ * two columns close it only when the list was, so from three it stays
+ * beside the card.
+ */
+export function keepsConversation(band: ColumnBand, last: CenterView | null): boolean {
+  return band === 1 ? last === "conversation" : last !== "list";
+}
+
+/**
  * Whether the conversation is on screen: the view on the stage, or its own
  * column side by side. The strip of the last turn gives way to it
  * (docs/composer.md, "The conversation"), since it holds the same rounds whole.

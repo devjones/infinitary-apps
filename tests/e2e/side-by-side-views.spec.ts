@@ -175,7 +175,7 @@ test("a wider window stands all three columns, a maximized card covers them, and
     await expect(page.locator("[data-card-layer][data-card-maximized]")).toHaveCount(0);
     await expect.poll(() => focusedColumn(page)).toBe("list");
 
-    // Fewer columns keep the one that holds the keyboard: the list, then the conversation.
+    // Fewer columns keep the one the keyboard was last in: the list, then the conversation.
     await resizeWindow(app, page, { width: 1920, height: 1200 });
     await expect(column(page, "conversation")).toHaveCount(0);
     await expect(column(page, "list")).toBeVisible();
@@ -185,6 +185,21 @@ test("a wider window stands all three columns, a maximized card covers them, and
     await pressWindowKey(app, "Right", ["meta", "alt"]);
     await pressWindowKey(app, "Right", ["meta", "alt"]);
     await expect.poll(() => focusedColumn(page)).toBe("conversation");
+    await resizeWindow(app, page, { width: 1920, height: 1200 });
+    await expect(column(page, "list")).toHaveCount(0);
+    await expect(column(page, "conversation")).toBeVisible();
+    await resizeWindow(app, page, { width: 2600, height: 1200 });
+
+    // Back from Settings, the keyboard is not pulled into the column last asked for.
+    await page.getByRole("button", { name: "Settings", exact: true }).click();
+    await leaveSettings(page);
+    await expect(column(page, "conversation")).toBeVisible();
+    expect(await focusedColumn(page)).toBeNull();
+
+    // From three columns with the card last focused, the conversation stays beside it.
+    await pressWindowKey(app, "U", ["meta", "shift"]);
+    await pressWindowKey(app, "U", ["meta", "shift"]);
+    await expect.poll(() => focusedColumn(page)).toBe("stack");
     await resizeWindow(app, page, { width: 1920, height: 1200 });
     await expect(column(page, "list")).toHaveCount(0);
     await expect(column(page, "conversation")).toBeVisible();

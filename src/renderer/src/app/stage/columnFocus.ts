@@ -28,6 +28,14 @@ export function cameFrom(view: CenterView): CenterView | null {
   return cameFromColumn.get(view) ?? null;
 }
 
+/**
+ * The column the keyboard was last in, kept while focus is outside them
+ * all (the message box, a side panel), or null once the columns stood down.
+ */
+export function lastColumn(): CenterView | null {
+  return last;
+}
+
 /** Notes where focus went: a column reached from another one remembers it. */
 export function noteColumnFocus(target: EventTarget | null): void {
   const view = target instanceof Element ? columnOf(target) : null;

@@ -126,7 +126,10 @@ const PromptRoom = memo(function PromptRoom() {
   return null;
 });
 
-/** Prompt, window-centred, painted above the stage so it stays clickable. */
+/**
+ * Prompt, window-centred (under the card's column side by side), painted
+ * above the stage so it stays clickable.
+ */
 export const HomePrompt = memo(function HomePrompt() {
   const [focused, setFocused] = useState(false);
   const cardShift = useShellStore((s) => s.cardColumnShift);

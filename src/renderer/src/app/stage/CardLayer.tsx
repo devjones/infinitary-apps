@@ -102,13 +102,7 @@ import { useShellStore } from "../store";
 import { TOP_BAR_HEIGHT } from "../TopBar";
 import { CardEdges, FocusEdge, FoldedRailTabs } from "./CardEdges";
 import { CardList } from "./CardList";
-import {
-  COLUMN_ATTRIBUTE,
-  columnStart,
-  focusedColumn,
-  forgetColumnFocus,
-  noteColumnFocus,
-} from "./columnFocus";
+import { COLUMN_ATTRIBUTE } from "./columnFocus";
 import { EntrySurface } from "./EntrySurface";
 import {
   drawnBody,
@@ -121,6 +115,7 @@ import {
 } from "./entryView";
 import { entryCrewmateWorking, entryWorking } from "./entryWorking";
 import type { StackedCardProps } from "./StackedCard";
+import { useColumnBand, useColumnFocusRequest } from "./useColumnFocus";
 import {
   CARD_COLUMN,
   CONVERSATION_COLUMN,
@@ -325,51 +320,7 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
   const sideBySideViews = useShellStore((s) => s.sideBySideViews);
   const band: ColumnBand =
     sideBySideViews && shown.length > 0 ? columnBand(layout.windowWidth - layout.railsWidth) : 1;
-  const columns = band > 1;
-  const [focusedView, setFocusedView] = useState<CenterView | null>(null);
-  // The column the keyboard was last in, read at a band change: by then the
-  // commit that drops columns has already taken a dropped column's focus away.
-  const heldColumn = useRef(focusedView);
-  heldColumn.current = focusedView;
-  // The band outlives the layer (Settings in front of the stage), so the
-  // stage that comes back applies the rule below to whatever changed meanwhile.
-  useLayoutEffect(() => {
-    const was = useShellStore.getState().viewBand;
-    if (was === band) return;
-    useShellStore.setState({ viewBand: band });
-    if (band < was) {
-      // Fewer columns stand: the one that holds the keyboard stays. The
-      // conversation stays, in front, only when it held it, and otherwise
-      // closes, so it never takes the place of the list or the card.
-      const { conversation: open, openConversation, closeConversation } = useShellStore.getState();
-      if (heldColumn.current === "conversation") {
-        if (!open) openConversation();
-        else if (open.opened !== undefined)
-          useShellStore.setState({ conversation: { ...open, opened: undefined } });
-      } else closeConversation();
-    }
-    if (band === 1) forgetColumnFocus();
-  }, [band]);
-  // The column that holds the keyboard, whatever moved it there, underlined
-  // on the switch; each column remembers the one it was reached from.
-  useEffect(() => {
-    if (!columns) return;
-    const read = (event: Event) => {
-      noteColumnFocus(event.type === "focusin" ? event.target : document.activeElement);
-      setFocusedView(focusedColumn());
-    };
-    // Focus going into a card's frame moves no focus in this document: the
-    // window's blur says it went, and the frame element is then the active one.
-    const frame = (event: Event) => window.setTimeout(() => read(event), 0);
-    document.addEventListener("focusin", read);
-    window.addEventListener("blur", frame);
-    setFocusedView(focusedColumn());
-    return () => {
-      document.removeEventListener("focusin", read);
-      window.removeEventListener("blur", frame);
-    };
-  }, [columns]);
-  const columnFocus = useShellStore((s) => s.columnFocus);
+  const focusedView = useColumnBand(band);
   const focusColumn = useShellStore((s) => s.focusColumn);
   const closeConversation = useShellStore((s) => s.closeConversation);
   const listColumn = useRef<HTMLDivElement>(null);
@@ -459,31 +410,15 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
     conversation: conversation != null,
   });
   const sideColumns = maximized ? null : columnViews;
-  // A column asked to take the keyboard (`focusColumn`): the card's takes it
-  // through the card focus request, which also restores a maximized card;
-  // the list's and the conversation's here, once a maximized card over them
-  // is restored, as Esc restores it.
-  const columnFocused = useRef(0);
-  useLayoutEffect(() => {
-    if (columnFocus.seq === columnFocused.current) return;
-    if (columnFocus.view === "stack") {
-      columnFocused.current = columnFocus.seq;
-      return;
-    }
-    if (maximized) {
+  useColumnFocusRequest(
+    maximized,
+    () => {
       setSizeChoice((choice) => ({ ...choice, at: null }));
       if (keepCardsMaximized) setCardsMaximized(false);
-      return;
-    }
-    columnFocused.current = columnFocus.seq;
-    const root = columnFocus.view === "list" ? listColumn.current : conversationColumn.current;
-    if (!root) return;
-    const start = columnStart(root);
-    // The column itself takes the keyboard unringed: the switch's underline
-    // says where it is, and a ring round the column's box would draw nothing it holds.
-    if (start === root) root.focus({ preventScroll: true });
-    else focusWithRing(start, { preventScroll: true });
-  });
+    },
+    listColumn,
+    conversationColumn,
+  );
   const facts: ViewFacts = {
     // The card's column is a stage of its own, a full-size card wide, so a
     // thread opens inside it, never over a column beside it.

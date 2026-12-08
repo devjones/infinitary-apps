@@ -475,7 +475,7 @@ A held view in the card's column closes on Esc as it does on the stage, and the 
 Each column is a part of its own for F6: the list lands on its lit row, the conversation on its newest card tile, or on the column itself while it holds none.
 `cards.previous` and `cards.next` (⇧⌘[ and ⇧⌘]) page the card's column from any column.
 On a maximized card a view key or a segment's press restores the card first, as Esc does, then puts the keyboard in the column it asked for.
-`viewColumns.test.ts` checks every stage width up to 6,000 px and every stack length up to four, with and without the conversation, for the bands, the columns' places and where Esc and the view keys leave the keyboard; `tests/e2e/side-by-side-views.spec.ts` walks them in the window.
+`viewColumns.test.ts` checks every stage width up to 6,000 px and every stack length up to four, with and without the conversation, for the bands, the columns' places, where Esc and the view keys leave the keyboard and which column stays when fewer stand; `tests/e2e/side-by-side-views.spec.ts` walks them in the window.
 
 ## Moving by a key of your own
 

@@ -9,6 +9,7 @@ import {
   columnEscape,
   columnPlaces,
   columnsOnScreen,
+  keepsConversation,
 } from "./viewColumns";
 
 // Side-by-side views on wide windows (the captain's ask: "on ultra wide
@@ -134,5 +135,27 @@ describe("the keyboard among the columns", () => {
           expect(columnsOnScreen({ ...facts, conversation }), case_).toContain(to);
         }
     }
+  });
+
+  it("keeps the column the keyboard was last in when fewer columns stand", () => {
+    for (const facts of everyFacts())
+      for (const was of BANDS) {
+        if (was <= facts.band) continue;
+        for (const last of [...VIEWS, null]) {
+          const conversation = keepsConversation(facts.band, last);
+          const case_ = `${JSON.stringify(facts)} from ${was} last ${last}`;
+          // One view: the conversation stays in front only for the person last in it.
+          if (facts.band === 1) {
+            expect(conversation, case_).toBe(last === "conversation");
+            continue;
+          }
+          const on = columnsOnScreen({ ...facts, conversation });
+          if (!on) continue;
+          if (last !== null && (last !== "list" || facts.count >= 2))
+            expect(on, case_).toContain(last);
+          // With no column last in, the conversation that stood in three stays beside the card.
+          if (last === null) expect(on, case_).toContain("conversation");
+        }
+      }
   });
 });
