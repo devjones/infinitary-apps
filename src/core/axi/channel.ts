@@ -103,10 +103,11 @@ const NO_LEFT_BEHIND: TaskStopsAnswer = {
  * host starts per request: the SDK it runs writes `process.exitCode`. Its
  * table reaches the task's tool only through `call`, answered here against
  * the browser the task was granted - `TaskBrowsers`, with every guard it
- * keeps. The load wrapper's own claims and receipts are the exception: the
- * host answers them itself (`answerTaskAxiCommand`), because a line of
- * waiting runs asks often and a process per ask cost processors the line
- * then lacked (INF-8835).
+ * keeps. The load wrapper's own claims, receipts and end-of-run peak
+ * requests are the exception: the host answers them itself
+ * (`answerTaskAxiCommand`), because a line of waiting runs asks often, every
+ * started run asks for its peak as it ends, and a process per ask cost
+ * processors the line then lacked (INF-8835).
  *
  * A shell that answers within a limit (Pi's, 3 seconds, which it names in
  * `INFINITARY_SHELL_CAP_MS`) gets its answer within that limit, counted from
@@ -363,7 +364,7 @@ export class AxiChannel {
   private readonly grants = new Map<string, Grant>();
   private readonly byDigest = new Map<string, Grant>();
   private readonly running = new Set<HostChildProcess>();
-  /** Load claims and receipts the host is answering itself, each ended by its grant's revoke or the quit. */
+  /** Load claims, receipts and peak requests the host is answering itself, each ended by its grant's revoke or the quit. */
   private readonly hostAnswered = new Map<AbortController, Grant>();
   private closed = false;
 
@@ -742,10 +743,10 @@ export class AxiChannel {
   }
 
   /**
-   * A load claim or receipt, answered here with the words its command process
-   * would print, within the same bound. A held claim ends early, unanswered,
-   * when its task's key is revoked or the app quits, as a stopped command
-   * process would.
+   * A load claim, receipt or peak request, answered here with the words its
+   * command process would print, within the same bound. A held claim ends
+   * early, unanswered, when its task's key is revoked or the app quits, as a
+   * stopped command process would.
    */
   private async answerLoad(
     grant: Grant,
