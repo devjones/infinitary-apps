@@ -49,12 +49,14 @@ Callers drive every browser through `TaskBrowsers`, and import the shapes and wo
 
 The browser is for using a page, not for finding one: a search engine in it shows a window on the person's desktop and often meets a human check.
 Each provider's catalog entry names the web search its crewmate session has (`ProviderCatalogEntry.crewSearch`, `src/shared/providers.ts`): Claude's client's `WebSearch`, which ToolSearch loads by name (`docs/claude-client.md`), Antigravity's program's own `search_web`, the app's own `web_search` for Codex (below), and none for every other Pi provider.
+The Web search list in Settings > Intelligence decides what a session opening here is served in the end (`docs/web-search.md`): a crewmate whose own search is off, or whose provider has none, is served the app's routed `web_search` while any source in the list is on, and no search tool when none is.
 Every crewmate but an unsafe data reader, which has no web, reads one line built from that fact (`crewmateSearchLine`, `src/core/pi/piResources.ts`): find pages with that search tool and read them from the shell.
 A crewmate with a search tool whose task has a browser also reads that it opens the browser only to use a page, such as signing in, clicking or filling a form.
 A crewmate with no search tool whose task has a browser still searches with a search engine in it, since nothing else finds a page it does not know, and tries another search engine when one asks whether it is a person; when none answers, or its task has no browser, it uses addresses it knows and says in its report what it could not find.
 A Pi session reads the fact by its routed provider, and a Claude or Antigravity session by its backend, which serves one provider and still names it when a resumed session names no model (`crewSearchFor`).
 
-A Codex crewmate's `web_search` (`src/core/pi/codexSearch.ts`) is a tool of its Pi session, so it runs wherever that session runs, on the session's own Codex account.
+A Codex crewmate's search session (`src/core/pi/codexSearch.ts`) runs at the home, as the Codex row of the routed `web_search` (`docs/web-search.md`), on the crewmate's own Codex account when the home holds it.
+A crewmate on a computer whose app lists `codex-web-search` but not `web-search-list` keeps the older `web_search`, a tool of its Pi session that runs wherever that session runs, on the session's own Codex account.
 A crewmate on a computer that runs work whose app does not list the `codex-web-search` change has no such tool, so it reads the line for a crewmate with no search tool (`noAppSearch`, `crewSessions.ts`).
 Each call opens a one-shot session of its own through the same `SessionFactory`, whose only user words are the query, under a fixed search instruction, from the root folder of the working copy's drive, so no path of the working copy leaves with it.
 Its requests add the Codex backend's hosted `web_search` tool, required, with the sources it read included and nothing stored, the way the pi-web-access Pi package asks (`searchPayload`); the crewmate's own requests stay as they were.

@@ -542,6 +542,11 @@ export type CrewmateToolDelegate = {
    */
   onWebRead?: (input: WebReadInput, signal?: AbortSignal) => Promise<string>;
   /**
+   * The app's routed web search, answered at the home from the Web search
+   * list as it stands at the call (docs/web-search.md).
+   */
+  onWebSearch?: (input: { query: string }, signal?: AbortSignal) => Promise<string>;
+  /**
    * This task's own browser (docs/task-browser.md), handed to a crewmate
    * whose task runs on this Mac when the host has one.
    */

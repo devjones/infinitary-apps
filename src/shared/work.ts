@@ -249,6 +249,14 @@ export const placedSpecSchema = z.object({
   runbookSkills: z.array(runbookSkillFilesSchema).optional(),
   tools: z.array(z.string().min(1).max(64)).max(64),
   /**
+   * The session's own provider search is taken away: Claude's WebSearch, or
+   * the Codex `web_search` this computer's Pi factory adds, since the home's
+   * Web search list has it off or serves the routed `web_search` among
+   * `tools` instead (docs/web-search.md). The home sends it only to a
+   * computer that lists `web-search-list`.
+   */
+  providerSearch: z.literal(false).optional(),
+  /**
    * The bridged app tools among `tools` reach the crewmate as task commands
    * in its shell there, and the model is served only the rest
    * (docs/axi-commands.md, "The switch"). The home sends it only to a

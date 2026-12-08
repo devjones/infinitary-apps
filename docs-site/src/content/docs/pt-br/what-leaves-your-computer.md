@@ -4,6 +4,8 @@ source:
     "9562339faafa13f8"
   "#your-work-goes-to-the-provider-you-chose":
     "d55dc74bf411fb34"
+  "#web-searches-your-crew-makes":
+    "198cf21b257f34a6"
   "#your-projects-go-where-they-live":
     "47d8b40919f72ac5"
   "#your-other-computers-and-your-phone":
@@ -41,6 +43,14 @@ Com um provedor personalizado, tudo vai para o endereço que você digitou.
 Com o Amazon Bedrock enviado pelo endereço da sua organização, tudo vai para esse endereço em vez da AWS.
 
 Seus logins ficam no seu computador.
+
+## Pesquisas na web que sua tripulação faz {#web-searches-your-crew-makes}
+
+Quando um tripulante pesquisa na web, só as palavras que ele pesquisa saem, para uma fonte que você permite em **Pesquisa na web**, em Ajustes → **Inteligência**.
+Uma pesquisa com o Codex ou o Claude vai para a OpenAI ou a Anthropic pelo seu plano.
+Uma pesquisa com a **Exa Free** vai para a Exa, sem conta e sem nada seu além das palavras; a Exa pode guardá-las.
+Desligue uma fonte e nenhuma pesquisa vai para ela.
+Veja [Pesquisa na web](/pt-br/subscriptions-and-quota/#web-search).
 
 ## Seus projetos vão para onde eles ficam {#your-projects-go-where-they-live}
 

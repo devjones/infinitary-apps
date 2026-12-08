@@ -20,6 +20,8 @@ import {
 
 /** A computer that opens a session at the Max reasoning level (`reasoning-max.md`). */
 const REASONING_ABOVE_XHIGH = contractChange("reasoning-max");
+/** A computer that serves the routed `web_search` and takes `providerSearch` (`web-search-list.md`). */
+const WEB_SEARCH_LIST = contractChange("web-search-list");
 
 const BROWSER_POLICY = contractChange("task-browser-policy");
 
@@ -94,6 +96,9 @@ export function askedSpec(backend: SessionBackend, spec: HeldSpec, there: OpenTh
     // Served commands, it binds the bridged tools there too, for its shell alone.
     tools: [...spec.tools, ...(spec.appCommands ?? [])].map((tool) => tool.name),
     ...(spec.appCommands ? { appCommands: true } : {}),
+    ...(spec.providerSearch === false && takes.listsChange(deviceId, WEB_SEARCH_LIST)
+      ? { providerSearch: false }
+      : {}),
     ...(spec.load ? { load: true } : {}),
     ...(spec.stops && takes.takesStops(deviceId) ? { stops: true } : {}),
     // Its keeps there, or a refusal naming another user (docs/leftover-programs.md).

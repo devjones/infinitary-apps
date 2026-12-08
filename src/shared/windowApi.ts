@@ -227,6 +227,7 @@ import type {
   UsageConnectionView,
 } from "./usageConnection";
 import type { MicAccess, RecognizerPlace, VoiceDownloadProgress, VoiceStatus } from "./voice";
+import type { WebSearchRow, WebSearchView } from "./webSearch";
 
 /** The one frozen API surface the preload exposes as `window.infinitary`. */
 export type FirstmateApi = {
@@ -1032,6 +1033,8 @@ export type FirstmateApi = {
     /** Where long conversations summarize (Settings → Intelligence; INF-6693). */
     getSummaryPoint: () => Promise<SummaryPointView>;
     setSummaryPoint: (point: SummaryPoint) => Promise<SummaryPointView>;
+    getWebSearch: () => Promise<WebSearchView>;
+    setWebSearch: (row: WebSearchRow, allowed: boolean) => Promise<WebSearchView>;
     getNotifications: () => Promise<boolean>;
     setNotifications: (enabled: boolean) => Promise<boolean>;
     getAppearance: () => Promise<Appearance>;

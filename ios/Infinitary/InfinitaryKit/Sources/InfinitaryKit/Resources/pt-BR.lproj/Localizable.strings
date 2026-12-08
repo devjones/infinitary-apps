@@ -5867,6 +5867,17 @@
 "settingsVersionRunning" = "%1$@.";
 "settingsVersionShowMore" = "Mostrar mais";
 "settingsVersionTitle" = "Versão";
+"settingsWebSearchAllow" = "Permitir %1$@ para pesquisa na web";
+"settingsWebSearchClaudeUses" = "Seu plano do Claude, conta na franquia dele";
+"settingsWebSearchClaudeWhere" = "As pesquisas vão para a Anthropic";
+"settingsWebSearchCodexUses" = "Seu plano do Codex, conta na franquia dele";
+"settingsWebSearchCodexWhere" = "As pesquisas vão para a OpenAI";
+"settingsWebSearchExaName" = "Exa Free";
+"settingsWebSearchExaUses" = "Pesquisa pública gratuita, sem conta";
+"settingsWebSearchExaWhere" = "A Exa pode guardar as pesquisas";
+"settingsWebSearchHeading" = "Pesquisa na web";
+"settingsWebSearchIntro" = "Os tripulantes pesquisam com estas fontes em vez de abrir um navegador. Cada um usa a pesquisa do próprio plano quando permitida; caso contrário, a primeira fonte permitida abaixo.";
+"settingsWebSearchSaveFailed" = "Não foi possível salvar a lista de pesquisa na web. Tente de novo.";
 "settingsWebsiteSignInsAutomaticFailed" = "%1$@ não conseguiu alterar essa permissão agora.";
 "settingsWebsiteSignInsEmpty" = "Nenhum ainda. Um site é adicionado quando você faz login nele no navegador de uma tarefa e devolve o controle.";
 "settingsWebsiteSignInsHeading" = "Logins em sites";

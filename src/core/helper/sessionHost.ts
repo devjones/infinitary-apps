@@ -867,6 +867,8 @@ export class SessionHost {
         ...(personal ? { personalRoot: personal.root } : {}),
         builtins: "coding",
         tools,
+        // The home's routed `web_search` serves it instead (`web-search-list.md`).
+        ...(spec.providerSearch === false ? { providerSearch: false as const } : {}),
         ...(commitName
           ? { shell: withCommitName(baseShell, commitName) }
           : baseShell

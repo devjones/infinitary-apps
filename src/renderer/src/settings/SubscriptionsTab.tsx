@@ -41,6 +41,7 @@ import { ROW_GAP, SECTION_GAP, SettingError } from "./settingRows";
 import { PERSONAL_RESOURCES_WORDS } from "./subscriptionsWords";
 import { UsageConnectionRow } from "./UsageConnectionRow";
 import { useSettingSave } from "./useSettingSave";
+import { WebSearchSection } from "./WebSearchSection";
 import "./subscriptions.css";
 import { AccountSpendContext } from "../accounts/AccountSpend";
 import { useFirstMatePlace } from "../devices/useFirstMatePlace";
@@ -76,15 +77,17 @@ export { LABEL_STYLE };
 /**
  * Intelligence tab board below the account list: Firstmate's own model (and
  * its account, beside it in the same row), then the
- * models disclosure.
+ * models disclosure, then the Web search list.
  */
 export function IntelligenceBoard({
   firstmateModel,
   models,
+  webSearch,
   additionalSettings,
 }: {
   firstmateModel: React.ReactNode;
   models: React.ReactNode;
+  webSearch?: React.ReactNode;
   additionalSettings?: React.ReactNode;
 }) {
   return (
@@ -99,6 +102,7 @@ export function IntelligenceBoard({
     >
       <div data-intelligence-block="firstmate-model">{firstmateModel}</div>
       {models ? <div data-intelligence-block="models">{models}</div> : null}
+      {webSearch ? <div data-intelligence-block="web-search">{webSearch}</div> : null}
       {additionalSettings ? (
         <div
           data-intelligence-block="additional-settings"
@@ -204,6 +208,13 @@ function askSensorNow(apply: (snapshot: QuotaSnapshotView | null) => void): void
 
 /** No accounts read yet, as one value so the list's readers keep their identity. */
 const NO_ACCOUNTS: AccountView[] = [];
+
+/** Which plan accounts are on: the Web search list reads its rows again when this changes. */
+function webSearchAccountsKey(accounts: readonly AccountView[]): string {
+  return accounts
+    .map((account) => `${account.providerId}:${account.id}:${account.enabled ? 1 : 0}`)
+    .join(",");
+}
 
 export function SubscriptionsTab() {
   const place = useFirstMatePlace();
@@ -817,6 +828,7 @@ export function SubscriptionsTab() {
               />
             ) : null
           }
+          webSearch={<WebSearchSection accountsKey={webSearchAccountsKey(accounts)} />}
           additionalSettings={
             <>
               <CostLimitRow />

@@ -36,6 +36,7 @@ import { capturePanelToolFor, LINT_PANEL_TOOL, placePanelToolFor } from "./panel
 import { TASKS_QUERY_TOOL } from "./taskTools";
 import { keepValidationEvidence } from "./validationEvidence";
 import { WEB_READ_TOOL } from "./webReadTool";
+import { WEB_SEARCH_TOOL } from "./webSearchTool";
 
 /**
  * The crewmate's record-facing tools (task-system P2, design section 7):
@@ -704,6 +705,7 @@ function buildCrewmateTools(mode: AppToolWordsMode) {
     READER_INTEGRATIONS_TOOL,
     READER_USE_INTEGRATION_TOOL,
     WEB_READ_TOOL,
+    WEB_SEARCH_TOOL,
   ] as const satisfies readonly CrewmateTool[];
 }
 

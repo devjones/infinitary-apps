@@ -42,6 +42,8 @@ source:
     "4687a2d45ad0cb59"
   "#usage":
     "b5ee4ecde9b11381"
+  "#web-search":
+    "f145a6ba6fe9d6ee"
   "#long-conversations":
     "929a6d93f00adcc5"
 title: Suscripciones y asignación
@@ -368,6 +370,21 @@ Se dibuja en tu computadora y no se sube nada.
 
 En **Inteligencia**, **Preguntar antes de que una tarea gaste más de** fija una cantidad.
 Una tarea que la supera se detiene en un punto seguro y te pregunta en una tarjeta antes de gastar más.
+
+## Búsqueda web {#web-search}
+
+En **Inteligencia**, después de **Modelos**, **Búsqueda web** enumera con qué puede buscar tu tripulación en la web, cada uno con un interruptor.
+
+- **Codex** busca con tu plan de Codex y cuenta para su asignación; las búsquedas de tu tripulación van a OpenAI. Aparece mientras haya una suscripción de Codex conectada.
+- **Claude** busca con tu plan de Claude y cuenta para su asignación; las búsquedas van a Anthropic. Aparece mientras haya una suscripción de Claude conectada.
+- **Exa Free** es la búsqueda pública gratuita de Exa, sin cuenta; Exa puede guardar las búsquedas que recibe. Siempre está ahí, al final.
+
+Todas las fuentes empiezan permitidas.
+Un tripulante busca con la búsqueda de su propio plan cuando esa fuente está permitida y, si no, con la primera fuente permitida de la lista.
+Solo se envían las palabras que busca, nunca tu proyecto.
+Cuando Exa Free está ocupado, el tripulante recibe el aviso de que está limitado por ahora y vuelve a intentarlo más tarde o usa direcciones que conoce.
+Desactiva todas las fuentes y tu tripulación no tendrá herramienta de búsqueda.
+Tab llega a cada interruptor, y la barra espaciadora lo activa o desactiva.
 
 ## Conversaciones largas {#long-conversations}
 

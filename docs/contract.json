@@ -107663,6 +107663,100 @@
         ]
       }
     },
+    "inf:settings:web-search:get": {
+      "effect": "read",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "items": false,
+        "maxItems": 0
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "enum": [
+                    "codex",
+                    "claude",
+                    "exa"
+                  ]
+                },
+                "allowed": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "allowed"
+              ]
+            }
+          }
+        },
+        "required": [
+          "rows"
+        ]
+      }
+    },
+    "inf:settings:web-search:set": {
+      "effect": "change",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "string",
+            "enum": [
+              "codex",
+              "claude",
+              "exa"
+            ]
+          },
+          {
+            "type": "boolean"
+          }
+        ],
+        "items": false,
+        "minItems": 2,
+        "maxItems": 2
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "enum": [
+                    "codex",
+                    "claude",
+                    "exa"
+                  ]
+                },
+                "allowed": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "allowed"
+              ]
+            }
+          }
+        },
+        "required": [
+          "rows"
+        ]
+      }
+    },
     "inf:settings:personal-resources:get": {
       "effect": "read",
       "reach": "views",
@@ -132921,6 +133015,61 @@
                 "required": [
                   "action",
                   "requestId"
+                ]
+              }
+            },
+            "required": [
+              "task",
+              "callId",
+              "input"
+            ]
+          }
+        ],
+        "items": false,
+        "minItems": 1,
+        "maxItems": 1
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ]
+      }
+    },
+    "inf:work:web-search": {
+      "effect": "read",
+      "reach": "work",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "object",
+            "properties": {
+              "task": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-]{1,64}$"
+              },
+              "callId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "input": {
+                "type": "object",
+                "properties": {
+                  "query": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  }
+                },
+                "required": [
+                  "query"
                 ]
               }
             },
@@ -163544,6 +163693,10 @@
                         "minLength": 1,
                         "maxLength": 64
                       }
+                    },
+                    "providerSearch": {
+                      "type": "boolean",
+                      "const": false
                     },
                     "appCommands": {
                       "type": "boolean"
