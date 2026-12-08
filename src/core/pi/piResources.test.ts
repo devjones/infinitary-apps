@@ -732,7 +732,7 @@ describe("the card contract is re-homed by kind (contract v3.6, captain lock 1)"
     expect(FIRSTMATE_PROMPT_CORE).not.toContain(
       "retry, a stronger model on the user's word, or discard",
     );
-    expect(DELIVERY_GUIDE).toContain("carrying the wake's other ways");
+    expect(FIRSTMATE_PROMPT_CORE).toContain("carrying the wake's other ways");
   });
 });
 

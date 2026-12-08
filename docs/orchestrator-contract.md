@@ -36,15 +36,15 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
 ## Guides read when their moment comes
 
 A passage only some turns need is a guide the first mate reads when its moment comes, never text every request carries (INF-10098, part firstmate-instructions of INF-10069's plan, which the captain approved).
-Its prompt keeps one line naming each guide and its moment, and every rule a turn always needs; the guide's text moved out word for word, protected sentences included.
+Its prompt keeps one line naming each guide and its moment, and every rule a turn always needs; the guide's text moved out word for word.
 It reads one whole with `app_state`'s named read `firstmate.guide`, by name, the way it reads anything else on demand: the captain's answer on that plan was that the first mate's reads go through commands as much as possible, so a guide adds no typed tool, and once the first mate's commands are on, the same read is a command's.
 A summary of its conversation drops what it read, so the prompt tells it to read a guide again after one.
 
-- **Its own guides** (`src/core/prompts/firstmateGuides.ts`): `plans`, the hand-over's parts for a plan's choice, a saved build and authorized work to file or start (`FIRSTMATE_PLANS_GUIDE`, the `plans` reader of `HANDOFF_PARTS`); `escalation`, how a rejected result or a stronger-model click is answered and offered; `follow-ups`, a crewmate's filings, takeovers, `Continue: …` filings and covered work; `tradeoffs`, the tradeoff chart (`FIRSTMATE_TRADEOFFS_GUIDE`, the `tradeoffs` reader of `CARD_AUTHORING_PARTS`); `questions`, a question's fields, and `figures`, how a figure is drawn (the readers of the same names); `delivery`, checks, merges, holds, reviews, rigor and waits between tasks (`DELIVERY_GUIDE`); `outside-actions`, an outside action that waits on work finishing, a tag wait and whether merged work shipped (the `outside-actions` reader).
-  HANDOFF keeps the consent lines every turn needs: what acceptance authorizes, the latest answers, an outside action's own task, whom to steer and that nothing grants merge permission.
+- **Its own guides** (`src/core/prompts/firstmateGuides.ts`): `plans`, the hand-over's parts for a plan's choice, a saved build and authorized work to file or start (`FIRSTMATE_PLANS_GUIDE`, the `plans` reader of `HANDOFF_PARTS`); `escalation`, how a rejected result or a stronger-model click is answered and offered; `follow-ups`, a crewmate's filings, takeovers, `Continue: …` filings and covered work; `tradeoffs`, the tradeoff chart (`FIRSTMATE_TRADEOFFS_GUIDE`, the `tradeoffs` reader of `CARD_AUTHORING_PARTS`); `questions`, a question's fields, and `figures`, how a figure is drawn (the readers of the same names); `delivery`, holds, reviews and waits between tasks beyond the core's checks, merge and rigor rules (`DELIVERY_GUIDE`); `outside-actions`, an outside action that waits on work finishing, a tag wait and whether merged work shipped (the `outside-actions` reader).
+  HANDOFF keeps the consent lines every turn needs: what acceptance authorizes, the latest answers, whom to steer and that nothing grants merge permission.
 - **Its runbooks' guides**: every enabled runbook's first-mate section, Common workflows included, under one index line each (`docs/runbooks.md`, "Serving and switches").
 
-`src/core/prompts/firstmateGuides.test.ts` holds that each guide the prompt and the index name is answered whole, and `tests/firstmate-fixed-context.test.ts` holds each moved ledger and protected sentence in its guide.
+`src/core/prompts/firstmateGuides.test.ts` holds that each guide the prompt and the index name is answered whole, and `tests/firstmate-fixed-context.test.ts` holds each moved ledger sentence in its guide, while every protected sentence stays where it was.
 
 ## Diagnosed check failures
 

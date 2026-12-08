@@ -97,9 +97,9 @@ describe("FIRSTMATE_PROMPT_CORE (contract v1)", () => {
   });
 
   it("names the typed replacements for bash's jobs", () => {
-    // INF-10098: reading a pull request's checks is the delivery guide's, which the core names.
+    // INF-10098: holds, reviews and waits beyond these rules are the delivery guide's, which the core names.
     expect(core).toContain("follow the delivery guide");
-    expect(DELIVERY_GUIDE).toContain("Read PR ci from its report or crew_status");
+    expect(core).toContain("Read PR ci from its report or crew_status");
     expect(core).toContain("locate_project, then app_change project-setup, then proceed");
   });
 
@@ -366,7 +366,7 @@ describe("FIRSTMATE_PROMPT_CORE (contract v1.5 and v1.6, cards/tasks/agents P0 a
       "An action's effect is what the host does on the click; with no effect the click returns to you as a message.",
     );
     // The crewmate's completion card is the one merge decision (ruling D3).
-    expect(DELIVERY_GUIDE).toContain(
+    expect(core).toContain(
       "Green: the crewmate's merge card decides, never you; the app merges from it with autonomy on.",
     );
     expect(core).not.toContain('labeled "Merge PR"');
@@ -443,7 +443,7 @@ describe("FIRSTMATE_PROMPT_CORE (contract v3.3, delivery rigor phase 2: the revi
     // the repository's configured rigor alone; escalation routes a
     // stronger model, never more ceremony.
     // Override consent and unchanged defaults are asserted on SHAPE_GROUP_DESCRIPTION below.
-    expect(DELIVERY_GUIDE).toContain(
+    expect(core).toContain(
       "The host derives rigor (standard by default), delivery and autonomy from repository settings; escalation never changes rigor.",
     );
     expect(DELIVERY_GUIDE).toContain("Spawn fields carry captain-only overrides");
@@ -507,28 +507,28 @@ describe("FIRSTMATE_PROMPT_CORE (contract v3.3, delivery rigor phase 2: the revi
       }),
     ).toContain(`${REVIEW_FIX_RULES}.`);
     expect(renderRigorSection("reviewed")).not.toContain(REVIEW_FIX_RULES);
-    expect(DELIVERY_GUIDE).toContain(
+    expect(core).toContain(
       "Green: the crewmate's merge card decides, never you; the app merges from it with autonomy on.",
     );
   });
 
   // INF-1540 approved B/C: recovery comes before a remaining captain-only choice (INF-1550).
   it("routes a crewmate blocker through stall recovery, then its guidance, without hard-coding a repair count", () => {
-    expect(DELIVERY_GUIDE).toContain(
+    expect(core).toContain(
       "A blocker follows stall recovery then delivery guidance: coordinate the next owner or ask for a captain-only decision on its task, carrying the wake's other ways. Steer with the answer; never infer merge consent.",
     );
     // A blocker never grants merge consent or invents a host allowance.
     expect(core).not.toContain("until then the host holds its completion card");
     // A repository's standing rigor is set by talking (phase 3): the tool,
     // named once, on the user's words alone - the Firstmate judges none.
-    expect(DELIVERY_GUIDE).toContain(
+    expect(core).toContain(
       "A repository's standing rigor uses app_change project-settings, on a captain message or captain-set schedule.",
     );
-    // The stronger model is still only the captain's say-so (v3.1); since
-    // INF-10098 the rigor rule sits in the delivery guide, outside the core.
-    expect(core).toContain("Escalation is the user's move:");
-    expect(core).not.toContain("The host derives rigor");
-    expect(DELIVERY_GUIDE).toContain("escalation never changes rigor");
+    // The rule sits with the escalation trigger it extends: the stronger
+    // model is still only the captain's say-so (v3.1).
+    expect(core.indexOf("The host derives rigor")).toBeGreaterThan(
+      core.indexOf("Escalation is the user's move:"),
+    );
   });
 
   // Source: INF-1554 F2, "Give takeovers their own title prefix so they start right away".

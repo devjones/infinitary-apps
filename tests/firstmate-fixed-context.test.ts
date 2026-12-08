@@ -471,7 +471,7 @@ const LEDGER: { rule: string; home: Home; says: string }[] = [
   },
   {
     rule: "who merges a reviewed task once it passes and is green",
-    home: { guide: "delivery" },
+    home: "core",
     says: "Green: the crewmate's merge card decides, never you; the app merges from it with autonomy on.",
   },
   {
@@ -517,7 +517,7 @@ const LEDGER: { rule: string; home: Home; says: string }[] = [
   },
   {
     rule: "a red check is diagnosed before it is fixed",
-    home: { guide: "delivery" },
+    home: "core",
     says: "Read PR ci from its report or crew_status. Not green: failed-step/log diagnosis;",
   },
   {
@@ -861,13 +861,13 @@ const PROTECTED: { intent: ProtectedIntent; rule: string; home: Home; says: stri
   {
     intent: "merges",
     rule: "the crewmate's merge card decides a green change, never the first mate",
-    home: { guide: "delivery" },
+    home: "core",
     says: "Green: the crewmate's merge card decides, never you;",
   },
   {
     intent: "merges",
     rule: "merge consent is never inferred",
-    home: { guide: "delivery" },
+    home: "core",
     says: "never infer merge consent.",
   },
   {
@@ -885,7 +885,7 @@ const PROTECTED: { intent: ProtectedIntent; rule: string; home: Home; says: stri
   {
     intent: "tests",
     rule: "a red check is diagnosed before it is fixed or rerun",
-    home: { guide: "delivery" },
+    home: "core",
     says: "Not green: failed-step/log diagnosis; own regression repair; evidenced flake reserve one failed-job rerun;",
   },
   {
