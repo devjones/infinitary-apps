@@ -208,9 +208,7 @@ export type ShellOptions = {
   /** This Mac's approver of Secrets uses, made when it becomes a view (`ViewBackendOptions.approver`). */
   approver?: ViewBackendOptions["approver"];
   secretClipboard?: ViewBackendOptions["secretClipboard"];
-  /** What this computer confirms Take over with where the approver is not it (`ViewBackendOptions.takeOverAuthentication`). */
-  takeOverAuthentication?: ViewBackendOptions["takeOverAuthentication"];
-  /** This computer's own system confirmation, for setting up an approver on a home that cannot confirm (`ViewBackendOptions.ownAuthentication`). */
+  /** This computer's own system confirmation (`ViewBackendOptions.ownAuthentication`), which on a Windows PC also confirms Take over. */
   ownAuthentication?: ViewBackendOptions["ownAuthentication"];
   /** How a view hears its home's announcement (`ViewBackendOptions.find`). */
   findHome?: () => Promise<readonly string[]>;
@@ -1483,11 +1481,13 @@ export class Shell {
       ...(this.options.returnHost ? { returnHost: this.options.returnHost } : {}),
       ...(this.options.approver ? { approver: this.options.approver } : {}),
       ...(this.options.secretClipboard ? { secretClipboard: this.options.secretClipboard } : {}),
-      ...(this.options.takeOverAuthentication
-        ? { takeOverAuthentication: this.options.takeOverAuthentication }
-        : {}),
       ...(this.options.ownAuthentication
-        ? { ownAuthentication: this.options.ownAuthentication }
+        ? {
+            ownAuthentication: this.options.ownAuthentication,
+            ...(hostPlatform() === "win32"
+              ? { takeOverAuthentication: this.options.ownAuthentication }
+              : {}),
+          }
         : {}),
       name: this.options.deviceName,
       ...(this.options.appVersion ? { appVersion: this.options.appVersion } : {}),
