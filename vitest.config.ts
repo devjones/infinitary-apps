@@ -125,8 +125,16 @@ const isolatedUnit = [
   "src/core/pi/codexLogin.integration.test.ts",
   "src/core/pi/codingSession.realSession.test.ts",
   "src/core/pi/crewmateTaskTools.test.ts",
+  // customApiAccountsFixture.ts stubs the environment in hooks that register
+  // once per worker, so each file that imports it runs in a fresh one.
   "src/core/pi/customApiAccounts.test.ts",
   "src/core/pi/customApiAccountsContext.test.ts",
+  "src/core/pi/customApiFileAccounts.test.ts",
+  "src/core/pi/customApiHomeAccounts.test.ts",
+  "src/core/pi/customApiHomeChecks.test.ts",
+  "src/core/pi/customApiListedReasoningOwner.test.ts",
+  "src/core/pi/customApiParallelChecks.test.ts",
+  "src/core/pi/customApiRefusedProfileOwner.test.ts",
   "src/core/pi/customApiThinkingReplaySession.test.ts",
   "src/core/pi/customApiPolicy.test.ts",
   "src/core/pi/customApiProtocol.test.ts",
