@@ -125,9 +125,6 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   Do not "re-port the mock verbatim" over it.
   Derivation and fidelity measurements: `firstmate/data/fm3000-neon-halo-proto-s1/report.md`.
   The pipeline's first two executions cost 5-10x a warm run (offscreen allocation + Skia blur warmup), so `drawFrame` warms it once on the character's first idle frame (`warmNeonHalo`, erased by the same frame's clear) instead of paying that mid-morph on the first idle->working transition; `glow.test.ts` pins that every warmup stage runs for real.
-- Every 2D canvas the window draws, the figures and the glow's offscreen canvases included, is drawn on the CPU (`CHROMIUM_SWITCHES` in `src/main/chromiumFeatures.ts`).
-  One canvas on the GPU opens Chromium's canvas drawing context in the graphics process, which holds about 110 MB for as long as the window lives; on the CPU the figures keep 60 frames a second for the same processor time.
-  The switch is the whole process's, so a canvas added later stays on the CPU too.
 
 ### Stage entrances
 
