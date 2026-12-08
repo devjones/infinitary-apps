@@ -21,6 +21,7 @@ import { crewmateSessionSpec } from "../../src/core/orchestrator/crewSession.ts"
 import { firstmateContractStamp, seatSessionSpec } from "../../src/core/orchestrator/seat.ts";
 import { renderBasisSection } from "../../src/core/orchestrator/intentBrief.ts";
 import { APP_READS, appReadList } from "../../src/core/pi/appReads.ts";
+import { GUIDE_READ } from "../../src/core/prompts/firstmateGuides.ts";
 import { PI_CONTROL_PROFILE } from "../../src/core/pi/session.ts";
 import type { ModelRuntime } from "../../src/core/pi/types.ts";
 import type { BoundTool, ToolOutput } from "../../src/core/session/tools.ts";
@@ -574,7 +575,10 @@ export async function approvalHost(
           "close_card",
           ...(knowledge ? ["knowledge"] : []),
           ...(knowledge || appActions.length ? ["app_change"] : []),
-          ...(test.appReads || appActions.length ? ["app_state"] : []),
+          // The first mate reads its situational guides through app_state, as in the
+          // app; with no reads or actions connected every other use answers that the
+          // app is not connected.
+          "app_state",
         ]
       : [
           "tasks",
@@ -679,7 +683,14 @@ export async function approvalHost(
   const caseTool = (tool: BoundTool): BoundTool => ({
     ...tool,
     run: async (args: unknown) => {
-      if (tool.name === "app_state" && appActions.length) return connectedAppState(args);
+      // A guide read answers from the production read over the host's bundled
+      // runbooks, which touches no app store.
+      if (
+        tool.name === "app_state" &&
+        appActions.length &&
+        (args as { read?: unknown } | undefined)?.read !== GUIDE_READ
+      )
+        return connectedAppState(args);
       const answer = await tool.run(withoutReadOrigin(actualArgs(args)));
       await settled();
       return answer;
