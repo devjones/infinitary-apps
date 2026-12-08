@@ -134,4 +134,30 @@ describe("a merge the captain chose on a card, ended by the first mate", () => {
     for (const cardId of cards)
       expect(lastLine(cardId)).toMatchObject({ who: "firstmate", text: why });
   });
+
+  it("needs a closing sentence to close it as carried on, written on each clicked card", async () => {
+    const { f, task, cards, call, lastLine } = await clickedMerges();
+    const carrier = seedTask(f.tasks, {
+      id: "meter-units",
+      title: "Read the meter in any unit",
+      status: "idle",
+      shape: { kind: "implement", delivery_ask: "queue-pr" },
+    });
+    const carriedOn = { mode: "done", why: "carried_on", carried_by: carrier.key };
+    const refused = await call("settle_task", carriedOn);
+    expect(refused).toBe(
+      `Not closed: it ends the captain's merge click; the captain chose it on card ${cards.join(", ")}; pass closing_sentence, which the app writes in that card's thread as your line.`,
+    );
+    expect(f.tasks.get(task.id)?.status).not.toBe("done");
+    expect(f.tasks.get(task.id)?.delivery?.mergeAuthorization?.status).toBe("standing");
+
+    const why =
+      "The meter's units task carries this change on, so neither of its merges goes ahead.";
+    await call("settle_task", { ...carriedOn, captain_words: "turn", closing_sentence: why });
+    await tick();
+
+    expect(f.tasks.get(task.id)?.status).toBe("done");
+    for (const cardId of cards)
+      expect(lastLine(cardId)).toMatchObject({ who: "firstmate", text: why });
+  });
 });
