@@ -137921,6 +137921,25 @@
                         "type": "string",
                         "const": "returned"
                       },
+                      "cancelled": {
+                        "type": "object",
+                        "properties": {
+                          "session": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
+                          },
+                          "generation": {
+                            "type": "integer",
+                            "exclusiveMinimum": 0,
+                            "maximum": 9007199254740991
+                          }
+                        },
+                        "required": [
+                          "session",
+                          "generation"
+                        ]
+                      },
                       "site": {
                         "type": "string"
                       },
@@ -156529,6 +156548,11 @@
           "sources",
           "effective"
         ]
+      }
+    },
+    "inf:policy:worker": {
+      "payload": {
+        "type": "null"
       }
     },
     "inf:devices:tailscale:devices": {

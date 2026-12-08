@@ -860,6 +860,7 @@ export async function createServices(
     broadcastEvent,
     disabled: homeBrowserDisabled,
     taskDisabled: browserDisabled,
+    browserCapability: (device: string) => placed.browserCapability(device),
     computerDisabled: (device: string) =>
       saidPolicies.of(device)?.effective.disableBrowser === true,
   };
@@ -870,6 +871,7 @@ export async function createServices(
   let disabled = homeBrowserDisabled();
   const refreshBrowserPolicy = (deviceId?: string) => {
     browserData?.policyChanged(deviceId);
+    emit("inf:policy:worker", null);
     taskFacts.cardStack?.cards.scheduleBroadcast();
   };
   policy.subscribe(() => {
@@ -1010,7 +1012,7 @@ export async function createServices(
     leftoverPrograms,
     step,
     homePersonal,
-    readBrowsers,
+    readBrowsers: () => browserData,
     browserDisabled,
     taskCommands,
     feedback: feedbackHost,
