@@ -53,8 +53,15 @@ export function disableChromiumFeatures(
  */
 export const CHROMIUM_SWITCHES: readonly string[] = ["disable-accelerated-2d-canvas"];
 
-/** Sets `CHROMIUM_SWITCHES` and turns off `DISABLED_CHROMIUM_FEATURES`, before the app is ready. */
-export function setChromiumSwitches(commandLine: ChromiumCommandLine): void {
-  for (const name of CHROMIUM_SWITCHES) commandLine.appendSwitch(name);
+/**
+ * Turns off `DISABLED_CHROMIUM_FEATURES` in every process, and sets
+ * `CHROMIUM_SWITCHES` only in one that shows the window: the windowless
+ * background run draws task-browser pages as Chromium does by default.
+ */
+export function setChromiumSwitches(
+  commandLine: ChromiumCommandLine,
+  process: { window: boolean },
+): void {
+  if (process.window) for (const name of CHROMIUM_SWITCHES) commandLine.appendSwitch(name);
   disableChromiumFeatures(commandLine);
 }

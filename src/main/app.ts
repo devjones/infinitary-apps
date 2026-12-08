@@ -275,7 +275,7 @@ export async function startApp(
 
   // Chromium's switches and the features the app never uses, set before
   // Chromium reads them (./chromiumFeatures.ts).
-  setChromiumSwitches(app.commandLine);
+  setChromiumSwitches(app.commandLine, { window: !windowless });
 
   // userData is decided before anything reads it - above all before the
   // single-instance lock, which lives inside it (./userDataDir.ts). The

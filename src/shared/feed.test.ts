@@ -179,11 +179,12 @@ describe("a computer signed out of one of its own subscriptions", () => {
 // Intent: Activity is read again exactly when an event writes or rewrites
 // one of its lines, or withdraws a run's line (docs/orchestrator-contract.md,
 // "Settled runs"). `changesFeed` answers that without wording a line, so the
-// read catalog the preload bundles carries no message catalog; this bounded
-// check holds it to `feedLineFrom` on every feed event type and every branch
-// that writes no line.
+// read catalog the preload bundles carries no message catalog. This bounded
+// check gives each feed event type, and every branch that writes no line, its
+// own answer, and holds `changesFeed` to `feedLineFrom` so the two cannot drift.
 describe("whether an event changes Activity", () => {
-  const events: FmEvent[] = [
+  // Each writes or rewrites an Activity line, a withdrawn run included.
+  const writesLine: FmEvent[] = [
     {
       type: "task_event",
       taskId: "t1",
@@ -192,15 +193,6 @@ describe("whether an event changes Activity", () => {
       text: "Fixed the footer.",
       at: 1,
       feed: true,
-    },
-    {
-      type: "task_event",
-      taskId: "t1",
-      key: "INF-12",
-      kind: "progress",
-      text: "Reading the footer.",
-      at: 1,
-      feed: false,
     },
     { type: "firstmate_note", text: "Started INF-12." },
     { type: "memory_noted", text: "prefers short replies" },
@@ -260,6 +252,19 @@ describe("whether an event changes Activity", () => {
     { type: "device_signed_in", deviceId: "air", who: "Sam", provider: "Claude" },
     { type: "device_signed_out", deviceId: "air", who: "Sam", provider: "Claude" },
     { type: "turn_failed", taskId: FIRSTMATE_SESSION_ID, error: "overloaded" },
+  ];
+  // The task event kept off Activity, the first mate's paused failure, a
+  // crewmate's failure (its line comes from its timeline) and a past card.
+  const writesNoLine: FmEvent[] = [
+    {
+      type: "task_event",
+      taskId: "t1",
+      key: "INF-12",
+      kind: "progress",
+      text: "Reading the footer.",
+      at: 1,
+      feed: false,
+    },
     {
       type: "turn_failed",
       taskId: FIRSTMATE_SESSION_ID,
@@ -269,6 +274,7 @@ describe("whether an event changes Activity", () => {
     { type: "turn_failed", taskId: "t1", error: "overloaded" },
     { type: "past_card_shown", cardId: "card-1" },
   ];
+  const events = [...writesLine, ...writesNoLine];
 
   it("covers every feed event type", () => {
     expect(new Set(events.map((event) => event.type))).toEqual(
@@ -276,7 +282,21 @@ describe("whether an event changes Activity", () => {
     );
   });
 
-  it.each(events.map((event) => [`${event.type} ${JSON.stringify(event).slice(0, 80)}`, event]))(
+  it.each(writesLine.map((event) => [JSON.stringify(event).slice(0, 80), event]))(
+    "changes Activity: %s",
+    (_name, event) => {
+      expect(changesFeed(event)).toBe(true);
+    },
+  );
+
+  it.each(writesNoLine.map((event) => [JSON.stringify(event).slice(0, 80), event]))(
+    "leaves Activity alone: %s",
+    (_name, event) => {
+      expect(changesFeed(event)).toBe(false);
+    },
+  );
+
+  it.each(events.map((event) => [JSON.stringify(event).slice(0, 80), event]))(
     "agrees with the line it writes: %s",
     (_name, event) => {
       const writes = feedLineFrom(event) !== null || feedRunOf(event)?.withdrawn === true;

@@ -39,10 +39,19 @@ it("keeps a list set before the app's code ran, such as Playwright's", () => {
 // while the figures keep 60 frames a second: its 2D canvases draw on the CPU.
 it("draws the window's 2D canvases on the CPU and still turns the unused features off", () => {
   const line = commandLine({ "disable-features": "Translate" });
-  setChromiumSwitches(line);
+  setChromiumSwitches(line, { window: true });
   expect([...line.switches.keys()].sort()).toEqual([
     "disable-accelerated-2d-canvas",
     "disable-features",
   ]);
+  expect(line.getSwitchValue("disable-features")).toBe("Translate,DIPS");
+});
+
+// Intent: the captain's "Drop the switch: the run works as it did before":
+// the windowless run's task-browser pages draw as Chromium does by default.
+it("leaves the windowless run's canvases where Chromium puts them", () => {
+  const line = commandLine({ "disable-features": "Translate" });
+  setChromiumSwitches(line, { window: false });
+  expect([...line.switches.keys()]).toEqual(["disable-features"]);
   expect(line.getSwitchValue("disable-features")).toBe("Translate,DIPS");
 });
