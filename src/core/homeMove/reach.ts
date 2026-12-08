@@ -1,8 +1,14 @@
 import { constants as cryptoConstants } from "node:crypto";
+<<<<<<< HEAD
 import { isIP, type Server, type Socket } from "node:net";
 import { createServer, type Server as TlsServer } from "node:tls";
 import { CONNECTION_PORT } from "@shared/connection";
 import { type HomeFirewall, PAIRING_LINK_ALSO_MAX, splitDialAddress } from "@shared/devices";
+=======
+import type { Server, Socket } from "node:net";
+import { createServer } from "node:tls";
+import { type HomeFirewall, splitDialAddress } from "@shared/devices";
+>>>>>>> 12a77fa8eb3 (fix(policy): cancel move preflight and preserve registered workers)
 import {
   HOME_REACH_LISTEN_MS,
   type HomeDialAnswer,
@@ -56,15 +62,20 @@ export type ReachResult = {
 };
 
 /** A pinned dial: resolves once `address` answered with the key whose pin is `pin`. */
-export type ReachDial = (address: string, pin: string, timeoutMs: number) => Promise<void>;
+export type ReachDial = (
+  address: string,
+  pin: string,
+  timeoutMs: number,
+  signal?: AbortSignal,
+) => Promise<void>;
 
 /**
  * The dial the old home uses: TLS 1.3 pinned to `pin`, closed at once, with
  * nothing written (`probeHome`); on macOS it travels through nc to another
  * computer (`relayFor`), as every device's dial to a home does.
  */
-export const pinnedReach: ReachDial = (address, pin, timeoutMs) =>
-  probeHome({ at: address }, pin, { timeoutMs });
+export const pinnedReach: ReachDial = (address, pin, timeoutMs, signal) =>
+  probeHome({ at: address }, pin, { timeoutMs, ...(signal ? { signal } : {}) });
 
 /**
  * The same dial through this computer's built-in Tailscale (`dialTailscale`),
@@ -113,13 +124,17 @@ export async function dialReach(
   pin: string | undefined,
   dial: ReachDial,
   timeoutMs = REACH_DIAL_MS,
+<<<<<<< HEAD
   throughTailscale?: ReachDial | null,
+=======
+  signal?: AbortSignal,
+>>>>>>> 12a77fa8eb3 (fix(policy): cancel move preflight and preserve registered workers)
 ): Promise<ReachResult> {
   const outcomes = await Promise.all(
     answer.addresses.map(async ({ address, failure }): Promise<ReachWhy | null> => {
       if (pin === undefined) return failure ? { kind: "listen", failure } : { kind: "refused" };
       try {
-        await dial(address, pin, timeoutMs);
+        await dial(address, pin, timeoutMs, signal);
         return null;
       } catch (caught) {
         // Its own reason says more than the dial's, another key's included: it could not listen there.
@@ -129,6 +144,7 @@ export async function dialReach(
       }
     }),
   );
+  signal?.throwIfAborted();
   const answered: string[] = [];
   const tried: ReachResult["tried"] = [];
   answer.addresses.forEach(({ address }, index) => {
@@ -305,7 +321,11 @@ export type ReachListenerOptions = {
  * mate starts here and listens at the same addresses.
  */
 export class ReachListener {
-  private readonly servers = new Map<string, Server>();
+  private readonly servers = new Map<
+    string,
+    { server: Server; sockets: Set<Socket>; bound: Promise<HomeReachListenFailure | null> }
+  >();
+  private lifetime = new AbortController();
   private timer: NodeJS.Timeout | null = null;
   /** Its listen over built-in Tailscale, while one runs. */
   private tailnet: Awaited<ReturnType<TailnetListen>> | null = null;
@@ -317,6 +337,7 @@ export class ReachListener {
 
   constructor(private readonly options: ReachListenerOptions) {}
 
+<<<<<<< HEAD
   /**
    * The addresses a move offers (`inf:home:ready`, `inf:home:arrive`): its
    * own, then its built-in Tailscale ones as its status reads them, or, where
@@ -345,10 +366,35 @@ export class ReachListener {
         server.close();
         this.servers.delete(address);
       }
+=======
+  async answer(policy?: AbortSignal): Promise<HomeReachAnswer> {
+    const lifetime = this.lifetime;
+    const signal = policy ? AbortSignal.any([lifetime.signal, policy]) : lifetime.signal;
+    signal.throwIfAborted();
+    const close = () => {
+      if (this.lifetime === lifetime && policy?.aborted) this.close();
+    };
+    policy?.addEventListener("abort", close, { once: true });
+    lifetime.signal.addEventListener("abort", () => policy?.removeEventListener("abort", close), {
+      once: true,
+    });
+    const addresses = [...new Set(this.options.addresses())].slice(0, 9);
+    const looked = this.firewall();
+    const listened = await Promise.all(
+      addresses.map(async (address) => {
+        const failure = await this.listenAt(address, lifetime.signal);
+        return failure ? { address, failure } : { address };
+      }),
+    );
+    signal.throwIfAborted();
+    for (const address of this.servers.keys())
+      if (!addresses.includes(address)) this.closeAt(address);
+>>>>>>> 12a77fa8eb3 (fix(policy): cancel move preflight and preserve registered workers)
     if (this.timer) clearTimeout(this.timer);
     this.timer = setTimeout(() => this.close(), HOME_REACH_LISTEN_MS);
     this.timer.unref?.();
     const firewall = await looked;
+    signal.throwIfAborted();
     return { addresses: listened, ...(firewall ? { firewall } : {}) };
   }
 
@@ -356,6 +402,7 @@ export class ReachListener {
     this.closes += 1;
     if (this.timer) clearTimeout(this.timer);
     this.timer = null;
+<<<<<<< HEAD
     for (const server of this.servers.values()) server.close();
     this.servers.clear();
     this.tailnet?.close();
@@ -402,6 +449,20 @@ export class ReachListener {
       this.tailnetAt = [];
       return [];
     }
+=======
+    const lifetime = this.lifetime;
+    this.lifetime = new AbortController();
+    lifetime.abort();
+    for (const address of this.servers.keys()) this.closeAt(address);
+  }
+
+  private closeAt(address: string): void {
+    const entry = this.servers.get(address);
+    if (!entry) return;
+    this.servers.delete(address);
+    for (const socket of entry.sockets) socket.destroy();
+    entry.server.close();
+>>>>>>> 12a77fa8eb3 (fix(policy): cancel move preflight and preserve registered workers)
   }
 
   private async firewall(): Promise<HomeFirewall | null> {
@@ -418,8 +479,19 @@ export class ReachListener {
     }
   }
 
+<<<<<<< HEAD
   /** A TLS 1.3 server with the key it joined with that closes each connection once its handshake ends. */
   private tlsServer(): TlsServer {
+=======
+  private async listenAt(
+    address: string,
+    signal: AbortSignal,
+  ): Promise<HomeReachListenFailure | null> {
+    const pending = this.servers.get(address);
+    if (pending) return pending.bound;
+    const at = splitDialAddress(address);
+    if (!at) return "failed";
+>>>>>>> 12a77fa8eb3 (fix(policy): cancel move preflight and preserve registered workers)
     const { key, cert } = this.options.own();
     const server = createServer(
       {
@@ -434,6 +506,7 @@ export class ReachListener {
       (socket) => socket.end(),
     );
     server.on("tlsClientError", () => {});
+<<<<<<< HEAD
     return server;
   }
 
@@ -443,9 +516,29 @@ export class ReachListener {
     if (!at) return "failed";
     const server = this.tlsServer();
     return new Promise((resolve) => {
+=======
+    const sockets = new Set<Socket>();
+    server.prependListener("connection", (socket: Socket) => {
+      if (signal.aborted) {
+        socket.destroy();
+        return;
+      }
+      sockets.add(socket);
+      socket.once("close", () => sockets.delete(socket));
+    });
+    const bound = new Promise<HomeReachListenFailure | null>((resolve) => {
+      const abort = () => {
+        signal.removeEventListener("abort", abort);
+        resolve("failed");
+      };
+      server.once("close", abort);
+      signal.addEventListener("abort", abort, { once: true });
+>>>>>>> 12a77fa8eb3 (fix(policy): cancel move preflight and preserve registered workers)
       server.once("error", (error: NodeJS.ErrnoException) => {
         // i18n-exempt: a line of the work log, not shown
         this.options.log(`could not listen at ${address} for a move's reach check: ${error.code}`);
+        signal.removeEventListener("abort", abort);
+        if (this.servers.get(address)?.server === server) this.closeAt(address);
         resolve(
           error.code === "EADDRNOTAVAIL"
             ? "not-here"
@@ -454,11 +547,13 @@ export class ReachListener {
               : "failed",
         );
       });
-      server.listen({ host: at.host, port: at.port }, () => {
+      server.listen({ host: at.host, port: at.port, signal }, () => {
         server.on("error", () => {});
-        this.servers.set(address, server);
-        resolve(null);
+        signal.removeEventListener("abort", abort);
+        resolve(signal.aborted ? "failed" : null);
       });
     });
+    this.servers.set(address, { server, sockets, bound });
+    return bound;
   }
 }

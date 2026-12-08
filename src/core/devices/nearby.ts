@@ -82,16 +82,20 @@ const REFUSED_LOOK_SECONDS = 2;
  * (docs/devices.md, "Through macOS's own nc"). Any other end reads as not
  * refused, since only that answer names the allowance.
  */
-export function localNetworkRefused(run: DnsSdRun): Promise<boolean> {
+export function localNetworkRefused(run: DnsSdRun, signal?: AbortSignal): Promise<boolean> {
+  if (signal?.aborted) return Promise.resolve(false);
   return new Promise((resolve) => {
     let done = false;
     let running: { stop: () => void } | null = null;
     const finish = (refused: boolean) => {
       if (done) return;
       done = true;
+      signal?.removeEventListener("abort", stop);
       running?.stop();
       resolve(refused);
     };
+    const stop = () => finish(false);
+    signal?.addEventListener("abort", stop, { once: true });
     running = run(["-t", String(REFUSED_LOOK_SECONDS), "-B", ...SERVICE], {
       line: (text) => {
         const read = readBrowseLine(text);

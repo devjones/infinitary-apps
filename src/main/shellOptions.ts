@@ -6,12 +6,17 @@ import type { InBackground } from "@core/helper/words";
 import type { HomeHandOver } from "@core/homeMove/outgoing";
 import type { HostNotifications } from "@core/host";
 import type { Core } from "@core/index";
+<<<<<<< HEAD
+=======
+import type { ManagedPolicyOwner } from "@core/policy/managedPolicy";
+>>>>>>> 12a77fa8eb3 (fix(policy): cancel move preflight and preserve registered workers)
 import type { ClientTailscaleDialer } from "@core/tailscale/clientDialer";
 import type { UpdateChecker } from "@core/update/updateChecker";
 import type { PushChannel } from "@shared/ipc";
 import type { KeySystem } from "@shared/platform";
 import type { WindowKeyReminders } from "@shared/windowAnswer";
 import type { AttendanceOptions } from "./attendance";
+<<<<<<< HEAD
 import type { BesideOptions, BesideWindow } from "./besideWindow";
 import type { LocalWindow, LocalWindowOptions } from "./view/localWindow";
 import type { ViewBackend, ViewBackendOptions } from "./view/viewBackend";
@@ -47,6 +52,15 @@ export type BesideMode = { kind: "beside"; beside: BesideWindow };
 export type ShellOptions = {
   policy?: import("@core/policy/managedPolicy").ManagedPolicyOwner;
   joined: JoinedHome;
+=======
+import type { BesideOptions } from "./besideWindow";
+import type { LocalWindowOptions } from "./view/localWindow";
+import type { ViewBackendOptions } from "./view/viewBackend";
+
+export type ShellOptions = {
+  joined: JoinedHome;
+  policy?: ManagedPolicyOwner;
+>>>>>>> 12a77fa8eb3 (fix(policy): cancel move preflight and preserve registered workers)
   /** This computer's key reminder, once the window's profile has one (`./keyReminders.ts`). */
   keyReminders?: () => WindowKeyReminders | null;
   /**
@@ -60,6 +74,10 @@ export type ShellOptions = {
     background?: (setUp: {
       launcher: Launcher | null;
       app: string | null;
+<<<<<<< HEAD
+=======
+      signal?: AbortSignal;
+>>>>>>> 12a77fa8eb3 (fix(policy): cancel move preflight and preserve registered workers)
     }) => Promise<InBackground>;
     /** Where the app that runs now is (`process.execPath`), which the background starts. */
     appPath?: string;
@@ -143,8 +161,13 @@ export type ShellOptions = {
   /** This Mac's approver of Secrets uses, made when it becomes a view (`ViewBackendOptions.approver`). */
   approver?: ViewBackendOptions["approver"];
   secretClipboard?: ViewBackendOptions["secretClipboard"];
+<<<<<<< HEAD
   /** This computer's own system confirmation (`ViewBackendOptions.ownAuthentication`). */
   ownAuthentication?: ViewBackendOptions["ownAuthentication"];
+=======
+  /** What this computer confirms Take over with where the approver is not it (`ViewBackendOptions.takeOverAuthentication`). */
+  takeOverAuthentication?: ViewBackendOptions["takeOverAuthentication"];
+>>>>>>> 12a77fa8eb3 (fix(policy): cancel move preflight and preserve registered workers)
   /** How a view hears its home's announcement (`ViewBackendOptions.find`). */
   findHome?: () => Promise<readonly string[]>;
   now?: () => number;

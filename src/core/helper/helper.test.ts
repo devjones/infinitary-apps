@@ -654,6 +654,52 @@ describe("finding the home again after its address changes", () => {
     });
   });
 
+  // A refused replacement must leave the registered service and its old executable together.
+  it("keeps the registered executable when the service manager declines a rejoin replacement", async () => {
+    const at = await home();
+    const { dataDir, grant } = await joinedAt(at);
+    const bin = join("Contents", "MacOS", "Firstmate 3000");
+    const before = join(dataDir, "app", "Firstmate 3000.app");
+    const fetched = join(scratchDir("infinitary-refused-rejoin-"), "Firstmate 3000.app");
+    const original = "#!/bin/sh\n# enrolled version\n";
+    for (const [app, contents] of [
+      [before, original],
+      [fetched, "#!/bin/sh\n# replacement version\n"],
+    ] as const) {
+      mkdirSync(join(app, "Contents", "MacOS"), { recursive: true });
+      writeFileSync(join(app, bin), contents, { mode: 0o755 });
+    }
+    writeInstalled(dataDir, {
+      app: before,
+      service: { label: "work.service", file: join(dataDir, "work.service") },
+    });
+    const policy = new AbortController();
+    await at.move();
+    let replacement: string | undefined;
+    let ranBefore: string | undefined;
+    const answer = await joinHome({
+      text: await at.link(),
+      dataDir,
+      io: person().io,
+      device: { name: "MacBook Pro", user: BUILDER },
+      timeoutMs: 2_000,
+      dial: { signal: policy.signal },
+      fetched: { app: fetched },
+      pauseBackground: async () => async () => {},
+      background: async ({ launcher }) => {
+        replacement = launcher?.executable;
+        ranBefore = readFileSync(join(before, bin), "utf8");
+        return "failed";
+      },
+    });
+    expect(answer).toMatchObject({ ok: true, again: true, background: "failed" });
+    expect(ranBefore).toBe(original);
+    expect(replacement).toBeDefined();
+    expect(existsSync(replacement ?? "")).toBe(false);
+    expect(readFileSync(join(before, bin), "utf8")).toBe(original);
+    expect(new JoinedHome(dataDir).read()?.grant.deviceId).toBe(grant.deviceId);
+  });
+
   // A managed suspension must not restart the fetched replacement after a refused rejoin.
   it.each([true, false])(
     "preserves the old executable on a cancelled rejoin (restore acknowledged: %s)",

@@ -223,7 +223,6 @@ type Native = {
   createJob: (attributes: null, name: string) => Handle;
   openJob: (access: number, inherit: number, name: string) => Handle;
   assign: (job: Handle, process: Handle) => number;
-  terminateJob: (job: Handle, exitCode: number) => number;
   queryJob: (job: Handle, kind: number, info: Buffer, size: number, returned: number[]) => number;
   terminateJob: (job: Handle, exitCode: number) => number;
   terminateProcess: (process: Handle, exitCode: number) => number;
@@ -271,10 +270,6 @@ function system(): Native {
       "void * __stdcall OpenJobObjectW(uint32_t access, int32_t inherit, const char16_t *name)",
     ),
     assign: kernel32.func("int32_t __stdcall AssignProcessToJobObject(void *job, void *process)"),
-    // i18n-exempt: a native function signature, never shown to a person.
-    terminateJob: kernel32.func(
-      "int32_t __stdcall TerminateJobObject(void *job, uint32_t exitCode)",
-    ),
     queryJob: kernel32.func(
       "int32_t __stdcall QueryInformationJobObject(void *job, int32_t kind, _Out_ void *info, uint32_t size, _Out_ uint32_t *returned)",
     ),
@@ -625,6 +620,7 @@ export class WindowsJobs {
     return lists;
   }
 
+<<<<<<< HEAD
   /**
    * End every program still in the job kept under `pid` whose leader had the
    * birth `started`, by force, and let the job go: what a job's leader
@@ -653,6 +649,8 @@ export class WindowsJobs {
     return job !== undefined && system().terminateJob(job.handle, 1) !== 0;
   }
 
+=======
+>>>>>>> 12a77fa8eb3 (fix(policy): cancel move preflight and preserve registered workers)
   release(pid: number): void {
     const job = this.jobs.get(pid);
     if (!job) return;

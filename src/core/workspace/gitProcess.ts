@@ -1,7 +1,8 @@
 import { spawn } from "node:child_process";
-import { join } from "node:path";
+import { existsSync } from "node:fs";
+import { win32 } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
-import { hostEnv } from "../hostEnv";
+import { windowsBash } from "../pi/windowsBash";
 import { WindowsJobs } from "../placed/windowsProcesses";
 import { hostPlatform } from "../platform";
 
@@ -35,15 +36,50 @@ export function runGitProcess(
   const { maxBuffer, timeoutMs, signal } = options;
   const cmd = [file, ...args].join(" ");
   const windows = hostPlatform() === "win32";
-  const ownGroup = (Boolean(timeoutMs) || signal !== undefined) && !windows;
+  const stoppable = Boolean(timeoutMs) || signal !== undefined;
+  const ownGroup = stoppable && !windows;
+  const ownedLaunch = windows && stoppable;
   return new Promise((resolve, reject) => {
     if (signal?.aborted) {
       reject(Object.assign(abortError(signal), { cmd, stdout: "", stderr: "" }));
       return;
     }
-    const child = spawn(file, args, { env: options.env, detached: ownGroup });
+    const bash = ownedLaunch ? directGitBash() : undefined;
+    if (ownedLaunch && !bash) {
+      reject(
+        Object.assign(
+          // i18n-exempt: Git process diagnostics, not user-facing refusal text.
+          new Error("Cannot start Git in a Windows job without Git Bash"),
+          {
+            cmd,
+            stdout: "",
+            stderr: "",
+          },
+        ),
+      );
+      return;
+    }
+    const child = bash
+      ? spawn(
+          bash,
+          [
+            "--noprofile",
+            "--norc",
+            "-c",
+            // i18n-exempt: a shell startup gate, never shown to a person.
+            'IFS= read -r ready && [[ $ready = go ]] && exec "$@"',
+            "git",
+            file.replaceAll("\\", "/"),
+            ...args,
+          ],
+          {
+            env: { ...options.env, BASH_ENV: "", ENV: "", MSYS2_ARG_CONV_EXCL: "*" },
+            windowsHide: true,
+          },
+        )
+      : spawn(file, args, { env: options.env, detached: ownGroup });
     const pid = child.pid;
-    const jobs = windows && pid !== undefined && (signal || timeoutMs) ? new WindowsJobs() : null;
+    const jobs = ownedLaunch ? new WindowsJobs() : null;
     const owned = pid !== undefined && jobs?.lead(pid) ? jobs : null;
     const output = { stdout: [] as Buffer[], stderr: [] as Buffer[] };
     const bytes = { stdout: 0, stderr: 0 };
@@ -57,16 +93,6 @@ export function runGitProcess(
       failure ??= why;
       if (owned && pid !== undefined) {
         stoppingTree = drainWindowsJob(owned, pid);
-        return;
-      }
-      if (windows && pid !== undefined) {
-        // A job could not attach; let taskkill finish before closing the Git pipes.
-        stoppingTree = stopWindowsTree(pid).then((stopped) => {
-          if (stopped) {
-            child.stdout.destroy();
-            child.stderr.destroy();
-          }
-        });
         return;
       }
       // Its helpers hold these pipes too: the run ends when git does.
@@ -122,6 +148,17 @@ export function runGitProcess(
       if (stoppingTree) void stoppingTree.then(() => settle(null, null));
       else settle(null, null);
     });
+    if (bash) {
+      if (owned) {
+        child.stdin.on("error", (error) => stop(error));
+        child.stdin.end("go\n");
+      } else {
+        // The shell cannot start Git without the line sent only after assignment.
+        // i18n-exempt: a Git process error, not a user-facing refusal.
+        failure = new Error("Could not assign Git to a Windows job");
+        child.stdin.end();
+      }
+    }
     child.once("close", (code, ended) => {
       if (stoppingTree) void stoppingTree.then(() => settle(code, ended));
       else settle(code, ended);
@@ -131,22 +168,19 @@ export function runGitProcess(
 
 async function drainWindowsJob(jobs: WindowsJobs, pid: number): Promise<void> {
   while (jobs.exists(pid)) {
-    jobs.terminate(pid);
+    jobs.stop(pid, true);
     if (jobs.exists(pid)) await delay(25);
   }
 }
 
-function stopWindowsTree(pid: number): Promise<boolean> {
-  const env = hostEnv();
-  return new Promise((resolve) => {
-    const kill = spawn(
-      join(env.SystemRoot ?? "C:\\Windows", "System32", "taskkill.exe"),
-      ["/F", "/T", "/PID", String(pid)],
-      { env, stdio: "ignore", windowsHide: true },
-    );
-    kill.once("error", () => resolve(false));
-    kill.once("close", (code) => resolve(code === 0));
-  });
+function directGitBash(): string | undefined {
+  const shell = windowsBash();
+  if (!shell) return undefined;
+  // Git's bin entry can be a launcher. Assign the shell itself, not a parent that already spawned it.
+  const bin = win32.dirname(shell);
+  const direct = win32.join(bin, "..", "usr", "bin", "bash.exe");
+  if (existsSync(direct)) return direct;
+  return win32.basename(win32.dirname(bin)).toLowerCase() === "usr" ? shell : undefined;
 }
 
 function abortError(signal: AbortSignal): Error {

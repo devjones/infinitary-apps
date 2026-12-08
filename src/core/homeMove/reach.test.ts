@@ -1,5 +1,6 @@
+import { once } from "node:events";
 import { mkdtempSync, rmSync } from "node:fs";
-import { createServer, type Server, type Socket } from "node:net";
+import { connect, createServer, type Server, type Socket } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { CONNECTION_PORT } from "@shared/connection";
@@ -85,6 +86,57 @@ async function silentAt(port: number): Promise<void> {
 }
 
 describe("the reach check before a move", () => {
+  // The managed switch closes the two independent TLS owners before a move freezes.
+  it("closes the old home's pending probe when policy suspends it", async () => {
+    const port = await claimedPort();
+    const server = createServer();
+    servers.push(server);
+    await new Promise<void>((resolve) => server.listen(port, "127.0.0.1", resolve));
+    const accepted = once(server, "connection");
+    const policy = new AbortController();
+    const probe = pinnedReach(
+      `127.0.0.1:${port}`,
+      createKeyIdentity("New home").pin,
+      5_000,
+      policy.signal,
+    );
+    void probe.catch(() => {});
+    const [socket] = (await accepted) as [Socket];
+    try {
+      await once(socket, "data");
+      const closed = once(socket, "close");
+      policy.abort();
+      await expect(probe).rejects.toMatchObject({ name: "AbortError" });
+      await closed;
+    } finally {
+      socket.destroy();
+    }
+  });
+
+  it("retires a pending bind and closes an accepted TLS handshake at the destination", async () => {
+    const port = await claimedPort();
+    const address = `127.0.0.1:${port}`;
+    const { listener, mini } = listenerAt([address]);
+    const pendingPolicy = new AbortController();
+    const pending = listener.answer(pendingPolicy.signal);
+    pendingPolicy.abort();
+    await expect(pending).rejects.toMatchObject({ name: "AbortError" });
+    await expect(pinnedReach(address, mini.pin, 500)).rejects.toThrow();
+    const policy = new AbortController();
+    await expect(listener.answer(policy.signal)).resolves.toEqual({ addresses: [{ address }] });
+    const socket = connect(port, "127.0.0.1");
+    socket.on("error", () => {});
+    try {
+      await once(socket, "connect");
+      const closed = new Promise<void>((resolve) => socket.once("close", () => resolve()));
+      policy.abort();
+      await closed;
+      await expect(pinnedReach(address, mini.pin, 500)).rejects.toThrow();
+    } finally {
+      socket.destroy();
+    }
+  });
+
   it("counts an address only where that computer answers with the key it joined with, and says why the others did not", async () => {
     const [own, taken] = await Promise.all([claimedPort(), claimedPort()]);
     await silentAt(taken);

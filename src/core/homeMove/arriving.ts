@@ -112,7 +112,7 @@ export type IncomingHomeMoveOptions = {
    * Listens at `addresses` for the old home's reach check
    * (`home-move-reach`), and stops before an arrive places anything.
    */
-  reach: { answer: () => Promise<HomeReachAnswer>; close: () => void };
+  reach: { answer: (signal?: AbortSignal) => Promise<HomeReachAnswer>; close: () => void };
   /**
    * This computer's side of your devices' check of another computer a first
    * mate moves to (`inf:home:dial`, `answerDial`); absent where it cannot dial.
@@ -210,7 +210,7 @@ export class IncomingHomeMove {
         return this.facts();
       case HOME_REACH_ORDER:
         homeMoveOrders[HOME_REACH_ORDER].request.parse(args);
-        return this.options.reach.answer();
+        return this.options.reach.answer(signal);
       case HOME_DIAL_ORDER: {
         const [ask] = homeMoveOrders[HOME_DIAL_ORDER].request.parse(args);
         if (!this.options.dial)

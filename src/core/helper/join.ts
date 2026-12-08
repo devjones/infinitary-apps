@@ -297,10 +297,13 @@ async function findAgain(
   const { again } = outcome;
   const copy = again ? stageFetchedAgain(options, dataDir) : { kept: outcome.kept };
   let mayResume = false;
-  const background = await inBackground(options, copy.kept, (outcome) => {
-    copy.settle?.(outcome === "kept");
-    mayResume = outcome === "cancelled";
-  });
+  const background = copy.failed
+    ? "failed"
+    : await inBackground(options, copy.kept, (outcome) => {
+        copy.settle?.(outcome === "kept" && readInstalled(dataDir).app === copy.kept);
+        mayResume = outcome === "cancelled";
+      });
+  if (copy.failed) await resume?.();
   if (options.dial?.signal?.aborted) {
     if (mayResume) await resume?.();
     return restricted(io);
@@ -620,14 +623,16 @@ function stageFetchedAgain(
   dataDir: string,
 ): {
   kept: string | null;
+  failed?: true;
   settle?: (kept: boolean) => void;
 } {
-  const before = readInstalled(dataDir).app;
-  if (!options.fetched || options.dial?.signal?.aborted) return { kept: before };
+  const installed = readInstalled(dataDir);
+  const before = installed.app;
+  if (!options.fetched || !options.background || options.dial?.signal?.aborted)
+    return { kept: before };
   const target = join(dataDir, "app", basename(options.fetched.app));
-  const stash =
-    before === target && existsSync(before) ? mkdtempSync(join(dataDir, ".rejoin-")) : undefined;
-  const previous = stash ? join(stash, basename(target)) : undefined;
+  let stagedDir: string | undefined;
+  let previous: string | undefined;
   const restore = () => {
     if (previous && existsSync(previous)) {
       rmSync(target, { recursive: true, force: true });
@@ -635,7 +640,13 @@ function stageFetchedAgain(
     }
   };
   try {
-    const kept = keepApp(options.fetched.app, dataDir, previous ? { previous } : {});
+    // An existing manager can resume its old definition before reporting a refused replacement.
+    if (before === target && existsSync(before)) {
+      stagedDir = mkdtempSync(join(dataDir, ".rejoin-"));
+      if (!installed.service) previous = join(stagedDir, basename(target));
+    }
+    const alternate = stagedDir && !previous ? stagedDir : undefined;
+    const kept = keepApp(options.fetched.app, alternate ?? dataDir, previous ? { previous } : {});
     return {
       kept,
       settle: (committed) => {
@@ -643,13 +654,14 @@ function stageFetchedAgain(
           if (before && before !== kept) rmSync(before, { recursive: true, force: true });
         } else if (previous) restore();
         else if (kept !== before) rmSync(kept, { recursive: true, force: true });
-        if (stash) rmSync(stash, { recursive: true, force: true });
+        if (stagedDir && !(committed && alternate))
+          rmSync(stagedDir, { recursive: true, force: true });
       },
     };
   } catch {
     restore();
-    if (stash) rmSync(stash, { recursive: true, force: true });
-    return { kept: before };
+    if (stagedDir) rmSync(stagedDir, { recursive: true, force: true });
+    return { kept: before, failed: true };
   }
 }
 

@@ -1,3 +1,4 @@
+import { rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { CONTRACT_CHANGES } from "@core/connection/contractChanges";
 import { claimLink } from "@core/devices/dial";
@@ -5,7 +6,11 @@ import { FirstMates, PRIMARY } from "@core/devices/firstMates";
 import { createKeyIdentity } from "@core/devices/identity";
 import { JoinedHome } from "@core/devices/joinedHome";
 import { lockFolder } from "@core/helper/lock";
+<<<<<<< HEAD
 import { readTakeOverAsk, writeHomeReach } from "@core/standby/takeOver";
+=======
+import { createManagedPolicy } from "@core/policy/managedPolicy";
+>>>>>>> 12a77fa8eb3 (fix(policy): cancel move preflight and preserve registered workers)
 import type { CardDraft } from "@shared/cardDrafts";
 import type { Card } from "@shared/cards";
 import { deviceGrantSchema } from "@shared/devices";
@@ -41,8 +46,8 @@ stopEachTest();
 
 describe("several first mates on one computer", () => {
   /** A first mate here that was used, so a join keeps it instead of starting over as a view. */
-  function used(work?: ShellOptions["work"]) {
-    const air = shell(undefined, work);
+  function used(work?: ShellOptions["work"], more?: Partial<ShellOptions>) {
+    const air = shell(undefined, work, more);
     // The stand-in core's own answers, but for a first mate that already did something.
     air.own.dispatch.mockImplementation(async (channel) =>
       channel === "inf:app:first-run"
@@ -234,6 +239,40 @@ describe("several first mates on one computer", () => {
     await air.shell.checkWork();
     expect(background).not.toHaveBeenCalled();
     expect(new JoinedHome(dataDir).read()).toBeNull();
+  });
+
+  // The managed switch suspends kept background links as well as the shown first mate.
+  it("restores the same kept background link only after managed policy lifts", async () => {
+    const folder = scratchDir("remote-policy-views-");
+    const file = join(folder, "managed-policy.json");
+    const policy = await createManagedPolicy({ standIns: { policyDir: folder } });
+    try {
+      const pro = await otherMac();
+      const air = used(undefined, { policy });
+      await air.shell.start();
+      await expect(air.shell.join(await pro.link("mac"))).resolves.toEqual({ ok: true });
+      await air.until(() => air.view().contact === "in-reach");
+      const id = air.shell.firstMatesView().shown;
+      await air.shell.show(OWN_FIRST_MATE);
+      const socket = air.sockets.at(-1);
+      if (!socket) throw new Error("Expected a background link");
+      const closed = new Promise<void>((resolve) => socket.once("close", () => resolve()));
+      writeFileSync(file, '{"disableRemoteAccess":true}');
+      await policy.refresh();
+      await closed;
+      expect(air.shell.firstMatesView().rows.map((row) => row.id)).toEqual([OWN_FIRST_MATE, id]);
+      await expect(air.shell.show(id)).resolves.toBe(false);
+      expect(air.shell.core()).toBe(air.own.core);
+      rmSync(file);
+      await policy.refresh();
+      await air.until(() =>
+        air.shell.firstMatesView().rows.some((row) => row.id === id && row.reach === "answers"),
+      );
+      expect(pro.pairing.list()).toEqual([expect.objectContaining({ name: "MacBook Air" })]);
+      expect(air.shell.firstMatesView().shown).toBe(OWN_FIRST_MATE);
+    } finally {
+      policy.stop();
+    }
   });
 
   // The plan's piece 2, "Hear every kept first mate's cards on a computer": "a background link to

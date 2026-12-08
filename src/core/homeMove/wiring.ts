@@ -165,6 +165,7 @@ export function outgoingHomeMove(
       services.workDevices.version(deviceId)?.changes?.includes(HOME_MOVE_RESUME_CHANGE) ?? false,
     pinOf: (deviceId) => services.devices.keyPinOf(deviceId),
     dial: pinnedReach,
+<<<<<<< HEAD
     // A window here dials a Tailscale address through this built-in Tailscale after the move, so the check does too.
     dialTailscale: () =>
       services.tailscale.status().state === "running"
@@ -204,6 +205,12 @@ export function outgoingHomeMove(
         ask,
       ),
     ...(dnsSd ? { localNetworkRefused: () => localNetworkRefused(runDnsSd(dnsSd)) } : {}),
+=======
+    remoteAccessSignal: () => services.policy.remoteAccessSignal(),
+    ...(dnsSd
+      ? { localNetworkRefused: (signal) => localNetworkRefused(runDnsSd(dnsSd), signal) }
+      : {}),
+>>>>>>> 12a77fa8eb3 (fix(policy): cancel move preflight and preserve registered workers)
     homeNumber: () => services.devices.homeNumber(),
     raiseHomeNumber: (homeNumber) => services.devices.raiseHomeNumber(homeNumber),
     homeKey: () => services.devices.identity().pin,
