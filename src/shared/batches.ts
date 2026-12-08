@@ -502,7 +502,7 @@ export const batchRebuildSchema = z.object({
 });
 export type BatchRebuild = z.infer<typeof batchRebuildSchema>;
 
-export const batchRecordSchema = z.object({
+const batchRecordShape = z.object({
   line: z.array(batchChangeSchema),
   open: openBatchSchema.optional(),
   receipts: z.array(batchReceiptSchema),
@@ -561,7 +561,14 @@ export const batchRecordSchema = z.object({
    */
   practiced: z.array(z.string()).optional(),
 });
-export type BatchRecord = z.infer<typeof batchRecordSchema>;
+/**
+ * An interface, not an alias, with the schema typed by it, so the IPC contract that embeds a
+ * project's view prints `BatchRecord` by name: the checker expands an alias field by field, and
+ * expanded, invokeContract's inferred type in ipc.ts passes what the compiler will serialize
+ * (TS7056).
+ */
+export interface BatchRecord extends z.infer<typeof batchRecordShape> {}
+export const batchRecordSchema: z.ZodType<BatchRecord> = batchRecordShape;
 
 export const EMPTY_BATCH_RECORD: BatchRecord = { line: [], receipts: [], leftOut: [] };
 
