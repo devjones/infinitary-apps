@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import {
   ADDED_ADDRESSES_MAX,
   automaticStartupSchema,
@@ -39,6 +41,18 @@ export const returningKeySchema = z.object({
   cert: z.string().min(1),
 });
 export type ReturningIdentity = { deviceId: string; key: string; cert: string };
+
+/** The way back a home made, whose key it keeps in the devices folder `dir`; null on a home that made none. */
+export function readReturningKey(dir: string): ReturningIdentity | null {
+  try {
+    const read = returningKeySchema.parse(
+      JSON.parse(readFileSync(join(dir, RETURNING_KEY_FILE), "utf8")),
+    );
+    return { deviceId: read.deviceId, key: read.key, cert: read.cert };
+  } catch {
+    return null;
+  }
+}
 export const returningIdSchema = z.object({ deviceId: z.string().min(1).max(64) });
 
 export const LIST_FILE = "devices.json";

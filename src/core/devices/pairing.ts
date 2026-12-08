@@ -2,7 +2,7 @@ import { createHash, randomBytes, randomUUID, verify, X509Certificate } from "no
 import { chmodSync, existsSync, mkdirSync, readFileSync, rmSync } from "node:fs";
 import type { IncomingMessage } from "node:http";
 import { type NetworkInterfaceInfo, networkInterfaces } from "node:os";
-import { basename, join } from "node:path";
+import { join } from "node:path";
 import {
   CONNECTION_PORT,
   type FetchAppRefusal,
@@ -47,7 +47,6 @@ import {
 import type { PairedDevice, PairedDevices, PairOutcome } from "../connection/connection";
 import type { ResetRemoval } from "../reset/removals";
 import type { Repeat } from "../restClock";
-import { STANDBYS_FILE, standbysSchema } from "../standby/named";
 import { isTailscaleSocket, socketPeerAddress, tailscaleCallerOf } from "../tailscale/callerTag";
 import { readHomeNumber, writeHomeNumber } from "./homeNumber";
 import type { HostKey } from "./hostTrust";
@@ -85,8 +84,8 @@ import {
   RETURNING_KEY_FILE,
   type ReturningIdentity,
   reachedFileSchema,
+  readReturningKey,
   returningIdSchema,
-  returningKeySchema,
   SEEN_FILE,
   SOURCE_ALLOWED_FILE,
   SSH_FILE,
@@ -1298,24 +1297,12 @@ export class DevicePairing implements PairedDevices {
     if (this.unreadable || this.abilities.unreadable()) return { ok: false, refused: "unreadable" };
     const entry = this.entries.find((each) => each.id === deviceId);
     if (!entry) return { ok: false, refused: "unknown" };
-    const change = this.abilities.change(entry.id, entry.kind, ability, on, this.keepsCopy(entry.id));
+    const change = this.abilities.change(entry.id, entry.kind, ability, on);
     if (change === "unchanged") return { ok: true };
     if (change !== "changed") return { ok: false, refused: change };
     this.save(this.entries);
     this.changed();
     return { ok: true };
-  }
-
-  /** Whether `deviceId` keeps a copy (its Can run your first mate), as `devices/standbys.json` names it. */
-  private keepsCopy(deviceId: string): boolean {
-    try {
-      const read = standbysSchema.safeParse(
-        JSON.parse(readFileSync(join(this.dir, basename(STANDBYS_FILE)), "utf8")),
-      );
-      return read.success && read.data.standbys.some((each) => each.deviceId === deviceId);
-    } catch {
-      return false;
-    }
   }
 
   identity(): KeyIdentity {
@@ -1378,14 +1365,7 @@ export class DevicePairing implements PairedDevices {
 
   /** The way back this home made, whose key it keeps; null on a home that made none. */
   ownReturning(): ReturningIdentity | null {
-    try {
-      const read = returningKeySchema.parse(
-        JSON.parse(readFileSync(join(this.dir, RETURNING_KEY_FILE), "utf8")),
-      );
-      return { deviceId: read.deviceId, key: read.key, cert: read.cert };
-    } catch {
-      return null;
-    }
+    return readReturningKey(this.dir);
   }
 
   /** No copy is kept any more: the way back goes from the list and the record. */
