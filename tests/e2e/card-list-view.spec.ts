@@ -9,7 +9,7 @@ import { conversation, conversationTile, conversationView } from "./lastTurn";
 import { launchApp, shippedChromiumEntry } from "./launch";
 import { promptInput } from "./prompt";
 import { expectNoCard, pager, shownCard, stageAtRest } from "./stack";
-import { focusOn, pressWindowKey, regionAfter } from "./windowKeys";
+import { focusOn, pressWindowKey, regionAfter, runFromSearch } from "./windowKeys";
 
 // The card list view (the captain's ask: "switch between the stack view and
 // the list view ... jump straight to a card i want to handle - once i dealt
@@ -247,7 +247,7 @@ test("a row that shifts under the stationary pointer shows its hover buttons imm
 // and the stack; the switch lights where you are, ⌥⌘← and ⌥⌘→ walk the row,
 // the pager counts cards only, and Esc returns the way you came.
 // biome-ignore lint/correctness/noEmptyPattern: Playwright fixture signature.
-test("the switch and ⌥⌘ arrows walk list, stack and conversation, and Esc returns the way you came", async ({}) => {
+test("the view commands walk list, stack and conversation, and Esc returns the way you came", async ({}) => {
   const userDataDir = scratchDir("infinitary-center-views-");
   seed(userDataDir);
   const launched = await launchApp({ userDataDir, withMockProvider: true });
@@ -265,17 +265,20 @@ test("the switch and ⌥⌘ arrows walk list, stack and conversation, and Esc re
     await expect(litView(page)).toHaveAttribute("data-card-view", "stack");
     await expect(page.locator("[data-card-view-switch] [data-card-view]")).toHaveCount(3);
 
-    // ⌥⌘← from the stack shows the list, ⌥⌘→ walks back to the stack and on to the conversation.
-    await pressWindowKey(app, "Left", ["meta", "alt"]);
+    // Ctrl+Alt+Arrow belongs to the desktop on Ctrl systems (docs/keyboard.md).
+    const step = (direction: "left" | "right") =>
+      process.platform === "darwin"
+        ? pressWindowKey(app, direction === "left" ? "Left" : "Right", ["meta", "alt"])
+        : runFromSearch(app, page, `views.${direction}`);
+    await step("left");
     await expect(litView(page)).toHaveAttribute("data-card-view", "list");
     await expect(rows(page)).toHaveCount(waiting);
-    // The list is the row's left end: a further ⌥⌘← leaves it where it is.
-    await pressWindowKey(app, "Left", ["meta", "alt"]);
+    await step("left");
     await expect(litView(page)).toHaveAttribute("data-card-view", "list");
-    await pressWindowKey(app, "Right", ["meta", "alt"]);
+    await step("right");
     await expect(litView(page)).toHaveAttribute("data-card-view", "stack");
     await expect(shownCard(page, front)).toBeVisible();
-    await pressWindowKey(app, "Right", ["meta", "alt"]);
+    await step("right");
     await expect(litView(page)).toHaveAttribute("data-card-view", "conversation");
     await expect(conversation(page)).toBeVisible();
     await expect(shownCard(page, front)).toHaveCount(0);
@@ -284,7 +287,7 @@ test("the switch and ⌥⌘ arrows walk list, stack and conversation, and Esc re
     await expect(page.locator("[data-card-list-count]")).toHaveText(`${waiting} cards`);
     // The strip above the message box hides while the conversation holds its rounds.
     await expect(page.locator("[data-last-turn]")).toHaveCount(0);
-    await pressWindowKey(app, "Right", ["meta", "alt"]);
+    await step("right");
     await expect(litView(page)).toHaveAttribute("data-card-view", "conversation");
 
     // The Stack segment goes back to the stack's own card, which slides in

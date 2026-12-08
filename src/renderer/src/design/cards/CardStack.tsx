@@ -202,9 +202,9 @@ export function CardStack({
       </div>
       {(count > 1 || viewSwitch) && (
         <div
-          data-card-pager=""
-          data-pager-position={index + 1}
-          data-pager-count={count}
+          data-card-pager={count > 1 ? "" : undefined}
+          data-pager-position={count > 1 ? index + 1 : undefined}
+          data-pager-count={count > 1 ? count : undefined}
           style={{
             display: "flex",
             justifyContent: "center",
