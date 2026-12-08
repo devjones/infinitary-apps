@@ -117,6 +117,7 @@ export function trackPlacedReopen(
   placed: Placed,
   reopening: Promise<boolean>,
   now: number,
+  onSettled: () => void,
 ): Promise<void> {
   placed.adoptingSince = now;
   const clear = () => {
@@ -138,7 +139,7 @@ export function trackPlacedReopen(
       placed.adoptingSince = undefined;
     });
   placed.reopening = settled;
-  const result = settled.then(() => undefined);
+  const result = settled.then(onSettled);
   placed.adopting = result.catch(() => undefined);
   return result;
 }
