@@ -157,10 +157,12 @@ export class CrewFacts {
   constructor(private readonly core: CrewCore) {}
 
   deliverableRows(taskId: string, now: number, through = Number.POSITIVE_INFINITY): InboxRow[] {
-    // A row past the newest a send let through (`admit`) is not due to this delivery.
+    // A row past the newest a send let through (`admit`) is not due to this delivery. A change its
+    // crew stopped hears no review handoff until a recorded start, whatever a send let through (#357).
+    const stopped = this.crewStopped(taskId);
     const pending = this.core.options.inbox
       .pending(taskId, now, { maxAttempts: INBOX_ATTEMPT_MAX })
-      .filter((row) => row.id <= through);
+      .filter((row) => row.id <= through && !(stopped && row.facts?.kind === "review-handoff"));
     // A captain's guidance mark is read in the order of its marks, which a declaration clears
     // through: marked rows wait behind a lower mark the conversation has not taken, so the
     // crewmate never declares a newer mark first and leaves an older one unread. A row the first
@@ -409,6 +411,15 @@ export class CrewFacts {
   inBacklog(taskId: string): boolean {
     const record = this.core.options.tasks.get(taskId);
     return record?.status === "active" && record.backlogSince != null;
+  }
+
+  private crewStopped(taskId: string): boolean {
+    const record = this.core.options.tasks.get(taskId);
+    return Boolean(
+      record?.status === "active" &&
+        record.backlogSince != null &&
+        this.core.options.tasks.starts.crewStopOf(record),
+    );
   }
 
   /**

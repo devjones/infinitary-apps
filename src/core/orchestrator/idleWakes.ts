@@ -114,6 +114,8 @@ export type IdleFacts =
       waitedMs: number;
       /** The news as its lane holds it, already capped for a wake. */
       news: string;
+      /** The stop its crew declared, which holds it there (#357). */
+      stop?: CrewStop;
     }
   | {
       /**
@@ -278,7 +280,13 @@ export type NextMoveBegun =
 function crewStopWake(facts: { key: string; task: WakeTask; standingMs: number }, stop: CrewStop) {
   // i18n-exempt: served to the first mate's model, never shown to a person
   const who = stop.by === "review" ? `its review ${stop.review ?? ""}` : "its crewmate";
-  return `[fm-op] task ${facts.key} "${facts.task.title}" was stopped by ${who} ${formatDurationShort(facts.standingMs)} ago and waits in the backlog: ${stop.why}. It waits until ${stop.until}. While it waits nothing returns to review and no review handoff reaches it. Start it with update_task start_now only on the captain's words to start it (from naming where they are, or this turn's) or once what it waits for has cleared (reason naming what cleared); otherwise put the stop to the captain on a card naming it in task_id, or drop it with update_task drop and a reason if it is no longer needed. You are told this once: if it still stands after this turn, the app shows the captain one card about it.`;
+  return `[fm-op] task ${facts.key} "${facts.task.title}" was stopped by ${who} ${formatDurationShort(facts.standingMs)} ago and waits in the backlog: ${stop.why}. ${crewStopRule(stop)}; otherwise put the stop to the captain on a card naming it in task_id, or drop it with update_task drop and a reason if it is no longer needed. You are told this once: if it still stands after this turn, the app shows the captain one card about it.`;
+}
+
+/** What a crew stop holds and the only starts it takes, for each wake that meets one. */
+function crewStopRule(stop: CrewStop): string {
+  // i18n-exempt: served to the first mate's model, never shown to a person
+  return `It waits until ${stop.until}. While it waits nothing returns to review and no review handoff reaches it. Start it with update_task start_now only on the captain's words to start it (from naming where they are, or this turn's) or once what it waits for has cleared (reason naming what cleared)`;
 }
 
 function begunWords(begun: Exclude<NextMoveBegun, { why: "filed" }>): string {
@@ -421,8 +429,13 @@ export const IDLE_WORDS: KindWords<IdleFacts> = {
         : "";
     return `[fm-op] task ${facts.key} "${facts.task.title}" declared its work finished ${formatDurationShort(facts.finishedMs)} ago and is still open, with nothing up for the captain to decide and no reminder about it left to come. Close it with settle_task done if the record bears that out, or steer its crewmate with what is still missing. You are told this once.${waiting}`;
   },
-  "backlog-news": (facts) =>
-    `[fm-op] task ${facts.task.id} "${facts.task.title}" has waited in the backlog for ${formatDurationShort(facts.waitedMs)}, and news from the app reached it there; its crewmate hears it only once it starts again. If the news means it can move, start it with update_task start_now; otherwise leave it parked. You are told this once per stay in the backlog. The news: ${facts.news}`,
+  "backlog-news": (facts) => {
+    // i18n-exempt: served to the first mate's model, never shown to a person
+    const next = facts.stop
+      ? `${facts.stop.by === "review" ? `Its review ${facts.stop.review ?? ""}` : "Its crewmate"} stopped it there: ${facts.stop.why}. ${crewStopRule(facts.stop)}; otherwise leave it parked.`
+      : "If the news means it can move, start it with update_task start_now; otherwise leave it parked.";
+    return `[fm-op] task ${facts.task.id} "${facts.task.title}" has waited in the backlog for ${formatDurationShort(facts.waitedMs)}, and news from the app reached it there; its crewmate hears it only once it starts again. ${next} You are told this once per stay in the backlog. The news: ${facts.news}`;
+  },
   "next-move": (facts) => {
     if (facts.stop) return crewStopWake(facts, facts.stop);
     if (facts.begun.why === "filed") {

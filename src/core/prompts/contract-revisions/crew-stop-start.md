@@ -10,7 +10,9 @@ What the first mate is now told:
 - `update_task` gains a top-level `from`: with `start_now` on a task its crew stopped, where the captain's words to start it are; this turn's words need no `from`, and `reason` names what cleared instead.
 - `crew_status` names a crew stop's who, why and until on the task's line, and what its `start_now` takes.
 - A `start_now` with none of these is refused, naming the stop and what passes.
+- A builder's report wake while its change waits in the backlog says the host returned nothing to its reviewer and not to steer the reviewer with it (`backlog`), where it said before to steer the reviewer with an answer or dispute.
+- The `backlog-news` wake for a task its crew stopped names who stopped it and why, and gives the same start rule as the next-move wake in place of "If the news means it can move, start it".
 
-Homes: the rule for starting a stopped change is the next-move wake; the citation is the `from` parameter; the refusal answers a start without either.
-No sentence the first mate was served before is removed or altered.
+Homes: the rule for starting a stopped change is the next-move and `backlog-news` wakes, one sentence for both; the citation is the `from` parameter; the refusal answers a start without either.
+For a task its crew stopped, the `backlog-news` wake's sentence on starting it is replaced as above, and a backlog builder's report wake takes the `backlog` sentence in place of the `none` one; no other sentence the first mate was served before is removed or altered.
 The first mate's fixed context grows by about forty tokens for the `from` parameter's description.

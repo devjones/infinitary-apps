@@ -464,7 +464,8 @@ export class ReportIntake {
       !declaration.needsFirstmate &&
       !declaration.responses?.length &&
       !declaration.wait &&
-      !declaration.finished
+      !declaration.finished &&
+      !declaration.stop
     )
       return `Validation ${input.kind} recorded at ${recordedAt}.${approvedFrom || " This records facts, not a finished-work report or permission."} Continue the task; report when the first mate must act.`;
     return `${this.recordExplicitReport(task, text, summary, declaration, responseText)} Validation recorded at ${recordedAt}.${approvedFrom}`;

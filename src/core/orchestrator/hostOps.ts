@@ -725,6 +725,8 @@ export class HostOps {
         // i18n-exempt: the report tool's receipt, served only to the crewmate
         text: `${key} already waits in the backlog, so the stop changed nothing: it waits for a start there.`,
       };
+    // What an earlier send let through waits for the start too, as a move to the backlog's interrupt does.
+    this.core.facts.revokeSends(record.id);
     this.core.ladder.withdrawStallCard(taskId);
     if (stop.by === "review")
       void this.core.sessions

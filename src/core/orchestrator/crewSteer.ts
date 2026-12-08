@@ -7,6 +7,7 @@ import type { CrewSendResult } from "@shared/crewTranscript";
 import { said, saidLine } from "@shared/i18n/said";
 import { isTurnReferencedFile, ridingAndMore, type TurnFile } from "@shared/pictureSets";
 import { CREWMATE_TAB_VIA, type TASK_CARD_VIA } from "@shared/provenance";
+import type { CrewStop } from "@shared/tasks";
 import { keepFiles, keepImages } from "../attachments";
 import { OrderTooLongError } from "../connection/orderFrame";
 import { capWithOverflow, type MessageFile, withPastedFiles } from "../overflow";
@@ -1127,6 +1128,7 @@ export class CrewSteer {
           // Words from outside stay in the crewmate's steer, never in this
           // copy or the overflow file a long one spills into.
           news: capWithOverflow(withoutOutsideWords(news, this.core.now()), "backlog-news"),
+          ...stopOf(this.core.options.tasks.starts.crewStopOf(record)),
         },
       },
       "agent",
@@ -1596,4 +1598,8 @@ function handedInput(
     turn,
     ...(order ? { order } : {}),
   };
+}
+
+function stopOf(stop: CrewStop | undefined): { stop?: CrewStop } {
+  return stop ? { stop } : {};
 }

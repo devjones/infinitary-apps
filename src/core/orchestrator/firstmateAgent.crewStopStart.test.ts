@@ -1,4 +1,3 @@
-import { startedOnActivity } from "@shared/taskQueue";
 import { describe, expect, it } from "vitest";
 import {
   drained,
@@ -68,7 +67,9 @@ describe("the first mate's start of a change its crew stopped", () => {
     const reason = "The maintainer replied that the runner pin can go ahead";
     await f.startNow({ reason });
     expect(f.tasks.get("change")?.backlogSince ?? null).toBeNull();
-    expect(f.lines()).toContain(startedOnActivity({ reason }).text);
+    expect(f.lines()).toContain(
+      "Your first mate started this task again from the backlog: The maintainer replied that the runner pin can go ahead. Its crewmate carries on in the same conversation.",
+    );
   });
 
   it("starts it on the captain's words in this turn and quotes them on its line", async () => {
@@ -77,6 +78,8 @@ describe("the first mate's start of a change its crew stopped", () => {
     await f.agent.converse(words);
     await f.startNow();
     expect(f.tasks.get("change")?.backlogSince ?? null).toBeNull();
-    expect(f.lines()).toContain(startedOnActivity({ words }).text);
+    expect(f.lines()).toContain(
+      "Your first mate started this task again from the backlog on your words: “the maintainer said yes, start the runner change again”. Its crewmate carries on in the same conversation.",
+    );
   });
 });

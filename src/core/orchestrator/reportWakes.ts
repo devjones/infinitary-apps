@@ -260,7 +260,7 @@ export const REVIEW_CARD_RULES = reviewCardRules("tools");
  * builder closed; `none`
  * returned nothing.
  */
-export type ReviewReturn = "returned" | "spent" | "captain" | "none";
+export type ReviewReturn = "returned" | "spent" | "captain" | "backlog" | "none";
 export type WakeReviewReturn = ReviewReturn | "due";
 
 /** What a builder's report asks of its open review, which last returned findings or blocked. */
@@ -276,6 +276,9 @@ export const REVIEW_NEW_HEAD_NEXT: Record<WakeReviewReturn, string> = {
   // i18n-exempt: served to the first mate in a report wake, stays English
   captain:
     "The host did not return this report to that reviewer: the next decision is the captain's, on the reviewer's question or the builder's merge card, or the captain already decided by a merge click. Do not steer the reviewer with it; read it for its decision or blocker.",
+  // i18n-exempt: served to the first mate in a report wake, stays English
+  backlog:
+    "The host did not return this report to that reviewer: the change waits in the backlog, and none of its versions go to review until a recorded start. Do not steer the reviewer with it; read it for its stop or blocker.",
   // i18n-exempt: served to the first mate in a report wake, stays English
   none: "The host did not return this report to that reviewer. If it carries an answer or dispute the reviewer must read, steer the reviewer with it; otherwise read it for its decision or blocker.",
 };
