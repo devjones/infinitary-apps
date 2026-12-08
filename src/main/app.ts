@@ -62,7 +62,7 @@ import {
   startedHere,
 } from "./besideRun";
 import { type CardOverlayHost, cardOverlayAbsence, startCardOverlay } from "./cardOverlayWindow";
-import { disableChromiumFeatures, keepServicesInProcess } from "./chromiumFeatures";
+import { disableChromiumFeatures } from "./chromiumFeatures";
 import { commandStarter, moveLoginToCommand } from "./commandStarter";
 import { windowFileViews } from "./frames/fileViews";
 import { frameFontFiles } from "./frames/fontFiles";
@@ -276,8 +276,6 @@ export async function startApp(
   // Chromium features the app never uses, off before Chromium reads its
   // feature list, so a quit never waits on one of them (./chromiumFeatures.ts).
   disableChromiumFeatures(app.commandLine);
-  // A run shows no window of its own, like the work mode (./chromiumFeatures.ts).
-  if (windowless) keepServicesInProcess(app);
 
   // userData is decided before anything reads it - above all before the
   // single-instance lock, which lives inside it (./userDataDir.ts). The

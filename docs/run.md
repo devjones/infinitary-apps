@@ -322,13 +322,6 @@ The first mate stores each setting once and tells the window, the window applies
   On a Mac whose installed app updates itself the window installs it for the command ("After an update" above).
   A window that finds its own program replaced when the command welcomes it again starts again on the new copy.
 
-## What each process holds
-
-The command shows no window of its own, so it keeps no graphics or network process of its own: Chromium's graphics and network services run as threads of the command's process, and the pages of a task's browser, whose pictures the window shows (`docs/task-browser.md`, "The view"), draw on the processor (`keepServicesInProcess`, `src/main/chromiumFeatures.ts`).
-The work mode runs the same way (`src/main/work.ts`).
-
-The packaged app cannot run the command as plain Node: its `runAsNode` fuse is off (`docs/architecture.md`, "Electron fuses"), so the command stays an Electron process.
-
 ## When the command stops
 
 Once the command no longer runs, the window says so over itself and never starts a first mate by itself (the captain's answer restart=wait-for-entry: "Wait for the start entry when one is in place, then offer it; offer it at once when none will restart the run").
