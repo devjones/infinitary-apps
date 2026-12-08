@@ -1,0 +1,46 @@
+name: android-cache
+
+# Fills the Android check's caches from main (docs/testing.md, "The Android check on request"): Gradle's, and the
+# Android framework Robolectric fetches outside Gradle.
+#
+# android.yml writes both only from a run on main, and GitHub lets a run restore a cache from its own branch or the
+# default branch alone: a batch pull request's cache stays with that pull request, so no batch can fill one for the
+# next. Main's own check leaves the Android app to android.yml, so before this file no run on main ever ran Gradle,
+# and every request and batch downloaded every plugin and library from Google, Maven Central and the Gradle Plugin
+# Portal; one missing or refused download there (429 Too Many Requests) failed the job and held its batch.
+#
+# It calls android.yml's build, JVM tests and pictures on main, with no emulator journey, so the caches hold exactly
+# what that job fetches, test-only libraries included. A push runs it only when it changes what Gradle downloads:
+# the version catalog and wrapper under android/gradle/, a build script, android/gradle.properties, or either
+# workflow. The weekly run keeps the caches from lapsing in a quiet week, since GitHub drops an entry no run has read
+# for seven days. Nothing waits on it: no batch, release or main check reads its result, and a run whose build or tests
+# failed still saves what it fetched.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "android/gradle/**"
+      - "android/**/*.gradle.kts"
+      - "android/gradle.properties"
+      - ".github/workflows/android.yml"
+      - ".github/workflows/android-cache.yml"
+  schedule:
+    - cron: "41 9 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# The newest main is the one worth keeping, so a newer run replaces an older one still filling.
+concurrency:
+  group: android-cache-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  fill:
+    name: ${{ format('{0} · Fill the Android Gradle cache', github.event_name == 'push' && 'Main push' || github.event_name == 'schedule' && 'Weekly' || 'Manual request') }}
+    uses: ./.github/workflows/android.yml
+    with:
+      trigger: ${{ github.event_name == 'push' && 'Main push' || github.event_name == 'schedule' && 'Weekly' || 'Manual request' }}
+      ref: ${{ github.sha }}
+      journeys: false

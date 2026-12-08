@@ -259,6 +259,19 @@ const SCENARIOS: { file: string; trigger: string; scenario: Scenario }[] = [
       },
     },
   },
+  // The Android check's cache refill on main (android-cache.yml): a push that changes what Gradle downloads, its weekly
+  // run and a request, each calling android.yml's build job alone.
+  ...(
+    [
+      ["Main push", "push"],
+      ["Weekly", "schedule"],
+      ["Manual request", "workflow_dispatch"],
+    ] as const
+  ).map(([trigger, event_name]) => ({
+    file: "android-cache.yml",
+    trigger,
+    scenario: { github: { event_name, sha: "a".repeat(40) } },
+  })),
   // The Android app's Play release (android-release.yml, docs/android.md "Releases on Google Play"): an upload, whose
   // call of android.yml runs every journey part, and a move.
   {
