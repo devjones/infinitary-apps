@@ -1,7 +1,13 @@
 import { EMOTE_WORDS_MAX, emoteWords, FIRSTMATE_EMOTES } from "@shared/emotes";
 import { fmEventSchema } from "@shared/events";
 import { describe, expect, it } from "vitest";
-import { EmoteMarkReader, emoteMark, emoteMarks, withoutEmoteMarks } from "./emoteMarks";
+import {
+  EmoteMarkReader,
+  emoteMark,
+  emoteMarks,
+  withoutEmoteMarks,
+  wordsSoFar,
+} from "./emoteMarks";
 
 describe("emote marks", () => {
   it("offers every reply emote the captain shipped, and each one crosses to the renderer", () => {
@@ -51,6 +57,17 @@ describe("emote marks", () => {
     // The next request starts over and plays its own marks.
     reader.restart();
     expect(reader.streamed("<emote>salute</emote>")).toEqual(["salute"]);
+  });
+
+  // The task's ask: the reply line shows the words as they arrive, and a
+  // person never reads a mark, whole or half-written.
+  it("shows words still arriving without a mark, holding back one still being written", () => {
+    expect(wordsSoFar("Hello, captain. <emo")).toBe("Hello, captain.");
+    expect(wordsSoFar("Hello, captain. <emote>gre")).toBe("Hello, captain.");
+    expect(wordsSoFar("Hello, captain. <emote>greet</emote> And")).toBe("Hello, captain. And");
+    expect(wordsSoFar("<emote>salute</emote>")).toBe("");
+    // A `<` that cannot open a mark is the model's own words.
+    expect(wordsSoFar("Use a <b> tag")).toBe("Use a <b> tag");
   });
 
   it("holds the host's own emote words to the shared rule: clean within the limit, or none", () => {

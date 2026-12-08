@@ -180,6 +180,9 @@ A round is one thing the captain did and what came back: a message and the reply
   A failed or paused turn's line is `plainProblem`'s words for it, in `--danger`.
   A message the paused seat keeps says so at once: its receipt (`keptMessageWords`) is the reply line as well as a feed line.
   The core sends it as `firstmate_reply` before the busy signal falls, so the working words turn straight into it as it arrives, and an operational wake never sends one.
+  While the turn that read the newest message writes, its words so far stand in that place, in the reply's color with the mark still spinning, as they arrive (`firstmate_writing`, `FirstmateSessionEvents`): the words of the request running now, with emote marks removed and one still being written held back (`wordsSoFar`), whole each time.
+  It stays one reply, never a stream view: a new request of the same turn starts its words over, and the turn's line replaces them in place with no second rise.
+  They are live only (`isStreamedEvent`, `docs/connection.md`), so a window that opens mid-turn shows Working… until the next words, and a phone shows Working… until the line.
   When the closing words are the line and differ from it, the core keeps them as written beside it (`replyWords`, the reply's optional `words`), line breaks included, for the conversation.
 - **Taking back.**
   The newest message may be taken back for one minute after the core accepted it (INF-6763's plan; `TAKE_BACK_WINDOW_MS`, `docs/task-capture.md`, "Taking back a message").
