@@ -200189,6 +200189,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     moved: number().int().nonnegative().optional()
   });
   const whyOnlyYou = string().trim().min(1).max(100).regex(/^[^\r\n\u2028\u2029]+$/);
+  const requiredActionWhenSchema = object({
+    question: string().min(1).max(64),
+    values: array(string().min(1).max(200)).min(1).max(20)
+  });
   const requiredActionSchema = object({
     id: string().min(1).max(64).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
     sharedId: string().min(1).max(64).optional(),
@@ -200206,7 +200210,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         deviceId: string().min(1).max(64),
         minVersion: string().regex(/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/)
       })
-    ])
+    ]),
+    when: requiredActionWhenSchema.optional()
   });
   const requiredActionsSchema = array(requiredActionSchema).max(20);
   const newRequiredActionSchema = requiredActionSchema.extend({ whyOnlyYou });

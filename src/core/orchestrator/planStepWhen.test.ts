@@ -84,7 +84,11 @@ describe("a plan's step with a when", () => {
     await tick();
     const started = h.supervisor.startPlan(h.taskId);
     if ("refused" in started) throw new Error(started.refused);
-    expect(started.filed.map((entry) => entry.id)).toEqual(["emulators", "device-lab", "lab-billing"]);
+    expect(started.filed.map((entry) => entry.id)).toEqual([
+      "emulators",
+      "device-lab",
+      "lab-billing",
+    ]);
     expect(started.left).toEqual([]);
     const lab = started.filed.find((entry) => entry.id === "device-lab")?.task;
     const billing = started.filed.find((entry) => entry.id === "lab-billing")?.task;
@@ -141,7 +145,10 @@ describe("start_plan's answer", () => {
     const { tools, tasks } = await firstmateSeat();
     const updateTask = tools.find((tool) => tool.name === "update_task");
     if (!updateTask) throw new Error("the first mate has no update_task");
-    const plan = (id: string, offer: Parameters<typeof tasks.delivery.declareRequiredActions>[1]) => {
+    const plan = (
+      id: string,
+      offer: Parameters<typeof tasks.delivery.declareRequiredActions>[1],
+    ) => {
       seedTask(tasks, {
         id,
         title: "Plan the Gemini sign-in",
