@@ -42,7 +42,9 @@ name: Batch checks
 # Before any of that, its first job regenerates the phone's generated files,
 # the app parts list and the published contract on the batch's version; when they changed, it pushes them as one commit,
 # every check here skips, and the app's push of that commit starts this
-# check again on it (scripts/batch-regenerate.ts).
+# check again on it (scripts/batch-regenerate.ts). The same job then runs the
+# language checks (scripts/languages-check.sh), and when they fail every
+# other job skips, so the batch ends failed before any lane starts.
 #
 # Its jobs lead with the trigger its caller names, Merge batch
 # (scripts/ci-job-names.mjs).
@@ -104,6 +106,14 @@ jobs:
           NPM_PACKAGE_CONFIG_NODE_GYP_NODEDIR: ${{ env.INFINITARY_NODE_HEADERS }}
       - id: regenerate
         run: node scripts/batch-regenerate.ts --out "$RUNNER_TEMP/regenerated"
+      # The catalog, Keyboard page and docs site language checks, on the
+      # regenerated files, so a batch whose changes together leave a word,
+      # a page or a phone message file out of step in a language fails here
+      # within minutes and no lane starts; in the code checks alone such a
+      # failure came a few minutes in while every lane ran on until the stop.
+      # `pnpm check` runs them again in the code checks.
+      - name: Check languages and messages
+        run: bash scripts/languages-check.sh
       - if: ${{ steps.regenerate.outputs.changed == 'true' }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
