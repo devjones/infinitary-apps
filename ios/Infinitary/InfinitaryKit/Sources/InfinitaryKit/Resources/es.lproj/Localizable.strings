@@ -4648,6 +4648,7 @@
 "settingsKeyboardClashMovesNoKey" = "%1$@. Al guardar, pasa aquí y «%2$@» se queda sin tecla.";
 "settingsKeyboardFree" = "Ningún otro comando la usa.";
 "settingsKeyboardHeading" = "Teclado";
+"settingsKeyboardJobSwitchesWorkspaces" = "cambia de espacio de trabajo";
 "settingsKeyboardNoKey" = "Sin tecla";
 "settingsKeyboardNoMatch" = "Ningún comando coincide";
 "settingsKeyboardNotTyping" = "Cuando no escribes";

@@ -4648,6 +4648,7 @@
 "settingsKeyboardClashMovesNoKey" = "%1$@. Khi lưu, phím sẽ chuyển sang đây, còn “%2$@” sẽ không có phím nào.";
 "settingsKeyboardFree" = "Không có lệnh nào khác dùng phím này.";
 "settingsKeyboardHeading" = "Bàn phím";
+"settingsKeyboardJobSwitchesWorkspaces" = "chuyển không gian làm việc";
 "settingsKeyboardNoKey" = "Không có phím";
 "settingsKeyboardNoMatch" = "Không có lệnh nào khớp";
 "settingsKeyboardNotTyping" = "Khi không gõ";

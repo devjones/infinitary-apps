@@ -1058,6 +1058,7 @@
   "settingsKeyboardClashMovesNoKey": "{clash}. الحفظ ينقله إلى هنا، ولن يبقى لـ «{command}» أي مفتاح.",
   "settingsKeyboardFree": "لا يستخدمه أي أمر آخر.",
   "settingsKeyboardHeading": "لوحة المفاتيح",
+  "settingsKeyboardJobSwitchesWorkspaces": "يبدّل مساحات العمل",
   "settingsKeyboardNoKey": "بلا مفتاح",
   "settingsKeyboardNoMatch": "لا يطابق أي أمر",
   "settingsKeyboardNotTyping": "في غير أثناء الكتابة",

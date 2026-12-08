@@ -4648,6 +4648,7 @@
 "settingsKeyboardClashMovesNoKey" = "%1$@. Сохранение перенесёт это сочетание сюда, и у команды «%2$@» не останется клавиши.";
 "settingsKeyboardFree" = "Другие команды это сочетание не используют.";
 "settingsKeyboardHeading" = "Клавиатура";
+"settingsKeyboardJobSwitchesWorkspaces" = "переключает рабочие столы";
 "settingsKeyboardNoKey" = "Нет клавиши";
 "settingsKeyboardNoMatch" = "Нет подходящих команд";
 "settingsKeyboardNotTyping" = "Не во время набора";

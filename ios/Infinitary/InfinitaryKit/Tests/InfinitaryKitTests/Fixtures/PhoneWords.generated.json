@@ -3918,6 +3918,7 @@
   {"said":{"m":"settingsKeyboardClashMovesNoKey","a":{"clash":"‹clash›","command":"‹command›"}},"words":"‹clash›. Saving moves it here, and “‹command›” will have no key."},
   {"said":{"m":"settingsKeyboardFree"},"words":"No other command uses it."},
   {"said":{"m":"settingsKeyboardHeading"},"words":"Keyboard"},
+  {"said":{"m":"settingsKeyboardJobSwitchesWorkspaces"},"words":"switches workspaces"},
   {"said":{"m":"settingsKeyboardNoKey"},"words":"No key"},
   {"said":{"m":"settingsKeyboardNoMatch"},"words":"No command matches"},
   {"said":{"m":"settingsKeyboardNotTyping"},"words":"When not typing"},

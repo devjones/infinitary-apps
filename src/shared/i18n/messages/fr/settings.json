@@ -998,6 +998,7 @@
   "settingsKeyboardClashMovesNoKey": "{clash}. L’enregistrement le déplace ici, et « {command} » n’aura plus de raccourci.",
   "settingsKeyboardFree": "Aucune autre commande ne l’utilise.",
   "settingsKeyboardHeading": "Clavier",
+  "settingsKeyboardJobSwitchesWorkspaces": "change d’espace de travail",
   "settingsKeyboardNoKey": "Aucun raccourci",
   "settingsKeyboardNoMatch": "Aucune commande ne correspond",
   "settingsKeyboardNotTyping": "Hors saisie",

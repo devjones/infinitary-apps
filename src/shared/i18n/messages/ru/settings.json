@@ -1018,6 +1018,7 @@
   "settingsKeyboardClashMovesNoKey": "{clash}. Сохранение перенесёт это сочетание сюда, и у команды «{command}» не останется клавиши.",
   "settingsKeyboardFree": "Другие команды это сочетание не используют.",
   "settingsKeyboardHeading": "Клавиатура",
+  "settingsKeyboardJobSwitchesWorkspaces": "переключает рабочие столы",
   "settingsKeyboardNoKey": "Нет клавиши",
   "settingsKeyboardNoMatch": "Нет подходящих команд",
   "settingsKeyboardNotTyping": "Не во время набора",

@@ -958,6 +958,7 @@
   "settingsKeyboardClashMovesNoKey": "{clash}. 저장하면 이 키가 여기로 옮겨지고, “{command}”에는 키가 없게 돼요.",
   "settingsKeyboardFree": "다른 명령이 쓰지 않는 키예요.",
   "settingsKeyboardHeading": "키보드",
+  "settingsKeyboardJobSwitchesWorkspaces": "작업 공간을 전환합니다",
   "settingsKeyboardNoKey": "키 없음",
   "settingsKeyboardNoMatch": "일치하는 명령이 없어요",
   "settingsKeyboardNotTyping": "입력 중이 아닐 때",

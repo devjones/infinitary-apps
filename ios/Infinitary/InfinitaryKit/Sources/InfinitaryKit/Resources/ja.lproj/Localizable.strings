@@ -4648,6 +4648,7 @@
 "settingsKeyboardClashMovesNoKey" = "%1$@。保存するとこちらに移り、「%2$@」にはキーがなくなります。";
 "settingsKeyboardFree" = "ほかのコマンドでは使われていません。";
 "settingsKeyboardHeading" = "キーボード";
+"settingsKeyboardJobSwitchesWorkspaces" = "ワークスペースを切り替えます";
 "settingsKeyboardNoKey" = "キーなし";
 "settingsKeyboardNoMatch" = "一致するコマンドはありません";
 "settingsKeyboardNotTyping" = "入力中以外";

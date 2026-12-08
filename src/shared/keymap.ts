@@ -1,4 +1,5 @@
 import { z } from "zod";
+import * as m from "./i18n/messages.generated.ts";
 import {
   type AnyCommandId,
   allCommandIds,
@@ -446,7 +447,6 @@ const CTRL_SYSTEM_KEYS: readonly ReservedKey[] = [
   { chord: { key: "u", ctrl: true, shift: true }, job: "types a character by its code" },
   { chord: { key: ".", ctrl: true }, job: "opens the emoji picker" },
   { chord: { key: "t", ctrl: true, alt: true }, job: "opens a terminal" },
-  ...DESKTOP_ARROW_CHORDS.map((chord) => ({ chord, job: "switches workspaces" })),
   ...Array.from({ length: 12 }, (_, index) => ({
     chord: { key: `F${index + 1}`, ctrl: true, alt: true },
     job: "switches to a text console",
@@ -454,7 +454,13 @@ const CTRL_SYSTEM_KEYS: readonly ReservedKey[] = [
 ];
 
 export function reservedKeys(system: KeySystem): readonly ReservedKey[] {
-  return system === "mac" ? PLATFORM_KEYS : CTRL_SYSTEM_KEYS;
+  if (system === "mac") return PLATFORM_KEYS;
+  // The job is read on each call, not at load, so it follows the window's language.
+  const workspaces = m.settingsKeyboardJobSwitchesWorkspaces();
+  return [
+    ...CTRL_SYSTEM_KEYS,
+    ...DESKTOP_ARROW_CHORDS.map((chord) => ({ chord, job: workspaces })),
+  ];
 }
 
 /** A chord as the recorder makes it from a press: the letter in lower case, Shift as held. */

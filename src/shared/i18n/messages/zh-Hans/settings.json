@@ -958,6 +958,7 @@
   "settingsKeyboardClashMovesNoKey": "{clash}。保存后它会移到这里，“{command}”将没有按键。",
   "settingsKeyboardFree": "没有其他命令使用它。",
   "settingsKeyboardHeading": "键盘",
+  "settingsKeyboardJobSwitchesWorkspaces": "切换工作区",
   "settingsKeyboardNoKey": "无按键",
   "settingsKeyboardNoMatch": "没有匹配的命令",
   "settingsKeyboardNotTyping": "不在打字时",

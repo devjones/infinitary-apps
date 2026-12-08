@@ -998,6 +998,7 @@
   "settingsKeyboardClashMovesNoKey": "{clash}. Salvar move a tecla para cá, e “{command}” fica sem tecla.",
   "settingsKeyboardFree": "Nenhum outro comando a usa.",
   "settingsKeyboardHeading": "Teclado",
+  "settingsKeyboardJobSwitchesWorkspaces": "alterna entre áreas de trabalho",
   "settingsKeyboardNoKey": "Sem tecla",
   "settingsKeyboardNoMatch": "Nenhum comando corresponde",
   "settingsKeyboardNotTyping": "Quando não estiver digitando",
