@@ -42,10 +42,16 @@ export type CardStageView = "list" | "stack" | "conversation";
  * The switch between the stage's views beside the pager (design skill
  * CardStack, "The view switch"): a segment per view it offers, in their row
  * order, the view on the stage lit. A press on a segment shows its view.
+ * Side by side (docs/renderer.md, "Side-by-side views") every view on screen
+ * is lit, the one whose column holds the keyboard underlined, and a press on
+ * a lit segment puts the keyboard in its column.
  */
 export type CardViewSwitch = {
+  /** The view on the stage; side by side, the column that holds the keyboard. */
   current: CardStageView;
   views: readonly { view: CardStageView; onPress: () => void; keys?: CommandKeyHint }[];
+  /** Side by side: the views on screen, each lit. */
+  onScreen?: readonly CardStageView[];
 };
 
 const SWITCH_ICONS: Record<CardStageView, React.ReactNode> = {
@@ -92,17 +98,32 @@ function ViewSegments({ viewSwitch }: { viewSwitch: CardViewSwitch }) {
     // biome-ignore lint/a11y/useSemanticElements: a row of toggle buttons, not a form's fieldset
     <span role="group" aria-label={m.uiCardViews()} style={SWITCH_TRACK}>
       {viewSwitch.views.map(({ view, onPress, keys }) => {
-        const lit = view === viewSwitch.current;
+        const columns = viewSwitch.onScreen;
+        const lit = columns ? columns.includes(view) : view === viewSwitch.current;
+        const focused = columns !== undefined && view === viewSwitch.current;
         return (
-          <span key={view} data-card-view={view} data-lit={lit ? "" : undefined}>
+          <span
+            key={view}
+            data-card-view={view}
+            data-lit={lit ? "" : undefined}
+            data-focused={focused ? "" : undefined}
+          >
             <IconButton
               label={switchLabel(view)}
               size={24}
               tone={lit ? "accent" : "quiet"}
               aria-pressed={lit}
-              onClick={lit ? undefined : onPress}
-              style={lit ? { background: "var(--accent-dim)" } : undefined}
-              {...(lit ? {} : keys)}
+              aria-current={focused ? "true" : undefined}
+              onClick={lit && !columns ? undefined : onPress}
+              style={
+                lit
+                  ? {
+                      background: "var(--accent-dim)",
+                      ...(focused ? { boxShadow: "inset 0 -2px 0 var(--accent)" } : {}),
+                    }
+                  : undefined
+              }
+              {...(lit && !columns ? {} : keys)}
             >
               <svg width="13" height="13" viewBox="0 0 24 24" {...csIcoS} aria-hidden="true">
                 {SWITCH_ICONS[view]}

@@ -51,7 +51,17 @@ import { noteNativeFocusPress, pressesSoFar } from "./presses";
 import { type CommandVia, pressForCommand } from "./pressInput";
 import { projectFocus } from "./projectFocus";
 import { enterCard, moveToRegion, moveToRegionToward } from "./regions";
-import { centerView, isHeldEntry, offeredViews, shownEntry, viewBeside } from "./stack";
+import {
+  centerView,
+  isHeldEntry,
+  offeredViews,
+  shownEntry,
+  sideBySide,
+  stackOf,
+  viewBeside,
+} from "./stack";
+import { focusedColumn } from "./stage/columnFocus";
+import { columnBeside } from "./stage/viewColumns";
 import { type ShellState, useShellStore } from "./store";
 import {
   checkForUpdates,
@@ -102,6 +112,13 @@ function onShownCard(
  */
 function stepView(dir: 1 | -1): void {
   const s = useShellStore.getState();
+  // Side by side the keys move the keyboard to the column on that side,
+  // opening one not on screen (docs/keyboard.md, "Side-by-side views").
+  if (s.view === "home" && sideBySide(s)) {
+    const to = columnBeside(stackOf(s).length, focusedColumn() ?? "stack", dir);
+    if (to) s.focusColumn(to);
+    return;
+  }
   const to = viewBeside(offeredViews(s), centerView(s), dir);
   if (!to) return;
   if (s.view !== "home") s.setView("home");
@@ -453,6 +470,12 @@ const SHELL_COMMANDS: Readonly<Record<ShellCommandId, (via: CommandVia) => void>
   "cards.next-new": () => onShownCard((stage) => stage.showNew(), true),
   "cards.view": () => {
     const s = useShellStore.getState();
+    // Side by side it moves the keyboard between the list and the card,
+    // and the saved look stays as it is.
+    if (s.view === "home" && sideBySide(s)) {
+      s.focusColumn(focusedColumn() === "list" ? "stack" : "list");
+      return;
+    }
     s.setCardView(s.cardView === "list" ? "stack" : "list");
   },
   "views.left": () => stepView(-1),

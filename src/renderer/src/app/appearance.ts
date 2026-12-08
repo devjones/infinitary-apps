@@ -60,6 +60,8 @@ export type AppearanceSlice = {
   crewGrouping: CrewGrouping;
   /** Whether the main stage shows the stack or the list of its cards (docs/renderer.md, "The list view"). */
   cardView: CardView;
+  /** Whether a wide window shows the views side by side as columns (docs/renderer.md, "Side-by-side views"). */
+  sideBySideViews: boolean;
   /**
    * Whether the ambient music plays, and how loud, 0-100 (docs/ambient-music.md):
    * one on/off for the sound button, its key and Settings' switch.
@@ -107,6 +109,7 @@ export type AppearanceSlice = {
   setShowCrewModelNames: (shown: boolean) => void;
   setCrewGrouping: (grouping: CrewGrouping) => void;
   setCardView: (view: CardView) => void;
+  setSideBySideViews: (on: boolean) => void;
   setAmbientMusic: (on: boolean) => void;
   setAmbientPlaysWhenAway: (plays: boolean) => void;
   setAmbientVolume: (volume: number) => void;
@@ -133,6 +136,7 @@ function lookOf(s: ShellState, appearance: Appearance): Partial<ShellState> {
     showCrewModelNames: appearance.showCrewModelNames ?? true,
     crewGrouping: appearance.crewGrouping ?? "computer",
     cardView: appearance.cardView ?? "stack",
+    sideBySideViews: appearance.sideBySideViews ?? true,
     ambientMusic: appearance.ambientMusic ?? false,
     ambientPlaysWhenAway: appearance.ambientPlaysWhenAway ?? false,
     ambientVolume: appearance.ambientVolume ?? DEFAULT_AMBIENT_VOLUME,
@@ -224,6 +228,7 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
         showCrewModelNames: s.showCrewModelNames,
         crewGrouping: s.crewGrouping,
         cardView: s.cardView,
+        sideBySideViews: s.sideBySideViews,
         ambientMusic: s.ambientMusic,
         ambientPlaysWhenAway: s.ambientPlaysWhenAway,
         ambientVolume: s.ambientVolume,
@@ -253,6 +258,7 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
     showCrewModelNames: DEFAULT_APPEARANCE.showCrewModelNames ?? true,
     crewGrouping: "computer",
     cardView: "stack",
+    sideBySideViews: true,
     ambientMusic: false,
     ambientPlaysWhenAway: false,
     ambientVolume: DEFAULT_AMBIENT_VOLUME,
@@ -339,6 +345,10 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
         ),
       }));
       saveAppearance("cardView", { cardView });
+    },
+    setSideBySideViews: (sideBySideViews) => {
+      set({ sideBySideViews });
+      saveAppearance("sideBySideViews", { sideBySideViews });
     },
     setAmbientMusic: (ambientMusic) => {
       set({ ambientMusic });

@@ -68,6 +68,8 @@
   "settingsAppearanceKeepMaximized": "Mantener las tarjetas maximizadas",
   "settingsAppearanceKeepMaximizedDescription": "Después de maximizar una tarjeta, todas siguen maximizadas hasta que restaures una.",
   "settingsAppearanceOwnLook": "Solo se aplica en {place}. {computer} conserva el suyo.",
+  "settingsAppearanceSideBySide": "Mostrar las vistas lado a lado en ventanas anchas",
+  "settingsAppearanceSideBySideDescription": "En una ventana ancha, la lista, la tarjeta y la conversación se muestran como columnas.",
   "settingsAppearanceSize": "Tamaño",
   "settingsAppearanceSizeDescription": "Agranda el texto y todo lo que lo rodea.",
   "settingsAppearanceSizeDescriptionKey": "Agranda el texto y todo lo que lo rodea. {key} cambia el mismo tamaño.",

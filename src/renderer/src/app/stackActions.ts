@@ -51,11 +51,13 @@ import {
   returnedConversation,
   type StackEntry,
   shownEntry,
+  sideBySide,
   stackEntry,
   stackOf,
   withoutKey,
   withoutShown,
 } from "./stack";
+import { columnChange, conversationOnScreen } from "./stage/viewColumns";
 import { noteCardPress } from "./stageCleared";
 import type { ShellGet, ShellSet, ShellState } from "./store";
 import { typingInShownCard } from "./typingInCard";
@@ -124,6 +126,20 @@ export type StackSlice = {
   conversation: ConversationEntry | null;
   /** The stage's last stamped change of view (`ViewMove`). */
   viewMove: ViewMove;
+  /**
+   * How many views stand side by side now (`ColumnBand`): written by the
+   * card layer alone, from the stage's width and the Appearance switch.
+   */
+  viewBand: 1 | 2 | 3;
+  /** The column last asked to take the keyboard (`focusColumn`), for the card layer to focus. */
+  columnFocus: { view: CenterView; seq: number };
+  /**
+   * Side by side, puts the keyboard in one view's column (docs/keyboard.md,
+   * "Side-by-side views"), first opening the conversation where it is not on
+   * screen, or closing it where the list it stands in place of is asked for.
+   * Returns whether a column took it; one view returns false.
+   */
+  focusColumn: (view: CenterView) => boolean;
   /**
    * Shows one of the stage's views as its segment of the switch does
    * (docs/renderer.md, "The center views"), sliding by their row order.
@@ -411,6 +427,7 @@ function closeHeld(s: ShellState, match: (held: OpenRecord) => boolean): Partial
       ? returnedConversation(s.conversation)
       : undefined;
   const after = {
+    viewBand: s.viewBand,
     cardView: s.cardView,
     listOpen: returned && shown.length >= LIST_LEAST ? (returned.listOpen ?? listOpen) : listOpen,
     conversation: returned?.conversation ?? s.conversation,
@@ -503,6 +520,36 @@ export function stackSlice(set: ShellSet, get: ShellGet): StackSlice {
     listOpen: false,
     conversation: null,
     viewMove: { seq: 0, to: "stack", motion: "slide" },
+    viewBand: 1,
+    columnFocus: { view: "stack", seq: 0 },
+    focusColumn: (view) => {
+      const s = get();
+      const facts = {
+        band: s.viewBand,
+        count: stackOf(s).length,
+        conversation: s.conversation != null,
+      };
+      const change = columnChange(facts, view);
+      if (change === null) return false;
+      if (change === "open") {
+        forgetConversationVisit();
+        set({ conversation: {} });
+      } else if (change === "close") get().closeConversation();
+      if (view === "stack") {
+        // The card takes the keyboard once it is drawn, as a card pointed at does.
+        const entry = stackEntry(get());
+        if (!entry) return false;
+        set((now) => ({
+          cardFocusRequest: now.cardFocusRequest + 1,
+          cardFocusTarget: entry.id,
+          cardFocusPresses: pressesSoFar(),
+          columnFocus: { view, seq: now.columnFocus.seq + 1 },
+        }));
+        return true;
+      }
+      set((now) => ({ columnFocus: { view, seq: now.columnFocus.seq + 1 } }));
+      return true;
+    },
     showList: () => {
       // Showing the list leaves the conversation, and a card a tile opened
       // no longer goes back to it.
@@ -511,6 +558,8 @@ export function stackSlice(set: ShellSet, get: ShellGet): StackSlice {
     },
     showView: (view) => {
       const s = get();
+      // Side by side a segment puts the keyboard in its view's column.
+      if (sideBySide(s) && get().focusColumn(view)) return;
       const from = centerView(s);
       if (view === from) return;
       if (view === "conversation") {
@@ -626,6 +675,8 @@ export function stackSlice(set: ShellSet, get: ShellGet): StackSlice {
     openConversation: (entry = {}) => {
       forgetConversationVisit();
       set((s) => ({ conversation: entry, viewMove: moveTo(s, "conversation", "slide") }));
+      // Side by side its column takes the keyboard, at the round asked.
+      if (sideBySide(get())) get().focusColumn("conversation");
     },
     closeConversation: () => {
       if (!get().conversation) return;
@@ -636,8 +687,11 @@ export function stackSlice(set: ShellSet, get: ShellGet): StackSlice {
       set((s) => (s.conversation ? { conversation: { ...s.conversation, view } } : s)),
     openCardFromConversation: (cardId) => {
       const s = get();
-      const from = s.conversation;
-      if (!from || !conversationShown(s)) return;
+      // Side by side the conversation stands in its own column, opened or
+      // not, and a tile shows its card in the card's column.
+      const beside = sideBySide(s) && conversationOnScreen(s);
+      const from = s.conversation ?? (beside ? {} : null);
+      if (!from || !(conversationShown(s) || beside)) return;
       // The list's own state stays with the conversation, given back on return.
       const opening = (opened: string): ConversationEntry => ({
         ...(from.view ? { view: from.view } : {}),
