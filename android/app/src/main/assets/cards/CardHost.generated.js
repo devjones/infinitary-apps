@@ -215365,6 +215365,13 @@ ${startersHtml()}`;
     /** True for a run from source: absent for an installed release. */
     source: literal(true).optional()
   });
+  function deviceJoinedOnlySaid(joined) {
+    const { name } = joined;
+    const computer = PLACE_SAID.this;
+    if (joined.can === "work")
+      return joined.reachedOn === "private" ? said("feedComputerJoinedWorkOnlyPrivate", { name, computer }) : joined.reachedOn === "local" ? said("feedComputerJoinedWorkOnlyLocal", { name, computer }) : said("feedComputerJoinedWorkOnly", { name });
+    return joined.reachedOn === "private" ? said("feedComputerJoinedControlOnlyPrivate", { name, computer }) : joined.reachedOn === "local" ? said("feedComputerJoinedControlOnlyLocal", { name, computer }) : said("feedComputerJoinedControlOnly", { name, computer });
+  }
   const hostLabel = "[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?";
   const HOST_NAME = new RegExp(`^(?=.{1,253}$)${hostLabel}(?:\\.${hostLabel})*$`, "i");
   const IPV6 = /^[0-9a-f:.]{2,45}$/i;
@@ -216323,13 +216330,6 @@ ${startersHtml()}`;
     if (joined.onThisMac && joined.user)
       return `Running as ${userDisplayName(joined.user)} is set up. It runs work only, and has no sign-ins yet.`;
     return joined.found ? `${joined.name} joined your devices. ${foundWords(joined.found)}${way}` : `${joined.name} joined your devices.${way}`;
-  }
-  function deviceJoinedOnlySaid(joined) {
-    const { name } = joined;
-    const computer = PLACE_SAID.this;
-    if (joined.can === "work")
-      return joined.reachedOn === "private" ? said("feedComputerJoinedWorkOnlyPrivate", { name, computer }) : joined.reachedOn === "local" ? said("feedComputerJoinedWorkOnlyLocal", { name, computer }) : said("feedComputerJoinedWorkOnly", { name });
-    return joined.reachedOn === "private" ? said("feedComputerJoinedControlOnlyPrivate", { name, computer }) : joined.reachedOn === "local" ? said("feedComputerJoinedControlOnlyLocal", { name, computer }) : said("feedComputerJoinedControlOnly", { name, computer });
   }
   function deviceLabel(device) {
     if (device.ownName !== void 0) return device.name;
