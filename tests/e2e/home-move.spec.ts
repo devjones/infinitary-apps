@@ -342,8 +342,8 @@ async function reachMoveFixture() {
     ready,
     moveNow,
     openReady,
-    offerLoopback: () => {
-      offered = [unreachable, loopback];
+    offerLoopback: (available = true) => {
+      offered = available ? [unreachable, loopback] : [unreachable];
     },
     destination: () => destination,
     deviceId: joined.grant.deviceId,
@@ -453,7 +453,12 @@ test("the Ready list checks another address and the move gives it to devices fir
   });
 
   const sockets = new Set<Socket>();
+  let forwarding = true;
   const forward = createServer((client) => {
+    if (!forwarding) {
+      client.destroy();
+      return;
+    }
     const target = connect({ host: "127.0.0.1", port: miniPort });
     for (const [socket, peer] of [
       [client, target],
@@ -522,6 +527,24 @@ test("the Ready list checks another address and the move gives it to devices fir
     await expect(ready.locator('[data-gap="reach"]')).toHaveCount(0);
     await expect(moveNow).toBeEnabled();
     await regionShot(ready, test.info().outputPath("ready-address-checked.png"));
+
+    forwarding = false;
+    offerLoopback(false);
+    await pressKey(moveNow, "Enter");
+    await expect(alert).toHaveText(m.settingsControllingReachNoAnswer({ address: given }), {
+      timeout: 30_000,
+    });
+    await expect(open).toBeVisible({ timeout: 30_000 });
+    await expect(moveNow).toBeDisabled();
+    await regionShot(ready, test.info().outputPath("ready-address-expired.png"));
+
+    forwarding = true;
+    offerLoopback();
+    await pressKey(open, "Enter");
+    await field.fill(given);
+    await field.press("Enter");
+    await expect(moveNow).toBeEnabled({ timeout: 30_000 });
+    await expect(alert).toHaveCount(0);
     const exited = new Promise<void>((resolve) => pro.app.process().once("exit", () => resolve()));
     await pressKey(moveNow, "Enter");
     await exited;

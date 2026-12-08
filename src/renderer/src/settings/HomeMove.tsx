@@ -172,12 +172,14 @@ export function HomeMoveQuestion({
   const [starting, setStarting] = useState(false);
   const [sure, setSure] = useState(false);
   const [checkedAddress, setCheckedAddress] = useState<string | null>(null);
+  const [readyRead, setReadyRead] = useState(0);
   const notNow = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (checkedAddress) notNow.current?.focus();
   }, [checkedAddress]);
   const ours = progress?.deviceId === device.id ? progress : null;
   const running = ours !== null && !ENDED.includes(ours.stage);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: A refused start invalidates the current Ready list.
   useEffect(() => {
     if (running) return;
     let current = true;
@@ -189,22 +191,31 @@ export function HomeMoveQuestion({
         if (current) setReady(answer);
       })
       .catch(() => {
-        if (current) setProblem(m.settingsDevicesMoveCouldNot({ device: label }));
+        if (current)
+          setProblem((earlier) => earlier ?? m.settingsDevicesMoveCouldNot({ device: label }));
       });
     return () => {
       current = false;
     };
-  }, [device.id, label, running, leave]);
+  }, [device.id, label, leave, readyRead, running]);
   const blocks = ready?.gaps.filter((gap) => gap.level === "blocks") ?? [];
   const move = () => {
     setStarting(true);
     setProblem(null);
+    const refused = (text: string) => {
+      setProblem(text);
+      if (checkedAddress) {
+        setCheckedAddress(null);
+        setReady(null);
+        setReadyRead((read) => read + 1);
+      }
+    };
     void window.infinitary.devices.homeMove
       .start(device.id, leave, checkedAddress ?? undefined)
       .then((answer) => {
-        if (!answer.ok) setProblem(answer.text);
+        if (!answer.ok) refused(answer.text);
       })
-      .catch(() => setProblem(m.settingsDevicesMoveCouldNot({ device: label })))
+      .catch(() => refused(m.settingsDevicesMoveCouldNot({ device: label })))
       .finally(() => setStarting(false));
   };
   const cancel = () => {
@@ -260,6 +271,7 @@ export function HomeMoveQuestion({
                   name={label}
                   leave={leave}
                   accept={(address, answer) => {
+                    setProblem(null);
                     setCheckedAddress(address);
                     setReady(answer);
                   }}

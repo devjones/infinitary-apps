@@ -11,7 +11,7 @@
         "light": "ready-list-another-address-light.webp",
         "alt": "The Ready list in Settings, Devices with Give another address open, showing the forwarded address and the Check button"
       },
-      "noDocsSite": "This adds a recovery option within the existing move flow; the Ready list reference describes when to use it.",
+      "docsSite": ["your-other-computers"],
       "provenance": { "origin": "change" }
     }
   ],

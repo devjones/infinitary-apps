@@ -441,7 +441,7 @@ export class OutgoingHomeMove {
     const canGiveAddress = this.host.speaksAddedAddress?.(deviceId) === true;
     const given = canGiveAddress ? address : undefined;
     let addressCheck: HomeMoveReady["addressCheck"];
-    if (facts.addresses.length === 0 && !given && !canGiveAddress)
+    if (facts.addresses.length === 0)
       gaps.push({ id: "addresses", level: "blocks", text: words.noAddresses(name) });
     let reached: string | undefined;
     if (facts.addresses.length) {
@@ -668,13 +668,13 @@ export class OutgoingHomeMove {
       const checked = await this.check(deviceId, leave, address);
       ready = checked.ready;
       left = checked.left;
-      const blocking = ready.gaps.find((gap) => gap.level === "blocks");
-      if (blocking) return { ok: false, text: blocking.text };
       if (address && ready.addressCheck !== "reached")
         return {
           ok: false,
           text: HOME_MOVE_WORDS.givenAddressFailed(ready.name, address, ready.addressCheck),
         };
+      const blocking = ready.gaps.find((gap) => gap.level === "blocks");
+      if (blocking) return { ok: false, text: blocking.text };
       // Kept here and not going: the move's first and last steps say so, as
       // the Ready list the captain read may have said they go.
       if (checked.stay) secrets = "stay";

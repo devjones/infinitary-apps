@@ -258,8 +258,14 @@ describe("the reach check before a move", () => {
         expect(existsSync(added)).toBe(false);
         const start = await outgoing.start("mini", undefined, given);
         expect(start.ok).toBe(atClick === "key");
-        if (start.ok)
+        if (atClick === "key")
           expect((await finished(progress)).stage).toBe(beforeStop === "key" ? "moved" : "failed");
+        else
+          expect(start.text).toBe(
+            atClick === "other"
+              ? m.settingsControllingReachOtherKey({ name: "Mac mini", address: given })
+              : m.settingsControllingReachNoAnswer({ address: given }),
+          );
         if (atClick === "key" && beforeStop === "key") {
           const [address] = JSON.parse(readFileSync(added, "utf8")).added;
           expect(address).toMatchObject({ address: given });
@@ -273,6 +279,33 @@ describe("the reach check before a move", () => {
         }
       }
     }
+  });
+
+  it("keeps the no-network-address blocker when the Ready list cannot offer a check", async () => {
+    const to = destination();
+    to.incoming = new IncomingHomeMove({
+      homeData: to.homeData,
+      arrivingDir: join(to.homeData, "work", HOME_ARRIVING_DIR),
+      homeDir: to.homeDir,
+      claudeDir: null,
+      appVersion: VERSION,
+      addresses: () => [],
+      reach: listensEverywhere(() => []),
+      background: true,
+      free: () => ROOMY,
+      startHome: async () => true,
+      log: () => {},
+    });
+    const stand = reaching({ addresses: [] }, () => "none");
+    const { outgoing } = move(oldHome(), to, {
+      speaksAddedAddress: () => true,
+      ask: stand.ask(to),
+      dial: stand.dial,
+    });
+    const { gaps } = await outgoing.ready("mini");
+    expect(gaps.filter((gap) => gap.level === "blocks").map((gap) => gap.id)).toEqual([
+      "addresses",
+    ]);
   });
 
   it("puts the addresses that answered first in the new grant and in what every device is told", async () => {

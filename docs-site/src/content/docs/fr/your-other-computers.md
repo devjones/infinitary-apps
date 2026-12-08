@@ -226,6 +226,7 @@ Une liste montre d’abord tout ce qui fait obstacle, et seul **Déplacer mainte
 La liste vérifie aussi que vos autres appareils pourraient joindre votre second là-bas : cet ordinateur écoute un instant à chaque adresse qu’il leur donnerait, et celui-ci l’y appelle.
 Si Tailscale intégré y est activé, il écoute aussi sur Tailscale, et cet ordinateur essaie cette adresse par son propre Tailscale intégré, comme le feraient vos appareils ; dès qu’une adresse répond, la liste la nomme et dit si elle a répondu par Tailscale.
 Quand aucune ne répond, la liste nomme chaque adresse et la raison, et **Déplacer maintenant** reste désactivé ; si le pare-feu de cet ordinateur peut bloquer vos appareils, la liste montre la commande qui les laisse entrer.
+Si vous connaissez une autre adresse pour cet ordinateur, par exemple un port redirigé, choisissez **Indiquer une autre adresse**, saisissez-la, puis sélectionnez **Vérifier**. Si le nouvel ordinateur répond à cette adresse, vos appareils l’essaient en premier après le déplacement.
 Sur un Mac où macOS n’a pas laissé Infinitary utiliser votre réseau local, la liste le dit et nomme où l’autoriser : Réglages Système › Confidentialité et sécurité › Réseau local.
 Une fois qu’il y tourne, cet ordinateur peut contrôler et faire tourner votre second.
 L’ordinateur qu’il a quitté continue à prendre du travail, et garde **Peut contrôler votre second** et **Peut faire tourner votre second** activés, sauf si vous avez désactivé l’un d’eux pour lancer le déplacement.

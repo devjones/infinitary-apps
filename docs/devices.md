@@ -962,7 +962,9 @@ Only an answer with this Mac's key keeps it: it becomes `at` of that window's gr
 Another key answering, or nothing, says so and keeps nothing.
 
 Once its connection dialed there is welcomed, the window gives this Mac that address (`inf:devices:added-address:add`, contract change `home-added-addresses`), and only then: an address the window was told but has not yet reached is never given (`ViewBackend.giveAddress`).
-This Mac takes one only from a window on its list, and keeps at most `ADDED_ADDRESSES_MAX` (two), newest first, in `devices/added-addresses.json` (`{ "version": 1, "added": [{ "address", "by", "at" }] }`, 0600), with the device that gave each and when (`PairingAdded`, `src/core/devices/pairingAdded.ts`, owned by `DevicePairing`).
+While the first mate runs, `DevicePairing` takes one only from a window on its list.
+Before the new first mate starts, `IncomingHomeMove` installs the address from the move manifest, if any, after the old home verified it against the destination's joined key (below, "The Ready list").
+Both write through `PairingAdded` (`src/core/devices/pairingAdded.ts`), keeping at most `ADDED_ADDRESSES_MAX` (two), newest first, in `devices/added-addresses.json` (`{ "version": 1, "added": [{ "address", "by", "at" }] }`, 0600), with the device that gave each and when.
 An address this Mac already offers as its own is not kept twice.
 Every link, welcome and `addresses` push offers them after this Mac's own (`PairingAddresses.offerTargets`), and the connection never listens on them (`listenHosts`), since they reach this Mac through something in between.
 Settings -> Devices lists them under this Mac's ways with who gave each, and Remove takes one off every later link and welcome (`inf:devices:added-address:remove`); removing a device removes what it gave.
