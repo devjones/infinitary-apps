@@ -1463,6 +1463,10 @@
     <string name="commandUsageWrappedWords">wrapped, compartilhar, imagem, retrospectiva, publicar</string>
     <string name="commandViewerSavePicture">Salvar o que o visualizador mostra</string>
     <string name="commandViewerSavePictureWords">baixar, imagem, foto, arquivo, pdf, vídeo, visualizador</string>
+    <string name="commandViewsLeft">Mostrar a visualização à esquerda</string>
+    <string name="commandViewsLeftWords">lista, pilha, conversa, visualização, esquerda</string>
+    <string name="commandViewsRight">Mostrar a visualização à direita</string>
+    <string name="commandViewsRightWords">lista, pilha, conversa, visualização, direita</string>
     <string name="commandWhatsNewShow">Mostrar as novidades</string>
     <string name="commandWhatsNewShowWords">lançamento, notas, novidades, alterações, versão</string>
     <string name="composerContinueWriting">Continuar escrevendo</string>
@@ -5551,6 +5555,7 @@
     <string name="settingsKeyboardClashMovesNoKey">%1$s. Salvar move a tecla para cá, e “%2$s” fica sem tecla.</string>
     <string name="settingsKeyboardFree">Nenhum outro comando a usa.</string>
     <string name="settingsKeyboardHeading">Teclado</string>
+    <string name="settingsKeyboardJobSwitchesWorkspaces">alterna entre áreas de trabalho</string>
     <string name="settingsKeyboardNoKey">Sem tecla</string>
     <string name="settingsKeyboardNoMatch">Nenhum comando corresponde</string>
     <string name="settingsKeyboardNotTyping">Quando não estiver digitando</string>
@@ -7140,7 +7145,6 @@
         <item quantity="many">%1$s deixados de lado</item>
         <item quantity="other">%1$s deixados de lado</item>
     </plurals>
-    <string name="uiCardListBack">Voltar à lista</string>
     <plurals name="uiCardListCount">
         <item quantity="one">%1$s cartão</item>
         <item quantity="many">%1$s cartões</item>
@@ -7166,6 +7170,7 @@
     <string name="uiCardStackPrevious">Cartão anterior</string>
     <string name="uiCardStackShowNew">Mostrar o próximo cartão novo</string>
     <string name="uiCardTaskRecord">Registro da tarefa</string>
+    <string name="uiCardViews">Visualizações</string>
     <string name="uiConsentNotNow">Agora não</string>
     <string name="uiFileViewerNextPage">Próxima página</string>
     <string name="uiFileViewerNotViewable">Este arquivo não é um PDF, gravação, imagem ou som que o visualizador consiga mostrar. Salve-o para abri-lo.</string>

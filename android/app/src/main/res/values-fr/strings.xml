@@ -1463,6 +1463,10 @@
     <string name="commandUsageWrappedWords">wrapped, partager, image, bilan de l’année, publier</string>
     <string name="commandViewerSavePicture">Enregistrer ce que montre la visionneuse</string>
     <string name="commandViewerSavePictureWords">télécharger, image, photo, fichier, pdf, vidéo, visionneuse</string>
+    <string name="commandViewsLeft">Afficher la vue de gauche</string>
+    <string name="commandViewsLeftWords">liste, pile, conversation, vue, gauche</string>
+    <string name="commandViewsRight">Afficher la vue de droite</string>
+    <string name="commandViewsRightWords">liste, pile, conversation, vue, droite</string>
     <string name="commandWhatsNewShow">Afficher les nouveautés</string>
     <string name="commandWhatsNewShowWords">version, notes, nouveautés, modifications</string>
     <string name="composerContinueWriting">Continuer à écrire</string>
@@ -5551,6 +5555,7 @@
     <string name="settingsKeyboardClashMovesNoKey">%1$s. L’enregistrement le déplace ici, et « %2$s » n’aura plus de raccourci.</string>
     <string name="settingsKeyboardFree">Aucune autre commande ne l’utilise.</string>
     <string name="settingsKeyboardHeading">Clavier</string>
+    <string name="settingsKeyboardJobSwitchesWorkspaces">change d’espace de travail</string>
     <string name="settingsKeyboardNoKey">Aucun raccourci</string>
     <string name="settingsKeyboardNoMatch">Aucune commande ne correspond</string>
     <string name="settingsKeyboardNotTyping">Hors saisie</string>
@@ -7140,7 +7145,6 @@
         <item quantity="many">%1$s mises de côté</item>
         <item quantity="other">%1$s mises de côté</item>
     </plurals>
-    <string name="uiCardListBack">Revenir à la liste</string>
     <plurals name="uiCardListCount">
         <item quantity="one">%1$s carte</item>
         <item quantity="many">%1$s cartes</item>
@@ -7166,6 +7170,7 @@
     <string name="uiCardStackPrevious">Carte précédente</string>
     <string name="uiCardStackShowNew">Afficher la carte nouvelle suivante</string>
     <string name="uiCardTaskRecord">Fiche de la tâche</string>
+    <string name="uiCardViews">Vues</string>
     <string name="uiConsentNotNow">Pas maintenant</string>
     <string name="uiFileViewerNextPage">Page suivante</string>
     <string name="uiFileViewerNotViewable">Ce fichier n’est ni un PDF, ni un enregistrement, ni une image, ni un son que la visionneuse peut montrer. Enregistre-le pour l’ouvrir.</string>

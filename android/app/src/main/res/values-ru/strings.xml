@@ -1516,6 +1516,10 @@
     <string name="commandUsageWrappedWords">wrapped, поделиться, изображение, итоги года, пост</string>
     <string name="commandViewerSavePicture">Сохранить то, что показывает просмотр</string>
     <string name="commandViewerSavePictureWords">скачать, картинка, изображение, файл, pdf, видео, просмотр</string>
+    <string name="commandViewsLeft">Показать вид слева</string>
+    <string name="commandViewsLeftWords">список, стопка, разговор, вид, слева</string>
+    <string name="commandViewsRight">Показать вид справа</string>
+    <string name="commandViewsRightWords">список, стопка, разговор, вид, справа</string>
     <string name="commandWhatsNewShow">Показать, что нового</string>
     <string name="commandWhatsNewShowWords">выпуск, заметки, изменения, версия</string>
     <string name="composerContinueWriting">Продолжить писать</string>
@@ -5732,6 +5736,7 @@
     <string name="settingsKeyboardClashMovesNoKey">%1$s. Сохранение перенесёт это сочетание сюда, и у команды «%2$s» не останется клавиши.</string>
     <string name="settingsKeyboardFree">Другие команды это сочетание не используют.</string>
     <string name="settingsKeyboardHeading">Клавиатура</string>
+    <string name="settingsKeyboardJobSwitchesWorkspaces">переключает рабочие столы</string>
     <string name="settingsKeyboardNoKey">Нет клавиши</string>
     <string name="settingsKeyboardNoMatch">Нет подходящих команд</string>
     <string name="settingsKeyboardNotTyping">Не во время набора</string>
@@ -7353,7 +7358,6 @@
         <item quantity="many">%1$s в стороне</item>
         <item quantity="other">%1$s в стороне</item>
     </plurals>
-    <string name="uiCardListBack">Назад к списку</string>
     <plurals name="uiCardListCount">
         <item quantity="one">%1$s карточка</item>
         <item quantity="few">%1$s карточки</item>
@@ -7381,6 +7385,7 @@
     <string name="uiCardStackPrevious">Предыдущая карточка</string>
     <string name="uiCardStackShowNew">Показать следующую новую карточку</string>
     <string name="uiCardTaskRecord">Журнал задачи</string>
+    <string name="uiCardViews">Виды</string>
     <string name="uiConsentNotNow">Не сейчас</string>
     <string name="uiFileViewerNextPage">Следующая страница</string>
     <string name="uiFileViewerNotViewable">Этот файл не PDF, не запись, не изображение и не звук, которые может показать просмотр. Сохраните его, чтобы открыть.</string>

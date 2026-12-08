@@ -1357,6 +1357,10 @@
     <string name="commandUsageWrappedWords">wrapped, chia sẻ, ảnh, tổng kết năm, bài đăng</string>
     <string name="commandViewerSavePicture">Lưu nội dung trình xem đang hiển thị</string>
     <string name="commandViewerSavePictureWords">tải xuống, ảnh, hình ảnh, tệp, pdf, video, trình xem</string>
+    <string name="commandViewsLeft">Hiện chế độ xem bên trái</string>
+    <string name="commandViewsLeftWords">danh sách, xếp chồng, cuộc trò chuyện, chế độ xem, trái</string>
+    <string name="commandViewsRight">Hiện chế độ xem bên phải</string>
+    <string name="commandViewsRightWords">danh sách, xếp chồng, cuộc trò chuyện, chế độ xem, phải</string>
     <string name="commandWhatsNewShow">Xem có gì mới</string>
     <string name="commandWhatsNewShowWords">phát hành, ghi chú, thay đổi, phiên bản</string>
     <string name="composerContinueWriting">Tiếp tục viết</string>
@@ -5189,6 +5193,7 @@
     <string name="settingsKeyboardClashMovesNoKey">%1$s. Khi lưu, phím sẽ chuyển sang đây, còn “%2$s” sẽ không có phím nào.</string>
     <string name="settingsKeyboardFree">Không có lệnh nào khác dùng phím này.</string>
     <string name="settingsKeyboardHeading">Bàn phím</string>
+    <string name="settingsKeyboardJobSwitchesWorkspaces">chuyển không gian làm việc</string>
     <string name="settingsKeyboardNoKey">Không có phím</string>
     <string name="settingsKeyboardNoMatch">Không có lệnh nào khớp</string>
     <string name="settingsKeyboardNotTyping">Khi không gõ</string>
@@ -6714,7 +6719,6 @@
     <plurals name="uiCardListAside">
         <item quantity="other">%1$s đã gác lại</item>
     </plurals>
-    <string name="uiCardListBack">Quay lại danh sách</string>
     <plurals name="uiCardListCount">
         <item quantity="other">%1$s thẻ</item>
     </plurals>
@@ -6736,6 +6740,7 @@
     <string name="uiCardStackPrevious">Thẻ trước</string>
     <string name="uiCardStackShowNew">Hiện thẻ mới tiếp theo</string>
     <string name="uiCardTaskRecord">Hồ sơ tác vụ</string>
+    <string name="uiCardViews">Chế độ xem</string>
     <string name="uiConsentNotNow">Để sau</string>
     <string name="uiFileViewerNextPage">Trang tiếp theo</string>
     <string name="uiFileViewerNotViewable">Tệp này không phải PDF, bản ghi, ảnh hay âm thanh mà trình xem hiển thị được. Hãy lưu để mở nó.</string>

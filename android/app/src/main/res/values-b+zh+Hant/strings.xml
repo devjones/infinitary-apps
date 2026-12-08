@@ -1357,6 +1357,10 @@
     <string name="commandUsageWrappedWords">wrapped, 分享, 圖片, 年度回顧, 發布</string>
     <string name="commandViewerSavePicture">儲存檢視器顯示的內容</string>
     <string name="commandViewerSavePictureWords">下載, 圖片, 影像, 檔案, pdf, 影片, 檢視器</string>
+    <string name="commandViewsLeft">顯示左側的檢視</string>
+    <string name="commandViewsLeftWords">清單, 卡片堆, 對話, 檢視, 左</string>
+    <string name="commandViewsRight">顯示右側的檢視</string>
+    <string name="commandViewsRightWords">清單, 卡片堆, 對話, 檢視, 右</string>
     <string name="commandWhatsNewShow">顯示新功能</string>
     <string name="commandWhatsNewShowWords">發布, 說明, 變更, 版本</string>
     <string name="composerContinueWriting">繼續輸入</string>
@@ -5189,6 +5193,7 @@
     <string name="settingsKeyboardClashMovesNoKey">%1$s。儲存後它會移到這裡，「%2$s」將沒有按鍵。</string>
     <string name="settingsKeyboardFree">沒有其他指令使用它。</string>
     <string name="settingsKeyboardHeading">鍵盤</string>
+    <string name="settingsKeyboardJobSwitchesWorkspaces">切換工作區</string>
     <string name="settingsKeyboardNoKey">沒有按鍵</string>
     <string name="settingsKeyboardNoMatch">沒有符合的指令</string>
     <string name="settingsKeyboardNotTyping">沒在打字時</string>
@@ -6714,7 +6719,6 @@
     <plurals name="uiCardListAside">
         <item quantity="other">已擱置 %1$s 張</item>
     </plurals>
-    <string name="uiCardListBack">返回清單</string>
     <plurals name="uiCardListCount">
         <item quantity="other">%1$s 張卡片</item>
     </plurals>
@@ -6736,6 +6740,7 @@
     <string name="uiCardStackPrevious">上一張卡片</string>
     <string name="uiCardStackShowNew">顯示下一張新卡片</string>
     <string name="uiCardTaskRecord">任務紀錄</string>
+    <string name="uiCardViews">檢視</string>
     <string name="uiConsentNotNow">暫時不要</string>
     <string name="uiFileViewerNextPage">下一頁</string>
     <string name="uiFileViewerNotViewable">這個檔案不是檢視器能顯示的 PDF、錄製內容、圖片或聲音。請儲存後再開啟。</string>

@@ -1357,6 +1357,10 @@
     <string name="commandUsageWrappedWords">wrapped, 共有, 画像, 年間まとめ, 投稿</string>
     <string name="commandViewerSavePicture">ビューアの表示内容を保存</string>
     <string name="commandViewerSavePictureWords">ダウンロード, 画像, ピクチャ, ファイル, PDF, ビデオ, ビューア</string>
+    <string name="commandViewsLeft">左の表示に切り替える</string>
+    <string name="commandViewsLeftWords">リスト, スタック, 会話, 表示, 左</string>
+    <string name="commandViewsRight">右の表示に切り替える</string>
+    <string name="commandViewsRightWords">リスト, スタック, 会話, 表示, 右</string>
     <string name="commandWhatsNewShow">新機能を表示</string>
     <string name="commandWhatsNewShowWords">リリース, ノート, 変更, バージョン</string>
     <string name="composerContinueWriting">入力を続ける</string>
@@ -5189,6 +5193,7 @@
     <string name="settingsKeyboardClashMovesNoKey">%1$s。保存するとこちらに移り、「%2$s」にはキーがなくなります。</string>
     <string name="settingsKeyboardFree">ほかのコマンドでは使われていません。</string>
     <string name="settingsKeyboardHeading">キーボード</string>
+    <string name="settingsKeyboardJobSwitchesWorkspaces">ワークスペースを切り替えます</string>
     <string name="settingsKeyboardNoKey">キーなし</string>
     <string name="settingsKeyboardNoMatch">一致するコマンドはありません</string>
     <string name="settingsKeyboardNotTyping">入力中以外</string>
@@ -6714,7 +6719,6 @@
     <plurals name="uiCardListAside">
         <item quantity="other">脇に置いたカード %1$s枚</item>
     </plurals>
-    <string name="uiCardListBack">リストに戻る</string>
     <plurals name="uiCardListCount">
         <item quantity="other">%1$s枚のカード</item>
     </plurals>
@@ -6736,6 +6740,7 @@
     <string name="uiCardStackPrevious">前のカード</string>
     <string name="uiCardStackShowNew">次の新着カードを表示</string>
     <string name="uiCardTaskRecord">タスクの記録</string>
+    <string name="uiCardViews">表示</string>
     <string name="uiConsentNotNow">今はしない</string>
     <string name="uiFileViewerNextPage">次のページ</string>
     <string name="uiFileViewerNotViewable">このファイルは、ビューアで表示できる PDF、録画、画像、サウンドではありません。保存して開いてください。</string>

@@ -1622,6 +1622,10 @@
     <string name="commandUsageWrappedWords">wrapped, مشاركة, صورة, حصاد العام, نشر</string>
     <string name="commandViewerSavePicture">حفظ ما يعرضه العارض</string>
     <string name="commandViewerSavePictureWords">تنزيل, صورة, ملف, pdf, فيديو, عارض</string>
+    <string name="commandViewsLeft">إظهار العرض على اليسار</string>
+    <string name="commandViewsLeftWords">قائمة, كومة, محادثة, عرض, يسار</string>
+    <string name="commandViewsRight">إظهار العرض على اليمين</string>
+    <string name="commandViewsRightWords">قائمة, كومة, محادثة, عرض, يمين</string>
     <string name="commandWhatsNewShow">عرض ما الجديد</string>
     <string name="commandWhatsNewShowWords">إصدار, ملاحظات, تغييرات, نسخة</string>
     <string name="composerContinueWriting">متابعة الكتابة</string>
@@ -6094,6 +6098,7 @@
     <string name="settingsKeyboardClashMovesNoKey">%1$s. الحفظ ينقله إلى هنا، ولن يبقى لـ «%2$s» أي مفتاح.</string>
     <string name="settingsKeyboardFree">لا يستخدمه أي أمر آخر.</string>
     <string name="settingsKeyboardHeading">لوحة المفاتيح</string>
+    <string name="settingsKeyboardJobSwitchesWorkspaces">يبدّل مساحات العمل</string>
     <string name="settingsKeyboardNoKey">بلا مفتاح</string>
     <string name="settingsKeyboardNoMatch">لا يطابق أي أمر</string>
     <string name="settingsKeyboardNotTyping">في غير أثناء الكتابة</string>
@@ -7779,7 +7784,6 @@
         <item quantity="many">%1$s موضوعة جانبًا</item>
         <item quantity="other">%1$s موضوعة جانبًا</item>
     </plurals>
-    <string name="uiCardListBack">العودة إلى القائمة</string>
     <plurals name="uiCardListCount">
         <item quantity="zero">%1$s بطاقة</item>
         <item quantity="one">بطاقة واحدة</item>
@@ -7811,6 +7815,7 @@
     <string name="uiCardStackPrevious">البطاقة السابقة</string>
     <string name="uiCardStackShowNew">عرض البطاقة الجديدة التالية</string>
     <string name="uiCardTaskRecord">سجل المهمة</string>
+    <string name="uiCardViews">طرق العرض</string>
     <string name="uiConsentNotNow">ليس الآن</string>
     <string name="uiFileViewerNextPage">الصفحة التالية</string>
     <string name="uiFileViewerNotViewable">هذا الملف ليس ملف PDF أو تسجيلًا أو صورة أو صوتًا يستطيع العارض عرضه. احفظه لتفتحه.</string>

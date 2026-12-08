@@ -1248,6 +1248,10 @@ commandUsageWrapped
 commandUsageWrappedWords		
 commandViewerSavePicture		
 commandViewerSavePictureWords		
+commandViewsLeft		
+commandViewsLeftWords		
+commandViewsRight		
+commandViewsRightWords		
 commandWhatsNewShow		
 commandWhatsNewShowWords		
 composerContinueWriting		
@@ -4824,6 +4828,7 @@ settingsKeyboardClashMovesKeeps	clash,command
 settingsKeyboardClashMovesNoKey	clash,command	
 settingsKeyboardFree		
 settingsKeyboardHeading		
+settingsKeyboardJobSwitchesWorkspaces		
 settingsKeyboardNoKey		
 settingsKeyboardNoMatch		
 settingsKeyboardNotTyping		
@@ -6285,7 +6290,6 @@ uiCardKindDecision
 uiCardKindNote		
 uiCardKindTask		
 uiCardListAside	count	count
-uiCardListBack		
 uiCardListCount	count	count
 uiCardListLabel		
 uiCardListShow		
@@ -6303,6 +6307,7 @@ uiCardStackNext
 uiCardStackPrevious		
 uiCardStackShowNew		
 uiCardTaskRecord		
+uiCardViews		
 uiConsentNotNow		
 uiFileViewerNextPage		
 uiFileViewerNotViewable		

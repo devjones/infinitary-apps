@@ -1357,6 +1357,10 @@
     <string name="commandUsageWrappedWords">wrapped, 공유, 이미지, 연말 결산, 게시</string>
     <string name="commandViewerSavePicture">보기에 보이는 것 저장</string>
     <string name="commandViewerSavePictureWords">다운로드, 사진, 이미지, 파일, pdf, 비디오, 보기</string>
+    <string name="commandViewsLeft">왼쪽 보기 표시</string>
+    <string name="commandViewsLeftWords">목록, 스택, 대화, 보기, 왼쪽</string>
+    <string name="commandViewsRight">오른쪽 보기 표시</string>
+    <string name="commandViewsRightWords">목록, 스택, 대화, 보기, 오른쪽</string>
     <string name="commandWhatsNewShow">새로운 기능 보기</string>
     <string name="commandWhatsNewShowWords">릴리스, 노트, 변경, 버전</string>
     <string name="composerContinueWriting">계속 쓰기</string>
@@ -5189,6 +5193,7 @@
     <string name="settingsKeyboardClashMovesNoKey">%1$s. 저장하면 이 키가 여기로 옮겨지고, “%2$s”에는 키가 없게 돼요.</string>
     <string name="settingsKeyboardFree">다른 명령이 쓰지 않는 키예요.</string>
     <string name="settingsKeyboardHeading">키보드</string>
+    <string name="settingsKeyboardJobSwitchesWorkspaces">작업 공간을 전환합니다</string>
     <string name="settingsKeyboardNoKey">키 없음</string>
     <string name="settingsKeyboardNoMatch">일치하는 명령이 없어요</string>
     <string name="settingsKeyboardNotTyping">입력 중이 아닐 때</string>
@@ -6714,7 +6719,6 @@
     <plurals name="uiCardListAside">
         <item quantity="other">치워 둔 카드 %1$s개</item>
     </plurals>
-    <string name="uiCardListBack">목록으로 돌아가기</string>
     <plurals name="uiCardListCount">
         <item quantity="other">카드 %1$s개</item>
     </plurals>
@@ -6736,6 +6740,7 @@
     <string name="uiCardStackPrevious">이전 카드</string>
     <string name="uiCardStackShowNew">다음 새 카드 보기</string>
     <string name="uiCardTaskRecord">작업 기록</string>
+    <string name="uiCardViews">보기</string>
     <string name="uiConsentNotNow">나중에</string>
     <string name="uiFileViewerNextPage">다음 페이지</string>
     <string name="uiFileViewerNotViewable">이 파일은 보기에서 보여 줄 수 있는 PDF, 녹화본, 사진, 소리가 아니에요. 저장해서 여세요.</string>
