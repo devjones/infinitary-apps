@@ -5,7 +5,7 @@ source:
   "#the-stack":
     "708592d99e378612"
   "#which-project-a-card-is-about":
-    "18593b55bd1241fb"
+    "50cf8d99c9a7e314"
   "#the-list":
     "0e3838dbc6218dd8"
   "#notes-and-decisions":
