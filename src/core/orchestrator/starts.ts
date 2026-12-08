@@ -16,7 +16,6 @@ import {
   levelDefaultReasoning,
   type WorkShape,
 } from "@shared/routingPolicy";
-import type { BacklogStart } from "@shared/taskQueue";
 import { CUT_OFF_REFUSED, CUT_OFF_SIGNED_OUT } from "../accounts/credentialHealth";
 import { DeviceOutOfReachError } from "../connection/connection";
 import { capWithOverflow, type MessageFile } from "../overflow";

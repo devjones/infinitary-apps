@@ -173563,6 +173563,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `담당 선원이 이 작업을 중지하고 백로그로 옮겼어요: ${why}. 기다리는 것: ${until}. 작업 내용은 그대로예요.`;
       case "pt-BR":
         return `O tripulante dela parou esta tarefa e a moveu para o Backlog: ${why}. Ela aguarda: ${until}. O trabalho dela fica guardado.`;
+      case "ru":
+        return `Член экипажа остановил эту задачу и перенёс её в бэклог: ${why}. Она ждёт, пока ${until}. Её работа сохранена.`;
       case "vi":
         return `Thủy thủ của tác vụ đã dừng tác vụ này và chuyển về Kho chờ: ${why}. Đang chờ: ${until}. Công việc vẫn được giữ lại.`;
       case "zh-Hans":
@@ -173595,6 +173597,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `검토 ${review}이(가) 이 작업을 중지하고 백로그로 옮겼어요: ${why}. 기다리는 것: ${until}. 작업 내용은 그대로예요.`;
       case "pt-BR":
         return `A revisão ${review} parou esta tarefa e a moveu para o Backlog: ${why}. Ela aguarda: ${until}. O trabalho dela fica guardado.`;
+      case "ru":
+        return `Ревью ${review} остановило эту задачу и перенесло её в бэклог: ${why}. Она ждёт, пока ${until}. Её работа сохранена.`;
       case "vi":
         return `Lượt rà soát ${review} đã dừng tác vụ này và chuyển về Kho chờ: ${why}. Đang chờ: ${until}. Công việc vẫn được giữ lại.`;
       case "zh-Hans":
@@ -173625,6 +173629,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `일등항해사가 이 작업을 백로그에서 다시 시작했어요: ${reason}. 담당 선원이 같은 대화에서 이어서 해요.`;
       case "pt-BR":
         return `Seu imediato iniciou esta tarefa de novo a partir do Backlog: ${reason}. O tripulante dela continua na mesma conversa.`;
+      case "ru":
+        return `Ваш старпом снова запустил эту задачу из бэклога: ${reason}. Член экипажа продолжает в том же разговоре.`;
       case "vi":
         return `Thuyền phó của bạn đã bắt đầu lại tác vụ này từ Kho chờ: ${reason}. Thủy thủ tiếp tục trong cùng cuộc trò chuyện.`;
       case "zh-Hans":
@@ -173655,6 +173661,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `일등항해사가 선장님의 말에 따라 이 작업을 백로그에서 다시 시작했어요: “${words2}”. 담당 선원이 같은 대화에서 이어서 해요.`;
       case "pt-BR":
         return `Seu imediato iniciou esta tarefa de novo a partir do Backlog com base nas suas palavras: “${words2}”. O tripulante dela continua na mesma conversa.`;
+      case "ru":
+        return `Ваш старпом снова запустил эту задачу из бэклога по вашим словам: «${words2}». Член экипажа продолжает в том же разговоре.`;
       case "vi":
         return `Thuyền phó của bạn đã bắt đầu lại tác vụ này từ Kho chờ theo lời bạn: “${words2}”. Thủy thủ tiếp tục trong cùng cuộc trò chuyện.`;
       case "zh-Hans":
@@ -175379,6 +175387,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `담당 선원이 ${ago} 전에 중지하고 백로그로 옮겼어요: ${why}. 기다리는 것: ${until}. 시작하기 전까지는 아무것도 검토로 돌아가지 않아요.`;
       case "pt-BR":
         return `O tripulante dela a parou há ${ago} e a moveu para o Backlog: ${why}. Ela aguarda: ${until}, e nada volta para revisão até ela começar.`;
+      case "ru":
+        return `Член экипажа остановил её ${ago} назад и перенёс в бэклог: ${why}. Она ждёт, пока ${until}, и ничего не вернётся на ревью, пока её не запустят.`;
       case "vi":
         return `Thủy thủ của tác vụ đã dừng nó ${ago} trước và chuyển về Kho chờ: ${why}. Đang chờ: ${until}, và không có gì quay lại rà soát cho đến khi nó bắt đầu.`;
       case "zh-Hans":
@@ -175412,6 +175422,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `검토 ${review}이(가) ${ago} 전에 중지하고 백로그로 옮겼어요: ${why}. 기다리는 것: ${until}. 시작하기 전까지는 아무것도 검토로 돌아가지 않아요.`;
       case "pt-BR":
         return `A revisão ${review} a parou há ${ago} e a moveu para o Backlog: ${why}. Ela aguarda: ${until}, e nada volta para revisão até ela começar.`;
+      case "ru":
+        return `Ревью ${review} остановило её ${ago} назад и перенесло в бэклог: ${why}. Она ждёт, пока ${until}, и ничего не вернётся на ревью, пока её не запустят.`;
       case "vi":
         return `Lượt rà soát ${review} đã dừng nó ${ago} trước và chuyển về Kho chờ: ${why}. Đang chờ: ${until}, và không có gì quay lại rà soát cho đến khi nó bắt đầu.`;
       case "zh-Hans":
@@ -176522,6 +176534,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `담당 선원이 중지함 · ${why}`;
       case "pt-BR":
         return `Parada pelo tripulante dela · ${why}`;
+      case "ru":
+        return `Остановлена членом экипажа · ${why}`;
       case "vi":
         return `Thủy thủ của tác vụ đã dừng · ${why}`;
       case "zh-Hans":
@@ -176553,6 +176567,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `검토 ${review}이(가) 중지함 · ${why}`;
       case "pt-BR":
         return `Parada pela revisão ${review} · ${why}`;
+      case "ru":
+        return `Остановлена ревью ${review} · ${why}`;
       case "vi":
         return `Lượt rà soát ${review} đã dừng · ${why}`;
       case "zh-Hans":

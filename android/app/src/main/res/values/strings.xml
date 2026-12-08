@@ -6839,6 +6839,10 @@
     <string name="starAskButton">Star on GitHub</string>
     <string name="starAskLabel">Open source</string>
     <string name="starAskWords">Infinitary is open source. If you find it useful, a star on GitHub helps more people discover it.</string>
+    <string name="taskBacklogCrewStopped">Its crewmate stopped this task and moved it to the backlog: %2$s. It waits until %1$s. Its work is kept.</string>
+    <string name="taskBacklogReviewStopped">Its review %1$s stopped this task and moved it to the backlog: %3$s. It waits until %2$s. Its work is kept.</string>
+    <string name="taskBacklogStartedOnReason">Your first mate started this task again from the backlog: %1$s. Its crewmate carries on in the same conversation.</string>
+    <string name="taskBacklogStartedOnWords">Your first mate started this task again from the backlog on your words: “%1$s”. Its crewmate carries on in the same conversation.</string>
     <string name="taskBrowserDriverCaptain">you have control</string>
     <string name="taskBrowserDriverCrewmate">the crewmate is driving</string>
     <string name="taskBrowserDriverNobody">nobody is driving</string>
@@ -6894,6 +6898,8 @@
     </plurals>
     <string name="taskMoveCrashHeld">The app stopped unexpectedly twice during its turn, so your first mate chooses how it goes on.</string>
     <string name="taskMoveWithFirstmate">It is with your first mate.</string>
+    <string name="taskNextMoveCrewStopped">Its crewmate stopped it %1$s ago and moved it to the backlog: %3$s. It waits until %2$s, and nothing returns to review until it starts.</string>
+    <string name="taskNextMoveReviewStopped">Its review %2$s stopped it %1$s ago and moved it to the backlog: %4$s. It waits until %3$s, and nothing returns to review until it starts.</string>
     <string name="taskNoteReworkHeld">Kept the merge card “%1$s” from you until its new version\'s checks end.</string>
     <string name="taskNoteSameFiles">%1$s has the same files as %2$s, so the review and proof there cover it.</string>
     <string name="taskOverrideDirectionGone">Your direction d:%1$s no longer stands, so it stops passing %2$s on this task.</string>
@@ -6928,6 +6934,8 @@
     <string name="taskStatusComputerRestarting">%1$s is restarting</string>
     <string name="taskStatusComputerUpdating">%1$s is updating</string>
     <string name="taskStatusFirstmateOnStart">Your first mate does it when you press Start</string>
+    <string name="taskStatusStoppedByCrewmate">Stopped by its crewmate · %1$s</string>
+    <string name="taskStatusStoppedByReview">Stopped by its review %1$s · %2$s</string>
     <string name="taskStatusWithFirstmate">With your first mate</string>
     <string name="taskTabActivity">Activity</string>
     <string name="taskTabCards">Cards</string>

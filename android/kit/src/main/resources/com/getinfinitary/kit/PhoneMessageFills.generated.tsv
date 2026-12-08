@@ -6200,6 +6200,10 @@ shellVoiceOpenWindowsSettings
 starAskButton		
 starAskLabel		
 starAskWords		
+taskBacklogCrewStopped	until,why	
+taskBacklogReviewStopped	review,until,why	
+taskBacklogStartedOnReason	reason	
+taskBacklogStartedOnWords	words	
 taskBrowserDriverCaptain		
 taskBrowserDriverCrewmate		
 taskBrowserDriverNobody		
@@ -6249,6 +6253,8 @@ taskLeftoversEvidenceAnd	count,size	count
 taskLeftoversOthers	count,size	count
 taskMoveCrashHeld		
 taskMoveWithFirstmate		
+taskNextMoveCrewStopped	ago,until,why	
+taskNextMoveReviewStopped	ago,review,until,why	
 taskNoteReworkHeld	title	
 taskNoteSameFiles	head,reviewed	
 taskOverrideDirectionGone	direction,holds	
@@ -6283,6 +6289,8 @@ taskStartWithFirstmate	task
 taskStatusComputerRestarting	computer	
 taskStatusComputerUpdating	computer	
 taskStatusFirstmateOnStart		
+taskStatusStoppedByCrewmate	why	
+taskStatusStoppedByReview	review,why	
 taskStatusWithFirstmate		
 taskTabActivity		
 taskTabCards		
