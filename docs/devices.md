@@ -604,7 +604,7 @@ The welcome to its work says it (`onHomeMac`, `docs/connection.md`), and the com
 
 ### Kept with the device
 
-How this Mac reaches each computer it set up over Remote Login is kept in `devices/ssh.json`, beside the list: `{ "version": 1, "devices": { "<id>": { "address": "sam@mini.local", "connection": "ssh" } }, "cleanups": { ... } }`, 0600.
+How this Mac reaches each computer it set up over Remote Login is kept in `devices/ssh.json`, beside the list: `{ "version": 1, "devices": { "<id>": { "address": "sam@mini.local", "connection": "ssh" } }, "cleanups": { ... } }`, 0600 (`PairingSshRecords`, `src/core/devices/pairingSshRecords.ts`, which `DevicePairing` builds).
 `address` is the address it was added at, which rides its entry as `remoteLogin`.
 `connection` is how it reaches this Mac: `ssh` when it reaches this Mac only through this Mac's own SSH connection to `address` (below, "Through the home's SSH"), as every Mac added by its address does, and `network` when it dials this Mac's address itself.
 `cleanups` holds what this Mac has yet to remove on a computer it took off the list (below, "Removing it there"): `{ "<id>": { "address", "name", "at" } }`, bound to that computer's id.
@@ -909,7 +909,7 @@ Add it at its address (`RemoteLogin.add`) still finds such a computer again when
 It finds a computer a command added the same way, once the captain reaches it with SSH, and moves it onto this Mac's own SSH connection for good (captain's pick on FI3-985).
 The look reads that its user runs this first mate's work, as a computer on the list (above, "Adding, step by step"), and the feed's `finding` stage, with its `deviceId`, says "Telling Mac mini where this computer is now." in place of "Preparing Infinitary for Mac mini."; the copy's count and "Starting Infinitary on Mac mini." follow in the same stage, with the same `deviceId`, so the computer's own row follows them.
 The same one-use link and this Mac's Infinitary go there and start as `work join --fetched <app> --from-home`, which finds this Mac with the link as above (`docs/helper.md`, "Finding the home again"): the home answers `again`, the link's handle names the same id (`claimedBy`), and `inf:devices:add` answers that computer, still on the list with its id, its projects and its sign-ins.
-The link says `via=ssh`, so the computer's grant keeps `via` from then on and dials only the route this Mac's connection keeps there, and this Mac keeps it with `connection: "ssh"` and the address that found it (`findHomeAgain`, `keepSshRecord`).
+The link says `via=ssh`, so the computer's grant keeps `via` from then on and dials only the route this Mac's connection keeps there, and this Mac keeps it with `connection: "ssh"` and the address that found it (`findHomeAgain`, `PairingSshRecords.keep`).
 Nothing moves the other way: a computer on this Mac's SSH refuses a link that dials an address (`via`), so a new command never takes it off that connection.
 It then runs this Mac's version of Infinitary, as after an update.
 In reach, Add it changes nothing there and says so (`in-reach`): only a computer out of reach has anything to find.
@@ -1310,7 +1310,7 @@ Before its computer sleeps, the home tells each device so (`inf:home:goodbye`), 
 
 ### An old home that returns
 
-While any computer keeps a copy, the home keeps a way back on its own list: a Mac named in the record (`returning.json`) whose key stays on the home alone (`returning-key.json`, never copied), made with the first copy and taken off with the last (`DevicePairing.returningIdentity`).
+While any computer keeps a copy, the home keeps a way back on its own list: a Mac named in the record (`returning.json`) whose key stays on the home alone (`returning-key.json`, never copied), made with the first copy and taken off with the last (`DevicePairing.returningIdentity`, kept by `PairingWayBack` in `src/core/devices/pairingWayBack.ts`).
 A move carries neither the key nor which takeover made the home (`take-over.json`): the home it makes drops the way back that crossed from its list, since the old home joins it as a Mac of its own, and makes its own once a copy is kept.
 Settings never lists it on the home itself; a computer that takes over keeps a copy for it from then on.
 At start, and while any copy is out of its reach, the home dials each such copy at the addresses where a first mate there would answer, as that way back and pinned to its own key, only to hear a welcome (`StepDownWatch`, `src/core/standby/stepDown.ts`).
@@ -1764,7 +1764,7 @@ Someone at that Mac allowing Infinitary there brings it into reach too, and once
 
 `devices/devices.json` holds `{ "version": 1, "devices": [{ "id", "kind", "name", "pairedAt", "user", "onThisMac", "keyPin" }] }`.
 Beside it, in files of their own so a list an older app reads is still the list it knows: `seen.json`, when each device was last in reach; `reached.json`, where each last reached this Mac (above, "Finding the home again"); `removing.json`, the computers to remove once they are back; `removed.json`, the key pins of computers removed while out of reach that have yet to hear it (below, "Remove"); `ssh.json`, how this Mac reaches each computer it added over Remote Login (above, "Kept with the device"); `package-update-addresses.json`, verified Ubuntu update addresses by worker; `systems.json`, what each device said it is in its hello (above, "The shape"), with an Android phone kept as `ios` for an older build; `android.json`, which of those phones are Android phones (`docs/saved-data-compatibility.md`); `names.json`, the names the person chose (above, "A name the person chooses"); `pushes.json`, where each paired phone's cards are pushed (`docs/phone-push.md`); and `abilities.json`, each device's true kind and its Can control and Can take work switches, kept only for a device whose switches the captain ever turned (above, "What a computer can do").
-A `systems.json` that cannot be read is never written over, and until it can be every device reads as a computer.
+A `systems.json` that cannot be read is never written over, and until it can be every device reads as a computer (`PairingSystems`, `src/core/devices/pairingSystems.ts`, keeps it and `android.json`).
 A `pushes.json` that cannot be read is never written over, and until it can be no phone's cards are pushed.
 The list writes the narrower kind a device's switches leave it (`narrowedKind`): a Mac whose control is off is saved as `work`, and one whose take work alone is off as `view`, so an older app reading the list, or this one with `abilities.json` lost, never admits a controller the switches refuse.
 `abilities.json` is written first and the list after; reading back restores the true kind only where the list's kind is within it (`kindWithin`) and never turns on a switch the list's kind lacks (`readChoice`), so a write cut short in either order reads the narrower of the two and is written back narrower (`PairingAbilities.restore`).
@@ -1865,7 +1865,7 @@ A computer that runs work never loses work that never merged to a removal (`Comp
   A Mac waiting under `when-back` whose work is out of reach and keeps no working copy is removed this way when its window connects (above, "One computer, one entry").
   While a removal runs its row reads its stage, and the computer coming back meanwhile starts no second one.
   Its unmerged work stays on that computer.
-  It has not heard it was removed, so its key's pin is kept in `removed.json` and the connection keeps listening for it; the next time it dials it is refused, reads that as removed, and removes what Infinitary set up there, but a working copy that still holds work.
+  It has not heard it was removed, so its key's pin is kept in `removed.json` (`PairingFarewells`, `src/core/devices/pairingFarewells.ts`) and the connection keeps listening for it; the next time it dials it is refused, reads that as removed, and removes what Infinitary set up there, but a working copy that still holds work.
   The pin is forgotten after three refusals - a device needs two in a row - or after thirty days.
   A computer out of reach when the first mate was reset hears it the same way from the fresh first mate, under the old first mate's key (`docs/reset.md`, "Computers out of reach").
   A computer that runs work for another first mate now (`other-home`, above) is not coming back, so Devices asks only to remove it now, and the feed says nothing of this first mate's was there to remove (above, "Removing it there").
