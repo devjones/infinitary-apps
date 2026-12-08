@@ -540,6 +540,9 @@ export async function startInBackground(
   return moved.state;
 }
 
+/** The previous service definition is on disk, but its manager refused to restore it. */
+export class BackgroundRestoreError extends Error {}
+
 /** What a move answers: how the agent it set up started, and what takes the one before it away. */
 export type MovedInBackground = {
   state: InBackgroundNow;
@@ -607,22 +610,26 @@ export async function moveInBackground(
       state = await adapter.load(context, service, signal);
       signal?.throwIfAborted();
     } catch (error) {
-      if (signal?.aborted) {
-        if (before) await adapter.pause(context, service);
-        else {
-          for (const file of serviceFiles(service)) rmSync(file, { force: true });
-          await adapter.unload(context, service);
+      if (signal?.aborted)
+        try {
+          if (before) await adapter.pause(context, service);
+          else {
+            for (const file of serviceFiles(service)) rmSync(file, { force: true });
+            await adapter.unload(context, service);
+          }
+          if (priorFile) {
+            writePrivate(service.file, priorFile);
+            if ("schtasks" in context && !(await createTask(context.schtasks, service)))
+              throw new Error(service.label);
+          } else rmSync(service.file, { force: true });
+          if (before && "systemctl" in context) {
+            const systemd = systemdOf(context);
+            systemd.atLogin(service.file, priorLogin);
+            if (!(await systemd.reload())) throw new Error(service.label);
+          }
+        } catch (cause) {
+          throw new BackgroundRestoreError(service.label, { cause });
         }
-        if (priorFile) {
-          writePrivate(service.file, priorFile);
-          if ("schtasks" in context) await createTask(context.schtasks, service);
-        } else rmSync(service.file, { force: true });
-        if (before && "systemctl" in context) {
-          const systemd = systemdOf(context);
-          systemd.atLogin(service.file, priorLogin);
-          await systemd.reload();
-        }
-      }
       throw error;
     }
     if (signal) record();

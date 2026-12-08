@@ -32,7 +32,13 @@ import { JoinedHome } from "../devices/joinedHome";
 import { DevicePairing } from "../devices/pairing";
 import type { CoreDispatch } from "../dispatcher";
 import { CoreEventBus } from "../events";
-import { type BackgroundContext, separateMac, serviceLabel, writeInstalled } from "./background";
+import {
+  type BackgroundContext,
+  BackgroundRestoreError,
+  separateMac,
+  serviceLabel,
+  writeInstalled,
+} from "./background";
 import { cleanUp, LEFT_CLAUDE_ACCOUNTS } from "./cleanUp";
 import { connectFromHome } from "./connect";
 import type { Conversations } from "./conversations";
@@ -647,6 +653,51 @@ describe("finding the home again after its address changes", () => {
       args: [],
     });
   });
+
+  // A managed suspension must not restart the fetched replacement after a refused rejoin.
+  it.each([true, false])(
+    "preserves the old executable on a cancelled rejoin (restore acknowledged: %s)",
+    async (restored) => {
+      const at = await home();
+      const { dataDir, grant } = await joinedAt(at);
+      const bin = join("Contents", "MacOS", "Firstmate 3000");
+      const before = join(dataDir, "app", "Firstmate 3000.app");
+      const fetched = join(scratchDir("infinitary-cancelled-rejoin-"), "Firstmate 3000.app");
+      for (const [app, stamp] of [
+        [before, "enrolled version"],
+        [fetched, "replacement version"],
+      ] as const) {
+        mkdirSync(join(app, "Contents", "MacOS"), { recursive: true });
+        writeFileSync(join(app, bin), `#!/bin/sh\n# ${stamp}\n`, { mode: 0o755 });
+      }
+      writeInstalled(dataDir, { service: null, app: before });
+      const policy = new AbortController();
+      const resumed: string[] = [];
+      await at.move();
+      const answer = await joinHome({
+        text: await at.link(),
+        dataDir,
+        io: person().io,
+        device: { name: "MacBook Pro", user: BUILDER },
+        timeoutMs: 2_000,
+        dial: { signal: policy.signal },
+        fetched: { app: fetched },
+        pauseBackground: async () => async () => {
+          resumed.push(readFileSync(join(before, bin), "utf8"));
+        },
+        background: async ({ launcher }) => {
+          expect(readFileSync(launcher?.executable ?? "", "utf8")).toContain("replacement version");
+          policy.abort();
+          throw restored ? policy.signal.reason : new BackgroundRestoreError("work.service");
+        },
+      });
+      const original = "#!/bin/sh\n# enrolled version\n";
+      expect(answer).toMatchObject({ ok: false, reason: "remote-access-disabled" });
+      expect(readFileSync(join(before, bin), "utf8")).toBe(original);
+      expect(resumed).toEqual(restored ? [original] : []);
+      expect(new JoinedHome(dataDir).read()?.grant.deviceId).toBe(grant.deviceId);
+    },
+  );
 
   it("does what a removal would have done when the home removed it while it was out of reach, then joins it anew", async () => {
     const at = await home();

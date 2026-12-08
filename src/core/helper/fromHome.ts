@@ -8,6 +8,7 @@ import type { ExpectedHome } from "@shared/sshConnection";
 import { JoinedHome } from "../devices/joinedHome";
 import {
   type BackgroundContext,
+  BackgroundRestoreError,
   linuxReadiness,
   pauseInBackground,
   readInstalled,
@@ -159,6 +160,7 @@ export async function updateFromHome(
   }
   const launcher = fetchedLauncher(kept);
   keepWhereItRuns(context);
+  let restored = true;
   const state =
     background && launcher
       ? await startInBackground(background, {
@@ -167,7 +169,10 @@ export async function updateFromHome(
           app: kept,
           ...(readiness ? { readiness } : {}),
           ...(signal ? { signal } : {}),
-        }).catch(() => (signal?.aborted ? null : ("failed" as const)))
+        }).catch((error: unknown) => {
+          restored = !(error instanceof BackgroundRestoreError);
+          return signal?.aborted ? null : ("failed" as const);
+        })
       : signal?.aborted
         ? null
         : "none";
@@ -175,7 +180,8 @@ export async function updateFromHome(
     if (watch && !disarmTrial(dataDir)) return restricted();
     rmSync(kept, { recursive: true, force: true });
     putBack(aside, previous);
-    if (before.service && background) await resumeInBackground(background, before.service);
+    if (restored && before.service && background)
+      await resumeInBackground(background, before.service);
     return restricted();
   }
   // A copy under another name - the app on the other side of the Infinitary
@@ -241,6 +247,7 @@ export async function restartInstalled(
   if (!release) return { firstmate: "refused", reason: "busy" };
   release();
   keepWhereItRuns(context);
+  let restored = true;
   const state = background
     ? await startInBackground(background, {
         launcher,
@@ -248,10 +255,14 @@ export async function restartInstalled(
         app: null,
         ...(readiness ? { readiness } : {}),
         ...(signal ? { signal } : {}),
-      }).catch(() => (signal?.aborted ? null : ("failed" as const)))
+      }).catch((error: unknown) => {
+        restored = !(error instanceof BackgroundRestoreError);
+        return signal?.aborted ? null : ("failed" as const);
+      })
     : "none";
   if (state === null) {
-    if (before.service && background) await resumeInBackground(background, before.service);
+    if (restored && before.service && background)
+      await resumeInBackground(background, before.service);
     return restricted();
   }
   return { firstmate: "updated", background: state };

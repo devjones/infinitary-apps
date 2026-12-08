@@ -177,8 +177,12 @@ export class IncomingHomeMove {
 
   constructor(private readonly options: IncomingHomeMoveOptions) {}
 
-  async stop(): Promise<void> {
+  stopAccepting(): void {
     this.lifetime.abort();
+  }
+
+  async stop(): Promise<void> {
+    this.stopAccepting();
     while (this.mutations.size) await Promise.allSettled([...this.mutations]);
   }
 

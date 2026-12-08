@@ -936,7 +936,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     orgTelemetry?.stop();
     clearInterval(alive);
     resources.dispose();
-    const movesSettled = homeMove.stop();
+    homeMove.stopAccepting();
     const takeoverSettled = takeOver?.dispose().catch((error: unknown) => {
       // i18n-exempt: a fault in the work helper's diagnostic log
       log(`could not settle the takeover: ${String(error)}`);
@@ -970,7 +970,8 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
       }),
     ]).finally(() => clearTimeout(limit));
     ending = letGo
-      .then(() => Promise.all([movesSettled, takeoverSettled]))
+      .then(() => takeoverSettled)
+      .then(() => homeMove.stop())
       .then(async () => {
         if (how !== "removed" || !options.cleanUp) return;
         try {

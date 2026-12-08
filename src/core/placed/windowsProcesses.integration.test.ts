@@ -17,6 +17,7 @@ import { hostEnv } from "../hostEnv";
 import { JobManager } from "../jobs/jobManager";
 import { windowsBash } from "../pi/windowsBash";
 import { forkChildProcess } from "../sql/forkChildProcess";
+import { runGitProcess } from "../workspace/gitProcess";
 import { endHolder, findFolderHolders } from "./folderHolders";
 import { JOURNAL_FILE, LoadLine } from "./loadLine";
 import { loopbackCaller } from "./loopbackCaller";
@@ -302,6 +303,41 @@ describe.skipIf(!windows)("the Windows reading of programs", () => {
       expect(jobs.end(leader, started)).toBe(false);
     } finally {
       if (alive(grandchild)) process.kill(grandchild);
+    }
+  });
+
+  // Managed remote-off must stop a Git transport even when Git itself has already exited.
+  it("waits for a clone transport to end when cancellation arrives after its leader exits", async () => {
+    const server = await listen();
+    const policy = new AbortController();
+    const transport = `const s = require('node:net').connect(${server.port}, '127.0.0.1', () => s.write(JSON.stringify([process.pid, Number(process.argv[1])]) + '\\n'));`;
+    const leader = `const child = require('node:child_process').spawn(process.execPath, ['-e', ${JSON.stringify(transport)}, String(process.pid)], { stdio: ['ignore', 'inherit', 'inherit'], windowsHide: true }); child.on('spawn', () => process.exit(0));`;
+    const pending = runGitProcess(process.execPath, ["-e", leader], {
+      env: hostEnv(),
+      maxBuffer: 4096,
+      signal: policy.signal,
+    });
+    void pending.catch(() => {});
+    const socket = await server.next();
+    let transportPid: number | undefined;
+    try {
+      const line = await new Promise<string>((resolve) => {
+        let text = "";
+        socket.on("data", (chunk) => {
+          text += chunk.toString();
+          if (text.includes("\n")) resolve(text);
+        });
+      });
+      const [pid, leaderPid] = JSON.parse(line) as [number, number];
+      transportPid = pid;
+      await expect.poll(() => alive(leaderPid)).toBe(false);
+      expect(alive(pid)).toBe(true);
+      policy.abort();
+      await expect(pending).rejects.toMatchObject({ name: "AbortError" });
+      expect(alive(pid)).toBe(false);
+    } finally {
+      policy.abort();
+      if (transportPid !== undefined && alive(transportPid)) process.kill(transportPid);
     }
   });
 

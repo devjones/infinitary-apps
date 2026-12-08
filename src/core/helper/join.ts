@@ -1,4 +1,4 @@
-import { constants, cpSync, existsSync, mkdirSync, renameSync, rmSync } from "node:fs";
+import { constants, cpSync, existsSync, mkdirSync, mkdtempSync, renameSync, rmSync } from "node:fs";
 import type { NetworkInterfaceInfo } from "node:os";
 import { basename, join } from "node:path";
 import type { DeviceUser, FoundTools } from "@shared/connection";
@@ -24,7 +24,7 @@ import {
 } from "../devices/dial";
 import { HomeLink } from "../devices/homeLink";
 import { type Joined, JoinedHome } from "../devices/joinedHome";
-import { readInstalled } from "./background";
+import { BackgroundRestoreError, readInstalled } from "./background";
 import type { CleanUpResult } from "./cleanUp";
 import { adoptWindowGrant } from "./fromWindow";
 import { homePlace } from "./homePlace";
@@ -295,10 +295,14 @@ async function findAgain(
     return outcome;
   }
   const { again } = outcome;
-  const kept = again ? keepFetchedAgain(options, dataDir) : outcome.kept;
-  const background = await inBackground(options, kept);
+  const copy = again ? stageFetchedAgain(options, dataDir) : { kept: outcome.kept };
+  let mayResume = false;
+  const background = await inBackground(options, copy.kept, (outcome) => {
+    copy.settle?.(outcome === "kept");
+    mayResume = outcome === "cancelled";
+  });
   if (options.dial?.signal?.aborted) {
-    await resume?.();
+    if (mayResume) await resume?.();
     return restricted(io);
   }
   const user = options.device.user.name;
@@ -610,30 +614,71 @@ async function deviceOf(options: JoinOptions): Promise<{
   return { name: options.device.name, user: options.device.user, ...(found ? { found } : {}) };
 }
 
-/**
- * Found again by a command that got Firstmate from the home: its copy is
- * kept in place of the one kept here, as an update keeps one. Answers the
- * copy the background starts: that one, or the one kept here before when it
- * could not be kept.
- */
-function keepFetchedAgain(options: JoinOptions, dataDir: string): string | null {
+/** Keep the old executable until the service manager commits the replacement. */
+function stageFetchedAgain(
+  options: JoinOptions,
+  dataDir: string,
+): {
+  kept: string | null;
+  settle?: (kept: boolean) => void;
+} {
   const before = readInstalled(dataDir).app;
-  if (!options.fetched) return before;
+  if (!options.fetched || options.dial?.signal?.aborted) return { kept: before };
+  const target = join(dataDir, "app", basename(options.fetched.app));
+  const stash =
+    before === target && existsSync(before) ? mkdtempSync(join(dataDir, ".rejoin-")) : undefined;
+  const previous = stash ? join(stash, basename(target)) : undefined;
+  const restore = () => {
+    if (previous && existsSync(previous)) {
+      rmSync(target, { recursive: true, force: true });
+      renameSync(previous, target);
+    }
+  };
   try {
-    const kept = keepApp(options.fetched.app, dataDir);
-    if (before && before !== kept) rmSync(before, { recursive: true, force: true });
-    return kept;
+    const kept = keepApp(options.fetched.app, dataDir, previous ? { previous } : {});
+    return {
+      kept,
+      settle: (committed) => {
+        if (committed) {
+          if (before && before !== kept) rmSync(before, { recursive: true, force: true });
+        } else if (previous) restore();
+        else if (kept !== before) rmSync(kept, { recursive: true, force: true });
+        if (stash) rmSync(stash, { recursive: true, force: true });
+      },
+    };
   } catch {
-    return before;
+    restore();
+    if (stash) rmSync(stash, { recursive: true, force: true });
+    return { kept: before };
   }
 }
 
-/** Sets it up in the background from the copy kept here, or from this program; `none` with nothing to do it. */
-async function inBackground(options: JoinOptions, kept: string | null): Promise<InBackground> {
-  if (options.dial?.signal?.aborted || !options.background) return "none";
-  const result = await options
-    .background({ launcher: fetchedLauncher(kept), app: kept })
-    .catch((): InBackground => "failed");
+/** Sets up the kept copy without restoring a previous service whose manager refused. */
+async function inBackground(
+  options: JoinOptions,
+  kept: string | null,
+  settle?: (outcome: "kept" | "cancelled" | "restore-failed") => void,
+): Promise<InBackground> {
+  if (options.dial?.signal?.aborted) {
+    settle?.("cancelled");
+    return "none";
+  }
+  if (!options.background) {
+    settle?.("kept");
+    return "none";
+  }
+  let result: InBackground;
+  try {
+    result = await options.background({ launcher: fetchedLauncher(kept), app: kept });
+  } catch (error) {
+    if (options.dial?.signal?.aborted) {
+      settle?.(error instanceof BackgroundRestoreError ? "restore-failed" : "cancelled");
+      return "none";
+    }
+    result = "failed";
+  }
+  settle?.("kept");
+  if (options.dial?.signal?.aborted) return result;
   // The initial name-only welcome precedes setup. Report its outcome before a
   // command exits without a worker, without making the computer reachable.
   const joined = new JoinedHome(options.dataDir, () => {});

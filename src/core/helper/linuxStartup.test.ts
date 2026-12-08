@@ -6,6 +6,7 @@ import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { createKeyIdentity } from "../devices/identity";
 import {
   type BackgroundContext,
+  BackgroundRestoreError,
   backgroundState,
   readAutomaticStartup,
   readInstalled,
@@ -144,6 +145,40 @@ describe("Linux worker setup and reconnect classification", () => {
       ["--user", "daemon-reload"],
       ["--user", "start", service.label],
     ]);
+    expect(readInstalled(at.context.dataDir)).toEqual(before);
+  });
+
+  // Managed cancellation cannot claim the prior definition is restored if the manager refused it.
+  it("reports an unacknowledged restore and keeps the old unit on disk", async () => {
+    const at = setup({ runtime: "systemd", user: true });
+    if (!("systemctl" in at.context)) throw new Error("Expected systemd");
+    const launcher = { executable: "/opt/infinitary/infinitary", args: [] };
+    await startInBackground(at.context, { launcher, env: {}, app: null });
+    const before = readInstalled(at.context.dataDir);
+    const file = before.service?.file ?? "";
+    const old = readFileSync(file, "utf8");
+    const policy = new AbortController();
+    const original = at.context.systemctl;
+    await expect(
+      startInBackground(
+        {
+          ...at.context,
+          systemctl: async (args) => {
+            if (args[1] === "daemon-reload" && policy.signal.aborted)
+              return { ok: false, output: "Failed to reload the daemon" };
+            if (args[1] === "restart") policy.abort();
+            return original(args);
+          },
+        },
+        {
+          launcher: { ...launcher, executable: "/opt/infinitary-preview/infinitary" },
+          env: {},
+          app: null,
+          signal: policy.signal,
+        },
+      ),
+    ).rejects.toBeInstanceOf(BackgroundRestoreError);
+    expect(readFileSync(file, "utf8")).toBe(old);
     expect(readInstalled(at.context.dataDir)).toEqual(before);
   });
 

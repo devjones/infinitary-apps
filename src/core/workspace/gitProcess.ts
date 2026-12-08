@@ -1,6 +1,8 @@
 import { spawn } from "node:child_process";
 import { join } from "node:path";
+import { setTimeout as delay } from "node:timers/promises";
 import { hostEnv } from "../hostEnv";
+import { WindowsJobs } from "../placed/windowsProcesses";
 import { hostPlatform } from "../platform";
 
 /**
@@ -17,8 +19,8 @@ import { hostPlatform } from "../platform";
  * Stopping git alone left them running with no parent, holding the host's
  * connection until the host dropped it, two more for every stopped attempt
  * (INF-3158). A program that put itself in a session of its own, as git's
- * detached maintenance does, is not stopped. On Windows, stop the tree
- * with taskkill and wait for it before handing the folder back.
+ * detached maintenance does, is not stopped on Unix. On Windows the job
+ * keeps its members even after Git exits; cancellation waits for them.
  */
 export function runGitProcess(
   file: string,
@@ -40,6 +42,9 @@ export function runGitProcess(
       return;
     }
     const child = spawn(file, args, { env: options.env, detached: ownGroup });
+    const pid = child.pid;
+    const jobs = windows && pid !== undefined && (signal || timeoutMs) ? new WindowsJobs() : null;
+    const owned = pid !== undefined && jobs?.lead(pid) ? jobs : null;
     const output = { stdout: [] as Buffer[], stderr: [] as Buffer[] };
     const bytes = { stdout: 0, stderr: 0 };
     let failure: Error | undefined;
@@ -47,27 +52,20 @@ export function runGitProcess(
     let settled = false;
     let stoppingTree: Promise<void> | undefined;
     const stop = (why?: Error): void => {
-      if (killed || child.exitCode !== null || child.signalCode !== null) return;
+      if (killed || (!owned && (child.exitCode !== null || child.signalCode !== null))) return;
       killed = true;
       failure ??= why;
-      if (windows && child.pid !== undefined) {
-        const pid = child.pid;
-        stoppingTree = new Promise<void>((done) => {
-          const env = hostEnv();
-          const taskkill = spawn(
-            join(env.SystemRoot ?? "C:\\Windows", "System32", "taskkill.exe"),
-            ["/F", "/T", "/PID", String(pid)],
-            { env, stdio: "ignore", windowsHide: true },
-          );
-          taskkill.once("error", (error) => {
-            failure ??= error;
-          });
-          taskkill.once("close", (code) => {
-            if (code !== 0) child.kill();
+      if (owned && pid !== undefined) {
+        stoppingTree = drainWindowsJob(owned, pid);
+        return;
+      }
+      if (windows && pid !== undefined) {
+        // A job could not attach; let taskkill finish before closing the Git pipes.
+        stoppingTree = stopWindowsTree(pid).then((stopped) => {
+          if (stopped) {
             child.stdout.destroy();
             child.stderr.destroy();
-            done();
-          });
+          }
         });
         return;
       }
@@ -89,6 +87,7 @@ export function runGitProcess(
       settled = true;
       if (timer) clearTimeout(timer);
       signal?.removeEventListener("abort", onAbort);
+      if (owned && pid !== undefined) owned.release(pid);
       const stdout = Buffer.concat(output.stdout).toString("utf8");
       const stderr = Buffer.concat(output.stderr).toString("utf8");
       if (!failure && code === 0 && ended === null) {
@@ -120,12 +119,33 @@ export function runGitProcess(
       failure ??= caught;
       child.stdout.destroy();
       child.stderr.destroy();
-      settle(null, null);
+      if (stoppingTree) void stoppingTree.then(() => settle(null, null));
+      else settle(null, null);
     });
     child.once("close", (code, ended) => {
       if (stoppingTree) void stoppingTree.then(() => settle(code, ended));
       else settle(code, ended);
     });
+  });
+}
+
+async function drainWindowsJob(jobs: WindowsJobs, pid: number): Promise<void> {
+  while (jobs.exists(pid)) {
+    jobs.terminate(pid);
+    if (jobs.exists(pid)) await delay(25);
+  }
+}
+
+function stopWindowsTree(pid: number): Promise<boolean> {
+  const env = hostEnv();
+  return new Promise((resolve) => {
+    const kill = spawn(
+      join(env.SystemRoot ?? "C:\\Windows", "System32", "taskkill.exe"),
+      ["/F", "/T", "/PID", String(pid)],
+      { env, stdio: "ignore", windowsHide: true },
+    );
+    kill.once("error", () => resolve(false));
+    kill.once("close", (code) => resolve(code === 0));
   });
 }
 
