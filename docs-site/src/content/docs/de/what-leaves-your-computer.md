@@ -13,7 +13,7 @@ source:
   "#your-companys-usage-reporting":
     "66757e1c14178b2d"
   "#your-own-usage-reporting":
-    "713d7c8295a794cf"
+    "a66d91812b7b4e9d"
   "#update-checks":
     "dc02838934dd39d1"
   "#dictation":
@@ -84,6 +84,7 @@ Jeder Eintrag trägt außerdem die E-Mail-Adresse deiner Claude-Code-Anmeldung, 
 Deine Worte gehen nur mit, wenn du **Auch Prompts und Antworten senden** einschaltest: die Prompts deiner Crew, ihre Antworten und das, was sie ihren Werkzeugen gibt, wobei Schlüssel und Passwörter, die Infinitary erkennt, vorher verborgen werden.
 Die Berichtseinrichtung einer Firma bekommt deine Worte nie.
 Sie schickt alle zehn Minuten und noch einmal, wenn du die App beendest.
+Sie schickt über OTLP/HTTP oder, wenn du es unter **Protokoll** wählst, über OTLP/gRPC.
 Header, die das Werkzeug verlangt, etwa ein Token, bleiben in Geheimnisse und gehen nur an diese Adresse.
 Einstellungen → **Nutzung** nennt, wohin sie geht, und Entfernen beendet sie.
 

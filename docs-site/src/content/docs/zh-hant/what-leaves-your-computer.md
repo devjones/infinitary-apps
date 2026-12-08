@@ -13,7 +13,7 @@ source:
   "#your-companys-usage-reporting":
     "66757e1c14178b2d"
   "#your-own-usage-reporting":
-    "713d7c8295a794cf"
+    "a66d91812b7b4e9d"
   "#update-checks":
     "dc02838934dd39d1"
   "#dictation":
@@ -84,6 +84,7 @@ Claude 的工作以 Claude Code 自己會傳送到那裡的記錄傳送。
 只有開啟 **同時傳送提示和回覆** 後，你的話語才會一併傳送：船員收到的提示、它的回覆以及交給工具的內容，Infinitary 辨識出的金鑰和密碼會先被隱藏。
 公司的報告設定永遠不會收到你的話語。
 它每十分鐘傳送一次，結束時再傳送一次。
+它透過 OTLP/HTTP 傳送；在 **通訊協定** 中選擇 OTLP/gRPC 時則透過 OTLP/gRPC 傳送。
 工具要求的標頭（例如權杖）保存在密碼中，只傳送到該位址。
 設定 → **用量** 會說明它送往何處，移除即可停止。
 
