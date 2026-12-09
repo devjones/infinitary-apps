@@ -21,9 +21,9 @@ Only the project's own batch branches reach it, never an outside fork's.
 An outside contributor's pull request takes hosted Ubuntu before any variable, so no variable can send it to the project's own machines ("Outside contributors").
 The existing private project keeps its variables until it is archived, since GitHub bills its hosted minutes.
 The Windows installer's unsigned build runs on hosted `windows-2025` whenever `WINDOWS_RUNNER` is unset (`docs/windows.md`, "The checks"); leave it unset.
-The batch and the alpha run the Mac lanes (native tests, replay and package, six parallel journeys groups and five of six desktop journeys groups) on GitHub's `macos-15` Macs; the sixth desktop group, the journeys GitHub's Mac runs too close to a fixed line, runs on the project's own Mac (`docs/testing.md`, "Each Mac job's kind and size"), and crew requests keep the `native` kind there.
+The batch and the alpha run the Mac lanes (the Mac's unit tests, replay and package, seven parallel journeys groups and nine of ten desktop journeys groups) on GitHub's `macos-15` Macs; the tenth desktop group, the journeys GitHub's Mac runs too close to a fixed line, runs on the project's own Mac (`docs/testing.md`, "Each Mac job's kind and size"), and crew requests keep the `native` kind there.
 A journey request's Mac part (`journeys.yml`) runs on GitHub's `macos-15` too, unless it holds one of those journeys (`docs/testing.md`, "Journeys on the pull request").
-GitHub runs up to 50 of the organization's Mac jobs at once, so a batch's twelve hosted Mac jobs, crew requests and outside contributor Mac lanes run side by side, and the project's own Macs are left to phone checks and that one group.
+GitHub runs up to 50 of the organization's Mac jobs at once, so a batch's 18 hosted Mac jobs, crew requests and outside contributor Mac lanes run side by side, and the project's own Macs are left to phone checks and that one group.
 The other Mac jobs, the fresh Windows 11 check, signing and TestFlight keep their runner variables and stay on the project's own machines.
 Use neutral runner registration names that identify platform and queue, not people or machines.
 Keep routing labels intact, and verify an ordinary internal batch and release rehearsal select their existing lanes.

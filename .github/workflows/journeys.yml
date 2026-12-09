@@ -228,10 +228,10 @@ jobs:
       # lane's result as e2e-results-<lane>, and needs both; a run from
       # before it kept one e2e-results. INF-2987: since the mac job runs a
       # group of the parallel lanes too, a run keeps e2e-results-mac as well,
-      # and needs all three. On GitHub's Macs the parallel journeys are six
-      # groups, e2e-results-parallel-1 to -6, and the desktop journeys six,
-      # e2e-results-desktop-1 to -6; runs from before that kept five desktop
-      # groups or four parallel groups (INF-6330's plan).
+      # and needs all three. On GitHub's Macs the parallel journeys are seven
+      # groups, e2e-results-parallel-1 to -7, and the desktop journeys ten,
+      # e2e-results-desktop-1 to -10; runs from before that kept six of each,
+      # five desktop groups or four parallel groups (INF-6330's plan).
       # Run 45707263167: GitHub answered the plain list once with a server
       # error and an empty body, and the request ran no journey. github-script
       # asks again only when retries is set, waiting 1, 4 and 9 seconds after
@@ -243,7 +243,7 @@ jobs:
         with:
           retries: 3
           script: |
-            const TIMES = [['e2e-results-parallel-1', 'e2e-results-parallel-2', 'e2e-results-parallel-3', 'e2e-results-parallel-4', 'e2e-results-parallel-5', 'e2e-results-parallel-6', 'e2e-results-desktop-1', 'e2e-results-desktop-2', 'e2e-results-desktop-3', 'e2e-results-desktop-4', 'e2e-results-desktop-5', 'e2e-results-desktop-6', 'e2e-results-mac'], ['e2e-results-parallel-1', 'e2e-results-parallel-2', 'e2e-results-parallel-3', 'e2e-results-parallel-4', 'e2e-results-parallel-5', 'e2e-results-parallel-6', 'e2e-results-desktop-1', 'e2e-results-desktop-2', 'e2e-results-desktop-3', 'e2e-results-desktop-4', 'e2e-results-desktop-5', 'e2e-results-mac'], ['e2e-results-parallel-1', 'e2e-results-parallel-2', 'e2e-results-parallel-3', 'e2e-results-parallel-4', 'e2e-results-parallel-5', 'e2e-results-parallel-6', 'e2e-results-desktop-1', 'e2e-results-desktop-2', 'e2e-results-mac'], ['e2e-results-parallel-1', 'e2e-results-parallel-2', 'e2e-results-parallel-3', 'e2e-results-parallel-4', 'e2e-results-desktop-1', 'e2e-results-desktop-2', 'e2e-results-mac'], ['e2e-results-parallel', 'e2e-results-desktop-1', 'e2e-results-desktop-2', 'e2e-results-mac'], ['e2e-results-parallel', 'e2e-results-desktop', 'e2e-results-mac'], ['e2e-results-parallel', 'e2e-results-desktop'], ['e2e-results']];
+            const TIMES = [['e2e-results-parallel-1', 'e2e-results-parallel-2', 'e2e-results-parallel-3', 'e2e-results-parallel-4', 'e2e-results-parallel-5', 'e2e-results-parallel-6', 'e2e-results-parallel-7', 'e2e-results-desktop-1', 'e2e-results-desktop-2', 'e2e-results-desktop-3', 'e2e-results-desktop-4', 'e2e-results-desktop-5', 'e2e-results-desktop-6', 'e2e-results-desktop-7', 'e2e-results-desktop-8', 'e2e-results-desktop-9', 'e2e-results-desktop-10', 'e2e-results-mac'], ['e2e-results-parallel-1', 'e2e-results-parallel-2', 'e2e-results-parallel-3', 'e2e-results-parallel-4', 'e2e-results-parallel-5', 'e2e-results-parallel-6', 'e2e-results-desktop-1', 'e2e-results-desktop-2', 'e2e-results-desktop-3', 'e2e-results-desktop-4', 'e2e-results-desktop-5', 'e2e-results-desktop-6', 'e2e-results-mac'], ['e2e-results-parallel-1', 'e2e-results-parallel-2', 'e2e-results-parallel-3', 'e2e-results-parallel-4', 'e2e-results-parallel-5', 'e2e-results-parallel-6', 'e2e-results-desktop-1', 'e2e-results-desktop-2', 'e2e-results-desktop-3', 'e2e-results-desktop-4', 'e2e-results-desktop-5', 'e2e-results-mac'], ['e2e-results-parallel-1', 'e2e-results-parallel-2', 'e2e-results-parallel-3', 'e2e-results-parallel-4', 'e2e-results-parallel-5', 'e2e-results-parallel-6', 'e2e-results-desktop-1', 'e2e-results-desktop-2', 'e2e-results-mac'], ['e2e-results-parallel-1', 'e2e-results-parallel-2', 'e2e-results-parallel-3', 'e2e-results-parallel-4', 'e2e-results-desktop-1', 'e2e-results-desktop-2', 'e2e-results-mac'], ['e2e-results-parallel', 'e2e-results-desktop-1', 'e2e-results-desktop-2', 'e2e-results-mac'], ['e2e-results-parallel', 'e2e-results-desktop', 'e2e-results-mac'], ['e2e-results-parallel', 'e2e-results-desktop'], ['e2e-results']];
             const pages = github.paginate.iterator(github.rest.actions.listWorkflowRuns, {
               ...context.repo, workflow_id: 'verify.yml', exclude_pull_requests: true, per_page: 100
             });
@@ -468,7 +468,7 @@ jobs:
     # GitHub's Mac, as the swept batch's Mac lanes, unless the part holds a
     # journey that runs too close to a fixed line there (PROJECT_MAC_JOURNEYS,
     # tests/e2e/lanes.ts): that part takes the journeys kind's queue, as the
-    # batch's sixth desktop group takes the project's Mac. A request's own
+    # batch's last desktop group takes the project's Mac. A request's own
     # mac_runner comes first (docs/testing.md, "Journeys on request").
     runs-on: ${{ inputs.hosted && 'macos-15' || inputs.mac_runner || needs.choose-journeys.outputs.project-mac == 'true' && (fromJSON(vars.MAC_QUEUES || '{}').journeys || vars.MAC_RUNNER) || 'macos-15' }}
     # Every crewmate works under "Application Support", and so does this job

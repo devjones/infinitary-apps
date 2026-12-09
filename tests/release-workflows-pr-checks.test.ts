@@ -855,8 +855,9 @@ describe("local packaging identity (electron-builder.dev.yml)", () => {
         "Manual request · Unit tests (Linux; group 1/3)",
         "Manual request · Unit tests (Linux; group 2/3)",
         "Manual request · Unit tests (Linux; group 3/3)",
-        "Manual request · Integration tests (Linux; group 1/2)",
-        "Manual request · Integration tests (Linux; group 2/2)",
+        "Manual request · Integration tests (Linux; group 1/3)",
+        "Manual request · Integration tests (Linux; group 2/3)",
+        "Manual request · Integration tests (Linux; group 3/3)",
         "Manual request · Environment checks (Linux; group 1/2)",
         "Manual request · Environment checks (Linux; group 2/2)",
         "Manual request · Browser tests (Linux)",
@@ -1060,9 +1061,10 @@ describe("public CI admission", () => {
     // The batch's Mac lanes reached GitHub's Mac, its Linux test groups and
     // journeys hosted Ubuntu, and the Windows build GitHub's Windows; the
     // PC's fresh Windows 11 check and the signed installer checks took none.
-    // On GitHub's Macs the parallel journeys are four jobs.
+    // On GitHub's Macs the native work is two jobs and the parallel journeys several.
     for (const lane of [
       "mac",
+      "mac-unit",
       "parallel-1",
       "parallel-2",
       "parallel-3",
@@ -1076,7 +1078,7 @@ describe("public CI admission", () => {
       reached.some((line) => /verify\.yml:linux-tests Unit tests .* ubuntu-24\.04$/.test(line)),
     ).toBe(true);
     expect(reached).toContain(
-      ".github/workflows/source-journeys.yml:source-desktop desktop 6 6 ubuntu-24.04",
+      ".github/workflows/source-journeys.yml:source-desktop desktop 10 10 ubuntu-24.04",
     );
     // The edited journeys' rounds reached hosted Ubuntu and GitHub's Mac, and
     // the request-replacing job, which only a request needs, took none.

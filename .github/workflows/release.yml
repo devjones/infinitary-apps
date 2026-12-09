@@ -766,7 +766,7 @@ jobs:
       hosted: true
       profile: ${{ needs.resolve.outputs.channel }}
       # The Mac lanes, a dry run's too, run in the groups a merge batch's do:
-      # on GitHub's Macs, and the sixth desktop group on the project's, in the
+      # on GitHub's Macs, and the last desktop group on the project's, in the
       # release_split queue for a publishing run (docs/testing.md, "Each Mac
       # job's kind and size").
       mac_runner: &cut-mac macos-15
@@ -805,6 +805,7 @@ jobs:
             scripts/batch-mac-retry.mjs
             scripts/batch-pull.mjs
             scripts/batch-stop.mjs
+            scripts/check-lanes.mjs
             scripts/unplaced-jobs.mjs
           sparse-checkout-cone-mode: false
       - name: Wait until GitHub takes the job's token
@@ -1781,23 +1782,30 @@ jobs:
         job:
           - verify-lane-linux-checks
           - verify-lane-mac
+          - verify-lane-mac-unit
           - verify-lane-parallel-1
           - verify-lane-parallel-2
           - verify-lane-parallel-3
           - verify-lane-parallel-4
           - verify-lane-parallel-5
           - verify-lane-parallel-6
+          - verify-lane-parallel-7
           - verify-lane-desktop-1
           - verify-lane-desktop-2
           - verify-lane-desktop-3
           - verify-lane-desktop-4
           - verify-lane-desktop-5
           - verify-lane-desktop-6
+          - verify-lane-desktop-7
+          - verify-lane-desktop-8
+          - verify-lane-desktop-9
+          - verify-lane-desktop-10
           - verify-tests-Unit tests-1
           - verify-tests-Unit tests-2
           - verify-tests-Unit tests-3
           - verify-tests-Integration tests-1
           - verify-tests-Integration tests-2
+          - verify-tests-Integration tests-3
           - verify-tests-Environment checks-1
           - verify-tests-Environment checks-2
           - verify-tests-Browser tests-1
@@ -1813,6 +1821,10 @@ jobs:
           - journeys-full-source-desktop-4
           - journeys-full-source-desktop-5
           - journeys-full-source-desktop-6
+          - journeys-full-source-desktop-7
+          - journeys-full-source-desktop-8
+          - journeys-full-source-desktop-9
+          - journeys-full-source-desktop-10
           - sign
           - linux-packages-build
           - linux-packages-build-arm64
@@ -1836,6 +1848,7 @@ jobs:
           - linux-packages-check-arm64-nix-ubuntu-24.04-arm
           - windows-build
           - windows-check
+          - windows-check-card-overlay-windows
           - mac-installer-build
           - zip
           - mac-update

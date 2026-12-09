@@ -22,8 +22,15 @@ const releaseNeeds = {
   ...Object.fromEntries(
     ["notes", "verify", "linux", "phone", "release", "update"].map((id) => [id, pass]),
   ),
-  // windows.yml's build, which lists the one round its check runs.
-  build: { ...pass, outputs: { rounds: "[1]" } },
+  // windows.yml's build, which lists the one round its check runs and its two journeys.
+  build: {
+    ...pass,
+    outputs: {
+      rounds: "[1]",
+      round_count: "1",
+      checks: '["card-overlay-windows","installed-windows"]',
+    },
+  },
 };
 // A main check that waited for the alpha cut from main run 204, as run
 // 42232009514 did, so the wait's own jobs are named too (alpha-wait.yml).
@@ -227,7 +234,16 @@ const SCENARIOS: { file: string; trigger: string; scenario: Scenario }[] = [
     trigger: "Manual request",
     scenario: {
       github: { event_name: "workflow_dispatch" },
-      needs: { build: { result: "success", outputs: { rounds } } },
+      needs: {
+        build: {
+          result: "success",
+          outputs: {
+            rounds,
+            round_count: String(JSON.parse(rounds).length),
+            checks: '["card-overlay-windows","installed-windows"]',
+          },
+        },
+      },
     },
   })),
   // The Android check on request: its build job, its chooser and two dealt emulator jobs.
@@ -803,22 +819,25 @@ describe("CI job names (INF-2410 scheme A, trigger first)", () => {
         "Main push · Desktop checks / Main push · Unit tests (Linux; group 1/3)",
         "Main push · Desktop checks / Main push · Unit tests (Linux; group 2/3)",
         "Main push · Desktop checks / Main push · Unit tests (Linux; group 3/3)",
-        "Main push · Desktop checks / Main push · Integration tests (Linux; group 1/2)",
-        "Main push · Desktop checks / Main push · Integration tests (Linux; group 2/2)",
+        "Main push · Desktop checks / Main push · Integration tests (Linux; group 1/3)",
+        "Main push · Desktop checks / Main push · Integration tests (Linux; group 2/3)",
+        "Main push · Desktop checks / Main push · Integration tests (Linux; group 3/3)",
         "Main push · Desktop checks / Main push · Environment checks (Linux; group 1/2)",
         "Main push · Desktop checks / Main push · Environment checks (Linux; group 2/2)",
         "Main push · Desktop checks / Main push · Browser tests (Linux)",
         // On GitHub's Macs, which a project with no Mac queues of its own
-        // reaches, the parallel journeys are six groups beside the native job
-        // and the desktop journeys six.
-        "Main push · Desktop checks / Main push · Native tests, replay and package (Mac)",
-        ...[1, 2, 3, 4, 5, 6].map(
+        // reaches, the parallel journeys are seven groups beside the replay
+        // and package job and the Mac's unit tests job, and the desktop
+        // journeys ten (INF-10880).
+        "Main push · Desktop checks / Main push · Replay and package (Mac)",
+        "Main push · Desktop checks / Main push · Unit tests (Mac)",
+        ...[1, 2, 3, 4, 5, 6, 7].map(
           (group) =>
-            `Main push · Desktop checks / Main push · Parallel journeys (Mac; group ${group}/6)`,
+            `Main push · Desktop checks / Main push · Parallel journeys (Mac; group ${group}/7)`,
         ),
-        ...[1, 2, 3, 4, 5, 6].map(
+        ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(
           (group) =>
-            `Main push · Desktop checks / Main push · Desktop journeys (Mac; group ${group}/6)`,
+            `Main push · Desktop checks / Main push · Desktop journeys (Mac; group ${group}/10)`,
         ),
       ]),
     );
@@ -847,13 +866,14 @@ describe("CI job names (INF-2410 scheme A, trigger first)", () => {
       runId: 1,
       journeys: false,
     });
-    // A missing Mac lane is still an incomplete check, and so is any one of its thirteen jobs.
+    // A missing Mac lane is still an incomplete check, and so is any one of its
+    // nineteen jobs: two native, seven parallel and ten desktop groups.
     const short = jobs.filter((job) => !job.name.includes("(Mac"));
     expect(() => verifyMainEvidence(run, short, "infinitary-labs/infinitary-apps", source)).toThrow(
       "every full-check owner",
     );
     const macJobs = jobs.filter((job) => job.name.includes("(Mac"));
-    expect(macJobs).toHaveLength(13);
+    expect(macJobs).toHaveLength(19);
     for (const missing of macJobs)
       expect(
         () =>
@@ -870,7 +890,7 @@ describe("CI job names (INF-2410 scheme A, trigger first)", () => {
     const linux = names.filter((name) =>
       /^Main push · Desktop checks \/ .* \(Linux(; group \d+\/\d+)?\)$/.test(name),
     );
-    expect(linux).toHaveLength(9);
+    expect(linux).toHaveLength(10);
     for (const name of linux) {
       const without = jobs.filter((job) => job.name !== name);
       expect(
