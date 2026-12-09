@@ -299,19 +299,19 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
       side_effect: Type.Optional(
         Type.Boolean({
           description:
-            "True when its only job is an outside action that waits on work, such as closing a work item: each blocked_by, added later too, holds until merged, never at approval, and its brief says how each closed. A wait on an answer moves to the work whose basis names it. When every wait closes with nothing merged it stays unstarted and you hear once: link the work that ships it, drop it, or start_now on the captain's word, which its goal may already record; ask only when it does not.",
+            "True when its only job is an outside action that waits on work, such as closing a work item. Its waits: the outside-actions guide.",
         }),
       ),
       moment: Type.Optional(
         stringEnum(["tag", "merge"], {
           description:
-            "A side_effect task's moment, from how the project ships: tag keeps it unstarted until one of the project's tags, matching moment_tag when given, holds each merge its blocked_by shipped, a parent's merged parts included; merge, the default, starts it once each closed done.",
+            "A side_effect task's moment, tag or merge (the default). Their rules: the outside-actions guide.",
         }),
       ),
       moment_tag: Type.Optional(
         Type.String({
           description:
-            "With moment tag: a regular expression the tag's name must match, such as ^v[0-9] for one kind of tag; never a predicted tag name. Refused when it does not compile.",
+            "With moment tag: a regular expression the tag's name must match, such as ^v[0-9]; never a predicted tag name. Refused when it does not compile.",
         }),
       ),
       unsafe_data_reader: Type.Optional(
@@ -515,7 +515,7 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
       decision_cards: Type.Optional(
         stringEnum(["ask", "recommend", "choose", "project"], {
           description:
-            "The captain's Decision cards for this task alone: ask waits for them; recommend waits with its crewmate's recommended answers already picked; choose takes its crewmate's default action and recommended answers at once and shows a note; project follows the project's",
+            "The captain's Decision cards for this task alone: ask waits for them; recommend waits with its crewmate's recommended answers picked; choose takes its crewmate's default action and recommended answers at once and shows a note; project follows the project's",
         }),
       ),
       rigor: Type.Optional(
@@ -571,7 +571,7 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
           },
           {
             description:
-              "On an approved plan's key: files every part and step its card declared, with each link, in one write, and answers each key and when it starts; a second call files nothing new. changes is your reading of words sent with the approval, each {id of a declared part (the plan's plan_parts in a tasks key read) or step, drop?: true, include?: true for a part or step whose when the answers missed, title?, goal?, repo?, kind?: what it delivers, as the card's kinds, needs?: replaces its needs, waits_for?: replaces its outside event, null for none}, omitted when they change nothing; careful names part ids for Careful only when the captain's words differ from the card's careful answer.",
+              "On an approved plan's key: files every part and step its card declared, with each link, in one write, and answers each key and when it starts; a second call files nothing new. changes: your reading of words sent with the approval, shaped as the start-plan guide says.",
           },
         ),
       ),
@@ -616,13 +616,13 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
           description: "Captain's words: raise the put-off card now.",
         }),
       ),
-      // The description spells the object's fields and the run below refuses
+      // The delivery guide spells the object's fields and the run below refuses
       // a missing one by name, so the served schema stays open.
       hold: Type.Optional(
         Type.Unsafe<HoldParam | null>({
           anyOf: [{ type: "object", additionalProperties: true }, { type: "null" }],
           description:
-            "Hold started idle work for time, an outside event or an app update no message can speed. A wait on another task's end, or on the captain's go for it, is a link_tasks blocks from that task alone, never a hold beside it; file that task first if needed, captain_stop true when it waits on their word. until: ISO deadline; reason: one-line wait; on_event?: {integration, event, filter?} as in Automation; on_update?: {version?} waits for that Infinitary update or a newer one on its computer. Only unanswered captain replies remind; one notice at the deadline. Any turn, on_event or on_update ends it sooner, telling the task what arrived. null lifts it, or an unstarted part's wait for its outside event; on such a part, on_event watches for the event again, reason becomes what it waits for, and its until goes unused. Hold keeps work started; park for backlog.",
+            "Hold started idle work for time, an outside event or an app update no message can speed. Fields, wake rules and when a wait is a link instead: the delivery guide. null lifts it.",
         }),
       ),
       take_back_yes: Type.Optional(
@@ -977,7 +977,6 @@ export const TASKS_QUERY_TOOL_NAME = "tasks";
  */
 export const TASKS_QUERY_TOOL_DESCRIPTION = [
   "Beyond context: a list row is key, status, title, waiting line and closing reason; a key read gives the rest.",
-  "Filters: project/status/key/id/title/goal/parent/side_effect.",
   "Key reads: reports with their whole asks, cards, choices, brief, checks/reviews, sessions, earlier attempt. Timeline and exact sources only with field: timeline.",
   "Resolution is facts; HANDOFF governs authorization.",
   "A key read is an overview: long fields are named with their length, one field read away; card_words is the newest card's words, card its markup.",

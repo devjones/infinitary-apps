@@ -33,7 +33,7 @@ const ASK_ID = Type.Optional(Type.String());
 const ANSWER_ASK_IDS = Type.Optional(
   Type.Union([Type.String(), Type.Array(Type.String(), { minItems: 1 })], {
     description:
-      "The open_asks id this card or line answers, or a list of every one it answers, such as a question and its correction.",
+      "Every open_asks id this card or line answers, such as a question and its correction.",
   }),
 );
 
@@ -49,7 +49,7 @@ const ANSWERING_TOOL = "emit_card";
 const WORK_ASK_IDS = Type.Optional(
   Type.Union([Type.String(), Type.Array(Type.String(), { minItems: 1 })], {
     description:
-      "The open_asks id this work answers, or a list of every one it answers, such as a question and its correction. The work carries every named message's pictures.",
+      "Every open_asks id this work answers, such as a question and its correction; the work carries their pictures.",
   }),
 );
 
