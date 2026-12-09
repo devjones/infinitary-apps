@@ -166,6 +166,52 @@ describe("SettingsStore preferences", () => {
     expect(new SettingsStore(db).getAppearance().sideBySideViews).toBeUndefined();
   });
 
+  // #430's approved plan: Size gains 90% and 80%, kept in a row of their own
+  // while the appearance row keeps 100, because an older build reads that row
+  // strictly and would reset the whole look on a size it does not know.
+  // Bounded check: every saved size (or none) followed by every size chosen.
+  it("reads back every size it saved, and leaves the appearance row a size an older build knows", () => {
+    const OLDER_BUILD_SIZES = [100, 110, 125, 150];
+    const CHOSEN = [80, 90, 100, 110, 125, 150] as const;
+    for (const before of [undefined, ...CHOSEN]) {
+      for (const size of CHOSEN) {
+        const db = openInMemoryDatabase();
+        const settings = new SettingsStore(db);
+        const row = (key: string) => {
+          const read = db.prepare("SELECT value FROM settings WHERE key = ?").get(key) as
+            | { value: string }
+            | undefined;
+          return read && JSON.parse(read.value);
+        };
+        if (before !== undefined) settings.setAppearance({ theme: "dark", size: before });
+        settings.setAppearance({ theme: "light", size });
+        const where = `${before ?? "none"} then ${size}`;
+        expect(new SettingsStore(db).getAppearance().size, where).toBe(size);
+        expect(OLDER_BUILD_SIZES, where).toContain(row("appearance").size);
+        expect(row("smaller-size"), where).toBe(size < 100 ? size : undefined);
+        // A later write without a size, such as a theme switch, keeps it.
+        settings.setAppearance({ theme: "dark" });
+        expect(new SettingsStore(db).getAppearance().size, `${where}, theme switched`).toBe(size);
+      }
+    }
+  });
+
+  it("lets a size an older build chose since win over a kept size below 100", () => {
+    const db = openInMemoryDatabase();
+    const settings = new SettingsStore(db);
+    const write = (value: unknown) =>
+      db
+        .prepare("UPDATE settings SET value = ? WHERE key = 'appearance'")
+        .run(JSON.stringify(value));
+    settings.setAppearance({ theme: "dark", size: 90 });
+    // An older build switched the theme: the row still holds 100, so 90 stays.
+    write({ theme: "light", size: 100 });
+    expect(new SettingsStore(db).getAppearance()).toMatchObject({ theme: "light", size: 90 });
+    // An older build chose 125.
+    write({ theme: "light", size: 125 });
+    expect(new SettingsStore(db).getAppearance().size).toBe(125);
+  });
+
   // INF-8704's plan: "the app reopens in List" once List is chosen; a saved
   // look without the choice reads as the stack, and the choice lives in its
   // own row, which an older build's stricter look never meets.

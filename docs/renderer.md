@@ -443,9 +443,9 @@ The keyboard side is `docs/keyboard.md` ("Cards and frames").
 
 ## Whole-window size (FI3-489)
 
-Settings → Appearance offers Size at 100, 110, 125 and 150%.
+Settings → Appearance offers Size at 80, 90, 100, 110, 125 and 150%.
 It zooms the whole window, including frames, drawings and spacing, rather than multiplying type tokens.
-The core's appearance row owns it; missing on older records means 100%.
+The core's appearance row owns it, and a size below 100% lives in a row of its own while that row keeps 100% (`docs/saved-data-compatibility.md`, "Sizes below 100%"); missing on older records means 100%.
 Cmd+/Cmd− (Ctrl on other platforms) and the View menu move through the same choices, bounded at either end; Cmd0 / Actual Size returns to 100%.
 Every way of choosing it - the picker, those keys, the View menu, command search and the first mate - is the `window-size` catalog action (`src/shared/actions.ts`) on `inf:settings:appearance:set`, so it leaves an operation and a feed line naming who made it: one for each change the first mate makes, and one for a run of the captain's steps, from the size it started at to the size it settled at (`docs/orchestrator-contract.md`, "Settled runs").
 The keys, the menu and command search share one queue of steps (`Shell.size`, `sizeCommands` in `main/windowSize.ts`) and send each through the window's one door, `Shell.dispatch`, as the picker's choice goes: this Mac's core as the captain, or this Mac's own look while it controls another (`docs/view.md`).

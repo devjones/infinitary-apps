@@ -144,7 +144,7 @@ New acts run Settings' own buttons when asked: `update-channel`, `update-check`,
 Every changing request, the window's own included, is a line or an excuse with a ground from a closed set, and every field of a claimed request is claimed or excused.
 A window's own setting (its look, layout, update and key reminder, `window: true` in `app_state`) is changed at the window `app_change`'s `computer` names, a Mac that controls this one, or this computer's when it is omitted (docs/view.md, "What the first mate asks of a window").
 
-`window-size` (FI3-524, `asked`) claims the appearance row's size: 100, 110, 125 or 150 percent.
+`window-size` (FI3-524, `asked`) claims the appearance's size: 80, 90, 100, 110, 125 or 150 percent.
 The Size picker, the size keys, the View menu and command search make the same change as the captain, so a run of them leaves one attributed feed line and operation, and the first mate makes it when asked.
 
 `own-theme` (`asked`) saves, changes and removes the person's own color themes, as `ambient-own-style` does for ambient styles (docs/themes.md, "Your own themes").
