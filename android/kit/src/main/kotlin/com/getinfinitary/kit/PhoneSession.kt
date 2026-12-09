@@ -115,7 +115,7 @@ class PhoneSession(
     /** A card another screen showed, which Home turns to. */
     val shownCard: StateFlow<String?> = _shownCard.asStateFlow()
     private val _taps = MutableSharedFlow<Unit>(extraBufferCapacity = 8)
-    /** The one soft tap, on the iPhone's moments: a choice or reply sent, and a return after the words said out of reach. */
+    /** The one soft tap, on the iPhone's moments: a footer choice or reply the computer accepted, and a return after the words said out of reach. */
     val taps: SharedFlow<Unit> = _taps.asSharedFlow()
 
     /** Each open card's unsent answers, words and notes, shared through a computer that keeps drafts. */
@@ -708,14 +708,15 @@ class PhoneSession(
     /**
      * A change shown at the tap: `kind` is drawn over the computer's snapshot at once and kept until the computer's own
      * snapshot holds it; a refusal takes it back and says why, and `restore` puts back what the tap cleared.
+     * `taps` plays the soft tap once the computer accepted it, as the iPhone does for a footer choice or a reply.
      */
-    suspend fun change(kind: PhoneIntent.Kind, channel: PhoneCardRequest, args: List<JsonElement>, restore: (() -> Unit)? = null): JsonElement {
+    suspend fun change(kind: PhoneIntent.Kind, channel: PhoneCardRequest, args: List<JsonElement>, restore: (() -> Unit)? = null, taps: Boolean = false): JsonElement {
         val id = ledger.add(kind, wall())
-        if (kind is PhoneIntent.Kind.Choose || kind is PhoneIntent.Kind.Reply) _taps.tryEmit(Unit)
         refold()
         try {
             val value = invoke(channel.raw, changes = true, args)
             ledger.accept(id)
+            if (taps) _taps.tryEmit(Unit)
             refold()
             return value
         } catch (error: Throwable) {

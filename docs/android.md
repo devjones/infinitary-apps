@@ -73,7 +73,7 @@ Each card's body runs the generated card runtime in its own Android System WebVi
 A choice, a reply and Put aside are shown at the tap, as on the iPhone: the card leaves the row before the computer answers, and a refusal brings it back with the computer's words in the change notice.
 A change runs on the session's own scope, so a card that leaves at the tap still hears its outcome.
 Replies keep their drafts per card, threads show under the card, and changes are off with the session's words while the computer is out of reach or lets the phone only read.
-Home says Out of reach and Catching up as the iPhone does, and gives one soft haptic when the computer accepts a change or comes back after Out of reach.
+Home says Out of reach and Catching up as the iPhone does, and gives one soft haptic when the computer accepts a footer choice or a reply, or comes back after Out of reach; a choice made inside a card's body plays none.
 
 ### The crew scene
 

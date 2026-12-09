@@ -192,8 +192,11 @@ class PhoneSessionTest {
         assertEquals("c-chart", h.session.changeNotice.value?.place)
     }
 
-    /** The design skill's Android section: the soft tap plays on the iPhone's moments only, a sent choice or reply. */
-    @Test fun aSentChoiceTapsOnceAndASeenChangeTapsNone() = runTest {
+    /**
+     * The design skill's Android section: the soft tap plays on the iPhone's moments only, a footer choice or reply the
+     * computer accepted; a refused choice and a seen update play none.
+     */
+    @Test fun anAcceptedChoiceTapsOnceAndARefusedChoiceOrSeenChangeTapsNone() = runTest {
         val h = harness()
         val computer = h.computer()
         h.session.start()
@@ -204,8 +207,19 @@ class PhoneSessionTest {
         backgroundScope.launch { h.session.taps.collect { taps += 1 } }
         runCurrent()
 
-        fun answerLast() {
-            computer.frame("t" to "result", "id" to computer.invokes.last()["id"].whole, "ok" to true, "value" to null)
+        fun answerLast(ok: Boolean = true) {
+            val id = computer.invokes.last()["id"].whole
+            if (ok) computer.frame("t" to "result", "id" to id, "ok" to true, "value" to null)
+            else computer.frame("t" to "result", "id" to id, "ok" to false, "error" to mapOf("message" to "The card changed."))
+            runCurrent()
+        }
+        fun choose(taps: Boolean) {
+            backgroundScope.launch {
+                runCatching {
+                    h.session.change(PhoneIntent.Kind.Choose("c-chart", "life-chart-1", "offer-chart-1"), PhoneCardRequest.`act`,
+                        listOf(JsonPrimitive("c-chart"), JsonPrimitive("publish")), taps = taps)
+                }
+            }
             runCurrent()
         }
         backgroundScope.launch {
@@ -218,15 +232,14 @@ class PhoneSessionTest {
         answerLast()
         assertEquals("Showing an updated card plays no tap", 0, taps)
 
-        backgroundScope.launch {
-            runCatching {
-                h.session.change(PhoneIntent.Kind.Choose("c-chart", "life-chart-1", "offer-chart-1"), PhoneCardRequest.`act`,
-                    listOf(JsonPrimitive("c-chart"), JsonPrimitive("publish")))
-            }
-        }
-        runCurrent()
+        choose(taps = true)
+        assertEquals("No tap before the computer answers", 0, taps)
+        answerLast(ok = false)
+        assertEquals("A refused choice plays no tap", 0, taps)
+
+        choose(taps = true)
         answerLast()
-        assertEquals("A sent choice plays one tap", 1, taps)
+        assertEquals("An accepted choice plays one tap", 1, taps)
     }
 
     @Test fun aChangeWhileOutOfReachIsRefusedWithTheReachWords() = runTest {

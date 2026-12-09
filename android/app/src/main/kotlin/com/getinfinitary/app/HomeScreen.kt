@@ -305,7 +305,7 @@ private fun CardPage(session: PhoneSession, card: PhoneCard, shown: Boolean, kee
                     PhoneIntent.Kind.Choose(card.id, card.lifecycleId, card.offerId), PhoneCardRequest.`act`,
                     listOf(JsonPrimitive(card.id), JsonPrimitive(id), JsonPrimitive("chrome"),
                         PhoneJson.obj("answers" to JsonArray(answers())), submission()),
-                    restore = { drafts.type(card.id, words) },
+                    restore = { drafts.type(card.id, words) }, taps = true,
                 )
                 drafts.type(card.id, "")
             } catch (_: Exception) {
@@ -324,7 +324,7 @@ private fun CardPage(session: PhoneSession, card: PhoneCard, shown: Boolean, kee
                     PhoneIntent.Kind.Reply(card.id, text, before), PhoneCardRequest.`reply`,
                     listOf(JsonPrimitive(card.id), PhoneJson.obj("text" to JsonPrimitive(text), "answers" to JsonArray(answers())),
                         submission(), JsonPrimitive(false)),
-                    restore = { drafts.type(card.id, text) },
+                    restore = { drafts.type(card.id, text) }, taps = true,
                 )
             }
         }
@@ -362,11 +362,12 @@ private fun CardPage(session: PhoneSession, card: PhoneCard, shown: Boolean, kee
             }
         }
         val bodyHeight = if (height > 0) height.dp else 48.dp
-        // A revision keeps the card's id, and the body is built with the card it mounts, so a revised body, actions,
+        // A revision keeps the card's id, and the body is built with the card it mounts and the offer its own choices
+        // send. The computer gives a card a new offer whenever anything it shows changes, so a new offer, lifecycle,
         // ending or marks build the body again; the drafts' fill carries the answers already given across.
         // A card past the cap holds its body's last height with no page, so the row keeps its place without a WebView.
         if (!keepsBody) Box(Modifier.fillMaxWidth().height(bodyHeight).testTag("card-body-held"))
-        else if (CardBody.supported) key(card.body, card.actions, card.isPast, card.value["changes"]) { AndroidView(
+        else if (CardBody.supported) key(card.offerId, card.lifecycleId, card.body, card.actions, card.isPast, card.value["changes"]) { AndroidView(
             modifier = Modifier.fillMaxWidth().height(bodyHeight).padding(horizontal = PhoneTheme.space4).testTag("card-body"),
             factory = { viewContext ->
                 CardBody(viewContext, card, dark, drafts.fill(card.id), object : CardBody.Events {

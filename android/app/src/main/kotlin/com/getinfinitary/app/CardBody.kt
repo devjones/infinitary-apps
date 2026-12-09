@@ -15,6 +15,7 @@ import androidx.webkit.WebViewAssetLoader
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 import com.getinfinitary.kit.PhoneCard
+import com.getinfinitary.kit.PhoneDraftSync
 import com.getinfinitary.kit.PhoneJson
 import com.getinfinitary.kit.PhoneMessages
 import com.getinfinitary.kit.bool
@@ -44,7 +45,7 @@ class CardBody(
     context: Context,
     private val card: PhoneCard,
     private val dark: Boolean,
-    private val fill: JsonElement,
+    private var fill: JsonElement,
     private val events: Events,
     private val scope: CoroutineScope,
 ) : WebView(context) {
@@ -62,6 +63,8 @@ class CardBody(
     private val main = Handler(Looper.getMainLooper())
     private val assets = WebViewAssetLoader.Builder().addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(context)).build()
     private var closed = false
+    private var mounted = false
+    private var ready = false
 
     init {
         settings.javaScriptEnabled = true
@@ -96,11 +99,17 @@ class CardBody(
     /** Lets the card's draft go of this body; set by whoever attached it. */
     var detach: (() -> Unit)? = null
 
-    /** Puts another screen's answers in the body; true when it took them, false once the body closed. */
+    /**
+     * Puts another screen's answers in the body: true once the body is ready and took them. Before then the body starts
+     * with them, merged by name into the fill it mounts with, and false asks the draft to keep them for the next body too.
+     */
     fun fill(answers: JsonElement): Boolean {
-        if (closed) return false
-        evaluateJavascript("window.phoneCard?.fill(${PhoneJson.write(answers)})", null)
-        return true
+        if (closed || card.isPast) return false
+        if (!ready) fill = JsonArray(PhoneDraftSync.withDraftAnswers(fill.list, answers.list))
+        if (!mounted) return false
+        // Before it is ready the page takes the whole fill, the mount's answers with every one that arrived since.
+        evaluateJavascript("window.phoneCard?.fill(${PhoneJson.write(if (ready) answers else fill)})", null)
+        return ready
     }
 
     private fun mount() {
@@ -122,6 +131,7 @@ class CardBody(
             "marks" to (card.value["changes"]["marks"]?.takeUnless { it is JsonNull } ?: JsonArray(emptyList())),
         ))
         evaluateJavascript("window.phoneCard.mount(${PhoneJson.write(input)})", null)
+        mounted = true
     }
 
     private fun receive(message: WebMessageCompat, reply: JavaScriptReplyProxy) {
@@ -171,7 +181,8 @@ class CardBody(
                 }
             }
             "mac-only" -> { events.notice(PhoneMessages.`phoneCardsDoThisOn`(`computer` = PhoneMessages.`phoneJoinYourComputer`())); answer(null) }
-            "ready", "pong", "mounted", "questioned", "expand", "annotation-idle", "point-exit", "image", "demo", "log" -> answer(null)
+            "ready" -> { ready = true; answer(null) }
+            "pong", "mounted", "questioned", "expand", "annotation-idle", "point-exit", "image", "demo", "log" -> answer(null)
             // Live reads, data files, sounds and notes on a card arrive with the screens that show them.
             else -> answer(null, PhoneMessages.`phoneCardWebCannotDo`())
         }
