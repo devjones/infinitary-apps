@@ -89,7 +89,18 @@ function fixture(options: { canConfirm?: boolean } = {}) {
     vi.waitFor(async () =>
       expect(["completed", "failed", "denied", "cancelled"]).toContain(await state(request)),
     );
-  return { settings, cards, up, put, click, state, ended, heard, reasons, confirms: () => confirms };
+  return {
+    settings,
+    cards,
+    up,
+    put,
+    click,
+    state,
+    ended,
+    heard,
+    reasons,
+    confirms: () => confirms,
+  };
 }
 
 async function work() {
@@ -100,11 +111,7 @@ async function work() {
     cwd,
     script: join(cwd, "upload.sh"),
     ran: async () =>
-      (await readFile(ran, "utf8").catch(() => ""))
-        .trim()
-        .split("\n")
-        .filter(Boolean)
-        .sort(),
+      (await readFile(ran, "utf8").catch(() => "")).trim().split("\n").filter(Boolean).sort(),
   };
 }
 
@@ -138,11 +145,7 @@ describe("crew secret uses that wait together share one card", () => {
     // Each row names its task, and the card belongs to no one task.
     for (let i = 1; i <= 7; i++) expect(card?.body).toContain(`Task: Title of task-${i}`);
     expect(card?.taskId).toBeUndefined();
-    await f.click(
-      SECRETS_WORDS.once,
-      card,
-      boxes(asked.map((one) => one.request)),
-    );
+    await f.click(SECRETS_WORDS.once, card, boxes(asked.map((one) => one.request)));
     for (const one of asked) await f.ended(one.request);
     expect(f.confirms()).toBe(1);
     expect(f.reasons).toEqual(["Allow the 7 exact Secrets uses shown in Infinitary once."]);
@@ -336,7 +339,9 @@ describe("one confirmation allows exactly the ticked uses its offer listed", () 
       const w = await work();
       const listed = [];
       for (let i = 0; i < rows; i++)
-        listed.push((await ask(f, w, `task-${i}`, `u${i}`, ["/bin/sh", w.script, `--n${i}`])).request);
+        listed.push(
+          (await ask(f, w, `task-${i}`, `u${i}`, ["/bin/sh", w.script, `--n${i}`])).request,
+        );
       const drawn = f.up()[0];
       const answers = boxes(
         listed,

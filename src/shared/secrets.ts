@@ -1238,6 +1238,32 @@ export function secretRowReading(
     : "unreadable";
 }
 
+/**
+ * What keeps a click on a Secrets card's rows from running: the boxes read as
+ * no answer they offer, or an allow (`arg`, its pass) with every row unticked;
+ * undefined when the rows may run.
+ */
+export function secretRowsProblem(
+  answers: readonly { name: string; values: readonly string[] }[] | undefined,
+  arg: string | undefined,
+): { unreadable: string[] } | "nothing-ticked" | undefined {
+  const rows = (answers ?? []).filter((answer) => answer.name.startsWith(SECRET_ROW_FIELD));
+  const unreadable = rows
+    .filter(
+      (answer) =>
+        secretRowReading([answer], answer.name.slice(SECRET_ROW_FIELD.length)) === "unreadable",
+    )
+    .map((answer) => answer.name);
+  if (unreadable.length > 0) return { unreadable };
+  if (
+    rows.length > 0 &&
+    rows.every((answer) => answer.values.length === 0) &&
+    arg?.startsWith("allow-")
+  )
+    return "nothing-ticked";
+  return undefined;
+}
+
 /** The words of a Secrets card listing several uses (docs/secrets.md, "Uses that wait together"). */
 export const SECRET_ROWS_WORDS = {
   title: (count: number) => m.secretsRowsTitle({ count }),

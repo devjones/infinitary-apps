@@ -6,8 +6,8 @@ import {
   type SecretUseAnswer,
   secretRowReading,
 } from "@shared/secrets";
-import { runWords, type SecretAllowsWhere, type SecretAsk, secretApprovers } from "./approvalCard";
 import { withoutKept } from "./answersForUse";
+import { runWords, type SecretAllowsWhere, type SecretAsk, secretApprovers } from "./approvalCard";
 import type { Rule } from "./authority";
 import type { ProtectedSecrets } from "./protected";
 import { SECRET_REQUEST_LIFETIME_MS, type SecretRequests } from "./requests";
@@ -70,105 +70,110 @@ export function answersForRows(context: {
       );
     } else await context.settle();
   };
-  const allow = (kind: "once" | "task" | "always") => async (_proof?: unknown, answers?: RowAnswers) => {
-    // `CardActions` refuses such a click before it reaches here; this keeps
-    // any other caller from reading an unknown answer as a tick.
-    const picked = read(answers);
-    if (!picked) {
-      await context.settle();
-      return;
-    }
-    if ((await owner.protected.status()) !== "available") {
-      await say(words.locked);
-      return;
-    }
-    // Each ticked row still waits and binds what its row showed; one that
-    // changed ends `invalidated` here, before anything is asked.
-    const ticked: { request: string; digest: string; expires: number }[] = [];
-    for (const request of picked.ticked) {
-      if (!owner.requests.pending(request) || !(await owner.requests.recheck(request))) continue;
-      const pending = owner.requests.pending(request);
-      if (pending) ticked.push({ request, ...pending });
-    }
-    if (ticked.length === 0) {
-      await say(picked.ticked.length === 0 ? SECRET_ROWS_WORDS.noneTicked : words.gone);
-      return;
-    }
-    let proposal: ReturnType<ProtectedSecrets["proposeAuthority"]>;
-    if (kind === "always") {
-      const authority = owner.protected.authority();
-      if (!authority) return;
-      const asks = ticked.map(({ request }) => {
-        const ask = context.ask(request);
-        const refs = (owner.protected.describe(request)?.secrets ?? []).map((one) => one.ref);
-        return { ask, refs, keys: ask.operations ?? [ask.operation] };
-      });
-      if (asks.some(({ ask }) => !ask.operation)) return;
-      // An Ask that covers one of these runs would outrank its new Allow; the person just answered it.
-      const covered = (rule: Rule) =>
-        rule.effect === "ask" &&
-        asks.some(
-          ({ refs, keys }) =>
-            refs.includes(rule.secret) &&
-            (rule.operation === undefined || keys.includes(rule.operation)),
-        );
-      // Two rows of the same run on the same secret save one Allow, not two.
-      const allows = new Map<string, Rule>();
-      for (const { ask, refs } of asks)
-        for (const secret of refs)
-          if (!allows.has(JSON.stringify([secret, ask.operation])))
-            allows.set(JSON.stringify([secret, ask.operation]), {
-              id: randomUUID(),
-              effect: "allow",
-              secret,
-              operation: ask.operation,
-              note: runWords(ask.run),
-            });
-      const rules: Rule[] = [
-        ...authority.rules.filter((rule) => !covered(rule)),
-        ...allows.values(),
-      ];
-      proposal = owner.protected.proposeAuthority({
-        rules: withoutKept(rules, await owner.protected.metadata()),
-        devices: authority.devices,
-      });
-      if (!proposal) return;
-    }
-    const count = ticked.length;
-    const proofs = await owner.protected.confirmUses(
-      ticked,
-      kind === "task" ? "task" : "once",
-      kind === "always"
-        ? SECRET_ROWS_WORDS.confirmAlways(count)
-        : kind === "task"
-          ? SECRET_ROWS_WORDS.confirmTask(count)
-          : SECRET_ROWS_WORDS.confirmOnce(count),
-      proposal
-        ? { digest: proposal.digest, expires: context.now() + SECRET_REQUEST_LIFETIME_MS }
-        : undefined,
-    );
-    if (!proofs) {
-      await stillWaiting();
-      return;
-    }
-    // Oldest row first, each with its own proof. Always allow starts each run
-    // before the decision is saved, since a saved decision that meets a
-    // waiting use ends it.
-    for (const [i, { request }] of ticked.entries())
-      await owner.requests.approve(request, proofs.uses[i], kind === "always" ? "launched" : undefined);
-    for (const request of picked.unticked)
-      if (owner.requests.status(request)?.state === "waiting") await owner.requests.deny(request);
-    if (proposal && proofs.authority) {
-      const started = ticked.every(
-        ({ request }) => owner.requests.status(request)?.state !== "waiting",
+  const allow =
+    (kind: "once" | "task" | "always") => async (_proof?: unknown, answers?: RowAnswers) => {
+      // `CardActions` refuses such a click before it reaches here; this keeps
+      // any other caller from reading an unknown answer as a tick.
+      const picked = read(answers);
+      if (!picked) {
+        await context.settle();
+        return;
+      }
+      if ((await owner.protected.status()) !== "available") {
+        await say(words.locked);
+        return;
+      }
+      // Each ticked row still waits and binds what its row showed; one that
+      // changed ends `invalidated` here, before anything is asked.
+      const ticked: { request: string; digest: string; expires: number }[] = [];
+      for (const request of picked.ticked) {
+        if (!owner.requests.pending(request) || !(await owner.requests.recheck(request))) continue;
+        const pending = owner.requests.pending(request);
+        if (pending) ticked.push({ request, ...pending });
+      }
+      if (ticked.length === 0) {
+        await say(picked.ticked.length === 0 ? SECRET_ROWS_WORDS.noneTicked : words.gone);
+        return;
+      }
+      let proposal: ReturnType<ProtectedSecrets["proposeAuthority"]>;
+      if (kind === "always") {
+        const authority = owner.protected.authority();
+        if (!authority) return;
+        const asks = ticked.map(({ request }) => {
+          const ask = context.ask(request);
+          const refs = (owner.protected.describe(request)?.secrets ?? []).map((one) => one.ref);
+          return { ask, refs, keys: ask.operations ?? [ask.operation] };
+        });
+        if (asks.some(({ ask }) => !ask.operation)) return;
+        // An Ask that covers one of these runs would outrank its new Allow; the person just answered it.
+        const covered = (rule: Rule) =>
+          rule.effect === "ask" &&
+          asks.some(
+            ({ refs, keys }) =>
+              refs.includes(rule.secret) &&
+              (rule.operation === undefined || keys.includes(rule.operation)),
+          );
+        // Two rows of the same run on the same secret save one Allow, not two.
+        const allows = new Map<string, Rule>();
+        for (const { ask, refs } of asks)
+          for (const secret of refs)
+            if (!allows.has(JSON.stringify([secret, ask.operation])))
+              allows.set(JSON.stringify([secret, ask.operation]), {
+                id: randomUUID(),
+                effect: "allow",
+                secret,
+                operation: ask.operation,
+                note: runWords(ask.run),
+              });
+        const rules: Rule[] = [
+          ...authority.rules.filter((rule) => !covered(rule)),
+          ...allows.values(),
+        ];
+        proposal = owner.protected.proposeAuthority({
+          rules: withoutKept(rules, await owner.protected.metadata()),
+          devices: authority.devices,
+        });
+        if (!proposal) return;
+      }
+      const count = ticked.length;
+      const proofs = await owner.protected.confirmUses(
+        ticked,
+        kind === "task" ? "task" : "once",
+        kind === "always"
+          ? SECRET_ROWS_WORDS.confirmAlways(count)
+          : kind === "task"
+            ? SECRET_ROWS_WORDS.confirmTask(count)
+            : SECRET_ROWS_WORDS.confirmOnce(count),
+        proposal
+          ? { digest: proposal.digest, expires: context.now() + SECRET_REQUEST_LIFETIME_MS }
+          : undefined,
       );
-      const saved = started
-        ? await owner.protected.saveAuthority(proposal.authority, proofs.authority)
-        : undefined;
-      context.say(saved === "stored" ? words.allowed : words.notKept);
-    }
-    await stillWaiting();
-  };
+      if (!proofs) {
+        await stillWaiting();
+        return;
+      }
+      // Oldest row first, each with its own proof. Always allow starts each run
+      // before the decision is saved, since a saved decision that meets a
+      // waiting use ends it.
+      for (const [i, { request }] of ticked.entries())
+        await owner.requests.approve(
+          request,
+          proofs.uses[i],
+          kind === "always" ? "launched" : undefined,
+        );
+      for (const request of picked.unticked)
+        if (owner.requests.status(request)?.state === "waiting") await owner.requests.deny(request);
+      if (proposal && proofs.authority) {
+        const started = ticked.every(
+          ({ request }) => owner.requests.status(request)?.state !== "waiting",
+        );
+        const saved = started
+          ? await owner.protected.saveAuthority(proposal.authority, proofs.authority)
+          : undefined;
+        context.say(saved === "stored" ? words.allowed : words.notKept);
+      }
+      await stillWaiting();
+    };
   const deny = async () => {
     for (const request of rows)
       if (owner.requests.status(request)?.state === "waiting") await owner.requests.deny(request);

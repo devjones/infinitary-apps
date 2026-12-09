@@ -7,7 +7,6 @@ import { SECRET_USE_CARD as CARD } from "@shared/secrets";
  */
 export const SECRET_CARD_ROWS = 8;
 
-
 /**
  * Which uses have their approval card up, by which card id, and in which
  * order its rows list them. A use's card is named by its own request, unless
@@ -116,6 +115,6 @@ export class UseCards {
 }
 
 /** The offers' group of a use card, which names it: `card-secrets-<group>`. */
-export function useCardGroup(card: string): string {
+export function cardGroupOf(card: string): string {
   return card.slice("card-secrets-".length);
 }

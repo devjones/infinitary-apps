@@ -945,7 +945,10 @@ export class ProtectedSecrets implements SecretsBackend {
     authority?: { digest: string; expires: number },
   ): Promise<{ uses: LocalProof[]; authority?: LocalProof } | undefined> {
     if (uses.length === 0) return undefined;
-    if (kind === "task" && uses.some(({ request }) => this.described.get(request)?.forTask === undefined))
+    if (
+      kind === "task" &&
+      uses.some(({ request }) => this.described.get(request)?.forTask === undefined)
+    )
       return undefined;
     const subjects = uses.map(({ request, digest, expires }) =>
       kind === "task"

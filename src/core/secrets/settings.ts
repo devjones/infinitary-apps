@@ -98,7 +98,10 @@ import {
 } from "./requests";
 import { SecretsRecovery } from "./settingsRecovery";
 import { identitiesOf, savedIdentities, withUse } from "./settingsUseView";
-import { UseCards, useCardGroup } from "./useCards";
+import { cardGroupOf, UseCards } from "./useCards";
+
+/** Why a use card leaves when its last row stopped waiting, as a window reads it. */
+const NO_LONGER_WAITING = "This Secrets request is no longer waiting.";
 
 export type SecretsSettingsOptions = {
   /** Waited on before a secret is used, which cannot be taken back (docs/devices.md). */
@@ -408,7 +411,7 @@ export class SecretsSettings {
   private withdrawUseCard(receipt: UseReceipt): void {
     const left = this.useCards.ended(receipt.request);
     if (!left) return;
-    const group = useCardGroup(left.card);
+    const group = cardGroupOf(left.card);
     const owner = this.owner;
     const waiting = owner ? left.rows.filter((one) => owner.requests.pending(one)) : [];
     if (owner && waiting.length > 0) {
@@ -418,9 +421,7 @@ export class SecretsSettings {
     for (const [id, offer] of this.offers) if (offer.group === group) this.offers.delete(id);
     this.options.withdraw(
       left.card,
-      receipt.state === "invalidated"
-        ? SECRET_APPROVAL_CARD_WORDS.changed
-        : "This Secrets request is no longer waiting.",
+      receipt.state === "invalidated" ? SECRET_APPROVAL_CARD_WORDS.changed : NO_LONGER_WAITING,
     );
   }
 
@@ -822,7 +823,7 @@ export class SecretsSettings {
       }
       case "review-use": {
         const id = this.useCards.card(action.request);
-        const group = useCardGroup(id);
+        const group = cardGroupOf(id);
         const card = this.options.openCard?.(id);
         if (
           owner.requests.pending(action.request) &&
@@ -1107,7 +1108,8 @@ export class SecretsSettings {
    */
   private crewUse(owner: Owner, request: string): boolean {
     return (
-      this.requesters.first(request) !== undefined && owner.protected.describe(request) !== undefined
+      this.requesters.first(request) !== undefined &&
+      owner.protected.describe(request) !== undefined
     );
   }
 
@@ -1116,7 +1118,7 @@ export class SecretsSettings {
     if (!this.crewUse(owner, request)) return undefined;
     return this.useCards.joinable(
       (one) => this.crewUse(owner, one) && owner.requests.pending(one) !== undefined,
-      (card) => this.deciding.has(useCardGroup(card)),
+      (card) => this.deciding.has(cardGroupOf(card)),
     );
   }
 
@@ -1134,7 +1136,7 @@ export class SecretsSettings {
     joined?: string,
   ): Promise<void> {
     const rows = this.useCards.on(card).filter((one) => owner.requests.pending(one));
-    const group = useCardGroup(card);
+    const group = cardGroupOf(card);
     if (rows.length === 0) return;
     const saved = await savedIdentities(owner);
     const where = await secretAllowsWhere(owner.protected);
@@ -1171,14 +1173,10 @@ export class SecretsSettings {
       this.offer(
         group,
         SECRET_ROWS_WORDS.title(rows.length),
-        secretRowsBody(
-          drawn,
-          identities,
-          notice,
-          where,
-          secretApprovers(owner.protected),
-          { task: offers.forTask, always: offers.always },
-        ),
+        secretRowsBody(drawn, identities, notice, where, secretApprovers(owner.protected), {
+          task: offers.forTask,
+          always: offers.always,
+        }),
         actions,
         taskId,
         card,
@@ -1244,7 +1242,7 @@ export class SecretsSettings {
       if (owner.requests.status(one)?.state !== "waiting") this.useCards.ended(one);
     if (this.useCards.on(card).some((one) => owner.requests.pending(one)))
       await this.drawCard(owner, card, message);
-    else this.options.withdraw(card, "This Secrets request is no longer waiting.");
+    else this.options.withdraw(card, NO_LONGER_WAITING);
     this.options.changed();
   }
 
