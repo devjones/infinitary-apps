@@ -32,6 +32,13 @@
  *   node scripts/generate-messages.ts             lays out the catalogs and glossaries, writes the compiled files
  *   node scripts/generate-messages.ts --check     exits 1 naming each catalog problem, or a phone file out of step
  *   node scripts/generate-messages.ts --compiled  writes only the desktop's compiled modules
+ *   node scripts/generate-messages.ts --phone     writes the compiled files as the bare run does, laying out no catalog or glossary
+ *
+ * A merge batch runs `--phone` on its combined changes (scripts/batch-regenerate.ts):
+ * its own commit may hold only files the project marks generated, and the
+ * catalogs and glossaries are each change's own. It writes the phone's files
+ * the bare run would write, and leaves them as they are when a catalog has a
+ * problem, which `--check` names next.
  */
 import {
   existsSync,
@@ -1262,32 +1269,48 @@ async function phoneWordsFixture(facts: Fact[]): Promise<string> {
   return `[\n${cases.map((entry) => `  ${JSON.stringify(entry)}`).join(",\n")}\n]\n`;
 }
 
+/**
+ * Every committed file of the phone's side by its path: the string files and
+ * typed messages of both phones, and each phone's parity fixture. The fixture
+ * words facts with the desktop's compiled modules, so write those first.
+ */
+export async function phoneFiles(compiled: ReturnType<typeof compileCatalogs>): Promise<Record<string, string>> {
+  if (!compiled.output) return {};
+  const fixture = await phoneWordsFixture(compiled.facts);
+  return { ...compiled.phone, [PHONE_WORDS_FIXTURE]: fixture, [`${ANDROID_APP_FIXTURES}/PhoneWords.generated.json`]: fixture };
+}
+
 async function main(): Promise<void> {
   if (process.argv.includes("--compiled")) {
     writeCompiledMessages();
   } else {
     const checking = process.argv.includes("--check");
+    const phoneOnly = process.argv.includes("--phone");
     let { files, strays } = readCatalogFiles();
+    let glossaries = readGlossaries();
     if (!checking) {
+      // Judged as laid out, so `--phone` writes the phone's files exactly when the bare run would.
       const joined = joinCatalogFiles(files);
       if (!joined.problems.length)
-        for (const [tag, messages] of Object.entries(joined.catalogs)) writeCatalogLayout(".", tag, messages);
-      for (const [path, text] of Object.entries(readGlossaries())) writeIfChanged(path, sortedGlossary(text));
-      ({ files, strays } = readCatalogFiles());
+        files = Object.fromEntries(
+          Object.entries(joined.catalogs).map(([tag, messages]) => [tag, catalogLayout(messages)]),
+        );
+      glossaries = Object.fromEntries(Object.entries(glossaries).map(([path, text]) => [path, sortedGlossary(text)]));
+      if (!phoneOnly) {
+        if (!joined.problems.length)
+          for (const [tag, messages] of Object.entries(joined.catalogs)) writeCatalogLayout(".", tag, messages);
+        for (const [path, text] of Object.entries(glossaries)) writeIfChanged(path, text);
+      }
     }
     const compiled = compileCatalogs(
       readCatalogs(),
       readFileSync(PHONE_INFO_PLIST, "utf8"),
       readFileSync(PHONE_SHORTCUTS_SWIFT, "utf8"),
     );
-    const problems = [...layoutProblems(files, strays), ...glossaryProblems(readGlossaries()), ...compiled.problems];
+    const problems = [...layoutProblems(files, strays), ...glossaryProblems(glossaries), ...compiled.problems];
     // The desktop's modules are built, never committed: written in every mode, before the fixture words facts with them.
     writeCompiled(".", compiled);
-    const phone: Record<string, string> = compiled.output ? compiled.phone : {};
-    if (compiled.output) {
-      phone[PHONE_WORDS_FIXTURE] = await phoneWordsFixture(compiled.facts);
-      phone[`${ANDROID_APP_FIXTURES}/PhoneWords.generated.json`] = phone[PHONE_WORDS_FIXTURE];
-    }
+    const phone = await phoneFiles(compiled);
     for (const [path, text] of Object.entries(phone)) {
       if (checking) {
         let current = "";
@@ -1299,7 +1322,10 @@ async function main(): Promise<void> {
         writeIfChanged(path, text);
       }
     }
-    if (problems.length) {
+    if (problems.length && phoneOnly) {
+      // A batch's next step, scripts/languages-check.sh, names them beside every other language check's.
+      console.log("The catalogs have a problem, so the phone's files stay as they are; --check names it.");
+    } else if (problems.length) {
       printErrors(problems, { title: "Message catalogs" });
       process.exitCode = 1;
     }
