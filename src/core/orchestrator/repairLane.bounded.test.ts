@@ -15,7 +15,10 @@
  *    batch of one, at the builder's level.
  * 2. The captain's words with none open bring back the builder's own
  *    conversation (or what a move or a renewal replaced it with) at its
- *    level, told of a repair once when one worked since.
+ *    level, told of a repair once when one worked since. Words held with
+ *    none open (a spent account) are the exception: the move that then
+ *    opens the conversation the record names - the repair, when one worked
+ *    last - serves them, and what they asked for next ends there.
  * 3. The first mate's words with none open reopen the conversation that
  *    worked last.
  * 4. A reopen of any conversation asks for the level it first opened at.
@@ -261,6 +264,8 @@ function step(world: World, event: Event): World | undefined {
       const token = `moved-${next.moves}`;
       next.levels.set(token, MOVED);
       if (next.lane) next.lane = laneOnReplace(next.lane, from, { token, level: MOVED });
+      // Rule 2's exception: held words are served by this open, and their ask for the builder ends.
+      if (world.held) expect(next.lane?.next).toBeUndefined();
       if (from === next.builder) next.builder = token;
       next.sessionFile = token;
       next.open = token;
