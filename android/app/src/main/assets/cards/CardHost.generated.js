@@ -137829,6 +137829,132 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Your organization manages these settings on this computer. They cannot be changed here.`;
   }
+  function settingsPolicyListAllowedNone() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا شيء مسموح.`;
+      case "de":
+        return `Nichts ist erlaubt.`;
+      case "es":
+        return `No se permite nada.`;
+      case "fr":
+        return `Rien n’est autorisé.`;
+      case "ja":
+        return `何も許可されていません。`;
+      case "ko":
+        return `아무것도 허용되지 않아요.`;
+      case "pt-BR":
+        return `Nada é permitido.`;
+      case "ru":
+        return `Ничего не разрешено.`;
+      case "vi":
+        return `Không cho phép gì.`;
+      case "zh-Hans":
+        return `不允许任何内容。`;
+      case "zh-Hant":
+        return `不允許任何內容。`;
+      case "en-XA":
+        return `[Ñöţĥîñĝ îš áļļöŵéð. ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Nothing is allowed.‬`;
+    }
+    return `Nothing is allowed.`;
+  }
+  function settingsPolicyListAllowedOnly(input2) {
+    const items = input2.items;
+    switch (currentLanguage()) {
+      case "ar":
+        return `فقط ${items}.`;
+      case "de":
+        return `Nur ${items}.`;
+      case "es":
+        return `Solo ${items}.`;
+      case "fr":
+        return `Uniquement ${items}.`;
+      case "ja":
+        return `${items} のみ。`;
+      case "ko":
+        return `${items}만 허용돼요.`;
+      case "pt-BR":
+        return `Somente ${items}.`;
+      case "ru":
+        return `Только ${items}.`;
+      case "vi":
+        return `Chỉ ${items}.`;
+      case "zh-Hans":
+        return `仅限 ${items}。`;
+      case "zh-Hant":
+        return `僅限 ${items}。`;
+      case "en-XA":
+        return `[Öñļý ${items}. ~~]`;
+      case "ar-XB":
+        return `‮Only ‬${items}‮.‬`;
+    }
+    return `Only ${items}.`;
+  }
+  function settingsPolicyListBlocked(input2) {
+    const items = input2.items;
+    switch (currentLanguage()) {
+      case "ar":
+        return `محظور: ${items}.`;
+      case "de":
+        return `Gesperrt: ${items}.`;
+      case "es":
+        return `Bloqueado: ${items}.`;
+      case "fr":
+        return `Bloqué : ${items}.`;
+      case "ja":
+        return `ブロック中: ${items}。`;
+      case "ko":
+        return `차단됨: ${items}.`;
+      case "pt-BR":
+        return `Bloqueado: ${items}.`;
+      case "ru":
+        return `Заблокировано: ${items}.`;
+      case "vi":
+        return `Đã chặn: ${items}.`;
+      case "zh-Hans":
+        return `已阻止：${items}。`;
+      case "zh-Hant":
+        return `已封鎖：${items}。`;
+      case "en-XA":
+        return `[Ɓļöçķéð: ${items}. ~~~~]`;
+      case "ar-XB":
+        return `‮Blocked: ‬${items}‮.‬`;
+    }
+    return `Blocked: ${items}.`;
+  }
+  function settingsPolicyListBlockedNone() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا شيء محظور.`;
+      case "de":
+        return `Nichts ist gesperrt.`;
+      case "es":
+        return `No hay nada bloqueado.`;
+      case "fr":
+        return `Rien n’est bloqué.`;
+      case "ja":
+        return `何もブロックされていません。`;
+      case "ko":
+        return `차단된 것이 없어요.`;
+      case "pt-BR":
+        return `Nada está bloqueado.`;
+      case "ru":
+        return `Ничего не заблокировано.`;
+      case "vi":
+        return `Không chặn gì.`;
+      case "zh-Hans":
+        return `没有阻止任何内容。`;
+      case "zh-Hant":
+        return `沒有封鎖任何內容。`;
+      case "en-XA":
+        return `[Ñöţĥîñĝ îš ƀļöçķéð. ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Nothing is blocked.‬`;
+    }
+    return `Nothing is blocked.`;
+  }
   function settingsPolicyOff() {
     switch (currentLanguage()) {
       case "ar":
@@ -138139,6 +138265,69 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${keys}‮. This version of Infinitary changes nothing for them.‬`;
     }
     return `${keys}. This version of Infinitary changes nothing for them.`;
+  }
+  function settingsPolicyUnknownValues() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قيم قوائم لا يعرفها هذا الإصدار`;
+      case "de":
+        return `Listenwerte, die diese Version nicht kennt`;
+      case "es":
+        return `Valores de lista que esta versión no conoce`;
+      case "fr":
+        return `Valeurs de liste que cette version ne connaît pas`;
+      case "ja":
+        return `このバージョンが知らないリストの値`;
+      case "ko":
+        return `이 버전이 모르는 목록 값`;
+      case "pt-BR":
+        return `Valores de lista que esta versão não conhece`;
+      case "ru":
+        return `Значения списков, которых эта версия не знает`;
+      case "vi":
+        return `Giá trị danh sách mà phiên bản này không biết`;
+      case "zh-Hans":
+        return `此版本不认识的列表值`;
+      case "zh-Hant":
+        return `此版本不認識的清單值`;
+      case "en-XA":
+        return `[Ļîšţ ṽáļûéš ţĥîš ṽéŕšîöñ ðöéš ñöţ ķñöŵ ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮List values this version does not know‬`;
+    }
+    return `List values this version does not know`;
+  }
+  function settingsPolicyUnknownValuesDescription(input2) {
+    const values = input2.values;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${values}. لا يسمح هذا الإصدار من Infinitary بشيء ولا يحظر شيئًا بسببها.`;
+      case "de":
+        return `${values}. Diese Version von Infinitary erlaubt und sperrt dafür nichts.`;
+      case "es":
+        return `${values}. Esta versión de Infinitary no permite ni bloquea nada por ellos.`;
+      case "fr":
+        return `${values}. Cette version d’Infinitary n’autorise et ne bloque rien pour elles.`;
+      case "ja":
+        return `${values}。このバージョンの Infinitary はこれらについて何も許可もブロックもしません。`;
+      case "ko":
+        return `${values}. 이 버전의 Infinitary는 이것들에 대해 아무것도 허용하거나 차단하지 않아요.`;
+      case "pt-BR":
+        return `${values}. Esta versão do Infinitary não permite nem bloqueia nada por eles.`;
+      case "ru":
+        return `${values}. Эта версия Infinitary ничего не разрешает и не блокирует из-за них.`;
+      case "vi":
+        return `${values}. Phiên bản Infinitary này không cho phép hay chặn gì vì chúng.`;
+      case "zh-Hans":
+        return `${values}。此版本的 Infinitary 不会因它们允许或阻止任何内容。`;
+      case "zh-Hant":
+        return `${values}。此版本的 Infinitary 不會因它們允許或封鎖任何內容。`;
+      case "en-XA":
+        return `[${values}. Ţĥîš ṽéŕšîöñ öƒ Îñƒîñîţáŕý áļļöŵš áñð ƀļöçķš ñöţĥîñĝ ƒöŕ ţĥéɱ. ~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${values}‮. This version of Infinitary allows and blocks nothing for them.‬`;
+    }
+    return `${values}. This version of Infinitary allows and blocks nothing for them.`;
   }
   function settingsPolicyUnreadable() {
     switch (currentLanguage()) {
@@ -194886,6 +195075,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsPolicyFrom,
     settingsPolicyHeading,
     settingsPolicyIntro,
+    settingsPolicyListAllowedNone,
+    settingsPolicyListAllowedOnly,
+    settingsPolicyListBlocked,
+    settingsPolicyListBlockedNone,
     settingsPolicyOff,
     settingsPolicyOn,
     settingsPolicyRemote,
@@ -194896,6 +195089,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsPolicySourceWindowsUser,
     settingsPolicyUnknown,
     settingsPolicyUnknownDescription,
+    settingsPolicyUnknownValues,
+    settingsPolicyUnknownValuesDescription,
     settingsPolicyUnreadable,
     settingsPolicyUnreadableDescription,
     settingsPrivateSitesEmpty,
@@ -200360,6 +200555,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsPolicyFrom": ["sources"],
     "settingsPolicyHeading": [],
     "settingsPolicyIntro": [],
+    "settingsPolicyListAllowedNone": [],
+    "settingsPolicyListAllowedOnly": ["items"],
+    "settingsPolicyListBlocked": ["items"],
+    "settingsPolicyListBlockedNone": [],
     "settingsPolicyOff": [],
     "settingsPolicyOn": [],
     "settingsPolicyRemote": [],
@@ -200370,6 +200569,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsPolicySourceWindowsUser": [],
     "settingsPolicyUnknown": [],
     "settingsPolicyUnknownDescription": ["keys"],
+    "settingsPolicyUnknownValues": [],
+    "settingsPolicyUnknownValuesDescription": ["values"],
     "settingsPolicyUnreadable": [],
     "settingsPolicyUnreadableDescription": [],
     "settingsPrivateSitesEmpty": [],

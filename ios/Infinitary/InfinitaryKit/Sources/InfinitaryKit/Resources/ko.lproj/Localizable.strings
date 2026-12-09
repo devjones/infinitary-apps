@@ -4964,6 +4964,10 @@
 "settingsPolicyFrom" = "%1$@에서";
 "settingsPolicyHeading" = "조직에서 설정함";
 "settingsPolicyIntro" = "이 컴퓨터에서는 조직이 이 설정을 관리해요. 여기서는 바꿀 수 없어요.";
+"settingsPolicyListAllowedNone" = "아무것도 허용되지 않아요.";
+"settingsPolicyListAllowedOnly" = "%1$@만 허용돼요.";
+"settingsPolicyListBlocked" = "차단됨: %1$@.";
+"settingsPolicyListBlockedNone" = "차단된 것이 없어요.";
 "settingsPolicyOff" = "꺼짐";
 "settingsPolicyOn" = "허용됨";
 "settingsPolicyRemote" = "다른 기기에서의 연결";
@@ -4974,6 +4978,8 @@
 "settingsPolicySourceWindowsUser" = "내 계정의 Windows 정책";
 "settingsPolicyUnknown" = "이 버전이 적용하지 않는 설정";
 "settingsPolicyUnknownDescription" = "%1$@. 이 버전의 Infinitary는 이것들에 대해 아무것도 바꾸지 않아요.";
+"settingsPolicyUnknownValues" = "이 버전이 모르는 목록 값";
+"settingsPolicyUnknownValuesDescription" = "%1$@. 이 버전의 Infinitary는 이것들에 대해 아무것도 허용하거나 차단하지 않아요.";
 "settingsPolicyUnreadable" = "읽지 못한 정책";
 "settingsPolicyUnreadableDescription" = "Infinitary가 이것을 읽지 못해서, 읽을 수 있을 때까지 작업 브라우저와 다른 기기에서의 연결은 꺼진 채로 있어요.";
 "settingsPrivateSitesEmpty" = "아직 없어요. 선원에게 필요하면 일등항해사가 먼저 물어봐요.";

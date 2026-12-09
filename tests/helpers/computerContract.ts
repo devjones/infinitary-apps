@@ -204,6 +204,7 @@ export function computerContract(
             state: "read",
             values: { disableBrowser: true },
             unknownKeys: ["extra"],
+            unknownValues: [],
           },
         ],
         effective: { disableBrowser: true, disableRemoteAccess: false },

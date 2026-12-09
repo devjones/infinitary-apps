@@ -102,7 +102,7 @@ import { answerPlacementFacts } from "../placed/placementFacts";
 import { readProcessPass } from "../placed/processResources";
 import { ResourceSampler } from "../placed/resourceSampler";
 import { createManagedPolicy } from "../policy/managedPolicy";
-import { reportPolicy } from "../policy/reportPolicy";
+import { policyForHome, reportPolicy } from "../policy/reportPolicy";
 import { restClock } from "../restClock";
 import { beginRunNote } from "../runNote";
 import { CopyAccess } from "../standby/copyAccess";
@@ -1456,7 +1456,8 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     ([, owner]) => {
       if (stopped) return;
       policyReport = reportPolicy(owner, {
-        say: (policy) => link.invoke("inf:work:policy", [policy]),
+        say: (policy) =>
+          link.invoke("inf:work:policy", [policyForHome(link.state().homeChanges, policy)]),
         heard: () =>
           !stopped &&
           link.state().contact === "in-reach" &&

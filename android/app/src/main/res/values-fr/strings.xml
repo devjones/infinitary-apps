@@ -5886,6 +5886,10 @@
     <string name="settingsPolicyFrom">Depuis %1$s</string>
     <string name="settingsPolicyHeading">Défini par votre organisation</string>
     <string name="settingsPolicyIntro">Votre organisation gère ces réglages sur cet ordinateur. Ils ne peuvent pas être modifiés ici.</string>
+    <string name="settingsPolicyListAllowedNone">Rien n’est autorisé.</string>
+    <string name="settingsPolicyListAllowedOnly">Uniquement %1$s.</string>
+    <string name="settingsPolicyListBlocked">Bloqué : %1$s.</string>
+    <string name="settingsPolicyListBlockedNone">Rien n’est bloqué.</string>
     <string name="settingsPolicyOff">Désactivé</string>
     <string name="settingsPolicyOn">Autorisé</string>
     <string name="settingsPolicyRemote">Connexions depuis d’autres appareils</string>
@@ -5896,6 +5900,8 @@
     <string name="settingsPolicySourceWindowsUser">la stratégie Windows de votre compte</string>
     <string name="settingsPolicyUnknown">Réglages que cette version n’applique pas</string>
     <string name="settingsPolicyUnknownDescription">%1$s. Cette version d’Infinitary ne change rien pour eux.</string>
+    <string name="settingsPolicyUnknownValues">Valeurs de liste que cette version ne connaît pas</string>
+    <string name="settingsPolicyUnknownValuesDescription">%1$s. Cette version d’Infinitary n’autorise et ne bloque rien pour elles.</string>
     <string name="settingsPolicyUnreadable">Stratégie illisible</string>
     <string name="settingsPolicyUnreadableDescription">Infinitary n’a pas pu la lire : les navigateurs des tâches et les connexions depuis d’autres appareils restent désactivés jusqu’à ce qu’il y parvienne.</string>
     <string name="settingsPrivateSitesEmpty">Aucun pour l’instant. Quand un équipier en a besoin d’un, votre second vous demande d’abord.</string>

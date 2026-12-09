@@ -6070,6 +6070,10 @@
     <string name="settingsPolicyFrom">Источник: %1$s</string>
     <string name="settingsPolicyHeading">Задано вашей организацией</string>
     <string name="settingsPolicyIntro">Ваша организация управляет этими настройками на этом компьютере. Здесь их изменить нельзя.</string>
+    <string name="settingsPolicyListAllowedNone">Ничего не разрешено.</string>
+    <string name="settingsPolicyListAllowedOnly">Только %1$s.</string>
+    <string name="settingsPolicyListBlocked">Заблокировано: %1$s.</string>
+    <string name="settingsPolicyListBlockedNone">Ничего не заблокировано.</string>
     <string name="settingsPolicyOff">Отключено</string>
     <string name="settingsPolicyOn">Разрешено</string>
     <string name="settingsPolicyRemote">Подключения с других устройств</string>
@@ -6080,6 +6084,8 @@
     <string name="settingsPolicySourceWindowsUser">политика Windows для вашей учётной записи</string>
     <string name="settingsPolicyUnknown">Настройки, которые эта версия не применяет</string>
     <string name="settingsPolicyUnknownDescription">%1$s. Эта версия Infinitary не применяет эти настройки.</string>
+    <string name="settingsPolicyUnknownValues">Значения списков, которых эта версия не знает</string>
+    <string name="settingsPolicyUnknownValuesDescription">%1$s. Эта версия Infinitary ничего не разрешает и не блокирует из-за них.</string>
     <string name="settingsPolicyUnreadable">Не удалось прочитать политику</string>
     <string name="settingsPolicyUnreadableDescription">Infinitary не удалось прочитать политику. Пока она недоступна, браузеры задач и подключения с других устройств отключены.</string>
     <string name="settingsPrivateSitesEmpty">Список пуст. Когда члену экипажа понадобится такой сайт, ваш старпом сначала спросит вас.</string>

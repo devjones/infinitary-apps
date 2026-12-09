@@ -5886,6 +5886,10 @@
     <string name="settingsPolicyFrom">De %1$s</string>
     <string name="settingsPolicyHeading">Definido pela sua organização</string>
     <string name="settingsPolicyIntro">Sua organização gerencia estes ajustes neste computador. Eles não podem ser alterados aqui.</string>
+    <string name="settingsPolicyListAllowedNone">Nada é permitido.</string>
+    <string name="settingsPolicyListAllowedOnly">Somente %1$s.</string>
+    <string name="settingsPolicyListBlocked">Bloqueado: %1$s.</string>
+    <string name="settingsPolicyListBlockedNone">Nada está bloqueado.</string>
     <string name="settingsPolicyOff">Desativado</string>
     <string name="settingsPolicyOn">Permitido</string>
     <string name="settingsPolicyRemote">Conexões de outros dispositivos</string>
@@ -5896,6 +5900,8 @@
     <string name="settingsPolicySourceWindowsUser">a política do Windows da sua conta</string>
     <string name="settingsPolicyUnknown">Ajustes que esta versão não aplica</string>
     <string name="settingsPolicyUnknownDescription">%1$s. Esta versão do Infinitary não muda nada por eles.</string>
+    <string name="settingsPolicyUnknownValues">Valores de lista que esta versão não conhece</string>
+    <string name="settingsPolicyUnknownValuesDescription">%1$s. Esta versão do Infinitary não permite nem bloqueia nada por eles.</string>
     <string name="settingsPolicyUnreadable">Política que não pôde ser lida</string>
     <string name="settingsPolicyUnreadableDescription">O Infinitary não conseguiu lê-la, então os navegadores das tarefas e as conexões de outros dispositivos ficam desativados até que consiga.</string>
     <string name="settingsPrivateSitesEmpty">Nenhum listado. Quando um tripulante precisar de um, seu imediato pergunta a você primeiro.</string>

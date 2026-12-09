@@ -4964,6 +4964,10 @@
 "settingsPolicyFrom" = "From %1$@";
 "settingsPolicyHeading" = "Set by your organization";
 "settingsPolicyIntro" = "Your organization manages these settings on this computer. They cannot be changed here.";
+"settingsPolicyListAllowedNone" = "Nothing is allowed.";
+"settingsPolicyListAllowedOnly" = "Only %1$@.";
+"settingsPolicyListBlocked" = "Blocked: %1$@.";
+"settingsPolicyListBlockedNone" = "Nothing is blocked.";
 "settingsPolicyOff" = "Off";
 "settingsPolicyOn" = "Allowed";
 "settingsPolicyRemote" = "Connections from other devices";
@@ -4974,6 +4978,8 @@
 "settingsPolicySourceWindowsUser" = "your account's Windows policy";
 "settingsPolicyUnknown" = "Settings this version does not apply";
 "settingsPolicyUnknownDescription" = "%1$@. This version of Infinitary changes nothing for them.";
+"settingsPolicyUnknownValues" = "List values this version does not know";
+"settingsPolicyUnknownValuesDescription" = "%1$@. This version of Infinitary allows and blocks nothing for them.";
 "settingsPolicyUnreadable" = "Policy that could not be read";
 "settingsPolicyUnreadableDescription" = "Infinitary could not read it, so task browsers and connections from other devices stay off until it can.";
 "settingsPrivateSitesEmpty" = "None listed. When a crewmate needs one, your first mate asks you first.";

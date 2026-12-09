@@ -4964,6 +4964,10 @@
 "settingsPolicyFrom" = "來自%1$@";
 "settingsPolicyHeading" = "由你的組織設定";
 "settingsPolicyIntro" = "你的組織在這台電腦上管理這些設定，無法在這裡更改。";
+"settingsPolicyListAllowedNone" = "不允許任何內容。";
+"settingsPolicyListAllowedOnly" = "僅限 %1$@。";
+"settingsPolicyListBlocked" = "已封鎖：%1$@。";
+"settingsPolicyListBlockedNone" = "沒有封鎖任何內容。";
 "settingsPolicyOff" = "關閉";
 "settingsPolicyOn" = "允許";
 "settingsPolicyRemote" = "來自其他裝置的連線";
@@ -4974,6 +4978,8 @@
 "settingsPolicySourceWindowsUser" = "你帳號的 Windows 原則";
 "settingsPolicyUnknown" = "此版本不套用的設定";
 "settingsPolicyUnknownDescription" = "%1$@。此版本的 Infinitary 不會因它們改變任何東西。";
+"settingsPolicyUnknownValues" = "此版本不認識的清單值";
+"settingsPolicyUnknownValuesDescription" = "%1$@。此版本的 Infinitary 不會因它們允許或封鎖任何內容。";
 "settingsPolicyUnreadable" = "無法讀取的原則";
 "settingsPolicyUnreadableDescription" = "Infinitary 無法讀取它，所以在能讀取之前，任務瀏覽器和來自其他裝置的連線都保持關閉。";
 "settingsPrivateSitesEmpty" = "還沒有列出任何網站。船員需要某個網站時，你的大副會先問你。";

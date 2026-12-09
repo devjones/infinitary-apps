@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
+import { LIST_RULES } from "../../tests/fixtures/policyListRules";
 import {
+  type EffectiveOf,
   type EffectivePolicy,
-  MANAGED_POLICY_KEYS,
-  type ManagedPolicyValues,
   POLICY_SOURCES_MAX,
   type PolicySource,
+  type PolicySourceOf,
+  type PolicyValuesOf,
   policyOf,
   strictestOf,
   strictestPolicy,
@@ -12,74 +14,147 @@ import {
 
 /**
  * The rule (docs/managed-policy.md, "The strictest value wins", from the
- * approved enterprise controls plan and the captain's answer "unreadable"):
- * a key is off once any source turns it off or any source is unreadable,
- * whatever the other sources say and in whatever order they come, and a
- * task reads the strictest of its home's and its computer's policies.
+ * approved enterprise controls plan, its policy lists part and the
+ * captain's answer "unreadable"): each key comes to the strictest value of
+ * every source by its kind - a switch is on once any source turns it on, an
+ * allow list holds only what every source naming it lists, a block list
+ * holds what any source lists - and an unreadable source turns every switch
+ * on, empties every allow list and adds nothing to a block list, whatever
+ * the other sources say and in whatever order they come. So adding a source
+ * never loosens any key, and a task reads the strictest of its home's and
+ * its computer's policies by the same rules.
  *
- * A bounded check: every list of up to three sources, each read or
- * unreadable with each key absent, false or true, in every order, run on
- * the real merge. The expected answer is worked out here from the rule's
- * sentence, never from the merge itself.
+ * A bounded check on the real merge, over a table with one key of each kind
+ * (`LIST_RULES`): every list of up to three sources, each read or
+ * unreadable, with the switch absent, false or true, and each list absent,
+ * empty, one item or two, in every order. The expected answer is worked out
+ * here from the rule's sentences, never from the merge itself.
  */
 
-const VALUES: readonly (boolean | undefined)[] = [undefined, false, true];
+type Rules = typeof LIST_RULES;
+type Source = PolicySourceOf<Rules>;
+type Effective = EffectiveOf<Rules>;
 
-function everySource(): PolicySource[] {
-  const sources: PolicySource[] = [];
-  for (const state of ["read", "unreadable"] as const)
-    for (const disableBrowser of VALUES)
-      for (const disableRemoteAccess of VALUES) {
-        const values: ManagedPolicyValues = {};
+const SWITCHES: readonly (boolean | undefined)[] = [undefined, false, true];
+const ALLOWS: readonly (string[] | undefined)[] = [
+  undefined,
+  [],
+  ["phones"],
+  ["phones", "work-computers"],
+];
+const BLOCKS: readonly (string[] | undefined)[] = [
+  undefined,
+  [],
+  ["ads.example.com"],
+  ["ads.example.com", "*.tracker.example"],
+];
+
+function everySource(): Source[] {
+  const base = {
+    kind: "file",
+    location: "/policy",
+    unknownKeys: [],
+    unknownValues: [],
+  } satisfies Partial<Source>;
+  // An unreadable source carries no values; its state alone counts.
+  const sources: Source[] = [{ ...base, state: "unreadable", values: {} }];
+  for (const disableBrowser of SWITCHES)
+    for (const allowRemoteAccess of ALLOWS)
+      for (const blockedSites of BLOCKS) {
+        const values: PolicyValuesOf<Rules> = {};
         if (disableBrowser !== undefined) values.disableBrowser = disableBrowser;
-        if (disableRemoteAccess !== undefined) values.disableRemoteAccess = disableRemoteAccess;
-        // An unreadable source carries no values; its state alone counts.
-        if (state === "unreadable" && Object.keys(values).length > 0) continue;
-        sources.push({ kind: "file", location: "/policy", state, values, unknownKeys: [] });
+        if (allowRemoteAccess !== undefined) values.allowRemoteAccess = allowRemoteAccess;
+        if (blockedSites !== undefined) values.blockedSites = blockedSites;
+        sources.push({ ...base, state: "read", values });
       }
   return sources;
 }
 
 const SOURCES = everySource();
 
-function* listsUpTo(size: number): Generator<PolicySource[]> {
+function* listsUpTo(size: number): Generator<Source[]> {
   yield [];
-  let lists: PolicySource[][] = [[]];
+  let lists: Source[][] = [[]];
   for (let length = 1; length <= size; length++) {
     lists = lists.flatMap((list) => SOURCES.map((source) => [...list, source]));
     yield* lists;
   }
 }
 
-/** The rule's sentence, one key at a time. */
-function expected(sources: readonly PolicySource[]): EffectivePolicy {
-  const turnsOff = (key: (typeof MANAGED_POLICY_KEYS)[number]) =>
-    sources.some((source) => source.state === "unreadable") ||
-    sources.some((source) => source.values[key] === true);
+/** The rule's sentences, one key at a time. */
+function expected(sources: readonly Source[]): Effective {
+  const unreadable = sources.some((source) => source.state === "unreadable");
+  const read = sources.filter((source) => source.state === "read");
+  const allowLists = read.flatMap((source) =>
+    source.values.allowRemoteAccess ? [source.values.allowRemoteAccess] : [],
+  );
+  const everyList = [...new Set(allowLists.flat())].filter((item) =>
+    allowLists.every((list) => list.includes(item)),
+  );
   return {
-    disableBrowser: turnsOff("disableBrowser"),
-    disableRemoteAccess: turnsOff("disableRemoteAccess"),
+    disableBrowser: unreadable || read.some((source) => source.values.disableBrowser === true),
+    allowRemoteAccess: unreadable ? [] : allowLists.length === 0 ? null : everyList.sort(),
+    blockedSites: [...new Set(read.flatMap((source) => source.values.blockedSites ?? []))].sort(),
   };
 }
 
-describe("the strictest value of every source wins", () => {
+/** Whether `after` allows nothing `before` did not and turns nothing back on. */
+function noLooser(before: Effective, after: Effective): boolean {
+  if (before.disableBrowser && !after.disableBrowser) return false;
+  if (before.allowRemoteAccess !== null) {
+    if (after.allowRemoteAccess === null) return false;
+    if (after.allowRemoteAccess.some((item) => !before.allowRemoteAccess?.includes(item)))
+      return false;
+  }
+  return before.blockedSites.every((item) => after.blockedSites.includes(item));
+}
+
+/** Every list of up to two sources and source added to it where the merge lets the addition loosen a key. */
+function loosenings(merge: (sources: readonly Source[]) => Effective): string[] {
+  const found: string[] = [];
+  for (const list of listsUpTo(2))
+    for (const added of SOURCES)
+      if (!noLooser(merge(list), merge([...list, added])))
+        found.push(JSON.stringify([...list, added].map((source) => source.values)));
+  return found;
+}
+
+const merge = (sources: readonly Source[]) => strictestOf(sources, LIST_RULES);
+
+describe("the strictest value of every source wins, for every kind of key", () => {
   it("for every list of up to three sources, in every order", () => {
     let cases = 0;
     for (const list of listsUpTo(3)) {
-      expect(strictestOf(list), JSON.stringify(list)).toEqual(expected(list));
+      expect(merge(list), JSON.stringify(list)).toEqual(expected(list));
       cases++;
     }
-    // 10 sources: 1 + 10 + 100 + 1000 lists, every order among them.
-    expect(cases).toBe(1111);
+    // 49 sources: 1 + 49 + 49² + 49³ lists, every order among them.
+    expect(cases).toBe(1 + 49 + 49 ** 2 + 49 ** 3);
   });
 
-  it("adding a source never turns a key back on", () => {
-    for (const list of listsUpTo(2))
-      for (const added of SOURCES) {
-        const before = strictestOf(list);
-        const after = strictestOf([...list, added]);
-        for (const key of MANAGED_POLICY_KEYS) if (before[key]) expect(after[key]).toBe(true);
+  it("adding a source never loosens any key", () => {
+    expect(loosenings(merge)).toEqual([]);
+  });
+
+  it("the check finds a merge where the last source wins", () => {
+    // The merge the rule forbids: each key takes the last source that names it.
+    const lastWins = (sources: readonly Source[]): Effective => {
+      const effective: Effective = {
+        disableBrowser: false,
+        allowRemoteAccess: null,
+        blockedSites: [],
+      };
+      for (const source of sources) {
+        if (source.values.disableBrowser !== undefined)
+          effective.disableBrowser = source.values.disableBrowser;
+        if (source.values.allowRemoteAccess !== undefined)
+          effective.allowRemoteAccess = source.values.allowRemoteAccess;
+        if (source.values.blockedSites !== undefined)
+          effective.blockedSites = source.values.blockedSites;
       }
+      return effective;
+    };
+    expect(loosenings(lastWins)).not.toEqual([]);
   });
 
   it("counts a source past what a report carries", () => {
@@ -89,6 +164,7 @@ describe("the strictest value of every source wins", () => {
       state: "read",
       values: { disableBrowser: false },
       unknownKeys: [],
+      unknownValues: [],
     };
     const last: PolicySource = { ...quiet, values: { disableRemoteAccess: true } };
     const policy = policyOf([...Array(POLICY_SOURCES_MAX).fill(quiet), last]);
@@ -98,23 +174,45 @@ describe("the strictest value of every source wins", () => {
 });
 
 describe("a task reads the strictest of its home's and its computer's policy", () => {
-  const EFFECTIVE: (EffectivePolicy | null)[] = [null];
+  const EFFECTIVE: (Effective | null)[] = [null];
   for (const disableBrowser of [false, true])
-    for (const disableRemoteAccess of [false, true])
-      EFFECTIVE.push({ disableBrowser, disableRemoteAccess });
+    for (const allowRemoteAccess of [null, [], ["phones"], ["phones", "work-computers"]])
+      for (const blockedSites of [[], ["ads.example.com"], ["*.tracker.example"]])
+        EFFECTIVE.push({ disableBrowser, allowRemoteAccess, blockedSites });
 
-  it("for every pair, either way round", () => {
+  it("for every pair, either way round, by each key's rule", () => {
     for (const home of EFFECTIVE)
-      for (const computer of EFFECTIVE)
-        for (const pair of [
-          [home, computer],
-          [computer, home],
-        ])
-          expect(strictestPolicy(...pair)).toEqual({
-            disableBrowser: Boolean(home?.disableBrowser || computer?.disableBrowser),
-            disableRemoteAccess: Boolean(
-              home?.disableRemoteAccess || computer?.disableRemoteAccess,
-            ),
-          });
+      for (const computer of EFFECTIVE) {
+        const lists = [home, computer].flatMap((policy) =>
+          policy?.allowRemoteAccess ? [policy.allowRemoteAccess] : [],
+        );
+        const want: Effective = {
+          disableBrowser: Boolean(home?.disableBrowser || computer?.disableBrowser),
+          allowRemoteAccess:
+            lists.length === 0
+              ? null
+              : [...new Set(lists.flat())]
+                  .filter((item) => lists.every((l) => l.includes(item)))
+                  .sort(),
+          blockedSites: [
+            ...new Set([...(home?.blockedSites ?? []), ...(computer?.blockedSites ?? [])]),
+          ].sort(),
+        };
+        expect(strictestPolicy([home, computer], LIST_RULES)).toEqual(want);
+        expect(strictestPolicy([computer, home], LIST_RULES)).toEqual(want);
+      }
+  });
+
+  it("with the shipped keys, as the task's policy reads them", () => {
+    const off: EffectivePolicy = { disableBrowser: true, disableRemoteAccess: false };
+    const remote: EffectivePolicy = { disableBrowser: false, disableRemoteAccess: true };
+    expect(strictestPolicy([off, remote])).toEqual({
+      disableBrowser: true,
+      disableRemoteAccess: true,
+    });
+    expect(strictestPolicy([null, null])).toEqual({
+      disableBrowser: false,
+      disableRemoteAccess: false,
+    });
   });
 });
