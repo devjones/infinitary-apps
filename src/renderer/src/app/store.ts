@@ -103,6 +103,12 @@ type ShellCore = {
   /** Replies this window saw, so a repeated line still starts a fresh fade. */
   lastTurnReplySeq: number;
   /**
+   * The Firstmate's words so far beside the message `askId` names, while the
+   * turn that read it runs (`firstmate_writing`); the reply line replaces
+   * them, and the busy signal falling or a new message clears them.
+   */
+  firstmateWriting: { askId: string; text: string } | null;
+  /**
    * The conversation's newest rounds for the strip (./strip, docs/composer.md
    * "The last turn"), with the `lastTurnSeq` it was read at; null until read
    * and on a home that refuses the read, when the strip shows messages alone.
@@ -359,6 +365,7 @@ export const useShellStore = create<ShellState>()((set, get) => ({
   lastTurn: null,
   lastTurnSeq: 0,
   lastTurnReplySeq: 0,
+  firstmateWriting: null,
   stripPage: null,
   initialized: false,
   cardsSnapshotLoaded: false,
@@ -450,7 +457,7 @@ export const useShellStore = create<ShellState>()((set, get) => ({
       );
     reads.push(readReleaseNotes());
     // A turn that ended while this Mac was away said so to nobody here.
-    set({ firstmateBusy: false, firstmateFolding: false });
+    set({ firstmateBusy: false, firstmateFolding: false, firstmateWriting: null });
     reads.push(readBoard(), get().loadFirstRun(), get().loadLastTurn());
     resyncReads();
     await Promise.allSettled(reads);
@@ -727,8 +734,11 @@ export const useShellStore = create<ShellState>()((set, get) => ({
           previous: s.lastTurn ? olderRound(s.lastTurn) : null,
         },
         lastTurnSeq: s.lastTurnSeq + 1,
+        firstmateWriting: null,
       }));
     }
+    if (event.type === "firstmate_writing")
+      set({ firstmateWriting: { askId: event.askId, text: event.text } });
     if (event.type === "firstmate_reply") {
       const reply = {
         text: event.text,
@@ -748,7 +758,11 @@ export const useShellStore = create<ShellState>()((set, get) => ({
           return turn.previous?.askId === event.askId
             ? { lastTurn: { ...turn, previous: { ...turn.previous, reply } } }
             : {};
-        return { lastTurn: { ...turn, reply }, lastTurnReplySeq: s.lastTurnReplySeq + 1 };
+        return {
+          lastTurn: { ...turn, reply },
+          lastTurnReplySeq: s.lastTurnReplySeq + 1,
+          firstmateWriting: null,
+        };
       });
     }
     // The crew orbit follows the same stream: spawns, activity, packets,
@@ -766,6 +780,7 @@ export const useShellStore = create<ShellState>()((set, get) => ({
       const folding = event.folding === true;
       set((s) => ({
         firstmateBusy: event.busy,
+        ...(event.busy ? {} : { firstmateWriting: null }),
         firstmateFolding: folding,
         firstmateFoldStarts: s.firstmateFoldStarts + (folding && !s.firstmateFolding ? 1 : 0),
       }));

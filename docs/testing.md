@@ -2168,14 +2168,14 @@ The app ticks at its own period, so a minute pass may or may not fall in a stret
 
 `pnpm bench:board` measures what a person feels and what a message costs on this Mac, and prints it as JSON on standard output; it grades nothing.
 Run `pnpm build` first and run it on a quiet Mac: it takes about twelve minutes, and shows the app's window and a grey cover over the whole screen for two of them.
-`INFINITARY_BOARD_PARTS` picks the parts to run, from `launch`, `claude`, `pi` and `threads` (all four when unset).
+`INFINITARY_BOARD_PARTS` picks the parts to run, from `launch`, `words`, `claude`, `pi` and `threads` (all five when unset).
 It launches the built app through `tests/e2e/launch.ts` in a throwaway data folder and HOME, with the stand-in model and the stand-in service manager (`tests/e2e/serviceManagerStandIn.ts`), never a real sign-in.
 Its launch and at-rest parts start the app through a small entry that first removes the switches Playwright adds to keep a hidden window painting, so a covered window may slow down as a person's does.
 Its in-front and behind-a-card readings keep the focus emulation Playwright sets on the window's page, so the message box holds the keys and its cursor blinks as in a person's frontmost window, even on a locked Mac.
 Before its covered reading it turns that emulation off, and it launches without the focus the launch helper emulates in each card's frame (`frameFocus: false`): either would keep a minimized or covered page visible.
 Its own Playwright configuration, `playwright.board.config.ts`, runs only `scripts/board/board.spec.ts`, so no journey lane, CI job or batch runs it.
 
-It reads four things:
+It reads five things:
 
 - **Launch.**
   Five cold launches, with no run in the background so the window starts one, and five relaunches beside the run the window before left running, each after one launch that is not counted.
@@ -2190,6 +2190,9 @@ It reads four things:
   A Mac whose screen is locked or asleep reports no window as hidden, even a minimized one, so its covered reading is the window at rest unhidden: compare covered readings only where `pageHidden` is true.
   An isolated launch reads no presence, so the figures draw there even on a locked screen; with `INFINITARY_PRESENCE=system` set, the app reads this Mac's own, and on a locked screen every reading is the app with nobody present (`docs/renderer.md`, "When the figures can be seen"); since nothing draws there, its launches wait for the first mate's state name instead of its first drawn frame.
   An isolated launch draws its window opaque, so the translucent material a person's window has is not in the reading.
+- **First word.**
+  Five short questions typed into the message box (`scripts/board/firstWord.ts`), each answered by the stand-in in one request whose first words it sends at once and whose rest it holds back for a second and a half: the time from Enter to that request reaching the stand-in, from the request to the first words drawn on the reply line, and from Enter to those words, all on the wall clock.
+  The printed numbers are the medians of the five.
 - **Requests.**
   Every model request a typed `hi` causes, and every one a read-only question about two named files in a seeded project causes, from its Enter until no request has arrived for three seconds and the first mate is idle (for the question, until the crewmate's answer, so a later wake of the first mate is not counted): who asked, the model, the number of tools and the characters of its system text, its tools and its messages.
   Once with the first mate on Claude through its own client, and once on the stand-in's provider through Pi.

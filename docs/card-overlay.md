@@ -138,7 +138,7 @@ A window whose box holds words of its own leaves them kept.
 Words an opening took stay kept until that opening hands back, so a page whose first reads fail, or that goes while starting, loses nothing: the next opening gets them again, and no window takes them meanwhile.
 
 A send carries the shown card's id as the window's does (`visibleCardId`), as a hint, not the topic.
-After a send from the box in this opening, the newest round - the message, the first mate's mark, its working words and its reply line - shows above the field on the same surface; it is not a button and opens nothing, since the conversation stays in the window.
+After a send from the box in this opening, the newest round - the message, the first mate's mark, its working words, its words so far as it writes and its reply line - shows above the field on the same surface; it is not a button and opens nothing, since the conversation stays in the window.
 
 ## On Windows
 
