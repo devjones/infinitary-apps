@@ -1011,6 +1011,7 @@ export async function createServices(
     install: hostSecretsInstall(host.app),
     userData: paths.userData,
     worktreesDir: paths.worktreesDir,
+    placedCopyFolder: (computer, task) => placed.copyFolder(computer, task),
     beforeUse: beforeAct,
     supervisor,
     tasks,

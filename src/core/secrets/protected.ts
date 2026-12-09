@@ -23,7 +23,7 @@ import { type CustodyRefusal, canonical, RootKeys, type SecretCustody, sha256 } 
 import { type HistoryItem, type JournalEntry, UseJournal } from "./journal";
 import { ReadAccess, type ReadPermission, SHORT_READ_SECONDS, SHORT_READ_USES } from "./readAccess";
 import {
-  elsewhereOperation,
+  elsewhereOperations,
   type PreparedRecipient,
   prepareRecipient,
   type RecipientFacts,
@@ -91,6 +91,13 @@ export type ProtectedSecretsOptions = {
    * to allow (docs/secrets.md, "Saved decisions"). Absent, every key counts.
    */
   approves?: (paired: string) => boolean;
+  /**
+   * A task's working copy on the computer that runs work it is placed on, by
+   * that computer's own folder for its working copies (`PlacedSessions`'
+   * roster), so a saved decision there follows the project too; absent, its
+   * keys stay bound to that computer (`elsewhereOperations`).
+   */
+  placedCopy?: (task: string, computer: string) => WorkingCopy | undefined;
   /**
    * Create the root key when nothing was ever sealed here. Only the trusted
    * controller's first Add sets it; an ordinary start never creates custody.
@@ -429,8 +436,9 @@ export class ProtectedSecrets implements SecretsBackend {
   /**
    * A use whose program runs on a computer that runs work (docs/secrets.md,
    * "On a computer that runs work"). That computer's recipient bound the
-   * facts; this owner checks the secrets, meets the saved decisions with an
-   * operation key that names the computer too, journals the use, raises the
+   * facts; this owner checks the secrets, meets the saved decisions with the
+   * project key when the run lies inside the task's working copy there and
+   * with a key that names the computer (`elsewhereOperations`), journals the use, raises the
    * same approval, and at the start hands the values to that computer once,
    * after its last authorization check. The computer checks its bound facts
    * again right before the program starts. A run the asking task's allowance
@@ -451,11 +459,10 @@ export class ProtectedSecrets implements SecretsBackend {
     const entries = await this.crewEntries(ready, input.env);
     if (!entries) return undefined;
     const facts = structuredClone(use.facts);
-    const operation = elsewhereOperation(use.computer.id, facts);
+    const place = asker ? this.options.placedCopy?.(asker.task, use.computer.id) : undefined;
     const recipient: PreparedRecipient = {
       facts,
-      operation,
-      operations: [operation],
+      ...elsewhereOperations(use.computer.id, facts, place),
       // That computer checks its bound files again right before the start.
       check: async () => true,
       launch: async (values, _base, authorized, launched) =>
@@ -1300,7 +1307,8 @@ export class ProtectedSecrets implements SecretsBackend {
       if (!entry?.discoverable) return { problem: "secret" };
       entries.push(entry);
     }
-    const operations = [elsewhereOperation(computer.id, facts)];
+    const place = asker ? this.options.placedCopy?.(asker.task, computer.id) : undefined;
+    const { operations } = elsewhereOperations(computer.id, facts, place);
     const decision = ready.authority.evaluate(refs, operations).effect;
     if (
       decision === "ask" &&
