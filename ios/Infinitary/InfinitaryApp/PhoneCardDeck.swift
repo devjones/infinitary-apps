@@ -47,7 +47,7 @@ struct PhoneCardDeckSlot: Identifiable {
     var tapFlyOff: ((PhoneSwipeTapDirection) async -> Void)?
 }
 
-/// Observable state for Swipe to decide on Home: drag position, tap fly-off, stamp, haptic tick, popover menu, and 4s Undo hold.
+/// Observable state for Swipe to decide on Home: drag position, tap fly-off, the choice's label (`stamp*`), haptic tick, popover menu, and 4s Undo hold.
 @MainActor @Observable final class PhoneCardDeckState {
     var offset: CGFloat = 0
     var offsetY: CGFloat = 0
@@ -149,15 +149,34 @@ struct PhoneCardDeckEdge: View {
     }
 }
 
-/// Applies the deck's throw offset, tap fly-off, bottom-anchored lean, Reduce Motion darkening, and stamp overlay.
-/// Stamp placement uses logical `.topLeading`/`.topTrailing` so SwiftUI mirrors it cleanly in right-to-left layouts.
+/// Applies the deck's throw offset, tap fly-off, bottom-anchored lean, Reduce Motion darkening, and the bookmark
+/// behind the card. The bookmark sits in the card's background, so it moves and leans with the card, draws under its
+/// face, and draws above the next card, which sits lower in the deck's stack.
 struct PhoneCardDeckShown: ViewModifier {
     let deck: PhoneCardDeckState
     let reduceMotion: Bool
     let rightToLeft: Bool
+    @State private var cardSize: CGSize = .zero
 
     func body(content: Content) -> some View {
         let base = content
+            .onGeometryChange(for: CGSize.self) { $0.size } action: { cardSize = $0 }
+            .background {
+                if !reduceMotion && !deck.resisted && deck.stampOpacity > 0 && !deck.stampWords.isEmpty {
+                    PhoneCardSwipeBookmark(
+                        words: deck.stampWords,
+                        isMain: (deck.stampSide ?? .towardMain) == .towardMain,
+                        armed: deck.armed,
+                        // SwiftUI mirrors `offset` and `rotationEffect` in a right-to-left layout, so on screen the
+                        // card travels and leans the other way from the deck's numbers there.
+                        travel: rightToLeft ? -deck.offset : deck.offset,
+                        lean: rightToLeft ? -deck.lean : deck.lean,
+                        cardSize: cardSize
+                    )
+                    .opacity(deck.stampOpacity)
+                    .allowsHitTesting(false)
+                }
+            }
             .overlay {
                 if reduceMotion && deck.dim > 0 {
                     RoundedRectangle(cornerRadius: PhoneTheme.cardRadius, style: .continuous)
@@ -165,21 +184,6 @@ struct PhoneCardDeckShown: ViewModifier {
                         .opacity(deck.dim)
                         .allowsHitTesting(false)
                         .accessibilityHidden(true)
-                }
-            }
-            .overlay(alignment: stampAlignment) {
-                if !reduceMotion && deck.stampOpacity > 0 && !deck.stampWords.isEmpty {
-                    PhoneCardSwipeStamp(
-                        words: deck.stampWords,
-                        side: deck.stampSide ?? .towardMain,
-                        armed: deck.armed,
-                        resisted: deck.resisted,
-                        rightToLeft: rightToLeft
-                    )
-                    .opacity(deck.stampOpacity)
-                    .padding(.top, 96)
-                    .padding(.horizontal, 16)
-                    .allowsHitTesting(false)
                 }
             }
             .opacity(deck.tapOpacity)
@@ -194,56 +198,139 @@ struct PhoneCardDeckShown: ViewModifier {
                 .rotationEffect(.degrees(reduceMotion ? 0 : deck.lean), anchor: .bottom)
         }
     }
-
-    /// Logical alignment: `.topLeading` sits on the trailing side of a `towardMain` throw in both LTR and RTL.
-    private var stampAlignment: Alignment {
-        (deck.stampSide ?? .towardMain) == .towardMain ? .topLeading : .topTrailing
-    }
 }
 
-/// The angled stamp drawn on the card during a throw: outline growing with travel, filled at the decide line,
-/// or dashed when resisted.
-struct PhoneCardSwipeStamp: View {
+/// INF-10660's bookmark: the choice's label on a tab behind the card's trailing edge, the edge the card moves away
+/// from, sliding out as the card travels so the label stays on screen. One shape, its notched ribbon tail included,
+/// takes one fill and one border (the captain: "make it all solid"): outlined while dragging, filled at the decide line.
+struct PhoneCardSwipeBookmark: View {
     let words: String
-    let side: PhoneSwipeSide
+    let isMain: Bool
     let armed: Bool
-    let resisted: Bool
-    let rightToLeft: Bool
+    /// The card's offset and lean as drawn on screen, so the bookmark's side and room follow what the eye sees.
+    let travel: CGFloat
+    let lean: Double
+    let cardSize: CGSize
+    @State private var width: CGFloat = 0
+    @Environment(\.layoutDirection) private var layoutDirection
 
     var body: some View {
-        let isMain = side == .towardMain
-        let angle = side.stampRotationDegrees(rightToLeft: rightToLeft)
-        let fill: Color = resisted
-            ? PhoneTheme.surface
-            : armed ? (isMain ? PhoneTheme.accent : PhoneTheme.text) : PhoneTheme.surface
-        let ink: Color = resisted
-            ? PhoneTheme.secondary
-            : armed ? (isMain ? PhoneTheme.onAccent : PhoneTheme.background) : (isMain ? PhoneTheme.accent : PhoneTheme.text)
-        let border: Color = resisted
-            ? PhoneTheme.muted
-            : isMain ? PhoneTheme.accent : (armed ? PhoneTheme.text : PhoneTheme.secondary)
-        let shape = RoundedRectangle(cornerRadius: 10, style: .continuous)
+        let direction: Double = travel > 0 ? 1 : -1
+        // The tail points away from the card, out of its trailing edge.
+        let tailLeft = direction > 0
+        let gutter = PhoneTheme.space4
+        let slide = CGFloat(PhoneSwipeBookmark.slide(
+            width: Double(width), direction: direction, offset: Double(travel), leanDeg: lean,
+            cardMinX: Double(gutter), cardWidth: Double(cardSize.width), cardHeight: Double(cardSize.height),
+            stageWidth: Double(cardSize.width + 2 * gutter)))
+        let fill: Color = armed ? (isMain ? PhoneTheme.accent : PhoneTheme.text) : PhoneTheme.surface
+        let tint: Color = armed || !isMain ? .clear : PhoneTheme.accentDim
+        let ink: Color = armed ? (isMain ? PhoneTheme.onAccent : PhoneTheme.background) : (isMain ? PhoneTheme.accent : PhoneTheme.text)
+        let border: Color = isMain ? PhoneTheme.accent : (armed ? PhoneTheme.text : PhoneTheme.secondary)
+        let shape = PhoneSwipeBookmarkShape(tailLeft: tailLeft)
+        let inner = PhoneSwipeBookmark.tailPt + 3
 
         Text(words)
-            .font(resisted ? PhoneFont.subheadline.weight(.semibold) : PhoneFont.headline.weight(.semibold))
+            .font(PhoneFont.bookmark)
             .foregroundStyle(ink)
             .lineLimit(1)
-            .padding(.horizontal, 12)
-            .padding(.vertical, 4)
-            .background(fill, in: shape)
-            .overlay {
-                if resisted {
-                    shape.strokeBorder(border, style: StrokeStyle(lineWidth: 2, dash: [6, 4]))
-                } else {
-                    shape.strokeBorder(border, lineWidth: 2)
-                }
+            .fixedSize()
+            .environment(\.layoutDirection, layoutDirection)
+            .padding(.leading, tailLeft ? inner : PhoneSwipeBookmark.paddingPt)
+            .padding(.trailing, tailLeft ? PhoneSwipeBookmark.paddingPt : inner)
+            .frame(height: PhoneSwipeBookmark.heightPt)
+            .background {
+                shape.fill(fill)
+                shape.fill(tint)
+                shape.strokeBorder(border, lineWidth: 2)
             }
-            .rotationEffect(.degrees(angle))
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+            .shadow(color: .black.opacity(0.18), radius: 3, y: 2)
+            .offset(x: tailLeft ? -slide : cardSize.width - width + slide, y: PhoneSwipeBookmark.topPt)
+            .frame(width: cardSize.width, height: cardSize.height, alignment: .topLeading)
+            // Placed by screen sides, since the card's travel and lean are measured on screen; the words keep the
+            // phone's own direction above.
+            .environment(\.layoutDirection, .leftToRight)
             .accessibilityIdentifier("swipe-stamp")
     }
 }
 
-/// Under Reduce Motion, the card stays still and darkens while this pill chip at the logical side carries the stamp.
+/// The bookmark's outline: a band whose outer end is a notched ribbon tail, cut `notchPt` deep.
+struct PhoneSwipeBookmarkShape: InsettableShape {
+    let tailLeft: Bool
+    var inset: CGFloat = 0
+
+    func path(in rect: CGRect) -> Path {
+        let r = rect.insetBy(dx: inset, dy: inset)
+        let notch = CGFloat(PhoneSwipeBookmark.notchPt) - inset
+        var path = Path()
+        if tailLeft {
+            path.move(to: CGPoint(x: r.minX, y: r.minY))
+            path.addLine(to: CGPoint(x: r.maxX, y: r.minY))
+            path.addLine(to: CGPoint(x: r.maxX, y: r.maxY))
+            path.addLine(to: CGPoint(x: r.minX, y: r.maxY))
+            path.addLine(to: CGPoint(x: r.minX + notch, y: r.midY))
+        } else {
+            path.move(to: CGPoint(x: r.maxX, y: r.minY))
+            path.addLine(to: CGPoint(x: r.minX, y: r.minY))
+            path.addLine(to: CGPoint(x: r.minX, y: r.maxY))
+            path.addLine(to: CGPoint(x: r.maxX, y: r.maxY))
+            path.addLine(to: CGPoint(x: r.maxX - notch, y: r.midY))
+        }
+        path.closeSubpath()
+        return path
+    }
+
+    func inset(by amount: CGFloat) -> Self {
+        var shape = self
+        shape.inset += amount
+        return shape
+    }
+}
+
+/// A held throw moves the card only 30% as far, which leaves the bookmark no room, so its reason shows in this dashed
+/// pill in the tab strip's place, with an arrow the way the finger pulls.
+struct PhoneCardSwipeReasonPill: View {
+    let reason: PhoneSwipeReasonShown
+    let context: PhoneMessageContext
+
+    var body: some View {
+        HStack(spacing: PhoneTheme.space2) {
+            if !reason.right { Image(systemName: "arrow.left") }
+            Text(reason.words).lineLimit(1).fixedSize()
+            if reason.right { Image(systemName: "arrow.right") }
+        }
+        .font(PhoneFont.headline)
+        .foregroundStyle(PhoneTheme.secondary)
+        .padding(.horizontal, 20)
+        .frame(height: PhoneSwipeBookmark.reasonPillPt)
+        .background(PhoneTheme.surface, in: Capsule())
+        .overlay { Capsule().strokeBorder(PhoneTheme.muted, style: StrokeStyle(lineWidth: 2, dash: [6, 4])) }
+        .fixedSize()
+        .opacity(context.swipeReasonOpacity)
+        .scaleEffect(0.9 + 0.1 * context.swipeReasonOpacity)
+        .allowsHitTesting(false)
+        .accessibilityIdentifier("swipe-stamp")
+    }
+}
+
+/// What the reason pill shows while a held throw resists: its words and the way the finger pulls on screen.
+struct PhoneSwipeReasonShown: Equatable {
+    let words: String
+    let right: Bool
+}
+
+/// The tab strip fades as the reason pill fades in over it. The fade is read here, not in the workspace's toolbar
+/// builder, so a held throw's per-frame fade redraws only the strip, never the whole workspace.
+struct PhoneSwipeReasonFades: ViewModifier {
+    let context: PhoneMessageContext
+
+    func body(content: Content) -> some View {
+        content.opacity(1 - context.swipeReasonOpacity)
+    }
+}
+
+/// Under Reduce Motion, the card stays still and darkens while this pill chip at the logical side carries the label.
 struct PhoneCardSwipeChip: View {
     let deck: PhoneCardDeckState
 
@@ -433,6 +520,13 @@ extension PhoneSwipeBlockReason {
 
 extension PhoneCards {
     var swipeToDecide: Bool { appearance?.swipeToDecide == true }
+    /// A held throw's reason while it shows, for the tab strip's place; Reduce Motion's chip carries it instead.
+    var swipeReasonShown: PhoneSwipeReasonShown? {
+        guard !reduceMotion, deck.resisted, deck.stampOpacity > 0, !deck.stampWords.isEmpty, let side = deck.stampSide else { return nil }
+        return PhoneSwipeReasonShown(words: deck.stampWords, right: side.physicalDirection(rightToLeft: isRightToLeft) > 0)
+    }
+    /// How far the reason pill has faded in, which changes every frame of a held throw and so travels apart from its words.
+    var swipeReasonOpacity: Double { swipeReasonShown == nil ? 0 : deck.stampOpacity }
     var isRightToLeft: Bool { layoutDirection == .rightToLeft }
 
     /// Cards currently on the stage: when Swipe to decide is on, a card waiting in the 4-second Undo hold
@@ -524,7 +618,8 @@ extension PhoneCards {
             deck.dim = reduceMotion ? 0.45 * p : 0
             deck.stampSide = side
             deck.stampWords = deckStampWords(for: outcome, on: card)
-            deck.stampOpacity = min(1, p * 2)
+            // The bookmark is whole a quarter of the way to the line; Reduce Motion's chip keeps its half.
+            deck.stampOpacity = min(1, p / (reduceMotion ? 0.5 : PhoneSwipeBookmark.fadeInShare))
         }
     }
 
