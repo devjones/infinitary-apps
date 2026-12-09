@@ -1,5 +1,5 @@
 import { createHash, randomBytes, randomUUID, verify, X509Certificate } from "node:crypto";
-import { chmodSync, existsSync, mkdirSync, readFileSync, rmSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, readFileSync } from "node:fs";
 import type { IncomingMessage } from "node:http";
 import { type NetworkInterfaceInfo, networkInterfaces } from "node:os";
 import { join } from "node:path";
@@ -16,7 +16,6 @@ import { COMPUTER, HERE } from "@shared/deviceNames";
 import {
   buildPairingLink,
   type DeviceAddresses,
-  type DeviceChip,
   type DeviceInvite,
   type DeviceInviteRequest,
   type DeviceSystem,
@@ -37,7 +36,6 @@ import type {
 import { devicePlace } from "@shared/signIns";
 import type { PhoneStandby } from "@shared/standbyPhone";
 import { type PhoneTailscale, tailscaleCallerLabel } from "@shared/tailscale";
-import type { z } from "zod";
 import {
   isThisMachine,
   LOOPBACK_ADDRESS,
@@ -63,48 +61,35 @@ import type { OwnKey } from "./ownKey";
 import { PairingAbilities } from "./pairingAbilities";
 import { PairingAdded } from "./pairingAdded";
 import { PairingAddresses } from "./pairingAddresses";
+import { PairingFarewells } from "./pairingFarewells";
 import { PairingHostTrust } from "./pairingHostTrust";
 import { PairingNames } from "./pairingNames";
 import type { DevicePairingOptions, Link } from "./pairingOptions";
 import { PairingPackageUpdate } from "./pairingPackageUpdate";
 import { type LetterTaken, PairingPushRecords, type PhoneLetterBox } from "./pairingPushRecords";
 import {
-  ANDROID_FILE,
-  androidFileSchema,
   type Entry,
   FAILED_UPDATES_FILE,
-  FAREWELL_FILE,
   failedUpdatesFileSchema,
-  farewellFileSchema,
   LIST_FILE,
   LIST_VERSION,
   listSchema,
   REACHED_FILE,
-  RETURNING_FILE,
-  RETURNING_KEY_FILE,
   type ReturningIdentity,
   reachedFileSchema,
-  readReturningKey,
-  returningIdSchema,
   SEEN_FILE,
   SOURCE_ALLOWED_FILE,
-  SSH_FILE,
   type SshCleanup,
-  type SshRecord,
-  SYSTEMS_FILE,
-  type SystemRecord,
   seenFileSchema,
   sourceAllowedFileSchema,
-  type sshCleanupSchema,
-  sshFileSchema,
-  systemsFileSchema,
-  TAKE_OVER_FILE,
-  takeOverIdSchema,
   WHEN_BACK_FILE,
   whenBackFileSchema,
 } from "./pairingRecords";
 import { joinedKind, REASONS, reachedOn, sameUser } from "./pairingRules";
+import { PairingSshRecords } from "./pairingSshRecords";
+import { PairingSystems, type SaidSystem } from "./pairingSystems";
 import { PairingTailscale } from "./pairingTailscale";
+import { PairingWayBack } from "./pairingWayBack";
 
 /**
  * Pairing (docs/devices.md): the one writer over `userData/devices/`, and
@@ -116,8 +101,6 @@ import { PairingTailscale } from "./pairingTailscale";
  * every address this computer has; the saved choice of one is read no more.
  */
 
-const FAREWELL_TELLS = 3;
-const FAREWELL_MS = 30 * 24 * 60 * 60 * 1000;
 /** How long a spent or expired link is still remembered, to say which it was. */
 const REMEMBER_LINK_MS = 24 * 60 * 60 * 1000;
 
@@ -181,12 +164,9 @@ export class DevicePairing implements PairedDevices {
   /** The computers to remove once they are back. */
   private whenBack = new Set<string>();
   /** Removed while out of reach, by key pin: when, and how often refused since. */
-  private farewells = new Map<string, { at: number; told: number }>();
+  private readonly farewells: PairingFarewells;
   /** How this Mac reaches each computer it set up over Remote Login. */
-  private sshRecords = new Map<string, SshRecord>();
-  private sshCleanupRecords = new Map<string, z.infer<typeof sshCleanupSchema>>();
-  /** Those records cannot be read: they are never written over, so nothing in them is lost. */
-  private sshUnreadable = false;
+  private readonly sshRecords: PairingSshRecords;
   /** The yeses on a check line, by the address the captain typed. */
   private readonly updatePeers = new Map<string, string>();
   private readonly packageUpdates: PairingPackageUpdate;
@@ -206,11 +186,9 @@ export class DevicePairing implements PairedDevices {
     { address: string | undefined; network: ReturnType<typeof reachedNetwork> }
   >();
   /** What each device said it is in its hello. */
-  private systems = new Map<string, SystemRecord>();
-  /** That could not be read this run: it is never written over, so nothing in it is lost. */
-  private systemsUnreadable = false;
-  /** `android.json` could not be read: it is never written over, and its phones read as iPhones meanwhile. */
-  private androidUnreadable = false;
+  private readonly systems: PairingSystems;
+  /** This home's own entries on the list: its way back, and the window it leaves when it moves. */
+  private readonly wayBack: PairingWayBack;
   private readonly phonePushRecords: PairingPushRecords;
   /** The names a person chose (docs/devices.md, "A name the person chooses"). */
   readonly names: PairingNames;
@@ -251,6 +229,18 @@ export class DevicePairing implements PairedDevices {
       options.computer,
     );
     this.names = new PairingNames(this.dir, write, problem);
+    this.farewells = new PairingFarewells(this.dir, () => this.now(), write, problem);
+    this.sshRecords = new PairingSshRecords(this.dir, () => this.now(), write, problem);
+    this.systems = new PairingSystems(this.dir, write, problem);
+    this.wayBack = new PairingWayBack({
+      dir: this.dir,
+      readable: () => !this.unreadable,
+      entries: () => this.entries,
+      save: (entries) => this.save(entries),
+      addOwnEntry: (name) => this.addOwnEntry(name),
+      removeOwnEntry: (deviceId) => this.removeOwnEntry(deviceId),
+      names: this.names,
+    });
     this.abilities = new PairingAbilities(this.dir, write, problem);
     this.hostTrust = new PairingHostTrust(this.dir, write, problem);
     this.packageUpdates = new PairingPackageUpdate(this.dir, write, problem);
@@ -534,10 +524,7 @@ export class DevicePairing implements PairedDevices {
     if (!gone) throw new Error("No device with that id is on the list.");
     this.save(this.entries.filter((entry) => entry !== gone));
     // Out of reach, it hears it was removed the next time it dials.
-    if (options.farewell) {
-      this.farewells.set(gone.keyPin, { at: this.now(), told: 0 });
-      this.saveFarewells();
-    }
+    if (options.farewell) this.farewells.keep(gone.keyPin);
     const view = this.viewOf(gone);
     this.updatePeers.delete(deviceId);
     if (this.seenAt.delete(deviceId)) this.saveSeen();
@@ -545,20 +532,10 @@ export class DevicePairing implements PairedDevices {
     if (this.sourceAllowedIds.delete(deviceId)) this.saveSourceAllowed();
     this.packageUpdates.forget(deviceId);
     if (this.whenBack.delete(deviceId)) this.saveWhenBack();
-    const ssh = this.sshRecords.get(deviceId);
-    if (ssh) {
-      this.sshRecords.delete(deviceId);
-      if (options.cleanUpThere && ssh.connection === "ssh")
-        this.sshCleanupRecords.set(deviceId, {
-          address: ssh.address,
-          name: deviceLabel(view),
-          at: this.now(),
-        });
-      this.saveSshRecords();
-    }
+    this.sshRecords.forget(deviceId, options.cleanUpThere, view);
     if (this.reachedAt.delete(deviceId)) this.saveReached();
     this.tailscale.forget(deviceId);
-    if (this.systems.delete(deviceId) && !this.systemsUnreadable) this.saveSystems();
+    this.systems.forget(deviceId);
     this.names.forget(deviceId);
     this.abilities.forget(deviceId);
     this.added.forget(deviceId);
@@ -645,14 +622,7 @@ export class DevicePairing implements PairedDevices {
    * What a device on the list said it is in its hello: kept when it says
    * something new, and Devices hears of it.
    */
-  noteSystem(
-    deviceId: string,
-    said: {
-      system?: DeviceSystem;
-      chip?: DeviceChip;
-      automaticStartup?: import("@shared/devices").AutomaticStartup;
-    },
-  ): void {
+  noteSystem(deviceId: string, said: SaidSystem): void {
     if (this.keepSystem(deviceId, said)) this.changed();
   }
 
@@ -703,55 +673,10 @@ export class DevicePairing implements PairedDevices {
     return this.systems.get(deviceId)?.system;
   }
 
-  /**
-   * Keeps what a device said it is; true when that changed what is kept.
-   * Whether a device is a phone is fixed by the first system it declares
-   * (at pairing, or at its first hello for a device paired before systems
-   * were kept): a later word that would move it into or out of phone is
-   * refused and logged.
-   */
-  private keepSystem(
-    deviceId: string,
-    said: {
-      system?: DeviceSystem;
-      chip?: DeviceChip;
-      automaticStartup?: import("@shared/devices").AutomaticStartup;
-    },
-  ): boolean {
-    if (this.unreadable || this.systemsUnreadable) return false;
-    if (!this.entries.some((entry) => entry.id === deviceId)) return false;
-    const kept = this.systems.get(deviceId);
-    let nextSystem = said.system ?? kept?.system;
-    if (
-      kept?.system !== undefined &&
-      said.system !== undefined &&
-      isPhone(kept) !== isPhone({ system: said.system })
-    ) {
-      // i18n-exempt: a log line, never shown
-      this.onProblem(
-        `device ${deviceId} said ${said.system} after ${kept.system}; keeping ${kept.system}`,
-      );
-      nextSystem = kept.system;
-    }
-    const next: SystemRecord = {
-      ...kept,
-      ...(said.chip !== undefined ? { chip: said.chip } : {}),
-      ...(said.automaticStartup !== undefined ? { automaticStartup: said.automaticStartup } : {}),
-      ...(nextSystem !== undefined ? { system: nextSystem } : {}),
-    };
-    if (
-      kept?.system === next.system &&
-      kept?.chip === next.chip &&
-      kept?.automaticStartup === next.automaticStartup
-    )
-      return false;
-    this.systems.set(deviceId, next);
-    try {
-      this.saveSystems();
-    } catch (error) {
-      this.onProblem(`could not keep what a device is: ${(error as Error).message}`);
-    }
-    return true;
+  /** What a device on the list said it is (`PairingSystems.keep`); true when that changed what is kept. */
+  private keepSystem(deviceId: string, said: SaidSystem): boolean {
+    if (this.unreadable || !this.entries.some((entry) => entry.id === deviceId)) return false;
+    return this.systems.keep(deviceId, said);
   }
 
   /** When the device was last in reach, if this Mac ever saw it. */
@@ -848,29 +773,6 @@ export class DevicePairing implements PairedDevices {
   }
 
   /**
-   * The computers that reach this Mac only through this Mac's own SSH
-   * connection, with the address it reaches each at: what keeps that
-   * connection open reads them (docs/devices.md, "Through the home's SSH").
-   * None when what was kept cannot be read: they are out of reach, never
-   * off the list.
-   */
-  sshConnections(): { deviceId: string; address: string }[] {
-    return [...this.sshRecords]
-      .filter(([deviceId, record]) => record.connection === "ssh" && this.holds(deviceId))
-      .map(([deviceId, record]) => ({ deviceId, address: record.address }));
-  }
-
-  /**
-   * The computers this Mac removed whose Firstmate it has yet to remove over
-   * SSH, bound to the removed computer's id and the address it was reached
-   * at (docs/devices.md, "Removing it there"). None when what was kept cannot
-   * be read.
-   */
-  sshCleanups(): SshCleanup[] {
-    return [...this.sshCleanupRecords].map(([deviceId, cleanup]) => ({ deviceId, ...cleanup }));
-  }
-
-  /**
    * What a reset keeps of the computers in `ids` it cannot tell it was
    * removed (docs/reset.md, "Computers out of reach"): this home's key, each
    * one's key pin, and where this Mac reaches it over Remote Login with the
@@ -896,10 +798,18 @@ export class DevicePairing implements PairedDevices {
     return { at, home: { key, cert, pin }, computers };
   }
 
-  /** What Firstmate set up on a removed computer is gone there, or this Mac stopped trying. */
+  // How this Mac reaches computers over Remote Login (`PairingSshRecords`, `./pairingSshRecords.ts`).
+
+  sshConnections(): { deviceId: string; address: string }[] {
+    return this.sshRecords.connections((deviceId) => this.holds(deviceId));
+  }
+
+  sshCleanups(): SshCleanup[] {
+    return this.sshRecords.cleanups();
+  }
+
   cleanedUp(deviceId: string): void {
-    if (!this.sshCleanupRecords.delete(deviceId)) return;
-    this.saveSshRecords();
+    this.sshRecords.cleanedUp(deviceId);
   }
 
   /**
@@ -910,19 +820,10 @@ export class DevicePairing implements PairedDevices {
    */
   setSshAddress(deviceId: string, address: string): DeviceView {
     this.refuseWhileUnreadable();
-    const record = this.sshRecords.get(deviceId);
     const entry = this.entries.find((each) => each.id === deviceId);
-    if (!record || !entry)
+    if (!this.sshRecords.has(deviceId) || !entry)
       throw new Error(`${HERE.This} reaches no computer with that id over SSH.`);
-    if (this.sshUnreadable)
-      throw new Error(
-        `How ${HERE.this} reaches the ${COMPUTER.many} it added by their address cannot be read.`,
-      );
-    if (record.address !== address) {
-      this.sshRecords.set(deviceId, { ...record, address });
-      this.saveSshRecords();
-      this.changed();
-    }
+    if (this.sshRecords.setAddress(deviceId, address)) this.changed();
     return this.viewOf(entry);
   }
 
@@ -1068,7 +969,7 @@ export class DevicePairing implements PairedDevices {
     if (kind === "view" && request.data.controls === true && !this.abilities.unreadable())
       this.abilities.keep(entry.id, kind, { control: true, work: false }, true);
     this.noteReached(entry.id, reached);
-    this.keepSshRecord(entry.id, link);
+    this.sshRecords.keep(entry.id, link);
     // What it said it runs is kept now, so a phone is known to be one before its first hello.
     if (system) this.keepSystem(entry.id, { system });
     this.changed();
@@ -1100,10 +1001,7 @@ export class DevicePairing implements PairedDevices {
     system: DeviceSystem | undefined,
   ): PairOutcome {
     if (!listed) {
-      if (this.farewells.delete(devicePin)) {
-        this.saveFarewells();
-        this.changed();
-      }
+      if (this.farewells.heard(devicePin)) this.changed();
       return { ok: false, refused: "removed", reason: REASONS.removed };
     }
     // A computer keeps its kind when it finds this Mac again: one that runs
@@ -1122,7 +1020,7 @@ export class DevicePairing implements PairedDevices {
     this.noteReached(listed.id, reached);
     // Found by Add it at an address over Remote Login: that address now
     // reaches it, to update it there and remove what it set up there.
-    this.keepSshRecord(listed.id, link);
+    this.sshRecords.keep(listed.id, link);
     this.changed();
     try {
       this.onJoined(
@@ -1172,7 +1070,7 @@ export class DevicePairing implements PairedDevices {
   any(): boolean {
     if (this.unreadable) return false;
     if (this.entries.length > 0) return true;
-    if (this.awaitingFarewell()) return true;
+    if (this.farewells.awaiting()) return true;
     const now = this.now();
     for (const link of this.links.values()) if (!link.spent && link.expiresAt > now) return true;
     return false;
@@ -1231,23 +1129,9 @@ export class DevicePairing implements PairedDevices {
         ...(entry.onThisMac !== undefined ? { onThisMac: entry.onThisMac } : {}),
       };
     }
-    const farewell = this.farewells.get(devicePin);
-    if (farewell) {
-      // Refused, it hears it was removed; told enough, it is forgotten.
-      farewell.told += 1;
-      if (farewell.told >= FAREWELL_TELLS) this.farewells.delete(devicePin);
-      this.saveFarewells();
-      if (!this.farewells.has(devicePin)) this.changed();
-    }
+    // Refused, it hears it was removed; told enough, it is forgotten.
+    if (this.farewells.refused(devicePin)) this.changed();
     return null;
-  }
-
-  /** Whether a computer removed while out of reach has yet to hear it, within its time. */
-  private awaitingFarewell(): boolean {
-    const now = this.now();
-    for (const [pin, farewell] of this.farewells)
-      if (farewell.at + FAREWELL_MS <= now) this.farewells.delete(pin);
-    return this.farewells.size > 0;
   }
 
   /** Whether the saved list could be read: an unreadable one holds no device, yet loses none. */
@@ -1311,22 +1195,6 @@ export class DevicePairing implements PairedDevices {
     return this.home;
   }
 
-  /**
-   * The takeover that made this home from a copy, read from its record
-   * (`devices/take-over.json`, docs/devices.md "Taking over"), said in every
-   * welcome; null for a home a move or a first start made.
-   */
-  takeOver(): string | null {
-    try {
-      const read = takeOverIdSchema.safeParse(
-        JSON.parse(readFileSync(join(this.dir, TAKE_OVER_FILE), "utf8")),
-      );
-      return read.success ? read.data.id : null;
-    } catch {
-      return null;
-    }
-  }
-
   /** Which home of its record this is (`./homeNumber.ts`), said in every welcome. */
   homeNumber(): number {
     return readHomeNumber(this.dir);
@@ -1342,59 +1210,30 @@ export class DevicePairing implements PairedDevices {
     writeHomeNumber(this.dir, homeNumber);
   }
 
-  /**
-   * This home's way back should a computer that keeps a copy take over
-   * (docs/devices.md, "An old home that returns"), made once while copies
-   * are kept: a Mac on the list, named in the record, with a key that stays
-   * here. Answers it, or null while the list cannot be read.
-   */
+  // This home's own entries and what made it (`PairingWayBack`, `./pairingWayBack.ts`).
+
+  takeOver(): string | null {
+    return this.wayBack.takeOver();
+  }
+
   returningIdentity(name: string): ReturningIdentity | null {
-    if (this.unreadable) return null;
-    const kept = this.ownReturning();
-    if (kept && this.entries.some((entry) => entry.id === kept.deviceId)) return kept;
-    const made = this.addOwnEntry(name);
-    writePrivate(
-      join(this.dir, RETURNING_KEY_FILE),
-      `${JSON.stringify({ version: 1, ...made })}\n`,
-    );
-    writePrivate(
-      join(this.dir, RETURNING_FILE),
-      `${JSON.stringify({ version: 1, deviceId: made.deviceId })}\n`,
-    );
-    return made;
+    return this.wayBack.returningIdentity(name);
   }
 
-  /** The way back this home made, whose key it keeps; null on a home that made none. */
   ownReturning(): ReturningIdentity | null {
-    return readReturningKey(this.dir);
+    return this.wayBack.ownReturning();
   }
 
-  /** No copy is kept any more: the way back goes from the list and the record. */
   dropReturning(): void {
-    const kept = this.ownReturning();
-    if (!kept) return;
-    this.removeOwnEntry(kept.deviceId);
-    rmSync(join(this.dir, RETURNING_KEY_FILE), { force: true });
-    rmSync(join(this.dir, RETURNING_FILE), { force: true });
+    this.wayBack.dropReturning();
   }
 
-  /**
-   * The window this computer becomes when the first mate moves away from it
-   * (docs/devices.md, "Moving the first mate"): a Mac on the list, with a
-   * key made here, written before the record crosses so the new home holds
-   * it. Answers its id and key; the grant dials the new home.
-   */
   addMovedHome(name: string, destinationId: string): ReturningIdentity {
-    const made = this.addOwnEntry(name);
-    this.names.handOver(destinationId, made.deviceId);
-    return made;
+    return this.wayBack.addMovedHome(name, destinationId);
   }
 
-  /** Takes back the window `addMovedHome` added, for a move that did not finish, with this home's own name. */
   removeMovedHome(deviceId: string): void {
-    if (!this.entries.some((entry) => entry.id === deviceId)) return;
-    this.names.takeBack(deviceId);
-    this.removeOwnEntry(deviceId);
+    this.wayBack.removeMovedHome(deviceId);
   }
 
   /** A chosen name (`PairingNames.rename`); `homeName` is this computer's own name. */
@@ -1459,7 +1298,7 @@ export class DevicePairing implements PairedDevices {
       return;
     }
     this.restoreKinds();
-    this.dropCarriedReturning();
+    this.wayBack.dropCarried();
   }
 
   /**
@@ -1477,32 +1316,6 @@ export class DevicePairing implements PairedDevices {
       // i18n-exempt: a log line, never shown
       this.onProblem(`could not write the list narrower again: ${(error as Error).message}`);
     }
-  }
-
-  /**
-   * A way back that crossed a move (docs/devices.md, "An old home that
-   * returns"): the record names it, but its key stayed on the old home, and
-   * no takeover made this home, whose record would keep it so the old home
-   * can return. The old home joins as a Mac of its own, so it leaves the
-   * list and the record.
-   */
-  private dropCarriedReturning(): void {
-    if (
-      existsSync(join(this.dir, RETURNING_KEY_FILE)) ||
-      existsSync(join(this.dir, TAKE_OVER_FILE))
-    )
-      return;
-    let deviceId: string;
-    try {
-      deviceId = returningIdSchema.parse(
-        JSON.parse(readFileSync(join(this.dir, RETURNING_FILE), "utf8")),
-      ).deviceId;
-    } catch {
-      return;
-    }
-    if (this.entries.some((entry) => entry.id === deviceId))
-      this.save(this.entries.filter((entry) => entry.id !== deviceId));
-    rmSync(join(this.dir, RETURNING_FILE), { force: true });
   }
 
   /** When devices were last seen, and which wait to be removed; what cannot be read is nothing. */
@@ -1539,30 +1352,8 @@ export class DevicePairing implements PairedDevices {
       this.seenUnreadable = true;
       this.onProblem("When devices were last seen cannot be read; Devices starts without it.");
     }
-    try {
-      const path = join(this.dir, FAREWELL_FILE);
-      if (existsSync(path))
-        this.farewells = new Map(
-          farewellFileSchema
-            .parse(JSON.parse(readFileSync(path, "utf8")))
-            .removed.map(({ keyPin, at, told }) => [keyPin, { at, told }]),
-        );
-    } catch {
-      this.onProblem("Which removed computers have yet to hear it cannot be read.");
-    }
-    try {
-      const path = join(this.dir, SSH_FILE);
-      if (existsSync(path)) {
-        const read = sshFileSchema.parse(JSON.parse(readFileSync(path, "utf8")));
-        this.sshRecords = new Map(Object.entries(read.devices));
-        this.sshCleanupRecords = new Map(Object.entries(read.cleanups ?? {}));
-      }
-    } catch {
-      this.sshUnreadable = true;
-      this.onProblem(
-        `How ${HERE.this} reaches the ${COMPUTER.many} it added by their address cannot be read.`,
-      );
-    }
+    this.farewells.load();
+    this.sshRecords.load();
     try {
       const path = join(this.dir, REACHED_FILE);
       if (existsSync(path))
@@ -1583,28 +1374,7 @@ export class DevicePairing implements PairedDevices {
     } catch {
       this.onProblem("Which devices to remove once they are back cannot be read.");
     }
-    try {
-      const path = join(this.dir, SYSTEMS_FILE);
-      if (existsSync(path))
-        this.systems = new Map(
-          Object.entries(systemsFileSchema.parse(JSON.parse(readFileSync(path, "utf8"))).devices),
-        );
-    } catch {
-      this.systemsUnreadable = true;
-      this.onProblem("What each device is cannot be read; Devices names each one a computer.");
-    }
-    try {
-      const path = join(this.dir, ANDROID_FILE);
-      if (!this.systemsUnreadable && existsSync(path))
-        for (const id of androidFileSchema.parse(JSON.parse(readFileSync(path, "utf8"))).devices) {
-          const kept = this.systems.get(id);
-          if (kept?.system === "ios") this.systems.set(id, { ...kept, system: "android" });
-        }
-    } catch {
-      this.androidUnreadable = true;
-      // i18n-exempt: a log line, never shown
-      this.onProblem("Which phones are Android phones cannot be read; each reads as an iPhone.");
-    }
+    this.systems.load();
     this.phonePushRecords.load();
   }
 
@@ -1616,42 +1386,6 @@ export class DevicePairing implements PairedDevices {
   /** Keeps an address only after Remote Login verified this worker's grant. */
   rememberPackageUpdateAddress(deviceId: string, address: string): void {
     if (this.holds(deviceId) && this.packageUpdates.remember(deviceId, address)) this.changed();
-  }
-
-  /**
-   * A link the home used over Remote Login: the address that reached the
-   * device is kept with it, and how it reaches this Mac from now on.
-   */
-  private keepSshRecord(deviceId: string, link: Link): void {
-    if (!link.remoteLogin) return;
-    const record: SshRecord = {
-      address: link.remoteLogin,
-      connection: link.via === "ssh" ? "ssh" : "network",
-    };
-    const kept = this.sshRecords.get(deviceId);
-    if (kept?.address === record.address && kept.connection === record.connection) return;
-    this.sshRecords.set(deviceId, record);
-    try {
-      this.saveSshRecords();
-    } catch (error) {
-      this.onProblem(`could not keep where a device was added: ${(error as Error).message}`);
-    }
-  }
-
-  private saveSshRecords(): void {
-    if (this.sshUnreadable) {
-      this.onProblem(
-        `How ${HERE.this} reaches the ${COMPUTER.many} it added by their address is kept as it was.`,
-      );
-      return;
-    }
-    this.writeFile(SSH_FILE, {
-      version: 1,
-      devices: Object.fromEntries(this.sshRecords),
-      ...(this.sshCleanupRecords.size > 0
-        ? { cleanups: Object.fromEntries(this.sshCleanupRecords) }
-        : {}),
-    });
   }
 
   /** A device as every reader sees it: never its key's pin, with where it was added over Remote Login. */
@@ -1685,13 +1419,6 @@ export class DevicePairing implements PairedDevices {
     };
   }
 
-  private saveFarewells(): void {
-    this.writeFile(FAREWELL_FILE, {
-      version: 1,
-      removed: [...this.farewells].map(([keyPin, farewell]) => ({ keyPin, ...farewell })),
-    });
-  }
-
   private saveSeen(): void {
     this.writeFile(SEEN_FILE, { version: 1, seen: Object.fromEntries(this.seenAt) });
   }
@@ -1717,28 +1444,6 @@ export class DevicePairing implements PairedDevices {
     this.writeFile(FAILED_UPDATES_FILE, {
       version: 1,
       devices: Object.fromEntries(this.failedUpdates),
-    });
-  }
-
-  /**
-   * An Android phone is saved as `ios` in `systems.json`, which an older build reads strictly, and named in
-   * `android.json` beside it (`ANDROID_FILE`). Only an id `systems.json` keeps as `ios` is read as `android`, so a
-   * stop between the two writes leaves every phone a phone and never makes a computer or an iPhone one.
-   */
-  private saveSystems(): void {
-    const android = [...this.systems]
-      .filter(([, record]) => record.system === "android")
-      .map(([id]) => id);
-    if (!this.androidUnreadable && (android.length || existsSync(join(this.dir, ANDROID_FILE))))
-      this.writeFile(ANDROID_FILE, { version: 1, devices: android });
-    this.writeFile(SYSTEMS_FILE, {
-      version: 1,
-      devices: Object.fromEntries(
-        [...this.systems].map(([id, record]) => [
-          id,
-          record.system === "android" ? { ...record, system: "ios" } : record,
-        ]),
-      ),
     });
   }
 
