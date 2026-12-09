@@ -102,7 +102,7 @@ import { useShellStore } from "../store";
 import { TOP_BAR_HEIGHT } from "../TopBar";
 import { CardEdges, FocusEdge, FoldedRailTabs } from "./CardEdges";
 import { CardList } from "./CardList";
-import { COLUMN_ATTRIBUTE } from "./columnFocus";
+import { COLUMN_ATTRIBUTE, lastColumn } from "./columnFocus";
 import { EntrySurface } from "./EntrySurface";
 import {
   drawnBody,
@@ -123,6 +123,7 @@ import {
   columnBand,
   columnPlaces,
   columnsOnScreen,
+  keepsConversation,
   LIST_COLUMN,
 } from "./viewColumns";
 import { listSlides, slideList, useViewTurn, viewStageMove } from "./viewTurn";
@@ -328,7 +329,15 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
   // The conversation, a view of the stage of its own (docs/renderer.md, "The
   // center views"), is drawn as an entry of the stage while it is shown, in
   // front of the stack's, which the pager still counts.
-  const conversation = useShellStore((s) => s.conversation);
+  const keptConversation = useShellStore((s) => s.conversation);
+  // The render that drops columns draws what the drop rule leaves, before
+  // `standColumns` writes it, so no column the keyboard is in unmounts for a frame.
+  const dropping = band < useShellStore((s) => s.viewBand);
+  const conversation = !dropping
+    ? keptConversation
+    : keepsConversation(band, lastColumn())
+      ? (keptConversation ?? LATEST_ROUNDS)
+      : null;
   const conversationOn = conversationShown({ conversation, viewBand: band });
   const conversationEntry = useMemo(
     () => (conversation && conversationOn ? conversationStageEntry(conversation) : undefined),
