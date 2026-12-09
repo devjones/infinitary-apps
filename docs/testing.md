@@ -666,6 +666,18 @@ Any other run, including one with no earlier pass, a resolved conflict or an edi
 The trade: a break that others' changes bring into a branch file the rebase did not touch, outside what the typecheck sees, shows in the branch check or the batch instead of before the push.
 `tests/rebase-recheck.test.ts` drives each case through real git.
 
+### A conflict repair's gate
+
+A conflict repair is a rebuild this project's batch line asked for, a change brought up to date on a batch's or practice version or on `main`, declared with `check_change conflictRepair` (`docs/forge.md`, "A change rebuilt while it waits").
+It passes one gate, its branch checks, with focused tests before the push, and runs no `pnpm check:changed` (INF-10875's plan, the captain's pick "Start now" on fix-one-gate).
+Repo rule: this is how this repository's crewmates work, and no app behavior reads it.
+Why: the change already passed `pnpm check:changed` before it was approved, and a rebuild waits in the heavy-run line behind other tasks' runs; in one day four rebuilds waited 30 to 40 minutes there and the batch formed without them, while the branch check of a version built on a batch or practice version skips every other step and passes in about a minute ("A pushed branch").
+The focused tests are `pnpm exec vitest run` on the test files of the files whose merge clashed, and on the test files that changed on either side of that clash; a clash in a journey, phone or generated file runs the check that owns it ("What a task branch requests") or regenerates the file with its script.
+Run them directly, since a local `vitest run` takes its own place in the line ("A local heavy run's place").
+Then push, read the branch checks and declare the repair; the batch's own checks run everything else beside the other changes.
+The full `pnpm check:changed` runs again when the resolution edits anything beyond the clashing files, or when the repair carries a fix for the change's own failing check.
+The trade: a break that the resolution brings into a file no focused test covers shows in the branch check or the batch, so a hold of the batch becomes more likely than with the full gate.
+
 ## A local heavy run's place
 
 Run a check directly only when you know before launch that the whole invocation needs little CPU and memory, such as `git diff --check` or an incremental check whose narrow scope and warm inputs are already known.
