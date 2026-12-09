@@ -582,15 +582,15 @@ export class Shell {
   }
 
   /**
-   * Whether a kept first mate the window does not show answers from here,
-   * as its own link says (docs/view.md, "Several first mates"): `checking`
-   * while it dials, `answers` once welcomed, `not-answering` after it lost it,
-   * `cannot-control` from its refusal of this computer's control until it
-   * lets the link in again, its retries included.
+   * Whether a kept first mate the window does not show answers from here, as its own link says
+   * (docs/view.md, "Several first mates"): `checking` while it dials, `answers` once welcomed,
+   * `not-answering` after it lost it, `cannot-control` from its refusal of this computer's control
+   * until it lets the link in again, retries included, or as soon as this computer's work hears
+   * control is off there (`workSaysOff`), which counts before that refusal arrives.
    */
-  private reachOf(id: string): FirstMateReach {
+  private reachOf(id: string, workSaysOff = false): FirstMateReach {
     const said = this.links.get(id)?.thisMac();
-    if (said?.role === "view" && said.controlOff) return "cannot-control";
+    if (workSaysOff || (said?.role === "view" && said.controlOff)) return "cannot-control";
     if (said?.role !== "view" || said.contact === "reaching") return "checking";
     return said.contact === "in-reach" ? "answers" : "not-answering";
   }
@@ -637,15 +637,13 @@ export class Shell {
     );
     for (const { id, record } of kept) {
       const cannotControl = this.workGrant.controlOffThere(record.grant.deviceId);
-      const runsWork = cannotControl || working.includes(id);
       rows.push({
         id,
         name: record.name ?? record.grant.at,
         own: false,
-        // The work link's own word that control is off here counts before the window link's refusal arrives.
-        reach: id === shown ? "shown" : cannotControl ? "cannot-control" : this.reachOf(id),
-        runsWork,
-        listedAsWork: !runsWork && record.grant.kind === "mac",
+        reach: id === shown ? "shown" : this.reachOf(id, cannotControl),
+        runsWork: cannotControl || working.includes(id),
+        listedAsWork: !cannotControl && !working.includes(id) && record.grant.kind === "mac",
         takeOver: id === shown ? undefined : this.rowTakeOver(id),
       });
     }
