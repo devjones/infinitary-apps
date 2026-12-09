@@ -17,6 +17,7 @@ import { ENDED_CLOSE_CARD_LABEL } from "@shared/endedCard";
 import { formatTime } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import { hasNotTypingKeys } from "@shared/keyboard";
+import { questionSendKeyLabel } from "@shared/questionSend";
 import { CAPTAIN_COMMAND } from "@shared/through";
 import {
   type CSSProperties,
@@ -45,6 +46,7 @@ import { Button, focusWithRing, IconButton, type ImageAttachment, MicroLabel } f
 import { CardSizeContext } from "../design/cards/CardSize";
 import { ComposerCount, ComposerCountAnnouncer, ComposerField } from "../design/core/ComposerField";
 import { isComposing } from "../design/core/composing";
+import { thisDesktop } from "../design/core/desktop";
 import {
   AddFilesButton,
   FilesStatus,
@@ -59,6 +61,7 @@ import { AnnotationPopovers, NO_NOTES, NoteAnchor, QueuedNotes } from "./Annotat
 import { FOLLOW_SLACK_PX } from "./CrewmateView";
 import { LinkedText } from "./LinkedText";
 import type { CollectAnswers } from "./PrototypeBody";
+import { useAsking } from "./questionSend";
 import { ReplyPictureChips } from "./ReplyPictureChips";
 import { RevisionLinks } from "./RevisionNavigation";
 import { useMessageEntrance, useWorkingEntrance } from "./SurfaceReveal";
@@ -173,7 +176,11 @@ const chatIcon = (
   </svg>
 );
 
-/** The key Chat shows: Enter in the field sends the same reply. */
+/**
+ * The key Chat shows: Enter in the field sends the same reply, and while
+ * focus rests on one of the body's questions, the send key there does
+ * (docs/keyboard.md, "Moving between a card's questions").
+ */
 const CHAT_KEY = "⏎";
 
 /**
@@ -231,6 +238,7 @@ export function ChatButton({
   const length = composeTurnText(draft, []).length;
   const over = limitBand(length, CARD_REPLY_MAX_CHARS) === "over";
   const notes = useShellStore((s) => s.replyNotes[cardId] ?? NO_NOTES);
+  const asking = useAsking(cardId);
   const something =
     length > 0 ||
     images.length > 0 ||
@@ -263,7 +271,7 @@ export function ChatButton({
       // Named, it needs no icon or key: the thread's column keeps room for the field,
       // whose Enter still sends.
       icon={naming ? undefined : chatIcon}
-      keys={naming ? undefined : CHAT_KEY}
+      keys={naming ? undefined : asking ? questionSendKeyLabel(thisDesktop().keys) : CHAT_KEY}
       disabled={sending}
       // Past a reply's limit nothing leaves: Chat is off, as Enter is.
       off={over}

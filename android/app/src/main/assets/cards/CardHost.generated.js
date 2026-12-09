@@ -207421,6 +207421,20 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     object({ fm: fmMarker, type: literal("pressed"), document: string() }),
     object({ fm: fmMarker, type: literal("key"), document: string(), press: offeredKeySchema }),
     object({ fm: fmMarker, type: literal("typing"), document: string(), typing: boolean() }),
+    /**
+     * The send key heard in the frame, offered back after the body's handlers;
+     * `asks` when it rested on a named question nothing used it on
+     * (docs/keyboard.md, "Moving between a card's questions").
+     */
+    object({
+      fm: fmMarker,
+      type: literal("send"),
+      document: string(),
+      asks: boolean(),
+      press: offeredKeySchema
+    }),
+    /** Whether focus in the frame rests on a named question. */
+    object({ fm: fmMarker, type: literal("asking"), document: string(), asking: boolean() }),
     /** An Escape nothing in a card body used: the body asks to be left for its card. */
     object({ fm: fmMarker, type: literal("escape"), document: string() }),
     object({
@@ -207857,6 +207871,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     target.dispatchEvent(new KeyboardEvent("keydown", init));
     target.dispatchEvent(new KeyboardEvent("keyup", init));
   }
+  // The send key, ⌘Enter or Ctrl+Enter, sends the card's reply from a
+  // question (docs/keyboard.md, "Moving between a card's questions"). Heard
+  // at capture, before any script of the body's, and offered back after
+  // every handler, whether it asks to send or not: the main process takes
+  // each native press back once, so none waits for an offer the body makes
+  // up. It asks only from a named question still open to answers, and only
+  // for a key nothing in the body used, that no input method composed and
+  // that is not a held key's repeat. The window then sends only a press the
+  // main process saw in this frame while it held the window's focus.
+  var targetOfEvent = Object.getOwnPropertyDescriptor(Event.prototype, "target").get;
+  window.addEventListener("keydown", function (event) {
+    if (event.key !== "Enter" || !(event.metaKey || event.ctrlKey) || event.altKey || event.shiftKey || !event.isTrusted) return;
+    var target = apply(targetOfEvent, event, []);
+    setTimeout(function () {
+      var name = questionAt(target);
+      var asks = !event.defaultPrevented && !event.isComposing && event.keyCode !== 229 && !event.repeat && !form.locked && document.hasFocus() &&
+        !!name && askable().some(function (group) { return group.name === name; });
+      post({ type: "send", asks: asks, press: { key: event.key, code: event.code, meta: event.metaKey, ctrl: event.ctrlKey, alt: false, shift: false, composing: event.isComposing, repeat: event.repeat } });
+    });
+  }, true);
+  // Whether focus rests on a question, for Chat to name the send key there.
+  var asking = false;
+  function sayAsking() {
+    var now = document.hasFocus() && !!questionAt(document.activeElement);
+    if (now === asking) return;
+    asking = now;
+    post({ type: "asking", asking: now });
+  }
+  document.addEventListener("focusin", sayAsking, true);
+  document.addEventListener("focusout", function () { queueMicrotask(sayAsking); }, true);
+  window.addEventListener("blur", sayAsking, true);
   // The question last focused or touched is the one a step starts from.
   ["focusin", "change"].forEach(function (type) {
     document.addEventListener(type, function (event) {
@@ -211213,7 +211258,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   window.addEventListener("keydown", framePressed, true);
   post({ type: "ready", reuseReads: true });
 })();`;
-  const FRAME_BRIDGE_SHA256 = "sha256-nYUzQ76kKfgZ0FT3kaUN7KlhaVRYCDetJFGk5Eg+ETM=";
+  const FRAME_BRIDGE_SHA256 = "sha256-NmHiZGQnajVJtSCJqp3Tf1xAFuda4Fpe5ayItGBYMlo=";
   const APP_FRAME_SCHEME = "app-frame";
   const CARD_PICTURE_HOST = "images";
   const CARD_MEDIA_HOST = "media";

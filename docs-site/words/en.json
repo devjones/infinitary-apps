@@ -5,7 +5,7 @@
   "sidebar.home": "What Infinitary is",
   "keyboard.title": "Keyboard",
   "keyboard.description": "Every command you can run from the keyboard in Infinitary, and its keys in each preset on a Mac and on Linux or Windows.",
-  "keyboard.intro": "Everything in Infinitary works from the keyboard.\nTab moves between controls, and the arrows move inside a list.",
+  "keyboard.intro": "Everything in Infinitary works from the keyboard.\nTab moves between controls, and the arrows move inside a list.\nIn a card's question, <kbd>⌘Enter</kbd> (<kbd>Ctrl+Enter</kbd> on Linux and Windows) sends your answers and the reply field's words as a reply, without choosing.",
   "keyboard.search.heading": "Command search",
   "keyboard.search": "Press <kbd>⌘K</kbd> on a Mac, or <kbd>Ctrl+K</kbd> on Linux and Windows, to open command search.\nType a few words, choose a command with the arrows and press Enter.\nEvery command on this page is there, with its key beside it, including the ones that have no key.\nTyping also finds open cards by title, project, task key or author.\nChoose **Go to a card** to list open cards without a filter.",
   "keyboard.presets.heading": "Presets",

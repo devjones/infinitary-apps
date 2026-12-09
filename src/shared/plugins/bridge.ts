@@ -548,6 +548,20 @@ export const frameMessageSchema = z.discriminatedUnion("type", [
   z.object({ fm: fmMarker, type: z.literal("pressed"), document: z.string() }),
   z.object({ fm: fmMarker, type: z.literal("key"), document: z.string(), press: offeredKeySchema }),
   z.object({ fm: fmMarker, type: z.literal("typing"), document: z.string(), typing: z.boolean() }),
+  /**
+   * The send key heard in the frame, offered back after the body's handlers;
+   * `asks` when it rested on a named question nothing used it on
+   * (docs/keyboard.md, "Moving between a card's questions").
+   */
+  z.object({
+    fm: fmMarker,
+    type: z.literal("send"),
+    document: z.string(),
+    asks: z.boolean(),
+    press: offeredKeySchema,
+  }),
+  /** Whether focus in the frame rests on a named question. */
+  z.object({ fm: fmMarker, type: z.literal("asking"), document: z.string(), asking: z.boolean() }),
   /** An Escape nothing in a card body used: the body asks to be left for its card. */
   z.object({ fm: fmMarker, type: z.literal("escape"), document: z.string() }),
   z.object({
