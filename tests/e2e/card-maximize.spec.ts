@@ -85,6 +85,18 @@ const sizeControl = (page: Page, label: string) =>
 const box = (page: Page, selector: string): Promise<Rect> =>
   page.locator(selector).evaluate((element) => element.getBoundingClientRect().toJSON());
 
+/**
+ * Whether a side panel is drawn once its rail has finished moving: a rail
+ * folding away turns hidden only at the end of its slide (design/styles.css),
+ * so a reading during the slide still finds it drawn.
+ */
+const drawn = (panel: Locator) =>
+  panel.evaluate(async (element) => {
+    const rail = element.closest("[data-rail]");
+    await Promise.all((rail?.getAnimations() ?? []).map((motion) => motion.finished));
+    return element.checkVisibility({ visibilityProperty: true });
+  });
+
 const windowBox = (page: Page): Promise<Rect> =>
   page.evaluate(() => ({ x: 0, y: 0, width: innerWidth, height: innerHeight }));
 
@@ -171,7 +183,7 @@ test("a card maximizes into the window and comes back with its page, answers, re
       // A collapsed panel asks for no room, so the card keeps the window and
       // the header stays at the window's foot beside the pager (#362's plan).
       const tasks = page.locator('[data-side-panel="now"]');
-      await expect(tasks).toBeVisible();
+      await expect.poll(() => drawn(tasks)).toBe(true);
       const header = await box(page, '[data-side-panel="now"]');
       expect(header.y).toBeGreaterThanOrEqual(big.y + big.height);
       for (const control of await page.locator("[data-card-pager] button").all())
@@ -306,8 +318,8 @@ test("a maximized card stands between the open side panels in a wide window, and
     await test.step("at 1,920 px the card takes the room between both panels and the window's height", async () => {
       await sizeControl(page, MAXIMIZE_LABEL).click();
       await expect(promptInput(page)).toBeHidden();
-      await expect(tasks).toBeVisible();
-      await expect(activity).toBeVisible();
+      await expect.poll(() => drawn(tasks)).toBe(true);
+      await expect.poll(() => drawn(activity)).toBe(true);
       const big = await settled(page, () =>
         surface.evaluate((e) => e.getBoundingClientRect().toJSON()),
       );
@@ -372,8 +384,8 @@ test("a maximized card stands between the open side panels in a wide window, and
       await resizeWindow(app, page, { width: 1440, height: 875 });
       await sizeControl(page, MAXIMIZE_LABEL).click();
       await expect(promptInput(page)).toBeHidden();
-      await expect(tasks).toBeHidden();
-      await expect(activity).toBeHidden();
+      await expect.poll(() => drawn(tasks)).toBe(false);
+      await expect.poll(() => drawn(activity)).toBe(false);
       const big = await settled(page, () =>
         surface.evaluate((e) => e.getBoundingClientRect().toJSON()),
       );
