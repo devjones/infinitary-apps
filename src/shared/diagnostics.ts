@@ -87,6 +87,14 @@ export const DISPOSAL_OUTCOMES = [
 export const PHONE_DEVICES = ["iphone", "ipad", "android_phone", "android_tablet"] as const;
 export type PhoneDevice = (typeof PHONE_DEVICES)[number];
 
+/**
+ * The levels the Android crew scene draws at while it keeps up, finest
+ * first (docs/android.md, "The crew scene"). Still is never reported: it
+ * follows the screen and the animation setting, not the phone's speed.
+ */
+export const PHONE_SCENE_LEVELS = ["full", "light", "lean"] as const;
+export type PhoneSceneLevel = (typeof PHONE_SCENE_LEVELS)[number];
+
 const device = {
   type: "enum",
   values: PHONE_DEVICES,
@@ -181,6 +189,17 @@ export const DIAGNOSTIC_EVENTS = {
   ios_card_answered: {
     description: "Phone: a card was answered with one of its choices from the phone.",
     fields: { device },
+  },
+  ios_scene_level: {
+    description: "Phone: the crew scene settled at a quality level (Android).",
+    fields: {
+      device,
+      level: {
+        type: "enum",
+        values: PHONE_SCENE_LEVELS,
+        description: "the quality level the phone kept up with",
+      },
+    },
   },
 } as const satisfies Readonly<Record<string, DiagnosticEventSpec>>;
 

@@ -108229,7 +108229,8 @@
                   "ios_ftue_joined",
                   "ios_ftue_first_message",
                   "ios_message_sent",
-                  "ios_card_answered"
+                  "ios_card_answered",
+                  "ios_scene_level"
                 ]
               },
               "data": {
@@ -108242,6 +108243,14 @@
                       "ipad",
                       "android_phone",
                       "android_tablet"
+                    ]
+                  },
+                  "level": {
+                    "type": "string",
+                    "enum": [
+                      "full",
+                      "light",
+                      "lean"
                     ]
                   }
                 },
