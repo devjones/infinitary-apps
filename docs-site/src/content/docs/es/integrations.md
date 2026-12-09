@@ -23,7 +23,7 @@ source:
   "#a-crewmate-that-reads-words-anyone-can-write":
     "0e9db82c221cf93e"
   "#what-an-integration-can-tell":
-    "58b5aace04982033"
+    "f9bc5aa28ccae671"
   "#the-infinitary-command":
     "00ddff5c32438108"
   "#private-sites":
@@ -329,6 +329,11 @@ Una fila abierta los enumera marcados como **avisa**.
 - Gmail: **Llega un mensaje**.
 - Calendar: **Cambia un evento del calendario**.
 - Un servidor MCP que lo ofrezca: **Cambió un recurso**.
+- Slack: **Alguien responde en un hilo**, en un hilo que nombras por su enlace; **Se publica un mensaje en una conversación**, en una que nombras por su ID o enlace; y **Alguien te menciona**, en cualquier lugar o en una conversación, y un mensaje directo para ti cuenta como mención.
+
+Una automatización de Slack mira cada dos minutos en un hilo o una conversación y cada cinco en las menciones, y tus propios mensajes nunca la activan, tampoco los que publican tu primer oficial y tu tripulación.
+Para un hilo o una conversación también puedes nombrar a una persona, de modo que solo sus mensajes la activen.
+Se entera de dónde, quién, cuándo y el enlace del mensaje, nunca de sus palabras; leer el mensaje es un paso aparte, que te pregunta antes como cualquier otro.
 
 Una automatización de Gmail sabe qué conversación recibió correo nuevo en unos seis minutos desde que llega, y más tarde cuando varias automatizaciones de Gmail comparten el cupo diario de Google; leer el correo es un paso aparte, sobre el que Google puede preguntarte antes.
 Para que escuche solo parte del correo, dale palabras de búsqueda con el formato de Gmail, como `from:ada@example.com`: solo el correo nuevo que coincida la activa, y Google hace la comparación, así que nada lee tu correo para decidir.

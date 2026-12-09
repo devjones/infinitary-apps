@@ -60,6 +60,7 @@ import {
   signInToServer,
 } from "./signIn";
 import { SLACK_ABOUT, slackChannelScope, slackEffect, slackRateWaits, slackScoped } from "./slack";
+import { isSlackEvent, SLACK_EVENTS, slackApiReach, slackEventLooks } from "./slackEvents";
 import {
   type McpSavedResource,
   type McpSavedServer,
@@ -1107,6 +1108,10 @@ export function mcpIntegration(
     return moving;
   };
 
+  const { look: slackLook } = slackEventLooks(now, nameOf, signedOut, {
+    reach: slackApiReach(options.slackReach, networkOf, options.resolve),
+    auth: (id) => (signInOf(id) && serverOf(id).health !== "needs_reauth" ? authOf(id) : undefined),
+  });
   const slackServer = (server: Pick<McpSavedServer, "runs">): boolean => {
     try {
       const runs = parseRuns(server.runs);
@@ -1126,7 +1131,7 @@ export function mcpIntegration(
     ...(!isAddress(server.runs) ? { canEditRuns: true as const } : {}),
     actions: actionsOf(server, slackServer(server)),
     ...(slackServer(server) ? { about: SLACK_ABOUT } : {}),
-    ...(server.subscribe && server.resources.length > 0 ? { events: [eventOf()] } : {}),
+    ...eventsOf(server, slackServer(server)),
     ...(signIns.some((entry) => entry.id === server.id) ? { signIn: true as const } : {}),
     ...(isAddress(server.runs) ? { fence: MCP_DATA_FENCE } : {}),
   });
@@ -1431,8 +1436,9 @@ export function mcpIntegration(
       return toolAnswer(result);
     },
 
-    look: async (id, event, cursor): Promise<IntegrationLook> => {
+    look: async (id, event, cursor, filter): Promise<IntegrationLook> => {
       const server = serverOf(id);
+      if (slackServer(server) && isSlackEvent(event)) return slackLook(id, event, cursor, filter);
       if (event !== MCP_RESOURCE_EVENT || !server.subscribe || server.resources.length === 0)
         throw new McpConnectError(`${server.name} tells of nothing called ${event}.`);
       const linked = await linkOf(id);
@@ -1668,13 +1674,16 @@ function actionsOf(server: McpSavedServer, slack: boolean): IntegrationActionSpe
   return actions;
 }
 
-function eventOf(): IntegrationEventSpec {
-  return {
-    name: MCP_RESOURCE_EVENT,
-    label: "A resource changed",
-    description: `Fires when the server says one of its resources changed; each item names the resource's address, and ${MCP_READ_RESOURCE} reads what it holds now.`,
-    every: 1,
-  };
+function eventsOf(server: McpSavedServer, slack: boolean): { events?: IntegrationEventSpec[] } {
+  const events = [...(slack ? SLACK_EVENTS : [])];
+  if (server.subscribe && server.resources.length > 0)
+    events.push({
+      name: MCP_RESOURCE_EVENT,
+      label: "A resource changed",
+      description: `Fires when the server says one of its resources changed; each item names the resource's address, and ${MCP_READ_RESOURCE} reads what it holds now.`,
+      every: 1,
+    });
+  return events.length > 0 ? { events } : {};
 }
 
 function titleOf(resource: Pick<McpSavedResource, "name" | "title">): string {

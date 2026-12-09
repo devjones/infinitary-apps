@@ -42,6 +42,7 @@ import {
   RETURN_PASTE_WORDS,
   type ViewMac,
 } from "../devices/viewWords";
+import { integrationEventLabel } from "./automationParts";
 import { CommitIdentity } from "./CommitIdentity";
 import "./integrations.css";
 import { appReadExecutor } from "../plugins/reads/appExecutor";
@@ -1359,7 +1360,9 @@ function IntegrationActions({
         ))}
         {integration.events?.map((event) => (
           <li key={`event-${event.name}`} data-integration-event={event.name}>
-            <span className="fm-integrations-action-label">{event.label}</span>
+            <span className="fm-integrations-action-label">
+              {integrationEventLabel(integration, event)}
+            </span>
             <Badge tone="outline">{INTEGRATIONS_MCP_WORDS.events}</Badge>
             <span />
             <span />

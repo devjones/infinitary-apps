@@ -54,7 +54,7 @@ Events are per connection, since an MCP server's differ from server to server.
 Its binding's `look` answers what arrived since a cursor and the cursor to look from next; with no cursor it answers where now is and nothing else, and a cursor it lost answers `resynced`.
 Each item is its id there and the kind's one-line typed summary, never its body.
 Automation reads these to fire a rule (`docs/automation.md`, "Events"); `show` lists them, and the integrations view carries them for the When choice.
-GitHub declares three, about its workflow runs and its releases ("GitHub's events").
+GitHub declares three, about its workflow runs and its releases ("GitHub's events"), and a Slack row three, about its messages ("Slack's events").
 An event may declare closed string filter fields (`filters`), with a name, label and optional default value; discovery lists them, the shared Automation editor draws them, and the saved rule passes only declared fields back to the binding.
 A field marked `required` is one the binding cannot look without, such as GitHub's repository: the Scheduler refuses a rule that leaves it empty, and discovery says so.
 An event may also declare `checkFilter`, which reads a rule's whole filter and answers why it cannot be saved, or nothing: the Scheduler refuses the save with those words, as Gmail's `message_received` does for search words that would leave the look's parentheses.
@@ -359,6 +359,28 @@ Answers are fenced as data from outside like every server at an address.
 The first mate's `integration-add` with kind `mcp` and Slack's address puts up a card whose click opens Slack's setup (`settingsItem` `slack?name=…`), never the MCP form and never a sign-in.
 A development or end-to-end run may set `INFINITARY_SLACK_URL`, which the binding reaches in Slack's address's place while the row keeps Slack's address; a packaged app ignores it.
 The phone gets nothing new: a Slack row shows there as the MCP server row it is.
+
+## Slack's events
+
+A Slack row tells three events (`src/core/integrations/providers/mcp/slackEvents.ts`), which Automation rules, task holds and plan parts wait on as they wait on any event:
+
+- "Someone replies in a thread" (`thread_replied`), every two minutes: its `thread` filter, required, is a Slack message link, the thread's first message or any reply in it, whose `thread_ts` names the thread when it has one.
+- "A message is posted in a conversation" (`message_posted`), every two minutes: its `channel` filter, required, is a conversation's ID or a Slack link to it; it tells new messages and replies also sent to the conversation, not joins, leaves, topic changes or pins.
+- The first two also take an optional `from`, a person's Slack member ID (`U0123ABCD`) or a mention of them (`<@U0123ABCD>`), which tells only that person's messages.
+- "Someone mentions you" (`mentioned`), every five minutes: a mention of the person signed in, or, with no `channel`, any message to them in a direct or group direct message; with a `channel`, only mentions there.
+
+A rule's filter that names no such link or conversation is refused when it is saved (`checkFilter`).
+They read Slack's Web API with the row's own sign-in, the key Slack's MCP server takes, through the guarded fetch held to the row's network class that sends nothing outside `https://slack.com/api/`: `auth.test` for who the key is and the workspace's address, `conversations.replies` and `conversations.history` for a thread and a conversation, `users.info` and `conversations.info` for names, kept in memory, and `assistant.search.context`, Slack's search for apps of a workspace's own, for mentions.
+Slack's Events API is not used, since it sends to an address on the internet and so the events would pass through a server between Slack and this computer.
+A development run that names a stand-in Slack (`INFINITARY_SLACK_URL`) reaches its `/api/` in Slack's place.
+Each item is one message by its conversation and timestamp (`C0123ABCD/1712345678.123456`), told once.
+Its summary names the conversation by name and ID, the author by name and ID, the time, the message's link, and for a reply its thread; it never carries the message's words, which whoever reads it reads through Slack's own tools under their rules, and it reaches every agent fenced as data from outside, as the row's answers do.
+The person's own messages are never told, since every send of the crew is the person's too, and a rule that answers in the conversation it listens to would otherwise hear its own answer.
+A thread's and a conversation's first look places the cursor at the newest message there, so a link or ID the sign-in cannot read fails then, and each later look reads the messages after the cursor, up to ten pages of 200, and moves it to the newest.
+Slack's search finds a message some minutes after it is posted, so a mention look searches from where the last one stopped, which is never later than ten minutes before that look (`SEARCH_LATE_MS`), and its cursor keeps the messages it found since then, telling each once.
+A look that comes late, after the computer slept, the app was closed or Slack held it, so catches up on what came meanwhile, and only a mention the search finds more than ten minutes after its post can go untold.
+A row already signed out asks Slack for nothing, not even a renewal, until the person signs in again, as its MCP requests do.
+A 429 holds that method on that row for its `Retry-After`, or a minute when it gives none, and a look before then fails without reaching Slack, so its rule keeps its place; Slack refusing the key renews it once, and a refusal after that turns the row signed out; any other refusal fails the look with Slack's own error code, a missing permission named.
 
 ## An MCP server's events
 
