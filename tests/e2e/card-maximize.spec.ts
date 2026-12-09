@@ -1,4 +1,4 @@
-import { expect, type FrameLocator, type Page, test } from "@playwright/test";
+import { expect, type FrameLocator, type Locator, type Page, test } from "@playwright/test";
 import { CardStore } from "../../src/core/storage/cardStore";
 import { openDatabase } from "../../src/core/storage/db";
 import { seedTask } from "../../src/core/tasks/seedTask";
@@ -332,6 +332,28 @@ test("a maximized card stands between the open side panels in a wide window, and
         seen.push(at);
       }
       expect(seen.filter((region) => region?.startsWith("panel"))).not.toEqual([]);
+    });
+
+    await test.step("Tab from a panel beside the card enters it at its first control, and Shift+Tab at its last", async () => {
+      const intoCard = async (start: Locator, key: "Tab" | "Shift+Tab") => {
+        await focusOn(start);
+        for (let step = 0; step < 40; step++) {
+          await page.keyboard.press(key);
+          const at = await page.evaluate(() => {
+            const active = document.activeElement;
+            if (!active?.closest("[data-card-layer]")) return null;
+            return active.getAttribute("aria-label") ?? active.textContent ?? "";
+          });
+          if (at !== null) return at;
+        }
+        return null;
+      };
+      expect(await intoCard(activity.getByRole("button").first(), "Tab")).toBe(POINT_AT);
+      const last = await intoCard(tasks.getByRole("button").last(), "Shift+Tab");
+      expect(last).not.toBeNull();
+      expect(last).not.toBe(POINT_AT);
+      await page.keyboard.press("Tab");
+      await expect(sizeControl(page, POINT_AT)).toBeFocused();
     });
 
     await test.step("Escape restores it beside the panels and brings the main message back", async () => {

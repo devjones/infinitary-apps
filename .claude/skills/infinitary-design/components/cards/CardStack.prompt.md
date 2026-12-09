@@ -153,6 +153,6 @@ Columns stand only where the stage would otherwise sit empty beside a full-size 
 Each column rests vertically centred on the stage, as the card does, and keeps its own surface: the list as in the list view, the conversation as its card, with Hide only where it gives the list back and no size control.
 The pager hangs under the card's column, and the main message and the strip of the last turn stand centred under it too.
 The switch lights every view on screen, each shown at rest, and marks the one whose column holds the keyboard with a 12 by 1 px line 2 px above its button's foot, in the segment's own color (`aria-current`); a press on any segment puts the keyboard in its column.
-A maximized card covers the columns as it covers the window, and restoring it brings them back.
+A maximized card covers the columns in the room between any open side panels, and restoring it brings them back.
 Moving among the columns slides nothing: focus moves, and the switch's underline follows it.
 

@@ -413,7 +413,7 @@ What a closed tab read for its folds and pictures is let go with it (`forgetCrew
 
 ## Maximized cards (FI3-1133)
 
-The shown card's size control (the design skill's `components/cards/ResponseCard.prompt.md`, "Maximize") makes it nearly fill the app's window, and the window itself does not change.
+The shown card's size control (the design skill's `components/cards/ResponseCard.prompt.md`, "Maximize") gives it the window's height and the room between the open side panels, or nearly the whole window where they fold or none is open, and the window itself does not change.
 Which entry is maximized is the card layer's own state in `stage/CardLayer.tsx` (`MaximizedAt`, `src/renderer/src/cards/cardMaximize.ts`): the entry and the main message's focus request it was maximized under.
 Each newly shown entry starts from `appearance.defaultCardSize`; Usual retains the host's width, Wide and Full widen it through `openingCardWidth`, and Maximized seeds that entry's maximized state before it paints.
 A manual maximize or restore lasts for that visit only, including revisions, and a request to focus the main message restores it.
