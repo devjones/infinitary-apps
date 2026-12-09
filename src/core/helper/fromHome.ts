@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { lstatSync, rmSync } from "node:fs";
 import { basename, join } from "node:path";
 import type { DeviceGrant } from "@shared/devices";
@@ -12,6 +13,7 @@ import {
   backgroundService,
   keepWorkerRecovery,
   linuxReadiness,
+  NEXT_LOGIN_APP_NAME,
   pauseInstalledWorker,
   readInstalled,
   recoverWorker,
@@ -48,6 +50,7 @@ import {
 } from "./updateTrial";
 import { homeLabel } from "./words";
 import { workerMaintenanceClaim } from "./workerMaintenance";
+import { effectiveWorkerRoute } from "./workerService";
 import { detachedWorkerCanRestore } from "./workerWatcher";
 
 /**
@@ -140,11 +143,14 @@ export async function updateFromHome(
   if (!maintenance) return { firstmate: "refused", reason: "busy" };
   try {
     if (trialInProgress(dataDir, true)) return { firstmate: "refused", reason: "busy" };
-    const readiness =
-      background && "systemctl" in background ? await linuxReadiness(background) : undefined;
+    const nextLogin = !!(
+      background &&
+      "systemctl" in background &&
+      (await linuxReadiness(background)) === "at-login"
+    );
     if (signal?.aborted) return restricted();
     const before = readInstalled(dataDir);
-    const held = await takeFolder(context, before.service);
+    const held = await takeFolder(context, before.service, nextLogin);
     if (signal?.aborted) {
       held?.release();
       await held?.resume();
@@ -164,9 +170,7 @@ export async function updateFromHome(
       return { firstmate: "refused", reason: "busy" };
     }
     const watch =
-      background && before.service && readiness !== "at-login"
-        ? trialWatchOf(background, before.service)
-        : null;
+      background && before.service && !nextLogin ? trialWatchOf(background, before.service) : null;
     const previous = setAsidePath(dataDir);
     let aside: ReturnType<typeof setAside> = [];
     let kept: string | null = null;
@@ -182,7 +186,17 @@ export async function updateFromHome(
         throw new Error("The worker cannot verify its detached update recovery.");
       signal?.throwIfAborted();
       const transactional = Boolean(background);
-      const target = join(dataDir, "app", basename(fetched));
+      const name = basename(fetched);
+      const published = join(dataDir, "app", name);
+      const targetName =
+        nextLogin && before.app && name.endsWith(".AppImage")
+          ? `infinitary-next-${randomUUID()}.AppImage`
+          : before.app &&
+              NEXT_LOGIN_APP_NAME.test(basename(before.app)) &&
+              lstatSync(published, { throwIfNoEntry: false })
+            ? basename(before.app)
+            : name;
+      const target = join(dataDir, "app", targetName);
       const replacement =
         background &&
         before.service &&
@@ -195,7 +209,7 @@ export async function updateFromHome(
         background &&
         "systemctl" in background &&
         target.endsWith(".AppImage") &&
-        readiness !== "at-login" &&
+        !nextLogin &&
         !watch
       )
         throw new Error("The worker cannot arm its update watcher.");
@@ -209,9 +223,9 @@ export async function updateFromHome(
         throw new Error("The replacement service already exists.");
       if (watch || transactional)
         aside = setAside(previous, [
-          ...(before.service ? [{ path: before.service.file }] : []),
+          ...(before.service && !nextLogin ? [{ path: before.service.file }] : []),
           { path: join(dataDir, "installed.json") },
-          ...(before.app ? [{ path: before.app }] : []),
+          ...(before.app && !nextLogin ? [{ path: before.app }] : []),
         ]);
       if (transactional) {
         const files = {
@@ -250,7 +264,7 @@ export async function updateFromHome(
         }
       }
       signal?.throwIfAborted();
-      kept = keepApp(fetched, dataDir, { replacing: before.app });
+      kept = keepApp(fetched, dataDir, { targetName, replacing: before.app });
     } catch {
       if (startWatch) disarm();
       if (!staged && kept) rmSync(kept, { recursive: true, force: true });
@@ -280,7 +294,7 @@ export async function updateFromHome(
             ...(releaseSwitch ? { ownsTrialSwitch: true } : {}),
             ...(startWatch?.preStart ? { preStart: startWatch.preStart } : {}),
             ...(staged ? { recoveryFiles: staged } : {}),
-            ...(readiness ? { readiness } : {}),
+            ...(nextLogin ? { nextLoginOnly: true } : {}),
             ...(signal ? { signal } : {}),
           }).catch((error: unknown) => {
             if (error instanceof BackgroundRestoreError) recovery = error;
@@ -303,7 +317,7 @@ export async function updateFromHome(
       if (watch) disarm();
       return signal?.aborted
         ? restricted()
-        : signal || !before.service
+        : signal || nextLogin || !before.service
           ? { firstmate: "refused", reason: "not-kept" }
           : { firstmate: "updated", background: "failed" };
     }
@@ -319,7 +333,7 @@ export async function updateFromHome(
       else if (staged.previous) rmSync(staged.previous, { recursive: true, force: true });
       return state === null
         ? restricted()
-        : signal || !before.service
+        : signal || nextLogin || !before.service
           ? { firstmate: "refused", reason: "not-kept" }
           : { firstmate: "updated", background: state };
     }
@@ -356,7 +370,8 @@ export async function updateFromHome(
         }
         return { firstmate: "refused", reason: "not-kept" };
       }
-      rmSync(before.app, { recursive: true, force: true });
+      // A manager that logged in during publication can still hold the prior launch path.
+      if (!nextLogin) rmSync(before.app, { recursive: true, force: true });
     }
     // Only a copy the background started now can reach the home within the
     // trial's wait; one that starts at the next login, or not at all, is kept
@@ -396,8 +411,6 @@ export async function restartInstalled(
   if (!maintenance) return { firstmate: "refused", reason: "busy" };
   try {
     if (trialInProgress(dataDir, true)) return { firstmate: "refused", reason: "busy" };
-    const readiness =
-      background && "systemctl" in background ? await linuxReadiness(background) : undefined;
     const before = readInstalled(dataDir);
     const held = await takeFolder(context, before.service);
     if (signal?.aborted) {
@@ -422,7 +435,6 @@ export async function restartInstalled(
           env: context.backgroundEnv,
           app: null,
           holdsMaintenance: true,
-          ...(readiness ? { readiness } : {}),
           ...(signal ? { signal } : {}),
         }).catch((error: unknown) => {
           restored = !(error instanceof BackgroundRestoreError);
@@ -591,11 +603,20 @@ function expectedHere(grant: DeviceGrant, expected: ExpectedHome): boolean {
 async function takeFolder(
   context: FromHomeContext,
   service: Service | null,
+  nextLogin = false,
 ): Promise<{ release: () => void; resume: () => Promise<unknown>; wasPaused: boolean } | null> {
   const { background, dataDir, signal } = context;
   if (signal?.aborted) return null;
+  if (
+    nextLogin &&
+    service &&
+    background &&
+    "systemctl" in background &&
+    (await effectiveWorkerRoute(background, service)) !== "inactive"
+  )
+    return null;
   const pause =
-    service && background
+    !nextLogin && service && background
       ? ownsPackageRemovalService(dataDir, background, service)
         ? await pauseInstalledWorker(background, service, signal)
         : "refused"

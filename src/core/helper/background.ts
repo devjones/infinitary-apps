@@ -157,7 +157,7 @@ export type Service = { label: string; file: string };
 export { ownsEffectiveWorker, retireLinuxWorker } from "./workerService";
 
 const INSTALLED_FILE = "installed.json";
-
+export const NEXT_LOGIN_APP_NAME = /^infinitary-next-[a-f0-9-]{36}\.AppImage$/;
 const installedSchema = z.strictObject({
   version: z.literal(1),
   service: z.strictObject({ label: z.string().min(1), file: z.string().min(1) }).nullable(),
@@ -620,7 +620,7 @@ export async function startInBackground(
     launcher: Launcher;
     env: Readonly<Record<string, string>>;
     app: string | null;
-    readiness?: Awaited<ReturnType<typeof linuxReadiness>>;
+    nextLoginOnly?: true;
     signal?: AbortSignal;
     holdsMaintenance?: boolean;
     recoveryFiles?: WorkerRecoveryFiles;
@@ -855,6 +855,7 @@ export async function recoverWorker(
       !saved.definition &&
       !saved.pauseOnly &&
       prior &&
+      saved.pairs.some(({ to }) => to === prior.file) &&
       "systemctl" in context &&
       !(await systemdOf(context).reload())
     )
@@ -895,7 +896,6 @@ function restoreRecoveryArtifacts(
   )
     throw new Error("The prior update still owns the trial.");
   if (saved.remove) rmSync(saved.remove, { recursive: true, force: true });
-  // Keep every backup until the old manager has acknowledged its resume.
   for (const { from, to } of saved.pairs) {
     check({ from, to });
     if ("systemctl" in context && to === prior?.file) {
@@ -954,6 +954,7 @@ function ownedRecovery(context: BackgroundContext, saved: WorkerRecovery): boole
       dirname(path) === appDir &&
       inside(path) &&
       (name === LINUX_APP_FILE ||
+        NEXT_LOGIN_APP_NAME.test(name) ||
         Boolean(spellingOfMacApp(name, "dev") || spellingOfMacApp(name, "release")))
     );
   };
@@ -1232,7 +1233,7 @@ export async function moveInBackground(
     launcher: Launcher;
     env: Readonly<Record<string, string>>;
     app: string | null;
-    readiness?: Awaited<ReturnType<typeof linuxReadiness>>;
+    nextLoginOnly?: true;
     signal?: AbortSignal;
     recoveryFiles?: WorkerRecoveryFiles;
     ownsTrialSwitch?: true;
@@ -1242,10 +1243,10 @@ export async function moveInBackground(
   },
 ): Promise<MovedInBackground> {
   const signal = options.signal;
-  const atLogin = "systemctl" in context && options.readiness === "at-login";
+  const atLogin = "systemctl" in context && options.nextLoginOnly;
   signal?.throwIfAborted();
   if ("systemctl" in context) {
-    const readiness = options.readiness ?? (await linuxReadiness(context));
+    const readiness = await linuxReadiness(context);
     signal?.throwIfAborted();
     if (readiness === "unavailable" || readiness === "unknown") {
       const installed = readInstalled(context.dataDir);
@@ -1279,7 +1280,8 @@ export async function moveInBackground(
   const priorSlotStillOwned = async () => !before || sameLabel || Boolean(await slot(before));
   const linuxSlotsOwned = async () =>
     !("systemctl" in context) || ((await priorSlotStillOwned()) && Boolean(await slot(service)));
-  if (!(await linuxSlotsOwned())) return { state: "failed", retire: nothing };
+  if ((atLogin && (await linuxReadiness(context)) !== "at-login") || !(await linuxSlotsOwned()))
+    return { state: "failed", retire: nothing };
   signal?.throwIfAborted();
   let priorFile =
     transactional && sameLabel && existsSync(service.file)
@@ -1385,11 +1387,10 @@ export async function moveInBackground(
   );
   let state: InBackgroundNow;
   try {
-    if (!(await linuxSlotsOwned()) || (atLogin && (await linuxReadiness(context)) !== "at-login"))
-      return { state: "failed", retire: nothing };
+    if (!atLogin && !(await linuxSlotsOwned())) return { state: "failed", retire: nothing };
     signal?.throwIfAborted();
     adapter.write(context, service, text);
-    if (!transactional && !options.recordAfterLoad && (!before || sameLabel)) record();
+    if (!atLogin && !transactional && !options.recordAfterLoad && (!before || sameLabel)) record();
     state = atLogin
       ? "at-login"
       : "systemctl" in context
@@ -1405,7 +1406,6 @@ export async function moveInBackground(
           )
         : await adapter.load(context, service, signal, windows);
     signal?.throwIfAborted();
-    // Keep the handover's revision until the manager confirms the destination, not just the request.
     if (
       state === "running" &&
       typeof options.recordAfterLoad === "function" &&
@@ -1419,7 +1419,7 @@ export async function moveInBackground(
       )
         record();
       if (retireHere) await retirePrior();
-      else if (atLogin && transactional && (!before || sameLabel)) record();
+      else if (atLogin && (!before || sameLabel)) record();
     }
   } catch (error) {
     if (!handover && (transactional || (before && !sameLabel))) await restore();

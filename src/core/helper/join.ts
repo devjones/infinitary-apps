@@ -1000,12 +1000,13 @@ export function keepApp(
   options: {
     beforePublish?: (identity: string) => void;
     replacing?: string | null;
+    targetName?: string;
     publication?: { kind: "join" | "rename"; retain: (stage: string) => void };
   } = {},
 ): string {
   const dir = join(dataDir, "app");
   mkdirSync(dir, { recursive: true, mode: 0o700 });
-  const name = basename(bundle);
+  const name = basename(options.targetName ?? bundle);
   const target = join(dir, name);
   const replacing = options.replacing ?? null;
   reclaimAppStages(dataDir, name, replacing);

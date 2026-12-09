@@ -1,4 +1,12 @@
-import { existsSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { basename, dirname, join } from "node:path";
 import type { DeviceGrant } from "@shared/devices";
 import { describe, expect, it } from "vitest";
@@ -32,7 +40,7 @@ import { linuxStartup, systemdRuntime } from "./linuxStartup";
 import { lockFolder } from "./lock";
 import { type Systemctl, wantedBy } from "./serviceLifecycle";
 import { updateHere } from "./update";
-import { setAside, setAsidePath, trialPathOf } from "./updateTrial";
+import { setAside, setAsidePath, trialPathOf, trialWatchOf } from "./updateTrial";
 
 // INF-1575/INF-1617: keep joining when automatic startup is unsupported, without a next-login promise.
 // Failure readings are from the plan's disposable Ubuntu 24.04 container, not localized-error matching.
@@ -116,6 +124,7 @@ describe("Linux worker setup and reconnect classification", () => {
     runtime: "systemd" | "unavailable" | "unknown";
     user: boolean;
     restart?: boolean;
+    onUserRead?: () => void;
   }) {
     const homeDir = scratchDir("infinitary-linux-background-");
     const calls: string[][] = [];
@@ -130,8 +139,10 @@ describe("Linux worker setup and reconnect classification", () => {
         calls.push([...args]);
         if (args[0] === "--system")
           return options.runtime === "systemd" ? { ok: true, output: "inactive\n" } : noBus;
-        if (args[1] === "show-environment")
+        if (args[1] === "show-environment") {
+          options.onUserRead?.();
           return options.user ? { ok: true, output: "PATH=/usr/bin" } : noBus;
+        }
         if (args[1] === "restart" && options.restart === false)
           return { ok: false, output: "Operation refused" };
         if (args[1] === "show") {
@@ -198,6 +209,92 @@ describe("Linux worker setup and reconnect classification", () => {
       calls.some((args) => ["start", "restart", "daemon-reload"].includes(args[1] ?? "")),
     ).toBe(false);
   });
+
+  // docs/helper.md: the currently selected executable stays runnable across login during an offline update.
+  it.each([false, true])(
+    "keeps the selected AppImage bytes across offline publication (login: %s)",
+    async (login) => {
+      const kernel = { runtime: "systemd" as const, user: false, onUserRead: () => {} };
+      const { context, calls } = setup(kernel);
+      if (!("systemctl" in context)) throw new Error("Expected systemd");
+      const { dataDir } = context;
+      const { key, cert } = createKeyIdentity("Ubuntu worker");
+      const grant: DeviceGrant = {
+        key,
+        cert,
+        at: "192.0.2.20:47623",
+        kind: "work",
+        deviceId: "ubuntu-box",
+        homeKey: createKeyIdentity("Home").pin,
+      };
+      new JoinedHome(dataDir, () => {}).join(grant, 1_000);
+      const appDir = join(dataDir, "app");
+      mkdirSync(appDir);
+      const app = join(appDir, "infinitary.AppImage");
+      const original = '#!/bin/sh\nexec /opt/infinitary/infinitary "$@"\n';
+      writeFileSync(app, original, { mode: 0o755 });
+      await expect(
+        startInBackground(context, { launcher: { executable: app, args: [] }, app, env: {} }),
+      ).resolves.toBe("at-login");
+      const installed = readInstalled(dataDir);
+      if (!installed.service) throw new Error("Expected the prior login unit");
+      const priorUnit = readFileSync(installed.service.file, "utf8");
+      const bin = scratchDir("infinitary-offline-systemd-");
+      const submitted = join(bin, "submissions");
+      writeFileSync(
+        join(bin, "systemd-run"),
+        '#!/bin/sh\nprintf "%s\\n" "$*" >> "$(dirname "$0")/submissions"\nexit 1\n',
+        { mode: 0o755 },
+      );
+      Object.assign(context.systemctl, { program: join(bin, "systemctl") });
+      expect(trialWatchOf(context, installed.service)?.wrap[0]).toBe(join(bin, "systemd-run"));
+
+      const fetched = join(scratchDir("infinitary-offline-update-"), basename(app));
+      const replacement = '#!/bin/sh\nexec /opt/infinitary-new/infinitary "$@"\n';
+      writeFileSync(fetched, replacement, { mode: 0o755 });
+      let launchAtLogin: string | undefined;
+      kernel.onUserRead = () => {
+        if (launchAtLogin !== undefined) return;
+        if (
+          readdirSync(appDir).some(
+            (name) => name.endsWith(".AppImage") && name !== basename(app),
+          ) ||
+          readFileSync(app, "utf8") !== original
+        ) {
+          launchAtLogin = readFileSync(app, "utf8");
+          kernel.user = login;
+        }
+      };
+      calls.length = 0;
+      const result = await updateFromHome(
+        { dataDir, background: context, backgroundEnv: {}, expected: grant },
+        fetched,
+      );
+      expect(launchAtLogin).toBe(original);
+      expect(readFileSync(app, "utf8")).toBe(original);
+      expect(existsSync(submitted)).toBe(false);
+      expect(
+        calls.filter((args) =>
+          ["start", "stop", "restart", "daemon-reload"].includes(args[1] ?? ""),
+        ),
+      ).toEqual([]);
+      expect(workerRecoveryPending(dataDir)).toBe(false);
+      if (login) {
+        expect(result).toEqual({ firstmate: "refused", reason: "not-kept" });
+        expect(readInstalled(dataDir)).toEqual(installed);
+        expect(readdirSync(appDir)).toEqual([basename(app)]);
+        expect(readFileSync(installed.service.file, "utf8")).toBe(priorUnit);
+      } else {
+        expect(result).toEqual({ firstmate: "updated", background: "at-login" });
+        const current = readInstalled(dataDir);
+        if (!current.app) throw new Error("Expected the next login executable");
+        expect(readFileSync(current.app, "utf8")).toBe(replacement);
+        expect(readFileSync(installed.service.file, "utf8")).toContain(
+          `ExecStart="${current.app}"`,
+        );
+      }
+    },
+  );
 
   // A manager can retain a live job after its definition disappears.
   it("refuses a not-found unit slot whose independent activity is still active", async () => {
