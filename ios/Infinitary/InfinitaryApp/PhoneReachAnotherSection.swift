@@ -2,7 +2,7 @@ import InfinitaryKit
 import SwiftUI
 
 /// Reach it at another address on Settings' Your computer page while the computer is out of reach (docs/ios.md,
-/// "Reaching your computer at another address"), as a computer's own window offers it under its Controlling row: the
+/// "Moving the first mate"), as a computer's own window offers it under its Controlling row: the
 /// typed address is dialed once, pinned to the kept key, and kept first only when that computer answered there.
 struct PhoneReachAnotherSection: View {
     let session: ReadOnlySession
