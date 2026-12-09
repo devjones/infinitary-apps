@@ -347,6 +347,10 @@ class PhoneScreensTest {
         val oldest = page["rounds"].list.last()
         until { computer.answer(); compose.onAllNodesWithTag("conversation-round-${oldest["id"].text}").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithText(oldest["answer"]["text"].text!!).assertExists()
+        // The page lists rounds newest first; the sheet reads them oldest first, so the newest sits under the oldest.
+        val newest = page["rounds"].list.first()
+        val top = { id: String? -> compose.onNodeWithTag("conversation-round-$id").fetchSemanticsNode().boundsInRoot.top }
+        assertTrue(top(oldest["id"].text) < top(newest["id"].text))
         picture("conversation")
     }
 
@@ -354,6 +358,7 @@ class PhoneScreensTest {
         inReach(StandInComputer(), appearance = PhoneAppearance(PreferencesSaved(context)))
         compose.onNodeWithTag("settings-button").performClick()
         compose.onNodeWithTag("settings-sheet").assertIsDisplayed()
+        compose.onNodeWithTag("settings-computer").assertIsDisplayed()
         compose.onNodeWithTag("settings-version").assertExists()
         picture("settings")
         compose.onNodeWithTag("settings-appearance").performClick()

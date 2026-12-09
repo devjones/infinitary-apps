@@ -25,7 +25,10 @@ object EnglishWords : PhoneWords.Source {
     override fun format(name: String, fills: List<Any>, count: Int?): String {
         val message = messages[name] ?: error("The English catalog has no $name")
         var words = if (count == 1 && message.one != null) message.one else message.other
-        PhoneWords.fills(name).orEmpty().zip(fills).forEach { (fill, value) -> words = words.replace("{$fill}", value.toString()) }
+        // A count's digits are grouped, as the app's `ResourceWords` and the desktop's Intl write them.
+        PhoneWords.fills(name).orEmpty().zip(fills).forEach { (fill, value) ->
+            words = words.replace("{$fill}", if (value is Int) java.text.NumberFormat.getIntegerInstance(java.util.Locale.US).format(value) else value.toString())
+        }
         return words
     }
 
