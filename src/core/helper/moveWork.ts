@@ -24,7 +24,7 @@ import { fetchedLauncher } from "./join";
 import { type HelperPlace, workFolderNow } from "./place";
 import { type Launcher, wantedBy } from "./serviceLifecycle";
 import { trialInProgress, waitForWorkerInstall, workerInstallRevision } from "./updateTrial";
-import { taskAction, workTaskStarts, workTaskXml } from "./windowsTask";
+import { ownsScheduledWorkerTask } from "./windowsTask";
 import { workerMaintenanceClaim, workerRecoveryPending } from "./workerMaintenance";
 import { effectiveWorkerRoute, linuxHandoverSlot } from "./workerService";
 
@@ -182,20 +182,8 @@ async function isDestinationAgent(
 ): Promise<boolean> {
   if (!runnable(context, launcher)) return false;
   const { file, label } = service;
-  if ("schtasks" in context) {
-    const current = await context.schtasks(["/Query", "/TN", label, "/XML"], "unicode-xml");
-    const actual = current.ok && taskAction(current.output);
-    const expected = taskAction(workTaskXml({ launcher, account: context.account }));
-    return Boolean(
-      actual &&
-        expected &&
-        actual.command === expected.command &&
-        actual.args === expected.args &&
-        (workTaskStarts(current.output, context.account) ||
-          (context.schtasks.accountSid &&
-            workTaskStarts(current.output, context.account, await context.schtasks.accountSid()))),
-    );
-  }
+  if ("schtasks" in context)
+    return ownsScheduledWorkerTask(context.schtasks, service, context.account, launcher);
   let actual: string;
   try {
     actual = readFileSync(file, "utf8");

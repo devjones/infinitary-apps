@@ -210,6 +210,8 @@ describe("Infinitary's run that finds its work in Firstmate 3000's folder", () =
     "Task Scheduler task without logon",
     "Task Scheduler task for another account",
     "Task Scheduler task without repeat",
+    "Task Scheduler task with foreign working directory",
+    "Task Scheduler task with foreign action principal",
     "unacknowledged Task Scheduler registration",
   ])("repairs the destination under the same service identity: %s", async (manager) => {
     const at = computer({ agent: "none" });
@@ -240,6 +242,12 @@ describe("Infinitary's run that finds its work in Firstmate 3000's folder", () =
       xml = xml.replace(`<UserId>${account}</UserId>`, "<UserId>another-worker</UserId>");
     if (manager === "Task Scheduler task without repeat")
       xml = xml.replace(/(<TimeTrigger>[\s\S]*?<Enabled>)true/, "$1false");
+    const foreignExecution = manager.startsWith("Task Scheduler task with foreign");
+    const ownedXml = xml;
+    if (manager.endsWith("directory"))
+      xml = xml.replace("</Exec>", "<WorkingDirectory>C:\\other-worker</WorkingDirectory></Exec>");
+    if (manager.endsWith("principal"))
+      xml = xml.replace(/<Actions(?:\s[^>]*)?>/, '<Actions Context="DifferentAccount">');
     const context: BackgroundContext = linux
       ? {
           ...base,
@@ -283,7 +291,7 @@ describe("Infinitary's run that finds its work in Firstmate 3000's folder", () =
         mkdirSync(dirname(wantedBy(service.file)), { recursive: true });
         symlinkSync(service.file, wantedBy(service.file));
       }
-    } else writeTaskFile(service.file, xml);
+    } else writeTaskFile(service.file, foreignExecution ? ownedXml : xml);
     writeInstalled(work, { service, app: null });
     writeMoveRecord(at.own, {
       schemaVersion: 1,
@@ -314,20 +322,35 @@ describe("Infinitary's run that finds its work in Firstmate 3000's folder", () =
       expect(workerInstallRevision(work)).toBe(revision);
       resolved = service.file;
     }
+    if (foreignExecution) {
+      expect(await handover()).toBe(false);
+      expect(readWorkerHandover(at.own)).toEqual({ revision });
+      expect(workerInstallRevision(work)).toBe(revision);
+      expect(orders.every(([command]) => command === "/Query")).toBe(true);
+      xml = ownedXml;
+    }
     if (refused) {
       expect(await handover()).toBe(false);
       expect(readWorkerHandover(at.own)).toEqual({ revision });
       expect(workerInstallRevision(work)).toBe(revision);
       unacknowledged = false;
     }
-    expect(await handover(), JSON.stringify(orders)).toBe(true);
+    expect(await handover(), JSON.stringify(orders)).toBe(!foreignExecution);
     expect(readInstalled(work)).toEqual({ service, app: null });
     expect(readWorkerHandover(at.own)).toBeUndefined();
     if (linux) {
       expect(orders).toContainEqual(["--user", "restart", service.label]);
       expect(readFileSync(service.file, "utf8")).toContain(executable);
     } else {
-      expect(orders).toContainEqual(["/Create", "/TN", service.label, "/XML", service.file, "/F"]);
+      if (!foreignExecution)
+        expect(orders).toContainEqual([
+          "/Create",
+          "/TN",
+          service.label,
+          "/XML",
+          service.file,
+          "/F",
+        ]);
       expect(xml).toMatch(/<Settings>[\s\S]*?<Enabled>true<\/Enabled>/);
       expect(xml).toContain(executable);
     }

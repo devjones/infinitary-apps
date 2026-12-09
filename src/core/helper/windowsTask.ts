@@ -494,6 +494,7 @@ async function registeredWorkerTask(
   task: { label: string; file: string },
   account: string,
   definitions?: readonly (string | undefined)[],
+  needsSchedule = false,
 ) {
   const unknown = { kind: "unknown" } as const;
   const sid = (await schtasks.accountSid?.())?.toLowerCase();
@@ -506,7 +507,13 @@ async function registeredWorkerTask(
   const found = taskAction(registered.output);
   const actual = workerTaskPrincipal(registered.output);
   const own = (user: string) => user === account.toLowerCase() || user === sid;
-  if (!actual || !own(actual.user) || !found || /<WorkingDirectory(?:\s|>)/.test(registered.output))
+  if (
+    !actual ||
+    !own(actual.user) ||
+    !found ||
+    /<WorkingDirectory(?:\s|>)/.test(registered.output) ||
+    (needsSchedule && !workTaskStarts(registered.output, account, sid))
+  )
     return unknown;
   const matches = (xml: string | undefined) => {
     if (!xml) return false;
@@ -521,6 +528,16 @@ async function registeredWorkerTask(
     );
   };
   return allowed.some(matches) ? ({ kind: "owned", xml: registered.output } as const) : unknown;
+}
+
+export async function ownsScheduledWorkerTask(
+  schtasks: Schtasks,
+  task: { label: string; file: string },
+  account: string,
+  launcher: Launcher,
+): Promise<boolean> {
+  const expected = workTaskXml({ launcher, account });
+  return (await registeredWorkerTask(schtasks, task, account, [expected], true)).kind === "owned";
 }
 
 export async function canRestoreWorkTask(

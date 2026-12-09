@@ -1251,8 +1251,12 @@ export async function moveInBackground(
       ? readFileSync(service.file).toString("base64")
       : null;
   if (priorFile && "schtasks" in context && !workerPausePending(context.dataDir)) {
-    const disabled = await disabledWorkerDefinition(context.schtasks, service, context.account);
-    if (disabled) priorFile = disabled;
+    try {
+      const disabled = await disabledWorkerDefinition(context.schtasks, service, context.account);
+      if (disabled) priorFile = disabled;
+    } catch {
+      return { state: "failed", retire: nothing };
+    }
     signal?.throwIfAborted();
   }
   const windows =
