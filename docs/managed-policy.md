@@ -13,6 +13,9 @@ The shape and the merge are `src/shared/managedPolicy.ts`; the reader is `src/co
 | `restrictLoopbackMcp` | switch | `true` limits an MCP server, or its sign-in, on this computer to `localhost` or `127.0.0.1` with a written port from 1024 to 65535 (`docs/integrations.md`, "MCP servers"). |
 | `disableDiagnostics` | switch | `true` turns off Diagnostics: its install ID, the events waiting and every paired phone's events are dropped, and nothing is kept or sent (`docs/sharing.md`, "The administrator's policy"). |
 | `disableUsageConnection` | switch | `true` turns off the person's own reporting connection in Settings > Intelligence: none can be added or edited, and a saved one sends nothing and drops what waits, while it stays saved with Remove still offered (`docs/usage-report.md`, "Under an administrator's policy"). A company's Claude Code reporting setup is not this connection and keeps reporting. |
+| `disablePersonalResources` | switch | `true` turns off the person's own global instructions and skills, and their own runbooks, copies of built-ins included (`docs/personal-resources.md`, `docs/runbooks.md`). |
+| `disableClaudePluginSkills` | switch | `true` turns off skills from the person's turned-on Claude Code plugins (`docs/personal-resources.md`, "Claude Code plugins"). |
+| `disableRepositorySkills` | switch | `true` turns off skills from a working copy's own folders; its `AGENTS.md` or `CLAUDE.md` still loads (`docs/claude-client.md`, `docs/antigravity-client.md`). |
 
 Each key declares its kind beside its schema in one table, `POLICY_KEY_RULES`, and a key is added there only with the part it limits.
 A key is one of three kinds:
@@ -111,6 +114,26 @@ Every writer of a part a key turns off refuses with `PolicyLocked` (`src/shared/
 The sharing service refuses turning Diagnostics on, while turning it off is the person's own choice and is taken, and the reporting connection refuses a save; a window, the first mate's settings actions and any other caller reach these through the same channels, so they read the same refusal.
 Removing a saved reporting connection is never refused, since it only stops sending and forgets.
 
+## The skill and personal-resource keys
+
+These three keys hold crew sessions, read at each session's open from the task's policy, so a key turned on or off applies at that task's next open.
+A conversation already open keeps what it read until it opens again.
+
+- `disablePersonalResources`: `crewSessions.ts` opens every crew session without personal resources, and a computer that runs work reads neither the home's kept copy nor its own home folder when its own policy sets the key (`sessionHost.ts`).
+  `PersonalSync` sends a computer nothing while the key holds for it.
+  Global instructions and skills in Settings > Intelligence is a locked row (see "In Settings"); turning it on, from Settings or the first mate's `personal-resources` action, is refused with `PolicyLocked`.
+  The person's own runbooks stop serving: each one's row in Settings > Runbooks is a locked row that also says a built-in its copy replaced is used, and a built-in that a turned-on copy replaced serves in its place (`Runbooks`).
+  Copying a built-in is refused.
+- `disableClaudePluginSkills`: `personalPluginSource` serves no plugin, so `personalSet` sends no plugin files and no session reads a kept plugin.
+  A computer too old to leave plugin skills out is asked for no personal resources at all (`askedSpec`).
+- `disableRepositorySkills`: the crew session's spec carries `noRepositorySkills`, and `projectResources.ts` lists no skill from the working copy for Claude's staged project skills, Pi's loader, Antigravity's instructions and the name precedence beside personal skills.
+  The working copy's instruction file still loads, the runbook skills the app serves still do, and the crewmate's prompt says that the policy keeps project skills out instead of naming them.
+  The personal workspace's seeded skills are the app's, so a task there keeps them.
+  A computer whose version cannot leave project skills out takes no turn: the task waits, open, for its update and carries on by itself once it lists `policy-skill-switches` (`docs/helper.md`, "Waiting for its update").
+  Antigravity loads a working copy's own Antigravity skills itself, and a crewmate agent with `inheritCustomizations: false` still hands them to its model, so no Antigravity crewmate starts under this key; the refusal names the policy and says Claude models and the other providers' models still run (`docs/antigravity-client.md`).
+
+A computer that says its policy from an earlier version names none of these keys, which read as `false` for it; its home's own policy still holds for work it sends there.
+
 ## In Settings
 
 Settings > General shows a Set by your organization section only on a computer some source manages, with one read-only row per key a source names: what a switch turns off or limits, or what a list allows only or blocks, and the sources behind it.
@@ -121,8 +144,8 @@ The window reads the policy over `inf:policy:get` and follows the `inf:policy` p
 
 A setting a key locks also changes where it lives: its row shows its value, such as Off, in place of its control, with a line under it naming the sources that set it, as a value a repository's own settings file sets does (`docs/project-files.md`, "In Settings and on the phone").
 The pieces are `useManagedPolicy`, `PolicyLockedValue` and `PolicyLockedLine` (`src/renderer/src/settings/policyLock.tsx`), so every locked row reads alike.
-Settings > General's Diagnostics row and Settings > Intelligence's Usage reporting row use them; the reporting row keeps Remove beside its value while a connection is saved, the one button Tab reaches there, and offers no Add or Edit.
-No phone page shows either setting, so the phones show nothing new.
+Settings > General's Diagnostics row, Settings > Intelligence's Usage reporting and Global instructions and skills rows, and each personal runbook's row in Settings > Runbooks use them; the reporting row keeps Remove beside its value while a connection is saved, the one button Tab reaches there, and offers no Add or Edit.
+No phone page shows Diagnostics or Usage reporting, and the phones' Settings shows no Global instructions and skills row; the phone's Runbooks page carries the personal runbook's policy words on that row's line (`phonePages.ts`).
 
 ## In a journey
 

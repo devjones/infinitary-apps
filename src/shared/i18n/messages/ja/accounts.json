@@ -26,6 +26,7 @@
   "accountsAntigravityNotGemini": "Infinitary は Antigravity を Gemini モデルでのみ使います。{model} は Gemini モデルではありません。",
   "accountsAntigravityNotNow": "今はしない",
   "accountsAntigravityOrchestrator": "{model} は Antigravity 内でのみ動作するため、Infinitary では実行できません。",
+  "accountsAntigravityRepositorySkillsOff": "組織がプロジェクトのスキルをオフにしており、Antigravity はプロジェクトのスキルを自分で読み込むため、{here} では乗組員を起動しません。Claude のモデルとほかのプロバイダーのモデルは引き続き動きます。",
   "accountsAntigravitySeatNotIsolated": "{here} の Antigravity が、Infinitary が渡していないツールを一等航海士に提供したため、Infinitary はこのターンを止めました。Antigravity を更新してから、もう一度お試しください。",
   "accountsAntigravitySignInGo": "Google でサインイン",
   "accountsAntigravitySignedOut": "{here} で Antigravity にサインインしていません。Antigravity にサインインしてから、タスクをもう一度開始してください。",

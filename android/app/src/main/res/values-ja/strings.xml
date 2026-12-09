@@ -28,6 +28,7 @@
     <string name="accountsAntigravityNotGemini">Infinitary は Antigravity を Gemini モデルでのみ使います。%1$s は Gemini モデルではありません。</string>
     <string name="accountsAntigravityNotNow">今はしない</string>
     <string name="accountsAntigravityOrchestrator">%1$s は Antigravity 内でのみ動作するため、Infinitary では実行できません。</string>
+    <string name="accountsAntigravityRepositorySkillsOff">組織がプロジェクトのスキルをオフにしており、Antigravity はプロジェクトのスキルを自分で読み込むため、%1$s では乗組員を起動しません。Claude のモデルとほかのプロバイダーのモデルは引き続き動きます。</string>
     <string name="accountsAntigravitySeatNotIsolated">%1$s の Antigravity が、Infinitary が渡していないツールを一等航海士に提供したため、Infinitary はこのターンを止めました。Antigravity を更新してから、もう一度お試しください。</string>
     <string name="accountsAntigravitySignInGo">Google でサインイン</string>
     <string name="accountsAntigravitySignedOut">%1$s で Antigravity にサインインしていません。Antigravity にサインインしてから、タスクをもう一度開始してください。</string>
@@ -5554,6 +5555,7 @@
     <string name="settingsPanelsTop">上</string>
     <string name="settingsPanelsWaitsForKnowledge">ナレッジができると表示されます</string>
     <string name="settingsPanelsWaitsForRule">ルールが保存されると表示されます</string>
+    <string name="settingsPersonalResourcesPolicyRefused">組織のポリシーにより、このコンピューターでは全体の指示とスキルがオフになっているため、オフのままです。</string>
     <string name="settingsPhoneAccountsThere">サインインは %1$s に保管されます。アカウントの追加、一時停止、削除はそちらで行ってください。</string>
     <string name="settingsPhoneAutomationLead">スケジュールに沿って一等航海士に届くプロンプトです。</string>
     <string name="settingsPhoneAutomationsThere">自動化を作成、変更、削除するには、%1$s で「設定 → 自動化」を開いてください。</string>
@@ -5592,11 +5594,18 @@
     <string name="settingsPolicyLoopbackMcpLimited">制限中。このコンピューター上の MCP サーバーには、localhost または 127.0.0.1 の 1024 から 65535 までのポートでしか接続しません。</string>
     <string name="settingsPolicyOff">オフ</string>
     <string name="settingsPolicyOn">許可</string>
+    <string name="settingsPolicyPersonal">全体の指示とスキル</string>
+    <string name="settingsPolicyPersonalOff">オフ。乗組員はあなた自身の指示、スキル、ランブックを受け取りません。</string>
+    <string name="settingsPolicyPluginSkills">Claude Code プラグインのスキル</string>
+    <string name="settingsPolicyPluginSkillsOff">オフ。乗組員はあなたの Claude Code プラグインのスキルを受け取りません。</string>
     <string name="settingsPolicyRefused">このコンピューターで組織が設定しています：%1$s。ここでは変更できません。</string>
     <string name="settingsPolicyRemote">ほかのデバイスからの接続</string>
     <string name="settingsPolicyRemoteOff">オフ。一等航海士に届くのは、このコンピューターのウインドウとコマンドラインだけです。</string>
     <string name="settingsPolicyReporting">使用量とエラーの報告</string>
     <string name="settingsPolicyReportingTo">組織の Claude Code の設定が指定する %1$s に送られます。</string>
+    <string name="settingsPolicyRepositorySkills">プロジェクトのスキル</string>
+    <string name="settingsPolicyRepositorySkillsBehind">このタスクを実行する前に %1$s の Infinitary を更新してください。組織がプロジェクトのスキルをオフにしており、それを除外できるのは新しいバージョンだけです。</string>
+    <string name="settingsPolicyRepositorySkillsOff">オフ。乗組員はプロジェクト自身のフォルダーにあるスキルを受け取りません。AGENTS.md または CLAUDE.md は引き続き読み込まれます。</string>
     <string name="settingsPolicySourceProfile">構成プロファイル</string>
     <string name="settingsPolicySourceProfileUser">あなたのアカウントの構成プロファイル</string>
     <string name="settingsPolicySourceWindowsMachine">このコンピューターの Windows ポリシー</string>
@@ -5933,6 +5942,7 @@
     <string name="settingsRunbooksOpenFailed">このフォルダを開けませんでした。もう一度お試しください。</string>
     <string name="settingsRunbooksOpenFolder">フォルダを開く</string>
     <string name="settingsRunbooksPanels">オンの間、パネル列に %1$s を表示します。</string>
+    <string name="settingsRunbooksPersonalPolicy">使用されません。組織があなた自身のランブックをオフにしています。組み込みランブックのコピーも含みます。コピーが置き換えていた組み込みランブックが代わりに使われます。</string>
     <string name="settingsRunbooksView">表示</string>
     <string name="settingsRunbooksViewLabel">%1$s を表示</string>
     <string name="settingsRunbooksYours">あなたのランブック</string>

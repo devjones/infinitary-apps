@@ -33,6 +33,9 @@ export const POLICY_KEY_RULES = {
   restrictLoopbackMcp: { kind: "switch" },
   disableDiagnostics: { kind: "switch" },
   disableUsageConnection: { kind: "switch" },
+  disablePersonalResources: { kind: "switch" },
+  disableClaudePluginSkills: { kind: "switch" },
+  disableRepositorySkills: { kind: "switch" },
 } as const satisfies PolicyRules;
 export type ManagedPolicyKey = keyof typeof POLICY_KEY_RULES;
 
@@ -322,6 +325,12 @@ export function policyKeyTitle(key: ManagedPolicyKey): string {
       return m.settingsPolicyDiagnostics();
     case "disableUsageConnection":
       return m.settingsPolicyUsageConnection();
+    case "disablePersonalResources":
+      return m.settingsPolicyPersonal();
+    case "disableClaudePluginSkills":
+      return m.settingsPolicyPluginSkills();
+    case "disableRepositorySkills":
+      return m.settingsPolicyRepositorySkills();
   }
 }
 
@@ -330,10 +339,15 @@ export function policyKeyTitle(key: ManagedPolicyKey): string {
  * part off (docs/managed-policy.md, "A refused change"): every writer of a
  * part a key turns off throws this, so a window, the first mate and the
  * person read the same reason, naming the organization and the setting.
+ * `message` replaces the general reason where the refusal says more, such
+ * as what still runs.
  */
 export class PolicyLocked extends Error {
-  constructor(readonly key: ManagedPolicyKey) {
-    super(m.settingsPolicyRefused({ setting: policyKeyTitle(key) }));
+  constructor(
+    readonly key: ManagedPolicyKey,
+    message: string = m.settingsPolicyRefused({ setting: policyKeyTitle(key) }),
+  ) {
+    super(message);
     this.name = "PolicyLocked";
   }
 }

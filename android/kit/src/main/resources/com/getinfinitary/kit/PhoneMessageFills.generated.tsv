@@ -25,6 +25,7 @@ accountsAntigravityNoTools	here
 accountsAntigravityNotGemini	model	
 accountsAntigravityNotNow		
 accountsAntigravityOrchestrator	model	
+accountsAntigravityRepositorySkillsOff	here	
 accountsAntigravitySeatNotIsolated	here	
 accountsAntigravitySignInGo		
 accountsAntigravitySignedOut	here	
@@ -5169,6 +5170,7 @@ settingsPanelsShown
 settingsPanelsTop		
 settingsPanelsWaitsForKnowledge		
 settingsPanelsWaitsForRule		
+settingsPersonalResourcesPolicyRefused		
 settingsPhoneAccountsThere	home	
 settingsPhoneAutomationLead		
 settingsPhoneAutomationsThere	home	
@@ -5205,11 +5207,18 @@ settingsPolicyLoopbackMcp
 settingsPolicyLoopbackMcpLimited		
 settingsPolicyOff		
 settingsPolicyOn		
+settingsPolicyPersonal		
+settingsPolicyPersonalOff		
+settingsPolicyPluginSkills		
+settingsPolicyPluginSkillsOff		
 settingsPolicyRefused	setting	
 settingsPolicyRemote		
 settingsPolicyRemoteOff		
 settingsPolicyReporting		
 settingsPolicyReportingTo	host	
+settingsPolicyRepositorySkills		
+settingsPolicyRepositorySkillsBehind	computer	
+settingsPolicyRepositorySkillsOff		
 settingsPolicySourceProfile		
 settingsPolicySourceProfileUser		
 settingsPolicySourceWindowsMachine		
@@ -5520,6 +5529,7 @@ settingsRunbooksMakeYourOwn
 settingsRunbooksOpenFailed		
 settingsRunbooksOpenFolder		
 settingsRunbooksPanels	panels	
+settingsRunbooksPersonalPolicy		
 settingsRunbooksView		
 settingsRunbooksViewLabel	name	
 settingsRunbooksYours		

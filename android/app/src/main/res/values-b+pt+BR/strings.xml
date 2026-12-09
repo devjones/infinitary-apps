@@ -28,6 +28,7 @@
     <string name="accountsAntigravityNotGemini">O Infinitary usa o Antigravity só com modelos Gemini, e %1$s não é um deles.</string>
     <string name="accountsAntigravityNotNow">Agora não</string>
     <string name="accountsAntigravityOrchestrator">O %1$s funciona só dentro do Antigravity, então o Infinitary não pode executá-lo.</string>
+    <string name="accountsAntigravityRepositorySkillsOff">Sua organização desativou as habilidades do projeto, e o Antigravity carrega sozinho as habilidades de um projeto, então ele não inicia nenhum tripulante em %1$s. Os modelos do Claude e os dos outros provedores continuam funcionando.</string>
     <string name="accountsAntigravitySeatNotIsolated">O Antigravity em %1$s ofereceu ao seu imediato ferramentas que o Infinitary não deu a ele, então o Infinitary parou o turno. Atualize o Antigravity e tente de novo.</string>
     <string name="accountsAntigravitySignInGo">Fazer login com o Google</string>
     <string name="accountsAntigravitySignedOut">O Antigravity não tem login feito em %1$s. Faça login no Antigravity e inicie a tarefa de novo.</string>
@@ -5936,6 +5937,7 @@
     <string name="settingsPanelsTop">Em cima</string>
     <string name="settingsPanelsWaitsForKnowledge">Aparece quando houver conhecimento</string>
     <string name="settingsPanelsWaitsForRule">Aparece quando uma regra é salva</string>
+    <string name="settingsPersonalResourcesPolicyRefused">A política da sua organização desativa as instruções e habilidades globais neste computador, então elas continuam desativadas.</string>
     <string name="settingsPhoneAccountsThere">Os logins ficam em %1$s. Adicione, pause ou remova uma conta lá.</string>
     <string name="settingsPhoneAutomationLead">Pedidos que seu imediato recebe em horários agendados.</string>
     <string name="settingsPhoneAutomationsThere">Para criar, alterar ou apagar uma automação, abra Ajustes → Automação em %1$s.</string>
@@ -5976,11 +5978,18 @@
     <string name="settingsPolicyLoopbackMcpLimited">Limitado. Um servidor MCP neste computador só é alcançado em localhost ou 127.0.0.1, com uma porta de 1024 a 65535.</string>
     <string name="settingsPolicyOff">Desativado</string>
     <string name="settingsPolicyOn">Permitido</string>
+    <string name="settingsPolicyPersonal">Instruções e habilidades globais</string>
+    <string name="settingsPolicyPersonalOff">Desativado. Os tripulantes não recebem nenhuma das suas instruções, habilidades ou manuais.</string>
+    <string name="settingsPolicyPluginSkills">Habilidades de plugins do Claude Code</string>
+    <string name="settingsPolicyPluginSkillsOff">Desativado. Os tripulantes não recebem habilidades dos seus plugins do Claude Code.</string>
     <string name="settingsPolicyRefused">Definido pela sua organização neste computador: %1$s. Não pode ser alterado aqui.</string>
     <string name="settingsPolicyRemote">Conexões de outros dispositivos</string>
     <string name="settingsPolicyRemoteOff">Desativadas. Só a janela e a linha de comando deste computador chegam ao seu imediato.</string>
     <string name="settingsPolicyReporting">Relatórios de uso e erros</string>
     <string name="settingsPolicyReportingTo">Enviados a %1$s, que os ajustes do Claude Code da sua organização indicam.</string>
+    <string name="settingsPolicyRepositorySkills">Habilidades do projeto</string>
+    <string name="settingsPolicyRepositorySkillsBehind">Atualize o Infinitary em %1$s antes que ele execute esta tarefa: sua organização desativou as habilidades do projeto, e só uma versão mais nova as deixa de fora.</string>
+    <string name="settingsPolicyRepositorySkillsOff">Desativado. Os tripulantes não recebem habilidades das pastas do próprio projeto. O AGENTS.md ou CLAUDE.md dele continua sendo carregado.</string>
     <string name="settingsPolicySourceProfile">o perfil de configuração</string>
     <string name="settingsPolicySourceProfileUser">o perfil de configuração da sua conta</string>
     <string name="settingsPolicySourceWindowsMachine">a política do Windows deste computador</string>
@@ -6343,6 +6352,7 @@
     <string name="settingsRunbooksOpenFailed">Não foi possível abrir esta pasta. Tente de novo.</string>
     <string name="settingsRunbooksOpenFolder">Abrir pasta</string>
     <string name="settingsRunbooksPanels">Enquanto estiver ativado, mostra %1$s nas suas barras laterais.</string>
+    <string name="settingsRunbooksPersonalPolicy">Não usado: sua organização desativou seus próprios manuais, incluindo suas cópias de manuais incluídos. O manual incluído que sua cópia substituía é usado no lugar dela.</string>
     <string name="settingsRunbooksView">Ver</string>
     <string name="settingsRunbooksViewLabel">Ver %1$s</string>
     <string name="settingsRunbooksYours">Seus</string>

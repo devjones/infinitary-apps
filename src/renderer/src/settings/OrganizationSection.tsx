@@ -65,6 +65,15 @@ const KEY_WORDS: {
     title: m.settingsPolicyUsageConnection,
     off: m.settingsPolicyUsageConnectionOff,
   },
+  disablePersonalResources: { title: m.settingsPolicyPersonal, off: m.settingsPolicyPersonalOff },
+  disableClaudePluginSkills: {
+    title: m.settingsPolicyPluginSkills,
+    off: m.settingsPolicyPluginSkillsOff,
+  },
+  disableRepositorySkills: {
+    title: m.settingsPolicyRepositorySkills,
+    off: m.settingsPolicyRepositorySkillsOff,
+  },
 };
 
 /** What a list comes to, in words: what it allows only, that it allows nothing, or what it blocks. */

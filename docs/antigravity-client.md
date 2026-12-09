@@ -92,6 +92,8 @@ The program itself loads the rules, skills, hooks and MCP servers of the folder 
 It runs in `antigravity` beside the crewmate's record (`--gemini-dir`), readable by this user alone and shared by the task's sessions; for a folder account, `antigravity-cli` stays a real directory inside that folder so each task keeps its own `agy` conversations (`conversations/`, `brain/`), and only `antigravity-cli/antigravity-oauth-token` links to `<account>/home/.gemini/antigravity-cli/antigravity-oauth-token` (symlink on macOS/Linux, hard link on Windows) with `AGY_CLI_FORCE_FILE_TOKEN_STORAGE=1`; the first mate's seat runs in a folder of its own too ("The first mate's seat").
 So the person's own Antigravity rules, skills and servers never reach a crewmate, under the opt-in or not, and never share the program's tool budget ("The tool budget").
 Runbook skills are written beside the record and listed in the instructions with where each one's `SKILL.md` is, after the project and personal skills, leaving out any a skill before them names.
+The program also loads the working copy's own Antigravity skills, and a custom agent with `inheritCustomizations: false` only drops them from its command list: measured on agy 1.5.26, its model still named a working copy's skill.
+So under an administrator's `disableRepositorySkills` key the factory starts no crewmate at all, refusing with `PolicyLocked` and words naming the policy and the models that still run (`ANTIGRAVITY_WORDS.repositorySkillsOff`, `docs/managed-policy.md`).
 
 ## The record
 

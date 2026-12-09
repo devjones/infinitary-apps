@@ -63,6 +63,11 @@ export type CrewmateSpec = CrewmateToolDelegate & {
   openReads?: OpenReads;
   /** The task worktree the crewmate operates in. */
   cwd: string;
+  /**
+   * An administrator's policy keeps the working copy's own skills out
+   * (`disableRepositorySkills`): none are listed, and its prompt says so.
+   */
+  noRepositorySkills?: true;
   /** The branch work goes into, when named; the prompt names it instead of the default branch. */
   workBranch?: string;
   /** `workBranch` is the task's own, not the project's working branch. */
@@ -393,6 +398,7 @@ function servedCrewmateSpec(
             ? null
             : crewSearchFor(spec.model?.provider, binding.backend),
       spec.ownBranch,
+      spec.noRepositorySkills,
     ) +
     (commandsNote ? `\n\n${commandsNote}` : "") +
     (spec.machineId === LOCAL_MACHINE_ID
@@ -421,6 +427,7 @@ function servedCrewmateSpec(
     builtins: "coding",
     ...(spec.fenced ? { fenced: true as const } : {}),
     ...(spec.providerSearch !== undefined ? { providerSearch: spec.providerSearch } : {}),
+    ...(spec.noRepositorySkills ? { noRepositorySkills: true as const } : {}),
     tools,
     ...(split ? { appCommands: split.commands } : {}),
     ...(spec.shell ? { shell: spec.shell } : {}),

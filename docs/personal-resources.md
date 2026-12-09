@@ -5,6 +5,7 @@ The `personal-resources` action also lets the first mate change it when asked, t
 The home persists it under `personal-resources` in SettingsStore and applies it when the supervisor opens a new crewmate session, including a reopened task.
 A running session keeps the choice it opened with; turning the switch off takes effect on the next session.
 The first mate and one-shot model calls do not read personal resources.
+An administrator's `disablePersonalResources` key turns the switch off and read-only, and `disableClaudePluginSkills` leaves plugin skills out (`docs/managed-policy.md`, "The skill and personal-resource keys").
 
 ## The home's files
 
@@ -14,7 +15,7 @@ The first readable instruction file wins: `~/AGENTS.md`, `~/.claude/CLAUDE.md`, 
 An absent, unreadable, non-file or oversized candidate falls through to the next.
 The maximum is 128 KiB per instruction file or SKILL.md.
 The reader lists at most 256 skills directly beneath `~/.agents/skills`, then `~/.claude/skills`; the first folder holding a name wins.
-Project skill names take precedence over personal names, including in the personal workspace.
+Project skill names take precedence over personal names, including in the personal workspace; under an administrator's `disableRepositorySkills` no project skill is listed, so none takes a name.
 The `infinitary-axi` skill, which `infinitary-axi setup` writes for the person's own agents, is never listed: that command reads Infinitary as the person, never as the crew (`docs/axi-commands.md`).
 Links are supported, so a user's files managed elsewhere remain usable.
 The reader never writes to the home files or reads settings, MCP configuration, hooks, other agent folders or automatic notes, except which Claude Code plugins are on (below).

@@ -766,7 +766,17 @@ export class SessionHost {
       // copy's reader.
       const commitName = await this.options.commitName?.(folders.work, held.task);
       const instructions = `${spec.instructions}\n${sourceFacts}`;
-      const personal = spec.personalResources
+      // This computer's own policy adds to what the home read for the task:
+      // with personal resources off here, neither the kept copy nor this
+      // user's own home folder is read (docs/managed-policy.md).
+      const own = this.options.policy?.();
+      const personalResources =
+        spec.personalResources === undefined
+          ? undefined
+          : spec.personalResources && !own?.disablePersonalResources;
+      const noClaudePluginSkills = spec.noClaudePluginSkills || own?.disableClaudePluginSkills;
+      const noRepositorySkills = spec.noRepositorySkills || own?.disableRepositorySkills;
+      const personal = personalResources
         ? this.options.personal?.forHome(this.options.homeChanges?.() ?? null)
         : undefined;
       // Pi records belong to this task's sessions folder, never a path a
@@ -880,10 +890,10 @@ export class SessionHost {
         },
         instructions: { base: instructions },
         ...(spec.runbookSkills ? { runbookSkills: spec.runbookSkills } : {}),
-        ...(spec.personalResources !== undefined
-          ? { personalResources: spec.personalResources }
-          : {}),
+        ...(personalResources !== undefined ? { personalResources } : {}),
         ...(personal ? { personalRoot: personal.root } : {}),
+        ...(noClaudePluginSkills ? { noClaudePluginSkills: true as const } : {}),
+        ...(noRepositorySkills ? { noRepositorySkills: true as const } : {}),
         builtins: "coding",
         tools,
         ...(search.providerSearch !== undefined ? { providerSearch: search.providerSearch } : {}),

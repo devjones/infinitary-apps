@@ -296,3 +296,18 @@ export function seedHeaderStack(
     );
   }
 }
+
+/**
+ * A copy of a built-in runbook in the personal workspace, as Settings' copy
+ * makes it: its own id and name, and `replaces` naming the built-in.
+ * @journey-area src/core/runbooks/
+ */
+export function seedRunbookCopy(userDataDir: string, builtin: string, id: string, name: string) {
+  const copy = join(appPathsFor(userDataDir).personalWorkspaceDir, "runbooks", id);
+  cpSync(join(process.cwd(), "resources/runbooks", builtin), copy, { recursive: true });
+  const manifest = JSON.parse(readFileSync(join(copy, "runbook.json"), "utf8"));
+  writeFileSync(
+    join(copy, "runbook.json"),
+    JSON.stringify({ ...manifest, id, name, author: "You", version: "1.0.0", replaces: builtin }),
+  );
+}

@@ -7344,6 +7344,38 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `${model} works only inside Antigravity, so Infinitary cannot run it.`;
   }
+  function accountsAntigravityRepositorySkillsOff(input2) {
+    const here = input2.here;
+    switch (currentLanguage()) {
+      case "ar":
+        return `أوقفت مؤسستك مهارات المشروع، وAntigravity يحمّل مهارات المشروع بنفسه، لذا لا يشغّل أي فرد طاقم على ${here}. ما زالت نماذج Claude ونماذج المزوّدين الآخرين تعمل.`;
+      case "de":
+        return `Deine Organisation hat Projekt-Skills ausgeschaltet, und Antigravity lädt die Skills eines Projekts selbst, deshalb startet es auf ${here} kein Crewmitglied. Claude-Modelle und die Modelle der anderen Anbieter laufen weiter.`;
+      case "es":
+        return `Tu organización desactivó las habilidades del proyecto, y Antigravity carga por sí mismo las habilidades de un proyecto, así que no inicia ningún tripulante en ${here}. Los modelos de Claude y los de los demás proveedores siguen funcionando.`;
+      case "fr":
+        return `Votre organisation a désactivé les compétences du projet, et Antigravity charge lui-même les compétences d’un projet : il ne lance donc aucun équipier sur ${here}. Les modèles Claude et ceux des autres fournisseurs fonctionnent toujours.`;
+      case "ja":
+        return `組織がプロジェクトのスキルをオフにしており、Antigravity はプロジェクトのスキルを自分で読み込むため、${here} では乗組員を起動しません。Claude のモデルとほかのプロバイダーのモデルは引き続き動きます。`;
+      case "ko":
+        return `조직이 프로젝트 스킬을 껐는데 Antigravity는 프로젝트 스킬을 스스로 불러오기 때문에, ${here}에서는 선원을 시작하지 않아요. Claude 모델과 다른 제공자의 모델은 계속 실행돼요.`;
+      case "pt-BR":
+        return `Sua organização desativou as habilidades do projeto, e o Antigravity carrega sozinho as habilidades de um projeto, então ele não inicia nenhum tripulante em ${here}. Os modelos do Claude e os dos outros provedores continuam funcionando.`;
+      case "ru":
+        return `Ваша организация отключила навыки проекта, а Antigravity сам загружает навыки проекта, поэтому на ${here} он не запускает членов экипажа. Модели Claude и модели других провайдеров по-прежнему работают.`;
+      case "vi":
+        return `Tổ chức của bạn đã tắt kỹ năng của dự án, và Antigravity tự nạp kỹ năng của dự án, nên nó không khởi động thủy thủ nào trên ${here}. Các mô hình Claude và mô hình của nhà cung cấp khác vẫn chạy.`;
+      case "zh-Hans":
+        return `你的组织关闭了项目技能，而 Antigravity 会自行加载项目的技能，所以它不会在 ${here} 上启动船员。Claude 模型和其他提供商的模型仍会运行。`;
+      case "zh-Hant":
+        return `你的組織關閉了專案技能，而 Antigravity 會自行載入專案的技能，所以它不會在 ${here} 上啟動船員。Claude 模型和其他供應商的模型仍會執行。`;
+      case "en-XA":
+        return `[Ýöûŕ öŕĝáñîžáţîöñ ţûŕñéð öƒƒ þŕöĵéçţ šķîļļš, áñð Åñţîĝŕáṽîţý ļöáðš á þŕöĵéçţ'š öŵñ šķîļļš îţšéļƒ, šö îţ šţáŕţš ñö çŕéŵɱáţé öñ ${here}. Çļáûðé ɱöðéļš áñð ţĥé öţĥéŕ þŕöṽîðéŕš' ɱöðéļš šţîļļ ŕûñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your organization turned off project skills, and Antigravity loads a project's own skills itself, so it starts no crewmate on ‬${here}‮. Claude models and the other providers' models still run.‬`;
+    }
+    return `Your organization turned off project skills, and Antigravity loads a project's own skills itself, so it starts no crewmate on ${here}. Claude models and the other providers' models still run.`;
+  }
   function accountsAntigravitySeatNotIsolated(input2) {
     const here = input2.here;
     switch (currentLanguage()) {
@@ -138593,6 +138625,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Shows when a rule is saved`;
   }
+  function settingsPersonalResourcesPolicyRefused() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تُوقف سياسة مؤسستك التعليمات والمهارات العامة على هذا الحاسوب، لذا تبقى متوقفة.`;
+      case "de":
+        return `Die Richtlinie deiner Organisation schaltet globale Anweisungen und Skills auf diesem Computer aus, deshalb bleiben sie aus.`;
+      case "es":
+        return `La política de tu organización desactiva las instrucciones y habilidades globales en esta computadora, así que siguen desactivadas.`;
+      case "fr":
+        return `La politique de votre organisation désactive les instructions et compétences globales sur cet ordinateur : elles restent désactivées.`;
+      case "ja":
+        return `組織のポリシーにより、このコンピューターでは全体の指示とスキルがオフになっているため、オフのままです。`;
+      case "ko":
+        return `조직의 정책이 이 컴퓨터에서 전역 지침과 스킬을 꺼서, 꺼진 채로 있어요.`;
+      case "pt-BR":
+        return `A política da sua organização desativa as instruções e habilidades globais neste computador, então elas continuam desativadas.`;
+      case "ru":
+        return `Политика вашей организации отключает глобальные инструкции и навыки на этом компьютере, поэтому они остаются отключёнными.`;
+      case "vi":
+        return `Chính sách của tổ chức bạn tắt chỉ dẫn và kỹ năng chung trên máy tính này, nên chúng vẫn tắt.`;
+      case "zh-Hans":
+        return `你的组织的策略在这台电脑上关闭了全局说明和技能，所以它们保持关闭。`;
+      case "zh-Hant":
+        return `你的組織的政策在這台電腦上關閉了全域指示和技能，所以它們保持關閉。`;
+      case "en-XA":
+        return `[Ýöûŕ öŕĝáñîžáţîöñ'š þöļîçý ţûŕñš öƒƒ ĝļöƀáļ îñšţŕûçţîöñš áñð šķîļļš öñ ţĥîš çöɱþûţéŕ, šö ţĥéý šţáý öƒƒ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your organization's policy turns off global instructions and skills on this computer, so they stay off.‬`;
+    }
+    return `Your organization's policy turns off global instructions and skills on this computer, so they stay off.`;
+  }
   function settingsPhoneAccountsThere(input2) {
     const home = input2.home;
     switch (currentLanguage()) {
@@ -139802,6 +139865,130 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Allowed`;
   }
+  function settingsPolicyPersonal() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `التعليمات والمهارات العامة`;
+      case "de":
+        return `Globale Anweisungen und Skills`;
+      case "es":
+        return `Instrucciones y habilidades globales`;
+      case "fr":
+        return `Instructions et compétences globales`;
+      case "ja":
+        return `全体の指示とスキル`;
+      case "ko":
+        return `전역 지침과 스킬`;
+      case "pt-BR":
+        return `Instruções e habilidades globais`;
+      case "ru":
+        return `Глобальные инструкции и навыки`;
+      case "vi":
+        return `Chỉ dẫn và kỹ năng chung`;
+      case "zh-Hans":
+        return `全局说明和技能`;
+      case "zh-Hant":
+        return `全域指示和技能`;
+      case "en-XA":
+        return `[Ĝļöƀáļ îñšţŕûçţîöñš áñð šķîļļš ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Global instructions and skills‬`;
+    }
+    return `Global instructions and skills`;
+  }
+  function settingsPolicyPersonalOff() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `متوقفة. لا يحصل أفراد الطاقم على أي من تعليماتك أو مهاراتك أو أدلة التشغيل الخاصة بك.`;
+      case "de":
+        return `Aus. Crewmitglieder bekommen keine deiner eigenen Anweisungen, Skills oder Leitfäden.`;
+      case "es":
+        return `Desactivado. Los tripulantes no reciben ninguna de tus instrucciones, habilidades ni manuales.`;
+      case "fr":
+        return `Désactivées. Les équipiers ne reçoivent aucune de vos instructions, compétences ou procédures.`;
+      case "ja":
+        return `オフ。乗組員はあなた自身の指示、スキル、ランブックを受け取りません。`;
+      case "ko":
+        return `꺼짐. 선원은 내 지침, 스킬, 런북을 받지 않아요.`;
+      case "pt-BR":
+        return `Desativado. Os tripulantes não recebem nenhuma das suas instruções, habilidades ou manuais.`;
+      case "ru":
+        return `Отключены. Члены экипажа не получают ваших собственных инструкций, навыков и руководств.`;
+      case "vi":
+        return `Tắt. Thủy thủ không nhận chỉ dẫn, kỹ năng hay quy trình nào của riêng bạn.`;
+      case "zh-Hans":
+        return `已关闭。船员不会获得你自己的说明、技能或操作手册。`;
+      case "zh-Hant":
+        return `已關閉。船員不會取得你自己的指示、技能或作業手冊。`;
+      case "en-XA":
+        return `[Öƒƒ. Çŕéŵɱáţéš ĝéţ ñöñé öƒ ýöûŕ öŵñ îñšţŕûçţîöñš, šķîļļš öŕ ŕûñƀööķš. ~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Off. Crewmates get none of your own instructions, skills or runbooks.‬`;
+    }
+    return `Off. Crewmates get none of your own instructions, skills or runbooks.`;
+  }
+  function settingsPolicyPluginSkills() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مهارات إضافات Claude Code`;
+      case "de":
+        return `Skills aus Claude-Code-Plugins`;
+      case "es":
+        return `Habilidades de plugins de Claude Code`;
+      case "fr":
+        return `Compétences des plugins Claude Code`;
+      case "ja":
+        return `Claude Code プラグインのスキル`;
+      case "ko":
+        return `Claude Code 플러그인 스킬`;
+      case "pt-BR":
+        return `Habilidades de plugins do Claude Code`;
+      case "ru":
+        return `Навыки плагинов Claude Code`;
+      case "vi":
+        return `Kỹ năng từ plugin Claude Code`;
+      case "zh-Hans":
+        return `Claude Code 插件技能`;
+      case "zh-Hant":
+        return `Claude Code 外掛技能`;
+      case "en-XA":
+        return `[Çļáûðé Çöðé þļûĝîñ šķîļļš ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Claude Code plugin skills‬`;
+    }
+    return `Claude Code plugin skills`;
+  }
+  function settingsPolicyPluginSkillsOff() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `متوقفة. لا يحصل أفراد الطاقم على أي مهارات من إضافات Claude Code لديك.`;
+      case "de":
+        return `Aus. Crewmitglieder bekommen keine Skills aus deinen Claude-Code-Plugins.`;
+      case "es":
+        return `Desactivado. Los tripulantes no reciben habilidades de tus plugins de Claude Code.`;
+      case "fr":
+        return `Désactivées. Les équipiers ne reçoivent aucune compétence de vos plugins Claude Code.`;
+      case "ja":
+        return `オフ。乗組員はあなたの Claude Code プラグインのスキルを受け取りません。`;
+      case "ko":
+        return `꺼짐. 선원은 내 Claude Code 플러그인의 스킬을 받지 않아요.`;
+      case "pt-BR":
+        return `Desativado. Os tripulantes não recebem habilidades dos seus plugins do Claude Code.`;
+      case "ru":
+        return `Отключены. Члены экипажа не получают навыков из ваших плагинов Claude Code.`;
+      case "vi":
+        return `Tắt. Thủy thủ không nhận kỹ năng nào từ plugin Claude Code của bạn.`;
+      case "zh-Hans":
+        return `已关闭。船员不会获得你的 Claude Code 插件中的技能。`;
+      case "zh-Hant":
+        return `已關閉。船員不會取得你的 Claude Code 外掛中的技能。`;
+      case "en-XA":
+        return `[Öƒƒ. Çŕéŵɱáţéš ĝéţ ñö šķîļļš ƒŕöɱ ýöûŕ Çļáûðé Çöðé þļûĝîñš. ~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Off. Crewmates get no skills from your Claude Code plugins.‬`;
+    }
+    return `Off. Crewmates get no skills from your Claude Code plugins.`;
+  }
   function settingsPolicyRefused(input2) {
     const setting = input2.setting;
     switch (currentLanguage()) {
@@ -139958,6 +140145,100 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Sent to ‬${host}‮, which your organization’s Claude Code settings name.‬`;
     }
     return `Sent to ${host}, which your organization’s Claude Code settings name.`;
+  }
+  function settingsPolicyRepositorySkills() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مهارات المشروع`;
+      case "de":
+        return `Projekt-Skills`;
+      case "es":
+        return `Habilidades del proyecto`;
+      case "fr":
+        return `Compétences du projet`;
+      case "ja":
+        return `プロジェクトのスキル`;
+      case "ko":
+        return `프로젝트 스킬`;
+      case "pt-BR":
+        return `Habilidades do projeto`;
+      case "ru":
+        return `Навыки проекта`;
+      case "vi":
+        return `Kỹ năng của dự án`;
+      case "zh-Hans":
+        return `项目技能`;
+      case "zh-Hant":
+        return `專案技能`;
+      case "en-XA":
+        return `[Þŕöĵéçţ šķîļļš ~~~~~]`;
+      case "ar-XB":
+        return `‮Project skills‬`;
+    }
+    return `Project skills`;
+  }
+  function settingsPolicyRepositorySkillsBehind(input2) {
+    const computer = input2.computer;
+    switch (currentLanguage()) {
+      case "ar":
+        return `حدّث Infinitary على ${computer} قبل أن يشغّل هذه المهمة: أوقفت مؤسستك مهارات المشروع، ولا يستبعدها إلا إصدار أحدث.`;
+      case "de":
+        return `Aktualisiere Infinitary auf ${computer}, bevor es diese Aufgabe ausführt: Deine Organisation hat Projekt-Skills ausgeschaltet, und nur eine neuere Version lässt sie weg.`;
+      case "es":
+        return `Actualiza Infinitary en ${computer} antes de que ejecute esta tarea: tu organización desactivó las habilidades del proyecto y solo una versión más reciente las deja fuera.`;
+      case "fr":
+        return `Mettez à jour Infinitary sur ${computer} avant qu’il exécute cette tâche : votre organisation a désactivé les compétences du projet, et seule une version plus récente les laisse de côté.`;
+      case "ja":
+        return `このタスクを実行する前に ${computer} の Infinitary を更新してください。組織がプロジェクトのスキルをオフにしており、それを除外できるのは新しいバージョンだけです。`;
+      case "ko":
+        return `이 작업을 실행하기 전에 ${computer}의 Infinitary를 업데이트하세요. 조직이 프로젝트 스킬을 껐고, 더 새로운 버전만 이를 빼고 실행해요.`;
+      case "pt-BR":
+        return `Atualize o Infinitary em ${computer} antes que ele execute esta tarefa: sua organização desativou as habilidades do projeto, e só uma versão mais nova as deixa de fora.`;
+      case "ru":
+        return `Обновите Infinitary на ${computer}, прежде чем он выполнит эту задачу: ваша организация отключила навыки проекта, и только более новая версия их исключает.`;
+      case "vi":
+        return `Hãy cập nhật Infinitary trên ${computer} trước khi nó chạy tác vụ này: tổ chức của bạn đã tắt kỹ năng của dự án, và chỉ phiên bản mới hơn mới bỏ chúng ra.`;
+      case "zh-Hans":
+        return `请先更新 ${computer} 上的 Infinitary，再让它运行这个任务：你的组织关闭了项目技能，只有较新的版本才会把它们排除在外。`;
+      case "zh-Hant":
+        return `請先更新 ${computer} 上的 Infinitary，再讓它執行這個任務：你的組織關閉了專案技能，只有較新的版本才會將它們排除在外。`;
+      case "en-XA":
+        return `[Ûþðáţé Îñƒîñîţáŕý öñ ${computer} ƀéƒöŕé îţ ŕûñš ţĥîš ţášķ: ýöûŕ öŕĝáñîžáţîöñ ţûŕñéð öƒƒ þŕöĵéçţ šķîļļš, áñð öñļý á ñéŵéŕ ṽéŕšîöñ ļéáṽéš ţĥéɱ öûţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Update Infinitary on ‬${computer}‮ before it runs this task: your organization turned off project skills, and only a newer version leaves them out.‬`;
+    }
+    return `Update Infinitary on ${computer} before it runs this task: your organization turned off project skills, and only a newer version leaves them out.`;
+  }
+  function settingsPolicyRepositorySkillsOff() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `متوقفة. لا يحصل أفراد الطاقم على أي مهارات من مجلدات المشروع نفسه. يبقى ملف AGENTS.md أو CLAUDE.md الخاص به محمّلًا.`;
+      case "de":
+        return `Aus. Crewmitglieder bekommen keine Skills aus den Ordnern eines Projekts. Seine AGENTS.md oder CLAUDE.md wird weiter geladen.`;
+      case "es":
+        return `Desactivado. Los tripulantes no reciben habilidades de las carpetas propias de un proyecto. Su AGENTS.md o CLAUDE.md se sigue cargando.`;
+      case "fr":
+        return `Désactivées. Les équipiers ne reçoivent aucune compétence des dossiers propres à un projet. Son AGENTS.md ou CLAUDE.md est toujours chargé.`;
+      case "ja":
+        return `オフ。乗組員はプロジェクト自身のフォルダーにあるスキルを受け取りません。AGENTS.md または CLAUDE.md は引き続き読み込まれます。`;
+      case "ko":
+        return `꺼짐. 선원은 프로젝트 자체 폴더의 스킬을 받지 않아요. AGENTS.md나 CLAUDE.md는 계속 불러와요.`;
+      case "pt-BR":
+        return `Desativado. Os tripulantes não recebem habilidades das pastas do próprio projeto. O AGENTS.md ou CLAUDE.md dele continua sendo carregado.`;
+      case "ru":
+        return `Отключены. Члены экипажа не получают навыков из собственных папок проекта. Его AGENTS.md или CLAUDE.md по-прежнему загружается.`;
+      case "vi":
+        return `Tắt. Thủy thủ không nhận kỹ năng nào từ thư mục riêng của dự án. AGENTS.md hoặc CLAUDE.md của dự án vẫn được nạp.`;
+      case "zh-Hans":
+        return `已关闭。船员不会获得项目自身文件夹中的技能。项目的 AGENTS.md 或 CLAUDE.md 仍会加载。`;
+      case "zh-Hant":
+        return `已關閉。船員不會取得專案自身資料夾中的技能。專案的 AGENTS.md 或 CLAUDE.md 仍會載入。`;
+      case "en-XA":
+        return `[Öƒƒ. Çŕéŵɱáţéš ĝéţ ñö šķîļļš ƒŕöɱ á þŕöĵéçţ'š öŵñ ƒöļðéŕš. Îţš ÅĜÉÑŢŠ.ɱð öŕ ÇĻÅÛÐÉ.ɱð šţîļļ ļöáðš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Off. Crewmates get no skills from a project's own folders. Its AGENTS.md or CLAUDE.md still loads.‬`;
+    }
+    return `Off. Crewmates get no skills from a project's own folders. Its AGENTS.md or CLAUDE.md still loads.`;
   }
   function settingsPolicySourceProfile() {
     switch (currentLanguage()) {
@@ -150673,6 +150954,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮While it is on, it shows ‬${panels}‮ on your rails.‬`;
     }
     return `While it is on, it shows ${panels} on your rails.`;
+  }
+  function settingsRunbooksPersonalPolicy() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `غير مستخدم: أوقفت مؤسستك أدلة التشغيل الخاصة بك، بما فيها نسخك من أدلة التشغيل المضمّنة. يُستخدم دليل التشغيل المضمّن الذي استبدلته نسختك مكانها.`;
+      case "de":
+        return `Nicht verwendet: Deine Organisation hat deine eigenen Leitfäden ausgeschaltet, auch deine Kopien mitgelieferter Leitfäden. Ein mitgelieferter Leitfaden, den deine Kopie ersetzt hat, wird stattdessen verwendet.`;
+      case "es":
+        return `Sin usar: tu organización desactivó tus propios manuales, incluidas tus copias de manuales incluidos. Se usa en su lugar el manual incluido que tu copia reemplazó.`;
+      case "fr":
+        return `Non utilisée : votre organisation a désactivé vos propres procédures, y compris vos copies de procédures intégrées. La procédure intégrée que votre copie remplaçait est utilisée à sa place.`;
+      case "ja":
+        return `使用されません。組織があなた自身のランブックをオフにしています。組み込みランブックのコピーも含みます。コピーが置き換えていた組み込みランブックが代わりに使われます。`;
+      case "ko":
+        return `사용 안 함: 조직이 내 런북을 껐어요. 기본 제공 런북의 사본도 포함돼요. 사본이 대신하던 기본 제공 런북이 대신 사용돼요.`;
+      case "pt-BR":
+        return `Não usado: sua organização desativou seus próprios manuais, incluindo suas cópias de manuais incluídos. O manual incluído que sua cópia substituía é usado no lugar dela.`;
+      case "ru":
+        return `Не используется: ваша организация отключила ваши собственные руководства, включая копии встроенных руководств. Вместо копии используется встроенное руководство, которое она заменяла.`;
+      case "vi":
+        return `Không dùng: tổ chức của bạn đã tắt các quy trình của riêng bạn, kể cả bản sao quy trình có sẵn. Quy trình có sẵn mà bản sao đã thay thế sẽ được dùng thay vào đó.`;
+      case "zh-Hans":
+        return `未使用：你的组织关闭了你自己的操作手册，包括你复制的内置操作手册。被你的副本替换的内置操作手册会代替它使用。`;
+      case "zh-Hant":
+        return `未使用：你的組織關閉了你自己的作業手冊，包括你複製的內建作業手冊。被你的副本取代的內建作業手冊會代替它使用。`;
+      case "en-XA":
+        return `[Ñöţ ûšéð: ýöûŕ öŕĝáñîžáţîöñ ţûŕñéð öƒƒ ýöûŕ öŵñ ŕûñƀööķš, ýöûŕ çöþîéš öƒ ƀûîļţ-îñ ŕûñƀööķš îñçļûðéð. Å ƀûîļţ-îñ ŕûñƀööķ ýöûŕ çöþý ŕéþļáçéð îš ûšéð îñ îţš þļáçé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Not used: your organization turned off your own runbooks, your copies of built-in runbooks included. A built-in runbook your copy replaced is used in its place.‬`;
+    }
+    return `Not used: your organization turned off your own runbooks, your copies of built-in runbooks included. A built-in runbook your copy replaced is used in its place.`;
   }
   function settingsRunbooksView() {
     switch (currentLanguage()) {
@@ -193356,6 +193668,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     accountsAntigravityNotGemini,
     accountsAntigravityNotNow,
     accountsAntigravityOrchestrator,
+    accountsAntigravityRepositorySkillsOff,
     accountsAntigravitySeatNotIsolated,
     accountsAntigravitySignInGo,
     accountsAntigravitySignedOut,
@@ -197224,6 +197537,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsPanelsTop,
     settingsPanelsWaitsForKnowledge,
     settingsPanelsWaitsForRule,
+    settingsPersonalResourcesPolicyRefused,
     settingsPhoneAccountsThere,
     settingsPhoneAutomationLead,
     settingsPhoneAutomationsThere,
@@ -197260,11 +197574,18 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsPolicyLoopbackMcpLimited,
     settingsPolicyOff,
     settingsPolicyOn,
+    settingsPolicyPersonal,
+    settingsPolicyPersonalOff,
+    settingsPolicyPluginSkills,
+    settingsPolicyPluginSkillsOff,
     settingsPolicyRefused,
     settingsPolicyRemote,
     settingsPolicyRemoteOff,
     settingsPolicyReporting,
     settingsPolicyReportingTo,
+    settingsPolicyRepositorySkills,
+    settingsPolicyRepositorySkillsBehind,
+    settingsPolicyRepositorySkillsOff,
     settingsPolicySourceProfile,
     settingsPolicySourceProfileUser,
     settingsPolicySourceWindowsMachine,
@@ -197575,6 +197896,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsRunbooksOpenFailed,
     settingsRunbooksOpenFolder,
     settingsRunbooksPanels,
+    settingsRunbooksPersonalPolicy,
     settingsRunbooksView,
     settingsRunbooksViewLabel,
     settingsRunbooksYours,
@@ -198894,6 +199216,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "accountsAntigravityNotGemini": ["model"],
     "accountsAntigravityNotNow": [],
     "accountsAntigravityOrchestrator": ["model"],
+    "accountsAntigravityRepositorySkillsOff": ["here"],
     "accountsAntigravitySeatNotIsolated": ["here"],
     "accountsAntigravitySignInGo": [],
     "accountsAntigravitySignedOut": ["here"],
@@ -202762,6 +203085,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsPanelsTop": [],
     "settingsPanelsWaitsForKnowledge": [],
     "settingsPanelsWaitsForRule": [],
+    "settingsPersonalResourcesPolicyRefused": [],
     "settingsPhoneAccountsThere": ["home"],
     "settingsPhoneAutomationLead": [],
     "settingsPhoneAutomationsThere": ["home"],
@@ -202798,11 +203122,18 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsPolicyLoopbackMcpLimited": [],
     "settingsPolicyOff": [],
     "settingsPolicyOn": [],
+    "settingsPolicyPersonal": [],
+    "settingsPolicyPersonalOff": [],
+    "settingsPolicyPluginSkills": [],
+    "settingsPolicyPluginSkillsOff": [],
     "settingsPolicyRefused": ["setting"],
     "settingsPolicyRemote": [],
     "settingsPolicyRemoteOff": [],
     "settingsPolicyReporting": [],
     "settingsPolicyReportingTo": ["host"],
+    "settingsPolicyRepositorySkills": [],
+    "settingsPolicyRepositorySkillsBehind": ["computer"],
+    "settingsPolicyRepositorySkillsOff": [],
     "settingsPolicySourceProfile": [],
     "settingsPolicySourceProfileUser": [],
     "settingsPolicySourceWindowsMachine": [],
@@ -203113,6 +203444,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsRunbooksOpenFailed": [],
     "settingsRunbooksOpenFolder": [],
     "settingsRunbooksPanels": ["panels"],
+    "settingsRunbooksPersonalPolicy": [],
     "settingsRunbooksView": [],
     "settingsRunbooksViewLabel": ["name"],
     "settingsRunbooksYours": [],

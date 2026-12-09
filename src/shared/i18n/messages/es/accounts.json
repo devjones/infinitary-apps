@@ -26,6 +26,7 @@
   "accountsAntigravityNotGemini": "Infinitary usa Antigravity solo con modelos Gemini, y {model} no es uno de ellos.",
   "accountsAntigravityNotNow": "Ahora no",
   "accountsAntigravityOrchestrator": "{model} solo funciona dentro de Antigravity, así que Infinitary no puede ejecutarlo.",
+  "accountsAntigravityRepositorySkillsOff": "Tu organización desactivó las habilidades del proyecto, y Antigravity carga por sí mismo las habilidades de un proyecto, así que no inicia ningún tripulante en {here}. Los modelos de Claude y los de los demás proveedores siguen funcionando.",
   "accountsAntigravitySeatNotIsolated": "El Antigravity de {here} ofreció a tu primer oficial herramientas que Infinitary no le dio, así que Infinitary detuvo el turno. Actualiza Antigravity y vuelve a intentarlo.",
   "accountsAntigravitySignInGo": "Iniciar sesión con Google",
   "accountsAntigravitySignedOut": "Antigravity no tiene la sesión iniciada en {here}. Inicia sesión en Antigravity y vuelve a iniciar la tarea.",

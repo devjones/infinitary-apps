@@ -19186,6 +19186,15 @@
                         },
                         "disableUsageConnection": {
                           "type": "boolean"
+                        },
+                        "disablePersonalResources": {
+                          "type": "boolean"
+                        },
+                        "disableClaudePluginSkills": {
+                          "type": "boolean"
+                        },
+                        "disableRepositorySkills": {
+                          "type": "boolean"
                         }
                       }
                     },
@@ -19249,6 +19258,18 @@
                     "type": "boolean"
                   },
                   "disableUsageConnection": {
+                    "default": false,
+                    "type": "boolean"
+                  },
+                  "disablePersonalResources": {
+                    "default": false,
+                    "type": "boolean"
+                  },
+                  "disableClaudePluginSkills": {
+                    "default": false,
+                    "type": "boolean"
+                  },
+                  "disableRepositorySkills": {
                     "default": false,
                     "type": "boolean"
                   }
@@ -85944,6 +85965,15 @@
                     },
                     "disableUsageConnection": {
                       "type": "boolean"
+                    },
+                    "disablePersonalResources": {
+                      "type": "boolean"
+                    },
+                    "disableClaudePluginSkills": {
+                      "type": "boolean"
+                    },
+                    "disableRepositorySkills": {
+                      "type": "boolean"
                     }
                   }
                 },
@@ -86010,6 +86040,18 @@
               "disableUsageConnection": {
                 "default": false,
                 "type": "boolean"
+              },
+              "disablePersonalResources": {
+                "default": false,
+                "type": "boolean"
+              },
+              "disableClaudePluginSkills": {
+                "default": false,
+                "type": "boolean"
+              },
+              "disableRepositorySkills": {
+                "default": false,
+                "type": "boolean"
               }
             },
             "required": [
@@ -86017,7 +86059,10 @@
               "disableRemoteAccess",
               "restrictLoopbackMcp",
               "disableDiagnostics",
-              "disableUsageConnection"
+              "disableUsageConnection",
+              "disablePersonalResources",
+              "disableClaudePluginSkills",
+              "disableRepositorySkills"
             ]
           }
         },
@@ -107636,6 +107681,10 @@
             "error": {
               "type": "string"
             },
+            "policyOff": {
+              "type": "boolean",
+              "const": true
+            },
             "panels": {
               "type": "array",
               "items": {
@@ -107716,6 +107765,10 @@
             "error": {
               "type": "string"
             },
+            "policyOff": {
+              "type": "boolean",
+              "const": true
+            },
             "panels": {
               "type": "array",
               "items": {
@@ -107791,6 +107844,10 @@
             },
             "error": {
               "type": "string"
+            },
+            "policyOff": {
+              "type": "boolean",
+              "const": true
             },
             "panels": {
               "type": "array",
@@ -159726,6 +159783,15 @@
                     },
                     "disableUsageConnection": {
                       "type": "boolean"
+                    },
+                    "disablePersonalResources": {
+                      "type": "boolean"
+                    },
+                    "disableClaudePluginSkills": {
+                      "type": "boolean"
+                    },
+                    "disableRepositorySkills": {
+                      "type": "boolean"
                     }
                   }
                 },
@@ -159792,6 +159858,18 @@
               "disableUsageConnection": {
                 "default": false,
                 "type": "boolean"
+              },
+              "disablePersonalResources": {
+                "default": false,
+                "type": "boolean"
+              },
+              "disableClaudePluginSkills": {
+                "default": false,
+                "type": "boolean"
+              },
+              "disableRepositorySkills": {
+                "default": false,
+                "type": "boolean"
               }
             },
             "required": [
@@ -159799,7 +159877,10 @@
               "disableRemoteAccess",
               "restrictLoopbackMcp",
               "disableDiagnostics",
-              "disableUsageConnection"
+              "disableUsageConnection",
+              "disablePersonalResources",
+              "disableClaudePluginSkills",
+              "disableRepositorySkills"
             ]
           }
         },
@@ -164466,6 +164547,14 @@
                     },
                     "personalResources": {
                       "type": "boolean"
+                    },
+                    "noClaudePluginSkills": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "noRepositorySkills": {
+                      "type": "boolean",
+                      "const": true
                     },
                     "runbookSkills": {
                       "type": "array",

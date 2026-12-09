@@ -1519,8 +1519,8 @@ async function openCoding(
   const read = spec.personalResources
     ? personalResources(
         spec.personalRoot,
-        new Set(projectSkillFolders(spec.cwd).map((skill) => skill.name)),
-        await personalPluginSource(spec.personalRoot),
+        new Set(projectSkillFolders(spec).map((skill) => skill.name)),
+        await personalPluginSource(spec),
       )
     : undefined;
   // A plugin is served from its own files alone, staged beside the record;
@@ -1544,6 +1544,7 @@ async function openCoding(
   const resourceLoader = createCrewmateResourceLoader(spec.instructions.base, undefined, {
     runbookSkills,
     cwd: spec.cwd,
+    ...(spec.noRepositorySkills ? { noRepositorySkills: true as const } : {}),
     ...(personal ? { personal } : {}),
   });
   await resourceLoader.reload();

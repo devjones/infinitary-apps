@@ -415,8 +415,8 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
     const current = this.spec.personalResources
       ? personalResources(
           this.spec.personalRoot ?? this.config.env.HOME,
-          new Set(projectSkillFolders(this.spec.cwd).map((skill) => skill.name)),
-          await personalPluginSource(this.spec.personalRoot),
+          new Set(projectSkillFolders(this.spec).map((skill) => skill.name)),
+          await personalPluginSource(this.spec),
         ).digests
       : undefined;
     if (JSON.stringify(previous) !== JSON.stringify(current)) this.renewFor(["instructions"]);

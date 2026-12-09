@@ -26,6 +26,7 @@
   "accountsAntigravityNotGemini": "يشغّل Infinitary ‏Antigravity على نماذج Gemini فقط، و{model} ليس منها.",
   "accountsAntigravityNotNow": "ليس الآن",
   "accountsAntigravityOrchestrator": "يعمل {model} داخل Antigravity فقط، لذا لا يستطيع Infinitary تشغيله.",
+  "accountsAntigravityRepositorySkillsOff": "أوقفت مؤسستك مهارات المشروع، وAntigravity يحمّل مهارات المشروع بنفسه، لذا لا يشغّل أي فرد طاقم على {here}. ما زالت نماذج Claude ونماذج المزوّدين الآخرين تعمل.",
   "accountsAntigravitySeatNotIsolated": "قدّم Antigravity على {here} لنائب القبطان أدوات لم يعطه إياها Infinitary، لذلك أوقف Infinitary الدور. حدّث Antigravity ثم حاول مرة أخرى.",
   "accountsAntigravitySignInGo": "سجّل الدخول باستخدام Google",
   "accountsAntigravitySignedOut": "لم يُسجَّل الدخول إلى Antigravity على {here}. سجّل الدخول إلى Antigravity، ثم ابدأ المهمة من جديد.",

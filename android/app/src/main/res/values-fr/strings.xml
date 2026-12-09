@@ -28,6 +28,7 @@
     <string name="accountsAntigravityNotGemini">Infinitary n’utilise Antigravity qu’avec des modèles Gemini, et %1$s n’en est pas un.</string>
     <string name="accountsAntigravityNotNow">Pas maintenant</string>
     <string name="accountsAntigravityOrchestrator">%1$s ne fonctionne que dans Antigravity, Infinitary ne peut donc pas l’exécuter.</string>
+    <string name="accountsAntigravityRepositorySkillsOff">Votre organisation a désactivé les compétences du projet, et Antigravity charge lui-même les compétences d’un projet : il ne lance donc aucun équipier sur %1$s. Les modèles Claude et ceux des autres fournisseurs fonctionnent toujours.</string>
     <string name="accountsAntigravitySeatNotIsolated">L’Antigravity de %1$s a proposé à votre second des outils qu’Infinitary ne lui a pas donnés, alors Infinitary a arrêté le tour. Mettez à jour Antigravity, puis réessayez.</string>
     <string name="accountsAntigravitySignInGo">Se connecter avec Google</string>
     <string name="accountsAntigravitySignedOut">Antigravity n’est pas connecté sur %1$s. Connectez-vous à Antigravity, puis relancez la tâche.</string>
@@ -5936,6 +5937,7 @@
     <string name="settingsPanelsTop">Haut</string>
     <string name="settingsPanelsWaitsForKnowledge">S’affiche dès qu’il y a des connaissances</string>
     <string name="settingsPanelsWaitsForRule">S’affiche quand une règle est enregistrée</string>
+    <string name="settingsPersonalResourcesPolicyRefused">La politique de votre organisation désactive les instructions et compétences globales sur cet ordinateur : elles restent désactivées.</string>
     <string name="settingsPhoneAccountsThere">Les connexions restent sur %1$s. C’est là que vous ajoutez, mettez en pause ou retirez un compte.</string>
     <string name="settingsPhoneAutomationLead">Des consignes que votre second reçoit selon une planification.</string>
     <string name="settingsPhoneAutomationsThere">Pour créer, modifier ou supprimer une automatisation, ouvrez Réglages → Automatisation sur %1$s.</string>
@@ -5976,11 +5978,18 @@
     <string name="settingsPolicyLoopbackMcpLimited">Limité. Un serveur MCP sur cet ordinateur n’est atteint qu’à localhost ou 127.0.0.1, avec un port de 1024 à 65535.</string>
     <string name="settingsPolicyOff">Désactivé</string>
     <string name="settingsPolicyOn">Autorisé</string>
+    <string name="settingsPolicyPersonal">Instructions et compétences globales</string>
+    <string name="settingsPolicyPersonalOff">Désactivées. Les équipiers ne reçoivent aucune de vos instructions, compétences ou procédures.</string>
+    <string name="settingsPolicyPluginSkills">Compétences des plugins Claude Code</string>
+    <string name="settingsPolicyPluginSkillsOff">Désactivées. Les équipiers ne reçoivent aucune compétence de vos plugins Claude Code.</string>
     <string name="settingsPolicyRefused">Défini par votre organisation sur cet ordinateur : %1$s. Ce réglage ne peut pas être modifié ici.</string>
     <string name="settingsPolicyRemote">Connexions depuis d’autres appareils</string>
     <string name="settingsPolicyRemoteOff">Désactivées. Seules la fenêtre et la ligne de commande de cet ordinateur atteignent votre second.</string>
     <string name="settingsPolicyReporting">Rapports d’utilisation et d’erreurs</string>
     <string name="settingsPolicyReportingTo">Envoyés à %1$s, que nomment les réglages Claude Code de votre organisation.</string>
+    <string name="settingsPolicyRepositorySkills">Compétences du projet</string>
+    <string name="settingsPolicyRepositorySkillsBehind">Mettez à jour Infinitary sur %1$s avant qu’il exécute cette tâche : votre organisation a désactivé les compétences du projet, et seule une version plus récente les laisse de côté.</string>
+    <string name="settingsPolicyRepositorySkillsOff">Désactivées. Les équipiers ne reçoivent aucune compétence des dossiers propres à un projet. Son AGENTS.md ou CLAUDE.md est toujours chargé.</string>
     <string name="settingsPolicySourceProfile">le profil de configuration</string>
     <string name="settingsPolicySourceProfileUser">le profil de configuration de votre compte</string>
     <string name="settingsPolicySourceWindowsMachine">la stratégie Windows de cet ordinateur</string>
@@ -6343,6 +6352,7 @@
     <string name="settingsRunbooksOpenFailed">Impossible d’ouvrir ce dossier. Veuillez réessayer.</string>
     <string name="settingsRunbooksOpenFolder">Ouvrir le dossier</string>
     <string name="settingsRunbooksPanels">Tant qu’elle est activée, elle affiche %1$s dans vos colonnes.</string>
+    <string name="settingsRunbooksPersonalPolicy">Non utilisée : votre organisation a désactivé vos propres procédures, y compris vos copies de procédures intégrées. La procédure intégrée que votre copie remplaçait est utilisée à sa place.</string>
     <string name="settingsRunbooksView">Voir</string>
     <string name="settingsRunbooksViewLabel">Voir %1$s</string>
     <string name="settingsRunbooksYours">Les vôtres</string>

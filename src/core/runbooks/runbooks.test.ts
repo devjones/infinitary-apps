@@ -15,6 +15,7 @@ import { describe, expect, it } from "vitest";
 import { fakeBinding } from "../../../tests/helpers/fakeSession";
 import { runbookGuidesRead } from "../../../tests/helpers/firstmateGuides";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { PolicyLocked } from "../../shared/managedPolicy";
 import { repoDeliverySchema } from "../../shared/repos";
 import { rigorSchema } from "../../shared/rigor";
 import { CLEANUP_LOOK_OFFER, type RunbookFacts, runbookMatches } from "../../shared/runbooks";
@@ -393,6 +394,79 @@ describe("runbooks over existing prompt and skill doors", () => {
     reopened.set("sequences", true);
     expect(reopened.firstmate()).toEqual(original);
     expect(readFileSync(guide, "utf8")).toContain("# Edited workflows");
+  });
+  // The approved plan for organizations adopting the app (docs/managed-policy.md):
+  // under disablePersonalResources the person's own runbooks, copies of
+  // built-ins included, stop serving, Settings > Runbooks says why, and a
+  // built-in the copy replaced serves in its place.
+  it("serves no personal runbook under the policy, says why, and serves the built-in a copy replaced", () => {
+    const { settings } = fixture();
+    const personal = join(scratchDir("inf-policy-runbooks-"), "runbooks");
+    let allowed = true;
+    const books = new Runbooks(
+      root,
+      settings,
+      () => [],
+      personal,
+      () => [],
+      () => allowed,
+    );
+    const original = books.firstmate();
+    books.copy("sequences", "my-workflows", "My workflows");
+    const path = books.list().find((book) => book.id === "my-workflows")?.path;
+    if (!path) throw new Error("The copy did not return its editable path.");
+    const manifest = JSON.parse(readFileSync(join(path, "runbook.json"), "utf8"));
+    const guide = join(path, manifest.firstmate);
+    writeFileSync(
+      guide,
+      readFileSync(guide, "utf8").replace("# Common workflows", "# My workflows"),
+    );
+    books.set("my-workflows", true);
+    expect(runbookGuidesRead(books)).toContain("# My workflows");
+    let heard = 0;
+    books.subscribe(() => {
+      heard += 1;
+    });
+
+    allowed = false;
+    books.policyChanged();
+    expect(heard).toBe(1);
+    expect(books.firstmate()).toEqual(original);
+    const row = books.list().find((book) => book.id === "my-workflows");
+    // A quiet fact on its row, never a fault (the design skill keeps danger for real faults).
+    expect(row).toMatchObject({ enabled: false, policyOff: true });
+    expect(row?.error).toBeUndefined();
+    expect(books.list().find((book) => book.id === "sequences")?.enabled).toBe(true);
+    expect(() => books.set("my-workflows", true)).toThrow(PolicyLocked);
+    expect(() => books.copy("sequences", "more-workflows", "More workflows")).toThrow(PolicyLocked);
+    expect(existsSync(join(personal, "more-workflows"))).toBe(false);
+
+    allowed = true;
+    books.policyChanged();
+    expect(runbookGuidesRead(books)).toContain("# My workflows");
+    expect(books.list().find((book) => book.id === "my-workflows")?.policyOff).toBeUndefined();
+  });
+
+  // The same rule for one task whose computer's own policy turns them off:
+  // its crew is served the built-ins alone while the home's policy allows them.
+  it("serves a task's crew no personal runbook when its computer's policy turns them off", () => {
+    const { settings } = fixture();
+    const personal = join(scratchDir("inf-policy-crew-runbooks-"), "runbooks");
+    const books = new Runbooks(root, settings, () => [], personal);
+    books.copy("delivery", "my-delivery", "My delivery");
+    const path = books.list().find((book) => book.id === "my-delivery")?.path;
+    if (!path) throw new Error("The copy did not return its editable path.");
+    for (const file of readdirSync(path).filter((name) => name.endsWith(".md")))
+      writeFileSync(
+        join(path, file),
+        `${readFileSync(join(path, file), "utf8")}\nMY-DELIVERY-MARK\n`,
+      );
+    books.set("my-delivery", true);
+    const facts = { ...code, delivery: "direct-pr" as const };
+    expect(books.crew(facts).text).toContain("MY-DELIVERY-MARK");
+    const fenced = books.crew(facts, { personal: false }).text;
+    expect(fenced).not.toContain("MY-DELIVERY-MARK");
+    expect(fenced).toBe(new Runbooks(root, fixture().settings).crew(facts).text);
   });
   it("lists a runbook's panels by title, offers them only while it is on, and tells listeners of each switch", () => {
     // Intent: the captain's ask that runbooks can include panels; a copy of

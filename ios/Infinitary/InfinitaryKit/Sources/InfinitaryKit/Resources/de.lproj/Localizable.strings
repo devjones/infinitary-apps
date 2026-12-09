@@ -26,6 +26,7 @@
 "accountsAntigravityNotGemini" = "Infinitary nutzt Antigravity nur mit Gemini-Modellen, und %1$@ ist keins.";
 "accountsAntigravityNotNow" = "Nicht jetzt";
 "accountsAntigravityOrchestrator" = "%1$@ funktioniert nur in Antigravity, daher kann Infinitary es nicht ausführen.";
+"accountsAntigravityRepositorySkillsOff" = "Deine Organisation hat Projekt-Skills ausgeschaltet, und Antigravity lädt die Skills eines Projekts selbst, deshalb startet es auf %1$@ kein Crewmitglied. Claude-Modelle und die Modelle der anderen Anbieter laufen weiter.";
 "accountsAntigravitySeatNotIsolated" = "Antigravity auf %1$@ hat deinem ersten Offizier Werkzeuge angeboten, die Infinitary ihm nicht gegeben hat, deshalb hat Infinitary den Durchgang beendet. Aktualisiere Antigravity und versuche es dann erneut.";
 "accountsAntigravitySignInGo" = "Mit Google anmelden";
 "accountsAntigravitySignedOut" = "Antigravity ist auf %1$@ nicht angemeldet. Melde dich bei Antigravity an und starte die Aufgabe dann neu.";
@@ -4979,6 +4980,7 @@
 "settingsPanelsTop" = "Oben";
 "settingsPanelsWaitsForKnowledge" = "Erscheint, sobald es Wissen gibt";
 "settingsPanelsWaitsForRule" = "Erscheint, sobald eine Regel gespeichert ist";
+"settingsPersonalResourcesPolicyRefused" = "Die Richtlinie deiner Organisation schaltet globale Anweisungen und Skills auf diesem Computer aus, deshalb bleiben sie aus.";
 "settingsPhoneAccountsThere" = "Anmeldungen bleiben auf %1$@. Dort kannst du ein Konto hinzufügen, pausieren oder entfernen.";
 "settingsPhoneAutomationLead" = "Nachrichten, die dein erster Offizier nach Zeitplan bekommt.";
 "settingsPhoneAutomationsThere" = "Um eine Automatisierung zu erstellen, zu ändern oder zu löschen, öffne Einstellungen → Automatisierung auf %1$@.";
@@ -5014,11 +5016,18 @@
 "settingsPolicyLoopbackMcpLimited" = "Eingeschränkt. Ein MCP-Server auf diesem Computer wird nur unter localhost oder 127.0.0.1 mit einem Port von 1024 bis 65535 erreicht.";
 "settingsPolicyOff" = "Aus";
 "settingsPolicyOn" = "Erlaubt";
+"settingsPolicyPersonal" = "Globale Anweisungen und Skills";
+"settingsPolicyPersonalOff" = "Aus. Crewmitglieder bekommen keine deiner eigenen Anweisungen, Skills oder Leitfäden.";
+"settingsPolicyPluginSkills" = "Skills aus Claude-Code-Plugins";
+"settingsPolicyPluginSkillsOff" = "Aus. Crewmitglieder bekommen keine Skills aus deinen Claude-Code-Plugins.";
 "settingsPolicyRefused" = "Von deiner Organisation auf diesem Computer festgelegt: %1$@. Das lässt sich hier nicht ändern.";
 "settingsPolicyRemote" = "Verbindungen von anderen Geräten";
 "settingsPolicyRemoteOff" = "Aus. Nur das Fenster und die Befehlszeile dieses Computers erreichen deinen ersten Offizier.";
 "settingsPolicyReporting" = "Nutzungs- und Fehlerberichte";
 "settingsPolicyReportingTo" = "Gehen an %1$@, das die Claude-Code-Einstellungen deiner Organisation nennen.";
+"settingsPolicyRepositorySkills" = "Projekt-Skills";
+"settingsPolicyRepositorySkillsBehind" = "Aktualisiere Infinitary auf %1$@, bevor es diese Aufgabe ausführt: Deine Organisation hat Projekt-Skills ausgeschaltet, und nur eine neuere Version lässt sie weg.";
+"settingsPolicyRepositorySkillsOff" = "Aus. Crewmitglieder bekommen keine Skills aus den Ordnern eines Projekts. Seine AGENTS.md oder CLAUDE.md wird weiter geladen.";
 "settingsPolicySourceProfile" = "dem Konfigurationsprofil";
 "settingsPolicySourceProfileUser" = "dem Konfigurationsprofil deines Benutzerkontos";
 "settingsPolicySourceWindowsMachine" = "der Windows-Richtlinie dieses Computers";
@@ -5316,6 +5325,7 @@
 "settingsRunbooksOpenFailed" = "Dieser Ordner konnte nicht geöffnet werden. Bitte versuch es noch einmal.";
 "settingsRunbooksOpenFolder" = "Ordner öffnen";
 "settingsRunbooksPanels" = "Solange er an ist, zeigt er %1$@ auf deinen Leisten.";
+"settingsRunbooksPersonalPolicy" = "Nicht verwendet: Deine Organisation hat deine eigenen Leitfäden ausgeschaltet, auch deine Kopien mitgelieferter Leitfäden. Ein mitgelieferter Leitfaden, den deine Kopie ersetzt hat, wird stattdessen verwendet.";
 "settingsRunbooksView" = "Ansehen";
 "settingsRunbooksViewLabel" = "%1$@ ansehen";
 "settingsRunbooksYours" = "Deine";

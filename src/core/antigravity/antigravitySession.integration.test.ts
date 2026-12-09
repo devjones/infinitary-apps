@@ -3,6 +3,7 @@ import { mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
 import type { CutOff } from "@shared/authFailure";
+import { PolicyLocked } from "@shared/managedPolicy";
 import { Type } from "typebox";
 import { afterEach, describe, expect, it } from "vitest";
 import type { AgyScenario } from "../../../tests/helpers/agyStandIn";
@@ -544,6 +545,20 @@ describe("an Antigravity crewmate", () => {
     const run = setUp({ turns: [[{ say: "Never." }]] });
     await expect(run.factory.open({ ...run.spec, fenced: true })).rejects.toThrow(
       ANTIGRAVITY_WORDS.noReader,
+    );
+    expect(run.launches).toEqual([]);
+  });
+
+  it("refuses a crewmate under disableRepositorySkills before the program starts, naming the models that still run", async () => {
+    // The approved plan for organizations adopting the app, measured against
+    // agy 1.5.26: a custom agent with inheritCustomizations false still hands
+    // its model a working copy's own Antigravity skills, so under the key no
+    // Antigravity crewmate starts (docs/antigravity-client.md, "Instructions").
+    const run = setUp({ turns: [[{ say: "Never." }]] });
+    const refused = run.factory.open({ ...run.spec, noRepositorySkills: true });
+    await expect(refused).rejects.toBeInstanceOf(PolicyLocked);
+    await expect(refused).rejects.toThrow(
+      "Your organization turned off project skills, and Antigravity loads a project's own skills itself, so it starts no crewmate on this computer. Claude models and the other providers' models still run.",
     );
     expect(run.launches).toEqual([]);
   });

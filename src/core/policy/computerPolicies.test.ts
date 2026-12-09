@@ -49,6 +49,9 @@ describe("a task's policy", () => {
       restrictLoopbackMcp: false,
       disableDiagnostics: false,
       disableUsageConnection: false,
+      disablePersonalResources: false,
+      disableClaudePluginSkills: false,
+      disableRepositorySkills: false,
     });
   });
 
@@ -61,6 +64,9 @@ describe("a task's policy", () => {
       restrictLoopbackMcp: false,
       disableDiagnostics: false,
       disableUsageConnection: false,
+      disablePersonalResources: false,
+      disableClaudePluginSkills: false,
+      disableRepositorySkills: false,
     });
     expect(taskPolicy(port(UNMANAGED, said), null)).toEqual({
       disableBrowser: false,
@@ -68,6 +74,9 @@ describe("a task's policy", () => {
       restrictLoopbackMcp: false,
       disableDiagnostics: false,
       disableUsageConnection: false,
+      disablePersonalResources: false,
+      disableClaudePluginSkills: false,
+      disableRepositorySkills: false,
     });
   });
 });
@@ -96,6 +105,9 @@ describe("a computer that runs work says its policy", () => {
         restrictLoopbackMcp: false,
         disableDiagnostics: false,
         disableUsageConnection: false,
+        disablePersonalResources: false,
+        disableClaudePluginSkills: false,
+        disableRepositorySkills: false,
       });
       // A read that finds the same policy says nothing more.
       await owner.refresh();
