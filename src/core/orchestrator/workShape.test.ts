@@ -1149,24 +1149,27 @@ describe("branch_from a closed task whose work is still on another computer", ()
    * record and the real start decision (`branchFromSource`) and its wait
    * (`sourceComingHome`). A source claimed for its start whose working copy
    * is still being made is filed like one not started (INF-10629: a program
-   * that files its next part without awaiting the last was refused there).
+   * that files its next part without awaiting the last was refused there);
+   * one running with no working copy at all, as a personal-workspace task
+   * or a reader does, stays refused.
    */
   it("starts only from work home: every combination of a source's state", () => {
-    const statuses = ["queued", "starting", "running", "done", "dropped"] as const;
+    const statuses = ["queued", "starting", "in-place", "running", "done", "dropped"] as const;
     let cases = 0;
     for (const status of statuses)
       for (const removed of [false, true])
         for (const elsewhere of [false, true])
           for (const hasBranch of [false, true])
             for (const saved of [false, true]) {
-              const copyless = status === "queued" || status === "starting";
+              const unstarted = status === "queued" || status === "starting";
+              const copyless = unstarted || status === "in-place";
               if (copyless && (removed || saved)) continue;
               const { tasks } = setup(fakeCrewmate());
               const id = `src-${cases}`;
               seedTask(tasks, {
                 id,
                 title: "Source",
-                status: copyless ? "queued" : "idle",
+                status: unstarted ? "queued" : status === "in-place" ? "running" : "idle",
                 repoId: "repo-1",
                 ...(copyless ? {} : { worktreeDir: `/work/${id}` }),
                 ...(hasBranch ? { branch: `inf/source-${cases}` } : {}),
@@ -1201,11 +1204,12 @@ describe("branch_from a closed task whose work is still on another computer", ()
               const onItsWay = closed && present && elsewhere && !saved;
               expect(waits !== undefined, where).toBe(onItsWay);
               // Filing takes what starts, what waits and work with no working
-              // copy yet; open or running work there is refused, not waited for.
+              // copy yet; open or running work there, and running work with no
+              // copy, is refused, not waited for.
               const filed = handOffShape(tasks, { branch_from: record.key }, "repo-1", "next");
-              expect("refused" in filed, where).toBe(!(home || saved || onItsWay || copyless));
+              expect("refused" in filed, where).toBe(!(home || saved || onItsWay || unstarted));
             }
-    // Work with no copy yet has no save: 4 of its 16 combinations exist, twice.
-    expect(cases).toBe(2 * 4 + 3 * 16);
+    // Work with no working copy has no save: 4 of its 16 combinations exist, three times.
+    expect(cases).toBe(3 * 4 + 3 * 16);
   });
 });

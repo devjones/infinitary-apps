@@ -760,11 +760,14 @@ export function handOffShape(
   const source = ref ? branchFromSource(tasks, ref, repoId, selfId) : undefined;
   // A step filed behind the step it continues names work with no working
   // copy yet: not started, or claimed while its copy is still being made
-  // (`claimForDispatch` marks it active before `dispatch` records the copy).
+  // (`claimForDispatch` marks it active with no assignee; `dispatch` records
+  // the copy and the assignee together). Work dispatched with no copy, such
+  // as a personal-workspace task, has an assignee and stays refused.
   // Its branch is checked again when this one starts.
   const named = ref ? tasks.resolve(ref) : undefined;
   const unstarted =
-    (named?.status === "open" || named?.status === "active") && named.workspaceState === "none";
+    named?.workspaceState === "none" &&
+    (named.status === "open" || (named.status === "active" && !named.assignee));
   // A source that closed with its work still on another computer is checked
   // again at the start, which waits for that work to come home.
   const comingHome = ref ? sourceComingHome(tasks, ref, repoId, selfId) : undefined;
