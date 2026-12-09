@@ -207,6 +207,8 @@ describe("a crewmate stuck at its provider", () => {
   // INF-7967, started by the captain from INF-7962's answer: "Stop a Claude
   // crewmate's task with that reason". A Claude Code policy that turns
   // permission bypass off refuses every turn alike until someone changes it.
+  // INF-10461's part claude-policy-unblock: a crewmate stops only when the
+  // policy leaves it auto mode neither, and its feed line says so.
   it("stops at the first turn a policy without permission bypass refused, and tells the first mate its words", async () => {
     const harness = await stopped();
     const { supervisor, crewmate, taskId, tasks, inbox, ops } = harness;
@@ -217,7 +219,7 @@ describe("a crewmate stuck at its provider", () => {
     expect(inbox.stuck(taskId)).toMatchObject({ refusals: 1 });
     expect(statusOf(harness)).toBe(AT_PROVIDER_WORDS.stuck);
     expect(feedOf(harness).at(-1)).toMatch(
-      /^Stuck at its provider: a Claude Code policy turns off permission bypass, so this crewmate cannot run commands or edit files, 1 try in a row since .+ - the app stopped retrying, and your first mate is choosing what to do$/,
+      /^Stuck at its provider: a Claude Code policy leaves this crewmate neither permission bypass nor auto mode, so it cannot run commands or edit files, 1 try in a row since .+ - the app stopped retrying, and your first mate is choosing what to do$/,
     );
     expect(stuckWakes(ops)).toHaveLength(1);
     expect(stuckWakes(ops)[0]).toContain("turns permission bypass off");
@@ -274,7 +276,7 @@ describe("a crewmate stuck at its provider", () => {
     const there = cards.filter((card) => card.id === claudeBypassThereCardId(MINI));
     expect(there).toHaveLength(1);
     expect(there[0]?.body).toContain(
-      "A Claude Code policy on Studio Mac mini, or from your Claude organization, turns off permission bypass for the Claude crewmates there.",
+      "A Claude Code policy on Studio Mac mini, or from your Claude organization, turns off permission bypass for the Claude crewmates there, and Claude Code would not run in auto mode instead.",
     );
     expect(there[0]?.body).not.toContain("this computer");
   });
