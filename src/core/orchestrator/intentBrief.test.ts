@@ -1,4 +1,5 @@
 import { reviewerOverrideWords } from "@shared/holds";
+import { emptyValidation } from "@shared/liveValidation";
 import { describe, expect, it } from "vitest";
 import { FLEET_STARTED_ANSWER_WORDS } from "./crewStartedWords";
 import {
@@ -34,6 +35,7 @@ import {
   withoutDeliveryLine,
   withoutOriginReadLine,
 } from "./intentBrief";
+import { OUTGROWN_PLAN_RULES } from "./reviewBrief";
 
 describe("parseSpawnIntent", () => {
   it("normalizes a full intent", () => {
@@ -507,6 +509,25 @@ describe("renderReviewBrief (delivery rigor phase 2, review-before-PR)", () => {
     expect(renderReviewBrief(intent, "direct-pr", { ...facts, passedHead: facts.headSha })).toBe(
       whole,
     );
+  });
+
+  // #411's plan, part outgrow-guidance: a code round weighs the whole change
+  // against its approved plan beside judging the code, whose size stays no
+  // measure of quality (INF-2645); a proof read judges no code, so no scope.
+  it("weighs the change against its plan on a code round, never on a proof read", () => {
+    const intent = { goal: "g", userWords: "make the meter test stop flaking" };
+    const codeRound = renderReviewBrief(intent, "direct-pr", facts);
+    expect(codeRound).toContain(OUTGROWN_PLAN_RULES);
+    expect(codeRound).toContain(
+      "Judge the code as the change leaves it, whatever the size of the diff",
+    );
+    const proofRead = renderReviewBrief(intent, "direct-pr", {
+      ...facts,
+      passedHead: facts.headSha,
+      validation: { ...emptyValidation(), scenarioRevision: 1 },
+    });
+    expect(proofRead).toContain("this turn is the proof read");
+    expect(proofRead).not.toContain(OUTGROWN_PLAN_RULES);
   });
 
   // INF-4201 piece 2 (the captain's approved plan): a reviewer reads the record's current

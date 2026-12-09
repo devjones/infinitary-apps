@@ -605,6 +605,12 @@ describe("renderWake", () => {
     expect(REVIEW_HANDOFF_NEXT.fix).toContain(
       "Once the captain's merge click came after that verdict, it returns to no reviewer either.",
     );
+    // #411's plan, part outgrow-guidance: once the change outgrew its plan,
+    // a fix that extends the same design is left unmade and said in the
+    // report, which returns to the reviewer, the one asker while it is open.
+    expect(REVIEW_HANDOFF_NEXT.fix).toContain(
+      "leave that fix unmade and say so in your report, with the change's size against the plan, so it returns to your reviewer, who asks the captain; raise no card of your own about it while the review is open.",
+    );
   });
 
   /** A Firstmate lane holding one raw payload, as a build wrote it to the column. */

@@ -331,6 +331,7 @@ The host never infers a stop from a wait on the captain and keeps no round count
    The builder's committed head must be available on the builder's computer before the reviewer can start at that commit.
    A bounded follow-up coverage turn is not implied.
    It judges over-engineering by the code the change leaves, never the size of the diff (INF-2645): anything left that the user's goal could do without - unneeded code, state or options, a second copy of something the project has, code left without a use, a new subsystem existing primitives could support, a test likely to fail on intentional changes rather than regressions, or a symptom patch where removing code would fix the root cause - is a warning that blocks, and a small tidy-up stays info.
+   Beside that, it weighs the whole change's size and what it builds against the approved plan ("When a change outgrows its plan" below).
    It also judges whether the documents are current: a document the change makes stale and leaves unchanged is a finding, and its pass stands as the change's documentation check, which no-mistakes' attestation counts (`docs/forge.md`, "No-mistakes' attestation").
    It is read-only by instruction - change nothing, commit nothing, push nothing, run no tests: the builder's Verified section and the builder's evidence folder (named in the brief) are the test record; evidence is never committed.
    Its shape is `kind: review`, established by the host (`kind_source: host:review`, never the classifier) and routed like research (high); its title is `Review: <builder title>`, its parent the BUILDER itself - the one stored review-to-builder join since the `review_of` fold (captain-approved 2026-09-19; `review_of` survives only as the spawn ask) - and no `blocks` edge onto the builder (INF-1876): the host holds nothing on a review, and whether a merge waits for the verdict is the care runbook's guidance.
@@ -426,6 +427,27 @@ The host never infers a stop from a wait on the captain and keeps no round count
 
 **Risk never holds (Q4).**
 The reviewer's risk is recorded on the builder and rendered beside CI; autonomy on is consent to merge at any risk, so a green reviewed PR on an autonomy-on repository merges like any other, and the first mate settles after a pass without reading it.
+
+### When a change outgrows its plan
+
+A change can grow past its approved plan one small fix at a time, each round's findings answered by more machinery, until it is several times its estimate and nobody was asked (#411).
+The crew notices and asks; the host holds, caps, wakes and routes nothing by size, so the judgment "outgrown" stays served guidance (#411's plan, part outgrow-guidance).
+The comparison is the same for each role: the change's lines at each round ("A review handoff on the record" below) and what it builds, beside the approved plan it is built from, any size estimate in that plan or the builder's brief, and the captain's choices since.
+It has clearly outgrown the plan when it is well past the estimate or, with none given, several times its first reviewed size from machinery the plan never named, and the next fixes would extend that same design.
+Growth that only finishes what the plan named is not outgrowing it, and neither is growth an answer of the captain's already accepted, until the change outgrows what that answer accepted.
+
+One crewmate asks at a time, so the captain never gets two questions on one change:
+
+- **The reviewer**, while a review is open (`OUTGROWN_PLAN_RULES` in `renderReviewBrief`, served on every code round and never on a proof read), reads the plan through `tasks` on the builder's basis and records one ask-user finding with id `scope-outgrown-plan`, which goes on its Review finding card like any other.
+  That round it sends no auto-fix that extends the design: such a finding becomes ask-user and names the scope finding, while a fix that only restores default-branch behavior, rewords text or corrects a comment still goes.
+  Code quality is still judged whatever the size of the diff (INF-2645); size is evidence of scope only.
+- **The builder** (the Rigor levels runbook's Default section, served at Default and Careful, and `REVIEW_HANDOFF_NEXT.fix`) makes no more fixes that extend the design once it judges the change outgrown.
+  With a review open it says so in its report, which returns to its reviewer, and raises no card; with none, it asks the captain on one decision card.
+  It is never told to build less than the plan and the captain's choices ask.
+- **The first mate** (the Rigor levels runbook's guide) reads a build's lines beside its plan before steering another repair, review or assessment of it, and once the build has outgrown the plan steers no more of that growth: it asks nobody while a review is open, and otherwise steers the builder to put the question on its card.
+  When the captain keeps every guarantee and picks the simpler design, one builder owns that design.
+
+The question names the change's size against the plan and offers three ways, each with a rough size: a smaller usable step (what it reuses, which guarantees it defers, what stays off meanwhile), a simpler design that keeps every guarantee the captain chose, or going on as built.
 
 ### The review history
 
