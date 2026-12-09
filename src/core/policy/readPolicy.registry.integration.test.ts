@@ -48,14 +48,15 @@ function setValue(key: string, name: string, type: string, data: string): void {
 
 /**
  * An allow list as a REG_MULTI_SZ (reg add splits its data at \0) and a
- * block list as numbered REG_SZ values under the key's own subkey, as
- * Chrome's policies write one, numbered out of text order.
+ * block list as numbered REG_SZ and REG_EXPAND_SZ values under the key's own
+ * subkey, as Chrome's policies write one, numbered out of text order, with
+ * spaces around some items, which reg trims and PowerShell keeps.
  */
 function setLists(key: string): void {
-  setValue(key, "allowRemoteAccess", "REG_MULTI_SZ", "phones\\0tablets\\0work-computers");
+  setValue(key, "allowRemoteAccess", "REG_MULTI_SZ", "phones \\0 tablets\\0work-computers");
   setValue(`${key}\\blockedSites`, "2", "REG_SZ", "*.tracker.example");
-  setValue(`${key}\\blockedSites`, "10", "REG_SZ", "cdn.example.net");
-  setValue(`${key}\\blockedSites`, "1", "REG_SZ", "ads.example.com");
+  setValue(`${key}\\blockedSites`, "10", "REG_EXPAND_SZ", "cdn.example.net");
+  setValue(`${key}\\blockedSites`, "1", "REG_SZ", " ads.example.com ");
 }
 
 /** What `setLists` reads as. */

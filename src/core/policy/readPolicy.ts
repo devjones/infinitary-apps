@@ -343,8 +343,11 @@ const LIST_ENTRY = /^[1-9][0-9]*$/;
 /**
  * A registry key's values as the policy reads them: a REG_DWORD of 0 or 1
  * is a switch, a REG_MULTI_SZ a list, and a subkey named for a key whose
- * values are all REG_SZ named 1, 2, 3... is a list in their order, as
- * Chrome's policies write one. Anything else - another type, a subkey with
+ * values are all REG_SZ or REG_EXPAND_SZ named 1, 2, 3... is a list in
+ * their order, as Chrome's policies write one. Each item is trimmed, as `reg`
+ * prints it, so both readers give the same list; PowerShell reports an
+ * expandable string as a string, and Constrained Language Mode cannot tell
+ * the two apart, so `reg` reads either as one too. Anything else - another type, a subkey with
  * other values, or a key set both as a value and as a subkey - is a text no
  * known key accepts, so it makes a known key's source unreadable and leaves
  * an unknown key listed.
@@ -354,7 +357,7 @@ export function registryPolicyObject(read: RegistryKeyRead): Record<string, unkn
   for (const [name, value] of read.values) {
     if (value.type === "dword" && (value.data === "0" || value.data === "1"))
       object[name] = value.data === "1";
-    else if (value.type === "multi") object[name] = value.data;
+    else if (value.type === "multi") object[name] = value.data.map((item) => item.trim());
     else object[name] = `${value.type === "other" ? value.label : value.type} ${value.data}`;
   }
   for (const [name, entries] of read.subkeys) {
@@ -367,7 +370,7 @@ export function registryPolicyObject(read: RegistryKeyRead): Record<string, unkn
     }
     object[name] = [...entries]
       .sort(([a], [b]) => Number(a) - Number(b))
-      .map(([, value]) => value.data);
+      .map(([, value]) => value.data.trim());
   }
   return object;
 }
@@ -377,7 +380,7 @@ function regValue(type: string, data: string): RegistryValue {
   const text = data.trim();
   if (type === "REG_DWORD" && /^0x[0-9a-f]+$/i.test(text))
     return { type: "dword", data: String(Number.parseInt(text, 16)) };
-  if (type === "REG_SZ") return { type: "string", data: text };
+  if (type === "REG_SZ" || type === "REG_EXPAND_SZ") return { type: "string", data: text };
   // reg prints a multi-string's items joined by the two characters \0.
   if (type === "REG_MULTI_SZ") return { type: "multi", data: text === "" ? [] : text.split("\\0") };
   return { type: "other", label: type, data: text };

@@ -45,12 +45,13 @@ A source that is added can only turn more off, because the strictest value wins,
 | Source | A switch | A list |
 | --- | --- | --- |
 | Mac profile | `<true/>` or `<false/>` | An `<array>` of `<string>` items |
-| Windows key | A `REG_DWORD` of 0 or 1 | A `REG_MULTI_SZ`, or a subkey named for the key holding `REG_SZ` values named `1`, `2`, `3`... in their number order, as Chrome's policies write one |
+| Windows key | A `REG_DWORD` of 0 or 1 | A `REG_MULTI_SZ`, or a subkey named for the key holding `REG_SZ` or `REG_EXPAND_SZ` values named `1`, `2`, `3`... in their number order, as Chrome's policies write one |
 | JSON file or drop-in | `true` or `false` | An array of strings |
 
 A list holds at most 256 items of at most 2,048 characters each; a longer list is not cut, since a shorter block list would loosen it, so the source is unreadable.
 An item a list repeats counts once.
-A Windows subkey with any value not numbered or not a `REG_SZ`, or a key set both as a value and as a subkey, is not a list; deeper subkeys are not part of the policy, and a key's default value is never read.
+A Windows list item is read without the spaces around it, through `reg` and PowerShell alike; PowerShell expands an expandable string's `%NAME%` variables where `reg` keeps them as written, so a list item holds none.
+A Windows subkey with any value not numbered or not a `REG_SZ` or `REG_EXPAND_SZ`, or a key set both as a value and as a subkey, is not a list; deeper subkeys are not part of the policy, and a key's default value is never read.
 
 ## Reading each source
 

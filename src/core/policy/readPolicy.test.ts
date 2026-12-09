@@ -436,8 +436,8 @@ describe("where each system reads", () => {
 });
 
 // The policy lists part of the approved enterprise plan (docs/managed-policy.md,
-// "Lists"): a key may be an allow list or a block list, read from a JSON
-// array, a REG_MULTI_SZ or numbered values under the key's own subkey
+// "How each source holds a value"): a key may be an allow list or a block
+// list, read from a JSON array, a REG_MULTI_SZ or numbered values under the key's own subkey
 // (Chrome's convention), within caps of 256 items and 2,048 characters,
 // with an item the key does not know listed and applied to nothing. No
 // shipped key is a list yet, so these read against `LIST_RULES`.
@@ -518,6 +518,10 @@ describe("a policy list", () => {
     ]);
   });
 
+  // reg prints a multi-string's items with the spaces an administrator typed
+  // around them, and an expandable string as REG_EXPAND_SZ; PowerShell keeps
+  // the spaces and calls both strings, so the two readers agree only when
+  // each item is trimmed and either string type is a list entry.
   it("reads a REG_MULTI_SZ and numbered values under the key's own subkey, in number order", async () => {
     const io = registryIo({
       [MACHINE_POLICIES]: policies("HKEY_LOCAL_MACHINE", "Infinitary"),
@@ -527,11 +531,11 @@ describe("a policy list", () => {
         stdout: [
           "",
           MACHINE,
-          "    allowRemoteAccess    REG_MULTI_SZ    phones\\0tablets\\0work-computers",
+          "    allowRemoteAccess    REG_MULTI_SZ    phones \\0 tablets\\0work-computers",
           "",
           `${MACHINE}\\blockedSites`,
           "    2    REG_SZ    *.tracker.example",
-          "    10    REG_SZ    cdn.example.net",
+          "    10    REG_EXPAND_SZ    cdn.example.net",
           "    1    REG_SZ    ads.example.com",
           "",
         ].join("\r\n"),
@@ -610,14 +614,14 @@ describe("a policy list", () => {
             values: {
               allowRemoteAccess: {
                 kind: "MultiString",
-                items: ["phones", "tablets", "work-computers"],
+                items: ["phones ", " tablets", "work-computers"],
               },
             },
             lists: {
               blockedSites: {
                 "2": { kind: "String", value: "*.tracker.example" },
                 "10": { kind: "String", value: "cdn.example.net" },
-                "1": { kind: "String", value: "ads.example.com" },
+                "1": { kind: "String", value: " ads.example.com " },
               },
             },
           },
