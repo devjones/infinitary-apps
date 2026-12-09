@@ -4,7 +4,7 @@
       "id": "move-devices-check-new-computer",
       "kind": "improvement",
       "title": "Before a move, your other devices check they can reach the new computer",
-      "body": "When you move your first mate, the list before Move now also asks your other connected computers and windows to reach the computer it moves to. It names the devices that reached it, warns for each device that could not reach it at any address, with each address and why, and names the devices it could not check, such as one that is not connected or runs an older Infinitary. A warning does not stop the move: Move now still goes.",
+      "body": "When you move your first mate, the list before Move now also asks your other connected computers and windows to reach the computer it moves to, each through its own built-in Tailscale when it is on. It names the devices that reached it, warns for each device that could not reach it at any address, with each address and why, and names the devices it could not check, such as one that is not connected or runs an older Infinitary. A warning does not stop the move: Move now still goes.",
       "area": "devices",
       "picture": {
         "dark": "move-devices-check-new-computer-dark.webp",

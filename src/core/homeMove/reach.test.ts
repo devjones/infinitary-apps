@@ -164,7 +164,7 @@ describe("the reach check before a move", () => {
     expect((await listener.answer()).firewall).toEqual({ name: "ufw", port: own });
   });
 
-  it("with built-in Tailscale on, listens there too and offers its Tailscale address after its own, which the old home reaches through its own built-in Tailscale", async () => {
+  it("with built-in Tailscale on, listens there too and offers its Tailscale address after its own, which the old home and your devices reach through their own built-in Tailscale", async () => {
     const [own, tailnetPort] = await Promise.all([claimedPort(), claimedPort()]);
     const tailscaleAt = `100.64.0.42:${CONNECTION_PORT}`;
     const dnsAt = `infinitary-mac-mini.tail1234.ts.net:${CONNECTION_PORT}`;
@@ -216,6 +216,18 @@ describe("the reach check before a move", () => {
       answered: [],
       tried: [{ address: tailscaleAt, why: { kind: "other-key" } }],
     });
+
+    // A device answering your devices' check tries it the same way, through its own built-in Tailscale.
+    const tailnetAsk = { addresses: [tailscaleAt], pin: mini.pin };
+    expect(await answerDial(tailnetAsk, unrouted, 1_000)).toEqual({
+      addresses: [{ address: tailscaleAt, why: "refused" }],
+    });
+    expect(await answerDial(tailnetAsk, unrouted, 1_000, throughTailscale)).toEqual({
+      addresses: [{ address: tailscaleAt }],
+    });
+    expect(
+      await answerDial({ ...tailnetAsk, pin: another.pin }, unrouted, 1_000, throughTailscale),
+    ).toEqual({ addresses: [{ address: tailscaleAt, why: "other-key" }] });
 
     // Its helper restarting ends the listen there; the next check listens again.
     await minisTailnet.close();

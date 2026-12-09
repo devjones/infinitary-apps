@@ -18,7 +18,7 @@ import { computerName } from "@core/devices/computerName";
 import { dialHome } from "@core/devices/dial";
 import { HomeLink, type HomeLinkOptions, type HomeLinkState } from "@core/devices/homeLink";
 import type { Joined, JoinedHome } from "@core/devices/joinedHome";
-import { answerReachAsk } from "@core/homeMove/reach";
+import { answerReachAsk, pinnedReach, pinnedReachThrough } from "@core/homeMove/reach";
 import type { HostNotifications } from "@core/host";
 import { hostPlatform } from "@core/platform";
 import type { FreshAuthentication } from "@core/secrets/approvals";
@@ -662,7 +662,11 @@ export class ViewBackend {
               isLocalTailscaleWindowChannel(asked)
                 ? answerLocalTailscale(options.localTailscale, asked, args)
                 : asked === "inf:devices:reach"
-                  ? answerReachAsk(args)
+                  ? answerReachAsk(
+                      args,
+                      pinnedReach,
+                      options.dialTailscale ? pinnedReachThrough(options.dialTailscale) : null,
+                    )
                   : WINDOW_ONLY_CHANNELS.has(asked)
                     ? Promise.resolve(answerKeyReminders(options.keyReminders?.(), asked, args))
                     : this.dispatch(asked as CoreInvokeChannel, [...args]),

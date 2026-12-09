@@ -118,22 +118,14 @@ export async function dialReach(
   const outcomes = await Promise.all(
     answer.addresses.map(async ({ address, failure }): Promise<ReachWhy | null> => {
       if (pin === undefined) return failure ? { kind: "listen", failure } : { kind: "refused" };
-      let mismatch = false;
       try {
         await dial(address, pin, timeoutMs);
         return null;
       } catch (caught) {
         // Its own reason says more than the dial's, another key's included: it could not listen there.
         if (failure) return { kind: "listen", failure };
-        mismatch = caught instanceof HomeKeyMismatchError;
-        if (!throughTailscale || !isTailscaleDialTarget(address)) return { kind: dialWhy(caught) };
-        try {
-          await throughTailscale(address, pin, timeoutMs);
-          return null;
-        } catch (again) {
-          if (mismatch || again instanceof HomeKeyMismatchError) return { kind: "other-key" };
-          return { kind: dialWhy(caught) };
-        }
+        const why = await againThroughTailscale(address, pin, caught, timeoutMs, throughTailscale);
+        return why ? { kind: why } : null;
       }
     }),
   );
@@ -147,6 +139,29 @@ export async function dialReach(
   return { answered, tried, ...(answer.firewall ? { firewall: answer.firewall } : {}) };
 }
 
+/**
+ * After a direct dial to `address` failed with `caught`: a Tailscale address
+ * is dialed again through `throughTailscale` while it runs. Null once it
+ * answered; otherwise why, another key's answer on either way first.
+ */
+async function againThroughTailscale(
+  address: string,
+  pin: string,
+  caught: unknown,
+  timeoutMs: number,
+  throughTailscale: ReachDial | null | undefined,
+): Promise<HomeDialWhy | null> {
+  if (!throughTailscale || !isTailscaleDialTarget(address)) return dialWhy(caught);
+  try {
+    await throughTailscale(address, pin, timeoutMs);
+    return null;
+  } catch (again) {
+    if (caught instanceof HomeKeyMismatchError || again instanceof HomeKeyMismatchError)
+      return "other-key";
+    return dialWhy(caught);
+  }
+}
+
 /** Why a pinned dial did not reach its address, from what it threw. */
 function dialWhy(caught: unknown): HomeDialWhy {
   if (caught instanceof HomeKeyMismatchError) return "other-key";
@@ -158,12 +173,15 @@ function dialWhy(caught: unknown): HomeDialWhy {
  * computer that runs work answering `inf:home:dial`, or a window answering
  * `inf:devices:reach`, dials every address it was asked at once, pinned to
  * the pin the home sent, and answers each with why where that key did not
- * answer.
+ * answer. A Tailscale address that does not answer directly is dialed again
+ * through `throughTailscale`, the device's own built-in Tailscale while it
+ * runs, as it reaches the first mate there after the move.
  */
 export async function answerDial(
   ask: HomeDialAsk,
   dial: ReachDial,
   timeoutMs = REACH_DIAL_MS,
+  throughTailscale?: ReachDial | null,
 ): Promise<HomeDialAnswer> {
   const addresses = await Promise.all(
     ask.addresses.map(async (address) => {
@@ -171,7 +189,14 @@ export async function answerDial(
         await dial(address, ask.pin, timeoutMs);
         return { address };
       } catch (caught) {
-        return { address, why: dialWhy(caught) };
+        const why = await againThroughTailscale(
+          address,
+          ask.pin,
+          caught,
+          timeoutMs,
+          throughTailscale,
+        );
+        return why ? { address, why } : { address };
       }
     }),
   );
@@ -182,9 +207,10 @@ export async function answerDial(
 export async function answerReachAsk(
   args: readonly unknown[],
   dial: ReachDial = pinnedReach,
+  throughTailscale?: ReachDial | null,
 ): Promise<HomeDialAnswer> {
   const [ask] = parseInvokeRequest("inf:devices:reach", args);
-  return answerDial(ask, dial);
+  return answerDial(ask, dial, REACH_DIAL_MS, throughTailscale);
 }
 
 /** `addresses` with those in `first` ahead, each side in its own order. */
