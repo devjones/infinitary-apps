@@ -74,7 +74,10 @@ export const requiredActionSchema: z.ZodObject<RequiredActionShape, z.core.$stri
 export const requiredActionsSchema = z.array(requiredActionSchema).max(20);
 // Kept cards and offers predate the reason; only authors of new steps must supply it.
 const newRequiredActionSchema = requiredActionSchema.extend({ whyOnlyYou });
-export const newRequiredActionsSchema = z.array(newRequiredActionSchema).max(20);
+// A change story's steps wait for a merge, which reads no answer, so its schema offers no `when`.
+export const newRequiredActionsSchema = z
+  .array(newRequiredActionSchema.omit({ when: true }))
+  .max(20);
 /**
  * What a card's author declares: a step with no prerequisites may leave them out, as a plan's
  * step for the captain does before any of the plan's tasks exist (docs/required-actions.md).

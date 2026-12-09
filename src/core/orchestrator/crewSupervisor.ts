@@ -60,7 +60,12 @@ import { TaskIntake } from "./intake";
 import { IntegrationAsks } from "./integrationAsks";
 import { oldestBoundJob } from "./jobWakes";
 import { mergeHold, standingAuthorization } from "./mergeAuthorization";
-import { type PlanStartHost, remindUnfiledPlans, startApprovedPlan } from "./planStarts";
+import {
+  type PlanStartHost,
+  refuseStepWhen,
+  remindUnfiledPlans,
+  startApprovedPlan,
+} from "./planStarts";
 import { premiumWaitServed } from "./premiumHold";
 import { publicationRepo } from "./publicationRepo";
 import { ReportIntake } from "./reportIntake";
@@ -933,6 +938,7 @@ export class CrewSupervisor {
   }
 
   addFirstmateCard(input: EmittedCardInput, written?: OwnCardWrite): string {
+    refuseStepWhen(input.requiredActions);
     if (input.requiredActions !== undefined) {
       const priorSource = input.id
         ? this.options.tasks.capture.taskForCard(resolveFirstmateCardId(input.id))

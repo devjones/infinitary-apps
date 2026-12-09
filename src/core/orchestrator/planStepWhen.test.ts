@@ -7,6 +7,7 @@
  * part, and start_plan's answer names each filed step no filed part needs
  * (docs/required-actions.md, "A plan's steps").
  */
+import { newRequiredActionsSchema } from "@shared/requiredActions";
 import { describe, expect, it } from "vitest";
 import {
   fakeCrewmate,
@@ -76,6 +77,41 @@ describe("a plan's step with a when", () => {
     expect(h.steps()).toEqual([]);
   });
 
+  it("hands its own part prerequisites to a kept part that needed it, leaving no wait on it", async () => {
+    const lane = {
+      id: "lab-lane",
+      title: "Reserve the device lab lane",
+      goal: "Reserve a lane in the device lab.",
+      needs: [],
+    };
+    const journeys = {
+      id: "journeys",
+      title: "Run the Android journeys",
+      goal: "Run the Android journeys.",
+      needs: [{ on: "lab-billing" }],
+    };
+    const h = await plannerWithPlanCard({
+      body: `<p>Run the Android journeys.</p>${DEVICES_QUESTION}`,
+      parts: [lane, journeys],
+      required_actions: [{ ...BILLING, prerequisites: ["lab-lane"] }],
+    });
+    h.supervisor.cardActions.act(h.plan.id, "build", "chrome", {
+      answers: [{ name: "devices", values: ["emulators"], changed: true }],
+    });
+    await tick();
+    const started = h.supervisor.startPlan(h.taskId);
+    if ("refused" in started) throw new Error(started.refused);
+    expect(started.filed.map((entry) => entry.id)).toEqual(["lab-lane", "journeys"]);
+    expect(started.left).toEqual([
+      { id: "lab-billing", why: "only when devices is lab; the captain answered emulators" },
+    ]);
+    const task = (id: string) => started.filed.find((entry) => entry.id === id)?.task;
+    expect(h.tasks.graph.blockers(task("journeys")?.id ?? "").map((row) => row.id)).toEqual([
+      task("lab-lane")?.id,
+    ]);
+    expect(h.steps()).toEqual([]);
+  });
+
   it("is filed when the answer holds it, and include files it anyway, its task keeping no when", async () => {
     const h = await plannerWithPlanCard(ANDROID_PLAN);
     h.supervisor.cardActions.act(h.plan.id, "build", "chrome", {
@@ -117,6 +153,20 @@ describe("a plan's step with a when", () => {
     expect(step).toContain("Only if you choose “Real devices in a device lab”");
   });
 
+  // INF-10924 f2, the captain's pick "Show each step's condition in its steps list".
+  it("reads in the steps list of a plan card without parts, which the host then draws", async () => {
+    const h = await plannerWithPlanCard({
+      body: `<p>Run the Android journeys.</p>${DEVICES_QUESTION}`,
+      required_actions: [BILLING],
+    });
+    const panel = h.plan.body.slice(h.plan.body.indexOf("data-inf-plan-steps"));
+    expect(panel).toContain(BILLING.title);
+    expect(panel).toContain("Only if you choose “Real devices in a device lab”");
+
+    const plain = await plannerWithPlanCard();
+    expect(plain.plan.body).not.toContain("data-inf-plan-steps");
+  });
+
   it("is refused on a card that is not a plan's", async () => {
     const crewmate = fakeCrewmate();
     const h = setup(crewmate);
@@ -137,6 +187,27 @@ describe("a plan's step with a when", () => {
         required_actions: [BILLING],
       } as never),
     ).rejects.toThrow("step lab-billing carries when");
+  });
+});
+
+// INF-10924 f1: no card but a plan's takes a step's when, nor does a change story's draft offer one.
+describe("a step's when off a plan card", () => {
+  it("is refused on the first mate's own card", async () => {
+    const { tools } = await firstmateSeat();
+    const emitCard = tools.find((tool) => tool.name === "emit_card");
+    if (!emitCard) throw new Error("the first mate has no emit_card");
+    await expect(
+      emitCard.run({
+        title: "Turn on Firebase billing",
+        body: "<p>The device lab needs billing.</p>",
+        required_actions: [BILLING],
+      } as never),
+    ).rejects.toThrow("step lab-billing carries when");
+  });
+
+  it("is not part of a change story's steps", () => {
+    const [step] = newRequiredActionsSchema.parse([BILLING]);
+    expect(step).not.toHaveProperty("when");
   });
 });
 

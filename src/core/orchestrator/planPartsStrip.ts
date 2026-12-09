@@ -282,18 +282,7 @@ export function planPartsStrip(
     };
   }
 
-  /** A part's or step's `when`, in the words of the options it names. */
-  function onlyIfLine(when: PlanPart["when"] | RequiredAction["when"]): string {
-    if (!when) return "";
-    return line(
-      said("planPartOnlyIf", {
-        choice: when.values
-          .map((value) => labels.get(`${when.question}\u0000${value}`) ?? value)
-          .join(" / "),
-      }),
-      "data-inf-plan-only-if",
-    );
-  }
+  const onlyIfLine = (when: PlanPart["when"] | RequiredAction["when"]) => onlyIf(when, labels);
 
   function stepRow(step: RequiredAction): ChartRow {
     const waits: Wait[] = [];
@@ -477,6 +466,23 @@ function rowList(rows: ChartRow[]): string {
   return `<ol>${items.join("")}</ol>`;
 }
 
+/** A part's or step's `when`, in the words of the options it names. */
+function onlyIf(
+  when: PlanPart["when"] | RequiredAction["when"],
+  labels: Map<string, string>,
+): string {
+  if (!when) return "";
+  return saidMark(
+    said("planPartOnlyIf", {
+      choice: when.values
+        .map((value) => labels.get(`${when.question}\u0000${value}`) ?? value)
+        .join(" / "),
+    }),
+    "p",
+    "data-inf-plan-only-if",
+  );
+}
+
 /** A part's or step's row: its number, its words, and the chart's track beside them when drawn. */
 function rowItem(row: ChartRow, track: string): string {
   return `<li data-inf-plan-part="${escapeCardText(row.id ?? "")}"${row.step ? " data-inf-plan-step" : ""}><span class="inf-plan-part-n">${row.number}</span><div>${row.label}${row.lines}</div>${track}</li>`;
@@ -486,7 +492,9 @@ function rowItem(row: ChartRow, track: string): string {
  * A plan card's body as the host shows it (INF-7986's plan): the author's
  * words and questions, then when each part and step starts, then on a card
  * that merges nothing the steps only the captain can do, then the author's
- * folded sections. A card that declares no parts keeps its body as written.
+ * folded sections. A card that declares no parts keeps its body as written,
+ * unless one of its steps carries a `when`: then the host draws the steps
+ * itself, so the captain reads each condition before approving.
  */
 export function planCardBody(
   options: Pick<CrewSupervisorOptions, "tasks" | "repos">,
@@ -494,9 +502,13 @@ export function planCardBody(
   input: { body: string; planParts?: PlanPart[]; requiredActions?: RequiredAction[] },
   merges: boolean,
 ): string {
-  if (!input.planParts?.length) return input.body;
+  const declared = input.requiredActions ?? [];
+  if (!input.planParts?.length)
+    return merges || !declared.some((step) => step.when)
+      ? input.body
+      : placePlanStrips(input.body, planStepsPanel(declared, input.body));
   const parts = planPartsStrip(options, planId, input);
-  const steps = merges ? "" : planStepsPanel(input.requiredActions ?? []);
+  const steps = merges ? "" : planStepsPanel(declared, input.body);
   return placePlanStrips(input.body, `${parts}${steps}`);
 }
 
@@ -530,14 +542,16 @@ export function placePlanStrips(body: string, strips: string): string {
  * each part starts rather than at the top of the body (INF-7986's plan, the
  * captain's pick "Move it down beside the list, after your questions"): the
  * lead and lines the Mac's and the phone's after-merge strip draw, which skip
- * their own lead for a body holding this one (`data-inf-plan-steps`).
+ * their own lead for a body holding this one (`data-inf-plan-steps`). A
+ * step's `when` reads in the words of the body's options it names.
  */
-export function planStepsPanel(steps: readonly RequiredAction[]): string {
+export function planStepsPanel(steps: readonly RequiredAction[], body = ""): string {
   if (!steps.length) return "";
+  const labels = choiceLabels(body);
   const items = steps
     .map(
       (step) =>
-        `<li><span>${escapeCardText(`${step.title} · ${step.target}`)}</span><p>${escapeCardText(step.consequence)}</p>${step.whyOnlyYou ? saidMark(said("cardWhyOnlyYou", { reason: step.whyOnlyYou }), "p") : ""}</li>`,
+        `<li><span>${escapeCardText(`${step.title} · ${step.target}`)}</span><p>${escapeCardText(step.consequence)}</p>${step.whyOnlyYou ? saidMark(said("cardWhyOnlyYou", { reason: step.whyOnlyYou }), "p") : ""}${onlyIf(step.when, labels)}</li>`,
     )
     .join("");
   return `<section class="inf-plan-steps" data-inf-plan-steps>${saidMark(said("cardCaptainStepsLead"), "p", 'class="inf-plan-steps-k"')}<ul>${items}</ul></section>`;
