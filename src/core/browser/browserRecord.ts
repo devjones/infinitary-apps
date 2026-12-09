@@ -208,7 +208,12 @@ export type BrowsersCore = {
     taskId: string,
     url: string,
     opened: string,
-    options?: { captains?: boolean; kept?: boolean },
+    options?: {
+      captains?: boolean;
+      kept?: boolean;
+      cancelled?: () => boolean;
+      stillOpening?: () => boolean;
+    },
   ): Promise<Browser | undefined>;
   /** The browser's pages reopen at `url` in the kept profile, or out of it; false when they could not. */
   moveProfile(
