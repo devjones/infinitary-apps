@@ -65,18 +65,20 @@ test("an approving Mac's window allows a shared card's ticked rows with one pres
   try {
     const confirmations = (app: LaunchedApp["app"]) =>
       app.evaluate(() => (globalThis as SecretsJourneyGlobal).secretsJourney.confirmations);
-    const ref = await pro.app.evaluate(async (_electron, label) => {
-      const view = await (
-        globalThis as SecretsJourneyGlobal
-      ).secretsJourney.core.services.secrets.put({
-        label,
-        value: "invented-release-signing-value",
-        expectedVersion: 0,
-        expectedRevision: null,
-        environment: "",
-      });
-      return view.entries.find((entry) => entry.label === label)?.ref ?? "";
-    }, LABEL);
+    const ref = await pro.app.evaluate(
+      (_electron, label) =>
+        (globalThis as SecretsJourneyGlobal).secretsJourney.onTurn(async ({ services }) => {
+          const view = await services.secrets.put({
+            label,
+            value: "invented-release-signing-value",
+            expectedVersion: 0,
+            expectedRevision: null,
+            environment: "",
+          });
+          return view.entries.find((entry) => entry.label === label)?.ref ?? "";
+        }),
+      LABEL,
+    );
 
     const invite = await pro.page.evaluate(() => window.infinitary.devices.invite({ kind: "mac" }));
     air = await launchSecrets({
@@ -119,22 +121,22 @@ test("an approving Mac's window allows a shared card's ticked rows with one pres
     });
 
     const asked = await pro.app.evaluate(
-      async (_electron, { ref, tasks, cwd }) => {
-        const services = (globalThis as SecretsJourneyGlobal).secretsJourney.core.services;
-        const requests: string[] = [];
-        for (const [i, task] of tasks.entries()) {
-          services.tasks.create({ ...task, prompt: task.title, repoId: null });
-          const receipt = await services.secrets.commandFor({ task: task.id }).inject({
-            id: `upload-${i}`,
-            reason: task.title,
-            cwd,
-            argv: ["/bin/sh", "upload.sh", `--run-${i}`],
-            env: { KEY: ref },
-          });
-          requests.push(receipt.request);
-        }
-        return requests;
-      },
+      (_electron, { ref, tasks, cwd }) =>
+        (globalThis as SecretsJourneyGlobal).secretsJourney.onTurn(async ({ services }) => {
+          const requests: string[] = [];
+          for (const [i, task] of tasks.entries()) {
+            services.tasks.create({ ...task, prompt: task.title, repoId: null });
+            const receipt = await services.secrets.commandFor({ task: task.id }).inject({
+              id: `upload-${i}`,
+              reason: task.title,
+              cwd,
+              argv: ["/bin/sh", "upload.sh", `--run-${i}`],
+              env: { KEY: ref },
+            });
+            requests.push(receipt.request);
+          }
+          return requests;
+        }),
       { ref, tasks: TASKS, cwd },
     );
     const seven = SECRET_ROWS_WORDS.title(7);
@@ -160,15 +162,17 @@ test("an approving Mac's window allows a shared card's ticked rows with one pres
       await windowShot(win.page, test.info().outputPath("window-after-press.png"));
       expect(await confirmations(win.app)).toBe(windowBefore + 1);
       expect(await confirmations(pro.app)).toBe(homeBefore);
-      const ends = await pro.app.evaluate(async (_electron, requests) => {
-        const view = await (
-          globalThis as SecretsJourneyGlobal
-        ).secretsJourney.core.services.secrets.view();
-        return requests.map((request) => {
-          const item = view.history.find((one) => one.request === request);
-          return [item?.state, item?.approval ?? null];
-        });
-      }, asked);
+      const ends = await pro.app.evaluate(
+        (_electron, requests) =>
+          (globalThis as SecretsJourneyGlobal).secretsJourney.onTurn(async ({ services }) => {
+            const view = await services.secrets.view();
+            return requests.map((request) => {
+              const item = view.history.find((one) => one.request === request);
+              return [item?.state, item?.approval ?? null];
+            });
+          }),
+        asked,
+      );
       expect(ends).toEqual([
         ...TASKS.slice(0, 6).map(() => ["completed", "remote"]),
         ["denied", null],
