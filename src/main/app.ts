@@ -25,6 +25,7 @@ import {
 } from "@core/storage/savedDataCompatibility";
 import { keepRecordBeforeSourceRun } from "@core/storage/sourceRunCopy";
 import { viewTailscale } from "@core/tailscale/privateNetwork";
+import { computerTrustSettled } from "@core/trustedRoots";
 import { DEV_STARTER_SETTING, markStarted } from "@core/update/devStarter";
 import { createInstalledUpdateChecker } from "@core/update/updateChecker";
 import { crewWorkHeldThere } from "@core/update/updateHold";
@@ -1055,6 +1056,8 @@ export async function startApp(
           // journey stops it while its first mate starts (tests/e2e/run-command.spec.ts); it marks
           // the hold reached beside that file, its stops already listened for.
           await devHold("RUN_START_HOLD");
+          // The core's first request trusts this computer's certificates (src/main/index.ts).
+          await computerTrustSettled();
           const core = await startCore(voiceHost, {
             startedByCommand: windowless,
             // A run reads the stops asked of it once its saved data is accepted, before its first

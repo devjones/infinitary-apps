@@ -1,10 +1,11 @@
 import { X509Certificate } from "node:crypto";
 import { getCACertificates, setDefaultCACertificates } from "node:tls";
+import { Worker } from "node:worker_threads";
 
 /**
  * This computer's trusted certificate list. Claude's usage reporting, the
  * usage report's collectors and Amazon Bedrock pass it on each connection;
- * `trustComputerRootsByDefault` makes it the default for every other
+ * `trustComputerRootsInBackground` makes it the default for every other
  * connection that names no list of its own.
  */
 
@@ -35,26 +36,89 @@ let systemRoots: { pem: string; endsAt: number }[] | undefined;
  * app started is not seen until the app starts again.
  */
 export function computerRoots(now = Date.now()): string[] {
-  if (!systemRoots) {
+  let kept = systemRoots;
+  if (!kept) {
     let system: readonly string[] = [];
     try {
       system = readSystemRoots();
     } catch {
       // A system list that cannot be read leaves Node's own.
     }
-    systemRoots = system.flatMap((pem) => {
-      try {
-        return [{ pem, endsAt: new X509Certificate(pem).validToDate.getTime() }];
-      } catch {
-        return [];
-      }
-    });
+    kept = keepSystemRoots(system);
   }
-  const current = systemRoots.filter((root) => root.endsAt > now).map((root) => root.pem);
+  const current = kept.filter((root) => root.endsAt > now).map((root) => root.pem);
   // Built from Node's own parts, never its default: once
   // `trustComputerRootsByDefault` has set the default, it holds the system
   // list as read at start, expired roots included.
   return [...new Set([...getCACertificates("bundled"), ...getCACertificates("extra"), ...current])];
+}
+
+function keepSystemRoots(system: readonly string[]): { pem: string; endsAt: number }[] {
+  systemRoots = system.flatMap((pem) => {
+    try {
+      return [{ pem, endsAt: new X509Certificate(pem).validToDate.getTime() }];
+    } catch {
+      return [];
+    }
+  });
+  return systemRoots;
+}
+
+/**
+ * Reads one of Node's lists on a thread of its own and posts it back. A Mac
+ * checks the trust of each keychain certificate in turn, which takes over a
+ * second on some company-managed Macs, so the main thread never waits on it.
+ */
+const READ_LIST = `
+const { parentPort, workerData } = require("node:worker_threads");
+const { getCACertificates } = require("node:tls");
+parentPort.postMessage(getCACertificates(workerData.list));
+`;
+
+export function readListOffThread(list: "system" | "bundled"): Promise<string[]> {
+  return new Promise((resolve, reject) => {
+    let worker: Worker;
+    try {
+      worker = new Worker(READ_LIST, { eval: true, workerData: { list } });
+    } catch (error) {
+      reject(error);
+      return;
+    }
+    worker.once("message", (pems: string[]) => resolve(pems));
+    worker.once("error", reject);
+    worker.once("exit", () => reject(new Error("the certificate reader ended with no list")));
+  });
+}
+
+let computerTrust: Promise<boolean> = Promise.resolve(false);
+
+/**
+ * Reads the system list off the main thread, then makes the computer's
+ * trusted list the process default (`trustComputerRootsByDefault`). Each
+ * mode that sends requests starts it first thing and awaits
+ * `computerTrustSettled` before its first one. A list that cannot be read
+ * leaves Node's own, as `computerRoots` does. `read` stands in for the
+ * thread in tests that must not read the real system list.
+ */
+export function trustComputerRootsInBackground(
+  read: () => Promise<readonly string[]> = () => readListOffThread("system"),
+): Promise<boolean> {
+  computerTrust = read().then(
+    (system) => {
+      if (!systemRoots) keepSystemRoots(system);
+      return trustComputerRootsByDefault();
+    },
+    () => {
+      if (!systemRoots) keepSystemRoots([]);
+      return trustComputerRootsByDefault();
+    },
+  );
+  return computerTrust;
+}
+
+/** Settles once the background read has set the default, true when it did; false when none started. */
+export function computerTrustSettled(): Promise<boolean> {
+  return computerTrust;
 }
 
 /**

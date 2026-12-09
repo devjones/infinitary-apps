@@ -1,3 +1,4 @@
+import { X509Certificate } from "node:crypto";
 import { createServer, type Server } from "node:https";
 import type { AddressInfo } from "node:net";
 import { getCACertificates, setDefaultCACertificates } from "node:tls";
@@ -6,7 +7,14 @@ import { type CollectorTls, collectorTlsFixture } from "../../tests/helpers/coll
 import { scratchDir } from "../../tests/helpers/scratchDirs";
 import { conditionalGets, forgeSignInProviders } from "./forge";
 import { createQuotaHttp } from "./quota/http";
-import { computerRoots, trustComputerRootsByDefault, useSystemRootsForTests } from "./trustedRoots";
+import {
+  computerRoots,
+  computerTrustSettled,
+  readListOffThread,
+  trustComputerRootsByDefault,
+  trustComputerRootsInBackground,
+  useSystemRootsForTests,
+} from "./trustedRoots";
 
 /**
  * Issue #325's ask: behind a company HTTPS proxy whose root the computer
@@ -71,7 +79,8 @@ describe("the computer's trusted list as the process default", () => {
     const proxy = await companyProxy();
     expect(await fetchFailureCode(`${proxy.url}/before`)).toBe("UNABLE_TO_VERIFY_LEAF_SIGNATURE");
 
-    expect(trustComputerRootsByDefault()).toBe(true);
+    expect(await trustComputerRootsInBackground(async () => [tls.ca])).toBe(true);
+    expect(await computerTrustSettled()).toBe(true);
 
     const allowance = await createQuotaHttp()(`${proxy.url}/api/oauth/usage`, {});
     expect(allowance.status).toBe(200);
@@ -92,9 +101,20 @@ describe("the computer's trusted list as the process default", () => {
     expect(trustComputerRootsByDefault()).toBe(true);
     expect(getCACertificates("default")).toContain(tls.ca);
 
-    // The fixture's authority lasts two days.
-    const threeDaysOn = Date.now() + 3 * 24 * 60 * 60 * 1000;
-    expect(computerRoots(threeDaysOn)).not.toContain(tls.ca);
+    const pastItsEnd = new X509Certificate(tls.ca).validToDate.getTime() + 1;
+    expect(computerRoots(pastItsEnd)).not.toContain(tls.ca);
+  });
+
+  it("reads a list on a thread of its own as the main thread would", async () => {
+    expect(await readListOffThread("bundled")).toEqual(getCACertificates("bundled"));
+  });
+
+  it("sets the default from Node's own lists when the system list cannot be read", async () => {
+    useSystemRootsForTests(() => [tls.ca]);
+    expect(
+      await trustComputerRootsInBackground(() => Promise.reject(new Error("unreadable"))),
+    ).toBe(true);
+    expect(getCACertificates("default")).not.toContain(tls.ca);
   });
 
   it("keeps refusing a root the computer does not trust", async () => {
