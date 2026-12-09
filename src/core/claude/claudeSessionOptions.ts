@@ -541,7 +541,7 @@ export function claudeSessionOptions(input: ClaudeSessionOptionsInput): Options 
       ? {
           mcpServers: toolServer(spec.tools),
           allowedTools: [CLAUDE_TOOL_SERVER_RULE],
-          ...permissionOptions(input.mode ?? "bypassPermissions", "app-tools"),
+          ...permissionOptions(input.mode ?? "bypassPermissions", undefined),
         }
       : {}),
     ...sessionHooks(spec.tools),

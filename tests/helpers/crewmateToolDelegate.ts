@@ -40,6 +40,10 @@ export function crewmateToolDelegate(): Required<
     onSpeed: (model, selection) => {
       calls.push({ callback: "onSpeed", input: { model, selection } });
     },
+    actionGate: async (action) => {
+      calls.push({ callback: "actionGate", input: action });
+      return { run: true, step: "full", key: "action-gate" };
+    },
     taskId: "task-1",
     cwd: "/nowhere",
     onCard: (card) => {
