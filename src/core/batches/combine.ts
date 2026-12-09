@@ -348,6 +348,21 @@ export async function combine(input: CombineInput): Promise<Combined> {
         based = "own";
       }
     }
+    // The stacked branch's version it was verified against, whose commits are not this change's own.
+    // Read before a rebuilt version's own path too: a stacked change goes only while the batch so
+    // far holds its stacked branch, whatever version it was rebuilt on.
+    let stackedOn: string | undefined;
+    let stackLanded = false;
+    if (!change.after && change.base) {
+      stackedOn = await carries(input.repoDir, head, change.base, fetch);
+      if (!stackedOn) {
+        leftOut.push({ change, reason: LEFT_OUT_WORDS.stacked(change.base) });
+        continue;
+      }
+      // Read against the default branch, not the batch: a stacked branch carried only by a
+      // change ahead in line or in the open batch has not merged.
+      stackLanded = !!defaultTip && (await holds(input.repoDir, defaultTip, stackedOn));
+    }
     // Rebuilt on an open batch's version: it goes right behind the changes that version
     // carries, as its own difference from it, and never with work that is not approved.
     const onBatch = change.onBatch;
@@ -460,19 +475,6 @@ export async function combine(input: CombineInput): Promise<Combined> {
         });
       } else leftOut.push({ change, reason: behindWords(based, builtOn as string) });
       continue;
-    }
-    // The stacked branch's version it was verified against, whose commits are not this change's own.
-    let stackedOn: string | undefined;
-    let stackLanded = false;
-    if (!change.after && change.base) {
-      stackedOn = await carries(input.repoDir, head, change.base, fetch);
-      if (!stackedOn) {
-        leftOut.push({ change, reason: LEFT_OUT_WORDS.stacked(change.base) });
-        continue;
-      }
-      // Read against the default branch, not the batch: a stacked branch carried only by a
-      // change ahead in line or in the open batch has not merged.
-      stackLanded = !!defaultTip && (await holds(input.repoDir, defaultTip, stackedOn));
     }
     // A fix built on a version of the held batch carries only its own difference from it,
     // and once verified that version goes with it: a branch that lost it, or a version that

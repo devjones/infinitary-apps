@@ -582,6 +582,41 @@ describe("a practice combine of the changes waiting in line", () => {
     });
   });
 
+  // INF-10875's approved fix A, as INF-10457 met it: "a stacked change on a merged base that
+  // clashes with main is told once, before the batch forms."
+  it("tells a stacked pull request whose stacked branch merged, and which clashes with the default branch, once to bring it up to date", async () => {
+    const at = host();
+    const base = change(at, {
+      taskId: "task-base",
+      title: "feat(parser): read week numbers",
+      files: { "src/parser.ts": "export const parse = (text: string) => new Date(text, 'w');\n" },
+      approvedAt: 500,
+    });
+    const stack: BatchChange = {
+      ...report(at, "task-stacked", "'date', 'total', 'fee'", 2_000, base.head),
+      base: base.branch,
+    };
+    // The stacked branch merged as one rewritten commit, then a later change wrote the same line.
+    run(at.work, "checkout", "--quiet", "-B", "main", "origin/main");
+    run(at.work, "checkout", base.head, "--", "src/parser.ts");
+    run(at.work, "commit", "-qm", "feat(parser): read week numbers (#31)");
+    write(at.work, SHARED, "export const rows = ['date', 'net'];\n");
+    run(at.work, "commit", "-qam", "feat(report): show the net");
+    run(at.work, "push", "--quiet", "origin", "HEAD:refs/heads/main");
+    const main = run(at.bare, "rev-parse", "main");
+
+    const home = practiceAt(at, { line: [stack] });
+    await home.run();
+    await home.run();
+
+    expect(home.told).toHaveLength(1);
+    const [{ told, reason, carries }] = home.told as [Told];
+    expect(reason).toBe(LEFT_OUT_WORDS.conflict);
+    expect(told).toMatchObject({ taskId: "task-stacked", on: main, branch: "main", members: [] });
+    expect(carries).toEqual([]);
+    expect(home.published()).toEqual([]);
+  });
+
   it("practices with the project's merge setting, as the next batch combines", async () => {
     const at = host();
     const waiting = report(at, "task-waiting", "'tax'", 1_000);
