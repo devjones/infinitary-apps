@@ -348,7 +348,7 @@ export const integrationClientFileSchema = z
   .min(1)
   .max(16 * 1024);
 
-const integrationViewObject = z
+export const integrationViewSchema = z
   .object({
     id: integrationIdSchema,
     kind: integrationKindSchema,
@@ -400,18 +400,7 @@ const integrationViewObject = z
     asker: z.string().min(1).max(64).optional(),
   })
   .strict();
-// Interfaces, never aliases of z.infer: the compiler writes an interface by
-// its name but spells out an inferred alias wherever it is used.
-export interface IntegrationView extends z.infer<typeof integrationViewObject> {}
-export interface IntegrationViewInput extends z.input<typeof integrationViewObject> {}
-/**
- * Typed by its two named types, so the IPC contract's declaration names a
- * row once instead of spelling it out in every channel that returns the
- * view: spelled out, `invokeContract`'s inferred type passes the length the
- * compiler will write (TS7056).
- */
-export const integrationViewSchema: z.ZodType<IntegrationView, IntegrationViewInput> =
-  integrationViewObject;
+export type IntegrationView = z.infer<typeof integrationViewSchema>;
 
 export const integrationsViewSchema = z
   .object({
