@@ -81,8 +81,9 @@ import {
  * (with its effect line); otherwise by-hand overrides live in Settings under
  * Step in yourself. While a repair waits on a card of the captain's, Review
  * the fix or Open its card brings that card forward. A refusal shows under
- * the control. Without `settings`, as on a view of another computer, no
- * control shows. Nothing here merges or sends back.
+ * the control. Without `settings`, as on a phone or a window whose first
+ * mate does not list `panel-settings-from-a-view`, no control shows.
+ * Nothing here merges or sends back.
  *
  * Its rows, keys and controls are one Tab stop with the arrows inside, the
  * Last day toggle a second, Enter acts, and F6 brings focus here
