@@ -11,8 +11,8 @@ import {
   type HomeReachAnswer,
   type HomeReachListenFailure,
 } from "@shared/homeMove";
-import { isTailscaleDialTarget } from "@shared/tailscale";
 import { parseInvokeRequest } from "@shared/ipc";
+import { isTailscaleDialTarget } from "@shared/tailscale";
 import { onLocalNetwork } from "../connection/addresses";
 import {
   HomeDialTimeoutError,
