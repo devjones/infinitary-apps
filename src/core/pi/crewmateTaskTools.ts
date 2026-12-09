@@ -157,7 +157,7 @@ export const NOTE_PROGRESS_TOOL_DESCRIPTION = [
   "It is never a card or a feed line; the captain reads it on the task's record.",
   "Call it at real milestones, as soon as a plan item finishes or the work moves on, mid-turn, never held to the end or instead of your final report.",
   "Pass plan to show where the work stands: the whole list of what the task takes.",
-  "The captain sees dots and a list: under eight items, one current at a time.",
+  "The captain sees one dot per item with its word under it, and the whole list: under eight items, one current at a time.",
   "Send the first list with your brief and the whole list with every later note, unchanged if nothing moved; fold finished items into one to make room; the final report leaves every item done or skipped.",
 ].join(" ");
 
@@ -525,7 +525,8 @@ export const NOTE_PROGRESS_TOOL = crewmateTool({
             description: "What the item is, in a few words",
           }),
           short: Type.String({
-            description: "A word or two under its dot",
+            description:
+              "The step's own name in a word or two, such as Tests or Push. It stays the same while the step moves and differs from the other steps' words. Its dot already shows done, current or next, so it never names a state, nor a form like Reviewing or Confirmed.",
           }),
           state: stringEnum(["done", "current", "next", "skipped"]),
         }),

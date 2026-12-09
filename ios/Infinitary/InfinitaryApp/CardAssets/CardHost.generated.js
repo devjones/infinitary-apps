@@ -216240,7 +216240,7 @@ ${startersHtml()}`;
   const planItemSchema = strictObject({
     /** What the item is, in a few words. */
     label: string().min(1),
-    /** The word or two under its dot on the summary, cut there when it does not fit. */
+    /** The step's own name in a word or two, under its dot on the summary, cut there when it does not fit; the dot shows the state. */
     short: string().min(1),
     state: planItemStateSchema
   });
