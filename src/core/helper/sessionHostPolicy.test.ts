@@ -44,12 +44,19 @@ let opens = 0;
 async function served(at: Awaited<ReturnType<typeof placed>>): Promise<string> {
   turns++;
   const asked = api.requests.length;
+  const endsBefore = endsOf(at);
   model([{ text: "Done." }]);
   await at.order("inf:session:prompt", [{ orderId: `rows:${turns}`, task: TASK, text: "Go." }]);
-  // A fresh conversation numbers its turns from 1 again, so its first end
-  // alone cannot tell it from the last one's: wait for its own request.
+  // A fresh conversation numbers its turns from 1 again, so its turn number
+  // cannot tell its end from the last one's: count the ends instead. The next
+  // fresh open is refused while this turn still runs.
   await expect.poll(() => api.requests.length, { timeout: 5_000 }).toBeGreaterThan(asked);
-  return JSON.stringify(api.requests.at(-1)?.body?.system ?? "");
+  await expect.poll(() => endsOf(at), { timeout: 5_000 }).toBeGreaterThan(endsBefore);
+  return JSON.stringify(api.requests.at(asked)?.body?.system ?? "");
+}
+
+function endsOf(at: Awaited<ReturnType<typeof placed>>): number {
+  return at.home.events.filter((record) => record.event.type === "turn_ended").length;
 }
 
 async function open(
