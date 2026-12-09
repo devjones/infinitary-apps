@@ -436,6 +436,12 @@ describe("the built-in browser engine switch", () => {
  * unreadable or naming `allowedApprovalModes` as any subset of the three
  * modes or not at all, with or without review rules, in every order, and
  * every pick. The expected answer is worked out from those sentences.
+ *
+ * It reaches the merge and the pick: whatever the sources and the pick, the
+ * mode chosen is one every source allows, or Ask first alone. That the
+ * session then asks its client for that mode, and lets go when it changes, is
+ * checked in claudeBypassPolicy.integration.test.ts and
+ * useOnHold.approval.test.ts, not here.
  */
 describe("the crew's approval modes and review rules", () => {
   const base = {
