@@ -284,6 +284,15 @@ export function createUpdateChecker(options: CreateUpdateCheckerOptions): Update
   /** The channel read now: the policy's when it locks one, else the installation's or the person's. */
   const channelNow = (): UpdateChannel => locked()?.channel ?? options.channel();
   const { caskChannel } = options;
+  // A cached status carries the lock, and the command, as they stood when it
+  // was read: a policy change lets go of every one, as a channel change does,
+  // so the rows show the new lock at once. An install under way keeps its offer.
+  options.policy?.subscribe(() => {
+    if (installing) return;
+    lastGood.clear();
+    attemptedAt.clear();
+    lastOffer.clear();
+  });
 
   const statusFor = (channel: UpdateChannel, tap: TapNames, offer: Offer | null): UpdateStatus => {
     const updateAvailable = offer ? isNewerVersion(offer.version, options.currentVersion) : false;

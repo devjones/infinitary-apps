@@ -1,6 +1,6 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { type ManagedPolicy, PolicyLocked, policyOf } from "@shared/managedPolicy";
+import { type ManagedPolicy, PolicyLocked, policyOf, UNMANAGED } from "@shared/managedPolicy";
 import type { UpdateChannel } from "@shared/update";
 import {
   UPDATE_LATER,
@@ -1386,6 +1386,50 @@ describe("a copy whose organization locks the update channel", () => {
         updateAvailable: true,
         upgradeCommand: `cd "$(mktemp -d)" && curl -fL -o PKGBUILD ${recipe.url} && printf '%s  %s\\n' ${"e".repeat(64)} PKGBUILD | sha256sum -c && makepkg -si`,
       });
+    });
+
+    // The review's finding F1: a status cached for hours kept the lock as it
+    // was read, so a lock added or lifted on the channel already read showed
+    // only on the next check.
+    it("shows a lock added or lifted on the channel already read at once", async () => {
+      let policy: ManagedPolicy | null = UNMANAGED;
+      const listeners = new Set<() => void>();
+      const change = (next: ManagedPolicy) => {
+        policy = next;
+        for (const listener of listeners) listener();
+      };
+      const updates = createInstalledUpdateChecker({
+        app: {
+          version: "0.8.13",
+          packaged: true,
+          userDataDir: scratchDir("infinitary-update-root-"),
+          platform: "linux",
+          resourcesDir: packagedAs("deb"),
+        },
+        openExternal: () => {},
+        env: {},
+        policy: {
+          current: () => policy,
+          ready: Promise.resolve(),
+          subscribe: (listener) => {
+            listeners.add(listener);
+            return () => listeners.delete(listener);
+          },
+        },
+        fetchImpl: published({ stable: "0.8.15", alpha: "0.8.16-alpha.2" }),
+      });
+      const first = await updates.getStatus();
+      expect(first).toMatchObject({ channel: "stable", latestVersion: "0.8.15" });
+      expect(first.channelLock).toBeUndefined();
+      const stable = lockedTo("stable").current();
+      if (!stable) throw new Error("the stand-in policy reads at once");
+      change(stable);
+      expect(await updates.getStatus()).toMatchObject({
+        channel: "stable",
+        channelLock: FROM_POLICY_FILE,
+      });
+      change(UNMANAGED);
+      expect((await updates.getStatus()).channelLock).toBeUndefined();
     });
 
     it("refuses a deb copy's channel change", async () => {
