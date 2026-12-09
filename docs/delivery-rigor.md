@@ -438,7 +438,7 @@ Growth that only finishes what the plan named is not outgrowing it, and neither 
 
 One crewmate asks at a time, so the captain never gets two questions on one change:
 
-- **The reviewer**, while a review is open (`outgrownPlanRules` in `renderReviewBrief`, served on every code round and never on a proof read), reads the plan through `tasks` on the builder's basis and records one ask-user finding with id `scope-outgrown-plan`, which goes on its Review finding card like any other.
+- **The reviewer**, while a review is open (`outgrownPlanRules` in `renderReviewBrief`, served on every code round that reads the whole change, never on a proof read or a re-review after an earlier pass, which reads only the update's difference), reads the plan through `tasks` on the builder's basis and records one ask-user finding with id `scope-outgrown-plan`, which goes on its Review finding card like any other.
   That round it sends no auto-fix that extends the design: such a finding becomes ask-user and names the scope finding, while a fix that only restores default-branch behavior, rewords text or corrects a comment still goes.
   Code quality is still judged whatever the size of the diff (INF-2645); size is evidence of scope only.
 - **The builder** (the Rigor levels runbook's Default section, served at Default and Careful, and `REVIEW_HANDOFF_NEXT.fix`) makes no more fixes that extend the design once it judges the change outgrown.

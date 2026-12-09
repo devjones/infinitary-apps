@@ -513,8 +513,9 @@ describe("renderReviewBrief (delivery rigor phase 2, review-before-PR)", () => {
 
   // #411's plan, part outgrow-guidance: a code round weighs the whole change
   // against its approved plan beside judging the code, whose size stays no
-  // measure of quality (INF-2645); a proof read judges no code, so no scope.
-  it("weighs the change against its plan on a code round, never on a proof read", () => {
+  // measure of quality (INF-2645); a proof read or a re-review after a pass
+  // reads no whole change, so weighs no scope.
+  it("weighs the whole change against its plan, never on a proof read or after a pass", () => {
     const intent = { goal: "g", userWords: "make the meter test stop flaking" };
     const codeRound = renderReviewBrief(intent, "direct-pr", facts);
     expect(codeRound).toContain(outgrownPlanRules());
@@ -528,6 +529,13 @@ describe("renderReviewBrief (delivery rigor phase 2, review-before-PR)", () => {
     });
     expect(proofRead).toContain("this turn is the proof read");
     expect(proofRead).not.toContain(outgrownPlanRules());
+    // INF-401: after an earlier pass only the update's difference is read.
+    const afterPass = renderReviewBrief(intent, "direct-pr", {
+      ...facts,
+      passedHead: "fedcba9876543210fedcba9876543210fedcba98",
+    });
+    expect(afterPass).toContain("Review only the difference between that passed version");
+    expect(afterPass).not.toContain(outgrownPlanRules());
   });
 
   // INF-4201 piece 2 (the captain's approved plan): a reviewer reads the record's current
