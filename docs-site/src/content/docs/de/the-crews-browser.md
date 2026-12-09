@@ -1,7 +1,7 @@
 ---
 source:
   start:
-    "0c94c7b0c508c877"
+    "97a4321c6dc93ec5"
   "#a-tasks-own-browser":
     "a69dcb7242a9f48c"
   "#how-it-finds-pages":
@@ -32,6 +32,10 @@ Ein Crewmitglied kann für seine Aufgabe einen eigenen Browser haben.
 Er öffnet Websites und Seiten, die dein Projekt bereitstellt, liest sie, klickt und tippt darin und macht Bilder davon für das Protokoll der Aufgabe.
 Du kannst ihm bei der Arbeit zusehen, die Steuerung übernehmen, wenn eine Seite einen Menschen braucht, und sie wieder zurückgeben.
 Ein Kauf, eine Buchung oder alles andere, das dich bindet, bleibt immer deine Sache.
+
+Wenn Ihre Organisation Aufgabenbrowser auf dem Hauptcomputer oder auf dem Computer deaktiviert, auf dem die Aufgabe läuft, hat die Aufgabe keinen Browser-Tab. Ein geöffneter Aufgabenbrowser wird geschlossen. Links und Anmeldungen, die Sie öffnen, nutzen weiterhin Ihren Standardbrowser. Gespeicherte Website-Anmeldungen und private Websites können Sie weiterhin in den Einstellungen entfernen.
+
+Ist der Arbeitscomputer nicht verbunden, wenn der Heimcomputer die Aufgabenbrowser ausschaltet, gilt dort bis zur nächsten Verbindung die zuletzt empfangene Richtlinie.
 
 <img class="picture-dark" src="/pictures/browser-dark.webp" alt="Die Karte einer Aufgabe auf ihrem Tab „Browser“, während du die Steuerung hast: „Steuerung zurückgeben“ steht am Anfang der Adressleiste über einer ausgedachten Vereinsseite, die Zeile darunter sagt, dass das Crewmitglied die Seite nicht sieht. Daneben bittet die Entscheidungskarte des Crewmitglieds dich, dich auf der Seite des Vereins anzumelden." width="1272" height="636" />
 <img class="picture-light" src="/pictures/browser-light.webp" alt="Die Karte einer Aufgabe auf ihrem Tab „Browser“, während du die Steuerung hast: „Steuerung zurückgeben“ steht am Anfang der Adressleiste über einer ausgedachten Vereinsseite, die Zeile darunter sagt, dass das Crewmitglied die Seite nicht sieht. Daneben bittet die Entscheidungskarte des Crewmitglieds dich, dich auf der Seite des Vereins anzumelden." width="1272" height="636" />

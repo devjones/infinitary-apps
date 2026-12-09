@@ -1,7 +1,7 @@
 ---
 source:
   start:
-    "0c94c7b0c508c877"
+    "97a4321c6dc93ec5"
   "#a-tasks-own-browser":
     "a69dcb7242a9f48c"
   "#how-it-finds-pages":
@@ -32,6 +32,10 @@ Un équipier peut avoir son propre navigateur pour sa tâche.
 Il ouvre des sites web et des pages que sert votre projet, les lit, y clique et y tape, et en prend des images pour la fiche de la tâche.
 Vous pouvez le regarder travailler, prendre le contrôle quand une page a besoin d’une personne, et le lui rendre.
 Un achat, une réservation ou toute autre chose qui vous engage reste toujours à faire par vous.
+
+Si votre organisation désactive les navigateurs de tâche sur l’ordinateur principal ou sur celui qui exécute la tâche, celle-ci n’a pas d’onglet Navigateur. Tout navigateur de tâche ouvert se ferme. Les liens et les connexions que vous ouvrez utilisent toujours votre navigateur par défaut. Vous pouvez toujours supprimer les connexions aux sites et les sites privés enregistrés dans les réglages.
+
+Si l’ordinateur de travail est déconnecté quand l’ordinateur principal désactive les navigateurs de tâche, il applique la dernière politique reçue jusqu’à sa reconnexion.
 
 <img class="picture-dark" src="/pictures/browser-dark.webp" alt="La carte d’une tâche sur son onglet Navigateur pendant que vous avez le contrôle : Rendre le contrôle se trouve au début de la barre d’adresse, au-dessus d’une page de club inventée, la ligne en dessous indique que l’équipier ne voit pas la page, et la carte de décision de l’équipier à côté vous demande de vous connecter à la page du club." width="1272" height="636" />
 <img class="picture-light" src="/pictures/browser-light.webp" alt="La carte d’une tâche sur son onglet Navigateur pendant que vous avez le contrôle : Rendre le contrôle se trouve au début de la barre d’adresse, au-dessus d’une page de club inventée, la ligne en dessous indique que l’équipier ne voit pas la page, et la carte de décision de l’équipier à côté vous demande de vous connecter à la page du club." width="1272" height="636" />

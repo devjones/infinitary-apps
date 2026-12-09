@@ -663,7 +663,9 @@ export class SessionHost {
     return {
       tasksDir: this.options.tasks.tasksDir,
       ...(copies ? { worktreesDir: copies.worktreesDir } : {}),
-      ...(this.options.commands ? { browsers: true } : {}),
+      ...(this.options.commands
+        ? { taskCommands: true, browsers: this.options.commands.keepsBrowserEngine !== false }
+        : {}),
       ...(personal ? { personal } : {}),
       tasks: [...tasks].sort().map((task) => {
         const held = this.hold(task);
