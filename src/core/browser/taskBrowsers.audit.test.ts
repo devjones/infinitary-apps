@@ -18,6 +18,12 @@ type Source = "page opened" | "page refused" | "download" | "frame";
 
 const PHASES: readonly Phase[] = ["crewmate", "taking", "captain", "returned"];
 const SOURCES: readonly Source[] = ["page opened", "page refused", "download", "frame"];
+const HOLDER: Record<Phase, string> = {
+  crewmate: "the crewmate holds it",
+  taking: "the captain waits for the crewmate's command",
+  captain: "the captain holds it",
+  returned: "the crewmate holds it again",
+};
 
 /** What the rule says each source sends from a holder that is not the captain. */
 const SENDS: Record<Source, number> = {
@@ -88,7 +94,7 @@ function start(page: FakePage, source: Source): void {
 describe("the audit stream and the captain's hold (bounded check)", () => {
   for (const phase of PHASES)
     for (const source of SOURCES)
-      it(`${source} while the ${phase === "returned" ? "crewmate again" : phase} holds it`, async () => {
+      it(`${source} while ${HOLDER[phase]}`, async () => {
         const { heard, page, finish } = await held(phase);
         start(page, source);
         await finish();
