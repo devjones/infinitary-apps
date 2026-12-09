@@ -184,9 +184,9 @@ describe("Slack through the team's own app", () => {
     ]);
   });
 
-  // The review's slack-scope-drift finding and the answer to it: a sign-in
-  // asks only for the manifest's scopes that Slack still lists, since Slack
-  // refuses a scope the team's app lacks and its list grows without the app.
+  // A sign-in asks only for the manifest's scopes that Slack still lists,
+  // since Slack refuses a scope the team's app lacks and its list grows
+  // without the app.
   it("signs in and signs in again asking only for the app's scopes when Slack lists one more", async () => {
     const world = await slackWorld([...SLACK_USER_SCOPES, "huddles:read"]);
     await world.add("Slack", SLACK_MCP_ADDRESS);
