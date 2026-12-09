@@ -329,6 +329,14 @@ Both fields change only on open work that has not started, like `basis`, and bot
 `update_task` clears either one with an empty value, `{}` or an empty string.
 The tools serve both parameters bare, with no description, and the served sequences guide's preamble says their rule once, to keep the first mate's fixed context inside its boundary (`tests/firstmate-fixed-context.test.ts`).
 
+`merge_from` names, by key in the order given, two or more tasks whose work a new task combines, as a program part whose `from` lists two or more labels does (`docs/programs.md`, "Parts that combine"); `spawn_crewmate`, `create_task` and `update_task` take it as a bare list beside `branch_from`, and the sequences guide's preamble says its rule in the same sentence.
+The host refuses as tool text a list of one, an unknown or repeated task, the task itself, a task in another project, and `merge_from` beside `branch_from` in one call or on one record (`handOffShape`, `mergeFromShape`), and keeps the list in the shape with no reference row and no migration.
+Each listed task still open or running becomes a `blocks` wait of the new task when it is filed or `update_task` sets the list (`mergeFromWaits`); a closed one needs none.
+A task that combines others never starts at a listed task's merge approval, even on batched pull requests (`docs/task-graph.md`, "A part that starts at approval"): its start reads only closed work.
+It starts at the branch work goes into, waits for each listed task's work to come home, has each carried to a computer that runs work once per task, and its brief names each saved commit to bring in as one commit of its own and each task left out, in the words "task" where a program part reads "part" (`renderMergeFromLine`).
+Closing a listed task saves its work that has not landed, and a change squash-merged into the branch work goes into reads as not landed, so the brief names a merged task's saved commit too; its line to skip a task whose changes are already on the branch covers it.
+`update_task` changes the list only on open work that has not started, and an empty list clears it without removing a wait, which `link_tasks` removes.
+
 ## The unified timeline
 
 `TaskTimeline` (`src/core/tasks/taskTimeline.ts`) reads every durable entry of one task in one versioned shape (`TimelineEntry`, `src/shared/timeline.ts`): the task's events and the events that concern it, its cards' evidence and thread lines, and its crewmate's actions from the kept sessions (INF-1296 piece 1).

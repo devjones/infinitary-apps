@@ -1376,6 +1376,33 @@ export class TaskStore {
     return { parts: row.parts, open: row.open };
   }
 
+  /**
+   * The open tasks whose `merge_from` names this task by id or key, in any
+   * parent: what a repository move checks so a task that combines it stays
+   * beside it. It walks only `task_programs`, the rows that hold a program
+   * or a combine, and composes only the matching ones.
+   */
+  listOpenCombining(id: string, key: string | null): TaskRecord[] {
+    const names = key ? [id, key] : [id];
+    if (!this.shapes.exists())
+      return this.list().filter(
+        (record) =>
+          record.status === "open" &&
+          (record.shape?.merge_from ?? []).some((ref) => names.includes(ref)),
+      );
+    const ids = prepared(
+      this.db,
+      // i18n-exempt: SQL, never shown to a person
+      `SELECT p.task_id FROM task_programs p JOIN tasks t ON t.id = p.task_id
+       WHERE t.status = 'open' AND json_type(p.value_json, '$.merge_from') = 'array'
+         AND EXISTS (SELECT 1 FROM json_each(p.value_json, '$.merge_from')
+                     WHERE value IN (SELECT value FROM json_each(?)))`,
+    )
+      .pluck()
+      .all(JSON.stringify(names)) as string[];
+    return this.getMany(ids);
+  }
+
   /** Earliest child creation or start after a request, without composing child records. */
   firstChildActivityAfter(parentId: string, since: number): number | undefined {
     const row = prepared(

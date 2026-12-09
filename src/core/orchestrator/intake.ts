@@ -25,6 +25,7 @@ import type { TaskLinkType } from "../storage/taskLinkStore";
 import type { TaskGate, TaskRecord, TaskStartPolicy } from "../storage/taskRecords";
 import { eventStartWait } from "../tasks/queueWait";
 import {
+  MERGE_FROM_START_AT_APPROVAL,
   MOMENT_TAG_WITHOUT_TAG,
   MOMENT_WITHOUT_SIDE_EFFECT,
   needsMergeKeys,
@@ -65,6 +66,7 @@ import { limitWaitFor } from "./useOnHold";
 import {
   type EscalationPlan,
   handOffShape,
+  mergeFromWaits,
   resolveEscalation,
   UNSAFE_DATA_READER_ANSWERS,
   UNSAFE_DATA_READER_ANSWERS_RULE,
@@ -848,6 +850,9 @@ export class TaskIntake {
     if (sideEffect && startAt)
       // i18n-exempt: served to the first mate's tool, never shown to a person
       throw new TaskGraphRefusal(`Nothing was filed. ${SIDE_EFFECT_START_AT_APPROVAL}`);
+    if (handOff.merge_from && startAt)
+      // i18n-exempt: served to the first mate's tool, never shown to a person
+      throw new TaskGraphRefusal(`Nothing was filed. ${MERGE_FROM_START_AT_APPROVAL}`);
     const moment = input.shape?.side_effect_moment;
     if (moment && !sideEffect)
       // i18n-exempt: served to the first mate's tool, never shown to a person
@@ -1039,7 +1044,10 @@ export class TaskIntake {
     const folder = input.shape?.in_folder ? this.folderWorkOf(repo, input.shape) : undefined;
     const delivery = this.resolveSpawnDelivery(repo, input.intent, input.shape);
     const blockedBy = [
-      ...new Set((input.blockedBy ?? []).map((ref) => this.resolveTaskRef(ref, "blocked_by").id)),
+      ...new Set([
+        ...(input.blockedBy ?? []).map((ref) => this.resolveTaskRef(ref, "blocked_by").id),
+        ...mergeFromWaits(this.options.tasks, input.shape?.merge_from),
+      ]),
     ];
     return {
       repoId,

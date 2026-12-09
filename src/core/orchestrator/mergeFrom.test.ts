@@ -8,11 +8,12 @@
 import { describe, expect, it } from "vitest";
 import { freshDatabase } from "../../../tests/helpers/database";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import type { TaskRecord } from "../storage/taskRecords";
 import { seedTask } from "../tasks/seedTask";
 import { TaskService } from "../tasks/taskService";
 import { RepoRegistry } from "../workspace/repoRegistry";
-import { mergeFromShape, mergeFromSources } from "./workShape";
+import { mergeFromShape, mergeFromSources, mergeFromWaits } from "./workShape";
 
 function record() {
   const db = freshDatabase();
@@ -166,7 +167,123 @@ describe("a program part that combines others", () => {
       refused: `merge_from ${other.key} is in another project; a task branches only from work in its own project.`,
     });
     expect(mergeFromShape(tasks, [meter.id], "repo-1", self.id)).toEqual({
-      refused: "merge_from names two or more parts.",
+      refused: "merge_from names two or more tasks.",
     });
+  });
+});
+
+/** A standing merge approval of `id`'s work, as the captain's merge click records it. */
+function approve(tasks: TaskService, id: string) {
+  seedDelivery(tasks, id, {
+    mergeAuthorization: {
+      version: 1,
+      id: `approval-${id}`,
+      generation: 1,
+      issuer: "captain",
+      at: 1,
+      card: { id: "merge-card", offerId: "offer-1", actionId: "merge" },
+      target: {
+        repoId: "repo-1",
+        host: "github.com",
+        owner: "example",
+        name: "meterlab",
+        branch: `inf/${id}`,
+        delivery: "direct-pr",
+        method: "squash",
+      },
+      approvedHead: "0f3c9a1e4b7d2c6a8e5f1b3d9c7a2e4f6b8d0c1a",
+      proceedWithOpen: false,
+      status: "standing",
+      lineage: [],
+    },
+  });
+}
+
+// INF-10622 part firstmate-merge-from, the captain's "Yes, the first mate's
+// tasks take a list too": the first mate's spawn_crewmate, create_task and
+// update_task take merge_from, and the task waits for each listed task.
+describe("the first mate's task that combines others", () => {
+  /** Every state a listed task can hold when the first mate files the combining task. */
+  const LISTED = [
+    "queued",
+    "running-here",
+    "running-approved",
+    "done-saved",
+    "done-nothing-saved",
+    "dropped-saved",
+  ] as const;
+  type Listed = (typeof LISTED)[number];
+  const live = (state: Listed) => state === "queued" || state.startsWith("running");
+
+  /**
+   * The formal-verification rule: a task that combines others never starts
+   * while a listed task is still open or running, even once the captain
+   * approved that task's merge on batched pull requests; it starts once
+   * each listed task it waits on closed done, and a listed task dropped
+   * after filing leaves a dead wait the first mate hears of
+   * (`listDeadBlocked`). Bounded check: every ordered list of two or three
+   * distinct tasks over every state above (30 + 120 lists), each filed with
+   * the waits `mergeFromWaits` gives, then each listed task it waits on
+   * closed done or dropped in every combination (66 + 378 cases), on the real
+   * record's ready query, dead-wait query and approval start
+   * (`TaskGraph.listReady`, `listDeadBlocked`, `approvedBase`), the answer
+   * worked out from the states alone.
+   */
+  it("waits for every listed task still open or running, starting at no approval, and starts once each closed done", () => {
+    const tasks = record();
+    const lists: Listed[][] = [];
+    const extend = (list: Listed[]) => {
+      if (list.length >= 2) lists.push(list);
+      if (list.length === 3) return;
+      for (const next of LISTED) if (!list.includes(next)) extend([...list, next]);
+    };
+    extend([]);
+    expect(lists).toHaveLength(30 + 120);
+    let cases = 0;
+    lists.forEach((states, at) => {
+      const waited = states.filter(live).length;
+      for (let outcomes = 0; outcomes < 2 ** waited; outcomes++) {
+        const where = `${states.join(", ")} / outcome ${outcomes}`;
+        // Each case seeds its own listed tasks, since closing one is final.
+        const listed = states.map((state, place) => {
+          const id = `l-${at}-${outcomes}-${place}`;
+          seedPart(tasks, id, state === "running-approved" ? "running-here" : (state as State));
+          if (state === "running-approved") approve(tasks, id);
+          return { state, task: tasks.get(id) as TaskRecord };
+        });
+        const keys = listed.map((entry) => entry.task.key);
+        const waits = mergeFromWaits(tasks, keys);
+        expect(waits, where).toEqual(
+          listed.filter((entry) => live(entry.state)).map((entry) => entry.task.id),
+        );
+        const combining = tasks.create({
+          id: `combine-${at}-${outcomes}`,
+          title: "Combine",
+          prompt: "p",
+          repoId: "repo-1",
+          startPolicy: "when-ready",
+          shape: { kind: "implement", delivery_ask: "queue-pr", merge_from: keys },
+          ...(waits.length > 0 ? { blockedBy: waits } : {}),
+        });
+        const ready = () => tasks.graph.listReady().some((row) => row.id === combining.id);
+        const dead = () => tasks.graph.listDeadBlocked().some((row) => row.id === combining.id);
+        expect(ready(), where).toBe(waited === 0);
+        expect(tasks.graph.approvedBase(combining), where).toBeUndefined();
+        // Bit n of `outcomes` drops the nth listed task it waits on; a clear bit closes it done.
+        const dropped = waits.map((_, n) => Boolean(outcomes & (1 << n)));
+        for (const [n, id] of waits.entries())
+          tasks.close(
+            id,
+            dropped[n]
+              ? { status: "dropped", reason: "cancelled", actor: "host" }
+              : { status: "done", reason: "answered", actor: "host" },
+          );
+        expect(ready(), where).toBe(!dropped.includes(true));
+        expect(dead(), where).toBe(dropped.includes(true));
+        tasks.close(combining.id, { status: "dropped", reason: "cancelled", actor: "host" });
+        cases++;
+      }
+    });
+    expect(cases).toBe(66 + 378);
   });
 });

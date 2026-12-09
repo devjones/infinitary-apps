@@ -57,4 +57,35 @@ describe("a repository move of a part that combines others", () => {
     );
     expect(["schema", "ledger", "both"].map((id) => tasks.get(id))).toEqual(before);
   });
+
+  // INF-10630, the captain's "Yes, the first mate's tasks take a list too":
+  // the first mate's task that combines others has no parent in common with
+  // them, and still stays beside each.
+  it("refuses a move that would land a top-level task apart from the first mate's task that combines it", () => {
+    const { db, tasks, work } = setup();
+    seedProject(db, {
+      id: "r-app",
+      name: "harbor-ledger",
+      path: "/fleet/harbor-ledger",
+      key: "HBL",
+      addedAt: 2,
+    });
+    seedProject(db, {
+      id: "r-api",
+      name: "harbor-ledger-api",
+      path: "/fleet/harbor-ledger-api",
+      project: "proj-r-app",
+      addedAt: 3,
+    });
+    work("schema", { repoId: "r-app" });
+    work("ledger", { repoId: "r-app" });
+    work("both", { repoId: "r-app", shape: { kind: "chore", merge_from: ["HBL-1", "HBL-2"] } });
+    const before = ["schema", "ledger", "both"].map((id) => tasks.get(id));
+    expect(() =>
+      tasks.updateFields("schema", { repository: "harbor-ledger-api" }, "firstmate"),
+    ).toThrow(
+      "Refused: HBL-3 combines HBL-1's work and stays in the harbor-ledger repository, so HBL-1 cannot move to the harbor-ledger-api repository.",
+    );
+    expect(["schema", "ledger", "both"].map((id) => tasks.get(id))).toEqual(before);
+  });
 });

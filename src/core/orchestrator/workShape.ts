@@ -16,7 +16,7 @@ import { CLASSIFY_TIMEOUT_MS } from "../routing/decisionKindClassifier";
 import { KIND_SOURCE, type KindInput, resolveKind } from "../routing/kindClassifier";
 import { escalationFloor } from "../routing/policy";
 import type { TaskRecord } from "../storage/taskRecords";
-import { elsewhereWords } from "../tasks/taskRelationships";
+import { elsewhereWords, MERGE_FROM_BESIDE_BRANCH_FROM } from "../tasks/taskRelationships";
 import { resultSchemaRefusal } from "../tasks/taskResult";
 import type { TaskService } from "../tasks/taskService";
 import { branchNameRefusal } from "../workspace/taskBranches";
@@ -671,7 +671,7 @@ export function mergeFromSources(
     // i18n-exempt: tool text served to the first mate or a program's crewmate, never shown to a person
     if (task.status === "open" || task.status === "active")
       return {
-        refused: `merge_from ${key} is still ${task.status}: a part that combines others starts only once each has closed.`,
+        refused: `merge_from ${key} is still ${task.status}: a task that combines others starts only once each has closed.`,
       };
     if (task.status === "dropped") {
       leftOut.push({ task, why: "dropped" });
@@ -709,7 +709,20 @@ function mergeFromRefusal(
 }
 
 /**
- * The `merge_from` a program part is filed with: each listed part by key,
+ * The waits a task that combines others takes (`merge_from`): each listed
+ * task still open or running, by id, as `blocks` links, since its start
+ * reads only closed work (`mergeFromSources`). A closed task holds nothing
+ * to wait for, and an unknown one is refused by `mergeFromShape`.
+ */
+export function mergeFromWaits(tasks: TaskService, refs: readonly string[] | undefined): string[] {
+  return (refs ?? []).flatMap((ref) => {
+    const task = ref.trim() ? tasks.resolve(ref.trim()) : undefined;
+    return task && (task.status === "open" || task.status === "active") ? [task.id] : [];
+  });
+}
+
+/**
+ * The `merge_from` a program part or the first mate's task is filed with: each listed task by key,
  * in the order listed, refused in words when one is unknown, repeated,
  * this task or in another repository. Whether each has saved work is read
  * at the start (`mergeFromSources`), since a listed part may still run.
@@ -721,7 +734,7 @@ export function mergeFromShape(
   selfId?: string,
 ): { merge_from: string[] } | { refused: string } {
   // i18n-exempt: tool text served to the first mate or a program's crewmate, never shown to a person
-  if (refs.length < 2) return { refused: "merge_from names two or more parts." };
+  if (refs.length < 2) return { refused: "merge_from names two or more tasks." };
   const keys: string[] = [];
   for (const ref of refs) {
     const task = tasks.resolve(ref.trim());
@@ -741,16 +754,27 @@ export function mergeFromShape(
  * shape, checked to be a JSON Schema with an object at its root, and the
  * task it branches from, checked to hold a branch or saved work in the
  * same project and stored by key, or to be closed with that work still on
- * its way home (`sourceComingHome`). A refusal is words, nothing filed.
+ * its way home (`sourceComingHome`), or the tasks whose work it combines
+ * (`mergeFromShape`), never both. A refusal is words, nothing filed.
  */
 export function handOffShape(
   tasks: TaskService,
-  ask: Pick<WorkShapeAsk, "result_schema" | "branch_from" | "branch" | "into"> | undefined,
+  ask:
+    | Pick<WorkShapeAsk, "result_schema" | "branch_from" | "merge_from" | "branch" | "into">
+    | undefined,
   repoId: string | null,
   selfId?: string,
-): Pick<WorkShape, "result_schema" | "branch_from" | "branch" | "into"> | { refused: string } {
+):
+  | Pick<WorkShape, "result_schema" | "branch_from" | "merge_from" | "branch" | "into">
+  | { refused: string } {
   const refused = ask?.result_schema ? resultSchemaRefusal(ask.result_schema) : undefined;
   if (refused) return { refused };
+  const mergeRefs = ask?.merge_from?.map((ref) => ref.trim()).filter(Boolean) ?? [];
+  if (mergeRefs.length > 0 && ask?.branch_from?.trim())
+    return { refused: MERGE_FROM_BESIDE_BRANCH_FROM };
+  const merging: { merge_from?: string[] } | { refused: string } =
+    mergeRefs.length > 0 ? mergeFromShape(tasks, mergeRefs, repoId, selfId) : {};
+  if ("refused" in merging) return merging;
   // The first mate's branch name is taken as written or refused in words,
   // never rewritten to fit (docs/architecture.md, "A task's branch").
   const branch = ask?.branch?.trim();
@@ -781,6 +805,7 @@ export function handOffShape(
   return {
     ...(ask?.result_schema ? { result_schema: ask.result_schema } : {}),
     ...(named ? { branch_from: named.key || named.id } : {}),
+    ...merging,
     ...(branch ? { branch } : {}),
     // Checked where the project lives by the tool call (`checkTaskInto`).
     ...(ask?.into?.trim() ? { into: ask.into.trim() } : {}),
