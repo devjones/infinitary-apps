@@ -347,8 +347,6 @@ export type StartHelperOptions = {
     source?: import("../selfSource/resolve").SelfSourceReader;
     homeVersion?: () => string | null;
     homeChanges?: () => readonly string[] | null;
-    /** This computer's own administrator policy, once read (docs/managed-policy.md). */
-    policy?: () => import("@shared/managedPolicy").EffectivePolicy | undefined;
     /** Whether its crewmates' builds and tests stay below the UI: on the home's own Mac (`separateMac`). */
     belowUi: boolean;
     /** Whether it runs from a packaged app: an unpackaged one may name its own Exa Free. */
@@ -555,14 +553,6 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
   // home starts (below), and said to the home as it reaches it and on each
   // change (docs/managed-policy.md, "On every computer").
   const policyOwner = createManagedPolicy({ standIns: { policyDir } });
-  // Read by each conversation's open; the link, and so every open, waits for it.
-  let ownPolicy: Awaited<typeof policyOwner> | undefined;
-  void policyOwner.then(
-    (owner) => {
-      ownPolicy = owner;
-    },
-    () => undefined,
-  );
   let policyReport: ReturnType<typeof reportPolicy> | undefined;
   // This computer's own errors and heartbeat go to its own administrator's
   // managed Claude Code setup once its policy is read, while the home sends
@@ -863,7 +853,6 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
           homeVersion: () => link.state().homeVersion,
           // The changes its home listed, which decide whether a report hands files on.
           homeChanges: () => link.state().homeChanges,
-          policy: () => ownPolicy?.current().effective,
           ...(runNote.endedUnexpectedly ? { lastRunEndedUnexpectedly: true as const } : {}),
           belowUi: !separateMac(dataDir, options.interfaces),
           // Read off an unpackaged app only, as Exa Free's address (`exaFreeUrl`).
