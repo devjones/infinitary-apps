@@ -2052,6 +2052,7 @@
 "knowledgePanelDirectionDates" = "%1$@ · обновлено %2$@";
 "knowledgePanelDirectionEyebrow" = "Указание · редакция %1$@";
 "knowledgePanelDirectionHistoryNote" = "Правки в Знаниях сохраняют формулировку, происхождение и проект каждой редакции.";
+"knowledgePanelDirectionLabel" = "%1$@ · Открыть Знания";
 "knowledgePanelDirectionNote" = "Это указание поступает из Знаний. Инструкции — только ваши слова; никакая запись не даёт разрешений.";
 "knowledgePanelDirectionRetiredRevision" = "Эта редакция отозвала запись без новых слов.";
 "knowledgePanelDirectionRevisionHead" = "Редакция %2$@ · %1$@ · %3$@";
@@ -2171,6 +2172,7 @@
 "knowledgePanelSaidRevisionOpened" = "Редакция %1$@ открыта в инспекторе. Просмотр не меняет записей.";
 "knowledgePanelSaidSelected" = "Выбрано. Просмотр не меняет записей.";
 "knowledgePanelSaidShownOnGraph" = "Показано на графе вместе с окрестностью.";
+"knowledgePanelScopeEverywhere" = "Везде";
 "knowledgePanelSectionEvidence" = "Свидетельства";
 "knowledgePanelSectionHistory" = "История";
 "knowledgePanelSectionOverview" = "Обзор";

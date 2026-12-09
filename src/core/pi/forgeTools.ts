@@ -647,7 +647,7 @@ export function githubWriteToolFor(mode?: AppToolWordsMode) {
       allowance: Type.Optional(
         Type.String({
           description:
-            "Only for a write your task would keep, on your own project or through the github.com sign-in: a yes still standing whose words cover it - a heard project direction's d: id, an Already allowed card, or standing. It then goes once with no card; the app checks only that the yes stands. Never for an unsafe data reader, an integration, or another project outside the github.com sign-in.",
+            "Only for a write your task would keep, on your own project or through the github.com sign-in: a yes still standing whose words cover it - a heard direction's d: id, an Already allowed card, or standing. It then goes once with no card; the app checks only that the yes stands. Never for an unsafe data reader, an integration, or another project outside the github.com sign-in.",
         }),
       ),
       replaces: Type.Optional(

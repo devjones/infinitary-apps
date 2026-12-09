@@ -117,7 +117,7 @@ source:
   "#signed-in-sites":
     "2351c3627608cfc8"
   "#standing-direction":
-    "adca11ae507d09d7"
+    "d15c59cf2426df2f"
   "#subscription":
     "d90a3416b6a35fd7"
   "#t":
@@ -424,6 +424,7 @@ Voir [Le navigateur de l’équipage](/fr/the-crews-browser/#signed-in-sites).
 La façon dont vous voulez que votre travail soit mené désormais, dans vos propres mots, que votre second garde et suit.
 Une consigne pour un projet est lue par votre second et par chaque équipier sur les tâches de ce projet.
 Une consigne **Second uniquement** est lue par votre second seul.
+Une consigne **Partout** est lue par votre second et par chaque équipier dans chaque projet.
 Voir [Connaissances](/fr/knowledge/#give-a-standing-direction).
 
 ### Abonnement {#subscription}

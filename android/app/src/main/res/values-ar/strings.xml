@@ -2678,6 +2678,7 @@
     <string name="knowledgePanelDirectionDates">%1$s · حُدّث %2$s</string>
     <string name="knowledgePanelDirectionEyebrow">توجيه · التعديل %1$s</string>
     <string name="knowledgePanelDirectionHistoryNote">تحتفظ التعديلات التي تُجرى في المعرفة بالصياغة والمصدر والمشروع لكل تعديل.</string>
+    <string name="knowledgePanelDirectionLabel">%1$s · فتح المعرفة</string>
     <string name="knowledgePanelDirectionNote">تقدّم المعرفة هذا التوجيه. كلماتك وحدها هي التعليمات؛ ولا يمنح أي سجل إذنًا.</string>
     <string name="knowledgePanelDirectionRetiredRevision">استبعد هذا التعديل السجل دون كلمات جديدة.</string>
     <string name="knowledgePanelDirectionRevisionHead">التعديل %2$s · %1$s · %3$s</string>
@@ -2861,6 +2862,7 @@
     <string name="knowledgePanelSaidRevisionOpened">فُتح التعديل %1$s في التفاصيل. التصفح لا يغيّر أي سجل.</string>
     <string name="knowledgePanelSaidSelected">تم التحديد. التصفح لا يغيّر أي سجل.</string>
     <string name="knowledgePanelSaidShownOnGraph">عُرض في المخطط مع محيطه.</string>
+    <string name="knowledgePanelScopeEverywhere">في كل مكان</string>
     <string name="knowledgePanelSectionEvidence">الأدلة</string>
     <string name="knowledgePanelSectionHistory">السجل</string>
     <string name="knowledgePanelSectionOverview">نظرة عامة</string>

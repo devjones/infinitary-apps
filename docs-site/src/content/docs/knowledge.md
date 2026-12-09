@@ -10,8 +10,8 @@ It holds three kinds of thing:
 - Personal context: what you tell your first mate about yourself.
 - Saved sources: articles and pages you asked your crew to keep, with what they say.
 
-<img class="picture-dark" src="/pictures/knowledge-dark.webp" alt="The Knowledge card on its Directions tab: three directions in your own words, one for your first mate only and one each for the harbor and website projects, with the Harbor release direction open beside the list, showing its revision, its Instruction mark, the project it applies to and where it came from." width="967" height="544" />
-<img class="picture-light" src="/pictures/knowledge-light.webp" alt="The Knowledge card on its Directions tab: three directions in your own words, one for your first mate only and one each for the harbor and website projects, with the Harbor release direction open beside the list, showing its revision, its Instruction mark, the project it applies to and where it came from." width="967" height="544" />
+<img class="picture-dark" src="/pictures/knowledge-dark.webp" alt="The Knowledge card on its Directions tab: four directions in your own words, one for Everywhere, one for your first mate only and one each for the harbor and website projects, with the Harbor release direction selected." width="1031" height="580" />
+<img class="picture-light" src="/pictures/knowledge-light.webp" alt="The Knowledge card on its Directions tab: four directions in your own words, one for Everywhere, one for your first mate only and one each for the harbor and website projects, with the Harbor release direction selected." width="1031" height="580" />
 
 ## Give a standing direction
 
@@ -22,6 +22,7 @@ It can also keep one from a choice you make on a card, when that choice should h
 
 A direction is for one of these, which says who reads it:
 
+- **Everywhere**: your first mate reads it, and so does every crewmate in every project, including projects you add later.
 - **First mate only**: your first mate reads it, and no crewmate does.
 - One project: your first mate reads it, and so does every crewmate on that project's tasks.
 
@@ -31,7 +32,7 @@ Your first mate has a crewmate write it into the project's own documents, so it 
 ## Who follows a direction
 
 - Your first mate reads every active direction, every time it works.
-- A crewmate reads the directions for its task's project.
+- A crewmate reads the **Everywhere** directions and the directions for its task's project.
 - A **First mate only** direction stays with your first mate, and no crewmate reads it.
 
 A direction in your own words is marked **Instruction**, and your crew follows it as your instruction.
@@ -39,7 +40,7 @@ One kept from anywhere else is marked **Advice**, which your crew weighs.
 No direction allows more than its own words say.
 A direction allows something, such as a step that needs no asking, only while its current wording was heard from you: in your words to your first mate, on a card, or in a task's **Crewmate** tab.
 One your first mate kept or reworded without your words guides your crew, but allows nothing on its own.
-Your first mate can also let a task go on without asking you, as far as a direction you said for its project reaches; once you change or retire that direction, the task asks you again.
+Your first mate can also let a task go on without asking you, as far as a direction you said for its project or for **Everywhere** reaches; once you change or retire that direction, the task asks you again.
 After an update from a version that did not note this, your first mate asks you once, on one card, which of your directions you said, and the ones you tick count as heard.
 
 ## See, change or retire a direction
@@ -47,11 +48,13 @@ After an update from a version that did not note this, your first mate asks you 
 The **Knowledge** panel sits under **Tasks** on the right side of the window, once there is something in Knowledge.
 It lists up to four of your directions, newest first.
 Beside each one it names who the direction is for, such as a project's name or **First mate only**.
+An **Everywhere** direction has no name beside it, since everyone reads it.
 Click a direction to read it, or the link that counts them, such as **All 6 directions**, to see every one.
 
 To change or retire a direction, tell your first mate, such as "stop asking me before merging in website".
 Knowledge has no button that changes a direction itself.
 When your first mate learns that a direction may no longer apply, it can offer to retire it on a card, and you choose.
+When you gave the same direction for several projects, it offers once, on a card, to keep it as one **Everywhere** direction instead.
 
 A retired direction stops guiding your first mate and your crew.
 Its earlier wording stays in its history.
@@ -104,7 +107,7 @@ Press **Open Knowledge** in the header of the **Knowledge** panel, or search for
 Knowledge opens on its own card, with four tabs:
 
 - **Directions**: every direction.
-  **Project** narrows the list to one scope, such as one project or **First mate only**.
+  **Project** narrows the list to one scope, such as **Everywhere**, **First mate only** or one project.
   **All projects** shows them all again.
 - **Graph**: your concepts, drawn in three dimensions.
   A solid arrow is a claim a finding makes from one idea to another, and a dashed line joins two ideas worth reading together.

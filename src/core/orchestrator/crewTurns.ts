@@ -270,7 +270,7 @@ export class CrewTurns {
           !servesDirections(task.heldPending, task.session?.sessionId, snapshot, foldsHeard),
       });
     try {
-      // The one place a crewmate is told its project's directions: the
+      // The one place a crewmate is told its directions: the
       // brief holds none, so a first turn carries them once, and a brief
       // served again to a new conversation carries no stale copy. A later
       // turn carries them only when its conversation does not hold the

@@ -2052,6 +2052,7 @@
 "knowledgePanelDirectionDates" = "%1$@ · cập nhật %2$@";
 "knowledgePanelDirectionEyebrow" = "Chỉ dẫn · phiên bản %1$@";
 "knowledgePanelDirectionHistoryNote" = "Các chỉnh sửa trong Kiến thức lưu lại câu chữ, nguồn gốc và dự án cho từng phiên bản.";
+"knowledgePanelDirectionLabel" = "%1$@ · Mở Kiến thức";
 "knowledgePanelDirectionNote" = "Kiến thức cung cấp chỉ dẫn này. Chỉ lời của bạn mới là mệnh lệnh; không có bản ghi nào tự cấp quyền.";
 "knowledgePanelDirectionRetiredRevision" = "Phiên bản này đã ngừng dùng bản ghi mà không có nội dung mới.";
 "knowledgePanelDirectionRevisionHead" = "Phiên bản %2$@ · %1$@ · %3$@";
@@ -2171,6 +2172,7 @@
 "knowledgePanelSaidRevisionOpened" = "Đã mở phiên bản %1$@ trong khung chi tiết. Việc duyệt xem không thay đổi bản ghi nào.";
 "knowledgePanelSaidSelected" = "Đã chọn. Việc duyệt xem không thay đổi bản ghi nào.";
 "knowledgePanelSaidShownOnGraph" = "Đã hiển thị trên đồ thị cùng vùng lân cận.";
+"knowledgePanelScopeEverywhere" = "Mọi nơi";
 "knowledgePanelSectionEvidence" = "Bằng chứng";
 "knowledgePanelSectionHistory" = "Lịch sử";
 "knowledgePanelSectionOverview" = "Tổng quan";

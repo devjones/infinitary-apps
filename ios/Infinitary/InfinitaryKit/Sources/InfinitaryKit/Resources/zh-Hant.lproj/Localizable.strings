@@ -2052,6 +2052,7 @@
 "knowledgePanelDirectionDates" = "%1$@ · 更新於 %2$@";
 "knowledgePanelDirectionEyebrow" = "指引 · 修訂 %1$@";
 "knowledgePanelDirectionHistoryNote" = "在知識中所做的編輯，會為每個修訂保留措辭、出處和專案。";
+"knowledgePanelDirectionLabel" = "%1$@ · 開啟知識";
 "knowledgePanelDirectionNote" = "這項指引由知識提供。只有你的話才是指示；任何紀錄都不會授予許可。";
 "knowledgePanelDirectionRetiredRevision" = "此修訂停用了這筆紀錄，沒有新的措辭。";
 "knowledgePanelDirectionRevisionHead" = "修訂 %2$@ · %1$@ · %3$@";
@@ -2171,6 +2172,7 @@
 "knowledgePanelSaidRevisionOpened" = "已在檢閱器中開啟修訂 %1$@。瀏覽不會變更任何紀錄。";
 "knowledgePanelSaidSelected" = "已選取。瀏覽不會變更任何紀錄。";
 "knowledgePanelSaidShownOnGraph" = "已在圖譜中與其周邊一起顯示。";
+"knowledgePanelScopeEverywhere" = "所有地方";
 "knowledgePanelSectionEvidence" = "證據";
 "knowledgePanelSectionHistory" = "歷程";
 "knowledgePanelSectionOverview" = "概覽";

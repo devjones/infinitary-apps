@@ -2366,6 +2366,7 @@
     <string name="knowledgePanelDirectionDates">%1$s · updated %2$s</string>
     <string name="knowledgePanelDirectionEyebrow">Direction · revision %1$s</string>
     <string name="knowledgePanelDirectionHistoryNote">Edits made in Knowledge keep the wording, origin and project for each revision.</string>
+    <string name="knowledgePanelDirectionLabel">%1$s · Open Knowledge</string>
     <string name="knowledgePanelDirectionNote">Knowledge supplies this direction. Only your words are instructions; no record grants permission.</string>
     <string name="knowledgePanelDirectionRetiredRevision">This revision retired the record without new words.</string>
     <string name="knowledgePanelDirectionRevisionHead">Revision %2$s · %1$s · %3$s</string>
@@ -2517,6 +2518,7 @@
     <string name="knowledgePanelSaidRevisionOpened">Revision %1$s opened in the inspector. Browsing changes no record.</string>
     <string name="knowledgePanelSaidSelected">Selected. Browsing changes no record.</string>
     <string name="knowledgePanelSaidShownOnGraph">Shown on the graph with its neighborhood.</string>
+    <string name="knowledgePanelScopeEverywhere">Everywhere</string>
     <string name="knowledgePanelSectionEvidence">Evidence</string>
     <string name="knowledgePanelSectionHistory">History</string>
     <string name="knowledgePanelSectionOverview">Overview</string>

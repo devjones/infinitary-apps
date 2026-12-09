@@ -200322,7 +200322,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       /** A new id of the caller's choosing; the app makes one when it is absent. */
       id: directionChangeIdSchema.optional(),
       text: directionChangeTextSchema,
-      /** `captain` for everywhere, read by the first mate alone; or one project's id, read by its crewmates too. */
+      /**
+       * `captain` for First mate only, read by the first mate alone;
+       * `everywhere`, read by every crewmate in every project too; or one
+       * project's id, read by its crewmates too.
+       */
       scope: scopeSchema.optional(),
       reason: directionChangeReasonSchema,
       heard: knowledgeDirectionHeardSchema.optional()
@@ -200331,6 +200335,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       op: literal("revise"),
       id: directionChangeIdSchema,
       text: directionChangeTextSchema,
+      /** A new scope, as add takes it; the id and history stay. Absent keeps the current one. */
+      scope: scopeSchema.optional(),
       expectedRevision: directionChangeRevisionSchema,
       reason: directionChangeReasonSchema,
       heard: knowledgeDirectionHeardSchema.optional()
@@ -217793,7 +217799,7 @@ ${startersHtml()}`;
       level: "soft",
       restsOn: "consent",
       name: "the kept write",
-      way: "the captain clicks the button that sends it, or github_write names as its allowance a yes that still stands and covers it: a project direction heard from the captain by its d: id, a card on the task's Already allowed list, or standing for the captain's standing override"
+      way: "the captain clicks the button that sends it, or github_write names as its allowance a yes that still stands and covers it: a direction the task's crew is served, heard from the captain, by its d: id, a card on the task's Already allowed list, or standing for the captain's standing override"
     },
     "host-rules": {
       level: "fixed",
@@ -218045,7 +218051,7 @@ ${startersHtml()}`;
     }).optional(),
     answer: object({ at: number(), action: string(), label: string() }).optional(),
     outcome: words$1.optional(),
-    /** Source of the approval, once granted: a kept card, standing override, or project direction. */
+    /** Source of the approval, once granted: a kept card, standing override, or a direction the task's crew is served. */
     yes: string().min(1).max(200).optional(),
     /** The named source as of the request, never rebound to later words under the same id. */
     allowanceSnapshot: object({ at: number(), revision: number().int().positive().optional() }).optional()

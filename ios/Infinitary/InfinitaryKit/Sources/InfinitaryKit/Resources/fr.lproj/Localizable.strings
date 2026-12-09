@@ -2052,6 +2052,7 @@
 "knowledgePanelDirectionDates" = "%1$@ · mise à jour %2$@";
 "knowledgePanelDirectionEyebrow" = "Consigne · révision %1$@";
 "knowledgePanelDirectionHistoryNote" = "Les modifications faites dans Connaissances conservent la formulation, l’origine et le projet de chaque révision.";
+"knowledgePanelDirectionLabel" = "%1$@ · Ouvrir Connaissances";
 "knowledgePanelDirectionNote" = "Connaissances fournit cette consigne. Seuls vos mots sont des instructions ; aucun élément enregistré n’accorde d’autorisation.";
 "knowledgePanelDirectionRetiredRevision" = "Cette révision a retiré l’élément sans nouveaux mots.";
 "knowledgePanelDirectionRevisionHead" = "Révision %2$@ · %1$@ · %3$@";
@@ -2171,6 +2172,7 @@
 "knowledgePanelSaidRevisionOpened" = "Révision %1$@ ouverte dans l’inspecteur. Parcourir ne modifie aucun élément.";
 "knowledgePanelSaidSelected" = "Sélectionné. Parcourir ne modifie aucun élément.";
 "knowledgePanelSaidShownOnGraph" = "Affiché sur le graphe avec son voisinage.";
+"knowledgePanelScopeEverywhere" = "Partout";
 "knowledgePanelSectionEvidence" = "Éléments";
 "knowledgePanelSectionHistory" = "Historique";
 "knowledgePanelSectionOverview" = "Aperçu";

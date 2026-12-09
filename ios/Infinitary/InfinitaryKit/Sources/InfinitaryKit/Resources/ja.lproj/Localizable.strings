@@ -2052,6 +2052,7 @@
 "knowledgePanelDirectionDates" = "%1$@ · %2$@ に更新";
 "knowledgePanelDirectionEyebrow" = "方針 · 改訂 %1$@";
 "knowledgePanelDirectionHistoryNote" = "ナレッジで行った編集は、改訂ごとに文言、出どころ、プロジェクトを保持します。";
+"knowledgePanelDirectionLabel" = "%1$@ · ナレッジを開く";
 "knowledgePanelDirectionNote" = "この方針はナレッジから提供されます。指示となるのはあなたの言葉だけで、記録が許可を与えることはありません。";
 "knowledgePanelDirectionRetiredRevision" = "この改訂は、新しい文言なしで記録を廃止しました。";
 "knowledgePanelDirectionRevisionHead" = "改訂 %2$@ · %1$@ · %3$@";
@@ -2171,6 +2172,7 @@
 "knowledgePanelSaidRevisionOpened" = "改訂 %1$@ をインスペクターで開きました。閲覧しても記録は変わりません。";
 "knowledgePanelSaidSelected" = "選択しました。閲覧しても記録は変わりません。";
 "knowledgePanelSaidShownOnGraph" = "周辺とともにグラフに表示しました。";
+"knowledgePanelScopeEverywhere" = "すべての場所";
 "knowledgePanelSectionEvidence" = "根拠";
 "knowledgePanelSectionHistory" = "履歴";
 "knowledgePanelSectionOverview" = "概要";

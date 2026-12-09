@@ -285,6 +285,7 @@ See [The crew's browser](/the-crews-browser/#signed-in-sites).
 How you want your work run from now on, in your own words, which your first mate keeps and follows.
 A direction for one project is read by your first mate and by every crewmate on that project's tasks.
 A **First mate only** direction is read by your first mate alone.
+An **Everywhere** direction is read by your first mate and by every crewmate in every project.
 See [Knowledge](/knowledge/#give-a-standing-direction).
 
 ### Subscription

@@ -2052,6 +2052,7 @@
 "knowledgePanelDirectionDates" = "%1$@ · updated %2$@";
 "knowledgePanelDirectionEyebrow" = "Direction · revision %1$@";
 "knowledgePanelDirectionHistoryNote" = "Edits made in Knowledge keep the wording, origin and project for each revision.";
+"knowledgePanelDirectionLabel" = "%1$@ · Open Knowledge";
 "knowledgePanelDirectionNote" = "Knowledge supplies this direction. Only your words are instructions; no record grants permission.";
 "knowledgePanelDirectionRetiredRevision" = "This revision retired the record without new words.";
 "knowledgePanelDirectionRevisionHead" = "Revision %2$@ · %1$@ · %3$@";
@@ -2171,6 +2172,7 @@
 "knowledgePanelSaidRevisionOpened" = "Revision %1$@ opened in the inspector. Browsing changes no record.";
 "knowledgePanelSaidSelected" = "Selected. Browsing changes no record.";
 "knowledgePanelSaidShownOnGraph" = "Shown on the graph with its neighborhood.";
+"knowledgePanelScopeEverywhere" = "Everywhere";
 "knowledgePanelSectionEvidence" = "Evidence";
 "knowledgePanelSectionHistory" = "History";
 "knowledgePanelSectionOverview" = "Overview";

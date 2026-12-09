@@ -2366,6 +2366,7 @@
     <string name="knowledgePanelDirectionDates">%1$s · aktualisiert %2$s</string>
     <string name="knowledgePanelDirectionEyebrow">Vorgabe · Revision %1$s</string>
     <string name="knowledgePanelDirectionHistoryNote">Änderungen im Wissen bewahren Wortlaut, Herkunft und Projekt jeder Revision.</string>
+    <string name="knowledgePanelDirectionLabel">%1$s · Wissen öffnen</string>
     <string name="knowledgePanelDirectionNote">Das Wissen liefert diese Vorgabe. Nur deine Worte sind Anweisungen; kein Eintrag erteilt eine Erlaubnis.</string>
     <string name="knowledgePanelDirectionRetiredRevision">Diese Revision hat den Eintrag ohne neue Worte zurückgezogen.</string>
     <string name="knowledgePanelDirectionRevisionHead">Revision %2$s · %1$s · %3$s</string>
@@ -2517,6 +2518,7 @@
     <string name="knowledgePanelSaidRevisionOpened">Revision %1$s im Inspektor geöffnet. Das Stöbern ändert keinen Eintrag.</string>
     <string name="knowledgePanelSaidSelected">Ausgewählt. Das Stöbern ändert keinen Eintrag.</string>
     <string name="knowledgePanelSaidShownOnGraph">Im Graph mit seiner Umgebung angezeigt.</string>
+    <string name="knowledgePanelScopeEverywhere">Überall</string>
     <string name="knowledgePanelSectionEvidence">Belege</string>
     <string name="knowledgePanelSectionHistory">Verlauf</string>
     <string name="knowledgePanelSectionOverview">Überblick</string>

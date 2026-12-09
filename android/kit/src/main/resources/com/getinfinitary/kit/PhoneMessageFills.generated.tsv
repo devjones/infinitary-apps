@@ -2129,6 +2129,7 @@ knowledgePanelDirectionCount	count	count
 knowledgePanelDirectionDates	created,updated	
 knowledgePanelDirectionEyebrow	revision	
 knowledgePanelDirectionHistoryNote		
+knowledgePanelDirectionLabel	text	
 knowledgePanelDirectionNote		
 knowledgePanelDirectionRetiredRevision		
 knowledgePanelDirectionRevisionHead	op,revision,when	
@@ -2256,6 +2257,7 @@ knowledgePanelSaidProject
 knowledgePanelSaidRevisionOpened	revision	
 knowledgePanelSaidSelected		
 knowledgePanelSaidShownOnGraph		
+knowledgePanelScopeEverywhere		
 knowledgePanelSectionEvidence		
 knowledgePanelSectionHistory		
 knowledgePanelSectionOverview		

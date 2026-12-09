@@ -307,7 +307,7 @@ export const validationPermissionSchema = z.object({
     .optional(),
   answer: z.object({ at: z.number(), action: z.string(), label: z.string() }).optional(),
   outcome: words.optional(),
-  /** Source of the approval, once granted: a kept card, standing override, or project direction. */
+  /** Source of the approval, once granted: a kept card, standing override, or a direction the task's crew is served. */
   yes: z.string().min(1).max(200).optional(),
   /** The named source as of the request, never rebound to later words under the same id. */
   allowanceSnapshot: z

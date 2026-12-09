@@ -2052,6 +2052,7 @@
 "knowledgePanelDirectionDates" = "%1$@ · حُدّث %2$@";
 "knowledgePanelDirectionEyebrow" = "توجيه · التعديل %1$@";
 "knowledgePanelDirectionHistoryNote" = "تحتفظ التعديلات التي تُجرى في المعرفة بالصياغة والمصدر والمشروع لكل تعديل.";
+"knowledgePanelDirectionLabel" = "%1$@ · فتح المعرفة";
 "knowledgePanelDirectionNote" = "تقدّم المعرفة هذا التوجيه. كلماتك وحدها هي التعليمات؛ ولا يمنح أي سجل إذنًا.";
 "knowledgePanelDirectionRetiredRevision" = "استبعد هذا التعديل السجل دون كلمات جديدة.";
 "knowledgePanelDirectionRevisionHead" = "التعديل %2$@ · %1$@ · %3$@";
@@ -2171,6 +2172,7 @@
 "knowledgePanelSaidRevisionOpened" = "فُتح التعديل %1$@ في التفاصيل. التصفح لا يغيّر أي سجل.";
 "knowledgePanelSaidSelected" = "تم التحديد. التصفح لا يغيّر أي سجل.";
 "knowledgePanelSaidShownOnGraph" = "عُرض في المخطط مع محيطه.";
+"knowledgePanelScopeEverywhere" = "في كل مكان";
 "knowledgePanelSectionEvidence" = "الأدلة";
 "knowledgePanelSectionHistory" = "السجل";
 "knowledgePanelSectionOverview" = "نظرة عامة";

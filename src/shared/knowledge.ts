@@ -327,7 +327,11 @@ export const knowledgeDirectionChangeSchema = z.discriminatedUnion("op", [
     /** A new id of the caller's choosing; the app makes one when it is absent. */
     id: directionChangeIdSchema.optional(),
     text: directionChangeTextSchema,
-    /** `captain` for everywhere, read by the first mate alone; or one project's id, read by its crewmates too. */
+    /**
+     * `captain` for First mate only, read by the first mate alone;
+     * `everywhere`, read by every crewmate in every project too; or one
+     * project's id, read by its crewmates too.
+     */
     scope: scopeSchema.optional(),
     reason: directionChangeReasonSchema,
     heard: knowledgeDirectionHeardSchema.optional(),
@@ -336,6 +340,8 @@ export const knowledgeDirectionChangeSchema = z.discriminatedUnion("op", [
     op: z.literal("revise"),
     id: directionChangeIdSchema,
     text: directionChangeTextSchema,
+    /** A new scope, as add takes it; the id and history stay. Absent keeps the current one. */
+    scope: scopeSchema.optional(),
     expectedRevision: directionChangeRevisionSchema,
     reason: directionChangeReasonSchema,
     heard: knowledgeDirectionHeardSchema.optional(),

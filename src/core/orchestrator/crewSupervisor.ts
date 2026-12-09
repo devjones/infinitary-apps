@@ -1353,7 +1353,7 @@ export class CrewSupervisor {
     if (task?.session) {
       // The conversation there may have started over, or folded while that
       // computer could not say so, under the session held here: its next
-      // turn is told the project's directions again (`crewDirections.ts`).
+      // turn is told its directions again (`crewDirections.ts`).
       task.directions = undefined;
       task.heldAssignment = undefined;
       task.heldPending = undefined;

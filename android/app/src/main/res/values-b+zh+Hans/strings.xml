@@ -2288,6 +2288,7 @@
     <string name="knowledgePanelDirectionDates">%1$s · 更新于 %2$s</string>
     <string name="knowledgePanelDirectionEyebrow">指引 · 修订 %1$s</string>
     <string name="knowledgePanelDirectionHistoryNote">在知识中所做的编辑，会为每个修订保留措辞、出处和项目。</string>
+    <string name="knowledgePanelDirectionLabel">%1$s · 打开知识</string>
     <string name="knowledgePanelDirectionNote">这条指引由知识提供。只有你的话才是指示；任何记录都不会授予许可。</string>
     <string name="knowledgePanelDirectionRetiredRevision">此修订停用了这条记录，没有新的措辞。</string>
     <string name="knowledgePanelDirectionRevisionHead">修订 %2$s · %1$s · %3$s</string>
@@ -2431,6 +2432,7 @@
     <string name="knowledgePanelSaidRevisionOpened">已在检查器中打开修订 %1$s。浏览不会改变任何记录。</string>
     <string name="knowledgePanelSaidSelected">已选择。浏览不会改变任何记录。</string>
     <string name="knowledgePanelSaidShownOnGraph">已在图谱中与其周边一起显示。</string>
+    <string name="knowledgePanelScopeEverywhere">所有地方</string>
     <string name="knowledgePanelSectionEvidence">证据</string>
     <string name="knowledgePanelSectionHistory">历史</string>
     <string name="knowledgePanelSectionOverview">概览</string>

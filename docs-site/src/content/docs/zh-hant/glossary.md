@@ -117,7 +117,7 @@ source:
   "#signed-in-sites":
     "2351c3627608cfc8"
   "#standing-direction":
-    "adca11ae507d09d7"
+    "d15c59cf2426df2f"
   "#subscription":
     "d90a3416b6a35fd7"
   "#t":
@@ -424,6 +424,7 @@ Infinitary 不會再顯示它的值，大副和船員也都拿不到它。
 用你自己的話說明從現在起你希望工作怎麼進行，由大副保留並遵循。
 適用於某一個專案的指引，由大副和這個專案任務上的每位船員讀。
 **僅限大副** 的指引只由大副讀。
+**所有地方** 的指引由大副和每個專案的每位船員讀。
 請看 [知識](/zh-hant/knowledge/#give-a-standing-direction)。
 
 ### 訂閱方案（Subscription） {#subscription}

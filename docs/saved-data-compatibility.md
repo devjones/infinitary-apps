@@ -196,6 +196,8 @@ An earlier build refuses a schema 5 collection as it refuses any newer one, so i
 Main database schema 81 refuses earlier notes-writing builds.
 Before agents start, the service carries active preferences with their identifiers, wording, scope, origin and dates, then removes the old tables.
 A quit after the destination commit but before source removal retries only identical rows; a conflict stops startup.
+A direction for everywhere keeps the scope `everywhere` in the same `scope` column, with no schema change.
+An earlier build lists none of them in Knowledge and gives none to a crewmate, since it knows no such scope, while its first mate still reads them with the rest; it keeps every one unchanged, and a later build reads them again as they were.
 All builds purge Knowledge after writers stop; no retired notes source can restore its contents.
 
 ## Activation boundary
@@ -767,7 +769,7 @@ An older build ignores `readerHolds` and serves no `web_read`.
 
 ## An override citing a direction
 
-A task's standing override (`HoldOverride`, `docs/delivery-rigor.md`, "The override") may carry `direction`, the id and revision of the heard project direction its words are; it rides the existing JSON and adds no migration.
+A task's standing override (`HoldOverride`, `docs/delivery-rigor.md`, "The override") may carry `direction`, the id and revision of the heard direction its words are; it rides the existing JSON and adds no migration.
 An older build ignores `direction` and reads such an override as one the captain's words gave, so it never ends it when the direction is revised or retired; downgrading while one stands is unsupported.
 The next start of a build that knows the field ends it if the direction changed meanwhile.
 Its Activity lines name the holds it passes as a list fill (`docs/i18n.md`, "Saved facts"), which an older build or phone cannot word, so it shows those lines in their saved English.

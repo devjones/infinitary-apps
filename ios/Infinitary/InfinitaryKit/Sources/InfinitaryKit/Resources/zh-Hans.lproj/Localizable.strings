@@ -2052,6 +2052,7 @@
 "knowledgePanelDirectionDates" = "%1$@ · 更新于 %2$@";
 "knowledgePanelDirectionEyebrow" = "指引 · 修订 %1$@";
 "knowledgePanelDirectionHistoryNote" = "在知识中所做的编辑，会为每个修订保留措辞、出处和项目。";
+"knowledgePanelDirectionLabel" = "%1$@ · 打开知识";
 "knowledgePanelDirectionNote" = "这条指引由知识提供。只有你的话才是指示；任何记录都不会授予许可。";
 "knowledgePanelDirectionRetiredRevision" = "此修订停用了这条记录，没有新的措辞。";
 "knowledgePanelDirectionRevisionHead" = "修订 %2$@ · %1$@ · %3$@";
@@ -2171,6 +2172,7 @@
 "knowledgePanelSaidRevisionOpened" = "已在检查器中打开修订 %1$@。浏览不会改变任何记录。";
 "knowledgePanelSaidSelected" = "已选择。浏览不会改变任何记录。";
 "knowledgePanelSaidShownOnGraph" = "已在图谱中与其周边一起显示。";
+"knowledgePanelScopeEverywhere" = "所有地方";
 "knowledgePanelSectionEvidence" = "证据";
 "knowledgePanelSectionHistory" = "历史";
 "knowledgePanelSectionOverview" = "概览";

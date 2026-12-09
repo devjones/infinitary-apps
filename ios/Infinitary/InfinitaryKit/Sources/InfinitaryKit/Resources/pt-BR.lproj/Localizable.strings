@@ -2052,6 +2052,7 @@
 "knowledgePanelDirectionDates" = "%1$@ · atualizada %2$@";
 "knowledgePanelDirectionEyebrow" = "Diretriz · versão %1$@";
 "knowledgePanelDirectionHistoryNote" = "Edições feitas no Conhecimento guardam o texto, a origem e o projeto de cada versão.";
+"knowledgePanelDirectionLabel" = "%1$@ · Abrir Conhecimento";
 "knowledgePanelDirectionNote" = "O Conhecimento fornece esta diretriz. Só as suas palavras são instruções; nenhum registro concede permissão.";
 "knowledgePanelDirectionRetiredRevision" = "Esta versão desativou o registro sem palavras novas.";
 "knowledgePanelDirectionRevisionHead" = "Versão %2$@ · %1$@ · %3$@";
@@ -2171,6 +2172,7 @@
 "knowledgePanelSaidRevisionOpened" = "Versão %1$@ aberta no inspetor. Navegar não muda nenhum registro.";
 "knowledgePanelSaidSelected" = "Selecionado. Navegar não muda nenhum registro.";
 "knowledgePanelSaidShownOnGraph" = "Mostrado no grafo com a vizinhança.";
+"knowledgePanelScopeEverywhere" = "Em todo lugar";
 "knowledgePanelSectionEvidence" = "Evidências";
 "knowledgePanelSectionHistory" = "Histórico";
 "knowledgePanelSectionOverview" = "Visão geral";

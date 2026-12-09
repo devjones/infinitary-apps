@@ -2522,6 +2522,7 @@
     <string name="knowledgePanelDirectionDates">%1$s · обновлено %2$s</string>
     <string name="knowledgePanelDirectionEyebrow">Указание · редакция %1$s</string>
     <string name="knowledgePanelDirectionHistoryNote">Правки в Знаниях сохраняют формулировку, происхождение и проект каждой редакции.</string>
+    <string name="knowledgePanelDirectionLabel">%1$s · Открыть Знания</string>
     <string name="knowledgePanelDirectionNote">Это указание поступает из Знаний. Инструкции — только ваши слова; никакая запись не даёт разрешений.</string>
     <string name="knowledgePanelDirectionRetiredRevision">Эта редакция отозвала запись без новых слов.</string>
     <string name="knowledgePanelDirectionRevisionHead">Редакция %2$s · %1$s · %3$s</string>
@@ -2689,6 +2690,7 @@
     <string name="knowledgePanelSaidRevisionOpened">Редакция %1$s открыта в инспекторе. Просмотр не меняет записей.</string>
     <string name="knowledgePanelSaidSelected">Выбрано. Просмотр не меняет записей.</string>
     <string name="knowledgePanelSaidShownOnGraph">Показано на графе вместе с окрестностью.</string>
+    <string name="knowledgePanelScopeEverywhere">Везде</string>
     <string name="knowledgePanelSectionEvidence">Свидетельства</string>
     <string name="knowledgePanelSectionHistory">История</string>
     <string name="knowledgePanelSectionOverview">Обзор</string>

@@ -2444,6 +2444,7 @@
     <string name="knowledgePanelDirectionDates">%1$s · mise à jour %2$s</string>
     <string name="knowledgePanelDirectionEyebrow">Consigne · révision %1$s</string>
     <string name="knowledgePanelDirectionHistoryNote">Les modifications faites dans Connaissances conservent la formulation, l’origine et le projet de chaque révision.</string>
+    <string name="knowledgePanelDirectionLabel">%1$s · Ouvrir Connaissances</string>
     <string name="knowledgePanelDirectionNote">Connaissances fournit cette consigne. Seuls vos mots sont des instructions ; aucun élément enregistré n’accorde d’autorisation.</string>
     <string name="knowledgePanelDirectionRetiredRevision">Cette révision a retiré l’élément sans nouveaux mots.</string>
     <string name="knowledgePanelDirectionRevisionHead">Révision %2$s · %1$s · %3$s</string>
@@ -2603,6 +2604,7 @@
     <string name="knowledgePanelSaidRevisionOpened">Révision %1$s ouverte dans l’inspecteur. Parcourir ne modifie aucun élément.</string>
     <string name="knowledgePanelSaidSelected">Sélectionné. Parcourir ne modifie aucun élément.</string>
     <string name="knowledgePanelSaidShownOnGraph">Affiché sur le graphe avec son voisinage.</string>
+    <string name="knowledgePanelScopeEverywhere">Partout</string>
     <string name="knowledgePanelSectionEvidence">Éléments</string>
     <string name="knowledgePanelSectionHistory">Historique</string>
     <string name="knowledgePanelSectionOverview">Aperçu</string>

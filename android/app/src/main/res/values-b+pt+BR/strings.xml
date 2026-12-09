@@ -2444,6 +2444,7 @@
     <string name="knowledgePanelDirectionDates">%1$s · atualizada %2$s</string>
     <string name="knowledgePanelDirectionEyebrow">Diretriz · versão %1$s</string>
     <string name="knowledgePanelDirectionHistoryNote">Edições feitas no Conhecimento guardam o texto, a origem e o projeto de cada versão.</string>
+    <string name="knowledgePanelDirectionLabel">%1$s · Abrir Conhecimento</string>
     <string name="knowledgePanelDirectionNote">O Conhecimento fornece esta diretriz. Só as suas palavras são instruções; nenhum registro concede permissão.</string>
     <string name="knowledgePanelDirectionRetiredRevision">Esta versão desativou o registro sem palavras novas.</string>
     <string name="knowledgePanelDirectionRevisionHead">Versão %2$s · %1$s · %3$s</string>
@@ -2603,6 +2604,7 @@
     <string name="knowledgePanelSaidRevisionOpened">Versão %1$s aberta no inspetor. Navegar não muda nenhum registro.</string>
     <string name="knowledgePanelSaidSelected">Selecionado. Navegar não muda nenhum registro.</string>
     <string name="knowledgePanelSaidShownOnGraph">Mostrado no grafo com a vizinhança.</string>
+    <string name="knowledgePanelScopeEverywhere">Em todo lugar</string>
     <string name="knowledgePanelSectionEvidence">Evidências</string>
     <string name="knowledgePanelSectionHistory">Histórico</string>
     <string name="knowledgePanelSectionOverview">Visão geral</string>

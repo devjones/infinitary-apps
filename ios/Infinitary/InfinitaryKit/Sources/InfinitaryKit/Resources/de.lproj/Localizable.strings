@@ -2052,6 +2052,7 @@
 "knowledgePanelDirectionDates" = "%1$@ · aktualisiert %2$@";
 "knowledgePanelDirectionEyebrow" = "Vorgabe · Revision %1$@";
 "knowledgePanelDirectionHistoryNote" = "Änderungen im Wissen bewahren Wortlaut, Herkunft und Projekt jeder Revision.";
+"knowledgePanelDirectionLabel" = "%1$@ · Wissen öffnen";
 "knowledgePanelDirectionNote" = "Das Wissen liefert diese Vorgabe. Nur deine Worte sind Anweisungen; kein Eintrag erteilt eine Erlaubnis.";
 "knowledgePanelDirectionRetiredRevision" = "Diese Revision hat den Eintrag ohne neue Worte zurückgezogen.";
 "knowledgePanelDirectionRevisionHead" = "Revision %2$@ · %1$@ · %3$@";
@@ -2171,6 +2172,7 @@
 "knowledgePanelSaidRevisionOpened" = "Revision %1$@ im Inspektor geöffnet. Das Stöbern ändert keinen Eintrag.";
 "knowledgePanelSaidSelected" = "Ausgewählt. Das Stöbern ändert keinen Eintrag.";
 "knowledgePanelSaidShownOnGraph" = "Im Graph mit seiner Umgebung angezeigt.";
+"knowledgePanelScopeEverywhere" = "Überall";
 "knowledgePanelSectionEvidence" = "Belege";
 "knowledgePanelSectionHistory" = "Verlauf";
 "knowledgePanelSectionOverview" = "Überblick";

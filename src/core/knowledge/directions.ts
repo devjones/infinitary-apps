@@ -14,6 +14,7 @@ import type { DirectionMark, DirectionRow } from "../storage/knowledgeStore";
 import {
   canonical,
   clean,
+  EVERYWHERE_SCOPE,
   type KnowledgeActor,
   MAX,
   PRIVATE_SCOPE,
@@ -40,6 +41,16 @@ import type { KnowledgeHandle } from "./knowledgeService";
  * (`directionScopeName`, `src/panels/knowledge/words.ts`).
  */
 export const CAPTAIN_SCOPE_NAME = "First mate only";
+
+/**
+ * The everywhere scope's name where directions are listed (#395): the first
+ * mate and every crewmate read it, in every project or none, a project added later
+ * included (`StandingDirections.visible`). The Knowledge panel says the same
+ * in the window's language (`directionScopeName`,
+ * `src/panels/knowledge/words.ts`).
+ */
+// i18n-exempt: served to the first mate and crew, which stays English; the window names it from the catalog
+export const EVERYWHERE_SCOPE_NAME = "Everywhere";
 
 /**
  * The fewest characters of a bare direction id that may name it, as agents
@@ -140,9 +151,9 @@ export class StandingDirections {
   }
 
   /**
-   * The directions that apply to one project's work, everywhere ones
+   * The directions that apply to one project's work, First mate only ones
    * included: what the computer question reads (`computerChoice.ts`). The
-   * everywhere ones otherwise reach only the first mate.
+   * First mate only ones otherwise reach only the first mate.
    */
   applying(repoId: string): KnowledgeDirectionRow[] {
     const crew: KnowledgeActor = { kind: "crewmate", taskId: "", repoId };
@@ -272,9 +283,22 @@ export class StandingDirections {
     )
       refuse(`d:${id} is at revision ${previous.revision} now; read it again before changing it.`);
     const scope =
-      change.op === "add"
-        ? this.scope(change.scope ?? PRIVATE_SCOPE)
-        : (previous?.scope ?? PRIVATE_SCOPE);
+      change.op === "retire" || (change.op === "revise" && change.scope === undefined)
+        ? (previous?.scope ?? PRIVATE_SCOPE)
+        : this.scope(change.scope ?? PRIVATE_SCOPE);
+    // The first mate widens a direction to every crewmate only on the
+    // captain's own words or click (#395's approved plan), while an add's
+    // scope stays its own judgment: the change must carry where they were heard.
+    if (
+      change.op === "revise" &&
+      scope === EVERYWHERE_SCOPE &&
+      previous?.scope !== EVERYWHERE_SCOPE &&
+      !change.heard
+    )
+      // i18n-exempt: a refusal served to the first mate, which stays English
+      refuse(
+        `d:${id} widens to everywhere only on the captain's own words or click: cite where they were heard with from. Nothing was saved.`,
+      );
     const text =
       change.op === "retire"
         ? (previous?.text ?? "")
@@ -307,10 +331,11 @@ export class StandingDirections {
   }
 
   private visible(actor: KnowledgeActor, row: DirectionRow): boolean {
-    // Global directions stay private to Firstmate. Crew receive their
-    // project's directions - those saved for any repository in it (INF-4220)
-    // - including when a brief is carried to another computer.
-    if (actor.kind === "firstmate") return true;
+    // First mate only directions stay private to Firstmate. Crew receive
+    // every everywhere direction and their project's - those saved for any
+    // repository in it (INF-4220) - including when a brief is carried to
+    // another computer.
+    if (actor.kind === "firstmate" || row.scope === EVERYWHERE_SCOPE) return true;
     const projects = this.handle.deps.projects;
     if (row.scope === PRIVATE_SCOPE || !projects.get(row.scope) || !projects.get(actor.repoId))
       return false;
@@ -319,9 +344,13 @@ export class StandingDirections {
     );
   }
 
-  /** The captain's scope, or a project still registered; a removed one's directions stay out. */
+  /** A reserved scope, or a project still registered; a removed one's directions stay out. */
   private known(scope: string): boolean {
-    return scope === PRIVATE_SCOPE || Boolean(this.handle.deps.projects.get(scope));
+    return (
+      scope === PRIVATE_SCOPE ||
+      scope === EVERYWHERE_SCOPE ||
+      Boolean(this.handle.deps.projects.get(scope))
+    );
   }
 
   private scope(scope: string): string {
@@ -373,7 +402,9 @@ export class StandingDirections {
       scopeName:
         row.scope === PRIVATE_SCOPE
           ? CAPTAIN_SCOPE_NAME
-          : (this.handle.deps.projects.get(row.scope)?.name ?? row.scope),
+          : row.scope === EVERYWHERE_SCOPE
+            ? EVERYWHERE_SCOPE_NAME
+            : (this.handle.deps.projects.get(row.scope)?.name ?? row.scope),
       origin: row.origin,
       authority: row.origin === "captain-turn" ? "instruction" : "advice",
       revision: row.revision,

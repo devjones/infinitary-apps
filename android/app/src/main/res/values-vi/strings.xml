@@ -2288,6 +2288,7 @@
     <string name="knowledgePanelDirectionDates">%1$s · cập nhật %2$s</string>
     <string name="knowledgePanelDirectionEyebrow">Chỉ dẫn · phiên bản %1$s</string>
     <string name="knowledgePanelDirectionHistoryNote">Các chỉnh sửa trong Kiến thức lưu lại câu chữ, nguồn gốc và dự án cho từng phiên bản.</string>
+    <string name="knowledgePanelDirectionLabel">%1$s · Mở Kiến thức</string>
     <string name="knowledgePanelDirectionNote">Kiến thức cung cấp chỉ dẫn này. Chỉ lời của bạn mới là mệnh lệnh; không có bản ghi nào tự cấp quyền.</string>
     <string name="knowledgePanelDirectionRetiredRevision">Phiên bản này đã ngừng dùng bản ghi mà không có nội dung mới.</string>
     <string name="knowledgePanelDirectionRevisionHead">Phiên bản %2$s · %1$s · %3$s</string>
@@ -2431,6 +2432,7 @@
     <string name="knowledgePanelSaidRevisionOpened">Đã mở phiên bản %1$s trong khung chi tiết. Việc duyệt xem không thay đổi bản ghi nào.</string>
     <string name="knowledgePanelSaidSelected">Đã chọn. Việc duyệt xem không thay đổi bản ghi nào.</string>
     <string name="knowledgePanelSaidShownOnGraph">Đã hiển thị trên đồ thị cùng vùng lân cận.</string>
+    <string name="knowledgePanelScopeEverywhere">Mọi nơi</string>
     <string name="knowledgePanelSectionEvidence">Bằng chứng</string>
     <string name="knowledgePanelSectionHistory">Lịch sử</string>
     <string name="knowledgePanelSectionOverview">Tổng quan</string>
