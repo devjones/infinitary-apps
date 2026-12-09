@@ -39,7 +39,9 @@ import { premiumRetryPossible } from "./holds";
 import type { AccountServeability } from "./idleLadder";
 import { blockedText, gateText } from "./intake";
 import type { PersonalBriefFacts } from "./intentBrief";
+import { keptMergeRestsNow } from "./mergeAuthorization";
 import { candidateFrameBytes, overFrame, type Remark } from "./promptContext";
+import { type LaneRest, longChecksWake, quietRow, restingNotedLine } from "./restingBuilder";
 import { reviewCoversHead, reviewPassesUnpushed } from "./reviewCarry";
 import {
   type GuidanceUnfit,
@@ -170,6 +172,8 @@ export class CrewFacts {
   constructor(private readonly core: CrewCore) {}
 
   deliverableRows(taskId: string, now: number, through = Number.POSITIVE_INFINITY): InboxRow[] {
+    // Beside the backlog's hold: a resting builder's notices go to its timeline, never to a turn.
+    this.keepRestingQuiet(taskId);
     // A row past the newest a send let through (`admit`) is not due to this delivery. A change its
     // crew stopped hears no review handoff until a recorded start, whatever a send let through (#357).
     const stopped = this.crewStopped(taskId);
@@ -415,6 +419,61 @@ export class CrewFacts {
       }
       return { blocked: true };
     }
+  }
+
+  /**
+   * Where the task's lane stands for the resting gate (INF-10951; `quietRow`):
+   * whether its kept merge rests at its current version, and whether a
+   * conversation is open or crossing to another computer. Undefined for a task
+   * that is not open work.
+   */
+  laneRest(taskId: string): { record: TaskRecord; rest: LaneRest } | undefined {
+    const record = this.core.options.tasks.get(taskId);
+    if (!record || record.kind !== "work" || TaskService.isClosed(record)) return undefined;
+    const open = this.core.tasks.has(taskId) || this.core.moves.isMoving(taskId);
+    // A conversation open takes every row as before, so the rest is read only when none is.
+    return {
+      record,
+      rest: { open, rests: !open && keptMergeRestsNow(record, this.core.options.tasks.graph) },
+    };
+  }
+
+  /**
+   * While the task's builder rests with no conversation open, each due row
+   * whose kind asks nothing of it (`quietRow`) gets one line on the task's
+   * timeline and leaves the lane, so no turn starts for it; every other row
+   * stays for its delivery.
+   */
+  keepRestingQuiet(taskId: string): void {
+    const lane = this.laneRest(taskId);
+    if (!lane?.rest.rests) return;
+    const inbox = this.core.options.inbox;
+    const quiet = inbox
+      .allFor(taskId)
+      .filter(
+        (row) =>
+          row.deliveredAt === null &&
+          row.escalatedAt === null &&
+          quietRow(row, lane.record, lane.rest),
+      );
+    if (quiet.length === 0) return;
+    // Each line is written before its row leaves, so a stop between them repeats a line, never loses one.
+    for (const row of quiet) {
+      const line = restingNotedLine(row);
+      this.core.options.tasks.note(taskId, line.text, {
+        news: false,
+        data: { said: line.said, restingKept: row.facts?.kind },
+      });
+      const long = longChecksWake(lane.record, row.facts);
+      if (long) this.core.hooks().notifyOp(long, "agent", taskId);
+    }
+    inbox.ack(quiet.map((row) => row.id));
+  }
+
+  /** Whether lane row `id` went to the timeline instead of a turn (`keepRestingQuiet`). */
+  keptToTimeline(taskId: string, id: number): boolean {
+    this.keepRestingQuiet(taskId);
+    return this.core.options.inbox.get(id) === undefined;
   }
 
   /**

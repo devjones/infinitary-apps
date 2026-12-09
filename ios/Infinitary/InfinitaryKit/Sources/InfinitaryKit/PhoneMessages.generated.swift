@@ -2130,6 +2130,18 @@ public enum PhoneMessages {
     public static func `keptQueueOwn`() -> String { PhoneWords.format("keptQueueOwn", []) }
     public static func `keptRefused`(`place`: String) -> String { PhoneWords.format("keptRefused", [`place`]) }
     public static func `keptRepair`() -> String { PhoneWords.format("keptRepair", []) }
+    public static func `keptRestingEnded`() -> String { PhoneWords.format("keptRestingEnded", []) }
+    public static func `keptRestingNewsBaseEnded`() -> String { PhoneWords.format("keptRestingNewsBaseEnded", []) }
+    public static func `keptRestingNewsChecks`() -> String { PhoneWords.format("keptRestingNewsChecks", []) }
+    public static func `keptRestingNewsDependencyClosed`(`task`: String) -> String { PhoneWords.format("keptRestingNewsDependencyClosed", [`task`]) }
+    public static func `keptRestingNewsJobBound`() -> String { PhoneWords.format("keptRestingNewsJobBound", []) }
+    public static func `keptRestingNewsJobEnded`() -> String { PhoneWords.format("keptRestingNewsJobEnded", []) }
+    public static func `keptRestingNewsMergeLine`() -> String { PhoneWords.format("keptRestingNewsMergeLine", []) }
+    public static func `keptRestingNewsMergeRefused`() -> String { PhoneWords.format("keptRestingNewsMergeRefused", []) }
+    public static func `keptRestingNewsRebuildCancelled`() -> String { PhoneWords.format("keptRestingNewsRebuildCancelled", []) }
+    public static func `keptRestingNewsRunPassed`(`run`: String) -> String { PhoneWords.format("keptRestingNewsRunPassed", [`run`]) }
+    public static func `keptRestingNewsTrialNotStarted`() -> String { PhoneWords.format("keptRestingNewsTrialNotStarted", []) }
+    public static func `keptRestingNoted`(`news`: String) -> String { PhoneWords.format("keptRestingNoted", [`news`]) }
     public static func `keptReview`(`who`: String) -> String { PhoneWords.format("keptReview", [`who`]) }
     public static func `keptReviewChanges`(`who`: String) -> String { PhoneWords.format("keptReviewChanges", [`who`]) }
     public static func `keptReviewChangesUnnamed`() -> String { PhoneWords.format("keptReviewChangesUnnamed", []) }
@@ -8915,6 +8927,18 @@ extension PhoneWords {
         "keptQueueOwn": [],
         "keptRefused": ["place"],
         "keptRepair": [],
+        "keptRestingEnded": [],
+        "keptRestingNewsBaseEnded": [],
+        "keptRestingNewsChecks": [],
+        "keptRestingNewsDependencyClosed": ["task"],
+        "keptRestingNewsJobBound": [],
+        "keptRestingNewsJobEnded": [],
+        "keptRestingNewsMergeLine": [],
+        "keptRestingNewsMergeRefused": [],
+        "keptRestingNewsRebuildCancelled": [],
+        "keptRestingNewsRunPassed": ["run"],
+        "keptRestingNewsTrialNotStarted": [],
+        "keptRestingNoted": ["news"],
         "keptReview": ["who"],
         "keptReviewChanges": ["who"],
         "keptReviewChangesUnnamed": [],

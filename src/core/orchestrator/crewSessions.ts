@@ -63,6 +63,7 @@ import { CrewTurn } from "./crewTurn";
 import { crewWebSearch } from "./crewWebSearch";
 import { premiumWaitAt } from "./premiumHold";
 import { reopenedOn } from "./reopenedOn";
+import { restBuilder } from "./restingBuilder";
 import { describeStatus } from "./settleService";
 import { ModelWaitError, NotAcceptedError, OpenedNothingError } from "./taskMoves";
 import { conversationRestartWake } from "./turnWakes";
@@ -1684,6 +1685,11 @@ export class CrewSessions {
     this.core.tasks.delete(taskId);
     await runtime.session?.closed().catch(() => {});
     return true;
+  }
+
+  /** An approved change's builder rests while its approval waits (`restBuilder`, restingBuilder.ts). */
+  restBuilder(taskId: string): Promise<boolean> {
+    return restBuilder(this.core, taskId);
   }
 
   /** The computer's own account a task last ran on there, by its id there. */
