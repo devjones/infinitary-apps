@@ -191,7 +191,10 @@ export async function loadedRunDefinition(
   );
 }
 
-async function linuxMainPid(context: LinuxBackground, service: Service): Promise<number | null> {
+export async function linuxMainPid(
+  context: LinuxBackground,
+  service: Service,
+): Promise<number | null> {
   const main = await context.systemctl([
     "--user",
     "show",

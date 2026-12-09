@@ -32,6 +32,7 @@ import { cleanUp } from "./cleanUp";
 import { homePlace } from "./homePlace";
 import { checkAppTarget, fetchedLauncher, keepApp, selectedAppName } from "./join";
 import { STOPPED_RUN_WAIT_MS, takeFolderWithin } from "./lock";
+import { retainOfflineAppImage } from "./retainedAppImages";
 import { type Launcher, wantedBy } from "./serviceLifecycle";
 import {
   beginWatchedTrial,
@@ -200,6 +201,8 @@ export async function updateFromHome(
       const replacedService =
         replacement && before.service?.label !== replacement.label ? replacement : undefined;
       checkAppTarget(target, before.app);
+      if (nextLogin && background && "systemctl" in background)
+        retainOfflineAppImage(background, before);
       if (
         before.service &&
         background &&

@@ -20,6 +20,7 @@ import {
   workerRecoveryPending,
   writeInstalled,
 } from "./background";
+import { retireRemovedAppImages } from "./retainedAppImages";
 import { HomeRoute, ROUTE_FILE } from "./route";
 import {
   cancelTrialForRemoval,
@@ -311,6 +312,12 @@ async function cleanUpWhileHeld(
       if (!retired) unremoved.push(installed.service.file);
     } else for (const file of serviceFiles(installed.service)) remove(file);
   }
+  if (
+    linux &&
+    finished() &&
+    !(await retireRemovedAppImages(options.background, installed).catch(() => false))
+  )
+    unremoved.push(join(dataDir, "retained-app-images.json"));
   if (installed.app && installed.app !== packageRemoval?.app && finished()) {
     remove(installed.app);
     try {

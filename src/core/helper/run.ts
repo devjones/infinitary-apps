@@ -152,6 +152,7 @@ import { FolderBusyError, folderHolder, lockFolder } from "./lock";
 import { canKeepPackageCopy } from "./packageCopy";
 import { installPackageHere, packageKindHere } from "./packageInstall";
 import { PlacedTasks } from "./placedTasks";
+import { retireAcknowledgedAppImages } from "./retainedAppImages";
 import { homeDialOptions } from "./route";
 import type { HeldSignIns } from "./signIns";
 import { buildSourceHere, type SourceBuilt } from "./sourceBuild";
@@ -1560,6 +1561,17 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
         !stopped
       ) {
         clearTimeout(finishingTrial);
+        const retireImages = () => {
+          if (options.background) {
+            void retireAcknowledgedAppImages(
+              options.background.context,
+              () => !stopped && !updating && !downloading && link.state().contact === "in-reach",
+            ).catch((error) => {
+              // i18n-exempt: diagnostic log for AppImage cleanup deferred to a later run.
+              log(`could not retire prior AppImages: ${String(error)}`);
+            });
+          }
+        };
         try {
           // A package restarted before its unit switched cannot accept the AppImage's trial.
           const identity = !packageKind() && trialIdentity(dataDir);
@@ -1571,14 +1583,16 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
                 if (result === "busy") {
                   finishingTrial = setTimeout(finishTrial, 100);
                   finishingTrial.unref();
-                } else if (result === "done")
+                } else if (result === "done") {
                   log("this copy reached the home, so the previous copy went");
+                  retireImages();
+                }
               } catch (error) {
                 log(`could not end the update's trial: ${String(error)}`);
               }
             };
             finishTrial();
-          }
+          } else retireImages();
         } catch (error) {
           // i18n-exempt: the diagnostic log for an unreadable update trial.
           log(`could not read the update's trial: ${String(error)}`);

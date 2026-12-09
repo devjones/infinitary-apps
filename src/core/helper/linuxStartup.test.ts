@@ -40,6 +40,7 @@ import { updateFromHome } from "./fromHome";
 import * as installedWorker from "./installedWorker";
 import { linuxStartup, systemdRuntime } from "./linuxStartup";
 import { lockFolder } from "./lock";
+import { retireAcknowledgedAppImages, retireRemovedAppImages } from "./retainedAppImages";
 import { type Systemctl, wantedBy } from "./serviceLifecycle";
 import { updateHere } from "./update";
 import { setAside, setAsidePath, trialPathOf, trialWatchOf } from "./updateTrial";
@@ -318,6 +319,95 @@ describe("Linux worker setup and reconnect classification", () => {
           `ExecStart="${current.app}"`,
         );
       }
+    },
+  );
+
+  // docs/helper.md: next-login replacements don't retire images until a verified handoff or removal.
+  it.each(["acknowledgment", "removal"] as const)(
+    "retires only owned images across repeated offline updates after %s",
+    async (end) => {
+      const state = { runtime: "systemd" as const, user: false };
+      const { context } = setup(state);
+      if (!("systemctl" in context)) throw new Error("Expected systemd");
+      const { dataDir } = context;
+      const { key, cert } = createKeyIdentity("Ubuntu worker");
+      const grant: DeviceGrant = {
+        key,
+        cert,
+        at: "192.0.2.20:47623",
+        kind: "work",
+        deviceId: "ubuntu-box",
+        homeKey: createKeyIdentity("Home").pin,
+      };
+      new JoinedHome(dataDir, () => {}).join(grant, 1_000);
+      const appDir = join(dataDir, "app");
+      mkdirSync(appDir);
+      const first = join(appDir, "infinitary.AppImage");
+      const wrapper = (root: string) => `#!/bin/sh\nexec ${root}/infinitary "$@"\n`;
+      writeFileSync(first, wrapper("/opt/infinitary"), { mode: 0o755 });
+      await expect(
+        startInBackground(context, {
+          launcher: { executable: first, args: [] },
+          app: first,
+          env: {},
+        }),
+      ).resolves.toBe("at-login");
+      const fetched = join(scratchDir("inf-linux-repeated-update-"), basename(first));
+      const images: string[] = [];
+      for (const root of ["/opt/infinitary-preview", "/opt/infinitary-next"]) {
+        writeFileSync(fetched, wrapper(root), { mode: 0o755 });
+        await expect(
+          updateFromHome(
+            { dataDir, background: context, backgroundEnv: {}, expected: grant },
+            fetched,
+          ),
+        ).resolves.toEqual({ firstmate: "updated", background: "at-login" });
+        const { app } = readInstalled(dataDir);
+        if (!app) throw new Error("Expected the selected AppImage");
+        images.push(app);
+      }
+      const [second, selected] = images;
+      const installed = readInstalled(dataDir);
+      if (!second || !selected || !installed.service) throw new Error("Expected all installations");
+      expect(readFileSync(first, "utf8")).toBe(wrapper("/opt/infinitary"));
+      expect(readFileSync(second, "utf8")).toBe(wrapper("/opt/infinitary-preview"));
+      const unrelated = join(
+        appDir,
+        "infinitary-next-c58dbe5a-169f-4fb4-8289-806f31000849.AppImage",
+      );
+      writeFileSync(unrelated, wrapper("/opt/unrelated"), { mode: 0o755 });
+      rmSync(second);
+      writeFileSync(second, wrapper("/opt/replaced-by-person"), { mode: 0o755 });
+      if (end === "removal") {
+        await expect(retireRemovedAppImages(context, installed)).resolves.toBe(false);
+        expect(existsSync(first)).toBe(true);
+        await expect(retireLinuxWorker(dataDir, context, installed.service)).resolves.toBe(true);
+        await expect(retireRemovedAppImages(context, installed)).resolves.toBe(true);
+      } else {
+        state.user = true;
+        let mainPid = process.pid + 1;
+        const running = {
+          ...context,
+          workLauncher: { executable: selected, args: [] },
+          systemctl: (args: readonly string[]) =>
+            args.includes("--property=MainPID")
+              ? Promise.resolve({ ok: true, output: String(mainPid) })
+              : context.systemctl(args),
+        };
+        await retireAcknowledgedAppImages(running, () => true);
+        expect(existsSync(first)).toBe(true);
+        mainPid = process.pid;
+        await retireAcknowledgedAppImages(
+          { ...running, workLauncher: { executable: first, args: [] } },
+          () => true,
+        );
+        expect(existsSync(first)).toBe(true);
+        await retireAcknowledgedAppImages(running, () => true);
+      }
+      expect(existsSync(first)).toBe(false);
+      expect(readFileSync(second, "utf8")).toBe(wrapper("/opt/replaced-by-person"));
+      expect(readFileSync(unrelated, "utf8")).toBe(wrapper("/opt/unrelated"));
+      expect(readFileSync(selected, "utf8")).toBe(wrapper("/opt/infinitary-next"));
     },
   );
 
