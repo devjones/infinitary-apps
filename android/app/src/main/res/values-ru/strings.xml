@@ -1546,8 +1546,10 @@
         <item quantity="many">%1$s строк</item>
         <item quantity="other">%1$s строки</item>
     </plurals>
+    <string name="composerPictureTooBig">Это изображение слишком большое, поэтому оно не добавлено. Каждое изображение может занимать до %1$s МБ.</string>
     <string name="composerPicturesBudget">В одном сообщении можно отправить изображения общим объёмом до %1$s МБ.</string>
     <string name="composerReplacesLast">Заменяет ваше последнее сообщение</string>
+    <string name="composerTextTooBig">Этот текст слишком большой, поэтому он не добавлен. Вставленный текст может занимать до %1$s МБ.</string>
     <string name="composerTooLargeForHome">Это сообщение слишком большое, чтобы отправить его на другой компьютер за один раз. Приложите меньше изображений или более короткие файлы либо обновите Infinitary на том компьютере.</string>
     <string name="composerTooLongShorten">Слишком длинное для отправки. Сначала сократите его.</string>
     <string name="composerWordsOnly">Пока Infinitary не обновят, можно отправлять только текст. Удалите изображения и файлы, чтобы отправить это сообщение.</string>

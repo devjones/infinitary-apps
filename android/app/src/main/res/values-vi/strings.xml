@@ -1384,8 +1384,10 @@
     <plurals name="composerLines">
         <item quantity="other">%1$s dòng</item>
     </plurals>
+    <string name="composerPictureTooBig">Ảnh đó quá lớn nên chưa được thêm. Mỗi ảnh tối đa %1$s MB.</string>
     <string name="composerPicturesBudget">Một tin nhắn chứa tối đa tổng cộng %1$s MB ảnh.</string>
     <string name="composerReplacesLast">Thay thế tin nhắn gần nhất của bạn</string>
+    <string name="composerTextTooBig">Văn bản đó quá lớn nên chưa được thêm. Văn bản dán vào tối đa %1$s MB.</string>
     <string name="composerTooLargeForHome">Tin nhắn này quá dài để gửi cùng lúc đến máy tính kia. Hãy gửi ít ảnh hơn hoặc tệp ngắn hơn, hoặc cập nhật Infinitary trên máy tính đó.</string>
     <string name="composerTooLongShorten">Quá dài để gửi. Hãy rút ngắn trước.</string>
     <string name="composerWordsOnly">Chỉ có thể gửi chữ cho đến khi Infinitary được cập nhật. Hãy gỡ ảnh và tệp để gửi tin này.</string>
