@@ -514,6 +514,8 @@ Each row has its name, one current-state line and a chevron, with no icon, and o
 General holds Infinitary and its version, Appearance holds Theme, Text size, Language, Swipe to decide and, on a device that folds, Split at the fold, Integrations holds Google on the computer it controls (below), and Devices holds This phone (This iPad on a tablet), what it can do and the existing Approves secret uses switch while the computer offers it.
 Projects, Intelligence, Runbooks, Usage and Automation are the computer's own pages ("Settings pages in the computer's words", below).
 Back goes one page back, from a page under a section to that section and from a section to the list, Command-[ presses Back, Done closes from any page, and Command-Comma opens the list.
+The sheet keeps its own Command-Comma, since the bar's behind it does not answer while the sheet shows.
+A request that reaches Settings while it shows or slides in, such as a held Command-Comma's repeat, moves the open sheet to the list, the asked page or Your computer in place (`PhoneSettingsRequest`), since a new sheet would slide the open one away first and a tap made during that slide is lost.
 The list starts focused on its first row, Your computer; arrow keys move among the rows and Return or Space opens the focused section, with native keyboard focus on its controls.
 The row a key moves to scrolls into view where the list is longer than the sheet.
 Sections with nothing to show stay off the list, so Integrations shows once the computer answers its connections and the five computer pages show together once the computer has answered them; Your computer, always the first row, keeps the computer's name, reach, address and Leave or Forget.
