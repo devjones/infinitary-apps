@@ -18,8 +18,8 @@ import { phoneTailscaleSchema } from "./tailscale";
 import { updateLetGoSchema, updateWorkSchema } from "./update";
 import { deviceWorkSetupSchema } from "./workSetup";
 
-export { dialAddressSchema, splitDialAddress, typedDialAddress } from "./dialAddress";
 export { deviceJoinedLine } from "./deviceJoined";
+export { dialAddressSchema, splitDialAddress, typedDialAddress } from "./dialAddress";
 
 /**
  * Devices and pairing (docs/devices.md): what a device is, the link that
