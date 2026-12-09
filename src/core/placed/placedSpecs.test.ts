@@ -190,6 +190,41 @@ it("names the task's project on the spec a computer opens, and keeps it when the
   expect(routed.binding).toEqual({ backend: "pi", provider: "zai", project: "proj-acme" });
 });
 
+// The captain's answer on the audit stream's review: a computer that runs
+// work gets each task's key with its open, so its own audit records and
+// errors carry it (docs/audit-stream.md).
+it("names the task's key on the spec a computer opens, and none for a task without one", () => {
+  const held = {
+    binding: { backend: "pi", runtime: {} },
+    model: STARTER,
+    thinking: { level: "medium" },
+    instructions: { base: "Fix the footer." },
+    tools: [{ name: "report" }],
+    shape: { turns: "rolling", record: {} },
+  } as unknown as HeldSpec;
+  const takes: OpenTakes = {
+    takesStops: () => false,
+    takesKeeps: () => undefined,
+    takesIntegrations: () => false,
+    takesFiles: () => false,
+    takesSecrets: () => false,
+    takesSecretUses: () => false,
+    takesSecretAsks: () => false,
+    takesSecretBrings: () => false,
+    listsChange: () => false,
+  };
+  const there = {
+    deviceId: "mac",
+    resume: undefined,
+    speed: false,
+    roster: { browsers: false },
+    takes,
+    project: null,
+  };
+  expect(askedSpec("pi", held, { ...there, taskKey: "ACME-12" }).taskKey).toBe("ACME-12");
+  expect(askedSpec("pi", held, there)).not.toHaveProperty("taskKey");
+});
+
 // INF-9584's approved plan, part 6 (`switch`): a crewmate served commands is
 // opened on a computer that runs work with every tool it binds there named,
 // and the ask for commands that keeps the bridged ones in its shell alone.

@@ -72,6 +72,20 @@ placedWorldHooks({
 });
 
 describe("a task that runs on a computer that runs work", () => {
+  // The captain's answer on the audit stream's review: a computer that runs
+  // work gets each task's key with its open, which its own audit records
+  // and errors carry (docs/audit-stream.md).
+  it("opens the task's conversation there with the task's key", async () => {
+    const at = await world();
+    const home = at.home();
+    model([{ text: "Made the footer blue." }]);
+    await at.start("t-keyed");
+    await expect.poll(() => home.tasks.get("t-keyed")?.outcome).toBe("Made the footer blue.");
+    const key = home.tasks.get("t-keyed")?.key;
+    expect(key).toMatch(/^[A-Z]+-\d+$/);
+    expect(at.openedSpecs.at(-1)?.taskKey).toBe(key);
+  });
+
   it("keeps the captain's reply waiting after a still-working line from that computer, as it does here (INF-1623)", async () => {
     // INF-1595's exchange: the crewmate there said what it was checking,
     // marked as still working, and the mark was lost on the way home, so

@@ -28,7 +28,7 @@ Each event is a log record in Claude Code's event shape: a body naming it (`infi
   The approval is `always` (Always allowed), `place-asks` (a place that asks the captain itself), `place` (a place's Always allow here), `task` (allowed for the rest of the task), `job` (a call an inside job placed), `reader` (an unsafe data reader's rule), `captain-once`, `captain-task` or `captain-always` (the captain's pick on its card), or `none` where nothing let it run: a call held for the captain's card is `asked`, and one refused for a missing reason is `refused`.
   A call refused before any rule, for an unknown connection, a paused one, an action turned off or an input that does not parse, is not on the stream.
 
-Every record carries the task's `infinitary.task.id`, its `infinitary.task.key` where the sending computer keeps the task's record, `infinitary.role`, the harness as `infinitary.harness` (`pi`, `claude` or `antigravity`), the Claude sign-in's email as `user.email` where the setup names one, the computer as `infinitary.computer` (`home` or `work`), `host.name`, and the account the app runs under as `user.name`.
+Every record carries the task's `infinitary.task.id`, its `infinitary.task.key` (the home keeps the task's record, and a computer that runs work has the key from the home's open, `taskKey`), `infinitary.role`, the harness as `infinitary.harness` (`pi`, `claude` or `antigravity`), the Claude sign-in's email as `user.email` where the setup names one, the computer as `infinitary.computer` (`home` or `work`), `host.name`, and the account the app runs under as `user.name`.
 `infinitary.audit.id` is one id per event, the same on every collector it reaches, so a collector can drop a repeat.
 No record carries a prompt, a reply or a task's title.
 
@@ -47,8 +47,8 @@ While the captain waits for a crewmate's running command (`taking`), that comman
 
 ## On a computer that runs work
 
-The computer where an event happens sends it to its own managed setup, as it sends its own errors, and crosses it to the home on `inf:work:browser-event` with the computer's name, its account and the logs address it already sent to.
-The home sends it to its own managed setup with the task's key and harness, which the home keeps, unless that setup's logs address is the one the event was already sent to, so a collector both computers share gets each event once.
+The computer where an event happens sends it to its own managed setup with the task's key the home's open named, as it sends its own errors, and crosses it to the home on `inf:work:browser-event` with the computer's name, its account and the logs address it already sent to.
+The home sends it to its own managed setup with the task's harness, and its key where the event has none, as an older computer's has not, unless that setup's logs address is the one the event was already sent to, so a collector both computers share gets each event once.
 A home that predates the stream does not list `audit-events`, and the computer crosses nothing to it.
 A task's browser hears nothing for the stream, and reads no download back for its hash, while nothing would take the event: on the home, while its setup takes no logs (`auditing`, `auditSender`); on a computer that runs work, while neither its own setup takes logs nor its home lists `audit-events`.
 Integration calls happen at the home, which sends them.

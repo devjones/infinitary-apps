@@ -266,6 +266,13 @@ export const placedSpecSchema = z.object({
   runbookSkills: z.array(runbookSkillFilesSchema).optional(),
   tools: z.array(z.string().min(1).max(64)).max(64),
   /**
+   * The task's key, which that computer's own audit events and errors carry
+   * to its administrator's collector (docs/audit-stream.md); the record of
+   * the task stays the home's. An older home sends none, and an older
+   * computer drops it.
+   */
+  taskKey: z.string().min(1).max(64).optional(),
+  /**
    * The session's own provider search is taken away: Claude's WebSearch, or
    * the Codex `web_search` this computer's Pi factory adds, since the home's
    * Web search list has it off or serves the routed `web_search` among

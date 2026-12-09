@@ -65,7 +65,8 @@ const NAMES = {
 /**
  * One computer's organization signals, as `homeOrgTelemetry` and the work
  * mode make them. The home keeps task t1's record (key ACME-12, served
- * through Claude); a computer that runs work keeps none.
+ * through Claude); a computer that runs work keeps only the key, as the
+ * home's open names it (`SessionHost.taskKeyOf`).
  */
 async function telemetryOn(computer: "home" | "work", settings: string) {
   const { telemetry } = createOrgTelemetry({
@@ -76,7 +77,7 @@ async function telemetryOn(computer: "home" | "work", settings: string) {
     policy: () => ({ sources: [], effective: {} }) as never,
     roleOf: (owner) => (owner === "firstmate" ? "firstmate" : "crewmate"),
     workKindOf: () => null,
-    taskKeyOf: (owner) => (computer === "home" && owner === "t1" ? "ACME-12" : null),
+    taskKeyOf: (owner) => (owner === "t1" ? "ACME-12" : null),
     harnessOf: (owner) => (computer === "home" && owner === "t1" ? "claude" : undefined),
     names: NAMES[computer],
     managedSettings: settings,
@@ -438,7 +439,7 @@ describe("a computer that runs work", () => {
     return { computer, work, homeTelemetry };
   }
 
-  it("sends its own events to its own collector and crosses each to the home's, which adds the task's key", async () => {
+  it("sends its own events with the task's key to its own collector and crosses each to the home's, which adds the harness", async () => {
     const own = await collector();
     const homeCollector = await collector();
     const { computer, work, homeTelemetry } = await computers({
@@ -453,13 +454,13 @@ describe("a computer that runs work", () => {
       name: "infinitary.browser.page",
       "url.domain": "localhost",
       "infinitary.task.id": "t1",
+      "infinitary.task.key": "ACME-12",
       "infinitary.computer": "work",
       "host.name": "build-pc-7",
       "user.name": "runner",
     });
-    // Its own setup keeps a tool's details off, and it keeps no task's record.
+    // Its own setup keeps a tool's details off.
     expect(there).not.toHaveProperty("url.full");
-    expect(there).not.toHaveProperty("infinitary.task.key");
 
     const [crossed] = await audits(homeTelemetry, homeCollector.arrived, 1);
     expect(crossed).toMatchObject({
@@ -474,7 +475,7 @@ describe("a computer that runs work", () => {
     });
   });
 
-  it("sends each event once to a collector both computers share, and nothing to a home that predates the stream", async () => {
+  it("sends each event once, with the task's key, to a collector both computers share, and nothing to a home that predates the stream", async () => {
     const shared = await collector();
     const both = await computers({
       workSettings: managedSettings(shared.url),
@@ -485,7 +486,9 @@ describe("a computer that runs work", () => {
     await audits(both.work, shared.arrived, 1);
     await both.homeTelemetry.flush();
     await both.work.flush();
-    expect(auditsIn(shared.arrived)).toHaveLength(1);
+    expect(auditsIn(shared.arrived)).toEqual([
+      expect.objectContaining({ "infinitary.task.key": "ACME-12", "host.name": "build-pc-7" }),
+    ]);
 
     const own = await collector();
     const older = await collector();
