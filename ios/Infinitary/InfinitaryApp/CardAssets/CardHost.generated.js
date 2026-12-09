@@ -215365,13 +215365,6 @@ ${startersHtml()}`;
     /** True for a run from source: absent for an installed release. */
     source: literal(true).optional()
   });
-  function deviceJoinedOnlySaid(joined) {
-    const { name } = joined;
-    const computer = PLACE_SAID.this;
-    if (joined.can === "work")
-      return joined.reachedOn === "private" ? said("feedComputerJoinedWorkOnlyPrivate", { name, computer }) : joined.reachedOn === "local" ? said("feedComputerJoinedWorkOnlyLocal", { name, computer }) : said("feedComputerJoinedWorkOnly", { name });
-    return joined.reachedOn === "private" ? said("feedComputerJoinedControlOnlyPrivate", { name, computer }) : joined.reachedOn === "local" ? said("feedComputerJoinedControlOnlyLocal", { name, computer }) : said("feedComputerJoinedControlOnly", { name, computer });
-  }
   const hostLabel = "[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?";
   const HOST_NAME = new RegExp(`^(?=.{1,253}$)${hostLabel}(?:\\.${hostLabel})*$`, "i");
   const IPV6 = /^[0-9a-f:.]{2,45}$/i;
@@ -215550,6 +215543,37 @@ ${startersHtml()}`;
     reason: workSetupReasonSchema.optional()
   });
   strictObject({ deviceId: string().min(1).max(64) });
+  function deviceJoinedOnlySaid(joined) {
+    const { name } = joined;
+    const computer = PLACE_SAID.this;
+    if (joined.can === "work")
+      return joined.reachedOn === "private" ? said("feedComputerJoinedWorkOnlyPrivate", { name, computer }) : joined.reachedOn === "local" ? said("feedComputerJoinedWorkOnlyLocal", { name, computer }) : said("feedComputerJoinedWorkOnly", { name });
+    return joined.reachedOn === "private" ? said("feedComputerJoinedControlOnlyPrivate", { name, computer }) : joined.reachedOn === "local" ? said("feedComputerJoinedControlOnlyLocal", { name, computer }) : said("feedComputerJoinedControlOnly", { name, computer });
+  }
+  function foundWords(found) {
+    if (found.git && found.claudeCode) return "It has git and Claude Code, and no sign-ins yet.";
+    if (found.git) return "It has git, and no Claude Code or sign-ins yet.";
+    if (found.claudeCode) return "It has Claude Code, and no git or sign-ins yet.";
+    return "It has no git, Claude Code or sign-ins yet.";
+  }
+  function deviceJoinedLine(joined) {
+    if (joined.can && !joined.again) {
+      const fact = deviceJoinedOnlySaid({ ...joined, can: joined.can });
+      return wordSaid(fact) ?? englishOf(fact);
+    }
+    const way = joined.reachedOn === "private" ? ` It reached ${HERE.this} on your private network.` : joined.reachedOn === "local" ? ` It reached ${HERE.this} on this network.` : "";
+    if (joined.again && joined.kind === "view")
+      return `${deviceLabel(joined)} found ${HERE.this} again. It can control your first mate.${way}`;
+    if (joined.again)
+      return `${deviceLabel(joined)} found ${HERE.this} again. It runs work as before.${way}`;
+    if (joined.kind === "view")
+      return `${joined.name} joined. It can control your first mate. Your first mate's tasks and conversation stay on ${HERE.this}.${way}`;
+    if (joined.kind === "mac" && !joined.found)
+      return `${joined.name} joined. It can control your first mate and run its work. Your first mate's tasks and conversation stay on ${HERE.this}.${way}`;
+    if (joined.onThisMac && joined.user)
+      return `Running as ${userDisplayName(joined.user)} is set up. It runs work only, and has no sign-ins yet.`;
+    return joined.found ? `${joined.name} joined your devices. ${foundWords(joined.found)}${way}` : `${joined.name} joined your devices.${way}`;
+  }
   const ADDED_ADDRESSES_MAX = 2;
   const deviceAddressNetworkSchema = _enum(["local", "private"]);
   const deviceFirewallSchema = strictObject({
@@ -216306,30 +216330,6 @@ ${startersHtml()}`;
   });
   function userDisplayName(user) {
     return `${user.charAt(0).toUpperCase()}${user.slice(1)}`;
-  }
-  function foundWords(found) {
-    if (found.git && found.claudeCode) return "It has git and Claude Code, and no sign-ins yet.";
-    if (found.git) return "It has git, and no Claude Code or sign-ins yet.";
-    if (found.claudeCode) return "It has Claude Code, and no git or sign-ins yet.";
-    return "It has no git, Claude Code or sign-ins yet.";
-  }
-  function deviceJoinedLine(joined) {
-    if (joined.can && !joined.again) {
-      const fact = deviceJoinedOnlySaid({ ...joined, can: joined.can });
-      return wordSaid(fact) ?? englishOf(fact);
-    }
-    const way = joined.reachedOn === "private" ? ` It reached ${HERE.this} on your private network.` : joined.reachedOn === "local" ? ` It reached ${HERE.this} on this network.` : "";
-    if (joined.again && joined.kind === "view")
-      return `${deviceLabel(joined)} found ${HERE.this} again. It can control your first mate.${way}`;
-    if (joined.again)
-      return `${deviceLabel(joined)} found ${HERE.this} again. It runs work as before.${way}`;
-    if (joined.kind === "view")
-      return `${joined.name} joined. It can control your first mate. Your first mate's tasks and conversation stay on ${HERE.this}.${way}`;
-    if (joined.kind === "mac" && !joined.found)
-      return `${joined.name} joined. It can control your first mate and run its work. Your first mate's tasks and conversation stay on ${HERE.this}.${way}`;
-    if (joined.onThisMac && joined.user)
-      return `Running as ${userDisplayName(joined.user)} is set up. It runs work only, and has no sign-ins yet.`;
-    return joined.found ? `${joined.name} joined your devices. ${foundWords(joined.found)}${way}` : `${joined.name} joined your devices.${way}`;
   }
   function deviceLabel(device) {
     if (device.ownName !== void 0) return device.name;
