@@ -158,12 +158,7 @@ struct PhoneView: View {
                         .environment(model.secrets).environment(model.google).environment(model.settings).environment(model.pushes)
                 }
             }
-            .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { note in
-                if phoneKeyboardArrives(note) { keyboardVisible = true }
-            }
-            .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in
-                keyboardVisible = false
-            }
+            .onPhoneKeyboard { up in keyboardVisible = up }
             .onChange(of: model.shown == nil || model.removed) { _, unavailable in
                 if unavailable { settings = nil }
             }

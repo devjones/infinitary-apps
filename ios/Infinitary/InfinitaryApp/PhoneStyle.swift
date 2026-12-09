@@ -76,15 +76,36 @@ enum PhoneLayout {
     }
 }
 
-/// INF-1208's direction A: whether a keyboard-will-show notice brings a keyboard on screen. When an iPhone Duo turns, or
-/// its window moves between its displays, iOS posts one though no keyboard comes: its keyboard frame has no height, or,
-/// once a keyboard has shown in the other pose, it carries that keyboard's frame into the turned window (INF-5183), and
-/// no will-hide follows either. The Done button and the message box's keyboard flag leave such a notice alone: a
-/// keyboard comes with height, and only for something that takes text. A notice with no frame is believed.
+/// INF-1208's direction A: whether a keyboard-will-show or did-show notice brings a keyboard on screen. When an iPhone
+/// Duo turns, or its window moves between its displays, iOS posts one though no keyboard comes: its keyboard frame has no
+/// height, or, once a keyboard has shown in the other pose, it carries that keyboard's frame into the turned window
+/// (INF-5183), and no will-hide follows either. The Done button and the message box's keyboard flag leave such a notice
+/// alone: a keyboard comes with height, and only for something that takes text. A notice with no frame is believed.
 @MainActor func phoneKeyboardArrives(_ note: Notification, takesText: Bool = phoneFocusTakesText()) -> Bool {
     guard takesText else { return false }
     guard let end = (note.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? NSValue)?.cgRectValue else { return true }
     return end.height > 0
+}
+
+extension View {
+    /// The software keyboard coming and going, for the Done button and the message box's keyboard flag, which follow it
+    /// alike: a will-show or did-show notice brings it when `phoneKeyboardArrives`, and a will-hide takes it away.
+    /// INF-10756: the did-show counts as much as the will-show. When a key from an attached hardware keyboard brings the
+    /// hidden keyboard back, iOS 27 can post the will-show with no height and only the did-show after it with the
+    /// keyboard's height (phone run 48124849302), so reading will-shows alone left Done away with the keyboard up.
+    /// A test posts its notices to a center of its own, since UIKit and the app's own windows would take them for a
+    /// real keyboard.
+    func onPhoneKeyboard(center: NotificationCenter = .default,
+                         takesText: @escaping @MainActor () -> Bool = phoneFocusTakesText,
+                         _ change: @escaping @MainActor (Bool) -> Void) -> some View {
+        onReceive(center.publisher(for: UIResponder.keyboardWillShowNotification)) { note in
+            if phoneKeyboardArrives(note, takesText: takesText()) { change(true) }
+        }
+        .onReceive(center.publisher(for: UIResponder.keyboardDidShowNotification)) { note in
+            if phoneKeyboardArrives(note, takesText: takesText()) { change(true) }
+        }
+        .onReceive(center.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in change(false) }
+    }
 }
 
 /// Whether what holds the keyboard's focus in one of the app's windows takes text, as a field or a card's body does;
