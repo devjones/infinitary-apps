@@ -8,7 +8,7 @@ import {
   sign,
 } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { type AddressInfo, connect, createServer, type Socket } from "node:net";
+import type { AddressInfo } from "node:net";
 import { dirname, join } from "node:path";
 import { createServer as createTlsServer } from "node:tls";
 import { expect, type Page, test } from "@playwright/test";
@@ -53,6 +53,7 @@ import { FIRST_CONTACT_TIMEOUT_MS } from "./helperContact";
 import { type HelperRun, startHelper } from "./helperRun";
 import { builtAppDir, type LaunchedApp, launchApp } from "./launch";
 import { heroShot, regionShot } from "./pictures";
+import { readyAddressRoutes } from "./scenarios/readyAddressRoutes";
 import { launchSecrets, type SecretsJourneyGlobal, secretsArea } from "./secretsHarness";
 import { settingsSection } from "./settings";
 import { shownCard } from "./stack";
@@ -452,34 +453,7 @@ test("the Ready list checks another address and the move gives it to devices fir
     },
   });
 
-  const sockets = new Set<Socket>();
-  let forwarding = true;
-  const forward = createServer((client) => {
-    if (!forwarding) {
-      client.destroy();
-      return;
-    }
-    const target = connect({ host: "127.0.0.1", port: miniPort });
-    for (const [socket, peer] of [
-      [client, target],
-      [target, client],
-    ] as const) {
-      sockets.add(socket);
-      socket.on("error", () => peer.destroy());
-      socket.on("close", () => {
-        sockets.delete(socket);
-        peer.destroy();
-      });
-      socket.pipe(peer);
-    }
-  });
-  const stranger = createKeyIdentity("Another computer");
-  const other = createTlsServer({ key: stranger.key, cert: stranger.cert, minVersion: "TLSv1.3" });
-  await new Promise<void>((resolve) => forward.listen(0, "127.0.0.1", resolve));
-  await new Promise<void>((resolve) => other.listen(0, "127.0.0.1", resolve));
-  const given = `127.0.0.1:${(forward.address() as AddressInfo).port}`;
-  const otherAt = `127.0.0.1:${(other.address() as AddressInfo).port}`;
-  const closed = `127.0.0.1:${await claimedPort()}`;
+  const { given, otherAt, closed, setForwarding, close } = await readyAddressRoutes(miniPort);
   try {
     witness.start();
     await expect
@@ -528,7 +502,7 @@ test("the Ready list checks another address and the move gives it to devices fir
     await expect(moveNow).toBeEnabled();
     await regionShot(ready, test.info().outputPath("ready-address-checked.png"));
 
-    forwarding = false;
+    setForwarding(false);
     offerLoopback(false);
     await pressKey(moveNow, "Enter");
     await expect(alert).toHaveText(m.settingsControllingReachNoAnswer({ address: given }), {
@@ -538,7 +512,7 @@ test("the Ready list checks another address and the move gives it to devices fir
     await expect(moveNow).toBeDisabled();
     await regionShot(ready, test.info().outputPath("ready-address-expired.png"));
 
-    forwarding = true;
+    setForwarding(true);
     offerLoopback();
     await pressKey(open, "Enter");
     await field.fill(given);
@@ -565,9 +539,7 @@ test("the Ready list checks another address and the move gives it to devices fir
     expect(added?.map(({ address }) => address)).toEqual([given]);
   } finally {
     witness.close();
-    for (const socket of sockets) socket.destroy();
-    forward.close();
-    other.close();
+    close();
   }
 });
 
