@@ -611,13 +611,13 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
           description: "Captain's words: raise the put-off card now.",
         }),
       ),
-      // The description spells the object's fields and the run below refuses
+      // The delivery guide spells the object's fields and the run below refuses
       // a missing one by name, so the served schema stays open.
       hold: Type.Optional(
         Type.Unsafe<HoldParam | null>({
           anyOf: [{ type: "object", additionalProperties: true }, { type: "null" }],
           description:
-            "Hold started idle work for time, an outside event or an app update no message can speed. Its fields, wake rules and when a wait is a link instead: the delivery guide. null lifts it.",
+            "Hold started idle work for time, an outside event or an app update no message can speed. Fields, wake rules and when a wait is a link instead: the delivery guide. null lifts it.",
         }),
       ),
       take_back_yes: Type.Optional(
