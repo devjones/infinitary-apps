@@ -2584,6 +2584,7 @@ panelChangeRunbook
 panelChangeRunbookCopy		
 panelChangeShowInDock		
 panelChangeShowWhatsNew		
+panelChangeSideBySideViews		
 panelChangeStartAtLogin		
 panelChangeSummaryPoint		
 panelChangeTheme		
@@ -4018,6 +4019,8 @@ settingsAppearanceHeading
 settingsAppearanceKeepMaximized		
 settingsAppearanceKeepMaximizedDescription		
 settingsAppearanceOwnLook	computer,place	
+settingsAppearanceSideBySide		
+settingsAppearanceSideBySideDescription		
 settingsAppearanceSize		
 settingsAppearanceSizeDescription		
 settingsAppearanceSizeDescriptionKey	key	

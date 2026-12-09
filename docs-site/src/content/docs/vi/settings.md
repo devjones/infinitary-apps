@@ -7,7 +7,7 @@ source:
   "#general":
     "dc60d6e31ea377f5"
   "#appearance":
-    "ab2db7813aa64607"
+    "026a5639e1a08b73"
   "#fonts":
     "1aabbfb466bd221d"
   "#language":
@@ -89,6 +89,7 @@ Trên máy tính nơi thuyền phó của bạn sống, chúng nằm dưới **T
 - **Kích thước thẻ mặc định** chọn cách thẻ mở ra: **Thường**, **Rộng**, **Đầy đủ** hoặc **Phóng to hết cỡ**.
   Bạn vẫn có thể đổi kích thước từng thẻ.
 - **Giữ thẻ ở trạng thái phóng to** giữ mọi thẻ ở trạng thái phóng to sau khi bạn phóng to một thẻ, cho đến khi bạn thu nhỏ lại một thẻ.
+- **Hiển thị các chế độ xem cạnh nhau trên cửa sổ rộng** bật sẵn và hiển thị danh sách thẻ, thẻ và cuộc trò chuyện thành các cột trên cửa sổ rộng.
 - **Tên mô hình của thủy thủ đoàn** hiện tên mô hình khi các thủy thủ của bạn chỉ dùng một quỹ đạo.
 - **Nhóm hoạt ảnh thủy thủ đoàn theo dự án** xếp thủy thủ đoàn của mỗi dự án ngồi cùng nhau trong hoạt ảnh thủy thủ đoàn, dù máy tính nào đang chạy họ.
   Mặc định công tắc này tắt, và chỉ hiện khi bạn có từ hai dự án trở lên.

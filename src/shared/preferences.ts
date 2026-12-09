@@ -147,6 +147,13 @@ export const appearanceSchema = z.strictObject({
    */
   cardView: cardViewSchema.optional(),
   /**
+   * Whether a wide window shows the list, the card and the conversation side
+   * by side as columns (docs/renderer.md, "Side-by-side views"). Missing means
+   * on, on a fresh install and an older one. The core keeps it in a row of its
+   * own, written only while off, so an older build never meets it.
+   */
+  sideBySideViews: z.boolean().optional(),
+  /**
    * Whether the ambient music plays in this window (docs/ambient-music.md);
    * missing means off, as on a fresh install. The core keeps it and
    * `ambientVolume` in a row of their own, so an older build never meets them.

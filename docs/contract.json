@@ -86180,6 +86180,9 @@
               "list"
             ]
           },
+          "sideBySideViews": {
+            "type": "boolean"
+          },
           "ambientMusic": {
             "type": "boolean"
           },
@@ -99019,6 +99022,9 @@
                   "list"
                 ]
               },
+              "sideBySideViews": {
+                "type": "boolean"
+              },
               "ambientMusic": {
                 "type": "boolean"
               },
@@ -100995,6 +101001,9 @@
               "stack",
               "list"
             ]
+          },
+          "sideBySideViews": {
+            "type": "boolean"
           },
           "ambientMusic": {
             "type": "boolean"
@@ -103569,6 +103578,9 @@
                   "stack",
                   "list"
                 ]
+              },
+              "sideBySideViews": {
+                "type": "boolean"
               },
               "ambientMusic": {
                 "type": "boolean"
@@ -121970,6 +121982,7 @@
                       "window-size",
                       "crew-model-names",
                       "crew-grouping",
+                      "side-by-side-views",
                       "ambient-music",
                       "ambient-own-style",
                       "ambient-away",
@@ -122656,6 +122669,7 @@
                       "window-size",
                       "crew-model-names",
                       "crew-grouping",
+                      "side-by-side-views",
                       "ambient-music",
                       "ambient-own-style",
                       "ambient-away",
@@ -151452,6 +151466,7 @@
                       "window-size",
                       "crew-model-names",
                       "crew-grouping",
+                      "side-by-side-views",
                       "ambient-music",
                       "ambient-own-style",
                       "ambient-away",
@@ -152138,6 +152153,7 @@
                       "window-size",
                       "crew-model-names",
                       "crew-grouping",
+                      "side-by-side-views",
                       "ambient-music",
                       "ambient-own-style",
                       "ambient-away",
@@ -153211,6 +153227,9 @@
                   "stack",
                   "list"
                 ]
+              },
+              "sideBySideViews": {
+                "type": "boolean"
               },
               "ambientMusic": {
                 "type": "boolean"

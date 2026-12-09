@@ -8,6 +8,8 @@ source:
     "18593b55bd1241fb"
   "#the-list":
     "0e3838dbc6218dd8"
+  "#side-by-side-on-a-wide-window":
+    "087b2128119fb9d0"
   "#notes-and-decisions":
     "bf6b3aee1900440d"
   "#answering-a-decision":
@@ -77,6 +79,16 @@ Unter dem Mauszeiger bietet eine Zeile **Beiseitelegen** an, und eine Notiz zus�
 Das Minus oben rechts in der Titelleiste der Liste legt alle Karten auf einmal beiseite, wie ⌥⇧⌘M (Ctrl+Alt+Shift+M unter Linux und Windows), und macht die Fenstermitte frei.
 Karten, die du beiseitegelegt hast, liegen zusammengeklappt am Ende der Liste.
 Drücke **Stapel**, um wieder eine Karte nach der anderen zu sehen; die App merkt sich deine Wahl.
+
+## Nebeneinander in einem breiten Fenster {#side-by-side-on-a-wide-window}
+
+In einem breiten Fenster erscheinen die Liste, die Karte und die Unterhaltung nebeneinander als Spalten, überall dort, wo die Mitte des Fensters neben einer Karte sonst leer bliebe.
+Ist Platz für zwei, steht die Liste neben der Karte, und wenn du die Unterhaltung öffnest, erscheint sie an der Stelle der Liste; ist Platz für drei, stehen alle drei.
+Immer nur eine Spalte nimmt ↑, ↓ und Enter an, und ihr Teil des Umschalters ist unterstrichen: ⌥⌘← und ⌥⌘→ wechseln zwischen den Spalten, und ⇧⌘U (Ctrl+Shift+U unter Linux und Windows) wechselt zwischen der Liste und der Karte.
+In der Liste zeigen ↑ und ↓ jede Karte gleich daneben, und Enter wechselt zur Karte.
+Esc kehrt zu der Spalte zurück, aus der du kamst; bei zwei Spalten schließt Esc in der Unterhaltung diese und bringt die Liste zurück.
+Eine maximierte Karte füllt weiterhin das Fenster, und Esc bringt die Spalten zurück.
+Um immer nur eine Ansicht zu sehen, schalte **Ansichten in breiten Fenstern nebeneinander zeigen** unter Einstellungen, Erscheinungsbild aus.
 
 ## Notizen und Entscheidungen {#notes-and-decisions}
 

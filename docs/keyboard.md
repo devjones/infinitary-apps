@@ -436,10 +436,10 @@ On a Mac F6 may need Fn, so like any key it can be changed in Keyboard settings.
 
 The parts go in the order a person reads the window:
 
-- home: the create-your-own-panel slot while it shows, then each side panel on the left rail, top to bottom, then its More row while present; the shown card; each side panel on the right rail and its More row; then the main message;
+- home: the create-your-own-panel slot while it shows, then each side panel on the left rail, top to bottom, then its More row while present; the shown card, or side by side the list's column, the card's and the conversation's, each a part of its own; each side panel on the right rail and its More row; then the main message;
 - Settings: its tabs, then the open section.
 
-`moveToRegion` (`src/renderer/src/app/regions.ts`) reads the parts from the window as it stands: each part's root carries `data-window-region` with its kind (`panel`, `card`, `main-message`, `settings-tabs`, `settings-section`), painted by the code that draws it (`SidePanelChrome`, `CreatePanelSlot`, `StageEntry`, `CardList`, `HomePrompt`, `SettingsScreen`; while the list view rests, `CardList`'s listbox is the card part, and F6 lands there on its lit row), so the module keeps no list of its own.
+`moveToRegion` (`src/renderer/src/app/regions.ts`) reads the parts from the window as it stands: each part's root carries `data-window-region` with its kind (`panel`, `card`, `column`, `main-message`, `settings-tabs`, `settings-section`), painted by the code that draws it (`SidePanelChrome`, `CreatePanelSlot`, `StageEntry`, `CardList`, `HomePrompt`, `SettingsScreen`; while the list view rests, `CardList`'s listbox is the card part, and F6 lands there on its lit row), so the module keeps no list of its own.
 A part that is hidden, inert, held transparent (a card selected but not ready to appear) or not drawn is skipped, and so is the main message while the first-launch gate holds it.
 A side panel on a folded rail is hidden, so it is skipped until the rail opens again (`docs/renderer.md`, "Docked rails and the input's room").
 From outside every part (the top bar, nothing), F6 starts at the first part and ⇧F6 at the last.
@@ -463,6 +463,19 @@ Focus enters a part where a person starts in it:
 
 The main process hears F6, so the page never sees the key, and a focus a script moves shows no ring unless it is asked to: every landing goes through `focusWithRing` (`src/renderer/src/design/focus.ts`), which asks Chromium for the ring (`focusVisible`).
 A panel's page counts an ask for focus it was born with as an earlier one, never a new one.
+
+## Side-by-side views
+
+Where the stage's views stand side by side (`docs/renderer.md`, "Side-by-side views"), one column at a time holds the keyboard and takes ↑, ↓ and Enter.
+`views.left` and `views.right` (⌥⌘← and ⌥⌘→) put the keyboard in the column beside the focused one in the row, opening the conversation where it is not on screen and giving the list back in its place, and stop at either end; `cards.view` (⇧⌘U) moves between the list and the card, and `firstmate.reply` puts the keyboard in the conversation.
+In the list's column ↑ and ↓ light a row and show its card beside the list at once; Enter or a row's press puts the keyboard in the card's column.
+A conversation tile shows its card in the card's column, and Esc there goes back to the conversation.
+Esc goes back to the column the keyboard came from while that one still stands (`columnEscape`, `stage/viewColumns.ts`), else to the card's; in the conversation's column it also closes the conversation, but only in two columns, where the list stands behind it; in the list's column it does nothing.
+A held view in the card's column closes on Esc as it does on the stage, and the keyboard goes back to the column it came from.
+Each column is a part of its own for F6: the list lands on its lit row, the conversation on its newest card tile, or on the column itself while it holds none.
+`cards.previous` and `cards.next` (⇧⌘[ and ⇧⌘]) page the card's column from any column.
+On a maximized card a view key or a segment's press restores the card first, as Esc does, then puts the keyboard in the column it asked for.
+`viewColumns.test.ts` checks every stage width up to 6,000 px and every stack length up to four, with and without the conversation, for the bands, the columns' places, where Esc and the view keys leave the keyboard and which column stays when fewer stand; `tests/e2e/side-by-side-views.spec.ts` walks them in the window.
 
 ## Moving by a key of your own
 
