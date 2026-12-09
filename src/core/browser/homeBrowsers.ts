@@ -44,10 +44,10 @@ export function startHomeBrowsers({
   const homeBrowserDisabled = () => policy.current().effective.disableBrowser;
   const browserDisabled = (taskId: string) => {
     const device = tasks.get(taskId)?.deviceId;
-    return strictestPolicy(
+    return strictestPolicy([
       policy.current().effective,
       saidPolicies.of(device ?? "")?.effective ?? null,
-    ).disableBrowser;
+    ]).disableBrowser;
   };
   const browserOptions = {
     host,

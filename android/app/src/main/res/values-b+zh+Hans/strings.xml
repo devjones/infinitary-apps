@@ -5518,6 +5518,10 @@
     <string name="settingsPolicyFrom">来自%1$s</string>
     <string name="settingsPolicyHeading">由你的组织设置</string>
     <string name="settingsPolicyIntro">你的组织在这台电脑上管理这些设置，无法在这里更改。</string>
+    <string name="settingsPolicyListAllowedNone">不允许任何内容。</string>
+    <string name="settingsPolicyListAllowedOnly">仅限 %1$s。</string>
+    <string name="settingsPolicyListBlocked">已阻止：%1$s。</string>
+    <string name="settingsPolicyListBlockedNone">没有阻止任何内容。</string>
     <string name="settingsPolicyOff">关闭</string>
     <string name="settingsPolicyOn">允许</string>
     <string name="settingsPolicyRemote">来自其他设备的连接</string>
@@ -5528,6 +5532,8 @@
     <string name="settingsPolicySourceWindowsUser">你账户的 Windows 策略</string>
     <string name="settingsPolicyUnknown">此版本不应用的设置</string>
     <string name="settingsPolicyUnknownDescription">%1$s。此版本的 Infinitary 不会因它们改变任何东西。</string>
+    <string name="settingsPolicyUnknownValues">此版本不认识的列表值</string>
+    <string name="settingsPolicyUnknownValuesDescription">%1$s。此版本的 Infinitary 不会因它们允许或阻止任何内容。</string>
     <string name="settingsPolicyUnreadable">无法读取的策略</string>
     <string name="settingsPolicyUnreadableDescription">Infinitary 无法读取它，所以在能读取之前，任务浏览器和来自其他设备的连接都保持关闭。</string>
     <string name="settingsPrivateSitesEmpty">还没有列出任何网站。船员需要某个网站时，你的大副会先问你。</string>

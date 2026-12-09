@@ -5518,6 +5518,10 @@
     <string name="settingsPolicyFrom">%1$s から</string>
     <string name="settingsPolicyHeading">組織による設定</string>
     <string name="settingsPolicyIntro">このコンピューターでは、これらの設定を組織が管理しています。ここでは変更できません。</string>
+    <string name="settingsPolicyListAllowedNone">何も許可されていません。</string>
+    <string name="settingsPolicyListAllowedOnly">%1$s のみ。</string>
+    <string name="settingsPolicyListBlocked">ブロック中: %1$s。</string>
+    <string name="settingsPolicyListBlockedNone">何もブロックされていません。</string>
     <string name="settingsPolicyOff">オフ</string>
     <string name="settingsPolicyOn">許可</string>
     <string name="settingsPolicyRemote">ほかのデバイスからの接続</string>
@@ -5528,6 +5532,8 @@
     <string name="settingsPolicySourceWindowsUser">あなたのアカウントの Windows ポリシー</string>
     <string name="settingsPolicyUnknown">このバージョンが適用しない設定</string>
     <string name="settingsPolicyUnknownDescription">%1$s。このバージョンの Infinitary はこれらについて何も変えません。</string>
+    <string name="settingsPolicyUnknownValues">このバージョンが知らないリストの値</string>
+    <string name="settingsPolicyUnknownValuesDescription">%1$s。このバージョンの Infinitary はこれらについて何も許可もブロックもしません。</string>
     <string name="settingsPolicyUnreadable">読み取れなかったポリシー</string>
     <string name="settingsPolicyUnreadableDescription">Infinitary はこれを読み取れませんでした。読み取れるようになるまで、タスクのブラウザーとほかのデバイスからの接続はオフのままです。</string>
     <string name="settingsPrivateSitesEmpty">まだ登録はありません。乗組員が必要とするときは、一等航海士が先にあなたに尋ねます。</string>

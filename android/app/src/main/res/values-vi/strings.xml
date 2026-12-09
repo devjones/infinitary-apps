@@ -5518,6 +5518,10 @@
     <string name="settingsPolicyFrom">Từ %1$s</string>
     <string name="settingsPolicyHeading">Do tổ chức của bạn đặt</string>
     <string name="settingsPolicyIntro">Tổ chức của bạn quản lý các cài đặt này trên máy tính này. Không thể thay đổi chúng ở đây.</string>
+    <string name="settingsPolicyListAllowedNone">Không cho phép gì.</string>
+    <string name="settingsPolicyListAllowedOnly">Chỉ %1$s.</string>
+    <string name="settingsPolicyListBlocked">Đã chặn: %1$s.</string>
+    <string name="settingsPolicyListBlockedNone">Không chặn gì.</string>
     <string name="settingsPolicyOff">Tắt</string>
     <string name="settingsPolicyOn">Được phép</string>
     <string name="settingsPolicyRemote">Kết nối từ thiết bị khác</string>
@@ -5528,6 +5532,8 @@
     <string name="settingsPolicySourceWindowsUser">chính sách Windows của tài khoản bạn</string>
     <string name="settingsPolicyUnknown">Cài đặt mà phiên bản này không áp dụng</string>
     <string name="settingsPolicyUnknownDescription">%1$s. Phiên bản Infinitary này không thay đổi gì vì chúng.</string>
+    <string name="settingsPolicyUnknownValues">Giá trị danh sách mà phiên bản này không biết</string>
+    <string name="settingsPolicyUnknownValuesDescription">%1$s. Phiên bản Infinitary này không cho phép hay chặn gì vì chúng.</string>
     <string name="settingsPolicyUnreadable">Chính sách không đọc được</string>
     <string name="settingsPolicyUnreadableDescription">Infinitary không đọc được nó, nên trình duyệt tác vụ và kết nối từ thiết bị khác vẫn tắt cho đến khi đọc được.</string>
     <string name="settingsPrivateSitesEmpty">Chưa có trang nào trong danh sách. Khi một thủy thủ cần truy cập, thuyền phó sẽ hỏi bạn trước.</string>

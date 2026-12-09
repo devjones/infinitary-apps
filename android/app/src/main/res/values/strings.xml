@@ -5702,6 +5702,10 @@
     <string name="settingsPolicyFrom">From %1$s</string>
     <string name="settingsPolicyHeading">Set by your organization</string>
     <string name="settingsPolicyIntro">Your organization manages these settings on this computer. They cannot be changed here.</string>
+    <string name="settingsPolicyListAllowedNone">Nothing is allowed.</string>
+    <string name="settingsPolicyListAllowedOnly">Only %1$s.</string>
+    <string name="settingsPolicyListBlocked">Blocked: %1$s.</string>
+    <string name="settingsPolicyListBlockedNone">Nothing is blocked.</string>
     <string name="settingsPolicyOff">Off</string>
     <string name="settingsPolicyOn">Allowed</string>
     <string name="settingsPolicyRemote">Connections from other devices</string>
@@ -5712,6 +5716,8 @@
     <string name="settingsPolicySourceWindowsUser">your account\'s Windows policy</string>
     <string name="settingsPolicyUnknown">Settings this version does not apply</string>
     <string name="settingsPolicyUnknownDescription">%1$s. This version of Infinitary changes nothing for them.</string>
+    <string name="settingsPolicyUnknownValues">List values this version does not know</string>
+    <string name="settingsPolicyUnknownValuesDescription">%1$s. This version of Infinitary allows and blocks nothing for them.</string>
     <string name="settingsPolicyUnreadable">Policy that could not be read</string>
     <string name="settingsPolicyUnreadableDescription">Infinitary could not read it, so task browsers and connections from other devices stay off until it can.</string>
     <string name="settingsPrivateSitesEmpty">None listed. When a crewmate needs one, your first mate asks you first.</string>

@@ -6438,6 +6438,10 @@
     <string name="settingsPolicyFrom">من %1$s</string>
     <string name="settingsPolicyHeading">مضبوط من مؤسستك</string>
     <string name="settingsPolicyIntro">تدير مؤسستك هذه الإعدادات على هذا الحاسوب، ولا يمكن تغييرها هنا.</string>
+    <string name="settingsPolicyListAllowedNone">لا شيء مسموح.</string>
+    <string name="settingsPolicyListAllowedOnly">فقط %1$s.</string>
+    <string name="settingsPolicyListBlocked">محظور: %1$s.</string>
+    <string name="settingsPolicyListBlockedNone">لا شيء محظور.</string>
     <string name="settingsPolicyOff">متوقف</string>
     <string name="settingsPolicyOn">مسموح</string>
     <string name="settingsPolicyRemote">الاتصالات من الأجهزة الأخرى</string>
@@ -6448,6 +6452,8 @@
     <string name="settingsPolicySourceWindowsUser">سياسة Windows لحسابك</string>
     <string name="settingsPolicyUnknown">إعدادات لا يطبّقها هذا الإصدار</string>
     <string name="settingsPolicyUnknownDescription">%1$s. لا يغيّر هذا الإصدار من Infinitary شيئًا بسببها.</string>
+    <string name="settingsPolicyUnknownValues">قيم قوائم لا يعرفها هذا الإصدار</string>
+    <string name="settingsPolicyUnknownValuesDescription">%1$s. لا يسمح هذا الإصدار من Infinitary بشيء ولا يحظر شيئًا بسببها.</string>
     <string name="settingsPolicyUnreadable">سياسة تعذّرت قراءتها</string>
     <string name="settingsPolicyUnreadableDescription">تعذّر على Infinitary قراءتها، لذا تبقى متصفحات المهام والاتصالات من الأجهزة الأخرى متوقفة حتى يتمكن من قراءتها.</string>
     <string name="settingsPrivateSitesEmpty">لا شيء مدرج. حين يحتاج فرد من الطاقم إلى موقع، يسألك نائب القبطان أولًا.</string>

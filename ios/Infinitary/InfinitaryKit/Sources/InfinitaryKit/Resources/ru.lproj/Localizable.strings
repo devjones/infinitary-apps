@@ -4964,6 +4964,10 @@
 "settingsPolicyFrom" = "Источник: %1$@";
 "settingsPolicyHeading" = "Задано вашей организацией";
 "settingsPolicyIntro" = "Ваша организация управляет этими настройками на этом компьютере. Здесь их изменить нельзя.";
+"settingsPolicyListAllowedNone" = "Ничего не разрешено.";
+"settingsPolicyListAllowedOnly" = "Только %1$@.";
+"settingsPolicyListBlocked" = "Заблокировано: %1$@.";
+"settingsPolicyListBlockedNone" = "Ничего не заблокировано.";
 "settingsPolicyOff" = "Отключено";
 "settingsPolicyOn" = "Разрешено";
 "settingsPolicyRemote" = "Подключения с других устройств";
@@ -4974,6 +4978,8 @@
 "settingsPolicySourceWindowsUser" = "политика Windows для вашей учётной записи";
 "settingsPolicyUnknown" = "Настройки, которые эта версия не применяет";
 "settingsPolicyUnknownDescription" = "%1$@. Эта версия Infinitary не применяет эти настройки.";
+"settingsPolicyUnknownValues" = "Значения списков, которых эта версия не знает";
+"settingsPolicyUnknownValuesDescription" = "%1$@. Эта версия Infinitary ничего не разрешает и не блокирует из-за них.";
 "settingsPolicyUnreadable" = "Не удалось прочитать политику";
 "settingsPolicyUnreadableDescription" = "Infinitary не удалось прочитать политику. Пока она недоступна, браузеры задач и подключения с других устройств отключены.";
 "settingsPrivateSitesEmpty" = "Список пуст. Когда члену экипажа понадобится такой сайт, ваш старпом сначала спросит вас.";

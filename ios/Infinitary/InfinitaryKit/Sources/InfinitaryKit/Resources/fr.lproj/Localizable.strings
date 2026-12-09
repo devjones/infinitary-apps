@@ -4964,6 +4964,10 @@
 "settingsPolicyFrom" = "Depuis %1$@";
 "settingsPolicyHeading" = "Défini par votre organisation";
 "settingsPolicyIntro" = "Votre organisation gère ces réglages sur cet ordinateur. Ils ne peuvent pas être modifiés ici.";
+"settingsPolicyListAllowedNone" = "Rien n’est autorisé.";
+"settingsPolicyListAllowedOnly" = "Uniquement %1$@.";
+"settingsPolicyListBlocked" = "Bloqué : %1$@.";
+"settingsPolicyListBlockedNone" = "Rien n’est bloqué.";
 "settingsPolicyOff" = "Désactivé";
 "settingsPolicyOn" = "Autorisé";
 "settingsPolicyRemote" = "Connexions depuis d’autres appareils";
@@ -4974,6 +4978,8 @@
 "settingsPolicySourceWindowsUser" = "la stratégie Windows de votre compte";
 "settingsPolicyUnknown" = "Réglages que cette version n’applique pas";
 "settingsPolicyUnknownDescription" = "%1$@. Cette version d’Infinitary ne change rien pour eux.";
+"settingsPolicyUnknownValues" = "Valeurs de liste que cette version ne connaît pas";
+"settingsPolicyUnknownValuesDescription" = "%1$@. Cette version d’Infinitary n’autorise et ne bloque rien pour elles.";
 "settingsPolicyUnreadable" = "Stratégie illisible";
 "settingsPolicyUnreadableDescription" = "Infinitary n’a pas pu la lire : les navigateurs des tâches et les connexions depuis d’autres appareils restent désactivés jusqu’à ce qu’il y parvienne.";
 "settingsPrivateSitesEmpty" = "Aucun pour l’instant. Quand un équipier en a besoin d’un, votre second vous demande d’abord.";

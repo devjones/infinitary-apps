@@ -2,7 +2,11 @@ import * as m from "@shared/i18n/messages.generated";
 import {
   type ManagedPolicy,
   type ManagedPolicyKey,
-  type PolicySource,
+  type ManagedPolicyOf,
+  POLICY_KEY_RULES,
+  type PolicyKeyRule,
+  type PolicyRules,
+  type PolicySourceKind,
   setBy,
 } from "@shared/managedPolicy";
 import { type ReactNode, useEffect, useState } from "react";
@@ -11,13 +15,13 @@ import { ROW_GAP, SECTION_GAP, SETTINGS_QUIET_TEXT, SectionLabel, SettingRow } f
 /**
  * Settings -> General's rows Set by your organization (docs/managed-policy.md,
  * "In Settings"): what the first mate's computer's administrator policy turns
- * off, and from where. Shown only on a computer some source manages, as
+ * off or limits, and from where. Shown only on a computer some source manages, as
  * read-only rows with no switch (the captain's answer "person-switch":
  * managed computers only); a person changes nothing here.
  */
 
 /** A source as a person finds it: its kind in words, or a file by its path. */
-function sourceWords(source: PolicySource): string {
+function sourceWords(source: { kind: PolicySourceKind; location: string }): string {
   switch (source.kind) {
     case "mac-profile":
       return m.settingsPolicySourceProfile();
@@ -49,38 +53,139 @@ function Detail({ children, mono = false }: { children: ReactNode; mono?: boolea
   );
 }
 
-function KeyRow({
+/** A key's words in its rows: a switch also says what it turns off. */
+export type PolicyKeyWords<R extends PolicyKeyRule> = R extends { kind: "switch" }
+  ? { title: () => string; off: () => string }
+  : { title: () => string };
+
+const KEY_WORDS: {
+  [K in ManagedPolicyKey]: PolicyKeyWords<(typeof POLICY_KEY_RULES)[K]>;
+} = {
+  disableBrowser: { title: m.settingsPolicyBrowser, off: m.settingsPolicyBrowserOff },
+  disableRemoteAccess: { title: m.settingsPolicyRemote, off: m.settingsPolicyRemoteOff },
+};
+
+/** What a list comes to, in words: what it allows only, that it allows nothing, or what it blocks. */
+function listWords(kind: "allow" | "block", items: readonly string[]): string {
+  if (kind === "block")
+    return items.length === 0
+      ? m.settingsPolicyListBlockedNone()
+      : m.settingsPolicyListBlocked({ items: items.join(", ") });
+  return items.length === 0
+    ? m.settingsPolicyListAllowedNone()
+    : m.settingsPolicyListAllowedOnly({ items: items.join(", ") });
+}
+
+/**
+ * One read-only row per key a source names, by the key's kind: a switch
+ * says whether it turned its part off, and a list what it allows or blocks.
+ * Each names the sources behind it (`setBy`). A key no source names gets a
+ * row only where an unreadable source turned it on or emptied it.
+ */
+export function PolicyKeyRows<T extends PolicyRules>({
   policy,
-  policyKey,
-  title,
-  off,
+  rules,
+  words,
 }: {
-  policy: ManagedPolicy;
-  policyKey: ManagedPolicyKey;
-  title: string;
-  off: string;
+  policy: ManagedPolicyOf<T>;
+  rules: T;
+  words: { [K in keyof T]: PolicyKeyWords<T[K]> };
 }) {
-  const on = policy.effective[policyKey];
-  const named = on
-    ? setBy(policy, policyKey)
-    : policy.sources.filter((source) => source.values[policyKey] !== undefined);
+  const effective = policy.effective as Record<string, boolean | string[] | null>;
+  return Object.entries(rules).map(([key, rule]) => {
+    const value = effective[key];
+    const named = policy.sources.some(
+      (source) => (source.values as Record<string, unknown>)[key] !== undefined,
+    );
+    if (!named && !(rule.kind === "switch" ? value : rule.kind === "allow" && value !== null))
+      return null;
+    const keyWords = words[key as keyof T] as { title: () => string; off?: () => string };
+    const on = rule.kind === "switch" && value === true;
+    const behind =
+      rule.kind !== "switch" || on
+        ? setBy(policy, key as keyof T & string, rules)
+        : policy.sources.filter(
+            (source) => (source.values as Record<string, unknown>)[key] !== undefined,
+          );
+    return (
+      <SettingRow
+        key={key}
+        id={`policy-${key}`}
+        title={keyWords.title()}
+        description={
+          rule.kind === "switch"
+            ? on
+              ? keyWords.off?.()
+              : m.settingsPolicyAllowed()
+            : listWords(rule.kind, Array.isArray(value) ? value : [])
+        }
+        detail={
+          <Detail>{m.settingsPolicyFrom({ sources: behind.map(sourceWords).join(", ") })}</Detail>
+        }
+        control={
+          rule.kind === "switch" ? (
+            <span
+              data-policy-value={on ? "off" : "allowed"}
+              style={{ fontSize: "var(--text-sm)", color: "var(--fg-2)", whiteSpace: "nowrap" }}
+            >
+              {on ? m.settingsPolicyOff() : m.settingsPolicyOn()}
+            </span>
+          ) : null
+        }
+      />
+    );
+  });
+}
+
+/** The rows that name a source rather than a key: unreadable, unknown keys, unknown list items. */
+export function PolicySourceRows<T extends PolicyRules>({
+  policy,
+}: {
+  policy: ManagedPolicyOf<T>;
+}) {
   return (
-    <SettingRow
-      id={`policy-${policyKey}`}
-      title={title}
-      description={on ? off : m.settingsPolicyAllowed()}
-      detail={
-        <Detail>{m.settingsPolicyFrom({ sources: named.map(sourceWords).join(", ") })}</Detail>
-      }
-      control={
-        <span
-          data-policy-value={on ? "off" : "allowed"}
-          style={{ fontSize: "var(--text-sm)", color: "var(--fg-2)", whiteSpace: "nowrap" }}
-        >
-          {on ? m.settingsPolicyOff() : m.settingsPolicyOn()}
-        </span>
-      }
-    />
+    <>
+      {policy.sources
+        .filter((source) => source.state === "unreadable")
+        .map((source) => (
+          <SettingRow
+            key={`unreadable-${source.location}`}
+            id="policy-unreadable"
+            title={m.settingsPolicyUnreadable()}
+            description={m.settingsPolicyUnreadableDescription()}
+            detail={<Detail mono>{source.location}</Detail>}
+            control={null}
+          />
+        ))}
+      {policy.sources
+        .filter((source) => source.unknownKeys.length > 0)
+        .map((source) => (
+          <SettingRow
+            key={`unknown-${source.location}`}
+            id="policy-unknown"
+            title={m.settingsPolicyUnknown()}
+            description={m.settingsPolicyUnknownDescription({
+              keys: source.unknownKeys.join(", "),
+            })}
+            detail={<Detail mono>{source.location}</Detail>}
+            control={null}
+          />
+        ))}
+      {policy.sources
+        .filter((source) => source.unknownValues.length > 0)
+        .map((source) => (
+          <SettingRow
+            key={`unknown-values-${source.location}`}
+            id="policy-unknown-values"
+            title={m.settingsPolicyUnknownValues()}
+            description={m.settingsPolicyUnknownValuesDescription({
+              values: source.unknownValues.map(({ key, value }) => `${key}: ${value}`).join(", "),
+            })}
+            detail={<Detail mono>{source.location}</Detail>}
+            control={null}
+          />
+        ))}
+    </>
   );
 }
 
@@ -103,10 +208,6 @@ export function OrganizationSection() {
   }, []);
 
   if (!policy || policy.sources.length === 0) return null;
-  const named = (key: ManagedPolicyKey) =>
-    policy.effective[key] || policy.sources.some((source) => source.values[key] !== undefined);
-  const unreadable = policy.sources.filter((source) => source.state === "unreadable");
-  const unknown = policy.sources.filter((source) => source.unknownKeys.length > 0);
   return (
     <section data-policy-section="" style={{ marginTop: SECTION_GAP }}>
       <SectionLabel>{m.settingsPolicyHeading()}</SectionLabel>
@@ -116,44 +217,8 @@ export function OrganizationSection() {
         {m.settingsPolicyIntro()}
       </div>
       <div style={{ display: "flex", flexDirection: "column", gap: ROW_GAP }}>
-        {named("disableBrowser") && (
-          <KeyRow
-            policy={policy}
-            policyKey="disableBrowser"
-            title={m.settingsPolicyBrowser()}
-            off={m.settingsPolicyBrowserOff()}
-          />
-        )}
-        {named("disableRemoteAccess") && (
-          <KeyRow
-            policy={policy}
-            policyKey="disableRemoteAccess"
-            title={m.settingsPolicyRemote()}
-            off={m.settingsPolicyRemoteOff()}
-          />
-        )}
-        {unreadable.map((source) => (
-          <SettingRow
-            key={`unreadable-${source.location}`}
-            id="policy-unreadable"
-            title={m.settingsPolicyUnreadable()}
-            description={m.settingsPolicyUnreadableDescription()}
-            detail={<Detail mono>{source.location}</Detail>}
-            control={null}
-          />
-        ))}
-        {unknown.map((source) => (
-          <SettingRow
-            key={`unknown-${source.location}`}
-            id="policy-unknown"
-            title={m.settingsPolicyUnknown()}
-            description={m.settingsPolicyUnknownDescription({
-              keys: source.unknownKeys.join(", "),
-            })}
-            detail={<Detail mono>{source.location}</Detail>}
-            control={null}
-          />
-        ))}
+        <PolicyKeyRows policy={policy} rules={POLICY_KEY_RULES} words={KEY_WORDS} />
+        <PolicySourceRows policy={policy} />
       </div>
     </section>
   );

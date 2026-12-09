@@ -5518,6 +5518,10 @@
     <string name="settingsPolicyFrom">%1$s에서</string>
     <string name="settingsPolicyHeading">조직에서 설정함</string>
     <string name="settingsPolicyIntro">이 컴퓨터에서는 조직이 이 설정을 관리해요. 여기서는 바꿀 수 없어요.</string>
+    <string name="settingsPolicyListAllowedNone">아무것도 허용되지 않아요.</string>
+    <string name="settingsPolicyListAllowedOnly">%1$s만 허용돼요.</string>
+    <string name="settingsPolicyListBlocked">차단됨: %1$s.</string>
+    <string name="settingsPolicyListBlockedNone">차단된 것이 없어요.</string>
     <string name="settingsPolicyOff">꺼짐</string>
     <string name="settingsPolicyOn">허용됨</string>
     <string name="settingsPolicyRemote">다른 기기에서의 연결</string>
@@ -5528,6 +5532,8 @@
     <string name="settingsPolicySourceWindowsUser">내 계정의 Windows 정책</string>
     <string name="settingsPolicyUnknown">이 버전이 적용하지 않는 설정</string>
     <string name="settingsPolicyUnknownDescription">%1$s. 이 버전의 Infinitary는 이것들에 대해 아무것도 바꾸지 않아요.</string>
+    <string name="settingsPolicyUnknownValues">이 버전이 모르는 목록 값</string>
+    <string name="settingsPolicyUnknownValuesDescription">%1$s. 이 버전의 Infinitary는 이것들에 대해 아무것도 허용하거나 차단하지 않아요.</string>
     <string name="settingsPolicyUnreadable">읽지 못한 정책</string>
     <string name="settingsPolicyUnreadableDescription">Infinitary가 이것을 읽지 못해서, 읽을 수 있을 때까지 작업 브라우저와 다른 기기에서의 연결은 꺼진 채로 있어요.</string>
     <string name="settingsPrivateSitesEmpty">아직 없어요. 선원에게 필요하면 일등항해사가 먼저 물어봐요.</string>
