@@ -64,9 +64,12 @@
     "other": "レビューの第{round}ラウンド（{head}）で直す点が{count}件見つかり、アプリが乗組員に送りました。"
   },
   "recordHandoffHeld": "アプリは{head}のレビューの引き渡しを、乗組員が受け取れるようになるまで保留しました。",
+  "recordHandoffLines": "+{added} −{deleted} 行",
+  "recordHandoffLinesGenerated": "+{added} −{deleted} 行と、生成ファイルで +{generatedAdded} −{generatedDeleted} 行",
   "recordHandoffProof": "レビューの第{round}ラウンド（{head}）でコードが通り、アプリが乗組員に実地検証を頼みました。",
   "recordHandoffReread": "アプリが {change} のバージョン {head} を、レビューの第{round}ラウンドのためにレビュー担当へ戻しました。",
   "recordHandoffShip": "レビューの第{round}ラウンド（{head}）が通り、アプリが乗組員に変更を届けるよう伝えました。",
+  "recordHandoffSized": "{handoff}{head} 時点の変更は {lines} です。",
   "recordHelperAskFirstMate": "このタスクのこれらの設定を変えるには、一等航海士に頼んでください。",
   "recordHelperClosed": "このタスクは終了しています。方針は履歴として残ります。",
   "recordHelperLocalCare": "ローカルマージでは慎重さが「標準」になります。プルリクエストには引き続き「慎重」を求めます。",

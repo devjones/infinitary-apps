@@ -76,9 +76,12 @@
     "other": "A rodada de revisão {round} em {head} encontrou {count} pontos a corrigir; o app os enviou ao tripulante."
   },
   "recordHandoffHeld": "O app reteve uma entrega de revisão em {head} até que o tripulante pudesse recebê-la.",
+  "recordHandoffLines": "+{added} −{deleted} linhas",
+  "recordHandoffLinesGenerated": "+{added} −{deleted} linhas, e +{generatedAdded} −{generatedDeleted} em arquivos gerados",
   "recordHandoffProof": "A rodada de revisão {round} em {head} aprovou o código; o app pediu ao tripulante a validação ao vivo.",
   "recordHandoffReread": "O app devolveu a versão {head} de {change} ao revisor para a rodada de revisão {round}.",
   "recordHandoffShip": "A rodada de revisão {round} em {head} foi aprovada; o app disse ao tripulante para entregar a mudança.",
+  "recordHandoffSized": "{handoff} A mudança em {head} soma {lines}.",
   "recordHelperAskFirstMate": "Peça ao seu imediato para mudar isso nesta tarefa.",
   "recordHelperClosed": "Esta tarefa está fechada. Suas políticas ficam guardadas como histórico.",
   "recordHelperLocalCare": "A mesclagem local usa o cuidado Padrão; para solicitações de pull, o pedido continua sendo Cuidadoso.",

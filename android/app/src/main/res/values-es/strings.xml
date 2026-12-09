@@ -4204,9 +4204,12 @@
         <item quantity="other">La ronda de revisión %3$s en %2$s encontró %1$s cosas que corregir; la app se las envió al tripulante.</item>
     </plurals>
     <string name="recordHandoffHeld">La app retuvo una entrega de revisión en %1$s hasta que el tripulante pudo recibirla.</string>
+    <string name="recordHandoffLines">+%1$s −%2$s líneas</string>
+    <string name="recordHandoffLinesGenerated">+%1$s −%2$s líneas, y +%3$s −%4$s en archivos generados</string>
     <string name="recordHandoffProof">La ronda de revisión %2$s en %1$s aprobó el código; la app le pidió al tripulante la validación en vivo.</string>
     <string name="recordHandoffReread">La app devolvió la versión %2$s de %1$s al revisor para la ronda de revisión %3$s.</string>
     <string name="recordHandoffShip">La ronda de revisión %2$s en %1$s se superó; la app le dijo al tripulante que entregue el cambio.</string>
+    <string name="recordHandoffSized">%1$s El cambio en %2$s suma %3$s.</string>
     <string name="recordHelperAskFirstMate">Pídele a tu primer oficial que cambie esto para esta tarea.</string>
     <string name="recordHelperClosed">Esta tarea está cerrada. Sus políticas se conservan como historial.</string>
     <string name="recordHelperLocalCare">La fusión local usa el cuidado Predeterminado; para las solicitudes de incorporación de cambios se sigue pidiendo Cuidadoso.</string>

@@ -144,6 +144,7 @@ export class ReviewReads {
           ...(facts.changeReading
             ? { reviewChange: facts.changeReading }
             : { reviewChange: undefined }),
+          reviewLines: facts.changeLines,
         },
         {
           kind: "review",

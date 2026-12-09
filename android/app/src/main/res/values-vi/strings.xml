@@ -3914,9 +3914,12 @@
         <item quantity="other">Vòng rà soát %3$s ở %2$s tìm thấy %1$s điểm cần sửa; ứng dụng đã gửi chúng cho thủy thủ.</item>
     </plurals>
     <string name="recordHandoffHeld">Ứng dụng đã giữ một lần bàn giao rà soát ở %1$s cho đến khi thủy thủ có thể nhận.</string>
+    <string name="recordHandoffLines">+%1$s −%2$s dòng</string>
+    <string name="recordHandoffLinesGenerated">+%1$s −%2$s dòng, và +%3$s −%4$s trong tệp được tạo tự động</string>
     <string name="recordHandoffProof">Vòng rà soát %2$s ở %1$s đã chấp nhận mã; ứng dụng đã nhờ thủy thủ kiểm chứng trực tiếp.</string>
     <string name="recordHandoffReread">Ứng dụng đã trả phiên bản %2$s của %1$s về cho người rà soát để làm vòng rà soát %3$s.</string>
     <string name="recordHandoffShip">Vòng rà soát %2$s ở %1$s đã qua; ứng dụng đã bảo thủy thủ giao thay đổi.</string>
+    <string name="recordHandoffSized">%1$s Thay đổi ở %2$s gồm %3$s.</string>
     <string name="recordHelperAskFirstMate">Nhờ thuyền phó của bạn thay đổi các mục này cho tác vụ này.</string>
     <string name="recordHelperClosed">Tác vụ này đã đóng. Các thiết lập của nó được giữ lại làm lịch sử.</string>
     <string name="recordHelperLocalCare">Gộp cục bộ dùng độ kỹ lưỡng Mặc định; mức Cẩn thận vẫn được yêu cầu cho pull request.</string>

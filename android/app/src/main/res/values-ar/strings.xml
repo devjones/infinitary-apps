@@ -4639,9 +4639,12 @@
         <item quantity="other">وجدت جولة المراجعة %3$s على النسخة %2$s: %1$s نقطة للتصحيح؛ أرسلها التطبيق إلى فرد الطاقم.</item>
     </plurals>
     <string name="recordHandoffHeld">احتفظ التطبيق بتسليم مراجعة على النسخة %1$s حتى استطاع فرد الطاقم استلامه.</string>
+    <string name="recordHandoffLines">+%1$s −%2$s سطر</string>
+    <string name="recordHandoffLinesGenerated">+%1$s −%2$s سطر، و+%3$s −%4$s في ملفات مولّدة</string>
     <string name="recordHandoffProof">اجتازت الشيفرة جولة المراجعة %2$s على النسخة %1$s؛ طلب التطبيق من فرد الطاقم التحقق المباشر.</string>
     <string name="recordHandoffReread">أعاد التطبيق النسخة %2$s من %1$s إلى المراجِع لجولة المراجعة %3$s.</string>
     <string name="recordHandoffShip">اجتاز التغيير جولة المراجعة %2$s على النسخة %1$s؛ طلب التطبيق من فرد الطاقم تسليم التغيير.</string>
+    <string name="recordHandoffSized">%1$s يضم التغيير على النسخة %2$s: %3$s.</string>
     <string name="recordHelperAskFirstMate">اطلب من نائب القبطان تغيير هذه الإعدادات لهذه المهمة.</string>
     <string name="recordHelperClosed">هذه المهمة مغلقة. تبقى سياساتها محفوظة كسجل.</string>
     <string name="recordHelperLocalCare">يستخدم الدمج المحلي العناية «افتراضي»؛ وتبقى العناية «متأنٍّ» مطلوبة لطلبات السحب.</string>

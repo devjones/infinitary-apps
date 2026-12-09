@@ -714,6 +714,7 @@ export class TaskIntake {
         this.options.tasks.delivery.recordChangeEvidence(taskId, {
           headSha,
           ...(facts.changeReading ? { reviewChange: facts.changeReading } : {}),
+          ...(facts.changeLines ? { reviewLines: facts.changeLines } : {}),
           ...(passedHead ? { passedHead } : {}),
           validationAssignment: validationAssignment(builder.delivery?.liveValidation, headSha),
         });

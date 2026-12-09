@@ -64,9 +64,12 @@
     "other": "Vòng rà soát {round} ở {head} tìm thấy {count} điểm cần sửa; ứng dụng đã gửi chúng cho thủy thủ."
   },
   "recordHandoffHeld": "Ứng dụng đã giữ một lần bàn giao rà soát ở {head} cho đến khi thủy thủ có thể nhận.",
+  "recordHandoffLines": "+{added} −{deleted} dòng",
+  "recordHandoffLinesGenerated": "+{added} −{deleted} dòng, và +{generatedAdded} −{generatedDeleted} trong tệp được tạo tự động",
   "recordHandoffProof": "Vòng rà soát {round} ở {head} đã chấp nhận mã; ứng dụng đã nhờ thủy thủ kiểm chứng trực tiếp.",
   "recordHandoffReread": "Ứng dụng đã trả phiên bản {head} của {change} về cho người rà soát để làm vòng rà soát {round}.",
   "recordHandoffShip": "Vòng rà soát {round} ở {head} đã qua; ứng dụng đã bảo thủy thủ giao thay đổi.",
+  "recordHandoffSized": "{handoff} Thay đổi ở {head} gồm {lines}.",
   "recordHelperAskFirstMate": "Nhờ thuyền phó của bạn thay đổi các mục này cho tác vụ này.",
   "recordHelperClosed": "Tác vụ này đã đóng. Các thiết lập của nó được giữ lại làm lịch sử.",
   "recordHelperLocalCare": "Gộp cục bộ dùng độ kỹ lưỡng Mặc định; mức Cẩn thận vẫn được yêu cầu cho pull request.",

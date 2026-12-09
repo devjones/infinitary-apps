@@ -8,6 +8,7 @@ import { forgePlace } from "@shared/forge";
 import { holdNames, overrideSpan, standingOverride } from "@shared/holds";
 import { inLanguage } from "@shared/i18n/current";
 import { SOURCE_LANGUAGE } from "@shared/i18n/languages";
+import type { RoundLines } from "@shared/provenance";
 import { formatDurationShort } from "@shared/quotaSignals";
 import {
   autonomyForRecord,
@@ -17,6 +18,7 @@ import {
 } from "@shared/repos";
 import { SESSION_ORDER_ROOM } from "@shared/sessionOrders";
 import { cutText } from "@shared/textCut";
+import { roundLinesWords } from "@shared/vocabulary";
 import { AttachmentUnavailableError, loadImages } from "../attachments";
 import { capWithOverflow } from "../overflow";
 import type { CrewStatusEntry } from "../pi/crewTools";
@@ -66,6 +68,15 @@ export function isStandingNotice(row: InboxRow): boolean {
 }
 
 /** Whether a lane row is due as `InboxStore.pending` selects one, its limit aside. */
+/**
+ * A review's version and the change's lines there, for a crew line (#411's
+ * plan, part size-each-round): empty while either is unread, never a zero.
+ */
+function sizeAt(head: string | undefined, lines: RoundLines | undefined): string {
+  // i18n-exempt: crew status served to the first mate, stays English
+  return head && lines ? ` at ${head.slice(0, 7)}, a change of ${roundLinesWords(lines)}` : "";
+}
+
 function dueNow(row: InboxRow, now: number): boolean {
   return (
     row.deliveredAt === null &&
@@ -545,7 +556,7 @@ export class CrewFacts {
       const builder = this.core.options.tasks.get(record.parentId);
       return isRepairAssessment(shape)
         ? `assesses ${builder?.key || record.parentId}'s repair`
-        : `reviews ${builder?.key || record.parentId}`;
+        : `reviews ${builder?.key || record.parentId}${sizeAt(record.delivery?.headSha, record.delivery?.reviewLines)}`;
     }
     const owed = this.core.ladder.carefulUnreviewed(record);
     if (owed)
@@ -567,7 +578,8 @@ export class CrewFacts {
         : `review passed at ${read.slice(0, 7)} only, an earlier version than ${offered.slice(0, 7)} on offer`;
     }
     const open = this.core.openReviewOf(record.id);
-    if (open) return `review open (${open.key || open.id})`;
+    if (open)
+      return `review open (${open.key || open.id})${sizeAt(open.delivery?.headSha, open.delivery?.reviewLines)}`;
     if (!verdict) return undefined;
     // A verdict short of a pass names the version it read too, and a newer
     // version that has none: the one its newest review was handed and ended
@@ -576,9 +588,10 @@ export class CrewFacts {
     // repairs committed and never pushed.
     const read = record.delivery?.reviewSha;
     const newer = this.lastReviewedHead(record.id) ?? record.delivery?.headSha;
+    const size = sizeAt(read, record.delivery?.reviewLines);
     return read && newer && read !== newer
-      ? `review: ${verdict} at ${read.slice(0, 7)}; ${newer.slice(0, 7)} has no verdict`
-      : `review: ${verdict}`;
+      ? `review: ${verdict}${size || ` at ${read.slice(0, 7)}`}; ${newer.slice(0, 7)} has no verdict`
+      : `review: ${verdict}${size}`;
   }
 
   /** The version the builder's newest review was handed to read. */

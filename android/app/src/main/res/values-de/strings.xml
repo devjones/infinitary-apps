@@ -4059,9 +4059,12 @@
         <item quantity="other">Review-Runde %3$s bei %2$s fand %1$s Punkte zum Beheben; die App hat sie an das Crewmitglied geschickt.</item>
     </plurals>
     <string name="recordHandoffHeld">Die App hat eine Review-Übergabe bei %1$s zurückgehalten, bis das Crewmitglied sie annehmen konnte.</string>
+    <string name="recordHandoffLines">+%1$s −%2$s Zeilen</string>
+    <string name="recordHandoffLinesGenerated">+%1$s −%2$s Zeilen sowie +%3$s −%4$s in generierten Dateien</string>
     <string name="recordHandoffProof">Review-Runde %2$s bei %1$s hat den Code bestanden; die App hat das Crewmitglied um die Live-Prüfung gebeten.</string>
     <string name="recordHandoffReread">Die App hat Version %2$s von %1$s für Review-Runde %3$s an den Reviewer zurückgegeben.</string>
     <string name="recordHandoffShip">Review-Runde %2$s bei %1$s ist bestanden; die App hat dem Crewmitglied gesagt, die Änderung auszuliefern.</string>
+    <string name="recordHandoffSized">%1$s Die Änderung bei %2$s umfasst %3$s.</string>
     <string name="recordHelperAskFirstMate">Bitte deinen ersten Offizier, sie für diese Aufgabe zu ändern.</string>
     <string name="recordHelperClosed">Diese Aufgabe ist geschlossen. Ihre Regeln bleiben zur Nachverfolgung erhalten.</string>
     <string name="recordHelperLocalCare">Lokales Zusammenführen nutzt die Sorgfalt „Standard“; für Pull Requests bleibt „Sorgfältig“ angefordert.</string>
