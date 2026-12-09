@@ -411,6 +411,7 @@ The breath starts at its faintest when the wait begins, so nothing flashes on; t
 The host refreshes sequenced presentation changes after job membership, inbox, card/thread, account cut-off and task events, with reconciliation on the existing ticker.
 Only active work has a live posture, so its facts are gathered for active rows alone, and the refresh walks only live rows: a closed row's posture changes only with the write that closed it (`deriveWorkPosture`, `TaskProtocol.refreshPresentation`).
 One pass reads each live row's posture once, and the crew counts it announces reuse those readings (`WorkPresentation`, INF-1073).
+The pass runs a quarter second after the first ask, in an event-loop turn of its own, and every ask before it runs shares it, so its time never adds to the turn that asked (`PRESENTATION_WAIT_MS`); a write's own row carries its posture at once.
 A crew change, such as a crewmate's turn ending or the next one starting, asks for that pass instead of reading every active row's posture where it happens (`crewCountsPass`), so a turn end that starts the next turn reads none of them, and the pass after it reads them once.
 That pass announces the counts even when no row moved, since a planned task claimed to start reads the same posture as before yet moves a count (`WorkPresentation.crewChanged`).
 The pass's own effects ask for no further pass: its republish write changes no posture (`TaskChange.republish`), and its own counts event is not a crew change.
