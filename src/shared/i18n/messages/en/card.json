@@ -131,6 +131,7 @@
     "one": "{items} goes with your choice",
     "other": "{items} go with your choice"
   },
+  "cardChat": "Chat",
   "cardCheckChangedBody": "The crewmate changed what this check does, uses or costs, so I removed this question's buttons. It will ask again about the check as it is now.",
   "cardCheckChangedTitle": "This check changed before you answered",
   "cardChosenAutomaticallyByProject": "This project's Decision cards setting chose “{label}”.",

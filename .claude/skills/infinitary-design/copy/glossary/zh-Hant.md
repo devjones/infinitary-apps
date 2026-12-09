@@ -43,6 +43,7 @@ Words the person meets on GitHub follow what Taiwan's developers and Microsoft's
 | captain | 船長 | The usual title a crew uses for a ship's captain; also the welcome's form of address. |
 | card | 卡片 | Counter 張. |
 | certificate | 憑證 | Taiwan's word; 證書 reads as mainland in this sense. |
+| Chat (card button) | 聊天 | Pages name it as the button shows. |
 | check (of a finding) | 查證 | Kept apart from 檢查, which is a pull request's checks. |
 | clipboard | 剪貼簿 | Where Copy value puts a secret's value. |
 | clone | 複製 | Microsoft Taiwan's word for git clone (複製存放庫); 克隆 reads as mainland. |

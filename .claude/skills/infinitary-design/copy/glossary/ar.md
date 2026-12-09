@@ -45,6 +45,7 @@ Numbers reach the messages as digits from the runtime, a unit follows the number
 | card | بطاقة | Feminine. |
 | Careful | متأنٍّ | Chosen over "حذر", which reads as wary rather than thorough. |
 | certificate | شهادة | "شهادة CA" for an organization certificate. |
+| Chat (card button) | محادثة | The button that sends a card's field as a reply without a choice; pages name it as the button shows. |
 | claim (recorded claim) | ادعاء | "ادعاء مسجّل". |
 | clipboard | الحافظة | Where Copy value puts a secret's value. |
 | clone | استنساخ | "استُنسخ" for "cloned", never "نُسخ" (copied). |

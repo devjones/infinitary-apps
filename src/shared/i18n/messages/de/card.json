@@ -131,6 +131,7 @@
     "one": "{items} wird mit deiner Wahl gesendet",
     "other": "{items} werden mit deiner Wahl gesendet"
   },
+  "cardChat": "Chat",
   "cardCheckChangedBody": "Das Crewmitglied hat geändert, was diese Prüfung tut, nutzt oder kostet, deshalb habe ich die Schaltflächen dieser Frage entfernt. Es fragt erneut nach der Prüfung, wie sie jetzt ist.",
   "cardCheckChangedTitle": "Diese Prüfung hat sich vor deiner Antwort geändert",
   "cardChosenAutomaticallyByProject": "Die Einstellung Entscheidungskarten dieses Projekts hat „{label}“ gewählt.",

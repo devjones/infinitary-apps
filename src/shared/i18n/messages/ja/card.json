@@ -123,6 +123,7 @@
     "plural": "count",
     "other": "選択と一緒に送るもの：{items}"
   },
+  "cardChat": "チャット",
   "cardCheckChangedBody": "乗組員がこのチェックの内容、使うもの、またはコストを変えたため、この質問のボタンを外しました。乗組員が今のチェックについて改めて尋ねます。",
   "cardCheckChangedTitle": "回答の前にこのチェックが変わりました",
   "cardChosenAutomaticallyByProject": "このプロジェクトの判断カードの設定で「{label}」を選びました。",
