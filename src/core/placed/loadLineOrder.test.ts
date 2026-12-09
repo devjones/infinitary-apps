@@ -12,6 +12,7 @@ import {
   type LoadJobs,
   type LoadJournalEntry,
   LoadLine,
+  loadLargeWords,
 } from "./loadLine";
 import { type ProcessReading, processesFromPs } from "./processResources";
 
@@ -713,6 +714,49 @@ ${pid}  ${pid - 1}  ${pid} 0:00.03  3100 Tue Nov  3 21:25:10 2026
         }),
       }),
     );
+  });
+
+  // INF-10863, the captain's pick: "the line warns a run whose ask fits only a nearly
+  // empty computer, so its crewmate can ask less". On the 14-processor, 24 GiB reading an
+  // empty computer gives one run 11.2 processors and 23,192,823,398 bytes (24 GiB less 10 percent).
+  it("names the empty computer's room to a waiting run that asks more than half of it", async () => {
+    const rows = [...leader(4302), ...leader(4403), ...leader(4503), ...leader(4603)];
+    const f = line(() => rows);
+    f.line.observe(busy, rows);
+    const a = await held(
+      f.line.forTask("A").claim({ pid: 4302, demand: { cpu: 10, memoryBytes: gib } }),
+    );
+    const b = await held(
+      f.line.forTask("B").claim({ pid: 4403, demand: { cpu: 10, memoryBytes: gib } }),
+    );
+    const c = await held(
+      f.line.forTask("C").claim({ pid: 4503, demand: { cpu: 5, memoryBytes: 12 * gib } }),
+    );
+    const d = await held(
+      f.line.forTask("D").claim({ pid: 4603, demand: { cpu: 5, memoryBytes: 10 * gib } }),
+    );
+    // The lone-run rule started A, so its answer carries no warning.
+    expect(a).toMatchObject({ state: "running" });
+    expect(a).not.toHaveProperty("large");
+    expect(b).toMatchObject({ state: "waiting", large: { cpu: 11.2 } });
+    expect(c).toMatchObject({ state: "waiting", large: { memoryBytes: 23_192_823_398 } });
+    expect(c).not.toHaveProperty("large.cpu");
+    expect(d.state).toBe("waiting");
+    expect(d).not.toHaveProperty("large");
+  });
+
+  it("tells the crewmate what its large ask costs and how to ask less", () => {
+    const hold = "3f6c1d2e-8a4b-4c5d-9e7f-1a2b3c4d5e6f";
+    expect(loadLargeWords(hold, { cpu: 10, memoryBytes: gib }, { cpu: 11.2 })).toBe(
+      "This run asks for 10 of the 11.2 processors this computer gives one run with nothing else running. That is more than half, so it starts only when the line is nearly empty, and once it has been first in line for 5 minutes no run behind it starts. If the program can do its work with less, cancel it with infinitary-load-axi cancel 3f6c1d2e-8a4b-4c5d-9e7f-1a2b3c4d5e6f and run it again asking for less; it joins the end of the line.",
+    );
+    expect(
+      loadLargeWords(
+        hold,
+        { cpu: 10, memoryBytes: 12 * gib },
+        { cpu: 11.2, memoryBytes: 23_192_823_398 },
+      ),
+    ).toContain("asks for 10 of the 11.2 processors and 12288 of the 22118 MiB of memory this");
   });
 
   // INF-8949 fix 5, chosen by the captain: "keep a dropped wait's place for 2 minutes".

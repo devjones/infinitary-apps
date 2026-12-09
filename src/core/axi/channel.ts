@@ -32,7 +32,13 @@ import {
   type TaskIntegrations,
 } from "../integrations";
 import { windowsBash } from "../pi/windowsBash";
-import { type LoadClaim, type LoadReceipt, loadWaitWords, type TaskLoad } from "../placed/loadLine";
+import {
+  type LoadClaim,
+  type LoadReceipt,
+  loadLargeWords,
+  loadWaitWords,
+  type TaskLoad,
+} from "../placed/loadLine";
 import { claimShellGroup, type ShellGroups } from "../placed/shellGroups";
 import { hostPlatform } from "../platform";
 import type { SecretAskInput } from "../secrets/asks";
@@ -922,6 +928,9 @@ export class AxiChannel {
                   memoryMiB: Math.floor(run.free.memoryBytes / 1024 ** 2),
                 },
               }
+            : {}),
+          ...("large" in run && run.large && run.id
+            ? { warning: loadLargeWords(run.id, run.demand, run.large) }
             : {}),
         },
       };
