@@ -162,8 +162,8 @@ export function askedSpec(backend: SessionBackend, spec: HeldSpec, there: OpenTh
       ? { noClaudePluginSkills: true }
       : {}),
     ...(spec.noRepositorySkills ? { noRepositorySkills: true } : {}),
-    // Served commands, it binds the bridged tools there too, for its shell alone.
     ...(taskKey ? { taskKey } : {}),
+    // Served commands, it binds the bridged tools there too, for its shell alone.
     tools: [...spec.tools, ...(spec.appCommands ?? [])].map((tool) => tool.name),
     ...(spec.appCommands ? { appCommands: true } : {}),
     ...(spec.providerSearch !== undefined && takes.listsChange(deviceId, WEB_SEARCH_LIST)

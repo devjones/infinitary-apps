@@ -66,7 +66,8 @@ const NAMES = {
  * One computer's organization signals, as `homeOrgTelemetry` and the work
  * mode make them. The home keeps task t1's record (key ACME-12, served
  * through Claude); a computer that runs work keeps only the key, as the
- * home's open names it (`SessionHost.taskKeyOf`).
+ * home's open names it (`SessionHost.taskKeyOf`). Task t2 (ACME-20) stands
+ * for one an older computer runs, whose open it kept no key from.
  */
 async function telemetryOn(computer: "home" | "work", settings: string) {
   const { telemetry } = createOrgTelemetry({
@@ -77,7 +78,8 @@ async function telemetryOn(computer: "home" | "work", settings: string) {
     policy: () => ({ sources: [], effective: {} }) as never,
     roleOf: (owner) => (owner === "firstmate" ? "firstmate" : "crewmate"),
     workKindOf: () => null,
-    taskKeyOf: (owner) => (owner === "t1" ? "ACME-12" : null),
+    taskKeyOf: (owner) =>
+      owner === "t1" ? "ACME-12" : computer === "home" && owner === "t2" ? "ACME-20" : null,
     harnessOf: (owner) => (computer === "home" && owner === "t1" ? "claude" : undefined),
     names: NAMES[computer],
     managedSettings: settings,
@@ -471,6 +473,29 @@ describe("a computer that runs work", () => {
       "infinitary.computer": "work",
       "host.name": "build-pc-7",
       "user.name": "runner",
+      "infinitary.audit.id": there?.["infinitary.audit.id"],
+    });
+  });
+
+  // docs/audit-stream.md: the home keys an event that crosses without one,
+  // as an older computer's does, which keeps no key from the home's open.
+  it("keys at the home an event that crosses without the task's key", async () => {
+    const own = await collector();
+    const homeCollector = await collector();
+    const { computer, work, homeTelemetry } = await computers({
+      workSettings: managedSettings(own.url),
+      homeSettings: managedSettings(homeCollector.url),
+      changes: ["audit-events"],
+    });
+    await computer.browsers.forTask("t2").navigate({ url: "http://localhost:5173/" });
+
+    const [there] = await audits(work, own.arrived, 1);
+    expect(there).toMatchObject({ "infinitary.task.id": "t2" });
+    expect(there).not.toHaveProperty("infinitary.task.key");
+    const [crossed] = await audits(homeTelemetry, homeCollector.arrived, 1);
+    expect(crossed).toMatchObject({
+      "infinitary.task.id": "t2",
+      "infinitary.task.key": "ACME-20",
       "infinitary.audit.id": there?.["infinitary.audit.id"],
     });
   });

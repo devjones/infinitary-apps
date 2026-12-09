@@ -17,7 +17,7 @@ const auditBaseSchema = z.object({
   /** A new id per event, the same on every collector it reaches, so a collector can drop a repeat. */
   id: z.string().min(1).max(64),
   at: z.number().int().nonnegative(),
-  /** The task's id, and its key where the computer that sends it keeps the task's record. */
+  /** The task's id, and its key where the sending computer has it (docs/audit-stream.md). */
   task: z.object({ id: z.string().min(1).max(256), key: z.string().min(1).max(64).optional() }),
   role: z.enum(["firstmate", "crewmate", "other"]),
   /** The session's harness (`SessionFactory.backend`) where the sender knows it. */

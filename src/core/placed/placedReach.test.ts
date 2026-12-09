@@ -20,6 +20,13 @@ import {
   world,
 } from "../../../tests/helpers/placedWorld";
 import {
+  closeCollectors,
+  collector,
+  managedSettings,
+  records,
+  until,
+} from "../../../tests/helpers/otlpCollector";
+import {
   scriptedClaudeCleanup,
   scriptedClaudeWorld,
 } from "../../../tests/helpers/scriptedClaudeContract";
@@ -34,6 +41,8 @@ import { RESTART_REPLAY_NOTE, renderWake } from "../orchestrator/wakes";
 import { crewmatePlacedDir } from "../paths";
 import { CREWMATE_TOOLS } from "../pi/crewmateTaskTools";
 import { answeredReadText } from "../session/openReads";
+import { createOrgTelemetry } from "../usageReport/createOrgTelemetry";
+import type { OrgTelemetry } from "../usageReport/orgTelemetry";
 import { PlacedLedger } from "./placedLedger";
 
 /**
@@ -84,6 +93,46 @@ describe("a task that runs on a computer that runs work", () => {
     const key = home.tasks.get("t-keyed")?.key;
     expect(key).toMatch(/^[A-Z]+-\d+$/);
     expect(at.openedSpecs.at(-1)?.taskKey).toBe(key);
+  });
+
+  it("sends that computer's own audit records with the task's key from the home's open", async () => {
+    vi.stubEnv("CLAUDE_CONFIG_DIR", "");
+    const org = await collector();
+    let telemetry: OrgTelemetry | undefined;
+    const at = await world(undefined, {
+      orgTelemetry: (options) => {
+        const made = createOrgTelemetry({ ...options, managedSettings: managedSettings(org.url) });
+        telemetry = made.telemetry;
+        return made;
+      },
+    });
+    try {
+      const home = at.home();
+      model([{ text: "Made the footer blue." }]);
+      await at.start("t-audited");
+      await expect.poll(() => home.tasks.get("t-audited")?.outcome).toBe("Made the footer blue.");
+      await telemetry?.start();
+      telemetry?.audit("t-audited", {
+        name: "browser.page",
+        url: "http://localhost:5173/",
+        outcome: "opened",
+      });
+      await telemetry?.flush();
+      await until(
+        () => records(org.arrived).some((r) => r.name === "infinitary.browser.page"),
+        "the page record",
+      );
+      expect(records(org.arrived).find((r) => r.name === "infinitary.browser.page")).toMatchObject({
+        "infinitary.task.id": "t-audited",
+        "infinitary.task.key": home.tasks.get("t-audited")?.key,
+        "infinitary.computer": "work",
+      });
+    } finally {
+      vi.unstubAllEnvs();
+      telemetry?.stop();
+      await telemetry?.spool.running()?.catch(() => undefined);
+      await closeCollectors();
+    }
   });
 
   it("keeps the captain's reply waiting after a still-working line from that computer, as it does here (INF-1623)", async () => {

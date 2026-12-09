@@ -90,7 +90,10 @@ export type OrgTelemetryOptions = {
   roleOf(owner: string): UsageRole;
   /** A task's saved kind of work, where this computer keeps the task's record. */
   workKindOf(owner: string): UsageWorkKind | null;
-  /** A task's key, where this computer keeps the task's record. */
+  /**
+   * A task's key: from the task's record on the home, and from the home's
+   * open of its conversation on a computer that runs work.
+   */
   taskKeyOf(owner: string): string | null;
   /**
    * A task's harness where no session this computer's own factories opened
