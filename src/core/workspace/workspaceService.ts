@@ -5,7 +5,6 @@ import { mkdir, rename, rm, writeFile } from "node:fs/promises";
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { promisify } from "node:util";
 import { contributionOriginMatches } from "@shared/contributions";
-import { HERE } from "@shared/deviceNames";
 import type { FolderRefreshCause, FolderRefreshRefusal } from "@shared/folderRefresh";
 import type { KnownForgeHost } from "@shared/forge";
 import { forgeOf } from "@shared/forge";
@@ -41,6 +40,7 @@ import {
   releaseTaskRemote,
   taskRemoteName,
 } from "./git";
+import { countChangeLines, type LineTotals } from "./lineCount";
 import { landBesideFolder } from "./localLand";
 import { composedName, requireNamedRange } from "./naming";
 import {
@@ -91,8 +91,11 @@ export type TaskWorkspace = {
 /** What a change adds and deletes in text lines, against the commit it was read from. */
 export type ChangeLineCount = {
   base: string;
+  /** Lines in files the project does not mark generated. */
   added: number;
   deleted: number;
+  /** Lines in files `.gitattributes` marks `linguist-generated`; absent when none changed. */
+  generated?: LineTotals;
   /** What the change does under `.infinitary/`, for the merge card's line (docs/project-files.md). */
   projectFiles?: ProjectFileChange[];
   /** What it does to each setting `settings.json` sets, when it changes that file. */
@@ -495,7 +498,6 @@ export class WorkspaceService {
   /**
    * The offered change's net text edits. A batch it was rebuilt on is not
    * part of the change, so prefer that verified ancestor to the fork point.
-   * Histogram keeps repetitive regenerated text aligned.
    */
   async changeLines(
     repoDir: string,
@@ -518,26 +520,8 @@ export class WorkspaceService {
       const batch = await nearestAncestor(repoDir, headSha, batchBases);
       const base =
         batch && !(await isAncestor(repoDir, batch, startingPoint)) ? batch : startingPoint;
-      const out = await git(repoDir, [
-        "diff",
-        "--numstat",
-        "--diff-algorithm=histogram",
-        "-M",
-        "--ignore-submodules=none",
-        "--no-ext-diff",
-        "--no-textconv",
-        base,
-        headSha,
-      ]);
-      let added = 0;
-      let deleted = 0;
-      for (const line of out.split("\n")) {
-        // `-` in both columns is a binary file: no text lines.
-        const [plus, minus] = line.split("\t");
-        if (plus && /^\d+$/.test(plus)) added += Number(plus);
-        if (minus && /^\d+$/.test(minus)) deleted += Number(minus);
-      }
-      return { base, added, deleted, ...(await projectFolderChanges(repoDir, base, headSha)) };
+      const lines = await countChangeLines(repoDir, base, headSha);
+      return { base, ...lines, ...(await projectFolderChanges(repoDir, base, headSha)) };
     } catch {
       return null;
     }

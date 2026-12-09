@@ -6480,6 +6480,8 @@
     <string name="settleFollowupDeferredSentence">Đang chờ thay đổi này được gộp, rồi chờ bạn nhấn Bắt đầu. Không giữ lần gộp này lại.</string>
     <string name="settleFollowupFilingVerdict">Nhận định của thuyền phó: %1$s</string>
     <string name="settleIntoBranch">vào %1$s</string>
+    <string name="settleLinesGenerated">%1$s được tạo tự động</string>
+    <string name="settleLinesGeneratedRest">%1$s trong tệp được tạo tự động</string>
     <string name="settleMerging">Đang gộp</string>
     <string name="settleMergingAfterTurn">Sẽ gộp ngay khi thủy thủ hoàn tất việc đang làm</string>
     <string name="settleMergingChange">Đang gộp %1$s</string>

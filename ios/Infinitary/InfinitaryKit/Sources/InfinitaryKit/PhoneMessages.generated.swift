@@ -6063,6 +6063,8 @@ public enum PhoneMessages {
     public static func `settleFollowupDeferredSentence`() -> String { PhoneWords.format("settleFollowupDeferredSentence", []) }
     public static func `settleFollowupFilingVerdict`(`verdict`: String) -> String { PhoneWords.format("settleFollowupFilingVerdict", [`verdict`]) }
     public static func `settleIntoBranch`(`branch`: String) -> String { PhoneWords.format("settleIntoBranch", [`branch`]) }
+    public static func `settleLinesGenerated`(`lines`: String) -> String { PhoneWords.format("settleLinesGenerated", [`lines`]) }
+    public static func `settleLinesGeneratedRest`(`lines`: String) -> String { PhoneWords.format("settleLinesGeneratedRest", [`lines`]) }
     public static func `settleMerging`() -> String { PhoneWords.format("settleMerging", []) }
     public static func `settleMergingAfterTurn`() -> String { PhoneWords.format("settleMergingAfterTurn", []) }
     public static func `settleMergingChange`(`change`: String) -> String { PhoneWords.format("settleMergingChange", [`change`]) }
@@ -12700,6 +12702,8 @@ extension PhoneWords {
         "settleFollowupDeferredSentence": [],
         "settleFollowupFilingVerdict": ["verdict"],
         "settleIntoBranch": ["branch"],
+        "settleLinesGenerated": ["lines"],
+        "settleLinesGeneratedRest": ["lines"],
         "settleMerging": [],
         "settleMergingAfterTurn": [],
         "settleMergingChange": ["change"],

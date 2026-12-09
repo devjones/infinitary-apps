@@ -5848,6 +5848,8 @@
 "settleFollowupDeferredSentence" = "تنتظر دمج هذا، ثم تنتظر أن تضغط على بدء. لا تؤخر هذا الدمج.";
 "settleFollowupFilingVerdict" = "حكم نائب القبطان: %1$@";
 "settleIntoBranch" = "إلى الفرع %1$@";
+"settleLinesGenerated" = "%1$@ مولّدة";
+"settleLinesGeneratedRest" = "%1$@ في ملفات مولّدة";
 "settleMerging" = "جارٍ الدمج";
 "settleMergingAfterTurn" = "سيتم الدمج بعد أن ينهي فرد الطاقم ما يفعله";
 "settleMergingChange" = "جارٍ دمج %1$@";

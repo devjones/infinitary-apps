@@ -5848,6 +5848,8 @@
 "settleFollowupDeferredSentence" = "Aguarda esta mesclagem e depois que você pressione Iniciar. Não segura esta mesclagem.";
 "settleFollowupFilingVerdict" = "Parecer do seu imediato: %1$@";
 "settleIntoBranch" = "para %1$@";
+"settleLinesGenerated" = "%1$@ geradas";
+"settleLinesGeneratedRest" = "%1$@ em arquivos gerados";
 "settleMerging" = "Mesclando";
 "settleMergingAfterTurn" = "Mesclando assim que o tripulante terminar o que está fazendo";
 "settleMergingChange" = "Mesclando %1$@";

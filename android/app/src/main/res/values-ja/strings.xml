@@ -6480,6 +6480,8 @@
     <string name="settleFollowupDeferredSentence">このマージを待ち、その後あなたが開始を押すのを待ちます。このマージを止めません。</string>
     <string name="settleFollowupFilingVerdict">一等航海士の判断: %1$s</string>
     <string name="settleIntoBranch">%1$s へ</string>
+    <string name="settleLinesGenerated">生成ファイル %1$s</string>
+    <string name="settleLinesGeneratedRest">生成ファイルで %1$s</string>
     <string name="settleMerging">マージ中</string>
     <string name="settleMergingAfterTurn">担当の乗組員が今の作業を終えたらマージします</string>
     <string name="settleMergingChange">%1$s をマージ中</string>

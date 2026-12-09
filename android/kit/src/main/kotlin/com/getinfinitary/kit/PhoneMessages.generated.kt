@@ -6063,6 +6063,8 @@ object PhoneMessages {
     fun `settleFollowupDeferredSentence`(): String = PhoneWords.format("settleFollowupDeferredSentence", listOf())
     fun `settleFollowupFilingVerdict`(`verdict`: String): String = PhoneWords.format("settleFollowupFilingVerdict", listOf(`verdict`))
     fun `settleIntoBranch`(`branch`: String): String = PhoneWords.format("settleIntoBranch", listOf(`branch`))
+    fun `settleLinesGenerated`(`lines`: String): String = PhoneWords.format("settleLinesGenerated", listOf(`lines`))
+    fun `settleLinesGeneratedRest`(`lines`: String): String = PhoneWords.format("settleLinesGeneratedRest", listOf(`lines`))
     fun `settleMerging`(): String = PhoneWords.format("settleMerging", listOf())
     fun `settleMergingAfterTurn`(): String = PhoneWords.format("settleMergingAfterTurn", listOf())
     fun `settleMergingChange`(`change`: String): String = PhoneWords.format("settleMergingChange", listOf(`change`))

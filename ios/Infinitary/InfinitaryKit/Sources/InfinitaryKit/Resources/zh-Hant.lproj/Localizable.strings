@@ -5848,6 +5848,8 @@
 "settleFollowupDeferredSentence" = "等待這次合併，然後等待你按下開始。它不會拖住這次合併。";
 "settleFollowupFilingVerdict" = "大副的判斷：%1$@";
 "settleIntoBranch" = "合入 %1$@";
+"settleLinesGenerated" = "產生的檔案 %1$@";
+"settleLinesGeneratedRest" = "產生的檔案中 %1$@";
 "settleMerging" = "正在合併";
 "settleMergingAfterTurn" = "等負責的船員做完手邊的事，就會合併";
 "settleMergingChange" = "正在合併 %1$@";

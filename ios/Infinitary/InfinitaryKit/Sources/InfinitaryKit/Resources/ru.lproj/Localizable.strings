@@ -5848,6 +5848,8 @@
 "settleFollowupDeferredSentence" = "Она ждёт, пока это изменение будет слито, а затем — пока вы нажмёте «Запустить». Это слияние она не задерживает.";
 "settleFollowupFilingVerdict" = "Вердикт вашего старпома: %1$@";
 "settleIntoBranch" = "в %1$@";
+"settleLinesGenerated" = "сгенерировано %1$@";
+"settleLinesGeneratedRest" = "%1$@ в сгенерированных файлах";
 "settleMerging" = "Идёт слияние";
 "settleMergingAfterTurn" = "Слияние выполнится, когда член экипажа закончит текущую работу";
 "settleMergingChange" = "Идёт слияние %1$@";

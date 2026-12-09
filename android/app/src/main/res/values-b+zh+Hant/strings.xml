@@ -6480,6 +6480,8 @@
     <string name="settleFollowupDeferredSentence">等待這次合併，然後等待你按下開始。它不會拖住這次合併。</string>
     <string name="settleFollowupFilingVerdict">大副的判斷：%1$s</string>
     <string name="settleIntoBranch">合入 %1$s</string>
+    <string name="settleLinesGenerated">產生的檔案 %1$s</string>
+    <string name="settleLinesGeneratedRest">產生的檔案中 %1$s</string>
     <string name="settleMerging">正在合併</string>
     <string name="settleMergingAfterTurn">等負責的船員做完手邊的事，就會合併</string>
     <string name="settleMergingChange">正在合併 %1$s</string>

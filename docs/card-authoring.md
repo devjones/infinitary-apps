@@ -170,6 +170,7 @@ The strip is at most two parts, each the card's full width: the status line, and
   The host reads the lines from git at the offered version: the head the last check reading saw, else the task's branch.
   It counts from the recorded batch version the change builds on, the approved version a stacked part still builds on, or the merge base with the branch work goes into, the project's working branch when set (`WorkspaceService.changeLines`).
   Git uses histogram alignment for repetitive text, detects renames, and counts no text lines for binary files.
+  Files the offered version's `.gitattributes` marks `linguist-generated` are counted apart and named after the written lines (`+128 −42 · +9,310 −8 generated`, with `+9,310 added · −8 deleted in generated files` on rest), so a regenerated file neither swells the count nor hides; a change that touches no generated file shows the written lines alone.
   The task keeps the count with both versions.
   For work on another computer, the computer holding the Git history measures the count with its revision read; an older build may still use the old count.
   The lines show only while that reading is of the version on offer and are read again when that version or its base moves; an unread change shows nothing, never a zero.

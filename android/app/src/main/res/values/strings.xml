@@ -6690,6 +6690,8 @@
     <string name="settleFollowupDeferredSentence">It waits for this to merge, then for your Start. It does not hold this merge up.</string>
     <string name="settleFollowupFilingVerdict">Your first mate’s verdict: %1$s</string>
     <string name="settleIntoBranch">into %1$s</string>
+    <string name="settleLinesGenerated">%1$s generated</string>
+    <string name="settleLinesGeneratedRest">%1$s in generated files</string>
     <string name="settleMerging">Merging</string>
     <string name="settleMergingAfterTurn">Merging once its crewmate finishes what it is doing</string>
     <string name="settleMergingChange">Merging %1$s</string>

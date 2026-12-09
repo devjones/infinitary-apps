@@ -5232,6 +5232,8 @@
   {"said":{"m":"settleFollowupDeferredSentence"},"words":"It waits for this to merge, then for your Start. It does not hold this merge up."},
   {"said":{"m":"settleFollowupFilingVerdict","a":{"verdict":"‹verdict›"}},"words":"Your first mate’s verdict: ‹verdict›"},
   {"said":{"m":"settleIntoBranch","a":{"branch":"‹branch›"}},"words":"into ‹branch›"},
+  {"said":{"m":"settleLinesGenerated","a":{"lines":"‹lines›"}},"words":"‹lines› generated"},
+  {"said":{"m":"settleLinesGeneratedRest","a":{"lines":"‹lines›"}},"words":"‹lines› in generated files"},
   {"said":{"m":"settleMerging"},"words":"Merging"},
   {"said":{"m":"settleMergingAfterTurn"},"words":"Merging once its crewmate finishes what it is doing"},
   {"said":{"m":"settleMergingChange","a":{"change":"‹change›"}},"words":"Merging ‹change›"},

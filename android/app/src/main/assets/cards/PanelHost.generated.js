@@ -168876,6 +168876,70 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `into ${branch}`;
   }
+  function settleLinesGenerated(input2) {
+    const lines = input2.lines;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${lines} مولّدة`;
+      case "de":
+        return `${lines} generiert`;
+      case "es":
+        return `${lines} generadas`;
+      case "fr":
+        return `${lines} générées`;
+      case "ja":
+        return `生成ファイル ${lines}`;
+      case "ko":
+        return `생성된 파일 ${lines}`;
+      case "pt-BR":
+        return `${lines} geradas`;
+      case "ru":
+        return `сгенерировано ${lines}`;
+      case "vi":
+        return `${lines} được tạo tự động`;
+      case "zh-Hans":
+        return `生成文件 ${lines}`;
+      case "zh-Hant":
+        return `產生的檔案 ${lines}`;
+      case "en-XA":
+        return `[${lines} ĝéñéŕáţéð ~~~~]`;
+      case "ar-XB":
+        return `${lines}‮ generated‬`;
+    }
+    return `${lines} generated`;
+  }
+  function settleLinesGeneratedRest(input2) {
+    const lines = input2.lines;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${lines} في ملفات مولّدة`;
+      case "de":
+        return `${lines} in generierten Dateien`;
+      case "es":
+        return `${lines} en archivos generados`;
+      case "fr":
+        return `${lines} dans des fichiers générés`;
+      case "ja":
+        return `生成ファイルで ${lines}`;
+      case "ko":
+        return `생성된 파일에서 ${lines}`;
+      case "pt-BR":
+        return `${lines} em arquivos gerados`;
+      case "ru":
+        return `${lines} в сгенерированных файлах`;
+      case "vi":
+        return `${lines} trong tệp được tạo tự động`;
+      case "zh-Hans":
+        return `生成文件中 ${lines}`;
+      case "zh-Hant":
+        return `產生的檔案中 ${lines}`;
+      case "en-XA":
+        return `[${lines} îñ ĝéñéŕáţéð ƒîļéš ~~~~~~~]`;
+      case "ar-XB":
+        return `${lines}‮ in generated files‬`;
+    }
+    return `${lines} in generated files`;
+  }
   function settleMerging() {
     switch (currentLanguage()) {
       case "ar":
@@ -192834,6 +192898,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settleFollowupDeferredSentence,
     settleFollowupFilingVerdict,
     settleIntoBranch,
+    settleLinesGenerated,
+    settleLinesGeneratedRest,
     settleMerging,
     settleMergingAfterTurn,
     settleMergingChange,
@@ -198207,6 +198273,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settleFollowupDeferredSentence": [],
     "settleFollowupFilingVerdict": ["verdict"],
     "settleIntoBranch": ["branch"],
+    "settleLinesGenerated": ["lines"],
+    "settleLinesGeneratedRest": ["lines"],
     "settleMerging": [],
     "settleMergingAfterTurn": [],
     "settleMergingChange": ["change"],

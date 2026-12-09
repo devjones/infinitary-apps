@@ -6900,6 +6900,8 @@
     <string name="settleFollowupDeferredSentence">Elle attend cette fusion, puis que vous appuyiez sur Démarrer. Elle ne retarde pas cette fusion.</string>
     <string name="settleFollowupFilingVerdict">Avis de votre second : %1$s</string>
     <string name="settleIntoBranch">vers %1$s</string>
+    <string name="settleLinesGenerated">%1$s générées</string>
+    <string name="settleLinesGeneratedRest">%1$s dans des fichiers générés</string>
     <string name="settleMerging">Fusion en cours</string>
     <string name="settleMergingAfterTurn">Fusion dès que son équipier aura fini ce qu’il fait</string>
     <string name="settleMergingChange">Fusion de %1$s</string>

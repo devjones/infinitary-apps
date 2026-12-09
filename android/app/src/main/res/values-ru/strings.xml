@@ -7110,6 +7110,8 @@
     <string name="settleFollowupDeferredSentence">Она ждёт, пока это изменение будет слито, а затем — пока вы нажмёте «Запустить». Это слияние она не задерживает.</string>
     <string name="settleFollowupFilingVerdict">Вердикт вашего старпома: %1$s</string>
     <string name="settleIntoBranch">в %1$s</string>
+    <string name="settleLinesGenerated">сгенерировано %1$s</string>
+    <string name="settleLinesGeneratedRest">%1$s в сгенерированных файлах</string>
     <string name="settleMerging">Идёт слияние</string>
     <string name="settleMergingAfterTurn">Слияние выполнится, когда член экипажа закончит текущую работу</string>
     <string name="settleMergingChange">Идёт слияние %1$s</string>

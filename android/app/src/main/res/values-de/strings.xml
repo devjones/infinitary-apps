@@ -6690,6 +6690,8 @@
     <string name="settleFollowupDeferredSentence">Sie wartet, bis dies zusammengeführt ist, danach auf dein Starten. Sie hält dieses Zusammenführen nicht auf.</string>
     <string name="settleFollowupFilingVerdict">Urteil deines ersten Offiziers: %1$s</string>
     <string name="settleIntoBranch">in %1$s</string>
+    <string name="settleLinesGenerated">%1$s generiert</string>
+    <string name="settleLinesGeneratedRest">%1$s in generierten Dateien</string>
     <string name="settleMerging">Wird zusammengeführt</string>
     <string name="settleMergingAfterTurn">Wird zusammengeführt, sobald sein Crewmitglied mit seiner aktuellen Arbeit fertig ist</string>
     <string name="settleMergingChange">%1$s wird zusammengeführt</string>

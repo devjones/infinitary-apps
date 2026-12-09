@@ -1278,6 +1278,13 @@ export const workOrders = {
           base: commitSchema,
           added: z.number().int().nonnegative(),
           deleted: z.number().int().nonnegative(),
+          /** Lines in files marked generated, apart from the counts above; absent from an older computer. */
+          generated: z
+            .object({
+              added: z.number().int().nonnegative(),
+              deleted: z.number().int().nonnegative(),
+            })
+            .optional(),
           /** What the change does under `.infinitary/`; absent from an older computer. */
           projectFiles: z.array(projectFileChangeSchema).max(PROJECT_FILE_CHANGES_KEPT).optional(),
           /** What it does to each setting `settings.json` sets; absent from an older computer. */

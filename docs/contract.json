@@ -163489,6 +163489,25 @@
                   "minimum": 0,
                   "maximum": 9007199254740991
                 },
+                "generated": {
+                  "type": "object",
+                  "properties": {
+                    "added": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "deleted": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "added",
+                    "deleted"
+                  ]
+                },
                 "projectFiles": {
                   "maxItems": 50,
                   "type": "array",

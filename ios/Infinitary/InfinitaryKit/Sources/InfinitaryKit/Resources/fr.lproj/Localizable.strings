@@ -5848,6 +5848,8 @@
 "settleFollowupDeferredSentence" = "Elle attend cette fusion, puis que vous appuyiez sur Démarrer. Elle ne retarde pas cette fusion.";
 "settleFollowupFilingVerdict" = "Avis de votre second : %1$@";
 "settleIntoBranch" = "vers %1$@";
+"settleLinesGenerated" = "%1$@ générées";
+"settleLinesGeneratedRest" = "%1$@ dans des fichiers générés";
 "settleMerging" = "Fusion en cours";
 "settleMergingAfterTurn" = "Fusion dès que son équipier aura fini ce qu’il fait";
 "settleMergingChange" = "Fusion de %1$@";

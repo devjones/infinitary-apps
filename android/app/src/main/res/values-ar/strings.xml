@@ -7530,6 +7530,8 @@
     <string name="settleFollowupDeferredSentence">تنتظر دمج هذا، ثم تنتظر أن تضغط على بدء. لا تؤخر هذا الدمج.</string>
     <string name="settleFollowupFilingVerdict">حكم نائب القبطان: %1$s</string>
     <string name="settleIntoBranch">إلى الفرع %1$s</string>
+    <string name="settleLinesGenerated">%1$s مولّدة</string>
+    <string name="settleLinesGeneratedRest">%1$s في ملفات مولّدة</string>
     <string name="settleMerging">جارٍ الدمج</string>
     <string name="settleMergingAfterTurn">سيتم الدمج بعد أن ينهي فرد الطاقم ما يفعله</string>
     <string name="settleMergingChange">جارٍ دمج %1$s</string>

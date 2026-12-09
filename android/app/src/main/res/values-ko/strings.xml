@@ -6480,6 +6480,8 @@
     <string name="settleFollowupDeferredSentence">이 병합을 기다린 뒤 시작을 누르기를 기다려요. 이 병합을 막지 않아요.</string>
     <string name="settleFollowupFilingVerdict">일등항해사의 판단: %1$s</string>
     <string name="settleIntoBranch">%1$s(으)로</string>
+    <string name="settleLinesGenerated">생성된 파일 %1$s</string>
+    <string name="settleLinesGeneratedRest">생성된 파일에서 %1$s</string>
     <string name="settleMerging">병합 중</string>
     <string name="settleMergingAfterTurn">선원이 하던 일을 마치면 병합해요</string>
     <string name="settleMergingChange">%1$s 병합 중</string>

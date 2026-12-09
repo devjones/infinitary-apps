@@ -6900,6 +6900,8 @@
     <string name="settleFollowupDeferredSentence">Aguarda esta mesclagem e depois que você pressione Iniciar. Não segura esta mesclagem.</string>
     <string name="settleFollowupFilingVerdict">Parecer do seu imediato: %1$s</string>
     <string name="settleIntoBranch">para %1$s</string>
+    <string name="settleLinesGenerated">%1$s geradas</string>
+    <string name="settleLinesGeneratedRest">%1$s em arquivos gerados</string>
     <string name="settleMerging">Mesclando</string>
     <string name="settleMergingAfterTurn">Mesclando assim que o tripulante terminar o que está fazendo</string>
     <string name="settleMergingChange">Mesclando %1$s</string>

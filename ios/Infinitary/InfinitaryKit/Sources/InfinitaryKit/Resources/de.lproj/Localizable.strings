@@ -5848,6 +5848,8 @@
 "settleFollowupDeferredSentence" = "Sie wartet, bis dies zusammengeführt ist, danach auf dein Starten. Sie hält dieses Zusammenführen nicht auf.";
 "settleFollowupFilingVerdict" = "Urteil deines ersten Offiziers: %1$@";
 "settleIntoBranch" = "in %1$@";
+"settleLinesGenerated" = "%1$@ generiert";
+"settleLinesGeneratedRest" = "%1$@ in generierten Dateien";
 "settleMerging" = "Wird zusammengeführt";
 "settleMergingAfterTurn" = "Wird zusammengeführt, sobald sein Crewmitglied mit seiner aktuellen Arbeit fertig ist";
 "settleMergingChange" = "%1$@ wird zusammengeführt";

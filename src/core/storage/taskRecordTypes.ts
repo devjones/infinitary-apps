@@ -520,8 +520,15 @@ export type TaskDelivery = {
   changeLines?: {
     base: string;
     head: string;
+    /** Lines in files the project does not mark generated. */
     added: number;
     deleted: number;
+    /**
+     * Lines in files its `.gitattributes` marks `linguist-generated`, counted
+     * apart and named beside the others; absent when none changed, or read
+     * by an older build, whose `added` and `deleted` hold every file.
+     */
+    generated?: { added: number; deleted: number };
     at: number;
     /** What the change does under `.infinitary/`, read with the lines (docs/project-files.md). */
     projectFiles?: ProjectFileChange[];

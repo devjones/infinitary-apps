@@ -6900,6 +6900,8 @@
     <string name="settleFollowupDeferredSentence">Espera a que esto se fusione y luego a que pulses Iniciar. No retrasa esta fusión.</string>
     <string name="settleFollowupFilingVerdict">Veredicto de tu primer oficial: %1$s</string>
     <string name="settleIntoBranch">a %1$s</string>
+    <string name="settleLinesGenerated">%1$s generadas</string>
+    <string name="settleLinesGeneratedRest">%1$s en archivos generados</string>
     <string name="settleMerging">Fusionando</string>
     <string name="settleMergingAfterTurn">Fusionando cuando su tripulante termine lo que está haciendo</string>
     <string name="settleMergingChange">Fusionando %1$s</string>

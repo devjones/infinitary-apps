@@ -5848,6 +5848,8 @@
 "settleFollowupDeferredSentence" = "このマージを待ち、その後あなたが開始を押すのを待ちます。このマージを止めません。";
 "settleFollowupFilingVerdict" = "一等航海士の判断: %1$@";
 "settleIntoBranch" = "%1$@ へ";
+"settleLinesGenerated" = "生成ファイル %1$@";
+"settleLinesGeneratedRest" = "生成ファイルで %1$@";
 "settleMerging" = "マージ中";
 "settleMergingAfterTurn" = "担当の乗組員が今の作業を終えたらマージします";
 "settleMergingChange" = "%1$@ をマージ中";

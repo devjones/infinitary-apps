@@ -5848,6 +5848,8 @@
 "settleFollowupDeferredSentence" = "It waits for this to merge, then for your Start. It does not hold this merge up.";
 "settleFollowupFilingVerdict" = "Your first mate’s verdict: %1$@";
 "settleIntoBranch" = "into %1$@";
+"settleLinesGenerated" = "%1$@ generated";
+"settleLinesGeneratedRest" = "%1$@ in generated files";
 "settleMerging" = "Merging";
 "settleMergingAfterTurn" = "Merging once its crewmate finishes what it is doing";
 "settleMergingChange" = "Merging %1$@";

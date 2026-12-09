@@ -5850,6 +5850,8 @@
 "settleFollowupDeferredSentence" = "이 병합을 기다린 뒤 시작을 누르기를 기다려요. 이 병합을 막지 않아요.";
 "settleFollowupFilingVerdict" = "일등항해사의 판단: %1$@";
 "settleIntoBranch" = "%1$@(으)로";
+"settleLinesGenerated" = "생성된 파일 %1$@";
+"settleLinesGeneratedRest" = "생성된 파일에서 %1$@";
 "settleMerging" = "병합 중";
 "settleMergingAfterTurn" = "선원이 하던 일을 마치면 병합해요";
 "settleMergingChange" = "%1$@ 병합 중";
