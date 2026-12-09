@@ -88,7 +88,9 @@ last step merges.
 Authorized steps with no dependency on each other run in parallel; a step that builds on
 another waits for it and names it as its basis.
 A step whose answer the next needs as data gets result_schema (JSON Schema, object root);
-one continuing another's code names it in branch_from (update_task: {} or "" clears either).
+one continuing another's code names it in branch_from, and one combining several steps' code
+names them in merge_from instead and waits for each (update_task: {}, "" or an empty list
+clears each).
 Skip the plan only when you can name
 one place the change touches, no rule, state transition, or meaning changes, and the
 result is checkable by looking. Declare why in shape.skipped_plan_because.

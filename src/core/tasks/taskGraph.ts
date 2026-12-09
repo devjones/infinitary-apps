@@ -674,8 +674,9 @@ export class TaskGraph {
    * of the others first. A wait `needs_merge` names never starts it, and
    * neither does any wait of a side-effect task (`shape.side_effect`),
    * whose outside action must follow work that merged ("A side-effect
-   * task"). `among` keeps only that one wait: the part a started task was
-   * built on.
+   * task"), or of a task that combines others (`shape.merge_from`), whose
+   * start reads only closed work (`mergeFromSources`). `among` keeps only
+   * that one wait: the part a started task was built on.
    */
   private approvedPrerequisite(
     record: Pick<TaskRecord, "id" | "shape">,
@@ -683,7 +684,7 @@ export class TaskGraph {
   ): ApprovedBase | undefined {
     const full = this.writer.store.get(record.id);
     if (!full || this.tasks.policiesOf(full)?.delivery.value !== "queue-pr") return undefined;
-    if (full.shape?.side_effect) return undefined;
+    if (full.shape?.side_effect || full.shape?.merge_from?.length) return undefined;
     const needs = this.needsMerge(record);
     const waits = this.blocksIn(
       record.id,

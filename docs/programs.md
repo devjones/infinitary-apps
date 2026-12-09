@@ -112,7 +112,7 @@ A part dropped by anyone answers `null`.
 ## Parts that combine
 
 A `task()` call whose `from` lists two or more labels files a part that brings those parts' work together, for a Gather whose parts each changed code that ships as one branch.
-Its shape names them in `merge_from`, their keys in the order listed, and no `branch_from` (`WorkShape.merge_from`, `src/shared/routingPolicy.ts`): only the program runner writes it, it is saved in the shape with no migration of its own, the tasks key read shows it, and a repository move keeps the part beside the parts it combines (`refuseRepositoryMove`, `RepositoryMoves`).
+Its shape names them in `merge_from`, their keys in the order listed, and no `branch_from` (`WorkShape.merge_from`, `src/shared/routingPolicy.ts`): the program runner writes it, and the first mate names the same list on a task of its own (`docs/task-record.md`, "A typed result and where a working copy starts"); it is saved in the shape with no migration of its own, the tasks key read shows it, and a repository move keeps a task that combines others beside each task it combines, whatever parent either has (`refuseRepositoryMove`, `RepositoryMoves`).
 It is filed when each label names a part of the same repository, and refused in words otherwise (`mergeFromShape`, `src/core/orchestrator/workShape.ts`).
 
 It starts at the branch work goes into, as it stands at the start, on this Mac or on a computer that runs work, Mac, Linux or Windows alike.

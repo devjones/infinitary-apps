@@ -223225,12 +223225,12 @@ ${startersHtml()}`;
      */
     branch_from: string().optional(),
     /**
-     * The earlier parts of a program, by key in the order the script listed
-     * them, whose saved work this part brings in, each as one commit of its
-     * own (docs/programs.md, "Parts that combine"). Written only by the
-     * program runner when a task() call's `from` lists two or more parts,
-     * never beside `branch_from`: the part starts at the branch work goes
-     * into, and its brief names each part's saved commit.
+     * The tasks, by key in the order listed, whose saved work this task
+     * brings in, each as one commit of its own (docs/programs.md, "Parts that
+     * combine"): written by the program runner when a task() call's `from`
+     * lists two or more parts, or declared by the first mate. Never beside
+     * `branch_from`: the task starts at the branch work goes into, and its
+     * brief names each listed task's saved commit.
      */
     merge_from: array(string()).optional(),
     /**
@@ -223440,6 +223440,7 @@ ${startersHtml()}`;
     skipped_plan_because: true,
     result_schema: true,
     branch_from: true,
+    merge_from: true,
     start_at_approval: true,
     needs_merge: true,
     side_effect: true,
