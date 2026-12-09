@@ -29786,6 +29786,11 @@
                       "question",
                       "values"
                     ]
+                  },
+                  "site": {
+                    "type": "string",
+                    "maxLength": 253,
+                    "pattern": "^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\\.)+[a-z][a-z0-9-]*[a-z0-9]$"
                   }
                 },
                 "required": [
@@ -31451,6 +31456,11 @@
                         "question",
                         "values"
                       ]
+                    },
+                    "site": {
+                      "type": "string",
+                      "maxLength": 253,
+                      "pattern": "^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\\.)+[a-z][a-z0-9-]*[a-z0-9]$"
                     }
                   },
                   "required": [
@@ -32930,6 +32940,11 @@
                         "question",
                         "values"
                       ]
+                    },
+                    "site": {
+                      "type": "string",
+                      "maxLength": 253,
+                      "pattern": "^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\\.)+[a-z][a-z0-9-]*[a-z0-9]$"
                     }
                   },
                   "required": [
@@ -36508,6 +36523,11 @@
                         "question",
                         "values"
                       ]
+                    },
+                    "site": {
+                      "type": "string",
+                      "maxLength": 253,
+                      "pattern": "^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\\.)+[a-z][a-z0-9-]*[a-z0-9]$"
                     }
                   },
                   "required": [
@@ -38185,6 +38205,11 @@
                     "question",
                     "values"
                   ]
+                },
+                "site": {
+                  "type": "string",
+                  "maxLength": 253,
+                  "pattern": "^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\\.)+[a-z][a-z0-9-]*[a-z0-9]$"
                 }
               },
               "required": [
@@ -69056,6 +69081,11 @@
                                           "question",
                                           "values"
                                         ]
+                                      },
+                                      "site": {
+                                        "type": "string",
+                                        "maxLength": 253,
+                                        "pattern": "^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\\.)+[a-z][a-z0-9-]*[a-z0-9]$"
                                       }
                                     },
                                     "required": [
@@ -71100,6 +71130,11 @@
                                     "question",
                                     "values"
                                   ]
+                                },
+                                "site": {
+                                  "type": "string",
+                                  "maxLength": 253,
+                                  "pattern": "^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\\.)+[a-z][a-z0-9-]*[a-z0-9]$"
                                 }
                               },
                               "required": [
@@ -73060,6 +73095,11 @@
                                           "question",
                                           "values"
                                         ]
+                                      },
+                                      "site": {
+                                        "type": "string",
+                                        "maxLength": 253,
+                                        "pattern": "^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\\.)+[a-z][a-z0-9-]*[a-z0-9]$"
                                       }
                                     },
                                     "required": [
@@ -79915,6 +79955,11 @@
                                       "question",
                                       "values"
                                     ]
+                                  },
+                                  "site": {
+                                    "type": "string",
+                                    "maxLength": 253,
+                                    "pattern": "^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\\.)+[a-z][a-z0-9-]*[a-z0-9]$"
                                   }
                                 },
                                 "required": [
@@ -81873,6 +81918,11 @@
                                       "question",
                                       "values"
                                     ]
+                                  },
+                                  "site": {
+                                    "type": "string",
+                                    "maxLength": 253,
+                                    "pattern": "^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\\.)+[a-z][a-z0-9-]*[a-z0-9]$"
                                   }
                                 },
                                 "required": [
@@ -126000,6 +126050,11 @@
                             "question",
                             "values"
                           ]
+                        },
+                        "site": {
+                          "type": "string",
+                          "maxLength": 253,
+                          "pattern": "^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\\.)+[a-z][a-z0-9-]*[a-z0-9]$"
                         }
                       },
                       "required": [
@@ -129202,6 +129257,11 @@
                             "question",
                             "values"
                           ]
+                        },
+                        "site": {
+                          "type": "string",
+                          "maxLength": 253,
+                          "pattern": "^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\\.)+[a-z][a-z0-9-]*[a-z0-9]$"
                         }
                       },
                       "required": [
@@ -130496,6 +130556,11 @@
                                 "question",
                                 "values"
                               ]
+                            },
+                            "site": {
+                              "type": "string",
+                              "maxLength": 253,
+                              "pattern": "^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\\.)+[a-z][a-z0-9-]*[a-z0-9]$"
                             }
                           },
                           "required": [
@@ -144069,6 +144134,11 @@
                       "question",
                       "values"
                     ]
+                  },
+                  "site": {
+                    "type": "string",
+                    "maxLength": 253,
+                    "pattern": "^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\\.)+[a-z][a-z0-9-]*[a-z0-9]$"
                   }
                 },
                 "required": [
@@ -147377,6 +147447,11 @@
                                           "question",
                                           "values"
                                         ]
+                                      },
+                                      "site": {
+                                        "type": "string",
+                                        "maxLength": 253,
+                                        "pattern": "^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\\.)+[a-z][a-z0-9-]*[a-z0-9]$"
                                       }
                                     },
                                     "required": [
@@ -149384,6 +149459,11 @@
                                           "question",
                                           "values"
                                         ]
+                                      },
+                                      "site": {
+                                        "type": "string",
+                                        "maxLength": 253,
+                                        "pattern": "^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\\.)+[a-z][a-z0-9-]*[a-z0-9]$"
                                       }
                                     },
                                     "required": [

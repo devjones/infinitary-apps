@@ -33301,6 +33301,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `anything to add?`;
   }
+  function cardRequiredActionCrewBrowser() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `نفّذها في متصفح الطاقم`;
+      case "de":
+        return `Im Browser der Crew erledigen`;
+      case "es":
+        return `Hacerlo en el navegador de la tripulación`;
+      case "fr":
+        return `Le faire dans le navigateur de l’équipage`;
+      case "ja":
+        return `乗組員のブラウザーで行う`;
+      case "ko":
+        return `선원들의 브라우저에서 하기`;
+      case "pt-BR":
+        return `Fazer no navegador da tripulação`;
+      case "ru":
+        return `Сделать в браузере экипажа`;
+      case "vi":
+        return `Làm trong trình duyệt của thủy thủ đoàn`;
+      case "zh-Hans":
+        return `在船员的浏览器中完成`;
+      case "zh-Hant":
+        return `在船員的瀏覽器中完成`;
+      case "en-XA":
+        return `[Ðö îţ îñ ţĥé çŕéŵ'š ƀŕöŵšéŕ ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Do it in the crew's browser‬`;
+    }
+    return `Do it in the crew's browser`;
+  }
   function cardRequiredActionWaits(input2) {
     const task = input2.task;
     switch (currentLanguage()) {
@@ -189565,6 +189596,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardRecordWhy,
     cardRecordYouSaid,
     cardReplyHint,
+    cardRequiredActionCrewBrowser,
     cardRequiredActionWaits,
     cardRequiredActionsLead,
     cardReviewFinding,
@@ -194969,6 +195001,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardRecordWhy": [],
     "cardRecordYouSaid": [],
     "cardReplyHint": [],
+    "cardRequiredActionCrewBrowser": [],
     "cardRequiredActionWaits": ["task"],
     "cardRequiredActionsLead": [],
     "cardReviewFinding": [],
@@ -200215,7 +200248,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     criterion: string().min(1).max(1e3),
     prerequisites: array(string().min(1).max(64)).max(50),
     completion: requiredActionCompletionSchema,
-    when: requiredActionWhenSchema.optional()
+    when: requiredActionWhenSchema.optional(),
+    /**
+     * The host of the website the step is done on, such as play.google.com: its card then offers
+     * to hand the step to a task's browser (docs/required-actions.md, "A step on a website").
+     */
+    site: string().max(253).regex(/^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z][a-z0-9-]*[a-z0-9]$/).optional()
   });
   const requiredActionsSchema = array(requiredActionSchema).max(20);
   const newRequiredActionSchema = requiredActionSchema.extend({ whyOnlyYou });

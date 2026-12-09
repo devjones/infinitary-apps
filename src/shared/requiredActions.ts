@@ -51,6 +51,7 @@ export type RequiredActionShape = {
   prerequisites: z.ZodArray<z.ZodString>;
   completion: z.ZodType<RequiredActionCompletion>;
   when: z.ZodOptional<z.ZodType<RequiredActionWhen>>;
+  site: z.ZodOptional<z.ZodString>;
 };
 
 /** Display-only obligations, never executable instructions or permission to run them. */
@@ -70,6 +71,15 @@ export const requiredActionSchema: z.ZodObject<RequiredActionShape, z.core.$stri
   prerequisites: z.array(z.string().min(1).max(64)).max(50),
   completion: requiredActionCompletionSchema,
   when: requiredActionWhenSchema.optional(),
+  /**
+   * The host of the website the step is done on, such as play.google.com: its card then offers
+   * to hand the step to a task's browser (docs/required-actions.md, "A step on a website").
+   */
+  site: z
+    .string()
+    .max(253)
+    .regex(/^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z][a-z0-9-]*[a-z0-9]$/)
+    .optional(),
 });
 export const requiredActionsSchema = z.array(requiredActionSchema).max(20);
 // Kept cards and offers predate the reason; only authors of new steps must supply it.
