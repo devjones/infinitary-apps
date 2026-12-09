@@ -880,7 +880,7 @@ export async function createServices(
     accounts: (providerId) => vault.list(providerId),
     sessions: sessionFactories,
     bindAccount: (accountId, providerId) => crewBinder.bindAccount(accountId, providerId),
-    selectAccount: (taskId, providerId) => accounts.selectForSpawn(taskId, providerId),
+    selectAccount: (taskId, providerId) => homeRouting.accounts.selectForSpawn(taskId, providerId),
     availableModels: () => routableModels(),
     catalog: () => quota.latestModels()?.models ?? [],
     recordUsage,
