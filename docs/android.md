@@ -93,9 +93,12 @@ Home says Out of reach and Catching up as the iPhone does, and gives one soft ha
 The bar's strip is Material 3's connected button group: Home, Tasks and Activity, each an icon with its name read aloud.
 On a compact window the strip switches the screen; on a wide one (`PhoneLayout.wide`) Home stays on the right and a sidebar on the left holds Tasks or Activity.
 Tasks draws the kit's `PhoneTaskList` sections with their marks, words and wait lines, a search that also reads older closed work from the computer, and the tag row; Backlog and Done fold.
+The board follows the computer's deltas (`PhoneBoard.applying`) and reads it whole again past a gap; closed rows are read only when Done is opened, a search runs or a closed task's key is pressed.
 Pressing a row follows `PhoneBoard.opening`: a card waiting on the captain comes forward on Home, otherwise the task's record opens.
-A long press, or the keyboard's context-menu key, offers Open record and Pin.
+A row's Start sits on it as on the Mac (`PhoneRowMoves.rowStart`), and a long press, or the keyboard's context-menu key, offers the Mac's row moves (`PhoneRowMoves.longPress`), asking first where the Mac asks.
+Each move shows at the tap and goes back if the computer refuses it.
 The record draws `PhoneRecord`'s bar, status, attention, facts and tabs: Info, Cards, Activity and Crewmate.
+Info folds the captain's words, why the task was filed and why it has no plan under the goal, shows its tags, and closes the crewmate, branch and policies in a More row.
 Its bar offers Drop, Dismiss and the next step (Start, Try again, Continue, Start again, Show the card or Done), and the Crewmate tab shows the transcript, Stop and the Steer box with photos.
 Predictive back draws the record following the gesture and closes it when the gesture commits.
 The Files tab waits for files on cards in Phase 2.
@@ -107,6 +110,7 @@ The project filter (`PhoneProjectFocus`) narrows Tasks, Activity and Home's card
 The message box floats over Home with the last two rounds above it, the older one dimmed and fading once its reply is complete.
 It sends the words and up to the picture budget's photos from the system Photo Picker, as JPEG of at most 2,048 px with 25 MB a set (`PhonePictureBudget`); dictation is the keyboard's own.
 A message is shown at the tap and comes back into the box when the computer refuses it.
+On a computer that lets the phone only read, the box sends plain words to a home that hears messages while reading, and stays closed otherwise.
 Pressing the rounds opens the Conversation sheet: Everything reads the computer's pages of 30 rounds oldest first, with day and time marks, and Cards lists the cards waiting on the captain and those they answered.
 A computer from before the Conversation answers no read, so the last turn stands in and the sheet says so.
 
