@@ -188,6 +188,7 @@ const BROWSER_OFF: ManagedPolicy = {
       state: "read",
       values: { disableBrowser: true },
       unknownKeys: [],
+      unknownValues: [],
     },
   ],
   effective: { ...NO_POLICY, disableBrowser: true },

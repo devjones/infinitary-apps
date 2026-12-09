@@ -1,5 +1,10 @@
 import * as m from "@shared/i18n/messages.generated";
-import { type ManagedPolicy, NO_POLICY, type PolicySourceOf, policyOf } from "@shared/managedPolicy";
+import {
+  type ManagedPolicy,
+  NO_POLICY,
+  type PolicySourceOf,
+  policyOf,
+} from "@shared/managedPolicy";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { LIST_RULES } from "../../../../tests/fixtures/policyListRules";
