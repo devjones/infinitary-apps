@@ -47,6 +47,54 @@ public enum PhoneSwipeDecideMotion {
     }
 }
 
+/// INF-10660's bookmark, the captain's pick for the throw's label: a tab drawn behind the card's face on the edge the
+/// card moves away from, which slides out as the card travels so its label stays on screen through the whole throw.
+public enum PhoneSwipeBookmark {
+    /// From the card's top to the bookmark's top edge.
+    public static let topPt: Double = 40
+    public static let heightPt: Double = 50
+    /// Always under the card, so the bookmark reads as attached to it.
+    public static let tuckPt: Double = 14
+    /// The least room kept between the bookmark's outer end and the stage's edge, measured through the lean.
+    public static let marginPt: Double = 10
+    /// The notched ribbon tail at the outer end, and how deep its notch cuts in.
+    public static let tailPt: Double = 16
+    public static let notchPt: Double = 13
+    /// Between the label and the end under the card; the label's other side keeps 3 points beside the tail.
+    public static let paddingPt: Double = 28
+    /// A held throw's reason pill, in the tab strip's place.
+    public static let reasonPillPt: Double = 48
+    /// The bookmark is fully shown once the card has travelled this share of the way to the decide line.
+    public static let fadeInShare: Double = 0.25
+
+    /// How far a bookmark `width` points long shows past the card's trailing edge: as far as the stage leaves room
+    /// for, never more than leaves `tuckPt` under the card, and never so far that either outer corner of its tail
+    /// passes `marginPt` from the stage's edge once the card is moved `offset` and leaned `leanDeg` about its unmoved foot.
+    /// `direction` is the card's travel on screen, +1 right and -1 left; the stage runs from 0 to `stageWidth` and the
+    /// card at rest from `cardMinX`, `cardWidth` wide and `cardHeight` tall.
+    public static func slide(width: Double, direction: Double, offset: Double, leanDeg: Double,
+                             cardMinX: Double, cardWidth: Double, cardHeight: Double, stageWidth: Double) -> Double {
+        guard width > tuckPt, direction != 0 else { return 0 }
+        let angle = leanDeg * .pi / 180
+        let cosine = cos(angle), sine = sin(angle)
+        guard cosine > 0 else { return 0 }
+        // The deck moves the card with `offset` before it leans, and SwiftUI turns that about the foot of the card's
+        // unmoved frame, so a point `dx` along the card from its moved foot's centre and `rise` above its foot lands
+        // at restFootX + (offset + dx)·cos + rise·sin on screen (a positive angle turns clockwise).
+        let restFootX = cardMinX + cardWidth / 2
+        let rises = [cardHeight - topPt, cardHeight - topPt - heightPt]
+        let room: Double
+        if direction > 0 {
+            let lowest = rises.map { $0 * sine }.min() ?? 0
+            room = (restFootX + (offset - cardWidth / 2) * cosine + lowest - marginPt) / cosine
+        } else {
+            let highest = rises.map { $0 * sine }.max() ?? 0
+            room = (stageWidth - marginPt - restFootX - (offset + cardWidth / 2) * cosine - highest) / cosine
+        }
+        return max(0, min(width - tuckPt, room))
+    }
+}
+
 /// Which logical side a horizontal throw heads toward, mirrored in right-to-left layouts so `towardMain` always
 /// matches the side where the card's main (default) button sits.
 public enum PhoneSwipeSide: Equatable, Sendable {
@@ -92,7 +140,7 @@ public enum PhoneSwipeBlockReason: Equatable, Sendable {
     case onComputer
     /// A default choice whose card still has an unanswered required question.
     case answerFirst
-    /// The card cannot accept any press right now (offline, busy, past, flipped, unrevealed, or blocked by carried items).
+    /// The card cannot accept any press right now (offline, busy, past, unrevealed, or blocked by carried items).
     case unavailable
 }
 
@@ -232,7 +280,8 @@ public enum PhoneSwipeDecision {
 
     /// Resolves a throw toward `side` on `card` in `state` using typed facts only.
     public static func resolve(_ card: PhoneCard, side: PhoneSwipeSide, state: PhoneSwipeCardState) -> PhoneSwipeOutcome {
-        guard !card.isPast, card.panelEntryID == nil, !state.showsBack, state.canChange, !state.changing else {
+        // The thread's foot shows the same choices as the face, so a card showing its thread takes a throw too.
+        guard !card.isPast, card.panelEntryID == nil, state.canChange, !state.changing else {
             return .resist(.unavailable)
         }
 
@@ -252,7 +301,12 @@ public enum PhoneSwipeDecision {
             return .resist(.unavailable)
         }
 
-        let ordered = footerOrder(of: card)
+        // The thread's foot leaves out Save secret and Bring into Secrets (PhoneCardFoot.savesFromBack): no throw sends a
+        // choice no button on the shown side offers.
+        let hiddenOnBack: Set<String> = state.showsBack
+            ? Set([PhoneSecretAsk.of(card)?.pass, PhoneSecretBring.of(card)?.pass].compactMap { $0 })
+            : []
+        let ordered = footerOrder(of: card).filter { !hiddenOnBack.contains($0["id"].text ?? "") }
 
         switch side {
         case .towardMain:

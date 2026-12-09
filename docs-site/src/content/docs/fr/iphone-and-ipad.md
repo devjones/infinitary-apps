@@ -13,7 +13,7 @@ source:
   "#what-it-shows":
     "d188846b2dd4392d"
   "#swipe-to-decide":
-    "0471042bc2c0f218"
+    "e09f1059c2e57852"
   "#open-a-cards-files":
     "97fd70c6ffe7b5f2"
   "#a-tasks-files-in-one-place":
@@ -109,9 +109,11 @@ Activez **Balayer pour décider** dans Réglages → **Apparence** pour transfor
 Il est désactivé par défaut et enregistré uniquement sur cet iPhone ou cet iPad.
 
 - Balayez une carte vers son bouton principal pour choisir l’action par défaut ou le bouton d’une note.
+- Le balayage fonctionne de la même façon quand une carte affiche son fil de discussion.
 - Balayez dans l’autre sens pour mettre une note de côté, appuyer sur l’unique autre bouton de la carte ou ouvrir un menu au-dessus des flèches lorsque la carte comporte plusieurs autres boutons ou un choix rouge.
 - Un balayage seul n’appuie jamais sur un choix rouge, un choix traité sur votre ordinateur, une action de Secrets ou un choix par défaut dont une question obligatoire reste sans réponse.
-- Un tampon indique le choix avant que vous relâchiez, et **Annuler** retient une réponse balayée sur votre téléphone pendant 4 secondes avant de l’envoyer.
+- Un marque-page glisse de derrière la carte et indique le choix avant que vous relâchiez ; quand un balayage ne peut pas décider, la raison s’affiche en haut de l’écran à la place des onglets.
+- **Annuler** retient une réponse balayée sur votre téléphone pendant 4 secondes avant de l’envoyer.
 
 Lorsque **Balayer pour décider** est activé, utilisez les flèches sous la carte ou le menu du compteur pour passer d’une carte à l’autre sans y répondre.
 
