@@ -105650,6 +105650,99 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `A release is published`;
   }
+  function settingsAutomationEventSlackMentioned() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يذكرك أحدهم`;
+      case "de":
+        return `Jemand erwähnt dich`;
+      case "es":
+        return `Alguien te menciona`;
+      case "fr":
+        return `Quelqu’un vous mentionne`;
+      case "ja":
+        return `誰かがあなたをメンションする`;
+      case "ko":
+        return `누군가 나를 멘션함`;
+      case "pt-BR":
+        return `Alguém menciona você`;
+      case "ru":
+        return `Кто-то упоминает вас`;
+      case "vi":
+        return `Có người nhắc đến bạn`;
+      case "zh-Hans":
+        return `有人提及你`;
+      case "zh-Hant":
+        return `有人提及你`;
+      case "en-XA":
+        return `[Šöɱéöñé ɱéñţîöñš ýöû ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Someone mentions you‬`;
+    }
+    return `Someone mentions you`;
+  }
+  function settingsAutomationEventSlackMessagePosted() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تُنشر رسالة في محادثة`;
+      case "de":
+        return `Eine Nachricht wird in einer Unterhaltung gepostet`;
+      case "es":
+        return `Se publica un mensaje en una conversación`;
+      case "fr":
+        return `Un message est publié dans une conversation`;
+      case "ja":
+        return `会話にメッセージが投稿される`;
+      case "ko":
+        return `대화에 메시지가 게시됨`;
+      case "pt-BR":
+        return `Uma mensagem é publicada em uma conversa`;
+      case "ru":
+        return `В разговоре публикуется сообщение`;
+      case "vi":
+        return `Có tin nhắn được đăng trong một cuộc trò chuyện`;
+      case "zh-Hans":
+        return `有消息发布到对话中`;
+      case "zh-Hant":
+        return `有訊息發布到對話中`;
+      case "en-XA":
+        return `[Å ɱéššáĝé îš þöšţéð îñ á çöñṽéŕšáţîöñ ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮A message is posted in a conversation‬`;
+    }
+    return `A message is posted in a conversation`;
+  }
+  function settingsAutomationEventSlackThreadReplied() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يرد أحدهم في سلسلة`;
+      case "de":
+        return `Jemand antwortet in einem Thread`;
+      case "es":
+        return `Alguien responde en un hilo`;
+      case "fr":
+        return `Quelqu’un répond dans un fil`;
+      case "ja":
+        return `誰かがスレッドに返信する`;
+      case "ko":
+        return `누군가 스레드에 답글을 남김`;
+      case "pt-BR":
+        return `Alguém responde em uma conversa encadeada`;
+      case "ru":
+        return `Кто-то отвечает в ветке`;
+      case "vi":
+        return `Có người trả lời trong một chuỗi`;
+      case "zh-Hans":
+        return `有人在帖子中回复`;
+      case "zh-Hant":
+        return `有人在討論串中回覆`;
+      case "en-XA":
+        return `[Šöɱéöñé ŕéþļîéš îñ á ţĥŕéáð ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Someone replies in a thread‬`;
+    }
+    return `Someone replies in a thread`;
+  }
   function settingsAutomationEventTaskClosed() {
     switch (currentLanguage()) {
       case "ar":
@@ -105835,6 +105928,130 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Repository (owner/name)‬`;
     }
     return `Repository (owner/name)`;
+  }
+  function settingsAutomationFilterSlackChannel() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `المحادثة (معرّفها، مثل C0123ABCD، أو رابط Slack إليها)`;
+      case "de":
+        return `Unterhaltung (ihre ID, etwa C0123ABCD, oder ein Slack-Link dorthin)`;
+      case "es":
+        return `Conversación (su ID, como C0123ABCD, o un enlace de Slack a ella)`;
+      case "fr":
+        return `Conversation (son identifiant, comme C0123ABCD, ou un lien Slack vers elle)`;
+      case "ja":
+        return `会話（C0123ABCD のような ID、またはその Slack リンク）`;
+      case "ko":
+        return `대화(C0123ABCD 같은 ID 또는 해당 Slack 링크)`;
+      case "pt-BR":
+        return `Conversa (o ID dela, como C0123ABCD, ou um link do Slack para ela)`;
+      case "ru":
+        return `Разговор (его ID, например C0123ABCD, или ссылка Slack на него)`;
+      case "vi":
+        return `Cuộc trò chuyện (ID của nó, như C0123ABCD, hoặc liên kết Slack đến nó)`;
+      case "zh-Hans":
+        return `对话（其 ID，例如 C0123ABCD，或指向它的 Slack 链接）`;
+      case "zh-Hant":
+        return `對話（其 ID，例如 C0123ABCD，或指向它的 Slack 連結）`;
+      case "en-XA":
+        return `[Çöñṽéŕšáţîöñ (îţš ÎÐ, šûçĥ áš Ç0123ÅƁÇÐ, öŕ á Šļáçķ ļîñķ ţö îţ) ~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Conversation (its ID, such as C0123ABCD, or a Slack link to it)‬`;
+    }
+    return `Conversation (its ID, such as C0123ABCD, or a Slack link to it)`;
+  }
+  function settingsAutomationFilterSlackFrom() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `من (معرّف عضو Slack لشخص، فارغ لأي شخص)`;
+      case "de":
+        return `Von (die Slack-Mitglieds-ID einer Person, leer für alle)`;
+      case "es":
+        return `De (el ID de miembro de Slack de una persona, vacío para cualquiera)`;
+      case "fr":
+        return `De (l’identifiant de membre Slack d’une personne, vide pour tout le monde)`;
+      case "ja":
+        return `送信者（相手の Slack メンバー ID。空なら誰でも）`;
+      case "ko":
+        return `보낸 사람(Slack 멤버 ID, 비우면 누구나)`;
+      case "pt-BR":
+        return `De (o ID de membro do Slack de uma pessoa, vazio para qualquer pessoa)`;
+      case "ru":
+        return `От кого (ID участника Slack, пусто — от любого)`;
+      case "vi":
+        return `Từ (ID thành viên Slack của một người, để trống cho bất kỳ ai)`;
+      case "zh-Hans":
+        return `来自（某人的 Slack 成员 ID，留空表示任何人）`;
+      case "zh-Hant":
+        return `來自（某人的 Slack 成員 ID，留空表示任何人）`;
+      case "en-XA":
+        return `[Ƒŕöɱ (á þéŕšöñ'š Šļáçķ ɱéɱƀéŕ ÎÐ, éɱþţý ƒöŕ áñýöñé) ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮From (a person's Slack member ID, empty for anyone)‬`;
+    }
+    return `From (a person's Slack member ID, empty for anyone)`;
+  }
+  function settingsAutomationFilterSlackMentionChannel() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `المحادثة (اتركه فارغًا لكل المحادثات)`;
+      case "de":
+        return `Unterhaltung (leer für alle)`;
+      case "es":
+        return `Conversación (vacío para todas)`;
+      case "fr":
+        return `Conversation (vide pour toutes)`;
+      case "ja":
+        return `会話（空欄ならすべて）`;
+      case "ko":
+        return `대화(비워 두면 모든 대화)`;
+      case "pt-BR":
+        return `Conversa (vazio para todas)`;
+      case "ru":
+        return `Разговор (пусто — любой)`;
+      case "vi":
+        return `Cuộc trò chuyện (để trống cho mọi cuộc)`;
+      case "zh-Hans":
+        return `对话（留空则为所有对话）`;
+      case "zh-Hant":
+        return `對話（留空則為所有對話）`;
+      case "en-XA":
+        return `[Çöñṽéŕšáţîöñ (éɱþţý ƒöŕ éṽéŕý öñé) ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Conversation (empty for every one)‬`;
+    }
+    return `Conversation (empty for every one)`;
+  }
+  function settingsAutomationFilterSlackThread() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `السلسلة (رابط رسالة على Slack)`;
+      case "de":
+        return `Thread (ein Slack-Nachrichtenlink)`;
+      case "es":
+        return `Hilo (un enlace a un mensaje de Slack)`;
+      case "fr":
+        return `Fil (un lien vers un message Slack)`;
+      case "ja":
+        return `スレッド（Slack のメッセージリンク）`;
+      case "ko":
+        return `스레드(Slack 메시지 링크)`;
+      case "pt-BR":
+        return `Conversa encadeada (um link de mensagem do Slack)`;
+      case "ru":
+        return `Ветка (ссылка на сообщение Slack)`;
+      case "vi":
+        return `Chuỗi (liên kết đến một tin nhắn Slack)`;
+      case "zh-Hans":
+        return `帖子（Slack 消息链接）`;
+      case "zh-Hant":
+        return `討論串（Slack 訊息連結）`;
+      case "en-XA":
+        return `[Ţĥŕéáð (á Šļáçķ ɱéššáĝé ļîñķ) ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Thread (a Slack message link)‬`;
+    }
+    return `Thread (a Slack message link)`;
   }
   function settingsAutomationFilterTaggedTag() {
     switch (currentLanguage()) {
@@ -196754,12 +196971,19 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsAutomationEventIn,
     settingsAutomationEventNotConnected,
     settingsAutomationEventReleasePublished,
+    settingsAutomationEventSlackMentioned,
+    settingsAutomationEventSlackMessagePosted,
+    settingsAutomationEventSlackThreadReplied,
     settingsAutomationEventTaskClosed,
     settingsAutomationEventTaskTagged,
     settingsAutomationEventsPreview,
     settingsAutomationFilterGmailSearch,
     settingsAutomationFilterReleaseAtLeast,
     settingsAutomationFilterReleaseRepository,
+    settingsAutomationFilterSlackChannel,
+    settingsAutomationFilterSlackFrom,
+    settingsAutomationFilterSlackMentionChannel,
+    settingsAutomationFilterSlackThread,
     settingsAutomationFilterTaggedTag,
     settingsAutomationFilterTaggedTasks,
     settingsAutomationFirstMateGets,
@@ -202302,12 +202526,19 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsAutomationEventIn": ["event", "integration"],
     "settingsAutomationEventNotConnected": [],
     "settingsAutomationEventReleasePublished": [],
+    "settingsAutomationEventSlackMentioned": [],
+    "settingsAutomationEventSlackMessagePosted": [],
+    "settingsAutomationEventSlackThreadReplied": [],
     "settingsAutomationEventTaskClosed": [],
     "settingsAutomationEventTaskTagged": [],
     "settingsAutomationEventsPreview": [],
     "settingsAutomationFilterGmailSearch": [],
     "settingsAutomationFilterReleaseAtLeast": [],
     "settingsAutomationFilterReleaseRepository": [],
+    "settingsAutomationFilterSlackChannel": [],
+    "settingsAutomationFilterSlackFrom": [],
+    "settingsAutomationFilterSlackMentionChannel": [],
+    "settingsAutomationFilterSlackThread": [],
     "settingsAutomationFilterTaggedTag": [],
     "settingsAutomationFilterTaggedTasks": [],
     "settingsAutomationFirstMateGets": [],
