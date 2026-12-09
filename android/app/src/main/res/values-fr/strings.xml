@@ -4541,6 +4541,7 @@
     <string name="riskUndoLow">un retour en arrière suffit</string>
     <string name="riskUndoMedium">demande une étape : données ou réglages enregistrés déplacés</string>
     <string name="secretsAllowAlways">Toujours autoriser</string>
+    <string name="secretsAllowEachTask">Autoriser pour chaque tâche</string>
     <string name="secretsAllowOnce">Seulement cette fois</string>
     <plurals name="secretsAllowShort">
         <item quantity="one">Autoriser pendant %1$s minute</item>
@@ -4694,6 +4695,40 @@
     <string name="secretsPcNotConfirmed">Rien n’a été autorisé. Windows Hello ne vous a pas confirmé.</string>
     <string name="secretsPcNotSetUp">Ce PC n’approuve pas l’utilisation des secrets. Pour le configurer, activez Approuve l’utilisation des secrets sur sa ligne dans Réglages, Appareils, puis confirmez sur %1$s.</string>
     <string name="secretsPcSaveOnHome">Enregistrez une décision sur %1$s. Ce PC peut autoriser une utilisation à la fois.</string>
+    <string name="secretsRowsAllow">Autoriser</string>
+    <string name="secretsRowsAlways">Chaque exécution cochée exacte, depuis n’importe quelle tâche, jusqu’à ce que vous la retiriez dans les Réglages</string>
+    <string name="secretsRowsAskedBy">Tâche : %1$s</string>
+    <string name="secretsRowsConfirm">Une seule confirmation par votre empreinte digitale ou votre mot de passe autorise chaque ligne cochée. Une utilisation qui arrive ensuite redemande.</string>
+    <plurals name="secretsRowsConfirmAlways">
+        <item quantity="one">Autoriser l’utilisation exacte des Secrets affichée dans Infinitary (%1$s) maintenant et à chaque nouvelle demande.</item>
+        <item quantity="many">Autoriser les %1$s utilisations exactes des Secrets affichées dans Infinitary maintenant et à chaque nouvelle demande.</item>
+        <item quantity="other">Autoriser les %1$s utilisations exactes des Secrets affichées dans Infinitary maintenant et à chaque nouvelle demande.</item>
+    </plurals>
+    <string name="secretsRowsConfirmElsewhere">Cet ordinateur ne peut pas confirmer que c’est vous : autorisez depuis %1$s, où chaque Seulement cette fois autorise la plus ancienne ligne cochée.</string>
+    <plurals name="secretsRowsConfirmOnce">
+        <item quantity="one">Autoriser une fois l’utilisation exacte des Secrets affichée dans Infinitary (%1$s).</item>
+        <item quantity="many">Autoriser une fois les %1$s utilisations exactes des Secrets affichées dans Infinitary.</item>
+        <item quantity="other">Autoriser une fois les %1$s utilisations exactes des Secrets affichées dans Infinitary.</item>
+    </plurals>
+    <plurals name="secretsRowsConfirmTask">
+        <item quantity="one">Autoriser le programme affiché dans Infinitary (%1$s) à utiliser ses secrets jusqu’à la fin de sa tâche.</item>
+        <item quantity="many">Autoriser les %1$s programmes affichés dans Infinitary à utiliser leurs secrets jusqu’à la fin de leurs tâches.</item>
+        <item quantity="other">Autoriser les %1$s programmes affichés dans Infinitary à utiliser leurs secrets jusqu’à la fin de leurs tâches.</item>
+    </plurals>
+    <string name="secretsRowsDeny">Refuse chaque ligne ; chaque membre d’équipage en est informé</string>
+    <string name="secretsRowsEachTask">Le programme de chaque ligne cochée avec ses secrets, quel que soit le script, pour la tâche de cette ligne</string>
+    <string name="secretsRowsJoined">Ajoutée pendant que cette carte attendait</string>
+    <string name="secretsRowsLead">En attente sur cet ordinateur, de la plus ancienne à la plus récente. Chaque ligne est cochée ; décochez Autoriser pour celles que vous ne voulez pas exécuter.</string>
+    <string name="secretsRowsNoneTicked">Aucune ligne n’est cochée, donc rien n’a été autorisé. Cochez une ligne ou choisissez Pas maintenant.</string>
+    <string name="secretsRowsOf">\u0020sur\u0020</string>
+    <string name="secretsRowsOn">Sur %1$s</string>
+    <string name="secretsRowsOnce">Chaque exécution cochée, cette fois seulement</string>
+    <string name="secretsRowsTicked">\u0020cochées</string>
+    <plurals name="secretsRowsTitle">
+        <item quantity="one">Donner des secrets à %1$s programme ?</item>
+        <item quantity="many">Donner des secrets à %1$s programmes ?</item>
+        <item quantity="other">Donner des secrets à %1$s programmes ?</item>
+    </plurals>
     <string name="secretsWindowAdded">%1$s a ajouté %2$s à Secrets.</string>
     <string name="secretsWindowApprover">%1$s a confirmé que %2$s approuve les utilisations de Secrets.</string>
     <string name="secretsWindowCancelled">%1$s a annulé la demande en attente pour %2$s.</string>

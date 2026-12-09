@@ -2341,6 +2341,62 @@
       <string>添加 %1$ld 个机密？</string>
     </dict>
   </dict>
+  <key>secretsRowsConfirmAlways</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>现在以及每次再次请求时，都允许 Infinitary 中显示的这 %1$ld 次机密使用。</string>
+    </dict>
+  </dict>
+  <key>secretsRowsConfirmOnce</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>允许一次 Infinitary 中显示的这 %1$ld 次机密使用。</string>
+    </dict>
+  </dict>
+  <key>secretsRowsConfirmTask</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>允许 Infinitary 中显示的 %1$ld 个程序在各自任务的剩余时间里使用其机密。</string>
+    </dict>
+  </dict>
+  <key>secretsRowsTitle</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>将机密交给 %1$ld 个程序？</string>
+    </dict>
+  </dict>
   <key>settingsAccountsCount</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

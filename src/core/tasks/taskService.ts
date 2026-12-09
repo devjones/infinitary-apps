@@ -57,6 +57,7 @@ import {
 import { compactBrief, expandBrief, reportHash } from "./briefReceipt";
 import { admitUnderParent, type ContainerLoop, reopenHeldContainers } from "./containerParents";
 import { CrewFilings, type FileFollowupInput, type FileFollowupResult } from "./crewFilings";
+import { ListedTasks } from "./listedTasks";
 import {
   joinWithRepositories,
   moveIntoProject,
@@ -324,6 +325,8 @@ export class TaskService {
   readonly turns: TaskTurns;
   /** Recorded sessions and specifications, import, discards and the purge (taskArchive.ts). */
   readonly archive: TaskArchive;
+  /** The tasks each shared host card with no task of its own asks about (listedTasks.ts). */
+  readonly listedTasks = new ListedTasks();
   /** The record's close and the drop with its open parts (recordCloses.ts). */
   private readonly closes: RecordCloses;
   /** A crewmate's own progress lines and follow-ups (crewFilings.ts). */

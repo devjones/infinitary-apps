@@ -2675,6 +2675,70 @@
       <string>%1$ld Geheimnisse hinzufügen?</string>
     </dict>
   </dict>
+  <key>secretsRowsConfirmAlways</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Die %1$ld in Infinitary gezeigte genaue Nutzung der Geheimnisse jetzt und bei jeder erneuten Anfrage erlauben.</string>
+      <key>other</key>
+      <string>Die %1$ld in Infinitary gezeigten genauen Nutzungen der Geheimnisse jetzt und bei jeder erneuten Anfrage erlauben.</string>
+    </dict>
+  </dict>
+  <key>secretsRowsConfirmOnce</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Die %1$ld in Infinitary gezeigte genaue Nutzung der Geheimnisse einmal erlauben.</string>
+      <key>other</key>
+      <string>Die %1$ld in Infinitary gezeigten genauen Nutzungen der Geheimnisse einmal erlauben.</string>
+    </dict>
+  </dict>
+  <key>secretsRowsConfirmTask</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Dem in Infinitary gezeigten Programm (%1$ld) erlauben, seine Geheimnisse für den Rest seiner Aufgabe zu nutzen.</string>
+      <key>other</key>
+      <string>Den %1$ld in Infinitary gezeigten Programmen erlauben, ihre Geheimnisse für den Rest ihrer Aufgaben zu nutzen.</string>
+    </dict>
+  </dict>
+  <key>secretsRowsTitle</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Geheimnisse an %1$ld Programm geben?</string>
+      <key>other</key>
+      <string>Geheimnisse an %1$ld Programme geben?</string>
+    </dict>
+  </dict>
   <key>settingsAccountsCount</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

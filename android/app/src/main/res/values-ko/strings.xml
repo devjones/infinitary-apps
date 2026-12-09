@@ -4219,6 +4219,7 @@
     <string name="riskUndoLow">되돌리면 끝</string>
     <string name="riskUndoMedium">단계가 필요: 저장된 데이터나 설정이 옮겨짐</string>
     <string name="secretsAllowAlways">항상 허용</string>
+    <string name="secretsAllowEachTask">각 작업에 허용</string>
     <string name="secretsAllowOnce">이번만</string>
     <plurals name="secretsAllowShort">
         <item quantity="other">%1$s분 동안 허용</item>
@@ -4360,6 +4361,32 @@
     <string name="secretsPcNotConfirmed">아무것도 허용되지 않았어요. Windows Hello가 본인임을 확인하지 못했어요.</string>
     <string name="secretsPcNotSetUp">이 PC는 비밀 정보 사용을 승인하지 않아요. 설정하려면 설정, 기기에서 이 PC 행의 비밀 정보 사용 승인을 켠 다음 %1$s에서 확인하세요.</string>
     <string name="secretsPcSaveOnHome">%1$s에서 결정을 저장하세요. 이 PC에서는 한 번에 한 사용만 허용할 수 있어요.</string>
+    <string name="secretsRowsAllow">허용</string>
+    <string name="secretsRowsAlways">선택한 각 실행 그대로, 어느 작업에서든, 설정에서 제거할 때까지</string>
+    <string name="secretsRowsAskedBy">작업: %1$s</string>
+    <string name="secretsRowsConfirm">지문이나 암호로 한 번 확인하면 선택한 모든 줄이 허용돼요. 확인한 뒤에 들어온 사용은 다시 물어요.</string>
+    <plurals name="secretsRowsConfirmAlways">
+        <item quantity="other">Infinitary에 표시된 비밀 정보 사용 %1$s건을 지금과 다시 요청될 때마다 그대로 허용해요.</item>
+    </plurals>
+    <string name="secretsRowsConfirmElsewhere">이 컴퓨터는 본인인지 확인할 수 없어요. %1$s에서 허용하세요. 거기서 이번만을 누를 때마다 선택한 가장 오래된 줄이 허용돼요.</string>
+    <plurals name="secretsRowsConfirmOnce">
+        <item quantity="other">Infinitary에 표시된 비밀 정보 사용 %1$s건을 그대로 한 번 허용해요.</item>
+    </plurals>
+    <plurals name="secretsRowsConfirmTask">
+        <item quantity="other">Infinitary에 표시된 프로그램 %1$s개가 각자의 작업이 끝날 때까지 그 비밀 정보를 쓰도록 허용해요.</item>
+    </plurals>
+    <string name="secretsRowsDeny">모든 줄을 거절하고, 각 크루원에게 알려요</string>
+    <string name="secretsRowsEachTask">선택한 각 줄의 프로그램과 그 비밀 정보, 어떤 스크립트든, 그 줄의 작업에서</string>
+    <string name="secretsRowsJoined">이 카드가 기다리는 동안 추가됨</string>
+    <string name="secretsRowsLead">이 컴퓨터에서 기다리는 중이며 오래된 순서예요. 모든 줄이 선택된 상태로 와요. 실행하지 않을 줄은 허용 선택을 해제하세요.</string>
+    <string name="secretsRowsNoneTicked">선택된 줄이 없어서 아무것도 허용하지 않았어요. 줄을 선택하거나 나중에를 고르세요.</string>
+    <string name="secretsRowsOf">\u0020/\u0020</string>
+    <string name="secretsRowsOn">%1$s에서</string>
+    <string name="secretsRowsOnce">선택한 각 실행을 이번 한 번만</string>
+    <string name="secretsRowsTicked">개 선택됨</string>
+    <plurals name="secretsRowsTitle">
+        <item quantity="other">%1$s개 프로그램에 비밀 정보를 줄까요?</item>
+    </plurals>
     <string name="secretsWindowAdded">%1$s에서 비밀 정보에 %2$s을(를) 추가했습니다.</string>
     <string name="secretsWindowApprover">%1$s에서 %2$s이(가) 비밀 정보 사용을 승인하도록 확인했습니다.</string>
     <string name="secretsWindowCancelled">%1$s에서 %2$s에 대한 대기 중인 요청을 취소했습니다.</string>

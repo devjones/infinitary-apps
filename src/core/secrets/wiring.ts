@@ -62,7 +62,14 @@ type SecretsSupervisor = {
     secretsAskEnded(task: string | null, ended: SecretAskEnded): void;
     secretsBringEnded(task: string, ended: SecretBringEnded): void;
   };
-  hostOps: { setSecretsDecision(decide: (offer: string) => Promise<void>): void };
+  hostOps: {
+    setSecretsDecision(
+      decide: (
+        offer: string,
+        answers?: readonly { name: string; values: readonly string[] }[],
+      ) => Promise<void>,
+    ): void;
+  };
 };
 
 /**
@@ -109,7 +116,7 @@ export function startSecrets(options: {
   placedCopyFolder?: (computer: string, task: string) => string | undefined;
   beforeUse: () => Promise<void>;
   supervisor: SecretsSupervisor;
-  tasks: Pick<TaskService, "get" | "onChange">;
+  tasks: Pick<TaskService, "get" | "onChange" | "listedTasks">;
   emit: CoreEventSink;
   /** This computer's name, which a refusal sent to another window names. */
   homeName?: () => string | undefined;
@@ -186,8 +193,11 @@ export function startSecrets(options: {
     taskTitle,
     ...(host ? { file: join(userData, "secret-brings.json") } : {}),
   });
-  supervisor.hostOps.setSecretsDecision((offer) =>
-    secretBrings.owns(offer) ? secretBrings.decide(offer) : secrets.decide(offer),
+  tasks.listedTasks.setReader((card) => secrets.tasksOnCard(card));
+  supervisor.hostOps.setSecretsDecision((offer, answers) =>
+    secretBrings.owns(offer)
+      ? secretBrings.decide(offer)
+      : secrets.decide(offer, "card", undefined, answers),
   );
   // A closed task's waiting asks and its allowances end (docs/secrets.md, "Allow for this task").
   const closed = new Set<string>();

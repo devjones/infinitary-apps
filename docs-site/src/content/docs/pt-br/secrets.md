@@ -11,7 +11,9 @@ source:
   "#copy-a-value":
     "1cc54d3483dc7550"
   "#allow-a-use":
-    "d33fcab6acf43461"
+    "e44e53b4cc2703df"
+  "#when-several-runs-wait":
+    "91f56ece7698f8c7"
   "#saved-decisions":
     "764dcaf5f8b2a097"
   "#approve-from-your-phone":
@@ -132,15 +134,26 @@ Depois escolha:
 Uma linha acima dos botões diz até onde vai cada um.
 
 Cada permissão pede que você confirme antes: no Mac com Touch ID ou sua senha, no Linux com sua senha, e no Windows com o Windows Hello ou sua senha do Windows.
+Onde o Windows Hello está configurado, o Windows pede seu rosto, sua digital ou seu PIN no lugar da sua senha.
 O que recebe um segredo pode guardá-lo.
 Permitir nunca aprova uma ação separada, como implantar ou enviar algo.
 O tripulante fica sabendo quando o programa começa, para seguir trabalhando, e se a execução terminou, nunca o que ela imprimiu.
 Um pedido espera por você enquanto a tarefa dele estiver aberta, então você pode respondê-lo horas depois.
 Se algo que ele usaria mudou nesse meio-tempo, como o programa ou o segredo, o Infinitary não executa nada e o tripulante pergunta de novo.
-Um tripulante que pede de novo o mesmo segredo atualiza o cartão que aguarda em vez de adicionar outro.
+Um tripulante que pede de novo o mesmo programa com os mesmos segredos atualiza a execução que aguarda em vez de adicionar outra.
 Se o Infinitary fechar enquanto um pedido aguarda ou o programa dele roda, o tripulante fica sabendo como terminou quando o Infinitary abrir de novo.
 
 Enquanto um pedido aguarda, Ajustes → Segredos o mostra no topo, com **Revisar pedido** para abrir o cartão dele.
+
+### Quando várias execuções aguardam {#when-several-runs-wait}
+
+Quando tripulantes pedem várias execuções ao mesmo tempo, de uma tarefa ou de várias, um só cartão mostra cada execução em uma linha, com a tarefa que pediu.
+Cada linha já vem marcada, e o número acima dos botões diz quantas você está permitindo; desmarque a execução que você não quer.
+Uma só confirmação permite cada execução marcada, cada uma exatamente como a linha dela mostra, e uma execução desmarcada é recusada, e o tripulante dela fica sabendo.
+**Permitir em cada tarefa** e **Sempre permitir** aparecem só quando todas as execuções do cartão poderiam recebê-los, e cada execução fica com o seu.
+Uma execução que pede enquanto o cartão está aberto entra nele, e tocar no cartão como ele era antes não faz nada; leia de novo e escolha.
+Um pedido que o Infinitary faz para si mesmo, e não para um tripulante, fica com um cartão próprio.
+Um celular, Mac ou PC com Windows que aprova por este computador permite uma execução marcada a cada toque.
 
 ## Decisões salvas {#saved-decisions}
 

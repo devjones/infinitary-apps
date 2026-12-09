@@ -3894,6 +3894,7 @@ riskUndoHigh
 riskUndoLow		
 riskUndoMedium		
 secretsAllowAlways		
+secretsAllowEachTask		
 secretsAllowOnce		
 secretsAllowShort	minutes	minutes
 secretsAllowTask		
@@ -4023,6 +4024,24 @@ secretsPcNoHello	home
 secretsPcNotConfirmed		
 secretsPcNotSetUp	home	
 secretsPcSaveOnHome	home	
+secretsRowsAllow		
+secretsRowsAlways		
+secretsRowsAskedBy	task	
+secretsRowsConfirm		
+secretsRowsConfirmAlways	count	count
+secretsRowsConfirmElsewhere	devices	
+secretsRowsConfirmOnce	count	count
+secretsRowsConfirmTask	count	count
+secretsRowsDeny		
+secretsRowsEachTask		
+secretsRowsJoined		
+secretsRowsLead		
+secretsRowsNoneTicked		
+secretsRowsOf		
+secretsRowsOn	computer	
+secretsRowsOnce		
+secretsRowsTicked		
+secretsRowsTitle	count	count
 secretsWindowAdded	computer,secret	
 secretsWindowApprover	computer,device	
 secretsWindowCancelled	computer,secret	

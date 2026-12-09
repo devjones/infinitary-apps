@@ -472,9 +472,34 @@ A waiting program use binds only its own facts (INF-7339's plan, piece 4, the ca
 One whose facts changed ends `invalidated` at the click without asking for a confirmation, and its card is withdrawn saying something it would use changed, so nothing ran.
 A phone's challenge is reused only while it is unspent and inside its own window; a phone that reads the use after that signs a fresh one.
 A use no task asked for, such as an app service's, keeps its 300-second end.
-A new ask from the same task for exactly the same secrets revises the waiting card in place (`UseCards` in `src/core/secrets/useCards.ts`): the new use takes the card's id, its body and passes replace the old ones, and the earlier ask ends `cancelled`, which its crewmate hears.
+A new ask from the same task for the same program (a script's interpreter included) and exactly the same secrets revises its waiting row in place (`UseCards` in `src/core/secrets/useCards.ts`): the new use takes the row's place, the card's body and passes are drawn again, and the earlier ask ends `cancelled`, which its crewmate hears.
+Any other ask, such as the same task running another program or the same program with other secrets, joins as a row of its own ("Uses that wait together").
 A use's card id then names the use that first raised it, so a window reads which use a card is from the approvals' `card` field, never from its id.
 When a task closes, each use still waiting that only closed tasks asked for ends `cancelled` (`SecretsSettings.taskClosed`, called from the task record's changes in `src/core/secrets/wiring.ts`).
+
+### Uses that wait together
+
+Crew uses waiting on this computer at the same time share one Secrets card, whatever task asked (INF-10968's plan, part 1, for the outside request #901, and its answer that the card is shared by every task).
+A crew use that finds a card of crew uses up joins it as a row; a use no task asked for, such as an app service's, keeps a card of its own, and so does a crew use while a press on that card is still being answered (`UseCards.joinable`).
+One card lists at most `SECRET_CARD_ROWS` (8) rows; a use that finds every card full raises its own, which later uses join.
+A card with one row is the one-use card above; with more, it draws the integration-ask shape (`secretRowsBody` in `approvalCard.ts`, the `inf-asks` frame classes): a numbered row per use naming its program, its secrets, the reason in the requester's words, its task and this computer, a box named `inf-secret-allow-<request>` that comes ticked, and a tally counting the ticked rows.
+The card belongs to its task while one task asked every row, and to no task otherwise; then every task it lists waits on the captain while it is up (`ListedTasks` in `src/core/tasks/listedTasks.ts`, which `asksAbout` reads for every reader of the cards about a task: the idle ladder's captain gate, a report's wait on the captain, and the merge and close holds), so no listed task's crewmate is woken as idle, no listed task merges or closes past its waiting use, and the card files no operation row of its own; the card's every exit, an answer included, releases them.
+
+A press answers exactly the rows its drawing listed (`answersForRows` in `answersForRows.ts`).
+A use that joins, a use that leaves and a revised row draw the card again with new passes, so a press on an older drawing spends nothing, and `CardActions` refuses it as `action-changed` and brings the current card forward.
+Only this time, Allow for each task and Always allow check every ticked row first (`SecretRequests.recheck`), then ask the system once for every ticked row still waiting (`ProtectedSecrets.confirmUses`, one `LocalApprovals.confirmEach`): each row gets its own proof bound to its own digest, or to its digest and task for Allow for each task, each spent once inside its own 300-second window, and each row keeps every fact its one-use card binds.
+The rows then start oldest first, each awaited only until its program begins, so a long first run never holds a later row's proof past its window; every row the press read unticked ends `denied`, which its crewmate hears.
+A press that ticks no row is refused (`nothing-ticked`) and the card stays; a box read as anything but ticked or unticked runs nothing.
+A row a window sends no reading of, as from a window that draws no box, counts as ticked, as on an integration card.
+Allow for each task grants each ticked row its own task's allowance ("Allow for this task"); Always allow saves one Allow per run and secret for the ticked rows in one authority revision under the same confirmation, once every ticked row has started.
+Allow for each task and Always allow show only when every row offers them, and the card's line says each row keeps its own.
+Not now refuses every row it listed without asking the system.
+A row that ends, by a cancel, its task closing or a fact it binds changing, leaves the card, which is drawn again with the rest or taken down with the last.
+In Settings, Review request on any row brings its shared card forward, and Cancel request ends only that row.
+
+An approving phone, Mac or Windows PC signs one row per press: the oldest row on that card its press did not read unticked (`MacApprover.act`, `PhoneSecrets.use(card:answers:)`), each under its own confirmation there, since a device's signature binds one use.
+Its Not now on such a card is the card's own, as a Mac window's always is (`PhoneSecrets.shares(card:)` on the phone), which refuses every row the card listed.
+The history lists each row as its own use, approved as the card approved it.
 
 ### Allow for this task
 

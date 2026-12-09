@@ -909,7 +909,7 @@ export class ViewBackend {
       typeof rawArgs[0] === "string" &&
       typeof rawArgs[1] === "string"
     ) {
-      const answered = await this.approver.act(rawArgs[0], rawArgs[1]);
+      const answered = await this.approver.act(rawArgs[0], rawArgs[1], rawArgs[3]);
       if (answered) return answered as InvokeResponse<C>;
     }
     // A bring that gives kept keys to its program goes with this Mac's own signed Allow.

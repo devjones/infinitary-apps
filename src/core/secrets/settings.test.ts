@@ -950,6 +950,31 @@ describe("trusted Secrets settings", () => {
     expect(exposed).not.toContain('"summary":"Planning"');
   });
 
+  it("a service's use keeps a card of its own beside the crew's shared card", async () => {
+    // INF-10968's plan, part 1: crew uses that wait together share one card; a
+    // use no task asked for keeps its own card and its own end.
+    const f = fixture();
+    await f.settings.put(INPUT);
+    const cwd = await realpath(f.dir);
+    const crew = (task: string) =>
+      f.settings.commandFor({ task }).inject({
+        id: "planning-check",
+        reason: "Check the approved planning key",
+        cwd,
+        argv: ["/bin/sh", "-c", "exit 0"],
+        env: { SERVICE_TOKEN: "calendar" },
+      });
+    const a = await crew("task-a");
+    const service = await f.request("planning-read");
+    const b = await crew("task-b");
+    const up = new Set(f.cards.map((card) => card.id).filter((id) => !f.withdrawn.includes(id)));
+    expect([...up].sort()).toEqual(
+      [`card-secrets-use-${a.request}`, `card-secrets-use-${service.request}`].sort(),
+    );
+    expect(f.cards.at(-1)?.body).toContain(TASK_TITLES["task-b"]);
+    expect(b.state).toBe("waiting");
+  });
+
   it("keeps bounded access visible and ends it without a new confirmation", async () => {
     const f = fixture();
     await f.settings.put(INPUT);

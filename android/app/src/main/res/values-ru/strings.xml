@@ -4702,6 +4702,7 @@
     <string name="riskUndoLow">откатить, и готово</string>
     <string name="riskUndoMedium">нужен шаг: перенос сохранённых данных или настроек</string>
     <string name="secretsAllowAlways">Разрешать всегда</string>
+    <string name="secretsAllowEachTask">Разрешить для каждой задачи</string>
     <string name="secretsAllowOnce">Только в этот раз</string>
     <plurals name="secretsAllowShort">
         <item quantity="one">Разрешить на %1$s минуту</item>
@@ -4861,6 +4862,44 @@
     <string name="secretsPcNotConfirmed">Ничего не разрешено. Windows Hello не подтвердил, что это вы.</string>
     <string name="secretsPcNotSetUp">Этот ПК не одобряет использование секретов. Чтобы настроить это, включите «Одобряет использование секретов» в его строке в разделе Настройки → Устройства, а затем подтвердите на %1$s.</string>
     <string name="secretsPcSaveOnHome">Сохраните решение на %1$s. Этот ПК может разрешать только по одному использованию за раз.</string>
+    <string name="secretsRowsAllow">Разрешить</string>
+    <string name="secretsRowsAlways">Именно каждый отмеченный запуск из любой задачи, пока вы не удалите разрешение в Настройках</string>
+    <string name="secretsRowsAskedBy">Задача: %1$s</string>
+    <string name="secretsRowsConfirm">Одно подтверждение отпечатком пальца или паролем разрешает все отмеченные строки. То, что придёт позже, спросит снова.</string>
+    <plurals name="secretsRowsConfirmAlways">
+        <item quantity="one">Разрешать %1$s показанное в Infinitary использование Секретов сейчас и при каждом новом запросе.</item>
+        <item quantity="few">Разрешать %1$s показанных в Infinitary использования Секретов сейчас и при каждом новом запросе.</item>
+        <item quantity="many">Разрешать %1$s показанных в Infinitary использований Секретов сейчас и при каждом новом запросе.</item>
+        <item quantity="other">Разрешать %1$s показанного в Infinitary использования Секретов сейчас и при каждом новом запросе.</item>
+    </plurals>
+    <string name="secretsRowsConfirmElsewhere">Этот компьютер не может подтвердить, что это вы, поэтому разрешайте с %1$s: каждое «Только в этот раз» там разрешает самую старую отмеченную строку.</string>
+    <plurals name="secretsRowsConfirmOnce">
+        <item quantity="one">Разрешить один раз %1$s показанное в Infinitary использование Секретов.</item>
+        <item quantity="few">Разрешить один раз %1$s показанных в Infinitary использования Секретов.</item>
+        <item quantity="many">Разрешить один раз %1$s показанных в Infinitary использований Секретов.</item>
+        <item quantity="other">Разрешить один раз %1$s показанного в Infinitary использования Секретов.</item>
+    </plurals>
+    <plurals name="secretsRowsConfirmTask">
+        <item quantity="one">Разрешить %1$s показанной в Infinitary программе использовать свои секреты до конца её задачи.</item>
+        <item quantity="few">Разрешить %1$s показанным в Infinitary программам использовать свои секреты до конца их задач.</item>
+        <item quantity="many">Разрешить %1$s показанным в Infinitary программам использовать свои секреты до конца их задач.</item>
+        <item quantity="other">Разрешить %1$s показанной в Infinitary программы использовать свои секреты до конца их задач.</item>
+    </plurals>
+    <string name="secretsRowsDeny">Отклоняет все строки; каждый член экипажа узнает об этом</string>
+    <string name="secretsRowsEachTask">Программа каждой отмеченной строки с её секретами, выполняющая любой скрипт, для задачи этой строки</string>
+    <string name="secretsRowsJoined">Добавлено, пока карточка ждала</string>
+    <string name="secretsRowsLead">Ждут на этом компьютере, сначала самые старые. Каждая строка отмечена; снимите отметку «Разрешить» там, где запуск не нужен.</string>
+    <string name="secretsRowsNoneTicked">Ни одна строка не отмечена, поэтому ничего не разрешено. Отметьте строку или выберите «Не сейчас».</string>
+    <string name="secretsRowsOf">\u0020из\u0020</string>
+    <string name="secretsRowsOn">На %1$s</string>
+    <string name="secretsRowsOnce">Каждый отмеченный запуск, только в этот раз</string>
+    <string name="secretsRowsTicked">\u0020отмечено</string>
+    <plurals name="secretsRowsTitle">
+        <item quantity="one">Передать секреты %1$s программе?</item>
+        <item quantity="few">Передать секреты %1$s программам?</item>
+        <item quantity="many">Передать секреты %1$s программам?</item>
+        <item quantity="other">Передать секреты %1$s программам?</item>
+    </plurals>
     <string name="secretsWindowAdded">Компьютер %1$s добавил %2$s в Секреты.</string>
     <string name="secretsWindowApprover">Компьютер %1$s подтвердил, что %2$s одобряет использование Секретов.</string>
     <string name="secretsWindowCancelled">Компьютер %1$s отменил ожидающий запрос для %2$s.</string>
