@@ -200,7 +200,6 @@ export class CrewSessions {
         : { noAppSearch: true as const }),
       ...crewWebSearch(this.core.options, task.id, crewmate, binding),
     };
-    // A key applies at the next open; a personal workspace keeps its seeded skills, the app's own.
     const policy = this.core.options.policyOf?.(task.id) ?? NO_POLICY;
     if (policy.disableRepositorySkills && !this.core.facts.isPersonalTask(task.id))
       Object.assign(briefed, { noRepositorySkills: true as const });
@@ -268,8 +267,7 @@ export class CrewSessions {
     if (this.core.disposed()) throw new Error("This computer is stopping.");
     beforeOpen?.(spec.model);
     const session = await factory.open(spec);
-    const plugins = !spec.noClaudePluginSkills;
-    if (spec.personalResources) await this.notePersonal(task.id, crewmate.machineId, plugins);
+    if (spec.personalResources) await this.notePersonal(task.id, crewmate.machineId, spec);
     // Unopenable: the backend could not take the recorded conversation, or
     // it was asked to and opened another one instead - a Claude client with
     // no transcript for it, an Antigravity program that could not reopen it.
@@ -301,10 +299,10 @@ export class CrewSessions {
    * and skills a conversation read as it opened, and where, once each time
    * it moves: the record's Info tab shows the newest (docs/personal-resources.md).
    */
-  private async notePersonal(taskId: string, machine: string, plugins: boolean): Promise<void> {
+  private async notePersonal(taskId: string, machine: string, spec: SessionSpec): Promise<void> {
     const local = machine === LOCAL_MACHINE_ID;
     const version = local
-      ? await this.core.options.personalVersion?.(plugins)
+      ? await this.core.options.personalVersion?.(!spec.noClaudePluginSkills)
       : this.core.options.machines?.personalOf?.(taskId);
     if (!version) return;
     const computer = local

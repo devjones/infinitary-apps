@@ -373,7 +373,8 @@ export type CrewSupervisorOptions = {
   /**
    * A task's administrator policy, by its id: the strictest of the home's
    * and its computer's (`taskPolicy`, docs/managed-policy.md), read at each
-   * crewmate's open. Absent, nothing is turned off.
+   * crewmate's open. Absent, nothing is turned off. A personal workspace
+   * keeps its seeded skills under `disableRepositorySkills`: they are the app's.
    */
   policyOf?: (taskId: string) => import("@shared/managedPolicy").EffectivePolicy;
   /** Where long conversations summarize (Settings → Intelligence), read as each prompt goes. */
