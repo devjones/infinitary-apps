@@ -44,7 +44,14 @@ vi.setConfig({ testTimeout: 15_000 });
 // Every test file in a run shares its TMPDIR (tests/helpers/runTempRoot.ts),
 // where another file's password run keeps its own askpass folder while it
 // runs; the folders this file's runs made are read from their mkdtempSync calls.
-vi.mock("node:fs", { spy: true });
+// Only mkdtempSync is spied: spying the whole module also wraps
+// ReadStream.prototype.open, and Node then waits for an open that never comes,
+// so every createReadStream hangs, among them the Linux AppImage copy
+// (farBuilds.ts).
+vi.mock("node:fs", async (importOriginal) => {
+  const fs = await importOriginal<typeof import("node:fs")>();
+  return { ...fs, mkdtempSync: vi.fn(fs.mkdtempSync) };
+});
 
 beforeEach(() => {
   vi.mocked(mkdtempSync).mockClear();
