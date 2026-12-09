@@ -225,11 +225,17 @@ export class TaskPlacement {
    * now (`deviceId` this Mac's own or a computer's): a dry run of `routeTask` with no held
    * choice, recorded nowhere, which a spent allowance's reading uses to see
    * that the allowance is back before its reset (`SpentStarts.allowanceRead`).
-   * False with no routing or an unread computer.
+   * With `taskId`, it routes as that task's start would, among the accounts
+   * whose Use on names its project too. False with no routing or an unread
+   * computer.
    */
-  async routesOnLadder(deviceId: string, shape: WorkShape): Promise<boolean> {
-    const prepared = await this.prepared(deviceId === LOCAL_MACHINE_ID ? null : deviceId);
-    return prepared?.router.preview("", shape, prepared.options).result.choice !== undefined;
+  async routesOnLadder(deviceId: string, shape: WorkShape, taskId?: string): Promise<boolean> {
+    const route = taskId === undefined ? {} : { taskId };
+    const prepared = await this.prepared(deviceId === LOCAL_MACHINE_ID ? null : deviceId, route);
+    return (
+      prepared?.router.preview("", shape, { ...prepared.options, ...route }).result.choice !==
+      undefined
+    );
   }
 
   /**

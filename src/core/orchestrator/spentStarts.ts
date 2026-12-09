@@ -201,6 +201,12 @@ type Group = {
    * start that work again.
    */
   unlisted?: true;
+  /**
+   * A note with no reset and no room whose one wake went: a later stop opens
+   * a group of its own and is told again, while this one stays to take the
+   * note down once its work starts or a reading shows the allowance back.
+   */
+  noted?: true;
   timer?: ReturnType<typeof setTimeout>;
   /** The first mate's one wake, sent once the starts that failed together have joined. */
   gather?: ReturnType<typeof setTimeout>;
@@ -255,6 +261,10 @@ export class SpentStarts {
       this.end(key, group);
       group = undefined;
     }
+    if (group?.noted) {
+      this.forget(key, group);
+      group = undefined;
+    }
     if (group?.left) {
       if (!group.tasks.includes(taskId)) group.tasks.push(taskId);
       this.tellLeft(group, taskId);
@@ -281,7 +291,7 @@ export class SpentStarts {
         this.tell(fresh, false);
         // A note with no reset to wait for asks nothing more: the next stop starts a group of its own, and its wake.
         if (fresh.facts.spent.resetsAt === undefined && fresh.facts.spent.room.length === 0)
-          this.forget(key, fresh);
+          fresh.noted = true;
       }, GATHER_MS);
       fresh.gather.unref?.();
     }
@@ -315,7 +325,8 @@ export class SpentStarts {
       if (group.facts.deviceId !== deviceId || this.weighing.has(group)) continue;
       this.weighing.add(group);
       try {
-        const back = await this.core.placement.routesOnLadder(deviceId, this.probe(group));
+        const probe = this.probe(group);
+        const back = await this.core.placement.routesOnLadder(deviceId, probe.shape, probe.taskId);
         if (back && this.groups.get(key) === group && !this.core.disposed())
           this.end(key, group, m.cardSpentStartBack(), true);
       } catch (caught) {
@@ -499,18 +510,19 @@ export class SpentStarts {
   }
 
   /**
-   * The work a reading is weighed for: a listed task's own shape, so the
-   * check routes as its start would, else the bare level.
+   * The work a reading is weighed for: the first task still waiting, by its
+   * id and shape, so the check routes as its start would, its project's
+   * accounts included, else the bare level.
    */
-  private probe(group: Group): WorkShape {
-    const listed = [...this.waiting(group).map((task) => task.id), ...group.tasks]
-      .map((taskId) => this.core.options.tasks.get(taskId)?.shape)
-      .find((shape) => shape !== undefined);
-    if (listed) return listed;
+  private probe(group: Group): { shape: WorkShape; taskId?: string } {
+    const first = this.waiting(group)[0];
+    const shape = first ? this.core.options.tasks.get(first.id)?.shape : undefined;
     const { bucket } = group.facts;
-    return bucket === "premium"
-      ? { kind: "implement", intelligence: bucket, premium_ask: true }
-      : { kind: "implement", intelligence: bucket };
+    const level: WorkShape =
+      bucket === "premium"
+        ? { kind: "implement", intelligence: bucket, premium_ask: true }
+        : { kind: "implement", intelligence: bucket };
+    return { shape: shape ?? level, ...(first ? { taskId: first.id } : {}) };
   }
 
   /** The group's tasks still open with nothing running. */

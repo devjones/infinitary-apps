@@ -110,7 +110,7 @@ const CASES: WordsCases<FirstmateStartWakeKind> = {
         },
       },
       words:
-        '[fm-op] Mac mini\'s Claude allowance for hard tasks is spent until Thu, Nov 5, 12:32 PM PST, so these tasks could not start and are open with nothing running: INF-2604 "Restructure the wakes file", INF-2605 "Port the settings screen". The app put up its own card asking the captain whether to run them on Claude Haiku 5.5 or GPT-5.5 until the reset; the captain\'s choice there also starts later work it stops, or to wait for Claude, so raise no card of your own about it, and start none of them again unless the captain asks you to. The card goes by itself once they start or the allowance is back. When the captain answers it in words, pass their answer with app_change spent-start.',
+        '[fm-op] Mac mini\'s Claude allowance for hard tasks is spent until Thu, Nov 5, 12:32 PM PST, so these tasks could not start and are open with nothing running: INF-2604 "Restructure the wakes file", INF-2605 "Port the settings screen". The app put up its own card asking the captain whether to run them on Claude Haiku 5.5 or GPT-5.5 until the reset, or to wait for Claude; the captain\'s choice there also covers later work it stops. Raise no card of your own about it, and start none of them again unless the captain asks you to. The card goes by itself once they start or the allowance is back. When the captain answers it in words, pass their answer with app_change spent-start.',
     },
     {
       // INF-9185 F2, the captain's pick b: with no reset reading, the choice covers only the listed tasks.
@@ -127,7 +127,7 @@ const CASES: WordsCases<FirstmateStartWakeKind> = {
         },
       },
       words:
-        "[fm-op] Mac mini's Claude allowance for hard tasks is spent, so these tasks could not start and are open with nothing running: INF-2604 \"Restructure the wakes file\". The app put up its own card asking the captain whether to run them on Claude Haiku 5.5; no reading says when it resets, so the captain's choice there covers only these tasks, or to wait for Claude, so raise no card of your own about it, and start none of them again unless the captain asks you to. The card goes by itself once they start or the allowance is back. When the captain answers it in words, pass their answer with app_change spent-start.",
+        '[fm-op] Mac mini\'s Claude allowance for hard tasks is spent, so these tasks could not start and are open with nothing running: INF-2604 "Restructure the wakes file". The app put up its own card asking the captain whether to run them on Claude Haiku 5.5, or to wait for Claude; no reading says when it resets, so a model the captain chooses there runs only these tasks, while Wait also holds later work it stops until a reading shows the allowance back. Raise no card of your own about it, and start none of them again unless the captain asks you to. The card goes by itself once they start or the allowance is back. When the captain answers it in words, pass their answer with app_change spent-start.',
     },
     {
       name: "nothing signed in there has room",

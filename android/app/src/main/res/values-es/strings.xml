@@ -1163,7 +1163,7 @@
     <string name="cardSpentStartRoom">Con sesión iniciada allí y con asignación: %1$s. Tu elección también cubre el trabajo posterior que se detenga allí, hasta el restablecimiento.</string>
     <string name="cardSpentStartRoomAsk">Con sesión iniciada allí y con asignación: %1$s. Ninguna lectura indica cuándo se restablece, así que pide a tu primer oficial que inicie el trabajo detenido en uno de ellos.</string>
     <string name="cardSpentStartRoomNext">Con sesión iniciada allí y con asignación: %1$s. Tu elección cubre el trabajo que se detenga allí desde ahora hasta el restablecimiento, así que inicia de nuevo el trabajo detenido después de elegir.</string>
-    <string name="cardSpentStartRoomUnread">Con sesión iniciada allí y con asignación: %1$s. Ninguna lectura indica cuándo se restablece, así que tu elección cubre solo las tareas listadas aquí.</string>
+    <string name="cardSpentStartRoomUnread">Con sesión iniciada allí y con asignación: %1$s. Ninguna lectura indica cuándo se restablece, así que el modelo que elijas ejecuta solo las tareas listadas aquí, mientras que Esperar también retiene el trabajo posterior que se detenga allí hasta que una lectura muestre que volvió su asignación.</string>
     <string name="cardSpentStartRun">Ejecutar en %1$s</string>
     <string name="cardSpentStartStarted">El trabajo detenido empezó</string>
     <string name="cardSpentStartTitle">¿Iniciar el trabajo detenido en %1$s con otro modelo?</string>

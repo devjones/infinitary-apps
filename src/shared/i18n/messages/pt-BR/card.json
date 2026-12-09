@@ -535,7 +535,7 @@
   "cardSpentStartRoom": "Conectados lá e com franquia: {models}. Sua escolha também vale para trabalho que ela parar lá depois, até a renovação.",
   "cardSpentStartRoomAsk": "Conectados lá e com franquia: {models}. Nenhuma leitura diz quando ela renova, então peça ao seu imediato para iniciar o trabalho parado em um deles.",
   "cardSpentStartRoomNext": "Conectados lá e com franquia: {models}. Sua escolha vale para o trabalho que ela parar lá de agora até a renovação, então inicie de novo o trabalho parado depois de escolher.",
-  "cardSpentStartRoomUnread": "Conectados lá e com franquia: {models}. Nenhuma leitura diz quando ela renova, então sua escolha vale só para as tarefas listadas aqui.",
+  "cardSpentStartRoomUnread": "Conectados lá e com franquia: {models}. Nenhuma leitura diz quando ela renova, então o modelo que você escolher roda só as tarefas listadas aqui, enquanto Esperar também segura o trabalho que parar lá depois até uma leitura mostrar que a franquia voltou.",
   "cardSpentStartRun": "Executar em {model}",
   "cardSpentStartStarted": "O trabalho interrompido começou",
   "cardSpentStartTitle": "Iniciar o trabalho parado em {where} com outro modelo?",

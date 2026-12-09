@@ -1,6 +1,8 @@
 import { z } from "zod";
 import type { ActionLine } from "./actions";
-import { slotSchema } from "./modelSlots";
+import { HERE } from "./deviceNames";
+import { levelName } from "./levelWords";
+import { type Slot, slotSchema } from "./modelSlots";
 
 /** Every spent-start card's id begins so, then the computer and the level. */
 export const SPENT_START_CARD_PREFIX = "card-spent-start-";
@@ -52,10 +54,27 @@ export const spentStartLines = {
     line: `Answer the app's own spent-start card (a spent allowance stopped starts on one computer at one level) from the captain's words, in place of their click: computer and level as current lists them, and choice a model key from its models to run that work on until the reset, or "${SPENT_START_WAIT}" to keep it stopped until the allowance resets, when the app tells you to start it. The app runs the card's answer and takes the card down; close_card never ends it.`,
     toRequest: (v) => [v.computer, v.level, v.choice],
     readValue: (current) => ({ cards: current as SpentStartView[] }),
+    // The feed names the computer and the model as the card did, which the read after no longer shows.
+    trailOf: (args, _result, before) => {
+      const [computer, level, choice] = args as [string, Slot, string];
+      const card = (before as SpentStartView[] | undefined)?.find(
+        (up) => up.computer === computer && up.level === level,
+      );
+      const model = choice.trim();
+      return {
+        who: card?.who === HERE.This ? HERE.this : (card?.who ?? computer),
+        level,
+        ...(model === SPENT_START_WAIT
+          ? {}
+          : { model: card?.models.find((room) => room.model === model)?.label ?? model }),
+      };
+    },
     // i18n-exempt: the first mate's feed line words, as other lines' done
-    done: (v) =>
-      v.choice === SPENT_START_WAIT
-        ? `the stopped ${String(v.level)} work on ${String(v.computer)} waits for its allowance`
-        : `the stopped ${String(v.level)} work on ${String(v.computer)} runs on ${String(v.choice)}`,
+    done: (v) => {
+      const work = `the stopped ${levelName(v.level as Slot)} work on ${String(v.who)}`;
+      return v.model === undefined
+        ? `${work} waits for its allowance`
+        : `${work} runs on ${String(v.model)}`;
+    },
   },
 } as const satisfies Record<string, ActionLine>;

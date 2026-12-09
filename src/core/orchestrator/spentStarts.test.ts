@@ -271,6 +271,70 @@ describe("a start a spent allowance stops", () => {
     expect(spentWakes()[1]).toContain('"Rework the sync engine"');
   });
 
+  // INF-10774 review finding probe-without-task: a reading weighs the room the waiting task's own start would find.
+  it("goes when the room is on an account whose Use on names the waiting task's project", async () => {
+    const { commission, supervisor, card, cardStore, reading } = world();
+    // The Opus account serves only projects its Use on names, so a route with no task finds none.
+    reading.servesProject = (taskId, modelId) => modelId !== opus.id || taskId !== undefined;
+    const first = await commission("Rework the sync engine");
+    await first.started;
+    await tick();
+    expect(card()).toBeDefined();
+    reading.opusLeft = 40;
+    await supervisor.starts.spent.allowanceRead("local");
+    await tick();
+    expect(card()).toBeUndefined();
+    expect(cardStore.resolutionOf(CARD)?.action).toBe(m.cardSpentStartBack());
+  });
+
+  // INF-10774 review finding no-reset-wait-covers-later: with no reset reading, Wait also holds later stops until a reading shows room.
+  it("with no reading of the reset, holds later stops after Wait and tells the first mate to start them all once a reading shows room", async () => {
+    const { commission, supervisor, reading, spentWakes } = world();
+    reading.resetsAtMs = undefined;
+    const first = await commission("Rework the sync engine");
+    await first.started;
+    await tick();
+    supervisor.cardActions.act(CARD, "wait");
+    await tick();
+    const later = await commission("Port the settings screen");
+    await later.started;
+    await tick();
+    expect(
+      spentWakes().filter((line) =>
+        line.includes(
+          "The captain chose Wait for Claude on the app's card for the work it stops there",
+        ),
+      ),
+    ).toHaveLength(1);
+    reading.opusLeft = 40;
+    await supervisor.starts.spent.allowanceRead("local");
+    await tick();
+    const back = spentWakes().filter((line) => line.includes("has room again before its reset"));
+    expect(back).toHaveLength(1);
+    expect(back[0]).toContain(
+      "The captain chose Wait for Claude on the app's card, so start each of them now",
+    );
+    expect(back[0]).toContain('"Rework the sync engine"');
+    expect(back[0]).toContain('"Port the settings screen"');
+  });
+
+  // INF-10774 review finding stale-no-room-note: the note with no room and no reset goes once its work starts elsewhere too.
+  it("takes down a note with no room and no reading of the reset once its only listed task is dropped", async () => {
+    const { commission, card, cardStore, reading, spentWakes, tasks } = world();
+    reading.resetsAtMs = undefined;
+    reading.haikuLeft = 0;
+    const first = await commission("Rework the sync engine");
+    await first.started;
+    await tick();
+    await vi.advanceTimersByTimeAsync(5_000);
+    expect(spentWakes()).toHaveLength(1);
+    expect(card()).toBeDefined();
+    tasks.close(first.taskId, { status: "dropped", reason: "cancelled", actor: "captain" });
+    await tick();
+    expect(card()).toBeUndefined();
+    expect(cardStore.resolutionOf(CARD)?.action).toBe(m.cardSpentStartStarted());
+  });
+
   // INF-10769, the captain's approach answer: "your first mate can answer it from your words".
   it("runs the card's own answer from the captain's words and takes the card down as answered", async () => {
     const { commission, supervisor, card, cardStore, sessionSpecs } = world();

@@ -1113,7 +1113,7 @@
     <string name="cardSpentStartRoom">Signed in there with room: %1$s. Your choice also covers later work it stops there, until the reset.</string>
     <string name="cardSpentStartRoomAsk">Signed in there with room: %1$s. No reading says when it resets, so ask your first mate to start the stopped work on one of them.</string>
     <string name="cardSpentStartRoomNext">Signed in there with room: %1$s. Your choice covers work it stops there from now until the reset, so start the stopped work again after you choose.</string>
-    <string name="cardSpentStartRoomUnread">Signed in there with room: %1$s. No reading says when it resets, so your choice covers only the tasks listed here.</string>
+    <string name="cardSpentStartRoomUnread">Signed in there with room: %1$s. No reading says when it resets, so a model you choose runs only the tasks listed here, while Wait also holds later work it stops there until a reading shows its allowance back.</string>
     <string name="cardSpentStartRun">Run on %1$s</string>
     <string name="cardSpentStartStarted">The stopped work has started</string>
     <string name="cardSpentStartTitle">Start the stopped work on %1$s on another model?</string>

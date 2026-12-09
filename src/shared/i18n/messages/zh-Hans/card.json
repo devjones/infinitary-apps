@@ -475,7 +475,7 @@
   "cardSpentStartRoom": "在那里已登录且有额度的模型：{models}。在重置之前，你的选择也适用于之后在那里因此停下的工作。",
   "cardSpentStartRoomAsk": "在那里已登录且有额度的模型：{models}。没有读数说明额度何时重置，所以请让你的大副在其中一个模型上开始停下的工作。",
   "cardSpentStartRoomNext": "在那里已登录且有额度的模型：{models}。你的选择适用于从现在到重置之前在那里因此停下的工作，所以选择之后请重新开始停下的工作。",
-  "cardSpentStartRoomUnread": "在那里已登录且有额度的模型：{models}。没有读数说明额度何时重置，所以你的选择只适用于这里列出的任务。",
+  "cardSpentStartRoomUnread": "在那里已登录且有额度的模型：{models}。没有读数说明额度何时重置，所以你选择的模型只运行这里列出的任务，而选择等待会让之后在那里停下的工作也保持停止，直到读数显示额度恢复。",
   "cardSpentStartRun": "改用 {model} 运行",
   "cardSpentStartStarted": "受阻的工作已开始",
   "cardSpentStartTitle": "用另一个模型开始 {where} 上停下的工作？",

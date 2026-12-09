@@ -1063,7 +1063,7 @@
     <string name="cardSpentStartRoom">Đã đăng nhập ở đó và còn hạn mức: %1$s. Lựa chọn của bạn cũng áp dụng cho các công việc sau đó bị dừng ở đó, cho đến khi đặt lại.</string>
     <string name="cardSpentStartRoomAsk">Đã đăng nhập ở đó và còn hạn mức: %1$s. Chưa có lần đọc hạn mức nào cho biết khi nào đặt lại, nên hãy bảo thuyền phó khởi chạy công việc đã dừng trên một trong các mô hình đó.</string>
     <string name="cardSpentStartRoomNext">Đã đăng nhập ở đó và còn hạn mức: %1$s. Lựa chọn của bạn áp dụng cho công việc bị dừng ở đó từ giờ đến khi đặt lại, nên hãy khởi chạy lại công việc đã dừng sau khi bạn chọn.</string>
-    <string name="cardSpentStartRoomUnread">Đã đăng nhập ở đó và còn hạn mức: %1$s. Chưa có lần đọc hạn mức nào cho biết khi nào đặt lại, nên lựa chọn của bạn chỉ áp dụng cho các tác vụ được liệt kê ở đây.</string>
+    <string name="cardSpentStartRoomUnread">Đã đăng nhập ở đó và còn hạn mức: %1$s. Chưa có lần đọc hạn mức nào cho biết khi nào đặt lại, nên mô hình bạn chọn chỉ chạy các tác vụ được liệt kê ở đây, còn Chờ cũng giữ lại công việc bị dừng ở đó sau này đến khi một lần đọc cho thấy hạn mức đã trở lại.</string>
     <string name="cardSpentStartRun">Chạy trên %1$s</string>
     <string name="cardSpentStartStarted">Công việc bị dừng đã bắt đầu</string>
     <string name="cardSpentStartTitle">Khởi chạy công việc đã dừng trên %1$s bằng mô hình khác?</string>

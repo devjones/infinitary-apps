@@ -535,7 +535,7 @@
   "cardSpentStartRoom": "Con sesión iniciada allí y con asignación: {models}. Tu elección también cubre el trabajo posterior que se detenga allí, hasta el restablecimiento.",
   "cardSpentStartRoomAsk": "Con sesión iniciada allí y con asignación: {models}. Ninguna lectura indica cuándo se restablece, así que pide a tu primer oficial que inicie el trabajo detenido en uno de ellos.",
   "cardSpentStartRoomNext": "Con sesión iniciada allí y con asignación: {models}. Tu elección cubre el trabajo que se detenga allí desde ahora hasta el restablecimiento, así que inicia de nuevo el trabajo detenido después de elegir.",
-  "cardSpentStartRoomUnread": "Con sesión iniciada allí y con asignación: {models}. Ninguna lectura indica cuándo se restablece, así que tu elección cubre solo las tareas listadas aquí.",
+  "cardSpentStartRoomUnread": "Con sesión iniciada allí y con asignación: {models}. Ninguna lectura indica cuándo se restablece, así que el modelo que elijas ejecuta solo las tareas listadas aquí, mientras que Esperar también retiene el trabajo posterior que se detenga allí hasta que una lectura muestre que volvió su asignación.",
   "cardSpentStartRun": "Ejecutar en {model}",
   "cardSpentStartStarted": "El trabajo detenido empezó",
   "cardSpentStartTitle": "¿Iniciar el trabajo detenido en {where} con otro modelo?",
