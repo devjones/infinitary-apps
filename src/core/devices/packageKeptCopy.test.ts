@@ -25,8 +25,10 @@ import {
   packagePublication,
   previousOf,
   putBack,
+  recoverPackageTrial,
   setAside,
   setAsidePath,
+  trialIdentity,
   trialPathOf,
   wentBackForHello,
 } from "../helper/updateTrial";
@@ -236,15 +238,25 @@ it("leaves an ineligible package alone and asks for its password only after a cl
   expect(readInstalled(at.dataDir)).toEqual({ service, app: null });
 });
 
-it("leaves the original package selected when the watcher cannot arm", async () => {
-  const { at, service, unit, record, systemdRun } = await joinedPackage(true, false);
-  writeFileSync(systemdRun, "#!/bin/sh\nexit 1\n");
-  await expect(at.computers.update(at.deviceId)).rejects.toThrow();
-  expect(readFileSync(service.file, "utf8")).toBe(unit);
-  expect(readFileSync(join(at.dataDir, "installed.json"), "utf8")).toBe(record);
-  expect(existsSync(join(at.dataDir, "app", "infinitary.AppImage"))).toBe(false);
-  expect(existsSync(trialPathOf(at.dataDir))).toBe(false);
-});
+it.each([false, true])(
+  "leaves the original package selected when the watcher cannot arm (later occupant: %s)",
+  async (replaced) => {
+    const { at, service, unit, record, systemdRun } = await joinedPackage(true, false);
+    const kept = join(at.dataDir, "app", "infinitary.AppImage");
+    writeFileSync(
+      systemdRun,
+      replaced
+        ? `#!/bin/sh\nmv '${kept}' '${kept}.displaced'\nprintf '%s' 'another build' > '${kept}'\nexit 1\n`
+        : "#!/bin/sh\nexit 1\n",
+    );
+    await expect(at.computers.update(at.deviceId)).rejects.toThrow();
+    expect(readFileSync(service.file, "utf8")).toBe(unit);
+    expect(readFileSync(join(at.dataDir, "installed.json"), "utf8")).toBe(record);
+    if (replaced) expect(readFileSync(kept, "utf8")).toBe("another build");
+    else expect(existsSync(kept)).toBe(false);
+    expect(existsSync(trialPathOf(at.dataDir))).toBe(false);
+  },
+);
 
 it("cannot let a first-copy watcher claim a later trial, and removes an outstanding trial before its service", async () => {
   const { at, run, service, request, executable } = await joinedPackage(true, false);
@@ -297,7 +309,7 @@ it("restores a saved unit without renaming it across mounts", () => {
   expect(existsSync(previous)).toBe(false);
 });
 
-it.each(["published copy", "later occupant"])(
+it.each(["legacy copy without a receipt", "published copy", "later occupant"])(
   "recovers an interrupted unarmed first copy without confusing its %s",
   async (occupant) => {
     const { at, run, old, service, unit, record, context } = await joinedPackage(true, false);
@@ -307,8 +319,10 @@ it.each(["published copy", "later occupant"])(
     const previous = setAsidePath(at.dataDir);
     setAside(previous, [{ path: service.file }, { path: join(at.dataDir, "installed.json") }]);
     writeFileSync(kept, build, { mode: 0o700 });
-    const stat = statSync(kept, { bigint: true });
-    writeFileSync(packagePublication(previous), `${stat.dev}:${stat.ino}`);
+    if (occupant !== "legacy copy without a receipt") {
+      const stat = statSync(kept, { bigint: true });
+      writeFileSync(packagePublication(previous), `${stat.dev}:${stat.ino}`);
+    }
     beginTrial(at.dataDir, kept, previous, process.pid);
     if (occupant === "later occupant") {
       renameSync(kept, join(at.dataDir, "unused-copy"));
@@ -332,6 +346,36 @@ it.each(["published copy", "later occupant"])(
     await expect(update).resolves.toMatchObject({ workVersion: HOME_APP });
   },
 );
+
+it("finishes an old package rollback after the old writer already removed its backup", async () => {
+  const { at, run, service, unit, record } = await joinedPackage(true, false);
+  await run.stop();
+  const app = join(at.dataDir, "app", "infinitary.AppImage");
+  const previous = setAsidePath(at.dataDir);
+  const pairs = setAside(previous, [
+    { path: service.file },
+    { path: join(at.dataDir, "installed.json") },
+  ]);
+  writeFileSync(app, build, { mode: 0o700 });
+  beginTrial(at.dataDir, app, previous, process.pid);
+  const path = trialPathOf(at.dataDir);
+  const ending = `${path}.${trialIdentity(at.dataDir)}.ending`;
+  renameSync(`${path}.${trialIdentity(at.dataDir)}`, ending);
+  putBack(pairs, previous);
+  expect(existsSync(previous)).toBe(false);
+  await expect(
+    recoverPackageTrial(at.dataDir, service.file, async () => false, true),
+  ).resolves.toBe(false);
+  expect(existsSync(ending)).toBe(true);
+  await expect(recoverPackageTrial(at.dataDir, service.file, async () => true, true)).resolves.toBe(
+    true,
+  );
+  expect(existsSync(path)).toBe(false);
+  expect(existsSync(ending)).toBe(false);
+  expect(existsSync(app)).toBe(false);
+  expect(readFileSync(service.file, "utf8")).toBe(unit);
+  expect(readFileSync(join(at.dataDir, "installed.json"), "utf8")).toBe(record);
+});
 
 it("restores the package when managed policy stops an uncommitted switch during reload", async () => {
   const policyDir = scratchDir("infinitary-package-policy-");

@@ -173,14 +173,10 @@ async function cleanUpWhileHeld(
   const { dataDir } = options;
   const joinedHome = new JoinedHome(dataDir, () => {});
   try {
-    const trialCancelled = cancelTrialForRemoval(dataDir);
     if (workerRecoveryPending(dataDir)) {
-      if (
-        !options.background ||
-        !(await disposeWorkerRecovery(options.background, true, !trialCancelled))
-      )
+      if (!options.background || !(await disposeWorkerRecovery(options.background, true, true)))
         return finishLater();
-    } else if (!trialCancelled) return finishLater();
+    } else if (!cancelTrialForRemoval(dataDir)) return finishLater();
   } catch {
     return finishLater();
   }

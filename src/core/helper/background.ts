@@ -58,7 +58,7 @@ import {
   wantedBy,
 } from "./serviceLifecycle";
 import {
-  cancelJournalSwitchForRemoval,
+  cancelJournalTrialForRemoval,
   disarmJournalTrial,
   disarmTrial,
   setAsidePath,
@@ -925,7 +925,7 @@ export async function resumePausedWorker(
 export async function disposeWorkerRecovery(
   context: BackgroundContext,
   holdsMaintenance = false,
-  settleSwitch = false,
+  removeTrial = false,
 ): Promise<boolean> {
   const path = workerRecoveryPath(context.dataDir);
   if (!existsSync(path)) return true;
@@ -936,8 +936,8 @@ export async function disposeWorkerRecovery(
     const saved = workerRecoverySchema.parse(JSON.parse(readFileSync(path, "utf8")));
     if (!ownedRecovery(context, saved)) return false;
     if (
-      settleSwitch &&
-      !cancelJournalSwitchForRemoval(
+      removeTrial &&
+      !cancelJournalTrialForRemoval(
         context.dataDir,
         saved.previous,
         saved.remove ?? saved.priorInstall?.app ?? null,

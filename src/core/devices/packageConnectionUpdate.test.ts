@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { escapeHtml } from "@shared/cardBodyMarkup";
@@ -10,9 +11,11 @@ import {
   UPDATE_SAVE_LIMIT_MS,
   WORK_PACKAGE_ORDER,
   WORK_PROGRESS_ORDER,
+  WORK_RESTART_ORDER,
 } from "@shared/workUpdate";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { HOME_APP, stops, world } from "../../../tests/helpers/computerUpdateWorld";
+import { deferred } from "../../../tests/helpers/deferred";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import {
   type Account,
@@ -24,6 +27,7 @@ import {
 import { CONTRACT_CHANGES } from "../connection/contractChanges";
 import { installPackageHere, packageKindHere } from "../helper/packageInstall";
 import * as platform from "../platform";
+import { createManagedPolicy, type ManagedPolicyOwner } from "../policy/managedPolicy";
 import { PACKAGE_TYPE_FILE } from "../update/linuxInstall";
 import { RemoteLoginRefusedError } from "./remoteLogin";
 
@@ -84,6 +88,8 @@ async function ubuntuComputer(
     /** The crew's save there, and the home's timers, in place of the world's. */
     pauseTasks?: NonNullable<Parameters<typeof world>[0]>["pauseTasks"];
     schedule?: NonNullable<Parameters<typeof world>[0]>["schedule"];
+    managedPolicy?: ManagedPolicyOwner;
+    beforeServiceStatus?: () => Promise<void>;
   } = {},
 ) {
   vi.spyOn(platform, "hostPlatform").mockReturnValue("linux");
@@ -117,7 +123,15 @@ async function ubuntuComputer(
     },
   });
   const there = standInSudo(account);
-  const background = userSystemd(at.dataDir, at.appData);
+  const manager = userSystemd(at.dataDir, at.appData);
+  if (!("systemctl" in manager)) throw new Error("Expected systemd.");
+  const background = {
+    ...manager,
+    systemctl: async (args: readonly string[]) => {
+      if (args.includes("show")) await options.beforeServiceStatus?.();
+      return manager.systemctl(args);
+    },
+  };
   const runOn = (app: string) =>
     at.start(
       {
@@ -125,6 +139,7 @@ async function ubuntuComputer(
         systemPackage: true,
         packageKind: options.packageKind === undefined ? "deb" : options.packageKind,
         sudo: there.sudo,
+        ...(options.managedPolicy ? { managedPolicy: options.managedPolicy } : {}),
         ...(options.changes ? { changes: options.changes } : {}),
       },
       background,
@@ -137,6 +152,55 @@ async function ubuntuComputer(
 }
 
 describe("a joined Ubuntu package computer with no SSH server", () => {
+  // The approved remote switch ends an unaccepted request, not the local work a committed install owes.
+  it.each(["committed package", "pending restart"])(
+    "preserves the shutdown boundary for a %s",
+    async (operation) => {
+      const policyDir = scratchDir("infinitary-package-status-policy-");
+      const owner = await createManagedPolicy({ standIns: { policyDir } });
+      stops.push(() => owner.stop());
+      const status = deferred<void>();
+      const release = deferred<void>();
+      let hold = false;
+      const { at, there, bytes, run } = await ubuntuComputer("password", {
+        managedPolicy: owner,
+        beforeServiceStatus: async () => {
+          if (!hold) return;
+          status.resolve();
+          await release.promise;
+        },
+      });
+      hold = true;
+      const packageInstall = operation === "committed package";
+      if (!packageInstall) owner.subscribe(() => release.resolve());
+      const order = packageInstall
+        ? at.work.ask(
+            at.deviceId,
+            WORK_PACKAGE_ORDER,
+            [
+              {
+                password: PASSWORD,
+                size: bytes.length,
+                sha256: createHash("sha256").update(bytes).digest("hex"),
+              },
+            ],
+            { anyVersion: true, secret: true },
+          )
+        : at.work.ask(at.deviceId, WORK_RESTART_ORDER, [], { anyVersion: true });
+      const answered = order.catch(() => undefined);
+      try {
+        await status.promise;
+        expect(there.installed()).toEqual(packageInstall ? bytes : null);
+        writeFileSync(join(policyDir, "managed-policy.json"), '{"disableRemoteAccess":true}');
+        await owner.refresh();
+        expect(await run.ended).toBe(packageInstall ? "updated" : "policy-stopped");
+      } finally {
+        release.resolve();
+        await answered;
+      }
+    },
+  );
+
   it("asks its account's password before anything is saved, then installs this Mac's package over the connection and comes back on this Mac's version", async () => {
     const { at, there, bytes, run, runOn, updateByAddress } = await ubuntuComputer("password");
     expect(at.view()?.packageOrder).toBe(true);

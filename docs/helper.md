@@ -477,7 +477,8 @@ From `package-install-order`, a run from Infinitary's Ubuntu package names its k
    It writes the password once on the step's input only when sudo's own prompt asks for it, and zeroes its bytes as soon as they are written, then waits for the step to say it is ready, so no byte of the package is read as a password; under an account sudo runs the step for with no password, sudo shows no prompt, the step says it is ready first, and the password is zeroed unwritten. sudo asking again, or saying the password did not work, answers `wrong`; sudo saying the account may not run the step answers `refused: "cannot-install"`.
 3. It gets the home's deb for its own chip at `/firstmate` with its own key, written into the step's input as it arrives; a deb larger than its home named, or a step that stopped or reached its time limit first, lets the request go; the deb counts as sent only once the step's input took its last byte, and only once the step says it arrived whole and matched does it write the install line, so root installs its own checked copy (`INSTALL_AS_ROOT`).
    A deb that did not arrive or match answers `failed` with `fetch` or `mismatch`, and an installer that failed answers `failed: "install"`; nothing installed changes nothing here.
-4. Installed, it answers `{ restarts }` as the update order does, says the updated lines, and its run ends as `updated`, so its service starts the new program.
+4. Once the package installs, the old run must exit as `updated`, even if managed policy stops its connection during the service status check.
+   While it stays connected, it answers `{ restarts }` and says the updated lines.
 
 The password is never logged, written to a file or sent anywhere else, and one order runs at a time: asked while another update runs, it answers `{ updating }`.
 
@@ -486,6 +487,7 @@ The password is never logged, written to a file or sent anywhere else, and one o
 From `work-restart` on, the run answers its home's restart order, `fm:firstmate:restart` (`docs/devices.md`, "Restarting"): it answers `{ restarts }`, whether a background is set up here, then ends as `restarted`, as an update ends it, with nothing copied or changed here, and the work mode exits 75 ("try again") so its service manager starts it again.
 With no background here it answers `{ restarts: false }` and goes on, since nothing would start it again, and the home reads that as a restart that failed.
 Asked while an update, a download or a source build runs here, it answers `{ busy }` and nothing ends.
+Managed policy stops a restart that is still checking the service, not a restart the run already accepted.
 
 A home that reaches this computer over its own SSH starts the copy kept here as `work restart --from-home --home <pin> --device <id>` instead, which needs nothing of the run, so it works when the run is stuck (`restartFromHome`, `src/core/helper/fromHome.ts`).
 It checks the folder runs work for that home as that computer (`not-joined`, `other-home`), then has the background restart the run (`restartInBackground`, `src/core/helper/background.ts`): launchd boots the agent out, which stops the run and forces a stop that hangs, and bootstraps it again once it let the label go; systemd restarts the unit, whose `TimeoutStopSec` forces a stop that hangs; on Windows the run is asked to stop and the task's repeat starts it again.
@@ -595,8 +597,12 @@ Three other routes keep a trial the same way, each setting aside what it replace
   An outstanding trial or pending recovery blocks competing installation and profile moves.
   A maintenance command records the installed worker before pausing it, and releases that record only after the manager acknowledges resume or a replacement is committed.
   Resuming an interrupted pause leaves an independent update trial armed.
-  Committed removal disposes of the record without resuming the removed worker, including its own abandoned fetched switch when the watcher has not claimed rollback.
-  A package first copy records the published file’s identity before it enters `app/`, so rollback never removes a later occupant.
+  Committed removal settles its fetched trial with its recovery record before removing the backup.
+  It does not resume the removed worker or take a switch a live installer or rollback watcher holds.
+  A package first copy records its identity before it enters `app/`; both immediate refusal and rollback check it before removing the copy.
+  Older package trials can recover without a publication receipt.
+  If the old writer already removed the backup, recovery verifies the restored package installation.
+  It then waits for the service manager to acknowledge the restored unit.
   The failure notice precedes restoration of the package install record, and an unactivated copy leaves no such notice.
   Going back restores both files, takes the kept copy away, and starts the installed app again using launchd (`bootout`, then `bootstrap`) or systemd (`daemon-reload`, then `restart`).
 - A copy under the other name of the rename, whose work stays in its folder: the old copy, `installed.json`, and its agent’s file are copied aside before the background moves.

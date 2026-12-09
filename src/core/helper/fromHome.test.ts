@@ -47,7 +47,7 @@ import { removeFromHome, restartFromHome, restartInstalled, updateFromHome } fro
 import { FOLDER_ADMISSION_PREFIX, FolderBusyError, folderHolder, lockFolder } from "./lock";
 import { handBackgroundOver } from "./moveWork";
 import { finishRemoval, helperStatus } from "./run";
-import { wantedBy } from "./serviceLifecycle";
+import { unitWord, wantedBy } from "./serviceLifecycle";
 import { keepOnTrial } from "./update";
 import {
   beginTrial,
@@ -1334,102 +1334,121 @@ done
     },
   );
 
-  it.each(["original watcher", "reconstructed watcher", "service guard", "interrupted installer"])(
-    "restores the prior AppImage unit and login link through the %s",
-    async (mode) => {
-      const at = await joined();
-      const dir = scratchDir("infinitary-appimage-label-");
-      const manager = join(dir, "systemctl");
-      const commands = join(dir, "commands");
-      const background: BackgroundContext = {
+  it.each([
+    "original watcher",
+    "reconstructed watcher",
+    "service guard",
+    "interrupted installer",
+    "removing an open trial",
+    "removing an abandoned switch",
+  ])("restores the prior AppImage unit and login link through the %s", async (mode) => {
+    const at = await joined();
+    const dir = scratchDir("infinitary-appimage-label-");
+    const manager = join(dir, "systemctl");
+    const commands = join(dir, "commands");
+    const background: BackgroundContext = {
+      dataDir: at.dataDir,
+      flavor: "dev",
+      uid: 502,
+      homeDir: dir,
+      configHome: dir,
+      systemctl: systemSystemctl(manager),
+    };
+    const old = backgroundService(background, serviceLabel("dev", "fm"));
+    const next = backgroundService(background, serviceLabel("dev", "inf"));
+    const app = join(at.dataDir, "app", "infinitary.AppImage");
+    writeFileSync(app, "prior AppImage");
+    mkdirSync(dirname(wantedBy(old.file)), { recursive: true });
+    writeFileSync(old.file, "prior unit");
+    symlinkSync(old.file, wantedBy(old.file));
+    writeInstalled(at.dataDir, { service: old, app });
+    writeFileSync(
+      manager,
+      `#!/bin/sh\ncase "$*" in *is-active*) exit 3;; esac\nprintf '%s\\n' "$*" >> '${commands}'\n`,
+      { mode: 0o755 },
+    );
+    writeFileSync(
+      join(dir, "systemd-run"),
+      '#!/bin/sh\nwhile [ "$1" != -- ]; do shift; done\nshift\nexec "$@"\n',
+      { mode: 0o755 },
+    );
+    const watch = trialWatchOf(background, old);
+    if (!watch) throw new Error("Expected a transient watcher");
+    const previous = setAsidePath(at.dataDir);
+    const pairs = setAside(previous, [
+      { path: old.file },
+      { path: join(at.dataDir, "installed.json") },
+      { path: app },
+    ]);
+    const removing = mode.startsWith("removing");
+    const interrupted = mode === "interrupted installer" || removing;
+    const installer = interrupted ? spawnSync("/bin/sh", ["-c", "exit 0"]).pid : process.pid;
+    if (interrupted) stageWorkerRecovery(at.dataDir, { previous, pairs, remove: null });
+    const start = beginWatchedTrial(
+      at.dataDir,
+      app,
+      previous,
+      watch,
+      {
+        seconds: 0,
+        ...(interrupted || mode === "service guard" ? { switchingBy: installer } : {}),
+        restore: { restore: pairs, remove: [], commands: watch.reload(old) },
+      },
+      interrupted,
+      next.label,
+    );
+    if (removing) {
+      if (mode === "removing an abandoned switch") reservePackageSwitch(at.dataDir);
+      const outcome = await removeFromHome({
         dataDir: at.dataDir,
-        flavor: "dev",
-        uid: 502,
-        homeDir: dir,
-        configHome: dir,
-        systemctl: systemSystemctl(manager),
-      };
-      const old = backgroundService(background, serviceLabel("dev", "fm"));
-      const next = backgroundService(background, serviceLabel("dev", "inf"));
-      const app = join(at.dataDir, "app", "infinitary.AppImage");
-      writeFileSync(app, "prior AppImage");
-      mkdirSync(dirname(wantedBy(old.file)), { recursive: true });
-      writeFileSync(old.file, "prior unit");
-      symlinkSync(old.file, wantedBy(old.file));
-      writeInstalled(at.dataDir, { service: old, app });
-      writeFileSync(
-        manager,
-        `#!/bin/sh\ncase "$*" in *is-active*) exit 3;; esac\nprintf '%s\\n' "$*" >> '${commands}'\n`,
-        { mode: 0o755 },
-      );
-      writeFileSync(
-        join(dir, "systemd-run"),
-        '#!/bin/sh\nwhile [ "$1" != -- ]; do shift; done\nshift\nexec "$@"\n',
-        { mode: 0o755 },
-      );
-      const watch = trialWatchOf(background, old);
-      if (!watch) throw new Error("Expected a transient watcher");
-      const previous = setAsidePath(at.dataDir);
-      const pairs = setAside(previous, [
-        { path: old.file },
-        { path: join(at.dataDir, "installed.json") },
-        { path: app },
-      ]);
-      const interrupted = mode === "interrupted installer";
-      const installer = interrupted ? spawnSync("/bin/sh", ["-c", "exit 0"]).pid : process.pid;
-      if (interrupted) stageWorkerRecovery(at.dataDir, { previous, pairs, remove: null });
-      const start = beginWatchedTrial(
-        at.dataDir,
-        app,
-        previous,
-        watch,
-        {
-          seconds: 0,
-          ...(interrupted || mode === "service guard" ? { switchingBy: installer } : {}),
-          restore: { restore: pairs, remove: [], commands: watch.reload(old) },
-        },
-        interrupted,
-        next.label,
-      );
-      if (interrupted) {
-        reservePackageSwitch(at.dataDir);
-        writeFileSync(app, "unusable replacement");
-        await start();
-        expect(readFileSync(app, "utf8")).toBe("unusable replacement");
-        expect(workerRecoveryPending(at.dataDir)).toBe(true);
-        expect(existsSync(previous)).toBe(true);
-        await expect(recoverWorker(background)).resolves.toBe(true);
-        expect(readFileSync(app, "utf8")).toBe("prior AppImage");
-        expect(workerRecoveryPending(at.dataDir)).toBe(false);
-        expect(existsSync(previous)).toBe(false);
-        expect(existsSync(trialPathOf(at.dataDir))).toBe(false);
-        return;
-      }
-      rmSync(wantedBy(old.file));
-      rmSync(old.file);
-      writeFileSync(next.file, "replacement unit");
-      symlinkSync(next.file, wantedBy(next.file));
+        background,
+        backgroundEnv: {},
+        expected: EXPECTED,
+      });
+      expect(outcome).toEqual({ firstmate: "removed", kept: [] });
+      expect(existsSync(previous)).toBe(false);
+      expect(existsSync(trialPathOf(at.dataDir))).toBe(false);
+      expect(workerRecoveryPending(at.dataDir)).toBe(false);
+      return;
+    }
+    if (interrupted) {
+      reservePackageSwitch(at.dataDir);
       writeFileSync(app, "unusable replacement");
-      writeInstalled(at.dataDir, { service: next, app });
-      if (mode === "original watcher") await start();
-      else if (mode === "service guard") {
-        const preStart = start.preStart;
-        if (!preStart) throw new Error("Expected a guard independent of the replacement app");
-        expect(spawnSync(preStart.executable, [...preStart.args]).status).toBe(1);
-        expect(spawnSync(preStart.executable, [...preStart.args]).status).toBe(0);
-      } else expect(resumeAppImageTrial(at.dataDir, background)).toBe(true);
-      await expect.poll(() => existsSync(trialPathOf(at.dataDir)), { timeout: 5_000 }).toBe(false);
-      expect(readFileSync(wantedBy(old.file), "utf8")).toBe("prior unit");
-      expect(existsSync(next.file)).toBe(false);
-      expect(readdirSync(dirname(wantedBy(old.file)))).toEqual([old.label]);
-      expect(readInstalled(at.dataDir)).toEqual({ service: old, app });
-      expect(readFileSync(commands, "utf8").trim().split("\n")).toEqual([
-        `--user stop ${next.label}`,
-        "--user daemon-reload",
-        `--user restart ${old.label}`,
-      ]);
-    },
-  );
+      await start();
+      expect(readFileSync(app, "utf8")).toBe("unusable replacement");
+      expect(workerRecoveryPending(at.dataDir)).toBe(true);
+      expect(existsSync(previous)).toBe(true);
+      await expect(recoverWorker(background)).resolves.toBe(true);
+      expect(readFileSync(app, "utf8")).toBe("prior AppImage");
+      expect(workerRecoveryPending(at.dataDir)).toBe(false);
+      expect(existsSync(previous)).toBe(false);
+      expect(existsSync(trialPathOf(at.dataDir))).toBe(false);
+      return;
+    }
+    rmSync(wantedBy(old.file));
+    rmSync(old.file);
+    writeFileSync(next.file, "replacement unit");
+    symlinkSync(next.file, wantedBy(next.file));
+    writeFileSync(app, "unusable replacement");
+    writeInstalled(at.dataDir, { service: next, app });
+    if (mode === "original watcher") await start();
+    else if (mode === "service guard") {
+      const preStart = start.preStart;
+      if (!preStart) throw new Error("Expected a guard independent of the replacement app");
+      expect(spawnSync(preStart.executable, [...preStart.args]).status).toBe(1);
+      expect(spawnSync(preStart.executable, [...preStart.args]).status).toBe(0);
+    } else expect(resumeAppImageTrial(at.dataDir, background)).toBe(true);
+    await expect.poll(() => existsSync(trialPathOf(at.dataDir)), { timeout: 5_000 }).toBe(false);
+    expect(readFileSync(wantedBy(old.file), "utf8")).toBe("prior unit");
+    expect(existsSync(next.file)).toBe(false);
+    expect(readdirSync(dirname(wantedBy(old.file)))).toEqual([old.label]);
+    expect(readInstalled(at.dataDir)).toEqual({ service: old, app });
+    expect(readFileSync(commands, "utf8").trim().split("\n")).toEqual([
+      `--user stop ${next.label}`,
+      "--user daemon-reload",
+      `--user restart ${old.label}`,
+    ]);
+  });
 
   it("finishes accepted AppImage cleanup on entry without a manager or home acknowledgment", async () => {
     const at = await joined();
@@ -1479,6 +1498,29 @@ done
     expect(finishTrialAcceptance(at.dataDir, "legacy", true)).toBe("done");
     expect(existsSync(previous)).toBe(false);
     expect(existsSync(`${path}.ending`)).toBe(false);
+  });
+
+  it("retains a legacy source backup when its app parent points at retained files", () => {
+    const dataDir = scratchDir("infinitary-source-ending-");
+    const app = join(dataDir, "source", "a".repeat(40));
+    const service = {
+      label: "infinitary-work.service",
+      file: join(dataDir, "infinitary-work.service"),
+    };
+    mkdirSync(dirname(app));
+    writeFileSync(app, "#!/bin/sh\n", { mode: 0o700 });
+    writeFileSync(service.file, `ExecStart=/usr/bin/node ${unitWord(app)} work run --background\n`);
+    writeInstalled(dataDir, { service, app: null });
+    const retained = scratchDir("infinitary-retained-files-");
+    symlinkSync(retained, join(dataDir, "app"), "dir");
+    const previous = setAsidePath(dataDir);
+    mkdirSync(previous);
+    writeFileSync(join(previous, "README.md"), "Unmerged work\n");
+    const path = `${trialPathOf(dataDir)}.ending`;
+    writeFileSync(path, JSON.stringify({ version: 1, app, previous }));
+    expect(finishTrialAcceptance(dataDir, "legacy", true)).not.toBe("done");
+    expect(readFileSync(join(previous, "README.md"), "utf8")).toBe("Unmerged work\n");
+    expect(existsSync(path)).toBe(true);
   });
 
   it("retains a legacy ending record that names retained work instead of its own backup", async () => {

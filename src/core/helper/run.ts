@@ -947,6 +947,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
   let removalClaim: (() => void) | undefined;
   let ending: Promise<void> | undefined;
   let exitAfterAnswer: "updated" | "restarted" | undefined;
+  let installingPackage: ReturnType<typeof installPackageHere> | undefined;
   const endAfterAnswer = (how: "updated" | "restarted") => {
     exitAfterAnswer = how;
     setImmediate(() => void end(how));
@@ -990,6 +991,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
         leftSignedOut,
         fetching,
         updating?.catch(() => undefined),
+        installingPackage,
         conversations?.then((held) => held.close()).catch(() => undefined),
         signIns?.then((held) => held.close()).catch(() => undefined),
         files.close().catch(() => undefined),
@@ -1106,10 +1108,12 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
   const restart = async (args: unknown): Promise<WorkRestartAnswer> => {
     restartOrders[WORK_RESTART_ORDER].request.parse(args);
     if (downloading || updating || building) return { busy: true };
+    const lifetime = remoteSignal;
     const restarts = await canRestart(
       { background: options.background ?? null },
       readInstalled(dataDir).service,
     );
+    if (stopped || lifetime.aborted) return { restarts: false };
     if (!restarts) {
       // i18n-exempt: a line in that computer's own log, never shown
       log("not restarting, as nothing here would start this run again");
@@ -1255,36 +1259,44 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     }
     building = true;
     progress = { received: 0, state: "installing" };
-    let installed: Awaited<ReturnType<typeof installPackageHere>>;
-    try {
-      installed = await installPackageHere({
-        dataDir,
-        grant: dialing,
-        order,
-        password: Buffer.from(typed, "utf8"),
-        signal: stopUpdating.signal,
-        log,
-        ...(options.now ? { now: options.now } : {}),
-        ...(options.sudo ? { sudo: options.sudo } : {}),
-      });
-    } catch (error) {
-      // i18n-exempt: a line in that computer's own log, never shown
-      log(`could not install the package here: ${String(error)}`);
-      installed = { failed: "install" };
-    }
+    installingPackage = installPackageHere({
+      dataDir,
+      grant: dialing,
+      order,
+      password: Buffer.from(typed, "utf8"),
+      signal: stopUpdating.signal,
+      log,
+      ...(options.now ? { now: options.now } : {}),
+      ...(options.sudo ? { sudo: options.sudo } : {}),
+    }).then(
+      (result) => {
+        // An installed package needs the old process to exit, not another reach probe.
+        if ("installed" in result) exitAfterAnswer = "updated";
+        return result;
+      },
+      (error: unknown) => {
+        // i18n-exempt: a line in that computer's own log, never shown
+        log(`could not install the package here: ${String(error)}`);
+        return { failed: "install" } as const;
+      },
+    );
+    const installed = await installingPackage;
+    installingPackage = undefined;
     if (!("installed" in installed)) {
       building = false;
       progress = { received: 0, state: "idle" };
       return installed;
     }
-    const restarts = await canRestart(
-      { background: options.background ?? null },
-      readInstalled(dataDir).service,
-    );
-    say(helperWords.updated(place, name, restarts));
-    // Kept true: the program on disk is the new one, and this run starts no other update.
-    if (restarts) endAfterAnswer("updated");
-    return { restarts };
+    try {
+      const restarts = await canRestart(
+        { background: options.background ?? null },
+        readInstalled(dataDir).service,
+      );
+      if (!stopped) say(helperWords.updated(place, name, restarts));
+      return { restarts };
+    } finally {
+      endAfterAnswer("updated");
+    }
   };
 
   const automaticStartup = readAutomaticStartup(dataDir);

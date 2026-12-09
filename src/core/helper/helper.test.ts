@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import {
   existsSync,
   mkdirSync,
@@ -456,11 +457,7 @@ describe("joining a home as a computer that runs work", () => {
 
   it("joins with the copy a command fetched without asking again, and keeps that copy", async () => {
     const at = await home();
-    const fetched = join(scratchDir("infinitary-helper-fetched-"), "Firstmate 3000.app");
-    mkdirSync(join(fetched, "Contents", "MacOS"), { recursive: true });
-    writeFileSync(join(fetched, "Contents", "MacOS", "Firstmate 3000"), "#!/bin/sh\n", {
-      mode: 0o755,
-    });
+    const fetched = fetchedWorker();
     const dataDir = scratchDir("infinitary-helper-");
     const launchers: unknown[] = [];
     const join2 = (text: string, folder: string) => {
@@ -527,6 +524,13 @@ describe("joining a home as a computer that runs work", () => {
   });
 });
 
+function fetchedWorker() {
+  const fetched = join(scratchDir("infinitary-helper-fetched-"), "Firstmate 3000.app");
+  mkdirSync(join(fetched, "Contents", "MacOS"), { recursive: true });
+  writeFileSync(join(fetched, "Contents/MacOS/Firstmate 3000"), "#!/bin/sh\n", { mode: 0o755 });
+  return fetched;
+}
+
 describe("finding the home again after its address changes", () => {
   /** A user that joined `at`, with something of its own kept here: a sign-in's folder. */
   async function joinedAt(at: Awaited<ReturnType<typeof home>>) {
@@ -545,6 +549,38 @@ describe("finding the home again after its address changes", () => {
     runs.push(started.run);
     return { run: started.run, said };
   }
+
+  it("starts the fetched worker on the first rejoin after enrollment was saved before its install record", async () => {
+    const at = await home();
+    const { dataDir, grant, joined } = await joinedAt(at);
+    const fetched = fetchedWorker();
+    const enrollment = JSON.stringify([grant.homeKey, grant.deviceId, joined?.joinedAt]);
+    const fingerprint = createHash("sha256").update(enrollment).digest("hex");
+    const kept = keepApp(fetched, dataDir, {
+      publication: {
+        kind: "join",
+        retain: (stage) => {
+          writeFileSync(join(stage, "enrollment"), fingerprint);
+          utimesSync(stage, 0, 0);
+        },
+      },
+    });
+    await at.move();
+    const outcome = await joinHome({
+      text: await at.link(),
+      dataDir,
+      io: person().io,
+      device: { name: "MacBook Pro", user: BUILDER },
+      timeoutMs: 2_000,
+      fetched: { app: fetched },
+      background: async ({ launcher, app }) => {
+        expect(launcher?.executable).toBe(join(app ?? "", "Contents/MacOS/Firstmate 3000"));
+        return "running";
+      },
+    });
+    expect(outcome).toMatchObject({ ok: true, again: true, background: "running" });
+    expect(readInstalled(dataDir).app).toBe(kept);
+  });
 
   it("finds its home where a new link says, as the same computer, with its run stopped first and everything kept", async () => {
     const joinedNames: { again: boolean }[] = [];

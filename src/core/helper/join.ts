@@ -720,7 +720,7 @@ function stageFetchedAgain(
   recoveryFiles?: WorkerRecoveryFiles;
 } {
   const installed = readInstalled(dataDir);
-  const before = installed.app;
+  let before = installed.app;
   if (
     !options.fetched ||
     (!options.background && installed.service) ||
@@ -743,6 +743,7 @@ function stageFetchedAgain(
   let staged = false;
   try {
     reclaimAppStages(dataDir, basename(options.fetched.app), before);
+    before = readInstalledStrict(dataDir).app;
     checkAppTarget(target, before);
     // The durable backup is complete before the canonical path moves.
     if (before === target && existsSync(before)) {

@@ -14,6 +14,7 @@ import { checkAppTarget, fetchedLauncher, keepApp } from "./join";
 import {
   beginTrial,
   disarmTrial,
+  discardPackagePublication,
   packagePublication,
   packageTrialWatch,
   recoverPackageTrial,
@@ -132,8 +133,8 @@ export async function keepPackageCopy(
         true,
       );
     } else if (!trial || disarmTrial(dataDir, switching)) {
+      if (kept) discardPackagePublication(previous, kept);
       rmSync(previous, { recursive: true, force: true });
-      if (kept) rmSync(kept, { force: true });
     }
     throw error;
   }
