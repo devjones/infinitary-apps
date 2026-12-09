@@ -300,6 +300,15 @@ export const workShapeSchema = z.object({
    */
   branch_from: z.string().optional(),
   /**
+   * The earlier parts of a program, by key in the order the script listed
+   * them, whose saved work this part brings in, each as one commit of its
+   * own (docs/programs.md, "Parts that combine"). Written only by the
+   * program runner when a task() call's `from` lists two or more parts,
+   * never beside `branch_from`: the part starts at the branch work goes
+   * into, and its brief names each part's saved commit.
+   */
+  merge_from: z.array(z.string()).optional(),
+  /**
    * The earlier part of a plan, by key, whose approved merge starts this
    * task (docs/task-graph.md, "A part that starts at approval"): one of its
    * `blocks` prerequisites, declared by the first mate to name which wait
@@ -575,6 +584,7 @@ export const HOST_KEPT_SHAPE_FIELDS = [
   "home_copy",
   "away_copies",
   "program_part",
+  "merge_from",
   "built_on",
   "review_model",
 ] as const satisfies readonly (keyof WorkShape)[];
