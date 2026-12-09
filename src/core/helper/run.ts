@@ -15,6 +15,7 @@ import { KEPT_FILES_ORDER } from "@shared/keptFiles";
 import { KEPT_JOB_ORDER } from "@shared/keptJobs";
 import { LEFT_BEHIND_ORDER, leftBehindOrders } from "@shared/leftoverPrograms";
 import { LOAD_ORDER } from "@shared/load";
+import { type ManagedPolicy, UNMANAGED } from "@shared/managedPolicy";
 import { PLACEMENT_FACTS_ORDER } from "@shared/placement";
 import {
   DISK_ORDER,
@@ -85,7 +86,7 @@ import type { MoveDeps } from "../folderMove/move";
 import { HOME_ARRIVING_DIR, IncomingHomeMove } from "../homeMove/arriving";
 import { ReachListener } from "../homeMove/reach";
 import type { FreeBytes } from "../homeMove/space";
-import type { HostChildSpawner, HostKeychain } from "../host";
+import type { HostCapabilities, HostChildSpawner, HostKeychain } from "../host";
 import { hostEnv } from "../hostEnv";
 import type { MediaProbe, TypefaceProbe } from "../pi/cardImages";
 import { diskPausesAt } from "../placed/diskPauses";
@@ -105,12 +106,14 @@ import { createManagedPolicy } from "../policy/managedPolicy";
 import { policyForHome, reportPolicy } from "../policy/reportPolicy";
 import { restClock } from "../restClock";
 import { beginRunNote } from "../runNote";
+import type { SessionFactories } from "../session/session";
 import { CopyAccess } from "../standby/copyAccess";
 import { readStandbyState, StandbyKeeper } from "../standby/keeper";
 import { type StandbyLockHost, StandbyLockKeeper } from "../standby/lock";
 import { readCopyPeers, StandbyPeers } from "../standby/peers";
 import { askTakeOver, phoneOffer, TakeOverHere, writeHomeReach } from "../standby/takeOver";
 import { readStandIns } from "../standIns";
+import { FIRSTMATE_USAGE_TASK_ID } from "../storage/usageStore";
 import type { ClientTailscaleDialer } from "../tailscale/clientDialer";
 import {
   followPrivateNetwork,
@@ -122,6 +125,7 @@ import { runKeptJobHere } from "../tasks/keptRunning";
 import type { LeftBehindHere } from "../tasks/leftBehind";
 import { leftBehindHere } from "../tasks/leftoverPrograms";
 import { keptRoot } from "../tasks/taskStops";
+import type { createOrgTelemetry } from "../usageReport/createOrgTelemetry";
 import type { ComputerAccounts } from "./accounts";
 import {
   type BackgroundContext,
@@ -265,6 +269,15 @@ export type StartHelperOptions = {
   system?: HomeLinkOptions["system"];
   /** The version of Firstmate it runs, which its hello tells the home; unsaid when absent. */
   appVersion?: string;
+  /** Hands each process of the app's own that ends to the listener; a test leaves it out. */
+  processesGone?: HostCapabilities["processesGone"];
+  /**
+   * Builds this computer's errors and heartbeat for its administrator's
+   * managed Claude Code setup (`createOrgTelemetry`). A test leaves it out:
+   * reading the managed tier loads the Claude SDK and this computer's own
+   * managed settings.
+   */
+  orgTelemetry?: typeof createOrgTelemetry;
   /** Which build it runs (`buildIdentityOf`, ./sourceBuild.ts), which its hello tells the home; unsaid when absent. */
   build?: BuildIdentity;
   /**
@@ -318,6 +331,8 @@ export type StartHelperOptions = {
     dataDir: string;
     tasks: PlacedTasks;
     placedClaudePolicy?: string;
+    /** This computer's own session factories, each failed turn heard (`OrgTelemetry.factories`). */
+    watchFactories?: (factories: Partial<SessionFactories>) => Partial<SessionFactories>;
     load?: LoadLine;
     leftBehind?: LeftBehindHere;
     ask: (channel: WorkInvokeChannel, args: unknown, signal?: AbortSignal) => Promise<unknown>;
@@ -523,6 +538,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
   const packaged = options.packaged ?? false;
   const {
     placedClaudePolicy,
+    managedClaudeSettings: managedSettings,
     policyDir,
     isolatedResources,
     fseventsdFixture: fileEventsFixture,
@@ -538,6 +554,24 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
   // change (docs/managed-policy.md, "On every computer").
   const policyOwner = createManagedPolicy({ standIns: { policyDir } });
   let policyReport: ReturnType<typeof reportPolicy> | undefined;
+  // This computer's own errors and heartbeat go to its own administrator's
+  // managed Claude Code setup once its policy is read, while the home sends
+  // every task's usage (docs/usage-report.md, "Errors, the heartbeat and
+  // kept batches").
+  let heldPolicy: ManagedPolicy = UNMANAGED;
+  const orgTelemetry = options.orgTelemetry?.({
+    dataDir,
+    version: options.appVersion ?? "0.0.0",
+    computer: "work",
+    policy: () => heldPolicy,
+    lastRunEndedUnexpectedly: runNote.endedUnexpectedly,
+    roleOf: (owner) => (owner === FIRSTMATE_USAGE_TASK_ID ? "firstmate" : "crewmate"),
+    // The task's record, its key and its kind of work, is the home's.
+    workKindOf: () => null,
+    taskKeyOf: () => null,
+    managedSettings,
+  }).telemetry;
+  if (orgTelemetry) options.processesGone?.((gone) => orgTelemetry.processGone(gone));
   const { line: loadLine, answer: answerLoad } = workLoadLine({
     stateFile: join(dataDir, "load", "holds.json"),
   });
@@ -799,6 +833,9 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
           policy,
           tasks: placedTasks,
           ...(placedClaudePolicy ? { placedClaudePolicy } : {}),
+          ...(orgTelemetry
+            ? { watchFactories: (factories) => orgTelemetry.factories(factories) }
+            : {}),
           load: loadLine,
           leftBehind,
           ask: (channel, args, signal) => link.ask(channel, args, signal),
@@ -844,6 +881,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     link.close();
     policyReport?.stop();
     void policyOwner.then((owner) => owner.stop()).catch(() => undefined);
+    orgTelemetry?.stop();
     clearInterval(alive);
     resources.dispose();
     takeOver?.dispose();
@@ -1455,6 +1493,11 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
   void Promise.all([checkingRollback, policyOwner]).then(
     ([, owner]) => {
       if (stopped) return;
+      heldPolicy = owner.current();
+      owner.subscribe((policy) => {
+        heldPolicy = policy;
+      });
+      void orgTelemetry?.start();
       policyReport = reportPolicy(owner, {
         say: (policy) =>
           link.invoke("inf:work:policy", [policyForHome(link.state().homeChanges, policy)]),

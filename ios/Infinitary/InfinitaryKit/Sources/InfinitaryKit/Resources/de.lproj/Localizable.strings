@@ -4989,6 +4989,8 @@
 "settingsPolicyRefused" = "Von deiner Organisation auf diesem Computer festgelegt: %1$@. Das lässt sich hier nicht ändern.";
 "settingsPolicyRemote" = "Verbindungen von anderen Geräten";
 "settingsPolicyRemoteOff" = "Aus. Nur das Fenster und die Befehlszeile dieses Computers erreichen deinen ersten Offizier.";
+"settingsPolicyReporting" = "Nutzungs- und Fehlerberichte";
+"settingsPolicyReportingTo" = "Gehen an %1$@, das die Claude-Code-Einstellungen deiner Organisation nennen.";
 "settingsPolicySourceProfile" = "dem Konfigurationsprofil";
 "settingsPolicySourceProfileUser" = "dem Konfigurationsprofil deines Benutzerkontos";
 "settingsPolicySourceWindowsMachine" = "der Windows-Richtlinie dieses Computers";
@@ -5837,6 +5839,9 @@
 "settingsUsageRecentTokensLegend" = "Eingabe enthält keine zwischengespeicherten Tokens. Die Summe zählt jede Kategorie einmal.";
 "settingsUsageRecentUsdLegend" = "Schätzungen pro Kategorie verwenden nur erfasste Preise. Ihre Abdeckung kann von der Summe abweichen.";
 "settingsUsageRecordsOf" = "%1$@ von %2$@ Einträgen";
+"settingsUsageReportingManagedRefused" = "Nutzung und Fehler deiner Crew auf dem Computer deines ersten Offiziers kommen nicht bei %1$@ an, das die Claude-Code-Einstellungen deiner Organisation nennen. %1$@ weist die Berichte immer wieder ab. Die App bewahrt die Berichte dort bis zu 7 Tage auf und sendet sie, sobald %1$@ sie annimmt. Bitte deine Organisation, ihre Berichtseinstellungen für Claude Code zu prüfen.";
+"settingsUsageReportingManagedSecure" = "Nutzung und Fehler deiner Crew auf dem Computer deines ersten Offiziers kommen nicht bei %1$@ an, das die Claude-Code-Einstellungen deiner Organisation nennen. Die App kann immer wieder keine sichere Verbindung zu %1$@ herstellen. Sie bewahrt die Berichte dort bis zu 7 Tage auf und sendet sie, sobald %1$@ sie annimmt. Bitte deine Organisation, ihre Berichtseinstellungen für Claude Code zu prüfen.";
+"settingsUsageReportingManagedUnreachable" = "Nutzung und Fehler deiner Crew auf dem Computer deines ersten Offiziers kommen nicht bei %1$@ an, das die Claude-Code-Einstellungen deiner Organisation nennen. Die App erreicht %1$@ immer wieder nicht. Sie bewahrt die Berichte dort bis zu 7 Tage auf und sendet sie, sobald %1$@ sie annimmt.";
 "settingsUsageReportingRefused" = "Die Nutzung deiner Crew kommt nicht bei %1$@ an, wohin die Claude-Code-Einstellungen auf dem Computer deines ersten Offiziers sie melden. %1$@ weist die Berichte immer wieder ab. Prüfe die Berichtseinstellungen für Claude Code, die dir deine Firma gegeben hat.";
 "settingsUsageReportingSecure" = "Die Nutzung deiner Crew kommt nicht bei %1$@ an, wohin die Claude-Code-Einstellungen auf dem Computer deines ersten Offiziers sie melden. Die App kann immer wieder keine sichere Verbindung zu %1$@ herstellen. Prüfe die Berichtseinstellungen für Claude Code, die dir deine Firma gegeben hat.";
 "settingsUsageReportingUnreachable" = "Die Nutzung deiner Crew kommt nicht bei %1$@ an, wohin die Claude-Code-Einstellungen auf dem Computer deines ersten Offiziers sie melden. Die App erreicht %1$@ immer wieder nicht.";

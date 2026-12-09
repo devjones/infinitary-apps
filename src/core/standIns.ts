@@ -55,6 +55,12 @@ export type StandIns = {
    * (docs/harness-policies.md, "In a journey").
    */
   claudePolicy?: string;
+  /**
+   * A file read as an administrator's managed Claude Code settings, for the
+   * usage report's managed setup and the organization's errors and
+   * heartbeat (docs/usage-report.md, "In a journey").
+   */
+  managedClaudeSettings?: string;
   /** The served starter list's address (docs/model-lists.md). */
   startersUrl?: string;
   /** The pi.dev catalog every Pi runtime asks instead of pi.dev (docs/model-lists.md). */
@@ -136,6 +142,7 @@ export function readStandIns(
     awsCli: text(env, "AWS_CLI"),
     placedClaudePolicy: text(env, "PLACED_CLAUDE_POLICY_FIXTURE"),
     claudePolicy: text(env, "CLAUDE_POLICY_FIXTURE"),
+    managedClaudeSettings: text(env, "MANAGED_CLAUDE_SETTINGS_FIXTURE"),
     policyDir: text(env, "MANAGED_POLICY_DIR"),
     ...(isolatedResources ? { isolatedResources } : {}),
     ...(fseventsdFixture ? { fseventsdFixture } : {}),

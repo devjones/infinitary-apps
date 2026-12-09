@@ -5931,6 +5931,8 @@
     <string name="settingsPolicyRefused">Défini par votre organisation sur cet ordinateur : %1$s. Ce réglage ne peut pas être modifié ici.</string>
     <string name="settingsPolicyRemote">Connexions depuis d’autres appareils</string>
     <string name="settingsPolicyRemoteOff">Désactivées. Seules la fenêtre et la ligne de commande de cet ordinateur atteignent votre second.</string>
+    <string name="settingsPolicyReporting">Rapports d’utilisation et d’erreurs</string>
+    <string name="settingsPolicyReportingTo">Envoyés à %1$s, que nomment les réglages Claude Code de votre organisation.</string>
     <string name="settingsPolicySourceProfile">le profil de configuration</string>
     <string name="settingsPolicySourceProfileUser">le profil de configuration de votre compte</string>
     <string name="settingsPolicySourceWindowsMachine">la stratégie Windows de cet ordinateur</string>
@@ -6899,6 +6901,9 @@
     <string name="settingsUsageRecentTokensLegend">L’entrée exclut les jetons en cache. Le total compte chaque catégorie une seule fois.</string>
     <string name="settingsUsageRecentUsdLegend">Les estimations par catégorie n’utilisent que des prix enregistrés. Leur couverture peut différer de celle du total.</string>
     <string name="settingsUsageRecordsOf">%1$s sur %2$s entrées</string>
+    <string name="settingsUsageReportingManagedRefused">L’utilisation et les erreurs de votre équipage sur l’ordinateur de votre second n’arrivent pas à %1$s, que nomment les réglages Claude Code de votre organisation. %1$s continue de refuser les rapports. L’app garde les rapports là-bas jusqu’à 7 jours et les envoie dès que %1$s les accepte. Demandez à votre organisation de vérifier ses réglages de rapport Claude Code.</string>
+    <string name="settingsUsageReportingManagedSecure">L’utilisation et les erreurs de votre équipage sur l’ordinateur de votre second n’arrivent pas à %1$s, que nomment les réglages Claude Code de votre organisation. L’app ne parvient toujours pas à se connecter de façon sécurisée à %1$s. Elle garde les rapports là-bas jusqu’à 7 jours et les envoie dès que %1$s les accepte. Demandez à votre organisation de vérifier ses réglages de rapport Claude Code.</string>
+    <string name="settingsUsageReportingManagedUnreachable">L’utilisation et les erreurs de votre équipage sur l’ordinateur de votre second n’arrivent pas à %1$s, que nomment les réglages Claude Code de votre organisation. L’app ne parvient toujours pas à joindre %1$s. Elle garde les rapports là-bas jusqu’à 7 jours et les envoie dès que %1$s les accepte.</string>
     <string name="settingsUsageReportingRefused">L’utilisation de votre équipage n’arrive pas à %1$s, où l’envoient les réglages Claude Code sur l’ordinateur de votre second. %1$s continue de refuser les rapports. Vérifiez les réglages de rapport Claude Code fournis par votre entreprise.</string>
     <string name="settingsUsageReportingSecure">L’utilisation de votre équipage n’arrive pas à %1$s, où l’envoient les réglages Claude Code sur l’ordinateur de votre second. L’app ne parvient toujours pas à se connecter de façon sécurisée à %1$s. Vérifiez les réglages de rapport Claude Code fournis par votre entreprise.</string>
     <string name="settingsUsageReportingUnreachable">L’utilisation de votre équipage n’arrive pas à %1$s, où l’envoient les réglages Claude Code sur l’ordinateur de votre second. L’app ne parvient toujours pas à joindre %1$s.</string>

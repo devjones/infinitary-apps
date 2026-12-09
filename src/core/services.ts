@@ -117,7 +117,7 @@ import { ActivityStore } from "./storage/activityStore";
 import { type CardResolution, CardStore } from "./storage/cardStore";
 import { assertSavedDataCompatible, openCheckedDatabase } from "./storage/db";
 import { DecisionStore } from "./storage/decisionStore";
-import { homeUsage, usageReads } from "./storage/homeUsage";
+import { usageReads } from "./storage/homeUsage";
 import { FIRSTMATE_RECIPIENT, InboxStore } from "./storage/inboxStore";
 import { JobStore } from "./storage/jobStore";
 import { SettingsStore } from "./storage/settingsStore";
@@ -134,7 +134,7 @@ import { WorkPresentation } from "./tasks/workPresentation";
 import { DEV_STARTER_SETTING, readStarterSession } from "./update/devStarter";
 import { createInstalledUpdateChecker } from "./update/updateChecker";
 import { crewWorkFor } from "./update/updateWork";
-import { usageReportRoutes } from "./usageReport/usageConnection";
+import { homeOrgTelemetry } from "./usageReport/homeUsageReport";
 import { adoptBundledGit } from "./workspace/bundledGit";
 import { RepoRegistry } from "./workspace/repoRegistry";
 import { readProjectSshHosts, readSshHostNames, sshHostName } from "./workspace/sshHostName";
@@ -401,6 +401,7 @@ export async function createServices(
   const runNote = beginRunNote(paths.userData, {
     log: (line) => console.warn(`[inbox] ${line}`),
   });
+  const org = homeOrgTelemetry({ paths, host, policy, runNote, tasks, standIns });
   // A lane whose turn runs on a computer that runs work stays in flight:
   // that turn went on without this process (docs/helper.md).
   inbox.resetInFlight(
@@ -525,7 +526,7 @@ export async function createServices(
     ticker,
   });
   const { availableModels, slots, routableModels, router } = homeRouting;
-  const sessionFactories: SessionFactories = startHomeSessionFactories({
+  const homeFactories = startHomeSessionFactories({
     paths,
     version: host.app.version,
     clock: ticker,
@@ -540,6 +541,7 @@ export async function createServices(
     addBypassCard: () => supervisor.cards.hostCards.addClaudeBypassCard(),
     ...(claudeWorkSettings ? { resolveWorkSettings: claudeWorkSettings } : {}),
   });
+  const sessionFactories: SessionFactories = org.telemetry.factories(homeFactories);
   // A clean copy `pnpm dev`'s starter started names its commit (docs/alpha.md, "Updates from source").
   const starterDir = host.app.packaged ? undefined : settingFrom(process.env, DEV_STARTER_SETTING);
   const starter = starterDir ? readStarterSession(starterDir.trim()) : null;
@@ -640,18 +642,11 @@ export async function createServices(
     runtimeFor: (accountId) => vault.runtimeFor(accountId),
     baseRuntime: auth.modelRuntime,
   });
-  // The report leaves from this computer, the one that keeps the ledger, so its own policy decides.
-  const usageRoutes = usageReportRoutes(paths, (taskId) => tasks.get(taskId), crewmateTranscript, {
-    locked: () => policy.current().effective.disableUsageConnection,
-    subscribe: (heard) => policy.subscribe(heard),
-  });
-  const { usageStore, costLimitStore, appCostLimitView, recordUsage, ...usage } = homeUsage(db, {
-    appLimit: () => settings.getTaskCostLimit(),
-    projectLimit: (repoId) => repos.get(repoId)?.costLimit,
-    isTask: (taskId) => tasks.get(taskId) !== undefined,
-    hearEvents: (hear) => eventSeam.attachUsageReport(hear),
-    ...usageRoutes.facts,
-  });
+  const { usageRoutes, usageStore, costLimitStore, appCostLimitView, recordUsage, ...usage } =
+    org.usage(db, crewmateTranscript, eventSeam, {
+      appLimit: () => settings.getTaskCostLimit(),
+      projectLimit: (repoId) => repos.get(repoId)?.costLimit,
+    });
   taskFacts.cost = usage.taskCostOf;
   const { notifier, someoneHere } = startHomeNotifier({
     host,
@@ -1565,7 +1560,7 @@ export async function createServices(
       clearInterval(catalogInterval);
       // The daily read of each phone's box of letters (docs/phone-push.md, "Letters").
       notifier.stop();
-      return usageRoutes.stop(() => usage.usageReporter.stop());
+      return usageRoutes.stop(() => usage.usageReporter.stop().then(() => org.telemetry.stop()));
     },
     stopWorkPresentation: () => workPresentation.dispose(),
     supervisor,
