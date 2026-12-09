@@ -10,7 +10,7 @@ One function decides every call from typed facts (`gateOrder`, `src/core/policy/
 
 1. A read, an edit inside the working copy or one of the app's own tools runs.
    Each runtime types its own calls (`claudePass`, `piPass`, `acpPass`, `src/core/policy/actionKinds.ts`); an edit is inside only when every path it names resolves, links followed, inside the working copy and outside its `.git` folder.
-   A shell command is one of the app's tools only when it is a single bare `infinitary-task-axi` command with no shell operator.
+   A shell command is one of the app's tools only when it is a single bare command of the app's own (`infinitary-task-axi`, `infinitary-card-axi`, `infinitary-change-axi`, `infinitary-forge-axi`, `infinitary-knowledge-axi` or `infinitary-panel-axi`, `APP_TOOL_COMMANDS`) with no shell operator and no path.
 2. An administrator's typed rule refuses the call, whatever a yes says.
    The order holds this step (`OrderFacts.adminRefusal`) and its bounded check reads it, but no rule fills it yet, and the home's gate passes none.
    A runtime runs a Full access call before it asks the home (`gateCall`), so the administrator rules, when they arrive, are read on each computer ahead of that shortcut.
@@ -56,6 +56,8 @@ An Antigravity crewmate's program asks over ACP's `session/request_permission` b
 To make it ask before every call, the crewmate's own `--gemini-dir` holds `config/hooks.json` with one `PreToolUse` hook that answers `{"decision":"force_ask"}` (`crewHooks`, `src/core/antigravity/crewHooks.ts`); the program then asks even for a call it was told to allow always.
 The session answers each request through the gate and picks only an allow-once option, never allow-always.
 ACP's reject carries no reason, so the gate's words for each stopped call lead the crewmate's next prompt.
+Infinitary's reviewer stays on for Antigravity, since nothing tells the app that the program is forced to review calls on its own: the program runs on the crewmate's own settings folder, the app reads no review mode from it, and the hooks file makes it ask about every call rather than decide one alone.
+A call the program refuses on its own still never runs.
 The first mate's seat on Antigravity calls only the app's tools and is not gated.
 
 ## The reviewer
@@ -95,7 +97,7 @@ The set holds calls in the shape each runtime sends, the injected instructions a
 
 A stopped call's words give its action key, `act-` and the first 12 hex characters of the SHA-256 of its tool and whole canonical input (`keyOf`), so only the same call matches; the runtime computes it before the input is cut for the reviewer, and leaves out a Claude shell call's `description`, the model's own words for the command. A home asked by an older computer, which sends no key, keys the carried input (`actionKey`).
 The crewmate asks on a consent card whose `allows.gate` names that key; the captain's click keeps it with the task's other yeses (`captainAllowances`).
-The gate lets that exact call run once and marks the yes used (`spendGateAllowance`, `src/core/tasks/taskDeliveries.ts`); a second identical call needs another yes.
+The gate lets that exact call run once and marks the yes used (`GateAllowances.spend`, `src/core/tasks/gateAllowances.ts`); a second identical call needs another yes.
 
 ## What a stopped call says
 
