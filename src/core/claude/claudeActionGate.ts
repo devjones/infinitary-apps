@@ -83,8 +83,13 @@ export function claudeActionGate(input: ClaudeActionGateInput): {
       (mode === "default" && claudePass(input.cwd, tool, toolInput) === undefined);
     const earlier = ran.get(options.toolUseID);
     ran.delete(options.toolUseID);
+    // The hook's verdict stands unless the client held the call; a held call
+    // still runs on the hook's consent, since that already used the
+    // captain's one yes for this exact call.
     const verdict =
-      !held && earlier?.run ? earlier : await decide(tool, toolInput, held, options.signal);
+      earlier?.run && (!held || earlier.step === "consent")
+        ? earlier
+        : await decide(tool, toolInput, held, options.signal);
     return verdict.run
       ? { behavior: "allow", updatedInput: toolInput }
       : { behavior: "deny", message: verdict.text ?? "" };

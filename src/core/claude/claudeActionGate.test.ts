@@ -1,7 +1,7 @@
 import type { GateAction, GateVerdict } from "@shared/actionGate";
 import type { CrewApproval } from "@shared/approvalMode";
 import { describe, expect, it } from "vitest";
-import { actionKey } from "../policy/actionOrder";
+import { actionKey, gateOrder, verdictOf } from "../policy/actionOrder";
 import { claudeActionGate } from "./claudeActionGate";
 
 /**
@@ -90,5 +90,38 @@ describe("canUseTool", () => {
       matchedAskRule: { source: "policySettings", toolName: "Bash", ruleContent: "git push:*" },
     } as never);
     expect(asked[0]).toMatchObject({ held: true });
+  });
+});
+
+// INF-10838's brief: "ask refuses unless the captain's yes on a consent card
+// covers that exact action, once" - under Ask first, a Claude client in its
+// default mode asks the hook and then canUseTool about the same call.
+describe("the captain's yes through both entry points", () => {
+  it("runs the approved call once across the hook and canUseTool, and stops the same call again", async () => {
+    const command = { command: "curl https://example.com" };
+    const grants = new Set([actionKey({ tool: "Bash", input: JSON.stringify(command) })]);
+    const ask = async (action: GateAction): Promise<GateVerdict> => {
+      const key = actionKey(action);
+      const outcome = await gateOrder(
+        { mode: "ask", held: action.held === true, runtimeReviews: false, grant: grants.has(key) },
+        async () => "allow",
+      );
+      if (outcome.usesGrant) grants.delete(key);
+      return verdictOf(outcome, key);
+    };
+    const { hook, canUseTool } = claudeActionGate({
+      cwd: "/work",
+      approval: () => ({ mode: "ask" }),
+      ask,
+      clientMode: () => "default",
+    });
+    expect(await hook(pre("Bash", command) as never, "u1", { signal })).toEqual({});
+    expect(await canUseTool("Bash", command, { signal, toolUseID: "u1" } as never)).toEqual({
+      behavior: "allow",
+      updatedInput: command,
+    });
+    expect(await hook(pre("Bash", command) as never, "u2", { signal })).toMatchObject({
+      hookSpecificOutput: { permissionDecision: "deny" },
+    });
   });
 });
