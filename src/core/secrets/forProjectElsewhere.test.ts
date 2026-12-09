@@ -38,8 +38,9 @@ const BUILD_MAC: UseComputer = { id: "work-mac-1", label: "Build Mac", inPlace: 
 const LINUX_BOX: UseComputer = { id: "work-linux-1", label: "Linux box", inPlace: true };
 /** The deploy script a project keeps: the same bytes in every task's copy, writing where it runs. */
 const DEPLOY = 'test -n "$KEY" && echo "$*" >> "$PWD/ran"\n';
+const REF = "deploy-key";
 const KEY: SecretEntryInput = {
-  ref: "deploy-key",
+  ref: REF,
   label: "Deploy key",
   value: "invented-deploy-token",
   expectedVersion: 0,
@@ -140,7 +141,7 @@ async function fixture() {
     reason: "Deploy the website to staging",
     cwd,
     argv: ["/bin/sh", join(cwd, "deploy.sh"), ...args],
-    env: { KEY: KEY.ref },
+    env: { KEY: REF },
   });
   const state = async (request: string) => {
     const view = await settings.view();
@@ -220,7 +221,7 @@ describe("a Secrets Always allow inside a working copy on a computer that runs w
         await later.check({
           cwd: b,
           argv: ["/bin/sh", join(b, "deploy.sh"), "--staging"],
-          env: { KEY: KEY.ref },
+          env: { KEY: REF },
         }),
       ).toMatchObject({ decision: "allow" });
       const run = await later.inject(f.use("deploy-b", b, ["--staging"]));
@@ -316,7 +317,7 @@ describe("a Secrets Always allow inside a working copy on a computer that runs w
       const proposal = owner.protected.proposeAuthority({
         rules: [
           ...(authority?.rules ?? []),
-          { id: "never-there", effect: "never", secret: KEY.ref, operation: keys[1] },
+          { id: "never-there", effect: "never", secret: REF, operation: keys[1] },
         ],
         devices: authority?.devices ?? [],
       });
