@@ -76,6 +76,13 @@ A choice, a note's button, a reply and Put aside are shown at the tap, as on the
 A change runs on the session's own scope, so a card that leaves at the tap still hears its outcome.
 Replies keep their drafts per card, threads show under the card, and changes are off with the session's words while the computer is out of reach or lets the phone only read.
 The shown card reads its thread and is marked seen once the computer is in reach, again each time it comes back.
+A card's pictures, project fonts, recordings, sound clips and proof logs come through the pinned connection by their minted names alone, as the iPhone's `CardAssets` reads them (`PhoneCardAssets`); any other address a body asks for loads nothing.
+A read waits until the computer is in reach and asks again after a reconnect, so a card drawn before its pictures could be read still shows them.
+A recording or clip arrives in 1 MB pieces up to 16 MB, any other file up to 8 MB, and a body keeps up to 32 MB of what it read, in memory only.
+A tap on a picture or a diagram opens it full screen in a web view with no script and no message listener: fitted, a pinch up to eight times fitted, a double-tap to its own size centred where tapped and back, and Done, a swipe down while fitted, Back or Escape to close; a diagram carries the bundled faces it names inside it.
+A recording plays in its sheet with Android's media player from memory, writing nothing to disk.
+A sound clip plays in the strip under the body (Play, Pause or Replay, a seek slider and the time), pauses when the app leaves the screen, and stops when its card leaves the front or can no longer be answered.
+A proof log opens in a sheet of its own, in the mono face and selectable, drawn in blocks of whole lines so a half-megabyte log scrolls.
 Home says Out of reach and Catching up as the iPhone does, and gives one soft haptic when the computer accepts a footer choice, a note's button or a reply, or comes back after Out of reach; a choice made inside a card's body plays none.
 
 ### The crew scene
