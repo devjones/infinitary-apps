@@ -4231,6 +4231,15 @@ settingsBudgetSpentWeek	amount,spent
 settingsBudgetTitle	account	
 settingsBudgetWeek		
 settingsBudgetWindow		
+settingsClaudePolicyAutoMode		
+settingsClaudePolicyCrew		
+settingsClaudePolicyCrewAuto		
+settingsClaudePolicyCrewStopped		
+settingsClaudePolicyFirstMate		
+settingsClaudePolicyFirstMateStopped		
+settingsClaudePolicyHeading		
+settingsClaudePolicyIntro		
+settingsClaudePolicyStopped		
 settingsCommandStartAtLogin		
 settingsCommandStop		
 settingsCommandStopConfirm		

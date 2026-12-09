@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { claudeCrewModeSchema } from "../claudeCrewMode";
 import { appCostLimitViewSchema, costLimitSchema } from "../costLimit";
 import { dictationSettingsSchema } from "../dictation";
 import { managedPolicySchema } from "../managedPolicy";
@@ -49,6 +50,16 @@ export const settingsChannels = {
     reach: "views",
     request: z.tuple([]),
     response: managedPolicySchema,
+  },
+  // How a Claude Code policy on the first mate's computer sets the mode
+  // Claude runs in, read when Settings opens (docs/harness-policies.md);
+  // null when that computer's Claude settings cannot be read.
+  "inf:claude-policy:get": {
+    effect: "read",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([]),
+    response: claudeCrewModeSchema.nullable(),
   },
   "inf:projects:list": {
     effect: "read",

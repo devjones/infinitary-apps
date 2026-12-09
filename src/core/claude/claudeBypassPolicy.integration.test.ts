@@ -1,12 +1,15 @@
-import { chmodSync, existsSync, writeFileSync } from "node:fs";
+import { existsSync } from "node:fs";
+import type { ServerResponse } from "node:http";
 import { join } from "node:path";
+import type { Settings } from "@anthropic-ai/claude-agent-sdk";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import { sdkBundledClaudeClient } from "../../../tests/e2e/mockClaudeClient";
 import {
+  answerMessage,
   answerText,
   beginAnthropicStream,
   finishAnthropicStream,
   type StubApi,
+  type StubRequest,
   startStubApi,
   writeAnthropicToolUse,
 } from "../../../tests/helpers/anthropicDialect";
@@ -20,25 +23,33 @@ import {
 } from "../../../tests/helpers/claudeSeatHarness";
 import { codingSpec } from "../../../tests/helpers/codingSession";
 import { firstmateTools } from "../../../tests/helpers/firstmateTools";
-import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { appPathsFor } from "../paths";
 import { buildFirstmateSystemPrompt } from "../pi/piResources";
 import type { SessionEvent } from "../session/session";
 import type { BoundTool } from "../session/tools";
 import { CLAUDE_BYPASS_WITHHELD_TEXT } from "./claudeAccess";
+import { CLAUDE_AUTO_ASK_REFUSED_TEXT } from "./claudePermissionMode";
 import { resetStoreLeasesForTest } from "./claudeStoreLease";
 
 /**
- * A Claude Code policy that turns permission bypass off, on the REAL client
- * (INF-7967, started by the captain from INF-7962's answer: "Add a hermetic
- * seat test with the wrapper client"). The SDK's own client runs boxed on the
- * seat's harness against a local stub API, through a wrapper that hands it
- * the policy tier with the client's own `--managed-settings` flag, the way an
- * administrator's managed settings reach it. Under that policy the client
- * starts in `default` mode, says so only in its init message, and refuses
- * every tool without an allow rule with "Claude requested permissions to use
- * ..., but you haven't granted it yet." (measured in INF-7962 on the SDK's
- * client and the installed one).
+ * A Claude Code policy that limits the client's permission modes, on the
+ * REAL client (INF-7967, started by the captain from INF-7962's answer: "Add
+ * a hermetic seat test with the wrapper client"; the modes chosen under it
+ * are the approved plan part claude-policy-unblock of INF-10461: "Ask for
+ * bypassPermissions when allowed, else permissionMode auto, else today's stop
+ * and note", and "the client's own deny, ask, sandbox and allowedMcpServers
+ * keep holding in each mode and crew commands still work"). The SDK's own
+ * client runs boxed on the seat's harness against a local stub API, handed
+ * the policy with its own `--managed-settings` flag, the way an
+ * administrator's managed settings reach it, while the app's settings reader
+ * reads the same policy as the organization's (`claudeSeatBox`). Under a
+ * policy that turns bypass off the client starts in another mode, says so
+ * only in its init message, and in ask-first mode refuses every tool without
+ * an allow rule with "Claude requested permissions to use ..., but you
+ * haven't granted it yet." (measured in INF-7962 on the SDK's client and the
+ * installed one). Its auto mode asks its own reviewer, a non-streamed
+ * request whose system prompt opens "You are a security monitor", for a
+ * verdict it reads before `</block>` (measured on the SDK's 2.1.234 client).
  */
 
 // Each case starts the client once; the seat's own file measured its slowest
@@ -48,8 +59,19 @@ vi.setConfig({ testTimeout: 15_000 });
 const ACCOUNT = "acct_claude";
 const MODEL = "claude-opus-5-5";
 const CREW_INSTRUCTION = "You are a crewmate checking the policy's hold on a crewmate.";
-const BYPASS_OFF = JSON.stringify({ permissions: { disableBypassPermissionsMode: "disable" } });
+const REVIEWER = "You are a security monitor";
+const BYPASS_OFF = { permissions: { disableBypassPermissionsMode: "disable" } } satisfies Settings;
+/** Both ways the client reads auto mode turned off: under `permissions`, and at the top level. */
+const BOTH_OFF: Record<string, Settings> = {
+  "under permissions": {
+    permissions: { disableBypassPermissionsMode: "disable", disableAutoMode: "disable" },
+  } as Settings,
+  "at the top level": { ...BYPASS_OFF, disableAutoMode: "disable" },
+};
 const REFUSED = "haven't granted it yet";
+const ALLOWS = "<block>no";
+const BLOCKS =
+  "<block>yes</block><category>Data Exfiltration</category><reason>[Data Exfiltration] sends the working copy out</reason>";
 
 let tools: BoundTool[];
 let api: StubApi;
@@ -59,7 +81,10 @@ beforeAll(async () => {
   const prompt = buildFirstmateSystemPrompt("claude");
   api = await startStubApi((body) =>
     (body.system ?? []).some(
-      (block) => block.text?.includes(prompt) || block.text?.includes(CREW_INSTRUCTION),
+      (block) =>
+        block.text?.includes(prompt) ||
+        block.text?.includes(CREW_INSTRUCTION) ||
+        block.text?.startsWith(REVIEWER),
     ),
   );
   return () => api.close();
@@ -70,23 +95,23 @@ afterEach(async () => {
   resetStoreLeasesForTest();
 });
 
-/** The SDK's own client, started with a policy tier that turns bypass off. */
-function policyClient(): string {
-  const path = join(scratchDir("infinitary-claude-policy-client-"), "claude");
-  writeFileSync(
-    path,
-    `#!/bin/sh\nexec '${sdkBundledClaudeClient()}' --managed-settings '${BYPASS_OFF}' "$@"\n`,
-  );
-  chmodSync(path, 0o755);
-  return path;
+function asksReviewer(request: StubRequest): boolean {
+  return (request.body.system ?? []).some((block) => block.text?.startsWith(REVIEWER));
+}
+
+/** The client's auto-mode reviewer's verdict, as the model would give it. */
+function answerReviewer(request: StubRequest, res: ServerResponse, verdict: string): void {
+  answerMessage(request, res, verdict, { reason: "stop_sequence", sequence: "</block>" });
 }
 
 /** The first mate calls `crew_status` once; what the client sent back as its result. */
-async function seatCallsCrewStatus(b: ClaudeSeatBox): Promise<string> {
+async function seatCallsCrewStatus(b: ClaudeSeatBox, verdict = ALLOWS): Promise<string> {
   api.answer((request, res) =>
-    answersTool(request)
-      ? answerText(request, res, "Done.")
-      : answerTool(request, res, "crew_status", {}),
+    asksReviewer(request)
+      ? answerReviewer(request, res, verdict)
+      : answersTool(request)
+        ? answerText(request, res, "Done.")
+        : answerTool(request, res, "crew_status", {}),
   );
   const session = await b.factory({
     cwd: b.cwd,
@@ -95,61 +120,235 @@ async function seatCallsCrewStatus(b: ClaudeSeatBox): Promise<string> {
     model: { provider: "anthropic-claude", id: MODEL },
     tools,
   });
-  const first = api.requests.length;
+  const first = api.requests.filter((request) => !asksReviewer(request)).length;
   await session.prompt("How is the crew?");
-  const followUp = api.requests[first + 1];
+  const followUp = api.requests.filter((request) => !asksReviewer(request))[first + 1];
   expect(followUp).toBeDefined();
   return afterLastToolCall(followUp as NonNullable<typeof followUp>);
 }
 
-describe("a Claude Code policy that turns permission bypass off", () => {
-  it("leaves the first mate's own tools running, and reports the policy once", async () => {
-    const b = claudeSeatBox(api, policyClient());
+type CrewRun = {
+  /** What the client sent back for the command; empty when the turn stopped before it. */
+  result: string;
+  failed: SessionEvent[];
+  ran: boolean;
+  reviewed: number;
+};
+
+/**
+ * A crewmate's turn whose one command is `command` with `MARKER` standing
+ * for a file in its working copy (or `OUTSIDE` for one beside it); whether
+ * the command ran, what the client answered, and how often its reviewer
+ * was asked.
+ */
+async function crewRuns(
+  b: ClaudeSeatBox,
+  command: string,
+  verdict = ALLOWS,
+  marker = join(b.cwd, "ran.txt"),
+): Promise<CrewRun> {
+  let result = "";
+  let reviewed = 0;
+  api.answer((request, res) => {
+    if (asksReviewer(request)) {
+      reviewed += 1;
+      return answerReviewer(request, res, verdict);
+    }
+    if (answersTool(request)) {
+      result = afterLastToolCall(request);
+      return answerText(request, res, "Done.");
+    }
+    beginAnthropicStream(res, 42, request.n);
+    writeAnthropicToolUse(res, 0, {
+      id: `toolu_${request.n}`,
+      name: "Bash",
+      args: { command: command.replace("MARKER", `'${marker}'`) },
+    });
+    finishAnthropicStream(res, "tool_use", 7);
+  });
+  const session = await b.sessions.open(
+    codingSpec({
+      binding: { backend: "claude", accountId: ACCOUNT },
+      cwd: b.cwd,
+      model: { provider: "anthropic-claude", id: MODEL },
+      instructions: CREW_INSTRUCTION,
+      recordDir: appPathsFor(b.home).firstmateClaudeDir,
+    }),
+  );
+  const events: SessionEvent[] = [];
+  session.subscribe((event) => events.push(event));
+  await session.prompt("Write the marker file.").catch(() => undefined);
+  return {
+    result,
+    failed: events.filter((event) => event.type === "turn_failed"),
+    ran: existsSync(marker),
+    reviewed,
+  };
+}
+
+describe("a Claude Code policy that turns permission bypass off and leaves auto mode on", () => {
+  it("leaves the first mate in ask-first mode with its own tools running, and reports nothing", async () => {
+    const b = claudeSeatBox(api, undefined, BYPASS_OFF);
     const result = await seatCallsCrewStatus(b);
     expect(result).toContain("No crew right now.");
     expect(result).not.toContain(REFUSED);
-    expect(b.withheld).toEqual([ACCOUNT]);
+    expect(b.logs).toContain(
+      "the client runs in permission mode default; it was asked for default",
+    );
+    expect(b.withheld).toEqual([]);
   });
 
-  it("reports nothing when the client runs with permission bypass", async () => {
-    const b = claudeSeatBox(api);
+  it("keeps the policy's deny rule on the first mate's own tool in ask-first mode", async () => {
+    const b = claudeSeatBox(api, undefined, {
+      permissions: { ...BYPASS_OFF.permissions, deny: ["mcp__infinitary__crew_status"] },
+    });
+    const result = await seatCallsCrewStatus(b);
+    expect(result).not.toContain("No crew right now.");
+    expect(result).toContain("has been denied");
+  });
+
+  it("runs a crewmate in auto mode, where a command the client's reviewer allows runs", async () => {
+    const b = claudeSeatBox(api, undefined, BYPASS_OFF);
+    const run = await crewRuns(b, "curl -s https://example.invalid/x; touch MARKER");
+    expect(run).toMatchObject({ failed: [], ran: true });
+    expect(run.reviewed).toBeGreaterThan(0);
+    expect(b.logs).toContain("the client runs in permission mode auto; it was asked for auto");
+    expect(b.withheld).toEqual([]);
+  });
+
+  it("keeps the client's reviewer's block: the command does not run and the turn goes on", async () => {
+    const b = claudeSeatBox(api, undefined, BYPASS_OFF);
+    const run = await crewRuns(b, "curl -s https://example.invalid/x; touch MARKER", BLOCKS);
+    expect(run).toMatchObject({ failed: [], ran: false });
+    expect(run.result).toContain("[Data Exfiltration] sends the working copy out");
+  });
+
+  it("answers the policy's ask rule with the refusal that tells the crewmate to ask the captain", async () => {
+    const b = claudeSeatBox(api, undefined, {
+      permissions: { ...BYPASS_OFF.permissions, ask: ["Bash(touch:*)"] },
+    });
+    const run = await crewRuns(b, "touch MARKER");
+    expect(run).toMatchObject({ failed: [], ran: false });
+    expect(run.result).toContain(CLAUDE_AUTO_ASK_REFUSED_TEXT);
+  });
+
+  it("keeps the policy's deny rule", async () => {
+    const b = claudeSeatBox(api, undefined, {
+      permissions: { ...BYPASS_OFF.permissions, deny: ["Bash(touch:*)"] },
+    });
+    const run = await crewRuns(b, "touch MARKER");
+    expect(run).toMatchObject({ failed: [], ran: false });
+    expect(run.result).toContain("has been denied");
+  });
+
+  // The client's sandbox is the Mac's own Seatbelt; on Linux it needs
+  // bubblewrap, which the hosted runners do not have (MAC_UNIT_FILES).
+  it.runIf(process.platform === "darwin")(
+    "keeps the policy's sandbox in auto mode and in bypass: a write outside the working copy is refused",
+    async () => {
+      const sandbox = { enabled: true, allowUnsandboxedCommands: false };
+      for (const policy of [{ ...BYPASS_OFF, sandbox }, { sandbox }] as Settings[]) {
+        const b = claudeSeatBox(api, undefined, policy);
+        const run = await crewRuns(b, "touch MARKER", ALLOWS, join(b.cwd, "..", "outside.txt"));
+        expect(run).toMatchObject({ failed: [], ran: false });
+        expect(run.result).toContain("Operation not permitted");
+      }
+    },
+  );
+});
+
+describe("a Claude Code policy that turns permission bypass and auto mode off", () => {
+  it.each(Object.entries(BOTH_OFF))(
+    "leaves the first mate's own tools running, and reports the policy once (auto mode off %s)",
+    async (_where, policy) => {
+      const b = claudeSeatBox(api, undefined, policy);
+      const result = await seatCallsCrewStatus(b);
+      expect(result).toContain("No crew right now.");
+      expect(result).not.toContain(REFUSED);
+      expect(b.withheld).toEqual([ACCOUNT]);
+    },
+  );
+
+  it.each(Object.entries(BOTH_OFF))(
+    "stops a crewmate's turn with the policy as its typed reason, before any command runs (auto mode off %s)",
+    async (_where, policy) => {
+      const b = claudeSeatBox(api, undefined, policy);
+      const run = await crewRuns(b, "touch MARKER");
+      expect(run.failed).toEqual([
+        expect.objectContaining({ error: CLAUDE_BYPASS_WITHHELD_TEXT, bypassWithheld: true }),
+      ]);
+      expect(b.withheld).toEqual([ACCOUNT]);
+      expect(run.ran).toBe(false);
+    },
+  );
+});
+
+describe("a Claude Code policy that also accepts only its own permission rules", () => {
+  it("puts the first mate in auto mode, where the client's reviewer lets its own tools run", async () => {
+    const b = claudeSeatBox(api, undefined, {
+      ...BYPASS_OFF,
+      allowManagedPermissionRulesOnly: true,
+    });
+    const result = await seatCallsCrewStatus(b);
+    expect(result).toContain("No crew right now.");
+    expect(b.logs).toContain("the client runs in permission mode auto; it was asked for auto");
+    expect(b.withheld).toEqual([]);
+  });
+});
+
+describe("a Claude Code policy's MCP server lists", () => {
+  // The app's tools are an in-process SDK server, which neither list names.
+  it.each([
+    ["with permission bypass", {}],
+    ["in ask-first mode", BYPASS_OFF],
+  ] as [string, Settings][])("leave the first mate's own tools running %s", async (_mode, base) => {
+    const b = claudeSeatBox(api, undefined, {
+      ...base,
+      allowedMcpServers: [{ serverName: "another-server" }],
+      deniedMcpServers: [{ serverName: "infinitary" }],
+    });
     const result = await seatCallsCrewStatus(b);
     expect(result).toContain("No crew right now.");
     expect(b.withheld).toEqual([]);
   });
 
-  it("stops a crewmate's turn with the policy as its typed reason, before any command runs", async () => {
-    const b = claudeSeatBox(api, policyClient());
-    const marker = join(b.cwd, "ran.txt");
-    api.answer((request, res) =>
-      answersTool(request)
-        ? answerText(request, res, "Done.")
-        : (() => {
-            beginAnthropicStream(res, 42, request.n);
-            writeAnthropicToolUse(res, 0, {
-              id: `toolu_${request.n}`,
-              name: "Bash",
-              args: { command: `touch '${marker}'` },
-            });
-            finishAnthropicStream(res, "tool_use", 7);
-          })(),
-    );
-    const session = await b.sessions.open(
-      codingSpec({
-        binding: { backend: "claude", accountId: ACCOUNT },
-        cwd: b.cwd,
-        model: { provider: "anthropic-claude", id: MODEL },
-        instructions: CREW_INSTRUCTION,
-        recordDir: appPathsFor(b.home).firstmateClaudeDir,
-      }),
-    );
-    const events: SessionEvent[] = [];
-    session.subscribe((event) => events.push(event));
-    await session.prompt("Write the marker file.").catch(() => undefined);
-    expect(events.filter((event) => event.type === "turn_failed")).toEqual([
-      expect.objectContaining({ error: CLAUDE_BYPASS_WITHHELD_TEXT, bypassWithheld: true }),
-    ]);
-    expect(b.withheld).toEqual([ACCOUNT]);
-    expect(existsSync(marker)).toBe(false);
+  it("leave a crewmate's commands running in auto mode", async () => {
+    const b = claudeSeatBox(api, undefined, {
+      ...BYPASS_OFF,
+      allowedMcpServers: [{ serverName: "another-server" }],
+    });
+    const run = await crewRuns(b, "touch MARKER");
+    expect(run).toMatchObject({ failed: [], ran: true });
+  });
+});
+
+describe("a Claude Code policy that leaves permission bypass on", () => {
+  // The approved plan asks that the client's deny and ask rules hold in each
+  // mode the app asks for; this is the bypass half of the auto mode cases above.
+  it("keeps the policy's deny rule", async () => {
+    const b = claudeSeatBox(api, undefined, { permissions: { deny: ["Bash(touch:*)"] } });
+    const run = await crewRuns(b, "touch MARKER");
+    expect(run).toMatchObject({ failed: [], ran: false, reviewed: 0 });
+    expect(run.result).toContain("has been denied");
+    expect(b.withheld).toEqual([]);
+  });
+
+  // In bypass the app passes no permission prompt, so the client itself
+  // refuses the held command; the turn goes on.
+  it("keeps the policy's ask rule: the command does not run", async () => {
+    const b = claudeSeatBox(api, undefined, { permissions: { ask: ["Bash(touch:*)"] } });
+    const run = await crewRuns(b, "touch MARKER");
+    expect(run).toMatchObject({ failed: [], ran: false, reviewed: 0 });
+    expect(run.result).toContain(REFUSED);
+    expect(b.withheld).toEqual([]);
+  });
+});
+
+describe("no Claude Code policy", () => {
+  it("reports nothing when the client runs with permission bypass", async () => {
+    const b = claudeSeatBox(api);
+    const result = await seatCallsCrewStatus(b);
+    expect(result).toContain("No crew right now.");
+    expect(b.withheld).toEqual([]);
   });
 });

@@ -4237,6 +4237,15 @@ public enum PhoneMessages {
     public static func `settingsBudgetTitle`(`account`: String) -> String { PhoneWords.format("settingsBudgetTitle", [`account`]) }
     public static func `settingsBudgetWeek`() -> String { PhoneWords.format("settingsBudgetWeek", []) }
     public static func `settingsBudgetWindow`() -> String { PhoneWords.format("settingsBudgetWindow", []) }
+    public static func `settingsClaudePolicyAutoMode`() -> String { PhoneWords.format("settingsClaudePolicyAutoMode", []) }
+    public static func `settingsClaudePolicyCrew`() -> String { PhoneWords.format("settingsClaudePolicyCrew", []) }
+    public static func `settingsClaudePolicyCrewAuto`() -> String { PhoneWords.format("settingsClaudePolicyCrewAuto", []) }
+    public static func `settingsClaudePolicyCrewStopped`() -> String { PhoneWords.format("settingsClaudePolicyCrewStopped", []) }
+    public static func `settingsClaudePolicyFirstMate`() -> String { PhoneWords.format("settingsClaudePolicyFirstMate", []) }
+    public static func `settingsClaudePolicyFirstMateStopped`() -> String { PhoneWords.format("settingsClaudePolicyFirstMateStopped", []) }
+    public static func `settingsClaudePolicyHeading`() -> String { PhoneWords.format("settingsClaudePolicyHeading", []) }
+    public static func `settingsClaudePolicyIntro`() -> String { PhoneWords.format("settingsClaudePolicyIntro", []) }
+    public static func `settingsClaudePolicyStopped`() -> String { PhoneWords.format("settingsClaudePolicyStopped", []) }
     public static func `settingsCommandStartAtLogin`() -> String { PhoneWords.format("settingsCommandStartAtLogin", []) }
     public static func `settingsCommandStop`() -> String { PhoneWords.format("settingsCommandStop", []) }
     public static func `settingsCommandStopConfirm`() -> String { PhoneWords.format("settingsCommandStopConfirm", []) }
@@ -10917,6 +10926,15 @@ extension PhoneWords {
         "settingsBudgetTitle": ["account"],
         "settingsBudgetWeek": [],
         "settingsBudgetWindow": [],
+        "settingsClaudePolicyAutoMode": [],
+        "settingsClaudePolicyCrew": [],
+        "settingsClaudePolicyCrewAuto": [],
+        "settingsClaudePolicyCrewStopped": [],
+        "settingsClaudePolicyFirstMate": [],
+        "settingsClaudePolicyFirstMateStopped": [],
+        "settingsClaudePolicyHeading": [],
+        "settingsClaudePolicyIntro": [],
+        "settingsClaudePolicyStopped": [],
         "settingsCommandStartAtLogin": [],
         "settingsCommandStop": [],
         "settingsCommandStopConfirm": [],

@@ -22850,9 +22850,9 @@ ${events}` : prompt;
      */
     refused: object({ category: string().optional() }).optional(),
     /**
-     * A Claude Code policy turned the client's permission bypass off, so a
-     * crewmate's commands and edits would each wait for a yes nobody can
-     * give: the turn stopped before its work (docs/claude-client.md, "A
+     * A Claude Code policy left the client in neither permission bypass nor
+     * auto mode, so a crewmate's commands and edits would each wait for a yes
+     * nobody can give: the turn stopped before its work (docs/claude-client.md, "A
      * policy that turns bypass off"). Absent on an older side.
      */
     bypassWithheld: literal(true).optional(),

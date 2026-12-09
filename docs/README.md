@@ -103,6 +103,7 @@ Markdown in `docs/`, `primitives/` and the design skill is one sentence per line
 - `connection.md`: the connection paired devices use.
 - `view.md`: the app as a view of another Mac.
 - `helper.md`: running work for another computer with no window, and the one writer of each store under `userData/work/`.
+- `harness-policies.md`: Infinitary as the harness, each control it provides beside Claude Code's and Codex's, what Claude Code and Antigravity still enforce, and the Claude permission mode chosen from a Claude Code policy.
 - `managed-policy.md`: the administrator policy an organization sets on a computer, its sources, the strictest-wins merge and its Settings rows.
 - `run.md`: Infinitary started by a command with no window.
 - `phone-push.md`: card pushes to a phone, and what Infinitary's relay receives.

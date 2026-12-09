@@ -62,7 +62,7 @@
   "feedChecksPassed": "检查已通过",
   "feedChecksRunning": "检查正在运行",
   "feedChecksUpdated": "检查已更新",
-  "feedClaudeBypassWithheld": "一项 Claude Code 策略关闭了权限绕过，因此这位船员无法运行命令或编辑文件",
+  "feedClaudeBypassWithheld": "一项 Claude Code 策略让这位船员既不能使用权限绕过也不能使用自动模式，因此它无法运行命令或编辑文件",
   "feedComputerControlOff": "{name} 不能再控制你的大副了。{where}",
   "feedComputerControlOn": "{name} 现在可以控制你的大副了。{where}",
   "feedComputerLeft": "{name} 已离开。",

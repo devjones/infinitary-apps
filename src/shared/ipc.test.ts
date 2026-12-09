@@ -581,6 +581,7 @@ describe("ipc contract", () => {
       "inf:cards:show-past",
       "inf:cards:thread",
       "inf:cards:typeface",
+      "inf:claude-policy:get",
       "inf:computers:presence",
       "inf:computers:resources",
       "inf:conversation:last-turn",

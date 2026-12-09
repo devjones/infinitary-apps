@@ -17,6 +17,7 @@ import { useShellStore } from "../app/store";
 import { Button, Input, KeyCap, Switch } from "../design";
 import { thisDesktop } from "../design/core/desktop";
 import { isView } from "../devices/viewWords";
+import { ClaudePolicySection } from "./ClaudePolicySection";
 import { purgedTasksText, YOUR_PANELS_WORDS } from "./generalWords";
 import { HomeUpdateRow } from "./HomeUpdateRow";
 import { KeptFilesRow } from "./KeptFilesRow";
@@ -688,6 +689,7 @@ export function GeneralTab() {
         {!remote ? <ResetRow /> : thisMac.homeResets && <ResetRow home={thisMac.name} />}
       </div>
       <OrganizationSection />
+      <ClaudePolicySection />
       <SharingSection />
       {/* In Secrets wherever this window offers it (WebsiteSignInsSection.tsx). */}
       {!signInsInSecrets && <WebsiteSignInsSection />}

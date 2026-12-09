@@ -85637,6 +85637,48 @@
         ]
       }
     },
+    "inf:claude-policy:get": {
+      "effect": "read",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "items": false,
+        "maxItems": 0
+      },
+      "response": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "crew": {
+                "type": "string",
+                "enum": [
+                  "bypass",
+                  "auto",
+                  "stopped"
+                ]
+              },
+              "firstMate": {
+                "type": "string",
+                "enum": [
+                  "bypass",
+                  "default",
+                  "auto",
+                  "stopped"
+                ]
+              }
+            },
+            "required": [
+              "crew",
+              "firstMate"
+            ]
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    },
     "inf:projects:list": {
       "effect": "read",
       "reach": "views",
