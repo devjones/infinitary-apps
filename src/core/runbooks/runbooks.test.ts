@@ -422,7 +422,7 @@ describe("runbooks over existing prompt and skill doors", () => {
       readFileSync(guide, "utf8").replace("# Common workflows", "# My workflows"),
     );
     books.set("my-workflows", true);
-    expect(books.firstmate().text).toContain("# My workflows");
+    expect(runbookGuidesRead(books)).toContain("# My workflows");
     let heard = 0;
     books.subscribe(() => {
       heard += 1;
@@ -443,7 +443,7 @@ describe("runbooks over existing prompt and skill doors", () => {
 
     allowed = true;
     books.policyChanged();
-    expect(books.firstmate().text).toContain("# My workflows");
+    expect(runbookGuidesRead(books)).toContain("# My workflows");
     expect(books.list().find((book) => book.id === "my-workflows")?.policyOff).toBeUndefined();
   });
 
