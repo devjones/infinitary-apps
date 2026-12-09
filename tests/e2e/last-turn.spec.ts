@@ -48,6 +48,8 @@ import {
   SALUTE_PROMPT_MARKER,
   SLOW_CLOSE_PROMPT_MARKER,
   WORDLESS_CLOSE_PROMPT_MARKER,
+  WRITING_LEAD,
+  WRITING_PROMPT_MARKER,
 } from "./scenarios/lastTurnWords";
 import { REPLY_NOTE_MARKER, REPLY_NOTE_WORDS, replyNote } from "./scenarios/replyNote";
 import { cardSurface, noteDone, shownCard, stageAtRest } from "./stack";
@@ -261,6 +263,33 @@ test("a turn shows your message, the Firstmate working, then its reply, and come
     });
     await expect(bubbleWords(yourBubble(again, "older"))).toHaveText(second);
   });
+});
+
+// The task's ask: the first mate's reply shows its first words as they arrive,
+// in the reply line's place, while the turn is still open, and stays one reply.
+test("the reply line shows the first mate's first words while its turn is still open, then its whole reply", async () => {
+  launched = await launchApp({ withMockProvider: true, scenarios: [lastTurnWords] });
+  const { page } = launched;
+  await recordOnPage(page);
+  const from = await say(page, WRITING_PROMPT_MARKER);
+  await saw(page, "mate:writing", from);
+  await expect(bubbleWords(mateBubble(page))).toHaveText(WRITING_LEAD);
+  // Seen before the turn ended: no reply line yet, and the busy signal is still up.
+  const writing = await log(page);
+  expect(writing.slice(from), writing.join(" > ")).not.toContain("reply");
+  expect(writing.slice(from), writing.join(" > ")).not.toContain("busy:false");
+  await expect(mateBubble(page)).toHaveAttribute("data-working", "");
+  // The rest arrives as the same one reply, which the turn's end keeps.
+  const seen = await saw(page, "mate:reply", from);
+  expect(seen.indexOf("mate:writing"), seen.join(" > ")).toBeLessThan(seen.indexOf("reply"));
+  await expect
+    .poll(async () => {
+      const kept = await page.evaluate(() => window.infinitary.conversation.lastTurn());
+      const shown = await bubbleWords(mateBubble(page)).textContent();
+      return kept?.reply?.text !== undefined && shown === kept.reply.text;
+    })
+    .toBe(true);
+  await expect(page.locator("[data-last-turn] [data-last-turn-bubble]")).toHaveCount(2);
 });
 
 /** Native preference notification, then the still repaint it schedules: no sleep. */

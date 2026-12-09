@@ -215170,6 +215170,19 @@ ${FRAME_KEYBOARD_SCRIPT}
       askId: string().optional()
     }),
     /**
+     * The Firstmate's words so far in the running model request of the turn
+     * that read the captain's newest message, emote marks taken out, each
+     * time more arrive (docs/composer.md "The last turn"). `text` is the
+     * whole of them, so a view that missed one draws the next whole. The
+     * reply line (`firstmate_reply`) replaces them when the turn ends; a view
+     * draws them only beside the message `askId` names, and never keeps them.
+     */
+    object({
+      type: literal("firstmate_writing"),
+      askId: string(),
+      text: string()
+    }),
+    /**
      * A task record changed (task-system P3): per-task invalidation for
      * `tasks.detail`. `seq` is the board sequence the change committed
      * under, the same one the next board push carries (`inf:tasks` first and

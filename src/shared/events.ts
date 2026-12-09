@@ -663,6 +663,19 @@ export const fmEventSchema = z.discriminatedUnion("type", [
     askId: z.string().optional(),
   }),
   /**
+   * The Firstmate's words so far in the running model request of the turn
+   * that read the captain's newest message, emote marks taken out, each
+   * time more arrive (docs/composer.md "The last turn"). `text` is the
+   * whole of them, so a view that missed one draws the next whole. The
+   * reply line (`firstmate_reply`) replaces them when the turn ends; a view
+   * draws them only beside the message `askId` names, and never keeps them.
+   */
+  z.object({
+    type: z.literal("firstmate_writing"),
+    askId: z.string(),
+    text: z.string(),
+  }),
+  /**
    * A task record changed (task-system P3): per-task invalidation for
    * `tasks.detail`. `seq` is the board sequence the change committed
    * under, the same one the next board push carries (`inf:tasks` first and
@@ -777,6 +790,7 @@ export function isStreamedEvent(
     case "assistant_delta":
     case "thinking_delta":
     case "tool_start":
+    case "firstmate_writing":
       return true;
     case "tool_end":
       return event.usage === undefined && event.observed === undefined;
