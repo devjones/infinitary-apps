@@ -83,11 +83,12 @@ const PLACES = {
   ],
 };
 
-function run(c: Choices) {
+/** The run `c` names, its copy at `home` when given in place of the computer's. */
+function run(c: Choices, home?: string) {
   const place = (c.windows ? PLACES.windows : PLACES.posix)[c.computer ? 1 : 0];
   if (!place) throw new Error("No place.");
   const rules = c.windows ? win32 : posix;
-  const root = c.outside ? place.moved : place.real;
+  const root = home ?? (c.outside ? place.moved : place.real);
   const inside = (...parts: string[]) => rules.join(root, ...parts);
   const script = inside(...(c.location ? ["tools", "deploy.sh"] : ["deploy.sh"]));
   const config = inside("config", "staging.env");
@@ -160,15 +161,19 @@ describe("the key a saved Secrets decision names for a run on a computer that ru
     expect(keyOf.size).toBe(2 ** 9 + 2 ** 9);
   });
 
-  it("keys a placed run as the same run inside a task's copy on the first mate's computer does", () => {
-    for (const choices of everyRun().filter((one) => !one.windows && !one.outside)) {
+  it("keys a placed run as the same run inside a task's copy on the first mate's computer does, Mac, Linux or Windows", () => {
+    const homes = {
+      posix: "/Users/kun/Library/Application Support/infinitary/worktrees/f0e8a058",
+      windows: "C:\\Users\\Kun\\AppData\\Roaming\\Infinitary\\worktrees\\f0e8a058",
+    };
+    for (const choices of everyRun().filter((one) => !one.outside)) {
       const there = run(choices);
-      const home = "/Users/kun/Library/Application Support/infinitary/worktrees/f0e8a058";
-      const facts = JSON.parse(
-        JSON.stringify(there.facts).replaceAll(there.place.real, home),
-      ) as RecipientFacts;
+      const home = choices.windows ? homes.windows : homes.posix;
+      const here = run(choices, home);
+      const rules = choices.windows ? win32 : posix;
       expect(
-        operationKeys(facts, { root: home, named: home, project: there.project }, posix).operation,
+        operationKeys(here.facts, { root: home, named: home, project: there.project }, rules)
+          .operation,
       ).toBe(there.keys.operation);
     }
   });
