@@ -29,7 +29,11 @@ const CHECKS = [
 }));
 
 /** A project of the plan's computer with the delivery it ships by. */
-async function project(h: ReturnType<typeof setup>, name: string, delivery: "direct-pr" | "queue-pr" | "local-only") {
+async function project(
+  h: ReturnType<typeof setup>,
+  name: string,
+  delivery: "direct-pr" | "queue-pr" | "local-only",
+) {
   const { repo } = await h.repos.setup({ kind: "init", name });
   return h.repos.configure(repo.id, { origin: `https://github.com/o/${name}.git`, delivery });
 }
@@ -42,7 +46,10 @@ const shownBody = (h: Harness) =>
   h.cardStore.listOpen().find((card) => card.taskId === h.taskId)?.body ?? "";
 
 /** Approves the plan card and files it, careful naming parts as the approval's words do. */
-async function approveAndFile(h: Harness, input: Parameters<Harness["supervisor"]["startPlan"]>[1] = {}) {
+async function approveAndFile(
+  h: Harness,
+  input: Parameters<Harness["supervisor"]["startPlan"]>[1] = {},
+) {
   h.supervisor.cardActions.act(h.plan.id, "build", "chrome", { answers: [] });
   await tick();
   const started = h.supervisor.startPlan(h.taskId, input);
@@ -92,10 +99,13 @@ describe("plan parts that answer", () => {
             kind,
             needs: [],
           };
-          const h = await plannerWithPlanCard({ parts: [part], required_actions: [] }, async (home) => {
-            await project(home, "meter", delivery);
-            return undefined;
-          });
+          const h = await plannerWithPlanCard(
+            { parts: [part], required_actions: [] },
+            async (home) => {
+              await project(home, "meter", delivery);
+              return undefined;
+            },
+          );
           const started = await approveAndFile(h, careful ? { careful: [part.id] } : {});
           const name = `${kind} x ${delivery} x careful ${careful}`;
           if ("refused" in started) {
@@ -139,9 +149,18 @@ describe("plan parts that answer", () => {
 
   it("refuses a review reason or a merged need on an answer part, since an answer never merges", async () => {
     const h = await plannerWithPlanCard({ parts: [GUARD], required_actions: [] });
-    const check = { id: "check", title: "Check the guard's reach", goal: "Find what the guard covers.", kind: "research", needs: [] };
+    const check = {
+      id: "check",
+      title: "Check the guard's reach",
+      goal: "Find what the guard covers.",
+      kind: "research",
+      needs: [],
+    };
     await expect(
-      h.planCard({ parts: [{ ...check, review: "It reads every sign-in." }], required_actions: [] }),
+      h.planCard({
+        parts: [{ ...check, review: "It reads every sign-in." }],
+        required_actions: [],
+      }),
     ).rejects.toThrow("part check is an answer (research) with a review reason");
     await expect(
       h.planCard({
@@ -151,25 +170,72 @@ describe("plan parts that answer", () => {
     ).rejects.toThrow("part guard needs check merged, but check is an answer, which never merges");
   });
 
-  it("starts a part that needs an answer part once that answer closes, never at a merge", async () => {
-    const check = { id: "check", title: "Check the guard's reach", goal: "Find what the guard covers.", kind: "research", needs: [] };
-    const h = await plannerWithPlanCard({
-      parts: [check, { ...GUARD, needs: [{ on: "check" }] }],
-      required_actions: [],
-    });
+  // INF-7994's rule holds on a plan of answers only, which draws no ticks: a careful question in
+  // the body would ask something nothing reads.
+  it("refuses a careful question written in the body of a plan of answers only", async () => {
+    const h = await plannerWithPlanCard({ parts: [GUARD], required_actions: [] });
+    const check = {
+      id: "check",
+      title: "Check the guard's reach",
+      goal: "Find what the guard covers.",
+      kind: "research",
+      needs: [],
+    };
+    await expect(
+      h.planCard({
+        body: `<p>The plan.</p><fieldset data-inf-options-only><legend>Careful review</legend><label><input type="checkbox" name="review" value="check"> ${check.title}</label></fieldset>`,
+        parts: [check],
+        required_actions: [],
+      }),
+    ).rejects.toThrow("the body asks careful review in its own question review");
+  });
+
+  // An answer never merges, so a part needing one in another project, which would otherwise wait
+  // for that project's merge, starts once the answer closes.
+  it("starts a part that needs an answer part in another project once that answer closes, never at a merge", async () => {
+    const check = {
+      id: "check",
+      title: "Check the guard's reach",
+      goal: "Find what the guard covers.",
+      repo: "api",
+      kind: "research",
+      needs: [],
+    };
+    const guard = { ...GUARD, repo: "meter", needs: [{ on: "check" }] };
+    const h = await plannerWithPlanCard(
+      { parts: [check, guard], required_actions: [] },
+      async (home) => {
+        await project(home, "api", "direct-pr");
+        await project(home, "meter", "direct-pr");
+        return undefined;
+      },
+    );
     const started = await approveAndFile(h);
     if ("refused" in started) throw new Error(started.refused);
-    const guard = h.tasks.get(started.filed.find((entry) => entry.id === GUARD.id)?.task.id ?? "");
-    expect(guard?.shape?.needs_merge).toBeUndefined();
-    expect(guard?.intent?.constraints).toContainEqual({
+    const idOf = (id: string) => started.filed.find((entry) => entry.id === id)?.task.id ?? "";
+    const startsNow = (id: string) =>
+      h.tasks.graph.listReady().some((row) => row.id === id) ||
+      h.tasks.get(id)?.status === "active";
+    expect(h.tasks.get(idOf(GUARD.id))?.shape?.needs_merge).toBeUndefined();
+    expect(h.tasks.get(idOf(GUARD.id))?.intent?.constraints).toContainEqual({
       kind: "free",
       text: `Part guard of ${h.tasks.get(h.taskId)?.key}'s approved plan, filed as approved. It needs: part check answered.`,
     });
+    expect(startsNow(idOf(GUARD.id))).toBe(false);
+    h.tasks.close(idOf(check.id), { status: "done", reason: "answered", actor: "host" });
+    await h.supervisor.watch.sweepGates(Date.now());
+    expect(startsNow(idOf(GUARD.id))).toBe(true);
   });
 
   // INF-10751's plan: words sent with the approval may change what a part delivers.
   it("files the kind the approval's words give a part", async () => {
-    const check = { id: "check", title: "Check the guard's reach", goal: "Find what the guard covers.", kind: "research", needs: [] };
+    const check = {
+      id: "check",
+      title: "Check the guard's reach",
+      goal: "Find what the guard covers.",
+      kind: "research",
+      needs: [],
+    };
     const h = await plannerWithPlanCard({ parts: [GUARD, check], required_actions: [] });
     const started = await approveAndFile(h, {
       changes: [
@@ -179,7 +245,8 @@ describe("plan parts that answer", () => {
     });
     if ("refused" in started) throw new Error(started.refused);
     const deliverable = (id: string) =>
-      h.tasks.get(started.filed.find((entry) => entry.id === id)?.task.id ?? "")?.shape?.deliverable;
+      h.tasks.get(started.filed.find((entry) => entry.id === id)?.task.id ?? "")?.shape
+        ?.deliverable;
     expect(deliverable(GUARD.id)).toBe("answer");
     expect(deliverable(check.id)).toBe("change");
   });
@@ -202,7 +269,13 @@ describe("plan parts that answer", () => {
 
   // INF-10751's plan: an answer part's row says it changes nothing and takes no careful tick.
   it("draws an answer part's row with its answer line and no careful tick, and ticks only on change rows", async () => {
-    const check = { id: "check", title: "Check the guard's reach", goal: "Find what the guard covers.", kind: "research", needs: [] };
+    const check = {
+      id: "check",
+      title: "Check the guard's reach",
+      goal: "Find what the guard covers.",
+      kind: "research",
+      needs: [],
+    };
     const h = await plannerWithPlanCard({ parts: [GUARD, check], required_actions: [] });
     const rows = new Map(
       [...shownBody(h).matchAll(/<li data-inf-plan-part="([^"]+)"[^>]*>([\s\S]*?)<\/li>/g)].map(

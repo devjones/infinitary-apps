@@ -1,7 +1,6 @@
 import type { CardAnswer } from "@shared/cards";
 import {
   isAnswerPart,
-  PLAN_PART_KINDS,
   type PlanChain,
   type PlanChange,
   type PlanEvent,
@@ -13,6 +12,7 @@ import {
 } from "@shared/planParts";
 import type { RepoView } from "@shared/repos";
 import type { RequiredAction } from "@shared/requiredActions";
+import { KINDS_BY_DELIVERABLE } from "@shared/routingPolicy";
 import { zodRefusal } from "@shared/zodRefusal";
 import type { SpawnIntent } from "../orchestrator/intentBrief";
 import type { TaskGate, TaskRecord } from "../storage/taskRecords";
@@ -124,7 +124,7 @@ export function missingKindRefusal(
 
 /** Each part kind and what it files, as a refusal names them. */
 // i18n-exempt: served only to the model that declares the chain
-const KIND_WORDS = `a change kind (${PLAN_PART_KINDS.filter((kind) => !isAnswerPart({ kind })).join(", ")}) ships through its project's delivery; an answer kind (${PLAN_PART_KINDS.filter((kind) => isAnswerPart({ kind })).join(", ")}) finds something out, changes nothing and opens no pull request`;
+const KIND_WORDS = `a change kind (${KINDS_BY_DELIVERABLE.change.join(", ")}) ships through its project's delivery; an answer kind (${KINDS_BY_DELIVERABLE.answer.join(", ")}) finds something out, changes nothing and opens no pull request`;
 
 /**
  * Why a new declaration asks of an answer part what only a change has, or
@@ -532,7 +532,7 @@ export function startPlan(
     // i18n-exempt: served only to the model that declared or files the chain
     return { refused: `careful names ${unknownCareful}, which is no part on the plan card.` };
   const stepIds = new Set(resolved.steps.map((step) => step.id));
-  const left = [...resolved.left];
+  const answered = new Set(resolved.parts.filter(isAnswerPart).map((part) => part.id));
   try {
     return tasks.atomic(
       () => {
@@ -552,20 +552,17 @@ export function startPlan(
               : (tasks.resolve(need.on)?.key as string);
           const repoId = repoOf(part);
           // An answer part never merges, so a need on it waits for its answer.
-          const waitsForMerge = (need: PlanNeed) => {
-            const other = resolved.parts.find((one) => one.id === need.on);
-            if (other && isAnswerPart(other)) return false;
-            return needWaitsForMerge(
+          const waitsForMerge = (need: PlanNeed) =>
+            !answered.has(need.on) &&
+            needWaitsForMerge(
               need,
-              other ? repoOf(other) : (tasks.resolve(need.on)?.repoId ?? undefined),
+              partIds.has(need.on)
+                ? repoOf(resolved.parts.find((other) => other.id === need.on) as PlanPart)
+                : (tasks.resolve(need.on)?.repoId ?? undefined),
               repoId,
             );
-          };
-          const clears = (need: PlanNeed) => {
-            if (waitsForMerge(need)) return "merged";
-            const other = resolved.parts.find((one) => one.id === need.on);
-            return other && isAnswerPart(other) ? "answered" : "approved";
-          };
+          const clears = (need: PlanNeed) =>
+            waitsForMerge(need) ? "merged" : answered.has(need.on) ? "answered" : "approved";
           const merged = own.filter(waitsForMerge).map(keyOf);
           const named = [
             ...part.needs.map((need) =>
@@ -633,14 +630,10 @@ export function startPlan(
             const waiting = filed.get(part.id);
             if (step && waiting) tasks.graph.link(step.id, waiting.id, "blocks", "host");
           }
-        // An answer has no merge policy to set, so its tick files nothing and the answer says so.
-        const answered = new Set(resolved.parts.filter(isAnswerPart).map((part) => part.id));
+        // An answer has no merge policy to set, so its tick files it without Careful, never refusing the filing.
         for (const id of careful) {
           const part = filed.get(id);
-          if (part && answered.has(id))
-            // i18n-exempt: served only to the model that files the chain
-            left.push({ id, why: "careful review asked, but an answer ships nothing to review" });
-          else if (part)
+          if (part && !answered.has(id))
             tasks.updateFields(part.id, { policies: { rigor: "reviewed" } }, "firstmate");
         }
         for (const [id, task] of filed) record.tasks[id] = task.id;
@@ -658,7 +651,7 @@ export function startPlan(
             tasks,
             chain,
             record,
-            left,
+            resolved.left,
             careful.filter((id) => !answered.has(id)),
             false,
           ),

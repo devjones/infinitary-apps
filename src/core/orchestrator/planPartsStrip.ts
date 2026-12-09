@@ -553,7 +553,8 @@ function carefulTick(part: PlanPart, number: string): string {
  * Why a plan card's own words ask careful review where the app now asks it
  * itself (INF-7994): a part declaring `when.careful`, which offers careful
  * review as one more option of its question, or on a card that declares
- * parts, a part whose `when` names the ticks' answer, a body control named
+ * parts, a part whose `when` names the ticks' answer where the card draws
+ * them (`drawsCarefulTicks`), a body control named
  * as the app's ticks, or a checkbox question, not one a part's `when` names,
  * whose options are part ids. Undefined when none.
  */
@@ -561,9 +562,11 @@ export function carefulAskRefusal(parts: readonly PlanPart[], body: string): str
   const offered = parts.find((part) => part.when?.careful?.length);
   if (offered)
     // i18n-exempt: a refusal served to the model that declares the chain, never shown to a person
-    return `part ${offered.id} declares when.careful, which offers careful review as an option of its question. Careful review is never an option of another question: drop when.careful and the careful option, and give the part a review reason if you recommend a careful review of it. The app draws a careful review tick on each part's row.`;
-  if (!drawsCarefulTicks(parts)) return undefined;
-  const gate = parts.find((part) => part.when?.question === CAREFUL_TICKS_NAME);
+    return `part ${offered.id} declares when.careful, which offers careful review as an option of its question. Careful review is never an option of another question: drop when.careful and the careful option, and give the part a review reason if you recommend a careful review of it. The app draws a careful review tick on each change part's row.`;
+  if (!parts.length) return undefined;
+  const gate = drawsCarefulTicks(parts)
+    ? parts.find((part) => part.when?.question === CAREFUL_TICKS_NAME)
+    : undefined;
   if (gate)
     // i18n-exempt: a refusal served to the model that declares the chain, never shown to a person
     return `part ${gate.id}'s when names ${CAREFUL_TICKS_NAME}, the answer of the app's careful review ticks, so a careful review tick would decide whether the part is built. Name the question that chooses the approach instead.`;
@@ -591,7 +594,7 @@ export function carefulAskRefusal(parts: readonly PlanPart[], body: string): str
   );
   return list
     ? // i18n-exempt: a refusal served to the model that declares the chain, never shown to a person
-      `the body asks careful review in its own question ${list[0]}. The app draws a careful review tick on each part's row, a lone part's too: drop that question, and give each part you recommend a careful review of a review reason.`
+      `the body asks careful review in its own question ${list[0]}. The app draws a careful review tick on each change part's row, a lone part's too, and none on an answer part's: drop that question, and give each change part you recommend a careful review of a review reason.`
     : undefined;
 }
 

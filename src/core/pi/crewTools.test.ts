@@ -108,6 +108,11 @@ describe("crew tools", () => {
       .get("spawn_crewmate")
       ?.execute("t2", { ...ask, constraints: [{ kind: "read-only" }] });
     expect(delegate.commission).toHaveBeenCalledTimes(1);
+    // Work in the project's folder is an operation, which ships nothing either.
+    await byName
+      .get("spawn_crewmate")
+      ?.execute("t3", { ...ask, shape: { kind: "research", in_folder: true } });
+    expect(delegate.commission).toHaveBeenCalledTimes(2);
   });
 
   it("carries a declared skip reason into the commission without judging it", async () => {

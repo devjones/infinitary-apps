@@ -1047,7 +1047,13 @@ describe("a part that waits for an outside event", () => {
     };
   }
 
-  const GUARD_PART = { id: "guard", title: "Add the sign-in guard", kind: "implement", goal: "Guard it.", needs: [] };
+  const GUARD_PART = {
+    id: "guard",
+    title: "Add the sign-in guard",
+    kind: "implement",
+    goal: "Guard it.",
+    needs: [],
+  };
   const SIGN_IN_PART = {
     id: "sign-in",
     title: "Add the provider sign-in",
@@ -1283,7 +1289,9 @@ describe("parts on a card that is not a plan's", () => {
           { id: "strict", label: "Strict", default: true },
           { id: "loose", label: "Loose" },
         ],
-        parts: [{ id: "guard", title: "Add the guard", kind: "implement", goal: "Guard it.", needs: [] }],
+        parts: [
+          { id: "guard", title: "Add the guard", kind: "implement", goal: "Guard it.", needs: [] },
+        ],
       } as never),
     ).rejects.toThrow("parts are for an answer task's plan card");
   });

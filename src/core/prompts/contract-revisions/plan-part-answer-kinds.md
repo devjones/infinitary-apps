@@ -14,7 +14,7 @@ A crewmate is now told, in `emit_card`'s `parts` and the matching `infinitary-ca
 
 The card contract, which only a planner's answer task reads, says the same in its careful-review and parts sentences: the tick is on change rows, never an answer part's, and a part that finds something out takes an answer kind, never only a goal that says not to commit.
 
-Homes: the kinds are `emit_card`'s `parts` parameter; the approval's kind change is `start_plan`'s `changes`; the no-parts filing rule is the core's sentence that already owns it. The host refuses, in words naming the kinds, a part with no kind on a new card, a review reason or a merged need on an answer part, a step change that gives a kind, an answer kind sent to a home that runs an older app, and a `create_task` or `spawn_crewmate` whose answer kind has no read-only constraint.
+Homes: the kinds are `emit_card`'s `parts` parameter; the approval's kind change is `start_plan`'s `changes`; the no-parts filing rule is the core's sentence that already owns it. The host refuses, in words naming the kinds, a part with no kind on a new card, a review reason or a merged need on an answer part, a step change that gives a kind, an answer kind sent to a home that runs an older app, and a `create_task` or `spawn_crewmate` whose answer kind has no read-only constraint. Its refusals of careful review asked in a plan card's own words, on every card that declares parts as before, now say the tick is on each change part's row, a lone part's too, and none on an answer part's.
 
 The marked list from `node scripts/served-sentences.ts`:
 

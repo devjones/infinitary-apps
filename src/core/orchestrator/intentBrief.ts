@@ -529,7 +529,8 @@ export function deliverableFor(
 /**
  * Why the first mate's declared kind contradicts what the task delivers, or
  * undefined: an answer kind with neither the read-only nor the operation
- * constraint would start as a change, told to deliver what its kind says it
+ * constraint, nor work in the project's folder (`folder`, an operation as
+ * `assertDeliverableConstraints` reads it), would start as a change, told to deliver what its kind says it
  * never ships (#401, INF-10746). Only create_task and spawn_crewmate ask it,
  * at the tool boundary: `deliverableFor` reads saved rows again at start,
  * and a row saved with an answer kind and no constraint keeps starting as
@@ -538,8 +539,9 @@ export function deliverableFor(
 export function answerKindRefusal(
   intent: SpawnIntent,
   kind: WorkKind | undefined,
+  folder = false,
 ): string | undefined {
-  if (!isAnswerKind(kind)) return undefined;
+  if (!isAnswerKind(kind) || folder) return undefined;
   const declared = (intent.constraints ?? []).some(
     (constraint) => constraint.kind === "read-only" || constraint.kind === "operation",
   );

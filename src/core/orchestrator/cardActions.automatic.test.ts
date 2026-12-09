@@ -302,7 +302,13 @@ describe("a crewmate's decision card under the Decision cards setting", () => {
         { id: "build", label: "Approve and build", default: true },
       ],
       parts: [
-        { id: "export", title: "Add the readings export", kind: "implement", goal: "Export the readings.", needs: [] },
+        {
+          id: "export",
+          title: "Add the readings export",
+          kind: "implement",
+          goal: "Export the readings.",
+          needs: [],
+        },
         {
           id: "chart",
           title: "Chart the export",

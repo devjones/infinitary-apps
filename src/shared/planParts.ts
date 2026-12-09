@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { KINDS_BY_DELIVERABLE } from "./routingPolicy";
+import { isAnswerKind, KINDS_BY_DELIVERABLE } from "./routingPolicy";
 import { TASK_TITLE_MAX } from "./taskTitle";
 
 /**
@@ -66,7 +66,7 @@ export type PlanPartKind = z.infer<typeof planPartKindSchema>;
 
 /** Whether a part of this kind finds something out and ships nothing; a part saved with no kind builds. */
 export function isAnswerPart(part: { kind?: PlanPartKind | undefined }): boolean {
-  return (KINDS_BY_DELIVERABLE.answer as readonly string[]).includes(part.kind ?? "");
+  return isAnswerKind(part.kind);
 }
 
 export const planPartSchema = z.object({
