@@ -4,7 +4,6 @@ import type { FactDotState } from "./factDot";
 import { type ModelChoice, type ModelChoiceCandidate, modelChoiceLine } from "./modelChoice";
 import { type ModelReason, modelReasonLine } from "./modelReason";
 import type { Slot } from "./modelSlots";
-import { taskPriorityLevel, taskPriorityLevelWords } from "./taskPriority";
 import { type Reasoning, reasoningNote } from "./reasoning";
 import {
   browserDriverOf,
@@ -15,6 +14,7 @@ import {
 } from "./taskBrowser";
 import type { TaskPlan } from "./taskPlan";
 import { type TaskStatusInput, type TaskStatusReading, taskStatusOf } from "./taskPresentation";
+import { taskPriorityLevel, taskPriorityLevelWords } from "./taskPriority";
 import type {
   RunChecks,
   TaskActionLine,

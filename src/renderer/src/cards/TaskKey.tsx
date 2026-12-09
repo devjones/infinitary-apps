@@ -2,9 +2,9 @@ import type { CardProject } from "@shared/cards";
 import * as m from "@shared/i18n/messages.generated";
 import type { TaskView } from "@shared/tasks";
 import { useRef } from "react";
-import { TaskPriorityMark } from "../design/core/TaskPriorityMark";
 import { useProjectFocus } from "../app/projectFocus";
 import { useShellStore } from "../app/store";
+import { TaskPriorityMark } from "../design/core/TaskPriorityMark";
 import {
   ProjectKeyPart,
   SplitTaskKey,

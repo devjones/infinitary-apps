@@ -36,10 +36,12 @@ describe("the priority mark", () => {
   it("points high up and low down", () => {
     // Up: the chevron's middle point sits above both its ends (a smaller y).
     const pointsUp = (priority: number) => {
-      const d = renderToStaticMarkup(<TaskPriorityMark task={{ priority, status: "open" }} />).match(
-        / d="M([^"]+)"/,
-      )?.[1];
-      const [, y1, , y2, , y3] = (d ?? "").split(" ").map(Number);
+      const d = renderToStaticMarkup(
+        <TaskPriorityMark task={{ priority, status: "open" }} />,
+      ).match(/ d="M([^"]+)"/)?.[1];
+      const [, y1 = Number.NaN, , y2 = Number.NaN, , y3 = Number.NaN] = (d ?? "")
+        .split(" ")
+        .map(Number);
       return y2 < y1 && y2 < y3;
     };
     expect(pointsUp(0)).toBe(true);

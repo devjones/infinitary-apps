@@ -237,7 +237,10 @@ describe("one task's facts on the crew summary and the task record", () => {
       });
       rows.push(row);
     });
-    expect(rows).toEqual([["Model", "Difficulty", "Pull request"], ["Priority", "Review"]]);
+    expect(rows).toEqual([
+      ["Model", "Difficulty", "Pull request"],
+      ["Priority", "Review"],
+    ]);
     expect(labels(summary)).not.toContain("Intelligence");
     expect(Object.fromEntries(factsOf(summary))).toMatchObject({
       model: "Nano Banana Pro",

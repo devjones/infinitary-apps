@@ -20,7 +20,12 @@ const COLORS = { urgent: "var(--warn)", high: "var(--fg-2)", low: "var(--fg-3)" 
 export function TaskPriorityMark({ task }: { task: { priority: number; status: string } }) {
   const level = taskPriorityMarkOf(task);
   const words = level ? taskPriorityLevelWords(level) : undefined;
-  const { onFocus: _focus, onBlur: _blur, onKeyDown: _key, ...rest } = useRestLabel(words, {
+  const {
+    onFocus: _focus,
+    onBlur: _blur,
+    onKeyDown: _key,
+    ...rest
+  } = useRestLabel(words, {
     fact: true,
   });
   if (!level) return null;
