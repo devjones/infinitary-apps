@@ -205,6 +205,10 @@ Voir [Mettre à jour et supprimer Infinitary](/fr/update-and-remove/#your-other-
 Le téléphone a besoin que votre ordinateur soit éveillé, avec Infinitary ouvert.
 S’il ne peut pas le joindre, il indique « Votre ordinateur est hors de portée. Vérifiez qu’Infinitary est ouvert et que les deux appareils partagent un réseau. »
 
+Si votre ordinateur répond maintenant à une autre adresse, par exemple après le déménagement de votre second, ouvrez les Réglages du téléphone, touchez **Votre ordinateur** et utilisez **Joindre à une autre adresse** : saisissez l’adresse et touchez **Essayer**.
+Le téléphone ne garde l’adresse que si votre ordinateur y répond avec sa propre clé, puis s’y connecte.
+Avant que votre second ne déménage vers un autre ordinateur, votre téléphone vérifie aussi qu’il peut joindre cet ordinateur, comme vos autres appareils.
+
 Avec les notifications activées, votre téléphone affiche une notification pour chaque nouvelle carte, même quand Infinitary y est fermé.
 Tant que vous êtes devant un ordinateur qui affiche votre second, votre téléphone reste silencieux ; les cartes arrivées entre-temps lui parviennent dès que vous partez, après cinq minutes sans clavier ni souris ou dès que l'écran se verrouille, et une carte déjà vue là ne lui parvient jamais.
 Avec plus d’un ordinateur gardé, chacun envoie les siennes, et la notification nomme l’ordinateur d’où elle vient ; la toucher affiche cet ordinateur et ouvre la carte.
