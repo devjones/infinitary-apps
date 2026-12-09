@@ -336,7 +336,9 @@ function buildFieldDescriptors(parameters: JsonSchema): FieldDescriptor[] {
         takenFlags.add(candidateFile);
         fileFlag = candidateFile;
       }
-      if (kind === "scalar-array") {
+      // Every list takes --<flag>-json, a list of objects too: help's forms
+      // note names that form for any list (T[]), and crewmates reach for it.
+      if (kind === "scalar-array" || schema.type === "array") {
         const candidateJson = `--${kebab}-json`;
         if (!takenFlags.has(candidateJson)) {
           takenFlags.add(candidateJson);
@@ -562,12 +564,26 @@ export function parseAppToolParams(
       continue;
     }
 
-    // Object or array-of-objects: accepts inline JSON, @file, or --<flag>-file.
-    if (hasMain && hasFile) {
+    // Object or array-of-objects: accepts inline JSON, @file, --<flag>-file,
+    // and for a list --<flag>-json.
+    if (Number(hasMain) + Number(hasJson) + Number(hasFile) > 1) {
       // i18n-exempt: served to the crew in English
-      invalid(`Cannot pass both ${field.flag} and ${field.fileFlag}`, help);
+      invalid(
+        `Pass only one of ${[field.flag, field.jsonFlag, field.fileFlag].filter(Boolean).join(", ")}`,
+        help,
+      );
     }
-    if (hasMain) {
+    if (hasJson && field.jsonFlag) {
+      const raw = String(args.flags[field.jsonFlag]);
+      let parsed: unknown;
+      try {
+        parsed = JSON.parse(raw);
+      } catch {
+        // i18n-exempt: served to the crew in English
+        invalid(`Invalid JSON for ${field.jsonFlag}`, help);
+      }
+      params[field.name] = parsed;
+    } else if (hasMain) {
       const raw = String(args.flags[field.flag]);
       const jsonText = raw.startsWith("@")
         ? readUtf8File(raw.slice(1), cwd, field.flag, help)
