@@ -11,13 +11,13 @@ source:
   "#copy-a-value":
     "1cc54d3483dc7550"
   "#allow-a-use":
-    "e44e53b4cc2703df"
+    "fa8a79cde4c8ae41"
   "#when-several-runs-wait":
-    "431e1ef6d6938ea8"
+    "9a2d13b3580ea915"
   "#saved-decisions":
     "764dcaf5f8b2a097"
   "#approve-from-your-phone":
-    "891d80216ffce79a"
+    "b52e6b6584befbef"
   "#move-secrets-from-another-tool":
     "7b2810b82d0fe005"
   "#keys-for-your-integrations":
@@ -25,7 +25,7 @@ source:
   "#use-history-and-backups":
     "b44ee82ee559b556"
   "#when-your-computer-cannot-confirm-you":
-    "e25a1622fc331f16"
+    "c6c1c74fbcc32720"
   "#when-secrets-cannot-open":
     "8afb7d7f8c1f1271"
   "#signed-in-sites":
@@ -124,7 +124,8 @@ Choisissez ensuite :
 - **Seulement cette fois** donne le secret à cette exécution seulement.
 - **Autoriser pour cette tâche** le donne à cette exécution, et permet au même programme, comme python3, d’utiliser de nouveau le même secret pour cette tâche, avec n’importe quels arguments ou script.
   Cela dure jusqu’à ce que la tâche se ferme, qu’Infinitary redémarre, que vous remplaciez le secret ou que vous appuyiez sur **Mettre fin à l’accès** sur la ligne du secret dans Réglages → Secrets.
-  Ce choix n’est proposé que dans la fenêtre de l’ordinateur où se trouve votre second, et jamais pour un secret réglé pour demander à chaque fois.
+  Ce choix n’est proposé que pour la tâche d’un équipier, et jamais pour un secret réglé pour demander à chaque fois.
+  Vous pouvez aussi le choisir sur un téléphone, un Mac ou un PC Windows qui approuve l’utilisation des secrets, pour qu’une série d’exécutions d’un même script dans une tâche ne vous demande qu’une fois.
   Quand le programme s’exécute sur un autre ordinateur qui exécute du travail, il ne couvre que les exécutions de ce programme depuis cette tâche sur cet ordinateur, et la ligne à côté du bouton nomme l’ordinateur.
 - **Toujours autoriser** le donne à cette exécution et enregistre cette exécution exacte, pour n’importe quelle tâche : le même programme, les mêmes fichiers, arguments et dossier.
   Une exécution dans la copie de travail d’une tâche est enregistrée par sa place dans le projet, donc une autre tâche du même projet peut la lancer sans changement, sur cet ordinateur ou sur n’importe quel ordinateur qui exécute votre travail.
@@ -153,7 +154,7 @@ Une seule confirmation autorise chaque exécution cochée, chacune exactement co
 **Autoriser pour chaque tâche** et **Toujours autoriser** n’apparaissent que lorsque chaque exécution de la carte pourrait les recevoir, et chaque exécution garde la sienne.
 Une exécution qui demande pendant que la carte est affichée la rejoint, et un clic sur la carte telle qu’elle était avant ne fait rien : relisez-la, puis choisissez.
 Une demande qu’Infinitary fait pour lui-même, et non pour un équipier, garde sa propre carte.
-Un téléphone, un Mac ou un PC Windows qui approuve pour cet ordinateur autorise toutes les exécutions cochées en un clic et une confirmation sur cet appareil, comme Face ID, Touch ID ou Windows Hello.
+Un téléphone, un Mac ou un PC Windows qui approuve pour cet ordinateur autorise toutes les exécutions cochées en un clic et une confirmation sur cet appareil, comme Face ID, Touch ID ou Windows Hello, pour cette fois ou pour chaque tâche.
 Un appareil dont Infinitary est plus ancien autorise une exécution cochée par clic.
 
 ## Décisions enregistrées {#saved-decisions}
@@ -173,9 +174,9 @@ Vous pouvez autoriser une utilisation depuis votre iPhone ou votre iPad quand vo
 3. Choisissez **Comparer les codes**, et vérifiez que le code de la carte sur votre ordinateur correspond à celui des Réglages du téléphone.
 4. Choisissez **Confirmer et autoriser** sur votre ordinateur, qui vous demande de confirmer.
 
-Dès lors, la carte d’une demande sur le téléphone propose **Seulement cette fois** et **Pas maintenant**.
+Dès lors, la carte d’une demande sur le téléphone propose **Seulement cette fois** et **Pas maintenant**, ainsi que **Autoriser pour cette tâche** quand la carte le propose.
 Chaque autorisation demande Face ID, Touch ID ou le code du téléphone.
-Une décision qui autorise toujours une exécution, ou l’autorise pour une tâche, ne se prend que sur votre ordinateur.
+Une décision qui autorise toujours une exécution, ou l’autorise pendant 10 minutes, ne se prend que sur votre ordinateur.
 Un Mac qui contrôle votre second depuis ailleurs peut aussi approuver des utilisations, configuré de la même façon depuis sa ligne.
 Un PC Windows le peut aussi, avec Windows Hello pour chaque autorisation.
 Si Windows Hello n’est pas configuré sur ce PC, sa ligne indique de le configurer d’abord là-bas ; votre mot de passe Windows n’approuve jamais à sa place.
@@ -229,7 +230,7 @@ Là, Secrets garde toujours les connexions d’**Intégrations**, mais aucune no
 Un avis en haut de la section Secrets le dit, et comment changer cela, par exemple en installant le paquet .deb, .rpm ou Arch.
 **Ajouter un secret** et **Importer d’un autre outil** sont désactivés, tout comme **Approuve l’utilisation des secrets** dans Réglages → **Appareils** sur cet ordinateur, **Retirer** dans **Décisions enregistrées** et **Arrêter les approbations**.
 Une utilisation que vous avez enregistrée avec **Toujours autoriser** s’exécute toujours.
-Si un téléphone, un Mac ou un PC Windows approuve déjà l’utilisation des secrets, la section le nomme, tout comme chaque utilisation en attente : autorisez chaque utilisation une fois depuis celui-ci, et **Ajouter un secret** et **Importer d’un autre outil** restent activés.
+Si un téléphone, un Mac ou un PC Windows approuve déjà l’utilisation des secrets, la section le nomme, tout comme chaque utilisation en attente : autorisez chaque utilisation depuis celui-ci, une fois ou pour sa tâche, et **Ajouter un secret** et **Importer d’un autre outil** restent activés.
 Si une fenêtre liée d’un Mac ou d’un PC Windows peut déjà approuver, Retirer et Arrêter les approbations sont de nouveau disponibles dans les réglages Secrets du second.
 Répondez à la question, puis ouvrez Secrets sur l’ordinateur nommé et confirmez avec son Touch ID, son mot de passe ou Windows Hello.
 
