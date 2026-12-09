@@ -142920,6 +142920,7 @@
                                 "type": "string",
                                 "enum": [
                                   "always",
+                                  "place-asks",
                                   "place",
                                   "task",
                                   "job",
