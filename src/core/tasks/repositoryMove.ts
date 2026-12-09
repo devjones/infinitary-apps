@@ -140,7 +140,7 @@ export function refuseRepositoryMove(
         `Refused: ${handle} branches from ${keyOrId(source)}, which stays in the ${nameOf(source)} repository, so ${handle} cannot move to the ${nameOf(row)} repository; clear its branch_from first.`,
       );
     }
-    // A program part that combines others (`merge_from`) names its siblings: each stays beside it.
+    // A task that combines others (`merge_from`), a program part or the first mate's own, stays beside each.
     for (const ref of row.shape?.merge_from ?? []) {
       const source = writer.resolve(ref);
       if (!source || landing(source) === to) continue;
@@ -149,11 +149,8 @@ export function refuseRepositoryMove(
         `Refused: ${handle} combines ${keyOrId(source)}'s work, which stays in the ${nameOf(source)} repository, so ${handle} cannot move to the ${nameOf(row)} repository.`,
       );
     }
-    const siblings = row.parentId ? writer.store.listChildren(row.parentId) : [];
-    for (const follower of siblings) {
-      const names = follower.shape?.merge_from ?? [];
-      if (!names.includes(row.id) && !(row.key && names.includes(row.key))) continue;
-      if (follower.status !== "open" || landing(follower) === to) continue;
+    for (const follower of writer.store.listOpenCombining(row.id, row.key)) {
+      if (landing(follower) === to) continue;
       // i18n-exempt: a tool answer served to the first mate, not shown to a person
       throw new TaskGraphRefusal(
         `Refused: ${keyOrId(follower)} combines ${handle}'s work and stays in the ${nameOf(follower)} repository, so ${handle} cannot move to the ${nameOf(row)} repository.`,

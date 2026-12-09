@@ -84,6 +84,8 @@ Reviews and repair assessments follow their builder, a program's parts follow th
 
 On batched pull requests a part that waits on another part starts when that part is approved to merge, instead of when it merges.
 Every dependency does this unless the first mate filed it as needing the merge: `needs_merge` on `create_task` names the `blocked_by` the part needs merged, not only their code, such as for a release, and `update_task` replaces or clears that list before the part starts.
+A task that combines others (`merge_from`) never starts at an approval either: its start reads each listed task's closed, saved work, so each of its waits holds until that task closes (`TaskGraph.approvedPrerequisite`; `docs/task-record.md`, "A typed result and where a working copy starts").
+A `start_at_approval` on it is refused, on filing and on `update_task`, and nothing is filed or changed.
 A name that is not one of the part's waits, or the one its start mark names, is refused, and nothing is filed or changed.
 `start_at_approval` names which wait the start follows when several could; it is one of the part's own `blocked_by`, set on `create_task` or, before the part starts, on `update_task` (a wait the same call adds counts), and an empty name clears it.
 It chooses only while it names an unfinished wait; once that work merged or the wait was removed, the part follows the rule above among its other waits.
@@ -423,8 +425,8 @@ Removing `blocks` also clears standing baseline diagnosis references from the wa
 On-request creation and updates still need no declaration, so the first mate can file related work safely, add its links, read back the graph, then start ready work within the captain's authorization.
 This is a generic input requirement, not a rule over plans, titles, parents or sequence labels; automatic scheduling and explicit independent work otherwise behave as before.
 `spawn_crewmate` gained `parent`, `blocked_by`, and `priority`; `after_task` stays as an alias of `blocked_by`.
-`spawn_crewmate`, `create_task` and `update_task` take `result_schema`, the JSON Schema a task's report `result` must fit, and `branch_from`, the task whose last commit its working copy starts at; the schema lives on the shape and `branch_from` is a `branch-source` relationship, both change only before the task starts, and are refused as tool text when they do not hold (`docs/task-record.md`, "A typed result and where a working copy starts").
-A parent still says only what a task is part of and moves no code; `branch_from` and a program part's `merge_from` (`docs/programs.md`, "Parts that combine") are the relations that move code, and each task they name is a sibling, never the parent.
+`spawn_crewmate`, `create_task` and `update_task` take `result_schema`, the JSON Schema a task's report `result` must fit, `branch_from`, the task whose last commit its working copy starts at, and `merge_from`, two or more tasks whose saved work it combines, each listed task still open or running added as a `blocks` wait; the schema and `merge_from` live on the shape and `branch_from` is a `branch-source` relationship, all change only before the task starts, `merge_from` never beside `branch_from`, and are refused as tool text when they do not hold (`docs/task-record.md`, "A typed result and where a working copy starts").
+A parent still says only what a task is part of and moves no code; `branch_from` and `merge_from`, the first mate's or a program part's (`docs/programs.md`, "Parts that combine"), are the relations that move code, and each task they name is a sibling, never the parent.
 Every write attaches the turn's ask to the task it acts on (P1's attach-first).
 The prompt's class 4 is "spawn or plan"; the C5 dispatch extractor sorts `create_task` with spawn, the graph edits with operate, and `tasks` with the reads.
 
