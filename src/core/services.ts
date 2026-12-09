@@ -941,25 +941,6 @@ export async function createServices(
     trusted: (record) => trustedPlaces(record.repoDir),
     models: decisions,
     record: (taskId, verdict, text) => tasks.noteActionVerdict(taskId, verdict, text),
-    wake: (record, count, last) =>
-      firstmateForSeat?.notifyOp(
-        {
-          facts: {
-            kind: "actions-stopped",
-            task: { id: record.id, key: record.key, title: record.title },
-            count,
-            mode: last.mode,
-            last: {
-              tool: last.tool,
-              key: last.key,
-              step: last.step,
-              ...(last.review ? { review: last.review } : {}),
-            },
-          },
-          once: `actions-stopped:${record.id}:${last.key}`,
-        },
-        "agent",
-      ),
   });
   const supervisor: CrewSupervisor = startHomeCrew({
     actionGate,

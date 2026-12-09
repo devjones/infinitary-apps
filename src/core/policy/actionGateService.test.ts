@@ -5,7 +5,7 @@ import type { DecisionAnswer, DecisionState } from "@shared/decisions";
 import { describe, expect, it } from "vitest";
 import type { ActionReviewModels } from "../decisions/actionReview";
 import type { TaskRecord } from "../storage/taskRecords";
-import { ACTIONS_STOPPED_WAKE_AT, ActionGate, type ActionGateOptions } from "./actionGateService";
+import { ActionGate, type ActionGateOptions } from "./actionGateService";
 import { gateAction } from "./actionKinds";
 import { actionKey } from "./actionOrder";
 
@@ -50,7 +50,6 @@ function harness(mode: CrewApproval["mode"], answer?: Partial<DecisionAnswer>) {
   const grants = new Map<string, string>();
   const records: { record: GateRecord; text: string }[] = [];
   const asked: DecisionState[] = [];
-  const wakes: { count: number; key: string }[] = [];
   const models: ActionReviewModels = {
     allowsUse: () => true,
     decide: async (_caller, state) => {
@@ -73,9 +72,8 @@ function harness(mode: CrewApproval["mode"], answer?: Partial<DecisionAnswer>) {
     trusted: async () => ["github.com/acme/reports"],
     models,
     record: (_task, record, text) => records.push({ record, text }),
-    wake: (_task, count, record) => wakes.push({ count, key: record.key }),
   };
-  return { gate: new ActionGate(options), grants, records, asked, wakes };
+  return { gate: new ActionGate(options), grants, records, asked };
 }
 
 describe("Ask first", () => {
@@ -168,31 +166,4 @@ describe("Automatic review", () => {
 it("stops a call from a task the home no longer knows", async () => {
   const { gate } = harness("full");
   expect(await gate.decide("gone", "local", PUSH)).toMatchObject({ run: false });
-});
-
-describe("Repeated stops", () => {
-  // INF-10838's brief: "Repeated blocks wake the first mate".
-  it("wakes the first mate once on the third stop in a row, and again only after a call ran", async () => {
-    expect(ACTIONS_STOPPED_WAKE_AT).toBe(3);
-    const { gate, grants, wakes } = harness("ask");
-    for (let i = 0; i < 4; i += 1) await gate.decide(TASK.id, "local", PUSH);
-    expect(wakes).toEqual([{ count: 3, key: PUSH_KEY }]);
-
-    grants.set(PUSH_KEY, "card-push");
-    expect(await gate.decide(TASK.id, "local", PUSH)).toMatchObject({ run: true });
-    for (let i = 0; i < 2; i += 1) await gate.decide(TASK.id, "local", PUSH);
-    expect(wakes).toHaveLength(1);
-    await gate.decide(TASK.id, "local", PUSH);
-    expect(wakes).toHaveLength(2);
-  });
-
-  it("does not count a read between stops as a call that ran", async () => {
-    const { gate, wakes } = harness("ask");
-    const read = gateAction("claude", "Read", { file_path: "/etc/hosts" }, "read");
-    for (let i = 0; i < 3; i += 1) {
-      await gate.decide(TASK.id, "local", PUSH);
-      await gate.decide(TASK.id, "local", read);
-    }
-    expect(wakes).toHaveLength(1);
-  });
 });

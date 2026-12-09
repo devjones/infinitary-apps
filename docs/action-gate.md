@@ -11,8 +11,9 @@ One function decides every call from typed facts (`gateOrder`, `src/core/policy/
 1. A read, an edit inside the working copy or one of the app's own tools runs.
    Each runtime types its own calls (`claudePass`, `piPass`, `acpPass`, `src/core/policy/actionKinds.ts`); an edit is inside only when every path it names resolves, links followed, inside the working copy and outside its `.git` folder.
    A shell command is one of the app's tools only when it is a single bare `infinitary-task-axi` command with no shell operator.
-2. An administrator's typed rule refuses the call, whatever the mode or a yes.
-   The slot is `ActionGateOptions.adminRefusal`; no rule fills it yet.
+2. An administrator's typed rule refuses the call, whatever a yes says.
+   The order holds this step (`OrderFacts.adminRefusal`) and its bounded check reads it, but no rule fills it yet, and the home's gate passes none.
+   A runtime runs a Full access call before it asks the home (`gateCall`), so the administrator rules, when they arrive, are read on each computer ahead of that shortcut.
 3. The mode decides:
    - Full access runs the call.
    - Automatic review asks the reviewer ("The reviewer", below).
@@ -107,6 +108,6 @@ A pass, Full access and a call the model's own reviewer decides add no line.
 
 ## Repeated stops
 
-When the gate stops a task's calls three times in a row (`ACTIONS_STOPPED_WAKE_AT`), with no call of that task running on the gate between, the first mate hears an `actions-stopped` wake naming the task, the mode and the newest call.
-It reads the timeline, steers a crewmate that keeps trying another way and sees that one consent card asks for a call only the captain can allow.
-It hears again only after one of the task's calls ran.
+A stopped call reaches the first mate through the existing repetition wake (`possible-repetition`, `src/core/storage/taskRepetitionStore.ts`), with no counter of the gate's own.
+A stopped call's tool result is a failed result that names its action key, so the same call stopped three times is three identical failed completions of one operation, which wakes the first mate as any failing repeat does.
+The wake reads Claude's and Pi's saved conversations (`sessionCompletionStore.ts`); an Antigravity crewmate's calls, stopped or not, are not read there, so its repeated stops wake no one.

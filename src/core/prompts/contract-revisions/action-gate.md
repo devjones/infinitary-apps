@@ -10,7 +10,7 @@ What changed for the first mate:
 - A crewmate's turn no longer stops because Crew actions is Ask first: the `permission_mode:ask_first` refusal and its feed words are gone.
 - `emit_card`'s `allows` takes `gate`, the action key a stopped call's refusal gave: the captain's yes on that card lets that exact call run once. Its home is the `allows` parameter.
 
-- A new wake, `actions-stopped`, tells the first mate when the gate stopped a crewmate's calls three times in a row, once until one of its calls runs: it reads the task's Action gate lines, steers the crewmate off a workaround, and sees that one consent card asks for a call only the captain can allow. Its home is `src/core/orchestrator/noticeWakes.ts`.
+- A crewmate's repeated stopped call reaches the first mate through the existing `possible-repetition` wake, with no new wake or counter: a stopped call's result is a failed completion that names its key.
 
 Homes: the catalog line in `src/shared/crewActionsActions.ts` and the `allows` parameter in `src/core/pi/cardTool.ts`.
 The fixed context grows by about 30 tokens (characters / 4): the `gate` sentence, less the shorter catalog line.
@@ -22,4 +22,3 @@ Served sentences altered:
 
 - [altered] the `crew-actions` catalog line, its `"auto"` and `"ask"` parentheses, as above.
 - [altered] `crewApprovalNote`, both modes, as above.
-- [added] the `actions-stopped` wake's words, as above.

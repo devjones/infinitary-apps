@@ -24,11 +24,6 @@ export type ActionGateOptions = {
   task: (taskId: string) => TaskRecord | undefined;
   /** The crew's mode and review rules on a computer, by its machine id. */
   approval: (machineId: string) => CrewApproval;
-  /**
-   * An administrator's typed rule refusing this call, in its own words
-   * (docs/action-gate.md, "Administrator rules"); none is set today.
-   */
-  adminRefusal?: (task: TaskRecord, action: GateAction) => string | undefined;
   /** The card of the captain's unused yes naming this call's key. */
   grant: (taskId: string, key: string) => string | undefined;
   /** Use that yes up; false when it went meanwhile. */
@@ -39,16 +34,7 @@ export type ActionGateOptions = {
   trusted: (task: TaskRecord) => Promise<readonly string[]>;
   models: ActionReviewModels;
   record: (taskId: string, record: GateRecord, text: string) => void;
-  /** Wakes the first mate once a crewmate's calls were stopped `ACTIONS_STOPPED_WAKE_AT` times in a row. */
-  wake?: (task: TaskRecord, count: number, record: GateRecord) => void;
 };
-
-/**
- * Stops in a row, with no call of the task's run between, before the first
- * mate hears of them: one stop is the crewmate's to answer, a third in a
- * row says it is stuck or trying ways around.
- */
-export const ACTIONS_STOPPED_WAKE_AT = 3;
 
 /** One transcript line as the reviewer reads it. */
 function lineText(line: CrewLine): string | undefined {
@@ -105,9 +91,6 @@ export function verdictLine(record: GateRecord): string {
 }
 
 export class ActionGate {
-  /** Each task's stops in a row since one of its calls last ran here. */
-  private readonly stops = new Map<string, number>();
-
   constructor(private readonly options: ActionGateOptions) {}
 
   /** Decide one call of the task's crewmate, running on `machineId`. */
@@ -122,13 +105,11 @@ export class ActionGate {
     // A call from a task this home no longer knows runs nowhere.
     if (!task) return verdictOf({ run: false, step: "ask", usesGrant: false }, key);
     const approval = this.options.approval(machineId);
-    const adminRefusal = this.options.adminRefusal?.(task, action);
     const card = this.options.grant(taskId, key);
     let answer: ReviewAnswer | undefined;
     let outcome = await gateOrder(
       {
         ...(action.pass ? { pass: action.pass } : {}),
-        ...(adminRefusal !== undefined ? { adminRefusal } : {}),
         mode: approval.mode,
         held: action.held === true,
         runtimeReviews: action.runtimeReviews === true,
@@ -146,7 +127,7 @@ export class ActionGate {
         ...(outcome.review ? { review: outcome.review } : {}),
         usesGrant: false,
       };
-    const verdict = verdictOf(outcome, key, adminRefusal);
+    const verdict = verdictOf(outcome, key);
     if (recordsStep(outcome.step)) {
       const record: GateRecord = {
         runtime: action.runtime,
@@ -160,19 +141,8 @@ export class ActionGate {
         ...(answer?.version ? { version: answer.version } : {}),
       };
       this.options.record(taskId, record, verdictLine(record));
-      this.countStop(task, record);
     }
     return verdict;
-  }
-
-  private countStop(task: TaskRecord, record: GateRecord): void {
-    if (record.run) {
-      this.stops.delete(task.id);
-      return;
-    }
-    const count = (this.stops.get(task.id) ?? 0) + 1;
-    this.stops.set(task.id, count);
-    if (count === ACTIONS_STOPPED_WAKE_AT) this.options.wake?.(task, count, record);
   }
 
   private async review(
