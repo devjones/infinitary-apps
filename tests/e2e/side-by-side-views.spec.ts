@@ -151,6 +151,18 @@ test("a wider window stands all three columns, a maximized card covers them, and
     await expect(column(page, "conversation")).toBeVisible();
     await expect.poll(() => litViews(page)).toEqual(["list", "stack", "conversation"]);
 
+    // From three columns with the card last focused and no conversation
+    // opened, it stays beside the card, and the change of width moves no focus.
+    await pressWindowKey(app, "U", ["meta", "shift"]);
+    await pressWindowKey(app, "U", ["meta", "shift"]);
+    await expect.poll(() => focusedColumn(page)).toBe("stack");
+    await resizeWindow(app, page, { width: 1920, height: 1200 });
+    await expect(column(page, "list")).toHaveCount(0);
+    await expect(column(page, "conversation")).toBeVisible();
+    expect(await focusedColumn(page)).toBe("stack");
+    await resizeWindow(app, page, { width: 2600, height: 1200 });
+    await expect(column(page, "list")).toBeVisible();
+
     // The conversation always stands in three columns: Esc there goes back to the card.
     await pressWindowKey(app, "Right", ["meta", "alt"]);
     await expect.poll(() => focusedColumn(page)).toBe("conversation");
@@ -203,6 +215,7 @@ test("a wider window stands all three columns, a maximized card covers them, and
     await resizeWindow(app, page, { width: 1920, height: 1200 });
     await expect(column(page, "list")).toHaveCount(0);
     await expect(column(page, "conversation")).toBeVisible();
+    expect(await focusedColumn(page)).toBe("stack");
     await resizeWindow(app, page, { width: 2600, height: 1200 });
 
     // Turned off in Appearance, the same window shows one view.

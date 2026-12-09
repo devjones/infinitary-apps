@@ -23,9 +23,11 @@ function standColumns(band: ColumnBand): void {
   useShellStore.setState({ viewBand: band });
   if (band < was) {
     const keep = keepsConversation(band, lastColumn());
-    const { conversation: open, openConversation, closeConversation } = useShellStore.getState();
+    const { conversation: open, closeConversation } = useShellStore.getState();
     if (!keep) closeConversation();
-    else if (!open) openConversation();
+    // Set directly, not through `openConversation`, whose focus request
+    // would take the keyboard: a change of width moves no focus.
+    else if (!open) useShellStore.setState({ conversation: {} });
     else if (open.opened !== undefined)
       useShellStore.setState({ conversation: { ...open, opened: undefined } });
   }
