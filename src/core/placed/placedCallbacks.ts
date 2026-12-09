@@ -141,6 +141,23 @@ async function answerInWords(
       const { model } = request as InvokeRequest<"inf:work:speed">[0];
       return (await callbacks?.requestedSpeed?.(model)) ?? "standard";
     }
+    // The list as it stands; a session served no search here hears every row off.
+    case "inf:work:web-search-choice":
+      return (
+        callbacks?.webSearchChoice?.() ?? {
+          choice: { codex: false, claude: false, exa: false },
+          models: {},
+        }
+      );
+    case "inf:work:web-search-usage": {
+      const { accountId, model, usage } = request as InvokeRequest<"inf:work:web-search-usage">[0];
+      callbacks?.onWebSearchUsage?.({
+        ...(accountId ? { accountId } : {}),
+        ...(model ? { model } : {}),
+        usage,
+      });
+      return { ok: true };
+    }
     case "inf:work:check-change": {
       if (!reach.takesCheckDeclarations(placed.deviceId))
         return {

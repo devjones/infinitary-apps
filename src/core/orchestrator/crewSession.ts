@@ -1,7 +1,8 @@
 import { createHash } from "node:crypto";
 import { isAbsolute } from "node:path";
 import { HERE } from "@shared/deviceNames";
-import { crewSearchFor } from "@shared/providers";
+import { type CrewSearch, crewSearchFor } from "@shared/providers";
+import { ROUTED_SEARCH } from "@shared/webSearch";
 import { appCommandsNote, appToolWordsFor, splitAppCommands } from "../axi/appToolSwitch";
 import { appTool, withAppToolWords } from "../axi/appToolWords";
 import { type AppPaths, crewmateSessionsDir } from "../paths";
@@ -111,6 +112,13 @@ export type CrewmateSpec = CrewmateToolDelegate & {
    */
   noAppSearch?: true;
   browserEligible?: true;
+  /**
+   * What its words name for web search, from the Web search list as the
+   * session opens (`servedWebSearch`, docs/web-search.md): the routed
+   * `web_search`, its own provider's search, or null for none. Absent keeps
+   * the provider's own search as the catalog names it.
+   */
+  search?: CrewSearch | null;
   /** What its shell carries: its task's commands (docs/axi-commands.md). */
   shell?: TaskShell;
   /**
@@ -318,7 +326,13 @@ function servedCrewmateSpec(
   const resume = crewmateResume(spec.resumeToken, binding.backend);
   // Every tool it binds, wrapped as it is answered, before the prompt names
   // the commands it holds; the words mode names them in each description.
-  const bound = bindTools(crewmateToolsFor(), spec);
+  // The routed `web_search` is bound only where its words name it, so the
+  // tool and the words a session is served always agree (docs/web-search.md).
+  const { onWebSearch: _routed, ...unrouted } = spec;
+  const bound = bindTools(
+    crewmateToolsFor(),
+    spec.search?.tool === ROUTED_SEARCH.tool ? spec : unrouted,
+  );
   const served = spec.openReads ? spec.openReads.serve(bound) : bound;
   // An answer too long to read whole goes to a file beside the crewmate's
   // shell; a computer that runs work saves its own (`SessionHost`).
@@ -373,9 +387,11 @@ function servedCrewmateSpec(
       spec.workBranch,
       spec.fenced
         ? undefined
-        : spec.noAppSearch && binding.backend === "pi"
-          ? null
-          : crewSearchFor(spec.model?.provider, binding.backend),
+        : spec.search !== undefined
+          ? spec.search
+          : spec.noAppSearch && binding.backend === "pi"
+            ? null
+            : crewSearchFor(spec.model?.provider, binding.backend),
       spec.ownBranch,
     ) +
     (commandsNote ? `\n\n${commandsNote}` : "") +
@@ -404,6 +420,7 @@ function servedCrewmateSpec(
     instructions: { base: instructions },
     builtins: "coding",
     ...(spec.fenced ? { fenced: true as const } : {}),
+    ...(spec.providerSearch !== undefined ? { providerSearch: spec.providerSearch } : {}),
     tools,
     ...(split ? { appCommands: split.commands } : {}),
     ...(spec.shell ? { shell: spec.shell } : {}),

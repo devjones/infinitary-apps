@@ -1,3 +1,4 @@
 {
-  "activityPanelLinesLabel": "Lignes d’activité"
+  "activityPanelLinesLabel": "Lignes d’activité",
+  "activitySearchedWebWith": "A cherché sur le web avec {source} : « {query} »"
 }

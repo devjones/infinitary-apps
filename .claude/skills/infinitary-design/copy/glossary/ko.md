@@ -211,6 +211,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | version | 버전 | Replaces SHA and hash |
 | waiting on others (sub-line under Working) | 다른 사람을 기다림 | |
 | Waiting on you (board lane) | 선장님을 기다림 | |
+| web search (Settings > Intelligence list) | 웹 검색 | Exa Free keeps its own name. |
 | where the project lives | 프로젝트가 있는 곳 | "the project's host" is 프로젝트 호스트 |
 | working copy | 작업 사본 | |
 | workspace (the personal workspace) | 작업 공간 | The personal workspace is 개인 작업 공간 |

@@ -62,6 +62,9 @@ export const LEDGER: Ledger = {
       merges("restart-rules", 22),
       stands("older", "a crewmate is told of the app's own search tool only where its computer's contract has the change that adds it", 1),
     ],
+    "src/core/orchestrator/crewWebSearch.ts": [
+      stands("older", "the routed web search and the provider search switch reach a computer only where its contract has the change that adds them, and a function asked before each search cannot cross the link", 1),
+    ],
     "src/core/orchestrator/crewSteer.ts": [merges("restart-rules", 2), stands("owns", "a file kept for a message is copied to the computer that runs the task", 2)],
     "src/core/orchestrator/crewSupervisor.ts": [merges("restart-rules", 2)],
     "src/core/orchestrator/crewToolHooks.ts": [

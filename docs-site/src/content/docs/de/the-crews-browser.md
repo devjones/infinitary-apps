@@ -5,7 +5,7 @@ source:
   "#a-tasks-own-browser":
     "a69dcb7242a9f48c"
   "#how-it-finds-pages":
-    "addf997bdd0eca27"
+    "07592330cd06580f"
   "#watch-it-work":
     "5c437ad4a0b07294"
   "#take-control":
@@ -66,11 +66,12 @@ Ein Computer führt höchstens vier Aufgabenbrowser gleichzeitig aus.
 
 ## Wie es Seiten findet {#how-it-finds-pages}
 
-Ein Crewmitglied mit Suchwerkzeug findet Seiten im Web damit, nicht mit seinem Browser, sodass seine Suchen nie ein Browserfenster öffnen und keine Prüfung einer Suchmaschine, ob ein Mensch da ist, es aufhält.
-Crewmitglieder auf Claude und Antigravity suchen mit ihrem eigenen Suchwerkzeug, Crewmitglieder auf Codex mit der eigenen Websuche von Codex, die auf denselben Codex-Plan zählt wie ihre Arbeit.
+Ein Crewmitglied findet Seiten im Web mit einem Suchwerkzeug, nicht mit seinem Browser, sodass seine Suchen nie ein Browserfenster öffnen und keine Prüfung einer Suchmaschine, ob ein Mensch da ist, es aufhält.
+Es sucht mit den Quellen, die du unter **Websuche** in Einstellungen → **Intelligenz** erlaubst: mit der Suche seines eigenen Tarifs, wenn diese Quelle erlaubt ist, sonst mit der ersten erlaubten Quelle der Liste ([Websuche](/de/subscriptions-and-quota/#web-search)).
+Crewmitglieder auf Antigravity suchen mit ihrem eigenen Suchwerkzeug.
 Sie öffnen den Browser nur, um eine Seite zu benutzen, etwa um sich anzumelden, zu klicken oder ein Formular auszufüllen.
-Andere Crewmitglieder haben noch kein Suchwerkzeug: Sie suchen weiter im Browser und versuchen eine andere Suchmaschine, wenn eine fragt, ob sie ein Mensch sind.
-Antwortet keine Suchmaschine, öffnen sie Adressen, die sie schon kennen, und sagen in ihrem Bericht, was sie nicht finden konnten.
+Ist jede Quelle ausgeschaltet, hat ein Crewmitglied kein Suchwerkzeug: Es sucht weiter im Browser und versucht eine andere Suchmaschine, wenn eine fragt, ob es ein Mensch ist.
+Antwortet keine Suchmaschine, öffnet es Adressen, die es schon kennt, und sagt in seinem Bericht, was es nicht finden konnte.
 Ein Crewmitglied liest eine gefundene Seite, wo es geht, ohne seinen Browser.
 Fragt eine Seite, die die Aufgabe braucht, ob es ein Mensch ist, fragt das Crewmitglied dich ([weiter unten](#when-a-page-needs-you)).
 

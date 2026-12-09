@@ -203,6 +203,7 @@ The plural forms are "one", "many" and "other"; "many" repeats the "other" wordi
 | Use this client for an AI-powered agent (Google Cloud's checkbox) | “Use this client for an AI-powered agent” | Google's console shows its own translation, which the app cannot check, so the label stays English in quotes. |
 | user (another user account on this computer) | usuário | "as {user}" is "como {user}", as in "Rodando como outro usuário". |
 | waiting on others (sub-line under Working) | aguardando outras pessoas | |
+| web search (Settings > Intelligence list) | pesquisa na web | Exa Free keeps its own name. |
 | where the project lives | onde o projeto fica | "o host do projeto" where the English says the project's host. |
 | window wash | véu da janela | The theme color laid over the blurred background. |
 | working copy | cópia de trabalho | |

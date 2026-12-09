@@ -413,6 +413,7 @@
     <string name="accountsSavedResetUsedChecking">Used a saved reset on %1$s. Infinitary is checking its allowance again.</string>
     <string name="accountsUseSavedResetsSignInFirst">Codex is not signed in to %1$s yet, so Use saved resets on their own stays off. Turn it on from the account\'s row in Settings to sign Codex in.</string>
     <string name="activityPanelLinesLabel">Activity lines</string>
+    <string name="activitySearchedWebWith">Searched the web with %2$s for \"%1$s\"</string>
     <string name="attachCancelled">Cancelled %1$s</string>
     <string name="automationEventsSkipped">Events skipped</string>
     <string name="automationKeptOffer">Automation now answers “%2$s” with “%1$s”, with no card - %3$s</string>
@@ -6732,6 +6733,17 @@
     <string name="settingsVersionRunning">%1$s.</string>
     <string name="settingsVersionShowMore">Show more</string>
     <string name="settingsVersionTitle">Version</string>
+    <string name="settingsWebSearchAllow">Allow %1$s for web search</string>
+    <string name="settingsWebSearchClaudeUses">Your Claude plan, counts on its allowance</string>
+    <string name="settingsWebSearchClaudeWhere">Queries go to Anthropic</string>
+    <string name="settingsWebSearchCodexUses">Your Codex plan, counts on its allowance</string>
+    <string name="settingsWebSearchCodexWhere">Queries go to OpenAI</string>
+    <string name="settingsWebSearchExaName">Exa Free</string>
+    <string name="settingsWebSearchExaUses">Free public search, no account</string>
+    <string name="settingsWebSearchExaWhere">Exa may keep queries</string>
+    <string name="settingsWebSearchHeading">Web search</string>
+    <string name="settingsWebSearchIntro">Crewmates search with these instead of opening a browser. Each uses its own plan\'s search when allowed, otherwise the first allowed source below.</string>
+    <string name="settingsWebSearchSaveFailed">The Web search list could not be saved. Try again.</string>
     <string name="settingsWebsiteSignInsAutomaticFailed">%1$s could not change that permission right now.</string>
     <string name="settingsWebsiteSignInsEmpty">None yet. A site is added when you sign in to it in a task\'s browser and return control.</string>
     <string name="settingsWebsiteSignInsHeading">Website sign-ins</string>

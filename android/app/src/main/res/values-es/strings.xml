@@ -421,6 +421,7 @@
     <string name="accountsSavedResetUsedChecking">Se usó un restablecimiento guardado de %1$s. Infinitary vuelve a consultar su asignación.</string>
     <string name="accountsUseSavedResetsSignInFirst">Codex todavía no inició sesión en %1$s, así que «Usar restablecimientos guardados por sí solo» sigue desactivado. Actívalo en la fila de la cuenta en Ajustes para iniciar sesión en Codex.</string>
     <string name="activityPanelLinesLabel">Líneas de actividad</string>
+    <string name="activitySearchedWebWith">Buscó en la web con %2$s: \"%1$s\"</string>
     <string name="attachCancelled">Se canceló %1$s</string>
     <string name="automationEventsSkipped">Eventos omitidos</string>
     <string name="automationKeptOffer">La automatización ahora responde a «%2$s» con «%1$s», sin tarjeta - %3$s</string>
@@ -6942,6 +6943,17 @@
     <string name="settingsVersionRunning">%1$s.</string>
     <string name="settingsVersionShowMore">Mostrar más</string>
     <string name="settingsVersionTitle">Versión</string>
+    <string name="settingsWebSearchAllow">Permitir %1$s para la búsqueda web</string>
+    <string name="settingsWebSearchClaudeUses">Tu plan de Claude, cuenta para su asignación</string>
+    <string name="settingsWebSearchClaudeWhere">Las búsquedas van a Anthropic</string>
+    <string name="settingsWebSearchCodexUses">Tu plan de Codex, cuenta para su asignación</string>
+    <string name="settingsWebSearchCodexWhere">Las búsquedas van a OpenAI</string>
+    <string name="settingsWebSearchExaName">Exa Free</string>
+    <string name="settingsWebSearchExaUses">Búsqueda pública gratuita, sin cuenta</string>
+    <string name="settingsWebSearchExaWhere">Exa puede guardar las búsquedas</string>
+    <string name="settingsWebSearchHeading">Búsqueda web</string>
+    <string name="settingsWebSearchIntro">Los tripulantes buscan con estas fuentes en lugar de abrir un navegador. Cada uno usa la búsqueda de su propio plan cuando está permitida y, si no, la primera fuente permitida de abajo.</string>
+    <string name="settingsWebSearchSaveFailed">No se pudo guardar la lista de búsqueda web. Inténtalo de nuevo.</string>
     <string name="settingsWebsiteSignInsAutomaticFailed">%1$s no pudo cambiar ese permiso en este momento.</string>
     <string name="settingsWebsiteSignInsEmpty">Todavía no hay ninguno. Un sitio se agrega cuando inicias sesión en él en el navegador de una tarea y devuelves el control.</string>
     <string name="settingsWebsiteSignInsHeading">Inicios de sesión en sitios web</string>

@@ -79,6 +79,7 @@ import {
 import { DEFAULT_SHARING, type Sharing, sharingSchema } from "@shared/sharing";
 import { DEFAULT_SUMMARY_POINT, type SummaryPoint, summaryPointSchema } from "@shared/summaryPoint";
 import { tagCheckReachSchema } from "@shared/tagCheck";
+import { type WebSearchChoice, type WebSearchRow, webSearchChoiceSchema } from "@shared/webSearch";
 import { usageWrappedSavedSchema } from "@shared/wrappedPicture";
 import { z } from "zod";
 import { runbookStateSchema } from "../../shared/runbooks";
@@ -788,6 +789,22 @@ export class SettingsStore {
 
   setSummaryPoint(point: SummaryPoint): void {
     this.set("summary-point", summaryPointSchema.parse(point));
+  }
+
+  /**
+   * The Web search list's switches (Settings → Intelligence; docs/web-search.md),
+   * the one writer of the choice: a row never switched is absent, which reads
+   * as allowed. A saved value this build cannot read reads as none switched.
+   */
+  getWebSearch(): WebSearchChoice {
+    const parsed = webSearchChoiceSchema.safeParse(this.get("web-search"));
+    return parsed.success ? parsed.data : {};
+  }
+
+  setWebSearchRow(row: WebSearchRow, allowed: boolean): WebSearchChoice {
+    const next = webSearchChoiceSchema.parse({ ...this.getWebSearch(), [row]: allowed });
+    this.set("web-search", next);
+    return next;
   }
 
   /**

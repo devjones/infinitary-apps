@@ -7,6 +7,7 @@ import { crewSpeedSchema } from "@shared/crewSpeed";
 import { HOME } from "@shared/deviceNames";
 import * as m from "@shared/i18n/messages.generated";
 import { invokeContract, type WorkInvokeChannel } from "@shared/ipc";
+import { ROUTED_SEARCH } from "@shared/webSearch";
 import {
   isWorkOrderChannel,
   type PlacedEvent,
@@ -88,6 +89,7 @@ import { bindTools, OutcomeUnknownError } from "../session/tools";
 import { changeRecoveryCheck, sameNames } from "../session/workRecovery";
 import { HANDOVER_IN_DIR_NAME } from "../tasks/handoverFiles";
 import { withCommitName } from "../workspace/commitName";
+import { conversationWebSearch } from "./besideWebSearch";
 import { heldAccountLeavesOut, LEFT_OUT_HERE } from "./ownAccounts";
 import { keepOrdered } from "./personalCopy";
 import type { PlacedTaskState } from "./placedTasks";
@@ -800,17 +802,34 @@ export class SessionHost {
       const commands =
         spec.appCommands === true && this.options.commands?.grantAppTools !== undefined;
       const words = appToolWordsFor(commands);
+      const search = conversationWebSearch({
+        here: this.options.webSearch,
+        sessions: this.options.factories,
+        bind: (asked, model) => this.options.bind(asked, model),
+        ask: (channel, args) => this.call(held, channel, { callId: randomUUID(), ...args }),
+        log: (line) => this.log(line),
+        taskId: held.task,
+        binding,
+        model: spec.model,
+        project: spec.binding.project,
+        providerSearch: spec.providerSearch,
+      });
       // An answer too long to read whole is saved here, beside its shell.
       const bound = serveAnswerFiles(
         held.openReads.serve(
           bindTools(
             (
               this.options.tools ??
-              crewmateToolsFor(words).filter((tool) => FORWARDED_TOOLS.has(tool.name))
+              crewmateToolsFor(words).filter(
+                (tool) =>
+                  FORWARDED_TOOLS.has(tool.name) ||
+                  (search.onWebSearch !== undefined && tool.name === ROUTED_SEARCH.tool),
+              )
             ).filter((tool) => spec.tools.includes(tool.name)),
             {
               ...toolCallbacks(this.asks(held), folders, this.options),
               ...(granted?.browser ? { browser: granted.browser } : {}),
+              ...(search.onWebSearch ? { onWebSearch: search.onWebSearch } : {}),
             },
           ),
         ),
@@ -867,6 +886,7 @@ export class SessionHost {
         ...(personal ? { personalRoot: personal.root } : {}),
         builtins: "coding",
         tools,
+        ...(search.providerSearch !== undefined ? { providerSearch: search.providerSearch } : {}),
         ...(commitName
           ? { shell: withCommitName(baseShell, commitName) }
           : baseShell

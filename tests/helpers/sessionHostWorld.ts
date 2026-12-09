@@ -324,6 +324,8 @@ export async function placed(
     accounts?: SessionHostOptions["accounts"];
     /** Its task channel, which grants a conversation's shell its commands. */
     commands?: SessionHostOptions["commands"];
+    /** The routed `web_search` it runs beside a crewmate (`besideWebSearch`). */
+    webSearch?: SessionHostOptions["webSearch"];
   } = {},
 ) {
   const home = standInHome();
@@ -392,6 +394,7 @@ export async function placed(
           ...(options.commitName ? { commitName: options.commitName } : {}),
           ...(options.accounts ? { accounts: options.accounts } : {}),
           ...(options.commands ? { commands: options.commands } : {}),
+          ...(options.webSearch ? { webSearch: options.webSearch } : {}),
           ask,
           factories: {
             pi: options.toolSignal

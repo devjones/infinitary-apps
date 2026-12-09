@@ -413,6 +413,7 @@
     <string name="accountsSavedResetUsedChecking">Einen gespeicherten Reset von %1$s eingelöst. Infinitary prüft sein Kontingent erneut.</string>
     <string name="accountsUseSavedResetsSignInFirst">Codex ist noch nicht bei %1$s angemeldet, daher bleibt „Gespeicherte Resets selbst einlösen“ aus. Schalte es in den Einstellungen bei der Zeile des Kontos ein, um Codex anzumelden.</string>
     <string name="activityPanelLinesLabel">Aktivitätszeilen</string>
+    <string name="activitySearchedWebWith">Mit %2$s im Web nach „%1$s“ gesucht</string>
     <string name="attachCancelled">%1$s abgebrochen</string>
     <string name="automationEventsSkipped">Übersprungene Ereignisse</string>
     <string name="automationKeptOffer">Automatisierung beantwortet „%2$s“ jetzt mit „%1$s“, ohne Karte - %3$s</string>
@@ -6732,6 +6733,17 @@
     <string name="settingsVersionRunning">%1$s.</string>
     <string name="settingsVersionShowMore">Mehr anzeigen</string>
     <string name="settingsVersionTitle">Version</string>
+    <string name="settingsWebSearchAllow">%1$s für die Websuche erlauben</string>
+    <string name="settingsWebSearchClaudeUses">Dein Claude-Tarif, zählt auf sein Kontingent</string>
+    <string name="settingsWebSearchClaudeWhere">Suchanfragen gehen an Anthropic</string>
+    <string name="settingsWebSearchCodexUses">Dein Codex-Tarif, zählt auf sein Kontingent</string>
+    <string name="settingsWebSearchCodexWhere">Suchanfragen gehen an OpenAI</string>
+    <string name="settingsWebSearchExaName">Exa Free</string>
+    <string name="settingsWebSearchExaUses">Kostenlose öffentliche Suche, kein Konto</string>
+    <string name="settingsWebSearchExaWhere">Exa kann Suchanfragen speichern</string>
+    <string name="settingsWebSearchHeading">Websuche</string>
+    <string name="settingsWebSearchIntro">Crewmitglieder suchen hiermit, statt einen Browser zu öffnen. Jedes nutzt die Suche seines eigenen Tarifs, wenn sie erlaubt ist, sonst die erste erlaubte Quelle unten.</string>
+    <string name="settingsWebSearchSaveFailed">Die Liste für die Websuche konnte nicht gespeichert werden. Versuch es noch einmal.</string>
     <string name="settingsWebsiteSignInsAutomaticFailed">%1$s konnte diese Berechtigung gerade nicht ändern.</string>
     <string name="settingsWebsiteSignInsEmpty">Noch keine. Eine Website kommt hinzu, wenn du dich im Browser einer Aufgabe bei ihr anmeldest und die Kontrolle zurückgibst.</string>
     <string name="settingsWebsiteSignInsHeading">Website-Anmeldungen</string>

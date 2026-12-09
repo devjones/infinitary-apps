@@ -792,6 +792,8 @@ describe("ipc contract", () => {
       "inf:settings:usage-connection:get",
       "inf:settings:usage-connection:remove",
       "inf:settings:usage-connection:save",
+      "inf:settings:web-search:get",
+      "inf:settings:web-search:set",
       "inf:shell:preferences",
       "inf:sql:query",
       "inf:standby:keep-home",
@@ -895,6 +897,8 @@ describe("ipc contract", () => {
       "inf:work:tasks",
       "inf:work:typeface",
       "inf:work:use-integration",
+      "inf:work:web-search-choice",
+      "inf:work:web-search-usage",
     ]);
     for (const channel of WORK_INVOKE_CHANNELS)
       expect(VIEW_INVOKE_CHANNELS as readonly string[]).not.toContain(channel);

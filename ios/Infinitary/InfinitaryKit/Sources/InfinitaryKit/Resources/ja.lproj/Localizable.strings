@@ -379,6 +379,7 @@
 "accountsSavedResetUsedChecking" = "%1$@ の保存済みのリセットを使いました。Infinitary が利用枠を読み取り直しています。";
 "accountsUseSavedResetsSignInFirst" = "Codex はまだ %1$@ にサインインしていないため、「保存済みのリセットを自動で使う」はオフのままです。設定でこのアカウントの行からオンにすると、Codex がサインインします。";
 "activityPanelLinesLabel" = "アクティビティの行";
+"activitySearchedWebWith" = "%2$@ でウェブを検索：「%1$@」";
 "attachCancelled" = "%1$@ を取り消しました";
 "automationEventsSkipped" = "スキップしたイベント";
 "automationKeptOffer" = "自動化はこれから、「%2$@」にカードなしで「%1$@」と答えます - %3$@";
@@ -5890,6 +5891,17 @@
 "settingsVersionRunning" = "%1$@。";
 "settingsVersionShowMore" = "さらに表示";
 "settingsVersionTitle" = "バージョン";
+"settingsWebSearchAllow" = "%1$@ をウェブ検索に許可";
+"settingsWebSearchClaudeUses" = "Claude のプラン、その利用枠に数えます";
+"settingsWebSearchClaudeWhere" = "検索語は Anthropic に送られます";
+"settingsWebSearchCodexUses" = "Codex のプラン、その利用枠に数えます";
+"settingsWebSearchCodexWhere" = "検索語は OpenAI に送られます";
+"settingsWebSearchExaName" = "Exa Free";
+"settingsWebSearchExaUses" = "無料の公開検索、アカウント不要";
+"settingsWebSearchExaWhere" = "Exa が検索語を保存する場合があります";
+"settingsWebSearchHeading" = "ウェブ検索";
+"settingsWebSearchIntro" = "乗組員はブラウザを開く代わりにこれらで検索します。許可されていれば各自のプランの検索を使い、そうでなければ下の最初の許可されたソースを使います。";
+"settingsWebSearchSaveFailed" = "ウェブ検索のリストを保存できませんでした。もう一度お試しください。";
 "settingsWebsiteSignInsAutomaticFailed" = "%1$@ は現在その権限を変更できませんでした。";
 "settingsWebsiteSignInsEmpty" = "まだありません。タスクのブラウザでサイトにサインインして操作を戻すと追加されます。";
 "settingsWebsiteSignInsHeading" = "Web サイトのサインイン";

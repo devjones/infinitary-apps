@@ -386,6 +386,7 @@ accountsSavedResetUsedAutoChecking	account
 accountsSavedResetUsedChecking	account	
 accountsUseSavedResetsSignInFirst	account	
 activityPanelLinesLabel		
+activitySearchedWebWith	query,source	
 attachCancelled	name	
 automationEventsSkipped		
 automationKeptOffer	choice,offer,rule	
@@ -6099,6 +6100,17 @@ settingsVersionReleaseNotes
 settingsVersionRunning	name	
 settingsVersionShowMore		
 settingsVersionTitle		
+settingsWebSearchAllow	source	
+settingsWebSearchClaudeUses		
+settingsWebSearchClaudeWhere		
+settingsWebSearchCodexUses		
+settingsWebSearchCodexWhere		
+settingsWebSearchExaName		
+settingsWebSearchExaUses		
+settingsWebSearchExaWhere		
+settingsWebSearchHeading		
+settingsWebSearchIntro		
+settingsWebSearchSaveFailed		
 settingsWebsiteSignInsAutomaticFailed	place	
 settingsWebsiteSignInsEmpty		
 settingsWebsiteSignInsHeading		

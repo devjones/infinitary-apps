@@ -379,6 +379,7 @@
 "accountsSavedResetUsedChecking" = "Đã dùng một lượt đặt lại đã lưu trên %1$@. Infinitary đang kiểm tra lại hạn mức.";
 "accountsUseSavedResetsSignInFirst" = "Codex chưa đăng nhập vào %1$@, nên Tự động dùng lượt đặt lại đã lưu vẫn tắt. Hãy bật tùy chọn này trên dòng của tài khoản trong Cài đặt để đăng nhập Codex.";
 "activityPanelLinesLabel" = "Các dòng hoạt động";
+"activitySearchedWebWith" = "Đã tìm trên web bằng %2$@: \"%1$@\"";
 "attachCancelled" = "Đã hủy %1$@";
 "automationEventsSkipped" = "Sự kiện đã bỏ qua";
 "automationKeptOffer" = "Tự động hóa hiện trả lời “%2$@” bằng “%1$@”, không hiện thẻ - %3$@";
@@ -5890,6 +5891,17 @@
 "settingsVersionRunning" = "%1$@.";
 "settingsVersionShowMore" = "Xem thêm";
 "settingsVersionTitle" = "Phiên bản";
+"settingsWebSearchAllow" = "Cho phép %1$@ tìm kiếm trên web";
+"settingsWebSearchClaudeUses" = "Gói Claude của bạn, tính vào hạn mức của gói";
+"settingsWebSearchClaudeWhere" = "Truy vấn được gửi tới Anthropic";
+"settingsWebSearchCodexUses" = "Gói Codex của bạn, tính vào hạn mức của gói";
+"settingsWebSearchCodexWhere" = "Truy vấn được gửi tới OpenAI";
+"settingsWebSearchExaName" = "Exa Free";
+"settingsWebSearchExaUses" = "Tìm kiếm công khai miễn phí, không cần tài khoản";
+"settingsWebSearchExaWhere" = "Exa có thể lưu truy vấn";
+"settingsWebSearchHeading" = "Tìm kiếm trên web";
+"settingsWebSearchIntro" = "Thủy thủ tìm kiếm bằng các nguồn này thay vì mở trình duyệt. Mỗi thủy thủ dùng tìm kiếm của gói riêng khi được cho phép, nếu không thì dùng nguồn được cho phép đầu tiên bên dưới.";
+"settingsWebSearchSaveFailed" = "Không lưu được danh sách tìm kiếm trên web. Hãy thử lại.";
 "settingsWebsiteSignInsAutomaticFailed" = "%1$@ hiện không thể thay đổi quyền đó.";
 "settingsWebsiteSignInsEmpty" = "Chưa có trang nào. Một trang sẽ được thêm khi bạn đăng nhập vào trang đó trong trình duyệt của tác vụ rồi trả lại quyền điều khiển.";
 "settingsWebsiteSignInsHeading" = "Đăng nhập trang web";
