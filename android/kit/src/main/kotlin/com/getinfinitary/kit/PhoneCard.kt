@@ -50,6 +50,16 @@ class PhoneCard private constructor(val value: JsonObject) {
         return JsonObject(fields)
     }
 
+    /**
+     * Whether the default choice waits for answers: the body's reading counts a required question with no answer, as
+     * the iPhone's `unanswered` and the Mac's footer read it. The runtime counts an optional question as answered, so
+     * `answered` below `of` is a required one left open; before the body's first reading nothing waits.
+     */
+    fun waitsOnAnswers(reading: JsonElement?): Boolean {
+        val of = reading["of"].numeric ?: return false
+        return !isPast && (reading["answered"].numeric ?: 0.0) < of
+    }
+
     override fun equals(other: Any?): Boolean = other is PhoneCard && other.value == value
     override fun hashCode(): Int = value.hashCode()
 
