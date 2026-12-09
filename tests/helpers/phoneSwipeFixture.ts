@@ -105,7 +105,7 @@ export async function seedSwipeDecideFixture(core: Core): Promise<Record<string,
 }
 
 /**
- * INF-11143: four real cards in stack order for the deck-order steps of the `cards-swipe` journey part. The second
+ * INF-11143: five real cards in stack order for the deck-order steps of the `cards-swipe` journey part. The second
  * carries a diagram, which a tap opens full screen. Each throws right to its one main choice.
  */
 export async function seedSwipeDeckOrderFixture(core: Core): Promise<Record<string, string>> {
@@ -114,7 +114,8 @@ export async function seedSwipeDeckOrderFixture(core: Core): Promise<Record<stri
     first: "Log the tide reading",
     diagram: "Check the mooring plan",
     third: "Book the crane slot",
-    last: "Restock the safety kit",
+    fourth: "Restock the safety kit",
+    last: "Sign the visitor log",
   };
   const diagram = `<figure><svg viewBox="0 0 750 120" width="100%" role="img" aria-label="Mooring plan in three berths"><rect x="20" y="30" width="200" height="60" rx="8" fill="var(--bg-2)" stroke="var(--line-2)"/><text x="120" y="66" text-anchor="middle" fill="var(--fg-1)">Berth A</text><rect x="275" y="30" width="200" height="60" rx="8" fill="var(--bg-2)" stroke="var(--line-2)"/><text x="375" y="66" text-anchor="middle" fill="var(--fg-1)">Berth B</text><rect x="530" y="30" width="200" height="60" rx="8" fill="var(--accent-dim)" stroke="var(--accent)"/><text x="630" y="66" text-anchor="middle" fill="var(--fg-1)">Berth C</text></svg><figcaption>The three berths</figcaption></figure>`;
   const cards = core.services.supervisor;
@@ -144,9 +145,13 @@ export async function seedSwipeDeckOrderFixture(core: Core): Promise<Record<stri
     id: "book",
     label: "Book slot",
   });
-  add("order-last", titles.last, "<p>Two flares and the first aid kit are low.</p>", {
+  add("order-fourth", titles.fourth, "<p>Two flares and the first aid kit are low.</p>", {
     id: "restock",
     label: "Restock",
+  });
+  add("order-last", titles.last, "<p>The visiting yacht's crew signed in at the gate.</p>", {
+    id: "sign",
+    label: "Sign log",
   });
   seededCardIds.set(core, ids);
   cards.cards.closeOut({ kind: "firstmate" }, "turn-end");

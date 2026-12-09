@@ -190,20 +190,21 @@ extension PhoneJourney {
         let first = try XCTUnwrap(fixture["first"] as? String)
         let diagramCard = try XCTUnwrap(fixture["diagram"] as? String)
         let third = try XCTUnwrap(fixture["third"] as? String)
+        let fourth = try XCTUnwrap(fixture["fourth"] as? String)
         let last = try XCTUnwrap(fixture["last"] as? String)
         let diagramLabel = try XCTUnwrap(fixture["diagramLabel"] as? String)
         let undo = app.buttons["swipe-undo"].firstMatch
 
-        // 10. The diagram card, earlier in the stack, is still unread: throwing the third card brings up the last, the
+        // 10. The diagram card, earlier in the stack, is still unread: throwing the third card brings up the fourth, the
         //     card drawn under it, and the hold's end changes nothing.
         showCard(third)
         waitForShownBodyRevealed()
         throwCard(right: true, from: cardHeading(third))
         XCTAssertTrue(undo.waitForPresence(timeout: 10), "Throw right must enter the Undo hold: \(app.debugDescription)")
-        XCTAssertTrue(cardHeading(last).waitForPresence(timeout: 10), "The card drawn under the third card must come up")
+        XCTAssertTrue(cardHeading(fourth).waitForPresence(timeout: 10), "The card drawn under the third card must come up")
         XCTAssertFalse(cardHeading(diagramCard).exists, "An unread card elsewhere must wait for N new, not come up")
         try await Task.sleep(for: .milliseconds(4500))
-        XCTAssertTrue(cardHeading(last).exists, "The end of the hold must not change the shown card")
+        XCTAssertTrue(cardHeading(fourth).exists, "The end of the hold must not change the shown card")
         try await waitForHomeAction("order-third", expectedActionID: "book")
 
         // 11. With every card read, throwing the last card brings up the first, going round; a second throw within the
@@ -234,17 +235,21 @@ extension PhoneJourney {
         tapOnPhone(app.buttons["Done"])
         XCTAssertTrue(viewer.waitForAbsence(timeout: 10), app.debugDescription)
         XCTAssertTrue(cardHeading(diagramCard).waitForPresence(timeout: 10), "Closing the diagram must show the same card")
-        try await waitForHomeAction("order-last", expectedActionID: "restock")
+        try await waitForHomeAction("order-last", expectedActionID: "sign")
         try await waitForHomeAction("order-first", expectedActionID: "log")
         let after = try await swipeHomeState()
         XCTAssertNil(after.pastActions["order-diagram"], "The diagram card must stay unanswered")
 
-        // 13. A tapped choice flies its card off the deck and its press goes once.
+        // 13. A tapped choice flies its card off the deck, the card drawn under it (the fourth, the one card left besides
+        //     it) comes up, and its press goes once.
         let confirm = app.buttons["card-action-confirm-plan"].firstMatch
         XCTAssertTrue(confirm.waitForPresence(timeout: 10), app.debugDescription)
         tapOnPhone(confirm)
-        XCTAssertTrue(cardHeading(diagramCard).waitForAbsence(timeout: 10), "A tapped choice must take its card off the deck")
+        XCTAssertTrue(cardHeading(fourth).waitForPresence(timeout: 10), "A tapped choice must bring up the card drawn under it")
+        XCTAssertFalse(cardHeading(diagramCard).exists, "A tapped choice must take its card off the deck")
         try await waitForHomeAction("order-diagram", expectedActionID: "confirm-plan")
+        let afterTap = try await swipeHomeState()
+        XCTAssertNil(afterTap.pastActions["order-fourth"], "The card that came up must stay unanswered")
     }
 
     private struct SwipeHomeState {

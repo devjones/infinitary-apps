@@ -118,7 +118,7 @@ struct PhoneCardDeckSlot: Identifiable {
     var holdStartedAt: Date?
     var holdTask: Task<Void, Never>?
 
-    /// The card id currently hidden from the deck while waiting in the 4-second Undo hold.
+    /// The thrown choice waiting in the 4-second Undo hold, whose card the deck leaves out.
     var heldEntry: PhoneSwipeHold<PhoneSwipePreparedSend>.Entry? { hold.current }
     var menuCardID: String? { menuCardVersion?.cardID }
     /// True while a finger, a flight or the parked menu holds the deck: the depth-1 card is a real pane, and nothing
@@ -928,8 +928,8 @@ extension PhoneCards {
                 return
             }
         }
-        // A card asked for while the deck was held, a marked arrival or a pick, comes in over the card drawn underneath
-        // once that card has shown, so the landing never swaps it out.
+        // A card asked for while the deck was held, a marked arrival or a pick, flies in over the card that just came up,
+        // which stays drawn under it until it lands, so the landing never swaps it out.
         if let id = deck.pendingShow {
             deck.pendingShow = nil
             if id != card?.id && visibleStack.contains(where: { $0.id == id }) {
@@ -956,6 +956,7 @@ extension PhoneCards {
     /// Brings `id` back on top of the deck, flying in from the side it was thrown to.
     private func flyIn(_ id: String) {
         guard stack.contains(where: { $0.id == id }) else { keepDeckBodies(); return }
+        let shown = card?.id
         selected = id
         past = nil
         if reduceMotion {
@@ -963,6 +964,9 @@ extension PhoneCards {
             keepDeckBodies()
             return
         }
+        // The card shown until now stays drawn under the incoming one until it lands, as a touch draws it, so no other
+        // card shows beneath it.
+        if let shown, shown != id { deck.under = [shown] }
         let (token, landing) = beginDeckFlight()
         deck.flyingIn = true
         var still = Transaction()
