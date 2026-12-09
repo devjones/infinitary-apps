@@ -259,8 +259,10 @@ export const FRAME_BASE_STYLE = `
   /* The states take the room the reference leaves, which keeps it at the far end. */
   .inf-foot-states { flex: 1 1 auto; display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-5); min-width: 0; }
   /* A state reads on one line; one wider than the card is cut by an ellipsis, never widening the card.
-     Its padding, taken back by its margin, keeps the focus ring clear of its words. */
-  .inf-foot-state { max-width: 100%; overflow: hidden; text-overflow: ellipsis; padding: 0 3px; margin: 0 -3px; font-size: var(--text-sm); color: var(--fg-2); white-space: nowrap; border-radius: var(--radius-s); }
+     Its padding, taken back by its margin, keeps the focus ring clear of its words. The row counts
+     only the words when it decides whether the reference fits beside the states, so the cap holds
+     the words, not the padded box, which would cut a state the row kept room for (INF-10868). */
+  .inf-foot-state { box-sizing: content-box; max-width: 100%; overflow: hidden; text-overflow: ellipsis; padding: 0 3px; margin: 0 -3px; font-size: var(--text-sm); color: var(--fg-2); white-space: nowrap; border-radius: var(--radius-s); }
   /* What fails or warns reads first: it is sorted first and takes the primary text color. */
   .inf-foot-state[data-level="problem"], .inf-foot-state[data-level="warn"] { color: var(--fg-1); font-weight: 500; }
   .inf-foot-state .inf-fact-dot { margin-right: 6px; }
