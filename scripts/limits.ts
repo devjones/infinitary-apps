@@ -109,6 +109,11 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       "an answer over 1 MiB is refused and the address is named unreadable, which fails closed; a longer block list splits across drop-in files on the computer",
     ),
   },
+  "src/shared/actionGate.ts": {
+    GATE_INPUT_MAX: physical(
+      "a longer call input is cut and marked with its whole length, so the reviewer knows it read part of it",
+    ),
+  },
   "src/shared/approvalMode.ts": {
     AUTO_REVIEW_RULES_MAX: physical(
       "Claude's client takes the review rules on its command line, which Windows caps at 32,767 characters; merged rules past 64 in a list are never cut, which would loosen the review: Automatic review is not allowed instead, and the administrator trims their rules",
@@ -325,6 +330,16 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     // Holds the longest order PACKAGE_ORDER_PASSWORD_MAX allows, each character written as six bytes.
     SECRET_ORDER_MAX_BYTES: physical(
       "a longer credential order is refused before it is written, and the update says it could not update",
+    ),
+  },
+  "src/core/claude/claudeActionGate.ts": {
+    KEPT_VERDICTS_MAX: physical(
+      "the oldest call's verdict drops; if the client still asks about that call, the gate decides it again",
+    ),
+  },
+  "src/core/decisions/actionReview.ts": {
+    ACTION_REVIEW_LIMITS: physical(
+      "each fact is cut to fit one decision question, the transcript from its oldest end; the reviewer reads what is left",
     ),
   },
   "src/core/decisions/correctionSources.ts": {

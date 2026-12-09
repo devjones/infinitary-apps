@@ -69,6 +69,7 @@ export const ALREADY_ALLOWED_HEADING = "Already allowed";
 /** One yes, with its card, which a check request names to take its approval from it (INF-4446). */
 function allowanceLine(entry: ServedAllowance): string {
   const where = entry.from ? ` on ${entry.from.key} "${entry.from.title}", whose work this is` : "";
+  // i18n-exempt: served to the model, never shown.
   const gate = entry.gate
     ? ` It lets the stopped call ${entry.gate} run once${entry.gateUsed ? ", and that call already ran on it" : ""}.`
     : "";

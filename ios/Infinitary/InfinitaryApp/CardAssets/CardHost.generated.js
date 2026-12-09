@@ -62125,37 +62125,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Stopped: nothing under it went ahead`;
   }
-  function feedCrewActionsAskFirst() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `«إجراءات الطاقم» مضبوطة على «السؤال أولًا»، لذا لا يستطيع فرد الطاقم هذا تشغيل الأوامر أو تعديل الملفات حتى تُضبط «إجراءات الطاقم» على «وصول كامل» أو «مراجعة تلقائية»`;
-      case "de":
-        return `„Crew-Aktionen“ steht auf „Vorher fragen“, daher kann dieses Crewmitglied keine Befehle ausführen und keine Dateien bearbeiten, bis „Crew-Aktionen“ auf „Voller Zugriff“ oder „Automatisches Review“ steht`;
-      case "es":
-        return `«Acciones de la tripulación» está en «Preguntar antes», así que este tripulante no puede ejecutar comandos ni editar archivos hasta que «Acciones de la tripulación» esté en «Acceso total» o «Revisión automática»`;
-      case "fr":
-        return `« Actions de l’équipage » est réglé sur « Demander d’abord » : cet équipier ne peut ni exécuter de commandes ni modifier de fichiers tant que « Actions de l’équipage » n’est pas réglé sur « Accès complet » ou « Revue automatique »`;
-      case "ja":
-        return `「乗組員の操作」が「先に確認」のため、「乗組員の操作」を「フルアクセス」か「自動レビュー」にするまで、この乗組員はコマンドの実行もファイルの編集もできません`;
-      case "ko":
-        return `‘선원들의 동작’이 ‘먼저 묻기’라서, ‘선원들의 동작’을 ‘전체 권한’이나 ‘자동 검토’로 바꿀 때까지 이 선원은 명령을 실행하거나 파일을 편집할 수 없어요`;
-      case "pt-BR":
-        return `“Ações da tripulação” está em “Perguntar antes”, então este tripulante não pode rodar comandos nem editar arquivos até que “Ações da tripulação” esteja em “Acesso total” ou “Revisão automática”`;
-      case "ru":
-        return `Для «Действия экипажа» выбрано «Сначала спрашивать», поэтому этот член экипажа не может выполнять команды и изменять файлы, пока для «Действия экипажа» не выбрано «Полный доступ» или «Автоматическое ревью»`;
-      case "vi":
-        return `“Thao tác của thủy thủ đoàn” đang là “Hỏi trước”, nên thủy thủ này không thể chạy lệnh hay sửa tệp cho đến khi “Thao tác của thủy thủ đoàn” là “Toàn quyền” hoặc “Rà soát tự động”`;
-      case "zh-Hans":
-        return `“船员操作”为“先询问”，所以在“船员操作”改为“完全访问”或“自动审查”之前，这位船员无法运行命令或编辑文件`;
-      case "zh-Hant":
-        return `「船員操作」為「先問過你」，所以在「船員操作」改為「完整存取」或「自動審查」之前，這位船員無法執行指令或編輯檔案`;
-      case "en-XA":
-        return `[Çŕéŵ áçţîöñš îš Åšķ ƒîŕšţ, šö ţĥîš çŕéŵɱáţé çáññöţ ŕûñ çöɱɱáñðš öŕ éðîţ ƒîļéš ûñţîļ Çŕéŵ áçţîöñš îš Ƒûļļ áççéšš öŕ Åûţöɱáţîç ŕéṽîéŵ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮Crew actions is Ask first, so this crewmate cannot run commands or edit files until Crew actions is Full access or Automatic review‬`;
-    }
-    return `Crew actions is Ask first, so this crewmate cannot run commands or edit files until Crew actions is Full access or Automatic review`;
-  }
   function feedDeliveryBatched() {
     switch (currentLanguage()) {
       case "ar":
@@ -82078,37 +82047,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮as ‬${user}`;
     }
     return `as ${user}`;
-  }
-  function placeCrewActionsWait() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `في الانتظار: لا يستطيع تشغيل فرد الطاقم إلا Claude ما دامت «إجراءات الطاقم» ليست «وصول كامل»، ولا يستطيع أي نموذج من Claude تولّي هذه المهمة. سجّل الدخول إلى Claude من الإعدادات ← الذكاء، أو اختر «وصول كامل» لـ«إجراءات الطاقم» من الإعدادات ← عام إن كانت مؤسستك تسمح بذلك.`;
-      case "de":
-        return `Wartet: Solange „Crew-Aktionen“ nicht auf „Voller Zugriff“ steht, kann nur Claude ein Crewmitglied ausführen, und kein Claude-Modell kann diese Aufgabe übernehmen. Melde dich unter Einstellungen → Intelligenz bei Claude an oder wähl unter Einstellungen → Allgemein „Voller Zugriff“ für „Crew-Aktionen“, wenn deine Organisation es erlaubt.`;
-      case "es":
-        return `Esperando: solo Claude puede ejecutar un tripulante mientras «Acciones de la tripulación» no esté en «Acceso total», y ningún modelo de Claude puede tomar esta tarea. Inicia sesión en Claude en Configuración → Inteligencia, o elige «Acceso total» en «Acciones de la tripulación» en Configuración → General si tu organización lo permite.`;
-      case "fr":
-        return `En attente : seul Claude peut faire tourner un équipier tant que « Actions de l’équipage » n’est pas réglé sur « Accès complet », et aucun modèle Claude ne peut prendre cette tâche. Connectez-vous à Claude dans Réglages → Intelligence, ou choisissez « Accès complet » pour « Actions de l’équipage » dans Réglages → Général si votre organisation le permet.`;
-      case "ja":
-        return `待機中: 「乗組員の操作」が「フルアクセス」でない間は Claude しか乗組員を動かせず、このタスクを引き受けられる Claude のモデルがありません。設定 → インテリジェンス で Claude にサインインするか、組織が許可していれば 設定 → 一般 で「乗組員の操作」を「フルアクセス」にしてください。`;
-      case "ko":
-        return `대기 중: ‘선원들의 동작’이 ‘전체 권한’이 아닌 동안에는 Claude만 선원을 실행할 수 있는데, 이 작업을 맡을 수 있는 Claude 모델이 없어요. 설정 → 지능에서 Claude에 로그인하거나, 조직에서 허용한다면 설정 → 일반에서 ‘선원들의 동작’을 ‘전체 권한’으로 선택하세요.`;
-      case "pt-BR":
-        return `Aguardando: só o Claude pode rodar um tripulante enquanto “Ações da tripulação” não estiver em “Acesso total”, e nenhum modelo do Claude pode assumir esta tarefa. Faça login no Claude em Ajustes → Inteligência, ou escolha “Acesso total” em “Ações da tripulação” em Ajustes → Geral se a sua organização permitir.`;
-      case "ru":
-        return `Ожидание: пока для «Действия экипажа» не выбрано «Полный доступ», члена экипажа может запускать только Claude, а ни одна модель Claude не может взять эту задачу. Войдите в Claude в разделе Настройки → Интеллект или выберите «Полный доступ» для «Действия экипажа» в разделе Настройки → Основные, если ваша организация это разрешает.`;
-      case "vi":
-        return `Đang chờ: chỉ Claude mới chạy được thủy thủ khi “Thao tác của thủy thủ đoàn” không phải là “Toàn quyền”, và không mô hình Claude nào nhận được tác vụ này. Hãy đăng nhập Claude trong Cài đặt → Trí tuệ, hoặc chọn “Toàn quyền” cho “Thao tác của thủy thủ đoàn” trong Cài đặt → Chung nếu tổ chức của bạn cho phép.`;
-      case "zh-Hans":
-        return `等待中：“船员操作”不是“完全访问”时，只有 Claude 能运行船员，而没有 Claude 模型能接手这个任务。在 设置 → 智能 中登录 Claude，或者在组织允许时，在 设置 → 通用 中把“船员操作”设为“完全访问”。`;
-      case "zh-Hant":
-        return `等待中：「船員操作」不是「完整存取」時，只有 Claude 能執行船員，而沒有 Claude 模型能接手這項任務。在 設定 → 智慧等級 中登入 Claude，或在組織允許時，於 設定 → 一般 中把「船員操作」設為「完整存取」。`;
-      case "en-XA":
-        return `[Ŵáîţîñĝ: öñļý Çļáûðé çáñ ŕûñ á çŕéŵɱáţé ŵĥîļé Çŕéŵ áçţîöñš îš ñöţ Ƒûļļ áççéšš, áñð ñö Çļáûðé ɱöðéļ çáñ ţáķé ţĥîš ţášķ. Šîĝñ îñ ţö Çļáûðé îñ Šéţţîñĝš → Îñţéļļîĝéñçé, öŕ çĥööšé Ƒûļļ áççéšš ƒöŕ Çŕéŵ áçţîöñš îñ Šéţţîñĝš → Ĝéñéŕáļ îƒ ýöûŕ öŕĝáñîžáţîöñ áļļöŵš îţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮Waiting: only Claude can run a crewmate while Crew actions is not Full access, and no Claude model can take this task. Sign in to Claude in Settings → Intelligence, or choose Full access for Crew actions in Settings → General if your organization allows it.‬`;
-    }
-    return `Waiting: only Claude can run a crewmate while Crew actions is not Full access, and no Claude model can take this task. Sign in to Claude in Settings → Intelligence, or choose Full access for Crew actions in Settings → General if your organization allows it.`;
   }
   function placeHere() {
     switch (currentLanguage()) {
@@ -112060,6 +111998,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Budget`;
   }
+  function settingsClaudePolicyAskFirstMode() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `وضع السؤال أولًا`;
+      case "de":
+        return `Vorher-fragen-Modus`;
+      case "es":
+        return `Modo preguntar antes`;
+      case "fr":
+        return `Mode demander d’abord`;
+      case "ja":
+        return `先に確認モード`;
+      case "ko":
+        return `먼저 묻기 모드`;
+      case "pt-BR":
+        return `Modo perguntar antes`;
+      case "ru":
+        return `Режим «сначала спрашивать»`;
+      case "vi":
+        return `Chế độ hỏi trước`;
+      case "zh-Hans":
+        return `先询问模式`;
+      case "zh-Hant":
+        return `先問過你模式`;
+      case "en-XA":
+        return `[Åšķ-ƒîŕšţ ɱöðé ~~~~~]`;
+      case "ar-XB":
+        return `‮Ask-first mode‬`;
+    }
+    return `Ask-first mode`;
+  }
   function settingsClaudePolicyAutoMode() {
     switch (currentLanguage()) {
       case "ar":
@@ -112122,67 +112091,67 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Claude crewmates`;
   }
+  function settingsClaudePolicyCrewAskFirst() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يعملون في وضع السؤال أولًا لـ Claude Code، لأن السياسة توقف تجاوز الأذونات والوضع التلقائي معًا. ويجيب Infinitary عن كل إجراء يسأل عنه Claude Code وفق إعداد إجراءات الطاقم لديك.`;
+      case "de":
+        return `Sie arbeiten im Vorher-fragen-Modus von Claude Code, weil die Richtlinie sowohl das Umgehen von Berechtigungen als auch den automatischen Modus ausschaltet. Infinitary beantwortet jede Aktion, nach der Claude Code fragt, gemäß deiner Einstellung für Crew-Aktionen.`;
+      case "es":
+        return `Trabajan en el modo de preguntar antes de Claude Code, porque la política desactiva tanto la omisión de permisos como el modo automático. Infinitary responde cada acción por la que pregunta Claude Code según tu ajuste de Acciones de la tripulación.`;
+      case "fr":
+        return `Ils travaillent dans le mode « demander d’abord » de Claude Code, car la politique désactive à la fois le contournement des autorisations et le mode automatique. Infinitary répond à chaque action que Claude Code demande selon votre réglage Actions de l’équipage.`;
+      case "ja":
+        return `ポリシーが権限のバイパスと自動モードの両方をオフにしているため、Claude Code の先に確認モードで作業します。Claude Code が確認を求める各操作には、「乗組員の操作」の設定に従って Infinitary が答えます。`;
+      case "ko":
+        return `정책이 권한 우회와 자동 모드를 모두 꺼 두었기 때문에 Claude Code의 먼저 묻기 모드에서 작업합니다. Claude Code가 묻는 각 작업에는 ‘선원들의 동작’ 설정에 따라 Infinitary가 답합니다.`;
+      case "pt-BR":
+        return `Eles trabalham no modo de perguntar antes do Claude Code, porque a política desativa tanto o bypass de permissões quanto o modo automático. O Infinitary responde a cada ação sobre a qual o Claude Code pergunta conforme a sua configuração de Ações da tripulação.`;
+      case "ru":
+        return `Они работают в режиме «сначала спрашивать» Claude Code, потому что политика отключает и обход разрешений, и автоматический режим. На каждое действие, о котором спрашивает Claude Code, Infinitary отвечает по вашей настройке действий экипажа.`;
+      case "vi":
+        return `Họ làm việc ở chế độ hỏi trước của Claude Code, vì chính sách tắt cả chế độ bỏ qua xác nhận quyền lẫn chế độ tự động. Infinitary trả lời từng thao tác mà Claude Code hỏi theo cài đặt thao tác của thủy thủ đoàn của bạn.`;
+      case "zh-Hans":
+        return `由于该策略同时关闭了权限绕过和自动模式，它们在 Claude Code 的先询问模式下工作。Claude Code 询问的每个操作，都由 Infinitary 按你的船员操作设置来回答。`;
+      case "zh-Hant":
+        return `由於該政策同時關閉了權限繞過和自動模式，它們在 Claude Code 的先問過你模式下工作。Claude Code 詢問的每個操作，都由 Infinitary 依你的船員操作設定來回答。`;
+      case "en-XA":
+        return `[Ţĥéý ŵöŕķ îñ Çļáûðé Çöðé'š ášķ-ƒîŕšţ ɱöðé, ƀéçáûšé ţĥé þöļîçý ţûŕñš öƒƒ ƀöţĥ þéŕɱîššîöñ ƀýþášš áñð áûţö ɱöðé. Îñƒîñîţáŕý áñšŵéŕš éáçĥ áçţîöñ Çļáûðé Çöðé ášķš áƀöûţ ûñðéŕ ýöûŕ Çŕéŵ áçţîöñš šéţţîñĝ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮They work in Claude Code's ask-first mode, because the policy turns off both permission bypass and auto mode. Infinitary answers each action Claude Code asks about under your Crew actions setting.‬`;
+    }
+    return `They work in Claude Code's ask-first mode, because the policy turns off both permission bypass and auto mode. Infinitary answers each action Claude Code asks about under your Crew actions setting.`;
+  }
   function settingsClaudePolicyCrewAuto() {
     switch (currentLanguage()) {
       case "ar":
-        return `يعملون في الوضع التلقائي لـ Claude Code، لأن السياسة توقف تجاوز الأذونات. يتحقق مراجع Claude Code نفسه من كل إجراء، ولا يُنفَّذ الإجراء الذي يوقفه بانتظار الموافقة.`;
+        return `يعملون في الوضع التلقائي لـ Claude Code، لأن السياسة توقف تجاوز الأذونات. يتحقق مراجع Claude Code نفسه من كل إجراء بدلًا من مراجع Infinitary، ولا يُنفَّذ الإجراء الذي يوقفه إلا بعد موافقتك على بطاقة.`;
       case "de":
-        return `Sie arbeiten im automatischen Modus von Claude Code, weil die Richtlinie das Umgehen von Berechtigungen ausschaltet. Der eigene Prüfer von Claude Code prüft jede Aktion, und eine Aktion, die er für ein Ja zurückhält, wird nicht ausgeführt.`;
+        return `Sie arbeiten im automatischen Modus von Claude Code, weil die Richtlinie das Umgehen von Berechtigungen ausschaltet. Der eigene Prüfer von Claude Code prüft jede Aktion anstelle des Prüfers von Infinitary, und eine Aktion, die er zurückhält, läuft erst nach deinem Ja auf einer Karte.`;
       case "es":
-        return `Trabajan en el modo automático de Claude Code, porque la política desactiva la omisión de permisos. El propio revisor de Claude Code comprueba cada acción, y una acción que retiene a la espera de un sí no se ejecuta.`;
+        return `Trabajan en el modo automático de Claude Code, porque la política desactiva la omisión de permisos. El propio revisor de Claude Code comprueba cada acción en lugar del de Infinitary, y una acción que retiene se ejecuta solo después de tu sí en una tarjeta.`;
       case "fr":
-        return `Ils travaillent dans le mode automatique de Claude Code, car la politique désactive le contournement des autorisations. Le propre vérificateur de Claude Code contrôle chaque action, et une action qu’il retient en attente d’un oui ne s’exécute pas.`;
+        return `Ils travaillent dans le mode automatique de Claude Code, car la politique désactive le contournement des autorisations. Le propre vérificateur de Claude Code contrôle chaque action à la place de celui d’Infinitary, et une action qu’il retient ne s’exécute qu’après votre oui sur une carte.`;
       case "ja":
-        return `ポリシーが権限のバイパスをオフにしているため、Claude Code の自動モードで作業します。Claude Code 自身のレビュアーが各操作を確認し、承認待ちで保留された操作は実行されません。`;
+        return `ポリシーが権限のバイパスをオフにしているため、Claude Code の自動モードで作業します。Infinitary のレビュアーに代わって Claude Code 自身のレビュアーが各操作を確認し、保留された操作はカードであなたが承認してから実行されます。`;
       case "ko":
-        return `정책이 권한 우회를 꺼 두었기 때문에 Claude Code의 자동 모드에서 작업합니다. Claude Code 자체 검토자가 각 작업을 확인하며, 승인을 기다리며 보류된 작업은 실행되지 않습니다.`;
+        return `정책이 권한 우회를 꺼 두었기 때문에 Claude Code의 자동 모드에서 작업합니다. Infinitary의 검토자 대신 Claude Code 자체 검토자가 각 작업을 확인하며, 보류된 작업은 카드에서 내가 허락한 뒤에만 실행됩니다.`;
       case "pt-BR":
-        return `Eles trabalham no modo automático do Claude Code, porque a política desativa o bypass de permissões. O próprio revisor do Claude Code verifica cada ação, e uma ação que ele retém à espera de um sim não é executada.`;
+        return `Eles trabalham no modo automático do Claude Code, porque a política desativa o bypass de permissões. O próprio revisor do Claude Code verifica cada ação no lugar do revisor do Infinitary, e uma ação que ele retém só é executada depois do seu sim em um cartão.`;
       case "ru":
-        return `Они работают в автоматическом режиме Claude Code, потому что политика отключает обход разрешений. Собственный проверяющий Claude Code оценивает каждое действие, а действие, которое он задерживает до согласия, не выполняется.`;
+        return `Они работают в автоматическом режиме Claude Code, потому что политика отключает обход разрешений. Собственный проверяющий Claude Code оценивает каждое действие вместо проверяющего Infinitary, а задержанное им действие выполняется только после вашего согласия на карточке.`;
       case "vi":
-        return `Họ làm việc ở chế độ tự động của Claude Code, vì chính sách tắt chế độ bỏ qua xác nhận quyền. Trình duyệt xét riêng của Claude Code kiểm tra từng thao tác, và thao tác nào bị giữ lại để chờ đồng ý thì không chạy.`;
+        return `Họ làm việc ở chế độ tự động của Claude Code, vì chính sách tắt chế độ bỏ qua xác nhận quyền. Trình duyệt xét riêng của Claude Code kiểm tra từng thao tác thay cho trình của Infinitary, và thao tác nào bị giữ lại chỉ chạy sau khi bạn đồng ý trên một thẻ.`;
       case "zh-Hans":
-        return `由于该策略关闭了权限绕过，它们在 Claude Code 的自动模式下工作。Claude Code 自己的审查器会检查每个操作，被它扣下等待同意的操作不会运行。`;
+        return `由于该策略关闭了权限绕过，它们在 Claude Code 的自动模式下工作。Claude Code 自己的审查器代替 Infinitary 的审查器检查每个操作，被它扣下的操作要在你于卡片上同意后才会运行。`;
       case "zh-Hant":
-        return `由於該政策關閉了權限繞過，它們在 Claude Code 的自動模式下工作。Claude Code 自己的審查器會檢查每個操作，被它扣下等待同意的操作不會執行。`;
+        return `由於該政策關閉了權限繞過，它們在 Claude Code 的自動模式下工作。Claude Code 自己的審查器代替 Infinitary 的審查器檢查每個操作，被它扣下的操作要在你於卡片上同意後才會執行。`;
       case "en-XA":
-        return `[Ţĥéý ŵöŕķ îñ Çļáûðé Çöðé'š áûţö ɱöðé, ƀéçáûšé ţĥé þöļîçý ţûŕñš öƒƒ þéŕɱîššîöñ ƀýþášš. Çļáûðé Çöðé'š öŵñ ŕéṽîéŵéŕ çĥéçķš éáçĥ áçţîöñ, áñð áñ áçţîöñ îţ ĥöļðš ƒöŕ á ýéš ðöéš ñöţ ŕûñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ţĥéý ŵöŕķ îñ Çļáûðé Çöðé'š áûţö ɱöðé, ƀéçáûšé ţĥé þöļîçý ţûŕñš öƒƒ þéŕɱîššîöñ ƀýþášš. Çļáûðé Çöðé'š öŵñ ŕéṽîéŵéŕ çĥéçķš éáçĥ áçţîöñ îñ þļáçé öƒ Îñƒîñîţáŕý'š, áñð áñ áçţîöñ îţ ĥöļðš ŕûñš öñļý áƒţéŕ ýöûŕ ýéš öñ á çáŕð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮They work in Claude Code's auto mode, because the policy turns off permission bypass. Claude Code's own reviewer checks each action, and an action it holds for a yes does not run.‬`;
+        return `‮They work in Claude Code's auto mode, because the policy turns off permission bypass. Claude Code's own reviewer checks each action in place of Infinitary's, and an action it holds runs only after your yes on a card.‬`;
     }
-    return `They work in Claude Code's auto mode, because the policy turns off permission bypass. Claude Code's own reviewer checks each action, and an action it holds for a yes does not run.`;
-  }
-  function settingsClaudePolicyCrewStopped() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `لا يمكنهم تشغيل الأوامر أو تعديل الملفات، لأن السياسة توقف تجاوز الأذونات والوضع التلقائي معًا. اطلب من مسؤولها السماح بأحدهما، أو اختر نموذجًا غير Claude.`;
-      case "de":
-        return `Sie können keine Befehle ausführen und keine Dateien bearbeiten, weil die Richtlinie sowohl das Umgehen von Berechtigungen als auch den automatischen Modus ausschaltet. Bitte ihren Administrator, eines davon zu erlauben, oder wähle ein Modell, das nicht Claude ist.`;
-      case "es":
-        return `No pueden ejecutar comandos ni editar archivos, porque la política desactiva tanto la omisión de permisos como el modo automático. Pide a su administrador que permita uno de ellos, o elige un modelo que no sea Claude.`;
-      case "fr":
-        return `Ils ne peuvent ni exécuter de commandes ni modifier de fichiers, car la politique désactive à la fois le contournement des autorisations et le mode automatique. Demandez à son administrateur d’autoriser l’un des deux, ou choisissez un modèle qui n’est pas Claude.`;
-      case "ja":
-        return `ポリシーが権限のバイパスと自動モードの両方をオフにしているため、コマンドの実行もファイルの編集もできません。管理者にどちらかを許可してもらうか、Claude 以外のモデルを選んでください。`;
-      case "ko":
-        return `정책이 권한 우회와 자동 모드를 모두 꺼 두었기 때문에 명령을 실행하거나 파일을 편집할 수 없습니다. 관리자에게 둘 중 하나를 허용해 달라고 요청하거나 Claude가 아닌 모델을 선택하세요.`;
-      case "pt-BR":
-        return `Eles não conseguem executar comandos nem editar arquivos, porque a política desativa tanto o bypass de permissões quanto o modo automático. Peça ao administrador dela para permitir um dos dois, ou escolha um modelo que não seja o Claude.`;
-      case "ru":
-        return `Они не могут выполнять команды и редактировать файлы, потому что политика отключает и обход разрешений, и автоматический режим. Попросите её администратора разрешить одно из них или выберите модель, отличную от Claude.`;
-      case "vi":
-        return `Họ không thể chạy lệnh hay sửa tệp, vì chính sách tắt cả chế độ bỏ qua xác nhận quyền lẫn chế độ tự động. Hãy nhờ quản trị viên của chính sách cho phép một trong hai, hoặc chọn một mô hình không phải Claude.`;
-      case "zh-Hans":
-        return `由于该策略同时关闭了权限绕过和自动模式，它们无法运行命令或编辑文件。请让该策略的管理员允许其中之一，或选择非 Claude 的模型。`;
-      case "zh-Hant":
-        return `由於該政策同時關閉了權限繞過和自動模式，它們無法執行指令或編輯檔案。請讓該政策的管理員允許其中之一，或選擇非 Claude 的模型。`;
-      case "en-XA":
-        return `[Ţĥéý çáññöţ ŕûñ çöɱɱáñðš öŕ éðîţ ƒîļéš, ƀéçáûšé ţĥé þöļîçý ţûŕñš öƒƒ ƀöţĥ þéŕɱîššîöñ ƀýþášš áñð áûţö ɱöðé. Åšķ îţš áðɱîñîšţŕáţöŕ ţö áļļöŵ öñé öƒ ţĥéɱ, öŕ çĥööšé á ɱöðéļ ţĥáţ îš ñöţ Çļáûðé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮They cannot run commands or edit files, because the policy turns off both permission bypass and auto mode. Ask its administrator to allow one of them, or choose a model that is not Claude.‬`;
-    }
-    return `They cannot run commands or edit files, because the policy turns off both permission bypass and auto mode. Ask its administrator to allow one of them, or choose a model that is not Claude.`;
+    return `They work in Claude Code's auto mode, because the policy turns off permission bypass. Claude Code's own reviewer checks each action in place of Infinitary's, and an action it holds runs only after your yes on a card.`;
   }
   function settingsClaudePolicyFirstMate() {
     switch (currentLanguage()) {
@@ -113668,33 +113637,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function settingsCrewActionsDescription() {
     switch (currentLanguage()) {
       case "ar":
-        return `مقدار ما يفعله طاقمك دون موافقتك. «وصول كامل» يشغّل كل أمر وكل تعديل. وفي «مراجعة تلقائية» يتحقق مراجِع Claude من كل واحد منها وفق قواعد مؤسستك. و«السؤال أولًا» يتوقف قبل أي أمر أو تعديل. وخارج «وصول كامل» لا يشغّل أفراد الطاقم إلا Claude.`;
+        return `مقدار ما يفعله طاقمك دون موافقتك. «وصول كامل» يشغّل كل أمر وكل تعديل. وفي «مراجعة تلقائية» يتحقق مراجِع أولًا من كل واحد منها وفق قواعد مؤسستك. و«السؤال أولًا» لا يشغّل أمرًا أو تعديلًا خارج نسخة العمل إلا بعد موافقتك على بطاقة.`;
       case "de":
-        return `Wie viel deine Crew ohne dein Ja tut. „Voller Zugriff“ führt jeden Befehl und jede Bearbeitung aus. Bei „Automatisches Review“ prüft Claudes Reviewer jeden Schritt anhand der Regeln deiner Organisation. „Vorher fragen“ hält vor jedem Befehl und jeder Bearbeitung an. Außerhalb von „Voller Zugriff“ führt nur Claude Crewmitglieder aus.`;
+        return `Wie viel deine Crew ohne dein Ja tut. „Voller Zugriff“ führt jeden Befehl und jede Bearbeitung aus. Bei „Automatisches Review“ prüft vorher ein Reviewer jeden Schritt anhand der Regeln deiner Organisation. „Vorher fragen“ führt einen Befehl oder eine Bearbeitung außerhalb der Arbeitskopie erst nach deinem Ja auf einer Karte aus.`;
       case "es":
-        return `Cuánto hace tu tripulación sin tu sí. «Acceso total» ejecuta cada comando y cada edición. Con «Revisión automática», el revisor de Claude comprueba cada uno según las reglas de tu organización. «Preguntar antes» se detiene antes de cualquier comando o edición. Fuera de «Acceso total», solo Claude ejecuta a los tripulantes.`;
+        return `Cuánto hace tu tripulación sin tu sí. «Acceso total» ejecuta cada comando y cada edición. Con «Revisión automática», un revisor comprueba antes cada uno según las reglas de tu organización. «Preguntar antes» ejecuta un comando, o una edición fuera de la copia de trabajo, solo después de tu sí en una tarjeta.`;
       case "fr":
-        return `Ce que votre équipage fait sans votre accord. « Accès complet » exécute chaque commande et chaque modification. Avec « Revue automatique », le relecteur de Claude vérifie chacune selon les règles de votre organisation. « Demander d’abord » s’arrête avant toute commande ou modification. Hors « Accès complet », seul Claude fait tourner les équipiers.`;
+        return `Ce que votre équipage fait sans votre accord. « Accès complet » exécute chaque commande et chaque modification. Avec « Revue automatique », un relecteur vérifie d’abord chacune selon les règles de votre organisation. « Demander d’abord » n’exécute une commande, ou une modification hors de la copie de travail, qu’après votre oui sur une carte.`;
       case "ja":
-        return `あなたの承認なしに乗組員がどこまで行うかを決めます。「フルアクセス」はすべてのコマンドと編集を実行します。「自動レビュー」では、Claude のレビュー担当が組織のルールに照らして一つずつ確認します。「先に確認」はコマンドや編集の前に必ず止まります。「フルアクセス」以外では、乗組員を動かすのは Claude だけです。`;
+        return `あなたの承認なしに乗組員がどこまで行うかを決めます。「フルアクセス」はすべてのコマンドと編集を実行します。「自動レビュー」では、レビュー担当が組織のルールに照らして一つずつ先に確認します。「先に確認」は、コマンドや作業コピー外の編集を、カードであなたが承認してから実行します。`;
       case "ko":
-        return `선원들이 허락 없이 얼마나 할 수 있는지 정해요. ‘전체 권한’은 모든 명령과 편집을 실행해요. ‘자동 검토’에서는 Claude의 검토자가 조직의 규칙에 맞춰 하나씩 확인해요. ‘먼저 묻기’는 명령이나 편집 전에 항상 멈춰요. ‘전체 권한’이 아니면 Claude만 선원을 실행해요.`;
+        return `선원들이 허락 없이 얼마나 할 수 있는지 정해요. ‘전체 권한’은 모든 명령과 편집을 실행해요. ‘자동 검토’에서는 검토자가 조직의 규칙에 맞춰 하나씩 먼저 확인해요. ‘먼저 묻기’는 명령이나 작업 사본 밖의 편집을 카드에서 내가 허락한 뒤에만 실행해요.`;
       case "pt-BR":
-        return `Quanto a sua tripulação faz sem o seu sim. “Acesso total” executa todo comando e toda edição. Em “Revisão automática”, o revisor do Claude confere cada um com as regras da sua organização. “Perguntar antes” para antes de qualquer comando ou edição. Fora de “Acesso total”, só o Claude roda tripulantes.`;
+        return `Quanto a sua tripulação faz sem o seu sim. “Acesso total” executa todo comando e toda edição. Em “Revisão automática”, um revisor confere antes cada um com as regras da sua organização. “Perguntar antes” executa um comando, ou uma edição fora da cópia de trabalho, só depois do seu sim em um cartão.`;
       case "ru":
-        return `Сколько ваш экипаж делает без вашего согласия. «Полный доступ» выполняет каждую команду и каждую правку. В режиме «Автоматическое ревью» ревьюер Claude проверяет каждую из них по правилам вашей организации. «Сначала спрашивать» останавливается перед любой командой или правкой. Если выбран не «Полный доступ», членов экипажа запускает только Claude.`;
+        return `Сколько ваш экипаж делает без вашего согласия. «Полный доступ» выполняет каждую команду и каждую правку. В режиме «Автоматическое ревью» ревьюер сначала проверяет каждую из них по правилам вашей организации. «Сначала спрашивать» выполняет команду или правку вне рабочей копии только после вашего согласия на карточке.`;
       case "vi":
-        return `Thủy thủ đoàn của bạn được làm đến đâu khi chưa có sự đồng ý của bạn. “Toàn quyền” chạy mọi lệnh và mọi chỉnh sửa. Với “Rà soát tự động”, trình rà soát của Claude kiểm tra từng lệnh và chỉnh sửa theo quy tắc của tổ chức bạn. “Hỏi trước” dừng lại trước mọi lệnh hay chỉnh sửa. Ngoài “Toàn quyền”, chỉ Claude chạy thủy thủ.`;
+        return `Thủy thủ đoàn của bạn được làm đến đâu khi chưa có sự đồng ý của bạn. “Toàn quyền” chạy mọi lệnh và mọi chỉnh sửa. Với “Rà soát tự động”, một trình rà soát kiểm tra trước từng lệnh và chỉnh sửa theo quy tắc của tổ chức bạn. “Hỏi trước” chỉ chạy một lệnh, hay một chỉnh sửa ngoài bản làm việc, sau khi bạn đồng ý trên một thẻ.`;
       case "zh-Hans":
-        return `你的船员在没有你同意时能做多少。“完全访问”会执行每条命令和每次编辑。“自动审查”会让 Claude 的审查者按你组织的规则逐一检查。“先询问”会在任何命令或编辑之前停下。除“完全访问”外，只有 Claude 运行船员。`;
+        return `你的船员在没有你同意时能做多少。“完全访问”会执行每条命令和每次编辑。“自动审查”会先让审查者按你组织的规则逐一检查。“先询问”只有在你于卡片上同意后，才会执行命令或工作副本之外的编辑。`;
       case "zh-Hant":
-        return `你的船員在沒有你同意時能做多少。「完整存取」會執行每個指令和每次編輯。「自動審查」會讓 Claude 的審查者依你組織的規則逐一檢查。「先問過你」會在任何指令或編輯之前停下。除了「完整存取」，只有 Claude 執行船員。`;
+        return `你的船員在沒有你同意時能做多少。「完整存取」會執行每個指令和每次編輯。「自動審查」會先讓審查者依你組織的規則逐一檢查。「先問過你」只有在你於卡片上同意後，才會執行指令或工作副本之外的編輯。`;
       case "en-XA":
-        return `[Ĥöŵ ɱûçĥ ýöûŕ çŕéŵ ðöéš ŵîţĥöûţ ýöûŕ ýéš. Ƒûļļ áççéšš ŕûñš éṽéŕý çöɱɱáñð áñð éðîţ. Åûţöɱáţîç ŕéṽîéŵ ĥáš Çļáûðé'š ŕéṽîéŵéŕ çĥéçķ éáçĥ öñé áĝáîñšţ ýöûŕ öŕĝáñîžáţîöñ'š ŕûļéš. Åšķ ƒîŕšţ šţöþš ƀéƒöŕé áñý çöɱɱáñð öŕ éðîţ. Öûţšîðé Ƒûļļ áççéšš öñļý Çļáûðé ŕûñš çŕéŵɱáţéš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ĥöŵ ɱûçĥ ýöûŕ çŕéŵ ðöéš ŵîţĥöûţ ýöûŕ ýéš. Ƒûļļ áççéšš ŕûñš éṽéŕý çöɱɱáñð áñð éðîţ. Åûţöɱáţîç ŕéṽîéŵ ĥáš á ŕéṽîéŵéŕ çĥéçķ éáçĥ öñé áĝáîñšţ ýöûŕ öŕĝáñîžáţîöñ'š ŕûļéš ƒîŕšţ. Åšķ ƒîŕšţ ŕûñš á çöɱɱáñð, öŕ áñ éðîţ öûţšîðé ţĥé ŵöŕķîñĝ çöþý, öñļý áƒţéŕ ýöûŕ ýéš öñ á çáŕð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮How much your crew does without your yes. Full access runs every command and edit. Automatic review has Claude's reviewer check each one against your organization's rules. Ask first stops before any command or edit. Outside Full access only Claude runs crewmates.‬`;
+        return `‮How much your crew does without your yes. Full access runs every command and edit. Automatic review has a reviewer check each one against your organization's rules first. Ask first runs a command, or an edit outside the working copy, only after your yes on a card.‬`;
     }
-    return `How much your crew does without your yes. Full access runs every command and edit. Automatic review has Claude's reviewer check each one against your organization's rules. Ask first stops before any command or edit. Outside Full access only Claude runs crewmates.`;
+    return `How much your crew does without your yes. Full access runs every command and edit. Automatic review has a reviewer check each one against your organization's rules first. Ask first runs a command, or an edit outside the working copy, only after your yes on a card.`;
   }
   function settingsCrewActionsFull() {
     switch (currentLanguage()) {
@@ -113758,6 +113727,68 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Your crew runs under ‬${mode}‮, the nearest mode your organization allows.‬`;
     }
     return `Your crew runs under ${mode}, the nearest mode your organization allows.`;
+  }
+  function settingsDecisionUseActionReviewName() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مراجعة إجراءات الطاقم`;
+      case "de":
+        return `Crew-Aktionen prüfen`;
+      case "es":
+        return `Revisar las acciones de la tripulación`;
+      case "fr":
+        return `Vérifier les actions de l’équipage`;
+      case "ja":
+        return `乗組員の操作をレビュー`;
+      case "ko":
+        return `선원들의 동작 검토`;
+      case "pt-BR":
+        return `Revisar ações da tripulação`;
+      case "ru":
+        return `Проверять действия экипажа`;
+      case "vi":
+        return `Rà soát thao tác của thủy thủ đoàn`;
+      case "zh-Hans":
+        return `审查船员操作`;
+      case "zh-Hant":
+        return `審查船員操作`;
+      case "en-XA":
+        return `[Ŕéṽîéŵ çŕéŵ áçţîöñš ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Review crew actions‬`;
+    }
+    return `Review crew actions`;
+  }
+  function settingsDecisionUseActionReviewReads() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `في المراجعة التلقائية، يُفحص كل أمر أو طلب ويب أو تعديل خارج نسخة العمل يوشك فرد الطاقم على تنفيذه قبل أن يعمل، ويُوقَف الخطِر منها. ويقرأ لذلك الإجراء وهدف المهمة وكلماتك وعمل فرد الطاقم الأخير وقواعد المراجعة في مؤسستك.`;
+      case "de":
+        return `Beim Automatischen Review wird jeder Befehl, jede Webanfrage und jede Änderung außerhalb der Arbeitskopie eines Crewmitglieds geprüft, bevor sie läuft, und eine riskante wird gestoppt. Gelesen werden die Aktion, das Ziel der Aufgabe, deine Worte, die letzte Arbeit des Crewmitglieds und die Review-Regeln deiner Organisation.`;
+      case "es":
+        return `Con Revisión automática, cada comando, solicitud web o edición fuera de la copia de trabajo que un tripulante va a hacer se comprueba antes de ejecutarse, y se detiene si es arriesgado. Lee la acción, el objetivo de la tarea, tus palabras, el trabajo reciente del tripulante y las reglas de revisión de tu organización.`;
+      case "fr":
+        return `En Revue automatique, chaque commande, requête web ou modification hors de la copie de travail qu’un équipier s’apprête à faire est vérifiée avant de s’exécuter, et une action risquée est arrêtée. Elle lit l’action, l’objectif de la tâche, vos mots, le travail récent de l’équipier et les règles de revue de votre organisation.`;
+      case "ja":
+        return `自動レビューでは、乗組員が実行しようとするコマンド、ウェブリクエスト、作業コピー外の編集を実行前に一つずつ確かめ、危険なものを止めます。その操作、タスクの目標、あなたの言葉、乗組員の最近の作業、組織のレビュールールを読み取ります。`;
+      case "ko":
+        return `자동 검토에서는 선원이 실행하려는 명령, 웹 요청, 작업 사본 밖의 편집을 실행 전에 하나씩 확인하고 위험한 것은 멈춰요. 그 작업, 작업의 목표, 내 말, 선원의 최근 작업, 조직의 검토 규칙을 읽어요.`;
+      case "pt-BR":
+        return `Na Revisão automática, cada comando, requisição web ou edição fora da cópia de trabalho que um tripulante vai fazer é verificado antes de rodar, e um arriscado é interrompido. Lê a ação, o objetivo da tarefa, suas palavras, o trabalho recente do tripulante e as regras de revisão da sua organização.`;
+      case "ru":
+        return `При автоматическом ревью каждая команда, веб-запрос или правка вне рабочей копии, которую собирается сделать член экипажа, проверяется до запуска, а рискованная останавливается. Читает действие, цель задачи, ваши слова, недавнюю работу члена экипажа и правила ревью вашей организации.`;
+      case "vi":
+        return `Khi bật Rà soát tự động, mỗi lệnh, yêu cầu web hay chỉnh sửa ngoài bản làm việc mà một thủy thủ sắp thực hiện đều được kiểm tra trước khi chạy, và thao tác rủi ro sẽ bị chặn. Nó đọc thao tác, mục tiêu của tác vụ, lời của bạn, công việc gần đây của thủy thủ và quy tắc rà soát của tổ chức bạn.`;
+      case "zh-Hans":
+        return `在自动审查下，船员即将执行的每条命令、网络请求或工作副本之外的编辑都会在运行前检查，有风险的会被拦下。它读取该操作、任务目标、你的原话、船员最近的工作以及你所在组织的审查规则。`;
+      case "zh-Hant":
+        return `在自動審查下，船員即將執行的每個命令、網路請求或工作副本之外的編輯都會在執行前檢查，有風險的會被攔下。它讀取該操作、任務目標、你的原話、船員最近的工作以及你所屬組織的審查規則。`;
+      case "en-XA":
+        return `[Ûñðéŕ Åûţöɱáţîç ŕéṽîéŵ, éáçĥ çöɱɱáñð, ŵéƀ ŕéǫûéšţ öŕ öûţšîðé éðîţ á çŕéŵɱáţé îš áƀöûţ ţö ɱáķé îš çĥéçķéð ƀéƒöŕé îţ ŕûñš, áñð á ŕîšķý öñé îš šţöþþéð. Îţ ŕéáðš ţĥé áçţîöñ, ţĥé ţášķ'š ĝöáļ, ýöûŕ ŵöŕðš, ţĥé çŕéŵɱáţé'š ŕéçéñţ ŵöŕķ áñð ýöûŕ öŕĝáñîžáţîöñ'š ŕéṽîéŵ ŕûļéš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Under Automatic review, each command, web request or outside edit a crewmate is about to make is checked before it runs, and a risky one is stopped. It reads the action, the task's goal, your words, the crewmate's recent work and your organization's review rules.‬`;
+    }
+    return `Under Automatic review, each command, web request or outside edit a crewmate is about to make is checked before it runs, and a risky one is stopped. It reads the action, the task's goal, your words, the crewmate's recent work and your organization's review rules.`;
   }
   function settingsDecisionUseCardReaderChoice() {
     switch (currentLanguage()) {
@@ -136911,70 +136942,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Drag a model to another level to move it. Hold ‬${key}‮ as you drop to use it at both. Or choose it to pick its levels.‬`;
     }
     return `Drag a model to another level to move it. Hold ${key} as you drop to use it at both. Or choose it to pick its levels.`;
-  }
-  function settingsLevelsCrewActionsHint(input2) {
-    const mode = input2.mode;
-    switch (currentLanguage()) {
-      case "ar":
-        return `«إجراءات الطاقم» مضبوطة على «${mode}»، لذا لا تتولى عمل الطاقم إلا نماذج Claude. تبقى النماذج ذات الإطار المتقطع في أماكنها لكنها لا تُستخدم.`;
-      case "de":
-        return `„Crew-Aktionen“ steht auf „${mode}“, daher übernehmen nur Claude-Modelle Crew-Arbeit. Die gestrichelten Modelle bleiben eingeordnet, werden aber nicht genutzt.`;
-      case "es":
-        return `«Acciones de la tripulación» está en «${mode}», así que solo los modelos de Claude toman el trabajo de la tripulación. Los modelos con línea discontinua siguen ubicados, pero no se usan.`;
-      case "fr":
-        return `« Actions de l’équipage » est réglé sur « ${mode} » : seuls les modèles Claude prennent le travail de l’équipage. Les modèles en pointillés restent placés mais ne sont pas utilisés.`;
-      case "ja":
-        return `「乗組員の操作」が「${mode}」のため、乗組員の作業は Claude のモデルだけが引き受けます。破線のモデルは配置されたままですが、使われません。`;
-      case "ko":
-        return `‘선원들의 동작’이 ‘${mode}’라서 Claude 모델만 선원들의 작업을 맡아요. 점선으로 표시된 모델은 자리에 남아 있지만 쓰이지 않아요.`;
-      case "pt-BR":
-        return `“Ações da tripulação” está em “${mode}”, então só modelos do Claude assumem o trabalho da tripulação. Os modelos tracejados continuam posicionados, mas não são usados.`;
-      case "ru":
-        return `Для «Действия экипажа» выбрано «${mode}», поэтому работу экипажа берут только модели Claude. Модели с пунктирной рамкой остаются на своих местах, но не используются.`;
-      case "vi":
-        return `“Thao tác của thủy thủ đoàn” đang là “${mode}”, nên chỉ mô hình Claude nhận việc của thủy thủ đoàn. Các mô hình viền nét đứt vẫn nằm trong mức nhưng không được dùng.`;
-      case "zh-Hans":
-        return `“船员操作”为“${mode}”，所以只有 Claude 模型接手船员的工作。虚线框的模型仍在原位，但不会被使用。`;
-      case "zh-Hant":
-        return `「船員操作」為「${mode}」，所以只有 Claude 模型接手船員的工作。虛線框的模型仍在原位，但不會被使用。`;
-      case "en-XA":
-        return `[Çŕéŵ áçţîöñš îš ${mode}, šö öñļý Çļáûðé ɱöðéļš ţáķé çŕéŵ ŵöŕķ. Ţĥé ðášĥéð ɱöðéļš šţáý þļáçéð ƀûţ áŕé ñöţ ûšéð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮Crew actions is ‬${mode}‮, so only Claude models take crew work. The dashed models stay placed but are not used.‬`;
-    }
-    return `Crew actions is ${mode}, so only Claude models take crew work. The dashed models stay placed but are not used.`;
-  }
-  function settingsLevelsCrewActionsLeftOut(input2) {
-    const mode = input2.mode;
-    switch (currentLanguage()) {
-      case "ar":
-        return `لا يُستخدم لعمل الطاقم ما دامت «إجراءات الطاقم» مضبوطة على «${mode}»: خارج «وصول كامل» لا يشغّل أفراد الطاقم إلا Claude.`;
-      case "de":
-        return `Nicht für Crew-Arbeit genutzt, solange „Crew-Aktionen“ auf „${mode}“ steht: Außerhalb von „Voller Zugriff“ führt nur Claude Crewmitglieder aus.`;
-      case "es":
-        return `No se usa para el trabajo de la tripulación mientras «Acciones de la tripulación» esté en «${mode}»: fuera de «Acceso total», solo Claude ejecuta a los tripulantes.`;
-      case "fr":
-        return `Pas utilisé pour le travail de l’équipage tant que « Actions de l’équipage » est réglé sur « ${mode} » : hors « Accès complet », seul Claude fait tourner les équipiers.`;
-      case "ja":
-        return `「乗組員の操作」が「${mode}」の間は乗組員の作業に使われません。「フルアクセス」以外では Claude だけが乗組員を動かします。`;
-      case "ko":
-        return `‘선원들의 동작’이 ‘${mode}’인 동안 선원들의 작업에 쓰이지 않아요. ‘전체 권한’이 아니면 Claude만 선원을 실행해요.`;
-      case "pt-BR":
-        return `Não usado no trabalho da tripulação enquanto “Ações da tripulação” estiver em “${mode}”: fora de “Acesso total”, só o Claude roda tripulantes.`;
-      case "ru":
-        return `Не используется для работы экипажа, пока для «Действия экипажа» выбрано «${mode}»: если выбран не «Полный доступ», членов экипажа запускает только Claude.`;
-      case "vi":
-        return `Không dùng cho việc của thủy thủ đoàn khi “Thao tác của thủy thủ đoàn” là “${mode}”: ngoài “Toàn quyền”, chỉ Claude chạy thủy thủ.`;
-      case "zh-Hans":
-        return `“船员操作”为“${mode}”时不用于船员的工作：除“完全访问”外，只有 Claude 运行船员。`;
-      case "zh-Hant":
-        return `「船員操作」為「${mode}」時不用於船員的工作：除了「完整存取」，只有 Claude 執行船員。`;
-      case "en-XA":
-        return `[Ñöţ ûšéð ƒöŕ çŕéŵ ŵöŕķ ŵĥîļé Çŕéŵ áçţîöñš îš ${mode}: öñļý Çļáûðé ŕûñš çŕéŵɱáţéš öûţšîðé Ƒûļļ áççéšš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮Not used for crew work while Crew actions is ‬${mode}‮: only Claude runs crewmates outside Full access.‬`;
-    }
-    return `Not used for crew work while Crew actions is ${mode}: only Claude runs crewmates outside Full access.`;
   }
   function settingsLevelsDefaultReasoning(input2) {
     const reasoning = input2.reasoning;
@@ -198205,7 +198172,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     feedComputerWorkOn,
     feedContainerFinished,
     feedContainerStopped,
-    feedCrewActionsAskFirst,
     feedDeliveryBatched,
     feedDeliveryInPlace,
     feedDeliveryLocal,
@@ -198813,7 +198779,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     pastedFileRemove,
     pastedFileRemoveNamed,
     placeAs,
-    placeCrewActionsWait,
     placeHere,
     placeOn,
     placeOnOther,
@@ -199650,10 +199615,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsBudgetTitle,
     settingsBudgetWeek,
     settingsBudgetWindow,
+    settingsClaudePolicyAskFirstMode,
     settingsClaudePolicyAutoMode,
     settingsClaudePolicyCrew,
+    settingsClaudePolicyCrewAskFirst,
     settingsClaudePolicyCrewAuto,
-    settingsClaudePolicyCrewStopped,
     settingsClaudePolicyFirstMate,
     settingsClaudePolicyFirstMateStopped,
     settingsClaudePolicyHeading,
@@ -199704,6 +199670,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsCrewActionsDescription,
     settingsCrewActionsFull,
     settingsCrewActionsRunsAs,
+    settingsDecisionUseActionReviewName,
+    settingsDecisionUseActionReviewReads,
     settingsDecisionUseCardReaderChoice,
     settingsDecisionUseCardReaderCost,
     settingsDecisionUseCardReaderName,
@@ -200403,8 +200371,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsLevelsAlwaysUseLabel,
     settingsLevelsAlwaysUseNote,
     settingsLevelsBoardHint,
-    settingsLevelsCrewActionsHint,
-    settingsLevelsCrewActionsLeftOut,
     settingsLevelsDefaultReasoning,
     settingsLevelsDropAlready,
     settingsLevelsDropAlso,
@@ -203841,7 +203807,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "feedComputerWorkOn": ["name", "where"],
     "feedContainerFinished": [],
     "feedContainerStopped": [],
-    "feedCrewActionsAskFirst": [],
     "feedDeliveryBatched": [],
     "feedDeliveryInPlace": [],
     "feedDeliveryLocal": [],
@@ -204449,7 +204414,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "pastedFileRemove": ["lines"],
     "pastedFileRemoveNamed": ["name"],
     "placeAs": ["user"],
-    "placeCrewActionsWait": [],
     "placeHere": [],
     "placeOn": ["computer"],
     "placeOnOther": [],
@@ -205286,10 +205250,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsBudgetTitle": ["account"],
     "settingsBudgetWeek": [],
     "settingsBudgetWindow": [],
+    "settingsClaudePolicyAskFirstMode": [],
     "settingsClaudePolicyAutoMode": [],
     "settingsClaudePolicyCrew": [],
+    "settingsClaudePolicyCrewAskFirst": [],
     "settingsClaudePolicyCrewAuto": [],
-    "settingsClaudePolicyCrewStopped": [],
     "settingsClaudePolicyFirstMate": [],
     "settingsClaudePolicyFirstMateStopped": [],
     "settingsClaudePolicyHeading": [],
@@ -205340,6 +205305,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsCrewActionsDescription": [],
     "settingsCrewActionsFull": [],
     "settingsCrewActionsRunsAs": ["mode"],
+    "settingsDecisionUseActionReviewName": [],
+    "settingsDecisionUseActionReviewReads": [],
     "settingsDecisionUseCardReaderChoice": [],
     "settingsDecisionUseCardReaderCost": [],
     "settingsDecisionUseCardReaderName": [],
@@ -206039,8 +206006,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsLevelsAlwaysUseLabel": ["model"],
     "settingsLevelsAlwaysUseNote": [],
     "settingsLevelsBoardHint": ["key"],
-    "settingsLevelsCrewActionsHint": ["mode"],
-    "settingsLevelsCrewActionsLeftOut": ["mode"],
     "settingsLevelsDefaultReasoning": ["reasoning"],
     "settingsLevelsDropAlready": ["level"],
     "settingsLevelsDropAlso": ["level"],
@@ -222750,13 +222715,7 @@ ${startersHtml()}`;
      */
     isNew: boolean().optional(),
     /** The computer the model runs on, when it is not this Mac's. */
-    place: string().min(1).max(64).optional(),
-    /**
-     * The crew's approval mode on the first mate's computer, when it leaves
-     * this model out of the crew's routing: outside Full access only Claude
-     * runs crewmates (docs/managed-policy.md, "Approval modes").
-     */
-    crewActions: _enum(["auto", "ask"]).optional()
+    place: string().min(1).max(64).optional()
   });
   object({
     /** The listed rows (docs/model-lists.md): what the board shows. */
@@ -226148,12 +226107,6 @@ ${startersHtml()}`;
      * policy that turns bypass off"). Absent on an older side.
      */
     bypassWithheld: literal(true).optional(),
-    /**
-     * With `bypassWithheld`: it was the crew's own Crew actions, Ask first, not
-     * a Claude Code policy, that left the client in ask-first mode
-     * (docs/managed-policy.md, "Approval modes"). Absent on an older side.
-     */
-    askFirst: literal(true).optional(),
     /**
      * The computer that ran the turn stopped or crashed before it ended, as
      * the home's own quit cuts one: no provider failed it, so its messages go

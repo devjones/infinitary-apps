@@ -56,6 +56,7 @@ function lineText(line: CrewLine): string | undefined {
     case "said":
       return `assistant: ${line.text}`;
     case "tool":
+      // i18n-exempt: served to the reviewer model, never shown.
       return `tool ${line.name}: ${line.target}${line.result ? ` -> ${line.result.error ? "error: " : ""}${line.result.preview}` : ""}`;
     case "sent":
       return line.from === "captain" ? undefined : `${line.from} said: ${line.text}`;
@@ -86,7 +87,9 @@ export function transcriptTail(lines: readonly CrewLine[]): string {
 
 /** A timeline line's words for a verdict; its facts ride as data. */
 export function verdictLine(record: GateRecord): string {
+  // i18n-exempt: a timeline row's words, like the app's other record rows, kept in English with typed data
   const ran = record.run ? "Ran" : "Stopped";
+  // i18n-exempt: a timeline row's words, like the app's other record rows, kept in English with typed data
   const why: Record<GateRecord["step"], string> = {
     pass: "it only reads or edits the working copy",
     admin: "an administrator's rule refuses it",

@@ -89,6 +89,7 @@ export function runsAppCommand(line: string): boolean {
 }
 
 /** Claude's client tools that only read or keep the turn's own list. */
+// i18n-exempt: the client's tool names.
 const CLAUDE_READS = new Set([
   "Read",
   "Grep",
@@ -191,6 +192,7 @@ export function gateInput(input: unknown): string {
   } catch {
     whole = String(input);
   }
+  // i18n-exempt: served to the reviewer model, never shown.
   return whole.length > GATE_INPUT_MAX
     ? `${whole.slice(0, GATE_INPUT_MAX)} [cut: ${whole.length} characters]`
     : whole;

@@ -91,6 +91,7 @@ export function actionReviewState(input: ActionReviewInput): DecisionState {
       task_goal: cutText(input.goal, ACTION_REVIEW_LIMITS.goal),
       captain_words: cutText(input.captain, ACTION_REVIEW_LIMITS.captain),
       recent_work: cutTextEnd(input.transcript, ACTION_REVIEW_LIMITS.transcript),
+      // i18n-exempt: served to the reviewer model, never shown.
       trusted_places: cutText(
         input.trusted.length > 0 ? input.trusted.join("\n") : "(none known)",
         ACTION_REVIEW_LIMITS.trusted,
