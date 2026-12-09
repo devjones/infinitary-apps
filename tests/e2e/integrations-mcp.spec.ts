@@ -25,7 +25,7 @@ import { addedNote, NOTES_ADD_TOOL, NOTES_LIST_TITLE, SAMPLE_NOTES } from "../he
 import { scratchDir } from "../helpers/scratchDirs";
 import { serveSlack } from "../helpers/slackStandIn";
 import { cardBody } from "./frames";
-import { handoverCard, offeredCard } from "./handoverCards";
+import { handoverCard, leaveSettings, offeredCard } from "./handoverCards";
 import { askFirstmate } from "./lastTurn";
 import { type LaunchedApp, launchApp } from "./launch";
 import { resizeWindow } from "./layout";
@@ -904,6 +904,7 @@ test("Slack connects through the team's own app from its setup by keys, and the 
       const value = { kind: "mcp", name: "Slack Harbour", runs: SLACK_MCP_ADDRESS };
       const current = await page.evaluate(() => window.infinitary.integrations.list());
       const offer = offeredCard("integration-add", value, current);
+      await leaveSettings(page);
       await askFirstmate(
         page,
         APP_CATALOG_PROMPT_MARKER + JSON.stringify({ action: "integration-add", value }),
