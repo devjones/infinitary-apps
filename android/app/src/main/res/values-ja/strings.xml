@@ -1677,6 +1677,9 @@
     <string name="devicesJoinWorkOnlySay">渡したプロジェクトだけを、専用のサインインで実行します。</string>
     <string name="devicesJoinYourAccount">アカウント</string>
     <string name="devicesKeepsOwnCopy">専用の Infinitary のコピーで実行中</string>
+    <string name="devicesMoveCheckAddress">確認</string>
+    <string name="devicesMoveGiveAddress">別のアドレスを入力</string>
+    <string name="devicesMoveGivenAddressReached">%2$s が %1$s で応答しました。移動後、デバイスはこのアドレスを最初に試します。</string>
     <string name="devicesMoveLookOff">Computer cleanup ランブックがオフの間は、一等航海士は空き容量を探せません。先に 設定、ランブック でオンにしてください。</string>
     <string name="devicesMoveLookRoom">%1$s に移動するための空きができました。</string>
     <string name="devicesMoveLookStarted">一等航海士が %1$s で調査を始めています。そのカードに削除できるものが並びます。</string>

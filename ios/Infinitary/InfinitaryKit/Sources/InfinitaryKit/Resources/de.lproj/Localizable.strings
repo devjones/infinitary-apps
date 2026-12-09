@@ -1480,6 +1480,9 @@
 "devicesJoinWorkOnlySay" = "Er führt nur die Projekte aus, die du ihm gibst, mit eigenen Anmeldungen.";
 "devicesJoinYourAccount" = "Dein Konto";
 "devicesKeepsOwnCopy" = "Verwendet eine eigene Kopie von Infinitary";
+"devicesMoveCheckAddress" = "Prüfen";
+"devicesMoveGiveAddress" = "Andere Adresse eingeben";
+"devicesMoveGivenAddressReached" = "%2$@ hat unter %1$@ geantwortet. Nach dem Umzug versuchen deine Geräte es zuerst mit dieser Adresse.";
 "devicesMoveLookOff" = "Dein erster Offizier kann nicht nach Platz suchen, solange der Leitfaden Computer cleanup aus ist. Schalte ihn zuerst unter Einstellungen, Leitfäden ein.";
 "devicesMoveLookRoom" = "%1$@ hat jetzt Platz für den Umzug.";
 "devicesMoveLookStarted" = "Dein erster Offizier beginnt eine Durchsicht auf %1$@. Seine Karte listet, was weg kann.";

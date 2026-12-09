@@ -1807,6 +1807,9 @@
     <string name="devicesJoinWorkOnlySay">Ele executa só os projetos que você der a ele, com logins próprios.</string>
     <string name="devicesJoinYourAccount">Sua conta</string>
     <string name="devicesKeepsOwnCopy">Executa sua própria cópia do Infinitary</string>
+    <string name="devicesMoveCheckAddress">Verificar</string>
+    <string name="devicesMoveGiveAddress">Informar outro endereço</string>
+    <string name="devicesMoveGivenAddressReached">%2$s respondeu em %1$s. Após a transferência, seus dispositivos tentarão este endereço primeiro.</string>
     <string name="devicesMoveLookOff">Seu imediato não pode procurar espaço enquanto o manual Computer cleanup estiver desligado. Ligue-o primeiro em Ajustes, Manuais.</string>
     <string name="devicesMoveLookRoom">%1$s agora tem espaço para a mudança.</string>
     <string name="devicesMoveLookStarted">Seu imediato está começando uma verificação em %1$s. O cartão dele vai listar o que pode sair.</string>

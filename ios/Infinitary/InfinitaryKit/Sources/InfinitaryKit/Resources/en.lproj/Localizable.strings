@@ -1480,6 +1480,9 @@
 "devicesJoinWorkOnlySay" = "It runs only the projects you give it, with sign-ins of its own.";
 "devicesJoinYourAccount" = "Your account";
 "devicesKeepsOwnCopy" = "Runs a copy of Infinitary of its own";
+"devicesMoveCheckAddress" = "Check";
+"devicesMoveGiveAddress" = "Give another address";
+"devicesMoveGivenAddressReached" = "%2$@ answered at %1$@. Your devices will try this address first after the move.";
 "devicesMoveLookOff" = "Your first mate cannot look for space while the Computer cleanup runbook is off. Turn it on in Settings, Runbooks, first.";
 "devicesMoveLookRoom" = "%1$@ has room for the move now.";
 "devicesMoveLookStarted" = "Your first mate is starting a look on %1$@. Its card will list what can go.";

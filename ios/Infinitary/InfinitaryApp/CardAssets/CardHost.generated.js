@@ -54419,6 +54419,101 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Runs a copy of Infinitary of its own`;
   }
+  function devicesMoveCheckAddress() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تحقّق`;
+      case "de":
+        return `Prüfen`;
+      case "es":
+        return `Comprobar`;
+      case "fr":
+        return `Vérifier`;
+      case "ja":
+        return `確認`;
+      case "ko":
+        return `확인`;
+      case "pt-BR":
+        return `Verificar`;
+      case "ru":
+        return `Проверить`;
+      case "vi":
+        return `Kiểm tra`;
+      case "zh-Hans":
+        return `检查`;
+      case "zh-Hant":
+        return `檢查`;
+      case "en-XA":
+        return `[Çĥéçķ ~~]`;
+      case "ar-XB":
+        return `‮Check‬`;
+    }
+    return `Check`;
+  }
+  function devicesMoveGiveAddress() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إدخال عنوان آخر`;
+      case "de":
+        return `Andere Adresse eingeben`;
+      case "es":
+        return `Indicar otra dirección`;
+      case "fr":
+        return `Indiquer une autre adresse`;
+      case "ja":
+        return `別のアドレスを入力`;
+      case "ko":
+        return `다른 주소 입력`;
+      case "pt-BR":
+        return `Informar outro endereço`;
+      case "ru":
+        return `Указать другой адрес`;
+      case "vi":
+        return `Nhập địa chỉ khác`;
+      case "zh-Hans":
+        return `输入另一个地址`;
+      case "zh-Hant":
+        return `輸入另一個位址`;
+      case "en-XA":
+        return `[Ĝîṽé áñöţĥéŕ áððŕéšš ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Give another address‬`;
+    }
+    return `Give another address`;
+  }
+  function devicesMoveGivenAddressReached(input2) {
+    const address = input2.address;
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `استجاب ${name} على العنوان ${address}. ستجرّب أجهزتك هذا العنوان أولًا بعد النقل.`;
+      case "de":
+        return `${name} hat unter ${address} geantwortet. Nach dem Umzug versuchen deine Geräte es zuerst mit dieser Adresse.`;
+      case "es":
+        return `${name} respondió en ${address}. Tus dispositivos probarán primero esta dirección después del traslado.`;
+      case "fr":
+        return `${name} a répondu à l’adresse ${address}. Après le transfert, vos appareils essaieront cette adresse en premier.`;
+      case "ja":
+        return `${name} が ${address} で応答しました。移動後、デバイスはこのアドレスを最初に試します。`;
+      case "ko":
+        return `${name}이(가) ${address}에서 응답했습니다. 이동 후 기기에서 이 주소를 먼저 시도합니다.`;
+      case "pt-BR":
+        return `${name} respondeu em ${address}. Após a transferência, seus dispositivos tentarão este endereço primeiro.`;
+      case "ru":
+        return `Компьютер ${name} ответил по адресу ${address}. После переноса ваши устройства сначала попробуют этот адрес.`;
+      case "vi":
+        return `${name} đã phản hồi tại ${address}. Sau khi chuyển, các thiết bị của bạn sẽ thử địa chỉ này trước.`;
+      case "zh-Hans":
+        return `${name} 已在 ${address} 响应。迁移后，你的设备会先尝试此地址。`;
+      case "zh-Hant":
+        return `${name} 已在 ${address} 回應。移轉後，你的裝置會先嘗試此位址。`;
+      case "en-XA":
+        return `[${name} áñšŵéŕéð áţ ${address}. Ýöûŕ ðéṽîçéš ŵîļļ ţŕý ţĥîš áððŕéšš ƒîŕšţ áƒţéŕ ţĥé ɱöṽé. ~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${name}‮ answered at ‬${address}‮. Your devices will try this address first after the move.‬`;
+    }
+    return `${name} answered at ${address}. Your devices will try this address first after the move.`;
+  }
   function devicesMoveLookOff() {
     switch (currentLanguage()) {
       case "ar":
@@ -195887,6 +195982,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     devicesJoinWorkOnlySay,
     devicesJoinYourAccount,
     devicesKeepsOwnCopy,
+    devicesMoveCheckAddress,
+    devicesMoveGiveAddress,
+    devicesMoveGivenAddressReached,
     devicesMoveLookOff,
     devicesMoveLookRoom,
     devicesMoveLookStarted,
@@ -201462,6 +201560,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "devicesJoinWorkOnlySay": [],
     "devicesJoinYourAccount": [],
     "devicesKeepsOwnCopy": [],
+    "devicesMoveCheckAddress": [],
+    "devicesMoveGiveAddress": [],
+    "devicesMoveGivenAddressReached": ["address", "name"],
     "devicesMoveLookOff": [],
     "devicesMoveLookRoom": ["computer"],
     "devicesMoveLookStarted": ["computer"],

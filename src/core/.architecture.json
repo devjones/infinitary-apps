@@ -1966,7 +1966,7 @@
     {
       "from": "homeMove",
       "to": "devices",
-      "why": "keeps the home number, dials the new computer pinned to its key before the move, and adds the old home's window"
+      "why": "keeps the home number, checks the new computer’s key, adds the old home’s window, and installs its checked address"
     },
     {
       "from": "homeMove",

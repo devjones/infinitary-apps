@@ -1742,6 +1742,9 @@
     <string name="devicesJoinWorkOnlySay">It runs only the projects you give it, with sign-ins of its own.</string>
     <string name="devicesJoinYourAccount">Your account</string>
     <string name="devicesKeepsOwnCopy">Runs a copy of Infinitary of its own</string>
+    <string name="devicesMoveCheckAddress">Check</string>
+    <string name="devicesMoveGiveAddress">Give another address</string>
+    <string name="devicesMoveGivenAddressReached">%2$s answered at %1$s. Your devices will try this address first after the move.</string>
     <string name="devicesMoveLookOff">Your first mate cannot look for space while the Computer cleanup runbook is off. Turn it on in Settings, Runbooks, first.</string>
     <string name="devicesMoveLookRoom">%1$s has room for the move now.</string>
     <string name="devicesMoveLookStarted">Your first mate is starting a look on %1$s. Its card will list what can go.</string>

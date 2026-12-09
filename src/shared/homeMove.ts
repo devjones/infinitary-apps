@@ -100,6 +100,7 @@ export const homeMoveManifestSchema = z.object({
   from: z.object({ userData: z.string().min(1).max(4096), homeDir: z.string().min(1).max(4096) }),
   /** The old home's own name, which the new one says it came from. */
   name: z.string().min(1).max(160),
+  checkedAddress: z.object({ at: dialAddressSchema, by: z.string().min(1).max(64) }).optional(),
   /**
    * The old home's sign-ins, by name only: nothing of them crosses, and the
    * new home asks the captain for each (docs/devices.md, "What stays").
@@ -201,6 +202,7 @@ export const HOME_MOVE_RESUME_CHANGE = "home-move-resume";
  * computer whose hello lists it.
  */
 export const HOME_MOVE_REACH_CHANGE = "home-move-reach";
+export const HOME_MOVE_ADDED_ADDRESS_CHANGE = "home-move-added-address";
 
 /** How long the destination listens after `inf:home:reach`, in milliseconds. */
 export const HOME_REACH_LISTEN_MS = 60_000;
@@ -452,6 +454,8 @@ export const homeMoveReadySchema = z.object({
   deviceId: z.string().min(1).max(64),
   name: z.string().min(1).max(160),
   gaps: z.array(homeMoveGapSchema).max(64),
+  canGiveAddress: z.literal(true).optional(),
+  addressCheck: z.enum(["reached", "other-key", "no-answer"]).optional(),
 });
 export type HomeMoveReady = z.infer<typeof homeMoveReadySchema>;
 

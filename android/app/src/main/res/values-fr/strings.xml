@@ -1807,6 +1807,9 @@
     <string name="devicesJoinWorkOnlySay">Il n’exécute que les projets que vous lui confiez, avec ses propres connexions.</string>
     <string name="devicesJoinYourAccount">Votre compte</string>
     <string name="devicesKeepsOwnCopy">Exécute sa propre copie d’Infinitary</string>
+    <string name="devicesMoveCheckAddress">Vérifier</string>
+    <string name="devicesMoveGiveAddress">Indiquer une autre adresse</string>
+    <string name="devicesMoveGivenAddressReached">%2$s a répondu à l’adresse %1$s. Après le transfert, vos appareils essaieront cette adresse en premier.</string>
     <string name="devicesMoveLookOff">Votre second ne peut pas chercher d’espace tant que la procédure Computer cleanup est désactivée. Activez-la d’abord dans Réglages, Procédures.</string>
     <string name="devicesMoveLookRoom">%1$s a maintenant la place pour le déplacement.</string>
     <string name="devicesMoveLookStarted">Votre second commence un examen sur %1$s. Sa carte listera ce qui peut partir.</string>

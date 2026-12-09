@@ -1480,6 +1480,9 @@
 "devicesJoinWorkOnlySay" = "لا يشغّل إلا المشاريع التي تعطيها له، بتسجيلات دخول خاصة به.";
 "devicesJoinYourAccount" = "حسابك";
 "devicesKeepsOwnCopy" = "يشغّل نسخة خاصة به من Infinitary";
+"devicesMoveCheckAddress" = "تحقّق";
+"devicesMoveGiveAddress" = "إدخال عنوان آخر";
+"devicesMoveGivenAddressReached" = "استجاب %2$@ على العنوان %1$@. ستجرّب أجهزتك هذا العنوان أولًا بعد النقل.";
 "devicesMoveLookOff" = "لا يستطيع نائب القبطان البحث عن مساحة ما دام دليل التشغيل Computer cleanup متوقفًا. شغّله أولًا من الإعدادات، أدلة التشغيل.";
 "devicesMoveLookRoom" = "في %1$@ الآن مساحة تكفي للنقل.";
 "devicesMoveLookStarted" = "يبدأ نائب القبطان فحصًا على %1$@. ستعرض بطاقته ما يمكن حذفه.";

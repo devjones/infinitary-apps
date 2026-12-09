@@ -1677,6 +1677,9 @@
     <string name="devicesJoinWorkOnlySay">Máy chỉ chạy các dự án bạn giao, với các đăng nhập riêng.</string>
     <string name="devicesJoinYourAccount">Tài khoản của bạn</string>
     <string name="devicesKeepsOwnCopy">Chạy một bản sao Infinitary riêng</string>
+    <string name="devicesMoveCheckAddress">Kiểm tra</string>
+    <string name="devicesMoveGiveAddress">Nhập địa chỉ khác</string>
+    <string name="devicesMoveGivenAddressReached">%2$s đã phản hồi tại %1$s. Sau khi chuyển, các thiết bị của bạn sẽ thử địa chỉ này trước.</string>
     <string name="devicesMoveLookOff">Thuyền phó của bạn không thể tìm dung lượng trống khi quy trình Dọn dẹp máy tính đang tắt. Hãy bật nó trong Cài đặt, Quy trình trước.</string>
     <string name="devicesMoveLookRoom">%1$s hiện đã đủ chỗ cho việc chuyển sang.</string>
     <string name="devicesMoveLookStarted">Thuyền phó của bạn đang bắt đầu kiểm tra trên %1$s. Thẻ của thuyền phó sẽ liệt kê những gì có thể dọn bớt.</string>

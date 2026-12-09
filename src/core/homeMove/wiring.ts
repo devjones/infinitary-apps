@@ -3,6 +3,7 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 import { deviceLabel, deviceRunsWork } from "@shared/devices";
 import {
+  HOME_MOVE_ADDED_ADDRESS_CHANGE,
   HOME_MOVE_CHANGE,
   HOME_MOVE_PACKS_CHANGE,
   HOME_MOVE_REACH_CHANGE,
@@ -135,6 +136,9 @@ export function outgoingHomeMove(
       [HOME_MOVE_CHANGE, HOME_MOVE_PACKS_CHANGE, HOME_MOVE_REACH_CHANGE].every(
         (change) => services.workDevices.version(deviceId)?.changes?.includes(change) ?? false,
       ),
+    speaksAddedAddress: (deviceId) =>
+      services.workDevices.version(deviceId)?.changes?.includes(HOME_MOVE_ADDED_ADDRESS_CHANGE) ??
+      false,
     speaksResume: (deviceId) =>
       services.workDevices.version(deviceId)?.changes?.includes(HOME_MOVE_RESUME_CHANGE) ?? false,
     pinOf: (deviceId) => services.devices.keyPinOf(deviceId),

@@ -158,6 +158,7 @@ export type OutgoingHost = {
   ask: (deviceId: string, channel: string, args: unknown) => Promise<unknown>;
   /** The computer is connected and its version lists the move's contract change. */
   speaksMove: (deviceId: string) => boolean;
+  speaksAddedAddress?: (deviceId: string) => boolean;
   /**
    * Its version lists `home-move-resume`: it answers what an earlier
    * unfinished move left there, and drops that once a move is cancelled.
@@ -313,6 +314,7 @@ type Running = {
   resumes?: boolean;
   /** The destination's addresses that answered the reach check before the stop, in its own order. */
   reached?: string[];
+  givenAddress?: string;
   /** The destination went out of reach before the stop: the copy waits for it to be back. */
   away?: Promise<void>;
   /** Where the copy stood at its last step, which the step that waits for the destination repeats. */
@@ -341,6 +343,20 @@ const READ_AHEAD = 32;
 /** The old home's list of the record for a move, in the move's own folder (`MoveList`). */
 const LIST_FILE = "list.db";
 
+function checkedAddress(
+  reach: ReachResult,
+  given: string,
+): NonNullable<HomeMoveReady["addressCheck"]> {
+  if (reach.answered.includes(given)) return "reached";
+  return reach.tried.some(({ address, why }) => address === given && why.kind === "other-key")
+    ? "other-key"
+    : "no-answer";
+}
+
+function withoutGivenTried(reach: ReachResult, given?: string): ReachResult {
+  return { ...reach, tried: reach.tried.filter(({ address }) => address !== given) };
+}
+
 /**
  * The old home's side of moving the first mate (docs/devices.md, "Moving the
  * first mate"): the Ready list before the click, then the move - started
@@ -363,15 +379,20 @@ export class OutgoingHomeMove {
   }
 
   /** The Ready list for `deviceId`: each gap the captain should know before moving there. */
-  async ready(deviceId: string, leave: MoveLeave = KEEP_BOTH): Promise<HomeMoveReady> {
-    return (await this.check(deviceId, leave)).ready;
+  async ready(
+    deviceId: string,
+    leave: MoveLeave = KEEP_BOTH,
+    address?: string,
+  ): Promise<HomeMoveReady> {
+    return (await this.check(deviceId, leave, address)).ready;
   }
 
   private async check(
     deviceId: string,
     leave: MoveLeave,
+    address?: string,
   ): Promise<{ ready: HomeMoveReady; secrets: SecretsRoute; stay?: StayReason; left: number }> {
-    const { left, ...ready } = await this.readyList(deviceId, leave);
+    const { left, ...ready } = await this.readyList(deviceId, leave, address);
     return {
       ready: { ...ready, gaps: ready.gaps.slice(0, 64) },
       secrets: ready.secrets,
@@ -383,6 +404,7 @@ export class OutgoingHomeMove {
   private async readyList(
     deviceId: string,
     leave: MoveLeave,
+    address?: string,
   ): Promise<HomeMoveReady & { secrets: SecretsRoute; stay?: StayReason; left?: number }> {
     let secrets: SecretsRoute = "stay";
     let stay: StayReason | undefined;
@@ -416,6 +438,9 @@ export class OutgoingHomeMove {
       gaps.push({ id: "first-mate-there", level: "blocks", text: words.firstMateThere(name) });
     if (!facts.background)
       gaps.push({ id: "background", level: "blocks", text: words.noBackground(name) });
+    const canGiveAddress = this.host.speaksAddedAddress?.(deviceId) === true;
+    const given = canGiveAddress ? address : undefined;
+    let addressCheck: HomeMoveReady["addressCheck"];
     if (facts.addresses.length === 0)
       gaps.push({ id: "addresses", level: "blocks", text: words.noAddresses(name) });
     let reached: string | undefined;
@@ -423,15 +448,23 @@ export class OutgoingHomeMove {
       // Only an address that answers with that computer's own key keeps the devices with the first mate after the move.
       let reach: ReachResult;
       try {
-        reach = await this.reach(deviceId, (channel, args) =>
-          this.host.ask(deviceId, channel, args),
+        reach = await this.reach(
+          deviceId,
+          (channel, args) => this.host.ask(deviceId, channel, args),
+          given,
         );
+        if (given) addressCheck = checkedAddress(reach, given);
       } catch {
         gaps.push({ id: "out-of-reach", level: "blocks", text: words.outOfReach(name) });
         return { deviceId, name, gaps, secrets };
       }
       [reached] = reach.answered;
-      if (!reached) gaps.push({ id: "reach", level: "blocks", ...words.reachNone(name, reach) });
+      if (!reach.answered.length)
+        gaps.push({
+          id: "reach",
+          level: "blocks",
+          ...words.reachNone(name, withoutGivenTried(reach, given)),
+        });
     }
     const size = await this.moveSize();
     const short = spaceShort(size, facts);
@@ -468,7 +501,8 @@ export class OutgoingHomeMove {
           text: words.taskStays(task.refusal ?? task.id),
         });
     // Where the devices go first is the first note, after every line that blocks.
-    if (reached) gaps.push({ id: "reached", level: "notes", text: words.reached(name, reached) });
+    if (reached && addressCheck !== "reached")
+      gaps.push({ id: "reached", level: "notes", text: words.reached(name, reached) });
     const moving = tasks.filter((task) => task.movable);
     if (moving.length)
       gaps.push({ id: "tasks", level: "notes", text: words.tasksMoveFirst(moving.length, name) });
@@ -540,7 +574,16 @@ export class OutgoingHomeMove {
       });
     if (this.host.dictationOn())
       gaps.push({ id: "dictation", level: "notes", text: words.dictation(name) });
-    return { deviceId, name, gaps, secrets, ...(stay ? { stay } : {}), left: facts.leftBytes ?? 0 };
+    return {
+      deviceId,
+      name,
+      gaps,
+      secrets,
+      ...(stay ? { stay } : {}),
+      left: facts.leftBytes ?? 0,
+      ...(canGiveAddress ? { canGiveAddress: true } : {}),
+      ...(addressCheck ? { addressCheck } : {}),
+    };
   }
 
   /**
@@ -551,10 +594,19 @@ export class OutgoingHomeMove {
   private async reach(
     deviceId: string,
     ask: (channel: string, args: unknown) => Promise<unknown>,
+    given?: string,
   ): Promise<ReachResult> {
     const answer = homeReachAnswerSchema.parse(await ask(HOME_REACH_ORDER, []));
     const reach = await dialReach(
-      answer,
+      given
+        ? {
+            ...answer,
+            addresses: [
+              { address: given },
+              ...answer.addresses.filter(({ address }) => address !== given),
+            ],
+          }
+        : answer,
       this.host.pinOf(deviceId),
       this.host.dial,
       REACH_DIAL_MS,
@@ -604,6 +656,7 @@ export class OutgoingHomeMove {
   async start(
     deviceId: string,
     leave: MoveLeave = KEEP_BOTH,
+    address?: string,
   ): Promise<{ ok: boolean; text: string }> {
     if (this.running || this.starting) return { ok: false, text: HOME_MOVE_WORDS.alreadyMoving };
     this.starting = true;
@@ -612,9 +665,14 @@ export class OutgoingHomeMove {
     let secrets: Running["secrets"];
     let left = 0;
     try {
-      const checked = await this.check(deviceId, leave);
+      const checked = await this.check(deviceId, leave, address);
       ready = checked.ready;
       left = checked.left;
+      if (address && ready.addressCheck !== "reached")
+        return {
+          ok: false,
+          text: HOME_MOVE_WORDS.givenAddressFailed(ready.name, address, ready.addressCheck),
+        };
       const blocking = ready.gaps.find((gap) => gap.level === "blocks");
       if (blocking) return { ok: false, text: blocking.text };
       // Kept here and not going: the move's first and last steps say so, as
@@ -637,6 +695,7 @@ export class OutgoingHomeMove {
       cancelled: false,
       frozen: false,
       ...(resumes ? { resumes } : {}),
+      ...(address ? { givenAddress: address } : {}),
       ...(resumes && left > 0 ? { reuse: true } : {}),
       ...(secrets ? { secrets } : {}),
     };
@@ -768,9 +827,16 @@ export class OutgoingHomeMove {
       if (facts.appVersion !== this.host.appVersion)
         throw new Error(words.version(running.name, facts.appVersion, this.host.appVersion));
       // So is the reach check: an address may have gone while the copy crossed.
-      const reach = await this.reach(running.to, (channel, args) =>
-        this.ask(running, channel, args),
+      const reach = await this.reach(
+        running.to,
+        (channel, args) => this.ask(running, channel, args),
+        running.givenAddress,
       );
+      if (running.givenAddress) {
+        const outcome = checkedAddress(reach, running.givenAddress);
+        if (outcome !== "reached")
+          throw new Error(words.givenAddressFailed(running.name, running.givenAddress, outcome));
+      }
       if (!reach.answered.length) throw new Error(words.reachNoneSaid(running.name, reach));
       running.reached = reach.answered;
       if (running.cancelled) throw new Cancelled();
@@ -798,6 +864,9 @@ export class OutgoingHomeMove {
         projects,
         from: { userData: this.host.userData, homeDir: this.host.homeDir },
         name: (await this.host.ownName()).slice(0, 160),
+        ...(running.givenAddress
+          ? { checkedAddress: { at: running.givenAddress, by: movedHome.deviceId } }
+          : {}),
         signIns: {
           providers: this.host.providers().slice(0, 64),
           forges: this.host.forges().slice(0, 64),

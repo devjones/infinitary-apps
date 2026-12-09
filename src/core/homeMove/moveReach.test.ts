@@ -1,4 +1,4 @@
-import { mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import {
   HOME_ABANDON_ORDER,
@@ -223,6 +223,89 @@ describe("the reach check before a move", () => {
     expect(failed.stage).toBe("failed");
     expect(failed.text).toContain("sudo ufw allow 47623/tcp");
     expect(failed.text).toContain(m.devicesMoveReachNone({ computer: "Mac mini" }));
+  });
+
+  it("keeps a given address only when the destination answers there at Move now and before the stop", async () => {
+    const offered = "192.168.1.30:47213";
+    const given = "192.168.1.12:47624";
+    const outcomes = ["other", "none", "key"] as const;
+    for (const atClick of outcomes) {
+      for (const beforeStop of outcomes) {
+        const to = destination();
+        let outcome = atClick;
+        let asks = 0;
+        const stand = reaching({ addresses: [{ address: offered }] }, (address) =>
+          address === given ? outcome : "none",
+        );
+        const told: HomeMoved[] = [];
+        const { outgoing, progress, handOvers, held } = move(oldHome(), to, {
+          speaksAddedAddress: () => true,
+          ask: async (id, channel, args) => {
+            if (channel === HOME_REACH_ORDER && ++asks === 3) outcome = beforeStop;
+            return stand.ask(to)(id, channel, args);
+          },
+          dial: stand.dial,
+          tellMoved: async (moved) => {
+            told.push(moved);
+          },
+        });
+        const added = join(to.homeData, "devices", "added-addresses.json");
+        const ready = await outgoing.ready("mini", undefined, given);
+        expect(ready.addressCheck).toBe(
+          atClick === "key" ? "reached" : atClick === "other" ? "other-key" : "no-answer",
+        );
+        expect(ready.gaps.some((gap) => gap.id === "reach")).toBe(atClick !== "key");
+        expect(existsSync(added)).toBe(false);
+        const start = await outgoing.start("mini", undefined, given);
+        expect(start.ok).toBe(atClick === "key");
+        if (atClick === "key")
+          expect((await finished(progress)).stage).toBe(beforeStop === "key" ? "moved" : "failed");
+        else
+          expect(start.text).toBe(
+            atClick === "other"
+              ? m.settingsControllingReachOtherKey({ name: "Mac mini", address: given })
+              : m.settingsControllingReachNoAnswer({ address: given }),
+          );
+        if (atClick === "key" && beforeStop === "key") {
+          const [address] = JSON.parse(readFileSync(added, "utf8")).added;
+          expect(address).toMatchObject({ address: given });
+          expect(handOvers.map((handOver) => handOver?.grant.at)).toEqual([given]);
+          expect(told.map(({ addresses }) => addresses)).toEqual([[given, offered]]);
+        } else {
+          expect(existsSync(added)).toBe(false);
+          expect(handOvers).toEqual([]);
+          expect(told).toEqual([]);
+          expect(held).toEqual([]);
+        }
+      }
+    }
+  });
+
+  it("keeps the no-network-address blocker when the Ready list cannot offer a check", async () => {
+    const to = destination();
+    to.incoming = new IncomingHomeMove({
+      homeData: to.homeData,
+      arrivingDir: join(to.homeData, "work", HOME_ARRIVING_DIR),
+      homeDir: to.homeDir,
+      claudeDir: null,
+      appVersion: VERSION,
+      addresses: () => [],
+      reach: listensEverywhere(() => []),
+      background: true,
+      free: () => ROOMY,
+      startHome: async () => true,
+      log: () => {},
+    });
+    const stand = reaching({ addresses: [] }, () => "none");
+    const { outgoing } = move(oldHome(), to, {
+      speaksAddedAddress: () => true,
+      ask: stand.ask(to),
+      dial: stand.dial,
+    });
+    const { gaps } = await outgoing.ready("mini");
+    expect(gaps.filter((gap) => gap.level === "blocks").map((gap) => gap.id)).toEqual([
+      "addresses",
+    ]);
   });
 
   it("puts the addresses that answered first in the new grant and in what every device is told", async () => {

@@ -618,10 +618,14 @@ export type FirstmateApi = {
     /** Moving the first mate to a computer that runs work (docs/devices.md, "Moving the first mate"). */
     homeMove: {
       /** The Ready list: each gap on that computer before the move. */
-      ready: (deviceId: string, leave?: MoveLeave) => Promise<HomeMoveReady>;
+      ready: (deviceId: string, leave?: MoveLeave, address?: string) => Promise<HomeMoveReady>;
       /** The captain's click: answers at once, and progress pushes say the rest. */
       /** `leave` is what this computer keeps on once the first mate left (`MoveLeave`); both when absent. */
-      start: (deviceId: string, leave?: MoveLeave) => Promise<{ ok: boolean; text: string }>;
+      start: (
+        deviceId: string,
+        leave?: MoveLeave,
+        address?: string,
+      ) => Promise<{ ok: boolean; text: string }>;
       /** Stops a move that has not stopped the first mate yet. */
       cancel: () => Promise<{ ok: boolean; text: string }>;
       /** Starts the first mate here again once the computer it moves to stayed out of reach. */

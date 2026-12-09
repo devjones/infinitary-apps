@@ -1677,6 +1677,9 @@
     <string name="devicesJoinWorkOnlySay">它只執行你交給它的專案，使用它自己的登入。</string>
     <string name="devicesJoinYourAccount">你的帳號</string>
     <string name="devicesKeepsOwnCopy">正在執行自己的 Infinitary 副本</string>
+    <string name="devicesMoveCheckAddress">檢查</string>
+    <string name="devicesMoveGiveAddress">輸入另一個位址</string>
+    <string name="devicesMoveGivenAddressReached">%2$s 已在 %1$s 回應。移轉後，你的裝置會先嘗試此位址。</string>
     <string name="devicesMoveLookOff">Computer cleanup 作業手冊關閉時，你的大副無法查找可騰出的空間。請先在 設定、作業手冊 中開啟它。</string>
     <string name="devicesMoveLookRoom">%1$s 現在有足夠空間進行移動。</string>
     <string name="devicesMoveLookStarted">你的大副正在 %1$s 上開始查看。它的卡片會列出可以刪除的內容。</string>

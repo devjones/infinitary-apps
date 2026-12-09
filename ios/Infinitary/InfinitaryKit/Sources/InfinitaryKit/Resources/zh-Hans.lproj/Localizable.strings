@@ -1480,6 +1480,9 @@
 "devicesJoinWorkOnlySay" = "它只运行你交给它的项目，使用它自己的登录。";
 "devicesJoinYourAccount" = "你的账户";
 "devicesKeepsOwnCopy" = "正在运行自己的 Infinitary 副本";
+"devicesMoveCheckAddress" = "检查";
+"devicesMoveGiveAddress" = "输入另一个地址";
+"devicesMoveGivenAddressReached" = "%2$@ 已在 %1$@ 响应。迁移后，你的设备会先尝试此地址。";
 "devicesMoveLookOff" = "Computer cleanup 操作手册关闭时，你的大副无法查找可腾出的空间。请先在 设置、操作手册 中打开它。";
 "devicesMoveLookRoom" = "%1$@ 现在有足够空间进行移动。";
 "devicesMoveLookStarted" = "你的大副正在 %1$@ 上开始查看。它的卡片会列出可以删除的内容。";

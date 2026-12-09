@@ -12,6 +12,7 @@ import type { AddressInfo } from "node:net";
 import { dirname, join } from "node:path";
 import { createServer as createTlsServer } from "node:tls";
 import { expect, type Page, test } from "@playwright/test";
+import { HomeLink } from "../../src/core/devices/homeLink";
 import { readHomeNumber } from "../../src/core/devices/homeNumber";
 import { createKeyIdentity } from "../../src/core/devices/identity";
 import { JoinedHome } from "../../src/core/devices/joinedHome";
@@ -32,6 +33,7 @@ import {
 import { COMMAND_NOTICE_WORDS } from "../../src/shared/commandNotice";
 import { CONNECTION_PORT } from "../../src/shared/connection";
 import { buildPairingLink, parsePairingLink, splitDialAddress } from "../../src/shared/devices";
+import type { HomeMoved } from "../../src/shared/homeMove";
 import * as m from "../../src/shared/i18n/messages.generated";
 import { secretName } from "../../src/shared/secretNames";
 import {
@@ -51,6 +53,7 @@ import { FIRST_CONTACT_TIMEOUT_MS } from "./helperContact";
 import { type HelperRun, startHelper } from "./helperRun";
 import { builtAppDir, type LaunchedApp, launchApp } from "./launch";
 import { heroShot, regionShot } from "./pictures";
+import { readyAddressRoutes } from "./scenarios/readyAddressRoutes";
 import { launchSecrets, type SecretsJourneyGlobal, secretsArea } from "./secretsHarness";
 import { settingsSection } from "./settings";
 import { shownCard } from "./stack";
@@ -271,8 +274,7 @@ test("the captain moves the live first mate to a computer that runs work: the ol
  * Platform prerequisites: none; it runs on Linux and the Mac.
  * Shared resources: one loopback port this journey claims.
  */
-test("a computer that answers at none of the addresses it would give your devices: the Ready list says so and Move now stays off, and a move goes to the address that answered", async () => {
-  test.setTimeout(300_000);
+async function reachMoveFixture() {
   const proDir = scratchDir("infinitary-home-move-reach-pro-");
   const pro = await launchApp({ userDataDir: proDir, env: MACBOOK });
   apps.push(pro);
@@ -283,6 +285,7 @@ test("a computer that answers at none of the addresses it would give your device
   const unreachable = `172.31.254.77:${miniPort}`;
   const loopback = `127.0.0.1:${miniPort}`;
   let offered = [unreachable];
+  let destination: Promise<LaunchedApp> | undefined;
   const invite = await pro.page.evaluate(() => window.infinitary.devices.invite({ kind: "work" }));
   const joined = await joinHome({
     text: invite.link,
@@ -304,13 +307,16 @@ test("a computer that answers at none of the addresses it would give your device
     // No firewall to report, whatever the runner's own reads.
     homeFirewall: async () => null,
     startHome: async () => {
-      void launchApp({
+      destination = launchApp({
         userDataDir: dirname(dataDir),
         env: {
           INFINITARY_DEVICE_NAME: "Mac mini",
           INFINITARY_CONNECTION_LOOPBACK_PORT: String(miniPort),
         },
-      }).then((app) => apps.push(app));
+      }).then((app) => {
+        apps.push(app);
+        return app;
+      });
       return true;
     },
   });
@@ -327,9 +333,42 @@ test("a computer that answers at none of the addresses it would give your device
     await expect(ready).toBeVisible();
   };
 
+  return {
+    pro,
+    proDir,
+    miniRoot,
+    miniPort,
+    unreachable,
+    loopback,
+    ready,
+    moveNow,
+    openReady,
+    offerLoopback: (available = true) => {
+      offered = available ? [unreachable, loopback] : [unreachable];
+    },
+    destination: () => destination,
+    deviceId: joined.grant.deviceId,
+  };
+}
+
+test("a computer that answers at none of the addresses it would give your devices: the Ready list says so and Move now stays off, and a move goes to the address that answered", async () => {
+  test.setTimeout(300_000);
+  const {
+    pro,
+    proDir,
+    miniRoot,
+    unreachable,
+    loopback,
+    ready,
+    moveNow,
+    openReady,
+    offerLoopback,
+    deviceId,
+  } = await reachMoveFixture();
+
   await test.step("Mac mini answers at none of its addresses: the Ready list blocks, naming each", async () => {
     await openDevices(pro.page);
-    await selectDevice(pro.page, joined.grant.deviceId);
+    await selectDevice(pro.page, deviceId);
     await openReady();
     const reach = ready.locator('[data-gap="reach"]');
     await expect(reach).toHaveAttribute("data-level", "blocks", { timeout: 30_000 });
@@ -351,7 +390,7 @@ test("a computer that answers at none of the addresses it would give your device
 
   const exited = new Promise<void>((resolve) => pro.app.process().once("exit", () => resolve()));
   await test.step("once Mac mini answers at one, the move goes ahead, and the window keeps that address first", async () => {
-    offered = [unreachable, loopback];
+    offerLoopback();
     await openReady();
     await expect(moveNow).toBeEnabled({ timeout: 30_000 });
     await expect(ready.locator('[data-gap="reach"]')).toHaveCount(0);
@@ -376,6 +415,132 @@ test("a computer that answers at none of the addresses it would give your device
       m.settingsDevicesLivesThere(),
     );
   });
+});
+
+/** The approved Ready list recovery (#386): the old home checks a forwarded
+ * port end to end before moving, then opens at that port as a window again. */
+test("the Ready list checks another address and the move gives it to devices first", async () => {
+  test.setTimeout(300_000);
+  const {
+    pro,
+    proDir,
+    miniPort,
+    unreachable: fixtureUnreachable,
+    ready,
+    moveNow,
+    openReady,
+    offerLoopback,
+    destination,
+    deviceId,
+  } = await reachMoveFixture();
+  const viewerDir = scratchDir("infinitary-home-move-witness-");
+  const invite = await pro.page.evaluate(() => window.infinitary.devices.invite({ kind: "mac" }));
+  const joined = await joinHome({
+    text: invite.link,
+    dataDir: viewerDir,
+    io: { say: () => {}, ask: async () => "yes" },
+    device: { name: "MacBook Air", user: BUILDER },
+    timeoutMs: 5_000,
+  });
+  if (!joined.ok) throw new Error(joined.reason);
+  const notices: HomeMoved[] = [];
+  const witness = new HomeLink({
+    grant: joined.grant,
+    as: "view",
+    onPush: () => {},
+    onMoved: (notice) => {
+      notices.push(notice);
+    },
+  });
+
+  const { given, otherAt, closed, setForwarding, close } = await readyAddressRoutes(miniPort);
+  try {
+    witness.start();
+    await expect
+      .poll(() => witness.state().contact, { timeout: FIRST_CONTACT_TIMEOUT_MS })
+      .toBe("in-reach");
+    await openDevices(pro.page);
+    await selectDevice(pro.page, deviceId);
+    await openReady();
+    const open = ready.getByRole("button", { name: m.devicesMoveGiveAddress() });
+    await expect(open).toBeVisible({ timeout: 30_000 });
+    await expect(moveNow).toBeDisabled();
+    await regionShot(ready, test.info().outputPath("ready-address-blocked.png"));
+    await pressKey(open, "Enter");
+    const field = ready.getByLabel(m.settingsDevicesAddressTitle());
+    await expect(field).toBeFocused();
+    await field.press("Escape");
+    await expect(open).toBeFocused();
+    await pressKey(open, "Enter");
+    await field.fill(closed);
+    await field.press("Enter");
+    const alert = ready.getByRole("alert");
+    await expect(alert).toHaveText(m.settingsControllingReachNoAnswer({ address: closed }), {
+      timeout: 30_000,
+    });
+    await expect(moveNow).toBeDisabled();
+    await regionShot(ready, test.info().outputPath("ready-address-no-answer.png"));
+    await field.fill(otherAt);
+    await field.press("Enter");
+    await expect(alert).toHaveText(
+      m.settingsControllingReachOtherKey({ name: "Mac mini", address: otherAt }),
+      { timeout: 30_000 },
+    );
+    await expect(moveNow).toBeDisabled();
+    await regionShot(ready, test.info().outputPath("ready-address-other-key.png"));
+    // The temporary reach listener now has a loopback interface to listen on;
+    // the typed port forwards to it rather than being one of its own addresses.
+    offerLoopback();
+    await field.fill(given);
+    await regionShot(ready, test.info().outputPath("ready-address-field.png"));
+    await field.press("Enter");
+    await expect(ready.getByRole("status")).toHaveText(
+      m.devicesMoveGivenAddressReached({ name: "Mac mini", address: given }),
+      { timeout: 30_000 },
+    );
+    await expect(ready.locator('[data-gap="reach"]')).toHaveCount(0);
+    await expect(moveNow).toBeEnabled();
+    await regionShot(ready, test.info().outputPath("ready-address-checked.png"));
+
+    setForwarding(false);
+    offerLoopback(false);
+    await pressKey(moveNow, "Enter");
+    await expect(alert).toHaveText(m.settingsControllingReachNoAnswer({ address: given }), {
+      timeout: 30_000,
+    });
+    await expect(open).toBeVisible({ timeout: 30_000 });
+    await expect(moveNow).toBeDisabled();
+    await regionShot(ready, test.info().outputPath("ready-address-expired.png"));
+
+    setForwarding(true);
+    offerLoopback();
+    await pressKey(open, "Enter");
+    await field.fill(given);
+    await field.press("Enter");
+    await expect(moveNow).toBeEnabled({ timeout: 30_000 });
+    await expect(alert).toHaveCount(0);
+    const exited = new Promise<void>((resolve) => pro.app.process().once("exit", () => resolve()));
+    await pressKey(moveNow, "Enter");
+    await exited;
+    expect(new JoinedHome(join(proDir, "joined"), () => {}).read()?.grant.at).toBe(given);
+    await expect
+      .poll(() => notices.map(({ addresses }) => addresses))
+      .toEqual([[given, `127.0.0.1:${miniPort}`, fixtureUnreachable]]);
+    const home = await destination();
+    if (!home) throw new Error("The work mode never started the first mate.");
+    const oldWindow = await launchApp({ userDataDir: proDir, env: MACBOOK });
+    apps.push(oldWindow);
+    await expect(oldWindow.page.locator("[data-remote-control]")).toHaveAttribute(
+      "data-remote-control",
+      "in-reach",
+      { timeout: 90_000 },
+    );
+    const { added } = await home.page.evaluate(() => window.infinitary.devices.addresses());
+    expect(added?.map(({ address }) => address)).toEqual([given]);
+  } finally {
+    witness.close();
+    close();
+  }
 });
 
 /**

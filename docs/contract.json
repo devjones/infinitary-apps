@@ -17730,11 +17730,14 @@
               "run"
             ],
             "additionalProperties": false
+          },
+          {
+            "type": "string"
           }
         ],
         "items": false,
         "minItems": 1,
-        "maxItems": 2
+        "maxItems": 3
       },
       "response": {
         "type": "object",
@@ -17830,6 +17833,18 @@
                 "text"
               ]
             }
+          },
+          "canGiveAddress": {
+            "type": "boolean",
+            "const": true
+          },
+          "addressCheck": {
+            "type": "string",
+            "enum": [
+              "reached",
+              "other-key",
+              "no-answer"
+            ]
           }
         },
         "required": [
@@ -17865,11 +17880,14 @@
               "run"
             ],
             "additionalProperties": false
+          },
+          {
+            "type": "string"
           }
         ],
         "items": false,
         "minItems": 1,
-        "maxItems": 2
+        "maxItems": 3
       },
       "response": {
         "type": "object",

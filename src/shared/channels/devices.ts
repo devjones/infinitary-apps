@@ -194,7 +194,11 @@ export const deviceChannels = {
     surface: "core",
     reach: "views",
     // The words name what the computer the move leaves keeps (`home-move-leave`).
-    request: z.tuple([z.string().min(1).max(64), moveLeaveSchema.optional()]),
+    request: z.tuple([
+      z.string().min(1).max(64),
+      moveLeaveSchema.optional(),
+      dialAddressSchema.optional(),
+    ]),
     response: homeMoveReadySchema,
   },
   "inf:home-move:start": {
@@ -202,7 +206,11 @@ export const deviceChannels = {
     surface: "core",
     reach: "views",
     // What the computer the move leaves keeps on (`MoveLeave`); both when absent (`home-move-leave`).
-    request: z.tuple([z.string().min(1).max(64), moveLeaveSchema.optional()]),
+    request: z.tuple([
+      z.string().min(1).max(64),
+      moveLeaveSchema.optional(),
+      dialAddressSchema.optional(),
+    ]),
     response: z.strictObject({ ok: z.boolean(), text: z.string().min(1).max(600) }),
   },
   "inf:home-move:cancel": {

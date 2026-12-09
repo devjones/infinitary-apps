@@ -1480,6 +1480,9 @@
 "devicesJoinWorkOnlySay" = "Solo ejecuta los proyectos que le des, con sus propios inicios de sesión.";
 "devicesJoinYourAccount" = "Tu cuenta";
 "devicesKeepsOwnCopy" = "Ejecuta su propia copia de Infinitary";
+"devicesMoveCheckAddress" = "Comprobar";
+"devicesMoveGiveAddress" = "Indicar otra dirección";
+"devicesMoveGivenAddressReached" = "%2$@ respondió en %1$@. Tus dispositivos probarán primero esta dirección después del traslado.";
 "devicesMoveLookOff" = "Tu primer oficial no puede buscar espacio mientras el manual Computer cleanup esté desactivado. Actívalo primero en Configuración, Manuales.";
 "devicesMoveLookRoom" = "%1$@ ya tiene espacio para la mudanza.";
 "devicesMoveLookStarted" = "Tu primer oficial está empezando una revisión en %1$@. Su tarjeta listará lo que se puede quitar.";

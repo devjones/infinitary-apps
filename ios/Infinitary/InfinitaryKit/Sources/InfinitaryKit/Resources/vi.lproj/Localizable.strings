@@ -1480,6 +1480,9 @@
 "devicesJoinWorkOnlySay" = "Máy chỉ chạy các dự án bạn giao, với các đăng nhập riêng.";
 "devicesJoinYourAccount" = "Tài khoản của bạn";
 "devicesKeepsOwnCopy" = "Chạy một bản sao Infinitary riêng";
+"devicesMoveCheckAddress" = "Kiểm tra";
+"devicesMoveGiveAddress" = "Nhập địa chỉ khác";
+"devicesMoveGivenAddressReached" = "%2$@ đã phản hồi tại %1$@. Sau khi chuyển, các thiết bị của bạn sẽ thử địa chỉ này trước.";
 "devicesMoveLookOff" = "Thuyền phó của bạn không thể tìm dung lượng trống khi quy trình Dọn dẹp máy tính đang tắt. Hãy bật nó trong Cài đặt, Quy trình trước.";
 "devicesMoveLookRoom" = "%1$@ hiện đã đủ chỗ cho việc chuyển sang.";
 "devicesMoveLookStarted" = "Thuyền phó của bạn đang bắt đầu kiểm tra trên %1$@. Thẻ của thuyền phó sẽ liệt kê những gì có thể dọn bớt.";
