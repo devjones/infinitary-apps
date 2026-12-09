@@ -190,19 +190,28 @@ export function grownFrom(
   return first && now && grew(first, now) ? first : undefined;
 }
 
-/** The first reviewed round's lines on a builder's own record, when the change has grown since. */
+/**
+ * The first reviewed round's lines on a builder's own record, when the change
+ * has grown since: one indexed seek for that round's verdict, never the
+ * builder's whole timeline.
+ */
 export function grownFromRecord(
-  reader: Pick<ReviewHistoryReader, "timeline">,
+  reader: {
+    firstWithObject(
+      id: string,
+      kind: "review",
+      key: string,
+      textKey?: string,
+    ): TaskEvent | undefined;
+  },
   builderId: string,
   now: RoundLines | undefined,
 ): RoundLines | undefined {
   if (!now) return undefined;
-  for (const event of reader.timeline(builderId)) {
-    if (event.kind !== "review" || typeof event.data?.reviewVerdict !== "string") continue;
-    const lines = roundLinesSchema.safeParse(event.data?.reviewLines);
-    if (lines.success) return grew(lines.data, now) ? lines.data : undefined;
-  }
-  return undefined;
+  const lines = roundLinesSchema.safeParse(
+    reader.firstWithObject(builderId, "review", "reviewLines", "reviewVerdict")?.data?.reviewLines,
+  );
+  return lines.success && grew(lines.data, now) ? lines.data : undefined;
 }
 
 function grew(first: RoundLines, now: RoundLines): boolean {

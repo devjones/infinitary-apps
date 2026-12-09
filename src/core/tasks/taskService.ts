@@ -666,6 +666,16 @@ export class TaskService {
   }
 
   /** Whether one of the task's notes holds `value` under `key` in its data, decoding none of its history. */
+  /** The task's oldest event of `kind` holding an object under `key` (and text under `textKey`), decoding no other. */
+  firstWithObject(
+    id: string,
+    kind: TaskEvent["kind"],
+    key: string,
+    textKey?: string,
+  ): TaskEvent | undefined {
+    return this.writer.events.firstWithObject(id, kind, key, textKey);
+  }
+
   hasNoteWith(id: string, key: string, value: string | number): boolean {
     return this.writer.events.hasNoteWith(id, key, value);
   }
