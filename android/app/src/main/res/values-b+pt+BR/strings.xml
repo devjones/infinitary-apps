@@ -421,6 +421,7 @@
     <string name="accountsSavedResetUsedChecking">Uma redefinição salva de %1$s foi usada. O Infinitary está lendo a franquia de novo.</string>
     <string name="accountsUseSavedResetsSignInFirst">O Codex ainda não fez login em %1$s, então “Usar redefinições salvas por conta própria” continua desligado. Ligue na linha da conta nas configurações para fazer login no Codex.</string>
     <string name="activityPanelLinesLabel">Linhas de atividade</string>
+    <string name="activitySearchedWebWith">Pesquisou na web com %2$s: \"%1$s\"</string>
     <string name="attachCancelled">%1$s cancelado</string>
     <string name="automationEventsSkipped">Eventos ignorados</string>
     <string name="automationKeptOffer">A automação agora responde a “%2$s” com “%1$s”, sem cartão - %3$s</string>
@@ -6942,6 +6943,17 @@
     <string name="settingsVersionRunning">%1$s.</string>
     <string name="settingsVersionShowMore">Mostrar mais</string>
     <string name="settingsVersionTitle">Versão</string>
+    <string name="settingsWebSearchAllow">Permitir %1$s para pesquisa na web</string>
+    <string name="settingsWebSearchClaudeUses">Seu plano do Claude, conta na franquia dele</string>
+    <string name="settingsWebSearchClaudeWhere">As pesquisas vão para a Anthropic</string>
+    <string name="settingsWebSearchCodexUses">Seu plano do Codex, conta na franquia dele</string>
+    <string name="settingsWebSearchCodexWhere">As pesquisas vão para a OpenAI</string>
+    <string name="settingsWebSearchExaName">Exa Free</string>
+    <string name="settingsWebSearchExaUses">Pesquisa pública gratuita, sem conta</string>
+    <string name="settingsWebSearchExaWhere">A Exa pode guardar as pesquisas</string>
+    <string name="settingsWebSearchHeading">Pesquisa na web</string>
+    <string name="settingsWebSearchIntro">Os tripulantes pesquisam com estas fontes em vez de abrir um navegador. Cada um usa a pesquisa do próprio plano quando permitida; caso contrário, a primeira fonte permitida abaixo.</string>
+    <string name="settingsWebSearchSaveFailed">Não foi possível salvar a lista de pesquisa na web. Tente de novo.</string>
     <string name="settingsWebsiteSignInsAutomaticFailed">%1$s não conseguiu alterar essa permissão agora.</string>
     <string name="settingsWebsiteSignInsEmpty">Nenhum ainda. Um site é adicionado quando você faz login nele no navegador de uma tarefa e devolve o controle.</string>
     <string name="settingsWebsiteSignInsHeading">Logins em sites</string>

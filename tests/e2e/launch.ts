@@ -493,6 +493,9 @@ export function hermeticEnv(input: {
     // An unsafe data reader's web_read finds only the pages a spec serves,
     // so no read reaches a real network (docs/agents-reach.md, "Web pages").
     INFINITARY_WEB_READ_HOSTS: "{}",
+    // Exa Free's searches go to a closed port unless a spec serves a stand-in
+    // in `env`, so no query reaches Exa (docs/web-search.md).
+    INFINITARY_EXA_URL: "http://127.0.0.1:9/mcp?tools=web_search_exa",
     // Only an explicit Chrome trial may use an installed browser.
     INFINITARY_TASK_BROWSER_ENGINE:
       process.env.INFINITARY_TASK_BROWSER_ENGINE === "chrome" ? "chrome" : "built-in",

@@ -379,6 +379,7 @@
 "accountsSavedResetUsedChecking" = "已使用 %1$@ 的一次已保存的重置。Infinitary 正在重新检查它的额度。";
 "accountsUseSavedResetsSignInFirst" = "Codex 尚未登录 %1$@，因此“自动使用已保存的重置”保持关闭。请在设置中该账户那一行打开它，让 Codex 登录。";
 "activityPanelLinesLabel" = "动态条目";
+"activitySearchedWebWith" = "用 %2$@ 在网上搜索了“%1$@”";
 "attachCancelled" = "已取消 %1$@";
 "automationEventsSkipped" = "已跳过的事件";
 "automationKeptOffer" = "自动化现在会以“%1$@”答复“%2$@”，不出卡片 - %3$@";
@@ -5890,6 +5891,17 @@
 "settingsVersionRunning" = "%1$@。";
 "settingsVersionShowMore" = "显示更多";
 "settingsVersionTitle" = "版本";
+"settingsWebSearchAllow" = "允许 %1$@ 用于网页搜索";
+"settingsWebSearchClaudeUses" = "你的 Claude 套餐，计入其额度";
+"settingsWebSearchClaudeWhere" = "搜索词发送给 Anthropic";
+"settingsWebSearchCodexUses" = "你的 Codex 套餐，计入其额度";
+"settingsWebSearchCodexWhere" = "搜索词发送给 OpenAI";
+"settingsWebSearchExaName" = "Exa Free";
+"settingsWebSearchExaUses" = "免费公开搜索，无需账户";
+"settingsWebSearchExaWhere" = "Exa 可能保留搜索词";
+"settingsWebSearchHeading" = "网页搜索";
+"settingsWebSearchIntro" = "船员用这些来源搜索，而不是打开浏览器。允许时，每位船员使用自己套餐的搜索，否则使用下面第一个允许的来源。";
+"settingsWebSearchSaveFailed" = "无法保存网页搜索列表。请重试。";
 "settingsWebsiteSignInsAutomaticFailed" = "%1$@ 暂时无法更改这项权限。";
 "settingsWebsiteSignInsEmpty" = "还没有。在任务浏览器中登录一个网站并交还控制权后，它就会出现在这里。";
 "settingsWebsiteSignInsHeading" = "网站登录";

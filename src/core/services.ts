@@ -97,6 +97,8 @@ import { reconcileModelNews } from "./routing/modelNews";
 import { PlacedWorkScores } from "./routing/placedWork";
 import { Runbooks } from "./runbooks/runbooks";
 import { beginRunNote } from "./runNote";
+import { exaFreeUrl } from "./search/exaSearch";
+import { homeWebSearch } from "./search/homeWebSearch";
 import type { SecretBroker } from "./secrets/brokers";
 import { startHomeSecrets } from "./secrets/homeSecrets";
 import type { SecretsSettings } from "./secrets/settings";
@@ -872,7 +874,20 @@ export async function createServices(
     githubGateway,
   });
   const cardDrafts = new CardDrafts(db, (draft) => emit("inf:cards:draft", draft));
+  // The app's routed web search, from the Web search list (docs/web-search.md).
+  const webSearch = homeWebSearch({
+    choice: () => settings.getWebSearch(),
+    accounts: (providerId) => vault.list(providerId),
+    sessions: sessionFactories,
+    bindAccount: (accountId, providerId) => crewBinder.bindAccount(accountId, providerId),
+    selectAccount: (taskId, providerId) => homeRouting.accounts.selectForSpawn(taskId, providerId),
+    availableModels: () => routableModels(),
+    catalog: () => quota.latestModels()?.models ?? [],
+    recordUsage,
+    exaUrl: exaFreeUrl(host.app.packaged),
+  });
   const supervisor: CrewSupervisor = startHomeCrew({
+    webSearch,
     captainPlaces,
     decisions,
     tasks,

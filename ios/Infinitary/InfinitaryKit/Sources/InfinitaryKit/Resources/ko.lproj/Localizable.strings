@@ -379,6 +379,7 @@
 "accountsSavedResetUsedChecking" = "%1$@의 저장된 재설정을 사용했어요. Infinitary가 사용량을 다시 확인하고 있어요.";
 "accountsUseSavedResetsSignInFirst" = "Codex가 아직 %1$@에 로그인하지 않아 ‘저장된 재설정 자동 사용’은 꺼져 있어요. 설정에서 계정 행에서 켜면 Codex에 로그인해요.";
 "activityPanelLinesLabel" = "활동 줄";
+"activitySearchedWebWith" = "%2$@(으)로 웹에서 \"%1$@\" 검색";
 "attachCancelled" = "%1$@ 취소됨";
 "automationEventsSkipped" = "건너뛴 이벤트";
 "automationKeptOffer" = "이제 자동화가 \"%2$@\"에 카드 없이 \"%1$@\"(으)로 답해요 - %3$@";
@@ -5892,6 +5893,17 @@
 "settingsVersionRunning" = "%1$@.";
 "settingsVersionShowMore" = "더 보기";
 "settingsVersionTitle" = "버전";
+"settingsWebSearchAllow" = "웹 검색에 %1$@ 허용";
+"settingsWebSearchClaudeUses" = "내 Claude 요금제, 그 한도에 포함돼요";
+"settingsWebSearchClaudeWhere" = "검색어는 Anthropic으로 가요";
+"settingsWebSearchCodexUses" = "내 Codex 요금제, 그 한도에 포함돼요";
+"settingsWebSearchCodexWhere" = "검색어는 OpenAI로 가요";
+"settingsWebSearchExaName" = "Exa Free";
+"settingsWebSearchExaUses" = "무료 공개 검색, 계정 필요 없음";
+"settingsWebSearchExaWhere" = "Exa가 검색어를 보관할 수 있어요";
+"settingsWebSearchHeading" = "웹 검색";
+"settingsWebSearchIntro" = "선원은 브라우저를 여는 대신 이 목록으로 검색해요. 허용된 경우 각자 자신의 요금제 검색을 쓰고, 아니면 아래에서 처음 허용된 소스를 써요.";
+"settingsWebSearchSaveFailed" = "웹 검색 목록을 저장하지 못했어요. 다시 시도해 주세요.";
 "settingsWebsiteSignInsAutomaticFailed" = "%1$@에서 지금 그 권한을 바꿀 수 없었어요.";
 "settingsWebsiteSignInsEmpty" = "아직 없어요. 작업의 브라우저에서 사이트에 로그인하고 제어를 돌려주면 추가돼요.";
 "settingsWebsiteSignInsHeading" = "웹사이트 로그인";

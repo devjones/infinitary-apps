@@ -392,6 +392,7 @@ public enum PhoneMessages {
     public static func `accountsSavedResetUsedChecking`(`account`: String) -> String { PhoneWords.format("accountsSavedResetUsedChecking", [`account`]) }
     public static func `accountsUseSavedResetsSignInFirst`(`account`: String) -> String { PhoneWords.format("accountsUseSavedResetsSignInFirst", [`account`]) }
     public static func `activityPanelLinesLabel`() -> String { PhoneWords.format("activityPanelLinesLabel", []) }
+    public static func `activitySearchedWebWith`(`query`: String, `source`: String) -> String { PhoneWords.format("activitySearchedWebWith", [`query`, `source`]) }
     public static func `attachCancelled`(`name`: String) -> String { PhoneWords.format("attachCancelled", [`name`]) }
     public static func `automationEventsSkipped`() -> String { PhoneWords.format("automationEventsSkipped", []) }
     public static func `automationKeptOffer`(`choice`: String, `offer`: String, `rule`: String) -> String { PhoneWords.format("automationKeptOffer", [`choice`, `offer`, `rule`]) }
@@ -6105,6 +6106,17 @@ public enum PhoneMessages {
     public static func `settingsVersionRunning`(`name`: String) -> String { PhoneWords.format("settingsVersionRunning", [`name`]) }
     public static func `settingsVersionShowMore`() -> String { PhoneWords.format("settingsVersionShowMore", []) }
     public static func `settingsVersionTitle`() -> String { PhoneWords.format("settingsVersionTitle", []) }
+    public static func `settingsWebSearchAllow`(`source`: String) -> String { PhoneWords.format("settingsWebSearchAllow", [`source`]) }
+    public static func `settingsWebSearchClaudeUses`() -> String { PhoneWords.format("settingsWebSearchClaudeUses", []) }
+    public static func `settingsWebSearchClaudeWhere`() -> String { PhoneWords.format("settingsWebSearchClaudeWhere", []) }
+    public static func `settingsWebSearchCodexUses`() -> String { PhoneWords.format("settingsWebSearchCodexUses", []) }
+    public static func `settingsWebSearchCodexWhere`() -> String { PhoneWords.format("settingsWebSearchCodexWhere", []) }
+    public static func `settingsWebSearchExaName`() -> String { PhoneWords.format("settingsWebSearchExaName", []) }
+    public static func `settingsWebSearchExaUses`() -> String { PhoneWords.format("settingsWebSearchExaUses", []) }
+    public static func `settingsWebSearchExaWhere`() -> String { PhoneWords.format("settingsWebSearchExaWhere", []) }
+    public static func `settingsWebSearchHeading`() -> String { PhoneWords.format("settingsWebSearchHeading", []) }
+    public static func `settingsWebSearchIntro`() -> String { PhoneWords.format("settingsWebSearchIntro", []) }
+    public static func `settingsWebSearchSaveFailed`() -> String { PhoneWords.format("settingsWebSearchSaveFailed", []) }
     public static func `settingsWebsiteSignInsAutomaticFailed`(`place`: String) -> String { PhoneWords.format("settingsWebsiteSignInsAutomaticFailed", [`place`]) }
     public static func `settingsWebsiteSignInsEmpty`() -> String { PhoneWords.format("settingsWebsiteSignInsEmpty", []) }
     public static func `settingsWebsiteSignInsHeading`() -> String { PhoneWords.format("settingsWebsiteSignInsHeading", []) }
@@ -7128,6 +7140,7 @@ extension PhoneWords {
         "accountsSavedResetUsedChecking": ["account"],
         "accountsUseSavedResetsSignInFirst": ["account"],
         "activityPanelLinesLabel": [],
+        "activitySearchedWebWith": ["query", "source"],
         "attachCancelled": ["name"],
         "automationEventsSkipped": [],
         "automationKeptOffer": ["choice", "offer", "rule"],
@@ -12841,6 +12854,17 @@ extension PhoneWords {
         "settingsVersionRunning": ["name"],
         "settingsVersionShowMore": [],
         "settingsVersionTitle": [],
+        "settingsWebSearchAllow": ["source"],
+        "settingsWebSearchClaudeUses": [],
+        "settingsWebSearchClaudeWhere": [],
+        "settingsWebSearchCodexUses": [],
+        "settingsWebSearchCodexWhere": [],
+        "settingsWebSearchExaName": [],
+        "settingsWebSearchExaUses": [],
+        "settingsWebSearchExaWhere": [],
+        "settingsWebSearchHeading": [],
+        "settingsWebSearchIntro": [],
+        "settingsWebSearchSaveFailed": [],
         "settingsWebsiteSignInsAutomaticFailed": ["place"],
         "settingsWebsiteSignInsEmpty": [],
         "settingsWebsiteSignInsHeading": [],

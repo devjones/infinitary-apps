@@ -405,6 +405,7 @@
     <string name="accountsSavedResetUsedChecking">Đã dùng một lượt đặt lại đã lưu trên %1$s. Infinitary đang kiểm tra lại hạn mức.</string>
     <string name="accountsUseSavedResetsSignInFirst">Codex chưa đăng nhập vào %1$s, nên Tự động dùng lượt đặt lại đã lưu vẫn tắt. Hãy bật tùy chọn này trên dòng của tài khoản trong Cài đặt để đăng nhập Codex.</string>
     <string name="activityPanelLinesLabel">Các dòng hoạt động</string>
+    <string name="activitySearchedWebWith">Đã tìm trên web bằng %2$s: \"%1$s\"</string>
     <string name="attachCancelled">Đã hủy %1$s</string>
     <string name="automationEventsSkipped">Sự kiện đã bỏ qua</string>
     <string name="automationKeptOffer">Tự động hóa hiện trả lời “%2$s” bằng “%1$s”, không hiện thẻ - %3$s</string>
@@ -6522,6 +6523,17 @@
     <string name="settingsVersionRunning">%1$s.</string>
     <string name="settingsVersionShowMore">Xem thêm</string>
     <string name="settingsVersionTitle">Phiên bản</string>
+    <string name="settingsWebSearchAllow">Cho phép %1$s tìm kiếm trên web</string>
+    <string name="settingsWebSearchClaudeUses">Gói Claude của bạn, tính vào hạn mức của gói</string>
+    <string name="settingsWebSearchClaudeWhere">Truy vấn được gửi tới Anthropic</string>
+    <string name="settingsWebSearchCodexUses">Gói Codex của bạn, tính vào hạn mức của gói</string>
+    <string name="settingsWebSearchCodexWhere">Truy vấn được gửi tới OpenAI</string>
+    <string name="settingsWebSearchExaName">Exa Free</string>
+    <string name="settingsWebSearchExaUses">Tìm kiếm công khai miễn phí, không cần tài khoản</string>
+    <string name="settingsWebSearchExaWhere">Exa có thể lưu truy vấn</string>
+    <string name="settingsWebSearchHeading">Tìm kiếm trên web</string>
+    <string name="settingsWebSearchIntro">Thủy thủ tìm kiếm bằng các nguồn này thay vì mở trình duyệt. Mỗi thủy thủ dùng tìm kiếm của gói riêng khi được cho phép, nếu không thì dùng nguồn được cho phép đầu tiên bên dưới.</string>
+    <string name="settingsWebSearchSaveFailed">Không lưu được danh sách tìm kiếm trên web. Hãy thử lại.</string>
     <string name="settingsWebsiteSignInsAutomaticFailed">%1$s hiện không thể thay đổi quyền đó.</string>
     <string name="settingsWebsiteSignInsEmpty">Chưa có trang nào. Một trang sẽ được thêm khi bạn đăng nhập vào trang đó trong trình duyệt của tác vụ rồi trả lại quyền điều khiển.</string>
     <string name="settingsWebsiteSignInsHeading">Đăng nhập trang web</string>

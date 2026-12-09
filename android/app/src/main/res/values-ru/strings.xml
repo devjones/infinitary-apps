@@ -429,6 +429,7 @@
     <string name="accountsSavedResetUsedChecking">Использован сохранённый сброс аккаунта %1$s. Infinitary снова проверяет его лимит.</string>
     <string name="accountsUseSavedResetsSignInFirst">Codex ещё не вошёл в аккаунт %1$s, поэтому «Использовать сохранённые сбросы автоматически» остаётся выключенным. Включите эту настройку в строке аккаунта в Настройках, чтобы войти в Codex.</string>
     <string name="activityPanelLinesLabel">Строки активности</string>
+    <string name="activitySearchedWebWith">Искал в интернете с помощью %2$s: «%1$s»</string>
     <string name="attachCancelled">Отменено: %1$s</string>
     <string name="automationEventsSkipped">Пропущенные события</string>
     <string name="automationKeptOffer">Автоматизация теперь отвечает на «%2$s» вариантом «%1$s», без карточки — %3$s</string>
@@ -7152,6 +7153,17 @@
     <string name="settingsVersionRunning">%1$s.</string>
     <string name="settingsVersionShowMore">Показать больше</string>
     <string name="settingsVersionTitle">Версия</string>
+    <string name="settingsWebSearchAllow">Разрешить %1$s для веб-поиска</string>
+    <string name="settingsWebSearchClaudeUses">Ваш тариф Claude, расходует его лимит</string>
+    <string name="settingsWebSearchClaudeWhere">Запросы уходят в Anthropic</string>
+    <string name="settingsWebSearchCodexUses">Ваш тариф Codex, расходует его лимит</string>
+    <string name="settingsWebSearchCodexWhere">Запросы уходят в OpenAI</string>
+    <string name="settingsWebSearchExaName">Exa Free</string>
+    <string name="settingsWebSearchExaUses">Бесплатный публичный поиск, без аккаунта</string>
+    <string name="settingsWebSearchExaWhere">Exa может хранить запросы</string>
+    <string name="settingsWebSearchHeading">Веб-поиск</string>
+    <string name="settingsWebSearchIntro">Члены экипажа ищут с их помощью, а не открывают браузер. Каждый использует поиск своего тарифа, если он разрешён, иначе первый разрешённый источник ниже.</string>
+    <string name="settingsWebSearchSaveFailed">Не удалось сохранить список веб-поиска. Попробуйте ещё раз.</string>
     <string name="settingsWebsiteSignInsAutomaticFailed">%1$s сейчас не может изменить это разрешение.</string>
     <string name="settingsWebsiteSignInsEmpty">Пока нет. Сайт появится здесь, когда вы войдёте на него в браузере задачи и вернёте управление.</string>
     <string name="settingsWebsiteSignInsHeading">Входы на сайты</string>
