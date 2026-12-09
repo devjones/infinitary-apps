@@ -297,12 +297,16 @@ describe("the app wiring's own answers, through the booted core", () => {
   // task's posture to send the crew counts, twice, and the presentation pass after it read them
   // all again. A crew change asks for that pass, whose counts are the ones that go out.
   it("sends a crew change's counts from the presentation pass and reads none where the change happens", async () => {
+    // The boot hands the job the last run left running to its task, which starts a turn and ends
+    // it idle. That start moves the crew counts too, so it must be over before they are read here:
+    // otherwise it lands inside the pass's wait (PRESENTATION_WAIT_MS) and the pass counts it.
+    await waitFor(() => core.services.tasks.get("build-task")?.activity === "idle", 10_000);
     const counts: unknown[] = [];
     const stop = core.events.subscribe((channel, payload) => {
       if (channel === "inf:event" && (payload as { type?: string }).type === "crew_counts")
         counts.push(payload);
     });
-    // The boot leaves open work of its own; the planned task adds one to it.
+    // The planned task adds one to the open work.
     const before = core.services.supervisor.facts.crewCounts();
     const read = vi.spyOn(core.services.supervisor.facts, "crewCounts");
     try {
@@ -321,7 +325,7 @@ describe("the app wiring's own answers, through the booted core", () => {
       read.mockRestore();
       stop();
     }
-  });
+  }, 15_000);
 
   it("tells the first mate each readable account's quota left in one line", async () => {
     const before = mock.requestBodies().length;
