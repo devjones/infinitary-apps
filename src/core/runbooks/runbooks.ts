@@ -567,7 +567,7 @@ export class Runbooks {
    * home's policy, or `personal` false for a task whose computer's policy
    * turns them off - each is off, locked on or not, and a built-in that a
    * turned-on copy replaced serves in its place, so the crew keeps that
-   * guidance.
+   * guidance, unless a runbook the policy locks on replaces it too.
    */
   private servedStates(entries: Entry[], personal = true): Record<string, boolean> {
     const locks = this.locks();
