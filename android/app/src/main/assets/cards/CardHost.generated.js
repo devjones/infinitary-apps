@@ -35607,6 +35607,38 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `The app stopped unexpectedly twice during its turn, so there is no Nudge: your first mate chooses whether to steer it, restart it or move it.`;
   }
+  function cardStallPullRequest(input2) {
+    const pullRequest = input2.pullRequest;
+    switch (currentLanguage()) {
+      case "ar":
+        return `طلب السحب الخاص بها هو ${pullRequest}.`;
+      case "de":
+        return `Ihr Pull Request ist ${pullRequest}.`;
+      case "es":
+        return `Su solicitud de incorporación de cambios es ${pullRequest}.`;
+      case "fr":
+        return `Sa demande de tirage est ${pullRequest}.`;
+      case "ja":
+        return `このタスクのプルリクエストは ${pullRequest} です。`;
+      case "ko":
+        return `이 작업의 끌어오기 요청은 ${pullRequest}에서 볼 수 있어요.`;
+      case "pt-BR":
+        return `A solicitação de pull dela é ${pullRequest}.`;
+      case "ru":
+        return `Её пул-реквест — ${pullRequest}.`;
+      case "vi":
+        return `Pull request của tác vụ là ${pullRequest}.`;
+      case "zh-Hans":
+        return `它的拉取请求是 ${pullRequest}。`;
+      case "zh-Hant":
+        return `它的 pull request 是 ${pullRequest}。`;
+      case "en-XA":
+        return `[Îţš þûļļ ŕéǫûéšţ îš ${pullRequest}. ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Its pull request is ‬${pullRequest}‮.‬`;
+    }
+    return `Its pull request is ${pullRequest}.`;
+  }
   function cardStandingStripLead(input2) {
     const button = input2.button;
     switch (currentLanguage()) {
@@ -189076,6 +189108,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardSpentStartTitleNoRoom,
     cardSpentTryOnce,
     cardStallCrashHeld,
+    cardStallPullRequest,
     cardStandingStripLead,
     cardStandingStripNote,
     cardStandingYes,
@@ -194463,6 +194496,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardSpentStartTitleNoRoom": ["provider", "where"],
     "cardSpentTryOnce": ["provider"],
     "cardStallCrashHeld": [],
+    "cardStallPullRequest": ["pullRequest"],
     "cardStandingStripLead": ["button"],
     "cardStandingStripNote": [],
     "cardStandingYes": [],
