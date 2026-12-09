@@ -112,6 +112,13 @@ type Row = {
 };
 
 /** One superseded version of a card revised in place (WI-12). */
+/** What `CardStore.newestHeadForTask` reads of a card: its id, state and how many actions it offers. */
+export type CardHead = Pick<Card, "id" | "status" | "awaiting"> & {
+  answering: boolean;
+  continues: boolean;
+  actions: number;
+};
+
 export type CardRevision = {
   cardId: string;
   revision: number;
@@ -769,17 +776,45 @@ export class CardStore {
    */
   newestForTask(taskId: string, author?: Card["author"]): Card | undefined {
     const row = author
-      ? (this.db
-          .prepare(
-            "SELECT * FROM cards WHERE task_id = ? AND author = ? ORDER BY created_at DESC, id DESC LIMIT 1",
-          )
-          .get(taskId, author) as Row | undefined)
-      : (this.db
-          .prepare(
-            "SELECT * FROM cards WHERE task_id = ? ORDER BY created_at DESC, id DESC LIMIT 1",
-          )
-          .get(taskId) as Row | undefined);
+      ? (prepared(
+          this.db,
+          "SELECT * FROM cards WHERE task_id = ? AND author = ? ORDER BY created_at DESC, id DESC LIMIT 1",
+        ).get(taskId, author) as Row | undefined)
+      : (prepared(
+          this.db,
+          "SELECT * FROM cards WHERE task_id = ? ORDER BY created_at DESC, id DESC LIMIT 1",
+        ).get(taskId) as Row | undefined);
     return row ? fromRow(row) : undefined;
+  }
+
+  /**
+   * The few columns of a task's newest card from `author` that say whether
+   * it is a saved answer note (`CardService.answerNoteForTask`), read
+   * without its body or a parse of the whole card: the presentation refresh
+   * asks this of every started answer task each time it runs, and the whole
+   * row's read and parse was a measured share of its time (INF-10903).
+   */
+  newestHeadForTask(taskId: string, author: Card["author"]): CardHead | undefined {
+    const row = prepared(
+      this.db,
+      // i18n-exempt: SQL, never shown
+      `SELECT id, status, answering, continues, awaiting, json_array_length(actions_json) AS actions
+       FROM cards WHERE task_id = ? AND author = ? ORDER BY created_at DESC, id DESC LIMIT 1`,
+    ).get(taskId, author) as
+      | (Pick<Row, "id" | "status" | "answering" | "continues"> & {
+          awaiting: Card["awaiting"] | null;
+          actions: number;
+        })
+      | undefined;
+    if (!row) return undefined;
+    return {
+      id: row.id,
+      status: row.status,
+      answering: row.answering === 1,
+      continues: row.continues === 1,
+      ...(row.awaiting ? { awaiting: row.awaiting } : {}),
+      actions: row.actions,
+    };
   }
 
   /**
@@ -1736,6 +1771,6 @@ export class CardStore {
   }
 
   private row(cardId: string): Row | undefined {
-    return this.db.prepare("SELECT * FROM cards WHERE id = ?").get(cardId) as Row | undefined;
+    return prepared(this.db, "SELECT * FROM cards WHERE id = ?").get(cardId) as Row | undefined;
   }
 }
