@@ -8,7 +8,9 @@ import { loadYamlFile, root, workflowValue } from "./helpers/releaseWorkflows";
 // merge batch: batch pull request #895's Android job started from an empty Gradle home and failed when the Kotlin
 // Gradle plugin did not resolve for a moment, and a request's took 429 Too Many Requests from Maven Central on a
 // Robolectric jar. GitHub lets a run restore a cache from its own branch or the default branch alone, so only a run on
-// main can fill the caches every request and batch reads.
+// main can fill the caches every request and batch reads. A request's emulator journeys later took 429 on
+// junit-platform-launcher, part of AGP's test platform, which only connectedDebugAndroidTest resolves, so main's run
+// fetches what that task reads too.
 
 const FILE = "android-cache.yml";
 const SHA = "a".repeat(40);
@@ -23,6 +25,7 @@ type Step = {
   id?: string;
   if?: string;
   uses?: string;
+  run?: string;
   env?: Record<string, string>;
   with?: Record<string, unknown>;
 };
@@ -57,6 +60,17 @@ function rerunsTests(run: RunJob, restored: boolean): boolean[] {
     .map((step) => Boolean(workflowValue(String(step.env?.RERUN_TESTS), ran)));
 }
 
+/**
+ * Whether the build job fetches, with no device, what the emulator journeys read, once its build ran with that
+ * outcome: each step that runs the Gradle task for it.
+ */
+function fetchesJourneyInputs(run: RunJob, outcome: "success" | "failure"): boolean[] {
+  const ran = { ...run.contexts, steps: { build: { outcome } } };
+  return steps(run)
+    .filter((step) => step.run?.includes(":app:fetchJourneyInputs"))
+    .map((step) => Boolean(workflowValue(String(step.if), ran)));
+}
+
 describe("the Android check's caches", () => {
   const workflow = loadYamlFile(`.github/workflows/${FILE}`) as Workflow;
 
@@ -73,6 +87,10 @@ describe("the Android check's caches", () => {
     // them without running, so main reruns them when it has no copy saved.
     expect(jobs.flatMap((job) => rerunsTests(job, false))).toEqual([true]);
     expect(jobs.flatMap((job) => rerunsTests(job, true))).toEqual([false]);
+    // The emulator jobs write no cache and restore this one, so it also holds what their connectedDebugAndroidTest
+    // reads beyond the build, fetched even when a test failed.
+    expect(jobs.flatMap((job) => fetchesJourneyInputs(job, "success"))).toEqual([true]);
+    expect(jobs.flatMap((job) => fetchesJourneyInputs(job, "failure"))).toEqual([true]);
   });
 
   it("are only read by a batch's Android job and a branch's request", () => {
@@ -107,6 +125,9 @@ describe("the Android check's caches", () => {
     expect(batch.flatMap(writes)).toEqual([false, false]);
     expect(request.flatMap(writes)).toEqual([false, false, false]);
     expect(batch.flatMap((job) => rerunsTests(job, false))).toEqual([false]);
+    // A batch runs no journey and a request's own emulator job fetches what it reads, so neither fetches it twice.
+    expect(batch.flatMap((job) => fetchesJourneyInputs(job, "success"))).toEqual([false]);
+    expect(request.flatMap((job) => fetchesJourneyInputs(job, "success"))).toEqual([false]);
     // The build job restores, before its build, the same folder main saves.
     const build = batch.flatMap(steps);
     const saved = build.filter((step) => step.uses?.startsWith("actions/cache/save@"));

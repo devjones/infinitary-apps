@@ -94,6 +94,13 @@ jobs:
         run: |
           if [ "$RERUN_TESTS" = true ]; then set -- --rerun; fi
           ./gradlew --stacktrace :kit:build :app:assembleDebug :app:testDebugUnitTest "$@"
+      # The emulator jobs never write a cache and restore main's, written by this job, so on main it also builds and
+      # downloads what connectedDebugAndroidTest reads beyond the build: the instrumented test APK's libraries and AGP's
+      # test platform. Without them each emulator job fetches those from Maven Central, which can answer 429.
+      - name: Fetch what the emulator journeys read, for main's cache
+        if: ${{ always() && github.ref == 'refs/heads/main' && (steps.build.outcome == 'success' || steps.build.outcome == 'failure') }}
+        working-directory: android
+        run: ./gradlew --stacktrace :app:fetchJourneyInputs
       - name: Save the Robolectric framework from main
         # A run whose tests failed fetched the framework all the same; a save that fails never fails the check.
         if: ${{ always() && github.ref == 'refs/heads/main' && steps.robolectric.outputs.cache-hit != 'true' && (steps.build.outcome == 'success' || steps.build.outcome == 'failure') }}
