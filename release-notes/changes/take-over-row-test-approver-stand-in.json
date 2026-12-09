@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "take-over-row-test-approver-stand-in",
+      "reason": "Test-only fix where two changes met in a merge batch: the Take over row test now stands in for the approver's Touch ID, after its Shell option for Take over's own confirmation was renamed to apply on Windows only. Nothing a person sees changes."
+    }
+  ]
+}

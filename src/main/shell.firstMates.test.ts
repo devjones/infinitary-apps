@@ -20,6 +20,7 @@ import {
 } from "@shared/preferences";
 import type { StandbyViews } from "@shared/standby";
 import { describe, expect, it, vi } from "vitest";
+import { disposableCustody } from "../../tests/helpers/disposableCustody";
 import { ownCards } from "../../tests/helpers/firstMatesOwnWords";
 import { keptCopy } from "../../tests/helpers/keptCopy";
 import { scratchDir } from "../../tests/helpers/scratchDirs";
@@ -474,9 +475,11 @@ describe("several first mates on one computer", () => {
       joinedDir,
       { dataDir: workDir },
       {
-        takeOverAuthentication: () => ({
-          available: async () => true,
-          confirm: async () => true,
+        // Off a Windows PC, Take over confirms with the approver's Touch ID or password, never
+        // this computer's own confirmation (docs/devices.md, "Taking over").
+        approver: () => ({
+          custody: disposableCustody(),
+          authentication: { available: async () => true, confirm: async () => true },
         }),
       },
     );
