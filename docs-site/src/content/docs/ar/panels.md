@@ -11,7 +11,7 @@ source:
   "#use-the-keyboard":
     "8f105bc859d03d84"
   "#panels-your-first-mate-builds-for-you":
-    "9364095e5ee5a5d7"
+    "ff78e25c6348225f"
   "#files-a-panel-shows":
     "6168c3b263e83377"
   "#turn-your-panels-off":

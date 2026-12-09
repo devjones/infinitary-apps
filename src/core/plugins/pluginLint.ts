@@ -290,6 +290,7 @@ function lintSendFields(files: PanelSourceFile[]): PanelLintFinding[] {
         severity: "note",
         file: file.path,
         line: found.line,
+        // i18n-exempt: a lint finding served only to the panel-building crewmate's model
         message:
           "A raw <textarea> has no send key. Use TextArea from @infinitary/ui and pass what the panel sends as onSend: ⌘Enter or Ctrl+Enter sends, and Enter adds a line.",
       });
@@ -300,6 +301,7 @@ function lintSendFields(files: PanelSourceFile[]): PanelLintFinding[] {
         severity: "note",
         file: file.path,
         line: found.line,
+        // i18n-exempt: a lint finding served only to the panel-building crewmate's model
         message:
           "A panel's frame never fires a form's submit, so this handler never runs. Pass what the panel sends as onSend to Input or TextArea from @infinitary/ui, and as onClick to its Button.",
       });

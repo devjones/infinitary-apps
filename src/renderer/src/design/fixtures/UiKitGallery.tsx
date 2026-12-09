@@ -252,7 +252,7 @@ export function UiKitGallery() {
         <Input placeholder="Filter" />
       </Item>
       <Item name="TextArea">
-        <TextArea placeholder="A note for the week" />
+        <TextArea placeholder="Notes" />
       </Item>
       <Item name="SecretField">
         <SecretField
