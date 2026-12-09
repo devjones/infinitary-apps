@@ -9,7 +9,7 @@ What a crewmate is now told:
 - `note_progress`'s description: the captain sees one dot per item with its word under it, and the whole list.
 
 Home: the `short` field's description, in the one `note_progress` entry that serves Pi, Claude and the command form; the description's sentence only says what the captain sees.
-A crewmate's fixed context grows by about 50 tokens; the first mate's is unchanged, since it does not carry `note_progress`.
+A crewmate's fixed context grows by about 67 tokens; the first mate's is unchanged, since it does not carry `note_progress`.
 
 Served sentences altered (`node scripts/served-sentences.ts`):
 
