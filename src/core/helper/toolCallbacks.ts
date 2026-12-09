@@ -114,6 +114,10 @@ const STORY_SECTIONS = contractChange("story-sections");
 const PLAN_PARTS_UNCAPPED = contractChange("plan-parts-uncapped");
 /** What a home without `plan-parts-uncapped` reads of one plan card: its strict schema refuses more. */
 const OLDER_HOME_PLAN_PARTS_MAX = 12;
+/** A plan part's change and answer kinds (`plan-part-answer-kinds.md`). */
+const PLAN_PART_ANSWER_KINDS = contractChange("plan-part-answer-kinds");
+/** The part kinds a home without `plan-part-answer-kinds` reads: its strict schema refuses the rest. */
+const OLDER_HOME_PART_KINDS: readonly (string | undefined)[] = [undefined, "implement", "plan"];
 
 /**
  * An older home's strict story schema refuses a story with files or card
@@ -218,6 +222,14 @@ export function toolCallbacks(
           ) {
             throw new Error(
               `Card refused: ${HOME.the} runs an older Infinitary that files at most ${OLDER_HOME_PLAN_PARTS_MAX} parts of one plan, and this card declares ${card.planParts?.length}. Declare at most ${OLDER_HOME_PLAN_PARTS_MAX} parts here and the rest on a later plan card, or wait until it is updated.`,
+            );
+          }
+          const newKind = card.planParts?.find(
+            (part) => !OLDER_HOME_PART_KINDS.includes(part.kind),
+          );
+          if (newKind && !listsChange(options.homeChanges?.() ?? null, PLAN_PART_ANSWER_KINDS)) {
+            throw new Error(
+              `Card refused: ${HOME.the} runs an older Infinitary whose plan parts take only the kinds implement and plan, and part ${newKind.id} is ${newKind.kind}. Give implement for a part that ships a change and plan for one that finds something out, or wait until it is updated.`,
             );
           }
           await sendCardSounds(media, card.body, signal);

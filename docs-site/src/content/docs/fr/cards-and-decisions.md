@@ -29,7 +29,7 @@ source:
   "#merge-cards":
     "2d88f0eeb6edcf79"
   "#things-only-you-can-do":
-    "57e2669030332ef6"
+    "d39bbaa28c28f5ec"
   "#past-cards":
     "db44c21a731ab8a2"
 title: Cartes et décisions
@@ -256,7 +256,7 @@ Sa carte la liste sous « Étapes que vous seul pouvez faire », et une fois le 
 Un plan en plusieurs parties affiche « Quand chaque partie et chaque étape démarre » sous forme de graphique après son propre texte et ses questions, avec ces étapes juste après ; tout autre plan liste ses étapes en haut.
 Dans le graphique, chaque partie et chaque étape est une barre placée là où elle démarre, par exemple quand vous approuvez le plan ou quand une partie précédente est fusionnée, avec une ligne pointillée depuis chaque chose qu’elle attend.
 Chaque barre a la même longueur : l’app connaît l’ordre de démarrage des parties, pas leur durée.
-Une légende sous le graphique nomme chaque marque qu’il dessine, et la case de revue minutieuse d'une partie se trouve sur sa ligne.
+Une légende sous le graphique nomme chaque marque qu’il dessine, et une partie qui livre une modification a sa case de revue minutieuse sur sa ligne ; une partie qui trouve seulement une réponse indique qu’elle ne modifie rien et n’a pas de case.
 Quand chaque partie et chaque étape démarre dès que vous approuvez le plan, la carte les liste sans le graphique, chacune avec son démarrage, sa condition et sa case de revue minutieuse.
 La carte d’une étape n’arrive qu’une fois que l’équipage a fini le travail dont elle a besoin.
 
