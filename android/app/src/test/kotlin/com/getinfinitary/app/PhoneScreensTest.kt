@@ -17,6 +17,7 @@ import com.getinfinitary.kit.PhoneReach
 import com.getinfinitary.kit.PhoneSession
 import com.getinfinitary.kit.PhoneWords
 import com.getinfinitary.kit.StandInComputer
+import com.getinfinitary.kit.get
 import com.getinfinitary.kit.list
 import com.getinfinitary.kit.text
 import com.getinfinitary.kit.whole
@@ -25,6 +26,10 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import com.getinfinitary.kit.PhoneJson
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonPrimitive
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before
@@ -72,7 +77,7 @@ class PhoneScreensTest {
     private fun picture(name: String) = compose.onRoot().captureRoboImage(File(pictures, "$name.png").path)
 
     /** A session joined to the stand-in, in reach with the fixture's cards once every first read is answered. */
-    private fun inReach(computer: StandInComputer, dark: Boolean = false): PhoneSession {
+    private fun inReach(computer: StandInComputer, dark: Boolean = false, cards: JsonElement = StandInComputer.home): PhoneSession {
         val session = PhoneSession(mac, { computer }, scope, "1.0.0")
         // Home is on screen first: the test's main looper runs the session only while Compose has content to idle.
         compose.setContent { PhoneLook(dark = dark) { HomeScreen(PhoneHome(context, scope, "1.0.0"), session) } }
@@ -80,7 +85,7 @@ class PhoneScreensTest {
         until { computer.sent.isNotEmpty() }
         computer.welcome(seq = 0, catchUp = "reload")
         // The stand-in answers each first read as it arrives; the reach waits on all of them.
-        until { computer.answer(); session.reach.value == PhoneReach.InReach }
+        until { computer.answer(cards); session.reach.value == PhoneReach.InReach }
         return session
     }
 
@@ -149,6 +154,32 @@ class PhoneScreensTest {
         inReach(StandInComputer(), dark = true)
         compose.onNodeWithText("Chart the northern entrance").assertIsDisplayed()
         picture("home-dark")
+    }
+
+    /**
+     * The iPhone's footer (INF-2794): a live note has no choices, only its one button, Done or Got it, which sends
+     * `inf:cards:note-done` with the card and its submission. The live proof found Android drawing no button on a note.
+     */
+    @Test fun aNoteShowsItsOneButtonAndPressingItSendsNoteDone() {
+        val note = PhoneJson.obj(
+            "id" to JsonPrimitive("c-note"), "title" to JsonPrimitive("The tide note"), "author" to JsonPrimitive("firstmate"),
+            "body" to JsonPrimitive("<p>The next tide is in the morning.</p>"), "actions" to JsonArray(emptyList()),
+            "noteDone" to PhoneJson.obj("label" to JsonPrimitive("Got it"), "restWords" to JsonPrimitive("Got it · the note stays saved"),
+                "closesTask" to JsonPrimitive(false)),
+            "lifecycleId" to JsonPrimitive("life-note-1"), "offerId" to JsonPrimitive("offer-note-1"),
+        )
+        val computer = StandInComputer()
+        val session = inReach(computer, cards = JsonArray(listOf(note)))
+        val before = computer.invokes.size
+        compose.onNodeWithTag("note-done").assertIsDisplayed()
+        compose.onNodeWithText("Got it").performClick()
+        until { computer.invokes.size > before }
+
+        val done = computer.invokes.last()
+        assertEquals(PhoneCardRequest.`noteDone`.raw, done["channel"].text)
+        assertEquals("c-note", done["args"].list[0].text)
+        assertEquals("offer-note-1", done["args"].list[1]["offerId"].text)
+        until { session.cards.value.none { it.id == "c-note" } }
     }
 
     @Test fun aChoiceLeavesAtTheTapAndARefusalBringsItBackWithTheComputersWords() {

@@ -225,7 +225,7 @@ class PhoneSessionTest {
         backgroundScope.launch {
             runCatching {
                 h.session.change(PhoneIntent.Kind.Seen("c-chart", "life-chart-1", "u-1"), PhoneCardRequest.`seenUpdate`,
-                    listOf(PhoneJson.obj("id" to JsonPrimitive("c-chart"), "updateId" to JsonPrimitive("u-1"))))
+                    listOf(JsonPrimitive("c-chart"), JsonPrimitive("life-chart-1"), JsonPrimitive("u-1")))
             }
         }
         runCurrent()
@@ -240,6 +240,31 @@ class PhoneSessionTest {
         choose(taps = true)
         answerLast()
         assertEquals("An accepted choice plays one tap", 1, taps)
+    }
+
+    /**
+     * The desktop takes `inf:cards:seen-update` as card, lifecycle and update (src/shared/channels/cards.ts); the live
+     * proof showed it refusing any other shape. A sighting it refuses leaves the card new and says nothing, as on the
+     * iPhone.
+     */
+    @Test fun readingACardSendsItsSightingInTheDesktopsShapeAndARefusalSaysNothing() = runTest {
+        val h = harness()
+        val computer = h.computer()
+        h.session.start()
+        runCurrent()
+        h.welcome(computer, 0, "reload")
+        h.answer(computer)
+
+        h.session.markSeen(h.session.cards.value.first { it.id == "c-chart" })
+        runCurrent()
+        val sighting = computer.invokes.last()
+        assertEquals(PhoneCardRequest.`seenUpdate`.raw, sighting["channel"].text)
+        assertEquals("The sighting names card, lifecycle and update",
+            JsonArray(listOf(JsonPrimitive("c-chart"), JsonPrimitive("life-chart-1"), JsonPrimitive("update-chart-1"))), sighting["args"])
+
+        computer.frame("t" to "result", "id" to sighting["id"].whole, "ok" to false, "error" to mapOf("message" to "Rejected inf:cards:seen-update: malformed request"))
+        runCurrent()
+        assertNull("A refused sighting says nothing", h.session.changeNotice.value)
     }
 
     @Test fun aChangeWhileOutOfReachIsRefusedWithTheReachWords() = runTest {

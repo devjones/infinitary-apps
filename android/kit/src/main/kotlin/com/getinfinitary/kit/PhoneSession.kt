@@ -724,7 +724,9 @@ class PhoneSession(
                 // A caller that stopped waiting never learns the outcome, which stays the computer's to report.
                 is PhoneError.Unconfirmed, is kotlinx.coroutines.CancellationException -> ledger.lose(id, welcomes)
                 else -> {
-                    ledger.drop(id)?.let { _changeNotice.value = PhoneChangeNotice(error.message ?: PhoneMessages.`phoneSessionRequestRefused`(), it.place) }
+                    // A sighting the computer did not take only leaves the card new, as on the iPhone; nobody asked for it.
+                    ledger.drop(id)?.takeIf { it.kind !is PhoneIntent.Kind.Seen }
+                        ?.let { _changeNotice.value = PhoneChangeNotice(error.message ?: PhoneMessages.`phoneSessionRequestRefused`(), it.place) }
                     restore?.invoke()
                 }
             }
@@ -751,12 +753,13 @@ class PhoneSession(
     /** The person read this card's current update: N new and the row's marks skip it before the home's own mark returns. */
     fun markSeen(card: PhoneCard) {
         val update = card.currentUpdateId ?: return
+        val lifecycle = card.lifecycleId ?: return
         if (card.currentUpdateSeen || !canChange) return
-        val kind = PhoneIntent.Kind.Seen(card.id, card.lifecycleId, update)
+        val kind = PhoneIntent.Kind.Seen(card.id, lifecycle, update)
         if (ledger.intents.any { it.kind == kind }) return
         scope.launch {
             runCatching {
-                change(kind, PhoneCardRequest.`seenUpdate`, listOf(PhoneJson.obj("id" to JsonPrimitive(card.id), "updateId" to JsonPrimitive(update))))
+                change(kind, PhoneCardRequest.`seenUpdate`, listOf(JsonPrimitive(card.id), JsonPrimitive(lifecycle), JsonPrimitive(update)))
             }
         }
     }

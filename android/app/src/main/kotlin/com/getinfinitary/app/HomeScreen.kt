@@ -14,6 +14,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -258,6 +260,7 @@ private fun CardRow(session: PhoneSession, stage: List<PhoneCard>, modifier: Mod
  * One card: the Mac's raised surface with its head, its body in a sandboxed WebView, its choices, the reply row and the
  * thread. A choice, a reply and putting the card aside show at the tap; a refusal takes them back with the computer's words.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun CardPage(session: PhoneSession, card: PhoneCard, shown: Boolean, keepsBody: Boolean) {
     val palette = LocalPalette.current
@@ -307,6 +310,25 @@ private fun CardPage(session: PhoneSession, card: PhoneCard, shown: Boolean, kee
                         PhoneJson.obj("answers" to JsonArray(answers())), submission()),
                     restore = { drafts.type(card.id, words) }, taps = true,
                 )
+                drafts.type(card.id, "")
+            } catch (_: Exception) {
+            } finally { busy = false }
+        }
+    }
+
+    /** A live note's one button, Done or Got it: words in the reply go with it, as on the iPhone. */
+    fun noteDone() {
+        busy = true
+        val words = reply
+        val args = mutableListOf<JsonElement>(JsonPrimitive(card.id), submission())
+        if (words.isNotEmpty()) args += PhoneJson.obj("answers" to JsonArray(listOf(PhoneJson.obj(
+            "name" to JsonPrimitive(PhoneCardWords.anythingElse), "values" to JsonArray(emptyList()),
+            "changed" to JsonPrimitive(true), "written" to JsonPrimitive(words),
+        ))))
+        session.launch {
+            try {
+                session.change(PhoneIntent.Kind.Close(card.id, card.lifecycleId, card.offerId), PhoneCardRequest.`noteDone`, args,
+                    restore = { drafts.type(card.id, words) }, taps = true)
                 drafts.type(card.id, "")
             } catch (_: Exception) {
             } finally { busy = false }
@@ -391,11 +413,16 @@ private fun CardPage(session: PhoneSession, card: PhoneCard, shown: Boolean, kee
             onRelease = { it.detach?.invoke(); it.close() },
         ) }
         val actions = card.actions
-        if (actions.isNotEmpty()) {
-            Row(
+        val noteLabel = card.value["noteDone"]["label"].text.takeIf { actions.isEmpty() && !card.isPast }
+        if (actions.isNotEmpty() || noteLabel != null) {
+            // Choices that do not fit one line wrap onto the next, each line at the trailing edge, as the iPhone's row does.
+            FlowRow(
                 Modifier.fillMaxWidth().padding(horizontal = PhoneTheme.space3, vertical = PhoneTheme.space2),
-                horizontalArrangement = Arrangement.spacedBy(PhoneTheme.space2, Alignment.End), verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(PhoneTheme.space2, Alignment.End),
             ) {
+                noteLabel?.let { label ->
+                    PhoneButton(label, primary = true, enabled = !busy && refusal == null, tag = "note-done") { noteDone() }
+                }
                 // The default goes last, at the trailing edge.
                 for (action in actions.sortedBy { it["default"].flag }) {
                     PhoneButton(
