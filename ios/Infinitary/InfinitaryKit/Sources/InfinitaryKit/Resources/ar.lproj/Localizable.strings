@@ -4788,7 +4788,7 @@
 "settingsGeneralResetKeptFiles" = "تُحذف أيضًا ملفات العمل المحتفظ بها للمهام المغلقة، %1$@.";
 "settingsGeneralResetQuestion" = "هل تريد إعادة تعيين Infinitary على هذا الحاسوب؟";
 "settingsGeneralResetQuestionBoth" = "هل تريد إعادة تعيين Infinitary على %1$@ وعلى هذا الحاسوب؟";
-"settingsGeneralResetUnreached" = "لم يستجب %1$@، لذا لم يُعَد تعيين أي شيء. أعد المحاولة عندما يصبح في المتناول.";
+"settingsGeneralResetUnreached" = "لم يُرسل طلب إعادة تعيين إلى %1$@. لم تُمسح بيانات هذا الكمبيوتر، لكن ربما اكتمل تنظيف العمل المحلي. حاول مجددًا عندما يصبح %1$@ في المتناول.";
 "settingsGeneralResetting" = "جارٍ إعادة التعيين…";
 "settingsGeneralShowInDock" = "الإظهار في Dock";
 "settingsGeneralShowInDockDescription" = "الإيقاف يخفي أيقونة Dock مع بقاء النافذة.";

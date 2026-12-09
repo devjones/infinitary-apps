@@ -132623,33 +132623,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const home = input2.home;
     switch (currentLanguage()) {
       case "ar":
-        return `لم يستجب ${home}، لذا لم يُعَد تعيين أي شيء. أعد المحاولة عندما يصبح في المتناول.`;
+        return `لم يُرسل طلب إعادة تعيين إلى ${home}. لم تُمسح بيانات هذا الكمبيوتر، لكن ربما اكتمل تنظيف العمل المحلي. حاول مجددًا عندما يصبح ${home} في المتناول.`;
       case "de":
-        return `${home} hat nicht geantwortet, also wurde nichts zurückgesetzt. Versuche es erneut, sobald er erreichbar ist.`;
+        return `An ${home} wurde keine Anfrage zum Zurücksetzen gesendet. Dieser Computer wurde nicht zurückgesetzt, aber die lokale Arbeitsumgebung wurde möglicherweise schon bereinigt. Versuche es erneut, sobald ${home} erreichbar ist.`;
       case "es":
-        return `${home} no respondió, así que no se restableció nada. Vuelve a intentarlo cuando esté a tu alcance.`;
+        return `No se envió ninguna solicitud de restablecimiento a ${home}. No se borró este equipo, pero es posible que ya se haya limpiado el entorno de trabajo local. Vuelve a intentarlo cuando ${home} esté a tu alcance.`;
       case "fr":
-        return `${home} n’a pas répondu, rien n’a donc été réinitialisé. Réessayez quand il sera joignable.`;
+        return `Aucune demande de réinitialisation n’a été envoyée à ${home}. Cet ordinateur n’a pas été effacé, mais le nettoyage du travail local est peut-être déjà terminé. Réessayez lorsque ${home} sera joignable.`;
       case "ja":
-        return `${home} から応答がなかったため、何もリセットしていません。接続できるようになってからもう一度試してください。`;
+        return `${home} にリセットの要求は送信されませんでした。このコンピュータのデータは消去されていませんが、ローカルの作業環境のクリーンアップは完了している場合があります。${home} に接続できるようになってからもう一度お試しください。`;
       case "ko":
-        return `${home}에서 응답이 없어서 아무것도 재설정하지 않았어요. 연결되면 다시 시도하세요.`;
+        return `${home}에 재설정 요청을 보내지 않았어요. 이 컴퓨터의 데이터는 지워지지 않았지만, 로컬 작업 환경 정리는 이미 끝났을 수 있어요. ${home}에 연결할 수 있을 때 다시 시도하세요.`;
       case "pt-BR":
-        return `${home} não respondeu, então nada foi redefinido. Tente de novo quando ele estiver ao alcance.`;
+        return `Nenhuma solicitação de redefinição foi enviada a ${home}. Este computador não foi apagado, mas a limpeza do ambiente de trabalho local pode já ter terminado. Tente de novo quando ${home} estiver ao alcance.`;
       case "ru":
-        return `Компьютер ${home} не ответил, поэтому ничего не сброшено. Попробуйте снова, когда он будет доступен.`;
+        return `Запрос на сброс не отправлен на компьютер ${home}. Данные на этом компьютере не стёрты, но очистка локальной рабочей среды уже могла завершиться. Попробуйте снова, когда компьютер ${home} будет доступен.`;
       case "vi":
-        return `${home} không phản hồi nên chưa có gì được đặt lại. Hãy thử lại khi máy đó trong tầm với.`;
+        return `Không có yêu cầu đặt lại nào được gửi đến ${home}. Dữ liệu trên máy tính này chưa bị xóa, nhưng việc dọn dẹp môi trường làm việc cục bộ có thể đã hoàn tất. Hãy thử lại khi có thể kết nối với ${home}.`;
       case "zh-Hans":
-        return `${home} 没有回应，所以没有重置任何内容。等它能连上后再试一次。`;
+        return `未向 ${home} 发送重置请求。这台电脑的数据未被抹掉，但本地工作环境可能已清理。等 ${home} 可以连接后再试一次。`;
       case "zh-Hant":
-        return `${home} 沒有回應，所以沒有重設任何內容。等它能連上後再試一次。`;
+        return `未向 ${home} 送出重設要求。這部電腦的資料未被清除，但本機工作環境可能已清理完畢。等 ${home} 可以連線後再試一次。`;
       case "en-XA":
-        return `[${home} ðîð ñöţ áñšŵéŕ, šö ñöţĥîñĝ ŵáš ŕéšéţ. Ţŕý áĝáîñ öñçé îţ îš îñ ŕéáçĥ. ~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ñö ŕéšéţ ŕéǫûéšţ ŵáš šéñţ ţö ${home}. Ţĥîš çöɱþûţéŕ ŵáš ñöţ ŵîþéð, ƀûţ ļöçáļ ŵöŕķ çļéáñûþ ɱáý áļŕéáðý ƀé çöɱþļéţé. Ţŕý áĝáîñ öñçé ${home} îš îñ ŕéáçĥ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `${home}‮ did not answer, so nothing was reset. Try again once it is in reach.‬`;
+        return `‮No reset request was sent to ‬${home}‮. This computer was not wiped, but local work cleanup may already be complete. Try again once ‬${home}‮ is in reach.‬`;
     }
-    return `${home} did not answer, so nothing was reset. Try again once it is in reach.`;
+    return `No reset request was sent to ${home}. This computer was not wiped, but local work cleanup may already be complete. Try again once ${home} is in reach.`;
   }
   function settingsGeneralResetting() {
     switch (currentLanguage()) {

@@ -149,6 +149,12 @@ export async function keepPackageCopy(
     const release = reservePackageSwitch(dataDir);
     switching = true;
     await watchTrial(dataDir, guarded.watch, { seconds, required: true, restore });
+    if (
+      !(await ownsEffectiveWorker(context, service)) ||
+      !restoredPackageUnit(dataDir, service.file)
+    )
+      throw new Error("The package service changed before installing the copy.");
+    ownLoginLink(service.file);
     signal?.throwIfAborted();
     rewriting = true;
     rewriteInBackground(context, service, { launcher, env, app: kept, recordFirst: true });

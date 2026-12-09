@@ -115,7 +115,7 @@ export async function leaveWorkHome(
           }
           joinedHome.leave(note, [], undefined, false, "local");
         }
-      }
+      } else if (departed) joinedHome.keepResetCleanup();
       const { unremoved, claude } = await cleanUp({
         dataDir,
         background,

@@ -975,7 +975,7 @@
   },
   "settingsGeneralResetQuestion": "¿Restablecer Infinitary en esta computadora?",
   "settingsGeneralResetQuestionBoth": "¿Restablecer Infinitary en {home} y en esta computadora?",
-  "settingsGeneralResetUnreached": "{home} no respondió, así que no se restableció nada. Vuelve a intentarlo cuando esté a tu alcance.",
+  "settingsGeneralResetUnreached": "No se envió ninguna solicitud de restablecimiento a {home}. No se borró este equipo, pero es posible que ya se haya limpiado el entorno de trabajo local. Vuelve a intentarlo cuando {home} esté a tu alcance.",
   "settingsGeneralResetting": "Restableciendo…",
   "settingsGeneralShowInDock": "Mostrar en el Dock",
   "settingsGeneralShowInDockDescription": "Desactivado oculta el icono del Dock y la ventana sigue abierta.",

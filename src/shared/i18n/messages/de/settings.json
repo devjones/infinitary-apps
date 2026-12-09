@@ -957,7 +957,7 @@
   },
   "settingsGeneralResetQuestion": "Infinitary auf diesem Computer zurücksetzen?",
   "settingsGeneralResetQuestionBoth": "Infinitary auf {home} und diesem Computer zurücksetzen?",
-  "settingsGeneralResetUnreached": "{home} hat nicht geantwortet, also wurde nichts zurückgesetzt. Versuche es erneut, sobald er erreichbar ist.",
+  "settingsGeneralResetUnreached": "An {home} wurde keine Anfrage zum Zurücksetzen gesendet. Dieser Computer wurde nicht zurückgesetzt, aber die lokale Arbeitsumgebung wurde möglicherweise schon bereinigt. Versuche es erneut, sobald {home} erreichbar ist.",
   "settingsGeneralResetting": "Wird zurückgesetzt …",
   "settingsGeneralShowInDock": "Im Dock anzeigen",
   "settingsGeneralShowInDockDescription": "Aus blendet das Dock-Symbol aus, das Fenster bleibt.",

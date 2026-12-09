@@ -4788,7 +4788,7 @@
 "settingsGeneralResetKeptFiles" = "終了したタスクの残した作業ファイル（%1$@）も削除されます。";
 "settingsGeneralResetQuestion" = "このコンピューターの Infinitary をリセットしますか？";
 "settingsGeneralResetQuestionBoth" = "%1$@ とこのコンピューターの Infinitary をリセットしますか？";
-"settingsGeneralResetUnreached" = "%1$@ から応答がなかったため、何もリセットしていません。接続できるようになってからもう一度試してください。";
+"settingsGeneralResetUnreached" = "%1$@ にリセットの要求は送信されませんでした。このコンピュータのデータは消去されていませんが、ローカルの作業環境のクリーンアップは完了している場合があります。%1$@ に接続できるようになってからもう一度お試しください。";
 "settingsGeneralResetting" = "リセット中…";
 "settingsGeneralShowInDock" = "Dock に表示";
 "settingsGeneralShowInDockDescription" = "オフにすると、ウインドウはそのままで Dock のアイコンが非表示になります。";

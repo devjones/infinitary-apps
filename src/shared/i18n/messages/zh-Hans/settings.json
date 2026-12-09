@@ -939,7 +939,7 @@
   },
   "settingsGeneralResetQuestion": "要重置这台电脑上的 Infinitary 吗？",
   "settingsGeneralResetQuestionBoth": "要重置 {home} 和这台电脑上的 Infinitary 吗？",
-  "settingsGeneralResetUnreached": "{home} 没有回应，所以没有重置任何内容。等它能连上后再试一次。",
+  "settingsGeneralResetUnreached": "未向 {home} 发送重置请求。这台电脑的数据未被抹掉，但本地工作环境可能已清理。等 {home} 可以连接后再试一次。",
   "settingsGeneralResetting": "正在重置…",
   "settingsGeneralShowInDock": "在程序坞中显示",
   "settingsGeneralShowInDockDescription": "关闭后会隐藏程序坞图标，窗口仍会保留。",

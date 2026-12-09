@@ -5755,7 +5755,7 @@
     </plurals>
     <string name="settingsGeneralResetQuestion">¿Restablecer Infinitary en esta computadora?</string>
     <string name="settingsGeneralResetQuestionBoth">¿Restablecer Infinitary en %1$s y en esta computadora?</string>
-    <string name="settingsGeneralResetUnreached">%1$s no respondió, así que no se restableció nada. Vuelve a intentarlo cuando esté a tu alcance.</string>
+    <string name="settingsGeneralResetUnreached">No se envió ninguna solicitud de restablecimiento a %1$s. No se borró este equipo, pero es posible que ya se haya limpiado el entorno de trabajo local. Vuelve a intentarlo cuando %1$s esté a tu alcance.</string>
     <string name="settingsGeneralResetting">Restableciendo…</string>
     <string name="settingsGeneralShowInDock">Mostrar en el Dock</string>
     <string name="settingsGeneralShowInDockDescription">Desactivado oculta el icono del Dock y la ventana sigue abierta.</string>

@@ -975,7 +975,7 @@
   },
   "settingsGeneralResetQuestion": "Redefinir o Infinitary neste computador?",
   "settingsGeneralResetQuestionBoth": "Redefinir o Infinitary em {home} e neste computador?",
-  "settingsGeneralResetUnreached": "{home} não respondeu, então nada foi redefinido. Tente de novo quando ele estiver ao alcance.",
+  "settingsGeneralResetUnreached": "Nenhuma solicitação de redefinição foi enviada a {home}. Este computador não foi apagado, mas a limpeza do ambiente de trabalho local pode já ter terminado. Tente de novo quando {home} estiver ao alcance.",
   "settingsGeneralResetting": "Redefinindo…",
   "settingsGeneralShowInDock": "Mostrar no Dock",
   "settingsGeneralShowInDockDescription": "Desligado oculta o ícone do Dock, e a janela continua.",

@@ -5562,7 +5562,7 @@
     </plurals>
     <string name="settingsGeneralResetQuestion">Infinitary auf diesem Computer zurücksetzen?</string>
     <string name="settingsGeneralResetQuestionBoth">Infinitary auf %1$s und diesem Computer zurücksetzen?</string>
-    <string name="settingsGeneralResetUnreached">%1$s hat nicht geantwortet, also wurde nichts zurückgesetzt. Versuche es erneut, sobald er erreichbar ist.</string>
+    <string name="settingsGeneralResetUnreached">An %1$s wurde keine Anfrage zum Zurücksetzen gesendet. Dieser Computer wurde nicht zurückgesetzt, aber die lokale Arbeitsumgebung wurde möglicherweise schon bereinigt. Versuche es erneut, sobald %1$s erreichbar ist.</string>
     <string name="settingsGeneralResetting">Wird zurückgesetzt …</string>
     <string name="settingsGeneralShowInDock">Im Dock anzeigen</string>
     <string name="settingsGeneralShowInDockDescription">Aus blendet das Dock-Symbol aus, das Fenster bleibt.</string>

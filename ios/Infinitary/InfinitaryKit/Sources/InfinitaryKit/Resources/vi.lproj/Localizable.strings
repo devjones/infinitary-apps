@@ -4788,7 +4788,7 @@
 "settingsGeneralResetKeptFiles" = "Các tệp làm việc đã giữ của những tác vụ đã đóng, %1$@, cũng sẽ bị xóa.";
 "settingsGeneralResetQuestion" = "Đặt lại Infinitary trên máy tính này?";
 "settingsGeneralResetQuestionBoth" = "Đặt lại Infinitary trên %1$@ và máy tính này?";
-"settingsGeneralResetUnreached" = "%1$@ không phản hồi nên chưa có gì được đặt lại. Hãy thử lại khi máy đó trong tầm với.";
+"settingsGeneralResetUnreached" = "Không có yêu cầu đặt lại nào được gửi đến %1$@. Dữ liệu trên máy tính này chưa bị xóa, nhưng việc dọn dẹp môi trường làm việc cục bộ có thể đã hoàn tất. Hãy thử lại khi có thể kết nối với %1$@.";
 "settingsGeneralResetting" = "Đang đặt lại…";
 "settingsGeneralShowInDock" = "Hiện trên Dock";
 "settingsGeneralShowInDockDescription" = "Tắt để ẩn biểu tượng trên Dock trong khi cửa sổ vẫn mở.";

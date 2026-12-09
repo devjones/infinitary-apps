@@ -5369,7 +5369,7 @@
     </plurals>
     <string name="settingsGeneralResetQuestion">このコンピューターの Infinitary をリセットしますか？</string>
     <string name="settingsGeneralResetQuestionBoth">%1$s とこのコンピューターの Infinitary をリセットしますか？</string>
-    <string name="settingsGeneralResetUnreached">%1$s から応答がなかったため、何もリセットしていません。接続できるようになってからもう一度試してください。</string>
+    <string name="settingsGeneralResetUnreached">%1$s にリセットの要求は送信されませんでした。このコンピュータのデータは消去されていませんが、ローカルの作業環境のクリーンアップは完了している場合があります。%1$s に接続できるようになってからもう一度お試しください。</string>
     <string name="settingsGeneralResetting">リセット中…</string>
     <string name="settingsGeneralShowInDock">Dock に表示</string>
     <string name="settingsGeneralShowInDockDescription">オフにすると、ウインドウはそのままで Dock のアイコンが非表示になります。</string>

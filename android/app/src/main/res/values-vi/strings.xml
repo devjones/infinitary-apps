@@ -5369,7 +5369,7 @@
     </plurals>
     <string name="settingsGeneralResetQuestion">Đặt lại Infinitary trên máy tính này?</string>
     <string name="settingsGeneralResetQuestionBoth">Đặt lại Infinitary trên %1$s và máy tính này?</string>
-    <string name="settingsGeneralResetUnreached">%1$s không phản hồi nên chưa có gì được đặt lại. Hãy thử lại khi máy đó trong tầm với.</string>
+    <string name="settingsGeneralResetUnreached">Không có yêu cầu đặt lại nào được gửi đến %1$s. Dữ liệu trên máy tính này chưa bị xóa, nhưng việc dọn dẹp môi trường làm việc cục bộ có thể đã hoàn tất. Hãy thử lại khi có thể kết nối với %1$s.</string>
     <string name="settingsGeneralResetting">Đang đặt lại…</string>
     <string name="settingsGeneralShowInDock">Hiện trên Dock</string>
     <string name="settingsGeneralShowInDockDescription">Tắt để ẩn biểu tượng trên Dock trong khi cửa sổ vẫn mở.</string>

@@ -4788,7 +4788,7 @@
 "settingsGeneralResetKeptFiles" = "Behaltene Arbeitsdateien abgeschlossener Aufgaben, %1$@, werden ebenfalls gelöscht.";
 "settingsGeneralResetQuestion" = "Infinitary auf diesem Computer zurücksetzen?";
 "settingsGeneralResetQuestionBoth" = "Infinitary auf %1$@ und diesem Computer zurücksetzen?";
-"settingsGeneralResetUnreached" = "%1$@ hat nicht geantwortet, also wurde nichts zurückgesetzt. Versuche es erneut, sobald er erreichbar ist.";
+"settingsGeneralResetUnreached" = "An %1$@ wurde keine Anfrage zum Zurücksetzen gesendet. Dieser Computer wurde nicht zurückgesetzt, aber die lokale Arbeitsumgebung wurde möglicherweise schon bereinigt. Versuche es erneut, sobald %1$@ erreichbar ist.";
 "settingsGeneralResetting" = "Wird zurückgesetzt …";
 "settingsGeneralShowInDock" = "Im Dock anzeigen";
 "settingsGeneralShowInDockDescription" = "Aus blendet das Dock-Symbol aus, das Fenster bleibt.";

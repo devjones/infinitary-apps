@@ -242,6 +242,7 @@ async function cleanUpWhileHeld(
   }
   // Before its account's folder goes with the rest.
   const resetCleanup = joinedHome.resetCleanup();
+  if (resetCleanup === "local") joinedHome.finishDeparture();
   const retryClaude = options.retryClaude || resetCleanup !== undefined;
   const claude = await claudeLogin(dataDir, options.signOutClaude, retryClaude);
   if (retryClaude && claude.outcome === "not-signed-out") return finishLater();
@@ -268,7 +269,9 @@ async function cleanUpWhileHeld(
   // connection may be renewing or withdrawing it from its own process, and
   // a write it began before the delete would bring it back.
   try {
-    new HomeRoute(dataDir).remove();
+    new HomeRoute(dataDir).remove(
+      resetCleanup === "shared-pairing" ? joinedHome.readStrict()?.grant : undefined,
+    );
   } catch {
     unremoved.push(join(dataDir, ROUTE_FILE));
   }

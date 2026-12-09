@@ -1,5 +1,5 @@
 Adds `inf:home-reset:start`, which a computer that controls this first mate asks once the person there confirmed Reset Infinitary with that computer's own system confirmation: this computer then resets itself as its own Settings row would, without asking its own confirmation and without removing the computer that asked, which resets itself.
 It has `reach` `views`, yet only a paired computer that controls this one is answered: the home's own check of the asking view refuses a phone, a computer that only runs work and this computer's own window, and the window's page and the command are never served it (`PROGRAM_ONLY_CHANNELS`).
 `inf:app:reset-scope` now has `reach` `views` too, so the asking computer's question counts this computer's open tasks.
-The window's `inf:app:reset` answers a new outcome, `unreached`, when the first mate's computer did not answer and nothing was reset.
+The window's `inf:app:reset` answers `unreached` if it did not send a reset request to the first mate's computer. The local wipe stays unarmed, but local worker cleanup may already be complete.
 A home without this change does not list it, and a computer that controls it shows no Reset Infinitary row.

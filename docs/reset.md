@@ -25,8 +25,8 @@ The person confirms at this computer with its system's own confirmation, which n
 
 This computer finishes its local worker cleanup first, then asks the home `inf:home-reset:start`.
 It checks that the intended home still lists `home-reset-commit` before sending the request.
-If the worker and the window share a pairing, local cleanup neither sends Leave nor deletes that pairing.
-The pairing stays until the home confirms that the next start can finish its reset:
+If the worker and the window share a pairing, local cleanup neither sends Leave nor deletes that pairing or its matching SSH route.
+The pairing and route stay available for the reset request or a retry until the home confirms that the next start can finish its reset:
 
 1. The home serves the ask only to a paired computer that controls it, never a phone, a computer that only runs work or its own window.
 2. The home resets itself with no question of its own, since its person confirmed at the computer that asked: every step of "Before it quits" runs there, except that it leaves the asking computer on its list, so the two never race over unpairing.
@@ -34,7 +34,7 @@ The pairing stays until the home confirms that the next start can finish its res
    If the connection closes or that wait expires, the committed reset still proceeds.
 3. This computer then resets itself: it has no first mate of its own to undo, so it clears what it reaches outside its folder, writes the mark and restarts on the welcome screen.
 
-If the request cannot be sent, the row keeps its question and this computer does not arm its wipe.
+If the request cannot be sent, the row keeps its question and explains that this computer did not arm its wipe, although local worker cleanup may already be complete.
 If the request went out but the home did not confirm its commitment, the row reports an unfinished reset.
 This computer keeps its pairing and does not arm its wipe.
 

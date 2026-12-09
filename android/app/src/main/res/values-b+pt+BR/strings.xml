@@ -5755,7 +5755,7 @@
     </plurals>
     <string name="settingsGeneralResetQuestion">Redefinir o Infinitary neste computador?</string>
     <string name="settingsGeneralResetQuestionBoth">Redefinir o Infinitary em %1$s e neste computador?</string>
-    <string name="settingsGeneralResetUnreached">%1$s não respondeu, então nada foi redefinido. Tente de novo quando ele estiver ao alcance.</string>
+    <string name="settingsGeneralResetUnreached">Nenhuma solicitação de redefinição foi enviada a %1$s. Este computador não foi apagado, mas a limpeza do ambiente de trabalho local pode já ter terminado. Tente de novo quando %1$s estiver ao alcance.</string>
     <string name="settingsGeneralResetting">Redefinindo…</string>
     <string name="settingsGeneralShowInDock">Mostrar no Dock</string>
     <string name="settingsGeneralShowInDockDescription">Desligado oculta o ícone do Dock, e a janela continua.</string>

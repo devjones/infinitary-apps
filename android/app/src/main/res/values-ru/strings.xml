@@ -5948,7 +5948,7 @@
     </plurals>
     <string name="settingsGeneralResetQuestion">Сбросить Infinitary на этом компьютере?</string>
     <string name="settingsGeneralResetQuestionBoth">Сбросить Infinitary на компьютере %1$s и на этом компьютере?</string>
-    <string name="settingsGeneralResetUnreached">Компьютер %1$s не ответил, поэтому ничего не сброшено. Попробуйте снова, когда он будет доступен.</string>
+    <string name="settingsGeneralResetUnreached">Запрос на сброс не отправлен на компьютер %1$s. Данные на этом компьютере не стёрты, но очистка локальной рабочей среды уже могла завершиться. Попробуйте снова, когда компьютер %1$s будет доступен.</string>
     <string name="settingsGeneralResetting">Сброс…</string>
     <string name="settingsGeneralShowInDock">Показывать в Dock</string>
     <string name="settingsGeneralShowInDockDescription">Если выключено, значок в Dock скрыт, а окно остаётся.</string>

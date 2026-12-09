@@ -993,7 +993,7 @@
   },
   "settingsGeneralResetQuestion": "Сбросить Infinitary на этом компьютере?",
   "settingsGeneralResetQuestionBoth": "Сбросить Infinitary на компьютере {home} и на этом компьютере?",
-  "settingsGeneralResetUnreached": "Компьютер {home} не ответил, поэтому ничего не сброшено. Попробуйте снова, когда он будет доступен.",
+  "settingsGeneralResetUnreached": "Запрос на сброс не отправлен на компьютер {home}. Данные на этом компьютере не стёрты, но очистка локальной рабочей среды уже могла завершиться. Попробуйте снова, когда компьютер {home} будет доступен.",
   "settingsGeneralResetting": "Сброс…",
   "settingsGeneralShowInDock": "Показывать в Dock",
   "settingsGeneralShowInDockDescription": "Если выключено, значок в Dock скрыт, а окно остаётся.",

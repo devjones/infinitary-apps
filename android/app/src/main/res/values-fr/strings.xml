@@ -5755,7 +5755,7 @@
     </plurals>
     <string name="settingsGeneralResetQuestion">Réinitialiser Infinitary sur cet ordinateur ?</string>
     <string name="settingsGeneralResetQuestionBoth">Réinitialiser Infinitary sur %1$s et sur cet ordinateur ?</string>
-    <string name="settingsGeneralResetUnreached">%1$s n’a pas répondu, rien n’a donc été réinitialisé. Réessayez quand il sera joignable.</string>
+    <string name="settingsGeneralResetUnreached">Aucune demande de réinitialisation n’a été envoyée à %1$s. Cet ordinateur n’a pas été effacé, mais le nettoyage du travail local est peut-être déjà terminé. Réessayez lorsque %1$s sera joignable.</string>
     <string name="settingsGeneralResetting">Réinitialisation…</string>
     <string name="settingsGeneralShowInDock">Afficher dans le Dock</string>
     <string name="settingsGeneralShowInDockDescription">Désactivé, l’icône du Dock est masquée et la fenêtre reste.</string>

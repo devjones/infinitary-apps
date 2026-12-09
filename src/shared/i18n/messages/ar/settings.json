@@ -1029,7 +1029,7 @@
   },
   "settingsGeneralResetQuestion": "هل تريد إعادة تعيين Infinitary على هذا الحاسوب؟",
   "settingsGeneralResetQuestionBoth": "هل تريد إعادة تعيين Infinitary على {home} وعلى هذا الحاسوب؟",
-  "settingsGeneralResetUnreached": "لم يستجب {home}، لذا لم يُعَد تعيين أي شيء. أعد المحاولة عندما يصبح في المتناول.",
+  "settingsGeneralResetUnreached": "لم يُرسل طلب إعادة تعيين إلى {home}. لم تُمسح بيانات هذا الكمبيوتر، لكن ربما اكتمل تنظيف العمل المحلي. حاول مجددًا عندما يصبح {home} في المتناول.",
   "settingsGeneralResetting": "جارٍ إعادة التعيين…",
   "settingsGeneralShowInDock": "الإظهار في Dock",
   "settingsGeneralShowInDockDescription": "الإيقاف يخفي أيقونة Dock مع بقاء النافذة.",

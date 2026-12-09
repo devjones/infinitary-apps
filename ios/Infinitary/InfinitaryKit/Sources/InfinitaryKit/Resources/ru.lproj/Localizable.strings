@@ -4788,7 +4788,7 @@
 "settingsGeneralResetKeptFiles" = "Хранимые рабочие файлы закрытых задач (%1$@) тоже будут удалены.";
 "settingsGeneralResetQuestion" = "Сбросить Infinitary на этом компьютере?";
 "settingsGeneralResetQuestionBoth" = "Сбросить Infinitary на компьютере %1$@ и на этом компьютере?";
-"settingsGeneralResetUnreached" = "Компьютер %1$@ не ответил, поэтому ничего не сброшено. Попробуйте снова, когда он будет доступен.";
+"settingsGeneralResetUnreached" = "Запрос на сброс не отправлен на компьютер %1$@. Данные на этом компьютере не стёрты, но очистка локальной рабочей среды уже могла завершиться. Попробуйте снова, когда компьютер %1$@ будет доступен.";
 "settingsGeneralResetting" = "Сброс…";
 "settingsGeneralShowInDock" = "Показывать в Dock";
 "settingsGeneralShowInDockDescription" = "Если выключено, значок в Dock скрыт, а окно остаётся.";

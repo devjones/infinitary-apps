@@ -818,6 +818,7 @@ export async function preparePackageRemoval(
   const needsEntry = !restoredPackageUnit(dataDir, service.file);
   if (needsEntry) {
     const fallback = join(trial.previous, `0-${basename(service.file)}`);
+    if (!(await ownsPackageWriteSlot(background, service, trial.app, null, fallback))) return false;
     if (!removalPackageEntry(dataDir, service, fallback, background.workProgram))
       guardPackageRemovalUnit(service.file, true);
   }

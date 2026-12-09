@@ -157,10 +157,16 @@ export class HomeRoute {
    * Removes the route for good, as a finished removal does (`cleanUp`): under
    * the write lock, so a connection's renewal or withdrawal under way writes
    * first, and every one after finds no route of its generation to write.
+   * Reset keeps the route if it belongs to the controller's retained pairing.
    * Throws, removing nothing, while another writer holds the lock too long.
    */
-  remove(): void {
-    this.locked(() => rmSync(this.file, { force: true }));
+  remove(keep?: Pick<DeviceGrant, "homeKey" | "deviceId">): void {
+    this.locked(() => {
+      const route = keep ? this.read()?.route : null;
+      if (keep && route && route.homeKey === keep.homeKey && route.deviceId === keep.deviceId)
+        return;
+      rmSync(this.file, { force: true });
+    });
   }
 
   private read(): RouteFile | null {

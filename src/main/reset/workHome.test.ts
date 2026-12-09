@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { createKeyIdentity } from "@core/devices/identity";
 import { JoinedHome } from "@core/devices/joinedHome";
@@ -9,6 +9,7 @@ import {
   serviceLabel,
 } from "@core/helper/background";
 import { cleanUp } from "@core/helper/cleanUp";
+import { HomeRoute } from "@core/helper/route";
 import { finishRemoval } from "@core/helper/run";
 import { workerMaintenanceClaim } from "@core/helper/workerMaintenance";
 import { describe, expect, it } from "vitest";
@@ -82,6 +83,14 @@ describe("leaving the home this computer works for", () => {
     const joined = new JoinedHome(dataDir, () => {});
     const grant = joined.readStrict()?.grant;
     if (!grant) throw new Error("Missing shared pairing");
+    const route = new HomeRoute(dataDir);
+    const generation = route.begin();
+    const forwarded = {
+      homeKey: grant.homeKey,
+      deviceId: grant.deviceId,
+      socket: "/tmp/inf-ssh/s",
+    };
+    expect(route.publish(generation, forwarded)).toBe(true);
     const { heard, seams } = home(true);
     const claude = claudeOnComputer(dataDir, "made");
     await claude.signIn;
@@ -107,6 +116,7 @@ describe("leaving the home this computer works for", () => {
     });
     expect(claude.signedIn()).toBe(false);
     expect(new JoinedHome(dataDir, () => {}).readStrict()?.grant).toEqual(grant);
+    expect(route.publish(generation, forwarded)).toBe(true);
     expect(existsSync(join(dataDir, "reset-cleanup.json"))).toBe(false);
     expect(heard).toEqual([]);
   });
@@ -137,26 +147,70 @@ describe("leaving the home this computer works for", () => {
     expect(heard).toEqual([]);
   });
 
-  it("finishes a restricted manual worker's deferred sign-out on a local reset retry", async () => {
+  it.each([false, true, "interrupted"] as const)(
+    "finishes deferred Claude sign-out on reset after ordinary or interrupted departure (%s)",
+    async (ordinary) => {
+      const dataDir = joinedWork();
+      const { heard, seams } = home(true);
+      const claude = claudeOnComputer(dataDir, "made");
+      await claude.signIn;
+      const joined = new JoinedHome(dataDir, () => {});
+      const input = { dataDir, background: null, signal: AbortSignal.abort() };
+      const note = { name: "The home", at: 1_000, reason: "left" as const };
+      if (ordinary === true) {
+        joined.leave(note, []);
+        await expect(cleanUp(input)).resolves.toMatchObject({ claude: "later" });
+        expect(joined.resetCleanup()).toBeUndefined();
+      } else if (ordinary === "interrupted") {
+        joined.noteLeft(note, [], undefined, "local");
+        expect(joined.readStrict()).not.toBeNull();
+      } else {
+        await expect(leaveWorkHome(input, seams)).resolves.toBe(false);
+        expect(joined.unfinished()).not.toBeNull();
+      }
+      const refused = async () => "not-signed-out" as const;
+      await expect(leaveWorkHome({ ...input, signOutClaude: refused }, seams)).resolves.toBe(false);
+      await expect(
+        finishRemoval({
+          dataDir,
+          say: () => {},
+          cleanUp: () => cleanUp({ ...input, signOutClaude: refused }),
+        }),
+      ).resolves.toMatchObject({ unremoved: expect.any(Array) });
+      expect(claude.signedIn()).toBe(true);
+      expect(joined.unfinished()).not.toBeNull();
+      await expect(
+        leaveWorkHome({ ...input, signOutClaude: claude.signOutClaude }, seams),
+      ).resolves.toBe(true);
+      expect(claude.signedIn()).toBe(false);
+      expect(joined.unfinished()).toBeNull();
+      expect(readInstalled(dataDir).service).toBeNull();
+      expect(joined.readStrict()).toBeNull();
+      expect(heard).toEqual([]);
+    },
+  );
+
+  it("does not replay a reset departure over a newer enrollment", async () => {
     const dataDir = joinedWork();
-    const { heard, seams } = home(true);
-    const claude = claudeOnComputer(dataDir, "made");
-    await claude.signIn;
-    const joined = new JoinedHome(dataDir, () => {});
-    const input = { dataDir, background: null, signal: AbortSignal.abort() };
-    await expect(leaveWorkHome(input, seams)).resolves.toBe(false);
-    expect(joined.unfinished()).not.toBeNull();
-    const refused = async () => "not-signed-out" as const;
-    await expect(leaveWorkHome({ ...input, signOutClaude: refused }, seams)).resolves.toBe(false);
-    expect(claude.signedIn()).toBe(true);
-    expect(joined.unfinished()).not.toBeNull();
+    const home = new JoinedHome(dataDir, () => {});
+    const prior = home.readStrict();
+    if (!prior) throw new Error("Expected the enrolled worker");
+    home.noteLeft({ name: "The home", at: 2_000, reason: "left" }, [], undefined, "local");
+    const pending = ["left.json", "reset-cleanup.json"].map((name) => {
+      const path = join(dataDir, name);
+      return { path, bytes: readFileSync(path) };
+    });
+    const next = home.join(prior.grant, 3_000);
+    // A rejoin writes its grant before it clears the previous departure.
+    for (const { path, bytes } of pending) writeFileSync(path, bytes);
     await expect(
-      leaveWorkHome({ ...input, signOutClaude: claude.signOutClaude }, seams),
-    ).resolves.toBe(true);
-    expect(claude.signedIn()).toBe(false);
-    expect(joined.unfinished()).toBeNull();
-    expect(readInstalled(dataDir).service).toBeNull();
-    expect(heard).toEqual([]);
+      finishRemoval({
+        dataDir,
+        say: () => {},
+        cleanUp: () => cleanUp({ dataDir, background: null }),
+      }),
+    ).resolves.toBeNull();
+    expect(home.readStrict()).toEqual(next);
   });
 
   it("keeps an active installed worker's refused reset logout for local retry", async () => {

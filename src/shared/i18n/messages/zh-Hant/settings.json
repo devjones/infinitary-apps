@@ -939,7 +939,7 @@
   },
   "settingsGeneralResetQuestion": "要重設這台電腦上的 Infinitary 嗎？",
   "settingsGeneralResetQuestionBoth": "要重設 {home} 和這台電腦上的 Infinitary 嗎？",
-  "settingsGeneralResetUnreached": "{home} 沒有回應，所以沒有重設任何內容。等它能連上後再試一次。",
+  "settingsGeneralResetUnreached": "未向 {home} 送出重設要求。這部電腦的資料未被清除，但本機工作環境可能已清理完畢。等 {home} 可以連線後再試一次。",
   "settingsGeneralResetting": "正在重設…",
   "settingsGeneralShowInDock": "在 Dock 中顯示",
   "settingsGeneralShowInDockDescription": "關閉後會隱藏 Dock 圖像，視窗仍會保留。",

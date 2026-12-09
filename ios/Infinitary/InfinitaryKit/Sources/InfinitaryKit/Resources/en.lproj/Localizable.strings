@@ -4788,7 +4788,7 @@
 "settingsGeneralResetKeptFiles" = "Kept working files of closed tasks, %1$@, go too.";
 "settingsGeneralResetQuestion" = "Reset Infinitary on this computer?";
 "settingsGeneralResetQuestionBoth" = "Reset Infinitary on %1$@ and this computer?";
-"settingsGeneralResetUnreached" = "%1$@ did not answer, so nothing was reset. Try again once it is in reach.";
+"settingsGeneralResetUnreached" = "No reset request was sent to %1$@. This computer was not wiped, but local work cleanup may already be complete. Try again once %1$@ is in reach.";
 "settingsGeneralResetting" = "Resetting…";
 "settingsGeneralShowInDock" = "Show in dock";
 "settingsGeneralShowInDockDescription" = "Off hides the dock icon while the window stays.";

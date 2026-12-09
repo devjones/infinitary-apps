@@ -547,6 +547,8 @@ A computer that runs work may then open the first mate it left again in that old
 A worker keeps reset-specific cleanup in `work/reset-cleanup.json` beside `left.json`.
 The strict left note keeps its existing shape, and only the build that reads the sidecar retries the reset-specific cleanup.
 The sidecar applies only to the matching unfinished departure and is removed when it finishes.
+Reset records the obligation before dropping a separate grant, and can add it to an ordinary unfinished departure before retrying sign-out.
+A sidecar can act on a grant still on disk only if it names the same home, device and enrollment time, so it cannot replay over a newer join.
 The format revision stays at 1.
 
 ## Where a phone's cards are pushed

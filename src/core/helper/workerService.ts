@@ -246,13 +246,16 @@ export async function ownsPackageWriteSlot(
   service: Service,
   app: string,
   pairs: ReturnType<typeof packageRestorePairs>,
+  fallback?: string,
 ): Promise<boolean> {
   ownLoginLink(service.file);
   const exists = lstatSync(service.file, { throwIfNoEntry: false });
   if (exists && !packageTrialUnit(context.dataDir, service, app, context.systemctl.program))
     return false;
-  const saved = pairs?.find(({ to }) => to === service.file);
-  const prior = saved && readFileSync(saved.from, "utf8");
+  const saved = pairs?.find(({ to }) => to === service.file)?.from;
+  const priorFile =
+    saved ?? (fallback && restoredPackageUnit(context.dataDir, fallback) ? fallback : undefined);
+  const prior = priorFile && readFileSync(priorFile, "utf8");
   const current = exists ? readFileSync(service.file, "utf8") : undefined;
   const route = await effectiveWorkerRoute(context, service, true, prior, current);
   ownLoginLink(service.file);

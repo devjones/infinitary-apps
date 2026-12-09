@@ -4788,7 +4788,7 @@
 "settingsGeneralResetKeptFiles" = "Os arquivos de trabalho mantidos de tarefas fechadas, %1$@, também são excluídos.";
 "settingsGeneralResetQuestion" = "Redefinir o Infinitary neste computador?";
 "settingsGeneralResetQuestionBoth" = "Redefinir o Infinitary em %1$@ e neste computador?";
-"settingsGeneralResetUnreached" = "%1$@ não respondeu, então nada foi redefinido. Tente de novo quando ele estiver ao alcance.";
+"settingsGeneralResetUnreached" = "Nenhuma solicitação de redefinição foi enviada a %1$@. Este computador não foi apagado, mas a limpeza do ambiente de trabalho local pode já ter terminado. Tente de novo quando %1$@ estiver ao alcance.";
 "settingsGeneralResetting" = "Redefinindo…";
 "settingsGeneralShowInDock" = "Mostrar no Dock";
 "settingsGeneralShowInDockDescription" = "Desligado oculta o ícone do Dock, e a janela continua.";

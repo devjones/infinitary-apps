@@ -4788,7 +4788,7 @@
 "settingsGeneralResetKeptFiles" = "También se eliminan los archivos de trabajo conservados de tareas cerradas, %1$@.";
 "settingsGeneralResetQuestion" = "¿Restablecer Infinitary en esta computadora?";
 "settingsGeneralResetQuestionBoth" = "¿Restablecer Infinitary en %1$@ y en esta computadora?";
-"settingsGeneralResetUnreached" = "%1$@ no respondió, así que no se restableció nada. Vuelve a intentarlo cuando esté a tu alcance.";
+"settingsGeneralResetUnreached" = "No se envió ninguna solicitud de restablecimiento a %1$@. No se borró este equipo, pero es posible que ya se haya limpiado el entorno de trabajo local. Vuelve a intentarlo cuando %1$@ esté a tu alcance.";
 "settingsGeneralResetting" = "Restableciendo…";
 "settingsGeneralShowInDock" = "Mostrar en el Dock";
 "settingsGeneralShowInDockDescription" = "Desactivado oculta el icono del Dock y la ventana sigue abierta.";

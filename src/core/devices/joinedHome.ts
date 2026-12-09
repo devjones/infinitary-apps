@@ -185,6 +185,12 @@ const resetCleanupSchema = z.strictObject({
   at: leftSchema.shape.at,
   name: leftSchema.shape.name,
   mode: z.enum(["local", "shared-pairing"]),
+  enrollment: deviceGrantSchema
+    .pick({ homeKey: true, deviceId: true })
+    .extend({
+      joinedAt: joinedSchema.shape.joinedAt,
+    })
+    .optional(),
 });
 
 /**
@@ -446,6 +452,12 @@ export class JoinedHome {
     keepLook = false,
     resetCleanup?: "local",
   ): void {
+    if (resetCleanup) this.noteLeft(note, unfinished, deviceId, resetCleanup);
+    this.finishDeparture(keepLook);
+    if (!resetCleanup) this.noteLeft(note, unfinished, deviceId);
+  }
+
+  finishDeparture(keepLook = false): void {
     this.dropGrant();
     // The look stays while this computer keeps other first mates, which share it.
     if (!keepLook) {
@@ -454,7 +466,6 @@ export class JoinedHome {
       rmSync(join(this.dir, COLOR_THEME_FILE), { force: true });
       rmSync(join(this.dir, SMALLER_SIZE_FILE), { force: true });
     }
-    this.noteLeft(note, unfinished, deviceId, resetCleanup);
   }
 
   /**
@@ -472,13 +483,7 @@ export class JoinedHome {
   ): void {
     const kept = deviceId ?? this.leftDeviceId();
     // The sidecar comes first so an interrupted write cannot lose a pending reset cleanup.
-    if (resetCleanup)
-      this.write(RESET_CLEANUP_FILE, {
-        version: 1,
-        mode: resetCleanup,
-        name: note.name,
-        at: note.at,
-      });
+    if (resetCleanup) this.writeResetCleanup(note, resetCleanup);
     else rmSync(join(this.dir, RESET_CLEANUP_FILE), { force: true });
     this.write(LEFT_FILE, {
       version: 1,
@@ -570,23 +575,51 @@ export class JoinedHome {
     return this.readLeft()?.unfinished ?? null;
   }
 
+  private writeResetCleanup(note: LeftNote, mode: "local" | "shared-pairing"): void {
+    const joined = this.readStrict();
+    const enrollment = joined && {
+      homeKey: joined.grant.homeKey,
+      deviceId: joined.grant.deviceId,
+      joinedAt: joined.joinedAt,
+    };
+    this.write(RESET_CLEANUP_FILE, {
+      version: 1,
+      mode,
+      name: note.name,
+      at: note.at,
+      ...(enrollment ? { enrollment } : {}),
+    });
+  }
+
+  keepResetCleanup(): void {
+    const left = this.readLeft();
+    if (left?.unfinished && !this.resetCleanup()) this.writeResetCleanup(left, "local");
+  }
+
   resetCleanup(): "local" | "shared-pairing" | undefined {
     const left = this.readLeft();
-    if (!left?.unfinished || left.reason !== "left") return undefined;
+    if (!left?.unfinished) return undefined;
     try {
       const marker = resetCleanupSchema.parse(
         JSON.parse(readFileSync(join(this.dir, RESET_CLEANUP_FILE), "utf8")),
       );
-      return marker.name === left.name && marker.at === left.at ? marker.mode : undefined;
+      if (marker.name !== left.name || marker.at !== left.at) return undefined;
+      const joined = this.readStrict();
+      if (
+        joined &&
+        (marker.enrollment?.homeKey !== joined.grant.homeKey ||
+          marker.enrollment.deviceId !== joined.grant.deviceId ||
+          marker.enrollment.joinedAt !== joined.joinedAt)
+      )
+        return undefined;
+      return marker.mode;
     } catch {
       return undefined;
     }
   }
 
   removalPending(): boolean {
-    return (
-      this.unfinished() !== null && (this.resetCleanup() === "shared-pairing" || !this.readStrict())
-    );
+    return this.unfinished() !== null && (this.resetCleanup() !== undefined || !this.readStrict());
   }
 
   /** What a removal here could not remove yet; none clears it, as the removal finished. */

@@ -20,8 +20,8 @@ export type RunningResetSeams = {
   confirm: () => Promise<boolean>;
   /**
    * On a computer that controls another's first mate, asks that computer to
-   * reset itself once the person here confirmed; false when it did not
-   * answer, and nothing changes here either.
+   * reset itself once the person here confirmed; false if no request was sent.
+   * Local worker cleanup may already be complete, but the wipe stays unarmed.
    */
   askHome?: () => Promise<boolean>;
   /** The first mate's own undoing (`inf:app:reset-prepare`). */

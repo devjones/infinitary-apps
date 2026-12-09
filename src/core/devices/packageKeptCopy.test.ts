@@ -20,7 +20,10 @@ import { HOME_APP, stops, world } from "../../../tests/helpers/computerUpdateWor
 import { deferred } from "../../../tests/helpers/deferred";
 import { firstCopyUnit } from "../../../tests/helpers/legacyPackageUnit";
 import { packageProgram } from "../../../tests/helpers/packageProgram";
-import { recoverPackageFixture } from "../../../tests/helpers/packageRecovery";
+import {
+  pendingPackageReload,
+  recoverPackageFixture,
+} from "../../../tests/helpers/packageRecovery";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { execStart, showUnitSlots } from "../../../tests/helpers/unitExecStart";
 import { MADE_LOGIN_FILE } from "../claude/claudeAuth";
@@ -1387,53 +1390,44 @@ it.each([false, true])(
   },
 );
 
-it("acknowledges the safe package entry on retry before accepting an unmatched backup", async () => {
-  const { at, run, service, context, executable } = await joinedPackage(true, false);
-  if (!("systemctl" in context)) throw new Error("Expected systemd");
-  await run.stop();
-  const app = join(at.dataDir, "app", "infinitary.AppImage");
-  const previous = setAsidePath(at.dataDir);
-  setAside(previous, [{ path: service.file }, { path: join(at.dataDir, "installed.json") }]);
-  const saved = join(previous, "1-installed.json");
-  writeFileSync(saved, '{"version":1,"app":null,"service":null}');
-  writeFileSync(app, build, { mode: 0o700 });
-  beginTrial(at.dataDir, app, previous, process.pid);
-  const trial = trialPathOf(at.dataDir);
-  new JoinedHome(at.dataDir, () => {}).leave(
-    { name: "Mac mini", reason: "removed", at: Date.now() },
-    [trial],
-  );
-  rewriteInBackground(context, service, { launcher: { executable: app, args: [] }, app, env: {} });
-  let pending = true;
-  const reloads: string[] = [];
-  const manager = context.systemctl;
-  const background: BackgroundContext = {
-    ...context,
-    systemctl: async (args) => {
-      if (args[1] === "daemon-reload") {
-        const [program] = execStart(readFileSync(service.file, "utf8"));
-        reloads.push(program ?? "");
-        if (reloads.length === 1) return { ok: false, output: "Operation refused" };
-        pending = false;
-      }
-      const result = await manager(args);
-      return pending
-        ? {
-            ...result,
-            output: result.output.replace("NeedDaemonReload=no", "NeedDaemonReload=yes"),
-          }
-        : result;
-    },
-  };
-  for (let attempt = 0; attempt < 2; attempt++)
-    await expect(cleanUp({ dataDir: at.dataDir, background })).resolves.toMatchObject({
-      unremoved: [trial],
+it.each([true, false])(
+  "checks the loaded route before restoring a package entry (owned: %s)",
+  async (owned) => {
+    const { at, run, service, context, executable, unit } = await joinedPackage(true, false);
+    if (!("systemctl" in context)) throw new Error("Expected systemd");
+    await run.stop();
+    const app = join(at.dataDir, "app", "infinitary.AppImage");
+    const previous = setAsidePath(at.dataDir);
+    setAside(previous, [{ path: service.file }, { path: join(at.dataDir, "installed.json") }]);
+    const saved = join(previous, "1-installed.json");
+    writeFileSync(saved, '{"version":1,"app":null,"service":null}');
+    writeFileSync(app, build, { mode: 0o700 });
+    beginTrial(at.dataDir, app, previous, process.pid);
+    const trial = trialPathOf(at.dataDir);
+    new JoinedHome(at.dataDir, () => {}).leave(
+      { name: "Mac mini", reason: "removed", at: Date.now() },
+      [trial],
+    );
+    rewriteInBackground(context, service, {
+      launcher: { executable: app, args: [] },
+      app,
+      env: {},
     });
-  expect(reloads).toEqual([executable, executable]);
-  expect(pending).toBe(false);
-  expect(readFileSync(saved, "utf8")).toBe('{"version":1,"app":null,"service":null}');
-  expect(existsSync(app)).toBe(true);
-});
+    const loaded = owned
+      ? unit
+      : unit.replace(executable, join(dirname(executable), "other", "infinitary"));
+    const { background, reloads, pending } = pendingPackageReload(context, service.file, loaded);
+    for (let attempt = 0; attempt < 2; attempt++)
+      await expect(cleanUp({ dataDir: at.dataDir, background })).resolves.toMatchObject({
+        unremoved: [trial],
+      });
+    expect(reloads).toEqual(owned ? [executable, executable] : []);
+    expect(pending()).toBe(!owned);
+    expect(execStart(readFileSync(service.file, "utf8"))[0]).toBe(owned ? executable : app);
+    expect(readFileSync(saved, "utf8")).toBe('{"version":1,"app":null,"service":null}');
+    expect(existsSync(app)).toBe(true);
+  },
+);
 
 it("backs off an unchanged unfinished removal without repeating its result", async () => {
   const { at, run, service, context, holdReload } = await joinedPackage(true, false);

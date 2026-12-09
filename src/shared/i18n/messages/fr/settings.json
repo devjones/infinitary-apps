@@ -975,7 +975,7 @@
   },
   "settingsGeneralResetQuestion": "Réinitialiser Infinitary sur cet ordinateur ?",
   "settingsGeneralResetQuestionBoth": "Réinitialiser Infinitary sur {home} et sur cet ordinateur ?",
-  "settingsGeneralResetUnreached": "{home} n’a pas répondu, rien n’a donc été réinitialisé. Réessayez quand il sera joignable.",
+  "settingsGeneralResetUnreached": "Aucune demande de réinitialisation n’a été envoyée à {home}. Cet ordinateur n’a pas été effacé, mais le nettoyage du travail local est peut-être déjà terminé. Réessayez lorsque {home} sera joignable.",
   "settingsGeneralResetting": "Réinitialisation…",
   "settingsGeneralShowInDock": "Afficher dans le Dock",
   "settingsGeneralShowInDockDescription": "Désactivé, l’icône du Dock est masquée et la fenêtre reste.",

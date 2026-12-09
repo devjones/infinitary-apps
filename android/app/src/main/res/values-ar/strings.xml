@@ -6334,7 +6334,7 @@
     </plurals>
     <string name="settingsGeneralResetQuestion">هل تريد إعادة تعيين Infinitary على هذا الحاسوب؟</string>
     <string name="settingsGeneralResetQuestionBoth">هل تريد إعادة تعيين Infinitary على %1$s وعلى هذا الحاسوب؟</string>
-    <string name="settingsGeneralResetUnreached">لم يستجب %1$s، لذا لم يُعَد تعيين أي شيء. أعد المحاولة عندما يصبح في المتناول.</string>
+    <string name="settingsGeneralResetUnreached">لم يُرسل طلب إعادة تعيين إلى %1$s. لم تُمسح بيانات هذا الكمبيوتر، لكن ربما اكتمل تنظيف العمل المحلي. حاول مجددًا عندما يصبح %1$s في المتناول.</string>
     <string name="settingsGeneralResetting">جارٍ إعادة التعيين…</string>
     <string name="settingsGeneralShowInDock">الإظهار في Dock</string>
     <string name="settingsGeneralShowInDockDescription">الإيقاف يخفي أيقونة Dock مع بقاء النافذة.</string>
