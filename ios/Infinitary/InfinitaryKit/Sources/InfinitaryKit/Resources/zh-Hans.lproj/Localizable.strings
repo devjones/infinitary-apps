@@ -5589,6 +5589,7 @@
 "settingsUsageConnectionAddHeader" = "添加请求头";
 "settingsUsageConnectionAddress" = "地址";
 "settingsUsageConnectionAddressHint" = "该工具通过 HTTP 接收 OpenTelemetry 的地址。每类记录发往它下面各自的路径。";
+"settingsUsageConnectionAddressHintGrpc" = "该工具接收 OpenTelemetry gRPC 的地址，例如 https://collector.example.com:4317。每类记录都发往这里。";
 "settingsUsageConnectionCancel" = "取消";
 "settingsUsageConnectionClaudeCode" = "以 Claude Code 的格式把船员的用量发送到 %1$@：模型、token 和预估费用，从不包含提示或回复。";
 "settingsUsageConnectionClaudeCodeWords" = "以 Claude Code 的格式把船员的用量发送到 %1$@：模型、token 和预估费用，并包含提示和回复。";
@@ -5613,6 +5614,7 @@
 "settingsUsageConnectionProblemNotFound" = "找不到这个地址。";
 "settingsUsageConnectionProblemPlainHttp" = "普通 http 只能用于这台电脑上的工具：请使用该工具的 https 地址。";
 "settingsUsageConnectionProblemSecretsLocked" = "机密暂时无法保存请求头。请打开设置 → 机密，然后再保存一次。";
+"settingsUsageConnectionProtocol" = "协议";
 "settingsUsageConnectionReads" = "读取它的工具";
 "settingsUsageConnectionReadsClaudeCode" = "读取 Claude Code 自身报告的工具";
 "settingsUsageConnectionReadsStandard" = "标准的 OpenTelemetry 工具，例如 Grafana、Datadog 或 Langfuse";

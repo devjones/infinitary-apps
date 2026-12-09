@@ -5589,6 +5589,7 @@
 "settingsUsageConnectionAddHeader" = "Ajouter un en-tête";
 "settingsUsageConnectionAddress" = "Adresse";
 "settingsUsageConnectionAddressHint" = "L’adresse OpenTelemetry de l’outil en HTTP. Chaque type d’entrée va vers son propre chemin sous cette adresse.";
+"settingsUsageConnectionAddressHintGrpc" = "L’adresse gRPC OpenTelemetry de l’outil, comme https://collector.example.com:4317. Chaque type d’entrée y est envoyé.";
 "settingsUsageConnectionCancel" = "Annuler";
 "settingsUsageConnectionClaudeCode" = "Envoie l’utilisation de votre équipage à %1$@ au format de Claude Code : modèles, tokens et coût estimé, jamais de prompts ni de réponses.";
 "settingsUsageConnectionClaudeCodeWords" = "Envoie l’utilisation de votre équipage à %1$@ au format de Claude Code : modèles, tokens et coût estimé, avec les prompts et les réponses.";
@@ -5613,6 +5614,7 @@
 "settingsUsageConnectionProblemNotFound" = "Cette adresse est introuvable.";
 "settingsUsageConnectionProblemPlainHttp" = "Le http simple est réservé à un outil sur cet ordinateur : utilisez l’adresse https de l’outil.";
 "settingsUsageConnectionProblemSecretsLocked" = "Secrets n’a pas pu garder un en-tête pour l’instant. Ouvrez Réglages → Secrets, puis enregistrez de nouveau.";
+"settingsUsageConnectionProtocol" = "Protocole";
 "settingsUsageConnectionReads" = "Quel outil la lit";
 "settingsUsageConnectionReadsClaudeCode" = "Un outil qui lit les rapports de Claude Code lui-même";
 "settingsUsageConnectionReadsStandard" = "Un outil OpenTelemetry standard, comme Grafana, Datadog ou Langfuse";

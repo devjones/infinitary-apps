@@ -6399,6 +6399,7 @@
     <string name="settingsUsageConnectionAddHeader">Add header</string>
     <string name="settingsUsageConnectionAddress">Address</string>
     <string name="settingsUsageConnectionAddressHint">The tool’s OpenTelemetry address over HTTP. Each kind of record goes to its own path under it.</string>
+    <string name="settingsUsageConnectionAddressHintGrpc">The tool’s OpenTelemetry gRPC address, such as https://collector.example.com:4317. Every kind of record goes to it.</string>
     <string name="settingsUsageConnectionCancel">Cancel</string>
     <string name="settingsUsageConnectionClaudeCode">Sends your crew’s usage to %1$s in Claude Code’s format: models, tokens and estimated cost, never prompts or replies.</string>
     <string name="settingsUsageConnectionClaudeCodeWords">Sends your crew’s usage to %1$s in Claude Code’s format: models, tokens and estimated cost, with prompts and replies.</string>
@@ -6423,6 +6424,7 @@
     <string name="settingsUsageConnectionProblemNotFound">That address could not be found.</string>
     <string name="settingsUsageConnectionProblemPlainHttp">Plain http is only for a tool on this computer: use the tool’s https address.</string>
     <string name="settingsUsageConnectionProblemSecretsLocked">Secrets could not keep a header just now. Open Settings → Secrets, then save again.</string>
+    <string name="settingsUsageConnectionProtocol">Protocol</string>
     <string name="settingsUsageConnectionReads">Which tool reads it</string>
     <string name="settingsUsageConnectionReadsClaudeCode">A tool that reads Claude Code’s own reports</string>
     <string name="settingsUsageConnectionReadsStandard">A standard OpenTelemetry tool, such as Grafana, Datadog or Langfuse</string>

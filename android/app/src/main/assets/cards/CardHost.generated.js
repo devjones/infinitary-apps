@@ -159340,6 +159340,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `The tool’s OpenTelemetry address over HTTP. Each kind of record goes to its own path under it.`;
   }
+  function settingsUsageConnectionAddressHintGrpc() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عنوان gRPC الخاص بـ OpenTelemetry للأداة، مثل https://collector.example.com:4317. يذهب إليه كل نوع من السجلات.`;
+      case "de":
+        return `Die OpenTelemetry-gRPC-Adresse des Werkzeugs, etwa https://collector.example.com:4317. Jede Art von Eintrag geht an sie.`;
+      case "es":
+        return `La dirección gRPC de OpenTelemetry de la herramienta, como https://collector.example.com:4317. Todos los tipos de registro van a ella.`;
+      case "fr":
+        return `L’adresse gRPC OpenTelemetry de l’outil, comme https://collector.example.com:4317. Chaque type d’entrée y est envoyé.`;
+      case "ja":
+        return `ツールの OpenTelemetry gRPC アドレスです（例: https://collector.example.com:4317）。すべての種類の記録をここへ送ります。`;
+      case "ko":
+        return `도구의 OpenTelemetry gRPC 주소입니다(예: https://collector.example.com:4317). 모든 종류의 기록을 이 주소로 보냅니다.`;
+      case "pt-BR":
+        return `O endereço gRPC do OpenTelemetry da ferramenta, como https://collector.example.com:4317. Todos os tipos de registro vão para ele.`;
+      case "ru":
+        return `Адрес OpenTelemetry gRPC этого инструмента, например https://collector.example.com:4317. Все виды записей уходят на него.`;
+      case "vi":
+        return `Địa chỉ gRPC OpenTelemetry của công cụ, chẳng hạn https://collector.example.com:4317. Mọi loại mục ghi đều đi đến địa chỉ này.`;
+      case "zh-Hans":
+        return `该工具接收 OpenTelemetry gRPC 的地址，例如 https://collector.example.com:4317。每类记录都发往这里。`;
+      case "zh-Hant":
+        return `該工具接收 OpenTelemetry gRPC 的位址，例如 https://collector.example.com:4317。每種記錄都會送往這裡。`;
+      case "en-XA":
+        return `[Ţĥé ţööļ’š ÖþéñŢéļéɱéţŕý ĝŔÞÇ áððŕéšš, šûçĥ áš ĥţţþš://çöļļéçţöŕ.éẋáɱþļé.çöɱ:4317. Éṽéŕý ķîñð öƒ ŕéçöŕð ĝöéš ţö îţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The tool’s OpenTelemetry gRPC address, such as https://collector.example.com:4317. Every kind of record goes to it.‬`;
+    }
+    return `The tool’s OpenTelemetry gRPC address, such as https://collector.example.com:4317. Every kind of record goes to it.`;
+  }
   function settingsUsageConnectionCancel() {
     switch (currentLanguage()) {
       case "ar":
@@ -160088,6 +160119,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Secrets could not keep a header just now. Open Settings → Secrets, then save again.‬`;
     }
     return `Secrets could not keep a header just now. Open Settings → Secrets, then save again.`;
+  }
+  function settingsUsageConnectionProtocol() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `البروتوكول`;
+      case "de":
+        return `Protokoll`;
+      case "es":
+        return `Protocolo`;
+      case "fr":
+        return `Protocole`;
+      case "ja":
+        return `プロトコル`;
+      case "ko":
+        return `프로토콜`;
+      case "pt-BR":
+        return `Protocolo`;
+      case "ru":
+        return `Протокол`;
+      case "vi":
+        return `Giao thức`;
+      case "zh-Hans":
+        return `协议`;
+      case "zh-Hant":
+        return `通訊協定`;
+      case "en-XA":
+        return `[Þŕöţöçöļ ~~~]`;
+      case "ar-XB":
+        return `‮Protocol‬`;
+    }
+    return `Protocol`;
   }
   function settingsUsageConnectionReads() {
     switch (currentLanguage()) {
@@ -192959,6 +193021,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsUsageConnectionAddHeader,
     settingsUsageConnectionAddress,
     settingsUsageConnectionAddressHint,
+    settingsUsageConnectionAddressHintGrpc,
     settingsUsageConnectionCancel,
     settingsUsageConnectionClaudeCode,
     settingsUsageConnectionClaudeCodeWords,
@@ -192983,6 +193046,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsUsageConnectionProblemNotFound,
     settingsUsageConnectionProblemPlainHttp,
     settingsUsageConnectionProblemSecretsLocked,
+    settingsUsageConnectionProtocol,
     settingsUsageConnectionReads,
     settingsUsageConnectionReadsClaudeCode,
     settingsUsageConnectionReadsStandard,
@@ -198352,6 +198416,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsUsageConnectionAddHeader": [],
     "settingsUsageConnectionAddress": [],
     "settingsUsageConnectionAddressHint": [],
+    "settingsUsageConnectionAddressHintGrpc": [],
     "settingsUsageConnectionCancel": [],
     "settingsUsageConnectionClaudeCode": ["host"],
     "settingsUsageConnectionClaudeCodeWords": ["host"],
@@ -198376,6 +198441,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsUsageConnectionProblemNotFound": [],
     "settingsUsageConnectionProblemPlainHttp": [],
     "settingsUsageConnectionProblemSecretsLocked": [],
+    "settingsUsageConnectionProtocol": [],
     "settingsUsageConnectionReads": [],
     "settingsUsageConnectionReadsClaudeCode": [],
     "settingsUsageConnectionReadsStandard": [],

@@ -13,7 +13,7 @@ source:
   "#your-companys-usage-reporting":
     "66757e1c14178b2d"
   "#your-own-usage-reporting":
-    "713d7c8295a794cf"
+    "a66d91812b7b4e9d"
   "#update-checks":
     "dc02838934dd39d1"
   "#dictation":
@@ -84,6 +84,7 @@ Cada registro lleva además el correo de tu inicio de sesión en Claude Code, si
 Tus palabras solo se envían si activas **Enviar también prompts y respuestas**: los prompts que recibe tu tripulación, sus respuestas y lo que da a sus herramientas, con las claves y contraseñas que Infinitary reconoce ocultas antes.
 La configuración de informes de una empresa nunca recibe tus palabras.
 Envía cada diez minutos, y una vez más al salir.
+Envía por OTLP/HTTP, o por OTLP/gRPC si lo eliges en **Protocolo**.
 Los encabezados que pide la herramienta, como un token, se guardan en Secretos y solo se envían a esa dirección.
 Configuración → **Uso** dice a dónde va, y Quitar lo detiene.
 

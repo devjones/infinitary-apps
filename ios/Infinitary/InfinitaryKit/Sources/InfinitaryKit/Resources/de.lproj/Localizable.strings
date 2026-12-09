@@ -5589,6 +5589,7 @@
 "settingsUsageConnectionAddHeader" = "Header hinzufügen";
 "settingsUsageConnectionAddress" = "Adresse";
 "settingsUsageConnectionAddressHint" = "Die OpenTelemetry-Adresse des Werkzeugs über HTTP. Jede Art von Eintrag geht an einen eigenen Pfad darunter.";
+"settingsUsageConnectionAddressHintGrpc" = "Die OpenTelemetry-gRPC-Adresse des Werkzeugs, etwa https://collector.example.com:4317. Jede Art von Eintrag geht an sie.";
 "settingsUsageConnectionCancel" = "Abbrechen";
 "settingsUsageConnectionClaudeCode" = "Sendet die Nutzung deiner Crew an %1$@ im Format von Claude Code: Modelle, Tokens und geschätzte Kosten, nie Prompts oder Antworten.";
 "settingsUsageConnectionClaudeCodeWords" = "Sendet die Nutzung deiner Crew an %1$@ im Format von Claude Code: Modelle, Tokens und geschätzte Kosten, mit Prompts und Antworten.";
@@ -5613,6 +5614,7 @@
 "settingsUsageConnectionProblemNotFound" = "Diese Adresse wurde nicht gefunden.";
 "settingsUsageConnectionProblemPlainHttp" = "Einfaches http gibt es nur für ein Werkzeug auf diesem Computer: Verwende die https-Adresse des Werkzeugs.";
 "settingsUsageConnectionProblemSecretsLocked" = "Geheimnisse konnte gerade keinen Header aufbewahren. Öffne Einstellungen → Geheimnisse und speichere dann erneut.";
+"settingsUsageConnectionProtocol" = "Protokoll";
 "settingsUsageConnectionReads" = "Welches Werkzeug sie liest";
 "settingsUsageConnectionReadsClaudeCode" = "Ein Werkzeug, das die eigenen Berichte von Claude Code liest";
 "settingsUsageConnectionReadsStandard" = "Ein Standardwerkzeug für OpenTelemetry, etwa Grafana, Datadog oder Langfuse";

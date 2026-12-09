@@ -6601,6 +6601,7 @@
     <string name="settingsUsageConnectionAddHeader">Agregar encabezado</string>
     <string name="settingsUsageConnectionAddress">Dirección</string>
     <string name="settingsUsageConnectionAddressHint">La dirección de OpenTelemetry de la herramienta por HTTP. Cada tipo de registro va a su propia ruta debajo de ella.</string>
+    <string name="settingsUsageConnectionAddressHintGrpc">La dirección gRPC de OpenTelemetry de la herramienta, como https://collector.example.com:4317. Todos los tipos de registro van a ella.</string>
     <string name="settingsUsageConnectionCancel">Cancelar</string>
     <string name="settingsUsageConnectionClaudeCode">Envía el uso de tu tripulación a %1$s en el formato de Claude Code: modelos, tokens y costo estimado, nunca prompts ni respuestas.</string>
     <string name="settingsUsageConnectionClaudeCodeWords">Envía el uso de tu tripulación a %1$s en el formato de Claude Code: modelos, tokens y costo estimado, con prompts y respuestas.</string>
@@ -6625,6 +6626,7 @@
     <string name="settingsUsageConnectionProblemNotFound">No se encontró esa dirección.</string>
     <string name="settingsUsageConnectionProblemPlainHttp">El http simple es solo para una herramienta en esta computadora: usa la dirección https de la herramienta.</string>
     <string name="settingsUsageConnectionProblemSecretsLocked">Secretos no pudo guardar un encabezado ahora. Abre Configuración → Secretos y vuelve a guardar.</string>
+    <string name="settingsUsageConnectionProtocol">Protocolo</string>
     <string name="settingsUsageConnectionReads">Qué herramienta la lee</string>
     <string name="settingsUsageConnectionReadsClaudeCode">Una herramienta que lee los informes propios de Claude Code</string>
     <string name="settingsUsageConnectionReadsStandard">Una herramienta estándar de OpenTelemetry, como Grafana, Datadog o Langfuse</string>

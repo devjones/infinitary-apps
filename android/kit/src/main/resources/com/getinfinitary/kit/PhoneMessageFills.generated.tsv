@@ -5790,6 +5790,7 @@ settingsUsageConnectionAdd
 settingsUsageConnectionAddHeader		
 settingsUsageConnectionAddress		
 settingsUsageConnectionAddressHint		
+settingsUsageConnectionAddressHintGrpc		
 settingsUsageConnectionCancel		
 settingsUsageConnectionClaudeCode	host	
 settingsUsageConnectionClaudeCodeWords	host	
@@ -5814,6 +5815,7 @@ settingsUsageConnectionProblemNoSecrets
 settingsUsageConnectionProblemNotFound		
 settingsUsageConnectionProblemPlainHttp		
 settingsUsageConnectionProblemSecretsLocked		
+settingsUsageConnectionProtocol		
 settingsUsageConnectionReads		
 settingsUsageConnectionReadsClaudeCode		
 settingsUsageConnectionReadsStandard		

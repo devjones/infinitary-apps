@@ -6601,6 +6601,7 @@
     <string name="settingsUsageConnectionAddHeader">Adicionar cabeçalho</string>
     <string name="settingsUsageConnectionAddress">Endereço</string>
     <string name="settingsUsageConnectionAddressHint">O endereço OpenTelemetry da ferramenta por HTTP. Cada tipo de registro vai para um caminho próprio abaixo dele.</string>
+    <string name="settingsUsageConnectionAddressHintGrpc">O endereço gRPC do OpenTelemetry da ferramenta, como https://collector.example.com:4317. Todos os tipos de registro vão para ele.</string>
     <string name="settingsUsageConnectionCancel">Cancelar</string>
     <string name="settingsUsageConnectionClaudeCode">Envia o uso da sua tripulação para %1$s no formato do Claude Code: modelos, tokens e custo estimado, nunca prompts ou respostas.</string>
     <string name="settingsUsageConnectionClaudeCodeWords">Envia o uso da sua tripulação para %1$s no formato do Claude Code: modelos, tokens e custo estimado, com prompts e respostas.</string>
@@ -6625,6 +6626,7 @@
     <string name="settingsUsageConnectionProblemNotFound">Esse endereço não foi encontrado.</string>
     <string name="settingsUsageConnectionProblemPlainHttp">O http simples é só para uma ferramenta neste computador: use o endereço https da ferramenta.</string>
     <string name="settingsUsageConnectionProblemSecretsLocked">Segredos não conseguiu guardar um cabeçalho agora. Abra Ajustes → Segredos e salve de novo.</string>
+    <string name="settingsUsageConnectionProtocol">Protocolo</string>
     <string name="settingsUsageConnectionReads">Qual ferramenta o lê</string>
     <string name="settingsUsageConnectionReadsClaudeCode">Uma ferramenta que lê os relatórios do próprio Claude Code</string>
     <string name="settingsUsageConnectionReadsStandard">Uma ferramenta padrão de OpenTelemetry, como Grafana, Datadog ou Langfuse</string>

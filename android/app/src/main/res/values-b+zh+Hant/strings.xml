@@ -6197,6 +6197,7 @@
     <string name="settingsUsageConnectionAddHeader">新增標頭</string>
     <string name="settingsUsageConnectionAddress">位址</string>
     <string name="settingsUsageConnectionAddressHint">該工具透過 HTTP 接收 OpenTelemetry 的位址。每種記錄會送往它底下各自的路徑。</string>
+    <string name="settingsUsageConnectionAddressHintGrpc">該工具接收 OpenTelemetry gRPC 的位址，例如 https://collector.example.com:4317。每種記錄都會送往這裡。</string>
     <string name="settingsUsageConnectionCancel">取消</string>
     <string name="settingsUsageConnectionClaudeCode">以 Claude Code 的格式把船員的用量傳送到 %1$s：模型、token 和預估費用，絕不包含提示或回覆。</string>
     <string name="settingsUsageConnectionClaudeCodeWords">以 Claude Code 的格式把船員的用量傳送到 %1$s：模型、token 和預估費用，並包含提示和回覆。</string>
@@ -6221,6 +6222,7 @@
     <string name="settingsUsageConnectionProblemNotFound">找不到這個位址。</string>
     <string name="settingsUsageConnectionProblemPlainHttp">一般 http 只能用於這台電腦上的工具：請使用該工具的 https 位址。</string>
     <string name="settingsUsageConnectionProblemSecretsLocked">機密暫時無法保存標頭。請開啟設定 → 機密，然後再儲存一次。</string>
+    <string name="settingsUsageConnectionProtocol">通訊協定</string>
     <string name="settingsUsageConnectionReads">讀取它的工具</string>
     <string name="settingsUsageConnectionReadsClaudeCode">讀取 Claude Code 自身回報的工具</string>
     <string name="settingsUsageConnectionReadsStandard">標準的 OpenTelemetry 工具，例如 Grafana、Datadog 或 Langfuse</string>

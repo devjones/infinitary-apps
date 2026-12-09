@@ -6399,6 +6399,7 @@
     <string name="settingsUsageConnectionAddHeader">Header hinzufügen</string>
     <string name="settingsUsageConnectionAddress">Adresse</string>
     <string name="settingsUsageConnectionAddressHint">Die OpenTelemetry-Adresse des Werkzeugs über HTTP. Jede Art von Eintrag geht an einen eigenen Pfad darunter.</string>
+    <string name="settingsUsageConnectionAddressHintGrpc">Die OpenTelemetry-gRPC-Adresse des Werkzeugs, etwa https://collector.example.com:4317. Jede Art von Eintrag geht an sie.</string>
     <string name="settingsUsageConnectionCancel">Abbrechen</string>
     <string name="settingsUsageConnectionClaudeCode">Sendet die Nutzung deiner Crew an %1$s im Format von Claude Code: Modelle, Tokens und geschätzte Kosten, nie Prompts oder Antworten.</string>
     <string name="settingsUsageConnectionClaudeCodeWords">Sendet die Nutzung deiner Crew an %1$s im Format von Claude Code: Modelle, Tokens und geschätzte Kosten, mit Prompts und Antworten.</string>
@@ -6423,6 +6424,7 @@
     <string name="settingsUsageConnectionProblemNotFound">Diese Adresse wurde nicht gefunden.</string>
     <string name="settingsUsageConnectionProblemPlainHttp">Einfaches http gibt es nur für ein Werkzeug auf diesem Computer: Verwende die https-Adresse des Werkzeugs.</string>
     <string name="settingsUsageConnectionProblemSecretsLocked">Geheimnisse konnte gerade keinen Header aufbewahren. Öffne Einstellungen → Geheimnisse und speichere dann erneut.</string>
+    <string name="settingsUsageConnectionProtocol">Protokoll</string>
     <string name="settingsUsageConnectionReads">Welches Werkzeug sie liest</string>
     <string name="settingsUsageConnectionReadsClaudeCode">Ein Werkzeug, das die eigenen Berichte von Claude Code liest</string>
     <string name="settingsUsageConnectionReadsStandard">Ein Standardwerkzeug für OpenTelemetry, etwa Grafana, Datadog oder Langfuse</string>

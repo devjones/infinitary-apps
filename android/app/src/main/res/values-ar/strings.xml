@@ -7207,6 +7207,7 @@
     <string name="settingsUsageConnectionAddHeader">إضافة ترويسة</string>
     <string name="settingsUsageConnectionAddress">العنوان</string>
     <string name="settingsUsageConnectionAddressHint">عنوان OpenTelemetry الخاص بالأداة عبر HTTP. يذهب كل نوع من السجلات إلى مساره الخاص تحته.</string>
+    <string name="settingsUsageConnectionAddressHintGrpc">عنوان gRPC الخاص بـ OpenTelemetry للأداة، مثل https://collector.example.com:4317. يذهب إليه كل نوع من السجلات.</string>
     <string name="settingsUsageConnectionCancel">إلغاء</string>
     <string name="settingsUsageConnectionClaudeCode">يرسل استخدام طاقمك إلى %1$s بتنسيق Claude Code: النماذج والرموز والتكلفة التقديرية، ولا يرسل المطالبات أو الردود أبدًا.</string>
     <string name="settingsUsageConnectionClaudeCodeWords">يرسل استخدام طاقمك إلى %1$s بتنسيق Claude Code: النماذج والرموز والتكلفة التقديرية، مع المطالبات والردود.</string>
@@ -7231,6 +7232,7 @@
     <string name="settingsUsageConnectionProblemNotFound">تعذّر العثور على هذا العنوان.</string>
     <string name="settingsUsageConnectionProblemPlainHttp">http العادي مخصّص لأداة على هذا الحاسوب فقط: استخدم عنوان https الخاص بالأداة.</string>
     <string name="settingsUsageConnectionProblemSecretsLocked">تعذّر على الأسرار حفظ ترويسة الآن. افتح الإعدادات ← الأسرار، ثم احفظ مرة أخرى.</string>
+    <string name="settingsUsageConnectionProtocol">البروتوكول</string>
     <string name="settingsUsageConnectionReads">الأداة التي تقرؤه</string>
     <string name="settingsUsageConnectionReadsClaudeCode">أداة تقرأ تقارير Claude Code نفسه</string>
     <string name="settingsUsageConnectionReadsStandard">أداة OpenTelemetry قياسية، مثل Grafana أو Datadog أو Langfuse</string>

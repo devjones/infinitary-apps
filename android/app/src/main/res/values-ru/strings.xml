@@ -6803,6 +6803,7 @@
     <string name="settingsUsageConnectionAddHeader">Добавить заголовок</string>
     <string name="settingsUsageConnectionAddress">Адрес</string>
     <string name="settingsUsageConnectionAddressHint">Адрес OpenTelemetry этого инструмента по HTTP. Каждый вид записей уходит по своему пути под ним.</string>
+    <string name="settingsUsageConnectionAddressHintGrpc">Адрес OpenTelemetry gRPC этого инструмента, например https://collector.example.com:4317. Все виды записей уходят на него.</string>
     <string name="settingsUsageConnectionCancel">Отменить</string>
     <string name="settingsUsageConnectionClaudeCode">Отправляет данные об использовании вашего экипажа на сервер %1$s в формате Claude Code: модели, токены и оценку стоимости, но никогда не сообщения и ответы.</string>
     <string name="settingsUsageConnectionClaudeCodeWords">Отправляет данные об использовании вашего экипажа на сервер %1$s в формате Claude Code: модели, токены и оценку стоимости, вместе с сообщениями и ответами.</string>
@@ -6827,6 +6828,7 @@
     <string name="settingsUsageConnectionProblemNotFound">Этот адрес не найден.</string>
     <string name="settingsUsageConnectionProblemPlainHttp">Обычный http подходит только для инструмента на этом компьютере: укажите https-адрес инструмента.</string>
     <string name="settingsUsageConnectionProblemSecretsLocked">Сейчас не удалось сохранить заголовок в Секретах. Откройте Настройки → Секреты, затем сохраните ещё раз.</string>
+    <string name="settingsUsageConnectionProtocol">Протокол</string>
     <string name="settingsUsageConnectionReads">Какой инструмент их читает</string>
     <string name="settingsUsageConnectionReadsClaudeCode">Инструмент, который читает собственные отчёты Claude Code</string>
     <string name="settingsUsageConnectionReadsStandard">Стандартный инструмент OpenTelemetry, например Grafana, Datadog или Langfuse</string>

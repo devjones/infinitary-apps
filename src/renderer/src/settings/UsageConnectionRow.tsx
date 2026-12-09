@@ -2,6 +2,7 @@ import * as m from "@shared/i18n/messages.generated";
 import type {
   UsageConnectionFormat,
   UsageConnectionProblem,
+  UsageConnectionProtocol,
   UsageConnectionView,
 } from "@shared/usageConnection";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
@@ -185,6 +186,7 @@ function UsageConnectionForm({
   const id = useId();
   const [endpoint, setEndpoint] = useState(original?.endpoint ?? "");
   const [format, setFormat] = useState<UsageConnectionFormat>(original?.format ?? "standard");
+  const [protocol, setProtocol] = useState<UsageConnectionProtocol>(original?.protocol ?? "http");
   const [words, setWords] = useState(original?.words === true);
   const [headers, setHeaders] = useState<HeaderDraft[]>(
     (original?.headers ?? []).map((header, key) => ({
@@ -208,6 +210,7 @@ function UsageConnectionForm({
       .saveUsageConnection({
         endpoint: endpoint.trim(),
         format,
+        protocol,
         words,
         headers: headers.map((header) => ({
           name: header.name.trim(),
@@ -242,7 +245,24 @@ function UsageConnectionForm({
           placeholder="https://"
           onChange={(event) => setEndpoint(event.target.value)}
         />
-        <span className="fm-usage-conn-hint">{m.settingsUsageConnectionAddressHint()}</span>
+        <span className="fm-usage-conn-hint">
+          {protocol === "grpc"
+            ? m.settingsUsageConnectionAddressHintGrpc()
+            : m.settingsUsageConnectionAddressHint()}
+        </span>
+      </div>
+      <div className="fm-usage-conn-field" data-usage-connection-protocol="">
+        <label htmlFor={`${id}-protocol`}>{m.settingsUsageConnectionProtocol()}</label>
+        <select
+          id={`${id}-protocol`}
+          value={protocol}
+          onChange={(event) => setProtocol(event.target.value as UsageConnectionProtocol)}
+        >
+          {/* i18n-exempt: the protocols' own names */}
+          <option value="http">OTLP/HTTP</option>
+          {/* i18n-exempt: the protocols' own names */}
+          <option value="grpc">OTLP/gRPC</option>
+        </select>
       </div>
       <div className="fm-usage-conn-field">
         <label htmlFor={`${id}-format`}>{m.settingsUsageConnectionReads()}</label>

@@ -13,7 +13,7 @@ source:
   "#your-companys-usage-reporting":
     "66757e1c14178b2d"
   "#your-own-usage-reporting":
-    "713d7c8295a794cf"
+    "a66d91812b7b4e9d"
   "#update-checks":
     "dc02838934dd39d1"
   "#dictation":
@@ -84,6 +84,7 @@ Mỗi bản ghi cũng mang email đăng nhập Claude Code của bạn, khi máy
 Lời của bạn chỉ được gửi kèm nếu bạn bật **Gửi cả yêu cầu và câu trả lời**: các yêu cầu thủy thủ đoàn nhận được, các câu trả lời của thủy thủ đoàn và những gì thủy thủ đoàn đưa cho công cụ của mình, với các khóa và mật khẩu mà Infinitary nhận ra được ẩn đi trước.
 Thiết lập báo cáo của công ty không bao giờ nhận lời của bạn.
 Kết nối gửi mười phút một lần, và thêm một lần khi bạn thoát.
+Kết nối gửi qua OTLP/HTTP, hoặc qua OTLP/gRPC khi bạn chọn nó ở **Giao thức**.
 Các tiêu đề (header) mà công cụ yêu cầu, chẳng hạn một mã thông báo, được giữ trong Bí mật và chỉ được gửi đến địa chỉ đó.
 Cài đặt → **Sử dụng** nêu nơi dữ liệu được gửi đến, và Gỡ bỏ sẽ dừng việc gửi.
 

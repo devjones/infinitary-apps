@@ -5589,6 +5589,7 @@
 "settingsUsageConnectionAddHeader" = "إضافة ترويسة";
 "settingsUsageConnectionAddress" = "العنوان";
 "settingsUsageConnectionAddressHint" = "عنوان OpenTelemetry الخاص بالأداة عبر HTTP. يذهب كل نوع من السجلات إلى مساره الخاص تحته.";
+"settingsUsageConnectionAddressHintGrpc" = "عنوان gRPC الخاص بـ OpenTelemetry للأداة، مثل https://collector.example.com:4317. يذهب إليه كل نوع من السجلات.";
 "settingsUsageConnectionCancel" = "إلغاء";
 "settingsUsageConnectionClaudeCode" = "يرسل استخدام طاقمك إلى %1$@ بتنسيق Claude Code: النماذج والرموز والتكلفة التقديرية، ولا يرسل المطالبات أو الردود أبدًا.";
 "settingsUsageConnectionClaudeCodeWords" = "يرسل استخدام طاقمك إلى %1$@ بتنسيق Claude Code: النماذج والرموز والتكلفة التقديرية، مع المطالبات والردود.";
@@ -5613,6 +5614,7 @@
 "settingsUsageConnectionProblemNotFound" = "تعذّر العثور على هذا العنوان.";
 "settingsUsageConnectionProblemPlainHttp" = "http العادي مخصّص لأداة على هذا الحاسوب فقط: استخدم عنوان https الخاص بالأداة.";
 "settingsUsageConnectionProblemSecretsLocked" = "تعذّر على الأسرار حفظ ترويسة الآن. افتح الإعدادات ← الأسرار، ثم احفظ مرة أخرى.";
+"settingsUsageConnectionProtocol" = "البروتوكول";
 "settingsUsageConnectionReads" = "الأداة التي تقرؤه";
 "settingsUsageConnectionReadsClaudeCode" = "أداة تقرأ تقارير Claude Code نفسه";
 "settingsUsageConnectionReadsStandard" = "أداة OpenTelemetry قياسية، مثل Grafana أو Datadog أو Langfuse";

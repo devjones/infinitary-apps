@@ -5589,6 +5589,7 @@
 "settingsUsageConnectionAddHeader" = "Добавить заголовок";
 "settingsUsageConnectionAddress" = "Адрес";
 "settingsUsageConnectionAddressHint" = "Адрес OpenTelemetry этого инструмента по HTTP. Каждый вид записей уходит по своему пути под ним.";
+"settingsUsageConnectionAddressHintGrpc" = "Адрес OpenTelemetry gRPC этого инструмента, например https://collector.example.com:4317. Все виды записей уходят на него.";
 "settingsUsageConnectionCancel" = "Отменить";
 "settingsUsageConnectionClaudeCode" = "Отправляет данные об использовании вашего экипажа на сервер %1$@ в формате Claude Code: модели, токены и оценку стоимости, но никогда не сообщения и ответы.";
 "settingsUsageConnectionClaudeCodeWords" = "Отправляет данные об использовании вашего экипажа на сервер %1$@ в формате Claude Code: модели, токены и оценку стоимости, вместе с сообщениями и ответами.";
@@ -5613,6 +5614,7 @@
 "settingsUsageConnectionProblemNotFound" = "Этот адрес не найден.";
 "settingsUsageConnectionProblemPlainHttp" = "Обычный http подходит только для инструмента на этом компьютере: укажите https-адрес инструмента.";
 "settingsUsageConnectionProblemSecretsLocked" = "Сейчас не удалось сохранить заголовок в Секретах. Откройте Настройки → Секреты, затем сохраните ещё раз.";
+"settingsUsageConnectionProtocol" = "Протокол";
 "settingsUsageConnectionReads" = "Какой инструмент их читает";
 "settingsUsageConnectionReadsClaudeCode" = "Инструмент, который читает собственные отчёты Claude Code";
 "settingsUsageConnectionReadsStandard" = "Стандартный инструмент OpenTelemetry, например Grafana, Datadog или Langfuse";
