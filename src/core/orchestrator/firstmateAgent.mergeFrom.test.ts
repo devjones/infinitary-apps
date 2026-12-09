@@ -8,6 +8,7 @@ import { describe, expect, it } from "vitest";
 import { fakeClockEachTest, setup } from "../../../tests/helpers/firstmateHarness";
 import { readTaskQueryText } from "../../../tests/helpers/taskQueryText";
 import { piToolsOf } from "../pi/toolSpec";
+import { MERGE_FROM_START_AT_APPROVAL } from "../tasks/taskFieldEdits";
 import { MERGE_FROM_BESIDE_BRANCH_FROM } from "../tasks/taskRelationships";
 
 fakeClockEachTest();
@@ -168,5 +169,48 @@ describe("the first mate's merge_from", () => {
       await text("update_task", { task: meter.key, merge_from: [gauge.key, "t-dial"] }),
     ).toContain("merge_from can only change on open work that has not started.");
     expect(tasks.get(meter.id)?.shape?.merge_from).toBeUndefined();
+  });
+
+  it("refuses start_at_approval beside merge_from on filing and on update_task, in both orders", async () => {
+    const { tasks, text } = await served();
+    const meter = tasks.get("t-meter")!;
+    const gauge = tasks.get("t-gauge")!;
+    const count = tasks.list().length;
+    expect(
+      await text("create_task", {
+        title: "Combine",
+        goal: "Combine.",
+        user_words: "combine",
+        merge_from: [meter.key, gauge.key],
+        start_at_approval: meter.key,
+      }),
+    ).toContain(`Nothing was filed. ${MERGE_FROM_START_AT_APPROVAL}`);
+    expect(tasks.list()).toHaveLength(count);
+    // A task that combines others takes no mark afterwards.
+    await text("create_task", {
+      title: "Combine",
+      goal: "Combine.",
+      user_words: "combine",
+      merge_from: [meter.key, gauge.key],
+    });
+    const combining = tasks.byKey("SCR-4")!;
+    expect(
+      await text("update_task", { task: combining.key, start_at_approval: meter.key }),
+    ).toContain(MERGE_FROM_START_AT_APPROVAL);
+    expect(tasks.get(combining.id)?.shape).not.toHaveProperty("start_at_approval");
+    // A task that starts at an approval takes no list afterwards.
+    await text("create_task", {
+      title: "Follow",
+      goal: "Follow the meter.",
+      user_words: "follow",
+      blocked_by: [meter.key],
+      start_at_approval: meter.key,
+    });
+    const following = tasks.byKey("SCR-5")!;
+    expect(following.shape?.start_at_approval).toBe(meter.key);
+    expect(
+      await text("update_task", { task: following.key, merge_from: [meter.key, gauge.key] }),
+    ).toContain(MERGE_FROM_START_AT_APPROVAL);
+    expect(tasks.get(following.id)?.shape).not.toHaveProperty("merge_from");
   });
 });

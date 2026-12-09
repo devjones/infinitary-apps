@@ -59,6 +59,15 @@ export const SIDE_EFFECT_START_AT_APPROVAL =
   "A side-effect task starts only once all its work merged, so it takes no start_at_approval: clear one or the other.";
 
 /**
+ * The refusal when a task that combines others names a wait whose approval
+ * starts it (docs/task-graph.md, "A part that starts at approval"): it
+ * starts only once each listed task has closed.
+ */
+// i18n-exempt: served to the first mate, never shown to a person
+export const MERGE_FROM_START_AT_APPROVAL =
+  "A task that combines others starts only once each has closed, so it takes no start_at_approval: clear one or the other.";
+
+/**
  * The refusal when a moment is named on work that is not a side-effect task
  * (docs/task-graph.md, "A side-effect task"): filing and editing refuse it
  * in the same words.
@@ -222,6 +231,13 @@ export function updateTaskFields(
     const naming = patch.branchFrom !== undefined || patch.mergeFrom !== undefined;
     if (naming && branchesFrom.trim() && combines.length > 0)
       throw new TaskGraphRefusal(MERGE_FROM_BESIDE_BRANCH_FROM);
+    const startMark =
+      patch.startAtApproval !== undefined
+        ? patch.startAtApproval.trim()
+        : (record.shape?.start_at_approval ?? "");
+    const marking = patch.mergeFrom !== undefined || patch.startAtApproval !== undefined;
+    if (marking && startMark && combines.some((ref) => ref.trim()))
+      throw new TaskGraphRefusal(MERGE_FROM_START_AT_APPROVAL);
     if (patch.into !== undefined && !unstarted) {
       // i18n-exempt: served to the first mate's tool, never shown to a person
       throw new TaskGraphRefusal("into can only change on open work that has not started.");

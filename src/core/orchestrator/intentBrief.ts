@@ -900,7 +900,7 @@ export function renderBranchFromLine(source: { key: string; title: string; ref: 
 export function renderMergeFromLine(
   sources: readonly { key: string; title: string; ref: string; carried?: string }[],
   leftOut: readonly { key: string; title: string; why: "dropped" | "nothing-saved" }[],
-  noun: "part" | "task" = "part",
+  noun: "part" | "task",
 ): string {
   // i18n-exempt: served to the combining task's crewmate in its brief, stays English
   const named = sources.map(

@@ -219,51 +219,71 @@ describe("the first mate's task that combines others", () => {
    * The formal-verification rule: a task that combines others never starts
    * while a listed task is still open or running, even once the captain
    * approved that task's merge on batched pull requests; it starts once
-   * every listed task has closed. Bounded check: every ordered list of two
-   * or three distinct tasks over every state above (30 + 120 lists), each
-   * filed with the waits `mergeFromWaits` gives, on the real record's ready
-   * query and approval start (`TaskGraph.listReady`, `approvedBase`), the
-   * answer worked out from the states alone.
+   * each listed task it waits on closed done, and a listed task dropped
+   * after filing leaves a dead wait the first mate hears of
+   * (`listDeadBlocked`). Bounded check: every ordered list of two or three
+   * distinct tasks over every state above (30 + 120 lists), each filed with
+   * the waits `mergeFromWaits` gives, then each listed task it waits on
+   * closed done or dropped in every combination (66 + 378 cases), on the real
+   * record's ready query, dead-wait query and approval start
+   * (`TaskGraph.listReady`, `listDeadBlocked`, `approvedBase`), the answer
+   * worked out from the states alone.
    */
-  it("waits for every listed task still open or running, starting at no approval, and starts once each closed", () => {
+  it("waits for every listed task still open or running, starting at no approval, and starts once each closed done", () => {
     const tasks = record();
-    const listed = LISTED.map((state) => {
-      const seeded = seedPart(
-        tasks,
-        `l-${state}`,
-        state === "running-approved" ? "running-here" : (state as State),
-      );
-      if (state === "running-approved") approve(tasks, seeded.id);
-      return { state, task: tasks.get(seeded.id) as TaskRecord };
-    });
-    const lists: (typeof listed)[] = [];
-    const extend = (list: typeof listed) => {
+    const lists: Listed[][] = [];
+    const extend = (list: Listed[]) => {
       if (list.length >= 2) lists.push(list);
       if (list.length === 3) return;
-      for (const next of listed) if (!list.includes(next)) extend([...list, next]);
+      for (const next of LISTED) if (!list.includes(next)) extend([...list, next]);
     };
     extend([]);
     expect(lists).toHaveLength(30 + 120);
-    lists.forEach((list, at) => {
-      const where = list.map((entry) => entry.state).join(", ");
-      const keys = list.map((entry) => entry.task.key);
-      const waits = mergeFromWaits(tasks, keys);
-      expect(waits, where).toEqual(
-        list.filter((entry) => live(entry.state)).map((entry) => entry.task.id),
-      );
-      const combining = tasks.create({
-        id: `combine-${at}`,
-        title: "Combine",
-        prompt: "p",
-        repoId: "repo-1",
-        startPolicy: "when-ready",
-        shape: { kind: "implement", delivery_ask: "queue-pr", merge_from: keys },
-        ...(waits.length > 0 ? { blockedBy: waits } : {}),
-      });
-      const ready = tasks.graph.listReady().some((row) => row.id === combining.id);
-      expect(ready, where).toBe(!list.some((entry) => live(entry.state)));
-      expect(tasks.graph.approvedBase(combining), where).toBeUndefined();
-      tasks.close(combining.id, { status: "dropped", reason: "cancelled", actor: "host" });
+    let cases = 0;
+    lists.forEach((states, at) => {
+      const waited = states.filter(live).length;
+      for (let outcomes = 0; outcomes < 2 ** waited; outcomes++) {
+        const where = `${states.join(", ")} / outcome ${outcomes}`;
+        // Each case seeds its own listed tasks, since closing one is final.
+        const listed = states.map((state, place) => {
+          const id = `l-${at}-${outcomes}-${place}`;
+          seedPart(tasks, id, state === "running-approved" ? "running-here" : (state as State));
+          if (state === "running-approved") approve(tasks, id);
+          return { state, task: tasks.get(id) as TaskRecord };
+        });
+        const keys = listed.map((entry) => entry.task.key);
+        const waits = mergeFromWaits(tasks, keys);
+        expect(waits, where).toEqual(
+          listed.filter((entry) => live(entry.state)).map((entry) => entry.task.id),
+        );
+        const combining = tasks.create({
+          id: `combine-${at}-${outcomes}`,
+          title: "Combine",
+          prompt: "p",
+          repoId: "repo-1",
+          startPolicy: "when-ready",
+          shape: { kind: "implement", delivery_ask: "queue-pr", merge_from: keys },
+          ...(waits.length > 0 ? { blockedBy: waits } : {}),
+        });
+        const ready = () => tasks.graph.listReady().some((row) => row.id === combining.id);
+        const dead = () => tasks.graph.listDeadBlocked().some((row) => row.id === combining.id);
+        expect(ready(), where).toBe(waited === 0);
+        expect(tasks.graph.approvedBase(combining), where).toBeUndefined();
+        // Bit n of `outcomes` drops the nth listed task it waits on; a clear bit closes it done.
+        const dropped = waits.map((_, n) => Boolean(outcomes & (1 << n)));
+        for (const [n, id] of waits.entries())
+          tasks.close(
+            id,
+            dropped[n]
+              ? { status: "dropped", reason: "cancelled", actor: "host" }
+              : { status: "done", reason: "answered", actor: "host" },
+          );
+        expect(ready(), where).toBe(!dropped.includes(true));
+        expect(dead(), where).toBe(dropped.includes(true));
+        tasks.close(combining.id, { status: "dropped", reason: "cancelled", actor: "host" });
+        cases++;
+      }
     });
+    expect(cases).toBe(66 + 378);
   });
 });

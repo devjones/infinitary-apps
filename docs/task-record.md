@@ -334,7 +334,7 @@ The host refuses as tool text a list of one, an unknown or repeated task, the ta
 Each listed task still open or running becomes a `blocks` wait of the new task when it is filed or `update_task` sets the list (`mergeFromWaits`); a closed one needs none.
 A task that combines others never starts at a listed task's merge approval, even on batched pull requests (`docs/task-graph.md`, "A part that starts at approval"): its start reads only closed work.
 It starts at the branch work goes into, waits for each listed task's work to come home, has each carried to a computer that runs work once per task, and its brief names each saved commit to bring in as one commit of its own and each task left out, in the words "task" where a program part reads "part" (`renderMergeFromLine`).
-A listed task whose change merged leaves nothing saved, so the brief names it left out; its change is already on the branch work goes into.
+Closing a listed task saves its work that has not landed, and a change squash-merged into the branch work goes into reads as not landed, so the brief names a merged task's saved commit too; its line to skip a task whose changes are already on the branch covers it.
 `update_task` changes the list only on open work that has not started, and an empty list clears it without removing a wait, which `link_tasks` removes.
 
 ## The unified timeline

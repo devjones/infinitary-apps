@@ -85,6 +85,7 @@ Reviews and repair assessments follow their builder, a program's parts follow th
 On batched pull requests a part that waits on another part starts when that part is approved to merge, instead of when it merges.
 Every dependency does this unless the first mate filed it as needing the merge: `needs_merge` on `create_task` names the `blocked_by` the part needs merged, not only their code, such as for a release, and `update_task` replaces or clears that list before the part starts.
 A task that combines others (`merge_from`) never starts at an approval either: its start reads each listed task's closed, saved work, so each of its waits holds until that task closes (`TaskGraph.approvedPrerequisite`; `docs/task-record.md`, "A typed result and where a working copy starts").
+A `start_at_approval` on it is refused, on filing and on `update_task`, and nothing is filed or changed.
 A name that is not one of the part's waits, or the one its start mark names, is refused, and nothing is filed or changed.
 `start_at_approval` names which wait the start follows when several could; it is one of the part's own `blocked_by`, set on `create_task` or, before the part starts, on `update_task` (a wait the same call adds counts), and an empty name clears it.
 It chooses only while it names an unfinished wait; once that work merged or the wait was removed, the part follows the rule above among its other waits.
