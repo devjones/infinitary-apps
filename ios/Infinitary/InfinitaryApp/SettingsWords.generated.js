@@ -19470,47 +19470,6 @@ ${events}` : prompt;
   function shortCommit(commit) {
     return commit.slice(0, 7);
   }
-  const commandEndingSchema = _enum([
-    "quit",
-    "signal",
-    "updated",
-    "restart",
-    "start-failed",
-    "crashed",
-    "not-answering"
-  ]);
-  const commandNoticeSchema = strictObject({
-    /**
-     * `waiting` while its start entry is expected to start it again, or, on
-     * `not-answering`, while Start it here waits for that run to stop;
-     * `stopped` once Start it here is offered.
-     */
-    state: _enum(["waiting", "stopped"]),
-    ending: commandEndingSchema,
-    /**
-     * Set when this window started the program itself (docs/run.md, "The
-     * window starts it"): the person never ran a command, so the line speaks
-     * of their first mate, and Start it here starts that program again.
-     */
-    byWindow: literal(true).optional(),
-    /**
-     * Set on `not-answering` when the notice names no run that does not
-     * answer: its door named none, or another run holds the folder now.
-     * Start it here then stops nothing, and the app starting again connects
-     * to whichever run is there; the line says so.
-     */
-    retries: literal(true).optional(),
-    /**
-     * Why a start this window asked of macOS ran nothing: launchd's own reason from its log, a log
-     * this account cannot read, or `never-ran`, where launchd took the job, was asked to start it
-     * directly too and never ran it, which writes no reason (`kickRunAgent`).
-     */
-    macStartDiagnostic: discriminatedUnion("kind", [
-      strictObject({ kind: literal("reason"), text: string() }),
-      strictObject({ kind: literal("unreadable") }),
-      strictObject({ kind: literal("never-ran") })
-    ]).optional()
-  });
   const deviceAbilitySchema = _enum(["control", "work"]);
   const abilityFixedSchema = _enum([
     "phone",
@@ -19712,6 +19671,361 @@ ${events}` : prompt;
     reason: workSetupReasonSchema.optional()
   });
   strictObject({ deviceId: string().min(1).max(64) });
+  const ADDED_ADDRESSES_MAX = 2;
+  const deviceAddressNetworkSchema = _enum(["local", "private"]);
+  const deviceFirewallSchema = strictObject({
+    name: _enum(["ufw", "firewalld", "nixos"]),
+    port: number().int().min(1).max(65535)
+  });
+  const windowsFirewallSchema = strictObject({
+    name: literal("windows"),
+    port: number().int().min(1).max(65535),
+    program: string().min(1).max(1024),
+    profiles: array(_enum(["domain", "private", "public"])).min(1).max(3),
+    blockRule: boolean(),
+    blockAll: boolean()
+  });
+  strictObject({
+    addresses: array(
+      strictObject({ address: string().min(1).max(64), network: deviceAddressNetworkSchema })
+    ),
+    chosen: string().min(1).max(64).nullable(),
+    current: string().min(1).max(64).nullable(),
+    /** This computer's name on the local network, such as `kuns-macbook-pro.local`, when it has one. */
+    name: string().min(1).max(253).optional(),
+    firewall: deviceFirewallSchema.optional(),
+    /** On a Windows home, its firewall that may keep devices out; absent when none is known to. */
+    windowsFirewall: windowsFirewallSchema.optional(),
+    /**
+     * False on a home that cannot set a computer up by its address (a Windows
+     * PC): + A computer offers the link and the command instead of the address
+     * form. Absent where it can.
+     */
+    addsByAddress: literal(false).optional(),
+    /**
+     * Addresses a window gave this home after it reached the home there with
+     * the home's own key (docs/devices.md, "An address a window gave"),
+     * newest first: who gave each, by id and the name Devices shows, and
+     * when. Links and welcomes offer them after this computer's own; the
+     * connection never listens on them. Absent while there are none.
+     */
+    added: array(
+      strictObject({
+        address: dialAddressSchema,
+        by: string().min(1).max(64),
+        byName: string().min(1).max(128).optional(),
+        at: number().int().nonnegative()
+      })
+    ).max(ADDED_ADDRESSES_MAX).optional()
+  });
+  strictObject({
+    outcome: _enum(["reached", "other-key", "no-answer", "not-an-address", "no-route"]),
+    at: dialAddressSchema.optional()
+  });
+  const commandEndingSchema = _enum([
+    "quit",
+    "signal",
+    "updated",
+    "restart",
+    "start-failed",
+    "crashed",
+    "not-answering"
+  ]);
+  const commandNoticeSchema = strictObject({
+    /**
+     * `waiting` while its start entry is expected to start it again, or, on
+     * `not-answering`, while Start it here waits for that run to stop;
+     * `stopped` once Start it here is offered.
+     */
+    state: _enum(["waiting", "stopped"]),
+    ending: commandEndingSchema,
+    /**
+     * Set when this window started the program itself (docs/run.md, "The
+     * window starts it"): the person never ran a command, so the line speaks
+     * of their first mate, and Start it here starts that program again.
+     */
+    byWindow: literal(true).optional(),
+    /**
+     * Set on `not-answering` when the notice names no run that does not
+     * answer: its door named none, or another run holds the folder now.
+     * Start it here then stops nothing, and the app starting again connects
+     * to whichever run is there; the line says so.
+     */
+    retries: literal(true).optional(),
+    /**
+     * Why a start this window asked of macOS ran nothing: launchd's own reason from its log, a log
+     * this account cannot read, or `never-ran`, where launchd took the job, was asked to start it
+     * directly too and never ran it, which writes no reason (`kickRunAgent`).
+     */
+    macStartDiagnostic: discriminatedUnion("kind", [
+      strictObject({ kind: literal("reason"), text: string() }),
+      strictObject({ kind: literal("unreadable") }),
+      strictObject({ kind: literal("never-ran") })
+    ]).optional()
+  });
+  const leftReasonSchema = _enum(["left", "removed"]);
+  const viewContactSchema = _enum(["reaching", "in-reach", "lost", "closed"]);
+  const takeOverOfferSchema = strictObject({
+    copyAt: number().int().nonnegative(),
+    goodbye: _enum(["sleep", "quit"]).nullable(),
+    copies: array(
+      strictObject({
+        name: string().min(1).max(64),
+        copyAt: number().int().nonnegative().nullable(),
+        newer: boolean()
+      })
+    ).max(64),
+    ready: boolean(),
+    asked: strictObject({
+      state: _enum(["running", "started", "refused"]),
+      text: string().min(1).max(600)
+    }).nullable()
+  });
+  const STEPPED_DOWN_LINES = 20;
+  const steppedDownSchema = strictObject({
+    from: string().min(1).max(160),
+    at: number().int().nonnegative(),
+    since: number().int().nonnegative().nullable(),
+    lines: array(
+      strictObject({
+        task: string().max(160),
+        at: number().int().nonnegative(),
+        text: string().max(300)
+      })
+    ).max(STEPPED_DOWN_LINES)
+  });
+  discriminatedUnion("role", [
+    strictObject({
+      role: literal("home"),
+      left: strictObject({
+        name: string().min(1).max(128),
+        reason: leftReasonSchema,
+        at: number().int().nonnegative()
+      }).nullable(),
+      /**
+       * The times the window here read everything again after a gap in what
+       * its first mate told it over the local door; absent until the first.
+       */
+      caughtUp: number().int().positive().optional(),
+      /**
+       * The times the window's link to its first mate over the local door came
+       * back after a drop, replayed or not; absent until the first. The window
+       * asks its one-time reads again on each.
+       */
+      linkBack: number().int().positive().optional(),
+      /**
+       * The window was opened beside Infinitary started by a command, which no
+       * longer runs (`./commandNotice.ts`): absent while it runs, and in a
+       * window whose own program runs the first mate.
+       */
+      command: commandNoticeSchema.optional(),
+      /**
+       * This computer's work takes work for the first mate on `name`, which
+       * turned off its Can control your first mate (docs/view.md, "A computer
+       * that cannot control"): with `control` false the window says so; once
+       * it is turned back on while this window runs, `control` is true and the
+       * window offers Control it from here, with no new link.
+       */
+      workFor: strictObject({ name: string().min(1).max(256), control: boolean() }).optional(),
+      /**
+       * The window stands beside Infinitary started by a command, which runs
+       * the first mate in a program of its own (docs/run.md, "Quit and Stop"):
+       * quitting closes only the window, and Settings → General offers Stop.
+       */
+      byCommand: literal(true).optional()
+    }),
+    strictObject({
+      role: literal("view"),
+      deviceId: string().min(1).max(128).optional(),
+      name: string().min(1).max(128),
+      address: string().min(1).max(256),
+      joinedAt: number().int().nonnegative(),
+      contact: viewContactSchema,
+      readOnly: _enum(["newer-there", "older-there"]).nullable(),
+      /**
+       * The first mate there refused this computer's window because its Can
+       * control your first mate is off (docs/devices.md, "What a computer can
+       * do"): the window says so, and is let in again once it is on.
+       */
+      controlOff: literal(true).optional(),
+      /**
+       * While `readOnly`, the first mate there still hears this Mac's
+       * plain-text messages (the `messages-while-reading` contract change), so
+       * the message box stays on (docs/view.md, "Two versions apart").
+       */
+      messagesWhileReading: literal(true).optional(),
+      /**
+       * The first mate there answers its own update's requests
+       * (`inf:home-update:*`, the `home-update` contract change), so Settings
+       * → General offers its Update row (docs/view.md, "Updating the first
+       * mate's computer").
+       */
+      homeUpdates: literal(true).optional(),
+      /**
+       * The first mate's computer resets itself when this Mac's Reset
+       * Infinitary row asks (`inf:home-reset:start`, the `home-reset` contract
+       * change), so Settings → General offers that row (docs/reset.md).
+       */
+      homeResets: literal(true).optional(),
+      /**
+       * The first mate takes a whole set of pictures in one message (the
+       * `message-picture-sets` contract change), so a message from this Mac may
+       * carry more than four (docs/composer.md, "Paste and limits").
+       */
+      pictureSets: literal(true).optional(),
+      /**
+       * The first mate takes any attached file up to 25 MB together in one
+       * message (the `message-any-files` contract change), so a view turns
+       * non-text or >5 MB files into chips instead of refusing them
+       * (docs/composer.md, "Files").
+       */
+      anyFiles: literal(true).optional(),
+      /**
+       * The first mate takes >25 MB file references in one message (the
+       * `message-file-references` contract change), so a computer that runs work
+       * may attach files up to 1 GB by reference without copying them at send
+       * (docs/composer.md, "Files").
+       */
+      fileReferences: literal(true).optional(),
+      /**
+       * The first mate's computer names each browser sign-in's attempt (the
+       * `integration-sign-in-attempts` contract change), so Settings →
+       * Integrations may cancel or reopen one attempt alone (docs/integrations.md).
+       */
+      signInAttempts: literal(true).optional(),
+      /**
+       * The first mate's computer takes the person's own app for an MCP
+       * server's sign-in (the `mcp-own-app` contract change), so Settings →
+       * Integrations offers its fields (docs/integrations.md, "An app of your own").
+       */
+      mcpOwnApps: literal(true).optional(),
+      homeUsageTaskSort: literal(true).optional(),
+      /**
+       * What this Mac's cards ask of the first mate there, read from its latest
+       * welcome so showing, seeing or answering a card asks nothing more
+       * (docs/view.md, "What the cards there read"): notes on a card
+       * (`card-annotations`), a note's place (`card-note-places`), a button
+       * that carries the field (`choice-attachments`), the Crewmate tab's
+       * files (`crewmate-tab-files`), the exact update seen
+       * (`card-current-update-seen`) and shared card drafts (`card-drafts`).
+       */
+      cardAnnotations: literal(true).optional(),
+      notePlaces: literal(true).optional(),
+      choiceAttachments: literal(true).optional(),
+      crewmateFiles: literal(true).optional(),
+      seenUpdates: literal(true).optional(),
+      cardDrafts: literal(true).optional(),
+      heardAt: number().int().nonnegative().nullable(),
+      caughtUp: number().int().nonnegative(),
+      /**
+       * The times this Mac's link to the first mate there came back after a
+       * drop, replayed or not; absent until the first. The window asks its
+       * one-time reads again on each.
+       */
+      linkBack: number().int().positive().optional(),
+      /**
+       * The pushes this Mac missed are still arriving from a welcome that
+       * replays them, so the window says it is catching up until they are in
+       * (docs/view.md, "Live, catching up or out of reach").
+       */
+      replaying: literal(true).optional(),
+      runsWork: boolean().optional(),
+      /**
+       * The first mate there is too old to answer what every view now asks
+       * (the `every-view-asks` contract change), so its settings and sign-ins
+       * wait for an update there (docs/view.md, "A first mate on an older version").
+       */
+      needsUpdateThere: literal(true).optional(),
+      /**
+       * The first mate there is too old to show a task's browser here (the
+       * `browser-from-any-view` contract change), so its view says to update
+       * Infinitary there (docs/view.md, "A task's browser on a view").
+       */
+      browserNeedsUpdateThere: literal(true).optional(),
+      /**
+       * The first mate there cannot take a sign-in's return from this computer
+       * (the `sign-in-return` contract change), so a sign-in whose page comes
+       * back to that computer waits for an update there (docs/view.md, "A
+       * sign-in that returns to the first mate's computer").
+       */
+      returnsNeedUpdateThere: literal(true).optional(),
+      /**
+       * A sign-in there waits for its page's return from this computer, by the
+       * return's id: `caught` while this computer listens for the browser, and
+       * false when it could not, so Settings asks for the address instead.
+       */
+      signInReturn: strictObject({ id: string().min(1).max(64), caught: boolean() }).optional(),
+      /**
+       * The first mate there does not answer a view its computers, phones
+       * and Knowledge (the `devices-from-a-view` contract change), so Devices
+       * waits for an update there (docs/view.md, "A first mate on an older version").
+       */
+      devicesNeedUpdateThere: literal(true).optional(),
+      /**
+       * This computer dials the first mate at addresses it keeps, rather than
+       * only through that computer's own SSH, so while it is out of reach
+       * Settings -> Devices offers Reach it at another address (docs/view.md,
+       * "Out of reach: another address"). Absent when Can control your first
+       * mate is off: the home refuses this window's hello at every address.
+       */
+      reachesAnother: literal(true).optional(),
+      /**
+       * The first mate there does not answer Settings -> Secrets from a view
+       * (the `secrets-from-a-view` contract change), so Secrets says to update
+       * Infinitary there (docs/view.md, "Settings on a view").
+       */
+      secretsNeedUpdateThere: literal(true).optional(),
+      /**
+       * This Mac keeps a copy of the first mate's record and the first mate
+       * is out of reach: Take over, with what it is based on (docs/devices.md,
+       * "Taking over"). Absent while that Mac is in reach, or this Mac keeps
+       * no whole copy.
+       */
+      takeOver: takeOverOfferSchema.optional(),
+      /**
+       * This Mac's own work half is not running, or has not reached the first
+       * mate's computer, and why (docs/view.md, "A Mac that runs work"): the
+       * window's notice says so with Try again. Absent while it runs and is
+       * in reach, or is still being set up.
+       */
+      workSetup: deviceWorkSetupSchema.optional(),
+      /**
+       * A second first mate answered with the same home number but another
+       * takeover (docs/devices.md, "Two homes with one number"): this Mac
+       * refused it and stays with the one it knew; its name when it said one.
+       */
+      twoHomes: strictObject({ name: string().max(200).nullable() }).optional(),
+      /**
+       * This Mac was the first mate's home until a computer that kept a copy
+       * took over (docs/devices.md, "An old home that returns"): what it saved
+       * after that copy, which never reached it. Absent otherwise.
+       */
+      steppedDown: steppedDownSchema.optional(),
+      /**
+       * The first mate's computer removed the entry this window held while this
+       * Mac's work still runs for it as another, so the window carries on as
+       * that one (docs/view.md, "A Mac that runs work"): when it did. Absent
+       * otherwise.
+       */
+      carriedOn: strictObject({ at: number().int().nonnegative() }).optional()
+    })
+  ]);
+  discriminatedUnion("ok", [
+    strictObject({ ok: literal(true) }),
+    strictObject({
+      ok: literal(false),
+      refused: _enum([
+        "not-a-link",
+        "kind",
+        "used",
+        "expired",
+        "unknown",
+        "unreachable",
+        "not-that-mac",
+        "other"
+      ])
+    })
+  ]);
   const deviceKindSchema = _enum(["mac", "work", "view"]);
   _enum(["view", "work"]);
   const deviceSystemSchema = _enum(["macos", "linux", "windows", "ios", "android"]);
@@ -19722,7 +20036,6 @@ ${events}` : prompt;
   const deviceNameSchema = string().trim().min(1).max(64).regex(/^[^\p{Cc}\p{Cf}\p{Zl}\p{Zp}]+$/u);
   const homeViaSchema = literal("ssh");
   const PAIRING_LINK_ALSO_MAX = 8;
-  const ADDED_ADDRESSES_MAX = 2;
   strictObject({
     /** The kind the home made the link for. */
     kind: deviceKindSchema,
@@ -20075,56 +20388,6 @@ ${events}` : prompt;
      */
     command: strictObject({ for: deviceCommandForSchema, text: string().min(1).max(131072) }).optional()
   });
-  const deviceAddressNetworkSchema = _enum(["local", "private"]);
-  const deviceFirewallSchema = strictObject({
-    name: _enum(["ufw", "firewalld", "nixos"]),
-    port: number().int().min(1).max(65535)
-  });
-  const windowsFirewallSchema = strictObject({
-    name: literal("windows"),
-    port: number().int().min(1).max(65535),
-    program: string().min(1).max(1024),
-    profiles: array(_enum(["domain", "private", "public"])).min(1).max(3),
-    blockRule: boolean(),
-    blockAll: boolean()
-  });
-  strictObject({
-    addresses: array(
-      strictObject({ address: string().min(1).max(64), network: deviceAddressNetworkSchema })
-    ),
-    chosen: string().min(1).max(64).nullable(),
-    current: string().min(1).max(64).nullable(),
-    /** This computer's name on the local network, such as `kuns-macbook-pro.local`, when it has one. */
-    name: string().min(1).max(253).optional(),
-    firewall: deviceFirewallSchema.optional(),
-    /** On a Windows home, its firewall that may keep devices out; absent when none is known to. */
-    windowsFirewall: windowsFirewallSchema.optional(),
-    /**
-     * False on a home that cannot set a computer up by its address (a Windows
-     * PC): + A computer offers the link and the command instead of the address
-     * form. Absent where it can.
-     */
-    addsByAddress: literal(false).optional(),
-    /**
-     * Addresses a window gave this home after it reached the home there with
-     * the home's own key (docs/devices.md, "An address a window gave"),
-     * newest first: who gave each, by id and the name Devices shows, and
-     * when. Links and welcomes offer them after this computer's own; the
-     * connection never listens on them. Absent while there are none.
-     */
-    added: array(
-      strictObject({
-        address: dialAddressSchema,
-        by: string().min(1).max(64),
-        byName: string().min(1).max(128).optional(),
-        at: number().int().nonnegative()
-      })
-    ).max(ADDED_ADDRESSES_MAX).optional()
-  });
-  strictObject({
-    outcome: _enum(["reached", "other-key", "no-answer", "not-an-address", "no-route"]),
-    at: dialAddressSchema.optional()
-  });
   strictObject({
     /** The address that answered last, dialed first. */
     at: dialAddressSchema,
@@ -20154,269 +20417,6 @@ ${events}` : prompt;
      */
     onHomeMac: boolean().optional()
   });
-  const leftReasonSchema = _enum(["left", "removed"]);
-  const viewContactSchema = _enum(["reaching", "in-reach", "lost", "closed"]);
-  const takeOverOfferSchema = strictObject({
-    copyAt: number().int().nonnegative(),
-    goodbye: _enum(["sleep", "quit"]).nullable(),
-    copies: array(
-      strictObject({
-        name: string().min(1).max(64),
-        copyAt: number().int().nonnegative().nullable(),
-        newer: boolean()
-      })
-    ).max(64),
-    ready: boolean(),
-    asked: strictObject({
-      state: _enum(["running", "started", "refused"]),
-      text: string().min(1).max(600)
-    }).nullable()
-  });
-  const STEPPED_DOWN_LINES = 20;
-  const steppedDownSchema = strictObject({
-    from: string().min(1).max(160),
-    at: number().int().nonnegative(),
-    since: number().int().nonnegative().nullable(),
-    lines: array(
-      strictObject({
-        task: string().max(160),
-        at: number().int().nonnegative(),
-        text: string().max(300)
-      })
-    ).max(STEPPED_DOWN_LINES)
-  });
-  discriminatedUnion("role", [
-    strictObject({
-      role: literal("home"),
-      left: strictObject({
-        name: string().min(1).max(128),
-        reason: leftReasonSchema,
-        at: number().int().nonnegative()
-      }).nullable(),
-      /**
-       * The times the window here read everything again after a gap in what
-       * its first mate told it over the local door; absent until the first.
-       */
-      caughtUp: number().int().positive().optional(),
-      /**
-       * The times the window's link to its first mate over the local door came
-       * back after a drop, replayed or not; absent until the first. The window
-       * asks its one-time reads again on each.
-       */
-      linkBack: number().int().positive().optional(),
-      /**
-       * The window was opened beside Infinitary started by a command, which no
-       * longer runs (`./commandNotice.ts`): absent while it runs, and in a
-       * window whose own program runs the first mate.
-       */
-      command: commandNoticeSchema.optional(),
-      /**
-       * This computer's work takes work for the first mate on `name`, which
-       * turned off its Can control your first mate (docs/view.md, "A computer
-       * that cannot control"): with `control` false the window says so; once
-       * it is turned back on while this window runs, `control` is true and the
-       * window offers Control it from here, with no new link.
-       */
-      workFor: strictObject({ name: string().min(1).max(256), control: boolean() }).optional(),
-      /**
-       * The window stands beside Infinitary started by a command, which runs
-       * the first mate in a program of its own (docs/run.md, "Quit and Stop"):
-       * quitting closes only the window, and Settings → General offers Stop.
-       */
-      byCommand: literal(true).optional()
-    }),
-    strictObject({
-      role: literal("view"),
-      deviceId: string().min(1).max(128).optional(),
-      name: string().min(1).max(128),
-      address: string().min(1).max(256),
-      joinedAt: number().int().nonnegative(),
-      contact: viewContactSchema,
-      readOnly: _enum(["newer-there", "older-there"]).nullable(),
-      /**
-       * The first mate there refused this computer's window because its Can
-       * control your first mate is off (docs/devices.md, "What a computer can
-       * do"): the window says so, and is let in again once it is on.
-       */
-      controlOff: literal(true).optional(),
-      /**
-       * While `readOnly`, the first mate there still hears this Mac's
-       * plain-text messages (the `messages-while-reading` contract change), so
-       * the message box stays on (docs/view.md, "Two versions apart").
-       */
-      messagesWhileReading: literal(true).optional(),
-      /**
-       * The first mate there answers its own update's requests
-       * (`inf:home-update:*`, the `home-update` contract change), so Settings
-       * → General offers its Update row (docs/view.md, "Updating the first
-       * mate's computer").
-       */
-      homeUpdates: literal(true).optional(),
-      /**
-       * The first mate's computer resets itself when this Mac's Reset
-       * Infinitary row asks (`inf:home-reset:start`, the `home-reset` contract
-       * change), so Settings → General offers that row (docs/reset.md).
-       */
-      homeResets: literal(true).optional(),
-      /**
-       * The first mate takes a whole set of pictures in one message (the
-       * `message-picture-sets` contract change), so a message from this Mac may
-       * carry more than four (docs/composer.md, "Paste and limits").
-       */
-      pictureSets: literal(true).optional(),
-      /**
-       * The first mate takes any attached file up to 25 MB together in one
-       * message (the `message-any-files` contract change), so a view turns
-       * non-text or >5 MB files into chips instead of refusing them
-       * (docs/composer.md, "Files").
-       */
-      anyFiles: literal(true).optional(),
-      /**
-       * The first mate takes >25 MB file references in one message (the
-       * `message-file-references` contract change), so a computer that runs work
-       * may attach files up to 1 GB by reference without copying them at send
-       * (docs/composer.md, "Files").
-       */
-      fileReferences: literal(true).optional(),
-      /**
-       * The first mate's computer names each browser sign-in's attempt (the
-       * `integration-sign-in-attempts` contract change), so Settings →
-       * Integrations may cancel or reopen one attempt alone (docs/integrations.md).
-       */
-      signInAttempts: literal(true).optional(),
-      /**
-       * The first mate's computer takes the person's own app for an MCP
-       * server's sign-in (the `mcp-own-app` contract change), so Settings →
-       * Integrations offers its fields (docs/integrations.md, "An app of your own").
-       */
-      mcpOwnApps: literal(true).optional(),
-      homeUsageTaskSort: literal(true).optional(),
-      /**
-       * What this Mac's cards ask of the first mate there, read from its latest
-       * welcome so showing, seeing or answering a card asks nothing more
-       * (docs/view.md, "What the cards there read"): notes on a card
-       * (`card-annotations`), a note's place (`card-note-places`), a button
-       * that carries the field (`choice-attachments`), the Crewmate tab's
-       * files (`crewmate-tab-files`), the exact update seen
-       * (`card-current-update-seen`) and shared card drafts (`card-drafts`).
-       */
-      cardAnnotations: literal(true).optional(),
-      notePlaces: literal(true).optional(),
-      choiceAttachments: literal(true).optional(),
-      crewmateFiles: literal(true).optional(),
-      seenUpdates: literal(true).optional(),
-      cardDrafts: literal(true).optional(),
-      heardAt: number().int().nonnegative().nullable(),
-      caughtUp: number().int().nonnegative(),
-      /**
-       * The times this Mac's link to the first mate there came back after a
-       * drop, replayed or not; absent until the first. The window asks its
-       * one-time reads again on each.
-       */
-      linkBack: number().int().positive().optional(),
-      /**
-       * The pushes this Mac missed are still arriving from a welcome that
-       * replays them, so the window says it is catching up until they are in
-       * (docs/view.md, "Live, catching up or out of reach").
-       */
-      replaying: literal(true).optional(),
-      runsWork: boolean().optional(),
-      /**
-       * The first mate there is too old to answer what every view now asks
-       * (the `every-view-asks` contract change), so its settings and sign-ins
-       * wait for an update there (docs/view.md, "A first mate on an older version").
-       */
-      needsUpdateThere: literal(true).optional(),
-      /**
-       * The first mate there is too old to show a task's browser here (the
-       * `browser-from-any-view` contract change), so its view says to update
-       * Infinitary there (docs/view.md, "A task's browser on a view").
-       */
-      browserNeedsUpdateThere: literal(true).optional(),
-      /**
-       * The first mate there cannot take a sign-in's return from this computer
-       * (the `sign-in-return` contract change), so a sign-in whose page comes
-       * back to that computer waits for an update there (docs/view.md, "A
-       * sign-in that returns to the first mate's computer").
-       */
-      returnsNeedUpdateThere: literal(true).optional(),
-      /**
-       * A sign-in there waits for its page's return from this computer, by the
-       * return's id: `caught` while this computer listens for the browser, and
-       * false when it could not, so Settings asks for the address instead.
-       */
-      signInReturn: strictObject({ id: string().min(1).max(64), caught: boolean() }).optional(),
-      /**
-       * The first mate there does not answer a view its computers, phones
-       * and Knowledge (the `devices-from-a-view` contract change), so Devices
-       * waits for an update there (docs/view.md, "A first mate on an older version").
-       */
-      devicesNeedUpdateThere: literal(true).optional(),
-      /**
-       * This computer dials the first mate at addresses it keeps, rather than
-       * only through that computer's own SSH, so while it is out of reach
-       * Settings -> Devices offers Reach it at another address (docs/view.md,
-       * "Out of reach: another address"). Absent when Can control your first
-       * mate is off: the home refuses this window's hello at every address.
-       */
-      reachesAnother: literal(true).optional(),
-      /**
-       * The first mate there does not answer Settings -> Secrets from a view
-       * (the `secrets-from-a-view` contract change), so Secrets says to update
-       * Infinitary there (docs/view.md, "Settings on a view").
-       */
-      secretsNeedUpdateThere: literal(true).optional(),
-      /**
-       * This Mac keeps a copy of the first mate's record and the first mate
-       * is out of reach: Take over, with what it is based on (docs/devices.md,
-       * "Taking over"). Absent while that Mac is in reach, or this Mac keeps
-       * no whole copy.
-       */
-      takeOver: takeOverOfferSchema.optional(),
-      /**
-       * This Mac's own work half is not running, or has not reached the first
-       * mate's computer, and why (docs/view.md, "A Mac that runs work"): the
-       * window's notice says so with Try again. Absent while it runs and is
-       * in reach, or is still being set up.
-       */
-      workSetup: deviceWorkSetupSchema.optional(),
-      /**
-       * A second first mate answered with the same home number but another
-       * takeover (docs/devices.md, "Two homes with one number"): this Mac
-       * refused it and stays with the one it knew; its name when it said one.
-       */
-      twoHomes: strictObject({ name: string().max(200).nullable() }).optional(),
-      /**
-       * This Mac was the first mate's home until a computer that kept a copy
-       * took over (docs/devices.md, "An old home that returns"): what it saved
-       * after that copy, which never reached it. Absent otherwise.
-       */
-      steppedDown: steppedDownSchema.optional(),
-      /**
-       * The first mate's computer removed the entry this window held while this
-       * Mac's work still runs for it as another, so the window carries on as
-       * that one (docs/view.md, "A Mac that runs work"): when it did. Absent
-       * otherwise.
-       */
-      carriedOn: strictObject({ at: number().int().nonnegative() }).optional()
-    })
-  ]);
-  discriminatedUnion("ok", [
-    strictObject({ ok: literal(true) }),
-    strictObject({
-      ok: literal(false),
-      refused: _enum([
-        "not-a-link",
-        "kind",
-        "used",
-        "expired",
-        "unknown",
-        "unreachable",
-        "not-that-mac",
-        "other"
-      ])
-    })
-  ]);
   function userDisplayName(user) {
     return `${user.charAt(0).toUpperCase()}${user.slice(1)}`;
   }

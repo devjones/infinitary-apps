@@ -494,6 +494,35 @@ describe("local direct unit reach", () => {
     }
   });
 
+  // docs/testing.md, "What a task branch requests": src/shared/devices.ts re-exports both owners
+  // and is a hub over TWO_HOP_IMPORTER_CAP, so a test naming an export through it, one parsing
+  // it as it runs and a browser test whose window parses it reach the owner only by its row.
+  it.each([
+    {
+      owner: "src/shared/homeAddresses.ts",
+      readers: [
+        "src/core/connection/addressCompatibility.test.ts",
+        "src/core/devices/pairingAdded.test.ts",
+        "tests/browser/devices-tab-links.test.tsx",
+      ],
+    },
+    {
+      owner: "src/shared/thisMac.ts",
+      readers: [
+        "src/core/placed/placedComputers.test.ts",
+        "src/core/standby/stepDown.test.ts",
+        "tests/browser/card-overlay-arm.test.tsx",
+      ],
+    },
+  ])("keeps the readers of $owner selected through devices.ts", ({ owner, readers }) => {
+    expect(directUnitReach([owner], readers, root)).toEqual(readers);
+    const reach = selectLinuxReach([owner], root);
+    expect([...reach.run, ...reach.elsewhere.map(({ file }) => file)]).toEqual(
+      expect.arrayContaining(readers),
+    );
+    expect(directUnitReach(["src/shared/voice.ts"], readers, root)).toEqual([]);
+  });
+
   it("keeps the task-move readers selected when eligibility moves to its owner", () => {
     const readers = [
       "src/core/orchestrator/taskMoves.computer.test.ts",
