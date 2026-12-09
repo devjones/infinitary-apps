@@ -17,6 +17,7 @@ import {
   type SecretApprovals,
   type SecretDecision,
   type SecretDecisionInput,
+  type SecretEnrollConfirmInput,
   type SecretEnrollInput,
   type SecretEntryInput,
   type SecretKeep,
@@ -58,6 +59,7 @@ import type { BrokeredUse, SecretBroker } from "./brokers";
 import { copyView, type SecretClipboard } from "./clipboard";
 import type { KeyringPassword } from "./custody";
 import { SecretUsesElsewhere } from "./elsewhere";
+import { SecretEnrollments } from "./enrollments";
 import {
   askingWindow,
   fromAnotherWindow,
@@ -144,6 +146,14 @@ export type SecretsSettingsOptions = {
   /** This computer's name, which a refusal sent to another window names; absent, its role. */
   homeName?: () => string | undefined;
   approvingMac?: (paired: string) => boolean;
+  /**
+   * Whether a paired device is a computer that controls this first mate and
+   * sets up approving devices for it (`SecretEnrollments`): never a phone or a
+   * computer that only runs work.
+   */
+  controller?: (device: string) => boolean;
+  /** A paired device's name, which a card naming where to confirm shows. */
+  computerName?: (device: string) => string | undefined;
   now?: ProtectedSecretsOptions["now"];
 };
 type Owner = { protected: ProtectedSecrets; requests: SecretRequests };
@@ -155,7 +165,7 @@ type Owner = { protected: ProtectedSecrets; requests: SecretRequests };
 type Offer = {
   group: string;
   run: (proof?: RemoteDecision) => Promise<void>;
-  place: "card" | "settings" | "keep";
+  place: "card" | "settings" | "keep" | "controller";
   kind?: SecretUseAnswer;
   ask?: string;
   /** A Settings question's window (`askingWindow`): only that window spends its passes. */
@@ -176,7 +186,8 @@ export { newReference } from "./references";
  * uses on a computer that runs work are `SecretUsesElsewhere`' (`elsewhere.ts`),
  * Backup, restore, Start over and the copies' sealed values are `SecretsRecovery`'
  * (`settingsRecovery.ts`), a phone's or a Mac's approvals are `SecretRemoteDecisions`'
- * (`remoteDecisions.ts`), and changes to the saved decisions and approving devices
+ * (`remoteDecisions.ts`), setting up an approving device, its code card and a controlling
+ * computer's confirmation of it are `SecretEnrollments`' (`enrollments.ts`), and changes to the saved decisions and approving devices
  * are `SecretAuthorityChanges`' (`authorityChanges.ts`).
  */
 export class SecretsSettings {
@@ -196,6 +207,8 @@ export class SecretsSettings {
   private readonly questions = new Map<string, Question & { group: string }>();
   /** Uses whose approval card is up: a phone draws its own Allow and Deny on that card. */
   private readonly useCards = new UseCards();
+  /** The switch on each paired device's row in Settings -> Devices, and the code cards it leads to. */
+  private readonly enrollments: SecretEnrollments;
   private viewEpoch = 0;
   private readonly asks: SecretAsks;
   private readonly appServices: SecretAppServices;
@@ -234,6 +247,37 @@ export class SecretsSettings {
       offerUse: (owner, request) => this.offerUse(owner, request),
       deciding: this.deciding,
     });
+    this.enrollments = new SecretEnrollments({
+      owner: async () => (await this.ready())?.protected,
+      offering: (group) => this.offering(group),
+      offer: (group, title, body, actions) => this.offer(group, title, body, actions),
+      offerTo: (group, window, run) => {
+        const pass = randomUUID();
+        this.offers.set(pass, { group, run, place: "controller", window });
+        return pass;
+      },
+      offeredTo: (window) =>
+        [...this.offers]
+          .filter(([, offer]) => offer.place === "controller" && offer.window === window)
+          .map(([pass, { group }]) => ({ group, pass })),
+      spend: (pass) => this.decide(pass, "controller"),
+      drop: (group) => {
+        for (const [id, offer] of this.offers) if (offer.group === group) this.offers.delete(id);
+      },
+      saveDevices: async (change, reason) => {
+        const owner = await this.ready();
+        return !!owner && this.authorityChanges.saveDevices(owner, change, reason);
+      },
+      withdraw: (id, reason) => this.options.withdraw(id, reason),
+      changed: () => this.options.changed(),
+      say: (line) => {
+        this.message = line;
+      },
+      controller: (device) => this.options.controller?.(device) === true,
+      computerName: (device) => this.options.computerName?.(device),
+      homeName: () => this.options.homeName?.(),
+      ...(this.options.changedElsewhere ? { changedElsewhere: this.options.changedElsewhere } : {}),
+    });
     this.usesElsewhere = new SecretUsesElsewhere({
       ready: () => this.ready(),
       now: () => this.now(),
@@ -267,15 +311,11 @@ export class SecretsSettings {
     this.remoteDecisions = new SecretRemoteDecisions({
       options: this.options,
       ready: () => this.ready(),
-      offers: this.offers,
       offering: (group) => this.offering(group),
-      offer: (group, title, body, actions) => this.offer(group, title, body, actions),
+      enrollments: this.enrollments,
       useCards: this.useCards,
       ask: (owner, request) => this.ask(owner, request),
       withdrawUseCard: (receipt) => this.withdrawUseCard(receipt),
-      saveDevices: (owner, change, reason) =>
-        this.authorityChanges.saveDevices(owner, change, reason),
-      say,
     });
   }
 
@@ -499,7 +539,7 @@ export class SecretsSettings {
           ...(this.offering(`forget-device-${device}`) ? { stopping: true } : {}),
         }),
       ),
-      phones: this.remoteDecisions.phoneSetups(),
+      phones: this.enrollments.setups(),
       ...copyView(
         this.options.clipboard,
         allows === "here",
@@ -693,9 +733,14 @@ export class SecretsSettings {
     }
     const remote = askingView();
     const removal = action.kind === "save-rules" || action.kind === "forget-device";
+    // A computer that controls this one turns a device's switch while this one cannot confirm you.
+    const setUp =
+      (action.kind === "ask-phone" || action.kind === "cancel-phone") &&
+      !!remote &&
+      this.options.controller?.(remote) === true;
     if (
       remote &&
-      (ONLY_IN_ITS_OWN_WINDOW.has(action.kind) ||
+      ((ONLY_IN_ITS_OWN_WINDOW.has(action.kind) && !setUp) ||
         (removal && !askingViewLists(SIGNED_SECRET_REMOVALS)))
     ) {
       this.message = this.onlyThere();
@@ -709,9 +754,10 @@ export class SecretsSettings {
     const owner = await this.ready();
     if (!owner) return this.view();
     if (
-      remote &&
-      removal &&
-      !owner.protected.authority()?.devices.some(({ paired }) => paired === remote)
+      (setUp && (await owner.protected.canConfirm())) ||
+      (remote &&
+        removal &&
+        !owner.protected.authority()?.devices.some(({ paired }) => paired === remote))
     ) {
       this.message = this.onlyThere();
       return this.view();
@@ -861,10 +907,10 @@ export class SecretsSettings {
         break;
       }
       case "ask-phone":
-        this.remoteDecisions.askedPhones.add(action.paired);
+        this.enrollments.ask(action.paired);
         break;
       case "cancel-phone":
-        this.remoteDecisions.cancelPhone(action.paired);
+        this.enrollments.cancel(action.paired);
         break;
       case "copy":
         await this.copy(owner, action);
@@ -972,8 +1018,15 @@ export class SecretsSettings {
     return this.remoteDecisions.approvals(device);
   }
 
-  enroll(input: SecretEnrollInput): Promise<SecretApprovals> {
-    return this.remoteDecisions.enroll(input);
+  /** A paired device offers its approval key, or says why it keeps none (`SecretEnrollments`). */
+  async enroll(input: SecretEnrollInput): Promise<SecretApprovals> {
+    await this.enrollments.enroll(input);
+    return this.remoteDecisions.approvals(input.device);
+  }
+
+  /** A computer that controls this one confirmed a setup there (`inf:secrets:enroll-confirm`). */
+  confirmEnrollment(input: SecretEnrollConfirmInput): Promise<{ saved: boolean }> {
+    return this.enrollments.confirm(input.pass);
   }
 
   decideRemotely(input: SecretDecisionInput): Promise<SecretDecision> {

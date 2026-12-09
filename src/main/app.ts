@@ -1162,12 +1162,10 @@ export async function startApp(
         ...(standInReturnHost ? { returnHost: standInReturnHost } : {}),
         approver: () => nativeApproverForView(capabilities.secrets, userDataChoice),
         ...(host.secrets?.clipboard ? { secretClipboard: host.secrets.clipboard } : {}),
-        // A Windows PC that keeps a copy confirms Take over with its own
-        // Windows Hello or Windows password, as its Secrets confirm a use; it
-        // approves no other computer's Secrets uses (docs/devices.md, "Taking over").
-        ...(hostPlatform() === "win32"
-          ? { takeOverAuthentication: () => secrets?.authentication }
-          : {}),
+        // This computer's own system confirmation, as its Secrets confirm a use:
+        // it confirms setting up an approver on a home that cannot confirm the
+        // person, and on a Windows PC also Take over (docs/devices.md, "Taking over").
+        ownAuthentication: () => secrets?.authentication,
         ...(findHome ? { findHome } : {}),
         // A view runs no core, and still tells this Mac when its own app has an update.
         // Its update channel is kept in the data folder, beside a run too.

@@ -3764,6 +3764,10 @@
 "secretsBringReplaces" = "すでにシークレットにあります（バージョン %1$@）。置き換えるにはチェックを入れてください。";
 "secretsDeny" = "今はしない";
 "secretsDevicesNeedsWindowsHello" = "%1$@で承認するには Windows Hello が必要です。%1$@の Windows の設定、アカウント、サインイン オプションで、PIN、指紋、または顔認証を設定してください。";
+"secretsEnrollConfirmHere" = "システムが確認を求めます。";
+"secretsEnrollConfirmOn" = "%2$@ ではご本人の確認ができません。%1$@ で確認してください。%1$@ が自身の確認を求めます。";
+"secretsEnrollConfirmReason" = "%2$@ のシークレットの使用を %1$@ で承認できるようにする";
+"secretsEnrollHomeReason" = "%1$@ がシークレットの使用を承認できるようにします。";
 "secretsHistoryExportTitle" = "シークレットの履歴を書き出す";
 "secretsKeyOpenTitle" = "対応する別の復元キーを選択";
 "secretsKeySaveMessage" = "このキーはアーカイブとは別に保管してください。両方を持つ人は誰でも保存されたシークレットを読めます。キーのリセットはできません。";
@@ -3781,6 +3785,7 @@
 "secretsPcNotSetUp" = "この PC はシークレットの使用を承認しません。設定するには、設定、デバイスでこの PC の行にある「シークレットの使用を承認」をオンにし、%1$@で確認してください。";
 "secretsPcSaveOnHome" = "%1$@で決定を保存してください。この PC では一度に1回の使用だけを許可できます。";
 "secretsWindowAdded" = "%1$@ がシークレットに %2$@ を追加しました。";
+"secretsWindowApprover" = "%1$@ が、%2$@ でシークレットの使用を承認できるよう確認しました。";
 "secretsWindowCancelled" = "%1$@ が %2$@ の保留中のリクエストを取り消しました。";
 "secretsWindowEnded" = "%1$@ が %2$@ へのアクセスを終了しました。";
 "secretsWindowForgot" = "%1$@ がシークレットの %2$@ を削除しました。";

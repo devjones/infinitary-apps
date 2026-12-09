@@ -3926,6 +3926,10 @@ secretsBringPicks
 secretsBringReplaces	version	
 secretsDeny		
 secretsDevicesNeedsWindowsHello	name	
+secretsEnrollConfirmHere		
+secretsEnrollConfirmOn	computer,home	
+secretsEnrollConfirmReason	device,home	
+secretsEnrollHomeReason	device	
 secretsHistoryExportTitle		
 secretsKeyOpenTitle		
 secretsKeySaveMessage		
@@ -3943,6 +3947,7 @@ secretsPcNotConfirmed
 secretsPcNotSetUp	home	
 secretsPcSaveOnHome	home	
 secretsWindowAdded	computer,secret	
+secretsWindowApprover	computer,device	
 secretsWindowCancelled	computer,secret	
 secretsWindowEnded	computer,secret	
 secretsWindowForgot	computer,secret	

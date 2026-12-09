@@ -4418,6 +4418,10 @@
     <string name="secretsBringReplaces">Already in Secrets, version %1$s. Tick to replace it.</string>
     <string name="secretsDeny">Not now</string>
     <string name="secretsDevicesNeedsWindowsHello">%1$s needs Windows Hello before it can approve. On %1$s, set up a PIN, fingerprint or face in Windows Settings, Accounts, Sign-in options.</string>
+    <string name="secretsEnrollConfirmHere">The system will ask you to confirm.</string>
+    <string name="secretsEnrollConfirmOn">%2$s cannot confirm it is you, so confirm this on %1$s, which asks for its own confirmation.</string>
+    <string name="secretsEnrollConfirmReason">let %1$s approve Secrets uses on %2$s</string>
+    <string name="secretsEnrollHomeReason">Let %1$s approve Secrets uses.</string>
     <string name="secretsHistoryExportTitle">Export Secrets history</string>
     <string name="secretsKeyOpenTitle">Choose its separate recovery key</string>
     <string name="secretsKeySaveMessage">Keep this key separately from the archive. Anyone with both can read the saved secrets. There is no key reset.</string>
@@ -4435,6 +4439,7 @@
     <string name="secretsPcNotSetUp">This PC does not approve Secrets uses. To set it up, turn on Approves secret uses on its row in Settings, Devices, then confirm it on %1$s.</string>
     <string name="secretsPcSaveOnHome">Save a decision on %1$s. This PC can allow one use at a time.</string>
     <string name="secretsWindowAdded">%1$s added %2$s to Secrets.</string>
+    <string name="secretsWindowApprover">%1$s confirmed that %2$s approves Secrets uses.</string>
     <string name="secretsWindowCancelled">%1$s cancelled the waiting request for %2$s.</string>
     <string name="secretsWindowEnded">%1$s ended access to %2$s.</string>
     <string name="secretsWindowForgot">%1$s forgot %2$s in Secrets.</string>

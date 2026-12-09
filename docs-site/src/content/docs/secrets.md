@@ -25,6 +25,7 @@ On a computer that controls your first mate from elsewhere, **Settings**, then *
 There you can add, replace and forget a secret, end access, review or cancel a waiting request, and export or delete **Use history**.
 **Unlock or check again**, **Backup and restore**, **Start over** and setting up approving devices stay on the computer where your first mate lives.
 Where your first mate's secret store is GNOME Keyring on Linux, you can also unlock it or set it up from there ([When Secrets cannot open](#when-secrets-cannot-open)).
+While that computer cannot confirm it is you, you set up an approving device from a computer that controls it instead ([When your computer cannot confirm you](#when-your-computer-cannot-confirm-you)).
 **Copy value** also works in a linked Mac window set up to approve, after that Mac’s Touch ID.
 A linked Mac or Windows PC window already set up to approve can remove a saved decision or stop a device’s approvals with that computer’s Touch ID, password or Windows Hello.
 Changes to secrets, access and use history from another computer show in **Activity**, naming that computer.
@@ -181,11 +182,19 @@ Keep them apart: anyone with both can read the saved values, and there is no key
 Some computers have no way to confirm it is you, such as a Linux computer running the AppImage.
 There, Secrets still keeps the sign-ins in **Integrations**, but no new use by your crew can be allowed.
 A notice at the top of the Secrets section says so, and how to change it, such as installing the .deb, .rpm or Arch package.
-**Add secret** and **Move from another tool** are off, and so are **Approves secret uses** in Settings → **Devices**, **Remove** in **Saved decisions** and **Stop approvals**.
+**Add secret** and **Move from another tool** are off, and so are **Approves secret uses** in Settings → **Devices** on that computer, **Remove** in **Saved decisions** and **Stop approvals**.
 A use you saved with **Always allow** still runs.
 If a phone, Mac or Windows PC already approves secret uses, the section names it, and so does each waiting use: allow each use once from there, and **Add secret** and **Move from another tool** stay on.
 If a linked Mac or Windows PC window is already set up to approve, **Remove** and **Stop approvals** are available again in the first mate’s **Secrets** settings.
 After answering the question there, open **Secrets** on the named computer and confirm with its own Touch ID, password or Windows Hello.
+
+To set up an approving device, use a Mac, Windows PC or Linux computer that controls your first mate:
+
+1. In Settings → **Devices** on that computer, turn on **Approves secret uses** on the row of the phone, Mac or Windows PC that should approve.
+2. When the card appears, check that its code matches the one that device shows.
+3. Choose **Confirm and allow** on the card on the computer you are using, which asks for its own Touch ID, Windows Hello or password.
+
+**Activity** then names the computer that confirmed it.
 
 ## When Secrets cannot open
 

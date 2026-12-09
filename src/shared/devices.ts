@@ -105,6 +105,18 @@ export function isPhone(device: { system?: DeviceSystem | undefined }): boolean 
 }
 
 /**
+ * Whether a paired device is a computer that controls the first mate: never a
+ * phone or a computer that only runs work. Reset and setting up an approving
+ * device from another computer both ask this (docs/reset.md, docs/secrets.md).
+ */
+export function isControllingComputer(device: {
+  system?: DeviceSystem | undefined;
+  kind: DeviceKind;
+}): boolean {
+  return !isPhone(device) && deviceControls(device.kind);
+}
+
+/**
  * Whether a device of this system may run a home's work (docs/devices.md,
  * "Joining"): a phone never does, so it joins as a device that only
  * controls, whichever link it used. A Mac, a Linux computer and a Windows

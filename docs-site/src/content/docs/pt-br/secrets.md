@@ -3,7 +3,7 @@ source:
   start:
     "db66a3082a8aaf6b"
   "#where-your-secrets-live":
-    "5130f5fde9ccc432"
+    "16852abef944707e"
   "#keep-a-secret":
     "b7dcb4bb45ef7e5d"
   "#when-a-crewmate-needs-one-you-have-not-kept":
@@ -23,7 +23,7 @@ source:
   "#use-history-and-backups":
     "b44ee82ee559b556"
   "#when-your-computer-cannot-confirm-you":
-    "74f5e2a158b80ce3"
+    "e25a1622fc331f16"
   "#when-secrets-cannot-open":
     "8afb7d7f8c1f1271"
   "#signed-in-sites":
@@ -56,6 +56,7 @@ Em um computador que controla seu imediato de outro lugar, **Ajustes** e depois 
 Ali você pode adicionar, substituir e esquecer um segredo, encerrar um acesso, revisar ou cancelar um pedido em espera, e exportar ou excluir o **Histórico de uso**.
 **Desbloquear ou verificar de novo**, **Backup e restauração**, **Começar do zero** e configurar dispositivos que aprovam ficam no computador onde seu imediato mora.
 Se o armazenamento de segredos do seu imediato for o GNOME Keyring no Linux, você também pode desbloqueá-lo ou configurá-lo de lá ([Quando Segredos não abre](#when-secrets-cannot-open)).
+Enquanto esse computador não puder confirmar que é você, você configura um dispositivo que aprova a partir de um computador que o controla ([Quando seu computador não consegue confirmar que é você](#when-your-computer-cannot-confirm-you)).
 **Copiar valor** também funciona em uma janela vinculada de um Mac configurado para aprovar, após a confirmação com o Touch ID desse Mac.
 Em uma janela vinculada de um Mac ou PC com Windows já configurado para aprovar, você pode remover uma decisão salva ou parar as aprovações de um dispositivo usando o Touch ID, a senha ou o Windows Hello desse computador.
 Mudanças nos segredos, acessos e histórico de uso aparecem em **Atividade** com o nome do computador.
@@ -212,11 +213,19 @@ Guarde as duas em lugares diferentes: quem tiver as duas pode ler os valores sal
 Alguns computadores não têm como confirmar que é você, como um computador Linux que roda o AppImage.
 Nele, Segredos continua guardando os logins de **Integrações**, mas nenhum novo uso da sua tripulação pode ser permitido.
 Um aviso no topo da seção Segredos diz isso e como mudar, por exemplo instalando o pacote .deb, .rpm ou Arch.
-**Adicionar segredo** e **Trazer de outra ferramenta** ficam desativados, assim como **Aprova usos de segredos** em Ajustes → **Dispositivos**, **Remover** em **Decisões salvas** e **Parar aprovações**.
+**Adicionar segredo** e **Trazer de outra ferramenta** ficam desativados, assim como **Aprova usos de segredos** em Ajustes → **Dispositivos** nesse computador, **Remover** em **Decisões salvas** e **Parar aprovações**.
 Um uso que você salvou com **Sempre permitir** continua rodando.
 Se um celular, Mac ou PC com Windows já aprova usos de segredos, a seção diz o nome dele, assim como cada uso em espera: permita cada uso uma vez a partir dele, e **Adicionar segredo** e **Trazer de outra ferramenta** continuam ativados.
 Se uma janela vinculada de Mac ou de PC com Windows já pode aprovar, Remover e Parar aprovações voltam a ficar disponíveis nos Ajustes de Segredos do imediato.
 Responda à pergunta ali e abra Segredos no computador indicado para confirmar com o Touch ID, a senha ou o Windows Hello dele.
+
+Para configurar um dispositivo que aprova, use um Mac, PC com Windows ou computador Linux que controla seu imediato:
+
+1. Em Ajustes → **Dispositivos** nesse computador, ative **Aprova usos de segredos** na linha do celular, Mac ou PC com Windows que deve aprovar.
+2. Quando o cartão aparecer, verifique se o código dele é igual ao que esse dispositivo mostra.
+3. Escolha **Confirmar e permitir** no cartão, no computador que você está usando, que pede o próprio Touch ID, Windows Hello ou senha.
+
+**Atividade** então mostra o nome do computador que confirmou.
 
 ## Quando Segredos não abre {#when-secrets-cannot-open}
 

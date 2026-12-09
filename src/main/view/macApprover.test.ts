@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { hostEnv } from "@core/hostEnv";
 import { approvalCode } from "@core/secrets/approvals";
 import { SecretBrings } from "@core/secrets/bring";
-import { SIGNED_SECRET_REMOVALS } from "@core/secrets/fromAWindow";
+import { SECRET_APPROVER_FROM_CONTROLLER, SIGNED_SECRET_REMOVALS } from "@core/secrets/fromAWindow";
 import { httpSecretBroker } from "@core/secrets/httpBroker";
 import { ProtectedSecrets } from "@core/secrets/protected";
 import { SecretsSettings } from "@core/secrets/settings";
@@ -83,6 +83,9 @@ function world() {
     withdraw: () => {},
     changed: () => {},
     keyBrings: (nonce) => brings.keyBrings(nonce),
+    // The paired Mac's window controls the home; the phone does not.
+    controller: (device) => device === PAIRED,
+    homeName: () => "MacBook Pro",
   });
   const brings: SecretBrings = new SecretBrings({
     owner: async (initialize) => (await settings.ready(initialize))?.protected,
@@ -699,5 +702,127 @@ describe("a Windows PC that approves Secrets uses for another computer", () => {
     await pc.answerRemoval({ kind: "answer", pass: question.confirm.pass });
     expect(hello.state.signs).toBe(signs + 1);
     expect((await w.settings.view()).devices).toEqual([]);
+  });
+});
+
+// Intent: outside request #372 - a first mate on a Linux computer with no
+// screen, controlled from a Mac and later a Windows PC, could not set up its
+// first approving device. The approved plan's part B: while the home cannot
+// confirm the person, the code card's Confirm in the controlling computer's
+// window asks that computer's own confirmation in its main process, then
+// sends the home a program-only confirm; a home that can confirm keeps its own.
+describe("a computer that sets up an approver on a home that cannot confirm", () => {
+  const LISTS = { view: PAIRED, changes: [SECRET_APPROVER_FROM_CONTROLLER] };
+  /** The window's link to a home that lists the change, with the program-only confirm. */
+  const linked =
+    (w: ReturnType<typeof world>) =>
+    async (channel: string, args: unknown[]): Promise<unknown> => {
+      const [input] = args as [never];
+      if (channel === "inf:secrets:enroll-confirm")
+        return asAView(() => w.settings.confirmEnrollment(input), LISTS);
+      if (channel === "inf:secrets:approvals")
+        return asAView(() => w.settings.approvals((input as { device: string }).device), LISTS);
+      if (channel === "inf:secrets:enroll") return asAView(() => w.settings.enroll(input), LISTS);
+      return w.invoke(channel, args);
+    };
+  const own = (answer: { value: boolean; asked: number }) => ({
+    available: async () => true,
+    confirm: async () => {
+      answer.asked += 1;
+      return answer.value;
+    },
+  });
+
+  it("confirms the Mac's own setup with this Mac's confirmation, and a decline saves nothing", async () => {
+    const w = world();
+    await w.settings.put(INPUT);
+    w.homeCanConfirm(false);
+    const answer = { value: false, asked: 0 };
+    const custody = disposableCustody();
+    const mac = new MacApprover({
+      host: () => ({ custody, authentication: own({ value: true, asked: 0 }) }),
+      label: () => "Studio Mac",
+      home: () => "MacBook Pro",
+      invoke: linked(w),
+      authentication: () => own(answer),
+    });
+    const view = await asAView(
+      () => w.settings.action({ kind: "ask-phone", paired: PAIRED }),
+      LISTS,
+    );
+    expect(view.message).toBeNull();
+    // The Mac offers its key, and reads its card again as the home's change asks.
+    await mac.refresh();
+    await mac.refresh();
+    const card = w.cards.at(-1);
+    expect(card?.title).toBe(SECRET_DEVICE_WORDS.enrollTitle("Studio Mac"));
+    expect(card?.actions.map((action) => action.label)).toEqual([SECRET_DEVICE_WORDS.notNow]);
+    const [shown] = mac.shown([card]) as [Raised];
+    expect(shown.actions.map((action) => action.label)).toEqual([
+      SECRET_DEVICE_WORDS.confirm,
+      SECRET_DEVICE_WORDS.notNow,
+    ]);
+    const confirm = shown.actions[0]?.id ?? "";
+    const homeConfirms = w.homeConfirms();
+    expect(await mac.act(card?.id ?? "", confirm)).toEqual({
+      refusal: SECRET_DEVICE_WORDS.unchanged,
+    });
+    expect((await w.settings.view()).devices).toEqual([]);
+    answer.value = true;
+    expect(await mac.act(card?.id ?? "", confirm)).toEqual({});
+    expect(answer.asked).toBe(2);
+    expect(w.homeConfirms()).toBe(homeConfirms);
+    expect((await w.settings.ready())?.protected.authority()?.devices).toMatchObject([
+      { label: "Studio Mac", paired: PAIRED, confirmedOn: PAIRED },
+    ]);
+    // Spent once: the window no longer offers Confirm and allow, and refuses a second press itself.
+    await mac.refresh();
+    expect((mac.shown([card]) as [Raised])[0]?.actions.map((action) => action.label)).toEqual([
+      SECRET_DEVICE_WORDS.notNow,
+    ]);
+    expect(await mac.act(card?.id ?? "", confirm)).toEqual({
+      refusal: SECRET_DEVICE_WORDS.unchanged,
+    });
+  });
+
+  it("sets up a phone from a window that keeps no approval key, and one with no confirmation refuses Confirm and allow", async () => {
+    const w = world();
+    await w.settings.put(INPUT);
+    w.homeCanConfirm(false);
+    const answer = { value: true, asked: 0 };
+    const window = (authentication?: ReturnType<typeof own>) =>
+      new MacApprover({
+        host: () => undefined,
+        label: () => "Studio PC",
+        home: () => "MacBook Pro",
+        invoke: linked(w),
+        ...(authentication ? { authentication: () => authentication } : {}),
+      });
+    const linux = window(own(answer));
+    const none = window();
+    expect(await linux.canSetUp()).toBe(true);
+    expect(await none.canSetUp()).toBe(false);
+    await asAView(() => w.settings.action({ kind: "ask-phone", paired: "an-iphone" }), LISTS);
+    const key = generateKeyPairSync("ec", { namedCurve: "prime256v1" })
+      .publicKey.export({ format: "der", type: "spki" })
+      .toString("base64");
+    await asAView(
+      () => w.settings.enroll({ device: "iphone-key", label: "Planning iPhone", key }),
+      {
+        view: "an-iphone",
+      },
+    );
+    await linux.refresh();
+    await none.refresh();
+    const card = w.cards.at(-1);
+    const [shown] = linux.shown([card]) as [Raised];
+    const confirm = shown.actions[0]?.id ?? "";
+    expect(shown.actions[0]?.label).toBe(SECRET_DEVICE_WORDS.confirm);
+    expect(await none.act(card?.id ?? "", confirm)).toEqual({
+      refusal: SECRET_DEVICE_WORDS.unchanged,
+    });
+    expect(await linux.act(card?.id ?? "", confirm)).toEqual({});
+    expect(answer.asked).toBe(1);
+    expect((await w.settings.view()).devices).toMatchObject([{ label: "Planning iPhone" }]);
   });
 });

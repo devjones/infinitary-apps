@@ -3764,6 +3764,10 @@
 "secretsBringReplaces" = "Déjà dans Secrets, version %1$@. Cochez pour le remplacer.";
 "secretsDeny" = "Pas maintenant";
 "secretsDevicesNeedsWindowsHello" = "%1$@ a besoin de Windows Hello pour pouvoir approuver. Sur %1$@, configurez un code PIN, une empreinte ou la reconnaissance faciale dans Paramètres Windows, Comptes, Options de connexion.";
+"secretsEnrollConfirmHere" = "Le système vous demandera de confirmer.";
+"secretsEnrollConfirmOn" = "%2$@ ne peut pas confirmer que c’est vous : confirmez donc ceci sur %1$@, qui demande sa propre confirmation.";
+"secretsEnrollConfirmReason" = "laisser %1$@ approuver les utilisations de Secrets sur %2$@";
+"secretsEnrollHomeReason" = "Autoriser %1$@ à approuver l’utilisation des secrets.";
 "secretsHistoryExportTitle" = "Exporter l’historique des Secrets";
 "secretsKeyOpenTitle" = "Choisir sa clé de récupération séparée";
 "secretsKeySaveMessage" = "Conservez cette clé à l’écart de l’archive. Quiconque possède les deux peut lire les secrets enregistrés. Cette clé ne peut pas être réinitialisée.";
@@ -3781,6 +3785,7 @@
 "secretsPcNotSetUp" = "Ce PC n’approuve pas l’utilisation des secrets. Pour le configurer, activez Approuve l’utilisation des secrets sur sa ligne dans Réglages, Appareils, puis confirmez sur %1$@.";
 "secretsPcSaveOnHome" = "Enregistrez une décision sur %1$@. Ce PC peut autoriser une utilisation à la fois.";
 "secretsWindowAdded" = "%1$@ a ajouté %2$@ à Secrets.";
+"secretsWindowApprover" = "%1$@ a confirmé que %2$@ approuve les utilisations de Secrets.";
 "secretsWindowCancelled" = "%1$@ a annulé la demande en attente pour %2$@.";
 "secretsWindowEnded" = "%1$@ a mis fin à l’accès à %2$@.";
 "secretsWindowForgot" = "%1$@ a oublié %2$@ dans Secrets.";

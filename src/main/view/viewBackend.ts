@@ -114,6 +114,7 @@ const COMPUTER_SIGN_IN_ANOTHER = contractChange("computer-sign-in-another");
 const SECRETS_FROM_A_VIEW = contractChange("secrets-from-a-view");
 const PAIRED_SECRET_COPY = contractChange("paired-secret-copy");
 const SIGNED_SECRET_REMOVALS = contractChange("signed-secret-removals");
+const SECRET_APPROVER_FROM_CONTROLLER = contractChange("secret-approver-from-controller");
 /** One list of own styles and themes, kept there (docs/view.md, "Your own styles and themes"). */
 const SHARED_OWN_LIST = contractChange("shared-own-list");
 /** Settings -> Secrets' requests, which a first mate there answers from here only with `secrets-from-a-view`. */
@@ -305,11 +306,15 @@ export type ViewBackendOptions = {
   approver?: () => MacApproverHost | undefined;
   secretClipboard?: SecretClipboard;
   /**
-   * What this computer confirms Take over with, where it is not the
-   * approver's (docs/devices.md, "Taking over"): a Windows PC's Windows
-   * Hello or Windows password. The approver's Touch ID or password when absent.
+   * This computer's own system confirmation on every system - Touch ID or a
+   * Mac's password, Windows Hello or a Windows password, polkit - with which
+   * it confirms setting up an approving device on a home that cannot confirm
+   * the person (docs/secrets.md, "Setting up from a computer that controls it").
+   * A Windows PC also confirms Take over with it, since a copy there approves no
+   * other computer's uses (docs/devices.md, "Taking over"); elsewhere Take over
+   * asks the approver's Touch ID or password.
    */
-  takeOverAuthentication?: () => FreshAuthentication | undefined;
+  ownAuthentication?: () => FreshAuthentication | undefined;
   /** The system this computer runs, whose words Take over says; this process's own by default. */
   platform?: NodeJS.Platform;
   /** This Mac's own name, as it joined the other computer (`ownComputerName`); macOS's name for it by default. */
@@ -507,6 +512,8 @@ export class ViewBackend {
       label: () => (options.name ? options.name() : computerName()),
       home: () => this.homeName(),
       invoke: (channel, args) => this.link.invoke(channel, args),
+      authentication: () =>
+        options.ownAuthentication?.() ?? macAuthentication(options.approver?.()),
       // The window's cards follow whether this Mac approves and which waiting brings hand kept keys.
       changed: () => {
         if (this.cardsHeard !== undefined)
@@ -529,7 +536,9 @@ export class ViewBackend {
             workDir: options.workDir,
             deviceId: options.record.grant.deviceId,
             authentication: () =>
-              options.takeOverAuthentication?.() ?? macAuthentication(options.approver?.()),
+              ((options.platform ?? hostPlatform()) === "win32"
+                ? options.ownAuthentication?.()
+                : undefined) ?? macAuthentication(options.approver?.()),
             words: viewTakeOverWords(options.platform ?? hostPlatform()),
             started: () => options.onMovedHere?.(),
             changed: () => this.changed(),
@@ -1011,6 +1020,7 @@ export class ViewBackend {
       const pairedCopy = listsChange(homeChanges, PAIRED_SECRET_COPY)
         ? this.pairedClipboard
         : undefined;
+      const setUp = listsChange(homeChanges, SECRET_APPROVER_FROM_CONTROLLER);
       const paired = this.record.grant.deviceId;
       let answer: unknown;
       if ((signedRemovals || pairedCopy) && channel === "inf:secrets:action") {
@@ -1042,7 +1052,7 @@ export class ViewBackend {
         answer = await this.link.invoke(sent.channel, sent.args);
       }
       if (
-        (signedRemovals || pairedCopy) &&
+        (signedRemovals || pairedCopy || setUp) &&
         (channel === "inf:secrets:action" ||
           channel === "inf:secrets:view" ||
           channel === "inf:secrets:entry")
@@ -1050,8 +1060,12 @@ export class ViewBackend {
         const view = answer as SecretsView;
         const here = pairedCopy && (await this.approver.canCopy(view, paired));
         const copied = pairedCopy?.copied;
+        // A home that cannot confirm the person lets this computer confirm setting up an approver there.
+        const setUpHere =
+          setUp && !!view.allows && view.allows !== "here" && (await this.approver.canSetUp());
         answer = {
           ...view,
+          ...(setUpHere ? { setUpHere: true } : {}),
           ...(signedRemovals
             ? { signedRemovalsHere: await this.approver.canSignRemoval(view, paired) }
             : {}),

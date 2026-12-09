@@ -4581,6 +4581,10 @@
     <string name="secretsBringReplaces">Já está em Segredos, versão %1$s. Marque para substituí-lo.</string>
     <string name="secretsDeny">Agora não</string>
     <string name="secretsDevicesNeedsWindowsHello">%1$s precisa do Windows Hello para poder aprovar. Em %1$s, configure um PIN, uma digital ou o reconhecimento facial em Configurações do Windows, Contas, Opções de entrada.</string>
+    <string name="secretsEnrollConfirmHere">O sistema vai pedir que você confirme.</string>
+    <string name="secretsEnrollConfirmOn">%2$s não consegue confirmar que é você, então confirme isto em %1$s, que pede a própria confirmação.</string>
+    <string name="secretsEnrollConfirmReason">deixar %1$s aprovar usos de Segredos em %2$s</string>
+    <string name="secretsEnrollHomeReason">Permitir que %1$s aprove usos de segredos.</string>
     <string name="secretsHistoryExportTitle">Exportar o histórico de Segredos</string>
     <string name="secretsKeyOpenTitle">Escolha a chave de recuperação separada dele</string>
     <string name="secretsKeySaveMessage">Guarde esta chave separada do arquivo. Quem tiver os dois pode ler os segredos salvos. Não há como redefinir a chave.</string>
@@ -4598,6 +4602,7 @@
     <string name="secretsPcNotSetUp">Este PC não aprova usos de segredos. Para configurar, ative Aprova usos de segredos na linha dele em Ajustes, Dispositivos, e depois confirme em %1$s.</string>
     <string name="secretsPcSaveOnHome">Salve uma decisão em %1$s. Este PC pode permitir um uso de cada vez.</string>
     <string name="secretsWindowAdded">%1$s adicionou %2$s a Segredos.</string>
+    <string name="secretsWindowApprover">%1$s confirmou que %2$s aprova usos de Segredos.</string>
     <string name="secretsWindowCancelled">%1$s cancelou o pedido pendente de %2$s.</string>
     <string name="secretsWindowEnded">%1$s encerrou o acesso a %2$s.</string>
     <string name="secretsWindowForgot">%1$s esqueceu %2$s em Segredos.</string>

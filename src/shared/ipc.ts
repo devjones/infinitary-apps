@@ -263,7 +263,8 @@ export const WORK_INVOKE_CHANNELS = CORE_INVOKE_CHANNELS.filter(isWorkInvokeChan
  * captain's command: Join by its address's link, which stays in the main
  * process (docs/view.md, "Joining by its address"), and a reset's undoing
  * and a reset asked by a computer that controls this one, which each only
- * follow the system's own confirmation (docs/reset.md). The desktop adapter
+ * follow the system's own confirmation (docs/reset.md), and setting up an
+ * approving device confirmed on such a computer (docs/secrets.md). The desktop adapter
  * serves the page none of them (`src/main/ipc/index.ts`), and
  * `infinitary-axi` reaches none (`commandReaches`).
  */
@@ -272,6 +273,7 @@ export const PROGRAM_ONLY_CHANNELS: ReadonlySet<CoreInvokeChannel> = new Set<Cor
   "inf:app:reset-prepare",
   "inf:secrets:paired-copy",
   "inf:home-reset:start",
+  "inf:secrets:enroll-confirm",
 ]);
 
 /**

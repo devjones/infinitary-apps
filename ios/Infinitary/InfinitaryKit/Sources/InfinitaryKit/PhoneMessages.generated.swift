@@ -3932,6 +3932,10 @@ public enum PhoneMessages {
     public static func `secretsBringReplaces`(`version`: String) -> String { PhoneWords.format("secretsBringReplaces", [`version`]) }
     public static func `secretsDeny`() -> String { PhoneWords.format("secretsDeny", []) }
     public static func `secretsDevicesNeedsWindowsHello`(`name`: String) -> String { PhoneWords.format("secretsDevicesNeedsWindowsHello", [`name`]) }
+    public static func `secretsEnrollConfirmHere`() -> String { PhoneWords.format("secretsEnrollConfirmHere", []) }
+    public static func `secretsEnrollConfirmOn`(`computer`: String, `home`: String) -> String { PhoneWords.format("secretsEnrollConfirmOn", [`computer`, `home`]) }
+    public static func `secretsEnrollConfirmReason`(`device`: String, `home`: String) -> String { PhoneWords.format("secretsEnrollConfirmReason", [`device`, `home`]) }
+    public static func `secretsEnrollHomeReason`(`device`: String) -> String { PhoneWords.format("secretsEnrollHomeReason", [`device`]) }
     public static func `secretsHistoryExportTitle`() -> String { PhoneWords.format("secretsHistoryExportTitle", []) }
     public static func `secretsKeyOpenTitle`() -> String { PhoneWords.format("secretsKeyOpenTitle", []) }
     public static func `secretsKeySaveMessage`() -> String { PhoneWords.format("secretsKeySaveMessage", []) }
@@ -3949,6 +3953,7 @@ public enum PhoneMessages {
     public static func `secretsPcNotSetUp`(`home`: String) -> String { PhoneWords.format("secretsPcNotSetUp", [`home`]) }
     public static func `secretsPcSaveOnHome`(`home`: String) -> String { PhoneWords.format("secretsPcSaveOnHome", [`home`]) }
     public static func `secretsWindowAdded`(`computer`: String, `secret`: String) -> String { PhoneWords.format("secretsWindowAdded", [`computer`, `secret`]) }
+    public static func `secretsWindowApprover`(`computer`: String, `device`: String) -> String { PhoneWords.format("secretsWindowApprover", [`computer`, `device`]) }
     public static func `secretsWindowCancelled`(`computer`: String, `secret`: String) -> String { PhoneWords.format("secretsWindowCancelled", [`computer`, `secret`]) }
     public static func `secretsWindowEnded`(`computer`: String, `secret`: String) -> String { PhoneWords.format("secretsWindowEnded", [`computer`, `secret`]) }
     public static func `secretsWindowForgot`(`computer`: String, `secret`: String) -> String { PhoneWords.format("secretsWindowForgot", [`computer`, `secret`]) }
@@ -10587,6 +10592,10 @@ extension PhoneWords {
         "secretsBringReplaces": ["version"],
         "secretsDeny": [],
         "secretsDevicesNeedsWindowsHello": ["name"],
+        "secretsEnrollConfirmHere": [],
+        "secretsEnrollConfirmOn": ["computer", "home"],
+        "secretsEnrollConfirmReason": ["device", "home"],
+        "secretsEnrollHomeReason": ["device"],
         "secretsHistoryExportTitle": [],
         "secretsKeyOpenTitle": [],
         "secretsKeySaveMessage": [],
@@ -10604,6 +10613,7 @@ extension PhoneWords {
         "secretsPcNotSetUp": ["home"],
         "secretsPcSaveOnHome": ["home"],
         "secretsWindowAdded": ["computer", "secret"],
+        "secretsWindowApprover": ["computer", "device"],
         "secretsWindowCancelled": ["computer", "secret"],
         "secretsWindowEnded": ["computer", "secret"],
         "secretsWindowForgot": ["computer", "secret"],

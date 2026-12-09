@@ -1,14 +1,17 @@
 import { createPrivateKey, randomUUID, sign } from "node:crypto";
+import * as m from "@shared/i18n/messages.generated";
 import type { CoreInvokeChannel } from "@shared/ipc";
 import type { SecretBringAnswer, SecretBringInput } from "@shared/secretBring";
 import {
   pairedCopyAnswerSchema,
   SECRET_COPY_WORDS,
+  SECRET_DEVICE_WORDS,
   SECRET_MAC_WORDS,
   SECRET_PC_WORDS,
   type SecretAction,
   type SecretApprovals,
   type SecretDecision,
+  type SecretEnrollConfirm,
   type SecretsView,
   secretUseAnswerOf,
 } from "@shared/secrets";
@@ -91,6 +94,13 @@ export type MacApproverOptions = {
   invoke: (channel: CoreInvokeChannel, args: unknown[]) => Promise<unknown>;
   /** Whether this Mac approves, or which waiting brings hand kept keys, changed, so the window's cards are shown again. */
   changed?: () => void;
+  /**
+   * This computer's own system confirmation - Touch ID or a Mac's password,
+   * Windows Hello or a Windows password, polkit - that confirms setting up
+   * an approving device on a home that cannot confirm the person
+   * (docs/secrets.md, "Setting up from a computer that controls it").
+   */
+  authentication?: () => FreshAuthentication | undefined;
 };
 
 type ShownCard = { id?: unknown; body?: unknown; actions?: unknown };
@@ -98,6 +108,8 @@ type ShownAction = { id?: unknown; default?: unknown; variant?: unknown };
 
 const USE_CARD = "card-secrets-use-";
 const ENROLL_CARD = "card-secrets-enroll-";
+/** The Confirm this window adds to a setup card the home hands to it; never an action of the home's own. */
+const CONFIRM_HERE = "secret-enroll-confirm-here";
 
 /**
  * A Mac or Windows PC that approves Secrets uses for the first mate's
@@ -105,7 +117,8 @@ const ENROLL_CARD = "card-secrets-enroll-";
  * P-256 key is made and kept here, in this Mac's own custody; a Windows PC's
  * RSA-2048 key is held by Windows Hello. The home learns only its public
  * half, once the captain compares the code on both screens and confirms it
- * on the home. Each Allow on a use card in this window asks for this Mac's
+ * on the home, or, while the home cannot confirm the person, in this window
+ * with this computer's own confirmation (`confirmSetUp`). Each Allow on a use card in this window asks for this Mac's
  * Touch ID or password, or for Windows Hello on a PC, then signs that one
  * use's challenge. A Deny needs no key; a saved decision is the home's to make.
  */
@@ -133,6 +146,8 @@ export class MacApprover {
    * allow there, as its last read answered; undefined while it can.
    */
   private approvers: readonly string[] | undefined;
+  /** The home's setup cards this computer confirms, with their passes, as its last read answered. */
+  private confirmCards = new Map<string, { pass: string; label: string }>();
 
   constructor(private readonly options: MacApproverOptions) {}
 
@@ -236,6 +251,7 @@ export class MacApprover {
   }
 
   private bringing(approvals: SecretApprovals): void {
+    this.confirming(approvals);
     const cards = new Set((approvals.brings ?? []).map((bring) => bring.card));
     const approvers = approvals.approvers;
     if (
@@ -246,6 +262,19 @@ export class MacApprover {
       return;
     this.keyCards = cards;
     this.approvers = approvers;
+    this.options.changed?.();
+  }
+
+  private confirming(approvals: SecretApprovals): void {
+    const next = new Map(
+      (approvals.confirmHere ?? []).map(({ card, pass, label }) => [card, { pass, label }]),
+    );
+    if (
+      next.size === this.confirmCards.size &&
+      [...next].every(([card, { pass }]) => this.confirmCards.get(card)?.pass === pass)
+    )
+      return;
+    this.confirmCards = next;
     this.options.changed?.();
   }
 
@@ -272,11 +301,35 @@ export class MacApprover {
       if (!card || typeof card !== "object") return card;
       const shown = card as ShownCard;
       if (typeof shown.id !== "string" || typeof shown.body !== "string") return card;
-      if (held && shown.id === `${ENROLL_CARD}${held.device}`)
+      if (shown.id.startsWith(ENROLL_CARD)) {
+        const own = held && shown.id === `${ENROLL_CARD}${held.device}`;
+        const confirm = this.confirmCards.has(shown.id) && Array.isArray(shown.actions);
+        if (!own && !confirm) return card;
         return {
           ...shown,
-          body: `${shown.body}<p>${this.words().code(approvalCode(held.publicKey))}</p>`,
+          ...(own
+            ? { body: `${shown.body}<p>${this.words().code(approvalCode(held.publicKey))}</p>` }
+            : {}),
+          // While the home cannot confirm the person, this computer confirms its setup.
+          ...(confirm
+            ? {
+                actions: [
+                  {
+                    id: CONFIRM_HERE,
+                    label: SECRET_DEVICE_WORDS.confirm,
+                    default: true,
+                    variant: "primary",
+                  },
+                  ...(shown.actions as ShownAction[]).map((action) => ({
+                    ...action,
+                    default: false,
+                    variant: "ghost",
+                  })),
+                ],
+              }
+            : {}),
         };
+      }
       // A key bring's Bring signs here as Only this time does, so while this Mac does not approve its card says where to.
       if (this.keyCards.has(shown.id))
         return this.approves
@@ -356,6 +409,7 @@ export class MacApprover {
    * undefined for every other press, which goes to the home as it is.
    */
   async act(card: string, action: string): Promise<{ refusal?: string } | undefined> {
+    if (action === CONFIRM_HERE) return this.confirmSetUp(card);
     if (!card.startsWith(USE_CARD)) return undefined;
     const answer = secretUseAnswerOf(action);
     if (!answer || answer === "deny") return undefined;
@@ -401,6 +455,39 @@ export class MacApprover {
     return decision.state === "waiting" || decision.state === "unavailable"
       ? { refusal: SECRET_MAC_WORDS.refused(home) }
       : {};
+  }
+
+  /**
+   * The Confirm on a setup card the home handed to this computer: this
+   * computer's own system confirmation, in this process, then the card's
+   * one-time pass to the home, which checks that this computer's window
+   * asked and that it still cannot confirm the person itself.
+   */
+  private async confirmSetUp(card: string): Promise<{ refusal?: string }> {
+    const offered = this.confirmCards.get(card);
+    const authentication = this.options.authentication?.();
+    if (!offered || !authentication) return { refusal: SECRET_DEVICE_WORDS.unchanged };
+    let confirmed = false;
+    try {
+      confirmed =
+        (await authentication.available()) &&
+        (await authentication.confirm(
+          m.secretsEnrollConfirmReason({ device: offered.label, home: this.options.home() }),
+        )) === true;
+    } catch {
+      // A failed or cancelled confirmation sends nothing.
+    }
+    if (!confirmed) return { refusal: SECRET_DEVICE_WORDS.unchanged };
+    const answer = (await this.options.invoke("inf:secrets:enroll-confirm", [
+      { pass: offered.pass },
+    ])) as SecretEnrollConfirm;
+    return answer.saved ? {} : { refusal: SECRET_DEVICE_WORDS.unchanged };
+  }
+
+  /** Whether this computer can confirm a setup the home hands to it (`setUpHere`). */
+  async canSetUp(): Promise<boolean> {
+    const authentication = this.options.authentication?.();
+    return !!authentication && (await authentication.available().catch(() => false));
   }
 
   /**

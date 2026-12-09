@@ -49,7 +49,11 @@ export const ACTION_EXCEPTIONS: Partial<Record<CoreInvokeChannel, ActionExceptio
   ],
   "inf:secrets:enroll": [
     "credential",
-    "A phone offers its approval key; nothing changes until the captain confirms on the home",
+    "A phone offers its approval key; nothing changes until the captain confirms on the home, or on a computer that controls it while the home cannot confirm",
+  ],
+  "inf:secrets:enroll-confirm": [
+    "credential",
+    "Sets up an approving device once a computer that controls the first mate confirmed the person with its own system confirmation, while the home cannot; asked only by that computer's program, never a page, a phone or a command",
   ],
   "inf:secrets:decide": [
     "consent",

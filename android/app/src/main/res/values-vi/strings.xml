@@ -4255,6 +4255,10 @@
     <string name="secretsBringReplaces">Đã có trong Bí mật, phiên bản %1$s. Đánh dấu để thay thế.</string>
     <string name="secretsDeny">Để sau</string>
     <string name="secretsDevicesNeedsWindowsHello">%1$s cần Windows Hello thì mới duyệt được. Trên %1$s, hãy thiết lập mã PIN, vân tay hoặc khuôn mặt trong Cài đặt Windows, Tài khoản, Tùy chọn đăng nhập.</string>
+    <string name="secretsEnrollConfirmHere">Hệ thống sẽ yêu cầu bạn xác nhận.</string>
+    <string name="secretsEnrollConfirmOn">%2$s không thể xác nhận đó là bạn, nên hãy xác nhận việc này trên %1$s, máy sẽ tự yêu cầu xác nhận.</string>
+    <string name="secretsEnrollConfirmReason">cho %1$s duyệt các lần dùng Bí mật trên %2$s</string>
+    <string name="secretsEnrollHomeReason">Cho phép %1$s duyệt việc dùng bí mật.</string>
     <string name="secretsHistoryExportTitle">Xuất lịch sử Bí mật</string>
     <string name="secretsKeyOpenTitle">Chọn khóa khôi phục riêng của tệp lưu trữ</string>
     <string name="secretsKeySaveMessage">Giữ khóa này tách biệt với tệp lưu trữ. Bất kỳ ai có cả hai đều có thể đọc các bí mật đã lưu. Khóa này không thể đặt lại.</string>
@@ -4272,6 +4276,7 @@
     <string name="secretsPcNotSetUp">Máy tính này không duyệt việc dùng bí mật. Để thiết lập, hãy bật Duyệt việc dùng bí mật ở hàng của nó trong Cài đặt, Thiết bị, rồi xác nhận trên %1$s.</string>
     <string name="secretsPcSaveOnHome">Hãy lưu quyết định trên %1$s. Máy tính này chỉ cho phép từng lần dùng một.</string>
     <string name="secretsWindowAdded">%1$s đã thêm %2$s vào Bí mật.</string>
+    <string name="secretsWindowApprover">%1$s đã xác nhận %2$s được duyệt các lần dùng Bí mật.</string>
     <string name="secretsWindowCancelled">%1$s đã hủy yêu cầu đang chờ cho %2$s.</string>
     <string name="secretsWindowEnded">%1$s đã kết thúc quyền truy cập vào %2$s.</string>
     <string name="secretsWindowForgot">%1$s đã xóa %2$s khỏi Bí mật.</string>

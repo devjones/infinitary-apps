@@ -3764,6 +3764,10 @@
 "secretsBringReplaces" = "已在机密中，版本 %1$@。勾选即可替换。";
 "secretsDeny" = "暂不";
 "secretsDevicesNeedsWindowsHello" = "%1$@ 需要先设置 Windows Hello 才能批准。请在 %1$@ 的 Windows 设置、帐户、登录选项中设置 PIN、指纹或人脸。";
+"secretsEnrollConfirmHere" = "系统会请你确认。";
+"secretsEnrollConfirmOn" = "%2$@ 无法确认是你本人，请在 %1$@ 上确认，它会请你在那台电脑上确认。";
+"secretsEnrollConfirmReason" = "允许 %1$@ 批准 %2$@ 上机密的使用";
+"secretsEnrollHomeReason" = "允许 %1$@ 批准机密使用。";
 "secretsHistoryExportTitle" = "导出机密历史记录";
 "secretsKeyOpenTitle" = "选择它单独的恢复密钥";
 "secretsKeySaveMessage" = "请将此密钥与存档分开保管。同时拥有两者的人都能读取已保存的机密。密钥无法重置。";
@@ -3781,6 +3785,7 @@
 "secretsPcNotSetUp" = "这台电脑不批准机密使用。要设置，请在设置、设备中这台电脑的那一行打开“批准机密使用”，然后在 %1$@ 上确认。";
 "secretsPcSaveOnHome" = "请在 %1$@ 上保存决定。这台电脑一次只能允许一次使用。";
 "secretsWindowAdded" = "%1$@ 在机密中添加了 %2$@。";
+"secretsWindowApprover" = "%1$@ 确认了 %2$@ 可以批准机密的使用。";
 "secretsWindowCancelled" = "%1$@ 取消了对 %2$@ 的待处理请求。";
 "secretsWindowEnded" = "%1$@ 结束了对 %2$@ 的访问。";
 "secretsWindowForgot" = "%1$@ 在机密中忘记了 %2$@。";

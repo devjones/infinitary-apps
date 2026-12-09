@@ -4744,6 +4744,10 @@
     <string name="secretsBringReplaces">Уже есть в Секретах, версия %1$s. Отметьте, чтобы заменить.</string>
     <string name="secretsDeny">Не сейчас</string>
     <string name="secretsDevicesNeedsWindowsHello">%1$s сможет одобрять только после настройки Windows Hello. На %1$s настройте PIN-код, отпечаток пальца или распознавание лица в разделе Параметры Windows → Учётные записи → Варианты входа.</string>
+    <string name="secretsEnrollConfirmHere">Система попросит подтвердить.</string>
+    <string name="secretsEnrollConfirmOn">%2$s не может подтвердить, что это вы, поэтому подтвердите это на %1$s: он запросит собственное подтверждение.</string>
+    <string name="secretsEnrollConfirmReason">разрешить %1$s одобрять использование Секретов на компьютере %2$s</string>
+    <string name="secretsEnrollHomeReason">Разрешить %1$s одобрять использование Секретов.</string>
     <string name="secretsHistoryExportTitle">Экспортировать историю Секретов</string>
     <string name="secretsKeyOpenTitle">Выберите отдельный ключ восстановления</string>
     <string name="secretsKeySaveMessage">Храните этот ключ отдельно от архива. Любой, у кого есть и то и другое, может прочитать сохранённые секреты. Сбросить ключ нельзя.</string>
@@ -4761,6 +4765,7 @@
     <string name="secretsPcNotSetUp">Этот ПК не одобряет использование секретов. Чтобы настроить это, включите «Одобряет использование секретов» в его строке в разделе Настройки → Устройства, а затем подтвердите на %1$s.</string>
     <string name="secretsPcSaveOnHome">Сохраните решение на %1$s. Этот ПК может разрешать только по одному использованию за раз.</string>
     <string name="secretsWindowAdded">Компьютер %1$s добавил %2$s в Секреты.</string>
+    <string name="secretsWindowApprover">Компьютер %1$s подтвердил, что %2$s одобряет использование Секретов.</string>
     <string name="secretsWindowCancelled">Компьютер %1$s отменил ожидающий запрос для %2$s.</string>
     <string name="secretsWindowEnded">Компьютер %1$s закрыл доступ к %2$s.</string>
     <string name="secretsWindowForgot">Компьютер %1$s удалил %2$s из Секретов.</string>

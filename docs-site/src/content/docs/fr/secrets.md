@@ -3,7 +3,7 @@ source:
   start:
     "db66a3082a8aaf6b"
   "#where-your-secrets-live":
-    "5130f5fde9ccc432"
+    "16852abef944707e"
   "#keep-a-secret":
     "b7dcb4bb45ef7e5d"
   "#when-a-crewmate-needs-one-you-have-not-kept":
@@ -23,7 +23,7 @@ source:
   "#use-history-and-backups":
     "b44ee82ee559b556"
   "#when-your-computer-cannot-confirm-you":
-    "74f5e2a158b80ce3"
+    "e25a1622fc331f16"
   "#when-secrets-cannot-open":
     "8afb7d7f8c1f1271"
   "#signed-in-sites":
@@ -56,6 +56,7 @@ Sur un ordinateur qui contrôle votre second depuis ailleurs, **Réglages**, pui
 Vous pouvez y ajouter, remplacer et oublier un secret, mettre fin à un accès, examiner ou annuler une demande en attente, et exporter ou supprimer l’**Historique d’utilisation**.
 **Déverrouiller ou revérifier**, **Sauvegarde et restauration**, **Tout recommencer** et configurer les appareils qui approuvent restent sur l’ordinateur où vit votre second.
 Si le stockage des secrets de votre second est GNOME Keyring sous Linux, vous pouvez aussi le déverrouiller ou le configurer depuis là ([Quand Secrets ne s'ouvre pas](#when-secrets-cannot-open)).
+Tant que cet ordinateur ne peut pas confirmer que c’est vous, vous configurez plutôt un appareil qui approuve depuis un ordinateur qui le contrôle ([Quand votre ordinateur ne peut pas confirmer que c’est vous](#when-your-computer-cannot-confirm-you)).
 **Copier la valeur** fonctionne aussi dans une fenêtre Mac liée et configurée pour approuver, après confirmation avec Touch ID sur ce Mac.
 Dans une fenêtre liée d’un Mac ou d’un PC Windows déjà configuré pour approuver, vous pouvez retirer une décision enregistrée ou arrêter les approbations d’un appareil avec Touch ID, le mot de passe ou Windows Hello de cet ordinateur.
 Les changements de secrets, d’accès ou d’historique apparaissent dans **Activité**, avec le nom de l’ordinateur.
@@ -212,11 +213,19 @@ Conservez-les à l’écart l’une de l’autre : quiconque a les deux peut li
 Certains ordinateurs n’ont aucun moyen de confirmer que c’est vous, comme un ordinateur Linux qui exécute l’AppImage.
 Là, Secrets garde toujours les connexions d’**Intégrations**, mais aucune nouvelle utilisation par votre équipage ne peut être autorisée.
 Un avis en haut de la section Secrets le dit, et comment changer cela, par exemple en installant le paquet .deb, .rpm ou Arch.
-**Ajouter un secret** et **Importer d’un autre outil** sont désactivés, tout comme **Approuve l’utilisation des secrets** dans Réglages → **Appareils**, **Retirer** dans **Décisions enregistrées** et **Arrêter les approbations**.
+**Ajouter un secret** et **Importer d’un autre outil** sont désactivés, tout comme **Approuve l’utilisation des secrets** dans Réglages → **Appareils** sur cet ordinateur, **Retirer** dans **Décisions enregistrées** et **Arrêter les approbations**.
 Une utilisation que vous avez enregistrée avec **Toujours autoriser** s’exécute toujours.
 Si un téléphone, un Mac ou un PC Windows approuve déjà l’utilisation des secrets, la section le nomme, tout comme chaque utilisation en attente : autorisez chaque utilisation une fois depuis celui-ci, et **Ajouter un secret** et **Importer d’un autre outil** restent activés.
 Si une fenêtre liée d’un Mac ou d’un PC Windows peut déjà approuver, Retirer et Arrêter les approbations sont de nouveau disponibles dans les réglages Secrets du second.
 Répondez à la question, puis ouvrez Secrets sur l’ordinateur nommé et confirmez avec son Touch ID, son mot de passe ou Windows Hello.
+
+Pour configurer un appareil qui approuve, utilisez un Mac, un PC Windows ou un ordinateur Linux qui contrôle votre second :
+
+1. Dans Réglages → **Appareils** sur cet ordinateur, activez **Approuve l’utilisation des secrets** sur la ligne du téléphone, du Mac ou du PC Windows qui doit approuver.
+2. Quand la carte apparaît, vérifiez que son code correspond à celui qu’affiche cet appareil.
+3. Choisissez **Confirmer et autoriser** sur la carte, sur l’ordinateur que vous utilisez, qui demande son propre Touch ID, Windows Hello ou mot de passe.
+
+**Activité** nomme ensuite l’ordinateur qui l’a confirmé.
 
 ## Quand Secrets ne peut pas s’ouvrir {#when-secrets-cannot-open}
 

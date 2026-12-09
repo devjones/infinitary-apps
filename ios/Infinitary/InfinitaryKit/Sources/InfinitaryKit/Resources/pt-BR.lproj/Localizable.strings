@@ -3764,6 +3764,10 @@
 "secretsBringReplaces" = "Já está em Segredos, versão %1$@. Marque para substituí-lo.";
 "secretsDeny" = "Agora não";
 "secretsDevicesNeedsWindowsHello" = "%1$@ precisa do Windows Hello para poder aprovar. Em %1$@, configure um PIN, uma digital ou o reconhecimento facial em Configurações do Windows, Contas, Opções de entrada.";
+"secretsEnrollConfirmHere" = "O sistema vai pedir que você confirme.";
+"secretsEnrollConfirmOn" = "%2$@ não consegue confirmar que é você, então confirme isto em %1$@, que pede a própria confirmação.";
+"secretsEnrollConfirmReason" = "deixar %1$@ aprovar usos de Segredos em %2$@";
+"secretsEnrollHomeReason" = "Permitir que %1$@ aprove usos de segredos.";
 "secretsHistoryExportTitle" = "Exportar o histórico de Segredos";
 "secretsKeyOpenTitle" = "Escolha a chave de recuperação separada dele";
 "secretsKeySaveMessage" = "Guarde esta chave separada do arquivo. Quem tiver os dois pode ler os segredos salvos. Não há como redefinir a chave.";
@@ -3781,6 +3785,7 @@
 "secretsPcNotSetUp" = "Este PC não aprova usos de segredos. Para configurar, ative Aprova usos de segredos na linha dele em Ajustes, Dispositivos, e depois confirme em %1$@.";
 "secretsPcSaveOnHome" = "Salve uma decisão em %1$@. Este PC pode permitir um uso de cada vez.";
 "secretsWindowAdded" = "%1$@ adicionou %2$@ a Segredos.";
+"secretsWindowApprover" = "%1$@ confirmou que %2$@ aprova usos de Segredos.";
 "secretsWindowCancelled" = "%1$@ cancelou o pedido pendente de %2$@.";
 "secretsWindowEnded" = "%1$@ encerrou o acesso a %2$@.";
 "secretsWindowForgot" = "%1$@ esqueceu %2$@ em Segredos.";

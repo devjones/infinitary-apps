@@ -4418,6 +4418,10 @@
     <string name="secretsBringReplaces">Schon in Geheimnisse, Version %1$s. Anhaken, um es zu ersetzen.</string>
     <string name="secretsDeny">Nicht jetzt</string>
     <string name="secretsDevicesNeedsWindowsHello">%1$s braucht Windows Hello, bevor er freigeben kann. Richte auf %1$s eine PIN, einen Fingerabdruck oder die Gesichtserkennung ein: Windows-Einstellungen, Konten, Anmeldeoptionen.</string>
+    <string name="secretsEnrollConfirmHere">Das System bittet dich um eine Bestätigung.</string>
+    <string name="secretsEnrollConfirmOn">%2$s kann nicht bestätigen, dass du es bist. Bestätige das darum auf %1$s, das nach seiner eigenen Bestätigung fragt.</string>
+    <string name="secretsEnrollConfirmReason">%1$s Nutzungen von Geheimnisse auf %2$s freigeben lassen</string>
+    <string name="secretsEnrollHomeReason">%1$s Geheimnisse freigeben lassen.</string>
     <string name="secretsHistoryExportTitle">Verlauf der Geheimnisse exportieren</string>
     <string name="secretsKeyOpenTitle">Den zugehörigen Wiederherstellungsschlüssel wählen</string>
     <string name="secretsKeySaveMessage">Bewahre diesen Schlüssel getrennt vom Archiv auf. Wer beides hat, kann die gespeicherten Geheimnisse lesen. Der Schlüssel lässt sich nicht zurücksetzen.</string>
@@ -4435,6 +4439,7 @@
     <string name="secretsPcNotSetUp">Dieser PC gibt keine Geheimnisse frei. Schalte dazu in seiner Zeile unter Einstellungen, Geräte die Option Gibt Geheimnisse frei ein und bestätige es dann auf %1$s.</string>
     <string name="secretsPcSaveOnHome">Speichere eine Entscheidung auf %1$s. Dieser PC kann jeweils eine Verwendung erlauben.</string>
     <string name="secretsWindowAdded">%1$s hat %2$s zu Geheimnisse hinzugefügt.</string>
+    <string name="secretsWindowApprover">%1$s hat bestätigt, dass %2$s Nutzungen von Geheimnisse freigibt.</string>
     <string name="secretsWindowCancelled">%1$s hat die wartende Anfrage für %2$s abgebrochen.</string>
     <string name="secretsWindowEnded">%1$s hat den Zugriff auf %2$s beendet.</string>
     <string name="secretsWindowForgot">%1$s hat %2$s in Geheimnisse vergessen.</string>

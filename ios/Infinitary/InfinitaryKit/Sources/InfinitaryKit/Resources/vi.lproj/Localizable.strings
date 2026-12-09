@@ -3764,6 +3764,10 @@
 "secretsBringReplaces" = "Đã có trong Bí mật, phiên bản %1$@. Đánh dấu để thay thế.";
 "secretsDeny" = "Để sau";
 "secretsDevicesNeedsWindowsHello" = "%1$@ cần Windows Hello thì mới duyệt được. Trên %1$@, hãy thiết lập mã PIN, vân tay hoặc khuôn mặt trong Cài đặt Windows, Tài khoản, Tùy chọn đăng nhập.";
+"secretsEnrollConfirmHere" = "Hệ thống sẽ yêu cầu bạn xác nhận.";
+"secretsEnrollConfirmOn" = "%2$@ không thể xác nhận đó là bạn, nên hãy xác nhận việc này trên %1$@, máy sẽ tự yêu cầu xác nhận.";
+"secretsEnrollConfirmReason" = "cho %1$@ duyệt các lần dùng Bí mật trên %2$@";
+"secretsEnrollHomeReason" = "Cho phép %1$@ duyệt việc dùng bí mật.";
 "secretsHistoryExportTitle" = "Xuất lịch sử Bí mật";
 "secretsKeyOpenTitle" = "Chọn khóa khôi phục riêng của tệp lưu trữ";
 "secretsKeySaveMessage" = "Giữ khóa này tách biệt với tệp lưu trữ. Bất kỳ ai có cả hai đều có thể đọc các bí mật đã lưu. Khóa này không thể đặt lại.";
@@ -3781,6 +3785,7 @@
 "secretsPcNotSetUp" = "Máy tính này không duyệt việc dùng bí mật. Để thiết lập, hãy bật Duyệt việc dùng bí mật ở hàng của nó trong Cài đặt, Thiết bị, rồi xác nhận trên %1$@.";
 "secretsPcSaveOnHome" = "Hãy lưu quyết định trên %1$@. Máy tính này chỉ cho phép từng lần dùng một.";
 "secretsWindowAdded" = "%1$@ đã thêm %2$@ vào Bí mật.";
+"secretsWindowApprover" = "%1$@ đã xác nhận %2$@ được duyệt các lần dùng Bí mật.";
 "secretsWindowCancelled" = "%1$@ đã hủy yêu cầu đang chờ cho %2$@.";
 "secretsWindowEnded" = "%1$@ đã kết thúc quyền truy cập vào %2$@.";
 "secretsWindowForgot" = "%1$@ đã xóa %2$@ khỏi Bí mật.";

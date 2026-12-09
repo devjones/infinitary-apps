@@ -3764,6 +3764,10 @@
 "secretsBringReplaces" = "Schon in Geheimnisse, Version %1$@. Anhaken, um es zu ersetzen.";
 "secretsDeny" = "Nicht jetzt";
 "secretsDevicesNeedsWindowsHello" = "%1$@ braucht Windows Hello, bevor er freigeben kann. Richte auf %1$@ eine PIN, einen Fingerabdruck oder die Gesichtserkennung ein: Windows-Einstellungen, Konten, Anmeldeoptionen.";
+"secretsEnrollConfirmHere" = "Das System bittet dich um eine Bestätigung.";
+"secretsEnrollConfirmOn" = "%2$@ kann nicht bestätigen, dass du es bist. Bestätige das darum auf %1$@, das nach seiner eigenen Bestätigung fragt.";
+"secretsEnrollConfirmReason" = "%1$@ Nutzungen von Geheimnisse auf %2$@ freigeben lassen";
+"secretsEnrollHomeReason" = "%1$@ Geheimnisse freigeben lassen.";
 "secretsHistoryExportTitle" = "Verlauf der Geheimnisse exportieren";
 "secretsKeyOpenTitle" = "Den zugehörigen Wiederherstellungsschlüssel wählen";
 "secretsKeySaveMessage" = "Bewahre diesen Schlüssel getrennt vom Archiv auf. Wer beides hat, kann die gespeicherten Geheimnisse lesen. Der Schlüssel lässt sich nicht zurücksetzen.";
@@ -3781,6 +3785,7 @@
 "secretsPcNotSetUp" = "Dieser PC gibt keine Geheimnisse frei. Schalte dazu in seiner Zeile unter Einstellungen, Geräte die Option Gibt Geheimnisse frei ein und bestätige es dann auf %1$@.";
 "secretsPcSaveOnHome" = "Speichere eine Entscheidung auf %1$@. Dieser PC kann jeweils eine Verwendung erlauben.";
 "secretsWindowAdded" = "%1$@ hat %2$@ zu Geheimnisse hinzugefügt.";
+"secretsWindowApprover" = "%1$@ hat bestätigt, dass %2$@ Nutzungen von Geheimnisse freigibt.";
 "secretsWindowCancelled" = "%1$@ hat die wartende Anfrage für %2$@ abgebrochen.";
 "secretsWindowEnded" = "%1$@ hat den Zugriff auf %2$@ beendet.";
 "secretsWindowForgot" = "%1$@ hat %2$@ in Geheimnisse vergessen.";

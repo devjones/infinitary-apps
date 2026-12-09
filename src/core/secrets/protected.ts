@@ -1193,6 +1193,26 @@ export class ProtectedSecrets implements SecretsBackend {
     };
   }
 
+  /**
+   * Saves one approving device whose setting up a computer that controls this
+   * one confirmed with its own system confirmation (`controller`), only while
+   * this computer cannot confirm the person itself: every rule and every other
+   * device stays as it is (`ProtectedAuthority.enrollment`).
+   */
+  async saveEnrollmentConfirmedOn(
+    next: Pick<Authority, "rules" | "devices">,
+    controller: string,
+  ): Promise<"stored" | "refused" | "invalid" | "locked" | "unavailable"> {
+    if (await this.canConfirm()) return "refused";
+    const proposal = this.ready?.authority.enrollment(next, controller);
+    if (!proposal) return "refused";
+    const revision = proposal.authority.revision;
+    return this.writeAuthority(
+      proposal.authority,
+      ({ authority }) => authority.authority.revision + 1 === revision,
+    );
+  }
+
   async saveAuthority(authority: Authority, proof: unknown) {
     return this.writeAuthority(authority, ({ local }) =>
       local.consume(proof, "authority", sha256(canonical(authority))),

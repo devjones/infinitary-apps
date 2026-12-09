@@ -4255,6 +4255,10 @@
     <string name="secretsBringReplaces">すでにシークレットにあります（バージョン %1$s）。置き換えるにはチェックを入れてください。</string>
     <string name="secretsDeny">今はしない</string>
     <string name="secretsDevicesNeedsWindowsHello">%1$sで承認するには Windows Hello が必要です。%1$sの Windows の設定、アカウント、サインイン オプションで、PIN、指紋、または顔認証を設定してください。</string>
+    <string name="secretsEnrollConfirmHere">システムが確認を求めます。</string>
+    <string name="secretsEnrollConfirmOn">%2$s ではご本人の確認ができません。%1$s で確認してください。%1$s が自身の確認を求めます。</string>
+    <string name="secretsEnrollConfirmReason">%2$s のシークレットの使用を %1$s で承認できるようにする</string>
+    <string name="secretsEnrollHomeReason">%1$s がシークレットの使用を承認できるようにします。</string>
     <string name="secretsHistoryExportTitle">シークレットの履歴を書き出す</string>
     <string name="secretsKeyOpenTitle">対応する別の復元キーを選択</string>
     <string name="secretsKeySaveMessage">このキーはアーカイブとは別に保管してください。両方を持つ人は誰でも保存されたシークレットを読めます。キーのリセットはできません。</string>
@@ -4272,6 +4276,7 @@
     <string name="secretsPcNotSetUp">この PC はシークレットの使用を承認しません。設定するには、設定、デバイスでこの PC の行にある「シークレットの使用を承認」をオンにし、%1$sで確認してください。</string>
     <string name="secretsPcSaveOnHome">%1$sで決定を保存してください。この PC では一度に1回の使用だけを許可できます。</string>
     <string name="secretsWindowAdded">%1$s がシークレットに %2$s を追加しました。</string>
+    <string name="secretsWindowApprover">%1$s が、%2$s でシークレットの使用を承認できるよう確認しました。</string>
     <string name="secretsWindowCancelled">%1$s が %2$s の保留中のリクエストを取り消しました。</string>
     <string name="secretsWindowEnded">%1$s が %2$s へのアクセスを終了しました。</string>
     <string name="secretsWindowForgot">%1$s がシークレットの %2$s を削除しました。</string>

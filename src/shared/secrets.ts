@@ -247,6 +247,13 @@ export const secretsViewSchema = z.strictObject({
   /** The question waiting on its row in Settings; absent from an older home. */
   question: secretQuestionSchema.nullable().optional(),
   signedRemovalsHere: z.boolean().optional(),
+  /**
+   * Filled by a window's own program, never the home: while the home cannot
+   * confirm the person, this window's computer can confirm the setting up of
+   * an approving device there with its own system confirmation
+   * (`secret-approver-from-controller.md`).
+   */
+  setUpHere: z.boolean().optional(),
   pairedCopyHere: z.boolean().optional(),
   removalMac: z.string().optional(),
   entries: z.array(secretMetadataSchema),
@@ -425,7 +432,7 @@ export const secretActionSchema = z.discriminatedUnion("kind", [
 export const approvalDeviceIdSchema = z.string().regex(/^[A-Za-z0-9-]{1,64}$/);
 /** What a phone asks: its own enrollment and the uses waiting now. */
 export const secretApprovalsInputSchema = z.strictObject({ device: approvalDeviceIdSchema });
-export const secretApprovalsSchema = z.strictObject({
+const secretApprovalsShape = {
   availability: secretsViewSchema.shape.availability,
   /** The enforcing home a decision names; null until storage opens. */
   home: z.string().nullable(),
@@ -511,7 +518,36 @@ export const secretApprovalsSchema = z.strictObject({
       }),
     )
     .optional(),
-});
+  /**
+   * While the home cannot confirm the person, each waiting enrollment card
+   * this asking computer's window confirms with its own system confirmation,
+   * and the one-time pass its program sends with `inf:secrets:enroll-confirm`
+   * (`secret-approver-from-controller.md`); absent otherwise, and from an
+   * older home.
+   */
+  confirmHere: z
+    .array(
+      z.strictObject({
+        card: z.string(),
+        pass: z.string(),
+        /** The device being set up, as the card names it, for the system confirmation's words. */
+        label: z.string(),
+      }),
+    )
+    .optional(),
+};
+/**
+ * Named, so a declaration that holds the schema, such as `invokeContract`
+ * where two channels answer with it, prints this name instead of its whole
+ * shape: that type's printed length sits at the compiler's limit (TS7056).
+ */
+export interface SecretApprovalsSchema
+  extends z.ZodObject<typeof secretApprovalsShape, z.core.$strict> {}
+export const secretApprovalsSchema: SecretApprovalsSchema = z.strictObject(secretApprovalsShape);
+/** A setup confirmed on the asking computer: its card's one-time pass. */
+export const secretEnrollConfirmInputSchema = z.strictObject({ pass: z.string().min(1).max(128) });
+/** Whether the home saved the approving device. */
+export const secretEnrollConfirmSchema = z.strictObject({ saved: z.boolean() });
 /** An enrollment offer: the captain confirms it on the computer before it counts. */
 export const secretEnrollInputSchema = z
   .strictObject({
@@ -554,6 +590,8 @@ export type SecretAction = z.infer<typeof secretActionSchema>;
 export type SecretRehearsalInput = z.infer<typeof secretRehearsalInputSchema>;
 export type SecretRehearsal = z.infer<typeof secretRehearsalSchema>;
 export type SecretApprovals = z.infer<typeof secretApprovalsSchema>;
+export type SecretEnrollConfirmInput = z.infer<typeof secretEnrollConfirmInputSchema>;
+export type SecretEnrollConfirm = z.infer<typeof secretEnrollConfirmSchema>;
 export type SecretApprovalsInput = z.infer<typeof secretApprovalsInputSchema>;
 export type SecretEnrollInput = z.infer<typeof secretEnrollInputSchema>;
 export type SecretDecisionInput = z.infer<typeof secretDecisionInputSchema>;

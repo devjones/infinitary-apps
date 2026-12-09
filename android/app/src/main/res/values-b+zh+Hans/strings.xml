@@ -4255,6 +4255,10 @@
     <string name="secretsBringReplaces">已在机密中，版本 %1$s。勾选即可替换。</string>
     <string name="secretsDeny">暂不</string>
     <string name="secretsDevicesNeedsWindowsHello">%1$s 需要先设置 Windows Hello 才能批准。请在 %1$s 的 Windows 设置、帐户、登录选项中设置 PIN、指纹或人脸。</string>
+    <string name="secretsEnrollConfirmHere">系统会请你确认。</string>
+    <string name="secretsEnrollConfirmOn">%2$s 无法确认是你本人，请在 %1$s 上确认，它会请你在那台电脑上确认。</string>
+    <string name="secretsEnrollConfirmReason">允许 %1$s 批准 %2$s 上机密的使用</string>
+    <string name="secretsEnrollHomeReason">允许 %1$s 批准机密使用。</string>
     <string name="secretsHistoryExportTitle">导出机密历史记录</string>
     <string name="secretsKeyOpenTitle">选择它单独的恢复密钥</string>
     <string name="secretsKeySaveMessage">请将此密钥与存档分开保管。同时拥有两者的人都能读取已保存的机密。密钥无法重置。</string>
@@ -4272,6 +4276,7 @@
     <string name="secretsPcNotSetUp">这台电脑不批准机密使用。要设置，请在设置、设备中这台电脑的那一行打开“批准机密使用”，然后在 %1$s 上确认。</string>
     <string name="secretsPcSaveOnHome">请在 %1$s 上保存决定。这台电脑一次只能允许一次使用。</string>
     <string name="secretsWindowAdded">%1$s 在机密中添加了 %2$s。</string>
+    <string name="secretsWindowApprover">%1$s 确认了 %2$s 可以批准机密的使用。</string>
     <string name="secretsWindowCancelled">%1$s 取消了对 %2$s 的待处理请求。</string>
     <string name="secretsWindowEnded">%1$s 结束了对 %2$s 的访问。</string>
     <string name="secretsWindowForgot">%1$s 在机密中忘记了 %2$s。</string>

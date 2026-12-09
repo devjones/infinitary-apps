@@ -97794,6 +97794,135 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `${name} needs Windows Hello before it can approve. On ${name}, set up a PIN, fingerprint or face in Windows Settings, Accounts, Sign-in options.`;
   }
+  function secretsEnrollConfirmHere() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `سيطلب منك النظام التأكيد.`;
+      case "de":
+        return `Das System bittet dich um eine Bestätigung.`;
+      case "es":
+        return `El sistema te pedirá que confirmes.`;
+      case "fr":
+        return `Le système vous demandera de confirmer.`;
+      case "ja":
+        return `システムが確認を求めます。`;
+      case "ko":
+        return `시스템이 확인을 요청해요.`;
+      case "pt-BR":
+        return `O sistema vai pedir que você confirme.`;
+      case "ru":
+        return `Система попросит подтвердить.`;
+      case "vi":
+        return `Hệ thống sẽ yêu cầu bạn xác nhận.`;
+      case "zh-Hans":
+        return `系统会请你确认。`;
+      case "zh-Hant":
+        return `系統會請你確認。`;
+      case "en-XA":
+        return `[Ţĥé šýšţéɱ ŵîļļ ášķ ýöû ţö çöñƒîŕɱ. ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The system will ask you to confirm.‬`;
+    }
+    return `The system will ask you to confirm.`;
+  }
+  function secretsEnrollConfirmOn(input2) {
+    const computer = input2.computer;
+    const home = input2.home;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يستطيع ${home} التأكد من أنك أنت، لذا أكّد هذا على ${computer}، الذي يطلب تأكيده الخاص.`;
+      case "de":
+        return `${home} kann nicht bestätigen, dass du es bist. Bestätige das darum auf ${computer}, das nach seiner eigenen Bestätigung fragt.`;
+      case "es":
+        return `${home} no puede confirmar que eres tú, así que confírmalo en ${computer}, que pide su propia confirmación.`;
+      case "fr":
+        return `${home} ne peut pas confirmer que c’est vous : confirmez donc ceci sur ${computer}, qui demande sa propre confirmation.`;
+      case "ja":
+        return `${home} ではご本人の確認ができません。${computer} で確認してください。${computer} が自身の確認を求めます。`;
+      case "ko":
+        return `${home}은(는) 본인인지 확인할 수 없어요. ${computer}에서 확인하세요. ${computer}이(가) 자체 확인을 요청해요.`;
+      case "pt-BR":
+        return `${home} não consegue confirmar que é você, então confirme isto em ${computer}, que pede a própria confirmação.`;
+      case "ru":
+        return `${home} не может подтвердить, что это вы, поэтому подтвердите это на ${computer}: он запросит собственное подтверждение.`;
+      case "vi":
+        return `${home} không thể xác nhận đó là bạn, nên hãy xác nhận việc này trên ${computer}, máy sẽ tự yêu cầu xác nhận.`;
+      case "zh-Hans":
+        return `${home} 无法确认是你本人，请在 ${computer} 上确认，它会请你在那台电脑上确认。`;
+      case "zh-Hant":
+        return `${home} 無法確認是你本人，請在 ${computer} 上確認，它會請你在那台電腦上確認。`;
+      case "en-XA":
+        return `[${home} çáññöţ çöñƒîŕɱ îţ îš ýöû, šö çöñƒîŕɱ ţĥîš öñ ${computer}, ŵĥîçĥ ášķš ƒöŕ îţš öŵñ çöñƒîŕɱáţîöñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${home}‮ cannot confirm it is you, so confirm this on ‬${computer}‮, which asks for its own confirmation.‬`;
+    }
+    return `${home} cannot confirm it is you, so confirm this on ${computer}, which asks for its own confirmation.`;
+  }
+  function secretsEnrollConfirmReason(input2) {
+    const device = input2.device;
+    const home = input2.home;
+    switch (currentLanguage()) {
+      case "ar":
+        return `السماح لـ ${device} بالموافقة على استخدامات الأسرار على ${home}`;
+      case "de":
+        return `${device} Nutzungen von Geheimnisse auf ${home} freigeben lassen`;
+      case "es":
+        return `permitir que ${device} apruebe usos de Secretos en ${home}`;
+      case "fr":
+        return `laisser ${device} approuver les utilisations de Secrets sur ${home}`;
+      case "ja":
+        return `${home} のシークレットの使用を ${device} で承認できるようにする`;
+      case "ko":
+        return `${device}이(가) ${home}의 비밀 정보 사용을 승인하도록 허용`;
+      case "pt-BR":
+        return `deixar ${device} aprovar usos de Segredos em ${home}`;
+      case "ru":
+        return `разрешить ${device} одобрять использование Секретов на компьютере ${home}`;
+      case "vi":
+        return `cho ${device} duyệt các lần dùng Bí mật trên ${home}`;
+      case "zh-Hans":
+        return `允许 ${device} 批准 ${home} 上机密的使用`;
+      case "zh-Hant":
+        return `允許 ${device} 核准 ${home} 上機密的使用`;
+      case "en-XA":
+        return `[ļéţ ${device} áþþŕöṽé Šéçŕéţš ûšéš öñ ${home} ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮let ‬${device}‮ approve Secrets uses on ‬${home}`;
+    }
+    return `let ${device} approve Secrets uses on ${home}`;
+  }
+  function secretsEnrollHomeReason(input2) {
+    const device = input2.device;
+    switch (currentLanguage()) {
+      case "ar":
+        return `السماح لـ ${device} بالموافقة على استخدام الأسرار.`;
+      case "de":
+        return `${device} Geheimnisse freigeben lassen.`;
+      case "es":
+        return `Permitir que ${device} apruebe usos de secretos.`;
+      case "fr":
+        return `Autoriser ${device} à approuver l’utilisation des secrets.`;
+      case "ja":
+        return `${device} がシークレットの使用を承認できるようにします。`;
+      case "ko":
+        return `${device}에서 비밀 정보 사용을 승인하도록 허용해요.`;
+      case "pt-BR":
+        return `Permitir que ${device} aprove usos de segredos.`;
+      case "ru":
+        return `Разрешить ${device} одобрять использование Секретов.`;
+      case "vi":
+        return `Cho phép ${device} duyệt việc dùng bí mật.`;
+      case "zh-Hans":
+        return `允许 ${device} 批准机密使用。`;
+      case "zh-Hant":
+        return `允許 ${device} 核准使用機密。`;
+      case "en-XA":
+        return `[Ļéţ ${device} áþþŕöṽé Šéçŕéţš ûšéš. ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Let ‬${device}‮ approve Secrets uses.‬`;
+    }
+    return `Let ${device} approve Secrets uses.`;
+  }
   function secretsHistoryExportTitle() {
     switch (currentLanguage()) {
       case "ar":
@@ -98330,6 +98459,39 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${computer}‮ added ‬${secret}‮ to Secrets.‬`;
     }
     return `${computer} added ${secret} to Secrets.`;
+  }
+  function secretsWindowApprover(input2) {
+    const computer = input2.computer;
+    const device = input2.device;
+    switch (currentLanguage()) {
+      case "ar":
+        return `أكّد ${computer} أن ${device} يوافق على استخدامات الأسرار.`;
+      case "de":
+        return `${computer} hat bestätigt, dass ${device} Nutzungen von Geheimnisse freigibt.`;
+      case "es":
+        return `${computer} confirmó que ${device} aprueba usos de Secretos.`;
+      case "fr":
+        return `${computer} a confirmé que ${device} approuve les utilisations de Secrets.`;
+      case "ja":
+        return `${computer} が、${device} でシークレットの使用を承認できるよう確認しました。`;
+      case "ko":
+        return `${computer}에서 ${device}이(가) 비밀 정보 사용을 승인하도록 확인했습니다.`;
+      case "pt-BR":
+        return `${computer} confirmou que ${device} aprova usos de Segredos.`;
+      case "ru":
+        return `Компьютер ${computer} подтвердил, что ${device} одобряет использование Секретов.`;
+      case "vi":
+        return `${computer} đã xác nhận ${device} được duyệt các lần dùng Bí mật.`;
+      case "zh-Hans":
+        return `${computer} 确认了 ${device} 可以批准机密的使用。`;
+      case "zh-Hant":
+        return `${computer} 確認了 ${device} 可以核准機密的使用。`;
+      case "en-XA":
+        return `[${computer} çöñƒîŕɱéð ţĥáţ ${device} áþþŕöṽéš Šéçŕéţš ûšéš. ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${computer}‮ confirmed that ‬${device}‮ approves Secrets uses.‬`;
+    }
+    return `${computer} confirmed that ${device} approves Secrets uses.`;
   }
   function secretsWindowCancelled(input2) {
     const computer = input2.computer;
@@ -190712,6 +190874,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     secretsBringReplaces,
     secretsDeny,
     secretsDevicesNeedsWindowsHello,
+    secretsEnrollConfirmHere,
+    secretsEnrollConfirmOn,
+    secretsEnrollConfirmReason,
+    secretsEnrollHomeReason,
     secretsHistoryExportTitle,
     secretsKeyOpenTitle,
     secretsKeySaveMessage,
@@ -190729,6 +190895,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     secretsPcNotSetUp,
     secretsPcSaveOnHome,
     secretsWindowAdded,
+    secretsWindowApprover,
     secretsWindowCancelled,
     secretsWindowEnded,
     secretsWindowForgot,
@@ -196093,6 +196260,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "secretsBringReplaces": ["version"],
     "secretsDeny": [],
     "secretsDevicesNeedsWindowsHello": ["name"],
+    "secretsEnrollConfirmHere": [],
+    "secretsEnrollConfirmOn": ["computer", "home"],
+    "secretsEnrollConfirmReason": ["device", "home"],
+    "secretsEnrollHomeReason": ["device"],
     "secretsHistoryExportTitle": [],
     "secretsKeyOpenTitle": [],
     "secretsKeySaveMessage": [],
@@ -196110,6 +196281,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "secretsPcNotSetUp": ["home"],
     "secretsPcSaveOnHome": ["home"],
     "secretsWindowAdded": ["computer", "secret"],
+    "secretsWindowApprover": ["computer", "device"],
     "secretsWindowCancelled": ["computer", "secret"],
     "secretsWindowEnded": ["computer", "secret"],
     "secretsWindowForgot": ["computer", "secret"],

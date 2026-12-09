@@ -4581,6 +4581,10 @@
     <string name="secretsBringReplaces">Déjà dans Secrets, version %1$s. Cochez pour le remplacer.</string>
     <string name="secretsDeny">Pas maintenant</string>
     <string name="secretsDevicesNeedsWindowsHello">%1$s a besoin de Windows Hello pour pouvoir approuver. Sur %1$s, configurez un code PIN, une empreinte ou la reconnaissance faciale dans Paramètres Windows, Comptes, Options de connexion.</string>
+    <string name="secretsEnrollConfirmHere">Le système vous demandera de confirmer.</string>
+    <string name="secretsEnrollConfirmOn">%2$s ne peut pas confirmer que c’est vous : confirmez donc ceci sur %1$s, qui demande sa propre confirmation.</string>
+    <string name="secretsEnrollConfirmReason">laisser %1$s approuver les utilisations de Secrets sur %2$s</string>
+    <string name="secretsEnrollHomeReason">Autoriser %1$s à approuver l’utilisation des secrets.</string>
     <string name="secretsHistoryExportTitle">Exporter l’historique des Secrets</string>
     <string name="secretsKeyOpenTitle">Choisir sa clé de récupération séparée</string>
     <string name="secretsKeySaveMessage">Conservez cette clé à l’écart de l’archive. Quiconque possède les deux peut lire les secrets enregistrés. Cette clé ne peut pas être réinitialisée.</string>
@@ -4598,6 +4602,7 @@
     <string name="secretsPcNotSetUp">Ce PC n’approuve pas l’utilisation des secrets. Pour le configurer, activez Approuve l’utilisation des secrets sur sa ligne dans Réglages, Appareils, puis confirmez sur %1$s.</string>
     <string name="secretsPcSaveOnHome">Enregistrez une décision sur %1$s. Ce PC peut autoriser une utilisation à la fois.</string>
     <string name="secretsWindowAdded">%1$s a ajouté %2$s à Secrets.</string>
+    <string name="secretsWindowApprover">%1$s a confirmé que %2$s approuve les utilisations de Secrets.</string>
     <string name="secretsWindowCancelled">%1$s a annulé la demande en attente pour %2$s.</string>
     <string name="secretsWindowEnded">%1$s a mis fin à l’accès à %2$s.</string>
     <string name="secretsWindowForgot">%1$s a oublié %2$s dans Secrets.</string>

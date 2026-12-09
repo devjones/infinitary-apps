@@ -1211,6 +1211,7 @@ The old computer is one because, from then on, it is a window of the new home: i
 It is one only where it can keep that key, a Mac (`nativeApprover`); elsewhere the other devices go alone.
 It is none when the captain turned its Can control off to start the move, since it then answers no request (`MoveLeave`); the Ready list then names only the other devices.
 The list goes in the sealed file's `approvers` field, apart from the recovery archive, sealed with AES-256-GCM under a key derived with HKDF-SHA256 from the archive's own key and bound to that exact archive; it names the move's lock, the one the captain confirmed (`sealApprovers`, `src/core/secrets/carriedApprovers.ts`).
+Each device carries its id, label, generation, public key and paired device; which computer confirmed its setup (`confirmedOn`) stays with the old home, so a destination of any version opens the list.
 The new home opens it only after its own lock opened the archive, and starts its fresh generation of Secrets with those devices only when the list names that very lock; saved choices never cross.
 A copy that takes over from the same file opens the archive with its own lock, and its Secrets start with no approving device, as a restore does.
 A move that does not finish takes the list out with the destination's key (`dropSecretsMoveKey`).
