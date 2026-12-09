@@ -46,7 +46,9 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -57,6 +59,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
@@ -83,8 +86,10 @@ import com.getinfinitary.kit.list
 import com.getinfinitary.kit.text
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlin.math.abs
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -101,7 +106,10 @@ fun HomeScreen(home: PhoneHome, session: PhoneSession) {
     val cards by session.cards.collectAsState()
     val notice by session.changeNotice.collectAsState()
     val haze = remember { HazeState() }
-    val frosted = rememberFrost()
+    // Each kept body's height in pixels: the frost stays only while every one fits the GPU's largest texture (PhoneGpu).
+    val bodies = remember { mutableStateMapOf<String, Int>() }
+    val largest by produceState(PhoneGpu.PROMISED_TEXTURE) { value = withContext(Dispatchers.Default) { PhoneGpu.largestTexture } }
+    val frosted = rememberFrost() && PhoneGpu.bodiesFit(bodies.values, largest)
     var settings by rememberSaveable { mutableStateOf(false) }
 
     LaunchedEffect(session) {
@@ -117,7 +125,7 @@ fun HomeScreen(home: PhoneHome, session: PhoneSession) {
         Column(Modifier.fillMaxSize().hazeSource(haze).safeDrawingPadding()) {
             Spacer(Modifier.height(TOP_BAR))
             ReachLine(session, reach) { settings = true }
-            CardRow(session, stage, Modifier.weight(1f))
+            CardRow(session, stage, bodies, Modifier.weight(1f))
         }
         // The top bar floats over the content, frosted where the phone keeps up.
         Row(
@@ -209,7 +217,7 @@ private fun since(context: Context, at: Long): String {
  * pager composes the neighbours whose edges show either way, so the cap is held here, not by the pager.
  */
 @Composable
-private fun CardRow(session: PhoneSession, stage: List<PhoneCard>, modifier: Modifier) {
+private fun CardRow(session: PhoneSession, stage: List<PhoneCard>, bodies: MutableMap<String, Int>, modifier: Modifier) {
     val palette = LocalPalette.current
     val context = LocalContext.current
     val shown by session.shownCard.collectAsState()
@@ -236,7 +244,7 @@ private fun CardRow(session: PhoneSession, stage: List<PhoneCard>, modifier: Mod
         ) { index ->
             val card = stage[index]
             key(card.id) {
-                CardPage(session, card, shown = pager.currentPage == index, keepsBody = abs(pager.currentPage - index) <= neighbours)
+                CardPage(session, card, shown = pager.currentPage == index, keepsBody = abs(pager.currentPage - index) <= neighbours, bodies)
             }
         }
         if (stage.size > 1) {
@@ -262,7 +270,7 @@ private fun CardRow(session: PhoneSession, stage: List<PhoneCard>, modifier: Mod
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun CardPage(session: PhoneSession, card: PhoneCard, shown: Boolean, keepsBody: Boolean) {
+private fun CardPage(session: PhoneSession, card: PhoneCard, shown: Boolean, keepsBody: Boolean, bodies: MutableMap<String, Int>) {
     val palette = LocalPalette.current
     val dark = LocalDark.current
     val context = LocalContext.current
@@ -273,7 +281,15 @@ private fun CardPage(session: PhoneSession, card: PhoneCard, shown: Boolean, kee
     var height by remember { mutableIntStateOf(0) }
     var reading by remember { mutableStateOf<JsonElement?>(null) }
     var busy by remember { mutableStateOf(false) }
-    val bodyDrawn: (Int) -> Unit = { height = it }
+    val density = LocalDensity.current.density
+    // The body's height reaches Home's frost in the same change that grows the WebView, so no frame draws a body
+    // taller than the GPU's largest texture under the frost.
+    val bodyDrawn: (Int) -> Unit = { bodies[card.id] = (it * density).toInt(); height = it }
+    val drawsBody = keepsBody && CardBody.supported
+    DisposableEffect(card.id, drawsBody) {
+        if (drawsBody) bodies[card.id] = (height * density).toInt() else bodies.remove(card.id)
+        onDispose { bodies.remove(card.id) }
+    }
     val bodyRead: (JsonElement) -> Unit = { reading = it }
     val reply = words[card.id].orEmpty()
     val refusal by session.changesOff.collectAsState()
