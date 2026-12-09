@@ -88,7 +88,7 @@ fun CardLogSheet(presentation: JsonElement, assets: PhoneCardAssets, onClose: ()
 @Composable
 fun CardLogReader(title: String, state: CardLogState, namedBytes: Long, onRetry: () -> Unit, onClose: () -> Unit) {
     val palette = LocalPalette.current
-    Column(Modifier.fillMaxSize().then(escapeCloses(onClose)).testTag("card-log")) {
+    Column(Modifier.fillMaxSize().then(escapeOrBackCloses(onClose)).testTag("card-log")) {
         ViewerHead(title, onClose, PhoneMessages.`uiLogReaderDone`())
         Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
             when (state) {
