@@ -112,8 +112,9 @@ fun MessageBox(session: PhoneSession, draft: MessageDraft, haze: HazeState, fros
     }
 
     val canChange = changesOff == null
-    // A read-only computer that hears messages takes plain words alone; one that does not takes nothing from this box.
-    val canSend = canMessage && (text.isNotBlank() || (photos.isNotEmpty() && canChange)) && sending == null
+    // A read-only computer that hears messages takes plain words alone, so photos held from before hold Send until they
+    // are removed rather than being dropped unsent; one that does not hear messages takes nothing from this box.
+    val canSend = canMessage && (canChange || photos.isEmpty()) && (text.isNotBlank() || photos.isNotEmpty()) && !loading && sending == null
 
     fun send() {
         if (!canSend) return
@@ -159,7 +160,7 @@ fun MessageBox(session: PhoneSession, draft: MessageDraft, haze: HazeState, fros
                 if (canChange) {
                     IconButton(
                         onClick = { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
-                        enabled = PhonePictureBudget.hasRoom(photos.map { it.data.size }, sets),
+                        enabled = !loading && PhonePictureBudget.hasRoom(photos.map { it.data.size }, sets),
                         modifier = Modifier.size(44.dp).testTag("photos-button")
                             .semantics { contentDescription = PhoneMessages.`phoneComposerPhotos`() },
                     ) { Icon(PhoneIcons.image, contentDescription = null, tint = palette.secondary, modifier = Modifier.size(20.dp)) }

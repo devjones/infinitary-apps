@@ -95,4 +95,59 @@ class PhoneIntentsTest {
         ledger.saw(PhoneSnapshot.Cards(home.filter { it.id != "c-chart" }), welcome = 1)
         assertTrue(ledger.intents.isEmpty())
     }
+
+    // The iPhone kit's task rows for the start, ending and stop cases: one task as the board and its record read it.
+    private fun row(status: String, activity: String?, moves: Map<String, Boolean>? = null, more: Map<String, Any?> = emptyMap()): JsonElement =
+        json(mapOf(
+            "id" to "t-buoys", "key" to "INF-13", "projectId" to "proj-harbour", "parentId" to null, "kind" to "work",
+            "title" to "Count the buoys", "status" to status, "createdAt" to 1_793_000_000_000, "startPolicy" to "when-ready",
+            "blockedBy" to emptyList<String>(), "waitingCardId" to null,
+        ) + listOfNotNull(activity?.let { "activity" to it }, moves?.let { "moves" to it.mapValues { (_, ok) -> mapOf("ok" to ok) } }) + more)
+
+    private fun board(tasks: List<PhoneTask>): PhoneBoard =
+        PhoneBoard.read(json(mapOf("seq" to 41, "tasks" to emptyList<Any>(), "projects" to listOf(mapOf("id" to "proj-harbour", "name" to "Harbour")))))
+            .copy(tasks = tasks)
+
+    @Test fun aStartReadsStartingOnTheRecordAndItsRowUntilTheHomeShowsIt() {
+        EnglishWords.use()
+        val queued = row("open", null, mapOf("start-task" to true))
+        val ledger = ledger(listOf(PhoneIntent.Kind.Start("t-buoys", "start-task")))
+        val shown = PhoneIntentFold.task(PhoneTask.read(queued), ledger.intents)
+        assertEquals("Starting", shown.state)
+        assertEquals(false, shown.moves?.get("start-task")?.ok)
+        assertEquals("Starting", PhoneIntentFold.board(board(listOf(PhoneTask.read(queued))), ledger.intents)?.tasks?.first()?.state)
+        assertTrue(ledger.saw(PhoneSnapshot.Task(queued), welcome = 1).isEmpty())
+        assertEquals(1, ledger.intents.size)
+        ledger.saw(PhoneSnapshot.Board(board(listOf(PhoneTask.read(row("active", "running"))))), welcome = 1)
+        assertTrue(ledger.intents.isEmpty())
+    }
+
+    /** The host leaves a task's start wait out while a start stands, so the record says Starting with no wait line under it. */
+    @Test fun aStartLeavesTheWaitLineOutAsTheHostDoes() {
+        EnglishWords.use()
+        val queued = PhoneTask.read(row("open", null, mapOf("start-task" to true),
+            mapOf("queueWait" to mapOf("line" to "Waiting for a free crewmate", "since" to 1_793_000_060_000))))
+        assertEquals("Waiting for a free crewmate", queued.queueWait?.line?.substringBefore(" · "))
+        val shown = PhoneIntentFold.task(queued, ledger(listOf(PhoneIntent.Kind.Start("t-buoys", "start-task"))).intents)
+        assertEquals("preparing", shown.startAttempt?.phase)
+        assertEquals(null, shown.queueWait)
+        assertEquals("", PhoneRecord.status(shown, now = 1_793_000_120_000.0).reason)
+    }
+
+    @Test fun aTaskClosedUnderAStartFreesIt() {
+        val ledger = ledger(listOf(PhoneIntent.Kind.Start("t-buoys", "start-task")))
+        ledger.saw(PhoneSnapshot.Task(row("dropped", null)), welcome = 1)
+        assertTrue(ledger.intents.isEmpty())
+    }
+
+    @Test fun anInterruptReadsStoppingUntilTheTurnEnds() {
+        EnglishWords.use()
+        val running = row("active", "running")
+        val ledger = ledger(listOf(PhoneIntent.Kind.Interrupt("t-buoys")))
+        assertEquals("Stopping", PhoneIntentFold.task(PhoneTask.read(running), ledger.intents).state)
+        assertTrue(ledger.saw(PhoneSnapshot.Task(running), welcome = 1).isEmpty())
+        assertEquals(1, ledger.intents.size)
+        ledger.saw(PhoneSnapshot.Task(row("active", "interrupted")), welcome = 1)
+        assertTrue(ledger.intents.isEmpty())
+    }
 }

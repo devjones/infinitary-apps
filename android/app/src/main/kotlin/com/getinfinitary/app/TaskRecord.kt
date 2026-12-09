@@ -72,7 +72,10 @@ import com.getinfinitary.kit.PhoneIntent
 import com.getinfinitary.kit.PhoneIntentFold
 import com.getinfinitary.kit.PhoneIntentLedger
 import kotlinx.coroutines.CancellationException
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.foundation.focusable
 import com.getinfinitary.kit.PhoneLimits
 import com.getinfinitary.kit.PhoneMessages
 import com.getinfinitary.kit.PhonePictureBudget
@@ -122,6 +125,10 @@ fun TaskRecord(session: PhoneSession, id: String, focus: ProjectFocus, onClose: 
     var busy by remember { mutableStateOf<String?>(null) }
     var dropping by remember { mutableStateOf(false) }
     var tab by rememberSaveable(opened) { mutableStateOf("info") }
+    // Compose hands keys only to the focused node and its ancestors, so the record takes focus as it opens and as its
+    // tab changes; the workspace leaves focus to an open record (PhoneWorkspace), and Ctrl+C and Escape reach it.
+    val keys = remember { FocusRequester() }
+    LaunchedEffect(opened, tab) { if (!steerFocused) runCatching { keys.requestFocus() } }
     var now by remember { mutableDoubleStateOf(System.currentTimeMillis().toDouble()) }
     // The board's row already carries the person's changes; the record's own read takes them the same way.
     val task = detail?.let { PhoneIntentFold.task(it, intents) } ?: listed
@@ -196,7 +203,7 @@ fun TaskRecord(session: PhoneSession, id: String, focus: ProjectFocus, onClose: 
                     crewState == PhoneRecord.CrewState.working && !stopping && session.canChange -> { stop(); true }
                 else -> false
             }
-        },
+        }.focusRequester(keys).focusable(),
     ) {
         Row(Modifier.fillMaxWidth().padding(horizontal = PhoneTheme.space2), verticalAlignment = Alignment.CenterVertically) {
             IconButton(
@@ -438,7 +445,7 @@ private fun Fold(name: String, preview: String, tag: String, body: @Composable (
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(PhoneTheme.space2)) {
         Row(
             Modifier.fillMaxWidth().heightIn(min = 44.dp).clickable(role = Role.Button) { open = !open }
-                .semantics { stateDescription = if (open) "expanded" else "collapsed" }.testTag(tag),
+                .semantics { stateDescription = if (open) PhoneMessages.`phoneTasksGroupExpanded`() else PhoneMessages.`phoneTasksGroupCollapsed`() }.testTag(tag),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(PhoneTheme.space2),
         ) {

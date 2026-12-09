@@ -96,7 +96,7 @@ Tasks draws the kit's `PhoneTaskList` sections with their marks, words and wait 
 The board follows the computer's deltas (`PhoneBoard.applying`) and reads it whole again past a gap; closed rows are read only when Done is opened, a search runs or a closed task's key is pressed.
 Pressing a row follows `PhoneBoard.opening`: a card waiting on the captain comes forward on Home, otherwise the task's record opens.
 A row's Start sits on it as on the Mac (`PhoneRowMoves.rowStart`), and a long press, or the keyboard's context-menu key, offers the Mac's row moves (`PhoneRowMoves.longPress`), asking first where the Mac asks.
-Each move shows at the tap and goes back if the computer refuses it.
+Start and Continue show at the tap and go back if the computer refuses them; every other move follows the board, and a refusal says why.
 The record draws `PhoneRecord`'s bar, status, attention, facts and tabs: Info, Cards, Activity and Crewmate.
 Info folds the captain's words, why the task was filed and why it has no plan under the goal, shows its tags, and closes the crewmate, branch and policies in a More row.
 Its bar offers Drop, Dismiss and the next step (Start, Try again, Continue, Start again, Show the card or Done), and the Crewmate tab shows the transcript, Stop and the Steer box with photos.

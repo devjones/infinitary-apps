@@ -306,6 +306,25 @@ class PhoneScreensTest {
         picture("task-record")
     }
 
+    /**
+     * docs/android.md's keyboard table, "Ctrl+C in the Crewmate tab | Stop": after a row opens a working task's record and
+     * a press picks the Crewmate tab, Ctrl+C asks the computer to stop that task, with no field focused by hand.
+     */
+    @OptIn(androidx.compose.ui.test.ExperimentalTestApi::class)
+    @Test fun ctrlCInTheCrewmateTabStopsTheWorkingTask() {
+        val board = reading("several projects")["board"]!!
+        val task = board["tasks"].list.first { it["activity"].text == "running" && it["waitingCardId"].text == null }
+        val computer = StandInComputer(mapOf(PhoneRequest.`board`.raw to board, PhoneRequest.`detail`.raw to task))
+        inReach(computer)
+        compose.onNodeWithTag("tab-tasks").performClick()
+        compose.onNodeWithTag("task-${task["id"].text}").performClick()
+        compose.onNodeWithTag("record-tab-crewmate").performClick()
+        compose.waitForIdle()
+        compose.onRoot().performKeyInput { withKeyDown(Key.CtrlLeft) { pressKey(Key.C) } }
+        until { computer.answer(); computer.invokes.any { it["channel"].text == PhoneRequest.`interrupt`.raw } }
+        assertEquals(task["id"].text, computer.invokes.last { it["channel"].text == PhoneRequest.`interrupt`.raw }["args"].list[0].text)
+    }
+
     /** Activity keeps only the focused project's lines, as the kit's recorded `kept` reading names them. */
     @Test fun theProjectFilterNarrowsActivityToItsLines() {
         val focused = projectFocus["kept"].list.single { it["focus"].text == "p-inf" }

@@ -123,10 +123,10 @@ fun PhoneWorkspace(home: PhoneHome, session: PhoneSession, appearance: PhoneAppe
     var record by rememberSaveable { mutableStateOf<String?>(null) }
     var sheet by rememberSaveable { mutableStateOf(PhoneSheet.None) }
     // Compose hands key events only to a focused node and its ancestors: when the focused field leaves with its tab or
-    // record, the workspace itself takes focus so its shortcuts keep working.
+    // record, the workspace itself takes focus so its shortcuts keep working. An open record takes focus itself, inside
+    // the workspace, so its own keys (Ctrl+C, Escape) and the workspace's both reach it.
     val keys = remember { FocusRequester() }
     val draft = rememberMessageDraft()
-    LaunchedEffect(tab, record) { runCatching { keys.requestFocus() } }
     // Each press of the find key asks the list to open its search and take focus, even when Tasks is already shown.
     var findAsked by remember { mutableIntStateOf(0) }
     val focus = rememberProjectFocus(session)
@@ -175,6 +175,8 @@ fun PhoneWorkspace(home: PhoneHome, session: PhoneSession, appearance: PhoneAppe
     ) {
         val wide = PhoneLayout.wide(maxWidth.value.toInt(), maxHeight.value.toInt())
         val shown = if (wide) PhoneTab.Home else tab
+        val recordShown = record != null && (wide || tab != PhoneTab.Home)
+        LaunchedEffect(tab, record, recordShown) { if (!recordShown) runCatching { keys.requestFocus() } }
 
         @Composable
         fun side(which: PhoneTab, modifier: Modifier) {
