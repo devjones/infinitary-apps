@@ -580,8 +580,10 @@ export class TaskEventStore {
       this.db,
       // i18n-exempt: a SQL statement, read by the database and never by a person
       `SELECT * FROM task_events WHERE task_id = ? AND kind = ?
-       AND CASE WHEN json_valid(data_json) THEN json_type(data_json, '$.' || ?) END = 'object'
-       AND (? IS NULL OR json_type(data_json, '$.' || ?) = 'text')
+       AND CASE WHEN json_valid(data_json)
+         THEN json_type(data_json, '$.' || ?) = 'object'
+           AND (? IS NULL OR json_type(data_json, '$.' || ?) = 'text')
+       END
        ORDER BY at, id LIMIT 1`,
     ).get(taskId, kind, key, textKey ?? null, textKey ?? null) as Row | undefined;
     return row ? fromRow(row) : undefined;
