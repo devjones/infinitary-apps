@@ -4638,6 +4638,7 @@
         <item quantity="many">وجدت جولة المراجعة %3$s على النسخة %2$s: %1$s نقطة للتصحيح؛ أرسلها التطبيق إلى فرد الطاقم.</item>
         <item quantity="other">وجدت جولة المراجعة %3$s على النسخة %2$s: %1$s نقطة للتصحيح؛ أرسلها التطبيق إلى فرد الطاقم.</item>
     </plurals>
+    <string name="recordHandoffHeld">احتفظ التطبيق بتسليم مراجعة على النسخة %1$s حتى استطاع فرد الطاقم استلامه.</string>
     <string name="recordHandoffProof">اجتازت الشيفرة جولة المراجعة %2$s على النسخة %1$s؛ طلب التطبيق من فرد الطاقم التحقق المباشر.</string>
     <string name="recordHandoffReread">أعاد التطبيق النسخة %2$s من %1$s إلى المراجِع لجولة المراجعة %3$s.</string>
     <string name="recordHandoffShip">اجتاز التغيير جولة المراجعة %2$s على النسخة %1$s؛ طلب التطبيق من فرد الطاقم تسليم التغيير.</string>
@@ -7744,6 +7745,12 @@
     <string name="starAskButton">ضع نجمة على GitHub</string>
     <string name="starAskLabel">مفتوح المصدر</string>
     <string name="starAskWords">Infinitary مفتوح المصدر. إذا وجدته مفيدًا، فإن نجمة على GitHub تساعد المزيد من الناس على اكتشافه.</string>
+    <string name="taskBacklogCrewStopped">أوقف فرد الطاقم هذه المهمة ونقلها إلى المهام المؤجلة: %2$s. تنتظر: %1$s. عملها محفوظ.</string>
+    <string name="taskBacklogReviewStopped">أوقفت المراجعة %1$s هذه المهمة ونقلتها إلى المهام المؤجلة: %3$s. تنتظر: %2$s. عملها محفوظ.</string>
+    <string name="taskBacklogStartedOnReason">بدأ نائب القبطان هذه المهمة من جديد من المهام المؤجلة: %1$s. يواصل فرد الطاقم في المحادثة نفسها.</string>
+    <string name="taskBacklogStartedOnReasonHeld">بدأ نائب القبطان هذه المهمة من جديد من المهام المؤجلة: %1$s. توقّف التطبيق فجأة مرتين أثناء دورها، لذا يبقى الدور موقوفًا حتى يوجّهه نائب القبطان أو يعيد تشغيله أو ينقله.</string>
+    <string name="taskBacklogStartedOnWords">بدأ نائب القبطان هذه المهمة من جديد من المهام المؤجلة بناءً على كلماتك: «%1$s». يواصل فرد الطاقم في المحادثة نفسها.</string>
+    <string name="taskBacklogStartedOnWordsHeld">بدأ نائب القبطان هذه المهمة من جديد من المهام المؤجلة بناءً على كلماتك: «%1$s». توقّف التطبيق فجأة مرتين أثناء دورها، لذا يبقى الدور موقوفًا حتى يوجّهه نائب القبطان أو يعيد تشغيله أو ينقله.</string>
     <string name="taskBrowserDriverCaptain">التحكم بيدك</string>
     <string name="taskBrowserDriverCrewmate">فرد الطاقم يتحكم فيه</string>
     <string name="taskBrowserDriverNobody">لا أحد يتحكم فيه</string>
@@ -7807,6 +7814,8 @@
     </plurals>
     <string name="taskMoveCrashHeld">توقّف التطبيق فجأة مرتين أثناء دورها، لذا يختار نائب القبطان كيف تستمر.</string>
     <string name="taskMoveWithFirstmate">إنها مع نائب القبطان.</string>
+    <string name="taskNextMoveCrewStopped">أوقفها فرد الطاقم قبل %1$s ونقلها إلى المهام المؤجلة: %3$s. تنتظر: %2$s، ولا يعود شيء إلى المراجعة حتى تبدأ.</string>
+    <string name="taskNextMoveReviewStopped">أوقفتها المراجعة %2$s قبل %1$s ونقلتها إلى المهام المؤجلة: %4$s. تنتظر: %3$s، ولا يعود شيء إلى المراجعة حتى تبدأ.</string>
     <string name="taskNoteReworkHeld">أبقيتُ بطاقة الدمج «%1$s» عندي حتى تنتهي فحوصات نسختها الجديدة.</string>
     <string name="taskNoteSameFiles">%1$s فيها الملفات نفسها التي في %2$s، لذا تشملها المراجعة والإثبات هناك.</string>
     <string name="taskOverrideDirectionGone">لم يعد توجيهك d:%1$s قائمًا، فتوقّف عن تجاوز %2$s في هذه المهمة.</string>
@@ -7841,6 +7850,8 @@
     <string name="taskStatusComputerRestarting">%1$s قيد إعادة التشغيل</string>
     <string name="taskStatusComputerUpdating">%1$s قيد التحديث</string>
     <string name="taskStatusFirstmateOnStart">يتولاها نائب القبطان عندما تضغط على بدء</string>
+    <string name="taskStatusStoppedByCrewmate">أوقفها فرد الطاقم · %1$s</string>
+    <string name="taskStatusStoppedByReview">أوقفتها المراجعة %1$s · %2$s</string>
     <string name="taskStatusWithFirstmate">مع نائب القبطان</string>
     <string name="taskTabActivity">النشاط</string>
     <string name="taskTabCards">البطاقات</string>

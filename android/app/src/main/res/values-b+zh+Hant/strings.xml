@@ -3913,6 +3913,7 @@
     <plurals name="recordHandoffFix">
         <item quantity="other">第 %3$s 輪審查（%2$s）發現 %1$s 處需要修正，應用程式已把它們傳給船員。</item>
     </plurals>
+    <string name="recordHandoffHeld">應用程式暫扣了 %1$s 的一次審查交接，直到船員能夠接收。</string>
     <string name="recordHandoffProof">第 %2$s 輪審查（%1$s）通過了程式碼，應用程式已請船員進行實測驗證。</string>
     <string name="recordHandoffReread">應用程式已把 %1$s 的版本 %2$s 退回給審查者，進行第 %3$s 輪審查。</string>
     <string name="recordHandoffShip">第 %2$s 輪審查（%1$s）已通過，應用程式已告訴船員交付這項變更。</string>
@@ -6684,6 +6685,12 @@
     <string name="starAskButton">在 GitHub 上點星</string>
     <string name="starAskLabel">開源</string>
     <string name="starAskWords">Infinitary 是開源的。如果你覺得它有用，在 GitHub 上點一顆星能幫助更多人發現它。</string>
+    <string name="taskBacklogCrewStopped">它的船員停止了這個任務並移到待辦清單：%2$s。它在等待：%1$s。工作會保留。</string>
+    <string name="taskBacklogReviewStopped">它的審查 %1$s 停止了這個任務並移到待辦清單：%3$s。它在等待：%2$s。工作會保留。</string>
+    <string name="taskBacklogStartedOnReason">你的大副從待辦清單重新開始了這個任務：%1$s。它的船員會在同一段對話中繼續。</string>
+    <string name="taskBacklogStartedOnReasonHeld">你的大副從待辦清單重新開始了這個任務：%1$s。應用程式在它的回合中意外停止了兩次，所以這個回合會一直暫停，直到你的大副給它指引、重新開始它或移走它。</string>
+    <string name="taskBacklogStartedOnWords">你的大副依照你的話從待辦清單重新開始了這個任務：「%1$s」。它的船員會在同一段對話中繼續。</string>
+    <string name="taskBacklogStartedOnWordsHeld">你的大副依照你的話從待辦清單重新開始了這個任務：「%1$s」。應用程式在它的回合中意外停止了兩次，所以這個回合會一直暫停，直到你的大副給它指引、重新開始它或移走它。</string>
     <string name="taskBrowserDriverCaptain">你正在操作</string>
     <string name="taskBrowserDriverCrewmate">船員正在操作</string>
     <string name="taskBrowserDriverNobody">沒有人在操作</string>
@@ -6737,6 +6744,8 @@
     </plurals>
     <string name="taskMoveCrashHeld">應用程式在它的回合中意外停止了兩次，所以由你的大副決定如何繼續。</string>
     <string name="taskMoveWithFirstmate">它在你的大副手上。</string>
+    <string name="taskNextMoveCrewStopped">它的船員在 %1$s 前停止了它並移到待辦清單：%3$s。它在等待：%2$s。在它開始之前，不會有任何內容回到審查。</string>
+    <string name="taskNextMoveReviewStopped">它的審查 %2$s 在 %1$s 前停止了它並移到待辦清單：%4$s。它在等待：%3$s。在它開始之前，不會有任何內容回到審查。</string>
     <string name="taskNoteReworkHeld">在新版本的檢查結束前，暫不把合併卡片「%1$s」交給你。</string>
     <string name="taskNoteSameFiles">%1$s 與 %2$s 檔案相同，因此那裡的審查和證明也涵蓋它。</string>
     <string name="taskOverrideDirectionGone">你的指引 d:%1$s 已不再有效，它在這項任務上不再越過%2$s的暫緩。</string>
@@ -6771,6 +6780,8 @@
     <string name="taskStatusComputerRestarting">%1$s 正在重新啟動</string>
     <string name="taskStatusComputerUpdating">%1$s 正在更新</string>
     <string name="taskStatusFirstmateOnStart">按下開始後由你的大副處理</string>
+    <string name="taskStatusStoppedByCrewmate">由它的船員停止 · %1$s</string>
+    <string name="taskStatusStoppedByReview">由它的審查 %1$s 停止 · %2$s</string>
     <string name="taskStatusWithFirstmate">由大副處理</string>
     <string name="taskTabActivity">動態</string>
     <string name="taskTabCards">卡片</string>

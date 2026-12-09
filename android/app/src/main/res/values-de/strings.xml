@@ -4058,6 +4058,7 @@
         <item quantity="one">Review-Runde %3$s bei %2$s fand %1$s Punkt zum Beheben; die App hat ihn an das Crewmitglied geschickt.</item>
         <item quantity="other">Review-Runde %3$s bei %2$s fand %1$s Punkte zum Beheben; die App hat sie an das Crewmitglied geschickt.</item>
     </plurals>
+    <string name="recordHandoffHeld">Die App hat eine Review-Übergabe bei %1$s zurückgehalten, bis das Crewmitglied sie annehmen konnte.</string>
     <string name="recordHandoffProof">Review-Runde %2$s bei %1$s hat den Code bestanden; die App hat das Crewmitglied um die Live-Prüfung gebeten.</string>
     <string name="recordHandoffReread">Die App hat Version %2$s von %1$s für Review-Runde %3$s an den Reviewer zurückgegeben.</string>
     <string name="recordHandoffShip">Review-Runde %2$s bei %1$s ist bestanden; die App hat dem Crewmitglied gesagt, die Änderung auszuliefern.</string>
@@ -6896,6 +6897,12 @@
     <string name="starAskButton">Auf GitHub mit einem Stern markieren</string>
     <string name="starAskLabel">Open Source</string>
     <string name="starAskWords">Infinitary ist Open Source. Wenn du es nützlich findest, hilft ein Stern auf GitHub mehr Menschen, es zu entdecken.</string>
+    <string name="taskBacklogCrewStopped">Ihr Crewmitglied hat diese Aufgabe gestoppt und ins Backlog verschoben: %2$s. Sie wartet auf: %1$s. Ihre Arbeit bleibt erhalten.</string>
+    <string name="taskBacklogReviewStopped">Ihr Review %1$s hat diese Aufgabe gestoppt und ins Backlog verschoben: %3$s. Sie wartet auf: %2$s. Ihre Arbeit bleibt erhalten.</string>
+    <string name="taskBacklogStartedOnReason">Dein erster Offizier hat diese Aufgabe wieder aus dem Backlog gestartet: %1$s. Ihr Crewmitglied macht im selben Gespräch weiter.</string>
+    <string name="taskBacklogStartedOnReasonHeld">Dein erster Offizier hat diese Aufgabe wieder aus dem Backlog gestartet: %1$s. Die App wurde während ihres Zugs zweimal unerwartet beendet, deshalb bleibt der Zug angehalten, bis dein erster Offizier ihn lenkt, neu startet oder verschiebt.</string>
+    <string name="taskBacklogStartedOnWords">Dein erster Offizier hat diese Aufgabe auf deine Worte hin wieder aus dem Backlog gestartet: „%1$s“. Ihr Crewmitglied macht im selben Gespräch weiter.</string>
+    <string name="taskBacklogStartedOnWordsHeld">Dein erster Offizier hat diese Aufgabe auf deine Worte hin wieder aus dem Backlog gestartet: „%1$s“. Die App wurde während ihres Zugs zweimal unerwartet beendet, deshalb bleibt der Zug angehalten, bis dein erster Offizier ihn lenkt, neu startet oder verschiebt.</string>
     <string name="taskBrowserDriverCaptain">du hast die Steuerung</string>
     <string name="taskBrowserDriverCrewmate">das Crewmitglied steuert</string>
     <string name="taskBrowserDriverNobody">niemand steuert</string>
@@ -6951,6 +6958,8 @@
     </plurals>
     <string name="taskMoveCrashHeld">Die App wurde während ihres Zugs zweimal unerwartet beendet, deshalb entscheidet dein erster Offizier, wie es weitergeht.</string>
     <string name="taskMoveWithFirstmate">Sie liegt bei deinem ersten Offizier.</string>
+    <string name="taskNextMoveCrewStopped">Ihr Crewmitglied hat sie vor %1$s gestoppt und ins Backlog verschoben: %3$s. Sie wartet auf: %2$s, und nichts geht zurück ins Review, bis sie startet.</string>
+    <string name="taskNextMoveReviewStopped">Ihr Review %2$s hat sie vor %1$s gestoppt und ins Backlog verschoben: %4$s. Sie wartet auf: %3$s, und nichts geht zurück ins Review, bis sie startet.</string>
     <string name="taskNoteReworkHeld">Die Karte zum Zusammenführen „%1$s“ zurückgehalten, bis die Überprüfungen ihrer neuen Version fertig sind.</string>
     <string name="taskNoteSameFiles">%1$s hat dieselben Dateien wie %2$s, daher gelten das Review und der Nachweis dort auch hierfür.</string>
     <string name="taskOverrideDirectionGone">Deine Vorgabe d:%1$s gilt nicht mehr, daher halten diese Punkte die Aufgabe wieder zurück: %2$s.</string>
@@ -6985,6 +6994,8 @@
     <string name="taskStatusComputerRestarting">%1$s wird neu gestartet</string>
     <string name="taskStatusComputerUpdating">%1$s wird aktualisiert</string>
     <string name="taskStatusFirstmateOnStart">Dein erster Offizier erledigt sie, wenn du auf Starten drückst</string>
+    <string name="taskStatusStoppedByCrewmate">Von ihrem Crewmitglied gestoppt · %1$s</string>
+    <string name="taskStatusStoppedByReview">Von ihrem Review %1$s gestoppt · %2$s</string>
     <string name="taskStatusWithFirstmate">Bei deinem ersten Offizier</string>
     <string name="taskTabActivity">Aktivität</string>
     <string name="taskTabCards">Karten</string>

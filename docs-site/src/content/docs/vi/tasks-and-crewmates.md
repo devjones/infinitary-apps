@@ -7,7 +7,7 @@ source:
   "#the-mark-beside-each-task":
     "031faab8fbe2762e"
   "#the-task-board":
-    "dcf26d19e2edd05a"
+    "3e251e34b174a872"
   "#a-tasks-card":
     "997a51cc0eb237c2"
   "#a-task-split-into-parts":
@@ -112,6 +112,11 @@ Khi dự án của bạn có nhãn, bảng hiển thị một hàng nhãn, và n
 
 Một thao tác di chuyển sẽ khởi chạy hoặc bỏ qua công việc sẽ hỏi lại một lần trước.
 Bảng không bao giờ gộp gì cả: việc gộp chỉ diễn ra trên thẻ gộp của tác vụ.
+
+Một thủy thủ có thể tự dừng tác vụ của mình khi hướng dẫn của dự án, một lượt kiểm tra hoặc lời của bạn bảo tạm dừng trước khi lượt rà soát tiếp tục.
+Tác vụ trở lại Kho chờ, và trạng thái của nó cho biết ai đã dừng nó và vì sao.
+Không có gì quay lại rà soát cho đến khi bạn nhấn **Bắt đầu**, hoặc thuyền phó của bạn bắt đầu nó theo lời bạn hoặc khi điều nó chờ đã được giải quyết.
+Mục **Hoạt động** của nó cho biết ai đã bắt đầu lại và dựa trên điều gì.
 
 ## Thẻ của một tác vụ {#a-tasks-card}
 

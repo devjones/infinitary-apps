@@ -4203,6 +4203,7 @@
         <item quantity="many">A rodada de revisão %3$s em %2$s encontrou %1$s pontos a corrigir; o app os enviou ao tripulante.</item>
         <item quantity="other">A rodada de revisão %3$s em %2$s encontrou %1$s pontos a corrigir; o app os enviou ao tripulante.</item>
     </plurals>
+    <string name="recordHandoffHeld">O app reteve uma entrega de revisão em %1$s até que o tripulante pudesse recebê-la.</string>
     <string name="recordHandoffProof">A rodada de revisão %2$s em %1$s aprovou o código; o app pediu ao tripulante a validação ao vivo.</string>
     <string name="recordHandoffReread">O app devolveu a versão %2$s de %1$s ao revisor para a rodada de revisão %3$s.</string>
     <string name="recordHandoffShip">A rodada de revisão %2$s em %1$s foi aprovada; o app disse ao tripulante para entregar a mudança.</string>
@@ -7108,6 +7109,12 @@
     <string name="starAskButton">Dar uma estrela no GitHub</string>
     <string name="starAskLabel">Código aberto</string>
     <string name="starAskWords">O Infinitary é de código aberto. Se ele for útil para você, uma estrela no GitHub ajuda mais pessoas a descobri-lo.</string>
+    <string name="taskBacklogCrewStopped">O tripulante dela parou esta tarefa e a moveu para o Backlog: %2$s. Ela aguarda: %1$s. O trabalho dela fica guardado.</string>
+    <string name="taskBacklogReviewStopped">A revisão %1$s parou esta tarefa e a moveu para o Backlog: %3$s. Ela aguarda: %2$s. O trabalho dela fica guardado.</string>
+    <string name="taskBacklogStartedOnReason">Seu imediato iniciou esta tarefa de novo a partir do Backlog: %1$s. O tripulante dela continua na mesma conversa.</string>
+    <string name="taskBacklogStartedOnReasonHeld">Seu imediato iniciou esta tarefa de novo a partir do Backlog: %1$s. O app parou de forma inesperada duas vezes durante a vez dela, então a vez continua retida até seu imediato orientá-la, reiniciá-la ou movê-la.</string>
+    <string name="taskBacklogStartedOnWords">Seu imediato iniciou esta tarefa de novo a partir do Backlog com base nas suas palavras: “%1$s”. O tripulante dela continua na mesma conversa.</string>
+    <string name="taskBacklogStartedOnWordsHeld">Seu imediato iniciou esta tarefa de novo a partir do Backlog com base nas suas palavras: “%1$s”. O app parou de forma inesperada duas vezes durante a vez dela, então a vez continua retida até seu imediato orientá-la, reiniciá-la ou movê-la.</string>
     <string name="taskBrowserDriverCaptain">você tem o controle</string>
     <string name="taskBrowserDriverCrewmate">o tripulante está conduzindo</string>
     <string name="taskBrowserDriverNobody">ninguém está conduzindo</string>
@@ -7165,6 +7172,8 @@
     </plurals>
     <string name="taskMoveCrashHeld">O app parou de forma inesperada duas vezes durante a vez dela, então seu imediato escolhe como ela continua.</string>
     <string name="taskMoveWithFirstmate">Está com seu imediato.</string>
+    <string name="taskNextMoveCrewStopped">O tripulante dela a parou há %1$s e a moveu para o Backlog: %3$s. Ela aguarda: %2$s, e nada volta para revisão até ela começar.</string>
+    <string name="taskNextMoveReviewStopped">A revisão %2$s a parou há %1$s e a moveu para o Backlog: %4$s. Ela aguarda: %3$s, e nada volta para revisão até ela começar.</string>
     <string name="taskNoteReworkHeld">Segurei o cartão de mesclagem “%1$s” até as verificações da nova versão terminarem.</string>
     <string name="taskNoteSameFiles">%1$s tem os mesmos arquivos que %2$s, então a revisão e a prova daquela versão o cobrem.</string>
     <string name="taskOverrideDirectionGone">Sua diretriz d:%1$s não vale mais, então deixa de liberar %2$s nesta tarefa.</string>
@@ -7199,6 +7208,8 @@
     <string name="taskStatusComputerRestarting">%1$s está reiniciando</string>
     <string name="taskStatusComputerUpdating">%1$s está atualizando</string>
     <string name="taskStatusFirstmateOnStart">Seu imediato faz quando você pressiona Iniciar</string>
+    <string name="taskStatusStoppedByCrewmate">Parada pelo tripulante dela · %1$s</string>
+    <string name="taskStatusStoppedByReview">Parada pela revisão %1$s · %2$s</string>
     <string name="taskStatusWithFirstmate">Com seu imediato</string>
     <string name="taskTabActivity">Atividade</string>
     <string name="taskTabCards">Cartões</string>

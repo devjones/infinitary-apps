@@ -75,6 +75,7 @@
     "many": "Le tour de revue {round} sur {head} a trouvé {count} points à corriger ; l’app les a envoyés à l’équipier.",
     "other": "Le tour de revue {round} sur {head} a trouvé {count} points à corriger ; l’app les a envoyés à l’équipier."
   },
+  "recordHandoffHeld": "L’app a retenu une transmission de revue sur {head} jusqu’à ce que l’équipier puisse la recevoir.",
   "recordHandoffProof": "Le tour de revue {round} sur {head} a validé le code ; l’app a demandé à l’équipier la validation en direct.",
   "recordHandoffReread": "L’app a renvoyé la version {head} de {change} au relecteur pour le tour de revue {round}.",
   "recordHandoffShip": "Le tour de revue {round} sur {head} est réussi ; l’app a dit à l’équipier de livrer la modification.",

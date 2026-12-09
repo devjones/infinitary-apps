@@ -3620,6 +3620,7 @@ recordHandoffCard	count,head,round	count
 recordHandoffDecided		
 recordHandoffDecision		
 recordHandoffFix	count,head,round	count
+recordHandoffHeld	head	
 recordHandoffProof	head,round	
 recordHandoffReread	change,head,round	
 recordHandoffShip	head,round	
@@ -6257,6 +6258,12 @@ shellVoiceOpenWindowsSettings
 starAskButton		
 starAskLabel		
 starAskWords		
+taskBacklogCrewStopped	until,why	
+taskBacklogReviewStopped	review,until,why	
+taskBacklogStartedOnReason	reason	
+taskBacklogStartedOnReasonHeld	reason	
+taskBacklogStartedOnWords	words	
+taskBacklogStartedOnWordsHeld	words	
 taskBrowserDriverCaptain		
 taskBrowserDriverCrewmate		
 taskBrowserDriverNobody		
@@ -6306,6 +6313,8 @@ taskLeftoversEvidenceAnd	count,size	count
 taskLeftoversOthers	count,size	count
 taskMoveCrashHeld		
 taskMoveWithFirstmate		
+taskNextMoveCrewStopped	ago,until,why	
+taskNextMoveReviewStopped	ago,review,until,why	
 taskNoteReworkHeld	title	
 taskNoteSameFiles	head,reviewed	
 taskOverrideDirectionGone	direction,holds	
@@ -6340,6 +6349,8 @@ taskStartWithFirstmate	task
 taskStatusComputerRestarting	computer	
 taskStatusComputerUpdating	computer	
 taskStatusFirstmateOnStart		
+taskStatusStoppedByCrewmate	why	
+taskStatusStoppedByReview	review,why	
 taskStatusWithFirstmate		
 taskTabActivity		
 taskTabCards		

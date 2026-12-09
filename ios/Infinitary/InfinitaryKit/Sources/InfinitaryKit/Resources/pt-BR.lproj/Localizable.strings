@@ -3476,6 +3476,7 @@
 "recordGoQueued" = "você a colocou na fila, o que dá sinal verde quando as esperas terminarem";
 "recordHandoffDecided" = "O app enviou ao tripulante a escolha feita no cartão do revisor, depois que a revisão terminou.";
 "recordHandoffDecision" = "O app enviou ao tripulante a escolha feita no cartão do revisor.";
+"recordHandoffHeld" = "O app reteve uma entrega de revisão em %1$@ até que o tripulante pudesse recebê-la.";
 "recordHandoffProof" = "A rodada de revisão %2$@ em %1$@ aprovou o código; o app pediu ao tripulante a validação ao vivo.";
 "recordHandoffReread" = "O app devolveu a versão %2$@ de %1$@ ao revisor para a rodada de revisão %3$@.";
 "recordHandoffShip" = "A rodada de revisão %2$@ em %1$@ foi aprovada; o app disse ao tripulante para entregar a mudança.";
@@ -6046,6 +6047,12 @@
 "starAskButton" = "Dar uma estrela no GitHub";
 "starAskLabel" = "Código aberto";
 "starAskWords" = "O Infinitary é de código aberto. Se ele for útil para você, uma estrela no GitHub ajuda mais pessoas a descobri-lo.";
+"taskBacklogCrewStopped" = "O tripulante dela parou esta tarefa e a moveu para o Backlog: %2$@. Ela aguarda: %1$@. O trabalho dela fica guardado.";
+"taskBacklogReviewStopped" = "A revisão %1$@ parou esta tarefa e a moveu para o Backlog: %3$@. Ela aguarda: %2$@. O trabalho dela fica guardado.";
+"taskBacklogStartedOnReason" = "Seu imediato iniciou esta tarefa de novo a partir do Backlog: %1$@. O tripulante dela continua na mesma conversa.";
+"taskBacklogStartedOnReasonHeld" = "Seu imediato iniciou esta tarefa de novo a partir do Backlog: %1$@. O app parou de forma inesperada duas vezes durante a vez dela, então a vez continua retida até seu imediato orientá-la, reiniciá-la ou movê-la.";
+"taskBacklogStartedOnWords" = "Seu imediato iniciou esta tarefa de novo a partir do Backlog com base nas suas palavras: “%1$@”. O tripulante dela continua na mesma conversa.";
+"taskBacklogStartedOnWordsHeld" = "Seu imediato iniciou esta tarefa de novo a partir do Backlog com base nas suas palavras: “%1$@”. O app parou de forma inesperada duas vezes durante a vez dela, então a vez continua retida até seu imediato orientá-la, reiniciá-la ou movê-la.";
 "taskBrowserDriverCaptain" = "você tem o controle";
 "taskBrowserDriverCrewmate" = "o tripulante está conduzindo";
 "taskBrowserDriverNobody" = "ninguém está conduzindo";
@@ -6093,6 +6100,8 @@
 "taskLeftoversEvidence" = "a pasta de evidências, %1$@";
 "taskMoveCrashHeld" = "O app parou de forma inesperada duas vezes durante a vez dela, então seu imediato escolhe como ela continua.";
 "taskMoveWithFirstmate" = "Está com seu imediato.";
+"taskNextMoveCrewStopped" = "O tripulante dela a parou há %1$@ e a moveu para o Backlog: %3$@. Ela aguarda: %2$@, e nada volta para revisão até ela começar.";
+"taskNextMoveReviewStopped" = "A revisão %2$@ a parou há %1$@ e a moveu para o Backlog: %4$@. Ela aguarda: %3$@, e nada volta para revisão até ela começar.";
 "taskNoteReworkHeld" = "Segurei o cartão de mesclagem “%1$@” até as verificações da nova versão terminarem.";
 "taskNoteSameFiles" = "%1$@ tem os mesmos arquivos que %2$@, então a revisão e a prova daquela versão o cobrem.";
 "taskOverrideDirectionGone" = "Sua diretriz d:%1$@ não vale mais, então deixa de liberar %2$@ nesta tarefa.";
@@ -6127,6 +6136,8 @@
 "taskStatusComputerRestarting" = "%1$@ está reiniciando";
 "taskStatusComputerUpdating" = "%1$@ está atualizando";
 "taskStatusFirstmateOnStart" = "Seu imediato faz quando você pressiona Iniciar";
+"taskStatusStoppedByCrewmate" = "Parada pelo tripulante dela · %1$@";
+"taskStatusStoppedByReview" = "Parada pela revisão %1$@ · %2$@";
 "taskStatusWithFirstmate" = "Com seu imediato";
 "taskTabActivity" = "Atividade";
 "taskTabCards" = "Cartões";

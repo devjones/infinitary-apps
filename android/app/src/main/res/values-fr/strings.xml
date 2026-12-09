@@ -4203,6 +4203,7 @@
         <item quantity="many">Le tour de revue %3$s sur %2$s a trouvé %1$s points à corriger ; l’app les a envoyés à l’équipier.</item>
         <item quantity="other">Le tour de revue %3$s sur %2$s a trouvé %1$s points à corriger ; l’app les a envoyés à l’équipier.</item>
     </plurals>
+    <string name="recordHandoffHeld">L’app a retenu une transmission de revue sur %1$s jusqu’à ce que l’équipier puisse la recevoir.</string>
     <string name="recordHandoffProof">Le tour de revue %2$s sur %1$s a validé le code ; l’app a demandé à l’équipier la validation en direct.</string>
     <string name="recordHandoffReread">L’app a renvoyé la version %2$s de %1$s au relecteur pour le tour de revue %3$s.</string>
     <string name="recordHandoffShip">Le tour de revue %2$s sur %1$s est réussi ; l’app a dit à l’équipier de livrer la modification.</string>
@@ -7108,6 +7109,12 @@
     <string name="starAskButton">Ajouter une étoile sur GitHub</string>
     <string name="starAskLabel">Open source</string>
     <string name="starAskWords">Infinitary est open source. Si vous le trouvez utile, une étoile sur GitHub aide davantage de personnes à le découvrir.</string>
+    <string name="taskBacklogCrewStopped">Son équipier a arrêté cette tâche et l’a déplacée dans Réserve : %2$s. Elle attend : %1$s. Son travail est conservé.</string>
+    <string name="taskBacklogReviewStopped">Sa revue %1$s a arrêté cette tâche et l’a déplacée dans Réserve : %3$s. Elle attend : %2$s. Son travail est conservé.</string>
+    <string name="taskBacklogStartedOnReason">Votre second a redémarré cette tâche depuis Réserve : %1$s. Son équipier continue dans la même conversation.</string>
+    <string name="taskBacklogStartedOnReasonHeld">Votre second a redémarré cette tâche depuis Réserve : %1$s. L\'app s\'est arrêtée de façon inattendue deux fois pendant son tour, donc le tour reste retenu jusqu\'à ce que votre second l\'oriente, le relance ou le déplace.</string>
+    <string name="taskBacklogStartedOnWords">Votre second a redémarré cette tâche depuis Réserve sur vos mots : « %1$s ». Son équipier continue dans la même conversation.</string>
+    <string name="taskBacklogStartedOnWordsHeld">Votre second a redémarré cette tâche depuis Réserve sur vos mots : « %1$s ». L\'app s\'est arrêtée de façon inattendue deux fois pendant son tour, donc le tour reste retenu jusqu\'à ce que votre second l\'oriente, le relance ou le déplace.</string>
     <string name="taskBrowserDriverCaptain">vous avez la main</string>
     <string name="taskBrowserDriverCrewmate">l’équipier pilote</string>
     <string name="taskBrowserDriverNobody">personne ne pilote</string>
@@ -7165,6 +7172,8 @@
     </plurals>
     <string name="taskMoveCrashHeld">L\'app s\'est arrêtée de façon inattendue deux fois pendant son tour, donc votre second choisit comment elle continue.</string>
     <string name="taskMoveWithFirstmate">Elle est entre les mains de votre second.</string>
+    <string name="taskNextMoveCrewStopped">Son équipier l’a arrêtée il y a %1$s et l’a déplacée dans Réserve : %3$s. Elle attend : %2$s, et rien ne retourne en revue avant qu’elle démarre.</string>
+    <string name="taskNextMoveReviewStopped">Sa revue %2$s l’a arrêtée il y a %1$s et l’a déplacée dans Réserve : %4$s. Elle attend : %3$s, et rien ne retourne en revue avant qu’elle démarre.</string>
     <string name="taskNoteReworkHeld">Carte de fusion « %1$s » gardée de côté jusqu’à la fin des vérifications de sa nouvelle version.</string>
     <string name="taskNoteSameFiles">%1$s a les mêmes fichiers que %2$s : la revue et la preuve de cette version le couvrent.</string>
     <string name="taskOverrideDirectionGone">Votre consigne d:%1$s n’est plus en vigueur : elle ne lève plus %2$s sur cette tâche.</string>
@@ -7199,6 +7208,8 @@
     <string name="taskStatusComputerRestarting">%1$s redémarre</string>
     <string name="taskStatusComputerUpdating">%1$s se met à jour</string>
     <string name="taskStatusFirstmateOnStart">Votre second s’en charge quand vous appuyez sur Démarrer</string>
+    <string name="taskStatusStoppedByCrewmate">Arrêtée par son équipier · %1$s</string>
+    <string name="taskStatusStoppedByReview">Arrêtée par sa revue %1$s · %2$s</string>
     <string name="taskStatusWithFirstmate">Avec votre second</string>
     <string name="taskTabActivity">Activité</string>
     <string name="taskTabCards">Cartes</string>

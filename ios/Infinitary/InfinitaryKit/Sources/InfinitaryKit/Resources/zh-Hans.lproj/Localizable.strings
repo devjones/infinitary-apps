@@ -3476,6 +3476,7 @@
 "recordGoQueued" = "你把它放入队列，等待结束后即准许开始";
 "recordHandoffDecided" = "审查结束后，应用已把审查者卡片上的选择发给船员。";
 "recordHandoffDecision" = "应用已把审查者卡片上的选择发给船员。";
+"recordHandoffHeld" = "应用暂扣了 %1$@ 的一次审查交接，直到船员能够接收。";
 "recordHandoffProof" = "第 %2$@ 轮审查（%1$@）通过了代码，应用已请船员做实测验证。";
 "recordHandoffReread" = "应用已把 %1$@ 的版本 %2$@ 退回给审查者，进行第 %3$@ 轮审查。";
 "recordHandoffShip" = "第 %2$@ 轮审查（%1$@）已通过，应用已告诉船员交付这项更改。";
@@ -6046,6 +6047,12 @@
 "starAskButton" = "在 GitHub 上点星";
 "starAskLabel" = "开源";
 "starAskWords" = "Infinitary 是开源的。如果你觉得它有用，在 GitHub 上点一颗星能帮助更多人发现它。";
+"taskBacklogCrewStopped" = "它的船员停止了这个任务并移到待办列表：%2$@。它在等待：%1$@。工作已保留。";
+"taskBacklogReviewStopped" = "它的审查 %1$@ 停止了这个任务并移到待办列表：%3$@。它在等待：%2$@。工作已保留。";
+"taskBacklogStartedOnReason" = "你的大副从待办列表重新开始了这个任务：%1$@。它的船员在同一对话中继续。";
+"taskBacklogStartedOnReasonHeld" = "你的大副从待办列表重新开始了这个任务：%1$@。应用在它的回合中意外停止了两次，所以这个回合会一直暂停，直到你的大副给它指引、重新开始它或移走它。";
+"taskBacklogStartedOnWords" = "你的大副根据你的话从待办列表重新开始了这个任务：“%1$@”。它的船员在同一对话中继续。";
+"taskBacklogStartedOnWordsHeld" = "你的大副根据你的话从待办列表重新开始了这个任务：“%1$@”。应用在它的回合中意外停止了两次，所以这个回合会一直暂停，直到你的大副给它指引、重新开始它或移走它。";
 "taskBrowserDriverCaptain" = "由你操作";
 "taskBrowserDriverCrewmate" = "船员正在操作";
 "taskBrowserDriverNobody" = "没有人在操作";
@@ -6093,6 +6100,8 @@
 "taskLeftoversEvidence" = "证据文件夹，%1$@";
 "taskMoveCrashHeld" = "应用在它的回合中意外停止了两次，所以由你的大副决定如何继续。";
 "taskMoveWithFirstmate" = "它在你的大副手上。";
+"taskNextMoveCrewStopped" = "它的船员在 %1$@ 前停止了它并移到待办列表：%3$@。它在等待：%2$@。在它开始之前，不会有任何内容回到审查。";
+"taskNextMoveReviewStopped" = "它的审查 %2$@ 在 %1$@ 前停止了它并移到待办列表：%4$@。它在等待：%3$@。在它开始之前，不会有任何内容回到审查。";
 "taskNoteReworkHeld" = "在新版本的检查结束前，暂不把合并卡片“%1$@”交给你。";
 "taskNoteSameFiles" = "%1$@ 与 %2$@ 文件相同，因此那里的审查和证明也涵盖它。";
 "taskOverrideDirectionGone" = "你的指引 d:%1$@ 已不再有效，它在这个任务上不再越过%2$@的暂缓。";
@@ -6127,6 +6136,8 @@
 "taskStatusComputerRestarting" = "%1$@ 正在重启";
 "taskStatusComputerUpdating" = "%1$@ 正在更新";
 "taskStatusFirstmateOnStart" = "按下开始后由你的大副处理";
+"taskStatusStoppedByCrewmate" = "由它的船员停止 · %1$@";
+"taskStatusStoppedByReview" = "由它的审查 %1$@ 停止 · %2$@";
 "taskStatusWithFirstmate" = "由大副处理";
 "taskTabActivity" = "动态";
 "taskTabCards" = "卡片";

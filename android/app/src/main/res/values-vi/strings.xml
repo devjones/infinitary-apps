@@ -3913,6 +3913,7 @@
     <plurals name="recordHandoffFix">
         <item quantity="other">Vòng rà soát %3$s ở %2$s tìm thấy %1$s điểm cần sửa; ứng dụng đã gửi chúng cho thủy thủ.</item>
     </plurals>
+    <string name="recordHandoffHeld">Ứng dụng đã giữ một lần bàn giao rà soát ở %1$s cho đến khi thủy thủ có thể nhận.</string>
     <string name="recordHandoffProof">Vòng rà soát %2$s ở %1$s đã chấp nhận mã; ứng dụng đã nhờ thủy thủ kiểm chứng trực tiếp.</string>
     <string name="recordHandoffReread">Ứng dụng đã trả phiên bản %2$s của %1$s về cho người rà soát để làm vòng rà soát %3$s.</string>
     <string name="recordHandoffShip">Vòng rà soát %2$s ở %1$s đã qua; ứng dụng đã bảo thủy thủ giao thay đổi.</string>
@@ -6684,6 +6685,12 @@
     <string name="starAskButton">Tặng sao trên GitHub</string>
     <string name="starAskLabel">Mã nguồn mở</string>
     <string name="starAskWords">Infinitary là phần mềm mã nguồn mở. Nếu bạn thấy ứng dụng hữu ích, một ngôi sao trên GitHub sẽ giúp nhiều người biết đến hơn.</string>
+    <string name="taskBacklogCrewStopped">Thủy thủ của tác vụ đã dừng tác vụ này và chuyển về Kho chờ: %2$s. Đang chờ: %1$s. Công việc vẫn được giữ lại.</string>
+    <string name="taskBacklogReviewStopped">Lượt rà soát %1$s đã dừng tác vụ này và chuyển về Kho chờ: %3$s. Đang chờ: %2$s. Công việc vẫn được giữ lại.</string>
+    <string name="taskBacklogStartedOnReason">Thuyền phó của bạn đã bắt đầu lại tác vụ này từ Kho chờ: %1$s. Thủy thủ tiếp tục trong cùng cuộc trò chuyện.</string>
+    <string name="taskBacklogStartedOnReasonHeld">Thuyền phó của bạn đã bắt đầu lại tác vụ này từ Kho chờ: %1$s. Ứng dụng đã dừng bất ngờ hai lần trong lượt của tác vụ, nên lượt đó vẫn được giữ lại cho đến khi thuyền phó của bạn định hướng, khởi động lại hoặc chuyển nó.</string>
+    <string name="taskBacklogStartedOnWords">Thuyền phó của bạn đã bắt đầu lại tác vụ này từ Kho chờ theo lời bạn: “%1$s”. Thủy thủ tiếp tục trong cùng cuộc trò chuyện.</string>
+    <string name="taskBacklogStartedOnWordsHeld">Thuyền phó của bạn đã bắt đầu lại tác vụ này từ Kho chờ theo lời bạn: “%1$s”. Ứng dụng đã dừng bất ngờ hai lần trong lượt của tác vụ, nên lượt đó vẫn được giữ lại cho đến khi thuyền phó của bạn định hướng, khởi động lại hoặc chuyển nó.</string>
     <string name="taskBrowserDriverCaptain">bạn đang điều khiển</string>
     <string name="taskBrowserDriverCrewmate">thủy thủ đang điều khiển</string>
     <string name="taskBrowserDriverNobody">không ai đang điều khiển</string>
@@ -6737,6 +6744,8 @@
     </plurals>
     <string name="taskMoveCrashHeld">Ứng dụng đã dừng bất ngờ hai lần trong lượt của tác vụ, nên thuyền phó của bạn chọn cách tiếp tục.</string>
     <string name="taskMoveWithFirstmate">Tác vụ đang ở chỗ thuyền phó của bạn.</string>
+    <string name="taskNextMoveCrewStopped">Thủy thủ của tác vụ đã dừng nó %1$s trước và chuyển về Kho chờ: %3$s. Đang chờ: %2$s, và không có gì quay lại rà soát cho đến khi nó bắt đầu.</string>
+    <string name="taskNextMoveReviewStopped">Lượt rà soát %2$s đã dừng nó %1$s trước và chuyển về Kho chờ: %4$s. Đang chờ: %3$s, và không có gì quay lại rà soát cho đến khi nó bắt đầu.</string>
     <string name="taskNoteReworkHeld">Đã giữ thẻ gộp “%1$s” chưa gửi cho bạn cho đến khi các kiểm tra của phiên bản mới kết thúc.</string>
     <string name="taskNoteSameFiles">%1$s có cùng các tệp với %2$s, nên lượt rà soát và bằng chứng ở đó vẫn áp dụng cho nó.</string>
     <string name="taskOverrideDirectionGone">Chỉ dẫn d:%1$s của bạn không còn hiệu lực, nên nó ngừng vượt qua %2$s trên tác vụ này.</string>
@@ -6771,6 +6780,8 @@
     <string name="taskStatusComputerRestarting">%1$s đang khởi động lại</string>
     <string name="taskStatusComputerUpdating">%1$s đang cập nhật</string>
     <string name="taskStatusFirstmateOnStart">Thuyền phó của bạn sẽ thực hiện khi bạn nhấn Bắt đầu</string>
+    <string name="taskStatusStoppedByCrewmate">Thủy thủ của tác vụ đã dừng · %1$s</string>
+    <string name="taskStatusStoppedByReview">Lượt rà soát %1$s đã dừng · %2$s</string>
     <string name="taskStatusWithFirstmate">Đang ở chỗ thuyền phó của bạn</string>
     <string name="taskTabActivity">Hoạt động</string>
     <string name="taskTabCards">Thẻ</string>

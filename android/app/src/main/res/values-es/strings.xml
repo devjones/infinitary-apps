@@ -4203,6 +4203,7 @@
         <item quantity="many">La ronda de revisión %3$s en %2$s encontró %1$s cosas que corregir; la app se las envió al tripulante.</item>
         <item quantity="other">La ronda de revisión %3$s en %2$s encontró %1$s cosas que corregir; la app se las envió al tripulante.</item>
     </plurals>
+    <string name="recordHandoffHeld">La app retuvo una entrega de revisión en %1$s hasta que el tripulante pudo recibirla.</string>
     <string name="recordHandoffProof">La ronda de revisión %2$s en %1$s aprobó el código; la app le pidió al tripulante la validación en vivo.</string>
     <string name="recordHandoffReread">La app devolvió la versión %2$s de %1$s al revisor para la ronda de revisión %3$s.</string>
     <string name="recordHandoffShip">La ronda de revisión %2$s en %1$s se superó; la app le dijo al tripulante que entregue el cambio.</string>
@@ -7108,6 +7109,12 @@
     <string name="starAskButton">Dar una estrella en GitHub</string>
     <string name="starAskLabel">Código abierto</string>
     <string name="starAskWords">Infinitary es de código abierto. Si te resulta útil, una estrella en GitHub ayuda a que más personas lo descubran.</string>
+    <string name="taskBacklogCrewStopped">Su tripulante detuvo esta tarea y la movió a Pendientes: %2$s. Espera a: %1$s. Su trabajo se conserva.</string>
+    <string name="taskBacklogReviewStopped">Su revisión %1$s detuvo esta tarea y la movió a Pendientes: %3$s. Espera a: %2$s. Su trabajo se conserva.</string>
+    <string name="taskBacklogStartedOnReason">Tu primer oficial volvió a iniciar esta tarea desde Pendientes: %1$s. Su tripulante continúa en la misma conversación.</string>
+    <string name="taskBacklogStartedOnReasonHeld">Tu primer oficial volvió a iniciar esta tarea desde Pendientes: %1$s. La app se cerró de forma inesperada dos veces durante su turno, así que el turno sigue retenido hasta que tu primer oficial lo guíe, lo reinicie o lo mueva.</string>
+    <string name="taskBacklogStartedOnWords">Tu primer oficial volvió a iniciar esta tarea desde Pendientes por tus palabras: «%1$s». Su tripulante continúa en la misma conversación.</string>
+    <string name="taskBacklogStartedOnWordsHeld">Tu primer oficial volvió a iniciar esta tarea desde Pendientes por tus palabras: «%1$s». La app se cerró de forma inesperada dos veces durante su turno, así que el turno sigue retenido hasta que tu primer oficial lo guíe, lo reinicie o lo mueva.</string>
     <string name="taskBrowserDriverCaptain">tienes el control</string>
     <string name="taskBrowserDriverCrewmate">el tripulante lo está manejando</string>
     <string name="taskBrowserDriverNobody">nadie lo está manejando</string>
@@ -7165,6 +7172,8 @@
     </plurals>
     <string name="taskMoveCrashHeld">La app se cerró de forma inesperada dos veces durante su turno, así que tu primer oficial decide cómo sigue.</string>
     <string name="taskMoveWithFirstmate">Está con tu primer oficial.</string>
+    <string name="taskNextMoveCrewStopped">Su tripulante la detuvo hace %1$s y la movió a Pendientes: %3$s. Espera a: %2$s, y nada vuelve a revisión hasta que se inicie.</string>
+    <string name="taskNextMoveReviewStopped">Su revisión %2$s la detuvo hace %1$s y la movió a Pendientes: %4$s. Espera a: %3$s, y nada vuelve a revisión hasta que se inicie.</string>
     <string name="taskNoteReworkHeld">Retuve la tarjeta de fusión «%1$s» hasta que terminen las comprobaciones de su nueva versión.</string>
     <string name="taskNoteSameFiles">%1$s tiene los mismos archivos que %2$s, así que la revisión y la prueba de esa versión lo cubren.</string>
     <string name="taskOverrideDirectionGone">Tu directriz d:%1$s ya no está vigente, así que deja de superar %2$s en esta tarea.</string>
@@ -7199,6 +7208,8 @@
     <string name="taskStatusComputerRestarting">%1$s se está reiniciando</string>
     <string name="taskStatusComputerUpdating">%1$s se está actualizando</string>
     <string name="taskStatusFirstmateOnStart">Tu primer oficial la hace cuando pulsas Iniciar</string>
+    <string name="taskStatusStoppedByCrewmate">Detenida por su tripulante · %1$s</string>
+    <string name="taskStatusStoppedByReview">Detenida por su revisión %1$s · %2$s</string>
     <string name="taskStatusWithFirstmate">Con tu primer oficial</string>
     <string name="taskTabActivity">Actividad</string>
     <string name="taskTabCards">Tarjetas</string>

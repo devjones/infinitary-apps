@@ -3913,6 +3913,7 @@
     <plurals name="recordHandoffFix">
         <item quantity="other">レビューの第%3$sラウンド（%2$s）で直す点が%1$s件見つかり、アプリが乗組員に送りました。</item>
     </plurals>
+    <string name="recordHandoffHeld">アプリは%1$sのレビューの引き渡しを、乗組員が受け取れるようになるまで保留しました。</string>
     <string name="recordHandoffProof">レビューの第%2$sラウンド（%1$s）でコードが通り、アプリが乗組員に実地検証を頼みました。</string>
     <string name="recordHandoffReread">アプリが %1$s のバージョン %2$s を、レビューの第%3$sラウンドのためにレビュー担当へ戻しました。</string>
     <string name="recordHandoffShip">レビューの第%2$sラウンド（%1$s）が通り、アプリが乗組員に変更を届けるよう伝えました。</string>
@@ -6684,6 +6685,12 @@
     <string name="starAskButton">GitHub でスターを付ける</string>
     <string name="starAskLabel">オープンソース</string>
     <string name="starAskWords">Infinitary はオープンソースです。役に立つと感じたら、GitHub でスターを付けていただくと、より多くの人に見つけてもらえます。</string>
+    <string name="taskBacklogCrewStopped">担当の乗組員がこのタスクを停止し、バックログに移動しました: %2$s。待っているもの: %1$s。作業は保持されます。</string>
+    <string name="taskBacklogReviewStopped">レビュー %1$s がこのタスクを停止し、バックログに移動しました: %3$s。待っているもの: %2$s。作業は保持されます。</string>
+    <string name="taskBacklogStartedOnReason">一等航海士がこのタスクをバックログから再開しました: %1$s。担当の乗組員が同じ会話で続けます。</string>
+    <string name="taskBacklogStartedOnReasonHeld">一等航海士がこのタスクをバックログから再開しました: %1$s。このタスクのターン中にアプリが予期せず2回停止したため、一等航海士が指示を送るか、再開するか、移すまでターンは保留のままです。</string>
+    <string name="taskBacklogStartedOnWords">一等航海士があなたの言葉を受けてこのタスクをバックログから再開しました:「%1$s」。担当の乗組員が同じ会話で続けます。</string>
+    <string name="taskBacklogStartedOnWordsHeld">一等航海士があなたの言葉を受けてこのタスクをバックログから再開しました:「%1$s」。このタスクのターン中にアプリが予期せず2回停止したため、一等航海士が指示を送るか、再開するか、移すまでターンは保留のままです。</string>
     <string name="taskBrowserDriverCaptain">あなたが操作中</string>
     <string name="taskBrowserDriverCrewmate">乗組員が操作中</string>
     <string name="taskBrowserDriverNobody">誰も操作していません</string>
@@ -6737,6 +6744,8 @@
     </plurals>
     <string name="taskMoveCrashHeld">このタスクのターン中にアプリが予期せず2回停止したため、続け方は一等航海士が選びます。</string>
     <string name="taskMoveWithFirstmate">一等航海士が担当しています。</string>
+    <string name="taskNextMoveCrewStopped">担当の乗組員が %1$s 前に停止し、バックログに移動しました: %3$s。待っているもの: %2$s。開始されるまで、何もレビューに戻りません。</string>
+    <string name="taskNextMoveReviewStopped">レビュー %2$s が %1$s 前に停止し、バックログに移動しました: %4$s。待っているもの: %3$s。開始されるまで、何もレビューに戻りません。</string>
     <string name="taskNoteReworkHeld">新しいバージョンのチェックが終わるまで、マージカード「%1$s」をあなたに戻さずにおきました。</string>
     <string name="taskNoteSameFiles">%1$s は %2$s と同じファイルなので、そこでのレビューと証明がこのバージョンにも適用されます。</string>
     <string name="taskOverrideDirectionGone">あなたの方針 d:%1$s は有効でなくなったため、このタスクで%2$sの保留を越えられなくなりました。</string>
@@ -6771,6 +6780,8 @@
     <string name="taskStatusComputerRestarting">%1$s は再起動中</string>
     <string name="taskStatusComputerUpdating">%1$s は更新中</string>
     <string name="taskStatusFirstmateOnStart">開始を押すと一等航海士が担当します</string>
+    <string name="taskStatusStoppedByCrewmate">担当の乗組員が停止 · %1$s</string>
+    <string name="taskStatusStoppedByReview">レビュー %1$s が停止 · %2$s</string>
     <string name="taskStatusWithFirstmate">一等航海士が担当中</string>
     <string name="taskTabActivity">アクティビティ</string>
     <string name="taskTabCards">カード</string>

@@ -3476,6 +3476,7 @@
 "recordGoQueued" = "du hast es eingereiht, das gibt es frei, sobald seine Wartezeiten enden";
 "recordHandoffDecided" = "Die App hat die Wahl auf der Karte des Reviewers an das Crewmitglied geschickt, nachdem das Review abgeschlossen war.";
 "recordHandoffDecision" = "Die App hat die Wahl auf der Karte des Reviewers an das Crewmitglied geschickt.";
+"recordHandoffHeld" = "Die App hat eine Review-Übergabe bei %1$@ zurückgehalten, bis das Crewmitglied sie annehmen konnte.";
 "recordHandoffProof" = "Review-Runde %2$@ bei %1$@ hat den Code bestanden; die App hat das Crewmitglied um die Live-Prüfung gebeten.";
 "recordHandoffReread" = "Die App hat Version %2$@ von %1$@ für Review-Runde %3$@ an den Reviewer zurückgegeben.";
 "recordHandoffShip" = "Review-Runde %2$@ bei %1$@ ist bestanden; die App hat dem Crewmitglied gesagt, die Änderung auszuliefern.";
@@ -6046,6 +6047,12 @@
 "starAskButton" = "Auf GitHub mit einem Stern markieren";
 "starAskLabel" = "Open Source";
 "starAskWords" = "Infinitary ist Open Source. Wenn du es nützlich findest, hilft ein Stern auf GitHub mehr Menschen, es zu entdecken.";
+"taskBacklogCrewStopped" = "Ihr Crewmitglied hat diese Aufgabe gestoppt und ins Backlog verschoben: %2$@. Sie wartet auf: %1$@. Ihre Arbeit bleibt erhalten.";
+"taskBacklogReviewStopped" = "Ihr Review %1$@ hat diese Aufgabe gestoppt und ins Backlog verschoben: %3$@. Sie wartet auf: %2$@. Ihre Arbeit bleibt erhalten.";
+"taskBacklogStartedOnReason" = "Dein erster Offizier hat diese Aufgabe wieder aus dem Backlog gestartet: %1$@. Ihr Crewmitglied macht im selben Gespräch weiter.";
+"taskBacklogStartedOnReasonHeld" = "Dein erster Offizier hat diese Aufgabe wieder aus dem Backlog gestartet: %1$@. Die App wurde während ihres Zugs zweimal unerwartet beendet, deshalb bleibt der Zug angehalten, bis dein erster Offizier ihn lenkt, neu startet oder verschiebt.";
+"taskBacklogStartedOnWords" = "Dein erster Offizier hat diese Aufgabe auf deine Worte hin wieder aus dem Backlog gestartet: „%1$@“. Ihr Crewmitglied macht im selben Gespräch weiter.";
+"taskBacklogStartedOnWordsHeld" = "Dein erster Offizier hat diese Aufgabe auf deine Worte hin wieder aus dem Backlog gestartet: „%1$@“. Die App wurde während ihres Zugs zweimal unerwartet beendet, deshalb bleibt der Zug angehalten, bis dein erster Offizier ihn lenkt, neu startet oder verschiebt.";
 "taskBrowserDriverCaptain" = "du hast die Steuerung";
 "taskBrowserDriverCrewmate" = "das Crewmitglied steuert";
 "taskBrowserDriverNobody" = "niemand steuert";
@@ -6093,6 +6100,8 @@
 "taskLeftoversEvidence" = "der Belegordner, %1$@";
 "taskMoveCrashHeld" = "Die App wurde während ihres Zugs zweimal unerwartet beendet, deshalb entscheidet dein erster Offizier, wie es weitergeht.";
 "taskMoveWithFirstmate" = "Sie liegt bei deinem ersten Offizier.";
+"taskNextMoveCrewStopped" = "Ihr Crewmitglied hat sie vor %1$@ gestoppt und ins Backlog verschoben: %3$@. Sie wartet auf: %2$@, und nichts geht zurück ins Review, bis sie startet.";
+"taskNextMoveReviewStopped" = "Ihr Review %2$@ hat sie vor %1$@ gestoppt und ins Backlog verschoben: %4$@. Sie wartet auf: %3$@, und nichts geht zurück ins Review, bis sie startet.";
 "taskNoteReworkHeld" = "Die Karte zum Zusammenführen „%1$@“ zurückgehalten, bis die Überprüfungen ihrer neuen Version fertig sind.";
 "taskNoteSameFiles" = "%1$@ hat dieselben Dateien wie %2$@, daher gelten das Review und der Nachweis dort auch hierfür.";
 "taskOverrideDirectionGone" = "Deine Vorgabe d:%1$@ gilt nicht mehr, daher halten diese Punkte die Aufgabe wieder zurück: %2$@.";
@@ -6127,6 +6136,8 @@
 "taskStatusComputerRestarting" = "%1$@ wird neu gestartet";
 "taskStatusComputerUpdating" = "%1$@ wird aktualisiert";
 "taskStatusFirstmateOnStart" = "Dein erster Offizier erledigt sie, wenn du auf Starten drückst";
+"taskStatusStoppedByCrewmate" = "Von ihrem Crewmitglied gestoppt · %1$@";
+"taskStatusStoppedByReview" = "Von ihrem Review %1$@ gestoppt · %2$@";
 "taskStatusWithFirstmate" = "Bei deinem ersten Offizier";
 "taskTabActivity" = "Aktivität";
 "taskTabCards" = "Karten";

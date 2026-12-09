@@ -3476,6 +3476,7 @@
 "recordGoQueued" = "vous l'avez mise en attente, ce qui lui donne le feu vert quand ses attentes prennent fin";
 "recordHandoffDecided" = "L’app a envoyé à l’équipier le choix fait sur la carte du relecteur, après la clôture de la revue.";
 "recordHandoffDecision" = "L’app a envoyé à l’équipier le choix fait sur la carte du relecteur.";
+"recordHandoffHeld" = "L’app a retenu une transmission de revue sur %1$@ jusqu’à ce que l’équipier puisse la recevoir.";
 "recordHandoffProof" = "Le tour de revue %2$@ sur %1$@ a validé le code ; l’app a demandé à l’équipier la validation en direct.";
 "recordHandoffReread" = "L’app a renvoyé la version %2$@ de %1$@ au relecteur pour le tour de revue %3$@.";
 "recordHandoffShip" = "Le tour de revue %2$@ sur %1$@ est réussi ; l’app a dit à l’équipier de livrer la modification.";
@@ -6046,6 +6047,12 @@
 "starAskButton" = "Ajouter une étoile sur GitHub";
 "starAskLabel" = "Open source";
 "starAskWords" = "Infinitary est open source. Si vous le trouvez utile, une étoile sur GitHub aide davantage de personnes à le découvrir.";
+"taskBacklogCrewStopped" = "Son équipier a arrêté cette tâche et l’a déplacée dans Réserve : %2$@. Elle attend : %1$@. Son travail est conservé.";
+"taskBacklogReviewStopped" = "Sa revue %1$@ a arrêté cette tâche et l’a déplacée dans Réserve : %3$@. Elle attend : %2$@. Son travail est conservé.";
+"taskBacklogStartedOnReason" = "Votre second a redémarré cette tâche depuis Réserve : %1$@. Son équipier continue dans la même conversation.";
+"taskBacklogStartedOnReasonHeld" = "Votre second a redémarré cette tâche depuis Réserve : %1$@. L'app s'est arrêtée de façon inattendue deux fois pendant son tour, donc le tour reste retenu jusqu'à ce que votre second l'oriente, le relance ou le déplace.";
+"taskBacklogStartedOnWords" = "Votre second a redémarré cette tâche depuis Réserve sur vos mots : « %1$@ ». Son équipier continue dans la même conversation.";
+"taskBacklogStartedOnWordsHeld" = "Votre second a redémarré cette tâche depuis Réserve sur vos mots : « %1$@ ». L'app s'est arrêtée de façon inattendue deux fois pendant son tour, donc le tour reste retenu jusqu'à ce que votre second l'oriente, le relance ou le déplace.";
 "taskBrowserDriverCaptain" = "vous avez la main";
 "taskBrowserDriverCrewmate" = "l’équipier pilote";
 "taskBrowserDriverNobody" = "personne ne pilote";
@@ -6093,6 +6100,8 @@
 "taskLeftoversEvidence" = "le dossier des preuves, %1$@";
 "taskMoveCrashHeld" = "L'app s'est arrêtée de façon inattendue deux fois pendant son tour, donc votre second choisit comment elle continue.";
 "taskMoveWithFirstmate" = "Elle est entre les mains de votre second.";
+"taskNextMoveCrewStopped" = "Son équipier l’a arrêtée il y a %1$@ et l’a déplacée dans Réserve : %3$@. Elle attend : %2$@, et rien ne retourne en revue avant qu’elle démarre.";
+"taskNextMoveReviewStopped" = "Sa revue %2$@ l’a arrêtée il y a %1$@ et l’a déplacée dans Réserve : %4$@. Elle attend : %3$@, et rien ne retourne en revue avant qu’elle démarre.";
 "taskNoteReworkHeld" = "Carte de fusion « %1$@ » gardée de côté jusqu’à la fin des vérifications de sa nouvelle version.";
 "taskNoteSameFiles" = "%1$@ a les mêmes fichiers que %2$@ : la revue et la preuve de cette version le couvrent.";
 "taskOverrideDirectionGone" = "Votre consigne d:%1$@ n’est plus en vigueur : elle ne lève plus %2$@ sur cette tâche.";
@@ -6127,6 +6136,8 @@
 "taskStatusComputerRestarting" = "%1$@ redémarre";
 "taskStatusComputerUpdating" = "%1$@ se met à jour";
 "taskStatusFirstmateOnStart" = "Votre second s’en charge quand vous appuyez sur Démarrer";
+"taskStatusStoppedByCrewmate" = "Arrêtée par son équipier · %1$@";
+"taskStatusStoppedByReview" = "Arrêtée par sa revue %1$@ · %2$@";
 "taskStatusWithFirstmate" = "Avec votre second";
 "taskTabActivity" = "Activité";
 "taskTabCards" = "Cartes";

@@ -3476,6 +3476,7 @@
 "recordGoQueued" = "あなたが待機に入れたため、待っているものが終わると開始が許可されます";
 "recordHandoffDecided" = "レビューが終わった後、アプリがレビュー担当のカードでの選択を乗組員に送りました。";
 "recordHandoffDecision" = "アプリがレビュー担当のカードでの選択を乗組員に送りました。";
+"recordHandoffHeld" = "アプリは%1$@のレビューの引き渡しを、乗組員が受け取れるようになるまで保留しました。";
 "recordHandoffProof" = "レビューの第%2$@ラウンド（%1$@）でコードが通り、アプリが乗組員に実地検証を頼みました。";
 "recordHandoffReread" = "アプリが %1$@ のバージョン %2$@ を、レビューの第%3$@ラウンドのためにレビュー担当へ戻しました。";
 "recordHandoffShip" = "レビューの第%2$@ラウンド（%1$@）が通り、アプリが乗組員に変更を届けるよう伝えました。";
@@ -6046,6 +6047,12 @@
 "starAskButton" = "GitHub でスターを付ける";
 "starAskLabel" = "オープンソース";
 "starAskWords" = "Infinitary はオープンソースです。役に立つと感じたら、GitHub でスターを付けていただくと、より多くの人に見つけてもらえます。";
+"taskBacklogCrewStopped" = "担当の乗組員がこのタスクを停止し、バックログに移動しました: %2$@。待っているもの: %1$@。作業は保持されます。";
+"taskBacklogReviewStopped" = "レビュー %1$@ がこのタスクを停止し、バックログに移動しました: %3$@。待っているもの: %2$@。作業は保持されます。";
+"taskBacklogStartedOnReason" = "一等航海士がこのタスクをバックログから再開しました: %1$@。担当の乗組員が同じ会話で続けます。";
+"taskBacklogStartedOnReasonHeld" = "一等航海士がこのタスクをバックログから再開しました: %1$@。このタスクのターン中にアプリが予期せず2回停止したため、一等航海士が指示を送るか、再開するか、移すまでターンは保留のままです。";
+"taskBacklogStartedOnWords" = "一等航海士があなたの言葉を受けてこのタスクをバックログから再開しました:「%1$@」。担当の乗組員が同じ会話で続けます。";
+"taskBacklogStartedOnWordsHeld" = "一等航海士があなたの言葉を受けてこのタスクをバックログから再開しました:「%1$@」。このタスクのターン中にアプリが予期せず2回停止したため、一等航海士が指示を送るか、再開するか、移すまでターンは保留のままです。";
 "taskBrowserDriverCaptain" = "あなたが操作中";
 "taskBrowserDriverCrewmate" = "乗組員が操作中";
 "taskBrowserDriverNobody" = "誰も操作していません";
@@ -6093,6 +6100,8 @@
 "taskLeftoversEvidence" = "証拠フォルダ、%1$@";
 "taskMoveCrashHeld" = "このタスクのターン中にアプリが予期せず2回停止したため、続け方は一等航海士が選びます。";
 "taskMoveWithFirstmate" = "一等航海士が担当しています。";
+"taskNextMoveCrewStopped" = "担当の乗組員が %1$@ 前に停止し、バックログに移動しました: %3$@。待っているもの: %2$@。開始されるまで、何もレビューに戻りません。";
+"taskNextMoveReviewStopped" = "レビュー %2$@ が %1$@ 前に停止し、バックログに移動しました: %4$@。待っているもの: %3$@。開始されるまで、何もレビューに戻りません。";
 "taskNoteReworkHeld" = "新しいバージョンのチェックが終わるまで、マージカード「%1$@」をあなたに戻さずにおきました。";
 "taskNoteSameFiles" = "%1$@ は %2$@ と同じファイルなので、そこでのレビューと証明がこのバージョンにも適用されます。";
 "taskOverrideDirectionGone" = "あなたの方針 d:%1$@ は有効でなくなったため、このタスクで%2$@の保留を越えられなくなりました。";
@@ -6127,6 +6136,8 @@
 "taskStatusComputerRestarting" = "%1$@ は再起動中";
 "taskStatusComputerUpdating" = "%1$@ は更新中";
 "taskStatusFirstmateOnStart" = "開始を押すと一等航海士が担当します";
+"taskStatusStoppedByCrewmate" = "担当の乗組員が停止 · %1$@";
+"taskStatusStoppedByReview" = "レビュー %1$@ が停止 · %2$@";
 "taskStatusWithFirstmate" = "一等航海士が担当中";
 "taskTabActivity" = "アクティビティ";
 "taskTabCards" = "カード";

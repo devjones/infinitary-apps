@@ -20,6 +20,7 @@ import { fencedListReminder } from "@shared/outsideData";
 import { keptRecoveryWaySchema, workWaitSchema } from "@shared/recovery";
 import { deliveryFor } from "@shared/repos";
 import { type PlanItem, planOf, readPlanItems } from "@shared/taskPlan";
+import type { CrewStop } from "@shared/tasks";
 import { taskTitleRefusal } from "@shared/taskTitle";
 import { cutText } from "@shared/textCut";
 import { parseWithZodRefusal } from "@shared/zodRefusal";
@@ -67,6 +68,8 @@ export type ReportIntakeHost = {
   personalFacts(): PersonalBriefFacts | undefined;
   /** The builder a review task reads: its parent, the one stored join. */
   reviewBuilderOf(record: TaskRecord | undefined): TaskRecord | undefined;
+  /** Move a task to the backlog as its crew's own stop (`HostOps.crewStop`). */
+  crewStop(taskId: string, stop: CrewStop): { ok: boolean; text: string };
   /** A crewmate's proof of life: its quiet clock starts again. */
   noteTaskActivity(task: TaskRuntime): void;
   /** Deliver the inbox's waiting rows now (`FirstmateHooks.pokeInbox`). */
@@ -461,7 +464,8 @@ export class ReportIntake {
       !declaration.needsFirstmate &&
       !declaration.responses?.length &&
       !declaration.wait &&
-      !declaration.finished
+      !declaration.finished &&
+      !declaration.stop
     )
       return `Validation ${input.kind} recorded at ${recordedAt}.${approvedFrom || " This records facts, not a finished-work report or permission."} Continue the task; report when the first mate must act.`;
     return `${this.recordExplicitReport(task, text, summary, declaration, responseText)} Validation recorded at ${recordedAt}.${approvedFrom}`;
@@ -555,6 +559,7 @@ export class ReportIntake {
       }
     }
     if (linked) receipt.push(linked);
+    if (declaration?.stop) receipt.push(this.applyStop(task, declaration.stop));
     const review = this.ownReviewNamed(task, declared);
     if (review)
       receipt.push(
@@ -763,7 +768,9 @@ export class ReportIntake {
       if (request?.card && !this.options.inbox.savedResponse(response.responseId))
         this.checkResponseCard(request.card);
     }
+    const stop = this.checkStop(declared);
     const needs = {
+      ...(stop ? { stop } : {}),
       ...(responses?.length ? { responses } : {}),
       ...(waitsOn ? { waitsOn } : {}),
       ...(workWait ? { workWait } : {}),
@@ -791,6 +798,39 @@ export class ReportIntake {
       ...needs,
       ...withWhole(),
     };
+  }
+
+  /**
+   * A report's stop (#357): why and until, both said, and never beside a
+   * finish or a wait of its own, since the stop is the task's wait.
+   */
+  private checkStop(declared: ReportDeclaration | undefined) {
+    if (!declared?.stop) return undefined;
+    const why = declared.stop.why.replace(/\s+/g, " ").trim();
+    const until = declared.stop.until.replace(/\s+/g, " ").trim();
+    if (!why || !until)
+      throw new Error(
+        "Report refused: stop needs why (the instruction, check or captain's words that say to pause) and until (what starts it again).",
+      );
+    if (declared.finished || declared.wait || declared.checkBack)
+      throw new Error(
+        "Report refused: stop is your task's wait until a recorded start; pass it without finished, waiting_on_captain or check_back.",
+      );
+    return { why, until };
+  }
+
+  /** Apply a report's stop at once: a review's moves the change it reads. */
+  private applyStop(task: TaskRuntime, stop: { why: string; until: string }): string {
+    const record = this.options.tasks.get(task.id);
+    const isReview = record?.shape?.kind === "review";
+    const builder = isReview ? this.host.reviewBuilderOf(record) : undefined;
+    if (isReview && !builder)
+      // i18n-exempt: the report tool's receipt, served only to the crewmate
+      return "The stop moved nothing: this review reads no change the host can name.";
+    const stopped = builder
+      ? this.host.crewStop(builder.id, { by: "review", review: record?.key || task.id, ...stop })
+      : this.host.crewStop(task.id, { by: "crewmate", ...stop });
+    return stopped.text;
   }
 
   /**

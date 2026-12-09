@@ -13,9 +13,11 @@ import {
 } from "@shared/recordDrop";
 import type { WorkShape } from "@shared/routingPolicy";
 import {
+  type BacklogStart,
   backlogActivity,
   CAPTAIN_STOP_ACTIVITY,
   captainStopRefusal,
+  crewStopActivity,
   leftBacklogActivity,
   QUEUE_POLICY,
   QUEUED_ACTIVITY,
@@ -24,9 +26,10 @@ import {
   queuePartsRefusal,
   queueStartedBacklogRefusal,
   queueStartedRefusal,
+  startedOnActivity,
   UNQUEUED_ACTIVITY,
 } from "@shared/taskQueue";
-import { isUnstartedWork } from "@shared/tasks";
+import { type CrewStop, crewStopSchema, isUnstartedWork } from "@shared/tasks";
 import type { TaskEventActor } from "../storage/taskEventStore";
 import type { TaskGate, TaskRecord } from "../storage/taskRecords";
 import { START_AGAIN_KEY, TaskGraphRefusal } from "./taskGraph";
@@ -247,6 +250,8 @@ export class TaskStarts {
       panel?: string;
       /** One sentence on why started work went back to the backlog. */
       reason?: string;
+      /** The crew's own stop on started work, which its line names (`crewStopOf`). */
+      stop?: CrewStop;
     },
   ): { ok: true; changed: boolean } | { ok: false; text: string } {
     const run = this.writer.write(
@@ -265,18 +270,19 @@ export class TaskStarts {
             recoveryAt: null,
             updatedAt: at,
           });
+          const crewLine = input.stop ? crewStopActivity(input.stop) : undefined;
           this.writer.addEvent({
             taskId: id,
             at,
             actor: input.actor,
             kind: "note",
-            text: backlogActivity(
-              input.actor === "captain" ? "captain" : "firstmate",
-              input.reason,
-            ),
+            text:
+              crewLine?.text ??
+              backlogActivity(input.actor === "captain" ? "captain" : "firstmate", input.reason),
             data: {
               backlog: "entered",
               ...(input.reason ? { reason: input.reason } : {}),
+              ...(input.stop ? { crewStop: input.stop, said: crewLine?.said } : {}),
               ...(input.via ? { via: input.via } : {}),
               ...(input.panel ? { panel: input.panel } : {}),
               news: true,
@@ -333,6 +339,8 @@ export class TaskStarts {
       via?: typeof TASK_CARD_VIA;
       panel?: string;
       crashHeld?: boolean;
+      /** What the first mate's start rested on, which its line names. */
+      basis?: BacklogStart;
     },
   ): boolean {
     const run = this.writer.write((): boolean => {
@@ -341,26 +349,31 @@ export class TaskStarts {
       const at = this.writer.now();
       this.writer.patch(id, { backlogSince: null, idleSince: at, updatedAt: at });
       const actor = input.actor === "captain" ? "captain" : "firstmate";
-      // A crash-held turn stays held (docs/inbox.md), so its line says so.
-      const held = input.crashHeld
-        ? saidLine(
-            said(
-              actor === "captain"
-                ? "taskRecordLeftBacklogHeldYou"
-                : "taskRecordLeftBacklogHeldFirstmate",
-            ),
-          )
-        : undefined;
+      const basis = input.actor !== "captain" ? input.basis : undefined;
+      // A crash-held turn stays held (docs/inbox.md), so its line says so,
+      // beside the basis a first mate's start rested on.
+      const line = basis
+        ? startedOnActivity(basis, input.crashHeld)
+        : input.crashHeld
+          ? saidLine(
+              said(
+                actor === "captain"
+                  ? "taskRecordLeftBacklogHeldYou"
+                  : "taskRecordLeftBacklogHeldFirstmate",
+              ),
+            )
+          : undefined;
       this.writer.addEvent({
         taskId: id,
         at,
         actor: input.actor,
         kind: "note",
-        text: held?.text ?? leftBacklogActivity(actor),
+        text: line?.text ?? leftBacklogActivity(actor),
         data: {
-          ...(held ? { said: held.said } : {}),
+          ...(line ? { said: line.said } : {}),
           backlog: "left",
           waited: at - record.backlogSince,
+          ...(basis ? { basis } : {}),
           ...(input.via ? { via: input.via } : {}),
           ...(input.panel ? { panel: input.panel } : {}),
           news: true,
@@ -410,6 +423,22 @@ export class TaskStarts {
       },
     );
     return run();
+  }
+
+  /**
+   * The crew's stop holding this started task in the backlog (INF-10347's
+   * plan, part crew-stop): its current stay began with its crewmate's or its
+   * review's stop and no line has moved it since. Undefined for a task the
+   * captain or the first mate parked, and for one not in the backlog.
+   */
+  crewStopOf(record: TaskRecord): CrewStop | undefined {
+    if (record.kind !== "work" || record.status !== "active" || record.backlogSince == null)
+      return undefined;
+    const line = this.writer.events.latestStopLine(record.id);
+    if (!line || line.at < record.backlogSince || line.data?.backlog !== "entered")
+      return undefined;
+    const stop = crewStopSchema.safeParse(line.data?.crewStop);
+    return stop.success ? stop.data : undefined;
   }
 
   /** When the newest line that stopped or started this task was written, if any. */

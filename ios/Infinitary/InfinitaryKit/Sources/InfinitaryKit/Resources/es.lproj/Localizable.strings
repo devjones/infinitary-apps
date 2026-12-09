@@ -3476,6 +3476,7 @@
 "recordGoQueued" = "lo pusiste en cola, lo que le da luz verde cuando terminen sus esperas";
 "recordHandoffDecided" = "La app le envió al tripulante la elección hecha en la tarjeta del revisor, después de que terminó la revisión.";
 "recordHandoffDecision" = "La app le envió al tripulante la elección hecha en la tarjeta del revisor.";
+"recordHandoffHeld" = "La app retuvo una entrega de revisión en %1$@ hasta que el tripulante pudo recibirla.";
 "recordHandoffProof" = "La ronda de revisión %2$@ en %1$@ aprobó el código; la app le pidió al tripulante la validación en vivo.";
 "recordHandoffReread" = "La app devolvió la versión %2$@ de %1$@ al revisor para la ronda de revisión %3$@.";
 "recordHandoffShip" = "La ronda de revisión %2$@ en %1$@ se superó; la app le dijo al tripulante que entregue el cambio.";
@@ -6046,6 +6047,12 @@
 "starAskButton" = "Dar una estrella en GitHub";
 "starAskLabel" = "Código abierto";
 "starAskWords" = "Infinitary es de código abierto. Si te resulta útil, una estrella en GitHub ayuda a que más personas lo descubran.";
+"taskBacklogCrewStopped" = "Su tripulante detuvo esta tarea y la movió a Pendientes: %2$@. Espera a: %1$@. Su trabajo se conserva.";
+"taskBacklogReviewStopped" = "Su revisión %1$@ detuvo esta tarea y la movió a Pendientes: %3$@. Espera a: %2$@. Su trabajo se conserva.";
+"taskBacklogStartedOnReason" = "Tu primer oficial volvió a iniciar esta tarea desde Pendientes: %1$@. Su tripulante continúa en la misma conversación.";
+"taskBacklogStartedOnReasonHeld" = "Tu primer oficial volvió a iniciar esta tarea desde Pendientes: %1$@. La app se cerró de forma inesperada dos veces durante su turno, así que el turno sigue retenido hasta que tu primer oficial lo guíe, lo reinicie o lo mueva.";
+"taskBacklogStartedOnWords" = "Tu primer oficial volvió a iniciar esta tarea desde Pendientes por tus palabras: «%1$@». Su tripulante continúa en la misma conversación.";
+"taskBacklogStartedOnWordsHeld" = "Tu primer oficial volvió a iniciar esta tarea desde Pendientes por tus palabras: «%1$@». La app se cerró de forma inesperada dos veces durante su turno, así que el turno sigue retenido hasta que tu primer oficial lo guíe, lo reinicie o lo mueva.";
 "taskBrowserDriverCaptain" = "tienes el control";
 "taskBrowserDriverCrewmate" = "el tripulante lo está manejando";
 "taskBrowserDriverNobody" = "nadie lo está manejando";
@@ -6093,6 +6100,8 @@
 "taskLeftoversEvidence" = "la carpeta de pruebas, %1$@";
 "taskMoveCrashHeld" = "La app se cerró de forma inesperada dos veces durante su turno, así que tu primer oficial decide cómo sigue.";
 "taskMoveWithFirstmate" = "Está con tu primer oficial.";
+"taskNextMoveCrewStopped" = "Su tripulante la detuvo hace %1$@ y la movió a Pendientes: %3$@. Espera a: %2$@, y nada vuelve a revisión hasta que se inicie.";
+"taskNextMoveReviewStopped" = "Su revisión %2$@ la detuvo hace %1$@ y la movió a Pendientes: %4$@. Espera a: %3$@, y nada vuelve a revisión hasta que se inicie.";
 "taskNoteReworkHeld" = "Retuve la tarjeta de fusión «%1$@» hasta que terminen las comprobaciones de su nueva versión.";
 "taskNoteSameFiles" = "%1$@ tiene los mismos archivos que %2$@, así que la revisión y la prueba de esa versión lo cubren.";
 "taskOverrideDirectionGone" = "Tu directriz d:%1$@ ya no está vigente, así que deja de superar %2$@ en esta tarea.";
@@ -6127,6 +6136,8 @@
 "taskStatusComputerRestarting" = "%1$@ se está reiniciando";
 "taskStatusComputerUpdating" = "%1$@ se está actualizando";
 "taskStatusFirstmateOnStart" = "Tu primer oficial la hace cuando pulsas Iniciar";
+"taskStatusStoppedByCrewmate" = "Detenida por su tripulante · %1$@";
+"taskStatusStoppedByReview" = "Detenida por su revisión %1$@ · %2$@";
 "taskStatusWithFirstmate" = "Con tu primer oficial";
 "taskTabActivity" = "Actividad";
 "taskTabCards" = "Tarjetas";
