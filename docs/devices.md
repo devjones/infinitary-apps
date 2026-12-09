@@ -51,7 +51,7 @@ No switch waits on another.
 Can control and Can take work are fixed, with its reason in place of its line, only where the device lacks the part (`fixedFor`): a phone never takes work; another user on this computer never controls; a computer that joined to control beside a first mate of its own, or because it takes work for another, takes no work; a second app on this computer only controls, since this computer's work is the first mate's own; a device that joined before a computer could both lacks the other part until it is added again; and the first mate's own computer always does both.
 Turning a computer's last ability off is refused as `last`, and the row asks to remove it instead (below, "Remove").
 Updating changes nothing: a list with no switches reads every part on, and no switches file is written until the captain turns one.
-Every way of adding a computer turns both on.
+A computer is added with the switches + A computer's form chose (below, "Choosing what it can do").
 
 Each change says so in Activity, with the window it was changed on when that was another computer's: "Mac mini can no longer control your first mate.
 Changed on MacBook Air."
@@ -75,6 +75,36 @@ What a click does is one rule both Settings and the move read (`switchStep`):
 - Taking over (below) turns Runs on where the captain takes over, and an old home that returns keeps Can run and Can control on.
 
 `src/shared/firstMateRoles.test.ts` checks the rule over every state three computers of every kind reach by any switch, move, takeover and return.
+
+### Choosing what it can do
+
++ A computer opens with **What it can do** above the address field, the link and the command: Can control your first mate and Can take work, both on, as every way of adding has always granted (`AddAbilities`, `src/renderer/src/settings/DevicesAdd.tsx`).
+  Turning off the only switch still on turns the other one on (`turnInForm`, `src/shared/deviceAbilities.ts`), so the form never adds a computer that can do nothing.
+  Can run your first mate is not chosen here: a line under the switches says it is set later, on the computer's row.
+  A phone and another user on this computer have one part each, so their ways carry no choice.
+
+Only the form's own buttons send its answers, with the questions an add by its address asks after (`AddWith.abilities`, `src/renderer/src/settings/DevicesTab.tsx`): a link or a command a card or a row makes grants both, and an expired link's Make a new one keeps the part its link named.
+The form sends its answers with the request only when one switch is off (`abilities`, `{ control, work }`, on `inf:devices:invite` and `inf:devices:add`), and the first mate's computer keeps them with the link in memory (`Link.grant`, `src/core/devices/pairingOptions.ts`); the link itself names the one part left on, `can=work` or `can=control` (below, "The link"), so the computer that joins can say what it will be before the person confirms.
+The join never grants more than the form allowed: at `/pair` the home intersects the parts the joined kind has with the kept answers (`joinedChoice`), refuses as `kind` when nothing is left, writes the switches before the list names the device, and lists it with the narrower kind when the switches file cannot be read (`DevicePairing.claim`, `PairingAbilities.joining`, `narrowedKind`).
+So a desktop with a first mate of its own, which joins only to control, is refused a link that only takes work, and a second app on this computer, which only controls, is too; the joining window says "That link only takes work, and this computer only controls your first mate.
+Make a link there with Can control your first mate on."
+A computer that found its home again keeps the switches it has.
+
+Joining says the same in every place the person reads it:
+
+- The joining window asks "This link lets this computer take work for the first mate on the computer at 192.168.1.20.
+  It cannot control it." with Take work for it (`JoinAnotherMac`, `docs/view.md`, "Joining").
+- The command in Terminal asks with "It takes work only and cannot control your first mate." or "It can control your first mate from Infinitary opened on this computer, and takes no work.", and its last words say the same (`macAsk`, `joined`, `src/core/helper/words.ts`).
+- Activity says "Mac mini joined.
+  It takes work only and cannot control your first mate." or "MacBook Air joined.
+  It can control your first mate and takes no work.", from the `can` on `device_joined` (`deviceJoinedOnlySaid`), naming this computer as a place (`PLACE_SAID`) so a computer that controls it names the first mate's computer; the link panel's joined line says the same, and asks for no project or sign-in from a computer that only controls.
+- A computer that only controls gets no setup card (below, "Finishing its setup").
+- The first mate's card for a computer the captain asked to only take work or only control opens + A computer with only that switch on (`addFormCan`, `abilityFormOffer`, below, "Asking the first mate").
+- Settings -> Devices' first mates list says of one this computer takes work for but cannot control "Cannot control it · This computer takes work for it", with no Switch (`docs/view.md`, "A computer that cannot control").
+
+A home whose window lists no `device-add-abilities` refuses nothing new; a window that sends answers to such a home is refused with "Update Infinitary on Mac mini before choosing what a computer can do as you add it."
+(`src/main/view/viewBackend.ts`).
+An older Infinitary reads a link with `can` as damaged, since its link reader refuses parts it does not know, so a computer added with one switch off needs this version.
 
 ## Keys
 
@@ -107,6 +137,7 @@ Firstmate 3000's computers from before the bridge release read only the old sche
 | `also` | The other addresses to try after `at`, comma-separated in one optional part, at most eight. Absent when the link names one address. |
 | `key` | The home's pin, 43 characters. |
 | `code` | 32 random bytes, base64url, 43 characters. Good for one use, for ten minutes. |
+| `can` | Only `work` or `control`, and only on a link + A computer's form made with the other switch off (above, "Choosing what it can do"). Absent when the link grants both. |
 | `via` | Only `ssh`, and only on a link for a computer that reaches this Mac through this Mac's own SSH connection (below, "Through the home's SSH"). Its `at` is then this Mac's loopback, where that connection delivers it, and the device never dials it. |
 
 The home keeps only the code's SHA-256, its kind, when it expires and a handle for it, in memory.
@@ -150,7 +181,7 @@ A device never joins because a page or a document opened a link.
 | 400 `malformed` | The body is not the shape above, or a computer that runs work sent no user. An older home also answers it to a phone's `system` and to `controls` (below, "A computer that only controls"). |
 | 401 `unknown` | No open link has that code |
 | 401 `unproven` | The device showed no key of its own |
-| 409 `kind` | The link was made for another kind, or Infinitary at its first launch, or a phone, used a link for another user |
+| 409 `kind` | The link was made for another kind, or Infinitary at its first launch, or a phone, used a link for another user, or the joined kind has none of the parts the link grants (above, "Choosing what it can do") |
 | 201 `{ "deviceId", "kind" }`, with `again` | A device finding its home again showed a key on the list (below, "Finding the home again"). The link is spent and the entry stays as it was, kind and all: a computer that runs work finds its home with any link that adds one, and a phone, a view, with a link for a Mac. |
 | 409 `paired` | That key is on the list already, and the device did not ask `again`. One entry per key keeps Remove whole. |
 | 409 `same-user` | A computer that runs work dialed from this Mac as the user the home runs as, by its number, or on Windows by its security identifier, which a Windows home reads from `whoami` at its start and until then refuses every identifier, since one might be its own (`docs/helper.md`, "The home's side") |
@@ -168,8 +199,8 @@ Answers carry `Cache-Control: no-store`.
    It can control your first mate and run its work." for a Mac that joined at its first launch, "Mac mini joined your devices.
    It has git and Claude Code, and no sign-ins yet." for one a command or its address set up, "Running as Builder is set up.
    It runs work only, and has no sign-ins yet." for another user on this Mac, and "MacBook Air joined.
-   It can control your first mate." for a second app here.
-7. A device that may run work then gets its setup card (below, "Finishing its setup"); one that only controls needs nothing more, and a computer that found this Mac again runs work as before.
+   It can control your first mate." for a second app here; a computer added with one switch off says that switch's line instead (above, "Choosing what it can do").
+7. A device that may take work then gets its setup card (below, "Finishing its setup"); one that only controls needs nothing more, and a computer that found this Mac again runs work as before.
 
 ### A computer that only controls
 
@@ -2082,6 +2113,7 @@ Asked to connect a Mac, or to remove one, the first mate calls `app_change`, and
 | `device-invite { how: "another-user" }` | "Run work as another user on this computer": "Its work then runs as that user, with sign-ins of its own, and cannot control your first mate.", "That user, like every user on this computer, can read files in your home folder, outside private folders such as Desktop and Documents." and "Make the user in System Settings first. Then make the command here, and run it once as that user." | Make the command, beside Not now |
 | `device-invite { name?, how: "address" }`, with no address | "Add your Mac mini by its address" (or "Add a computer by its address"): "I set it up from this computer over SSH, with your own SSH key, and keep it updated." and "Open the form here, then type its address or pick it from the computers on this network." | Open the form, beside Not now |
 | `device-invite { how: "address", address }` | "Add the computer at sam@mini.local": "Your first mate stays on this computer, and the computer at sam@mini.local runs work for it. Once it is added, I can move your first mate there instead.", "I set it up over SSH, with your own SSH key. Nothing needs to be open on it.", for an address with no account name "This address names no account, so I sign in with your user name on this computer. If your account there has another name, tell me first.", and "Only your click can add a computer, so I ask first." | Add it, beside Not now |
+| `device-invite { name?, how, can: "work" }`, by a link, a command or an address | "Add your Mac mini to only take work" (or "Add a computer that only takes work"): "Your first mate stays on this computer. That computer runs only the projects you give it and cannot control your first mate." and "Open the form here with only that switch on, then add it by its address, a link or a command."; with `can: "control"`, "Add your MacBook Air to only control your first mate" and "Your first mate stays on this computer. That computer can control it from Infinitary opened there and takes no work."; refused with `how` phone or another-user, which have one part each | Open the form, beside Not now |
 | `device-update { deviceId }` | "Update Infinitary on Mac mini", for a Mac added by its address: "It downloads this computer's version of Infinitary, or this computer sends its own copy, with a count. Remote Login uses your own SSH key." and "Its running work stops for a moment and goes on after."; for a Linux computer added by its address "Update it gets this computer's version of Infinitary there over Remote Login, with your own SSH key, and starts it again." and "On Ubuntu, installing its package may ask for the password of its account there." with the same last line; for another computer in reach on another version "I send this computer's Infinitary to it over your network, and it starts again." (another user on this Mac: "I start it again on this computer's own Infinitary.") with the same second line, except a joined Linux computer that keeps no copy of its own, whose first line is the package sentence its own update card says ("It keeps no copy of Infinitary for this connection to replace. If it runs Infinitary's Ubuntu package on Ubuntu 24.04 or 26.04, Devices updates that package over Remote Login. Remote Login may ask for the password of its account there. Otherwise, update Infinitary on that computer."), and one too old to say whether it keeps one, whose first line names the network copy first ("Its older Infinitary does not say how it was installed. If it keeps a copy of its own, Devices replaces that copy over this connection." and the same package and password sentences); for a Mac to match this computer's code, the source card's own title and words, with no line saying its work stops only for a moment, and Match it | Update it, beside Not now |
 | `device-update { deviceId }`, too old to update from here | "Update Infinitary on Mac mini": "Its version of Infinitary is too old to update from here, so it needs a new command." and "Make the command here, then run it once in Terminal on Mac mini." (or "as Builder") | Make the command, beside Not now |
 | `device-remove { deviceId }` | "Remove MacBook Air?", named from the list itself: "It is cut off at once." and "To come back, it needs a new link. Only your click can remove a computer."; for a computer that runs work "Its task on website stops, and its unmerged work comes here first." and "Then I remove what I set up there, with its sign-ins. Only your click can remove it." | a danger Remove Mac mini, beside Keep it |
@@ -2094,7 +2126,7 @@ Asked to connect a Mac, or to remove one, the first mate calls `app_change`, and
 For another user on this Mac added by its address, the update card says "This computer copies its own Infinitary there over Remote Login, with your own SSH key, and starts it again."
 A user added by a command instead starts again on this computer's own installed app, as before.
 
-The button's effect is `open` on `devices` with `make` (`link`, `command` or `user-command`), `phone`, `addressForm: true`, which opens + A computer's address form, `add: <address>`, `update: <id>` or `remove: <id>`; the captain's click opens Settings -> Devices, which makes the link or the command, adds the Mac or updates Infinitary there, or removes the device, on arrival; `phone` opens the phone panel by + A phone's rule, at Get the app with nothing made when no phone is listed or the list cannot be read, and at Join, which makes the link, when one is (`docs/ios.md`, "Joining and trust").
+The button's effect is `open` on `devices` with `make` (`link`, `command` or `user-command`), `phone`, `addressForm: true`, which opens + A computer's address form, `addFormCan: "work" | "control"`, which opens it with only that switch on, `add: <address>`, `update: <id>` or `remove: <id>`; the captain's click opens Settings -> Devices, which makes the link or the command, adds the Mac or updates Infinitary there, or removes the device, on arrival; `phone` opens the phone panel by + A phone's rule, at Get the app with nothing made when no phone is listed or the list cannot be read, and at Join, which makes the link, when one is (`docs/ios.md`, "Joining and trust").
 A phone's link rides the optional `phone` field rather than a new `make`, so a view from before ignores it and opens Settings -> Devices with nothing made.
 The address, move and copy cards carry `item: <id>` instead, which only chooses that computer's row: its Change address, Runs your first mate and Can run your first mate stay the captain's clicks, as does Keep this one on the two first mates' question.
 The GitHub sign-in card opens Settings -> Integrations with that computer's sign-in started (`forgeSignInOn`), as its row's own Sign in does.

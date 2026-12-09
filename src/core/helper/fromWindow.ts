@@ -99,13 +99,14 @@ export function windowFromWork(dataDir: string, leftDeviceId: string | null): Jo
  * What the home this computer's work runs for last said of this computer's
  * Can control your first mate (docs/devices.md, "What a computer can do";
  * `own-abilities.json`), for the `mac` grant its window follows otherwise:
- * that home's name and whether it may control it now. Null when no such
+ * that home's name and key, the device id that grant holds, and whether it
+ * may control it now. Null when no such
  * grant is kept or its home said nothing, as a home from before switches.
  */
 export function controlSaidThere(
   dataDir: string,
   leftDeviceId: string | null,
-): { name: string; control: boolean } | null {
+): { name: string; homeKey: string; deviceId: string; control: boolean } | null {
   const store = new JoinedHome(dataDir, () => {});
   const joined = store.read();
   if (joined?.grant.kind !== "mac" || joined.grant.deviceId === leftDeviceId) return null;
@@ -113,7 +114,12 @@ export function controlSaidThere(
   const said = store.readOwnAbilities(joined.grant.deviceId);
   if (!said) return null;
   const name = joined.name ?? splitDialAddress(joined.grant.at)?.host ?? joined.grant.at;
-  return { name, control: said.control };
+  return {
+    name,
+    homeKey: joined.grant.homeKey,
+    deviceId: joined.grant.deviceId,
+    control: said.control,
+  };
 }
 
 /**

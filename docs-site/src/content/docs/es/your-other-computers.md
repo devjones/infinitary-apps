@@ -5,7 +5,7 @@ source:
   "#the-computer-where-your-first-mate-lives":
     "4b2f3b5445024d6a"
   "#add-a-computer":
-    "672695e1ba6e8f81"
+    "4c6a82734bedff90"
   "#control-your-first-mate-from-another-computer":
     "6611076f89277d62"
   "#keep-several-first-mates":
@@ -13,7 +13,9 @@ source:
   "#rename-a-computer":
     "b1feef273d5da84f"
   "#choose-what-a-computer-can-do":
-    "9998e7cf3fce411f"
+    "43c4df03c159b3ad"
+  "#add-a-computer-that-only-takes-work":
+    "5984b9c3f468ad3f"
   "#a-computer-that-runs-work":
     "356750b387362295"
   "#disk-space-on-a-computer-that-runs-work":
@@ -79,7 +81,7 @@ Si Infinitary estaba cerrado en esa computadora cuando se agregó, abre a tu pri
 Una PC con Windows se une con **Pegar su enlace** en su lugar.
 
 Debajo de la dirección, **¿No puedes activar la Sesión remota allí?** ofrece otras dos formas.
-Cada una agrega el mismo tipo de computadora.
+Cada una agrega una computadora que puede hacer lo que dicen los interruptores que hay encima de ellas (consulta [Agrega una computadora que solo acepte trabajo](#add-a-computer-that-only-takes-work)).
 
 **Pegar un enlace en Infinitary allí**, cuando estás en esa computadora o es una PC con Windows.
 Copia el enlace y luego abre Infinitary por primera vez en la otra computadora.
@@ -141,7 +143,6 @@ Si lo desactivas, las ventanas de esa computadora se cortan al instante; sigue e
 Si lo desactivas, las tareas que ya están allí terminan allí, ninguna tarea nueva empieza allí, y sus proyectos se ejecutan en la computadora donde vive tu primer oficial.
 Desactivar un interruptor pregunta primero, y desactivar el último que quede de **Puede controlar a tu primer oficial**, **Puede aceptar trabajo** y **Puede ejecutar a tu primer oficial** (abajo) pregunta si quieres quitar la computadora.
 Un interruptor que una computadora no puede usar queda desactivado y dice por qué: un teléfono solo controla, por ejemplo.
-Cada computadora que agregas puede hacer ambas cosas hasta que lo cambies.
 
 En la computadora donde vive tu primer oficial, una computadora que hace trabajo tiene dos interruptores más:
 
@@ -152,6 +153,19 @@ En la computadora donde vive tu primer oficial, una computadora que hace trabajo
 
 Ningún interruptor espera a otro.
 En la computadora que ejecuta a tu primer oficial, desactivar **Ejecuta a tu primer oficial**, **Puede ejecutar a tu primer oficial** o **Puede controlar a tu primer oficial** pregunta primero a qué computadora se muda tu primer oficial.
+
+### Agrega una computadora que solo acepte trabajo {#add-a-computer-that-only-takes-work}
+
+**+ Una computadora** muestra los mismos dos interruptores en **Qué puede hacer**, ambos activados, encima de la dirección, el enlace y el comando.
+Para agregar una computadora que solo ejecute el trabajo de tus proyectos, desactiva ahí **Puede controlar a tu primer oficial** y luego agrégala por su dirección, un enlace o un comando.
+Para agregar una que solo controle a tu primer oficial, desactiva **Puede aceptar trabajo** en su lugar.
+No puedes desactivar ambos: desactivar el que sigue activado activa el otro.
+
+La computadora se une con lo que elegiste y nada más.
+Su enlace lo dice donde lo pegas, y **Aceptar trabajo para él** reemplaza a **Controlarlo desde aquí**; el comando lo dice en Terminal; Actividad lo dice cuando se une.
+Una computadora que ya tiene su propio primer oficial solo puede unirse para controlar el tuyo, así que un enlace que solo acepta trabajo no funciona allí.
+Aquí no se elige si tu primer oficial se muda a esa computadora: una vez que se haya unido, lo eliges en su fila.
+También puedes pedirle a tu primer oficial una computadora que solo acepte trabajo; su tarjeta abre **+ Una computadora** con ese interruptor ya desactivado.
 
 ## Una computadora que hace trabajo {#a-computer-that-runs-work}
 

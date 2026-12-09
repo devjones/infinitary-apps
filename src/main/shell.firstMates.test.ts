@@ -519,6 +519,51 @@ describe("several first mates on one computer", () => {
     await expect(click).resolves.toEqual({ ok: false, text: VIEW_TAKE_OVER_WORDS.stoppedWaiting });
   });
 
+  // The review of INF-9962 (F16), from docs/devices.md, "Taking over": the row of the first mate
+  // this computer runs work for hides Switch once its work hears Can control is off, so it offers
+  // Take over while that computer is out of reach, though the window's own link lost it before
+  // it ever heard the refusal.
+  it("offers Take over on the row its work says it cannot control, whose link never heard the refusal", async () => {
+    const pro = await otherMac({}, { joinsFromAnotherMac: true });
+    const studio = await otherMac();
+    const held = await claimLink(await pro.link("mac"), {
+      kind: "mac",
+      name: "MacBook Air",
+      window: true,
+      user: { name: "sam", uid: 501 },
+    });
+    const joinedDir = join(scratchDir("infinitary-shell-"), "joined");
+    new JoinedHome(joinedDir).join(held, Date.now());
+    const workDir = keptCopy();
+    const work = new JoinedHome(workDir);
+    work.join(held, Date.now());
+    const air = shell(
+      joinedDir,
+      { dataDir: workDir },
+      {
+        approver: () => ({
+          custody: disposableCustody(),
+          authentication: { available: async () => true, confirm: async () => true },
+        }),
+      },
+    );
+    await air.shell.start();
+    await air.until(() => air.view().contact === "in-reach");
+    await expect(air.shell.join(await studio.link("mac"))).resolves.toEqual({ ok: true });
+    await air.until(() => air.shell.firstMatesView().shown !== PRIMARY);
+    const row = () => air.shell.firstMatesView().rows.find((each) => each.id === PRIMARY);
+    await pro.quit();
+    await air.until(() => row()?.reach === "not-answering");
+    expect(row()?.takeOver).toBeUndefined();
+
+    work.ownAbilities({ control: false, work: true });
+    expect(row()).toMatchObject({ reach: "cannot-control", takeOver: { ready: true } });
+    const click = air.shell.takeOver(PRIMARY);
+    await air.until(() => readTakeOverAsk(workDir) !== null);
+    await air.shell.dispose();
+    await expect(click).resolves.toEqual({ ok: false, text: VIEW_TAKE_OVER_WORDS.stoppedWaiting });
+  });
+
   // The captain's choice on INF-9801's review (F10): Update app pressed on this computer's row
   // there works for a first mate not shown, catching up to its version.
   it("catches up to a first mate not shown when Update app is pressed on this computer's row there", async () => {

@@ -1501,6 +1501,13 @@
     <string name="devicesAbilityCardWorkOffTitle">%1$s に作業を渡すのをやめますか？</string>
     <string name="devicesAbilityCardWorkOn">そこで新しいタスクを再び開始できます。</string>
     <string name="devicesAbilityCardWorkOnTitle">%1$s が再び作業を引き受けられるようにしますか？</string>
+    <string name="devicesAddControlOnlyResult">一等航海士は%1$sに残ります。そのコンピューターは、そこで開いた Infinitary から一等航海士を操作でき、作業は引き受けません。</string>
+    <string name="devicesAddControlOnlyTitle">一等航海士の操作だけを行うコンピューターを追加</string>
+    <string name="devicesAddControlOnlyTitleNamed">%1$s を一等航海士の操作専用として追加</string>
+    <string name="devicesAddOnlyOpen">そのスイッチだけをオンにしたフォームをここで開き、アドレス、リンク、コマンドのいずれかで追加してください。</string>
+    <string name="devicesAddWorkOnlyResult">一等航海士は%1$sに残ります。そのコンピューターは渡したプロジェクトだけを実行し、一等航海士は操作できません。</string>
+    <string name="devicesAddWorkOnlyTitle">作業を引き受けるだけのコンピューターを追加</string>
+    <string name="devicesAddWorkOnlyTitleNamed">%1$s を作業の引き受け専用として追加</string>
     <string name="devicesAddressCardAdd">追加する</string>
     <string name="devicesAddressCardAsk">コンピューターを追加できるのはあなたのクリックだけなので、先に確認します。</string>
     <string name="devicesAddressCardNoAccount">このアドレスにはアカウント名がないため、%1$sでのあなたのユーザー名でサインインします。そちらのアカウント名が違う場合は、先に教えてください。</string>
@@ -1618,6 +1625,7 @@
     <string name="devicesJoinPasteSub">そちらの「設定 → デバイス」で作るか、一等航海士に頼んで作れます。</string>
     <string name="devicesJoinPickHint">アカウントを入力してから %1$s を選ぶと、アドレスが入力されます。</string>
     <string name="devicesJoinReaching">%1$s の %2$s に接続中…</string>
+    <string name="devicesJoinRefusedWorkOnly">このリンクは作業を引き受けるだけで、%1$s は一等航海士を操作するだけです。向こうで「一等航海士を操作できる」をオンにしてリンクを作成してください。</string>
     <string name="devicesJoinSetUpChip">一等航海士のコンピューターから設定する</string>
     <string name="devicesJoinSetUpCompare">%1$s でこのコンピューターを追加するとき、一等航海士のコンピューターで、この行と照らし合わせるよう求められます。</string>
     <string name="devicesJoinSetUpCopy">コピー</string>
@@ -1637,7 +1645,10 @@
     <string name="devicesJoinSetUpWaiting">一等航海士のコンピューターがこのコンピューターを追加するのを待っています。その後、このウインドウが自動で一等航海士を開きます。</string>
     <string name="devicesJoinShows">%2$s に一等航海士が表示されます。カード、タスク、会話はその %1$s に残ります。</string>
     <string name="devicesJoinStaysBeside">このウインドウの外で起動した一等航海士がここで動いています。このウインドウから別のコンピューターに参加するには、先にそれを停止してください。</string>
+    <string name="devicesJoinTakeWork">作業を引き受ける</string>
     <string name="devicesJoinTryAgain">もう一度試す</string>
+    <string name="devicesJoinWorkOnly">このリンクで、%3$s は %1$s の %2$s 上の一等航海士の作業を引き受けられます。一等航海士を操作することはできません。</string>
+    <string name="devicesJoinWorkOnlySay">渡したプロジェクトだけを、専用のサインインで実行します。</string>
     <string name="devicesJoinYourAccount">アカウント</string>
     <string name="devicesKeepsOwnCopy">専用の Infinitary のコピーで実行中</string>
     <string name="devicesMoveLookOff">Computer cleanup ランブックがオフの間は、一等航海士は空き容量を探せません。先に 設定、ランブック でオンにしてください。</string>
@@ -1753,6 +1764,9 @@
     <string name="devicesSourceTooOldNext">そちらに最新の Infinitary リリースをインストールしてから、もう一度「合わせる」を選んでください。</string>
     <string name="devicesSourceWentBack">%1$s は以前のコピーに戻りました。このコンピュータのコードからのビルドが時間内にこのコンピュータに届かなかったためです。</string>
     <string name="devicesTakesNoWork">%1$s は作業を引き受けません。「設定 → デバイス」で「作業を引き受けられる」をオンにしてください。</string>
+    <string name="devicesTerminalControlOnly">%1$s で開いた Infinitary から一等航海士を操作でき、作業は引き受けません。</string>
+    <string name="devicesTerminalJoinedControlOnly">参加しました。%1$s は %2$s の作業を引き受けません。</string>
+    <string name="devicesTerminalWorkOnly">作業を引き受けるだけで、一等航海士は操作できません。</string>
     <string name="devicesUpdateApp">アプリをアップデート</string>
     <string name="devicesUpdateAppNamed">%1$s のアプリをアップデート</string>
     <string name="devicesUpdateLater">後でアップデート</string>
@@ -1851,6 +1865,12 @@
     <string name="feedClaudeBypassWithheld">Claude Code のポリシーにより権限のバイパスも自動モードも使えないため、この乗組員はコマンドの実行やファイルの編集ができません</string>
     <string name="feedComputerControlOff">%1$s は一等航海士を操作できなくなりました。%2$s</string>
     <string name="feedComputerControlOn">%1$s が一等航海士を操作できるようになりました。%2$s</string>
+    <string name="feedComputerJoinedControlOnly">%2$s が参加しました。一等航海士を操作でき、作業は引き受けません。一等航海士のタスクと会話は%1$sに残ります。</string>
+    <string name="feedComputerJoinedControlOnlyLocal">%2$s が参加しました。一等航海士を操作でき、作業は引き受けません。一等航海士のタスクと会話は%1$sに残ります。このネットワーク経由で%1$sに接続しました。</string>
+    <string name="feedComputerJoinedControlOnlyPrivate">%2$s が参加しました。一等航海士を操作でき、作業は引き受けません。一等航海士のタスクと会話は%1$sに残ります。プライベートネットワーク経由で%1$sに接続しました。</string>
+    <string name="feedComputerJoinedWorkOnly">%1$s が参加しました。作業を引き受けるだけで、一等航海士は操作できません。</string>
+    <string name="feedComputerJoinedWorkOnlyLocal">%2$s が参加しました。作業を引き受けるだけで、一等航海士は操作できません。このネットワーク経由で%1$sに接続しました。</string>
+    <string name="feedComputerJoinedWorkOnlyPrivate">%2$s が参加しました。作業を引き受けるだけで、一等航海士は操作できません。プライベートネットワーク経由で%1$sに接続しました。</string>
     <string name="feedComputerLeft">%1$s が離脱しました。</string>
     <string name="feedComputerOtherFirstMate">%2$s は現在、別の一等航海士の作業を実行しています。%3$s での作業は%1$s削除すると停止します。</string>
     <string name="feedComputerOutOfReach">%2$s と連絡がつきません。戻ってきたら、%3$s での作業の状況が%1$s更新されます。</string>
@@ -4751,6 +4771,7 @@
     <string name="settingsDevicesAddByCommandWhen">そちらの Terminal で入力できる場合。</string>
     <string name="settingsDevicesAddByLink">そちらの Infinitary にリンクを貼り付ける</string>
     <string name="settingsDevicesAddByLinkWhen">そのコンピューターの前にいる場合や、Windows PC の場合。</string>
+    <string name="settingsDevicesAddCanRunLater">「一等航海士を実行できる」は、あとでその行で設定します。</string>
     <string name="settingsDevicesAddComputer">コンピューター</string>
     <string name="settingsDevicesAddFailed">このコンピューターを追加できませんでした。</string>
     <string name="settingsDevicesAddIt">追加</string>
@@ -4902,6 +4923,7 @@
     <string name="settingsDevicesPanelCommandLabel">新しいコマンド · 別のコンピューター</string>
     <string name="settingsDevicesPanelCommandNetwork">このコンピューターから Infinitary を取得するため、両方が同じネットワークにある必要があります。</string>
     <string name="settingsDevicesPanelCommandRun">相手のコンピューターの「ターミナル」で、作業を実行するユーザーとして一度だけ実行してください。</string>
+    <string name="settingsDevicesPanelControlOnly">一等航海士を操作でき、作業は引き受けないコンピューターを追加します。</string>
     <string name="settingsDevicesPanelCopyCommand">コマンドをコピー</string>
     <string name="settingsDevicesPanelCopyLink">リンクをコピー</string>
     <string name="settingsDevicesPanelLinkLabel">新しいリンク</string>
@@ -4918,6 +4940,7 @@
     <string name="settingsDevicesPanelUserCommandLogIn">作業を実行するユーザーでログインし、「ターミナル」でこれを一度だけ実行してください。</string>
     <string name="settingsDevicesPanelUserCommandLogInWindows">作業を実行するユーザーで Windows にサインインし、そこで Infinitary をインストールしてから、PowerShell でこれを一度だけ実行してください。</string>
     <string name="settingsDevicesPanelUserCommandSwitchBack">参加したと表示されたら、元のユーザーに戻ってください。</string>
+    <string name="settingsDevicesPanelWorkOnly">作業を引き受けるだけで、一等航海士は操作できないコンピューターを追加します。</string>
     <string name="settingsDevicesPhoneAppCodeLabel">スマートフォンのカメラでこのコードを読み取ると、App Store の Infinitary が開きます</string>
     <string name="settingsDevicesPhoneCodeLabel">スマートフォンの Infinitary でこのコードを読み取ってください</string>
     <string name="settingsDevicesPhonePlayCodeLabel">スマートフォンのカメラでこのコードを読み取ると、Google Play の Infinitary が開きます</string>
@@ -5100,7 +5123,7 @@
     <string name="settingsDevicesWorksOnce">1回だけ有効 · 残り %1$s</string>
     <string name="settingsFirstMatesLabel">一等航海士</string>
     <string name="settingsFirstMatesListedAsWork">%1$s はこのコンピュータを作業を実行するものとして記載していますが、ここでは何も実行されません</string>
-    <string name="settingsFirstMatesRunsWork">このコンピュータでその作業を実行しています</string>
+    <string name="settingsFirstMatesRunsWork">このコンピューターがその作業を引き受けています</string>
     <string name="settingsFirstMatesSay">ウインドウには一度に1人を表示します。ウインドウ上部かここで切り替えます。</string>
     <string name="settingsFirstMatesSwitch">切り替え</string>
     <string name="settingsFirstMatesSwitchNamed">%1$s に切り替え</string>
@@ -7027,6 +7050,7 @@
     <string name="viewBrowserAddressUpdateThere">ここにアドレスを入力するには、%1$s の Infinitary をアップデートしてください。</string>
     <string name="viewBrowserHttpUpdateThere">ここで http のサイトを開くには、%1$s の Infinitary をアップデートしてください。</string>
     <string name="viewControlOnAgain">このコンピューターから %1$s の一等航海士をまた操作できます。</string>
+    <string name="viewDevicesAddAbilitiesUpdateThere">コンピューターを追加するときにできることを選ぶには、%1$s の Infinitary をアップデートしてください。</string>
     <string name="viewFromHomeOnly">これは %1$s の設定にしかありません。そちらでこのカードから選んでください。</string>
     <string name="viewFromHomeOnlyThere">これは一等航海士のコンピューターの設定にしかありません。そちらでこのカードから選んでください。</string>
     <string name="viewGoogleUpdateThere">ここから Google にサインインするには、%1$s の Infinitary をアップデートしてください。</string>

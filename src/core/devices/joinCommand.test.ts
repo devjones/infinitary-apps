@@ -433,6 +433,33 @@ describe("the command that adds another Mac", () => {
     expect(at.pairing.opened({ code: parsePairingLink(invite.link).code })).toBeNull();
   });
 
+  // INF-9920's spec, part 2: a computer added with one switch off hears so in
+  // Terminal before it agrees (docs/devices.md, "Choosing what it can do").
+  it("asks with what the computer will do when its link grants only one part", async () => {
+    const at = await home({
+      bundle: standInBundle(join(scratchDir("infinitary-command-record-"), "started")),
+    });
+    const link = parsePairingLink((await at.invite()).link);
+    for (const can of ["work", "control"] as const) {
+      const { out, code } = await run(
+        joinCommand({ ...MAC, link: buildPairingLink({ ...link, can }) }),
+        "no\n",
+      );
+      expect(code).toBe(1);
+      expect(out).toBe(
+        [
+          ...macAsk("MacBook Pro", ME, can),
+          "Type yes to agree: Nothing changed on this computer.",
+          "",
+        ].join("\n"),
+      );
+    }
+    expect(macAsk("MacBook Pro", ME, "work")).toContain(
+      "It takes work only and cannot control your first mate.",
+    );
+    expect(at.fetched()).toBe(0);
+  });
+
   // Review INF-1241 R8: the longest invitation the home makes still fits what its answer may carry.
   it("fits the invitation with the longest name, every address a link carries and the published lines", async () => {
     const at = await home();

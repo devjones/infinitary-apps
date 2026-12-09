@@ -1617,6 +1617,13 @@
     <string name="devicesAbilityCardWorkOffTitle">Ne plus donner de travail à %1$s ?</string>
     <string name="devicesAbilityCardWorkOn">De nouvelles tâches peuvent de nouveau y démarrer.</string>
     <string name="devicesAbilityCardWorkOnTitle">Autoriser %1$s à reprendre du travail ?</string>
+    <string name="devicesAddControlOnlyResult">Votre second reste sur %1$s. L’autre ordinateur peut le contrôler depuis Infinitary ouvert là-bas et ne prend aucun travail.</string>
+    <string name="devicesAddControlOnlyTitle">Ajouter un ordinateur qui contrôle seulement votre second</string>
+    <string name="devicesAddControlOnlyTitleNamed">Ajouter votre %1$s pour seulement contrôler votre second</string>
+    <string name="devicesAddOnlyOpen">Ouvrez le formulaire ici avec seulement cet interrupteur activé, puis ajoutez-le par son adresse, un lien ou une commande.</string>
+    <string name="devicesAddWorkOnlyResult">Votre second reste sur %1$s. L’autre ordinateur n’exécute que les projets que vous lui confiez et ne peut pas contrôler votre second.</string>
+    <string name="devicesAddWorkOnlyTitle">Ajouter un ordinateur qui prend seulement du travail</string>
+    <string name="devicesAddWorkOnlyTitleNamed">Ajouter votre %1$s pour seulement prendre du travail</string>
     <string name="devicesAddressCardAdd">L’ajouter</string>
     <string name="devicesAddressCardAsk">Seul votre clic peut ajouter un ordinateur, alors je demande d’abord.</string>
     <string name="devicesAddressCardNoAccount">Cette adresse n’indique aucun compte, je me connecte donc avec votre nom d’utilisateur sur %1$s. Si votre compte là-bas porte un autre nom, dites-le-moi d’abord.</string>
@@ -1740,6 +1747,7 @@
     <string name="devicesJoinPasteSub">Vous le créez là-bas, dans Réglages → Appareils, ou en le demandant à votre second.</string>
     <string name="devicesJoinPickHint">Saisissez votre compte, puis choisissez votre %1$s pour remplir son adresse.</string>
     <string name="devicesJoinReaching">Connexion à l’%2$s à l’adresse %1$s…</string>
+    <string name="devicesJoinRefusedWorkOnly">Ce lien ne fait que prendre du travail, et %1$s ne fait que contrôler votre second. Créez-y un lien avec « Peut contrôler votre second » activé.</string>
     <string name="devicesJoinSetUpChip">Configurer depuis l’ordinateur de votre second</string>
     <string name="devicesJoinSetUpCompare">Quand il ajoute cet ordinateur à %1$s, l’ordinateur de votre second vous demande de comparer cette ligne.</string>
     <string name="devicesJoinSetUpCopy">Copier</string>
@@ -1759,7 +1767,10 @@
     <string name="devicesJoinSetUpWaiting">En attente que l’ordinateur de votre second ajoute celui-ci. Cette fenêtre ouvre ensuite votre second d’elle-même.</string>
     <string name="devicesJoinShows">%2$s affiche votre second. Ses cartes, ses tâches et sa conversation restent sur cet %1$s.</string>
     <string name="devicesJoinStaysBeside">Un second démarré hors de cette fenêtre fonctionne ici. Arrêtez-le d’abord pour rejoindre un autre ordinateur depuis cette fenêtre.</string>
+    <string name="devicesJoinTakeWork">Prendre du travail pour lui</string>
     <string name="devicesJoinTryAgain">Réessayer</string>
+    <string name="devicesJoinWorkOnly">Ce lien permet à %3$s de prendre du travail pour le second de l’%2$s à l’adresse %1$s. Il ne peut pas le contrôler.</string>
+    <string name="devicesJoinWorkOnlySay">Il n’exécute que les projets que vous lui confiez, avec ses propres connexions.</string>
     <string name="devicesJoinYourAccount">Votre compte</string>
     <string name="devicesKeepsOwnCopy">Exécute sa propre copie d’Infinitary</string>
     <string name="devicesMoveLookOff">Votre second ne peut pas chercher d’espace tant que la procédure Computer cleanup est désactivée. Activez-la d’abord dans Réglages, Procédures.</string>
@@ -1875,6 +1886,9 @@
     <string name="devicesSourceTooOldNext">Installez la dernière version d’Infinitary là-bas, puis choisissez à nouveau Aligner.</string>
     <string name="devicesSourceWentBack">%1$s est revenu à la copie qu’il utilisait avant, car sa compilation du code de cet ordinateur n’a pas joint cet ordinateur à temps.</string>
     <string name="devicesTakesNoWork">%1$s ne prend pas de travail. Activez Peut prendre du travail pour lui dans Réglages → Appareils.</string>
+    <string name="devicesTerminalControlOnly">Il peut contrôler votre second depuis Infinitary ouvert sur %1$s, et ne prend aucun travail.</string>
+    <string name="devicesTerminalJoinedControlOnly">Rejoint. %1$s ne prend aucun travail pour %2$s.</string>
+    <string name="devicesTerminalWorkOnly">Il prend seulement du travail et ne peut pas contrôler votre second.</string>
     <string name="devicesUpdateApp">Mettre à jour l’app</string>
     <string name="devicesUpdateAppNamed">Mettre à jour l’app sur %1$s</string>
     <string name="devicesUpdateLater">Mettre à jour plus tard</string>
@@ -1977,6 +1991,12 @@
     <string name="feedClaudeBypassWithheld">une politique Claude Code ne laisse à cet équipier ni le contournement des autorisations ni le mode automatique, donc il ne peut ni exécuter de commandes ni modifier de fichiers</string>
     <string name="feedComputerControlOff">%1$s ne peut plus contrôler votre second.%2$s</string>
     <string name="feedComputerControlOn">%1$s peut maintenant contrôler votre second.%2$s</string>
+    <string name="feedComputerJoinedControlOnly">%2$s a rejoint. Il peut contrôler votre second et ne prend aucun travail. Les tâches et la conversation de votre second restent sur %1$s.</string>
+    <string name="feedComputerJoinedControlOnlyLocal">%2$s a rejoint. Il peut contrôler votre second et ne prend aucun travail. Les tâches et la conversation de votre second restent sur %1$s. Il a joint %1$s sur ce réseau.</string>
+    <string name="feedComputerJoinedControlOnlyPrivate">%2$s a rejoint. Il peut contrôler votre second et ne prend aucun travail. Les tâches et la conversation de votre second restent sur %1$s. Il a joint %1$s sur votre réseau privé.</string>
+    <string name="feedComputerJoinedWorkOnly">%1$s a rejoint. Il prend seulement du travail et ne peut pas contrôler votre second.</string>
+    <string name="feedComputerJoinedWorkOnlyLocal">%2$s a rejoint. Il prend seulement du travail et ne peut pas contrôler votre second. Il a joint %1$s sur ce réseau.</string>
+    <string name="feedComputerJoinedWorkOnlyPrivate">%2$s a rejoint. Il prend seulement du travail et ne peut pas contrôler votre second. Il a joint %1$s sur votre réseau privé.</string>
     <string name="feedComputerLeft">%1$s est parti.</string>
     <string name="feedComputerOtherFirstMate">%2$s exécute désormais le travail d’un autre second. Son travail sur %3$s s’arrête quand vous le retirez %1$s.</string>
     <string name="feedComputerOutOfReach">%2$s est hors de portée. L’état de son travail sur %3$s sera mis à jour %1$s à son retour.</string>
@@ -5087,6 +5107,7 @@
     <string name="settingsDevicesAddByCommandWhen">Vous pouvez y taper dans Terminal.</string>
     <string name="settingsDevicesAddByLink">Coller un lien dans Infinitary là-bas</string>
     <string name="settingsDevicesAddByLinkWhen">Vous êtes devant cet ordinateur, ou c’est un PC Windows.</string>
+    <string name="settingsDevicesAddCanRunLater">L’interrupteur Peut faire tourner votre second se règle plus tard, sur sa ligne.</string>
     <string name="settingsDevicesAddComputer">Un ordinateur</string>
     <string name="settingsDevicesAddFailed">Impossible d’ajouter cet ordinateur.</string>
     <string name="settingsDevicesAddIt">L’ajouter</string>
@@ -5242,6 +5263,7 @@
     <string name="settingsDevicesPanelCommandLabel">Nouvelle commande · un autre ordinateur</string>
     <string name="settingsDevicesPanelCommandNetwork">Elle récupère Infinitary depuis cet ordinateur, donc les deux doivent être sur le même réseau.</string>
     <string name="settingsDevicesPanelCommandRun">Exécutez-la une fois dans Terminal sur l’autre ordinateur, avec l’utilisateur qui doit exécuter son travail.</string>
+    <string name="settingsDevicesPanelControlOnly">Cela ajoute un ordinateur qui peut contrôler votre second, et ne prend aucun travail.</string>
     <string name="settingsDevicesPanelCopyCommand">Copier la commande</string>
     <string name="settingsDevicesPanelCopyLink">Copier le lien</string>
     <string name="settingsDevicesPanelLinkLabel">Nouveau lien</string>
@@ -5258,6 +5280,7 @@
     <string name="settingsDevicesPanelUserCommandLogIn">Ouvrez une session avec l’utilisateur qui doit exécuter le travail, et exécutez-la une fois dans Terminal.</string>
     <string name="settingsDevicesPanelUserCommandLogInWindows">Ouvrez une session Windows avec l’utilisateur qui doit exécuter le travail, installez-y Infinitary, et exécutez ceci une fois dans PowerShell.</string>
     <string name="settingsDevicesPanelUserCommandSwitchBack">Revenez à votre session quand elle indique qu’il a rejoint.</string>
+    <string name="settingsDevicesPanelWorkOnly">Cela ajoute un ordinateur qui prend seulement du travail et ne peut pas contrôler votre second.</string>
     <string name="settingsDevicesPhoneAppCodeLabel">Scannez ce code avec l’appareil photo de votre téléphone pour ouvrir Infinitary dans l’App Store</string>
     <string name="settingsDevicesPhoneCodeLabel">Scannez ce code dans Infinitary sur votre téléphone</string>
     <string name="settingsDevicesPhonePlayCodeLabel">Scannez ce code avec l’appareil photo de votre téléphone pour ouvrir Infinitary sur Google Play</string>
@@ -5454,7 +5477,7 @@
     <string name="settingsDevicesWorksOnce">fonctionne une fois · reste %1$s</string>
     <string name="settingsFirstMatesLabel">Vos seconds</string>
     <string name="settingsFirstMatesListedAsWork">%1$s indique que cet ordinateur exécute du travail ; aucun ne tourne ici</string>
-    <string name="settingsFirstMatesRunsWork">Cet ordinateur exécute son travail</string>
+    <string name="settingsFirstMatesRunsWork">Cet ordinateur prend du travail pour lui</string>
     <string name="settingsFirstMatesSay">La fenêtre en affiche un à la fois. Changez en haut de la fenêtre, ou ici.</string>
     <string name="settingsFirstMatesSwitch">Changer</string>
     <string name="settingsFirstMatesSwitchNamed">Passer à %1$s</string>
@@ -7475,6 +7498,7 @@
     <string name="viewBrowserAddressUpdateThere">Mettez Infinitary à jour sur %1$s avant de saisir une adresse ici.</string>
     <string name="viewBrowserHttpUpdateThere">Mettez Infinitary à jour sur %1$s avant d’ouvrir un site en http ici.</string>
     <string name="viewControlOnAgain">Cet ordinateur peut de nouveau contrôler votre second sur %1$s.</string>
+    <string name="viewDevicesAddAbilitiesUpdateThere">Mettez Infinitary à jour sur %1$s avant de choisir ce qu’un ordinateur peut faire quand vous l’ajoutez.</string>
     <string name="viewFromHomeOnly">Ceci ne se trouve que dans les Réglages de %1$s. Choisissez-le là-bas sur cette carte.</string>
     <string name="viewFromHomeOnlyThere">Ceci ne se trouve que dans les Réglages de l’ordinateur de votre second. Choisissez-le là-bas sur cette carte.</string>
     <string name="viewGoogleUpdateThere">Mettez Infinitary à jour sur %1$s pour vous connecter à Google d’ici.</string>

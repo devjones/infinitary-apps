@@ -19488,6 +19488,7 @@ ${events}` : prompt;
     control: abilitySwitchSchema,
     work: abilitySwitchSchema
   });
+  const abilityGrantSchema = strictObject({ control: boolean(), work: boolean() }).refine((grant) => grant.control || grant.work);
   const abilityRefusalSchema = _enum(["last", "fixed", "unknown", "unreadable"]);
   union([
     strictObject({ ok: literal(true) }),
@@ -20051,7 +20052,14 @@ ${events}` : prompt;
      * The other addresses to try, after `at`, when the first does not answer.
      * One optional part, so a link without it reads as before.
      */
-    also: array(dialAddressSchema).max(PAIRING_LINK_ALSO_MAX).optional()
+    also: array(dialAddressSchema).max(PAIRING_LINK_ALSO_MAX).optional(),
+    /**
+     * The one switch the link grants alone, when its add form turned the
+     * other off (docs/devices.md, "Choosing what it can do"); absent, both.
+     * Only words read it: the home keeps what the form allowed with the link
+     * and grants no more, whatever a device says.
+     */
+    can: deviceAbilitySchema.optional()
   });
   const deviceUserNameSchema = string().min(1).max(64).regex(/^[A-Za-z0-9_](?:[A-Za-z0-9_.@ -]*[A-Za-z0-9_.@-])?$/);
   const deviceRemovalStageSchema = _enum(["when-back", "bringing-work", "cleaning-up"]);
@@ -20373,7 +20381,13 @@ ${events}` : prompt;
      * Wrap the link in the command for one: `another-mac` for kind `mac`,
      * `another-user` for kind `work`, which only a command adds.
      */
-    command: deviceCommandForSchema.optional()
+    command: deviceCommandForSchema.optional(),
+    /**
+     * What the add form allowed the computer this link adds, only for kind
+     * `mac` and never for a phone (docs/devices.md, "Choosing what it can
+     * do"); absent, both. The home keeps it with the link.
+     */
+    abilities: abilityGrantSchema.optional()
   });
   strictObject({
     /** The link's own handle, which Stop it names; not a secret, and not the link. */
@@ -22601,7 +22615,12 @@ ${events}` : prompt;
      * Firstmate types it only to let its own key in, after the check line, and
      * keeps none of it.
      */
-    password: string().min(1).max(1024).optional()
+    password: string().min(1).max(1024).optional(),
+    /**
+     * What the add form allowed the computer (docs/devices.md, "Choosing what
+     * it can do"); absent, both. The home keeps it with the link it makes there.
+     */
+    abilities: abilityGrantSchema.optional()
   });
   const remoteLoginPasswordQuestionSchema = strictObject({
     asks: literal("password"),
@@ -23043,7 +23062,13 @@ ${events}` : prompt;
       found: foundToolsSchema.optional(),
       again: boolean().optional(),
       /** Where it reached this computer, when the socket says. */
-      reachedOn: _enum(["local", "private"]).optional()
+      reachedOn: _enum(["local", "private"]).optional(),
+      /**
+       * The one switch a computer with both parts joined with alone, when its
+       * link's add form turned the other off (docs/devices.md, "Choosing what
+       * it can do").
+       */
+      can: deviceAbilitySchema.optional()
     }),
     /**
      * A step of adding a Mac by its address, updating Firstmate there, or

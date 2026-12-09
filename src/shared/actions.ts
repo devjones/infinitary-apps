@@ -12,8 +12,9 @@ import { shortCommit } from "./buildIdentity";
 import { type AppCostLimitView, costLimitSchema, formatUsd } from "./costLimit";
 import { crewSpeedSchema, SPEED_NAMES } from "./crewSpeed";
 import { type DecisionsView, decisionAnswererSchema, decisionModelDone } from "./decisions";
+import { deviceAbilitySchema } from "./deviceAbilities";
 import type { DeviceMake } from "./deviceArrival";
-import { addressFormOffer, addressOffer, deviceInviteLine } from "./deviceInvite";
+import { abilityFormOffer, addressFormOffer, addressOffer, deviceInviteLine } from "./deviceInvite";
 import { anotherUserHere, COMPUTER, HERE } from "./deviceNames";
 import {
   buildsSourceThere,
@@ -23,7 +24,6 @@ import {
   deviceWords,
   installedThere,
   installItThereWords,
-  LINK_SAY,
   userDisplayName,
 } from "./devices";
 import { offerParts, packageRouteSaid } from "./deviceUpdateNudge";
@@ -53,6 +53,7 @@ import {
 } from "./knowledge";
 import { reasoningChoiceSchema, slotSchema } from "./modelSlots";
 import { panelLines } from "./panelActions";
+import { phoneOffer } from "./phoneInviteOffer";
 import { AUTOMATIC_COMPUTER } from "./placement";
 import type { Appearance, Layout } from "./preferences";
 import { normalizePrivateSite, type PrivateSitesView } from "./privateSites";
@@ -239,6 +240,7 @@ export type HandoverOffer = {
     | { remove: string }
     | { add: string }
     | { addressForm: true }
+    | { addFormCan: "control" | "work" }
     | { update: string }
     | { tailscale: boolean }
     | { ability: { deviceId: string; ability: "control" | "work"; on: boolean } }
@@ -532,7 +534,7 @@ const actionLines = {
   // conversation, and words typed on a paired view - which reach the
   // Firstmate as the captain's - can neither add a device nor remove one.
   "device-invite": {
-    fields: ["kind", "command"],
+    fields: ["kind", "command", "abilities"],
     area: "general",
     tier: "hands",
     handover: "devices",
@@ -542,6 +544,7 @@ const actionLines = {
       name: deviceNameSchema.optional(),
       how: z.enum(["link", "command", "another-user", "address", "phone"]).optional(),
       address: remoteLoginAddressSchema.optional(),
+      can: deviceAbilitySchema.optional(),
     }),
     line: deviceInviteLine(false),
     // A Windows PC adds no computer by its address, so its first mate recommends the link.
@@ -559,6 +562,8 @@ const actionLines = {
     done: () => "made a ten-minute link to add a device",
     offer: (v, _current, here) => {
       const name = typeof v.name === "string" ? v.name : null;
+      if (v.can === "work" || v.can === "control")
+        return abilityFormOffer(name, v.can, String(v.how ?? ""));
       // A Windows PC adds no computer by its address (its own ssh keeps no
       // control connection): there the address way offers the link instead.
       if (v.how === "address" && here.platform !== "win32") {
@@ -566,18 +571,7 @@ const actionLines = {
         if (typeof v.address !== "string") return addressFormOffer(name);
         return addressOffer(v.address);
       }
-      if (v.how === "phone")
-        return {
-          cardId: "app-device-invite",
-          title: name ? `Connect your ${name}` : "Connect your phone",
-          paragraphs: [
-            LINK_SAY.phone[0],
-            "Open Devices here. If no phone has joined yet, it first shows a code to get Infinitary from the App Store, then the code to scan inside Infinitary on your phone. That link works once, for ten minutes. Only your click can make it, so I never see it.",
-          ],
-          label: "Show the code",
-          decline: "Not now",
-          arrival: { phone: true },
-        };
+      if (v.how === "phone") return phoneOffer(name);
       if (v.how === "another-user")
         return {
           cardId: "app-device-invite",

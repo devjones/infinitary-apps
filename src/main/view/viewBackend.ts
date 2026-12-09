@@ -398,6 +398,14 @@ const WORK_SETUP = contractChange("work-setup");
 const WORK_SETUP_NEWER = contractChange("work-setup-newer-work");
 /** An address the captain typed in a task's browser (`browser-typed-address.md`). */
 const TYPED_ADDRESS = contractChange("browser-typed-address");
+/** What a computer can do, chosen as it is added (`device-add-abilities.md`). */
+const ADD_ABILITIES = contractChange("device-add-abilities");
+
+/** Whether an add asks for what its form chose, which only a home with the change reads. */
+function formChoseAbilities(channel: string, rawArgs: readonly unknown[]): boolean {
+  const options = rawArgs[channel === "inf:devices:invite" ? 0 : 1];
+  return typeof options === "object" && options !== null && "abilities" in options;
+}
 /** The captain's Open over http in a task's browser (`browser-open-over-http.md`). */
 const OVER_HTTP = contractChange("browser-open-over-http");
 
@@ -964,6 +972,13 @@ export class ViewBackend {
         ok: false,
         text: m.viewBrowserHttpUpdateThere({ mac: this.homeName() }),
       } as InvokeResponse<C>;
+    // An older home reads an add strictly, and would refuse what its form chose unnamed.
+    if (
+      (channel === "inf:devices:invite" || channel === "inf:devices:add") &&
+      formChoseAbilities(channel, rawArgs) &&
+      !listsChange(this.link.state().homeChanges, ADD_ABILITIES)
+    )
+      throw new Error(m.viewDevicesAddAbilitiesUpdateThere({ mac: this.homeName() }));
     // An older home has no such request, and would refuse it unnamed.
     if (channel === "inf:models:check" && !listsChange(this.link.state().homeChanges, MODEL_CHECK))
       throw new Error(m.viewModelCheckUpdateThere({ mac: this.homeName() }));

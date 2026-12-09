@@ -1325,6 +1325,13 @@
 "devicesAbilityCardWorkOffTitle" = "%1$@ keine Arbeit mehr geben?";
 "devicesAbilityCardWorkOn" = "Neue Aufgaben können dort wieder starten.";
 "devicesAbilityCardWorkOnTitle" = "Darf %1$@ wieder Arbeit übernehmen?";
+"devicesAddControlOnlyResult" = "Dein erster Offizier bleibt auf %1$@. Der andere Computer kann ihn über das dort geöffnete Infinitary steuern und übernimmt keine Arbeit.";
+"devicesAddControlOnlyTitle" = "Einen Computer hinzufügen, der nur deinen ersten Offizier steuert";
+"devicesAddControlOnlyTitleNamed" = "Deinen %1$@ nur zum Steuern deines ersten Offiziers hinzufügen";
+"devicesAddOnlyOpen" = "Öffne hier das Formular, in dem nur dieser Schalter an ist, dann füg ihn über seine Adresse, einen Link oder einen Befehl hinzu.";
+"devicesAddWorkOnlyResult" = "Dein erster Offizier bleibt auf %1$@. Der andere Computer führt nur die Projekte aus, die du ihm gibst, und kann deinen ersten Offizier nicht steuern.";
+"devicesAddWorkOnlyTitle" = "Einen Computer hinzufügen, der nur Arbeit übernimmt";
+"devicesAddWorkOnlyTitleNamed" = "Deinen %1$@ nur zum Übernehmen von Arbeit hinzufügen";
 "devicesAddressCardAdd" = "Hinzufügen";
 "devicesAddressCardAsk" = "Nur dein Klick kann einen Computer hinzufügen, deshalb frage ich zuerst.";
 "devicesAddressCardNoAccount" = "Diese Adresse nennt kein Benutzerkonto, also melde ich mich mit deinem Benutzernamen auf %1$@ an. Wenn dein Konto dort anders heißt, sag es mir vorher.";
@@ -1433,6 +1440,7 @@
 "devicesJoinPasteSub" = "Du erstellst ihn dort unter Einstellungen → Geräte oder fragst deinen ersten Offizier danach.";
 "devicesJoinPickHint" = "Gib dein Konto ein und wähl dann deinen %1$@, um seine Adresse einzutragen.";
 "devicesJoinReaching" = "%2$@ unter %1$@ wird erreicht …";
+"devicesJoinRefusedWorkOnly" = "Dieser Link übernimmt nur Arbeit, und %1$@ steuert deinen ersten Offizier nur. Erstelle dort einen Link mit eingeschaltetem „Kann deinen ersten Offizier steuern“.";
 "devicesJoinSetUpChip" = "Vom Computer deines ersten Offiziers einrichten";
 "devicesJoinSetUpCompare" = "Wenn er diesen Computer unter %1$@ hinzufügt, bittet dich der Computer deines ersten Offiziers, diese Zeile zu vergleichen.";
 "devicesJoinSetUpCopy" = "Kopieren";
@@ -1452,7 +1460,10 @@
 "devicesJoinSetUpWaiting" = "Warte darauf, dass der Computer deines ersten Offiziers diesen hinzufügt. Dieses Fenster öffnet dann von selbst deinen ersten Offizier.";
 "devicesJoinShows" = "%2$@ zeigt deinen ersten Offizier. Seine Karten, Aufgaben und Unterhaltung bleiben auf diesem %1$@.";
 "devicesJoinStaysBeside" = "Hier läuft ein erster Offizier, der außerhalb dieses Fensters gestartet wurde. Beende ihn zuerst, um von diesem Fenster aus einem anderen Computer beizutreten.";
+"devicesJoinTakeWork" = "Arbeit für ihn übernehmen";
 "devicesJoinTryAgain" = "Erneut versuchen";
+"devicesJoinWorkOnly" = "Über diesen Link kann %3$@ Arbeit für den ersten Offizier auf dem %2$@ unter %1$@ übernehmen. Steuern kann er ihn nicht.";
+"devicesJoinWorkOnlySay" = "Er führt nur die Projekte aus, die du ihm gibst, mit eigenen Anmeldungen.";
 "devicesJoinYourAccount" = "Dein Konto";
 "devicesKeepsOwnCopy" = "Verwendet eine eigene Kopie von Infinitary";
 "devicesMoveLookOff" = "Dein erster Offizier kann nicht nach Platz suchen, solange der Leitfaden Computer cleanup aus ist. Schalte ihn zuerst unter Einstellungen, Leitfäden ein.";
@@ -1568,6 +1579,9 @@
 "devicesSourceTooOldNext" = "Installiere dort das neueste Infinitary-Release und wähle dann erneut Angleichen.";
 "devicesSourceWentBack" = "%1$@ ist zur vorherigen Kopie zurückgekehrt, weil sein Build des Codes dieses Computers diesen Computer nicht rechtzeitig erreicht hat.";
 "devicesTakesNoWork" = "%1$@ übernimmt keine Arbeit. Schalte dafür Kann Arbeit übernehmen unter Einstellungen → Geräte ein.";
+"devicesTerminalControlOnly" = "Er kann deinen ersten Offizier über das auf %1$@ geöffnete Infinitary steuern und übernimmt keine Arbeit.";
+"devicesTerminalJoinedControlOnly" = "Beigetreten. %1$@ übernimmt keine Arbeit für %2$@.";
+"devicesTerminalWorkOnly" = "Er übernimmt nur Arbeit und kann deinen ersten Offizier nicht steuern.";
 "devicesUpdateApp" = "App aktualisieren";
 "devicesUpdateAppNamed" = "Die App auf %1$@ aktualisieren";
 "devicesUpdateLater" = "Später aktualisieren";
@@ -1660,6 +1674,12 @@
 "feedClaudeBypassWithheld" = "eine Claude-Code-Richtlinie lässt diesem Crewmitglied weder das Umgehen von Berechtigungen noch den automatischen Modus, daher kann es keine Befehle ausführen und keine Dateien bearbeiten";
 "feedComputerControlOff" = "%1$@ kann deinen ersten Offizier nicht mehr steuern.%2$@";
 "feedComputerControlOn" = "%1$@ kann deinen ersten Offizier jetzt steuern.%2$@";
+"feedComputerJoinedControlOnly" = "%2$@ ist beigetreten. Er kann deinen ersten Offizier steuern und übernimmt keine Arbeit. Die Aufgaben und die Unterhaltung deines ersten Offiziers bleiben auf %1$@.";
+"feedComputerJoinedControlOnlyLocal" = "%2$@ ist beigetreten. Er kann deinen ersten Offizier steuern und übernimmt keine Arbeit. Die Aufgaben und die Unterhaltung deines ersten Offiziers bleiben auf %1$@. Er hat sich in diesem Netzwerk mit %1$@ verbunden.";
+"feedComputerJoinedControlOnlyPrivate" = "%2$@ ist beigetreten. Er kann deinen ersten Offizier steuern und übernimmt keine Arbeit. Die Aufgaben und die Unterhaltung deines ersten Offiziers bleiben auf %1$@. Er hat sich in deinem privaten Netzwerk mit %1$@ verbunden.";
+"feedComputerJoinedWorkOnly" = "%1$@ ist beigetreten. Er übernimmt nur Arbeit und kann deinen ersten Offizier nicht steuern.";
+"feedComputerJoinedWorkOnlyLocal" = "%2$@ ist beigetreten. Er übernimmt nur Arbeit und kann deinen ersten Offizier nicht steuern. Er hat sich in diesem Netzwerk mit %1$@ verbunden.";
+"feedComputerJoinedWorkOnlyPrivate" = "%2$@ ist beigetreten. Er übernimmt nur Arbeit und kann deinen ersten Offizier nicht steuern. Er hat sich in deinem privaten Netzwerk mit %1$@ verbunden.";
 "feedComputerLeft" = "%1$@ hat deine Geräte verlassen.";
 "feedComputerOtherFirstMate" = "%2$@ führt jetzt Arbeit für einen anderen ersten Offizier aus. Seine Arbeit an %3$@ endet, wenn du ihn %1$@ entfernst.";
 "feedComputerOutOfReach" = "%2$@ ist außer Reichweite. Der Stand seiner Arbeit an %3$@ wird %1$@ aktualisiert, sobald er wieder da ist.";
@@ -4245,6 +4265,7 @@
 "settingsDevicesAddByCommandWhen" = "Du kannst dort im Terminal tippen.";
 "settingsDevicesAddByLink" = "Einen Link dort in Infinitary einfügen";
 "settingsDevicesAddByLinkWhen" = "Du sitzt an diesem Computer, oder es ist ein Windows-PC.";
+"settingsDevicesAddCanRunLater" = "Kann deinen ersten Offizier ausführen stellst du später in seiner Zeile ein.";
 "settingsDevicesAddComputer" = "Einen Computer";
 "settingsDevicesAddFailed" = "Dieser Computer konnte nicht hinzugefügt werden.";
 "settingsDevicesAddIt" = "Hinzufügen";
@@ -4390,6 +4411,7 @@
 "settingsDevicesPanelCommandLabel" = "Neuer Befehl · ein anderer Computer";
 "settingsDevicesPanelCommandNetwork" = "Er holt Infinitary von diesem Computer, daher brauchen beide dasselbe Netzwerk.";
 "settingsDevicesPanelCommandRun" = "Führ dies einmal im Terminal auf dem anderen Computer aus, als der Benutzer, der dort die Arbeit ausführen soll.";
+"settingsDevicesPanelControlOnly" = "Er fügt einen Computer hinzu, der deinen ersten Offizier steuern kann und keine Arbeit übernimmt.";
 "settingsDevicesPanelCopyCommand" = "Befehl kopieren";
 "settingsDevicesPanelCopyLink" = "Link kopieren";
 "settingsDevicesPanelLinkLabel" = "Neuer Link";
@@ -4406,6 +4428,7 @@
 "settingsDevicesPanelUserCommandLogIn" = "Melde dich als der Benutzer an, der die Arbeit ausführen soll, und führ dies einmal im Terminal aus.";
 "settingsDevicesPanelUserCommandLogInWindows" = "Melde dich bei Windows als der Benutzer an, der die Arbeit ausführen soll, installiere dort Infinitary und führ dies einmal in PowerShell aus.";
 "settingsDevicesPanelUserCommandSwitchBack" = "Wechsle zurück, sobald dort steht, dass er beigetreten ist.";
+"settingsDevicesPanelWorkOnly" = "Er fügt einen Computer hinzu, der nur Arbeit übernimmt und deinen ersten Offizier nicht steuern kann.";
 "settingsDevicesPhoneAppCodeLabel" = "Scanne diesen Code mit der Kamera deines Telefons, um Infinitary im App Store zu öffnen";
 "settingsDevicesPhoneCodeLabel" = "Scanne diesen Code in Infinitary auf deinem Telefon";
 "settingsDevicesPhonePlayCodeLabel" = "Scanne diesen Code mit der Kamera deines Telefons, um Infinitary bei Google Play zu öffnen";
@@ -4567,7 +4590,7 @@
 "settingsDevicesWorksOnce" = "funktioniert einmal · noch %1$@";
 "settingsFirstMatesLabel" = "Deine ersten Offiziere";
 "settingsFirstMatesListedAsWork" = "%1$@ führt diesen Computer als einen, der Arbeit ausführt; hier läuft keine";
-"settingsFirstMatesRunsWork" = "Dieser Computer führt seine Arbeit aus";
+"settingsFirstMatesRunsWork" = "Dieser Computer übernimmt Arbeit für ihn";
 "settingsFirstMatesSay" = "Das Fenster zeigt jeweils einen. Wechsle oben im Fenster oder hier.";
 "settingsFirstMatesSwitch" = "Wechseln";
 "settingsFirstMatesSwitchNamed" = "Zu %1$@ wechseln";
@@ -6353,6 +6376,7 @@
 "viewBrowserAddressUpdateThere" = "Aktualisiere Infinitary auf %1$@, bevor du hier eine Adresse eingibst.";
 "viewBrowserHttpUpdateThere" = "Aktualisiere Infinitary auf %1$@, bevor du hier eine Seite über http öffnest.";
 "viewControlOnAgain" = "Dieser Computer kann deinen ersten Offizier auf %1$@ wieder steuern.";
+"viewDevicesAddAbilitiesUpdateThere" = "Aktualisiere Infinitary auf %1$@, bevor du beim Hinzufügen eines Computers auswählst, was er kann.";
 "viewFromHomeOnly" = "Das gibt es nur in den Einstellungen auf %1$@. Wähle es dort auf dieser Karte.";
 "viewFromHomeOnlyThere" = "Das gibt es nur in den Einstellungen auf dem Computer deines ersten Offiziers. Wähle es dort auf dieser Karte.";
 "viewGoogleUpdateThere" = "Aktualisiere Infinitary auf %1$@, um dich von hier aus bei Google anzumelden.";

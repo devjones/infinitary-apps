@@ -884,7 +884,7 @@ export const taskCardRowSchema = z.strictObject({
 export type TaskCardRow = z.infer<typeof taskCardRowSchema>;
 
 /** One record in full: the view plus what the board leaves out. */
-export const taskDetailSchema = taskViewSchema.extend({
+const taskDetailObject = taskViewSchema.extend({
   cost: taskCostViewSchema.optional(),
   /**
    * Its parts, each as its Tasks row reads it, in the order they were filed
@@ -1027,7 +1027,13 @@ export const taskDetailSchema = taskViewSchema.extend({
   browser: taskBrowserFactSchema.optional(),
   browserDisabled: z.literal(true).optional(),
 });
-export type TaskDetail = z.infer<typeof taskDetailSchema>;
+/**
+ * An interface, so declarations name it instead of writing out the record:
+ * the IPC contract's inferred type would otherwise pass the length
+ * TypeScript will serialize (TS7056).
+ */
+export interface TaskDetail extends z.infer<typeof taskDetailObject> {}
+export const taskDetailSchema: z.ZodType<TaskDetail> = taskDetailObject;
 
 /**
  * What changed between two boards: every board push after the first, at any

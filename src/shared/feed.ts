@@ -1,5 +1,6 @@
 import { cutText } from "@shared/textCut";
 import { z } from "zod";
+import { deviceJoinedOnlySaid } from "./deviceJoined";
 import { deviceJoinedLine } from "./devices";
 import type { FmEvent } from "./events";
 import {
@@ -271,6 +272,8 @@ export function feedLineFrom(event: FmEvent): Omit<FeedLine, "at"> | null {
         said("feedProjectRemoved", { who: byWho(event.actor), name: event.name }),
       );
     case "device_joined":
+      if (event.can && !event.again)
+        return line("info", deviceJoinedOnlySaid({ ...event, can: event.can }));
       return { kind: "info", text: deviceJoinedLine(event) };
     case "device_update":
       return { kind: event.tone, text: event.text, ...(event.said ? { said: event.said } : {}) };

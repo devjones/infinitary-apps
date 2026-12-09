@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import type { AbilityChoice } from "@shared/deviceAbilities";
 import { COMPUTER } from "@shared/deviceNames";
 import { type DeviceChip, type DeviceView, deviceLabel, KEY_TEXT_PATTERN } from "@shared/devices";
 import type { FmEvent } from "@shared/events";
@@ -386,6 +387,7 @@ export class RemoteLogin {
           ...(found ? { deviceId: found.id } : {}),
           ...(packageRelease ? { package: look } : {}),
           ...(options.password ? { password: options.password } : {}),
+          ...(options.abilities ? { abilities: options.abilities } : {}),
         });
       const { connections } = this.options;
       // Its connection, if this Mac keeps one, waits while it is set up again.
@@ -839,6 +841,8 @@ export class RemoteLogin {
     package?: Look;
     /** That account's password, typed once on this call. Zeroed before this returns. */
     password?: string;
+    /** What the add form allowed it; absent, both (docs/devices.md, "Choosing what it can do"). */
+    abilities?: AbilityChoice;
   }): Promise<RemoteLoginAddAnswer> {
     const { pairing } = this.options;
     const { address, name, step } = at;
@@ -884,7 +888,7 @@ export class RemoteLogin {
       if (!at.package && !download && !unpack) return step.refuse("failed", { name });
       // A Mac, unless the look found this Mac itself: then another user here.
       const invite = pairing.invite(
-        { kind: "mac" },
+        { kind: "mac", ...(at.abilities ? { abilities: at.abilities } : {}) },
         { remoteLogin: address, via: "ssh", locality: at.locality },
       );
       let master: SshMaster | null = null;

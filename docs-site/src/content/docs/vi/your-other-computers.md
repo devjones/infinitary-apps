@@ -5,7 +5,7 @@ source:
   "#the-computer-where-your-first-mate-lives":
     "4b2f3b5445024d6a"
   "#add-a-computer":
-    "672695e1ba6e8f81"
+    "4c6a82734bedff90"
   "#control-your-first-mate-from-another-computer":
     "6611076f89277d62"
   "#keep-several-first-mates":
@@ -13,7 +13,9 @@ source:
   "#rename-a-computer":
     "b1feef273d5da84f"
   "#choose-what-a-computer-can-do":
-    "9998e7cf3fce411f"
+    "43c4df03c159b3ad"
+  "#add-a-computer-that-only-takes-work":
+    "5984b9c3f468ad3f"
   "#a-computer-that-runs-work":
     "356750b387362295"
   "#disk-space-on-a-computer-that-runs-work":
@@ -79,7 +81,7 @@ Nếu Infinitary đang đóng trên máy tính đó khi nó được thêm, Infi
 Một PC Windows thì tham gia bằng **Dán liên kết**.
 
 Dưới ô địa chỉ, **Không thể bật Đăng nhập từ xa ở máy đó?** đưa ra hai cách khác.
-Mỗi cách đều thêm cùng một loại máy tính.
+Mỗi cách thêm một máy tính làm được những gì các công tắc phía trên chúng cho biết (xem [Thêm một máy tính chỉ nhận công việc](#add-a-computer-that-only-takes-work)).
 
 **Dán một liên kết vào Infinitary ở máy đó**, khi bạn đang ngồi ở máy tính đó, hoặc đó là một PC Windows.
 Sao chép liên kết, rồi mở Infinitary trên máy tính kia lần đầu tiên.
@@ -141,7 +143,6 @@ Tắt nó, các cửa sổ của máy tính đó bị ngắt ngay; nó vẫn ở
 Tắt nó, các tác vụ đã ở đó sẽ hoàn thành ở đó, không tác vụ mới nào bắt đầu ở đó, và các dự án của nó chạy trên máy tính nơi thuyền phó của bạn ở.
 Tắt một công tắc sẽ hỏi trước, và tắt công tắc cuối cùng còn bật trong **Có thể điều khiển thuyền phó của bạn**, **Có thể nhận công việc** và **Có thể chạy thuyền phó của bạn** (bên dưới) sẽ hỏi có gỡ máy tính đó không.
 Một công tắc mà máy tính không dùng được sẽ tắt và nói lý do: chẳng hạn điện thoại chỉ điều khiển.
-Mọi máy tính bạn thêm đều làm được cả hai cho đến khi bạn đổi.
 
 Trên máy tính nơi thuyền phó của bạn ở, một máy tính chạy công việc có thêm hai công tắc:
 
@@ -152,6 +153,19 @@ Trên máy tính nơi thuyền phó của bạn ở, một máy tính chạy cô
 
 Không công tắc nào phải chờ công tắc khác.
 Trên máy tính đang chạy thuyền phó của bạn, tắt **Chạy thuyền phó của bạn**, **Có thể chạy thuyền phó của bạn** hoặc **Có thể điều khiển thuyền phó của bạn** sẽ hỏi trước thuyền phó chuyển sang máy tính nào.
+
+### Thêm một máy tính chỉ nhận công việc {#add-a-computer-that-only-takes-work}
+
+**+ Một máy tính** hiện cùng hai công tắc đó dưới **Máy này làm được gì**, cả hai đều bật, phía trên địa chỉ, liên kết và lệnh.
+Để thêm một máy tính chỉ chạy công việc của các dự án của bạn, hãy tắt **Có thể điều khiển thuyền phó của bạn** ở đó, rồi thêm nó bằng địa chỉ, một liên kết hoặc một lệnh.
+Để thêm một máy chỉ điều khiển thuyền phó của bạn, hãy tắt **Có thể nhận công việc** thay vào đó.
+Bạn không thể tắt cả hai: tắt công tắc còn đang bật sẽ bật công tắc kia.
+
+Máy tính tham gia chỉ với những gì bạn đã chọn, không hơn.
+Liên kết của nó nói rõ điều này ở nơi bạn dán, và **Nhận công việc cho thuyền phó** thay cho **Điều khiển từ đây**; lệnh nói rõ trong Terminal; Hoạt động nói rõ khi nó tham gia.
+Một máy tính đã có thuyền phó riêng chỉ có thể tham gia để điều khiển thuyền phó của bạn, nên một liên kết chỉ nhận công việc sẽ không dùng được ở đó.
+Việc thuyền phó của bạn có chuyển sang máy tính đó hay không không được chọn ở đây: khi máy đã tham gia, bạn chọn điều đó trên hàng của nó.
+Bạn cũng có thể nhờ thuyền phó một máy tính chỉ nhận công việc; thẻ của nó mở **+ Một máy tính** với công tắc đó đã tắt sẵn.
 
 ## Một máy tính chạy công việc {#a-computer-that-runs-work}
 
