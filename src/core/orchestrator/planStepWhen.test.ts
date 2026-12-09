@@ -41,6 +41,7 @@ const BILLING = {
 };
 const DEVICE_LAB = {
   id: "device-lab",
+  kind: "implement",
   title: "Run the journeys on the device lab",
   goal: "Run the Android journeys on real devices in the device lab.",
   when: LAB,
@@ -48,6 +49,7 @@ const DEVICE_LAB = {
 };
 const EMULATORS = {
   id: "emulators",
+  kind: "implement",
   title: "Run the journeys on emulators",
   goal: "Run the Android journeys on emulators.",
   needs: [],
@@ -80,12 +82,14 @@ describe("a plan's step with a when", () => {
   it("hands its own part prerequisites to a kept part that needed it, leaving no wait on it", async () => {
     const lane = {
       id: "lab-lane",
+      kind: "implement",
       title: "Reserve the device lab lane",
       goal: "Reserve a lane in the device lab.",
       needs: [],
     };
     const journeys = {
       id: "journeys",
+      kind: "implement",
       title: "Run the Android journeys",
       goal: "Run the Android journeys.",
       needs: [{ on: "lab-billing" }],
