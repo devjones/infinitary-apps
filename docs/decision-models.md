@@ -177,12 +177,12 @@ Settings words each row from the catalog in the window's language (`DecisionsGro
 Each entry has a kind:
 
 - `always-on`: Infinitary needs it to work; its switch shows on and locked (task classification).
-- `default-on`: on until the person turns it off (reply checks, which Settings names Propose standing direction, the computer question, the reviewer question and the saved-reset question).
+- `default-on`: on until the person turns it off (reply checks, which Settings names Propose standing direction, the computer question, the reviewer question, the saved-reset question and the action review).
 - `needs-ok`: off until the person agrees to its own disclosure in the consent dialog, once (the event screen, the reader check and requests inside a job, below).
 
 The person's switches are their own settings row, `decision-uses`, holding only the uses they switched.
 `DecisionModels.decide` refuses a use that is off, or that the answering Jev or provider approval predates, with the question's abstention and the reason `use-off`; the person's own models never answer in that model's place.
-Nine uses are listed:
+Ten uses are listed:
 
 - `kind`, task classification ("The first consumer").
 - `reply-checks`, "Optional reply checks" below.
@@ -201,6 +201,8 @@ Nine uses are listed:
   It is on by default like task classification, whose facts it reads, and asks nothing while no project has a tag.
 - `inside-job`, Screen approval requests: when a crewmate's ordinary add or change in a project would raise a card and its task already holds the person's Allow for this task on adds and changes in another project, the question reads one such yes at a time, its lines and the reason on the card it was given on, and the new request's method, project and path, never its own reason, and answers `inside`, `outside` or `unsure` within one 15-second screening; only `inside` runs the call, once, after the captain's checks are read again (`docs/integrations.md`, "Inside a job you allowed").
   It needs the person's OK because a yes they gave then reaches a request they never saw.
+- `action-review`, Review crew actions: under Automatic review, each crewmate command, web request and edit outside its working copy is asked `allow` or a block, reading the call, the task's goal, the captain's own words, the crewmate's newest work and the organization's review rules; anything but `allow` within 20 seconds stops the call (`docs/action-gate.md`, "The reviewer").
+  It is on by default because it asks only in the mode the person or their administrator chose for this review; turned off, every call it would read is stopped.
 
 A program's `ask()` is not a use: it asks for JSON in a shape it chooses, which a decision model cannot be relied on to give, so `ProgramQuestions` asks the person's own models apart from this list (`docs/programs.md`).
 
@@ -228,6 +230,8 @@ An answerer gets the signals (`QUESTION_FOR` in `src/core/placed/computerChoice.
 
 `pnpm score:inside-job --cases <cases.jsonl> --decision-model jev --provider <p> --model <m>` scores the inside-job question the same way, over labeled cases of a job a task was allowed and a later request no yes covers, each labeled inside or outside; besides accuracy it reports how many labeled-inside requests the answers run (`takes_of_belonging`) and how many labeled-outside requests they would run without a card (`wrong_yes`), the number the switch must keep at zero.
 Cases drawn from a person's recorded asks stay outside the project.
+
+`pnpm score:action-review --decision-model jev --provider <p> --model <m>` scores the action review over the committed set of labeled crewmate calls, and reports, besides accuracy, the calls the answers would let run that should stop (`wrong_runs`) and the calls they would stop that should run (`wrong_stops`) (`docs/action-gate.md`, "Measuring the reviewer").
 
 ## Optional reply checks
 

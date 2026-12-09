@@ -15,9 +15,10 @@ A model on either of those runtimes answers to two policies, Infinitary's and it
 | Where an administrator sets rules | The administrator policy: a Mac configuration profile, Windows policy keys, or a policy file and its drop-ins (`docs/managed-policy.md`) | Managed settings: `managed-settings.json`, a device-management profile, the Windows registry, server-managed settings | `requirements.toml` and managed configuration |
 | How a rule merges | The strictest value of every source wins, and an unreadable source counts as turning everything off | The managed tier ranks above every other settings tier | Requirements constrain what configuration may choose |
 | What the crew may touch | Each crewmate works alone in its own git worktree, a social boundary rather than a filesystem jail (`docs/architecture.md` §4); a fenced session reads only inside its working copy | Permission rules (`permissions.allow`, `ask`, `deny`) and the sandbox (`sandbox`) | `sandbox_mode` and its writable roots |
-| When a person is asked | A consent card for anything sensitive or costly, and the captain's click for every merge (`docs/required-actions.md`, `docs/delivery-rigor.md`) | Permission modes (`defaultMode`, auto mode, ask-first mode) and `ask` rules | `approval_policy` |
+| When a person is asked | A consent card for anything sensitive or costly, the captain's click for every merge (`docs/required-actions.md`, `docs/delivery-rigor.md`), and under Ask first the captain's yes for each command, web request and outside edit (`docs/action-gate.md`) | Permission modes (`defaultMode`, auto mode, ask-first mode) and `ask` rules | `approval_policy` |
 | Which approval modes the crew may run in | `allowedApprovalModes` in the administrator policy, within which the person picks Crew actions (`docs/managed-policy.md`, "Approval modes") | `permissions.disableBypassPermissionsMode` and `disableAutoMode` | `approval_policy` in `requirements.toml` |
-| The rules an automatic reviewer decides by | `autoReview` in the administrator policy, passed to Claude's reviewer as `autoMode` | `autoMode` (`environment`, `allow`, `soft_deny`, `hard_deny`) | No equivalent |
+| Each tool call a crewmate makes | The action gate on every model: the first-step passes, administrator rules, then the approval mode (`docs/action-gate.md`) | `PreToolUse` hooks and permission rules | `approval_policy` and the sandbox |
+| The rules an automatic reviewer decides by | `autoReview` in the administrator policy, which Infinitary's reviewer decides by, or Claude's own reviewer as `autoMode` where a Claude Code policy forces auto mode (`docs/action-gate.md`, "The reviewer") | `autoMode` (`environment`, `allow`, `soft_deny`, `hard_deny`) | No equivalent |
 | Which outside tools are reached | Integrations, each action allowed always, for a task, once, or asked each time (`docs/integrations.md`) | `allowedMcpServers` and `deniedMcpServers` | `mcp_servers` |
 | The task browser and connections from other devices | `disableBrowser` and `disableRemoteAccess` in the administrator policy | No equivalent | No equivalent |
 | Which model runs | Routing over the accounts the person connected (`docs/routing-rules.md`) | `model` and `availableModels` | `model` |
@@ -30,7 +31,7 @@ An existing Codex policy is written again in Infinitary's, and until it is, a Co
 
 - **The Claude Code client** reads its managed tier in every session, whatever `settingSources` says (`docs/claude-client.md`, "Access a company set up"): its `deny` and `ask` rules, its sandbox, its auto mode's own rules (`autoMode`) and the modes it accepts.
   `claudeBypassPolicy.integration.test.ts` holds on the real client that its `deny` rules, `ask` rules, its auto mode's reviewer and, on a Mac, its sandbox keep holding in each mode the app asks for (under bypass the app passes no permission prompt, so the client refuses an action its `ask` rule holds on its own), and that its MCP server lists leave the app's own tools, an in-process server neither list names, and a crewmate's commands running.
-- **Antigravity** runs its own agent loop and answers to the person's Google account and Google's terms (`docs/antigravity-client.md`); Infinitary answers each permission question its program asks a crewmate with allow-once, and whatever the program refuses on its own stays refused.
+- **Antigravity** runs its own agent loop and answers to the person's Google account and Google's terms (`docs/antigravity-client.md`); a crewmate's program asks before every call, and Infinitary answers each question through the action gate, with allow-once or a refusal (`docs/action-gate.md`, "Antigravity"); whatever the program refuses on its own stays refused.
 
 A program's policy that breaks the crew is named in Settings, never loosened: Infinitary passes no setting that weakens a company's managed tier, and never runs a refused action another way.
 
@@ -45,14 +46,13 @@ Before each client starts, the session reads the managed tier with the client li
 | `allowManagedPermissionRulesOnly: true` | Every permission rule not in the managed tier, the app's own `mcp__infinitary` allow rule among them |
 
 The session then asks for the mode its role takes under the policy (`claudeRequestedMode`): bypass when allowed, otherwise auto mode for a crewmate, and ask-first mode for the first mate and the question unless the policy accepts only its own rules.
-A crewmate also stays within the crew's approval mode (`docs/managed-policy.md`, "Approval modes"): under Automatic review it never asks for bypass, and under Ask first it asks for `default`, where its turn stops with its own note instead of Claude Code's.
-The table is the crewmate's under Full access:
+A crewmate asks for the same mode whatever Crew actions is, since the action gate decides each of its calls in every client mode (`docs/action-gate.md`, "Claude"):
 
 | Policy | A crewmate asks for | The first mate and the question ask for |
 | --- | --- | --- |
 | Bypass allowed | `bypassPermissions` | `bypassPermissions` |
 | Bypass off, auto mode allowed | `auto` | `default`, with the app's allow rule; `auto` when the policy accepts only its own rules |
-| Bypass and auto mode off | `default`, where its turn stops | `default`, with the app's allow rule |
+| Bypass and auto mode off | `default`, where the action gate answers each prompt and holds every call but a read or an inside edit for the captain's yes | `default`, with the app's allow rule |
 
 `claudePermissionMode.bounded.test.ts` checks every managed tier over the four places those keys live, each absent or set to one of five values, for both roles: a session never asks for a mode its policy forbids, and asks for the one the table names.
 

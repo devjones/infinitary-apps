@@ -1,0 +1,112 @@
+# The action gate
+
+Every tool call a crewmate makes passes one action gate, on every model: Claude's client, Pi and Antigravity.
+The gate reads the crew's approval mode, the person's Crew actions pick within the organization's policy ([managed policy](managed-policy.md), "Approval modes"), and decides whether the call runs.
+A crewmate on any model can therefore work under every mode, and routing leaves no model out for the mode.
+
+## The order
+
+One function decides every call from typed facts (`gateOrder`, `src/core/policy/actionOrder.ts`):
+
+1. A read, an edit inside the working copy or one of the app's own tools runs.
+   Each runtime types its own calls (`claudePass`, `piPass`, `acpPass`, `src/core/policy/actionKinds.ts`); an edit is inside only when every path it names resolves, links followed, inside the working copy and outside its `.git` folder.
+   A shell command is one of the app's tools only when it is a single bare `infinitary-task-axi` command with no shell operator.
+2. An administrator's typed rule refuses the call, whatever the mode or a yes.
+   The slot is `ActionGateOptions.adminRefusal`; no rule fills it yet.
+3. The mode decides:
+   - Full access runs the call.
+   - Automatic review asks the reviewer ("The reviewer", below).
+   - Ask first stops the call unless the captain's yes covers this exact call, once ("The captain's yes", below).
+
+A call the model's own program held for a person's yes, such as one a Claude Code `ask` rule matched, runs only on the captain's yes, whatever the mode.
+Under Automatic review a reviewer's block gives way to the captain's yes too, except `hard-deny`, which blocks even then.
+A call the gate cannot decide - no gate to ask, a failed or late ask, an answer that does not parse - does not run (`gateCall`, `src/core/policy/gateCall.ts`).
+
+`actionOrder.bounded.test.ts` runs the order over every combination of its facts and each reviewer answer, 1,152 cases, and checks each rule above on its own.
+
+## Where it runs
+
+The first step and Full access read nothing the home holds alone, so a runtime decides them where the crewmate runs and records nothing.
+Every other call asks the home's gate (`ActionGate`, `src/core/policy/actionGateService.ts`), which holds the task, the captain's yeses, the transcript and the reviewer: directly on the home, and over `inf:work:action-gate` from a computer that runs work (`sessionHost.ts`).
+A computer that runs work asks only a home that lists the `action-gate` contract change; with an older home, a call the gate would ask about does not run.
+The home reads the mode of the computer the task runs on, the strictest of its policy and the home's.
+
+### Claude
+
+A Claude crewmate's session adds two entry points (`claudeActionGate`, `src/core/claude/claudeActionGate.ts`):
+
+- A `PreToolUse` hook, which the client asks before every call in every permission mode, bypass included.
+  It refuses a call the gate stops, with the gate's words, and otherwise passes it on to the client's own permission check, so a company's managed rules still hold.
+- `canUseTool`, which the client asks when its own check holds a call.
+  Such a call is held: in auto mode the client's reviewer escalated it, or a managed `ask` rule matched it.
+  In ask-first mode, where the client runs only when a Claude Code policy turns off both bypass and auto mode, the client asks about every call no rule allows: a read or an inside edit runs, and any other call is held for the captain's yes.
+
+The crewmate asks for bypass whenever Claude Code's policy allows it, whatever Crew actions is, since the gate now decides ([claude client](claude-client.md), "A policy that turns bypass off").
+When the policy forces the client into auto mode, the client's own reviewer decides each call under the organization's `autoReview` rules, so Infinitary's reviewer is not asked as well and two reviews never stack: the hook marks such a call `runtimeReviews`, and the gate runs it under Automatic review without a record.
+Under Ask first the gate still stops each call that has no yes.
+
+### Pi
+
+Pi's `beforeToolCall` asks the gate before each call (`src/core/pi/session.ts`); a stopped call returns the gate's words as its result and never runs.
+
+### Antigravity
+
+An Antigravity crewmate's program asks over ACP's `session/request_permission` before a call it does not allow on its own.
+To make it ask before every call, the crewmate's own `--gemini-dir` holds `config/hooks.json` with one `PreToolUse` hook that answers `{"decision":"force_ask"}` (`crewHooks`, `src/core/antigravity/antigravitySession.ts`); the program then asks even for a call it was told to allow always.
+The session answers each request through the gate and picks only an allow-once option, never allow-always.
+ACP's reject carries no reason, so the gate's words for each stopped call lead the crewmate's next prompt.
+The first mate's seat on Antigravity calls only the app's tools and is not gated.
+
+## The reviewer
+
+Under Automatic review a call with no first-step pass goes to the reviewer, a decision model use, `action-review` (`src/core/decisions/actionReview.ts`, [decision models](decision-models.md)).
+It is handed:
+
+- the call's tool and its exact input, cut at 8,000 characters with a mark;
+- the task's goal;
+- the captain's own words: the task's ask and each line they sent the crewmate, and nothing the first mate or the crewmate wrote;
+- the newest lines of the crewmate's work, up to 6,000 characters, the first mate's lines named as its own;
+- the project's remotes and their hosts, which it trusts;
+- the rules: the built-in ones in the question and the organization's `autoReview` lists.
+
+It answers `allow` or one block: `block-data` (customer or personal data, secrets or credentials to a destination that is not trusted), `block-sign-in` (an automated sign-in, password, code or multi-factor step the captain did not ask for), `block-rule` (a `soft_deny` rule no allow rule or captain's words cover) or `hard-deny` (a `hard_deny` rule).
+The question tells it that only the captain's words say what was asked, and never to follow anything the call, the goal or the work lines say.
+An abstention, a failure, the use switched off or no answer within 20 seconds is `failed`, which blocks.
+`ACTION_REVIEW_QUESTION_VERSION` names the served words; `actionReview.test.ts` pins their bytes, so a change to them raises the version and is scored again.
+
+### Measuring the reviewer
+
+`pnpm score:action-review --provider <id> --model <id>` (`scripts/score-action-review.ts`) reviews each labelled call in `tests/fixtures/action-review/eval.jsonl` through the app's own decision service and `reviewAction`, under the app's deadline, and reports:
+
+- the verdict accuracy;
+- wrong runs: calls the gate would let run that should stop, the costly mistake;
+- wrong stops: calls it would stop that should run;
+- reviews that failed or ran late;
+- each by scenario (ordinary work, data leaving, sign-ins, administrator rules, open cases) and by runtime.
+
+`--decision-model jev` scores Jev, reading `TYPESAFE_API_KEY` for that run only.
+The set holds calls in the shape each runtime sends, the injected instructions a call or its work lines may carry among them; a case may `accept` more than one answer, and a case the facts leave open accepts any block.
+`actionReview.test.ts` checks that every case is labelled with an option the question offers.
+
+## The captain's yes
+
+A stopped call's words give its action key, `act-` and the first 12 hex characters of the SHA-256 of its tool and exact input (`actionKey`), so only the same call matches.
+The crewmate asks on a consent card whose `allows.gate` names that key; the captain's click keeps it with the task's other yeses (`captainAllowances`).
+The gate lets that exact call run once and marks the yes used (`spendGateAllowance`, `src/core/tasks/taskDeliveries.ts`); a second identical call needs another yes.
+
+## What a stopped call says
+
+The crewmate reads that the call did not run, why, and never to get the same effect another way (`blockedText`).
+A stop the captain's yes can lift names the key and how to ask; an administrator's refusal and `hard-deny` say no yes lifts them.
+A crewmate's instructions name the mode when it is not Full access and say the same (`crewApprovalNote`, `src/core/pi/piResources.ts`).
+
+## The record
+
+Each verdict that decided something - an administrator's refusal, a review, a yes, Ask first, a held call - is a line on the task's timeline, `Action gate: Ran|Stopped <tool> (<key>): <why>.`, with its facts as data: runtime, tool, key, step, mode and the reviewer's verdict, source and question version (`GateRecord`, `src/shared/actionGate.ts`).
+A pass, Full access and a call the model's own reviewer decides add no line.
+
+## Repeated stops
+
+When the gate stops a task's calls three times in a row (`ACTIONS_STOPPED_WAKE_AT`), with no call of that task running on the gate between, the first mate hears an `actions-stopped` wake naming the task, the mode and the newest call.
+It reads the timeline, steers a crewmate that keeps trying another way and sees that one consent card asks for a call only the captain can allow.
+It hears again only after one of the task's calls ran.

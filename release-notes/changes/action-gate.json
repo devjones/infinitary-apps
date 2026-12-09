@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "action-gate",
+      "kind": "improvement",
+      "area": "crewmates",
+      "title": "Automatic review and Ask first now work on every model",
+      "body": "Crew actions now applies to your crew on every subscription, not only Claude. Under Automatic review, a reviewer checks each command, web request and edit outside the task's own copy against your organization's rules, and stops one that would send secrets or personal data somewhere untrusted or sign in for you. Under Ask first, the crewmate asks you on a card for that exact action, and your yes lets it run once. Each decision appears on the task's timeline, and the first mate steps in when a crewmate keeps getting stopped.",
+      "noPicture": "The Models board no longer marks models as left out of crew work; the change shows as cards and timeline lines during work rather than in one view.",
+      "noDocsSite": "The docs site's guide to organization controls, a later part of the same plan, covers Crew actions and the policy keys together; no page describes Crew actions yet.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

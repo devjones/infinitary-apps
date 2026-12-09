@@ -68,8 +68,9 @@ Each model offers its own thinking levels, and `session/new` lists only the open
 Each of those exchanges, and `initialize`, waits two minutes at most for the program's answer; a program that stays silent is stopped and the session refused, so a hung program never holds the task.
 A recorded conversation the program cannot reopen starts a new one; the session then names the new conversation, and the crew carries it as a conversation that could not be reopened: a note on the task's record, and the restart notice with the brief on its first prompt (`CrewSessions.openCrewmate`).
 A turn is one `session/prompt`; the program streams `session/update` notifications for words, thinking and tool calls, and answers the prompt with its stop reason and usage.
-Every permission question a crewmate's program asks is answered with its allow-once option, as a Claude crewmate runs with its permissions skipped; the seat answers only for its own tools ("The first mate's seat").
-Allow-always is taken only when the program offers no allow-once, since a remembered grant could leave rules in the person's Antigravity settings or the working copy.
+A crewmate's program asks before every call, since its own folder's `config/hooks.json` holds a `PreToolUse` hook answering `force_ask`, and every question is answered through the action gate: its allow-once option when the gate lets the call run, its reject-once option otherwise, whose reason leads the next prompt (docs/action-gate.md, "Antigravity").
+Allow-always is never taken, since a remembered grant could leave rules in the person's Antigravity settings or the working copy; a question with no allow-once is refused.
+The seat answers only for its own tools ("The first mate's seat").
 A stop is `session/cancel`; a program that does not end the turn within ten seconds is stopped, and its exit ends the turn.
 
 ## The app's tools

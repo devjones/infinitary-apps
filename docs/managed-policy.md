@@ -18,7 +18,7 @@ The shape and the merge are `src/shared/managedPolicy.ts`; the reader is `src/co
 | `disableRepositorySkills` | switch | `true` turns off skills from a working copy's own folders; its `AGENTS.md` or `CLAUDE.md` still loads (`docs/claude-client.md`, `docs/antigravity-client.md`). |
 | `disableBuiltInBrowserEngine` | switch | `true` turns off the crew's browser's built-in engine: it opens only in an installed Chrome or Edge, each browser in a fresh profile, under that browser's own managed policy (`docs/task-browser.md`, "Installed browser engines"). `disableBrowser` wins when both are set. |
 | `allowedApprovalModes` | allow list of `full`, `auto` and `ask` | The crew's approval modes a person may pick in Settings > General, Crew actions ("Approval modes", below). |
-| `autoReview` | named lists `environment`, `allow`, `soft_deny` and `hard_deny` | The rules Claude's reviewer decides each crew action by under Automatic review, in Claude Code's `autoMode` shape: each list holds rules in prose ("Approval modes", below). |
+| `autoReview` | named lists `environment`, `allow`, `soft_deny` and `hard_deny` | The rules the reviewer decides each crew action by under Automatic review, in Claude Code's `autoMode` shape: each list holds rules in prose ("Approval modes", below; `docs/action-gate.md`, "The reviewer"). |
 
 Each key declares its kind beside its schema in one table, `POLICY_KEY_RULES`, and a key is added there only with the part it limits.
 A key is one of four kinds:
@@ -153,11 +153,13 @@ An address added while the app runs is read the same way before the policy count
 
 How much the crew does without a person's yes is one of three modes, least strict first (`src/shared/approvalMode.ts`):
 
-| Mode | In Settings | A Claude crewmate's client runs in |
+| Mode | In Settings | A command, a web request or an edit outside the working copy |
 | --- | --- | --- |
-| `full` | Full access | Permission bypass, or auto mode where a Claude Code policy turns bypass off (`docs/harness-policies.md`) |
-| `auto` | Automatic review | Auto mode, with `autoReview` passed to its reviewer as flag settings `autoMode`; never bypass |
-| `ask` | Ask first | Ask-first mode, where its turn stops, since this version asks no person for each action |
+| `full` | Full access | Runs |
+| `auto` | Automatic review | Runs when the reviewer allows it, under `autoReview` |
+| `ask` | Ask first | Runs only on the captain's yes on a consent card naming that exact call, once |
+
+The action gate applies the mode to every crewmate call on every model (`docs/action-gate.md`); reads and edits inside the working copy run in every mode.
 
 Everyone gets the Crew actions setting in Settings > General, Full access by default, saved on the first mate's computer (`crew-approval-mode`).
 The crew runs in the person's pick when the policy allows it, and otherwise in the nearest allowed mode stricter than it, or, when none is stricter, the nearest less strict one (`crewApprovalMode`).
@@ -165,12 +167,10 @@ A task's mode reads its effective policy, the strictest of its home's and its co
 
 The policy allows every mode while no source names `allowedApprovalModes`, and otherwise only those every source lists.
 When nothing is left - sources that share no mode, or an unreadable source, which empties the list - only `ask` is allowed, so a broken policy fails closed.
-Automatic review is not allowed while the merged `autoReview` lists hold more than 64 rules in one list or 16,000 characters in all, since Claude's client takes them on its command line, which Windows caps at 32,767 characters with everything else a session passes; the rules are never cut, as a cut deny rule would loosen the review.
-The merged rules reach a Claude crewmate in every mode that allows them, since Claude's client also runs auto mode under Full access where its own policy turns bypass off.
+Automatic review is not allowed while the merged `autoReview` lists hold more than 64 rules in one list or 16,000 characters in all, since Claude's client takes them on its command line where a Claude Code policy forces its auto mode, which Windows caps at 32,767 characters with everything else a session passes; the rules are never cut, as a cut deny rule would loosen the review.
 
-Outside Full access only Claude's client takes a crewmate, since only it enforces the mode itself: routing leaves every other model out (`Router` option `crewMode`), a task no Claude model can take waits saying so (`placementCrewActionsWait`), and an open conversation on another backend is let go at its next turn and opens again on a model the mode leaves, or waits.
-A Claude conversation keeps the mode and rules it opened under in its instructions and its client, so when they change, either way, it too is let go at its next turn and opens again under them (`approvalLeftOut`, `src/core/orchestrator/useOnHold.ts`).
-The Models board marks each model left out with a dashed outline and a note naming the mode.
+Every model takes crew work in every mode: routing leaves none out for it.
+A conversation keeps the mode and rules it opened under in its instructions, and a Claude conversation in its client too, so when they change, either way, it is let go at its next turn and opens again under them (`approvalLeftOut`, `src/core/orchestrator/useOnHold.ts`).
 A crewmate's instructions name the mode when it is not Full access (`crewApprovalNote`, `src/core/pi/piResources.ts`).
 
 The home works out each crewmate's mode and rules and sends them to the computer that runs it, at the open and with each prompt (`crew-approval.md`); that computer's Claude client asks for the mode it is sent.
