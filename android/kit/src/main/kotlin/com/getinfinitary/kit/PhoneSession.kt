@@ -179,6 +179,7 @@ class PhoneSession(
     private var caughtUp = false
     private var missed = false
     private var reaches = 0
+    private val reachWaiters = mutableListOf<CompletableDeferred<Unit>>()
     private var helloSent: Long? = null
     private var held: HeldCatchUp? = null
     private var pause: CompletableDeferred<Unit>? = null
@@ -638,6 +639,7 @@ class PhoneSession(
         if (missed) { missed = false; _taps.tryEmit(Unit) }
         if (reached) {
             reaches += 1
+            wakeReachWaiters()
             readDrafts()
             serving?.let { address ->
                 val preferred = PhoneAddresses.preferred(_mac.value.addresses + address).take(25)
@@ -696,6 +698,37 @@ class PhoneSession(
 
     /** A read of the computer's; no read is queued or retried, and one sent while out of reach fails at once. */
     suspend fun read(channel: String, args: List<JsonElement> = emptyList()): JsonElement = invoke(channel, changes = false, args)
+
+    /**
+     * A card's own file: a picture, a typeface, a proof log or a piece of a recording or sound clip. It waits for In reach
+     * rather than failing for good, and one a reconnect fails is asked again on the next reach, as the iPhone's are
+     * (INF-1059): Home draws a card from the first cards read while the other first reads are still out, and a reconnect
+     * fails every read in flight. Only a removed phone or the caller's cancellation ends the wait.
+     */
+    suspend fun readCardFile(channel: PhoneCardRequest, args: List<JsonElement>): JsonElement {
+        var asked = -1
+        while (true) {
+            inReach(after = asked)
+            asked = reaches
+            try { return invoke(channel.raw, changes = false, args) } catch (_: PhoneError.Unavailable) {}
+        }
+    }
+
+    /** Returns once contact is In reach on a reach other than `after`. */
+    private suspend fun inReach(after: Int) {
+        while (contact != PhoneReach.InReach || reaches == after) {
+            if (removed) throw PhoneError.Unavailable
+            val gate = CompletableDeferred<Unit>()
+            reachWaiters += gate
+            try { gate.await() } finally { reachWaiters -= gate }
+        }
+    }
+
+    private fun wakeReachWaiters() {
+        val waiters = reachWaiters.toList()
+        reachWaiters.clear()
+        waiters.forEach { it.complete(Unit) }
+    }
 
     /**
      * A change the computer makes, which is never queued or retried. A lost reply is an unknown outcome
@@ -817,6 +850,7 @@ class PhoneSession(
     private fun failCalls() { calls.keys.toList().forEach(::failCall) }
 
     private fun clearContent() {
+        wakeReachWaiters()
         syncedCards = emptyList(); syncedThreads = emptyMap(); ledger.clear()
         _cards.value = emptyList(); _threads.value = emptyMap(); _board.value = null; _feed.value = null; _lastTurn.value = null
     }

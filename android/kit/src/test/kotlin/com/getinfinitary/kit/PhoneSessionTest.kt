@@ -267,6 +267,55 @@ class PhoneSessionTest {
         assertNull("A refused sighting says nothing", h.session.changeNotice.value)
     }
 
+    /**
+     * A card's picture asked while the first reads are still out waits for In reach instead of failing for good, and
+     * one a reconnect fails is asked again on the next reach, as the iPhone's card files are (`docs/ios.md`, "Cards").
+     */
+    @Test fun aCardFileWaitsForInReachAndIsAskedAgainAfterAReconnect() = runTest {
+        val h = harness()
+        val first = h.computer()
+        h.session.start()
+        runCurrent()
+        h.welcome(first, 0, "reload")
+        val picture = backgroundScope.async { runCatching { h.session.readCardFile(PhoneCardRequest.`picture`, listOf(JsonPrimitive(PICTURE))) } }
+        runCurrent()
+        fun asked(computer: Computer) = computer.invokes.filter { it["channel"].text == PhoneCardRequest.`picture`.raw }
+        assertTrue("Nothing is asked before In reach", asked(first).isEmpty())
+
+        h.answer(first)
+        assertEquals(PhoneReach.InReach, h.session.reach.value)
+        assertEquals(JsonArray(listOf(JsonPrimitive(PICTURE))), asked(first).single()["args"])
+
+        // The connection drops with the read out: it fails with the socket and waits for the next reach.
+        val second = h.computer()
+        first.cancel(1001)
+        advanceTimeBy(PhoneSession.PATIENCE_MS + 1)
+        runCurrent()
+        h.welcome(second, 0, "reload")
+        assertTrue("The read waits while the second connection catches up", asked(second).isEmpty())
+        assertFalse(picture.isCompleted)
+        h.answer(second)
+        val again = asked(second).single()
+        val file = PhoneJson.obj("data" to JsonPrimitive("iVBORw0KGgo="), "contentType" to JsonPrimitive("image/png"))
+        second.frame("t" to "result", "id" to again["id"].whole, "ok" to true, "value" to file)
+        runCurrent()
+        assertEquals(file, picture.await().getOrThrow())
+    }
+
+    @Test fun aRemovedPhoneEndsACardFilesWait() = runTest {
+        val h = harness()
+        val computer = h.computer()
+        h.session.start()
+        runCurrent()
+        h.welcome(computer, 0, "reload")
+        val picture = backgroundScope.async { runCatching { h.session.readCardFile(PhoneCardRequest.`picture`, listOf(JsonPrimitive(PICTURE))) } }
+        runCurrent()
+        computer.frame("t" to "unpaired")
+        runCurrent()
+        assertEquals(PhoneReach.Removed, h.session.reach.value)
+        assertEquals(PhoneError.Unavailable, picture.await().exceptionOrNull())
+    }
+
     @Test fun aChangeWhileOutOfReachIsRefusedWithTheReachWords() = runTest {
         val h = harness()
         h.session.start()
@@ -309,5 +358,10 @@ class PhoneSessionTest {
         assertEquals(10_000, PhoneSession.wait(3, 1.25))
         assertEquals(14_000, PhoneSession.wait(5, 1.0))
         assertEquals(14_000, PhoneSession.wait(40, 1.25))
+    }
+
+    private companion object {
+        /** A card picture's minted name, as the computer's `cardPictures.ts` mints it. */
+        const val PICTURE = "8e3f395c-0f9a1c2e4b6d8f00a1b2c3d4e5f60718.png"
     }
 }

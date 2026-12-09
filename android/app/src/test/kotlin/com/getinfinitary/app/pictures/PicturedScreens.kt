@@ -10,8 +10,10 @@ class PicturedScreen(val name: String, val content: @Composable () -> Unit) {
 /**
  * Every screen the Android check pictures in every [PictureVariant]; a screen the app gains joins this list in the
  * same change, so its pictures are the before and after its change shows (docs/testing.md, "Capturing pictures of a
- * change"). The app has no screen of its own yet, so the theme sheet stands in until the first one lands.
+ * change"). The theme sheet shows the generated theme and words every screen draws from.
  */
 val PICTURED_SCREENS: List<PicturedScreen> = listOf(
     PicturedScreen("theme-sheet") { ThemeSheet() },
+    PicturedScreen("card-log-reader") { CardLogPicture() },
+    PicturedScreen("card-sound-strip") { CardSoundPicture() },
 )

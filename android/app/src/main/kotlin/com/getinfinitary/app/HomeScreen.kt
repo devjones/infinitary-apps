@@ -51,6 +51,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -68,6 +69,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import com.getinfinitary.kit.PhoneCard
 import com.getinfinitary.kit.PhoneCardDrafts
 import com.getinfinitary.kit.PhoneCardRequest
@@ -111,6 +114,8 @@ fun HomeScreen(home: PhoneHome, session: PhoneSession) {
     val largest by produceState(PhoneGpu.PROMISED_TEXTURE) { value = withContext(Dispatchers.Default) { PhoneGpu.largestTexture } }
     val frosted = rememberFrost() && PhoneGpu.bodiesFit(bodies.values, largest)
     var settings by rememberSaveable { mutableStateOf(false) }
+    // A card's sound clip pauses when the captain leaves the app, as on the iPhone; their next press plays it on.
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { CardSound.pause() }
 
     LaunchedEffect(session) {
         session.taps.collect {
@@ -280,6 +285,8 @@ private fun CardPage(session: PhoneSession, card: PhoneCard, shown: Boolean, kee
     var height by remember { mutableIntStateOf(0) }
     var reading by remember { mutableStateOf<JsonElement?>(null) }
     var busy by remember { mutableStateOf(false) }
+    // A picture, diagram, recording or proof log the body asked to open.
+    var presentation by remember { mutableStateOf<JsonElement?>(null) }
     val density = LocalDensity.current.density
     // The body's height reaches Home's frost in the same change that grows the WebView, so no frame draws a body
     // taller than the GPU's largest texture under the frost.
@@ -290,10 +297,16 @@ private fun CardPage(session: PhoneSession, card: PhoneCard, shown: Boolean, kee
         onDispose { bodies.remove(card.id) }
     }
     val bodyRead: (JsonElement) -> Unit = { reading = it }
+    // The body is built once for its offer, so its presses read whether the card is at the front now.
+    val front by rememberUpdatedState(shown)
+    val opens: (JsonElement) -> Unit = { if (front) presentation = it }
     val reply = words[card.id].orEmpty()
     val refusal by session.changesOff.collectAsState()
 
     val inReach = session.reach.collectAsState().value == PhoneReach.InReach
+    // Its sound clip stops when the card leaves the front, ends or goes.
+    LaunchedEffect(shown, card.isPast) { if (!shown || card.isPast) CardSound.stop(card.id) }
+    DisposableEffect(card.id) { onDispose { CardSound.stop(card.id) } }
     // As on the iPhone, a card shown while out of reach reads its thread and is marked seen once the computer is back.
     LaunchedEffect(shown, inReach) {
         if (!shown || !inReach) return@LaunchedEffect
@@ -418,22 +431,28 @@ private fun CardPage(session: PhoneSession, card: PhoneCard, shown: Boolean, kee
                     override fun draft(text: String) { drafts.type(card.id, text) }
                     override fun link(uri: android.net.Uri) { runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, uri)) } }
                     override fun notice(words: String) { session.say(words, card.id) }
+                    override fun present(presentation: JsonElement) { opens(presentation) }
+                    override fun sound(clip: JsonElement) {
+                        if (front && !card.isPast) CardSound.play(context, card.id, clip, CardBody.assets(context, session))
+                    }
                     override suspend fun action(id: String, value: JsonElement): JsonElement = session.change(
                         PhoneIntent.Kind.Choose(card.id, card.lifecycleId, card.offerId), PhoneCardRequest.`act`,
                         listOf(JsonPrimitive(card.id), JsonPrimitive(id), JsonPrimitive("frame"), value, submission()),
                     )
-                }, scope).also { body ->
+                }, scope, CardBody.assets(viewContext, session)).also { body ->
                     // Every body of a live card writes its answers to the card's draft and takes another screen's picks.
                     if (!card.isPast) body.detach = drafts.attach(card.id) { body.fill(it) }
                 }
             },
             onRelease = { it.detach?.invoke(); it.close() },
         ) }
+        if (!card.isPast && CardSound.clip?.cardId == card.id) CardSoundStrip()
         CardChoices(card, reading, enabled = !busy && refusal == null, onChoose = ::choose, onNoteDone = ::noteDone)
         ReplyRow(reply, refusal, onType = { drafts.type(card.id, it) }, onSend = ::send)
         threads[card.id]?.let { Thread(it) }
         Spacer(Modifier.height(PhoneTheme.space3))
     }
+    presentation?.let { CardPresentation(it, session) { presentation = null } }
 }
 
 /**
