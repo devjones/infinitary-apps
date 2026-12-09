@@ -49,7 +49,7 @@ import {
 import type { AppDatabase } from "../storage/db";
 import { type CopyFile, CopySender } from "./copyPacks";
 import { packPages } from "./keeper";
-import { type Known, knownFile, knownOf, tailAfter } from "./known";
+import { Endings, type Known, knownFile } from "./known";
 import { STANDBYS_FILE, type Standbys, standbysSchema } from "./named";
 import { readWal, type WalPlace } from "./wal";
 
@@ -133,7 +133,7 @@ type Follower = {
   done?: number;
   total?: number;
   copyAt: number | null;
-  /** What it holds of each plain file, so a file that only grew sends what it added. */
+  /** What it holds of each plain file, so a file that only grew sends what it added (`Endings.grown`). */
   sent: Map<string, Known>;
   /** How long to wait after the next failure: it doubles each time, and a copy in sync starts it over. */
   retryMs: number;
@@ -216,8 +216,14 @@ export class StandbyStream {
   private readonly logWatchers = new Map<string, FSWatcher>();
   /** Each other database touched since the last flush, taken once for every copy. */
   private readNow = new Map<string, Promise<{ data: Buffer; sha256: string } | null>>();
-  /** Each plain file as last read, by its size and time, so a full copy for one more computer reads only what changed. */
+  /**
+   * Each plain file as last read, by its size and time, so a full copy for
+   * one more computer reads only what changed; a copy's own record of a
+   * file shares its entry while they agree.
+   */
   private readonly known = new Map<string, Known & { mtimeMs: number }>();
+  /** The ends of the file contents read or grown most recently, which every copy shares. */
+  private readonly endings = new Endings();
   private flushing = false;
   private rescanTimer: ReturnType<typeof setInterval> | null = null;
   /** The look over now running, and the one asked for since, which starts once it ends. */
@@ -1262,7 +1268,7 @@ export class StandbyStream {
     }
     const before = follower.sent.get(entry.path);
     if (before && size > before.size && size - before.size <= PIECE / 2) {
-      const grown = await this.grown(abs, before, size);
+      const grown = await this.endings.grown(abs, before, size);
       if (grown) {
         sentNow.set(entry.path, grown.known);
         return {
@@ -1281,7 +1287,7 @@ export class StandbyStream {
         sentNow.set(entry.path, null);
         return { kind: "gone", ...base };
       }
-      const known = knownOf(data);
+      const known = this.endings.of(data);
       if (before?.sha256 === known.sha256) return null;
       sentNow.set(entry.path, known);
       return this.wholeChange(follower, base, data, known.sha256);
@@ -1296,7 +1302,7 @@ export class StandbyStream {
         sentNow.set(entry.path, null);
         return { kind: "gone", ...base };
       }
-      const known = await knownFile(own);
+      const known = await this.endings.ofFile(own);
       if (before?.sha256 === known.sha256) return null;
       sentNow.set(entry.path, known);
       await this.sendFileBlob(follower.deviceId, own, known.sha256, known.size);
@@ -1304,37 +1310,6 @@ export class StandbyStream {
     } finally {
       rmSync(own, { force: true });
     }
-  }
-
-  /**
-   * What a file that only grew added since the copy's size, read alone: its
-   * remembered last bytes must still be there, or the file was written anew.
-   */
-  private async grown(
-    abs: string,
-    before: Known,
-    size: number,
-  ): Promise<{ added: Buffer; known: Known } | null> {
-    const from = before.size - before.tail.length;
-    const buffer = Buffer.alloc(size - from);
-    try {
-      const handle = await open(abs, "r");
-      try {
-        const { bytesRead } = await handle.read(buffer, 0, buffer.length, from);
-        if (bytesRead !== buffer.length) return null;
-      } finally {
-        await handle.close();
-      }
-    } catch {
-      return null;
-    }
-    if (!buffer.subarray(0, before.tail.length).equals(before.tail)) return null;
-    const added = buffer.subarray(before.tail.length);
-    const hash = before.hash.copy().update(added);
-    return {
-      added,
-      known: { size, sha256: hash.copy().digest("hex"), tail: tailAfter(before.tail, added), hash },
-    };
   }
 
   /** A whole file's content as a change: inline when it is small, or sent before as a blob. */
@@ -1503,8 +1478,9 @@ export class StandbyStream {
           const kept = this.known.get(entry.path);
           if (kept && kept.size === facts.size && kept.mtimeMs === facts.mtimeMs) known = kept;
           else {
-            known = await knownFile(entry.abs);
-            this.known.set(entry.path, { ...known, mtimeMs: facts.mtimeMs });
+            const read = { ...(await knownFile(entry.abs)), mtimeMs: facts.mtimeMs };
+            this.known.set(entry.path, read);
+            known = read;
           }
         } catch {
           continue;
