@@ -11,6 +11,7 @@ import { JoinedHome } from "@core/devices/joinedHome";
 import { dueMove, type FolderMove } from "@core/folderMove/due";
 import { startInBackground } from "@core/helper/background";
 import { grantFollowed } from "@core/helper/fromWindow";
+import { pendingWorkerHandover } from "@core/helper/moveWork";
 import { hostPath } from "@core/hostEnv";
 import { type Core, startCore } from "@core/index";
 import { isAllowedOpenExternalUrl } from "@core/openExternal";
@@ -816,6 +817,13 @@ export async function startApp(
           quit: () => app.quit(),
         });
         return;
+      }
+      if (userDataChoice.kind === "flavor") {
+        const pending = pendingWorkerHandover(join(userDataChoice.dir, "work"));
+        if (pending)
+          void handOverReach(pending, work)
+            .handBackground?.()
+            .catch(() => undefined);
       }
       // A hand-over that finished left its throwaway profile behind.
       if (userDataChoice.kind === "flavor")

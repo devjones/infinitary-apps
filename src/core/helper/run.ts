@@ -165,10 +165,10 @@ import {
 } from "./update";
 import {
   endTrial,
-  forgetWentBack,
   packageRollbackWatcher,
-  readWentBack,
   recoverPackageTrial,
+  resumeMacTrial,
+  wentBackForHello,
 } from "./updateTrial";
 import { helperWords, homeLabel } from "./words";
 import { workerMaintenanceActive, workerMaintenanceClaim } from "./workerMaintenance";
@@ -500,6 +500,13 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     return { ok: false, reason: "not-joined" };
   }
   const log = options.log ?? workLog(dataDir);
+  try {
+    resumeMacTrial(dataDir);
+  } catch (error) {
+    // i18n-exempt: worker log, not displayed text.
+    log(`could not resume the interrupted Mac trial: ${String(error)}`);
+  }
+
   // Under the lock, so the note has this one writer: whether the last run
   // here stopped in order, which the conversations tell the home with a turn
   // that run left running (docs/inbox.md, "A turn the app stops under twice").
@@ -529,19 +536,25 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
   if (packageKind() && packageBackground && "systemctl" in packageBackground) {
     try {
       const { service } = readInstalled(dataDir);
-      const recover = (abandonedRollback = false) => {
-        if (service && recoverPackageTrial(dataDir, service.file, abandonedRollback))
-          return packageBackground.systemctl(["--user", "daemon-reload"]).then(() => {});
+      const recover = async (abandonedRollback = false) => {
+        if (service)
+          await recoverPackageTrial(
+            dataDir,
+            service.file,
+            async () => (await packageBackground.systemctl(["--user", "daemon-reload"])).ok,
+            abandonedRollback,
+          );
       };
       const watcher = packageRollbackWatcher(dataDir);
-      if (watcher)
-        checkingRollback = packageBackground
-          .systemctl(["--user", "--quiet", "is-active", watcher])
-          .then(({ ok }) => {
-            if (!ok && !stopped) return recover(true);
-          })
-          .catch(logRecoveryFailure);
-      else void recover()?.catch(logRecoveryFailure);
+      checkingRollback = (
+        watcher
+          ? packageBackground
+              .systemctl(["--user", "--quiet", "is-active", watcher])
+              .then(({ code }) => {
+                if ((code === 3 || code === 4) && !stopped) return recover(true);
+              })
+          : recover()
+      ).catch(logRecoveryFailure);
     } catch (error) {
       logRecoveryFailure(error);
     }
@@ -1274,7 +1287,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     ...(options.build ? { build: options.build } : {}),
     // A copy an update brought that did not reach the home, which this one
     // went back from, said until the home has heard it.
-    failedUpdate: () => readWentBack(dataDir),
+    failedUpdate: () => wentBackForHello(dataDir),
     systemPackage: () =>
       options.systemPackage ??
       runsSystemPackage({
@@ -1517,7 +1530,6 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
             // A package restarted before its unit switched cannot accept the AppImage's trial.
             if (!packageKind() && endTrial(dataDir))
               log("this copy reached the home, so the previous copy went");
-            forgetWentBack(dataDir);
           } catch (error) {
             log(`could not end the update's trial: ${String(error)}`);
           }

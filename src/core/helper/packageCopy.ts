@@ -87,10 +87,7 @@ export async function keepPackageCopy(
     beginTrial(dataDir, kept, previous, process.pid, holdsMaintenance);
     trial = true;
     const restore = { restore: pairs, remove: [kept], commands: watch.reload(service) };
-    const guarded = packageTrialWatch(dataDir, watch, systemctl, restore, [
-      [systemctl, "--user", "daemon-reload"],
-      [systemctl, "--user", "--no-block", "restart", service.label],
-    ]);
+    const guarded = packageTrialWatch(dataDir, watch, systemctl, restore);
     // Probe again at launch; the service must not let an AppImage launcher fall back to no sandbox.
     const launcher = {
       executable: "/bin/sh",

@@ -5,7 +5,7 @@ import { workLabelOf } from "@shared/codeNames";
 import { afterEach, describe, expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { pauseInBackground, readInstalled, writeInstalled } from "../helper/background";
-import { handBackgroundOver, moveWork } from "../helper/moveWork";
+import { handBackgroundOver, moveWork, pendingWorkerHandover } from "../helper/moveWork";
 import { helperPlace } from "../helper/place";
 import { SESSION_AGENT_FILE } from "../helper/runAgent";
 import { beginTrial, disarmTrial, workerInstallRevision } from "../helper/updateTrial";
@@ -409,18 +409,10 @@ describe("taking over from the older copy that holds the saved work", () => {
         rmdirSync(work);
       }
     }
-    let movedRevision: string | undefined;
-    expect(
-      (
-        await runMove(move, {
-          ...deps,
-          workerMoved: (work) => {
-            movedRevision = workerInstallRevision(work);
-          },
-        })
-      ).kind,
-    ).toBe("moved");
+    expect((await runMove(move, deps)).kind).toBe("moved");
     const dataDir = join(move.to, "work");
+    const movedRevision = pendingWorkerHandover(dataDir)?.workerHandover?.revision;
+    expect(movedRevision).toBe(workerInstallRevision(dataDir));
     const label = workLabelOf("inf", "release");
     const handover = {
       spelling: "inf" as const,
@@ -441,15 +433,16 @@ describe("taking over from the older copy that holds the saved work", () => {
       log: () => {},
     };
     if (!movedRevision) throw new Error("Expected the moved installation revision");
-    writeInstalled(dataDir, readInstalled(dataDir));
-    await expect(handBackgroundOver(dataDir, handover, movedRevision)).resolves.toBe(false);
+    expect((await runMove(move, deps)).kind).toBe("nothing");
     const release = workerMaintenanceClaim(dataDir);
     if (!release) throw new Error("Expected maintenance claim");
-    const waiting = handBackgroundOver(dataDir, handover, workerInstallRevision(dataDir));
+    const waiting = handBackgroundOver(dataDir, handover);
     expect(readInstalled(dataDir).service?.label).toBe(OLDER_LABEL);
     release();
     const handed = await waiting;
     expect(handed).toBe(true);
+    expect(pendingWorkerHandover(dataDir)).toBeUndefined();
+    await expect(handBackgroundOver(dataDir, handover, movedRevision)).resolves.toBe(false);
     expect(readInstalled(dataDir).service?.label).toBe(label);
     expect(existsSync(at.service.file)).toBe(false);
     expect(existsSync(join(at.homeDir, "Library", "LaunchAgents", `${label}.plist`))).toBe(true);

@@ -24,6 +24,7 @@ import {
   move,
   oldHome,
   ownRecord,
+  packOf,
   sh,
   VERSION,
 } from "../../../tests/helpers/homeMoveHarness";
@@ -994,6 +995,10 @@ describe("moving the first mate to a computer that runs work", () => {
     await outgoing.start("mini");
     await vi.waitFor(() => expect(progress.at(-1)?.stage).toBe("tasks"));
     expect(outgoing.cancel()).toEqual({ ok: true, text: HOME_MOVE_WORDS.cancelling });
+    const journal = join(old.userData, "home-moving", "retired-locks");
+    const receipts = filesUnder(journal);
+    expect(receipts).toHaveLength(1);
+    expect(readFileSync(join(journal, receipts[0] as string), "utf8")).toBe("cancelled");
     expect(await finished(progress)).toMatchObject({
       stage: "cancelled",
       text: HOME_MOVE_WORDS.cancelled,
@@ -1224,26 +1229,6 @@ describe("moving the first mate to a computer that runs work", () => {
 });
 
 const sha256 = (bytes: Buffer) => createHash("sha256").update(bytes).digest("hex");
-
-/** A pack order of these files as the old home sends one. */
-async function packOf(
-  move: string,
-  files: { path: string; bytes: Buffer }[],
-  listed?: RecordFile[],
-) {
-  const raw = Buffer.concat(files.map((file) => file.bytes));
-  return {
-    move,
-    files:
-      listed ??
-      files.map((file) => ({
-        path: file.path,
-        size: file.bytes.length,
-        sha256: sha256(file.bytes),
-      })),
-    ...(await packBytes(raw)),
-  };
-}
 
 /** The same seeded sequence on every run, so a failing case names its seed and comes back. */
 function seeded(seed: number): () => number {

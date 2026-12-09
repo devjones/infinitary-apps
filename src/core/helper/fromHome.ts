@@ -33,12 +33,13 @@ import type { Launcher } from "./serviceLifecycle";
 import {
   beginTrial,
   disarmTrial,
+  prepareTrialWatch,
   putBack,
+  resumeMacTrial,
   setAside,
   setAsidePath,
   trialInProgress,
   trialWatchOf,
-  watchTrial,
 } from "./updateTrial";
 import { homeLabel } from "./words";
 import { workerMaintenanceClaim } from "./workerMaintenance";
@@ -161,6 +162,7 @@ export async function updateFromHome(
     let aside: ReturnType<typeof setAside> = [];
     let kept: string | null = null;
     let staged: WorkerRecoveryFiles | undefined;
+    let startWatch: (() => Promise<void>) | undefined;
     try {
       const transactional = Boolean(background);
       if (watch || transactional)
@@ -180,7 +182,17 @@ export async function updateFromHome(
         staged = files;
       }
       kept = keepApp(fetched, dataDir);
-      if (watch) beginTrial(dataDir, kept, previous, undefined, true, Boolean(staged));
+      if (watch && before.service) {
+        beginTrial(dataDir, kept, previous, undefined, true, Boolean(staged));
+        startWatch = prepareTrialWatch(dataDir, watch, {
+          seconds: context.trialSeconds,
+          restore: {
+            restore: aside,
+            remove: before.app === kept ? [] : [kept],
+            commands: watch.reload(before.service),
+          },
+        });
+      }
     } catch {
       if (!staged && kept) rmSync(kept, { recursive: true, force: true });
       kept = null;
@@ -285,15 +297,7 @@ export async function updateFromHome(
     // Only a copy the background started now can reach the home within the
     // trial's wait; one that starts at the next login, or not at all, is kept
     // with no trial, so the update is not taken back and refused here for good.
-    if (watch && before.service && state === "running")
-      await watchTrial(dataDir, watch, {
-        ...(context.trialSeconds === undefined ? {} : { seconds: context.trialSeconds }),
-        restore: {
-          restore: aside,
-          remove: before.app === kept ? [] : [kept],
-          commands: watch.reload(before.service),
-        },
-      });
+    if (startWatch && state === "running") await startWatch();
     else if (watch ? disarmTrial(dataDir) : aside.length > 0) {
       rmSync(previous, { recursive: true, force: true });
     }
@@ -320,6 +324,7 @@ export async function restartInstalled(
   if (workerRecoveryPending(dataDir) && (!background || !(await recoverWorker(background))))
     return { firstmate: "refused", reason: "busy" };
   if (signal?.aborted) return restricted();
+  resumeMacTrial(dataDir);
   const maintenance = workerMaintenanceClaim(dataDir);
   if (!maintenance) return { firstmate: "refused", reason: "busy" };
   try {

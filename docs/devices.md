@@ -1036,7 +1036,10 @@ Its press asks `inf:home-move:look-for-space` with the computer and the line; th
 The press is the captain's yes to that look on their plan's allowance and permits deleting nothing; the status line under the button says the first mate is starting a look whose card lists what can go, and the button stays off for the rest of that list.
 Move now stays disabled while any gap blocks, and `start` asks the Ready list again before it begins.
 A move that begins says its first step, Moving your first mate to Mac mini., before `start` answers, so the Ready list shows a step line and Cancel the move from the click on, however long started tasks, the projects' bundles and the record's first file take to cross before the next step.
-A Cancel before the stop takes effect at the next order that would cross, so a project or a record file part-way across stops there and the destination drops what arrived, and what earlier unfinished moves left there with it; a project still being bundled stops once its bundle is made.
+Before acknowledging Cancel, the origin records it so a restarted origin can retry cleanup at the destination.
+A Cancel before the stop takes effect at the next order that would cross, or once the current Git bundle is made.
+The destination drains the cancelled move’s admitted file orders before dropping its partial files and those from earlier unfinished moves.
+If it cannot list those earlier files or read custody for a key it still owns, the origin keeps the cleanup receipt.
 
 ### What crosses
 

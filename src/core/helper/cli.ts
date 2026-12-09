@@ -53,7 +53,7 @@ import { connectFromHome } from "./connect";
 import { findTools } from "./found";
 import { removeFromHome, restartFromHome, restartInstalled, updateFromHome } from "./fromHome";
 import { fetchedLauncher, type HelperIO, type JoinOptions, joinHome } from "./join";
-import { moveWork } from "./moveWork";
+import { moveWork, pendingWorkerHandover } from "./moveWork";
 import type { HelperPlace } from "./place";
 import { finishRemoval, helperStatus, startHelper, workLog } from "./run";
 import { startRunAgent } from "./runAgent";
@@ -595,7 +595,7 @@ async function runCommand(
       // first, and the background moves to this app's label with it.
       let dataDir = place.dataDir;
       let folderSpelling = place.folderSpelling;
-      if (place.move) {
+      if (place.move || pendingWorkerHandover(place.dataDir)) {
         const moved = await moveWork({
           place,
           background: (dir, spelling) => backgroundOf(context, uid, { dataDir: dir, spelling }),

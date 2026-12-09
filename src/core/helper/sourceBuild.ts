@@ -33,12 +33,12 @@ import {
   beginTrial,
   claimWorkerInstall,
   deferWorkerInstall,
+  prepareTrialWatch,
   putBack,
   setAside,
   setAsidePath,
   trialInProgress,
   trialWatchOf,
-  watchTrial,
   workerInstallRevision,
 } from "./updateTrial";
 
@@ -379,13 +379,11 @@ function keepSource(
     return { restarts: true, afterRun: deferWorkerInstall(dataDir, reload) };
   }
   const restore = { restore: pairs, remove: [dir], commands: watch.reload(service) };
+  const startWatch = prepareTrialWatch(dataDir, watch, { seconds: options.trialSeconds, restore });
   return {
     restarts: true,
     afterRun: deferWorkerInstall(dataDir, async () => {
-      await watchTrial(dataDir, watch, {
-        ...(options.trialSeconds ? { seconds: options.trialSeconds } : {}),
-        restore,
-      });
+      await startWatch();
       await reload();
     }),
   };

@@ -212,7 +212,7 @@ export type HomeLinkOptions = {
    * "A copy that does not start"): read at each hello, which then says it.
    * Unsaid when it answers false.
    */
-  failedUpdate?: () => boolean;
+  failedUpdate?: () => (() => void) | undefined;
   /**
    * A Linux computer that runs work with no copy of its own for an update to
    * replace, as on Ubuntu's system package (`system-package-hello`): read at each
@@ -678,14 +678,16 @@ export class HomeLink {
         refusedStatus = response.statusCode ?? 0;
         socket.terminate();
       });
+      let acknowledgeFailedUpdate: (() => void) | undefined;
       socket.once("open", () => {
+        acknowledgeFailedUpdate = failedUpdateOf(this.options.failedUpdate);
         const changes = this.options.changes ?? CONTRACT_CHANGES.names;
         socket.send(
           JSON.stringify({
             t: "hello",
             protocolVersion: this.protocolVersion,
             ...(this.options.appVersion ? { appVersion: this.options.appVersion } : {}),
-            ...failedUpdateOf(this.options.failedUpdate),
+            ...(acknowledgeFailedUpdate ? { failedUpdate: true } : {}),
             ...systemPackageSaid(this.options),
             ...(canKeepCopy ? { canKeepCopy: true } : {}),
             ...(this.options.keepsOwnCopy?.() ? { keepsOwnCopy: true } : {}),
@@ -748,6 +750,11 @@ export class HomeLink {
           }
           welcomed = true;
           clearTimeout(timer);
+          try {
+            acknowledgeFailedUpdate?.();
+          } catch {
+            // An unreadable rollback notice can be sent again on the next hello.
+          }
           this.welcome(socket, frame);
           heartbeat = setInterval(() => {
             if (!answered) {
@@ -1357,11 +1364,11 @@ export class WorkRequestAbortedError extends Error {
 }
 
 /** What a hello says of a copy that did not start: nothing when none went back, or it cannot be read. */
-function failedUpdateOf(read: HomeLinkOptions["failedUpdate"]): { failedUpdate?: true } {
+function failedUpdateOf(read: HomeLinkOptions["failedUpdate"]): (() => void) | undefined {
   try {
-    return read?.() ? { failedUpdate: true } : {};
+    return read?.();
   } catch {
-    return {};
+    return undefined;
   }
 }
 

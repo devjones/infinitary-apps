@@ -1,5 +1,5 @@
 import { spawn } from "node:child_process";
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import {
   cpSync,
   existsSync,
@@ -18,6 +18,7 @@ import { writePrivate } from "../devices/identity";
 import { JoinedHome } from "../devices/joinedHome";
 import { shellWord } from "../devices/shellWord";
 import { hostEnv } from "../hostEnv";
+import { hostPlatform } from "../platform";
 import { isProfileRetired } from "../storage/retiredProfile";
 import type { BackgroundContext, Service } from "./background";
 import {
@@ -54,10 +55,19 @@ const WENT_BACK_FILE = "went-back.json";
 const PREVIOUS = ".previous";
 const SET_ASIDE = "before-update";
 
+const restoreSchema = z.strictObject({
+  restore: z.array(
+    z.strictObject({ from: z.string(), to: z.string(), copy: z.literal(true).optional() }),
+  ),
+  remove: z.array(z.string()),
+  commands: z.array(z.array(z.string()).min(1)),
+});
+
 const trialSchema = z.strictObject({
   version: z.literal(1),
   id: z.uuid().optional(),
   packageInstaller: z.number().int().positive().optional(),
+  macRollback: z.strictObject({ due: z.number().int(), restore: restoreSchema }).optional(),
   /** The copy the background starts: the new one while the trial lasts. */
   app: z.string().min(1),
   /** The copy it replaced, kept until the new one reached the home. */
@@ -103,7 +113,9 @@ export function workerInstallRevision(dataDir: string): string {
       }
     })
     .join("/");
-  return JSON.stringify([revision, grant?.homeKey ?? null, grant?.deviceId ?? null]);
+  return createHash("sha256")
+    .update(JSON.stringify([revision, grant?.homeKey ?? null, grant?.deviceId ?? null]))
+    .digest("hex");
 }
 
 class WorkerInstallBusyError extends Error {}
@@ -216,7 +228,6 @@ function takeTrial(
   dataDir: string,
   finish?: (trial: Trial) => void,
   ownsSwitch = false,
-  abandonedRollback = false,
 ): "ended" | "restoring" | "none" {
   const path = trialPath(dataDir);
   const record = existsSync(path) ? path : `${path}.ending`;
@@ -237,18 +248,14 @@ function takeTrial(
       try {
         renameSync(`${claim}.switching`, ending);
       } catch {
-        if (!abandonedRollback) return "restoring";
-        try {
-          renameSync(`${claim}.going`, ending);
-        } catch {
-          return "restoring";
-        }
+        return "restoring";
       }
     }
   }
   if (trial) finish?.(trial);
   rmSync(path, { force: true });
   rmSync(ending, { force: true });
+  if (trial?.macRollback) rmSync(`${claim}.watch`, { force: true });
   return "ended";
 }
 
@@ -275,34 +282,56 @@ export function packageRollbackWatcher(dataDir: string): string | undefined {
 }
 
 /** A restarted package holds the worker lock: its prior installer cannot still write. */
-export function recoverPackageTrial(
+export async function recoverPackageTrial(
   dataDir: string,
   unit: string,
+  reload: () => Promise<boolean>,
   abandonedRollback = false,
-): boolean {
-  const path = trialPath(dataDir);
-  if (!existsSync(path) || !readTrial(path).packageInstaller) return false;
-  return (
-    takeTrial(
-      dataDir,
-      (trial) => {
-        putBack(
-          savedFiles(trial.previous, [unit, join(dataDir, "installed.json")]),
-          trial.previous,
-        );
-        rmSync(trial.app, { force: true });
-      },
-      true,
-      abandonedRollback,
-    ) === "ended"
-  );
+): Promise<boolean> {
+  const release = workerMaintenanceClaim(dataDir);
+  if (!release) return false;
+  try {
+    const path = trialPath(dataDir);
+    if (!existsSync(path)) return false;
+    const trial = readTrial(path);
+    if (!trial.packageInstaller) return false;
+    const claim = claimPath(path, trial);
+    const ending = `${claim}.ending`;
+    if (!existsSync(ending)) {
+      const available = [
+        claim,
+        `${claim}.switching`,
+        ...(abandonedRollback ? [`${claim}.going`] : []),
+      ];
+      const owned = available.find((at) => existsSync(at));
+      if (!owned) return false;
+      try {
+        renameSync(owned, ending);
+      } catch (error) {
+        if ((error as NodeJS.ErrnoException).code === "ENOENT") return false;
+        throw error;
+      }
+    }
+    const pairs = savedFiles(trial.previous, [unit, join(dataDir, "installed.json")]);
+    if (pairs.some(({ from }) => !existsSync(from)))
+      throw new Error("The trial backup is incomplete.");
+    putBack(pairs);
+    rmSync(trial.app, { force: true });
+    writePrivate(wentBackPath(dataDir), readFileSync(ending));
+    if (!(await reload()))
+      throw new Error("The package unit is back on disk, but systemd could not reload it.");
+    discardBackup(trial);
+    rmSync(path, { force: true });
+    rmSync(ending, { force: true });
+    return true;
+  } finally {
+    release();
+  }
 }
 
 export function endTrial(dataDir: string): boolean {
   if (workerMaintenanceActive(dataDir) || workerRecoveryPending(dataDir)) return false;
-  if (takeTrial(dataDir, discardBackup) !== "ended") return false;
-  forgetWentBack(dataDir);
-  return true;
+  return takeTrial(dataDir, discardBackup) === "ended";
 }
 
 /** Do not remove units while a watcher that won the claim can still restore them. */
@@ -312,16 +341,17 @@ export function cancelTrialForRemoval(dataDir: string): boolean {
   return true;
 }
 
-/**
- * Whether a watcher went back here from a copy the home sent, which the next
- * hello says until the home has heard it (`forgetWentBack`).
- */
-export function readWentBack(dataDir: string): boolean {
-  return existsSync(wentBackPath(dataDir));
+/** Capture the exact report this hello can acknowledge, not a later rollback. */
+export function wentBackForHello(dataDir: string): (() => void) | undefined {
+  const path = wentBackPath(dataDir);
+  if (!existsSync(path)) return;
+  const notice = readFileSync(path, "utf8");
+  return () => {
+    if (existsSync(path) && readFileSync(path, "utf8") === notice) forgetWentBack(dataDir);
+  };
 }
 
-/** The home heard that the copy it sent did not start here: it is not said again. */
-export function forgetWentBack(dataDir: string): void {
+function forgetWentBack(dataDir: string): void {
   rmSync(wentBackPath(dataDir), { force: true });
 }
 
@@ -359,6 +389,7 @@ export function watcherScript(
     seconds: number;
     packageInstaller?: number;
     lostWatcher?: true;
+    macWatcher?: true;
   },
   restore: TrialRestore,
 ): string {
@@ -367,12 +398,16 @@ export function watcherScript(
   const claim = q(at.claim);
   const going = q(`${at.claim}.going`);
   const switching = q(`${at.claim}.switching`);
+  const restored = q(`${at.claim}.restored`);
+  // i18n-exempt: shell cleanup after the manager accepts the restored worker.
+  const finished = `rm -rf ${q(at.previous)} && rm -f ${trial} ${restored} ${q(`${at.claim}.watch`)}`;
   // i18n-exempt: shell condition; the second claim check covers a switch that just released it.
   const pending = at.packageInstaller
     ? `{ [ -e ${claim} ] || [ -e ${switching} ] || [ -e ${claim} ]; }`
     : `[ -e ${claim} ]`;
   // i18n-exempt: a shell script for the system's own shell, never words a person reads.
   const lines = [
+    ...(at.macWatcher ? [`if [ -e ${restored} ]; then ${finished}; exit $?; fi`] : []),
     "i=0",
     `while ${pending} && [ "$i" -lt ${Math.max(0, Math.floor(at.seconds))} ]; do sleep 1; i=$((i+1)); done`,
     ...(at.lostWatcher
@@ -387,34 +422,58 @@ export function watcherScript(
             "  sleep 1",
             "done",
           ]
-        : [`mv ${claim} ${going} 2>/dev/null || exit 0`]),
+        : at.macWatcher
+          ? [`[ -e ${going} ] || mv ${claim} ${going} 2>/dev/null || exit 0`]
+          : [`mv ${claim} ${going} 2>/dev/null || exit 0`]),
   ];
+  const launchdStops = restore.commands.filter((command) => command[1] === "bootout");
+  for (const [program, , job] of launchdStops) {
+    // i18n-exempt: launchctl print's 113 is the same confirmed absence as launchdKeeps.
+    lines.push(
+      `until ${q(program as string)} bootout ${q(job as string)} || { ${q(program as string)} print ${q(job as string)}; [ "$?" -eq 113 ]; }; do sleep 5; done`,
+    );
+  }
+  if (launchdStops.length) {
+    const lock = q(join(dirname(dirname(at.trial)), "running.lock"));
+    // i18n-exempt: a live holder, including a manual run, must release the folder first.
+    lines.push(
+      `while [ -e ${lock} ]; do`,
+      `  pid=$(cat ${lock}) || { sleep 1; continue; }`,
+      `  case "$pid" in ''|*[!0-9]*|0) sleep 1; continue;; esac`,
+      `  if ! kill -0 "$pid" 2>/dev/null && ! ps -p "$pid" >/dev/null 2>&1; then break; fi`,
+      `  sleep 1`,
+      "done",
+    );
+  }
   for (const { from, to } of restore.restore) {
-    const failed = q(`${to}.failed`);
-    // i18n-exempt: shell commands; keep the backup retryable until the manager acknowledges it.
+    // i18n-exempt: shell commands; displace into the directory this attempt owns.
     lines.push(
       `[ -e ${q(from)} ] || exit 1`,
       `tmp=$(mktemp -d ${q(join(dirname(to), ".infinitary-restore.XXXXXX"))}) || exit 1`,
       `if ! cp -pPR ${q(from)} "$tmp/restored"; then rm -rf "$tmp"; exit 1; fi`,
-      `if [ -e ${q(to)} ]; then rm -rf ${failed}; mv ${q(to)} ${failed} || exit 1; fi`,
-      `mv "$tmp/restored" ${q(to)} || { mv ${failed} ${q(to)}; rm -rf "$tmp"; exit 1; }`,
-      `rm -rf "$tmp" ${failed}`,
+      `if [ -e ${q(to)} ] || [ -L ${q(to)} ]; then mv ${q(to)} "$tmp/displaced" || exit 1; fi`,
+      `mv "$tmp/restored" ${q(to)} || { if [ -e "$tmp/displaced" ] || [ -L "$tmp/displaced" ]; then mv "$tmp/displaced" ${q(to)} || exit 1; fi; rm -rf "$tmp"; exit 1; }`,
+      `rm -rf "$tmp"`,
     );
   }
   // i18n-exempt: shell lines.
   for (const path of restore.remove) lines.push(`rm -rf ${q(path)}`);
-  const resume = restore.commands.map((command) => {
-    const ask = command.map(q).join(" ");
-    // launchd can report that the prior label is absent; bootstrap still has to acknowledge it.
-    return command[1] === "bootout" ? `(${ask} || :)` : ask;
-  });
+  // i18n-exempt: publish the notification before any command can start the restored worker.
+  lines.push(
+    `notice=$(mktemp ${q(join(dirname(at.back), ".infinitary-notice.XXXXXX"))}) || exit 1`,
+    `cp ${going} "$notice" && mv "$notice" ${q(at.back)} || { rm -f "$notice"; exit 1; }`,
+  );
+  const resume = restore.commands
+    .filter((command) => !launchdStops.includes(command))
+    .map((command) => command.map(q).join(" "));
   if (resume.length) {
     // i18n-exempt: a failed manager start leaves the trial claimed and its backup intact.
     if (at.lostWatcher) lines.push(`${resume.join(" && ")} || exit 1`);
     else lines.push(`until ${resume.join(" && ")}; do sleep 5; done`);
   }
   // i18n-exempt: shell cleanup runs only after the restored service starts.
-  lines.push(`rm -rf ${q(at.previous)}`, `rm -f ${trial}`, `mv ${going} ${q(at.back)}`);
+  if (at.macWatcher) lines.push(`mv ${going} ${restored} && ${finished}`);
+  else lines.push(`rm -rf ${q(at.previous)}`, `rm -f ${trial}`, `rm -f ${going}`);
   return lines.join("\n");
 }
 
@@ -432,7 +491,7 @@ export function watcherScript(
  */
 export type TrialWatch = {
   wrap: readonly string[];
-  restart: readonly string[];
+  restart: TrialRestore["commands"];
   /** Has the service manager read an agent's file anew and start it: after its file was put back. */
   reload: (service: Service) => string[][];
   /** Lets an agent go by its label, its file already gone: one the new copy set up under another. */
@@ -444,13 +503,14 @@ export function trialWatchOf(context: BackgroundContext, service: Service): Tria
     const program = context.launchctl.program;
     if (!program) return null;
     const domain = `gui/${context.uid}`;
+    const reload = (agent: Service) => [
+      [program, "bootout", `${domain}/${agent.label}`],
+      [program, "bootstrap", domain, agent.file],
+    ];
     return {
       wrap: [],
-      restart: [program, "kickstart", "-k", `${domain}/${service.label}`],
-      reload: (agent) => [
-        [program, "bootout", `${domain}/${agent.label}`],
-        [program, "bootstrap", domain, agent.file],
-      ],
+      restart: reload(service),
+      reload,
       unload: (label) => [program, "bootout", `${domain}/${label}`],
     };
   }
@@ -464,7 +524,7 @@ export function trialWatchOf(context: BackgroundContext, service: Service): Tria
   if (!existsSync(run)) return null;
   return {
     wrap: [run, "--user", "--collect", "--quiet", "--"],
-    restart: [program, "--user", "restart", service.label],
+    restart: [[program, "--user", "restart", service.label]],
     reload: (unit) => [
       [program, "--user", "daemon-reload"],
       [program, "--user", "restart", unit.label],
@@ -479,7 +539,6 @@ export function packageTrialWatch(
   watch: TrialWatch,
   systemctl: string,
   restore: TrialRestore,
-  recoveryCommands: TrialRestore["commands"],
 ): { watch: TrialWatch; guard: string; args: string[] } {
   const path = trialPath(dataDir);
   const trial = readTrial(path);
@@ -494,15 +553,91 @@ export function packageTrialWatch(
       seconds: 0,
       lostWatcher: true,
     },
-    { ...restore, commands: recoveryCommands },
+    restore,
   );
   return {
     watch: { ...watch, wrap: [...watch.wrap.slice(0, -1), `--unit=${unit}`, "--"] },
-    // i18n-exempt: a shell launch guard. Recovery must not wait for a restart of its own unit.
-    guard: `if [ -e "$1" ] || [ -e "$1.switching" ] || [ -e "$1.going" ]; then if ! "$2" --user --quiet is-active "$3"; then /bin/sh -c "$(printf '%b' "$4")"; exit 1; fi; if [ -e "$1.going" ]; then exit 1; fi; fi; shift 4;`,
+    // i18n-exempt: the transient unit can wait for a restart that would stop this guard.
+    guard: `if [ -e "$1" ] || [ -e "$1.switching" ] || [ -e "$1.going" ]; then "$2" --user --quiet is-active "$3"; state=$?; case "$state" in 0) ;; 3|4) "$5" --user --collect --quiet --unit="$3" -- /bin/sh -c "$(printf '%b' "$4")"; exit 1;; *) exit 1;; esac; if [ -e "$1.going" ]; then exit 1; fi; fi; shift 5;`,
     // systemd command arguments are single lines; printf decodes just the shell program.
-    args: [claim, systemctl, unit, recovery.replace(/\\/g, "\\\\").replace(/\n/g, "\\n")],
+    args: [
+      claim,
+      systemctl,
+      unit,
+      recovery.replace(/\\/g, "\\\\").replace(/\n/g, "\\n"),
+      watch.wrap[0] as string,
+    ],
   };
+}
+
+type WatchOptions = { seconds?: number; restore?: TrialRestore; required?: boolean };
+
+/** Save the plan while the installer still owns the files, before returning a deferred callback. */
+export function prepareTrialWatch(
+  dataDir: string,
+  watch: TrialWatch,
+  options: WatchOptions = {},
+): () => Promise<void> {
+  if (watch.wrap.length === 0 && hostPlatform() === "darwin") {
+    const path = trialPath(dataDir);
+    const trial = readTrial(path);
+    const restore = options.restore ?? {
+      restore: [{ from: trial.previous, to: trial.app }],
+      remove: [],
+      commands: watch.restart,
+    };
+    trial.macRollback = {
+      due: Date.now() + (options.seconds ?? Math.ceil(UPDATE_RETURN_MS / 1000)) * 1000,
+      restore: restoreSchema.parse(restore),
+    };
+    writePrivate(path, `${JSON.stringify(trial)}\n`);
+  }
+  return () => watchTrial(dataDir, watch, options);
+}
+
+/** A new run can recover even when the installer never reached its deferred callback. */
+export function resumeMacTrial(dataDir: string): void {
+  if (
+    hostPlatform() !== "darwin" ||
+    workerMaintenanceActive(dataDir) ||
+    workerRecoveryPending(dataDir) ||
+    isProfileRetired(dirname(dataDir))
+  )
+    return;
+  const path = trialPath(dataDir);
+  if (!existsSync(path)) return;
+  const trial = readTrial(path);
+  if (trial.macRollback) startMacWatcher(dataDir, trial);
+}
+
+function startMacWatcher(dataDir: string, trial: Trial): void {
+  const saved = trial.macRollback;
+  if (!saved) return;
+  const path = trialPath(dataDir);
+  const claim = claimPath(path, trial);
+  const lock = `${claim}.watch`;
+  const script = watcherScript(
+    {
+      trial: path,
+      claim,
+      previous: trial.previous,
+      back: wentBackPath(dataDir),
+      seconds: Math.max(0, Math.ceil((saved.due - Date.now()) / 1000)),
+      macWatcher: true,
+    },
+    saved.restore,
+  );
+  // i18n-exempt: the kernel gives the next watcher the lock when the old process exits.
+  const wrapper = `umask 077; touch "$1" || exit 1; zmodload zsh/system || exit 1; zsystem flock -e -t 0 "$1" || exit 0; /bin/sh -c "$2"`;
+  const child = spawn("/bin/zsh", ["-fc", wrapper, "infinitary-update-watch", lock, script], {
+    detached: true,
+    stdio: "ignore",
+    env: hostEnv(),
+  });
+  child.on("error", () => {
+    /* The plan remains for a later allowed run. */
+  });
+  child.unref();
 }
 
 /**
@@ -514,7 +649,7 @@ export function packageTrialWatch(
 export async function watchTrial(
   dataDir: string,
   watch: TrialWatch,
-  options: { seconds?: number; restore?: TrialRestore; required?: boolean } = {},
+  options: WatchOptions = {},
 ): Promise<void> {
   const path = trialPath(dataDir);
   let trial: Trial;
@@ -524,11 +659,15 @@ export async function watchTrial(
     if (options.required) throw error;
     return;
   }
+  if (trial.macRollback) {
+    startMacWatcher(dataDir, trial);
+    return;
+  }
   const seconds = options.seconds ?? Math.ceil(UPDATE_RETURN_MS / 1000);
   const restore: TrialRestore = options.restore ?? {
     restore: [{ from: trial.previous, to: trial.app }],
     remove: [],
-    commands: [watch.restart],
+    commands: watch.restart,
   };
   const script = watcherScript(
     {
@@ -601,7 +740,7 @@ function savedFiles(previous: string, paths: readonly string[]): RestorePair[] {
 }
 
 /** Puts back at once what `setAside` set aside, for an update that stopped before its trial began. */
-export function putBack(pairs: readonly RestorePair[], previous: string): void {
+export function putBack(pairs: readonly RestorePair[], previous?: string): void {
   for (const { from, to, copy } of pairs) {
     if (!existsSync(from)) continue;
     if (copy) {
@@ -625,5 +764,5 @@ export function putBack(pairs: readonly RestorePair[], previous: string): void {
       renameSync(from, to);
     }
   }
-  rmSync(previous, { recursive: true, force: true });
+  if (previous) rmSync(previous, { recursive: true, force: true });
 }

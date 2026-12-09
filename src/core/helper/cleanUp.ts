@@ -18,7 +18,7 @@ import {
   workerRecoveryPending,
 } from "./background";
 import { HomeRoute, ROUTE_FILE } from "./route";
-import { cancelTrialForRemoval, disarmTrial, trialPathOf } from "./updateTrial";
+import { cancelTrialForRemoval, trialPathOf } from "./updateTrial";
 import { workerMaintenanceClaim } from "./workerMaintenance";
 import { WorkingCopies } from "./workingCopies";
 
@@ -173,14 +173,12 @@ async function cleanUpWhileHeld(
   const { dataDir } = options;
   const joinedHome = new JoinedHome(dataDir, () => {});
   try {
+    if (!cancelTrialForRemoval(dataDir)) return finishLater();
     if (
       workerRecoveryPending(dataDir) &&
-      (!options.background ||
-        !disarmTrial(dataDir) ||
-        !(await disposeWorkerRecovery(options.background, true)))
+      (!options.background || !(await disposeWorkerRecovery(options.background, true)))
     )
       return finishLater();
-    if (!cancelTrialForRemoval(dataDir)) return finishLater();
   } catch {
     return finishLater();
   }

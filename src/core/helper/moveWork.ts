@@ -1,10 +1,13 @@
-import { dirname, join } from "node:path";
-import { workLabelOf } from "@shared/codeNames";
+import { existsSync, rmSync } from "node:fs";
+import { basename, dirname, join } from "node:path";
+import { spellingOfMacApp, workLabelOf } from "@shared/codeNames";
 import type { MoveDeps } from "../folderMove/move";
+import { readMoveRecord, writeMoveRecord } from "../folderMove/record";
 import { type TakeOverDeps, takeOverOlderCopy } from "../folderMove/takeOver";
 import { isProfileRetired } from "../storage/retiredProfile";
 import {
   type BackgroundContext,
+  backgroundState,
   moveInBackground,
   pauseInBackground,
   readInstalled,
@@ -15,7 +18,8 @@ import {
 import { fetchedLauncher } from "./join";
 import { type HelperPlace, workFolderNow } from "./place";
 import type { Launcher } from "./serviceLifecycle";
-import { waitForWorkerInstall, workerInstallRevision } from "./updateTrial";
+import { trialInProgress, waitForWorkerInstall, workerInstallRevision } from "./updateTrial";
+import { workerMaintenanceClaim, workerRecoveryPending } from "./workerMaintenance";
 
 /**
  * The work's own part in the one-time move of the Infinitary rename
@@ -67,7 +71,14 @@ export type MovedWork =
 export async function moveWork(options: MoveWorkOptions): Promise<MovedWork> {
   const { place, log } = options;
   const move = place.move;
-  if (!move) return { kind: "here", dataDir: place.dataDir };
+  if (!move) {
+    if (
+      pendingWorkerHandover(place.dataDir) &&
+      (await handBackgroundOver(place.dataDir, { ...options, ...place }))
+    )
+      return { kind: "handed-over" };
+    return { kind: "here", dataDir: place.dataDir };
+  }
   const stay = (why: string): MovedWork => {
     log(`the work stays in ${move.from} for now: ${why}`);
     return { kind: "stayed", dataDir: place.dataDir };
@@ -80,13 +91,7 @@ export async function moveWork(options: MoveWorkOptions): Promise<MovedWork> {
     return stay("its agent is under this app's own label already");
   // The move itself loads only when one is due.
   const { runMove } = await import("../folderMove/move");
-  let revision: string | undefined;
-  const moveDeps = {
-    ...options.deps,
-    workerMoved: (dir: string) => {
-      revision = workerInstallRevision(dir);
-    },
-  };
+  const moveDeps = options.deps;
   let outcome = await runMove(move, moveDeps);
   // Starts the agent a take-over let go again, for a run that ends without
   // the work before anything was committed: on `stay` this run carries the
@@ -148,7 +153,7 @@ export async function moveWork(options: MoveWorkOptions): Promise<MovedWork> {
   });
   if (now.dataDir !== join(move.to, "work")) return stay("its work is not in this app's folder");
   log(`moved the work from ${move.from} into ${move.to}`);
-  return revision && (await handBackgroundOver(now.dataDir, { ...options, ...place }, revision))
+  return (await handBackgroundOver(now.dataDir, { ...options, ...place }))
     ? { kind: "handed-over" }
     : { kind: "here", dataDir: now.dataDir };
 }
@@ -167,40 +172,93 @@ export type BackgroundHandOver = Pick<HelperPlace, "spelling" | "flavor"> &
  * the one before as it was, its file naming this folder, and the next run
  * tries again.
  */
+export function pendingWorkerHandover(dataDir: string) {
+  const profile = dirname(dataDir);
+  if (basename(dataDir) !== "work") return;
+  const record = readMoveRecord(profile);
+  if (record?.state === "done" && record.to === profile && record.workerHandover) return record;
+}
+
 export async function handBackgroundOver(
   dataDir: string,
   options: BackgroundHandOver,
-  revision = workerInstallRevision(dataDir),
+  revision?: string,
 ): Promise<boolean> {
+  const pending = pendingWorkerHandover(dataDir);
+  const expected = revision ?? pending?.workerHandover?.revision;
+  if (!expected || (pending && pending.workerHandover?.revision !== expected)) return false;
+  const label = workLabelOf(options.spelling, options.flavor);
+  const settle = () => {
+    if (!pending) return;
+    const { workerHandover: _pending, ...done } = pending;
+    writeMoveRecord(dirname(dataDir), done);
+  };
   let release: () => void;
   try {
-    release = await waitForWorkerInstall(dataDir, revision);
+    release = await waitForWorkerInstall(dataDir, expected);
   } catch {
+    // A separately committed replacement can settle the old obligation, not run it again.
+    const claim = pending && workerMaintenanceClaim(dataDir);
+    if (claim) {
+      try {
+        const { service } = readInstalled(dataDir);
+        const background = options.background(dataDir, options.spelling);
+        if (
+          pendingWorkerHandover(dataDir)?.workerHandover?.revision === expected &&
+          !workerRecoveryPending(dataDir) &&
+          !trialInProgress(dataDir, true) &&
+          background &&
+          service?.label === label &&
+          existsSync(service.file) &&
+          workerInstallRevision(dataDir) !== expected
+        ) {
+          const state = await backgroundState(background, service);
+          if (state === "running" || state === "at-login") settle();
+        }
+      } finally {
+        claim();
+      }
+    }
     return false;
   }
   try {
     const installed = readInstalled(dataDir);
     const background = options.background(dataDir, options.spelling);
-    const label = workLabelOf(options.spelling, options.flavor);
+    if (pending && pendingWorkerHandover(dataDir)?.workerHandover?.revision !== expected)
+      return false;
     if (!installed.service || !background || installed.service.label === label) return false;
-    const moved = await moveInBackground(background, {
-      label,
-      launcher: fetchedLauncher(installed.app) ?? options.launcher,
-      env: options.env,
-      app: installed.app,
-    });
-    if (moved.state === "failed") {
+    const kept = pending?.workerHandover?.app;
+    if (
+      kept &&
+      (basename(kept) !== kept || spellingOfMacApp(kept, options.flavor) !== options.spelling)
+    )
+      return false;
+    const app = kept ? join(dataDir, "app", kept) : installed.app;
+    const launcher = fetchedLauncher(app) ?? (kept ? undefined : options.launcher);
+    if (!launcher || (kept && !existsSync(launcher.executable))) return false;
+    const moved = await moveInBackground(background, { label, launcher, env: options.env, app });
+    if (moved.state !== "running" && moved.state !== "at-login") {
       // The agent before it runs on as it was loaded, naming the older
       // folder; its file names this one from its next load.
       rewriteInBackground(background, installed.service, {
-        launcher: fetchedLauncher(installed.app) ?? options.launcher,
+        launcher,
         env: options.env,
-        app: installed.app,
+        app,
+        ...(pending ? { definitionOnly: true } : {}),
       });
       options.log("could not start the background under this app's own label");
       return false;
     }
     await moved.retire();
+    if (
+      kept &&
+      installed.app &&
+      dirname(installed.app) === join(dataDir, "app") &&
+      installed.app !== app &&
+      spellingOfMacApp(basename(installed.app), options.flavor)
+    )
+      rmSync(installed.app, { recursive: true, force: true });
+    settle();
     return true;
   } finally {
     release();

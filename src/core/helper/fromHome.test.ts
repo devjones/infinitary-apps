@@ -1,9 +1,11 @@
+import { spawnSync } from "node:child_process";
 import {
   chmodSync,
   existsSync,
   mkdirSync,
   readdirSync,
   readFileSync,
+  renameSync,
   rmSync,
   writeFileSync,
 } from "node:fs";
@@ -12,9 +14,11 @@ import { REMOTE_ACCESS_DISABLED_REASON } from "@shared/managedPolicy";
 import { workOutcomeLine } from "@shared/remoteLogin";
 import { afterEach, describe, expect, it } from "vitest";
 import { claudeOnComputer } from "../../../tests/helpers/computerClaude";
+import { bundleForElectron } from "../../../tests/helpers/electronBundle";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { createKeyIdentity } from "../devices/identity";
 import { JoinedHome } from "../devices/joinedHome";
+import { hostPlatform } from "../platform";
 import {
   type BackgroundContext,
   launchctlAt,
@@ -26,7 +30,15 @@ import { cleanUp, LEFT_CLAUDE_ACCOUNTS } from "./cleanUp";
 import { removeFromHome, restartFromHome, restartInstalled, updateFromHome } from "./fromHome";
 import { lockFolder } from "./lock";
 import { finishRemoval, helperStatus } from "./run";
-import { beginTrial, trialPathOf } from "./updateTrial";
+import {
+  beginTrial,
+  packageTrialWatch,
+  prepareTrialWatch,
+  recoverPackageTrial,
+  setAside,
+  setAsidePath,
+  trialPathOf,
+} from "./updateTrial";
 import { helperWords } from "./words";
 
 /**
@@ -443,6 +455,24 @@ describe("the work mode started by its home over Remote Login", () => {
     expect(helperStatus(at.dataDir)).toEqual(helperWords.notJoined);
   });
 
+  it("disposes the armed update backup when removing a paused enrolled worker", async () => {
+    const at = await joined();
+    const previous = join(at.dataDir, "app", "before-update");
+    bundleAt(previous, "the previous version");
+    beginTrial(at.dataDir, at.kept, previous);
+    await expect(
+      removeFromHome({
+        dataDir: at.dataDir,
+        background: at.background,
+        backgroundEnv: {},
+        expected: EXPECTED,
+        signal: new AbortController().signal,
+      }),
+    ).resolves.toEqual({ firstmate: "removed", kept: [] });
+    expect(existsSync(previous)).toBe(false);
+    expect(existsSync(trialPathOf(at.dataDir))).toBe(false);
+  });
+
   it("leaves the Claude login Firstmate made here to the work's own run, which it starts again to sign it out", async () => {
     const at = await joined();
     const claude = claudeOnComputer(at.dataDir, "made");
@@ -608,10 +638,132 @@ describe("the work mode started by its home over Remote Login", () => {
     expect(existsSync(join(at.dataDir, "home.json"))).toBe(true);
   });
 
+  it("retains a package trial through refused daemon-reload and retries from its saved files", async () => {
+    const dataDir = scratchDir("infinitary-package-recovery-");
+    const unit = join(dataDir, "infinitary-work.service");
+    const record = join(dataDir, "installed.json");
+    const previous = setAsidePath(dataDir);
+    const app = join(dataDir, "app", "Infinitary.AppImage");
+    const oldUnit = "[Service]\nExecStart=/usr/bin/infinitary work run --background\n";
+    const oldRecord = JSON.stringify({
+      app: null,
+      service: { file: unit, label: "infinitary-work" },
+    });
+    writeFileSync(unit, oldUnit);
+    writeFileSync(record, oldRecord);
+    setAside(previous, [{ path: unit }, { path: record }]);
+    beginTrial(dataDir, app, previous, process.pid);
+    writeFileSync(app, "trial AppImage");
+    writeFileSync(unit, `[Service]\nExecStart=${app} work run --background\n`);
+    await expect(recoverPackageTrial(dataDir, unit, async () => false)).rejects.toThrow(
+      "could not reload",
+    );
+    expect(readFileSync(unit, "utf8")).toBe(oldUnit);
+    expect(existsSync(previous)).toBe(true);
+    expect(existsSync(trialPathOf(dataDir))).toBe(true);
+    expect(existsSync(app)).toBe(false);
+    await expect(recoverPackageTrial(dataDir, unit, async () => true)).resolves.toBe(true);
+    expect(readFileSync(record, "utf8")).toBe(oldRecord);
+    expect(existsSync(previous)).toBe(false);
+    expect(existsSync(trialPathOf(dataDir))).toBe(false);
+  });
+
+  it("does not acknowledge package recovery when systemd only queues its transient watcher", () => {
+    const dataDir = scratchDir("infinitary-package-queued-");
+    const unit = join(dataDir, "infinitary-work.service");
+    const previous = setAsidePath(dataDir);
+    const app = join(dataDir, "app", "Infinitary.AppImage");
+    writeFileSync(unit, "[Service]\nExecStart=/usr/bin/infinitary work run --background\n");
+    const restore = setAside(previous, [{ path: unit }]);
+    beginTrial(dataDir, app, previous, process.pid);
+    writeFileSync(app, "trial AppImage");
+    const systemctl = join(dataDir, "systemctl");
+    const systemdRun = join(dataDir, "systemd-run");
+    const queued = join(dataDir, "queued");
+    const restart = [systemctl, "--user", "restart", "infinitary-work.service"];
+    writeFileSync(
+      systemctl,
+      '#!/bin/sh\ncase "$*" in *is-active*) exit 3;; *restart*) exit 1;; esac\n',
+      { mode: 0o755 },
+    );
+    writeFileSync(systemdRun, `#!/bin/sh\nprintf '%s' "$8" > '${queued}'\n`, { mode: 0o755 });
+    const guard = packageTrialWatch(
+      dataDir,
+      {
+        wrap: [systemdRun, "--user", "--collect", "--quiet", "--"],
+        restart: [restart],
+        unload: () => [],
+        reload: () => [restart],
+      },
+      systemctl,
+      { restore, remove: [app], commands: [restart] },
+    );
+    expect(spawnSync("/bin/sh", ["-c", guard.guard, "package-guard", ...guard.args]).status).toBe(
+      1,
+    );
+    expect(existsSync(queued)).toBe(true);
+    expect(existsSync(previous)).toBe(true);
+    expect(existsSync(trialPathOf(dataDir))).toBe(true);
+    expect(existsSync(app)).toBe(true);
+    const recovery = readFileSync(queued, "utf8");
+    expect(spawnSync("/bin/sh", ["-c", recovery]).status).toBe(1);
+    expect(existsSync(app)).toBe(false);
+    expect(existsSync(previous)).toBe(true);
+    writeFileSync(systemctl, "#!/bin/sh\nexit 0\n");
+    expect(spawnSync("/bin/sh", ["-c", recovery]).status).toBe(0);
+    expect(existsSync(previous)).toBe(false);
+  });
+
+  it.runIf(hostPlatform() === "darwin").each(["not started", "interrupted after claiming"])(
+    "recovers the saved Mac rollback in a fresh process with a watcher %s",
+    { timeout: 15_000 },
+    async (state) => {
+      const at = await joined();
+      const record = join(at.dataDir, "installed.json");
+      const previous = setAsidePath(at.dataDir);
+      const original = readFileSync(record, "utf8");
+      const restore = setAside(previous, [{ path: record }]);
+      const program = join(at.dataDir, "launchctl");
+      writeFileSync(program, "#!/bin/sh\nexit 0\n", { mode: 0o755 });
+      const file = join(at.background.homeDir, "Library", "LaunchAgents", `${label}.plist`);
+      const commands = [
+        [program, "bootout", `gui/502/${label}`],
+        [program, "bootstrap", "gui/502", file],
+      ];
+      beginTrial(at.dataDir, at.kept, previous);
+      // No deferred callback is used by this startup; only its on-disk plan remains.
+      prepareTrialWatch(
+        at.dataDir,
+        { wrap: [], restart: commands, reload: () => commands, unload: () => commands[0] ?? [] },
+        {
+          seconds: 0,
+          restore: { restore, remove: [], commands },
+        },
+      );
+      const trial = trialPathOf(at.dataDir);
+      if (state === "interrupted after claiming") {
+        const claim = readdirSync(join(at.dataDir, "app")).find((name) =>
+          /^trial\.json\.[\da-f-]+$/.test(name),
+        );
+        expect(claim).toBeDefined();
+        const path = join(at.dataDir, "app", claim ?? "missing-claim");
+        renameSync(path, `${path}.going`);
+      }
+      writeFileSync(record, JSON.stringify({ ...JSON.parse(original), app: null }));
+      const run = await bundleForElectron("tests/helpers/macTrialProcess.ts");
+      const restored = run(at.dataDir);
+      expect(restored.status, restored.stderr).toBe(0);
+      await expect.poll(() => existsSync(trial), { timeout: 8_000 }).toBe(false);
+      expect(readFileSync(record, "utf8")).toBe(original);
+      expect(existsSync(join(at.dataDir, "app", "went-back.json"))).toBe(true);
+      expect(existsSync(previous)).toBe(false);
+    },
+  );
+
   // An update over Remote Login is on trial too (INF-5468's plan, piece 2):
   // a copy that never reaches the home is taken away within the wait.
   it("goes back to the copy it replaced when the one the home sent never reaches the home", {
-    timeout: 15_000,
+    timeout: 20_000,
   }, async () => {
     const at = await joined();
     // A launchctl of the test's own, so the watcher the update leaves can ask it too.
@@ -620,15 +772,19 @@ describe("the work mode started by its home over Remote Login", () => {
     const program = join(dir, "launchctl");
     const refuse = join(dir, "refuse-once");
     const refused = join(dir, "refused");
+    const refuseStop = join(dir, "refuse-stop");
+    const stopRefused = join(dir, "stop-refused");
     writeFileSync(
       program,
-      `#!/bin/sh\necho "$*" >> "${log}"\nif [ "$1" = bootstrap ] && [ -e "${refuse}" ]; then mv "${refuse}" "${refused}"; exit 1; fi\n`,
+      `#!/bin/sh\necho "$*" >> "${log}"\nif [ "$1" = bootout ] && [ -e "${refuseStop}" ]; then touch "${stopRefused}"; exit 1; fi\nif [ "$1" = bootstrap ] && [ -e "${refuse}" ]; then mv "${refuse}" "${refused}"; exit 1; fi\n`,
       { mode: 0o755 },
     );
     const background: BackgroundContext = { ...at.background, launchctl: launchctlAt(program) };
     const asked = () => (existsSync(log) ? readFileSync(log, "utf8").trim().split("\n") : []);
     const file = join(at.background.homeDir, "Library", "LaunchAgents", `${label}.plist`);
     const agent = readFileSync(file, "utf8");
+    const unrelated = `${file}.failed`;
+    writeFileSync(unrelated, agent);
     const record = readFileSync(join(at.dataDir, "installed.json"), "utf8");
     const sent = bundleAt(scratchDir("infinitary-from-home-sent-"), "the home's version");
 
@@ -648,18 +804,30 @@ describe("the work mode started by its home over Remote Login", () => {
       "the home's version",
     );
 
+    const live = lockFolder(at.dataDir);
+    writeFileSync(refuseStop, "");
     writeFileSync(refuse, "");
+    try {
+      await expect.poll(() => existsSync(stopRefused), { timeout: 8_000 }).toBe(true);
+      const candidate = join(at.kept, "Contents", "MacOS", "Firstmate 3000");
+      expect(readFileSync(candidate, "utf8")).toContain("the home's version");
+      rmSync(refuseStop);
+      await expect.poll(() => asked().at(-1), { timeout: 8_000 }).toBe(`bootout gui/502/${label}`);
+      expect(readFileSync(candidate, "utf8")).toContain("the home's version");
+      expect(existsSync(join(at.dataDir, "app", "went-back.json"))).toBe(false);
+    } finally {
+      rmSync(refuseStop, { force: true });
+      live();
+    }
     await expect.poll(() => existsSync(refused), { timeout: 8_000 }).toBe(true);
     expect(existsSync(trialPathOf(at.dataDir))).toBe(true);
     expect(existsSync(join(at.dataDir, "app", "before-update"))).toBe(true);
-    expect(existsSync(join(at.dataDir, "app", "went-back.json"))).toBe(false);
-    await expect
-      .poll(() => existsSync(join(at.dataDir, "app", "went-back.json")), { timeout: 8_000 })
-      .toBe(true);
-    expect(asked().slice(-4)).toEqual([
+    expect(existsSync(join(at.dataDir, "app", "went-back.json"))).toBe(true);
+    expect(readFileSync(unrelated, "utf8")).toBe(agent);
+    await expect.poll(() => existsSync(trialPathOf(at.dataDir)), { timeout: 8_000 }).toBe(false);
+    expect(asked().slice(-3)).toEqual([
       `bootout gui/502/${label}`,
       `bootstrap gui/502 ${file}`,
-      `bootout gui/502/${label}`,
       `bootstrap gui/502 ${file}`,
     ]);
     expect(readFileSync(join(at.kept, "Contents", "MacOS", "Firstmate 3000"), "utf8")).toContain(

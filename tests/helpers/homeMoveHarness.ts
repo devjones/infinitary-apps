@@ -4,9 +4,10 @@
  * destination that runs work, and the two joined as the connection joins them.
  */
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import type { HomeMoveOrderChannel, HomeMoveProgress } from "@shared/homeMove";
+import type { HomeMoveOrderChannel, HomeMoveProgress, RecordFile } from "@shared/homeMove";
 import { vi } from "vitest";
 import { HOME_ARRIVING_DIR, IncomingHomeMove } from "../../src/core/homeMove/arriving";
 import {
@@ -14,6 +15,7 @@ import {
   OutgoingHomeMove,
   type OutgoingHost,
 } from "../../src/core/homeMove/outgoing";
+import { packBytes } from "../../src/core/homeMove/packs";
 import { openDatabase } from "../../src/core/storage/db";
 import { seedTask } from "../../src/core/tasks/seedTask";
 import { TaskService } from "../../src/core/tasks/taskService";
@@ -194,4 +196,24 @@ export async function finished(progress: HomeMoveProgress[]): Promise<HomeMovePr
     if (!last || !["moved", "failed", "cancelled"].includes(last.stage)) throw new Error("moving");
   });
   return progress.at(-1) as HomeMoveProgress;
+}
+
+/** A pack order of these files as the old home sends one. */
+export async function packOf(
+  move: string,
+  files: { path: string; bytes: Buffer }[],
+  listed?: RecordFile[],
+) {
+  const raw = Buffer.concat(files.map((file) => file.bytes));
+  return {
+    move,
+    files:
+      listed ??
+      files.map((file) => ({
+        path: file.path,
+        size: file.bytes.length,
+        sha256: createHash("sha256").update(file.bytes).digest("hex"),
+      })),
+    ...(await packBytes(raw)),
+  };
 }

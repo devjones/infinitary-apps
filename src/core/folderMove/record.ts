@@ -48,6 +48,8 @@ const moveRecordSchema = z.strictObject({
   outside: z.array(outsideChangeSchema).optional(),
   /** Claude's own session folders copied under this folder's paths. */
   claude: z.array(z.strictObject({ from: z.string(), to: z.string() })).optional(),
+  /** The exact moved worker, pending even after the profile move is done. */
+  workerHandover: z.strictObject({ revision: z.string(), app: z.string().optional() }).optional(),
   /** Where this folder's own work went when the person chose the older folder's. */
   setAside: z.string().optional(),
 });

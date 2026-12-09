@@ -6,9 +6,9 @@ import {
   randomUUID,
   sign,
 } from "node:crypto";
-import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import type { HomeMoveOrderChannel } from "@shared/homeMove";
+import { HOME_PACK_ORDER, type HomeMoveOrderChannel } from "@shared/homeMove";
 import { SECRET_DEVICE_WORDS, SECRETS_WORDS } from "@shared/secrets";
 import { describe, expect, it, vi } from "vitest";
 import { deferred } from "../../../tests/helpers/deferred";
@@ -23,6 +23,7 @@ import {
   listensEverywhere,
   move,
   oldHome,
+  packOf,
   ROOMY,
   VERSION,
 } from "../../../tests/helpers/homeMoveHarness";
@@ -586,6 +587,71 @@ describe("Secrets crossing in a move", () => {
     proceed.resolve();
     await expect(plain).resolves.toMatchObject({ dropped: true });
     await expect(cancel).resolves.toMatchObject({ dropped: true });
+    expect(existsSync(earlier)).toBe(false);
+  });
+
+  it("keeps an exclusive owner through a restart without custody and retires it when custody returns", async () => {
+    const { to, lock } = await secretsMove();
+    const move = randomUUID();
+    await to.incoming.answer("inf:home:lock", [{ move }]);
+    const dir = join(to.homeData, "work", HOME_ARRIVING_DIR, move);
+    mkdirSync(join(dir, "files"));
+    writeFileSync(join(dir, "files", "notes.md"), "partial copy");
+    const restarted = to.incomingAt();
+    await expect(
+      restarted.answer("inf:home:abandon", [{ move, cancelled: true }]),
+    ).resolves.toEqual({
+      dropped: true,
+      lockPending: true,
+    });
+    expect(existsSync(join(dir, "files"))).toBe(false);
+    expect(existsSync(join(dir, "lock-made.json"))).toBe(true);
+    await expect(
+      to.incoming.answer("inf:home:abandon", [{ move, cancelled: true }]),
+    ).resolves.toEqual({ dropped: true });
+    expect(await readStandbyLock(lock)).toBeUndefined();
+  });
+
+  it("drains an admitted pack before acknowledging the same move’s Cancel", async () => {
+    const to = destination();
+    const move = randomUUID();
+    const dir = join(to.homeData, "work", HOME_ARRIVING_DIR, move);
+    const notes = { path: "knowledge/notes.md", bytes: Buffer.from("# Notes from the old home\n") };
+    const pack = await packOf(move, [notes]);
+    const settled: string[] = [];
+    const sending = to.incoming.answer(HOME_PACK_ORDER, [pack]).then(() => settled.push("pack"));
+    const cancelled = to.incoming
+      .answer("inf:home:abandon", [{ move, cancelled: true }])
+      .then((answer) => {
+        settled.push("Cancel");
+        return answer;
+      });
+    await expect(cancelled).resolves.toEqual({ dropped: true });
+    await sending;
+    expect(settled).toEqual(["pack", "Cancel"]);
+    expect(existsSync(dir)).toBe(false);
+  });
+
+  it("does not acknowledge Cancel when it cannot enumerate earlier partial moves", async () => {
+    const to = destination();
+    const move = randomUUID();
+    const root = join(to.homeData, "work", HOME_ARRIVING_DIR);
+    const earlier = join(root, randomUUID(), "files");
+    mkdirSync(earlier, { recursive: true });
+    writeFileSync(join(earlier, "notes.md"), "earlier copy");
+    renameSync(root, `${root}-unreadable`);
+    writeFileSync(root, "not a directory");
+    try {
+      await expect(
+        to.incoming.answer("inf:home:abandon", [{ move, cancelled: true }]),
+      ).rejects.toMatchObject({ code: "ENOTDIR", syscall: "scandir", path: root });
+    } finally {
+      rmSync(root);
+      renameSync(`${root}-unreadable`, root);
+    }
+    await expect(
+      to.incoming.answer("inf:home:abandon", [{ move, cancelled: true }]),
+    ).resolves.toEqual({ dropped: true });
     expect(existsSync(earlier)).toBe(false);
   });
 

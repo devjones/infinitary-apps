@@ -165,6 +165,7 @@ export class IncomingHomeMove {
   private readonly fromCopy = new Set<string>();
   /** Takeovers laying out their files here, which no move may take from or remove. */
   private readonly layingOut = new Set<string>();
+  private readonly fileOrders = new Map<string, Set<Promise<unknown>>>();
   /** Each move's list of what arrived whole, open while its files arrive. */
   private readonly received = new Map<string, ReceivedList>();
   /** This process's own mark on what it noted arrived whole (`ReceivedList`). */
@@ -200,7 +201,20 @@ export class IncomingHomeMove {
     const policy = this.options.remoteAccessSignal?.();
     const signal = policy ? AbortSignal.any([this.lifetime.signal, policy]) : this.lifetime.signal;
     signal.throwIfAborted();
-    return this.track(this.answerWhile(channel, args, signal));
+    const fileOrder =
+      channel === HOME_PACK_ORDER || channel === HOME_RECEIVE_ORDER || channel === HOME_HOLDS_ORDER;
+    const id = fileOrder && Array.isArray(args) ? homeMoveIdSchema.safeParse(args[0]?.move) : null;
+    if (!id?.success) return this.track(this.answerWhile(channel, args, signal));
+    if (this.abandoning.has(id.data)) throw new Error("Home move already abandoned");
+    const work = this.answerWhile(channel, args, signal);
+    const orders = this.fileOrders.get(id.data) ?? new Set<Promise<unknown>>();
+    this.fileOrders.set(id.data, orders);
+    const file = work.finally(() => {
+      orders.delete(file);
+      if (!orders.size) this.fileOrders.delete(id.data);
+    });
+    orders.add(file);
+    return this.track(file);
   }
 
   private answerWhile(
@@ -347,7 +361,8 @@ export class IncomingHomeMove {
   private async dropLockMade(move: string): Promise<boolean> {
     const file = join(this.dirOf(move), LOCK_MADE_FILE);
     const custody = this.options.lock;
-    if (!custody || !existsSync(file)) return true;
+    if (!existsSync(file)) return true;
+    if (!custody) return false;
     try {
       const { key } = JSON.parse(readFileSync(file, "utf8")) as { key?: unknown };
       const held = await readStandbyLock(custody);
@@ -447,7 +462,12 @@ export class IncomingHomeMove {
       return answer;
     };
     if (running && !cancelled) return running;
-    const abandoned = (running ?? this.abandonOnce(move, signal)).then(cleanup).finally(() => {
+    const drained = async () => {
+      const admitted = this.fileOrders.get(move);
+      if (admitted?.size) await Promise.allSettled(admitted);
+      return this.abandonOnce(move, signal);
+    };
+    const abandoned = (running ?? drained()).then(cleanup).finally(() => {
       if (this.abandoning.get(move) === abandoned) this.abandoning.delete(move);
     });
     this.abandoning.set(move, abandoned);
@@ -466,14 +486,14 @@ export class IncomingHomeMove {
     const custody = this.options.lock;
     const abandoned = join(dir, ABANDONED_FILE);
     const wasAbandoned = existsSync(abandoned);
-    const lockPending = Boolean(
-      custody &&
-        !(await withStandbyLock(custody, async () => {
-          if (existsSync(join(dir, LOCK_MADE_FILE))) writePrivate(abandoned, "{}\n");
+    const ownsLock = existsSync(join(dir, LOCK_MADE_FILE));
+    if (ownsLock) writePrivate(abandoned, "{}\n");
+    const lockPending = !(await (custody
+      ? withStandbyLock(custody, () => {
           signal?.throwIfAborted();
           return this.dropLockMade(move);
-        })),
-    );
+        })
+      : this.dropLockMade(move)));
     this.closeReceived(move);
     this.closeEarlier(move);
     if (lockPending) {
@@ -536,11 +556,12 @@ export class IncomingHomeMove {
    * the stop is left for its own old home, since only this computer's answer
    * to it decides whether the first mate starts again there.
    */
-  private unfinished(except: string): string[] {
+  private unfinished(except: string, strict = false): string[] {
     let names: string[];
     try {
       names = readdirSync(this.options.arrivingDir);
-    } catch {
+    } catch (error) {
+      if (strict && (error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
       return [];
     }
     return names.filter((name) => {
@@ -584,7 +605,7 @@ export class IncomingHomeMove {
     signal?: AbortSignal,
     requireCleanup = false,
   ): Promise<void> {
-    for (const earlier of this.unfinished(move)) {
+    for (const earlier of this.unfinished(move, requireCleanup)) {
       signal?.throwIfAborted();
       try {
         this.closeReceived(earlier);

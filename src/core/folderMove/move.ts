@@ -13,7 +13,7 @@ import {
 import { basename, dirname, isAbsolute, join, relative } from "node:path";
 import { isWordState } from "@shared/wordProfiles";
 import { folderHolder, processAlive } from "../helper/lock";
-import { trialInProgress } from "../helper/updateTrial";
+import { trialInProgress, workerInstallRevision } from "../helper/updateTrial";
 import { assertSavedDataCompatible } from "../storage/db";
 import {
   acquireMoveLock,
@@ -157,7 +157,8 @@ export type MoveDeps = {
   /** This computer's name, as Chromium writes it into its single-instance lock. */
   hostname: string;
   progress?: (progress: MoveProgress) => void;
-  workerMoved?: (work: string) => void;
+  /** A renamed update has already staged this bundle inside the work folder. */
+  workerHandoverApp?: string;
   pid?: number;
   execPath?: string;
   alive?: (pid: number) => boolean;
@@ -360,11 +361,7 @@ export async function runMove(
   try {
     if (workerBusy() || workerRevisionStillMatches?.() === false)
       return { kind: "refused", refusal: { reason: "busy" } };
-    const finishMove = async (record: MoveRecord) => {
-      const outcome = await finish(record, deps, copyOptions);
-      if (outcome.kind === "moved") deps.workerMoved?.(join(to, "work"));
-      return outcome;
-    };
+    const finishMove = (record: MoveRecord) => finish(record, deps, copyOptions);
     if (resuming) return await finishMove(resuming);
     let staged = toCommit;
     if (!staged) {
@@ -489,6 +486,10 @@ export async function stageMove(move: FolderMove, deps: MoveDeps): Promise<MoveO
       ...rewriteLinks(staged, survey.absoluteLinks, froms, to),
       ...(await rewriteGitLinks(staged, survey.gitLinks, froms, to)),
     ];
+    const work = join(staged, "work");
+    const workerHandover = existsSync(join(work, "installed.json"))
+      ? { revision: workerInstallRevision(work), app: deps.workerHandoverApp }
+      : undefined;
     writeMoveRecord(staged, {
       schemaVersion: 1,
       state: "verified",
@@ -505,6 +506,7 @@ export async function stageMove(move: FolderMove, deps: MoveDeps): Promise<MoveO
       rewritten,
       outside,
       ...(setAside ? { setAside } : {}),
+      ...(workerHandover ? { workerHandover } : {}),
     });
     return null;
   } catch (error) {

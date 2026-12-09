@@ -36,20 +36,20 @@ import {
   writeInstalled,
 } from "./background";
 import { fetchedLauncher, keepApp } from "./join";
+import { handBackgroundOver } from "./moveWork";
 import { canKeepPackageCopy, keepPackageCopy } from "./packageCopy";
 import { homeDialOptions } from "./route";
 import {
   beginTrial,
   claimWorkerInstall,
   deferWorkerInstall,
+  prepareTrialWatch,
   previousOf,
   putBack,
   setAside,
   setAsidePath,
   trialInProgress,
   trialWatchOf,
-  waitForWorkerInstall,
-  watchTrial,
   workerInstallRevision,
 } from "./updateTrial";
 
@@ -318,8 +318,9 @@ function keepFirst(
     remove: replaced ? [] : [kept],
     commands: watch.reload(service),
   };
+  const startWatch = prepareTrialWatch(dataDir, watch, { seconds: options.trialSeconds, restore });
   return deferWorkerInstall(dataDir, async () => {
-    await watchTrial(dataDir, watch, { seconds: options.trialSeconds, restore });
+    await startWatch();
     await reload();
   });
 }
@@ -389,8 +390,9 @@ async function keepOnTrial(
   keepApp(bundle, dataDir, { previous: previousOf(kept) });
   // With no trial written, nothing could go back: the previous copy goes.
   if (!openTrial(dataDir, kept, previousOf(kept), options.log)) return undefined;
-  return deferWorkerInstall(dataDir, () =>
-    watchTrial(dataDir, watch, { seconds: options.trialSeconds }),
+  return deferWorkerInstall(
+    dataDir,
+    prepareTrialWatch(dataDir, watch, { seconds: options.trialSeconds }),
   );
 }
 
@@ -557,7 +559,7 @@ async function keepRenamed(
     const to = join(dirname(from), theirs);
     const revision = workerInstallRevision(dataDir);
     return async () =>
-      moveThenHandOver({ ...options, background }, { from, to, old, kept, spelling, revision });
+      moveThenHandOver({ ...options, background }, { from, to, kept, spelling, revision });
   }
   // On trial where the agent can be asked from outside the run: the record
   // is set aside before the move rewrites it, and the old copy and agent file
@@ -599,21 +601,15 @@ async function keepRenamed(
       rmSync(old, { recursive: true, force: true });
       await moved.retire();
     });
+  const restore = {
+    restore: [...record, ...setAside(previous, [{ path: old }, { path: before.file }])],
+    remove: [kept, ...serviceFiles(now)],
+    commands: [watch.unload(now.label), ...watch.reload(before)],
+  };
+  const startWatch = prepareTrialWatch(dataDir, watch, { seconds: options.trialSeconds, restore });
   return deferWorkerInstall(dataDir, async () => {
-    // The old copy and agent file wait inside the trial's previous, which
-    // ending the trial takes away; its agent is let go last, which ends this run.
-    const restore = {
-      restore: [
-        ...record,
-        ...setAside(previous, [
-          { path: old, move: true },
-          { path: before.file, move: true },
-        ]),
-      ],
-      remove: [kept, ...serviceFiles(now)],
-      commands: [watch.unload(now.label), ...watch.reload(before)],
-    };
-    await watchTrial(dataDir, watch, { seconds: options.trialSeconds, restore });
+    rmSync(old, { recursive: true, force: true });
+    await startWatch();
     await moved.retire();
   });
 }
@@ -629,12 +625,11 @@ async function moveThenHandOver(
   options: UpdateHereOptions & {
     background: { context: BackgroundContext; env: Readonly<Record<string, string>> };
   },
-  at: { from: string; to: string; old: string; kept: string; spelling: Spelling; revision: string },
+  at: { from: string; to: string; kept: string; spelling: Spelling; revision: string },
 ): Promise<void> {
   const { context, env } = options.background;
   const log = options.log ?? (() => {});
   const { runMove } = await import("../folderMove/move");
-  let movedRevision: string | undefined;
   const outcome = await runMove(
     { from: at.from, to: at.to },
     {
@@ -643,9 +638,7 @@ async function moveThenHandOver(
         claudeConfigDir: defaultClaudeConfigDir(),
         hostname: hostname(),
       }),
-      workerMoved: (work) => {
-        movedRevision = workerInstallRevision(work);
-      },
+      workerHandoverApp: basename(at.kept),
     },
     undefined,
     () => workerInstallRevision(options.dataDir) === at.revision,
@@ -667,31 +660,16 @@ async function moveThenHandOver(
     return;
   }
   const work = join(at.to, basename(options.dataDir));
-  if (!movedRevision) return;
-  const release = await waitForWorkerInstall(work, movedRevision);
-  try {
-    const app = join(work, "app", basename(at.kept));
-    const launcher = fetchedLauncher(app);
-    const moved = launcher
-      ? await moveInBackground(
-          { ...context, dataDir: work, spelling: at.spelling },
-          { label: workLabelOf(at.spelling, context.flavor), launcher, env, app },
-        ).catch(() => null)
-      : null;
-    if (!moved || moved.state === "failed") {
-      // The agent before it names the folder that moved: from its next load
-      // it starts the kept copy here, whose run hands it to that app's label.
-      const before = readInstalled(work).service;
-      if (before && launcher)
-        rewriteInBackground({ ...context, dataDir: work }, before, { launcher, env, app });
-      log(`moved the work into ${at.to}, but could not start it in the background there`);
-      return;
-    }
-    rmSync(join(work, "app", basename(at.old)), { recursive: true, force: true });
-    await moved.retire();
-  } finally {
-    release();
-  }
+  const launcher = fetchedLauncher(join(work, "app", basename(at.kept)));
+  if (!launcher) return;
+  await handBackgroundOver(work, {
+    spelling: at.spelling,
+    flavor: context.flavor,
+    background: () => ({ ...context, dataDir: work, spelling: at.spelling }),
+    launcher,
+    env,
+    log,
+  });
 }
 
 /**

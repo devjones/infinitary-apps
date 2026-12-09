@@ -438,7 +438,8 @@ On any version from `WORK_UPDATE_SINCE` on, the run answers its home's update or
    The switch reserves the trial’s claim until systemd has read the unit, so the watcher cannot restore while the installer still writes.
    If the copy never reconnects, the watcher restores the package’s unit and record and restarts it.
    A restarted package can also recover an interrupted first-copy trial, even when the watcher never started.
-   If a new user manager starts the trial unit without its transient watcher, the unit restores the package before attempting the AppImage, including when rollback was already under way.
+   If the trial unit starts without its watcher, it blocks the AppImage and asks a transient service to restore the package.
+   The backup stays until that service observes systemd complete the restart.
    Later updates replace the kept AppImage as usual; the package and its `infinitary` command are not updated or removed.
 2. It answers `{ restarts }`, whether a background is set up here (`installed.json`'s `service`), and says "MacBook Pro updated Infinitary on this computer to its version." and "It starts again now."
    (or, with nothing set up, "Start it again to run its work.").
@@ -538,10 +539,14 @@ Three more routes keep a trial (below); anywhere else the replaced copy goes at 
 
 1. Keeping the new copy, the update moves the one it replaces beside it (`<app>.previous`) and writes a trial (`app/trial.json`) naming both.
 2. Once the run let the folder go, it leaves a watcher behind in the system's own shell, outside the run: in a session of its own on a Mac, and as a transient service of the user's own systemd on Linux, since the service's stop takes every process it started with it; the run waits until `systemd-run` started that service.
-3. The new copy's run ends the trial the first time it reaches the home, on any major; the old run, which kept the copy or is stopping, never does: the previous copy goes, and so does any note of an earlier one that went back.
+   On a Mac the installer saves the exact restore plan before handing off.
+   A later worker start can resume that plan even when the original watcher never started or exited after taking the claim.
+3. The new copy's run ends the trial the first time it reaches the home, on any major; the old run, which kept the copy or is stopping, never does: the previous copy goes.
 4. A trial still open after the update's wait (`UPDATE_RETURN_MS`, the three minutes the home waits for it) means the new copy exited at start, or started and never reached the home.
-   The watcher then puts the previous copy back at its path, keeps the trial as `app/went-back.json`, and has the service manager start the background again (`launchctl kickstart -k`, or `systemctl --user restart`), now from the previous copy.
-5. That run's hello says `failedUpdate`, until it first reaches the home, which then has heard it (`docs/devices.md`, "A copy that does not start").
+   On a Mac the watcher first confirms that launchd let the job go and the worker released the folder.
+   It puts the previous copy back at its path, then writes `app/went-back.json` before asking the manager to start the restored worker.
+   The backup stays until launchd acknowledges bootstrap or systemd acknowledges restart.
+5. The restored worker says `failedUpdate` in its hello; only the welcome for a hello that carried the notice clears it (`docs/devices.md`, "A copy that does not start").
    The hello names no version: a release bundle says only the numeric core of its version, so an alpha's would not match, and the copy that did not start is the one the home sent, at the home's own version.
 
 Each trial has a unique claim file, so a watcher cannot claim a later trial.
@@ -556,7 +561,9 @@ Three other routes keep a trial the same way, each setting aside what it replace
   The installer keeps a backup and records provisional ownership before replacing the executable.
   The record remains until the replacement is committed or the service manager acknowledges starting the restored worker.
   Installation, deferred update writes, and removal share a maintenance claim.
-  Deferred updates wait for the claim without skipping their trial watcher, and a handover uses the exact installation that moved.
+  Deferred updates wait for the claim without skipping their trial watcher.
+  The profile move records the exact installation before retiring its source.
+  A later startup retries that handover until it succeeds or confirms a newer installation under the destination label.
   An outstanding trial or pending recovery blocks competing installation and profile moves.
   A maintenance command records the installed worker before pausing it, and releases that record only after the manager acknowledges resume or a replacement is committed.
   Committed removal disposes of the record without resuming the removed worker.

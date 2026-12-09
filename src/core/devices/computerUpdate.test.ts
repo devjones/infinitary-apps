@@ -1523,8 +1523,12 @@ describe("a computer whose update brought a copy that does not start", () => {
 
     // The watcher put the previous copy back and had launchd start the agent again.
     await expect.poll(() => at.kept(), { timeout: 8_000 }).toBe("the copy it kept");
-    await expect.poll(asked, { timeout: 8_000 }).toEqual([`kickstart -k gui/502/${service.label}`]);
-    expect(readdirSync(appDir).sort()).toEqual(["Firstmate 3000.app", "went-back.json"]);
+    await expect
+      .poll(asked, { timeout: 8_000 })
+      .toEqual([`bootout gui/502/${service.label}`, `bootstrap gui/502 ${service.file}`]);
+    await expect
+      .poll(() => readdirSync(appDir).sort())
+      .toEqual(["Firstmate 3000.app", "went-back.json"]);
 
     // That copy's run tells this Mac, which says once which version did not
     // start there: its own, the one it sent. Once heard, it is not said again.
@@ -1644,7 +1648,7 @@ describe("a computer whose update brought a copy that does not start", () => {
       .toEqual([...readAnew, ...readAnew]);
     expect(readFileSync(service.file, "utf8")).toBe(agentBefore);
     expect(readFileSync(join(at.dataDir, "installed.json"), "utf8")).toBe(record);
-    expect(readdirSync(join(at.dataDir, "app"))).toEqual(["went-back.json"]);
+    await expect.poll(() => readdirSync(join(at.dataDir, "app"))).toEqual(["went-back.json"]);
     expect(readFileSync(join(installedApp, "Contents", "Resources", "marker"), "utf8").trim()).toBe(
       "the Mac's own app",
     );
@@ -1790,9 +1794,8 @@ describe("a computer whose update brought a copy that does not start", () => {
     expect(readFileSync(old.file, "utf8")).toBe(agentBefore);
     expect(readInstalled(at.dataDir)).toEqual({ service: old, app: kept });
     expect(at.kept()).toBe("the copy it kept");
-    expect(readdirSync(join(at.dataDir, "app")).sort()).toEqual([
-      "Firstmate 3000.app",
-      "went-back.json",
-    ]);
+    await expect
+      .poll(() => readdirSync(join(at.dataDir, "app")).sort())
+      .toEqual(["Firstmate 3000.app", "went-back.json"]);
   });
 });

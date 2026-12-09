@@ -952,6 +952,11 @@ export class OutgoingHomeMove {
     const running = this.running;
     if (!running) return { ok: false, text: HOME_MOVE_WORDS.notMoving };
     if (running.frozen) return { ok: false, text: HOME_MOVE_WORDS.tooLate(running.name) };
+    try {
+      this.keepLockCleanup(running.to, running.move, true);
+    } catch (error) {
+      return { ok: false, text: HOME_MOVE_WORDS.notDropped(running.name, reason(error)) };
+    }
     running.cancelled = true;
     return { ok: true, text: HOME_MOVE_WORDS.cancelling };
   }
@@ -1069,26 +1074,16 @@ export class OutgoingHomeMove {
       running.signal?.throwIfAborted();
       writePendingMove(this.host.stagingDir, pending);
     } catch (caught) {
-      const cancelled = caught instanceof Cancelled;
+      const cancelled = running.cancelled || caught instanceof Cancelled;
       list?.close();
       // A move that failed before the stop leaves what arrived for the next
       // one to take, where the destination keeps it; a Cancel drops it, and
       // what earlier unfinished moves left there with it.
       try {
         if (!running.signal?.aborted && (cancelled || running.frozen || !running.resumes))
-          await this.abandonLock(
-            running.to,
-            running.move,
-            running.signal,
-            cancelled && Boolean(running.resumes),
-          );
-        else if (typeof running.secrets === "object" || (cancelled && running.resumes))
-          await this.abandonLock(
-            running.to,
-            running.move,
-            AbortSignal.abort(),
-            cancelled && Boolean(running.resumes),
-          );
+          await this.abandonLock(running.to, running.move, running.signal, cancelled);
+        else if (typeof running.secrets === "object" || cancelled)
+          await this.abandonLock(running.to, running.move, AbortSignal.abort(), cancelled);
         else this.host.moveSecrets?.drop(running.move, running.to);
       } catch {
         // A local disk error must not stop the first mate from resuming here.

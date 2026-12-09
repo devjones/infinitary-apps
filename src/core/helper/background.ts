@@ -1127,12 +1127,14 @@ export function rewriteInBackground(
     app: string | null;
     /** A watcher already armed can restore the record even if the unit never changes. */
     recordFirst?: true;
+    /** A refused handover updates the launch path without consuming the moved installation. */
+    definitionOnly?: true;
   },
 ): void {
   const record = () => writeInstalled(context.dataDir, { service, app: options.app });
   if (options.recordFirst) record();
   adapterOf(context).write(context, service, { launcher: options.launcher, env: options.env });
-  if (!options.recordFirst) record();
+  if (!options.recordFirst && !options.definitionOnly) record();
 }
 
 /**
@@ -1181,7 +1183,12 @@ export async function reloadInBackground(
  * does; the recorded one then runs.
  */
 export async function retireStrays(context: BackgroundContext): Promise<void> {
-  if (workerMaintenanceActive(context.dataDir) || workerRecoveryPending(context.dataDir)) return;
+  if (
+    workerMaintenanceActive(context.dataDir) ||
+    workerRecoveryPending(context.dataDir) ||
+    readMoveRecord(dirname(context.dataDir))?.workerHandover
+  )
+    return;
   const { service, app } = readInstalled(context.dataDir);
   if (app) {
     const kept = dirname(app);
