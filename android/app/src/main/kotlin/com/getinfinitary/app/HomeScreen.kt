@@ -198,8 +198,10 @@ private fun CardRow(session: PhoneSession, stage: List<PhoneCard>, bodies: Mutab
     }
     val pager = rememberPagerState { stage.size }
     val scope = rememberCoroutineScope()
-    LaunchedEffect(shown) {
-        val index = stage.indexOfFirst { it.id == shown }
+    // A card brought back at the tap joins the stage a moment after it is shown, so its arrival turns the pager too.
+    val shownOnStage = shown?.let { s -> stage.any { it.id == s.card } } == true
+    LaunchedEffect(shown, shownOnStage) {
+        val index = stage.indexOfFirst { it.id == shown?.card }
         if (index >= 0) pager.animateScrollToPage(index)
     }
     Column(modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {

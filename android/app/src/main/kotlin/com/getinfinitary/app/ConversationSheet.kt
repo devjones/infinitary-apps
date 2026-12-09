@@ -125,7 +125,7 @@ fun ConversationSheet(session: PhoneSession, focus: ProjectFocus, frosted: Boole
             if (!read || partial) { read = true; partial = true; rounds = emptyList(); more = false }
         } catch (invalid: PhoneError.InvalidReply) {
             if (!read || partial) { read = true; partial = true; rounds = emptyList(); more = false }
-        } catch (_: Exception) {}
+        } catch (error: kotlinx.coroutines.CancellationException) { throw error } catch (_: Exception) {}
     }
 
     fun readEarlier() {
@@ -134,7 +134,7 @@ fun ConversationSheet(session: PhoneSession, focus: ProjectFocus, frosted: Boole
         val project = readFor
         readingEarlier = true
         scope.launch {
-            runCatching { page(oldest, project) }.onSuccess { earlier ->
+            attempt { page(oldest, project) }.onSuccess { earlier ->
                 if (readFor == project) { rounds = PhoneConversation.merged(rounds, earlier.rounds); more = earlier.more }
             }
             readingEarlier = false
@@ -325,7 +325,7 @@ private fun RoundView(round: PhoneConversationRound, before: PhoneConversationRo
             }
             val pictures = round.sent?.pictures.orEmpty()
             if (pictures.isNotEmpty() || round.files.isNotEmpty()) {
-                Text((pictures.map { it.name } + round.files.map { it.name }).joinToString(" · "), style = PhoneFonts.caption,
+                Text((pictures.map { it.name } + round.files.map { it.shownName }).joinToString(" · "), style = PhoneFonts.caption,
                     color = palette.secondary, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.testTag("conversation-sent"))
             }
             round.replaces?.let { replaced ->

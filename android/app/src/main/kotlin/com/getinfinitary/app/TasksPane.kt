@@ -66,10 +66,13 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import com.getinfinitary.kit.PhoneAnswer
 import com.getinfinitary.kit.PhoneBoard
+import com.getinfinitary.kit.PhoneIntent
 import com.getinfinitary.kit.PhoneMessages
 import com.getinfinitary.kit.PhoneReach
 import com.getinfinitary.kit.PhoneRequest
+import com.getinfinitary.kit.PhoneRowMoves
 import com.getinfinitary.kit.PhoneRowOpening
 import com.getinfinitary.kit.PhoneSession
 import com.getinfinitary.kit.PhoneTask
@@ -78,6 +81,8 @@ import com.getinfinitary.kit.PhoneTaskGroup
 import com.getinfinitary.kit.PhoneTaskList
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 
 /** The longest search the computer takes, in characters, as the iPhone and the Mac limit it. */
@@ -116,7 +121,7 @@ fun TasksPane(session: PhoneSession, focus: ProjectFocus, findAsked: Int, openTa
         val asked = query
         if (asked.isEmpty() || reach != PhoneReach.InReach) return@LaunchedEffect
         if (asked.length > SEARCH_MOST) { problem = PhoneMessages.`phoneTasksSearchTooLong`(); return@LaunchedEffect }
-        runCatching { session.read(PhoneRequest.`search`.raw, listOf(JsonPrimitive(asked))) }
+        attempt { session.read(PhoneRequest.`search`.raw, listOf(JsonPrimitive(asked))) }
             .onSuccess { found -> earlier = (found as? JsonArray).orEmpty().mapNotNull { runCatching { PhoneTask.read(it) }.getOrNull() } }
             .onFailure { problem = it.message }
     }
@@ -124,19 +129,103 @@ fun TasksPane(session: PhoneSession, focus: ProjectFocus, findAsked: Int, openTa
     val list = remember(board, cards, query, tag, earlier, focus.focus) {
         PhoneTaskList(board, cards, query, tag, earlier, focus.focus)
     }
+    // Done opened, a search or a tag reads the closed rows the first board read left out.
+    val wantsClosed = board?.closedLeftOut != null &&
+        (searchOpen || tag != null || PhoneTaskList.Section.group(PhoneTaskGroup.landed).id in expanded)
+    LaunchedEffect(wantsClosed) { if (wantsClosed) session.readClosedRows() }
     LaunchedEffect(list.board != null && tag != null && list.tag == null) { if (list.board != null && tag != null && list.tag == null) tag = null }
 
     fun closeSearch() { query = ""; tag = null; searchOpen = false }
 
+    /**
+     * A row follows the Mac's `openTask` order: a task with cards put aside brings them all back, on the phone and every
+     * computer, then shows the decision it waits on, a required step put off, or its newest card, on Home; otherwise
+     * its record.
+     */
     fun open(task: PhoneTask) {
-        when (val opening = PhoneBoard.opening(task, cards, canChange = session.canChange)) {
+        val aside = if (session.canChange) PhoneBoard.minimized(task, cards) else emptyList()
+        for (card in aside) session.launch { attempt { bringBack(card.id) } }
+        when (val opening = PhoneBoard.opening(task, cards, back = aside.map { it.id }.toSet(), canChange = session.canChange)) {
             is PhoneRowOpening.card -> { focus.letThrough(opening.id); session.show(opening.id) }
             PhoneRowOpening.showCard -> scope.launch {
-                runCatching { session.change(PhoneRequest.`run`, listOf(JsonPrimitive(task.id), JsonPrimitive("show-card"))) }
+                attempt { session.change(PhoneRequest.`run`, listOf(JsonPrimitive(task.id), JsonPrimitive("show-card"))) }
                     .onFailure { openTask(task.id) }
             }
             else -> openTask(task.id)
         }
+    }
+
+    var asking by remember { mutableStateOf<RowAsk?>(null) }
+    fun say(why: String) = session.say(why)
+
+    /** A move the phone draws no intent for: the list moves the row once the computer's board does, and a refusal says why. */
+    fun run(args: List<JsonElement>, channel: PhoneRequest = PhoneRequest.`run`) {
+        if (!session.canChange) return
+        scope.launch {
+            attempt { PhoneAnswer.read(session.change(channel, args)) }
+                .onSuccess { if (!it.ok) say(it.text ?: PhoneMessages.`phoneTaskChangeRefused`()) }
+                .onFailure { say(it.message ?: PhoneMessages.`phoneTaskChangeRefused`()) }
+        }
+    }
+
+    /** Start and Continue show the task starting at the tap; the session takes a refused one back and says why. */
+    fun start(task: PhoneTask, move: String) {
+        if (!session.canChange) return
+        session.launch { attempt { change(PhoneIntent.Kind.Start(task.id, move), PhoneRequest.`run`, listOf(JsonPrimitive(task.id), JsonPrimitive(move))) } }
+    }
+
+    /**
+     * The Mac's move (`boardMoveOf`): a refusal says why and writes nothing, an at-once move runs, and a move that asks
+     * asks once; a never-started Drop task asks in its record's words, from the effects the record lists now.
+     */
+    fun perform(task: PhoneTask, lane: PhoneRowMoves.Lane, target: PhoneRowMoves.Target) {
+        when (val move = PhoneRowMoves.move(task, lane, target)) {
+            is PhoneRowMoves.Move.none -> say(move.why)
+            is PhoneRowMoves.Move.refused -> say(move.why)
+            is PhoneRowMoves.Move.now -> run(listOf(JsonPrimitive(task.id), JsonPrimitive(move.op)))
+            is PhoneRowMoves.Move.card -> { focus.letThrough(move.cardId); session.show(move.cardId) }
+            is PhoneRowMoves.Move.ask -> if (move.op != "drop-task") asking = RowAsk(task, move.op, move.sentence, move.confirm, null)
+            else scope.launch {
+                val effects = attempt { PhoneTask.read(session.readDetail(task.id)).dropEffects }.getOrNull()
+                when (val ask = PhoneRowMoves.dropAsk(task.key, effects)) {
+                    is PhoneRowMoves.DropAsk.refused -> say(ask.why)
+                    is PhoneRowMoves.DropAsk.ask -> asking = RowAsk(task, move.op, ask.sentence, move.confirm, ask.review)
+                }
+            }
+        }
+    }
+
+    /** One entry, as the Mac runs it: the row's Start and Continue at once with no ask, every other move to its lane or to Drop task. */
+    fun act(entry: PhoneRowMoves.Entry, task: PhoneTask, lane: PhoneRowMoves.Lane?) {
+        when (entry.id) {
+            PhoneRowMoves.Entry.ID.open -> openTask(task.id)
+            PhoneRowMoves.Entry.ID.card -> open(task)
+            PhoneRowMoves.Entry.ID.pin -> run(listOf(JsonPrimitive(task.id), JsonPrimitive(task.pinnedAt == null)), PhoneRequest.`pin`)
+            PhoneRowMoves.Entry.ID.`continue` -> start(task, "continue-task")
+            PhoneRowMoves.Entry.ID.rowStart -> start(task, "start-task")
+            else -> { val target = entry.target; if (lane != null && target != null) perform(task, lane, target) }
+        }
+    }
+
+    /** The ask's own button: Start through the start drawn at the tap, any other move as the Mac sends it, with Drop task's review. */
+    fun confirm(ask: RowAsk) {
+        asking = null
+        if (ask.op == "start-task") { start(ask.task, ask.op); return }
+        val args = mutableListOf<JsonElement>(JsonPrimitive(ask.task.id), JsonPrimitive(ask.op))
+        ask.review?.let { review -> args += JsonObject(review.mapValues { (_, keys) -> JsonArray(keys.map(::JsonPrimitive)) }) }
+        run(args)
+    }
+
+    asking?.let { ask ->
+        AlertDialog(
+            onDismissRequest = { asking = null },
+            containerColor = LocalPalette.current.panel,
+            text = { Text(ask.sentence, style = PhoneFonts.callout, color = LocalPalette.current.text, modifier = Modifier.testTag("row-ask")) },
+            dismissButton = { PhoneButton(PhoneMessages.`phoneCommonCancel`()) { asking = null } },
+            confirmButton = {
+                PhoneButton(ask.confirm, danger = ask.op == "drop-task" || ask.op == "stop-task", enabled = session.canChange, tag = "row-ask-confirm") { confirm(ask) }
+            },
+        )
     }
 
     Column(modifier.testTag("tasks-pane")) {
@@ -196,12 +285,12 @@ fun TasksPane(session: PhoneSession, focus: ProjectFocus, findAsked: Int, openTa
                             Text(rest.title.uppercase(), style = PhoneFonts.micro, color = palette.muted,
                                 modifier = Modifier.padding(top = PhoneTheme.space2, bottom = 2.dp).semantics { heading() }.testTag("subline-${rest.raw}"))
                         }
-                        TaskRow(session, row, part, list, { open(it) }, openTask, row == part.rows.last() && part.aside.isEmpty())
+                        TaskRow(session, row, part, list, { open(it) }, ::act, { start(it, "start-task") }, row == part.rows.last() && part.aside.isEmpty())
                     }
                     items(part.aside, key = { "aside-${part.id}-${it.id}" }) { card ->
                         Row(
                             Modifier.fillMaxWidth().clickable(role = Role.Button) {
-                                scope.launch { runCatching { session.bringBack(card.id) } }
+                                scope.launch { attempt { session.bringBack(card.id) } }
                                 focus.letThrough(card.id)
                                 session.show(card.id)
                             }.heightIn(min = 44.dp).padding(vertical = PhoneTheme.space3).testTag("aside-${card.id}")
@@ -283,12 +372,15 @@ private fun TaskRow(
     part: PhoneTaskList.Part,
     list: PhoneTaskList,
     open: (PhoneTask) -> Unit,
-    openRecord: (String) -> Unit,
+    act: (PhoneRowMoves.Entry, PhoneTask, PhoneRowMoves.Lane?) -> Unit,
+    start: (PhoneTask) -> Unit,
     last: Boolean,
 ) {
     val palette = LocalPalette.current
-    val scope = rememberCoroutineScope()
     val task = row.task
+    // What the Mac's row shows at rest: a backlog row's Start, a pinned one's too when it would list in the backlog.
+    val controls = PhoneRowMoves.rowControls(task, part.home(task))
+    val lane = if (part.section == PhoneTaskList.Section.earlier) PhoneRowMoves.Lane.earlier else PhoneRowMoves.lane(task)
     val status = PhoneTaskFacts.status(task)
     val word = PhoneTaskList.word(task)
     val trailing = list.trailing(task)
@@ -331,25 +423,36 @@ private fun TaskRow(
                 }
                 wait?.let { Text(it, style = PhoneFonts.mono, color = palette.secondary) }
             }
+            // One press starts the task with no ask, as on the Mac; a start it cannot make says why in the row's moves.
+            controls.start?.takeIf { it.reason == null }?.let { rowStart ->
+                Spacer(Modifier.width(PhoneTheme.space2))
+                PhoneButton(rowStart.label, enabled = session.canChange, tag = "row-start-${task.id}") { start(task) }
+            }
         }
         if (!last) HorizontalDivider(Modifier.align(Alignment.BottomStart).padding(start = (32 + row.depth * 20).dp), color = palette.line)
+        // The long press stands in for resting the pointer on the Mac's row: the board's moves, each naming what it does
+        // or why it cannot, dim.
         DropdownMenu(menu, onDismissRequest = { menu = false }, containerColor = palette.panel) {
-            DropdownMenuItem(
-                text = { Text(PhoneMessages.`phoneRowMoveOpenRecord`(), style = PhoneFonts.body, color = palette.text) },
-                onClick = { menu = false; openRecord(task.id) }, modifier = Modifier.testTag("row-open-record"),
-            )
-            DropdownMenuItem(
-                text = { Text(if (task.pinnedAt == null) PhoneMessages.`taskPinPin`() else PhoneMessages.`taskPinUnpin`(), style = PhoneFonts.body, color = palette.text) },
-                enabled = session.canChange,
-                onClick = {
-                    menu = false
-                    scope.launch {
-                        runCatching { session.change(PhoneRequest.`pin`, listOf(JsonPrimitive(task.id), JsonPrimitive(task.pinnedAt == null))) }
-                            .onFailure { session.say(it.message ?: PhoneMessages.`phoneTaskChangeRefused`()) }
+            for (item in PhoneRowMoves.longPress(task, lane, controls)) {
+                when (item) {
+                    PhoneRowMoves.Item.separator -> HorizontalDivider(color = palette.line)
+                    is PhoneRowMoves.Item.entry -> {
+                        val entry = item.entry
+                        val enabled = !entry.disabled && (session.canChange || entry.id == PhoneRowMoves.Entry.ID.open || entry.id == PhoneRowMoves.Entry.ID.card)
+                        DropdownMenuItem(
+                            text = {
+                                Column {
+                                    Text(entry.label, style = PhoneFonts.body, color = if (entry.danger) palette.danger else palette.text)
+                                    entry.detail?.let { Text(it, style = PhoneFonts.caption, color = palette.muted) }
+                                }
+                            },
+                            enabled = enabled,
+                            onClick = { menu = false; act(entry, task, lane) },
+                            modifier = Modifier.testTag("row-move-${entry.id.raw}"),
+                        )
                     }
-                },
-                modifier = Modifier.testTag("row-pin"),
-            )
+                }
+            }
         }
     }
 }
@@ -403,3 +506,6 @@ fun TaskMark(status: PhoneTaskFacts.Status) {
         }
     }
 }
+
+/** A move that asks once before it runs, in the Mac's words, with the review Drop task asks about. */
+private data class RowAsk(val task: PhoneTask, val op: String, val sentence: String, val confirm: String, val review: Map<String, List<String>>?)

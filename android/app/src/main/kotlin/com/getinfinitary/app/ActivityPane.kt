@@ -56,7 +56,7 @@ import kotlinx.serialization.json.JsonArray
  * key opens the task's record.
  */
 @Composable
-fun ActivityPane(session: PhoneSession, focus: ProjectFocus, openTask: (String) -> Unit, modifier: Modifier) {
+fun ActivityPane(session: PhoneSession, focus: ProjectFocus, frosted: Boolean, openTask: (String) -> Unit, modifier: Modifier) {
     val palette = LocalPalette.current
     val feed by session.feed.collectAsState()
     val mac by session.mac.collectAsState()
@@ -79,6 +79,14 @@ fun ActivityPane(session: PhoneSession, focus: ProjectFocus, openTask: (String) 
     }
 
     fun taskOf(key: String?) = key?.let { k -> board?.tasks?.firstOrNull { it.key == k } }
+    // A key the board read without its closed rows does not list may be work closed this week: those are read, and the
+    // key opens once they arrive.
+    var asked by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(board, asked) { taskOf(asked)?.let { asked = null; openTask(it.id) } }
+    fun openKey(key: String) {
+        val task = taskOf(key)
+        if (task != null) openTask(task.id) else if (board?.closedLeftOut != null) { asked = key; session.readClosedRows() }
+    }
 
     Box(modifier.testTag("activity-pane")) {
         if (lines.isEmpty()) {
@@ -93,11 +101,11 @@ fun ActivityPane(session: PhoneSession, focus: ProjectFocus, openTask: (String) 
                 ) {
                     Box(Modifier.size(6.dp).background(tone(line.kind), CircleShape))
                     line.taskKey?.let { key ->
-                        val task = taskOf(key)
+                        val opens = taskOf(key) != null || board?.closedLeftOut != null
                         Text(
-                            key, style = PhoneFonts.micro.copy(textDecoration = if (task != null) TextDecoration.Underline else null),
+                            key, style = PhoneFonts.micro.copy(textDecoration = if (opens) TextDecoration.Underline else null),
                             color = palette.muted,
-                            modifier = if (task != null) Modifier.clickable(role = Role.Button) { openTask(task.id) }
+                            modifier = if (opens) Modifier.clickable(role = Role.Button) { openKey(key) }
                                 .semantics { stateDescription = PhoneMessages.`phoneActivityOpenTaskHint`() }.testTag("activity-key") else Modifier,
                         )
                     }
@@ -113,7 +121,7 @@ fun ActivityPane(session: PhoneSession, focus: ProjectFocus, openTask: (String) 
     summary?.let { line ->
         val task = taskOf(line.taskKey)
         val project = task?.let { t -> board?.projects?.firstOrNull { it.id == t.projectId }?.name }
-        PhoneSheet(frosted = false, onClose = { summary = null }) {
+        PhoneSheet(frosted = frosted, onClose = { summary = null }) {
             Column(
                 Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(PhoneTheme.space5).testTag("activity-summary"),
                 verticalArrangement = Arrangement.spacedBy(PhoneTheme.space3),

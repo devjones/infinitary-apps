@@ -14,11 +14,41 @@ import kotlin.math.roundToLong
 /**
  * Every date, time, age, duration and number the phone writes for a person (docs/i18n.md, "On the phone"), in the
  * phone's own locale, as the Mac's `src/shared/i18n/format.ts` writes the desktop's. The short unit forms (`5m`, `2h`,
- * `under 1m`) are the catalog's `phoneFormat…` messages, filled with numbers written here. The kit runs on any JVM, so
- * dates come from `java.time` and its localized patterns rather than ICU's skeletons; a pattern without the year is the
- * locale's medium date with its year taken out. Times are milliseconds since the epoch, as the computer sends them.
+ * `under 1m`) are the catalog's `phoneFormat…` messages, filled with numbers written here. Dates come from `java.time`;
+ * a date without its year comes from the locale's own pattern for a skeleton (`skeletons`), as the iPhone's templates
+ * do. Times are milliseconds since the epoch, as the computer sends them.
  */
 object PhoneFormats {
+    /**
+     * The locale's own pattern for an ICU skeleton such as `MMMd`; the app gives Android's (`getBestDateTimePattern`).
+     * A plain JVM before Java 19 has no skeletons, so there the medium pattern with its year taken out stands in: that
+     * leaves a word that belonged to the year in some languages (Russian `г.`, Portuguese `de`), which skeletons never do.
+     */
+    @Volatile var skeletons: ((skeleton: String, locale: Locale) -> String)? = null
+
+    private fun best(skeleton: String, medium: FormatStyle?, short: FormatStyle?): String =
+        skeletons?.invoke(skeleton, locale)?.let(::periodsAsAmPm)?.takeIf(::usable)
+            ?: withoutYear(DateTimeFormatterBuilder.getLocalizedDateTimePattern(medium, short, IsoChronology.INSTANCE, locale))
+
+    /**
+     * ICU answers `j` with a day period (`B`, "in the afternoon") in some locales, which Android's `java.time` does not
+     * write; AM and PM say the same hour.
+     */
+    internal fun periodsAsAmPm(pattern: String): String {
+        val out = StringBuilder()
+        var quoted = false
+        for (c in pattern) {
+            if (c == '\'') quoted = !quoted
+            val period = !quoted && (c == 'B' || c == 'b')
+            // `BBBB` is one field, as `a` is.
+            if (period && out.lastOrNull() == 'a') continue
+            out.append(if (period) 'a' else c)
+        }
+        return out.toString()
+    }
+
+    private fun usable(pattern: String): Boolean = runCatching { DateTimeFormatter.ofPattern(pattern, locale) }.isSuccess
+
     /** The phone's own locale: its language and region from the system settings. */
     val locale: Locale get() = Locale.getDefault()
 
@@ -83,7 +113,7 @@ object PhoneFormats {
 
     /** The month and day: `Oct 5`. */
     fun monthDay(at: Double, zone: ZoneId = ZoneId.systemDefault()): String =
-        pattern(withoutYear(DateTimeFormatterBuilder.getLocalizedDateTimePattern(FormatStyle.MEDIUM, null, IsoChronology.INSTANCE, locale)), at, zone)
+        pattern(best("MMMd", FormatStyle.MEDIUM, null), at, zone)
 
     /** The time of day with its zone, and the date in front when it is not today, as the Mac's clock writes it. */
     fun clock(at: Double, now: Double, zone: ZoneId): String {
@@ -91,8 +121,7 @@ object PhoneFormats {
         return pattern((if (sameDay(at, now, zone)) time else monthDayTime()) + " z", at, zone)
     }
 
-    private fun monthDayTime(): String =
-        withoutYear(DateTimeFormatterBuilder.getLocalizedDateTimePattern(FormatStyle.MEDIUM, FormatStyle.SHORT, IsoChronology.INSTANCE, locale))
+    private fun monthDayTime(): String = best("MMMdjmm", FormatStyle.MEDIUM, FormatStyle.SHORT)
 
     /** A localized pattern with its year and the separator that joins it taken out: `MMM d, y, h:mm a` reads `MMM d, h:mm a`. */
     internal fun withoutYear(pattern: String): String =

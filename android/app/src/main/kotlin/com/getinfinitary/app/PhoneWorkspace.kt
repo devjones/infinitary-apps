@@ -135,7 +135,7 @@ fun PhoneWorkspace(home: PhoneHome, session: PhoneSession, appearance: PhoneAppe
     // The person's own themes, worked out on the computer, are read each time it comes into reach, as the iPhone does.
     LaunchedEffect(reach, worksOwnThemes, mac.pin) {
         if (appearance == null || !worksOwnThemes || reach != PhoneReach.InReach) return@LaunchedEffect
-        runCatching { session.read(PhoneRequest.`ownThemes`.raw) }
+        attempt { session.read(PhoneRequest.`ownThemes`.raw) }
             .onSuccess { appearance.heard(PhoneOwnThemes.answer(it), mac.pin) }
     }
     val stage = focus.cards(onStage(cards))
@@ -183,7 +183,7 @@ fun PhoneWorkspace(home: PhoneHome, session: PhoneSession, appearance: PhoneAppe
                 RecordPane(session, open, focus, onClose = { record = null }, modifier)
             } else when (which) {
                 PhoneTab.Tasks -> TasksPane(session, focus, findAsked, ::openTask, modifier)
-                PhoneTab.Activity -> ActivityPane(session, focus, ::openTask, modifier)
+                PhoneTab.Activity -> ActivityPane(session, focus, frosted, ::openTask, modifier)
                 PhoneTab.Home -> {}
             }
         }

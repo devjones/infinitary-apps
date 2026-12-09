@@ -86,6 +86,7 @@ fun MessageBox(session: PhoneSession, draft: MessageDraft, haze: HazeState, fros
     val busy by session.firstmateBusy.collectAsState()
     val sets by session.homeTakesPictureSets.collectAsState()
     val changesOff by session.changesOff.collectAsState()
+    val canMessage by session.canMessage.collectAsState()
     var text by draft.text
     val photos = draft.photos
     var problem by remember { mutableStateOf<String?>(null) }
@@ -111,7 +112,8 @@ fun MessageBox(session: PhoneSession, draft: MessageDraft, haze: HazeState, fros
     }
 
     val canChange = changesOff == null
-    val canSend = (text.isNotBlank() || (photos.isNotEmpty() && canChange)) && sending == null
+    // A read-only computer that hears messages takes plain words alone; one that does not takes nothing from this box.
+    val canSend = canMessage && (text.isNotBlank() || (photos.isNotEmpty() && canChange)) && sending == null
 
     fun send() {
         if (!canSend) return
@@ -133,7 +135,7 @@ fun MessageBox(session: PhoneSession, draft: MessageDraft, haze: HazeState, fros
                     val kept = PhonePictureBudget.kept(pictures + photos, sets) { it.data.size }
                     photos.clear(); photos.addAll(kept)
                 })
-            } catch (_: Throwable) {
+            } catch (error: kotlinx.coroutines.CancellationException) { throw error } catch (_: Exception) {
                 // The session says why in the change notice; the restore above put the message back.
                 sending = null
             }

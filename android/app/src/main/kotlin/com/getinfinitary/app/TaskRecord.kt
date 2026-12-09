@@ -11,6 +11,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -59,12 +62,17 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.getinfinitary.kit.PhoneAnswer
 import com.getinfinitary.kit.PhoneCrew
 import com.getinfinitary.kit.PhoneCrewLive
 import com.getinfinitary.kit.PhoneIntent
+import com.getinfinitary.kit.PhoneIntentFold
 import com.getinfinitary.kit.PhoneIntentLedger
+import kotlinx.coroutines.CancellationException
+import androidx.compose.ui.focus.onFocusChanged
 import com.getinfinitary.kit.PhoneLimits
 import com.getinfinitary.kit.PhoneMessages
 import com.getinfinitary.kit.PhonePictureBudget
@@ -103,8 +111,11 @@ fun TaskRecord(session: PhoneSession, id: String, focus: ProjectFocus, onClose: 
     val listed = board?.tasks?.firstOrNull { it.id == opened }
     var detail by remember(opened) { mutableStateOf<PhoneTask?>(null) }
     var crew by remember(opened) { mutableStateOf<PhoneCrew?>(null) }
-    // The Steer intent's evidence counts the captain's lines in the raw transcript, so the read is kept beside its parse.
-    var crewRead by remember(opened) { mutableStateOf<JsonElement?>(null) }
+    var steerFocused by remember { mutableStateOf(false) }
+    // A related key the board read without its closed rows does not list opens once those rows arrive.
+    var askedKey by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(board, askedKey) { board?.tasks?.firstOrNull { it.key == askedKey }?.let { askedKey = null; opened = it.id } }
+    val intents by session.intents.collectAsState()
     var live by remember(opened) { mutableStateOf<PhoneCrewLive?>(null) }
     var readProblem by remember { mutableStateOf<String?>(null) }
     var problem by remember { mutableStateOf<String?>(null) }
@@ -112,21 +123,21 @@ fun TaskRecord(session: PhoneSession, id: String, focus: ProjectFocus, onClose: 
     var dropping by remember { mutableStateOf(false) }
     var tab by rememberSaveable(opened) { mutableStateOf("info") }
     var now by remember { mutableDoubleStateOf(System.currentTimeMillis().toDouble()) }
-    val task = detail ?: listed
+    // The board's row already carries the person's changes; the record's own read takes them the same way.
+    val task = detail?.let { PhoneIntentFold.task(it, intents) } ?: listed
 
     suspend fun refresh(crewmate: Boolean) {
-        runCatching { PhoneTask.read(session.readDetail(opened)) }
-            .onSuccess { next ->
-                detail = next; readProblem = null
-                if (crewmate && next.startedAt != null) {
-                    runCatching {
-                        val read = session.readCrew(opened)
-                        crew = PhoneCrew.read(read); crewRead = read
-                        live = PhoneCrewLive.read(session.read(PhoneRequest.`live`.raw, listOf(JsonPrimitive(opened))))
-                    }
-                }
+        try {
+            val next = PhoneTask.read(session.readDetail(opened))
+            detail = next; readProblem = null
+            if (crewmate && next.startedAt != null) {
+                try {
+                    // An unmoved transcript comes back as null, so the record keeps drawing the one it holds.
+                    session.readCrew(opened, crew)?.let { crew = it }
+                    live = PhoneCrewLive.read(session.read(PhoneRequest.`live`.raw, listOf(JsonPrimitive(opened))))
+                } catch (error: CancellationException) { throw error } catch (_: Exception) {}
             }
-            .onFailure { readProblem = it.message }
+        } catch (error: CancellationException) { throw error } catch (error: Exception) { readProblem = error.message }
     }
 
     val tabs = task?.let { PhoneRecord.tabs(it, files = 0) }.orEmpty()
@@ -148,7 +159,7 @@ fun TaskRecord(session: PhoneSession, id: String, focus: ProjectFocus, onClose: 
             try {
                 session.change(kind, channel, args, restore)
                 refresh(kind is PhoneIntent.Kind.Steer)
-            } catch (_: Throwable) {
+            } catch (error: CancellationException) { throw error } catch (_: Exception) {
                 // The session says why in the change notice and takes the change back.
             } finally { busy = null }
         }
@@ -162,15 +173,29 @@ fun TaskRecord(session: PhoneSession, id: String, focus: ProjectFocus, onClose: 
             try {
                 val answer = PhoneAnswer.read(session.change(PhoneRequest.`run`, args))
                 if (answer.ok) { dropping = false; then() } else problem = answer.text ?: PhoneMessages.`phoneTaskChangeRefused`()
-            } catch (error: Throwable) { problem = error.message }
+            } catch (error: CancellationException) { throw error } catch (error: Exception) { problem = error.message }
             finally { busy = null }
             refresh(false)
         }
     }
 
+    val crewState = task?.let { PhoneRecord.crewState(it, live) }
+    val stopping = task?.activity == "stopping" || busy == "crew-stop"
+    fun stop() {
+        val shownTask = task ?: return
+        change(PhoneIntent.Kind.Interrupt(shownTask.id), listOf(JsonPrimitive(shownTask.id)), "crew-stop", PhoneRequest.`interrupt`)
+    }
     Column(
         Modifier.fillMaxSize().background(palette.background).testTag("task-record").onPreviewKeyEvent { event ->
-            if (event.type == KeyEventType.KeyDown && event.key == Key.Escape) { onClose(); true } else false
+            if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
+            when {
+                event.key == Key.Escape -> { onClose(); true }
+                // Ctrl+C stops a working crewmate anywhere in the Crewmate tab, as the iPhone's shortcut does; in the
+                // steer box it still copies.
+                event.key == Key.C && event.isCtrlPressed && tab == "crewmate" && !steerFocused &&
+                    crewState == PhoneRecord.CrewState.working && !stopping && session.canChange -> { stop(); true }
+                else -> false
+            }
         },
     ) {
         Row(Modifier.fillMaxWidth().padding(horizontal = PhoneTheme.space2), verticalAlignment = Alignment.CenterVertically) {
@@ -197,7 +222,10 @@ fun TaskRecord(session: PhoneSession, id: String, focus: ProjectFocus, onClose: 
                 "crewmate" -> CrewContent(crew, live)
                 "cards" -> CardsContent(session, task)
                 "activity" -> ActivityContent(task, now)
-                else -> InfoContent(session, task, now) { key -> board?.tasks?.firstOrNull { it.key == key }?.let { opened = it.id } }
+                else -> InfoContent(session, task, now) { key ->
+                    val linked = board?.tasks?.firstOrNull { it.key == key }
+                    if (linked != null) opened = linked.id else if (board?.closedLeftOut != null) { askedKey = key; session.readClosedRows() }
+                }
             }
             Spacer(Modifier.size(PhoneTheme.space4))
         }
@@ -215,12 +243,10 @@ fun TaskRecord(session: PhoneSession, id: String, focus: ProjectFocus, onClose: 
                 notice?.let { Text(it.words, style = PhoneFonts.callout, color = palette.warning, modifier = Modifier.testTag("task-change-notice")) }
                 if (crewmate) {
                     val state = PhoneRecord.crewState(task, live)
-                    CrewStatus(task, state, live, now, stopping = task.activity == "stopping" || busy == "crew-stop", canChange = session.canChange) {
-                        change(PhoneIntent.Kind.Interrupt(task.id), listOf(JsonPrimitive(task.id)), "crew-stop", PhoneRequest.`interrupt`)
-                    }
+                    CrewStatus(state, live, now, stopping = stopping, canChange = session.canChange, stop = ::stop)
                     if (state == PhoneRecord.CrewState.closed) {
                         Text(PhoneRecordWords.crewClosed, style = PhoneFonts.callout, color = palette.muted, modifier = Modifier.testTag("crew-closed"))
-                    } else SteerBox(session, task, crewRead, state == PhoneRecord.CrewState.working, busy != null) { kind, args, restore ->
+                    } else SteerBox(session, task, crew, state == PhoneRecord.CrewState.working, busy != null, { steerFocused = it }) { kind, args, restore ->
                         change(kind, args, "steer-task", PhoneRequest.`steer`, restore)
                     }
                 } else if (bar != null && showsBar) {
@@ -249,7 +275,7 @@ fun TaskRecord(session: PhoneSession, id: String, focus: ProjectFocus, onClose: 
                             when (next) {
                                 PhoneRecord.Next.starting -> {}
                                 PhoneRecord.Next.showCard -> run("show-card", listOf(JsonPrimitive(task.id), JsonPrimitive("show-card"))) {
-                                    val card = runCatching { PhoneTask.read(session.readDetail(task.id)).waitingCardId }.getOrNull() ?: task.waitingCardId
+                                    val card = attempt { PhoneTask.read(session.readDetail(task.id)).waitingCardId }.getOrNull() ?: task.waitingCardId
                                     if (card != null) { session.show(card); onClose() } else problem = PhoneMessages.`phoneRecordShowCardRefused`()
                                 }
                                 PhoneRecord.Next.answerDone -> change(
@@ -357,12 +383,20 @@ private fun InfoContent(session: PhoneSession, task: PhoneTask, now: Double, ope
                 Text(PhoneMessages.`phoneRecordPartsClosed`(`closed` = children.closed.toString(), `total` = children.total.toString()), style = PhoneFonts.callout, color = palette.text)
             }
         }
-        task.goal?.let { goal ->
+        val fold = PhoneRecord.wordsFoldName(task)
+        if (task.goal != null || fold != null) {
             Fact(PhoneMessages.`phoneRecordGoal`(), "task-record-goal") {
-                SelectionContainer { Text(goal, style = PhoneFonts.callout, color = palette.text) }
+                task.goal?.let { goal -> SelectionContainer { Text(goal, style = PhoneFonts.callout, color = palette.text) } }
+                if (fold != null) Fold(fold, preview = "", tag = "task-record-words") { WordsFold(task, now) }
             }
         }
         PhoneRecord.projectFact(task, board)?.let { Fact(PhoneMessages.`phoneRecordProject`(), "task-record-project") { Text(it, style = PhoneFonts.callout, color = palette.text) } }
+        PhoneRecord.tagsFact(task, board)?.let { tags ->
+            Fact(PhoneMessages.`recordFactTags`(), "task-record-tags-row") {
+                Text(tags, style = PhoneFonts.callout, color = if (task.tags.isNullOrEmpty()) palette.muted else palette.text,
+                    modifier = Modifier.testTag("task-record-tags"))
+            }
+        }
         facts.now?.let { current ->
             Fact(PhoneMessages.`phoneRecordNow`(), "task-record-now") {
                 Text(current.text, style = PhoneFonts.callout, color = palette.text)
@@ -382,6 +416,71 @@ private fun InfoContent(session: PhoneSession, task: PhoneTask, now: Double, ope
         facts.model?.let { model -> Fact(PhoneMessages.`phoneRecordModel`(), "task-record-model") { Text(model, style = PhoneFonts.callout, color = palette.text) } }
         PhoneRecord.deliveryWords(task).takeIf { it.isNotEmpty() }?.let { delivery ->
             Fact(PhoneMessages.`phoneRecordDelivery`(), "task-record-delivery") { Text(delivery, style = PhoneFonts.callout, color = palette.text) }
+        }
+        PhoneRecord.more(task)?.let { more ->
+            Fold(PhoneMessages.`phoneRecordMore`(), preview = more.preview, tag = "task-record-more") {
+                for (fact in more.facts) {
+                    Fact(fact.term, "task-record-more-${fact.id}") {
+                        Text(listOfNotNull(fact.value, fact.source).joinToString("  "), style = PhoneFonts.callout, color = palette.text)
+                    }
+                }
+                if (more.helper.isNotEmpty()) Text(more.helper, style = PhoneFonts.caption, color = palette.muted)
+            }
+        }
+    }
+}
+
+/** A closed row the person opens with a press: its name, what it holds named beside it while closed, then its body. */
+@Composable
+private fun Fold(name: String, preview: String, tag: String, body: @Composable () -> Unit) {
+    val palette = LocalPalette.current
+    var open by rememberSaveable(tag) { mutableStateOf(false) }
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(PhoneTheme.space2)) {
+        Row(
+            Modifier.fillMaxWidth().heightIn(min = 44.dp).clickable(role = Role.Button) { open = !open }
+                .semantics { stateDescription = if (open) "expanded" else "collapsed" }.testTag(tag),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(PhoneTheme.space2),
+        ) {
+            Text(if (open) "▾" else "▸", style = PhoneFonts.caption, color = palette.muted)
+            Text(name, style = PhoneFonts.caption, color = palette.secondary)
+            if (!open && preview.isNotEmpty()) Text(preview, style = PhoneFonts.caption, color = palette.muted, maxLines = 1,
+                overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+        }
+        if (open) Column(Modifier.testTag("$tag-body"), verticalArrangement = Arrangement.spacedBy(PhoneTheme.space3)) { body() }
+    }
+}
+
+/** What the goal's fold holds: why it was filed, why there was no plan, and the person's words with their later messages. */
+@Composable
+private fun WordsFold(task: PhoneTask, now: Double) {
+    val palette = LocalPalette.current
+    val words = task.intent?.userWords ?: ""
+    val asks = PhoneRecord.asks(task)
+    val closed = task.status == "done" || task.status == "dropped"
+    task.filing?.takeIf { task.status != "open" }?.let { filing ->
+        Fact(PhoneMessages.`phoneRecordWhyFiled`(), "task-record-why-filed") {
+            Text(filing.why.ifEmpty { PhoneMessages.`phoneRecordNoReason`() }, style = PhoneFonts.callout, color = palette.secondary)
+            if (!closed) Text(filing.verdict?.let { PhoneMessages.`phoneRecordFirstMateVerdict`(`verdict` = it) } ?: PhoneMessages.`phoneRecordFirstMatePending`(),
+                style = PhoneFonts.callout, color = palette.muted)
+        }
+    }
+    task.skippedPlanBecause?.takeIf { it.isNotEmpty() }?.let { skipped ->
+        Fact(PhoneMessages.`phoneRecordWhyNoPlan`(), "task-record-why-no-plan") { Text(skipped, style = PhoneFonts.callout, color = palette.secondary) }
+    }
+    if (words.isNotEmpty() || asks.isNotEmpty()) {
+        Fact(PhoneMessages.`phoneRecordYouSaid`(), "task-record-you-said") {
+            if (words.isNotEmpty()) Row(Modifier.height(IntrinsicSize.Min)) {
+                Box(Modifier.width(2.dp).fillMaxHeight().background(palette.line))
+                Spacer(Modifier.width(PhoneTheme.space3))
+                SelectionContainer { Text(words, style = PhoneFonts.callout, color = palette.text) }
+            }
+            for (ask in asks) {
+                Row(horizontalArrangement = Arrangement.spacedBy(PhoneTheme.space2)) {
+                    Text(com.getinfinitary.kit.PhoneFormats.relativeAge(ask.at, maxOf(now, ask.at)), style = PhoneFonts.micro, color = palette.muted)
+                    SelectionContainer { Text(ask.text, style = PhoneFonts.callout, color = palette.text) }
+                }
+            }
         }
     }
 }
@@ -417,7 +516,7 @@ private fun CardsContent(session: PhoneSession, task: PhoneTask) {
             Row(
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(PhoneTheme.controlRadius)).background(palette.raised)
                     .clickable(enabled = live != null, role = Role.Button) {
-                        if (live?.minimized == true) scope.launch { runCatching { session.bringBack(row.id) } }
+                        if (live?.minimized == true) scope.launch { attempt { session.bringBack(row.id) } }
                         session.show(row.id)
                     }.padding(PhoneTheme.space3).testTag("record-card-${row.id}"),
                 verticalAlignment = Alignment.CenterVertically,
@@ -477,13 +576,11 @@ private fun CrewContent(crew: PhoneCrew?, live: PhoneCrewLive?) {
 
 /** Working with how long its turn has run and Stop; Paused, Waiting on you or Idle; nothing once the task closed. */
 @Composable
-private fun CrewStatus(task: PhoneTask, state: PhoneRecord.CrewState, live: PhoneCrewLive?, now: Double, stopping: Boolean, canChange: Boolean, stop: () -> Unit) {
+private fun CrewStatus(state: PhoneRecord.CrewState, live: PhoneCrewLive?, now: Double, stopping: Boolean, canChange: Boolean, stop: () -> Unit) {
     val palette = LocalPalette.current
     val words = PhoneRecord.crewWords(state) ?: return
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 44.dp).onPreviewKeyEvent { event ->
-            if (event.type == KeyEventType.KeyDown && event.key == Key.C && event.isCtrlPressed && state == PhoneRecord.CrewState.working && !stopping) { stop(); true } else false
-        },
+        Modifier.fillMaxWidth().heightIn(min = 44.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(PhoneTheme.space2),
     ) {
         val dot = when (state) {
@@ -506,9 +603,10 @@ private fun CrewStatus(task: PhoneTask, state: PhoneRecord.CrewState, live: Phon
 private fun SteerBox(
     session: PhoneSession,
     task: PhoneTask,
-    crew: JsonElement?,
+    crew: PhoneCrew?,
     working: Boolean,
     busy: Boolean,
+    focused: (Boolean) -> Unit,
     send: (PhoneIntent.Kind, List<JsonElement>, () -> Unit) -> Unit,
 ) {
     val palette = LocalPalette.current
@@ -566,6 +664,7 @@ private fun SteerBox(
                     draft, { draft = it; problem = null }, maxLines = 4,
                     textStyle = PhoneFonts.callout.copy(color = palette.text), cursorBrush = SolidColor(palette.accent),
                     modifier = Modifier.fillMaxWidth().testTag("steer-box").semantics { contentDescription = PhoneRecordWords.crewField }
+                        .onFocusChanged { focused(it.isFocused) }
                         .onPreviewKeyEvent { event ->
                             if (event.type == KeyEventType.KeyDown && event.key == Key.Enter && (event.isCtrlPressed || event.isMetaPressed)) { steer(); true } else false
                         },

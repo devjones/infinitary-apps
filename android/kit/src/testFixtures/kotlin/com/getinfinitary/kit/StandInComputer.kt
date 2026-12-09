@@ -48,7 +48,8 @@ class StandInComputer(private val served: Map<String, JsonElement> = emptyMap())
             val value: JsonElement = served[read["channel"].text] ?: when (read["channel"].text) {
                 PhoneContract.cards -> cards
                 PhoneContract.feed -> JsonArray(emptyList())
-                PhoneRequest.`board`.raw -> PhoneJson.obj("tasks" to JsonArray(emptyList()))
+                // An empty board in the shape the computer answers: a board without its seq or projects fails the frame.
+                PhoneRequest.`board`.raw -> PhoneJson.obj("seq" to JsonPrimitive(0), "tasks" to JsonArray(emptyList()), "projects" to JsonArray(emptyList()))
                 PhoneRequest.`firstRun`.raw -> PhoneJson.obj("done" to JsonPrimitive(true))
                 else -> JsonNull
             }
