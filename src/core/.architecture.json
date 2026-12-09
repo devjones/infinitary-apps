@@ -2693,7 +2693,15 @@
       "name": "a batch of your own",
       "in": "batches",
       "about": "One project's approved changes, combined into one pull request",
-      "states": ["in line", "checking", "waiting for its merge", "held", "merged", "withdrawn"],
+      "states": [
+        "in line",
+        "checking",
+        "waiting for its merge",
+        "verifying delivered version",
+        "held",
+        "merged",
+        "withdrawn"
+      ],
       "moves": [
         {
           "from": "in line",
@@ -2704,7 +2712,7 @@
         {
           "from": "checking",
           "to": "merged",
-          "why": "the pull request's checks pass, and where its branch has a merge queue the host merges it from there",
+          "why": "the checks pass and the host confirms delivery of the approved batch version, directly or through its merge queue",
           "by": "batches"
         },
         {
@@ -2720,9 +2728,39 @@
           "by": "batches"
         },
         {
+          "from": "checking",
+          "to": "verifying delivered version",
+          "why": "a successful write retains its source, endpoint and sent members read-only until confirmation and receipt preparation succeed",
+          "by": "batches"
+        },
+        {
+          "from": "held",
+          "to": "verifying delivered version",
+          "why": "a matching delivery is saved before receipt reads, retiring the former hold and rejecting stale repair actions",
+          "by": "batches"
+        },
+        {
+          "from": "waiting for its merge",
+          "to": "verifying delivered version",
+          "why": "a matching delivery is saved before receipt reads, retiring the running timer and rejecting stale replacement actions",
+          "by": "batches"
+        },
+        {
+          "from": "verifying delivered version",
+          "to": "merged",
+          "why": "the requested pull request confirms the approved source with a consistent endpoint saved before receipt and credit reads, preserving foreign endpoint exclusions and sent members",
+          "by": "batches"
+        },
+        {
+          "from": "verifying delivered version",
+          "to": "verifying delivered version",
+          "why": "readback is missing, unmerged or conflicts with the saved source and endpoint, so no merge or recovery write is sent",
+          "by": "batches"
+        },
+        {
           "from": "waiting for its merge",
           "to": "merged",
-          "why": "the host finishes the merge, or its merge queue takes it and merges it from there",
+          "why": "the host confirms the approved source version merged, directly or through its merge queue",
           "by": "batches"
         },
         {

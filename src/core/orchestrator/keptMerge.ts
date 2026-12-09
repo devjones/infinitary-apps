@@ -328,9 +328,10 @@ export class KeptMerge {
    * An attempt token outlived its answer - the app quit or the answer
    * never came (FI3-304 section 5). The pinned pull request decides: merged
    * means the approval is spent and the task closes once; closed ends it;
-   * open clears the token and runs every gate again, except on a host whose
-   * merge names no version, where open proves nothing and it waits like an
-   * unreadable one, never sending again, until it reads merged or closed;
+   * open clears the token and runs every gate again, except when the attempt
+   * is marked unbound or the host's merge names no version. Then open proves
+   * nothing and it waits like an unreadable one, never sending again, until
+   * it reads merged or closed;
    * a host refusing the read of the merge it took (`attempt.task`) keeps
    * that wait.
    */
@@ -356,12 +357,17 @@ export class KeptMerge {
       return;
     }
     const now = this.host.now();
-    // An open read cannot show that a merge sent to a host naming no version
-    // did not go in (a 202 still merging, or an answer that never came): it
-    // stays read-only, and only a read showing it merged or closed moves it.
-    // The attempt is carried into any later approval of the same pull
-    // request, so no click sends again while the outcome is unknown.
-    if (!pull || (pull.state === "open" && !pull.merged && pull.mergeNamesNoVersion)) {
+    // An open read cannot resolve a sent write with unbound identity or a
+    // merge on a host naming no version. Only a merged or closed reading
+    // settles that attempt; restart does not establish that it failed.
+    // The original token carries late identity evidence past revocation.
+    // A renewed approval inherits the token, never the revoked permission.
+    if (
+      !pull ||
+      (pull.state === "open" &&
+        !pull.merged &&
+        (pull.mergeNamesNoVersion || current.attempt?.unbound))
+    ) {
       const retries = (current.retries ?? 0) + 1;
       // The host refused the read of the merge it took: the merge may have
       // failed, or the task may not be this pull request's, and nothing says

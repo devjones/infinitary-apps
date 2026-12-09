@@ -440,6 +440,8 @@ export function setup(
     moreBranchNames?: readonly string[];
     /** The project lives on a host that runs no checks, as a plain Git host. */
     hostWithoutChecks?: boolean;
+    /** An interruption here tests delivery persistence after receipt lookup but before completion. */
+    beforeCreditRead?: () => void;
   } = {},
 ) {
   const db = openInMemoryDatabase();
@@ -521,6 +523,7 @@ export function setup(
     triedRegenerates: [] as (boolean | undefined)[],
     excludedHeads: [] as (readonly string[] | undefined)[],
     landedReads: 0,
+    landedMembers: [] as (readonly BatchMember[])[],
     /** The commit the host said each merge wrote, as the credit check was given it (`missingCredit`). */
     creditMerged: [] as (string | undefined)[],
     /** Each time the open batch's checks reading changed (`BatchesOptions.checksRead`). */
@@ -741,6 +744,7 @@ export function setup(
       },
       landed: async (input) => {
         heard.landedReads += 1;
+        heard.landedMembers.push(structuredClone(input.members));
         return new Map(
           input.members.map((member) => [
             member.taskId,
@@ -749,6 +753,7 @@ export function setup(
         );
       },
       creditLost: async (input) => {
+        opts.beforeCreditRead?.();
         heard.creditMerged.push(input.merged);
         return new Map(
           input.members.flatMap((member) => {
@@ -764,6 +769,7 @@ export function setup(
   let batches = start();
   return {
     host,
+    forge,
     repos,
     heard,
     approvals,

@@ -1139,7 +1139,8 @@ export async function missingCredit(input: {
   if (credited.length === 0 || shas.length === 0) return missing;
   try {
     const all = await Promise.all(shas.map((sha) => readable(input.repoDir, sha)));
-    if (!all.every(Boolean))
+    // Readable alone does not establish that the fallback endpoint reached the target branch.
+    if (squash || !all.every(Boolean))
       await git(
         input.repoDir,
         [
@@ -1151,6 +1152,7 @@ export async function missingCredit(input: {
         ],
         network(input.timeoutMs),
       );
+    if (squash) await git(input.repoDir, ["merge-base", "--is-ancestor", squash, BASE_REF]);
     // A merge commit has a second parent, and a rebase's last commit keeps its change's title,
     // even when the merged commits could not be read to match it.
     const read =
@@ -1427,9 +1429,11 @@ export async function landedCommits(input: {
       network(input.timeoutMs),
     );
     const tip = await git(input.repoDir, ["rev-parse", "--verify", `${BASE_REF}^{commit}`]);
+    const end = input.merged ?? tip;
+    if (input.merged) await git(input.repoDir, ["merge-base", "--is-ancestor", end, tip]);
     const kept = await Promise.all(
       input.members.map((member) =>
-        git(input.repoDir, ["merge-base", "--is-ancestor", member.commit, tip]).then(
+        git(input.repoDir, ["merge-base", "--is-ancestor", member.commit, end]).then(
           () => true,
           () => false,
         ),
@@ -1439,7 +1443,8 @@ export async function landedCommits(input: {
       for (const member of input.members) landed.set(member.taskId, member.commit);
       return landed;
     }
-    const end = input.merged ?? tip;
+    // A later same-title commit is not a receipt for this delivery.
+    if (!input.merged) return landed;
     // Its subject, from the commit the app wrote; one that cannot be read is passed over unread.
     const generated = input.generated
       ? await git(input.repoDir, ["log", "-1", "--format=%s", input.generated]).catch(
