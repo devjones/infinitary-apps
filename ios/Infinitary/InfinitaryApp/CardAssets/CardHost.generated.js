@@ -200193,6 +200193,17 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     question: string().min(1).max(64),
     values: array(string().min(1).max(200)).min(1).max(20)
   });
+  const requiredActionCompletionSchema = discriminatedUnion(
+    "kind",
+    [
+      object({ kind: literal("manual"), label: string().min(1).max(64) }),
+      object({
+        kind: literal("device-version"),
+        deviceId: string().min(1).max(64),
+        minVersion: string().regex(/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/)
+      })
+    ]
+  );
   const requiredActionSchema = object({
     id: string().min(1).max(64).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
     sharedId: string().min(1).max(64).optional(),
@@ -200203,14 +200214,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     instructions: array(string().min(1).max(2e3)).min(1).max(20),
     criterion: string().min(1).max(1e3),
     prerequisites: array(string().min(1).max(64)).max(50),
-    completion: discriminatedUnion("kind", [
-      object({ kind: literal("manual"), label: string().min(1).max(64) }),
-      object({
-        kind: literal("device-version"),
-        deviceId: string().min(1).max(64),
-        minVersion: string().regex(/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/)
-      })
-    ]),
+    completion: requiredActionCompletionSchema,
     when: requiredActionWhenSchema.optional()
   });
   const requiredActionsSchema = array(requiredActionSchema).max(20);
