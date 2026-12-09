@@ -57,9 +57,10 @@ import { buildDiagnosticBody, type DiagnosticsConfig, type TelemetryClient } fro
  * - The administrator's policy. While `disableDiagnostics` holds
  *   (docs/managed-policy.md), Diagnostics is off whatever the switch says:
  *   the install IDs and everything waiting are dropped, nothing is kept or
- *   sent, and turning the switch is refused. The switch keeps the person's
- *   own choice, so once the policy lets go it is followed again, under a
- *   new install ID.
+ *   sent, and turning the switch on is refused. Turning it off is taken and
+ *   holds after the policy lets go. The switch keeps the person's own
+ *   choice, so once the policy lets go it is followed again, under a new
+ *   install ID.
  *
  * Every write pushes the whole view as `inf:sharing`, the same way the
  * captain's preferences travel.

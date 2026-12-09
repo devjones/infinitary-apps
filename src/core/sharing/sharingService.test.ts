@@ -604,7 +604,8 @@ describe("SharingService - a phone's events", () => {
  * The approved policy-locked-switches plan (docs/sharing.md, "The
  * administrator's policy"): `disableDiagnostics` turns Diagnostics off, its
  * install ID, waiting events and the phones' events dropped; turning the
- * switch is refused naming the organization; once the policy lets go, the
+ * switch on is refused naming the organization, while turning it off is
+ * taken and holds after the policy lets go; once the policy lets go, the
  * person's own switch is followed again under a new install ID.
  */
 describe("SharingService - an administrator's policy", () => {
@@ -682,8 +683,8 @@ describe("SharingService - an administrator's policy", () => {
     expect(service.setSwitch("contribution", false).contribution.enabled).toBe(false);
   });
 
-  // The review of this change: off asked for during the lock is the person's
-  // own choice, so it is taken and still holds once the policy lets go.
+  // Off asked for during the lock is the person's own choice, so it is taken
+  // and still holds once the policy lets go.
   it("takes turning the switch off, and the off holds after the policy lets go", async () => {
     const { service, raw, settings, lock } = locked();
     service.start();
