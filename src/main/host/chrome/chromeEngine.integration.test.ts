@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import { createServer as createSecureServer } from "node:https";
 import { connect } from "node:net";
@@ -1074,5 +1074,35 @@ describe.skipIf(!chrome)("one browser's own Chrome under the managed key", () =>
     await stopped;
     expect(existsSync(profileDir)).toBe(false);
     expect(existsSync(downloadsDir)).toBe(false);
+  });
+
+  // INF-10824's review, F3: the kept profile's Chrome outlives a missed
+  // extension wait, so the next open waits again instead of refusing at once.
+  it("waits again in the kept profile once an extension that missed its wait installs", async () => {
+    const missing = "abcdefghijklmnopabcdefghijklmnop";
+    const dir = scratchDir("chrome-kept-wait-");
+    const profileDir = join(dir, "profile");
+    const made = createChromeEngine({
+      kept: true,
+      policy: async () => ({ debugging: true, extensions: [missing] }),
+      extensionsMs: 1_000,
+      executable: () => chrome,
+      platform: process.platform,
+      profileDir,
+      downloadsDir: join(dir, "downloads"),
+      env: () => process.env,
+      clipboard: NO_CLIPBOARD,
+      log: () => undefined,
+    });
+    engines.push(made);
+    const { open } = await opening();
+    await expect(made.open({ ...open, kept: true, installedOnly: true })).rejects.toMatchObject({
+      reason: "extension-missing",
+    });
+    // Where an installed extension with no target of its own is found.
+    mkdirSync(join(profileDir, "Default", "Extensions", missing), { recursive: true });
+    const page = await made.open({ ...open, kept: true, installedOnly: true });
+    expect(page.engine?.kind).toBe("chrome");
+    page.close();
   });
 });
