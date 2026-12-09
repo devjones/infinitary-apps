@@ -12,6 +12,18 @@ import { readInstalledBrowserPolicy } from "./chromePolicy";
 
 const EXTENSION = "cjpalhdlnbpafiamejdnhcphjbkeiagm";
 const OTHER = "nngceckbapebfimnlniiiahkandclblb";
+const REG = "C:\\Windows\\System32\\reg.exe";
+
+/** `reg query <hive>\SOFTWARE\Policies` as Windows prints it, listing the vendor keys under it. */
+function policiesListing(hive: string, vendors: readonly string[]) {
+  const policies = `${hive}\\SOFTWARE\\Policies`;
+  return {
+    [`${REG} query ${policies} /reg:64`]: {
+      code: 0,
+      stdout: `\r\n${policies}\r\n${vendors.map((vendor) => `${policies}\\${vendor}\r\n`).join("")}`,
+    },
+  };
+}
 
 /** A computer whose files and programs answer only what `files` and `programs` hold. */
 function computer(
@@ -88,6 +100,7 @@ describe("an installed browser's own managed policy", () => {
     const io = computer(
       {},
       {
+        ...policiesListing("HKEY_LOCAL_MACHINE", ["Microsoft"]),
         [`${reg} query HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft /reg:64`]: {
           code: 0,
           stdout: `\r\nHKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\r\n${key}\r\n`,
@@ -118,6 +131,7 @@ describe("an installed browser's own managed policy", () => {
     const io = computer(
       {},
       {
+        ...policiesListing("HKEY_LOCAL_MACHINE", ["Google"]),
         [`${reg} query HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Google /reg:64`]: {
           code: 0,
           stdout: `\r\nHKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Google\r\n${key}\r\n`,
@@ -132,6 +146,36 @@ describe("an installed browser's own managed policy", () => {
       debugging: true,
       extensions: [EXTENSION, OTHER],
     });
+  });
+
+  // INF-10824's review, F15 (the captain's answer: PowerShell only where
+  // reg.exe is blocked): a hive with no Google key, as HKCU usually is, has
+  // no policy, and must not start PowerShell where reg.exe answers.
+  it("reads a missing vendor key with reg.exe alone, starting no PowerShell", async () => {
+    const key = "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Google\\Chrome";
+    const io = computer(
+      {},
+      {
+        ...policiesListing("HKEY_LOCAL_MACHINE", ["Google", "Microsoft"]),
+        ...policiesListing("HKEY_CURRENT_USER", ["Microsoft"]),
+        [`${REG} query HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Google /reg:64`]: {
+          code: 0,
+          stdout: `\r\nHKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Google\r\n${key}\r\n`,
+        },
+        [`${REG} query ${key} /s /reg:64`]: {
+          code: 0,
+          stdout: `\r\n${key}\r\n    RemoteDebuggingAllowed    REG_DWORD    0x0\r\n\r\n`,
+        },
+      },
+    );
+    const answer = io.run;
+    const started: string[] = [];
+    io.run = (file, args) => (started.push(file), answer(file, args));
+    expect(await readInstalledBrowserPolicy("chrome", "win32", io)).toEqual({
+      debugging: false,
+      extensions: [],
+    });
+    expect(started).not.toContain(io.powershell);
   });
 
   // INF-10824's review, F7 (the captain's answer: fall back to PowerShell, as

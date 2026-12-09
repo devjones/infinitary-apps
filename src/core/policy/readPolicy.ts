@@ -448,24 +448,39 @@ type RegAnswer =
  */
 const regRefused = new WeakSet<PolicyIo>();
 
+/** The key every policy lives under, which `reg` can list in each hive whenever it is not blocked. */
+const POLICIES_ROOT = "SOFTWARE\\Policies";
+
 /**
  * One Windows policy key read with `reg`. `reg query` answers a missing key
- * and an unreadable one alike, in the system's language, so its parent is
- * asked first: a readable Policies lists the key when it exists, which also
- * costs a PC with no policy one `reg` a hive. "Prevent access to registry
- * editing tools" makes `reg` refuse every query, and a Policies key whose
- * rights refuse the account answers the same; either is left to PowerShell.
- * `/s` brings the key's subkeys, where a list may be numbered values.
+ * and an unreadable one alike, in the system's language, so each key above
+ * it is asked first, down from Policies: a readable key lists the next one
+ * when it exists, which also costs a PC with no policy one `reg` a hive. A
+ * browser's key sits under a vendor key (`Google`, `Microsoft`) that is often
+ * missing, so a refusal is Policies itself or a key its parent listed that
+ * `reg` will not list, never a vendor key that is not there. "Prevent access
+ * to registry editing tools" makes `reg` refuse every query, and a Policies
+ * key whose rights refuse the account answers the same; either is left to
+ * PowerShell. `/s` brings the key's subkeys, where a list may be numbered
+ * values.
  */
 async function regSource(io: PolicyIo, hive: PolicyHive, key: string): Promise<RegAnswer> {
+  const root = `${hiveName(hive)}\\${POLICIES_ROOT}`;
   const location = `${hiveName(hive)}\\${key}`;
-  const parent = location.slice(0, location.lastIndexOf("\\"));
-  const listing = await io.run(io.reg, ["query", parent, "/reg:64"]);
-  if (listing.code !== 0) return { hive, refused: true };
-  const listed = listing.stdout
-    .split(/\r?\n/)
-    .some((line) => line.trim().toLowerCase() === location.toLowerCase());
-  if (!listed) return { hive, read: null };
+  const underRoot = location.toLowerCase().startsWith(`${root.toLowerCase()}\\`);
+  const cut = location.lastIndexOf("\\");
+  const below = underRoot ? location.slice(root.length + 1).split("\\") : [location.slice(cut + 1)];
+  let parent = underRoot ? root : location.slice(0, cut);
+  for (const name of below) {
+    const listing = await io.run(io.reg, ["query", parent, "/reg:64"]);
+    if (listing.code !== 0) return { hive, refused: true };
+    const child = `${parent}\\${name}`;
+    const listed = listing.stdout
+      .split(/\r?\n/)
+      .some((line) => line.trim().toLowerCase() === child.toLowerCase());
+    if (!listed) return { hive, read: null };
+    parent = child;
+  }
   const answer = await io.run(io.reg, ["query", location, "/s", "/reg:64"]);
   if (answer.code !== 0) return { hive, refused: true };
   return { hive, read: registryObject(answer.stdout, location) };
