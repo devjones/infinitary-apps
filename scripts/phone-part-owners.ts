@@ -298,9 +298,15 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
   // INF-4207 piece 9: Take over on Settings' Your computer page, the link to a computer that keeps a copy and the test
   // home's computer that keeps a copy beside it; join-activity draws the page out of reach, without a copy kept.
   // INF-5265: the homes part lists the other kept computers on it and adds one; the sample part leaves the sample from it.
-  { parts: [...family("take"), ...family("join"), ...family("homes"), "sample"], files: [
+  { parts: [...family("take"), ...family("join"), ...family("homes"), ...family("move"), "sample"], files: [
     "ios/Infinitary/InfinitaryApp/PhoneComputerPage.swift",
     "ios/Infinitary/InfinitaryApp/PhoneTakeOverSection.swift",
+  ] },
+  // Outside request #386: a move's reach check answered from the phone, and Reach it at another address out of reach.
+  { parts: family("move"), files: [
+    "ios/Infinitary/InfinitaryApp/PhoneReachAnotherSection.swift",
+    "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneMoveReach.swift",
+    "tests/helpers/phoneMoveReach.ts",
   ] },
   { parts: family("take"), files: [
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneTakeOver.swift",

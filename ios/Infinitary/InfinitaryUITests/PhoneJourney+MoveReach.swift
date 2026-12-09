@@ -1,0 +1,66 @@
+import XCTest
+
+/// The move-reach part (scripts/phone-test-plan.ts): its test and the steps only it takes.
+extension PhoneJourney {
+    /// Outside request #386: a Mac's window was left empty after a move its home could reach but that Mac could not.
+    /// The phone checks the computer a move goes to, as every other device does, and while its computer is out of reach
+    /// it takes another address, kept only once that computer's own key answered there.
+    /// Data: the test home's real core asks the phone through its own window ask (`devicesReach`); the computer the move
+    /// goes to is the core's own reach listener with a key of its own (tests/helpers/phoneMoveReach.ts). Completion: the
+    /// phone answers each asked address, then is Live again at the address it was given.
+    func testMoveReachFromThePhone() async throws {
+        try await launchJoined()
+
+        // The home asks the phone, before a move, to dial where the new computer listens and a port nothing listens on.
+        let checked = try await home("move-reach-ask")
+        let asked = try XCTUnwrap(checked["asked"] as? [String])
+        let answer = try XCTUnwrap((checked["answer"] as? [String: Any])?["addresses"] as? [[String: String]], "\(checked)")
+        XCTAssertEqual(answer, [["address": asked[0]], ["address": asked[1], "why": "refused"]], "\(checked)")
+        XCTAssertEqual((checked["found"] as? [String: Any])?["kind"] as? String, "reached", "\(checked)")
+
+        // The home now answers at a port the phone does not keep, so the phone loses it.
+        let start = try await home("reach-another-start")
+        let otherKey = try XCTUnwrap(start["otherKey"] as? String)
+        let closed = try XCTUnwrap(start["closed"] as? String)
+        let moved = try XCTUnwrap(start["moved"] as? String)
+        outOfReach()
+        computerDetails()
+        let section = app.otherElements["reach-another"]
+        XCTAssertTrue(section.waitForPresence(timeout: 10), app.debugDescription)
+        let field = app.textFields["reach-another-address"]
+        let tryIt = app.buttons["reach-another-try"]
+        revealForProbe(tryIt, in: app.scrollViews.containing(.other, identifier: "reach-another").firstMatch)
+        try await appearances("reach-another-offer", showing: field)
+
+        // Another computer's key answers there, then nothing does: neither is kept, and the words say which.
+        let said = app.staticTexts["reach-another-said"]
+        typeAddress(otherKey, into: field)
+        tapOnPhone(tryIt)
+        XCTAssertEqual(waitForPhonePredicate(NSPredicate(format: "label == %@", "Another computer answered at \(otherKey), not Test Mac mini. Nothing was kept."),
+                                             object: said, timeout: 20), .completed, app.debugDescription)
+        picture("reach-another-other-key")
+        typeAddress(closed, into: field)
+        tapOnPhone(tryIt)
+        XCTAssertEqual(waitForPhonePredicate(NSPredicate(format: "label == %@", "Nothing answered at \(closed). Nothing was kept."),
+                                             object: said, timeout: 20), .completed, app.debugDescription)
+        picture("reach-another-no-answer")
+
+        // The computer's own key answers at the address it was given: the phone keeps it and is Live there.
+        typeAddress(moved, into: field)
+        tapOnPhone(tryIt)
+        XCTAssertTrue(section.waitForAbsence(timeout: 30), app.debugDescription)
+        XCTAssertTrue(app.staticTexts[moved].waitForPresence(timeout: 20), app.debugDescription)
+        picture("reach-another-reached")
+        closeComputerDetails()
+        reach("Live", timeout: 30)
+    }
+
+    /// Replaces the field's words with `address`, from the keyboard.
+    private func typeAddress(_ address: String, into field: XCUIElement) {
+        focusForPhoneTyping(field, in: app)
+        let typed = (field.value as? String) ?? ""
+        let placeholder = field.placeholderValue ?? ""
+        let clear = typed == placeholder ? 0 : typed.count
+        field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: clear) + address)
+    }
+}

@@ -86,6 +86,11 @@ struct PhoneComputerPage: View {
             if session.homeLost, let standbys = session.mac.standbys, !standbys.isEmpty {
                 PhoneTakeOverSection(session: session, standbys: standbys)
             }
+            // While it is out of reach the computer may answer at an address this phone does not keep, as after a
+            // move it could not follow; the sample has no computer to reach.
+            if session.homeLost, !session.isSample {
+                PhoneReachAnotherSection(session: session)
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .onAppear { model.lookAtOthers() }

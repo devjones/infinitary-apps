@@ -59,6 +59,7 @@ import { encodePng } from "../e2e/pictureFixtures";
 import { fillMapPart, MAP_DATA } from "./architectureMap";
 import { budgetTimer, type DeadlineTimer, keepControlConnection } from "./budgets";
 import { claimedPort } from "./claimedPort";
+import { phoneMoveReachControls } from "./phoneMoveReach";
 import { disposableCustody } from "./disposableCustody";
 import { standInDnsSd } from "./dnsSdStandIn";
 import { raiseAskedCard, raiseAskedOriginCards } from "./phoneAskedCards";
@@ -169,7 +170,8 @@ export async function startPhoneHome(
   options: { settings?: boolean; name?: string; launch?: boolean } = {},
 ) {
   const homeName = options.name ?? (options.launch ? LAUNCH_HOME_NAME : "Test Mac mini");
-  const port = await claimedPort();
+  // The move-reach part opens the connection again at another port (`reach-another-start`).
+  let port = await claimedPort();
   process.env.INFINITARY_CONNECTION_LOOPBACK_PORT = String(port);
   process.env.INFINITARY_DNS_SD = standInDnsSd([]);
   const provider = await startMockProvider({ scenarios: [phoneRunCardCrew] });
@@ -671,6 +673,7 @@ export async function startPhoneHome(
             homeUpdate = { ...homeUpdate, step: "offered", waitingFor: [] };
           return homeUpdate as Awaited<ReturnType<typeof core.dispatch<typeof channel>>>;
         }
+        moveReach.heard(channel, args, actor);
         const result = await core.dispatch(channel, args, actor);
         const lost = channel === "inf:converse" ? loseNextReply : undefined;
         if (lost === "after" || typeof lost === "number") loseNextReply = undefined;
@@ -716,6 +719,17 @@ export async function startPhoneHome(
     ...{ devicesDir: paths.devicesDir, name: homeName, userData },
     ...{ offline: () => connection.close(), routes: () => connection.routes() },
     online: async () => {
+      connection = connect();
+      await connection.settled();
+    },
+  });
+  const moveReach = phoneMoveReachControls({
+    workDevices: core.services.workDevices,
+    computers: () => core.services.computers.list(),
+    listenAt: async (at) => {
+      await connection.close();
+      port = at;
+      process.env.INFINITARY_CONNECTION_LOOPBACK_PORT = String(port);
       connection = connect();
       await connection.settled();
     },
@@ -3340,6 +3354,7 @@ export async function startPhoneHome(
         // The stand-in Google (tests/helpers/phoneGoogle.ts) answers first; the appearance commands, the take-over, the brings, a computer that cannot confirm, the secret uses, the project filter, the tasks-rest part, the run card, the launch pictures and the new cards answer every other request.
         default:
           result = await phoneCrewCardCommand(core, `${request.method} ${command}`);
+          result ??= await moveReach.command(`${request.method} ${command}`);
           result ??=
             (await google.answer(`${request.method} ${command}`)) ??
             (await phoneAppearanceCommand(core, `${request.method} ${command}`, takeOver)) ??
@@ -3440,6 +3455,7 @@ export async function startPhoneHome(
       await new Promise<void>((resolve) => control.close(() => resolve()));
       await ssh?.stop();
       await takeOver.stop();
+      moveReach.stop();
       await secondHome.stop();
       await launch.close();
       unreach();
