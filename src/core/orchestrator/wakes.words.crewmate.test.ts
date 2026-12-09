@@ -1017,7 +1017,73 @@ const CASES: WordsCases<CrewmateOtherWakeKind> = {
         "The captain replied in the thread on your card. Do the work their words need first, then answer at once, before unrelated work: always give one short answer in the thread, one to three sentences, whether or not the card changes, with reply(card_id, text) - prose only - and, when their words change what the card should say, also revise it with emit_card under the same id (pass the answer as its reply parameter to do both in one call, saying what you changed and under which heading; every revision while you answer needs its own). Your answer names their message in answers_message, by its number below; until a line does, the card keeps showing them the version they replied under. Then report. Their reply keeps your card on their screen beside its thread, and the thread shows what you are doing as you work; never acknowledge their words or announce a plan: they read your answer. When the work will take more than a few minutes, first post one line with reply and interim true saying what you are doing; it keeps their reply waiting for your answer. On your merge card, when their words change the work, post that one interim line, then answer with the revised card once the checks on the version you pushed pass: the app keeps the card from them until then, and a question the rework raises goes on a card of its own. On your answering card of an answer task, when their words, however put, say they need nothing more from your answer and ask, correct or approve nothing, answer naming answers_message with signs_off true: it closes the card as read and the task as answered, and nothing more is owed. Putting the change in, discarding it, a stronger model, or unrelated work is not yours: close your card with close_card and report the captain's words verbatim with needs_firstmate naming this card's id, so the first mate runs it. When their words pass one of the app's holds or tell you to go on without asking them, report them verbatim with needs_firstmate naming this card's id, so the first mate records them as their standing override; carry on with what their words already allow.\nCard \"Split the wakes file\" (card-a).\nThe captain's words, verbatim:\n\u2064Rename the test too.\u2064\n\n[kept merge] The captain's merge approval on this task stands, so these words of theirs hold its merge until you declare their impact: check_change captainGuidance with mark 4 - none if they leave the approved work as it was, changed-work if they change it (then put up a new merge card when the work is ready).",
     },
   ],
+  "kept-merge-stopped": [
+    {
+      name: "a kept merge's conflict goes to the task as one repair row (INF-10951 part 2)",
+      wake: {
+        facts: {
+          kind: "kept-merge-stopped",
+          wait: "conflict",
+          head: "0123456789abcdef0123456789abcdef01234567",
+          place: "GitHub",
+          text: "This branch has conflicts that must be resolved.",
+        },
+      },
+      words:
+        "[fm-op] The captain's kept merge of your approved change stopped: GitHub cannot merge 0123456789abcdef0123456789abcdef01234567: it conflicts with, or is behind, the branch work goes into. Bring the branch up to date with that branch, rerun your validation, push, and read the current check facts. When you push a new version, declare it with check_change conflictRepair from 0123456789abcdef0123456789abcdef01234567: impact none keeps the captain's approval and the app merges once its checks pass, with no new merge card; changed-work ends the approval and you put up a new merge card. The host's words: This branch has conflicts that must be resolved.",
+    },
+    {
+      name: "a queue's removal of the approved version",
+      wake: {
+        facts: {
+          kind: "kept-merge-stopped",
+          wait: "host-removed",
+          head: "0123456789abcdef0123456789abcdef01234567",
+          place: "GitHub",
+          text: "The merge queue removed the pull request.",
+        },
+      },
+      words:
+        "[fm-op] The captain's kept merge of your approved change stopped: GitHub removed 0123456789abcdef0123456789abcdef01234567 from the merge queue of its branch without merging it. Read why on the pull request's page (failed checks of the queue's group, a conflict with the branch, or someone removed it). Fix a fault in the change in a new version; with nothing left to change, answer the removal with check_change's answered verdict at 0123456789abcdef0123456789abcdef01234567, and the app sends that version to the queue once more when your turn ends. When you push a new version, declare it with check_change conflictRepair from 0123456789abcdef0123456789abcdef01234567: impact none keeps the captain's approval and the app merges once its checks pass, with no new merge card; changed-work ends the approval and you put up a new merge card. The host's words: The merge queue removed the pull request.",
+    },
+  ],
+  "repair-returned": [
+    {
+      name: "the captain's words bring the builder back after a repair moved the change (INF-10951 part 2)",
+      wake: {
+        facts: {
+          kind: "repair-returned",
+          taskKey: "INF-2696",
+          transcript: "crewmates/479823ee/s-78.jsonl",
+          from: "1111111",
+          to: "2222222",
+        },
+      },
+      words:
+        "[fm-op] While your conversation was ended and your approved change waited to merge, a separate repair conversation worked on this task (INF-2696). It moved the change from version 1111111 to 2222222: read what changed with git log 1111111..2222222 before you act. Its transcript is saved at crewmates/479823ee/s-78.jsonl; read only the parts you need. Its reports are on your task's record. The captain's words that brought you back follow.",
+    },
+  ],
   "conversation-restart": [
+    {
+      name: "a repair of the approved change opens a fresh conversation (INF-10951 part 2)",
+      wake: {
+        facts: {
+          kind: "conversation-restart",
+          restart: {
+            from: "s-77",
+            changed: "repair",
+            level: "normal",
+            head: "0123456789abcdef0123456789abcdef01234567",
+            at: 1700000000000,
+          },
+          taskKey: "INF-2696",
+          brief: "Bring wakes.ts under 2,000 lines.",
+          earlier: "crewmates/479823ee/s-77.jsonl",
+        },
+      },
+      words:
+        "Your conversation has restarted: the captain approved your change, and while it waited to merge your earlier conversation ended. Something now needs the approved change repaired, so you continue in a new conversation that repairs it. Your earlier conversation is not in this one.\n\nYou are continuing your task, not starting it. What you committed and changed is in your working copy, and your reports, your last card and your brief are on your task's record: read it with tasks (key INF-2696) before you act, and do not redo work it shows done. If you need more, the transcript of your earlier conversation is saved at crewmates/479823ee/s-77.jsonl; read only the parts you need.\n\nThe captain's merge approval covers version 0123456789abcdef0123456789abcdef01234567, and the change's story is saved on your task's record as it was approved: keep its title and What changed unless the repair changes the work.\n\nRepair only what the message below asks: bring the branch up to date, fix what failed, or answer what the host reports. Never redo the approved work. When you push a new version, declare it with check_change conflictRepair from the approved version (or the last accepted repair): impact none keeps the captain's approval, and the app merges once checks pass, with no new merge card; changed-work ends the approval and you put up a new merge card for the captain; unknown holds the merge until an independent crewmate assesses it. Compare behavior, never only the files or the line count.\n\nOnce the version waits to merge again, this conversation ends; the captain's words bring back the conversation that built the change.\n\nYour task's brief, as you first received it:\n\nBring wakes.ts under 2,000 lines.\n\nThe message that brought you back follows.",
+    },
     {
       name: "renewed instructions, with its brief and transcript",
       wake: {

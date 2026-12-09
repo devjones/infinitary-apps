@@ -66,6 +66,7 @@ const OWN_LANE_KINDS: ReadonlySet<string> = new Set([
   "job-exit",
   "conversation-restart",
   "turn-resumed",
+  "repair-returned",
 ]);
 
 /**

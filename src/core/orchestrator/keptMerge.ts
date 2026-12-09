@@ -7,9 +7,11 @@ import { mergedReceipt, otherMergedFacts } from "./changeMerge";
 import type { KeptApproval } from "./keptApproval";
 import {
   candidateHead,
+  isRepairStop,
   keptFeedLine,
   keptFeedSaid,
   keptNote,
+  keptStopSentNote,
   retryAfter,
   standingAuthorization,
   wakesFirstmate,
@@ -282,6 +284,14 @@ export class KeptMerge {
     if (!wakesFirstmate(wait)) return;
     const record = this.host.tasks.get(taskId);
     const place = placeOf(this.host.repos, record);
+    // Only a new version clears these stops: the task itself hears it, once per stop and version,
+    // and the first mate hears that it did (INF-10951 part 2).
+    const sent = isRepairStop(wait) && this.host.keptStopped !== undefined;
+    if (sent)
+      this.host.keptStopped?.(taskId, {
+        facts: { kind: "kept-merge-stopped", wait, head, place, text: result.text },
+        once: `kept-merge-stopped:${wait}:${head}`,
+      });
     this.settle.settleLine(
       taskId,
       keptFeedSaid(
@@ -297,7 +307,7 @@ export class KeptMerge {
       "merge-pr (kept)",
       {
         ...result,
-        text: `${result.text}\n\n${keptNote(wait, head, place, currentCheckStatus(record?.delivery), this.approvals.batchWarning(taskId, wait), result.skip, this.approvals.guidanceHoldOf(taskId, standingAuthorization(this.host.tasks.get(taskId)?.delivery)))}`,
+        text: `${result.text}\n\n${sent ? keptStopSentNote(head) : keptNote(wait, head, place, currentCheckStatus(record?.delivery), this.approvals.batchWarning(taskId, wait), result.skip, this.approvals.guidanceHoldOf(taskId, standingAuthorization(this.host.tasks.get(taskId)?.delivery)))}`,
       },
       [],
       standingAuthorization(record?.delivery)?.issuer !== "autonomy",

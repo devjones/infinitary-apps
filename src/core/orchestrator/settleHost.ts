@@ -206,6 +206,12 @@ export type SettleServiceHost = {
     result: SettleOutcome,
     change?: string,
   ) => void;
+  /**
+   * A kept merge stopped on something only a new version clears (a conflict,
+   * a moved version, a removal from the host's merge queue): the task's own
+   * lane gets one typed repair row (INF-10951 part 2).
+   */
+  keptStopped?: (taskId: string, wake: import("./wakes").TypedWake) => void;
   removeQueuedApproval?: (taskId: string, removal: QueueApprovalRemoval) => Promise<void>;
   /** The active naming runbook's rule, which names the footers a story's squash carries. */
   namingRule?: () => NamingRule | null;

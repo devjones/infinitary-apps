@@ -2,6 +2,7 @@ import { levelDefaultReasoning } from "@shared/routingPolicy";
 import type { TaskRecord } from "../storage/taskRecords";
 import type { CrewCore } from "./crewCore";
 import type { CrewmateSpec } from "./crewSession";
+import { keptLevel } from "./repairLane";
 
 /**
  * What a reopen asks for (INF-1272): the model of the task's newest
@@ -14,11 +15,23 @@ import type { CrewmateSpec } from "./crewSession";
  * model that left every level was routed again before this, or the open
  * waited for one (`TaskMoves.routeAgainIfLeft`), so the choice read here
  * is held, or was the newest model named.
+ *
+ * A conversation of a task whose approved builder rested keeps the level it
+ * opened at (INF-10951 part 2, `repairLane.ts`): the builder's and each
+ * repair's are read first, so a reopen asks for that conversation's own,
+ * whichever opened last.
  */
 export function reopenedOn(
   core: Pick<CrewCore, "options">,
   record: TaskRecord,
 ): Pick<CrewmateSpec, "model" | "thinkingLevel" | "quick"> {
+  const kept = keptLevel(core.options.tasks.turns.conversations(record.id), record.sessionFile);
+  if (kept)
+    return {
+      model: kept.model,
+      thinkingLevel: kept.thinkingLevel,
+      ...(kept.quick ? { quick: true } : {}),
+    };
   const routed = core.options.router?.servedChoice(record.id);
   if (!routed) return {};
   const chosen =

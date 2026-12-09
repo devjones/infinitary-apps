@@ -36,6 +36,7 @@ import type { CrewmateSpec } from "./crewSession";
 import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
 import { ModelReroutes, type ModelWaitCause } from "./modelReroutes";
 import { moveAccount } from "./moveAccount";
+import { repairShape } from "./repairLane";
 import { describeStatus } from "./settleService";
 import { SourceConfirmations } from "./sourceConfirmations";
 import type { TaskPlacement } from "./taskPlacement";
@@ -180,6 +181,24 @@ export class TaskMoves {
     return this.options.machines?.served(machine, fresh, taskId);
   }
 
+  /**
+   * What a task routes among where it runs: on a computer that runs work,
+   * that computer's own sign-ins, never this Mac's (docs/helper.md, "Its own
+   * sign-ins"), where one that has said nothing of them serves an empty pool.
+   */
+  private async poolWhere(taskId: string) {
+    const machine = this.host.machineOf(taskId);
+    return machine === LOCAL_MACHINE_ID ? undefined : await this.servedThere(machine, taskId);
+  }
+
+  /** The account a new model takes: on another computer its own account binds when it reopens, and the comparison is recorded. */
+  private async accountWhere(taskId: string, model: { provider: string; id: string }) {
+    const machine = this.host.machineOf(taskId);
+    const there = machine === LOCAL_MACHINE_ID ? null : machine;
+    const pick = await moveAccount(this.options.accounts, taskId, model, undefined, there);
+    return { pick, accountId: there ? undefined : pick?.accountId };
+  }
+
   isMoving(taskId: string): boolean {
     return this.moving.has(taskId) || this.computerMoving.has(taskId);
   }
@@ -247,11 +266,7 @@ export class TaskMoves {
   async planMove(taskId: string, model?: string) {
     const source = this.modelMoveSource(taskId);
     if ("refused" in source) return source;
-    // A task on a computer that runs work moves among that computer's own
-    // sign-ins, never this Mac's (docs/helper.md, "Its own sign-ins").
-    const machine = this.host.machineOf(taskId);
-    // A computer that has said nothing of its sign-ins serves an empty pool.
-    const pool = machine === LOCAL_MACHINE_ID ? undefined : await this.servedThere(machine, taskId);
+    const pool = await this.poolWhere(taskId);
     const images = briefCarriesPictures(
       this.options.tasks,
       taskId,
@@ -259,6 +274,55 @@ export class TaskMoves {
     );
     const prepared = await this.options.router?.prepare({ ...(pool ? { pool } : {}), images });
     return this.preparedMove(taskId, model, prepared && { ...prepared, taskId });
+  }
+
+  /**
+   * Where a repair of an approved change opens (INF-10951 part 2,
+   * `repairLane.ts`): the router's choice for the task's shape as a grounded
+   * fix (rule R6), the captain's named model, premium ask and escalation
+   * floor still winning, among the sign-ins where the task runs. The choice
+   * is recorded as the task's newest routing row, and the record names its
+   * model and account, before the fresh conversation opens on it. Undefined
+   * when nothing routes here (automatic choice off, or no model serves the
+   * level): the repair then opens on the level the task's newest routing
+   * names, as a reopen would.
+   */
+  async planRepair(taskId: string): Promise<MoveTarget | undefined> {
+    const router = this.options.router;
+    const record = this.options.tasks.get(taskId);
+    if (!router || !record) return undefined;
+    const pool = await this.poolWhere(taskId);
+    const images = briefCarriesPictures(this.options.tasks, taskId, record.shape ?? undefined);
+    return router.inOrder(async () => {
+      const current = this.options.tasks.get(taskId);
+      if (!current || current.status !== "active") return undefined;
+      const prepared = await router.prepare({ ...(pool ? { pool } : {}), images });
+      const shape = repairShape(this.host.queuedShape(current), taskId);
+      const preview = router.preview(current.prompt, shape, { ...prepared, taskId });
+      const choice = preview.result.choice;
+      if (!choice || preview.requiresReasoningWait) return undefined;
+      const model = { provider: choice.provider, id: choice.id };
+      const { pick, accountId } = await this.accountWhere(taskId, model);
+      this.options.tasks.atomic(
+        () => {
+          pick?.record();
+          router.commit(taskId, preview);
+          this.options.tasks.placement.recordConversation(taskId, {
+            model,
+            accountId: accountId ?? null,
+          });
+        },
+        () => pick?.selected(),
+      );
+      const level = preview.result.servedBucket ?? preview.result.bucket;
+      return {
+        model,
+        ...(accountId ? { accountId } : {}),
+        thinkingLevel: this.effortFor(current, model, level),
+        providerName: this.providerName(model.provider),
+        fresh: true as const,
+      };
+    });
   }
 
   async requestMove(taskId: string, ask: MoveAsk) {
@@ -391,11 +455,7 @@ export class TaskMoves {
             ? `moved by ${who} to the model named`
             : `moved by ${who} off ${from ?? "its provider"}`,
         );
-        // On another computer its own account binds when it reopens; the comparison is recorded.
-        const machine = this.host.machineOf(taskId);
-        const there = machine === LOCAL_MACHINE_ID ? null : machine;
-        const pick = await moveAccount(this.options.accounts, taskId, choice, undefined, there);
-        const accountId = there ? undefined : pick?.accountId;
+        const { pick, accountId } = await this.accountWhere(taskId, choice);
         if (runtime && runtime.turn.busy) {
           runtime.turn.queueMove(ask);
           return;

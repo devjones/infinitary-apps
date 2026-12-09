@@ -232,6 +232,14 @@ export type CrewmateRestart =
    * twice in a row under its turn, and the first mate restarted it (`CrewRenewals.unstick`).
    */
   | { from: string; changed: "crashed" }
+  /**
+   * A repair of the approved change opened on the same task after its builder
+   * rested while its approval waited (INF-10951 part 2; `repairLane.ts`): at
+   * Normal, or the builder's own level for a send-back or a held batch of one.
+   * `head` is the version the captain approved, when one approval stands;
+   * `at` tells one repair from another on the same conversation.
+   */
+  | { from: string; changed: "repair"; level: "normal" | "builder"; head?: string; at: number }
   | { from: string; changed: "moved"; to: string }
   /**
    * The task moved to another computer (docs/helper.md, "Moving a started
@@ -281,21 +289,25 @@ export function crewmateRestartText(input: {
         ? "your earlier conversation reached the model's context limit, so you continue in a new one."
         : restart.changed === "refused"
           ? "the provider refused your earlier conversation's requests the same way several times in a row, so the first mate restarted you in a new one."
-          : restart.changed === "crashed"
+          : restart.changed === "repair"
             ? // i18n-exempt: served to the crewmate, never shown to a person
-              "the app stopped unexpectedly twice in a row while your earlier conversation's turn ran, so the first mate restarted you in a new one. That turn may have started what brought it down, such as a build or test that used up the computer's memory: check what it ran before you run it again."
-            : restart.changed === "moved"
-              ? `your task moved to ${restart.to}, which cannot reopen a conversation another provider held, so you continue in a new one.`
-              : restart.changed === "computer" && restart.leftBehind
-                ? `your task moved to ${restart.to} while ${restart.leftBehind.on}, where it ran, was out of reach, so nothing came from ${restart.leftBehind.on}. Your working copy starts at commit ${restart.leftBehind.head.slice(0, 7)}, the newest of your commits that the computer the first mate lives on held, and your task folders hold only what that computer had of them. What only ${restart.leftBehind.on} held stays there: commits after that one, edits you had not committed, files git did not track, and the evidence and card bodies you wrote there. Check your working copy against your record before you act, and redo what it lacks. When ${restart.leftBehind.on} is back, the app keeps that copy and tells you where it is. Paths in your earlier messages and your brief name the folders on ${restart.leftBehind.on}, so use the ones your instructions name now.`
-                : restart.changed === "computer"
-                  ? `your task moved to ${restart.to}, where your working copy, your evidence, your card bodies and your handed files were moved with it, in the folders your instructions name now. Paths in your earlier messages and your brief name the folders on the computer it left, so use the ones your instructions name now.`
-                  : restart.changed.includes("prompt")
-                    ? `the app was updated, and the instructions and tools you started this task under changed. ${kept}`
-                    : `${HERE.this}'s own instructions and skills changed since your earlier conversation began. ${kept}`;
+              "the captain approved your change, and while it waited to merge your earlier conversation ended. Something now needs the approved change repaired, so you continue in a new conversation that repairs it."
+            : restart.changed === "crashed"
+              ? // i18n-exempt: served to the crewmate, never shown to a person
+                "the app stopped unexpectedly twice in a row while your earlier conversation's turn ran, so the first mate restarted you in a new one. That turn may have started what brought it down, such as a build or test that used up the computer's memory: check what it ran before you run it again."
+              : restart.changed === "moved"
+                ? `your task moved to ${restart.to}, which cannot reopen a conversation another provider held, so you continue in a new one.`
+                : restart.changed === "computer" && restart.leftBehind
+                  ? `your task moved to ${restart.to} while ${restart.leftBehind.on}, where it ran, was out of reach, so nothing came from ${restart.leftBehind.on}. Your working copy starts at commit ${restart.leftBehind.head.slice(0, 7)}, the newest of your commits that the computer the first mate lives on held, and your task folders hold only what that computer had of them. What only ${restart.leftBehind.on} held stays there: commits after that one, edits you had not committed, files git did not track, and the evidence and card bodies you wrote there. Check your working copy against your record before you act, and redo what it lacks. When ${restart.leftBehind.on} is back, the app keeps that copy and tells you where it is. Paths in your earlier messages and your brief name the folders on ${restart.leftBehind.on}, so use the ones your instructions name now.`
+                  : restart.changed === "computer"
+                    ? `your task moved to ${restart.to}, where your working copy, your evidence, your card bodies and your handed files were moved with it, in the folders your instructions name now. Paths in your earlier messages and your brief name the folders on the computer it left, so use the ones your instructions name now.`
+                    : restart.changed.includes("prompt")
+                      ? `the app was updated, and the instructions and tools you started this task under changed. ${kept}`
+                      : `${HERE.this}'s own instructions and skills changed since your earlier conversation began. ${kept}`;
   return [
     `Your conversation has restarted: ${why} Your earlier conversation is not in this one.`,
     `You are continuing your task, not starting it. What you committed and changed is in your working copy, and your reports, your last card and your brief are on your task's record: read it with ${appTool("tasks")} (key ${input.taskKey}) before you act, and do not redo work it shows done.${input.earlier ? ` If you need more, the transcript of your earlier conversation is saved at ${input.earlier}; read only the parts you need.` : ""}`,
+    ...(restart.changed === "repair" ? [repairRules(restart.head)] : []),
     ...(input.brief
       ? [
           input.reviewRest
@@ -304,6 +316,20 @@ export function crewmateRestartText(input: {
         ]
       : []),
     "The message that brought you back follows.",
+  ].join("\n\n");
+}
+
+/**
+ * What a repair conversation's first turn holds beside its brief (INF-10951
+ * part 2): the version the captain approved, where the change's saved story
+ * is, and the rules that keep or end that approval.
+ */
+function repairRules(head: string | undefined): string {
+  // i18n-exempt: served to the crewmate, never shown to a person
+  return [
+    `The captain's merge approval ${head ? `covers version ${head}` : "covers the version your task's record names"}, and the change's story is saved on your task's record as it was approved: keep its title and What changed unless the repair changes the work.`,
+    `Repair only what the message below asks: bring the branch up to date, fix what failed, or answer what the host reports. Never redo the approved work. When you push a new version, declare it with ${appTool("check_change")} conflictRepair from the approved version (or the last accepted repair): impact none keeps the captain's approval, and the app merges once checks pass, with no new merge card; changed-work ends the approval and you put up a new merge card for the captain; unknown holds the merge until an independent crewmate assesses it. Compare behavior, never only the files or the line count.`,
+    "Once the version waits to merge again, this conversation ends; the captain's words bring back the conversation that built the change.",
   ].join("\n\n");
 }
 

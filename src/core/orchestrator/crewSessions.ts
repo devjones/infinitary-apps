@@ -64,6 +64,7 @@ import { crewWebSearch } from "./crewWebSearch";
 import { notePersonalRead } from "./personalRead";
 import { premiumWaitAt } from "./premiumHold";
 import { reopenedOn } from "./reopenedOn";
+import { noteOpenedAt, openOnLane } from "./repairConversations";
 import { restBuilder } from "./restingBuilder";
 import { describeStatus } from "./settleService";
 import { ModelWaitError, NotAcceptedError, OpenedNothingError } from "./taskMoves";
@@ -166,6 +167,7 @@ export class CrewSessions {
     if (!factory) {
       throw new Error(`No backend is registered to serve account "${accountId ?? ""}".`);
     }
+    noteOpenedAt(task, crewmate, accountId);
     return openInWords(this.core.options, task, binding.backend, crewmate, (served) =>
       this.openBound(task, served, binding, factory, movedTo, beforeOpen),
     );
@@ -552,7 +554,8 @@ export class CrewSessions {
       if (
         (restart.changed === "context" ||
           restart.changed === "refused" ||
-          restart.changed === "crashed") &&
+          restart.changed === "crashed" ||
+          restart.changed === "repair") &&
         restart.from === record.sessionFile
       )
         return restart;
@@ -780,12 +783,9 @@ export class CrewSessions {
     if (opening && !replaces) return opening;
     const live = this.core.tasks.get(taskId);
     if (!opening && !replaces && live?.session && !live.turn.closing) return Promise.resolve(live);
-    const resuming = opening
-      ? opening.then(
-          () => this.openResumed(taskId, move, restart),
-          () => this.openResumed(taskId, move, restart),
-        )
-      : this.openResumed(taskId, move, restart);
+    const open = () =>
+      openOnLane(this.core, taskId, { move, restart }, (m, r) => this.openResumed(taskId, m, r));
+    const resuming = opening ? opening.then(open, open) : open();
     this.resuming.set(taskId, resuming);
     const opened = () => {
       if (this.resuming.get(taskId) === resuming) this.resuming.delete(taskId);

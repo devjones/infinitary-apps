@@ -2064,6 +2064,9 @@
 "keptQueueOwn" = "Aguardando a verificação em lote: esta versão é mesclada com suas outras alterações aprovadas, como uma única solicitação de pull em lote. Sua mesclagem está guardada. O app mescla o lote depois que as verificações passarem.";
 "keptRefused" = "Ainda não é possível mesclar: o %1$@ recusou. Sua mesclagem está guardada e acontece de novo assim que o tripulante corrigir a causa.";
 "keptRepair" = "Ainda não é possível mesclar: ela mudou depois do cartão que você aprovou. Sua mesclagem está guardada e acontece assim que o tripulante mostrar que o trabalho continua sendo o que você aprovou.";
+"keptRepairBuilderBack" = "A conversa do próprio tripulante dela recomeçou para as suas palavras.";
+"keptRepairOpenedBuilder" = "Foi preciso uma correção enquanto sua alteração aprovada aguardava a mesclagem, então uma nova conversa de tripulante começou no nível em que o tripulante dela trabalhava.";
+"keptRepairOpenedNormal" = "Foi preciso uma correção enquanto sua alteração aprovada aguardava a mesclagem, então uma nova conversa de tripulante começou no nível Normal.";
 "keptRestingEnded" = "Sua alteração aprovada aguarda a mesclagem, então o tripulante parou por enquanto. Ele volta quando for preciso uma correção ou quando você ou seu imediato escreverem para ele.";
 "keptRestingNewsBaseEnded" = "a aprovação da alteração em que ela se baseia terminou";
 "keptRestingNewsChecks" = "as verificações ainda estão em andamento";

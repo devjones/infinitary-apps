@@ -393,7 +393,8 @@ export class CrewFacts {
       row.facts?.kind === "conversation-restart" &&
       (row.facts.restart.changed === "context" ||
         row.facts.restart.changed === "refused" ||
-        row.facts.restart.changed === "crashed") &&
+        row.facts.restart.changed === "crashed" ||
+        row.facts.restart.changed === "repair") &&
       sessionFile !== undefined &&
       row.facts.restart.from === sessionFile;
     const rest = rows.filter(

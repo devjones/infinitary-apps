@@ -2366,6 +2366,9 @@
     <string name="keptQueueOwn">Waiting for the batch check: this version merges with your other approved changes, as one batch pull request. Your merge is kept. The app merges the batch after its checks pass.</string>
     <string name="keptRefused">Cannot merge yet: %1$s refused it. Your merge is kept and runs again once its crewmate has fixed the cause.</string>
     <string name="keptRepair">Cannot merge yet: it changed after the card you approved. Your merge is kept and runs once its crewmate shows the work is still what you approved.</string>
+    <string name="keptRepairBuilderBack">Its crewmate\'s own conversation started again for your words.</string>
+    <string name="keptRepairOpenedBuilder">A fix was needed while your approved change waited to merge, so a new crewmate conversation started on it at the level its crewmate worked at.</string>
+    <string name="keptRepairOpenedNormal">A fix was needed while your approved change waited to merge, so a new crewmate conversation started on it at the Normal level.</string>
     <string name="keptRestingEnded">Your approved change waits to merge, so its crewmate stopped for now. It starts again for a fix, or when you or the first mate write to it.</string>
     <string name="keptRestingNewsBaseEnded">the approval of the change it builds on ended</string>
     <string name="keptRestingNewsChecks">its checks are still running</string>

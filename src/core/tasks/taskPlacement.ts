@@ -26,6 +26,33 @@ export class TaskPlacement {
   constructor(private readonly writer: TaskWriter) {}
 
   /**
+   * A task's conversation changed between its builder and a repair
+   * (INF-10951 part 2, `repairLane.ts`): the record names the model and
+   * account the conversation about to open runs on, and its resume pointer
+   * the conversation it reopens; a fresh one's open records its own.
+   */
+  recordConversation(
+    id: string,
+    input: {
+      model?: { provider: string; id: string };
+      accountId?: string | null;
+      sessionFile?: string;
+    },
+  ): void {
+    const at = this.writer.now();
+    const run = this.writer.write(() => {
+      this.writer.mustGet(id);
+      this.writer.patch(id, {
+        ...(input.model ? { model: `${input.model.provider}/${input.model.id}` } : {}),
+        ...(input.accountId !== undefined ? { accountId: input.accountId } : {}),
+        ...(input.sessionFile !== undefined ? { sessionFile: input.sessionFile } : {}),
+        updatedAt: at,
+      });
+    });
+    run();
+  }
+
+  /**
    * A started task moved to another provider between turns (INF-849): the
    * record names the model and account that serve it from here on, and one
    * timeline row and feed line, written as whoever asked, says so - the

@@ -2291,6 +2291,9 @@
     <string name="keptQueueOwn">一括チェック待ち：このバージョンは、承認済みの他の変更と一緒に、1つの一括プルリクエストとしてマージされます。マージの承認はそのまま残ります。チェックに合格すると、アプリが一括プルリクエストをマージします。</string>
     <string name="keptRefused">まだマージできません：%1$s に拒否されました。マージの承認はそのまま残り、担当の乗組員が原因を直したら改めて実行されます。</string>
     <string name="keptRepair">まだマージできません：承認したカードの後に変更されました。マージの承認はそのまま残り、担当の乗組員が作業は承認時のままだと示したら実行されます。</string>
+    <string name="keptRepairBuilderBack">あなたの言葉に応えるため、担当の乗組員自身の会話を再開しました。</string>
+    <string name="keptRepairOpenedBuilder">承認済みの変更がマージを待つ間に修正が必要になったため、乗組員の新しい会話を担当の乗組員と同じ段階で始めました。</string>
+    <string name="keptRepairOpenedNormal">承認済みの変更がマージを待つ間に修正が必要になったため、乗組員の新しい会話を「普通」の段階で始めました。</string>
     <string name="keptRestingEnded">承認済みの変更がマージを待っているため、担当の乗組員はいったん止まりました。修正が必要になったとき、またはあなたか一等航海士が話しかけたときに再開します。</string>
     <string name="keptRestingNewsBaseEnded">土台にしている変更の承認が終了しました</string>
     <string name="keptRestingNewsChecks">チェックはまだ実行中です</string>

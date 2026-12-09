@@ -58,7 +58,7 @@ import { SettingsStore } from "../storage/settingsStore";
 import { seedTask } from "../tasks/seedTask";
 import { CardChoiceUnavailableError } from "./cardActions";
 import type { PrOutcome } from "./changeMerge";
-import { ASSESSMENT_BOUND_MS, keptFeedLine } from "./mergeAuthorization";
+import { ASSESSMENT_BOUND_MS, keptFeedLine, keptStopSentNote } from "./mergeAuthorization";
 import type { ReviewerChooser } from "./reviewerChoice";
 import { Ticker } from "./ticker";
 import { GUIDANCE_MARK_WORDS, renderWake } from "./wakes";
@@ -1282,10 +1282,15 @@ describe("CrewSupervisor", () => {
       expect(harness.authorization()?.handed?.removed).toBeGreaterThan(0);
       // An untimed wait: no tick sends it again.
       expect(harness.authorization()?.retryAt).toBeUndefined();
-      await vi.waitFor(() =>
-        expect(harness.ops.join("\n")).toContain(
-          `removed ${APPROVED} from the merge queue of its branch without merging it`,
-        ),
+      // INF-10951 part 2: the removal goes to the task's own crewmate as one typed row, and the
+      // first mate hears once that it was sent and steers nothing.
+      const heard = () =>
+        [...harness.crewmate.promptCalls, ...harness.crewmate.steers.map((steer) => steer.text)]
+          .join("\n")
+          .split(`removed ${APPROVED} from the merge queue of its branch without merging it`);
+      await vi.waitFor(() => expect(heard()).toHaveLength(2));
+      expect(harness.ops.filter((line) => line.includes(keptStopSentNote(APPROVED)))).toHaveLength(
+        1,
       );
       await repairTurn(harness, async () => {});
       expect(harness.forge.sends).toBe(1);

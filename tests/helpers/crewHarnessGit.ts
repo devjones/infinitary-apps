@@ -22,6 +22,7 @@ import {
 import { type ChangeDelivery, createChangeDelivery } from "@core/orchestrator/changeDelivery";
 import { ChangePresentations } from "@core/orchestrator/changePresentations";
 import type { LineageFacts } from "@core/orchestrator/mergeAuthorization";
+import type { SessionSpec } from "@core/session/session";
 import { seedTask } from "@core/tasks/seedTask";
 import type { Card } from "@shared/cards";
 import type { CheckChangeInput } from "@shared/checkRepair";
@@ -29,6 +30,7 @@ import { expect, vi } from "vitest";
 import {
   bundledRunbooks,
   completionBody,
+  type FakeCrewmate,
   fakeCrewmate,
   intentOf,
   SETTLE_MERGE,
@@ -296,6 +298,13 @@ export async function approved(
     }) => number;
     /** Whether a task's own background job still runs, as the job manager answers it. */
     hasRunningJobs?: (taskId: string) => boolean;
+    /**
+     * Each conversation of the builder's task is its own stand-in, told
+     * apart by the conversation it resumes, and serves the model it was
+     * opened on (INF-10951 part 2: a repair conversation beside the
+     * builder's). Absent, every open of the builder's task is the builder.
+     */
+    conversations?: true;
   } = {},
 ) {
   const forge = new KeptForge(where.kind);
@@ -321,10 +330,39 @@ export async function approved(
   // again - after it rested while its approval waits (INF-10951) - is the
   // same builder, as a real resume is; every other task opens the reviewer.
   let builder: string | undefined;
+  const opened: FakeCrewmate[] = [];
+  const conversationFor = (spec: SessionSpec): FakeCrewmate => {
+    const resume = spec.shape.turns === "rolling" ? spec.shape.record.resume : undefined;
+    const token = resume?.backend === "pi" ? resume.sessionFile : undefined;
+    // The task's first open is its builder's.
+    if (opened.length === 0) {
+      opened.push(crewmate);
+      return crewmate;
+    }
+    const at = token
+      ? opened.findIndex((each) => {
+          const its = each.resume();
+          return its?.backend === "pi" && its.sessionFile === token;
+        })
+      : -1;
+    const known = opened[at];
+    // A conversation reopened after it was let go is a new session on the same saved one.
+    if (known && !known.disposed) return known;
+    const n = known ? at + 1 : opened.length + 1;
+    const session = fakeCrewmate({
+      sessionId: `s${n}`,
+      resume: { backend: "pi", sessionFile: `/tmp/s${n}.jsonl` },
+      ...(spec.model ? { model: spec.model } : {}),
+    });
+    if (known) opened[at] = session;
+    else opened.push(session);
+    return session;
+  };
   const harness = setup(crewmate, {
     open: async (spec) => {
       builder ??= spec.owner;
-      return spec.owner === builder ? crewmate : reviewer;
+      if (spec.owner !== builder) return reviewer;
+      return where.conversations ? conversationFor(spec) : crewmate;
     },
     ...(where.story
       ? {
@@ -420,6 +458,8 @@ export async function approved(
     ...harness,
     crewmate,
     reviewer,
+    /** With `conversations`, each conversation's newest session, in the order the conversations first opened, the builder's first. */
+    opened,
     forge,
     taskId,
     card,

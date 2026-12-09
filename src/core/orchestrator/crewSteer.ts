@@ -49,6 +49,7 @@ import {
   handoverHost,
   type PictureHandoverHost,
 } from "./pictureHandover";
+import { noteSend } from "./repairConversations";
 import { reviewHandoffOf } from "./reportWakes";
 import { describeStatus } from "./settleService";
 import { toldInCrewmateTabLine } from "./threadWords";
@@ -1031,6 +1032,9 @@ export class CrewSteer {
       return "recorded-queued";
     }
     const resumeId = enqueue();
+    // With no conversation open on a task whose approved builder rested, the captain's words ask
+    // for the builder and the first mate's for the one that worked last (`repairLane.ts`).
+    noteSend(this.core, taskId, given.actor === "supervisor" ? "host" : given.actor);
     if (this.core.facts.laneHeld(taskId) || (waits && this.core.facts.inBacklog(taskId))) {
       this.recordSteer(taskId, message, source, "recorded-held", resumeId);
       if (sentByHost) this.tellBacklogNews(taskId, message);

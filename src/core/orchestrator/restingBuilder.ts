@@ -9,6 +9,7 @@ import {
   restsOn,
   standingAuthorization,
 } from "./mergeAuthorization";
+import { levelOf, noteRest } from "./repairConversations";
 import type { TypedWake, WakeEnvelope, WakeFacts } from "./wakes";
 
 /**
@@ -18,7 +19,8 @@ import type { TypedWake, WakeEnvelope, WakeFacts } from "./wakes";
  * conversation ends at the idle boundary, and while no conversation is open
  * the host's notices that ask nothing of it go to the task's timeline instead
  * of opening one. Every other row - work, a kind not listed here, and the
- * words of the captain or the first mate - opens the builder as before.
+ * words of the captain or the first mate - opens a conversation: which one,
+ * and at what level, is `repairLane.ts`'s choice.
  */
 
 /**
@@ -172,18 +174,23 @@ export function longChecksWake(
  * version on something that moves without it (`keptMergeRestsNow`), and says
  * so once on the task's timeline. The task stays open and idle with its
  * branch, working copy, saved conversation, approval, story and reviews; a
- * work wake or anyone's words open the conversation again
- * (`CrewFacts.keepRestingQuiet`). Nothing ends while a turn runs, a background
+ * work wake or anyone's words open a conversation again
+ * (`CrewFacts.keepRestingQuiet`): a host row that asks for work opens a
+ * fresh repair, a row answering the rested conversation's own work reopens
+ * it, and the captain's words the builder's own (INF-10951 part 2,
+ * `repairLane.ts`), so the lane keeps the level and version of the
+ * conversation that rested. A repair conversation rests here the same way
+ * once its version waits again. Nothing ends while a turn runs, a background
  * job of the task's own still runs (in this computer's runner, or as the
  * background work the conversation reports, as a computer that runs work
  * reports its jobs), a row is due or in flight, a settle or hand-over holds the
  * task, the lane is held, the captain stopped it or it waits in the backlog:
  * each of those has its own way on. A running job may still move the version
  * the approval waits at, as a send-back's repair committed in the background
- * does, and its end is the builder's next turn (`QUIET_WHILE_RESTING` never
- * keeps it), so the rest waits for the job to end rather than end a
- * conversation that end would open again. Answers whether the conversation
- * ended.
+ * does, and its end is the next turn of the conversation that started it
+ * (`QUIET_WHILE_RESTING` never keeps it), so the rest waits for the job to end
+ * rather than end a conversation that end would open again. Answers whether
+ * the conversation ended.
  */
 export async function restBuilder(core: CrewCore, taskId: string): Promise<boolean> {
   const runtime = core.tasks.get(taskId);
@@ -202,7 +209,10 @@ export async function restBuilder(core: CrewCore, taskId: string): Promise<boole
   if (core.options.inbox.inFlight(taskId).length > 0) return false;
   if (core.facts.deliverableRows(taskId, core.now()).length > 0) return false;
   if (!keptMergeRestsNow(record, core.options.tasks.graph)) return false;
+  // What it ran at is read before the release; the lane keeps it only once the release went.
+  const level = levelOf(runtime);
   if (!(await core.sessions.releaseConversation(taskId))) return false;
+  noteRest(core, taskId, record.sessionFile, level);
   const line = restingEndedLine();
   core.options.tasks.note(taskId, line.text, {
     news: false,
