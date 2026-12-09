@@ -23553,6 +23553,7 @@ ${events}` : prompt;
   object({
     host: string().nullable(),
     claudeOnly: literal(true).optional(),
+    managed: literal(true).optional(),
     refusal: object({ host: string(), reason: usageReportingRefusalReasonSchema }).optional(),
     /** The host of the reporting connection the person added, which gets every model's work. */
     connection: string().optional(),

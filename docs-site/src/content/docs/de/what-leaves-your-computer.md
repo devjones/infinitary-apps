@@ -13,7 +13,7 @@ source:
   "#integrations-you-connect":
     "dd7b886dec3befd4"
   "#your-companys-usage-reporting":
-    "66757e1c14178b2d"
+    "d89b26af05e94722"
   "#your-own-usage-reporting":
     "d2c1673e20be1e05"
   "#update-checks":
@@ -85,6 +85,11 @@ Einstellungen → **Nutzung** nennt, wohin sie geht.
 Weist diese Stelle die Nutzung deiner Crew immer wieder ab oder ist sie nicht erreichbar, sagt diese Zeile das stattdessen.
 Eine Einrichtung, die der Administrator deiner Firma für den ganzen Computer verwaltet, erreicht Claude Code direkt, wie bisher, und Infinitary schickt die Arbeit jedes anderen Modells ebenfalls dorthin, auf dieselbe Weise.
 Das gilt, wie auch immer die Einrichtung ihre Nutzung schickt: über HTTP, als JSON oder Protobuf, oder über gRPC.
+Infinitary schickt dieser Einrichtung außerdem jeden fehlgeschlagenen Schritt der Arbeit deines ersten Offiziers und deiner Crew, jede Aufgabe, die fehlgeschlagen endet, und jedes Mal, wenn ein Teil der App unerwartet stoppt, mit der Aufgabe, dem Modell, der Art des Fehlers sowie dem Namen und Konto des Computers.
+Die eigenen Worte des Fehlers gehen nur mit, wenn diese Einrichtung Tool-Details schickt, mit verborgenen Schlüsseln.
+Alle paar Minuten schickt es außerdem, dass die App läuft, mit dem Namen und Konto des Computers, ihrer Version und dem, was die Richtlinie deiner Organisation ausschaltet.
+Ist dieser Ort nicht erreichbar, bewahrt Infinitary auf dem Computer bis zu 7 Tage auf, was es schicken würde, und Einstellungen → **Nutzung** sagt das.
+Einstellungen → **Allgemein** nennt diesen Ort unter **Von deiner Organisation festgelegt**, und jeder deiner anderen Computer schickt seine eigenen Fehler an die dort verwaltete Einrichtung.
 
 ## Deine eigenen Nutzungsberichte {#your-own-usage-reporting}
 

@@ -30,7 +30,7 @@ import { createPiSessionFactory } from "../pi/sessionFactory";
 import { diskPausesAt } from "../placed/diskPauses";
 import { type AccountPool, AccountSelector } from "../routing/accountRouter";
 import { exaFreeUrl } from "../search/exaSearch";
-import type { SessionBinding } from "../session/session";
+import type { SessionBinding, SessionFactories } from "../session/session";
 import { placedLeftovers } from "../tasks/leftoverPrograms";
 import { sessionCommitName } from "../workspace/commitName";
 import type { ComputerAccounts } from "./accounts";
@@ -259,6 +259,8 @@ export async function startConversations(options: {
   tasks: PlacedTasks;
   /** A disposable policy payload, supplied only by unpackaged work helpers. */
   placedClaudePolicy?: string;
+  /** This computer's own session factories, each failed turn heard (`OrgTelemetry.factories`). */
+  watchFactories?: (factories: Partial<SessionFactories>) => Partial<SessionFactories>;
   load?: import("../placed/loadLine").LoadLine;
   /** What this computer's finished tasks left, which a cleanup look acts on (docs/leftover-programs.md). */
   leftBehind?: import("../tasks/leftBehind").LeftBehindHere;
@@ -381,7 +383,7 @@ export async function startConversations(options: {
     personal: new PersonalCopy(join(options.dataDir, "personal")),
     ...(options.source ? { source: options.source } : {}),
     ask: options.ask,
-    factories: {
+    factories: (options.watchFactories ?? ((factories) => factories))({
       antigravity: {
         backend: "antigravity",
         controlProfile: ANTIGRAVITY_CONTROL_PROFILE,
@@ -442,7 +444,7 @@ export async function startConversations(options: {
           : {}),
         ...claudeReportingDeps(),
       }),
-    },
+    }),
     bind: async (binding, model) =>
       bindHere(
         binding,

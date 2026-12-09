@@ -138811,6 +138811,69 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Off. Only this computer's window and command line reach your first mate.`;
   }
+  function settingsPolicyReporting() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تقارير الاستخدام والأخطاء`;
+      case "de":
+        return `Nutzungs- und Fehlerberichte`;
+      case "es":
+        return `Informes de uso y errores`;
+      case "fr":
+        return `Rapports d’utilisation et d’erreurs`;
+      case "ja":
+        return `使用量とエラーの報告`;
+      case "ko":
+        return `사용량 및 오류 보고`;
+      case "pt-BR":
+        return `Relatórios de uso e erros`;
+      case "ru":
+        return `Отчёты об использовании и ошибках`;
+      case "vi":
+        return `Báo cáo mức sử dụng và lỗi`;
+      case "zh-Hans":
+        return `用量和错误报告`;
+      case "zh-Hant":
+        return `用量和錯誤回報`;
+      case "en-XA":
+        return `[Ûšáĝé áñð éŕŕöŕ ŕéþöŕţš ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Usage and error reports‬`;
+    }
+    return `Usage and error reports`;
+  }
+  function settingsPolicyReportingTo(input2) {
+    const host = input2.host;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تُرسل إلى ${host}، وهو ما تحدده إعدادات Claude Code الخاصة بمؤسستك.`;
+      case "de":
+        return `Gehen an ${host}, das die Claude-Code-Einstellungen deiner Organisation nennen.`;
+      case "es":
+        return `Se envían a ${host}, que indican los ajustes de Claude Code de tu organización.`;
+      case "fr":
+        return `Envoyés à ${host}, que nomment les réglages Claude Code de votre organisation.`;
+      case "ja":
+        return `組織の Claude Code の設定が指定する ${host} に送られます。`;
+      case "ko":
+        return `조직의 Claude Code 설정이 지정한 ${host}로 전송돼요.`;
+      case "pt-BR":
+        return `Enviados a ${host}, que os ajustes do Claude Code da sua organização indicam.`;
+      case "ru":
+        return `Отправляются на сервер ${host}, который указан в настройках Claude Code вашей организации.`;
+      case "vi":
+        return `Được gửi tới ${host} theo cài đặt Claude Code của tổ chức bạn.`;
+      case "zh-Hans":
+        return `发送到你的组织的 Claude Code 设置指定的 ${host}。`;
+      case "zh-Hant":
+        return `送到你的組織的 Claude Code 設定指定的 ${host}。`;
+      case "en-XA":
+        return `[Šéñţ ţö ${host}, ŵĥîçĥ ýöûŕ öŕĝáñîžáţîöñ’š Çļáûðé Çöðé šéţţîñĝš ñáɱé. ~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Sent to ‬${host}‮, which your organization’s Claude Code settings name.‬`;
+    }
+    return `Sent to ${host}, which your organization’s Claude Code settings name.`;
+  }
   function settingsPolicySourceProfile() {
     switch (currentLanguage()) {
       case "ar":
@@ -167985,6 +168048,102 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `${count} of ${records} records`;
   }
+  function settingsUsageReportingManagedRefused(input2) {
+    const host = input2.host;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يصل استخدام طاقمك وأخطاؤه على حاسوب نائب القبطان إلى ${host}، وهو ما تحدده إعدادات Claude Code الخاصة بمؤسستك. لا يزال ${host} يرفض التقارير. يحتفظ التطبيق بالتقارير هناك حتى 7 أيام ويرسلها حين يقبلها ${host}. اطلب من مؤسستك مراجعة إعدادات التقارير الخاصة بـ Claude Code.`;
+      case "de":
+        return `Nutzung und Fehler deiner Crew auf dem Computer deines ersten Offiziers kommen nicht bei ${host} an, das die Claude-Code-Einstellungen deiner Organisation nennen. ${host} weist die Berichte immer wieder ab. Die App bewahrt die Berichte dort bis zu 7 Tage auf und sendet sie, sobald ${host} sie annimmt. Bitte deine Organisation, ihre Berichtseinstellungen für Claude Code zu prüfen.`;
+      case "es":
+        return `El uso y los errores de tu tripulación en la computadora de tu primer oficial no están llegando a ${host}, que indican los ajustes de Claude Code de tu organización. ${host} sigue rechazando los informes. La app guarda los informes allí hasta 7 días y los envía cuando ${host} los acepte. Pide a tu organización que revise sus ajustes de informes de Claude Code.`;
+      case "fr":
+        return `L’utilisation et les erreurs de votre équipage sur l’ordinateur de votre second n’arrivent pas à ${host}, que nomment les réglages Claude Code de votre organisation. ${host} continue de refuser les rapports. L’app garde les rapports là-bas jusqu’à 7 jours et les envoie dès que ${host} les accepte. Demandez à votre organisation de vérifier ses réglages de rapport Claude Code.`;
+      case "ja":
+        return `一等航海士のコンピューターでのクルーの使用量とエラーが、組織の Claude Code の設定が指定する ${host} に届いていません。${host} が報告を拒否し続けています。報告はそこに最大 7 日間保管され、${host} が受け取りしだい送られます。Claude Code の報告設定を確認するよう組織に依頼してください。`;
+      case "ko":
+        return `일등항해사의 컴퓨터에서 나온 크루의 사용량과 오류가 조직의 Claude Code 설정이 지정한 ${host}에 전달되지 않고 있어요. ${host}에서 보고를 계속 거부하고 있어요. 보고는 그 컴퓨터에 최대 7일 동안 보관되고, ${host}가 받으면 전송돼요. 조직에 Claude Code 보고 설정을 확인해 달라고 요청하세요.`;
+      case "pt-BR":
+        return `O uso e os erros da sua tripulação no computador do seu imediato não estão chegando a ${host}, que os ajustes do Claude Code da sua organização indicam. ${host} continua recusando os relatórios. O app guarda os relatórios lá por até 7 dias e os envia quando ${host} os aceitar. Peça à sua organização para conferir os ajustes de relatórios do Claude Code.`;
+      case "ru":
+        return `Данные об использовании и ошибках вашего экипажа на компьютере вашего старпома не доходят до сервера ${host}, который указан в настройках Claude Code вашей организации. Сервер ${host} продолжает отклонять отчёты. Приложение хранит отчёты там до 7 дней и отправит их, когда ${host} их примет. Попросите вашу организацию проверить настройки отчётов для Claude Code.`;
+      case "vi":
+        return `Mức sử dụng và lỗi của thủy thủ đoàn trên máy tính của thuyền phó không tới được ${host} theo cài đặt Claude Code của tổ chức bạn. ${host} liên tục từ chối các báo cáo. Ứng dụng giữ các báo cáo ở đó tối đa 7 ngày và gửi đi khi ${host} nhận. Hãy nhờ tổ chức của bạn kiểm tra cài đặt báo cáo cho Claude Code.`;
+      case "zh-Hans":
+        return `你大副电脑上船员的用量和错误没有送达你的组织的 Claude Code 设置指定的 ${host}。${host} 一直拒收报告。报告会在那里保留最多 7 天，${host} 接收后即发送。请让你的组织检查其 Claude Code 报告设置。`;
+      case "zh-Hant":
+        return `你大副電腦上船員的用量和錯誤沒有送達你的組織的 Claude Code 設定指定的 ${host}。${host} 一直拒收回報。回報會在那裡保留最多 7 天，${host} 接收後即送出。請讓你的組織檢查其 Claude Code 回報設定。`;
+      case "en-XA":
+        return `[Ýöûŕ çŕéŵ’š ûšáĝé áñð éŕŕöŕš öñ ýöûŕ ƒîŕšţ ɱáţé’š çöɱþûţéŕ áŕé ñöţ ŕéáçĥîñĝ ${host}, ŵĥîçĥ ýöûŕ öŕĝáñîžáţîöñ’š Çļáûðé Çöðé šéţţîñĝš ñáɱé. ${host} ķééþš ţûŕñîñĝ ţĥé ŕéþöŕţš áŵáý. Ţĥé áþþ ķééþš ţĥé ŕéþöŕţš ţĥéŕé ƒöŕ ûþ ţö 7 ðáýš áñð šéñðš ţĥéɱ öñçé ${host} ţáķéš ţĥéɱ. Åšķ ýöûŕ öŕĝáñîžáţîöñ ţö çĥéçķ îţš Çļáûðé Çöðé ŕéþöŕţîñĝ šéţţîñĝš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your crew’s usage and errors on your first mate’s computer are not reaching ‬${host}‮, which your organization’s Claude Code settings name. ‬${host}‮ keeps turning the reports away. The app keeps the reports there for up to 7 days and sends them once ‬${host}‮ takes them. Ask your organization to check its Claude Code reporting settings.‬`;
+    }
+    return `Your crew’s usage and errors on your first mate’s computer are not reaching ${host}, which your organization’s Claude Code settings name. ${host} keeps turning the reports away. The app keeps the reports there for up to 7 days and sends them once ${host} takes them. Ask your organization to check its Claude Code reporting settings.`;
+  }
+  function settingsUsageReportingManagedSecure(input2) {
+    const host = input2.host;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يصل استخدام طاقمك وأخطاؤه على حاسوب نائب القبطان إلى ${host}، وهو ما تحدده إعدادات Claude Code الخاصة بمؤسستك. لا يزال يتعذر على التطبيق إنشاء اتصال آمن بـ ${host}. يحتفظ بالتقارير هناك حتى 7 أيام ويرسلها حين يقبلها ${host}. اطلب من مؤسستك مراجعة إعدادات التقارير الخاصة بـ Claude Code.`;
+      case "de":
+        return `Nutzung und Fehler deiner Crew auf dem Computer deines ersten Offiziers kommen nicht bei ${host} an, das die Claude-Code-Einstellungen deiner Organisation nennen. Die App kann immer wieder keine sichere Verbindung zu ${host} herstellen. Sie bewahrt die Berichte dort bis zu 7 Tage auf und sendet sie, sobald ${host} sie annimmt. Bitte deine Organisation, ihre Berichtseinstellungen für Claude Code zu prüfen.`;
+      case "es":
+        return `El uso y los errores de tu tripulación en la computadora de tu primer oficial no están llegando a ${host}, que indican los ajustes de Claude Code de tu organización. La app sigue sin poder conectarse de forma segura a ${host}. Guarda los informes allí hasta 7 días y los envía cuando ${host} los acepte. Pide a tu organización que revise sus ajustes de informes de Claude Code.`;
+      case "fr":
+        return `L’utilisation et les erreurs de votre équipage sur l’ordinateur de votre second n’arrivent pas à ${host}, que nomment les réglages Claude Code de votre organisation. L’app ne parvient toujours pas à se connecter de façon sécurisée à ${host}. Elle garde les rapports là-bas jusqu’à 7 jours et les envoie dès que ${host} les accepte. Demandez à votre organisation de vérifier ses réglages de rapport Claude Code.`;
+      case "ja":
+        return `一等航海士のコンピューターでのクルーの使用量とエラーが、組織の Claude Code の設定が指定する ${host} に届いていません。アプリが ${host} に安全に接続できない状態が続いています。報告はそこに最大 7 日間保管され、${host} が受け取りしだい送られます。Claude Code の報告設定を確認するよう組織に依頼してください。`;
+      case "ko":
+        return `일등항해사의 컴퓨터에서 나온 크루의 사용량과 오류가 조직의 Claude Code 설정이 지정한 ${host}에 전달되지 않고 있어요. 앱이 ${host}에 계속 안전하게 연결하지 못하고 있어요. 보고는 그 컴퓨터에 최대 7일 동안 보관되고, ${host}가 받으면 전송돼요. 조직에 Claude Code 보고 설정을 확인해 달라고 요청하세요.`;
+      case "pt-BR":
+        return `O uso e os erros da sua tripulação no computador do seu imediato não estão chegando a ${host}, que os ajustes do Claude Code da sua organização indicam. O app continua sem conseguir se conectar com segurança a ${host}. Ele guarda os relatórios lá por até 7 dias e os envia quando ${host} os aceitar. Peça à sua organização para conferir os ajustes de relatórios do Claude Code.`;
+      case "ru":
+        return `Данные об использовании и ошибках вашего экипажа на компьютере вашего старпома не доходят до сервера ${host}, который указан в настройках Claude Code вашей организации. Приложению по-прежнему не удаётся установить защищённое соединение с сервером ${host}. Оно хранит отчёты там до 7 дней и отправит их, когда ${host} их примет. Попросите вашу организацию проверить настройки отчётов для Claude Code.`;
+      case "vi":
+        return `Mức sử dụng và lỗi của thủy thủ đoàn trên máy tính của thuyền phó không tới được ${host} theo cài đặt Claude Code của tổ chức bạn. Ứng dụng liên tục không thể kết nối an toàn tới ${host}. Ứng dụng giữ các báo cáo ở đó tối đa 7 ngày và gửi đi khi ${host} nhận. Hãy nhờ tổ chức của bạn kiểm tra cài đặt báo cáo cho Claude Code.`;
+      case "zh-Hans":
+        return `你大副电脑上船员的用量和错误没有送达你的组织的 Claude Code 设置指定的 ${host}。应用一直无法与 ${host} 建立安全连接。报告会在那里保留最多 7 天，${host} 接收后即发送。请让你的组织检查其 Claude Code 报告设置。`;
+      case "zh-Hant":
+        return `你大副電腦上船員的用量和錯誤沒有送達你的組織的 Claude Code 設定指定的 ${host}。程式一直無法與 ${host} 建立安全連線。回報會在那裡保留最多 7 天，${host} 接收後即送出。請讓你的組織檢查其 Claude Code 回報設定。`;
+      case "en-XA":
+        return `[Ýöûŕ çŕéŵ’š ûšáĝé áñð éŕŕöŕš öñ ýöûŕ ƒîŕšţ ɱáţé’š çöɱþûţéŕ áŕé ñöţ ŕéáçĥîñĝ ${host}, ŵĥîçĥ ýöûŕ öŕĝáñîžáţîöñ’š Çļáûðé Çöðé šéţţîñĝš ñáɱé. Ţĥé áþþ ķééþš ƒáîļîñĝ ţö çöññéçţ ţö ${host} šéçûŕéļý. Îţ ķééþš ţĥé ŕéþöŕţš ţĥéŕé ƒöŕ ûþ ţö 7 ðáýš áñð šéñðš ţĥéɱ öñçé ${host} ţáķéš ţĥéɱ. Åšķ ýöûŕ öŕĝáñîžáţîöñ ţö çĥéçķ îţš Çļáûðé Çöðé ŕéþöŕţîñĝ šéţţîñĝš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your crew’s usage and errors on your first mate’s computer are not reaching ‬${host}‮, which your organization’s Claude Code settings name. The app keeps failing to connect to ‬${host}‮ securely. It keeps the reports there for up to 7 days and sends them once ‬${host}‮ takes them. Ask your organization to check its Claude Code reporting settings.‬`;
+    }
+    return `Your crew’s usage and errors on your first mate’s computer are not reaching ${host}, which your organization’s Claude Code settings name. The app keeps failing to connect to ${host} securely. It keeps the reports there for up to 7 days and sends them once ${host} takes them. Ask your organization to check its Claude Code reporting settings.`;
+  }
+  function settingsUsageReportingManagedUnreachable(input2) {
+    const host = input2.host;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يصل استخدام طاقمك وأخطاؤه على حاسوب نائب القبطان إلى ${host}، وهو ما تحدده إعدادات Claude Code الخاصة بمؤسستك. لا يزال يتعذر على التطبيق الوصول إلى ${host}. يحتفظ بالتقارير هناك حتى 7 أيام ويرسلها حين يقبلها ${host}.`;
+      case "de":
+        return `Nutzung und Fehler deiner Crew auf dem Computer deines ersten Offiziers kommen nicht bei ${host} an, das die Claude-Code-Einstellungen deiner Organisation nennen. Die App erreicht ${host} immer wieder nicht. Sie bewahrt die Berichte dort bis zu 7 Tage auf und sendet sie, sobald ${host} sie annimmt.`;
+      case "es":
+        return `El uso y los errores de tu tripulación en la computadora de tu primer oficial no están llegando a ${host}, que indican los ajustes de Claude Code de tu organización. La app sigue sin poder llegar a ${host}. Guarda los informes allí hasta 7 días y los envía cuando ${host} los acepte.`;
+      case "fr":
+        return `L’utilisation et les erreurs de votre équipage sur l’ordinateur de votre second n’arrivent pas à ${host}, que nomment les réglages Claude Code de votre organisation. L’app ne parvient toujours pas à joindre ${host}. Elle garde les rapports là-bas jusqu’à 7 jours et les envoie dès que ${host} les accepte.`;
+      case "ja":
+        return `一等航海士のコンピューターでのクルーの使用量とエラーが、組織の Claude Code の設定が指定する ${host} に届いていません。アプリが ${host} に到達できない状態が続いています。報告はそこに最大 7 日間保管され、${host} が受け取りしだい送られます。`;
+      case "ko":
+        return `일등항해사의 컴퓨터에서 나온 크루의 사용량과 오류가 조직의 Claude Code 설정이 지정한 ${host}에 전달되지 않고 있어요. 앱이 ${host}에 계속 닿지 못하고 있어요. 보고는 그 컴퓨터에 최대 7일 동안 보관되고, ${host}가 받으면 전송돼요.`;
+      case "pt-BR":
+        return `O uso e os erros da sua tripulação no computador do seu imediato não estão chegando a ${host}, que os ajustes do Claude Code da sua organização indicam. O app continua sem conseguir alcançar ${host}. Ele guarda os relatórios lá por até 7 dias e os envia quando ${host} os aceitar.`;
+      case "ru":
+        return `Данные об использовании и ошибках вашего экипажа на компьютере вашего старпома не доходят до сервера ${host}, который указан в настройках Claude Code вашей организации. Приложению по-прежнему не удаётся связаться с сервером ${host}. Оно хранит отчёты там до 7 дней и отправит их, когда ${host} их примет.`;
+      case "vi":
+        return `Mức sử dụng và lỗi của thủy thủ đoàn trên máy tính của thuyền phó không tới được ${host} theo cài đặt Claude Code của tổ chức bạn. Ứng dụng liên tục không thể liên lạc với ${host}. Ứng dụng giữ các báo cáo ở đó tối đa 7 ngày và gửi đi khi ${host} nhận.`;
+      case "zh-Hans":
+        return `你大副电脑上船员的用量和错误没有送达你的组织的 Claude Code 设置指定的 ${host}。应用一直无法访问 ${host}。报告会在那里保留最多 7 天，${host} 接收后即发送。`;
+      case "zh-Hant":
+        return `你大副電腦上船員的用量和錯誤沒有送達你的組織的 Claude Code 設定指定的 ${host}。程式一直連不上 ${host}。回報會在那裡保留最多 7 天，${host} 接收後即送出。`;
+      case "en-XA":
+        return `[Ýöûŕ çŕéŵ’š ûšáĝé áñð éŕŕöŕš öñ ýöûŕ ƒîŕšţ ɱáţé’š çöɱþûţéŕ áŕé ñöţ ŕéáçĥîñĝ ${host}, ŵĥîçĥ ýöûŕ öŕĝáñîžáţîöñ’š Çļáûðé Çöðé šéţţîñĝš ñáɱé. Ţĥé áþþ ķééþš ƒáîļîñĝ ţö ŕéáçĥ ${host}. Îţ ķééþš ţĥé ŕéþöŕţš ţĥéŕé ƒöŕ ûþ ţö 7 ðáýš áñð šéñðš ţĥéɱ öñçé ${host} ţáķéš ţĥéɱ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your crew’s usage and errors on your first mate’s computer are not reaching ‬${host}‮, which your organization’s Claude Code settings name. The app keeps failing to reach ‬${host}‮. It keeps the reports there for up to 7 days and sends them once ‬${host}‮ takes them.‬`;
+    }
+    return `Your crew’s usage and errors on your first mate’s computer are not reaching ${host}, which your organization’s Claude Code settings name. The app keeps failing to reach ${host}. It keeps the reports there for up to 7 days and sends them once ${host} takes them.`;
+  }
   function settingsUsageReportingRefused(input2) {
     const host = input2.host;
     switch (currentLanguage()) {
@@ -195987,6 +196146,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsPolicyRefused,
     settingsPolicyRemote,
     settingsPolicyRemoteOff,
+    settingsPolicyReporting,
+    settingsPolicyReportingTo,
     settingsPolicySourceProfile,
     settingsPolicySourceProfileUser,
     settingsPolicySourceWindowsMachine,
@@ -196859,6 +197020,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsUsageRecentTokensLegend,
     settingsUsageRecentUsdLegend,
     settingsUsageRecordsOf,
+    settingsUsageReportingManagedRefused,
+    settingsUsageReportingManagedSecure,
+    settingsUsageReportingManagedUnreachable,
     settingsUsageReportingRefused,
     settingsUsageReportingSecure,
     settingsUsageReportingUnreachable,
@@ -201488,6 +201652,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsPolicyRefused": ["setting"],
     "settingsPolicyRemote": [],
     "settingsPolicyRemoteOff": [],
+    "settingsPolicyReporting": [],
+    "settingsPolicyReportingTo": ["host"],
     "settingsPolicySourceProfile": [],
     "settingsPolicySourceProfileUser": [],
     "settingsPolicySourceWindowsMachine": [],
@@ -202360,6 +202526,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsUsageRecentTokensLegend": [],
     "settingsUsageRecentUsdLegend": [],
     "settingsUsageRecordsOf": ["count", "records"],
+    "settingsUsageReportingManagedRefused": ["host"],
+    "settingsUsageReportingManagedSecure": ["host"],
+    "settingsUsageReportingManagedUnreachable": ["host"],
     "settingsUsageReportingRefused": ["host"],
     "settingsUsageReportingSecure": ["host"],
     "settingsUsageReportingUnreachable": ["host"],
@@ -220948,6 +221117,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   object({
     host: string().nullable(),
     claudeOnly: literal(true).optional(),
+    managed: literal(true).optional(),
     refusal: object({ host: string(), reason: usageReportingRefusalReasonSchema }).optional(),
     /** The host of the reporting connection the person added, which gets every model's work. */
     connection: string().optional(),

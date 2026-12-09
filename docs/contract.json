@@ -122452,6 +122452,10 @@
             "type": "boolean",
             "const": true
           },
+          "managed": {
+            "type": "boolean",
+            "const": true
+          },
           "refusal": {
             "type": "object",
             "properties": {

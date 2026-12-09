@@ -5182,6 +5182,8 @@ public enum PhoneMessages {
     public static func `settingsPolicyRefused`(`setting`: String) -> String { PhoneWords.format("settingsPolicyRefused", [`setting`]) }
     public static func `settingsPolicyRemote`() -> String { PhoneWords.format("settingsPolicyRemote", []) }
     public static func `settingsPolicyRemoteOff`() -> String { PhoneWords.format("settingsPolicyRemoteOff", []) }
+    public static func `settingsPolicyReporting`() -> String { PhoneWords.format("settingsPolicyReporting", []) }
+    public static func `settingsPolicyReportingTo`(`host`: String) -> String { PhoneWords.format("settingsPolicyReportingTo", [`host`]) }
     public static func `settingsPolicySourceProfile`() -> String { PhoneWords.format("settingsPolicySourceProfile", []) }
     public static func `settingsPolicySourceProfileUser`() -> String { PhoneWords.format("settingsPolicySourceProfileUser", []) }
     public static func `settingsPolicySourceWindowsMachine`() -> String { PhoneWords.format("settingsPolicySourceWindowsMachine", []) }
@@ -6054,6 +6056,9 @@ public enum PhoneMessages {
     public static func `settingsUsageRecentTokensLegend`() -> String { PhoneWords.format("settingsUsageRecentTokensLegend", []) }
     public static func `settingsUsageRecentUsdLegend`() -> String { PhoneWords.format("settingsUsageRecentUsdLegend", []) }
     public static func `settingsUsageRecordsOf`(`count`: String, `records`: String) -> String { PhoneWords.format("settingsUsageRecordsOf", [`count`, `records`]) }
+    public static func `settingsUsageReportingManagedRefused`(`host`: String) -> String { PhoneWords.format("settingsUsageReportingManagedRefused", [`host`]) }
+    public static func `settingsUsageReportingManagedSecure`(`host`: String) -> String { PhoneWords.format("settingsUsageReportingManagedSecure", [`host`]) }
+    public static func `settingsUsageReportingManagedUnreachable`(`host`: String) -> String { PhoneWords.format("settingsUsageReportingManagedUnreachable", [`host`]) }
     public static func `settingsUsageReportingRefused`(`host`: String) -> String { PhoneWords.format("settingsUsageReportingRefused", [`host`]) }
     public static func `settingsUsageReportingSecure`(`host`: String) -> String { PhoneWords.format("settingsUsageReportingSecure", [`host`]) }
     public static func `settingsUsageReportingUnreachable`(`host`: String) -> String { PhoneWords.format("settingsUsageReportingUnreachable", [`host`]) }
@@ -11962,6 +11967,8 @@ extension PhoneWords {
         "settingsPolicyRefused": ["setting"],
         "settingsPolicyRemote": [],
         "settingsPolicyRemoteOff": [],
+        "settingsPolicyReporting": [],
+        "settingsPolicyReportingTo": ["host"],
         "settingsPolicySourceProfile": [],
         "settingsPolicySourceProfileUser": [],
         "settingsPolicySourceWindowsMachine": [],
@@ -12834,6 +12841,9 @@ extension PhoneWords {
         "settingsUsageRecentTokensLegend": [],
         "settingsUsageRecentUsdLegend": [],
         "settingsUsageRecordsOf": ["count", "records"],
+        "settingsUsageReportingManagedRefused": ["host"],
+        "settingsUsageReportingManagedSecure": ["host"],
+        "settingsUsageReportingManagedUnreachable": ["host"],
         "settingsUsageReportingRefused": ["host"],
         "settingsUsageReportingSecure": ["host"],
         "settingsUsageReportingUnreachable": ["host"],

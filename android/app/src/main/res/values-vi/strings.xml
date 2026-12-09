@@ -5555,6 +5555,8 @@
     <string name="settingsPolicyRefused">Do tổ chức của bạn đặt trên máy tính này: %1$s. Không thể thay đổi ở đây.</string>
     <string name="settingsPolicyRemote">Kết nối từ thiết bị khác</string>
     <string name="settingsPolicyRemoteOff">Tắt. Chỉ cửa sổ và dòng lệnh của máy tính này đến được thuyền phó của bạn.</string>
+    <string name="settingsPolicyReporting">Báo cáo mức sử dụng và lỗi</string>
+    <string name="settingsPolicyReportingTo">Được gửi tới %1$s theo cài đặt Claude Code của tổ chức bạn.</string>
     <string name="settingsPolicySourceProfile">hồ sơ cấu hình</string>
     <string name="settingsPolicySourceProfileUser">hồ sơ cấu hình của tài khoản bạn</string>
     <string name="settingsPolicySourceWindowsMachine">chính sách Windows của máy tính này</string>
@@ -6475,6 +6477,9 @@
     <string name="settingsUsageRecentTokensLegend">Đầu vào không bao gồm token từ bộ nhớ đệm. Tổng số tính mỗi hạng mục một lần.</string>
     <string name="settingsUsageRecentUsdLegend">Ước tính theo hạng mục chỉ dùng đơn giá đã ghi nhận. Độ bao phủ có thể khác với tổng số.</string>
     <string name="settingsUsageRecordsOf">%1$s/%2$s mục ghi</string>
+    <string name="settingsUsageReportingManagedRefused">Mức sử dụng và lỗi của thủy thủ đoàn trên máy tính của thuyền phó không tới được %1$s theo cài đặt Claude Code của tổ chức bạn. %1$s liên tục từ chối các báo cáo. Ứng dụng giữ các báo cáo ở đó tối đa 7 ngày và gửi đi khi %1$s nhận. Hãy nhờ tổ chức của bạn kiểm tra cài đặt báo cáo cho Claude Code.</string>
+    <string name="settingsUsageReportingManagedSecure">Mức sử dụng và lỗi của thủy thủ đoàn trên máy tính của thuyền phó không tới được %1$s theo cài đặt Claude Code của tổ chức bạn. Ứng dụng liên tục không thể kết nối an toàn tới %1$s. Ứng dụng giữ các báo cáo ở đó tối đa 7 ngày và gửi đi khi %1$s nhận. Hãy nhờ tổ chức của bạn kiểm tra cài đặt báo cáo cho Claude Code.</string>
+    <string name="settingsUsageReportingManagedUnreachable">Mức sử dụng và lỗi của thủy thủ đoàn trên máy tính của thuyền phó không tới được %1$s theo cài đặt Claude Code của tổ chức bạn. Ứng dụng liên tục không thể liên lạc với %1$s. Ứng dụng giữ các báo cáo ở đó tối đa 7 ngày và gửi đi khi %1$s nhận.</string>
     <string name="settingsUsageReportingRefused">Mức sử dụng của thủy thủ đoàn không tới được %1$s theo cài đặt Claude Code trên máy tính của thuyền phó. %1$s liên tục từ chối các báo cáo. Hãy kiểm tra cài đặt báo cáo công ty cấp cho bạn cho Claude Code.</string>
     <string name="settingsUsageReportingSecure">Mức sử dụng của thủy thủ đoàn không tới được %1$s theo cài đặt Claude Code trên máy tính của thuyền phó. Ứng dụng liên tục không thể kết nối an toàn tới %1$s. Hãy kiểm tra cài đặt báo cáo công ty cấp cho bạn cho Claude Code.</string>
     <string name="settingsUsageReportingUnreachable">Mức sử dụng của thủy thủ đoàn không tới được %1$s theo cài đặt Claude Code trên máy tính của thuyền phó. Ứng dụng liên tục không thể liên lạc với %1$s.</string>

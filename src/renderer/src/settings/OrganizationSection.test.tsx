@@ -1,9 +1,14 @@
 import * as m from "@shared/i18n/messages.generated";
-import { type PolicySourceOf, policyOf } from "@shared/managedPolicy";
+import {
+  type ManagedPolicy,
+  NO_POLICY,
+  type PolicySourceOf,
+  policyOf,
+} from "@shared/managedPolicy";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { LIST_RULES } from "../../../../tests/fixtures/policyListRules";
-import { PolicyKeyRows, PolicySourceRows } from "./OrganizationSection";
+import { OrganizationRows, PolicyKeyRows, PolicySourceRows } from "./OrganizationSection";
 
 /**
  * Settings' rows Set by your organization for list keys (docs/managed-policy.md,
@@ -129,5 +134,55 @@ describe("the rows Set by your organization for list keys", () => {
     expect(rows(render([source(FILE, { disableBrowser: false })])).map(([id]) => id)).toEqual([
       "policy-disableBrowser",
     ]);
+  });
+});
+
+// The plan's part (5): Settings > General's organization rows name the host
+// an organization's managed Claude Code settings send usage and errors to.
+describe("Settings > General's rows set by your organization", () => {
+  const HOST = "otel.corp.example:4318";
+  const rows = (...args: Parameters<typeof OrganizationRows>) =>
+    renderToStaticMarkup(<OrganizationRows {...args[0]} />);
+  const browserOff: ManagedPolicy = {
+    sources: [
+      {
+        kind: "file",
+        location: "/Library/Application Support/Infinitary/policy.json",
+        state: "read",
+        values: { disableBrowser: true },
+        unknownKeys: [],
+        unknownValues: [],
+      },
+    ],
+    effective: { ...NO_POLICY, disableBrowser: true },
+  };
+
+  it("names the managed collector's host on a computer with no other policy", () => {
+    const markup = rows({
+      policy: { sources: [], effective: NO_POLICY },
+      reporting: { host: HOST, managed: true },
+    });
+    expect(markup).toContain("data-policy-section");
+    expect(markup).toContain(m.settingsPolicyReporting());
+    expect(markup).toContain(m.settingsPolicyReportingTo({ host: HOST }));
+  });
+
+  it("names it beside the policy's own rows", () => {
+    const markup = rows({ policy: browserOff, reporting: { host: HOST, managed: true } });
+    expect(markup).toContain(m.settingsPolicyReportingTo({ host: HOST }));
+    expect(markup).toContain(m.settingsPolicyBrowserOff());
+  });
+
+  it("names no host the person's own Claude Code settings chose", () => {
+    const markup = rows({ policy: browserOff, reporting: { host: HOST } });
+    expect(markup).not.toContain(m.settingsPolicyReporting());
+    expect(markup).toContain(m.settingsPolicyBrowserOff());
+  });
+
+  it("is not drawn on a computer nobody manages", () => {
+    expect(rows({ policy: { sources: [], effective: NO_POLICY }, reporting: { host: HOST } })).toBe(
+      "",
+    );
+    expect(rows({ policy: null, reporting: null })).toBe("");
   });
 });

@@ -1,5 +1,6 @@
 import * as m from "@shared/i18n/messages.generated";
 import {
+  type ManagedPolicy,
   type ManagedPolicyKey,
   type ManagedPolicyOf,
   POLICY_KEY_RULES,
@@ -7,7 +8,9 @@ import {
   type PolicyRules,
   setBy,
 } from "@shared/managedPolicy";
-import type { ReactNode } from "react";
+import type { UsageReporting } from "@shared/usage";
+import { type ReactNode, useEffect, useState } from "react";
+import { appReadExecutor } from "../plugins/reads/appExecutor";
 import { policySourceWords, useManagedPolicy } from "./policyLock";
 import { ROW_GAP, SECTION_GAP, SETTINGS_QUIET_TEXT, SectionLabel, SettingRow } from "./settingRows";
 
@@ -16,7 +19,9 @@ import { ROW_GAP, SECTION_GAP, SETTINGS_QUIET_TEXT, SectionLabel, SettingRow } f
  * "In Settings"): what the first mate's computer's administrator policy turns
  * off or limits, and from where. Shown only on a computer some source manages, as
  * read-only rows with no switch (the captain's answer "person-switch":
- * managed computers only); a person changes nothing here.
+ * managed computers only); a person changes nothing here. A computer whose
+ * organization's managed Claude Code settings name a collector also has a
+ * row naming its host, where usage and errors go (docs/usage-report.md).
  */
 
 /** A row's source line; `mono` for a bare path, never for words a person reads. */
@@ -198,8 +203,33 @@ export function PolicySourceRows<T extends PolicyRules>({
 
 export function OrganizationSection() {
   const policy = useManagedPolicy();
+  const [reporting, setReporting] = useState<UsageReporting | null>(null);
+  useEffect(
+    () =>
+      appReadExecutor().subscribe(
+        "usage.reporting",
+        {},
+        {
+          onValue: (value) => setReporting(value as UsageReporting),
+          // An older home has no such read: no row.
+          onError: () => setReporting(null),
+        },
+      ),
+    [],
+  );
+  return <OrganizationRows policy={policy} reporting={reporting} />;
+}
 
-  if (!policy || policy.sources.length === 0) return null;
+/** The section's rows from what the home last answered; nothing on a computer nobody manages. */
+export function OrganizationRows({
+  policy,
+  reporting,
+}: {
+  policy: ManagedPolicy | null;
+  reporting: UsageReporting | null;
+}) {
+  const managedHost = reporting?.managed ? reporting.host : null;
+  if ((!policy || policy.sources.length === 0) && !managedHost) return null;
   return (
     <section data-policy-section="" style={{ marginTop: SECTION_GAP }}>
       <SectionLabel>{m.settingsPolicyHeading()}</SectionLabel>
@@ -209,8 +239,16 @@ export function OrganizationSection() {
         {m.settingsPolicyIntro()}
       </div>
       <div style={{ display: "flex", flexDirection: "column", gap: ROW_GAP }}>
-        <PolicyKeyRows policy={policy} rules={POLICY_KEY_RULES} words={KEY_WORDS} />
-        <PolicySourceRows policy={policy} />
+        {managedHost && (
+          <SettingRow
+            id="policy-reporting"
+            title={m.settingsPolicyReporting()}
+            description={m.settingsPolicyReportingTo({ host: managedHost })}
+            control={null}
+          />
+        )}
+        {policy && <PolicyKeyRows policy={policy} rules={POLICY_KEY_RULES} words={KEY_WORDS} />}
+        {policy && <PolicySourceRows policy={policy} />}
       </div>
     </section>
   );
