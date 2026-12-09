@@ -5,7 +5,7 @@ source:
   "#your-work-goes-to-the-provider-you-chose":
     "d55dc74bf411fb34"
   "#web-searches-your-crew-makes":
-    "198cf21b257f34a6"
+    "0e1a8a211a9f58e3"
   "#your-projects-go-where-they-live":
     "47d8b40919f72ac5"
   "#your-other-computers-and-your-phone":
@@ -49,6 +49,7 @@ Deine Anmeldungen bleiben auf deinem Computer.
 Wenn ein Crewmitglied im Web sucht, gehen nur die Wörter hinaus, nach denen es sucht, an eine Quelle, die du unter **Websuche** in Einstellungen → **Intelligenz** erlaubst.
 Eine Suche mit Codex oder Claude geht über deinen Tarif an OpenAI oder Anthropic.
 Eine Suche mit **Exa Free** geht an Exa, ohne Konto und mit nichts von dir außer den Wörtern; Exa kann sie speichern.
+Eine Suche mit einem Dienst, den du hinzugefügt hast, **Brave Search** oder **Exa**, geht mit dem API-Schlüssel, den du ihm gegeben hast, an diesen Dienst und wird über diesen Schlüssel abgerechnet.
 Schalte eine Quelle aus, und keine Suche geht an sie.
 Siehe [Websuche](/de/subscriptions-and-quota/#web-search).
 

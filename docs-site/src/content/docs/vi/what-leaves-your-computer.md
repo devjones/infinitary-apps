@@ -5,7 +5,7 @@ source:
   "#your-work-goes-to-the-provider-you-chose":
     "d55dc74bf411fb34"
   "#web-searches-your-crew-makes":
-    "198cf21b257f34a6"
+    "0e1a8a211a9f58e3"
   "#your-projects-go-where-they-live":
     "47d8b40919f72ac5"
   "#your-other-computers-and-your-phone":
@@ -49,6 +49,7 @@ Thông tin đăng nhập của bạn ở lại trên máy tính của bạn.
 Khi thủy thủ tìm kiếm trên web, chỉ những từ họ tìm kiếm rời khỏi máy, tới một nguồn bạn cho phép dưới **Tìm kiếm trên web** trong Cài đặt → **Trí tuệ**.
 Một lần tìm kiếm bằng Codex hoặc Claude được gửi tới OpenAI hoặc Anthropic qua gói của bạn.
 Một lần tìm kiếm bằng **Exa Free** được gửi tới Exa, không cần tài khoản và không có gì của bạn ngoài những từ đó; Exa có thể lưu chúng.
+Một lần tìm kiếm bằng dịch vụ bạn đã thêm, **Brave Search** hoặc **Exa**, được gửi tới dịch vụ đó cùng khóa API bạn đã cung cấp, và tính phí vào khóa đó.
 Tắt một nguồn thì không có lần tìm kiếm nào được gửi tới nguồn đó.
 Xem [Tìm kiếm trên web](/vi/subscriptions-and-quota/#web-search).
 
