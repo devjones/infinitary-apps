@@ -15,7 +15,13 @@ name: android-cache
 # changes what Gradle downloads: the version catalog and wrapper under android/gradle/, a build script,
 # android/gradle.properties, or either workflow. The weekly run keeps the caches from lapsing in a quiet week, since
 # GitHub drops an entry no run has read for seven days. Nothing waits on it: no batch, release or main check reads its
-# result, and a run whose build or tests failed still saves what it fetched.
+# result.
+#
+# A fill keeps only what a passing build fetched, since every later run restores the newest entry, and a build that
+# failed at a refused download, from an empty start, holds almost nothing. android.yml saves Robolectric's framework
+# only after its build passed. setup-gradle saves Gradle's home after the job even when the build failed, under a key
+# that names the commit, and GitHub keeps one entry per key, so not even a later fill at that commit could replace it:
+# the discard job deletes the Gradle home entry a failed fill saved, and later runs restore the last whole one.
 on:
   push:
     branches: [main]
@@ -45,3 +51,41 @@ jobs:
       trigger: ${{ github.event_name == 'push' && 'Main push' || github.event_name == 'schedule' && 'Weekly' || 'Manual request' }}
       ref: ${{ github.sha }}
       journeys: false
+      fill: true
+
+  # It runs even when a newer push cancels this run after the fill failed, which would otherwise leave the entry. The
+  # entries setup-gradle keeps apart by their contents, such as the wrapper, stay: only a Gradle home entry lists them
+  # for a restore, and GitHub drops them unread after seven days.
+  discard:
+    needs: fill
+    if: ${{ always() && needs.fill.result == 'failure' }}
+    name: ${{ format('{0} · Discard the Gradle cache of a failed fill', github.event_name == 'push' && 'Main push' || github.event_name == 'schedule' && 'Weekly' || 'Manual request') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      actions: write
+    steps:
+      - name: Delete the Gradle home entry this run saved
+        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b
+        with:
+          retries: 3
+          script: |
+            // The Gradle home entry's key ends with the commit it was saved at. One created before this attempt
+            // started belongs to an earlier fill at the same commit, so it stays.
+            const {data: run} = await github.rest.actions.getWorkflowRun({...context.repo, run_id: context.runId});
+            const started = Date.parse(run.run_started_at);
+            const entries = await github.paginate(github.rest.actions.getActionsCacheList, {
+              ...context.repo, ref: context.ref, key: 'gradle-home-', per_page: 100,
+            });
+            const saved = entries.filter((entry) =>
+              entry.key.endsWith(`-${context.sha}`) && Date.parse(entry.created_at) >= started);
+            for (const entry of saved) {
+              try {
+                await github.rest.actions.deleteActionsCacheById({...context.repo, cache_id: entry.id});
+              } catch (error) {
+                // A delete sent again after a server error answers 404 when GitHub had carried out the first.
+                if (error.status !== 404) throw error;
+              }
+              core.info(`Deleted ${entry.key} (${entry.size_in_bytes} bytes), which this failed fill saved.`);
+            }
+            if (saved.length === 0) core.info(`This failed fill saved no Gradle home entry on ${context.ref}.`);

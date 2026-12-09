@@ -10,9 +10,10 @@ name: android
 # of about 20 recorded minutes (scripts/affected-android.ts). A call, the swept batch's or a release's, names its
 # version and whether journeys run; the batch's runs none (batch-checks.yml).
 #
-# Gradle's cache and Robolectric's framework are saved only by a run on main, so a branch or a batch reads main's and
-# never fills its own; android-cache.yml calls the checks job on main to write them. Without them every job downloads
-# its plugins and libraries from public repositories, any of which can answer a burst with 429 Too Many Requests.
+# Gradle's cache and Robolectric's framework are saved only by android-cache.yml's fill on main, which calls the checks
+# job with fill set, so a branch, a batch or a release reads main's and never fills its own. Without them every job
+# downloads its plugins and libraries from public repositories, any of which can answer a burst with 429 Too Many
+# Requests.
 run-name: ${{ github.event_name == 'workflow_dispatch' && inputs.affected && inputs.parts == '' && 'android · affected request' || 'android' }}
 on:
   workflow_dispatch:
@@ -47,6 +48,10 @@ on:
         description: Run every emulator journey part beside the JVM tests and pictures
         type: boolean
         default: false
+      fill:
+        description: Save Gradle's cache and Robolectric's framework from the checks job on main; android-cache.yml alone sets it
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -70,14 +75,16 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+      # setup-gradle saves Gradle's home after the job even when the build failed, and no input stops that, so
+      # android-cache.yml deletes the entry a failed fill saved.
       - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c
         with:
-          cache-read-only: ${{ github.ref != 'refs/heads/main' }}
+          cache-read-only: ${{ !inputs.fill || github.ref != 'refs/heads/main' }}
       # Robolectric fetches the Android framework the JVM tests run on (android-all-instrumented, about 210 MB) from
-      # Maven Central itself, outside Gradle, into ~/.m2, which Gradle's cache leaves out. Only main saves it, as with
-      # Gradle's cache; a changed Robolectric or target level restores main's newest and fetches the new one. It is
-      # fetched only while the JVM tests run, and Gradle's restored build cache can answer them without running, so
-      # main reruns them whenever it has no copy under this key.
+      # Maven Central itself, outside Gradle, into ~/.m2, which Gradle's cache leaves out. Only the fill saves it, as
+      # with Gradle's cache; a changed Robolectric or target level restores main's newest and fetches the new one. It
+      # is fetched only while the JVM tests run, and Gradle's restored build cache can answer them without running, so
+      # the fill reruns them whenever main has no copy under this key.
       - id: robolectric
         name: Restore main's Robolectric framework
         uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830
@@ -90,20 +97,24 @@ jobs:
         name: Build, JVM tests and pictures
         working-directory: android
         env:
-          RERUN_TESTS: ${{ github.ref == 'refs/heads/main' && steps.robolectric.outputs.cache-hit != 'true' }}
+          RERUN_TESTS: ${{ inputs.fill && github.ref == 'refs/heads/main' && steps.robolectric.outputs.cache-hit != 'true' }}
         run: |
           if [ "$RERUN_TESTS" = true ]; then set -- --rerun; fi
           ./gradlew --stacktrace :kit:build :app:assembleDebug :app:testDebugUnitTest "$@"
-      # The emulator jobs never write a cache and restore main's, written by this job, so on main it also builds and
+      # The emulator jobs never write a cache and restore main's, written by this job, so the fill also builds and
       # downloads what connectedDebugAndroidTest reads beyond the build: the instrumented test APK's libraries and AGP's
-      # test platform. Without them each emulator job fetches those from Maven Central, which can answer 429.
+      # test platform. Without them each emulator job fetches those from Maven Central, which can answer 429. A fill
+      # whose build failed keeps no Gradle cache, so it fetches nothing more.
       - name: Fetch what the emulator journeys read, for main's cache
-        if: ${{ always() && github.ref == 'refs/heads/main' && (steps.build.outcome == 'success' || steps.build.outcome == 'failure') }}
+        if: ${{ inputs.fill && github.ref == 'refs/heads/main' && steps.build.outcome == 'success' }}
         working-directory: android
         run: ./gradlew --stacktrace :app:fetchJourneyInputs
       - name: Save the Robolectric framework from main
-        # A run whose tests failed fetched the framework all the same; a save that fails never fails the check.
-        if: ${{ always() && github.ref == 'refs/heads/main' && steps.robolectric.outputs.cache-hit != 'true' && (steps.build.outcome == 'success' || steps.build.outcome == 'failure') }}
+        # Only a build that passed ran every JVM test, so only it holds the whole framework. One that failed at a refused
+        # download holds at most the framework restored from an older key, which a save would keep under this key, and
+        # no later fill would fetch the new one. A later step's failure leaves the framework whole, and a save that
+        # fails never fails the check.
+        if: ${{ !cancelled() && inputs.fill && github.ref == 'refs/heads/main' && steps.robolectric.outputs.cache-hit != 'true' && steps.build.outcome == 'success' }}
         continue-on-error: true
         uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830
         with:
@@ -180,7 +191,7 @@ jobs:
           java-version: 21
       - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c
         with:
-          cache-read-only: ${{ github.ref != 'refs/heads/main' }}
+          cache-read-only: true
       # The emulator runs at hardware speed only through the kernel's KVM, which the hosted image leaves to root.
       - name: Let the emulator use KVM
         run: |
