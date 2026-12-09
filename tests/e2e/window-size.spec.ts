@@ -981,8 +981,8 @@ test("the Activity panel stays still while the main message grows in a 1200 × 8
 });
 
 test("two tall header stacks leave the right rail's headers on the rail", async () => {
-  // The captain's report, "layout reflow is fighting": ending the loop must
-  // not send away headers that fit a rail reaching the window's bottom.
+  // Stopping the side panels' fold-and-reopen loop must not send away headers
+  // that fit a rail reaching the window's bottom.
   const userDataDir = scratchDir("infinitary-header-stacks-");
   seedHeaderStack(userDataDir, "left", 8);
   seedHeaderStack(userDataDir, "right", 7);
@@ -1033,8 +1033,8 @@ test("two tall header stacks leave the right rail's headers on the rail", async 
 });
 
 test("a rail with no room for headers above the main message keeps them, without a loop", async () => {
-  // The captain's report, "layout reflow is fighting", and their choice for
-  // very short windows: "Show panel headers; add a layout rule".
+  // The header-only fallback (docs/renderer.md): a rail with no room above the
+  // message keeps its full height, shows every panel's header and settles there.
   const userDataDir = scratchDir("infinitary-headers-only-");
   seedHeaderStack(userDataDir, "left", 8);
   seedHeaderStack(userDataDir, "right", 4);
@@ -1101,7 +1101,8 @@ test("a rail with no room for headers above the main message keeps them, without
 });
 
 test("a header-only rail stacks its top headers clear of the main message", async () => {
-  // The captain's choice for very short windows: "Show panel headers".
+  // The header-only fallback (docs/renderer.md) stacks a rail's top group at
+  // its foot with the rest, so no header sits under the main message.
   const userDataDir = scratchDir("infinitary-mixed-placements-");
   seedHeaderStack(userDataDir, "left", 5, "top");
   seedHeaderStack(userDataDir, "right", 7);
@@ -1138,8 +1139,8 @@ test("a header-only rail stacks its top headers clear of the main message", asyn
 });
 
 test("a rail keeps its body open when the other rail's headers partly gather into More", async () => {
-  // The captain's report, "layout reflow is fighting": ending the loop must
-  // not take away a body that still fits above the main message.
+  // Stopping the side panels' fold-and-reopen loop must not take away a body
+  // that still fits above the main message.
   const userDataDir = scratchDir("infinitary-gathered-foot-");
   // The app holds at most 16 panel frames, and a panel reopening over that
   // cap shows its refusal instead of its body.
@@ -1175,7 +1176,8 @@ test("a rail keeps its body open when the other rail's headers partly gather int
 });
 
 test("a rail counts the other rail's lone More row under the main message", async () => {
-  // The captain's choice for very short windows: "Show panel headers".
+  // The header-only fallback (docs/renderer.md) judges its room against what
+  // the other rail leaves under the main message, a lone More row included.
   const userDataDir = scratchDir("infinitary-lone-more-");
   seedHeaderStack(userDataDir, "left", 12, "top");
   seedHeaderStack(userDataDir, "right", 5);
@@ -1211,8 +1213,8 @@ test("a rail counts the other rail's lone More row under the main message", asyn
 });
 
 test("headers only beside the main message leave the other rail's body open", async () => {
-  // The captain's report, "layout reflow is fighting": ending the loop must
-  // not take away a body that still fits above the main message.
+  // Stopping the side panels' fold-and-reopen loop must not take away a body
+  // that still fits above the main message.
   const userDataDir = scratchDir("infinitary-side-margin-");
   seedHeaderStack(userDataDir, "left", 8);
   seedHeaderStack(userDataDir, "right", 1);
@@ -1243,7 +1245,8 @@ test("headers only beside the main message leave the other rail's body open", as
 });
 
 test("a header-only rail keeps the create-panel invitation at its top, in reach", async () => {
-  // The captain's choice for very short windows: "Show panel headers".
+  // The header-only fallback (docs/renderer.md) keeps the create-panel
+  // invitation above the rail's headers, clear of the main message.
   const userDataDir = scratchDir("infinitary-invitation-");
   const db = openDatabase(userDataDir);
   const tasks = new TaskService({ db, strict: true });
