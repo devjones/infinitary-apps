@@ -3459,6 +3459,7 @@
 "recordGoQueued" = "you queued it, which gives it the go once its waits end";
 "recordHandoffDecided" = "The app sent the choice on the reviewer's card to the crewmate after the review closed.";
 "recordHandoffDecision" = "The app sent the choice on the reviewer's card to the crewmate.";
+"recordHandoffHeld" = "The app held a review handoff at %1$@ until the crewmate could take it.";
 "recordHandoffProof" = "Review round %2$@ at %1$@ passed the code; the app asked the crewmate for live validation.";
 "recordHandoffReread" = "The app returned version %2$@ of %1$@ to the reviewer for review round %3$@.";
 "recordHandoffShip" = "Review round %2$@ at %1$@ passed; the app told the crewmate to deliver the change.";

@@ -4186,6 +4186,7 @@
         <item quantity="many">La ronda de revisión %3$s en %2$s encontró %1$s cosas que corregir; la app se las envió al tripulante.</item>
         <item quantity="other">La ronda de revisión %3$s en %2$s encontró %1$s cosas que corregir; la app se las envió al tripulante.</item>
     </plurals>
+    <string name="recordHandoffHeld">La app retuvo una entrega de revisión en %1$s hasta que el tripulante pudo recibirla.</string>
     <string name="recordHandoffProof">La ronda de revisión %2$s en %1$s aprobó el código; la app le pidió al tripulante la validación en vivo.</string>
     <string name="recordHandoffReread">La app devolvió la versión %2$s de %1$s al revisor para la ronda de revisión %3$s.</string>
     <string name="recordHandoffShip">La ronda de revisión %2$s en %1$s se superó; la app le dijo al tripulante que entregue el cambio.</string>

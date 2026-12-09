@@ -3609,6 +3609,7 @@ public enum PhoneMessages {
     public static func `recordHandoffDecided`() -> String { PhoneWords.format("recordHandoffDecided", []) }
     public static func `recordHandoffDecision`() -> String { PhoneWords.format("recordHandoffDecision", []) }
     public static func `recordHandoffFix`(`count`: Int, `head`: String, `round`: String) -> String { PhoneWords.format("recordHandoffFix", [`count`, `head`, `round`]) }
+    public static func `recordHandoffHeld`(`head`: String) -> String { PhoneWords.format("recordHandoffHeld", [`head`]) }
     public static func `recordHandoffProof`(`head`: String, `round`: String) -> String { PhoneWords.format("recordHandoffProof", [`head`, `round`]) }
     public static func `recordHandoffReread`(`change`: String, `head`: String, `round`: String) -> String { PhoneWords.format("recordHandoffReread", [`change`, `head`, `round`]) }
     public static func `recordHandoffShip`(`head`: String, `round`: String) -> String { PhoneWords.format("recordHandoffShip", [`head`, `round`]) }
@@ -10231,6 +10232,7 @@ extension PhoneWords {
         "recordHandoffDecided": [],
         "recordHandoffDecision": [],
         "recordHandoffFix": ["count", "head", "round"],
+        "recordHandoffHeld": ["head"],
         "recordHandoffProof": ["head", "round"],
         "recordHandoffReread": ["change", "head", "round"],
         "recordHandoffShip": ["head", "round"],

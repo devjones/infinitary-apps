@@ -86657,6 +86657,38 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `Review round ${round2} at ${head2} found ${count} things to fix; the app sent them to the crewmate.`;
     }
   }
+  function recordHandoffHeld(input2) {
+    const head2 = input2.head;
+    switch (currentLanguage()) {
+      case "ar":
+        return `احتفظ التطبيق بتسليم مراجعة على النسخة ${head2} حتى استطاع فرد الطاقم استلامه.`;
+      case "de":
+        return `Die App hat eine Review-Übergabe bei ${head2} zurückgehalten, bis das Crewmitglied sie annehmen konnte.`;
+      case "es":
+        return `La app retuvo una entrega de revisión en ${head2} hasta que el tripulante pudo recibirla.`;
+      case "fr":
+        return `L’app a retenu une transmission de revue sur ${head2} jusqu’à ce que l’équipier puisse la recevoir.`;
+      case "ja":
+        return `アプリは${head2}のレビューの引き渡しを、乗組員が受け取れるようになるまで保留しました。`;
+      case "ko":
+        return `앱이 ${head2}의 검토 전달을 선원이 받을 수 있을 때까지 보류했어요.`;
+      case "pt-BR":
+        return `O app reteve uma entrega de revisão em ${head2} até que o tripulante pudesse recebê-la.`;
+      case "ru":
+        return `Приложение задержало передачу ревью на версии ${head2}, пока член экипажа не смог её принять.`;
+      case "vi":
+        return `Ứng dụng đã giữ một lần bàn giao rà soát ở ${head2} cho đến khi thủy thủ có thể nhận.`;
+      case "zh-Hans":
+        return `应用暂扣了 ${head2} 的一次审查交接，直到船员能够接收。`;
+      case "zh-Hant":
+        return `應用程式暫扣了 ${head2} 的一次審查交接，直到船員能夠接收。`;
+      case "en-XA":
+        return `[Ţĥé áþþ ĥéļð á ŕéṽîéŵ ĥáñðöƒƒ áţ ${head2} ûñţîļ ţĥé çŕéŵɱáţé çöûļð ţáķé îţ. ~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The app held a review handoff at ‬${head2}‮ until the crewmate could take it.‬`;
+    }
+    return `The app held a review handoff at ${head2} until the crewmate could take it.`;
+  }
   function recordHandoffProof(input2) {
     const head2 = input2.head;
     const round2 = input2.round;
@@ -189752,6 +189784,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     recordHandoffDecided,
     recordHandoffDecision,
     recordHandoffFix,
+    recordHandoffHeld,
     recordHandoffProof,
     recordHandoffReread,
     recordHandoffShip,
@@ -195112,6 +195145,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "recordHandoffDecided": [],
     "recordHandoffDecision": [],
     "recordHandoffFix": ["count", "head", "round"],
+    "recordHandoffHeld": ["head"],
     "recordHandoffProof": ["head", "round"],
     "recordHandoffReread": ["change", "head", "round"],
     "recordHandoffShip": ["head", "round"],

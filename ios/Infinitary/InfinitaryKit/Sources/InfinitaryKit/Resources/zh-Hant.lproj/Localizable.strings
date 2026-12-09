@@ -3459,6 +3459,7 @@
 "recordGoQueued" = "你把它放入佇列，等待結束後即准許開始";
 "recordHandoffDecided" = "審查結束後，應用程式已把審查者卡片上的選擇傳給船員。";
 "recordHandoffDecision" = "應用程式已把審查者卡片上的選擇傳給船員。";
+"recordHandoffHeld" = "應用程式暫扣了 %1$@ 的一次審查交接，直到船員能夠接收。";
 "recordHandoffProof" = "第 %2$@ 輪審查（%1$@）通過了程式碼，應用程式已請船員進行實測驗證。";
 "recordHandoffReread" = "應用程式已把 %1$@ 的版本 %2$@ 退回給審查者，進行第 %3$@ 輪審查。";
 "recordHandoffShip" = "第 %2$@ 輪審查（%1$@）已通過，應用程式已告訴船員交付這項變更。";

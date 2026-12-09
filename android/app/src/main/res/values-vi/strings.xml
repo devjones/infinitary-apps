@@ -3896,6 +3896,7 @@
     <plurals name="recordHandoffFix">
         <item quantity="other">Vòng rà soát %3$s ở %2$s tìm thấy %1$s điểm cần sửa; ứng dụng đã gửi chúng cho thủy thủ.</item>
     </plurals>
+    <string name="recordHandoffHeld">Ứng dụng đã giữ một lần bàn giao rà soát ở %1$s cho đến khi thủy thủ có thể nhận.</string>
     <string name="recordHandoffProof">Vòng rà soát %2$s ở %1$s đã chấp nhận mã; ứng dụng đã nhờ thủy thủ kiểm chứng trực tiếp.</string>
     <string name="recordHandoffReread">Ứng dụng đã trả phiên bản %2$s của %1$s về cho người rà soát để làm vòng rà soát %3$s.</string>
     <string name="recordHandoffShip">Vòng rà soát %2$s ở %1$s đã qua; ứng dụng đã bảo thủy thủ giao thay đổi.</string>

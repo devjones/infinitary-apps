@@ -3896,6 +3896,7 @@
     <plurals name="recordHandoffFix">
         <item quantity="other">第 %3$s 輪審查（%2$s）發現 %1$s 處需要修正，應用程式已把它們傳給船員。</item>
     </plurals>
+    <string name="recordHandoffHeld">應用程式暫扣了 %1$s 的一次審查交接，直到船員能夠接收。</string>
     <string name="recordHandoffProof">第 %2$s 輪審查（%1$s）通過了程式碼，應用程式已請船員進行實測驗證。</string>
     <string name="recordHandoffReread">應用程式已把 %1$s 的版本 %2$s 退回給審查者，進行第 %3$s 輪審查。</string>
     <string name="recordHandoffShip">第 %2$s 輪審查（%1$s）已通過，應用程式已告訴船員交付這項變更。</string>

@@ -3603,6 +3603,7 @@ recordHandoffCard	count,head,round	count
 recordHandoffDecided		
 recordHandoffDecision		
 recordHandoffFix	count,head,round	count
+recordHandoffHeld	head	
 recordHandoffProof	head,round	
 recordHandoffReread	change,head,round	
 recordHandoffShip	head,round	

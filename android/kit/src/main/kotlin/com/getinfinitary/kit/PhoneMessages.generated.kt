@@ -3609,6 +3609,7 @@ object PhoneMessages {
     fun `recordHandoffDecided`(): String = PhoneWords.format("recordHandoffDecided", listOf())
     fun `recordHandoffDecision`(): String = PhoneWords.format("recordHandoffDecision", listOf())
     fun `recordHandoffFix`(`count`: Int, `head`: String, `round`: String): String = PhoneWords.format("recordHandoffFix", listOf(`count`, `head`, `round`), count = `count`)
+    fun `recordHandoffHeld`(`head`: String): String = PhoneWords.format("recordHandoffHeld", listOf(`head`))
     fun `recordHandoffProof`(`head`: String, `round`: String): String = PhoneWords.format("recordHandoffProof", listOf(`head`, `round`))
     fun `recordHandoffReread`(`change`: String, `head`: String, `round`: String): String = PhoneWords.format("recordHandoffReread", listOf(`change`, `head`, `round`))
     fun `recordHandoffShip`(`head`: String, `round`: String): String = PhoneWords.format("recordHandoffShip", listOf(`head`, `round`))

@@ -3459,6 +3459,7 @@
 "recordGoQueued" = "bạn đã đưa vào hàng chờ, nên tác vụ sẽ chạy ngay khi hết các mục đang chờ";
 "recordHandoffDecided" = "Ứng dụng đã gửi lựa chọn trên thẻ của người rà soát cho thủy thủ sau khi rà soát kết thúc.";
 "recordHandoffDecision" = "Ứng dụng đã gửi lựa chọn trên thẻ của người rà soát cho thủy thủ.";
+"recordHandoffHeld" = "Ứng dụng đã giữ một lần bàn giao rà soát ở %1$@ cho đến khi thủy thủ có thể nhận.";
 "recordHandoffProof" = "Vòng rà soát %2$@ ở %1$@ đã chấp nhận mã; ứng dụng đã nhờ thủy thủ kiểm chứng trực tiếp.";
 "recordHandoffReread" = "Ứng dụng đã trả phiên bản %2$@ của %1$@ về cho người rà soát để làm vòng rà soát %3$@.";
 "recordHandoffShip" = "Vòng rà soát %2$@ ở %1$@ đã qua; ứng dụng đã bảo thủy thủ giao thay đổi.";

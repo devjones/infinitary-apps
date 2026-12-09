@@ -3459,6 +3459,7 @@
 "recordGoQueued" = "대기열에 넣었으므로 기다리는 일이 끝나면 시작이 허용돼요";
 "recordHandoffDecided" = "검토가 끝난 뒤 앱이 검토 담당의 카드에서 고른 선택을 선원에게 보냈어요.";
 "recordHandoffDecision" = "앱이 검토 담당의 카드에서 고른 선택을 선원에게 보냈어요.";
+"recordHandoffHeld" = "앱이 %1$@의 검토 전달을 선원이 받을 수 있을 때까지 보류했어요.";
 "recordHandoffProof" = "%1$@에서 검토 %2$@회차가 코드를 통과시켰고, 앱이 선원에게 실제 검증을 요청했어요.";
 "recordHandoffReread" = "앱이 %1$@의 버전 %2$@을(를) 검토 %3$@회차를 위해 검토 담당에게 돌려보냈어요.";
 "recordHandoffShip" = "%1$@에서 검토 %2$@회차를 통과했고, 앱이 선원에게 변경을 전달하라고 했어요.";

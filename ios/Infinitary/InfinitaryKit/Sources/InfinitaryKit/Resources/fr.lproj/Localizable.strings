@@ -3459,6 +3459,7 @@
 "recordGoQueued" = "vous l'avez mise en attente, ce qui lui donne le feu vert quand ses attentes prennent fin";
 "recordHandoffDecided" = "L’app a envoyé à l’équipier le choix fait sur la carte du relecteur, après la clôture de la revue.";
 "recordHandoffDecision" = "L’app a envoyé à l’équipier le choix fait sur la carte du relecteur.";
+"recordHandoffHeld" = "L’app a retenu une transmission de revue sur %1$@ jusqu’à ce que l’équipier puisse la recevoir.";
 "recordHandoffProof" = "Le tour de revue %2$@ sur %1$@ a validé le code ; l’app a demandé à l’équipier la validation en direct.";
 "recordHandoffReread" = "L’app a renvoyé la version %2$@ de %1$@ au relecteur pour le tour de revue %3$@.";
 "recordHandoffShip" = "Le tour de revue %2$@ sur %1$@ est réussi ; l’app a dit à l’équipier de livrer la modification.";

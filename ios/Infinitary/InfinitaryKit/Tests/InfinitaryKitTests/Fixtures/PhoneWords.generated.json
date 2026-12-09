@@ -2585,6 +2585,7 @@
   {"said":{"m":"recordHandoffFix","a":{"count":1,"head":"‹head›","round":"‹round›"}},"words":"Review round ‹round› at ‹head› found 1 thing to fix; the app sent it to the crewmate."},
   {"said":{"m":"recordHandoffFix","a":{"count":2,"head":"‹head›","round":"‹round›"}},"words":"Review round ‹round› at ‹head› found 2 things to fix; the app sent them to the crewmate."},
   {"said":{"m":"recordHandoffFix","a":{"count":1234,"head":"‹head›","round":"‹round›"}},"words":"Review round ‹round› at ‹head› found 1,234 things to fix; the app sent them to the crewmate."},
+  {"said":{"m":"recordHandoffHeld","a":{"head":"‹head›"}},"words":"The app held a review handoff at ‹head› until the crewmate could take it."},
   {"said":{"m":"recordHandoffProof","a":{"head":"‹head›","round":"‹round›"}},"words":"Review round ‹round› at ‹head› passed the code; the app asked the crewmate for live validation."},
   {"said":{"m":"recordHandoffReread","a":{"change":"‹change›","head":"‹head›","round":"‹round›"}},"words":"The app returned version ‹head› of ‹change› to the reviewer for review round ‹round›."},
   {"said":{"m":"recordHandoffShip","a":{"head":"‹head›","round":"‹round›"}},"words":"Review round ‹round› at ‹head› passed; the app told the crewmate to deliver the change."},

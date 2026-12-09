@@ -3896,6 +3896,7 @@
     <plurals name="recordHandoffFix">
         <item quantity="other">レビューの第%3$sラウンド（%2$s）で直す点が%1$s件見つかり、アプリが乗組員に送りました。</item>
     </plurals>
+    <string name="recordHandoffHeld">アプリは%1$sのレビューの引き渡しを、乗組員が受け取れるようになるまで保留しました。</string>
     <string name="recordHandoffProof">レビューの第%2$sラウンド（%1$s）でコードが通り、アプリが乗組員に実地検証を頼みました。</string>
     <string name="recordHandoffReread">アプリが %1$s のバージョン %2$s を、レビューの第%3$sラウンドのためにレビュー担当へ戻しました。</string>
     <string name="recordHandoffShip">レビューの第%2$sラウンド（%1$s）が通り、アプリが乗組員に変更を届けるよう伝えました。</string>

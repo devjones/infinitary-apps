@@ -3459,6 +3459,7 @@
 "recordGoQueued" = "du hast es eingereiht, das gibt es frei, sobald seine Wartezeiten enden";
 "recordHandoffDecided" = "Die App hat die Wahl auf der Karte des Reviewers an das Crewmitglied geschickt, nachdem das Review abgeschlossen war.";
 "recordHandoffDecision" = "Die App hat die Wahl auf der Karte des Reviewers an das Crewmitglied geschickt.";
+"recordHandoffHeld" = "Die App hat eine Review-Übergabe bei %1$@ zurückgehalten, bis das Crewmitglied sie annehmen konnte.";
 "recordHandoffProof" = "Review-Runde %2$@ bei %1$@ hat den Code bestanden; die App hat das Crewmitglied um die Live-Prüfung gebeten.";
 "recordHandoffReread" = "Die App hat Version %2$@ von %1$@ für Review-Runde %3$@ an den Reviewer zurückgegeben.";
 "recordHandoffShip" = "Review-Runde %2$@ bei %1$@ ist bestanden; die App hat dem Crewmitglied gesagt, die Änderung auszuliefern.";

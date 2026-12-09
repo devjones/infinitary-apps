@@ -3459,6 +3459,7 @@
 "recordGoQueued" = "你把它放入队列，等待结束后即准许开始";
 "recordHandoffDecided" = "审查结束后，应用已把审查者卡片上的选择发给船员。";
 "recordHandoffDecision" = "应用已把审查者卡片上的选择发给船员。";
+"recordHandoffHeld" = "应用暂扣了 %1$@ 的一次审查交接，直到船员能够接收。";
 "recordHandoffProof" = "第 %2$@ 轮审查（%1$@）通过了代码，应用已请船员做实测验证。";
 "recordHandoffReread" = "应用已把 %1$@ 的版本 %2$@ 退回给审查者，进行第 %3$@ 轮审查。";
 "recordHandoffShip" = "第 %2$@ 轮审查（%1$@）已通过，应用已告诉船员交付这项更改。";

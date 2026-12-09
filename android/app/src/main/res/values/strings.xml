@@ -4041,6 +4041,7 @@
         <item quantity="one">Review round %3$s at %2$s found %1$s thing to fix; the app sent it to the crewmate.</item>
         <item quantity="other">Review round %3$s at %2$s found %1$s things to fix; the app sent them to the crewmate.</item>
     </plurals>
+    <string name="recordHandoffHeld">The app held a review handoff at %1$s until the crewmate could take it.</string>
     <string name="recordHandoffProof">Review round %2$s at %1$s passed the code; the app asked the crewmate for live validation.</string>
     <string name="recordHandoffReread">The app returned version %2$s of %1$s to the reviewer for review round %3$s.</string>
     <string name="recordHandoffShip">Review round %2$s at %1$s passed; the app told the crewmate to deliver the change.</string>

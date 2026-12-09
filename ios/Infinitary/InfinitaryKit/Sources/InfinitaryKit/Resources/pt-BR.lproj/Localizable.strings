@@ -3459,6 +3459,7 @@
 "recordGoQueued" = "você a colocou na fila, o que dá sinal verde quando as esperas terminarem";
 "recordHandoffDecided" = "O app enviou ao tripulante a escolha feita no cartão do revisor, depois que a revisão terminou.";
 "recordHandoffDecision" = "O app enviou ao tripulante a escolha feita no cartão do revisor.";
+"recordHandoffHeld" = "O app reteve uma entrega de revisão em %1$@ até que o tripulante pudesse recebê-la.";
 "recordHandoffProof" = "A rodada de revisão %2$@ em %1$@ aprovou o código; o app pediu ao tripulante a validação ao vivo.";
 "recordHandoffReread" = "O app devolveu a versão %2$@ de %1$@ ao revisor para a rodada de revisão %3$@.";
 "recordHandoffShip" = "A rodada de revisão %2$@ em %1$@ foi aprovada; o app disse ao tripulante para entregar a mudança.";

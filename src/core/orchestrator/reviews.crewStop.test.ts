@@ -14,8 +14,8 @@ import { gitRepo } from "../../../tests/helpers/crewHarnessGit";
 import { pngImage } from "../../../tests/helpers/images";
 import { standingApproval } from "../../../tests/helpers/settleHarness";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
-import { SUPERVISOR_STEER } from "./crewRuntime";
 import { condenseActivity } from "../tasks/recordActivity";
+import { SUPERVISOR_STEER } from "./crewRuntime";
 import { REVIEW_HANDOFF_NEXT, REVIEW_NEW_HEAD_NEXT } from "./reportWakes";
 
 // This file chains real git and is not about the utility-QoS clamp, so what
