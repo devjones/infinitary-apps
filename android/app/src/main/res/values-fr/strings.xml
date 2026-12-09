@@ -2321,6 +2321,10 @@
     <string name="integrationsMcpEditUnavailable">Seule la commande d’un serveur MCP local peut être modifiée ici.</string>
     <string name="integrationsMcpGrantStale">Rouvrez l’onglet Intégrations et vérifiez la commande avant de l’autoriser à nouveau.</string>
     <string name="integrationsMcpGrantUpdateView">Mettez à jour l’application qui affiche les réglages avant d’autoriser une commande MCP locale.</string>
+    <string name="integrationsMcpHeld">Retenu par votre organisation</string>
+    <string name="integrationsMcpHeldDetail">La politique de votre organisation n’atteint un serveur MCP sur cet ordinateur qu’à localhost ou 127.0.0.1, avec un port de 1024 à 65535 : celui-ci ne démarre donc pas. Retirez-le, ou ajoutez-le de nouveau à une telle adresse.</string>
+    <string name="integrationsMcpLoopbackRule">La politique de votre organisation n’atteint un serveur MCP sur cet ordinateur qu’à localhost ou 127.0.0.1, avec un port de 1024 à 65535 écrit dans l’adresse.</string>
+    <string name="integrationsMcpLoopbackSignIn">La connexion du serveur à %1$s est sur cet ordinateur, et la politique de votre organisation ne l’atteint qu’à localhost ou 127.0.0.1, avec un port de 1024 à 65535 écrit dans l’adresse.</string>
     <string name="integrationsMcpNameTooLong">Le nom peut contenir au plus %1$s caractères.</string>
     <string name="integrationsMcpNeedsSignIn">doit se reconnecter</string>
     <string name="integrationsMcpNoRegistration">%1$s ne laisse pas Infinitary s’enregistrer lui-même pour se connecter. Enregistrez-y votre propre app, puis connectez-vous avec son ID sous « Utiliser votre propre app » dans le formulaire de serveur MCP.</string>
@@ -5886,10 +5890,13 @@
     <string name="settingsPolicyFrom">Depuis %1$s</string>
     <string name="settingsPolicyHeading">Défini par votre organisation</string>
     <string name="settingsPolicyIntro">Votre organisation gère ces réglages sur cet ordinateur. Ils ne peuvent pas être modifiés ici.</string>
+    <string name="settingsPolicyLimited">Limité</string>
     <string name="settingsPolicyListAllowedNone">Rien n’est autorisé.</string>
     <string name="settingsPolicyListAllowedOnly">Uniquement %1$s.</string>
     <string name="settingsPolicyListBlocked">Bloqué : %1$s.</string>
     <string name="settingsPolicyListBlockedNone">Rien n’est bloqué.</string>
+    <string name="settingsPolicyLoopbackMcp">Serveurs MCP sur cet ordinateur</string>
+    <string name="settingsPolicyLoopbackMcpLimited">Limité. Un serveur MCP sur cet ordinateur n’est atteint qu’à localhost ou 127.0.0.1, avec un port de 1024 à 65535.</string>
     <string name="settingsPolicyOff">Désactivé</string>
     <string name="settingsPolicyOn">Autorisé</string>
     <string name="settingsPolicyRemote">Connexions depuis d’autres appareils</string>
@@ -5903,7 +5910,7 @@
     <string name="settingsPolicyUnknownValues">Valeurs de liste que cette version ne connaît pas</string>
     <string name="settingsPolicyUnknownValuesDescription">%1$s. Cette version d’Infinitary n’autorise et ne bloque rien pour elles.</string>
     <string name="settingsPolicyUnreadable">Stratégie illisible</string>
-    <string name="settingsPolicyUnreadableDescription">Infinitary n’a pas pu la lire : les navigateurs des tâches et les connexions depuis d’autres appareils restent désactivés jusqu’à ce qu’il y parvienne.</string>
+    <string name="settingsPolicyUnreadableDescription">Infinitary n’a pas pu la lire : les navigateurs des tâches et les connexions depuis d’autres appareils restent désactivés, et les serveurs MCP sur cet ordinateur restent limités, jusqu’à ce qu’il y parvienne.</string>
     <string name="settingsPrivateSitesEmpty">Aucun pour l’instant. Quand un équipier en a besoin d’un, votre second vous demande d’abord.</string>
     <string name="settingsPrivateSitesLead">Les sites du réseau de votre bureau, de votre domicile ou de votre VPN que les navigateurs des tâches peuvent ouvrir. La liste s’applique à tous vos ordinateurs.</string>
     <string name="settingsPrivateSitesOpen">Site</string>

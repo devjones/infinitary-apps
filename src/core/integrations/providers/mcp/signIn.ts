@@ -101,6 +101,8 @@ export async function signInToServer(options: {
   signal: AbortSignal;
   now: () => number;
   resolve?: McpResolver;
+  /** The administrator's `restrictLoopbackMcp` is on (`checkSignInAddress`). */
+  restrictLoopback?: boolean;
   /** The person's own app, which signs in where the sign-in registers none. */
   app?: McpOwnApp;
   /** The fixed port the person's own app returns to (`MCP_OWN_APP_PORT`). */
@@ -114,7 +116,8 @@ export async function signInToServer(options: {
   declared?: readonly string[];
 }): Promise<McpIssued> {
   const { name, server, network, signal, app } = options;
-  const guarded = guardedSignInFetch(network, options.resolve);
+  const restrict = options.restrictLoopback === true;
+  const guarded = guardedSignInFetch(network, options.resolve, restrict);
   // Each request ends at Cancel or when the sign-in stops answering, so a
   // silent address never holds Connect.
   const fetchFn: typeof guarded = (url, init = {}) =>
@@ -146,7 +149,7 @@ export async function signInToServer(options: {
   if (!app && !metadata.registration_endpoint)
     throw new McpSignInError(m.integrationsMcpNoRegistration({ name }));
   const resource = resourceOf(server, info.resourceMetadata?.resource, name);
-  await checkEndpoints(metadata, network, options.resolve);
+  await checkEndpoints(metadata, network, options.resolve, restrict);
   // The person approves their own app on the sign-in page's site, so its
   // code and secret go to no other: a server could otherwise have a real
   // service's app approved there while the trade for keys reaches its own.
@@ -296,6 +299,7 @@ async function checkEndpoints(
   metadata: AuthorizationServerMetadata,
   network: CustomNetworkMode,
   resolve: McpResolver | undefined,
+  restrictLoopback: boolean,
 ) {
   for (const address of [
     metadata.authorization_endpoint,
@@ -310,7 +314,7 @@ async function checkEndpoints(
     } catch {
       throw new McpAddressError("The server's sign-in names an address that cannot be read.");
     }
-    await checkSignInAddress(url, network, resolve);
+    await checkSignInAddress(url, network, resolve, restrictLoopback);
   }
 }
 

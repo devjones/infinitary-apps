@@ -2392,6 +2392,10 @@
     <string name="integrationsMcpEditUnavailable">Здесь можно изменить только команду локального сервера MCP.</string>
     <string name="integrationsMcpGrantStale">Снова откройте вкладку «Интеграции» и проверьте команду, прежде чем одобрить её ещё раз.</string>
     <string name="integrationsMcpGrantUpdateView">Обновите приложение, в котором открыты Настройки, прежде чем одобрять локальную команду MCP.</string>
+    <string name="integrationsMcpHeld">Остановлен вашей организацией</string>
+    <string name="integrationsMcpHeldDetail">Политика вашей организации разрешает обращаться к MCP-серверу на этом компьютере только по адресу localhost или 127.0.0.1 с портом от 1024 до 65535, поэтому этот сервер не запускается. Удалите его или добавьте заново по такому адресу.</string>
+    <string name="integrationsMcpLoopbackRule">Политика вашей организации разрешает обращаться к MCP-серверу на этом компьютере только по адресу localhost или 127.0.0.1 с портом от 1024 до 65535, указанным в адресе.</string>
+    <string name="integrationsMcpLoopbackSignIn">Вход для сервера по адресу %1$s находится на этом компьютере, а политика вашей организации разрешает обращаться к нему только по адресу localhost или 127.0.0.1 с портом от 1024 до 65535, указанным в адресе.</string>
     <string name="integrationsMcpNameTooLong">Название может содержать не более %1$s символов.</string>
     <string name="integrationsMcpNeedsSignIn">нужно войти снова</string>
     <string name="integrationsMcpNoRegistration">Сервер %1$s не позволяет Infinitary самостоятельно зарегистрироваться для входа. Зарегистрируйте там своё приложение, затем подключитесь с его ID в пункте «Использовать своё приложение» в форме сервера MCP.</string>
@@ -6070,10 +6074,13 @@
     <string name="settingsPolicyFrom">Источник: %1$s</string>
     <string name="settingsPolicyHeading">Задано вашей организацией</string>
     <string name="settingsPolicyIntro">Ваша организация управляет этими настройками на этом компьютере. Здесь их изменить нельзя.</string>
+    <string name="settingsPolicyLimited">Ограничено</string>
     <string name="settingsPolicyListAllowedNone">Ничего не разрешено.</string>
     <string name="settingsPolicyListAllowedOnly">Только %1$s.</string>
     <string name="settingsPolicyListBlocked">Заблокировано: %1$s.</string>
     <string name="settingsPolicyListBlockedNone">Ничего не заблокировано.</string>
+    <string name="settingsPolicyLoopbackMcp">MCP-серверы на этом компьютере</string>
+    <string name="settingsPolicyLoopbackMcpLimited">Ограничено. К MCP-серверу на этом компьютере обращаются только по адресу localhost или 127.0.0.1 с портом от 1024 до 65535.</string>
     <string name="settingsPolicyOff">Отключено</string>
     <string name="settingsPolicyOn">Разрешено</string>
     <string name="settingsPolicyRemote">Подключения с других устройств</string>
@@ -6087,7 +6094,7 @@
     <string name="settingsPolicyUnknownValues">Значения списков, которых эта версия не знает</string>
     <string name="settingsPolicyUnknownValuesDescription">%1$s. Эта версия Infinitary ничего не разрешает и не блокирует из-за них.</string>
     <string name="settingsPolicyUnreadable">Не удалось прочитать политику</string>
-    <string name="settingsPolicyUnreadableDescription">Infinitary не удалось прочитать политику. Пока она недоступна, браузеры задач и подключения с других устройств отключены.</string>
+    <string name="settingsPolicyUnreadableDescription">Infinitary не удалось прочитать политику. Пока она недоступна, браузеры задач и подключения с других устройств отключены, а MCP-серверы на этом компьютере ограничены.</string>
     <string name="settingsPrivateSitesEmpty">Список пуст. Когда члену экипажа понадобится такой сайт, ваш старпом сначала спросит вас.</string>
     <string name="settingsPrivateSitesLead">Сайты в вашей офисной, домашней сети или в сети VPN, которые могут открывать браузеры задач. Список действует на всех ваших компьютерах.</string>
     <string name="settingsPrivateSitesOpen">Сайт</string>

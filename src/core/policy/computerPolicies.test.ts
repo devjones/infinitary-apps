@@ -46,6 +46,7 @@ describe("a task's policy", () => {
     expect(taskPolicy(port(fileSays({ disableBrowser: true }), said), "mini")).toEqual({
       disableBrowser: true,
       disableRemoteAccess: false,
+      restrictLoopbackMcp: false,
     });
   });
 
@@ -55,10 +56,12 @@ describe("a task's policy", () => {
     expect(taskPolicy(port(UNMANAGED, said), "mini")).toEqual({
       disableBrowser: false,
       disableRemoteAccess: true,
+      restrictLoopbackMcp: false,
     });
     expect(taskPolicy(port(UNMANAGED, said), null)).toEqual({
       disableBrowser: false,
       disableRemoteAccess: false,
+      restrictLoopbackMcp: false,
     });
   });
 });
@@ -81,7 +84,11 @@ describe("a computer that runs work says its policy", () => {
       expect(sent).toEqual([UNMANAGED]);
       writeFileSync(join(folder, "managed-policy.json"), '{"disableRemoteAccess": true}');
       await owner.refresh();
-      expect(sent.at(-1)?.effective).toEqual({ disableBrowser: false, disableRemoteAccess: true });
+      expect(sent.at(-1)?.effective).toEqual({
+        disableBrowser: false,
+        disableRemoteAccess: true,
+        restrictLoopbackMcp: false,
+      });
       // A read that finds the same policy says nothing more.
       await owner.refresh();
       expect(sent).toHaveLength(2);

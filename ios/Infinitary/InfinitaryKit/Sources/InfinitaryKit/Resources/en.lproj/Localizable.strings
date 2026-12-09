@@ -1964,6 +1964,10 @@
 "integrationsMcpEditUnavailable" = "Only a local MCP server’s command can be edited here.";
 "integrationsMcpGrantStale" = "Reopen the Integrations tab and review the command before granting approval again.";
 "integrationsMcpGrantUpdateView" = "Update the app showing Settings before granting approval for a local MCP command.";
+"integrationsMcpHeld" = "Held by your organization";
+"integrationsMcpHeldDetail" = "Your organization's policy reaches an MCP server on this computer only at localhost or 127.0.0.1, with a port from 1024 to 65535, so this one does not start. Remove it, or add it again at such an address.";
+"integrationsMcpLoopbackRule" = "Your organization's policy reaches an MCP server on this computer only at localhost or 127.0.0.1, with a port from 1024 to 65535 written in the address.";
+"integrationsMcpLoopbackSignIn" = "The server's sign-in at %1$@ is on this computer, and your organization's policy reaches it only at localhost or 127.0.0.1, with a port from 1024 to 65535 written in the address.";
 "integrationsMcpNameTooLong" = "A name can be at most %1$@ characters long.";
 "integrationsMcpNeedsSignIn" = "needs a sign-in again";
 "integrationsMcpNoRegistration" = "%1$@ does not let Infinitary register itself to sign in. Register an app of your own there, then connect with its ID under “Use an app of your own” in the MCP server form.";
@@ -4964,10 +4968,13 @@
 "settingsPolicyFrom" = "From %1$@";
 "settingsPolicyHeading" = "Set by your organization";
 "settingsPolicyIntro" = "Your organization manages these settings on this computer. They cannot be changed here.";
+"settingsPolicyLimited" = "Limited";
 "settingsPolicyListAllowedNone" = "Nothing is allowed.";
 "settingsPolicyListAllowedOnly" = "Only %1$@.";
 "settingsPolicyListBlocked" = "Blocked: %1$@.";
 "settingsPolicyListBlockedNone" = "Nothing is blocked.";
+"settingsPolicyLoopbackMcp" = "MCP servers on this computer";
+"settingsPolicyLoopbackMcpLimited" = "Limited. An MCP server on this computer is reached only at localhost or 127.0.0.1, with a port from 1024 to 65535.";
 "settingsPolicyOff" = "Off";
 "settingsPolicyOn" = "Allowed";
 "settingsPolicyRemote" = "Connections from other devices";
@@ -4981,7 +4988,7 @@
 "settingsPolicyUnknownValues" = "List values this version does not know";
 "settingsPolicyUnknownValuesDescription" = "%1$@. This version of Infinitary allows and blocks nothing for them.";
 "settingsPolicyUnreadable" = "Policy that could not be read";
-"settingsPolicyUnreadableDescription" = "Infinitary could not read it, so task browsers and connections from other devices stay off until it can.";
+"settingsPolicyUnreadableDescription" = "Infinitary could not read it, so task browsers and connections from other devices stay off, and MCP servers on this computer stay limited, until it can.";
 "settingsPrivateSitesEmpty" = "None listed. When a crewmate needs one, your first mate asks you first.";
 "settingsPrivateSitesLead" = "Sites on your office, home or VPN network that task browsers may open. The list applies on all your computers.";
 "settingsPrivateSitesOpen" = "Site";

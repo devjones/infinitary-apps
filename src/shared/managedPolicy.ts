@@ -29,6 +29,7 @@ export type PolicyRules = Readonly<Record<string, PolicyKeyRule>>;
 export const POLICY_KEY_RULES = {
   disableBrowser: { kind: "switch" },
   disableRemoteAccess: { kind: "switch" },
+  restrictLoopbackMcp: { kind: "switch" },
 } as const satisfies PolicyRules;
 export type ManagedPolicyKey = keyof typeof POLICY_KEY_RULES;
 
@@ -112,8 +113,9 @@ const listItem = z.string().max(POLICY_LIST_ITEM_LENGTH_MAX);
 /**
  * The shapes a key table reads and reports in. List items are plain strings
  * here, never the table's own item, so a home reads a newer computer's item
- * it does not know. A list key a report leaves out, as an older computer's
- * does, reads as no limit and nothing blocked: that computer applies none.
+ * it does not know. A key a report leaves out, as an older computer's does
+ * for a key added after it (`restrictLoopbackMcp`, `restrict-loopback-mcp.md`),
+ * reads as off, no limit and nothing blocked: that computer applies none.
  */
 export function policySchemasFor<T extends PolicyRules>(rules: T) {
   const values: Record<string, z.ZodType> = {};
@@ -121,7 +123,7 @@ export function policySchemasFor<T extends PolicyRules>(rules: T) {
   for (const [key, rule] of Object.entries(rules)) {
     if (rule.kind === "switch") {
       values[key] = z.boolean().optional();
-      effective[key] = z.boolean();
+      effective[key] = z.boolean().default(false);
     } else {
       values[key] = z.array(listItem).max(POLICY_LIST_ITEMS_MAX).optional();
       effective[key] =

@@ -70959,6 +70959,131 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Update the app showing Settings before granting approval for a local MCP command.`;
   }
+  function integrationsMcpHeld() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أوقفته مؤسستك`;
+      case "de":
+        return `Von deiner Organisation angehalten`;
+      case "es":
+        return `Retenido por tu organización`;
+      case "fr":
+        return `Retenu par votre organisation`;
+      case "ja":
+        return `組織が停止中`;
+      case "ko":
+        return `조직이 멈춰 둠`;
+      case "pt-BR":
+        return `Retido pela sua organização`;
+      case "ru":
+        return `Остановлен вашей организацией`;
+      case "vi":
+        return `Bị tổ chức của bạn giữ lại`;
+      case "zh-Hans":
+        return `已被你的组织暂停`;
+      case "zh-Hant":
+        return `已被你的組織暫停`;
+      case "en-XA":
+        return `[Ĥéļð ƀý ýöûŕ öŕĝáñîžáţîöñ ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Held by your organization‬`;
+    }
+    return `Held by your organization`;
+  }
+  function integrationsMcpHeldDetail() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا تصل سياسة مؤسستك إلى خادم MCP على هذا الحاسوب إلا عبر localhost أو 127.0.0.1، بمنفذ من 1024 إلى 65535، لذا لا يبدأ هذا الخادم. أزله، أو أضفه من جديد بعنوان كهذا.`;
+      case "de":
+        return `Die Richtlinie deiner Organisation erreicht einen MCP-Server auf diesem Computer nur unter localhost oder 127.0.0.1 mit einem Port von 1024 bis 65535, deshalb startet dieser nicht. Entferne ihn oder füge ihn unter einer solchen Adresse neu hinzu.`;
+      case "es":
+        return `La política de tu organización solo llega a un servidor MCP en esta computadora en localhost o 127.0.0.1, con un puerto de 1024 a 65535, así que este no se inicia. Quítalo o vuelve a agregarlo en una dirección así.`;
+      case "fr":
+        return `La politique de votre organisation n’atteint un serveur MCP sur cet ordinateur qu’à localhost ou 127.0.0.1, avec un port de 1024 à 65535 : celui-ci ne démarre donc pas. Retirez-le, ou ajoutez-le de nouveau à une telle adresse.`;
+      case "ja":
+        return `組織のポリシーでは、このコンピューター上の MCP サーバーには localhost または 127.0.0.1 の、1024 から 65535 までのポートでしか接続しません。そのため、このサーバーは起動しません。削除するか、そのようなアドレスで追加し直してください。`;
+      case "ko":
+        return `조직의 정책은 이 컴퓨터의 MCP 서버에 localhost 또는 127.0.0.1, 그리고 1024부터 65535까지의 포트로만 연결해요. 그래서 이 서버는 시작하지 않아요. 제거하거나 그런 주소로 다시 추가하세요.`;
+      case "pt-BR":
+        return `A política da sua organização só alcança um servidor MCP neste computador em localhost ou 127.0.0.1, com uma porta de 1024 a 65535, então este não inicia. Remova-o ou adicione-o de novo em um endereço assim.`;
+      case "ru":
+        return `Политика вашей организации разрешает обращаться к MCP-серверу на этом компьютере только по адресу localhost или 127.0.0.1 с портом от 1024 до 65535, поэтому этот сервер не запускается. Удалите его или добавьте заново по такому адресу.`;
+      case "vi":
+        return `Chính sách của tổ chức bạn chỉ kết nối tới máy chủ MCP trên máy tính này qua localhost hoặc 127.0.0.1, với cổng từ 1024 đến 65535, nên máy chủ này không khởi động. Hãy gỡ nó, hoặc thêm lại ở một địa chỉ như vậy.`;
+      case "zh-Hans":
+        return `你的组织的策略只通过 localhost 或 127.0.0.1、端口 1024 到 65535 连接这台电脑上的 MCP 服务器，所以这个服务器不会启动。请移除它，或用这样的地址重新添加。`;
+      case "zh-Hant":
+        return `你的組織的政策只透過 localhost 或 127.0.0.1、連接埠 1024 到 65535 連線這台電腦上的 MCP 伺服器，所以這個伺服器不會啟動。請移除它，或用這樣的位址重新加入。`;
+      case "en-XA":
+        return `[Ýöûŕ öŕĝáñîžáţîöñ'š þöļîçý ŕéáçĥéš áñ ṀÇÞ šéŕṽéŕ öñ ţĥîš çöɱþûţéŕ öñļý áţ ļöçáļĥöšţ öŕ 127.0.0.1, ŵîţĥ á þöŕţ ƒŕöɱ 1024 ţö 65535, šö ţĥîš öñé ðöéš ñöţ šţáŕţ. Ŕéɱöṽé îţ, öŕ áðð îţ áĝáîñ áţ šûçĥ áñ áððŕéšš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your organization's policy reaches an MCP server on this computer only at localhost or 127.0.0.1, with a port from 1024 to 65535, so this one does not start. Remove it, or add it again at such an address.‬`;
+    }
+    return `Your organization's policy reaches an MCP server on this computer only at localhost or 127.0.0.1, with a port from 1024 to 65535, so this one does not start. Remove it, or add it again at such an address.`;
+  }
+  function integrationsMcpLoopbackRule() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا تصل سياسة مؤسستك إلى خادم MCP على هذا الحاسوب إلا عبر localhost أو 127.0.0.1، بمنفذ من 1024 إلى 65535 مكتوب في العنوان.`;
+      case "de":
+        return `Die Richtlinie deiner Organisation erreicht einen MCP-Server auf diesem Computer nur unter localhost oder 127.0.0.1, mit einem Port von 1024 bis 65535 in der Adresse.`;
+      case "es":
+        return `La política de tu organización solo llega a un servidor MCP en esta computadora en localhost o 127.0.0.1, con un puerto de 1024 a 65535 escrito en la dirección.`;
+      case "fr":
+        return `La politique de votre organisation n’atteint un serveur MCP sur cet ordinateur qu’à localhost ou 127.0.0.1, avec un port de 1024 à 65535 écrit dans l’adresse.`;
+      case "ja":
+        return `組織のポリシーでは、このコンピューター上の MCP サーバーには、アドレスに 1024 から 65535 までのポートを書いた localhost または 127.0.0.1 でしか接続しません。`;
+      case "ko":
+        return `조직의 정책은 이 컴퓨터의 MCP 서버에 주소에 1024부터 65535까지의 포트를 적은 localhost 또는 127.0.0.1로만 연결해요.`;
+      case "pt-BR":
+        return `A política da sua organização só alcança um servidor MCP neste computador em localhost ou 127.0.0.1, com uma porta de 1024 a 65535 escrita no endereço.`;
+      case "ru":
+        return `Политика вашей организации разрешает обращаться к MCP-серверу на этом компьютере только по адресу localhost или 127.0.0.1 с портом от 1024 до 65535, указанным в адресе.`;
+      case "vi":
+        return `Chính sách của tổ chức bạn chỉ kết nối tới máy chủ MCP trên máy tính này qua localhost hoặc 127.0.0.1, với cổng từ 1024 đến 65535 ghi trong địa chỉ.`;
+      case "zh-Hans":
+        return `你的组织的策略只通过 localhost 或 127.0.0.1 连接这台电脑上的 MCP 服务器，并且地址里要写明 1024 到 65535 之间的端口。`;
+      case "zh-Hant":
+        return `你的組織的政策只透過 localhost 或 127.0.0.1 連線這台電腦上的 MCP 伺服器，而且位址裡要寫明 1024 到 65535 之間的連接埠。`;
+      case "en-XA":
+        return `[Ýöûŕ öŕĝáñîžáţîöñ'š þöļîçý ŕéáçĥéš áñ ṀÇÞ šéŕṽéŕ öñ ţĥîš çöɱþûţéŕ öñļý áţ ļöçáļĥöšţ öŕ 127.0.0.1, ŵîţĥ á þöŕţ ƒŕöɱ 1024 ţö 65535 ŵŕîţţéñ îñ ţĥé áððŕéšš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your organization's policy reaches an MCP server on this computer only at localhost or 127.0.0.1, with a port from 1024 to 65535 written in the address.‬`;
+    }
+    return `Your organization's policy reaches an MCP server on this computer only at localhost or 127.0.0.1, with a port from 1024 to 65535 written in the address.`;
+  }
+  function integrationsMcpLoopbackSignIn(input2) {
+    const host = input2.host;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تسجيل دخول الخادم في ${host} موجود على هذا الحاسوب، ولا تصل إليه سياسة مؤسستك إلا عبر localhost أو 127.0.0.1، بمنفذ من 1024 إلى 65535 مكتوب في العنوان.`;
+      case "de":
+        return `Die Anmeldung des Servers unter ${host} liegt auf diesem Computer, und die Richtlinie deiner Organisation erreicht sie nur unter localhost oder 127.0.0.1, mit einem Port von 1024 bis 65535 in der Adresse.`;
+      case "es":
+        return `El inicio de sesión del servidor en ${host} está en esta computadora, y la política de tu organización solo llega a él en localhost o 127.0.0.1, con un puerto de 1024 a 65535 escrito en la dirección.`;
+      case "fr":
+        return `La connexion du serveur à ${host} est sur cet ordinateur, et la politique de votre organisation ne l’atteint qu’à localhost ou 127.0.0.1, avec un port de 1024 à 65535 écrit dans l’adresse.`;
+      case "ja":
+        return `${host} にあるサーバーのサインインはこのコンピューター上にあります。組織のポリシーでは、アドレスに 1024 から 65535 までのポートを書いた localhost または 127.0.0.1 でしか接続しません。`;
+      case "ko":
+        return `${host}에 있는 서버의 로그인은 이 컴퓨터에 있어요. 조직의 정책은 주소에 1024부터 65535까지의 포트를 적은 localhost 또는 127.0.0.1로만 연결해요.`;
+      case "pt-BR":
+        return `O login do servidor em ${host} está neste computador, e a política da sua organização só o alcança em localhost ou 127.0.0.1, com uma porta de 1024 a 65535 escrita no endereço.`;
+      case "ru":
+        return `Вход для сервера по адресу ${host} находится на этом компьютере, а политика вашей организации разрешает обращаться к нему только по адресу localhost или 127.0.0.1 с портом от 1024 до 65535, указанным в адресе.`;
+      case "vi":
+        return `Trang đăng nhập của máy chủ tại ${host} nằm trên máy tính này, và chính sách của tổ chức bạn chỉ kết nối tới nó qua localhost hoặc 127.0.0.1, với cổng từ 1024 đến 65535 ghi trong địa chỉ.`;
+      case "zh-Hans":
+        return `服务器在 ${host} 的登录位于这台电脑上，你的组织的策略只通过 localhost 或 127.0.0.1 连接它，并且地址里要写明 1024 到 65535 之间的端口。`;
+      case "zh-Hant":
+        return `伺服器在 ${host} 的登入位於這台電腦上，你的組織的政策只透過 localhost 或 127.0.0.1 連線它，而且位址裡要寫明 1024 到 65535 之間的連接埠。`;
+      case "en-XA":
+        return `[Ţĥé šéŕṽéŕ'š šîĝñ-îñ áţ ${host} îš öñ ţĥîš çöɱþûţéŕ, áñð ýöûŕ öŕĝáñîžáţîöñ'š þöļîçý ŕéáçĥéš îţ öñļý áţ ļöçáļĥöšţ öŕ 127.0.0.1, ŵîţĥ á þöŕţ ƒŕöɱ 1024 ţö 65535 ŵŕîţţéñ îñ ţĥé áððŕéšš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The server's sign-in at ‬${host}‮ is on this computer, and your organization's policy reaches it only at localhost or 127.0.0.1, with a port from 1024 to 65535 written in the address.‬`;
+    }
+    return `The server's sign-in at ${host} is on this computer, and your organization's policy reaches it only at localhost or 127.0.0.1, with a port from 1024 to 65535 written in the address.`;
+  }
   function integrationsMcpNameTooLong(input2) {
     const max = input2.max;
     switch (currentLanguage()) {
@@ -137829,6 +137954,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Your organization manages these settings on this computer. They cannot be changed here.`;
   }
+  function settingsPolicyLimited() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مقيّد`;
+      case "de":
+        return `Eingeschränkt`;
+      case "es":
+        return `Limitado`;
+      case "fr":
+        return `Limité`;
+      case "ja":
+        return `制限中`;
+      case "ko":
+        return `제한됨`;
+      case "pt-BR":
+        return `Limitado`;
+      case "ru":
+        return `Ограничено`;
+      case "vi":
+        return `Bị giới hạn`;
+      case "zh-Hans":
+        return `受限`;
+      case "zh-Hant":
+        return `受限`;
+      case "en-XA":
+        return `[Ļîɱîţéð ~~~]`;
+      case "ar-XB":
+        return `‮Limited‬`;
+    }
+    return `Limited`;
+  }
   function settingsPolicyListAllowedNone() {
     switch (currentLanguage()) {
       case "ar":
@@ -137954,6 +138110,68 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Nothing is blocked.‬`;
     }
     return `Nothing is blocked.`;
+  }
+  function settingsPolicyLoopbackMcp() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `خوادم MCP على هذا الحاسوب`;
+      case "de":
+        return `MCP-Server auf diesem Computer`;
+      case "es":
+        return `Servidores MCP en esta computadora`;
+      case "fr":
+        return `Serveurs MCP sur cet ordinateur`;
+      case "ja":
+        return `このコンピューター上の MCP サーバー`;
+      case "ko":
+        return `이 컴퓨터의 MCP 서버`;
+      case "pt-BR":
+        return `Servidores MCP neste computador`;
+      case "ru":
+        return `MCP-серверы на этом компьютере`;
+      case "vi":
+        return `Máy chủ MCP trên máy tính này`;
+      case "zh-Hans":
+        return `这台电脑上的 MCP 服务器`;
+      case "zh-Hant":
+        return `這台電腦上的 MCP 伺服器`;
+      case "en-XA":
+        return `[ṀÇÞ šéŕṽéŕš öñ ţĥîš çöɱþûţéŕ ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮MCP servers on this computer‬`;
+    }
+    return `MCP servers on this computer`;
+  }
+  function settingsPolicyLoopbackMcpLimited() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مقيّد. لا يُوصَل إلى خادم MCP على هذا الحاسوب إلا عبر localhost أو 127.0.0.1، بمنفذ من 1024 إلى 65535.`;
+      case "de":
+        return `Eingeschränkt. Ein MCP-Server auf diesem Computer wird nur unter localhost oder 127.0.0.1 mit einem Port von 1024 bis 65535 erreicht.`;
+      case "es":
+        return `Limitado. Solo se llega a un servidor MCP en esta computadora en localhost o 127.0.0.1, con un puerto de 1024 a 65535.`;
+      case "fr":
+        return `Limité. Un serveur MCP sur cet ordinateur n’est atteint qu’à localhost ou 127.0.0.1, avec un port de 1024 à 65535.`;
+      case "ja":
+        return `制限中。このコンピューター上の MCP サーバーには、localhost または 127.0.0.1 の 1024 から 65535 までのポートでしか接続しません。`;
+      case "ko":
+        return `제한됨. 이 컴퓨터의 MCP 서버에는 localhost 또는 127.0.0.1, 1024부터 65535까지의 포트로만 연결해요.`;
+      case "pt-BR":
+        return `Limitado. Um servidor MCP neste computador só é alcançado em localhost ou 127.0.0.1, com uma porta de 1024 a 65535.`;
+      case "ru":
+        return `Ограничено. К MCP-серверу на этом компьютере обращаются только по адресу localhost или 127.0.0.1 с портом от 1024 до 65535.`;
+      case "vi":
+        return `Bị giới hạn. Chỉ kết nối tới máy chủ MCP trên máy tính này qua localhost hoặc 127.0.0.1, với cổng từ 1024 đến 65535.`;
+      case "zh-Hans":
+        return `受限。只通过 localhost 或 127.0.0.1、端口 1024 到 65535 连接这台电脑上的 MCP 服务器。`;
+      case "zh-Hant":
+        return `受限。只透過 localhost 或 127.0.0.1、連接埠 1024 到 65535 連線這台電腦上的 MCP 伺服器。`;
+      case "en-XA":
+        return `[Ļîɱîţéð. Åñ ṀÇÞ šéŕṽéŕ öñ ţĥîš çöɱþûţéŕ îš ŕéáçĥéð öñļý áţ ļöçáļĥöšţ öŕ 127.0.0.1, ŵîţĥ á þöŕţ ƒŕöɱ 1024 ţö 65535. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Limited. An MCP server on this computer is reached only at localhost or 127.0.0.1, with a port from 1024 to 65535.‬`;
+    }
+    return `Limited. An MCP server on this computer is reached only at localhost or 127.0.0.1, with a port from 1024 to 65535.`;
   }
   function settingsPolicyOff() {
     switch (currentLanguage()) {
@@ -138363,33 +138581,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function settingsPolicyUnreadableDescription() {
     switch (currentLanguage()) {
       case "ar":
-        return `تعذّر على Infinitary قراءتها، لذا تبقى متصفحات المهام والاتصالات من الأجهزة الأخرى متوقفة حتى يتمكن من قراءتها.`;
+        return `تعذّر على Infinitary قراءتها، لذا تبقى متصفحات المهام والاتصالات من الأجهزة الأخرى متوقفة، وتبقى خوادم MCP على هذا الحاسوب مقيّدة، حتى يتمكن من قراءتها.`;
       case "de":
-        return `Infinitary konnte sie nicht lesen. Deshalb bleiben Aufgabenbrowser und Verbindungen von anderen Geräten aus, bis es sie lesen kann.`;
+        return `Infinitary konnte sie nicht lesen. Deshalb bleiben Aufgabenbrowser und Verbindungen von anderen Geräten aus und MCP-Server auf diesem Computer eingeschränkt, bis es sie lesen kann.`;
       case "es":
-        return `Infinitary no pudo leerla, así que los navegadores de tareas y las conexiones desde otros dispositivos siguen desactivados hasta que pueda.`;
+        return `Infinitary no pudo leerla, así que los navegadores de tareas y las conexiones desde otros dispositivos siguen desactivados, y los servidores MCP en esta computadora siguen limitados, hasta que pueda.`;
       case "fr":
-        return `Infinitary n’a pas pu la lire : les navigateurs des tâches et les connexions depuis d’autres appareils restent désactivés jusqu’à ce qu’il y parvienne.`;
+        return `Infinitary n’a pas pu la lire : les navigateurs des tâches et les connexions depuis d’autres appareils restent désactivés, et les serveurs MCP sur cet ordinateur restent limités, jusqu’à ce qu’il y parvienne.`;
       case "ja":
-        return `Infinitary はこれを読み取れませんでした。読み取れるようになるまで、タスクのブラウザーとほかのデバイスからの接続はオフのままです。`;
+        return `Infinitary はこれを読み取れませんでした。読み取れるようになるまで、タスクのブラウザーとほかのデバイスからの接続はオフのまま、このコンピューター上の MCP サーバーは制限されたままです。`;
       case "ko":
-        return `Infinitary가 이것을 읽지 못해서, 읽을 수 있을 때까지 작업 브라우저와 다른 기기에서의 연결은 꺼진 채로 있어요.`;
+        return `Infinitary가 이것을 읽지 못해서, 읽을 수 있을 때까지 작업 브라우저와 다른 기기에서의 연결은 꺼진 채로, 이 컴퓨터의 MCP 서버는 제한된 채로 있어요.`;
       case "pt-BR":
-        return `O Infinitary não conseguiu lê-la, então os navegadores das tarefas e as conexões de outros dispositivos ficam desativados até que consiga.`;
+        return `O Infinitary não conseguiu lê-la, então os navegadores das tarefas e as conexões de outros dispositivos ficam desativados, e os servidores MCP neste computador ficam limitados, até que consiga.`;
       case "ru":
-        return `Infinitary не удалось прочитать политику. Пока она недоступна, браузеры задач и подключения с других устройств отключены.`;
+        return `Infinitary не удалось прочитать политику. Пока она недоступна, браузеры задач и подключения с других устройств отключены, а MCP-серверы на этом компьютере ограничены.`;
       case "vi":
-        return `Infinitary không đọc được nó, nên trình duyệt tác vụ và kết nối từ thiết bị khác vẫn tắt cho đến khi đọc được.`;
+        return `Infinitary không đọc được nó, nên trình duyệt tác vụ và kết nối từ thiết bị khác vẫn tắt, và máy chủ MCP trên máy tính này vẫn bị giới hạn, cho đến khi đọc được.`;
       case "zh-Hans":
-        return `Infinitary 无法读取它，所以在能读取之前，任务浏览器和来自其他设备的连接都保持关闭。`;
+        return `Infinitary 无法读取它，所以在能读取之前，任务浏览器和来自其他设备的连接都保持关闭，这台电脑上的 MCP 服务器保持受限。`;
       case "zh-Hant":
-        return `Infinitary 無法讀取它，所以在能讀取之前，任務瀏覽器和來自其他裝置的連線都保持關閉。`;
+        return `Infinitary 無法讀取它，所以在能讀取之前，任務瀏覽器和來自其他裝置的連線都保持關閉，這台電腦上的 MCP 伺服器保持受限。`;
       case "en-XA":
-        return `[Îñƒîñîţáŕý çöûļð ñöţ ŕéáð îţ, šö ţášķ ƀŕöŵšéŕš áñð çöññéçţîöñš ƒŕöɱ öţĥéŕ ðéṽîçéš šţáý öƒƒ ûñţîļ îţ çáñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Îñƒîñîţáŕý çöûļð ñöţ ŕéáð îţ, šö ţášķ ƀŕöŵšéŕš áñð çöññéçţîöñš ƒŕöɱ öţĥéŕ ðéṽîçéš šţáý öƒƒ, áñð ṀÇÞ šéŕṽéŕš öñ ţĥîš çöɱþûţéŕ šţáý ļîɱîţéð, ûñţîļ îţ çáñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Infinitary could not read it, so task browsers and connections from other devices stay off until it can.‬`;
+        return `‮Infinitary could not read it, so task browsers and connections from other devices stay off, and MCP servers on this computer stay limited, until it can.‬`;
     }
-    return `Infinitary could not read it, so task browsers and connections from other devices stay off until it can.`;
+    return `Infinitary could not read it, so task browsers and connections from other devices stay off, and MCP servers on this computer stay limited, until it can.`;
   }
   function settingsPrivateSitesEmpty() {
     switch (currentLanguage()) {
@@ -193094,6 +193312,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     integrationsMcpEditUnavailable,
     integrationsMcpGrantStale,
     integrationsMcpGrantUpdateView,
+    integrationsMcpHeld,
+    integrationsMcpHeldDetail,
+    integrationsMcpLoopbackRule,
+    integrationsMcpLoopbackSignIn,
     integrationsMcpNameTooLong,
     integrationsMcpNeedsSignIn,
     integrationsMcpNoRegistration,
@@ -195075,10 +195297,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsPolicyFrom,
     settingsPolicyHeading,
     settingsPolicyIntro,
+    settingsPolicyLimited,
     settingsPolicyListAllowedNone,
     settingsPolicyListAllowedOnly,
     settingsPolicyListBlocked,
     settingsPolicyListBlockedNone,
+    settingsPolicyLoopbackMcp,
+    settingsPolicyLoopbackMcpLimited,
     settingsPolicyOff,
     settingsPolicyOn,
     settingsPolicyRemote,
@@ -198574,6 +198799,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "integrationsMcpEditUnavailable": [],
     "integrationsMcpGrantStale": [],
     "integrationsMcpGrantUpdateView": [],
+    "integrationsMcpHeld": [],
+    "integrationsMcpHeldDetail": [],
+    "integrationsMcpLoopbackRule": [],
+    "integrationsMcpLoopbackSignIn": ["host"],
     "integrationsMcpNameTooLong": ["max"],
     "integrationsMcpNeedsSignIn": [],
     "integrationsMcpNoRegistration": ["name"],
@@ -200555,10 +200784,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsPolicyFrom": ["sources"],
     "settingsPolicyHeading": [],
     "settingsPolicyIntro": [],
+    "settingsPolicyLimited": [],
     "settingsPolicyListAllowedNone": [],
     "settingsPolicyListAllowedOnly": ["items"],
     "settingsPolicyListBlocked": ["items"],
     "settingsPolicyListBlockedNone": [],
+    "settingsPolicyLoopbackMcp": [],
+    "settingsPolicyLoopbackMcpLimited": [],
     "settingsPolicyOff": [],
     "settingsPolicyOn": [],
     "settingsPolicyRemote": [],

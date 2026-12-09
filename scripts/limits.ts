@@ -429,6 +429,15 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
   "src/core/hostEnv.ts": {
     SHELL_CAP_ENV: record("the operation goes on; the command prints running: and how to read it"),
   },
+  // The approved enterprise controls plan's part "mcp-loopback-ports", applied only under an administrator's
+  // restrictLoopbackMcp: an MCP address on this computer names a port from 1024 to 65535.
+  "src/core/integrations/providers/mcp/guardedFetch.ts": {
+    MCP_LOOPBACK_PORT_MIN: {
+      rests: "consent",
+      way: "the address is refused in words naming 1024 to 65535; serve it on a higher port, or the administrator lifts restrictLoopbackMcp",
+    },
+    MCP_LOOPBACK_PORT_MAX: physical("no port is higher; the refusal names 1024 to 65535"),
+  },
   "src/core/integrations/insideJob.ts": {
     JOB_REASON_MAX: physical("a yes with a longer reason is never screened against, so its call raises the ordinary card"),
   },
