@@ -21,7 +21,7 @@ import type { CarefulReviewOwed } from "./carefulReview";
 import { type CiReadingFact, ciFactWords } from "./ciFact";
 import { REVIEW_FIX_RULES } from "./intentBrief";
 import { withReaderDataReminder } from "./readerData";
-import { type ReviewHistoryEntry, renderReviewHistory } from "./reviewHistory";
+import { grownFrom, type ReviewHistoryEntry, renderReviewHistory } from "./reviewHistory";
 import { rulePointerText, type WakeRule } from "./rulePointer";
 import type { KindWords, WakeKeyedTask, WakeTask } from "./wakes";
 
@@ -541,6 +541,17 @@ export const SETTLED_FINDINGS_RULES =
 const REVIEW_PAUSE_RULE =
   "The project's instructions, a check that asks for a person and the captain's words come before this handoff: when one says to pause or ask before it goes on, go no further and report with stop, why naming that instruction, check or words and until naming what starts it again.";
 
+/**
+ * The builder's scope comparison in a fix handoff (#411's plan, part
+ * outgrow-guidance), served only once the change has grown since its first
+ * reviewed round (the captain's choice): the reviewer is the one asker while
+ * the review is open.
+ */
+export function outgrownFixRule(first: RoundLines): string {
+  // i18n-exempt: served to the builder crewmate in its handoff, stays English
+  return `The change has grown since its first reviewed round, a change of ${roundLinesWords(first)}. Before making these fixes, weigh the whole change - its lines and what it builds - against the approved plan it is built from, any size estimate and the captain's choices since: once it has clearly outgrown them and a fix here would extend that same design, leave that fix unmade and say so in your report, with the change's size against the plan, so it returns to your reviewer, who asks the captain; raise no card of your own about it while the review is open. Growth that only finishes what the plan named, or that an answer of the captain's already accepted, is not outgrowing it.`;
+}
+
 export const REVIEW_HANDOFF_NEXT = {
   fix: `${REVIEW_FIX_RULES}. Repair only the auto-fix findings in this handoff. ${SETTLED_FINDINGS_RULES} The captain's latest decisions in the history govern. Commit and report the fix without pushing; the host returns a changed head, evidence revision or validation state directly to your reviewer. A report with no new commit, such as a dispute or a finding whose fix only the first mate can route, also returns to your reviewer, once per verdict, except while the captain decides: while the verdict that sent this fix holds an ask-user finding, or your reviewer's question card or your merge card is up, it returns to no reviewer, so restate that answer in your report after the captain answers. Once the captain's merge click came after that verdict, it returns to no reviewer either. Do not ask the first mate to relay either. Use needs_firstmate for work the first mate itself must route, such as steering another task, for a handoff you cannot complete, or to reach the first mate while your work runs; a report without a check-back still returns to your reviewer beside it. A report that names a check-back returns to no reviewer, so leave check_back off an answer your reviewer must read; needs_firstmate beside a check-back reaches only the first mate, and without it that report wakes no one. A turn's closing words while your work still runs return to no one and wake no one. ${REVIEW_PAUSE_RULE}`,
   proof: `The code passed. Run live proof once after this code review, then report without pushing. The host returns the proof to this reviewer. If this reviewer already read it and found it short, repair the reported gap and rerun only affected proof. If the only missing proof requires a pushed branch, push and finish it beside the checks before the merge card. Resource consent and every captain decision still apply. ${REVIEW_PAUSE_RULE}`,
@@ -583,8 +594,9 @@ export function reviewHandoffOf(facts: { kind: string }): ReviewHandoffData | un
 
 export const REPORT_WORDS: KindWords<ReportFacts> = {
   "review-handoff": (facts) => {
+    const grown = facts.stage === "fix" ? grownFrom(facts.history, facts.lines) : undefined;
     // i18n-exempt: served to the crewmate in its handoff, stays English
-    return `Host handoff from ${facts.from} at ${facts.head}: ${facts.excerpt}${facts.lines ? `\nThe host counted the whole change at ${facts.head}: ${roundLinesWords(facts.lines)}.` : ""}${facts.findings?.length ? `\n${facts.stage === "card" ? "Findings for the captain" : "Auto-fix findings"}:\n${facts.findings.map((line) => `- ${line}`).join("\n")}` : ""}${facts.history?.length ? `\n${renderReviewHistory(facts.history)}\n` : ""}\n${REVIEW_HANDOFF_NEXT[facts.stage]}`;
+    return `Host handoff from ${facts.from} at ${facts.head}: ${facts.excerpt}${facts.lines ? `\nThe host counted the whole change at ${facts.head}: ${roundLinesWords(facts.lines)}.` : ""}${facts.findings?.length ? `\n${facts.stage === "card" ? "Findings for the captain" : "Auto-fix findings"}:\n${facts.findings.map((line) => `- ${line}`).join("\n")}` : ""}${facts.history?.length ? `\n${renderReviewHistory(facts.history)}\n` : ""}\n${REVIEW_HANDOFF_NEXT[facts.stage]}${grown ? `\n${outgrownFixRule(grown)}` : ""}`;
   },
   "requested-response": (facts) =>
     `${REQUESTED_RESPONSE_OPENING}${facts.responseId} to request ${facts.requestId} for task ${facts.taskId}, submitted by task ${facts.contributorTask} (${facts.status}). Request: ${facts.question}\nResponse: ${facts.excerpt}\nThis is a saved response, independent of later reports and continuing work. Handling acknowledges delivery, not correctness. ${requestedResponseNext(facts)}`,

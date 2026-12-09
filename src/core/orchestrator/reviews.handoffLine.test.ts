@@ -13,6 +13,9 @@ import {
 } from "../../../tests/helpers/crewHarness";
 import { gitRepo } from "../../../tests/helpers/crewHarnessGit";
 import { condenseActivity } from "../tasks/recordActivity";
+import { outgrownSteerWords } from "./crewFacts";
+import { outgrownFixRule } from "./reportWakes";
+import { outgrownPlanRules } from "./reviewBrief";
 import { reviewHistory } from "./reviewHistory";
 
 // This file chains real git and is not about the utility-QoS clamp, so what
@@ -251,6 +254,86 @@ describe("a review handoff on the record (#357, relay-lines)", () => {
         [first, { added: 4, deleted: 0, generated: { added: 2, deleted: 0 } }],
         [second, { added: 6, deleted: 0, generated: { added: 2, deleted: 0 } }],
       ]);
+    } finally {
+      repo.dispose();
+    }
+  });
+
+  // #411's plan, part outgrow-guidance, with the captain's choice to
+  // disclose its words only once a change has grown since its first
+  // reviewed round: a change that has not grown is served none of them.
+  it("serves the scope words only once the change grew since its first reviewed round", async () => {
+    const repo = gitRepo();
+    try {
+      const builder = fakeCrewmate();
+      const reviewer = fakeCrewmate();
+      const { supervisor, tasks, repos, specs } = setup(builder, {
+        realWorkspace: true,
+        crewmates: [reviewer],
+      });
+      const { repo: view } = await repos.setup({ kind: "adopt", path: repo.dir, name: repo.name });
+      repos.configure(view.id, { delivery: "direct-pr" });
+      const { taskId, started } = await supervisor.intake.commission({
+        title: "Fix the meter test",
+        intent: intentOf("fix the meter test"),
+        repoId: view.id,
+        shape: { rigor_ask: "reviewed" },
+      });
+      await started;
+      await tick();
+      const worktree = tasks.get(taskId)?.worktreeDir;
+      if (!worktree) throw new Error(`${taskId} has no working copy yet.`);
+      const run = (...args: string[]) =>
+        execFileSync(
+          "git",
+          ["-C", worktree, "-c", "user.name=Test", "-c", "user.email=test@localhost", ...args],
+          { encoding: "utf8" },
+        ).trim();
+      const commit = (body: string, message: string) => {
+        writeFileSync(join(worktree, "meter.ts"), body);
+        run("add", ".");
+        run("commit", "-m", message);
+        return run("rev-parse", "HEAD");
+      };
+      const crewLine = () => supervisor.facts.crewStatus(taskId)[0]?.review ?? "";
+      const roundOne = { added: 2, deleted: 0 };
+
+      const first = commit("const a = 1;\nconst b = 2;\n", "feat: the meter");
+      await reportTurn(builder, taskId, "The meter is committed.");
+      const { taskId: reviewId } = await supervisor.intake.commission({
+        title: "Review",
+        intent: intentOf("fix the meter test"),
+        shape: { review_of: taskId },
+      });
+      await tick();
+      await vi.waitFor(() => expect(reviewer.promptCalls[0]).toContain(first));
+      // Round 1 has no earlier round to have grown from.
+      expect(reviewer.promptCalls[0]).not.toContain(outgrownPlanRules());
+      await reviewTurn({ tasks, specs }, reviewer, 1, reviewId, "F1 needs a fix.", {
+        code: "findings",
+        findings: [F1],
+      });
+      await tick();
+      expect(builder.promptCalls.at(-1)).toContain("Auto-fix findings");
+      expect(builder.promptCalls.at(-1)).not.toContain(outgrownFixRule(roundOne));
+      expect(crewLine()).toContain("a change of +2 −0 lines");
+      expect(crewLine()).not.toContain(outgrownSteerWords(roundOne));
+
+      // Round 2's version adds three lines: the change grew since round 1.
+      const second = commit(
+        "const a = 1;\nconst b = 2;\nconst c = 3;\nconst d = 4;\nconst e = 5;\n",
+        "fix: the meter's queue",
+      );
+      await reportTurn(builder, taskId, "Fixed F1. Committed.");
+      await vi.waitFor(() => expect(reviewer.promptCalls.at(-1)).toContain(second));
+      expect(reviewer.promptCalls.at(-1)).toContain(outgrownPlanRules());
+      await reviewTurn({ tasks, specs }, reviewer, 1, reviewId, "F2 needs a fix.", {
+        code: "findings",
+        findings: [F2],
+      });
+      await tick();
+      expect(builder.promptCalls.at(-1)).toContain(outgrownFixRule(roundOne));
+      expect(crewLine()).toContain(outgrownSteerWords(roundOne));
     } finally {
       repo.dispose();
     }

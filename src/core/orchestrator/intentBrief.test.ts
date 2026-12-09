@@ -1,4 +1,5 @@
 import { reviewerOverrideWords } from "@shared/holds";
+import { emptyValidation } from "@shared/liveValidation";
 import { describe, expect, it } from "vitest";
 import { FLEET_STARTED_ANSWER_WORDS } from "./crewStartedWords";
 import {
@@ -34,6 +35,7 @@ import {
   withoutDeliveryLine,
   withoutOriginReadLine,
 } from "./intentBrief";
+import { outgrownPlanRules } from "./reviewBrief";
 
 describe("parseSpawnIntent", () => {
   it("normalizes a full intent", () => {
@@ -507,6 +509,57 @@ describe("renderReviewBrief (delivery rigor phase 2, review-before-PR)", () => {
     expect(renderReviewBrief(intent, "direct-pr", { ...facts, passedHead: facts.headSha })).toBe(
       whole,
     );
+  });
+
+  // #411's plan, part outgrow-guidance: a code round weighs the whole change
+  // against its approved plan beside judging the code, whose size stays no
+  // measure of quality (INF-2645). The captain chose to serve that only once
+  // the change grew since its first reviewed round; a proof read or a
+  // re-review after a pass reads no whole change, so weighs no scope.
+  it("weighs the whole change against its plan once it grew, never on a proof read or after a pass", () => {
+    const intent = { goal: "g", userWords: "make the meter test stop flaking" };
+    const roundOne = {
+      kind: "round" as const,
+      at: 1,
+      review: "INF-2",
+      verdict: "findings",
+      head: "fedcba9876543210fedcba9876543210fedcba98",
+      lines: { added: 2933, deleted: 0 },
+      findings: [],
+    };
+    const grown = { ...facts, history: [roundOne], changeLines: { added: 4621, deleted: 0 } };
+    const codeRound = renderReviewBrief(intent, "direct-pr", grown);
+    expect(codeRound).toContain(outgrownPlanRules());
+    expect(codeRound).toContain(
+      "Judge the code as the change leaves it, whatever the size of the diff",
+    );
+    // No earlier round, or no growth since it: nothing to weigh yet.
+    expect(
+      renderReviewBrief(intent, "direct-pr", {
+        ...facts,
+        changeLines: { added: 4621, deleted: 0 },
+      }),
+    ).not.toContain(outgrownPlanRules());
+    expect(
+      renderReviewBrief(intent, "direct-pr", {
+        ...grown,
+        changeLines: { added: 2900, deleted: 33 },
+      }),
+    ).not.toContain(outgrownPlanRules());
+    const proofRead = renderReviewBrief(intent, "direct-pr", {
+      ...grown,
+      passedHead: facts.headSha,
+      validation: { ...emptyValidation(), scenarioRevision: 1 },
+    });
+    expect(proofRead).toContain("this turn is the proof read");
+    expect(proofRead).not.toContain(outgrownPlanRules());
+    // INF-401: after an earlier pass only the update's difference is read.
+    const afterPass = renderReviewBrief(intent, "direct-pr", {
+      ...grown,
+      passedHead: "fedcba9876543210fedcba9876543210fedcba98",
+    });
+    expect(afterPass).toContain("Review only the difference between that passed version");
+    expect(afterPass).not.toContain(outgrownPlanRules());
   });
 
   // INF-4201 piece 2 (the captain's approved plan): a reviewer reads the record's current

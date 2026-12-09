@@ -43,6 +43,7 @@ import { keptMergeRestsNow } from "./mergeAuthorization";
 import { candidateFrameBytes, overFrame, type Remark } from "./promptContext";
 import { type LaneRest, longChecksWake, quietRow, restingNotedLine } from "./restingBuilder";
 import { reviewCoversHead, reviewPassesUnpushed } from "./reviewCarry";
+import { grownFromRecord } from "./reviewHistory";
 import {
   type GuidanceUnfit,
   guidanceMarkOf,
@@ -77,6 +78,19 @@ export function isStandingNotice(row: InboxRow): boolean {
 function sizeAt(head: string | undefined, lines: RoundLines | undefined): string {
   // i18n-exempt: crew status served to the first mate, stays English
   return head && lines ? ` at ${head.slice(0, 7)}, a change of ${roundLinesWords(lines)}` : "";
+}
+
+/**
+ * What the first mate reads on a build that grew since its first reviewed
+ * round (#411's plan, part outgrow-guidance, served only once a change has
+ * grown: the captain's choice). Empty while it has not grown or either
+ * reading is missing.
+ */
+export function outgrownSteerWords(first: RoundLines | undefined): string {
+  // i18n-exempt: crew status served to the first mate, stays English
+  return first
+    ? `; grown from ${roundLinesWords(first)} at its first review - before steering another repair or review of it, weigh its lines and what it builds against the plan it was built from, any size estimate and the captain's choices since, and once it has clearly outgrown them steer no more of that growth: an open review's reviewer asks the captain, and with none open steer the builder to ask on one decision card offering a smaller usable step, a simpler design keeping every guarantee, or going on as built; when the captain picks the simpler design, one builder owns it`
+    : "";
 }
 
 function dueNow(row: InboxRow, now: number): boolean {
@@ -638,7 +652,7 @@ export class CrewFacts {
     }
     const open = this.core.openReviewOf(record.id);
     if (open)
-      return `review open (${open.key || open.id})${sizeAt(open.delivery?.headSha, open.delivery?.reviewLines)}`;
+      return `review open (${open.key || open.id})${sizeAt(open.delivery?.headSha, open.delivery?.reviewLines)}${this.outgrown(record.id, open.delivery?.reviewLines)}`;
     if (!verdict) return undefined;
     // A verdict short of a pass names the version it read too, and a newer
     // version that has none: the one its newest review was handed and ended
@@ -648,9 +662,15 @@ export class CrewFacts {
     const read = record.delivery?.reviewSha;
     const newer = this.lastReviewedHead(record.id) ?? record.delivery?.headSha;
     const size = sizeAt(read, record.delivery?.reviewLines);
+    const grown = this.outgrown(record.id, record.delivery?.reviewLines);
     return read && newer && read !== newer
-      ? `review: ${verdict}${size || ` at ${read.slice(0, 7)}`}; ${newer.slice(0, 7)} has no verdict`
-      : `review: ${verdict}${size}`;
+      ? `review: ${verdict}${size || ` at ${read.slice(0, 7)}`}; ${newer.slice(0, 7)} has no verdict${grown}`
+      : `review: ${verdict}${size}${grown}`;
+  }
+
+  /** The scope words for a build whose lines grew since its first reviewed round. */
+  private outgrown(builderId: string, now: RoundLines | undefined): string {
+    return outgrownSteerWords(grownFromRecord(this.core.options.tasks, builderId, now));
   }
 
   /** The version the builder's newest review was handed to read. */

@@ -177,6 +177,7 @@ A push that rebuilds the change on other approved changes merging with it keeps 
 A push that changes files gets a review of what changed, and the crewmate runs again the checks that change reaches.
 Each step between the review and the crewmate reads on the task's **Activity** as one line, such as "Review round 2 at 7551832 found 8 things to fix; the app sent them to the crewmate.", and the words the crewmate was sent stay in its **Crewmate** tab.
 A line from a review round also says how big the change was at that version, such as "The change at 7551832 counts +4,621 −0 lines.", with files the project marks as generated counted apart, so you can see a change grow from one round to the next.
+When a change grows well past its approved plan across review rounds, the reviewer, or the crewmate when no review is open, stops adding to the same design and asks you on one card: take a smaller step that still works, keep every guarantee with a simpler design, or go on as built. Your answer stands until the change outgrows what you accepted.
 
 ### Which model reviews
 

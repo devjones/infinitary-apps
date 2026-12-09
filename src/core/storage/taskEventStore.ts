@@ -563,6 +563,32 @@ export class TaskEventStore {
       .run(eventId);
   }
 
+  /**
+   * The task's oldest event of `kind` whose data holds an object under `key`
+   * and, when `textKey` is given, a string under it. It seeks through the
+   * task and kind index and decodes only that event: the first mate's roster
+   * asks it of every reviewed build on every turn, and the longest builds'
+   * timelines are the ones it reads (INF-2341's class).
+   */
+  firstWithObject(
+    taskId: string,
+    kind: TaskEventKind,
+    key: string,
+    textKey?: string,
+  ): TaskEvent | undefined {
+    const row = prepared(
+      this.db,
+      // i18n-exempt: a SQL statement, read by the database and never by a person
+      `SELECT * FROM task_events WHERE task_id = ? AND kind = ?
+       AND CASE WHEN json_valid(data_json)
+         THEN json_type(data_json, '$.' || ?) = 'object'
+           AND (? IS NULL OR json_type(data_json, '$.' || ?) = 'text')
+       END
+       ORDER BY at, id LIMIT 1`,
+    ).get(taskId, kind, key, textKey ?? null, textKey ?? null) as Row | undefined;
+    return row ? fromRow(row) : undefined;
+  }
+
   latestWithObject(taskId: string, kind: TaskEventKind, key: string): TaskEvent | undefined {
     const row = this.db
       .prepare(

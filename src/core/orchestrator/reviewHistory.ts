@@ -172,6 +172,53 @@ export function reviewHistory(
 }
 
 /**
+ * The change's lines at its first reviewed round, when the change has grown
+ * since: what serves the scope words (#411, the captain's choice to disclose
+ * them only once a change has grown). A typed fact, never a verdict: any
+ * growth in the lines the project wrote, generated files apart, serves the
+ * words, and whether the change outgrew its plan stays the crew's judgment.
+ * Undefined while either reading is missing or the change has not grown.
+ */
+export function grownFrom(
+  entries: readonly ReviewHistoryEntry[] | undefined,
+  now: RoundLines | undefined,
+): RoundLines | undefined {
+  const first = entries?.find(
+    (entry): entry is Extract<ReviewHistoryEntry, { kind: "round" }> =>
+      entry.kind === "round" && entry.lines !== undefined,
+  )?.lines;
+  return first && now && grew(first, now) ? first : undefined;
+}
+
+/**
+ * The first reviewed round's lines on a builder's own record, when the change
+ * has grown since: one indexed seek for that round's verdict, never the
+ * builder's whole timeline.
+ */
+export function grownFromRecord(
+  reader: {
+    firstWithObject(
+      id: string,
+      kind: "review",
+      key: string,
+      textKey?: string,
+    ): TaskEvent | undefined;
+  },
+  builderId: string,
+  now: RoundLines | undefined,
+): RoundLines | undefined {
+  if (!now) return undefined;
+  const lines = roundLinesSchema.safeParse(
+    reader.firstWithObject(builderId, "review", "reviewLines", "reviewVerdict")?.data?.reviewLines,
+  );
+  return lines.success && grew(lines.data, now) ? lines.data : undefined;
+}
+
+function grew(first: RoundLines, now: RoundLines): boolean {
+  return now.added + now.deleted > first.added + first.deleted;
+}
+
+/**
  * The history a verdict wake carries: everything but the round that wake
  * reports, whose words it already quotes.
  */

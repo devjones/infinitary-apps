@@ -8,7 +8,7 @@ import { roundLinesWords } from "@shared/vocabulary";
 import { appTool } from "../axi/appToolWords";
 import { deliveryText, USER_WORDS_PRECEDENCE } from "./briefLines";
 import type { SpawnIntent } from "./intentBrief";
-import { type ReviewHistoryEntry, renderReviewHistory } from "./reviewHistory";
+import { grownFrom, type ReviewHistoryEntry, renderReviewHistory } from "./reviewHistory";
 
 /**
  * How a review brief opens when the builder's record holds no words of the
@@ -165,6 +165,19 @@ export type RepairAssessmentFacts = {
   evidence: string;
   validation: string;
 };
+
+/**
+ * The reviewer's scope comparison (#411's plan, part outgrow-guidance),
+ * served once the change has grown since its first reviewed round: the
+ * wording is the draft that made real reviewers ask on changes that outgrew
+ * their plan and stay quiet on ones within it (INF-10953). Code quality is
+ * still judged whatever the size of the diff (INF-2645); size is evidence of
+ * scope only, and judging "outgrown" stays with the reviewer. A function, so
+ * the tasks tool is named in the served mode, never the one at import.
+ */
+export const outgrownPlanRules = () =>
+  // i18n-exempt: served to the reviewer crewmate in its brief, stays English
+  `Before listing findings, weigh the whole change against what was approved: the approved plan this work is built from, any size estimate in that plan or the builder's brief, and the captain's choices since. Read that plan with ${appTool("tasks")}: the builder's task record, this review's parent, names the task it is built from as its basis. "Whatever the size of the diff" is about judging code quality; for scope, the change's size and what it builds are evidence. Read the change's lines at each reviewed version - the review history below names them round by round, and the host's count under the changed-file checklist names them now - and what each round added. A change has clearly outgrown its plan when it is well past the plan's estimate, or, where the plan gives none, when review rounds have kept adding machinery the plan never named - new records, fields, states, recovery paths or subsystems - to answer findings, so that it is now several times its first reviewed size and the next fixes would extend that same machinery. Machinery that serves a guarantee the plan's goal implies still counts when the plan did not name that machinery: whether the guarantee is worth that size is the captain's call, not yours. Growth that only finishes what the plan named is not outgrowing it, and neither is growth a captain's answer already accepted, such as a choice to fix a problem now with more review rounds, until the change outgrows what that answer accepted. When the change has clearly outgrown its plan, record one ask-user finding with id scope-outgrown-plan: say how far it has grown (its lines at the first reviewed version and now, and what it builds that the plan did not name), quote the plan's nearest sentence, and offer three ways, each with a rough size: a smaller usable step (what it reuses, which guarantees it defers, what stays off meanwhile), a simpler design that keeps every guarantee, or going on as built; name the way you recommend. That round, send no auto-fix that extends the design: any finding whose fix would add to or widen that machinery - another field, state, check, rule or code path for it - becomes ask-user and names the scope finding, while an auto-fix that only restores default-branch behavior, rewords text or corrects a comment still goes. That is the pause: the builder makes no fix that extends the design until the captain answers. When the change has not outgrown its plan, record no scope finding.`;
 
 export const REPAIR_ASSESSMENT_BRIEF_OPENING = "You are assessing a repair, not building";
 
@@ -369,6 +382,13 @@ export function renderReviewBrief(
     "",
     `${REVIEW_BRIEF_OPENING}: change nothing, commit nothing, push nothing. ${target}, against the user's words above and the builder's report below. Read the diff and whatever surrounding code, call sites, shared helpers, tests and invariants you need to understand root cause; focus findings on risks introduced by the changed code. Do not run tests: the builder's Verified section is the test record, together with the builder's evidence folder, which this brief names below when there is one (evidence is never committed, so the diff holds none; read the folder, never write to it) - say whether that evidence could demonstrate the intent, and report missing evidence as a finding instead of running anything yourself. Analyze for bugs, risks, and code simplification opportunities; simplification means reducing complexity through non-functional refactoring, never removing features, changing product behavior, or stripping intentional user-facing output. Over-engineering and unnecessary complexity are defects even when the change works. Judge the code as the change leaves it, whatever the size of the diff: the less it leaves to maintain while meeting the user's goal, the better. Read each part of the change beside the builder's reasons for it, and ask whether the goal needs what that part leaves in the code. Where the code could meet the goal with less, report it and name the smaller step in a sentence: code, state or options the goal never needed, a second copy of something the project already has, code the change leaves without a use, a new subsystem that existing primitives can already support, a test that's likely to fail for intentional changes rather than regressions, or a patch on a symptom where removing existing code would fix the root cause. Work the goal needs in code the user never named, such as fixing a bug at its cause, belongs to the change. Make it a warning when the change should ship in the smaller form and info when it is a small tidy-up; make it auto-fix when the smaller form keeps everything the user asked for, and ask-user when it would undo a design the builder chose on purpose that the approved plan and the user's words leave open, or remove a test that was already there. Treat security issues, performance regressions, breaking changes, and insufficient error handling as risks. Also judge whether the documents are current: a doc, instruction or comment the change makes stale and leaves unchanged is a finding, because your pass also stands as the change's documentation check.`,
     ...scope,
+    // Scope is weighed on the whole change only: a proof read judges no code,
+    // and a review after an earlier pass reads only the update's difference.
+    // It is served only once the change grew since its first reviewed round
+    // (the captain's choice), so a change that has not grown pays nothing.
+    ...(proofRead || passed || !grownFrom(facts.history, facts.changeLines)
+      ? []
+      : ["", outgrownPlanRules()]),
     "",
     `${coverage} If you cannot inspect a path, name the gap and do not call that path reviewed. Check sibling sites of each broken invariant and name all affected sites in a finding; trace the normal callers to distinguish an isolated symptom from the whole defect class. Only comment on things that genuinely matter. Be concise and actionable; no generic advice like "add more tests". Do not report styling, formatting, linting, compilation, or type-checking issues. ${fullPass}: do not stop after the first valid finding - continue until you have enumerated all material issues you can substantiate.`,
     "",
