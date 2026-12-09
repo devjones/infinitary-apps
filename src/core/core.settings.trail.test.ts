@@ -56,6 +56,50 @@ describe("the trail a change leaves, driven through the core with no Electron in
     delete process.env.INFINITARY_QUOTA_FIXTURE_DIR;
   });
 
+  // Intent: INF-10769's approved answer, "your first mate can answer it from your words", and
+  // INF-10774's review finding that its feed line named undefined: the operation the first
+  // mate's answer leaves names the level, the computer and the model as the card did.
+  it("names the computer and the model as the card did when the first mate answers the spent-start card", async () => {
+    const change = createAppTools({
+      dispatch: core.dispatch,
+      actor: () => ({ kind: "firstmate", wake: "captain" }),
+    }).find((tool) => tool.name === "app_change");
+    if (!change) throw new Error("Missing app_change");
+    const spent = core.services.supervisor.starts.spent;
+    // The card a spent Claude allowance put up on this Mac for hard tasks.
+    const up = vi.spyOn(spent, "cardsUp").mockReturnValue([
+      {
+        computer: "local",
+        who: "This computer",
+        level: "high",
+        tasks: ["INF-2604 Rework the sync engine"],
+        models: [{ model: "anthropic-claude/claude-haiku-5-5", label: "Claude Haiku 5.5" }],
+      },
+    ]);
+    const answered = vi.spyOn(spent, "answerFromWords").mockImplementation(() => undefined);
+    const titles = () =>
+      core.services.tasks
+        .list()
+        .filter((task) => task.kind === "operation")
+        .map((task) => task.title);
+    const answer = (choice: string) =>
+      change.run({
+        action: "spent-start",
+        value: { computer: "local", level: "high", choice },
+        evidence: "The captain said to run the stopped work on Haiku.",
+      });
+    try {
+      await answer("anthropic-claude/claude-haiku-5-5");
+      expect(answered).toHaveBeenCalledWith("local", "high", "anthropic-claude/claude-haiku-5-5");
+      expect(titles()).toContain("the stopped hard work on this computer runs on Claude Haiku 5.5");
+      await answer("wait");
+      expect(titles()).toContain("the stopped hard work on this computer waits for its allowance");
+    } finally {
+      up.mockRestore();
+      answered.mockRestore();
+    }
+  });
+
   it("records overlapping Settings writes once per actual change, as one settled run", async () => {
     const initial = await core.dispatch("inf:settings:notifications:get", []);
     const operations = () => core.services.tasks.list().filter((task) => task.kind === "operation");

@@ -150,8 +150,9 @@ Any other cause keeps its words: a computer holding no sign-in that can take the
 A premium ask or an escalation still waits on its level's reset instead, with the first mate's `reasoning-wait` wake; an ordinary start never begins to wait silently.
 
 Such failures are grouped by computer and level until the allowance resets (`SpentStarts`), whatever started them: a queued start, the first mate's spawn or a Review carefully press, whose failed record goes and whose card then lists no task.
-The first one raises one card of the app's own, revised in place as later failures join it, listing the stopped tasks, when the allowance resets and a button for each of the first two models with room, "Run on GPT-6.2 Sol", beside Leave them, and says the choice covers later work it stops there until the reset; with no model that has room it is a note.
-With no reading of when the allowance resets, the card says so and the choice covers only the tasks it lists; a note with no reset to wait for ends its group once the first mate hears, so a later stop, even of the same task, is told again.
+The first one raises one card of the app's own, revised in place as later failures join it, listing the stopped tasks, when the allowance resets and a button for each of the first two models with room, "Run on GPT-6.2 Sol", beside "Wait for Claude", naming the spent provider, and says the choice covers later work it stops there until the reset, and that Wait keeps the listed tasks stopped until the reset, when the first mate starts them; with no model that has room it is a note.
+With no reading of when the allowance resets, the card says so: a Run on choice covers only the tasks it lists, while Wait also holds later work it stops there until a reading shows the allowance back.
+A note with no reset to wait for asks nothing more once the first mate hears, so a later stop, even of the same task, opens a group of its own and is told again; until then the note still goes once its work starts or a reading shows the allowance back.
 A card that lists no task asks about the next starts there and says to start the stopped work again after choosing; with no reset to hold that choice until, it is a note naming the models with room.
 A card that lists tasks beside such a start, in either order, adds that line when it reads a reset, since its choice cannot start what it does not list.
 A card with nothing to choose sits at a note's priority, below every decision.
@@ -161,9 +162,14 @@ A listed task whose own stop did not, such as one whose project's Use on leaves 
 Until the reset, model selection holds that answer for every later start the allowance would stop there (`decideHeld`): a queued start, a spawn, a Review carefully press and a repair's assessment route to the captain's model, as a one-off pin, without a card.
 A premium ask or an escalation keeps its own route and waits for its level's reset, as above.
 Work that names a model keeps its own route too and waits for that model, as a named model does (below), since a pin to the captain's model would read as the named one served.
-After Leave them, each later start the allowance stops there is told on its own (`spent-start` with `left`), naming the captain's choice so the first mate neither asks again nor retries it before the reset; no start begins to wait silently.
+After Wait, each later start the allowance stops there is told on its own (`spent-start` with `left`), naming the captain's choice so the first mate neither asks again nor retries it before the reset, and joins the tasks the reset wake lists; no start begins to wait silently.
+With no reading of when the allowance resets, Wait holds until a reading shows it back.
 A start already on the captain's model that still found nothing is told one by one, as before.
-At the reset the card goes; when the captain never answered, the first mate hears once more which stopped tasks are still open with nothing running, and starts the ones still wanted.
+At the reset the card goes, and the first mate hears once more which stopped tasks are still open with nothing running (`spent-start` with `reset`): it starts the ones still wanted, or after Wait every one of them (`waited`).
+The card never asks about work already running: when a listed task starts by any path (`CrewStarts.startTask`), closes or is dropped, the card is redrawn listing only the tasks still waiting, and once none waits and no unlisted press is held on it, it goes ("The stopped work has started"), ending the group unless a Run on choice holds; an emptied list never turns into the card for the next work.
+Each allowance reading for that computer - this Mac's quota refresh, or a computer that runs work sending its sign-ins - asks whether a start at the group's level would now route on its usual ladder there (`TaskPlacement.routesOnLadder`), with a listed task's own shape; when it would, the allowance is back before its predicted reset, and the group ends as at the reset, with "Its allowance is back" and the same wake with `back`.
+The first mate may answer the card from the captain's words (`app_change spent-start`, read with `app_state spent-start`): a model with room there runs the card's Run on, `wait` its Wait, and the card goes as answered; a model with no room or a computer and level with no card is refused.
+`close_card` still refuses the app's card, naming that action.
 The card names the reset in the app's language: the time on the same day, the weekday within a week, the date past it.
 The group and its answer are kept in memory: a restart withdraws the card it left, and the next stopped start asks again.
 

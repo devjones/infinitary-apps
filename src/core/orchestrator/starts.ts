@@ -914,6 +914,7 @@ export class CrewStarts {
       throw new StartFailure(reason ?? message, { cause: caught });
     }
     this.lostAt.delete(taskId);
+    this.spent.started(taskId);
     this.core.options.broadcastEvent({
       type: "task_started",
       taskId,

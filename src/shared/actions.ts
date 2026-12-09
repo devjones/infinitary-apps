@@ -78,6 +78,7 @@ import { costLimitValue, enabledValue, fontsValue, panelsSwitchValue } from "./s
 import type { SharingView } from "./sharing";
 import { showLines } from "./showActions";
 import { type DeviceSignIns, signInPlace } from "./signIns";
+import { spentStartLines } from "./spentStartAnswer";
 import { summaryPointLines } from "./summaryPointActions";
 import { tagLines } from "./tagActions";
 import type { ProjectView } from "./tasks";
@@ -1522,6 +1523,7 @@ const actionLines = {
   ...budgetLines,
   ...savedResetLines,
   ...allowanceReaderOfferLines,
+  ...spentStartLines,
   "account-disconnect": {
     area: "intelligence",
     tier: "own-words",

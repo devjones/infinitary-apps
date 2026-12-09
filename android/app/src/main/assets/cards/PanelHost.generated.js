@@ -6509,6 +6509,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       "not-a-setting",
       "The first mate's own record of its offer to have a crewmate write a reader, not a setting"
     ],
+    "spent-start": [
+      "consent",
+      "Answering the app's spent-start card stays the captain's, by its buttons or their words"
+    ],
     "projects-folder": true,
     "custom-connection-file": true,
     "project-batch-answer": true,
@@ -35239,6 +35243,68 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Some stopped work is not listed here: start it again after you choose, and it runs on that model.`;
   }
+  function cardSpentStartAnswered() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أجاب نائب القبطان عنها من كلماتك`;
+      case "de":
+        return `Dein erster Offizier hat sie nach deinen Worten beantwortet`;
+      case "es":
+        return `Tu primer oficial la respondió con tus palabras`;
+      case "fr":
+        return `Votre second y a répondu d’après vos mots`;
+      case "ja":
+        return `あなたの言葉をもとに一等航海士が答えました`;
+      case "ko":
+        return `일등항해사가 내 말에 따라 답했어요`;
+      case "pt-BR":
+        return `Seu imediato respondeu com base nas suas palavras`;
+      case "ru":
+        return `Ваш старпом ответил по вашим словам`;
+      case "vi":
+        return `Thuyền phó của bạn đã trả lời theo lời bạn`;
+      case "zh-Hans":
+        return `你的大副已根据你的话作答`;
+      case "zh-Hant":
+        return `你的大副已根據你的話作答`;
+      case "en-XA":
+        return `[Ýöûŕ ƒîŕšţ ɱáţé áñšŵéŕéð îţ ƒŕöɱ ýöûŕ ŵöŕðš ~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your first mate answered it from your words‬`;
+    }
+    return `Your first mate answered it from your words`;
+  }
+  function cardSpentStartBack() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عادت حصتها`;
+      case "de":
+        return `Sein Kontingent ist wieder da`;
+      case "es":
+        return `Su asignación volvió`;
+      case "fr":
+        return `Son allocation est revenue`;
+      case "ja":
+        return `利用枠が戻りました`;
+      case "ko":
+        return `사용 한도가 돌아왔어요`;
+      case "pt-BR":
+        return `A franquia voltou`;
+      case "ru":
+        return `Его лимит вернулся`;
+      case "vi":
+        return `Hạn mức của nó đã trở lại`;
+      case "zh-Hans":
+        return `额度已恢复`;
+      case "zh-Hant":
+        return `額度已恢復`;
+      case "en-XA":
+        return `[Îţš áļļöŵáñçé îš ƀáçķ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Its allowance is back‬`;
+    }
+    return `Its allowance is back`;
+  }
   function cardSpentStartBody(input2) {
     const level = input2.level;
     const provider = input2.provider;
@@ -35371,37 +35437,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `this computer`;
   }
-  function cardSpentStartLeave() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `تركها كما هي`;
-      case "de":
-        return `So lassen`;
-      case "es":
-        return `Dejarlas así`;
-      case "fr":
-        return `Les laisser`;
-      case "ja":
-        return `そのままにする`;
-      case "ko":
-        return `그대로 두기`;
-      case "pt-BR":
-        return `Deixar assim`;
-      case "ru":
-        return `Оставить их`;
-      case "vi":
-        return `Để nguyên`;
-      case "zh-Hans":
-        return `保持原样`;
-      case "zh-Hant":
-        return `保持原樣`;
-      case "en-XA":
-        return `[Ļéáṽé ţĥéɱ ~~~~]`;
-      case "ar-XB":
-        return `‮Leave them‬`;
-    }
-    return `Leave them`;
-  }
   function cardSpentStartMeta() {
     switch (currentLanguage()) {
       case "ar":
@@ -35438,13 +35473,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "ar":
         return `لا يملك أي نموذج آخر مسجّل الدخول هناك حصة. يعلم نائب القبطان عند إعادة تعيينها.`;
       case "de":
-        return `Kein anderes dort angemeldetes Modell hat Kontingent. Dein Erster Offizier erfährt, wann es zurückgesetzt wird.`;
+        return `Kein anderes dort angemeldetes Modell hat Kontingent. Dein erster Offizier erfährt, wann es zurückgesetzt wird.`;
       case "es":
         return `Ningún otro modelo con sesión iniciada allí tiene asignación. Tu primer oficial se entera cuando se restablezca.`;
       case "fr":
         return `Aucun autre modèle connecté là-bas n’a d’allocation. Votre second est prévenu à la réinitialisation.`;
       case "ja":
-        return `そこでサインイン済みのほかのモデルにも利用枠がありません。リセットされると航海士に伝わります。`;
+        return `そこでサインイン済みのほかのモデルにも利用枠がありません。リセットされると一等航海士に伝わります。`;
       case "ko":
         return `그곳에 로그인된 다른 모델에도 한도가 남아 있지 않아요. 재설정되면 일등항해사가 알게 돼요.`;
       case "pt-BR":
@@ -35689,33 +35724,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const models = input2.models;
     switch (currentLanguage()) {
       case "ar":
-        return `مسجّل الدخول هناك ولديه حصة: ${models}. لا توجد قراءة تحدد موعد إعادة التعيين، لذا يشمل اختيارك المهام المدرجة هنا فقط.`;
+        return `مسجّل الدخول هناك ولديه حصة: ${models}. لا توجد قراءة تحدد موعد إعادة التعيين، لذا يشغّل النموذج الذي تختاره المهام المدرجة هنا فقط، بينما يُبقي الانتظار أيضًا العمل اللاحق الذي يوقفه هناك متوقفًا حتى تُظهر قراءةٌ عودة حصته.`;
       case "de":
-        return `Dort angemeldet und mit Kontingent: ${models}. Keine Messung sagt, wann es zurückgesetzt wird, daher gilt deine Wahl nur für die hier aufgeführten Aufgaben.`;
+        return `Dort angemeldet und mit Kontingent: ${models}. Keine Messung sagt, wann es zurückgesetzt wird, daher führt ein gewähltes Modell nur die hier aufgeführten Aufgaben aus, während Warten auch spätere dort angehaltene Arbeit hält, bis eine Messung sein Kontingent wieder zeigt.`;
       case "es":
-        return `Con sesión iniciada allí y con asignación: ${models}. Ninguna lectura indica cuándo se restablece, así que tu elección cubre solo las tareas listadas aquí.`;
+        return `Con sesión iniciada allí y con asignación: ${models}. Ninguna lectura indica cuándo se restablece, así que el modelo que elijas ejecuta solo las tareas listadas aquí, mientras que Esperar también retiene el trabajo posterior que se detenga allí hasta que una lectura muestre que volvió su asignación.`;
       case "fr":
-        return `Connectés là-bas avec de l’allocation : ${models}. Aucune mesure n’indique quand elle se réinitialise, votre choix couvre donc seulement les tâches listées ici.`;
+        return `Connectés là-bas avec de l’allocation : ${models}. Aucune mesure n’indique quand elle se réinitialise : un modèle choisi n’exécute donc que les tâches listées ici, tandis qu’Attendre retient aussi le travail arrêté ensuite là-bas jusqu’à ce qu’une mesure montre son allocation revenue.`;
       case "ja":
-        return `そこでサインイン済みで利用枠があるモデル：${models}。リセットの時刻がわからないため、あなたの選択はここに挙げたタスクだけに適用されます。`;
+        return `そこでサインイン済みで利用枠があるモデル：${models}。リセットの時刻がわからないため、選んだモデルはここに挙げたタスクだけを実行します。待つを選ぶと、利用枠が戻ったと読み取れるまで、そこで止まる以降の作業も止めたままにします。`;
       case "ko":
-        return `그곳에 로그인되어 있고 한도가 남은 모델: ${models}. 언제 재설정되는지 알 수 없어서, 선택한 내용은 여기 나열된 작업에만 적용돼요.`;
+        return `그곳에 로그인되어 있고 한도가 남은 모델: ${models}. 언제 재설정되는지 알 수 없어서, 고른 모델은 여기 나열된 작업만 실행하고, 기다리기는 한도가 돌아왔다는 측정이 나올 때까지 그곳에서 멈추는 이후 작업도 멈춘 채로 둬요.`;
       case "pt-BR":
-        return `Conectados lá e com franquia: ${models}. Nenhuma leitura diz quando ela renova, então sua escolha vale só para as tarefas listadas aqui.`;
+        return `Conectados lá e com franquia: ${models}. Nenhuma leitura diz quando ela renova, então o modelo que você escolher roda só as tarefas listadas aqui, enquanto Esperar também segura o trabalho que parar lá depois até uma leitura mostrar que a franquia voltou.`;
       case "ru":
-        return `Свободный лимит есть у моделей, в которые там выполнен вход: ${models}. Нет данных о том, когда он сбросится, поэтому ваш выбор распространяется только на задачи, указанные здесь.`;
+        return `Свободный лимит есть у моделей, в которые там выполнен вход: ${models}. Нет данных о том, когда он сбросится, поэтому выбранная модель запустит только задачи, указанные здесь, а «Подождать» также задержит работу, которая остановится там позже, пока данные не покажут, что лимит вернулся.`;
       case "vi":
-        return `Đã đăng nhập ở đó và còn hạn mức: ${models}. Chưa có lần đọc hạn mức nào cho biết khi nào đặt lại, nên lựa chọn của bạn chỉ áp dụng cho các tác vụ được liệt kê ở đây.`;
+        return `Đã đăng nhập ở đó và còn hạn mức: ${models}. Chưa có lần đọc hạn mức nào cho biết khi nào đặt lại, nên mô hình bạn chọn chỉ chạy các tác vụ được liệt kê ở đây, còn Chờ cũng giữ lại công việc bị dừng ở đó sau này đến khi một lần đọc cho thấy hạn mức đã trở lại.`;
       case "zh-Hans":
-        return `在那里已登录且有额度的模型：${models}。没有读数说明额度何时重置，所以你的选择只适用于这里列出的任务。`;
+        return `在那里已登录且有额度的模型：${models}。没有读数说明额度何时重置，所以你选择的模型只运行这里列出的任务，而选择等待会让之后在那里停下的工作也保持停止，直到读数显示额度恢复。`;
       case "zh-Hant":
-        return `在那裡已登入且有額度的模型：${models}。沒有讀數說明額度何時重設，所以你的選擇只適用於這裡列出的任務。`;
+        return `在那裡已登入且有額度的模型：${models}。沒有讀數說明額度何時重設，所以你選擇的模型只執行這裡列出的任務，而選擇等待會讓之後在那裡停下的工作也保持停止，直到讀數顯示額度恢復。`;
       case "en-XA":
-        return `[Šîĝñéð îñ ţĥéŕé ŵîţĥ ŕööɱ: ${models}. Ñö ŕéáðîñĝ šáýš ŵĥéñ îţ ŕéšéţš, šö ýöûŕ çĥöîçé çöṽéŕš öñļý ţĥé ţášķš ļîšţéð ĥéŕé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Šîĝñéð îñ ţĥéŕé ŵîţĥ ŕööɱ: ${models}. Ñö ŕéáðîñĝ šáýš ŵĥéñ îţ ŕéšéţš, šö á ɱöðéļ ýöû çĥööšé ŕûñš öñļý ţĥé ţášķš ļîšţéð ĥéŕé, ŵĥîļé Ŵáîţ áļšö ĥöļðš ļáţéŕ ŵöŕķ îţ šţöþš ţĥéŕé ûñţîļ á ŕéáðîñĝ šĥöŵš îţš áļļöŵáñçé ƀáçķ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Signed in there with room: ‬${models}‮. No reading says when it resets, so your choice covers only the tasks listed here.‬`;
+        return `‮Signed in there with room: ‬${models}‮. No reading says when it resets, so a model you choose runs only the tasks listed here, while Wait also holds later work it stops there until a reading shows its allowance back.‬`;
     }
-    return `Signed in there with room: ${models}. No reading says when it resets, so your choice covers only the tasks listed here.`;
+    return `Signed in there with room: ${models}. No reading says when it resets, so a model you choose runs only the tasks listed here, while Wait also holds later work it stops there until a reading shows its allowance back.`;
   }
   function cardSpentStartRun(input2) {
     const model = input2.model;
@@ -35748,6 +35783,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Run on ‬${model}`;
     }
     return `Run on ${model}`;
+  }
+  function cardSpentStartStarted() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بدأ العمل المتوقف`;
+      case "de":
+        return `Die angehaltene Arbeit hat begonnen`;
+      case "es":
+        return `El trabajo detenido empezó`;
+      case "fr":
+        return `Le travail arrêté a démarré`;
+      case "ja":
+        return `止まっていた作業が始まりました`;
+      case "ko":
+        return `멈췄던 작업이 시작되었어요`;
+      case "pt-BR":
+        return `O trabalho interrompido começou`;
+      case "ru":
+        return `Остановленная работа началась`;
+      case "vi":
+        return `Công việc bị dừng đã bắt đầu`;
+      case "zh-Hans":
+        return `受阻的工作已开始`;
+      case "zh-Hant":
+        return `受阻的工作已開始`;
+      case "en-XA":
+        return `[Ţĥé šţöþþéð ŵöŕķ ĥáš šţáŕţéð ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The stopped work has started‬`;
+    }
+    return `The stopped work has started`;
   }
   function cardSpentStartTitle(input2) {
     const where = input2.where;
@@ -35845,6 +35911,103 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${provider}‮ on ‬${where}‮ has no allowance left for this work‬`;
     }
     return `${provider} on ${where} has no allowance left for this work`;
+  }
+  function cardSpentStartWait(input2) {
+    const provider = input2.provider;
+    switch (currentLanguage()) {
+      case "ar":
+        return `انتظار ${provider}`;
+      case "de":
+        return `Auf ${provider} warten`;
+      case "es":
+        return `Esperar a ${provider}`;
+      case "fr":
+        return `Attendre ${provider}`;
+      case "ja":
+        return `${provider} を待つ`;
+      case "ko":
+        return `${provider} 기다리기`;
+      case "pt-BR":
+        return `Esperar o ${provider}`;
+      case "ru":
+        return `Подождать ${provider}`;
+      case "vi":
+        return `Chờ ${provider}`;
+      case "zh-Hans":
+        return `等待 ${provider}`;
+      case "zh-Hant":
+        return `等待 ${provider}`;
+      case "en-XA":
+        return `[Ŵáîţ ƒöŕ ${provider} ~~~]`;
+      case "ar-XB":
+        return `‮Wait for ‬${provider}`;
+    }
+    return `Wait for ${provider}`;
+  }
+  function cardSpentStartWaitLine(input2) {
+    const provider = input2.provider;
+    const time2 = input2.time;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يُبقيها انتظار ${provider} متوقفة حتى إعادة تعيين الحصة في ${time2}، ثم يبدؤها نائب القبطان.`;
+      case "de":
+        return `Auf ${provider} warten hält sie angehalten, bis es um ${time2} zurückgesetzt wird; dann startet dein erster Offizier sie.`;
+      case "es":
+        return `Esperar a ${provider} las mantiene detenidas hasta que se restablezca a las ${time2}; luego tu primer oficial las inicia.`;
+      case "fr":
+        return `Attendre ${provider} les garde arrêtées jusqu’à la réinitialisation à ${time2}, puis votre second les démarre.`;
+      case "ja":
+        return `「${provider} を待つ」を選ぶと、${time2} にリセットされるまで止めたままにし、そのあと一等航海士が始めます。`;
+      case "ko":
+        return `${provider} 기다리기를 고르면 ${time2}에 재설정될 때까지 멈춘 채로 두고, 그다음 일등항해사가 시작해요.`;
+      case "pt-BR":
+        return `Esperar o ${provider} as mantém paradas até a franquia renovar às ${time2}; depois seu imediato as inicia.`;
+      case "ru":
+        return `«Подождать ${provider}» оставляет их остановленными до сброса лимита в ${time2}, затем ваш старпом их запустит.`;
+      case "vi":
+        return `Chờ ${provider} giữ chúng dừng lại đến khi hạn mức đặt lại lúc ${time2}, rồi thuyền phó của bạn sẽ khởi chạy chúng.`;
+      case "zh-Hans":
+        return `选择“等待 ${provider}”后，它们会保持停止，直到额度在 ${time2} 重置，然后由你的大副启动。`;
+      case "zh-Hant":
+        return `選擇「等待 ${provider}」後，它們會保持停止，直到額度在 ${time2} 重設，然後由你的大副啟動。`;
+      case "en-XA":
+        return `[Ŵáîţ ƒöŕ ${provider} ķééþš ţĥéɱ šţöþþéð ûñţîļ îţ ŕéšéţš áţ ${time2}, ţĥéñ ýöûŕ ƒîŕšţ ɱáţé šţáŕţš ţĥéɱ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Wait for ‬${provider}‮ keeps them stopped until it resets at ‬${time2}‮, then your first mate starts them.‬`;
+    }
+    return `Wait for ${provider} keeps them stopped until it resets at ${time2}, then your first mate starts them.`;
+  }
+  function cardSpentStartWaitUnread(input2) {
+    const provider = input2.provider;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يُبقيها انتظار ${provider} متوقفة حتى تُظهر قراءةٌ عودة حصته، ثم يبدؤها نائب القبطان.`;
+      case "de":
+        return `Auf ${provider} warten hält sie angehalten, bis eine Messung sein Kontingent wieder zeigt; dann startet dein erster Offizier sie.`;
+      case "es":
+        return `Esperar a ${provider} las mantiene detenidas hasta que una lectura muestre que volvió su asignación; luego tu primer oficial las inicia.`;
+      case "fr":
+        return `Attendre ${provider} les garde arrêtées jusqu’à ce qu’une mesure montre son allocation revenue, puis votre second les démarre.`;
+      case "ja":
+        return `「${provider} を待つ」を選ぶと、利用枠が戻ったと読み取れるまで止めたままにし、そのあと一等航海士が始めます。`;
+      case "ko":
+        return `${provider} 기다리기를 고르면 한도가 돌아왔다는 측정이 나올 때까지 멈춘 채로 두고, 그다음 일등항해사가 시작해요.`;
+      case "pt-BR":
+        return `Esperar o ${provider} as mantém paradas até uma leitura mostrar que a franquia voltou; depois seu imediato as inicia.`;
+      case "ru":
+        return `«Подождать ${provider}» оставляет их остановленными, пока данные не покажут, что лимит вернулся, затем ваш старпом их запустит.`;
+      case "vi":
+        return `Chờ ${provider} giữ chúng dừng lại đến khi một lần đọc cho thấy hạn mức đã trở lại, rồi thuyền phó của bạn sẽ khởi chạy chúng.`;
+      case "zh-Hans":
+        return `选择“等待 ${provider}”后，它们会保持停止，直到读数显示额度恢复，然后由你的大副启动。`;
+      case "zh-Hant":
+        return `選擇「等待 ${provider}」後，它們會保持停止，直到讀數顯示額度恢復，然後由你的大副啟動。`;
+      case "en-XA":
+        return `[Ŵáîţ ƒöŕ ${provider} ķééþš ţĥéɱ šţöþþéð ûñţîļ á ŕéáðîñĝ šĥöŵš îţš áļļöŵáñçé ƀáçķ, ţĥéñ ýöûŕ ƒîŕšţ ɱáţé šţáŕţš ţĥéɱ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Wait for ‬${provider}‮ keeps them stopped until a reading shows its allowance back, then your first mate starts them.‬`;
+    }
+    return `Wait for ${provider} keeps them stopped until a reading shows its allowance back, then your first mate starts them.`;
   }
   function cardSpentTryOnce(input2) {
     const provider = input2.provider;
@@ -192462,11 +192625,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardSoundUnplayable,
     cardSoundWord,
     cardSpentStartAgain,
+    cardSpentStartAnswered,
+    cardSpentStartBack,
     cardSpentStartBody,
     cardSpentStartBodyNone,
     cardSpentStartBudget,
     cardSpentStartHere,
-    cardSpentStartLeave,
     cardSpentStartMeta,
     cardSpentStartNoRoom,
     cardSpentStartNoRoomUnread,
@@ -192478,9 +192642,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardSpentStartRoomNext,
     cardSpentStartRoomUnread,
     cardSpentStartRun,
+    cardSpentStartStarted,
     cardSpentStartTitle,
     cardSpentStartTitleNext,
     cardSpentStartTitleNoRoom,
+    cardSpentStartWait,
+    cardSpentStartWaitLine,
+    cardSpentStartWaitUnread,
     cardSpentTryOnce,
     cardStallCrashHeld,
     cardStallPullRequest,
@@ -197949,11 +198117,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardSoundUnplayable": [],
     "cardSoundWord": [],
     "cardSpentStartAgain": [],
+    "cardSpentStartAnswered": [],
+    "cardSpentStartBack": [],
     "cardSpentStartBody": ["level", "provider", "where"],
     "cardSpentStartBodyNone": ["level", "provider", "where"],
     "cardSpentStartBudget": ["provider", "spent"],
     "cardSpentStartHere": [],
-    "cardSpentStartLeave": [],
     "cardSpentStartMeta": [],
     "cardSpentStartNoRoom": [],
     "cardSpentStartNoRoomUnread": [],
@@ -197965,9 +198134,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardSpentStartRoomNext": ["models"],
     "cardSpentStartRoomUnread": ["models"],
     "cardSpentStartRun": ["model"],
+    "cardSpentStartStarted": [],
     "cardSpentStartTitle": ["where"],
     "cardSpentStartTitleNext": ["where"],
     "cardSpentStartTitleNoRoom": ["provider", "where"],
+    "cardSpentStartWait": ["provider"],
+    "cardSpentStartWaitLine": ["provider", "time"],
+    "cardSpentStartWaitUnread": ["provider"],
     "cardSpentTryOnce": ["provider"],
     "cardStallCrashHeld": [],
     "cardStallPullRequest": ["pullRequest"],

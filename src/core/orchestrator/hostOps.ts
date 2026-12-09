@@ -376,7 +376,7 @@ export class HostOps {
       case "spent-start-answer": {
         // The spent-start card's choice (`SpentStarts`): `arg` is the
         // computer, the level and the model to run its work on until the
-        // reset, empty for Leave them.
+        // reset, empty for Wait.
         const [deviceId, bucket, model] = effect.arg?.split("|") ?? [];
         const level = slotSchema.safeParse(bucket);
         if (level.success) this.core.starts.spent.answer(deviceId ?? "", level.data, model ?? "");

@@ -48164,6 +48164,117 @@
         ]
       }
     },
+    "inf:spent-starts": {
+      "effect": "read",
+      "reach": "home",
+      "request": {
+        "type": "array",
+        "items": false,
+        "maxItems": 0
+      },
+      "response": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "computer": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "who": {
+              "type": "string"
+            },
+            "level": {
+              "type": "string",
+              "enum": [
+                "premium",
+                "high",
+                "medium",
+                "low"
+              ]
+            },
+            "tasks": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "models": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "model": {
+                    "type": "string"
+                  },
+                  "label": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "model",
+                  "label"
+                ]
+              }
+            },
+            "resetsAt": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "computer",
+            "who",
+            "level",
+            "tasks",
+            "models"
+          ]
+        }
+      }
+    },
+    "inf:spent-starts:answer": {
+      "effect": "change",
+      "reach": "home",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          {
+            "type": "string",
+            "enum": [
+              "premium",
+              "high",
+              "medium",
+              "low"
+            ]
+          },
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          }
+        ],
+        "items": false,
+        "minItems": 3,
+        "maxItems": 3
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "const": true
+          }
+        },
+        "required": [
+          "ok"
+        ]
+      }
+    },
     "inf:accounts:use-saved-reset": {
       "effect": "change",
       "reach": "views",

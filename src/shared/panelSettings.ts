@@ -152,6 +152,7 @@ export const PANEL_SETTINGS: Record<ActionName, PanelSetting> = {
   "account-use-reset": { unreadable: "names" },
   "account-use-saved-resets": { unreadable: "names" },
   "allowance-reader-offer": { unreadable: "names" },
+  "spent-start": { unreadable: "act" },
   "projects-folder": { unreadable: "names" },
   "custom-connection-file": { unreadable: "names" },
   "project-batch-answer": { unreadable: "names" },

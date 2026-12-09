@@ -946,11 +946,12 @@ cardSinceSeenSaw	when
 cardSoundUnplayable		
 cardSoundWord		
 cardSpentStartAgain		
+cardSpentStartAnswered		
+cardSpentStartBack		
 cardSpentStartBody	level,provider,where	
 cardSpentStartBodyNone	level,provider,where	
 cardSpentStartBudget	provider,spent	
 cardSpentStartHere		
-cardSpentStartLeave		
 cardSpentStartMeta		
 cardSpentStartNoRoom		
 cardSpentStartNoRoomUnread		
@@ -962,9 +963,13 @@ cardSpentStartRoomAsk	models
 cardSpentStartRoomNext	models	
 cardSpentStartRoomUnread	models	
 cardSpentStartRun	model	
+cardSpentStartStarted		
 cardSpentStartTitle	where	
 cardSpentStartTitleNext	where	
 cardSpentStartTitleNoRoom	provider,where	
+cardSpentStartWait	provider	
+cardSpentStartWaitLine	provider,time	
+cardSpentStartWaitUnread	provider	
 cardSpentTryOnce	provider	
 cardStallCrashHeld		
 cardStallPullRequest	pullRequest	
