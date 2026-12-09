@@ -19,7 +19,7 @@ Each event is a log record in Claude Code's event shape: a body naming it (`infi
 
 - `infinitary.browser.page`: each top-level page the crew's browser opened or was refused, heard where `TaskBrowsers` decides whether a page may load, so the built-in engine and Google Chrome alike, a redirect's every hop included.
   A frame inside a page is not a page.
-  A page's own move to an address the browser makes itself (`about:`, `blob:`, `data:`) is heard once on the built-in engine, which asks its policy about it; Google Chrome loads such moves without a request and sends none of them.
+  A page's own move to a `blob:` address is heard once on the built-in engine, which asks its policy about it; a move to `about:blank` reaches no check on either engine and is not sent, and Google Chrome loads every such move without a request and sends none of them.
   A crewmate's open the browser refuses before any page loads, such as a `file:` address, is a refused page too.
   It carries `browser.outcome` (`opened` or `refused`) and, for a refusal, `browser.refusal`, the browser policy's reason (`RequestDecision.kind`, or `kept-profile` for a site its task may not use in the kept profile, or the open check's own).
 - `infinitary.browser.download`: each download, once at its start and once at its end (`download.phase`), with its size (`file.size`) and, at the end of one that completed, the saved file's SHA-256 (`file.hash.sha256`), read from the evidence folder after the file is whole, so the end may arrive after later pages.

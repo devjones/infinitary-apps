@@ -76,8 +76,10 @@ test("the crew's browser sends each page, hop, refusal and download to the manag
       res.end(LETTER);
       return;
     }
-    if (req.url === "/blank") {
-      res.end(`<script>location.href = "about:blank"</script>`);
+    if (req.url === "/moved") {
+      res.end(
+        `<script>location.href = URL.createObjectURL(new Blob(["<p>Moved</p>"], { type: "text/html" }))</script>`,
+      );
       return;
     }
     if (req.url === "/away") {
@@ -161,8 +163,8 @@ test("the crew's browser sends each page, hop, refusal and download to the manag
     await run("navigate", { url });
     await run("navigate", { url: `${url}hop` });
     await run("navigate", { url: `${url}away` });
-    // A page's own move to about:blank fires two engine events, and is one page.
-    await run("navigate", { url: `${url}blank` });
+    // A page's own move to a blob: address fires two engine events, and is one page.
+    await run("navigate", { url: `${url}moved` });
     await run("navigate", { url: `${url}letter.pdf` });
     const letter = join(evidence, "downloads", "letter.pdf");
     await expect.poll(() => existsSync(letter)).toBe(true);
@@ -197,8 +199,8 @@ test("the crew's browser sends each page, hop, refusal and download to the manag
       [`${url}landing`, "opened"],
       [`${url}away`, "opened"],
       ["http://169.254.169.254/latest/", "refused"],
-      [`${url}blank`, "opened"],
-      ["about:blank", "opened"],
+      [`${url}moved`, "opened"],
+      [expect.stringMatching(/^blob:http:\/\/127\.0\.0\.1:\d+\/[0-9a-f-]+$/), "opened"],
       [`${url}letter.pdf`, "opened"],
       [`${url}after`, "opened"],
     ]);
