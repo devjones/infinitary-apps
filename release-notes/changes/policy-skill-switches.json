@@ -5,7 +5,7 @@
       "kind": "feature",
       "area": "settings",
       "title": "An organization's policy can keep personal, plugin and project skills away from the crew",
-      "body": "An administrator's policy can now turn off three things for crewmates on a computer it manages: your own global instructions, skills and runbooks; skills from your Claude Code plugins; and skills from a project's own folders, whose AGENTS.md or CLAUDE.md still loads. Each applies when a crewmate's conversation next opens. With your own resources turned off, Settings, Intelligence shows Global instructions and skills off with a line saying your organization turned it off, and Settings, Runbooks says why your runbooks are not used. Antigravity loads a project's own skills itself, so with project skills turned off it starts no crewmate there, and Claude models and the other providers' models still run.",
+      "body": "An administrator's policy can now turn off, for crewmates on a computer it manages: your own global instructions, skills and runbooks; skills from your Claude Code plugins; and skills from a project's own folders, whose AGENTS.md or CLAUDE.md still loads. Each applies when a crewmate's conversation next opens. Settings shows what your organization turned off and why. Antigravity loads a project's skills itself, so with project skills off it starts no crewmate there, while other models still run.",
       "picture": {
         "dark": "policy-skill-switches-dark.webp",
         "light": "policy-skill-switches-light.webp",

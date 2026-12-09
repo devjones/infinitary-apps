@@ -65,7 +65,7 @@ export type CrewmateSpec = CrewmateToolDelegate & {
   cwd: string;
   /**
    * An administrator's policy keeps the working copy's own skills out
-   * (`disableRepositorySkills`): its prompt says none are listed.
+   * (`disableRepositorySkills`): none are listed, and its prompt says so.
    */
   noRepositorySkills?: true;
   /** The branch work goes into, when named; the prompt names it instead of the default branch. */
@@ -427,6 +427,7 @@ function servedCrewmateSpec(
     builtins: "coding",
     ...(spec.fenced ? { fenced: true as const } : {}),
     ...(spec.providerSearch !== undefined ? { providerSearch: spec.providerSearch } : {}),
+    ...(spec.noRepositorySkills ? { noRepositorySkills: true as const } : {}),
     tools,
     ...(split ? { appCommands: split.commands } : {}),
     ...(spec.shell ? { shell: spec.shell } : {}),

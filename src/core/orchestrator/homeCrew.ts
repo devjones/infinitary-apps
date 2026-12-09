@@ -287,7 +287,7 @@ export function startHomeCrew({
     crewSpeed: (model) => slots.speed(model),
     modelName: (model) => slots.nameOf(model),
     personalResourcesEnabled: () => settings.getPersonalResourcesEnabled(),
-    policyOf: (machine) => taskPolicy(later.port(), machine === LOCAL_MACHINE_ID ? null : machine),
+    policyOf: (taskId) => taskPolicy(later.port(), tasks.get(taskId)?.deviceId ?? null),
     summaryPoint: () => settings.getSummaryPoint(),
     ...(webSearch ? { webSearch } : {}),
     personalVersion: async (plugins) => (await homePersonalSet.current(plugins)).version,

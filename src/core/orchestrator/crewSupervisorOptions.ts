@@ -371,11 +371,11 @@ export type CrewSupervisorOptions = {
   /** The home's opt-in; a computer that runs work reads the home's set it keeps. */
   personalResourcesEnabled?: () => boolean;
   /**
-   * A task's administrator policy on the computer it runs on, the strictest
-   * of the home's and that computer's (`taskPolicy`, docs/managed-policy.md),
-   * read at each crewmate's open. Absent, nothing is turned off.
+   * A task's administrator policy, by its id: the strictest of the home's
+   * and its computer's (`taskPolicy`, docs/managed-policy.md), read at each
+   * crewmate's open. Absent, nothing is turned off.
    */
-  policyOf?: (machineId: string) => import("@shared/managedPolicy").EffectivePolicy;
+  policyOf?: (taskId: string) => import("@shared/managedPolicy").EffectivePolicy;
   /** Where long conversations summarize (Settings → Intelligence), read as each prompt goes. */
   summaryPoint?: () => import("@shared/summaryPoint").SummaryPoint;
   /** The app's routed web search, from the Web search list (docs/web-search.md). */

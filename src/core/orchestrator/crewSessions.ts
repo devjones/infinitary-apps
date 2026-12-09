@@ -200,11 +200,9 @@ export class CrewSessions {
         : { noAppSearch: true as const }),
       ...crewWebSearch(this.core.options, task.id, crewmate, binding),
     };
-    // The administrator's policy as this conversation opens: a key turned on
-    // or off takes effect at a session's next open (docs/managed-policy.md).
-    const policy = this.core.options.policyOf?.(crewmate.machineId) ?? NO_POLICY;
-    // The personal workspace's seeded skills are the app's, never a
-    // repository's, so they stay under the key.
+    // A key turned on or off applies at a session's next open (docs/managed-policy.md);
+    // the personal workspace's seeded skills are the app's, so they stay under it.
+    const policy = this.core.options.policyOf?.(task.id) ?? NO_POLICY;
     if (policy.disableRepositorySkills && !this.core.facts.isPersonalTask(task.id))
       Object.assign(briefed, { noRepositorySkills: true as const });
     task.backend = binding.backend;
@@ -257,12 +255,9 @@ export class CrewSessions {
     }
     // A fenced session's reads stop at its working copy, so skills staged
     // outside it would be offered and then refused.
-    spec.personalResources =
-      !spec.fenced &&
-      !policy.disablePersonalResources &&
-      this.core.options.personalResourcesEnabled?.() === true;
+    const optedIn = this.core.options.personalResourcesEnabled?.() === true;
+    spec.personalResources = !spec.fenced && !policy.disablePersonalResources && optedIn;
     if (policy.disableClaudePluginSkills) spec.noClaudePluginSkills = true;
-    if (briefed.noRepositorySkills) spec.noRepositorySkills = true;
     const summaryPoint = this.core.options.summaryPoint;
     if (summaryPoint) spec.compaction = () => summaryCompaction(summaryPoint());
     if (runbookSkills && !spec.fenced) spec.runbookSkills = runbookSkills;
@@ -274,8 +269,8 @@ export class CrewSessions {
     if (this.core.disposed()) throw new Error("This computer is stopping.");
     beforeOpen?.(spec.model);
     const session = await factory.open(spec);
-    if (spec.personalResources)
-      await this.notePersonal(task.id, crewmate.machineId, !spec.noClaudePluginSkills);
+    const plugins = !spec.noClaudePluginSkills;
+    if (spec.personalResources) await this.notePersonal(task.id, crewmate.machineId, plugins);
     // Unopenable: the backend could not take the recorded conversation, or
     // it was asked to and opened another one instead - a Claude client with
     // no transcript for it, an Antigravity program that could not reopen it.

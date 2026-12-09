@@ -347,6 +347,8 @@ export type StartHelperOptions = {
     source?: import("../selfSource/resolve").SelfSourceReader;
     homeVersion?: () => string | null;
     homeChanges?: () => readonly string[] | null;
+    /** This computer's own administrator policy, once read (docs/managed-policy.md). */
+    policy?: () => import("@shared/managedPolicy").EffectivePolicy | undefined;
     /** Whether its crewmates' builds and tests stay below the UI: on the home's own Mac (`separateMac`). */
     belowUi: boolean;
     /** Whether it runs from a packaged app: an unpackaged one may name its own Exa Free. */

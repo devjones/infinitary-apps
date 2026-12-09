@@ -1,4 +1,4 @@
-import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, type Page, test } from "@playwright/test";
 import { PERSONAL_RESOURCES_WORDS } from "../../src/renderer/src/settings/subscriptionsWords";
@@ -7,6 +7,7 @@ import { scratchDir } from "../helpers/scratchDirs";
 import { personalResourcesHome } from "./homeFixtures";
 import { launchApp } from "./launch";
 import { SPAWN_PROMPT_MARKER } from "./mockProvider";
+import { seedRunbookCopy } from "./personalFixtures";
 import { heroShot, regionShot } from "./pictures";
 import { promptInput } from "./prompt";
 import { requestToolNames } from "./providerRequest";
@@ -214,21 +215,7 @@ test("Administrator policy: turning off personal resources holds the switch, the
       app.mockProvider
         ?.requestBodies()
         .filter((body) => requestToolNames(body).includes("report")) ?? [];
-    // A copy of a built-in in the personal workspace, on, as Settings' copy makes it.
-    const copy = join(userDataDir, "fleet/personal/runbooks/my-workflows");
-    cpSync(join(process.cwd(), "resources/runbooks/sequences"), copy, { recursive: true });
-    const manifest = JSON.parse(readFileSync(join(copy, "runbook.json"), "utf8"));
-    writeFileSync(
-      join(copy, "runbook.json"),
-      JSON.stringify({
-        ...manifest,
-        id: "my-workflows",
-        name: "My workflows",
-        author: "You",
-        version: "1.0.0",
-        replaces: "sequences",
-      }),
-    );
+    seedRunbookCopy(userDataDir, "sequences", "my-workflows", "My workflows");
     await page.evaluate(() => window.infinitary.settings.setRunbook("my-workflows", true));
     await page.evaluate(() => window.infinitary.settings.setPersonalResources(true));
     writePolicy(policyDir, "managed-policy.json", { disablePersonalResources: true });
