@@ -1,5 +1,5 @@
-import { createKeyIdentity } from "@core/devices/identity";
 import type { HomeLinkOptions } from "@core/devices/homeLink";
+import { createKeyIdentity } from "@core/devices/identity";
 import { JoinedHome } from "@core/devices/joinedHome";
 import { ReachListener } from "@core/homeMove/reach";
 import type { UpdateChecker } from "@core/update/updateChecker";
