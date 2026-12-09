@@ -13,7 +13,7 @@ source:
   "#rename-a-computer":
     "b1feef273d5da84f"
   "#choose-what-a-computer-can-do":
-    "37e42fd77672a165"
+    "9998e7cf3fce411f"
   "#a-computer-that-runs-work":
     "356750b387362295"
   "#disk-space-on-a-computer-that-runs-work":
@@ -23,13 +23,13 @@ source:
   "#files-on-another-computer":
     "d6e1536f63b7c2d1"
   "#move-your-first-mate":
-    "449f9eb234535c11"
+    "30f22a30bf7c080b"
   "#keep-a-copy-on-another-computer":
-    "f1c10ea3e6bea4e4"
+    "99f32f246ccf2f87"
   "#take-over":
-    "61da125faf22be56"
+    "e9f0cebe983eee11"
   "#if-the-lost-computer-comes-back":
-    "1e3636cfd5fa6a15"
+    "9fb9c31ba707d999"
   "#how-computers-find-each-other":
     "cab0d4fde406a671"
   "#reach-your-first-mate-at-another-address":
@@ -134,14 +134,24 @@ Un nom qu’un autre de vos appareils affiche déjà est refusé.
 
 ## Choisir ce qu'un ordinateur peut faire {#choose-what-a-computer-can-do}
 
-Chaque ordinateur de votre liste a deux interrupteurs sous **Ce qu’il peut faire**, sur sa ligne dans Réglages → Appareils.
+Chaque ordinateur de votre liste a des interrupteurs sous **Ce qu’il peut faire**, sur sa ligne dans Réglages → Appareils.
 **Peut contrôler votre second** : Infinitary ouvert là-bas affiche votre second et ses cartes.
 Désactivez-le, et les fenêtres de cet ordinateur sont coupées aussitôt ; il reste dans votre liste et continue à exécuter du travail.
 **Peut prendre du travail** : de nouvelles tâches peuvent y démarrer.
 Désactivez-le, et les tâches déjà là-bas s'y terminent, aucune nouvelle tâche n'y démarre, et ses projets s'exécutent sur l'ordinateur où vit votre second.
-Désactiver un interrupteur demande d'abord, et désactiver le dernier d'un ordinateur demande plutôt de le retirer.
+Désactiver un interrupteur demande d'abord, et désactiver le dernier de **Peut contrôler votre second**, **Peut prendre du travail** et **Peut faire tourner votre second** (plus bas) demande plutôt de retirer l'ordinateur.
 Un interrupteur qu'un ordinateur ne peut pas utiliser reste désactivé et dit pourquoi : un téléphone ne fait que contrôler, par exemple.
 Chaque ordinateur que vous ajoutez peut faire les deux jusqu'à ce que vous changiez cela.
+
+Sur l’ordinateur où vit votre second, un ordinateur qui exécute le travail a deux interrupteurs de plus :
+
+- **Peut faire tourner votre second** : il garde une copie à jour de votre second, pour pouvoir [prendre le relais](#take-over).
+- **Fait tourner votre second** : votre second tourne là-bas.
+  Un seul ordinateur le fait tourner, et cet ordinateur peut toujours le contrôler et le faire tourner.
+  Activez-le pour un autre ordinateur afin d’y [déplacer votre second](#move-your-first-mate).
+
+Aucun interrupteur n’attend un autre.
+Sur l’ordinateur qui fait tourner votre second, désactiver **Fait tourner votre second**, **Peut faire tourner votre second** ou **Peut contrôler votre second** demande d’abord vers quel ordinateur votre second se déplace.
 
 ## Un ordinateur qui exécute le travail {#a-computer-that-runs-work}
 
@@ -197,11 +207,13 @@ Chaque copie ajoute une ligne à l’Activité de la tâche, qui nomme le fichie
 
 ## Déplacer votre second {#move-your-first-mate}
 
-Dans le menu d’un ordinateur qui exécute le travail, les trois points sur sa ligne, **Déplacer votre second ici** y déplace votre second.
-Une liste montre d’abord tout ce qui fait obstacle.
+Activez **Fait tourner votre second** sur la ligne d’un ordinateur qui exécute le travail pour y déplacer votre second.
+Une liste montre d’abord tout ce qui fait obstacle, et seul **Déplacer maintenant** lance le déplacement.
 La liste vérifie aussi que vos autres appareils pourraient joindre votre second là-bas : cet ordinateur écoute un instant à chaque adresse qu’il leur donnerait, et celui-ci l’y appelle.
 Quand aucune ne répond, la liste nomme chaque adresse et la raison, et **Déplacer maintenant** reste désactivé ; si le pare-feu de cet ordinateur peut bloquer vos appareils, la liste montre la commande qui les laisse entrer.
 Sur un Mac où macOS n’a pas laissé Infinitary utiliser votre réseau local, la liste le dit et nomme où l’autoriser : Réglages Système › Confidentialité et sécurité › Réseau local.
+Une fois qu’il y tourne, cet ordinateur peut contrôler et faire tourner votre second.
+L’ordinateur qu’il a quitté continue à prendre du travail, et garde **Peut contrôler votre second** et **Peut faire tourner votre second** activés, sauf si vous avez désactivé l’un d’eux pour lancer le déplacement.
 Vos [Secrets](/fr/secrets/#when-your-first-mate-moves) partent avec lui une fois que vous confirmez sur l’ordinateur qu’il quitte, et vous vous reconnectez là-bas à vos abonnements.
 Quand un ordinateur manque de l’espace disque dont le déplacement a besoin, **Chercher de l’espace à libérer** sous cette ligne demande à votre second d’y regarder ; sa carte liste ce qui peut partir, et rien n’est supprimé sans votre choix.
 
@@ -211,10 +223,10 @@ Un ordinateur qui exécute le travail peut garder une copie à jour de la fiche 
 Si l’ordinateur où vit votre second est alors perdu, ou longtemps hors de portée, cet ordinateur peut [prendre le relais](#take-over).
 
 1. Sur l’ordinateur où vit votre second, ouvrez Réglages → **Appareils** et choisissez l’autre ordinateur.
-2. Ouvrez son menu, les trois points sur sa ligne, et choisissez **Garder une copie ici**.
+2. Activez **Peut faire tourner votre second** sur sa ligne.
 
 Il prend une copie complète, puis chaque changement qu’enregistre votre second.
-Sa ligne indique où en est la copie, comme **Copie à jour** ou **Copie en rattrapage · 3 modifications**, et, tant qu’il est hors de portée, **Copie de** suivi d’une heure.
+Sous cet interrupteur, sa ligne indique où en est la copie, comme **Copie à jour** ou **Copie en rattrapage · 3 modifications**, et, tant qu’il est hors de portée, **Copie de** suivi d’une heure.
 Vous pouvez garder une copie sur plusieurs ordinateurs.
 
 La copie contient les tâches, les cartes, la conversation, les connaissances et les automatisations de votre second.
@@ -223,22 +235,24 @@ Cet ordinateur ne l’ouvre jamais tant qu’il ne prend pas le relais.
 
 - Quand il prend le relais, chaque projet est de nouveau cloné depuis l’endroit où il est hébergé.
   Un projet gardé uniquement sur l’ordinateur perdu y démarre vide.
-- **Prêt à prendre le relais**, dans son menu, liste ce dont cet ordinateur aurait encore besoin, comme sa propre connexion à chaque abonnement qu’utilise votre second, et à l’endroit où vos projets sont hébergés.
+- **Prêt à prendre le relais**, sous l’interrupteur, liste ce dont cet ordinateur aurait encore besoin, comme sa propre connexion à chaque abonnement qu’utilise votre second, et à l’endroit où vos projets sont hébergés.
   Un bouton pour chacun, comme **Se connecter à GitHub là-bas**, lance cette connexion depuis cette fenêtre.
 - **Y garder les Secrets**, dans la même liste, garde vos Secrets avec la copie une fois que vous confirmez sur cet ordinateur lui-même.
   Voir [Secrets](/fr/secrets/#when-your-first-mate-moves).
 
-**Ne plus garder de copie**, dans cette liste, y met fin, et cet ordinateur supprime sa copie dès qu’il est à portée.
+Désactiver **Peut faire tourner votre second**, ou **Ne plus garder de copie** dans cette liste, y met fin, et cet ordinateur supprime sa copie dès qu’il est à portée.
 
 Avant une fusion, un envoi ou une utilisation de secret, votre second attend que chaque copie à portée ait reçu tous les changements jusque-là.
 Un ordinateur qui prend le relais sait alors ce qui a déjà été fait, et ne le refait pas.
 
 ## Prendre le relais {#take-over}
 
-Pendant que l’ordinateur où vit votre second est hors de portée, un ordinateur qui garde une copie peut prendre le relais : votre second y démarre à partir de sa copie.
+Pendant que l’ordinateur qui fait tourner votre second est hors de portée, un ordinateur qui peut faire tourner votre second peut prendre le relais : votre second y démarre à partir de sa copie.
 Rien ne prend le relais de soi-même, et aucun minuteur n’en décide : seul votre clic le fait.
 
-Ouvrez Infinitary sur un ordinateur qui garde une copie, et ouvrez Réglages → **Appareils**.
+Ouvrez Infinitary sur un ordinateur qui peut faire tourner votre second, et ouvrez Réglages → **Appareils**.
+Si cet ordinateur ne peut pas contrôler votre second, **Prendre le relais** s’affiche plutôt au milieu de sa fenêtre.
+Si sa fenêtre affiche plutôt un autre second, **Prendre le relais** s’affiche sur la ligne du second qu’il ne peut pas contrôler, dans le menu en haut de la fenêtre et dans Réglages → **Appareils**.
 Sous **Contrôle**, **Prendre le relais** indique de quand date cette copie, et si l’ordinateur de votre second a signalé qu’il allait se mettre en veille ou qu’Infinitary y avait quitté.
 Il liste aussi chaque autre copie, marquée **peut-être plus récente** quand elle peut contenir plus de changements.
 Si une copie plus récente est à portée, cet ordinateur la récupère d’abord.
@@ -247,22 +261,22 @@ Si une copie plus récente est à portée, cet ordinateur la récupère d’abor
 2. Appuyez de nouveau sur **Prendre le relais** pour confirmer, ou sur **Rester** pour laisser les choses en l’état.
 3. Sur un Mac, confirmez avec Touch ID ou votre mot de passe ; sur un PC Windows, avec Windows Hello ou votre mot de passe Windows.
 
-Votre second démarre alors sur cet ordinateur, qui devient l’ordinateur où vit votre second.
+Votre second démarre alors sur cet ordinateur, qui fait désormais tourner votre second.
 Vos autres ordinateurs et votre téléphone l’y trouvent d’eux-mêmes, sans nouveau lien.
 Une carte y demande chaque connexion qui lui manque, et vous ajoutez de nouveau vos Secrets, sauf s’il les a gardés.
 
 Votre téléphone peut aussi demander à un ordinateur de prendre le relais.
 Pendant que votre ordinateur est hors de portée, touchez la ligne sous la barre du haut du téléphone qui l’indique, ou ouvrez Réglages sur le téléphone et touchez **Votre ordinateur**.
-Vous y trouvez **Prendre le relais** pour chaque ordinateur qui garde une copie, puis Face ID ou votre code vous est demandé.
+Vous y trouvez **Prendre le relais** pour chaque ordinateur qui peut faire tourner votre second, puis Face ID ou votre code vous est demandé.
 
 ### Si l’ordinateur perdu revient {#if-the-lost-computer-comes-back}
 
-L’ordinateur perdu cesse d’être l’ordinateur de votre second quand il revient, et garde une copie à la place.
+Quand l’ordinateur perdu revient, il cesse de faire tourner votre second et garde une copie à la place.
 Sous **Relayé**, ses Réglages → **Appareils** listent ce qu’il a enregistré après la copie, qui n’a jamais atteint votre second.
 Il garde cette fiche de côté, et rien ne l’ouvre de nouveau.
 
-Si deux ordinateurs répondent tous deux comme votre second, Réglages → **Appareils** demande sous **Deux seconds** : **Garder celui-ci**, ou garder l’autre.
-Les fusions, les envois et les utilisations de secret attendent votre choix, et celui que vous ne gardez pas s’arrête et garde une copie de l’autre.
+Si deux ordinateurs disent tous deux faire tourner votre second, Réglages → **Appareils** demande sous **Deux seconds** : **Garder celui-ci**, ou garder l’autre.
+Les fusions, les envois et les utilisations de secret attendent votre choix, et celui que vous ne gardez pas cesse de faire tourner votre second et garde une copie de l’autre.
 
 ## Comment les ordinateurs se trouvent {#how-computers-find-each-other}
 

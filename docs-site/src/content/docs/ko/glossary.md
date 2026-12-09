@@ -35,7 +35,7 @@ source:
   "#controlling":
     "99168d68de8647f8"
   "#copy-of-your-first-mate":
-    "695c98fdc43cff7a"
+    "be61dea015d1c5e3"
   "#crews-browser":
     "0349846d2bc43163"
   "#crewmate":
@@ -125,7 +125,7 @@ source:
   "#tag":
     "4a071ee377be71e9"
   "#take-over":
-    "876b1dddc75c5b20"
+    "15b808858a363fc6"
   "#task":
     "bc882632075774be"
   "#task-board":
@@ -229,7 +229,7 @@ Mac에서는 ⌘K, Linux와 Windows에서는 Ctrl+K를 누르세요.
 
 ### 일등항해사의 사본 {#copy-of-your-first-mate}
 
-일을 실행하는 컴퓨터가 보관하는 일등항해사 기록의 실시간 사본으로, 그 컴퓨터가 [이어받을](#take-over) 수 있게 해요.
+**일등항해사를 실행할 수 있음**이 켜진 컴퓨터가 보관하는 일등항해사 기록의 실시간 사본으로, 그 컴퓨터가 [이어받을](#take-over) 수 있게 해요.
 [다른 컴퓨터](/ko/your-other-computers/#keep-a-copy-on-another-computer)를 보세요.
 
 ### 선원들의 브라우저 {#crews-browser}
@@ -442,7 +442,7 @@ Codex나 Claude처럼 선장님이 이미 가진 AI 플랜으로, 일등항해�
 
 ### 이어받기 {#take-over}
 
-일등항해사가 있는 컴퓨터에 연락이 닿지 않는 동안, 일등항해사의 사본을 둔 컴퓨터에서 일등항해사를 시작하는 것이에요.
+일등항해사를 실행하는 컴퓨터에 연락이 닿지 않는 동안, 일등항해사를 실행할 수 있는 컴퓨터에서 그곳에 둔 사본으로 일등항해사를 시작하는 것이에요.
 선장님의 클릭만이 시작해요.
 [다른 컴퓨터](/ko/your-other-computers/#take-over)를 보세요.
 

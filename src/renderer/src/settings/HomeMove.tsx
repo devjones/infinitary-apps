@@ -1,10 +1,18 @@
 import type { DeviceView } from "@shared/devices";
 import { deviceLabel } from "@shared/devices";
+import { KEEP_BOTH, type MoveLeave } from "@shared/firstMateRoles";
 import type { HomeMoveGap, HomeMoveProgress, HomeMoveReady } from "@shared/homeMove";
 import * as m from "@shared/i18n/messages.generated";
 import { useEffect, useState } from "react";
 import { Button } from "../design";
 import { useHereAs } from "../devices/useFirstMatePlace";
+
+/** What this computer keeps on once the first mate left it (`MoveLeave`). */
+export function leaveLine(leave: MoveLeave): string {
+  if (!leave.control) return m.settingsDevicesMoveLeavesNoControl();
+  if (!leave.run) return m.settingsDevicesMoveLeavesNoRun();
+  return m.settingsDevicesMoveLeavesBoth();
+}
 
 /** The steps after which the first mate is already stopping: no cancel from there. */
 const PAST_CANCEL: readonly HomeMoveProgress["stage"][] = ["stopping", "arriving", "moved"];
@@ -16,10 +24,13 @@ const ENDED: readonly HomeMoveProgress["stage"][] = ["moved", "failed", "cancell
  */
 export function useHomeMove(devices: readonly DeviceView[]): {
   asking: string | null;
+  /** What this computer keeps on once the first mate left, as the switch that opened the list said. */
+  leave: MoveLeave;
   progress: HomeMoveProgress | null;
-  ask: (deviceId: string | null) => void;
+  ask: (deviceId: string | null, leave?: MoveLeave) => void;
 } {
   const [asking, setAsking] = useState<string | null>(null);
+  const [leave, setLeave] = useState<MoveLeave>(KEEP_BOTH);
   const [progress, setProgress] = useState<HomeMoveProgress | null>(null);
   useEffect(() => {
     const homeMove = window.infinitary?.devices?.homeMove;
@@ -34,9 +45,11 @@ export function useHomeMove(devices: readonly DeviceView[]): {
   }, [asking, devices, progress]);
   return {
     asking,
+    leave,
     progress,
-    ask: (deviceId) => {
+    ask: (deviceId, kept = KEEP_BOTH) => {
       setAsking(deviceId);
+      setLeave(kept);
       if (deviceId === null || (progress && ENDED.includes(progress.stage))) setProgress(null);
     },
   };
@@ -141,10 +154,13 @@ export function ReachTried({ gap }: { gap: HomeMoveGap }) {
  */
 export function HomeMoveQuestion({
   device,
+  leave = KEEP_BOTH,
   progress,
   onClose,
 }: {
   device: DeviceView;
+  /** What this computer keeps on once the first mate runs on `device`. */
+  leave?: MoveLeave;
   progress: HomeMoveProgress | null;
   onClose: () => void;
 }) {
@@ -161,7 +177,7 @@ export function HomeMoveQuestion({
     let current = true;
     setReady(null);
     window.infinitary.devices.homeMove
-      .ready(device.id)
+      .ready(device.id, leave)
       .then((answer) => {
         if (current) setReady(answer);
       })
@@ -171,13 +187,13 @@ export function HomeMoveQuestion({
     return () => {
       current = false;
     };
-  }, [device.id, label, running]);
+  }, [device.id, label, running, leave]);
   const blocks = ready?.gaps.filter((gap) => gap.level === "blocks") ?? [];
   const move = () => {
     setStarting(true);
     setProblem(null);
     void window.infinitary.devices.homeMove
-      .start(device.id)
+      .start(device.id, leave)
       .then((answer) => {
         if (!answer.ok) setProblem(answer.text);
       })
@@ -207,6 +223,9 @@ export function HomeMoveQuestion({
     <div className="fm-devices-aside" data-home-move={device.id} data-stage={ours?.stage}>
       <div className="fm-devices-question">{m.settingsDevicesMoveQuestion({ device: label })}</div>
       <div className="fm-devices-aside-say">{m.settingsDevicesMoveSay({ device: label })}</div>
+      <div className="fm-devices-aside-say" data-home-move-switches="">
+        {m.settingsDevicesMoveSwitchesOn({ device: label })} {leaveLine(leave)}
+      </div>
       {ours ? (
         <div
           className="fm-devices-aside-say fm-devices-move-step"

@@ -3,18 +3,21 @@ import * as m from "@shared/i18n/messages.generated";
 import { useEffect, useState } from "react";
 import { useShellStore } from "../app/store";
 import { Button } from "../design";
-import { reachTone, reachWords } from "../devices/FirstMateSwitcher";
+import { reachTone, reachWords, takeOverWhy } from "../devices/FirstMateSwitcher";
 import { JoinAnotherMac } from "../devices/JoinAnotherMac";
 import { isView, type ViewMac } from "../devices/viewWords";
 import "./devices.css";
 import { SECTION_GAP, SectionLabel } from "./settingRows";
+import { TakeOverCopyLines, TakeOverRowView, useTakeOver } from "./TakeOverSection";
 
 /**
  * Settings -> Devices' first section (design skill
  * `components/devices/DevicesTab`, "Your first mates"; docs/view.md,
  * "Several first mates"): each first mate this computer keeps, with Switch on
  * every one the window does not show and Leave on the shown one when it is
- * another computer's, then Add another first mate. A computer that keeps
+ * another computer's, Take over on one that cannot be switched to while it
+ * offers it (docs/view.md, "A computer that cannot control"), then Add
+ * another first mate. A computer that keeps
  * only one other computer's first mate shows today's Controlling row
  * instead, and this section holds only Add another first mate.
  */
@@ -106,6 +109,14 @@ function FirstMateRowView({
 }) {
   const [asking, setAsking] = useState(false);
   const [leaving, setLeaving] = useState(false);
+  // Picked in the switcher, the row opens with its Take over question asked.
+  const [pickedInSwitcher] = useState(() => useShellStore.getState().firstMateTakeOver === row.id);
+  useEffect(() => {
+    if (pickedInSwitcher) useShellStore.setState({ firstMateTakeOver: null });
+  }, [pickedInSwitcher]);
+  // Only an offer that can take over opens asked, as the switcher offers only that one.
+  const askedFromSwitcher = pickedInSwitcher && row.takeOver?.ready === true;
+  const take = useTakeOver(row.id, askedFromSwitcher);
   const away = mac !== null && (mac.contact === "lost" || mac.contact === "closed");
   const tone = away ? "warn" : reachTone(row);
   const detail = [
@@ -163,17 +174,39 @@ function FirstMateRowView({
         </Button>
       </div>
     );
+  if (
+    row.takeOver &&
+    (take.asking || take.taking || take.said !== null || row.takeOver.asked !== null)
+  )
+    return <TakeOverRowView name={row.name} offer={row.takeOver} firstMate={row.id} {...take} />;
   return (
     <div
       className="fm-devices-row"
       data-first-mate-row={row.id}
       data-first-mate-shown={shown || undefined}
     >
-      <span className="fm-devices-dot" data-tone={tone} />
+      <span className="fm-devices-dot" data-tone={row.takeOver ? "warn" : tone} />
       <span className="fm-devices-text">
         <span className="fm-devices-name">{row.name}</span>
         <span className="fm-devices-detail">{detail}</span>
+        {row.takeOver && (
+          <>
+            <span className="fm-devices-question">{takeOverWhy(row.name, row.takeOver)}</span>
+            <TakeOverCopyLines name={row.name} offer={row.takeOver} now={take.now} />
+          </>
+        )}
       </span>
+      {row.takeOver && (
+        <Button
+          variant="secondary"
+          size="sm"
+          aria-label={m.settingsFirstMatesTakeOverNamed({ name: row.name })}
+          disabled={!row.takeOver.ready}
+          onClick={() => take.onAsk(true)}
+        >
+          {m.settingsTakeOverButton()}
+        </Button>
+      )}
       {!shown && row.reach !== "cannot-control" && (
         <Button
           variant="secondary"

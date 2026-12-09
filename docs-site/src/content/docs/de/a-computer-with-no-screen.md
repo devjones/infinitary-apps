@@ -17,7 +17,7 @@ source:
   "#6-connect-a-subscription":
     "303332e2e33e7a8c"
   "#if-your-other-computer-already-has-a-first-mate":
-    "aea009c1af082418"
+    "41015fc5fef7876c"
   "#update-it":
     "46c844f4a66cc1c1"
   "#stop-it":
@@ -150,7 +150,7 @@ Sobald auf einem Computer ein Abo antwortet, zeigt er seinen ersten Start nicht 
 Behalte stattdessen diesen ersten Offizier und zieh ihn auf den Computer ohne Bildschirm um:
 
 1. Füg ihm den Computer ohne Bildschirm hinzu, wie unter [Einen Computer hinzufügen](/de/your-other-computers/#add-a-computer).
-2. Wähl im Menü dieses Computers, den drei Punkten in seiner Zeile, [Deinen ersten Offizier hierher umziehen](/de/your-other-computers/#move-your-first-mate).
+2. Schalte in der Zeile dieses Computers [Führt deinen ersten Offizier aus](/de/your-other-computers/#move-your-first-mate) ein.
 
 Seine Aufgaben, Karten und Unterhaltung ziehen mit.
 Du meldest dich dort erneut bei deinen Abos an, und [Geheimnisse](/de/secrets/) bleiben auf dem Computer, den er verlässt.

@@ -340,8 +340,14 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
       restart: (deviceId) => invoke("inf:devices:restart", deviceId),
       carryOn: (from, to) => invoke("inf:devices:carry-on", from, to),
       homeMove: {
-        ready: (deviceId) => invoke("inf:home-move:ready", deviceId),
-        start: (deviceId) => invoke("inf:home-move:start", deviceId),
+        ready: (deviceId, leave) =>
+          leave
+            ? invoke("inf:home-move:ready", deviceId, leave)
+            : invoke("inf:home-move:ready", deviceId),
+        start: (deviceId, leave) =>
+          leave
+            ? invoke("inf:home-move:start", deviceId, leave)
+            : invoke("inf:home-move:start", deviceId),
         cancel: () => invoke("inf:home-move:cancel"),
         startHere: () => invoke("inf:home-move:start-here"),
         lookForSpace: (deviceId, line) => invoke("inf:home-move:look-for-space", deviceId, line),
@@ -407,7 +413,7 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
       firstMates: () => invoke("inf:devices:first-mates"),
       onFirstMates: (listener) => subscribe("inf:devices:first-mates", listener),
       showFirstMate: (id) => invoke("inf:devices:show-first-mate", id),
-      takeOver: () => invoke("inf:devices:take-over"),
+      takeOver: (firstMate) => invoke("inf:devices:take-over", firstMate),
       setUpWork: () => invoke("inf:devices:set-up-work"),
       setUpHere: (reads) => invoke("inf:devices:set-up-here", reads),
       openSharing: () => invoke("inf:devices:open-sharing"),

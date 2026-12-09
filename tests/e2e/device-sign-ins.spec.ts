@@ -952,8 +952,12 @@ test("the first mate's cards for a computer open its row or its GitHub sign-in, 
       const card = await handoverCard(page, offer);
       await pressKey(card.getByRole("button", { name: offer.label, exact: true }), "Enter");
       const row = page.locator(`[data-device-row="${deviceId}"]`);
-      // The captain's own choice sits in the row's ⋯ menu.
-      await expect(row).toHaveAttribute("data-device-acts", new RegExp(`\\b${action}\\b`));
+      // The captain's own choice is that row's switch: Runs your first mate for a move, Can run your first mate for a copy.
+      await expect(
+        row
+          .locator(`[data-ability="${action === "home-move" ? "runs" : "run"}"]`)
+          .getByRole("switch"),
+      ).toHaveAttribute("aria-checked", "false");
       // Nothing started: no move's Ready list, and no copy kept.
       await expect(page.locator(`[data-home-move="${deviceId}"]`)).toHaveCount(0);
       expect(

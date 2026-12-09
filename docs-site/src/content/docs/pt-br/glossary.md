@@ -35,7 +35,7 @@ source:
   "#controlling":
     "99168d68de8647f8"
   "#copy-of-your-first-mate":
-    "695c98fdc43cff7a"
+    "be61dea015d1c5e3"
   "#crews-browser":
     "0349846d2bc43163"
   "#crewmate":
@@ -125,7 +125,7 @@ source:
   "#tag":
     "4a071ee377be71e9"
   "#take-over":
-    "876b1dddc75c5b20"
+    "15b808858a363fc6"
   "#task":
     "bc882632075774be"
   "#task-board":
@@ -229,7 +229,7 @@ Veja [Seus outros computadores](/pt-br/your-other-computers/#control-your-first-
 
 ### Cópia do seu imediato {#copy-of-your-first-mate}
 
-Uma cópia ao vivo do registro do seu imediato, mantida por um computador que executa o trabalho, para que esse computador possa [assumir](#take-over).
+Uma cópia ao vivo do registro do seu imediato, mantida por um computador com **Pode executar seu imediato** ativado, para que esse computador possa [assumir](#take-over).
 Veja [Seus outros computadores](/pt-br/your-other-computers/#keep-a-copy-on-another-computer).
 
 ### Navegador da tripulação {#crews-browser}
@@ -442,7 +442,7 @@ Veja [Tarefas e tripulantes](/pt-br/tasks-and-crewmates/#tags).
 
 ### Assumir {#take-over}
 
-Iniciar o seu imediato em um computador que guarda uma cópia dele, enquanto o computador onde ele vive está fora de alcance.
+Iniciar o seu imediato em um computador que pode executá-lo, a partir da cópia que ele guarda, enquanto o computador que o executa está fora de alcance.
 Só o seu clique faz isso começar.
 Veja [Seus outros computadores](/pt-br/your-other-computers/#take-over).
 

@@ -17,7 +17,7 @@ source:
   "#6-connect-a-subscription":
     "303332e2e33e7a8c"
   "#if-your-other-computer-already-has-a-first-mate":
-    "aea009c1af082418"
+    "41015fc5fef7876c"
   "#update-it":
     "46c844f4a66cc1c1"
   "#stop-it":
@@ -150,7 +150,7 @@ infinitary link
 請改為保留那位大副，把它搬到沒有螢幕的電腦上：
 
 1. 依照[加入電腦](/zh-hant/your-other-computers/#add-a-computer)的方式，把沒有螢幕的電腦加入給它。
-2. 在那台電腦的選單裡（在它那一列的三個點裡），選擇[把你的大副搬到這裡](/zh-hant/your-other-computers/#move-your-first-mate)。
+2. 在那台電腦那一列，打開[執行你的大副](/zh-hant/your-other-computers/#move-your-first-mate)。
 
 它的任務、卡片和對話都會跟著過去。
 你要在那裡重新登入你的訂閱方案，而[機密](/zh-hant/secrets/)會留在它離開的那台電腦上。

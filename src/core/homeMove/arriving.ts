@@ -252,6 +252,11 @@ export class IncomingHomeMove {
     });
   }
 
+  /** Whether a first mate answers at this computer's local door now. */
+  firstMateRunning(): Promise<boolean> {
+    return firstMateAnswers(join(this.options.homeData, LOCAL_DOOR_FOLDER));
+  }
+
   /**
    * A takeover cut short by a restart, taken up again at start: one that
    * arrived, or whose first mate started or starts again here, answers its
@@ -628,7 +633,7 @@ export class IncomingHomeMove {
       ...(oneDisk(arrivingDir, homeData) ? {} : { holdingFreeBytes: freeAt(arrivingDir, free) }),
       addresses: this.options.addresses().slice(0, 9),
       ownRecord: existsSync(join(homeData, "firstmate.db")),
-      firstMateRunning: await firstMateAnswers(join(homeData, LOCAL_DOOR_FOLDER)),
+      firstMateRunning: await this.firstMateRunning(),
       background: this.options.background,
       secrets: { lock: this.options.lock !== undefined, own: keepsSecrets(homeData) },
       leftBytes: this.leftBytes(),

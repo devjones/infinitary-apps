@@ -41,7 +41,7 @@ import { claimedPort } from "../helpers/claimedPort";
 import { disposableCustody } from "../helpers/disposableCustody";
 import { scratchDir } from "../helpers/scratchDirs";
 import { endCommands, run, runEnv } from "./commandRun";
-import { BUILDER, openDevices, rowAction, selectDevice } from "./deviceFixtures";
+import { abilitySwitch, BUILDER, openDevices, selectDevice } from "./deviceFixtures";
 import { cardBody } from "./frames";
 import { FIRST_CONTACT_TIMEOUT_MS } from "./helperContact";
 import { type HelperRun, startHelper } from "./helperRun";
@@ -59,7 +59,7 @@ import { writeWorkServiceManager } from "./workFixtures";
  * docs/devices.md, "Moving the first mate"). The home is the built app on
  * a scratch data folder; the computer that runs work is the work mode in
  * this process, joined to it as another Mac, whose data folder's parent is
- * that computer's app's own. The captain presses Move your first mate here
+ * that computer's app's own. The captain turns on Runs your first mate
  * on its row in Settings, Devices, reads the Ready list and presses Move
  * now, by keys. The old home stops and its process ends; the work mode puts
  * the record in place and starts the first mate there, which this journey
@@ -174,9 +174,10 @@ test("the captain moves the live first mate to a computer that runs work: the ol
   await test.step("the Ready list names what differs on the computer before the click", async () => {
     await openDevices(pro.page);
     await selectDevice(pro.page, joined.grant.deviceId);
-    const ask = await rowAction(pro.page, joined.grant.deviceId, "home-move");
-    await expect(ask).toHaveText(m.settingsDevicesMoveHere());
-    await pressKey(ask, "Enter");
+    const ask = abilitySwitch(pro.page, joined.grant.deviceId, "runs");
+    // Runs your first mate is off there until the move ends.
+    await expect(ask).toHaveAttribute("aria-checked", "false");
+    await pressKey(ask, "Space");
     await expect(ready).toBeVisible();
     await expect(ready.getByRole("button", { name: m.settingsDevicesMoveNow() })).toBeEnabled();
     // Nothing blocks: every line is a note.
@@ -211,6 +212,21 @@ test("the captain moves the live first mate to a computer that runs work: the ol
       encoding: "utf8",
     });
     expect(branches.split("\n")).toContain("footer");
+  });
+
+  // #341, part 3: "The computer the first mate left keeps Can run on", and Runs turned on
+  // elsewhere leaves Can control on there too.
+  await test.step("the new home lists the old one with Can run and Can control on", async () => {
+    if (!mini) throw new Error("The work mode never started the first mate.");
+    const home = await mini;
+    const left = (await home.page.evaluate(() => window.infinitary.devices.list())).find(
+      (device) => device.name === MACBOOK.INFINITARY_DEVICE_NAME,
+    );
+    expect(left?.abilities?.control).toMatchObject({ on: true });
+    const named = JSON.parse(readFileSync(join(miniRoot, "devices", "standbys.json"), "utf8")) as {
+      standbys: { deviceId: string }[];
+    };
+    expect(named.standbys.map((each) => each.deviceId)).toContain(left?.id);
   });
 
   await test.step("the old home opens as a window of the new home, and the work computer follows it", async () => {
@@ -303,8 +319,7 @@ test("a computer that answers at none of the addresses it would give your device
   const ready = pro.page.locator(`[data-home-move="${joined.grant.deviceId}"]`);
   const moveNow = ready.getByRole("button", { name: m.settingsDevicesMoveNow() });
   const openReady = async () => {
-    const ask = await rowAction(pro.page, joined.grant.deviceId, "home-move");
-    await pressKey(ask, "Enter");
+    await pressKey(abilitySwitch(pro.page, joined.grant.deviceId, "runs"), "Space");
     await expect(ready).toBeVisible();
   };
 
@@ -733,7 +748,7 @@ async function commandHome(options: {
 async function moveNow(page: Page, deviceId: string) {
   await openDevices(page);
   await selectDevice(page, deviceId);
-  await pressKey(await rowAction(page, deviceId, "home-move"), "Enter");
+  await pressKey(abilitySwitch(page, deviceId, "runs"), "Space");
   const ready = page.locator(`[data-home-move="${deviceId}"]`);
   const now = ready.getByRole("button", { name: m.settingsDevicesMoveNow() });
   await expect(now).toBeEnabled({ timeout: 30_000 });
@@ -806,7 +821,7 @@ test("a computer short of space for the move offers Look for space to free, whic
   const look = space.getByRole("button", { name: m.settingsDevicesMoveLookForSpace() });
   const openReady = async () => {
     await selectDevice(pro.page, deviceId);
-    await pressKey(await rowAction(pro.page, deviceId, "home-move"), "Enter");
+    await pressKey(abilitySwitch(pro.page, deviceId, "runs"), "Space");
     await expect(space).toHaveAttribute("data-level", "blocks", { timeout: 30_000 });
   };
 
@@ -1250,7 +1265,7 @@ test("Secrets go along: one confirmation on the old home at Move now, and the ne
   await test.step("the Ready list says the Secrets go along once the captain confirms here", async () => {
     await openDevices(pro.page);
     const row = await selectDevice(pro.page, deviceId);
-    await pressKey(await rowAction(pro.page, deviceId, "home-move"), "Enter");
+    await pressKey(abilitySwitch(pro.page, deviceId, "runs"), "Space");
     await expect(ready.locator('[data-gap="secrets"]')).toHaveText(
       HOME_MOVE_WORDS.secretsMove("Mac mini", false, "here"),
       { timeout: 30_000 },

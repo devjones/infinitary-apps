@@ -37,6 +37,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | built in place | 그 자리에서 만듦 | |
 | Calendar, Drive, Docs, Sheets (Google's products) | 캘린더, 드라이브, 문서, 스프레드시트 | Google's own Korean names; Gmail stays Gmail. |
 | call (one request an integration action sends) | 호출 | "호출을 중지". |
+| Can run your first mate, Runs your first mate (a computer's switches) | 일등항해사를 실행할 수 있음; 일등항해사를 실행 중 | Same verb as the runner's fixed reason. |
 | captain | 선장, 선장님 | 선장님 when addressed in a sentence, 선장 in a label or the feed |
 | card | 카드 | |
 | certificate | 인증서 | An organization CA certificate in the custom API form |

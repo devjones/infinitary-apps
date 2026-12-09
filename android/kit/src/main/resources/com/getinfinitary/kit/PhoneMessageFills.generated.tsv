@@ -4325,12 +4325,23 @@ settingsDevicesAbilityControlLine
 settingsDevicesAbilityControlNamed	device	
 settingsDevicesAbilityFixedAnotherUser	device	
 settingsDevicesAbilityFixedJoinedBefore		
+settingsDevicesAbilityFixedNoOtherComputer		
 settingsDevicesAbilityFixedOwnFirstMate		
 settingsDevicesAbilityFixedPhone		
+settingsDevicesAbilityFixedRemoving		
 settingsDevicesAbilityFixedRunnerWork		
 settingsDevicesAbilityFixedRunsFirstMate		
 settingsDevicesAbilityFixedSameComputer		
+settingsDevicesAbilityFixedSettling		
 settingsDevicesAbilityKeepOn		
+settingsDevicesAbilityRun		
+settingsDevicesAbilityRunHereLine		
+settingsDevicesAbilityRunLine		
+settingsDevicesAbilityRunNamed	device	
+settingsDevicesAbilityRuns		
+settingsDevicesAbilityRunsHereLine		
+settingsDevicesAbilityRunsLine		
+settingsDevicesAbilityRunsNamed	device	
 settingsDevicesAbilityTurnOff		
 settingsDevicesAbilityUnreadable		
 settingsDevicesAbilityWork		
@@ -4397,6 +4408,7 @@ settingsDevicesControllingNow
 settingsDevicesControlsOnly		
 settingsDevicesCopied		
 settingsDevicesCopyCommandFailed		
+settingsDevicesCopyLastSwitch	device	
 settingsDevicesCopyLinkFailed		
 settingsDevicesDone		
 settingsDevicesExpiredCommand		
@@ -4416,6 +4428,7 @@ settingsDevicesJoinedToday	time
 settingsDevicesJoinedYesterday	time	
 settingsDevicesKeepFailed		
 settingsDevicesKeepIt		
+settingsDevicesKeepsCopyOnly		
 settingsDevicesLabel		
 settingsDevicesLastAbilityAsk	device	
 settingsDevicesLeaveAndAdd		
@@ -4453,9 +4466,11 @@ settingsDevicesMatchNamed	device
 settingsDevicesMoveCancel		
 settingsDevicesMoveChecking	device	
 settingsDevicesMoveCouldNot	device	
-settingsDevicesMoveHere		
 settingsDevicesMoveHereNamed	device	
 settingsDevicesMoveKeepWaiting		
+settingsDevicesMoveLeavesBoth		
+settingsDevicesMoveLeavesNoControl		
+settingsDevicesMoveLeavesNoRun		
 settingsDevicesMoveLookForSpace		
 settingsDevicesMoveMovedSecretsStayed	device	
 settingsDevicesMoveMovedSecretsWent	device	
@@ -4476,6 +4491,9 @@ settingsDevicesMoveStartHere
 settingsDevicesMoveStartHereConfirm		
 settingsDevicesMoveStartHereSure	device	
 settingsDevicesMoveStartedSecretsStay	device	
+settingsDevicesMoveSwitchesOn	device	
+settingsDevicesMoveTo	device	
+settingsDevicesMoveWhereAsk		
 settingsDevicesNoNewWork		
 settingsDevicesNoSignIns		
 settingsDevicesOtherAddress		
@@ -4536,6 +4554,7 @@ settingsDevicesRenameOwn	device
 settingsDevicesRenameSave		
 settingsDevicesRenameSay		
 settingsDevicesRowActions	device	
+settingsDevicesRunOffAsk	device,home	
 settingsDevicesRunningAs	user	
 settingsDevicesRuns	projects	
 settingsDevicesRunsNoProject		
@@ -4580,7 +4599,6 @@ settingsDevicesStandbyCatchingUp	count	count
 settingsDevicesStandbyClose		
 settingsDevicesStandbyCopying		
 settingsDevicesStandbyInSync		
-settingsDevicesStandbyKeep		
 settingsDevicesStandbyKeepNamed	device	
 settingsDevicesStandbyKeepSecrets		
 settingsDevicesStandbyNeedsUpdate		
@@ -4669,6 +4687,7 @@ settingsFirstMatesRunsWork
 settingsFirstMatesSay		
 settingsFirstMatesSwitch		
 settingsFirstMatesSwitchNamed	name	
+settingsFirstMatesTakeOverNamed	name	
 settingsFontApp		
 settingsFontAppDescription		
 settingsFontCode		
@@ -5717,6 +5736,7 @@ settingsTakeOverButton
 settingsTakeOverCopy	home,name,when	
 settingsTakeOverCopyNone	name	
 settingsTakeOverFailed		
+settingsTakeOverFirstMateHere		
 settingsTakeOverLabel		
 settingsTakeOverLost	name	
 settingsTakeOverNeverTold	name	

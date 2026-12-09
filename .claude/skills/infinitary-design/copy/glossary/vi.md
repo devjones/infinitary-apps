@@ -41,6 +41,7 @@ Vietnamese does not inflect nouns for plural, so every plural message gives only
 | built in place | xây dựng tại chỗ | |
 | Calendar, Drive, Docs, Sheets (Google's products) | Lịch, Drive, Tài liệu, Trang tính | Google's own Vietnamese names; Gmail stays Gmail. |
 | call (one request an integration action sends) | lệnh gọi | "{place} đã dừng lệnh gọi". |
+| Can run your first mate, Runs your first mate (a computer's switches) | Có thể chạy thuyền phó của bạn; Chạy thuyền phó của bạn | Same verb as the runner's fixed reason. |
 | captain | thuyền trưởng | The word a ship's crew uses; lowercase mid-sentence ("Chào mừng đến với Infinitary, thuyền trưởng."). |
 | card | thẻ | |
 | Chat (card button) | Chat | The button is shown in English in every language; pages name it as shown. |

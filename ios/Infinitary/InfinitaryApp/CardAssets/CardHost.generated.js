@@ -111104,6 +111104,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Joined before computers could do both. Add it again to change this.`;
   }
+  function settingsDevicesAbilityFixedNoOtherComputer() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يوجد بعد حاسوب آخر يمكنه تشغيل نائب القبطان.`;
+      case "de":
+        return `Noch kein anderer Computer könnte deinen ersten Offizier ausführen.`;
+      case "es":
+        return `Todavía ninguna otra computadora podría ejecutar a tu primer oficial.`;
+      case "fr":
+        return `Aucun autre ordinateur ne pourrait encore faire tourner votre second.`;
+      case "ja":
+        return `一等航海士を実行できるほかのコンピューターはまだありません。`;
+      case "ko":
+        return `아직 일등항해사를 실행할 수 있는 다른 컴퓨터가 없어요.`;
+      case "pt-BR":
+        return `Nenhum outro computador poderia executar seu imediato ainda.`;
+      case "ru":
+        return `Пока ни один другой компьютер не может запускать вашего старпома.`;
+      case "vi":
+        return `Chưa có máy tính nào khác có thể chạy thuyền phó của bạn.`;
+      case "zh-Hans":
+        return `还没有其他电脑可以运行你的大副。`;
+      case "zh-Hant":
+        return `還沒有其他電腦可以執行你的大副。`;
+      case "en-XA":
+        return `[Ñö öţĥéŕ çöɱþûţéŕ çöûļð ŕûñ ýöûŕ ƒîŕšţ ɱáţé ýéţ. ~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮No other computer could run your first mate yet.‬`;
+    }
+    return `No other computer could run your first mate yet.`;
+  }
   function settingsDevicesAbilityFixedOwnFirstMate() {
     switch (currentLanguage()) {
       case "ar":
@@ -111165,6 +111196,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮A phone only controls.‬`;
     }
     return `A phone only controls.`;
+  }
+  function settingsDevicesAbilityFixedRemoving() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تجري إزالته، لذا لا ينتقل نائب القبطان إليه ولا يحتفظ بنسخة عليه.`;
+      case "de":
+        return `Er wird entfernt, deshalb zieht dein erster Offizier nie dorthin und hält dort keine Kopie.`;
+      case "es":
+        return `Se está quitando, así que tu primer oficial nunca se mueve ahí ni guarda una copia ahí.`;
+      case "fr":
+        return `Il est en cours de retrait, donc votre second n’y déménage jamais et n’y garde pas de copie.`;
+      case "ja":
+        return `削除中のため、一等航海士がそこへ移ったり、そこにコピーを置いたりすることはありません。`;
+      case "ko":
+        return `제거 중이라 일등항해사가 그곳으로 옮기거나 그곳에 사본을 두지 않아요.`;
+      case "pt-BR":
+        return `Ele está sendo removido, então seu imediato nunca vai para lá nem mantém uma cópia lá.`;
+      case "ru":
+        return `Компьютер удаляется, поэтому старпом не переедет туда и не будет хранить там копию.`;
+      case "vi":
+        return `Máy này đang bị gỡ bỏ, nên thuyền phó không bao giờ chuyển sang đó hay giữ bản sao ở đó.`;
+      case "zh-Hans":
+        return `它正在被移除，所以你的大副不会搬到那里，也不会在那里保留副本。`;
+      case "zh-Hant":
+        return `它正在被移除，所以你的大副不會搬到那裡，也不會在那裡保留副本。`;
+      case "en-XA":
+        return `[Îţ îš ƀéîñĝ ŕéɱöṽéð, šö ýöûŕ ƒîŕšţ ɱáţé ñéṽéŕ ɱöṽéš ţĥéŕé öŕ ķééþš á çöþý ţĥéŕé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮It is being removed, so your first mate never moves there or keeps a copy there.‬`;
+    }
+    return `It is being removed, so your first mate never moves there or keeps a copy there.`;
   }
   function settingsDevicesAbilityFixedRunnerWork() {
     switch (currentLanguage()) {
@@ -111259,6 +111321,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `It is a second Infinitary on the first mate's computer, which already takes the work.`;
   }
+  function settingsDevicesAbilityFixedSettling() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `انتظر حتى ينتهي تحديثه أو يُوصَل إليه من جديد.`;
+      case "de":
+        return `Warte, bis seine Aktualisierung fertig ist oder er wieder erreicht wird.`;
+      case "es":
+        return `Espera a que termine de actualizarse o a que se vuelva a alcanzar.`;
+      case "fr":
+        return `Attendez qu’il ait fini sa mise à jour ou qu’il soit de nouveau joint.`;
+      case "ja":
+        return `更新が終わるか、再び連絡がつくまでお待ちください。`;
+      case "ko":
+        return `업데이트가 끝나거나 다시 연락이 닿을 때까지 기다리세요.`;
+      case "pt-BR":
+        return `Espere até ele terminar de atualizar ou ser alcançado de novo.`;
+      case "ru":
+        return `Подождите, пока компьютер закончит обновление или снова станет доступен.`;
+      case "vi":
+        return `Hãy chờ đến khi máy này cập nhật xong hoặc kết nối lại được.`;
+      case "zh-Hans":
+        return `请等它更新完成或重新联系上。`;
+      case "zh-Hant":
+        return `請等它更新完成或重新連絡上。`;
+      case "en-XA":
+        return `[Ŵáîţ ûñţîļ îţ ƒîñîšĥéš ûþðáţîñĝ öŕ ƀéîñĝ ŕéáçĥéð áĝáîñ. ~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Wait until it finishes updating or being reached again.‬`;
+    }
+    return `Wait until it finishes updating or being reached again.`;
+  }
   function settingsDevicesAbilityKeepOn() {
     switch (currentLanguage()) {
       case "ar":
@@ -111289,6 +111382,256 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Keep it on‬`;
     }
     return `Keep it on`;
+  }
+  function settingsDevicesAbilityRun() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يمكنه تشغيل نائب القبطان`;
+      case "de":
+        return `Kann deinen ersten Offizier ausführen`;
+      case "es":
+        return `Puede ejecutar a tu primer oficial`;
+      case "fr":
+        return `Peut faire tourner votre second`;
+      case "ja":
+        return `一等航海士を実行できる`;
+      case "ko":
+        return `일등항해사를 실행할 수 있음`;
+      case "pt-BR":
+        return `Pode executar seu imediato`;
+      case "ru":
+        return `Может запускать вашего старпома`;
+      case "vi":
+        return `Có thể chạy thuyền phó của bạn`;
+      case "zh-Hans":
+        return `可以运行你的大副`;
+      case "zh-Hant":
+        return `可以執行你的大副`;
+      case "en-XA":
+        return `[Çáñ ŕûñ ýöûŕ ƒîŕšţ ɱáţé ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Can run your first mate‬`;
+    }
+    return `Can run your first mate`;
+  }
+  function settingsDevicesAbilityRunHereLine() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يحمل سجل نائب القبطان.`;
+      case "de":
+        return `Er hält das Protokoll deines ersten Offiziers.`;
+      case "es":
+        return `Tiene el registro de tu primer oficial.`;
+      case "fr":
+        return `Il détient la fiche de votre second.`;
+      case "ja":
+        return `一等航海士の記録を持っています。`;
+      case "ko":
+        return `일등항해사의 기록을 갖고 있어요.`;
+      case "pt-BR":
+        return `Ele guarda o registro do seu imediato.`;
+      case "ru":
+        return `Здесь хранится журнал вашего старпома.`;
+      case "vi":
+        return `Máy này giữ hồ sơ của thuyền phó.`;
+      case "zh-Hans":
+        return `它保存着你的大副的记录。`;
+      case "zh-Hant":
+        return `它保存著你的大副的紀錄。`;
+      case "en-XA":
+        return `[Îţ ĥöļðš ýöûŕ ƒîŕšţ ɱáţé'š ŕéçöŕð. ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮It holds your first mate's record.‬`;
+    }
+    return `It holds your first mate's record.`;
+  }
+  function settingsDevicesAbilityRunLine() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يحتفظ بنسخة حية من نائب القبطان، لذا يمكنه التولي إذا كان الحاسوب الذي يشغّله خارج المتناول.`;
+      case "de":
+        return `Er hält eine stets aktuelle Kopie deines ersten Offiziers und kann so übernehmen, wenn der Computer, der ihn ausführt, außer Reichweite ist.`;
+      case "es":
+        return `Guarda una copia en vivo de tu primer oficial, así que puede tomar el relevo si la computadora que lo ejecuta está fuera de alcance.`;
+      case "fr":
+        return `Il garde une copie en direct de votre second, il peut donc prendre le relais si l’ordinateur qui le fait tourner est hors de portée.`;
+      case "ja":
+        return `一等航海士の最新のコピーを常に置いているため、一等航海士を実行するコンピューターと連絡がつかないときに引き継げます。`;
+      case "ko":
+        return `일등항해사의 실시간 사본을 두므로, 일등항해사를 실행하는 컴퓨터에 연락이 닿지 않으면 이어받을 수 있어요.`;
+      case "pt-BR":
+        return `Ele mantém uma cópia ao vivo do seu imediato, então pode assumir se o computador que o executa estiver fora de alcance.`;
+      case "ru":
+        return `Он хранит актуальную копию вашего старпома, поэтому может принять роль, если компьютер, на котором тот работает, вне досягаемости.`;
+      case "vi":
+        return `Máy này giữ một bản sao cập nhật liên tục của thuyền phó, nên có thể tiếp quản nếu máy tính đang chạy thuyền phó ở ngoài tầm với.`;
+      case "zh-Hans":
+        return `它保留你的大副的实时副本，所以在运行大副的电脑无法联系时可以接手。`;
+      case "zh-Hant":
+        return `它保留你的大副的即時副本，所以在執行大副的電腦連絡不上時可以接手。`;
+      case "en-XA":
+        return `[Îţ ķééþš á ļîṽé çöþý öƒ ýöûŕ ƒîŕšţ ɱáţé, šö îţ çáñ ţáķé öṽéŕ îƒ ţĥé çöɱþûţéŕ ţĥáţ ŕûñš îţ îš öûţ öƒ ŕéáçĥ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮It keeps a live copy of your first mate, so it can take over if the computer that runs it is out of reach.‬`;
+    }
+    return `It keeps a live copy of your first mate, so it can take over if the computer that runs it is out of reach.`;
+  }
+  function settingsDevicesAbilityRunNamed(input2) {
+    const device = input2.device;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يمكن لـ ${device} تشغيل نائب القبطان`;
+      case "de":
+        return `${device} kann deinen ersten Offizier ausführen`;
+      case "es":
+        return `${device} puede ejecutar a tu primer oficial`;
+      case "fr":
+        return `${device} peut faire tourner votre second`;
+      case "ja":
+        return `${device} は一等航海士を実行できる`;
+      case "ko":
+        return `${device} 컴퓨터가 일등항해사를 실행할 수 있음`;
+      case "pt-BR":
+        return `${device} pode executar seu imediato`;
+      case "ru":
+        return `Компьютер ${device} может запускать вашего старпома`;
+      case "vi":
+        return `${device} có thể chạy thuyền phó của bạn`;
+      case "zh-Hans":
+        return `${device} 可以运行你的大副`;
+      case "zh-Hant":
+        return `${device} 可以執行你的大副`;
+      case "en-XA":
+        return `[${device} çáñ ŕûñ ýöûŕ ƒîŕšţ ɱáţé ~~~~~~~~]`;
+      case "ar-XB":
+        return `${device}‮ can run your first mate‬`;
+    }
+    return `${device} can run your first mate`;
+  }
+  function settingsDevicesAbilityRuns() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يشغّل نائب القبطان`;
+      case "de":
+        return `Führt deinen ersten Offizier aus`;
+      case "es":
+        return `Ejecuta a tu primer oficial`;
+      case "fr":
+        return `Fait tourner votre second`;
+      case "ja":
+        return `一等航海士を実行している`;
+      case "ko":
+        return `일등항해사를 실행 중`;
+      case "pt-BR":
+        return `Executa seu imediato`;
+      case "ru":
+        return `Запускает вашего старпома`;
+      case "vi":
+        return `Chạy thuyền phó của bạn`;
+      case "zh-Hans":
+        return `运行你的大副`;
+      case "zh-Hant":
+        return `執行你的大副`;
+      case "en-XA":
+        return `[Ŕûñš ýöûŕ ƒîŕšţ ɱáţé ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Runs your first mate‬`;
+    }
+    return `Runs your first mate`;
+  }
+  function settingsDevicesAbilityRunsHereLine() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يعمل نائب القبطان هنا. حاسوب واحد فقط يشغّله.`;
+      case "de":
+        return `Dein erster Offizier läuft hier. Nur ein Computer führt ihn aus.`;
+      case "es":
+        return `Tu primer oficial se ejecuta aquí. Solo una computadora lo ejecuta.`;
+      case "fr":
+        return `Votre second tourne ici. Un seul ordinateur le fait tourner.`;
+      case "ja":
+        return `一等航海士はここで動いています。一等航海士を実行するコンピューターは1台だけです。`;
+      case "ko":
+        return `일등항해사가 여기에서 실행돼요. 일등항해사는 한 컴퓨터에서만 실행돼요.`;
+      case "pt-BR":
+        return `Seu imediato roda aqui. Só um computador o executa.`;
+      case "ru":
+        return `Ваш старпом работает здесь. Запускать его может только один компьютер.`;
+      case "vi":
+        return `Thuyền phó của bạn chạy ở đây. Chỉ một máy tính chạy thuyền phó.`;
+      case "zh-Hans":
+        return `你的大副在这里运行。只有一台电脑运行它。`;
+      case "zh-Hant":
+        return `你的大副在這裡執行。只有一台電腦執行它。`;
+      case "en-XA":
+        return `[Ýöûŕ ƒîŕšţ ɱáţé ŕûñš ĥéŕé. Öñļý öñé çöɱþûţéŕ ŕûñš îţ. ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your first mate runs here. Only one computer runs it.‬`;
+    }
+    return `Your first mate runs here. Only one computer runs it.`;
+  }
+  function settingsDevicesAbilityRunsLine() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `فعّله لنقل نائب القبطان إلى هنا. حاسوب واحد فقط يشغّله.`;
+      case "de":
+        return `Schalte ein, um deinen ersten Offizier hierher umzuziehen. Nur ein Computer führt ihn aus.`;
+      case "es":
+        return `Actívalo para mudar tu primer oficial aquí. Solo una computadora lo ejecuta.`;
+      case "fr":
+        return `Activez pour déplacer votre second ici. Un seul ordinateur le fait tourner.`;
+      case "ja":
+        return `オンにすると一等航海士をここへ移します。一等航海士を実行するコンピューターは1台だけです。`;
+      case "ko":
+        return `켜면 일등항해사를 여기로 옮겨요. 일등항해사는 한 컴퓨터에서만 실행돼요.`;
+      case "pt-BR":
+        return `Ative para mudar seu imediato para cá. Só um computador o executa.`;
+      case "ru":
+        return `Включите, чтобы перенести старпома сюда. Запускать его может только один компьютер.`;
+      case "vi":
+        return `Bật để chuyển thuyền phó của bạn sang đây. Chỉ một máy tính chạy thuyền phó.`;
+      case "zh-Hans":
+        return `打开即可把你的大副搬到这里。只有一台电脑运行它。`;
+      case "zh-Hant":
+        return `開啟即可把你的大副搬到這裡。只有一台電腦執行它。`;
+      case "en-XA":
+        return `[Ţûŕñ öñ ţö ɱöṽé ýöûŕ ƒîŕšţ ɱáţé ĥéŕé. Öñļý öñé çöɱþûţéŕ ŕûñš îţ. ~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Turn on to move your first mate here. Only one computer runs it.‬`;
+    }
+    return `Turn on to move your first mate here. Only one computer runs it.`;
+  }
+  function settingsDevicesAbilityRunsNamed(input2) {
+    const device = input2.device;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يشغّل ${device} نائب القبطان`;
+      case "de":
+        return `${device} führt deinen ersten Offizier aus`;
+      case "es":
+        return `${device} ejecuta a tu primer oficial`;
+      case "fr":
+        return `${device} fait tourner votre second`;
+      case "ja":
+        return `${device} は一等航海士を実行している`;
+      case "ko":
+        return `${device} 컴퓨터가 일등항해사를 실행 중`;
+      case "pt-BR":
+        return `${device} executa seu imediato`;
+      case "ru":
+        return `Компьютер ${device} запускает вашего старпома`;
+      case "vi":
+        return `${device} chạy thuyền phó của bạn`;
+      case "zh-Hans":
+        return `${device} 运行你的大副`;
+      case "zh-Hant":
+        return `${device} 執行你的大副`;
+      case "en-XA":
+        return `[${device} ŕûñš ýöûŕ ƒîŕšţ ɱáţé ~~~~~~~]`;
+      case "ar-XB":
+        return `${device}‮ runs your first mate‬`;
+    }
+    return `${device} runs your first mate`;
   }
   function settingsDevicesAbilityTurnOff() {
     switch (currentLanguage()) {
@@ -113519,6 +113862,38 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Could not copy the command. Select it and copy it yourself.`;
   }
+  function settingsDevicesCopyLastSwitch(input2) {
+    const device = input2.device;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لن يبقى لـ ${device} ما يفعله، لذا يحتفظ بنسخته. أزِله بدلًا من ذلك.`;
+      case "de":
+        return `${device} hätte nichts mehr zu tun, deshalb behält er seine Kopie. Entferne ihn stattdessen.`;
+      case "es":
+        return `${device} se quedaría sin nada que hacer, así que conserva su copia. Quítalo en su lugar.`;
+      case "fr":
+        return `${device} n’aurait plus rien à faire, donc il garde sa copie. Retirez-le plutôt.`;
+      case "ja":
+        return `${device} にはできることがなくなるため、コピーはそのまま残ります。代わりに削除してください。`;
+      case "ko":
+        return `${device} 컴퓨터에 할 일이 남지 않아서 사본을 그대로 둬요. 대신 제거하세요.`;
+      case "pt-BR":
+        return `${device} ficaria sem nada para fazer, então mantém sua cópia. Remova-o em vez disso.`;
+      case "ru":
+        return `У компьютера ${device} не останется никаких дел, поэтому он сохраняет копию. Вместо этого удалите его.`;
+      case "vi":
+        return `${device} sẽ không còn việc gì để làm, nên vẫn giữ bản sao. Hãy gỡ bỏ nó thay vào đó.`;
+      case "zh-Hans":
+        return `${device} 将无事可做，所以会保留它的副本。请改为移除它。`;
+      case "zh-Hant":
+        return `${device} 將無事可做，所以會保留它的副本。請改為移除它。`;
+      case "en-XA":
+        return `[${device} ŵöûļð ĥáṽé ñöţĥîñĝ ļéƒţ ţö ðö, šö îţ ķééþš îţš çöþý. Ŕéɱöṽé îţ îñšţéáð. ~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${device}‮ would have nothing left to do, so it keeps its copy. Remove it instead.‬`;
+    }
+    return `${device} would have nothing left to do, so it keeps its copy. Remove it instead.`;
+  }
   function settingsDevicesCopyLinkFailed() {
     switch (currentLanguage()) {
       case "ar":
@@ -114114,6 +114489,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Keep it‬`;
     }
     return `Keep it`;
+  }
+  function settingsDevicesKeepsCopyOnly() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يحتفظ بنسخة فقط`;
+      case "de":
+        return `Hält nur eine Kopie`;
+      case "es":
+        return `Solo guarda una copia`;
+      case "fr":
+        return `Garde une copie seulement`;
+      case "ja":
+        return `コピーの保持のみ`;
+      case "ko":
+        return `사본만 둠`;
+      case "pt-BR":
+        return `Só mantém uma cópia`;
+      case "ru":
+        return `Только хранит копию`;
+      case "vi":
+        return `Chỉ giữ bản sao`;
+      case "zh-Hans":
+        return `只保留副本`;
+      case "zh-Hant":
+        return `只保留副本`;
+      case "en-XA":
+        return `[Ķééþš á çöþý öñļý ~~~~~~]`;
+      case "ar-XB":
+        return `‮Keeps a copy only‬`;
+    }
+    return `Keeps a copy only`;
   }
   function settingsDevicesLabel() {
     switch (currentLanguage()) {
@@ -115273,37 +115679,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Could not check ${device}. Try again in a moment.`;
   }
-  function settingsDevicesMoveHere() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `نقل نائب القبطان إلى هنا`;
-      case "de":
-        return `Deinen ersten Offizier hierher umziehen`;
-      case "es":
-        return `Mudar aquí a tu primer oficial`;
-      case "fr":
-        return `Déplacer votre second ici`;
-      case "ja":
-        return `一等航海士をここへ移す`;
-      case "ko":
-        return `일등항해사를 여기로 옮기기`;
-      case "pt-BR":
-        return `Mudar seu imediato para cá`;
-      case "ru":
-        return `Перенести старпома сюда`;
-      case "vi":
-        return `Chuyển thuyền phó của bạn sang đây`;
-      case "zh-Hans":
-        return `把你的大副搬到这里`;
-      case "zh-Hant":
-        return `把你的大副搬到這裡`;
-      case "en-XA":
-        return `[Ṁöṽé ýöûŕ ƒîŕšţ ɱáţé ĥéŕé ~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮Move your first mate here‬`;
-    }
-    return `Move your first mate here`;
-  }
   function settingsDevicesMoveHereNamed(input2) {
     const device = input2.device;
     switch (currentLanguage()) {
@@ -115366,6 +115741,99 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Keep waiting‬`;
     }
     return `Keep waiting`;
+  }
+  function settingsDevicesMoveLeavesBoth() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يُبقي هذا الحاسوب «يمكنه التحكم» و«يمكنه تشغيل نائب القبطان» مفعّلين، ويواصل أخذ العمل.`;
+      case "de":
+        return `Dieser Computer lässt „Kann steuern“ und „Kann deinen ersten Offizier ausführen“ eingeschaltet und übernimmt weiter Arbeit.`;
+      case "es":
+        return `Esta computadora mantiene activados Puede controlar y Puede ejecutar a tu primer oficial, y sigue aceptando trabajo.`;
+      case "fr":
+        return `Cet ordinateur garde Peut contrôler et Peut faire tourner votre second activés, et continue de prendre du travail.`;
+      case "ja":
+        return `このコンピューターは「操作できる」と「一等航海士を実行できる」をオンのままにし、作業も引き受け続けます。`;
+      case "ko":
+        return `이 컴퓨터는 조작할 수 있음과 일등항해사를 실행할 수 있음을 켠 채로 두고, 작업도 계속 맡아요.`;
+      case "pt-BR":
+        return `Este computador mantém Pode controlar e Pode executar seu imediato ativados e continua aceitando trabalho.`;
+      case "ru":
+        return `Этот компьютер оставит включёнными «Может управлять вашим старпомом» и «Может запускать вашего старпома» и продолжит брать задачи.`;
+      case "vi":
+        return `Máy tính này vẫn bật Có thể điều khiển và Có thể chạy thuyền phó của bạn, và tiếp tục nhận công việc.`;
+      case "zh-Hans":
+        return `这台电脑会让“可以控制”和“可以运行你的大副”保持打开，并继续接工作。`;
+      case "zh-Hant":
+        return `這台電腦會讓「可以控制」和「可以執行你的大副」保持開啟，並繼續接工作。`;
+      case "en-XA":
+        return `[Ţĥîš çöɱþûţéŕ ķééþš Çáñ çöñţŕöļ áñð Çáñ ŕûñ ýöûŕ ƒîŕšţ ɱáţé öñ, áñð ķééþš ţáķîñĝ ŵöŕķ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This computer keeps Can control and Can run your first mate on, and keeps taking work.‬`;
+    }
+    return `This computer keeps Can control and Can run your first mate on, and keeps taking work.`;
+  }
+  function settingsDevicesMoveLeavesNoControl() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بعد ذلك يتوقف هذا الحاسوب عن التحكم في نائب القبطان. ويحتفظ بنسخة، لذا يمكنه تشغيله مجددًا، ويواصل أخذ العمل.`;
+      case "de":
+        return `Dieser Computer steuert deinen ersten Offizier dann nicht mehr. Er behält eine Kopie, kann ihn also wieder ausführen, und übernimmt weiter Arbeit.`;
+      case "es":
+        return `Esta computadora deja entonces de controlar a tu primer oficial. Guarda una copia, así que puede volver a ejecutarlo, y sigue aceptando trabajo.`;
+      case "fr":
+        return `Cet ordinateur cesse alors de contrôler votre second. Il en garde une copie, il peut donc le faire tourner de nouveau, et continue de prendre du travail.`;
+      case "ja":
+        return `このコンピューターはその後、一等航海士を操作しなくなります。コピーを置くので再び実行でき、作業も引き受け続けます。`;
+      case "ko":
+        return `이후 이 컴퓨터는 일등항해사를 조작하지 않아요. 사본을 두므로 다시 실행할 수 있고, 작업도 계속 맡아요.`;
+      case "pt-BR":
+        return `Este computador então deixa de controlar seu imediato. Ele mantém uma cópia, então pode executá-lo de novo, e continua aceitando trabalho.`;
+      case "ru":
+        return `После этого этот компьютер перестанет управлять вашим старпомом. Он сохранит копию, чтобы снова его запустить, и продолжит брать задачи.`;
+      case "vi":
+        return `Sau đó máy tính này ngừng điều khiển thuyền phó của bạn. Máy vẫn giữ một bản sao nên có thể chạy lại thuyền phó, và tiếp tục nhận công việc.`;
+      case "zh-Hans":
+        return `之后这台电脑不再控制你的大副。它保留一份副本，所以可以再次运行它，并继续接工作。`;
+      case "zh-Hant":
+        return `之後這台電腦不再控制你的大副。它保留一份副本，所以可以再次執行它，並繼續接工作。`;
+      case "en-XA":
+        return `[Ţĥîš çöɱþûţéŕ ţĥéñ šţöþš çöñţŕöļļîñĝ ýöûŕ ƒîŕšţ ɱáţé. Îţ ķééþš á çöþý, šö îţ çáñ ŕûñ îţ áĝáîñ, áñð ķééþš ţáķîñĝ ŵöŕķ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This computer then stops controlling your first mate. It keeps a copy, so it can run it again, and keeps taking work.‬`;
+    }
+    return `This computer then stops controlling your first mate. It keeps a copy, so it can run it again, and keeps taking work.`;
+  }
+  function settingsDevicesMoveLeavesNoRun() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بعد ذلك لا يحتفظ هذا الحاسوب بأي نسخة. ويظل يتحكم في نائب القبطان ويأخذ العمل.`;
+      case "de":
+        return `Dieser Computer behält dann keine Kopie. Er steuert deinen ersten Offizier weiter und übernimmt Arbeit.`;
+      case "es":
+        return `Esta computadora entonces no guarda ninguna copia. Sigue controlando a tu primer oficial y acepta trabajo.`;
+      case "fr":
+        return `Cet ordinateur ne garde alors aucune copie. Il contrôle toujours votre second et prend du travail.`;
+      case "ja":
+        return `このコンピューターはその後、コピーを置きません。一等航海士の操作と作業の引き受けは続けます。`;
+      case "ko":
+        return `이후 이 컴퓨터는 사본을 두지 않아요. 일등항해사를 계속 조작하고 작업도 맡아요.`;
+      case "pt-BR":
+        return `Este computador então não mantém nenhuma cópia. Ele continua controlando seu imediato e aceitando trabalho.`;
+      case "ru":
+        return `После этого этот компьютер не будет хранить копию. Он по-прежнему управляет вашим старпомом и берёт задачи.`;
+      case "vi":
+        return `Sau đó máy tính này không giữ bản sao nào. Máy vẫn điều khiển thuyền phó của bạn và nhận công việc.`;
+      case "zh-Hans":
+        return `之后这台电脑不再保留副本。它仍然控制你的大副并接工作。`;
+      case "zh-Hant":
+        return `之後這台電腦不再保留副本。它仍然控制你的大副並接工作。`;
+      case "en-XA":
+        return `[Ţĥîš çöɱþûţéŕ ţĥéñ ķééþš ñö çöþý. Îţ šţîļļ çöñţŕöļš ýöûŕ ƒîŕšţ ɱáţé áñð ţáķéš ŵöŕķ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This computer then keeps no copy. It still controls your first mate and takes work.‬`;
+    }
+    return `This computer then keeps no copy. It still controls your first mate and takes work.`;
   }
   function settingsDevicesMoveLookForSpace() {
     switch (currentLanguage()) {
@@ -115591,33 +116059,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const device = input2.device;
     switch (currentLanguage()) {
       case "ar":
-        return `يتوقف نائب القبطان لحظة ريثما ينتقل سجله كله، ثم يعمل على ${device}. يتحكم فيه هذا الحاسوب بعد ذلك ويواصل تشغيل العمل، وتتبعه أجهزتك الأخرى من تلقاء نفسها.`;
+        return `يتوقف نائب القبطان لحظة ريثما ينتقل سجله كله، ثم يعمل على ${device}، وتتبعه أجهزتك الأخرى من تلقاء نفسها.`;
       case "de":
-        return `Dein erster Offizier pausiert kurz, während sein ganzes Protokoll hinübergeht, und läuft dann auf ${device}. Dieser Computer steuert ihn dann und führt weiter Arbeit aus, und deine anderen Geräte folgen von selbst.`;
+        return `Dein erster Offizier pausiert kurz, während sein ganzes Protokoll hinübergeht, und läuft dann auf ${device}; deine anderen Geräte folgen von selbst.`;
       case "es":
-        return `Tu primer oficial se detiene un momento mientras pasa todo su registro y luego funciona en ${device}. Esta computadora pasa a controlarlo y sigue ejecutando trabajo, y tus otros dispositivos lo siguen solos.`;
+        return `Tu primer oficial se detiene un momento mientras pasa todo su registro y luego funciona en ${device}, y tus otros dispositivos lo siguen solos.`;
       case "fr":
-        return `Votre second s’arrête un instant le temps que tout son historique passe, puis tourne sur ${device}. Cet ordinateur le contrôle ensuite et continue d’exécuter du travail, et vos autres appareils suivent d’eux-mêmes.`;
+        return `Votre second s’arrête un instant le temps que tout son historique passe, puis tourne sur ${device}, et vos autres appareils suivent d’eux-mêmes.`;
       case "ja":
-        return `一等航海士は記録をすべて移す間だけ少し止まり、その後 ${device} で動きます。このコンピューターはその後それを操作しつつ作業も続け、ほかのデバイスも自動でついていきます。`;
+        return `一等航海士は記録をすべて移す間だけ少し止まり、その後 ${device} で動きます。ほかのデバイスも自動でついていきます。`;
       case "ko":
-        return `일등항해사는 모든 기록이 넘어가는 동안 잠시 멈췄다가 ${device}에서 실행돼요. 이 컴퓨터는 이후 그것을 제어하면서 작업도 계속 실행하고, 다른 기기도 알아서 따라가요.`;
+        return `일등항해사는 모든 기록이 넘어가는 동안 잠시 멈췄다가 ${device}에서 실행되고, 다른 기기도 알아서 따라가요.`;
       case "pt-BR":
-        return `Seu imediato pausa por um momento enquanto todo o registro passa e depois roda em ${device}. Este computador passa a controlá-lo e continua executando trabalho, e seus outros dispositivos o seguem sozinhos.`;
+        return `Seu imediato pausa por um momento enquanto todo o registro passa e depois roda em ${device}, e seus outros dispositivos o seguem sozinhos.`;
       case "ru":
-        return `Ваш старпом ненадолго остановится, пока переносится весь его журнал, а затем заработает на компьютере ${device}. После этого этот компьютер будет управлять им и продолжит выполнять работу, а остальные ваши устройства переключатся сами.`;
+        return `Ваш старпом ненадолго остановится, пока переносится весь его журнал, а затем заработает на компьютере ${device}. Остальные ваши устройства переключатся сами.`;
       case "vi":
-        return `Thuyền phó của bạn sẽ tạm dừng một lát trong khi toàn bộ hồ sơ được chuyển sang, rồi tiếp tục chạy trên ${device}. Sau đó máy tính này sẽ điều khiển thuyền phó và tiếp tục chạy công việc, còn các thiết bị khác của bạn sẽ tự động theo sang.`;
+        return `Thuyền phó của bạn sẽ tạm dừng một lát trong khi toàn bộ hồ sơ được chuyển sang, rồi tiếp tục chạy trên ${device}, còn các thiết bị khác của bạn sẽ tự động theo sang.`;
       case "zh-Hans":
-        return `你的大副会短暂暂停，等它的全部记录转过去，然后在 ${device} 上运行。这台电脑之后会控制它并继续运行工作，你的其他设备也会自动跟过去。`;
+        return `你的大副会短暂暂停，等它的全部记录转过去，然后在 ${device} 上运行，你的其他设备也会自动跟过去。`;
       case "zh-Hant":
-        return `你的大副會短暫暫停，等它的全部紀錄轉過去，然後在 ${device} 上執行。這台電腦之後會控制它並繼續執行工作，你的其他裝置也會自動跟過去。`;
+        return `你的大副會短暫暫停，等它的全部紀錄轉過去，然後在 ${device} 上執行，你的其他裝置也會自動跟過去。`;
       case "en-XA":
-        return `[Ýöûŕ ƒîŕšţ ɱáţé þáûšéš ƒöŕ á ɱöɱéñţ ŵĥîļé îţš ŵĥöļé ŕéçöŕð çŕöššéš, ţĥéñ ŕûñš öñ ${device}. Ţĥîš çöɱþûţéŕ ţĥéñ çöñţŕöļš îţ áñð ķééþš ŕûññîñĝ ŵöŕķ, áñð ýöûŕ öţĥéŕ ðéṽîçéš ƒöļļöŵ öñ ţĥéîŕ öŵñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ýöûŕ ƒîŕšţ ɱáţé þáûšéš ƒöŕ á ɱöɱéñţ ŵĥîļé îţš ŵĥöļé ŕéçöŕð çŕöššéš, ţĥéñ ŕûñš öñ ${device}, áñð ýöûŕ öţĥéŕ ðéṽîçéš ƒöļļöŵ öñ ţĥéîŕ öŵñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Your first mate pauses for a moment while its whole record crosses, then runs on ‬${device}‮. This computer then controls it and keeps running work, and your other devices follow on their own.‬`;
+        return `‮Your first mate pauses for a moment while its whole record crosses, then runs on ‬${device}‮, and your other devices follow on their own.‬`;
     }
-    return `Your first mate pauses for a moment while its whole record crosses, then runs on ${device}. This computer then controls it and keeps running work, and your other devices follow on their own.`;
+    return `Your first mate pauses for a moment while its whole record crosses, then runs on ${device}, and your other devices follow on their own.`;
   }
   function settingsDevicesMoveSecretsGoApprovers(input2) {
     const device = input2.device;
@@ -115998,6 +116466,101 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Moving your first mate to ‬${device}‮. Your Secrets could not be sealed for ‬${device}‮, so they stay on this computer.‬`;
     }
     return `Moving your first mate to ${device}. Your Secrets could not be sealed for ${device}, so they stay on this computer.`;
+  }
+  function settingsDevicesMoveSwitchesOn(input2) {
+    const device = input2.device;
+    switch (currentLanguage()) {
+      case "ar":
+        return `بمجرد أن يعمل نائب القبطان هناك، يمكن لـ ${device} التحكم فيه وتشغيله.`;
+      case "de":
+        return `Sobald dein erster Offizier dort läuft, kann ${device} ihn steuern und ausführen.`;
+      case "es":
+        return `Una vez que tu primer oficial se ejecute allí, ${device} puede controlarlo y ejecutarlo.`;
+      case "fr":
+        return `Dès que votre second tourne là-bas, ${device} peut le contrôler et le faire tourner.`;
+      case "ja":
+        return `一等航海士がそちらで動き始めたら、${device} はそれを操作し、実行できます。`;
+      case "ko":
+        return `일등항해사가 그곳에서 실행되면 ${device} 컴퓨터가 일등항해사를 조작하고 실행할 수 있어요.`;
+      case "pt-BR":
+        return `Assim que seu imediato rodar lá, ${device} pode controlá-lo e executá-lo.`;
+      case "ru":
+        return `Когда ваш старпом заработает там, компьютер ${device} сможет управлять им и запускать его.`;
+      case "vi":
+        return `Khi thuyền phó của bạn chạy ở đó, ${device} có thể điều khiển và chạy thuyền phó.`;
+      case "zh-Hans":
+        return `你的大副在那里运行后，${device} 可以控制并运行它。`;
+      case "zh-Hant":
+        return `你的大副在那裡執行後，${device} 可以控制並執行它。`;
+      case "en-XA":
+        return `[Öñçé ýöûŕ ƒîŕšţ ɱáţé ŕûñš ţĥéŕé, ${device} çáñ çöñţŕöļ áñð ŕûñ îţ. ~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Once your first mate runs there, ‬${device}‮ can control and run it.‬`;
+    }
+    return `Once your first mate runs there, ${device} can control and run it.`;
+  }
+  function settingsDevicesMoveTo(input2) {
+    const device = input2.device;
+    switch (currentLanguage()) {
+      case "ar":
+        return `النقل إلى ${device}`;
+      case "de":
+        return `Auf ${device} umziehen`;
+      case "es":
+        return `Mudar a ${device}`;
+      case "fr":
+        return `Déplacer vers ${device}`;
+      case "ja":
+        return `${device} へ移す`;
+      case "ko":
+        return `${device}(으)로 옮기기`;
+      case "pt-BR":
+        return `Mudar para ${device}`;
+      case "ru":
+        return `Перенести на ${device}`;
+      case "vi":
+        return `Chuyển sang ${device}`;
+      case "zh-Hans":
+        return `搬到 ${device}`;
+      case "zh-Hant":
+        return `搬到 ${device}`;
+      case "en-XA":
+        return `[Ṁöṽé ţö ${device} ~~~]`;
+      case "ar-XB":
+        return `‮Move to ‬${device}`;
+    }
+    return `Move to ${device}`;
+  }
+  function settingsDevicesMoveWhereAsk() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يعمل نائب القبطان هنا. إلى أي حاسوب تنقله أولًا؟`;
+      case "de":
+        return `Dein erster Offizier läuft hier. Auf welchen Computer soll er zuerst umziehen?`;
+      case "es":
+        return `Tu primer oficial se ejecuta aquí. ¿A qué computadora mudarlo primero?`;
+      case "fr":
+        return `Votre second tourne ici. Vers quel ordinateur le déplacer d’abord ?`;
+      case "ja":
+        return `一等航海士はここで動いています。まずどのコンピューターへ移しますか？`;
+      case "ko":
+        return `일등항해사가 여기에서 실행돼요. 먼저 어느 컴퓨터로 옮길까요?`;
+      case "pt-BR":
+        return `Seu imediato roda aqui. Para qual computador mudá-lo primeiro?`;
+      case "ru":
+        return `Ваш старпом работает здесь. На какой компьютер сначала его перенести?`;
+      case "vi":
+        return `Thuyền phó của bạn chạy ở đây. Chuyển thuyền phó sang máy tính nào trước?`;
+      case "zh-Hans":
+        return `你的大副在这里运行。要先把它搬到哪台电脑？`;
+      case "zh-Hant":
+        return `你的大副在這裡執行。要先把它搬到哪台電腦？`;
+      case "en-XA":
+        return `[Ýöûŕ ƒîŕšţ ɱáţé ŕûñš ĥéŕé. Ṁöṽé îţ ţö ŵĥîçĥ çöɱþûţéŕ ƒîŕšţ? ~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your first mate runs here. Move it to which computer first?‬`;
+    }
+    return `Your first mate runs here. Move it to which computer first?`;
   }
   function settingsDevicesNoNewWork() {
     switch (currentLanguage()) {
@@ -118118,6 +118681,39 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `${device} actions`;
   }
+  function settingsDevicesRunOffAsk(input2) {
+    const device = input2.device;
+    const home = input2.home;
+    switch (currentLanguage()) {
+      case "ar":
+        return `هل تريد إيقاف الاحتفاظ بنسخة على ${device}؟ لن يتمكن بعد ذلك من التولي ما دام ${home} خارج المتناول.`;
+      case "de":
+        return `Keine Kopie mehr auf ${device} behalten? Es kann dann nicht mehr übernehmen, solange ${home} außer Reichweite ist.`;
+      case "es":
+        return `¿Dejar de guardar una copia en ${device}? Ya no podrá tomar el relevo mientras ${home} esté fuera de alcance.`;
+      case "fr":
+        return `Ne plus garder de copie sur ${device} ? Il ne pourra plus prendre le relais tant que ${home} est hors de portée.`;
+      case "ja":
+        return `${device} にコピーを置くのをやめますか？${home} と連絡がつかない間、引き継げなくなります。`;
+      case "ko":
+        return `${device}에 사본 두기를 중지할까요? ${home}에 연락이 닿지 않는 동안 더 이상 이어받을 수 없어요.`;
+      case "pt-BR":
+        return `Parar de manter uma cópia em ${device}? Ele não poderá mais assumir enquanto ${home} estiver fora de alcance.`;
+      case "ru":
+        return `Перестать хранить копию на компьютере ${device}? Он больше не сможет принять роль, пока компьютер ${home} вне досягаемости.`;
+      case "vi":
+        return `Ngừng giữ bản sao trên ${device}? Máy sẽ không thể tiếp quản nữa trong khi ${home} đang ngoài tầm với.`;
+      case "zh-Hans":
+        return `要停止在 ${device} 上保留副本吗？${home} 无法联系时，它将无法再接手。`;
+      case "zh-Hant":
+        return `要停止在 ${device} 上保留副本嗎？${home} 連絡不上時，它將無法再接手。`;
+      case "en-XA":
+        return `[Šţöþ ķééþîñĝ á çöþý öñ ${device}? Îţ çáñ ñö ļöñĝéŕ ţáķé öṽéŕ ŵĥîļé ${home} îš öûţ öƒ ŕéáçĥ. ~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Stop keeping a copy on ‬${device}‮? It can no longer take over while ‬${home}‮ is out of reach.‬`;
+    }
+    return `Stop keeping a copy on ${device}? It can no longer take over while ${home} is out of reach.`;
+  }
   function settingsDevicesRunningAs(input2) {
     const user = input2.user;
     switch (currentLanguage()) {
@@ -119593,37 +120189,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Copy in sync`;
   }
-  function settingsDevicesStandbyKeep() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `الاحتفاظ بنسخة هنا`;
-      case "de":
-        return `Hier eine Kopie behalten`;
-      case "es":
-        return `Guardar una copia aquí`;
-      case "fr":
-        return `Garder une copie ici`;
-      case "ja":
-        return `ここにコピーを置く`;
-      case "ko":
-        return `여기에 사본 두기`;
-      case "pt-BR":
-        return `Manter uma cópia aqui`;
-      case "ru":
-        return `Хранить копию здесь`;
-      case "vi":
-        return `Giữ một bản sao ở đây`;
-      case "zh-Hans":
-        return `在这里保留副本`;
-      case "zh-Hant":
-        return `在這裡保留副本`;
-      case "en-XA":
-        return `[Ķééþ á çöþý ĥéŕé ~~~~~~]`;
-      case "ar-XB":
-        return `‮Keep a copy here‬`;
-    }
-    return `Keep a copy here`;
-  }
   function settingsDevicesStandbyKeepNamed(input2) {
     const device = input2.device;
     switch (currentLanguage()) {
@@ -119817,33 +120382,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const device = input2.device;
     switch (currentLanguage()) {
       case "ar":
-        return `يحتفظ ${device} بنسخة حية من سجل نائب القبطان ولا يفتحها بنفسه أبدًا. تقول هذه القائمة ما الذي ما زال يحتاجه ليتولى.`;
+        return `يمكن لـ ${device} تشغيل نائب القبطان: يحتفظ بنسخة حية من سجله ولا يفتحها بنفسه أبدًا. تقول هذه القائمة ما الذي ما زال يحتاجه ليتولى.`;
       case "de":
-        return `${device} hält eine stets aktuelle Kopie des Protokolls deines ersten Offiziers und öffnet sie nie selbst. Diese Liste zeigt, was zur Übernahme noch fehlt.`;
+        return `${device} kann deinen ersten Offizier ausführen: Es hält eine stets aktuelle Kopie seines Protokolls und öffnet sie nie selbst. Diese Liste zeigt, was zur Übernahme noch fehlt.`;
       case "es":
-        return `${device} guarda una copia en vivo del registro de tu primer oficial y nunca la abre por sí mismo. Esta lista dice qué le faltaría para tomar el relevo.`;
+        return `${device} puede ejecutar a tu primer oficial: guarda una copia en vivo de su registro y nunca la abre por sí mismo. Esta lista dice qué le faltaría para tomar el relevo.`;
       case "fr":
-        return `${device} garde une copie en direct de l’historique de votre second et ne l’ouvre jamais lui-même. Cette liste dit ce qu’il lui faudrait encore pour prendre le relais.`;
+        return `${device} peut faire tourner votre second : il garde une copie en direct de son historique et ne l’ouvre jamais lui-même. Cette liste dit ce qu’il lui faudrait encore pour prendre le relais.`;
       case "ja":
-        return `${device} は一等航海士の記録のコピーを常に最新に保ち、自分では開きません。この一覧は、引き継ぐのにまだ足りないものを示します。`;
+        return `${device} は一等航海士を実行できます。記録のコピーを常に最新に保ち、自分では開きません。この一覧は、引き継ぐのにまだ足りないものを示します。`;
       case "ko":
-        return `${device}은(는) 일등항해사 기록의 실시간 사본을 두고 직접 열지는 않아요. 이 목록은 이어받는 데 아직 필요한 것을 알려 줘요.`;
+        return `${device}은(는) 일등항해사를 실행할 수 있어요. 일등항해사 기록의 실시간 사본을 두고 직접 열지는 않아요. 이 목록은 이어받는 데 아직 필요한 것을 알려 줘요.`;
       case "pt-BR":
-        return `${device} mantém uma cópia ao vivo do registro do seu imediato e nunca a abre por conta própria. Esta lista diz o que ainda faltaria para assumir.`;
+        return `${device} pode executar seu imediato: mantém uma cópia ao vivo do registro dele e nunca a abre por conta própria. Esta lista diz o que ainda faltaria para assumir.`;
       case "ru":
-        return `Компьютер ${device} хранит актуальную копию журнала вашего старпома и никогда не открывает её сам. В этом списке видно, чего ему ещё не хватает, чтобы подхватить старпома.`;
+        return `Компьютер ${device} может запускать вашего старпома: он хранит актуальную копию его журнала и никогда не открывает её сам. В этом списке видно, чего ему ещё не хватает, чтобы принять роль.`;
       case "vi":
-        return `${device} giữ một bản sao cập nhật liên tục hồ sơ thuyền phó của bạn và không bao giờ tự mở nó. Danh sách này cho biết máy còn cần gì để có thể tiếp quản.`;
+        return `${device} có thể chạy thuyền phó của bạn: máy giữ một bản sao cập nhật liên tục hồ sơ của thuyền phó và không bao giờ tự mở nó. Danh sách này cho biết máy còn cần gì để có thể tiếp quản.`;
       case "zh-Hans":
-        return `${device} 保留你的大副记录的实时副本，自己从不打开它。这个列表说明它接手前还缺什么。`;
+        return `${device} 可以运行你的大副：它保留大副记录的实时副本，自己从不打开它。这个列表说明它接手前还缺什么。`;
       case "zh-Hant":
-        return `${device} 保留你的大副紀錄的即時副本，自己從不打開它。這份清單說明它接手前還缺什麼。`;
+        return `${device} 可以執行你的大副：它保留大副紀錄的即時副本，自己從不打開它。這份清單說明它接手前還缺什麼。`;
       case "en-XA":
-        return `[${device} ķééþš á ļîṽé çöþý öƒ ýöûŕ ƒîŕšţ ɱáţé'š ŕéçöŕð áñð ñéṽéŕ öþéñš îţ îţšéļƒ. Ţĥîš ļîšţ šáýš ŵĥáţ îţ ŵöûļð šţîļļ ñééð ţö ţáķé öṽéŕ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[${device} çáñ ŕûñ ýöûŕ ƒîŕšţ ɱáţé: îţ ķééþš á ļîṽé çöþý öƒ îţš ŕéçöŕð áñð ñéṽéŕ öþéñš îţ îţšéļƒ. Ţĥîš ļîšţ šáýš ŵĥáţ îţ ŵöûļð šţîļļ ñééð ţö ţáķé öṽéŕ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `${device}‮ keeps a live copy of your first mate's record and never opens it itself. This list says what it would still need to take over.‬`;
+        return `${device}‮ can run your first mate: it keeps a live copy of its record and never opens it itself. This list says what it would still need to take over.‬`;
     }
-    return `${device} keeps a live copy of your first mate's record and never opens it itself. This list says what it would still need to take over.`;
+    return `${device} can run your first mate: it keeps a live copy of its record and never opens it itself. This list says what it would still need to take over.`;
   }
   function settingsDevicesStandbySignInThere(input2) {
     const name = input2.name;
@@ -122625,6 +123190,38 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Switch to ‬${name}`;
     }
     return `Switch to ${name}`;
+  }
+  function settingsFirstMatesTakeOverNamed(input2) {
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `التولي بدلًا من ${name}`;
+      case "de":
+        return `Von ${name} übernehmen`;
+      case "es":
+        return `Tomar el relevo de ${name}`;
+      case "fr":
+        return `Prendre le relais de ${name}`;
+      case "ja":
+        return `${name} から引き継ぐ`;
+      case "ko":
+        return `${name}에서 이어받기`;
+      case "pt-BR":
+        return `Assumir no lugar de ${name}`;
+      case "ru":
+        return `Принять роль вместо компьютера ${name}`;
+      case "vi":
+        return `Tiếp quản từ ${name}`;
+      case "zh-Hans":
+        return `从 ${name} 接手`;
+      case "zh-Hant":
+        return `從 ${name} 接手`;
+      case "en-XA":
+        return `[Ţáķé öṽéŕ ƒŕöɱ ${name} ~~~~~]`;
+      case "ar-XB":
+        return `‮Take over from ‬${name}`;
+    }
+    return `Take over from ${name}`;
   }
   function settingsFontApp() {
     switch (currentLanguage()) {
@@ -128158,64 +128755,64 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const other = input2.other;
     switch (currentLanguage()) {
       case "ar":
-        return `يجيب ${other} أيضًا بصفته نائب القبطان، برقم هذا الحاسوب نفسه.`;
+        return `يقول ${other} أيضًا إنه يشغّل نائب القبطان، برقم هذا الحاسوب نفسه.`;
       case "de":
-        return `${other} antwortet ebenfalls als dein erster Offizier, mit der Nummer von diesem.`;
+        return `${other} sagt ebenfalls, dass er deinen ersten Offizier ausführt, mit der Nummer von diesem.`;
       case "es":
-        return `${other} también responde como tu primer oficial, con el número de este.`;
+        return `${other} también dice que ejecuta a tu primer oficial, con el número de este.`;
       case "fr":
-        return `${other} répond aussi comme votre second, avec le numéro de celui-ci.`;
+        return `${other} dit aussi faire tourner votre second, avec le numéro de celui-ci.`;
       case "ja":
-        return `${other} も、こちらと同じ番号で一等航海士として応答しています。`;
+        return `${other} も、こちらと同じ番号で一等航海士を実行していると言っています。`;
       case "ko":
-        return `${other}도 이 컴퓨터와 같은 번호로 일등항해사라고 응답해요.`;
+        return `${other}도 이 컴퓨터와 같은 번호로 일등항해사를 실행한다고 말해요.`;
       case "pt-BR":
-        return `${other} também responde como seu imediato, com o número deste.`;
+        return `${other} também diz que executa seu imediato, com o número deste.`;
       case "ru":
-        return `Компьютер ${other} тоже отвечает как ваш старпом — с номером этого компьютера.`;
+        return `Компьютер ${other} тоже сообщает, что запускает вашего старпома, — с номером этого компьютера.`;
       case "vi":
-        return `${other} cũng đang trả lời với tư cách thuyền phó của bạn, mang cùng số hiệu với bản này.`;
+        return `${other} cũng nói rằng nó đang chạy thuyền phó của bạn, mang cùng số hiệu với máy này.`;
       case "zh-Hans":
-        return `${other} 也以这台的编号作为你的大副应答。`;
+        return `${other} 也以这台的编号说它在运行你的大副。`;
       case "zh-Hant":
-        return `${other} 也以這台的編號作為你的大副應答。`;
+        return `${other} 也以這台的編號說它在執行你的大副。`;
       case "en-XA":
-        return `[${other} áļšö áñšŵéŕš áš ýöûŕ ƒîŕšţ ɱáţé, ŵîţĥ ţĥîš öñé'š ñûɱƀéŕ. ~~~~~~~~~~~~~~~~~~~]`;
+        return `[${other} áļšö šáýš îţ ŕûñš ýöûŕ ƒîŕšţ ɱáţé, ŵîţĥ ţĥîš öñé'š ñûɱƀéŕ. ~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `${other}‮ also answers as your first mate, with this one's number.‬`;
+        return `${other}‮ also says it runs your first mate, with this one's number.‬`;
     }
-    return `${other} also answers as your first mate, with this one's number.`;
+    return `${other} also says it runs your first mate, with this one's number.`;
   }
   function settingsKeepHomeWaits() {
     switch (currentLanguage()) {
       case "ar":
-        return `ينتظر الدمج والدفع واستخدام الأسرار حتى تُبقي على واحد. الذي لا تُبقي عليه يتوقف ويحتفظ بنسخة من الآخر.`;
+        return `ينتظر الدمج والدفع واستخدام الأسرار حتى تُبقي على واحد. الذي لا تُبقي عليه يتوقف عن تشغيل نائب القبطان ويحتفظ بنسخة من الآخر.`;
       case "de":
-        return `Zusammenführungen, Pushes und die Nutzung von Geheimnissen warten, bis du einen behältst. Der andere stoppt und behält eine Kopie.`;
+        return `Zusammenführungen, Pushes und die Nutzung von Geheimnissen warten, bis du einen behältst. Der, den du nicht behältst, führt deinen ersten Offizier nicht mehr aus und behält eine Kopie des anderen.`;
       case "es":
-        return `Las fusiones, las inserciones y los usos de secretos esperan hasta que conserves uno. El que no conserves se detiene y guarda una copia del otro.`;
+        return `Las fusiones, las inserciones y los usos de secretos esperan hasta que conserves uno. El que no conserves deja de ejecutar a tu primer oficial y guarda una copia del otro.`;
       case "fr":
-        return `Les fusions, les poussées et les usages de secrets attendent que vous en gardiez un. Celui que vous ne gardez pas s’arrête et garde une copie de l’autre.`;
+        return `Les fusions, les poussées et les usages de secrets attendent que vous en gardiez un. Celui que vous ne gardez pas cesse de faire tourner votre second et garde une copie de l’autre.`;
       case "ja":
-        return `どちらかを残すまで、マージ、プッシュ、シークレットの使用は待機します。残さない方は止まり、もう一方のコピーを置きます。`;
+        return `どちらかを残すまで、マージ、プッシュ、シークレットの使用は待機します。残さない方は一等航海士の実行をやめ、もう一方のコピーを置きます。`;
       case "ko":
-        return `하나를 남길 때까지 병합, 푸시, 비밀 정보 사용은 기다려요. 남기지 않은 쪽은 멈추고 다른 쪽의 사본을 둬요.`;
+        return `하나를 남길 때까지 병합, 푸시, 비밀 정보 사용은 기다려요. 남기지 않은 쪽은 일등항해사 실행을 멈추고 다른 쪽의 사본을 둬요.`;
       case "pt-BR":
-        return `Mesclagens, pushes e usos de segredos esperam até você manter um. O que você não mantiver para e passa a manter uma cópia do outro.`;
+        return `Mesclagens, pushes e usos de segredos esperam até você manter um. O que você não mantiver deixa de executar seu imediato e passa a manter uma cópia do outro.`;
       case "ru":
-        return `Слияния, отправки и использование секретов ждут, пока вы не выберете, какой оставить. Тот, что вы не оставите, остановится и сохранит копию другого.`;
+        return `Слияния, отправки и использование секретов ждут, пока вы не выберете, какой оставить. Тот, что вы не оставите, перестанет запускать вашего старпома и сохранит копию другого.`;
       case "vi":
-        return `Việc gộp, đẩy lên và dùng bí mật sẽ chờ cho đến khi bạn chọn giữ một bản. Bản bạn không giữ sẽ dừng lại và lưu một bản sao của bản còn lại.`;
+        return `Việc gộp, đẩy lên và dùng bí mật sẽ chờ cho đến khi bạn chọn giữ một bản. Bản bạn không giữ sẽ ngừng chạy thuyền phó và lưu một bản sao của bản còn lại.`;
       case "zh-Hans":
-        return `在你保留其中一个之前，合并、推送和使用机密都会等待。没有保留的那个会停下，并改为保留另一个的副本。`;
+        return `在你保留其中一个之前，合并、推送和使用机密都会等待。没有保留的那个会停止运行你的大副，并改为保留另一个的副本。`;
       case "zh-Hant":
-        return `在你保留其中一個之前，合併、推送和使用機密都會等待。沒有保留的那個會停下，並改為保留另一個的副本。`;
+        return `在你保留其中一個之前，合併、推送和使用機密都會等待。沒有保留的那個會停止執行你的大副，並改為保留另一個的副本。`;
       case "en-XA":
-        return `[Ṁéŕĝéš, þûšĥéš áñð šéçŕéţ ûšéš ŵáîţ ûñţîļ ýöû ķééþ öñé. Ţĥé öñé ýöû ðö ñöţ ķééþ šţöþš áñð ķééþš á çöþý öƒ ţĥé öţĥéŕ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ṁéŕĝéš, þûšĥéš áñð šéçŕéţ ûšéš ŵáîţ ûñţîļ ýöû ķééþ öñé. Ţĥé öñé ýöû ðö ñöţ ķééþ šţöþš ŕûññîñĝ ýöûŕ ƒîŕšţ ɱáţé áñð ķééþš á çöþý öƒ ţĥé öţĥéŕ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Merges, pushes and secret uses wait until you keep one. The one you do not keep stops and keeps a copy of the other.‬`;
+        return `‮Merges, pushes and secret uses wait until you keep one. The one you do not keep stops running your first mate and keeps a copy of the other.‬`;
     }
-    return `Merges, pushes and secret uses wait until you keep one. The one you do not keep stops and keeps a copy of the other.`;
+    return `Merges, pushes and secret uses wait until you keep one. The one you do not keep stops running your first mate and keeps a copy of the other.`;
   }
   function settingsKeyboardAddBeside() {
     switch (currentLanguage()) {
@@ -152342,65 +152939,65 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const when = input2.when;
     switch (currentLanguage()) {
       case "ar":
-        return `كان هذا الـ Mac حاسوب نائب القبطان حتى تولى ${name} من نسخته العائدة إلى ${when}. ما حفظه هذا الـ Mac بعد ذلك لم يصل إلى ${name} قط:`;
+        return `كان هذا الـ Mac يشغّل نائب القبطان حتى تولى ${name} من نسخته العائدة إلى ${when}. ما حفظه هذا الـ Mac بعد ذلك لم يصل إلى ${name} قط:`;
       case "de":
-        return `Dieser Mac war der Computer deines ersten Offiziers, bis ${name} von seiner Kopie, Stand ${when}, übernahm. Was dieser Mac danach speicherte, hat ${name} nie erreicht:`;
+        return `Dieser Mac führte deinen ersten Offizier aus, bis ${name} von seiner Kopie, Stand ${when}, übernahm. Was dieser Mac danach speicherte, hat ${name} nie erreicht:`;
       case "es":
-        return `Este Mac era la computadora de tu primer oficial hasta que ${name} tomó el relevo desde su copia de ${when}. Lo que este Mac guardó después nunca llegó a ${name}:`;
+        return `Este Mac ejecutó a tu primer oficial hasta que ${name} tomó el relevo desde su copia de ${when}. Lo que este Mac guardó después nunca llegó a ${name}:`;
       case "fr":
-        return `Ce Mac était l’ordinateur de votre second jusqu’à ce que ${name} prenne le relais depuis sa copie de ${when}. Ce que ce Mac a enregistré ensuite n’a jamais atteint ${name} :`;
+        return `Ce Mac a fait tourner votre second jusqu’à ce que ${name} prenne le relais depuis sa copie de ${when}. Ce que ce Mac a enregistré ensuite n’a jamais atteint ${name} :`;
       case "ja":
-        return `この Mac は、${name} が ${when} 時点のコピーから引き継ぐまで一等航海士のコンピューターでした。その後この Mac が保存した内容は ${name} に届いていません:`;
+        return `この Mac は、${name} が ${when} 時点のコピーから引き継ぐまで一等航海士を実行していました。その後この Mac が保存した内容は ${name} に届いていません:`;
       case "ko":
-        return `이 Mac은 ${name}이(가) ${when} 기준 사본으로 이어받기 전까지 일등항해사의 컴퓨터였어요. 그 뒤 이 Mac이 저장한 내용은 ${name}에 닿지 않았어요:`;
+        return `이 Mac은 ${name}이(가) ${when} 기준 사본으로 이어받기 전까지 일등항해사를 실행했어요. 그 뒤 이 Mac이 저장한 내용은 ${name}에 닿지 않았어요:`;
       case "pt-BR":
-        return `Este Mac era o computador do seu imediato até ${name} assumir a partir da cópia de ${when}. O que este Mac salvou depois nunca chegou a ${name}:`;
+        return `Este Mac executou seu imediato até ${name} assumir a partir da cópia de ${when}. O que este Mac salvou depois nunca chegou a ${name}:`;
       case "ru":
-        return `Этот компьютер был компьютером вашего старпома, пока компьютер ${name} не принял роль по своей копии, сделанной ${when}. То, что этот компьютер сохранил после этого, так и не попало на компьютер ${name}:`;
+        return `Этот компьютер запускал вашего старпома, пока компьютер ${name} не принял роль по своей копии, сделанной ${when}. То, что этот компьютер сохранил после этого, так и не попало на компьютер ${name}:`;
       case "vi":
-        return `Máy Mac này là máy tính của thuyền phó cho đến khi ${name} tiếp quản từ bản sao lúc ${when}. Những gì máy Mac này lưu sau đó chưa bao giờ tới ${name}:`;
+        return `Máy Mac này đã chạy thuyền phó cho đến khi ${name} tiếp quản từ bản sao lúc ${when}. Những gì máy Mac này lưu sau đó chưa bao giờ tới ${name}:`;
       case "zh-Hans":
-        return `在 ${name} 从 ${when} 的副本接手之前，这台 Mac 是大副的电脑。此后这台 Mac 保存的内容从未到达 ${name}：`;
+        return `在 ${name} 从 ${when} 的副本接手之前，这台 Mac 一直运行你的大副。此后这台 Mac 保存的内容从未到达 ${name}：`;
       case "zh-Hant":
-        return `在 ${name} 從 ${when} 的副本接手之前，這台 Mac 是大副的電腦。此後這台 Mac 儲存的內容從未到達 ${name}：`;
+        return `在 ${name} 從 ${when} 的副本接手之前，這台 Mac 一直執行你的大副。此後這台 Mac 儲存的內容從未到達 ${name}：`;
       case "en-XA":
-        return `[Ţĥîš Ṁáç ŵáš ýöûŕ ƒîŕšţ ɱáţé'š çöɱþûţéŕ ûñţîļ ${name} ţööķ öṽéŕ ƒŕöɱ îţš çöþý öƒ ${when}. Ŵĥáţ ţĥîš Ṁáç šáṽéð áƒţéŕ ţĥáţ ñéṽéŕ ŕéáçĥéð ${name}: ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ţĥîš Ṁáç ŕáñ ýöûŕ ƒîŕšţ ɱáţé ûñţîļ ${name} ţööķ öṽéŕ ƒŕöɱ îţš çöþý öƒ ${when}. Ŵĥáţ ţĥîš Ṁáç šáṽéð áƒţéŕ ţĥáţ ñéṽéŕ ŕéáçĥéð ${name}: ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮This Mac was your first mate's computer until ‬${name}‮ took over from its copy of ‬${when}‮. What this Mac saved after that never reached ‬${name}‮:‬`;
+        return `‮This Mac ran your first mate until ‬${name}‮ took over from its copy of ‬${when}‮. What this Mac saved after that never reached ‬${name}‮:‬`;
     }
-    return `This Mac was your first mate's computer until ${name} took over from its copy of ${when}. What this Mac saved after that never reached ${name}:`;
+    return `This Mac ran your first mate until ${name} took over from its copy of ${when}. What this Mac saved after that never reached ${name}:`;
   }
   function settingsSteppedDownSayNone(input2) {
     const name = input2.name;
     switch (currentLanguage()) {
       case "ar":
-        return `كان هذا الـ Mac حاسوب نائب القبطان حتى تولى ${name}. ما حفظه هذا الـ Mac ولم يصل إلى ${name} قط:`;
+        return `كان هذا الـ Mac يشغّل نائب القبطان حتى تولى ${name}. ما حفظه هذا الـ Mac ولم يصل إلى ${name} قط:`;
       case "de":
-        return `Dieser Mac war der Computer deines ersten Offiziers, bis ${name} übernahm. Was dieser Mac speicherte und ${name} nie erreichte:`;
+        return `Dieser Mac führte deinen ersten Offizier aus, bis ${name} übernahm. Was dieser Mac speicherte und ${name} nie erreichte:`;
       case "es":
-        return `Este Mac era la computadora de tu primer oficial hasta que ${name} tomó el relevo. Lo que este Mac guardó y nunca llegó a ${name}:`;
+        return `Este Mac ejecutó a tu primer oficial hasta que ${name} tomó el relevo. Lo que este Mac guardó y nunca llegó a ${name}:`;
       case "fr":
-        return `Ce Mac était l’ordinateur de votre second jusqu’à ce que ${name} prenne le relais. Ce que ce Mac a enregistré sans que cela atteigne ${name} :`;
+        return `Ce Mac a fait tourner votre second jusqu’à ce que ${name} prenne le relais. Ce que ce Mac a enregistré sans que cela atteigne ${name} :`;
       case "ja":
-        return `この Mac は、${name} が引き継ぐまで一等航海士のコンピューターでした。この Mac が保存して ${name} に届いていない内容:`;
+        return `この Mac は、${name} が引き継ぐまで一等航海士を実行していました。この Mac が保存して ${name} に届いていない内容:`;
       case "ko":
-        return `이 Mac은 ${name}이(가) 이어받기 전까지 일등항해사의 컴퓨터였어요. 이 Mac이 저장했지만 ${name}에 닿지 않은 내용:`;
+        return `이 Mac은 ${name}이(가) 이어받기 전까지 일등항해사를 실행했어요. 이 Mac이 저장했지만 ${name}에 닿지 않은 내용:`;
       case "pt-BR":
-        return `Este Mac era o computador do seu imediato até ${name} assumir. O que este Mac salvou e nunca chegou a ${name}:`;
+        return `Este Mac executou seu imediato até ${name} assumir. O que este Mac salvou e nunca chegou a ${name}:`;
       case "ru":
-        return `Этот компьютер был компьютером вашего старпома, пока компьютер ${name} не принял роль. То, что этот компьютер сохранил и что так и не попало на компьютер ${name}:`;
+        return `Этот компьютер запускал вашего старпома, пока компьютер ${name} не принял роль. То, что этот компьютер сохранил и что так и не попало на компьютер ${name}:`;
       case "vi":
-        return `Máy Mac này là máy tính của thuyền phó cho đến khi ${name} tiếp quản. Những gì máy Mac này lưu nhưng chưa bao giờ tới ${name}:`;
+        return `Máy Mac này đã chạy thuyền phó cho đến khi ${name} tiếp quản. Những gì máy Mac này lưu nhưng chưa bao giờ tới ${name}:`;
       case "zh-Hans":
-        return `在 ${name} 接手之前，这台 Mac 是大副的电脑。这台 Mac 保存但从未到达 ${name} 的内容：`;
+        return `在 ${name} 接手之前，这台 Mac 一直运行你的大副。这台 Mac 保存但从未到达 ${name} 的内容：`;
       case "zh-Hant":
-        return `在 ${name} 接手之前，這台 Mac 是大副的電腦。這台 Mac 儲存但從未到達 ${name} 的內容：`;
+        return `在 ${name} 接手之前，這台 Mac 一直執行你的大副。這台 Mac 儲存但從未到達 ${name} 的內容：`;
       case "en-XA":
-        return `[Ţĥîš Ṁáç ŵáš ýöûŕ ƒîŕšţ ɱáţé'š çöɱþûţéŕ ûñţîļ ${name} ţööķ öṽéŕ. Ŵĥáţ ţĥîš Ṁáç šáṽéð ţĥáţ ñéṽéŕ ŕéáçĥéð ${name}: ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ţĥîš Ṁáç ŕáñ ýöûŕ ƒîŕšţ ɱáţé ûñţîļ ${name} ţööķ öṽéŕ. Ŵĥáţ ţĥîš Ṁáç šáṽéð ţĥáţ ñéṽéŕ ŕéáçĥéð ${name}: ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮This Mac was your first mate's computer until ‬${name}‮ took over. What this Mac saved that never reached ‬${name}‮:‬`;
+        return `‮This Mac ran your first mate until ‬${name}‮ took over. What this Mac saved that never reached ‬${name}‮:‬`;
     }
-    return `This Mac was your first mate's computer until ${name} took over. What this Mac saved that never reached ${name}:`;
+    return `This Mac ran your first mate until ${name} took over. What this Mac saved that never reached ${name}:`;
   }
   function settingsSubscriptionsAccountNotActive(input2) {
     const label = input2.label;
@@ -157197,95 +157794,95 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const name = input2.name;
     switch (currentLanguage()) {
       case "ar":
-        return `إذا عاد ${name} فإنه يتوقف ويحتفظ بنسخة بدلًا من ذلك.`;
+        return `إذا عاد ${name} فإنه يتوقف عن تشغيل نائب القبطان ويحتفظ بنسخة بدلًا من ذلك.`;
       case "de":
-        return `Kommt ${name} zurück, hält er an und behält stattdessen eine Kopie.`;
+        return `Kommt ${name} zurück, führt er deinen ersten Offizier nicht mehr aus und behält stattdessen eine Kopie.`;
       case "es":
-        return `Si ${name} vuelve, se detiene y guarda una copia en su lugar.`;
+        return `Si ${name} vuelve, deja de ejecutar a tu primer oficial y guarda una copia en su lugar.`;
       case "fr":
-        return `Si ${name} revient, il s’arrête et garde une copie à la place.`;
+        return `Si ${name} revient, il cesse de faire tourner votre second et garde une copie à la place.`;
       case "ja":
-        return `${name} が戻ってきたら、そちらは止まり、代わりにコピーを置きます。`;
+        return `${name} が戻ってきたら、そちらは一等航海士の実行をやめ、代わりにコピーを置きます。`;
       case "ko":
-        return `${name}이 돌아오면 그곳은 멈추고 대신 사본을 둬요.`;
+        return `${name}이(가) 돌아오면 그곳은 일등항해사 실행을 멈추고 대신 사본을 둬요.`;
       case "pt-BR":
-        return `Se ${name} voltar, ele para e passa a manter uma cópia.`;
+        return `Se ${name} voltar, ele deixa de executar seu imediato e passa a manter uma cópia.`;
       case "ru":
-        return `Если компьютер ${name} вернётся, он остановится и вместо этого сохранит копию.`;
+        return `Если компьютер ${name} вернётся, он перестанет запускать вашего старпома и вместо этого сохранит копию.`;
       case "vi":
-        return `Nếu ${name} quay lại, máy đó sẽ dừng và giữ lại một bản sao.`;
+        return `Nếu ${name} quay lại, máy đó sẽ ngừng chạy thuyền phó và giữ lại một bản sao.`;
       case "zh-Hans":
-        return `如果 ${name} 回来，它会停下，改为保留一份副本。`;
+        return `如果 ${name} 回来，它会停止运行你的大副，改为保留一份副本。`;
       case "zh-Hant":
-        return `如果 ${name} 回來，它會停下，改為保留一份副本。`;
+        return `如果 ${name} 回來，它會停止執行你的大副，改為保留一份副本。`;
       case "en-XA":
-        return `[Îƒ ${name} çöɱéš ƀáçķ, îţ šţöþš áñð ķééþš á çöþý îñšţéáð. ~~~~~~~~~~~~~~~~~]`;
+        return `[Îƒ ${name} çöɱéš ƀáçķ, îţ šţöþš ŕûññîñĝ ýöûŕ ƒîŕšţ ɱáţé áñð ķééþš á çöþý îñšţéáð. ~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮If ‬${name}‮ comes back, it stops and keeps a copy instead.‬`;
+        return `‮If ‬${name}‮ comes back, it stops running your first mate and keeps a copy instead.‬`;
     }
-    return `If ${name} comes back, it stops and keeps a copy instead.`;
+    return `If ${name} comes back, it stops running your first mate and keeps a copy instead.`;
   }
   function settingsTakeOverAsk() {
     switch (currentLanguage()) {
       case "ar":
-        return `هل تريد التولي ليصبح هذا حاسوب نائب القبطان؟ يبدأ نائب القبطان هنا من هذه النسخة بعد Touch ID أو كلمة المرور.`;
+        return `هل تريد تشغيل نائب القبطان على هذا الحاسوب بدلًا من ذلك؟ يبدأ هنا من هذه النسخة بعد Touch ID أو كلمة المرور.`;
       case "de":
-        return `Als Computer deines ersten Offiziers übernehmen? Dein erster Offizier startet hier aus dieser Kopie, nach Touch ID oder deinem Passwort.`;
+        return `Deinen ersten Offizier stattdessen auf diesem Computer ausführen? Er startet hier aus dieser Kopie, nach Touch ID oder deinem Passwort.`;
       case "es":
-        return `¿Tomar el relevo como la computadora de tu primer oficial? Tu primer oficial empieza aquí desde esta copia, después de Touch ID o tu contraseña.`;
+        return `¿Ejecutar a tu primer oficial en esta computadora en su lugar? Empieza aquí desde esta copia, después de Touch ID o tu contraseña.`;
       case "fr":
-        return `Devenir l’ordinateur de votre second ? Votre second démarre ici à partir de cette copie, après Touch ID ou votre mot de passe.`;
+        return `Faire tourner votre second sur cet ordinateur à la place ? Il démarre ici à partir de cette copie, après Touch ID ou votre mot de passe.`;
       case "ja":
-        return `一等航海士のコンピューターとして引き継ぎますか？Touch ID またはパスワードのあと、一等航海士はこのコピーからここで始まります。`;
+        return `代わりにこのコンピューターで一等航海士を実行しますか？Touch ID またはパスワードのあと、このコピーからここで始まります。`;
       case "ko":
-        return `일등항해사의 컴퓨터로 이어받을까요? Touch ID나 암호를 확인한 뒤 일등항해사가 이 사본으로 여기서 시작해요.`;
+        return `대신 이 컴퓨터에서 일등항해사를 실행할까요? Touch ID나 암호를 확인한 뒤 이 사본으로 여기서 시작해요.`;
       case "pt-BR":
-        return `Assumir como o computador do seu imediato? Seu imediato começa aqui a partir desta cópia, depois do Touch ID ou da sua senha.`;
+        return `Executar seu imediato neste computador em vez disso? Ele começa aqui a partir desta cópia, depois do Touch ID ou da sua senha.`;
       case "ru":
-        return `Стать компьютером вашего старпома? Старпом запустится здесь из этой копии после Touch ID или ввода пароля.`;
+        return `Запускать вашего старпома на этом компьютере? Он запустится здесь из этой копии после Touch ID или ввода пароля.`;
       case "vi":
-        return `Tiếp quản làm máy tính của thuyền phó? Thuyền phó sẽ khởi chạy tại đây từ bản sao này, sau khi xác nhận Touch ID hoặc mật khẩu của bạn.`;
+        return `Chạy thuyền phó trên máy tính này thay thế? Thuyền phó sẽ khởi chạy tại đây từ bản sao này, sau khi xác nhận Touch ID hoặc mật khẩu của bạn.`;
       case "zh-Hans":
-        return `要作为大副的电脑接手吗？通过触控 ID 或密码后，大副会在这里从这份副本开始。`;
+        return `要改为在这台电脑上运行你的大副吗？通过触控 ID 或密码后，它会在这里从这份副本开始。`;
       case "zh-Hant":
-        return `要作為大副的電腦接手嗎？通過 Touch ID 或密碼後，大副會在這裡從這份副本開始。`;
+        return `要改為在這台電腦上執行你的大副嗎？通過 Touch ID 或密碼後，它會在這裡從這份副本開始。`;
       case "en-XA":
-        return `[Ţáķé öṽéŕ áš ýöûŕ ƒîŕšţ ɱáţé'š çöɱþûţéŕ? Ýöûŕ ƒîŕšţ ɱáţé šţáŕţš ĥéŕé ƒŕöɱ ţĥîš çöþý, áƒţéŕ Ţöûçĥ ÎÐ öŕ ýöûŕ þáššŵöŕð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ŕûñ ýöûŕ ƒîŕšţ ɱáţé öñ ţĥîš çöɱþûţéŕ îñšţéáð? Îţ šţáŕţš ĥéŕé ƒŕöɱ ţĥîš çöþý, áƒţéŕ Ţöûçĥ ÎÐ öŕ ýöûŕ þáššŵöŕð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Take over as your first mate's computer? Your first mate starts here from this copy, after Touch ID or your password.‬`;
+        return `‮Run your first mate on this computer instead? It starts here from this copy, after Touch ID or your password.‬`;
     }
-    return `Take over as your first mate's computer? Your first mate starts here from this copy, after Touch ID or your password.`;
+    return `Run your first mate on this computer instead? It starts here from this copy, after Touch ID or your password.`;
   }
   function settingsTakeOverAskWindows() {
     switch (currentLanguage()) {
       case "ar":
-        return `هل تريد التولي ليصبح هذا حاسوب نائب القبطان؟ يبدأ نائب القبطان هنا من هذه النسخة بعد Windows Hello أو كلمة مرور Windows.`;
+        return `هل تريد تشغيل نائب القبطان على هذا الحاسوب بدلًا من ذلك؟ يبدأ هنا من هذه النسخة بعد Windows Hello أو كلمة مرور Windows.`;
       case "de":
-        return `Als Computer deines ersten Offiziers übernehmen? Dein erster Offizier startet hier aus dieser Kopie, nach Windows Hello oder deinem Windows-Passwort.`;
+        return `Deinen ersten Offizier stattdessen auf diesem Computer ausführen? Er startet hier aus dieser Kopie, nach Windows Hello oder deinem Windows-Passwort.`;
       case "es":
-        return `¿Tomar el relevo como la computadora de tu primer oficial? Tu primer oficial empieza aquí desde esta copia, después de Windows Hello o tu contraseña de Windows.`;
+        return `¿Ejecutar a tu primer oficial en esta computadora en su lugar? Empieza aquí desde esta copia, después de Windows Hello o tu contraseña de Windows.`;
       case "fr":
-        return `Devenir l’ordinateur de votre second ? Votre second démarre ici à partir de cette copie, après Windows Hello ou votre mot de passe Windows.`;
+        return `Faire tourner votre second sur cet ordinateur à la place ? Il démarre ici à partir de cette copie, après Windows Hello ou votre mot de passe Windows.`;
       case "ja":
-        return `一等航海士のコンピューターとして引き継ぎますか？Windows Hello または Windows のパスワードのあと、一等航海士はこのコピーからここで始まります。`;
+        return `代わりにこのコンピューターで一等航海士を実行しますか？Windows Hello または Windows のパスワードのあと、このコピーからここで始まります。`;
       case "ko":
-        return `일등항해사의 컴퓨터로 이어받을까요? Windows Hello나 Windows 암호를 확인한 뒤 일등항해사가 이 사본으로 여기서 시작해요.`;
+        return `대신 이 컴퓨터에서 일등항해사를 실행할까요? Windows Hello나 Windows 암호를 확인한 뒤 이 사본으로 여기서 시작해요.`;
       case "pt-BR":
-        return `Assumir como o computador do seu imediato? Seu imediato começa aqui a partir desta cópia, depois do Windows Hello ou da sua senha do Windows.`;
+        return `Executar seu imediato neste computador em vez disso? Ele começa aqui a partir desta cópia, depois do Windows Hello ou da sua senha do Windows.`;
       case "ru":
-        return `Стать компьютером вашего старпома? Старпом запустится здесь из этой копии после Windows Hello или ввода пароля Windows.`;
+        return `Запускать вашего старпома на этом компьютере? Он запустится здесь из этой копии после Windows Hello или ввода пароля Windows.`;
       case "vi":
-        return `Tiếp quản làm máy tính của thuyền phó? Thuyền phó sẽ khởi chạy tại đây từ bản sao này, sau khi xác nhận Windows Hello hoặc mật khẩu Windows của bạn.`;
+        return `Chạy thuyền phó trên máy tính này thay thế? Thuyền phó sẽ khởi chạy tại đây từ bản sao này, sau khi xác nhận Windows Hello hoặc mật khẩu Windows của bạn.`;
       case "zh-Hans":
-        return `要作为大副的电脑接手吗？通过 Windows Hello 或 Windows 密码后，大副会在这里从这份副本开始。`;
+        return `要改为在这台电脑上运行你的大副吗？通过 Windows Hello 或 Windows 密码后，它会在这里从这份副本开始。`;
       case "zh-Hant":
-        return `要作為大副的電腦接手嗎？通過 Windows Hello 或 Windows 密碼後，大副會在這裡從這份副本開始。`;
+        return `要改為在這台電腦上執行你的大副嗎？通過 Windows Hello 或 Windows 密碼後，它會在這裡從這份副本開始。`;
       case "en-XA":
-        return `[Ţáķé öṽéŕ áš ýöûŕ ƒîŕšţ ɱáţé'š çöɱþûţéŕ? Ýöûŕ ƒîŕšţ ɱáţé šţáŕţš ĥéŕé ƒŕöɱ ţĥîš çöþý, áƒţéŕ Ŵîñðöŵš Ĥéļļö öŕ ýöûŕ Ŵîñðöŵš þáššŵöŕð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ŕûñ ýöûŕ ƒîŕšţ ɱáţé öñ ţĥîš çöɱþûţéŕ îñšţéáð? Îţ šţáŕţš ĥéŕé ƒŕöɱ ţĥîš çöþý, áƒţéŕ Ŵîñðöŵš Ĥéļļö öŕ ýöûŕ Ŵîñðöŵš þáššŵöŕð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Take over as your first mate's computer? Your first mate starts here from this copy, after Windows Hello or your Windows password.‬`;
+        return `‮Run your first mate on this computer instead? It starts here from this copy, after Windows Hello or your Windows password.‬`;
     }
-    return `Take over as your first mate's computer? Your first mate starts here from this copy, after Windows Hello or your Windows password.`;
+    return `Run your first mate on this computer instead? It starts here from this copy, after Windows Hello or your Windows password.`;
   }
   function settingsTakeOverButton() {
     switch (currentLanguage()) {
@@ -157414,6 +158011,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮This computer could not take over. Try again.‬`;
     }
     return `This computer could not take over. Try again.`;
+  }
+  function settingsTakeOverFirstMateHere() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يعمل على هذا الحاسوب نائب قبطان خاص به بالفعل، لذا لم يُتولَّ شيء. أغلق Infinitary هنا أولًا، ثم تولَّ مرة أخرى.`;
+      case "de":
+        return `Auf diesem Computer läuft schon ein eigener erster Offizier, deshalb wird nichts übernommen. Beende Infinitary hier zuerst und übernimm dann noch einmal.`;
+      case "es":
+        return `En esta computadora ya se ejecuta un primer oficial propio, así que no se toma el relevo. Cierra Infinitary aquí primero y luego vuelve a tomar el relevo.`;
+      case "fr":
+        return `Un second qui lui est propre tourne déjà sur cet ordinateur, donc rien n’est repris. Quittez d’abord Infinitary ici, puis reprenez le relais.`;
+      case "ja":
+        return `このコンピューターではすでに独自の一等航海士が実行されているため、何も引き継がれません。先にここで Infinitary を終了してから、もう一度引き継いでください。`;
+      case "ko":
+        return `이 컴퓨터에서 이미 자체 일등항해사가 실행 중이라 아무것도 이어받지 않았어요. 먼저 여기서 Infinitary를 종료한 뒤 다시 이어받으세요.`;
+      case "pt-BR":
+        return `Um imediato próprio já está em execução neste computador, então nada foi assumido. Feche o Infinitary aqui primeiro e depois assuma de novo.`;
+      case "ru":
+        return `На этом компьютере уже работает собственный старпом, поэтому роль не принята. Сначала закройте Infinitary здесь, затем попробуйте снова.`;
+      case "vi":
+        return `Máy tính này đã chạy một thuyền phó riêng, nên không tiếp quản gì cả. Hãy thoát Infinitary tại đây trước, rồi tiếp quản lại.`;
+      case "zh-Hans":
+        return `这台电脑上已经运行着它自己的大副，所以没有接手任何内容。请先在这里退出 Infinitary，然后再接手。`;
+      case "zh-Hant":
+        return `這台電腦上已經執行著它自己的大副，所以沒有接手任何內容。請先在這裡結束 Infinitary，然後再接手。`;
+      case "en-XA":
+        return `[Å ƒîŕšţ ɱáţé öƒ îţš öŵñ áļŕéáðý ŕûñš öñ ţĥîš çöɱþûţéŕ, šö ñöţĥîñĝ îš ţáķéñ öṽéŕ. Ǫûîţ Îñƒîñîţáŕý ĥéŕé ƒîŕšţ, ţĥéñ ţáķé öṽéŕ áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮A first mate of its own already runs on this computer, so nothing is taken over. Quit Infinitary here first, then take over again.‬`;
+    }
+    return `A first mate of its own already runs on this computer, so nothing is taken over. Quit Infinitary here first, then take over again.`;
   }
   function settingsTakeOverLabel() {
     switch (currentLanguage()) {
@@ -157578,33 +158206,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const when = input2.when;
     switch (currentLanguage()) {
       case "ar":
-        return `يحتفظ هذا الحاسوب بنسخة من سجل نائب القبطان تعود إلى ${when}. ويمكنه التولي ما دام ${name} خارج المتناول.`;
+        return `يمكن لهذا الحاسوب تشغيل نائب القبطان، ويحتفظ بنسخة من سجله تعود إلى ${when}. ويمكنه التولي ما دام ${name} خارج المتناول.`;
       case "de":
-        return `Dieser Computer behält eine Kopie des Protokolls deines ersten Offiziers, Stand ${when}. Er kann übernehmen, solange ${name} außer Reichweite ist.`;
+        return `Dieser Computer kann deinen ersten Offizier ausführen und behält eine Kopie seines Protokolls, Stand ${when}. Er kann übernehmen, solange ${name} außer Reichweite ist.`;
       case "es":
-        return `Esta computadora guarda una copia del registro de tu primer oficial, de ${when}. Puede tomar el relevo mientras ${name} esté fuera de alcance.`;
+        return `Esta computadora puede ejecutar a tu primer oficial y guarda una copia de su registro, de ${when}. Puede tomar el relevo mientras ${name} esté fuera de alcance.`;
       case "fr":
-        return `Cet ordinateur garde une copie de la fiche de votre second, datée de ${when}. Il peut prendre le relais tant que ${name} est hors de portée.`;
+        return `Cet ordinateur peut faire tourner votre second et garde une copie de sa fiche, datée de ${when}. Il peut prendre le relais tant que ${name} est hors de portée.`;
       case "ja":
-        return `このコンピューターは一等航海士の記録のコピー (${when} 時点) を置いています。${name} と連絡がつかない間、引き継げます。`;
+        return `このコンピューターは一等航海士を実行でき、その記録のコピー (${when} 時点) を置いています。${name} と連絡がつかない間、引き継げます。`;
       case "ko":
-        return `이 컴퓨터에 일등항해사 기록의 사본(${when} 기준)이 있어요. ${name}에 연락이 닿지 않는 동안 이어받을 수 있어요.`;
+        return `이 컴퓨터는 일등항해사를 실행할 수 있고 일등항해사 기록의 사본(${when} 기준)이 있어요. ${name}에 연락이 닿지 않는 동안 이어받을 수 있어요.`;
       case "pt-BR":
-        return `Este computador mantém uma cópia do registro do seu imediato, de ${when}. Ele pode assumir enquanto ${name} estiver fora de alcance.`;
+        return `Este computador pode executar seu imediato e mantém uma cópia do registro dele, de ${when}. Ele pode assumir enquanto ${name} estiver fora de alcance.`;
       case "ru":
-        return `Этот компьютер хранит копию журнала вашего старпома, сделанную ${when}. Он может принять роль, пока компьютер ${name} вне досягаемости.`;
+        return `Этот компьютер может запускать вашего старпома и хранит копию его журнала, сделанную ${when}. Он может принять роль, пока компьютер ${name} вне досягаемости.`;
       case "vi":
-        return `Máy tính này giữ một bản sao hồ sơ của thuyền phó, từ ${when}. Máy có thể tiếp quản trong khi ${name} đang ngoài tầm với.`;
+        return `Máy tính này có thể chạy thuyền phó của bạn và giữ một bản sao hồ sơ của thuyền phó, từ ${when}. Máy có thể tiếp quản trong khi ${name} đang ngoài tầm với.`;
       case "zh-Hans":
-        return `这台电脑保留着大副记录的副本，时间为 ${when}。${name} 无法联系时，它可以接手。`;
+        return `这台电脑可以运行你的大副，并保留着大副记录的副本，时间为 ${when}。${name} 无法联系时，它可以接手。`;
       case "zh-Hant":
-        return `這台電腦保留著大副紀錄的副本，時間為 ${when}。${name} 連絡不上時，它可以接手。`;
+        return `這台電腦可以執行你的大副，並保留著大副紀錄的副本，時間為 ${when}。${name} 連絡不上時，它可以接手。`;
       case "en-XA":
-        return `[Ţĥîš çöɱþûţéŕ ķééþš á çöþý öƒ ýöûŕ ƒîŕšţ ɱáţé'š ŕéçöŕð, ƒŕöɱ ${when}. Îţ çáñ ţáķé öṽéŕ ŵĥîļé ${name} îš öûţ öƒ ŕéáçĥ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ţĥîš çöɱþûţéŕ çáñ ŕûñ ýöûŕ ƒîŕšţ ɱáţé áñð ķééþš á çöþý öƒ îţš ŕéçöŕð, ƒŕöɱ ${when}. Îţ çáñ ţáķé öṽéŕ ŵĥîļé ${name} îš öûţ öƒ ŕéáçĥ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮This computer keeps a copy of your first mate's record, from ‬${when}‮. It can take over while ‬${name}‮ is out of reach.‬`;
+        return `‮This computer can run your first mate and keeps a copy of its record, from ‬${when}‮. It can take over while ‬${name}‮ is out of reach.‬`;
     }
-    return `This computer keeps a copy of your first mate's record, from ${when}. It can take over while ${name} is out of reach.`;
+    return `This computer can run your first mate and keeps a copy of its record, from ${when}. It can take over while ${name} is out of reach.`;
   }
   function settingsTakeOverSlept(input2) {
     const name = input2.name;
@@ -157672,97 +158300,97 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function settingsTwoHomes() {
     switch (currentLanguage()) {
       case "ar":
-        return `يقول حاسوب آخر أيضًا إنه حاسوب نائب القبطان، بعد أن تولى بنفسه.`;
+        return `يقول حاسوب آخر أيضًا إنه يشغّل نائب القبطان، بعد أن تولى بنفسه.`;
       case "de":
-        return `Ein anderer Computer sagt nach einer eigenen Übernahme ebenfalls, er sei der Computer deines ersten Offiziers.`;
+        return `Ein anderer Computer sagt nach einer eigenen Übernahme ebenfalls, er führe deinen ersten Offizier aus.`;
       case "es":
-        return `Otra computadora también dice ser la computadora de tu primer oficial, después de tomar el relevo por su cuenta.`;
+        return `Otra computadora también dice que ejecuta a tu primer oficial, después de tomar el relevo por su cuenta.`;
       case "fr":
-        return `Un autre ordinateur dit aussi être l’ordinateur de votre second, après avoir pris le relais lui-même.`;
+        return `Un autre ordinateur dit aussi faire tourner votre second, après avoir pris le relais lui-même.`;
       case "ja":
-        return `別のコンピューターも、自分で引き継いだあと一等航海士のコンピューターだと言っています。`;
+        return `別のコンピューターも、自分で引き継いだあと一等航海士を実行していると言っています。`;
       case "ko":
-        return `다른 컴퓨터도 스스로 이어받은 뒤 일등항해사의 컴퓨터라고 말해요.`;
+        return `다른 컴퓨터도 스스로 이어받은 뒤 일등항해사를 실행한다고 말해요.`;
       case "pt-BR":
-        return `Outro computador também diz ser o computador do seu imediato, depois de assumir por conta própria.`;
+        return `Outro computador também diz que executa seu imediato, depois de assumir por conta própria.`;
       case "ru":
-        return `Другой компьютер тоже считает себя компьютером вашего старпома: он сам принял роль.`;
+        return `Другой компьютер тоже сообщает, что запускает вашего старпома: он сам принял роль.`;
       case "vi":
-        return `Một máy tính khác cũng tự nhận là máy tính của thuyền phó sau một lần tiếp quản riêng.`;
+        return `Một máy tính khác cũng nói rằng nó đang chạy thuyền phó của bạn sau một lần tiếp quản riêng.`;
       case "zh-Hans":
-        return `另一台电脑在自己接手后，也说它是大副的电脑。`;
+        return `另一台电脑在自己接手后，也说它在运行你的大副。`;
       case "zh-Hant":
-        return `另一台電腦在自己接手後，也說它是大副的電腦。`;
+        return `另一台電腦在自己接手後，也說它在執行你的大副。`;
       case "en-XA":
-        return `[Åñöţĥéŕ çöɱþûţéŕ áļšö šáýš îţ îš ýöûŕ ƒîŕšţ ɱáţé'š çöɱþûţéŕ, áƒţéŕ á ţáķé öṽéŕ öƒ îţš öŵñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Åñöţĥéŕ çöɱþûţéŕ áļšö šáýš îţ ŕûñš ýöûŕ ƒîŕšţ ɱáţé, áƒţéŕ á ţáķéöṽéŕ öƒ îţš öŵñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Another computer also says it is your first mate's computer, after a take over of its own.‬`;
+        return `‮Another computer also says it runs your first mate, after a takeover of its own.‬`;
     }
-    return `Another computer also says it is your first mate's computer, after a take over of its own.`;
+    return `Another computer also says it runs your first mate, after a takeover of its own.`;
   }
   function settingsTwoHomesNamed(input2) {
     const other = input2.other;
     switch (currentLanguage()) {
       case "ar":
-        return `يقول ${other} أيضًا إنه حاسوب نائب القبطان، بعد أن تولى بنفسه.`;
+        return `يقول ${other} أيضًا إنه يشغّل نائب القبطان، بعد أن تولى بنفسه.`;
       case "de":
-        return `${other} sagt nach einer eigenen Übernahme ebenfalls, er sei der Computer deines ersten Offiziers.`;
+        return `${other} sagt nach einer eigenen Übernahme ebenfalls, er führe deinen ersten Offizier aus.`;
       case "es":
-        return `${other} también dice ser la computadora de tu primer oficial, después de tomar el relevo por su cuenta.`;
+        return `${other} también dice que ejecuta a tu primer oficial, después de tomar el relevo por su cuenta.`;
       case "fr":
-        return `${other} dit aussi être l’ordinateur de votre second, après avoir pris le relais lui-même.`;
+        return `${other} dit aussi faire tourner votre second, après avoir pris le relais lui-même.`;
       case "ja":
-        return `${other} も、自分で引き継いだあと一等航海士のコンピューターだと言っています。`;
+        return `${other} も、自分で引き継いだあと一等航海士を実行していると言っています。`;
       case "ko":
-        return `${other}도 스스로 이어받은 뒤 일등항해사의 컴퓨터라고 말해요.`;
+        return `${other}도 스스로 이어받은 뒤 일등항해사를 실행한다고 말해요.`;
       case "pt-BR":
-        return `${other} também diz ser o computador do seu imediato, depois de assumir por conta própria.`;
+        return `${other} também diz que executa seu imediato, depois de assumir por conta própria.`;
       case "ru":
-        return `Компьютер ${other} тоже считает себя компьютером вашего старпома: он сам принял роль.`;
+        return `Компьютер ${other} тоже сообщает, что запускает вашего старпома: он сам принял роль.`;
       case "vi":
-        return `${other} cũng tự nhận là máy tính của thuyền phó sau một lần tiếp quản riêng.`;
+        return `${other} cũng nói rằng nó đang chạy thuyền phó của bạn sau một lần tiếp quản riêng.`;
       case "zh-Hans":
-        return `${other} 在自己接手后，也说它是大副的电脑。`;
+        return `${other} 在自己接手后，也说它在运行你的大副。`;
       case "zh-Hant":
-        return `${other} 在自己接手後，也說它是大副的電腦。`;
+        return `${other} 在自己接手後，也說它在執行你的大副。`;
       case "en-XA":
-        return `[${other} áļšö šáýš îţ îš ýöûŕ ƒîŕšţ ɱáţé'š çöɱþûţéŕ, áƒţéŕ á ţáķé öṽéŕ öƒ îţš öŵñ. ~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[${other} áļšö šáýš îţ ŕûñš ýöûŕ ƒîŕšţ ɱáţé, áƒţéŕ á ţáķéöṽéŕ öƒ îţš öŵñ. ~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `${other}‮ also says it is your first mate's computer, after a take over of its own.‬`;
+        return `${other}‮ also says it runs your first mate, after a takeover of its own.‬`;
     }
-    return `${other} also says it is your first mate's computer, after a take over of its own.`;
+    return `${other} also says it runs your first mate, after a takeover of its own.`;
   }
   function settingsTwoHomesStay(input2) {
     const name = input2.name;
     switch (currentLanguage()) {
       case "ar":
-        return `يبقى هذا الـ Mac مع ${name}. أبقِ على واحد من الإعدادات ← الأجهزة على أي منهما، فيتوقف الآخر ويحتفظ بنسخة.`;
+        return `يبقى هذا الـ Mac مع ${name}. أبقِ على واحد من الإعدادات ← الأجهزة على أي منهما، فيتوقف الآخر عن تشغيل نائب القبطان ويحتفظ بنسخة.`;
       case "de":
-        return `Dieser Mac bleibt bei ${name}. Behalte einen unter Einstellungen → Geräte auf einem der beiden; der andere stoppt dann und behält eine Kopie.`;
+        return `Dieser Mac bleibt bei ${name}. Behalte einen unter Einstellungen → Geräte auf einem der beiden; der andere führt deinen ersten Offizier dann nicht mehr aus und behält eine Kopie.`;
       case "es":
-        return `Este Mac se queda con ${name}. Conserva uno en Configuración → Dispositivos en cualquiera de los dos; el otro se detiene y guarda una copia.`;
+        return `Este Mac se queda con ${name}. Conserva uno en Configuración → Dispositivos en cualquiera de los dos; el otro deja entonces de ejecutar a tu primer oficial y guarda una copia.`;
       case "fr":
-        return `Ce Mac reste avec ${name}. Gardez-en un dans Réglages → Appareils sur l’un ou l’autre ; l’autre s’arrête alors et garde une copie.`;
+        return `Ce Mac reste avec ${name}. Gardez-en un dans Réglages → Appareils sur l’un ou l’autre ; l’autre cesse alors de faire tourner votre second et garde une copie.`;
       case "ja":
-        return `この Mac は ${name} のままです。どちらかの 設定 → デバイス で一方を残してください。もう一方は止まり、コピーを置きます。`;
+        return `この Mac は ${name} のままです。どちらかの 設定 → デバイス で一方を残してください。もう一方は一等航海士の実行をやめ、コピーを置きます。`;
       case "ko":
-        return `이 Mac은 ${name}에 그대로 있어요. 둘 중 한 곳의 설정 → 기기에서 하나를 남기세요. 다른 쪽은 멈추고 사본을 둬요.`;
+        return `이 Mac은 ${name}에 그대로 있어요. 둘 중 한 곳의 설정 → 기기에서 하나를 남기세요. 다른 쪽은 일등항해사 실행을 멈추고 사본을 둬요.`;
       case "pt-BR":
-        return `Este Mac fica com ${name}. Mantenha um em Ajustes → Dispositivos em qualquer um dos dois; o outro então para e mantém uma cópia.`;
+        return `Este Mac fica com ${name}. Mantenha um em Ajustes → Dispositivos em qualquer um dos dois; o outro então deixa de executar seu imediato e mantém uma cópia.`;
       case "ru":
-        return `Этот компьютер остаётся с компьютером ${name}. Выберите, какой из двух оставить, в разделе Настройки → Устройства на любом из них — другой остановится и сохранит копию.`;
+        return `Этот компьютер остаётся с компьютером ${name}. Выберите, какой из двух оставить, в разделе Настройки → Устройства на любом из них — другой перестанет запускать вашего старпома и сохранит копию.`;
       case "vi":
-        return `Máy Mac này vẫn đi theo ${name}. Hãy chọn giữ một máy trong Cài đặt → Thiết bị trên một trong hai máy; máy còn lại sẽ dừng và giữ một bản sao.`;
+        return `Máy Mac này vẫn đi theo ${name}. Hãy chọn giữ một máy trong Cài đặt → Thiết bị trên một trong hai máy; máy còn lại sẽ ngừng chạy thuyền phó và giữ một bản sao.`;
       case "zh-Hans":
-        return `这台 Mac 继续跟随 ${name}。请在任意一台的 设置 → 设备 中保留一个；另一个随后会停下并保留一份副本。`;
+        return `这台 Mac 继续跟随 ${name}。请在任意一台的 设置 → 设备 中保留一个；另一个随后会停止运行你的大副并保留一份副本。`;
       case "zh-Hant":
-        return `這台 Mac 繼續跟隨 ${name}。請在任一台的 設定 → 裝置 中保留一個；另一個隨後會停下並保留一份副本。`;
+        return `這台 Mac 繼續跟隨 ${name}。請在任一台的 設定 → 裝置 中保留一個；另一個隨後會停止執行你的大副並保留一份副本。`;
       case "en-XA":
-        return `[Ţĥîš Ṁáç šţáýš ŵîţĥ ${name}. Ķééþ öñé îñ Šéţţîñĝš → Ðéṽîçéš öñ éîţĥéŕ öƒ ţĥéɱ; ţĥé öţĥéŕ ţĥéñ šţöþš áñð ķééþš á çöþý. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ţĥîš Ṁáç šţáýš ŵîţĥ ${name}. Ķééþ öñé îñ Šéţţîñĝš → Ðéṽîçéš öñ éîţĥéŕ öƒ ţĥéɱ; ţĥé öţĥéŕ ţĥéñ šţöþš ŕûññîñĝ ýöûŕ ƒîŕšţ ɱáţé áñð ķééþš á çöþý. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮This Mac stays with ‬${name}‮. Keep one in Settings → Devices on either of them; the other then stops and keeps a copy.‬`;
+        return `‮This Mac stays with ‬${name}‮. Keep one in Settings → Devices on either of them; the other then stops running your first mate and keeps a copy.‬`;
     }
-    return `This Mac stays with ${name}. Keep one in Settings → Devices on either of them; the other then stops and keeps a copy.`;
+    return `This Mac stays with ${name}. Keep one in Settings → Devices on either of them; the other then stops running your first mate and keeps a copy.`;
   }
   function settingsUsageAttributionRecorded() {
     switch (currentLanguage()) {
@@ -190145,12 +190773,23 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsDevicesAbilityControlNamed,
     settingsDevicesAbilityFixedAnotherUser,
     settingsDevicesAbilityFixedJoinedBefore,
+    settingsDevicesAbilityFixedNoOtherComputer,
     settingsDevicesAbilityFixedOwnFirstMate,
     settingsDevicesAbilityFixedPhone,
+    settingsDevicesAbilityFixedRemoving,
     settingsDevicesAbilityFixedRunnerWork,
     settingsDevicesAbilityFixedRunsFirstMate,
     settingsDevicesAbilityFixedSameComputer,
+    settingsDevicesAbilityFixedSettling,
     settingsDevicesAbilityKeepOn,
+    settingsDevicesAbilityRun,
+    settingsDevicesAbilityRunHereLine,
+    settingsDevicesAbilityRunLine,
+    settingsDevicesAbilityRunNamed,
+    settingsDevicesAbilityRuns,
+    settingsDevicesAbilityRunsHereLine,
+    settingsDevicesAbilityRunsLine,
+    settingsDevicesAbilityRunsNamed,
     settingsDevicesAbilityTurnOff,
     settingsDevicesAbilityUnreadable,
     settingsDevicesAbilityWork,
@@ -190217,6 +190856,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsDevicesControlsOnly,
     settingsDevicesCopied,
     settingsDevicesCopyCommandFailed,
+    settingsDevicesCopyLastSwitch,
     settingsDevicesCopyLinkFailed,
     settingsDevicesDone,
     settingsDevicesExpiredCommand,
@@ -190236,6 +190876,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsDevicesJoinedYesterday,
     settingsDevicesKeepFailed,
     settingsDevicesKeepIt,
+    settingsDevicesKeepsCopyOnly,
     settingsDevicesLabel,
     settingsDevicesLastAbilityAsk,
     settingsDevicesLeaveAndAdd,
@@ -190273,9 +190914,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsDevicesMoveCancel,
     settingsDevicesMoveChecking,
     settingsDevicesMoveCouldNot,
-    settingsDevicesMoveHere,
     settingsDevicesMoveHereNamed,
     settingsDevicesMoveKeepWaiting,
+    settingsDevicesMoveLeavesBoth,
+    settingsDevicesMoveLeavesNoControl,
+    settingsDevicesMoveLeavesNoRun,
     settingsDevicesMoveLookForSpace,
     settingsDevicesMoveMovedSecretsStayed,
     settingsDevicesMoveMovedSecretsWent,
@@ -190296,6 +190939,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsDevicesMoveStartHereConfirm,
     settingsDevicesMoveStartHereSure,
     settingsDevicesMoveStartedSecretsStay,
+    settingsDevicesMoveSwitchesOn,
+    settingsDevicesMoveTo,
+    settingsDevicesMoveWhereAsk,
     settingsDevicesNoNewWork,
     settingsDevicesNoSignIns,
     settingsDevicesOtherAddress,
@@ -190356,6 +191002,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsDevicesRenameSave,
     settingsDevicesRenameSay,
     settingsDevicesRowActions,
+    settingsDevicesRunOffAsk,
     settingsDevicesRunningAs,
     settingsDevicesRuns,
     settingsDevicesRunsNoProject,
@@ -190400,7 +191047,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsDevicesStandbyClose,
     settingsDevicesStandbyCopying,
     settingsDevicesStandbyInSync,
-    settingsDevicesStandbyKeep,
     settingsDevicesStandbyKeepNamed,
     settingsDevicesStandbyKeepSecrets,
     settingsDevicesStandbyNeedsUpdate,
@@ -190489,6 +191135,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsFirstMatesSay,
     settingsFirstMatesSwitch,
     settingsFirstMatesSwitchNamed,
+    settingsFirstMatesTakeOverNamed,
     settingsFontApp,
     settingsFontAppDescription,
     settingsFontCode,
@@ -191537,6 +192184,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsTakeOverCopy,
     settingsTakeOverCopyNone,
     settingsTakeOverFailed,
+    settingsTakeOverFirstMateHere,
     settingsTakeOverLabel,
     settingsTakeOverLost,
     settingsTakeOverNeverTold,
@@ -195495,12 +196143,23 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsDevicesAbilityControlNamed": ["device"],
     "settingsDevicesAbilityFixedAnotherUser": ["device"],
     "settingsDevicesAbilityFixedJoinedBefore": [],
+    "settingsDevicesAbilityFixedNoOtherComputer": [],
     "settingsDevicesAbilityFixedOwnFirstMate": [],
     "settingsDevicesAbilityFixedPhone": [],
+    "settingsDevicesAbilityFixedRemoving": [],
     "settingsDevicesAbilityFixedRunnerWork": [],
     "settingsDevicesAbilityFixedRunsFirstMate": [],
     "settingsDevicesAbilityFixedSameComputer": [],
+    "settingsDevicesAbilityFixedSettling": [],
     "settingsDevicesAbilityKeepOn": [],
+    "settingsDevicesAbilityRun": [],
+    "settingsDevicesAbilityRunHereLine": [],
+    "settingsDevicesAbilityRunLine": [],
+    "settingsDevicesAbilityRunNamed": ["device"],
+    "settingsDevicesAbilityRuns": [],
+    "settingsDevicesAbilityRunsHereLine": [],
+    "settingsDevicesAbilityRunsLine": [],
+    "settingsDevicesAbilityRunsNamed": ["device"],
     "settingsDevicesAbilityTurnOff": [],
     "settingsDevicesAbilityUnreadable": [],
     "settingsDevicesAbilityWork": [],
@@ -195567,6 +196226,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsDevicesControlsOnly": [],
     "settingsDevicesCopied": [],
     "settingsDevicesCopyCommandFailed": [],
+    "settingsDevicesCopyLastSwitch": ["device"],
     "settingsDevicesCopyLinkFailed": [],
     "settingsDevicesDone": [],
     "settingsDevicesExpiredCommand": [],
@@ -195586,6 +196246,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsDevicesJoinedYesterday": ["time"],
     "settingsDevicesKeepFailed": [],
     "settingsDevicesKeepIt": [],
+    "settingsDevicesKeepsCopyOnly": [],
     "settingsDevicesLabel": [],
     "settingsDevicesLastAbilityAsk": ["device"],
     "settingsDevicesLeaveAndAdd": [],
@@ -195623,9 +196284,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsDevicesMoveCancel": [],
     "settingsDevicesMoveChecking": ["device"],
     "settingsDevicesMoveCouldNot": ["device"],
-    "settingsDevicesMoveHere": [],
     "settingsDevicesMoveHereNamed": ["device"],
     "settingsDevicesMoveKeepWaiting": [],
+    "settingsDevicesMoveLeavesBoth": [],
+    "settingsDevicesMoveLeavesNoControl": [],
+    "settingsDevicesMoveLeavesNoRun": [],
     "settingsDevicesMoveLookForSpace": [],
     "settingsDevicesMoveMovedSecretsStayed": ["device"],
     "settingsDevicesMoveMovedSecretsWent": ["device"],
@@ -195646,6 +196309,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsDevicesMoveStartHereConfirm": [],
     "settingsDevicesMoveStartHereSure": ["device"],
     "settingsDevicesMoveStartedSecretsStay": ["device"],
+    "settingsDevicesMoveSwitchesOn": ["device"],
+    "settingsDevicesMoveTo": ["device"],
+    "settingsDevicesMoveWhereAsk": [],
     "settingsDevicesNoNewWork": [],
     "settingsDevicesNoSignIns": [],
     "settingsDevicesOtherAddress": [],
@@ -195706,6 +196372,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsDevicesRenameSave": [],
     "settingsDevicesRenameSay": [],
     "settingsDevicesRowActions": ["device"],
+    "settingsDevicesRunOffAsk": ["device", "home"],
     "settingsDevicesRunningAs": ["user"],
     "settingsDevicesRuns": ["projects"],
     "settingsDevicesRunsNoProject": [],
@@ -195750,7 +196417,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsDevicesStandbyClose": [],
     "settingsDevicesStandbyCopying": [],
     "settingsDevicesStandbyInSync": [],
-    "settingsDevicesStandbyKeep": [],
     "settingsDevicesStandbyKeepNamed": ["device"],
     "settingsDevicesStandbyKeepSecrets": [],
     "settingsDevicesStandbyNeedsUpdate": [],
@@ -195839,6 +196505,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsFirstMatesSay": [],
     "settingsFirstMatesSwitch": [],
     "settingsFirstMatesSwitchNamed": ["name"],
+    "settingsFirstMatesTakeOverNamed": ["name"],
     "settingsFontApp": [],
     "settingsFontAppDescription": [],
     "settingsFontCode": [],
@@ -196887,6 +197554,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsTakeOverCopy": ["home", "name", "when"],
     "settingsTakeOverCopyNone": ["name"],
     "settingsTakeOverFailed": [],
+    "settingsTakeOverFirstMateHere": [],
     "settingsTakeOverLabel": [],
     "settingsTakeOverLost": ["name"],
     "settingsTakeOverNeverTold": ["name"],

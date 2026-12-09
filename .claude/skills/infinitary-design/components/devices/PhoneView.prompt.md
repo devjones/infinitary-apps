@@ -113,13 +113,13 @@ Command-1 to Command-4 switch tabs in the strip's order, Command-Comma opens Set
 The sheet shows a joining time only if the saved connection supplies one; it never invents one for an older record.
 Leave on the computer's row asks in an alert that keeps Keep it beside a red Leave and explains that a new link is needed to return; VoiceOver hears the button as Leave <computer>.
 **Taking over** (INF-4207 piece 9).
-Out of reach, while the computer lists other computers that keep a copy, the sheet adds a section under its list, headed "Take over" in the headline face, with one callout sentence in the secondary color: "Another computer that keeps a copy of your first mate's record can take over while MacBook Pro is out of reach."
+Out of reach, while the computer lists other computers that can run your first mate (their Can run your first mate is on, `DevicesTab.prompt.md`, "What it can do"), the sheet adds a section under its list, headed "Take over" in the headline face, with one callout sentence in the secondary color: "Another computer that can run your first mate can take over while MacBook Pro is out of reach."
 Each computer that keeps a copy is one box on the surface fill inside a hairline, at the control radius: a 6-point dot, in the accent while it can take over and the warning color while not, then its name in the headline face.
 Under it, its own words in callout lines, read live from that computer, in the order its window says them: "Its copy is from 9:05 AM.", "It cannot reach MacBook Pro either."
 (or that MacBook Pro said it was going to sleep, or that Infinitary quit there), each other copy ("Mac Studio's copy is from 9:01 AM."), with a micro "may be newer" in the warning color under one that held more changes.
 While it is being read the box says "Asking..."; one the phone cannot reach says so, and one from before says to update Infinitary there first.
 A secondary Take over ends the box, disabled while that computer cannot take over; the press asks in an alert, "Take over on Mac mini?", with the detail "Your first mate starts on Mac mini from its copy, once you confirm it is you.
-If MacBook Pro comes back, it stops and keeps a copy instead.", a destructive Take over and Not now.
+If MacBook Pro comes back, it stops running your first mate and keeps a copy instead.", a destructive Take over and Not now.
 Take over then asks Face ID or the passcode; while that computer starts the first mate the button reads "Taking over...", and its answer reads in place in the primary color.
 Once it started, the phone finds the first mate there and reads Live again, with nothing to join.
 Out of reach, Forget replaces Leave in the same place and shape, asking in the same kind of alert before clearing only the local saved computer and explaining that the computer may still list this device.

@@ -12,6 +12,7 @@ import {
   readChoice,
 } from "@shared/deviceAbilities";
 import type { DeviceKind } from "@shared/devices";
+import { namedToKeepCopy } from "../standby/named";
 import { ABILITIES_FILE, type AbilityRecord, abilitiesFileSchema } from "./pairingRecords";
 
 /**
@@ -139,7 +140,7 @@ export class PairingAbilities {
     on: boolean,
   ): "changed" | "unchanged" | AbilityRefusal {
     const choice = this.choice(id, kind);
-    const refused = abilityChange(kind, choice, ability, on);
+    const refused = abilityChange(kind, choice, ability, on, namedToKeepCopy(this.dir, id));
     if (refused) return refused;
     if (choice[ability] === on) return "unchanged";
     this.keep(id, kind, { ...choice, [ability]: on });

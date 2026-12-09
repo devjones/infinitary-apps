@@ -28,6 +28,7 @@ import {
   reachAtAnswerSchema,
   thisMacSchema,
 } from "../devices";
+import { moveLeaveSchema } from "../firstMateRoles";
 import { firstMatesViewSchema } from "../firstMates";
 import {
   forgeBrowserSignInSchema,
@@ -187,14 +188,16 @@ export const deviceChannels = {
     effect: "read",
     surface: "core",
     reach: "views",
-    request: z.tuple([z.string().min(1).max(64)]),
+    // The words name what the computer the move leaves keeps (`home-move-leave`).
+    request: z.tuple([z.string().min(1).max(64), moveLeaveSchema.optional()]),
     response: homeMoveReadySchema,
   },
   "inf:home-move:start": {
     effect: "change",
     surface: "core",
     reach: "views",
-    request: z.tuple([z.string().min(1).max(64)]),
+    // What the computer the move leaves keeps on (`MoveLeave`); both when absent (`home-move-leave`).
+    request: z.tuple([z.string().min(1).max(64), moveLeaveSchema.optional()]),
     response: z.strictObject({ ok: z.boolean(), text: z.string().min(1).max(600) }),
   },
   "inf:home-move:cancel": {
@@ -226,8 +229,8 @@ export const deviceChannels = {
   },
   // Keeping a copy of the record on computers that run work (docs/devices.md,
   // "Keeping a copy on another computer"): where each copy stands, the
-  // captain's Keep a copy here and Stop keeping a copy, and each one's Ready
-  // to take over list.
+  // captain turning a computer's Can run your first mate on or off, and each
+  // one's Ready to take over list.
   "inf:standby:list": {
     effect: "read",
     surface: "core",
@@ -911,11 +914,12 @@ export const deviceChannels = {
   },
   // Take over: a Mac that keeps a copy becomes the first mate's computer
   // while it is out of reach, once the person confirms it with Touch ID or
-  // the password (docs/devices.md, "Taking over").
+  // the password (docs/devices.md, "Taking over"). A kept first mate's id
+  // takes over from its row while the window shows another one.
   "inf:devices:take-over": {
     effect: "change",
     surface: "host",
-    request: z.tuple([]),
+    request: z.tuple([z.string().min(1).max(64).optional()]),
     response: z.strictObject({ ok: z.boolean(), text: z.string().min(1).max(600) }),
   },
 } as const satisfies Record<string, ChannelDeclaration>;

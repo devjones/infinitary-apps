@@ -17,7 +17,7 @@ source:
   "#6-connect-a-subscription":
     "303332e2e33e7a8c"
   "#if-your-other-computer-already-has-a-first-mate":
-    "aea009c1af082418"
+    "41015fc5fef7876c"
   "#update-it":
     "46c844f4a66cc1c1"
   "#stop-it":
@@ -150,7 +150,7 @@ Une fois qu’un abonnement répond sur un ordinateur, celui-ci n’affiche plus
 Gardez plutôt ce second et déplacez-le vers l’ordinateur sans écran :
 
 1. Ajoutez-lui l’ordinateur sans écran, comme dans [Ajouter un ordinateur](/fr/your-other-computers/#add-a-computer).
-2. Dans le menu de cet ordinateur, les trois points sur sa ligne, choisissez [Déplacer votre second ici](/fr/your-other-computers/#move-your-first-mate).
+2. Sur la ligne de cet ordinateur, activez [Fait tourner votre second](/fr/your-other-computers/#move-your-first-mate).
 
 Ses tâches, ses cartes et sa conversation le suivent.
 Vous vous reconnectez là-bas à vos abonnements, et les [Secrets](/fr/secrets/) restent sur l’ordinateur qu’il quitte.

@@ -328,13 +328,7 @@ function ownNamePart(device: DeviceView): string {
 }
 
 /** What a row's ⋯ menu offers, in its order: Rename, the rarely used actions, then Remove. */
-export type RowAct =
-  | "rename"
-  | "address"
-  | "home-move"
-  | "standby-ready"
-  | "standby-keep"
-  | "remove";
+export type RowAct = "rename" | "address" | "remove";
 
 /**
  * The one status on a device's head, in its most exact words (design skill

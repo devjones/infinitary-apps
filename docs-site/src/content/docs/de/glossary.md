@@ -35,7 +35,7 @@ source:
   "#controlling":
     "99168d68de8647f8"
   "#copy-of-your-first-mate":
-    "695c98fdc43cff7a"
+    "be61dea015d1c5e3"
   "#crews-browser":
     "0349846d2bc43163"
   "#crewmate":
@@ -125,7 +125,7 @@ source:
   "#tag":
     "4a071ee377be71e9"
   "#take-over":
-    "876b1dddc75c5b20"
+    "15b808858a363fc6"
   "#task":
     "bc882632075774be"
   "#task-board":
@@ -229,7 +229,7 @@ Siehe [Deine anderen Computer](/de/your-other-computers/#control-your-first-mate
 
 ### Kopie deines ersten Offiziers {#copy-of-your-first-mate}
 
-Eine Live-Kopie des Protokolls deines ersten Offiziers, die ein Computer behält, der Arbeit ausführt, damit dieser Computer [übernehmen](#take-over) kann.
+Eine Live-Kopie des Protokolls deines ersten Offiziers, die ein Computer behält, bei dem **Kann deinen ersten Offizier ausführen** eingeschaltet ist, damit dieser Computer [übernehmen](#take-over) kann.
 Siehe [Deine anderen Computer](/de/your-other-computers/#keep-a-copy-on-another-computer).
 
 ### Browser der Crew {#crews-browser}
@@ -442,7 +442,7 @@ Siehe [Aufgaben und Crewmitglieder](/de/tasks-and-crewmates/#tags).
 
 ### Übernehmen {#take-over}
 
-Deinen ersten Offizier auf einem Computer starten, der eine Kopie von ihm behält, während der Computer, auf dem er lebt, außer Reichweite ist.
+Deinen ersten Offizier auf einem Computer starten, der ihn ausführen kann, aus der Kopie, die er behält, während der Computer, der ihn ausführt, außer Reichweite ist.
 Nur dein Klick startet ihn.
 Siehe [Deine anderen Computer](/de/your-other-computers/#take-over).
 

@@ -84,8 +84,8 @@ import {
   RETURNING_KEY_FILE,
   type ReturningIdentity,
   reachedFileSchema,
+  readReturningKey,
   returningIdSchema,
-  returningKeySchema,
   SEEN_FILE,
   SOURCE_ALLOWED_FILE,
   SSH_FILE,
@@ -1365,14 +1365,7 @@ export class DevicePairing implements PairedDevices {
 
   /** The way back this home made, whose key it keeps; null on a home that made none. */
   ownReturning(): ReturningIdentity | null {
-    try {
-      const read = returningKeySchema.parse(
-        JSON.parse(readFileSync(join(this.dir, RETURNING_KEY_FILE), "utf8")),
-      );
-      return { deviceId: read.deviceId, key: read.key, cert: read.cert };
-    } catch {
-      return null;
-    }
+    return readReturningKey(this.dir);
   }
 
   /** No copy is kept any more: the way back goes from the list and the record. */
@@ -1437,6 +1430,8 @@ export class DevicePairing implements PairedDevices {
 
   private removeOwnEntry(deviceId: string): void {
     if (!this.entries.some((entry) => entry.id === deviceId)) return;
+    // A move that did not finish may have turned a switch of it off (`MoveLeave`).
+    this.abilities.forget(deviceId);
     this.save(this.entries.filter((entry) => entry.id !== deviceId));
     this.changed();
   }

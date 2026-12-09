@@ -15,6 +15,7 @@ import { Rail } from "../plugins/Rail";
 import { useRailLayout } from "../plugins/railStore";
 import { SettingsScreen } from "../settings/SettingsScreen";
 import { CommandSearch } from "./CommandSearch";
+import { ControlOffTakeOver } from "./ControlOffTakeOver";
 import { cardReadyForCommands, cardStage } from "./cardStage";
 import { followDictationKey } from "./dictationKey";
 import { focusLanding } from "./focusLanding";
@@ -270,6 +271,7 @@ export function App() {
       <PeekSummary />
       {/* Why changes are off on the Mac this one controls (docs/view.md). */}
       {home && <ViewPill />}
+      {home && controlOff && <ControlOffTakeOver />}
       <TopBar
         view={view}
         onSettings={() => setView("settings")}

@@ -17,7 +17,7 @@ source:
   "#6-connect-a-subscription":
     "303332e2e33e7a8c"
   "#if-your-other-computer-already-has-a-first-mate":
-    "aea009c1af082418"
+    "41015fc5fef7876c"
   "#update-it":
     "46c844f4a66cc1c1"
   "#stop-it":
@@ -150,7 +150,7 @@ Infinitary 随后会自己向在那里运行的 Infinitary 要一条链接。
 请改为保留那位大副，并把它搬到没有屏幕的电脑上：
 
 1. 按[添加一台电脑](/zh-hans/your-other-computers/#add-a-computer)中的方法，把没有屏幕的电脑添加给它。
-2. 在那台电脑的菜单（它那一行上的三个点）中，选择[把你的大副搬到这里](/zh-hans/your-other-computers/#move-your-first-mate)。
+2. 在那台电脑那一行上，打开[运行你的大副](/zh-hans/your-other-computers/#move-your-first-mate)。
 
 它的任务、卡片和对话会随它一起过去。
 你需要在那里重新登录你的订阅，而[机密](/zh-hans/secrets/)会留在它离开的那台电脑上。

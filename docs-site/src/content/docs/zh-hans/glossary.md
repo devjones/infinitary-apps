@@ -35,7 +35,7 @@ source:
   "#controlling":
     "99168d68de8647f8"
   "#copy-of-your-first-mate":
-    "695c98fdc43cff7a"
+    "be61dea015d1c5e3"
   "#crews-browser":
     "0349846d2bc43163"
   "#crewmate":
@@ -125,7 +125,7 @@ source:
   "#tag":
     "4a071ee377be71e9"
   "#take-over":
-    "876b1dddc75c5b20"
+    "15b808858a363fc6"
   "#task":
     "bc882632075774be"
   "#task-board":
@@ -229,7 +229,7 @@ description: Infinitary 中带有特定含义的词，每个词用一两句话�
 
 ### 大副的副本（Copy of your first mate） {#copy-of-your-first-mate}
 
-由一台运行工作的电脑保存的、你的大副记录的实时副本，使那台电脑可以[接手](#take-over)。
+由一台打开了 **可以运行你的大副** 的电脑保存的、你的大副记录的实时副本，使那台电脑可以[接手](#take-over)。
 请参阅[你的其他电脑](/zh-hans/your-other-computers/#keep-a-copy-on-another-computer)。
 
 ### 船员的浏览器（Crew's browser） {#crews-browser}
@@ -442,7 +442,7 @@ Infinitary 不会再次显示它的值，你的大副和你的船员也都拿不
 
 ### 接手（Take over） {#take-over}
 
-在大副所在的电脑无法联系时，在保存着它副本的电脑上启动你的大副。
+在运行你的大副的电脑无法联系时，在一台可以运行它的电脑上，从它保存的副本启动你的大副。
 只有你的点击才会启动它。
 请参阅[你的其他电脑](/zh-hans/your-other-computers/#take-over)。
 

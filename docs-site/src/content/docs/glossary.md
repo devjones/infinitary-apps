@@ -90,7 +90,7 @@ See [Your other computers](/your-other-computers/#control-your-first-mate-from-a
 
 ### Copy of your first mate
 
-A live copy of your first mate's record, kept by a computer that runs work, so that computer can [take over](#take-over).
+A live copy of your first mate's record, kept by a computer whose **Can run your first mate** is on, so that computer can [take over](#take-over).
 See [Your other computers](/your-other-computers/#keep-a-copy-on-another-computer).
 
 ### Crew's browser
@@ -303,7 +303,7 @@ See [Tasks and crewmates](/tasks-and-crewmates/#tags).
 
 ### Take over
 
-Starting your first mate on a computer that keeps a copy of it, while the computer where it lives is out of reach.
+Starting your first mate on a computer that can run it, from the copy it keeps, while the computer that runs it is out of reach.
 Only your click starts it.
 See [Your other computers](/your-other-computers/#take-over).
 

@@ -97,14 +97,24 @@ A name another of your devices already shows is refused.
 
 ## Choose what a computer can do
 
-Each computer on your list has two switches under **What it can do** on its row in Settings → Devices.
+Each computer on your list has switches under **What it can do** on its row in Settings → Devices.
 **Can control your first mate**: Infinitary open there shows your first mate and its cards.
 Turn it off, and that computer's windows are cut at once; it stays on your list and keeps running work.
 **Can take work**: new tasks can start there.
 Turn it off, and the tasks already there finish there, no new task starts there, and its projects run on the computer where your first mate lives.
-Turning a switch off asks first, and turning off a computer's last switch asks to remove it instead.
+Turning a switch off asks first, and turning off the last of **Can control your first mate**, **Can take work** and **Can run your first mate** (below) asks to remove the computer instead.
 A switch a computer cannot use stays off and says why: a phone only controls, for one.
 Every computer you add can do both until you change it.
+
+On the computer where your first mate lives, a computer that runs work has two more switches:
+
+- **Can run your first mate**: it keeps a live copy of your first mate, so it can [take over](#take-over).
+- **Runs your first mate**: your first mate runs there.
+  Only one computer runs it, and that computer can always control and run it.
+  Turn it on for another computer to [move your first mate](#move-your-first-mate) there.
+
+No switch waits on another.
+On the computer that runs your first mate, turning off **Runs your first mate**, **Can run your first mate** or **Can control your first mate** first asks which computer your first mate moves to.
 
 ## A computer that runs work
 
@@ -160,11 +170,13 @@ Each copy adds one line to the task's Activity, naming the file and the computer
 
 ## Move your first mate
 
-In the menu of a computer that runs work, the three dots on its row, **Move your first mate here** moves your first mate there.
-A list first shows anything that stands in the way.
+Turn on **Runs your first mate** on the row of a computer that runs work to move your first mate there.
+A list first shows anything that stands in the way, and only **Move now** starts the move.
 The list also checks that your other devices could reach your first mate there: that computer listens a moment at each address it would give them, and this one dials there.
 When none answers, the list names each address and why, and **Move now** stays off; if that computer's firewall may keep your devices out, the list shows the command that lets them in.
 On a Mac where macOS has not let Infinitary use your local network, the list says so and names where to allow it: System Settings › Privacy & Security › Local Network.
+Once it runs there, that computer can control and run your first mate.
+The computer it left keeps taking work, and keeps **Can control your first mate** and **Can run your first mate** on, unless you turned one of them off to start the move.
 Your [Secrets](/secrets/#when-your-first-mate-moves) go along once you confirm on the computer it leaves, and you sign in again there to your subscriptions.
 When the list says a computer lacks the disk space the move needs, **Look for space to free** under that line asks your first mate to look there; its card lists what can go, and nothing is deleted unless you pick it.
 
@@ -174,10 +186,10 @@ A computer that runs work can keep a live copy of your first mate's record.
 If the computer where your first mate lives is then lost, or out of reach for long, that computer can [take over](#take-over).
 
 1. On the computer where your first mate lives, open Settings → **Devices** and pick the other computer.
-2. Open its menu, the three dots on its row, and choose **Keep a copy here**.
+2. Turn on **Can run your first mate** on its row.
 
 It takes one full copy, then each change your first mate saves.
-Its row says where the copy stands, such as **Copy in sync** or **Copy catching up · 3 changes**, and while it is out of reach, **Copy from** a time.
+Under that switch, its row says where the copy stands, such as **Copy in sync** or **Copy catching up · 3 changes**, and while it is out of reach, **Copy from** a time.
 You can keep a copy on more than one computer.
 
 The copy holds your first mate's tasks, cards, conversation, knowledge and automations.
@@ -186,22 +198,24 @@ On its own, the copy holds none of your projects, sign-ins or Secrets:
 
 - When it takes over, each project is cloned again from where it lives.
   A project kept only on the computer that was lost starts there empty.
-- **Ready to take over**, in its menu, lists what that computer would still need, such as a sign-in of its own to each subscription your first mate uses, and to where your projects live.
+- **Ready to take over**, under the switch, lists what that computer would still need, such as a sign-in of its own to each subscription your first mate uses, and to where your projects live.
   A button for each, such as **Sign in to GitHub there**, starts that sign-in from this window.
 - **Keep Secrets there**, in the same list, keeps your Secrets with the copy once you confirm on that computer itself.
   See [Secrets](/secrets/#when-your-first-mate-moves).
 
-**Stop keeping a copy**, in that list, ends it, and that computer deletes its copy once it is in reach.
+Turning **Can run your first mate** off, or **Stop keeping a copy** in that list, ends it, and that computer deletes its copy once it is in reach.
 
 Before a merge, a push or a use of a secret, your first mate waits until each copy in reach has every change so far.
 A computer that takes over then knows what was already done, and does not do it again.
 
 ## Take over
 
-While the computer where your first mate lives is out of reach, a computer that keeps a copy can take over: your first mate starts there from its copy.
+While the computer that runs your first mate is out of reach, a computer that can run your first mate can take over: your first mate starts there from its copy.
 Nothing takes over by itself, and no timer decides: only your click does.
 
-Open Infinitary on a computer that keeps a copy, and open Settings → **Devices**.
+Open Infinitary on a computer that can run your first mate, and open Settings → **Devices**.
+If that computer cannot control your first mate, **Take over** shows in the middle of its window instead.
+If its window shows another first mate instead, **Take over** shows on the row of the first mate it cannot control, in the menu at the top of the window and in Settings → **Devices**.
 Under **Controlling**, **Take over** says when this copy is from, and whether your first mate's computer said it was going to sleep or that Infinitary quit there.
 It lists each other copy too, marked **may be newer** when it may hold more changes.
 If a newer copy is in reach, this computer brings it in first.
@@ -210,22 +224,22 @@ If a newer copy is in reach, this computer brings it in first.
 2. Press **Take over** again to confirm, or **Stay** to keep things as they are.
 3. On a Mac, confirm with Touch ID or your password; on a Windows PC, with Windows Hello or your Windows password.
 
-Your first mate then starts on this computer, which becomes the computer where your first mate lives.
+Your first mate then starts on this computer, which now runs your first mate.
 Your other computers and your phone find it there by themselves, with no new link.
 A card there asks for each sign-in it lacks, and you add your Secrets again unless it kept them.
 
 Your phone can also ask a computer to take over.
 While your computer is out of reach, tap the line under the phone's top bar that says so, or open the phone's Settings and tap **Your computer**.
-It offers **Take over** for each computer that keeps a copy, then asks for Face ID or your passcode.
+It offers **Take over** for each computer that can run your first mate, then asks for Face ID or your passcode.
 
 ### If the lost computer comes back
 
-The computer that was lost stops being your first mate's computer when it comes back, and keeps a copy instead.
+When the computer that was lost comes back, it stops running your first mate and keeps a copy instead.
 Under **Stepped down**, its Settings → **Devices** lists what it saved after the copy, which never reached your first mate.
 It keeps that record set aside, and nothing opens it again.
 
-If two computers both answer as your first mate, Settings → **Devices** asks under **Two first mates**: **Keep this one**, or keep the other.
-Merges, pushes and uses of a secret wait until you choose, and the one you do not keep stops and keeps a copy of the other.
+If two computers both say they run your first mate, Settings → **Devices** asks under **Two first mates**: **Keep this one**, or keep the other.
+Merges, pushes and uses of a secret wait until you choose, and the one you do not keep stops running your first mate and keeps a copy of the other.
 
 ## How computers find each other
 

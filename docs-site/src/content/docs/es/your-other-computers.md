@@ -13,7 +13,7 @@ source:
   "#rename-a-computer":
     "b1feef273d5da84f"
   "#choose-what-a-computer-can-do":
-    "37e42fd77672a165"
+    "9998e7cf3fce411f"
   "#a-computer-that-runs-work":
     "356750b387362295"
   "#disk-space-on-a-computer-that-runs-work":
@@ -23,13 +23,13 @@ source:
   "#files-on-another-computer":
     "d6e1536f63b7c2d1"
   "#move-your-first-mate":
-    "449f9eb234535c11"
+    "30f22a30bf7c080b"
   "#keep-a-copy-on-another-computer":
-    "f1c10ea3e6bea4e4"
+    "99f32f246ccf2f87"
   "#take-over":
-    "61da125faf22be56"
+    "e9f0cebe983eee11"
   "#if-the-lost-computer-comes-back":
-    "1e3636cfd5fa6a15"
+    "9fb9c31ba707d999"
   "#how-computers-find-each-other":
     "cab0d4fde406a671"
   "#reach-your-first-mate-at-another-address":
@@ -134,14 +134,24 @@ Se rechaza un nombre que ya muestra otro de tus dispositivos.
 
 ## Elige qué puede hacer una computadora {#choose-what-a-computer-can-do}
 
-Cada computadora de tu lista tiene dos interruptores en **Qué puede hacer**, en su fila de Configuración → Dispositivos.
+Cada computadora de tu lista tiene interruptores en **Qué puede hacer**, en su fila de Configuración → Dispositivos.
 **Puede controlar a tu primer oficial**: Infinitary abierto allí muestra a tu primer oficial y sus tarjetas.
 Si lo desactivas, las ventanas de esa computadora se cortan al instante; sigue en tu lista y sigue ejecutando trabajo.
 **Puede aceptar trabajo**: allí pueden empezar tareas nuevas.
 Si lo desactivas, las tareas que ya están allí terminan allí, ninguna tarea nueva empieza allí, y sus proyectos se ejecutan en la computadora donde vive tu primer oficial.
-Desactivar un interruptor pregunta primero, y desactivar el último de una computadora pregunta si quieres quitarla.
+Desactivar un interruptor pregunta primero, y desactivar el último que quede de **Puede controlar a tu primer oficial**, **Puede aceptar trabajo** y **Puede ejecutar a tu primer oficial** (abajo) pregunta si quieres quitar la computadora.
 Un interruptor que una computadora no puede usar queda desactivado y dice por qué: un teléfono solo controla, por ejemplo.
 Cada computadora que agregas puede hacer ambas cosas hasta que lo cambies.
+
+En la computadora donde vive tu primer oficial, una computadora que hace trabajo tiene dos interruptores más:
+
+- **Puede ejecutar a tu primer oficial**: guarda una copia en vivo de tu primer oficial, para poder [tomar el relevo](#take-over).
+- **Ejecuta a tu primer oficial**: tu primer oficial se ejecuta ahí.
+  Solo una computadora lo ejecuta, y esa computadora siempre puede controlarlo y ejecutarlo.
+  Actívalo en otra computadora para [mudar a tu primer oficial](#move-your-first-mate) ahí.
+
+Ningún interruptor espera a otro.
+En la computadora que ejecuta a tu primer oficial, desactivar **Ejecuta a tu primer oficial**, **Puede ejecutar a tu primer oficial** o **Puede controlar a tu primer oficial** pregunta primero a qué computadora se muda tu primer oficial.
 
 ## Una computadora que hace trabajo {#a-computer-that-runs-work}
 
@@ -197,11 +207,13 @@ Cada copia agrega una línea a la Actividad de la tarea, que nombra el archivo y
 
 ## Mudar a tu primer oficial {#move-your-first-mate}
 
-En el menú de una computadora que hace trabajo, los tres puntos de su fila, **Mudar aquí a tu primer oficial** muda a tu primer oficial ahí.
-Primero una lista muestra cualquier cosa que lo impida.
+Activa **Ejecuta a tu primer oficial** en la fila de una computadora que hace trabajo para mudar a tu primer oficial ahí.
+Primero una lista muestra cualquier cosa que lo impida, y solo **Mudar ahora** empieza la mudanza.
 La lista también comprueba que tus otros dispositivos podrían llegar a tu primer oficial allí: esa computadora escucha un momento en cada dirección que les daría, y esta la llama ahí.
 Cuando ninguna responde, la lista nombra cada dirección y el motivo, y **Mudar ahora** queda desactivado; si el firewall de esa computadora puede impedir la entrada de tus dispositivos, la lista muestra el comando que los deja entrar.
 En un Mac donde macOS no ha dejado que Infinitary use tu red local, la lista lo dice y nombra dónde permitirlo: Configuración del Sistema › Privacidad y seguridad › Red local.
+Una vez que se ejecuta ahí, esa computadora puede controlar y ejecutar a tu primer oficial.
+La computadora que dejó sigue aceptando trabajo, y mantiene **Puede controlar a tu primer oficial** y **Puede ejecutar a tu primer oficial** activados, a menos que hayas desactivado uno de ellos para empezar la mudanza.
 Tus [Secretos](/es/secrets/#when-your-first-mate-moves) se van con él una vez que confirmas en la computadora que deja, y vuelves a iniciar sesión ahí en tus suscripciones.
 Cuando a una computadora le falta el espacio en disco que necesita la mudanza, **Buscar espacio para liberar** bajo esa línea le pide a tu primer oficial que revise ahí; su tarjeta lista lo que se puede quitar, y no se borra nada que no elijas.
 
@@ -211,10 +223,10 @@ Una computadora que hace trabajo puede guardar una copia en vivo del registro de
 Si luego se pierde la computadora donde vive tu primer oficial, o queda fuera de alcance mucho tiempo, esa computadora puede [tomar el relevo](#take-over).
 
 1. En la computadora donde vive tu primer oficial, abre Configuración → **Dispositivos** y elige la otra computadora.
-2. Abre su menú, los tres puntos de su fila, y elige **Guardar una copia aquí**.
+2. Activa **Puede ejecutar a tu primer oficial** en su fila.
 
 Hace una copia completa, y luego cada cambio que guarda tu primer oficial.
-Su fila dice en qué punto está la copia, como **Copia al día** o **Copia poniéndose al día · 3 cambios**, y mientras está fuera de alcance, **Copia de** una hora.
+Bajo ese interruptor, su fila dice en qué punto está la copia, como **Copia al día** o **Copia poniéndose al día · 3 cambios**, y mientras está fuera de alcance, **Copia de** una hora.
 Puedes guardar una copia en más de una computadora.
 
 La copia contiene las tareas, tarjetas, conversación, conocimiento y automatizaciones de tu primer oficial.
@@ -223,22 +235,24 @@ Por sí sola, la copia no contiene ninguno de tus proyectos, inicios de sesión 
 
 - Cuando toma el relevo, cada proyecto se vuelve a clonar desde donde se aloja.
   Un proyecto que solo se guardaba en la computadora perdida empieza vacío ahí.
-- **Listo para tomar el relevo**, en su menú, enumera lo que esa computadora todavía necesitaría, como un inicio de sesión propio en cada suscripción que usa tu primer oficial, y en el sitio donde se alojan tus proyectos.
+- **Listo para tomar el relevo**, bajo el interruptor, enumera lo que esa computadora todavía necesitaría, como un inicio de sesión propio en cada suscripción que usa tu primer oficial, y en el sitio donde se alojan tus proyectos.
   Un botón para cada uno, como **Iniciar sesión en GitHub allí**, empieza ese inicio de sesión desde esta ventana.
 - **Guardar los Secretos allí**, en la misma lista, guarda tus Secretos con la copia cuando confirmas en esa misma computadora.
   Consulta [Secretos](/es/secrets/#when-your-first-mate-moves).
 
-**Dejar de guardar una copia**, en esa lista, la termina, y esa computadora elimina su copia cuando está al alcance.
+Desactivar **Puede ejecutar a tu primer oficial**, o **Dejar de guardar una copia** en esa lista, la termina, y esa computadora elimina su copia cuando está al alcance.
 
 Antes de una fusión, una inserción o un uso de un secreto, tu primer oficial espera hasta que cada copia al alcance tenga todos los cambios hasta ese momento.
 Una computadora que toma el relevo sabe entonces lo que ya se hizo, y no lo vuelve a hacer.
 
 ## Tomar el relevo {#take-over}
 
-Mientras la computadora donde vive tu primer oficial está fuera de alcance, una computadora que guarda una copia puede tomar el relevo: tu primer oficial empieza ahí desde su copia.
+Mientras la computadora que ejecuta a tu primer oficial está fuera de alcance, una computadora que puede ejecutar a tu primer oficial puede tomar el relevo: tu primer oficial empieza ahí desde su copia.
 Nada toma el relevo por sí solo, y ningún temporizador lo decide: solo tu clic.
 
-Abre Infinitary en una computadora que guarda una copia, y abre Configuración → **Dispositivos**.
+Abre Infinitary en una computadora que puede ejecutar a tu primer oficial, y abre Configuración → **Dispositivos**.
+Si esa computadora no puede controlar a tu primer oficial, **Tomar el relevo** aparece en el centro de su ventana en su lugar.
+Si su ventana muestra otro primer oficial, **Tomar el relevo** aparece en la fila del primer oficial que no puede controlar, en el menú de arriba de la ventana y en Configuración → **Dispositivos**.
 En **Controlando**, **Tomar el relevo** dice de cuándo es esta copia, y si la computadora de tu primer oficial dijo que iba a entrar en reposo o que Infinitary se cerró ahí.
 También enumera cada otra copia, marcada como **puede ser más reciente** cuando puede tener más cambios.
 Si hay una copia más reciente al alcance, esta computadora la trae primero.
@@ -247,22 +261,22 @@ Si hay una copia más reciente al alcance, esta computadora la trae primero.
 2. Presiona **Tomar el relevo** otra vez para confirmar, o **Quedarse** para dejar las cosas como están.
 3. En una Mac, confirma con Touch ID o tu contraseña; en una PC con Windows, con Windows Hello o tu contraseña de Windows.
 
-Tu primer oficial empieza entonces en esta computadora, que pasa a ser la computadora donde vive tu primer oficial.
+Tu primer oficial empieza entonces en esta computadora, que ahora ejecuta a tu primer oficial.
 Tus otras computadoras y tu teléfono la encuentran ahí por sí solos, sin un enlace nuevo.
 Una tarjeta ahí pide cada inicio de sesión que le falta, y vuelves a agregar tus Secretos a menos que los guardara.
 
 Tu teléfono también puede pedirle a una computadora que tome el relevo.
 Mientras tu computadora está fuera de alcance, toca la línea debajo de la barra superior del teléfono que lo dice, o abre Configuración en el teléfono y toca **Tu computadora**.
-Ahí se ofrece **Tomar el relevo** para cada computadora que guarda una copia, y luego se pide Face ID o tu código.
+Ahí se ofrece **Tomar el relevo** para cada computadora que puede ejecutar a tu primer oficial, y luego se pide Face ID o tu código.
 
 ### Si la computadora perdida vuelve {#if-the-lost-computer-comes-back}
 
-La computadora que se perdió deja de ser la computadora de tu primer oficial cuando vuelve, y guarda una copia en su lugar.
+Cuando la computadora que se perdió vuelve, deja de ejecutar a tu primer oficial y guarda una copia en su lugar.
 En **Relevado**, su Configuración → **Dispositivos** enumera lo que guardó después de la copia, que nunca llegó a tu primer oficial.
 Guarda ese registro aparte, y nada vuelve a abrirlo.
 
-Si dos computadoras responden como tu primer oficial, Configuración → **Dispositivos** pregunta en **Dos primeros oficiales**: **Conservar este**, o conservar el otro.
-Las fusiones, las inserciones y los usos de un secreto esperan hasta que elijas, y el que no conservas se detiene y guarda una copia del otro.
+Si dos computadoras dicen que ejecutan a tu primer oficial, Configuración → **Dispositivos** pregunta en **Dos primeros oficiales**: **Conservar este**, o conservar el otro.
+Las fusiones, las inserciones y los usos de un secreto esperan hasta que elijas, y el que no conservas deja de ejecutar a tu primer oficial y guarda una copia del otro.
 
 ## Cómo se encuentran las computadoras {#how-computers-find-each-other}
 

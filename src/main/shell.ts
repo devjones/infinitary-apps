@@ -26,6 +26,7 @@ import {
   linkNamesPrivateToo,
   parsePairingLink,
   systemRunsWork,
+  type TakeOverOffer,
   type ThisMac,
 } from "@shared/devices";
 import { replayedPointing } from "@shared/events";
@@ -287,8 +288,8 @@ export class Shell {
    * app runs, so its cards notify here whichever first mate the window shows.
    */
   private readonly links = new Map<string, ViewBackend>();
-  /** Each link's reach as the list last said it, so only a change is pushed again. */
-  private readonly reachTold = new Map<string, FirstMateReach>();
+  /** Each link's reach and row Take over as the list last said them, so only a change is pushed again. */
+  private readonly reachTold = new Map<string, string>();
   private readonly workGrant: WorkGrant;
   /** This computer's own name, once read, which its own first mate's row says. */
   private ownName: string | null = null;
@@ -998,6 +999,23 @@ export class Shell {
   }
 
   /**
+   * Take over on a row the window does not show (docs/view.md, "A computer that cannot
+   * control"): its own cut window's offer, only on the first mate this computer runs work
+   * for and only while it refused control; one that lets the window in offers its own.
+   */
+  private rowTakeOver(id: string): TakeOverOffer | undefined {
+    const kept = this.firstMates.kept();
+    const working = runsWorkFor(
+      this.firstMates.read(),
+      (each) => kept.find((entry) => entry.id === each)?.record.grant.kind ?? null,
+    );
+    if (!working.includes(id)) return undefined;
+    // `working` holds only PRIMARY, whose offer `keptMac` keeps as it is.
+    const said = this.links.get(id)?.thisMac();
+    return said?.role === "view" && said.controlOff ? said.takeOver : undefined;
+  }
+
+  /**
    * Each kept first mate, as the switcher and Settings → Devices list them
    * (docs/view.md, "Several first mates"): this computer's own first, where
    * it hosts one, then each kept one with how its link answers now.
@@ -1029,6 +1047,7 @@ export class Shell {
         reach: id === shown ? "shown" : this.reachOf(id),
         runsWork,
         listedAsWork: !runsWork && record.grant.kind === "mac",
+        takeOver: id === shown ? undefined : this.rowTakeOver(id),
       });
     }
     return {
@@ -1084,11 +1103,18 @@ export class Shell {
    * keeps, while that computer is out of reach (docs/devices.md, "Taking
    * over"). On success the window starts over as its own first mate.
    */
-  async takeOver(): Promise<{ ok: boolean; text: string }> {
+  async takeOver(firstMate?: string): Promise<{ ok: boolean; text: string }> {
+    const refused = { ok: false, text: "This Mac cannot take over now." };
+    if (this.switching) return refused;
+    const shown = this.shownView();
+    if (firstMate !== undefined && firstMate !== shown?.id) {
+      // From a row: only where that row offers it, so only the first mate this computer runs work for.
+      const link = this.links.get(firstMate);
+      return link && this.rowTakeOver(firstMate) ? link.takeOver() : refused;
+    }
     const mode = this.mode;
     // Take over stays with the first mate this computer runs work for.
-    if (mode?.kind !== "view" || mode.id !== PRIMARY || this.switching)
-      return { ok: false, text: "This Mac cannot take over now." };
+    if (mode?.kind !== "view" || mode.id !== PRIMARY) return refused;
     return mode.view.takeOver();
   }
 
@@ -1517,7 +1543,8 @@ export class Shell {
   /** A kept first mate the window does not show answers now, or no longer: the list is pushed again. */
   private reachChanged(id: string): void {
     if (!this.links.has(id)) return;
-    const reach = this.reachOf(id);
+    // A row's Take over changes without its reach, as its copy, goodbye or answer moves.
+    const reach = `${this.reachOf(id)} ${JSON.stringify(this.rowTakeOver(id) ?? null)}`;
     if (this.reachTold.get(id) === reach) return;
     this.reachTold.set(id, reach);
     this.tellFirstMates();

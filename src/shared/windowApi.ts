@@ -75,6 +75,7 @@ import type { DictationSettings } from "./dictation";
 import type { CrewCounts, FmEvent } from "./events";
 import type { FeedLine } from "./feed";
 import type { FileViewAnswer } from "./fileViewer";
+import type { MoveLeave } from "./firstMateRoles";
 import type { FirstMatesView } from "./firstMates";
 import type { CrewWord, FirstRunView } from "./firstRun";
 import type {
@@ -615,9 +616,10 @@ export type FirstmateApi = {
     /** Moving the first mate to a computer that runs work (docs/devices.md, "Moving the first mate"). */
     homeMove: {
       /** The Ready list: each gap on that computer before the move. */
-      ready: (deviceId: string) => Promise<HomeMoveReady>;
+      ready: (deviceId: string, leave?: MoveLeave) => Promise<HomeMoveReady>;
       /** The captain's click: answers at once, and progress pushes say the rest. */
-      start: (deviceId: string) => Promise<{ ok: boolean; text: string }>;
+      /** `leave` is what this computer keeps on once the first mate left (`MoveLeave`); both when absent. */
+      start: (deviceId: string, leave?: MoveLeave) => Promise<{ ok: boolean; text: string }>;
       /** Stops a move that has not stopped the first mate yet. */
       cancel: () => Promise<{ ok: boolean; text: string }>;
       /** Starts the first mate here again once the computer it moves to stayed out of reach. */
@@ -635,7 +637,7 @@ export type FirstmateApi = {
       list: () => Promise<StandbyViews>;
       /** The selected device’s last saved takeover endpoints, available only at home. */
       savedAddresses: (deviceId: string) => Promise<InvokeResponse<"inf:standby:saved-addresses">>;
-      /** The captain's Keep a copy here (true) or Stop keeping a copy (false). */
+      /** The captain turning a computer's Can run your first mate on (true) or off (false). */
       name: (deviceId: string, on: boolean) => Promise<{ ok: boolean; text: string }>;
       /** The captain's Keep secrets there: that computer asks the person there to confirm. */
       keepSecrets: (deviceId: string) => Promise<{ ok: boolean; text: string }>;
@@ -716,9 +718,10 @@ export type FirstmateApi = {
     showFirstMate: (id: string) => Promise<{ shown: boolean }>;
     /**
      * Takes over as the first mate's computer from the copy this Mac keeps,
-     * once confirmed with Touch ID or the password (docs/devices.md, "Taking over").
+     * once confirmed with Touch ID or the password (docs/devices.md, "Taking over"):
+     * the shown first mate's, or the kept one `firstMate` names from its row.
      */
-    takeOver: () => Promise<{ ok: boolean; text: string }>;
+    takeOver: (firstMate?: string) => Promise<{ ok: boolean; text: string }>;
     /**
      * Try again on a Mac whose work could not be set up: checks it and sets
      * it up again now (docs/view.md, "A Mac that runs work"); answers once

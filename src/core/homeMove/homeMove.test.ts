@@ -44,6 +44,7 @@ import type { CoreEventSink } from "../events";
 import { openDatabase } from "../storage/db";
 import { TaskService } from "../tasks/taskService";
 import { HOME_ARRIVING_DIR, IncomingHomeMove } from "./arriving";
+import { leaveBehind } from "./leaveBehind";
 import { movePending, START_HERE_OFFER_MS } from "./outgoing";
 import { PACK_BYTES, packBytes, readLines, readManifest } from "./packs";
 import type { ReachResult } from "./reach";
@@ -149,6 +150,66 @@ describe("moving the first mate to a computer that runs work", () => {
     expect(arrived.list().map((device) => device.id)).toEqual(movedHomes);
     expect(existsSync(join(devices, "returning.json"))).toBe(false);
     arrived.dispose();
+  });
+
+  // #341, part 3: "The computer the first mate left keeps Can run on", and
+  // turning Can control off on the computer that runs it moves it with that switch off.
+  it.each([
+    { leave: { control: true, run: true }, copy: true, control: true },
+    { leave: { control: false, run: true }, copy: true, control: false },
+    { leave: { control: true, run: false }, copy: false, control: true },
+  ])(
+    "leaves the old home with Can run $copy and Can control $control for $leave",
+    async ({ leave, copy, control }) => {
+      const old = oldHome();
+      rmSync(join(old.userData, "devices", "devices.json"));
+      const pairingAt = (dir: string) =>
+        new DevicePairing({ dir, onProblem: () => {}, interfaces: () => ({}), ownUid: 501 });
+      const pairing = pairingAt(join(old.userData, "devices"));
+      const to = destination();
+      let movedHome = "";
+      const logged: string[] = [];
+      const { outgoing, progress } = move(old, to, {
+        addMovedHome: (name, destinationId) => {
+          const made = pairing.addMovedHome(name, destinationId);
+          movedHome = made.deviceId;
+          return made;
+        },
+        removeMovedHome: (deviceId) => pairing.removeMovedHome(deviceId),
+        leaveBehind: (deviceId, kept) =>
+          leaveBehind(old.userData, pairing, deviceId, kept, (line) => logged.push(line)),
+      });
+      expect((await outgoing.start("mini", leave)).ok).toBe(true);
+      expect(await finished(progress)).toMatchObject({ stage: "moved" });
+      pairing.dispose();
+
+      const list = join(to.homeData, "devices", "standbys.json");
+      const named = existsSync(list)
+        ? (JSON.parse(readFileSync(list, "utf8")) as { standbys: { deviceId: string }[] }).standbys
+        : [];
+      expect(named.some((each) => each.deviceId === movedHome)).toBe(copy);
+      const arrived = pairingAt(join(to.homeData, "devices"));
+      expect(arrived.list().find((device) => device.id === movedHome)?.abilities).toMatchObject({
+        control: { on: control },
+        work: { on: true },
+      });
+      arrived.dispose();
+      expect(logged).toEqual([]);
+    },
+  );
+
+  // Review of #341 part 3: a refused Can control off is heard, not dropped.
+  it("logs a refused Can control off for the computer the move left", () => {
+    const old = oldHome();
+    const logged: string[] = [];
+    leaveBehind(
+      old.userData,
+      { setAbility: () => ({ ok: false, refused: "unreadable" }) },
+      "left",
+      { control: false, run: false },
+      (line) => logged.push(line),
+    );
+    expect(logged).toEqual(["Can control stayed on for the computer the move left: unreadable"]);
   });
 
   it("asks the commit again when the connection goes mid-arrive, and the destination answers the arrive it is running, starting one first mate", async () => {

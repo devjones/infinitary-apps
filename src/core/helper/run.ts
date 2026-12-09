@@ -104,7 +104,7 @@ import { CopyAccess } from "../standby/copyAccess";
 import { readStandbyState, StandbyKeeper } from "../standby/keeper";
 import { type StandbyLockHost, StandbyLockKeeper } from "../standby/lock";
 import { readCopyPeers, StandbyPeers } from "../standby/peers";
-import { askTakeOver, phoneOffer, TakeOverHere } from "../standby/takeOver";
+import { askTakeOver, phoneOffer, TakeOverHere, writeHomeReach } from "../standby/takeOver";
 import { readStandIns } from "../standIns";
 import type { ClientTailscaleDialer } from "../tailscale/clientDialer";
 import {
@@ -1362,6 +1362,12 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
       }
       if (state.contact === "in-reach") homeSlept = false;
       if (state.contact !== before?.contact) {
+        try {
+          writeHomeReach(dataDir, state.contact === "in-reach");
+        } catch (error) {
+          // i18n-exempt: a log line, never shown
+          log(`could not keep whether the home is in reach: ${String(error)}`);
+        }
         if (state.contact === "in-reach") say(helperWords.inReach(place, name));
         else if (state.contact === "lost") say(helperWords.outOfReach(place, name));
         else if (state.contact === "closed") say(helperWords.quit(place, name));
@@ -1390,6 +1396,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     },
     homeNumber: () => joinedHome.homeNumber(),
     inReach: () => link.state().contact === "in-reach",
+    firstMateHere: () => homeMove.firstMateRunning(),
     arrive: (order) => homeMove.takeOver(order),
     filesOf: (move) => homeMove.filesOf(move),
     recover: (move) => homeMove.recover(move),

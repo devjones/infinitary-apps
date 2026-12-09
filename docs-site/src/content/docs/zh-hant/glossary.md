@@ -35,7 +35,7 @@ source:
   "#controlling":
     "99168d68de8647f8"
   "#copy-of-your-first-mate":
-    "695c98fdc43cff7a"
+    "be61dea015d1c5e3"
   "#crews-browser":
     "0349846d2bc43163"
   "#crewmate":
@@ -125,7 +125,7 @@ source:
   "#tag":
     "4a071ee377be71e9"
   "#take-over":
-    "876b1dddc75c5b20"
+    "15b808858a363fc6"
   "#task":
     "bc882632075774be"
   "#task-board":
@@ -229,7 +229,7 @@ description: Infinitary 賦予特定意思的詞語，每一個用一兩句話�
 
 ### 大副的副本（Copy of your first mate） {#copy-of-your-first-mate}
 
-由一台執行工作的電腦保留的大副紀錄即時副本，讓那台電腦可以 [接手](#take-over)。
+由一台打開了 **可以執行你的大副** 的電腦保留的大副紀錄即時副本，讓那台電腦可以 [接手](#take-over)。
 請看 [你的其他電腦](/zh-hant/your-other-computers/#keep-a-copy-on-another-computer)。
 
 ### 船員的瀏覽器（Crew's browser） {#crews-browser}
@@ -442,7 +442,7 @@ Infinitary 不會再顯示它的值，大副和船員也都拿不到它。
 
 ### 接手（Take over） {#take-over}
 
-在大副所在的電腦連絡不上時，於一台保留了大副副本的電腦上啟動大副。
+在執行大副的電腦連絡不上時，於一台可以執行大副的電腦上，從它保留的副本啟動大副。
 只有你的點按才會讓它開始。
 請看 [你的其他電腦](/zh-hant/your-other-computers/#take-over)。
 

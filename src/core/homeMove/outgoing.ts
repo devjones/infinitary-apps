@@ -12,6 +12,7 @@ import {
 import { copyFile, open, readFile, stat } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import type { DeviceGrant, SteppedDown } from "@shared/devices";
+import { KEEP_BOTH, type MoveLeave } from "@shared/firstMateRoles";
 import {
   FILES_PER_ORDER,
   HOME_ABANDON_ORDER,
@@ -178,6 +179,13 @@ export type OutgoingHost = {
     destinationId: string,
   ) => { deviceId: string; key: string; cert: string };
   removeMovedHome: (deviceId: string) => void;
+  /**
+   * What the window `addMovedHome` added keeps on once the first mate runs
+   * at the destination (`MoveLeave`, `src/shared/firstMateRoles.ts`): named
+   * to keep a copy when `run`, and its Can control off when not `control`.
+   * Written at the stop, before the record's last files cross.
+   */
+  leaveBehind?: (deviceId: string, leave: MoveLeave) => void;
   /** The started tasks on this computer, each read against moving to `to`. */
   localTasks: (to: string) => Promise<LocalTask[]>;
   moveTask: (taskId: string, to: string) => Promise<{ ok: boolean; text: string }>;
@@ -219,7 +227,8 @@ export type OutgoingHost = {
       lock: { device: string; key: string; pq?: string },
       name: string,
     ) => Promise<"confirmed" | "refused" | "unavailable">;
-    seal: (move: string, self: { label: string; paired: string }) => Promise<boolean>;
+    /** `self` absent: this computer is not named among the approving devices. */
+    seal: (move: string, self?: { label: string; paired: string }) => Promise<boolean>;
     drop: (move: string, deviceId: string) => void;
   };
   /**
@@ -268,6 +277,8 @@ type Crossed = { size: number; sha256: string };
 type Running = {
   move: string;
   to: string;
+  /** What this computer keeps on once the first mate runs at `to`. */
+  leave: MoveLeave;
   name: string;
   cancelled: boolean;
   frozen: boolean;
@@ -340,14 +351,15 @@ export class OutgoingHomeMove {
   }
 
   /** The Ready list for `deviceId`: each gap the captain should know before moving there. */
-  async ready(deviceId: string): Promise<HomeMoveReady> {
-    return (await this.check(deviceId)).ready;
+  async ready(deviceId: string, leave: MoveLeave = KEEP_BOTH): Promise<HomeMoveReady> {
+    return (await this.check(deviceId, leave)).ready;
   }
 
   private async check(
     deviceId: string,
+    leave: MoveLeave,
   ): Promise<{ ready: HomeMoveReady; secrets: SecretsRoute; stay?: StayReason; left: number }> {
-    const { left, ...ready } = await this.readyList(deviceId);
+    const { left, ...ready } = await this.readyList(deviceId, leave);
     return {
       ready: { ...ready, gaps: ready.gaps.slice(0, 64) },
       secrets: ready.secrets,
@@ -358,6 +370,7 @@ export class OutgoingHomeMove {
 
   private async readyList(
     deviceId: string,
+    leave: MoveLeave,
   ): Promise<HomeMoveReady & { secrets: SecretsRoute; stay?: StayReason; left?: number }> {
     let secrets: SecretsRoute = "stay";
     let stay: StayReason | undefined;
@@ -482,7 +495,7 @@ export class OutgoingHomeMove {
               ? words.secretsMove(
                   name,
                   facts.secrets?.own === true,
-                  this.host.moveSecrets?.approvers ?? "devices",
+                  leave.control ? (this.host.moveSecrets?.approvers ?? "devices") : "devices",
                 )
               : stay
                 ? words.secretsStay(name, stay)
@@ -567,7 +580,10 @@ export class OutgoingHomeMove {
    * Ready list blocks it, and answers at once; the move says where it stands
    * in progress pushes, the first before this answers.
    */
-  async start(deviceId: string): Promise<{ ok: boolean; text: string }> {
+  async start(
+    deviceId: string,
+    leave: MoveLeave = KEEP_BOTH,
+  ): Promise<{ ok: boolean; text: string }> {
     if (this.running || this.starting) return { ok: false, text: HOME_MOVE_WORDS.alreadyMoving };
     this.starting = true;
     const move = randomUUID();
@@ -575,7 +591,7 @@ export class OutgoingHomeMove {
     let secrets: Running["secrets"];
     let left = 0;
     try {
-      const checked = await this.check(deviceId);
+      const checked = await this.check(deviceId, leave);
       ready = checked.ready;
       left = checked.left;
       const blocking = ready.gaps.find((gap) => gap.level === "blocks");
@@ -595,6 +611,7 @@ export class OutgoingHomeMove {
     const running: Running = {
       move,
       to: deviceId,
+      leave,
       name: ready.name,
       cancelled: false,
       frozen: false,
@@ -743,12 +760,16 @@ export class OutgoingHomeMove {
       await this.host.quiesce();
       const ownName = await this.host.ownName();
       movedHome = this.host.addMovedHome(ownName, running.to);
+      this.host.leaveBehind?.(movedHome.deviceId, running.leave);
       if (typeof running.secrets === "object")
         running.secrets.sealed = await (
-          this.host.moveSecrets?.seal(running.move, {
-            label: ownName.slice(0, 160),
-            paired: movedHome.deviceId,
-          }) ?? Promise.resolve(false)
+          this.host.moveSecrets?.seal(
+            running.move,
+            // A computer left without Can control answers no approval (`MoveLeave`).
+            running.leave.control
+              ? { label: ownName.slice(0, 160), paired: movedHome.deviceId }
+              : undefined,
+          ) ?? Promise.resolve(false)
         ).catch(() => false);
       await this.sendRecord(running, list, true);
       const head: HomeMoveManifestHead = {
@@ -823,6 +844,8 @@ export class OutgoingHomeMove {
       move: pending.move,
       to: pending.to,
       name: pending.name,
+      // The record it sent already says what this computer keeps (`leaveBehind` runs before the mark is written).
+      leave: KEEP_BOTH,
       cancelled: false,
       frozen: true,
     };

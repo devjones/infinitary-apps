@@ -13,7 +13,7 @@ source:
   "#rename-a-computer":
     "b1feef273d5da84f"
   "#choose-what-a-computer-can-do":
-    "37e42fd77672a165"
+    "9998e7cf3fce411f"
   "#a-computer-that-runs-work":
     "356750b387362295"
   "#disk-space-on-a-computer-that-runs-work":
@@ -23,13 +23,13 @@ source:
   "#files-on-another-computer":
     "d6e1536f63b7c2d1"
   "#move-your-first-mate":
-    "449f9eb234535c11"
+    "30f22a30bf7c080b"
   "#keep-a-copy-on-another-computer":
-    "f1c10ea3e6bea4e4"
+    "99f32f246ccf2f87"
   "#take-over":
-    "61da125faf22be56"
+    "e9f0cebe983eee11"
   "#if-the-lost-computer-comes-back":
-    "1e3636cfd5fa6a15"
+    "9fb9c31ba707d999"
   "#how-computers-find-each-other":
     "cab0d4fde406a671"
   "#reach-your-first-mate-at-another-address":
@@ -134,14 +134,24 @@ Um nome que outro dos seus dispositivos já mostra é recusado.
 
 ## Escolha o que um computador pode fazer {#choose-what-a-computer-can-do}
 
-Cada computador da sua lista tem dois interruptores em **O que ele pode fazer**, na linha dele em Ajustes → Dispositivos.
+Cada computador da sua lista tem interruptores em **O que ele pode fazer**, na linha dele em Ajustes → Dispositivos.
 **Pode controlar seu imediato**: o Infinitary aberto lá mostra seu imediato e os cartões dele.
 Desative, e as janelas desse computador são cortadas na hora; ele continua na sua lista e continua executando trabalho.
 **Pode aceitar trabalho**: novas tarefas podem começar lá.
 Desative, e as tarefas que já estão lá terminam lá, nenhuma tarefa nova começa lá, e os projetos dele rodam no computador onde seu imediato mora.
-Desativar um interruptor pergunta antes, e desativar o último de um computador pergunta se você quer removê-lo.
+Desativar um interruptor pergunta antes, e desativar o último que restar de **Pode controlar seu imediato**, **Pode aceitar trabalho** e **Pode executar seu imediato** (abaixo) pergunta se você quer remover o computador.
 Um interruptor que um computador não pode usar fica desativado e diz por quê: um celular só controla, por exemplo.
 Todo computador que você adiciona pode fazer as duas coisas até você mudar isso.
+
+No computador onde seu imediato mora, um computador que roda trabalho tem mais dois interruptores:
+
+- **Pode executar seu imediato**: ele mantém uma cópia ao vivo do seu imediato, para poder [assumir](#take-over).
+- **Executa seu imediato**: seu imediato roda lá.
+  Só um computador o executa, e esse computador sempre pode controlá-lo e executá-lo.
+  Ative-o em outro computador para [mudar seu imediato](#move-your-first-mate) para lá.
+
+Nenhum interruptor espera por outro.
+No computador que executa seu imediato, desativar **Executa seu imediato**, **Pode executar seu imediato** ou **Pode controlar seu imediato** pergunta antes para qual computador seu imediato se muda.
 
 ## Um computador que roda trabalho {#a-computer-that-runs-work}
 
@@ -197,11 +207,13 @@ Cada cópia acrescenta uma linha à Atividade da tarefa, com o nome do arquivo e
 
 ## Mudar seu imediato de computador {#move-your-first-mate}
 
-No menu de um computador que roda trabalho, os três pontos na linha dele, **Mudar seu imediato para cá** leva seu imediato para lá.
-Uma lista mostra antes qualquer coisa que esteja no caminho.
+Ative **Executa seu imediato** na linha de um computador que roda trabalho para levar seu imediato para lá.
+Uma lista mostra antes qualquer coisa que esteja no caminho, e só **Mudar agora** começa a mudança.
 A lista também verifica se seus outros dispositivos alcançariam seu imediato lá: aquele computador escuta por um momento em cada endereço que daria a eles, e este o chama lá.
 Quando nenhum responde, a lista nomeia cada endereço e o motivo, e **Mudar agora** fica desligado; se o firewall daquele computador pode bloquear seus dispositivos, a lista mostra o comando que os deixa entrar.
 Num Mac em que o macOS não deixou o Infinitary usar sua rede local, a lista diz isso e nomeia onde permitir: Ajustes do Sistema › Privacidade e Segurança › Rede Local.
+Quando ele roda lá, esse computador pode controlar e executar seu imediato.
+O computador que ele deixou continua aceitando trabalho, e mantém **Pode controlar seu imediato** e **Pode executar seu imediato** ativados, a menos que você tenha desativado um deles para começar a mudança.
 Seus [Segredos](/pt-br/secrets/#when-your-first-mate-moves) vão junto quando você confirma no computador que ele deixa, e você faz login de novo nas suas assinaturas lá.
 Quando falta a um computador o espaço em disco de que a mudança precisa, **Procurar espaço para liberar** abaixo dessa linha pede ao seu imediato que verifique lá; o cartão dele lista o que pode sair, e nada é apagado sem a sua escolha.
 
@@ -211,10 +223,10 @@ Um computador que roda trabalho pode manter uma cópia ao vivo do registro do se
 Se o computador onde seu imediato mora se perder, ou ficar fora de alcance por muito tempo, esse computador pode [assumir](#take-over).
 
 1. No computador onde seu imediato mora, abra Ajustes → **Dispositivos** e escolha o outro computador.
-2. Abra o menu dele, os três pontos na linha dele, e escolha **Manter uma cópia aqui**.
+2. Ative **Pode executar seu imediato** na linha dele.
 
 Ele faz uma cópia completa e depois recebe cada mudança que seu imediato salva.
-A linha dele diz em que ponto a cópia está, como **Cópia em dia** ou **Cópia se atualizando · 3 mudanças**, e, enquanto ele estiver fora de alcance, **Cópia das** e um horário.
+Abaixo desse interruptor, a linha dele diz em que ponto a cópia está, como **Cópia em dia** ou **Cópia se atualizando · 3 mudanças**, e, enquanto ele estiver fora de alcance, **Cópia das** e um horário.
 Você pode manter uma cópia em mais de um computador.
 
 A cópia guarda as tarefas, os cartões, a conversa, o conhecimento e as automações do seu imediato.
@@ -223,22 +235,24 @@ Sozinha, a cópia não guarda nenhum dos seus projetos, logins ou Segredos:
 
 - Quando ele assume, cada projeto é clonado de novo de onde o projeto fica.
   Um projeto guardado só no computador que se perdeu começa vazio lá.
-- **Pronto para assumir**, no menu dele, lista o que esse computador ainda precisaria, como um login próprio em cada assinatura que seu imediato usa e onde seus projetos ficam.
+- **Pronto para assumir**, abaixo do interruptor, lista o que esse computador ainda precisaria, como um login próprio em cada assinatura que seu imediato usa e onde seus projetos ficam.
   Um botão para cada um, como **Fazer login em GitHub lá**, começa esse login a partir desta janela.
 - **Guardar os Segredos lá**, na mesma lista, mantém seus Segredos com a cópia assim que você confirma nesse próprio computador.
   Veja [Segredos](/pt-br/secrets/#when-your-first-mate-moves).
 
-**Parar de manter uma cópia**, nessa lista, encerra a cópia, e esse computador a exclui assim que estiver ao alcance.
+Desativar **Pode executar seu imediato**, ou **Parar de manter uma cópia** nessa lista, encerra a cópia, e esse computador a exclui assim que estiver ao alcance.
 
 Antes de uma mesclagem, de um push ou do uso de um segredo, seu imediato espera até que cada cópia ao alcance tenha todas as mudanças até ali.
 Um computador que assume sabe então o que já foi feito, e não faz de novo.
 
 ## Assumir {#take-over}
 
-Enquanto o computador onde seu imediato mora estiver fora de alcance, um computador que mantém uma cópia pode assumir: seu imediato começa lá a partir da cópia.
+Enquanto o computador que executa seu imediato estiver fora de alcance, um computador que pode executar seu imediato pode assumir: seu imediato começa lá a partir da cópia.
 Nada assume sozinho, e nenhum cronômetro decide: só o seu clique.
 
-Abra o Infinitary em um computador que mantém uma cópia e abra Ajustes → **Dispositivos**.
+Abra o Infinitary em um computador que pode executar seu imediato e abra Ajustes → **Dispositivos**.
+Se esse computador não puder controlar seu imediato, **Assumir** aparece no meio da janela dele em vez disso.
+Se a janela dele mostrar outro imediato, **Assumir** aparece na linha do imediato que ele não pode controlar, no menu no topo da janela e em Ajustes → **Dispositivos**.
 Em **Controlando**, **Assumir** diz de quando é esta cópia, e se o computador do seu imediato avisou que ia entrar em repouso ou que o Infinitary foi encerrado lá.
 Ele lista também cada outra cópia, marcada com **pode ser mais recente** quando ela pode ter mais mudanças.
 Se uma cópia mais recente estiver ao alcance, este computador a traz primeiro.
@@ -247,22 +261,22 @@ Se uma cópia mais recente estiver ao alcance, este computador a traz primeiro.
 2. Pressione **Assumir** de novo para confirmar, ou **Ficar** para deixar tudo como está.
 3. No Mac, confirme com Touch ID ou sua senha; em um PC com Windows, com o Windows Hello ou sua senha do Windows.
 
-Seu imediato então começa neste computador, que passa a ser o computador onde seu imediato mora.
+Seu imediato então começa neste computador, que agora executa seu imediato.
 Seus outros computadores e seu celular o encontram lá sozinhos, sem um novo link.
 Um cartão lá pede cada login que falta, e você adiciona seus Segredos de novo, a menos que ele os tenha guardado.
 
 Seu celular também pode pedir que um computador assuma.
 Enquanto seu computador estiver fora de alcance, toque na linha abaixo da barra superior do celular que avisa isso, ou abra Ajustes no celular e toque em **Seu computador**.
-Ali aparece **Assumir** para cada computador que mantém uma cópia, e depois é pedido Face ID ou o código.
+Ali aparece **Assumir** para cada computador que pode executar seu imediato, e depois é pedido Face ID ou o código.
 
 ### Se o computador perdido voltar {#if-the-lost-computer-comes-back}
 
-O computador que se perdeu deixa de ser o computador do seu imediato quando volta, e passa a manter uma cópia.
+Quando o computador que se perdeu volta, ele deixa de executar seu imediato e passa a manter uma cópia.
 Em **Passou o posto**, os Ajustes → **Dispositivos** dele listam o que ele salvou depois da cópia, que nunca chegou ao seu imediato.
 Ele guarda esse registro à parte, e nada o abre de novo.
 
-Se dois computadores responderem como seu imediato, Ajustes → **Dispositivos** pergunta em **Dois imediatos**: **Manter este**, ou manter o outro.
-Mesclagens, pushes e usos de um segredo esperam até você escolher, e aquele que você não mantém para e passa a manter uma cópia do outro.
+Se dois computadores disserem que executam seu imediato, Ajustes → **Dispositivos** pergunta em **Dois imediatos**: **Manter este**, ou manter o outro.
+Mesclagens, pushes e usos de um segredo esperam até você escolher, e aquele que você não mantém deixa de executar seu imediato e passa a manter uma cópia do outro.
 
 ## Como os computadores se encontram {#how-computers-find-each-other}
 

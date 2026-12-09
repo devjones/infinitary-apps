@@ -1,3 +1,4 @@
+import type { TakeOverOffer } from "@shared/devices";
 import { type FirstMateRow, type FirstMatesView, switches } from "@shared/firstMates";
 import * as m from "@shared/i18n/messages.generated";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -50,14 +51,32 @@ export function reachTone(row: FirstMateRow): StatusDotTone {
   return "ok";
 }
 
-/** The menu's items: each first mate with its reach, the shown one checked, then the two ways on. */
+/** Why a row offers Take over: its computer slept, quit or is out of reach. */
+export function takeOverWhy(name: string, offer: TakeOverOffer): string {
+  if (offer.goodbye === "sleep") return m.settingsTakeOverSlept({ name });
+  if (offer.goodbye === "quit") return m.settingsTakeOverQuit({ name });
+  return m.settingsTakeOverLost({ name });
+}
+
+/**
+ * The menu's items: each first mate with its reach, the shown one checked,
+ * then the two ways on. A first mate that cannot be switched to but offers
+ * Take over has a Take over item under it, which opens its row's question
+ * in Settings -> Devices without switching (docs/view.md, "A computer that
+ * cannot control").
+ */
 export function switcherItems(
   view: FirstMatesView,
-  actions: { show: (id: string) => void; add: () => void; manage: () => void },
+  actions: {
+    show: (id: string) => void;
+    takeOver: (id: string) => void;
+    add: () => void;
+    manage: () => void;
+  },
 ): RowMenuItem[] {
   return [
-    ...view.rows.map(
-      (row): RowMenuItem => ({
+    ...view.rows.flatMap((row): RowMenuItem[] => [
+      {
         id: `first-mate-${row.id}`,
         label: row.name,
         detail: reachWords(row),
@@ -65,17 +84,39 @@ export function switcherItems(
         chosen: row.id === view.shown,
         disabled: row.reach === "cannot-control",
         onSelect: () => actions.show(row.id),
-      }),
-    ),
+      },
+      ...(row.takeOver
+        ? [
+            {
+              id: `first-mate-take-over-${row.id}`,
+              label: m.settingsFirstMatesTakeOverNamed({ name: row.name }),
+              // It cannot take over until that computer said what taking over needs.
+              detail: row.takeOver.ready
+                ? takeOverWhy(row.name, row.takeOver)
+                : m.settingsTakeOverNeverTold({ name: row.name }),
+              disabled: !row.takeOver.ready,
+              onSelect: () => actions.takeOver(row.id),
+            },
+          ]
+        : []),
+    ]),
     { separator: true },
     { id: "first-mate-add", label: m.devicesFirstMatesAdd(), onSelect: actions.add },
     { id: "first-mate-manage", label: m.devicesFirstMatesManage(), onSelect: actions.manage },
   ];
 }
 
-/** Settings -> Devices, at its first mates, or at Add another first mate's ways. */
-export function openFirstMatesSettings(at: "list" | "add"): void {
-  useShellStore.setState({ view: "settings", settingsSection: "devices", firstMatesOpen: false });
+/**
+ * Settings -> Devices, at its first mates, or at Add another first mate's
+ * ways; `takeOver` opens that first mate's row with its Take over question asked.
+ */
+export function openFirstMatesSettings(at: "list" | "add", takeOver?: string): void {
+  useShellStore.setState({
+    view: "settings",
+    settingsSection: "devices",
+    firstMatesOpen: false,
+    firstMateTakeOver: takeOver ?? null,
+  });
   const place = at === "add" ? "[data-first-mates-add] button" : "[data-first-mates]";
   // Drawn a frame or two after the section opens.
   let tries = 0;
@@ -205,6 +246,7 @@ function FirstMateSwitcher({
       }
       void window.infinitary.devices.showFirstMate(id).catch(() => undefined);
     },
+    takeOver: (id) => openFirstMatesSettings("list", id),
     add: () => openFirstMatesSettings("add"),
     manage: () => openFirstMatesSettings("list"),
   });

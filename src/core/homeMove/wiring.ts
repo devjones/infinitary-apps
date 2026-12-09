@@ -25,6 +25,7 @@ import { hostEnv } from "../hostEnv";
 import { hostPlatform } from "../platform";
 import { sealedFor } from "../standby/sealedSecrets";
 import { readStandIns } from "../standIns";
+import { leaveBehind } from "./leaveBehind";
 import { type HomeHandOver, type LocalTask, OutgoingHomeMove } from "./outgoing";
 import { pinnedReach } from "./reach";
 import { HOME_MOVING } from "./record";
@@ -144,6 +145,10 @@ export function outgoingHomeMove(
     homeKey: () => services.devices.identity().pin,
     addMovedHome: (name, destinationId) => services.devices.addMovedHome(name, destinationId),
     removeMovedHome: (deviceId) => services.devices.removeMovedHome(deviceId),
+    leaveBehind: (deviceId, leave) =>
+      leaveBehind(userData, services.devices, deviceId, leave, (line) =>
+        console.warn(`[home-move] ${line}`),
+      ),
     localTasks: async (to) => {
       const found: LocalTask[] = [];
       for (const record of services.tasks.listActive()) {

@@ -173,7 +173,9 @@ export function registerIpc(options: IpcOptions): void {
     await shell.leave();
     return { ok: true as const };
   });
-  handleInvoke("inf:devices:take-over", rendererSource, () => shell.takeOver());
+  handleInvoke("inf:devices:take-over", rendererSource, (_event, firstMate) =>
+    shell.takeOver(firstMate),
+  );
   // Try it under the Controlling row (docs/view.md, "Out of reach: another address").
   handleInvoke("inf:devices:reach-at", rendererSource, (_event, address) => shell.reachAt(address));
   // Set up from your first mate's computer, at the first launch (docs/view.md, "Joining").
