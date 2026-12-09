@@ -265,6 +265,7 @@ export class ComputerBrowsers {
     try {
       writePrivate(file, `${JSON.stringify({ version: 1, device, installedOnly })}\n`);
     } catch (error) {
+      // i18n-exempt: a log line, never shown to a person
       this.options.log(`could not keep the home's browser engine key: ${String(error)}`);
     }
   }
