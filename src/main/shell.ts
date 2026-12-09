@@ -999,11 +999,9 @@ export class Shell {
   }
 
   /**
-   * Take over on a row the window does not show (docs/view.md, "A computer
-   * that cannot control"): the offer that first mate's own cut window would
-   * show, only on the first mate this computer runs work for (`runsWorkFor`)
-   * and only while it refused this computer's control, since one that lets
-   * the window in shows its own offer once switched to.
+   * Take over on a row the window does not show (docs/view.md, "A computer that cannot
+   * control"): its own cut window's offer, only on the first mate this computer runs work
+   * for and only while it refused control; one that lets the window in offers its own.
    */
   private rowTakeOver(id: string): TakeOverOffer | undefined {
     const kept = this.firstMates.kept();
@@ -1012,10 +1010,9 @@ export class Shell {
       (each) => kept.find((entry) => entry.id === each)?.record.grant.kind ?? null,
     );
     if (!working.includes(id)) return undefined;
+    // `working` holds only PRIMARY, whose offer `keptMac` keeps as it is.
     const said = this.links.get(id)?.thisMac();
-    if (said?.role !== "view" || !said.controlOff) return undefined;
-    const mac = this.keptMac(id, said);
-    return mac.role === "view" ? mac.takeOver : undefined;
+    return said?.role === "view" && said.controlOff ? said.takeOver : undefined;
   }
 
   /**
