@@ -2,6 +2,7 @@ import { type SpawnOptions, spawnSync } from "node:child_process";
 import { once } from "node:events";
 import {
   existsSync,
+  mkdirSync,
   mkdtempSync,
   readdirSync,
   readFileSync,
@@ -1753,31 +1754,42 @@ describe("a computer whose update brought a copy that does not start", () => {
     expect(existsSync(build)).toBe(true);
   });
 
-  it("across the rename, keeps the new copy with no trial when its agent starts only at the next login", async () => {
-    const at = await world({
-      kept: true,
-      speaks: "inf",
-      app: bundle("Infinitary's own copy", "Infinitary"),
-      waitMs: 200,
-    });
-    const { context, loggedOut } = standInBackground(at.dataDir);
-    const kept = join(at.dataDir, "app", "Firstmate 3000.app");
-    const launcher = fetchedLauncher(kept);
-    if (!launcher) throw new Error("no launcher");
-    await startInBackground({ ...context, spelling: "fm" }, { launcher, env: {}, app: kept });
-
-    const running = at.start({ appVersion: "0.1.20", trialSeconds: 1 }, context);
-    await expect.poll(() => at.view()?.otherVersion?.updateBy).toBe("connection");
-    loggedOut();
-    const updating = at.computers.update(at.deviceId);
-    expect(await running.ended).toBe("updated");
-    await updating.catch(() => undefined);
-    const moved = join(at.dataDir, "app", "Infinitary.app");
-    const label = workLabelOf("inf", "release");
-    const file = join(context.homeDir, "Library", "LaunchAgents", `${label}.plist`);
-    expect(readInstalled(at.dataDir)).toEqual({ service: { label, file }, app: moved });
-    await expect.poll(() => readdirSync(join(at.dataDir, "app"))).toEqual(["Infinitary.app"]);
-  });
+  it.each([true, false])(
+    "across the rename, keeps the new copy and only removes its own backup (watcher: %s)",
+    async (watcher) => {
+      const at = await world({
+        kept: true,
+        speaks: "inf",
+        app: bundle("Infinitary's own copy", "Infinitary"),
+        waitMs: 200,
+      });
+      const { context, loggedOut } = standInBackground(at.dataDir);
+      const kept = join(at.dataDir, "app", "Firstmate 3000.app");
+      const launcher = fetchedLauncher(kept);
+      if (!launcher) throw new Error("no launcher");
+      await startInBackground({ ...context, spelling: "fm" }, { launcher, env: {}, app: kept });
+      const previous = setAsidePath(at.dataDir);
+      if (!("launchctl" in context)) throw new Error("Expected the Mac worker service");
+      if (!watcher) mkdirSync(previous);
+      const launchctl = context.launchctl;
+      const background = watcher
+        ? context
+        : { ...context, launchctl: (args: readonly string[]) => launchctl(args) };
+      const running = at.start({ appVersion: "0.1.20", trialSeconds: 1 }, background);
+      await expect.poll(() => at.view()?.otherVersion?.updateBy).toBe("connection");
+      loggedOut();
+      const updating = at.computers.update(at.deviceId);
+      expect(await running.ended).toBe("updated");
+      await updating.catch(() => undefined);
+      const moved = join(at.dataDir, "app", "Infinitary.app");
+      const label = workLabelOf("inf", "release");
+      const file = join(context.homeDir, "Library", "LaunchAgents", `${label}.plist`);
+      expect(readInstalled(at.dataDir)).toEqual({ service: { label, file }, app: moved });
+      await expect
+        .poll(() => readdirSync(join(at.dataDir, "app")))
+        .toEqual(watcher ? ["Infinitary.app"] : ["Infinitary.app", "before-update"]);
+    },
+  );
 
   it("across the rename, takes the new copy and its agent away and starts the old agent and copy again", async () => {
     const at = await world({

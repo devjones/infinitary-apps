@@ -5,7 +5,6 @@ import {
   cpSync,
   createWriteStream,
   existsSync,
-  lstatSync,
   mkdtempSync,
   readdirSync,
   readFileSync,
@@ -46,6 +45,7 @@ import {
   separateMac,
   writeInstalled,
 } from "./background";
+import { prepareBackup } from "./backupPreparation";
 import {
   checkAppTarget,
   fetchedLauncher,
@@ -400,13 +400,14 @@ export async function keepOnTrial(
     return undefined;
   }
   const previous = previousOf(kept);
-  if (lstatSync(previous, { throwIfNoEntry: false }))
-    throw new Error("The worker backup path is occupied.");
-  cpSync(kept, previous, {
-    recursive: true,
-    verbatimSymlinks: true,
-    preserveTimestamps: true,
-    mode: constants.COPYFILE_FICLONE,
+  prepareBackup(previous, (stage) => {
+    cpSync(kept, stage, {
+      recursive: true,
+      verbatimSymlinks: true,
+      preserveTimestamps: true,
+      mode: constants.COPYFILE_FICLONE,
+    });
+    return true;
   });
   let startWatch: ReturnType<typeof beginWatchedTrial> | undefined;
   const restore: TrialRestore = {
@@ -734,7 +735,7 @@ async function keepRenamed(
   }
   return deferWorkerInstall(dataDir, async () => {
     if (startWatch && moved.state === "running") await startWatch();
-    else if (!startWatch || disarmTrial(dataDir))
+    else if (ownsBackup && (!startWatch || disarmTrial(dataDir)))
       rmSync(previous, { recursive: true, force: true });
     rmSync(old, { recursive: true, force: true });
     await moved.retire();

@@ -140,7 +140,6 @@ import {
   type BackgroundContext,
   readAutomaticStartup,
   readInstalled,
-  readInstalledStrict,
   retireStrays,
   separateMac,
 } from "./background";
@@ -167,12 +166,12 @@ import {
 import {
   finishTrialAcceptance,
   ownsPackageRemovalService,
-  packageRecoveryPending,
   recoverRunningPackageTrial,
   resumeAppImageTrial,
   resumeMacTrial,
   trialIdentity,
   wentBackForHello,
+  workerRemovalInstall,
 } from "./updateTrial";
 import { helperWords, homeLabel } from "./words";
 import { workerMaintenanceClaim } from "./workerMaintenance";
@@ -1517,16 +1516,12 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
           }
           removalClaim = claim;
           try {
-            if (
-              packageRecoveryPending(dataDir) &&
-              !ownsPackageRemovalService(
-                dataDir,
-                options.background?.context ?? null,
-                readInstalledStrict(dataDir).service,
-              )
-            ) {
+            const background = options.background?.context ?? null;
+            const installed = workerRemovalInstall(dataDir, background);
+            if (!installed || !ownsPackageRemovalService(dataDir, background, installed.service)) {
               claim();
               removalClaim = undefined;
+              void end("stopped");
               return;
             }
             joinedHome.leave(
@@ -1538,7 +1533,9 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
           } catch (error) {
             claim();
             removalClaim = undefined;
-            throw error;
+            // i18n-exempt: local removal diagnostic, not a displayed outcome.
+            log(`could not finish worker departure: ${String(error)}`);
+            void end("stopped");
           }
         };
         clearTimeout(removalRetry);

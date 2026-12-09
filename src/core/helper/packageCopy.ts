@@ -10,6 +10,7 @@ import {
   rewriteInBackground,
   type Service,
 } from "./background";
+import { ownsPreparedBackup } from "./backupPreparation";
 import { checkAppTarget, fetchedLauncher, keepApp } from "./join";
 import {
   beginTrial,
@@ -36,9 +37,9 @@ export async function canKeepPackageCopy(
 ): Promise<boolean> {
   try {
     if (
-      [join(context.dataDir, "app", LINUX_APP_FILE), setAsidePath(context.dataDir)].some((path) =>
-        lstatSync(path, { throwIfNoEntry: false }),
-      )
+      lstatSync(join(context.dataDir, "app", LINUX_APP_FILE), { throwIfNoEntry: false }) ||
+      (lstatSync(setAsidePath(context.dataDir), { throwIfNoEntry: false }) &&
+        !ownsPreparedBackup(setAsidePath(context.dataDir)))
     )
       return false;
   } catch {

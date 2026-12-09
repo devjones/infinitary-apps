@@ -12,14 +12,20 @@ import {
   type BackgroundContext,
   disposeWorkerRecovery,
   forgetInstalled,
-  readInstalled,
+  readInstalledStrict,
   serviceFiles,
   stopInBackground,
   workerRecoveryPending,
   writeInstalled,
 } from "./background";
 import { HomeRoute, ROUTE_FILE } from "./route";
-import { cancelTrialForRemoval, preparePackageRemoval, trialPathOf } from "./updateTrial";
+import {
+  cancelTrialForRemoval,
+  ownsPackageRemovalService,
+  preparePackageRemoval,
+  trialPathOf,
+  workerRemovalInstall,
+} from "./updateTrial";
 import { workerMaintenanceClaim } from "./workerMaintenance";
 import { WorkingCopies } from "./workingCopies";
 
@@ -175,6 +181,9 @@ async function cleanUpWhileHeld(
   const joinedHome = new JoinedHome(dataDir, () => {});
   let packageRemoval: Awaited<ReturnType<typeof preparePackageRemoval>>;
   try {
+    const installed = workerRemovalInstall(dataDir, options.background);
+    if (!installed || !ownsPackageRemovalService(dataDir, options.background, installed.service))
+      return finishLater();
     packageRemoval = await preparePackageRemoval(dataDir, options.background);
     if (packageRemoval === false) return finishLater();
     if (workerRecoveryPending(dataDir)) {
@@ -249,7 +258,9 @@ async function cleanUpWhileHeld(
   // then its next run is what finishes the removal. Its file goes first, in
   // one step, so one that stays still has the copy it starts.
   const finished = () => unremoved.length === 0 && !claude.left;
-  const installed = readInstalled(dataDir);
+  const installed = readInstalledStrict(dataDir);
+  if (!ownsPackageRemovalService(dataDir, options.background, installed.service))
+    return finishLater();
   if (packageRemoval && finished()) {
     try {
       // The next cleanup must not fall back to deleting this path after the trial disappears.

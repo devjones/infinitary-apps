@@ -14,7 +14,6 @@ import {
   linuxReadiness,
   pauseInstalledWorker,
   readInstalled,
-  readInstalledStrict,
   recoverWorker,
   restartInBackground,
   resumeInBackground,
@@ -45,6 +44,7 @@ import {
   setAsidePath,
   trialInProgress,
   trialWatchOf,
+  workerRemovalInstall,
 } from "./updateTrial";
 import { homeLabel } from "./words";
 import { workerMaintenanceClaim } from "./workerMaintenance";
@@ -496,9 +496,10 @@ export async function removeFromHome(context: FromHomeContext): Promise<WorkOutc
     // A removal that has not finished has let its home go already, whichever it was.
     if (joined && !expectedHere(joined.grant, context.expected))
       return { firstmate: "refused", reason: "other-home" };
-    const { service } = readInstalledStrict(dataDir);
-    if (!ownsPackageRemovalService(dataDir, background, service))
+    const installed = workerRemovalInstall(dataDir, background);
+    if (!installed || !ownsPackageRemovalService(dataDir, background, installed.service))
       return { firstmate: "refused", reason: "busy" };
+    const { service } = installed;
     const release = await takeFolder(context, service);
     if (signal?.aborted) {
       if (release) {
@@ -580,12 +581,16 @@ async function takeFolder(
 ): Promise<(() => void) | null> {
   const { background, dataDir, signal } = context;
   if (signal?.aborted) return null;
-  if (service && background) await pauseInstalledWorker(background, service);
+  if (service && background) {
+    if (!ownsPackageRemovalService(dataDir, background, service)) return null;
+    await pauseInstalledWorker(background, service);
+  }
   const release = await takeFolderWithin(
     dataDir,
     context.lockWaitMs ?? STOPPED_RUN_WAIT_MS,
     signal,
   );
-  if (!release && service && background) await resumePausedWorker(background, service);
+  if (!release && service && background && ownsPackageRemovalService(dataDir, background, service))
+    await resumePausedWorker(background, service);
   return release;
 }

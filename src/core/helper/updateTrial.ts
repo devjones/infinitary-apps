@@ -1,11 +1,8 @@
 import { spawn } from "node:child_process";
 import { createHash, randomUUID } from "node:crypto";
 import {
-  cpSync,
   existsSync,
   lstatSync,
-  mkdirSync,
-  mkdtempSync,
   readFileSync,
   readlinkSync,
   renameSync,
@@ -32,7 +29,15 @@ import {
   readInstalledStrict,
   type Service,
   serviceLabel,
+  writeInstalled,
 } from "./background";
+import {
+  handOffPreparedBackup,
+  putBack,
+  type RestorePair,
+  savedFiles,
+  setAsidePath,
+} from "./backupPreparation";
 import {
   bootedAt,
   FOLDER_ADMISSION_PREFIX,
@@ -45,8 +50,11 @@ import {
   guardPackageRemovalUnit,
   packageBackupCanBeDisposed,
   packageRestorePairs,
+  recordedMissingPackageBackup,
   restoredPackageUnit,
   unitBelongsToFolder,
+  unitStartsApp,
+  verifiedPackageAcceptance,
 } from "./packageRecoveryFiles";
 import {
   type Launcher,
@@ -88,7 +96,6 @@ import {
 const TRIAL_FILE = "trial.json";
 const WENT_BACK_FILE = "went-back.json";
 const PREVIOUS = ".previous";
-const SET_ASIDE = "before-update";
 
 const restoreSchema = z.strictObject({
   restore: z.array(
@@ -123,6 +130,8 @@ const trialSchema = z.strictObject({
   previous: z.string().min(1),
 });
 type Trial = z.infer<typeof trialSchema>;
+
+export { putBack, setAside, setAsidePath } from "./backupPreparation";
 
 export function previousOf(app: string): string {
   return `${app}${PREVIOUS}`;
@@ -272,6 +281,7 @@ export function beginTrial(
     if (linux) rmSync(`${claim}.linux`, { force: true });
     throw error;
   }
+  handOffPreparedBackup(previous);
 }
 
 /** Once reserved, the switch keeps the claim until its last write or the installer exits. */
@@ -528,12 +538,38 @@ export function ownsPackageRemovalService(
   background: BackgroundContext | null,
   service: Service | null,
 ): boolean {
-  if (!packageRecoveryPending(dataDir) || !service) return true;
+  if (!service?.file.endsWith(".service")) return true;
   return (
-    !!background &&
-    isPackageService(background, service) &&
+    (!background || isPackageService(background, service)) &&
     unitBelongsToFolder(dataDir, service.file)
   );
+}
+
+/** A missing record is manual only when no package trial requires an installed service. */
+export function workerRemovalInstall(dataDir: string, background: BackgroundContext | null) {
+  const installed = readInstalledStrict(dataDir);
+  const path = join(dataDir, "installed.json");
+  if (installed.service || !packageRecoveryPending(dataDir)) return installed;
+  if (lstatSync(path, { throwIfNoEntry: false }) || !background || !("systemctl" in background))
+    return null;
+  const trial = readTrial(trialPath(dataDir));
+  if (!packageTrialPathsAreOwned(dataDir, trial)) return null;
+  const matching = workLabels(background.flavor)
+    .map((label) => backgroundService(background, label))
+    .filter(
+      (service) =>
+        (restoredPackageUnit(dataDir, service.file) ||
+          unitStartsApp(dataDir, service.file, trial.app)) &&
+        !!packageRestorePairs(dataDir, trial.previous, service),
+    );
+  const [service] = matching;
+  if (matching.length !== 1 || !service) return null;
+  const recovered = {
+    service,
+    app: unitStartsApp(dataDir, service.file, trial.app) ? trial.app : null,
+  };
+  writeInstalled(dataDir, recovered);
+  return recovered;
 }
 
 function packageTrialPathsAreOwned(dataDir: string, trial: Trial): boolean {
@@ -610,13 +646,19 @@ export async function recoverPackageTrial(
       finishPackageRollback(path, trial, existsSync(ending) ? ending : going, restored);
       return true;
     }
-    if (!backup && abandonedRollback && installed.app === null && existsSync(ending)) {
+    const disposal = packageDisposalFile(dataDir, trial);
+    if (
+      abandonedRollback &&
+      installed.app === null &&
+      existsSync(ending) &&
+      (!backup || recordedMissingPackageBackup(disposal))
+    ) {
       // The old writer finished restoring both files before removing its backup.
       if (!installed.service || !restoredPackageUnit(dataDir, unit)) return false;
-      discardPackagePublication(trial.previous, trial.app, path);
+      if (!backup && !existsSync(disposal)) writePrivate(disposal, "absent");
+      if (!backup) discardPackagePublication(trial.previous, trial.app, path);
       if (!(await reload())) return false;
-      writePrivate(restored, "");
-      finishPackageRollback(path, trial, ending, restored);
+      finishPackageRollback(path, trial, ending, restored, false);
       return true;
     }
     if (!pairs) return false;
@@ -663,8 +705,14 @@ export async function recoverPackageTrial(
   }
 }
 
-function finishPackageRollback(path: string, trial: Trial, ending: string, restored: string): void {
-  discardBackup(trial);
+function finishPackageRollback(
+  path: string,
+  trial: Trial,
+  ending: string,
+  restored: string,
+  dispose = true,
+): void {
+  if (dispose) discardBackup(trial);
   rmSync(path, { force: true });
   rmSync(ending, { force: true });
   rmSync(`${restored.slice(0, -".restored".length)}.going`, { force: true });
@@ -717,9 +765,16 @@ export function finishTrialAcceptance(
       )
         return "gone";
     }
-    if (alreadyAccepted && !existsSync(ending)) return "gone";
+    const receipt = `${claimPath(path, trial)}.accepted`;
+    if (
+      alreadyAccepted &&
+      (!existsSync(ending) ||
+        (trial.packageInstaller && !verifiedPackageAcceptance(receipt, ending)))
+    )
+      return "gone";
     const accepted = takeTrial(dataDir, (record) => {
       if (record.packageInstaller) {
+        if (!alreadyAccepted) writePrivate(receipt, readFileSync(ending));
         const { service } = readInstalledStrict(dataDir);
         if (
           !service ||
@@ -733,8 +788,10 @@ export function finishTrialAcceptance(
       }
       discardBackup(record);
     });
-    if (accepted === "ended" && trial.packageInstaller)
+    if (accepted === "ended" && trial.packageInstaller) {
+      rmSync(receipt, { force: true });
       rmSync(packageDisposalFile(dataDir, trial), { force: true });
+    }
     return accepted === "ended" ? "done" : "gone";
   } finally {
     release();
@@ -762,44 +819,56 @@ export async function preparePackageRemoval(
   const going = `${claim}.going`;
   const switching = `${claim}.switching`;
   const restored = `${claim}.restored`;
-  if (existsSync(going) || existsSync(restored)) {
-    if (!(await packageWatcherStopped(background, trial))) return false;
+  const installed = workerRemovalInstall(dataDir, background);
+  if (!installed?.service || !background || !("systemctl" in background)) return false;
+  const { service } = installed;
+  if (!ownsPackageRemovalService(dataDir, background, service)) return false;
+  const recovering = existsSync(going) || existsSync(restored);
+  if (recovering && !(await packageWatcherStopped(background, trial))) return false;
+  const takingSwitch = existsSync(switching);
+  if (takingSwitch && (!trial.packageInstaller || holderAlive(switching, trial.packageInstaller)))
+    return false;
+  if (!ownsPackageRemovalService(dataDir, background, service)) return false;
+  const pairs = packageRestorePairs(dataDir, trial.previous, service);
+  const identity = packagePublicationIdentity(trial.previous, trial.app, pairs ? path : undefined);
+  const backupIdentity = pairs && disposalBackupIdentity(dataDir, trial.previous);
+  if (!restoredPackageUnit(dataDir, service.file)) {
+    const fallback = join(trial.previous, `0-${basename(service.file)}`);
+    if (restoredPackageUnit(dataDir, fallback)) writePrivate(service.file, readFileSync(fallback));
+    else guardPackageRemovalUnit(service.file, true);
+    if (!(await background.systemctl(["--user", "daemon-reload"])).ok) return false;
+    if (!restoredPackageUnit(dataDir, service.file)) return false;
+  }
+  if (!ownsPackageRemovalService(dataDir, background, service)) return false;
+  if (installed.app === trial.app && !pairs && !canDisposePackage(dataDir, trial, false))
+    return false;
+  if (recovering) {
     if (existsSync(going)) renameSync(going, ending);
     else if (!existsSync(ending)) writePrivate(ending, readFileSync(path));
     rmSync(restored, { force: true });
   } else if (!existsSync(ending)) {
-    const takingSwitch = existsSync(switching);
-    if (takingSwitch && (!trial.packageInstaller || holderAlive(switching, trial.packageInstaller)))
-      return false;
     renameSync(takingSwitch ? switching : claim, ending);
   }
-  const installed = readInstalledStrict(dataDir);
-  const { service } = installed;
-  if (
-    service &&
-    (!background ||
-      !isPackageService(background, service) ||
-      (existsSync(service.file) && !unitBelongsToFolder(dataDir, service.file)))
-  )
-    return false;
-  const pairs = service && packageRestorePairs(dataDir, trial.previous, service);
-  const identity = packagePublicationIdentity(trial.previous, trial.app, pairs ? path : undefined);
-  const backupIdentity = pairs && disposalBackupIdentity(dataDir, trial.previous);
   return {
     app: trial.app,
     prepareResume: async () => {
-      if (!service || !background || !("systemctl" in background)) return false;
       if (!unitBelongsToFolder(dataDir, service.file)) return false;
       if (backupIdentity && disposalBackupIdentity(dataDir, trial.previous) === backupIdentity) {
         const verified = packageRestorePairs(dataDir, trial.previous, service);
         if (verified) putBack(verified);
       }
-      const safe = restoredPackageUnit(dataDir, service.file);
-      guardPackageRemovalUnit(service.file, !safe);
-      return (await background.systemctl(["--user", "daemon-reload"])).ok && safe;
+      if (!restoredPackageUnit(dataDir, service.file)) return false;
+      guardPackageRemovalUnit(service.file, false);
+      return (
+        (await background.systemctl(["--user", "daemon-reload"])).ok &&
+        restoredPackageUnit(dataDir, service.file)
+      );
     },
     finish: () => {
-      if (!packageTrialPathsAreOwned(dataDir, trial))
+      if (
+        !packageTrialPathsAreOwned(dataDir, trial) ||
+        !ownsPackageRemovalService(dataDir, background, service)
+      )
         throw new Error("The package removal paths changed.");
       const current = lstatSync(trial.app, { bigint: true, throwIfNoEntry: false });
       if (identity && current?.isFile() && `${current.dev}:${current.ino}` === identity)
@@ -812,6 +881,7 @@ export async function preparePackageRemoval(
       if (takeTrial(dataDir, discard ? discardBackup : undefined) !== "ended")
         throw new Error("The package removal claim was lost.");
       rmSync(packageDisposalFile(dataDir, trial), { force: true });
+      rmSync(`${claim}.accepted`, { force: true });
       forgetWentBack(dataDir);
     },
   };
@@ -848,8 +918,6 @@ function forgetWentBack(dataDir: string): void {
  * for a restart; an update that rewrote the agent puts its file and record
  * back too and has the agent read anew (`TrialWatch.reload`).
  */
-type RestorePair = { from: string; to: string; copy?: true };
-
 export type TrialRestore = {
   restore: readonly RestorePair[];
   remove: readonly string[];
@@ -1724,77 +1792,4 @@ export async function watchTrial(
       else resolve();
     });
   });
-}
-
-/**
- * Where an update that rewrites the agent, or keeps a copy under another
- * path, sets aside what it replaces until the new copy reached the home:
- * the trial's previous, which ending the trial takes away whole.
- */
-export function setAsidePath(dataDir: string): string {
-  return join(dataDir, "app", SET_ASIDE);
-}
-
-/**
- * Sets aside what an update is about to replace, inside `previous`: a file
- * copied (an agent's file, the record), or a copy of the app moved, in
- * order. Answers where each goes back. A path that is not there is skipped,
- * so nothing is put back in its place.
- */
-export function setAside(
-  previous: string,
-  items: readonly { path: string; move?: boolean }[],
-): RestorePair[] {
-  mkdirSync(dirname(previous), { recursive: true, mode: 0o700 });
-  mkdirSync(previous, { mode: 0o700 });
-  const pairs: RestorePair[] = [];
-  items.forEach(({ path, move }, index) => {
-    if (!existsSync(path)) return;
-    const from = join(previous, `${index}-${basename(path)}`);
-    if (move) renameSync(path, from);
-    else cpSync(path, from, { recursive: true, verbatimSymlinks: true, preserveTimestamps: true });
-    pairs.push({ from, to: path, ...(move ? {} : { copy: true as const }) });
-  });
-  return pairs;
-}
-
-function savedFiles(previous: string, paths: readonly string[]): RestorePair[] {
-  return paths.map((to, index) => ({
-    from: join(previous, `${index}-${basename(to)}`),
-    to,
-    copy: true,
-  }));
-}
-
-/** Puts back at once what `setAside` set aside, for an update that stopped before its trial began. */
-export function putBack(pairs: readonly RestorePair[], previous?: string): void {
-  for (const { from, to, copy } of pairs) {
-    if (!existsSync(from)) continue;
-    if (copy) {
-      const temp = mkdtempSync(join(dirname(to), ".infinitary-restore-"));
-      const staged = join(temp, basename(to));
-      try {
-        cpSync(from, staged, { recursive: true, verbatimSymlinks: true, preserveTimestamps: true });
-        const current = lstatSync(to, { throwIfNoEntry: false });
-        if ((!current || current.isFile()) && lstatSync(staged).isFile()) {
-          renameSync(staged, to);
-          continue;
-        }
-        const displaced = join(temp, "displaced");
-        if (existsSync(to)) renameSync(to, displaced);
-        try {
-          renameSync(staged, to);
-        } catch (error) {
-          if (existsSync(displaced)) renameSync(displaced, to);
-          throw error;
-        }
-      } finally {
-        rmSync(temp, { recursive: true, force: true });
-      }
-    } else {
-      rmSync(to, { recursive: true, force: true });
-      renameSync(from, to);
-    }
-  }
-  if (previous) rmSync(previous, { recursive: true, force: true });
 }

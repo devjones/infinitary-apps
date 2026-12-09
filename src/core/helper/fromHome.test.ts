@@ -1283,7 +1283,12 @@ done
     const app = join(at.dataDir, "app", "infinitary.AppImage");
     writeFileSync(app, "prior AppImage");
     mkdirSync(dirname(wantedBy(old.file)), { recursive: true });
-    writeFileSync(old.file, "prior unit");
+    const priorUnit = serviceUnit({
+      dataDir: at.dataDir,
+      launcher: { executable: app, args: [] },
+      env: {},
+    });
+    writeFileSync(old.file, priorUnit);
     symlinkSync(old.file, wantedBy(old.file));
     writeInstalled(at.dataDir, { service: old, app });
     writeFileSync(
@@ -1363,7 +1368,7 @@ done
       expect(spawnSync(preStart.executable, [...preStart.args]).status).toBe(0);
     } else expect(resumeAppImageTrial(at.dataDir, background)).toBe(true);
     await expect.poll(() => existsSync(trialPathOf(at.dataDir)), { timeout: 5_000 }).toBe(false);
-    expect(readFileSync(wantedBy(old.file), "utf8")).toBe("prior unit");
+    expect(readFileSync(wantedBy(old.file), "utf8")).toBe(priorUnit);
     expect(existsSync(next.file)).toBe(false);
     expect(readdirSync(dirname(wantedBy(old.file)))).toEqual([old.label]);
     expect(readInstalled(at.dataDir)).toEqual({ service: old, app });

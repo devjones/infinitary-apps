@@ -4,6 +4,7 @@ import { z } from "zod";
 import { writePrivate } from "../devices/identity";
 import { PACKAGE_TYPE_FILE, shellWord } from "../update/linuxInstall";
 import { disposalBackupIdentity, type Service, serviceUnit } from "./background";
+import { appLauncher } from "./launcher";
 
 export function packageRestorePairs(dataDir: string, previous: string, service: Service) {
   const pairs = [service.file, join(dataDir, "installed.json")].map((to, index) => ({
@@ -65,6 +66,17 @@ export function unitBelongsToFolder(dataDir: string, unit: string): boolean {
   );
 }
 
+export function unitStartsApp(dataDir: string, unit: string, app: string): boolean {
+  if (!unitBelongsToFolder(dataDir, unit)) return false;
+  // i18n-exempt: systemd directives, not text shown to a person.
+  const starts = (text: string) => text.split("\n").filter((line) => line.startsWith("ExecStart="));
+  const [expected] = starts(
+    serviceUnit({ dataDir, launcher: { executable: app, args: [] }, env: {} }),
+  );
+  const actual = starts(readFileSync(unit, "utf8"));
+  return actual.length === 1 && actual[0] === expected;
+}
+
 export function restoredPackageUnit(dataDir: string, unit: string): boolean {
   if (!unitBelongsToFolder(dataDir, unit)) return false;
   // i18n-exempt: legacy units lack the explicit background marker; systemd still owns them.
@@ -80,12 +92,23 @@ export function restoredPackageUnit(dataDir: string, unit: string): boolean {
     const actual = realpathSync(command);
     const parent = dirname(actual);
     if (actual.startsWith(`${realpathSync(dataDir)}/`)) return false;
-    const wrapper = basename(parent) === "launcher" && basename(dirname(parent)) === "resources";
-    const resources = wrapper ? dirname(parent) : join(parent, "resources");
-    const program = join(dirname(resources), "infinitary");
-    if (basename(actual) !== "infinitary" || (!wrapper && actual !== program)) return false;
-    const packageKind = readFileSync(join(resources, PACKAGE_TYPE_FILE), "utf8").trim();
-    if (!["deb", "rpm", "arch"].includes(packageKind)) return false;
+    const nixProgram = join(dirname(parent), "lib", "infinitary", "infinitary");
+    const program = basename(parent) === "bin" ? nixProgram : actual;
+    const resourcesDir = join(dirname(program), "resources");
+    const kind = readFileSync(join(resourcesDir, PACKAGE_TYPE_FILE), "utf8").trim();
+    if (basename(actual) !== "infinitary" || !["deb", "rpm", "arch", "nix"].includes(kind))
+      return false;
+    const expected = appLauncher({
+      packaged: true,
+      platform: "linux",
+      execPath: program,
+      appDir: "",
+      resourcesDir,
+      env: {},
+      program: true,
+      onPath: () => undefined,
+    });
+    if (realpathSync(expected.executable) !== actual) return false;
     for (const file of [actual, program]) {
       if (!statSync(file).isFile()) return false;
       accessSync(file, constants.X_OK);
@@ -144,4 +167,18 @@ export function packageBackupCanBeDisposed(
   if (!verified) return false;
   writePrivate(receipt, identity);
   return true;
+}
+
+export function recordedMissingPackageBackup(receipt: string): boolean {
+  return (
+    !!lstatSync(receipt, { throwIfNoEntry: false })?.isFile() &&
+    readFileSync(receipt, "utf8") === "absent"
+  );
+}
+
+export function verifiedPackageAcceptance(receipt: string, claim: string): boolean {
+  return (
+    !!lstatSync(receipt, { throwIfNoEntry: false })?.isFile() &&
+    readFileSync(receipt).equals(readFileSync(claim))
+  );
 }

@@ -32,6 +32,7 @@ import { readMoveRecord, WORKER_HANDOVER } from "../folderMove/record";
 import { hostEnv } from "../hostEnv";
 import { moveLockPathFor, moveLockRunning } from "../storage/moveLock";
 import { isProfileRetired, RETIRED_PROFILE_MARKER } from "../storage/retiredProfile";
+import { handOffPreparedBackup } from "./backupPreparation";
 import { onHomeMac } from "./homePlace";
 import type { SystemdRuntime } from "./linuxStartup";
 import {
@@ -719,6 +720,7 @@ export function stageWorkerRecovery(dataDir: string, files: WorkerRecoveryFiles)
       enrollment: workerEnrollment(dataDir),
     }),
   );
+  if (files.previous) handOffPreparedBackup(files.previous);
 }
 
 export function clearWorkerRecovery(dataDir: string): void {

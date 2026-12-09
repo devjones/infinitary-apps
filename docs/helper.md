@@ -441,14 +441,19 @@ On any version from `WORK_UPDATE_SINCE` on, the run answers its home's update or
    Under managed restriction an installed worker finishes committed removal before any remote work.
    It retries pending local recovery without the network or holding the work folder, backing off repeated faults.
    Before pausing a worker for removal, the service definition must lead to its work folder.
-   Replay verifies the saved and current routes and recognizes the package program, its launcher and supported old aliases.
+   Replay verifies the saved and current routes and uses the package worker’s launcher rules.
+   These rules allow a Nix profile and old aliases that resolve to a worker program, not the personal Linux package wrapper.
    Both shipped `work run` units and units marked `--background` can recover.
    It replaces each saved regular file without briefly removing the file already there.
    A disposal receipt names the validated backup through manager reload and until deletion finishes.
-   Subsequent updates refuse an occupied backup path instead of reusing it.
+   Backup preparation copies off-path and records its identity before publishing it.
+   An interrupted preparation can replace its own backup, but never an unrelated occupant.
    Removal uses the verified package launcher until local cleanup finishes and removes a trial copy only when it owns that copy.
+   Removal verifies and redirects automatic startup before taking the trial claim.
+   With a verified package program, the login entry can retry local removal even if the saved install record needs repair.
    If no launcher can be verified, a pre-start guard blocks automatic launch and the local removal record remains pending.
-   A restricted installed worker can finish accepted-copy disposal without waiting for the home to reconnect.
+   A restricted installed worker can finish accepted-copy disposal without reconnecting only when the same claim has a saved acceptance receipt.
+   An older ending claim alone does not distinguish a rollback from acceptance.
    If the trial unit starts without its watcher, it blocks the AppImage and asks a transient service to restore the package.
    The backup stays until that service observes systemd complete the restart.
    Later updates replace the kept AppImage as usual; the package and its `infinitary` command are not updated or removed.
