@@ -15,9 +15,11 @@ import androidx.webkit.WebViewAssetLoader
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 import com.getinfinitary.kit.PhoneCard
+import com.getinfinitary.kit.PhoneCardAssets
 import com.getinfinitary.kit.PhoneDraftSync
 import com.getinfinitary.kit.PhoneJson
 import com.getinfinitary.kit.PhoneMessages
+import com.getinfinitary.kit.PhoneSession
 import com.getinfinitary.kit.bool
 import com.getinfinitary.kit.get
 import com.getinfinitary.kit.list
@@ -29,7 +31,12 @@ import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
 import java.io.ByteArrayInputStream
 import java.security.MessageDigest
 import java.util.Base64
@@ -38,7 +45,8 @@ import java.util.Base64
  * One card's body: the generated card runtime (`CardHost.generated.js`) in a sandboxed Android System WebView, the
  * iPhone's `CardWebView` on Android. The trusted page is the app's own; the card's HTML runs only inside its opaque
  * frame, which can reach neither this host nor the network. The page reaches native code through one message listener
- * that answers only the app's own origin and only its main frame.
+ * that answers only the app's own origin and only its main frame. The card's pictures, fonts and recordings come from
+ * `assets`, the card's closed namespace read through the pinned connection, never from an arbitrary URL or path.
  */
 @SuppressLint("SetJavaScriptEnabled", "ViewConstructor")
 class CardBody(
@@ -48,6 +56,7 @@ class CardBody(
     private var fill: JsonElement,
     private val events: Events,
     private val scope: CoroutineScope,
+    private val assets: PhoneCardAssets,
 ) : WebView(context) {
     /** What the body tells the card around it. */
     interface Events {
@@ -56,13 +65,19 @@ class CardBody(
         fun draft(text: String)
         fun link(uri: Uri)
         fun notice(words: String)
+        /** A picture, diagram, recording or proof log the captain pressed, as the page described it. */
+        fun present(presentation: JsonElement)
+        /** A sound clip the captain pressed Listen on, a minted clip's name this card's body names. */
+        fun sound(clip: JsonElement)
         /** A choice the body's own button made; answers the computer's result, or throws its refusal. */
         suspend fun action(id: String, value: JsonElement): JsonElement
     }
 
     private val main = Handler(Looper.getMainLooper())
-    private val assets = WebViewAssetLoader.Builder().addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(context)).build()
+    private val pages = WebViewAssetLoader.Builder().addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(context)).build()
     private var closed = false
+    /** The asset reads in flight, which closing the body stops. */
+    private val loading = SupervisorJob()
     private var mounted = false
     private var ready = false
 
@@ -91,6 +106,7 @@ class CardBody(
 
     fun close() {
         closed = true
+        loading.cancel()
         main.removeCallbacksAndMessages(null)
         stopLoading()
         destroy()
@@ -182,8 +198,15 @@ class CardBody(
             }
             "mac-only" -> { events.notice(PhoneMessages.`phoneCardsDoThisOn`(`computer` = PhoneMessages.`phoneJoinYourComputer`())); answer(null) }
             "ready" -> { ready = true; answer(null) }
-            "pong", "mounted", "questioned", "expand", "annotation-idle", "point-exit", "image", "demo", "log" -> answer(null)
-            // Live reads, data files, sounds and notes on a card arrive with the screens that show them.
+            "image", "demo", "log" -> { payload?.let(events::present); answer(null) }
+            "sound" -> {
+                // The page checked the clip is one this card's body names; this checks it is a minted clip's name once more.
+                val src = payload["src"].text
+                if (card.isPast || src == null || !SOUND.matches(src)) return answer(null, PhoneMessages.`phoneCardWebCannotDo`())
+                payload?.let(events::sound); answer(null)
+            }
+            "pong", "mounted", "questioned", "expand", "annotation-idle", "point-exit" -> answer(null)
+            // Live reads, data files and notes on a card arrive with the screens that show them.
             else -> answer(null, PhoneMessages.`phoneCardWebCannotDo`())
         }
     }
@@ -194,18 +217,12 @@ class CardBody(
             // The trusted page itself reaches here as the data URL loadDataWithBaseURL makes of it; answering it with
             // the 404 below would leave every body on WebView's error page. Navigations away are refused below.
             if (request.isForMainFrame && url.scheme == "data") return null
-            // The card's typefaces, from the app's own copy (the frame's CSP allows fonts from this scheme alone).
-            if (url.scheme == "app-frame" && url.host == "fonts") {
-                val name = url.lastPathSegment.orEmpty()
-                if (Regex("^[a-z0-9-]+\\.woff2$").matches(name)) {
-                    runCatching { context.assets.open("cards/$name") }.getOrNull()?.let { stream ->
-                        return WebResourceResponse("font/woff2", null, 200, "OK", mapOf("Access-Control-Allow-Origin" to "*"), stream)
-                    }
-                }
-            }
-            if (url.scheme == "https" && url.host == Uri.parse(ORIGIN).host) assets.shouldInterceptRequest(url)?.let { return it }
-            // Nothing else loads: no network, and no picture or media until the screens that read them from the computer.
-            return WebResourceResponse("text/plain", "utf-8", 404, "Not found", emptyMap(), ByteArrayInputStream(ByteArray(0)))
+            // The design system's fonts from the app's own copy, and the card's pictures, typefaces and recordings from
+            // the computer, by their minted names alone (the frame's CSP allows images and fonts from this scheme).
+            if (url.scheme == "app-frame" && request.method == "GET") served(url.toString(), assets, loading)?.let { return it }
+            if (url.scheme == "https" && url.host == Uri.parse(ORIGIN).host) pages.shouldInterceptRequest(url)?.let { return it }
+            // Nothing else loads: no network, no path and no address outside the card's namespace.
+            return notFound()
         }
 
         override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean = true
@@ -215,6 +232,30 @@ class CardBody(
 
     companion object {
         const val ORIGIN = "https://appassets.androidplatform.net"
+        private val SOUND = Regex("^app-frame://media/[A-Za-z0-9_-]{1,64}-[0-9a-f]{32}\\.(m4a|mp3|wav)$")
+
+        /**
+         * An address in `assets`' namespace, on one of `hosts` where they are named, read on the main thread where the
+         * session lives while the WebView thread that asked waits for it; cancelling `job` stops the wait. A read waits
+         * while the computer is out of reach, as the iPhone's does, so a card drawn before its pictures could be read
+         * still shows them once the computer answers. Null for any other address.
+         */
+        fun served(address: String, assets: PhoneCardAssets, job: Job, hosts: Set<String>? = null): WebResourceResponse? {
+            val (host, _) = PhoneCardAssets.served(address) ?: return null
+            if ((hosts != null && host !in hosts) || Looper.myLooper() == Looper.getMainLooper()) return null
+            val asset = runCatching { runBlocking { withContext(job + Dispatchers.Main) { assets.load(address) } } }.getOrNull() ?: return null
+            // WebView writes the type and length from the response itself; naming them here too sends each twice.
+            val headers = mapOf("Access-Control-Allow-Origin" to "*", "X-Content-Type-Options" to "nosniff")
+            return WebResourceResponse(asset.contentType, null, 200, "OK", headers, ByteArrayInputStream(asset.bytes))
+        }
+
+        fun notFound() = WebResourceResponse("text/plain", "utf-8", 404, "Not found", emptyMap(), ByteArrayInputStream(ByteArray(0)))
+
+        /** A card's assets as the app reads them: its fonts from the app's own copy, the rest from the computer. */
+        fun assets(context: Context, session: PhoneSession) = PhoneCardAssets(
+            read = session::readCardFile,
+            font = { name -> runCatching { context.assets.open("cards/$name").use { it.readBytes() } }.getOrNull() },
+        )
 
         /** Whether this phone's System WebView can carry the page's messages; one from before 2020 cannot. */
         val supported: Boolean get() = WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)
