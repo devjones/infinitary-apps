@@ -628,11 +628,20 @@ export function systemdLifecycle(
       return after === "available" ? "failed" : after;
     },
     /** A stop acknowledged for an inactive unit did not pause anything. */
-    async pause(unit: string, signal?: AbortSignal, beforeStop?: () => void): Promise<StopAnswer> {
+    async pause(
+      unit: string,
+      signal?: AbortSignal,
+      beforeStop?: () => void,
+      verify?: () => Promise<boolean>,
+    ): Promise<StopAnswer> {
       const before = await activity(unit);
       if (signal?.aborted) return { kept: false, acknowledged: false, said: "cancelled" };
       if (before !== "running")
         return { kept: before === "unknown", acknowledged: false, said: before };
+      if (verify && !(await verify()))
+        // i18n-exempt: internal service-manager diagnostic for the refused pause.
+        return { kept: true, acknowledged: false, said: "worker route changed" };
+      if (signal?.aborted) return { kept: false, acknowledged: false, said: "cancelled" };
       beforeStop?.();
       return lifecycle.stop(unit);
     },
@@ -709,4 +718,20 @@ export function runManager(
       },
     );
   });
+}
+
+/** The system's own launchctl, which a test never reaches. */
+export const systemLaunchctl: Launchctl = launchctlAt("/bin/launchctl");
+
+/** A development run's stand-in for launchctl or systemctl, which tests use so no real agent is ever loaded. */
+export function launchctlAt(program: string): Launchctl {
+  return Object.assign(
+    (args: readonly string[], output?: "unicode-xml") => runManager(program, args, output),
+    { program },
+  );
+}
+
+/** This Linux computer's own systemctl, where its search path finds it. */
+export function systemSystemctl(program: string): Systemctl {
+  return launchctlAt(program);
 }

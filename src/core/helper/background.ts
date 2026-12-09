@@ -324,6 +324,7 @@ type Adapter = {
     service: Service,
     signal?: AbortSignal,
     beforeStop?: () => void,
+    verify?: () => Promise<boolean>,
   ) => Promise<WorkerPause>;
   /** Starts it again after a pause that changed nothing. */
   resume: (context: BackgroundContext, service: Service) => Promise<void>;
@@ -398,10 +399,12 @@ const AGENTS: Record<"launchd" | "systemd" | "schtasks", Adapter> = {
     load: (context, service, signal) => systemdOf(context).load(service.label, undefined, signal),
     // Not waited for: run from the service itself, the stop ends this process.
     unload: (context, service) => systemdOf(context).letGo(service.label),
-    pause: async (context, service, signal, beforeStop) => {
+    pause: async (context, service, signal, beforeStop, verify) => {
+      const owned =
+        verify ?? (async () => (await effectiveWorkerRoute(context, service)) === "owned");
       const result = await paused(
         service,
-        systemdOf(context).pause(service.label, signal, beforeStop),
+        systemdOf(context).pause(service.label, signal, beforeStop, owned),
       );
       return signal?.aborted && result === "unchanged" ? "refused" : result;
     },
@@ -1671,7 +1674,12 @@ export function handoverAgentPauses(
         );
       }
       const definition = await pausedRunDefinition(context, service, holder);
-      if (definition === null || (await adapterOf(context).pause(context, service)) !== "paused")
+      if (definition === null) return false;
+      const verify = () => loadedRunDefinition(context, service, definition);
+      if (
+        (await adapterOf(context).pause(context, service, undefined, undefined, verify)) !==
+        "paused"
+      )
         return false;
       pausedRuns.set(service.file, definition);
       return true;
@@ -1781,18 +1789,4 @@ export async function backgroundState(
   return adapterOf(context).state(context, service);
 }
 
-/** The system's own launchctl, which a test never reaches. */
-export const systemLaunchctl: Launchctl = launchctlAt("/bin/launchctl");
-
-/** A development run's stand-in for launchctl or systemctl, which tests use so no real agent is ever loaded. */
-export function launchctlAt(program: string): Launchctl {
-  return Object.assign(
-    (args: readonly string[], output?: "unicode-xml") => runManager(program, args, output),
-    { program },
-  );
-}
-
-/** This Linux computer's own systemctl, where its search path finds it. */
-export function systemSystemctl(program: string): Systemctl {
-  return launchctlAt(program);
-}
+export { launchctlAt, systemLaunchctl, systemSystemctl } from "./serviceLifecycle";

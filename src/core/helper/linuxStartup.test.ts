@@ -22,6 +22,7 @@ import {
   bootUnit,
   handoverAgentPauses,
   pauseInstalledWorker,
+  pauseNewerWork,
   readAutomaticStartup,
   readInstalled,
   recoverWorker,
@@ -389,6 +390,42 @@ describe("Linux worker setup and reconnect classification", () => {
     expect(calls.some((args) => args[1] === "stop")).toBe(false);
     expect(workerRecoveryPending(context.dataDir)).toBe(false);
   });
+
+  // docs/helper.md: only the effective worker for this folder can be paused.
+  it.each(["installed pause", "newer work"] as const)(
+    "does not stop a route replaced during the activity read in %s",
+    async (operation) => {
+      const { context, calls } = setup({ runtime: "systemd", user: true });
+      if (!("systemctl" in context)) throw new Error("Expected systemd");
+      const launcher = { executable: "/opt/infinitary/infinitary", args: [] };
+      await startInBackground(context, { launcher, env: {}, app: null });
+      const { service } = readInstalled(context.dataDir);
+      if (!service) throw new Error("No prior unit");
+      const otherFolder = join(context.homeDir, "other-work");
+      const foreign = serviceUnit({ dataDir: otherFolder, launcher, env: {} });
+      let activityRead = false;
+      const manager = context.systemctl;
+      const checking = {
+        ...context,
+        systemctl: async (args: readonly string[]) => {
+          const observed = await manager(args);
+          if (args.includes("--property=ActiveState")) {
+            activityRead = true;
+            writeFileSync(service.file, foreign);
+          }
+          return observed;
+        },
+      };
+      calls.length = 0;
+      if (operation === "installed pause")
+        await expect(pauseInstalledWorker(checking, service)).resolves.toBe("refused");
+      else await pauseNewerWork(checking);
+      expect(activityRead).toBe(true);
+      expect(calls.filter(([, verb]) => verb === "stop")).toEqual([]);
+      expect(readFileSync(service.file, "utf8")).toBe(foreign);
+      expect(workerRecoveryPending(context.dataDir)).toBe(false);
+    },
+  );
 
   it.each(["refused while active", "logged out", "already inactive"])(
     "reports the installed worker pause accurately when %s",
