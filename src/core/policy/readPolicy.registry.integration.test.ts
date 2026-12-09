@@ -70,6 +70,41 @@ const LISTS_READ = {
   unknownValues: [{ key: "allowRemoteAccess", value: "tablets" }],
 };
 
+/**
+ * The shipped approval keys (docs/managed-policy.md, "Approval modes"): the
+ * allowed modes as a REG_MULTI_SZ, with a mode this version does not know,
+ * and the review rules as a subkey of REG_MULTI_SZ values, one per list.
+ */
+function setApproval(key: string): void {
+  setValue(key, "allowedApprovalModes", "REG_MULTI_SZ", "auto\\0ask\\0yolo");
+  setValue(
+    `${key}\\autoReview`,
+    "environment",
+    "REG_MULTI_SZ",
+    "Trusted source control: git.example.com/acme",
+  );
+  setValue(
+    `${key}\\autoReview`,
+    "soft_deny",
+    "REG_MULTI_SZ",
+    "Pushing to a release branch\\0Deleting a cloud storage bucket",
+  );
+}
+
+/** What `setApproval` reads as. */
+const APPROVAL_READ = {
+  state: "read",
+  values: {
+    allowedApprovalModes: ["auto", "ask"],
+    autoReview: {
+      environment: ["Trusted source control: git.example.com/acme"],
+      soft_deny: ["Pushing to a release branch", "Deleting a cloud storage bucket"],
+    },
+  },
+  unknownKeys: [],
+  unknownValues: [{ key: "allowedApprovalModes", value: "yolo" }],
+};
+
 /** Denies or allows this account reading the key's values, as an administrator's rights might. */
 function refuseReading(key: string, refuse: boolean): void {
   const script = [
@@ -170,6 +205,14 @@ describe.runIf(process.platform === "win32")("a Windows policy key", () => {
     ]);
   });
 
+  it("reads the approval modes' REG_MULTI_SZ and the review rules' subkey", async () => {
+    const { key, location } = throwawayKey();
+    setApproval(key);
+    expect(await readPolicySources(placesFor(key), systemPolicyIo())).toEqual([
+      { kind: "windows-user", location, ...APPROVAL_READ },
+    ]);
+  });
+
   it("reads a list subkey with a value that is not numbered as unreadable", async () => {
     const { key } = throwawayKey();
     setValue(`${key}\\allowRemoteAccess`, "first", "REG_SZ", "phones");
@@ -239,6 +282,14 @@ describe.runIf(process.platform === "win32")("a Windows policy key", () => {
         setLists(key);
         expect(await readPolicySources(placesFor(key), regRefusedIo(mode), LIST_RULES)).toEqual([
           { kind: "windows-user", location, ...LISTS_READ },
+        ]);
+      });
+
+      it("reads the approval modes' REG_MULTI_SZ and the review rules' subkey", async () => {
+        const { key, location } = throwawayKey();
+        setApproval(key);
+        expect(await readPolicySources(placesFor(key), regRefusedIo(mode))).toEqual([
+          { kind: "windows-user", location, ...APPROVAL_READ },
         ]);
       });
 
