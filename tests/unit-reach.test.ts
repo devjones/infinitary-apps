@@ -523,6 +523,24 @@ describe("local direct unit reach", () => {
     expect(directUnitReach(["src/shared/voice.ts"], readers, root)).toEqual([]);
   });
 
+  // docs/testing.md, "What a task branch requests": src/shared/cards.ts re-exports what a card's
+  // footer click carries from its owner and is a hub over TWO_HOP_IMPORTER_CAP, so a test naming
+  // an answer export through it, one parsing answers as it runs and a browser test whose window
+  // reads them reach the owner only by its row.
+  it("keeps the readers of a card's answers selected through cards.ts", () => {
+    const readers = [
+      "src/core/orchestrator/answeredQuestion.test.ts",
+      "src/core/orchestrator/cardEmit.test.ts",
+      "tests/browser/card-drafts.test.tsx",
+    ];
+    expect(directUnitReach(["src/shared/cardAnswers.ts"], readers, root)).toEqual(readers);
+    const reach = selectLinuxReach(["src/shared/cardAnswers.ts"], root);
+    expect([...reach.run, ...reach.elsewhere.map(({ file }) => file)]).toEqual(
+      expect.arrayContaining(readers),
+    );
+    expect(directUnitReach(["src/shared/voice.ts"], readers, root)).toEqual([]);
+  });
+
   // docs/testing.md, "What a task branch requests": most shell tests reach the shell's owners
   // only through tests/helpers/viewShell.ts or besideShell.ts and Shell, three hops away.
   it("keeps the shell tests selected for the shell's owners", () => {
