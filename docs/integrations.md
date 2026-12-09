@@ -611,7 +611,7 @@ The answers this Mac kept for its callbacks go at once.
 ## An outside work item
 
 An issue, ticket or request kept in a tracker an integration reaches is read, answered and closed through that integration's own actions, by the item's side-effect task (`docs/task-graph.md`, "A side-effect task"; the Outside work items runbook in `docs/runbooks.md`).
-That task is an ordinary crewmate unless its item is one strangers can write to, so its calls follow the rules above for its kind of task: an ordinary one's change or send at Asks you waits for the captain's click, and a reader's every call joins its one approval card ("A reader's integrations").
+That task is an ordinary crewmate unless its item is one strangers can write to, so its calls follow the rules above for its kind of task: an ordinary one's change or send at Asks you waits for the captain's click, and a reader's every call but a read the captain saved at Always allow joins its one approval card ("A reader's integrations").
 The app holds no tracker of its own: the side-effect task names the item's address in its own words.
 
 ## How a panel reaches them
