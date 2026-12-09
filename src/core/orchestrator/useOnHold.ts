@@ -87,20 +87,24 @@ export function boundLeftOut(
 }
 
 /**
- * Whether the crew's approval mode where the task runs now leaves out the
- * backend its open conversation speaks: outside Full access only Claude's
- * client takes a crewmate (docs/managed-policy.md, "Approval modes"). A
- * mode changed while the conversation was open takes hold at its next
- * turn: the conversation is let go, and its reopen routes again among the
- * models the mode leaves (`Router.holdsAtALevel`), or waits.
+ * Whether the crew's approval where the task runs no longer fits its open
+ * conversation (docs/managed-policy.md, "Approval modes"): outside Full
+ * access only Claude's client takes a crewmate, and a Claude conversation
+ * started under another mode or other review rules keeps them in its
+ * instructions and its client until it opens again. Either way the change
+ * takes hold at the conversation's next turn: it is let go, and its reopen
+ * starts under the approval as it is now, or routes again among the models
+ * the mode leaves (`Router.holdsAtALevel`), or waits.
  */
 export function approvalLeftOut(
   core: Pick<CrewCore, "options" | "facts">,
-  task: Pick<TaskRuntime, "id" | "backend">,
+  task: Pick<TaskRuntime, "id" | "backend" | "openedApproval">,
 ): boolean {
   const approval = core.options.crewApproval;
-  if (!approval || !task.backend || task.backend === "claude") return false;
-  return approval(core.facts.machineOf(task.id)).mode !== "full";
+  if (!approval || !task.backend) return false;
+  const now = approval(core.facts.machineOf(task.id));
+  if (task.backend !== "claude") return now.mode !== "full";
+  return task.openedApproval !== undefined && task.openedApproval !== JSON.stringify(now);
 }
 
 /**

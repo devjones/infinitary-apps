@@ -169,11 +169,12 @@ Automatic review is not allowed while the merged `autoReview` lists hold more th
 The merged rules reach a Claude crewmate in every mode that allows them, since Claude's client also runs auto mode under Full access where its own policy turns bypass off.
 
 Outside Full access only Claude's client takes a crewmate, since only it enforces the mode itself: routing leaves every other model out (`Router` option `crewMode`), a task no Claude model can take waits saying so (`placementCrewActionsWait`), and an open conversation on another backend is let go at its next turn and opens again on a model the mode leaves, or waits.
+A Claude conversation keeps the mode and rules it opened under in its instructions and its client, so when they change, either way, it too is let go at its next turn and opens again under them (`approvalLeftOut`, `src/core/orchestrator/useOnHold.ts`).
 The Models board marks each model left out with a dashed outline and a note naming the mode.
 A crewmate's instructions name the mode when it is not Full access (`crewApprovalNote`, `src/core/pi/piResources.ts`).
 
 The home works out each crewmate's mode and rules and sends them to the computer that runs it, at the open and with each prompt (`crew-approval.md`); that computer's Claude client asks for the mode it is sent.
-A computer that does not list the change would run its crewmate with full access, so outside Full access, or under review rules, the home opens nothing there and the task waits for that computer to update.
+A computer that does not list the change would run its crewmate with full access, so outside Full access, or under review rules, the home neither opens a crewmate there nor sends it a message, and the task waits for that computer to update or for the crew to return to Full access with no review rules (`approvalRefusal`, `src/core/placed/placedSpecs.ts`).
 
 ## Read before anything starts, then kept current
 

@@ -30,6 +30,7 @@ import { PlacedSession } from "./placedSession";
 import type { PlacedSessionsOptions } from "./placedSessions";
 import {
   approvalNow,
+  approvalRefusal,
   askedSpec,
   askReopen,
   CREW_APPROVAL,
@@ -198,6 +199,10 @@ export class PlacedOpens {
                   JOINED_CREW_PROMPT,
                 );
             }
+            const behind = approvalRefusal(spec, deviceId, () =>
+              this.reach.listsChange(deviceId, CREW_APPROVAL),
+            );
+            if (behind) throw behind;
             turnOrigin = await this.reach.copies.followProject(deviceId, task, turnOrigin);
             // A reopen that began while the project was followed is waited for too.
             if ((await placed.reopening) === false) throw new NotOpenThere(task);
@@ -228,8 +233,9 @@ export class PlacedOpens {
         // The home's summary rule as it is now, so a changed Settings
         // choice reaches the conversation at its next message (`summary-point.md`).
         compaction: () => compactionNow(spec.compaction),
+        // Never sent to a computer without the change, which `order` refuses first.
         approval: () =>
-          approvalNow(spec, deviceId, this.reach.listsChange(deviceId, CREW_APPROVAL)),
+          this.reach.listsChange(deviceId, CREW_APPROVAL) ? approvalNow(spec) : undefined,
         inReach: () => this.options.devices.inReach(deviceId),
         takesIdleLetGo: () => this.reach.listsChange(deviceId, IDLE_LET_GO),
         copy: () => placed.record.copy(),

@@ -33,26 +33,36 @@ export const CREW_APPROVAL = contractChange("crew-approval");
 
 /**
  * The crew's approval a computer is sent now: nothing at Full access with no
- * review rules, which is how every computer runs without the field. An older
- * computer would run its crewmate with full access and no review rules,
- * looser than the crew's mode, so it is refused, to open or to prompt, until
- * it updates.
+ * review rules, which is how every computer runs without the field.
  */
-export function approvalNow(
-  spec: Pick<SessionSpec, "approval">,
-  deviceId: string,
-  listed: boolean,
-): CrewApproval | undefined {
+export function approvalNow(spec: Pick<SessionSpec, "approval">): CrewApproval | undefined {
   const approval = spec.approval?.();
   if (!approval || (approval.mode === "full" && !approval.autoReview)) return undefined;
-  if (!listed)
-    throw new ComputerBehindError(
-      // i18n-exempt: served to the first mate, which words it for the captain.
-      "This computer must be updated before a crewmate can work on it under your organization's approval rules or a Crew actions setting other than Full access.",
-      deviceId,
-      CREW_APPROVAL,
-    );
   return approval;
+}
+
+/**
+ * The refusal for a computer without `crew-approval.md` while the crew's
+ * approval has to be sent: it would run its crewmate with full access and no
+ * review rules, looser than the crew's mode, so nothing opens or is prompted
+ * there until it updates. The refusal holds only while that is still so,
+ * read again each time (`ComputerBehindError.stillRequired`), so a return to
+ * Full access ends the wait without the update.
+ */
+export function approvalRefusal(
+  spec: Pick<SessionSpec, "approval">,
+  deviceId: string,
+  listed: () => boolean,
+): ComputerBehindError | undefined {
+  const required = () => approvalNow(spec) !== undefined && !listed();
+  if (!required()) return undefined;
+  return new ComputerBehindError(
+    // i18n-exempt: served to the first mate, which words it for the captain.
+    "This computer must be updated before a crewmate can work on it under your organization's approval rules or a Crew actions setting other than Full access.",
+    deviceId,
+    CREW_APPROVAL,
+    required,
+  );
 }
 
 /** A session spec for a rolling session, the only shape a conversation held on another computer serves. */
@@ -113,7 +123,9 @@ export function placedProviderSearch(
 export function askedSpec(backend: SessionBackend, spec: HeldSpec, there: OpenThere): PlacedSpec {
   const { deviceId, resume, speed: supportsSpeed, roster, takes, project } = there;
   const compaction = compactionNow(spec.compaction);
-  const approval = approvalNow(spec, deviceId, takes.listsChange(deviceId, CREW_APPROVAL));
+  const behind = approvalRefusal(spec, deviceId, () => takes.listsChange(deviceId, CREW_APPROVAL));
+  if (behind) throw behind;
+  const approval = approvalNow(spec);
   return placedSpecSchema.parse({
     binding: {
       backend,

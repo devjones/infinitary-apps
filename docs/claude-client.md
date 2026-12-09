@@ -465,6 +465,7 @@ Crewmates keep their own path above: they have file tools.
 
 A Claude Code policy can refuse permission bypass: managed settings with `permissions.disableBypassPermissionsMode: "disable"`, put on the computer by an administrator or sent from the Claude organization's server-managed settings.
 Before each client starts, the session reads that policy and asks only for a mode it allows: bypass, else auto mode for a crewmate, else ask-first mode ([harness policies](harness-policies.md#claude-codes-policy)).
+A crewmate's session also takes the crew's approval mode, the person's Crew actions pick within Infinitary's own policy ([managed policy](managed-policy.md)), and asks for the stricter of the two: Automatic review never asks for bypass and passes the policy's review rules as the client's `autoMode` settings, and Ask first asks for ask-first mode.
 The client starts in whatever mode it accepts without an error and says so only in its init message's `permissionMode`; in ask-first mode every tool without an allow rule is refused with "Claude requested permissions to use ..., but you haven't granted it yet.", since no person is there to answer.
 
 - A crewmate under a policy that allows auto mode runs in it: the client's own reviewer decides each command and edit under the company's rules, and an action it holds for a person's yes is refused with `CLAUDE_AUTO_ASK_REFUSED_TEXT`, which tells the crewmate to ask the captain on a consent card.
@@ -475,6 +476,7 @@ The client starts in whatever mode it accepts without an error and says so only 
   A crewmate's turn that fails with `bypassWithheld` puts up the same note, and a crewmate on a computer that runs work, whose client reports to that computer alone, puts up that computer's own note, once a run for each computer: `card-claude-bypass-withheld-<computer>` (`claudeBypassThereCard`) names that computer, says the policy is there and its crew is under it, and gives the way out there, since the first mate at the home is not under that policy.
 - A crewmate's coding session left in ask-first mode stops its turn before any of its own commands or edits would wait: the turn fails with `CLAUDE_BYPASS_WITHHELD_TEXT` and `bypassWithheld: true` on its `turn_failed` event.
   The crew lane is stuck at its provider at that first refusal rather than after three ([inbox](inbox.md)), and its feed line names the policy (`feedClaudeBypassWithheld`); the first mate's stuck wake carries the same text and chooses what to do.
+  When Crew actions at Ask first put it there rather than Claude Code's policy, the turn fails with `CREW_ACTIONS_ASK_FIRST_TEXT` and `askFirst: true` beside `bypassWithheld`, its feed line names the setting (`feedCrewActionsAskFirst`), and no bypass note goes up, since Claude Code's policy is not what stopped it.
   A read-only (fenced) session goes on, since the client still runs reads in ask-first mode.
 - Settings, General names a policy on the first mate's computer that sets the crew's mode ([harness policies](harness-policies.md#in-settings)).
 

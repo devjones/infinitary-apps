@@ -445,6 +445,7 @@ export class Router {
         ? pooled.filter(
             (model) =>
               !forTask(model) &&
+              approves(model) &&
               (!asked || asked(model)) &&
               (!reader || providerFencesReaders(servedProviderOf(model.provider))),
           )

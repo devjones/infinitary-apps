@@ -1567,7 +1567,11 @@ describe("The crew's approval mode keeping a task's models", () => {
   const OPUS = { provider: "anthropic-claude", id: "claude-opus-5-5" };
   const GPT = { provider: "openai-codex", id: "gpt-5.5" };
   const MINI = "mac-mini";
-  function routerUnder(modes: Record<string, ApprovalMode>, models = [OPUS, GPT]) {
+  function routerUnder(
+    modes: Record<string, ApprovalMode>,
+    models = [OPUS, GPT],
+    useOnBlocks: readonly string[] = [],
+  ) {
     const db = openInMemoryDatabase();
     return new Router({
       decisions: new DecisionStore(db),
@@ -1581,6 +1585,7 @@ describe("The crew's approval mode keeping a task's models", () => {
       }),
       availableModels: () => models,
       crewMode: (machineId) => modes[machineId] ?? "full",
+      servesProject: (provider) => !useOnBlocks.includes(provider),
     });
   }
   const decide = (router: Router, shape: WorkShape) =>
@@ -1613,6 +1618,15 @@ describe("The crew's approval mode keeping a task's models", () => {
     const decision = decide(router, UNCLEAR);
     expect(decision?.choice).toBeUndefined();
     expect(decision?.approvalOnly).toBe("auto");
+  });
+
+  // Review INF-11094's R4: a wait names Use on or the mode only when changing
+  // that alone would end it, on this Mac as on a computer's pool.
+  it("names neither Use on nor the mode for a model both leave out on this Mac", () => {
+    const router = routerUnder({ [LOCAL_MACHINE_ID]: "auto" }, [OPUS, GPT], [GPT.provider]);
+    const named = decide(router, override(GPT.id));
+    expect(named?.useOnOnly).toBeUndefined();
+    expect(named?.approvalOnly).toBeUndefined();
   });
 
   it("reads the mode of the computer the task runs on", () => {

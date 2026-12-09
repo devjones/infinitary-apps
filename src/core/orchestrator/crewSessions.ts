@@ -234,9 +234,11 @@ export class CrewSessions {
           servedSectionAsks: sectionAsks,
         });
     }
-    // Its instructions name the crew's approval mode as the conversation opens.
-    const approvalMode = this.core.options.crewApproval?.(crewmate.machineId).mode;
-    const served = approvalMode ? { ...briefed, approvalMode } : briefed;
+    // Its instructions and client take the crew's approval as the conversation
+    // opens; a later change lets the conversation go (`approvalLeftOut`).
+    const opened = this.core.options.crewApproval?.(crewmate.machineId);
+    task.openedApproval = opened ? JSON.stringify(opened) : undefined;
+    const served = opened ? { ...briefed, approvalMode: opened.mode } : briefed;
     const spec = this.core.options.sessionSpec
       ? this.core.options.sessionSpec(served, binding)
       : crewmateSessionSpec(this.core.options.paths, served, binding);

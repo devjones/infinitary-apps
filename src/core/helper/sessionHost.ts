@@ -548,7 +548,9 @@ export class SessionHost {
       case "inf:session:prompt": {
         const [prompt] = request as WorkOrderRequest<"inf:session:prompt">;
         if (prompt.compaction) held.compaction = prompt.compaction;
-        if (prompt.approval) held.approval = prompt.approval;
+        // Every prompt carries the approval as it is now; none means Full
+        // access with no review rules, as from a home before the change.
+        held.approval = prompt.approval;
         const leftOut = await heldAccountLeavesOut(this.options.accounts, held);
         answer = this.prompt(held, prompt.orderId, prompt.text, prompt.images, leftOut);
         break;

@@ -1,4 +1,5 @@
 A crewmate's open (`placedSpec`) may carry `approval`: the crew's approval mode (`full`, `auto` or `ask`) and the administrator's review rules (`environment`, `allow`, `soft_deny`, `hard_deny`), worked out at the home from the person's Crew actions pick and the strictest of the home's and that computer's policies (docs/managed-policy.md, "Approval modes").
+Each `inf:session:prompt` to such a computer carries the approval as it is now, and a prompt without it means Full access with no review rules.
 The computer's Claude client asks for the mode it names and passes the rules to its own reviewer; a session there reads it each time its client starts.
 A home without the change sends no field, and the computer runs its crewmates with full access as before.
 The home sends the field only to a computer that lists the change, and opens nothing on a computer without it while the mode is not Full access or the policy sets review rules, saying the computer must update.

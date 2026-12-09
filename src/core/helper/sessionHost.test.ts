@@ -1185,6 +1185,33 @@ describe("a conversation held on a computer that runs work", () => {
     await at.ended(2);
   });
 
+  // Review INF-11094's R1: a return to Full access reaches a conversation
+  // already open here, since a home sends no approval at Full access.
+  it("runs a crewmate under the approval each message carries, and Full access when one carries none", async () => {
+    const at = await placed();
+    const factory = (
+      at.host() as unknown as {
+        options: { factories: { pi: { open: (spec: SessionSpec) => Promise<unknown> } } };
+      }
+    ).options.factories.pi;
+    const open = vi.spyOn(factory, "open");
+    const ask = { mode: "ask" as const };
+    await at.order("inf:session:open", [
+      { orderId: `open:${TASK}:1`, task: TASK, spec: { ...at.spec, approval: ask } },
+    ]);
+    const approval = () => open.mock.calls[0]?.[0].approval?.();
+    expect(approval()).toEqual({ mode: "ask" });
+    model([{ text: "Hello." }, { text: "Again." }]);
+    await at.order("inf:session:prompt", [
+      { orderId: "rows:1", task: TASK, text: "Hi.", approval: ask },
+    ]);
+    expect(approval()).toEqual({ mode: "ask" });
+    await at.ended(1);
+    await at.order("inf:session:prompt", [{ orderId: "rows:2", task: TASK, text: "Again." }]);
+    expect(approval()).toEqual({ mode: "full" });
+    await at.ended(2);
+  });
+
   it("refuses an order it does not know, a malformed one, and one for a task it never opened", async () => {
     const at = await placed();
     await expect(at.order("inf:session:launch" as WorkOrderChannel, [])).rejects.toThrow(
