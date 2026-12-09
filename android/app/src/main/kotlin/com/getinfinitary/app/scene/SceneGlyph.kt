@@ -19,12 +19,11 @@ data class SceneOrbit(
  * supernova, meteors) change the drawn frame's copy only.
  */
 class SceneGlyph(
-    var taskId: String,
+    var task: SceneTask,
     var point: Pt,
     var center: Pt,
 ) {
-    /** The roster's own record of the task, which nothing in the scene's drawing reads. */
-    var task: Any? = null
+    val taskId get() = task.id
 
     /** Its place on the orbits; a program part drawn on its ring has none. */
     var orbit: SceneOrbit? = null
@@ -61,8 +60,8 @@ class SceneGlyph(
     val size get() = px * (0.84 + 0.32 * depth) * scale
 
     /** A field-for-field copy, as Swift's value copy of a glyph. */
-    fun copy(): SceneGlyph = SceneGlyph(taskId, point, center).also {
-        it.task = task; it.orbit = orbit?.copy(); it.group = group
+    fun copy(): SceneGlyph = SceneGlyph(task, point, center).also {
+        it.orbit = orbit?.copy(); it.group = group
         it.depth = depth; it.spin = spin; it.alpha = alpha; it.unfold = unfold; it.work = work; it.flicker = flicker; it.nudge = nudge
         it.unknown = unknown; it.programPart = programPart; it.wait = wait; it.job = job; it.batch = batch; it.batchRunning = batchRunning
         it.captain = captain; it.captainSince = captainSince; it.scale = scale; it.streak = streak; it.flash = flash
