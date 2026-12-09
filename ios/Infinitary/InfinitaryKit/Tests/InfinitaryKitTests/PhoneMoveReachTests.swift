@@ -72,16 +72,17 @@ import XCTest
     }
 
     /// The review of this change: a tailnet address's wait for this app's Tailscale proxy counts against the dial's own
-    /// limit, so a proxy that starts late leaves the address unanswered by then rather than past the home's wait.
-    func testALateProxyCountsAgainstTheDialsLimit() async {
+    /// 5 seconds, so a proxy that never starts leaves the address unanswered by then rather than past the home's wait.
+    func testALateProxyCountsAgainstTheDialsLimit() async throws {
+        let session = ReadOnlySession(mac: JoinedMac(addresses: ["100.64.0.99:47623"], pin: String(repeating: "0", count: 43),
+                                                     deviceID: "phone", name: "Test Mac"),
+                                      phone: try ScratchPhone.identity())
+        session.tailscaleEnabledProvider = { true }
+        session.tailscaleProxyProvider = { try? await Task.sleep(for: .seconds(30)); return nil }
         let started = ContinuousClock.now
-        let late: Int? = await PhoneMoveReach.until(started.advanced(by: .milliseconds(300))) {
-            try? await Task.sleep(for: .seconds(10)); return 1
-        }
-        XCTAssertNil(late)
-        XCTAssertLessThan(started.duration(to: .now), .seconds(2))
-        let soon: Int? = await PhoneMoveReach.until(ContinuousClock.now.advanced(by: .seconds(5))) { 2 }
-        XCTAssertEqual(soon, 2)
+        let why = await session.moveReachDial("100.64.0.99:47623", String(repeating: "0", count: 43))
+        XCTAssertNotNil(why)
+        XCTAssertLessThan(started.duration(to: .now), .seconds(PhoneMoveReach.dialSeconds + 2))
     }
 
     /// Try it with the real pinned dial: another computer's key at the typed address keeps nothing, and the computer's
