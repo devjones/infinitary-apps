@@ -16,6 +16,7 @@ import {
   type ForgeChange,
   ForgeError,
   ForgeMergeUnconfirmed,
+  ForgeWriteError,
   isTransientForgeFailure,
 } from "../forge";
 import type { BatchesOptions } from "./batches";
@@ -185,7 +186,8 @@ export class BatchMerges {
     )
       return "ended";
     if (pull.merged) {
-      if (pull.headSha === open.head) await this.finish(repo, record, forge, pull.mergedSha);
+      if (pull.headSha === open.head)
+        await this.finish(repo, record, forge, pull.mergedSha, pull.headSha);
       return "ended";
     }
     if (pull.state !== "closed") return "still-open";
@@ -244,6 +246,7 @@ export class BatchMerges {
       );
     const only = open.members.length === 1 ? (open.members[0] as BatchMember) : undefined;
     let sha: string | undefined;
+    let mergedHead: string | undefined;
     try {
       if (!this.host.atBatchAddress(repo, open)) return record;
       const answer = await forge.putIn(
@@ -271,15 +274,17 @@ export class BatchMerges {
         return next;
       }
       sha = answer?.sha;
+      mergedHead = answer?.mergedHead;
     } catch (caught) {
-      // A merge that left on a host whose merge names no version, with its
-      // outcome unknown: kept, read on later passes, and never sent again.
+      // An unbound post-write response is not a refusal, even on a version-holding host.
+      const unbound = caught instanceof ForgeWriteError && caught.outcome === "uncertain";
       if (
-        forge.mergeNamesNoVersion &&
-        caught instanceof ForgeError &&
-        !caught.beforeSend &&
-        !(caught instanceof ForgeAllowanceSpent) &&
-        isTransientForgeFailure(caught)
+        unbound ||
+        (forge.mergeNamesNoVersion &&
+          caught instanceof ForgeError &&
+          !caught.beforeSend &&
+          !(caught instanceof ForgeAllowanceSpent) &&
+          isTransientForgeFailure(caught))
       ) {
         const { hold: _hold, ...waiting } = open;
         return this.host.save(repo.id, {
@@ -288,6 +293,14 @@ export class BatchMerges {
             ...waiting,
             unconfirmed: {
               head: open.head,
+              ...(unbound
+                ? {
+                    result: {
+                      members: open.members,
+                      ...(way === "squash" ? { squash: true as const } : {}),
+                    },
+                  }
+                : {}),
               ...(caught instanceof ForgeMergeUnconfirmed && caught.mergeTask
                 ? { mergeTask: caught.mergeTask }
                 : {}),
@@ -312,28 +325,134 @@ export class BatchMerges {
       }
       return held.record;
     }
-    return this.finish(repo, record, forge, sha, way === "squash" ? sha : undefined);
+    // Persist the successful answer before either confirmation or receipt preparation can fail.
+    const waiting = this.host.save(repo.id, {
+      ...record,
+      open: {
+        ...open,
+        unconfirmed: {
+          head: open.head,
+          result: {
+            members: open.members,
+            ...(sha ? { sha } : {}),
+            ...(mergedHead !== undefined ? { head: mergedHead } : {}),
+            ...(way === "squash" ? { squash: true } : {}),
+          },
+        },
+      },
+    });
+    if (mergedHead === open.head)
+      return this.finish(repo, waiting, forge, sha, mergedHead, way === "squash" ? sha : undefined);
+    if (mergedHead !== undefined || !forge.pull || open.number === undefined) return waiting;
+    const delivered = await forge.pull(open.number);
+    if (
+      !this.host.atBatchAddress(repo, open) ||
+      delivered.number !== open.number ||
+      (delivered.branch && delivered.branch !== open.branch) ||
+      !delivered.merged
+    )
+      return waiting;
+    return this.finish(
+      repo,
+      waiting,
+      forge,
+      delivered.mergedSha,
+      delivered.headSha,
+      way === "squash" ? delivered.mergedSha : undefined,
+    );
   }
 
-  /** The batch merged: receipts, superseded pull requests, the batch branch, then the tasks. */
+  /** Resolve receipts and credit before saving completion or removing delivery evidence. */
   async finish(
     repo: RepoView,
     record: BatchRecord,
     forge: Forge,
     mergedSha: string | undefined,
+    deliveredHead: string | undefined,
     squashed?: string,
   ): Promise<BatchRecord> {
     const open = record.open as OpenBatch;
-    if (!this.host.atBatchAddress(repo, open)) return record;
+    if (!this.host.atBatchAddress(repo, open) || !deliveredHead) return record;
+    const result = open.unconfirmed?.head === open.head ? open.unconfirmed.result : undefined;
+    const reports = [...(result?.reports ?? [])];
+    if (
+      result?.head &&
+      result.sha &&
+      !reports.some((report) => report.head === result.head && report.sha === result.sha)
+    )
+      reports.push({ head: result.head, sha: result.sha });
+    if (deliveredHead !== open.head) {
+      if (
+        !result ||
+        !mergedSha ||
+        reports.some((report) => report.head === deliveredHead && report.sha === mergedSha)
+      )
+        return record;
+      return this.host.save(repo.id, {
+        ...record,
+        open: {
+          ...open,
+          unconfirmed: {
+            ...open.unconfirmed,
+            head: open.head,
+            result: {
+              ...result,
+              reports: [...(result.reports ?? []), { head: deliveredHead, sha: mergedSha }],
+            },
+          },
+        },
+      });
+    }
+    // A source-only reading can reuse an unknown-source endpoint, not relabel its raw report.
+    const acceptedHead = mergedSha || !result?.sha ? deliveredHead : result?.head;
+    // Replacing a report cannot make an earlier foreign endpoint eligible again.
+    mergedSha ??= result?.sha;
+    const foreign = reports.filter((report) => report.head !== open.head);
+    if (foreign.length && (!mergedSha || foreign.some((report) => report.sha === mergedSha)))
+      return record;
+    const members = result?.members ?? open.members;
+    const delivered = { ...open, members };
+    squashed ??= result?.squash ? mergedSha : undefined;
+    if (
+      result?.head !== acceptedHead ||
+      result?.sha !== mergedSha ||
+      !result?.members ||
+      open.hold ||
+      open.passed ||
+      open.unconfirmed?.pending !== undefined
+    ) {
+      record = this.host.save(repo.id, {
+        ...record,
+        open: {
+          ...open,
+          hold: undefined,
+          passed: undefined,
+          unconfirmed: {
+            ...open.unconfirmed,
+            head: open.head,
+            pending: undefined,
+            result: {
+              ...result,
+              head: acceptedHead,
+              ...(mergedSha ? { sha: mergedSha } : {}),
+              members,
+              ...(squashed ? { squash: true as const } : {}),
+              ...(reports.length ? { reports } : {}),
+            },
+          },
+        },
+      });
+    }
+    // Keep accepted delivery durable before a target-branch read can fail.
     const into = await resolvedWorkBranch(repo.workingBranch, () => forge.defaultBranch());
     const landed =
-      squashed && open.members.length === 1
-        ? new Map([[(open.members[0] as BatchMember).taskId, squashed]])
+      squashed && members.length === 1
+        ? new Map([[(members[0] as BatchMember).taskId, squashed]])
         : await (this.host.options.landed ?? landedCommits)({
             repoDir: repo.path,
             ...(repo.origin ? { remote: repo.origin } : {}),
             defaultBranch: into,
-            members: open.members,
+            members,
             ...(mergedSha ? { merged: mergedSha } : {}),
             ...(open.generated ? { generated: open.generated } : {}),
           });
@@ -342,7 +461,7 @@ export class BatchMerges {
       repoDir: repo.path,
       ...(repo.origin ? { remote: repo.origin } : {}),
       defaultBranch: into,
-      members: open.members,
+      members,
       landed,
       ...(mergedSha ? { merged: mergedSha } : {}),
     });
@@ -351,12 +470,12 @@ export class BatchMerges {
     const saved = this.host.save(
       repo.id,
       unfixed(
-        merged(record, landed, this.host.options.now(), lost),
+        merged({ ...record, open: delivered }, landed, this.host.options.now(), lost),
         open.members.flatMap((member) => declarationsOf(record, member)),
       ),
     );
-    this.host.options.note(BATCH_WORDS.merged(repo.name, label, open.members.length));
-    for (const member of open.members) {
+    this.host.options.note(BATCH_WORDS.merged(repo.name, label, members.length));
+    for (const member of members) {
       const people = lost.get(member.taskId);
       if (people?.length)
         this.host.options.note(

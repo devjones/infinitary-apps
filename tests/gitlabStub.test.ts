@@ -21,6 +21,7 @@ import {
   GITLAB_STUB_PROJECT,
   type GitLabStub,
   type GitLabStubPipeline,
+  gitlabMergedResultSha,
   startGitLabStub,
 } from "./e2e/gitlabStub";
 import { expectBytesEqual } from "./helpers/expectBytes";
@@ -167,8 +168,15 @@ describe.each(["gitlab.com", "gitlab.example.com"])(
         { iid: 1, sha: moved.headSha, squash: true, message: `${TITLE}\n\n${BODY}` },
       ]);
       const merged = await forge.pull(1);
-      expect(merged).toMatchObject({ state: "closed", merged: true, headSha: moved.headSha });
-      expect(receipt).toEqual({ sha: merged.mergedSha });
+      const endpoint = gitlabMergedResultSha(moved.headSha);
+      expect(merged).toMatchObject({
+        state: "closed",
+        merged: true,
+        headSha: moved.headSha,
+        mergedSha: endpoint,
+      });
+      // The approved receipt boundary needs the host's source as well as its endpoint.
+      expect(receipt).toEqual({ sha: endpoint, mergedHead: moved.headSha });
       expect(await forge.changeFor(BRANCH)).toBeNull();
       // A merge request no longer open is refused, never merged twice.
       await expect(forge.putIn(moved, moved.headSha, "squash")).rejects.toMatchObject({

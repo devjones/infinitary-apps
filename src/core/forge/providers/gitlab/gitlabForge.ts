@@ -458,7 +458,7 @@ export class GitLabForge implements Forge {
     change: ForgeChange,
     headSha: string,
     way: MergeWay | undefined,
-  ): Promise<{ sha?: string }> {
+  ): Promise<{ sha?: string; mergedHead?: string }> {
     this.requireMaintainer();
     // The project's merges are read before every merge (`mergeWays`), never assumed.
     if (!way)
@@ -495,23 +495,41 @@ export class GitLabForge implements Forge {
           },
       GITLAB_READ_MAX_BYTES,
     )) as MergeRequestJson | null;
-    if (answer?.state !== "merged") {
-      // A 200 is not a merge on its own: GitLab says merged, or it did not.
-      const after = await this.mergeRequest(iid);
+    const unbound =
+      answer?.iid !== iid && (typeof answer?.iid === "number" || answer?.state === "merged");
+    if (answer?.state !== "merged" || unbound) {
+      // A 200 confirms only the requested merge request, never another one's result.
+      const after = await this.mergeRequest(iid, true).catch((caught: unknown) => {
+        if (!unbound) throw caught;
+        throw new ForgeWriteError(
+          "uncertain",
+          caught instanceof ForgeError ? caught.failure : "transient",
+          caught instanceof Error ? caught.message : String(caught),
+        );
+      });
       // Locked is GitLab still merging: no verdict yet, so the caller reads it back.
       if (after.state === "locked") {
-        throw new ForgeError("transient", `${this.place} is still merging !${iid}`);
+        const error = new ForgeError("transient", `${this.place} is still merging !${iid}`);
+        if (unbound) throw new ForgeWriteError("uncertain", error.failure, error.message);
+        throw error;
       }
       if (after.state !== "merged") {
-        throw new ForgeError(
+        const error = new ForgeError(
           "refused",
           `${this.place} did not confirm the merge of !${iid}${after.merge_error ? `: ${after.merge_error}` : ""}`,
         );
+        if (unbound && !after.merge_error)
+          throw new ForgeWriteError("uncertain", "transient", error.message);
+        throw error;
       }
       answer = after;
     }
     const sha = answer.merge_commit_sha ?? answer.squash_commit_sha;
-    return sha ? { sha } : {};
+    const mergedHead = answer.sha;
+    return {
+      ...(sha ? { sha } : {}),
+      ...(typeof mergedHead === "string" && isFullCommitId(mergedHead) ? { mergedHead } : {}),
+    };
   }
 
   async markReady(change: ForgeChange, beforeSend: () => void): Promise<ForgeChange> {
@@ -764,10 +782,14 @@ export class GitLabForge implements Forge {
     };
   }
 
-  private async mergeRequest(iid: number): Promise<MergeRequestJson> {
+  private async mergeRequest(iid: number, afterWrite?: true): Promise<MergeRequestJson> {
     const request = (await this.read(this.mergeRequestPath(iid))) as MergeRequestJson | null;
-    if (!request || typeof request.iid !== "number") {
-      throw unreadable(this.place, `merge request !${iid}`);
+    if (!request || request.iid !== iid) {
+      const error = unreadable(this.place, `merge request !${iid}`);
+      // Rejecting post-write identity proof does not establish that the merge failed.
+      if (afterWrite && request && typeof request.iid === "number")
+        throw new ForgeWriteError("uncertain", error.failure, error.message);
+      throw error;
     }
     return request;
   }
