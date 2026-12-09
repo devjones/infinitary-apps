@@ -174,7 +174,7 @@ The Models board marks each model left out with a dashed outline and a note nami
 A crewmate's instructions name the mode when it is not Full access (`crewApprovalNote`, `src/core/pi/piResources.ts`).
 
 The home works out each crewmate's mode and rules and sends them to the computer that runs it, at the open and with each prompt (`crew-approval.md`); that computer's Claude client asks for the mode it is sent.
-A computer that does not list the change would run its crewmate with full access, so outside Full access, or under review rules, the home neither opens a crewmate there nor sends it a message, and the task waits for that computer to update or for the crew to return to Full access with no review rules (`approvalRefusal`, `src/core/placed/placedSpecs.ts`).
+A computer that does not list the change would run its crewmate with full access, so outside Full access, or under review rules, the home sends a crewmate there no message, and the task waits, started, for that computer to update or for the crew to return to Full access with no review rules (`approvalRefusal`, `src/core/placed/placedSpecs.ts`); its conversation still opens there, with no approval, and runs nothing until a message is sent.
 
 ## Read before anything starts, then kept current
 

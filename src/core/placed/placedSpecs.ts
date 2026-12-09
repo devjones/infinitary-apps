@@ -44,7 +44,7 @@ export function approvalNow(spec: Pick<SessionSpec, "approval">): CrewApproval |
 /**
  * The refusal for a computer without `crew-approval.md` while the crew's
  * approval has to be sent: it would run its crewmate with full access and no
- * review rules, looser than the crew's mode, so nothing opens or is prompted
+ * review rules, looser than the crew's mode, so no message is sent
  * there until it updates. The refusal holds only while that is still so,
  * read again each time (`ComputerBehindError.stillRequired`), so a return to
  * Full access ends the wait without the update.
@@ -123,9 +123,10 @@ export function placedProviderSearch(
 export function askedSpec(backend: SessionBackend, spec: HeldSpec, there: OpenThere): PlacedSpec {
   const { deviceId, resume, speed: supportsSpeed, roster, takes, project } = there;
   const compaction = compactionNow(spec.compaction);
-  const behind = approvalRefusal(spec, deviceId, () => takes.listsChange(deviceId, CREW_APPROVAL));
-  if (behind) throw behind;
-  const approval = approvalNow(spec);
+  // An older computer opens with no approval and is refused every message
+  // until it may run one (`placedOpens`' order for inf:session:prompt): a
+  // refusal here would fail the task's start, which waits only for a turn.
+  const approval = takes.listsChange(deviceId, CREW_APPROVAL) ? approvalNow(spec) : undefined;
   return placedSpecSchema.parse({
     binding: {
       backend,
