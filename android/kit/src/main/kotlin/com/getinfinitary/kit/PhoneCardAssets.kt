@@ -8,9 +8,9 @@ import java.util.Base64
 
 /**
  * A card's closed file-name namespace, the iPhone's `CardAssets` (`docs/ios.md`, "Cards"): the app's own copies of the
- * design system's fonts, and minted picture, project-font, recording, sound-clip and proof-log names read from the
- * computer through the pinned connection. It never opens an arbitrary URL or path. One loader belongs to one card body or
- * viewer and keeps what it read in memory only, up to [CACHE_BYTES] in all.
+ * design system's fonts, and minted picture, project-font, recording, sound-clip, proof-log and data-file names read from
+ * the computer through the pinned connection. It never opens an arbitrary URL or path. One loader belongs to one card body
+ * or viewer and keeps what it read in memory only, up to [CACHE_BYTES] in all; a data file's text is read each time.
  *
  * `read` asks the computer for a card's file (`PhoneSession.readCardFile` in the app); `font` gives the app's own copy
  * of a design-system font by its file name, or null.
@@ -64,6 +64,19 @@ class PhoneCardAssets(
     }
 
     /**
+     * The text of a data file the card's body names (`docs/card-authoring.md`, "Data by reference"), from the computer's
+     * copy by its minted name alone. No address serves it: the body's script asks for it through the page, which checks
+     * the body names it. A name that is not minted asks the computer nothing.
+     */
+    suspend fun data(name: String): String {
+        if (!DATA.matches(name)) throw PhoneError.Refused(PhoneMessages.`phoneCardWebNoDataFile`())
+        val file = read(PhoneCardRequest.`data`, listOf(JsonPrimitive(name)))
+        val text = file["data"].text
+        if (text == null || text.toByteArray(Charsets.UTF_8).size > FILE_BYTES) throw PhoneError.Refused(PhoneMessages.`phoneCardWebDataUnreadable`())
+        return text
+    }
+
+    /**
      * A diagram the card wrote out as an SVG picture (`DRAWING_SOURCE_PREFIX`), with the app's fonts it names put inside
      * it, since a picture loads nothing; any other source comes back as it is.
      */
@@ -91,6 +104,7 @@ class PhoneCardAssets(
         private const val FONTS = "fonts"
         private const val MEDIA = "media"
         private val FONT = Regex("^[a-z0-9-]+\\.woff2$")
+        private val DATA = Regex("^[A-Za-z0-9_-]{1,64}-[0-9a-f]{32}\\.json$")
         private val FACE = Regex("app-frame://fonts/[a-z0-9-]+\\.woff2")
 
         /** Each host the computer serves: what it is asked with and its names' extensions. */
