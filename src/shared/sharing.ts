@@ -155,7 +155,7 @@ export const DEFAULT_SHARING: Sharing = {
 };
 
 /** The row plus what the window needs to render it honestly. */
-export const sharingViewSchema = sharingSchema.extend({
+const sharingViewObject = sharingSchema.extend({
   /** False hides the contribution switch and refuses to turn it on. */
   termsPublished: z.boolean(),
   termsVersion: z.string(),
@@ -167,8 +167,17 @@ export const sharingViewSchema = sharingSchema.extend({
   diagnosticsDestination: z.string().nullable(),
   /** The local model was enabled and the ask has not been answered yet. */
   askPending: z.boolean(),
+  /**
+   * The administrator's policy turns Diagnostics off on this computer
+   * (docs/managed-policy.md); left out by a home without the key.
+   */
+  diagnosticsLocked: z.literal(true).optional(),
 });
-export type SharingView = z.infer<typeof sharingViewSchema>;
+// Interfaces, so the four channels that answer with the view print its name
+// rather than its whole shape (TS7056 on the IPC contract, as ManagedPolicy).
+export interface SharingView extends z.output<typeof sharingViewObject> {}
+export interface SharingViewInput extends z.input<typeof sharingViewObject> {}
+export const sharingViewSchema: z.ZodType<SharingView, SharingViewInput> = sharingViewObject;
 
 /** One event exactly as its request body reads on the wire. */
 export const diagnosticRecordSchema = z.strictObject({

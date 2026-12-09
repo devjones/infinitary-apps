@@ -1,5 +1,6 @@
 import type { CoreEventSink } from "../events";
 import type { HostCapabilities } from "../host";
+import type { ManagedPolicyOwner } from "../policy/managedPolicy";
 import type { SettingsStore } from "../storage/settingsStore";
 import type { TaskService } from "../tasks/taskService";
 import { createAppTelemetry } from "../telemetry";
@@ -11,11 +12,13 @@ export function startHomeSharing({
   settings,
   emit,
   tasks,
+  policy,
 }: {
   host: Pick<HostCapabilities, "app">;
   settings: SettingsStore;
   emit: CoreEventSink;
   tasks: Pick<TaskService, "decisionBacklog" | "decisionBacklogCount">;
+  policy: Pick<ManagedPolicyOwner, "current" | "subscribe">;
 }): SharingService {
   // The two switches (roadmap 1.4, docs/sharing.md): the wire is built here
   // from the build-time ids and handed to the sharing service, the one
@@ -33,7 +36,10 @@ export function startHomeSharing({
       list: (since, limit) => tasks.decisionBacklog(since, limit),
       count: (since) => tasks.decisionBacklogCount(since),
     },
+    // Diagnostics leave from this computer, so its own policy alone decides.
+    diagnosticsLocked: () => policy.current().effective.disableDiagnostics,
   });
+  policy.subscribe(() => sharing.policyChanged());
   // The launch event, and whatever an earlier run left unsent.
   sharing.start();
   return sharing;

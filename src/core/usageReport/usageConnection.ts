@@ -5,6 +5,7 @@ import { isIP } from "node:net";
 import { dirname, join } from "node:path";
 import { createSecureContext } from "node:tls";
 import * as m from "@shared/i18n/messages.generated";
+import { PolicyLocked } from "@shared/managedPolicy";
 import type { SecretConsumer } from "@shared/secrets";
 import type { UsageReportingRefusalReason } from "@shared/usage";
 import {
@@ -94,6 +95,12 @@ export type UsageConnectionDeps = {
   email?: () => string | undefined;
   /** The largest Export request one gRPC call carries; gRPC's usual limit unless a check stands in a smaller collector. */
   grpcMessageBytes?: number;
+  /**
+   * The administrator's policy turns the person's connection off on this
+   * computer, read now (docs/managed-policy.md): it sends nothing and takes
+   * no save, while staying saved so Remove can still forget it.
+   */
+  locked?: () => boolean;
 };
 
 export type UsageConnection = {
@@ -117,6 +124,8 @@ export type UsageConnection = {
   refusal(): UsageReportingRefusalReason | undefined;
   /** Sends what is waiting, once, as the app stops. */
   stop(): Promise<void>;
+  /** The administrator's policy changed: locked, what waits is dropped, never held for later. */
+  policyChanged(): void;
 };
 
 class Refused extends Error {
@@ -141,6 +150,7 @@ const lookupAll: McpResolver = async (hostname) =>
  */
 export function usageConnection(deps: UsageConnectionDeps): UsageConnection {
   const resolve = deps.resolve ?? lookupAll;
+  const locked = deps.locked ?? (() => false);
   const fetchFor =
     deps.fetchFor ??
     ((saved) =>
@@ -181,7 +191,7 @@ export function usageConnection(deps: UsageConnectionDeps): UsageConnection {
     const batch = waiting;
     waiting = {};
     const connection = saved;
-    if (!connection) return;
+    if (!connection || locked()) return;
     const bodies: Partial<Record<OtlpSignal, string>> = {};
     for (const signal of SIGNALS) {
       const entries = batch[signal];
@@ -254,6 +264,7 @@ export function usageConnection(deps: UsageConnectionDeps): UsageConnection {
     ...(connection.words ? { words: true as const } : {}),
     ...(connection.format === "claude-code" ? { claudeFromLedger: true as const } : {}),
     post: (signal, body) => {
+      if (locked()) return Promise.resolve(202);
       const entries = (body as Record<string, unknown>)[OTLP_ARRAY[signal]];
       if (Array.isArray(entries) && entries.length > 0) {
         waiting[signal] = [...(waiting[signal] ?? []), ...entries];
@@ -268,16 +279,22 @@ export function usageConnection(deps: UsageConnectionDeps): UsageConnection {
 
   return {
     view: () => viewOf(saved),
-    host: () => (saved ? new URL(saved.endpoint).host : null),
-    refusal: () => refusal,
+    host: () => (saved && !locked() ? new URL(saved.endpoint).host : null),
+    refusal: () => (locked() ? undefined : refusal),
     destinations: (company) => {
-      if (!saved) return [];
+      if (!saved || locked()) return [];
       const host = hostnameOf(saved.endpoint);
       if (company?.allWork.includes(host)) return [];
       return [destination(saved)];
     },
     stop: send,
+    policyChanged() {
+      if (!locked()) return;
+      dropWaiting();
+      refusal = undefined;
+    },
     async save(input) {
+      if (locked()) throw new PolicyLocked("disableUsageConnection");
       const kept: string[] = [];
       try {
         // An older window sends no protocol: the one saved stays at the same address.
@@ -671,11 +688,17 @@ export function usageReportRoutes<Task>(
   paths: AppPaths,
   taskOf: (taskId: string) => Task | undefined,
   transcriptOf: (task: Task) => { path: string | null },
+  policy: {
+    /** The administrator's policy turns the person's connection off, read now. */
+    locked: () => boolean;
+    subscribe: (heard: () => void) => () => void;
+  } = { locked: () => false, subscribe: () => () => undefined },
 ) {
   const company = companyUsageDestinations();
   const words = appSessionWords(paths, taskOf, transcriptOf);
   const email = claudeEmail();
   let connection: UsageConnection | undefined;
+  policy.subscribe(() => connection?.policyChanged());
   const reads: Pick<CoreServices["usage"], "reporting" | "connection"> = {
     reporting: async () => {
       const host = connection?.host();
@@ -689,6 +712,7 @@ export function usageReportRoutes<Task>(
     connection: {
       view: () => connection?.view() ?? null,
       save: async (input) => {
+        if (policy.locked()) throw new PolicyLocked("disableUsageConnection");
         if (!connection) throw new Error("The reporting connection is not ready yet.");
         return connection.save(input);
       },
@@ -710,6 +734,7 @@ export function usageReportRoutes<Task>(
         file: join(paths.userData, USAGE_CONNECTION_FILE),
         keys,
         email: email.current,
+        locked: policy.locked,
       });
       return keys;
     },

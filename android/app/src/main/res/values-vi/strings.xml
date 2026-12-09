@@ -5524,6 +5524,8 @@
     <string name="settingsPolicyAllowed">Được tổ chức của bạn cho phép.</string>
     <string name="settingsPolicyBrowser">Trình duyệt tác vụ</string>
     <string name="settingsPolicyBrowserOff">Tắt. Thủy thủ đoàn không mở trang web nào trong trình duyệt riêng.</string>
+    <string name="settingsPolicyDiagnostics">Chẩn đoán</string>
+    <string name="settingsPolicyDiagnosticsOff">Tắt. Infinitary không gửi chẩn đoán từ máy tính này hay các điện thoại đã ghép nối với nó.</string>
     <string name="settingsPolicyFrom">Từ %1$s</string>
     <string name="settingsPolicyHeading">Do tổ chức của bạn đặt</string>
     <string name="settingsPolicyIntro">Tổ chức của bạn quản lý các cài đặt này trên máy tính này. Không thể thay đổi chúng ở đây.</string>
@@ -5532,10 +5534,12 @@
     <string name="settingsPolicyListAllowedOnly">Chỉ %1$s.</string>
     <string name="settingsPolicyListBlocked">Đã chặn: %1$s.</string>
     <string name="settingsPolicyListBlockedNone">Không chặn gì.</string>
+    <string name="settingsPolicyLockedFrom">Do tổ chức của bạn đặt, từ %1$s</string>
     <string name="settingsPolicyLoopbackMcp">Máy chủ MCP trên máy tính này</string>
     <string name="settingsPolicyLoopbackMcpLimited">Bị giới hạn. Chỉ kết nối tới máy chủ MCP trên máy tính này qua localhost hoặc 127.0.0.1, với cổng từ 1024 đến 65535.</string>
     <string name="settingsPolicyOff">Tắt</string>
     <string name="settingsPolicyOn">Được phép</string>
+    <string name="settingsPolicyRefused">Do tổ chức của bạn đặt trên máy tính này: %1$s. Không thể thay đổi ở đây.</string>
     <string name="settingsPolicyRemote">Kết nối từ thiết bị khác</string>
     <string name="settingsPolicyRemoteOff">Tắt. Chỉ cửa sổ và dòng lệnh của máy tính này đến được thuyền phó của bạn.</string>
     <string name="settingsPolicySourceProfile">hồ sơ cấu hình</string>
@@ -5547,7 +5551,9 @@
     <string name="settingsPolicyUnknownValues">Giá trị danh sách mà phiên bản này không biết</string>
     <string name="settingsPolicyUnknownValuesDescription">%1$s. Phiên bản Infinitary này không cho phép hay chặn gì vì chúng.</string>
     <string name="settingsPolicyUnreadable">Chính sách không đọc được</string>
-    <string name="settingsPolicyUnreadableDescription">Infinitary không đọc được nó, nên trình duyệt tác vụ và kết nối từ thiết bị khác vẫn tắt, và máy chủ MCP trên máy tính này vẫn bị giới hạn, cho đến khi đọc được.</string>
+    <string name="settingsPolicyUnreadableDescription">Infinitary không đọc được nó, nên mọi cài đặt khác ở trên vẫn tắt, và máy chủ MCP trên máy tính này vẫn bị giới hạn, cho đến khi đọc được.</string>
+    <string name="settingsPolicyUsageConnection">Báo cáo sử dụng</string>
+    <string name="settingsPolicyUsageConnectionOff">Tắt. Mức sử dụng của thủy thủ đoàn không đến kết nối báo cáo nào được thêm trong Cài đặt.</string>
     <string name="settingsPrivateSitesEmpty">Chưa có trang nào trong danh sách. Khi một thủy thủ cần truy cập, thuyền phó sẽ hỏi bạn trước.</string>
     <string name="settingsPrivateSitesLead">Các trang trong mạng văn phòng, gia đình hoặc VPN mà trình duyệt tác vụ được phép mở. Danh sách này áp dụng trên tất cả máy tính của bạn.</string>
     <string name="settingsPrivateSitesOpen">Trang web</string>
@@ -6009,6 +6015,7 @@
     <string name="settingsSharingContribution">Đóng góp</string>
     <string name="settingsSharingContributionDescription">Các bản ghi quyết định đã ẩn thông tin riêng của thuyền phó, giúp mô hình tiếp theo học hỏi. Hiển thị đầy đủ trước khi có gì được gửi đi.</string>
     <string name="settingsSharingDiagnostics">Chẩn đoán</string>
+    <string name="settingsSharingDiagnosticsLocked">Tổ chức của bạn tắt chẩn đoán trên máy tính này: không sự kiện nào được giữ hay gửi, và không có ID cài đặt.</string>
     <string name="settingsSharingDiagnosticsNowhere">%1$s Bản dựng này không có nơi gửi đến, nên dù thế nào cũng không có gì rời khỏi máy.</string>
     <string name="settingsSharingDiagnosticsSent">%2$s Đã gửi đến %1$s. Không bao giờ gửi cuộc trò chuyện, mã nguồn hay thẻ.</string>
     <string name="settingsSharingDiagnosticsSentTitle">Chẩn đoán đã gửi</string>
@@ -6288,6 +6295,8 @@
     <string name="settingsUsageConnectionLineRefused">Mức sử dụng của thủy thủ đoàn không tới được %1$s, kết nối báo cáo của bạn trong Cài đặt → Trí tuệ. %1$s đã từ chối lần gửi gần nhất: hãy kiểm tra địa chỉ và tiêu đề (header) của kết nối tại đó.</string>
     <string name="settingsUsageConnectionLineSecure">Mức sử dụng của thủy thủ đoàn không tới được %1$s, kết nối báo cáo của bạn trong Cài đặt → Trí tuệ. Ứng dụng không thể kết nối an toàn tới %1$s. Nếu %1$s thuộc công ty bạn, hãy để máy tính này tin cậy máy chủ đó, rồi thoát và mở lại Infinitary.</string>
     <string name="settingsUsageConnectionLineUnreachable">Mức sử dụng của thủy thủ đoàn không tới được %1$s, kết nối báo cáo của bạn trong Cài đặt → Trí tuệ. Lần gửi gần nhất không thể liên lạc với %1$s.</string>
+    <string name="settingsUsageConnectionLockedNone">Tổ chức của bạn tắt báo cáo sử dụng trên máy tính này, nên không thể thêm kết nối.</string>
+    <string name="settingsUsageConnectionLockedSaved">Tổ chức của bạn tắt báo cáo sử dụng trên máy tính này, nên không có gì được gửi đến %1$s. Gỡ bỏ sẽ quên kết nối và các tiêu đề (header) của nó.</string>
     <string name="settingsUsageConnectionNone">Gửi mức sử dụng của thủy thủ đoàn đến một công cụ giám sát hoặc truy vết bạn chỉ định, như Grafana, Datadog hoặc Langfuse. Không có gì được gửi cho đến khi bạn thêm kết nối.</string>
     <string name="settingsUsageConnectionProblemAddress">Không thể dùng địa chỉ đó: hãy nhập đầy đủ, bắt đầu bằng https://, không kèm thông tin đăng nhập, chuỗi truy vấn hay dấu #.</string>
     <string name="settingsUsageConnectionProblemDestination">Địa chỉ đó trỏ tới nơi Infinitary không kết nối.</string>

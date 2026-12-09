@@ -1,15 +1,14 @@
 import * as m from "@shared/i18n/messages.generated";
 import {
-  type ManagedPolicy,
   type ManagedPolicyKey,
   type ManagedPolicyOf,
   POLICY_KEY_RULES,
   type PolicyKeyRule,
   type PolicyRules,
-  type PolicySourceKind,
   setBy,
 } from "@shared/managedPolicy";
-import { type ReactNode, useEffect, useState } from "react";
+import type { ReactNode } from "react";
+import { policySourceWords, useManagedPolicy } from "./policyLock";
 import { ROW_GAP, SECTION_GAP, SETTINGS_QUIET_TEXT, SectionLabel, SettingRow } from "./settingRows";
 
 /**
@@ -19,22 +18,6 @@ import { ROW_GAP, SECTION_GAP, SETTINGS_QUIET_TEXT, SectionLabel, SettingRow } f
  * read-only rows with no switch (the captain's answer "person-switch":
  * managed computers only); a person changes nothing here.
  */
-
-/** A source as a person finds it: its kind in words, or a file by its path. */
-function sourceWords(source: { kind: PolicySourceKind; location: string }): string {
-  switch (source.kind) {
-    case "mac-profile":
-      return m.settingsPolicySourceProfile();
-    case "mac-profile-user":
-      return m.settingsPolicySourceProfileUser();
-    case "windows-machine":
-      return m.settingsPolicySourceWindowsMachine();
-    case "windows-user":
-      return m.settingsPolicySourceWindowsUser();
-    default:
-      return source.location;
-  }
-}
 
 /** A row's source line; `mono` for a bare path, never for words a person reads. */
 function Detail({ children, mono = false }: { children: ReactNode; mono?: boolean }) {
@@ -71,6 +54,11 @@ const KEY_WORDS: {
     title: m.settingsPolicyLoopbackMcp,
     off: m.settingsPolicyLoopbackMcpLimited,
     limits: true,
+  },
+  disableDiagnostics: { title: m.settingsPolicyDiagnostics, off: m.settingsPolicyDiagnosticsOff },
+  disableUsageConnection: {
+    title: m.settingsPolicyUsageConnection,
+    off: m.settingsPolicyUsageConnectionOff,
   },
 };
 
@@ -133,7 +121,9 @@ export function PolicyKeyRows<T extends PolicyRules>({
             : listWords(rule.kind, Array.isArray(value) ? value : [])
         }
         detail={
-          <Detail>{m.settingsPolicyFrom({ sources: behind.map(sourceWords).join(", ") })}</Detail>
+          <Detail>
+            {m.settingsPolicyFrom({ sources: behind.map(policySourceWords).join(", ") })}
+          </Detail>
         }
         control={
           rule.kind === "switch" ? (
@@ -207,22 +197,7 @@ export function PolicySourceRows<T extends PolicyRules>({
 }
 
 export function OrganizationSection() {
-  const [policy, setPolicy] = useState<ManagedPolicy | null>(null);
-
-  useEffect(() => {
-    let live = true;
-    void window.infinitary.policy
-      .get()
-      .then((read) => {
-        if (live) setPolicy(read);
-      })
-      .catch(() => {});
-    const stop = window.infinitary.policy.onChange((pushed) => setPolicy(pushed));
-    return () => {
-      live = false;
-      stop();
-    };
-  }, []);
+  const policy = useManagedPolicy();
 
   if (!policy || policy.sources.length === 0) return null;
   return (

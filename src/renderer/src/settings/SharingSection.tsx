@@ -5,6 +5,7 @@ import {
 } from "@shared/diagnostics";
 import { formatDate, formatTime } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
+import type { ManagedPolicy } from "@shared/managedPolicy";
 import {
   DIAGNOSTICS_NOTHING_WAITING,
   DIAGNOSTICS_SUMMARY,
@@ -20,6 +21,7 @@ import { useShellStore } from "../app/store";
 import { Button, Disclosure, Empty, Switch } from "../design";
 import { useFirstMatePlace } from "../devices/useFirstMatePlace";
 import { waitsForUpdate } from "../devices/viewWords";
+import { PolicyLockedLine, PolicyLockedValue, useManagedPolicy } from "./policyLock";
 import {
   ROW_GAP,
   SECTION_GAP,
@@ -85,6 +87,8 @@ export function channelsAwaitingView(view: SharingView): SharingChannel[] {
 /** Everything the section paints, from the values alone (tested as markup). */
 export type SharingSectionViewProps = {
   view: SharingView | null;
+  /** The administrator's policy, for the source a locked row names. */
+  policy?: ManagedPolicy | null;
   refusal?: { channel: SharingChannel; message: string } | null;
   /** A change is still being saved: the switches wait for its answer. */
   saving?: boolean;
@@ -98,6 +102,7 @@ export type SharingSectionViewProps = {
 
 export function SharingSectionView({
   view,
+  policy = null,
   refusal = null,
   saving = false,
   preview,
@@ -116,19 +121,29 @@ export function SharingSectionView({
     <div data-sharing-section style={{ marginTop: SECTION_GAP }}>
       <SectionLabel>{m.settingsSharingHeading()}</SectionLabel>
       <div style={{ display: "flex", flexDirection: "column", gap: ROW_GAP }}>
-        <SettingRow
-          id="diagnostics"
-          error={refusal?.channel === "diagnostics" ? refusal.message : null}
-          title={m.settingsSharingDiagnostics()}
-          description={view ? sharingRowDescription(view, "diagnostics") : DIAGNOSTICS_SUMMARY}
-          control={
-            <Switch
-              checked={view?.diagnostics.enabled ?? false}
-              disabled={!view || saving}
-              onChange={(checked) => onSwitch("diagnostics", checked)}
-            />
-          }
-        />
+        {view?.diagnosticsLocked ? (
+          <SettingRow
+            id="diagnostics"
+            title={m.settingsSharingDiagnostics()}
+            description={m.settingsSharingDiagnosticsLocked()}
+            detail={<PolicyLockedLine policy={policy} policyKey="disableDiagnostics" />}
+            control={<PolicyLockedValue>{m.settingsPolicyOff()}</PolicyLockedValue>}
+          />
+        ) : (
+          <SettingRow
+            id="diagnostics"
+            error={refusal?.channel === "diagnostics" ? refusal.message : null}
+            title={m.settingsSharingDiagnostics()}
+            description={view ? sharingRowDescription(view, "diagnostics") : DIAGNOSTICS_SUMMARY}
+            control={
+              <Switch
+                checked={view?.diagnostics.enabled ?? false}
+                disabled={!view || saving}
+                onChange={(checked) => onSwitch("diagnostics", checked)}
+              />
+            }
+          />
+        )}
         {view?.termsPublished ? (
           <SettingRow
             id="contribution"
@@ -502,6 +517,7 @@ function Terms() {
 /** The section wired to the core: reads once, follows every push, writes through. */
 export function SharingSection() {
   const save = useSharingSave();
+  const policy = useManagedPolicy();
   const view = save.value;
   // Which switch the last change was, so a refusal is told beside it.
   const [changed, setChanged] = useState<SharingChannel | null>(null);
@@ -542,6 +558,7 @@ export function SharingSection() {
   return (
     <SharingSectionView
       view={view}
+      policy={policy}
       refusal={changed && save.error ? { channel: changed, message: save.error } : null}
       saving={save.saving}
       preview={preview}

@@ -6076,6 +6076,8 @@
     <string name="settingsPolicyAllowed">Разрешено вашей организацией.</string>
     <string name="settingsPolicyBrowser">Браузеры задач</string>
     <string name="settingsPolicyBrowserOff">Отключены. Экипаж не открывает веб-страницы в собственном браузере.</string>
+    <string name="settingsPolicyDiagnostics">Диагностика</string>
+    <string name="settingsPolicyDiagnosticsOff">Отключена. Infinitary не отправляет диагностику с этого компьютера и связанных с ним телефонов.</string>
     <string name="settingsPolicyFrom">Источник: %1$s</string>
     <string name="settingsPolicyHeading">Задано вашей организацией</string>
     <string name="settingsPolicyIntro">Ваша организация управляет этими настройками на этом компьютере. Здесь их изменить нельзя.</string>
@@ -6084,10 +6086,12 @@
     <string name="settingsPolicyListAllowedOnly">Только %1$s.</string>
     <string name="settingsPolicyListBlocked">Заблокировано: %1$s.</string>
     <string name="settingsPolicyListBlockedNone">Ничего не заблокировано.</string>
+    <string name="settingsPolicyLockedFrom">Задано вашей организацией. Источник: %1$s</string>
     <string name="settingsPolicyLoopbackMcp">MCP-серверы на этом компьютере</string>
     <string name="settingsPolicyLoopbackMcpLimited">Ограничено. К MCP-серверу на этом компьютере обращаются только по адресу localhost или 127.0.0.1 с портом от 1024 до 65535.</string>
     <string name="settingsPolicyOff">Отключено</string>
     <string name="settingsPolicyOn">Разрешено</string>
+    <string name="settingsPolicyRefused">Задано вашей организацией на этом компьютере: %1$s. Здесь это изменить нельзя.</string>
     <string name="settingsPolicyRemote">Подключения с других устройств</string>
     <string name="settingsPolicyRemoteOff">Отключены. Связаться со старпомом можно только через окно приложения или командную строку на этом компьютере.</string>
     <string name="settingsPolicySourceProfile">профиль конфигурации</string>
@@ -6099,7 +6103,9 @@
     <string name="settingsPolicyUnknownValues">Значения списков, которых эта версия не знает</string>
     <string name="settingsPolicyUnknownValuesDescription">%1$s. Эта версия Infinitary ничего не разрешает и не блокирует из-за них.</string>
     <string name="settingsPolicyUnreadable">Не удалось прочитать политику</string>
-    <string name="settingsPolicyUnreadableDescription">Infinitary не удалось прочитать политику. Пока она недоступна, браузеры задач и подключения с других устройств отключены, а MCP-серверы на этом компьютере ограничены.</string>
+    <string name="settingsPolicyUnreadableDescription">Infinitary не удалось прочитать политику. Пока она недоступна, все остальные настройки выше отключены, а MCP-серверы на этом компьютере ограничены.</string>
+    <string name="settingsPolicyUsageConnection">Отчёты об использовании</string>
+    <string name="settingsPolicyUsageConnectionOff">Отключены. Использование вашего экипажа не уходит ни в одно подключение для отчётов, добавленное в настройках.</string>
     <string name="settingsPrivateSitesEmpty">Список пуст. Когда члену экипажа понадобится такой сайт, ваш старпом сначала спросит вас.</string>
     <string name="settingsPrivateSitesLead">Сайты в вашей офисной, домашней сети или в сети VPN, которые могут открывать браузеры задач. Список действует на всех ваших компьютерах.</string>
     <string name="settingsPrivateSitesOpen">Сайт</string>
@@ -6600,6 +6606,7 @@
     <string name="settingsSharingContribution">Вклад</string>
     <string name="settingsSharingContributionDescription">Записи собственных решений вашего старпома со скрытыми данными, чтобы следующая модель училась на них. Перед отправкой они показываются целиком.</string>
     <string name="settingsSharingDiagnostics">Диагностика</string>
+    <string name="settingsSharingDiagnosticsLocked">Ваша организация отключила диагностику на этом компьютере: события не сохраняются и не отправляются, идентификатора установки нет.</string>
     <string name="settingsSharingDiagnosticsNowhere">%1$s В этой сборке их некуда отправлять, так что в любом случае ничего не уходит.</string>
     <string name="settingsSharingDiagnosticsSent">%2$s Отправляются на %1$s. Разговоры, код и карточки — никогда.</string>
     <string name="settingsSharingDiagnosticsSentTitle">Отправленные диагностические данные</string>
@@ -6894,6 +6901,8 @@
     <string name="settingsUsageConnectionLineRefused">Данные об использовании вашего экипажа не доходят до сервера %1$s — вашего подключения для отчётов в разделе Настройки → Интеллект. Сервер %1$s отклонил последнюю отправку: проверьте там адрес и заголовки подключения.</string>
     <string name="settingsUsageConnectionLineSecure">Данные об использовании вашего экипажа не доходят до сервера %1$s — вашего подключения для отчётов в разделе Настройки → Интеллект. Приложению не удалось установить защищённое соединение с сервером %1$s. Если сервер %1$s принадлежит вашей компании, настройте этот компьютер так, чтобы он ему доверял, затем закройте и снова откройте Infinitary.</string>
     <string name="settingsUsageConnectionLineUnreachable">Данные об использовании вашего экипажа не доходят до сервера %1$s — вашего подключения для отчётов в разделе Настройки → Интеллект. Последняя отправка не дошла до сервера %1$s.</string>
+    <string name="settingsUsageConnectionLockedNone">Ваша организация отключила отчёты об использовании на этом компьютере, поэтому добавить подключение нельзя.</string>
+    <string name="settingsUsageConnectionLockedSaved">Ваша организация отключила отчёты об использовании на этом компьютере, поэтому на %1$s ничего не уходит. «Удалить» забудет подключение и его заголовки.</string>
     <string name="settingsUsageConnectionNone">Отправляйте данные об использовании вашего экипажа в выбранный вами инструмент мониторинга или трассировки, например Grafana, Datadog или Langfuse. Пока вы его не добавите, ничего не отправляется.</string>
     <string name="settingsUsageConnectionProblemAddress">Этот адрес не подходит: укажите его полностью, начиная с https://, без данных для входа, параметров запроса и #.</string>
     <string name="settingsUsageConnectionProblemDestination">Этот адрес ведёт туда, куда Infinitary не подключается.</string>

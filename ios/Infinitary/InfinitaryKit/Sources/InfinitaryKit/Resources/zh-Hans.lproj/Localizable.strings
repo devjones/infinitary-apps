@@ -4970,6 +4970,8 @@
 "settingsPolicyAllowed" = "你的组织允许。";
 "settingsPolicyBrowser" = "任务浏览器";
 "settingsPolicyBrowserOff" = "已关闭。船员不会在自己的浏览器中打开任何网页。";
+"settingsPolicyDiagnostics" = "诊断";
+"settingsPolicyDiagnosticsOff" = "已关闭。Infinitary 不会从这台电脑或与它配对的手机发送诊断。";
 "settingsPolicyFrom" = "来自%1$@";
 "settingsPolicyHeading" = "由你的组织设置";
 "settingsPolicyIntro" = "你的组织在这台电脑上管理这些设置，无法在这里更改。";
@@ -4978,10 +4980,12 @@
 "settingsPolicyListAllowedOnly" = "仅限 %1$@。";
 "settingsPolicyListBlocked" = "已阻止：%1$@。";
 "settingsPolicyListBlockedNone" = "没有阻止任何内容。";
+"settingsPolicyLockedFrom" = "由你的组织设置，来自%1$@";
 "settingsPolicyLoopbackMcp" = "这台电脑上的 MCP 服务器";
 "settingsPolicyLoopbackMcpLimited" = "受限。只通过 localhost 或 127.0.0.1、端口 1024 到 65535 连接这台电脑上的 MCP 服务器。";
 "settingsPolicyOff" = "关闭";
 "settingsPolicyOn" = "允许";
+"settingsPolicyRefused" = "由你的组织在这台电脑上设置：%1$@。无法在这里更改。";
 "settingsPolicyRemote" = "来自其他设备的连接";
 "settingsPolicyRemoteOff" = "已关闭。只有这台电脑的窗口和命令行能连到你的大副。";
 "settingsPolicySourceProfile" = "配置描述文件";
@@ -4993,7 +4997,9 @@
 "settingsPolicyUnknownValues" = "此版本不认识的列表值";
 "settingsPolicyUnknownValuesDescription" = "%1$@。此版本的 Infinitary 不会因它们允许或阻止任何内容。";
 "settingsPolicyUnreadable" = "无法读取的策略";
-"settingsPolicyUnreadableDescription" = "Infinitary 无法读取它，所以在能读取之前，任务浏览器和来自其他设备的连接都保持关闭，这台电脑上的 MCP 服务器保持受限。";
+"settingsPolicyUnreadableDescription" = "Infinitary 无法读取它，所以在能读取之前，上面的其他每项设置都保持关闭，这台电脑上的 MCP 服务器保持受限。";
+"settingsPolicyUsageConnection" = "用量报告";
+"settingsPolicyUsageConnectionOff" = "已关闭。船员的用量不会发往在设置中添加的任何报告连接。";
 "settingsPrivateSitesEmpty" = "还没有列出任何网站。船员需要某个网站时，你的大副会先问你。";
 "settingsPrivateSitesLead" = "任务浏览器可以打开的、位于你的办公室、家庭或 VPN 网络上的网站。此列表适用于你的所有电脑。";
 "settingsPrivateSitesOpen" = "网站";
@@ -5416,6 +5422,7 @@
 "settingsSharingContribution" = "贡献";
 "settingsSharingContributionDescription" = "你的大副自身决定的脱敏记录，供下一个模型从中学习。发送前会完整展示。";
 "settingsSharingDiagnostics" = "诊断";
+"settingsSharingDiagnosticsLocked" = "你的组织在这台电脑上关闭了诊断：不保留也不发送任何事件，也没有安装 ID。";
 "settingsSharingDiagnosticsNowhere" = "%1$@ 这个版本没有可以发送的目的地，所以无论开关与否都不会有任何内容离开。";
 "settingsSharingDiagnosticsSent" = "%2$@ 发送至 %1$@。绝不包含对话、代码或卡片。";
 "settingsSharingDiagnosticsSentTitle" = "已发送的诊断";
@@ -5680,6 +5687,8 @@
 "settingsUsageConnectionLineRefused" = "船员的用量没有送达 %1$@，即你在设置 → 智能中的报告连接。%1$@ 拒收了上一次发送：请在那里检查连接的地址和请求头。";
 "settingsUsageConnectionLineSecure" = "船员的用量没有送达 %1$@，即你在设置 → 智能中的报告连接。应用无法与 %1$@ 建立安全连接。如果 %1$@ 是你公司自己的，请让这台电脑信任它，然后退出 Infinitary 并重新打开。";
 "settingsUsageConnectionLineUnreachable" = "船员的用量没有送达 %1$@，即你在设置 → 智能中的报告连接。上一次发送无法访问 %1$@。";
+"settingsUsageConnectionLockedNone" = "你的组织在这台电脑上关闭了用量报告，所以无法添加连接。";
+"settingsUsageConnectionLockedSaved" = "你的组织在这台电脑上关闭了用量报告，所以不会向 %1$@ 发送任何内容。移除会忘记该连接及其请求头。";
 "settingsUsageConnectionNone" = "把船员的用量发送到你指定的监控或追踪工具，例如 Grafana、Datadog 或 Langfuse。在你添加之前，什么都不会发送。";
 "settingsUsageConnectionProblemAddress" = "这个地址无法使用：请写出完整地址，以 https:// 开头，不要包含登录信息、查询或 #。";
 "settingsUsageConnectionProblemDestination" = "这个地址指向 Infinitary 不会连接的地方。";

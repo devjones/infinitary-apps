@@ -1,4 +1,6 @@
+import * as m from "@shared/i18n/messages.generated";
 import type { PushPayload } from "@shared/ipc";
+import { PolicyLocked } from "@shared/managedPolicy";
 import { DECISION_RECORD_SCHEMA, type DecisionRecord } from "@shared/provenance";
 import { DATA_TERMS, DEFAULT_SHARING, phoneDiagnosticSchema } from "@shared/sharing";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -595,6 +597,124 @@ describe("SharingService - a phone's events", () => {
     service.record(launch);
     await drain();
     expect(raw.sent.map((body) => payloadOf(body).name)).not.toContain("ios_launch");
+  });
+});
+
+/**
+ * The approved policy-locked-switches plan (docs/sharing.md, "The
+ * administrator's policy"): `disableDiagnostics` turns Diagnostics off, its
+ * install ID, waiting events and the phones' events dropped; turning the
+ * switch is refused naming the organization; once the policy lets go, the
+ * person's own switch is followed again under a new install ID.
+ */
+describe("SharingService - an administrator's policy", () => {
+  const PHONE = "device-iphone";
+  const launch = { name: "ios_launch", data: { device: "iphone" } } as const;
+
+  function locked() {
+    let lock = false;
+    const parts = setup({ diagnosticsLocked: () => lock });
+    return {
+      ...parts,
+      lock: (next: boolean) => {
+        lock = next;
+        parts.service.policyChanged();
+      },
+    };
+  }
+
+  it("locking drops the install ID, what waits and every phone's ID, and the view says off", async () => {
+    const { service, raw, settings, lock, pushes } = locked();
+    raw.accept = false;
+    service.start();
+    service.markViewed("diagnostics");
+    service.recordPhone(PHONE, launch, "0.1.0", 10_000);
+    await drain();
+    expect(settings.getSharing().diagnostics.pending.length).toBeGreaterThan(0);
+    expect(settings.getSharing().diagnostics.phones[PHONE]).toBeDefined();
+
+    lock(true);
+    const row = settings.getSharing().diagnostics;
+    expect(row).toMatchObject({ enabled: true, installId: null, pending: [], phones: {} });
+    expect(service.get().diagnostics).toMatchObject({
+      enabled: false,
+      installId: null,
+      pending: [],
+      phones: {},
+    });
+    expect(service.get().diagnosticsLocked).toBe(true);
+    expect(pushes.at(-1)?.diagnosticsLocked).toBe(true);
+    expect(service.preview().diagnostics.pending).toEqual([]);
+  });
+
+  it("while locked nothing is kept or sent, a phone's event included, and milestones stay local facts", async () => {
+    const { service, raw, settings, lock } = locked();
+    lock(true);
+    service.start();
+    service.markViewed("diagnostics");
+    service.record({ name: "main_agent_turn_end", data: { trigger: "captain" } });
+    service.recordPhone(PHONE, launch, "0.1.0", 10_000);
+    await drain();
+    expect(raw.sent).toEqual([]);
+    expect(settings.getSharing().diagnostics).toMatchObject({
+      installId: null,
+      pending: [],
+      phones: {},
+      milestones: ["ftue_first_launch"],
+    });
+  });
+
+  it("refuses turning the switch either way, naming the organization", () => {
+    const { service, lock } = locked();
+    service.start();
+    lock(true);
+    for (const enabled of [true, false]) {
+      let refused: unknown;
+      try {
+        service.setSwitch("diagnostics", enabled);
+      } catch (caught) {
+        refused = caught;
+      }
+      expect(refused).toBeInstanceOf(PolicyLocked);
+      expect((refused as PolicyLocked).key).toBe("disableDiagnostics");
+      expect((refused as Error).message).toBe(
+        m.settingsPolicyRefused({ setting: m.settingsPolicyDiagnostics() }),
+      );
+    }
+    expect(service.setSwitch("contribution", false).contribution.enabled).toBe(false);
+  });
+
+  it("letting go follows the person's switch again under a new install ID, never the old one", async () => {
+    const { service, raw, lock } = locked();
+    service.start();
+    service.markViewed("diagnostics");
+    await drain();
+    expect(raw.sent.map(payloadOf).map((payload) => payload.id)).toContain(installId(1));
+    lock(true);
+    lock(false);
+    expect(service.get().diagnostics).toMatchObject({ enabled: true, installId: installId(2) });
+    service.record({ name: "main_agent_turn_end", data: { trigger: "captain" } });
+    await drain();
+    expect(payloadOf(raw.sent.at(-1)).id).toBe(installId(2));
+  });
+
+  it("a switch the person left off stays off when the policy lets go", () => {
+    const { service, lock } = locked();
+    service.start();
+    service.setSwitch("diagnostics", false);
+    lock(true);
+    lock(false);
+    expect(service.get().diagnostics).toMatchObject({ enabled: false, installId: null });
+  });
+
+  it("a launch under the policy mints no install ID", () => {
+    let lock = true;
+    const { service, settings } = setup({ diagnosticsLocked: () => lock });
+    service.start();
+    expect(settings.getSharing().diagnostics.installId).toBeNull();
+    lock = false;
+    service.policyChanged();
+    expect(settings.getSharing().diagnostics.installId).toBe(installId(1));
   });
 });
 

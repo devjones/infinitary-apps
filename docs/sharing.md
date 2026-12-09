@@ -99,6 +99,13 @@ Nothing about this shows on the phone.
 - An Android phone hands the same events, named `ios_*` as well, with the kind `android_phone` or `android_tablet` (`PHONE_DEVICES`), and only to a computer that lists `android-system` (`src/shared/contract-changes/android-system.md`); the kind is all that tells the two phone apps apart.
 - A phone event goes out with hostname `ios`, title `Infinitary`, the url `app://infinitary-ios/<event>`, the phone app's version and the phone's install ID; the `ios_ftue_*` steps go once per phone ID.
 
+### The administrator's policy
+
+An organization's administrator can turn Diagnostics off on a computer it manages with `disableDiagnostics` (`docs/managed-policy.md`), read from that computer's own policy, since Diagnostics leave only from the computer that keeps the first mate.
+While it holds, `SharingService` drops the install ID, every phone's ID and everything waiting, keeps and sends nothing, and refuses turning the switch with a reason naming the organization (`PolicyLocked`); first-run milestones are still kept, as local facts.
+The view says Diagnostics is off with no ID (`diagnosticsLocked`), so the first-launch notice does not show, and Settings > General's row shows Off with the policy's source in place of the switch.
+The switch keeps the person's own choice: once the policy lets go, a switch they left on sends again under a new install ID, unrelated to the old one.
+
 ### What the app reads and never sends
 
 Infinitary Labs never receives anything the app reads from another tool's sign-in; Diagnostics' fields are enums, booleans and numbers only and the wire client re-checks every body, so no such value can ride an event.

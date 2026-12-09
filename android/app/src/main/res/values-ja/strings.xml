@@ -5524,6 +5524,8 @@
     <string name="settingsPolicyAllowed">組織が許可しています。</string>
     <string name="settingsPolicyBrowser">タスクのブラウザー</string>
     <string name="settingsPolicyBrowserOff">オフ。クルーは自分のブラウザーで Web ページを開きません。</string>
+    <string name="settingsPolicyDiagnostics">診断</string>
+    <string name="settingsPolicyDiagnosticsOff">オフ。Infinitary はこのコンピューターからも、ペアリングした電話からも診断を送りません。</string>
     <string name="settingsPolicyFrom">%1$s から</string>
     <string name="settingsPolicyHeading">組織による設定</string>
     <string name="settingsPolicyIntro">このコンピューターでは、これらの設定を組織が管理しています。ここでは変更できません。</string>
@@ -5532,10 +5534,12 @@
     <string name="settingsPolicyListAllowedOnly">%1$s のみ。</string>
     <string name="settingsPolicyListBlocked">ブロック中: %1$s。</string>
     <string name="settingsPolicyListBlockedNone">何もブロックされていません。</string>
+    <string name="settingsPolicyLockedFrom">組織による設定（%1$s から）</string>
     <string name="settingsPolicyLoopbackMcp">このコンピューター上の MCP サーバー</string>
     <string name="settingsPolicyLoopbackMcpLimited">制限中。このコンピューター上の MCP サーバーには、localhost または 127.0.0.1 の 1024 から 65535 までのポートでしか接続しません。</string>
     <string name="settingsPolicyOff">オフ</string>
     <string name="settingsPolicyOn">許可</string>
+    <string name="settingsPolicyRefused">このコンピューターで組織が設定しています：%1$s。ここでは変更できません。</string>
     <string name="settingsPolicyRemote">ほかのデバイスからの接続</string>
     <string name="settingsPolicyRemoteOff">オフ。一等航海士に届くのは、このコンピューターのウインドウとコマンドラインだけです。</string>
     <string name="settingsPolicySourceProfile">構成プロファイル</string>
@@ -5547,7 +5551,9 @@
     <string name="settingsPolicyUnknownValues">このバージョンが知らないリストの値</string>
     <string name="settingsPolicyUnknownValuesDescription">%1$s。このバージョンの Infinitary はこれらについて何も許可もブロックもしません。</string>
     <string name="settingsPolicyUnreadable">読み取れなかったポリシー</string>
-    <string name="settingsPolicyUnreadableDescription">Infinitary はこれを読み取れませんでした。読み取れるようになるまで、タスクのブラウザーとほかのデバイスからの接続はオフのまま、このコンピューター上の MCP サーバーは制限されたままです。</string>
+    <string name="settingsPolicyUnreadableDescription">Infinitary はこれを読み取れませんでした。読み取れるようになるまで、上のほかの設定はすべてオフのまま、このコンピューター上の MCP サーバーは制限されたままです。</string>
+    <string name="settingsPolicyUsageConnection">使用量の報告</string>
+    <string name="settingsPolicyUsageConnectionOff">オフ。乗組員の使用量は、設定で追加した報告先の接続には送られません。</string>
     <string name="settingsPrivateSitesEmpty">まだ登録はありません。乗組員が必要とするときは、一等航海士が先にあなたに尋ねます。</string>
     <string name="settingsPrivateSitesLead">タスクのブラウザーが開いてよい、オフィス、自宅、VPN のネットワーク上のサイトです。この一覧はすべてのコンピューターに適用されます。</string>
     <string name="settingsPrivateSitesOpen">サイト</string>
@@ -6009,6 +6015,7 @@
     <string name="settingsSharingContribution">提供</string>
     <string name="settingsSharingContributionDescription">一等航海士自身の判断の記録を、個人情報を伏せたうえで提供し、次のモデルの学習に役立てます。送信前にすべて表示されます。</string>
     <string name="settingsSharingDiagnostics">診断</string>
+    <string name="settingsSharingDiagnosticsLocked">このコンピューターでは組織が診断をオフにしています。イベントは保存も送信もされず、インストール ID もありません。</string>
     <string name="settingsSharingDiagnosticsNowhere">%1$s このビルドには送信先がないため、どちらにしても何も外に出ません。</string>
     <string name="settingsSharingDiagnosticsSent">%2$s 送信先は %1$s です。会話、コード、カードは決して送信されません。</string>
     <string name="settingsSharingDiagnosticsSentTitle">送信済みの診断</string>
@@ -6288,6 +6295,8 @@
     <string name="settingsUsageConnectionLineRefused">乗組員の使用量が、設定 → インテリジェンスの報告用の接続 %1$s に届いていません。%1$s が前回の送信を拒否しました。そこで接続のアドレスとヘッダーを確認してください。</string>
     <string name="settingsUsageConnectionLineSecure">乗組員の使用量が、設定 → インテリジェンスの報告用の接続 %1$s に届いていません。アプリが %1$s に安全に接続できませんでした。%1$s が会社のものなら、このコンピューターが信頼するように設定してから、Infinitary を終了してもう一度開いてください。</string>
     <string name="settingsUsageConnectionLineUnreachable">乗組員の使用量が、設定 → インテリジェンスの報告用の接続 %1$s に届いていません。前回の送信は %1$s に到達できませんでした。</string>
+    <string name="settingsUsageConnectionLockedNone">このコンピューターでは組織が使用量の報告をオフにしているため、接続を追加できません。</string>
+    <string name="settingsUsageConnectionLockedSaved">このコンピューターでは組織が使用量の報告をオフにしているため、%1$s には何も送られません。削除すると、接続とそのヘッダーを忘れます。</string>
     <string name="settingsUsageConnectionNone">乗組員の使用量を、Grafana、Datadog、Langfuse など、指定した監視・トレースツールに送ります。追加するまで何も送られません。</string>
     <string name="settingsUsageConnectionProblemAddress">このアドレスは使えません。https:// から始めて全体を書き、サインイン情報、クエリ、# を含めないでください。</string>
     <string name="settingsUsageConnectionProblemDestination">このアドレスは Infinitary が接続しない場所を指しています。</string>

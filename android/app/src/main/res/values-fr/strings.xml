@@ -5892,6 +5892,8 @@
     <string name="settingsPolicyAllowed">Autorisé par votre organisation.</string>
     <string name="settingsPolicyBrowser">Navigateurs des tâches</string>
     <string name="settingsPolicyBrowserOff">Désactivés. L’équipage n’ouvre aucune page web dans un navigateur à lui.</string>
+    <string name="settingsPolicyDiagnostics">Diagnostics</string>
+    <string name="settingsPolicyDiagnosticsOff">Désactivés. Infinitary n’envoie aucun diagnostic depuis cet ordinateur ni depuis les téléphones associés.</string>
     <string name="settingsPolicyFrom">Depuis %1$s</string>
     <string name="settingsPolicyHeading">Défini par votre organisation</string>
     <string name="settingsPolicyIntro">Votre organisation gère ces réglages sur cet ordinateur. Ils ne peuvent pas être modifiés ici.</string>
@@ -5900,10 +5902,12 @@
     <string name="settingsPolicyListAllowedOnly">Uniquement %1$s.</string>
     <string name="settingsPolicyListBlocked">Bloqué : %1$s.</string>
     <string name="settingsPolicyListBlockedNone">Rien n’est bloqué.</string>
+    <string name="settingsPolicyLockedFrom">Défini par votre organisation, depuis %1$s</string>
     <string name="settingsPolicyLoopbackMcp">Serveurs MCP sur cet ordinateur</string>
     <string name="settingsPolicyLoopbackMcpLimited">Limité. Un serveur MCP sur cet ordinateur n’est atteint qu’à localhost ou 127.0.0.1, avec un port de 1024 à 65535.</string>
     <string name="settingsPolicyOff">Désactivé</string>
     <string name="settingsPolicyOn">Autorisé</string>
+    <string name="settingsPolicyRefused">Défini par votre organisation sur cet ordinateur : %1$s. Ce réglage ne peut pas être modifié ici.</string>
     <string name="settingsPolicyRemote">Connexions depuis d’autres appareils</string>
     <string name="settingsPolicyRemoteOff">Désactivées. Seules la fenêtre et la ligne de commande de cet ordinateur atteignent votre second.</string>
     <string name="settingsPolicySourceProfile">le profil de configuration</string>
@@ -5915,7 +5919,9 @@
     <string name="settingsPolicyUnknownValues">Valeurs de liste que cette version ne connaît pas</string>
     <string name="settingsPolicyUnknownValuesDescription">%1$s. Cette version d’Infinitary n’autorise et ne bloque rien pour elles.</string>
     <string name="settingsPolicyUnreadable">Stratégie illisible</string>
-    <string name="settingsPolicyUnreadableDescription">Infinitary n’a pas pu la lire : les navigateurs des tâches et les connexions depuis d’autres appareils restent désactivés, et les serveurs MCP sur cet ordinateur restent limités, jusqu’à ce qu’il y parvienne.</string>
+    <string name="settingsPolicyUnreadableDescription">Infinitary n’a pas pu la lire : chaque autre réglage ci-dessus reste désactivé, et les serveurs MCP sur cet ordinateur restent limités, jusqu’à ce qu’il y parvienne.</string>
+    <string name="settingsPolicyUsageConnection">Rapports d’utilisation</string>
+    <string name="settingsPolicyUsageConnectionOff">Désactivés. L’utilisation de votre équipage ne va vers aucune connexion de rapport ajoutée dans les Réglages.</string>
     <string name="settingsPrivateSitesEmpty">Aucun pour l’instant. Quand un équipier en a besoin d’un, votre second vous demande d’abord.</string>
     <string name="settingsPrivateSitesLead">Les sites du réseau de votre bureau, de votre domicile ou de votre VPN que les navigateurs des tâches peuvent ouvrir. La liste s’applique à tous vos ordinateurs.</string>
     <string name="settingsPrivateSitesOpen">Site</string>
@@ -6403,6 +6409,7 @@
     <string name="settingsSharingContribution">Contribution</string>
     <string name="settingsSharingContributionDescription">Des fiches anonymisées des décisions de votre second, pour que le prochain modèle en tire des leçons. Affichées en entier avant tout envoi.</string>
     <string name="settingsSharingDiagnostics">Diagnostics</string>
+    <string name="settingsSharingDiagnosticsLocked">Votre organisation désactive les diagnostics sur cet ordinateur : aucun événement n’est conservé ni envoyé, et il n’y a pas d’ID d’installation.</string>
     <string name="settingsSharingDiagnosticsNowhere">%1$s Cette version n’a nulle part où les envoyer, donc rien ne part de toute façon.</string>
     <string name="settingsSharingDiagnosticsSent">%2$s Envoyés à %1$s. Jamais une conversation, du code ou une carte.</string>
     <string name="settingsSharingDiagnosticsSentTitle">Diagnostics envoyés</string>
@@ -6692,6 +6699,8 @@
     <string name="settingsUsageConnectionLineRefused">L’utilisation de votre équipage n’arrive pas à %1$s, votre connexion de rapports dans Réglages → Intelligence. %1$s a refusé le dernier envoi : vérifiez-y l’adresse et les en-têtes de la connexion.</string>
     <string name="settingsUsageConnectionLineSecure">L’utilisation de votre équipage n’arrive pas à %1$s, votre connexion de rapports dans Réglages → Intelligence. L’app n’a pas pu se connecter de façon sécurisée à %1$s. Si %1$s appartient à votre entreprise, faites en sorte que cet ordinateur lui fasse confiance, puis quittez Infinitary et rouvrez-le.</string>
     <string name="settingsUsageConnectionLineUnreachable">L’utilisation de votre équipage n’arrive pas à %1$s, votre connexion de rapports dans Réglages → Intelligence. Le dernier envoi n’a pas pu joindre %1$s.</string>
+    <string name="settingsUsageConnectionLockedNone">Votre organisation désactive les rapports d’utilisation sur cet ordinateur : aucune connexion ne peut être ajoutée.</string>
+    <string name="settingsUsageConnectionLockedSaved">Votre organisation désactive les rapports d’utilisation sur cet ordinateur : rien n’est envoyé à %1$s. Retirer oublie la connexion et ses en-têtes.</string>
     <string name="settingsUsageConnectionNone">Envoyez l’utilisation de votre équipage à un outil de supervision ou de traces de votre choix, comme Grafana, Datadog ou Langfuse. Rien n’est envoyé tant que vous n’en ajoutez pas un.</string>
     <string name="settingsUsageConnectionProblemAddress">Cette adresse ne peut pas être utilisée : écrivez-la en entier, en commençant par https://, sans identifiant, requête ni #.</string>
     <string name="settingsUsageConnectionProblemDestination">Cette adresse mène à un endroit auquel Infinitary ne se connecte pas.</string>

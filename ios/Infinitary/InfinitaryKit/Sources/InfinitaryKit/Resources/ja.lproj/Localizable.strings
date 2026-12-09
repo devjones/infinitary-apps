@@ -4970,6 +4970,8 @@
 "settingsPolicyAllowed" = "組織が許可しています。";
 "settingsPolicyBrowser" = "タスクのブラウザー";
 "settingsPolicyBrowserOff" = "オフ。クルーは自分のブラウザーで Web ページを開きません。";
+"settingsPolicyDiagnostics" = "診断";
+"settingsPolicyDiagnosticsOff" = "オフ。Infinitary はこのコンピューターからも、ペアリングした電話からも診断を送りません。";
 "settingsPolicyFrom" = "%1$@ から";
 "settingsPolicyHeading" = "組織による設定";
 "settingsPolicyIntro" = "このコンピューターでは、これらの設定を組織が管理しています。ここでは変更できません。";
@@ -4978,10 +4980,12 @@
 "settingsPolicyListAllowedOnly" = "%1$@ のみ。";
 "settingsPolicyListBlocked" = "ブロック中: %1$@。";
 "settingsPolicyListBlockedNone" = "何もブロックされていません。";
+"settingsPolicyLockedFrom" = "組織による設定（%1$@ から）";
 "settingsPolicyLoopbackMcp" = "このコンピューター上の MCP サーバー";
 "settingsPolicyLoopbackMcpLimited" = "制限中。このコンピューター上の MCP サーバーには、localhost または 127.0.0.1 の 1024 から 65535 までのポートでしか接続しません。";
 "settingsPolicyOff" = "オフ";
 "settingsPolicyOn" = "許可";
+"settingsPolicyRefused" = "このコンピューターで組織が設定しています：%1$@。ここでは変更できません。";
 "settingsPolicyRemote" = "ほかのデバイスからの接続";
 "settingsPolicyRemoteOff" = "オフ。一等航海士に届くのは、このコンピューターのウインドウとコマンドラインだけです。";
 "settingsPolicySourceProfile" = "構成プロファイル";
@@ -4993,7 +4997,9 @@
 "settingsPolicyUnknownValues" = "このバージョンが知らないリストの値";
 "settingsPolicyUnknownValuesDescription" = "%1$@。このバージョンの Infinitary はこれらについて何も許可もブロックもしません。";
 "settingsPolicyUnreadable" = "読み取れなかったポリシー";
-"settingsPolicyUnreadableDescription" = "Infinitary はこれを読み取れませんでした。読み取れるようになるまで、タスクのブラウザーとほかのデバイスからの接続はオフのまま、このコンピューター上の MCP サーバーは制限されたままです。";
+"settingsPolicyUnreadableDescription" = "Infinitary はこれを読み取れませんでした。読み取れるようになるまで、上のほかの設定はすべてオフのまま、このコンピューター上の MCP サーバーは制限されたままです。";
+"settingsPolicyUsageConnection" = "使用量の報告";
+"settingsPolicyUsageConnectionOff" = "オフ。乗組員の使用量は、設定で追加した報告先の接続には送られません。";
 "settingsPrivateSitesEmpty" = "まだ登録はありません。乗組員が必要とするときは、一等航海士が先にあなたに尋ねます。";
 "settingsPrivateSitesLead" = "タスクのブラウザーが開いてよい、オフィス、自宅、VPN のネットワーク上のサイトです。この一覧はすべてのコンピューターに適用されます。";
 "settingsPrivateSitesOpen" = "サイト";
@@ -5416,6 +5422,7 @@
 "settingsSharingContribution" = "提供";
 "settingsSharingContributionDescription" = "一等航海士自身の判断の記録を、個人情報を伏せたうえで提供し、次のモデルの学習に役立てます。送信前にすべて表示されます。";
 "settingsSharingDiagnostics" = "診断";
+"settingsSharingDiagnosticsLocked" = "このコンピューターでは組織が診断をオフにしています。イベントは保存も送信もされず、インストール ID もありません。";
 "settingsSharingDiagnosticsNowhere" = "%1$@ このビルドには送信先がないため、どちらにしても何も外に出ません。";
 "settingsSharingDiagnosticsSent" = "%2$@ 送信先は %1$@ です。会話、コード、カードは決して送信されません。";
 "settingsSharingDiagnosticsSentTitle" = "送信済みの診断";
@@ -5680,6 +5687,8 @@
 "settingsUsageConnectionLineRefused" = "乗組員の使用量が、設定 → インテリジェンスの報告用の接続 %1$@ に届いていません。%1$@ が前回の送信を拒否しました。そこで接続のアドレスとヘッダーを確認してください。";
 "settingsUsageConnectionLineSecure" = "乗組員の使用量が、設定 → インテリジェンスの報告用の接続 %1$@ に届いていません。アプリが %1$@ に安全に接続できませんでした。%1$@ が会社のものなら、このコンピューターが信頼するように設定してから、Infinitary を終了してもう一度開いてください。";
 "settingsUsageConnectionLineUnreachable" = "乗組員の使用量が、設定 → インテリジェンスの報告用の接続 %1$@ に届いていません。前回の送信は %1$@ に到達できませんでした。";
+"settingsUsageConnectionLockedNone" = "このコンピューターでは組織が使用量の報告をオフにしているため、接続を追加できません。";
+"settingsUsageConnectionLockedSaved" = "このコンピューターでは組織が使用量の報告をオフにしているため、%1$@ には何も送られません。削除すると、接続とそのヘッダーを忘れます。";
 "settingsUsageConnectionNone" = "乗組員の使用量を、Grafana、Datadog、Langfuse など、指定した監視・トレースツールに送ります。追加するまで何も送られません。";
 "settingsUsageConnectionProblemAddress" = "このアドレスは使えません。https:// から始めて全体を書き、サインイン情報、クエリ、# を含めないでください。";
 "settingsUsageConnectionProblemDestination" = "このアドレスは Infinitary が接続しない場所を指しています。";
