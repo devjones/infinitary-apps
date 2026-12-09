@@ -341,13 +341,11 @@ export class CrewFacts {
    * counting it would hide idle work for as long as it stays (INF-7116).
    */
   servesTurn(taskId: string, now: number): boolean {
-    const fresh = this.core.options.inbox
-      .deliverable(taskId, INBOX_ATTEMPT_MAX)
-      .filter(
-        (row) =>
-          Math.max(row.createdAt, row.lastAttemptAt ?? 0, row.nextAttemptAt ?? 0) >
-          now - SERVABLE_BOUND_MS,
-      );
+    const fresh = this.core.options.inbox.deliverable(
+      taskId,
+      INBOX_ATTEMPT_MAX,
+      now - SERVABLE_BOUND_MS,
+    );
     return this.served(taskId, fresh).length > 0;
   }
 
