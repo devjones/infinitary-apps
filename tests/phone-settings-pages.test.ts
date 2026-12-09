@@ -17,8 +17,9 @@ import { scratchDir } from "./helpers/scratchDirs";
 // as a paired phone reads it, over the published contract, so an answer a phone may not ask refuses
 // here. The script is the committed file the phone ships, run with nothing but the language itself,
 // as the phone runs it.
-// Budget: one local TLS home with two small git folders and a paired client; the Mac's slowest of
-// three runs took 1.7 s.
+// Budget: one local TLS home with two small git folders and a paired client, and the first mate's turn
+// on the reminder, which starts only after the inbox's fixed 3 s gathering window; the Mac's fastest
+// of ten runs took 5.8 s and its slowest 10.0 s.
 const HOME = "Test Mac mini";
 
 // What this file reads of each page the script answers (src/renderer/src/settings/phonePages.ts owns the whole).
