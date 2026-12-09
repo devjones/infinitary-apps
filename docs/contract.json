@@ -4301,6 +4301,12 @@
                                       "author",
                                       "coAuthors"
                                     ]
+                                  },
+                                  "generatedKept": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string"
+                                    }
                                   }
                                 },
                                 "required": [
@@ -6773,6 +6779,12 @@
                                         "author",
                                         "coAuthors"
                                       ]
+                                    },
+                                    "generatedKept": {
+                                      "type": "array",
+                                      "items": {
+                                        "type": "string"
+                                      }
                                     }
                                   },
                                   "required": [
@@ -9615,6 +9627,12 @@
                                     "author",
                                     "coAuthors"
                                   ]
+                                },
+                                "generatedKept": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string"
+                                  }
                                 }
                               },
                               "required": [
@@ -11975,6 +11993,12 @@
                                     "author",
                                     "coAuthors"
                                   ]
+                                },
+                                "generatedKept": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string"
+                                  }
                                 }
                               },
                               "required": [
@@ -23709,6 +23733,12 @@
                                     "author",
                                     "coAuthors"
                                   ]
+                                },
+                                "generatedKept": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string"
+                                  }
                                 }
                               },
                               "required": [
