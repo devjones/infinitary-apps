@@ -326,7 +326,7 @@ export function secretApprovalBody(
     .secret-request code { font-family:var(--font-mono); font-size:var(--text-sm); color:var(--fg-1); white-space:pre-wrap; overflow-wrap:anywhere; }
     .secret-request ul { list-style:none; margin:0; padding:0; display:grid; row-gap:4px; }
     .secret-request li { margin:0; }
-    .secret-request-as { margin-left:6px; color:var(--fg-3); }
+    .secret-request-as { margin-inline-start:6px; color:var(--fg-3); }
     .secret-request-cmd { display:block; padding:7px 10px; background:var(--bg-0); border:1px solid var(--line-1); border-radius:var(--radius-s); line-height:1.5; }
     .secret-request details { margin:var(--space-3) 0 0; padding:0; border:0; border-radius:0; }
     .secret-request summary { font-size:var(--text-sm); font-weight:400; color:var(--fg-2); }
@@ -342,7 +342,7 @@ export function secretApprovalBody(
     .secret-request dl.inf-asks-buttons dd { font-size:var(--text-sm); color:var(--fg-2); }
     @media (max-width:480px) {
       .secret-request dl > div { grid-template-columns:minmax(0,1fr); row-gap:2px; }
-      .secret-request-as { display:block; margin-left:0; }
+      .secret-request-as { display:block; margin-inline-start:0; }
     }
   </style>
   <div class="secret-request">
