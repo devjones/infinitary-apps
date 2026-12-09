@@ -553,7 +553,13 @@ describe("a batch an organization's managed collector never takes", () => {
       "the dropped count arrived",
     );
     clock += 61_000;
+    // Only the error batch's timer is faked, and only within these synchronous
+    // lines: the polls below and the collector's connections keep real timers.
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     telemetry.heard({ type: "task_finished", taskId: "task-1", status: "failed" });
+    // The plan's batch: errors go five seconds after the first is heard.
+    vi.advanceTimersByTime(5_000);
+    vi.useRealTimers();
     // Sent as soon as its batch closes: no retry after the refusal holds it back.
     await until(
       () => errorsOf(org.arrived).some((e) => e["error.kind"] === "task_failed"),
