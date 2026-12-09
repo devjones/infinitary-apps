@@ -508,6 +508,8 @@ describe("a change rebuilt while it waits", () => {
     /** When the project's batches last took a generated commit. */
     regenerated?: number,
     practice = false,
+    /** The record's earlier rebuild instructions. */
+    earlier?: BatchRecord["rebuilds"],
   ) {
     const pushed = combined(
       enqueue(EMPTY_BATCH_RECORD, PARSER),
@@ -522,6 +524,7 @@ describe("a change rebuilt while it waits", () => {
     let record: BatchRecord = {
       ...line.reduce(enqueue, pushed),
       ...(regenerated !== undefined ? { regenerated } : {}),
+      ...(earlier ? { rebuilds: earlier } : {}),
     };
     const told: { taskId: string; reason: string }[] = [];
     const tried: { head: string; batch: string; onBatch?: string }[] = [];
@@ -603,6 +606,33 @@ describe("a change rebuilt while it waits", () => {
     const noneWaits = rebuildsOver([behindAxis], [behindAxis.head], undefined, true);
     await noneWaits.tryLine();
     expect(noneWaits.told).toEqual([{ taskId: LEGEND.taskId, reason }]);
+  });
+
+  // Intent: INF-10875's approved fix A: a stacked pull request whose base merged is practiced as
+  // an ordinary change, so once told and rebuilt behind a change still waiting in line it is
+  // practice's to judge, as INF-10344 leaves an ordinary rebuilt change.
+  it("leaves a told stacked change rebuilt on a practice version to practice while a change it carries still waits in line", async () => {
+    const stacked = {
+      ...rebuiltOnPractice,
+      base: "fm/task-base",
+      onBatch: {
+        head: PRACTICE,
+        members: [...rebuiltOnPractice.onBatch.members, { taskId: AXIS.taskId, head: AXIS.head }],
+      },
+    };
+    const told = {
+      taskId: LEGEND.taskId,
+      head: LEGEND.head,
+      on: PRACTICE,
+      branch: "refs/infinitary/practice/0a1b2c3d",
+      members: stacked.onBatch.members,
+      at: 6_000,
+      practice: true as const,
+    };
+    const practiced = rebuildsOver([AXIS, stacked], [stacked.head], undefined, true, [told]);
+    await practiced.tryLine();
+    expect(practiced.tried.filter((t) => t.head === stacked.head)).toEqual([]);
+    expect(practiced.told).toEqual([]);
   });
 
   // Intent: INF-10199's fix 1, which the captain picked: a rebuilt change is woken to rebuild
