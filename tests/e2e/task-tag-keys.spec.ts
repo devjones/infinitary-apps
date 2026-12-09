@@ -162,6 +162,14 @@ test("tags filter and group Tasks and the board by keys", async () => {
       );
     });
 
+    await test.step("a restart keeps By tag", async () => {
+      await launched.close();
+      launched = await launchApp(options);
+      ({ app, page } = launched);
+      await expandDock(page, "now");
+      await expect(grouping()).toHaveAttribute("data-now-grouping", "tag");
+    });
+
     const level = (name: string) => list().locator(`[data-now-group-header="priority:${name}"]`);
 
     await test.step("Group tasks lists By priority third, and ↓ and Enter pick it", async () => {
