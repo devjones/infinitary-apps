@@ -724,8 +724,7 @@ export async function startPhoneHome(
     },
   });
   const moveReach = phoneMoveReachControls({
-    workDevices: core.services.workDevices,
-    computers: () => core.services.computers.list(),
+    services: core.services,
     listenAt: async (at) => {
       await connection.close();
       port = at;

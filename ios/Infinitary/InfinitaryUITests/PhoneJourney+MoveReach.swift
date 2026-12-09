@@ -11,11 +11,13 @@ extension PhoneJourney {
     func testMoveReachFromThePhone() async throws {
         try await launchJoined()
 
-        // The home asks the phone, before a move, to dial where the new computer listens and a port nothing listens on.
+        // The home asks the phone, before a move, to dial where the new computer listens, where another computer's key
+        // answers and a port nothing listens on.
         let checked = try await home("move-reach-ask")
         let asked = try XCTUnwrap(checked["asked"] as? [String])
         let answer = try XCTUnwrap((checked["answer"] as? [String: Any])?["addresses"] as? [[String: String]], "\(checked)")
-        XCTAssertEqual(answer, [["address": asked[0]], ["address": asked[1], "why": "refused"]], "\(checked)")
+        XCTAssertEqual(answer, [["address": asked[0]], ["address": asked[1], "why": "other-key"],
+                                ["address": asked[2], "why": "refused"]], "\(checked)")
         XCTAssertEqual((checked["found"] as? [String: Any])?["kind"] as? String, "reached", "\(checked)")
 
         // The home now answers at a port the phone does not keep, so the phone loses it.
@@ -51,9 +53,11 @@ extension PhoneJourney {
         XCTAssertTrue(section.waitForAbsence(timeout: 30), app.debugDescription)
         XCTAssertTrue(app.staticTexts[moved].waitForPresence(timeout: 20), app.debugDescription)
         picture("reach-another-reached")
-        // The phone gives the computer the address it kept, as a computer's window does.
+        // The phone gives the computer the address it kept, as a computer's window does, and the computer keeps it as
+        // this phone's.
         let given = try await home("reach-another-given", method: "GET")
-        XCTAssertEqual(given["given"] as? [String], [moved], "\(given)")
+        let phone = try XCTUnwrap(given["phone"] as? String, "\(given)")
+        XCTAssertEqual(given["kept"] as? [[String: String]], [["address": moved, "by": phone]], "\(given)")
         closeComputerDetails()
         reach("Live", timeout: 30)
     }
