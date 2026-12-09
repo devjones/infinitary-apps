@@ -338,7 +338,7 @@ async function main(): Promise<number> {
               { value: answer.value, outcome: held[id]?.outcome, reason: answer.reason, detail: answer.detail },
             ]),
           ),
-          source: answers.computer?.source,
+          source: Object.values(answers).find((answer) => answer?.source)?.source,
           ...(leaned !== undefined ? { leaned } : {}),
           landed: lands(value),
           correct: fits.includes(value),

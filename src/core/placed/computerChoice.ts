@@ -294,10 +294,10 @@ export function signalQuestions(
 /**
  * The pick from the three signals. A computer answered no to "can it run
  * this task" is out, and so is one answered avoid, each unless none would be
- * left. Among the rest: a computer answered use with room starts the task
- * (the one the task continues, else the most room); else another with room
- * serving the best model; else the task waits for a use computer, else for
- * one of the rest. With no computer out and none answered use, the usual
+ * left. Among the rest, each set keeps to computers serving the best model
+ * when any does: a computer answered use with room starts the task (the one
+ * the task continues, else the most room); else another with room; else the
+ * task waits for a use computer, else for one of the rest. With no computer out and none answered use, the usual
  * rules choose.
  */
 export function readSignalPick(
@@ -337,7 +337,7 @@ export function readSignalPick(
       (b.computer.roomFor ?? 0) > (a.computer.roomFor ?? 0) ? b : a,
     ).computer;
   };
-  const use = pool.filter((row) => row.says === DIRECTS.use);
+  const use = best(pool.filter((row) => row.says === DIRECTS.use));
   if (withRoom(use).length) return at(most(withRoom(use)), "start");
   const rest = best(pool.filter((row) => row.says !== DIRECTS.use));
   if (withRoom(rest).length) return at(most(withRoom(rest)), "start");

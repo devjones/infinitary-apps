@@ -222,6 +222,54 @@ describe("the computer signals", () => {
     expect(pick([macBook, macMini], { canmacbook: "no", canmini: "no" })).toBeUndefined();
   });
 
+  it("among the computers it may start on, keeps to the best model, then the work it continues, then the most room", () => {
+    const pick = (computers: ComputerChoiceComputer[], values: Record<string, string>) =>
+      readSignalPick(computers, answers(values))?.computerId;
+    const book = { ...macBook, status: "room" as const, continued: false };
+    const mini = { ...macMini, status: "room" as const, continued: false };
+    const both = { dirmacbook: "use", dirmini: "use" };
+    // The best model wins over more room, among use computers and among the rest.
+    expect(
+      pick(
+        [
+          { ...book, bestModel: false, roomFor: 3 },
+          { ...mini, bestModel: true, roomFor: 1 },
+        ],
+        both,
+      ),
+    ).toBe(macMini.computerId);
+    expect(
+      pick(
+        [
+          { ...book, bestModel: false, roomFor: 3 },
+          { ...mini, bestModel: true, roomFor: 1 },
+          { ...reserved, status: "busy" },
+        ],
+        { dirmacbook: "none", dirmini: "none", dirkuns: "use" },
+      ),
+    ).toBe(macMini.computerId);
+    // Among computers serving the best model, the one the task continues wins over more room.
+    expect(
+      pick(
+        [
+          { ...book, roomFor: 3 },
+          { ...mini, roomFor: 1, continued: true },
+        ],
+        both,
+      ),
+    ).toBe(macMini.computerId);
+    // Then the most room.
+    expect(
+      pick(
+        [
+          { ...book, roomFor: 1 },
+          { ...mini, roomFor: 3 },
+        ],
+        both,
+      ),
+    ).toBe(macMini.computerId);
+  });
+
   /**
    * Formal verification, bounded: every room state and every answer to both
    * signals for three computers (27 x 16^3 = 110,592 cases). Rule: no pick
