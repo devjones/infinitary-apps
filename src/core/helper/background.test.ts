@@ -49,10 +49,17 @@ import { RUN_STOP_FILE, workTaskXml } from "./windowsTask";
 import { workerRecoveryPath } from "./workerMaintenance";
 
 const failedDisposal = vi.hoisted(() => ({ journal: "" }));
+const refusedPublication = vi.hoisted(() => ({
+  beforeWrite: undefined as ((from: string, to: string) => void) | undefined,
+}));
 vi.mock("node:fs", async (actual) => {
   const fs = await actual<typeof import("node:fs")>();
   return {
     ...fs,
+    renameSync: (...args: Parameters<typeof fs.renameSync>) => {
+      refusedPublication.beforeWrite?.(String(args[0]), String(args[1]));
+      fs.renameSync(...args);
+    },
     rmSync: (...args: Parameters<typeof fs.rmSync>) => {
       if (String(args[0]) === failedDisposal.journal) throw new Error("Could not unlink journal");
       fs.rmSync(...args);
@@ -365,7 +372,7 @@ describe("running in the background on Windows", () => {
   it("restores a refused registration when Windows confirms the replacement task never existed", async () => {
     const { ctx } = windowsContext();
     if (!("schtasks" in ctx)) throw new Error("Expected Task Scheduler");
-    const service = { label: "previous worker", file: join(ctx.dataDir, "previous.xml") };
+    const service = backgroundService(ctx, serviceLabel(ctx.flavor, "fm"));
     writeInstalled(ctx.dataDir, { service, app: "previous app" });
     const replacement = serviceLabel(ctx.flavor);
     const actions: string[][] = [];
@@ -374,14 +381,16 @@ describe("running in the background on Windows", () => {
       async (args: readonly string[]) => {
         actions.push([...args]);
         if (args[0] === "/Create") return { ok: false, output: "ERROR: Access is denied." };
-        if (args[0] === "/Query" && args[2] === replacement)
+        if (args[0] === "/Query" && (args[2] === replacement || args[2] === service.label))
           return { ok: false, output: "ERROR: The system cannot find the file specified." };
         throw new Error(`Unexpected Task Scheduler command: ${args.join(" ")}`);
       },
       {
         lookup: async (label: string) => {
           lookups.push(label);
-          return label === replacement ? ("gone" as const) : ("unknown" as const);
+          return label === replacement || label === service.label
+            ? ("gone" as const)
+            : ("unknown" as const);
         },
       },
     );
@@ -405,7 +414,7 @@ describe("running in the background on Windows", () => {
       join(ctx.dataDir, `${replacement}.xml`),
     ]);
     expect(actions).toContainEqual(["/Query", "/TN", replacement, "/XML"]);
-    expect(new Set(lookups)).toEqual(new Set([replacement]));
+    expect(new Set(lookups)).toEqual(new Set([replacement, service.label]));
     expect(readInstalled(ctx.dataDir)).toEqual({ service, app: "previous app" });
     expect(existsSync(join(ctx.dataDir, `${replacement}.xml`))).toBe(false);
   });
@@ -510,6 +519,93 @@ describe("running in the background on Windows", () => {
       expect(asked.filter(([verb]) => verb === "/Create")).toEqual([
         ["/Create", "/TN", service.label, "/XML", service.file],
       ]);
+    },
+  );
+
+  // docs/helper.md: a renamed installation is published only after verified retirement.
+  it.each(["retirement not confirmed", "publication failed", "foreign predecessor"] as const)(
+    "restores the previous Windows installation when %s",
+    async (failure) => {
+      const { ctx, asked, registrations } = windowsContext();
+      if (!("schtasks" in ctx)) throw new Error("Expected Task Scheduler");
+      const before = backgroundService(ctx, serviceLabel(ctx.flavor, "fm"));
+      const replacement = backgroundService(ctx, serviceLabel(ctx.flavor, "inf"));
+      const original = { executable: "C:\\Programs\\Old\\Infinitary.exe", args: [] };
+      rewriteInBackground(ctx, before, { launcher: original, app: null, env: {} });
+      const bytes = readFileSync(before.file);
+      const disabled = bytes
+        .toString("utf16le")
+        .replace(/(<Settings>[\s\S]*?<Enabled>)true/, "$1false");
+      registrations.set(before.label, disabled);
+      const scheduler = ctx.schtasks;
+      const foreign = workTaskXml({
+        account: ctx.account,
+        launcher: { executable: "C:\\Programs\\Other\\Other.exe", args: [] },
+      });
+      const schtasks = Object.assign(
+        async (args: readonly string[]) => {
+          if (
+            args[0] === "/Run" &&
+            args[2] === replacement.label &&
+            failure === "foreign predecessor"
+          )
+            registrations.set(before.label, foreign);
+          if (
+            args[0] === "/Delete" &&
+            args[2] === before.label &&
+            failure === "retirement not confirmed"
+          ) {
+            asked.push([...args]);
+            return { ok: true, output: "SUCCESS" };
+          }
+          return scheduler(args);
+        },
+        { lookup: scheduler.lookup },
+      );
+      let triedAfterRetirement = false;
+      if (failure === "publication failed")
+        refusedPublication.beforeWrite = (from, to) => {
+          if (to !== join(ctx.dataDir, "installed.json")) return;
+          const attempted = JSON.parse(readFileSync(from, "utf8"));
+          if (attempted.service?.label !== replacement.label) return;
+          triedAfterRetirement = !registrations.has(before.label) && !existsSync(before.file);
+          throw new Error("The installation record could not be written");
+        };
+      const background = { ...ctx, schtasks, spelling: "inf" as const };
+      try {
+        await expect(
+          startInBackground(background, {
+            launcher: PC_LAUNCHER,
+            env: {},
+            app: PC_LAUNCHER.executable,
+          }),
+        ).rejects.toThrow();
+      } finally {
+        refusedPublication.beforeWrite = undefined;
+      }
+      if (failure === "foreign predecessor") {
+        expect(registrations.get(before.label)).toBe(foreign);
+        expect(
+          asked.filter(
+            ([verb, , label]) =>
+              (verb === "/Delete" || verb === "/Change") && label === before.label,
+          ),
+        ).toEqual([]);
+        expect(workerRecoveryPending(ctx.dataDir)).toBe(true);
+        await expect(recoverWorker(background)).resolves.toBe(false);
+        registrations.delete(before.label);
+        await expect(recoverWorker(background)).resolves.toBe(true);
+      } else expect(asked).toContainEqual(["/Delete", "/TN", before.label, "/F"]);
+      expect(triedAfterRetirement).toBe(failure === "publication failed");
+      expect(registrations.get(before.label)).toBe(disabled);
+      expect(readFileSync(before.file)).toEqual(bytes);
+      expect(readInstalled(ctx.dataDir)).toEqual({ service: before, app: null });
+      expect(registrations.has(replacement.label)).toBe(false);
+      expect(existsSync(replacement.file)).toBe(false);
+      expect(workerRecoveryPending(ctx.dataDir)).toBe(false);
+      expect(asked.filter(([verb, , label]) => verb === "/Run" && label === before.label)).toEqual(
+        [],
+      );
     },
   );
 

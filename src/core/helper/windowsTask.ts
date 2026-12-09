@@ -3,6 +3,7 @@ import {
   closeSync,
   existsSync,
   type FSWatcher,
+  lstatSync,
   mkdirSync,
   openSync,
   readFileSync,
@@ -679,6 +680,116 @@ export async function disabledWorkerDefinition(
     }),
     "utf16le",
   ).toString("base64");
+}
+
+export type WindowsPredecessor = {
+  file: string | null;
+  definition: string | null;
+  enabled: boolean;
+};
+
+function storedTask(task: WorkerSlot): string | null {
+  const entry = lstatSync(task.file, { throwIfNoEntry: false });
+  if (!entry) return null;
+  if (!entry.isFile()) throw new Error(task.label);
+  return readFileSync(task.file).toString("base64");
+}
+
+function workerPredecessorSchedule(xml: string, account: string, sid?: string | null): boolean {
+  // i18n-exempt: check the schedule without treating its disabled setting as a different route.
+  const enabled = xml.replace(
+    taskSettings,
+    (_tag, open: string, settings: string, close: string) =>
+      open + settings.replace(enabledSetting, "<Enabled>true</Enabled>") + close,
+  );
+  return workTaskStarts(enabled, account, sid);
+}
+
+export async function captureWindowsPredecessor(
+  schtasks: Schtasks,
+  task: WorkerSlot,
+  account: string,
+): Promise<WindowsPredecessor> {
+  const file = storedTask(task);
+  const saved = file ? Buffer.from(file, "base64").toString("utf16le") : undefined;
+  const sid = await schtasks.accountSid?.();
+  const live = await registeredWorkerTask(schtasks, task, account, [saved]);
+  if (live.kind === "gone" && storedTask(task) === file)
+    return { file, definition: null, enabled: false };
+  if (live.kind !== "owned" || storedTask(task) !== file) throw new Error(task.label);
+  const enabled = registeredTaskEnabled(live.xml);
+  if (enabled === null || !workerPredecessorSchedule(live.xml, account, sid))
+    throw new Error(task.label);
+  return { file, definition: Buffer.from(live.xml, "utf16le").toString("base64"), enabled };
+}
+
+export function predecessorXml(saved: WindowsPredecessor): string | undefined {
+  return saved.definition ? Buffer.from(saved.definition, "base64").toString("utf16le") : undefined;
+}
+
+export async function retireWindowsPredecessor(
+  schtasks: Schtasks,
+  task: WorkerSlot,
+  account: string,
+  saved: WindowsPredecessor,
+): Promise<boolean> {
+  const sid = await schtasks.accountSid?.();
+  const live = await registeredWorkerTask(schtasks, task, account, [predecessorXml(saved)]);
+  if (storedTask(task) !== saved.file || live.kind === "unknown") return false;
+  if (live.kind === "owned") {
+    if (
+      registeredTaskEnabled(live.xml) !== saved.enabled ||
+      !workerPredecessorSchedule(live.xml, account, sid)
+    )
+      return false;
+    await schtasks(["/Delete", "/TN", task.label, "/F"]);
+  }
+  if (
+    (await registeredWorkerTask(schtasks, task, account, [])).kind !== "gone" ||
+    storedTask(task) !== saved.file
+  )
+    return false;
+  rmSync(task.file, { force: true });
+  return true;
+}
+
+export async function restoreWindowsPredecessor(
+  schtasks: Schtasks,
+  task: WorkerSlot,
+  account: string,
+  saved: WindowsPredecessor,
+): Promise<boolean> {
+  const xml = predecessorXml(saved);
+  const sid = await schtasks.accountSid?.();
+  const live = await registeredWorkerTask(schtasks, task, account, [xml]);
+  const file = storedTask(task);
+  if (
+    live.kind === "unknown" ||
+    (file !== null && file !== saved.file && file !== saved.definition)
+  )
+    return false;
+  if (
+    live.kind === "owned" &&
+    (registeredTaskEnabled(live.xml) !== saved.enabled ||
+      !workerPredecessorSchedule(live.xml, account, sid))
+  )
+    return false;
+  if (live.kind === "gone" && xml && saved.definition) {
+    writePrivate(task.file, Buffer.from(saved.definition, "base64"));
+    if (!(await registerWorkerTask(schtasks, task, account, [xml], xml, undefined, true)))
+      return false;
+    const restored = await registeredWorkerTask(schtasks, task, account, [xml]);
+    if (
+      restored.kind !== "owned" ||
+      registeredTaskEnabled(restored.xml) !== saved.enabled ||
+      !workerPredecessorSchedule(restored.xml, account, sid) ||
+      storedTask(task) !== saved.definition
+    )
+      return false;
+  }
+  if (saved.file && storedTask(task) !== saved.file)
+    writePrivate(task.file, Buffer.from(saved.file, "base64"));
+  return true;
 }
 
 /** Preserve a disabled task: a successful second disable did not pause it. */

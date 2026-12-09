@@ -18,7 +18,6 @@ import {
   workLabels,
 } from "@shared/codeNames";
 import type { BuildFlavor } from "@shared/userDataFolders";
-import { z } from "zod";
 import { LINUX_APP_FILE } from "../devices/farSystems";
 import { writePrivate } from "../devices/identity";
 import { JoinedHome } from "../devices/joinedHome";
@@ -69,12 +68,16 @@ import {
   trialPathOf,
 } from "./updateTrial";
 import {
+  captureWindowsPredecessor,
   disabledWorkerDefinition,
+  ownsScheduledWorkerTask,
   pauseWorkTask,
   prepareWorkerRegistration,
   requestRunStop,
   restoreRegisteredWorkerTask,
+  restoreWindowsPredecessor,
   resumeWorkTask,
+  retireWindowsPredecessor,
   retireWorkTask,
   type Schtasks,
   startRegisteredWorkerTask,
@@ -88,7 +91,14 @@ import {
   workerRecoveryPath,
   workerRecoveryPending,
 } from "./workerMaintenance";
-
+import {
+  capturedWindowsPrior,
+  resumeDefinitions,
+  type WorkerDefinition,
+  type WorkerRecovery,
+  type WorkerRecoveryFiles,
+  workerRecoverySchema,
+} from "./workerRecoveryRecord";
 import {
   capturePredecessorUnit,
   checkWorkerDefinitionWrite,
@@ -100,6 +110,8 @@ import {
   restorePredecessorUnit,
   retireLinuxWorker,
 } from "./workerService";
+
+export type { WorkerRecoveryFiles } from "./workerRecoveryRecord";
 
 import { reloadMovedWorker } from "./workerWatcher";
 
@@ -594,12 +606,12 @@ export async function startInBackground(
   try {
     const label = serviceLabel(context.flavor, context.spelling);
     const prior = readInstalled(context.dataDir).service;
-    const linuxRename = "systemctl" in context && prior && prior.label !== `${label}.service`;
+    const renamed = "systemctl" in context && prior && prior.label !== `${label}.service`;
     const moved = await moveInBackground(context, {
       ...options,
       label,
       recoveryFiles:
-        options.recoveryFiles ?? (options.signal || paused || linuxRename ? pauseFiles : undefined),
+        options.recoveryFiles ?? (options.signal || paused || renamed ? pauseFiles : undefined),
     });
     try {
       await moved.retire();
@@ -658,49 +670,6 @@ export class BackgroundRestoreError extends Error {
     super(label, options);
   }
 }
-
-const serviceSchema = z.object({ label: z.string().min(1), file: z.string().min(1) });
-const workerDefinitionSchema = z.object({
-  service: serviceSchema,
-  before: serviceSchema.nullable(),
-  priorFile: z.string().nullable(),
-  priorLogin: z.boolean(),
-  beforeLogin: z.boolean().optional(),
-  beforeUnit: z.string().optional(),
-  priorWindowsAbsent: z.literal(true).optional(),
-  stagedUnit: z.string().optional(),
-});
-type WorkerDefinition = z.infer<typeof workerDefinitionSchema>;
-const capturedWindowsPrior = ({ priorFile, priorWindowsAbsent }: WorkerDefinition) =>
-  priorFile && !priorWindowsAbsent
-    ? Buffer.from(priorFile, "base64").toString("utf16le")
-    : undefined;
-const resumeDefinitions = (saved?: WorkerDefinition) =>
-  saved && saved.before?.label === saved.service.label ? [capturedWindowsPrior(saved)] : undefined;
-const workerRecoverySchema = z.object({
-  definition: workerDefinitionSchema.optional(),
-  disposalBackup: z
-    .string()
-    .regex(/^\d+:\d+$/)
-    .nullable()
-    .optional(),
-  pauseOnly: z.literal(true).optional(),
-  resumePrior: z.boolean().nullable().optional(),
-  priorInstall: installedSchema.omit({ version: true }).nullable().optional(),
-  enrollment: z.tuple([z.string(), z.string()]).optional(),
-  previous: z.string().nullable(),
-  pairs: z.array(z.object({ from: z.string(), to: z.string(), copy: z.literal(true).optional() })),
-  remove: z.string().nullable(),
-  unpublishedApp: z
-    .string()
-    .regex(/^\d+:\d+$/)
-    .optional(),
-});
-type WorkerRecovery = z.infer<typeof workerRecoverySchema>;
-export type WorkerRecoveryFiles = Omit<
-  WorkerRecovery,
-  "definition" | "priorInstall" | "enrollment" | "pauseOnly" | "resumePrior" | "disposalBackup"
->;
 
 function workerEnrollment(dataDir: string): [string, string] | undefined {
   const grant = new JoinedHome(dataDir, () => {}).read()?.grant;
@@ -1149,6 +1118,18 @@ async function restoreWorkerDefinition(
         // stopForRestore already stopped the verified replacement; a second stop after reload can target another job.
         for (const file of serviceFiles(service)) rmSync(file, { force: true });
       } else await discardDefinition(context, service, [previous, saved.stagedUnit]);
+      if (
+        "schtasks" in context &&
+        before &&
+        saved.beforeWindows &&
+        !(await restoreWindowsPredecessor(
+          context.schtasks,
+          before,
+          context.account,
+          saved.beforeWindows,
+        ))
+      )
+        throw new Error(before.label);
       restoreFiles?.();
       if ("systemctl" in context) {
         const systemd = systemdOf(context);
@@ -1255,9 +1236,12 @@ export async function moveInBackground(
   };
   const installed = readInstalled(context.dataDir);
   const before = installed.service;
-  const transactional = Boolean(signal || options.recoveryFiles || "schtasks" in context);
-  const nothing = async () => {};
   const sameLabel = before?.label === service.label;
+  const journal =
+    options.recoveryFiles ??
+    (before && !sameLabel && "schtasks" in context ? pauseFiles : undefined);
+  const transactional = Boolean(signal || journal || "schtasks" in context);
+  const nothing = async () => {};
   const expected =
     "systemctl" in context ? serviceUnit({ dataDir: context.dataDir, ...text }) : undefined;
   const slot = (entry: Service, staged?: string, offline?: true) =>
@@ -1299,6 +1283,10 @@ export async function moveInBackground(
         )
       : undefined;
   if (windows === null) return { state: "failed", retire: nothing };
+  const beforeWindows =
+    before && !sameLabel && "schtasks" in context && journal
+      ? await captureWindowsPredecessor(context.schtasks, before, context.account)
+      : undefined;
   const rollback: WorkerDefinition = {
     service,
     before,
@@ -1309,9 +1297,9 @@ export async function moveInBackground(
       priorFile && "systemctl" in context && systemdOf(context).startsAtLogin(service.file),
     ),
     ...captured,
+    ...(beforeWindows && { beforeWindows }),
   };
   const record = () => writeInstalled(context.dataDir, { service, app: options.app });
-  const journal = options.recoveryFiles;
   const clearJournal = () => {
     if (journal) rmSync(workerRecoveryPath(context.dataDir), { force: true });
   };
@@ -1330,6 +1318,7 @@ export async function moveInBackground(
     return { state: "failed", retire: nothing };
   const restartOwed = async () => {
     if (!before) return false;
+    if (beforeWindows) return beforeWindows.enabled;
     if (journal && !atLogin && "systemctl" in context) {
       const activity = await systemdOf(context).activity(before.label);
       return activity === "unknown" ? null : activity === "running";
@@ -1384,6 +1373,23 @@ export async function moveInBackground(
   };
   const retirePrior = async () => {
     if (!before || sameLabel) return;
+    if ("schtasks" in context && beforeWindows) {
+      const owned = () =>
+        ownsScheduledWorkerTask(context.schtasks, service, context.account, options.launcher);
+      if (
+        !(await owned()) ||
+        !(await retireWindowsPredecessor(
+          context.schtasks,
+          before,
+          context.account,
+          beforeWindows,
+        )) ||
+        !(await owned())
+      )
+        throw new Error(before.label);
+      record();
+      return;
+    }
     if (!("systemctl" in context)) return discardDefinition(context, before);
     const owner = await slot(before, captured?.beforeUnit, atLogin || undefined);
     if (
@@ -1396,7 +1402,7 @@ export async function moveInBackground(
     record();
   };
   const retireHere = Boolean(
-    provisional && before && !sameLabel && "systemctl" in context && !handover,
+    provisional && before && !sameLabel && (("systemctl" in context && !handover) || beforeWindows),
   );
   let state: InBackgroundNow;
   try {
