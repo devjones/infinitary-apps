@@ -4125,12 +4125,18 @@ settingsAutomationEnable
 settingsAutomationEventIn	event,integration	
 settingsAutomationEventNotConnected		
 settingsAutomationEventReleasePublished		
+settingsAutomationEventSlackMentioned		
+settingsAutomationEventSlackMessagePosted		
+settingsAutomationEventSlackThreadReplied		
 settingsAutomationEventTaskClosed		
 settingsAutomationEventTaskTagged		
 settingsAutomationEventsPreview		
 settingsAutomationFilterGmailSearch		
 settingsAutomationFilterReleaseAtLeast		
 settingsAutomationFilterReleaseRepository		
+settingsAutomationFilterSlackChannel		
+settingsAutomationFilterSlackMentionChannel		
+settingsAutomationFilterSlackThread		
 settingsAutomationFilterTaggedTag		
 settingsAutomationFilterTaggedTasks		
 settingsAutomationFirstMateGets		
