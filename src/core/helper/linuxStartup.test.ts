@@ -411,6 +411,76 @@ describe("Linux worker setup and reconnect classification", () => {
     },
   );
 
+  // docs/helper.md: a renamed next-login update must keep its predecessor restorable until publication.
+  it("restores the predecessor unit if offline publication fails after retirement", async () => {
+    const { context, calls } = setup({ runtime: "systemd", user: false });
+    if (!("systemctl" in context)) throw new Error("Expected systemd");
+    const { dataDir } = context;
+    const { key, cert } = createKeyIdentity("Ubuntu worker");
+    const grant: DeviceGrant = {
+      key,
+      cert,
+      at: "192.0.2.20:47623",
+      kind: "work",
+      deviceId: "ubuntu-box",
+      homeKey: createKeyIdentity("Home").pin,
+    };
+    new JoinedHome(dataDir, () => {}).join(grant, 1_000);
+    const app = join(dataDir, "app", "infinitary.AppImage");
+    const contents = '#!/bin/sh\nexec /opt/infinitary/infinitary "$@"\n';
+    mkdirSync(dirname(app));
+    writeFileSync(app, contents, { mode: 0o755 });
+    await expect(
+      startInBackground(
+        { ...context, spelling: "fm" },
+        { launcher: { executable: app, args: [] }, app, env: {} },
+      ),
+    ).resolves.toBe("at-login");
+    const prior = readInstalled(dataDir);
+    if (!prior.service) throw new Error("Expected the prior login unit");
+    const original = prior.service.file;
+    const unit = readFileSync(original, "utf8");
+    const fetched = join(scratchDir("inf-linux-renamed-update-"), basename(app));
+    writeFileSync(fetched, contents.replace("/opt/infinitary/", "/opt/infinitary-next/"), {
+      mode: 0o755,
+    });
+    const destination = backgroundService(context, serviceLabel(context.flavor, "inf"));
+    const write = installedWorker.writeInstalled;
+    const publish = vi.spyOn(installedWorker, "writeInstalled");
+    let attemptedAfterRetirement = false;
+    publish.mockImplementation((dir, next) => {
+      if (next.service?.file === destination.file) {
+        attemptedAfterRetirement = !existsSync(original) && !existsSync(wantedBy(original));
+        throw new Error("The install record became read-only during publication");
+      }
+      write(dir, next);
+    });
+    calls.length = 0;
+    try {
+      await expect(
+        updateFromHome(
+          {
+            dataDir,
+            background: { ...context, spelling: "inf" },
+            backgroundEnv: {},
+            expected: grant,
+          },
+          fetched,
+        ),
+      ).resolves.toEqual({ firstmate: "refused", reason: "not-kept" });
+    } finally {
+      publish.mockRestore();
+    }
+    expect(attemptedAfterRetirement).toBe(true);
+    expect(workerRecoveryPending(dataDir)).toBe(false);
+    expect(readInstalled(dataDir)).toEqual(prior);
+    expect(readFileSync(original, "utf8")).toBe(unit);
+    expect(existsSync(wantedBy(original))).toBe(true);
+    expect(existsSync(destination.file)).toBe(false);
+    expect(readFileSync(app, "utf8")).toBe(contents);
+    expect(calls.filter(([, verb]) => verb === "start" || verb === "restart")).toEqual([]);
+  });
+
   // A manager can retain a live job after its definition disappears.
   it("refuses a not-found unit slot whose independent activity is still active", async () => {
     const { context, calls } = setup({ runtime: "systemd", user: true });

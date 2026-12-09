@@ -22,8 +22,8 @@ import { z } from "zod";
 import { LINUX_APP_FILE } from "../devices/farSystems";
 import { writePrivate } from "../devices/identity";
 import { JoinedHome } from "../devices/joinedHome";
-import { pathsOf } from "../folderMove/due";
-import { readMoveRecord, WORKER_HANDOVER } from "../folderMove/record";
+import { workerGrantPaths } from "../folderMove/due";
+import { WORKER_HANDOVER } from "../folderMove/record";
 import type { TakeOverDeps } from "../folderMove/takeOver";
 import { hostEnv } from "../hostEnv";
 import { isProfileRetired } from "../storage/retiredProfile";
@@ -90,12 +90,14 @@ import {
 } from "./workerMaintenance";
 
 import {
+  capturePredecessorUnit,
   checkWorkerDefinitionWrite,
   effectiveWorkerRoute,
   linuxHandoverSlot,
   loadedRunDefinition,
   ownsEffectiveWorker,
   pausedRunDefinition,
+  restorePredecessorUnit,
   retireLinuxWorker,
 } from "./workerService";
 
@@ -590,10 +592,14 @@ export async function startInBackground(
     throw new BackgroundRestoreError("worker-maintenance", {});
   }
   try {
+    const label = serviceLabel(context.flavor, context.spelling);
+    const prior = readInstalled(context.dataDir).service;
+    const linuxRename = "systemctl" in context && prior && prior.label !== `${label}.service`;
     const moved = await moveInBackground(context, {
       ...options,
-      label: serviceLabel(context.flavor, context.spelling),
-      recoveryFiles: options.recoveryFiles ?? (options.signal || paused ? pauseFiles : undefined),
+      label,
+      recoveryFiles:
+        options.recoveryFiles ?? (options.signal || paused || linuxRename ? pauseFiles : undefined),
     });
     try {
       await moved.retire();
@@ -660,6 +666,7 @@ const workerDefinitionSchema = z.object({
   priorFile: z.string().nullable(),
   priorLogin: z.boolean(),
   beforeLogin: z.boolean().optional(),
+  beforeUnit: z.string().optional(),
   priorWindowsAbsent: z.literal(true).optional(),
   stagedUnit: z.string().optional(),
 });
@@ -1106,7 +1113,8 @@ async function restoreWorkerDefinition(
       if (
         before &&
         before.file !== service.file &&
-        !(await ownsEffectiveWorker(context, before, true))
+        (await effectiveWorkerRoute(context, before, true, undefined, saved.beforeUnit)) ===
+          "refused"
       )
         throw new Error(before.label);
       if (before && before.file !== service.file) checkWorkerDefinitionWrite(context, before.file);
@@ -1122,7 +1130,8 @@ async function restoreWorkerDefinition(
       if (
         before &&
         before.file !== service.file &&
-        !(await ownsEffectiveWorker(context, before, true))
+        (await effectiveWorkerRoute(context, before, true, undefined, saved.beforeUnit)) ===
+          "refused"
       )
         throw new Error(before.label);
       if (
@@ -1143,11 +1152,10 @@ async function restoreWorkerDefinition(
       restoreFiles?.();
       if ("systemctl" in context) {
         const systemd = systemdOf(context);
-        if (before && saved.beforeLogin !== undefined) {
-          ownLoginLink(before.file);
-          systemd.atLogin(before.file, saved.beforeLogin);
-        }
-        if (!(await systemd.reload())) throw new Error(service.label);
+        if (before)
+          await restorePredecessorUnit(context, before, saved.beforeUnit, saved.beforeLogin);
+        if ((await systemd.readiness()) !== "at-login" && !(await systemd.reload()))
+          throw new Error(service.label);
       }
       return;
     }
@@ -1256,7 +1264,12 @@ export async function moveInBackground(
     "systemctl" in context
       ? linuxHandoverSlot(context, entry, handover?.previousFolder, staged, offline)
       : null;
-  const priorSlotStillOwned = async () => !before || sameLabel || Boolean(await slot(before));
+  const captured =
+    before && !sameLabel && "systemctl" in context && options.recoveryFiles && !handover
+      ? capturePredecessorUnit(context, before)
+      : undefined;
+  const priorSlotStillOwned = async () =>
+    !before || sameLabel || Boolean(await slot(before, captured?.beforeUnit));
   const linuxSlotsOwned = async () =>
     !("systemctl" in context) || ((await priorSlotStillOwned()) && Boolean(await slot(service)));
   if ((atLogin && (await linuxReadiness(context)) !== "at-login") || !(await linuxSlotsOwned()))
@@ -1295,9 +1308,7 @@ export async function moveInBackground(
     priorLogin: Boolean(
       priorFile && "systemctl" in context && systemdOf(context).startsAtLogin(service.file),
     ),
-    ...(before && !sameLabel && "systemctl" in context && options.recoveryFiles
-      ? { beforeLogin: systemdOf(context).startsAtLogin(before.file) }
-      : {}),
+    ...captured,
   };
   const record = () => writeInstalled(context.dataDir, { service, app: options.app });
   const journal = options.recoveryFiles;
@@ -1374,11 +1385,12 @@ export async function moveInBackground(
   const retirePrior = async () => {
     if (!before || sameLabel) return;
     if (!("systemctl" in context)) return discardDefinition(context, before);
-    const owner = await slot(before);
+    const owner = await slot(before, captured?.beforeUnit, atLogin || undefined);
     if (
-      !(await slot(service, expected)) ||
+      !(await slot(service, expected, atLogin || undefined)) ||
       !owner ||
-      !(await retireLinuxWorker(owner.dataDir, owner, before))
+      !(await retireLinuxWorker(owner.dataDir, owner, before, false, captured?.beforeUnit)) ||
+      !(await slot(service, expected, atLogin || undefined))
     )
       throw new Error(before.label);
     record();
@@ -1451,19 +1463,6 @@ export async function moveInBackground(
     }
   }
   return { state, retire: retireHere ? nothing : retirePrior };
-}
-
-/**
- * The grants an agent of this work folder may name: its own, and, once the
- * one-time move brought its data folder over from an older one, the older
- * folder's, as named and as the disk resolves it (`pathsOf`).
- */
-function grantsOf(dataDir: string): string[] {
-  const from = readMoveRecord(dirname(dataDir))?.from;
-  return [
-    join(dataDir, "home.json"),
-    ...(from ? pathsOf(from).map((older) => join(older, basename(dataDir), "home.json")) : []),
-  ];
 }
 
 /**
@@ -1589,7 +1588,7 @@ export async function retireStrays(context: BackgroundContext): Promise<void> {
   }
   if (!service) return;
   const adapter = adapterOf(context);
-  const grants = grantsOf(context.dataDir);
+  const grants = workerGrantPaths(context.dataDir);
   for (const label of workLabels(context.flavor)) {
     const stray = adapter.service(context, label);
     if (stray.label === service.label) continue;

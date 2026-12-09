@@ -1,6 +1,7 @@
 import { lstatSync, readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { APP_IDENTITIES, OWN_IDENTITY } from "@shared/codeNames";
+import { writePrivate } from "../devices/identity";
 import type { HandoverProcess } from "../folderMove/takeOver";
 import {
   type BackgroundContext,
@@ -275,6 +276,7 @@ export async function retireLinuxWorker(
   context: BackgroundContext | null,
   service: Service,
   endCurrentRun = false,
+  captured?: string,
 ): Promise<boolean> {
   const definition = () => {
     const entry = lstatSync(service.file, { throwIfNoEntry: false });
@@ -286,7 +288,18 @@ export async function retireLinuxWorker(
   if (context && "systemctl" in context) {
     const manager = await managerOf(context).readiness();
     if (manager === "unknown") return false;
-    const owned = () => ownsEffectiveWorker(context, service, manager !== "available");
+    const owned = async () => {
+      const route = await effectiveWorkerRoute(
+        context,
+        service,
+        manager !== "available",
+        undefined,
+        captured,
+      );
+      return (
+        route === "owned" || route === "absent" || (manager !== "available" && route === "inactive")
+      );
+    };
     let self = false;
     if (manager === "available") {
       if (prior !== null) {
@@ -306,6 +319,15 @@ export async function retireLinuxWorker(
     rmSync(service.file, { force: true });
     if (manager !== "available") return true;
     if (!(await managerOf(context).reload())) return false;
+    if (captured && !self) {
+      const state = await effectiveLinuxUnit(context.systemctl, service);
+      if (
+        !state?.absent ||
+        (await managerOf(context).activity(service.label)) !== "stopped" ||
+        definition() !== null
+      )
+        return false;
+    }
     if (self && endCurrentRun) {
       // The last request may end this process before the manager answers.
       if ((await linuxMainPid(context, service)) !== process.pid || definition() !== null)
@@ -330,4 +352,29 @@ export function checkWorkerDefinitionWrite(
     (from && !unitBelongsToFolder(context.dataDir, from))
   )
     throw new Error("The worker definition belongs to another folder.");
+}
+
+export function capturePredecessorUnit(context: LinuxBackground, service: Service) {
+  checkWorkerDefinitionWrite(context, service.file);
+  const file = lstatSync(service.file, { throwIfNoEntry: false });
+  return {
+    beforeUnit: file ? readFileSync(service.file, "utf8") : undefined,
+    beforeLogin: managerOf(context).startsAtLogin(service.file),
+  };
+}
+
+export async function restorePredecessorUnit(
+  context: LinuxBackground,
+  service: Service,
+  expected?: string,
+  login?: boolean,
+): Promise<void> {
+  if ((await effectiveWorkerRoute(context, service, true, undefined, expected)) === "refused")
+    throw new Error(service.label);
+  checkWorkerDefinitionWrite(context, service.file);
+  if (expected !== undefined) {
+    if (!workerUnitTextBelongsToFolder(context.dataDir, expected)) throw new Error(service.label);
+    if (!lstatSync(service.file, { throwIfNoEntry: false })) writePrivate(service.file, expected);
+  }
+  if (login !== undefined) managerOf(context).atLogin(service.file, login);
 }

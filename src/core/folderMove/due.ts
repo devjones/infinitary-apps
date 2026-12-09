@@ -119,3 +119,16 @@ export function pathsOf(dir: string): string[] {
   }
   return real === dir ? [dir] : [dir, real];
 }
+
+/**
+ * The grants an agent of this work folder may name: its own, and, once the
+ * one-time move brought its data folder over from an older one, the older
+ * folder's, as named and as the disk resolves it (`pathsOf`).
+ */
+export function workerGrantPaths(dataDir: string): string[] {
+  const from = readMoveRecord(dirname(dataDir))?.from;
+  return [
+    join(dataDir, "home.json"),
+    ...(from ? pathsOf(from).map((older) => join(older, basename(dataDir), "home.json")) : []),
+  ];
+}
