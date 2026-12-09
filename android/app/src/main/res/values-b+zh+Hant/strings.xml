@@ -1917,7 +1917,6 @@
     <string name="feedComputerWorkOn">%1$s 可以重新接工作了。%2$s</string>
     <string name="feedContainerFinished">完成：底下的項目都已結束</string>
     <string name="feedContainerStopped">已停止：底下沒有任何項目繼續進行</string>
-    <string name="feedCrewActionsAskFirst">「船員操作」為「先問過你」，所以在「船員操作」改為「完整存取」或「自動審查」之前，這位船員無法執行指令或編輯檔案</string>
     <string name="feedDeliveryBatched">批次 pull request</string>
     <string name="feedDeliveryInPlace">就地建置</string>
     <string name="feedDeliveryLocal">本機合併</string>
@@ -3798,7 +3797,6 @@
     <string name="phoneWorkspaceShow">顯示</string>
     <string name="phoneWorkspaceTabs">分頁</string>
     <string name="placeAs">以 %1$s 身分</string>
-    <string name="placeCrewActionsWait">等待中：「船員操作」不是「完整存取」時，只有 Claude 能執行船員，而沒有 Claude 模型能接手這項任務。在 設定 → 智慧等級 中登入 Claude，或在組織允許時，於 設定 → 一般 中把「船員操作」設為「完整存取」。</string>
     <string name="placeHere">在這裡</string>
     <string name="placeOn">在 %1$s 上</string>
     <string name="placeOnOther">在另一台電腦上</string>
@@ -4729,10 +4727,11 @@
     <string name="settingsBudgetTitle">%1$s 的支出預算</string>
     <string name="settingsBudgetWeek">每週</string>
     <string name="settingsBudgetWindow">預算</string>
+    <string name="settingsClaudePolicyAskFirstMode">先問過你模式</string>
     <string name="settingsClaudePolicyAutoMode">自動模式</string>
     <string name="settingsClaudePolicyCrew">Claude 船員</string>
-    <string name="settingsClaudePolicyCrewAuto">由於該政策關閉了權限繞過，它們在 Claude Code 的自動模式下工作。Claude Code 自己的審查器會檢查每個操作，被它扣下等待同意的操作不會執行。</string>
-    <string name="settingsClaudePolicyCrewStopped">由於該政策同時關閉了權限繞過和自動模式，它們無法執行指令或編輯檔案。請讓該政策的管理員允許其中之一，或選擇非 Claude 的模型。</string>
+    <string name="settingsClaudePolicyCrewAskFirst">由於該政策同時關閉了權限繞過和自動模式，它們在 Claude Code 的先問過你模式下工作。Claude Code 詢問的每個操作，都由 Infinitary 依你的船員操作設定來回答。</string>
+    <string name="settingsClaudePolicyCrewAuto">由於該政策關閉了權限繞過，它們在 Claude Code 的自動模式下工作。Claude Code 自己的審查器代替 Infinitary 的審查器檢查每個操作，被它扣下的操作要在你於卡片上同意後才會執行。</string>
     <string name="settingsClaudePolicyFirstMate">Claude 大副</string>
     <string name="settingsClaudePolicyFirstMateStopped">由於該政策還只接受它自己的權限規則，大副的工具會被拒絕。請讓該政策的管理員允許自動模式，或選擇非 Claude 的模型。</string>
     <string name="settingsClaudePolicyHeading">Claude Code 政策</string>
@@ -4780,9 +4779,11 @@
     <string name="settingsCrewActions">船員操作</string>
     <string name="settingsCrewActionsAsk">先問過你</string>
     <string name="settingsCrewActionsAuto">自動審查</string>
-    <string name="settingsCrewActionsDescription">你的船員在沒有你同意時能做多少。「完整存取」會執行每個指令和每次編輯。「自動審查」會讓 Claude 的審查者依你組織的規則逐一檢查。「先問過你」會在任何指令或編輯之前停下。除了「完整存取」，只有 Claude 執行船員。</string>
+    <string name="settingsCrewActionsDescription">你的船員在沒有你同意時能做多少。「完整存取」會執行每個指令和每次編輯。「自動審查」會先讓審查者依你組織的規則逐一檢查。「先問過你」只有在你於卡片上同意後，才會執行指令或工作副本之外的編輯。</string>
     <string name="settingsCrewActionsFull">完整存取</string>
     <string name="settingsCrewActionsRunsAs">你的船員以「%1$s」執行，這是你的組織允許的最接近模式。</string>
+    <string name="settingsDecisionUseActionReviewName">審查船員操作</string>
+    <string name="settingsDecisionUseActionReviewReads">在自動審查下，船員即將執行的每個命令、網路請求或工作副本之外的編輯都會在執行前檢查，有風險的會被攔下。它讀取該操作、任務目標、你的原話、船員最近的工作以及你所屬組織的審查規則。</string>
     <string name="settingsDecisionUseCardReaderChoice">船員會看到哪些檢查沒有通過，並決定是否改寫卡片；卡片從不會被扣住。你隨時可以關閉它。</string>
     <string name="settingsDecisionUseCardReaderCost">每張卡片兩個簡短問題。由你自己的模型回答時，每次需要幾秒鐘和少量方案額度。</string>
     <string name="settingsDecisionUseCardReaderName">卡片讀者檢查</string>
@@ -5512,8 +5513,6 @@
     <string name="settingsLevelsAlwaysUseLabel">優先嘗試 %1$s</string>
     <string name="settingsLevelsAlwaysUseNote">如果沒有為任務指定模型，Infinitary 會先嘗試釘選的模型，再按等級選擇。</string>
     <string name="settingsLevelsBoardHint">把模型拖到另一個等級即可移動。放下時按住 %1$s，就能在兩個等級都使用。也可以選擇它來挑選等級。</string>
-    <string name="settingsLevelsCrewActionsHint">「船員操作」為「%1$s」，所以只有 Claude 模型接手船員的工作。虛線框的模型仍在原位，但不會被使用。</string>
-    <string name="settingsLevelsCrewActionsLeftOut">「船員操作」為「%1$s」時不用於船員的工作：除了「完整存取」，只有 Claude 執行船員。</string>
     <string name="settingsLevelsDefaultReasoning">預設推理 · %1$s</string>
     <string name="settingsLevelsDropAlready">已處理%1$s</string>
     <string name="settingsLevelsDropAlso">也用於%1$s</string>

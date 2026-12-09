@@ -868,6 +868,22 @@ const CASES: WordsCases<FirstmateNoticeWakeKind> = {
         '[fm-op] Your instructions changed, so you now answer in a new conversation on Claude (claude-opus-5-5). Your conversation before the change does not carry over to this one: the context block is the host\'s truth about the crew, tasks and cards. Your last 2 turns before the change, as the host recorded them, oldest first:\n- the captain spoke; you used no tool\n- operational updates; you used tasks, steer_crewmate; you said "Steered INF-2696."; the turn failed',
     },
   ],
+  "actions-stopped": [
+    {
+      name: "a crewmate's third stopped call in a row (INF-10838's brief: repeated blocks wake the first mate)",
+      wake: {
+        facts: {
+          kind: "actions-stopped",
+          task: { ...TASK, key: "INF-2625" },
+          count: 3,
+          mode: "auto",
+          last: { tool: "Bash", key: "act-4f1c2a9b7d10", step: "reviewer", review: "block-data" },
+        },
+      },
+      words:
+        "[fm-op] The action gate stopped 3 calls in a row by the crewmate of INF-2625 (\"Restructure the wakes file\"), under Crew actions Automatic review. The newest: Bash (act-4f1c2a9b7d10), stopped at reviewer with the reviewer's block-data. The crewmate was told never to work around a stop. Read the task's Action gate timeline lines: steer the crewmate when it keeps trying the same thing another way, and when the work needs a call only the captain can allow, see that one consent card asks for it with its key in allows.gate. Tell the captain nothing unless the task cannot go on without them.",
+    },
+  ],
   "directions-to-confirm": [
     {
       name: "the directions saved before heard marks (INF-6987's pick: confirm them once, on one card)",

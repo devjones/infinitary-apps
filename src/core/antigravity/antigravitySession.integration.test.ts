@@ -1,7 +1,9 @@
 import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import type { GateAction, GateVerdict } from "@shared/actionGate";
 import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
+import type { CrewApproval } from "@shared/approvalMode";
 import type { CutOff } from "@shared/authFailure";
 import { PolicyLocked } from "@shared/managedPolicy";
 import { Type } from "typebox";
@@ -11,6 +13,8 @@ import { codingSpec } from "../../../tests/helpers/codingSession";
 import { crewmateToolDelegate } from "../../../tests/helpers/crewmateToolDelegate";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { CREWMATE_TOOLS } from "../pi/crewmateTaskTools";
+import { actionKey } from "../policy/actionOrder";
+import type { ActionGateAsk } from "../policy/gateCall";
 import type { ModelSession, SessionEvent, SessionResume } from "../session/session";
 import { type BoundTool, bindTools, boundTool } from "../session/tools";
 import { readSession, sessionAssistantLines, sessionToolCalls } from "../storage/sessionReader";
@@ -60,6 +64,8 @@ function setUp(
     openWaitMs?: number;
     tools?: BoundTool[];
     platform?: NodeJS.Platform;
+    approval?: CrewApproval;
+    actionGate?: ActionGateAsk;
   } = {},
 ) {
   const home = scratchDir("infinitary-antigravity-");
@@ -100,6 +106,9 @@ function setUp(
     ...(options.model ? { model: { provider: "google-antigravity", id: options.model } } : {}),
   });
   if (options.personal !== undefined) spec.personalResources = options.personal;
+  const approval = options.approval;
+  if (approval) spec.approval = () => approval;
+  if (options.actionGate) spec.actionGate = options.actionGate;
   const events: SessionEvent[] = [];
   const start = async (resume?: SessionResume) => {
     const session = await factory.open(
@@ -138,6 +147,70 @@ function setUp(
     recordDir,
   };
 }
+
+describe("an Antigravity crewmate under the action gate", () => {
+  // INF-10838's brief: "Antigravity: session/request_permission (answerRequest),
+  // with --gemini-dir settings that make the program ask before commands".
+  it("asks before every call, and the gate answers each question", async () => {
+    const asked: GateAction[] = [];
+    const ask = async (action: GateAction): Promise<GateVerdict> => {
+      asked.push(action);
+      return {
+        run: false,
+        step: "ask",
+        key: actionKey(action),
+        text: "Stopped by the action gate.",
+      };
+    };
+    const run = setUp(
+      {
+        version: "1.5.4",
+        models: [GEMINI],
+        currentModel: GEMINI.id,
+        turns: [
+          [
+            {
+              permission: {
+                name: "run_command",
+                kind: "execute",
+                rawInput: { CommandLine: "curl https://example.com" },
+              },
+            },
+            { permission: { name: "view_file", kind: "read" } },
+            { say: "Done." },
+          ],
+          [{ say: "Second turn." }],
+        ],
+      },
+      { approval: { mode: "ask" }, actionGate: ask },
+    );
+    const session = await run.start();
+    await session.prompt("Fetch the page.");
+
+    const hooks = JSON.parse(
+      readFileSync(join(run.recordDir, "antigravity", "config", "hooks.json"), "utf8"),
+    );
+    expect(hooks["infinitary-action-gate"].PreToolUse[0].matcher).toBe("*");
+    expect(hooks["infinitary-action-gate"].PreToolUse[0].hooks[0].command).toContain("force_ask");
+
+    const answers = run.log().flatMap((entry) => ("permission" in entry ? [entry.permission] : []));
+    expect(answers).toEqual([
+      { outcome: { outcome: "selected", optionId: "no" } },
+      { outcome: { outcome: "selected", optionId: "once" } },
+    ]);
+    expect(asked).toEqual([
+      expect.objectContaining({
+        runtime: "antigravity",
+        tool: "run_command",
+        input: '{"CommandLine":"curl https://example.com"}',
+      }),
+    ]);
+
+    // The protocol's rejection carries no words: the reason heads the next prompt.
+    await session.prompt("Go on.");
+    expect(run.prompts()[1]?.join("\n")).toContain("Stopped by the action gate.");
+  });
+});
 
 describe("an Antigravity crewmate", () => {
   it("runs a turn through the program, serves the app's tools and keeps a record the app reads", async () => {

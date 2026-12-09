@@ -765,6 +765,10 @@ const USE_WORDS: Record<
       m.settingsDecisionUseInsideJobCost(),
     ],
   },
+  "action-review": {
+    name: m.settingsDecisionUseActionReviewName,
+    reads: m.settingsDecisionUseActionReviewReads,
+  },
 };
 
 function wordsOf(id: string) {

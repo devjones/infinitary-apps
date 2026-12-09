@@ -4,7 +4,6 @@ import { offeringKey } from "@shared/modelSlots";
 import type { PlacementWait } from "@shared/placement";
 import { levelDefaultReasoning } from "@shared/routingPolicy";
 import type { ComputerPool, ServedPool } from "../routing/computerPool";
-import type { RouteResult } from "../routing/router";
 import { LOCAL_MACHINE_ID } from "../session/session";
 import type { TaskRecord } from "../storage/taskRecords";
 import { briefCarriesPictures } from "./crewBrief";
@@ -186,7 +185,7 @@ export class ModelReroutes {
       !!routed &&
       !routed.named &&
       // A pool known to be empty: only a pin or a level holds it.
-      router.holdsAtALevel(routed.model, [], this.host.machineOf(taskId)) !== true;
+      router.holdsAtALevel(routed.model, []) !== true;
     if (!may) {
       this.modelWaits.delete(taskId);
       this.failedOpens.delete(taskId);
@@ -209,7 +208,7 @@ export class ModelReroutes {
     if (!local && !pool) return true;
     const routed = this.reopensOn(taskId);
     if (!routed || routed.named) return true;
-    const kept = router.holdsAtALevel(routed.model, pool?.available, machine) === true;
+    const kept = router.holdsAtALevel(routed.model, pool?.available) === true;
     if (!kept) this.host.refuseOpened(taskId, machine);
     return kept;
   }
@@ -270,9 +269,7 @@ export class ModelReroutes {
       // The newest model named and served - at the start or by a move - is kept.
       if (routed.named) return undefined;
       // Undefined: what this Mac's accounts serve is not read yet.
-      return router.holdsAtALevel(routed.model, on?.available, machine) === false
-        ? routed.model
-        : undefined;
+      return router.holdsAtALevel(routed.model, on?.available) === false ? routed.model : undefined;
     };
     const asked = left(this.options.tasks.get(taskId));
     if (!asked) {
@@ -280,7 +277,7 @@ export class ModelReroutes {
       // until this Mac's accounts said what they serve: nothing opens on it
       // meanwhile, and the lane holds, saying nothing, until they have.
       const routed = this.reopensOn(taskId);
-      if (routed && router.holdsAtALevel(routed.model, pool?.available, machine) === undefined) {
+      if (routed && router.holdsAtALevel(routed.model, pool?.available) === undefined) {
         this.modelWaits.set(taskId, this.modelsNow(taskId, machine));
         this.waitCauses.set(taskId, "unread");
         return "wait";
@@ -345,12 +342,10 @@ export class ModelReroutes {
         !passed.has(offeringKey(model)) &&
         failed?.has(offeringKey(model)) !== true;
       let useOnOnly = false; // The newest look found none as Use on alone keeps them out.
-      let approvalOnly: RouteResult["approvalOnly"]; // Or as the crew's approval mode alone does.
       const look = (on = prepared) => {
         const preview = router.preview(record.prompt, shape, { ...on, only, taskId });
         const choice = preview.result.choice;
         useOnOnly = !choice && preview.result.useOnOnly === true;
-        approvalOnly = choice ? undefined : preview.result.approvalOnly;
         if (!choice || preview.requiresReasoningWait) return undefined;
         if (offeringKey(choice) === offeringKey(from)) return undefined;
         return { preview, to: { provider: choice.provider, id: choice.id } };
@@ -481,12 +476,7 @@ export class ModelReroutes {
       }
       if (stale()) return "stale";
       if (!left(this.options.tasks.get(taskId))) return undefined;
-      const useOn =
-        (useOnOnly || approvalOnly) &&
-        limitWaitFor({ options: this.options }, record, {
-          ...(useOnOnly ? { useOnOnly } : {}),
-          ...(approvalOnly ? { approvalOnly } : {}),
-        });
+      const useOn = useOnOnly && limitWaitFor({ options: this.options }, record, { useOnOnly });
       this.waitForModel(taskId, from, machine, false, useOn);
       return "wait";
     });

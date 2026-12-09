@@ -956,6 +956,7 @@ export class CardActions {
               covers: allowanceOffer.covers,
               card: card.id,
               at: this.core.now(),
+              ...(allowanceOffer.gate ? { gate: allowanceOffer.gate } : {}),
             });
           carryOffer?.();
           if (card.taskId && associated?.delivery?.captainAction) {

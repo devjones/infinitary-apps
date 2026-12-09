@@ -393,8 +393,6 @@ export type TaskRuntime = {
    * (`approvalLeftOut`); unset before one opens or where none is set.
    */
   openedApproval?: string;
-  /** With `lastTurnBypassWithheld`: the crew's own Ask first left the client there (`turn_failed`'s `askFirst`). */
-  lastTurnAskFirst?: true;
   /** `lastTurnError` is the stop or crash of the computer that ran the turn (`turn_failed`'s `cut`). */
   lastTurnCut?: true;
   /** Beside `lastTurnCut`: that computer ended without its stop (`turn_failed`'s `unexpected`). */

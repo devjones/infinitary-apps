@@ -1,6 +1,5 @@
 {
   "placeAs": "sous l’utilisateur {user}",
-  "placeCrewActionsWait": "En attente : seul Claude peut faire tourner un équipier tant que « Actions de l’équipage » n’est pas réglé sur « Accès complet », et aucun modèle Claude ne peut prendre cette tâche. Connectez-vous à Claude dans Réglages → Intelligence, ou choisissez « Accès complet » pour « Actions de l’équipage » dans Réglages → Général si votre organisation le permet.",
   "placeHere": "ici",
   "placeOn": "sur {computer}",
   "placeOnOther": "sur l’autre ordinateur",

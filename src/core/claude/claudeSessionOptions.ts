@@ -1,4 +1,5 @@
 import {
+  type CanUseTool,
   type HookCallback,
   type Options,
   SYSTEM_PROMPT_DYNAMIC_BOUNDARY,
@@ -21,11 +22,7 @@ import {
   claudeWebSearchResults,
 } from "./claudeClientTools";
 import { CLAUDE_FENCED_TOOLS, claudeFenceHook } from "./claudeFence";
-import {
-  type ClaudeModeRole,
-  type ClaudeRequestedMode,
-  claudeAutoAskRefusal,
-} from "./claudePermissionMode";
+import { type ClaudeRequestedMode, claudeAutoAskRefusal } from "./claudePermissionMode";
 import {
   type ClaudeProjectResources,
   claudeProjectInstructionsText,
@@ -227,6 +224,11 @@ type ClaudeSessionOptionsInput = {
     toolGate?: HookCallback;
     /** A resume's shell folder put back before its first command (`shellFolderRestore`). */
     shellFolder?: HookCallback;
+    /**
+     * A crewmate's action gate (`claudeActionGate`, docs/action-gate.md):
+     * its hook before every call, and its answer to the client's prompts.
+     */
+    actionGate?: { hook: HookCallback; canUseTool: CanUseTool };
   };
 };
 
@@ -254,19 +256,22 @@ function autoModeSettings(rules: AutoReviewRules): { autoMode: Partial<AutoRevie
 
 /**
  * The mode a session asks for, and what goes with it: bypass needs the
- * SDK's own acknowledgement, and auto mode answers every permission prompt
- * the client raises with a refusal that says how to ask (`claudeAutoAskRefusal`).
- * Ask-first mode passes nothing more: with no prompt answerer, the client
- * refuses a call no allow rule covers on its own.
+ * SDK's own acknowledgement. A crewmate's prompts, in any mode its client
+ * ends up in, are answered by its action gate (`gate`). A session of the
+ * app's own tools in auto mode answers every prompt with a refusal that
+ * says why (`claudeAutoAskRefusal`); in ask-first mode it passes nothing
+ * more, and the client refuses a call no allow rule covers on its own.
  */
 function permissionOptions(
   mode: ClaudeRequestedMode,
-  role: ClaudeModeRole,
+  gate: CanUseTool | undefined,
 ): Pick<Options, "permissionMode" | "allowDangerouslySkipPermissions" | "canUseTool"> {
-  if (mode === "bypassPermissions")
-    return { permissionMode: mode, allowDangerouslySkipPermissions: true };
-  if (mode === "auto") return { permissionMode: mode, canUseTool: claudeAutoAskRefusal(role) };
-  return { permissionMode: mode };
+  const answer = gate ?? (mode === "auto" ? claudeAutoAskRefusal() : undefined);
+  return {
+    permissionMode: mode,
+    ...(mode === "bypassPermissions" ? { allowDangerouslySkipPermissions: true } : {}),
+    ...(answer ? { canUseTool: answer } : {}),
+  };
 }
 
 /**
@@ -297,11 +302,13 @@ function sessionHooks(
   shellFolder?: HookCallback,
   skillHooks?: HookCallback,
   searchGate?: HookCallback,
+  actionGate?: HookCallback,
 ): Pick<Options, "hooks"> {
   const gates = [
     ...(fence ? [fence] : []),
     ...(skillHooks ? [skillHooks] : []),
     ...(searchGate ? [searchGate] : []),
+    ...(actionGate ? [actionGate] : []),
     ...(toolGate ? [toolGate] : []),
     ...(shellFolder ? [shellFolder] : []),
   ];
@@ -468,7 +475,7 @@ export function claudeSessionOptions(input: ClaudeSessionOptionsInput): Options 
       // section 4: social and a worktree, not a filesystem jail) - so there
       // is nothing to ask about, unless the client's policy forbids bypass
       // (docs/harness-policies.md).
-      ...permissionOptions(input.mode ?? "bypassPermissions", coding ? "crew" : "app-tools"),
+      ...permissionOptions(input.mode ?? "bypassPermissions", attachment.actionGate?.canUseTool),
       includePartialMessages: true,
       // Set the coding level on the query itself: the per-turn update skips
       // it when the recorded effort already matches the requested level.
@@ -491,6 +498,7 @@ export function claudeSessionOptions(input: ClaudeSessionOptionsInput): Options 
         coding && !fenced && typeof spec.providerSearch === "function"
           ? claudeWebSearchGate(spec.providerSearch)
           : undefined,
+        attachment.actionGate?.hook,
       ),
       ...("resume" in attachment.session
         ? { resume: attachment.session.resume }

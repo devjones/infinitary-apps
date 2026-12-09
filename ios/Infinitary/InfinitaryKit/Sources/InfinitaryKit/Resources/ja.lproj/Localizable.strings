@@ -1714,7 +1714,6 @@
 "feedComputerWorkOn" = "%1$@ が再び作業を引き受けられるようになりました。%2$@";
 "feedContainerFinished" = "完了：配下の作業はすべて終わりました";
 "feedContainerStopped" = "停止：配下の作業はどれも進みませんでした";
-"feedCrewActionsAskFirst" = "「乗組員の操作」が「先に確認」のため、「乗組員の操作」を「フルアクセス」か「自動レビュー」にするまで、この乗組員はコマンドの実行もファイルの編集もできません";
 "feedDeliveryBatched" = "一括プルリクエスト";
 "feedDeliveryInPlace" = "その場で作成";
 "feedDeliveryLocal" = "ローカルでマージ";
@@ -3397,7 +3396,6 @@
 "phoneWorkspaceShow" = "表示";
 "phoneWorkspaceTabs" = "タブ";
 "placeAs" = " %1$@ として";
-"placeCrewActionsWait" = "待機中: 「乗組員の操作」が「フルアクセス」でない間は Claude しか乗組員を動かせず、このタスクを引き受けられる Claude のモデルがありません。設定 → インテリジェンス で Claude にサインインするか、組織が許可していれば 設定 → 一般 で「乗組員の操作」を「フルアクセス」にしてください。";
 "placeHere" = "ここで";
 "placeOn" = " %1$@ で";
 "placeOnOther" = "別のコンピューターで";
@@ -4187,10 +4185,11 @@
 "settingsBudgetTitle" = "%1$@ の支出予算";
 "settingsBudgetWeek" = "週";
 "settingsBudgetWindow" = "予算";
+"settingsClaudePolicyAskFirstMode" = "先に確認モード";
 "settingsClaudePolicyAutoMode" = "自動モード";
 "settingsClaudePolicyCrew" = "Claude の乗組員";
-"settingsClaudePolicyCrewAuto" = "ポリシーが権限のバイパスをオフにしているため、Claude Code の自動モードで作業します。Claude Code 自身のレビュアーが各操作を確認し、承認待ちで保留された操作は実行されません。";
-"settingsClaudePolicyCrewStopped" = "ポリシーが権限のバイパスと自動モードの両方をオフにしているため、コマンドの実行もファイルの編集もできません。管理者にどちらかを許可してもらうか、Claude 以外のモデルを選んでください。";
+"settingsClaudePolicyCrewAskFirst" = "ポリシーが権限のバイパスと自動モードの両方をオフにしているため、Claude Code の先に確認モードで作業します。Claude Code が確認を求める各操作には、「乗組員の操作」の設定に従って Infinitary が答えます。";
+"settingsClaudePolicyCrewAuto" = "ポリシーが権限のバイパスをオフにしているため、Claude Code の自動モードで作業します。Infinitary のレビュアーに代わって Claude Code 自身のレビュアーが各操作を確認し、保留された操作はカードであなたが承認してから実行されます。";
 "settingsClaudePolicyFirstMate" = "Claude の一等航海士";
 "settingsClaudePolicyFirstMateStopped" = "ポリシーが独自の権限ルールしか受け付けないため、ツールが拒否されます。管理者に自動モードを許可してもらうか、Claude 以外のモデルを選んでください。";
 "settingsClaudePolicyHeading" = "Claude Code のポリシー";
@@ -4238,9 +4237,11 @@
 "settingsCrewActions" = "乗組員の操作";
 "settingsCrewActionsAsk" = "先に確認";
 "settingsCrewActionsAuto" = "自動レビュー";
-"settingsCrewActionsDescription" = "あなたの承認なしに乗組員がどこまで行うかを決めます。「フルアクセス」はすべてのコマンドと編集を実行します。「自動レビュー」では、Claude のレビュー担当が組織のルールに照らして一つずつ確認します。「先に確認」はコマンドや編集の前に必ず止まります。「フルアクセス」以外では、乗組員を動かすのは Claude だけです。";
+"settingsCrewActionsDescription" = "あなたの承認なしに乗組員がどこまで行うかを決めます。「フルアクセス」はすべてのコマンドと編集を実行します。「自動レビュー」では、レビュー担当が組織のルールに照らして一つずつ先に確認します。「先に確認」は、コマンドや作業コピー外の編集を、カードであなたが承認してから実行します。";
 "settingsCrewActionsFull" = "フルアクセス";
 "settingsCrewActionsRunsAs" = "乗組員は、組織が許可するモードのうち最も近い「%1$@」で動きます。";
+"settingsDecisionUseActionReviewName" = "乗組員の操作をレビュー";
+"settingsDecisionUseActionReviewReads" = "自動レビューでは、乗組員が実行しようとするコマンド、ウェブリクエスト、作業コピー外の編集を実行前に一つずつ確かめ、危険なものを止めます。その操作、タスクの目標、あなたの言葉、乗組員の最近の作業、組織のレビュールールを読み取ります。";
 "settingsDecisionUseCardReaderChoice" = "乗組員はどの確認が通らなかったかを見て、カードを書き直すかどうかを決めます。カードが止められることはありません。いつでもオフにできます。";
 "settingsDecisionUseCardReaderCost" = "カードごとに短い質問を2つ行います。あなた自身のモデルが答える場合、毎回数秒とプランの利用枠を少し使います。";
 "settingsDecisionUseCardReaderName" = "カードの読みやすさの確認";
@@ -4925,8 +4926,6 @@
 "settingsLevelsAlwaysUseLabel" = "%1$@ を優先して試す";
 "settingsLevelsAlwaysUseNote" = "タスクにモデルを指定しない場合、Infinitary はレベルで選ぶ前に固定したモデルを試します。";
 "settingsLevelsBoardHint" = "モデルを別のレベルへドラッグすると移動します。%1$@ を押しながらドロップすると両方で使えます。モデルを選んでレベルを選ぶこともできます。";
-"settingsLevelsCrewActionsHint" = "「乗組員の操作」が「%1$@」のため、乗組員の作業は Claude のモデルだけが引き受けます。破線のモデルは配置されたままですが、使われません。";
-"settingsLevelsCrewActionsLeftOut" = "「乗組員の操作」が「%1$@」の間は乗組員の作業に使われません。「フルアクセス」以外では Claude だけが乗組員を動かします。";
 "settingsLevelsDefaultReasoning" = "標準の推論 · %1$@";
 "settingsLevelsDropAlready" = "すでに%1$@を担当";
 "settingsLevelsDropAlso" = "%1$@にも使う";

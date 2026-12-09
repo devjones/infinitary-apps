@@ -1217,6 +1217,11 @@ export class TaskService {
     this.filings.noteProgress(...args);
   }
 
+  /** One action gate verdict onto the task's timeline (`crewFilings.ts`). */
+  noteActionVerdict(...args: Parameters<CrewFilings["noteActionVerdict"]>): void {
+    this.filings.noteActionVerdict(...args);
+  }
+
   /** A follow-up the crewmate found (`crewFilings.ts`). */
   fileFollowup(input: FileFollowupInput): FileFollowupResult {
     return this.filings.fileFollowup(input);

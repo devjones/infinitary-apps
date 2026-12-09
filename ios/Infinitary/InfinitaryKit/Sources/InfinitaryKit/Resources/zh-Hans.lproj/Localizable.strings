@@ -1714,7 +1714,6 @@
 "feedComputerWorkOn" = "%1$@ 可以重新接工作了。%2$@";
 "feedContainerFinished" = "完成：其下的所有任务都已结束";
 "feedContainerStopped" = "已停止：其下没有任何任务继续";
-"feedCrewActionsAskFirst" = "“船员操作”为“先询问”，所以在“船员操作”改为“完全访问”或“自动审查”之前，这位船员无法运行命令或编辑文件";
 "feedDeliveryBatched" = "批量拉取请求";
 "feedDeliveryInPlace" = "就地构建";
 "feedDeliveryLocal" = "本地合并";
@@ -3397,7 +3396,6 @@
 "phoneWorkspaceShow" = "显示";
 "phoneWorkspaceTabs" = "标签页";
 "placeAs" = "以 %1$@ 身份";
-"placeCrewActionsWait" = "等待中：“船员操作”不是“完全访问”时，只有 Claude 能运行船员，而没有 Claude 模型能接手这个任务。在 设置 → 智能 中登录 Claude，或者在组织允许时，在 设置 → 通用 中把“船员操作”设为“完全访问”。";
 "placeHere" = "在这里";
 "placeOn" = "在 %1$@ 上";
 "placeOnOther" = "在另一台电脑上";
@@ -4187,10 +4185,11 @@
 "settingsBudgetTitle" = "%1$@ 的支出预算";
 "settingsBudgetWeek" = "每周";
 "settingsBudgetWindow" = "预算";
+"settingsClaudePolicyAskFirstMode" = "先询问模式";
 "settingsClaudePolicyAutoMode" = "自动模式";
 "settingsClaudePolicyCrew" = "Claude 船员";
-"settingsClaudePolicyCrewAuto" = "由于该策略关闭了权限绕过，它们在 Claude Code 的自动模式下工作。Claude Code 自己的审查器会检查每个操作，被它扣下等待同意的操作不会运行。";
-"settingsClaudePolicyCrewStopped" = "由于该策略同时关闭了权限绕过和自动模式，它们无法运行命令或编辑文件。请让该策略的管理员允许其中之一，或选择非 Claude 的模型。";
+"settingsClaudePolicyCrewAskFirst" = "由于该策略同时关闭了权限绕过和自动模式，它们在 Claude Code 的先询问模式下工作。Claude Code 询问的每个操作，都由 Infinitary 按你的船员操作设置来回答。";
+"settingsClaudePolicyCrewAuto" = "由于该策略关闭了权限绕过，它们在 Claude Code 的自动模式下工作。Claude Code 自己的审查器代替 Infinitary 的审查器检查每个操作，被它扣下的操作要在你于卡片上同意后才会运行。";
 "settingsClaudePolicyFirstMate" = "Claude 大副";
 "settingsClaudePolicyFirstMateStopped" = "由于该策略还只接受它自己的权限规则，大副的工具会被拒绝。请让该策略的管理员允许自动模式，或选择非 Claude 的模型。";
 "settingsClaudePolicyHeading" = "Claude Code 策略";
@@ -4238,9 +4237,11 @@
 "settingsCrewActions" = "船员操作";
 "settingsCrewActionsAsk" = "先询问";
 "settingsCrewActionsAuto" = "自动审查";
-"settingsCrewActionsDescription" = "你的船员在没有你同意时能做多少。“完全访问”会执行每条命令和每次编辑。“自动审查”会让 Claude 的审查者按你组织的规则逐一检查。“先询问”会在任何命令或编辑之前停下。除“完全访问”外，只有 Claude 运行船员。";
+"settingsCrewActionsDescription" = "你的船员在没有你同意时能做多少。“完全访问”会执行每条命令和每次编辑。“自动审查”会先让审查者按你组织的规则逐一检查。“先询问”只有在你于卡片上同意后，才会执行命令或工作副本之外的编辑。";
 "settingsCrewActionsFull" = "完全访问";
 "settingsCrewActionsRunsAs" = "你的船员以“%1$@”运行，这是你的组织允许的最接近的模式。";
+"settingsDecisionUseActionReviewName" = "审查船员操作";
+"settingsDecisionUseActionReviewReads" = "在自动审查下，船员即将执行的每条命令、网络请求或工作副本之外的编辑都会在运行前检查，有风险的会被拦下。它读取该操作、任务目标、你的原话、船员最近的工作以及你所在组织的审查规则。";
 "settingsDecisionUseCardReaderChoice" = "船员会看到哪些检查没有通过，并决定是否改写卡片；卡片从不会被扣下。你随时可以关闭它。";
 "settingsDecisionUseCardReaderCost" = "每张卡片两个简短问题。由你自己的模型回答时，每次需要几秒钟和少量套餐额度。";
 "settingsDecisionUseCardReaderName" = "卡片读者检查";
@@ -4925,8 +4926,6 @@
 "settingsLevelsAlwaysUseLabel" = "优先尝试 %1$@";
 "settingsLevelsAlwaysUseNote" = "如果没有为任务指定模型，Infinitary 会先尝试固定的模型，再按级别选择。";
 "settingsLevelsBoardHint" = "把模型拖到另一个级别即可移动。放下时按住 %1$@，可同时在两个级别使用。也可以选择它来挑选级别。";
-"settingsLevelsCrewActionsHint" = "“船员操作”为“%1$@”，所以只有 Claude 模型接手船员的工作。虚线框的模型仍在原位，但不会被使用。";
-"settingsLevelsCrewActionsLeftOut" = "“船员操作”为“%1$@”时不用于船员的工作：除“完全访问”外，只有 Claude 运行船员。";
 "settingsLevelsDefaultReasoning" = "默认推理 · %1$@";
 "settingsLevelsDropAlready" = "已处理%1$@";
 "settingsLevelsDropAlso" = "也用于%1$@";

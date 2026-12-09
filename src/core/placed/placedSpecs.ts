@@ -30,6 +30,8 @@ const WEB_SEARCH_LIST = contractChange("web-search-list");
 const BROWSER_POLICY = contractChange("task-browser-policy");
 /** A computer that opens a crewmate under the crew's approval mode (`crew-approval.md`). */
 export const CREW_APPROVAL = contractChange("crew-approval");
+/** A computer that asks the home's action gate before a crewmate's calls (`action-gate.md`). */
+export const ACTION_GATE = contractChange("action-gate");
 
 /**
  * The crew's approval a computer is sent now: nothing at Full access with no
@@ -60,7 +62,7 @@ export function approvalRefusal(
     // i18n-exempt: served to the first mate, which words it for the captain.
     "This computer must be updated before a crewmate can work on it under your organization's approval rules or a Crew actions setting other than Full access.",
     deviceId,
-    CREW_APPROVAL,
+    ACTION_GATE,
     required,
   );
 }

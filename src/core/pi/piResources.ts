@@ -344,14 +344,15 @@ export function projectSkillsLine(noRepositorySkills?: boolean): string {
 
 /**
  * What a crewmate is told of the crew's approval mode outside Full access
- * (docs/managed-policy.md, "Approval modes"): its client enforces the mode,
- * so the words say what a held or blocked action means for its work.
+ * (docs/action-gate.md): the action gate holds every command, web request
+ * and edit outside the working copy on every model, so the words say what a
+ * stopped call means for its work and how the captain's yes lets it run.
  */
 export function crewApprovalNote(mode: Exclude<ApprovalMode, "full">): string {
   // i18n-exempt: served to a model
   return mode === "auto"
-    ? "The captain's Crew actions setting is Automatic review: your client's reviewer checks each command and edit against the organization's rules before it runs, and may block one. A blocked action is the rules' answer, never a fault to work around: do what the task needs without it, or ask the captain on a consent card naming the exact action and why, and report it as blocked if the rules still refuse it."
-    : "The captain's Crew actions setting is Ask first: your client stops before each command and edit for a yes this version does not ask for, so the turn ends there. Report what you would run and why, using only reading tools, until Crew actions is Full access or Automatic review.";
+    ? "The captain's Crew actions setting is Automatic review: a reviewer checks each command, web request and edit outside your working copy before it runs, against the organization's rules, and may stop one. A stopped action is the rules' answer, never a fault to work around with another tool or a different command: do what the task needs without it, or ask the captain on a consent card naming the exact action, why, and in allows the action key the refusal gave as gate; run the same call again once they say yes."
+    : "The captain's Crew actions setting is Ask first: each command, web request and edit outside your working copy stops before it runs until the captain says yes to that exact call. Read and edit inside your working copy freely. When a call stops, never work around it with another tool or a different command: ask the captain on a consent card naming the exact action, why, and in allows the action key the refusal gave as gate, and run the same call again once they say yes.";
 }
 
 /**

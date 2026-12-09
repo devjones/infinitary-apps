@@ -1,6 +1,5 @@
 {
   "placeAs": "as {user}",
-  "placeCrewActionsWait": "Waiting: only Claude can run a crewmate while Crew actions is not Full access, and no Claude model can take this task. Sign in to Claude in Settings → Intelligence, or choose Full access for Crew actions in Settings → General if your organization allows it.",
   "placeHere": "here",
   "placeOn": "on {computer}",
   "placeOnOther": "on the other computer",

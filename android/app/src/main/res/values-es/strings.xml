@@ -2051,7 +2051,6 @@
     <string name="feedComputerWorkOn">%1$s puede volver a aceptar trabajo.%2$s</string>
     <string name="feedContainerFinished">Hecho: todo lo que contiene está terminado</string>
     <string name="feedContainerStopped">Detenida: nada de lo que contiene siguió adelante</string>
-    <string name="feedCrewActionsAskFirst">«Acciones de la tripulación» está en «Preguntar antes», así que este tripulante no puede ejecutar comandos ni editar archivos hasta que «Acciones de la tripulación» esté en «Acceso total» o «Revisión automática»</string>
     <string name="feedDeliveryBatched">solicitud de incorporación de cambios por lotes</string>
     <string name="feedDeliveryInPlace">construido en el lugar</string>
     <string name="feedDeliveryLocal">fusionado localmente</string>
@@ -4064,7 +4063,6 @@
     <string name="phoneWorkspaceShow">Mostrar</string>
     <string name="phoneWorkspaceTabs">Pestañas</string>
     <string name="placeAs">como %1$s</string>
-    <string name="placeCrewActionsWait">Esperando: solo Claude puede ejecutar un tripulante mientras «Acciones de la tripulación» no esté en «Acceso total», y ningún modelo de Claude puede tomar esta tarea. Inicia sesión en Claude en Configuración → Inteligencia, o elige «Acceso total» en «Acciones de la tripulación» en Configuración → General si tu organización lo permite.</string>
     <string name="placeHere">aquí</string>
     <string name="placeOn">en %1$s</string>
     <string name="placeOnOther">en la otra computadora</string>
@@ -5089,10 +5087,11 @@
     <string name="settingsBudgetTitle">Presupuesto de gasto de %1$s</string>
     <string name="settingsBudgetWeek">Semana</string>
     <string name="settingsBudgetWindow">Presupuesto</string>
+    <string name="settingsClaudePolicyAskFirstMode">Modo preguntar antes</string>
     <string name="settingsClaudePolicyAutoMode">Modo automático</string>
     <string name="settingsClaudePolicyCrew">Tripulantes de Claude</string>
-    <string name="settingsClaudePolicyCrewAuto">Trabajan en el modo automático de Claude Code, porque la política desactiva la omisión de permisos. El propio revisor de Claude Code comprueba cada acción, y una acción que retiene a la espera de un sí no se ejecuta.</string>
-    <string name="settingsClaudePolicyCrewStopped">No pueden ejecutar comandos ni editar archivos, porque la política desactiva tanto la omisión de permisos como el modo automático. Pide a su administrador que permita uno de ellos, o elige un modelo que no sea Claude.</string>
+    <string name="settingsClaudePolicyCrewAskFirst">Trabajan en el modo de preguntar antes de Claude Code, porque la política desactiva tanto la omisión de permisos como el modo automático. Infinitary responde cada acción por la que pregunta Claude Code según tu ajuste de Acciones de la tripulación.</string>
+    <string name="settingsClaudePolicyCrewAuto">Trabajan en el modo automático de Claude Code, porque la política desactiva la omisión de permisos. El propio revisor de Claude Code comprueba cada acción en lugar del de Infinitary, y una acción que retiene se ejecuta solo después de tu sí en una tarjeta.</string>
     <string name="settingsClaudePolicyFirstMate">Primer oficial en Claude</string>
     <string name="settingsClaudePolicyFirstMateStopped">Sus herramientas se rechazan, porque la política además solo acepta sus propias reglas de permisos. Pide a su administrador que permita el modo automático, o elige un modelo que no sea Claude.</string>
     <string name="settingsClaudePolicyHeading">Política de Claude Code</string>
@@ -5140,9 +5139,11 @@
     <string name="settingsCrewActions">Acciones de la tripulación</string>
     <string name="settingsCrewActionsAsk">Preguntar antes</string>
     <string name="settingsCrewActionsAuto">Revisión automática</string>
-    <string name="settingsCrewActionsDescription">Cuánto hace tu tripulación sin tu sí. «Acceso total» ejecuta cada comando y cada edición. Con «Revisión automática», el revisor de Claude comprueba cada uno según las reglas de tu organización. «Preguntar antes» se detiene antes de cualquier comando o edición. Fuera de «Acceso total», solo Claude ejecuta a los tripulantes.</string>
+    <string name="settingsCrewActionsDescription">Cuánto hace tu tripulación sin tu sí. «Acceso total» ejecuta cada comando y cada edición. Con «Revisión automática», un revisor comprueba antes cada uno según las reglas de tu organización. «Preguntar antes» ejecuta un comando, o una edición fuera de la copia de trabajo, solo después de tu sí en una tarjeta.</string>
     <string name="settingsCrewActionsFull">Acceso total</string>
     <string name="settingsCrewActionsRunsAs">Tu tripulación trabaja en «%1$s», el modo más cercano que permite tu organización.</string>
+    <string name="settingsDecisionUseActionReviewName">Revisar las acciones de la tripulación</string>
+    <string name="settingsDecisionUseActionReviewReads">Con Revisión automática, cada comando, solicitud web o edición fuera de la copia de trabajo que un tripulante va a hacer se comprueba antes de ejecutarse, y se detiene si es arriesgado. Lee la acción, el objetivo de la tarea, tus palabras, el trabajo reciente del tripulante y las reglas de revisión de tu organización.</string>
     <string name="settingsDecisionUseCardReaderChoice">El tripulante ve qué lecturas no pasaron y decide si reescribe la tarjeta; nunca se retiene una tarjeta. Desactívalo cuando quieras.</string>
     <string name="settingsDecisionUseCardReaderCost">Dos preguntas breves por tarjeta. Si responden tus propios modelos, cada vez tarda unos segundos y gasta un poco de la asignación de tu plan.</string>
     <string name="settingsDecisionUseCardReaderName">Revisión de lectura en las tarjetas</string>
@@ -5902,8 +5903,6 @@
     <string name="settingsLevelsAlwaysUseLabel">Probar %1$s primero</string>
     <string name="settingsLevelsAlwaysUseNote">Si no indicas un modelo para la tarea, Infinitary prueba los modelos fijados antes de elegir por nivel.</string>
     <string name="settingsLevelsBoardHint">Arrastra un modelo a otro nivel para moverlo. Mantén %1$s al soltarlo para usarlo en ambos. O elígelo para escoger sus niveles.</string>
-    <string name="settingsLevelsCrewActionsHint">«Acciones de la tripulación» está en «%1$s», así que solo los modelos de Claude toman el trabajo de la tripulación. Los modelos con línea discontinua siguen ubicados, pero no se usan.</string>
-    <string name="settingsLevelsCrewActionsLeftOut">No se usa para el trabajo de la tripulación mientras «Acciones de la tripulación» esté en «%1$s»: fuera de «Acceso total», solo Claude ejecuta a los tripulantes.</string>
     <string name="settingsLevelsDefaultReasoning">Razonamiento predeterminado · %1$s</string>
     <string name="settingsLevelsDropAlready">Ya realiza %1$s</string>
     <string name="settingsLevelsDropAlso">Usar también para %1$s</string>

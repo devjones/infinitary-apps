@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { rm } from "node:fs/promises";
 import { basename, join } from "node:path";
 import { UseOnLeftOut } from "@shared/accountUseOn";
+import { type GateAction, gateVerdictSchema } from "@shared/actionGate";
 import { type CrewApproval, FULL_ACCESS } from "@shared/approvalMode";
 import { hearsClientJobEnds } from "@shared/contractFeatures";
 import { crewSpeedSchema } from "@shared/crewSpeed";
@@ -148,6 +149,10 @@ export type { SessionHostOptions } from "./sessionHostOptions";
 /** The crewmate tools a conversation here serves by asking its home: those declared in `WORK_TOOL_REQUESTS`. */
 const FORWARDED_TOOLS = new Set<string>(Object.keys(APP_TOOL_REQUESTS));
 const JOINED_CREW_PROMPT = contractChange("joined-crew-prompt");
+/** A home that decides crewmate calls through its action gate (`action-gate.md`). */
+const ACTION_GATE = contractChange("action-gate");
+/** How long a call waits for the home's gate, its reviewer included; past it the call does not run. */
+const ACTION_GATE_ASK_MS = 60_000;
 /** A home that draws an ask's how-to (`secret-ask-how.md`). */
 const SECRET_ASK_HOW = contractChange("secret-ask-how");
 /** A home that answers a status read of an ask (`secret-ask-status.md`). */
@@ -928,6 +933,24 @@ export class SessionHost {
         bounds: { request: { retries: spec.retries ?? CREWMATE_RETRIES } },
         compaction: () => held.compaction ?? SESSION_COMPACTION,
         approval: () => held.approval ?? FULL_ACCESS,
+        // The home decides each call its gate reads (docs/action-gate.md); a
+        // home without the gate is never asked, so such a call does not run.
+        ...(listsChange(this.options.homeChanges?.(), ACTION_GATE)
+          ? {
+              actionGate: async (action: GateAction, signal?: AbortSignal) =>
+                gateVerdictSchema.parse(
+                  await this.call(
+                    held,
+                    "inf:work:action-gate",
+                    { callId: randomUUID(), action },
+                    AbortSignal.any([
+                      ...(signal ? [signal] : []),
+                      AbortSignal.timeout(ACTION_GATE_ASK_MS),
+                    ]),
+                  ),
+                ),
+            }
+          : {}),
       };
       let session: ModelSession;
       try {

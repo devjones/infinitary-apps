@@ -54,7 +54,7 @@ export function ClaudePolicySection() {
           description={
             mode.crew === "auto"
               ? m.settingsClaudePolicyCrewAuto()
-              : m.settingsClaudePolicyCrewStopped()
+              : m.settingsClaudePolicyCrewAskFirst()
           }
           control={
             <ModeValue
@@ -62,7 +62,7 @@ export function ClaudePolicySection() {
               words={
                 mode.crew === "auto"
                   ? m.settingsClaudePolicyAutoMode()
-                  : m.settingsClaudePolicyStopped()
+                  : m.settingsClaudePolicyAskFirstMode()
               }
             />
           }

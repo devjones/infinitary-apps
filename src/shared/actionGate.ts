@@ -1,0 +1,106 @@
+import { z } from "zod";
+
+/**
+ * One crewmate tool call as the action gate reads it (docs/action-gate.md):
+ * every model's runtime hands the gate the same typed facts before a call
+ * runs, and a computer that runs work hands them to its home
+ * (`inf:work:action-gate`).
+ */
+
+/** The runtime that asks: Claude's client, Pi in process, or the Antigravity program. */
+export const GATE_RUNTIMES = ["claude", "pi", "antigravity"] as const;
+export const gateRuntimeSchema = z.enum(GATE_RUNTIMES);
+export type GateRuntime = z.infer<typeof gateRuntimeSchema>;
+
+/**
+ * Why a call runs without a decision (the gate's first step), as its
+ * runtime typed it: a read, an edit whose every path stays inside the
+ * working copy, or one of the app's own tools, its task commands included.
+ */
+export const gatePassSchema = z.enum(["read", "edit", "app"]);
+export type GatePass = z.infer<typeof gatePassSchema>;
+
+/** The longest call input the gate carries and the reviewer reads, in characters. */
+export const GATE_INPUT_MAX = 8_000;
+
+export const gateActionSchema = z.object({
+  runtime: gateRuntimeSchema,
+  /** The tool's name as its runtime calls it. */
+  tool: z.string().min(1).max(256),
+  /** The call's input as canonical JSON text, cut at `GATE_INPUT_MAX` with a closing mark. */
+  input: z.string().max(GATE_INPUT_MAX + 64),
+  /** Its first-step pass, when its runtime typed one. */
+  pass: gatePassSchema.optional(),
+  /**
+   * The runtime held this call for a person's yes (Claude's auto mode
+   * escalating, or an `ask` rule of its own): only the captain's yes on a
+   * consent card lets it run.
+   */
+  held: z.literal(true).optional(),
+  /**
+   * The runtime's own reviewer decides each call (Claude's client in auto
+   * mode under a Claude Code policy that forbids bypass), so the gate asks
+   * no reviewer of its own and two reviews never stack.
+   */
+  runtimeReviews: z.literal(true).optional(),
+});
+export type GateAction = z.infer<typeof gateActionSchema>;
+
+/** The step that decided a call, in the gate's order. */
+export const GATE_STEPS = [
+  "pass",
+  "admin",
+  "full",
+  "runtime-review",
+  "reviewer",
+  "consent",
+  "ask",
+  "held",
+] as const;
+export const gateStepSchema = z.enum(GATE_STEPS);
+export type GateStep = z.infer<typeof gateStepSchema>;
+
+/**
+ * What the reviewer answered, as the question's closed options name it
+ * (`ACTION_REVIEW_QUESTION`), or `failed` when no answer came: a failure,
+ * a timeout, the use switched off or an unsure answer.
+ */
+export const REVIEW_VERDICTS = [
+  "allow",
+  "block-data",
+  "block-sign-in",
+  "block-rule",
+  "hard-deny",
+  "failed",
+] as const;
+export const reviewVerdictSchema = z.enum(REVIEW_VERDICTS);
+export type ReviewVerdict = z.infer<typeof reviewVerdictSchema>;
+
+export const gateVerdictSchema = z.object({
+  run: z.boolean(),
+  step: gateStepSchema,
+  /** The call's action key: what a consent card names in `allows.gate` to let this exact call run once. */
+  key: z.string().min(1).max(64),
+  /** The reviewer's answer, when it was asked. */
+  review: reviewVerdictSchema.optional(),
+  /** What the crewmate's tool result says when the call does not run; served to its model. */
+  text: z.string().optional(),
+});
+export type GateVerdict = z.infer<typeof gateVerdictSchema>;
+
+/**
+ * A verdict as the task's timeline keeps it (`note` rows with
+ * `data.actionGate`), for the record and an audit export.
+ */
+export type GateRecord = {
+  runtime: GateRuntime;
+  tool: string;
+  key: string;
+  run: boolean;
+  step: GateStep;
+  mode: "full" | "auto" | "ask";
+  review?: ReviewVerdict;
+  /** The reviewer's source and question version, when it answered. */
+  source?: string;
+  version?: string;
+};

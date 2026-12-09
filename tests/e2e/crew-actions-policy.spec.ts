@@ -5,9 +5,8 @@ import * as m from "../../src/shared/i18n/messages.generated";
 import { scratchDir } from "../helpers/scratchDirs";
 import { seedAccountAuth, seedAccountRegistry, seedAccountStore } from "./accountFixtures";
 import { launchApp } from "./launch";
-import { openModelsBoard } from "./modelsBoard";
 import { settingRow, settingsSection } from "./settings";
-import { pressKey, pressWindowKey } from "./windowKeys";
+import { pressWindowKey } from "./windowKeys";
 
 // The approval-modes-policy part of the approved enterprise controls plan
 // (docs/managed-policy.md, "Approval modes"), on the captain's answer
@@ -15,9 +14,7 @@ import { pressKey, pressWindowKey } from "./windowKeys";
 // default; an administrator's `allowedApprovalModes` limits which mode they
 // may pick, the crew runs the nearest stricter allowed mode, every writer
 // refuses a forbidden pick naming the organization, the Organization section
-// says what the keys come to, an unreadable source allows only Ask first,
-// and outside Full access the Models board marks every model but Claude's
-// as left out of crew work.
+// says what the keys come to, and an unreadable source allows only Ask first.
 
 function crewActions(page: Page) {
   return page.evaluate(() => window.infinitary.settings.getCrewActions());
@@ -122,19 +119,6 @@ test("Administrator policy: Crew actions limited to what the organization allows
       );
       expect(refused).toContain(m.settingsPolicyRefused({ setting: m.settingsCrewActions() }));
       expect((await crewActions(page)).pick).toBe("full");
-    });
-
-    await test.step("the Models board marks the model that is not Claude's as left out of crew work", async () => {
-      await pressKey(page.getByRole("tab", { name: "Intelligence", exact: true }), "Enter");
-      const models = await openModelsBoard(page);
-      await expect(models.locator('[data-crew-actions-hint="auto"]')).toHaveText(
-        m.settingsLevelsCrewActionsHint({ mode: m.settingsCrewActionsAuto() }),
-      );
-      const marked = models.locator('[data-crew-actions="auto"]');
-      await expect(marked.first()).toBeVisible();
-      await expect(
-        models.locator('[data-crew-actions="auto"][data-model-row^="anthropic"]'),
-      ).toHaveCount(0);
     });
 
     await test.step("a policy file that is not JSON allows only Ask first", async () => {

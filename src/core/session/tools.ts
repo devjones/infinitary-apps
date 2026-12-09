@@ -354,6 +354,11 @@ export type KnowledgeBinding = {
  * one; a refusal record is not that request.
  */
 export type CrewmateToolDelegate = {
+  /**
+   * The home's action gate for this crewmate's calls (docs/action-gate.md):
+   * a computer that runs work asks it over `inf:work:action-gate`.
+   */
+  actionGate?: import("../policy/gateCall").ActionGateAsk;
   /** A request policy read from the home, not an agent tool or transported credential. */
   onSpeed?: (
     model: { provider: string; id: string; name?: string },

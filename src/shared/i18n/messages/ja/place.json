@@ -1,6 +1,5 @@
 {
   "placeAs": " {user} として",
-  "placeCrewActionsWait": "待機中: 「乗組員の操作」が「フルアクセス」でない間は Claude しか乗組員を動かせず、このタスクを引き受けられる Claude のモデルがありません。設定 → インテリジェンス で Claude にサインインするか、組織が許可していれば 設定 → 一般 で「乗組員の操作」を「フルアクセス」にしてください。",
   "placeHere": "ここで",
   "placeOn": " {computer} で",
   "placeOnOther": "別のコンピューターで",

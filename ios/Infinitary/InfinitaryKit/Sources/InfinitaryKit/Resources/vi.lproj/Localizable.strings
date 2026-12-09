@@ -1714,7 +1714,6 @@
 "feedComputerWorkOn" = "%1$@ có thể nhận công việc trở lại.%2$@";
 "feedContainerFinished" = "Xong: mọi mục bên dưới đã hoàn tất";
 "feedContainerStopped" = "Đã dừng: không có mục nào bên dưới tiếp tục";
-"feedCrewActionsAskFirst" = "“Thao tác của thủy thủ đoàn” đang là “Hỏi trước”, nên thủy thủ này không thể chạy lệnh hay sửa tệp cho đến khi “Thao tác của thủy thủ đoàn” là “Toàn quyền” hoặc “Rà soát tự động”";
 "feedDeliveryBatched" = "pull request theo lô";
 "feedDeliveryInPlace" = "xây dựng tại chỗ";
 "feedDeliveryLocal" = "gộp cục bộ";
@@ -3397,7 +3396,6 @@
 "phoneWorkspaceShow" = "Hiển thị";
 "phoneWorkspaceTabs" = "Thẻ mục";
 "placeAs" = "dưới tên người dùng %1$@";
-"placeCrewActionsWait" = "Đang chờ: chỉ Claude mới chạy được thủy thủ khi “Thao tác của thủy thủ đoàn” không phải là “Toàn quyền”, và không mô hình Claude nào nhận được tác vụ này. Hãy đăng nhập Claude trong Cài đặt → Trí tuệ, hoặc chọn “Toàn quyền” cho “Thao tác của thủy thủ đoàn” trong Cài đặt → Chung nếu tổ chức của bạn cho phép.";
 "placeHere" = "tại đây";
 "placeOn" = "trên %1$@";
 "placeOnOther" = "trên máy tính kia";
@@ -4187,10 +4185,11 @@
 "settingsBudgetTitle" = "Ngân sách chi tiêu cho %1$@";
 "settingsBudgetWeek" = "Tuần";
 "settingsBudgetWindow" = "Ngân sách";
+"settingsClaudePolicyAskFirstMode" = "Chế độ hỏi trước";
 "settingsClaudePolicyAutoMode" = "Chế độ tự động";
 "settingsClaudePolicyCrew" = "Thủy thủ Claude";
-"settingsClaudePolicyCrewAuto" = "Họ làm việc ở chế độ tự động của Claude Code, vì chính sách tắt chế độ bỏ qua xác nhận quyền. Trình duyệt xét riêng của Claude Code kiểm tra từng thao tác, và thao tác nào bị giữ lại để chờ đồng ý thì không chạy.";
-"settingsClaudePolicyCrewStopped" = "Họ không thể chạy lệnh hay sửa tệp, vì chính sách tắt cả chế độ bỏ qua xác nhận quyền lẫn chế độ tự động. Hãy nhờ quản trị viên của chính sách cho phép một trong hai, hoặc chọn một mô hình không phải Claude.";
+"settingsClaudePolicyCrewAskFirst" = "Họ làm việc ở chế độ hỏi trước của Claude Code, vì chính sách tắt cả chế độ bỏ qua xác nhận quyền lẫn chế độ tự động. Infinitary trả lời từng thao tác mà Claude Code hỏi theo cài đặt thao tác của thủy thủ đoàn của bạn.";
+"settingsClaudePolicyCrewAuto" = "Họ làm việc ở chế độ tự động của Claude Code, vì chính sách tắt chế độ bỏ qua xác nhận quyền. Trình duyệt xét riêng của Claude Code kiểm tra từng thao tác thay cho trình của Infinitary, và thao tác nào bị giữ lại chỉ chạy sau khi bạn đồng ý trên một thẻ.";
 "settingsClaudePolicyFirstMate" = "Thuyền phó dùng Claude";
 "settingsClaudePolicyFirstMateStopped" = "Các công cụ của thuyền phó bị từ chối, vì chính sách còn chỉ chấp nhận quy tắc quyền của riêng nó. Hãy nhờ quản trị viên của chính sách cho phép chế độ tự động, hoặc chọn một mô hình không phải Claude.";
 "settingsClaudePolicyHeading" = "Chính sách Claude Code";
@@ -4238,9 +4237,11 @@
 "settingsCrewActions" = "Thao tác của thủy thủ đoàn";
 "settingsCrewActionsAsk" = "Hỏi trước";
 "settingsCrewActionsAuto" = "Rà soát tự động";
-"settingsCrewActionsDescription" = "Thủy thủ đoàn của bạn được làm đến đâu khi chưa có sự đồng ý của bạn. “Toàn quyền” chạy mọi lệnh và mọi chỉnh sửa. Với “Rà soát tự động”, trình rà soát của Claude kiểm tra từng lệnh và chỉnh sửa theo quy tắc của tổ chức bạn. “Hỏi trước” dừng lại trước mọi lệnh hay chỉnh sửa. Ngoài “Toàn quyền”, chỉ Claude chạy thủy thủ.";
+"settingsCrewActionsDescription" = "Thủy thủ đoàn của bạn được làm đến đâu khi chưa có sự đồng ý của bạn. “Toàn quyền” chạy mọi lệnh và mọi chỉnh sửa. Với “Rà soát tự động”, một trình rà soát kiểm tra trước từng lệnh và chỉnh sửa theo quy tắc của tổ chức bạn. “Hỏi trước” chỉ chạy một lệnh, hay một chỉnh sửa ngoài bản làm việc, sau khi bạn đồng ý trên một thẻ.";
 "settingsCrewActionsFull" = "Toàn quyền";
 "settingsCrewActionsRunsAs" = "Thủy thủ đoàn của bạn chạy ở chế độ “%1$@”, chế độ gần nhất mà tổ chức của bạn cho phép.";
+"settingsDecisionUseActionReviewName" = "Rà soát thao tác của thủy thủ đoàn";
+"settingsDecisionUseActionReviewReads" = "Khi bật Rà soát tự động, mỗi lệnh, yêu cầu web hay chỉnh sửa ngoài bản làm việc mà một thủy thủ sắp thực hiện đều được kiểm tra trước khi chạy, và thao tác rủi ro sẽ bị chặn. Nó đọc thao tác, mục tiêu của tác vụ, lời của bạn, công việc gần đây của thủy thủ và quy tắc rà soát của tổ chức bạn.";
 "settingsDecisionUseCardReaderChoice" = "Thủy thủ sẽ thấy những mục đọc nào chưa đạt và quyết định có viết lại thẻ hay không; thẻ không bao giờ bị giữ lại. Bạn có thể tắt bất cứ lúc nào.";
 "settingsDecisionUseCardReaderCost" = "Hai câu hỏi ngắn cho mỗi thẻ. Khi dùng chính mô hình của bạn để trả lời, mỗi lần tốn vài giây và một ít hạn mức gói của bạn.";
 "settingsDecisionUseCardReaderName" = "Kiểm tra độ rõ ràng trên thẻ";
@@ -4925,8 +4926,6 @@
 "settingsLevelsAlwaysUseLabel" = "Thử %1$@ trước";
 "settingsLevelsAlwaysUseNote" = "Khi bạn không chỉ định mô hình cho tác vụ, Infinitary sẽ thử các mô hình đã ghim trước khi chọn theo mức.";
 "settingsLevelsBoardHint" = "Kéo một mô hình sang mức khác để di chuyển. Giữ %1$@ khi thả để dùng ở cả hai mức. Hoặc chọn mô hình để chọn các mức của nó.";
-"settingsLevelsCrewActionsHint" = "“Thao tác của thủy thủ đoàn” đang là “%1$@”, nên chỉ mô hình Claude nhận việc của thủy thủ đoàn. Các mô hình viền nét đứt vẫn nằm trong mức nhưng không được dùng.";
-"settingsLevelsCrewActionsLeftOut" = "Không dùng cho việc của thủy thủ đoàn khi “Thao tác của thủy thủ đoàn” là “%1$@”: ngoài “Toàn quyền”, chỉ Claude chạy thủy thủ.";
 "settingsLevelsDefaultReasoning" = "Suy luận mặc định · %1$@";
 "settingsLevelsDropAlready" = "Đã dùng cho mức %1$@";
 "settingsLevelsDropAlso" = "Cũng dùng cho mức %1$@";

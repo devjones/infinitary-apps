@@ -1780,7 +1780,6 @@ feedComputerWorkOff	name,where
 feedComputerWorkOn	name,where	
 feedContainerFinished		
 feedContainerStopped		
-feedCrewActionsAskFirst		
 feedDeliveryBatched		
 feedDeliveryInPlace		
 feedDeliveryLocal		
@@ -3529,7 +3528,6 @@ phoneWorkStateWorking
 phoneWorkspaceShow		
 phoneWorkspaceTabs		
 placeAs	user	
-placeCrewActionsWait		
 placeHere		
 placeOn	computer	
 placeOnOther		
@@ -4366,10 +4364,11 @@ settingsBudgetSpentWeek	amount,spent
 settingsBudgetTitle	account	
 settingsBudgetWeek		
 settingsBudgetWindow		
+settingsClaudePolicyAskFirstMode		
 settingsClaudePolicyAutoMode		
 settingsClaudePolicyCrew		
+settingsClaudePolicyCrewAskFirst		
 settingsClaudePolicyCrewAuto		
-settingsClaudePolicyCrewStopped		
 settingsClaudePolicyFirstMate		
 settingsClaudePolicyFirstMateStopped		
 settingsClaudePolicyHeading		
@@ -4420,6 +4419,8 @@ settingsCrewActionsAuto
 settingsCrewActionsDescription		
 settingsCrewActionsFull		
 settingsCrewActionsRunsAs	mode	
+settingsDecisionUseActionReviewName		
+settingsDecisionUseActionReviewReads		
 settingsDecisionUseCardReaderChoice		
 settingsDecisionUseCardReaderCost		
 settingsDecisionUseCardReaderName		
@@ -5119,8 +5120,6 @@ settingsLevelsAlwaysUseBannerTwo	first,second
 settingsLevelsAlwaysUseLabel	model	
 settingsLevelsAlwaysUseNote		
 settingsLevelsBoardHint	key	
-settingsLevelsCrewActionsHint	mode	
-settingsLevelsCrewActionsLeftOut	mode	
 settingsLevelsDefaultReasoning	reasoning	
 settingsLevelsDropAlready	level	
 settingsLevelsDropAlso	level	

@@ -1714,7 +1714,6 @@
 "feedComputerWorkOn" = "%1$@ pode aceitar trabalho de novo.%2$@";
 "feedContainerFinished" = "Concluída: tudo o que está dentro dela terminou";
 "feedContainerStopped" = "Parada: nada dentro dela foi adiante";
-"feedCrewActionsAskFirst" = "“Ações da tripulação” está em “Perguntar antes”, então este tripulante não pode rodar comandos nem editar arquivos até que “Ações da tripulação” esteja em “Acesso total” ou “Revisão automática”";
 "feedDeliveryBatched" = "solicitação de pull em lote";
 "feedDeliveryInPlace" = "feito no local";
 "feedDeliveryLocal" = "mesclado localmente";
@@ -3397,7 +3396,6 @@
 "phoneWorkspaceShow" = "Mostrar";
 "phoneWorkspaceTabs" = "Abas";
 "placeAs" = "como %1$@";
-"placeCrewActionsWait" = "Aguardando: só o Claude pode rodar um tripulante enquanto “Ações da tripulação” não estiver em “Acesso total”, e nenhum modelo do Claude pode assumir esta tarefa. Faça login no Claude em Ajustes → Inteligência, ou escolha “Acesso total” em “Ações da tripulação” em Ajustes → Geral se a sua organização permitir.";
 "placeHere" = "aqui";
 "placeOn" = "em %1$@";
 "placeOnOther" = "no outro computador";
@@ -4187,10 +4185,11 @@
 "settingsBudgetTitle" = "Orçamento de gastos de %1$@";
 "settingsBudgetWeek" = "Semana";
 "settingsBudgetWindow" = "Orçamento";
+"settingsClaudePolicyAskFirstMode" = "Modo perguntar antes";
 "settingsClaudePolicyAutoMode" = "Modo automático";
 "settingsClaudePolicyCrew" = "Tripulantes no Claude";
-"settingsClaudePolicyCrewAuto" = "Eles trabalham no modo automático do Claude Code, porque a política desativa o bypass de permissões. O próprio revisor do Claude Code verifica cada ação, e uma ação que ele retém à espera de um sim não é executada.";
-"settingsClaudePolicyCrewStopped" = "Eles não conseguem executar comandos nem editar arquivos, porque a política desativa tanto o bypass de permissões quanto o modo automático. Peça ao administrador dela para permitir um dos dois, ou escolha um modelo que não seja o Claude.";
+"settingsClaudePolicyCrewAskFirst" = "Eles trabalham no modo de perguntar antes do Claude Code, porque a política desativa tanto o bypass de permissões quanto o modo automático. O Infinitary responde a cada ação sobre a qual o Claude Code pergunta conforme a sua configuração de Ações da tripulação.";
+"settingsClaudePolicyCrewAuto" = "Eles trabalham no modo automático do Claude Code, porque a política desativa o bypass de permissões. O próprio revisor do Claude Code verifica cada ação no lugar do revisor do Infinitary, e uma ação que ele retém só é executada depois do seu sim em um cartão.";
 "settingsClaudePolicyFirstMate" = "Imediato no Claude";
 "settingsClaudePolicyFirstMateStopped" = "As ferramentas dele são recusadas, porque a política também aceita apenas as próprias regras de permissão. Peça ao administrador dela para permitir o modo automático, ou escolha um modelo que não seja o Claude.";
 "settingsClaudePolicyHeading" = "Política do Claude Code";
@@ -4238,9 +4237,11 @@
 "settingsCrewActions" = "Ações da tripulação";
 "settingsCrewActionsAsk" = "Perguntar antes";
 "settingsCrewActionsAuto" = "Revisão automática";
-"settingsCrewActionsDescription" = "Quanto a sua tripulação faz sem o seu sim. “Acesso total” executa todo comando e toda edição. Em “Revisão automática”, o revisor do Claude confere cada um com as regras da sua organização. “Perguntar antes” para antes de qualquer comando ou edição. Fora de “Acesso total”, só o Claude roda tripulantes.";
+"settingsCrewActionsDescription" = "Quanto a sua tripulação faz sem o seu sim. “Acesso total” executa todo comando e toda edição. Em “Revisão automática”, um revisor confere antes cada um com as regras da sua organização. “Perguntar antes” executa um comando, ou uma edição fora da cópia de trabalho, só depois do seu sim em um cartão.";
 "settingsCrewActionsFull" = "Acesso total";
 "settingsCrewActionsRunsAs" = "Sua tripulação trabalha em “%1$@”, o modo mais próximo que a sua organização permite.";
+"settingsDecisionUseActionReviewName" = "Revisar ações da tripulação";
+"settingsDecisionUseActionReviewReads" = "Na Revisão automática, cada comando, requisição web ou edição fora da cópia de trabalho que um tripulante vai fazer é verificado antes de rodar, e um arriscado é interrompido. Lê a ação, o objetivo da tarefa, suas palavras, o trabalho recente do tripulante e as regras de revisão da sua organização.";
 "settingsDecisionUseCardReaderChoice" = "O tripulante vê quais leituras não passaram e decide se reescreve o cartão; um cartão nunca é retido. Desative quando quiser.";
 "settingsDecisionUseCardReaderCost" = "Duas perguntas curtas por cartão. Com seus próprios modelos respondendo, isso leva alguns segundos e um pouco da franquia do seu plano a cada vez.";
 "settingsDecisionUseCardReaderName" = "Verificação de leitura nos cartões";
@@ -4925,8 +4926,6 @@
 "settingsLevelsAlwaysUseLabel" = "Tentar %1$@ primeiro";
 "settingsLevelsAlwaysUseNote" = "Se você não indicar um modelo para a tarefa, o Infinitary tenta os modelos fixados antes de escolher por nível.";
 "settingsLevelsBoardHint" = "Arraste um modelo para outro nível para movê-lo. Segure %1$@ ao soltar para usá-lo nos dois. Ou escolha o modelo para definir os níveis dele.";
-"settingsLevelsCrewActionsHint" = "“Ações da tripulação” está em “%1$@”, então só modelos do Claude assumem o trabalho da tripulação. Os modelos tracejados continuam posicionados, mas não são usados.";
-"settingsLevelsCrewActionsLeftOut" = "Não usado no trabalho da tripulação enquanto “Ações da tripulação” estiver em “%1$@”: fora de “Acesso total”, só o Claude roda tripulantes.";
 "settingsLevelsDefaultReasoning" = "Raciocínio padrão · %1$@";
 "settingsLevelsDropAlready" = "Já executa %1$@";
 "settingsLevelsDropAlso" = "Usar também para %1$@";

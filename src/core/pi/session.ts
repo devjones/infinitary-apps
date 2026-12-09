@@ -1,5 +1,7 @@
 import { join } from "node:path";
 import type { ShellAuditBody } from "@shared/auditEvents";
+import { gateAction, piPass } from "../policy/actionKinds";
+import { gateCall } from "../policy/gateCall";
 import { stageRunbookSkills } from "../runbooks/runbooks";
 import { ShellCalls } from "../session/shellCalls";
 import { clampThinkingLevel } from "./reasoning";
@@ -546,6 +548,16 @@ class PiRollingSession implements ModelSession {
       reasoning?: Reasoning;
       /** A coding session's shell commands, which its bash runner shares (`openCoding`). */
       shellCalls?: ShellCalls;
+      /**
+       * A crewmate's action gate (docs/action-gate.md): its working copy,
+       * the crew's mode, the home's gate and the app's own tools by name.
+       */
+      gate?: {
+        cwd: string;
+        approval: SessionSpec["approval"];
+        ask: SessionSpec["actionGate"];
+        appTools: ReadonlySet<string>;
+      };
     },
   ) {
     if (options.stripFailed) stripFailedThinking(session.messages);
@@ -577,6 +589,19 @@ class PiRollingSession implements ModelSession {
         const result = await before?.call(agent, context, signal);
         if (result?.block) return result;
         if (this.stop) return { block: true, reason: SAFE_STOP_BLOCKED_TEXT };
+        const gate = options.gate;
+        if (gate) {
+          const { name } = context.toolCall;
+          const input = context.args;
+          const verdict = await gateCall(
+            gate.approval?.(),
+            gate.ask,
+            gateAction("pi", name, input, piPass(gate.cwd, name, input, gate.appTools)),
+            signal,
+          );
+          if (!verdict.run) return { block: true, reason: verdict.text ?? "" };
+          if (this.stop) return { block: true, reason: SAFE_STOP_BLOCKED_TEXT };
+        }
         const { id, name } = context.toolCall;
         this.executing.set(id, { callId: id, toolName: name });
         return result;
@@ -1726,6 +1751,12 @@ async function openCoding(
     instructions: { current: undefined },
     ...(reasoning ? { reasoning } : {}),
     shellCalls,
+    gate: {
+      cwd: spec.cwd,
+      approval: spec.approval,
+      ask: spec.actionGate,
+      appTools: new Set(customTools.map((tool) => tool.name)),
+    },
   });
 }
 

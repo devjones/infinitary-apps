@@ -1714,7 +1714,6 @@
 "feedComputerWorkOn" = "%1$@ kann wieder Arbeit übernehmen.%2$@";
 "feedContainerFinished" = "Erledigt: Alles darunter ist abgeschlossen";
 "feedContainerStopped" = "Gestoppt: Nichts darunter wurde weitergeführt";
-"feedCrewActionsAskFirst" = "„Crew-Aktionen“ steht auf „Vorher fragen“, daher kann dieses Crewmitglied keine Befehle ausführen und keine Dateien bearbeiten, bis „Crew-Aktionen“ auf „Voller Zugriff“ oder „Automatisches Review“ steht";
 "feedDeliveryBatched" = "gebündelter Pull Request";
 "feedDeliveryInPlace" = "direkt im Ordner gebaut";
 "feedDeliveryLocal" = "lokal zusammengeführt";
@@ -3397,7 +3396,6 @@
 "phoneWorkspaceShow" = "Anzeigen";
 "phoneWorkspaceTabs" = "Tabs";
 "placeAs" = "als %1$@";
-"placeCrewActionsWait" = "Wartet: Solange „Crew-Aktionen“ nicht auf „Voller Zugriff“ steht, kann nur Claude ein Crewmitglied ausführen, und kein Claude-Modell kann diese Aufgabe übernehmen. Melde dich unter Einstellungen → Intelligenz bei Claude an oder wähl unter Einstellungen → Allgemein „Voller Zugriff“ für „Crew-Aktionen“, wenn deine Organisation es erlaubt.";
 "placeHere" = "hier";
 "placeOn" = "auf %1$@";
 "placeOnOther" = "auf dem anderen Computer";
@@ -4187,10 +4185,11 @@
 "settingsBudgetTitle" = "Ausgabenbudget für %1$@";
 "settingsBudgetWeek" = "Woche";
 "settingsBudgetWindow" = "Budget";
+"settingsClaudePolicyAskFirstMode" = "Vorher-fragen-Modus";
 "settingsClaudePolicyAutoMode" = "Automatischer Modus";
 "settingsClaudePolicyCrew" = "Claude-Crewmitglieder";
-"settingsClaudePolicyCrewAuto" = "Sie arbeiten im automatischen Modus von Claude Code, weil die Richtlinie das Umgehen von Berechtigungen ausschaltet. Der eigene Prüfer von Claude Code prüft jede Aktion, und eine Aktion, die er für ein Ja zurückhält, wird nicht ausgeführt.";
-"settingsClaudePolicyCrewStopped" = "Sie können keine Befehle ausführen und keine Dateien bearbeiten, weil die Richtlinie sowohl das Umgehen von Berechtigungen als auch den automatischen Modus ausschaltet. Bitte ihren Administrator, eines davon zu erlauben, oder wähle ein Modell, das nicht Claude ist.";
+"settingsClaudePolicyCrewAskFirst" = "Sie arbeiten im Vorher-fragen-Modus von Claude Code, weil die Richtlinie sowohl das Umgehen von Berechtigungen als auch den automatischen Modus ausschaltet. Infinitary beantwortet jede Aktion, nach der Claude Code fragt, gemäß deiner Einstellung für Crew-Aktionen.";
+"settingsClaudePolicyCrewAuto" = "Sie arbeiten im automatischen Modus von Claude Code, weil die Richtlinie das Umgehen von Berechtigungen ausschaltet. Der eigene Prüfer von Claude Code prüft jede Aktion anstelle des Prüfers von Infinitary, und eine Aktion, die er zurückhält, läuft erst nach deinem Ja auf einer Karte.";
 "settingsClaudePolicyFirstMate" = "Erster Offizier auf Claude";
 "settingsClaudePolicyFirstMateStopped" = "Seine Werkzeuge werden abgelehnt, weil die Richtlinie außerdem nur ihre eigenen Berechtigungsregeln akzeptiert. Bitte ihren Administrator, den automatischen Modus zu erlauben, oder wähle ein Modell, das nicht Claude ist.";
 "settingsClaudePolicyHeading" = "Claude-Code-Richtlinie";
@@ -4238,9 +4237,11 @@
 "settingsCrewActions" = "Crew-Aktionen";
 "settingsCrewActionsAsk" = "Vorher fragen";
 "settingsCrewActionsAuto" = "Automatisches Review";
-"settingsCrewActionsDescription" = "Wie viel deine Crew ohne dein Ja tut. „Voller Zugriff“ führt jeden Befehl und jede Bearbeitung aus. Bei „Automatisches Review“ prüft Claudes Reviewer jeden Schritt anhand der Regeln deiner Organisation. „Vorher fragen“ hält vor jedem Befehl und jeder Bearbeitung an. Außerhalb von „Voller Zugriff“ führt nur Claude Crewmitglieder aus.";
+"settingsCrewActionsDescription" = "Wie viel deine Crew ohne dein Ja tut. „Voller Zugriff“ führt jeden Befehl und jede Bearbeitung aus. Bei „Automatisches Review“ prüft vorher ein Reviewer jeden Schritt anhand der Regeln deiner Organisation. „Vorher fragen“ führt einen Befehl oder eine Bearbeitung außerhalb der Arbeitskopie erst nach deinem Ja auf einer Karte aus.";
 "settingsCrewActionsFull" = "Voller Zugriff";
 "settingsCrewActionsRunsAs" = "Deine Crew arbeitet unter „%1$@“, dem nächstgelegenen Modus, den deine Organisation erlaubt.";
+"settingsDecisionUseActionReviewName" = "Crew-Aktionen prüfen";
+"settingsDecisionUseActionReviewReads" = "Beim Automatischen Review wird jeder Befehl, jede Webanfrage und jede Änderung außerhalb der Arbeitskopie eines Crewmitglieds geprüft, bevor sie läuft, und eine riskante wird gestoppt. Gelesen werden die Aktion, das Ziel der Aufgabe, deine Worte, die letzte Arbeit des Crewmitglieds und die Review-Regeln deiner Organisation.";
 "settingsDecisionUseCardReaderChoice" = "Das Crewmitglied sieht, welche Prüfungen nicht bestanden haben, und entscheidet, ob es die Karte umschreibt; eine Karte wird nie zurückgehalten. Schalte das jederzeit aus.";
 "settingsDecisionUseCardReaderCost" = "Zwei kurze Fragen pro Karte. Wenn deine eigenen Modelle antworten, dauert das jedes Mal ein paar Sekunden und kostet etwas vom Kontingent deines Tarifs.";
 "settingsDecisionUseCardReaderName" = "Leseprüfung für Karten";
@@ -4925,8 +4926,6 @@
 "settingsLevelsAlwaysUseLabel" = "%1$@ zuerst versuchen";
 "settingsLevelsAlwaysUseNote" = "Ohne Modellvorgabe versucht Infinitary zuerst angeheftete Modelle, dann Modelle nach Stufe.";
 "settingsLevelsBoardHint" = "Zieh ein Modell in eine andere Stufe, um es zu verschieben. Halte beim Loslassen %1$@ gedrückt, um es in beiden zu verwenden. Oder wähl es aus, um seine Stufen festzulegen.";
-"settingsLevelsCrewActionsHint" = "„Crew-Aktionen“ steht auf „%1$@“, daher übernehmen nur Claude-Modelle Crew-Arbeit. Die gestrichelten Modelle bleiben eingeordnet, werden aber nicht genutzt.";
-"settingsLevelsCrewActionsLeftOut" = "Nicht für Crew-Arbeit genutzt, solange „Crew-Aktionen“ auf „%1$@“ steht: Außerhalb von „Voller Zugriff“ führt nur Claude Crewmitglieder aus.";
 "settingsLevelsDefaultReasoning" = "Standard-Denkaufwand · %1$@";
 "settingsLevelsDropAlready" = "Übernimmt bereits %1$@";
 "settingsLevelsDropAlso" = "Auch für %1$@ verwenden";

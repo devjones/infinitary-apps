@@ -145,11 +145,6 @@
   opacity: 0.35;
 }
 
-/* A model the crew leaves out under Crew actions: still placed, never routed. */
-.fm-models-chip[data-crew-actions] {
-  border-style: dashed;
-}
-
 .fm-models-chip-name,
 .fm-models-chip-x {
   background: transparent;
@@ -185,10 +180,6 @@
 
 .fm-models-chip[data-pinned] .fm-models-chip-label {
   color: var(--accent);
-}
-
-.fm-models-chip[data-crew-actions] .fm-models-chip-label {
-  color: var(--fg-3);
 }
 
 .fm-models-place {

@@ -10,7 +10,6 @@ import { createPortal } from "react-dom";
 import { Button, IconButton, Input, SlotBadge, Switch, useRestLabel } from "../design";
 import { thisDesktop } from "../design/core/desktop";
 import { fixedKeys } from "../design/core/fixedKeys";
-import { approvalModeWords } from "./crewActionsWords";
 import {
   alwaysUseBanner,
   chipDisplayParts,
@@ -157,13 +156,8 @@ function PillRemove({
   return <button type="button" {...props} aria-description={words} {...rest} />;
 }
 
-/**
- * What a pill says on rest: why the crew leaves its model out under Crew
- * actions (docs/managed-policy.md, "Approval modes"), else a new model's note.
- */
+/** What a pill says on rest: a new model's note. */
 function pillNote(model: SlotModelView): string | undefined {
-  if (model.crewActions)
-    return m.settingsLevelsCrewActionsLeftOut({ mode: approvalModeWords(model.crewActions) });
   return model.isNew ? newModelNote(model) : undefined;
 }
 
@@ -229,8 +223,6 @@ export function ModelLevels({
   const dragged = drag ? models.find((model) => offeringKey(model) === drag.key) : undefined;
   const inLevel = (slot: Slot) => models.filter((model) => model.slots.includes(slot));
   const notInUse = models.filter((model) => model.slots.length === 0);
-  // The mode the board marks its left-out models under, the same on every row it marks.
-  const crewMode = models.find((model) => model.crewActions)?.crewActions;
 
   const apply = (model: SlotModelView, plan: DropPlan) => {
     const key = offeringKey(model);
@@ -367,7 +359,6 @@ export function ModelLevels({
         data-selected={selectedKey === key ? "" : undefined}
         data-pinned={pinned ? "" : undefined}
         data-picked={drag?.key === key && drag.from === level ? "" : undefined}
-        data-crew-actions={model.crewActions}
       >
         <PillName
           className="fm-models-chip-name"
@@ -701,11 +692,6 @@ export function ModelLevels({
           <span className="fm-models-hint" id={BOARD_HINT_ID}>
             {m.settingsLevelsBoardHint({ key: thisDesktop().mac ? "⌥" : "Alt" })}
           </span>
-          {crewMode ? (
-            <span className="fm-models-hint" data-crew-actions-hint={crewMode}>
-              {m.settingsLevelsCrewActionsHint({ mode: approvalModeWords(crewMode) })}
-            </span>
-          ) : null}
           {SLOTS.map(lane)}
           <div
             className="fm-models-lane"

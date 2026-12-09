@@ -60,9 +60,11 @@ it("never asks the client for a mode its policy forbids, and asks for the one th
                   ? "auto"
                   : "default";
             expect(requested, where).toBe(expected);
-            // A crewmate whose client confirms the mode asked for works unless that is ask-first.
+            // A session whose client confirms the mode asked for works; in ask-first mode a
+            // crewmate's prompts go to the action gate (INF-10838), and the app's tools run
+            // only while their allow rule counts.
             expect(claudeModeWorks(requested, requested, role, policy), where).toBe(
-              requested !== "default" || (role === "app-tools" && !ownRuleIgnored),
+              requested !== "default" || role === "crew" || !ownRuleIgnored,
             );
             cases += 1;
           }
@@ -71,8 +73,11 @@ it("never asks the client for a mode its policy forbids, and asks for the one th
 
 it("counts a client that reports a mode other than the one asked for as not working", () => {
   const open = claudeModePolicy(undefined);
+  // A crewmate a policy left in ask-first mode works: the action gate answers its prompts.
   for (const reported of ["default", "acceptEdits", "plan", "dontAsk"])
     for (const requested of ["bypassPermissions", "auto"] as const)
       for (const role of ["crew", "app-tools"] as ClaudeModeRole[])
-        expect(claudeModeWorks(reported, requested, role, open), reported).toBe(false);
+        expect(claudeModeWorks(reported, requested, role, open), reported).toBe(
+          role === "crew" && reported === "default",
+        );
 });

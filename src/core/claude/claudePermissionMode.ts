@@ -1,5 +1,4 @@
 import type { CanUseTool, Settings } from "@anthropic-ai/claude-agent-sdk";
-import type { ApprovalMode } from "@shared/approvalMode";
 import type { ClaudeCrewMode } from "@shared/claudeCrewMode";
 
 /**
@@ -56,26 +55,22 @@ export function claudeModePolicy(effective: Settings | undefined): ClaudeModePol
 }
 
 /**
- * Bypass when the policy allows it. Otherwise a crewmate asks for the
+ * Bypass when the policy allows it, whatever the crew's approval mode:
+ * Infinitary's own action gate decides each crewmate call in every client
+ * mode (docs/action-gate.md, "Claude"). Otherwise a crewmate asks for the
  * client's auto mode, where the client's own reviewer decides each action
- * under the company's rules, and falls back to ask-first mode, where its
- * turn stops (`notePermissionMode`), only when auto mode is off too. A
- * session that calls only the app's tools stays in ask-first mode with the
- * app's allow rule, unless the policy ignores that rule: then auto mode, so
- * the client's reviewer can let the app's tools run.
- *
- * A crewmate also stays within the crew's approval mode (`crew`,
- * docs/managed-policy.md, "Approval modes"): Full access takes the above,
- * Automatic review never asks for bypass, and Ask first asks for ask-first
- * mode, where its turn stops until a later version asks the captain itself.
+ * under the company's rules and Infinitary's reviewer stands aside, and
+ * ask-first mode only when auto mode is off too; there the gate answers
+ * each of the client's prompts. A session that calls only the app's tools
+ * stays in ask-first mode with the app's allow rule, unless the policy
+ * ignores that rule: then auto mode, so the client's reviewer can let the
+ * app's tools run.
  */
 export function claudeRequestedMode(
   policy: ClaudeModePolicy,
   role: ClaudeModeRole,
-  crew: ApprovalMode = "full",
 ): ClaudeRequestedMode {
-  if (role === "crew" && crew === "ask") return "default";
-  if (!policy.bypassOff && !(role === "crew" && crew === "auto")) return "bypassPermissions";
+  if (!policy.bypassOff) return "bypassPermissions";
   if (policy.autoOff) return "default";
   if (role === "crew") return "auto";
   return policy.managedRulesOnly ? "auto" : "default";
@@ -83,10 +78,10 @@ export function claudeRequestedMode(
 
 /**
  * Whether a session whose client reports `reported` at start still works:
- * the mode it asked for, and one in which its tools run without a yes nobody
- * can give. A crewmate in ask-first mode does not, since every command and
- * edit would wait; a session of the app's own tools does there only while
- * the app's allow rule counts.
+ * one in which its tools run without a yes nobody can give. A crewmate's
+ * ask-first prompts are answered by the action gate, so it works there too;
+ * a session of the app's own tools works there only when it asked for that
+ * mode and the app's allow rule counts.
  */
 export function claudeModeWorks(
   reported: string,
@@ -95,46 +90,28 @@ export function claudeModeWorks(
   policy: ClaudeModePolicy,
 ): boolean {
   if (reported === "bypassPermissions" || reported === "auto") return true;
-  if (reported !== "default" || requested !== "default") return false;
-  return role === "app-tools" && !policy.managedRulesOnly;
+  if (reported !== "default") return false;
+  if (role === "crew") return true;
+  return requested === "default" && !policy.managedRulesOnly;
 }
 
 /**
- * What an action the client's auto mode holds for a person's yes is
- * answered with: no person answers the client's own prompt, so the action is
- * refused and the crewmate is told how to ask. Served to the model.
- */
-export const CLAUDE_AUTO_ASK_REFUSED_TEXT =
-  // i18n-exempt: served to the crewmate, never shown.
-  "A Claude Code policy on this computer runs this session in Claude Code's auto mode, and the client held this action for a person's yes, which no one can give here. It did not run. If the task needs it, ask the captain on a consent card, naming the exact action and why. This session's client holds the same action again even after their yes, so never work around the policy: do what their answer allows without that action, or report that it is blocked";
-
-/**
- * Why a crewmate's turn stops while Crew actions is Ask first
- * (docs/managed-policy.md, "Approval modes"): its client runs in ask-first
- * mode, where each command and edit waits for a yes this version does not
- * ask the captain for yet. Served to the first mate, which words it for the
- * captain.
- */
-export const CREW_ACTIONS_ASK_FIRST_TEXT =
-  // i18n-exempt: served to the first mate, which words it for the captain.
-  "Crew actions is Ask first for this crewmate, set by the captain in Settings or limited to it by the organization's policy, so each of its commands and edits would wait for a yes this version of Infinitary does not ask for yet. Its turn stopped. It can go on once Crew actions is Full access or Automatic review, where the organization's policy allows either";
-
-/**
- * The same refusal for a session of the app's own tools, which has no card
- * of its own to ask on.
+ * What a tool call of a session of the app's own tools is answered with
+ * when the client's auto mode holds it for a person's yes: such a session
+ * has no card of its own to ask on. A crewmate's held calls go to the
+ * action gate instead (`claudeActionGate`).
  */
 export const CLAUDE_AUTO_ASK_REFUSED_APP_TEXT =
   // i18n-exempt: served to the model, never shown.
   "A Claude Code policy on this computer runs this session in Claude Code's auto mode, and the client held this tool call for a person's yes, which no one can give here. It did not run. Say what you were trying to do in your answer instead";
 
 /**
- * The answer to every permission prompt of a session in auto mode
- * (`canUseTool`): a refusal that never interrupts the turn, so the model
- * reads why and goes on.
+ * The answer to every permission prompt of an app-tools session in auto
+ * mode (`canUseTool`): a refusal that never interrupts the turn, so the
+ * model reads why and goes on.
  */
-export function claudeAutoAskRefusal(role: ClaudeModeRole): CanUseTool {
-  const message = role === "crew" ? CLAUDE_AUTO_ASK_REFUSED_TEXT : CLAUDE_AUTO_ASK_REFUSED_APP_TEXT;
-  return async () => ({ behavior: "deny", message });
+export function claudeAutoAskRefusal(): CanUseTool {
+  return async () => ({ behavior: "deny", message: CLAUDE_AUTO_ASK_REFUSED_APP_TEXT });
 }
 
 /**

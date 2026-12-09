@@ -1917,7 +1917,6 @@
     <string name="feedComputerWorkOn">%1$s が再び作業を引き受けられるようになりました。%2$s</string>
     <string name="feedContainerFinished">完了：配下の作業はすべて終わりました</string>
     <string name="feedContainerStopped">停止：配下の作業はどれも進みませんでした</string>
-    <string name="feedCrewActionsAskFirst">「乗組員の操作」が「先に確認」のため、「乗組員の操作」を「フルアクセス」か「自動レビュー」にするまで、この乗組員はコマンドの実行もファイルの編集もできません</string>
     <string name="feedDeliveryBatched">一括プルリクエスト</string>
     <string name="feedDeliveryInPlace">その場で作成</string>
     <string name="feedDeliveryLocal">ローカルでマージ</string>
@@ -3798,7 +3797,6 @@
     <string name="phoneWorkspaceShow">表示</string>
     <string name="phoneWorkspaceTabs">タブ</string>
     <string name="placeAs">\u0020%1$s として</string>
-    <string name="placeCrewActionsWait">待機中: 「乗組員の操作」が「フルアクセス」でない間は Claude しか乗組員を動かせず、このタスクを引き受けられる Claude のモデルがありません。設定 → インテリジェンス で Claude にサインインするか、組織が許可していれば 設定 → 一般 で「乗組員の操作」を「フルアクセス」にしてください。</string>
     <string name="placeHere">ここで</string>
     <string name="placeOn">\u0020%1$s で</string>
     <string name="placeOnOther">別のコンピューターで</string>
@@ -4729,10 +4727,11 @@
     <string name="settingsBudgetTitle">%1$s の支出予算</string>
     <string name="settingsBudgetWeek">週</string>
     <string name="settingsBudgetWindow">予算</string>
+    <string name="settingsClaudePolicyAskFirstMode">先に確認モード</string>
     <string name="settingsClaudePolicyAutoMode">自動モード</string>
     <string name="settingsClaudePolicyCrew">Claude の乗組員</string>
-    <string name="settingsClaudePolicyCrewAuto">ポリシーが権限のバイパスをオフにしているため、Claude Code の自動モードで作業します。Claude Code 自身のレビュアーが各操作を確認し、承認待ちで保留された操作は実行されません。</string>
-    <string name="settingsClaudePolicyCrewStopped">ポリシーが権限のバイパスと自動モードの両方をオフにしているため、コマンドの実行もファイルの編集もできません。管理者にどちらかを許可してもらうか、Claude 以外のモデルを選んでください。</string>
+    <string name="settingsClaudePolicyCrewAskFirst">ポリシーが権限のバイパスと自動モードの両方をオフにしているため、Claude Code の先に確認モードで作業します。Claude Code が確認を求める各操作には、「乗組員の操作」の設定に従って Infinitary が答えます。</string>
+    <string name="settingsClaudePolicyCrewAuto">ポリシーが権限のバイパスをオフにしているため、Claude Code の自動モードで作業します。Infinitary のレビュアーに代わって Claude Code 自身のレビュアーが各操作を確認し、保留された操作はカードであなたが承認してから実行されます。</string>
     <string name="settingsClaudePolicyFirstMate">Claude の一等航海士</string>
     <string name="settingsClaudePolicyFirstMateStopped">ポリシーが独自の権限ルールしか受け付けないため、ツールが拒否されます。管理者に自動モードを許可してもらうか、Claude 以外のモデルを選んでください。</string>
     <string name="settingsClaudePolicyHeading">Claude Code のポリシー</string>
@@ -4780,9 +4779,11 @@
     <string name="settingsCrewActions">乗組員の操作</string>
     <string name="settingsCrewActionsAsk">先に確認</string>
     <string name="settingsCrewActionsAuto">自動レビュー</string>
-    <string name="settingsCrewActionsDescription">あなたの承認なしに乗組員がどこまで行うかを決めます。「フルアクセス」はすべてのコマンドと編集を実行します。「自動レビュー」では、Claude のレビュー担当が組織のルールに照らして一つずつ確認します。「先に確認」はコマンドや編集の前に必ず止まります。「フルアクセス」以外では、乗組員を動かすのは Claude だけです。</string>
+    <string name="settingsCrewActionsDescription">あなたの承認なしに乗組員がどこまで行うかを決めます。「フルアクセス」はすべてのコマンドと編集を実行します。「自動レビュー」では、レビュー担当が組織のルールに照らして一つずつ先に確認します。「先に確認」は、コマンドや作業コピー外の編集を、カードであなたが承認してから実行します。</string>
     <string name="settingsCrewActionsFull">フルアクセス</string>
     <string name="settingsCrewActionsRunsAs">乗組員は、組織が許可するモードのうち最も近い「%1$s」で動きます。</string>
+    <string name="settingsDecisionUseActionReviewName">乗組員の操作をレビュー</string>
+    <string name="settingsDecisionUseActionReviewReads">自動レビューでは、乗組員が実行しようとするコマンド、ウェブリクエスト、作業コピー外の編集を実行前に一つずつ確かめ、危険なものを止めます。その操作、タスクの目標、あなたの言葉、乗組員の最近の作業、組織のレビュールールを読み取ります。</string>
     <string name="settingsDecisionUseCardReaderChoice">乗組員はどの確認が通らなかったかを見て、カードを書き直すかどうかを決めます。カードが止められることはありません。いつでもオフにできます。</string>
     <string name="settingsDecisionUseCardReaderCost">カードごとに短い質問を2つ行います。あなた自身のモデルが答える場合、毎回数秒とプランの利用枠を少し使います。</string>
     <string name="settingsDecisionUseCardReaderName">カードの読みやすさの確認</string>
@@ -5512,8 +5513,6 @@
     <string name="settingsLevelsAlwaysUseLabel">%1$s を優先して試す</string>
     <string name="settingsLevelsAlwaysUseNote">タスクにモデルを指定しない場合、Infinitary はレベルで選ぶ前に固定したモデルを試します。</string>
     <string name="settingsLevelsBoardHint">モデルを別のレベルへドラッグすると移動します。%1$s を押しながらドロップすると両方で使えます。モデルを選んでレベルを選ぶこともできます。</string>
-    <string name="settingsLevelsCrewActionsHint">「乗組員の操作」が「%1$s」のため、乗組員の作業は Claude のモデルだけが引き受けます。破線のモデルは配置されたままですが、使われません。</string>
-    <string name="settingsLevelsCrewActionsLeftOut">「乗組員の操作」が「%1$s」の間は乗組員の作業に使われません。「フルアクセス」以外では Claude だけが乗組員を動かします。</string>
     <string name="settingsLevelsDefaultReasoning">標準の推論 · %1$s</string>
     <string name="settingsLevelsDropAlready">すでに%1$sを担当</string>
     <string name="settingsLevelsDropAlso">%1$sにも使う</string>

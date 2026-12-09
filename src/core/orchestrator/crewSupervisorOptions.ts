@@ -385,6 +385,13 @@ export type CrewSupervisorOptions = {
    * and that computer's policy (docs/managed-policy.md, "Approval modes").
    */
   crewApproval?: (machineId: string) => import("@shared/approvalMode").CrewApproval;
+  /** The home's action gate, deciding one crewmate call on a computer (docs/action-gate.md). */
+  actionGate?: (
+    taskId: string,
+    machineId: string,
+    action: import("@shared/actionGate").GateAction,
+    signal?: AbortSignal,
+  ) => Promise<import("@shared/actionGate").GateVerdict>;
   /** The app's routed web search, from the Web search list (docs/web-search.md). */
   webSearch?: import("../search/webSearchService").HomeWebSearch;
   /**

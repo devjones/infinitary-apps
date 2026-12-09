@@ -729,6 +729,41 @@ export class TaskDeliveries {
     })();
   }
 
+  /**
+   * The captain's unused yes naming this stopped call's action key
+   * (docs/action-gate.md, "The captain's yes"), on the task while it is
+   * open: its card, or undefined.
+   */
+  gateAllowance(id: string, key: string): string | undefined {
+    const record = this.writer.store.get(id);
+    if (!record || TaskService.isClosed(record)) return undefined;
+    return record.delivery?.captainAllowances?.find(
+      (entry) => entry.gate === key && entry.gateUsed === undefined,
+    )?.card;
+  }
+
+  /**
+   * Use up the yes on `card` for its stopped call, once: false when it is
+   * gone, taken back or already used, so two calls never run on one yes.
+   */
+  spendGateAllowance(id: string, card: string, key: string): boolean {
+    let used = false;
+    this.writer.write(() => {
+      const record = this.writer.store.get(id);
+      if (!record || TaskService.isClosed(record)) return;
+      const kept = record.delivery?.captainAllowances ?? [];
+      const entry = kept.find((each) => each.card === card);
+      if (!entry || entry.gate !== key || entry.gateUsed !== undefined) return;
+      used = true;
+      this.writer.writeDeliveryRecords(id, {
+        captainAllowances: kept.map((each) =>
+          each === entry ? { ...each, gateUsed: this.writer.now() } : each,
+        ),
+      });
+    })();
+    return used;
+  }
+
   /** Take back the yes given on this card, on the captain's words through the first mate; a row says so. */
   withdrawAllowance(id: string, card: string): CaptainAllowance | undefined {
     let taken: CaptainAllowance | undefined;

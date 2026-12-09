@@ -301,6 +301,19 @@ export type NoticeFacts =
       here: boolean;
     }
   | {
+      /**
+       * The action gate stopped a crewmate's calls several times in a row
+       * (docs/action-gate.md, "Repeated stops"): told once per run of stops,
+       * again only after one of its calls runs.
+       */
+      kind: "actions-stopped";
+      task: { id: string; key: string; title: string };
+      count: number;
+      mode: "full" | "auto" | "ask";
+      /** The newest stopped call: its tool, action key and the step that stopped it. */
+      last: { tool: string; key: string; step: string; review?: string };
+    }
+  | {
       kind: "task-policies-changed";
       task: { id: string; key: string; title: string };
       policies: EffectiveTaskPolicies;
@@ -873,6 +886,9 @@ export const NOTICE_WORDS: KindWords<NoticeFacts> = {
   "batch-stalled": (facts) => renderBatchStalled(facts),
   "batch-no-checks": (facts) => renderBatchNoChecks(facts),
   "away-copy-kept": (facts) => awayCopyKeptWords(facts),
+  "actions-stopped": (facts) =>
+    // i18n-exempt: a wake served to the first mate, never shown to a person
+    `[fm-op] The action gate stopped ${facts.count} calls in a row by the crewmate of ${facts.task.key || facts.task.id} (${JSON.stringify(facts.task.title)}), under Crew actions ${{ full: "Full access", auto: "Automatic review", ask: "Ask first" }[facts.mode]}. The newest: ${facts.last.tool} (${facts.last.key}), stopped at ${facts.last.step}${facts.last.review ? ` with the reviewer's ${facts.last.review}` : ""}. The crewmate was told never to work around a stop. Read the task's Action gate timeline lines: steer the crewmate when it keeps trying the same thing another way, and when the work needs a call only the captain can allow, see that one consent card asks for it with its key in allows.gate. Tell the captain nothing unless the task cannot go on without them.`,
   "task-policies-changed": (facts) =>
     `Current policies for ${facts.task.key || facts.task.id}: ${JSON.stringify(facts.policies)}. These replace earlier delivery/care/merging instructions, not scope. Keep working without restarting; never start queued work from this notice. Before the next push or merge, perform any validation/review the new care requires. Retain published work, the existing pull request, evidence, repair counts and all unrelated holds. A lower care removes only policy-owned requirements. Explicit self-merging permission can release an already-ready result: the first mate rechecks every requirement and uses the existing settle path, without another approval click. It grants no permission past other decisions, explicit withdrawal holds, dependencies, caps or failed checks. Ask-first cancels unsent merges; a merge already sent cannot be stopped. Read the current record before acting.${facts.guidance?.length ? `\n\n${POLICY_GUIDANCE_HEADING}\n\n${facts.guidance.join("\n\n")}` : ""}`,
   "review-from-card": ({ review, undone }) =>

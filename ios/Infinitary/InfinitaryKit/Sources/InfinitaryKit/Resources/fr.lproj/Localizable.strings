@@ -1714,7 +1714,6 @@
 "feedComputerWorkOn" = "%1$@ peut de nouveau prendre du travail.%2$@";
 "feedContainerFinished" = "Terminée : tout ce qu’elle contient est fini";
 "feedContainerStopped" = "Arrêtée : rien de ce qu’elle contient n’a abouti";
-"feedCrewActionsAskFirst" = "« Actions de l’équipage » est réglé sur « Demander d’abord » : cet équipier ne peut ni exécuter de commandes ni modifier de fichiers tant que « Actions de l’équipage » n’est pas réglé sur « Accès complet » ou « Revue automatique »";
 "feedDeliveryBatched" = "demande de tirage groupée";
 "feedDeliveryInPlace" = "construit sur place";
 "feedDeliveryLocal" = "fusion locale";
@@ -3397,7 +3396,6 @@
 "phoneWorkspaceShow" = "Afficher";
 "phoneWorkspaceTabs" = "Onglets";
 "placeAs" = "sous l’utilisateur %1$@";
-"placeCrewActionsWait" = "En attente : seul Claude peut faire tourner un équipier tant que « Actions de l’équipage » n’est pas réglé sur « Accès complet », et aucun modèle Claude ne peut prendre cette tâche. Connectez-vous à Claude dans Réglages → Intelligence, ou choisissez « Accès complet » pour « Actions de l’équipage » dans Réglages → Général si votre organisation le permet.";
 "placeHere" = "ici";
 "placeOn" = "sur %1$@";
 "placeOnOther" = "sur l’autre ordinateur";
@@ -4187,10 +4185,11 @@
 "settingsBudgetTitle" = "Budget de dépenses pour %1$@";
 "settingsBudgetWeek" = "Semaine";
 "settingsBudgetWindow" = "Budget";
+"settingsClaudePolicyAskFirstMode" = "Mode demander d’abord";
 "settingsClaudePolicyAutoMode" = "Mode automatique";
 "settingsClaudePolicyCrew" = "Équipiers Claude";
-"settingsClaudePolicyCrewAuto" = "Ils travaillent dans le mode automatique de Claude Code, car la politique désactive le contournement des autorisations. Le propre vérificateur de Claude Code contrôle chaque action, et une action qu’il retient en attente d’un oui ne s’exécute pas.";
-"settingsClaudePolicyCrewStopped" = "Ils ne peuvent ni exécuter de commandes ni modifier de fichiers, car la politique désactive à la fois le contournement des autorisations et le mode automatique. Demandez à son administrateur d’autoriser l’un des deux, ou choisissez un modèle qui n’est pas Claude.";
+"settingsClaudePolicyCrewAskFirst" = "Ils travaillent dans le mode « demander d’abord » de Claude Code, car la politique désactive à la fois le contournement des autorisations et le mode automatique. Infinitary répond à chaque action que Claude Code demande selon votre réglage Actions de l’équipage.";
+"settingsClaudePolicyCrewAuto" = "Ils travaillent dans le mode automatique de Claude Code, car la politique désactive le contournement des autorisations. Le propre vérificateur de Claude Code contrôle chaque action à la place de celui d’Infinitary, et une action qu’il retient ne s’exécute qu’après votre oui sur une carte.";
 "settingsClaudePolicyFirstMate" = "Second sur Claude";
 "settingsClaudePolicyFirstMateStopped" = "Ses outils sont refusés, car la politique n’accepte en outre que ses propres règles d’autorisation. Demandez à son administrateur d’autoriser le mode automatique, ou choisissez un modèle qui n’est pas Claude.";
 "settingsClaudePolicyHeading" = "Politique Claude Code";
@@ -4238,9 +4237,11 @@
 "settingsCrewActions" = "Actions de l’équipage";
 "settingsCrewActionsAsk" = "Demander d’abord";
 "settingsCrewActionsAuto" = "Revue automatique";
-"settingsCrewActionsDescription" = "Ce que votre équipage fait sans votre accord. « Accès complet » exécute chaque commande et chaque modification. Avec « Revue automatique », le relecteur de Claude vérifie chacune selon les règles de votre organisation. « Demander d’abord » s’arrête avant toute commande ou modification. Hors « Accès complet », seul Claude fait tourner les équipiers.";
+"settingsCrewActionsDescription" = "Ce que votre équipage fait sans votre accord. « Accès complet » exécute chaque commande et chaque modification. Avec « Revue automatique », un relecteur vérifie d’abord chacune selon les règles de votre organisation. « Demander d’abord » n’exécute une commande, ou une modification hors de la copie de travail, qu’après votre oui sur une carte.";
 "settingsCrewActionsFull" = "Accès complet";
 "settingsCrewActionsRunsAs" = "Votre équipage travaille en « %1$@ », le mode le plus proche que votre organisation autorise.";
+"settingsDecisionUseActionReviewName" = "Vérifier les actions de l’équipage";
+"settingsDecisionUseActionReviewReads" = "En Revue automatique, chaque commande, requête web ou modification hors de la copie de travail qu’un équipier s’apprête à faire est vérifiée avant de s’exécuter, et une action risquée est arrêtée. Elle lit l’action, l’objectif de la tâche, vos mots, le travail récent de l’équipier et les règles de revue de votre organisation.";
 "settingsDecisionUseCardReaderChoice" = "L’équipier voit quelles lectures n’ont pas réussi et décide s’il réécrit la carte ; une carte n’est jamais retenue. Désactivez-le à tout moment.";
 "settingsDecisionUseCardReaderCost" = "Deux courtes questions par carte. Si vos propres modèles répondent, cela prend chaque fois quelques secondes et un peu de l’allocation de votre forfait.";
 "settingsDecisionUseCardReaderName" = "Vérification de lecture des cartes";
@@ -4925,8 +4926,6 @@
 "settingsLevelsAlwaysUseLabel" = "Essayer %1$@ en priorité";
 "settingsLevelsAlwaysUseNote" = "Sans modèle indiqué pour la tâche, Infinitary essaie les modèles épinglés avant de choisir par niveau.";
 "settingsLevelsBoardHint" = "Faites glisser un modèle vers un autre niveau pour le déplacer. Maintenez %1$@ en le déposant pour l’utiliser dans les deux. Ou choisissez-le pour sélectionner ses niveaux.";
-"settingsLevelsCrewActionsHint" = "« Actions de l’équipage » est réglé sur « %1$@ » : seuls les modèles Claude prennent le travail de l’équipage. Les modèles en pointillés restent placés mais ne sont pas utilisés.";
-"settingsLevelsCrewActionsLeftOut" = "Pas utilisé pour le travail de l’équipage tant que « Actions de l’équipage » est réglé sur « %1$@ » : hors « Accès complet », seul Claude fait tourner les équipiers.";
 "settingsLevelsDefaultReasoning" = "Raisonnement par défaut · %1$@";
 "settingsLevelsDropAlready" = "Prend déjà en charge %1$@";
 "settingsLevelsDropAlso" = "Utiliser aussi pour %1$@";

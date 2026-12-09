@@ -57,7 +57,9 @@ describe("a crewmate's conversation after the crew's approval changes", () => {
     ).toBe(false);
   });
 
-  it("lets a Pi conversation go outside Full access, and keeps it at Full access", () => {
+  // INF-10838: every model's crewmate works under every mode, and its
+  // instructions name the mode it opened under, so any backend lets go alike.
+  it("lets a Pi conversation go when its mode changed, and keeps it when unchanged", () => {
     expect(
       approvalLeftOut(
         core(() => AUTO),
@@ -66,8 +68,8 @@ describe("a crewmate's conversation after the crew's approval changes", () => {
     ).toBe(true);
     expect(
       approvalLeftOut(
-        core(() => FULL_ACCESS),
-        opened("pi", FULL_ACCESS),
+        core(() => AUTO),
+        opened("pi", AUTO),
       ),
     ).toBe(false);
   });

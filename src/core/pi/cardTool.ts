@@ -345,7 +345,7 @@ export type EmittedCard = {
   /** Bind the shown ordinary action to a recorded validation request. */
   validationDecision?: { request: string; action: string; gaps?: string[] };
   /** The ordinary action whose click the app keeps as the captain's yes, and what it covers (`allows`). */
-  allows?: { action: string; covers: string };
+  allows?: { action: string; covers: string; gate?: string };
   /** The standing yes a kept write's card offers beside its send, and the direction's words (`standing`). */
   standing?: { covers: string };
   /**
@@ -647,7 +647,7 @@ type EmitCardParams = Omit<Static<typeof crewmateCardParams>, "actions" | "risk"
   related?: string[];
   browser_button?: string;
   validation_request?: { request: string; action: string; gaps?: string[] };
-  allows?: { action: string; covers: string };
+  allows?: { action: string; covers: string; gate?: string };
   standing?: { covers: string };
   browser_handoff?: { site: string; reason: string; after: string; saved_failed?: boolean };
   browser_sign_in?: boolean;
@@ -659,7 +659,7 @@ type EmitCardParams = Omit<Static<typeof crewmateCardParams>, "actions" | "risk"
  * Claude crewmate reads it whole.
  */
 export const ALLOWS_PARAM =
-  "Mark the yes action of a consent ask: action names an ordinary action with no effect, covers says what a yes allows, as the card asks it. The captain's own click on it is recorded and served as already allowed to later turns of this task, its reviewer, a stronger-model retry and a takeover of its work, so none asks again.";
+  "Mark the yes action of a consent ask: action names an ordinary action with no effect, covers says what a yes allows, as the card asks it. The captain's own click on it is recorded and served as already allowed to later turns of this task, its reviewer, a stronger-model retry and a takeover of its work, so none asks again. gate, for a call the action gate stopped, names the action key its refusal gave: the yes lets that exact call run once.";
 
 /**
  * The standing yes beside a kept write's send (docs/forge.md, "A yes that
@@ -819,7 +819,10 @@ function crewmateCardParamsFor(mode?: AppToolWordsMode) {
       ),
     ),
     allows: Type.Optional(
-      Type.Object({ action: Type.String(), covers: Type.String() }, { description: ALLOWS_PARAM }),
+      Type.Object(
+        { action: Type.String(), covers: Type.String(), gate: Type.Optional(Type.String()) },
+        { description: ALLOWS_PARAM },
+      ),
     ),
     standing: Type.Optional(
       Type.Object({ covers: Type.String() }, { description: standingParam(mode) }),

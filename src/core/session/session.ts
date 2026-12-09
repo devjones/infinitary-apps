@@ -310,10 +310,15 @@ export type SessionSpec = {
    * How much a crewmate does without a person's yes, read at each client
    * start (docs/managed-policy.md, "Approval modes"): the person's Crew
    * actions pick within the task's policy, and the administrator's review
-   * rules. Absent, Full access. Only Claude's client carries a mode other
-   * than Full access today; routing leaves every other runtime out of it.
+   * rules. Absent, Full access.
    */
   approval?: () => CrewApproval;
+  /**
+   * The home's action gate (docs/action-gate.md), which every runtime asks
+   * through `gateCall` before a call that is not its first-step pass runs
+   * under a mode other than Full access. Absent, such a call does not run.
+   */
+  actionGate?: import("../policy/gateCall").ActionGateAsk;
   needs?: Partial<Pick<ControlProfile, "steer">>;
   /**
    * What the session's shell carries beyond the host's environment: a

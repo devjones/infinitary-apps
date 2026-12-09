@@ -13,6 +13,8 @@ import { servedTextBlocks } from "@shared/servedFrame";
 import { hostEnv, withTaskShell } from "../hostEnv";
 import type { ServedInstructions, ServedState } from "../orchestrator/seat";
 import { hostPlatform } from "../platform";
+import { acpPass, gateAction } from "../policy/actionKinds";
+import { gateCall } from "../policy/gateCall";
 import { stageRunbookSkills } from "../runbooks/runbooks";
 import { modelTurnsErrorMessage, outputCapErrorMessage } from "../session/bounds";
 import {
@@ -73,9 +75,10 @@ import { agyCut, agyFieldGuide, agyNotEnabled } from "./toolBudget";
  * names itself as itself and offers Gemini models only.
  *
  * The program runs its own coding tools; the app's tools reach it as a
- * loopback MCP server with a key of its own (`AcpToolServer`). Every
- * permission question a crewmate's program asks is answered yes, as a
- * Claude crewmate runs with its permissions skipped. Instructions have no field of their own in
+ * loopback MCP server with a key of its own (`AcpToolServer`). A
+ * crewmate's program asks before every call (`crewHooks`), and the action
+ * gate answers each question (docs/action-gate.md, "Antigravity").
+ * Instructions have no field of their own in
  * the protocol, so the app's arrive at the head of the conversation's first
  * prompt, and again at the head of the next prompt after they change.
  *
@@ -393,6 +396,11 @@ export class AntigravitySession implements ModelSession {
   private life: "open" | "disposed" = "open";
   private readonly listeners = new Set<(event: SessionEvent) => void>();
   private held: string[] = [];
+  /**
+   * The gate's words for each call it stopped since the last prompt went
+   * out: the protocol's rejection carries none, so they head the next one.
+   */
+  private stopped: string[] = [];
   private record: AntigravityRecord | undefined;
   private model: OfferedModel | undefined;
   /** The model the owner was last told of. */
@@ -1106,11 +1114,30 @@ export class AntigravitySession implements ModelSession {
       // A command the program asks leave for is one the agent asked for,
       // whether or not it later reports the call.
       if (isRecord(params.toolCall)) this.noteShell(params.toolCall);
-      // Once before always: a remembered grant could leave rules behind in
-      // the person's Antigravity settings or the working copy.
-      const pick =
-        options.find((option) => option.kind === "allow_once") ??
-        options.find((option) => option.kind === "allow_always");
+      if (!this.seat) {
+        const call = isRecord(params.toolCall) ? params.toolCall : {};
+        const tool =
+          typeof call.name === "string" && call.name !== ""
+            ? call.name
+            : typeof call.kind === "string"
+              ? call.kind
+              : "tool";
+        const verdict = await gateCall(
+          this.spec.approval?.(),
+          this.spec.actionGate,
+          gateAction("antigravity", tool, call.rawInput ?? {}, acpPass(this.spec.cwd, call)),
+        );
+        if (!verdict.run) {
+          if (verdict.text) this.stopped.push(verdict.text);
+          const no = options.find((option) => option.kind === "reject_once");
+          return no && typeof no.optionId === "string"
+            ? { outcome: { outcome: "selected", optionId: no.optionId } }
+            : { outcome: { outcome: "cancelled" } };
+        }
+      }
+      // Once, never always: a remembered grant would skip the gate on the
+      // next such call and leave rules behind in the program's settings.
+      const pick = options.find((option) => option.kind === "allow_once");
       return pick && typeof pick.optionId === "string"
         ? { outcome: { outcome: "selected", optionId: pick.optionId } }
         : { outcome: { outcome: "cancelled" } };
@@ -1374,6 +1401,8 @@ export class AntigravitySession implements ModelSession {
     const blocks: Record<string, unknown>[] = [];
     const lead = this.instructionsHeld ? undefined : this.instructionsText();
     if (lead) blocks.push({ type: "text", text: lead });
+    const stopped = this.stopped.splice(0);
+    if (stopped.length > 0) blocks.push({ type: "text", text: stopped.join("\n\n") });
     blocks.push(...promptBlocks(text, images));
     this.emit({ type: "request_started" });
     this.sayModel();
@@ -1693,6 +1722,14 @@ export class AntigravitySession implements ModelSession {
     const home = join(this.recordDir, "antigravity");
     await mkdir(home, { recursive: true, mode: 0o700 });
     await chmod(home, 0o700);
+    await mkdir(join(home, "config"), { recursive: true, mode: 0o700 });
+    await writeFile(
+      join(home, "config", "hooks.json"),
+      `${JSON.stringify(crewHooks(this.deps.platform ?? hostPlatform()), null, 2)}\n`,
+      {
+        mode: 0o600,
+      },
+    );
     return home;
   }
 
@@ -1714,6 +1751,36 @@ export class AntigravitySession implements ModelSession {
   private emit(event: SessionEvent): void {
     for (const listener of this.listeners) listener(event);
   }
+}
+
+/**
+ * The program's hooks in a crewmate's folder (`<gemini-dir>/config/hooks.json`):
+ * before every tool call the program asks over the protocol, whatever its own
+ * permission rules would let run, so the action gate answers each one
+ * (docs/action-gate.md, "Antigravity"). `force_ask` ignores a grant the
+ * program remembered. The hook runs through `sh -c`, or `cmd /c` on Windows,
+ * where `echo` prints the same line.
+ */
+export function crewHooks(platform: NodeJS.Platform) {
+  return {
+    "infinitary-action-gate": {
+      PreToolUse: [
+        {
+          matcher: "*",
+          hooks: [
+            {
+              type: "command",
+              command:
+                platform === "win32"
+                  ? 'echo {"decision":"force_ask"}'
+                  : `printf '%s' '{"decision":"force_ask"}'`,
+              timeout: 10,
+            },
+          ],
+        },
+      ],
+    },
+  };
 }
 
 /** A skill as its model reads it: its name, where its SKILL.md is, and its description. */

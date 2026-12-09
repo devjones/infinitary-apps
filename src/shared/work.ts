@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { gateActionSchema, gateVerdictSchema } from "./actionGate";
 import { crewApprovalSchema } from "./approvalMode";
 import { auditComputerSchema, auditEventSchema } from "./auditEvents";
 import {
@@ -548,6 +549,18 @@ export const workRequests = {
       usage: usageSchema,
     }),
     response: doneSchema,
+  },
+  /**
+   * One crewmate call the computer's runtime cannot pass on its own under a
+   * mode other than Full access, asked before it runs (`action-gate.md`):
+   * the home decides it with the captain's yes and its reviewer, uses up a
+   * yes the call runs on and records the verdict on the task's timeline. A
+   * cut-off answer is never asked again, and the call does not run.
+   */
+  "inf:work:action-gate": {
+    effect: "change",
+    request: asked({ action: gateActionSchema }),
+    response: gateVerdictSchema,
   },
   /**
    * The integrations command's list, with no name, and its show: the home

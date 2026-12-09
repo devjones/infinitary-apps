@@ -1,3 +1,4 @@
+import type { GateRecord } from "@shared/actionGate";
 import type { WorkShape } from "@shared/routingPolicy";
 import type { PlanItem } from "@shared/taskPlan";
 import type { TaskEventActor } from "../storage/taskEventStore";
@@ -87,6 +88,28 @@ export class CrewFilings {
         ...(plan || facts
           ? { data: { ...facts, ...(plan ? { plan: plan.map((item) => ({ ...item })) } : {}) } }
           : {}),
+        feed: false,
+      });
+    });
+    run();
+  }
+
+  /**
+   * One action gate verdict (docs/action-gate.md, "The record"): a host
+   * note off the feed, its typed facts under `data.actionGate`, which an
+   * audit export reads. It leaves the task's updated time alone, so a busy
+   * crewmate's calls never move the board.
+   */
+  noteActionVerdict(id: string, record: GateRecord, text: string): void {
+    const run = this.writer.write(() => {
+      if (!this.writer.store.get(id)) return;
+      this.writer.addEvent({
+        taskId: id,
+        at: this.writer.now(),
+        actor: "host",
+        kind: "note",
+        text,
+        data: { actionGate: { ...record } },
         feed: false,
       });
     });
