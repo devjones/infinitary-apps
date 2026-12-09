@@ -151,7 +151,7 @@ A round is one thing the captain did and what came back: a message and the reply
   A line typed under the first mate's own card is also a message: its row keeps the reply line under it.
   On a card round the card's name is the round's button: it opens the conversation at that round like the rest of the row, takes the reply line's label on rest, and lights with its round, never on its own; in a message round that names a card the name is plain text.
   Putting a card aside, a card taken down, and a choice its author or its script made are not rounds, as in the conversation.
-  The strip reads the conversation's newest rounds (`inf:conversation:thread`, as many as it shows) again whenever a message, a reply, the cards, a card's thread or the project focus change, and shows that page's rounds, a message among them keeping the window's live reply line and take back, while a message sent since the read shows first at once (`stripRounds`, `src/shared/conversation.ts`).
+  The strip reads the conversation's newest rounds (`inf:conversation:thread`, as many as it shows) again whenever a message, a reply, the cards, a card's thread or the project focus change, and shows that page's rounds, a message among them keeping the window's live reply line and the Reverted mark from either source, while a message sent since the read shows first at once (`stripRounds`, `src/shared/conversation.ts`).
   Under a project focus the page holds only the rounds about that project and those about no project, so a message about another project leaves the strip at the next read (`docs/project-focus.md`, "The conversation").
   A home that cannot answer that read shows messages alone, as before.
 - **Working.**
