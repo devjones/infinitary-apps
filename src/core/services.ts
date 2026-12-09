@@ -4,6 +4,7 @@ import { settingFrom } from "@shared/envSettings";
 import { installSshHostName, type KnownForgeHost } from "@shared/forge";
 import { saidLine } from "@shared/i18n/said";
 import { speakChoice } from "@shared/i18n/start";
+import { strictestPolicy } from "@shared/managedPolicy";
 import { parseOfferingKey } from "@shared/modelSlots";
 import { desktopConventions } from "@shared/platform";
 import { BATCHED_PULL_REQUESTS_OFFER, FSEVENTSD_WATCH_OFFER } from "@shared/runbooks";
@@ -14,7 +15,11 @@ import { createOwnAccounts } from "./accounts/ownAccounts";
 import { providerViewsOf } from "./accounts/providerViews";
 import { initAttachmentsDir } from "./attachments";
 import { recoverAtBoot, tellFirstmateJobEnd } from "./bootRecovery";
-import { openTaskChannel, startTaskBrowsers } from "./browser/homeTaskBrowsers";
+import {
+  createHomeBrowserStores,
+  openTaskChannel,
+  startTaskBrowsers,
+} from "./browser/homeTaskBrowsers";
 import { ClaudeAuthBackend } from "./claude/claudeAuth";
 import { primeClaudeExecutable } from "./claude/claudeCli";
 import { defaultClaudeConfigDir } from "./claude/claudeQuota";
@@ -837,7 +842,15 @@ export async function createServices(
   });
   // The class's first consumer (S7a): what a spawn IS, so the captain's table can route it.
   const classifier = new DecisionKindClassifier(decisions);
-  const browsers = startTaskBrowsers({
+  const homeBrowserDisabled = () => policy.current().effective.disableBrowser;
+  const browserDisabled = (taskId: string) => {
+    const device = tasks.get(taskId)?.deviceId;
+    return strictestPolicy(
+      policy.current().effective,
+      saidPolicies.of(device ?? "")?.effective ?? null,
+    ).disableBrowser;
+  };
+  const browserOptions = {
     host,
     paths,
     tasks,
@@ -845,8 +858,33 @@ export async function createServices(
     devices,
     cardStack: () => taskFacts.cardStack,
     broadcastEvent,
+    disabled: homeBrowserDisabled,
+    taskDisabled: browserDisabled,
+    browserCapability: (device: string) => placed.browserCapability(device),
+    computerDisabled: (device: string) => saidPolicies.of(device)?.effective.disableBrowser,
+    browserPolicyReported: (device: string) => saidPolicies.reportedInContact(device),
+    legacyGrant: (task: string) => placed.legacyBrowserGrant(task),
+  };
+  const browserData = createHomeBrowserStores(browserOptions);
+  const readBrowsers = () =>
+    browserData && startTaskBrowsers({ ...browserOptions, stores: browserData });
+  browsersThere = browserData?.there;
+  let disabled = homeBrowserDisabled();
+  const refreshBrowserPolicy = (deviceId?: string) => {
+    browserData?.policyChanged(deviceId);
+    emit("inf:policy:worker", null);
+    taskFacts.cardStack?.cards.scheduleBroadcast();
+  };
+  policy.subscribe(() => {
+    const next = homeBrowserDisabled();
+    if (disabled === next) return;
+    disabled = next;
+    refreshBrowserPolicy();
   });
-  browsersThere = browsers?.there;
+  saidPolicies.subscribe(refreshBrowserPolicy);
+  workDevices.onWorkDevice(({ deviceId, contact }) => {
+    if (contact === "gone") saidPolicies.disconnected(deviceId);
+  });
   const taskCommands = await openTaskChannel({
     host,
     paths,
@@ -854,9 +892,11 @@ export async function createServices(
     tasks,
     jobs,
     shellGroups,
-    browsers,
+    browsers: browserData,
+    browserDisabled,
   });
-  if (browsers) taskFacts.browser = (taskId) => browsers.fact(taskId);
+  taskFacts.browserDisabled = browserDisabled;
+  taskFacts.browser = (taskId) => readBrowsers()?.fact(taskId);
   startTimings.mark("task-channel");
   // Files on the captain's other computers, for every crewmate (docs/files.md).
   const files = startHomeFiles({
@@ -976,7 +1016,8 @@ export async function createServices(
     leftoverPrograms,
     step,
     homePersonal,
-    browsers,
+    readBrowsers: () => browserData,
+    browserDisabled,
     taskCommands,
     feedback: feedbackHost,
     leftBehind,
@@ -1679,7 +1720,11 @@ export async function createServices(
     personal,
     removePanel,
     panelMounts,
-    ...(browsers ? { browsers } : {}),
+    get browsers() {
+      return readBrowsers();
+    },
+    ...(browserData ? { browserData } : {}),
+    browserDisabled,
     ...(taskCommands ? { taskCommands } : {}),
     launchWatch,
     runNote,

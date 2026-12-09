@@ -1055,3 +1055,34 @@ It keeps the refusal across fragment moves and redirects retaining `POST`, and v
 Its booking journey compares fares on a decision whose door reads View search; asks for a sign-in on a card the captain closes, after which the request is still reachable from the record and the captain takes control from the view; fills in the passenger once woken; stops on a review card naming the trip, the passenger, the seller, the total and currency, the baggage, the fare rules and what is uncertain, marking a total that rose since the search, with nothing paid; and once the captain pays on the page and returns control, leaves a note with the reference, the airline paid once and nothing the captain typed in a file or a model call.
 Its unpaid journey has the captain type invented card details on the review's payment page and hand it back without paying: the crewmate reads each card field as filled with its value hidden, its picture of the page is refused, no model call holds the card number, expiry or code and no file under the app's data the card number or expiry, while the page still holds them and the airline is paid nothing.
 Its lost-answer journey has the captain pay on a page whose confirmation never comes, and the captain's Reload say why it sends nothing; the crewmate's own reload is refused and it watches My bookings; the app quits while that turn runs, and the next run delivers the wake again, which finds the browser gone, checks My bookings afresh and asks the captain to check in the browser on a decision that says the outcome is unknown; the app quits once more before the captain answers, and the captain's `Open browser and check` on that card tells the crewmate its browser is gone, so it opens My bookings again and asks anew on a card that names its fresh browser, where the captain then checks - the airline paid once throughout.
+
+## When an administrator turns task browsers off
+
+If either the home or the computer running a task sets `disableBrowser`, the task cannot use Infinitary's built-in browser, Chrome or Edge.
+The browser view, shortcuts, card controls and page starts are unavailable.
+A browser on the computer enforcing the restriction closes, and any pending handoff is cancelled.
+A previously granted browser command refuses with the policy's name; integrations, files, stops and Secrets keep working where granted.
+Saved site sign-ins and private sites remain unused and can still be removed in Settings.
+Links a person clicks and account sign-ins still open in the default browser.
+The policy controls only Infinitary’s task browser, not browser tools a model provider supplies independently.
+An older worker with an existing browser grant must update to keep receiving work while the restriction applies.
+A new task without a browser grant can still start.
+If a worker supports policy reporting but not enforcement, a missing current report alone does not close a browser or invalidate its existing grant.
+Browser-capable work and new page commands wait for that worker’s report unless a known restriction already rules out browser access.
+Taking control and returning a kept profile wait for that report too, without changing the selected site or rule.
+A permissive report refreshes the private-site list for pages already open.
+An enforcing worker acknowledges the home’s latest policy on the current connection before work is sent.
+The home revokes legacy task command keys and closes browsers without closing the tasks or running their stops.
+A prepared working copy with no conversation can start with a fresh browserless open on a worker that supports it.
+The home remembers browserless legacy grants across restart and reattachment only when a fresh open confirms issuance after the last close.
+An open reply that crosses a close cannot establish a working key.
+A fresh browserless open is tried again after that close, before sending words.
+Accepting the new shell clears only the close it replaced, so lifting the restriction does not interrupt guidance to that running turn.
+When a task changes computers, its waiting work leaves the former computer’s policy gate without releasing other tasks.
+The home records any legacy key it asks the worker to revoke, even if it does not receive an answer.
+If the policy lifts before the close is confirmed, the home reads the worker’s browser state before cancelling any ended handoff.
+When the restriction lifts, affected sessions reopen through normal routing and confirm the replacement grant before the next prompt.
+Mid-turn guidance waits without restarting a conversation that is still running.
+A worker confirmed to have no browser engine settles its old handoff and can replace its revoked key without waiting for the restriction to lift.
+If the worker is disconnected when the home turns browsing off, the worker keeps the last policy it received.
+The home applies its new restriction when the worker reconnects.

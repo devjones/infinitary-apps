@@ -38,10 +38,12 @@ import { isTurnReferencedFile, type TurnFile } from "@shared/pictureSets";
 import { unknownOpenCardRefusal } from "@shared/refusalList";
 import { SECRET_BRING_CARD_WORDS } from "@shared/secretBring";
 import { SECRET_ASK_CARD_WORDS } from "@shared/secrets";
+import type { TaskBrowserHandle } from "@shared/taskBrowser";
 import { ACTION_VALUE_MAX_BYTES } from "../../shared/plugins/bridge";
 import { askedFromAView, askingViewLists } from "../askedFromAView";
 import { THROUGH_THE_COMMAND, throughNow } from "../askedFromTheCommand";
 import { keepFiles, keepImages } from "../attachments";
+import { browserPolicyResult, isOpenBrowser } from "../browser/browserPolicy";
 import type { BrowserReturned, BrowserSlotFree, PageUnanswered } from "../browser/taskBrowsers";
 import type { CaptainInputPlace } from "../devices/captainPlaces";
 import type { IntegrationAskTaken } from "../integrations";
@@ -564,6 +566,13 @@ export class CardActions {
       throw new Error(
         `Nothing ran: the answer for ${unreadable.join(", ")} is not one this card offers. Read the card again and choose.`,
       );
+    if (
+      card.taskId &&
+      this.core.options.browserDisabled?.(card.taskId) &&
+      isOpenBrowser(chosen.effect)
+    ) {
+      throw new Error(browserPolicyResult().text);
+    }
     // The request stays with the page (docs/task-browser.md, "Asking for
     // help"): the captain's open-browser click on a request card hands him
     // its browser and leaves the card up, docked beside the page with its
@@ -1618,6 +1627,10 @@ export class CardActions {
   // `inf:browser:return`); their owner is `CardBrowserClicks`.
   browserReturned(taskId: string, returned: BrowserReturned): void {
     this.browsers.browserReturned(taskId, returned);
+  }
+
+  cancelBrowserHandoffs(taskId: string, stillHeld?: TaskBrowserHandle): void {
+    this.browsers.cancelBrowserHandoffs(taskId, stillHeld);
   }
 
   pageUnanswered(taskId: string, unanswered: PageUnanswered): void {

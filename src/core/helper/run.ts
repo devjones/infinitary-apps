@@ -43,7 +43,7 @@ import {
 } from "@shared/standbyPhone";
 import { isTailscaleOrderChannel, type TailscaleStatus, tailscaleOrders } from "@shared/tailscale";
 import { placedTaskFolders, worktreesDirOf } from "@shared/work";
-import { isBrowserOrderChannel } from "@shared/workBrowsers";
+import { browserOrders, isBrowserOrderChannel } from "@shared/workBrowsers";
 import {
   downloadOrders,
   packageCopyCheck,
@@ -318,6 +318,7 @@ export type StartHelperOptions = {
     ask: (channel: WorkInvokeChannel, args: unknown, signal?: AbortSignal) => Promise<unknown>;
     tell: (channel: WorkInvokeChannel, args: unknown) => Promise<unknown>;
     browser?: ComputerBrowserParts;
+    policy?: import("../policy/managedPolicy").ManagedPolicyOwner;
     accounts: () => Promise<ComputerAccounts>;
     /** This computer's own sign-ins when it keeps or is making any, never loaded for nothing. */
     signedIn: () => Promise<ComputerAccounts> | undefined;
@@ -768,13 +769,14 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
   const holding = (): Promise<Conversations> => {
     // As with the sign-ins: conversations loaded after a stop would never close.
     if (stopped && !conversations) return Promise.reject(new Error("This computer is stopping."));
-    conversations ??= leftSignedOut
-      .then(() =>
+    conversations ??= Promise.all([leftSignedOut, policyOwner])
+      .then(([, policy]) =>
         (
           options.conversations ??
           (async (start) => (await import("./conversations")).startConversations(start))
         )({
           dataDir,
+          policy,
           tasks: placedTasks,
           ...(placedClaudePolicy ? { placedClaudePolicy } : {}),
           load: loadLine,
@@ -1294,6 +1296,10 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
       if (isFileOrderChannel(channel)) return files.answer(channel, args);
       if (isBrowserOrderChannel(channel)) {
         const held = await holding();
+        if (channel === "inf:task-browser:policy" && !held.browsers) {
+          browserOrders[channel].request.parse(args);
+          return { ok: true };
+        }
         if (!held.browsers) throw new Error("This computer keeps no task browsers.");
         return held.browsers.answer(channel, args);
       }

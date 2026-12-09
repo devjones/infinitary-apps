@@ -102,6 +102,7 @@ export type SessionHostOptions = {
    * browsers, and its roster says so.
    */
   commands?: {
+    keepsBrowserEngine?: boolean;
     grant: (
       task: string,
       tools: {

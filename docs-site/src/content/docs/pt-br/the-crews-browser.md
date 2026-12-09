@@ -1,7 +1,7 @@
 ---
 source:
   start:
-    "0c94c7b0c508c877"
+    "97a4321c6dc93ec5"
   "#a-tasks-own-browser":
     "a69dcb7242a9f48c"
   "#how-it-finds-pages":
@@ -32,6 +32,10 @@ Um tripulante pode ter um navegador próprio para a tarefa dele.
 Ele abre sites e páginas servidas pelo seu projeto, lê o que há nelas, clica e digita nelas, e tira imagens delas para o registro da tarefa.
 Você pode acompanhar o trabalho, assumir o controle quando uma página precisar de uma pessoa e depois devolvê-lo.
 Uma compra, uma reserva ou qualquer outra coisa que comprometa você é sempre decisão sua.
+
+Se sua organização desativar os navegadores de tarefas no computador principal ou no computador que executa a tarefa, ela não terá uma aba de navegador. Se o navegador da tarefa estiver aberto, ele será fechado. Os links e logins que você abrir continuarão usando seu navegador padrão. Você ainda pode remover os logins de sites e os sites privados salvos nas configurações.
+
+Se o computador de trabalho estiver desconectado quando o computador principal desativar os navegadores de tarefas, ele continua aplicando a última política recebida até se reconectar.
 
 <img class="picture-dark" src="/pictures/browser-dark.webp" alt="O cartão de uma tarefa na aba Navegador enquanto você tem o controle: Devolver o controle fica no início da barra de endereço acima da página de um clube inventado, a linha abaixo diz que o tripulante não vê a página, e o cartão de decisão do tripulante ao lado pede que você faça login na página do clube." width="1272" height="636" />
 <img class="picture-light" src="/pictures/browser-light.webp" alt="O cartão de uma tarefa na aba Navegador enquanto você tem o controle: Devolver o controle fica no início da barra de endereço acima da página de um clube inventado, a linha abaixo diz que o tripulante não vê a página, e o cartão de decisão do tripulante ao lado pede que você faça login na página do clube." width="1272" height="636" />

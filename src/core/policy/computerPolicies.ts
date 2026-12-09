@@ -8,19 +8,31 @@ import { type EffectivePolicy, type ManagedPolicy, strictestPolicy } from "@shar
  */
 export class SaidPolicies {
   private readonly said = new Map<string, ManagedPolicy>();
+  private readonly currentContact = new Set<string>();
   private readonly listeners = new Set<(deviceId: string) => void>();
 
   /** A computer said its policy; its listeners hear only a change. */
   heard(deviceId: string, policy: ManagedPolicy): void {
     const before = this.said.get(deviceId);
     this.said.set(deviceId, policy);
-    if (before && JSON.stringify(before) === JSON.stringify(policy)) return;
+    const alreadyReported = this.currentContact.has(deviceId);
+    this.currentContact.add(deviceId);
+    if (alreadyReported && before && JSON.stringify(before) === JSON.stringify(policy)) return;
     for (const listener of [...this.listeners]) listener(deviceId);
   }
 
   /** What that computer last said, or null while it has said nothing since the home started. */
   of(deviceId: string): ManagedPolicy | null {
     return this.said.get(deviceId) ?? null;
+  }
+
+  reportedInContact(deviceId: string): boolean {
+    return this.currentContact.has(deviceId);
+  }
+
+  disconnected(deviceId: string): void {
+    if (!this.currentContact.delete(deviceId)) return;
+    for (const listener of [...this.listeners]) listener(deviceId);
   }
 
   subscribe(listener: (deviceId: string) => void): () => void {

@@ -300,12 +300,11 @@ export class CrewToolHooks {
    * browser, through `infinitary-browser-axi` (docs/axi-commands.md). They
    * run on the computer the task runs on, beside that shell: on this Mac
    * through this Mac's task channel, and on a computer that runs work
-   * through that computer's own, where its roster says it keeps browsers
-   * (docs/task-browser.md, "On another computer"). The browser there is that
-   * computer's own; the integrations stay this Mac's, and that computer asks
-   * this Mac each call where it lists the change for it ("On a computer that
-   * runs work"). With no channel, or a computer that keeps none, there is no
-   * way to reach either.
+   * through its roster's `taskCommands` capability (`browsers` only for a
+   * legacy roster that omits it). The browser also needs the worker's own
+   * browser capability and the task's policy to allow it. Integrations stay
+   * this Mac's; a worker on the current work major asks this Mac for each
+   * call (docs/integrations.md, "On a computer that runs work").
    */
   private taskCommandHooks(
     task: TaskRuntime,
@@ -313,6 +312,7 @@ export class CrewToolHooks {
   ): Pick<
     CrewmateSpec,
     | "browser"
+    | "browserEligible"
     | "shell"
     | "integrations"
     | "load"
@@ -323,7 +323,7 @@ export class CrewToolHooks {
     | "stops"
   > {
     const {
-      browsers,
+      browsers: availableBrowsers,
       taskCommands,
       integrations,
       machines,
@@ -333,8 +333,10 @@ export class CrewToolHooks {
       stops,
       feedback,
     } = this.core.options;
+    const browsers = this.core.options.browserDisabled?.(task.id) ? undefined : availableBrowsers;
     const hasLoad = load?.available(machine) === true;
     if (machine !== LOCAL_MACHINE_ID) {
+      const browserEligible = availableBrowsers && machines?.keepsBrowsers?.(machine);
       const command =
         secrets && machines?.takesSecrets?.(machine) ? secrets.forTask(task.id) : undefined;
       // Its shell there is granted the commands; this Mac reads its browser
@@ -343,9 +345,8 @@ export class CrewToolHooks {
         ...(hasLoad ? { load: true } : {}),
         // Its stops are kept and run there, beside its shell (docs/leftover-programs.md).
         ...(machines?.takesStops?.(machine) ? { stops: true } : {}),
-        ...(browsers && machines?.keepsBrowsers?.(machine)
-          ? { browser: browsers.forTask(task.id) }
-          : {}),
+        ...(browserEligible ? { browserEligible: true as const } : {}),
+        ...(browserEligible && browsers ? { browser: browsers.forTask(task.id) } : {}),
         ...(integrations && machines?.takesIntegrations?.(machine)
           ? { integrations: integrations.forTask(task.id) }
           : {}),
@@ -358,7 +359,8 @@ export class CrewToolHooks {
       };
     }
     if (!taskCommands) return {};
-    const browser = browsers?.forTask(task.id);
+    const browserRoute = availableBrowsers?.forTask(task.id);
+    const browser = browsers ? browserRoute : undefined;
     // Every crewmate here reaches the integrations (docs/integrations.md)
     // and the files on the captain's other computers (docs/files.md).
     const reach = integrations?.forTask(task.id);
@@ -369,7 +371,7 @@ export class CrewToolHooks {
     // Every crewmate here can draft a /feedback report (docs/feedback.md).
     const taskFeedback = feedback?.forTask(task.id);
     if (
-      !browser &&
+      !browserRoute &&
       !reach &&
       !hasLoad &&
       !otherFiles &&
@@ -387,7 +389,7 @@ export class CrewToolHooks {
       ...(secretRequests ? { secrets: true as const } : {}),
       shell: taskCommands.grant(task.id, {
         ...(hasLoad && load ? { load: load.forTask(task.id) } : {}),
-        ...(browser ? { browser } : {}),
+        ...(browserRoute ? { browser: browserRoute } : {}),
         ...(reach ? { integrations: reach } : {}),
         ...(otherFiles ? { files: otherFiles } : {}),
         ...(secretRequests ? { secrets: secretRequests } : {}),

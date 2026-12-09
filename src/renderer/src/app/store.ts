@@ -186,6 +186,7 @@ type ShellCore = {
    * a computer that controls the first mate reads it from that computer.
    */
   devicesShown: boolean;
+  browserDisabled: boolean;
   /**
    * The first mates this computer keeps and which one the window shows
    * (docs/view.md, "Several first mates"); null until read. The top line is
@@ -290,10 +291,22 @@ function readSecretsShown(): void {
  * refused while the link was down is asked again when it comes back
  * (applyThisMac), so the Version row never waits on a lost answer.
  */
+function setBrowserPolicy(policy: import("@shared/managedPolicy").ManagedPolicy): void {
+  useShellStore.setState({ browserDisabled: policy.effective.disableBrowser });
+}
+
+function readBrowserPolicy(): void {
+  void window.infinitary.policy
+    ?.get()
+    .then(setBrowserPolicy)
+    .catch(() => {});
+}
+
 function readOnceAgain(): void {
   void readReleaseNotes();
   readDevicesShown();
   readSecretsShown();
+  readBrowserPolicy();
 }
 
 function readBoard(): Promise<void> {
@@ -363,6 +376,7 @@ export const useShellStore = create<ShellState>()((set, get) => ({
   rereadThrough: -1,
   linkReturns: 0,
   devicesShown: false,
+  browserDisabled: false,
   firstMates: null,
   firstMatesOpen: false,
   firstMateTakeOver: null,
@@ -469,6 +483,8 @@ export const useShellStore = create<ShellState>()((set, get) => ({
     readDevicesShown();
     // Asked once too: a build keeps protected storage or not for as long as it runs.
     readSecretsShown();
+    window.infinitary.policy?.onChange(setBrowserPolicy);
+    readBrowserPolicy();
     window.infinitary.cards.onCards((cards) => get().applyCards(cards));
     // The project focus holds other projects' cards back (docs/project-focus.md "The card stack").
     projectFocus.subscribe(() => get().applyHold());

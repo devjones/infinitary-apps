@@ -77390,6 +77390,10 @@
                 ]
               }
             ]
+          },
+          "browserDisabled": {
+            "type": "boolean",
+            "const": true
           }
         },
         "required": [
@@ -83702,6 +83706,10 @@
                   }
                 },
                 "unreachable": {
+                  "type": "boolean",
+                  "const": true
+                },
+                "browserDisabled": {
                   "type": "boolean",
                   "const": true
                 }
@@ -138195,6 +138203,25 @@
                         "type": "string",
                         "const": "returned"
                       },
+                      "cancelled": {
+                        "type": "object",
+                        "properties": {
+                          "session": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
+                          },
+                          "generation": {
+                            "type": "integer",
+                            "exclusiveMinimum": 0,
+                            "maximum": 9007199254740991
+                          }
+                        },
+                        "required": [
+                          "session",
+                          "generation"
+                        ]
+                      },
                       "site": {
                         "type": "string"
                       },
@@ -156820,6 +156847,11 @@
         ]
       }
     },
+    "inf:policy:worker": {
+      "payload": {
+        "type": "null"
+      }
+    },
     "inf:devices:tailscale:devices": {
       "payload": {
         "type": "array",
@@ -161160,6 +161192,9 @@
               }
             },
             "browsers": {
+              "type": "boolean"
+            },
+            "taskCommands": {
               "type": "boolean"
             },
             "personal": {
@@ -170015,6 +170050,40 @@
   "browserOrders": {
     "since": "4.1.0",
     "requests": {
+      "inf:task-browser:policy": {
+        "effect": "change",
+        "request": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "object",
+              "properties": {
+                "disabled": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "disabled"
+              ]
+            }
+          ],
+          "items": false,
+          "minItems": 1,
+          "maxItems": 1
+        },
+        "response": {
+          "type": "object",
+          "properties": {
+            "ok": {
+              "type": "boolean",
+              "const": true
+            }
+          },
+          "required": [
+            "ok"
+          ]
+        }
+      },
       "inf:task-browser:facts": {
         "effect": "read",
         "request": {
