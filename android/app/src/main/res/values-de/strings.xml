@@ -2881,6 +2881,7 @@
     <string name="panelChangeRunbookCopy">Eigene Kopie eines Leitfadens anlegen</string>
     <string name="panelChangeShowInDock">Im Dock anzeigen</string>
     <string name="panelChangeShowWhatsNew">Neuigkeiten anzeigen</string>
+    <string name="panelChangeSideBySideViews">Ansichten in breiten Fenstern nebeneinander zeigen</string>
     <string name="panelChangeStartAtLogin">Beim Anmelden starten</string>
     <string name="panelChangeSummaryPoint">Wann lange Unterhaltungen zusammengefasst werden</string>
     <string name="panelChangeTheme">Design</string>

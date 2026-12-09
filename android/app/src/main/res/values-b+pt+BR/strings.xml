@@ -2979,6 +2979,7 @@
     <string name="panelChangeRunbookCopy">Fazer sua própria cópia de um manual</string>
     <string name="panelChangeShowInDock">Mostrar no Dock</string>
     <string name="panelChangeShowWhatsNew">Mostrar as novidades</string>
+    <string name="panelChangeSideBySideViews">Mostrar as visualizações lado a lado em janelas largas</string>
     <string name="panelChangeStartAtLogin">Abrir ao iniciar a sessão</string>
     <string name="panelChangeSummaryPoint">Quando conversas longas são resumidas</string>
     <string name="panelChangeTheme">Tema</string>

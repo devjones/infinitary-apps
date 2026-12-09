@@ -2783,6 +2783,7 @@
     <string name="panelChangeRunbookCopy">Tạo bản sao quy trình của riêng bạn</string>
     <string name="panelChangeShowInDock">Hiện trên Dock</string>
     <string name="panelChangeShowWhatsNew">Hiện có gì mới</string>
+    <string name="panelChangeSideBySideViews">Hiển thị các chế độ xem cạnh nhau trên cửa sổ rộng</string>
     <string name="panelChangeStartAtLogin">Khởi chạy khi đăng nhập</string>
     <string name="panelChangeSummaryPoint">Thời điểm tóm tắt các cuộc trò chuyện dài</string>
     <string name="panelChangeTheme">Chủ đề</string>

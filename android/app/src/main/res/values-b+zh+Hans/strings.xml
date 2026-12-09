@@ -2783,6 +2783,7 @@
     <string name="panelChangeRunbookCopy">复制一份自己的操作手册</string>
     <string name="panelChangeShowInDock">在程序坞中显示</string>
     <string name="panelChangeShowWhatsNew">显示新功能</string>
+    <string name="panelChangeSideBySideViews">在宽窗口中并排显示视图</string>
     <string name="panelChangeStartAtLogin">登录时启动</string>
     <string name="panelChangeSummaryPoint">长对话何时总结</string>
     <string name="panelChangeTheme">主题</string>

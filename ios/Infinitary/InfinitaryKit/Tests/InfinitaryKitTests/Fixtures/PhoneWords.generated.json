@@ -2241,6 +2241,7 @@
   {"said":{"m":"panelChangeRunbookCopy"},"words":"Make your own copy of a runbook"},
   {"said":{"m":"panelChangeShowInDock"},"words":"Show in the Dock"},
   {"said":{"m":"panelChangeShowWhatsNew"},"words":"Show what's new"},
+  {"said":{"m":"panelChangeSideBySideViews"},"words":"Show views side by side on wide windows"},
   {"said":{"m":"panelChangeStartAtLogin"},"words":"Start at login"},
   {"said":{"m":"panelChangeSummaryPoint"},"words":"When long conversations are summarized"},
   {"said":{"m":"panelChangeTheme"},"words":"Theme"},

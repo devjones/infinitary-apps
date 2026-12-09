@@ -3273,6 +3273,7 @@
     <string name="panelChangeRunbookCopy">إنشاء نسختك من دليل تشغيل</string>
     <string name="panelChangeShowInDock">العرض في Dock</string>
     <string name="panelChangeShowWhatsNew">عرض الجديد</string>
+    <string name="panelChangeSideBySideViews">عرض طرق العرض جنبًا إلى جنب في النوافذ العريضة</string>
     <string name="panelChangeStartAtLogin">التشغيل عند تسجيل الدخول</string>
     <string name="panelChangeSummaryPoint">متى تُلخَّص المحادثات الطويلة</string>
     <string name="panelChangeTheme">السمة</string>

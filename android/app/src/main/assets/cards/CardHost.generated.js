@@ -76117,6 +76117,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Show what's new`;
   }
+  function panelChangeSideBySideViews() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عرض طرق العرض جنبًا إلى جنب في النوافذ العريضة`;
+      case "de":
+        return `Ansichten in breiten Fenstern nebeneinander zeigen`;
+      case "es":
+        return `Mostrar las vistas lado a lado en ventanas anchas`;
+      case "fr":
+        return `Afficher les vues côte à côte dans les fenêtres larges`;
+      case "ja":
+        return `広いウィンドウでビューを並べて表示`;
+      case "ko":
+        return `넓은 창에서 보기를 나란히 표시`;
+      case "pt-BR":
+        return `Mostrar as visualizações lado a lado em janelas largas`;
+      case "ru":
+        return `Показывать виды рядом в широких окнах`;
+      case "vi":
+        return `Hiển thị các chế độ xem cạnh nhau trên cửa sổ rộng`;
+      case "zh-Hans":
+        return `在宽窗口中并排显示视图`;
+      case "zh-Hant":
+        return `在寬視窗中並排顯示檢視`;
+      case "en-XA":
+        return `[Šĥöŵ ṽîéŵš šîðé ƀý šîðé öñ ŵîðé ŵîñðöŵš ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Show views side by side on wide windows‬`;
+    }
+    return `Show views side by side on wide windows`;
+  }
   function panelChangeStartAtLogin() {
     switch (currentLanguage()) {
       case "ar":
@@ -190403,6 +190434,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     panelChangeRunbookCopy,
     panelChangeShowInDock,
     panelChangeShowWhatsNew,
+    panelChangeSideBySideViews,
     panelChangeStartAtLogin,
     panelChangeSummaryPoint,
     panelChangeTheme,
@@ -195793,6 +195825,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "panelChangeRunbookCopy": [],
     "panelChangeShowInDock": [],
     "panelChangeShowWhatsNew": [],
+    "panelChangeSideBySideViews": [],
     "panelChangeStartAtLogin": [],
     "panelChangeSummaryPoint": [],
     "panelChangeTheme": [],

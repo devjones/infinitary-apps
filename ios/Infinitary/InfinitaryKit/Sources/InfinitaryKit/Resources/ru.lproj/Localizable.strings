@@ -2487,6 +2487,7 @@
 "panelChangeRunbookCopy" = "Сделать свою копию руководства";
 "panelChangeShowInDock" = "Показывать в Dock";
 "panelChangeShowWhatsNew" = "Показывать, что нового";
+"panelChangeSideBySideViews" = "Показывать виды рядом в широких окнах";
 "panelChangeStartAtLogin" = "Запускать при входе в систему";
 "panelChangeSummaryPoint" = "Когда длинные разговоры сжимаются в сводку";
 "panelChangeTheme" = "Тема";

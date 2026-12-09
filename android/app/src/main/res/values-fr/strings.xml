@@ -2979,6 +2979,7 @@
     <string name="panelChangeRunbookCopy">Faire votre copie d’une procédure</string>
     <string name="panelChangeShowInDock">Afficher dans le Dock</string>
     <string name="panelChangeShowWhatsNew">Afficher les nouveautés</string>
+    <string name="panelChangeSideBySideViews">Afficher les vues côte à côte dans les fenêtres larges</string>
     <string name="panelChangeStartAtLogin">Ouvrir à la connexion</string>
     <string name="panelChangeSummaryPoint">Quand les longues conversations sont résumées</string>
     <string name="panelChangeTheme">Thème</string>

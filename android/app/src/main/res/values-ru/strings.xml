@@ -3077,6 +3077,7 @@
     <string name="panelChangeRunbookCopy">Сделать свою копию руководства</string>
     <string name="panelChangeShowInDock">Показывать в Dock</string>
     <string name="panelChangeShowWhatsNew">Показывать, что нового</string>
+    <string name="panelChangeSideBySideViews">Показывать виды рядом в широких окнах</string>
     <string name="panelChangeStartAtLogin">Запускать при входе в систему</string>
     <string name="panelChangeSummaryPoint">Когда длинные разговоры сжимаются в сводку</string>
     <string name="panelChangeTheme">Тема</string>
