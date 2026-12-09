@@ -1617,6 +1617,13 @@
     <string name="devicesAbilityCardWorkOffTitle">Parar de dar trabalho a %1$s?</string>
     <string name="devicesAbilityCardWorkOn">Novas tarefas podem voltar a começar lá.</string>
     <string name="devicesAbilityCardWorkOnTitle">Permitir que %1$s volte a aceitar trabalho?</string>
+    <string name="devicesAddControlOnlyResult">Seu imediato fica em %1$s. Aquele computador pode controlá-lo pelo Infinitary aberto lá e não aceita trabalho.</string>
+    <string name="devicesAddControlOnlyTitle">Adicionar um computador que só controla seu imediato</string>
+    <string name="devicesAddControlOnlyTitleNamed">Adicionar seu %1$s só para controlar seu imediato</string>
+    <string name="devicesAddOnlyOpen">Abra o formulário aqui com só esse botão ligado e depois adicione-o pelo endereço, por um link ou por um comando.</string>
+    <string name="devicesAddWorkOnlyResult">Seu imediato fica em %1$s. Aquele computador executa só os projetos que você der a ele e não pode controlar seu imediato.</string>
+    <string name="devicesAddWorkOnlyTitle">Adicionar um computador que só aceita trabalho</string>
+    <string name="devicesAddWorkOnlyTitleNamed">Adicionar seu %1$s só para aceitar trabalho</string>
     <string name="devicesAddressCardAdd">Adicionar</string>
     <string name="devicesAddressCardAsk">Só o seu clique pode adicionar um computador, por isso pergunto antes.</string>
     <string name="devicesAddressCardNoAccount">Este endereço não indica nenhuma conta, então entro com seu nome de usuário em %1$s. Se sua conta lá tiver outro nome, me diga antes.</string>
@@ -1740,6 +1747,7 @@
     <string name="devicesJoinPasteSub">Você o cria lá, em Ajustes → Dispositivos, ou pedindo ao seu imediato.</string>
     <string name="devicesJoinPickHint">Digite sua conta e depois escolha seu %1$s para preencher o endereço dele.</string>
     <string name="devicesJoinReaching">Acessando o %2$s em %1$s…</string>
+    <string name="devicesJoinRefusedWorkOnly">Esse link só aceita trabalho, e %1$s só controla seu imediato. Crie lá um link com “Pode controlar seu imediato” ativado.</string>
     <string name="devicesJoinSetUpChip">Configurar pelo computador do seu imediato</string>
     <string name="devicesJoinSetUpCompare">Quando ele adicionar este computador em %1$s, o computador do seu imediato pede que você compare esta linha.</string>
     <string name="devicesJoinSetUpCopy">Copiar</string>
@@ -1759,7 +1767,10 @@
     <string name="devicesJoinSetUpWaiting">Esperando o computador do seu imediato adicionar este. Depois, esta janela abre o seu imediato sozinha.</string>
     <string name="devicesJoinShows">%2$s mostra o seu imediato. Os cartões, as tarefas e a conversa dele ficam naquele %1$s.</string>
     <string name="devicesJoinStaysBeside">Um imediato iniciado fora desta janela está rodando aqui. Pare-o primeiro para entrar em outro computador a partir desta janela.</string>
+    <string name="devicesJoinTakeWork">Aceitar trabalho para ele</string>
     <string name="devicesJoinTryAgain">Tentar de novo</string>
+    <string name="devicesJoinWorkOnly">Este link permite que %3$s aceite trabalho para o imediato do %2$s em %1$s. Ele não pode controlá-lo.</string>
+    <string name="devicesJoinWorkOnlySay">Ele executa só os projetos que você der a ele, com logins próprios.</string>
     <string name="devicesJoinYourAccount">Sua conta</string>
     <string name="devicesKeepsOwnCopy">Executa sua própria cópia do Infinitary</string>
     <string name="devicesMoveLookOff">Seu imediato não pode procurar espaço enquanto o manual Computer cleanup estiver desligado. Ligue-o primeiro em Ajustes, Manuais.</string>
@@ -1875,6 +1886,9 @@
     <string name="devicesSourceTooOldNext">Instale lá a versão mais recente do Infinitary e escolha Igualar de novo.</string>
     <string name="devicesSourceWentBack">%1$s voltou para a cópia que usava antes, porque o build do código deste computador não chegou a este computador a tempo.</string>
     <string name="devicesTakesNoWork">%1$s não aceita trabalho. Ative Pode aceitar trabalho para ele em Ajustes → Dispositivos.</string>
+    <string name="devicesTerminalControlOnly">Ele pode controlar seu imediato pelo Infinitary aberto em %1$s e não aceita trabalho.</string>
+    <string name="devicesTerminalJoinedControlOnly">Entrou. %1$s não aceita trabalho para %2$s.</string>
+    <string name="devicesTerminalWorkOnly">Ele só aceita trabalho e não pode controlar seu imediato.</string>
     <string name="devicesUpdateApp">Atualizar app</string>
     <string name="devicesUpdateAppNamed">Atualizar o app em %1$s</string>
     <string name="devicesUpdateLater">Atualizar mais tarde</string>
@@ -1977,6 +1991,12 @@
     <string name="feedClaudeBypassWithheld">uma política do Claude Code não deixa a este tripulante nem o bypass de permissões nem o modo automático, então ele não pode executar comandos nem editar arquivos</string>
     <string name="feedComputerControlOff">%1$s não pode mais controlar seu imediato.%2$s</string>
     <string name="feedComputerControlOn">%1$s já pode controlar seu imediato.%2$s</string>
+    <string name="feedComputerJoinedControlOnly">%2$s entrou. Ele pode controlar seu imediato e não aceita trabalho. As tarefas e a conversa do seu imediato ficam em %1$s.</string>
+    <string name="feedComputerJoinedControlOnlyLocal">%2$s entrou. Ele pode controlar seu imediato e não aceita trabalho. As tarefas e a conversa do seu imediato ficam em %1$s. Ele chegou a %1$s por esta rede.</string>
+    <string name="feedComputerJoinedControlOnlyPrivate">%2$s entrou. Ele pode controlar seu imediato e não aceita trabalho. As tarefas e a conversa do seu imediato ficam em %1$s. Ele chegou a %1$s pela sua rede privada.</string>
+    <string name="feedComputerJoinedWorkOnly">%1$s entrou. Ele só aceita trabalho e não pode controlar seu imediato.</string>
+    <string name="feedComputerJoinedWorkOnlyLocal">%2$s entrou. Ele só aceita trabalho e não pode controlar seu imediato. Ele chegou a %1$s por esta rede.</string>
+    <string name="feedComputerJoinedWorkOnlyPrivate">%2$s entrou. Ele só aceita trabalho e não pode controlar seu imediato. Ele chegou a %1$s pela sua rede privada.</string>
     <string name="feedComputerLeft">%1$s saiu.</string>
     <string name="feedComputerOtherFirstMate">%2$s agora roda trabalho para outro imediato. O trabalho dele em %3$s para quando você o remover %1$s.</string>
     <string name="feedComputerOutOfReach">%2$s está fora de alcance. O que ele fez em %3$s se atualiza %1$s quando ele voltar.</string>
@@ -5087,6 +5107,7 @@
     <string name="settingsDevicesAddByCommandWhen">Você pode digitar no Terminal de lá.</string>
     <string name="settingsDevicesAddByLink">Colar um link no Infinitary de lá</string>
     <string name="settingsDevicesAddByLinkWhen">Você está nesse computador, ou ele é um PC com Windows.</string>
+    <string name="settingsDevicesAddCanRunLater">O botão Pode executar seu imediato é definido depois, na linha dele.</string>
     <string name="settingsDevicesAddComputer">Um computador</string>
     <string name="settingsDevicesAddFailed">Não foi possível adicionar este computador.</string>
     <string name="settingsDevicesAddIt">Adicionar</string>
@@ -5242,6 +5263,7 @@
     <string name="settingsDevicesPanelCommandLabel">Novo comando · outro computador</string>
     <string name="settingsDevicesPanelCommandNetwork">Ele baixa o Infinitary deste computador, então os dois precisam estar na mesma rede.</string>
     <string name="settingsDevicesPanelCommandRun">Execute isto uma vez no Terminal do outro computador, como o usuário que deve rodar o trabalho dele.</string>
+    <string name="settingsDevicesPanelControlOnly">Ele adiciona um computador que pode controlar seu imediato e não aceita trabalho.</string>
     <string name="settingsDevicesPanelCopyCommand">Copiar comando</string>
     <string name="settingsDevicesPanelCopyLink">Copiar link</string>
     <string name="settingsDevicesPanelLinkLabel">Novo link</string>
@@ -5258,6 +5280,7 @@
     <string name="settingsDevicesPanelUserCommandLogIn">Faça login como o usuário que deve rodar o trabalho e execute isto uma vez no Terminal.</string>
     <string name="settingsDevicesPanelUserCommandLogInWindows">Entre no Windows como o usuário que deve rodar o trabalho, instale o Infinitary nele e execute isto uma vez no PowerShell.</string>
     <string name="settingsDevicesPanelUserCommandSwitchBack">Volte para o seu usuário quando ele disser que entrou.</string>
+    <string name="settingsDevicesPanelWorkOnly">Ele adiciona um computador que só aceita trabalho e não pode controlar seu imediato.</string>
     <string name="settingsDevicesPhoneAppCodeLabel">Escaneie este código com a câmera do celular para abrir o Infinitary na App Store</string>
     <string name="settingsDevicesPhoneCodeLabel">Escaneie este código dentro do Infinitary no seu celular</string>
     <string name="settingsDevicesPhonePlayCodeLabel">Escaneie este código com a câmera do celular para abrir o Infinitary no Google Play</string>
@@ -5454,7 +5477,7 @@
     <string name="settingsDevicesWorksOnce">funciona uma vez · faltam %1$s</string>
     <string name="settingsFirstMatesLabel">Seus imediatos</string>
     <string name="settingsFirstMatesListedAsWork">%1$s lista este computador como um que executa trabalho; nenhum é executado aqui</string>
-    <string name="settingsFirstMatesRunsWork">Este computador executa o trabalho dele</string>
+    <string name="settingsFirstMatesRunsWork">Este computador aceita trabalho para ele</string>
     <string name="settingsFirstMatesSay">A janela exibe um de cada vez. Troque no topo da janela ou aqui.</string>
     <string name="settingsFirstMatesSwitch">Trocar</string>
     <string name="settingsFirstMatesSwitchNamed">Trocar para %1$s</string>
@@ -7475,6 +7498,7 @@
     <string name="viewBrowserAddressUpdateThere">Atualize o Infinitary em %1$s antes de digitar um endereço aqui.</string>
     <string name="viewBrowserHttpUpdateThere">Atualize o Infinitary em %1$s antes de abrir um site por http aqui.</string>
     <string name="viewControlOnAgain">Este computador pode controlar seu imediato em %1$s de novo.</string>
+    <string name="viewDevicesAddAbilitiesUpdateThere">Atualize o Infinitary em %1$s antes de escolher o que um computador pode fazer ao adicioná-lo.</string>
     <string name="viewFromHomeOnly">Isso só está nos Ajustes de %1$s. Escolha lá, neste cartão.</string>
     <string name="viewFromHomeOnlyThere">Isso só está nos Ajustes do computador do seu imediato. Escolha lá, neste cartão.</string>
     <string name="viewGoogleUpdateThere">Atualize o Infinitary em %1$s para fazer login no Google daqui.</string>

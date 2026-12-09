@@ -11,7 +11,7 @@ import {
   type PairRefusal,
   pairRequestSchema,
 } from "@shared/connection";
-import type { AbilityAnswer, DeviceAbility } from "@shared/deviceAbilities";
+import { type AbilityAnswer, type DeviceAbility, grantOf } from "@shared/deviceAbilities";
 import { COMPUTER, HERE } from "@shared/deviceNames";
 import {
   buildPairingLink,
@@ -77,6 +77,7 @@ import {
   REACHED_FILE,
   type ReturningIdentity,
   reachedFileSchema,
+  readSaved,
   SEEN_FILE,
   SOURCE_ALLOWED_FILE,
   type SshCleanup,
@@ -85,7 +86,7 @@ import {
   WHEN_BACK_FILE,
   whenBackFileSchema,
 } from "./pairingRecords";
-import { joinedKind, REASONS, reachedOn, sameUser } from "./pairingRules";
+import { joinedKind, linkOnly, REASONS, reachedOn, sameUser } from "./pairingRules";
 import { PairingSshRecords } from "./pairingSshRecords";
 import { PairingSystems, type SaidSystem } from "./pairingSystems";
 import { PairingTailscale } from "./pairingTailscale";
@@ -338,6 +339,7 @@ export class DevicePairing implements PairedDevices {
     options: { remoteLogin?: string; via?: "ssh"; locality?: Locality; lastsMs?: number } = {},
   ): DeviceInvite {
     this.refuseWhileUnreadable();
+    const only = linkOnly(request);
     if (options.via && (!deviceRunsWork(request.kind) || !options.remoteLogin || request.command))
       throw new Error(
         `Only a computer that runs work, added by its address, reaches ${HERE.this} over SSH.`,
@@ -356,6 +358,7 @@ export class DevicePairing implements PairedDevices {
       ...(options.remoteLogin ? { remoteLogin: options.remoteLogin } : {}),
       ...(options.via ? { via: options.via } : {}),
       ...(options.locality ? { locality: options.locality } : {}),
+      ...(only ? { grant: grantOf(only) } : {}),
     });
     const cancel = this.schedule(lasts, () => {
       this.timers.delete(cancel);
@@ -380,6 +383,7 @@ export class DevicePairing implements PairedDevices {
         code,
         ...(options.via ? { via: options.via } : {}),
         ...(also.length > 0 ? { also } : {}),
+        ...(only ? { can: only } : {}),
       }),
       kind: request.kind,
       expiresAt,
@@ -949,20 +953,27 @@ export class DevicePairing implements PairedDevices {
       return this.foundAgain(link, listed, devicePin, request.data.found, reached, system);
     // One entry per key, so Remove always cuts the key off.
     if (listed) return refuse("paired");
+    const joining = this.abilities.joining(kind, link.grant);
+    if (!joining) return refuse("kind");
+    const entryKind = joining.kind;
     const entry: Entry = {
       id: randomUUID(),
-      kind,
+      kind: entryKind,
       name: request.data.name,
       pairedAt: this.now(),
-      ...(deviceRunsWork(kind) && user ? { user: user.name } : {}),
+      ...(deviceRunsWork(entryKind) && user ? { user: user.name } : {}),
       onThisMac,
       keyPin: devicePin,
     };
     link.spent = true;
+    // The switches are written before the list, so a list that names the
+    // device never reads wider than the form allowed, even cut short between.
     try {
+      if (joining.keep) this.abilities.keep(entry.id, kind, joining.keep);
       this.save([...this.entries, entry]);
     } catch (error) {
       link.spent = false;
+      if (joining.keep) this.abilities.forget(entry.id);
       throw error;
     }
     link.deviceId = entry.id;
@@ -977,7 +988,7 @@ export class DevicePairing implements PairedDevices {
     try {
       this.onJoined(
         view,
-        deviceRunsWork(kind) ? request.data.found : undefined,
+        deviceRunsWork(entryKind) ? request.data.found : undefined,
         false,
         request.data.window === true,
       );
@@ -1321,33 +1332,22 @@ export class DevicePairing implements PairedDevices {
   /** When devices were last seen, and which wait to be removed; what cannot be read is nothing. */
   private loadSeen(): void {
     try {
-      const path = join(this.dir, FAILED_UPDATES_FILE);
-      if (existsSync(path))
-        this.failedUpdates = new Map(
-          Object.entries(
-            failedUpdatesFileSchema.parse(JSON.parse(readFileSync(path, "utf8"))).devices,
-          ),
-        );
+      const read = readSaved(this.dir, FAILED_UPDATES_FILE, failedUpdatesFileSchema);
+      if (read) this.failedUpdates = new Map(Object.entries(read.devices));
     } catch {
       this.onProblem("Which versions did not start on each computer cannot be read.");
     }
     try {
-      const path = join(this.dir, SOURCE_ALLOWED_FILE);
-      if (existsSync(path))
-        this.sourceAllowedIds = new Set(
-          sourceAllowedFileSchema.parse(JSON.parse(readFileSync(path, "utf8"))).devices,
-        );
+      const read = readSaved(this.dir, SOURCE_ALLOWED_FILE, sourceAllowedFileSchema);
+      if (read) this.sourceAllowedIds = new Set(read.devices);
     } catch {
       // Unread, every computer is asked again before it runs source.
       // i18n-exempt: a log line, never shown
       this.onProblem("Which computers may run this computer's source cannot be read.");
     }
     try {
-      const path = join(this.dir, SEEN_FILE);
-      if (existsSync(path))
-        this.seenAt = new Map(
-          Object.entries(seenFileSchema.parse(JSON.parse(readFileSync(path, "utf8"))).seen),
-        );
+      const read = readSaved(this.dir, SEEN_FILE, seenFileSchema);
+      if (read) this.seenAt = new Map(Object.entries(read.seen));
     } catch {
       this.seenUnreadable = true;
       this.onProblem("When devices were last seen cannot be read; Devices starts without it.");
@@ -1355,22 +1355,16 @@ export class DevicePairing implements PairedDevices {
     this.farewells.load();
     this.sshRecords.load();
     try {
-      const path = join(this.dir, REACHED_FILE);
-      if (existsSync(path))
-        this.reachedAt = new Map(
-          Object.entries(reachedFileSchema.parse(JSON.parse(readFileSync(path, "utf8"))).reached),
-        );
+      const read = readSaved(this.dir, REACHED_FILE, reachedFileSchema);
+      if (read) this.reachedAt = new Map(Object.entries(read.reached));
     } catch {
       this.onProblem(
         `Where devices last reached ${HERE.this} cannot be read; Devices starts without it.`,
       );
     }
     try {
-      const path = join(this.dir, WHEN_BACK_FILE);
-      if (existsSync(path))
-        this.whenBack = new Set(
-          whenBackFileSchema.parse(JSON.parse(readFileSync(path, "utf8"))).devices,
-        );
+      const read = readSaved(this.dir, WHEN_BACK_FILE, whenBackFileSchema);
+      if (read) this.whenBack = new Set(read.devices);
     } catch {
       this.onProblem("Which devices to remove once they are back cannot be read.");
     }

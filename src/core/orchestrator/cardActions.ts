@@ -1176,6 +1176,7 @@ export class CardActions {
             ...(effect.remove ? { remove: effect.remove } : {}),
             ...(effect.add ? { add: effect.add } : {}),
             ...(effect.addressForm ? { addressForm: effect.addressForm } : {}),
+            ...(effect.addFormCan ? { addFormCan: effect.addFormCan } : {}),
             ...(effect.update ? { update: effect.update } : {}),
             ...(effect.ability ? { ability: effect.ability } : {}),
             ...(effect.updateNow ? { updateNow: effect.updateNow } : {}),

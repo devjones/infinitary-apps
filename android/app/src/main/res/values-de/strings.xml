@@ -1559,6 +1559,13 @@
     <string name="devicesAbilityCardWorkOffTitle">%1$s keine Arbeit mehr geben?</string>
     <string name="devicesAbilityCardWorkOn">Neue Aufgaben können dort wieder starten.</string>
     <string name="devicesAbilityCardWorkOnTitle">Darf %1$s wieder Arbeit übernehmen?</string>
+    <string name="devicesAddControlOnlyResult">Dein erster Offizier bleibt auf %1$s. Der andere Computer kann ihn über das dort geöffnete Infinitary steuern und übernimmt keine Arbeit.</string>
+    <string name="devicesAddControlOnlyTitle">Einen Computer hinzufügen, der nur deinen ersten Offizier steuert</string>
+    <string name="devicesAddControlOnlyTitleNamed">Deinen %1$s nur zum Steuern deines ersten Offiziers hinzufügen</string>
+    <string name="devicesAddOnlyOpen">Öffne hier das Formular, in dem nur dieser Schalter an ist, dann füg ihn über seine Adresse, einen Link oder einen Befehl hinzu.</string>
+    <string name="devicesAddWorkOnlyResult">Dein erster Offizier bleibt auf %1$s. Der andere Computer führt nur die Projekte aus, die du ihm gibst, und kann deinen ersten Offizier nicht steuern.</string>
+    <string name="devicesAddWorkOnlyTitle">Einen Computer hinzufügen, der nur Arbeit übernimmt</string>
+    <string name="devicesAddWorkOnlyTitleNamed">Deinen %1$s nur zum Übernehmen von Arbeit hinzufügen</string>
     <string name="devicesAddressCardAdd">Hinzufügen</string>
     <string name="devicesAddressCardAsk">Nur dein Klick kann einen Computer hinzufügen, deshalb frage ich zuerst.</string>
     <string name="devicesAddressCardNoAccount">Diese Adresse nennt kein Benutzerkonto, also melde ich mich mit deinem Benutzernamen auf %1$s an. Wenn dein Konto dort anders heißt, sag es mir vorher.</string>
@@ -1679,6 +1686,7 @@
     <string name="devicesJoinPasteSub">Du erstellst ihn dort unter Einstellungen → Geräte oder fragst deinen ersten Offizier danach.</string>
     <string name="devicesJoinPickHint">Gib dein Konto ein und wähl dann deinen %1$s, um seine Adresse einzutragen.</string>
     <string name="devicesJoinReaching">%2$s unter %1$s wird erreicht …</string>
+    <string name="devicesJoinRefusedWorkOnly">Dieser Link übernimmt nur Arbeit, und %1$s steuert deinen ersten Offizier nur. Erstelle dort einen Link mit eingeschaltetem „Kann deinen ersten Offizier steuern“.</string>
     <string name="devicesJoinSetUpChip">Vom Computer deines ersten Offiziers einrichten</string>
     <string name="devicesJoinSetUpCompare">Wenn er diesen Computer unter %1$s hinzufügt, bittet dich der Computer deines ersten Offiziers, diese Zeile zu vergleichen.</string>
     <string name="devicesJoinSetUpCopy">Kopieren</string>
@@ -1698,7 +1706,10 @@
     <string name="devicesJoinSetUpWaiting">Warte darauf, dass der Computer deines ersten Offiziers diesen hinzufügt. Dieses Fenster öffnet dann von selbst deinen ersten Offizier.</string>
     <string name="devicesJoinShows">%2$s zeigt deinen ersten Offizier. Seine Karten, Aufgaben und Unterhaltung bleiben auf diesem %1$s.</string>
     <string name="devicesJoinStaysBeside">Hier läuft ein erster Offizier, der außerhalb dieses Fensters gestartet wurde. Beende ihn zuerst, um von diesem Fenster aus einem anderen Computer beizutreten.</string>
+    <string name="devicesJoinTakeWork">Arbeit für ihn übernehmen</string>
     <string name="devicesJoinTryAgain">Erneut versuchen</string>
+    <string name="devicesJoinWorkOnly">Über diesen Link kann %3$s Arbeit für den ersten Offizier auf dem %2$s unter %1$s übernehmen. Steuern kann er ihn nicht.</string>
+    <string name="devicesJoinWorkOnlySay">Er führt nur die Projekte aus, die du ihm gibst, mit eigenen Anmeldungen.</string>
     <string name="devicesJoinYourAccount">Dein Konto</string>
     <string name="devicesKeepsOwnCopy">Verwendet eine eigene Kopie von Infinitary</string>
     <string name="devicesMoveLookOff">Dein erster Offizier kann nicht nach Platz suchen, solange der Leitfaden Computer cleanup aus ist. Schalte ihn zuerst unter Einstellungen, Leitfäden ein.</string>
@@ -1814,6 +1825,9 @@
     <string name="devicesSourceTooOldNext">Installiere dort das neueste Infinitary-Release und wähle dann erneut Angleichen.</string>
     <string name="devicesSourceWentBack">%1$s ist zur vorherigen Kopie zurückgekehrt, weil sein Build des Codes dieses Computers diesen Computer nicht rechtzeitig erreicht hat.</string>
     <string name="devicesTakesNoWork">%1$s übernimmt keine Arbeit. Schalte dafür Kann Arbeit übernehmen unter Einstellungen → Geräte ein.</string>
+    <string name="devicesTerminalControlOnly">Er kann deinen ersten Offizier über das auf %1$s geöffnete Infinitary steuern und übernimmt keine Arbeit.</string>
+    <string name="devicesTerminalJoinedControlOnly">Beigetreten. %1$s übernimmt keine Arbeit für %2$s.</string>
+    <string name="devicesTerminalWorkOnly">Er übernimmt nur Arbeit und kann deinen ersten Offizier nicht steuern.</string>
     <string name="devicesUpdateApp">App aktualisieren</string>
     <string name="devicesUpdateAppNamed">Die App auf %1$s aktualisieren</string>
     <string name="devicesUpdateLater">Später aktualisieren</string>
@@ -1914,6 +1928,12 @@
     <string name="feedClaudeBypassWithheld">eine Claude-Code-Richtlinie lässt diesem Crewmitglied weder das Umgehen von Berechtigungen noch den automatischen Modus, daher kann es keine Befehle ausführen und keine Dateien bearbeiten</string>
     <string name="feedComputerControlOff">%1$s kann deinen ersten Offizier nicht mehr steuern.%2$s</string>
     <string name="feedComputerControlOn">%1$s kann deinen ersten Offizier jetzt steuern.%2$s</string>
+    <string name="feedComputerJoinedControlOnly">%2$s ist beigetreten. Er kann deinen ersten Offizier steuern und übernimmt keine Arbeit. Die Aufgaben und die Unterhaltung deines ersten Offiziers bleiben auf %1$s.</string>
+    <string name="feedComputerJoinedControlOnlyLocal">%2$s ist beigetreten. Er kann deinen ersten Offizier steuern und übernimmt keine Arbeit. Die Aufgaben und die Unterhaltung deines ersten Offiziers bleiben auf %1$s. Er hat sich in diesem Netzwerk mit %1$s verbunden.</string>
+    <string name="feedComputerJoinedControlOnlyPrivate">%2$s ist beigetreten. Er kann deinen ersten Offizier steuern und übernimmt keine Arbeit. Die Aufgaben und die Unterhaltung deines ersten Offiziers bleiben auf %1$s. Er hat sich in deinem privaten Netzwerk mit %1$s verbunden.</string>
+    <string name="feedComputerJoinedWorkOnly">%1$s ist beigetreten. Er übernimmt nur Arbeit und kann deinen ersten Offizier nicht steuern.</string>
+    <string name="feedComputerJoinedWorkOnlyLocal">%2$s ist beigetreten. Er übernimmt nur Arbeit und kann deinen ersten Offizier nicht steuern. Er hat sich in diesem Netzwerk mit %1$s verbunden.</string>
+    <string name="feedComputerJoinedWorkOnlyPrivate">%2$s ist beigetreten. Er übernimmt nur Arbeit und kann deinen ersten Offizier nicht steuern. Er hat sich in deinem privaten Netzwerk mit %1$s verbunden.</string>
     <string name="feedComputerLeft">%1$s hat deine Geräte verlassen.</string>
     <string name="feedComputerOtherFirstMate">%2$s führt jetzt Arbeit für einen anderen ersten Offizier aus. Seine Arbeit an %3$s endet, wenn du ihn %1$s entfernst.</string>
     <string name="feedComputerOutOfReach">%2$s ist außer Reichweite. Der Stand seiner Arbeit an %3$s wird %1$s aktualisiert, sobald er wieder da ist.</string>
@@ -4919,6 +4939,7 @@
     <string name="settingsDevicesAddByCommandWhen">Du kannst dort im Terminal tippen.</string>
     <string name="settingsDevicesAddByLink">Einen Link dort in Infinitary einfügen</string>
     <string name="settingsDevicesAddByLinkWhen">Du sitzt an diesem Computer, oder es ist ein Windows-PC.</string>
+    <string name="settingsDevicesAddCanRunLater">Kann deinen ersten Offizier ausführen stellst du später in seiner Zeile ein.</string>
     <string name="settingsDevicesAddComputer">Einen Computer</string>
     <string name="settingsDevicesAddFailed">Dieser Computer konnte nicht hinzugefügt werden.</string>
     <string name="settingsDevicesAddIt">Hinzufügen</string>
@@ -5072,6 +5093,7 @@
     <string name="settingsDevicesPanelCommandLabel">Neuer Befehl · ein anderer Computer</string>
     <string name="settingsDevicesPanelCommandNetwork">Er holt Infinitary von diesem Computer, daher brauchen beide dasselbe Netzwerk.</string>
     <string name="settingsDevicesPanelCommandRun">Führ dies einmal im Terminal auf dem anderen Computer aus, als der Benutzer, der dort die Arbeit ausführen soll.</string>
+    <string name="settingsDevicesPanelControlOnly">Er fügt einen Computer hinzu, der deinen ersten Offizier steuern kann und keine Arbeit übernimmt.</string>
     <string name="settingsDevicesPanelCopyCommand">Befehl kopieren</string>
     <string name="settingsDevicesPanelCopyLink">Link kopieren</string>
     <string name="settingsDevicesPanelLinkLabel">Neuer Link</string>
@@ -5088,6 +5110,7 @@
     <string name="settingsDevicesPanelUserCommandLogIn">Melde dich als der Benutzer an, der die Arbeit ausführen soll, und führ dies einmal im Terminal aus.</string>
     <string name="settingsDevicesPanelUserCommandLogInWindows">Melde dich bei Windows als der Benutzer an, der die Arbeit ausführen soll, installiere dort Infinitary und führ dies einmal in PowerShell aus.</string>
     <string name="settingsDevicesPanelUserCommandSwitchBack">Wechsle zurück, sobald dort steht, dass er beigetreten ist.</string>
+    <string name="settingsDevicesPanelWorkOnly">Er fügt einen Computer hinzu, der nur Arbeit übernimmt und deinen ersten Offizier nicht steuern kann.</string>
     <string name="settingsDevicesPhoneAppCodeLabel">Scanne diesen Code mit der Kamera deines Telefons, um Infinitary im App Store zu öffnen</string>
     <string name="settingsDevicesPhoneCodeLabel">Scanne diesen Code in Infinitary auf deinem Telefon</string>
     <string name="settingsDevicesPhonePlayCodeLabel">Scanne diesen Code mit der Kamera deines Telefons, um Infinitary bei Google Play zu öffnen</string>
@@ -5277,7 +5300,7 @@
     <string name="settingsDevicesWorksOnce">funktioniert einmal · noch %1$s</string>
     <string name="settingsFirstMatesLabel">Deine ersten Offiziere</string>
     <string name="settingsFirstMatesListedAsWork">%1$s führt diesen Computer als einen, der Arbeit ausführt; hier läuft keine</string>
-    <string name="settingsFirstMatesRunsWork">Dieser Computer führt seine Arbeit aus</string>
+    <string name="settingsFirstMatesRunsWork">Dieser Computer übernimmt Arbeit für ihn</string>
     <string name="settingsFirstMatesSay">Das Fenster zeigt jeweils einen. Wechsle oben im Fenster oder hier.</string>
     <string name="settingsFirstMatesSwitch">Wechseln</string>
     <string name="settingsFirstMatesSwitchNamed">Zu %1$s wechseln</string>
@@ -7251,6 +7274,7 @@
     <string name="viewBrowserAddressUpdateThere">Aktualisiere Infinitary auf %1$s, bevor du hier eine Adresse eingibst.</string>
     <string name="viewBrowserHttpUpdateThere">Aktualisiere Infinitary auf %1$s, bevor du hier eine Seite über http öffnest.</string>
     <string name="viewControlOnAgain">Dieser Computer kann deinen ersten Offizier auf %1$s wieder steuern.</string>
+    <string name="viewDevicesAddAbilitiesUpdateThere">Aktualisiere Infinitary auf %1$s, bevor du beim Hinzufügen eines Computers auswählst, was er kann.</string>
     <string name="viewFromHomeOnly">Das gibt es nur in den Einstellungen auf %1$s. Wähle es dort auf dieser Karte.</string>
     <string name="viewFromHomeOnlyThere">Das gibt es nur in den Einstellungen auf dem Computer deines ersten Offiziers. Wähle es dort auf dieser Karte.</string>
     <string name="viewGoogleUpdateThere">Aktualisiere Infinitary auf %1$s, um dich von hier aus bei Google anzumelden.</string>

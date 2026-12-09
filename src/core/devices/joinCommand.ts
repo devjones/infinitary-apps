@@ -395,7 +395,9 @@ const MAC_SCRIPT = [
   'if [ "$r" != 0 ]; then bad=$r; shift 15; while [ $# -gt 0 ]; do A="$1"; H="${1%%:*}"; k -o /dev/null "https://$A/" 2>/dev/null; r=$?; if [ "$r" = 0 ]; then bad=0; break; fi; if [ "$r" = 90 ]; then bad=90; fi; shift; done; r=$bad; fi',
   `if [ "$r" = 90 ]; then ${say([`Something answered at ${HOST}, but not the ${COMPUTER.one} that made this command.`, "Nothing was sent to it."])}; exit 1; fi`,
   `if [ "$r" != 0 ]; then ${say([`Could not reach ${NAME} at ${HOST}.`, `Both ${COMPUTER.many} need the same network, or the same private network.`])}; exit 1; fi`,
-  say(macAsk(NAME, USER)),
+  // What the link's add form allowed, from its `can` part, which only a narrowed link has.
+  // i18n-exempt: shell code; its words come from macAsk
+  `case "$L" in *"&can=work"*) ${say(macAsk(NAME, USER, "work"))};; *"&can=control"*) ${say(macAsk(NAME, USER, "control"))};; *) ${say(macAsk(NAME, USER))};; esac`,
   'printf "%s" "Type yes to agree: "; read -r a || a=""',
   `if [ "$a" != yes ]; then ${say([NOTHING_CHANGED])}; exit 1; fi`,
   // Linux keeps the copy in this user's own cache, never a shared /tmp, which may forbid running it.

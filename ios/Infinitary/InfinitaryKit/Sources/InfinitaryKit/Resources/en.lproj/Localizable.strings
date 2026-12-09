@@ -1325,6 +1325,13 @@
 "devicesAbilityCardWorkOffTitle" = "Stop giving %1$@ work?";
 "devicesAbilityCardWorkOn" = "New tasks can start there again.";
 "devicesAbilityCardWorkOnTitle" = "Let %1$@ take work again?";
+"devicesAddControlOnlyResult" = "Your first mate stays on %1$@. That computer can control it from Infinitary opened there and takes no work.";
+"devicesAddControlOnlyTitle" = "Add a computer that only controls your first mate";
+"devicesAddControlOnlyTitleNamed" = "Add your %1$@ to only control your first mate";
+"devicesAddOnlyOpen" = "Open the form here with only that switch on, then add it by its address, a link or a command.";
+"devicesAddWorkOnlyResult" = "Your first mate stays on %1$@. That computer runs only the projects you give it and cannot control your first mate.";
+"devicesAddWorkOnlyTitle" = "Add a computer that only takes work";
+"devicesAddWorkOnlyTitleNamed" = "Add your %1$@ to only take work";
 "devicesAddressCardAdd" = "Add it";
 "devicesAddressCardAsk" = "Only your click can add a computer, so I ask first.";
 "devicesAddressCardNoAccount" = "This address names no account, so I sign in with your user name on %1$@. If your account there has another name, tell me first.";
@@ -1433,6 +1440,7 @@
 "devicesJoinPasteSub" = "You make it there, in Settings → Devices, or by asking your first mate.";
 "devicesJoinPickHint" = "Type your account, then pick your %1$@ to fill its address.";
 "devicesJoinReaching" = "Reaching the %2$@ at %1$@…";
+"devicesJoinRefusedWorkOnly" = "That link only takes work, and %1$@ only controls your first mate. Make a link there with Can control your first mate on.";
 "devicesJoinSetUpChip" = "Set up from your first mate’s computer";
 "devicesJoinSetUpCompare" = "When it adds this computer at %1$@, your first mate’s computer asks you to compare this line.";
 "devicesJoinSetUpCopy" = "Copy";
@@ -1452,7 +1460,10 @@
 "devicesJoinSetUpWaiting" = "Waiting for your first mate’s computer to add this one. This window then opens your first mate by itself.";
 "devicesJoinShows" = "%2$@ shows your first mate. Its cards, tasks and conversation stay on that %1$@.";
 "devicesJoinStaysBeside" = "A first mate started outside this window runs here. Stop it first to join another computer from this window.";
+"devicesJoinTakeWork" = "Take work for it";
 "devicesJoinTryAgain" = "Try again";
+"devicesJoinWorkOnly" = "This link lets %3$@ take work for the first mate on the %2$@ at %1$@. It cannot control it.";
+"devicesJoinWorkOnlySay" = "It runs only the projects you give it, with sign-ins of its own.";
 "devicesJoinYourAccount" = "Your account";
 "devicesKeepsOwnCopy" = "Runs a copy of Infinitary of its own";
 "devicesMoveLookOff" = "Your first mate cannot look for space while the Computer cleanup runbook is off. Turn it on in Settings, Runbooks, first.";
@@ -1568,6 +1579,9 @@
 "devicesSourceTooOldNext" = "Install the newest Infinitary release there, then choose Match again.";
 "devicesSourceWentBack" = "%1$@ went back to the copy it ran before, because its build of this computer's code did not reach this computer in time.";
 "devicesTakesNoWork" = "%1$@ takes no work. Turn on Can take work for it in Settings → Devices.";
+"devicesTerminalControlOnly" = "It can control your first mate from Infinitary opened on %1$@, and takes no work.";
+"devicesTerminalJoinedControlOnly" = "Joined. %1$@ takes no work for %2$@.";
+"devicesTerminalWorkOnly" = "It takes work only and cannot control your first mate.";
 "devicesUpdateApp" = "Update app";
 "devicesUpdateAppNamed" = "Update the app on %1$@";
 "devicesUpdateLater" = "Update later";
@@ -1660,6 +1674,12 @@
 "feedClaudeBypassWithheld" = "a Claude Code policy leaves this crewmate neither permission bypass nor auto mode, so it cannot run commands or edit files";
 "feedComputerControlOff" = "%1$@ can no longer control your first mate.%2$@";
 "feedComputerControlOn" = "%1$@ can control your first mate now.%2$@";
+"feedComputerJoinedControlOnly" = "%2$@ joined. It can control your first mate and takes no work. Your first mate's tasks and conversation stay on %1$@.";
+"feedComputerJoinedControlOnlyLocal" = "%2$@ joined. It can control your first mate and takes no work. Your first mate's tasks and conversation stay on %1$@. It reached %1$@ on this network.";
+"feedComputerJoinedControlOnlyPrivate" = "%2$@ joined. It can control your first mate and takes no work. Your first mate's tasks and conversation stay on %1$@. It reached %1$@ on your private network.";
+"feedComputerJoinedWorkOnly" = "%1$@ joined. It takes work only and cannot control your first mate.";
+"feedComputerJoinedWorkOnlyLocal" = "%2$@ joined. It takes work only and cannot control your first mate. It reached %1$@ on this network.";
+"feedComputerJoinedWorkOnlyPrivate" = "%2$@ joined. It takes work only and cannot control your first mate. It reached %1$@ on your private network.";
 "feedComputerLeft" = "%1$@ left.";
 "feedComputerOtherFirstMate" = "%2$@ runs work for another first mate now. Its work on %3$@ stops when you remove it %1$@.";
 "feedComputerOutOfReach" = "%2$@ is out of reach. Its work on %3$@ catches up %1$@ when it is back.";
@@ -4245,6 +4265,7 @@
 "settingsDevicesAddByCommandWhen" = "You can type in Terminal there.";
 "settingsDevicesAddByLink" = "Paste a link into Infinitary there";
 "settingsDevicesAddByLinkWhen" = "You’re at that computer, or it is a Windows PC.";
+"settingsDevicesAddCanRunLater" = "Can run your first mate is set later, on its row.";
 "settingsDevicesAddComputer" = "A computer";
 "settingsDevicesAddFailed" = "Could not add this computer.";
 "settingsDevicesAddIt" = "Add it";
@@ -4390,6 +4411,7 @@
 "settingsDevicesPanelCommandLabel" = "New command · another computer";
 "settingsDevicesPanelCommandNetwork" = "It gets Infinitary from this computer, so both need the same network.";
 "settingsDevicesPanelCommandRun" = "Run this once in Terminal on the other computer, as the user who should run its work.";
+"settingsDevicesPanelControlOnly" = "It adds a computer that can control your first mate and takes no work.";
 "settingsDevicesPanelCopyCommand" = "Copy command";
 "settingsDevicesPanelCopyLink" = "Copy link";
 "settingsDevicesPanelLinkLabel" = "New link";
@@ -4406,6 +4428,7 @@
 "settingsDevicesPanelUserCommandLogIn" = "Log in as the user who should run the work, and run this once in Terminal.";
 "settingsDevicesPanelUserCommandLogInWindows" = "Sign in to Windows as the user who should run the work, install Infinitary there, and run this once in PowerShell.";
 "settingsDevicesPanelUserCommandSwitchBack" = "Switch back when it says it joined.";
+"settingsDevicesPanelWorkOnly" = "It adds a computer that takes work only and cannot control your first mate.";
 "settingsDevicesPhoneAppCodeLabel" = "Scan this code with your phone’s camera to open Infinitary on the App Store";
 "settingsDevicesPhoneCodeLabel" = "Scan this code inside Infinitary on your phone";
 "settingsDevicesPhonePlayCodeLabel" = "Scan this code with your phone’s camera to open Infinitary on Google Play";
@@ -4567,7 +4590,7 @@
 "settingsDevicesWorksOnce" = "works once · %1$@ left";
 "settingsFirstMatesLabel" = "Your first mates";
 "settingsFirstMatesListedAsWork" = "%1$@ lists this computer as one that runs work; none runs here";
-"settingsFirstMatesRunsWork" = "This computer runs its work";
+"settingsFirstMatesRunsWork" = "This computer takes work for it";
 "settingsFirstMatesSay" = "The window shows one at a time. Switch at the top of the window, or here.";
 "settingsFirstMatesSwitch" = "Switch";
 "settingsFirstMatesSwitchNamed" = "Switch to %1$@";
@@ -6353,6 +6376,7 @@
 "viewBrowserAddressUpdateThere" = "Update Infinitary on %1$@ before typing an address here.";
 "viewBrowserHttpUpdateThere" = "Update Infinitary on %1$@ before opening a site over http here.";
 "viewControlOnAgain" = "This computer can control your first mate on %1$@ again.";
+"viewDevicesAddAbilitiesUpdateThere" = "Update Infinitary on %1$@ before choosing what a computer can do as you add it.";
 "viewFromHomeOnly" = "This is in Settings on %1$@ only. Choose it on this card there.";
 "viewFromHomeOnlyThere" = "This is in Settings on your first mate's computer only. Choose it on this card there.";
 "viewGoogleUpdateThere" = "Update Infinitary on %1$@ to sign in to Google from here.";

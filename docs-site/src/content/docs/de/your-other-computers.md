@@ -5,7 +5,7 @@ source:
   "#the-computer-where-your-first-mate-lives":
     "4b2f3b5445024d6a"
   "#add-a-computer":
-    "672695e1ba6e8f81"
+    "4c6a82734bedff90"
   "#control-your-first-mate-from-another-computer":
     "6611076f89277d62"
   "#keep-several-first-mates":
@@ -13,7 +13,9 @@ source:
   "#rename-a-computer":
     "b1feef273d5da84f"
   "#choose-what-a-computer-can-do":
-    "9998e7cf3fce411f"
+    "43c4df03c159b3ad"
+  "#add-a-computer-that-only-takes-work":
+    "5984b9c3f468ad3f"
   "#a-computer-that-runs-work":
     "356750b387362295"
   "#disk-space-on-a-computer-that-runs-work":
@@ -79,7 +81,7 @@ War Infinitary auf jenem Computer geschlossen, als er hinzugefügt wurde, öffne
 Ein Windows-PC tritt stattdessen mit **Link einfügen** bei.
 
 Unter der Adresse bietet **Kannst du dort „Entfernte Anmeldung“ nicht aktivieren?** zwei andere Wege.
-Jeder fügt dieselbe Art von Computer hinzu.
+Jeder fügt einen Computer hinzu, der kann, was die Schalter darüber sagen (siehe [Einen Computer hinzufügen, der nur Arbeit übernimmt](#add-a-computer-that-only-takes-work)).
 
 **Einen Link dort in Infinitary einfügen**, wenn du an jenem Computer bist oder er ein Windows-PC ist.
 Kopier den Link und öffne dann Infinitary auf dem anderen Computer zum ersten Mal.
@@ -141,7 +143,6 @@ Schaltest du ihn aus, werden die Fenster dieses Computers sofort getrennt; er bl
 Schaltest du ihn aus, enden die Aufgaben, die schon dort laufen, dort, keine neue Aufgabe startet dort, und seine Projekte laufen auf dem Computer, auf dem dein erster Offizier lebt.
 Bevor ein Schalter ausgeht, wirst du gefragt, und schaltest du den letzten von **Kann deinen ersten Offizier steuern**, **Kann Arbeit übernehmen** und **Kann deinen ersten Offizier ausführen** (unten) aus, wirst du stattdessen gefragt, ob du den Computer entfernen willst.
 Ein Schalter, den ein Computer nicht nutzen kann, bleibt aus und sagt, warum: Ein Telefon steuert zum Beispiel nur.
-Jeder Computer, den du hinzufügst, kann beides, bis du es änderst.
 
 Auf dem Computer, auf dem dein erster Offizier lebt, hat ein Computer, der Arbeit ausführt, zwei weitere Schalter:
 
@@ -152,6 +153,19 @@ Auf dem Computer, auf dem dein erster Offizier lebt, hat ein Computer, der Arbei
 
 Kein Schalter wartet auf einen anderen.
 Auf dem Computer, der deinen ersten Offizier ausführt, fragt das Ausschalten von **Führt deinen ersten Offizier aus**, **Kann deinen ersten Offizier ausführen** oder **Kann deinen ersten Offizier steuern** zuerst, auf welchen Computer dein erster Offizier umzieht.
+
+### Einen Computer hinzufügen, der nur Arbeit übernimmt {#add-a-computer-that-only-takes-work}
+
+**+ Einen Computer** zeigt dieselben zwei Schalter unter **Was er kann**, beide an, über der Adresse, dem Link und dem Befehl.
+Um einen Computer hinzuzufügen, der nur die Arbeit deiner Projekte ausführt, schalte dort **Kann deinen ersten Offizier steuern** aus und füg ihn dann über seine Adresse, einen Link oder einen Befehl hinzu.
+Um einen hinzuzufügen, der nur deinen ersten Offizier steuert, schalte stattdessen **Kann Arbeit übernehmen** aus.
+Beide auszuschalten geht nicht: Schaltest du den aus, der noch an ist, geht der andere an.
+
+Der Computer tritt mit nicht mehr bei, als du gewählt hast.
+Sein Link sagt das dort, wo du ihn einfügst, und **Arbeit für ihn übernehmen** ersetzt **Von hier aus steuern**; der Befehl sagt es im Terminal; die Aktivität sagt es, wenn er beitritt.
+Ein Computer, der schon einen eigenen ersten Offizier hat, kann nur beitreten, um deinen zu steuern, daher funktioniert ein Link, der nur Arbeit übernimmt, dort nicht.
+Ob dein erster Offizier auf diesen Computer umzieht, wählst du nicht hier: Sobald er beigetreten ist, wählst du das in seiner Zeile.
+Du kannst deinen ersten Offizier auch um einen Computer bitten, der nur Arbeit übernimmt; seine Karte öffnet **+ Einen Computer** mit diesem Schalter schon aus.
 
 ## Ein Computer, der Arbeit ausführt {#a-computer-that-runs-work}
 

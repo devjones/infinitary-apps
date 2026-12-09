@@ -1501,6 +1501,13 @@
     <string name="devicesAbilityCardWorkOffTitle">不再給 %1$s 派工作？</string>
     <string name="devicesAbilityCardWorkOn">新任務可以重新在那裡開始。</string>
     <string name="devicesAbilityCardWorkOnTitle">允許 %1$s 重新接工作？</string>
+    <string name="devicesAddControlOnlyResult">你的大副留在%1$s上。那台電腦可以在那裡開啟的 Infinitary 中控制它，不接工作。</string>
+    <string name="devicesAddControlOnlyTitle">加入只控制你的大副的電腦</string>
+    <string name="devicesAddControlOnlyTitleNamed">加入你的 %1$s，只用來控制你的大副</string>
+    <string name="devicesAddOnlyOpen">在這裡打開只開啟該開關的表單，然後透過它的位址、連結或指令加入它。</string>
+    <string name="devicesAddWorkOnlyResult">你的大副留在%1$s上。那台電腦只執行你交給它的專案，無法控制你的大副。</string>
+    <string name="devicesAddWorkOnlyTitle">加入只接工作的電腦</string>
+    <string name="devicesAddWorkOnlyTitleNamed">加入你的 %1$s，只用來接工作</string>
     <string name="devicesAddressCardAdd">加入</string>
     <string name="devicesAddressCardAsk">只有你的點擊才能加入電腦，所以我先問你。</string>
     <string name="devicesAddressCardNoAccount">這個位址沒有寫帳號名稱，所以我會用你在%1$s上的使用者名稱登入。如果你在那邊的帳號名稱不同，請先告訴我。</string>
@@ -1618,6 +1625,7 @@
     <string name="devicesJoinPasteSub">在那台電腦的「設定 → 裝置」中產生，或請你的大副產生。</string>
     <string name="devicesJoinPickHint">輸入你的帳號，再選擇你的 %1$s 來填入它的位址。</string>
     <string name="devicesJoinReaching">正在連絡位於 %1$s 的 %2$s…</string>
+    <string name="devicesJoinRefusedWorkOnly">這個連結只接工作，而 %1$s 只控制你的大副。請在那邊建立一個開啟「可以控制你的大副」的連結。</string>
     <string name="devicesJoinSetUpChip">從你大副的電腦上設定</string>
     <string name="devicesJoinSetUpCompare">在 %1$s 加入這台電腦時，你大副的電腦會請你比對這一行。</string>
     <string name="devicesJoinSetUpCopy">拷貝</string>
@@ -1637,7 +1645,10 @@
     <string name="devicesJoinSetUpWaiting">正在等待你大副的電腦加入這台電腦。之後這個視窗會自己打開你的大副。</string>
     <string name="devicesJoinShows">%2$s 會顯示你的大副。它的卡片、任務和對話都留在那台 %1$s 上。</string>
     <string name="devicesJoinStaysBeside">這裡執行著一個在此視窗之外啟動的大副。要從此視窗加入另一台電腦，請先停止它。</string>
+    <string name="devicesJoinTakeWork">為它接工作</string>
     <string name="devicesJoinTryAgain">再試一次</string>
+    <string name="devicesJoinWorkOnly">這個連結讓 %3$s 為位於 %1$s 的 %2$s 上的大副接工作。它無法控制該大副。</string>
+    <string name="devicesJoinWorkOnlySay">它只執行你交給它的專案，使用它自己的登入。</string>
     <string name="devicesJoinYourAccount">你的帳號</string>
     <string name="devicesKeepsOwnCopy">正在執行自己的 Infinitary 副本</string>
     <string name="devicesMoveLookOff">Computer cleanup 作業手冊關閉時，你的大副無法查找可騰出的空間。請先在 設定、作業手冊 中開啟它。</string>
@@ -1753,6 +1764,9 @@
     <string name="devicesSourceTooOldNext">請在那台電腦上安裝最新的 Infinitary 版本，然後再次選擇「對齊」。</string>
     <string name="devicesSourceWentBack">%1$s 已回到先前執行的副本，因為它用這台電腦的程式碼建置的版本沒有及時連上這台電腦。</string>
     <string name="devicesTakesNoWork">%1$s 不接工作。請在設定 → 裝置中為它開啟「可以接工作」。</string>
+    <string name="devicesTerminalControlOnly">它可以在 %1$s 上開啟的 Infinitary 中控制你的大副，不接工作。</string>
+    <string name="devicesTerminalJoinedControlOnly">已加入。%1$s 不為 %2$s 接工作。</string>
+    <string name="devicesTerminalWorkOnly">它只接工作，無法控制你的大副。</string>
     <string name="devicesUpdateApp">更新應用程式</string>
     <string name="devicesUpdateAppNamed">更新 %1$s 上的應用程式</string>
     <string name="devicesUpdateLater">稍後更新</string>
@@ -1851,6 +1865,12 @@
     <string name="feedClaudeBypassWithheld">一項 Claude Code 政策讓這位船員既不能使用權限繞過也不能使用自動模式，因此它無法執行指令或編輯檔案</string>
     <string name="feedComputerControlOff">%1$s 不能再控制你的大副了。%2$s</string>
     <string name="feedComputerControlOn">%1$s 現在可以控制你的大副了。%2$s</string>
+    <string name="feedComputerJoinedControlOnly">%2$s 已加入。它可以控制你的大副，不接工作。你的大副的任務和對話留在%1$s上。</string>
+    <string name="feedComputerJoinedControlOnlyLocal">%2$s 已加入。它可以控制你的大副，不接工作。你的大副的任務和對話留在%1$s上。它透過這個網路連上%1$s。</string>
+    <string name="feedComputerJoinedControlOnlyPrivate">%2$s 已加入。它可以控制你的大副，不接工作。你的大副的任務和對話留在%1$s上。它透過你的私人網路連上%1$s。</string>
+    <string name="feedComputerJoinedWorkOnly">%1$s 已加入。它只接工作，無法控制你的大副。</string>
+    <string name="feedComputerJoinedWorkOnlyLocal">%2$s 已加入。它只接工作，無法控制你的大副。它透過這個網路連上%1$s。</string>
+    <string name="feedComputerJoinedWorkOnlyPrivate">%2$s 已加入。它只接工作，無法控制你的大副。它透過你的私人網路連上%1$s。</string>
     <string name="feedComputerLeft">%1$s 已退出。</string>
     <string name="feedComputerOtherFirstMate">%2$s 現在為另一位大副執行工作。你%1$s移除它後，它在 %3$s 上的工作就會停止。</string>
     <string name="feedComputerOutOfReach">%2$s 連絡不上。它回來後，它在 %3$s 上的工作會%1$s補上。</string>
@@ -4751,6 +4771,7 @@
     <string name="settingsDevicesAddByCommandWhen">你可以在那裡的 Terminal 中輸入。</string>
     <string name="settingsDevicesAddByLink">在那裡的 Infinitary 中貼上連結</string>
     <string name="settingsDevicesAddByLinkWhen">你就在那台電腦前，或它是 Windows 電腦。</string>
+    <string name="settingsDevicesAddCanRunLater">「可以執行你的大副」稍後在它的那一列設定。</string>
     <string name="settingsDevicesAddComputer">一台電腦</string>
     <string name="settingsDevicesAddFailed">無法加入這台電腦。</string>
     <string name="settingsDevicesAddIt">加入</string>
@@ -4902,6 +4923,7 @@
     <string name="settingsDevicesPanelCommandLabel">新指令 · 另一台電腦</string>
     <string name="settingsDevicesPanelCommandNetwork">它會從這台電腦取得 Infinitary，所以兩台電腦需要在同一個網路上。</string>
     <string name="settingsDevicesPanelCommandRun">在另一台電腦的「終端機」中執行一次，並以要執行它工作的使用者身分執行。</string>
+    <string name="settingsDevicesPanelControlOnly">它會加入一台可以控制你的大副、不接工作的電腦。</string>
     <string name="settingsDevicesPanelCopyCommand">複製指令</string>
     <string name="settingsDevicesPanelCopyLink">複製連結</string>
     <string name="settingsDevicesPanelLinkLabel">新連結</string>
@@ -4918,6 +4940,7 @@
     <string name="settingsDevicesPanelUserCommandLogIn">以要執行工作的使用者身分登入，然後在「終端機」中執行一次。</string>
     <string name="settingsDevicesPanelUserCommandLogInWindows">以要執行工作的使用者身分登入 Windows，在該使用者下安裝 Infinitary，然後在 PowerShell 中執行一次。</string>
     <string name="settingsDevicesPanelUserCommandSwitchBack">等它顯示已加入後再切換回來。</string>
+    <string name="settingsDevicesPanelWorkOnly">它會加入一台只接工作、無法控制你的大副的電腦。</string>
     <string name="settingsDevicesPhoneAppCodeLabel">用手機相機掃描這個條碼，在 App Store 開啟 Infinitary</string>
     <string name="settingsDevicesPhoneCodeLabel">在手機上的 Infinitary 中掃描這個條碼</string>
     <string name="settingsDevicesPhonePlayCodeLabel">用手機相機掃描這個條碼，在 Google Play 開啟 Infinitary</string>
@@ -5100,7 +5123,7 @@
     <string name="settingsDevicesWorksOnce">只能用一次 · 剩餘 %1$s</string>
     <string name="settingsFirstMatesLabel">你的大副</string>
     <string name="settingsFirstMatesListedAsWork">%1$s 將這台電腦列為執行工作的電腦，但這裡沒有執行任何工作</string>
-    <string name="settingsFirstMatesRunsWork">這台電腦執行它的工作</string>
+    <string name="settingsFirstMatesRunsWork">這台電腦為它接工作</string>
     <string name="settingsFirstMatesSay">視窗一次顯示一位。在視窗頂部或這裡切換。</string>
     <string name="settingsFirstMatesSwitch">切換</string>
     <string name="settingsFirstMatesSwitchNamed">切換到 %1$s</string>
@@ -7027,6 +7050,7 @@
     <string name="viewBrowserAddressUpdateThere">請先更新 %1$s 上的 Infinitary，才能在這裡輸入位址。</string>
     <string name="viewBrowserHttpUpdateThere">請先更新 %1$s 上的 Infinitary，才能在這裡透過 http 開啟網站。</string>
     <string name="viewControlOnAgain">這部電腦又可以控制 %1$s 上的大副了。</string>
+    <string name="viewDevicesAddAbilitiesUpdateThere">請先更新 %1$s 上的 Infinitary，才能在加入電腦時選擇它能做什麼。</string>
     <string name="viewFromHomeOnly">這只在 %1$s 的設定裡。請在那裡的這張卡片上選擇。</string>
     <string name="viewFromHomeOnlyThere">這只在大副的電腦的設定裡。請在那裡的這張卡片上選擇。</string>
     <string name="viewGoogleUpdateThere">請先更新 %1$s 上的 Infinitary，才能從這裡登入 Google。</string>

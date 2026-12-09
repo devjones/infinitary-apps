@@ -18,6 +18,7 @@ import { DevicesTabView } from "./DevicesTab";
 import {
   type DevicesTabViewProps,
   joinedNoticeClears,
+  joinedPanel,
   reachRefusalAfter,
   reachRefusalOf,
 } from "./devicesState";
@@ -357,6 +358,64 @@ describe("Settings -> Devices", () => {
     expect(
       render({ askingAddress: true, packageUpdate: { ...AIR, kind: "mac", name: "Ubuntu" } }),
     ).not.toContain("data-device-other-ways");
+  });
+
+  // INF-9920's spec, part 2: "a What it can do group with Can control your first mate and
+  // Can take work above the link, command and address field".
+  it("asks what the computer can do above the address field, the link and the command", () => {
+    const html = render({
+      askingAddress: true,
+      addAbilities: { control: false, work: true },
+      onAddAbilities: noop,
+    });
+    const group = html.indexOf("data-device-add-abilities");
+    expect(group).toBeGreaterThan(-1);
+    expect(group).toBeLessThan(html.indexOf('id="device-remote-login"'));
+    expect(group).toBeLessThan(html.indexOf("data-device-other-ways"));
+    expect(html).toMatch(/data-ability="control"(?![^>]*data-on)/);
+    expect(html).toMatch(/data-ability="work"[^>]*data-on=""/);
+    expect(html).toContain("Can run your first mate is set later, on its row.");
+    // A Windows home's link and command alone carry it too.
+    const alone = render({
+      askingAddress: true,
+      addAbilities: { control: true, work: true },
+      onAddAbilities: noop,
+      addresses: { addresses: [], chosen: null, current: null, addsByAddress: false },
+    });
+    expect(alone.indexOf("data-device-add-abilities")).toBeLessThan(
+      alone.indexOf("data-device-other-ways"),
+    );
+    // A package update asks nothing of the kind.
+    expect(
+      render({
+        askingAddress: true,
+        addAbilities: { control: true, work: true },
+        onAddAbilities: noop,
+        packageUpdate: { ...AIR, kind: "mac", name: "Ubuntu" },
+      }),
+    ).not.toContain("data-device-add-abilities");
+  });
+
+  it("says a link made with one switch off adds a computer that does only that", () => {
+    const panel = (link: string, make: "link" | "command") =>
+      words(
+        render({
+          panel: {
+            state: "open",
+            invite: { id: "l1", link, kind: "mac", expiresAt: NOW + 581_000 },
+            make,
+          },
+        }),
+      );
+    const workOnly = panel(`${LINK.replace("as=view", "as=mac")}&can=work`, "link");
+    expect(workOnly).toContain(
+      "It adds a computer that takes work only and cannot control your first mate.",
+    );
+    expect(workOnly).not.toContain("can run work for it");
+    expect(panel(`${LINK.replace("as=view", "as=mac")}&can=control`, "command")).toContain(
+      "It adds a computer that can control your first mate and takes no work.",
+    );
+    expect(panel(LINK.replace("as=view", "as=mac"), "link")).toContain("can run work for it");
   });
 
   it("asks for the other Mac's address, the one the captain uses with SSH", () => {
@@ -1434,6 +1493,26 @@ describe("Settings -> Devices", () => {
     expect(joinedNoticeClears(panel, [signedIn])).toBe(true);
     expect(joinedNoticeClears({ ...panel, awaitingSignIn: false }, [signedIn])).toBe(false);
     expect(joinedNoticeClears({ ...panel, deviceId: "other" }, [signedIn])).toBe(false);
+  });
+
+  // docs/devices.md, "Choosing what it can do": a computer whose link's form turned Can take
+  // work off takes no work, so its joined panel offers no project and waits for no sign-in.
+  it("offers a project only to a computer that joined to take work", () => {
+    const joined = {
+      type: "device_joined",
+      deviceId: "mini",
+      name: "Mac mini",
+      kind: "mac",
+    } as const;
+    expect(joinedPanel({ ...joined, can: "control" })).toMatchObject({
+      work: false,
+      awaitingSignIn: false,
+    });
+    expect(joinedPanel({ ...joined, can: "work" })).toMatchObject({
+      work: true,
+      awaitingSignIn: true,
+    });
+    expect(joinedPanel(joined)).toMatchObject({ work: true, awaitingSignIn: true });
   });
 
   it("says a device joined in the same words on the panel and in the feed", () => {

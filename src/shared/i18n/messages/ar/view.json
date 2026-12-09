@@ -2,6 +2,7 @@
   "viewBrowserAddressUpdateThere": "حدّث Infinitary على {mac} قبل كتابة عنوان هنا.",
   "viewBrowserHttpUpdateThere": "حدّث Infinitary على {mac} قبل فتح موقع عبر http هنا.",
   "viewControlOnAgain": "يمكن لهذا الحاسوب التحكم في نائب القبطان على {name} مجددًا.",
+  "viewDevicesAddAbilitiesUpdateThere": "حدّث Infinitary على {mac} قبل اختيار ما يمكن للحاسوب فعله عند إضافته.",
   "viewFromHomeOnly": "هذا موجود في الإعدادات على {mac} فقط. اختره من هذه البطاقة هناك.",
   "viewFromHomeOnlyThere": "هذا موجود في الإعدادات على حاسوب نائب القبطان فقط. اختره من هذه البطاقة هناك.",
   "viewGoogleUpdateThere": "حدّث Infinitary على {mac} لتسجيل الدخول إلى Google من هنا.",

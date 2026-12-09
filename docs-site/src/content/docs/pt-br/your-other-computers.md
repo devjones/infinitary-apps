@@ -5,7 +5,7 @@ source:
   "#the-computer-where-your-first-mate-lives":
     "4b2f3b5445024d6a"
   "#add-a-computer":
-    "672695e1ba6e8f81"
+    "4c6a82734bedff90"
   "#control-your-first-mate-from-another-computer":
     "6611076f89277d62"
   "#keep-several-first-mates":
@@ -13,7 +13,9 @@ source:
   "#rename-a-computer":
     "b1feef273d5da84f"
   "#choose-what-a-computer-can-do":
-    "9998e7cf3fce411f"
+    "43c4df03c159b3ad"
+  "#add-a-computer-that-only-takes-work":
+    "5984b9c3f468ad3f"
   "#a-computer-that-runs-work":
     "356750b387362295"
   "#disk-space-on-a-computer-that-runs-work":
@@ -79,7 +81,7 @@ Se o Infinitary estava fechado naquele computador quando ele foi adicionado, ele
 Um PC com Windows entra com **Colar o link dele**.
 
 Abaixo do endereço, **Não dá para ativar o Login Remoto lá?** oferece outros dois jeitos.
-Cada um adiciona o mesmo tipo de computador.
+Cada um adiciona um computador que pode fazer o que dizem os interruptores acima deles (veja [Adicione um computador que só aceita trabalho](#add-a-computer-that-only-takes-work)).
 
 **Colar um link no Infinitary de lá**, quando você está naquele computador, ou quando ele é um PC com Windows.
 Copie o link e abra o Infinitary no outro computador pela primeira vez.
@@ -141,7 +143,6 @@ Desative, e as janelas desse computador são cortadas na hora; ele continua na s
 Desative, e as tarefas que já estão lá terminam lá, nenhuma tarefa nova começa lá, e os projetos dele rodam no computador onde seu imediato mora.
 Desativar um interruptor pergunta antes, e desativar o último que restar de **Pode controlar seu imediato**, **Pode aceitar trabalho** e **Pode executar seu imediato** (abaixo) pergunta se você quer remover o computador.
 Um interruptor que um computador não pode usar fica desativado e diz por quê: um celular só controla, por exemplo.
-Todo computador que você adiciona pode fazer as duas coisas até você mudar isso.
 
 No computador onde seu imediato mora, um computador que roda trabalho tem mais dois interruptores:
 
@@ -152,6 +153,19 @@ No computador onde seu imediato mora, um computador que roda trabalho tem mais d
 
 Nenhum interruptor espera por outro.
 No computador que executa seu imediato, desativar **Executa seu imediato**, **Pode executar seu imediato** ou **Pode controlar seu imediato** pergunta antes para qual computador seu imediato se muda.
+
+### Adicione um computador que só aceita trabalho {#add-a-computer-that-only-takes-work}
+
+**+ Um computador** mostra os mesmos dois interruptores em **O que ele pode fazer**, os dois ativados, acima do endereço, do link e do comando.
+Para adicionar um computador que só roda o trabalho dos seus projetos, desative **Pode controlar seu imediato** ali e depois adicione-o pelo endereço, por um link ou por um comando.
+Para adicionar um que só controla seu imediato, desative **Pode aceitar trabalho** em vez disso.
+Não dá para desativar os dois: desativar o que ainda está ativado ativa o outro.
+
+O computador entra com o que você escolheu, nada além disso.
+O link dele avisa isso onde você o cola, e **Aceitar trabalho para ele** substitui **Controlar daqui**; o comando avisa no Terminal; a Atividade avisa quando ele entra.
+Um computador que já tem um imediato próprio só pode entrar para controlar o seu, então um link que só aceita trabalho não funciona lá.
+Aqui você não escolhe se seu imediato se muda para esse computador: depois que ele entrar, você escolhe isso na linha dele.
+Você também pode pedir ao seu imediato um computador que só aceita trabalho; o cartão dele abre **+ Um computador** com esse interruptor já desativado.
 
 ## Um computador que roda trabalho {#a-computer-that-runs-work}
 

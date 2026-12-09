@@ -1501,6 +1501,13 @@
     <string name="devicesAbilityCardWorkOffTitle">Ngừng giao việc cho %1$s?</string>
     <string name="devicesAbilityCardWorkOn">Các tác vụ mới lại có thể bắt đầu ở đó.</string>
     <string name="devicesAbilityCardWorkOnTitle">Cho %1$s nhận công việc trở lại?</string>
+    <string name="devicesAddControlOnlyResult">Thuyền phó của bạn vẫn ở trên %1$s. Máy tính kia có thể điều khiển thuyền phó từ Infinitary mở ở đó và không nhận công việc.</string>
+    <string name="devicesAddControlOnlyTitle">Thêm máy tính chỉ để điều khiển thuyền phó của bạn</string>
+    <string name="devicesAddControlOnlyTitleNamed">Thêm %1$s của bạn chỉ để điều khiển thuyền phó</string>
+    <string name="devicesAddOnlyOpen">Mở biểu mẫu tại đây với chỉ công tắc đó được bật, sau đó thêm máy bằng địa chỉ, liên kết hoặc lệnh.</string>
+    <string name="devicesAddWorkOnlyResult">Thuyền phó của bạn vẫn ở trên %1$s. Máy tính kia chỉ chạy các dự án bạn giao cho nó và không thể điều khiển thuyền phó của bạn.</string>
+    <string name="devicesAddWorkOnlyTitle">Thêm máy tính chỉ để nhận công việc</string>
+    <string name="devicesAddWorkOnlyTitleNamed">Thêm %1$s của bạn chỉ để nhận công việc</string>
     <string name="devicesAddressCardAdd">Thêm máy này</string>
     <string name="devicesAddressCardAsk">Chỉ cú nhấp chuột của bạn mới có thể thêm một máy tính, nên tôi hỏi trước.</string>
     <string name="devicesAddressCardNoAccount">Địa chỉ này không ghi tên tài khoản, nên tôi sẽ đăng nhập bằng tên người dùng của bạn trên %1$s. Nếu tài khoản của bạn ở đó có tên khác, hãy cho tôi biết trước.</string>
@@ -1618,6 +1625,7 @@
     <string name="devicesJoinPasteSub">Bạn tạo liên kết ở đó trong Cài đặt → Thiết bị, hoặc nhờ thuyền phó của bạn.</string>
     <string name="devicesJoinPickHint">Nhập tài khoản của bạn, sau đó chọn %1$s để tự điền địa chỉ.</string>
     <string name="devicesJoinReaching">Đang liên lạc với %2$s tại %1$s…</string>
+    <string name="devicesJoinRefusedWorkOnly">Liên kết này chỉ nhận công việc, còn %1$s chỉ điều khiển thuyền phó của bạn. Hãy tạo ở đó một liên kết với “Có thể điều khiển thuyền phó của bạn” được bật.</string>
     <string name="devicesJoinSetUpChip">Thiết lập từ máy tính của thuyền phó</string>
     <string name="devicesJoinSetUpCompare">Khi thêm máy tính này tại %1$s, máy tính của thuyền phó sẽ yêu cầu bạn đối chiếu dòng này.</string>
     <string name="devicesJoinSetUpCopy">Sao chép</string>
@@ -1637,7 +1645,10 @@
     <string name="devicesJoinSetUpWaiting">Đang chờ máy tính của thuyền phó thêm máy tính này. Sau đó cửa sổ này sẽ tự mở thuyền phó của bạn.</string>
     <string name="devicesJoinShows">%2$s hiển thị thuyền phó của bạn. Các thẻ, tác vụ và cuộc trò chuyện của thuyền phó vẫn ở trên %1$s đó.</string>
     <string name="devicesJoinStaysBeside">Một thuyền phó được khởi chạy bên ngoài cửa sổ này đang chạy ở đây. Hãy dừng nó trước để tham gia một máy tính khác từ cửa sổ này.</string>
+    <string name="devicesJoinTakeWork">Nhận công việc cho thuyền phó</string>
     <string name="devicesJoinTryAgain">Thử lại</string>
+    <string name="devicesJoinWorkOnly">Liên kết này cho phép %3$s nhận công việc cho thuyền phó trên %2$s tại %1$s. Máy này không thể điều khiển thuyền phó đó.</string>
+    <string name="devicesJoinWorkOnlySay">Máy chỉ chạy các dự án bạn giao, với các đăng nhập riêng.</string>
     <string name="devicesJoinYourAccount">Tài khoản của bạn</string>
     <string name="devicesKeepsOwnCopy">Chạy một bản sao Infinitary riêng</string>
     <string name="devicesMoveLookOff">Thuyền phó của bạn không thể tìm dung lượng trống khi quy trình Dọn dẹp máy tính đang tắt. Hãy bật nó trong Cài đặt, Quy trình trước.</string>
@@ -1753,6 +1764,9 @@
     <string name="devicesSourceTooOldNext">Hãy cài đặt bản phát hành Infinitary mới nhất ở đó, sau đó chọn Khớp lại.</string>
     <string name="devicesSourceWentBack">%1$s đã quay lại bản sao đã chạy trước đó, vì bản dựng từ mã của máy tính này không kịp liên lạc với máy tính này.</string>
     <string name="devicesTakesNoWork">%1$s không nhận công việc. Bật Có thể nhận công việc cho máy này trong Cài đặt → Thiết bị.</string>
+    <string name="devicesTerminalControlOnly">Máy này có thể điều khiển thuyền phó của bạn từ Infinitary mở trên %1$s, và không nhận công việc.</string>
+    <string name="devicesTerminalJoinedControlOnly">Đã tham gia. %1$s không nhận công việc cho %2$s.</string>
+    <string name="devicesTerminalWorkOnly">Máy này chỉ nhận công việc và không thể điều khiển thuyền phó của bạn.</string>
     <string name="devicesUpdateApp">Cập nhật ứng dụng</string>
     <string name="devicesUpdateAppNamed">Cập nhật ứng dụng trên %1$s</string>
     <string name="devicesUpdateLater">Cập nhật sau</string>
@@ -1851,6 +1865,12 @@
     <string name="feedClaudeBypassWithheld">một chính sách của Claude Code không cho thủy thủ này dùng chế độ bỏ qua quyền lẫn chế độ tự động, nên thủy thủ này không thể chạy lệnh hay sửa tệp</string>
     <string name="feedComputerControlOff">%1$s không còn điều khiển được thuyền phó của bạn.%2$s</string>
     <string name="feedComputerControlOn">%1$s giờ có thể điều khiển thuyền phó của bạn.%2$s</string>
+    <string name="feedComputerJoinedControlOnly">%2$s đã tham gia. Máy này có thể điều khiển thuyền phó của bạn và không nhận công việc. Các tác vụ và cuộc trò chuyện của thuyền phó vẫn ở trên %1$s.</string>
+    <string name="feedComputerJoinedControlOnlyLocal">%2$s đã tham gia. Máy này có thể điều khiển thuyền phó của bạn và không nhận công việc. Các tác vụ và cuộc trò chuyện của thuyền phó vẫn ở trên %1$s. Máy đã liên lạc với %1$s qua mạng này.</string>
+    <string name="feedComputerJoinedControlOnlyPrivate">%2$s đã tham gia. Máy này có thể điều khiển thuyền phó của bạn và không nhận công việc. Các tác vụ và cuộc trò chuyện của thuyền phó vẫn ở trên %1$s. Máy đã liên lạc với %1$s qua mạng riêng của bạn.</string>
+    <string name="feedComputerJoinedWorkOnly">%1$s đã tham gia. Máy này chỉ nhận công việc và không thể điều khiển thuyền phó của bạn.</string>
+    <string name="feedComputerJoinedWorkOnlyLocal">%2$s đã tham gia. Máy này chỉ nhận công việc và không thể điều khiển thuyền phó của bạn. Máy đã liên lạc với %1$s qua mạng này.</string>
+    <string name="feedComputerJoinedWorkOnlyPrivate">%2$s đã tham gia. Máy này chỉ nhận công việc và không thể điều khiển thuyền phó của bạn. Máy đã liên lạc với %1$s qua mạng riêng của bạn.</string>
     <string name="feedComputerLeft">%1$s đã rời khỏi.</string>
     <string name="feedComputerOtherFirstMate">%2$s hiện đang chạy công việc cho một thuyền phó khác. Công việc của nó trên %3$s sẽ dừng khi bạn gỡ bỏ nó %1$s.</string>
     <string name="feedComputerOutOfReach">%2$s đang ngoài tầm với. Công việc của nó trên %3$s sẽ đồng bộ lại %1$s khi máy tính quay lại.</string>
@@ -4751,6 +4771,7 @@
     <string name="settingsDevicesAddByCommandWhen">Bạn có thể gõ lệnh trong Terminal ở máy đó.</string>
     <string name="settingsDevicesAddByLink">Dán một liên kết vào Infinitary ở máy đó</string>
     <string name="settingsDevicesAddByLinkWhen">Bạn đang ngồi trước máy tính đó, hoặc đó là máy tính Windows.</string>
+    <string name="settingsDevicesAddCanRunLater">Công tắc Có thể chạy thuyền phó của bạn được đặt sau, ở hàng của máy đó.</string>
     <string name="settingsDevicesAddComputer">Một máy tính</string>
     <string name="settingsDevicesAddFailed">Không thể thêm máy tính này.</string>
     <string name="settingsDevicesAddIt">Thêm máy này</string>
@@ -4902,6 +4923,7 @@
     <string name="settingsDevicesPanelCommandLabel">Lệnh mới · máy tính khác</string>
     <string name="settingsDevicesPanelCommandNetwork">Máy đó lấy Infinitary từ máy tính này, nên cả hai cần cùng một mạng.</string>
     <string name="settingsDevicesPanelCommandRun">Chạy lệnh này một lần trong Terminal trên máy tính kia, dưới tên người dùng sẽ chạy công việc.</string>
+    <string name="settingsDevicesPanelControlOnly">Thao tác này thêm một máy tính có thể điều khiển thuyền phó của bạn và không nhận công việc.</string>
     <string name="settingsDevicesPanelCopyCommand">Sao chép lệnh</string>
     <string name="settingsDevicesPanelCopyLink">Sao chép liên kết</string>
     <string name="settingsDevicesPanelLinkLabel">Liên kết mới</string>
@@ -4918,6 +4940,7 @@
     <string name="settingsDevicesPanelUserCommandLogIn">Đăng nhập dưới tên người dùng sẽ chạy công việc, rồi chạy lệnh này một lần trong Terminal.</string>
     <string name="settingsDevicesPanelUserCommandLogInWindows">Đăng nhập Windows dưới tên người dùng sẽ chạy công việc, cài Infinitary ở đó, rồi chạy lệnh này một lần trong PowerShell.</string>
     <string name="settingsDevicesPanelUserCommandSwitchBack">Chuyển lại khi màn hình báo đã tham gia.</string>
+    <string name="settingsDevicesPanelWorkOnly">Thao tác này thêm một máy tính chỉ nhận công việc và không thể điều khiển thuyền phó của bạn.</string>
     <string name="settingsDevicesPhoneAppCodeLabel">Quét mã này bằng camera điện thoại để mở Infinitary trên App Store</string>
     <string name="settingsDevicesPhoneCodeLabel">Quét mã này bên trong Infinitary trên điện thoại của bạn</string>
     <string name="settingsDevicesPhonePlayCodeLabel">Quét mã này bằng camera điện thoại để mở Infinitary trên Google Play</string>
@@ -5100,7 +5123,7 @@
     <string name="settingsDevicesWorksOnce">dùng một lần · còn %1$s</string>
     <string name="settingsFirstMatesLabel">Các thuyền phó của bạn</string>
     <string name="settingsFirstMatesListedAsWork">%1$s ghi máy tính này là máy chạy công việc; nhưng không có công việc nào chạy ở đây</string>
-    <string name="settingsFirstMatesRunsWork">Máy tính này chạy công việc của thuyền phó đó</string>
+    <string name="settingsFirstMatesRunsWork">Máy tính này nhận công việc cho thuyền phó đó</string>
     <string name="settingsFirstMatesSay">Cửa sổ hiện từng thuyền phó một. Chuyển ở đầu cửa sổ, hoặc tại đây.</string>
     <string name="settingsFirstMatesSwitch">Chuyển</string>
     <string name="settingsFirstMatesSwitchNamed">Chuyển sang %1$s</string>
@@ -7027,6 +7050,7 @@
     <string name="viewBrowserAddressUpdateThere">Cập nhật Infinitary trên %1$s trước khi nhập địa chỉ ở đây.</string>
     <string name="viewBrowserHttpUpdateThere">Cập nhật Infinitary trên %1$s trước khi mở trang qua http ở đây.</string>
     <string name="viewControlOnAgain">Máy tính này lại có thể điều khiển thuyền phó của bạn trên %1$s.</string>
+    <string name="viewDevicesAddAbilitiesUpdateThere">Cập nhật Infinitary trên %1$s trước khi chọn những gì một máy tính làm được khi bạn thêm nó.</string>
     <string name="viewFromHomeOnly">Mục này chỉ có trong Cài đặt trên %1$s. Hãy chọn trên thẻ này ở máy đó.</string>
     <string name="viewFromHomeOnlyThere">Mục này chỉ có trong Cài đặt trên máy tính của thuyền phó. Hãy chọn trên thẻ này ở máy đó.</string>
     <string name="viewGoogleUpdateThere">Cập nhật Infinitary trên %1$s để đăng nhập Google từ đây.</string>

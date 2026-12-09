@@ -1325,6 +1325,13 @@
 "devicesAbilityCardWorkOffTitle" = "不再给 %1$@ 派工作？";
 "devicesAbilityCardWorkOn" = "新任务可以重新在那里开始。";
 "devicesAbilityCardWorkOnTitle" = "允许 %1$@ 重新接工作？";
+"devicesAddControlOnlyResult" = "你的大副留在%1$@上。那台电脑可以在那里打开的 Infinitary 中控制它，不接工作。";
+"devicesAddControlOnlyTitle" = "添加只控制你的大副的电脑";
+"devicesAddControlOnlyTitleNamed" = "添加你的 %1$@，只用来控制你的大副";
+"devicesAddOnlyOpen" = "在这里打开只开启该开关的表单，然后通过它的地址、链接或命令添加它。";
+"devicesAddWorkOnlyResult" = "你的大副留在%1$@上。那台电脑只运行你交给它的项目，无法控制你的大副。";
+"devicesAddWorkOnlyTitle" = "添加只接工作的电脑";
+"devicesAddWorkOnlyTitleNamed" = "添加你的 %1$@，只用来接工作";
 "devicesAddressCardAdd" = "添加";
 "devicesAddressCardAsk" = "只有你的点击才能添加电脑，所以我先问你。";
 "devicesAddressCardNoAccount" = "这个地址没有写账户名，所以我会用你在%1$@上的用户名登录。如果你在那边的账户名不同，请先告诉我。";
@@ -1433,6 +1440,7 @@
 "devicesJoinPasteSub" = "在那台电脑上的“设置 → 设备”中生成，或让你的大副生成。";
 "devicesJoinPickHint" = "输入你的账户，然后选择你的 %1$@ 来填入它的地址。";
 "devicesJoinReaching" = "正在连接位于 %1$@ 的 %2$@…";
+"devicesJoinRefusedWorkOnly" = "此链接只接工作，而 %1$@ 只控制你的大副。请在那边创建一个打开“可以控制你的大副”的链接。";
 "devicesJoinSetUpChip" = "从你大副的电脑上设置";
 "devicesJoinSetUpCompare" = "在 %1$@ 添加这台电脑时，你大副的电脑会请你比对这一行。";
 "devicesJoinSetUpCopy" = "拷贝";
@@ -1452,7 +1460,10 @@
 "devicesJoinSetUpWaiting" = "正在等待你大副的电脑添加这台电脑。之后这个窗口会自己打开你的大副。";
 "devicesJoinShows" = "%2$@ 会显示你的大副。它的卡片、任务和对话都留在那台 %1$@ 上。";
 "devicesJoinStaysBeside" = "这里运行着一个在此窗口之外启动的大副。要从此窗口加入另一台电脑，请先停止它。";
+"devicesJoinTakeWork" = "为它接工作";
 "devicesJoinTryAgain" = "重试";
+"devicesJoinWorkOnly" = "此链接让 %3$@ 为位于 %1$@ 的 %2$@ 上的大副接工作。它无法控制该大副。";
+"devicesJoinWorkOnlySay" = "它只运行你交给它的项目，使用它自己的登录。";
 "devicesJoinYourAccount" = "你的账户";
 "devicesKeepsOwnCopy" = "正在运行自己的 Infinitary 副本";
 "devicesMoveLookOff" = "Computer cleanup 操作手册关闭时，你的大副无法查找可腾出的空间。请先在 设置、操作手册 中打开它。";
@@ -1568,6 +1579,9 @@
 "devicesSourceTooOldNext" = "请在那台电脑上安装最新的 Infinitary 版本，然后再次选择“对齐”。";
 "devicesSourceWentBack" = "%1$@ 已回到之前运行的副本，因为它用这台电脑的代码构建的版本没有及时连上这台电脑。";
 "devicesTakesNoWork" = "%1$@ 不接工作。请在设置 → 设备中为它打开“可以接工作”。";
+"devicesTerminalControlOnly" = "它可以在 %1$@ 上打开的 Infinitary 中控制你的大副，不接工作。";
+"devicesTerminalJoinedControlOnly" = "已加入。%1$@ 不为 %2$@ 接工作。";
+"devicesTerminalWorkOnly" = "它只接工作，无法控制你的大副。";
 "devicesUpdateApp" = "更新应用";
 "devicesUpdateAppNamed" = "更新 %1$@ 上的应用";
 "devicesUpdateLater" = "稍后更新";
@@ -1660,6 +1674,12 @@
 "feedClaudeBypassWithheld" = "一项 Claude Code 策略让这位船员既不能使用权限绕过也不能使用自动模式，因此它无法运行命令或编辑文件";
 "feedComputerControlOff" = "%1$@ 不能再控制你的大副了。%2$@";
 "feedComputerControlOn" = "%1$@ 现在可以控制你的大副了。%2$@";
+"feedComputerJoinedControlOnly" = "%2$@ 已加入。它可以控制你的大副，不接工作。你的大副的任务和对话留在%1$@上。";
+"feedComputerJoinedControlOnlyLocal" = "%2$@ 已加入。它可以控制你的大副，不接工作。你的大副的任务和对话留在%1$@上。它通过此网络连接到%1$@。";
+"feedComputerJoinedControlOnlyPrivate" = "%2$@ 已加入。它可以控制你的大副，不接工作。你的大副的任务和对话留在%1$@上。它通过你的私有网络连接到%1$@。";
+"feedComputerJoinedWorkOnly" = "%1$@ 已加入。它只接工作，无法控制你的大副。";
+"feedComputerJoinedWorkOnlyLocal" = "%2$@ 已加入。它只接工作，无法控制你的大副。它通过此网络连接到%1$@。";
+"feedComputerJoinedWorkOnlyPrivate" = "%2$@ 已加入。它只接工作，无法控制你的大副。它通过你的私有网络连接到%1$@。";
 "feedComputerLeft" = "%1$@ 已离开。";
 "feedComputerOtherFirstMate" = "%2$@ 现在为另一位大副运行工作。你%1$@移除它后，它在 %3$@ 上的工作就会停止。";
 "feedComputerOutOfReach" = "%2$@ 无法联系。它回来后，它在 %3$@ 上的工作会%1$@补上。";
@@ -4245,6 +4265,7 @@
 "settingsDevicesAddByCommandWhen" = "你可以在那里的 Terminal 中输入。";
 "settingsDevicesAddByLink" = "在那里的 Infinitary 中粘贴链接";
 "settingsDevicesAddByLinkWhen" = "你就在那台电脑前，或它是 Windows 电脑。";
+"settingsDevicesAddCanRunLater" = "“可以运行你的大副”稍后在它的那一行设置。";
 "settingsDevicesAddComputer" = "一台电脑";
 "settingsDevicesAddFailed" = "无法添加这台电脑。";
 "settingsDevicesAddIt" = "添加";
@@ -4390,6 +4411,7 @@
 "settingsDevicesPanelCommandLabel" = "新命令 · 另一台电脑";
 "settingsDevicesPanelCommandNetwork" = "它会从这台电脑获取 Infinitary，所以两台电脑需要在同一网络上。";
 "settingsDevicesPanelCommandRun" = "在另一台电脑的“终端”中运行一次，并以要运行其工作的用户身份运行。";
+"settingsDevicesPanelControlOnly" = "它会添加一台可以控制你的大副、不接工作的电脑。";
 "settingsDevicesPanelCopyCommand" = "复制命令";
 "settingsDevicesPanelCopyLink" = "复制链接";
 "settingsDevicesPanelLinkLabel" = "新链接";
@@ -4406,6 +4428,7 @@
 "settingsDevicesPanelUserCommandLogIn" = "以要运行工作的用户身份登录，然后在“终端”中运行一次。";
 "settingsDevicesPanelUserCommandLogInWindows" = "以要运行工作的用户身份登录 Windows，在该用户下安装 Infinitary，然后在 PowerShell 中运行一次。";
 "settingsDevicesPanelUserCommandSwitchBack" = "提示已加入后再切换回来。";
+"settingsDevicesPanelWorkOnly" = "它会添加一台只接工作、无法控制你的大副的电脑。";
 "settingsDevicesPhoneAppCodeLabel" = "用手机相机扫描此二维码，在 App Store 打开 Infinitary";
 "settingsDevicesPhoneCodeLabel" = "在手机上的 Infinitary 中扫描此二维码";
 "settingsDevicesPhonePlayCodeLabel" = "用手机相机扫描此二维码，在 Google Play 打开 Infinitary";
@@ -4567,7 +4590,7 @@
 "settingsDevicesWorksOnce" = "仅可使用一次 · 剩余 %1$@";
 "settingsFirstMatesLabel" = "你的大副";
 "settingsFirstMatesListedAsWork" = "%1$@ 将这台电脑列为运行工作的电脑，但这里没有运行任何工作";
-"settingsFirstMatesRunsWork" = "这台电脑运行它的工作";
+"settingsFirstMatesRunsWork" = "这台电脑为它接工作";
 "settingsFirstMatesSay" = "窗口一次显示一位。在窗口顶部或这里切换。";
 "settingsFirstMatesSwitch" = "切换";
 "settingsFirstMatesSwitchNamed" = "切换到 %1$@";
@@ -6353,6 +6376,7 @@
 "viewBrowserAddressUpdateThere" = "请先更新 %1$@ 上的 Infinitary，才能在这里输入地址。";
 "viewBrowserHttpUpdateThere" = "请先更新 %1$@ 上的 Infinitary，才能在这里通过 http 打开网站。";
 "viewControlOnAgain" = "这台电脑又可以控制 %1$@ 上的大副了。";
+"viewDevicesAddAbilitiesUpdateThere" = "请先更新 %1$@ 上的 Infinitary，才能在添加电脑时选择它能做什么。";
 "viewFromHomeOnly" = "这只在 %1$@ 的设置里。请在那里的这张卡片上选择。";
 "viewFromHomeOnlyThere" = "这只在大副的电脑的设置里。请在那里的这张卡片上选择。";
 "viewGoogleUpdateThere" = "请更新 %1$@ 上的 Infinitary，才能从这里登录 Google。";
