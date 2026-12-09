@@ -19533,6 +19533,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${source}(으)로 웹에서 "${query}" 검색`;
       case "pt-BR":
         return `Pesquisou na web com ${source}: "${query}"`;
+      case "ru":
+        return `Искал в интернете с помощью ${source}: «${query}»`;
       case "vi":
         return `Đã tìm trên web bằng ${source}: "${query}"`;
       case "zh-Hans":
@@ -169210,6 +169212,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `웹 검색에 ${source} 허용`;
       case "pt-BR":
         return `Permitir ${source} para pesquisa na web`;
+      case "ru":
+        return `Разрешить ${source} для веб-поиска`;
       case "vi":
         return `Cho phép ${source} tìm kiếm trên web`;
       case "zh-Hans":
@@ -169239,6 +169243,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `내 Claude 요금제, 그 한도에 포함돼요`;
       case "pt-BR":
         return `Seu plano do Claude, conta na franquia dele`;
+      case "ru":
+        return `Ваш тариф Claude, расходует его лимит`;
       case "vi":
         return `Gói Claude của bạn, tính vào hạn mức của gói`;
       case "zh-Hans":
@@ -169268,6 +169274,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `검색어는 Anthropic으로 가요`;
       case "pt-BR":
         return `As pesquisas vão para a Anthropic`;
+      case "ru":
+        return `Запросы уходят в Anthropic`;
       case "vi":
         return `Truy vấn được gửi tới Anthropic`;
       case "zh-Hans":
@@ -169297,6 +169305,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `내 Codex 요금제, 그 한도에 포함돼요`;
       case "pt-BR":
         return `Seu plano do Codex, conta na franquia dele`;
+      case "ru":
+        return `Ваш тариф Codex, расходует его лимит`;
       case "vi":
         return `Gói Codex của bạn, tính vào hạn mức của gói`;
       case "zh-Hans":
@@ -169326,6 +169336,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `검색어는 OpenAI로 가요`;
       case "pt-BR":
         return `As pesquisas vão para a OpenAI`;
+      case "ru":
+        return `Запросы уходят в OpenAI`;
       case "vi":
         return `Truy vấn được gửi tới OpenAI`;
       case "zh-Hans":
@@ -169354,6 +169366,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "ko":
         return `Exa Free`;
       case "pt-BR":
+        return `Exa Free`;
+      case "ru":
         return `Exa Free`;
       case "vi":
         return `Exa Free`;
@@ -169384,6 +169398,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `무료 공개 검색, 계정 필요 없음`;
       case "pt-BR":
         return `Pesquisa pública gratuita, sem conta`;
+      case "ru":
+        return `Бесплатный публичный поиск, без аккаунта`;
       case "vi":
         return `Tìm kiếm công khai miễn phí, không cần tài khoản`;
       case "zh-Hans":
@@ -169413,6 +169429,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `Exa가 검색어를 보관할 수 있어요`;
       case "pt-BR":
         return `A Exa pode guardar as pesquisas`;
+      case "ru":
+        return `Exa может хранить запросы`;
       case "vi":
         return `Exa có thể lưu truy vấn`;
       case "zh-Hans":
@@ -169442,6 +169460,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `웹 검색`;
       case "pt-BR":
         return `Pesquisa na web`;
+      case "ru":
+        return `Веб-поиск`;
       case "vi":
         return `Tìm kiếm trên web`;
       case "zh-Hans":
@@ -169471,6 +169491,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `선원은 브라우저를 여는 대신 이 목록으로 검색해요. 허용된 경우 각자 자신의 요금제 검색을 쓰고, 아니면 아래에서 처음 허용된 소스를 써요.`;
       case "pt-BR":
         return `Os tripulantes pesquisam com estas fontes em vez de abrir um navegador. Cada um usa a pesquisa do próprio plano quando permitida; caso contrário, a primeira fonte permitida abaixo.`;
+      case "ru":
+        return `Члены экипажа ищут с их помощью, а не открывают браузер. Каждый использует поиск своего тарифа, если он разрешён, иначе первый разрешённый источник ниже.`;
       case "vi":
         return `Thủy thủ tìm kiếm bằng các nguồn này thay vì mở trình duyệt. Mỗi thủy thủ dùng tìm kiếm của gói riêng khi được cho phép, nếu không thì dùng nguồn được cho phép đầu tiên bên dưới.`;
       case "zh-Hans":
@@ -169500,6 +169522,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `웹 검색 목록을 저장하지 못했어요. 다시 시도해 주세요.`;
       case "pt-BR":
         return `Não foi possível salvar a lista de pesquisa na web. Tente de novo.`;
+      case "ru":
+        return `Не удалось сохранить список веб-поиска. Попробуйте ещё раз.`;
       case "vi":
         return `Không lưu được danh sách tìm kiếm trên web. Hãy thử lại.`;
       case "zh-Hans":
