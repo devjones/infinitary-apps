@@ -585,8 +585,7 @@ export class Shell {
    * Whether a kept first mate the window does not show answers from here, as its own link says
    * (docs/view.md, "Several first mates"): `checking` while it dials, `answers` once welcomed,
    * `not-answering` after it lost it, `cannot-control` from its refusal of this computer's control
-   * until it lets the link in again, retries included, or as soon as this computer's work hears
-   * control is off there (`workSaysOff`), which counts before that refusal arrives.
+   * until it lets the link in again (retries included) or once the work hears control is off there.
    */
   private reachOf(id: string, workSaysOff = false): FirstMateReach {
     const said = this.links.get(id)?.thisMac();
@@ -597,8 +596,8 @@ export class Shell {
 
   /**
    * Take over on a row the window does not show (docs/view.md, "A computer that cannot
-   * control"): its own cut window's offer, only on the first mate this computer runs work
-   * for and only while it refused control; one that lets the window in offers its own.
+   * control"): its link's offer, only for the first mate this computer runs work for, once
+   * its link heard control refused or the work hears control is off there, as Switch hides.
    */
   private rowTakeOver(id: string): TakeOverOffer | undefined {
     const kept = this.firstMates.kept();
@@ -606,10 +605,11 @@ export class Shell {
       this.firstMates.read(),
       (each) => kept.find((entry) => entry.id === each)?.record.grant.kind ?? null,
     );
-    if (!working.includes(id)) return undefined;
     // `working` holds only PRIMARY, whose offer `keptMac` keeps as it is.
     const said = this.links.get(id)?.thisMac();
-    return said?.role === "view" && said.controlOff ? said.takeOver : undefined;
+    if (!working.includes(id) || said?.role !== "view") return undefined;
+    const off = said.controlOff || this.workGrant.controlOffThere(said.deviceId ?? "");
+    return off ? said.takeOver : undefined;
   }
 
   /**
