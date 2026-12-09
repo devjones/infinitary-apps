@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import type {
   DecisionAnswer,
   DecisionCaller,
@@ -15,11 +16,15 @@ import type { TaskRecord } from "../storage/taskRecords";
  * The computer question (INF-1729, direction A; docs/helper.md, "Which
  * computer a new task starts on"): when two or more computers can run a new
  * Automatic task, the decision model reads the person's standing directions
- * beside the task and each computer's facts, and picks where it starts. The
- * app keeps every hard fact - a named computer, whether a computer can run
- * the task, its reach and fresh room - and the ordinary rules choose
- * whenever the model is unsure, gives no answer or picks a computer that can
- * no longer take the task.
+ * beside the task, its priority and each computer's facts, and picks where it
+ * starts. The app keeps every hard fact - a named computer, whether a
+ * computer can run the task, its reach and fresh room - and the ordinary
+ * rules choose whenever the model is unsure, gives no answer or picks a
+ * computer that can no longer take the task.
+ *
+ * Two shapes: one question naming the computer and whether to start or wait
+ * (`cc14`, INF-10678), and the earlier two narrow questions (`cc13`). Which
+ * answerer gets which is `ONE_QUESTION`, set from the scored gate.
  */
 
 /** One computer the task could start on, as the question describes it. */
@@ -37,6 +42,8 @@ export type ComputerChoiceComputer = {
   model?: string;
   /** The plan or task this one continues ran here. */
   continued: boolean;
+  /** The tasks running here now, each as its priority and kind; never their titles. */
+  running?: readonly { priority: number; kind?: string }[];
 };
 
 export type ComputerChoiceTask = {
@@ -46,6 +53,8 @@ export type ComputerChoiceTask = {
   /** The kind of work task classification sorted it into. */
   kind?: string;
   project: string;
+  /** 0 urgent .. 3 low, as the task record keeps it. */
+  priority?: number;
 };
 
 export type ComputerChoiceInput = {
@@ -204,6 +213,98 @@ export function computerChoiceQuestions(
   return { computer: where, ifNotNow: notNow };
 }
 
+export const ONE_QUESTION_VERSION = "cc14";
+
+/**
+ * Which answerers get the one question, from the scored gate (INF-10678,
+ * docs/decision-models.md, "Scoring it"): an answerer gets it only when, on
+ * the held-out cases, it lands at least as many tasks right as `cc13` with no
+ * more confident wrong picks, and keeps normal work off a reserved computer.
+ * The others keep the two questions.
+ */
+export const ONE_QUESTION: { chat: boolean; native: boolean } = { chat: true, native: false };
+
+/**
+ * The one question's options: start on each computer with room or busy (a
+ * busy one starts beside its work), and wait for each busy or out-of-reach
+ * one. There is no "usual": where nothing decides, the instructions name the
+ * computer the usual rules would, so a native model that never sees the
+ * abstention still answers.
+ */
+export function oneQuestionOptions(
+  computers: readonly ComputerChoiceComputer[],
+): (Option & { mode: "start" | "wait" })[] {
+  const names = shortNames(computers);
+  return computers.flatMap((computer, index) => {
+    const id = names[index] as string;
+    const start = {
+      id: `start${id}`,
+      computerId: computer.computerId,
+      mode: "start" as const,
+      meaning:
+        computer.status === "busy"
+          ? `Start it now on ${computer.name}, beside the work already running there, though it is busy.`
+          : `Start it now on ${computer.name}.`,
+    };
+    const wait = {
+      id: `wait${id}`,
+      computerId: computer.computerId,
+      mode: "wait" as const,
+      meaning:
+        computer.status === "away"
+          ? `Wait until ${computer.name} is back in reach, then start it there.`
+          : `Wait until ${computer.name} has room, then start it there.`,
+    };
+    return computer.status === "room"
+      ? [start]
+      : computer.status === "busy"
+        ? [start, wait]
+        : [wait];
+  });
+}
+
+/** The one question: where the task starts now, or which computer it waits for. */
+export function oneComputerQuestion(
+  computers: readonly ComputerChoiceComputer[],
+): Record<string, DecisionQuestion> {
+  return {
+    computer: {
+      type: "choice",
+      version: ONE_QUESTION_VERSION,
+      instructions: [
+        "An app runs a person's AI tasks on one of their computers. A new task is about to start. Choose where: start it now on one computer, or wait for one.",
+        `1. ${OWN_WORDS} Start it on that computer, or wait for it when it is out of reach.`,
+        `2. Otherwise follow the standing directions that say which computer runs which work. ${WHICH_KIND} Read task_priority too: a direction may keep a computer for urgent or high priority work, or keep other work off it. Never start a task on a computer a direction keeps it off, even when that computer has the most room: wait for a computer the task may use instead. A direction that says to use a computer for this kind of work even when it is busy means start it there now; one that says to wait for that computer means wait for it. A direction that allows another computer when the first is busy or cannot take the work also allows it while the first is out of reach.`,
+        "3. When neither the task's own words nor a direction decides, start it on the computer with room for the most tasks like this one, and among computers with about the same room, on the one where the work this task continues ran. Directions about anything other than which computer runs work do not decide this.",
+        "A busy computer has no room for this task now: starting there runs it beside the work already running there.",
+      ].join("\n"),
+      criteria: {
+        ...Object.fromEntries(
+          oneQuestionOptions(computers).map((option) => [option.id, option.meaning]),
+        ),
+        [UNSURE]: "The facts given do not make the answer clear.",
+      },
+      abstain: UNSURE,
+    },
+  };
+}
+
+/** The pick the one question's answer names; unsure, a failure or an unknown option picks nothing. */
+export function readOneQuestionPick(
+  computers: readonly ComputerChoiceComputer[],
+  answers: Record<string, DecisionAnswer | undefined>,
+): ComputerPick | undefined {
+  const answer = answers.computer;
+  if (answer?.outcome !== "answered") return undefined;
+  const option = oneQuestionOptions(computers).find((each) => each.id === answer.value);
+  if (!option) return undefined;
+  return {
+    computerId: option.computerId,
+    mode: option.mode,
+    ...(answer.source ? { source: answer.source } : {}),
+  };
+}
+
 function computerLine(computer: ComputerChoiceComputer): string {
   const where = computer.here
     ? "this computer, the one Infinitary's window runs on"
@@ -219,7 +320,23 @@ function computerLine(computer: ComputerChoiceComputer): string {
     status,
     ...(computer.model ? [`best model here ${computer.model}`] : []),
     ...(computer.continued ? ["the work this task continues ran here"] : []),
+    ...(computer.running?.length
+      ? [
+          `running now: ${computer.running
+            .map((task) => `${priorityWords(task.priority)}${task.kind ? ` ${task.kind}` : ""}`)
+            .join(", ")}`,
+        ]
+      : computer.running
+        ? ["running now: nothing"]
+        : []),
   ].join("; ");
+}
+
+const PRIORITY_WORDS = ["urgent (P0)", "high (P1)", "normal (P2)", "low (P3)"] as const;
+
+/** A task's priority as the question reads it; a number outside 0..3 is the nearest end. */
+export function priorityWords(priority: number): string {
+  return PRIORITY_WORDS[Math.min(3, Math.max(0, Math.round(priority)))] as string;
 }
 
 export function directionsThatFit(directions: readonly string[]): {
@@ -244,6 +361,9 @@ export function computerChoiceState(input: ComputerChoiceInput): DecisionState {
       task_goal: input.task.goal,
       task_delivers: DELIVERS[input.task.delivers],
       ...(input.task.kind ? { task_kind: input.task.kind } : {}),
+      ...(input.task.priority !== undefined
+        ? { task_priority: priorityWords(input.task.priority) }
+        : {}),
       project: input.task.project,
       standing_directions: kept.length ? kept.map((text) => `- ${text}`).join("\n") : "None.",
       ...(leftOut ? { directions_left_out: leftOut } : {}),
@@ -295,6 +415,8 @@ export type ComputerChoiceModels = {
     signal: AbortSignal,
   ): Promise<Record<string, DecisionAnswer>>;
   allowsUse(id: DecisionUseId): boolean;
+  /** The model that answers now: a native one or the chat-model adapter. Absent, a chat model. */
+  active?(): { readonly native: boolean };
 };
 
 /**
@@ -308,13 +430,27 @@ export async function askComputerChoice(
   signal: AbortSignal,
 ): Promise<ComputerPick | undefined> {
   if (input.computers.length < 2 || !models.allowsUse("computer")) return undefined;
+  const one = models.active?.().native ? ONE_QUESTION.native : ONE_QUESTION.chat;
   const answers = await models.decide(
     { purpose: "computer", use: "computer", taskId },
     computerChoiceState(input),
-    computerChoiceQuestions(input.computers),
+    one ? oneComputerQuestion(input.computers) : computerChoiceQuestions(input.computers),
     signal,
   );
-  return readComputerPick(input.computers, answers);
+  return one
+    ? readOneQuestionPick(input.computers, answers)
+    : readComputerPick(input.computers, answers);
+}
+
+/**
+ * What a kept answer was asked about besides reach: the task's priority and
+ * the standing directions that apply, so raising a waiting task's priority or
+ * saving a direction asks again on the next pass.
+ */
+export function computerAskKey(priority: number, directions: readonly string[]): string {
+  const hash = createHash("sha256");
+  for (const text of directions) hash.update(`${text}\0`);
+  return `${priority}:${hash.digest("hex").slice(0, 16)}`;
 }
 
 /**
@@ -328,6 +464,11 @@ export function computerChooser(
 ) {
   return {
     allowed: () => models.allowsUse("computer"),
+    askKey: (record: TaskRecord, repo: RepoView): string =>
+      computerAskKey(
+        record.priority,
+        directions.applying(repo.id).map((row) => row.text),
+      ),
     pick: (
       record: TaskRecord,
       repo: RepoView,
@@ -344,6 +485,7 @@ export function computerChooser(
             delivers: shape.deliverable ?? deliverableFor(record.intent ?? undefined, shape.kind),
             ...(shape.kind && shape.kind !== "unclear" ? { kind: shape.kind } : {}),
             project: repo.name,
+            priority: record.priority,
           },
           directions: directions.applying(repo.id).map((row) => row.text),
           computers,

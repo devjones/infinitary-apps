@@ -112,9 +112,10 @@ export class AutomaticPlacement {
   private readonly reads = new Map<string, Read>();
   private readonly runningSince = new Map<string, number>();
   /**
-   * The decision model's answer for each task waiting to start, with the
-   * computers in reach when it was asked: asked again only when one comes
-   * into or leaves reach. Undefined is unsure or no answer.
+   * The decision model's answer for each task waiting to start, with what it
+   * was asked about: the computers in reach, the task's priority and the
+   * directions that apply (`computerAskKey`). Asked again only when one of
+   * those changes. Undefined is unsure or no answer.
    */
   private readonly picks = new Map<string, { reach: string; pick: ComputerPick | undefined }>();
   private readonly stop: (() => void)[];
@@ -168,6 +169,8 @@ export class AutomaticPlacement {
        */
       chooser?: {
         allowed(): boolean;
+        /** What the answer depends on besides reach (`computerAskKey`); absent, reach alone. */
+        askKey?(record: TaskRecord, repo: RepoView): string;
         pick(
           record: TaskRecord,
           repo: RepoView,
@@ -366,7 +369,8 @@ export class AutomaticPlacement {
       )
       .map((computer) => computer.computerId ?? "")
       .sort()
-      .join("\n");
+      .join("\n")
+      .concat(`\n#${this.options.chooser?.askKey?.(record, repo) ?? ""}`);
     const saved = this.picks.get(record.id);
     let ask: ComputerChoiceComputer[] | undefined;
     const result = await this.options.router.inOrder(async () => {
@@ -420,7 +424,9 @@ export class AutomaticPlacement {
           runtimeDefault: computer.computerId === null,
         };
       });
-      const pick = saved?.reach === reach ? saved.pick : undefined;
+      // With the use off, no kept answer counts: today's rules choose alone.
+      const pick =
+        saved?.reach === reach && this.options.chooser?.allowed() ? saved.pick : undefined;
       // Ask once per task, and again only when reach changed, while two or
       // more computers can run it. A committed task is never asked about.
       if (!existing && saved?.reach !== reach && this.options.chooser?.allowed()) {
@@ -685,6 +691,9 @@ export class AutomaticPlacement {
     });
     const current = this.options.tasks.get(record.id);
     const continued = current ? this.continuedOn(current) : undefined;
+    const active = this.options.tasks
+      .listActive()
+      .filter((task) => task.id !== record.id && this.options.running(task));
     return decision.candidates.flatMap((row, index): ComputerChoiceComputer[] => {
       const computer = computers[index];
       if (!computer) return [];
@@ -695,12 +704,19 @@ export class AutomaticPlacement {
         here: row.computerId === null,
         continued: continued !== undefined && continued.computerId === row.computerId,
       };
+      const running = active
+        .filter((task) => (task.deviceId ?? null) === row.computerId)
+        .map((task) => ({
+          priority: task.priority,
+          ...(task.shape?.kind && task.shape.kind !== "unclear" ? { kind: task.shape.kind } : {}),
+        }));
       if (pickable(row)) {
         const busy = row.rejections.some((each) => each === "cpu-busy" || each === "memory-busy");
         const choice = row.model?.result.choice;
         return [
           {
             ...base,
+            running,
             status: busy ? "busy" : "room",
             ...(!busy && row.score !== null ? { roomFor: Math.floor(row.score) } : {}),
             ...(choice ? { model: `${choice.provider}/${choice.id}` } : {}),

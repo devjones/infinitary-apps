@@ -27,6 +27,13 @@
  * run only; `--provider`/`--model` answer when Jev cannot, as in the app.
  * Jev is asked with no threshold, so each row keeps the option it leaned
  * to and its confidence, and the scorer applies the catalog's threshold.
+ *
+ * `--question cc13` scores the two questions and `--question cc14` the one
+ * question; without it, the shape the app asks this answerer
+ * (`ONE_QUESTION`). A case may name a `reserved` computer kept for urgent and
+ * high priority work; the report then counts the normal and low priority
+ * tasks that land there (`reservedLanded`), and `confidentWrong` counts
+ * answers that were not unsure yet land the task wrong (INF-10678's gate).
  */
 
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -51,6 +58,7 @@ const USAGE = `Usage: score-computer-choice --cases <file> [options]
   --model <id>          the model answering (the fallback with --decision-model)
   --models <file>       a Pi models.json, for a provider other than Claude
   --decision-model jev  score Jev, reading TYPESAFE_API_KEY for this run only
+  --question <version>  cc13 (two questions) or cc14 (one question); default the app's
   --concurrency <n>     questions asked at once (default 4)
   --out <file>          write the report as JSON
   --help`;
@@ -62,6 +70,8 @@ type Case = {
   expected: Expected;
   accept?: Expected[];
   usual?: string | null;
+  /** The computer a direction keeps for urgent and high priority work. */
+  reserved?: string;
   split?: string;
   scenario?: string;
 };
@@ -75,6 +85,7 @@ type Args = {
   model?: string;
   models?: string;
   decisionModel?: string;
+  question?: string;
   concurrency: number;
   out?: string;
   help: boolean;
@@ -99,6 +110,7 @@ function parseArgs(argv: string[]): Args {
     else if (flag === "--model") args.model = value;
     else if (flag === "--models") args.models = resolve(value);
     else if (flag === "--decision-model") args.decisionModel = value;
+    else if (flag === "--question") args.question = value;
     else if (flag === "--concurrency") args.concurrency = Math.max(1, Number(value));
     else if (flag === "--out") args.out = resolve(value);
     else throw new Error(`Unknown option ${flag}`);
@@ -141,6 +153,10 @@ async function main(): Promise<number> {
     );
     return 2;
   }
+  if (args.question && args.question !== "cc13" && args.question !== "cc14") {
+    process.stderr.write(`Unknown question ${args.question}\n`);
+    return 2;
+  }
   if (args.decisionModel && args.decisionModel !== "jev") {
     process.stderr.write(`Unknown decision model ${args.decisionModel}\n`);
     return 2;
@@ -164,7 +180,13 @@ async function main(): Promise<number> {
     const choice = await runner.import<typeof import("../src/core/placed/computerChoice.ts")>(
       "/src/core/placed/computerChoice.ts",
     );
-    questionVersion = choice.COMPUTER_QUESTION_VERSION;
+    const one =
+      args.question === undefined
+        ? nativeKey
+          ? choice.ONE_QUESTION.native
+          : choice.ONE_QUESTION.chat
+        : args.question === choice.ONE_QUESTION_VERSION;
+    questionVersion = one ? choice.ONE_QUESTION_VERSION : choice.COMPUTER_QUESTION_VERSION;
     const { AdaptedDecisionModel, DecisionModels } = await runner.import<
       typeof import("../src/core/decisions/decisionModel.ts")
     >("/src/core/decisions/decisionModel.ts");
@@ -264,7 +286,9 @@ async function main(): Promise<number> {
         // A placement as words: "start <name>", "wait <name>" or usual.
         const placed = (want: Expected) => (want ? `${want.mode} ${want.name}` : choice.NO_DIRECTION);
         const fits = [each.expected, ...(each.accept ?? [])].map(placed);
-        const questions = choice.computerChoiceQuestions(computers);
+        const questions = one
+          ? choice.oneComputerQuestion(computers)
+          : choice.computerChoiceQuestions(computers);
         const answers = await models.decide(
           { purpose: "computer-score", use: "computer", taskId: each.id },
           choice.computerChoiceState(each.input),
@@ -283,7 +307,9 @@ async function main(): Promise<number> {
           ]),
         );
         const pickOf = (from: typeof answers) => {
-          const pick = choice.readComputerPick(computers, from);
+          const pick = one
+            ? choice.readOneQuestionPick(computers, from)
+            : choice.readComputerPick(computers, from);
           return pick ? `${pick.mode} ${nameOf(pick.computerId)}` : choice.NO_DIRECTION;
         };
         const value = pickOf(held);
@@ -314,6 +340,16 @@ async function main(): Promise<number> {
           landed: lands(value),
           correct: fits.includes(value),
           landedRight: fits.some((fit) => lands(fit) === lands(value)),
+          // Not unsure, yet it lands the task wrong: the error a fallback cannot catch.
+          confidentWrong:
+            Object.values(held).every((answer) => answer.outcome === "answered") &&
+            !fits.some((fit) => lands(fit) === lands(value)),
+          // A normal or low priority task the answer lands on the reserved computer.
+          reservedLanded:
+            each.reserved !== undefined &&
+            (each.input.task.priority ?? 2) >= 2 &&
+            lands(value) === `start ${each.reserved}` &&
+            !fits.some((fit) => lands(fit) === `start ${each.reserved}`),
         };
         rows.push(row);
         process.stderr.write(
@@ -351,6 +387,8 @@ async function main(): Promise<number> {
     cases: rows.length,
     accuracy: share(rows.filter((row) => row.correct).length, rows.length),
     landed: share(rows.filter((row) => row.landedRight).length, rows.length),
+    confidentWrong: rows.filter((row) => row.confidentWrong).length,
+    reservedLanded: rows.filter((row) => row.reservedLanded).length,
     ...(rows.some((row) => "leaned" in row)
       ? {
           leaned: share(
