@@ -1,4 +1,5 @@
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { createKeyIdentity } from "@core/devices/identity";
 import { JoinedHome } from "@core/devices/joinedHome";
 import {
@@ -7,6 +8,8 @@ import {
   rewriteInBackground,
   serviceLabel,
 } from "@core/helper/background";
+import { cleanUp } from "@core/helper/cleanUp";
+import { finishRemoval } from "@core/helper/run";
 import { workerMaintenanceClaim } from "@core/helper/workerMaintenance";
 import { describe, expect, it } from "vitest";
 import { claudeOnComputer } from "../../../tests/helpers/computerClaude";
@@ -20,7 +23,7 @@ import { leaveWorkHome, type WorkHomeSeams } from "./workHome";
  * lets it go either way, so the fresh install is joined to nothing.
  */
 
-function joinedWork() {
+function joinedWork(kind: "work" | "mac" = "work") {
   const dataDir = scratchDir("inf-reset-work-");
   const identity = createKeyIdentity("work device");
   new JoinedHome(dataDir, () => {}).join(
@@ -28,7 +31,7 @@ function joinedWork() {
       at: "192.0.2.20:47623",
       homeKey: "K".repeat(43),
       deviceId: "mini",
-      kind: "work",
+      kind,
       key: identity.key,
       cert: identity.cert,
       onHomeMac: false,
@@ -72,6 +75,40 @@ describe("leaving the home this computer works for", () => {
     expect(await leaveWorkHome({ dataDir, background: null }, seams)).toBe(true);
     expect(heard).toEqual(["dial 192.0.2.20:47623", "leave"]);
     expect(new JoinedHome(dataDir, () => {}).read()).toBeNull();
+  });
+
+  it("keeps the controller grant while restarting an unfinished local reset cleanup", async () => {
+    const dataDir = joinedWork("mac");
+    const joined = new JoinedHome(dataDir, () => {});
+    const grant = joined.readStrict()?.grant;
+    if (!grant) throw new Error("Missing shared pairing");
+    const { heard, seams } = home(true);
+    const claude = claudeOnComputer(dataDir, "made");
+    await claude.signIn;
+    const refuse = async () => "not-signed-out" as const;
+    const input = { dataDir, background: null };
+    await expect(
+      leaveWorkHome({ ...input, keepPairing: grant, signOutClaude: refuse }, seams),
+    ).resolves.toBe(false);
+    expect(
+      Object.keys(JSON.parse(readFileSync(join(dataDir, "left.json"), "utf8"))).sort(),
+    ).toEqual(["at", "name", "reason", "unfinished", "version"]);
+    const onStartup = (signOutClaude: typeof claude.signOutClaude) =>
+      finishRemoval({
+        dataDir,
+        say: () => {},
+        cleanUp: () => cleanUp({ ...input, signOutClaude }),
+      });
+    await expect(onStartup(refuse)).resolves.toMatchObject({ unremoved: expect.any(Array) });
+    expect(claude.signedIn()).toBe(true);
+    await expect(onStartup(claude.signOutClaude)).resolves.toEqual({
+      kept: [],
+      claude: "signed-out",
+    });
+    expect(claude.signedIn()).toBe(false);
+    expect(new JoinedHome(dataDir, () => {}).readStrict()?.grant).toEqual(grant);
+    expect(existsSync(join(dataDir, "reset-cleanup.json"))).toBe(false);
+    expect(heard).toEqual([]);
   });
 
   it("still lets a home out of reach go after the wait", async () => {

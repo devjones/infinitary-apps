@@ -10,7 +10,8 @@ import {
 } from "./background";
 import { isLinuxCheckoutLaunch, linuxPackageRunBinary, realpathSyncOrSelf } from "./launcher";
 import {
-  recordedTrialStart,
+  type packageRestorePairs,
+  packageTrialUnit,
   restoredPackageUnit,
   unitBelongsToFolder,
   unitStartsApp,
@@ -70,12 +71,14 @@ export async function effectiveWorkerRoute(
   const ownedLaunch = () => {
     if (expected !== undefined) return initial === expected || initial === previous;
     if (sameInstall && installed.app) {
-      return (
-        unitStartsApp(context.dataDir, service.file, installed.app) ||
-        recordedTrialStart(context.dataDir, service.file) ||
-        restoredPackageUnit(context.dataDir, service.file)
-      );
+      return packageTrialUnit(context.dataDir, service, installed.app, context.systemctl.program);
     }
+    if (
+      !sameInstall &&
+      installed.app &&
+      unitStartsApp(context.dataDir, service.file, installed.app)
+    )
+      return true;
     const launcher =
       context.workLauncher ??
       (context.workProgram ? { executable: context.workProgram, args: [] } : undefined);
@@ -87,13 +90,20 @@ export async function effectiveWorkerRoute(
     });
     const commands = routeInUnit(initial).commands.ExecStart;
     const start = commands[0]?.map((word) => word.replace(/\$\$/g, "$"));
+    const current = routeInUnit(generated).commands.ExecStart[0];
+    const matches = (command: readonly string[] | undefined) =>
+      commands.length === 1 && JSON.stringify(commands[0]) === JSON.stringify(command);
     return (
-      JSON.stringify(commands) === JSON.stringify(routeInUnit(generated).commands.ExecStart) ||
+      matches(current) ||
+      (current?.at(-1) === "--background" && matches(current.slice(0, -1))) ||
       restoredPackageUnit(context.dataDir, service.file) ||
       (commands.length === 1 &&
         !!start?.[0] &&
         isLinuxCheckoutLaunch(start[0], start[1]) &&
-        start.slice(2).join(" ") === "--ozone-platform=x11 work run --background")
+        [
+          ["--ozone-platform=x11", "work", "run"],
+          ["--ozone-platform=x11", "work", "run", "--background"],
+        ].some((args) => JSON.stringify(start.slice(2)) === JSON.stringify(args)))
     );
   };
   const ownsDisk = () =>
@@ -231,24 +241,49 @@ export async function acknowledgeWorkerDefinition(
   return (await managerOf(context).reload()) && (await loaded());
 }
 
+export async function ownsPackageWriteSlot(
+  context: Extract<BackgroundContext, { systemctl: unknown }>,
+  service: Service,
+  app: string,
+  pairs: ReturnType<typeof packageRestorePairs>,
+): Promise<boolean> {
+  ownLoginLink(service.file);
+  const exists = lstatSync(service.file, { throwIfNoEntry: false });
+  if (exists && !packageTrialUnit(context.dataDir, service, app, context.systemctl.program))
+    return false;
+  const saved = pairs?.find(({ to }) => to === service.file);
+  const prior = saved && readFileSync(saved.from, "utf8");
+  const current = exists ? readFileSync(service.file, "utf8") : undefined;
+  const route = await effectiveWorkerRoute(context, service, true, prior, current);
+  ownLoginLink(service.file);
+  return route !== "refused";
+}
+
 /** Stop an owned unit before unlinking it, then require the manager to read the deletion. */
 export async function retireLinuxWorker(
   dataDir: string,
   context: BackgroundContext | null,
   service: Service,
+  endCurrentRun = false,
 ): Promise<boolean> {
-  const exists = () => lstatSync(service.file, { throwIfNoEntry: false }) !== undefined;
-  const present = exists();
-  if (present && !unitBelongsToFolder(dataDir, service.file)) return false;
+  const definition = () => {
+    const entry = lstatSync(service.file, { throwIfNoEntry: false });
+    return entry ? (entry.isFile() ? readFileSync(service.file, "utf8") : false) : null;
+  };
+  const prior = definition();
+  if (prior === false || (prior !== null && !workerUnitTextBelongsToFolder(dataDir, prior)))
+    return false;
   if (context && "systemctl" in context) {
     const manager = await managerOf(context).readiness();
     if (manager === "unknown") return false;
+    const owned = () => ownsEffectiveWorker(context, service, manager !== "available");
+    let self = false;
     if (manager === "available") {
-      if (present) {
+      if (prior !== null) {
         const pid = await linuxMainPid(context, service);
-        if (!(await ownsEffectiveWorker(context, service))) return false;
-        if (pid !== process.pid && (await managerOf(context).stop(service.label)).kept)
-          return false;
+        if (!(await owned()) || definition() !== prior) return false;
+        self = pid === process.pid;
+        if (!self && (await managerOf(context).stop(service.label)).kept) return false;
       } else {
         const state = await effectiveLinuxUnit(context.systemctl, service);
         if (!state || (!state.absent && !state.atFile)) return false;
@@ -256,10 +291,18 @@ export async function retireLinuxWorker(
         if ((await managerOf(context).activity(service.label)) !== "stopped") return false;
       }
     }
-    if (exists() && (!present || !unitBelongsToFolder(dataDir, service.file))) return false;
+    if ((prior !== null && !(await owned())) || definition() !== prior) return false;
     if (ownLoginLink(service.file, true)) rmSync(wantedBy(service.file), { force: true });
     rmSync(service.file, { force: true });
-    return manager !== "available" || managerOf(context).reload();
+    if (manager !== "available") return true;
+    if (!(await managerOf(context).reload())) return false;
+    if (self && endCurrentRun) {
+      // The last request may end this process before the manager answers.
+      if ((await linuxMainPid(context, service)) !== process.pid || definition() !== null)
+        return false;
+      return (await context.systemctl(["--user", "stop", "--no-block", service.label])).ok;
+    }
+    return true;
   }
   if (ownLoginLink(service.file, true)) rmSync(wantedBy(service.file), { force: true });
   rmSync(service.file, { force: true });

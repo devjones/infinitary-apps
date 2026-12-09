@@ -73,6 +73,7 @@ import {
   trialWatchOf,
   workerInstallRevision,
 } from "./updateTrial";
+import { detachedWorkerCanRestore } from "./workerWatcher";
 
 /**
  * Updated by its home over the connection (docs/helper.md, "Updated by its
@@ -399,6 +400,9 @@ export async function keepOnTrial(
     keepApp(bundle, dataDir, { replacing: kept });
     return undefined;
   }
+  if (watch.linux && !(await detachedWorkerCanRestore(watch.linux.context, watch.linux.service)))
+    throw new Error("The worker cannot verify its detached update recovery.");
+  options.signal?.throwIfAborted();
   const previous = previousOf(kept);
   prepareBackup(previous, (stage) => {
     cpSync(kept, stage, {

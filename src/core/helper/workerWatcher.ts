@@ -8,20 +8,47 @@ import { moveLockPathFor } from "../storage/moveLock";
 import { RETIRED_PROFILE_MARKER } from "../storage/retiredProfile";
 import type { BackgroundContext, Service } from "./background";
 import { bootedAt, FOLDER_ADMISSION_PREFIX, shellAdmission, WORKER_FOLDER_LOCK } from "./lock";
-import { workerFolderRoute } from "./packageRecoveryFiles";
+import {
+  ownedWorkerFolderEnvironment,
+  workerFolderEnvironment,
+  workerFolderRoute,
+} from "./packageRecoveryFiles";
 import { runManager, wantedBy } from "./serviceLifecycle";
 import { unsupportedWorkerEffects } from "./systemdRoute";
+import type { TrialRestore } from "./updateTrial";
 import { MAINTENANCE_PREFIX, workerRecoveryPath } from "./workerMaintenance";
 
 type Unit = { file: string; label: string };
 
+export function withoutUnowedRestart(
+  restore: TrialRestore,
+  resumePrior: boolean | undefined,
+): TrialRestore {
+  if (resumePrior !== false) return restore;
+  return {
+    ...restore,
+    commands: restore.commands.filter(
+      (command) =>
+        command[1] !== "bootstrap" && !(command[1] === "--user" && command[2] === "restart"),
+    ),
+  };
+}
+
 /** A detached shell accepts only drop-ins whose whole contents are resource controls. */
 export function systemdShellOwner(dataDir: string): string {
   const route = workerFolderRoute(dataDir);
+  const allowedEnvironment = ownedWorkerFolderEnvironment(dataDir).map((line) => `-e ${q(line)}`);
   // i18n-exempt: shell checks against the same generated folder route used by TypeScript.
-  return `definition_owned() {
+  return `folder_environment_owned() {
+    assignments=$(grep -E ${q(`${workerFolderEnvironment}|^[[:space:]]*UnsetEnvironment[[:space:]]*=`)} -- "$1") || [ "$?" -eq 1 ] || return 1
+    [ -z "$assignments" ] && return 0
+    printf '%s\\n' "$assignments" | grep -Fvx ${allowedEnvironment.join(" ")} -e UnsetEnvironment=WAYLAND_DISPLAY >/dev/null
+    [ "$?" -eq 1 ]
+  }
+  definition_owned() {
     [ -f "$1" ] && [ ! -L "$1" ] &&
       [ "$(grep -E '^(ExecCondition|StandardOutput)=' -- "$1")" = ${q(route)} ] &&
+      folder_environment_owned "$1" &&
       ! grep -Eq '^[[:space:]]*(${unsupportedWorkerEffects})[[:space:]]*=' -- "$1"
   }
   login_owned() {
@@ -42,6 +69,7 @@ export function systemdShellOwner(dataDir: string): string {
         /^[[:space:]]*$/ || /^[[:space:]]*[#;]/ { next }
         /^[[:space:]]*\\[Service\\][[:space:]]*$/ { service=1; next }
         service && /^[[:space:]]*(CPUQuota|CPUWeight|MemoryHigh|MemoryMax|MemorySwapMax|TasksMax|IOWeight)[[:space:]]*=[[:space:]]*([0-9]+([.][0-9]+)?[%KMGTPE]?|infinity)[[:space:]]*$/ { next }
+        service && /^[[:space:]]*LimitNOFILE[[:space:]]*=[[:space:]]*([0-9]+|infinity)(:([0-9]+|infinity))?[[:space:]]*$/ { next }
         { exit 1 }
       ' "$file" || exit 1
     done
@@ -71,6 +99,22 @@ export function systemdShellOwner(dataDir: string): string {
   }`;
 }
 
+/** Eligibility and detached recovery must accept the same service-manager readback. */
+export async function detachedWorkerCanRestore(
+  context: Extract<BackgroundContext, { systemctl: unknown }>,
+  unit: Service,
+): Promise<boolean> {
+  const program = context.systemctl.program;
+  if (!program) return false;
+  return (
+    await runManager("/bin/sh", [
+      "-c",
+      `${systemdShellOwner(context.dataDir)}\n${shellUnitSlot(program, unit, true)}`,
+      "worker-watch",
+    ])
+  ).ok;
+}
+
 export function shellUnitSlot(program: string, unit: Unit, loaded = false): string {
   const [manager, label, file, link] = [program, unit.label, unit.file, wantedBy(unit.file)].map(q);
   return loaded
@@ -97,9 +141,10 @@ export function shellWatcherFolderLock(dataDir: string, boot: number): string {
       while :; do
         if claim; then
           if [ -e ${lock} ]; then
-            pid=$(cat ${lock}) || exit 1
-            case "$pid" in ''|*[!0-9]*|0) rm -f ${lock} || exit 1;;
-              *) if ! alive ${lock} "$pid"; then rm -f ${lock} || exit 1; fi;; esac
+            if pid=$(cat ${lock} 2>/dev/null); then
+              case "$pid" in ''|*[!0-9]*|0) rm -f ${lock} || exit 1;;
+                *) if ! alive ${lock} "$pid"; then rm -f ${lock} || exit 1; fi;; esac
+            elif [ -e ${lock} ]; then exit 1; fi
           fi
           if ln "$mine" ${lock} 2>/dev/null; then rm -f "$owner" || exit 1; break; fi
         else

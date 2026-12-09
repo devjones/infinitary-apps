@@ -1,4 +1,4 @@
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { PassThrough } from "node:stream";
 import { OWN_IDENTITY } from "@shared/codeNames";
@@ -9,6 +9,7 @@ import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { serviceLabel, writeInstalled } from "./background";
 import { runCli } from "./cli";
 import * as worker from "./run";
+import { workTaskXml, writeTaskFile } from "./windowsTask";
 
 /**
  * Review INF-4743 of INF-4260's piece 10: a Windows PC's work runs as a
@@ -25,6 +26,12 @@ describe("the work's run on a Windows PC with no home joined", () => {
     mkdirSync(dataDir, { recursive: true, mode: 0o700 });
     const asked: string[][] = [];
     const out = new PassThrough();
+    const account = "DESKTOP-7Q2\\ada";
+    const launcher = { executable: "C:\\Programs\\Infinitary\\Infinitary.exe", args: [] };
+    const label = serviceLabel("dev");
+    const file = join(dataDir, `${label}.xml`);
+    const xml = workTaskXml({ launcher, account });
+    writeTaskFile(file, xml);
     const code = await runCli(["run"], {
       version: "0.8.2",
       place: {
@@ -36,12 +43,17 @@ describe("the work's run on a Windows PC with no home joined", () => {
         move: null,
         retired: false,
       },
-      launcher: { executable: "C:\\Programs\\Infinitary\\Infinitary.exe", args: [] },
+      launcher,
       serviceManager: {
-        account: "DESKTOP-7Q2\\ada",
+        account,
         schtasks: async (args) => {
           asked.push([...args]);
-          return { ok: true, output: "SUCCESS" };
+          if (args[0] === "/Query") return { ok: true, output: xml };
+          if (args[0] === "/Delete") {
+            expect(existsSync(file)).toBe(true);
+            return { ok: true, output: "SUCCESS" };
+          }
+          throw new Error(`Unexpected Task Scheduler command: ${args.join(" ")}`);
         },
       },
       backgroundEnv: {},
@@ -51,7 +63,11 @@ describe("the work's run on a Windows PC with no home joined", () => {
       stopSignal: () => new Promise(() => {}),
     });
     expect(code).toBe(1);
-    expect(asked).toEqual([["/Delete", "/TN", serviceLabel("dev"), "/F"]]);
+    expect(asked).toEqual([
+      ["/Query", "/TN", label, "/XML"],
+      ["/Delete", "/TN", label, "/F"],
+    ]);
+    expect(existsSync(file)).toBe(false);
   });
 });
 

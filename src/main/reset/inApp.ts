@@ -118,17 +118,15 @@ export function resetInApp(
         ask.kind === "of-home"
           ? Promise.resolve()
           : input.shell.dispatch("inf:app:reset-prepare", []),
-      ...(ask.kind === "of-home"
-        ? {
-            askHome: async () => {
-              await input.shell.dispatch("inf:home-reset:start", []);
-              return true;
-            },
-          }
-        : {}),
+      ...(ask.kind === "of-home" ? { askHome: ask.target.request } : {}),
       clear,
       ...(ask.kind === "for-controller" ? { committed: ask.committed } : {}),
-      ...(own ? { finishWorker: () => finishResetWorker(input) } : {}),
+      ...(own
+        ? {
+            finishWorker: () =>
+              finishResetWorker(input, ask.kind === "of-home" ? ask.target.pairing : undefined),
+          }
+        : {}),
       atStart: own
         ? [...outsideAtStart(input.choice), ...(input.inRun ? ["start-entries" as const] : [])]
         : [],
@@ -145,7 +143,11 @@ export function resetInApp(
       confirm: () =>
         ask.kind === "for-controller"
           ? Promise.resolve(true)
-          : confirmPerson(input.authentication, platform, ask.kind === "of-home" ? ask.home : null),
+          : confirmPerson(
+              input.authentication,
+              platform,
+              ask.kind === "of-home" ? ask.target.home : null,
+            ),
     });
 }
 
@@ -158,7 +160,7 @@ export function resetInApp(
 export type ResetAsk =
   | { kind: "here" }
   | { kind: "for-controller"; committed: () => Promise<void> }
-  | { kind: "of-home"; home: string };
+  | { kind: "of-home"; target: NonNullable<ReturnType<Shell["resetTarget"]>> };
 
 /**
  * What a run on the person's own folder of a flavor clears outside it before
@@ -260,7 +262,10 @@ async function clearStartEntries(
   return cleared;
 }
 
-export async function finishResetWorker(input: ResetPlace): Promise<boolean> {
+export async function finishResetWorker(
+  input: ResetPlace,
+  keepPairing?: NonNullable<ReturnType<Shell["resetTarget"]>>["pairing"],
+): Promise<boolean> {
   const { serviceManager } = input.work;
   const background = serviceManager
     ? {
@@ -281,6 +286,7 @@ export async function finishResetWorker(input: ResetPlace): Promise<boolean> {
       background,
       signal: policy.remoteAccessSignal(),
       signOutClaude: workerClaudeSignOut(input.work.keychain),
+      ...(keepPairing ? { keepPairing } : {}),
     });
   } finally {
     policy.stop();

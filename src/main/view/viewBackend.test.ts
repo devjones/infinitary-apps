@@ -523,6 +523,7 @@ function pressView(
   prefix: string,
   changes: () => HomeLinkState["homeChanges"],
   invoke: ReturnType<typeof vi.fn>,
+  connected = () => true,
 ): ViewBackend {
   const view = new ViewBackend({
     joined: new JoinedHome(scratchDir(prefix)),
@@ -547,7 +548,7 @@ function pressView(
     link: () => ({
       start: () => {},
       state: () => ({
-        contact: "in-reach",
+        contact: connected() ? "in-reach" : "lost",
         access: "full",
         homeVersion: null,
         homeChanges: changes(),
@@ -1395,12 +1396,26 @@ it("sends a project's rename and tag change to a home that has the change, and s
   }
 });
 
-it("offers two-computer reset only when the home can acknowledge its committed mark", () => {
+it("offers and sends two-computer reset only to a home that can acknowledge its committed mark", async () => {
   let changes: HomeLinkState["homeChanges"] = ["home-reset"];
-  const view = pressView("view-home-reset-commit-", () => changes, vi.fn());
+  let connected = true;
+  const invoke = vi.fn(async () => ({ ok: true }));
+  const view = pressView(
+    "view-home-reset-commit-",
+    () => changes,
+    invoke,
+    () => connected,
+  );
   expect(view.thisMac()).not.toHaveProperty("homeResets");
+  await expect(view.dispatch("inf:home-reset:start", [])).rejects.toThrow();
   changes = ["home-reset", "home-reset-commit"];
   expect(view.thisMac()).toMatchObject({ homeResets: true });
+  connected = false;
+  await expect(view.dispatch("inf:home-reset:start", [])).rejects.toThrow();
+  expect(invoke).not.toHaveBeenCalled();
+  connected = true;
+  await expect(view.dispatch("inf:home-reset:start", [])).resolves.toEqual({ ok: true });
+  expect(invoke).toHaveBeenCalledExactlyOnceWith("inf:home-reset:start", []);
 });
 
 // A message takes a whole set of pictures only from a home that lists the change (docs/composer.md,

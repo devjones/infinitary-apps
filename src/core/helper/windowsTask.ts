@@ -402,6 +402,7 @@ export function taskAction(xml: string) {
 export async function markLegacyWorkTask(
   schtasks: Schtasks,
   task: { label: string; file: string },
+  account: string,
 ): Promise<void> {
   let kept: string;
   try {
@@ -413,12 +414,11 @@ export async function markLegacyWorkTask(
   }
   const before = taskAction(kept);
   if (!before || !/(^| )work run$/.test(before.args)) return;
-  const read = await schtasks(["/Query", "/TN", task.label, "/XML"], "unicode-xml");
-  if (!read.ok) return;
-  const xml = read.output.replace(/^\uFEFF/, "");
+  const read = await registeredWorkerTask(schtasks, task, account);
+  if (read.kind !== "owned") return;
+  const xml = read.xml.replace(/^\uFEFF/, "");
   const registered = taskAction(xml);
-  if (!registered || registered.args !== before.args || registered.command !== before.command)
-    return;
+  if (!registered || !/(^| )work run$/.test(registered.args)) return;
   const marked = `${xml.slice(0, registered.end)} --background${xml.slice(registered.end)}`;
   const staged = `${task.file}.${process.pid}.background`;
   try {
@@ -493,32 +493,43 @@ async function registeredWorkerTask(
   schtasks: Schtasks,
   task: { label: string; file: string },
   account: string,
+  definitions: readonly (string | undefined)[] = [],
 ) {
   const unknown = { kind: "unknown" } as const;
   const sid = (await schtasks.accountSid?.())?.toLowerCase();
   const registered = await schtasks(["/Query", "/TN", task.label, "/XML"], "unicode-xml");
   if (!registered.ok)
     return { kind: (await schtasks.lookup?.(task.label)) === "gone" ? "gone" : "unknown" } as const;
-  const kept = readFileSync(task.file).toString("utf16le");
-  const saved = taskAction(kept);
+  const kept = existsSync(task.file) ? readFileSync(task.file).toString("utf16le") : undefined;
   const found = taskAction(registered.output);
-  const before = workerTaskPrincipal(kept);
   const actual = workerTaskPrincipal(registered.output);
   const own = (user: string) => user === account.toLowerCase() || user === sid;
-  if (
-    !before ||
-    !actual ||
-    !own(before.user) ||
-    !own(actual.user) ||
-    before.level !== actual.level ||
-    !saved ||
-    !found ||
-    saved.command !== found.command ||
-    saved.args !== found.args ||
-    /<WorkingDirectory(?:\s|>)/.test(registered.output)
-  )
+  if (!actual || !own(actual.user) || !found || /<WorkingDirectory(?:\s|>)/.test(registered.output))
     return unknown;
-  return { kind: "owned", xml: registered.output } as const;
+  const matches = (xml: string | undefined) => {
+    if (!xml) return false;
+    const principal = workerTaskPrincipal(xml);
+    const action = taskAction(xml);
+    return (
+      principal &&
+      own(principal.user) &&
+      principal.level === actual.level &&
+      action?.command === found.command &&
+      action.args === found.args
+    );
+  };
+  return matches(kept) || definitions.some(matches)
+    ? ({ kind: "owned", xml: registered.output } as const)
+    : unknown;
+}
+
+export async function canRestoreWorkTask(
+  schtasks: Schtasks,
+  task: { label: string; file: string },
+  account: string,
+  definitions: readonly (string | undefined)[],
+): Promise<boolean> {
+  return (await registeredWorkerTask(schtasks, task, account, definitions)).kind !== "unknown";
 }
 
 export async function resumeWorkTask(
@@ -583,8 +594,9 @@ export async function pauseWorkTask(
   account: string,
   signal?: AbortSignal,
   beforeStop?: () => void,
+  definitions?: readonly (string | undefined)[],
 ): Promise<"paused" | "unchanged" | "refused"> {
-  const found = await registeredWorkerTask(schtasks, task, account).catch(
+  const found = await registeredWorkerTask(schtasks, task, account, definitions).catch(
     () => ({ kind: "unknown" }) as const,
   );
   if (found.kind === "gone") return "unchanged";

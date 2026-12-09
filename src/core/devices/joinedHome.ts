@@ -66,6 +66,7 @@ const ownAbilitiesFileSchema = z.strictObject({
   control: z.boolean(),
   work: z.boolean(),
 });
+const RESET_CLEANUP_FILE = "reset-cleanup.json";
 /** What this computer saved as the home after the copy that took over from it (docs/devices.md, "An old home that returns"). */
 const STEPPED_DOWN_FILE = "stepped-down.json";
 const LOOK_FILE = "appearance.json";
@@ -179,6 +180,12 @@ const leftSchema = z.strictObject({
   deviceId: z.string().min(1).max(64).optional(),
 });
 export type LeftNote = Omit<z.infer<typeof leftSchema>, "version" | "unfinished" | "deviceId">;
+const resetCleanupSchema = z.strictObject({
+  version: z.literal(1),
+  at: leftSchema.shape.at,
+  name: leftSchema.shape.name,
+  mode: z.enum(["local", "shared-pairing"]),
+});
 
 /**
  * `left.json` once its words no longer hold, such as after joining again
@@ -285,6 +292,7 @@ export class JoinedHome {
     const joined: Joined = { version: 1, grant, name, joinedAt };
     this.writeHome(joined);
     rmSync(join(this.dir, LEFT_FILE), { force: true });
+    rmSync(join(this.dir, RESET_CLEANUP_FILE), { force: true });
     rmSync(join(this.dir, OWN_LIST_JOINED_FILE), { force: true });
     rmSync(join(this.dir, OWN_LIST_FILE), { force: true });
     rmSync(join(this.dir, HOME_NUMBER_FILE), { force: true });
@@ -431,7 +439,13 @@ export class JoinedHome {
    * `deviceId`, which device on that Mac's list this was; with `keepLook`,
    * this computer's own look stays for the other first mates it keeps.
    */
-  leave(note: LeftNote, unfinished?: readonly string[], deviceId?: string, keepLook = false): void {
+  leave(
+    note: LeftNote,
+    unfinished?: readonly string[],
+    deviceId?: string,
+    keepLook = false,
+    resetCleanup?: "local",
+  ): void {
     this.dropGrant();
     // The look stays while this computer keeps other first mates, which share it.
     if (!keepLook) {
@@ -440,7 +454,7 @@ export class JoinedHome {
       rmSync(join(this.dir, COLOR_THEME_FILE), { force: true });
       rmSync(join(this.dir, SMALLER_SIZE_FILE), { force: true });
     }
-    this.noteLeft(note, unfinished, deviceId);
+    this.noteLeft(note, unfinished, deviceId, resetCleanup);
   }
 
   /**
@@ -450,8 +464,22 @@ export class JoinedHome {
    * `deviceId`, the device an earlier note recorded stays: a note about
    * another first mate must not let the window open the one it left again.
    */
-  noteLeft(note: LeftNote, unfinished?: readonly string[], deviceId?: string): void {
+  noteLeft(
+    note: LeftNote,
+    unfinished?: readonly string[],
+    deviceId?: string,
+    resetCleanup?: "local" | "shared-pairing",
+  ): void {
     const kept = deviceId ?? this.leftDeviceId();
+    // The sidecar comes first so an interrupted write cannot lose a pending reset cleanup.
+    if (resetCleanup)
+      this.write(RESET_CLEANUP_FILE, {
+        version: 1,
+        mode: resetCleanup,
+        name: note.name,
+        at: note.at,
+      });
+    else rmSync(join(this.dir, RESET_CLEANUP_FILE), { force: true });
     this.write(LEFT_FILE, {
       version: 1,
       ...note,
@@ -468,6 +496,7 @@ export class JoinedHome {
     const deviceId = this.leftDeviceId();
     if (deviceId) this.write(LEFT_FILE, { version: 1, deviceId });
     else rmSync(join(this.dir, LEFT_FILE), { force: true });
+    rmSync(join(this.dir, RESET_CLEANUP_FILE), { force: true });
   }
 
   /** Whether this computer's own list joined its home's (`OWN_LIST_JOINED_FILE`). */
@@ -541,12 +570,32 @@ export class JoinedHome {
     return this.readLeft()?.unfinished ?? null;
   }
 
+  resetCleanup(): "local" | "shared-pairing" | undefined {
+    const left = this.readLeft();
+    if (!left?.unfinished || left.reason !== "left") return undefined;
+    try {
+      const marker = resetCleanupSchema.parse(
+        JSON.parse(readFileSync(join(this.dir, RESET_CLEANUP_FILE), "utf8")),
+      );
+      return marker.name === left.name && marker.at === left.at ? marker.mode : undefined;
+    } catch {
+      return undefined;
+    }
+  }
+
+  removalPending(): boolean {
+    return (
+      this.unfinished() !== null && (this.resetCleanup() === "shared-pairing" || !this.readStrict())
+    );
+  }
+
   /** What a removal here could not remove yet; none clears it, as the removal finished. */
   setUnfinished(paths: readonly string[]): void {
     const read = this.readLeft();
     if (!read) return;
     const { unfinished: _unfinished, ...note } = read;
-    this.write(LEFT_FILE, paths.length > 0 ? { ...note, unfinished: paths.slice(0, 64) } : note);
+    this.write(LEFT_FILE, paths.length > 0 ? { ...read, unfinished: paths.slice(0, 64) } : note);
+    if (paths.length === 0) rmSync(join(this.dir, RESET_CLEANUP_FILE), { force: true });
   }
 
   look(): OwnLook | null {

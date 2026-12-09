@@ -18,7 +18,9 @@ import { UPDATE_SAVE_LIMIT_MS } from "@shared/workUpdate";
 import { afterEach, expect, it, vi } from "vitest";
 import { HOME_APP, stops, world } from "../../../tests/helpers/computerUpdateWorld";
 import { deferred } from "../../../tests/helpers/deferred";
+import { firstCopyUnit } from "../../../tests/helpers/legacyPackageUnit";
 import { packageProgram } from "../../../tests/helpers/packageProgram";
+import { recoverPackageFixture } from "../../../tests/helpers/packageRecovery";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { execStart, showUnitSlots } from "../../../tests/helpers/unitExecStart";
 import { MADE_LOGIN_FILE } from "../claude/claudeAuth";
@@ -37,15 +39,14 @@ import { removeFromHome } from "../helper/fromHome";
 import { lockFolder } from "../helper/lock";
 import * as packageCopy from "../helper/packageCopy";
 import * as packageKind from "../helper/packageInstall";
+import { packagePublication } from "../helper/packagePublication";
 import { wantedBy } from "../helper/serviceLifecycle";
 import {
   beginTrial,
   endTrial,
   finishTrialAcceptance,
-  packagePublication,
   previousOf,
   putBack,
-  recoverPackageTrial,
   recoverRunningPackageTrial,
   reservePackageSwitch,
   setAside,
@@ -733,7 +734,7 @@ it.each(["package trial", "ordinary removal"])(
 const packageFixtureUnit = (dataDir: string, executable: string) =>
   serviceUnit({ dataDir, launcher: { executable, args: [] }, env: {} });
 
-it.each(["current claim", "legacy ending"])(
+it.each(["current claim", "legacy ending", "guarded first-copy launcher"])(
   "retains a package trial through refused daemon-reload and retries from its %s",
   async (state) => {
     const dataDir = scratchDir("infinitary-package-recovery-");
@@ -762,32 +763,45 @@ it.each(["current claim", "legacy ending"])(
     const inode = statSync(app, { bigint: true });
     writeFileSync(packagePublication(previous), `${inode.dev}:${inode.ino}`);
     writeInstalled(dataDir, { app, service: { file: unit, label: "infinitary-work" } });
-    writeFileSync(unit, packageFixtureUnit(dataDir, app));
+    const entry = packageFixtureUnit(dataDir, app);
+    writeFileSync(unit, entry);
+    if (state === "guarded first-copy launcher") {
+      const id = trialIdentity(dataDir);
+      if (!id) throw new Error("Expected the first-copy trial");
+      const guarded = firstCopyUnit(entry, dataDir, id);
+      writeFileSync(unit, guarded.replace("--no-block", "--wait"));
+      await expect(recoverPackageFixture(dataDir, unit, async () => true)).resolves.toBe(false);
+      expect(readFileSync(app, "utf8")).toBe("trial AppImage");
+      writeFileSync(unit, guarded);
+    }
     const legacy = state === "legacy ending";
     if (legacy) {
       const path = `${trialPathOf(dataDir)}.${trialIdentity(dataDir)}`;
       renameSync(path, `${path}.ending`);
       expect(finishTrialAcceptance(dataDir, trialIdentity(dataDir) ?? "", true)).toBe("gone");
       expect(existsSync(previous)).toBe(true);
-      await expect(recoverPackageTrial(dataDir, unit, async () => true, true)).resolves.toBe(false);
+      await expect(recoverPackageFixture(dataDir, unit, async () => true, true)).resolves.toBe(
+        false,
+      );
       expect(readFileSync(app, "utf8")).toBe("trial AppImage");
       writeFileSync(unit, oldUnit);
       expect(finishTrialAcceptance(dataDir, trialIdentity(dataDir) ?? "")).toBe("gone");
     }
-    await expect(recoverPackageTrial(dataDir, unit, async () => false, legacy)).rejects.toThrow(
+    await expect(recoverPackageFixture(dataDir, unit, async () => false, legacy)).rejects.toThrow(
       "could not reload",
     );
     expect(readFileSync(unit, "utf8")).toBe(oldUnit);
     expect(existsSync(previous)).toBe(true);
     expect(existsSync(trialPathOf(dataDir))).toBe(true);
-    expect(existsSync(app)).toBe(false);
+    expect(readFileSync(app, "utf8")).toBe("trial AppImage");
     expect(wentBackForHello(dataDir)).toBeTypeOf("function");
     const identity = trialIdentity(dataDir);
     if (!identity) throw new Error("Expected the pending package rollback");
     expect(finishTrialAcceptance(dataDir, identity)).not.toBe("done");
     expect(existsSync(previous)).toBe(true);
-    await expect(recoverPackageTrial(dataDir, unit, async () => true, true)).resolves.toBe(true);
+    await expect(recoverPackageFixture(dataDir, unit, async () => true, true)).resolves.toBe(true);
     expect(readFileSync(record, "utf8")).toBe(oldRecord);
+    expect(existsSync(app)).toBe(false);
     expect(wentBackForHello(dataDir)).toBeTypeOf("function");
     expect(existsSync(previous)).toBe(false);
     expect(existsSync(trialPathOf(dataDir))).toBe(false);
@@ -812,7 +826,7 @@ it("finishes a package rollback whose acknowledged backup is already gone", asyn
     service: { file: unit, label: "infinitary-work.service" },
   });
   await expect(
-    recoverPackageTrial(dataDir, unit, async () => {
+    recoverPackageFixture(dataDir, unit, async () => {
       throw new Error("An acknowledged service must not be reloaded again");
     }),
   ).resolves.toBe(true);
@@ -824,6 +838,7 @@ it.each([
   "relocated backup",
   "different service",
   "another folder’s saved unit",
+  "saved package with a pre-start hook",
   "another folder’s current unit",
   "different launcher with the same folder route",
 ])("keeps another installation intact when the package trial names a %s", async (conflict) => {
@@ -842,7 +857,12 @@ it.each([
     conflict === "another folder’s saved unit" ? otherFolder : dataDir,
     packageProgram().executable,
   );
-  writeFileSync(unit, prior);
+  writeFileSync(
+    unit,
+    conflict === "saved package with a pre-start hook"
+      ? prior.replace("[Service]", '[Service]\nExecStartPre="/usr/bin/true"')
+      : prior,
+  );
   writeInstalled(dataDir, {
     app: null,
     service:
@@ -872,7 +892,7 @@ it.each([
   const currentUnit = readFileSync(unit, "utf8");
   const currentInstall = readFileSync(record, "utf8");
   await expect(
-    recoverPackageTrial(
+    recoverPackageFixture(
       dataDir,
       unit,
       async () => {
@@ -917,9 +937,9 @@ it.each(["rollback", "acceptance", "removal"])(
       expect(existsSync(`${claim}.accepted`)).toBe(true);
       expect(existsSync(`${claim}.ending`)).toBe(false);
     } else if (operation === "rollback") {
-      await expect(recoverPackageTrial(at.dataDir, service.file, async () => true)).rejects.toThrow(
-        "Backup disposal interrupted",
-      );
+      await expect(
+        recoverPackageFixture(at.dataDir, service.file, async () => true),
+      ).rejects.toThrow("Backup disposal interrupted");
     } else {
       await expect(cleanUp({ dataDir: at.dataDir, background: context })).resolves.toMatchObject({
         unremoved: [path],
@@ -930,7 +950,7 @@ it.each(["rollback", "acceptance", "removal"])(
     expect(existsSync(path)).toBe(true);
     if (operation === "rollback") {
       await expect(
-        recoverPackageTrial(
+        recoverPackageFixture(
           at.dataDir,
           service.file,
           async () => {
@@ -1138,7 +1158,7 @@ it("retains a replacement backup when systemd acknowledges the prior rollback", 
   rewriteInBackground(context, service, { launcher: { executable: app, args: [] }, app, env: {} });
   const retained = join(previous, "retained-work.txt");
   await expect(
-    recoverPackageTrial(at.dataDir, service.file, async () => {
+    recoverPackageFixture(at.dataDir, service.file, async () => {
       renameSync(previous, `${previous}-verified`);
       mkdirSync(previous);
       writeFileSync(retained, "Retained worker work");
@@ -1160,14 +1180,14 @@ it("never hides the current install record during package restore", async () => 
   beginTrial(at.dataDir, app, previous, process.pid);
   rewriteInBackground(context, service, { launcher: { executable: app, args: [] }, app, env: {} });
   interrupted.replace = installed;
-  await expect(recoverPackageTrial(at.dataDir, service.file, async () => true)).rejects.toThrow(
+  await expect(recoverPackageFixture(at.dataDir, service.file, async () => true)).rejects.toThrow(
     "Atomic replacement interrupted",
   );
   expect(interrupted.attempts).toBe(1);
   expect(readInstalled(at.dataDir).app).toBe(app);
-  await expect(recoverPackageTrial(at.dataDir, service.file, async () => true, true)).resolves.toBe(
-    true,
-  );
+  await expect(
+    recoverPackageFixture(at.dataDir, service.file, async () => true, true),
+  ).resolves.toBe(true);
   expect(readFileSync(installed, "utf8")).toBe(record);
 });
 
@@ -1548,7 +1568,7 @@ it.each([false, true])(
     expect(existsSync(previous)).toBe(false);
     const appearing = join(previous, "retained");
     await expect(
-      recoverPackageTrial(
+      recoverPackageFixture(
         at.dataDir,
         service.file,
         async () => {
@@ -1561,7 +1581,7 @@ it.each([false, true])(
     ).resolves.toBe(false);
     expect(existsSync(ending)).toBe(true);
     await expect(
-      recoverPackageTrial(at.dataDir, service.file, async () => true, true),
+      recoverPackageFixture(at.dataDir, service.file, async () => true, true),
     ).resolves.toBe(true);
     expect(readFileSync(appearing, "utf8")).toBe(record);
     expect(existsSync(path)).toBe(false);

@@ -20,6 +20,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { claudeOnComputer } from "../../../tests/helpers/computerClaude";
 import { deferred } from "../../../tests/helpers/deferred";
 import { bundleForElectron } from "../../../tests/helpers/electronBundle";
+import { macRollbackManager } from "../../../tests/helpers/macRollbackManager";
 import { packageProgram } from "../../../tests/helpers/packageProgram";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { execStart, showUnitSlots } from "../../../tests/helpers/unitExecStart";
@@ -49,6 +50,7 @@ import { cleanUp, LEFT_CLAUDE_ACCOUNTS } from "./cleanUp";
 import { removeFromHome, restartFromHome, restartInstalled, updateFromHome } from "./fromHome";
 import { FOLDER_ADMISSION_PREFIX, FolderBusyError, folderHolder, lockFolder } from "./lock";
 import { handBackgroundOver } from "./moveWork";
+import { packagePublication } from "./packagePublication";
 import { finishRemoval, helperStatus } from "./run";
 import { unitWord, wantedBy } from "./serviceLifecycle";
 import { keepOnTrial } from "./update";
@@ -57,7 +59,6 @@ import {
   beginWatchedTrial,
   finishAcknowledgedAppImageTrial,
   finishTrialAcceptance,
-  packagePublication,
   packageTrialWatch,
   previousOf,
   reservePackageSwitch,
@@ -74,6 +75,7 @@ import {
 import { helperWords } from "./words";
 
 import { workerMaintenanceClaim } from "./workerMaintenance";
+import { detachedWorkerCanRestore } from "./workerWatcher";
 
 /**
  * What the work mode does when its home started it over Remote Login
@@ -159,13 +161,19 @@ describe("the work mode started by its home over Remote Login", () => {
       const app = join(appDir, "Infinitary");
       const previous = `${app}.previous`;
       const restoring = join(dir, "restoring");
+      const running = join(dir, "running.lock");
+      const releasing = join(dir, "releasing");
       const earlier = join(dir, `${FOLDER_ADMISSION_PREFIX}1-earlier.lock`);
       const yielded = join(dir, "yielded");
       // The contender publishes its rank immediately after the shell reads its zero ticket.
       writeFileSync(earlier, "0\n");
       writeFileSync(
         join(dir, "cat"),
-        `#!/bin/sh\n/bin/cat "$@"\nif [ "$1" = '${earlier}' ]; then printf '1\\n' > "$1"; fi\n`,
+        `#!/bin/sh
+if [ "$1" = '${running}' ] && [ -e '${releasing}' ]; then rm -f "$1" '${releasing}'; fi
+/bin/cat "$@" || exit $?
+if [ "$1" = '${earlier}' ]; then printf '1\\n' > "$1"; fi
+`,
         { mode: 0o755 },
       );
       writeFileSync(join(dir, "sleep"), `#!/bin/sh\ntouch '${yielded}'\nrm -f '${earlier}'\n`, {
@@ -175,7 +183,6 @@ describe("the work mode started by its home over Remote Login", () => {
       writeFileSync(claim, "{}\n");
       writeFileSync(app, "replacement");
       writeFileSync(previous, "original");
-      writeFileSync(join(dir, "running.lock"), "2147483647\n");
       const manager = join(dir, "launchctl");
       writeFileSync(manager, "#!/bin/sh\nexit 0\n", { mode: 0o755 });
       const cp = join(dir, "cp");
@@ -201,6 +208,8 @@ describe("the work mode started by its home over Remote Login", () => {
       );
       for (const decision of ["interrupt", "restore"]) {
         rmSync(restoring, { force: true });
+        writeFileSync(running, "2147483647\n");
+        if (decision === "restore") writeFileSync(releasing, "");
         const child = spawn("/bin/sh", ["-c", script], {
           env: { PATH: `${dir}:/usr/bin:/bin` },
           stdio: ["pipe", "ignore", "ignore"],
@@ -210,12 +219,13 @@ describe("the work mode started by its home over Remote Login", () => {
           child.once("exit", resolve);
         });
         try {
-          await expect.poll(() => existsSync(restoring)).toBe(true);
+          await expect.poll(() => existsSync(restoring) || child.exitCode !== null).toBe(true);
+          expect(existsSync(restoring)).toBe(true);
           expect(existsSync(yielded)).toBe(true);
           expect(folderHolder(dir)).toBe(child.pid);
           expect(() => lockFolder(dir)).toThrow(FolderBusyError);
         } finally {
-          child.stdin.end(`${decision}\n`);
+          if (child.exitCode === null) child.stdin.end(`${decision}\n`);
           expect(await ended).toBe(decision === "restore" ? 0 : 1);
         }
         lockFolder(dir)();
@@ -1095,9 +1105,16 @@ done
       const service = backgroundService(background, serviceLabel("dev"));
       const app = join(at.dataDir, "app", "Infinitary.AppImage");
       const fetched = join(dir, "Infinitary.AppImage");
-      const unit = `[Service]\nExecStart="${app}"\n`;
+      const unit = serviceUnit({
+        dataDir: at.dataDir,
+        launcher: { executable: app, args: [] },
+        env: {},
+      });
       mkdirSync(dirname(service.file), { recursive: true });
       writeFileSync(service.file, unit);
+      writeFileSync(manager, `#!/bin/sh\n${showUnitSlots([service.file])}\nexit 1\n`, {
+        mode: 0o755,
+      });
       writeFileSync(app, "#!/bin/sh\nexit 0\n", { mode: 0o700 });
       writeFileSync(fetched, "replacement AppImage");
       writeInstalled(at.dataDir, { service, app });
@@ -1299,6 +1316,7 @@ done
     "reconstructed watcher",
     "resource-limited watcher",
     "foreign redirect drop-in",
+    "foreign work folder environment",
     "foreign predecessor",
     "foreign replacement login link",
     "service guard",
@@ -1329,7 +1347,7 @@ done
       writeFileSync(
         dropIn,
         mode === "resource-limited watcher"
-          ? "[Service]\nCPUQuota=40%\nMemoryMax=2G\n"
+          ? "[Service]\nCPUQuota=40%\nMemoryMax=2G\nLimitNOFILE=256:1024\n"
           : "[Service]\nExecStart=\nExecStart=/usr/bin/false\n",
       );
     }
@@ -1355,7 +1373,9 @@ done
       { mode: 0o755 },
     );
     const watch = trialWatchOf(background, old);
-    if (!watch) throw new Error("Expected a transient watcher");
+    if (!watch?.linux) throw new Error("Expected a transient watcher");
+    if (override)
+      await expect(detachedWorkerCanRestore(watch.linux.context, old)).resolves.toBe(!foreign);
     const previous = setAsidePath(at.dataDir);
     const pairs = setAside(previous, [
       { path: old.file },
@@ -1411,7 +1431,14 @@ done
     rmSync(old.file);
     writeFileSync(
       next.file,
-      serviceUnit({ dataDir: at.dataDir, launcher: { executable: app, args: [] }, env: {} }),
+      serviceUnit({
+        dataDir: at.dataDir,
+        launcher: { executable: app, args: [] },
+        env:
+          mode === "foreign work folder environment"
+            ? { FM3000_HELPER_DATA_DIR: join(dir, "other-work") }
+            : {},
+      }),
     );
     symlinkSync(
       mode === "foreign replacement login link" ? foreignUnit : next.file,
@@ -1597,6 +1624,17 @@ done
       dataDir,
       {
         wrap: [systemdRun, "--user", "--collect", "--quiet", "--"],
+        linux: {
+          service,
+          context: {
+            dataDir,
+            flavor: "release",
+            uid: 1000,
+            homeDir: dataDir,
+            configHome: dataDir,
+            systemctl: systemSystemctl(systemctl),
+          },
+        },
         restart: [restart],
         unload: () => [],
         reload: () => [restart],
@@ -1631,10 +1669,11 @@ done
       `${trialPathOf(dataDir)}.${trialIdentity(dataDir)}`,
     );
     expect(spawnSync("/bin/sh", ["-c", recovery]).status).toBe(1);
-    expect(existsSync(app)).toBe(false);
+    expect(existsSync(app)).toBe(true);
     expect(existsSync(previous)).toBe(true);
-    writeFileSync(systemctl, "#!/bin/sh\nexit 0\n");
+    writeFileSync(systemctl, `#!/bin/sh\n${showUnitSlots([unit])}\nexit 0\n`);
     expect(spawnSync("/bin/sh", ["-c", recovery]).status).toBe(0);
+    expect(existsSync(app)).toBe(false);
     expect(existsSync(previous)).toBe(false);
   });
 
@@ -1715,24 +1754,9 @@ done
     timeout: 20_000,
   }, async () => {
     const at = await joined();
-    // A launchctl of the test's own, so the watcher the update leaves can ask it too.
-    const dir = scratchDir("infinitary-from-home-launchctl-");
-    const log = join(dir, "asked.log");
-    const program = join(dir, "launchctl");
-    const refuse = join(dir, "refuse-once");
-    const refused = join(dir, "refused");
-    const refuseStop = join(dir, "refuse-stop");
-    const stopRefused = join(dir, "stop-refused");
-    const started = join(dir, "started");
-    writeFileSync(refuseStop, "");
-    writeFileSync(refuse, "");
-    writeFileSync(
-      program,
-      `#!/bin/sh\necho "$*" >> "${log}"\nif [ "$1" = bootout ] && [ -e "${started}" ] && [ -e "${refuseStop}" ]; then touch "${stopRefused}"; exit 1; fi\nif [ "$1" = bootstrap ]; then if [ -e "${stopRefused}" ] && [ -e "${refuse}" ]; then mv "${refuse}" "${refused}"; exit 1; fi; touch "${started}"; fi\n`,
-      { mode: 0o755 },
-    );
-    const background: BackgroundContext = { ...at.background, launchctl: launchctlAt(program) };
-    const asked = () => (existsSync(log) ? readFileSync(log, "utf8").trim().split("\n") : []);
+    const { launchctl, asked, stopRefused, refuseStop, stopped, refused, retry } =
+      macRollbackManager();
+    const background: BackgroundContext = { ...at.background, launchctl };
     const file = join(at.background.homeDir, "Library", "LaunchAgents", `${label}.plist`);
     const agent = readFileSync(file, "utf8");
     const unrelated = `${file}.failed`;
@@ -1762,21 +1786,28 @@ done
       const candidate = join(at.kept, "Contents", "MacOS", appName);
       expect(readFileSync(candidate, "utf8")).toContain("the home's version");
       rmSync(refuseStop);
-      await expect.poll(() => asked().at(-1), { timeout: 8_000 }).toBe(`bootout gui/502/${label}`);
+      await expect.poll(() => existsSync(stopped), { timeout: 8_000 }).toBe(true);
       expect(readFileSync(candidate, "utf8")).toContain("the home's version");
       expect(existsSync(join(at.dataDir, "app", "went-back.json"))).toBe(false);
     } finally {
       rmSync(refuseStop, { force: true });
       live();
     }
-    await expect.poll(() => existsSync(refused), { timeout: 8_000 }).toBe(true);
-    expect(existsSync(trialPathOf(at.dataDir))).toBe(true);
-    expect(existsSync(join(at.dataDir, "app", "before-update"))).toBe(true);
-    expect(existsSync(join(at.dataDir, "app", "went-back.json"))).toBe(true);
-    expect(readFileSync(unrelated, "utf8")).toBe(agent);
+    try {
+      await expect
+        .poll(() => ({ refused: existsSync(refused), manager: asked() }), {
+          timeout: 8_000,
+        })
+        .toMatchObject({ refused: true });
+      expect(existsSync(trialPathOf(at.dataDir))).toBe(true);
+      expect(existsSync(join(at.dataDir, "app", "before-update"))).toBe(true);
+      expect(existsSync(join(at.dataDir, "app", "went-back.json"))).toBe(true);
+      expect(readFileSync(unrelated, "utf8")).toBe(agent);
+    } finally {
+      writeFileSync(retry, "");
+    }
     await expect.poll(() => existsSync(trialPathOf(at.dataDir)), { timeout: 8_000 }).toBe(false);
-    expect(asked().slice(-4)).toEqual([
-      `bootout gui/502/${label}`,
+    expect(asked().slice(-3)).toEqual([
       `bootstrap gui/502 ${file}`,
       `print gui/502/${label}`,
       `bootstrap gui/502 ${file}`,

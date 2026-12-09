@@ -700,7 +700,7 @@ export type HostCapabilities = {
    * reset with that computer kept paired until the reply can reach it.
    * Resolves only once the next start has a reset mark. Absent where no program can.
    */
-  resetForController?: () => Promise<void>;
+  resetForController?: (afterReply: () => Promise<void>) => Promise<void>;
   /** Signed Mac update effects; absent outside an installed release. */
   macUpdates?: MacUpdateDriver;
   readonly notifications: HostNotifications;

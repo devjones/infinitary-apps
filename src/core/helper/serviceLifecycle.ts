@@ -236,9 +236,7 @@ export function agentUnit(options: {
     // run hears the stop first; its display goes once the run has.
     "TimeoutStopSec=20",
     "KillMode=mixed",
-    ...Object.entries(options.env).map(
-      ([key, value]) => `Environment=${unitQuoted(`${key}=${value}`)}`,
-    ),
+    ...Object.entries(options.env).map(([key, value]) => unitEnvironment(key, value)),
     ...(log === undefined ? [] : [`StandardOutput=append:${log}`, `StandardError=append:${log}`]),
     "",
     "[Install]",
@@ -256,6 +254,10 @@ function unitValue(text: string): string {
 /** A quoted string in a unit file, its escapes and specifiers kept literal. */
 function unitQuoted(text: string): string {
   return `"${unitValue(text).replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"`;
+}
+
+export function unitEnvironment(key: string, value: string): string {
+  return `Environment=${unitQuoted(`${key}=${value}`)}`;
 }
 
 /** One word of a unit file's command line: quoted, and its variables kept literal too. */
@@ -500,6 +502,10 @@ export function launchdLifecycle(launchctl: Launchctl, uid: number) {
         await new Promise((resolve) => setTimeout(resolve, LAUNCHD_ASK_EVERY_MS));
       }
       return (await launchctl(["bootstrap", domain, agent.file])).ok ? "running" : "failed";
+    },
+    async isRunning(label: string): Promise<boolean> {
+      const read = await launchctl(["print", job(label)]);
+      return read.ok && jobRunsOf(read.output)?.running === true;
     },
     /** Whether launchd holds the job in this user's session; at-login with no session. */
     async state(label: string): Promise<InBackgroundNow> {

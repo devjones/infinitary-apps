@@ -542,6 +542,13 @@ A desktop's `joined/left.json` may hold only its `version` and `deviceId`, once 
 An older build reads that file as unreadable, because its schema is strict: it shows no note, as it would after the file went, and nothing is rewritten.
 A computer that runs work may then open the first mate it left again in that older build, as one would with the file gone.
 
+## A worker's unfinished reset
+
+A worker keeps reset-specific cleanup in `work/reset-cleanup.json` beside `left.json`.
+The strict left note keeps its existing shape, and only the build that reads the sidecar retries the reset-specific cleanup.
+The sidecar applies only to the matching unfinished departure and is removed when it finishes.
+The format revision stays at 1.
+
 ## Where a phone's cards are pushed
 
 The home keeps each paired phone's push registration in `devices/pushes.json`, a file of its own beside the device list (`docs/phone-push.md`).

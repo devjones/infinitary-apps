@@ -13,6 +13,7 @@ import {
 } from "./background";
 import { canPrepareBackup } from "./backupPreparation";
 import { checkAppTarget, fetchedLauncher, keepApp } from "./join";
+import { discardPackagePublication, packagePublication } from "./packagePublication";
 import {
   keepPackageTrialStart,
   recordedTrialStart,
@@ -22,8 +23,6 @@ import { ownLoginLink } from "./serviceLifecycle";
 import {
   beginTrial,
   disarmTrial,
-  discardPackagePublication,
-  packagePublication,
   packageTrialWatch,
   recoverPackageTrial,
   reservePackageSwitch,
@@ -34,6 +33,7 @@ import {
   watchTrial,
 } from "./updateTrial";
 import { acknowledgeWorkerDefinition } from "./workerService";
+import { detachedWorkerCanRestore } from "./workerWatcher";
 
 // FUSE 2's library alone does not give the user's AppImage a mount device.
 // i18n-exempt: shell probe, not a displayed message.
@@ -61,6 +61,7 @@ export async function canKeepPackageCopy(
   )
     return false;
   if (!(await ownsEffectiveWorker(context, service).catch(() => false))) return false;
+  if (!(await detachedWorkerCanRestore(context, service))) return false;
   if ((await backgroundState(context, service)) !== "running") return false;
   return new Promise((resolve) => {
     execFile(
@@ -97,7 +98,10 @@ export async function keepPackageCopy(
   const target = join(dataDir, "app", basename(bundle));
   checkAppTarget(target, null);
   const previous = setAsidePath(dataDir);
-  if (!(await ownsEffectiveWorker(context, service)))
+  if (
+    !(await ownsEffectiveWorker(context, service)) ||
+    !(await detachedWorkerCanRestore(context, service))
+  )
     throw new Error("This run cannot start the home's AppImage on trial.");
   signal?.throwIfAborted();
   if (!restoredPackageUnit(context.dataDir, service.file))
@@ -158,13 +162,7 @@ export async function keepPackageCopy(
     release();
   } catch (error) {
     if (rewriting) {
-      await recoverPackageTrial(
-        dataDir,
-        service.file,
-        () => acknowledgeWorkerDefinition(context, service, true),
-        false,
-        true,
-      );
+      await recoverPackageTrial(context, service.file, false, true);
     } else if (!trial || disarmTrial(dataDir, switching)) {
       if (kept) discardPackagePublication(previous, kept);
       rmSync(previous, { recursive: true, force: true });

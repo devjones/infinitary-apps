@@ -336,7 +336,7 @@ async function recoverRestrictedWorker(
   if (place.retired) return "idle";
   const background = backgroundOf(context, process.getuid?.() ?? userInfo().uid);
   const joined = new JoinedHome(place.dataDir, () => {});
-  if (joined.unfinished() && !joined.readStrict()) {
+  if (joined.removalPending()) {
     if (context.appGit) adoptBundledGit(context.appGit, context.env);
     const { removing } = workerRemoval(context, place.dataDir, background);
     const result = await finishRemoval({
@@ -427,7 +427,7 @@ export async function runCli(args: readonly string[], context: CliContext): Prom
         "schtasks" in manager &&
         owner.current().effective.disableRemoteAccess
       ) {
-        await markLegacyWorkTask(manager.schtasks, service);
+        await markLegacyWorkTask(manager.schtasks, service, manager.account);
       }
     }
     if (!installed) return await runCommand(args, context, owner);

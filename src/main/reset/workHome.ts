@@ -62,6 +62,7 @@ export async function leaveWorkHome(
     background: BackgroundContext | null;
     signal?: AbortSignal;
     signOutClaude?: CleanUpOptions["signOutClaude"];
+    keepPairing?: Pick<DeviceGrant, "homeKey" | "deviceId">;
   },
   seams: WorkHomeSeams = { ...WORK_HOME_SEAMS, link: workLink(input.dataDir, input.signal) },
 ): Promise<boolean> {
@@ -73,7 +74,7 @@ export async function leaveWorkHome(
   const joinedHome = new JoinedHome(dataDir, () => {});
   try {
     const joined = joinedHome.readStrict();
-    const departed = !joined && !!joinedHome.unfinished();
+    const departed = joinedHome.removalPending();
     const installed = workerRemovalInstall(dataDir, background);
     if (!installed) return false;
     const { service, app } = installed;
@@ -93,23 +94,27 @@ export async function leaveWorkHome(
     }
     try {
       if (!ownsPackageRemovalService(dataDir, background, service, !joined)) return false;
-      if (joined) {
-        if (!input.signal?.aborted) {
-          const link = seams.link(joined.grant, joinedHome.homeNumber());
-          link.start(input.signal);
-          const until = seams.now() + seams.reachMs;
-          while (!input.signal?.aborted && !link.connection() && seams.now() < until)
-            await seams.wait(LOOK_MS);
-          if (!input.signal?.aborted) await link.leave().catch(() => false);
+      if (joined && !departed) {
+        const shared =
+          input.keepPairing?.homeKey === joined.grant.homeKey &&
+          input.keepPairing.deviceId === joined.grant.deviceId;
+        const note = {
+          name: homeLabel(homePlace(joined.grant), joined.name),
+          reason: "left" as const,
+          at: seams.now(),
+        };
+        if (shared) joinedHome.noteLeft(note, [], undefined, "shared-pairing");
+        else {
+          if (!input.signal?.aborted) {
+            const link = seams.link(joined.grant, joinedHome.homeNumber());
+            link.start(input.signal);
+            const until = seams.now() + seams.reachMs;
+            while (!input.signal?.aborted && !link.connection() && seams.now() < until)
+              await seams.wait(LOOK_MS);
+            if (!input.signal?.aborted) await link.leave().catch(() => false);
+          }
+          joinedHome.leave(note, [], undefined, false, "local");
         }
-        joinedHome.leave(
-          {
-            name: homeLabel(homePlace(joined.grant), joined.name),
-            reason: "left",
-            at: seams.now(),
-          },
-          [],
-        );
       }
       const { unremoved, claude } = await cleanUp({
         dataDir,

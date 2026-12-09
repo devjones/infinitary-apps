@@ -356,9 +356,8 @@ export function registerIpc(options: IpcOptions): void {
   // one (docs/reset.md, "From a computer that controls the first mate").
   handleInvoke("inf:app:reset", rendererSource, () => {
     if (shell.resettable()) return reset();
-    const here = shell.thisMac();
-    if (shell.controlsAnother() && here.role === "view")
-      return reset({ kind: "of-home", home: here.name });
+    const target = shell.resetTarget();
+    if (target) return reset({ kind: "of-home", target });
     throw new Error("Infinitary is still starting.");
   });
   handleInvoke("inf:app:quit", rendererSource, () => {

@@ -110,7 +110,8 @@ export async function prepareReset(
     await attempt(() => deps.signOut(account.id), RESET_STEP_MS);
   for (const integration of deps.integrations())
     await attempt(() => deps.removeIntegration(integration.id), RESET_STEP_MS);
-  if (deps.logoutTailscale) await attempt(() => deps.logoutTailscale?.(), RESET_STEP_MS);
+  if (!options.keep && deps.logoutTailscale)
+    await attempt(() => deps.logoutTailscale?.(), RESET_STEP_MS);
 
   return { ok: true };
 }

@@ -3,8 +3,15 @@ import type { CoreInvokeChannel, InvokeRequest, InvokeResponse } from "@shared/i
 import { askingView } from "../askedFromAView";
 import type { CoreServices } from "../coreServices";
 import type { HostCapabilities } from "../host";
-import { prepareReset, type ResetPrepareDeps, resetScope } from "../reset/prepare";
+import {
+  prepareReset,
+  RESET_STEP_MS,
+  type ResetPrepareDeps,
+  resetScope,
+  withinMs,
+} from "../reset/prepare";
 import { real, undoProjectSettings, within } from "../reset/projectGit";
+import { resetReplyDelivery } from "../reset/reply";
 
 type ResetHandlers = {
   [C in Extract<
@@ -38,7 +45,14 @@ export function resetHandlers(
       if (asker) throw new Error("Infinitary is already resetting.");
       asker = from;
       try {
-        await host.resetForController();
+        const delivered = resetReplyDelivery();
+        await host.resetForController(async () => {
+          await withinMs(delivered, RESET_STEP_MS);
+          await withinMs(
+            Promise.resolve().then(() => deps.logoutTailscale?.()),
+            RESET_STEP_MS,
+          ).catch(() => undefined);
+        });
       } catch (error) {
         asker = undefined;
         throw error;

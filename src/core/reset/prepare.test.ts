@@ -77,10 +77,14 @@ describe("the first mate's side of a reset", () => {
   });
 
   it("leaves the computer that asked for this reset on the list, since it resets itself next", async () => {
-    const { steps, deps: d } = deps({ devices: () => [{ id: "phone" }, { id: "laptop" }] });
+    const { steps, deps: d } = deps({
+      devices: () => [{ id: "phone" }, { id: "laptop" }],
+      logoutTailscale: async () => steps.push("logout Tailscale"),
+    });
     await prepareReset(d, { keep: "laptop" });
     expect(steps).toContain("remove device phone");
     expect(steps).not.toContain("remove device laptop");
+    expect(steps).not.toContain("logout Tailscale");
   });
 
   it("still tries every later step after one failed, timed out or stayed", async () => {

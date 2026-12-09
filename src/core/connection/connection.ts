@@ -139,6 +139,7 @@ const SECRETS_PAGE: ReadonlySet<CoreInvokeChannel> = new Set<CoreInvokeChannel>(
 /** The name on the local door's own certificate. */
 const LOCAL_DOOR_NAME = "Infinitary local door";
 
+import { withResetReply } from "../reset/reply";
 import { resultText } from "./heldAnswers";
 import { type FrameAbout, Outbox } from "./outbox";
 import { holdStaged, readRequest } from "./stagedText";
@@ -852,6 +853,13 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
     const answer = async (client: Client, asked: Extract<ClientFrame, { t: "invoke" }>) => {
       // Read in this home's own spelling, whichever the device wrote, with each string sent ahead in place.
       const { frame, refused } = readRequest(client, asked, ownChannel, CORE_CHANNELS);
+      let resetReplySent: (() => void) | undefined;
+      const resetDelivery =
+        frame.channel === "inf:home-reset:start"
+          ? new Promise<void>((resolve) => {
+              resetReplySent = resolve;
+            })
+          : undefined;
       const reply = (outcome: { ok: true; value: unknown } | { ok: false; error: string }) => {
         let text: string;
         let wholeBytes: number;
@@ -872,6 +880,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
         if (outcome.ok && frame.channel === "inf:tasks:board" && asksLightBoard(frame.args))
           lightBoardWeight = wholeBytes;
         send(client, text, "result");
+        if (resetReplySent) client.out.whenAnswered(resetReplySent);
         if (client.catchUp?.answered(frame.channel, text)) settleCatchUp(client);
       };
       if (refused) return reply({ ok: false, error: refused });
@@ -929,12 +938,14 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
         // desktop adapter stamps, with the contract's reach as the limit, so
         // the words it types are his own words (the captain's pick, FI3-709).
         // A computer that runs work asks as itself, by the pairing it proved.
-        const answered = await dispatch(
-          channel,
-          frame.args,
-          actor,
-          client.role === "view" ? viewerOf(client) : undefined,
-        );
+        const invoke = () =>
+          dispatch(
+            channel,
+            frame.args,
+            actor,
+            client.role === "view" ? viewerOf(client) : undefined,
+          );
+        const answered = await (resetDelivery ? withResetReply(resetDelivery, invoke) : invoke());
         const looked = lookFor(
           channel,
           channel.startsWith("inf:cards")

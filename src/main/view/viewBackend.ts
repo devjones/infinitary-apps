@@ -809,7 +809,17 @@ export class ViewBackend {
     );
   }
 
-  thisMac(): ThisMac {
+  resetPeer() {
+    const { homeKey, deviceId } = this.record.grant;
+    return { homeKey, deviceId };
+  }
+
+  canRequestHomeReset(): boolean {
+    const state = this.link.state();
+    return state.contact === "in-reach" && listsChange(state.homeChanges, HOME_RESET);
+  }
+
+  thisMac(): Extract<ThisMac, { role: "view" }> {
     const state = this.link.state();
     return {
       role: "view",
@@ -896,6 +906,8 @@ export class ViewBackend {
     rawArgs: unknown[],
     viewer?: BrowserViewer,
   ): Promise<InvokeResponse<C>> {
+    if (channel === "inf:home-reset:start" && !this.canRequestHomeReset())
+      throw new Error(m.settingsGeneralResetUnreached({ home: this.homeName() }));
     if (OWN_LOOK.has(channel)) return (await this.ownLook(channel, rawArgs)) as InvokeResponse<C>;
     if (channel === "inf:settings:own-list:get") return this.look.ownList() as InvokeResponse<C>;
     if (channel === "inf:settings:own-list:remove")

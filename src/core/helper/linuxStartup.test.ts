@@ -8,6 +8,7 @@ import { stopOlderCopyNow } from "../folderMove/takeOver";
 import {
   type BackgroundContext,
   BackgroundRestoreError,
+  backgroundService,
   backgroundState,
   bootUnit,
   handoverAgentPauses,
@@ -17,6 +18,8 @@ import {
   recoverWorker,
   restartInBackground,
   retireLinuxWorker,
+  retireStrays,
+  serviceLabel,
   serviceUnit,
   stageWorkerRecovery,
   startInBackground,
@@ -300,6 +303,137 @@ describe("Linux worker setup and reconnect classification", () => {
     } finally {
       release();
     }
+  });
+
+  // The manager can change ownership while acknowledging the earlier stop.
+  it("leaves the definition and login link when the stopped label acquires another fragment", async () => {
+    const { context, calls } = setup({ runtime: "systemd", user: true });
+    if (!("systemctl" in context)) throw new Error("Expected systemd");
+    await startInBackground(context, {
+      launcher: { executable: "/opt/infinitary/infinitary", args: [] },
+      env: {},
+      app: null,
+    });
+    const { service } = readInstalled(context.dataDir);
+    if (!service) throw new Error("No prior unit");
+    const before = readFileSync(service.file, "utf8");
+    const foreign = join(scratchDir("infinitary-other-unit-"), basename(service.file));
+    const retirementStart = calls.length;
+    let stopped = false;
+    const removing = {
+      ...context,
+      systemctl: async (args: readonly string[]) => {
+        const result = await context.systemctl(args);
+        if (args[1] === "stop" && result.ok) stopped = true;
+        if (
+          stopped &&
+          args.includes("--property=LoadState,FragmentPath,NeedDaemonReload,DropInPaths")
+        )
+          return {
+            ok: true,
+            output: `LoadState=loaded\nFragmentPath=${foreign}\nNeedDaemonReload=no\nDropInPaths=\n`,
+          };
+        return result;
+      },
+    };
+    await expect(retireLinuxWorker(context.dataDir, removing, service)).resolves.toBe(false);
+    expect(readFileSync(service.file, "utf8")).toBe(before);
+    expect(existsSync(wantedBy(service.file))).toBe(true);
+    const retired = calls.slice(retirementStart);
+    expect(retired.filter((args) => args[1] === "stop")).toEqual([
+      ["--user", "stop", service.label],
+    ]);
+    expect(retired.some((args) => args[1] === "daemon-reload")).toBe(false);
+  });
+
+  it("retires a verified worker from before the explicit background argument", async () => {
+    const { context } = setup({ runtime: "systemd", user: true });
+    if (!("systemctl" in context)) throw new Error("Expected systemd");
+    const launcher = {
+      executable: "/opt/infinitary/resources/launcher/infinitary",
+      args: ["--ozone-platform=x11"],
+    };
+    const legacy = { ...context, workLauncher: launcher };
+    await startInBackground(legacy, { launcher, env: {}, app: null });
+    const { service } = readInstalled(context.dataDir);
+    if (!service) throw new Error("No prior unit");
+    writeFileSync(service.file, readFileSync(service.file, "utf8").replace(' "--background"', ""));
+    await expect(retireLinuxWorker(context.dataDir, legacy, service)).resolves.toBe(true);
+    expect(existsSync(service.file)).toBe(false);
+    expect(existsSync(wantedBy(service.file))).toBe(false);
+  });
+
+  it.each(["previous installer", "current run", "redirected folder"])(
+    "checks ownership before retiring a stray unit for the %s",
+    async (owner) => {
+      const { context, calls } = setup({ runtime: "systemd", user: true });
+      if (!("systemctl" in context)) throw new Error("Expected systemd");
+      const launcher = { executable: "/opt/infinitary/infinitary", args: [] };
+      const installed = { ...context, workLauncher: launcher, spelling: "inf" as const };
+      await startInBackground(installed, { launcher, env: {}, app: null });
+      const stray = backgroundService(installed, serviceLabel("dev", "fm"));
+      const foreign = owner === "redirected folder";
+      const unit = serviceUnit({
+        dataDir: context.dataDir,
+        launcher,
+        env: foreign ? { FM3000_HELPER_DATA_DIR: join(context.homeDir, "other-work") } : {},
+      });
+      writeFileSync(stray.file, unit);
+      symlinkSync(stray.file, wantedBy(stray.file));
+      const systemctl: Systemctl = async (args) => {
+        const readback = await context.systemctl(args);
+        return args.includes("--property=MainPID") && owner === "current run"
+          ? { ok: true, output: String(process.pid) }
+          : readback;
+      };
+      calls.length = 0;
+      await retireStrays({ ...installed, systemctl });
+      expect(existsSync(stray.file)).toBe(foreign);
+      expect(existsSync(wantedBy(stray.file))).toBe(foreign);
+      expect(calls.filter((args) => args[1] === "stop" || args[1] === "daemon-reload")).toEqual(
+        foreign
+          ? []
+          : owner === "current run"
+            ? [
+                ["--user", "daemon-reload"],
+                ["--user", "stop", "--no-block", stray.label],
+              ]
+            : [
+                ["--user", "stop", stray.label],
+                ["--user", "daemon-reload"],
+              ],
+      );
+    },
+  );
+
+  it("does not report a changed-label install as running when the prior unit refuses retirement", async () => {
+    const { context } = setup({ runtime: "systemd", user: true });
+    if (!("systemctl" in context)) throw new Error("Expected systemd");
+    const launcher = { executable: "/opt/infinitary/infinitary", args: [] };
+    await startInBackground({ ...context, spelling: "fm" }, { launcher, env: {}, app: null });
+    const installed = readInstalled(context.dataDir);
+    if (!installed.service) throw new Error("No prior unit");
+    const prior = installed.service;
+    const before = readFileSync(prior.file, "utf8");
+    const previous = setAsidePath(context.dataDir);
+    const pairs = setAside(previous, [{ path: prior.file }]);
+    const manager = context.systemctl;
+    await expect(
+      startInBackground(
+        {
+          ...context,
+          spelling: "inf",
+          systemctl: (args) =>
+            args[1] === "stop" && args[2] === prior.label
+              ? Promise.resolve({ ok: false, output: "Operation refused" })
+              : manager(args),
+        },
+        { launcher, env: {}, app: null, recoveryFiles: { previous, pairs, remove: null } },
+      ),
+    ).rejects.toThrow(prior.label);
+    expect(readInstalled(context.dataDir)).toEqual(installed);
+    expect(readFileSync(prior.file, "utf8")).toBe(before);
+    expect(existsSync(wantedBy(prior.file))).toBe(true);
   });
 
   it.each(["resource limit", "redirected command"])(
@@ -666,27 +800,39 @@ describe("Linux worker setup and reconnect classification", () => {
   });
 
   // Rejoining must not register the new executable if systemd rejects its same-label unit.
-  it("refuses to restart a different launcher even when systemd and its unit agree on the work folder", async () => {
-    const { context, calls } = setup({ runtime: "systemd", user: true });
-    if (!("systemctl" in context)) throw new Error("Expected systemd");
-    const launcher = { executable: join(context.dataDir, "app", "infinitary.AppImage"), args: [] };
-    await expect(
-      startInBackground(context, { launcher, env: {}, app: launcher.executable }),
-    ).resolves.toBe("running");
-    const { service } = readInstalled(context.dataDir);
-    if (!service) throw new Error("Expected the fetched worker");
-    writeFileSync(
-      service.file,
-      serviceUnit({
-        dataDir: context.dataDir,
-        launcher: { executable: "/usr/bin/false", args: [] },
-        env: {},
-      }),
-    );
-    calls.length = 0;
-    await expect(restartInBackground(context, service)).resolves.toBe("failed");
-    expect(calls.filter((args) => args[1] === "restart")).toEqual([]);
-  });
+  it.each(["different launcher", "redirected work folder"])(
+    "refuses to restart a unit with a %s even when its log and condition name this work folder",
+    async (redirect) => {
+      const { context, calls } = setup({ runtime: "systemd", user: true });
+      if (!("systemctl" in context)) throw new Error("Expected systemd");
+      const launcher = {
+        executable: join(context.dataDir, "app", "infinitary.AppImage"),
+        args: [],
+      };
+      await expect(
+        startInBackground(context, { launcher, env: {}, app: launcher.executable }),
+      ).resolves.toBe("running");
+      const { service } = readInstalled(context.dataDir);
+      if (!service) throw new Error("Expected the fetched worker");
+      writeFileSync(
+        service.file,
+        serviceUnit({
+          dataDir: context.dataDir,
+          launcher:
+            redirect === "different launcher"
+              ? { executable: "/usr/bin/false", args: [] }
+              : launcher,
+          env:
+            redirect === "redirected work folder"
+              ? { INFINITARY_HELPER_DATA_DIR: join(context.homeDir, "other-work") }
+              : {},
+        }),
+      );
+      calls.length = 0;
+      await expect(restartInBackground(context, service)).resolves.toBe("failed");
+      expect(calls.filter((args) => args[1] === "restart")).toEqual([]);
+    },
+  );
 
   it("keeps the registered app when systemd refuses to reload the replacement unit", async () => {
     const at = setup({ runtime: "systemd", user: true });

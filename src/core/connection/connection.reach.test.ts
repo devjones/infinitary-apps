@@ -259,6 +259,41 @@ describe("the home's connection", () => {
     ]);
   });
 
+  it("delivers the committed reset reply before the home withdraws the reply connection", async () => {
+    let handlers!: ReturnType<typeof resetHandlers>;
+    let afterReply!: Promise<void>;
+    const at = await home({
+      dispatch: (async (channel, _args, actor) => {
+        if (channel !== "inf:home-reset:start" || actor?.kind !== "captain" || !actor.view)
+          throw new Error(`Unexpected request: ${channel}`);
+        return asAView(() => handlers["inf:home-reset:start"](), { view: actor.view });
+      }) as CoreDispatch,
+    });
+    const grant = await at.join("view");
+    const client = await connectClient(grant);
+    let logoutCalled = false;
+    handlers = resetHandlers(
+      {
+        devices: at.pairing,
+        tailscale: {
+          status: () => ({ enabled: true }),
+          logout: async () => {
+            logoutCalled = true;
+            await client.close();
+          },
+        },
+      } as unknown as CoreServices,
+      {
+        resetForController: async (finish) => {
+          afterReply = finish();
+        },
+      },
+    );
+    await expect(client.invoke("inf:home-reset:start", [])).resolves.toEqual({ ok: true });
+    await afterReply;
+    expect(logoutCalled).toBe(true);
+  });
+
   // INF-9453, part fix-phone-class: a device that paired as a phone is never
   // served inf:home-reset:start or the Secrets page channels, whatever system
   // a later hello names.

@@ -601,7 +601,9 @@ It can finish an acknowledged rollback without needing the deleted backup, both 
 When a fetched copy changed labels, rollback removes the replacement unit and restores the prior unit and its login link.
 Before stopping or replaying a unit, the worker checks its effective launch, stop and filesystem routes, including both labels if the replacement changed names.
 Resource-only systemd overrides do not change those routes.
-The detached watcher only acts on a current, unoverridden definition it can verify in the shell.
+Before replacing a copy on trial, the updater checks that the detached watcher can verify the current definition and its effective routes.
+The same check accepts simple resource-only drop-ins, including soft and hard file-descriptor limits.
+It refuses a folder-selecting environment assignment that redirects work, even if the condition and log still name the original folder.
 It checks each affected file and login link again at the write, and keeps the trial for local recovery if it cannot verify ownership.
 If removal finds the watcher already restoring, it leaves the unit alone until recovery finishes.
 
@@ -633,12 +635,13 @@ Three other routes keep a trial the same way, each setting aside what it replace
   A package first copy records its identity before it enters `app/`; both immediate refusal and rollback check it before removing the copy.
   A guarded package trial records its expected launcher before replacing the unit.
   Recovery checks that launcher independently of the unit’s enrollment and log paths.
-  Older package trials can recover without a publication receipt when the unit still names the verified package or the recorded AppImage directly.
+  Older package trials can recover without a publication receipt when the unit names the verified package or recorded AppImage directly, or matches the original first-copy guard and saved installation exactly.
   Ambiguous files stay intact; an occupied AppImage path leaves the worker on the system package route.
   Installed packages can settle this local recovery while remote access is disabled, before waiting for the switch to lift.
   If the old writer already removed the backup, recovery verifies the restored package installation.
   It then waits for the service manager to acknowledge the restored unit before disposing of the backup.
-  A detached systemd recovery accepts simple resource-only drop-ins, not overrides that redirect commands or paths.
+  Recovery refuses a saved package definition with a separate pre-start hook.
+  A detached systemd recovery verifies the exact restored package definition and its loaded slot before removing the trial copy.
   The failure notice precedes restoration of the package install record, and an unactivated copy leaves no such notice.
   Going back restores both files, takes the kept copy away, and starts the installed app again using launchd (`bootout`, then `bootstrap`) or systemd (`daemon-reload`, then `restart`).
 - A copy under the other name of the rename, whose work stays in its folder: the old copy, `installed.json`, and its agent’s file are copied aside before the background moves.
@@ -648,7 +651,8 @@ Three other routes keep a trial the same way, each setting aside what it replace
   An existing Linux service checks the trial before launching the replacement, so a restarted manager can resubmit a lost watcher without running the replacement.
   If the installer stops before committing the replacement, its worker recovery record retains the backup and only that recovery may restore it.
   Going back restores the bundle or executable with the agent and record.
-  The watcher keeps its trial and backup while the manager refuses to start the restored worker.
+  If the update paused the prior worker, the watcher keeps its trial and backup until the manager acknowledges restoring that worker's service.
+  A worker that was not paused is not started by rollback.
 
 A copy under the other name whose work moves into the other spelling's data folder keeps no trial: the move retires the older folder, which the copy before it cannot open again.
 If remote access is disabled before retirement, the uncommitted move discards its staging and leaves the older folder active.

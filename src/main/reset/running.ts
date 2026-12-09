@@ -59,7 +59,11 @@ export async function runReset(seams: RunningResetSeams): Promise<ResetAnswer> {
   if (!(await seams.confirm().catch(() => false))) return { outcome: "kept" };
   if (seams.finishWorker && !(await seams.finishWorker().catch(() => false)))
     return { outcome: "unfinished" };
-  if (seams.askHome && !(await seams.askHome().catch(() => false))) return { outcome: "unreached" };
+  if (seams.askHome) {
+    const reached = await seams.askHome().catch(() => "unconfirmed" as const);
+    if (reached === "unconfirmed") return { outcome: "unfinished" };
+    if (!reached) return { outcome: "unreached" };
+  }
   await seams.within(seams.prepare(), RESET_PREPARE_MS).catch(() => undefined);
   const clears = Object.entries(seams.clear ?? {}) as [ResetOutsideKind, () => Promise<boolean>][];
   // Written before anything that can end this program - a clearer that stops

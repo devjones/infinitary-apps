@@ -100,14 +100,13 @@ export function resetsFor(input: {
      * A computer that controls this one asked: the answer goes back to it
      * first, as the reset stops the first mate that answers it.
      */
-    forController: async (): Promise<void> => {
+    forController: async (afterReply: () => Promise<void>): Promise<void> => {
       const reset = here;
       if (!reset) throw new Error("Infinitary is still starting.");
       await new Promise<void>((resolve, reject) => {
         const committed = async () => {
           resolve();
-          // Give the connection its reply before reset can stop the first mate.
-          await new Promise<void>((sent) => setImmediate(sent));
+          await afterReply();
         };
         void reset({ kind: "for-controller", committed }).then(
           () => reject(new Error("Infinitary could not commit its reset.")),

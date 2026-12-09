@@ -1,10 +1,15 @@
 import { accessSync, constants, lstatSync, readFileSync, realpathSync, statSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
+import { SETTING_PREFIXES } from "@shared/envSettings";
 import { z } from "zod";
+import { LINUX_APP_FILE } from "../devices/farSystems";
 import { writePrivate } from "../devices/identity";
 import { PACKAGE_TYPE_FILE, shellWord } from "../update/linuxInstall";
 import { disposalBackupIdentity, runAgentEnv, type Service, serviceUnit } from "./background";
+import { setAsidePath } from "./backupPreparation";
 import { appLauncher } from "./launcher";
+import { legacyPackageLauncher } from "./legacyPackageLauncher";
+import { unitEnvironment } from "./serviceLifecycle";
 import { safeWorkerUnitEffects } from "./systemdRoute";
 
 export function packageRestorePairs(dataDir: string, previous: string, service: Service) {
@@ -64,9 +69,33 @@ export function workerFolderRoute(dataDir: string): string {
   );
 }
 
-export function workerUnitTextBelongsToFolder(dataDir: string, text: string): boolean {
-  return safeWorkerUnitEffects(text) && packageUnitRoute(text) === workerFolderRoute(dataDir);
+const workFolderKeys = SETTING_PREFIXES.map((prefix) => `${prefix}HELPER_DATA_DIR`);
+// i18n-exempt: match unit assignments that can relocate the work folder despite its condition.
+export const workerFolderEnvironment = `^[[:space:]]*Environment[[:space:]]*=(.*[="[:space:]])?(${[...workFolderKeys, "HOME", "XDG_CONFIG_HOME", "XDG_DATA_HOME"].join("|")})=`;
+const folderEnvironment = new RegExp(workerFolderEnvironment.replaceAll("[:space:]", "\\s"));
+
+export function ownedWorkerFolderEnvironment(dataDir: string): string[] {
+  return workFolderKeys.map((key) => unitEnvironment(key, dataDir));
 }
+
+export function workerUnitTextBelongsToFolder(dataDir: string, text: string): boolean {
+  const allowed = ownedWorkerFolderEnvironment(dataDir);
+  return (
+    safeWorkerUnitEffects(text) &&
+    packageUnitRoute(text) === workerFolderRoute(dataDir) &&
+    text
+      .split("\n")
+      .every(
+        (line) =>
+          (!folderEnvironment.test(line) || allowed.includes(line)) &&
+          (!/^\s*UnsetEnvironment\s*=/.test(line) || line === "UnsetEnvironment=WAYLAND_DISPLAY"),
+      )
+  );
+}
+
+// i18n-exempt: a package unit has no independent launch hook.
+const preStart = "^[[:space:]]*ExecStartPre[[:space:]]*=";
+const hasPreStart = new RegExp(preStart.replaceAll("[:space:]", "\\s"));
 
 // i18n-exempt: one exact command, excluding systemd's later output, not displayed text.
 const starts = (text: string) => text.split("\n").filter((line) => line.startsWith("ExecStart="));
@@ -95,9 +124,72 @@ export function keepPackageTrialStart(
   writePrivate(trialUnitRoute(dataDir), packageStart(dataDir, launcher));
 }
 
-export function packageTrialUnit(dataDir: string, unit: string, app: string): boolean {
-  if (restoredPackageUnit(dataDir, unit) || unitStartsApp(dataDir, unit, app)) return true;
-  return recordedTrialStart(dataDir, unit);
+export function packageTrialUnit(
+  dataDir: string,
+  service: Service,
+  app: string,
+  systemctl?: string,
+): boolean {
+  return (
+    restoredPackageUnit(dataDir, service.file) || packageTrialApp(dataDir, service, app, systemctl)
+  );
+}
+
+export function packageTrialApp(
+  dataDir: string,
+  service: Service,
+  app: string,
+  systemctl?: string,
+): boolean {
+  const { file, label } = service;
+  if (unitStartsApp(dataDir, file, app) || recordedTrialStart(dataDir, file)) return true;
+  const trial = join(dataDir, "app", "trial.json");
+  const previous = setAsidePath(dataDir);
+  if (
+    !systemctl ||
+    ![dataDir, dirname(trial), previous].every((path) =>
+      lstatSync(path, { throwIfNoEntry: false })?.isDirectory(),
+    ) ||
+    !lstatSync(trial, { throwIfNoEntry: false })?.isFile() ||
+    app !== join(dirname(trial), LINUX_APP_FILE) ||
+    !unitBelongsToFolder(dataDir, file)
+  )
+    return false;
+  let saved: { id: string; app: string; previous: string };
+  try {
+    saved = z
+      .strictObject({
+        version: z.literal(1),
+        id: z.uuid(),
+        packageInstaller: z.number().int().positive(),
+        app: z.string(),
+        previous: z.string(),
+      })
+      .parse(JSON.parse(readFileSync(trial, "utf8")));
+  } catch {
+    return false;
+  }
+  if (saved.app !== app || saved.previous !== previous) return false;
+  const restore = packageRestorePairs(dataDir, previous, service);
+  if (!restore) return false;
+  const text = readFileSync(file, "utf8");
+  const command = starts(text);
+  const launcher = legacyPackageLauncher({
+    trial,
+    id: saved.id,
+    previous,
+    app,
+    systemctl,
+    label,
+    restore,
+  });
+  const expected = packageStart(dataDir, launcher);
+  // i18n-exempt: the historical unit put the entire guard in ExecStart.
+  return (
+    !text.split("\n").some((line) => hasPreStart.test(line)) &&
+    command.length === 1 &&
+    (command[0] === expected || command[0] === expected.replace(/ "--background"$/, ""))
+  );
 }
 
 export function recordedTrialStart(dataDir: string, unit: string): boolean {
@@ -116,6 +208,7 @@ export function restoredPackageUnit(dataDir: string, unit: string): boolean {
   if (!unitBelongsToFolder(dataDir, unit)) return false;
   // i18n-exempt: legacy units lack the explicit background marker; systemd still owns them.
   const text = readFileSync(unit, "utf8");
+  if (text.split("\n").some((line) => hasPreStart.test(line))) return false;
   const start = starts(text);
   const launcher =
     /^ExecStart="(\/(?:[^"\\\n]|\\.)*)" "--ozone-platform=x11" "work" "run"(?: "--background")?$/.exec(
@@ -248,7 +341,8 @@ export function detachedPackagePair(
     `id=$(stat -c '%d:%i' ${backup} 2>/dev/null || stat -f '%d:%i' ${backup}) && [ "$id" = ${q(backupId ?? "")} ] && [ ! -L ${backup} ] || exit 1`,
     `unit_route() { [ ! -L "$1" ] && [ -f "$1" ] && [ "$(grep -E '^(ExecCondition|StandardOutput)=' "$1")" = ${route} ]; }`,
     `[ ! -L ${q(unit.from)} ] && [ -f ${q(unit.from)} ] && [ "$(cat ${q(unit.from)})" = ${q(saved.replace(/\n+$/, ""))} ] || exit 1`,
-    `start_owned() { actual=$(grep '^ExecStart=' -- "$1") || return 1; [ "$actual" = ${prior} ] || [ "$actual" = ${replacement} ] || { [ ! -L ${receiptParent} ] && [ -f ${receipt} ] && [ ! -L ${receipt} ] && [ "$actual" = "$(cat ${receipt})" ]; }; }`,
+    `start_owned() { actual=$(grep '^ExecStart=' -- "$1") || return 1; grep -Eq ${q(preStart)} -- "$1"; [ "$?" -eq 1 ] || return 1; [ "$actual" = ${prior} ] || [ "$actual" = ${replacement} ] || { [ ! -L ${receiptParent} ] && [ -f ${receipt} ] && [ ! -L ${receipt} ] && [ "$actual" = "$(cat ${receipt})" ]; }; }`,
+    `package_restored() { [ ! -L ${q(unit.to)} ] && [ -f ${q(unit.to)} ] && [ "$(cat ${q(unit.to)})" = ${q(saved.replace(/\n+$/, ""))} ]; }`,
     `{ { [ ! -e ${q(unit.to)} ] && [ ! -L ${q(unit.to)} ]; } || { unit_route ${q(unit.to)} && start_owned ${q(unit.to)}; }; } || exit 1`,
     `[ ! -L ${q(install.from)} ] && [ -f ${q(install.from)} ] && [ "$(cat ${q(install.from)})" = ${record} ] || exit 1`,
   ];

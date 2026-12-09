@@ -58,9 +58,9 @@ import { WorkingCopies } from "./workingCopies";
  * terminal's login one made before accounts had folders here, are signed
  * out with the vendor's own client, and a login that was here before
  * Firstmate stays. That client keeps the logins in this user's login
- * session, so only the work's own run, which the service manager starts
- * there, signs them out (`signOutClaude`). A removal begun outside it - a
- * command over Remote Login, or a join that leaves a home - keeps the
+ * session, so the worker or a confirmed local Reset signs them out there
+ * (`signOutClaude`). A removal begun outside it - a command over Remote
+ * Login, or a join that leaves a home - keeps the
  * accounts' records in a folder at the data folder's root
  * (`LEFT_CLAUDE_ACCOUNTS`) for the run: until then the removal has not
  * finished, and the agent stays to finish it.
@@ -241,8 +241,10 @@ async function cleanUpWhileHeld(
     if (!status || (status.present && holdsUnmergedWork(status))) kept.push(copies.dir(task));
   }
   // Before its account's folder goes with the rest.
-  const claude = await claudeLogin(dataDir, options.signOutClaude, options.retryClaude);
-  if (options.retryClaude && claude.outcome === "not-signed-out") return finishLater();
+  const resetCleanup = joinedHome.resetCleanup();
+  const retryClaude = options.retryClaude || resetCleanup !== undefined;
+  const claude = await claudeLogin(dataDir, options.signOutClaude, retryClaude);
+  if (retryClaude && claude.outcome === "not-signed-out") return finishLater();
   if (packageRemoval && (claude.left || unremoved.length === 0)) {
     const safe = await packageRemoval.prepareResume().catch(() => false);
     if (!safe) {
@@ -320,8 +322,10 @@ async function cleanUpWhileHeld(
   // or the removal has not finished, the note stays.
   if (finished() && kept.length === 0) {
     remove(join(dataDir, "left.json"));
-    remove(join(dataDir, "home.json"));
-    remove(join(dataDir, HOME_ADDRESSES_FILE));
+    if (resetCleanup !== "shared-pairing") {
+      remove(join(dataDir, "home.json"));
+      remove(join(dataDir, HOME_ADDRESSES_FILE));
+    }
     if (!finished()) joinedHome.setUnfinished(unremoved);
   }
   const result = {

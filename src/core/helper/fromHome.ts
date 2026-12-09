@@ -48,6 +48,7 @@ import {
 } from "./updateTrial";
 import { homeLabel } from "./words";
 import { workerMaintenanceClaim } from "./workerMaintenance";
+import { detachedWorkerCanRestore } from "./workerWatcher";
 
 /**
  * What the work mode does when its home started it over Remote Login
@@ -171,6 +172,12 @@ export async function updateFromHome(
     let releaseSwitch: (() => void) | undefined;
     const disarm = () => disarmTrial(dataDir, !!releaseSwitch);
     try {
+      if (
+        watch?.linux &&
+        !(await detachedWorkerCanRestore(watch.linux.context, watch.linux.service))
+      )
+        throw new Error("The worker cannot verify its detached update recovery.");
+      signal?.throwIfAborted();
       const transactional = Boolean(background);
       const target = join(dataDir, "app", basename(fetched));
       const replacement =
@@ -219,6 +226,7 @@ export async function updateFromHome(
           watch,
           {
             seconds: context.trialSeconds,
+            resumePrior: wasPaused,
             ...(watch.linux ? { switchingBy: process.pid, required: true } : {}),
             restore: {
               restore: aside,
@@ -279,12 +287,15 @@ export async function updateFromHome(
           ? null
           : "none";
     if (!restored) {
-      keepWorkerRecovery(dataDir, {
-        definition: recovery?.restore,
-        previous: aside.length ? previous : null,
-        pairs: aside,
-        remove: before.app === kept ? null : kept,
-      });
+      if (!workerRecoveryPending(dataDir))
+        keepWorkerRecovery(dataDir, {
+          definition: recovery?.restore,
+          previous: aside.length ? previous : null,
+          pairs: aside,
+          remove: before.app === kept ? null : kept,
+          resumePrior: wasPaused,
+          priorInstall: before,
+        });
       if (watch) disarm();
       return signal?.aborted
         ? restricted()

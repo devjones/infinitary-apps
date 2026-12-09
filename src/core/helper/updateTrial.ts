@@ -32,16 +32,21 @@ import {
 } from "./backupPreparation";
 import { bootedAt, holderAlive } from "./lock";
 import {
+  discardPackagePublication,
+  packagePublication,
+  packagePublicationIdentity,
+} from "./packagePublication";
+import {
   detachedPackagePair,
   guardPackageRemovalUnit,
   packageBackupCanBeDisposed,
   packageRestorePairs,
+  packageTrialApp,
   packageTrialUnit,
   recordedMissingPackageBackup,
   removalPackageEntry,
   restoredPackageUnit,
   unitBelongsToFolder,
-  unitStartsApp,
   verifiedPackageAcceptance,
 } from "./packageRecoveryFiles";
 import {
@@ -58,8 +63,13 @@ import {
   workerRecoveryPath,
   workerRecoveryPending,
 } from "./workerMaintenance";
-import { acknowledgeWorkerDefinition } from "./workerService";
-import { shellUnitSlot, shellWatcherFolderLock, systemdShellOwner } from "./workerWatcher";
+import { acknowledgeWorkerDefinition, ownsPackageWriteSlot } from "./workerService";
+import {
+  shellUnitSlot,
+  shellWatcherFolderLock,
+  systemdShellOwner,
+  withoutUnowedRestart,
+} from "./workerWatcher";
 
 /**
  * A copy that does not start (docs/helper.md, "A copy that does not start").
@@ -100,11 +110,12 @@ const macPlanSchema = z.strictObject({
   prior: z.string(),
   installedApp: z.string().nullable(),
   replacement: z.string().optional(),
+  resumePrior: z.boolean().optional(),
   files: restoreSchema,
 });
 type MacPlan = z.infer<typeof macPlanSchema>;
 const linuxPlanSchema = macPlanSchema
-  .pick({ due: true, enrollment: true, prior: true, replacement: true })
+  .pick({ due: true, enrollment: true, prior: true, replacement: true, resumePrior: true })
   .extend({
     switchingBy: z.number().int().positive().optional(),
     login: z.boolean().optional(),
@@ -417,39 +428,6 @@ function discardBackup(trial: Trial): void {
   rmSync(trial.previous, { recursive: true, force: true });
 }
 
-export function packagePublication(previous: string): string {
-  return join(previous, "published-app");
-}
-
-function packagePublicationIdentity(
-  previous: string,
-  app: string,
-  legacyTrial?: string,
-): string | null {
-  const entry = lstatSync(app, { bigint: true, throwIfNoEntry: false });
-  if (!entry?.isFile() || lstatSync(dirname(app)).isSymbolicLink()) return null;
-  const actual = `${entry.dev}:${entry.ino}`;
-  try {
-    const file = packagePublication(previous);
-    if (!lstatSync(file).isFile()) return null;
-    return readFileSync(file, "utf8") === actual ? actual : null;
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
-    // The old writer published the canonical AppImage before writing the trial record.
-    return legacyTrial && entry.ctimeNs < lstatSync(legacyTrial, { bigint: true }).mtimeNs
-      ? actual
-      : null;
-  }
-}
-
-export function discardPackagePublication(
-  previous: string,
-  app: string,
-  legacyTrial?: string,
-): void {
-  if (packagePublicationIdentity(previous, app, legacyTrial)) rmSync(app, { force: true });
-}
-
 function packageWatcherUnit(trial: Trial): string {
   return `infinitary-update-${trial.id}.service`;
 }
@@ -512,12 +490,7 @@ export async function recoverRunningPackageTrial(
   if (!service || !isPackageService(context, service)) return;
   const watcher = packageRollbackWatcher(dataDir);
   if ((watcher && !(await packageWatcherStopped(context, trial))) || !stillRunning()) return;
-  await recoverPackageTrial(
-    dataDir,
-    service.file,
-    () => acknowledgeWorkerDefinition(context, service, true),
-    !!watcher,
-  );
+  await recoverPackageTrial(context, service.file, !!watcher);
 }
 
 function isPackageService(context: BackgroundContext, service: Service): boolean {
@@ -558,15 +531,16 @@ export function workerRemovalInstall(
     .map((label) => backgroundService(background, label))
     .filter(
       (service) =>
-        (restoredPackageUnit(dataDir, service.file) ||
-          unitStartsApp(dataDir, service.file, trial.app)) &&
+        packageTrialUnit(dataDir, service, trial.app, background.systemctl.program) &&
         !!packageRestorePairs(dataDir, trial.previous, service),
     );
   const [service] = matching;
   if (matching.length !== 1 || !service) return null;
   const recovered = {
     service,
-    app: unitStartsApp(dataDir, service.file, trial.app) ? trial.app : null,
+    app: packageTrialApp(dataDir, service, trial.app, background.systemctl.program)
+      ? trial.app
+      : null,
   };
   if (!readOnly) writeInstalled(dataDir, recovered);
   return recovered;
@@ -603,12 +577,12 @@ function legacyPackageRestoreStarted(dataDir: string, trial: Trial, unit: string
 
 /** A restarted package holds the worker lock: its prior installer cannot still write. */
 export async function recoverPackageTrial(
-  dataDir: string,
+  context: Extract<BackgroundContext, { systemctl: unknown }>,
   unit: string,
-  reload: () => Promise<boolean>,
   abandonedRollback = false,
   installerOwnsSwitch = false,
 ): Promise<boolean> {
+  const { dataDir } = context;
   const release = installerOwnsSwitch ? () => {} : workerMaintenanceClaim(dataDir);
   if (!release) return false;
   try {
@@ -630,11 +604,15 @@ export async function recoverPackageTrial(
       [dirname(unit), join(dataDir, "installed.json")].some((file) =>
         lstatSync(file, { throwIfNoEntry: false })?.isSymbolicLink(),
       ) ||
-      (definition ? !packageTrialUnit(dataDir, unit, trial.app) : !abandonedRollback)
+      (definition
+        ? !packageTrialUnit(dataDir, service, trial.app, context.systemctl.program)
+        : !abandonedRollback)
     )
       return false;
     const backup = lstatSync(trial.previous, { throwIfNoEntry: false });
     const pairs = packageRestorePairs(dataDir, trial.previous, service);
+    if (!(await ownsPackageWriteSlot(context, service, trial.app, pairs))) return false;
+    const reload = () => acknowledgeWorkerDefinition(context, service, true);
     if (existsSync(restored)) {
       if (
         !installed.service ||
@@ -656,8 +634,10 @@ export async function recoverPackageTrial(
       // The old writer finished restoring both files before removing its backup.
       if (!installed.service || !restoredPackageUnit(dataDir, unit)) return false;
       if (!backup && !existsSync(disposal)) writePrivate(disposal, "absent");
-      if (!backup) discardPackagePublication(trial.previous, trial.app, path);
-      if (!(await reload())) return false;
+      const publication = packagePublicationIdentity(null, trial.app, path);
+      if (!(await reload()) || !restoredPackageUnit(dataDir, unit)) return false;
+      if (publication && publication === packagePublicationIdentity(null, trial.app, path))
+        rmSync(trial.app, { force: true });
       finishPackageRollback(path, trial, ending, restored, false);
       return true;
     }
@@ -689,7 +669,6 @@ export async function recoverPackageTrial(
     if (!installerOwnsSwitch && installed.app === trial.app)
       writePrivate(wentBackPath(dataDir), readFileSync(going));
     putBack(pairs);
-    discardPackagePublication(trial.previous, trial.app, path);
     if (!(await reload()) || !restoredPackageUnit(dataDir, unit))
       throw new Error(
         "The package unit is back on disk, but systemd could not reload its restored route.",
@@ -699,6 +678,8 @@ export async function recoverPackageTrial(
       !canDisposePackage(dataDir, trial, false)
     )
       return false;
+    // A manager still using the trial unit must not lose its executable.
+    discardPackagePublication(trial.previous, trial.app, path);
     writePrivate(restored, "");
     finishPackageRollback(path, trial, going, restored);
     return true;
@@ -833,7 +814,7 @@ export async function preparePackageRemoval(
   const takingSwitch = existsSync(switching);
   if (takingSwitch && (!trial.packageInstaller || holderAlive(switching, trial.packageInstaller)))
     return false;
-  if (!packageTrialUnit(dataDir, service.file, trial.app)) return false;
+  if (!packageTrialUnit(dataDir, service, trial.app, background.systemctl.program)) return false;
   const needsEntry = !restoredPackageUnit(dataDir, service.file);
   if (needsEntry) {
     const fallback = join(trial.previous, `0-${basename(service.file)}`);
@@ -857,11 +838,14 @@ export async function preparePackageRemoval(
   return {
     app: trial.app,
     prepareResume: async () => {
-      if (!unitBelongsToFolder(dataDir, service.file)) return false;
-      if (backupIdentity && disposalBackupIdentity(dataDir, trial.previous) === backupIdentity) {
-        const verified = packageRestorePairs(dataDir, trial.previous, service);
-        if (verified) putBack(verified);
-      }
+      if (!restoredPackageUnit(dataDir, service.file)) return false;
+      const verified =
+        backupIdentity && disposalBackupIdentity(dataDir, trial.previous) === backupIdentity
+          ? packageRestorePairs(dataDir, trial.previous, service)
+          : null;
+      if (!(await ownsPackageWriteSlot(background, service, trial.app, verified))) return false;
+      if (verified && disposalBackupIdentity(dataDir, trial.previous) === backupIdentity)
+        putBack(verified);
       if (!restoredPackageUnit(dataDir, service.file)) return false;
       guardPackageRemovalUnit(service.file, false);
       return (
@@ -1075,15 +1059,14 @@ export function watcherScript(
     );
   }
   // i18n-exempt: shell lines.
+  let discardPublished: string | undefined;
   for (const path of restore.remove) {
     const unit = linuxUnits.find(({ file }) => file === path || wantedBy(file) === path);
     // i18n-exempt: only the matching service slot may be removed.
     if (unit) lines.push(`${checkSlot(unit)} || exit 1`);
     if (at.packageCopy === path) {
       // i18n-exempt: compare with the inode recorded before publishing the copy.
-      lines.push(
-        `if [ ! -L ${q(path)} ] && [ -f ${q(path)} ] && [ "$(stat -c '%d:%i' ${q(path)} 2>/dev/null || stat -f '%d:%i' ${q(path)})" = "$(cat ${q(packagePublication(at.previous))})" ]; then rm -f ${q(path)} || exit 1; fi`,
-      );
+      discardPublished = `if [ ! -L ${q(path)} ] && [ -f ${q(path)} ] && [ "$(stat -c '%d:%i' ${q(path)} 2>/dev/null || stat -f '%d:%i' ${q(path)})" = "$(cat ${q(packagePublication(at.previous))})" ]; then rm -f ${q(path)} || exit 1; fi`;
     } else {
       // i18n-exempt: a shell command, not a displayed message.
       lines.push(`rm -rf ${q(path)} || exit 1`);
@@ -1138,6 +1121,12 @@ export function watcherScript(
       else lines.push(`until ${resume.join(" && ")}; do sleep 5; done`);
     }
   }
+  // i18n-exempt: the detached shell must verify the restored slot before disposing of the executable.
+  if (discardPublished && at.linuxService && linuxProgram)
+    lines.push(
+      `${shellUnitSlot(linuxProgram, at.linuxService, true)} && package_restored || exit 1`,
+      discardPublished,
+    );
   // i18n-exempt: the restarted worker can finish cleanup only after this watcher exits.
   if (at.appImageWatcher) lines.push(`printf '%s\\n' "$$" > ${cleaning} || exit 1`);
   // i18n-exempt: shell cleanup runs only after the restored service starts.
@@ -1264,6 +1253,7 @@ type WatchOptions = {
   required?: boolean;
   trialId?: string;
   switchingBy?: number;
+  resumePrior?: boolean;
 };
 
 function enrollmentOf(dataDir: string): string {
@@ -1293,6 +1283,7 @@ export function beginWatchedTrial(
     prior: watch.mac.service.label,
     installedApp: readInstalled(dataDir).app,
     replacement,
+    resumePrior: options.resumePrior,
     files: restoreSchema.parse({ restore, remove }),
   };
   if (mac && watch.mac) localMacRestore(watch.mac.context, { version: 1, app, previous }, mac);
@@ -1304,6 +1295,7 @@ export function beginWatchedTrial(
           prior: watch.linux.service.label,
           replacement,
           switchingBy: options.switchingBy,
+          resumePrior: options.resumePrior,
           ...(previous === setAsidePath(dataDir)
             ? { login: ownLoginLink(watch.linux.service.file) }
             : {}),
@@ -1319,7 +1311,8 @@ export function beginWatchedTrial(
       commands: watch.reload(watch.linux.service),
     });
   beginTrial(dataDir, app, previous, undefined, true, ownsRecovery, mac, linux);
-  const effectiveRestore = linuxRestore || options.restore;
+  const planned = linuxRestore || options.restore;
+  const effectiveRestore = planned && withoutUnowedRestart(planned, options.resumePrior);
   const start = () =>
     watchTrial(
       dataDir,
@@ -1476,10 +1469,13 @@ function localMacRestore(
     throw new Error("The Mac trial has an unowned replacement.");
   const watch = trialWatchOf(context, before);
   if (!watch) throw new Error("The Mac trial has no local service manager.");
-  return {
-    ...saved.files,
-    commands: [...(replacement ? [watch.unload(next.label)] : []), ...watch.reload(before)],
-  };
+  return withoutUnowedRestart(
+    {
+      ...saved.files,
+      commands: [...(replacement ? [watch.unload(next.label)] : []), ...watch.reload(before)],
+    },
+    saved.resumePrior,
+  );
 }
 
 function readMacPlan(path: string, trial: Trial): MacPlan | undefined {
@@ -1626,7 +1622,7 @@ export function resumeAppImageTrial(
     seconds: Math.max(0, Math.ceil((plan.due - Date.now()) / 1000)),
     trialId: trial.id,
     switchingBy: plan.switchingBy,
-    restore,
+    restore: withoutUnowedRestart(restore, plan.resumePrior),
     required: true,
   }).catch((error: unknown) =>
     console.warn(`Could not resume the AppImage update watcher: ${String(error)}`),

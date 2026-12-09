@@ -10,7 +10,8 @@ Pressing Reset turns the row into its question, as Secrets' Forget does: what it
 Keep everything has focus, so Enter never resets; it changes nothing and gives focus back to Reset.
 The danger button, Reset Infinitary, asks the system's own confirmation of the person at this computer, the one Secrets uses: Touch ID or the account password on a Mac, Windows Hello, or the Linux system prompt.
 Cancelling it, or a confirmation that fails, changes nothing and gives focus back to Reset; where the system has none to ask, such as an isolated folder, the row's question alone confirms.
-Once confirmed, the app quits and starts again.
+The app quits and starts again after it finishes local cleanup and can mark the folder for wiping.
+An unfinished reset keeps the records it still needs.
 
 No agent can start a reset.
 `inf:app:reset` is a host channel only the window's page reaches, and the first mate's side, `inf:app:reset-prepare`, and a controlling computer's ask, `inf:home-reset:start`, are program-only channels (`PROGRAM_ONLY_CHANNELS`) that neither the page nor `infinitary-axi` reaches; all three are destructive exceptions in the app actions coverage (`src/shared/actionCoverage.ts`).
@@ -23,15 +24,19 @@ The row and its question name the home: Reset Infinitary on the home and this co
 The person confirms at this computer with its system's own confirmation, which names both computers.
 
 This computer finishes its local worker cleanup first, then asks the home `inf:home-reset:start`.
-It keeps its pairing until the home confirms that the next start can finish its reset:
+It checks that the intended home still lists `home-reset-commit` before sending the request.
+If the worker and the window share a pairing, local cleanup neither sends Leave nor deletes that pairing.
+The pairing stays until the home confirms that the next start can finish its reset:
 
 1. The home serves the ask only to a paired computer that controls it, never a phone, a computer that only runs work or its own window.
 2. The home resets itself with no question of its own, since its person confirmed at the computer that asked: every step of "Before it quits" runs there, except that it leaves the asking computer on its list, so the two never race over unpairing.
-   It writes the wipe mark before acknowledging, while the connection can still deliver the answer.
+   It writes the wipe mark before acknowledging and waits for the reply to reach the controller before logging out of built-in Tailscale or stopping the first mate.
+   If the connection closes or that wait expires, the committed reset still proceeds.
 3. This computer then resets itself: it has no first mate of its own to undo, so it clears what it reaches outside its folder, writes the mark and restarts on the welcome screen.
 
-If the home refuses or its acknowledgment does not arrive, this computer keeps its pairing and does not arm its wipe.
-The row stays on its question so the person can retry.
+If the request cannot be sent, the row keeps its question and this computer does not arm its wipe.
+If the request went out but the home did not confirm its commitment, the row reports an unfinished reset.
+This computer keeps its pairing and does not arm its wipe.
 
 ### A first mate with no window
 

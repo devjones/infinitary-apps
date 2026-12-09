@@ -3060,7 +3060,7 @@
     {
       "name": "a reset",
       "in": "reset",
-      "about": "The mark beside the data folder that asks the next start to wipe it, written after the person confirms Reset Infinitary and local worker cleanup finishes",
+      "about": "The mark beside the data folder asks the next start to wipe it. Local cleanup precedes the mark, and the mark precedes any commitment sent to the controller.",
       "states": ["asked", "moved", "outside"],
       "moves": [
         {

@@ -61,6 +61,7 @@ import {
   trialPathOf,
 } from "./updateTrial";
 import {
+  canRestoreWorkTask,
   createTask,
   disabledWorkerDefinition,
   pauseWorkTask,
@@ -677,7 +678,14 @@ async function stopForRestore(
     )
       throw new Error(service.label);
   } else if ("schtasks" in context) {
-    const result = await pauseWorkTask(context.schtasks, service, context.account);
+    const result = await pauseWorkTask(
+      context.schtasks,
+      service,
+      context.account,
+      undefined,
+      undefined,
+      [previous, staged],
+    );
     if (result === "refused") throw new Error(service.label);
     if (result === "paused") requestRunStop(context.dataDir);
   } else if ((await launchdOf(context).stop(service.label)).kept) throw new Error(service.label);
@@ -705,6 +713,7 @@ const workerDefinitionSchema = z.object({
   before: serviceSchema.nullable(),
   priorFile: z.string().nullable(),
   priorLogin: z.boolean(),
+  beforeLogin: z.boolean().optional(),
   stagedUnit: z.string().optional(),
 });
 type WorkerDefinition = z.infer<typeof workerDefinitionSchema>;
@@ -1018,7 +1027,7 @@ export async function resumePausedWorker(
     return true;
   }
   if (!workerRecoveryPending(context.dataDir))
-    stageWorkerRecovery(context.dataDir, { previous: null, pairs: [], remove: null });
+    stageWorkerRecovery(context.dataDir, { previous: null, pairs: [], remove: null }, true);
   return false;
 }
 
@@ -1121,7 +1130,10 @@ async function restoreWorkerDefinition(
   let stopped = false;
   let release: (() => void) | undefined;
   try {
-    const previous = priorFile === null ? undefined : Buffer.from(priorFile, "base64").toString();
+    const previous =
+      priorFile === null
+        ? undefined
+        : Buffer.from(priorFile, "base64").toString("schtasks" in context ? "utf16le" : "utf8");
     if ("systemctl" in context) {
       checkWorkerDefinitionWrite(context, service.file);
       if (
@@ -1152,11 +1164,25 @@ async function restoreWorkerDefinition(
         for (const file of serviceFiles(service)) rmSync(file, { force: true });
       } else await discardDefinition(context, service);
       restoreFiles?.();
-      if ("systemctl" in context && !(await systemdOf(context).reload()))
-        throw new Error(service.label);
+      if ("systemctl" in context) {
+        const systemd = systemdOf(context);
+        if (before && saved.beforeLogin !== undefined) {
+          ownLoginLink(before.file);
+          systemd.atLogin(before.file, saved.beforeLogin);
+        }
+        if (!(await systemd.reload())) throw new Error(service.label);
+      }
       return;
     }
     if (priorFile !== null) {
+      if (
+        "schtasks" in context &&
+        !(await canRestoreWorkTask(context.schtasks, service, context.account, [
+          previous,
+          saved.stagedUnit,
+        ]))
+      )
+        throw new Error(service.label);
       writePrivate(service.file, Buffer.from(priorFile, "base64"));
       if ("schtasks" in context && !(await createTask(context.schtasks, service)))
         throw new Error(service.label);
@@ -1266,10 +1292,17 @@ export async function moveInBackground(
     service,
     before,
     priorFile,
-    ...(expected ? { stagedUnit: expected } : {}),
+    ...(expected
+      ? { stagedUnit: expected }
+      : "schtasks" in context
+        ? { stagedUnit: workTaskXml({ launcher: text.launcher, account: context.account }) }
+        : {}),
     priorLogin: Boolean(
       priorFile && "systemctl" in context && systemdOf(context).startsAtLogin(service.file),
     ),
+    ...(before && !sameLabel && "systemctl" in context && options.recoveryFiles
+      ? { beforeLogin: systemdOf(context).startsAtLogin(before.file) }
+      : {}),
   };
   const record = () => writeInstalled(context.dataDir, { service, app: options.app });
   const journal = options.recoveryFiles;
@@ -1301,11 +1334,19 @@ export async function moveInBackground(
     } else {
       if (before && "systemctl" in context) {
         provisional.resumePrior = (await systemdOf(context).activity(before.label)) === "running";
-        signal?.throwIfAborted();
+      } else if (before && "launchctl" in context && sameLabel) {
+        provisional.resumePrior = await launchdOf(context).isRunning(before.label);
       }
+      signal?.throwIfAborted();
       keepWorkerRecovery(context.dataDir, provisional);
     }
   }
+  const resumePrior =
+    provisional?.resumePrior ??
+    (transactional && sameLabel && before && "launchctl" in context
+      ? await launchdOf(context).isRunning(before.label)
+      : false);
+  signal?.throwIfAborted();
   const restore = async () => {
     await restoreWorkerDefinition(
       context,
@@ -1315,9 +1356,24 @@ export async function moveInBackground(
           restoreRecoveryArtifacts(context, provisional, options.ownsTrialSwitch);
         }),
     );
-    if (provisional?.resumePrior && before && !(await resumeRestoredService(context, before)))
+    if (resumePrior && before && !(await resumePausedWorker(context, before)))
       throw new BackgroundRestoreError(before.label, {}, true, rollback);
   };
+  const retirePrior = async () => {
+    if (!before || sameLabel) return;
+    if (!("systemctl" in context)) return discardDefinition(context, before);
+    const owner = await slot(before);
+    if (
+      !(await slot(service, expected)) ||
+      !owner ||
+      !(await retireLinuxWorker(owner.dataDir, owner, before))
+    )
+      throw new Error(before.label);
+    record();
+  };
+  const retireHere = Boolean(
+    provisional && before && !sameLabel && "systemctl" in context && !handover,
+  );
   let state: InBackgroundNow;
   try {
     if (!(await linuxSlotsOwned())) return { state: "failed", retire: nothing };
@@ -1351,6 +1407,7 @@ export async function moveInBackground(
         (transactional || options.recordAfterLoad || (before && !sameLabel))
       )
         record();
+      if (retireHere) await retirePrior();
     }
   } catch (error) {
     if (!handover && (transactional || (before && !sameLabel))) await restore();
@@ -1379,24 +1436,7 @@ export async function moveInBackground(
       console.warn(`[background] Could not save automatic startup status: ${String(error)}`);
     }
   }
-  if (!before || sameLabel) return { state, retire: nothing };
-  return {
-    state,
-    retire: async () => {
-      if ("systemctl" in context) {
-        const owner = await slot(before);
-        if (
-          !(await slot(service)) ||
-          !owner ||
-          !(await retireLinuxWorker(owner.dataDir, owner, before))
-        )
-          throw new Error(before.label);
-        record();
-        return;
-      }
-      await discardDefinition(context, before);
-    },
-  };
+  return { state, retire: retireHere ? nothing : retirePrior };
 }
 
 /**
@@ -1545,6 +1585,11 @@ export async function retireStrays(context: BackgroundContext): Promise<void> {
     } catch {
       continue;
     }
+    if ("systemctl" in context) {
+      const dataDir = grants.map(dirname).find((dir) => workerUnitTextBelongsToFolder(dir, text));
+      if (dataDir) await retireLinuxWorker(dataDir, { ...context, dataDir }, stray, true);
+      continue;
+    }
     if (!grants.some((home) => text.includes(plistString(home)) || text.includes(unitWord(home))))
       continue;
     for (const file of serviceFiles(stray)) rmSync(file, { force: true });
@@ -1575,7 +1620,9 @@ export async function stopInBackground(
  */
 export async function stopUnjoinedTask(context: BackgroundContext): Promise<void> {
   if (!("schtasks" in context)) return;
-  await stopInBackground(context, AGENTS.schtasks.service(context));
+  const service = readInstalledStrict(context.dataDir).service ?? AGENTS.schtasks.service(context);
+  if (await retireWorkTask(context.schtasks, service, context.account))
+    requestRunStop(context.dataDir);
 }
 
 /**

@@ -374,13 +374,19 @@ export class Shell {
     return (this.mode?.kind === "home" && !this.mode.shown) || this.mode?.kind === "beside";
   }
 
-  /**
-   * Whether this window controls another computer's first mate, whose own
-   * reset its Reset Infinitary row asks before this computer resets itself
-   * (docs/reset.md, "From a computer that controls the first mate").
-   */
-  controlsAnother(): boolean {
-    return this.shownView() !== null;
+  /** Keep the peer the person confirms, not whichever first mate is shown after cleanup. */
+  resetTarget() {
+    const view = this.shownView()?.view;
+    if (!view) return null;
+    return {
+      home: view.thisMac().name,
+      pairing: view.resetPeer(),
+      request: async () => {
+        if (this.shownView()?.view !== view || !view.canRequestHomeReset()) return false;
+        await view.dispatch("inf:home-reset:start", []);
+        return true;
+      },
+    };
   }
 
   /**

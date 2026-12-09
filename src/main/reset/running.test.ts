@@ -1,9 +1,19 @@
 import { existsSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
+import { asAView } from "@core/askedFromAView";
+import type { CoreServices } from "@core/coreServices";
+import { claimLink } from "@core/devices/dial";
+import { JoinedHome } from "@core/devices/joinedHome";
+import type { CoreDispatch } from "@core/dispatcher";
+import { resetHandlers } from "@core/dispatcher/resetHandlers";
 import { readResetMark } from "@core/reset/mark";
 import { describe, expect, it } from "vitest";
+import { connectClient } from "../../../tests/helpers/connectionClient";
+import { ANOTHER_USER, home } from "../../../tests/helpers/connectionHome";
+import { deferred } from "../../../tests/helpers/deferred";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { type RunningResetSeams, runReset } from "./running";
+import { leaveWorkHome } from "./workHome";
 
 /**
  * Reset Infinitary once confirmed (docs/reset.md, "Before it quits"): the
@@ -146,6 +156,84 @@ describe("running a reset", () => {
     expect(steps).toEqual([]);
     expect(existsSync(`${dataDir}.reset`)).toBe(false);
   });
+
+  it("does not authorize a local wipe when the home reply is lost after dispatch", async () => {
+    const {
+      steps,
+      dataDir,
+      seams: s,
+    } = seams({
+      askHome: async () => {
+        throw new Error("Connection closed before reply");
+      },
+    });
+    await expect(runReset(s)).resolves.toEqual({ outcome: "unfinished" });
+    expect(steps).toEqual([]);
+    expect(readResetMark(dataDir)).toBeUndefined();
+  });
+
+  it.each([false, true])(
+    "commits both resets only if the shared controller receives the home reply (lost: %s)",
+    async (lost) => {
+      const controller = seams();
+      const host = seams();
+      let handlers!: ReturnType<typeof resetHandlers>;
+      const at = await home({
+        dispatch: (async (channel, _args, actor) => {
+          if (channel !== "inf:home-reset:start" || actor?.kind !== "captain" || !actor.view)
+            throw new Error(`Unexpected request: ${channel}`);
+          return asAView(() => handlers["inf:home-reset:start"](), { view: actor.view });
+        }) as CoreDispatch,
+      });
+      const link = at.pairing.invite({ kind: "mac", at: at.at }, { locality: "elsewhere" }).link;
+      await at.connection.settled();
+      const grant = await claimLink(link, {
+        kind: "mac",
+        name: "Studio",
+        system: "macos",
+        user: ANOTHER_USER,
+      });
+      new JoinedHome(controller.dataDir, () => {}).join(grant, 0);
+      const client = await connectClient(grant, { as: "view" });
+      const homeDone = deferred<void>();
+      const connected = deferred<void>();
+      handlers = resetHandlers({ devices: at.pairing } as unknown as CoreServices, {
+        resetForController: async (afterReply) => {
+          void runReset({
+            ...host.seams,
+            committed: async () => {
+              expect(readResetMark(host.dataDir)).toMatchObject({ stage: "asked" });
+              expect(readResetMark(controller.dataDir)).toBeUndefined();
+              if (lost) await client.close();
+              connected.resolve();
+              await afterReply();
+            },
+          }).then(() => homeDone.resolve(), homeDone.reject);
+          await Promise.race([connected.promise, homeDone.promise]);
+        },
+      });
+      const result = await runReset({
+        ...controller.seams,
+        finishWorker: () =>
+          leaveWorkHome({ dataDir: controller.dataDir, background: null, keepPairing: grant }),
+        askHome: () =>
+          Promise.race([
+            client.invoke("inf:home-reset:start", []).then(({ ok }) => ok),
+            client.closed.then(() => {
+              throw new Error("Connection closed before reply");
+            }),
+          ]),
+      });
+      expect(result.outcome).toBe(lost ? "unfinished" : "restarting");
+      await homeDone.promise;
+      expect(host.steps).toContain("restart");
+      expect(controller.steps.includes("restart")).toBe(!lost);
+      expect(existsSync(`${controller.dataDir}.reset`)).toBe(!lost);
+      expect(new JoinedHome(controller.dataDir, () => {}).readStrict()?.grant.deviceId).toBe(
+        grant.deviceId,
+      );
+    },
+  );
 
   it("leaves each kind it could not clear now, and each start-only kind, on the mark", async () => {
     const cleared: string[] = [];

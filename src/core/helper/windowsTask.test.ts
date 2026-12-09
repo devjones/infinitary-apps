@@ -10,6 +10,7 @@ import {
   recoverWorker,
   serviceLabel,
   startInBackground,
+  stopUnjoinedTask,
   systemSystemctl,
   workerPausePending,
   writeInstalled,
@@ -151,62 +152,72 @@ it.each(["refused", "reply lost"])(
 );
 
 // A refused replacement must restore the prior task without enabling one Windows had disabled.
-it("restores an originally disabled Windows task without scheduling its prior worker", async () => {
-  const dataDir = scratchDir("inf-disabled-worker-rollback-");
-  const account = "STUDIO\\Operator";
-  const saved = workTaskXml({ launcher: LAUNCHER, account });
-  let registered = saved.replace(
-    /(<Settings>[\s\S]*?)<Enabled>true<\/Enabled>/,
-    "$1<Enabled>false</Enabled>",
-  );
-  const activated: string[] = [];
-  const schtasks: Schtasks = async (args) => {
-    if (args[0] === "/Query") return { ok: true, output: registered };
-    if (args[0] === "/Create") {
-      registered = readFileSync(args[4] ?? "", "utf16le");
-      return { ok: true, output: "" };
+it.each(["register", "start"] as const)(
+  "restores an originally disabled Windows task when replacement fails at %s",
+  async (failure) => {
+    const dataDir = scratchDir("inf-disabled-worker-rollback-");
+    const account = "STUDIO\\Operator";
+    const saved = workTaskXml({ launcher: LAUNCHER, account });
+    let registered = saved.replace(
+      /(<Settings>[\s\S]*?)<Enabled>true<\/Enabled>/,
+      "$1<Enabled>false</Enabled>",
+    );
+    const activated: string[] = [];
+    const schtasks: Schtasks = async (args) => {
+      if (args[0] === "/Query") return { ok: true, output: registered };
+      if (args[0] === "/Create") {
+        const xml = readFileSync(args[4] ?? "", "utf16le");
+        if (failure === "register" && xml.includes("Infinitary Preview"))
+          return { ok: false, output: "ERROR: Access is denied." };
+        registered = xml;
+        return { ok: true, output: "" };
+      }
+      if (args[0] === "/Run") activated.push(registered);
+      if (args.includes("/ENABLE")) throw new Error("Rollback must not enable the task");
+      return { ok: args.includes("/DISABLE"), output: "" };
+    };
+    const context = {
+      dataDir,
+      homeDir: dataDir,
+      flavor: "release" as const,
+      uid: 502,
+      schtasks,
+      account,
+    };
+    const service = backgroundService(context, serviceLabel(context.flavor));
+    writeTaskFile(service.file, saved);
+    writeInstalled(dataDir, { service, app: null });
+    const launcher = {
+      executable: "C:\\Program Files\\Infinitary Preview\\Infinitary.exe",
+      args: [],
+    };
+    await expect(
+      startInBackground(context, {
+        launcher,
+        app: null,
+        env: {},
+        signal: new AbortController().signal,
+      }),
+    ).resolves.toBe("failed");
+    if (failure === "register") expect(activated).toEqual([]);
+    else {
+      expect(activated).toHaveLength(1);
+      expect(activated[0]).toContain(launcher.executable);
     }
-    if (args[0] === "/Run") activated.push(registered);
-    if (args.includes("/ENABLE")) throw new Error("Rollback must not enable the task");
-    return { ok: args.includes("/DISABLE"), output: "" };
-  };
-  const context = {
-    dataDir,
-    homeDir: dataDir,
-    flavor: "release" as const,
-    uid: 502,
-    schtasks,
-    account,
-  };
-  const service = backgroundService(context, serviceLabel(context.flavor));
-  writeTaskFile(service.file, saved);
-  writeInstalled(dataDir, { service, app: null });
-  const launcher = {
-    executable: "C:\\Program Files\\Infinitary Preview\\Infinitary.exe",
-    args: [],
-  };
-  await expect(
-    startInBackground(context, {
-      launcher,
-      app: null,
-      env: {},
-      signal: new AbortController().signal,
-    }),
-  ).resolves.toBe("failed");
-  expect(activated).toHaveLength(1);
-  expect(activated[0]).toContain(launcher.executable);
-  expect(registered).toContain(LAUNCHER.executable);
-  expect(registered).toMatch(/<Settings>[\s\S]*?<Enabled>false<\/Enabled>/);
-  expect(readInstalled(dataDir)).toEqual({ service, app: null });
-});
+    expect(registered).toContain(LAUNCHER.executable);
+    expect(registered).toMatch(/<Settings>[\s\S]*?<Enabled>false<\/Enabled>/);
+    expect(readInstalled(dataDir)).toEqual({ service, app: null });
+  },
+);
 
 // The managed remote-off rule suspends an enrolled service without treating a terminal invocation as one.
 it("marks a registered legacy work task without starting it or changing its other settings", async () => {
   const file = join(scratchDir("legacy-work-task-"), "work.xml");
   const label = "com.getinfinitary.infinitary.work";
+  const account = "DESKTOP-7Q2\\Léa";
   const legacy = workTaskXml({
     launcher: { ...LAUNCHER, executable: "C:\\Users\\François & Léa\\Infinitary.exe" },
-    account: "DESKTOP-7Q2\\Léa",
+    account,
   }).replace("work run --background", "work run");
   writeTaskFile(file, legacy);
   const calls: string[][] = [];
@@ -227,7 +238,7 @@ it("marks a registered legacy work task without starting it or changing its othe
     }
     return { ok: false, output: "Unexpected Task Scheduler command" };
   };
-  await markLegacyWorkTask(scheduler, { label, file });
+  await markLegacyWorkTask(scheduler, { label, file }, account);
   expect(registered).toBe(
     original.replace(
       "<Arguments>work run</Arguments>",
@@ -235,8 +246,41 @@ it("marks a registered legacy work task without starting it or changing its othe
     ),
   );
   expect(readFileSync(file).toString("utf16le").slice(1)).toBe(registered);
-  await markLegacyWorkTask(scheduler, { label, file });
+  await markLegacyWorkTask(scheduler, { label, file }, account);
   expect(calls.map(([verb]) => verb)).toEqual(["/Query", "/Create"]);
+});
+
+it("keeps the local definition when a matching legacy action belongs to another Windows account", async () => {
+  const dataDir = scratchDir("legacy-windows-owner-");
+  const account = "STUDIO\\Operator";
+  const kept = workTaskXml({ launcher: LAUNCHER, account }).replace(
+    "work run --background",
+    "work run",
+  );
+  const other = workTaskXml({ launcher: LAUNCHER, account: "STUDIO\\Administrator" }).replace(
+    "work run --background",
+    "work run",
+  );
+  const actions: string[] = [];
+  const schtasks: Schtasks = async ([action]) => {
+    actions.push(action ?? "");
+    return { ok: true, output: other };
+  };
+  const context = {
+    dataDir,
+    homeDir: dataDir,
+    flavor: "release" as const,
+    uid: 502,
+    schtasks,
+    account,
+  };
+  const service = backgroundService(context, serviceLabel(context.flavor));
+  writeTaskFile(service.file, kept);
+  await markLegacyWorkTask(schtasks, service, account);
+  await stopUnjoinedTask(context);
+  expect(other).not.toBe(kept);
+  expect(actions).toEqual(["/Query", "/Query"]);
+  expect(readFileSync(service.file, "utf16le").slice(1)).toBe(kept);
 });
 
 describe("the task's command line", () => {
