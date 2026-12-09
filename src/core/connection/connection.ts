@@ -120,6 +120,7 @@ import { answerPair } from "./pairRequest";
 import { reposFor } from "./projectFileCompatibility";
 import { readBody } from "./requestBody";
 import { checkWhileWaiting, REQUEST_CHECKS_IDLE_MS } from "./requestChecks";
+import { webSearchServicesFor } from "./webSearchServicesCompatibility";
 
 /** A phone says how long its catch-up took (`catch-up-shown.md`). */
 const CATCH_UP_SHOWN_CHANGE = contractChange(CATCH_UP_SHOWN);
@@ -922,7 +923,15 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
           channel,
           channel.startsWith("inf:cards")
             ? withoutUnreadActions(answered, client.actionReads)
-            : automationFor(channel, reposFor(channel, answered, client.changes), client.changes),
+            : automationFor(
+                channel,
+                reposFor(
+                  channel,
+                  webSearchServicesFor(channel, answered, client.changes),
+                  client.changes,
+                ),
+                client.changes,
+              ),
           client.unreadLook,
         );
         const value = decisionsFor(
