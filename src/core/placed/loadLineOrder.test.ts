@@ -733,7 +733,7 @@ ${pid}  ${pid - 1}  ${pid} 0:00.03  3100 Tue Nov  3 21:25:10 2026
       f.line.forTask("C").claim({ pid: 4503, demand: { cpu: 5, memoryBytes: 12 * gib } }),
     );
     const d = await held(
-      f.line.forTask("D").claim({ pid: 4603, demand: { cpu: 5, memoryBytes: 11 * gib } }),
+      f.line.forTask("D").claim({ pid: 4603, demand: { cpu: 5, memoryBytes: 10 * gib } }),
     );
     // The lone-run rule started A, so its answer carries no warning.
     expect(a).toMatchObject({ state: "running" });
