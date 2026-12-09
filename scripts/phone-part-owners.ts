@@ -173,6 +173,8 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
   ] },
   // INF-5608's plan, piece 2: the cards-carried part's card on the test home.
   { parts: ["cards-carried"], files: ["tests/helpers/phoneCarried.ts"] },
+  // INF-1183: the Mac's own sshd beside the test home, which joining by address signs in to.
+  { parts: ["address"], files: ["tests/helpers/phoneSsh.ts"] },
   // The made-up computer the first screen offers, which only the sample part opens.
   { parts: ["sample"], files: ["ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneSample.swift"] },
   // INF-9620 part 2: embedded Tailscale UI section, build script, tests, and stand-in journey.
@@ -306,6 +308,7 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
   { parts: family("move"), files: [
     "ios/Infinitary/InfinitaryApp/PhoneReachAnotherSection.swift",
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneMoveReach.swift",
+    "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/ReadOnlySession+MoveReach.swift",
     "tests/helpers/phoneMoveReach.ts",
   ] },
   { parts: family("take"), files: [

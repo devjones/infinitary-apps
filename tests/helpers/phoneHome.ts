@@ -1,6 +1,6 @@
 import { createHash, randomBytes } from "node:crypto";
 import { subscribe, unsubscribe } from "node:diagnostics_channel";
-import { appendFileSync, copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createServer, type IncomingMessage } from "node:http";
 import { createConnection, createServer as createTCPServer, type Socket } from "node:net";
 import { join } from "node:path";
@@ -59,7 +59,6 @@ import { encodePng } from "../e2e/pictureFixtures";
 import { fillMapPart, MAP_DATA } from "./architectureMap";
 import { budgetTimer, type DeadlineTimer, keepControlConnection } from "./budgets";
 import { claimedPort } from "./claimedPort";
-import { phoneMoveReachControls } from "./phoneMoveReach";
 import { disposableCustody } from "./disposableCustody";
 import { standInDnsSd } from "./dnsSdStandIn";
 import { raiseAskedCard, raiseAskedOriginCards } from "./phoneAskedCards";
@@ -82,6 +81,7 @@ import type {
 } from "./phoneKeyboard";
 import { LAUNCH_HOME_NAME, phoneLaunchWorld, prepareLaunchHome } from "./phoneLaunchWorld";
 import { raiseMoveCard, showMoveCardPast } from "./phoneMoveCard";
+import { phoneMoveReachControls } from "./phoneMoveReach";
 import { phoneNewCards } from "./phoneNewCards";
 import { phonePanelControls } from "./phonePanels";
 import { projectFilterCommand } from "./phoneProjectFilter";
@@ -107,6 +107,7 @@ import {
   seedPhoneAutomations,
   seedPhoneSettings,
 } from "./phoneSettings";
+import { phoneSshControls } from "./phoneSsh";
 import { phoneTakeOverControls } from "./phoneTakeOver";
 import { phoneTalkControls, TALK_WRITES } from "./phoneTalk";
 import { seedTaskList, updateTaskList } from "./phoneTaskFixtures";
@@ -114,7 +115,6 @@ import { tasksRestCommand } from "./phoneTasksRest";
 import { raiseConversationCard, seedReplyReading, THREAD_WORDS } from "./replyReading";
 import { startScriptedClient } from "./scriptedClient";
 import { bundleSqlProcess } from "./sqlProcessBundle";
-import { type SshServer, startSshServer } from "./sshServer";
 
 /** INF-3881: the map part as the Advanced architecture runbook ships it, which a card copies whole. */
 const MAP_PART = readFileSync(
@@ -759,7 +759,7 @@ export async function startPhoneHome(
   let boardTasks = 0;
   const awayCards: string[] = [];
   const catchUpBoard: string[] = [];
-  let ssh: SshServer | undefined;
+  const ssh = phoneSshControls(root, userData);
   const control = createServer(async (request, response) => {
     const [_, supplied, command] = (request.url ?? "").split("/");
     if (supplied !== token) {
@@ -975,36 +975,6 @@ export async function startPhoneHome(
           losePairReply = command === "routing-lost-link";
           await connection.settled();
           result = { link: multiple.toString(), at: `127.0.0.1:${port}` };
-          break;
-        }
-        // INF-1183: the home as a phone joins it by its address. The Mac's own sshd,
-        // run as this user, signs the phone in to a home folder of its own and
-        // hands every session this home's data folder, where its door is open.
-        // It offers a password and takes none, as it can check none.
-        case "POST ssh-start": {
-          const sshHome = join(root, "ssh-home");
-          mkdirSync(join(sshHome, ".ssh"), { recursive: true });
-          ssh ??= await startSshServer({
-            passwords: true,
-            home: sshHome,
-            env: { HOME: sshHome, INFINITARY_USER_DATA_DIR: userData },
-          });
-          result = { address: ssh.address, port: ssh.port };
-          break;
-        }
-        // The person adds the key the phone showed to their account there.
-        case "POST ssh-authorize": {
-          let line = "";
-          for await (const chunk of request) {
-            line += chunk.toString();
-            if (line.length > 1024) throw new Error("A key line is too large");
-          }
-          if (!/^ecdsa-sha2-nistp256 [A-Za-z0-9+/=]+ infinitary-phone$/.test(line.trim()))
-            throw new Error("The phone showed no key line");
-          appendFileSync(join(root, "ssh-home", ".ssh", "authorized_keys"), `${line.trim()}\n`, {
-            mode: 0o600,
-          });
-          result = { authorized: true };
           break;
         }
         case "GET routing-state":
@@ -3355,6 +3325,7 @@ export async function startPhoneHome(
         default:
           result = await phoneCrewCardCommand(core, `${request.method} ${command}`);
           result ??= await moveReach.command(`${request.method} ${command}`);
+          result ??= await ssh.command(`${request.method} ${command}`, request);
           result ??=
             (await google.answer(`${request.method} ${command}`)) ??
             (await phoneAppearanceCommand(core, `${request.method} ${command}`, takeOver)) ??
@@ -3453,7 +3424,7 @@ export async function startPhoneHome(
       cardHold = undefined;
       releaseBoardHold();
       await new Promise<void>((resolve) => control.close(() => resolve()));
-      await ssh?.stop();
+      await ssh.stop();
       await takeOver.stop();
       moveReach.stop();
       await secondHome.stop();
