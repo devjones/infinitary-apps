@@ -6,9 +6,12 @@
  * and starts as an answer whatever its project's delivery
  * (docs/task-graph.md, "An approved plan's chain").
  */
+import { mkdirSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { fakeCrewTimersEachTest, type setup, tick } from "../../../tests/helpers/crewHarness";
 import { GUARD, lines, plannerWithPlanCard } from "../../../tests/helpers/planCards";
+import { seedProject } from "../workspace/seedProject";
 
 fakeCrewTimersEachTest();
 
@@ -28,13 +31,19 @@ const CHECKS = [
   needs: [],
 }));
 
-/** A project of the plan's computer with the delivery it ships by. */
-async function project(
+/**
+ * A project of the plan's computer with the delivery it ships by. Its row is
+ * seeded rather than set up: setting one up runs git init and a first commit,
+ * which took most of each home's time, and the bounded check below builds 42.
+ */
+function project(
   h: ReturnType<typeof setup>,
   name: string,
   delivery: "direct-pr" | "queue-pr" | "local-only",
 ) {
-  const { repo } = await h.repos.setup({ kind: "init", name });
+  const folder = join(h.paths.fleetDir, name);
+  mkdirSync(join(folder, ".git"), { recursive: true });
+  const repo = seedProject(h.db, { id: name, name, path: folder, setupKind: "init" });
   return h.repos.configure(repo.id, { origin: `https://github.com/o/${name}.git`, delivery });
 }
 
@@ -60,8 +69,8 @@ async function approveAndFile(
 describe("plan parts that answer", () => {
   // #401, INF-10746: three research parts in three direct-pr projects.
   it("files three research parts in three pull-request projects as three answers with no Delivery line", async () => {
-    const h = await plannerWithPlanCard({ parts: CHECKS, required_actions: [] }, async (home) => {
-      for (const check of CHECKS) await project(home, check.repo, "direct-pr");
+    const h = await plannerWithPlanCard({ parts: CHECKS, required_actions: [] }, (home) => {
+      for (const check of CHECKS) project(home, check.repo, "direct-pr");
       return undefined;
     });
     const started = await approveAndFile(h);
@@ -81,64 +90,54 @@ describe("plan parts that answer", () => {
   });
 
   // #401's rule, checked over every case in its bound: every declarable kind, every delivery a
-  // project ships by, and a careful review asked or not.
-  it("starts a part as an answer exactly when its kind is an answer kind, in every delivery, and a careful tick never refuses", async () => {
+  // project ships by, and a careful review asked or not. Each case is a test of its own: each
+  // builds its own home, and all 42 in one test ran past vitest's 5 s limit on a loaded runner.
+  describe("starts a part as an answer exactly when its kind is an answer kind, in every delivery, and a careful tick never refuses", () => {
     // Typed from the approved plan, never read from the code under test.
     const ANSWER_KINDS = ["research", "reproduce", "retrieval", "plan"];
     const KINDS = ["implement", "fix", "chore", ...ANSWER_KINDS];
     const DELIVERIES = ["direct-pr", "queue-pr", "local-only"] as const;
-    const wrong: string[] = [];
     for (const kind of KINDS)
       for (const delivery of DELIVERIES)
-        for (const careful of [false, true]) {
-          const part = {
-            id: "only-part",
-            title: `A ${kind} part`,
-            goal: `Do the ${kind} part in a ${delivery} project${careful ? " carefully" : ""}.`,
-            repo: "meter",
-            kind,
-            needs: [],
-          };
-          const h = await plannerWithPlanCard(
-            { parts: [part], required_actions: [] },
-            async (home) => {
-              await project(home, "meter", delivery);
+        for (const careful of [false, true])
+          it(`${kind} x ${delivery} x careful ${careful}`, async () => {
+            const part = {
+              id: "only-part",
+              title: `A ${kind} part`,
+              goal: `Do the ${kind} part in a ${delivery} project${careful ? " carefully" : ""}.`,
+              repo: "meter",
+              kind,
+              needs: [],
+            };
+            const h = await plannerWithPlanCard({ parts: [part], required_actions: [] }, (home) => {
+              project(home, "meter", delivery);
               return undefined;
-            },
-          );
-          const started = await approveAndFile(h, careful ? { careful: [part.id] } : {});
-          const name = `${kind} x ${delivery} x careful ${careful}`;
-          if ("refused" in started) {
-            wrong.push(`${name}: refused ${started.refused}`);
-            continue;
-          }
-          const task = h.tasks.get(started.filed[0]?.task.id ?? "");
-          const answer = ANSWER_KINDS.includes(kind);
-          const brief = briefOf(h, part.goal);
-          const facts = {
-            deliverable: task?.shape?.deliverable,
-            readOnly: (task?.intent?.constraints ?? []).some((one) => one.kind === "read-only"),
-            delivery: /^Delivery:/m.test(brief),
-            started: task?.startedAt !== null,
-            careful: h.tasks.policiesOf(task as never)?.rigor.value === "reviewed",
-          };
-          const expected = {
-            deliverable: answer ? "answer" : "change",
-            readOnly: answer,
-            delivery: !answer,
-            started: true,
-            careful: careful && !answer,
-          };
-          if (JSON.stringify(facts) !== JSON.stringify(expected))
-            wrong.push(`${name}: ${JSON.stringify(facts)}`);
-        }
-    expect(wrong).toEqual([]);
+            });
+            const started = await approveAndFile(h, careful ? { careful: [part.id] } : {});
+            if ("refused" in started) throw new Error(`refused ${started.refused}`);
+            const task = h.tasks.get(started.filed[0]?.task.id ?? "");
+            const answer = ANSWER_KINDS.includes(kind);
+            const brief = briefOf(h, part.goal);
+            expect({
+              deliverable: task?.shape?.deliverable,
+              readOnly: (task?.intent?.constraints ?? []).some((one) => one.kind === "read-only"),
+              delivery: /^Delivery:/m.test(brief),
+              started: task?.startedAt !== null,
+              careful: h.tasks.policiesOf(task as never)?.rigor.value === "reviewed",
+            }).toEqual({
+              deliverable: answer ? "answer" : "change",
+              readOnly: answer,
+              delivery: !answer,
+              started: true,
+              careful: careful && !answer,
+            });
+          });
   });
 
   // The captain's answer on INF-10751's plan card: "Refuse the card until the planner names a kind".
   it("refuses a new plan card whose part names no kind, naming the kinds", async () => {
-    const h = await plannerWithPlanCard({ parts: CHECKS, required_actions: [] }, async (home) => {
-      for (const check of CHECKS) await project(home, check.repo, "direct-pr");
+    const h = await plannerWithPlanCard({ parts: CHECKS, required_actions: [] }, (home) => {
+      for (const check of CHECKS) project(home, check.repo, "direct-pr");
       return undefined;
     });
     const { kind: _kind, ...unnamed } = CHECKS[0] as (typeof CHECKS)[number];
@@ -202,14 +201,11 @@ describe("plan parts that answer", () => {
       needs: [],
     };
     const guard = { ...GUARD, repo: "meter", needs: [{ on: "check" }] };
-    const h = await plannerWithPlanCard(
-      { parts: [check, guard], required_actions: [] },
-      async (home) => {
-        await project(home, "api", "direct-pr");
-        await project(home, "meter", "direct-pr");
-        return undefined;
-      },
-    );
+    const h = await plannerWithPlanCard({ parts: [check, guard], required_actions: [] }, (home) => {
+      project(home, "api", "direct-pr");
+      project(home, "meter", "direct-pr");
+      return undefined;
+    });
     const started = await approveAndFile(h);
     if ("refused" in started) throw new Error(started.refused);
     const idOf = (id: string) => started.filed.find((entry) => entry.id === id)?.task.id ?? "";
