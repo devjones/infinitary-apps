@@ -227,6 +227,36 @@ describe("crew secret uses that wait together share one card", () => {
       expect(f.confirms()).toBe(1);
     });
 
+  // The goal's "each use keeps every fact it binds": a row whose secret was
+  // replaced after the card was drawn fails its recheck before the one
+  // confirmation, which then asks for the unchanged rows only.
+  it("a ticked row whose secret changed after the card was drawn ends invalidated, and the rest run under one confirmation", async () => {
+    const f = fixture();
+    await f.put("release-key");
+    await f.put("other-key");
+    const w = await work();
+    const a = await ask(f, w, "task-a", "a", ["/bin/sh", w.script, "--a"]);
+    const b = await ask(f, w, "task-b", "b", ["/bin/sh", w.script, "--b"], "other-key");
+    const c = await ask(f, w, "task-c", "c", ["/bin/bash", w.script, "--c"]);
+    const card = f.up()[0];
+    const other = (await f.settings.view()).entries.find((one) => one.ref === "other-key");
+    await f.settings.put({
+      ref: "other-key",
+      label: "other-key",
+      value: "invented-other-key-replaced",
+      expectedVersion: other?.version ?? 1,
+      expectedRevision: other?.revision ?? null,
+      environment: "",
+    });
+    expect(await f.state(b.request)).toBe("waiting");
+    await f.click(SECRETS_WORDS.once, card, boxes([a.request, b.request, c.request]));
+    await f.ended(a.request);
+    await f.ended(c.request);
+    expect(await f.state(b.request)).toBe("invalidated");
+    expect(f.reasons).toEqual(["Allow the 2 exact Secrets uses shown in Infinitary once."]);
+    expect(await w.ran()).toEqual(["--a", "--c"]);
+  });
+
   it("an unticked row ends refused, and its crewmate hears it", async () => {
     const f = fixture();
     await f.put("release-key");
