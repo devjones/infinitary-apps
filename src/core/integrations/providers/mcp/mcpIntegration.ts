@@ -1108,14 +1108,10 @@ export function mcpIntegration(
     return moving;
   };
 
-  const slackLooks = slackEventLooks({
-    now,
-    name: nameOf,
+  const { look: slackLook } = slackEventLooks(now, nameOf, signedOut, {
     reach: slackApiReach(options.slackReach, networkOf, options.resolve),
     auth: (id) => (signInOf(id) && serverOf(id).health !== "needs_reauth" ? authOf(id) : undefined),
-    signedOut,
   });
-
   const slackServer = (server: Pick<McpSavedServer, "runs">): boolean => {
     try {
       const runs = parseRuns(server.runs);
@@ -1442,8 +1438,7 @@ export function mcpIntegration(
 
     look: async (id, event, cursor, filter): Promise<IntegrationLook> => {
       const server = serverOf(id);
-      if (slackServer(server) && isSlackEvent(event))
-        return slackLooks.look(id, event, cursor, filter);
+      if (slackServer(server) && isSlackEvent(event)) return slackLook(id, event, cursor, filter);
       if (event !== MCP_RESOURCE_EVENT || !server.subscribe || server.resources.length === 0)
         throw new McpConnectError(`${server.name} tells of nothing called ${event}.`);
       const linked = await linkOf(id);

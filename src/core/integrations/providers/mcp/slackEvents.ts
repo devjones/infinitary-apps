@@ -287,7 +287,13 @@ type Found = {
 /** Who the row signed in as, read with the key it was read with. */
 type Me = { token: string; user: string; url: string };
 
-export function slackEventLooks(options: SlackLookOptions) {
+export function slackEventLooks(
+  now: SlackLookOptions["now"],
+  name: SlackLookOptions["name"],
+  signedOut: SlackLookOptions["signedOut"],
+  ways: Pick<SlackLookOptions, "reach" | "auth">,
+) {
+  const options: SlackLookOptions = { now, name, signedOut, ...ways };
   /** When each Web API method of each row runs again after Slack answered it 429. */
   const waits = new Map<string, number>();
   const me = new Map<string, Me>();
