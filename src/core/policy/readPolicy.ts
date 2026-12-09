@@ -430,6 +430,13 @@ const hiveName = (hive: PolicyHive) =>
 const hiveKind = (hive: PolicyHive): PolicySourceKind =>
   hive === "HKLM" ? "windows-machine" : "windows-user";
 
+/**
+ * One hive's key as read: its policy values by name (`registryPolicyObject`'s
+ * shapes), null when the key is not there, undefined when neither `reg` nor
+ * PowerShell could read it.
+ */
+export type RegistryValues = Record<string, unknown> | null | undefined;
+
 /** What `reg` gave for one hive's key: what it read, none, or that `reg` could not answer. */
 type RegAnswer =
   | { hive: PolicyHive; read: Record<string, unknown> | null }
@@ -467,14 +474,14 @@ async function regSource(io: PolicyIo, hive: PolicyHive, key: string): Promise<R
 /**
  * Every hive's policy key, with `reg` where it answers and with one
  * PowerShell start for all the hives it could not, so a key is unreadable
- * only when neither can read it.
+ * only when neither can read it. Also read for an installed browser's own
+ * policy (`src/main/host/chrome/chromePolicy.ts`).
  */
-async function registrySources<T extends PolicyRules>(
+export async function readRegistryKey(
   io: PolicyIo,
   hives: readonly PolicyHive[],
   key: string,
-  rules: T,
-): Promise<(PolicySourceOf<T> | null)[]> {
+): Promise<Map<PolicyHive, RegistryValues>> {
   const answers: RegAnswer[] = regRefused.has(io)
     ? hives.map((hive) => ({ hive, refused: true }))
     : await Promise.all(hives.map((hive) => regSource(io, hive, key)));
@@ -483,13 +490,27 @@ async function registrySources<T extends PolicyRules>(
   const powershell =
     refused.length > 0
       ? await powershellReads(io, refused, key)
-      : new Map<PolicyHive, Record<string, unknown> | null | undefined>();
-  return answers.map((answer) => {
-    const location = `${hiveName(answer.hive)}\\${key}`;
-    // undefined: PowerShell could not answer for the hive either.
-    const read = "refused" in answer ? powershell.get(answer.hive) : answer.read;
-    if (read === null) return null;
-    return sourceOf(hiveKind(answer.hive), location, read, rules);
+      : new Map<PolicyHive, RegistryValues>();
+  return new Map(
+    answers.map((answer) => [
+      answer.hive,
+      "refused" in answer ? powershell.get(answer.hive) : answer.read,
+    ]),
+  );
+}
+
+/** Every hive's app policy key as a source: none when absent, unreadable when nothing read it. */
+async function registrySources<T extends PolicyRules>(
+  io: PolicyIo,
+  hives: readonly PolicyHive[],
+  key: string,
+  rules: T,
+): Promise<(PolicySourceOf<T> | null)[]> {
+  const read = await readRegistryKey(io, hives, key);
+  return hives.map((hive) => {
+    const values = read.get(hive);
+    if (values === null) return null;
+    return sourceOf(hiveKind(hive), `${hiveName(hive)}\\${key}`, values, rules);
   });
 }
 

@@ -157,10 +157,16 @@ describe("under the managed key no outcome lands on the built-in engine", () => 
               },
             ).catch((error: unknown) => error);
             const label = JSON.stringify({ order, chrome, edge, installedOnly });
-            // The rule's sentence: the first installed browser that opens wins.
-            const opener = kinds.find((kind) => outcome[kind] === "opens");
+            // The rule's sentence: the first installed browser that opens wins,
+            // and under the key one missing a forced extension ends the choice
+            // (the captain's answer to INF-10824's review, F2).
+            const stop = installedOnly
+              ? kinds.findIndex((kind) => outcome[kind] === "extension-missing")
+              : -1;
+            const tries = stop >= 0 ? kinds.slice(0, stop + 1) : kinds;
+            const opener = tries.find((kind) => outcome[kind] === "opens");
             const lastDeclined = [
-              ...kinds.slice(0, opener ? kinds.indexOf(opener) : kinds.length),
+              ...tries.slice(0, opener ? tries.indexOf(opener) : tries.length),
             ].at(-1);
             if (opener) {
               expect((result as HostBrowserPage).engine?.kind, label).toBe(opener);
@@ -177,6 +183,11 @@ describe("under the managed key no outcome lands on the built-in engine", () => 
               expect((result as HostBrowserPage).engine?.kind, label).toBe("built-in");
             }
             if (installedOnly) expect(tried, label).not.toContain("built-in");
+            // No browser after the one missing a forced extension is asked.
+            expect(
+              tried.filter((kind) => kind !== "built-in"),
+              label,
+            ).toEqual(opener ? tries.slice(0, tries.indexOf(opener) + 1) : tries);
             cases++;
           }
     // 3 orders x 6 Chrome outcomes x 6 Edge outcomes x with and without the key.

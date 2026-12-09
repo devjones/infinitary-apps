@@ -62,7 +62,8 @@ export type ComputerBrowsersOptions = {
   policy?: Pick<import("../policy/managedPolicy").ManagedPolicyOwner, "current" | "subscribe">;
   /**
    * Whether this computer's administrator turned off the built-in engine
-   * (docs/managed-policy.md): its own policy, since the browser runs here.
+   * (docs/managed-policy.md): its own policy, which the home's joins as each
+   * browser opens.
    */
   installedOnly?: () => Promise<boolean>;
   /** Starts the process one command runs in (`src/main/host/axiProcess.ts`). */
@@ -106,6 +107,8 @@ const PAGE_UNANSWERED = contractChange("page-unanswered");
 /** A home that hears a browser stop leave room for a refused task (`browser-slot-free.md`). */
 const BROWSER_SLOT_FREE = contractChange("browser-slot-free");
 const BROWSER_POLICY = contractChange("task-browser-policy");
+/** A home that answers its disableBuiltInBrowserEngine key (`managed-browser-engine.md`). */
+const MANAGED_BROWSER_ENGINE = contractChange("managed-browser-engine");
 
 export class ComputerBrowsers {
   /** The tasks whose browser has said anything here: the facts the home asks for. */
@@ -133,7 +136,7 @@ export class ComputerBrowsers {
         },
       },
       disabled,
-      ...(options.installedOnly ? { installedOnly: options.installedOnly } : {}),
+      installedOnly: (task) => this.installedOnly(task),
       evidenceDir: options.evidenceDir,
       ...(options.workingCopy ? { workingCopy: options.workingCopy } : {}),
       ...(options.lookup ? { lookup: options.lookup } : {}),
@@ -195,6 +198,20 @@ export class ComputerBrowsers {
 
   keepsBrowserEngine(): boolean {
     return this.options.host !== undefined;
+  }
+
+  /**
+   * The task's effective disableBuiltInBrowserEngine: this computer's own,
+   * or else its home's, read live as the browser opens; true wins. A home
+   * without the change has no such key. A read that fails throws, which
+   * the open counts as on.
+   */
+  private async installedOnly(task: string): Promise<boolean> {
+    if ((await this.options.installedOnly?.()) === true) return true;
+    if (!listsChange(this.options.homeChanges?.() ?? null, MANAGED_BROWSER_ENGINE)) return false;
+    return workRequests["inf:work:browser-policy"].response.parse(
+      await this.options.tell("inf:work:browser-policy", [{ task }]),
+    ).installedOnly;
   }
 
   /** The browsers and their channel, listening on this computer's loopback. */

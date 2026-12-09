@@ -88,6 +88,10 @@ describe("an installed browser's own managed policy", () => {
     const io = computer(
       {},
       {
+        [`${reg} query HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft /reg:64`]: {
+          code: 0,
+          stdout: `\r\nHKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\r\n${key}\r\n`,
+        },
         [`${reg} query ${key} /reg:64`]: {
           code: 0,
           stdout: `\r\n${key}\r\n    RemoteDebuggingAllowed    REG_DWORD    0x0\r\n\r\n${key}\\ExtensionInstallForcelist\r\n`,
@@ -99,6 +103,58 @@ describe("an installed browser's own managed policy", () => {
       },
     );
     expect(await readInstalledBrowserPolicy("edge", "win32", io)).toEqual({
+      debugging: false,
+      extensions: [EXTENSION],
+    });
+  });
+
+  // INF-10824's review, F6: docs/task-browser.md says ExtensionSettings
+  // force_installed entries are waited for; on Windows that policy is a
+  // string value holding JSON, and one entry may name several ids.
+  it("reads ExtensionSettings from the registry, an entry naming several extensions", async () => {
+    const reg = "C:\\Windows\\System32\\reg.exe";
+    const key = "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Google\\Chrome";
+    const settings = JSON.stringify({
+      "*": { installation_mode: "blocked" },
+      [`${EXTENSION},${OTHER}`]: { installation_mode: "force_installed" },
+    });
+    const io = computer(
+      {},
+      {
+        [`${reg} query HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Google /reg:64`]: {
+          code: 0,
+          stdout: `\r\nHKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Google\r\n${key}\r\n`,
+        },
+        [`${reg} query ${key} /reg:64`]: {
+          code: 0,
+          stdout: `\r\n${key}\r\n    ExtensionSettings    REG_SZ    ${settings}\r\n\r\n`,
+        },
+      },
+    );
+    expect(await readInstalledBrowserPolicy("chrome", "win32", io)).toEqual({
+      debugging: true,
+      extensions: [EXTENSION, OTHER],
+    });
+  });
+
+  // INF-10824's review, F7 (the captain's answer: fall back to PowerShell, as
+  // the app's own policy reader does): an organization may block reg.exe for
+  // every account, and the browser's policy must still be read.
+  it("reads the policy through PowerShell where reg.exe is blocked", async () => {
+    const io = computer({});
+    io.run = async (file, args) => {
+      if (file !== io.powershell) return { code: 1, stdout: "" };
+      const script = args.at(-1) ?? "";
+      // The script reads the subkey when it names the force list, else Chrome's own key.
+      const values = script.includes("'ExtensionInstallForcelist'")
+        ? { "1": { kind: "String", value: `${EXTENSION};https://example.com/update` } }
+        : { RemoteDebuggingAllowed: { kind: "DWord", value: "0" } };
+      return {
+        code: 0,
+        stdout: JSON.stringify({ HKLM: { state: "read", values }, HKCU: { state: "absent" } }),
+      };
+    };
+    expect(await readInstalledBrowserPolicy("chrome", "win32", io)).toEqual({
       debugging: false,
       extensions: [EXTENSION],
     });

@@ -118,6 +118,7 @@ export function createHomeBrowserStores(options: HomeBrowserOptions): HomeBrowse
         .filter((device) => device.kind === "work")
         .map((device) => device.id),
     privateSites,
+    installedOnly: options.installedOnly,
     note: (taskId, text) => tasks.note(taskId, text, { news: true }),
     onChange: (taskId) => broadcastEvent({ type: "task_browser", taskId }),
     onReturned: (taskId, returned) => cardStack()?.cardActions.browserReturned(taskId, returned),

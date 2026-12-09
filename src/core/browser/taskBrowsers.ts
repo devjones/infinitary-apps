@@ -1145,9 +1145,9 @@ export class TaskBrowsers {
     try {
       // A refusal from an earlier open is no longer why this one failed.
       this.engineRefusals.delete(taskId);
-      const installedOnly = await Promise.resolve(this.options.installedOnly?.() ?? false).catch(
-        () => true,
-      );
+      const installedOnly = await Promise.resolve(
+        this.options.installedOnly?.(taskId) ?? false,
+      ).catch(() => true);
       // The installed browser's extension installer never answers the
       // guard's sign-in, so the guard carries it unsigned until the browser
       // opened, at most UNSIGNED_INSTALL_MS (docs/architecture.md §1).

@@ -266,3 +266,98 @@ describe('a work computer\'s browser stop, heard at the home (docs/task-browser.
     expect(woken).toEqual([]);
   });
 });
+
+// INF-10824's review, F1: docs/managed-policy.md says a home's policy reaches
+// work it sends to other computers, so its disableBuiltInBrowserEngine pins
+// that computer's task browsers to an installed Chrome or Edge too.
+describe("a work computer's browser under the home's policy key (docs/task-browser.md, \"Under the organization's policy\")", () => {
+  async function openThere(options: {
+    homeChanges: string[];
+    homeKey: boolean;
+    ownKey: boolean;
+    homeAnswers?: boolean;
+  }) {
+    const folders = scratchDir("infinitary-work-engine-");
+    const dir = scratchDir("infinitary-work-engine-run-");
+    const home = new PlacedBrowsers({
+      devices: {
+        ask: async () => undefined,
+        onWorkDevice: () => () => {},
+        version: () => undefined,
+      },
+      deviceOf: () => "work",
+      nameOf: () => "Work computer",
+      installedOnly: () => options.homeKey,
+      note: () => {},
+      onChange: () => {},
+      onReturned: () => {},
+      log: () => {},
+    });
+    const asked: (true | undefined)[] = [];
+    const computer = await ComputerBrowsers.open({
+      host: {
+        open: async (input) => {
+          asked.push(input.installedOnly);
+          return new FakePage(input);
+        },
+      },
+      installedOnly: async () => options.ownKey,
+      spawner: {
+        spawn: () => {
+          throw new Error("No command runs on this computer here.");
+        },
+      },
+      binDir: join(dir, "bin"),
+      version: "9.9.9-test",
+      keysDir: join(dir, "task-channel"),
+      evidenceDir: (task) => join(folders, task, "evidence"),
+      taskFolder: (task) => join(folders, task),
+      heldTasks: () => ["t1"],
+      tell: async (channel, args) => {
+        if (channel !== "inf:work:browser-policy") return { sites: [] };
+        if (options.homeAnswers === false) throw new Error("The home is out of reach.");
+        workRequests["inf:work:browser-policy"].request.parse(args);
+        return { installedOnly: home.installedOnly() };
+      },
+      ask: async () => undefined,
+      homeChanges: () => options.homeChanges,
+      log: () => {},
+    });
+    opened.push(computer);
+    await computer.browsers.forTask("t1").navigate({ url: "https://example.com/" });
+    return asked;
+  }
+
+  it("opens only in an installed browser when the home's key is on", async () => {
+    expect(
+      await openThere({ homeChanges: ["managed-browser-engine"], homeKey: true, ownKey: false }),
+    ).toEqual([true]);
+  });
+
+  it("opens only in an installed browser when its own key is on, whatever the home says", async () => {
+    expect(
+      await openThere({ homeChanges: ["managed-browser-engine"], homeKey: false, ownKey: true }),
+    ).toEqual([true]);
+  });
+
+  it("keeps the built-in engine when neither key is on", async () => {
+    expect(
+      await openThere({ homeChanges: ["managed-browser-engine"], homeKey: false, ownKey: false }),
+    ).toEqual([undefined]);
+  });
+
+  it("counts a home that does not answer as the key on", async () => {
+    expect(
+      await openThere({
+        homeChanges: ["managed-browser-engine"],
+        homeKey: false,
+        ownKey: false,
+        homeAnswers: false,
+      }),
+    ).toEqual([true]);
+  });
+
+  it("asks an older home nothing, since it has no such key", async () => {
+    expect(await openThere({ homeChanges: [], homeKey: true, ownKey: false })).toEqual([undefined]);
+  });
+});

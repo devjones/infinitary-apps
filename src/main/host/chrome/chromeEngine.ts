@@ -187,7 +187,7 @@ export type ChromeEngineOptions = {
    * on disk, which the organization's policy for the browser reaches whole -
    * its force-installed extensions and download rules among it. Chrome stops
    * once that browser closes and the folder goes with it; `stopped` is told
-   * then.
+   * then, or once a start that failed has let go of the folder.
    */
   fresh?: { stopped: () => void };
   /**
@@ -309,7 +309,45 @@ export function createChromeEngine(options: ChromeEngineOptions): ChromeEngine {
   // Each Chrome still on its way out, so a stop can wait until its profile is let go.
   const exiting = new Set<Promise<void>>();
 
+  /**
+   * A start that failed. One browser's own Chrome never reaches its stop
+   * then, so its folders go here once any Chrome it spawned has exited, and
+   * its owner forgets it.
+   */
+  const startFailed = (child: ChildProcess | undefined): void => {
+    const fresh = options.fresh;
+    if (!fresh) return;
+    const gone = (async () => {
+      if (child && child.exitCode === null && child.signalCode === null)
+        await new Promise<void>((resolve) => child.once("exit", () => resolve()));
+      await rm(options.downloadsDir, { recursive: true, force: true }).catch(() => undefined);
+      await rm(options.profileDir, {
+        recursive: true,
+        force: true,
+        maxRetries: 5,
+        retryDelay: 200,
+      }).catch(() => undefined);
+      fresh.stopped();
+    })();
+    exiting.add(gone);
+    void gone.then(() => exiting.delete(gone));
+  };
+
   const start = async (proxy: string | undefined, managed: boolean): Promise<Running> => {
+    const spawned: { child?: ChildProcess } = {};
+    try {
+      return await startChrome(proxy, managed, spawned);
+    } catch (error) {
+      startFailed(spawned.child);
+      throw error;
+    }
+  };
+
+  const startChrome = async (
+    proxy: string | undefined,
+    managed: boolean,
+    spawned: { child?: ChildProcess },
+  ): Promise<Running> => {
     const executable = options.executable();
     if (!executable) throw new ChromeUnavailable("not-installed", `no ${name} on this computer`);
     // The browser's own policy is read before it starts: one that turns off
@@ -342,6 +380,7 @@ export function createChromeEngine(options: ChromeEngineOptions): ChromeEngine {
     } catch (error) {
       throw new ChromeUnavailable("would-not-start", String(error));
     }
+    spawned.child = child;
     let stderr = "";
     child.stderr?.on("data", (chunk: Buffer) => {
       stderr = `${stderr}${chunk.toString("utf8")}`.slice(-2_000);
@@ -1093,7 +1132,13 @@ export function createChromeEngine(options: ChromeEngineOptions): ChromeEngine {
         await new Promise((resolve) => setTimeout(resolve, EXTENSION_POLL_MS));
       }
     })();
-    return state.extensionsReady;
+    // A missed wait is not remembered: the kept profile's Chrome outlives
+    // it, and the next open waits again for an install still under way.
+    const waiting = state.extensionsReady;
+    waiting.catch(() => {
+      if (state.extensionsReady === waiting) state.extensionsReady = undefined;
+    });
+    return waiting;
   };
 
   /**

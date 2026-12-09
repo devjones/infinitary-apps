@@ -41,8 +41,12 @@ import { isLoopbackHost } from "./destinations";
  *
  * It listens on loopback alone, only while its browser is open, and answers
  * only that browser: the session signs in with a secret made for this one
- * guard, and any other caller is refused before anything is resolved. It
- * carries `CONNECT`, and a plain http request only for a listed name or an
+ * guard, and any other caller is refused before anything is resolved. The
+ * one exception is `admitUnsigned`: while an installed browser under the
+ * organization's `disableBuiltInBrowserEngine` opens, for at most 30
+ * seconds, it also carries callers without the sign-in, since Chrome's
+ * extension installer never answers it; every address check still holds
+ * and `GUARD_SIGN_IN_HOST` still asks for the sign-in. It carries `CONNECT`, and a plain http request only for a listed name or an
  * allowed one. The session signs in once before its page
  * loads, by asking for `GUARD_SIGN_IN_HOST`, because a browser never
  * answers a sign-in challenge for a page's cross-origin picture, which may

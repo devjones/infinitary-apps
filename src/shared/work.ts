@@ -741,6 +741,18 @@ export const workRequests = {
     request: z.tuple([z.strictObject({ task: placedTaskIdSchema })]),
     response: z.object({ sites: z.array(privateSiteSchema) }),
   },
+  /**
+   * Whether the home's administrator turned off the built-in browser engine
+   * (the managed policy key `disableBuiltInBrowserEngine`), read live as a
+   * task's browser there opens (docs/managed-policy.md, "On every computer";
+   * `managed-browser-engine.md`): that computer combines it with its own
+   * policy, true winning.
+   */
+  "inf:work:browser-policy": {
+    effect: "read",
+    request: z.tuple([z.strictObject({ task: placedTaskIdSchema })]),
+    response: z.object({ installedOnly: z.boolean() }),
+  },
   /** One picture of a task's page while the captain watches it there; asked once, like the fact. */
   "inf:work:browser-frame": {
     effect: "change",

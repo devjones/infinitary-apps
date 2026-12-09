@@ -985,7 +985,8 @@ describe.skipIf(!chrome)("one browser's own Chrome under the managed key", () =>
   function freshEngine(
     policy: InstalledBrowserPolicy = { debugging: true, extensions: [] },
     extensionsMs?: number,
-  ): { made: ChromeEngine; profileDir: string; stopped: Promise<void> } {
+    executable: string | undefined = chrome,
+  ): { made: ChromeEngine; profileDir: string; downloadsDir: string; stopped: Promise<void> } {
     const dir = scratchDir("chrome-fresh-");
     const profileDir = join(dir, "profile");
     let stop: () => void = () => undefined;
@@ -997,7 +998,7 @@ describe.skipIf(!chrome)("one browser's own Chrome under the managed key", () =>
       fresh: { stopped: () => stop() },
       policy: async () => policy,
       ...(extensionsMs === undefined ? {} : { extensionsMs }),
-      executable: () => chrome,
+      executable: () => executable,
       platform: process.platform,
       profileDir,
       downloadsDir: join(dir, "downloads"),
@@ -1006,7 +1007,7 @@ describe.skipIf(!chrome)("one browser's own Chrome under the managed key", () =>
       log: () => undefined,
     });
     engines.push(made);
-    return { made, profileDir, stopped };
+    return { made, profileDir, downloadsDir: join(dir, "downloads"), stopped };
   }
 
   it("opens in a fresh profile of its own and removes it once the browser closes", async () => {
@@ -1057,5 +1058,21 @@ describe.skipIf(!chrome)("one browser's own Chrome under the managed key", () =>
     });
     await stopped;
     expect(existsSync(profileDir)).toBe(false);
+  });
+
+  // INF-10824's review, F4: a Chrome that fails at its start never reaches
+  // its stop, yet docs/task-browser.md says its folder goes once it exits.
+  it("removes the profile and tells its owner when Chrome ends at its start", async () => {
+    const dir = scratchDir("chrome-ends-at-start-");
+    const ends = join(dir, "ends-at-start");
+    writeFileSync(ends, "#!/bin/sh\nexit 3\n", { mode: 0o755 });
+    const { open } = await opening();
+    const { made, profileDir, downloadsDir, stopped } = freshEngine(undefined, undefined, ends);
+    await expect(made.open({ ...open, installedOnly: true })).rejects.toMatchObject({
+      reason: "would-not-start",
+    });
+    await stopped;
+    expect(existsSync(profileDir)).toBe(false);
+    expect(existsSync(downloadsDir)).toBe(false);
   });
 });

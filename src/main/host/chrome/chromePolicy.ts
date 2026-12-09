@@ -1,6 +1,6 @@
 import { join, posix } from "node:path";
 import type { InstalledBrowser } from "@core/host";
-import { type PolicyIo, registryObject } from "@core/policy/readPolicy";
+import { type PolicyHive, type PolicyIo, readRegistryKey } from "@core/policy/readPolicy";
 
 /**
  * What an installed browser's own managed policy says that decides whether
@@ -66,10 +66,12 @@ export function saidBy(parsed: unknown): Said {
     }
   const settings = source.ExtensionSettings;
   if (typeof settings === "object" && settings !== null)
-    for (const [id, setting] of Object.entries(settings as Record<string, unknown>)) {
-      if (!EXTENSION_ID.test(id)) continue;
+    for (const [key, setting] of Object.entries(settings as Record<string, unknown>)) {
       const mode = (setting as { installation_mode?: unknown } | null)?.installation_mode;
-      if (mode === "force_installed") said.extensions.push(id);
+      if (mode !== "force_installed") continue;
+      // One entry may name several extensions, their ids separated by commas.
+      for (const id of key.split(",").map((part) => part.trim()))
+        if (EXTENSION_ID.test(id)) said.extensions.push(id);
     }
   return said;
 }
@@ -105,29 +107,45 @@ async function profileSaid(io: PolicyIo, path: string): Promise<Said> {
   }
 }
 
+/** A registry string value's data, as `reg` (`REG_SZ data`) or PowerShell (`String data`) gives it. */
+function registryString(value: unknown): string | undefined {
+  return typeof value === "string" ? /^(?:REG_SZ|String) (.*)$/.exec(value)?.[1] : undefined;
+}
+
 /**
- * One hive's policy key with `reg`: RemoteDebuggingAllowed is a DWORD, and
- * the force list a subkey whose values are its entries.
+ * Every hive's policy key, read as the app's own policy is (`reg`, then
+ * PowerShell where `reg` is blocked): RemoteDebuggingAllowed is a DWORD,
+ * ExtensionSettings a string holding JSON, and the force list a subkey
+ * whose values are its entries.
  */
-async function registrySaid(io: PolicyIo, hive: "HKLM" | "HKCU", key: string): Promise<Said> {
-  const root = `${hive === "HKLM" ? "HKEY_LOCAL_MACHINE" : "HKEY_CURRENT_USER"}\\${key}`;
-  const said: Said = { extensions: [] };
-  const own = await io.run(io.reg, ["query", root, "/reg:64"]).catch(() => undefined);
-  if (own?.code === 0) {
-    const values = registryObject(own.stdout, root);
-    // registryObject reads a DWORD of 0 or 1 as a boolean.
-    if (values.RemoteDebuggingAllowed === false) said.debugging = false;
-  }
-  const listKey = `${root}\\ExtensionInstallForcelist`;
-  const list = await io.run(io.reg, ["query", listKey, "/reg:64"]).catch(() => undefined);
-  if (list?.code === 0)
-    for (const value of Object.values(registryObject(list.stdout, listKey))) {
-      // Any other type is `REG_TYPE data`; an entry is a REG_SZ.
-      const match = typeof value === "string" ? /^REG_SZ (.*)$/.exec(value) : null;
-      const id = forcedId(match?.[1]);
+async function registrySaid(io: PolicyIo, key: string): Promise<Said[]> {
+  const hives: PolicyHive[] = ["HKLM", "HKCU"];
+  const [own, list] = await Promise.all([
+    readRegistryKey(io, hives, key).catch(() => new Map()),
+    readRegistryKey(io, hives, `${key}\\ExtensionInstallForcelist`).catch(() => new Map()),
+  ]);
+  return hives.map((hive) => {
+    const values = (own.get(hive) ?? {}) as Record<string, unknown>;
+    let settings: unknown;
+    try {
+      const text = registryString(values.ExtensionSettings);
+      settings = text === undefined ? undefined : JSON.parse(text);
+    } catch {
+      settings = undefined;
+    }
+    const said = saidBy({
+      // registryObject reads a DWORD of 0 or 1 as a boolean.
+      ...(typeof values.RemoteDebuggingAllowed === "boolean"
+        ? { RemoteDebuggingAllowed: values.RemoteDebuggingAllowed }
+        : {}),
+      ...(settings !== undefined ? { ExtensionSettings: settings } : {}),
+    });
+    for (const value of Object.values((list.get(hive) ?? {}) as Record<string, unknown>)) {
+      const id = forcedId(registryString(value));
       if (id) said.extensions.push(id);
     }
-  return said;
+    return said;
+  });
 }
 
 /**
@@ -156,10 +174,7 @@ export async function readInstalledBrowserPolicy(
     reads.push(profileSaid(io, posix.join(folder, file)));
     if (options.user) reads.push(profileSaid(io, posix.join(folder, options.user, file)));
   } else if (platform === "win32") {
-    reads.push(
-      registrySaid(io, "HKLM", places.registry),
-      registrySaid(io, "HKCU", places.registry),
-    );
+    return mergeSaid(await registrySaid(io, places.registry));
   } else {
     const names = (await io.list(places.linux).catch(() => null)) ?? [];
     for (const name of names.filter((entry) => entry.endsWith(".json")).sort())

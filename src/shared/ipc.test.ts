@@ -845,7 +845,7 @@ describe("ipc contract", () => {
    * words (INF-2214, docs/card-threads.md "Shared cards"), the start of a
    * program its crewmate needs (INF-3022, docs/programs.md) - a card picture, a
    * job's end, the numbered events, what a task's browser there tells the
-   * home and the private sites list it reads, and nothing a view or the window asks.
+   * home, the private sites list and the home's browser engine key it reads, and nothing a view or the window asks.
    */
   it("lets a computer that runs work ask only the work requests", () => {
     expect([...WORK_INVOKE_CHANNELS].sort()).toEqual([
@@ -853,6 +853,7 @@ describe("ipc contract", () => {
       "inf:work:browser",
       "inf:work:browser-event",
       "inf:work:browser-frame",
+      "inf:work:browser-policy",
       "inf:work:browser-sign-in",
       "inf:work:card",
       "inf:work:card-refused",

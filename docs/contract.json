@@ -140896,6 +140896,42 @@
         ]
       }
     },
+    "inf:work:browser-policy": {
+      "effect": "read",
+      "reach": "work",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "object",
+            "properties": {
+              "task": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-]{1,64}$"
+              }
+            },
+            "required": [
+              "task"
+            ],
+            "additionalProperties": false
+          }
+        ],
+        "items": false,
+        "minItems": 1,
+        "maxItems": 1
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "installedOnly": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "installedOnly"
+        ]
+      }
+    },
     "inf:work:browser-frame": {
       "effect": "change",
       "reach": "work",
