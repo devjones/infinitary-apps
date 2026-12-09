@@ -282,7 +282,7 @@ Text sizes follow the phone's font scale, and the layout holds at 200%.
 Back is the system's back gesture or button: it closes the open sheet, then a card's thread, then leaves the app; there is no back arrow in the top bar.
 
 The iPhone's Liquid Glass surfaces (the top strip, the floating message box, the change notice and sheets) are frosted on Android 12 and later: the content behind blurred at 24 dp, under the panel color at 72% and a hairline.
-Where Android 12 is missing, window blur is off (Battery Saver, or the developer option), or the crew scene runs below its Light level, they draw the solid panel with its hairline that the iPhone draws before iOS 26.
+Where Android 12 is missing, window blur is off (Battery Saver, or the developer option), the crew scene runs below its Light level, or Home keeps a card body taller than the GPU's largest texture, they draw the solid panel with its hairline that the iPhone draws before iOS 26.
 Both looks keep the same size, radius and words, so nothing moves when one replaces the other.
 
 The joining screen is the iPhone's: the greeting, the headline, the line under it, and Scan the code and Paste its link as rows in one list; Join by its address waits for Phase 2 and has no row until then.
