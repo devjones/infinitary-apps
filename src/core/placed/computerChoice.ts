@@ -249,7 +249,7 @@ export function oneQuestionOptions(
       mode: "start" as const,
       meaning:
         computer.status === "busy"
-          ? `Start it now on ${computer.name}, beside the work already running there, though it is busy.`
+          ? `Start it now on ${computer.name}, beside the work already running there: right when the task's own words need ${computer.name}, or a direction says to use ${computer.name} for this kind of work even when it is busy.`
           : `Start it now on ${computer.name}.`,
     };
     const wait = {
@@ -258,8 +258,8 @@ export function oneQuestionOptions(
       mode: "wait" as const,
       meaning:
         computer.status === "away"
-          ? `Wait until ${computer.name} is back in reach, then start it there.`
-          : `Wait until ${computer.name} has room, then start it there.`,
+          ? `Wait until ${computer.name} is back in reach, then start it there: right when the task's own words need ${computer.name}, or a direction keeps this kind of work on ${computer.name} or off every computer in reach.`
+          : `Wait until ${computer.name} has room, then start it there: right when a direction says to wait for ${computer.name}, or keeps this kind of work off every computer with room.`,
     };
     return computer.status === "room"
       ? [start]
@@ -280,7 +280,7 @@ export function oneComputerQuestion(
       instructions: [
         "An app runs a person's AI tasks on one of their computers. A new task is about to start. Choose where: start it now on one computer, or wait for one.",
         `1. ${OWN_WORDS} Start it on that computer, or wait for it when it is out of reach.`,
-        `2. Otherwise follow the standing directions that say which computer runs which work. ${WHICH_KIND} Read task_priority too: a direction may keep a computer for urgent or high priority work, or keep other work off it. Never start a task on a computer a direction keeps it off, even when that computer has the most room: wait for a computer the task may use instead. A direction that says to use a computer for this kind of work even when it is busy means start it there now; one that says to wait for that computer means wait for it. A direction that allows another computer when the first is busy or cannot take the work also allows it while the first is out of reach.`,
+        `2. Otherwise follow the standing directions that say which computer runs which work. ${WHICH_KIND} Read task_priority too: a direction may keep a computer for urgent or high priority work, or keep other work off it. Never start a task on a computer a direction keeps it off, even when that computer has the most room or is the only one with room: when every computer the task may use is busy, wait for one of them, and that is a clear answer, not unsure. A direction that says to use a computer for this kind of work even when it is busy means start it there now; one that says to wait for that computer means wait for it. A direction that allows another computer when the first is busy or cannot take the work also allows it while the first is out of reach. Where the directions allow more than one computer, choose among those as rule 3 says.`,
         "3. When neither the task's own words nor a direction decides, keep to the computers that serve the best model for this task. Among them, start it on the one where the work this task continues ran if that one has room, otherwise on the one with room for the most tasks like this one. When every computer serving the best model is busy, wait for one of them rather than start on a computer with a lesser model. Directions about anything other than which computer runs work do not decide this.",
         "A busy computer has no room for this task now: starting there runs it beside the work already running there.",
       ].join("\n"),
