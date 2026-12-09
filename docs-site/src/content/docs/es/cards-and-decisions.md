@@ -3,7 +3,7 @@ source:
   start:
     "9d7e569be61670c2"
   "#the-stack":
-    "708592d99e378612"
+    "825662c3f206eb1f"
   "#which-project-a-card-is-about":
     "18593b55bd1241fb"
   "#the-list":
@@ -46,6 +46,7 @@ Las tarjetas aparecen en el centro de la ventana, sobre tu primer oficial.
 
 Cuando hay más de una tarjeta esperando, forman una pila, y ves una a la vez.
 Una tarjeta nueva llega sin apartar la que estás leyendo.
+Entre las tarjetas del mismo tipo, las de tareas más urgentes van primero y luego las más antiguas; cuando cambia la prioridad de una tarea, las tarjetas se reordenan sin mover la que estás leyendo.
 
 - **Mostrar la tarjeta siguiente**: ⇧⌘] (Ctrl+Shift+] en Linux y Windows).
 - **Mostrar la tarjeta anterior**: ⇧⌘[ (Ctrl+Shift+[ en Linux y Windows).

@@ -22,7 +22,6 @@ import {
   type CardThread,
   cardPresentation,
   cardWord,
-  compareStack,
   firstmateOwnCard,
   isPreviewBody,
   keepsTaskOpen,
@@ -72,6 +71,7 @@ import { type OpenMergeAction, openMergeActionIn } from "./settleHost";
 import { withMergeLine } from "./settleWords";
 import { seenMergeOf } from "./sinceSeen";
 import type { StackHold } from "./stackHold";
+import { StackOrder } from "./stackRanks";
 
 /**
  * The card stack (the primitives review's P4 and P6, docs/card-threads.md):
@@ -147,6 +147,8 @@ export class CardService {
   /** The reading each merge card behind its change was last handed on at (`mergeFellBehind`). */
   private readonly toldBehind = new Map<string, string>();
   private broadcastTimer: ReturnType<typeof setTimeout> | undefined;
+  /** The stack's order, pushed again when a task change moves it. */
+  private readonly order: StackOrder;
   private presentationCheck: ReturnType<typeof setImmediate> | undefined;
   private readonly unsubscribeTasks: () => void;
 
@@ -174,7 +176,14 @@ export class CardService {
       raise: ({ minimized: _aside, awaiting: _held, ...card }) =>
         this.put({ ...card, priority: this.topPriority(card.priority) }),
     });
-    this.ended = new EndedCards(host.cardStore, this);
+    this.order = new StackOrder(host, {
+      cards: this.cards,
+      staged: (card) => this.stageVersion(card),
+      runs: () => this.runs,
+      ended: () => this.ended.values(),
+      push: () => this.scheduleBroadcast(),
+    });
+    this.ended = new EndedCards(host.cardStore, this, this.order);
     this.runs = new RunCards({
       cards: () => this.cards.values(),
       shown: (id) => this.shown(id),
@@ -272,6 +281,7 @@ export class CardService {
 
   dispose(): void {
     this.unsubscribeTasks();
+    this.order.dispose();
     if (this.broadcastTimer) clearTimeout(this.broadcastTimer);
     this.broadcastTimer = undefined;
     if (this.presentationCheck) clearImmediate(this.presentationCheck);
@@ -656,7 +666,7 @@ export class CardService {
 
   /** Each card's shown version in stack order, as its author wrote it. */
   private stagedVersions(): Card[] {
-    return [...this.cards.values()].map((card) => this.stageVersion(card)).sort(compareStack);
+    return this.order.sort([...this.cards.values()].map((card) => this.stageVersion(card)));
   }
 
   /**
@@ -1745,6 +1755,7 @@ export class CardService {
   private broadcastSnapshot(): void {
     const snapshot = this.ended.stack();
     this.host.broadcastCards(snapshot);
+    this.order.pushedNow();
     for (const card of snapshot) {
       if (this.threadOffers.get(card.id) === card.offerId) continue;
       this.threadOffers.set(card.id, card.offerId);

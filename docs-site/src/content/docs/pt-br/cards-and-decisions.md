@@ -3,7 +3,7 @@ source:
   start:
     "9d7e569be61670c2"
   "#the-stack":
-    "708592d99e378612"
+    "825662c3f206eb1f"
   "#which-project-a-card-is-about":
     "18593b55bd1241fb"
   "#the-list":
@@ -46,6 +46,7 @@ Os cartões aparecem no meio da janela, por cima do seu imediato.
 
 Quando há mais de um cartão esperando, eles formam uma pilha, e você vê um de cada vez.
 Um cartão novo chega sem tirar do lugar o que você está lendo.
+Entre cartões do mesmo tipo, os de tarefas mais urgentes vêm primeiro, depois os mais antigos; quando a prioridade de uma tarefa muda, os cartões se reordenam sem tirar do lugar o que você está lendo.
 
 - **Mostrar o próximo cartão**: ⇧⌘] (Ctrl+Shift+] no Linux e no Windows).
 - **Mostrar o cartão anterior**: ⇧⌘[ (Ctrl+Shift+[ no Linux e no Windows).

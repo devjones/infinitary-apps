@@ -11,6 +11,7 @@ Cards come up in the middle of the window, over your first mate.
 
 When more than one card is waiting, they form a stack, and you see one at a time.
 A new card arrives without pushing aside the one you are reading.
+Among cards of the same kind, those about more urgent tasks come first, then the oldest; when a task's priority changes, the cards reorder without moving the one you are reading.
 
 - **Show the next card**: ⇧⌘] (Ctrl+Shift+] on Linux and Windows).
 - **Show the previous card**: ⇧⌘[ (Ctrl+Shift+[ on Linux and Windows).
