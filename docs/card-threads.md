@@ -427,7 +427,8 @@ For card and thread sizing, stage width is the window minus twice the larger exp
 Thread `clamp(0.4 × stage, 288, 360)`, card `min(W, stage − 32 − thread)`, where W is the card's own width - 560 for a regular card, more for a wide or full one or one the captain dragged (`docs/card-authoring.md` "Card width").
 
 When the pair would leave the card under 400px the docked panels FOLD (tweak 2): `html[data-rails-folded]` gives the rails' width back to the stage and a 4px edge tab at each folded side says the panels are one click away - the click collapses the thread, which returns them.
-Collapsed panel headers stay visible but reserve no card clearance.
+Collapsed panel headers stay visible but reserve no card clearance; a panel folded only because its rail ends above the input reserves it as an expanded one does (`docs/renderer.md`, "Docked rails and the input's room").
+A panel held on a header-only rail reserves it too (`docs/renderer.md`, "The header-only fallback").
 The create-your-own-panel slot reserves it as an expanded panel does, so a wide card never covers it.
 The rails keep their panels while folded, which is why `--rail-docked-*` (what they ask for) is a different variable from `--occupied-rail-*` (what they take): reading the effective one would make the ladder circular and the pair would oscillate.
 

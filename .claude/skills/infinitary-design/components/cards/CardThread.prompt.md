@@ -51,7 +51,9 @@ The pair is centred on the window as one object, and it carries the card stack's
 For card and thread sizing, stage width is the window minus twice the larger expanded rail, so one-sided panels never shift the pair.
 Widths: thread `clamp(0.4 × stage, 288px, 360px)`, card `min(requested card width, stage − 32px − thread)` (normally 800px, or 560px for short plain notes).
 When that card would fall under 400px the docked panels **fold** - the rails give their width back, the stage becomes the whole window, and the pair is placed again; a 4px `--accent` edge tab at each folded side says the panels are one click away, and clicking one collapses the thread so they return.
-Collapsed panel headers stay visible but reserve no card clearance, except one the input would stand on, which steps aside while a card is up (`../voice/VoiceInput.prompt.md`, "Short windows").
+Headers of panels the person collapsed stay visible but reserve no card clearance; one the input would stand on steps aside while a card is up (`../voice/VoiceInput.prompt.md`, "Short windows").
+A panel folded only because its rail ends above the input reserves clearance as an expanded one does.
+So does one held on a header-only rail (`docs/renderer.md`, "The header-only fallback").
 The create-your-own-panel slot reserves it as an expanded panel does, so a wide card never covers it.
 A maximized card (`ResponseCard.prompt.md`, "Maximize") keeps its open thread as the right column at the same width rule, on a stage that is the whole window, and the card takes the rest; there are no edge tabs while it is maximized.
 Only if the pair still does not fit does the thread go **in place** - a segmented control in the card's head (`card` · `thread · N`) swaps the body for the message list - which needs a stage under 720px: out of reach at the window's 960px minimum, and the case in the card overlay's panel on a narrow display or at a large Size.

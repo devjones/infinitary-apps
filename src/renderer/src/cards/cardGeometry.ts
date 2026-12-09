@@ -102,7 +102,9 @@ export function cardPlacement(
 
 /**
  * Reserve equal room on both sides of a window-centered card or thread pair.
- * Expanded rails need clearance; collapsed headers report zero from the shell.
+ * Expanded rails, and rails with a held panel (docs/renderer.md, "The
+ * header-only fallback"), need clearance; a rail of other headers reports zero
+ * from the shell (design/styles.css).
  */
 export function centeredRailsWidth(left: number, right: number): number {
   return 2 * Math.max(left, right);
