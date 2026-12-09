@@ -347,10 +347,13 @@ const HANDOFF_PARTS: readonly InstructionPart[] = [
     "An explicit hold remains a hold: resolve its concrete prerequisite, record link_tasks blocks from it to the successor in this turn, and keep the successor on request. Record waits, never invent one.",
   ),
   readBy(
-    ["plans", "answer", "basis"],
+    ["firstmate", "answer", "basis"],
     "A consequential unanswered question needs a reachable specific question, not a generic permission wait.",
   ),
-  plansOnly(
+  // Inline, not in the plans guide: a question turn reads no guide, and without this line the
+  // first mate put the question on no task (live evaluation, INF-10098).
+  readBy(
+    ["firstmate"],
     "If the planner has closed and the builder has not started, the first mate emits the question on the open parent or successor.",
   ),
   "Never steer an unstarted builder or closed planner; steer only an active author who can revise its card.",
