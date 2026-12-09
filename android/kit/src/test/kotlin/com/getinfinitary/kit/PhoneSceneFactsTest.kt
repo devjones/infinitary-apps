@@ -70,4 +70,20 @@ class PhoneSceneFactsTest {
             heard,
         )
     }
+
+    @Test fun anEmoteHeardLiveReachesTheSceneButAReplayedOneDoesNot() = runTest {
+        // The iPhone plays the desktop first mate's emotes on every shown character (PhoneModel.swift, onEmote).
+        val computer = StandInComputer()
+        val session = session(computer)
+        val heard = mutableListOf<String>()
+        backgroundScope.launch { session.emotes.toList(heard) }
+        session.start(); runCurrent()
+        computer.welcome(seq = 1, catchUp = "replay"); runCurrent()
+        computer.answer(); runCurrent()
+        computer.frame("t" to "push", "seq" to 1, "channel" to "inf:event", "payload" to mapOf("type" to "firstmate_emote", "emote" to "wave"))
+        computer.frame("t" to "push", "seq" to 2, "channel" to "inf:event", "payload" to mapOf("type" to "firstmate_emote", "emote" to "cheer"))
+        computer.frame("t" to "push", "seq" to 3, "channel" to "inf:event", "payload" to mapOf("type" to "firstmate_emote"))
+        runCurrent()
+        assertEquals(listOf("cheer"), heard)
+    }
 }

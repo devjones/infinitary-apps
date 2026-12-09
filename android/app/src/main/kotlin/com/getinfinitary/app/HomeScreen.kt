@@ -90,6 +90,7 @@ import com.getinfinitary.kit.list
 import com.getinfinitary.kit.text
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
+import com.getinfinitary.app.scene.CharacterReactions
 import com.getinfinitary.app.scene.CrewSceneHost
 import com.getinfinitary.app.scene.CrewStage
 import com.getinfinitary.app.scene.SceneRenderer
@@ -138,6 +139,13 @@ fun HomeScreen(home: PhoneHome, session: PhoneSession) {
     val stage = cards.filter { (it.awaiting == null || it.sentBackAt != null) && !it.minimized && !it.isPast }
     // An empty stage shows the crew scene under the whole window; a card on stage takes its place, as on the iPhone.
     val sceneShown = stage.isEmpty()
+    val stageIds = stage.map { it.id }
+    val lastStage = remember(session) { arrayOf(stageIds) }
+    LaunchedEffect(stageIds) {
+        // The last-card fidget: a stage this phone's own presses emptied has the crew scene it uncovers fidget once.
+        if (stageIds.isEmpty() && CharacterReactions.clearedByPress(lastStage[0])) CharacterReactions.fidgetOnNextSight()
+        lastStage[0] = stageIds
+    }
     LaunchedEffect(palette.background) {
         val color = palette.background
         scene.renderer.setBackground(SceneRenderer.SceneBackground(color.red.toDouble(), color.green.toDouble(), color.blue.toDouble()))
@@ -357,6 +365,7 @@ private fun CardPage(session: PhoneSession, card: PhoneCard, shown: Boolean, kee
         }
         busy = true
         val words = reply
+        CharacterReactions.pressed(card.id)
         session.launch {
             try {
                 session.change(
@@ -380,6 +389,7 @@ private fun CardPage(session: PhoneSession, card: PhoneCard, shown: Boolean, kee
             "name" to JsonPrimitive(PhoneCardWords.anythingElse), "values" to JsonArray(emptyList()),
             "changed" to JsonPrimitive(true), "written" to JsonPrimitive(words),
         ))))
+        CharacterReactions.pressed(card.id)
         session.launch {
             try {
                 session.change(PhoneIntent.Kind.Close(card.id, card.lifecycleId, card.offerId), PhoneCardRequest.`noteDone`, args,
@@ -408,6 +418,7 @@ private fun CardPage(session: PhoneSession, card: PhoneCard, shown: Boolean, kee
     }
 
     fun putAside() {
+        CharacterReactions.pressed(card.id)
         session.launch {
             runCatching {
                 session.change(
@@ -461,10 +472,13 @@ private fun CardPage(session: PhoneSession, card: PhoneCard, shown: Boolean, kee
                         if (front && !card.isPast) CardSound.play(context, card.id, clip, CardBody.assets(context, session))
                     }
                     override fun expand(place: PhoneCardPlace) { expands(place) }
-                    override suspend fun action(id: String, value: JsonElement): JsonElement = session.change(
-                        PhoneIntent.Kind.Choose(card.id, card.lifecycleId, card.offerId), PhoneCardRequest.`act`,
-                        listOf(JsonPrimitive(card.id), JsonPrimitive(id), JsonPrimitive("frame"), value, submission()),
-                    )
+                    override suspend fun action(id: String, value: JsonElement): JsonElement {
+                        CharacterReactions.pressed(card.id)
+                        return session.change(
+                            PhoneIntent.Kind.Choose(card.id, card.lifecycleId, card.offerId), PhoneCardRequest.`act`,
+                            listOf(JsonPrimitive(card.id), JsonPrimitive(id), JsonPrimitive("frame"), value, submission()),
+                        )
+                    }
                 }, scope, CardBody.assets(viewContext, session)).also { body ->
                     // Every body of a live card writes its answers to the card's draft and takes another screen's picks.
                     if (!card.isPast) body.detach = drafts.attach(card.id) { body.fill(it) }

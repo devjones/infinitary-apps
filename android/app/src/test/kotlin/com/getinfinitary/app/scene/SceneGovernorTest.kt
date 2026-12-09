@@ -24,6 +24,7 @@ class SceneGovernorTest {
         val late = ArrayList<Double>()
         var lastLate = Double.NEGATIVE_INFINITY
         var headroom: Double? = null
+        var settled: SceneLevel? = null
     }
 
     @Test fun everyOrderOfEventsUpToTheBoundKeepsTheRules() {
@@ -96,8 +97,41 @@ class SceneGovernorTest {
             if (!calm) broke("stepped up without calm")
         } else if (canRise && calm && before > SceneLevel.FULL) broke("did not step up")
 
+        // Rule 4, "start at the last steady level": the level kept for a relaunch and reported is the last one that held
+        // twenty seconds, noted before the same moment's step up or down can move it.
+        val timed = event in setOf(Event.LATE, Event.ON_TIME, Event.CALM, Event.COOL, Event.WARM, Event.HOT)
+        if (timed && h.now - h.lastChange >= 20.0) h.settled = before
+        if (g.settled != h.settled) throw AssertionError("settled ${g.settled}, expected ${h.settled}, after $trail")
+
         if (after != before) { h.steady = after; h.lastChange = h.now }
         assertTrue(after != SceneLevel.STILL)
+    }
+
+    @Test fun aPhoneThatCannotHoldFullSettlesAtLight() {
+        // A reviewer's finding on INF-10376: the step-up probe and the settling shared one moment, so a phone that drops
+        // back from each probe at Full was never settled at Light.
+        val g = SceneGovernor(SceneLevel.LIGHT, now = 0.0)
+        var now = 0.0
+        repeat(3) {
+            while (g.steady == SceneLevel.LIGHT) { now += 1.0 / 60; g.frame(now, late = false) }
+            assertEquals(SceneLevel.FULL, g.steady)
+            assertEquals(SceneLevel.LIGHT, g.settled)
+            repeat(3) { now += 0.1; g.frame(now, late = true) }
+            assertEquals(SceneLevel.LIGHT, g.steady)
+        }
+        assertEquals(SceneLevel.LIGHT, g.settled)
+    }
+
+    @Test fun aDisplayHeldAt60HzIsNotLateAtFull() {
+        // A reviewer's finding on INF-10376: a 120 Hz panel held at 60 Hz delivers a frame every 16.7 ms, and Full's 8.3 ms
+        // interval counted every one late.
+        val full = 1_000_000_000L / 120
+        val delivered = 1_000_000_000L / 60
+        assertEquals(false, FrameSlot.late(work = 4_000_000L, gap = delivered, interval = full, delivered = delivered))
+        assertEquals(true, FrameSlot.late(work = 4_000_000L, gap = 2 * delivered, interval = full, delivered = delivered))
+        assertEquals(true, FrameSlot.late(work = 20_000_000L, gap = delivered, interval = full, delivered = delivered))
+        // While the display's pace is unknown, the level's own interval is the slot.
+        assertEquals(true, FrameSlot.late(work = 4_000_000L, gap = delivered, interval = full, delivered = 0L))
     }
 
     private fun pow(base: Int, exp: Int): Int { var r = 1; repeat(exp) { r *= base }; return r }

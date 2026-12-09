@@ -29,9 +29,10 @@ class PhoneDiagnosticsTest {
         decoding = StandardTestDispatcher(testScheduler),
     )
 
-    private fun TestScope.reach(computer: StandInComputer, session: PhoneSession, access: String, changes: List<String>) {
+    private fun TestScope.reach(computer: StandInComputer, session: PhoneSession, access: String, laterChanges: List<String>) {
         session.start(); runCurrent()
-        computer.welcome(seq = 0, catchUp = "reload", access = access, changes = changes); runCurrent()
+        // A home lists both names in `laterChanges`: neither is among the names listed first (changesListedFirst.ts).
+        computer.welcome(seq = 0, catchUp = "reload", access = access, laterChanges = laterChanges); runCurrent()
         computer.answer(); runCurrent()
     }
 

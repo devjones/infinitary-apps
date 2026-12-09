@@ -96,6 +96,7 @@ A GLES 3.0 pen ports the iPhone's GPU pen and its shaders, and an `android.graph
 The scene asks for its frame rate with `Surface.setFrameRate`, reports its work to an ADPF performance hint session on Android 12 and later, and reads the thermal headroom on Android 11 and later.
 Home shows the scene under the whole window while no card is on its stage, as the iPhone does; `SceneRenderer` owns the thread, `CrewSceneHost` keeps it for as long as Home lives, and `SceneRendererThreadTest` holds that a stalled main thread never stops it.
 The first second after the surface arrives is never judged late, while the pen builds its programs, and neither is the first frame after the scene rested.
+As on the iPhone, the first character a person sees after joining greets them, the scene a person's own presses uncover by emptying the stage fidgets once, and every shown character plays the emotes the computer's first mate plays.
 The level it settles at is kept in the app's preferences for the next start and handed to the computer's diagnostics where sharing is on (`docs/sharing.md`).
 
 The scene steps through four quality levels by measured frame time and heat, never by a list of phone models.
@@ -110,6 +111,8 @@ A level changes softness and smoothness, never the crew's formation, paths or st
 
 It steps down after 3 late frames in 2 seconds, or when the thermal headroom passes 0.75.
 It steps up after 20 seconds with no late frame and headroom under 0.5, and each phone starts at the last level it held steady.
+A level that held 20 seconds is settled before that moment's step up can move it, so a phone that drops back from each try at the level above still settles at its own.
+A frame is late against the level's interval or the display's own current one, whichever is longer, so a fast display held at 60 Hz does not step Full down.
 These thresholds are starting values that the emulator tiers tune.
 
 ### Floating surfaces

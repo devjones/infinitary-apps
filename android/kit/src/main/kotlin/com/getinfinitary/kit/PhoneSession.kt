@@ -111,6 +111,9 @@ class PhoneSession(
     private val _sceneSignals = MutableSharedFlow<PhoneSceneSignal>(extraBufferCapacity = 64)
     /** Effects the crew scene plays, heard live while in reach; a replay while reconnecting sends none. */
     val sceneSignals: SharedFlow<PhoneSceneSignal> = _sceneSignals.asSharedFlow()
+    private val _emotes = MutableSharedFlow<String>(extraBufferCapacity = 16)
+    /** The emotes the computer's first mate plays (a `firstmate_emote`), heard live; a replay is not a reaction now. */
+    val emotes: SharedFlow<String> = _emotes.asSharedFlow()
     private val _board = MutableStateFlow<JsonElement?>(null)
     val board: StateFlow<JsonElement?> = _board.asStateFlow()
     private val _feed = MutableStateFlow<JsonElement?>(null)
@@ -515,7 +518,9 @@ class PhoneSession(
             val refreshed = PhoneAddresses.preferred(alternatives + _mac.value.addresses).take(25)
             if (refreshed.isNotEmpty() && refreshed != _mac.value.addresses) updateMac(_mac.value.copy(addresses = refreshed))
         }
-        val changes = frame["changes"].list.mapNotNull { it.text }.toSet()
+        // A home lists the names an older build may know in `changes` and every later one in `laterChanges`
+        // (docs/contract.md, "Two lists of names"); a feature waiting for a name finds it in either.
+        val changes = (frame["changes"].list + frame["laterChanges"].list).mapNotNull { it.text }.toSet()
         val major = frame["protocolVersion"].text?.substringBefore('.')?.toIntOrNull() ?: 0
         olderComputer = major in 1 until (PhoneContract.version.substringBefore('.').toIntOrNull() ?: 0)
         refreshChangesOff()
@@ -601,7 +606,10 @@ class PhoneSession(
             if (holding) held?.busy = busy else _firstmateBusy.value = busy
             if (sceneObservations) supersede(PhoneRequest.`conversationState`.raw)
         }
-        if (contact == PhoneReach.InReach && !replayed) PhoneSceneSignal.read(event)?.let { _sceneSignals.tryEmit(it) }
+        if (contact == PhoneReach.InReach && !replayed) {
+            PhoneSceneSignal.read(event)?.let { _sceneSignals.tryEmit(it) }
+            if (type == "firstmate_emote") event["emote"].text?.let { _emotes.tryEmit(it) }
+        }
         if (type == "user_turn" || type == "firstmate_reply") refresh(PhoneRequest.`lastTurn`.raw, socket)
         if (type == "open_card_shown" && !replayed) event["cardId"].text?.let { _shownCard.value = it }
         // The computer owns the feed's wording; only the kinds that can change it are read again.

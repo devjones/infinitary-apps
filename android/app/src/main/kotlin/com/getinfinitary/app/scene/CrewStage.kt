@@ -81,6 +81,7 @@ fun CrewStage(session: PhoneSession, host: CrewSceneHost, modifier: Modifier = M
         }
     }
     LaunchedEffect(host) { session.sceneSignals.collect { CharacterReactions.signal(it.sceneSignal()) } }
+    LaunchedEffect(host) { session.emotes.collect { CharacterReactions.reacted(it) } }
 
     val characterPalette = remember(palette, dark) { CharacterPainter.Palette.of(palette, dark) }
     val input = CrewScenePainter.Input(

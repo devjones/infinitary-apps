@@ -2,6 +2,7 @@ package com.getinfinitary.app.scene
 
 import android.animation.ValueAnimator
 import android.content.Context
+import android.hardware.display.DisplayManager
 import android.opengl.EGL14
 import android.opengl.EGLConfig
 import android.opengl.EGLContext
@@ -19,6 +20,7 @@ import android.os.SystemClock
 import android.os.Trace
 import android.util.Log
 import android.view.Choreographer
+import android.view.Display
 import android.view.Surface
 import android.view.SurfaceHolder
 
@@ -58,6 +60,7 @@ class SceneRenderer(
 
     private val appContext = context.applicationContext
     private val power = appContext.getSystemService(PowerManager::class.java)
+    private val displays = appContext.getSystemService(DisplayManager::class.java)
     private val thread = HandlerThread("crew-scene-render", Process.THREAD_PRIORITY_DISPLAY).apply { start() }
     private val handler = Handler(thread.looper)
 
@@ -72,6 +75,8 @@ class SceneRenderer(
     private var scale = 1.0
     private var topRate = 60f
     private var votedRate = -1f
+    /** The interval the display delivers frames at now, from its current mode; read once a second. */
+    private var deliveredNanos = 0L
     private var lastDrawnNanos = 0L
     private var lastLightNanos = 0L
     private var clock = 0.0
@@ -224,12 +229,11 @@ class SceneRenderer(
         lastLightNanos = frameNanos
         moving = try { draw(still, lightElapsed) } finally { Trace.endSection() }
         val work = SystemClock.elapsedRealtimeNanos() - started
-        report(work, interval)
+        report(work, FrameSlot.of(interval, deliveredNanos))
         if (!still) {
-            // Late: the frame's own work overran its slot, or it reached the screen a slot and a half after the last.
             // The first frames after the surface arrives build the pen's programs and textures: they are never counted late.
             val warming = frameNanos - attachedNanos < WARM_UP_NANOS
-            val late = !warming && (work > interval || (gap > 0 && gap > interval * 3 / 2))
+            val late = !warming && FrameSlot.late(work, gap, interval, deliveredNanos)
             governor.frame(seconds(), late)
             lastDrawnNanos = frameNanos
         } else {
@@ -243,16 +247,21 @@ class SceneRenderer(
             // A scene that rested is not late when it moves again: the next frame starts a new gap.
             lastDrawnNanos = 0L
             // A still scene on screen looks again each second, so animations turned back on bring the motion back.
-            if (still && visible) handler.postDelayed(stillCheck, 1000)
+            if (still && visible) lookAgainLater()
         }
     }
 
     /** Draws again only when animations came back on; a still scene otherwise keeps its one settled frame. */
     private val stillCheck: Runnable = Runnable {
         if (ValueAnimator.areAnimatorsEnabled() && visible) { lastReadingNanos = 0L; schedule() }
-        else if (visible && surface != null) handler.postDelayed(stillCheckAgain, 1000)
+        else if (visible && surface != null) lookAgainLater()
     }
-    private val stillCheckAgain: Runnable = Runnable { stillCheck.run() }
+
+    /** One look a second at most: every wake of a still scene draws a frame that asks again, so the earlier ask goes. */
+    private fun lookAgainLater() {
+        handler.removeCallbacks(stillCheck)
+        handler.postDelayed(stillCheck, 1000)
+    }
 
     private fun draw(still: Boolean, lightElapsed: Double): Boolean {
         val e = egl ?: return false
@@ -276,6 +285,7 @@ class SceneRenderer(
         lastReadingNanos = frameNanos
         governor.batterySaver = power.isPowerSaveMode
         governor.animatorsOn = ValueAnimator.areAnimatorsEnabled()
+        displays.getDisplay(Display.DEFAULT_DISPLAY)?.refreshRate?.takeIf { it > 0f }?.let { deliveredNanos = (1e9 / it).toLong() }
         val now = seconds()
         val headroom = if (Build.VERSION.SDK_INT >= 30) {
             power.getThermalHeadroom(HEADROOM_FORECAST_SECONDS).takeIf { !it.isNaN() }?.toDouble()
@@ -310,13 +320,12 @@ class SceneRenderer(
 
     /** Keeps and reports the steady level once it has held for the calm period. */
     private fun settle() {
-        val steady = governor.steady
-        if (steady == settledReported) return
-        if (seconds() - governor.changedAt < SceneGovernor.CALM_SECONDS) return
-        settledReported = steady
-        store.save(steady)
-        Log.i(TAG, "settled at ${steady.wire}")
-        onSettled(steady)
+        val settled = governor.settled ?: return
+        if (settled == settledReported) return
+        settledReported = settled
+        store.save(settled)
+        Log.i(TAG, "settled at ${settled.wire}")
+        onSettled(settled)
     }
 
     private fun seconds() = SystemClock.elapsedRealtime() / 1000.0

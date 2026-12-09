@@ -49,7 +49,7 @@ android {
     buildTypes {
         release {
             // R8 runs in full mode, AGP's default since 8.0. The bundle also carries the Baseline Profiles the
-            // libraries ship, such as Compose's, and src/main/baseline-prof.txt once the app writes its own.
+            // libraries ship, such as Compose's, and the app's own under src/main/generated/baselineProfiles.
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))

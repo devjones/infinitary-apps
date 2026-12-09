@@ -66,11 +66,21 @@ class SceneGovernor(start: SceneLevel = SceneLevel.FULL, now: Double = 0.0) {
     private var lastLate = Double.NEGATIVE_INFINITY
     private var lastChange = now
 
-    /** When the steady level last changed, which a level reported as settled must have held for [CALM_SECONDS]. */
-    val changedAt get() = lastChange
+    /**
+     * The last steady level that held for [CALM_SECONDS], which a relaunch starts at and diagnostics hear; null until one
+     * has. It is noted before anything at the same moment can move the level: the step-up probe fires at the same twenty
+     * seconds, so a phone that cannot hold the level above still settles at its own.
+     */
+    var settled: SceneLevel? = null
+        private set
+
+    private fun noteHeld(now: Double) {
+        if (now - lastChange >= CALM_SECONDS) settled = steady
+    }
 
     /** A frame drawn at `now`, late when it missed its slot at the current level's rate. */
     fun frame(now: Double, late: Boolean) {
+        noteHeld(now)
         if (level == SceneLevel.STILL) return
         if (late) {
             lastLate = now
@@ -87,12 +97,16 @@ class SceneGovernor(start: SceneLevel = SceneLevel.FULL, now: Double = 0.0) {
 
     /** A thermal headroom reading: 0 is cool, 1 is where the phone starts to throttle. */
     fun headroom(now: Double, value: Double) {
+        noteHeld(now)
         headroom = value
         if (value > HOT) stepDown(now) else maybeStepUp(now)
     }
 
     /** Time passing with no frame, such as a calm moment between readings. */
-    fun tick(now: Double) = maybeStepUp(now)
+    fun tick(now: Double) {
+        noteHeld(now)
+        maybeStepUp(now)
+    }
 
     private fun stepDown(now: Double) {
         if (steady < SceneLevel.LEAN) {
@@ -129,5 +143,21 @@ class SceneGovernor(start: SceneLevel = SceneLevel.FULL, now: Double = 0.0) {
             status == 2 -> 0.85
             else -> 1.0
         }
+    }
+}
+
+/** When a drawn frame counts as late, in nanoseconds. Pure, so a display held below the level's rate can be tested. */
+object FrameSlot {
+    /**
+     * A frame's slot is the level's interval or the display's own, whichever is longer: a display the person or the
+     * system holds below the level's rate delivers its own pace, and frames at that pace are not late. `delivered` is 0
+     * while the display's pace is unknown.
+     */
+    fun of(interval: Long, delivered: Long): Long = maxOf(interval, delivered)
+
+    /** Late: the frame's own work overran its slot, or it reached the screen a slot and a half after the last. */
+    fun late(work: Long, gap: Long, interval: Long, delivered: Long): Boolean {
+        val slot = of(interval, delivered)
+        return work > slot || (gap > 0 && gap > slot * 3 / 2)
     }
 }
