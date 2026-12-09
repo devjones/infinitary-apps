@@ -301,19 +301,20 @@ test("Administrator policy: a locked update channel and locked runbooks show the
   const policyDir = scratchDir("infinitary-policy-values-");
   const app = await launchApp({ env: { INFINITARY_MANAGED_POLICY_DIR: policyDir } });
   try {
-    const { page } = app;
+    const { page, userDataDir } = app;
     await arrangeMacUpdates(app, "0.5.1-alpha.9", { stable: "0.5.0" });
+    seedRunbookCopy(userDataDir, "sequences", "my-workflows", "My workflows");
     const file = join(policyDir, "managed-policy.json");
-    writePolicy(policyDir, "managed-policy.json", {
-      updateChannel: "stable",
-      runbooks: { lessons: false, "formal-verification": true, "studio-workflows": false },
-    });
+    const runbooks = {
+      lessons: false,
+      "formal-verification": true,
+      "studio-workflows": false,
+      "my-workflows": true,
+    };
+    writePolicy(policyDir, "managed-policy.json", { updateChannel: "stable", runbooks });
     await expect
       .poll(async () => (await page.evaluate(() => window.infinitary.policy.get())).effective)
-      .toMatchObject({
-        updateChannel: "stable",
-        runbooks: { lessons: false, "formal-verification": true, "studio-workflows": false },
-      });
+      .toMatchObject({ updateChannel: "stable", runbooks });
     await pressWindowKey(app.app, ",", ["meta"]);
     await expect(settingsSection(page, "general")).toBeVisible();
 
@@ -378,6 +379,30 @@ test("Administrator policy: a locked update channel and locked runbooks show the
           { id: "formal-verification", enabled: true, policyLocked: true },
         ]),
       );
+    });
+
+    await test.step("the built-in a locked-on copy replaces shows Off, names that copy and refuses a change", async () => {
+      const builtin = settingRow(page, "runbook-sequences");
+      await expect(builtin.locator("[data-policy-locked-value]")).toHaveText(m.settingsPolicyOff());
+      await expect(builtin.locator("[data-policy-line]")).toHaveText(
+        m.settingsRunbooksReplacedByPolicy({ name: "My workflows" }),
+      );
+      await expect(builtin.getByRole("switch")).toHaveCount(0);
+      await expect(
+        page.evaluate(() => window.infinitary.settings.setRunbook("sequences", true)),
+      ).rejects.toThrow(m.settingsRunbooksReplacedByPolicy({ name: "My workflows" }));
+      const served = await page.evaluate(() => window.infinitary.settings.getRunbooks());
+      expect(
+        served
+          .filter((book) => ["sequences", "my-workflows"].includes(book.id))
+          .map(({ id, enabled }) => ({ id, enabled })),
+      ).toEqual(
+        expect.arrayContaining([
+          { id: "sequences", enabled: false },
+          { id: "my-workflows", enabled: true },
+        ]),
+      );
+      await regionShot(builtin, test.info().outputPath("runbook-replaced-by-lock.png"));
     });
 
     await test.step("lifting the policy brings back the channel choice and the runbook switches", async () => {
