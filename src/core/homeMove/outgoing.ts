@@ -463,10 +463,10 @@ export class OutgoingHomeMove {
     if (facts.addresses.length === 0)
       gaps.push({ id: "addresses", level: "blocks", text: words.noAddresses(name) });
     let reached: string | undefined;
+    let devices: DialFound[] | undefined;
     if (facts.addresses.length) {
       // Only an address that answers with that computer's own key keeps the devices with the first mate after the move.
       let reach: ReachResult;
-      let devices: DialFound[] | undefined;
       try {
         ({ reach, devices } = await this.reach(
           deviceId,
@@ -486,8 +486,6 @@ export class OutgoingHomeMove {
           level: "blocks",
           ...words.reachNone(name, withoutGivenTried(reach, given)),
         });
-      // What your other devices found is said and never blocks: the captain's answer was to warn.
-      if (devices) gaps.push(...devicesLines(name, devices));
     }
     const size = await this.moveSize();
     const short = spaceShort(size, facts);
@@ -526,6 +524,8 @@ export class OutgoingHomeMove {
     // Where the devices go first is the first note, after every line that blocks.
     if (reached && addressCheck !== "reached")
       gaps.push({ id: "reached", level: "notes", text: words.reached(name, reached) });
+    // What your other devices found follows and never blocks: the captain's answer was to warn.
+    if (devices) gaps.push(...devicesLines(name, devices));
     const moving = tasks.filter((task) => task.movable);
     if (moving.length)
       gaps.push({ id: "tasks", level: "notes", text: words.tasksMoveFirst(moving.length, name) });
