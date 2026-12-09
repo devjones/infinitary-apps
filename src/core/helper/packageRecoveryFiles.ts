@@ -2,8 +2,10 @@ import { accessSync, constants, lstatSync, readFileSync, realpathSync, statSync 
 import { basename, dirname, join } from "node:path";
 import { z } from "zod";
 import { writePrivate } from "../devices/identity";
+import { hostEnv } from "../hostEnv";
 import { PACKAGE_TYPE_FILE, shellWord } from "../update/linuxInstall";
-import { disposalBackupIdentity, type Service, serviceUnit } from "./background";
+import { findOnPath } from "../userBin";
+import { disposalBackupIdentity, runAgentEnv, type Service, serviceUnit } from "./background";
 import { appLauncher } from "./launcher";
 
 export function packageRestorePairs(dataDir: string, previous: string, service: Service) {
@@ -74,7 +76,10 @@ export function unitStartsApp(dataDir: string, unit: string, app: string): boole
     serviceUnit({ dataDir, launcher: { executable: app, args: [] }, env: {} }),
   );
   const actual = starts(readFileSync(unit, "utf8"));
-  return actual.length === 1 && actual[0] === expected;
+  return (
+    actual.length === 1 &&
+    (actual[0] === expected || actual[0] === expected?.replace(/ "--background"$/, ""))
+  );
 }
 
 export function restoredPackageUnit(dataDir: string, unit: string): boolean {
@@ -88,6 +93,10 @@ export function restoredPackageUnit(dataDir: string, unit: string): boolean {
     )?.[1];
   if (!launcher) return false;
   const command = launcher.replace(/\$\$/g, "$").replace(/\\(.)/g, "$1").replace(/%%/g, "%");
+  return isWorkerPackageProgram(dataDir, command);
+}
+
+function isWorkerPackageProgram(dataDir: string, command: string): boolean {
   try {
     const actual = realpathSync(command);
     const parent = dirname(actual);
@@ -117,6 +126,34 @@ export function restoredPackageUnit(dataDir: string, unit: string): boolean {
   } catch {
     return false;
   }
+}
+
+export function removalPackageEntry(
+  dataDir: string,
+  service: Service,
+  savedUnit: string,
+  workProgram?: string,
+): boolean {
+  if (restoredPackageUnit(dataDir, savedUnit)) {
+    writePrivate(service.file, readFileSync(savedUnit));
+    return true;
+  }
+  const executable = [
+    workProgram,
+    findOnPath("infinitary", hostEnv()),
+    "/opt/infinitary/infinitary",
+    "/opt/firstmate-3000/firstmate-3000",
+  ].find((program): program is string => !!program && isWorkerPackageProgram(dataDir, program));
+  if (!executable) return false;
+  writePrivate(
+    service.file,
+    serviceUnit({
+      dataDir,
+      launcher: { executable, args: [] },
+      env: runAgentEnv(service.label, {}),
+    }),
+  );
+  return true;
 }
 
 export function guardPackageRemovalUnit(unit: string, blocked: boolean): void {

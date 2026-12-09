@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, rmSync, symlinkSync } from "node:fs";
+import { existsSync, lstatSync, mkdirSync, readlinkSync, rmSync, symlinkSync } from "node:fs";
 import { basename, dirname, isAbsolute, join } from "node:path";
 import { writePrivate } from "../devices/identity";
 import { linuxStartup, type SystemdRuntime } from "./linuxStartup";
@@ -278,6 +278,15 @@ export function systemdUserUnits(configHome: string): string {
 
 export function userUnitsDir(env: NodeJS.ProcessEnv, homeDir: string): string {
   return systemdUserUnits(userConfigHome(env, homeDir));
+}
+
+export function ownLoginLink(unit: string, preserveForeign = false): boolean {
+  const link = wantedBy(unit);
+  const entry = lstatSync(link, { throwIfNoEntry: false });
+  if (!entry) return false;
+  if (entry.isSymbolicLink() && readlinkSync(link) === unit) return true;
+  if (preserveForeign) return false;
+  throw new Error("The login link belongs to another worker.");
 }
 
 /** The link that has a user's login start a service: beside its file, in `default.target.wants`. */

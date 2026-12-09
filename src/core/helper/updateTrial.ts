@@ -1,14 +1,6 @@
 import { spawn } from "node:child_process";
 import { createHash, randomUUID } from "node:crypto";
-import {
-  existsSync,
-  lstatSync,
-  readFileSync,
-  readlinkSync,
-  renameSync,
-  rmSync,
-  statSync,
-} from "node:fs";
+import { existsSync, lstatSync, readFileSync, renameSync, rmSync, statSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { spellingOfMacApp, workLabelOf, workLabels } from "@shared/codeNames";
@@ -51,6 +43,7 @@ import {
   packageBackupCanBeDisposed,
   packageRestorePairs,
   recordedMissingPackageBackup,
+  removalPackageEntry,
   restoredPackageUnit,
   unitBelongsToFolder,
   unitStartsApp,
@@ -58,6 +51,7 @@ import {
 } from "./packageRecoveryFiles";
 import {
   type Launcher,
+  ownLoginLink,
   plistString,
   systemdActivity,
   unitWord,
@@ -310,8 +304,10 @@ function takeTrial(
   if (trial && finish && !trial.id && !ownedLegacyBackup(dataDir, trial)) return "restoring";
   const claim = claimPath(path, trial);
   const ending = `${claim}.ending`;
+  const accepted = `${claim}.accepted`;
+  const committed = trial?.packageInstaller && verifiedPackageAcceptance(accepted, record);
   try {
-    renameSync(claim, ending);
+    if (!committed) renameSync(claim, ending);
   } catch {
     if (!existsSync(ending)) {
       if (!ownsSwitch) return "restoring";
@@ -325,6 +321,7 @@ function takeTrial(
   if (trial) finish?.(trial);
   rmSync(path, { force: true });
   rmSync(ending, { force: true });
+  if (committed) rmSync(accepted, { force: true });
   rmSync(`${claim}.mac`, { force: true });
   rmSync(`${claim}.linux`, { force: true });
   rmSync(watcherLock(dataDir, claim), { force: true });
@@ -537,16 +534,22 @@ export function ownsPackageRemovalService(
   dataDir: string,
   background: BackgroundContext | null,
   service: Service | null,
+  allowAbsent = false,
 ): boolean {
   if (!service?.file.endsWith(".service")) return true;
   return (
     (!background || isPackageService(background, service)) &&
-    unitBelongsToFolder(dataDir, service.file)
+    ((allowAbsent && !lstatSync(service.file, { throwIfNoEntry: false })) ||
+      unitBelongsToFolder(dataDir, service.file))
   );
 }
 
 /** A missing record is manual only when no package trial requires an installed service. */
-export function workerRemovalInstall(dataDir: string, background: BackgroundContext | null) {
+export function workerRemovalInstall(
+  dataDir: string,
+  background: BackgroundContext | null,
+  readOnly = false,
+) {
   const installed = readInstalledStrict(dataDir);
   const path = join(dataDir, "installed.json");
   if (installed.service || !packageRecoveryPending(dataDir)) return installed;
@@ -568,7 +571,7 @@ export function workerRemovalInstall(dataDir: string, background: BackgroundCont
     service,
     app: unitStartsApp(dataDir, service.file, trial.app) ? trial.app : null,
   };
-  writeInstalled(dataDir, recovered);
+  if (!readOnly) writeInstalled(dataDir, recovered);
   return recovered;
 }
 
@@ -765,16 +768,21 @@ export function finishTrialAcceptance(
       )
         return "gone";
     }
-    const receipt = `${claimPath(path, trial)}.accepted`;
-    if (
-      alreadyAccepted &&
-      (!existsSync(ending) ||
-        (trial.packageInstaller && !verifiedPackageAcceptance(receipt, ending)))
-    )
-      return "gone";
+    if (trial.packageInstaller) {
+      const claim = claimPath(path, trial);
+      const receipt = `${claim}.accepted`;
+      if (!verifiedPackageAcceptance(receipt, path)) {
+        if (alreadyAccepted || existsSync(receipt)) return "gone";
+        try {
+          renameSync(existsSync(ending) ? ending : claim, receipt);
+        } catch (error) {
+          if ((error as NodeJS.ErrnoException).code === "ENOENT") return "gone";
+          throw error;
+        }
+      }
+    } else if (alreadyAccepted && !existsSync(ending)) return "gone";
     const accepted = takeTrial(dataDir, (record) => {
       if (record.packageInstaller) {
-        if (!alreadyAccepted) writePrivate(receipt, readFileSync(ending));
         const { service } = readInstalledStrict(dataDir);
         if (
           !service ||
@@ -788,10 +796,8 @@ export function finishTrialAcceptance(
       }
       discardBackup(record);
     });
-    if (accepted === "ended" && trial.packageInstaller) {
-      rmSync(receipt, { force: true });
+    if (accepted === "ended" && trial.packageInstaller)
       rmSync(packageDisposalFile(dataDir, trial), { force: true });
-    }
     return accepted === "ended" ? "done" : "gone";
   } finally {
     release();
@@ -834,8 +840,8 @@ export async function preparePackageRemoval(
   const backupIdentity = pairs && disposalBackupIdentity(dataDir, trial.previous);
   if (!restoredPackageUnit(dataDir, service.file)) {
     const fallback = join(trial.previous, `0-${basename(service.file)}`);
-    if (restoredPackageUnit(dataDir, fallback)) writePrivate(service.file, readFileSync(fallback));
-    else guardPackageRemovalUnit(service.file, true);
+    if (!removalPackageEntry(dataDir, service, fallback, background.workProgram))
+      guardPackageRemovalUnit(service.file, true);
     if (!(await background.systemctl(["--user", "daemon-reload"])).ok) return false;
     if (!restoredPackageUnit(dataDir, service.file)) return false;
   }
@@ -846,7 +852,7 @@ export async function preparePackageRemoval(
     if (existsSync(going)) renameSync(going, ending);
     else if (!existsSync(ending)) writePrivate(ending, readFileSync(path));
     rmSync(restored, { force: true });
-  } else if (!existsSync(ending)) {
+  } else if (!existsSync(ending) && !verifiedPackageAcceptance(`${claim}.accepted`, path)) {
     renameSync(takingSwitch ? switching : claim, ending);
   }
   return {
@@ -1334,13 +1340,6 @@ export function beginWatchedTrial(
       args: ["-c", `${guarded.guard} exit 0`, "infinitary-trial", ...guarded.args],
     },
   });
-}
-
-function ownLoginLink(unit: string): boolean {
-  const link = wantedBy(unit);
-  if (!lstatSync(link, { throwIfNoEntry: false })) return false;
-  if (readlinkSync(link) !== unit) throw new Error("The login link belongs to another worker.");
-  return true;
 }
 
 function linuxServiceRestore(

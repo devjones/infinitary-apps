@@ -1204,6 +1204,13 @@ done
         runtime: () => "systemd",
         systemctl: Object.assign(
           async (args: readonly string[]) => {
+            if (args.includes("--property=LoadState,FragmentPath,NeedDaemonReload,DropInPaths")) {
+              const unit = readInstalled(at.dataDir).service;
+              return {
+                ok: true,
+                output: `LoadState=loaded\nFragmentPath=${unit?.file ?? ""}\nNeedDaemonReload=no\nDropInPaths=\n`,
+              };
+            }
             if (args.includes("stop")) active = false;
             if (args.includes("restart") || args.includes("start")) {
               launched.push(readFileSync(app, "utf8"));
@@ -1293,7 +1300,7 @@ done
     writeInstalled(at.dataDir, { service: old, app });
     writeFileSync(
       manager,
-      `#!/bin/sh\ncase "$*" in *is-active*) exit 3;; esac\nprintf '%s\\n' "$*" >> '${commands}'\n`,
+      `#!/bin/sh\ncase "$*" in *is-active*) exit 3;; *LoadState,FragmentPath,NeedDaemonReload,DropInPaths*) printf '%s\\n' 'LoadState=loaded' 'FragmentPath=${old.file}' 'NeedDaemonReload=no' 'DropInPaths='; exit 0;; esac\nprintf '%s\\n' "$*" >> '${commands}'\n`,
       { mode: 0o755 },
     );
     writeFileSync(
@@ -1654,9 +1661,12 @@ done
     const refused = join(dir, "refused");
     const refuseStop = join(dir, "refuse-stop");
     const stopRefused = join(dir, "stop-refused");
+    const started = join(dir, "started");
+    writeFileSync(refuseStop, "");
+    writeFileSync(refuse, "");
     writeFileSync(
       program,
-      `#!/bin/sh\necho "$*" >> "${log}"\nif [ "$1" = bootout ] && [ -e "${refuseStop}" ]; then touch "${stopRefused}"; exit 1; fi\nif [ "$1" = bootstrap ] && [ -e "${refuse}" ]; then mv "${refuse}" "${refused}"; exit 1; fi\n`,
+      `#!/bin/sh\necho "$*" >> "${log}"\nif [ "$1" = bootout ] && [ -e "${started}" ] && [ -e "${refuseStop}" ]; then touch "${stopRefused}"; exit 1; fi\nif [ "$1" = bootstrap ]; then if [ -e "${stopRefused}" ] && [ -e "${refuse}" ]; then mv "${refuse}" "${refused}"; exit 1; fi; touch "${started}"; fi\n`,
       { mode: 0o755 },
     );
     const background: BackgroundContext = { ...at.background, launchctl: launchctlAt(program) };
@@ -1685,8 +1695,6 @@ done
     );
 
     const live = lockFolder(at.dataDir);
-    writeFileSync(refuseStop, "");
-    writeFileSync(refuse, "");
     try {
       await expect.poll(() => existsSync(stopRefused), { timeout: 8_000 }).toBe(true);
       const candidate = join(at.kept, "Contents", "MacOS", appName);

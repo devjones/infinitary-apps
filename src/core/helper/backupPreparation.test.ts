@@ -1,4 +1,12 @@
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import {
+  chmodSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  renameSync,
+  writeFileSync,
+} from "node:fs";
 import { join } from "node:path";
 import { expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
@@ -26,19 +34,20 @@ it("reclaims an unpublished worker backup, not a replacement at its path", () =>
 });
 
 it("does not leave a fixed reservation for a failed or empty backup preparation", () => {
-  const backup = join(scratchDir("infinitary-worker-backup-"), "before-update");
+  const root = scratchDir("infinitary-worker-backup-");
+  const backup = join(root, "before-update");
   expect(() =>
     prepareBackup(backup, (stage) => {
       mkdirSync(stage);
       throw new Error("Installed record disappeared during copy");
     }),
   ).toThrow("Installed record disappeared during copy");
-  expect(existsSync(backup)).toBe(false);
+  expect(readdirSync(root)).toEqual([]);
   prepareBackup(backup, (stage) => {
     mkdirSync(stage);
     return false;
   });
-  expect(existsSync(backup)).toBe(false);
+  expect(readdirSync(root)).toEqual([]);
 });
 
 it("leaves a same-name executable backup to the journal that took it", () => {
@@ -52,4 +61,43 @@ it("leaves a same-name executable backup to the journal that took it", () => {
   handOffPreparedBackup(backup);
   expect(() => save("#!/bin/sh\nexit 0\n")).toThrow("backup path is occupied");
   expect(readFileSync(backup, "utf8")).toBe("#!/bin/sh\nexit 75\n");
+});
+
+it("reclaims a recorded partial stage but refuses an unrelated preparation receipt", () => {
+  const root = scratchDir("infinitary-worker-backup-");
+  const backup = join(root, "before-update");
+  const record = `${backup}.preparing`;
+  writeFileSync(record, "retained preparation notes");
+  expect(() => prepareBackup(backup, () => true)).toThrow("backup path is occupied");
+  expect(readFileSync(record, "utf8")).toBe("retained preparation notes");
+  renameSync(record, join(root, "retained"));
+  prepareBackup(backup, (partial) => {
+    mkdirSync(partial);
+    writeFileSync(join(partial, "installed.json"), '{"version":1,');
+    expect(existsSync(record)).toBe(true);
+    prepareBackup(backup, (fresh) => {
+      expect(existsSync(partial)).toBe(false);
+      writeFileSync(fresh, '{"version":1,"app":null,"service":null}');
+      return true;
+    });
+    return false;
+  });
+  expect(readFileSync(backup, "utf8")).toBe('{"version":1,"app":null,"service":null}');
+});
+
+it("keeps a handed-off backup authoritative when receipt cleanup fails", () => {
+  const root = scratchDir("infinitary-worker-backup-");
+  const backup = join(root, "before-update");
+  const saved = '{"version":1,"app":null,"service":null}';
+  prepareBackup(backup, (stage) => {
+    writeFileSync(stage, saved, { mode: 0o600 });
+    return true;
+  });
+  chmodSync(root, 0o500);
+  try {
+    expect(() => handOffPreparedBackup(backup)).not.toThrow();
+    expect(readFileSync(backup, "utf8")).toBe(saved);
+  } finally {
+    chmodSync(root, 0o700);
+  }
 });

@@ -13,6 +13,7 @@ import {
   disposeWorkerRecovery,
   forgetInstalled,
   readInstalledStrict,
+  retireLinuxWorker,
   serviceFiles,
   stopInBackground,
   workerRecoveryPending,
@@ -182,7 +183,10 @@ async function cleanUpWhileHeld(
   let packageRemoval: Awaited<ReturnType<typeof preparePackageRemoval>>;
   try {
     const installed = workerRemovalInstall(dataDir, options.background);
-    if (!installed || !ownsPackageRemovalService(dataDir, options.background, installed.service))
+    if (
+      !installed ||
+      !ownsPackageRemovalService(dataDir, options.background, installed.service, true)
+    )
       return finishLater();
     packageRemoval = await preparePackageRemoval(dataDir, options.background);
     if (packageRemoval === false) return finishLater();
@@ -259,7 +263,7 @@ async function cleanUpWhileHeld(
   // one step, so one that stays still has the copy it starts.
   const finished = () => unremoved.length === 0 && !claude.left;
   const installed = readInstalledStrict(dataDir);
-  if (!ownsPackageRemovalService(dataDir, options.background, installed.service))
+  if (!ownsPackageRemovalService(dataDir, options.background, installed.service, true))
     return finishLater();
   if (packageRemoval && finished()) {
     try {
@@ -271,8 +275,15 @@ async function cleanUpWhileHeld(
       unremoved.push(trialPathOf(dataDir));
     }
   }
-  if (installed.service && finished())
-    for (const file of serviceFiles(installed.service)) remove(file);
+  const linux = installed.service?.file.endsWith(".service");
+  if (installed.service && finished()) {
+    if (linux) {
+      const retired = await retireLinuxWorker(dataDir, options.background, installed.service).catch(
+        () => false,
+      );
+      if (!retired) unremoved.push(installed.service.file);
+    } else for (const file of serviceFiles(installed.service)) remove(file);
+  }
   if (installed.app && installed.app !== packageRemoval?.app && finished()) {
     remove(installed.app);
     try {
@@ -300,7 +311,7 @@ async function cleanUpWhileHeld(
   if (!finished()) return result;
   forgetInstalled(dataDir);
   // Last: run from the agent itself, taking it away ends this process.
-  if (installed.service && options.background)
+  if (!linux && installed.service && options.background)
     await stopInBackground(options.background, installed.service);
   return result;
 }

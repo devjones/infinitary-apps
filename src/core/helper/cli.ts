@@ -38,6 +38,7 @@ import {
   agentProbe,
   type BackgroundContext,
   linuxReadiness,
+  ownsEffectiveWorker,
   pauseInstalledWorker,
   pauseNewerWork,
   RUN_AGENT_ENV,
@@ -67,6 +68,7 @@ import {
   packageRecoveryPending,
   recoverRunningPackageTrial,
   trialIdentity,
+  workerRemovalInstall,
 } from "./updateTrial";
 import { markLegacyWorkTask } from "./windowsTask";
 import { helperWords } from "./words";
@@ -197,6 +199,9 @@ function backgroundOf(
     homeDir: homedir(),
     uid,
     ...context.serviceManager,
+    ...("systemctl" in context.serviceManager
+      ? { workProgram: context.serviceManager.workProgram ?? context.launcher.executable }
+      : {}),
   };
 }
 
@@ -398,16 +403,33 @@ export async function runCli(args: readonly string[], context: CliContext): Prom
     env: context.env,
     standIns: readStandIns(context.place.packaged, context.env),
   });
-  const service = command === "run" ? readInstalled(context.place.dataDir).service : null;
+  const recorded = command === "run" ? readInstalled(context.place.dataDir).service : null;
+  let service = recorded;
   const manager = context.serviceManager;
   try {
     let installed = command === "run" && rest.length === 1 && rest[0] === "--background";
+    const linux =
+      command === "run" &&
+      rest.length === 0 &&
+      manager &&
+      "systemctl" in manager &&
+      context.env.INVOCATION_ID
+        ? backgroundOf(context, process.getuid?.() ?? userInfo().uid)
+        : null;
+    if (!service && linux && owner.current().effective.disableRemoteAccess)
+      service = workerRemovalInstall(context.place.dataDir, linux, true)?.service ?? null;
     if (service && rest.length === 0) {
       installed =
-        context.env[RUN_AGENT_ENV] === service.label ||
-        context.env.XPC_SERVICE_NAME === service.label;
-      if (!installed && manager && "systemctl" in manager && context.env.INVOCATION_ID) {
-        const pid = await manager.systemctl([
+        !!recorded &&
+        (context.env[RUN_AGENT_ENV] === service.label ||
+          context.env.XPC_SERVICE_NAME === service.label);
+      if (
+        !installed &&
+        linux &&
+        "systemctl" in linux &&
+        (await ownsEffectiveWorker(linux, service))
+      ) {
+        const pid = await linux.systemctl([
           "--user",
           "show",
           "--property=MainPID",

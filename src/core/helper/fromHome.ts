@@ -202,7 +202,7 @@ export async function updateFromHome(
         aside = setAside(previous, [
           ...(before.service ? [{ path: before.service.file }] : []),
           { path: join(dataDir, "installed.json") },
-          ...(before.app ? [{ path: before.app, move: !transactional }] : []),
+          ...(before.app ? [{ path: before.app }] : []),
         ]);
       if (transactional) {
         const files = {
@@ -583,7 +583,7 @@ async function takeFolder(
   if (signal?.aborted) return null;
   if (service && background) {
     if (!ownsPackageRemovalService(dataDir, background, service)) return null;
-    await pauseInstalledWorker(background, service);
+    if (!(await pauseInstalledWorker(background, service))) return null;
   }
   const release = await takeFolderWithin(
     dataDir,

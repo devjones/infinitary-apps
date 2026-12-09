@@ -12,6 +12,7 @@ import {
 } from "./background";
 import { ownsPreparedBackup } from "./backupPreparation";
 import { checkAppTarget, fetchedLauncher, keepApp } from "./join";
+import { restoredPackageUnit } from "./packageRecoveryFiles";
 import {
   beginTrial,
   disarmTrial,
@@ -36,6 +37,7 @@ export async function canKeepPackageCopy(
   service: Service,
 ): Promise<boolean> {
   try {
+    if (!restoredPackageUnit(context.dataDir, service.file)) return false;
     if (
       lstatSync(join(context.dataDir, "app", LINUX_APP_FILE), { throwIfNoEntry: false }) ||
       (lstatSync(setAsidePath(context.dataDir), { throwIfNoEntry: false }) &&
@@ -76,6 +78,7 @@ export async function keepPackageCopy(
     !("systemctl" in context) ||
     !systemctl ||
     !watch?.wrap.length ||
+    !restoredPackageUnit(context.dataDir, service.file) ||
     basename(bundle) !== LINUX_APP_FILE
   )
     throw new Error("This run cannot start the home's AppImage on trial.");
