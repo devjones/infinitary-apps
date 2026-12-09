@@ -10,7 +10,13 @@ import {
   uiSizeSchema,
   washStrengthSchema,
 } from "./preferences";
-import { crewGroupingValue, crewModelNamesValue, sizeValue, washValue } from "./settingValues";
+import {
+  crewGroupingValue,
+  crewModelNamesValue,
+  sideBySideValue,
+  sizeValue,
+  washValue,
+} from "./settingValues";
 import { DEFAULT_USAGE_UNIT, usageUnitSchema } from "./usage";
 
 /**
@@ -59,6 +65,19 @@ export const appearanceLines = {
     toRequest: (v, current) => [{ ...(current as Appearance), showCrewModelNames: v.visible }],
     readValue: crewModelNamesValue,
     done: (v) => `crew model names ${v.visible ? "shown" : "hidden"}`,
+  },
+  "side-by-side-views": {
+    fields: ["sideBySideViews"],
+    area: "appearance",
+    tier: "asked",
+    change: "inf:settings:appearance:set",
+    current: "inf:settings:appearance:get",
+    value: z.strictObject({ on: z.boolean() }),
+    // i18n-exempt: served to the first mate, a model, never shown
+    line: "Show views side by side on wide windows, when asked: on (the default) shows the card list, the card and the conversation as columns once the window is wide enough; off keeps one view at a time. It changes only how this window lays them out, never any card.",
+    toRequest: (v, current) => [{ ...(current as Appearance), sideBySideViews: v.on }],
+    readValue: sideBySideValue,
+    done: (v) => `side-by-side views ${v.on ? "on" : "off"}`,
   },
   "crew-grouping": {
     fields: ["crewGrouping"],

@@ -142,3 +142,13 @@ A card a conversation tile opens comes forward by Depth, and Esc returns the sam
 While the conversation is on the stage the pager shows the count of cards, and its arrows step to the stack.
 Reduced motion makes every move a cut.
 
+## Side by side
+
+On a wide window the views stand as columns in the row's order, the list 440 px, the card at its own width up to 1,040 and the conversation 560, `--space-4` (16 px) apart, the group centred on the stage with the room left over as even margins (`docs/renderer.md`, "Side-by-side views").
+Columns stand only where the stage would otherwise sit empty beside a full-size card: the card and the list from 576 px of room beside it, the conversation swapping in for the list when it opens; all three from 1,032.
+Each column rests vertically centred on the stage, as the card does, and keeps its own surface: the list as in the list view, the conversation as its card, with Hide only where it gives the list back and no size control.
+The pager hangs under the card's column, and the main message and the strip of the last turn stand centred under it too.
+The switch lights every view on screen and underlines the one whose column holds the keyboard with a 2 px `--accent` inset line at the segment's foot (`aria-current`); a press on any segment puts the keyboard in its column.
+A maximized card covers the columns as it covers the window, and restoring it brings them back.
+Moving among the columns slides nothing: focus moves, and the switch's underline follows it.
+

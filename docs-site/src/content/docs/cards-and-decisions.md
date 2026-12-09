@@ -45,6 +45,16 @@ The minus at the top right of the list's title bar puts every card aside at once
 Cards you put aside are folded at the foot of the list.
 Press **Stack** to go back to one card at a time; the app remembers your choice.
 
+## Side by side on a wide window
+
+On a wide window the list, the card and the conversation show side by side as columns, wherever the middle of the window would otherwise sit empty beside a card.
+With room for two, the list stands beside the card, and opening the conversation shows it in the list's place; with room for three, all three stand.
+One column at a time takes ↑, ↓ and Enter, and its part of the switch is underlined: ⌥⌘← and ⌥⌘→ move between the columns, and ⇧⌘U (Ctrl+Shift+U on Linux and Windows) moves between the list and the card.
+In the list, ↑ and ↓ show each card beside it as you go, and Enter moves to the card.
+Esc goes back to the column you came from; with two columns, Esc in the conversation closes it and brings the list back.
+A maximized card still fills the window, and Esc brings the columns back.
+To keep one view at a time, turn off **Show views side by side on wide windows** in Settings, Appearance.
+
 ## Notes and decisions
 
 <img class="picture-dark" src="/pictures/window-dark.webp" alt="A decision card in the middle of the window, above the message box: a question with two options, the reply field, and the Decline, Save and defer, and Approve and build buttons." width="1280" height="720" />

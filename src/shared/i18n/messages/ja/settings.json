@@ -64,6 +64,8 @@
   "settingsAppearanceKeepMaximized": "カードを最大化したままにする",
   "settingsAppearanceKeepMaximizedDescription": "カードを最大化すると、どれかを元に戻すまで、すべてのカードが最大化されたままになります。",
   "settingsAppearanceOwnLook": "{place} だけの設定です。{computer} は独自の設定を保ちます。",
+  "settingsAppearanceSideBySide": "広いウィンドウでビューを並べて表示",
+  "settingsAppearanceSideBySideDescription": "広いウィンドウでは、リスト、カード、会話が列として並びます。",
   "settingsAppearanceSize": "サイズ",
   "settingsAppearanceSizeDescription": "テキストとその周りのすべてを大きくします。",
   "settingsAppearanceSizeDescriptionKey": "テキストとその周りのすべてを大きくします。{key} でも同じサイズを変更できます。",

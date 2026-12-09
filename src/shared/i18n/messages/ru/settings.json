@@ -70,6 +70,8 @@
   "settingsAppearanceKeepMaximized": "Оставлять карточки развёрнутыми",
   "settingsAppearanceKeepMaximizedDescription": "Если развернуть карточку, все карточки остаются развёрнутыми, пока вы не вернёте одной из них прежний размер.",
   "settingsAppearanceOwnLook": "Задано только для одного компьютера: {place}. У компьютера {computer} своё оформление.",
+  "settingsAppearanceSideBySide": "Показывать виды рядом в широких окнах",
+  "settingsAppearanceSideBySideDescription": "В широком окне список, карточка и разговор показываются колонками.",
   "settingsAppearanceSize": "Размер",
   "settingsAppearanceSizeDescription": "Увеличивает текст и всё вокруг него.",
   "settingsAppearanceSizeDescriptionKey": "Увеличивает текст и всё вокруг него. Сочетание {key} меняет этот же размер.",

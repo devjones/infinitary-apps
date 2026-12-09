@@ -66,6 +66,8 @@
   "settingsAppearanceKeepMaximized": "Keep cards maximized",
   "settingsAppearanceKeepMaximizedDescription": "After you maximize a card, every card stays maximized until you restore one.",
   "settingsAppearanceOwnLook": "Set on {place} only. {computer} keeps its own.",
+  "settingsAppearanceSideBySide": "Show views side by side on wide windows",
+  "settingsAppearanceSideBySideDescription": "On a wide window, the list, the card and the conversation show as columns.",
   "settingsAppearanceSize": "Size",
   "settingsAppearanceSizeDescription": "Make text and everything around it larger.",
   "settingsAppearanceSizeDescriptionKey": "Make text and everything around it larger. {key} changes the same size.",

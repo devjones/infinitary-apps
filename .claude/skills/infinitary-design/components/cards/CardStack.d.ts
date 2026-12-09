@@ -16,6 +16,8 @@ export interface CardStackProps {
   viewSwitch?: {
     current: "list" | "stack" | "conversation";
     views: { view: "list" | "stack" | "conversation"; onPress: () => void; keys?: { keys?: string; "aria-keyshortcuts"?: string } }[];
+    /** Side by side on a wide window: the views on screen, each lit; `current` is then the column that holds the keyboard, underlined. */
+    onScreen?: ("list" | "stack" | "conversation")[];
   };
   /** The list rests in front, or the conversation is on the stage: the pager shows the count in place of the arrows. */
   listing?: boolean;

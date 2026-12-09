@@ -68,6 +68,8 @@
   "settingsAppearanceKeepMaximized": "Garder les cartes agrandies",
   "settingsAppearanceKeepMaximizedDescription": "Après avoir agrandi une carte, toutes les cartes restent agrandies jusqu’à ce que vous en restauriez une.",
   "settingsAppearanceOwnLook": "Réglé sur {place} seulement. {computer} garde le sien.",
+  "settingsAppearanceSideBySide": "Afficher les vues côte à côte dans les fenêtres larges",
+  "settingsAppearanceSideBySideDescription": "Dans une fenêtre large, la liste, la carte et la conversation s’affichent en colonnes.",
   "settingsAppearanceSize": "Taille",
   "settingsAppearanceSizeDescription": "Agrandir le texte et tout ce qui l’entoure.",
   "settingsAppearanceSizeDescriptionKey": "Agrandir le texte et tout ce qui l’entoure. {key} modifie la même taille.",
