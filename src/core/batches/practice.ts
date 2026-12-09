@@ -371,7 +371,12 @@ export class BatchPractice {
         ...ahead.map(({ taskId, head, title }) => ({ taskId, head, title })),
       ];
       const members = carries.map(({ taskId, head }) => ({ taskId, head }));
-      if (practiceTold(current, change, members)) {
+      // A kept instruction stands while each change it carries is merged, in the open batch or
+      // still ahead in line: the batch ahead merging is no reason to tell the crewmate again.
+      const standsAhead = mainClash
+        ? line.slice(0, index).map(({ taskId, head }) => ({ taskId, head }))
+        : members;
+      if (practiceTold(current, change, standsAhead)) {
         if (left.stackFrom) outcomes.set(change.taskId, "rebuild");
         snapshotEntries.push({
           taskId: change.taskId,

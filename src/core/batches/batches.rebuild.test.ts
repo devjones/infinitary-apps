@@ -266,7 +266,10 @@ describe("a change that clashes with the open batch", () => {
   // sits at the version it was told to rebuild, its crewmate is told to bring it up to date with
   // the default branch, the ask stops standing so that version goes in line again, and a
   // version rebuilt on the merged batch still goes first in the next batch.
-  it("tells a change still at its version when the batch it was told to rebuild on merges, and still carries a version rebuilt on that batch first", async () => {
+  // Intent: INF-10875's fix B, which the captain started: a rebuild instruction stays in place
+  // until the rebuilt version comes back, even once the batch it named merged; only a version no
+  // approval covers any more is told to bring it up to date with the default branch.
+  it("keeps the instruction of an approved change still at its version when the batch it was told to rebuild on merges, and carries the version rebuilt on that batch first", async () => {
     const home = setup(EVERY_WAY, {
       rebuilding: true,
       moreBranchNames: ["infinitary-batch/c71d5e90"],
@@ -277,7 +280,13 @@ describe("a change that clashes with the open batch", () => {
     home.clashingOpen.add(LEGEND.head);
     home.approve(LEGEND);
     await home.pass();
-    expect(home.heard.rebuilds).toHaveLength(1);
+    const toldOnBatch = {
+      taskId: "t-legend",
+      head: LEGEND.head,
+      on: open.head,
+      reason: LEFT_OUT_WORDS.clashesBatch,
+    };
+    expect(home.heard.rebuilds).toEqual([toldOnBatch]);
 
     // As git would read it, the clashing version no longer combines with the merged batch.
     home.conflicting.add("t-legend");
@@ -285,31 +294,18 @@ describe("a change that clashes with the open batch", () => {
     home.host.ready("clean");
     await home.pass();
     expect(home.host.merges.map((merge) => merge.number)).toEqual([31]);
-    const main = home.host.branches.get("main") as string;
-    const reason = LEFT_OUT_WORDS.rebuildOverdue(open.head);
-    expect(home.heard.rebuilds).toEqual([
-      {
-        taskId: "t-legend",
-        head: LEGEND.head,
-        on: open.head,
-        reason: LEFT_OUT_WORDS.clashesBatch,
-      },
-      { taskId: "t-legend", head: LEGEND.head, on: main, reason },
-    ]);
-    expect(home.heard.taskNotes).toContainEqual({
-      taskId: "t-legend",
-      text: BATCH_WORDS.rebuildMain(reason, main),
-    });
-    expect(home.heard.settled).toContainEqual(["t-legend"]);
-    // The next combine judged the version again instead of keeping it out of every batch.
+    // The parser's task closes once its work merged; the instruction still names its version.
+    home.closedTasks.add("t-parser");
+    await home.pass();
+    await home.pass();
+    expect(home.heard.rebuilds).toEqual([toldOnBatch]);
     expect(home.place(LEGEND)).toMatchObject({
       state: "left-out",
-      reason: LEFT_OUT_WORDS.conflict,
+      reason: LEFT_OUT_WORDS.batchMerged(open.head),
+      rebuild: { head: open.head },
     });
-    await home.pass();
-    expect(home.heard.rebuilds).toHaveLength(2);
 
-    // A version rebuilt on the merged batch, as the first ask said, still goes first.
+    // The version rebuilt on the merged batch, as the one instruction said, goes first.
     home.approve(AXIS);
     const rebuilt = {
       ...LEGEND,
@@ -321,11 +317,15 @@ describe("a change that clashes with the open batch", () => {
     await home.approve(rebuilt);
     await home.pass();
     expect(home.members()).toEqual(["t-legend", "t-axis"]);
-    expect(home.open().members[0]?.onBatch?.head).toBe(open.head);
+    expect(home.open().members[0]?.onBatch).toEqual({
+      head: open.head,
+      members: [{ taskId: "t-parser", head: PARSER.head }],
+    });
     expect(home.record().line).toEqual([]);
+    expect(home.heard.rebuilds).toEqual([toldOnBatch]);
   });
 
-  it("tells a told left-out change to bring it up to date with the default branch once that batch merged first, and only once", async () => {
+  it("tells a told left-out change to bring it up to date with the default branch once that batch merged and its approval ended, and only once", async () => {
     const home = setup(EVERY_WAY, {
       rebuilding: true,
       moreBranchNames: ["infinitary-batch/c71d5e90"],
@@ -339,6 +339,11 @@ describe("a change that clashes with the open batch", () => {
     home.host.ready("clean");
     await home.pass();
     expect(home.host.merges.map((merge) => merge.number)).toEqual([31]);
+    // While the captain's approval covers it, its one instruction stays (INF-10875's fix B).
+    expect(home.heard.rebuilds).toHaveLength(1);
+    expect(home.place(EXPORT)).toMatchObject({ state: "left-out", rebuild: { head: open.head } });
+    home.approvals.delete("t-export");
+    await home.pass();
     const main = home.host.branches.get("main") as string;
     expect(home.heard.rebuilds.at(-1)).toEqual({
       taskId: "t-export",
@@ -386,6 +391,9 @@ describe("a change that clashes with the open batch", () => {
     await home.pass();
     home.host.report([passed("build")]);
     home.host.ready("clean");
+    await home.pass();
+    // Its approval ends, so it is told to bring the version up to date with the default branch.
+    home.approvals.delete("t-export");
     await home.pass();
     expect(home.heard.rebuilds).toHaveLength(2);
     home.conflicting.add("t-export");
