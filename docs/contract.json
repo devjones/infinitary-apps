@@ -19180,6 +19180,12 @@
                         },
                         "restrictLoopbackMcp": {
                           "type": "boolean"
+                        },
+                        "disableDiagnostics": {
+                          "type": "boolean"
+                        },
+                        "disableUsageConnection": {
+                          "type": "boolean"
                         }
                       }
                     },
@@ -19235,6 +19241,14 @@
                     "type": "boolean"
                   },
                   "restrictLoopbackMcp": {
+                    "default": false,
+                    "type": "boolean"
+                  },
+                  "disableDiagnostics": {
+                    "default": false,
+                    "type": "boolean"
+                  },
+                  "disableUsageConnection": {
                     "default": false,
                     "type": "boolean"
                   }
@@ -85924,6 +85938,12 @@
                     },
                     "restrictLoopbackMcp": {
                       "type": "boolean"
+                    },
+                    "disableDiagnostics": {
+                      "type": "boolean"
+                    },
+                    "disableUsageConnection": {
+                      "type": "boolean"
                     }
                   }
                 },
@@ -85982,12 +86002,22 @@
               "restrictLoopbackMcp": {
                 "default": false,
                 "type": "boolean"
+              },
+              "disableDiagnostics": {
+                "default": false,
+                "type": "boolean"
+              },
+              "disableUsageConnection": {
+                "default": false,
+                "type": "boolean"
               }
             },
             "required": [
               "disableBrowser",
               "disableRemoteAccess",
-              "restrictLoopbackMcp"
+              "restrictLoopbackMcp",
+              "disableDiagnostics",
+              "disableUsageConnection"
             ]
           }
         },
@@ -106559,6 +106589,10 @@
           },
           "askPending": {
             "type": "boolean"
+          },
+          "diagnosticsLocked": {
+            "type": "boolean",
+            "const": true
           }
         },
         "required": [
@@ -106805,6 +106839,10 @@
           },
           "askPending": {
             "type": "boolean"
+          },
+          "diagnosticsLocked": {
+            "type": "boolean",
+            "const": true
           }
         },
         "required": [
@@ -107048,6 +107086,10 @@
           },
           "askPending": {
             "type": "boolean"
+          },
+          "diagnosticsLocked": {
+            "type": "boolean",
+            "const": true
           }
         },
         "required": [
@@ -107392,6 +107434,10 @@
           },
           "askPending": {
             "type": "boolean"
+          },
+          "diagnosticsLocked": {
+            "type": "boolean",
+            "const": true
           }
         },
         "required": [
@@ -157039,6 +157085,10 @@
           },
           "askPending": {
             "type": "boolean"
+          },
+          "diagnosticsLocked": {
+            "type": "boolean",
+            "const": true
           }
         },
         "required": [
@@ -159666,6 +159716,12 @@
                     },
                     "restrictLoopbackMcp": {
                       "type": "boolean"
+                    },
+                    "disableDiagnostics": {
+                      "type": "boolean"
+                    },
+                    "disableUsageConnection": {
+                      "type": "boolean"
                     }
                   }
                 },
@@ -159724,12 +159780,22 @@
               "restrictLoopbackMcp": {
                 "default": false,
                 "type": "boolean"
+              },
+              "disableDiagnostics": {
+                "default": false,
+                "type": "boolean"
+              },
+              "disableUsageConnection": {
+                "default": false,
+                "type": "boolean"
               }
             },
             "required": [
               "disableBrowser",
               "disableRemoteAccess",
-              "restrictLoopbackMcp"
+              "restrictLoopbackMcp",
+              "disableDiagnostics",
+              "disableUsageConnection"
             ]
           }
         },

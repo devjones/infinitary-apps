@@ -15,13 +15,13 @@ source:
   "#your-companys-usage-reporting":
     "66757e1c14178b2d"
   "#your-own-usage-reporting":
-    "a66d91812b7b4e9d"
+    "d2c1673e20be1e05"
   "#update-checks":
     "dc02838934dd39d1"
   "#dictation":
     "50cb335e9e7c664b"
   "#diagnostics-the-one-switch-that-sends-to-us":
-    "c520daaae0b35be9"
+    "f428f27ace54b452"
   "#feedback-you-send":
     "76ea584a5bb6d80a"
   "#secrets":
@@ -97,6 +97,7 @@ Kết nối gửi mười phút một lần, và thêm một lần khi bạn tho
 Kết nối gửi qua OTLP/HTTP, hoặc qua OTLP/gRPC khi bạn chọn nó ở **Giao thức**.
 Các tiêu đề (header) mà công cụ yêu cầu, chẳng hạn một mã thông báo, được giữ trong Bí mật và chỉ được gửi đến địa chỉ đó.
 Cài đặt → **Sử dụng** nêu nơi dữ liệu được gửi đến, và Gỡ bỏ sẽ dừng việc gửi.
+Trên máy tính do tổ chức của bạn quản lý, quản trị viên có thể tắt mục này: khi đó hàng hiển thị **Tắt** cùng nguồn của chính sách, kết nối đã lưu không gửi gì, và chỉ còn **Gỡ bỏ**.
 
 ## Kiểm tra bản cập nhật {#update-checks}
 
@@ -137,6 +138,7 @@ Không có chữ nào bạn viết, không có tên và không có đường d�
 Để xem chính xác những gì sẽ được gửi, hãy mở **Những gì sẽ rời khỏi máy tính này** dưới mục **Chia sẻ**.
 Mục này hiển thị ID cài đặt, những gì đang chờ gửi, những gì đã gửi, và mọi sự kiện Chẩn đoán có thể gửi.
 Tắt **Chẩn đoán**, và sẽ không có gì được ghi lại hay gửi thêm.
+Trên máy tính do tổ chức của bạn quản lý, quản trị viên có thể tắt **Chẩn đoán**: khi đó hàng hiển thị **Tắt** cùng nguồn của chính sách thay cho công tắc, và không có gì được ghi lại hay gửi đi.
 
 ## Phản hồi bạn gửi {#feedback-you-send}
 

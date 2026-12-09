@@ -47,6 +47,8 @@ describe("a task's policy", () => {
       disableBrowser: true,
       disableRemoteAccess: false,
       restrictLoopbackMcp: false,
+      disableDiagnostics: false,
+      disableUsageConnection: false,
     });
   });
 
@@ -57,11 +59,15 @@ describe("a task's policy", () => {
       disableBrowser: false,
       disableRemoteAccess: true,
       restrictLoopbackMcp: false,
+      disableDiagnostics: false,
+      disableUsageConnection: false,
     });
     expect(taskPolicy(port(UNMANAGED, said), null)).toEqual({
       disableBrowser: false,
       disableRemoteAccess: false,
       restrictLoopbackMcp: false,
+      disableDiagnostics: false,
+      disableUsageConnection: false,
     });
   });
 });
@@ -88,6 +94,8 @@ describe("a computer that runs work says its policy", () => {
         disableBrowser: false,
         disableRemoteAccess: true,
         restrictLoopbackMcp: false,
+        disableDiagnostics: false,
+        disableUsageConnection: false,
       });
       // A read that finds the same policy says nothing more.
       await owner.refresh();

@@ -11,6 +11,8 @@ The shape and the merge are `src/shared/managedPolicy.ts`; the reader is `src/co
 | `disableBrowser` | switch | `true` turns off the crew's browser (`docs/task-browser.md`). |
 | `disableRemoteAccess` | switch | `true` turns off connections from other devices, and built-in Tailscale (`docs/connection.md`, `docs/devices.md`). |
 | `restrictLoopbackMcp` | switch | `true` limits an MCP server, or its sign-in, on this computer to `localhost` or `127.0.0.1` with a written port from 1024 to 65535 (`docs/integrations.md`, "MCP servers"). |
+| `disableDiagnostics` | switch | `true` turns off Diagnostics: its install ID, the events waiting and every paired phone's events are dropped, and nothing is kept or sent (`docs/sharing.md`, "The administrator's policy"). |
+| `disableUsageConnection` | switch | `true` turns off the person's own reporting connection in Settings > Intelligence: none can be added or edited, and a saved one sends nothing and drops what waits, while it stays saved with Remove still offered (`docs/usage-report.md`, "Under an administrator's policy"). A company's Claude Code reporting setup is not this connection and keeps reporting. |
 
 Each key declares its kind beside its schema in one table, `POLICY_KEY_RULES`, and a key is added there only with the part it limits.
 A key is one of three kinds:
@@ -25,6 +27,7 @@ Every other key a source names is listed in Settings and does nothing, so a poli
 A Mac profile's own `Payload…` keys belong to the profile and are not listed.
 
 This page covers reading, reporting and showing the policy; a part that a key turns off says on its own page how it reads the effective policy below.
+Diagnostics and the usage report leave only from the computer that keeps the first mate, so `disableDiagnostics` and `disableUsageConnection` follow that computer's own policy alone.
 
 ## Sources
 
@@ -100,6 +103,13 @@ To a home that does not list the `managed-policy-lists` change it says only its 
 A task's effective policy is the strictest of its home's and its computer's, key by key by the same rules (`taskPolicy`, `src/core/policy/computerPolicies.ts`), so a home's policy reaches work it sends to other computers, and a computer's own policy holds for work sent to it.
 MCP servers run only on the home, so `restrictLoopbackMcp` reads the home's own policy, followed as it changes (`startHomeIntegrations`).
 A side built before that key sends no value for it, which reads as off (`restrict-loopback-mcp.md`).
+Diagnostics and the reporting connection leave from the computer that keeps them, so each key reads that computer's own policy (`startHomeSharing`, `usageReportRoutes`); a side built before them sends no value, which reads as off (`policy-locked-switches.md`).
+
+## A refused change
+
+Every writer of a part a key turns off refuses with `PolicyLocked` (`src/shared/managedPolicy.ts`), which carries the key and a reason naming the organization and the setting, in the person's language.
+The sharing service refuses turning Diagnostics on, while turning it off is the person's own choice and is taken, and the reporting connection refuses a save; a window, the first mate's settings actions and any other caller reach these through the same channels, so they read the same refusal.
+Removing a saved reporting connection is never refused, since it only stops sending and forgets.
 
 ## In Settings
 
@@ -107,6 +117,11 @@ Settings > General shows a Set by your organization section only on a computer s
 An unreadable source, a source with unknown keys and a source with unknown list items each get a row naming the source.
 The rows have no switch; nothing a person does in the app changes them.
 The window reads the policy over `inf:policy:get` and follows the `inf:policy` push.
+
+A setting a key locks also changes where it lives: its row shows its value, such as Off, in place of its control, with a line under it naming the sources that set it, as a value a repository's own settings file sets does (`docs/project-files.md`, "In Settings and on the phone").
+The pieces are `useManagedPolicy`, `PolicyLockedValue` and `PolicyLockedLine` (`src/renderer/src/settings/policyLock.tsx`), so every locked row reads alike.
+Settings > General's Diagnostics row and Settings > Intelligence's Usage reporting row use them; the reporting row keeps Remove beside its value while a connection is saved, the one button Tab reaches there, and offers no Add or Edit.
+No phone page shows either setting, so the phones show nothing new.
 
 ## In a journey
 

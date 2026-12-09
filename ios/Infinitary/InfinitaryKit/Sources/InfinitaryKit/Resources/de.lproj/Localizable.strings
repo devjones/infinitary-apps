@@ -4970,6 +4970,8 @@
 "settingsPolicyAllowed" = "Von deiner Organisation erlaubt.";
 "settingsPolicyBrowser" = "Aufgabenbrowser";
 "settingsPolicyBrowserOff" = "Aus. Die Crew öffnet keine Webseite in einem eigenen Browser.";
+"settingsPolicyDiagnostics" = "Diagnose";
+"settingsPolicyDiagnosticsOff" = "Aus. Infinitary sendet keine Diagnose von diesem Computer oder den damit gekoppelten Telefonen.";
 "settingsPolicyFrom" = "Aus %1$@";
 "settingsPolicyHeading" = "Von deiner Organisation festgelegt";
 "settingsPolicyIntro" = "Deine Organisation verwaltet diese Einstellungen auf diesem Computer. Sie lassen sich hier nicht ändern.";
@@ -4978,10 +4980,12 @@
 "settingsPolicyListAllowedOnly" = "Nur %1$@.";
 "settingsPolicyListBlocked" = "Gesperrt: %1$@.";
 "settingsPolicyListBlockedNone" = "Nichts ist gesperrt.";
+"settingsPolicyLockedFrom" = "Von deiner Organisation festgelegt, aus %1$@";
 "settingsPolicyLoopbackMcp" = "MCP-Server auf diesem Computer";
 "settingsPolicyLoopbackMcpLimited" = "Eingeschränkt. Ein MCP-Server auf diesem Computer wird nur unter localhost oder 127.0.0.1 mit einem Port von 1024 bis 65535 erreicht.";
 "settingsPolicyOff" = "Aus";
 "settingsPolicyOn" = "Erlaubt";
+"settingsPolicyRefused" = "Von deiner Organisation auf diesem Computer festgelegt: %1$@. Das lässt sich hier nicht ändern.";
 "settingsPolicyRemote" = "Verbindungen von anderen Geräten";
 "settingsPolicyRemoteOff" = "Aus. Nur das Fenster und die Befehlszeile dieses Computers erreichen deinen ersten Offizier.";
 "settingsPolicySourceProfile" = "dem Konfigurationsprofil";
@@ -4993,7 +4997,9 @@
 "settingsPolicyUnknownValues" = "Listenwerte, die diese Version nicht kennt";
 "settingsPolicyUnknownValuesDescription" = "%1$@. Diese Version von Infinitary erlaubt und sperrt dafür nichts.";
 "settingsPolicyUnreadable" = "Richtlinie, die nicht gelesen werden konnte";
-"settingsPolicyUnreadableDescription" = "Infinitary konnte sie nicht lesen. Deshalb bleiben Aufgabenbrowser und Verbindungen von anderen Geräten aus und MCP-Server auf diesem Computer eingeschränkt, bis es sie lesen kann.";
+"settingsPolicyUnreadableDescription" = "Infinitary konnte sie nicht lesen. Deshalb bleibt jede andere Einstellung oben aus und MCP-Server auf diesem Computer bleiben eingeschränkt, bis es sie lesen kann.";
+"settingsPolicyUsageConnection" = "Nutzungsberichte";
+"settingsPolicyUsageConnectionOff" = "Aus. Die Nutzung deiner Crew geht an keine Berichtsverbindung, die in den Einstellungen hinzugefügt wurde.";
 "settingsPrivateSitesEmpty" = "Keine eingetragen. Wenn ein Crewmitglied eine braucht, fragt dein erster Offizier dich zuerst.";
 "settingsPrivateSitesLead" = "Websites im Netz deines Büros, deines Zuhauses oder deines VPN, die Aufgabenbrowser öffnen dürfen. Die Liste gilt auf all deinen Computern.";
 "settingsPrivateSitesOpen" = "Website";
@@ -5416,6 +5422,7 @@
 "settingsSharingContribution" = "Beitrag";
 "settingsSharingContributionDescription" = "Geschwärzte Aufzeichnungen der eigenen Entscheidungen deines ersten Offiziers, damit das nächste Modell daraus lernt. Vor dem Senden vollständig angezeigt.";
 "settingsSharingDiagnostics" = "Diagnose";
+"settingsSharingDiagnosticsLocked" = "Deine Organisation schaltet die Diagnose auf diesem Computer aus: Es werden keine Ereignisse gespeichert oder gesendet, und es gibt keine Installations-ID.";
 "settingsSharingDiagnosticsNowhere" = "%1$@ Dieser Build hat kein Ziel dafür, also geht so oder so nichts hinaus.";
 "settingsSharingDiagnosticsSent" = "%2$@ Gesendet an %1$@. Nie eine Unterhaltung, Code oder eine Karte.";
 "settingsSharingDiagnosticsSentTitle" = "Gesendete Diagnosedaten";
@@ -5680,6 +5687,8 @@
 "settingsUsageConnectionLineRefused" = "Die Nutzung deiner Crew kommt nicht bei %1$@ an, deiner Berichtsverbindung in Einstellungen → Intelligenz. %1$@ hat den letzten Versand abgewiesen: Prüfe dort Adresse und Header der Verbindung.";
 "settingsUsageConnectionLineSecure" = "Die Nutzung deiner Crew kommt nicht bei %1$@ an, deiner Berichtsverbindung in Einstellungen → Intelligenz. Die App konnte keine sichere Verbindung zu %1$@ herstellen. Gehört %1$@ deiner Firma, lass diesen Computer ihm vertrauen, beende Infinitary dann und öffne es erneut.";
 "settingsUsageConnectionLineUnreachable" = "Die Nutzung deiner Crew kommt nicht bei %1$@ an, deiner Berichtsverbindung in Einstellungen → Intelligenz. Der letzte Versand hat %1$@ nicht erreicht.";
+"settingsUsageConnectionLockedNone" = "Deine Organisation schaltet Nutzungsberichte auf diesem Computer aus, daher lässt sich keine Verbindung hinzufügen.";
+"settingsUsageConnectionLockedSaved" = "Deine Organisation schaltet Nutzungsberichte auf diesem Computer aus, daher geht nichts an %1$@. Entfernen vergisst die Verbindung und ihre Header.";
 "settingsUsageConnectionNone" = "Sende die Nutzung deiner Crew an ein Überwachungs- oder Tracing-Werkzeug deiner Wahl, etwa Grafana, Datadog oder Langfuse. Bis du eines hinzufügst, wird nichts gesendet.";
 "settingsUsageConnectionProblemAddress" = "Diese Adresse lässt sich nicht verwenden: Schreib sie vollständig, beginnend mit https://, ohne Anmeldung, Abfrage oder #.";
 "settingsUsageConnectionProblemDestination" = "Diese Adresse zeigt an einen Ort, mit dem sich Infinitary nicht verbindet.";

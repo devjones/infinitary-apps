@@ -138019,6 +138019,68 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Off. The crew opens no web page in a browser of its own.`;
   }
+  function settingsPolicyDiagnostics() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `التشخيص`;
+      case "de":
+        return `Diagnose`;
+      case "es":
+        return `Diagnósticos`;
+      case "fr":
+        return `Diagnostics`;
+      case "ja":
+        return `診断`;
+      case "ko":
+        return `진단`;
+      case "pt-BR":
+        return `Diagnóstico`;
+      case "ru":
+        return `Диагностика`;
+      case "vi":
+        return `Chẩn đoán`;
+      case "zh-Hans":
+        return `诊断`;
+      case "zh-Hant":
+        return `診斷`;
+      case "en-XA":
+        return `[Ðîáĝñöšţîçš ~~~~]`;
+      case "ar-XB":
+        return `‮Diagnostics‬`;
+    }
+    return `Diagnostics`;
+  }
+  function settingsPolicyDiagnosticsOff() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `متوقف. لا يرسل Infinitary أي تشخيص من هذا الحاسوب أو من الهواتف المقترنة به.`;
+      case "de":
+        return `Aus. Infinitary sendet keine Diagnose von diesem Computer oder den damit gekoppelten Telefonen.`;
+      case "es":
+        return `Desactivados. Infinitary no envía diagnósticos desde esta computadora ni desde los teléfonos vinculados a ella.`;
+      case "fr":
+        return `Désactivés. Infinitary n’envoie aucun diagnostic depuis cet ordinateur ni depuis les téléphones associés.`;
+      case "ja":
+        return `オフ。Infinitary はこのコンピューターからも、ペアリングした電話からも診断を送りません。`;
+      case "ko":
+        return `꺼짐. Infinitary는 이 컴퓨터와 연결된 휴대폰에서 진단을 보내지 않아요.`;
+      case "pt-BR":
+        return `Desativado. O Infinitary não envia diagnóstico deste computador nem dos telefones pareados a ele.`;
+      case "ru":
+        return `Отключена. Infinitary не отправляет диагностику с этого компьютера и связанных с ним телефонов.`;
+      case "vi":
+        return `Tắt. Infinitary không gửi chẩn đoán từ máy tính này hay các điện thoại đã ghép nối với nó.`;
+      case "zh-Hans":
+        return `已关闭。Infinitary 不会从这台电脑或与它配对的手机发送诊断。`;
+      case "zh-Hant":
+        return `已關閉。Infinitary 不會從這台電腦或與它配對的手機傳送診斷。`;
+      case "en-XA":
+        return `[Öƒƒ. Îñƒîñîţáŕý šéñðš ñö Ðîáĝñöšţîçš ƒŕöɱ ţĥîš çöɱþûţéŕ öŕ ţĥé þĥöñéš þáîŕéð ŵîţĥ îţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Off. Infinitary sends no Diagnostics from this computer or the phones paired with it.‬`;
+    }
+    return `Off. Infinitary sends no Diagnostics from this computer or the phones paired with it.`;
+  }
   function settingsPolicyFrom(input2) {
     const sources2 = input2.sources;
     switch (currentLanguage()) {
@@ -138270,6 +138332,38 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Nothing is blocked.`;
   }
+  function settingsPolicyLockedFrom(input2) {
+    const sources2 = input2.sources;
+    switch (currentLanguage()) {
+      case "ar":
+        return `مضبوط من مؤسستك، من ${sources2}`;
+      case "de":
+        return `Von deiner Organisation festgelegt, aus ${sources2}`;
+      case "es":
+        return `Establecido por tu organización, desde ${sources2}`;
+      case "fr":
+        return `Défini par votre organisation, depuis ${sources2}`;
+      case "ja":
+        return `組織による設定（${sources2} から）`;
+      case "ko":
+        return `조직에서 설정함, ${sources2}에서`;
+      case "pt-BR":
+        return `Definido pela sua organização, de ${sources2}`;
+      case "ru":
+        return `Задано вашей организацией. Источник: ${sources2}`;
+      case "vi":
+        return `Do tổ chức của bạn đặt, từ ${sources2}`;
+      case "zh-Hans":
+        return `由你的组织设置，来自${sources2}`;
+      case "zh-Hant":
+        return `由你的組織設定，來自${sources2}`;
+      case "en-XA":
+        return `[Šéţ ƀý ýöûŕ öŕĝáñîžáţîöñ, ƒŕöɱ ${sources2} ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Set by your organization, from ‬${sources2}`;
+    }
+    return `Set by your organization, from ${sources2}`;
+  }
   function settingsPolicyLoopbackMcp() {
     switch (currentLanguage()) {
       case "ar":
@@ -138393,6 +138487,38 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Allowed‬`;
     }
     return `Allowed`;
+  }
+  function settingsPolicyRefused(input2) {
+    const setting = input2.setting;
+    switch (currentLanguage()) {
+      case "ar":
+        return `مضبوط من مؤسستك على هذا الحاسوب: ${setting}. لا يمكن تغييره هنا.`;
+      case "de":
+        return `Von deiner Organisation auf diesem Computer festgelegt: ${setting}. Das lässt sich hier nicht ändern.`;
+      case "es":
+        return `Establecido por tu organización en esta computadora: ${setting}. No se puede cambiar aquí.`;
+      case "fr":
+        return `Défini par votre organisation sur cet ordinateur : ${setting}. Ce réglage ne peut pas être modifié ici.`;
+      case "ja":
+        return `このコンピューターで組織が設定しています：${setting}。ここでは変更できません。`;
+      case "ko":
+        return `이 컴퓨터에서 조직이 설정함: ${setting}. 여기서는 바꿀 수 없어요.`;
+      case "pt-BR":
+        return `Definido pela sua organização neste computador: ${setting}. Não pode ser alterado aqui.`;
+      case "ru":
+        return `Задано вашей организацией на этом компьютере: ${setting}. Здесь это изменить нельзя.`;
+      case "vi":
+        return `Do tổ chức của bạn đặt trên máy tính này: ${setting}. Không thể thay đổi ở đây.`;
+      case "zh-Hans":
+        return `由你的组织在这台电脑上设置：${setting}。无法在这里更改。`;
+      case "zh-Hant":
+        return `由你的組織在這台電腦上設定：${setting}。無法在這裡更改。`;
+      case "en-XA":
+        return `[Šéţ ƀý ýöûŕ öŕĝáñîžáţîöñ öñ ţĥîš çöɱþûţéŕ: ${setting}. Îţ çáññöţ ƀé çĥáñĝéð ĥéŕé. ~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Set by your organization on this computer: ‬${setting}‮. It cannot be changed here.‬`;
+    }
+    return `Set by your organization on this computer: ${setting}. It cannot be changed here.`;
   }
   function settingsPolicyRemote() {
     switch (currentLanguage()) {
@@ -138740,33 +138866,95 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function settingsPolicyUnreadableDescription() {
     switch (currentLanguage()) {
       case "ar":
-        return `تعذّر على Infinitary قراءتها، لذا تبقى متصفحات المهام والاتصالات من الأجهزة الأخرى متوقفة، وتبقى خوادم MCP على هذا الحاسوب مقيّدة، حتى يتمكن من قراءتها.`;
+        return `تعذّر على Infinitary قراءتها، لذا يبقى كل إعداد آخر أعلاه متوقفًا، وتبقى خوادم MCP على هذا الحاسوب مقيّدة، حتى يتمكن من قراءتها.`;
       case "de":
-        return `Infinitary konnte sie nicht lesen. Deshalb bleiben Aufgabenbrowser und Verbindungen von anderen Geräten aus und MCP-Server auf diesem Computer eingeschränkt, bis es sie lesen kann.`;
+        return `Infinitary konnte sie nicht lesen. Deshalb bleibt jede andere Einstellung oben aus und MCP-Server auf diesem Computer bleiben eingeschränkt, bis es sie lesen kann.`;
       case "es":
-        return `Infinitary no pudo leerla, así que los navegadores de tareas y las conexiones desde otros dispositivos siguen desactivados, y los servidores MCP en esta computadora siguen limitados, hasta que pueda.`;
+        return `Infinitary no pudo leerla, así que cada otro ajuste de arriba sigue desactivado, y los servidores MCP en esta computadora siguen limitados, hasta que pueda.`;
       case "fr":
-        return `Infinitary n’a pas pu la lire : les navigateurs des tâches et les connexions depuis d’autres appareils restent désactivés, et les serveurs MCP sur cet ordinateur restent limités, jusqu’à ce qu’il y parvienne.`;
+        return `Infinitary n’a pas pu la lire : chaque autre réglage ci-dessus reste désactivé, et les serveurs MCP sur cet ordinateur restent limités, jusqu’à ce qu’il y parvienne.`;
       case "ja":
-        return `Infinitary はこれを読み取れませんでした。読み取れるようになるまで、タスクのブラウザーとほかのデバイスからの接続はオフのまま、このコンピューター上の MCP サーバーは制限されたままです。`;
+        return `Infinitary はこれを読み取れませんでした。読み取れるようになるまで、上のほかの設定はすべてオフのまま、このコンピューター上の MCP サーバーは制限されたままです。`;
       case "ko":
-        return `Infinitary가 이것을 읽지 못해서, 읽을 수 있을 때까지 작업 브라우저와 다른 기기에서의 연결은 꺼진 채로, 이 컴퓨터의 MCP 서버는 제한된 채로 있어요.`;
+        return `Infinitary가 이것을 읽지 못해서, 읽을 수 있을 때까지 위의 다른 모든 설정은 꺼진 채로, 이 컴퓨터의 MCP 서버는 제한된 채로 있어요.`;
       case "pt-BR":
-        return `O Infinitary não conseguiu lê-la, então os navegadores das tarefas e as conexões de outros dispositivos ficam desativados, e os servidores MCP neste computador ficam limitados, até que consiga.`;
+        return `O Infinitary não conseguiu lê-la, então cada outro ajuste acima fica desativado, e os servidores MCP neste computador ficam limitados, até que consiga.`;
       case "ru":
-        return `Infinitary не удалось прочитать политику. Пока она недоступна, браузеры задач и подключения с других устройств отключены, а MCP-серверы на этом компьютере ограничены.`;
+        return `Infinitary не удалось прочитать политику. Пока она недоступна, все остальные настройки выше отключены, а MCP-серверы на этом компьютере ограничены.`;
       case "vi":
-        return `Infinitary không đọc được nó, nên trình duyệt tác vụ và kết nối từ thiết bị khác vẫn tắt, và máy chủ MCP trên máy tính này vẫn bị giới hạn, cho đến khi đọc được.`;
+        return `Infinitary không đọc được nó, nên mọi cài đặt khác ở trên vẫn tắt, và máy chủ MCP trên máy tính này vẫn bị giới hạn, cho đến khi đọc được.`;
       case "zh-Hans":
-        return `Infinitary 无法读取它，所以在能读取之前，任务浏览器和来自其他设备的连接都保持关闭，这台电脑上的 MCP 服务器保持受限。`;
+        return `Infinitary 无法读取它，所以在能读取之前，上面的其他每项设置都保持关闭，这台电脑上的 MCP 服务器保持受限。`;
       case "zh-Hant":
-        return `Infinitary 無法讀取它，所以在能讀取之前，任務瀏覽器和來自其他裝置的連線都保持關閉，這台電腦上的 MCP 伺服器保持受限。`;
+        return `Infinitary 無法讀取它，所以在能讀取之前，上面的其他每項設定都保持關閉，這台電腦上的 MCP 伺服器保持受限。`;
       case "en-XA":
-        return `[Îñƒîñîţáŕý çöûļð ñöţ ŕéáð îţ, šö ţášķ ƀŕöŵšéŕš áñð çöññéçţîöñš ƒŕöɱ öţĥéŕ ðéṽîçéš šţáý öƒƒ, áñð ṀÇÞ šéŕṽéŕš öñ ţĥîš çöɱþûţéŕ šţáý ļîɱîţéð, ûñţîļ îţ çáñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Îñƒîñîţáŕý çöûļð ñöţ ŕéáð îţ, šö éṽéŕý öţĥéŕ šéţţîñĝ áƀöṽé šţáýš öƒƒ, áñð ṀÇÞ šéŕṽéŕš öñ ţĥîš çöɱþûţéŕ šţáý ļîɱîţéð, ûñţîļ îţ çáñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Infinitary could not read it, so task browsers and connections from other devices stay off, and MCP servers on this computer stay limited, until it can.‬`;
+        return `‮Infinitary could not read it, so every other setting above stays off, and MCP servers on this computer stay limited, until it can.‬`;
     }
-    return `Infinitary could not read it, so task browsers and connections from other devices stay off, and MCP servers on this computer stay limited, until it can.`;
+    return `Infinitary could not read it, so every other setting above stays off, and MCP servers on this computer stay limited, until it can.`;
+  }
+  function settingsPolicyUsageConnection() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تقارير الاستخدام`;
+      case "de":
+        return `Nutzungsberichte`;
+      case "es":
+        return `Informes de uso`;
+      case "fr":
+        return `Rapports d’utilisation`;
+      case "ja":
+        return `使用量の報告`;
+      case "ko":
+        return `사용량 보고`;
+      case "pt-BR":
+        return `Relatórios de uso`;
+      case "ru":
+        return `Отчёты об использовании`;
+      case "vi":
+        return `Báo cáo sử dụng`;
+      case "zh-Hans":
+        return `用量报告`;
+      case "zh-Hant":
+        return `用量回報`;
+      case "en-XA":
+        return `[Ûšáĝé ŕéþöŕţîñĝ ~~~~~]`;
+      case "ar-XB":
+        return `‮Usage reporting‬`;
+    }
+    return `Usage reporting`;
+  }
+  function settingsPolicyUsageConnectionOff() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `متوقفة. لا يذهب استخدام طاقمك إلى أي اتصال تقارير مضاف في الإعدادات.`;
+      case "de":
+        return `Aus. Die Nutzung deiner Crew geht an keine Berichtsverbindung, die in den Einstellungen hinzugefügt wurde.`;
+      case "es":
+        return `Desactivados. El uso de tu tripulación no va a ninguna conexión de informes añadida en Ajustes.`;
+      case "fr":
+        return `Désactivés. L’utilisation de votre équipage ne va vers aucune connexion de rapport ajoutée dans les Réglages.`;
+      case "ja":
+        return `オフ。乗組員の使用量は、設定で追加した報告先の接続には送られません。`;
+      case "ko":
+        return `꺼짐. 선원들의 사용량은 설정에서 추가한 보고 연결로 가지 않아요.`;
+      case "pt-BR":
+        return `Desativados. O uso da sua tripulação não vai para nenhuma conexão de relatórios adicionada nos Ajustes.`;
+      case "ru":
+        return `Отключены. Использование вашего экипажа не уходит ни в одно подключение для отчётов, добавленное в настройках.`;
+      case "vi":
+        return `Tắt. Mức sử dụng của thủy thủ đoàn không đến kết nối báo cáo nào được thêm trong Cài đặt.`;
+      case "zh-Hans":
+        return `已关闭。船员的用量不会发往在设置中添加的任何报告连接。`;
+      case "zh-Hant":
+        return `已關閉。船員的用量不會傳到在設定中新增的任何回報連線。`;
+      case "en-XA":
+        return `[Öƒƒ. Ýöûŕ çŕéŵ’š ûšáĝé ĝöéš ţö ñö ŕéþöŕţîñĝ çöññéçţîöñ áððéð îñ Šéţţîñĝš. ~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Off. Your crew’s usage goes to no reporting connection added in Settings.‬`;
+    }
+    return `Off. Your crew’s usage goes to no reporting connection added in Settings.`;
   }
   function settingsPrivateSitesEmpty() {
     switch (currentLanguage()) {
@@ -153398,6 +153586,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Diagnostics`;
   }
+  function settingsSharingDiagnosticsLocked() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `توقف مؤسستك التشخيص على هذا الحاسوب: لا تُحفظ أي أحداث ولا تُرسل، ولا يوجد معرّف تثبيت.`;
+      case "de":
+        return `Deine Organisation schaltet die Diagnose auf diesem Computer aus: Es werden keine Ereignisse gespeichert oder gesendet, und es gibt keine Installations-ID.`;
+      case "es":
+        return `Tu organización desactiva los diagnósticos en esta computadora: no se guarda ni se envía ningún evento, y no hay ID de instalación.`;
+      case "fr":
+        return `Votre organisation désactive les diagnostics sur cet ordinateur : aucun événement n’est conservé ni envoyé, et il n’y a pas d’ID d’installation.`;
+      case "ja":
+        return `このコンピューターでは組織が診断をオフにしています。イベントは保存も送信もされず、インストール ID もありません。`;
+      case "ko":
+        return `이 컴퓨터에서 조직이 진단을 껐어요. 이벤트를 보관하거나 보내지 않고, 설치 ID도 없어요.`;
+      case "pt-BR":
+        return `Sua organização desativa o diagnóstico neste computador: nenhum evento é guardado nem enviado, e não há ID de instalação.`;
+      case "ru":
+        return `Ваша организация отключила диагностику на этом компьютере: события не сохраняются и не отправляются, идентификатора установки нет.`;
+      case "vi":
+        return `Tổ chức của bạn tắt chẩn đoán trên máy tính này: không sự kiện nào được giữ hay gửi, và không có ID cài đặt.`;
+      case "zh-Hans":
+        return `你的组织在这台电脑上关闭了诊断：不保留也不发送任何事件，也没有安装 ID。`;
+      case "zh-Hant":
+        return `你的組織在這台電腦上關閉了診斷：不保留也不傳送任何事件，也沒有安裝 ID。`;
+      case "en-XA":
+        return `[Ýöûŕ öŕĝáñîžáţîöñ ţûŕñš Ðîáĝñöšţîçš öƒƒ öñ ţĥîš çöɱþûţéŕ: ñö éṽéñţš áŕé ķéþţ öŕ šéñţ, áñð ţĥéŕé îš ñö îñšţáļļ ÎÐ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your organization turns Diagnostics off on this computer: no events are kept or sent, and there is no install ID.‬`;
+    }
+    return `Your organization turns Diagnostics off on this computer: no events are kept or sent, and there is no install ID.`;
+  }
   function settingsSharingDiagnosticsNowhere(input2) {
     const summary = input2.summary;
     switch (currentLanguage()) {
@@ -162211,6 +162430,69 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Your crew’s usage is not reaching ‬${host}‮, your reporting connection in Settings → Intelligence. The last send could not reach ‬${host}‮.‬`;
     }
     return `Your crew’s usage is not reaching ${host}, your reporting connection in Settings → Intelligence. The last send could not reach ${host}.`;
+  }
+  function settingsUsageConnectionLockedNone() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `توقف مؤسستك تقارير الاستخدام على هذا الحاسوب، لذا لا يمكن إضافة اتصال.`;
+      case "de":
+        return `Deine Organisation schaltet Nutzungsberichte auf diesem Computer aus, daher lässt sich keine Verbindung hinzufügen.`;
+      case "es":
+        return `Tu organización desactiva los informes de uso en esta computadora, así que no se puede añadir ninguna conexión.`;
+      case "fr":
+        return `Votre organisation désactive les rapports d’utilisation sur cet ordinateur : aucune connexion ne peut être ajoutée.`;
+      case "ja":
+        return `このコンピューターでは組織が使用量の報告をオフにしているため、接続を追加できません。`;
+      case "ko":
+        return `이 컴퓨터에서 조직이 사용량 보고를 꺼서 연결을 추가할 수 없어요.`;
+      case "pt-BR":
+        return `Sua organização desativa os relatórios de uso neste computador, então nenhuma conexão pode ser adicionada.`;
+      case "ru":
+        return `Ваша организация отключила отчёты об использовании на этом компьютере, поэтому добавить подключение нельзя.`;
+      case "vi":
+        return `Tổ chức của bạn tắt báo cáo sử dụng trên máy tính này, nên không thể thêm kết nối.`;
+      case "zh-Hans":
+        return `你的组织在这台电脑上关闭了用量报告，所以无法添加连接。`;
+      case "zh-Hant":
+        return `你的組織在這台電腦上關閉了用量回報，所以無法新增連線。`;
+      case "en-XA":
+        return `[Ýöûŕ öŕĝáñîžáţîöñ ţûŕñš ûšáĝé ŕéþöŕţîñĝ öƒƒ öñ ţĥîš çöɱþûţéŕ, šö ñö çöññéçţîöñ çáñ ƀé áððéð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your organization turns usage reporting off on this computer, so no connection can be added.‬`;
+    }
+    return `Your organization turns usage reporting off on this computer, so no connection can be added.`;
+  }
+  function settingsUsageConnectionLockedSaved(input2) {
+    const host = input2.host;
+    switch (currentLanguage()) {
+      case "ar":
+        return `توقف مؤسستك تقارير الاستخدام على هذا الحاسوب، لذا لا يذهب شيء إلى ${host}. تؤدي الإزالة إلى نسيان الاتصال وترويساته.`;
+      case "de":
+        return `Deine Organisation schaltet Nutzungsberichte auf diesem Computer aus, daher geht nichts an ${host}. Entfernen vergisst die Verbindung und ihre Header.`;
+      case "es":
+        return `Tu organización desactiva los informes de uso en esta computadora, así que no se envía nada a ${host}. Quitar olvida la conexión y sus encabezados.`;
+      case "fr":
+        return `Votre organisation désactive les rapports d’utilisation sur cet ordinateur : rien n’est envoyé à ${host}. Retirer oublie la connexion et ses en-têtes.`;
+      case "ja":
+        return `このコンピューターでは組織が使用量の報告をオフにしているため、${host} には何も送られません。削除すると、接続とそのヘッダーを忘れます。`;
+      case "ko":
+        return `이 컴퓨터에서 조직이 사용량 보고를 꺼서 ${host}로는 아무것도 가지 않아요. 제거하면 연결과 헤더를 잊어요.`;
+      case "pt-BR":
+        return `Sua organização desativa os relatórios de uso neste computador, então nada vai para ${host}. Remover esquece a conexão e seus cabeçalhos.`;
+      case "ru":
+        return `Ваша организация отключила отчёты об использовании на этом компьютере, поэтому на ${host} ничего не уходит. «Удалить» забудет подключение и его заголовки.`;
+      case "vi":
+        return `Tổ chức của bạn tắt báo cáo sử dụng trên máy tính này, nên không có gì được gửi đến ${host}. Gỡ bỏ sẽ quên kết nối và các tiêu đề (header) của nó.`;
+      case "zh-Hans":
+        return `你的组织在这台电脑上关闭了用量报告，所以不会向 ${host} 发送任何内容。移除会忘记该连接及其请求头。`;
+      case "zh-Hant":
+        return `你的組織在這台電腦上關閉了用量回報，所以不會向 ${host} 傳送任何內容。移除會忘記該連線及其標頭。`;
+      case "en-XA":
+        return `[Ýöûŕ öŕĝáñîžáţîöñ ţûŕñš ûšáĝé ŕéþöŕţîñĝ öƒƒ öñ ţĥîš çöɱþûţéŕ, šö ñöţĥîñĝ ĝöéš ţö ${host}. Ŕéɱöṽé ƒöŕĝéţš ţĥé çöññéçţîöñ áñð îţš ĥéáðéŕš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your organization turns usage reporting off on this computer, so nothing goes to ‬${host}‮. Remove forgets the connection and its headers.‬`;
+    }
+    return `Your organization turns usage reporting off on this computer, so nothing goes to ${host}. Remove forgets the connection and its headers.`;
   }
   function settingsUsageConnectionNone() {
     switch (currentLanguage()) {
@@ -195458,6 +195740,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsPolicyAllowed,
     settingsPolicyBrowser,
     settingsPolicyBrowserOff,
+    settingsPolicyDiagnostics,
+    settingsPolicyDiagnosticsOff,
     settingsPolicyFrom,
     settingsPolicyHeading,
     settingsPolicyIntro,
@@ -195466,10 +195750,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsPolicyListAllowedOnly,
     settingsPolicyListBlocked,
     settingsPolicyListBlockedNone,
+    settingsPolicyLockedFrom,
     settingsPolicyLoopbackMcp,
     settingsPolicyLoopbackMcpLimited,
     settingsPolicyOff,
     settingsPolicyOn,
+    settingsPolicyRefused,
     settingsPolicyRemote,
     settingsPolicyRemoteOff,
     settingsPolicySourceProfile,
@@ -195482,6 +195768,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsPolicyUnknownValuesDescription,
     settingsPolicyUnreadable,
     settingsPolicyUnreadableDescription,
+    settingsPolicyUsageConnection,
+    settingsPolicyUsageConnectionOff,
     settingsPrivateSitesEmpty,
     settingsPrivateSitesLead,
     settingsPrivateSitesOpen,
@@ -195917,6 +196205,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsSharingContribution,
     settingsSharingContributionDescription,
     settingsSharingDiagnostics,
+    settingsSharingDiagnosticsLocked,
     settingsSharingDiagnosticsNowhere,
     settingsSharingDiagnosticsSent,
     settingsSharingDiagnosticsSentTitle,
@@ -196186,6 +196475,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsUsageConnectionLineRefused,
     settingsUsageConnectionLineSecure,
     settingsUsageConnectionLineUnreachable,
+    settingsUsageConnectionLockedNone,
+    settingsUsageConnectionLockedSaved,
     settingsUsageConnectionNone,
     settingsUsageConnectionProblemAddress,
     settingsUsageConnectionProblemDestination,
@@ -200950,6 +201241,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsPolicyAllowed": [],
     "settingsPolicyBrowser": [],
     "settingsPolicyBrowserOff": [],
+    "settingsPolicyDiagnostics": [],
+    "settingsPolicyDiagnosticsOff": [],
     "settingsPolicyFrom": ["sources"],
     "settingsPolicyHeading": [],
     "settingsPolicyIntro": [],
@@ -200958,10 +201251,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsPolicyListAllowedOnly": ["items"],
     "settingsPolicyListBlocked": ["items"],
     "settingsPolicyListBlockedNone": [],
+    "settingsPolicyLockedFrom": ["sources"],
     "settingsPolicyLoopbackMcp": [],
     "settingsPolicyLoopbackMcpLimited": [],
     "settingsPolicyOff": [],
     "settingsPolicyOn": [],
+    "settingsPolicyRefused": ["setting"],
     "settingsPolicyRemote": [],
     "settingsPolicyRemoteOff": [],
     "settingsPolicySourceProfile": [],
@@ -200974,6 +201269,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsPolicyUnknownValuesDescription": ["values"],
     "settingsPolicyUnreadable": [],
     "settingsPolicyUnreadableDescription": [],
+    "settingsPolicyUsageConnection": [],
+    "settingsPolicyUsageConnectionOff": [],
     "settingsPrivateSitesEmpty": [],
     "settingsPrivateSitesLead": [],
     "settingsPrivateSitesOpen": [],
@@ -201409,6 +201706,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsSharingContribution": [],
     "settingsSharingContributionDescription": [],
     "settingsSharingDiagnostics": [],
+    "settingsSharingDiagnosticsLocked": [],
     "settingsSharingDiagnosticsNowhere": ["summary"],
     "settingsSharingDiagnosticsSent": ["destination", "summary"],
     "settingsSharingDiagnosticsSentTitle": [],
@@ -201678,6 +201976,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsUsageConnectionLineRefused": ["host"],
     "settingsUsageConnectionLineSecure": ["host"],
     "settingsUsageConnectionLineUnreachable": ["host"],
+    "settingsUsageConnectionLockedNone": [],
+    "settingsUsageConnectionLockedSaved": ["host"],
     "settingsUsageConnectionNone": [],
     "settingsUsageConnectionProblemAddress": [],
     "settingsUsageConnectionProblemDestination": [],

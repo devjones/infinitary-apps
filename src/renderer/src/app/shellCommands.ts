@@ -767,7 +767,11 @@ export function openIntegrations(): void {
 
 /** Settings → Intelligence at the reporting connection's row; Secrets' rows for its headers open it. */
 export function openUsageConnection(): void {
-  openSettingsAt("subscriptions", "[data-usage-connection-edit], [data-usage-connection-add]");
+  // Remove is the row's one button while the administrator's policy turns the connection off.
+  openSettingsAt(
+    "subscriptions",
+    "[data-usage-connection-edit], [data-usage-connection-add], [data-usage-connection-remove]",
+  );
 }
 
 /** The tab's first control: a row's disclosure, or an add chip with nothing connected. */

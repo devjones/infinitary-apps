@@ -5708,6 +5708,8 @@
     <string name="settingsPolicyAllowed">Allowed by your organization.</string>
     <string name="settingsPolicyBrowser">Task browsers</string>
     <string name="settingsPolicyBrowserOff">Off. The crew opens no web page in a browser of its own.</string>
+    <string name="settingsPolicyDiagnostics">Diagnostics</string>
+    <string name="settingsPolicyDiagnosticsOff">Off. Infinitary sends no Diagnostics from this computer or the phones paired with it.</string>
     <string name="settingsPolicyFrom">From %1$s</string>
     <string name="settingsPolicyHeading">Set by your organization</string>
     <string name="settingsPolicyIntro">Your organization manages these settings on this computer. They cannot be changed here.</string>
@@ -5716,10 +5718,12 @@
     <string name="settingsPolicyListAllowedOnly">Only %1$s.</string>
     <string name="settingsPolicyListBlocked">Blocked: %1$s.</string>
     <string name="settingsPolicyListBlockedNone">Nothing is blocked.</string>
+    <string name="settingsPolicyLockedFrom">Set by your organization, from %1$s</string>
     <string name="settingsPolicyLoopbackMcp">MCP servers on this computer</string>
     <string name="settingsPolicyLoopbackMcpLimited">Limited. An MCP server on this computer is reached only at localhost or 127.0.0.1, with a port from 1024 to 65535.</string>
     <string name="settingsPolicyOff">Off</string>
     <string name="settingsPolicyOn">Allowed</string>
+    <string name="settingsPolicyRefused">Set by your organization on this computer: %1$s. It cannot be changed here.</string>
     <string name="settingsPolicyRemote">Connections from other devices</string>
     <string name="settingsPolicyRemoteOff">Off. Only this computer\'s window and command line reach your first mate.</string>
     <string name="settingsPolicySourceProfile">the configuration profile</string>
@@ -5731,7 +5735,9 @@
     <string name="settingsPolicyUnknownValues">List values this version does not know</string>
     <string name="settingsPolicyUnknownValuesDescription">%1$s. This version of Infinitary allows and blocks nothing for them.</string>
     <string name="settingsPolicyUnreadable">Policy that could not be read</string>
-    <string name="settingsPolicyUnreadableDescription">Infinitary could not read it, so task browsers and connections from other devices stay off, and MCP servers on this computer stay limited, until it can.</string>
+    <string name="settingsPolicyUnreadableDescription">Infinitary could not read it, so every other setting above stays off, and MCP servers on this computer stay limited, until it can.</string>
+    <string name="settingsPolicyUsageConnection">Usage reporting</string>
+    <string name="settingsPolicyUsageConnectionOff">Off. Your crew’s usage goes to no reporting connection added in Settings.</string>
     <string name="settingsPrivateSitesEmpty">None listed. When a crewmate needs one, your first mate asks you first.</string>
     <string name="settingsPrivateSitesLead">Sites on your office, home or VPN network that task browsers may open. The list applies on all your computers.</string>
     <string name="settingsPrivateSitesOpen">Site</string>
@@ -6206,6 +6212,7 @@
     <string name="settingsSharingContribution">Contribution</string>
     <string name="settingsSharingContributionDescription">Redacted records of your first mate\'s own decisions, so the next model learns from them. Shown in full before anything is sent.</string>
     <string name="settingsSharingDiagnostics">Diagnostics</string>
+    <string name="settingsSharingDiagnosticsLocked">Your organization turns Diagnostics off on this computer: no events are kept or sent, and there is no install ID.</string>
     <string name="settingsSharingDiagnosticsNowhere">%1$s This build has nowhere to send them, so nothing leaves either way.</string>
     <string name="settingsSharingDiagnosticsSent">%2$s Sent to %1$s. Never a conversation, code or a card.</string>
     <string name="settingsSharingDiagnosticsSentTitle">Diagnostics sent</string>
@@ -6490,6 +6497,8 @@
     <string name="settingsUsageConnectionLineRefused">Your crew’s usage is not reaching %1$s, your reporting connection in Settings → Intelligence. %1$s turned the last send away: check the connection’s address and headers there.</string>
     <string name="settingsUsageConnectionLineSecure">Your crew’s usage is not reaching %1$s, your reporting connection in Settings → Intelligence. The app could not connect to %1$s securely. If %1$s is your company’s own, have this computer trust it, then quit and reopen Infinitary.</string>
     <string name="settingsUsageConnectionLineUnreachable">Your crew’s usage is not reaching %1$s, your reporting connection in Settings → Intelligence. The last send could not reach %1$s.</string>
+    <string name="settingsUsageConnectionLockedNone">Your organization turns usage reporting off on this computer, so no connection can be added.</string>
+    <string name="settingsUsageConnectionLockedSaved">Your organization turns usage reporting off on this computer, so nothing goes to %1$s. Remove forgets the connection and its headers.</string>
     <string name="settingsUsageConnectionNone">Send your crew’s usage to a monitoring or tracing tool you name, such as Grafana, Datadog or Langfuse. Nothing is sent until you add one.</string>
     <string name="settingsUsageConnectionProblemAddress">That address cannot be used: write it whole, starting with https://, with no sign-in, query or # in it.</string>
     <string name="settingsUsageConnectionProblemDestination">That address points somewhere Infinitary does not connect to.</string>

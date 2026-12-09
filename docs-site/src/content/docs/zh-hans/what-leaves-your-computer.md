@@ -15,13 +15,13 @@ source:
   "#your-companys-usage-reporting":
     "66757e1c14178b2d"
   "#your-own-usage-reporting":
-    "a66d91812b7b4e9d"
+    "d2c1673e20be1e05"
   "#update-checks":
     "dc02838934dd39d1"
   "#dictation":
     "50cb335e9e7c664b"
   "#diagnostics-the-one-switch-that-sends-to-us":
-    "c520daaae0b35be9"
+    "f428f27ace54b452"
   "#feedback-you-send":
     "76ea584a5bb6d80a"
   "#secrets":
@@ -97,6 +97,7 @@ Claude 的工作以 Claude Code 自己会发送到那里的记录发送。
 它通过 OTLP/HTTP 发送；在 **协议** 中选择 OTLP/gRPC 时则通过 OTLP/gRPC 发送。
 工具要求的请求头（例如令牌）保存在“密钥”中，只发送到该地址。
 设置 → “**用量**”会说明它发往何处，移除即可停止。
+在你的组织管理的电脑上，其管理员可以关闭这项功能：这时这一行显示**关闭**和策略的来源，已保存的连接不再发送任何内容，只剩**移除**可用。
 
 ## 检查更新 {#update-checks}
 
@@ -137,6 +138,7 @@ Infinitary 每隔几个小时会从发布版本的地方检查是否有新版本
 要确切看到会发送什么，请打开“**共享**”下的“**会离开这台电脑的内容**”。
 它会显示安装 ID、等待发送的内容、已发送的内容，以及“诊断”可能发送的每一种事件。
 关闭“**诊断**”后，就不会再记录或发送任何内容。
+在你的组织管理的电脑上，其管理员可以关闭**诊断**：这时这一行在开关的位置显示**关闭**和策略的来源，不会记录或发送任何内容。
 
 ## 你发送的反馈 {#feedback-you-send}
 

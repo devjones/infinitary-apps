@@ -5159,6 +5159,8 @@ public enum PhoneMessages {
     public static func `settingsPolicyAllowed`() -> String { PhoneWords.format("settingsPolicyAllowed", []) }
     public static func `settingsPolicyBrowser`() -> String { PhoneWords.format("settingsPolicyBrowser", []) }
     public static func `settingsPolicyBrowserOff`() -> String { PhoneWords.format("settingsPolicyBrowserOff", []) }
+    public static func `settingsPolicyDiagnostics`() -> String { PhoneWords.format("settingsPolicyDiagnostics", []) }
+    public static func `settingsPolicyDiagnosticsOff`() -> String { PhoneWords.format("settingsPolicyDiagnosticsOff", []) }
     public static func `settingsPolicyFrom`(`sources`: String) -> String { PhoneWords.format("settingsPolicyFrom", [`sources`]) }
     public static func `settingsPolicyHeading`() -> String { PhoneWords.format("settingsPolicyHeading", []) }
     public static func `settingsPolicyIntro`() -> String { PhoneWords.format("settingsPolicyIntro", []) }
@@ -5167,10 +5169,12 @@ public enum PhoneMessages {
     public static func `settingsPolicyListAllowedOnly`(`items`: String) -> String { PhoneWords.format("settingsPolicyListAllowedOnly", [`items`]) }
     public static func `settingsPolicyListBlocked`(`items`: String) -> String { PhoneWords.format("settingsPolicyListBlocked", [`items`]) }
     public static func `settingsPolicyListBlockedNone`() -> String { PhoneWords.format("settingsPolicyListBlockedNone", []) }
+    public static func `settingsPolicyLockedFrom`(`sources`: String) -> String { PhoneWords.format("settingsPolicyLockedFrom", [`sources`]) }
     public static func `settingsPolicyLoopbackMcp`() -> String { PhoneWords.format("settingsPolicyLoopbackMcp", []) }
     public static func `settingsPolicyLoopbackMcpLimited`() -> String { PhoneWords.format("settingsPolicyLoopbackMcpLimited", []) }
     public static func `settingsPolicyOff`() -> String { PhoneWords.format("settingsPolicyOff", []) }
     public static func `settingsPolicyOn`() -> String { PhoneWords.format("settingsPolicyOn", []) }
+    public static func `settingsPolicyRefused`(`setting`: String) -> String { PhoneWords.format("settingsPolicyRefused", [`setting`]) }
     public static func `settingsPolicyRemote`() -> String { PhoneWords.format("settingsPolicyRemote", []) }
     public static func `settingsPolicyRemoteOff`() -> String { PhoneWords.format("settingsPolicyRemoteOff", []) }
     public static func `settingsPolicySourceProfile`() -> String { PhoneWords.format("settingsPolicySourceProfile", []) }
@@ -5183,6 +5187,8 @@ public enum PhoneMessages {
     public static func `settingsPolicyUnknownValuesDescription`(`values`: String) -> String { PhoneWords.format("settingsPolicyUnknownValuesDescription", [`values`]) }
     public static func `settingsPolicyUnreadable`() -> String { PhoneWords.format("settingsPolicyUnreadable", []) }
     public static func `settingsPolicyUnreadableDescription`() -> String { PhoneWords.format("settingsPolicyUnreadableDescription", []) }
+    public static func `settingsPolicyUsageConnection`() -> String { PhoneWords.format("settingsPolicyUsageConnection", []) }
+    public static func `settingsPolicyUsageConnectionOff`() -> String { PhoneWords.format("settingsPolicyUsageConnectionOff", []) }
     public static func `settingsPrivateSitesEmpty`() -> String { PhoneWords.format("settingsPrivateSitesEmpty", []) }
     public static func `settingsPrivateSitesLead`() -> String { PhoneWords.format("settingsPrivateSitesLead", []) }
     public static func `settingsPrivateSitesOpen`() -> String { PhoneWords.format("settingsPrivateSitesOpen", []) }
@@ -5618,6 +5624,7 @@ public enum PhoneMessages {
     public static func `settingsSharingContribution`() -> String { PhoneWords.format("settingsSharingContribution", []) }
     public static func `settingsSharingContributionDescription`() -> String { PhoneWords.format("settingsSharingContributionDescription", []) }
     public static func `settingsSharingDiagnostics`() -> String { PhoneWords.format("settingsSharingDiagnostics", []) }
+    public static func `settingsSharingDiagnosticsLocked`() -> String { PhoneWords.format("settingsSharingDiagnosticsLocked", []) }
     public static func `settingsSharingDiagnosticsNowhere`(`summary`: String) -> String { PhoneWords.format("settingsSharingDiagnosticsNowhere", [`summary`]) }
     public static func `settingsSharingDiagnosticsSent`(`destination`: String, `summary`: String) -> String { PhoneWords.format("settingsSharingDiagnosticsSent", [`destination`, `summary`]) }
     public static func `settingsSharingDiagnosticsSentTitle`() -> String { PhoneWords.format("settingsSharingDiagnosticsSentTitle", []) }
@@ -5887,6 +5894,8 @@ public enum PhoneMessages {
     public static func `settingsUsageConnectionLineRefused`(`host`: String) -> String { PhoneWords.format("settingsUsageConnectionLineRefused", [`host`]) }
     public static func `settingsUsageConnectionLineSecure`(`host`: String) -> String { PhoneWords.format("settingsUsageConnectionLineSecure", [`host`]) }
     public static func `settingsUsageConnectionLineUnreachable`(`host`: String) -> String { PhoneWords.format("settingsUsageConnectionLineUnreachable", [`host`]) }
+    public static func `settingsUsageConnectionLockedNone`() -> String { PhoneWords.format("settingsUsageConnectionLockedNone", []) }
+    public static func `settingsUsageConnectionLockedSaved`(`host`: String) -> String { PhoneWords.format("settingsUsageConnectionLockedSaved", [`host`]) }
     public static func `settingsUsageConnectionNone`() -> String { PhoneWords.format("settingsUsageConnectionNone", []) }
     public static func `settingsUsageConnectionProblemAddress`() -> String { PhoneWords.format("settingsUsageConnectionProblemAddress", []) }
     public static func `settingsUsageConnectionProblemDestination`() -> String { PhoneWords.format("settingsUsageConnectionProblemDestination", []) }
@@ -11925,6 +11934,8 @@ extension PhoneWords {
         "settingsPolicyAllowed": [],
         "settingsPolicyBrowser": [],
         "settingsPolicyBrowserOff": [],
+        "settingsPolicyDiagnostics": [],
+        "settingsPolicyDiagnosticsOff": [],
         "settingsPolicyFrom": ["sources"],
         "settingsPolicyHeading": [],
         "settingsPolicyIntro": [],
@@ -11933,10 +11944,12 @@ extension PhoneWords {
         "settingsPolicyListAllowedOnly": ["items"],
         "settingsPolicyListBlocked": ["items"],
         "settingsPolicyListBlockedNone": [],
+        "settingsPolicyLockedFrom": ["sources"],
         "settingsPolicyLoopbackMcp": [],
         "settingsPolicyLoopbackMcpLimited": [],
         "settingsPolicyOff": [],
         "settingsPolicyOn": [],
+        "settingsPolicyRefused": ["setting"],
         "settingsPolicyRemote": [],
         "settingsPolicyRemoteOff": [],
         "settingsPolicySourceProfile": [],
@@ -11949,6 +11962,8 @@ extension PhoneWords {
         "settingsPolicyUnknownValuesDescription": ["values"],
         "settingsPolicyUnreadable": [],
         "settingsPolicyUnreadableDescription": [],
+        "settingsPolicyUsageConnection": [],
+        "settingsPolicyUsageConnectionOff": [],
         "settingsPrivateSitesEmpty": [],
         "settingsPrivateSitesLead": [],
         "settingsPrivateSitesOpen": [],
@@ -12384,6 +12399,7 @@ extension PhoneWords {
         "settingsSharingContribution": [],
         "settingsSharingContributionDescription": [],
         "settingsSharingDiagnostics": [],
+        "settingsSharingDiagnosticsLocked": [],
         "settingsSharingDiagnosticsNowhere": ["summary"],
         "settingsSharingDiagnosticsSent": ["destination", "summary"],
         "settingsSharingDiagnosticsSentTitle": [],
@@ -12653,6 +12669,8 @@ extension PhoneWords {
         "settingsUsageConnectionLineRefused": ["host"],
         "settingsUsageConnectionLineSecure": ["host"],
         "settingsUsageConnectionLineUnreachable": ["host"],
+        "settingsUsageConnectionLockedNone": [],
+        "settingsUsageConnectionLockedSaved": ["host"],
         "settingsUsageConnectionNone": [],
         "settingsUsageConnectionProblemAddress": [],
         "settingsUsageConnectionProblemDestination": [],

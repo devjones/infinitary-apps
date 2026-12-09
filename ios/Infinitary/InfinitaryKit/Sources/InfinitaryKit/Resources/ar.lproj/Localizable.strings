@@ -4970,6 +4970,8 @@
 "settingsPolicyAllowed" = "تسمح بها مؤسستك.";
 "settingsPolicyBrowser" = "متصفحات المهام";
 "settingsPolicyBrowserOff" = "متوقفة. لا يفتح الطاقم أي صفحة ويب في متصفح خاص به.";
+"settingsPolicyDiagnostics" = "التشخيص";
+"settingsPolicyDiagnosticsOff" = "متوقف. لا يرسل Infinitary أي تشخيص من هذا الحاسوب أو من الهواتف المقترنة به.";
 "settingsPolicyFrom" = "من %1$@";
 "settingsPolicyHeading" = "مضبوط من مؤسستك";
 "settingsPolicyIntro" = "تدير مؤسستك هذه الإعدادات على هذا الحاسوب، ولا يمكن تغييرها هنا.";
@@ -4978,10 +4980,12 @@
 "settingsPolicyListAllowedOnly" = "فقط %1$@.";
 "settingsPolicyListBlocked" = "محظور: %1$@.";
 "settingsPolicyListBlockedNone" = "لا شيء محظور.";
+"settingsPolicyLockedFrom" = "مضبوط من مؤسستك، من %1$@";
 "settingsPolicyLoopbackMcp" = "خوادم MCP على هذا الحاسوب";
 "settingsPolicyLoopbackMcpLimited" = "مقيّد. لا يُوصَل إلى خادم MCP على هذا الحاسوب إلا عبر localhost أو 127.0.0.1، بمنفذ من 1024 إلى 65535.";
 "settingsPolicyOff" = "متوقف";
 "settingsPolicyOn" = "مسموح";
+"settingsPolicyRefused" = "مضبوط من مؤسستك على هذا الحاسوب: %1$@. لا يمكن تغييره هنا.";
 "settingsPolicyRemote" = "الاتصالات من الأجهزة الأخرى";
 "settingsPolicyRemoteOff" = "متوقفة. لا يصل إلى نائب القبطان إلا نافذة هذا الحاسوب وسطر أوامره.";
 "settingsPolicySourceProfile" = "ملف تعريف التهيئة";
@@ -4993,7 +4997,9 @@
 "settingsPolicyUnknownValues" = "قيم قوائم لا يعرفها هذا الإصدار";
 "settingsPolicyUnknownValuesDescription" = "%1$@. لا يسمح هذا الإصدار من Infinitary بشيء ولا يحظر شيئًا بسببها.";
 "settingsPolicyUnreadable" = "سياسة تعذّرت قراءتها";
-"settingsPolicyUnreadableDescription" = "تعذّر على Infinitary قراءتها، لذا تبقى متصفحات المهام والاتصالات من الأجهزة الأخرى متوقفة، وتبقى خوادم MCP على هذا الحاسوب مقيّدة، حتى يتمكن من قراءتها.";
+"settingsPolicyUnreadableDescription" = "تعذّر على Infinitary قراءتها، لذا يبقى كل إعداد آخر أعلاه متوقفًا، وتبقى خوادم MCP على هذا الحاسوب مقيّدة، حتى يتمكن من قراءتها.";
+"settingsPolicyUsageConnection" = "تقارير الاستخدام";
+"settingsPolicyUsageConnectionOff" = "متوقفة. لا يذهب استخدام طاقمك إلى أي اتصال تقارير مضاف في الإعدادات.";
 "settingsPrivateSitesEmpty" = "لا شيء مدرج. حين يحتاج فرد من الطاقم إلى موقع، يسألك نائب القبطان أولًا.";
 "settingsPrivateSitesLead" = "مواقع على شبكة مكتبك أو منزلك أو شبكتك الافتراضية الخاصة يجوز لمتصفحات المهام فتحها. تنطبق القائمة على كل حواسيبك.";
 "settingsPrivateSitesOpen" = "موقع";
@@ -5416,6 +5422,7 @@
 "settingsSharingContribution" = "المساهمة";
 "settingsSharingContributionDescription" = "سجلات منقّحة لقرارات نائب القبطان نفسه، ليتعلم منها النموذج التالي. تُعرض كاملة قبل إرسال أي شيء.";
 "settingsSharingDiagnostics" = "التشخيص";
+"settingsSharingDiagnosticsLocked" = "توقف مؤسستك التشخيص على هذا الحاسوب: لا تُحفظ أي أحداث ولا تُرسل، ولا يوجد معرّف تثبيت.";
 "settingsSharingDiagnosticsNowhere" = "%1$@ ليس لهذه النسخة من التطبيق وجهة ترسلها إليها، لذا لا يخرج شيء في الحالتين.";
 "settingsSharingDiagnosticsSent" = "%2$@ تُرسل إلى %1$@. لا تُرسل أبدًا محادثة أو شيفرة أو بطاقة.";
 "settingsSharingDiagnosticsSentTitle" = "التشخيصات المُرسلة";
@@ -5680,6 +5687,8 @@
 "settingsUsageConnectionLineRefused" = "لا يصل استخدام طاقمك إلى %1$@، وهو اتصال التقارير الخاص بك في الإعدادات ← الذكاء. رفض %1$@ آخر إرسال: راجع هناك عنوان الاتصال وترويساته.";
 "settingsUsageConnectionLineSecure" = "لا يصل استخدام طاقمك إلى %1$@، وهو اتصال التقارير الخاص بك في الإعدادات ← الذكاء. تعذّر على التطبيق إنشاء اتصال آمن بـ %1$@. إذا كان %1$@ تابعًا لشركتك، فاجعل هذا الحاسوب يثق به، ثم أغلق Infinitary وافتحه من جديد.";
 "settingsUsageConnectionLineUnreachable" = "لا يصل استخدام طاقمك إلى %1$@، وهو اتصال التقارير الخاص بك في الإعدادات ← الذكاء. تعذّر على آخر إرسال الوصول إلى %1$@.";
+"settingsUsageConnectionLockedNone" = "توقف مؤسستك تقارير الاستخدام على هذا الحاسوب، لذا لا يمكن إضافة اتصال.";
+"settingsUsageConnectionLockedSaved" = "توقف مؤسستك تقارير الاستخدام على هذا الحاسوب، لذا لا يذهب شيء إلى %1$@. تؤدي الإزالة إلى نسيان الاتصال وترويساته.";
 "settingsUsageConnectionNone" = "أرسل استخدام طاقمك إلى أداة مراقبة أو تتبّع تختارها، مثل Grafana أو Datadog أو Langfuse. لا يُرسَل شيء حتى تضيف واحدة.";
 "settingsUsageConnectionProblemAddress" = "لا يمكن استخدام هذا العنوان: اكتبه كاملًا مبتدئًا بـ https://، دون بيانات دخول أو استعلام أو #.";
 "settingsUsageConnectionProblemDestination" = "يشير هذا العنوان إلى مكان لا يتصل به Infinitary.";

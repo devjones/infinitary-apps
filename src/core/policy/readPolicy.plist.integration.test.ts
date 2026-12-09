@@ -120,6 +120,36 @@ describe.runIf(process.platform === "darwin")("a Mac configuration profile", () 
     ]);
   });
 
+  // The approved policy-locked-switches plan: Diagnostics' and the person's
+  // reporting connection's keys are plist booleans like every other key.
+  it("reads Diagnostics' and the reporting connection's keys as plist booleans", async () => {
+    const folder = scratchDir("policy-locked-switches-profile-");
+    writeFileSync(
+      join(folder, FILE),
+      PROFILE.replace(
+        "\t<key>updateChannel</key>",
+        "\t<key>disableDiagnostics</key>\n\t<true/>\n\t<key>disableUsageConnection</key>\n\t<false/>\n\t<key>updateChannel</key>",
+      ),
+    );
+    expect(
+      await readPolicySources({ profiles: { folder, user: "nobody-here" } }, systemPolicyIo()),
+    ).toEqual([
+      {
+        kind: "mac-profile",
+        location: join(folder, FILE),
+        state: "read",
+        values: {
+          disableBrowser: true,
+          disableRemoteAccess: false,
+          disableDiagnostics: true,
+          disableUsageConnection: false,
+        },
+        unknownKeys: ["updateChannel"],
+        unknownValues: [],
+      },
+    ]);
+  });
+
   it("reads no source where no profile is", async () => {
     const folder = scratchDir("policy-no-profile-");
     expect(

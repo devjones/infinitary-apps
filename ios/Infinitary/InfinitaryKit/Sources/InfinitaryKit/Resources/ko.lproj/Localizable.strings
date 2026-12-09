@@ -4970,6 +4970,8 @@
 "settingsPolicyAllowed" = "조직에서 허용했어요.";
 "settingsPolicyBrowser" = "작업 브라우저";
 "settingsPolicyBrowserOff" = "꺼짐. 크루는 자체 브라우저로 웹 페이지를 열지 않아요.";
+"settingsPolicyDiagnostics" = "진단";
+"settingsPolicyDiagnosticsOff" = "꺼짐. Infinitary는 이 컴퓨터와 연결된 휴대폰에서 진단을 보내지 않아요.";
 "settingsPolicyFrom" = "%1$@에서";
 "settingsPolicyHeading" = "조직에서 설정함";
 "settingsPolicyIntro" = "이 컴퓨터에서는 조직이 이 설정을 관리해요. 여기서는 바꿀 수 없어요.";
@@ -4978,10 +4980,12 @@
 "settingsPolicyListAllowedOnly" = "%1$@만 허용돼요.";
 "settingsPolicyListBlocked" = "차단됨: %1$@.";
 "settingsPolicyListBlockedNone" = "차단된 것이 없어요.";
+"settingsPolicyLockedFrom" = "조직에서 설정함, %1$@에서";
 "settingsPolicyLoopbackMcp" = "이 컴퓨터의 MCP 서버";
 "settingsPolicyLoopbackMcpLimited" = "제한됨. 이 컴퓨터의 MCP 서버에는 localhost 또는 127.0.0.1, 1024부터 65535까지의 포트로만 연결해요.";
 "settingsPolicyOff" = "꺼짐";
 "settingsPolicyOn" = "허용됨";
+"settingsPolicyRefused" = "이 컴퓨터에서 조직이 설정함: %1$@. 여기서는 바꿀 수 없어요.";
 "settingsPolicyRemote" = "다른 기기에서의 연결";
 "settingsPolicyRemoteOff" = "꺼짐. 이 컴퓨터의 창과 명령줄만 일등항해사에게 닿아요.";
 "settingsPolicySourceProfile" = "구성 프로파일";
@@ -4993,7 +4997,9 @@
 "settingsPolicyUnknownValues" = "이 버전이 모르는 목록 값";
 "settingsPolicyUnknownValuesDescription" = "%1$@. 이 버전의 Infinitary는 이것들에 대해 아무것도 허용하거나 차단하지 않아요.";
 "settingsPolicyUnreadable" = "읽지 못한 정책";
-"settingsPolicyUnreadableDescription" = "Infinitary가 이것을 읽지 못해서, 읽을 수 있을 때까지 작업 브라우저와 다른 기기에서의 연결은 꺼진 채로, 이 컴퓨터의 MCP 서버는 제한된 채로 있어요.";
+"settingsPolicyUnreadableDescription" = "Infinitary가 이것을 읽지 못해서, 읽을 수 있을 때까지 위의 다른 모든 설정은 꺼진 채로, 이 컴퓨터의 MCP 서버는 제한된 채로 있어요.";
+"settingsPolicyUsageConnection" = "사용량 보고";
+"settingsPolicyUsageConnectionOff" = "꺼짐. 선원들의 사용량은 설정에서 추가한 보고 연결로 가지 않아요.";
 "settingsPrivateSitesEmpty" = "아직 없어요. 선원에게 필요하면 일등항해사가 먼저 물어봐요.";
 "settingsPrivateSitesLead" = "작업 브라우저가 열 수 있는 사무실, 집, VPN 네트워크의 사이트예요. 이 목록은 내 모든 컴퓨터에 적용돼요.";
 "settingsPrivateSitesOpen" = "사이트";
@@ -5418,6 +5424,7 @@
 "settingsSharingContribution" = "기여";
 "settingsSharingContributionDescription" = "일등항해사가 직접 내린 결정의 기록에서 민감한 내용을 가린 것으로, 다음 모델이 이를 보고 배워요. 무엇이든 보내기 전에 전체를 먼저 보여 드려요.";
 "settingsSharingDiagnostics" = "진단";
+"settingsSharingDiagnosticsLocked" = "이 컴퓨터에서 조직이 진단을 껐어요. 이벤트를 보관하거나 보내지 않고, 설치 ID도 없어요.";
 "settingsSharingDiagnosticsNowhere" = "%1$@ 이 빌드에는 보낼 곳이 없어서, 어느 쪽이든 아무것도 나가지 않아요.";
 "settingsSharingDiagnosticsSent" = "%2$@ %1$@(으)로 보내요. 대화, 코드, 카드는 절대 보내지 않아요.";
 "settingsSharingDiagnosticsSentTitle" = "보낸 진단";
@@ -5682,6 +5689,8 @@
 "settingsUsageConnectionLineRefused" = "선원들의 사용량이 설정 → 지능의 보고 연결인 %1$@에 전달되지 않고 있어요. %1$@에서 마지막 전송을 거부했어요. 거기서 연결의 주소와 헤더를 확인하세요.";
 "settingsUsageConnectionLineSecure" = "선원들의 사용량이 설정 → 지능의 보고 연결인 %1$@에 전달되지 않고 있어요. 앱이 %1$@에 안전하게 연결하지 못했어요. 회사 자체 주소라면 이 컴퓨터에서 신뢰하도록 설정한 뒤 Infinitary를 종료하고 다시 열어 주세요.";
 "settingsUsageConnectionLineUnreachable" = "선원들의 사용량이 설정 → 지능의 보고 연결인 %1$@에 전달되지 않고 있어요. 마지막 전송이 %1$@에 닿지 못했어요.";
+"settingsUsageConnectionLockedNone" = "이 컴퓨터에서 조직이 사용량 보고를 꺼서 연결을 추가할 수 없어요.";
+"settingsUsageConnectionLockedSaved" = "이 컴퓨터에서 조직이 사용량 보고를 꺼서 %1$@로는 아무것도 가지 않아요. 제거하면 연결과 헤더를 잊어요.";
 "settingsUsageConnectionNone" = "선원들의 사용량을 Grafana, Datadog, Langfuse처럼 직접 지정한 모니터링 또는 추적 도구로 보냅니다. 추가하기 전에는 아무것도 보내지 않습니다.";
 "settingsUsageConnectionProblemAddress" = "이 주소는 사용할 수 없습니다. https://로 시작하는 전체 주소를 쓰고 로그인 정보, 쿼리, #은 넣지 마세요.";
 "settingsUsageConnectionProblemDestination" = "이 주소는 Infinitary가 연결하지 않는 곳을 가리킵니다.";

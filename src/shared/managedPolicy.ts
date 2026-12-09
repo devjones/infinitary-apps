@@ -1,4 +1,5 @@
 import { z } from "zod";
+import * as m from "./i18n/messages.generated";
 
 /**
  * An administrator's policy for Infinitary on one computer
@@ -30,6 +31,8 @@ export const POLICY_KEY_RULES = {
   disableBrowser: { kind: "switch" },
   disableRemoteAccess: { kind: "switch" },
   restrictLoopbackMcp: { kind: "switch" },
+  disableDiagnostics: { kind: "switch" },
+  disableUsageConnection: { kind: "switch" },
 } as const satisfies PolicyRules;
 export type ManagedPolicyKey = keyof typeof POLICY_KEY_RULES;
 
@@ -304,4 +307,33 @@ export function policyForOlderHome(policy: ManagedPolicy): ManagedPolicy {
     })) as ManagedPolicy["sources"],
     effective: switches(policy.effective) as EffectivePolicy,
   };
+}
+
+/** A key's name as Settings shows it, and as a refusal names it. */
+export function policyKeyTitle(key: ManagedPolicyKey): string {
+  switch (key) {
+    case "disableBrowser":
+      return m.settingsPolicyBrowser();
+    case "disableRemoteAccess":
+      return m.settingsPolicyRemote();
+    case "restrictLoopbackMcp":
+      return m.settingsPolicyLoopbackMcp();
+    case "disableDiagnostics":
+      return m.settingsPolicyDiagnostics();
+    case "disableUsageConnection":
+      return m.settingsPolicyUsageConnection();
+  }
+}
+
+/**
+ * A change refused because the computer's administrator policy turns its
+ * part off (docs/managed-policy.md, "A refused change"): every writer of a
+ * part a key turns off throws this, so a window, the first mate and the
+ * person read the same reason, naming the organization and the setting.
+ */
+export class PolicyLocked extends Error {
+  constructor(readonly key: ManagedPolicyKey) {
+    super(m.settingsPolicyRefused({ setting: policyKeyTitle(key) }));
+    this.name = "PolicyLocked";
+  }
 }

@@ -60,6 +60,14 @@ When a send does not get through, the line turns to a warning that the crew's us
 It warns from the first such send, unlike a company setup's line, because a failed send already lost up to ten minutes of usage and the next try is ten minutes away; the next send that gets through, a save or Remove brings the plain line back.
 Each signal's answer, a collector that never answered included, comes back through the broker, so a send with headers says why as one without does; the signals after one that got no answer share its failure rather than each waiting out its own time limit.
 
+### Under an administrator's policy
+
+An organization's administrator can turn the person's connection off on a computer it manages with `disableUsageConnection` (`docs/managed-policy.md`), read from that computer's own policy, since the report leaves from the computer that keeps the ledger.
+While it holds, the connection takes nothing new and sends nothing, drops what waits as the policy lands, offers no destination, and Settings > Usage names no host for it; a save is refused with a reason naming the organization (`PolicyLocked`).
+The saved file and its kept headers stay, so Remove still forgets them, and Settings > Intelligence's row says the organization turned reporting off, with the policy's source, Off in place of Add or Edit, and Remove while a connection is saved.
+Once the policy lets go, the saved connection reports again from the next batch; nothing gathered while it held is sent.
+A company's Claude Code reporting setup is not the person's connection, and the key leaves it as it is.
+
 ## The two formats
 
 Both are written from the same ledger rows, so every number equals Settings → Usage.

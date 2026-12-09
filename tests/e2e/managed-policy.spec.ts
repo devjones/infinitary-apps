@@ -41,6 +41,8 @@ test("Administrator policy: read-only rows on a managed computer, the strictest 
           disableBrowser: false,
           disableRemoteAccess: false,
           restrictLoopbackMcp: false,
+          disableDiagnostics: false,
+          disableUsageConnection: false,
         },
       });
     });
@@ -124,6 +126,8 @@ test("Administrator policy: read-only rows on a managed computer, the strictest 
         disableBrowser: true,
         disableRemoteAccess: false,
         restrictLoopbackMcp: false,
+        disableDiagnostics: false,
+        disableUsageConnection: false,
       });
       rmSync(dropIn, { recursive: true });
       await expect(unknown).toHaveCount(0);

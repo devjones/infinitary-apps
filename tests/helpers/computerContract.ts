@@ -195,6 +195,8 @@ export function computerContract(
           disableBrowser: false,
           disableRemoteAccess: false,
           restrictLoopbackMcp: false,
+          disableDiagnostics: false,
+          disableUsageConnection: false,
         },
       });
       const file = join(opened.policyFolder, "managed-policy.json");
@@ -211,7 +213,13 @@ export function computerContract(
             unknownValues: [],
           },
         ],
-        effective: { disableBrowser: true, disableRemoteAccess: false, restrictLoopbackMcp: false },
+        effective: {
+          disableBrowser: true,
+          disableRemoteAccess: false,
+          restrictLoopbackMcp: false,
+          disableDiagnostics: false,
+          disableUsageConnection: false,
+        },
       });
       writeFileSync(file, JSON.stringify({ disableBrowser: false }));
       await opened.policyRead();
@@ -219,6 +227,8 @@ export function computerContract(
         disableBrowser: false,
         disableRemoteAccess: false,
         restrictLoopbackMcp: false,
+        disableDiagnostics: false,
+        disableUsageConnection: false,
       });
     });
 

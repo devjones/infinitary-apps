@@ -154,6 +154,87 @@ describe("the policy file and its drop-in folder", () => {
   });
 });
 
+// The approved policy-locked-switches plan: Diagnostics' and the person's
+// reporting connection's keys are read as every boolean key is - a JSON
+// boolean, a REG_DWORD of 0 or 1 - and any other value makes the source
+// unreadable.
+describe.each(["disableDiagnostics", "disableUsageConnection"] as const)("the key %s", (key) => {
+  it.each([true, false])("reads %s from the policy file", async (value) => {
+    const folder = scratchDir("policy-key-");
+    writeFileSync(join(folder, "managed-policy.json"), JSON.stringify({ [key]: value }));
+    expect(await readPolicySources({ folders: [folder] }, systemPolicyIo())).toEqual([
+      {
+        kind: "file",
+        location: join(folder, "managed-policy.json"),
+        state: "read",
+        values: { [key]: value },
+        unknownKeys: [],
+        unknownValues: [],
+      },
+    ]);
+  });
+
+  it.each(['"true"', "1", "null"])("reads a file setting it to %s as unreadable", async (text) => {
+    const folder = scratchDir("policy-key-broken-");
+    writeFileSync(join(folder, "managed-policy.json"), `{"${key}": ${text}}`);
+    expect(await readPolicySources({ folders: [folder] }, systemPolicyIo())).toEqual([
+      {
+        kind: "file",
+        location: join(folder, "managed-policy.json"),
+        state: "unreadable",
+        values: {},
+        unknownKeys: [],
+        unknownValues: [],
+      },
+    ]);
+  });
+
+  it.each([
+    ["0x1", true],
+    ["0x0", false],
+  ])("reads REG_DWORD %s from the computer's policy key", async (data, value) => {
+    const io = registryIo({
+      [MACHINE_POLICIES]: policies("HKEY_LOCAL_MACHINE", "Infinitary"),
+      [USER_POLICIES]: policies("HKEY_CURRENT_USER"),
+      [MACHINE]: {
+        code: 0,
+        stdout: ["", MACHINE, `    ${key}    REG_DWORD    ${data}`, ""].join("\r\n"),
+      },
+    });
+    expect(await readPolicySources(REGISTRY, io)).toEqual([
+      {
+        kind: "windows-machine",
+        location: MACHINE,
+        state: "read",
+        values: { [key]: value },
+        unknownKeys: [],
+        unknownValues: [],
+      },
+    ]);
+  });
+
+  it("reads a REG_DWORD of 2 as unreadable", async () => {
+    const io = registryIo({
+      [MACHINE_POLICIES]: policies("HKEY_LOCAL_MACHINE", "Infinitary"),
+      [USER_POLICIES]: policies("HKEY_CURRENT_USER"),
+      [MACHINE]: {
+        code: 0,
+        stdout: ["", MACHINE, `    ${key}    REG_DWORD    0x2`, ""].join("\r\n"),
+      },
+    });
+    expect(await readPolicySources(REGISTRY, io)).toEqual([
+      {
+        kind: "windows-machine",
+        location: MACHINE,
+        state: "unreadable",
+        values: {},
+        unknownKeys: [],
+        unknownValues: [],
+      },
+    ]);
+  });
+});
+
 describe("the Windows policy keys", () => {
   it("reads both keys' REG_DWORD values in the 64-bit view", async () => {
     const io = registryIo({

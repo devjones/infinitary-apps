@@ -365,7 +365,7 @@ export async function createServices(
   const preferences = new ShellPreferencesService(settings, emit);
   // Boot recovery and the inbox below word their turns in the captain's choice.
   await speakChoice(settings.getAppearance().language, options.computerLanguage);
-  const sharing = startHomeSharing({ host, settings, emit, tasks });
+  const sharing = startHomeSharing({ host, settings, emit, tasks, policy });
   const { launchWatch, enteredSafeMode, personalPanelsEnabled } = watchHomeLaunch({
     settings,
     standIns,
@@ -640,7 +640,11 @@ export async function createServices(
     runtimeFor: (accountId) => vault.runtimeFor(accountId),
     baseRuntime: auth.modelRuntime,
   });
-  const usageRoutes = usageReportRoutes(paths, (taskId) => tasks.get(taskId), crewmateTranscript);
+  // The report leaves from this computer, the one that keeps the ledger, so its own policy decides.
+  const usageRoutes = usageReportRoutes(paths, (taskId) => tasks.get(taskId), crewmateTranscript, {
+    locked: () => policy.current().effective.disableUsageConnection,
+    subscribe: (heard) => policy.subscribe(heard),
+  });
   const { usageStore, costLimitStore, appCostLimitView, recordUsage, ...usage } = homeUsage(db, {
     appLimit: () => settings.getTaskCostLimit(),
     projectLimit: (repoId) => repos.get(repoId)?.costLimit,

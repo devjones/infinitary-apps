@@ -15,13 +15,13 @@ source:
   "#your-companys-usage-reporting":
     "66757e1c14178b2d"
   "#your-own-usage-reporting":
-    "a66d91812b7b4e9d"
+    "d2c1673e20be1e05"
   "#update-checks":
     "dc02838934dd39d1"
   "#dictation":
     "50cb335e9e7c664b"
   "#diagnostics-the-one-switch-that-sends-to-us":
-    "c520daaae0b35be9"
+    "f428f27ace54b452"
   "#feedback-you-send":
     "76ea584a5bb6d80a"
   "#secrets":
@@ -97,6 +97,7 @@ Claude 的工作以 Claude Code 自己會傳送到那裡的記錄傳送。
 它透過 OTLP/HTTP 傳送；在 **通訊協定** 中選擇 OTLP/gRPC 時則透過 OTLP/gRPC 傳送。
 工具要求的標頭（例如權杖）保存在密碼中，只傳送到該位址。
 設定 → **用量** 會說明它送往何處，移除即可停止。
+在你的組織管理的電腦上，其管理員可以關閉這項功能：這時這一列顯示**關閉**和政策的來源，已儲存的連線不再傳送任何內容，只剩**移除**可用。
 
 ## 更新檢查 {#update-checks}
 
@@ -137,6 +138,7 @@ Infinitary 每隔幾小時，會從發布版本的地方檢查有沒有更新的
 想確切知道會傳送什麼，請打開 **分享** 底下的 **哪些東西會離開這台電腦**。
 它會顯示安裝識別碼、等待傳送的內容、已經傳送的內容，以及診斷可能傳送的每一種事件。
 關閉 **診斷** 後，就不會再記錄或傳送任何東西。
+在你的組織管理的電腦上，其管理員可以關閉**診斷**：這時這一列在開關的位置顯示**關閉**和政策的來源，不會記錄或傳送任何內容。
 
 ## 你傳送的意見回饋 {#feedback-you-send}
 

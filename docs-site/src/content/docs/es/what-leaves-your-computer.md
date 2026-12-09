@@ -15,13 +15,13 @@ source:
   "#your-companys-usage-reporting":
     "66757e1c14178b2d"
   "#your-own-usage-reporting":
-    "a66d91812b7b4e9d"
+    "d2c1673e20be1e05"
   "#update-checks":
     "dc02838934dd39d1"
   "#dictation":
     "50cb335e9e7c664b"
   "#diagnostics-the-one-switch-that-sends-to-us":
-    "c520daaae0b35be9"
+    "f428f27ace54b452"
   "#feedback-you-send":
     "76ea584a5bb6d80a"
   "#secrets":
@@ -97,6 +97,7 @@ Envía cada diez minutos, y una vez más al salir.
 Envía por OTLP/HTTP, o por OTLP/gRPC si lo eliges en **Protocolo**.
 Los encabezados que pide la herramienta, como un token, se guardan en Secretos y solo se envían a esa dirección.
 Configuración → **Uso** dice a dónde va, y Quitar lo detiene.
+En un ordenador que gestiona tu organización, su administrador puede desactivarlo: la fila muestra entonces **Desactivado** y de dónde viene la política, una conexión guardada no envía nada y solo queda **Quitar**.
 
 ## Búsqueda de actualizaciones {#update-checks}
 
@@ -137,6 +138,7 @@ Tu teléfono no envía nada por sí mismo; tu computadora envía sus eventos baj
 Para ver exactamente lo que se enviaría, abre **Lo que saldría de esta computadora** en **Compartir**.
 Muestra el identificador de instalación, lo que espera para enviarse, lo que se envió y cada evento que Diagnósticos puede enviar.
 Desactiva **Diagnósticos**, y no se registra ni se envía nada más.
+En un ordenador que gestiona tu organización, su administrador puede desactivar **Diagnósticos**: la fila muestra entonces **Desactivado** y de dónde viene la política en lugar del interruptor, y no se registra ni se envía nada.
 
 ## Los comentarios que envías {#feedback-you-send}
 

@@ -8,6 +8,7 @@ import type {
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { Button, Input, SecretField, Switch } from "../design";
 import { focusWithRing } from "../design/focus";
+import { PolicyLockedLine, PolicyLockedValue, useManagedPolicy } from "./policyLock";
 import { SettingError, SettingRow } from "./settingRows";
 import "./usageConnection.css";
 
@@ -26,7 +27,8 @@ type HeaderDraft = { key: number; name: string; value: string; kept: boolean };
 
 const ROW = '[data-setting="usage-connection"]';
 /** Where the keyboard goes when the form or the remove question closes: the row's own button. */
-const ROW_BUTTON = "[data-usage-connection-edit], [data-usage-connection-add]";
+const ROW_BUTTON =
+  "[data-usage-connection-edit], [data-usage-connection-add], [data-usage-connection-remove]";
 
 /**
  * Moves focus, with its ring, to what `selector` names under `within` once
@@ -53,11 +55,17 @@ function useFocusAfter(within: () => ParentNode | null | undefined, deps: readon
  * beside the cost limit, saying where the crew's usage goes, with a form
  * to add, edit or remove it. Save is the consent to send there, and to
  * send prompts and replies too only when its switch is on; a kept header's
- * value never comes back to the window.
+ * value never comes back to the window. While the administrator's policy
+ * turns it off, the row says so with the policy's source, offers no Add or
+ * Edit, and keeps Remove for a saved one (docs/managed-policy.md).
  */
 export function UsageConnectionRow() {
   const [view, setView] = useState<UsageConnectionView | undefined>();
-  const [editing, setEditing] = useState(false);
+  const policy = useManagedPolicy();
+  const locked = policy?.effective.disableUsageConnection === true;
+  const [editingAsked, setEditing] = useState(false);
+  // A lock that lands while the form is open closes it: nothing it holds could be saved.
+  const editing = editingAsked && !locked;
   const [armed, setArmed] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const refresh = useCallback(() => {
@@ -71,21 +79,38 @@ export function UsageConnectionRow() {
   const focusAfter = useFocusAfter(() => document.querySelector(ROW), [view, editing, armed]);
   if (view === undefined) return null;
   const host = view ? new URL(view.endpoint).host : null;
+  const removeButton = (
+    <Button
+      variant="ghost"
+      size="sm"
+      data-usage-connection-remove=""
+      onClick={() => {
+        setArmed(true);
+        focusAfter("[data-usage-connection-confirm]");
+      }}
+    >
+      {m.settingsUsageConnectionRemove()}
+    </Button>
+  );
   return (
     <SettingRow
       id="usage-connection"
       title={m.settingsUsageConnectionTitle()}
       error={error}
       description={
-        view && host
-          ? view.format === "claude-code"
-            ? view.words
-              ? m.settingsUsageConnectionClaudeCodeWords({ host })
-              : m.settingsUsageConnectionClaudeCode({ host })
-            : view.words
-              ? m.settingsUsageConnectionStandardWords({ host })
-              : m.settingsUsageConnectionStandard({ host })
-          : m.settingsUsageConnectionNone()
+        locked
+          ? host
+            ? m.settingsUsageConnectionLockedSaved({ host })
+            : m.settingsUsageConnectionLockedNone()
+          : view && host
+            ? view.format === "claude-code"
+              ? view.words
+                ? m.settingsUsageConnectionClaudeCodeWords({ host })
+                : m.settingsUsageConnectionClaudeCode({ host })
+              : view.words
+                ? m.settingsUsageConnectionStandardWords({ host })
+                : m.settingsUsageConnectionStandard({ host })
+            : m.settingsUsageConnectionNone()
       }
       detail={
         editing ? (
@@ -135,10 +160,17 @@ export function UsageConnectionRow() {
               </Button>
             </div>
           </div>
+        ) : locked ? (
+          <PolicyLockedLine policy={policy} policyKey="disableUsageConnection" />
         ) : null
       }
       control={
-        editing || armed ? null : view ? (
+        editing || armed ? null : locked ? (
+          <div className="fm-usage-conn-acts">
+            <PolicyLockedValue>{m.settingsPolicyOff()}</PolicyLockedValue>
+            {view ? removeButton : null}
+          </div>
+        ) : view ? (
           <div className="fm-usage-conn-acts">
             <Button
               variant="ghost"
@@ -148,16 +180,7 @@ export function UsageConnectionRow() {
             >
               {m.settingsUsageConnectionEdit()}
             </Button>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => {
-                setArmed(true);
-                focusAfter("[data-usage-connection-confirm]");
-              }}
-            >
-              {m.settingsUsageConnectionRemove()}
-            </Button>
+            {removeButton}
           </div>
         ) : (
           <Button

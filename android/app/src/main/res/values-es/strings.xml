@@ -5892,6 +5892,8 @@
     <string name="settingsPolicyAllowed">Permitido por tu organización.</string>
     <string name="settingsPolicyBrowser">Navegadores de tareas</string>
     <string name="settingsPolicyBrowserOff">Desactivado. La tripulación no abre ninguna página web en un navegador propio.</string>
+    <string name="settingsPolicyDiagnostics">Diagnósticos</string>
+    <string name="settingsPolicyDiagnosticsOff">Desactivados. Infinitary no envía diagnósticos desde esta computadora ni desde los teléfonos vinculados a ella.</string>
     <string name="settingsPolicyFrom">Desde %1$s</string>
     <string name="settingsPolicyHeading">Establecido por tu organización</string>
     <string name="settingsPolicyIntro">Tu organización administra estos ajustes en esta computadora. No se pueden cambiar aquí.</string>
@@ -5900,10 +5902,12 @@
     <string name="settingsPolicyListAllowedOnly">Solo %1$s.</string>
     <string name="settingsPolicyListBlocked">Bloqueado: %1$s.</string>
     <string name="settingsPolicyListBlockedNone">No hay nada bloqueado.</string>
+    <string name="settingsPolicyLockedFrom">Establecido por tu organización, desde %1$s</string>
     <string name="settingsPolicyLoopbackMcp">Servidores MCP en esta computadora</string>
     <string name="settingsPolicyLoopbackMcpLimited">Limitado. Solo se llega a un servidor MCP en esta computadora en localhost o 127.0.0.1, con un puerto de 1024 a 65535.</string>
     <string name="settingsPolicyOff">Desactivado</string>
     <string name="settingsPolicyOn">Permitido</string>
+    <string name="settingsPolicyRefused">Establecido por tu organización en esta computadora: %1$s. No se puede cambiar aquí.</string>
     <string name="settingsPolicyRemote">Conexiones desde otros dispositivos</string>
     <string name="settingsPolicyRemoteOff">Desactivado. Solo la ventana y la línea de comandos de esta computadora llegan a tu primer oficial.</string>
     <string name="settingsPolicySourceProfile">el perfil de configuración</string>
@@ -5915,7 +5919,9 @@
     <string name="settingsPolicyUnknownValues">Valores de lista que esta versión no conoce</string>
     <string name="settingsPolicyUnknownValuesDescription">%1$s. Esta versión de Infinitary no permite ni bloquea nada por ellos.</string>
     <string name="settingsPolicyUnreadable">Directiva que no se pudo leer</string>
-    <string name="settingsPolicyUnreadableDescription">Infinitary no pudo leerla, así que los navegadores de tareas y las conexiones desde otros dispositivos siguen desactivados, y los servidores MCP en esta computadora siguen limitados, hasta que pueda.</string>
+    <string name="settingsPolicyUnreadableDescription">Infinitary no pudo leerla, así que cada otro ajuste de arriba sigue desactivado, y los servidores MCP en esta computadora siguen limitados, hasta que pueda.</string>
+    <string name="settingsPolicyUsageConnection">Informes de uso</string>
+    <string name="settingsPolicyUsageConnectionOff">Desactivados. El uso de tu tripulación no va a ninguna conexión de informes añadida en Ajustes.</string>
     <string name="settingsPrivateSitesEmpty">No hay ninguno. Cuando un tripulante necesite uno, tu primer oficial te preguntará primero.</string>
     <string name="settingsPrivateSitesLead">Sitios de la red de tu oficina, tu casa o tu VPN que los navegadores de tareas pueden abrir. La lista se aplica en todas tus computadoras.</string>
     <string name="settingsPrivateSitesOpen">Sitio</string>
@@ -6403,6 +6409,7 @@
     <string name="settingsSharingContribution">Contribución</string>
     <string name="settingsSharingContributionDescription">Registros anonimizados de las propias decisiones de tu primer oficial, para que el próximo modelo aprenda de ellos. Se muestran completos antes de enviar nada.</string>
     <string name="settingsSharingDiagnostics">Diagnósticos</string>
+    <string name="settingsSharingDiagnosticsLocked">Tu organización desactiva los diagnósticos en esta computadora: no se guarda ni se envía ningún evento, y no hay ID de instalación.</string>
     <string name="settingsSharingDiagnosticsNowhere">%1$s Esta compilación no tiene adónde enviarlos, así que no sale nada en ningún caso.</string>
     <string name="settingsSharingDiagnosticsSent">%2$s Se envían a %1$s. Nunca una conversación, código ni una tarjeta.</string>
     <string name="settingsSharingDiagnosticsSentTitle">Diagnósticos enviados</string>
@@ -6692,6 +6699,8 @@
     <string name="settingsUsageConnectionLineRefused">El uso de tu tripulación no está llegando a %1$s, tu conexión de informes en Configuración → Inteligencia. %1$s rechazó el último envío: revisa allí la dirección y los encabezados de la conexión.</string>
     <string name="settingsUsageConnectionLineSecure">El uso de tu tripulación no está llegando a %1$s, tu conexión de informes en Configuración → Inteligencia. La app no pudo conectarse de forma segura a %1$s. Si %1$s es de tu empresa, haz que esta computadora confíe en él; luego cierra Infinitary y vuelve a abrirlo.</string>
     <string name="settingsUsageConnectionLineUnreachable">El uso de tu tripulación no está llegando a %1$s, tu conexión de informes en Configuración → Inteligencia. El último envío no pudo llegar a %1$s.</string>
+    <string name="settingsUsageConnectionLockedNone">Tu organización desactiva los informes de uso en esta computadora, así que no se puede añadir ninguna conexión.</string>
+    <string name="settingsUsageConnectionLockedSaved">Tu organización desactiva los informes de uso en esta computadora, así que no se envía nada a %1$s. Quitar olvida la conexión y sus encabezados.</string>
     <string name="settingsUsageConnectionNone">Envía el uso de tu tripulación a una herramienta de monitoreo o trazas que elijas, como Grafana, Datadog o Langfuse. No se envía nada hasta que agregues una.</string>
     <string name="settingsUsageConnectionProblemAddress">Esa dirección no se puede usar: escríbela completa, empezando por https://, sin inicio de sesión, consulta ni #.</string>
     <string name="settingsUsageConnectionProblemDestination">Esa dirección apunta a un lugar al que Infinitary no se conecta.</string>

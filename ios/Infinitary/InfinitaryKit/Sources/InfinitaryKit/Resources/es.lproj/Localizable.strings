@@ -4970,6 +4970,8 @@
 "settingsPolicyAllowed" = "Permitido por tu organización.";
 "settingsPolicyBrowser" = "Navegadores de tareas";
 "settingsPolicyBrowserOff" = "Desactivado. La tripulación no abre ninguna página web en un navegador propio.";
+"settingsPolicyDiagnostics" = "Diagnósticos";
+"settingsPolicyDiagnosticsOff" = "Desactivados. Infinitary no envía diagnósticos desde esta computadora ni desde los teléfonos vinculados a ella.";
 "settingsPolicyFrom" = "Desde %1$@";
 "settingsPolicyHeading" = "Establecido por tu organización";
 "settingsPolicyIntro" = "Tu organización administra estos ajustes en esta computadora. No se pueden cambiar aquí.";
@@ -4978,10 +4980,12 @@
 "settingsPolicyListAllowedOnly" = "Solo %1$@.";
 "settingsPolicyListBlocked" = "Bloqueado: %1$@.";
 "settingsPolicyListBlockedNone" = "No hay nada bloqueado.";
+"settingsPolicyLockedFrom" = "Establecido por tu organización, desde %1$@";
 "settingsPolicyLoopbackMcp" = "Servidores MCP en esta computadora";
 "settingsPolicyLoopbackMcpLimited" = "Limitado. Solo se llega a un servidor MCP en esta computadora en localhost o 127.0.0.1, con un puerto de 1024 a 65535.";
 "settingsPolicyOff" = "Desactivado";
 "settingsPolicyOn" = "Permitido";
+"settingsPolicyRefused" = "Establecido por tu organización en esta computadora: %1$@. No se puede cambiar aquí.";
 "settingsPolicyRemote" = "Conexiones desde otros dispositivos";
 "settingsPolicyRemoteOff" = "Desactivado. Solo la ventana y la línea de comandos de esta computadora llegan a tu primer oficial.";
 "settingsPolicySourceProfile" = "el perfil de configuración";
@@ -4993,7 +4997,9 @@
 "settingsPolicyUnknownValues" = "Valores de lista que esta versión no conoce";
 "settingsPolicyUnknownValuesDescription" = "%1$@. Esta versión de Infinitary no permite ni bloquea nada por ellos.";
 "settingsPolicyUnreadable" = "Directiva que no se pudo leer";
-"settingsPolicyUnreadableDescription" = "Infinitary no pudo leerla, así que los navegadores de tareas y las conexiones desde otros dispositivos siguen desactivados, y los servidores MCP en esta computadora siguen limitados, hasta que pueda.";
+"settingsPolicyUnreadableDescription" = "Infinitary no pudo leerla, así que cada otro ajuste de arriba sigue desactivado, y los servidores MCP en esta computadora siguen limitados, hasta que pueda.";
+"settingsPolicyUsageConnection" = "Informes de uso";
+"settingsPolicyUsageConnectionOff" = "Desactivados. El uso de tu tripulación no va a ninguna conexión de informes añadida en Ajustes.";
 "settingsPrivateSitesEmpty" = "No hay ninguno. Cuando un tripulante necesite uno, tu primer oficial te preguntará primero.";
 "settingsPrivateSitesLead" = "Sitios de la red de tu oficina, tu casa o tu VPN que los navegadores de tareas pueden abrir. La lista se aplica en todas tus computadoras.";
 "settingsPrivateSitesOpen" = "Sitio";
@@ -5416,6 +5422,7 @@
 "settingsSharingContribution" = "Contribución";
 "settingsSharingContributionDescription" = "Registros anonimizados de las propias decisiones de tu primer oficial, para que el próximo modelo aprenda de ellos. Se muestran completos antes de enviar nada.";
 "settingsSharingDiagnostics" = "Diagnósticos";
+"settingsSharingDiagnosticsLocked" = "Tu organización desactiva los diagnósticos en esta computadora: no se guarda ni se envía ningún evento, y no hay ID de instalación.";
 "settingsSharingDiagnosticsNowhere" = "%1$@ Esta compilación no tiene adónde enviarlos, así que no sale nada en ningún caso.";
 "settingsSharingDiagnosticsSent" = "%2$@ Se envían a %1$@. Nunca una conversación, código ni una tarjeta.";
 "settingsSharingDiagnosticsSentTitle" = "Diagnósticos enviados";
@@ -5680,6 +5687,8 @@
 "settingsUsageConnectionLineRefused" = "El uso de tu tripulación no está llegando a %1$@, tu conexión de informes en Configuración → Inteligencia. %1$@ rechazó el último envío: revisa allí la dirección y los encabezados de la conexión.";
 "settingsUsageConnectionLineSecure" = "El uso de tu tripulación no está llegando a %1$@, tu conexión de informes en Configuración → Inteligencia. La app no pudo conectarse de forma segura a %1$@. Si %1$@ es de tu empresa, haz que esta computadora confíe en él; luego cierra Infinitary y vuelve a abrirlo.";
 "settingsUsageConnectionLineUnreachable" = "El uso de tu tripulación no está llegando a %1$@, tu conexión de informes en Configuración → Inteligencia. El último envío no pudo llegar a %1$@.";
+"settingsUsageConnectionLockedNone" = "Tu organización desactiva los informes de uso en esta computadora, así que no se puede añadir ninguna conexión.";
+"settingsUsageConnectionLockedSaved" = "Tu organización desactiva los informes de uso en esta computadora, así que no se envía nada a %1$@. Quitar olvida la conexión y sus encabezados.";
 "settingsUsageConnectionNone" = "Envía el uso de tu tripulación a una herramienta de monitoreo o trazas que elijas, como Grafana, Datadog o Langfuse. No se envía nada hasta que agregues una.";
 "settingsUsageConnectionProblemAddress" = "Esa dirección no se puede usar: escríbela completa, empezando por https://, sin inicio de sesión, consulta ni #.";
 "settingsUsageConnectionProblemDestination" = "Esa dirección apunta a un lugar al que Infinitary no se conecta.";

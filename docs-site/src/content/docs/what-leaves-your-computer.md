@@ -70,6 +70,7 @@ It sends every ten minutes, and once more when you quit.
 It sends over OTLP/HTTP, or over OTLP/gRPC when you choose it under **Protocol**.
 Headers the tool asks for, such as a token, are kept in Secrets and sent only to that address.
 Settings → **Usage** names where it goes, and Remove stops it.
+On a computer your organization manages, its administrator can turn this off: the row then reads **Off** with where the policy comes from, a saved connection sends nothing, and only **Remove** is offered.
 
 ## Update checks
 
@@ -110,6 +111,7 @@ Your phone sends nothing itself; your computer sends its events under the same s
 To see exactly what would go, open **What would leave this computer** under **Sharing**.
 It shows the install ID, what waits to be sent, what was sent, and every event Diagnostics can send.
 Turn **Diagnostics** off, and nothing more is recorded or sent.
+On a computer your organization manages, its administrator can turn Diagnostics off: the row then reads **Off** with where the policy comes from in place of the switch, and nothing is recorded or sent.
 
 ## Feedback you send
 

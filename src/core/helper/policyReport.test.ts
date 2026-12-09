@@ -18,24 +18,36 @@ describe("a computer that runs work tells its home its policy", () => {
     const world = await joined();
     const heard = () => world.policies().of(world.deviceId)?.effective ?? null;
 
-    await expect
-      .poll(heard, { timeout: 5_000 })
-      .toEqual({ disableBrowser: true, disableRemoteAccess: false, restrictLoopbackMcp: false });
+    await expect.poll(heard, { timeout: 5_000 }).toEqual({
+      disableBrowser: true,
+      disableRemoteAccess: false,
+      restrictLoopbackMcp: false,
+      disableDiagnostics: false,
+      disableUsageConnection: false,
+    });
 
     mkdirSync(join(policyDir, "managed-policy.d"));
     writeFileSync(
       join(policyDir, "managed-policy.d", "20-remote.json"),
       '{"disableRemoteAccess": true}',
     );
-    await expect
-      .poll(heard, { timeout: 5_000 })
-      .toEqual({ disableBrowser: true, disableRemoteAccess: true, restrictLoopbackMcp: false });
+    await expect.poll(heard, { timeout: 5_000 }).toEqual({
+      disableBrowser: true,
+      disableRemoteAccess: true,
+      restrictLoopbackMcp: false,
+      disableDiagnostics: false,
+      disableUsageConnection: false,
+    });
 
     // Back on, without a restart on either side.
     writeFileSync(join(policyDir, "managed-policy.json"), '{"disableBrowser": false}');
-    await expect
-      .poll(heard, { timeout: 5_000 })
-      .toEqual({ disableBrowser: false, disableRemoteAccess: true, restrictLoopbackMcp: false });
+    await expect.poll(heard, { timeout: 5_000 }).toEqual({
+      disableBrowser: false,
+      disableRemoteAccess: true,
+      restrictLoopbackMcp: false,
+      disableDiagnostics: false,
+      disableUsageConnection: false,
+    });
 
     // A home that restarted heard nothing yet; the computer says it whole on reaching it again.
     await world.restartHome();
@@ -44,6 +56,8 @@ describe("a computer that runs work tells its home its policy", () => {
       disableBrowser: false,
       disableRemoteAccess: true,
       restrictLoopbackMcp: false,
+      disableDiagnostics: false,
+      disableUsageConnection: false,
     });
   });
 });

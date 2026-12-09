@@ -5708,6 +5708,8 @@
     <string name="settingsPolicyAllowed">Von deiner Organisation erlaubt.</string>
     <string name="settingsPolicyBrowser">Aufgabenbrowser</string>
     <string name="settingsPolicyBrowserOff">Aus. Die Crew öffnet keine Webseite in einem eigenen Browser.</string>
+    <string name="settingsPolicyDiagnostics">Diagnose</string>
+    <string name="settingsPolicyDiagnosticsOff">Aus. Infinitary sendet keine Diagnose von diesem Computer oder den damit gekoppelten Telefonen.</string>
     <string name="settingsPolicyFrom">Aus %1$s</string>
     <string name="settingsPolicyHeading">Von deiner Organisation festgelegt</string>
     <string name="settingsPolicyIntro">Deine Organisation verwaltet diese Einstellungen auf diesem Computer. Sie lassen sich hier nicht ändern.</string>
@@ -5716,10 +5718,12 @@
     <string name="settingsPolicyListAllowedOnly">Nur %1$s.</string>
     <string name="settingsPolicyListBlocked">Gesperrt: %1$s.</string>
     <string name="settingsPolicyListBlockedNone">Nichts ist gesperrt.</string>
+    <string name="settingsPolicyLockedFrom">Von deiner Organisation festgelegt, aus %1$s</string>
     <string name="settingsPolicyLoopbackMcp">MCP-Server auf diesem Computer</string>
     <string name="settingsPolicyLoopbackMcpLimited">Eingeschränkt. Ein MCP-Server auf diesem Computer wird nur unter localhost oder 127.0.0.1 mit einem Port von 1024 bis 65535 erreicht.</string>
     <string name="settingsPolicyOff">Aus</string>
     <string name="settingsPolicyOn">Erlaubt</string>
+    <string name="settingsPolicyRefused">Von deiner Organisation auf diesem Computer festgelegt: %1$s. Das lässt sich hier nicht ändern.</string>
     <string name="settingsPolicyRemote">Verbindungen von anderen Geräten</string>
     <string name="settingsPolicyRemoteOff">Aus. Nur das Fenster und die Befehlszeile dieses Computers erreichen deinen ersten Offizier.</string>
     <string name="settingsPolicySourceProfile">dem Konfigurationsprofil</string>
@@ -5731,7 +5735,9 @@
     <string name="settingsPolicyUnknownValues">Listenwerte, die diese Version nicht kennt</string>
     <string name="settingsPolicyUnknownValuesDescription">%1$s. Diese Version von Infinitary erlaubt und sperrt dafür nichts.</string>
     <string name="settingsPolicyUnreadable">Richtlinie, die nicht gelesen werden konnte</string>
-    <string name="settingsPolicyUnreadableDescription">Infinitary konnte sie nicht lesen. Deshalb bleiben Aufgabenbrowser und Verbindungen von anderen Geräten aus und MCP-Server auf diesem Computer eingeschränkt, bis es sie lesen kann.</string>
+    <string name="settingsPolicyUnreadableDescription">Infinitary konnte sie nicht lesen. Deshalb bleibt jede andere Einstellung oben aus und MCP-Server auf diesem Computer bleiben eingeschränkt, bis es sie lesen kann.</string>
+    <string name="settingsPolicyUsageConnection">Nutzungsberichte</string>
+    <string name="settingsPolicyUsageConnectionOff">Aus. Die Nutzung deiner Crew geht an keine Berichtsverbindung, die in den Einstellungen hinzugefügt wurde.</string>
     <string name="settingsPrivateSitesEmpty">Keine eingetragen. Wenn ein Crewmitglied eine braucht, fragt dein erster Offizier dich zuerst.</string>
     <string name="settingsPrivateSitesLead">Websites im Netz deines Büros, deines Zuhauses oder deines VPN, die Aufgabenbrowser öffnen dürfen. Die Liste gilt auf all deinen Computern.</string>
     <string name="settingsPrivateSitesOpen">Website</string>
@@ -6206,6 +6212,7 @@
     <string name="settingsSharingContribution">Beitrag</string>
     <string name="settingsSharingContributionDescription">Geschwärzte Aufzeichnungen der eigenen Entscheidungen deines ersten Offiziers, damit das nächste Modell daraus lernt. Vor dem Senden vollständig angezeigt.</string>
     <string name="settingsSharingDiagnostics">Diagnose</string>
+    <string name="settingsSharingDiagnosticsLocked">Deine Organisation schaltet die Diagnose auf diesem Computer aus: Es werden keine Ereignisse gespeichert oder gesendet, und es gibt keine Installations-ID.</string>
     <string name="settingsSharingDiagnosticsNowhere">%1$s Dieser Build hat kein Ziel dafür, also geht so oder so nichts hinaus.</string>
     <string name="settingsSharingDiagnosticsSent">%2$s Gesendet an %1$s. Nie eine Unterhaltung, Code oder eine Karte.</string>
     <string name="settingsSharingDiagnosticsSentTitle">Gesendete Diagnosedaten</string>
@@ -6490,6 +6497,8 @@
     <string name="settingsUsageConnectionLineRefused">Die Nutzung deiner Crew kommt nicht bei %1$s an, deiner Berichtsverbindung in Einstellungen → Intelligenz. %1$s hat den letzten Versand abgewiesen: Prüfe dort Adresse und Header der Verbindung.</string>
     <string name="settingsUsageConnectionLineSecure">Die Nutzung deiner Crew kommt nicht bei %1$s an, deiner Berichtsverbindung in Einstellungen → Intelligenz. Die App konnte keine sichere Verbindung zu %1$s herstellen. Gehört %1$s deiner Firma, lass diesen Computer ihm vertrauen, beende Infinitary dann und öffne es erneut.</string>
     <string name="settingsUsageConnectionLineUnreachable">Die Nutzung deiner Crew kommt nicht bei %1$s an, deiner Berichtsverbindung in Einstellungen → Intelligenz. Der letzte Versand hat %1$s nicht erreicht.</string>
+    <string name="settingsUsageConnectionLockedNone">Deine Organisation schaltet Nutzungsberichte auf diesem Computer aus, daher lässt sich keine Verbindung hinzufügen.</string>
+    <string name="settingsUsageConnectionLockedSaved">Deine Organisation schaltet Nutzungsberichte auf diesem Computer aus, daher geht nichts an %1$s. Entfernen vergisst die Verbindung und ihre Header.</string>
     <string name="settingsUsageConnectionNone">Sende die Nutzung deiner Crew an ein Überwachungs- oder Tracing-Werkzeug deiner Wahl, etwa Grafana, Datadog oder Langfuse. Bis du eines hinzufügst, wird nichts gesendet.</string>
     <string name="settingsUsageConnectionProblemAddress">Diese Adresse lässt sich nicht verwenden: Schreib sie vollständig, beginnend mit https://, ohne Anmeldung, Abfrage oder #.</string>
     <string name="settingsUsageConnectionProblemDestination">Diese Adresse zeigt an einen Ort, mit dem sich Infinitary nicht verbindet.</string>
