@@ -34,9 +34,14 @@ export async function canKeepPackageCopy(
   context: BackgroundContext,
   service: Service,
 ): Promise<boolean> {
+  try {
+    if (lstatSync(join(context.dataDir, "app", LINUX_APP_FILE), { throwIfNoEntry: false }))
+      return false;
+  } catch {
+    return false;
+  }
   if (
     trialInProgress(context.dataDir) ||
-    lstatSync(join(context.dataDir, "app", LINUX_APP_FILE), { throwIfNoEntry: false }) ||
     !("systemctl" in context) ||
     !trialWatchOf(context, service)
   )

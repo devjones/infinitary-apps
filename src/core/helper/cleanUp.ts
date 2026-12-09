@@ -16,9 +16,10 @@ import {
   serviceFiles,
   stopInBackground,
   workerRecoveryPending,
+  writeInstalled,
 } from "./background";
 import { HomeRoute, ROUTE_FILE } from "./route";
-import { cancelTrialForRemoval, trialPathOf } from "./updateTrial";
+import { cancelTrialForRemoval, preparePackageRemoval, trialPathOf } from "./updateTrial";
 import { workerMaintenanceClaim } from "./workerMaintenance";
 import { WorkingCopies } from "./workingCopies";
 
@@ -172,11 +173,17 @@ async function cleanUpWhileHeld(
 ): Promise<CleanUpResult> {
   const { dataDir } = options;
   const joinedHome = new JoinedHome(dataDir, () => {});
+  let packageRemoval: Awaited<ReturnType<typeof preparePackageRemoval>>;
   try {
+    packageRemoval = await preparePackageRemoval(dataDir, options.background);
+    if (packageRemoval === false) return finishLater();
     if (workerRecoveryPending(dataDir)) {
-      if (!options.background || !(await disposeWorkerRecovery(options.background, true, true)))
+      if (
+        !options.background ||
+        !(await disposeWorkerRecovery(options.background, true, !packageRemoval))
+      )
         return finishLater();
-    } else if (!cancelTrialForRemoval(dataDir)) return finishLater();
+    } else if (!packageRemoval && !cancelTrialForRemoval(dataDir)) return finishLater();
   } catch {
     return finishLater();
   }
@@ -235,7 +242,17 @@ async function cleanUpWhileHeld(
   const installed = readInstalled(dataDir);
   if (installed.service && finished())
     for (const file of serviceFiles(installed.service)) remove(file);
-  if (installed.app && finished()) {
+  if (packageRemoval && finished()) {
+    try {
+      // The next cleanup must not fall back to deleting this path after the trial disappears.
+      if (installed.app === packageRemoval.app)
+        writeInstalled(dataDir, { ...installed, app: null });
+      packageRemoval.finish();
+    } catch {
+      unremoved.push(trialPathOf(dataDir));
+    }
+  }
+  if (installed.app && installed.app !== packageRemoval?.app && finished()) {
     remove(installed.app);
     try {
       if (readdirSync(dirname(installed.app)).length === 0) remove(dirname(installed.app));

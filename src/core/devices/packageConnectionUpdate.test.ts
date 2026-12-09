@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { escapeHtml } from "@shared/cardBodyMarkup";
 import type { DeviceGrant, DeviceView } from "@shared/devices";
 import * as m from "@shared/i18n/messages.generated";
@@ -206,6 +206,37 @@ describe("a joined Ubuntu package computer with no SSH server", () => {
       }
     },
   );
+
+  it("does not restart the worker for a refused install when policy later restricts access", async () => {
+    const policyDir = scratchDir("infinitary-package-refusal-");
+    const owner = await createManagedPolicy({ standIns: { policyDir } });
+    stops.push(() => owner.stop());
+    const { at, bytes, run, there } = await ubuntuComputer("password", { managedPolicy: owner });
+    // The staged download verifies; only the installer's private copy differs.
+    writeFileSync(
+      join(dirname(there.sudo), "bin", "cp"),
+      '#!/bin/sh\n[ "$1" = -- ] || exit 1\nprintf changed > "$3"\n',
+      { mode: 0o700 },
+    );
+    await expect(
+      at.work.ask(
+        at.deviceId,
+        WORK_PACKAGE_ORDER,
+        [
+          {
+            password: PASSWORD,
+            size: bytes.length,
+            sha256: createHash("sha256").update(bytes).digest("hex"),
+          },
+        ],
+        { anyVersion: true, secret: true },
+      ),
+    ).resolves.toEqual({ failed: "mismatch" });
+    writeFileSync(join(policyDir, "managed-policy.json"), '{"disableRemoteAccess":true}');
+    await owner.refresh();
+    await expect(run.ended).resolves.toBe("policy-stopped");
+    expect(there.installed()).toBeNull();
+  });
 
   it("retires an installed worker when policy stops an install whose result has not arrived", async () => {
     const policyDir = scratchDir("infinitary-package-interruption-");

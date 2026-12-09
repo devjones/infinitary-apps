@@ -438,6 +438,9 @@ On any version from `WORK_UPDATE_SINCE` on, the run answers its home's update or
    The switch reserves the trial’s claim until systemd has read the unit, so the watcher cannot restore while the installer still writes.
    If the copy never reconnects, the watcher restores the package’s unit and record and restarts it.
    A restarted package can also recover an interrupted first-copy trial, even when the watcher never started.
+   Under managed restriction it retries pending local recovery without the network or holding the work folder between attempts.
+   Replay verifies the service and backup belong to this installation before changing them.
+   Removal leaves the trial’s executable in place until deferred account cleanup finishes and removes it only if the trial owns that copy.
    If the trial unit starts without its watcher, it blocks the AppImage and asks a transient service to restore the package.
    The backup stays until that service observes systemd complete the restart.
    Later updates replace the kept AppImage as usual; the package and its `infinitary` command are not updated or removed.

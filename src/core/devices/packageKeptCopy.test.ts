@@ -10,15 +10,21 @@ import {
 } from "node:fs";
 import { dirname, join } from "node:path";
 import { PassThrough } from "node:stream";
-import { OWN_IDENTITY } from "@shared/codeNames";
+import { OWN_IDENTITY, workLabelOf } from "@shared/codeNames";
+import { CLAUDE_PROVIDER_ID } from "@shared/providers";
 import { UPDATE_SAVE_LIMIT_MS } from "@shared/workUpdate";
 import { afterEach, expect, it, vi } from "vitest";
 import { HOME_APP, stops, world } from "../../../tests/helpers/computerUpdateWorld";
 import { deferred } from "../../../tests/helpers/deferred";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { execStart } from "../../../tests/helpers/unitExecStart";
-
-import { type BackgroundContext, readInstalled, rewriteInBackground } from "../helper/background";
+import { MADE_LOGIN_FILE } from "../claude/claudeAuth";
+import {
+  type BackgroundContext,
+  backgroundService,
+  readInstalled,
+  rewriteInBackground,
+} from "../helper/background";
 import { cleanUp } from "../helper/cleanUp";
 import { runCli } from "../helper/cli";
 import * as packageCopy from "../helper/packageCopy";
@@ -42,9 +48,30 @@ import { hostEnv } from "../hostEnv";
 import * as platform from "../platform";
 import * as managed from "../policy/managedPolicy";
 import { createManagedPolicy, type ManagedPolicyOwner } from "../policy/managedPolicy";
+import { JoinedHome } from "./joinedHome";
 
 const mounts = vi.hoisted(() => ({ paths: null as { work: string; config: string } | null }));
-const coarseClock = vi.hoisted(() => ({ entry: "", ctimeNs: 0n }));
+const coarseClock = vi.hoisted(() => ({ entry: "", ctimeNs: 0n, inaccessible: "" }));
+const appImageProbe = vi.hoisted(() => ({ supported: false }));
+vi.mock("node:child_process", async (actual) => {
+  const cp = await actual<typeof import("node:child_process")>();
+  return {
+    ...cp,
+    execFile: (...args: unknown[]) => {
+      if (
+        appImageProbe.supported &&
+        args[0] === "/bin/sh" &&
+        Array.isArray(args[1]) &&
+        String(args[1][1]).includes("/dev/fuse")
+      ) {
+        const done = args[3];
+        if (typeof done === "function") queueMicrotask(() => done(null, "", ""));
+        return;
+      }
+      return Reflect.apply(cp.execFile, undefined, args);
+    },
+  };
+});
 vi.mock("node:fs", async (actual) => {
   const fs = await actual<typeof import("node:fs")>();
   return {
@@ -53,6 +80,8 @@ vi.mock("node:fs", async (actual) => {
       path: Parameters<typeof fs.lstatSync>[0],
       options?: Parameters<typeof fs.lstatSync>[1],
     ) => {
+      if (String(path) === coarseClock.inaccessible)
+        throw Object.assign(new Error("Cannot inspect AppImage target"), { code: "EACCES" });
       const stat = fs.lstatSync(path, options);
       if (String(path) === coarseClock.entry && stat && "ctimeNs" in stat)
         stat.ctimeNs = coarseClock.ctimeNs;
@@ -77,6 +106,8 @@ afterEach(async () => {
   for (const stop of stops.splice(0).reverse()) await stop();
   mounts.paths = null;
   coarseClock.entry = "";
+  coarseClock.inaccessible = "";
+  appImageProbe.supported = false;
   vi.restoreAllMocks();
 });
 
@@ -99,6 +130,7 @@ async function joinedPackage(
   writeFileSync(linuxAppImage, build, { mode: 0o700 });
   const at = await world({ linuxAppImage, nudge, fromAnotherMac: true, ...workSave });
   const sys = scratchDir("infinitary-systemd-");
+  const unitFile = join(sys, "systemd", "user", `${workLabelOf(OWN_IDENTITY, "release")}.service`);
   const request = join(sys, "systemd-request");
   const commands = join(sys, "systemctl-log");
   const systemctl = join(sys, "systemctl");
@@ -112,7 +144,7 @@ async function joinedPackage(
   const armedFrom = join(sys, "armed-from.service");
   writeFileSync(
     systemdRun,
-    `#!/bin/sh\nshift 3\nprintf '%s' "\${1#--unit=}" > '${transientUnit}'\nshift 2\nprintf '%s' "$3" > '${request}'\ncp '${join(sys, "infinitary-work.service")}' '${armedFrom}'\n`,
+    `#!/bin/sh\nshift 3\nprintf '%s' "\${1#--unit=}" > '${transientUnit}'\nshift 2\nprintf '%s' "$3" > '${request}'\ncp '${unitFile}' '${armedFrom}'\n`,
     { mode: 0o700 },
   );
   let onReload = () => Promise.resolve();
@@ -129,12 +161,17 @@ async function joinedPackage(
     systemctl: Object.assign(
       async (args: readonly string[]) => {
         if (args.includes("daemon-reload")) await onReload();
+        if (args.includes("show") && args.at(-1)?.startsWith("infinitary-update-")) {
+          const active =
+            existsSync(transientUnit) && readFileSync(transientUnit, "utf8") === args.at(-1);
+          return { ok: true, output: active ? "deactivating" : "inactive" };
+        }
         return { ok: true, output: args.includes("show") ? "active" : "" };
       },
       { program: systemctl },
     ),
   };
-  const service = { label: "infinitary-work.service", file: join(sys, "infinitary-work.service") };
+  const service = backgroundService(context, workLabelOf(OWN_IDENTITY, "release"));
   const executable = join(sys, "infinitary");
   writeFileSync(executable, "#!/bin/sh\nprintf '0.1.20\\n'\n", { mode: 0o700 });
   rewriteInBackground(context, service, { launcher: { executable, args: [] }, app: null, env: {} });
@@ -237,7 +274,7 @@ it("puts back the package unit and record when the trial expires without contact
   expect(readFileSync(join(at.dataDir, "installed.json"), "utf8")).toBe(record);
   expect(readFileSync(commands, "utf8").trim().split("\n")).toEqual([
     "--user daemon-reload",
-    "--user restart infinitary-work.service",
+    `--user restart ${service.label}`,
   ]);
   old();
   await expect.poll(() => at.view()?.otherVersion?.app).toBe(oldVersion);
@@ -361,9 +398,6 @@ it.each([
   expect(wentBackForHello(at.dataDir)).toBeUndefined();
   if (occupant === "later occupant" || occupant === "ambiguous legacy copy") {
     expect(readFileSync(kept, "utf8")).toBe("unrelated AppImage");
-    // The package route stays eligible without offering to overwrite this occupant.
-    vi.mocked(packageCopy.canKeepPackageCopy).mockRestore();
-    await expect(packageCopy.canKeepPackageCopy(context, service)).resolves.toBe(false);
     return;
   }
   expect(existsSync(kept)).toBe(false);
@@ -372,6 +406,104 @@ it.each([
   at.start({ appVersion: HOME_APP, system: { system: "linux", chip: "x64" } }, context);
   await expect(update).resolves.toMatchObject({ workVersion: HOME_APP });
 });
+
+it.each(["occupied", "unreadable"])(
+  "offers the package fallback when the copy target is %s",
+  async (state) => {
+    const { at, run, old, service, context, request, eligibility } = await joinedPackage(
+      true,
+      false,
+    );
+    appImageProbe.supported = true;
+    eligibility.mockRestore();
+    await expect(packageCopy.canKeepPackageCopy(context, service)).resolves.toBe(true);
+    const app = join(at.dataDir, "app", "infinitary.AppImage");
+    mkdirSync(dirname(app), { recursive: true });
+    writeFileSync(app, "unrelated AppImage");
+    if (state === "unreadable") {
+      await run.stop();
+      coarseClock.inaccessible = app;
+      const restarted = old();
+      await expect.poll(() => restarted.state().contact).toBe("in-reach");
+    }
+    await expect(
+      at.computers.update(at.deviceId, { packageFallback: true }),
+    ).resolves.toMatchObject({
+      asks: "package-address",
+    });
+    expect(readFileSync(app, "utf8")).toBe("unrelated AppImage");
+    expect(existsSync(request)).toBe(false);
+  },
+);
+
+it.each(["owned", "replacement", "legacy", "abandoned", "acknowledged"])(
+  "retains the runnable copy through removal's sign-out (publication: %s)",
+  async (state) => {
+    const { at, run, service, context, transientUnit } = await joinedPackage(true, false);
+    await run.stop();
+    const app = join(at.dataDir, "app", "infinitary.AppImage");
+    const previous = setAsidePath(at.dataDir);
+    setAside(previous, [{ path: service.file }, { path: join(at.dataDir, "installed.json") }]);
+    writeFileSync(app, build, { mode: 0o700 });
+    const inode = statSync(app, { bigint: true });
+    if (state !== "legacy")
+      writeFileSync(packagePublication(previous), `${inode.dev}:${inode.ino}`);
+    beginTrial(at.dataDir, app, previous, process.pid);
+    const id = trialIdentity(at.dataDir);
+    const path = trialPathOf(at.dataDir);
+    if (state === "legacy") {
+      coarseClock.entry = app;
+      coarseClock.ctimeNs = statSync(path, { bigint: true }).mtimeNs - 1n;
+    }
+    if (state === "replacement") {
+      renameSync(app, join(at.dataDir, "former-copy"));
+      writeFileSync(app, "unrelated AppImage");
+    }
+    if (state === "abandoned" || state === "acknowledged") {
+      renameSync(`${path}.${id}`, `${path}.${id}.going`);
+      if (state === "acknowledged") {
+        rmSync(`${path}.${id}.going`);
+        writeFileSync(`${path}.${id}.restored`, "");
+      }
+      writeFileSync(transientUnit, `infinitary-update-${id}.service`);
+      await expect(cleanUp({ dataDir: at.dataDir, background: context })).resolves.toMatchObject({
+        unremoved: [path],
+      });
+      rmSync(transientUnit);
+      new JoinedHome(at.dataDir, () => {}).leave(
+        { name: "Mac mini", reason: "removed", at: Date.now() },
+        [path],
+      );
+    }
+    rewriteInBackground(context, service, {
+      launcher: { executable: app, args: [] },
+      app,
+      env: {},
+    });
+    const account = join(at.dataDir, "accounts", CLAUDE_PROVIDER_ID, "removed-account");
+    mkdirSync(account, { recursive: true });
+    writeFileSync(join(account, MADE_LOGIN_FILE), "{}");
+    await expect(cleanUp({ dataDir: at.dataDir, background: context })).resolves.toMatchObject({
+      claude: "later",
+    });
+    expect(existsSync(app)).toBe(true);
+    expect(existsSync(service.file)).toBe(true);
+    await expect(
+      cleanUp({
+        dataDir: at.dataDir,
+        background: context,
+        signOutClaude: async () => {
+          expect(existsSync(app)).toBe(true);
+          return "signed-out";
+        },
+      }),
+    ).resolves.toMatchObject({ claude: "signed-out" });
+    expect(existsSync(path)).toBe(false);
+    expect(existsSync(service.file)).toBe(false);
+    if (state === "replacement") expect(readFileSync(app, "utf8")).toBe("unrelated AppImage");
+    else expect(existsSync(app)).toBe(false);
+  },
+);
 
 it.each([false, true])(
   "disposes a published package copy during removal (abandoned switch: %s)",
@@ -396,8 +528,65 @@ it.each([false, true])(
   },
 );
 
-it("recovers an installed package trial before waiting for managed policy to lift", async () => {
-  const { at, run, service, context, record, unit } = await joinedPackage(true, false);
+function installedPackageCli(dataDir: string, context: BackgroundContext, stop: Promise<void>) {
+  return runCli(["run", "--background"], {
+    version: oldVersion,
+    place: {
+      packaged: true,
+      flavor: "release",
+      spelling: OWN_IDENTITY,
+      dataDir,
+      folderSpelling: OWN_IDENTITY,
+      move: null,
+      retired: false,
+    },
+    launcher: { executable: process.execPath, args: [] },
+    serviceManager: context,
+    backgroundEnv: {},
+    env: {},
+    stdin: new PassThrough(),
+    stdout: new PassThrough(),
+    stopSignal: () => stop,
+  });
+}
+
+it("finishes a departed package rollback under restriction without a home grant", async () => {
+  const { at, run, service, context } = await joinedPackage(true, false);
+  await run.stop();
+  const app = join(at.dataDir, "app", "infinitary.AppImage");
+  const previous = setAsidePath(at.dataDir);
+  setAside(previous, [{ path: service.file }, { path: join(at.dataDir, "installed.json") }]);
+  writeFileSync(app, build, { mode: 0o700 });
+  const inode = statSync(app, { bigint: true });
+  writeFileSync(packagePublication(previous), `${inode.dev}:${inode.ino}`);
+  beginTrial(at.dataDir, app, previous, process.pid);
+  const path = trialPathOf(at.dataDir);
+  const claim = `${path}.${trialIdentity(at.dataDir)}`;
+  renameSync(claim, `${claim}.going`);
+  new JoinedHome(at.dataDir, () => {}).leave(
+    { name: "Mac mini", reason: "removed", at: Date.now() },
+    [path],
+  );
+  const policyDir = scratchDir("infinitary-departed-package-");
+  writeFileSync(join(policyDir, "managed-policy.json"), '{"disableRemoteAccess":true}');
+  const owner = await createManagedPolicy({ standIns: { policyDir } });
+  vi.spyOn(managed, "createManagedPolicy").mockResolvedValue(owner);
+  const stop = deferred<void>();
+  const cli = installedPackageCli(at.dataDir, context, stop.promise);
+  try {
+    await expect.poll(() => existsSync(path), { timeout: 3_000 }).toBe(false);
+    await expect(cli).resolves.toBe(0);
+    expect(existsSync(app)).toBe(false);
+    expect(existsSync(service.file)).toBe(false);
+    expect(at.work.inReach(at.deviceId)).toBe(false);
+  } finally {
+    stop.resolve();
+    await cli;
+  }
+});
+
+it("retries refused local recovery without waiting for managed policy to lift", async () => {
+  const { at, run, service, context, record, unit, holdReload } = await joinedPackage(true, false);
   await run.stop();
   const app = join(at.dataDir, "app", "infinitary.AppImage");
   const previous = setAsidePath(at.dataDir);
@@ -411,28 +600,18 @@ it("recovers an installed package trial before waiting for managed policy to lif
   const owner = await createManagedPolicy({ standIns: { policyDir } });
   vi.spyOn(managed, "createManagedPolicy").mockResolvedValue(owner);
   vi.spyOn(packageKind, "packageKindHere").mockReturnValue("deb");
-  const stop = deferred<void>();
-  const cli = runCli(["run", "--background"], {
-    version: oldVersion,
-    place: {
-      packaged: true,
-      flavor: "release",
-      spelling: OWN_IDENTITY,
-      dataDir: at.dataDir,
-      folderSpelling: OWN_IDENTITY,
-      move: null,
-      retired: false,
-    },
-    launcher: { executable: process.execPath, args: [] },
-    serviceManager: context,
-    backgroundEnv: {},
-    env: {},
-    stdin: new PassThrough(),
-    stdout: new PassThrough(),
-    stopSignal: () => stop.promise,
+  const refused = deferred<void>();
+  holdReload(async () => {
+    holdReload(async () => {});
+    refused.resolve();
+    throw new Error("User manager is temporarily unavailable");
   });
+  const stop = deferred<void>();
+  const cli = installedPackageCli(at.dataDir, context, stop.promise);
   try {
-    await expect.poll(() => existsSync(trialPathOf(at.dataDir))).toBe(false);
+    await refused.promise;
+    expect(existsSync(trialPathOf(at.dataDir))).toBe(true);
+    await expect.poll(() => existsSync(trialPathOf(at.dataDir)), { timeout: 4_000 }).toBe(false);
     expect(existsSync(app)).toBe(false);
     expect(readFileSync(service.file, "utf8")).toBe(unit);
     expect(readFileSync(join(at.dataDir, "installed.json"), "utf8")).toBe(record);
@@ -610,7 +789,7 @@ it.each(["before", "after"] as const)(
       ...(phase === "after" ? [`--user --quiet is-active ${watched}`] : []),
       `--user --quiet is-active ${watched}`,
       "--user daemon-reload",
-      "--user restart infinitary-work.service",
+      `--user restart ${service.label}`,
     ]);
     const [program, ...packageArgs] = execStart(readFileSync(service.file, "utf8"));
     expect(

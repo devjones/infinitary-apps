@@ -62,7 +62,7 @@ import { finishRemoval, helperStatus, startHelper, workLog } from "./run";
 import { startRunAgent } from "./runAgent";
 import { type Launcher, userUnitsDir } from "./serviceLifecycle";
 import { runsSourceBuild } from "./sourceBuild";
-import { recoverRunningPackageTrial } from "./updateTrial";
+import { packageRecoveryPending, recoverRunningPackageTrial } from "./updateTrial";
 import { markLegacyWorkTask } from "./windowsTask";
 import { helperWords } from "./words";
 
@@ -312,23 +312,62 @@ const RESTARTED_EXIT = 75;
 /** Silence for a person: the home reads only the outcome line. */
 const SILENT: HelperIO = { say: () => {}, ask: async () => "" };
 
-async function recoverRestrictedPackage(context: CliContext): Promise<void> {
+const PACKAGE_RECOVERY_RETRY_MS = 1_000;
+
+function workerRemoval(context: CliContext, dataDir: string, background: BackgroundContext | null) {
+  // The worker signs out the logins it made from the user's own login session.
+  const claude = new ClaudeAuthBackend({
+    ...(context.keychain ? { keychain: context.keychain } : {}),
+    pasteCode: true,
+  });
+  const signOutClaude = async (accountDir: string) =>
+    (
+      await claude.logout({
+        providerId: CLAUDE_PROVIDER_ID,
+        accountId: basename(accountDir),
+        dir: accountDir,
+      })
+    ).login;
+  return {
+    signOutClaude,
+    removing: (holdsMaintenance?: boolean) =>
+      cleanUp({ dataDir, background, signOutClaude, holdsMaintenance }),
+  };
+}
+
+async function recoverRestrictedPackage(
+  context: CliContext,
+): Promise<"idle" | "pending" | "removed"> {
   const { place } = context;
-  if (place.retired || !place.packaged || !packageKindHere(process.resourcesPath)) return;
+  if (place.retired || !place.packaged) return "idle";
   const background = backgroundOf(context, process.getuid?.() ?? userInfo().uid);
-  if (!background || !("systemctl" in background)) return;
+  if (!background || !("systemctl" in background)) return "idle";
   const joined = new JoinedHome(place.dataDir, () => {});
   try {
-    if (!joined.readStrict()) return;
+    if (!packageRecoveryPending(place.dataDir)) return "idle";
+    if (!joined.readStrict()) {
+      if (!joined.unfinished()) return "idle";
+      const { removing } = workerRemoval(context, place.dataDir, background);
+      const result = await finishRemoval({
+        dataDir: place.dataDir,
+        say: terminalIO(context).say,
+        cleanUp: removing,
+      });
+      return result === "busy" || result?.unremoved ? "pending" : result ? "removed" : "idle";
+    }
+    if (!packageKindHere(process.resourcesPath)) return "idle";
     const release = lockFolder(place.dataDir);
     try {
-      if (joined.readStrict()) await recoverRunningPackageTrial(background);
+      if (!joined.readStrict()) return "pending";
+      await recoverRunningPackageTrial(background);
+      return packageRecoveryPending(place.dataDir) ? "pending" : "idle";
     } finally {
       release();
     }
   } catch (error) {
     // i18n-exempt: worker log, not shown in the CLI.
     workLog(place.dataDir)(`could not recover the interrupted AppImage trial: ${String(error)}`);
+    return "pending";
   }
 }
 
@@ -376,21 +415,34 @@ export async function runCli(args: readonly string[], context: CliContext): Prom
       }
     }
     if (!installed) return await runCommand(args, context, owner);
-    const stop = context.stopSignal().then(() => true);
-    const wrapped = { ...context, stopSignal: () => stop.then(() => {}) };
+    const exiting = new AbortController();
+    const stop = context.stopSignal().then(() => exiting.abort());
+    const wrapped = { ...context, stopSignal: () => stop };
     let code = 0;
     for (;;) {
-      if (owner.current().effective.disableRemoteAccess) await recoverRestrictedPackage(context);
+      const recovery = owner.current().effective.disableRemoteAccess
+        ? await recoverRestrictedPackage(context)
+        : "idle";
+      if (recovery === "removed") return 0;
+      if (exiting.signal.aborted) return code;
       if (owner.current().effective.disableRemoteAccess) {
         let unwatch: (() => void) | undefined;
-        const lifted = new Promise<false>((resolve) => {
+        let retry: ReturnType<typeof setTimeout> | undefined;
+        let onStop: (() => void) | undefined;
+        const next = await new Promise<"stop" | "lift" | "retry">((resolve) => {
+          onStop = () => resolve("stop");
+          exiting.signal.addEventListener("abort", onStop, { once: true });
           unwatch = owner.subscribe((policy) => {
-            if (!policy.effective.disableRemoteAccess) resolve(false);
+            if (!policy.effective.disableRemoteAccess) resolve("lift");
           });
+          if (recovery === "pending")
+            retry = setTimeout(() => resolve("retry"), PACKAGE_RECOVERY_RETRY_MS);
         });
-        const stopped = await Promise.race([stop, lifted]);
+        if (onStop) exiting.signal.removeEventListener("abort", onStop);
+        clearTimeout(retry);
         unwatch?.();
-        if (stopped) return code;
+        if (next === "stop") return code;
+        if (next === "retry") continue;
       }
       let suspended = false;
       code = await runCommand(
@@ -652,24 +704,8 @@ async function runCommand(
           context.workingIn?.(dataDir);
         }
       }
-      // The run is where the Claude logins Firstmate made here are signed
-      // out: the service manager starts it in this user's login session,
-      // where Claude's client keeps them (docs/helper.md, "Removed").
-      const claude = new ClaudeAuthBackend({
-        ...(context.keychain ? { keychain: context.keychain } : {}),
-        pasteCode: true,
-      });
-      const signOutClaude = async (accountDir: string) =>
-        (
-          await claude.logout({
-            providerId: CLAUDE_PROVIDER_ID,
-            accountId: basename(accountDir),
-            dir: accountDir,
-          })
-        ).login;
       const inBackground = backgroundOf(context, uid, { dataDir, spelling: folderSpelling });
-      const removing = (holdsMaintenance?: boolean) =>
-        cleanUp({ dataDir, background: inBackground, signOutClaude, holdsMaintenance });
+      const { signOutClaude, removing } = workerRemoval(context, dataDir, inBackground);
       // A removal an earlier run could not finish comes first: its home is gone.
       const finished = await finishRemoval({
         dataDir,

@@ -542,6 +542,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
         (await canKeepPackageCopy(options.background.context, installed.service)),
     );
   };
+  let stopped = false;
   const packageBackground = options.background?.context;
   const checkingRollback =
     packageKind() && packageBackground
@@ -677,7 +678,6 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
   // Dialing waits on unreferenced timers between attempts; this keeps the
   // process up while the home is out of reach.
   const alive = setInterval(() => {}, 1 << 30);
-  let stopped = false;
   const privateNetwork =
     options.privateNetwork ??
     standInPrivateNetwork(readStandIns(packaged, process.env)) ??
@@ -1251,6 +1251,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     }
     building = true;
     progress = { received: 0, state: "installing" };
+    const priorHandoff = packageInstallHandedOff;
     installingPackage = installPackageHere({
       dataDir,
       grant: dialing,
@@ -1267,6 +1268,8 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
       (result) => {
         // An installed package needs the old process to exit, not another reach probe.
         if ("installed" in result) packageInstalled = true;
+        else if ("failed" in result && result.failed === "mismatch")
+          packageInstallHandedOff = priorHandoff;
         return result;
       },
       (error: unknown) => {

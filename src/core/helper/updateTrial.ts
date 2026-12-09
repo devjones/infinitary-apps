@@ -39,7 +39,13 @@ import {
   shellAdmission,
   WORKER_FOLDER_LOCK,
 } from "./lock";
-import { type Launcher, plistString, unitWord, wantedBy } from "./serviceLifecycle";
+import {
+  type Launcher,
+  plistString,
+  systemdActivity,
+  unitWord,
+  wantedBy,
+} from "./serviceLifecycle";
 import {
   workerMaintenanceActive,
   workerMaintenanceClaim,
@@ -402,23 +408,33 @@ export function packagePublication(previous: string): string {
   return join(previous, "published-app");
 }
 
+function packagePublicationIdentity(
+  previous: string,
+  app: string,
+  legacyTrial?: string,
+): string | null {
+  const entry = lstatSync(app, { bigint: true, throwIfNoEntry: false });
+  if (!entry?.isFile() || lstatSync(dirname(app)).isSymbolicLink()) return null;
+  const actual = `${entry.dev}:${entry.ino}`;
+  try {
+    const file = packagePublication(previous);
+    if (!lstatSync(file).isFile()) return null;
+    return readFileSync(file, "utf8") === actual ? actual : null;
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+    // The old writer published the canonical AppImage before writing the trial record.
+    return legacyTrial && entry.ctimeNs < lstatSync(legacyTrial, { bigint: true }).mtimeNs
+      ? actual
+      : null;
+  }
+}
+
 export function discardPackagePublication(
   previous: string,
   app: string,
   legacyTrial?: string,
 ): void {
-  const entry = lstatSync(app, { bigint: true, throwIfNoEntry: false });
-  if (!entry?.isFile() || lstatSync(dirname(app)).isSymbolicLink()) return;
-  let owned: boolean;
-  try {
-    const identity = readFileSync(packagePublication(previous), "utf8");
-    owned = `${entry.dev}:${entry.ino}` === identity;
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
-    // The old writer published the canonical AppImage before writing the trial record.
-    owned = !!legacyTrial && entry.ctimeNs < lstatSync(legacyTrial, { bigint: true }).mtimeNs;
-  }
-  if (owned) rmSync(app, { force: true });
+  if (packagePublicationIdentity(previous, app, legacyTrial)) rmSync(app, { force: true });
 }
 
 function packageWatcherUnit(trial: Trial): string {
@@ -440,25 +456,94 @@ export function packageRollbackWatcher(dataDir: string): string | undefined {
     return packageWatcherUnit(trial);
 }
 
+export function packageRecoveryPending(dataDir: string): boolean {
+  const path = trialPath(dataDir);
+  try {
+    return !!readTrial(path).packageInstaller;
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") return false;
+    throw error;
+  }
+}
+
+async function packageWatcherStopped(
+  context: BackgroundContext | null,
+  trial: Trial,
+): Promise<boolean> {
+  if (!context || !("systemctl" in context)) return false;
+  const read = await context.systemctl([
+    "--user",
+    "show",
+    "--property=ActiveState",
+    "--value",
+    packageWatcherUnit(trial),
+  ]);
+  return read.ok && systemdActivity(read.output) === "stopped";
+}
+
 /** Local disk and manager recovery only; callers hold the work folder. */
 export async function recoverRunningPackageTrial(
   context: BackgroundContext,
   stillRunning: () => boolean = () => true,
 ): Promise<void> {
-  if (!("systemctl" in context)) return;
+  if (!("systemctl" in context) || !packageRecoveryPending(context.dataDir)) return;
   const { dataDir } = context;
   const service = readInstalledStrict(dataDir).service;
-  if (!service) return;
+  if (!service || !isPackageService(context, service)) return;
+  const trial = readTrial(trialPath(dataDir));
   const watcher = packageRollbackWatcher(dataDir);
-  if (watcher) {
-    const { code } = await context.systemctl(["--user", "--quiet", "is-active", watcher]);
-    if ((code !== 3 && code !== 4) || !stillRunning()) return;
-  }
+  if ((watcher && !(await packageWatcherStopped(context, trial))) || !stillRunning()) return;
   await recoverPackageTrial(
     dataDir,
     service.file,
     async () => (await context.systemctl(["--user", "daemon-reload"])).ok,
     !!watcher,
+  );
+}
+
+function isPackageService(context: BackgroundContext, service: Service): boolean {
+  return workLabels(context.flavor).some((label) => {
+    const expected = backgroundService(context, label);
+    return expected.file === service.file && expected.label === service.label;
+  });
+}
+
+function packageTrialPathsAreOwned(dataDir: string, trial: Trial): boolean {
+  return (
+    trial.app === join(dataDir, "app", LINUX_APP_FILE) &&
+    trial.previous === setAsidePath(dataDir) &&
+    ![dataDir, dirname(trial.app), trial.previous].some((file) =>
+      lstatSync(file, { throwIfNoEntry: false })?.isSymbolicLink(),
+    )
+  );
+}
+
+function packageRestorePairs(dataDir: string, trial: Trial, service: Service) {
+  const pairs = savedFiles(trial.previous, [service.file, join(dataDir, "installed.json")]);
+  const [, installed] = pairs;
+  if (!installed || pairs.some(({ from }) => !lstatSync(from, { throwIfNoEntry: false })?.isFile()))
+    return null;
+  const prior = z
+    .object({
+      version: z.literal(1),
+      app: z.null(),
+      service: z.object({
+        label: z.string(),
+        file: z.string(),
+      }),
+    })
+    .safeParse(JSON.parse(readFileSync(installed.from, "utf8")));
+  return prior.success &&
+    prior.data.service.file === service.file &&
+    prior.data.service.label === service.label
+    ? pairs
+    : null;
+}
+
+function restoredPackageUnit(unit: string): boolean {
+  const execStart = readFileSync(unit, "utf8").match(/^ExecStart=(\S[^\n]*)$/m)?.[1];
+  return (
+    !!execStart && !/\.AppImage\b/i.test(execStart) && /"?work"?\s+"?run"?(?:\s|$)/.test(execStart)
   );
 }
 
@@ -483,64 +568,40 @@ export async function recoverPackageTrial(
     if (!existsSync(path)) return false;
     const trial = readTrial(path);
     if (!trial.packageInstaller) return false;
+    if (!packageTrialPathsAreOwned(dataDir, trial)) return false;
+    const installed = readInstalledStrict(dataDir);
+    const service = installed.service;
+    if (
+      !service ||
+      service.file !== unit ||
+      (installed.app !== null && installed.app !== trial.app) ||
+      [dirname(unit), unit, join(dataDir, "installed.json")].some((file) =>
+        lstatSync(file, { throwIfNoEntry: false })?.isSymbolicLink(),
+      )
+    )
+      return false;
     const claim = claimPath(path, trial);
     const going = `${claim}.going`;
     const restored = `${claim}.restored`;
+    const ending = `${claim}.ending`;
+    const backup = lstatSync(trial.previous, { throwIfNoEntry: false });
+    const pairs = packageRestorePairs(dataDir, trial, service);
+    if (backup && !pairs) return false;
     if (existsSync(restored)) {
-      const ending = `${claim}.ending`;
+      if (installed.app !== null || !restoredPackageUnit(unit)) return false;
       finishPackageRollback(path, trial, existsSync(ending) ? ending : going, restored);
       return true;
     }
-    const pairs = savedFiles(trial.previous, [unit, join(dataDir, "installed.json")]);
-    const installed = readInstalledStrict(dataDir);
-    const recorded = installed.app === trial.app;
-    const ending = `${claim}.ending`;
-    const legacyApp =
-      trial.app === join(dataDir, "app", LINUX_APP_FILE) &&
-      trial.previous === setAsidePath(dataDir) &&
-      installed.service?.file === unit &&
-      (installed.app === null || recorded);
-    const recordBackup = pairs[1]?.from;
-    let legacyTrial: string | undefined;
-    if (legacyApp && recordBackup && existsSync(recordBackup)) {
-      const prior = z
-        .object({
-          version: z.literal(1),
-          app: z.null(),
-          service: z.object({
-            label: z.string(),
-            file: z.string(),
-          }),
-        })
-        .safeParse(JSON.parse(readFileSync(recordBackup, "utf8")));
-      if (
-        prior.success &&
-        prior.data.service.file === unit &&
-        prior.data.service.label === installed.service?.label
-      )
-        legacyTrial = path;
-    }
-    if (
-      legacyApp &&
-      abandonedRollback &&
-      installed.app === null &&
-      existsSync(ending) &&
-      !lstatSync(trial.previous, { throwIfNoEntry: false })
-    ) {
-      const execStart = readFileSync(unit, "utf8").match(/^ExecStart=(\S[^\n]*)$/m)?.[1];
-      // The old writer deleted its backup only after restoring both the package record and unit.
-      if (
-        !execStart ||
-        /\.AppImage\b/i.test(execStart) ||
-        !/"?work"?\s+"?run"?(?:\s|$)/.test(execStart)
-      )
-        return false;
+    if (!backup && abandonedRollback && installed.app === null && existsSync(ending)) {
+      // The old writer finished restoring both files before removing its backup.
+      if (!restoredPackageUnit(unit)) return false;
       discardPackagePublication(trial.previous, trial.app, path);
       if (!(await reload())) return false;
       writePrivate(restored, "");
       finishPackageRollback(path, trial, ending, restored);
       return true;
     }
+    if (!pairs) return false;
     if (existsSync(going)) {
       if (!abandonedRollback) return false;
     } else {
@@ -562,12 +623,11 @@ export async function recoverPackageTrial(
         throw error;
       }
     }
-    if (pairs.some(({ from }) => !existsSync(from)))
-      throw new Error("The trial backup is incomplete.");
     // Write before restoring installed.json; a later retry may see the old null app.
-    if (!installerOwnsSwitch && recorded) writePrivate(wentBackPath(dataDir), readFileSync(going));
+    if (!installerOwnsSwitch && installed.app === trial.app)
+      writePrivate(wentBackPath(dataDir), readFileSync(going));
     putBack(pairs);
-    discardPackagePublication(trial.previous, trial.app, legacyTrial);
+    discardPackagePublication(trial.previous, trial.app, path);
     if (!(await reload()))
       throw new Error("The package unit is back on disk, but systemd could not reload it.");
     writePrivate(restored, "");
@@ -620,9 +680,16 @@ export function finishTrialAcceptance(
     if (workerRecoveryPending(dataDir) || (!trial.id && !ownedLegacyBackup(dataDir, trial)))
       return "busy";
     const ending = `${claimPath(path, trial)}.ending`;
-    if (trial.packageInstaller && existsSync(ending)) {
-      const { service } = readInstalledStrict(dataDir);
-      if (!service || legacyPackageRestoreStarted(dataDir, trial, service.file)) return "gone";
+    if (trial.packageInstaller) {
+      if (!packageTrialPathsAreOwned(dataDir, trial)) return "gone";
+      const { app, service } = readInstalledStrict(dataDir);
+      if (
+        !service ||
+        app !== trial.app ||
+        (existsSync(trial.previous) && !packageRestorePairs(dataDir, trial, service)) ||
+        (existsSync(ending) && legacyPackageRestoreStarted(dataDir, trial, service.file))
+      )
+        return "gone";
     }
     if (alreadyAccepted && !existsSync(ending)) return "gone";
     return takeTrial(dataDir, discardBackup) === "ended" ? "done" : "gone";
@@ -636,34 +703,60 @@ export function endTrial(dataDir: string): boolean {
   return !!identity && finishTrialAcceptance(dataDir, identity) === "done";
 }
 
+type PackageRemoval = { app: string; finish: () => void };
+
+/** Keep the trial's receipt and runnable copy until account and service cleanup can finish. */
+export async function preparePackageRemoval(
+  dataDir: string,
+  background: BackgroundContext | null,
+): Promise<PackageRemoval | null | false> {
+  if (!packageRecoveryPending(dataDir)) return null;
+  const path = trialPath(dataDir);
+  const trial = readTrial(path);
+  if (!packageTrialPathsAreOwned(dataDir, trial)) return false;
+  const claim = claimPath(path, trial);
+  const ending = `${claim}.ending`;
+  const going = `${claim}.going`;
+  const switching = `${claim}.switching`;
+  const restored = `${claim}.restored`;
+  if (existsSync(going) || existsSync(restored)) {
+    if (!(await packageWatcherStopped(background, trial))) return false;
+    if (existsSync(going)) renameSync(going, ending);
+    else if (!existsSync(ending)) writePrivate(ending, readFileSync(path));
+    rmSync(restored, { force: true });
+  } else if (!existsSync(ending)) {
+    const takingSwitch = existsSync(switching);
+    if (takingSwitch && (!trial.packageInstaller || holderAlive(switching, trial.packageInstaller)))
+      return false;
+    renameSync(takingSwitch ? switching : claim, ending);
+  }
+  const installed = readInstalledStrict(dataDir);
+  const legacyTrial =
+    background &&
+    installed.service &&
+    isPackageService(background, installed.service) &&
+    packageRestorePairs(dataDir, trial, installed.service)
+      ? path
+      : undefined;
+  const identity = packagePublicationIdentity(trial.previous, trial.app, legacyTrial);
+  return {
+    app: trial.app,
+    finish: () => {
+      if (!packageTrialPathsAreOwned(dataDir, trial))
+        throw new Error("The package removal paths changed.");
+      const current = lstatSync(trial.app, { bigint: true, throwIfNoEntry: false });
+      if (identity && current?.isFile() && `${current.dev}:${current.ino}` === identity)
+        rmSync(trial.app, { force: true });
+      if (takeTrial(dataDir, discardBackup) !== "ended")
+        throw new Error("The package removal claim was lost.");
+      forgetWentBack(dataDir);
+    },
+  };
+}
+
 /** Do not remove units while a watcher that won the claim can still restore them. */
 export function cancelTrialForRemoval(dataDir: string): boolean {
-  const path = trialPath(dataDir);
-  const trial = existsSync(path) ? readTrial(path) : null;
-  let ownsSwitch = false;
-  if (trial?.packageInstaller) {
-    if (
-      trial.app !== join(dataDir, "app", LINUX_APP_FILE) ||
-      trial.previous !== setAsidePath(dataDir) ||
-      [dataDir, dirname(trial.app), trial.previous].some((file) =>
-        lstatSync(file, { throwIfNoEntry: false })?.isSymbolicLink(),
-      )
-    )
-      return false;
-    const switching = `${claimPath(path, trial)}.switching`;
-    ownsSwitch = existsSync(switching);
-    if (ownsSwitch && holderAlive(switching, trial.packageInstaller)) return false;
-  }
-  if (
-    takeTrial(
-      dataDir,
-      (owned) => {
-        if (owned.packageInstaller) discardPackagePublication(owned.previous, owned.app);
-        discardBackup(owned);
-      },
-      ownsSwitch,
-    ) === "restoring"
-  )
+  if (packageRecoveryPending(dataDir) || takeTrial(dataDir, discardBackup) === "restoring")
     return false;
   forgetWentBack(dataDir);
   return true;
