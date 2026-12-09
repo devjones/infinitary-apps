@@ -68,7 +68,7 @@ import { restBuilder } from "./restingBuilder";
 import { describeStatus } from "./settleService";
 import { ModelWaitError, NotAcceptedError, OpenedNothingError } from "./taskMoves";
 import { conversationRestartWake } from "./turnWakes";
-import { accountLeftOut, boundLeftOutWait, sayLeftOutOnce } from "./useOnHold";
+import { accountLeftOut, boundLeftOutWait, openUnderApproval, sayLeftOutOnce } from "./useOnHold";
 
 /** A story's card sections (`story-sections.md`). */
 const STORY_SECTIONS = contractChange("story-sections");
@@ -234,11 +234,8 @@ export class CrewSessions {
           servedSectionAsks: sectionAsks,
         });
     }
-    // Its instructions and client take the crew's approval as the conversation
-    // opens; a later change lets the conversation go (`approvalLeftOut`).
-    const opened = this.core.options.crewApproval?.(crewmate.machineId);
-    task.openedApproval = opened ? JSON.stringify(opened) : undefined;
-    const served = opened ? { ...briefed, approvalMode: opened.mode } : briefed;
+    const approvalMode = openUnderApproval(this.core, task, crewmate.machineId)?.mode;
+    const served = approvalMode ? { ...briefed, approvalMode } : briefed;
     const spec = this.core.options.sessionSpec
       ? this.core.options.sessionSpec(served, binding)
       : crewmateSessionSpec(this.core.options.paths, served, binding);

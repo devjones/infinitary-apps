@@ -1,3 +1,4 @@
+import type { CrewApproval } from "@shared/approvalMode";
 import type { FmEvent } from "@shared/events";
 import { said } from "@shared/i18n/said";
 import {
@@ -105,6 +106,21 @@ export function approvalLeftOut(
   const now = approval(core.facts.machineOf(task.id));
   if (task.backend !== "claude") return now.mode !== "full";
   return task.openedApproval !== undefined && task.openedApproval !== JSON.stringify(now);
+}
+
+/**
+ * The crew's approval a conversation opens under, for its instructions and
+ * its client; it is recorded so a later change lets the conversation go
+ * (`approvalLeftOut`).
+ */
+export function openUnderApproval(
+  core: Pick<CrewCore, "options">,
+  task: Pick<TaskRuntime, "openedApproval">,
+  machineId: string,
+): CrewApproval | undefined {
+  const opened = core.options.crewApproval?.(machineId);
+  task.openedApproval = opened ? JSON.stringify(opened) : undefined;
+  return opened;
 }
 
 /**
