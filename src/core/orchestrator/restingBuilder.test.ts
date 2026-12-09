@@ -15,13 +15,17 @@
  * wake kind and variant at once, against every kept-merge wait.
  */
 import type { ForgeCheckState } from "@shared/checkSnapshot";
+import { inLanguage } from "@shared/i18n/current";
+import { CATALOG_LANGUAGES } from "@shared/i18n/messages.generated";
+import { wordSaid } from "@shared/i18n/said";
 import { describe, expect, it } from "vitest";
 import { HEAD, PR, standingApproval } from "../../../tests/helpers/settleHarness";
 import type { InboxRow } from "../storage/inboxStore";
 import type { MergeAuthorization, MergeWait, TaskRecord } from "../storage/taskRecords";
 import type { CrewCore } from "./crewCore";
 import { CrewFacts } from "./crewFacts";
-import { WAKE_KINDS, type WakeFacts } from "./wakes";
+import { restingNotedLine } from "./restingBuilder";
+import { renderWake, WAKE_KINDS, type WakeFacts } from "./wakes";
 
 const NEWER = "b".repeat(40);
 
@@ -133,6 +137,11 @@ function variants(): Variant[] {
       rows.push({ label: "batch-rebuild:rebuild", facts: of(base) });
       continue;
     }
+    if (kind === "dependency-closed") {
+      const dependency = { key: "INF-2763", title: "Repair main", pullRequest: 1062 };
+      rows.push({ label: kind, facts: of({ kind, dependency, closed: "done", wait: "blocks" }) });
+      continue;
+    }
     rows.push({ label: kind, facts: of({ kind }) });
   }
   return rows;
@@ -232,7 +241,9 @@ function runGate(state: State, rows: readonly Variant[]) {
   } as unknown as InboxRow;
   const acked: number[] = [];
   const noted: unknown[] = [];
+  const told: (string | undefined)[] = [];
   const core = {
+    hooks: () => ({ notifyOp: (wake: { once?: string }) => told.push(wake.once) }),
     tasks: new Map(state.open ? [[record.id, {}]] : []),
     moves: { isMoving: () => false },
     options: {
@@ -249,7 +260,7 @@ function runGate(state: State, rows: readonly Variant[]) {
     },
   } as unknown as CrewCore;
   new CrewFacts(core).keepRestingQuiet(record.id);
-  return { acked, noted, inFlight: inFlight.id, words: words.id };
+  return { acked, noted, told, inFlight: inFlight.id, words: words.id };
 }
 
 function* states(): Generator<State> {
@@ -270,7 +281,7 @@ describe("a resting builder's lane gate (INF-10951), every kind against every ke
     let quieted = 0;
     for (const state of states()) {
       const expected = rests(state) && !state.open;
-      const { acked, noted, inFlight, words } = runGate(state, rows);
+      const { acked, noted, told, inFlight, words } = runGate(state, rows);
       const want = rows.flatMap((row, at) =>
         expected && QUIET_LABELS.has(row.label) ? [at + 1] : [],
       );
@@ -280,11 +291,48 @@ describe("a resting builder's lane gate (INF-10951), every kind against every ke
       expect(acked, name).not.toContain(words);
       // One timeline line for each row quieted, naming its kind.
       expect(noted, name).toEqual(want.map((id) => rows[id - 1]?.facts.kind));
+      // The captain's choice on the review: checks still running past the watch's bound tell the
+      // first mate once per version, and nothing else kept does.
+      const long = want.some((id) => rows[id - 1]?.label === "checks-settled:running");
+      expect(told, name).toEqual(long ? [`kept-checks-long:task-1:${HEAD}`] : []);
       cases += rows.length;
       quieted += want.length;
     }
     // Both sides of the rule were reached.
     expect(quieted).toBeGreaterThan(0);
     expect(cases).toBeGreaterThan(quieted);
+  });
+});
+
+// The goal's "every new timeline line in every catalog language" (INF-10951,
+// part 1), and AGENTS.md's "Every word a person reads ... goes in the
+// catalog in every catalog language": a kept row's line says its news in the
+// catalog's words for its kind, never the wake's English text for the model.
+describe("a resting builder's timeline line for a kept row", () => {
+  const kept = variants().filter((row) => QUIET_LABELS.has(row.label));
+  const named = (row: Variant) =>
+    row.facts.kind === "dependency-closed"
+      ? "INF-2763"
+      : row.facts.kind === "run-watch"
+        ? "ci"
+        : undefined;
+
+  it("is worded in every catalog language for each kind kept, naming only the task or run", () => {
+    expect(kept.map((row) => row.label).sort()).toEqual([...QUIET_LABELS].sort());
+    for (const row of kept) {
+      const facts = row.facts;
+      const line = restingNotedLine({ facts });
+      const english = inLanguage("en", () => wordSaid(line.said));
+      const wake = renderWake({ facts }).trim().split("\n")[0] ?? "";
+      expect(english, row.label).toBeDefined();
+      if (wake) expect(english, row.label).not.toContain(wake);
+      for (const language of CATALOG_LANGUAGES) {
+        const worded = inLanguage(language, () => wordSaid(line.said));
+        expect(worded, `${row.label} in ${language}`).toBeDefined();
+        if (language !== "en") expect(worded, `${row.label} in ${language}`).not.toBe(english);
+        const name = named(row);
+        if (name) expect(worded, `${row.label} in ${language}`).toContain(name);
+      }
+    }
   });
 });

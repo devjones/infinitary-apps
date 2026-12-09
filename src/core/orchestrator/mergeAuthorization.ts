@@ -1415,6 +1415,9 @@ const TIMED_WAITS: Partial<Record<MergeWait, number>> = {
   queue: 10 * 60_000,
   // The host's own merge queue tells the app nothing: its place there is read again.
   "host-queue": 60_000,
+  // The check watch stops at its bound, and a resting builder has no turn to
+  // read the checks again (INF-10951), so the kept merge reads them itself.
+  checks: 10 * 60_000,
 };
 
 const MAX_RETRY_MS = 30 * 60_000;

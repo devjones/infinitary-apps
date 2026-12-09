@@ -2125,6 +2125,16 @@ keptQueueOwn
 keptRefused	place	
 keptRepair		
 keptRestingEnded		
+keptRestingNewsBaseEnded		
+keptRestingNewsChecks		
+keptRestingNewsDependencyClosed	task	
+keptRestingNewsJobBound		
+keptRestingNewsJobEnded		
+keptRestingNewsMergeLine		
+keptRestingNewsMergeRefused		
+keptRestingNewsRebuildCancelled		
+keptRestingNewsRunPassed	run	
+keptRestingNewsTrialNotStarted		
 keptRestingNoted	news	
 keptReview	who	
 keptReviewChanges	who	

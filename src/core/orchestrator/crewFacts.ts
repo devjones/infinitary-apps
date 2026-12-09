@@ -41,7 +41,7 @@ import { blockedText, gateText } from "./intake";
 import type { PersonalBriefFacts } from "./intentBrief";
 import { keptMergeRestsNow } from "./mergeAuthorization";
 import { candidateFrameBytes, overFrame, type Remark } from "./promptContext";
-import { type LaneRest, quietRow, restingNotedLine } from "./restingBuilder";
+import { type LaneRest, longChecksWake, quietRow, restingNotedLine } from "./restingBuilder";
 import { reviewCoversHead, reviewPassesUnpushed } from "./reviewCarry";
 import {
   type GuidanceUnfit,
@@ -464,6 +464,8 @@ export class CrewFacts {
         news: false,
         data: { said: line.said, restingKept: row.facts?.kind },
       });
+      const long = longChecksWake(lane.record, row.facts);
+      if (long) this.core.hooks().notifyOp(long, "agent", taskId);
     }
     inbox.ack(quiet.map((row) => row.id));
   }

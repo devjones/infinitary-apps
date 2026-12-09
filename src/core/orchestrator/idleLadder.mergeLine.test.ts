@@ -89,6 +89,49 @@ describe("a kept merge waiting in a line is not a stall (INF-4497 finding 2)", (
     supervisor.disposeAll();
   });
 
+  it("tells a crewmate whose conversation stays open once why it is quiet, and raises nothing", async () => {
+    const harness = await approved();
+    const { crewmate, ops, supervisor, taskId } = harness;
+    harness.forge.hostQueue = true;
+    supervisor.cardActions.act(harness.card.id, "merge");
+    await vi.waitFor(() =>
+      expect(harness.authorization()).toMatchObject({
+        status: "standing",
+        waiting: { on: "host-queue", head: APPROVED },
+      }),
+    );
+    const approval = harness.authorization();
+    if (!approval) throw new Error("the click kept no approval");
+    // A conversation with no saved session to reopen is not ended (`restBuilder`): it stays open
+    // until a turn saves one again.
+    harness.tasks.turns.setSessionFile(taskId, null);
+    const idleSince = harness.tasks.get(taskId)?.idleSince ?? Date.now();
+    const prompts = crewmate.promptCalls.length;
+    supervisor.watch.reconcileIdle(idleSince + minutes(10) - 1);
+    await tick();
+    expect(crewmate.promptCalls).toHaveLength(prompts);
+    expect(restingEnded(harness.tasks, taskId)).toEqual([]);
+    // The one notice, in the nudge's place: its words name the queue and the version.
+    supervisor.watch.reconcileIdle(idleSince + minutes(10));
+    await vi.waitFor(() => expect(crewmate.promptCalls).toHaveLength(prompts + 1));
+    expect(crewmate.promptCalls.at(-1)).toContain(
+      renderWake(mergeLineWake(approval, "host-queue", APPROVED)),
+    );
+    await endTurn(crewmate, taskId, "Waiting for the merge queue.");
+    const since = harness.tasks.get(taskId)?.idleSince ?? idleSince;
+    for (const idle of [10, 20, 50, 80, 300]) {
+      supervisor.watch.reconcileIdle(since + minutes(idle));
+      await tick();
+    }
+    expect(crewmate.promptCalls).toHaveLength(prompts + 1);
+    // That turn saved its conversation, so the builder rests from then on.
+    expect(restingEnded(harness.tasks, taskId)).toHaveLength(1);
+    expect(supervisor.sessions.conversationHeld(taskId)).toBe(false);
+    expect(idleWakes(ops)).toEqual([]);
+    expect(harness.cards().some((card) => card.id === `card-stall-${taskId}`)).toBe(false);
+    supervisor.disposeAll();
+  });
+
   it("rests while its checks still run with none failed, as the queue does", async () => {
     const harness = await approved();
     const { crewmate, ops, supervisor, taskId } = harness;

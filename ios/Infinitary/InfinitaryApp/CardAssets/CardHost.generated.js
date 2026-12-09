@@ -73664,6 +73664,318 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Your approved change waits to merge, so its crewmate stopped for now. It starts again for a fix, or when you or the first mate write to it.`;
   }
+  function keptRestingNewsBaseEnded() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `انتهت الموافقة على التغيير الذي يُبنى عليه`;
+      case "de":
+        return `die Bestätigung der Änderung, auf der sie aufbaut, ist beendet`;
+      case "es":
+        return `terminó la aprobación del cambio sobre el que se construye`;
+      case "fr":
+        return `l’approbation de la modification sur laquelle elle s’appuie a pris fin`;
+      case "ja":
+        return `土台にしている変更の承認が終了しました`;
+      case "ko":
+        return `이 변경의 바탕이 되는 변경의 승인이 끝났어요`;
+      case "pt-BR":
+        return `a aprovação da alteração em que ela se baseia terminou`;
+      case "ru":
+        return `одобрение изменения, на котором оно основано, закончилось`;
+      case "vi":
+        return `phê duyệt của thay đổi mà nó dựa trên đã kết thúc`;
+      case "zh-Hans":
+        return `它所基于的改动的批准已结束`;
+      case "zh-Hant":
+        return `它所依據的變更的核准已結束`;
+      case "en-XA":
+        return `[ţĥé áþþŕöṽáļ öƒ ţĥé çĥáñĝé îţ ƀûîļðš öñ éñðéð ~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮the approval of the change it builds on ended‬`;
+    }
+    return `the approval of the change it builds on ended`;
+  }
+  function keptRestingNewsChecks() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ما زالت فحوصاته جارية`;
+      case "de":
+        return `ihre Überprüfungen laufen noch`;
+      case "es":
+        return `sus comprobaciones siguen en curso`;
+      case "fr":
+        return `ses vérifications sont toujours en cours`;
+      case "ja":
+        return `チェックはまだ実行中です`;
+      case "ko":
+        return `검사가 아직 진행 중이에요`;
+      case "pt-BR":
+        return `as verificações ainda estão em andamento`;
+      case "ru":
+        return `его проверки ещё идут`;
+      case "vi":
+        return `các kiểm tra vẫn đang chạy`;
+      case "zh-Hans":
+        return `它的检查仍在运行`;
+      case "zh-Hant":
+        return `它的檢查仍在執行`;
+      case "en-XA":
+        return `[îţš çĥéçķš áŕé šţîļļ ŕûññîñĝ ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮its checks are still running‬`;
+    }
+    return `its checks are still running`;
+  }
+  function keptRestingNewsDependencyClosed(input2) {
+    const task = input2.task;
+    switch (currentLanguage()) {
+      case "ar":
+        return `أُغلقت ${task} التي كان ينتظرها`;
+      case "de":
+        return `${task}, worauf sie gewartet hat, ist abgeschlossen`;
+      case "es":
+        return `${task}, que esperaba, se cerró`;
+      case "fr":
+        return `${task}, qu’elle attendait, est terminée`;
+      case "ja":
+        return `待っていた ${task} が終了しました`;
+      case "ko":
+        return `기다리던 ${task}이(가) 닫혔어요`;
+      case "pt-BR":
+        return `${task}, que ela aguardava, foi encerrada`;
+      case "ru":
+        return `${task}, которую оно ждало, закрыта`;
+      case "vi":
+        return `${task}, việc nó đang chờ, đã đóng`;
+      case "zh-Hans":
+        return `它在等待的 ${task} 已关闭`;
+      case "zh-Hant":
+        return `它在等待的 ${task} 已關閉`;
+      case "en-XA":
+        return `[${task}, ŵĥîçĥ îţ ŵáîţéð öñ, çļöšéð ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${task}‮, which it waited on, closed‬`;
+    }
+    return `${task}, which it waited on, closed`;
+  }
+  function keptRestingNewsJobBound() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بلغت مهمة في الخلفية حدها الزمني`;
+      case "de":
+        return `ein Hintergrundjob hat sein Zeitlimit erreicht`;
+      case "es":
+        return `un trabajo en segundo plano llegó a su límite de tiempo`;
+      case "fr":
+        return `une tâche en arrière-plan a atteint sa limite de temps`;
+      case "ja":
+        return `バックグラウンドのジョブが時間の上限に達しました`;
+      case "ko":
+        return `백그라운드 작업이 시간 제한에 도달했어요`;
+      case "pt-BR":
+        return `um trabalho em segundo plano atingiu o limite de tempo`;
+      case "ru":
+        return `фоновое задание достигло предела времени`;
+      case "vi":
+        return `một tác vụ nền đã chạm giới hạn thời gian`;
+      case "zh-Hans":
+        return `一个后台作业已达到时间上限`;
+      case "zh-Hant":
+        return `一個背景工作已達到時間上限`;
+      case "en-XA":
+        return `[á ƀáçķĝŕöûñð ĵöƀ ŕéáçĥéð îţš ţîɱé ļîɱîţ ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮a background job reached its time limit‬`;
+    }
+    return `a background job reached its time limit`;
+  }
+  function keptRestingNewsJobEnded() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `انتهت مهمة في الخلفية`;
+      case "de":
+        return `ein Hintergrundjob ist beendet`;
+      case "es":
+        return `terminó un trabajo en segundo plano`;
+      case "fr":
+        return `une tâche en arrière-plan s’est terminée`;
+      case "ja":
+        return `バックグラウンドのジョブが終了しました`;
+      case "ko":
+        return `백그라운드 작업이 끝났어요`;
+      case "pt-BR":
+        return `um trabalho em segundo plano terminou`;
+      case "ru":
+        return `фоновое задание завершилось`;
+      case "vi":
+        return `một tác vụ nền đã kết thúc`;
+      case "zh-Hans":
+        return `一个后台作业已结束`;
+      case "zh-Hant":
+        return `一個背景工作已結束`;
+      case "en-XA":
+        return `[á ƀáçķĝŕöûñð ĵöƀ éñðéð ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮a background job ended‬`;
+    }
+    return `a background job ended`;
+  }
+  function keptRestingNewsMergeLine() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ما زال ينتظر الدمج`;
+      case "de":
+        return `sie wartet noch aufs Zusammenführen`;
+      case "es":
+        return `todavía espera a fusionarse`;
+      case "fr":
+        return `elle attend toujours sa fusion`;
+      case "ja":
+        return `まだマージを待っています`;
+      case "ko":
+        return `아직 병합을 기다리고 있어요`;
+      case "pt-BR":
+        return `ela ainda aguarda a mesclagem`;
+      case "ru":
+        return `оно всё ещё ждёт слияния`;
+      case "vi":
+        return `thay đổi vẫn đang chờ gộp`;
+      case "zh-Hans":
+        return `它仍在等待合并`;
+      case "zh-Hant":
+        return `它仍在等待合併`;
+      case "en-XA":
+        return `[îţ îš šţîļļ ŵáîţîñĝ ţö ɱéŕĝé ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮it is still waiting to merge‬`;
+    }
+    return `it is still waiting to merge`;
+  }
+  function keptRestingNewsMergeRefused() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الدمج ينتظر مجددًا، وموافقتك محفوظة`;
+      case "de":
+        return `ihr Zusammenführen wartet erneut, und deine Bestätigung bleibt bestehen`;
+      case "es":
+        return `su fusión vuelve a esperar y tu aprobación se mantiene`;
+      case "fr":
+        return `sa fusion attend de nouveau, et votre approbation est conservée`;
+      case "ja":
+        return `マージは再び待機中で、承認はそのまま残ります`;
+      case "ko":
+        return `병합이 다시 기다리고 있고, 승인은 유지돼요`;
+      case "pt-BR":
+        return `a mesclagem aguarda de novo, e sua aprovação está guardada`;
+      case "ru":
+        return `его слияние снова ждёт, ваше одобрение сохранено`;
+      case "vi":
+        return `lệnh gộp lại đang chờ, và phê duyệt của bạn được giữ lại`;
+      case "zh-Hans":
+        return `它的合并再次等待，你的批准已保留`;
+      case "zh-Hant":
+        return `它的合併再次等待，你的核准會保留`;
+      case "en-XA":
+        return `[îţš ɱéŕĝé ŵáîţš áĝáîñ, áñð ýöûŕ áþþŕöṽáļ îš ķéþţ ~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮its merge waits again, and your approval is kept‬`;
+    }
+    return `its merge waits again, and your approval is kept`;
+  }
+  function keptRestingNewsRebuildCancelled() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أُلغيت إعادة بناء للدفعة`;
+      case "de":
+        return `ein Neuaufbau für die Sammelprüfung wurde abgebrochen`;
+      case "es":
+        return `se canceló una reconstrucción del lote`;
+      case "fr":
+        return `une reconstruction groupée a été annulée`;
+      case "ja":
+        return `一括チェック用の作り直しが取り消されました`;
+      case "ko":
+        return `일괄 검사용 다시 만들기가 취소됐어요`;
+      case "pt-BR":
+        return `uma reconstrução do lote foi cancelada`;
+      case "ru":
+        return `пересборка для пакета отменена`;
+      case "vi":
+        return `một lần dựng lại cho lô đã bị hủy`;
+      case "zh-Hans":
+        return `一次批量重建已取消`;
+      case "zh-Hant":
+        return `一次批次重建已取消`;
+      case "en-XA":
+        return `[á ƀáţçĥ ŕéƀûîļð ŵáš çáñçéļļéð ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮a batch rebuild was cancelled‬`;
+    }
+    return `a batch rebuild was cancelled`;
+  }
+  function keptRestingNewsRunPassed(input2) {
+    const run = input2.run;
+    switch (currentLanguage()) {
+      case "ar":
+        return `نجح التشغيل ${run}`;
+      case "de":
+        return `der Lauf ${run} war erfolgreich`;
+      case "es":
+        return `la ejecución ${run} se superó`;
+      case "fr":
+        return `l’exécution ${run} a réussi`;
+      case "ja":
+        return `実行 ${run} が合格しました`;
+      case "ko":
+        return `실행 ${run}이(가) 통과했어요`;
+      case "pt-BR":
+        return `a execução ${run} passou`;
+      case "ru":
+        return `запуск ${run} пройден`;
+      case "vi":
+        return `lượt chạy ${run} đã đạt`;
+      case "zh-Hans":
+        return `运行 ${run} 已通过`;
+      case "zh-Hant":
+        return `執行 ${run} 已通過`;
+      case "en-XA":
+        return `[ţĥé ŕûñ ${run} þáššéð ~~~~~]`;
+      case "ar-XB":
+        return `‮the run ‬${run}‮ passed‬`;
+    }
+    return `the run ${run} passed`;
+  }
+  function keptRestingNewsTrialNotStarted() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يبدأ فحص الدفعة`;
+      case "de":
+        return `eine Sammelprüfung hat nicht begonnen`;
+      case "es":
+        return `una comprobación del lote no empezó`;
+      case "fr":
+        return `une vérification groupée n’a pas démarré`;
+      case "ja":
+        return `一括チェックが始まりませんでした`;
+      case "ko":
+        return `일괄 검사가 시작되지 않았어요`;
+      case "pt-BR":
+        return `uma verificação em lote não começou`;
+      case "ru":
+        return `проверка пакета не началась`;
+      case "vi":
+        return `một lần kiểm tra lô chưa bắt đầu`;
+      case "zh-Hans":
+        return `一次批量检查没有开始`;
+      case "zh-Hant":
+        return `一次批次檢查沒有開始`;
+      case "en-XA":
+        return `[á ƀáţçĥ çĥéçķ ðîð ñöţ šţáŕţ ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮a batch check did not start‬`;
+    }
+    return `a batch check did not start`;
+  }
   function keptRestingNoted(input2) {
     const news = input2.news;
     switch (currentLanguage()) {
@@ -193902,6 +194214,16 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     keptRefused,
     keptRepair,
     keptRestingEnded,
+    keptRestingNewsBaseEnded,
+    keptRestingNewsChecks,
+    keptRestingNewsDependencyClosed,
+    keptRestingNewsJobBound,
+    keptRestingNewsJobEnded,
+    keptRestingNewsMergeLine,
+    keptRestingNewsMergeRefused,
+    keptRestingNewsRebuildCancelled,
+    keptRestingNewsRunPassed,
+    keptRestingNewsTrialNotStarted,
     keptRestingNoted,
     keptReview,
     keptReviewChanges,
@@ -199405,6 +199727,16 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "keptRefused": ["place"],
     "keptRepair": [],
     "keptRestingEnded": [],
+    "keptRestingNewsBaseEnded": [],
+    "keptRestingNewsChecks": [],
+    "keptRestingNewsDependencyClosed": ["task"],
+    "keptRestingNewsJobBound": [],
+    "keptRestingNewsJobEnded": [],
+    "keptRestingNewsMergeLine": [],
+    "keptRestingNewsMergeRefused": [],
+    "keptRestingNewsRebuildCancelled": [],
+    "keptRestingNewsRunPassed": ["run"],
+    "keptRestingNewsTrialNotStarted": [],
     "keptRestingNoted": ["news"],
     "keptReview": ["who"],
     "keptReviewChanges": ["who"],

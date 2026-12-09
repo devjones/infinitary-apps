@@ -1,5 +1,5 @@
 import { type ForgeCheckState, isRedCheckState } from "@shared/checkSnapshot";
-import { type Said, said, saidLine } from "@shared/i18n/said";
+import { type Said, type SaidPart, said, saidLine, saidPart } from "@shared/i18n/said";
 import type { TaskRecord } from "../storage/taskRecords";
 import { TaskService } from "../tasks/taskService";
 import type { CrewCore } from "./crewCore";
@@ -9,7 +9,7 @@ import {
   restsOn,
   standingAuthorization,
 } from "./mergeAuthorization";
-import { renderWake, type WakeEnvelope, type WakeFacts } from "./wakes";
+import type { TypedWake, WakeEnvelope, WakeFacts } from "./wakes";
 
 /**
  * An approved change's builder rests (INF-10951; docs/forge.md, "A requested
@@ -97,13 +97,68 @@ export function restingEndedLine(): { text: string; said: Said } {
   return saidLine(said("keptRestingEnded"));
 }
 
-/** The timeline line for a row kept from a resting builder: the first line of what it said. */
-export function restingNotedLine(row: Pick<WakeEnvelope, "facts" | "text" | "ways">): {
-  text: string;
-  said: Said;
-} {
-  const first = renderWake(row).trim().split("\n")[0] ?? "";
-  return saidLine(said("keptRestingNoted", { news: first }));
+/**
+ * What a kept row's news says on the timeline, in the catalog's words for its
+ * kind: never the wake's own text, which is English written for the model.
+ * Its fills are names only (a task's key, a run's name).
+ */
+function restingNews(facts: WakeFacts | undefined): SaidPart {
+  switch (facts?.kind) {
+    case "checks-settled":
+      return saidPart("keptRestingNewsChecks");
+    case "merge-continued":
+      return saidPart("keptRestingNewsMergeRefused");
+    case "batch-trial-not-started":
+      return saidPart("keptRestingNewsTrialNotStarted");
+    case "base-approval-ended":
+      return saidPart("keptRestingNewsBaseEnded");
+    case "dependency-closed":
+      return saidPart("keptRestingNewsDependencyClosed", { task: facts.dependency.key });
+    case "run-watch":
+      return saidPart("keptRestingNewsRunPassed", { run: facts.name });
+    case "job-exit":
+      return saidPart("keptRestingNewsJobEnded");
+    case "job-bound":
+      return saidPart("keptRestingNewsJobBound");
+    case "batch-rebuild":
+      return saidPart("keptRestingNewsRebuildCancelled");
+    default:
+      return saidPart("keptRestingNewsMergeLine");
+  }
+}
+
+/** The timeline line for a row kept from a resting builder. */
+export function restingNotedLine(row: Pick<WakeEnvelope, "facts">): { text: string; said: Said } {
+  return saidLine(said("keptRestingNoted", { news: restingNews(row.facts) }));
+}
+
+/**
+ * The first mate's one wake when a resting change's checks run past the
+ * check watch's bound (the captain's choice on INF-10957's review): the kept
+ * merge reads them again on its own timer and merges once they pass, so the
+ * builder is not woken, and the first mate hears once per version in case
+ * they look stuck. Null for any other kept row.
+ */
+export function longChecksWake(
+  record: Pick<TaskRecord, "id" | "title">,
+  facts: WakeFacts | undefined,
+): TypedWake | null {
+  if (facts?.kind !== "checks-settled" || facts.outcome !== "timed-out" || !facts.head) return null;
+  const running = (facts.checks ?? [])
+    .filter((check) => check.state === "pending")
+    .map((check) => check.name);
+  const names = running.length > 0 ? ` (${running.join(", ")})` : "";
+  return {
+    facts: {
+      kind: "settled",
+      task: { id: record.id, title: record.title },
+      // i18n-exempt: the kept merge's settle name, as its other wakes give it to the first mate
+      chose: "merge-pr (kept)",
+      // i18n-exempt: served to the first mate's model, never shown to a person
+      outcome: `The captain's kept merge approval waits on the checks of ${facts.head}, which still run${names} past the host's watch of them, and its crewmate's conversation has ended while the change waits. The host reads those checks again on its own every 10 to 30 minutes and merges once they pass, so nothing is needed unless they look stuck; if they do, steer the crewmate to read them, or tell the captain.`,
+    },
+    once: `kept-checks-long:${record.id}:${facts.head}`,
+  };
 }
 
 /**

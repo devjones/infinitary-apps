@@ -249,6 +249,8 @@ An approved change whose kept approval waits at the task's current version on so
 While no conversation is open, `CrewFacts.keepRestingQuiet` runs before every read of what the lane delivers (`deliverableRows`), before a host steer opens the conversation (`CrewSteer.steerInWords`) and before a job's result does (`CrewWatch.deliverJobResult`): each row still due whose kind asks nothing of a resting builder (`quietWhileResting`, `src/core/orchestrator/restingBuilder.ts`) gets one timeline line naming what it said and is acknowledged, never delivered.
 A row already in a turn's hands, words with no kind, and every other kind stay on the lane and open the saved conversation as before; while a conversation is open, or once the version moves or the approval ends, nothing is kept back.
 A kind the list does not name is delivered, so a new wake never stalls an approved change in silence.
+A kept row says its news in the catalog's words for its kind, never the wake's own text, which is written for the model (`restingNotedLine`).
+Checks still running when the check watch stops at its bound are kept too, and wake the first mate once for that version (`longChecksWake`); the kept merge reads those checks again on its own timer.
 
 ## A lane behind a hand-over of files
 
