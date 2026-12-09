@@ -14,6 +14,7 @@ import {
   linuxReadiness,
   pauseInstalledWorker,
   readInstalled,
+  readInstalledStrict,
   recoverWorker,
   restartInBackground,
   resumeInBackground,
@@ -35,6 +36,7 @@ import { type Launcher, wantedBy } from "./serviceLifecycle";
 import {
   beginWatchedTrial,
   disarmTrial,
+  ownsPackageRemovalService,
   putBack,
   reservePackageSwitch,
   resumeAppImageTrial,
@@ -311,7 +313,7 @@ export async function updateFromHome(
     if (state === null) {
       if (watch && !disarm()) return restricted();
       rmSync(kept, { recursive: true, force: true });
-      putBack(aside, previous);
+      if (aside.length) putBack(aside, previous);
       if (restored && before.service && background)
         await resumePausedWorker(background, before.service);
       return restricted();
@@ -323,7 +325,7 @@ export async function updateFromHome(
     ) {
       if (watch && !disarm()) return { firstmate: "refused", reason: "not-kept" };
       rmSync(kept, { recursive: true, force: true });
-      putBack(aside, previous);
+      if (aside.length) putBack(aside, previous);
       if (before.service) await resumePausedWorker(background, before.service);
       return { firstmate: "refused", reason: "not-kept" };
     }
@@ -337,7 +339,7 @@ export async function updateFromHome(
         rmSync(kept, { recursive: true, force: true });
         if (watch || signal) {
           if (watch && !disarm()) return { firstmate: "refused", reason: "not-kept" };
-          putBack(aside, previous);
+          if (aside.length) putBack(aside, previous);
           if (before.service && background) await resumePausedWorker(background, before.service);
         }
         return { firstmate: "refused", reason: "not-kept" };
@@ -489,17 +491,20 @@ export async function removeFromHome(context: FromHomeContext): Promise<WorkOutc
   if (!maintenance) return { firstmate: "refused", reason: "busy" };
   try {
     const joinedHome = new JoinedHome(dataDir, () => {});
-    const joined = joinedHome.read();
+    const joined = joinedHome.readStrict();
     if (!joined && !joinedHome.unfinished()) return { firstmate: "refused", reason: "not-joined" };
     // A removal that has not finished has let its home go already, whichever it was.
     if (joined && !expectedHere(joined.grant, context.expected))
       return { firstmate: "refused", reason: "other-home" };
-    const { service } = readInstalled(dataDir);
+    const { service } = readInstalledStrict(dataDir);
+    if (!ownsPackageRemovalService(dataDir, background, service))
+      return { firstmate: "refused", reason: "busy" };
     const release = await takeFolder(context, service);
     if (signal?.aborted) {
       if (release) {
         release();
-        if (service && background) await resumePausedWorker(background, service);
+        if (service && background && ownsPackageRemovalService(dataDir, background, service))
+          await resumePausedWorker(background, service);
       }
       return restricted();
     }
@@ -507,6 +512,8 @@ export async function removeFromHome(context: FromHomeContext): Promise<WorkOutc
     let outcome: WorkOutcome;
     let claudeLater = false;
     try {
+      if (!ownsPackageRemovalService(dataDir, background, service))
+        return { firstmate: "refused", reason: "busy" };
       // Noted as not finished until the removal says what it could not remove.
       if (joined)
         joinedHome.leave(
@@ -534,7 +541,13 @@ export async function removeFromHome(context: FromHomeContext): Promise<WorkOutc
     // The Claude login Firstmate made here is signed out only in this user's
     // login session, by the work's own run: started again now, the agent does
     // that and finishes the removal, or does at the next login.
-    if (claudeLater && service && background) await resumeInBackground(background, service);
+    if (
+      claudeLater &&
+      service &&
+      background &&
+      ownsPackageRemovalService(dataDir, background, service)
+    )
+      await resumeInBackground(background, service);
     return outcome;
   } finally {
     maintenance();

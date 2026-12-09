@@ -41,9 +41,10 @@ import {
   WORKER_FOLDER_LOCK,
 } from "./lock";
 import {
+  detachedPackagePair,
+  guardPackageRemovalUnit,
   packageBackupCanBeDisposed,
   packageRestorePairs,
-  packageUnitRoute,
   restoredPackageUnit,
   unitBelongsToFolder,
 } from "./packageRecoveryFiles";
@@ -522,6 +523,19 @@ function isPackageService(context: BackgroundContext, service: Service): boolean
   });
 }
 
+export function ownsPackageRemovalService(
+  dataDir: string,
+  background: BackgroundContext | null,
+  service: Service | null,
+): boolean {
+  if (!packageRecoveryPending(dataDir) || !service) return true;
+  return (
+    !!background &&
+    isPackageService(background, service) &&
+    unitBelongsToFolder(dataDir, service.file)
+  );
+}
+
 function packageTrialPathsAreOwned(dataDir: string, trial: Trial): boolean {
   return (
     trial.app === join(dataDir, "app", LINUX_APP_FILE) &&
@@ -606,6 +620,8 @@ export async function recoverPackageTrial(
       return true;
     }
     if (!pairs) return false;
+    const ownsBackup = disposalBackupIdentity(dataDir, trial.previous);
+    if (!ownsBackup || !canDisposePackage(dataDir, trial, true)) return false;
     if (existsSync(going)) {
       if (!abandonedRollback) return false;
     } else {
@@ -634,8 +650,12 @@ export async function recoverPackageTrial(
     discardPackagePublication(trial.previous, trial.app, path);
     if (!(await reload()))
       throw new Error("The package unit is back on disk, but systemd could not reload it.");
+    if (
+      disposalBackupIdentity(dataDir, trial.previous) !== ownsBackup ||
+      !canDisposePackage(dataDir, trial, false)
+    )
+      return false;
     writePrivate(restored, "");
-    if (!canDisposePackage(dataDir, trial, true)) return false;
     finishPackageRollback(path, trial, going, restored);
     return true;
   } finally {
@@ -757,7 +777,8 @@ export async function preparePackageRemoval(
   const { service } = installed;
   if (
     service &&
-    ((background && !isPackageService(background, service)) ||
+    (!background ||
+      !isPackageService(background, service) ||
       (existsSync(service.file) && !unitBelongsToFolder(dataDir, service.file)))
   )
     return false;
@@ -773,8 +794,9 @@ export async function preparePackageRemoval(
         const verified = packageRestorePairs(dataDir, trial.previous, service);
         if (verified) putBack(verified);
       }
-      if (!restoredPackageUnit(dataDir, service.file, true)) return false;
-      return (await background.systemctl(["--user", "daemon-reload"])).ok;
+      const safe = restoredPackageUnit(dataDir, service.file);
+      guardPackageRemovalUnit(service.file, !safe);
+      return (await background.systemctl(["--user", "daemon-reload"])).ok && safe;
     },
     finish: () => {
       if (!packageTrialPathsAreOwned(dataDir, trial))
@@ -960,18 +982,12 @@ export function watcherScript(
   if (at.packageCopy) {
     const install = restore.restore.find(({ to }) => basename(to) === "installed.json");
     const unit = restore.restore.find(({ to }) => to !== install?.to);
-    if (!install || !unit || !restoredPackageUnit(dataDir, unit.from))
+    if (!install || !unit)
       throw new Error("A package rollback needs its own unit and install record.");
-    const saved = readFileSync(unit.from, "utf8");
-    const route = q(packageUnitRoute(saved));
-    // i18n-exempt: the saved command must still be the one verified when generating the watcher.
-    const start = q(saved.split("\n").find((line) => line.startsWith("ExecStart=")) ?? "");
-    // i18n-exempt: both paths must be the local work unit even when the user label is shared.
+    // i18n-exempt: the shell can restore only the backup directory verified at admission.
     lines.push(
-      `unit_route() { [ ! -L "$1" ] && [ -f "$1" ] && [ "$(grep -E '^(ExecCondition|StandardOutput)=' "$1")" = ${route} ]; }`,
       `id=$(stat -c '%d:%i' ${backup} 2>/dev/null || stat -f '%d:%i' ${backup}) && [ "$id" = ${q(backupId ?? "")} ] && [ ! -L ${backup} ] || exit 1`,
-      `unit_route ${q(unit.from)} && [ "$(grep '^ExecStart=' ${q(unit.from)})" = ${start} ] && { { [ ! -e ${q(unit.to)} ] && [ ! -L ${q(unit.to)} ]; } || unit_route ${q(unit.to)}; } || exit 1`,
-      `[ ! -L ${q(install.from)} ] && [ -f ${q(install.from)} ] || exit 1`,
+      ...detachedPackagePair(dataDir, at.previous, { file: unit.to, label: basename(unit.to) }),
     );
     // i18n-exempt: only a replacement that reached the install record can fail activation.
     lines.push(`if ! cmp -s ${q(install.from)} ${q(install.to)}; then`, ...publishNotice, "fi");
@@ -1729,12 +1745,12 @@ export function setAside(
   previous: string,
   items: readonly { path: string; move?: boolean }[],
 ): RestorePair[] {
-  mkdirSync(previous, { recursive: true, mode: 0o700 });
+  mkdirSync(dirname(previous), { recursive: true, mode: 0o700 });
+  mkdirSync(previous, { mode: 0o700 });
   const pairs: RestorePair[] = [];
   items.forEach(({ path, move }, index) => {
     if (!existsSync(path)) return;
     const from = join(previous, `${index}-${basename(path)}`);
-    rmSync(from, { recursive: true, force: true });
     if (move) renameSync(path, from);
     else cpSync(path, from, { recursive: true, verbatimSymlinks: true, preserveTimestamps: true });
     pairs.push({ from, to: path, ...(move ? {} : { copy: true as const }) });

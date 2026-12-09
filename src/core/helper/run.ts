@@ -140,6 +140,7 @@ import {
   type BackgroundContext,
   readAutomaticStartup,
   readInstalled,
+  readInstalledStrict,
   retireStrays,
   separateMac,
 } from "./background";
@@ -165,6 +166,8 @@ import {
 } from "./update";
 import {
   finishTrialAcceptance,
+  ownsPackageRemovalService,
+  packageRecoveryPending,
   recoverRunningPackageTrial,
   resumeAppImageTrial,
   resumeMacTrial,
@@ -1514,6 +1517,18 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
           }
           removalClaim = claim;
           try {
+            if (
+              packageRecoveryPending(dataDir) &&
+              !ownsPackageRemovalService(
+                dataDir,
+                options.background?.context ?? null,
+                readInstalledStrict(dataDir).service,
+              )
+            ) {
+              claim();
+              removalClaim = undefined;
+              return;
+            }
             joinedHome.leave(
               { name: homeLabel(place, name), reason: "removed", at: (options.now ?? Date.now)() },
               options.cleanUp ? [] : undefined,
@@ -1706,7 +1721,7 @@ export async function finishRemoval(options: {
 }): Promise<CleanUpResult | "busy" | null> {
   const { dataDir, say } = options;
   const joinedHome = new JoinedHome(dataDir, () => {});
-  if (joinedHome.readStrict() || !joinedHome.unfinished()) return null;
+  if (!joinedHome.unfinished() || joinedHome.savedByNewer() || joinedHome.readStrict()) return null;
   let release: () => void;
   try {
     release = lockFolder(dataDir);
@@ -1717,7 +1732,8 @@ export async function finishRemoval(options: {
   }
   try {
     // Read again under the lock: another run may have finished it, or a join begun.
-    if (joinedHome.readStrict() || !joinedHome.unfinished()) return null;
+    if (!joinedHome.unfinished() || joinedHome.savedByNewer() || joinedHome.readStrict())
+      return null;
     const result = await options.cleanUp();
     say(
       helperWords.cleanedUp(

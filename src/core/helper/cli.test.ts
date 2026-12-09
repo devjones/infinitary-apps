@@ -1,11 +1,12 @@
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { PassThrough } from "node:stream";
 import { OWN_IDENTITY } from "@shared/codeNames";
+import * as m from "@shared/i18n/messages.generated";
 import { describe, expect, it, vi } from "vitest";
 import { deferred } from "../../../tests/helpers/deferred";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
-import { serviceLabel } from "./background";
+import { serviceLabel, writeInstalled } from "./background";
 import { runCli } from "./cli";
 import * as worker from "./run";
 
@@ -52,6 +53,52 @@ describe("the work's run on a Windows PC with no home joined", () => {
     expect(code).toBe(1);
     expect(asked).toEqual([["/Delete", "/TN", serviceLabel("dev"), "/F"]]);
   });
+});
+
+it("reports a newer grant and pauses the registered worker without completing removal", async () => {
+  const dataDir = scratchDir("infinitary-newer-join-");
+  const grant = '{"version":2}';
+  writeFileSync(join(dataDir, "home.json"), grant);
+  const registered = `${serviceLabel("dev")}.service`;
+  writeInstalled(dataDir, {
+    app: null,
+    service: { label: registered, file: join(dataDir, registered) },
+  });
+  const stdout = new PassThrough();
+  let output = "";
+  stdout.on("data", (chunk: Buffer) => {
+    output += chunk.toString();
+  });
+  const asked: string[][] = [];
+  const code = await runCli(["run"], {
+    version: "0.8.2",
+    place: {
+      packaged: false,
+      flavor: "dev",
+      spelling: OWN_IDENTITY,
+      dataDir,
+      folderSpelling: OWN_IDENTITY,
+      move: null,
+      retired: false,
+    },
+    launcher: { executable: process.execPath, args: [] },
+    serviceManager: {
+      configHome: dataDir,
+      systemctl: async (args) => {
+        asked.push([...args]);
+        return { ok: true, output: "" };
+      },
+    },
+    backgroundEnv: {},
+    env: {},
+    stdin: new PassThrough(),
+    stdout,
+    stopSignal: () => new Promise(() => {}),
+  });
+  expect(code).toBe(1);
+  expect(output.trim()).toBe(m.devicesWorkSavedByNewer());
+  expect(asked).toContainEqual(["--user", "stop", registered]);
+  expect(readFileSync(join(dataDir, "home.json"), "utf8")).toBe(grant);
 });
 
 // The managed remote switch must not restart a committed update in the old executable (docs/helper.md).

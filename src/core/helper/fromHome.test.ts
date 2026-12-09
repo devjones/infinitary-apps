@@ -20,6 +20,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { claudeOnComputer } from "../../../tests/helpers/computerClaude";
 import { deferred } from "../../../tests/helpers/deferred";
 import { bundleForElectron } from "../../../tests/helpers/electronBundle";
+import { packageProgram } from "../../../tests/helpers/packageProgram";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { execStart } from "../../../tests/helpers/unitExecStart";
 import { createKeyIdentity } from "../devices/identity";
@@ -1493,7 +1494,11 @@ done
     const app = join(dataDir, "app", "Infinitary.AppImage");
     writeFileSync(
       unit,
-      serviceUnit({ dataDir, launcher: { executable: "/usr/bin/infinitary", args: [] }, env: {} }),
+      serviceUnit({
+        dataDir,
+        launcher: { executable: packageProgram().executable, args: [] },
+        env: {},
+      }),
     );
     const install = join(dataDir, "installed.json");
     const service = { file: unit, label: "infinitary-work.service" };
@@ -1533,6 +1538,24 @@ done
     expect(existsSync(trialPathOf(dataDir))).toBe(true);
     expect(existsSync(app)).toBe(true);
     const recovery = readFileSync(queued, "utf8");
+    const savedRecord = join(previous, "1-installed.json");
+    const original = readFileSync(savedRecord, "utf8");
+    writeFileSync(
+      savedRecord,
+      JSON.stringify({
+        version: 1,
+        app: null,
+        service: { ...service, label: "different.service" },
+      }),
+    );
+    expect(spawnSync("/bin/sh", ["-c", recovery]).status).toBe(1);
+    expect(existsSync(app)).toBe(true);
+    expect(readInstalled(dataDir).app).toBe(app);
+    writeFileSync(savedRecord, original);
+    renameSync(
+      `${trialPathOf(dataDir)}.${trialIdentity(dataDir)}.going`,
+      `${trialPathOf(dataDir)}.${trialIdentity(dataDir)}`,
+    );
     expect(spawnSync("/bin/sh", ["-c", recovery]).status).toBe(1);
     expect(existsSync(app)).toBe(false);
     expect(existsSync(previous)).toBe(true);

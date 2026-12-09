@@ -440,10 +440,15 @@ On any version from `WORK_UPDATE_SINCE` on, the run answers its home's update or
    A restarted package can also recover an interrupted first-copy trial, even when the watcher never started.
    Under managed restriction an installed worker finishes committed removal before any remote work.
    It retries pending local recovery without the network or holding the work folder, backing off repeated faults.
-   Replay verifies that the saved and current service lead to the same work folder.
+   Before pausing a worker for removal, the service definition must lead to its work folder.
+   Replay verifies the saved and current routes and recognizes the package program, its launcher and supported old aliases.
+   Both shipped `work run` units and units marked `--background` can recover.
    It replaces each saved regular file without briefly removing the file already there.
-   A disposal receipt names the validated backup until its deletion finishes.
-   Removal restarts deferred account cleanup from the verified package launcher and removes a trial copy only when it owns that copy.
+   A disposal receipt names the validated backup through manager reload and until deletion finishes.
+   Subsequent updates refuse an occupied backup path instead of reusing it.
+   Removal uses the verified package launcher until local cleanup finishes and removes a trial copy only when it owns that copy.
+   If no launcher can be verified, a pre-start guard blocks automatic launch and the local removal record remains pending.
+   A restricted installed worker can finish accepted-copy disposal without waiting for the home to reconnect.
    If the trial unit starts without its watcher, it blocks the AppImage and asks a transient service to restore the package.
    The backup stays until that service observes systemd complete the restart.
    Later updates replace the kept AppImage as usual; the package and its `infinitary` command are not updated or removed.

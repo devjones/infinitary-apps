@@ -1,7 +1,8 @@
-import { accessSync, constants, lstatSync, readFileSync } from "node:fs";
-import { basename, join } from "node:path";
+import { accessSync, constants, lstatSync, readFileSync, realpathSync, statSync } from "node:fs";
+import { basename, dirname, join } from "node:path";
 import { z } from "zod";
 import { writePrivate } from "../devices/identity";
+import { PACKAGE_TYPE_FILE, shellWord } from "../update/linuxInstall";
 import { disposalBackupIdentity, type Service, serviceUnit } from "./background";
 
 export function packageRestorePairs(dataDir: string, previous: string, service: Service) {
@@ -64,27 +65,66 @@ export function unitBelongsToFolder(dataDir: string, unit: string): boolean {
   );
 }
 
-export function restoredPackageUnit(
-  dataDir: string,
-  unit: string,
-  requireExecutable = false,
-): boolean {
+export function restoredPackageUnit(dataDir: string, unit: string): boolean {
   if (!unitBelongsToFolder(dataDir, unit)) return false;
-  // i18n-exempt: the direct installed package launcher, not a shell or the trial AppImage.
+  // i18n-exempt: legacy units lack the explicit background marker; systemd still owns them.
+  const text = readFileSync(unit, "utf8");
+  const starts = text.split("\n").filter((line) => line.startsWith("ExecStart="));
   const launcher =
-    /^ExecStart="(\/(?:[^"\\\n]|\\.)*\/infinitary)" "--ozone-platform=x11" "work" "run" "--background"$/m.exec(
-      readFileSync(unit, "utf8"),
+    /^ExecStart="(\/(?:[^"\\\n]|\\.)*)" "--ozone-platform=x11" "work" "run"(?: "--background")?$/.exec(
+      starts.length === 1 ? (starts[0] ?? "") : "",
     )?.[1];
-  if (!launcher || !requireExecutable) return !!launcher;
+  if (!launcher) return false;
+  const command = launcher.replace(/\$\$/g, "$").replace(/\\(.)/g, "$1").replace(/%%/g, "%");
   try {
-    accessSync(
-      launcher.replace(/\$\$/g, "$").replace(/\\(.)/g, "$1").replace(/%%/g, "%"),
-      constants.X_OK,
-    );
+    const actual = realpathSync(command);
+    const parent = dirname(actual);
+    if (actual.startsWith(`${realpathSync(dataDir)}/`)) return false;
+    const wrapper = basename(parent) === "launcher" && basename(dirname(parent)) === "resources";
+    const resources = wrapper ? dirname(parent) : join(parent, "resources");
+    const program = join(dirname(resources), "infinitary");
+    if (basename(actual) !== "infinitary" || (!wrapper && actual !== program)) return false;
+    const packageKind = readFileSync(join(resources, PACKAGE_TYPE_FILE), "utf8").trim();
+    if (!["deb", "rpm", "arch"].includes(packageKind)) return false;
+    for (const file of [actual, program]) {
+      if (!statSync(file).isFile()) return false;
+      accessSync(file, constants.X_OK);
+    }
     return true;
   } catch {
     return false;
   }
+}
+
+export function guardPackageRemovalUnit(unit: string, blocked: boolean): void {
+  const text = readFileSync(unit, "utf8");
+  const section = "[Service]\n";
+  // i18n-exempt: the first pre-start prevents any later guard or launcher from running.
+  const guard = `${section}ExecStartPre=/bin/sh -c "exit 1"\n`;
+  const next = blocked
+    ? text.includes(guard)
+      ? text
+      : text.replace(section, guard)
+    : text.replace(guard, section);
+  if (next !== text) writePrivate(unit, next);
+}
+
+export function detachedPackagePair(dataDir: string, previous: string, service: Service): string[] {
+  const pairs = packageRestorePairs(dataDir, previous, service);
+  const [unit, install] = pairs ?? [];
+  if (!unit || !install)
+    throw new Error("A package rollback needs its own unit and install record.");
+  const q = shellWord;
+  const saved = readFileSync(unit.from, "utf8");
+  const route = q(packageUnitRoute(saved));
+  const record = q(readFileSync(install.from, "utf8").replace(/\n+$/, ""));
+  // i18n-exempt: bind the shell to both verified files before restoring either one.
+  return [
+    `unit_route() { [ ! -L "$1" ] && [ -f "$1" ] && [ "$(grep -E '^(ExecCondition|StandardOutput)=' "$1")" = ${route} ]; }`,
+    `[ ! -L ${q(unit.from)} ] && [ -f ${q(unit.from)} ] && [ "$(cat ${q(unit.from)})" = ${q(saved.replace(/\n+$/, ""))} ] || exit 1`,
+    `{ { [ ! -e ${q(unit.to)} ] && [ ! -L ${q(unit.to)} ]; } || unit_route ${q(unit.to)}; } || exit 1`,
+    `[ ! -L ${q(install.from)} ] && [ -f ${q(install.from)} ] && [ "$(cat ${q(install.from)})" = ${record} ] || exit 1`,
+  ];
 }
 
 export function packageBackupCanBeDisposed(

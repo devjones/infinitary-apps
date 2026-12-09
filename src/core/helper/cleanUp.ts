@@ -217,10 +217,12 @@ async function cleanUpWhileHeld(
   }
   // Before its account's folder goes with the rest.
   const claude = await claudeLogin(dataDir, options.signOutClaude);
-  if (claude.left && packageRemoval) {
+  if (packageRemoval && (claude.left || unremoved.length === 0)) {
     const safe = await packageRemoval.prepareResume().catch(() => false);
     if (!safe) {
-      const pending = [...new Set([...begun, trialPathOf(dataDir), claude.left])];
+      const pending = [
+        ...new Set([...begun, trialPathOf(dataDir), ...(claude.left ? [claude.left] : [])]),
+      ];
       joinedHome.setUnfinished(pending);
       return { kept, unremoved: pending };
     }
@@ -248,8 +250,6 @@ async function cleanUpWhileHeld(
   // one step, so one that stays still has the copy it starts.
   const finished = () => unremoved.length === 0 && !claude.left;
   const installed = readInstalled(dataDir);
-  if (installed.service && finished())
-    for (const file of serviceFiles(installed.service)) remove(file);
   if (packageRemoval && finished()) {
     try {
       // The next cleanup must not fall back to deleting this path after the trial disappears.
@@ -260,6 +260,8 @@ async function cleanUpWhileHeld(
       unremoved.push(trialPathOf(dataDir));
     }
   }
+  if (installed.service && finished())
+    for (const file of serviceFiles(installed.service)) remove(file);
   if (installed.app && installed.app !== packageRemoval?.app && finished()) {
     remove(installed.app);
     try {

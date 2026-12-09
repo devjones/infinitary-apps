@@ -62,7 +62,12 @@ import { finishRemoval, helperStatus, startHelper, workLog } from "./run";
 import { startRunAgent } from "./runAgent";
 import { type Launcher, userUnitsDir } from "./serviceLifecycle";
 import { runsSourceBuild } from "./sourceBuild";
-import { packageRecoveryPending, recoverRunningPackageTrial } from "./updateTrial";
+import {
+  finishTrialAcceptance,
+  packageRecoveryPending,
+  recoverRunningPackageTrial,
+  trialIdentity,
+} from "./updateTrial";
 import { markLegacyWorkTask } from "./windowsTask";
 import { helperWords } from "./words";
 
@@ -337,6 +342,7 @@ function workerRemoval(context: CliContext, dataDir: string, background: Backgro
 
 async function recoverRestrictedWorker(
   context: CliContext,
+  say: ReturnType<typeof terminalIO>["say"],
 ): Promise<"idle" | "pending" | "removed"> {
   const { place } = context;
   if (place.retired) return "idle";
@@ -347,7 +353,7 @@ async function recoverRestrictedWorker(
     const { removing } = workerRemoval(context, place.dataDir, background);
     const result = await finishRemoval({
       dataDir: place.dataDir,
-      say: terminalIO(context).say,
+      say,
       cleanUp: removing,
     });
     return result === "busy" || result?.unremoved ? "pending" : result ? "removed" : "idle";
@@ -356,7 +362,6 @@ async function recoverRestrictedWorker(
     !place.packaged ||
     !background ||
     !("systemctl" in background) ||
-    !packageKindHere(process.resourcesPath) ||
     !packageRecoveryPending(place.dataDir) ||
     !joined.readStrict()
   )
@@ -364,7 +369,13 @@ async function recoverRestrictedWorker(
   const release = lockFolder(place.dataDir);
   try {
     if (!joined.readStrict()) return "pending";
-    await recoverRunningPackageTrial(background);
+    const identity = trialIdentity(place.dataDir);
+    if (identity) {
+      const accepted = finishTrialAcceptance(place.dataDir, identity, true);
+      if (accepted === "done") return "idle";
+      if (accepted === "busy") return "pending";
+    }
+    if (packageKindHere(process.resourcesPath)) await recoverRunningPackageTrial(background);
     return packageRecoveryPending(place.dataDir) ? "pending" : "idle";
   } finally {
     release();
@@ -419,25 +430,32 @@ export async function runCli(args: readonly string[], context: CliContext): Prom
     const stop = context.stopSignal().then(() => exiting.abort());
     const wrapped = { ...context, stopSignal: () => stop };
     let code = 0;
-    let lastRecoveryFault: string | undefined;
+    let lastRecovery: string | undefined;
     let retryMs = PACKAGE_RECOVERY_RETRY_MS;
+    const say = terminalIO(context).say;
     for (;;) {
       let recovery: Awaited<ReturnType<typeof recoverRestrictedWorker>> = "idle";
       if (owner.current().effective.disableRemoteAccess) {
+        const lines: string[] = [];
+        let fault: string | undefined;
         try {
-          recovery = await recoverRestrictedWorker(context);
-          lastRecoveryFault = undefined;
-          retryMs = PACKAGE_RECOVERY_RETRY_MS;
+          recovery = await recoverRestrictedWorker(context, (result) => lines.push(...result));
         } catch (error) {
-          const fault = String(error);
-          if (fault !== lastRecoveryFault) {
-            // i18n-exempt: worker log, not shown in the CLI.
-            workLog(context.place.dataDir)(`could not finish local worker recovery: ${fault}`);
-            lastRecoveryFault = fault;
-            retryMs = PACKAGE_RECOVERY_RETRY_MS;
-          } else retryMs = Math.min(30_000, retryMs * 2);
+          fault = String(error);
           recovery = "pending";
         }
+        const observation = JSON.stringify([recovery, lines, fault]);
+        if (recovery === "pending" && observation === lastRecovery) {
+          retryMs = Math.min(30_000, retryMs * 2);
+        } else {
+          retryMs = PACKAGE_RECOVERY_RETRY_MS;
+          if (lines.length > 0) say(lines);
+          if (fault) {
+            // i18n-exempt: worker log, not shown in the CLI.
+            workLog(context.place.dataDir)(`could not finish local worker recovery: ${fault}`);
+          }
+        }
+        lastRecovery = observation;
       }
       if (recovery === "removed") return 0;
       if (exiting.signal.aborted) return code;

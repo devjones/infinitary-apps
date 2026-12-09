@@ -35,7 +35,11 @@ export async function canKeepPackageCopy(
   service: Service,
 ): Promise<boolean> {
   try {
-    if (lstatSync(join(context.dataDir, "app", LINUX_APP_FILE), { throwIfNoEntry: false }))
+    if (
+      [join(context.dataDir, "app", LINUX_APP_FILE), setAsidePath(context.dataDir)].some((path) =>
+        lstatSync(path, { throwIfNoEntry: false }),
+      )
+    )
       return false;
   } catch {
     return false;

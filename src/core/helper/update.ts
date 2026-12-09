@@ -5,6 +5,7 @@ import {
   cpSync,
   createWriteStream,
   existsSync,
+  lstatSync,
   mkdtempSync,
   readdirSync,
   readFileSync,
@@ -399,7 +400,8 @@ export async function keepOnTrial(
     return undefined;
   }
   const previous = previousOf(kept);
-  rmSync(previous, { recursive: true, force: true });
+  if (lstatSync(previous, { throwIfNoEntry: false }))
+    throw new Error("The worker backup path is occupied.");
   cpSync(kept, previous, {
     recursive: true,
     verbatimSymlinks: true,
@@ -674,6 +676,7 @@ async function keepRenamed(
   const before = installed.service;
   let startWatch: (() => Promise<void>) | undefined;
   let ownsKept = false;
+  let ownsBackup = false;
   let moved: Awaited<ReturnType<typeof moveInBackground>>;
   try {
     if (!spelling || !launcher) throw new Error("Not an app of this flavor.");
@@ -687,6 +690,7 @@ async function keepRenamed(
         { path: old },
         { path: before.file },
       ]);
+      ownsBackup = true;
       startWatch = beginWatchedTrial(
         dataDir,
         kept,
@@ -722,7 +726,7 @@ async function keepRenamed(
     if (startWatch) rollbackWatchedTrial(dataDir, startWatch);
     else {
       if (ownsKept) rmSync(kept, { recursive: true, force: true });
-      rmSync(previous, { recursive: true, force: true });
+      if (ownsBackup) rmSync(previous, { recursive: true, force: true });
     }
     throw new Error(
       `Infinitary could not start in the background from the home's copy, so nothing changed: ${(error as Error).message}`,
