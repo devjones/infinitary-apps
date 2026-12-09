@@ -398,10 +398,11 @@ function checkChangedRepo() {
 }
 
 // INF-9271 part 1 (captain choice `run_size = up-to-four`): repo check and test commands
-// ask the load line themselves within 4 processors, ride an outer hold without asking,
+// ask the load line themselves within 4 processors, Vitest runs within 2 (INF-10863,
+// captain choice `vitest-two`), ride an outer hold without asking,
 // and leave CI, BORROWED_PLACE and no-line shells unchanged.
 describe("repo checks and local Vitest runs in this computer's load line", () => {
-  it("sizes check:changed scopes and Vitest workers within 4 processors", () => {
+  it("sizes check:changed scopes within 4 processors and Vitest workers within 2", () => {
     expect(LOCAL_RUN_MAX_PROCESSORS).toBe(4);
     expect(checkChangedNeeds("none", 0)).toBeUndefined();
     expect(checkChangedNeeds("typecheck", 0)).toEqual({ processors: 2, memoryMib: 2048 });
@@ -421,11 +422,19 @@ describe("repo checks and local Vitest runs in this computer's load line", () =>
       workers: 2,
       needs: { processors: 2, memoryMib: 3072 },
     });
-    expect(vitestRunNeeds(12)).toEqual({
-      workers: 4,
-      needs: { processors: 4, memoryMib: 5120 },
+    expect(vitestRunNeeds(3)).toEqual({
+      workers: 2,
+      needs: { processors: 2, memoryMib: 3072 },
     });
-    expect(vitestRunNeeds(12, 2)).toEqual({
+    expect(vitestRunNeeds(12)).toEqual({
+      workers: 2,
+      needs: { processors: 2, memoryMib: 3072 },
+    });
+    expect(vitestRunNeeds(12, 1)).toEqual({
+      workers: 1,
+      needs: { processors: 1, memoryMib: 2048 },
+    });
+    expect(vitestRunNeeds(12, 8)).toEqual({
       workers: 2,
       needs: { processors: 2, memoryMib: 3072 },
     });
