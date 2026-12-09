@@ -2,12 +2,15 @@ import { describe, expect, it } from "vitest";
 import { parseOption } from "../decisions/decisionModel";
 import {
   askComputerChoice,
+  COMPUTER_QUESTION_VERSION,
   type ComputerChoiceComputer,
+  type ComputerChoiceInput,
   type ComputerChoiceModels,
   computerAskKey,
   computerChoiceQuestions,
   computerChoiceState,
   ONE_QUESTION,
+  ONE_QUESTION_VERSION,
   oneComputerQuestion,
   readComputerPick,
   readOneQuestionPick,
@@ -112,7 +115,7 @@ describe("the computer question", () => {
       task: { title: "Fix the footer", goal: "Fix it.", delivers: "change", project: "ledger" },
       directions: ["Code changes run on the Mac mini.", long],
       computers: [macBook, macMini],
-    });
+    }, COMPUTER_QUESTION_VERSION);
     expect(facts.standing_directions).toBe("- Code changes run on the Mac mini.");
     expect(facts.directions_left_out).toBe(1);
   });
@@ -166,8 +169,8 @@ describe("the one computer question", () => {
     expect(read("onmini")).toBeUndefined();
   });
 
-  it("tells the model the task's priority and each computer's running work, never those tasks' titles", () => {
-    const { facts } = computerChoiceState({
+  it("tells the one question the task's priority, the better model and each computer's running work, never those tasks' titles; the two questions keep their scored facts", () => {
+    const input: ComputerChoiceInput = {
       task: {
         title: "Repair held merge batch #885",
         goal: "Repair it.",
@@ -177,19 +180,28 @@ describe("the one computer question", () => {
       },
       directions: [],
       computers: [
-        { ...macBook, running: [] },
+        { ...macBook, running: [], bestModel: false },
         {
           ...macMini,
+          bestModel: true,
           running: [
             { priority: 2, kind: "implement" },
             { priority: 3, kind: "chore" },
           ],
         },
       ],
-    });
+    };
+    const { facts } = computerChoiceState(input, ONE_QUESTION_VERSION);
     expect(facts.task_priority).toBe("urgent (P0)");
     expect(facts.computer_1).toContain("running now: nothing");
+    expect(facts.computer_1).toContain("another computer serves a better model for this task");
     expect(facts.computer_2).toContain("running now: normal (P2) implement, low (P3) chore");
+    expect(facts.computer_2).toContain("serves the best model for this task among these computers");
+    const earlier = computerChoiceState(input, COMPUTER_QUESTION_VERSION).facts;
+    expect(earlier.task_priority).toBeUndefined();
+    expect(earlier.computer_1).toBe(
+      "Kun's MacBook Pro (this computer, the one Infinitary's window runs on); has room for about 3 more tasks like this; best model here anthropic-claude/claude-opus-5-5",
+    );
   });
 
   it("asks chat models and native models the question the scored gate gave each", async () => {

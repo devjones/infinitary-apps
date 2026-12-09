@@ -1459,7 +1459,7 @@ describe("Automatic asks the decision model which computer starts a new task", (
     expect(cases).toBeGreaterThan(0);
   });
 
-  it("hands each computer the tasks running there by priority and kind, and never their titles", async () => {
+  it("hands each computer the tasks running there by priority and kind, never their titles, and whether it serves the best model", async () => {
     const asked: ComputerChoiceComputer[][] = [];
     const w = pickWorld({
       allowed: () => true,
@@ -1494,6 +1494,8 @@ describe("Automatic asks the decision model which computer starts a new task", (
         [],
         [{ priority: 0, kind: "fix" }],
       ]);
+      // Both serve the same model here, so each serves the best one.
+      expect(asked[0]?.map((computer) => computer.bestModel)).toEqual([true, true]);
     } finally {
       w.dispose();
     }

@@ -40,6 +40,12 @@ export type ComputerChoiceComputer = {
   roomFor?: number;
   /** The best model it serves for this task, as `provider/model`. */
   model?: string;
+  /**
+   * It serves the best model any of these computers serves for this task;
+   * false where another serves a better one (`model-preferred-elsewhere`).
+   * Absent when unread, such as out of reach.
+   */
+  bestModel?: boolean;
   /** The plan or task this one continues ran here. */
   continued: boolean;
   /** The tasks running here now, each as its priority and kind; never their titles. */
@@ -275,7 +281,7 @@ export function oneComputerQuestion(
         "An app runs a person's AI tasks on one of their computers. A new task is about to start. Choose where: start it now on one computer, or wait for one.",
         `1. ${OWN_WORDS} Start it on that computer, or wait for it when it is out of reach.`,
         `2. Otherwise follow the standing directions that say which computer runs which work. ${WHICH_KIND} Read task_priority too: a direction may keep a computer for urgent or high priority work, or keep other work off it. Never start a task on a computer a direction keeps it off, even when that computer has the most room: wait for a computer the task may use instead. A direction that says to use a computer for this kind of work even when it is busy means start it there now; one that says to wait for that computer means wait for it. A direction that allows another computer when the first is busy or cannot take the work also allows it while the first is out of reach.`,
-        "3. When neither the task's own words nor a direction decides, start it on the computer with room for the most tasks like this one, and among computers with about the same room, on the one where the work this task continues ran. Directions about anything other than which computer runs work do not decide this.",
+        "3. When neither the task's own words nor a direction decides, keep to the computers that serve the best model for this task. Among them, start it on the one where the work this task continues ran if that one has room, otherwise on the one with room for the most tasks like this one. When every computer serving the best model is busy, wait for one of them rather than start on a computer with a lesser model. Directions about anything other than which computer runs work do not decide this.",
         "A busy computer has no room for this task now: starting there runs it beside the work already running there.",
       ].join("\n"),
       criteria: {
@@ -305,7 +311,12 @@ export function readOneQuestionPick(
   };
 }
 
-function computerLine(computer: ComputerChoiceComputer): string {
+/**
+ * One computer as a question reads it. `cc13` keeps the words it was scored
+ * with: the running work and the best-model mark are `cc14`'s facts.
+ */
+function computerLine(computer: ComputerChoiceComputer, version: QuestionVersion): string {
+  const later = version === ONE_QUESTION_VERSION;
   const where = computer.here
     ? "this computer, the one Infinitary's window runs on"
     : "another computer of the person's";
@@ -319,8 +330,15 @@ function computerLine(computer: ComputerChoiceComputer): string {
     `${computer.name} (${where})`,
     status,
     ...(computer.model ? [`best model here ${computer.model}`] : []),
+    ...(later && computer.bestModel === true
+      ? ["serves the best model for this task among these computers"]
+      : later && computer.bestModel === false
+        ? ["another computer serves a better model for this task"]
+        : []),
     ...(computer.continued ? ["the work this task continues ran here"] : []),
-    ...(computer.running?.length
+    ...(!later
+      ? []
+      : computer.running?.length
       ? [
           `running now: ${computer.running
             .map((task) => `${priorityWords(task.priority)}${task.kind ? ` ${task.kind}` : ""}`)
@@ -353,7 +371,13 @@ export function directionsThatFit(directions: readonly string[]): {
   return { kept, leftOut: directions.length - kept.length };
 }
 
-export function computerChoiceState(input: ComputerChoiceInput): DecisionState {
+type QuestionVersion = typeof COMPUTER_QUESTION_VERSION | typeof ONE_QUESTION_VERSION;
+
+/** The facts a question version reads: `cc13` gets no priority or running work, as it was scored. */
+export function computerChoiceState(
+  input: ComputerChoiceInput,
+  version: QuestionVersion,
+): DecisionState {
   const { kept, leftOut } = directionsThatFit(input.directions);
   return {
     facts: {
@@ -361,14 +385,14 @@ export function computerChoiceState(input: ComputerChoiceInput): DecisionState {
       task_goal: input.task.goal,
       task_delivers: DELIVERS[input.task.delivers],
       ...(input.task.kind ? { task_kind: input.task.kind } : {}),
-      ...(input.task.priority !== undefined
+      ...(version === ONE_QUESTION_VERSION && input.task.priority !== undefined
         ? { task_priority: priorityWords(input.task.priority) }
         : {}),
       project: input.task.project,
       standing_directions: kept.length ? kept.map((text) => `- ${text}`).join("\n") : "None.",
       ...(leftOut ? { directions_left_out: leftOut } : {}),
       ...Object.fromEntries(
-        input.computers.map((computer, index) => [`computer_${index + 1}`, computerLine(computer)]),
+        input.computers.map((computer, index) => [`computer_${index + 1}`, computerLine(computer, version)]),
       ),
     },
   };
@@ -430,16 +454,43 @@ export async function askComputerChoice(
   signal: AbortSignal,
 ): Promise<ComputerPick | undefined> {
   if (input.computers.length < 2 || !models.allowsUse("computer")) return undefined;
-  const one = models.active?.().native ? ONE_QUESTION.native : ONE_QUESTION.chat;
-  const answers = await models.decide(
-    { purpose: "computer", use: "computer", taskId },
-    computerChoiceState(input),
-    one ? oneComputerQuestion(input.computers) : computerChoiceQuestions(input.computers),
-    signal,
+  const ask = computerChoiceAsk(
+    input,
+    models.active?.().native ? ONE_QUESTION.native : ONE_QUESTION.chat,
   );
-  return one
-    ? readOneQuestionPick(input.computers, answers)
-    : readComputerPick(input.computers, answers);
+  return ask.read(
+    await models.decide(
+      { purpose: "computer", use: "computer", taskId },
+      ask.state,
+      ask.questions,
+      signal,
+    ),
+  );
+}
+
+/**
+ * One question version whole: its facts, its questions and how its answers
+ * read, so the app and the scorer always send a version the same way.
+ */
+export function computerChoiceAsk(
+  input: ComputerChoiceInput,
+  one: boolean,
+): {
+  version: QuestionVersion;
+  state: DecisionState;
+  questions: Record<string, DecisionQuestion>;
+  read(answers: Record<string, DecisionAnswer | undefined>): ComputerPick | undefined;
+} {
+  const version = one ? ONE_QUESTION_VERSION : COMPUTER_QUESTION_VERSION;
+  return {
+    version,
+    state: computerChoiceState(input, version),
+    questions: one ? oneComputerQuestion(input.computers) : computerChoiceQuestions(input.computers),
+    read: (answers) =>
+      one
+        ? readOneQuestionPick(input.computers, answers)
+        : readComputerPick(input.computers, answers),
+  };
 }
 
 /**

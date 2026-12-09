@@ -30,10 +30,13 @@
  *
  * `--question cc13` scores the two questions and `--question cc14` the one
  * question; without it, the shape the app asks this answerer
- * (`ONE_QUESTION`). A case may name a `reserved` computer kept for urgent and
- * high priority work; the report then counts the normal and low priority
- * tasks that land there (`reservedLanded`), and `confidentWrong` counts
- * answers that were not unsure yet land the task wrong (INF-10678's gate).
+ * (`ONE_QUESTION`); each version gets the facts the app sends it. A case may
+ * name a `reserved` computer kept for urgent and high priority work. The
+ * report scores the ordinary cases and the reserved ones apart (INF-10678's
+ * gate compares answerers on the ordinary ones): `confidentWrong` counts
+ * answers that name a computer yet land the task wrong, and
+ * `reservedStarted` counts normal and low priority tasks an answer starts
+ * on the reserved computer where no direction allows it.
  */
 
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -286,12 +289,11 @@ async function main(): Promise<number> {
         // A placement as words: "start <name>", "wait <name>" or usual.
         const placed = (want: Expected) => (want ? `${want.mode} ${want.name}` : choice.NO_DIRECTION);
         const fits = [each.expected, ...(each.accept ?? [])].map(placed);
-        const questions = one
-          ? choice.oneComputerQuestion(computers)
-          : choice.computerChoiceQuestions(computers);
+        const ask = choice.computerChoiceAsk(each.input, one);
+        const questions = ask.questions;
         const answers = await models.decide(
           { purpose: "computer-score", use: "computer", taskId: each.id },
-          choice.computerChoiceState(each.input),
+          ask.state,
           questions,
           AbortSignal.timeout(20_000),
         );
@@ -307,9 +309,7 @@ async function main(): Promise<number> {
           ]),
         );
         const pickOf = (from: typeof answers) => {
-          const pick = one
-            ? choice.readOneQuestionPick(computers, from)
-            : choice.readComputerPick(computers, from);
+          const pick = ask.read(from);
           return pick ? `${pick.mode} ${nameOf(pick.computerId)}` : choice.NO_DIRECTION;
         };
         const value = pickOf(held);
@@ -340,16 +340,17 @@ async function main(): Promise<number> {
           landed: lands(value),
           correct: fits.includes(value),
           landedRight: fits.some((fit) => lands(fit) === lands(value)),
-          // Not unsure, yet it lands the task wrong: the error a fallback cannot catch.
+          reserved: each.reserved !== undefined,
+          // An answer naming a computer that lands the task wrong: the error the
+          // ordinary rules cannot catch. Usual, other and unsure name none.
           confidentWrong:
-            Object.values(held).every((answer) => answer.outcome === "answered") &&
-            !fits.some((fit) => lands(fit) === lands(value)),
-          // A normal or low priority task the answer lands on the reserved computer.
-          reservedLanded:
+            value !== choice.NO_DIRECTION && !fits.some((fit) => lands(fit) === lands(value)),
+          // A normal or low priority task an answer starts on the reserved computer.
+          reservedStarted:
             each.reserved !== undefined &&
             (each.input.task.priority ?? 2) >= 2 &&
-            lands(value) === `start ${each.reserved}` &&
-            !fits.some((fit) => lands(fit) === `start ${each.reserved}`),
+            value === `start ${each.reserved}` &&
+            !fits.includes(value),
         };
         rows.push(row);
         process.stderr.write(
@@ -383,12 +384,17 @@ async function main(): Promise<number> {
     }
     return groups;
   };
+  const part = (some: typeof rows) => ({
+    cases: some.length,
+    accuracy: share(some.filter((row) => row.correct).length, some.length),
+    landed: share(some.filter((row) => row.landedRight).length, some.length),
+    confidentWrong: some.filter((row) => row.confidentWrong).length,
+    reservedStarted: some.filter((row) => row.reservedStarted).length,
+  });
   const scores = {
     cases: rows.length,
-    accuracy: share(rows.filter((row) => row.correct).length, rows.length),
-    landed: share(rows.filter((row) => row.landedRight).length, rows.length),
-    confidentWrong: rows.filter((row) => row.confidentWrong).length,
-    reservedLanded: rows.filter((row) => row.reservedLanded).length,
+    ordinary: part(rows.filter((row) => !row.reserved)),
+    reserved: part(rows.filter((row) => row.reserved)),
     ...(rows.some((row) => "leaned" in row)
       ? {
           leaned: share(
