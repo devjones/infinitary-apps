@@ -2235,6 +2235,24 @@
       <string>Programme, %1$ld parties en cours</string>
     </dict>
   </dict>
+  <key>phoneSecretsGiveRows</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Donner des secrets à %1$ld programme une fois</string>
+      <key>many</key>
+      <string>Donner des secrets à %1$ld programmes une fois</string>
+      <key>other</key>
+      <string>Donner des secrets à %1$ld programmes une fois</string>
+    </dict>
+  </dict>
   <key>phoneShortcutMoreCards</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -3007,6 +3025,24 @@
       <string>Ajouter %1$ld secrets ?</string>
       <key>other</key>
       <string>Ajouter %1$ld secrets ?</string>
+    </dict>
+  </dict>
+  <key>secretsMacConfirmRows</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>autoriser une fois %1$ld utilisation des Secrets sur %2$@</string>
+      <key>many</key>
+      <string>autoriser une fois %1$ld utilisations des Secrets sur %2$@</string>
+      <key>other</key>
+      <string>autoriser une fois %1$ld utilisations des Secrets sur %2$@</string>
     </dict>
   </dict>
   <key>secretsRowsConfirmAlways</key>

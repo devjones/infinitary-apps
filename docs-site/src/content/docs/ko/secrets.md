@@ -13,7 +13,7 @@ source:
   "#allow-a-use":
     "e44e53b4cc2703df"
   "#when-several-runs-wait":
-    "91f56ece7698f8c7"
+    "431e1ef6d6938ea8"
   "#saved-decisions":
     "764dcaf5f8b2a097"
   "#approve-from-your-phone":
@@ -153,7 +153,8 @@ Windows Hello를 설정해 둔 곳에서는 Windows가 암호 대신 얼굴, 지
 **각 작업에 허용**과 **항상 허용**은 카드의 모든 실행이 받을 수 있을 때만 보이고, 각 실행은 자기 허용을 따로 가져요.
 카드가 떠 있는 동안 요청한 실행은 그 카드에 합류하고, 이전 모습의 카드를 누르면 아무 일도 일어나지 않으니 다시 읽고 고르세요.
 선원이 아니라 Infinitary가 스스로 하는 요청은 자기 카드를 따로 가져요.
-이 컴퓨터를 대신해 승인하는 휴대폰, Mac 또는 Windows PC는 한 번 누를 때마다 체크된 실행 하나를 허용해요.
+이 컴퓨터를 대신해 승인하는 휴대폰, Mac 또는 Windows PC는 한 번 누르고 그 기기에서 한 번 확인하면(Face ID, Touch ID, Windows Hello 등) 체크된 실행을 모두 허용해요.
+Infinitary가 이전 버전인 기기는 한 번 누를 때마다 체크된 실행 하나를 허용해요.
 
 ## 저장한 결정 {#saved-decisions}
 

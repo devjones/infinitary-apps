@@ -3504,6 +3504,9 @@
     <string name="phoneSecretsAskPlaceholder">Dán hoặc nhập giá trị</string>
     <string name="phoneSecretsAskReplaces">Thay thế phiên bản %1$s</string>
     <string name="phoneSecretsGiveOnce">Cấp %2$s cho %1$s một lần</string>
+    <plurals name="phoneSecretsGiveRows">
+        <item quantity="other">Cấp bí mật cho %1$s chương trình một lần</item>
+    </plurals>
     <string name="phoneSecretsRefusedDenied">Yêu cầu này đã bị từ chối. Không có gì được cho phép.</string>
     <string name="phoneSecretsRefusedExpired">Yêu cầu này đã hết hạn. Quyết định của bạn không được chấp nhận.</string>
     <string name="phoneSecretsRefusedGone">Yêu cầu này không còn khả dụng. Quyết định của bạn không được chấp nhận.</string>
@@ -4359,6 +4362,9 @@
     <string name="secretsKeySaveMessage">Giữ khóa này tách biệt với tệp lưu trữ. Bất kỳ ai có cả hai đều có thể đọc các bí mật đã lưu. Khóa này không thể đặt lại.</string>
     <string name="secretsKeySaveTitle">Lưu khóa khôi phục riêng</string>
     <string name="secretsMacConfirmBring">cấp các khóa đã lưu cho một chương trình một lần để lấy bí mật trên %1$s</string>
+    <plurals name="secretsMacConfirmRows">
+        <item quantity="other">cho phép %1$s lần dùng Bí mật một lần trên %2$s</item>
+    </plurals>
     <string name="secretsMacHomeCannotConfirm">%2$s không thể xác nhận đó là bạn, nên hãy cho phép lần dùng này trên %1$s.</string>
     <string name="secretsMoveReasonApprovers">Chuyển Bí mật và các thiết bị duyệt của thuyền phó sang %1$s, được niêm phong để chỉ %1$s mới mở được.</string>
     <string name="secretsMoveReplaceReason">Dùng Bí mật mà thuyền phó mang từ máy tính trước, thay thế các giá trị đã lưu trên máy tính này, đặt lại mọi quyền đã lưu và giữ lại các thiết bị duyệt mà nó mang theo.</string>
@@ -4369,7 +4375,7 @@
     <string name="secretsPcNoHello">Máy tính này chưa thể duyệt việc dùng bí mật cho đến khi Windows Hello được thiết lập trên nó. Hãy thiết lập mã PIN, vân tay hoặc khuôn mặt trong Cài đặt Windows, Tài khoản, Tùy chọn đăng nhập, hoặc cho phép lần dùng này trên %1$s.</string>
     <string name="secretsPcNotConfirmed">Không có gì được cho phép. Windows Hello không xác nhận được bạn.</string>
     <string name="secretsPcNotSetUp">Máy tính này không duyệt việc dùng bí mật. Để thiết lập, hãy bật Duyệt việc dùng bí mật ở hàng của nó trong Cài đặt, Thiết bị, rồi xác nhận trên %1$s.</string>
-    <string name="secretsPcSaveOnHome">Hãy lưu quyết định trên %1$s. Máy tính này chỉ cho phép từng lần dùng một.</string>
+    <string name="secretsPcSaveOnHome">Hãy lưu quyết định trên %1$s. Máy tính này chỉ có thể cho phép lần này.</string>
     <string name="secretsRowsAllow">Cho phép</string>
     <string name="secretsRowsAlways">Đúng từng lần chạy được chọn, từ bất kỳ tác vụ nào, cho đến khi gỡ bỏ trong Cài đặt</string>
     <string name="secretsRowsAskedBy">Tác vụ: %1$s</string>
@@ -4377,7 +4383,7 @@
     <plurals name="secretsRowsConfirmAlways">
         <item quantity="other">Cho phép đúng %1$s lần dùng Bí mật đang hiển thị trong Infinitary, ngay bây giờ và mỗi khi được hỏi lại.</item>
     </plurals>
-    <string name="secretsRowsConfirmElsewhere">Máy tính này không thể xác nhận đó là bạn, nên hãy cho phép từ %1$s: mỗi lần Chỉ lần này ở đó cho phép dòng được chọn cũ nhất.</string>
+    <string name="secretsRowsConfirmElsewhere">Máy tính này không thể xác nhận đó là bạn, nên hãy cho phép từ %1$s: một lần nhấn Chỉ lần này ở đó cho phép mọi dòng được chọn.</string>
     <plurals name="secretsRowsConfirmOnce">
         <item quantity="other">Cho phép đúng %1$s lần dùng Bí mật đang hiển thị trong Infinitary, mỗi lần một lần.</item>
     </plurals>

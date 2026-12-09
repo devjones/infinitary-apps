@@ -57,7 +57,7 @@ export const ACTION_EXCEPTIONS: Partial<Record<CoreInvokeChannel, ActionExceptio
   ],
   "inf:secrets:decide": [
     "consent",
-    "A phone's signed decision on one exact use, or its refusal; never a first mate operation",
+    "A device's signed decision on one exact use or on one shared card's exact signed list of uses, or its refusal; never a first mate operation",
   ],
   "inf:secrets:paired-copy": [
     "credential",

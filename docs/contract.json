@@ -109349,6 +109349,12 @@
               ]
             }
           },
+          "formats": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
           "approvers": {
             "type": "array",
             "items": {
@@ -109651,6 +109657,12 @@
               ]
             }
           },
+          "formats": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
           "approvers": {
             "type": "array",
             "items": {
@@ -109840,6 +109852,80 @@
                 "required": [
                   "kind",
                   "request"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "allow-rows"
+                  },
+                  "card": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256
+                  },
+                  "pass": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256
+                  },
+                  "device": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9-]{1,64}$"
+                  },
+                  "generation": {
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "uses": {
+                    "minItems": 1,
+                    "maxItems": 8,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "request": {
+                          "type": "string"
+                        },
+                        "nonce": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 128
+                        }
+                      },
+                      "required": [
+                        "request",
+                        "nonce"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "refused": {
+                    "maxItems": 8,
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "signature": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 512
+                  }
+                },
+                "required": [
+                  "kind",
+                  "card",
+                  "pass",
+                  "device",
+                  "generation",
+                  "uses",
+                  "refused",
+                  "signature"
                 ],
                 "additionalProperties": false
               }

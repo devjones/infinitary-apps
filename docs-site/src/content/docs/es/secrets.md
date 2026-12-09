@@ -13,7 +13,7 @@ source:
   "#allow-a-use":
     "e44e53b4cc2703df"
   "#when-several-runs-wait":
-    "91f56ece7698f8c7"
+    "431e1ef6d6938ea8"
   "#saved-decisions":
     "764dcaf5f8b2a097"
   "#approve-from-your-phone":
@@ -153,7 +153,8 @@ Una sola confirmación permite cada ejecución marcada, cada una exactamente com
 **Permitir para cada tarea** y **Permitir siempre** aparecen solo cuando todas las ejecuciones de la tarjeta podrían tenerlos, y cada ejecución conserva el suyo.
 Una ejecución que pide mientras la tarjeta está a la vista se suma a ella, y pulsar la tarjeta tal como estaba antes no hace nada, así que vuelve a leerla y elige.
 Una petición que Infinitary hace para sí mismo, no para un tripulante, conserva una tarjeta propia.
-Un teléfono, una Mac o una PC con Windows que aprueba por esta computadora permite una ejecución marcada por cada pulsación.
+Un teléfono, una Mac o una PC con Windows que aprueba por esta computadora permite todas las ejecuciones marcadas con una pulsación y una confirmación en ella, como Face ID, Touch ID o Windows Hello.
+Uno con una versión anterior de Infinitary permite una ejecución marcada por cada pulsación.
 
 ## Decisiones guardadas {#saved-decisions}
 

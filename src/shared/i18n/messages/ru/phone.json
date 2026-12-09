@@ -615,6 +615,13 @@
   "phoneSecretsAskPlaceholder": "Вставьте или введите значение",
   "phoneSecretsAskReplaces": "Заменяет версию {version}",
   "phoneSecretsGiveOnce": "Один раз выдать {secrets} для {recipient}",
+  "phoneSecretsGiveRows": {
+    "plural": "count",
+    "one": "Передать секреты {count} программе один раз",
+    "few": "Передать секреты {count} программам один раз",
+    "many": "Передать секреты {count} программам один раз",
+    "other": "Передать секреты {count} программы один раз"
+  },
   "phoneSecretsRefusedDenied": "Этот запрос отклонён. Ничего не разрешено.",
   "phoneSecretsRefusedExpired": "Срок действия запроса истёк. Ваше решение не принято.",
   "phoneSecretsRefusedGone": "Этот запрос больше недоступен. Ваше решение не принято.",

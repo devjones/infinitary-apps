@@ -3866,12 +3866,12 @@
 "secretsPcNoHello" = "在這台電腦上設定 Windows Hello 之前，它無法核准使用機密。請在 Windows 設定、帳戶、登入選項中設定 PIN、指紋或臉部辨識，或在 %1$@ 上允許這次使用。";
 "secretsPcNotConfirmed" = "沒有允許任何內容。Windows Hello 未能確認你本人。";
 "secretsPcNotSetUp" = "這台電腦不核准使用機密。要設定，請在設定、裝置中這台電腦的那一列開啟「核准使用機密」，然後在 %1$@ 上確認。";
-"secretsPcSaveOnHome" = "請在 %1$@ 上儲存決定。這台電腦一次只能允許一次使用。";
+"secretsPcSaveOnHome" = "請在 %1$@ 上儲存決定。這台電腦只能允許僅此一次。";
 "secretsRowsAllow" = "允許";
 "secretsRowsAlways" = "完全相同的每個已勾選執行，來自任何任務，直到在設定中移除";
 "secretsRowsAskedBy" = "任務：%1$@";
 "secretsRowsConfirm" = "用指紋或密碼確認一次，即允許所有已勾選的列。你查看之後才到的使用會再次詢問。";
-"secretsRowsConfirmElsewhere" = "這台電腦無法確認是你本人，請在 %1$@ 上允許：每按一次「僅此一次」，允許最早的已勾選列。";
+"secretsRowsConfirmElsewhere" = "這台電腦無法確認是你本人，請在 %1$@ 上允許：在那裡按一次「僅此一次」，允許所有已勾選的列。";
 "secretsRowsDeny" = "拒絕每一列；每位船員都會收到通知";
 "secretsRowsEachTask" = "每個已勾選列的程式及其機密，可執行任何指令碼，限該列的任務";
 "secretsRowsJoined" = "在此卡片等待時加入";

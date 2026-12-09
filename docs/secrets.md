@@ -501,7 +501,10 @@ Not now refuses every row it listed without asking the system.
 A row that ends, by a cancel, its task closing or a fact it binds changing, leaves the card, which is drawn again with the rest or taken down with the last.
 In Settings, Review request on any row brings its shared card forward, and Cancel request ends only that row.
 
-An approving phone, Mac or Windows PC signs one row per press: the oldest row on that card its press did not read unticked (`MacApprover.act`, `PhoneSecrets.use(card:answers:)`), each under its own confirmation there, since a device's signature binds one use.
+An approving phone, Mac or Windows PC answers the card with one press, one confirmation there (Face ID or Touch ID, Touch ID or the Mac's password, or Windows Hello, never a password) and one signature over every row its press did not read unticked, in the card's order (`infinitary-secrets-decision/2`, "Remote decisions"; INF-10968's plan, part 2).
+Before that confirmation the device shows the card with its rows, boxes and tally, and the phone's system prompt names how many programs it gives secrets to.
+The rows the press read unticked go beside the signature, and the home refuses those once it allows the signed list.
+A device sends that list only to a home whose approvals answer lists the format (`formats`); with an older home, and from an older device, each press signs one row, the oldest the press did not read unticked, under its own confirmation (`MacApprover.act`, `PhoneSecrets.use(card:answers:)`).
 Its Not now on such a card is the card's own, as a Mac window's always is (`PhoneSecrets.shares(card:)` on the phone), which refuses every row the card listed.
 The history lists each row as its own use, approved as the card approved it.
 
@@ -724,6 +727,15 @@ The signature is ECDSA P-256 over SHA-256, DER, or for a Windows Hello key RSASS
 The phone builds the same bytes from `PhoneDecision`, which `scripts/generate-phone-contract.ts` writes from those constants, and InfinitaryKit's `Fixtures/secrets.json` holds a real challenge the phone signed, which `approvals.test.ts` checks with the home's verifier.
 A refusal is never signed: any paired view that may change things can deny a waiting use.
 
+One signature can allow several rows of one shared card ("Uses that wait together").
+Its bytes are `rowsDecisionMessage`: the line `infinitary-secrets-decision/2`, the `home`, `device` and `generation` lines, a `uses:<count>` line, then for each use in the card's order its `request`, `digest`, `nonce` and `expires` lines, then `decision:allow`, checked by `verifyRowsDecision` with the same two schemes.
+The home lists the format in `formats` on its approvals answer, and the device sends it as `allow-rows` on `inf:secrets:decide`: the card, the Only this time pass pressed, the device and generation, each signed use's request and nonce, the requests read unticked, and the signature.
+The home allows it only while that pass is still the card's current Only this time, so a press on a drawing that a later row joined allows nothing, as a press on the home does; the device reads the waiting rows after the press, and a row with no box in the press would otherwise count as ticked.
+It also needs the signed and unticked requests together to name exactly the rows still waiting on that card, each once; it rechecks every signed row (`SecretRequests.recheck`), then `RemoteApprovals.consumeRows` checks every nonce, the expiry and the signature and spends every listed nonce at once or none.
+Each signed use then gets its own proof, bound to its request and digest and spent once inside its own 300-second window (`RemoteApprovals.spend`); a use outside the list, a changed list or a reused signature allows nothing.
+The rows start oldest first as a press on the card starts them, and every unticked row ends `denied`.
+InfinitaryKit's `Fixtures/secrets-rows.json` holds three real home challenges the phone signed once, which `approvals.test.ts` checks with the home's verifier, and `approvals.rows.test.ts` runs every signed list and every sent list of up to three uses through the real `RemoteApprovals`.
+
 A paired view reaches this through three channels, answered in `SecretsSettings` by `SecretRemoteDecisions` (`remoteDecisions.ts`), except `inf:secrets:enroll`, which `SecretEnrollments` (`enrollments.ts`) answers with `inf:secrets:enroll-confirm`, and signs a bring that hands kept keys to its program through a fourth, `inf:secrets:bring` ("Bringing secrets from another tool"):
 
 - `inf:secrets:approvals` reads one device's enrollment and the uses waiting now, described as their approval cards describe them; a use's challenge goes only to an enrolled device.
@@ -732,7 +744,7 @@ A paired view reaches this through three channels, answered in `SecretsSettings`
 - `inf:secrets:enroll` offers a device's key.
   A Windows PC asked to approve whose Windows Hello is not set up sends `cannot: "windows-hello"` instead of a key (`secret-approver-windows-hello.md`), and its waiting row then says to set Windows Hello up on it.
   It raises a host card only while Secrets is set up and open and the key is one the home reads that it does not already hold for that device, or the key it holds offered from a paired phone it has not linked that key to.
-- `inf:secrets:decide` carries one signed Allow or one Deny.
+- `inf:secrets:decide` carries one signed Allow, one signed list of a shared card's rows (`allow-rows`), or one Deny.
   A signed Allow that moves the use to executing closes its approval card on every view without waiting for the program to finish.
 
 A computer that controls a first mate asks these three, `inf:secrets:bring` with the picked rows and any signed decision ("Bringing secrets from another tool"), `inf:secrets:keep`, which carries the values typed on an ask's card with its one-time pass ("Asking to keep a secret"), and Settings → Secrets' own requests ("From a window on another computer"); a use's rehearsal stays on the home (`docs/view.md`, "What the window asks").
@@ -822,6 +834,7 @@ A Bring into Secrets on a bring that hands kept keys to its program goes the sam
 A Mac never set up, or one whose key the home does not hold, refuses with where to set it up, or, while the home cannot confirm the person, with the devices that can allow; a lasting allowance is refused with words that send the captain to the home, and Not now goes to the home as pressed.
 The home leaves any Allow pass a paired view presses unspent (`askingView`), so its own confirmation never rises for a press made elsewhere.
 The phone check's `testSecretsApprovals` enrolls the simulator, allows one brokered read with its Face ID and denies another, against the real controller with disposable custody; before enrolling it presses Bring on a bring that hands a kept key to its program and reads that nothing ran, and after enrolling it brings one with Face ID and reads the key's use as the phone's approval.
+It then has three tasks run a script with a key at once, so their uses share one Secrets card, and allows all three with one Face ID (`tests/helpers/phoneSecretUses.ts`).
 Before it allows, it reads the shared body's prepared environment and computer-only temporary scope, scrolling to that scope and then to the choices.
 
 A Windows PC that controls the first mate approves as a Mac does, through the same `MacApprover` with Windows Hello's signer (`createWindowsHelloSigner`, `src/main/host/windowsHelloKey.ts`), set up once on the home, or from a computer that controls it as a Mac is.

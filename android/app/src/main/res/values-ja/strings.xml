@@ -3504,6 +3504,9 @@
     <string name="phoneSecretsAskPlaceholder">値を貼り付けるか入力</string>
     <string name="phoneSecretsAskReplaces">バージョン %1$s を置き換えます</string>
     <string name="phoneSecretsGiveOnce">%2$s を %1$s に一度だけ渡す</string>
+    <plurals name="phoneSecretsGiveRows">
+        <item quantity="other">%1$s 個のプログラムにシークレットを一度だけ渡す</item>
+    </plurals>
     <string name="phoneSecretsRefusedDenied">このリクエストは拒否されました。何も許可されていません。</string>
     <string name="phoneSecretsRefusedExpired">このリクエストは期限切れです。判断は受け付けられませんでした。</string>
     <string name="phoneSecretsRefusedGone">このリクエストはもう利用できません。判断は受け付けられませんでした。</string>
@@ -4359,6 +4362,9 @@
     <string name="secretsKeySaveMessage">このキーはアーカイブとは別に保管してください。両方を持つ人は誰でも保存されたシークレットを読めます。キーのリセットはできません。</string>
     <string name="secretsKeySaveTitle">アーカイブとは別の復元キーを保存</string>
     <string name="secretsMacConfirmBring">%1$s でシークレットを取り込むため、保管中のキーをプログラムに一度だけ渡す</string>
+    <plurals name="secretsMacConfirmRows">
+        <item quantity="other">%2$s でシークレットの使用 %1$s 件を1回だけ許可する</item>
+    </plurals>
     <string name="secretsMacHomeCannotConfirm">%2$s ではご本人の確認ができません。%1$s でこの使用を許可してください。</string>
     <string name="secretsMoveReasonApprovers">一等航海士のシークレットと承認するデバイスを %1$s へ移し、%1$s だけが開けるように封をします。</string>
     <string name="secretsMoveReplaceReason">一等航海士が以前のコンピューターから持ってきたシークレットを使い、このコンピューターに保存された値を置き換え、保存されたすべての許可をリセットし、持ってきた承認するデバイスを残します。</string>
@@ -4369,7 +4375,7 @@
     <string name="secretsPcNoHello">この PC で Windows Hello を設定するまで、シークレットの使用は承認できません。Windows の設定、アカウント、サインイン オプションで PIN、指紋、または顔認証を設定するか、%1$sでこの使用を許可してください。</string>
     <string name="secretsPcNotConfirmed">何も許可されませんでした。Windows Hello でご本人を確認できませんでした。</string>
     <string name="secretsPcNotSetUp">この PC はシークレットの使用を承認しません。設定するには、設定、デバイスでこの PC の行にある「シークレットの使用を承認」をオンにし、%1$sで確認してください。</string>
-    <string name="secretsPcSaveOnHome">%1$sで決定を保存してください。この PC では一度に1回の使用だけを許可できます。</string>
+    <string name="secretsPcSaveOnHome">%1$sで決定を保存してください。この PC で許可できるのは今回のみです。</string>
     <string name="secretsRowsAllow">許可</string>
     <string name="secretsRowsAlways">チェックした各実行そのもの。どのタスクからでも、設定で削除するまで</string>
     <string name="secretsRowsAskedBy">タスク: %1$s</string>
@@ -4377,7 +4383,7 @@
     <plurals name="secretsRowsConfirmAlways">
         <item quantity="other">Infinitary に表示された %1$s 件のシークレットの使い方を、今回も、次に尋ねられたときも許可します。</item>
     </plurals>
-    <string name="secretsRowsConfirmElsewhere">このコンピュータではご本人の確認ができません。%1$s で許可してください。そこでの「今回のみ」は、チェックした最も古い行を1つ許可します。</string>
+    <string name="secretsRowsConfirmElsewhere">このコンピュータではご本人の確認ができません。%1$s で許可してください。そこで「今回のみ」を1回押すと、チェックしたすべての行を許可します。</string>
     <plurals name="secretsRowsConfirmOnce">
         <item quantity="other">Infinitary に表示された %1$s 件のシークレットの使い方を、そのまま1回だけ許可します。</item>
     </plurals>

@@ -8,6 +8,7 @@ import {
   SECRET_DEVICE_WORDS,
   SECRET_MAC_WORDS,
   SECRET_PC_WORDS,
+  SECRET_ROWS_WORDS,
   SECRET_USE_CARD,
   type SecretAction,
   type SecretApprovals,
@@ -24,6 +25,8 @@ import {
   type DecisionFields,
   decisionMessage,
   type FreshAuthentication,
+  ROWS_DECISION_FORMAT,
+  rowsDecisionMessage,
 } from "../../core/secrets/approvals";
 import {
   type ApproverKey,
@@ -428,10 +431,21 @@ export class MacApprover {
     ])) as SecretApprovals;
     if (!approvals.device || approvals.device.key !== held.publicKey || !approvals.home)
       return { refusal: this.notApproving(home) };
-    // A card a later ask revised in place names that ask's use, never the card's
-    // first. A card listing several uses signs its oldest row still ticked, one
-    // per press (docs/secrets.md, "Uses that wait together").
     const answers = rowAnswers(value);
+    // A home that checks one signature over several uses gets one for every
+    // ticked row of a shared card (docs/secrets.md, "Uses that wait together").
+    const rows = approvals.waiting.filter((use) => use.card === card);
+    if (rows.length > 1 && approvals.formats?.includes(ROWS_DECISION_FORMAT))
+      return this.allowRows(
+        held,
+        { home: approvals.home, generation: approvals.device.generation },
+        { card, pass: action },
+        rows,
+        answers,
+      );
+    // A card a later ask revised in place names that ask's use, never the card's
+    // first. An older home's card listing several uses signs its oldest row
+    // still ticked, one per press.
     const waiting =
       approvals.waiting.find(
         (use) =>
@@ -471,6 +485,65 @@ export class MacApprover {
     return decision.state === "waiting" || decision.state === "unavailable"
       ? { refusal: SECRET_MAC_WORDS.refused(home) }
       : {};
+  }
+
+  /**
+   * One press on a shared card's Only this time: every row the press did not
+   * read unticked, signed together under one confirmation here
+   * (`infinitary-secrets-decision/2`), with the rows read unticked named
+   * beside them so the home refuses those. The card's rows and tally, on
+   * screen before the press, are what is signed; the confirmation names
+   * the count. A box read as no answer it offers signs nothing. The pressed
+   * pass goes with it, so a row that joined after the drawing pressed, which
+   * no box of the press read, makes the home allow nothing.
+   */
+  private async allowRows(
+    held: HeldApproverKey,
+    signed: { home: string; generation: number },
+    { card, pass }: { card: string; pass: string },
+    rows: SecretApprovals["waiting"],
+    answers: ReturnType<typeof rowAnswers>,
+  ): Promise<{ refusal?: string }> {
+    const home = this.options.home();
+    const read = rows.map((use) => ({ use, reading: secretRowReading(answers, use.request) }));
+    if (read.some(({ reading }) => reading === "unreadable"))
+      return { refusal: SECRET_MAC_WORDS.gone };
+    const ticked = read.filter(({ reading }) => reading !== "unticked").map(({ use }) => use);
+    const refused = read
+      .filter(({ reading }) => reading === "unticked")
+      .map(({ use }) => use.request);
+    if (ticked.length === 0) return { refusal: SECRET_ROWS_WORDS.noneTicked };
+    const uses: { request: string; digest: string; nonce: string; expires: number }[] = [];
+    for (const use of ticked) {
+      if (!use.nonce) return { refusal: SECRET_MAC_WORDS.gone };
+      uses.push({
+        request: use.request,
+        digest: use.digest,
+        nonce: use.nonce,
+        expires: use.expires,
+      });
+    }
+    const { generation } = signed;
+    const signature = await this.signMessage(
+      rowsDecisionMessage({ home: signed.home, device: held.device, generation, uses }),
+      SECRET_MAC_WORDS.confirmRows(home, uses.length),
+    );
+    if (!signature) return { refusal: this.words().notConfirmed };
+    const decision = (await this.options.invoke("inf:secrets:decide", [
+      {
+        kind: "allow-rows",
+        card,
+        pass,
+        device: held.device,
+        generation,
+        uses: uses.map(({ request, nonce }) => ({ request, nonce })),
+        refused,
+        signature,
+      },
+    ])) as SecretDecision;
+    return decision.state === "executing" || decision.state === "completed"
+      ? {}
+      : { refusal: SECRET_MAC_WORDS.refused(home) };
   }
 
   /**
@@ -673,15 +746,20 @@ export class MacApprover {
   }
 
   /** This computer's signature over one decision, once the person confirmed it for `reason`. */
-  private async sign(
+  private sign(
     held: HeldApproverKey,
     fields: Omit<DecisionFields, "device">,
     reason: string,
   ): Promise<string | undefined> {
+    return this.signMessage(decisionMessage({ ...fields, device: held.device }), reason);
+  }
+
+  /** This computer's signature over `message`, once the person confirmed it for `reason`. */
+  private async signMessage(message: string, reason: string): Promise<string | undefined> {
     const signer = this.signer();
     if (!signer) return undefined;
     const signature = await signer
-      .sign(decisionMessage({ ...fields, device: held.device }), reason)
+      .sign(message, reason)
       // A failed or cancelled confirmation signs nothing.
       .catch(() => undefined);
     // The key may be gone, as after Windows Hello was reset: the next use reads it again.

@@ -13,7 +13,7 @@ source:
   "#allow-a-use":
     "e44e53b4cc2703df"
   "#when-several-runs-wait":
-    "91f56ece7698f8c7"
+    "431e1ef6d6938ea8"
   "#saved-decisions":
     "764dcaf5f8b2a097"
   "#approve-from-your-phone":
@@ -153,7 +153,8 @@ Uma só confirmação permite cada execução marcada, cada uma exatamente como 
 **Permitir em cada tarefa** e **Sempre permitir** aparecem só quando todas as execuções do cartão poderiam recebê-los, e cada execução fica com o seu.
 Uma execução que pede enquanto o cartão está aberto entra nele, e tocar no cartão como ele era antes não faz nada; leia de novo e escolha.
 Um pedido que o Infinitary faz para si mesmo, e não para um tripulante, fica com um cartão próprio.
-Um celular, Mac ou PC com Windows que aprova por este computador permite uma execução marcada a cada toque.
+Um celular, Mac ou PC com Windows que aprova por este computador permite todas as execuções marcadas com um toque e uma confirmação nele, como Face ID, Touch ID ou Windows Hello.
+Um aparelho com uma versão mais antiga do Infinitary permite uma execução marcada a cada toque.
 
 ## Decisões salvas {#saved-decisions}
 

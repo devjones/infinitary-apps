@@ -96,6 +96,7 @@ import { phoneSecondHome } from "./phoneSecondHome";
 import { secretAskShown } from "./phoneSecretAsk";
 import { phoneSecretBringCommand } from "./phoneSecretBrings";
 import { phoneSecretsElsewhere } from "./phoneSecretsElsewhere";
+import { phoneSecretUses } from "./phoneSecretUses";
 import { phoneSentRowControls } from "./phoneSentRows";
 import {
   PHONE_SETTINGS_SESSION_LATER,
@@ -209,7 +210,6 @@ export async function startPhoneHome(
   // The invented token the stand-in calendar receives; no request leaves this process.
   const SECRET_TOKEN = "ya29.invented-phone-calendar-token";
   const secretSends: string[] = [];
-  let secretRequests = 0;
   let secretsReady = false;
   // INF-3830 piece 2: the panel library this checkout builds, which the computer answers the phone as its own build's.
   // Only the panels part asks for it, so its controls build it there, before the computer first reads it.
@@ -739,6 +739,7 @@ export async function startPhoneHome(
     startPolicy: "on-request",
   });
   const backgroundWaits = phoneBackgroundWaits(core);
+  const secretUses = phoneSecretUses(core, task.id, root, within);
   const token = randomBytes(24).toString("hex");
   let changed = 0;
   let boardTasks = 0;
@@ -1072,28 +1073,6 @@ export async function startPhoneHome(
           };
           break;
         }
-        case "POST secrets-request": {
-          secretRequests += 1;
-          const receipt = await core.services.secrets.broker(
-            {
-              id: `phone-read-${secretRequests}`,
-              reason: "Read my next planning meeting",
-              broker: "calendar",
-              input: { calendar: "primary" },
-            },
-            task.id,
-          );
-          result = {
-            request: receipt.request,
-            state: receipt.state,
-            // The approval card names the secret and the task that asked; read it from the card itself.
-            title:
-              (await core.dispatch("inf:cards:list", [])).find(
-                (card) => card.id === `card-secrets-use-${receipt.request}`,
-              )?.title ?? null,
-          };
-          break;
-        }
         // INF-4239 piece 4 (docs/secrets.md, "Asking to keep a secret"): the home's task asks to keep one secret, and the
         // real Secrets controller raises its own card, whose masked field the phone draws.
         case "POST secrets-ask-keep": {
@@ -1175,6 +1154,7 @@ export async function startPhoneHome(
               .map(({ id, title }) => ({ id, title })),
             // The stand-in calendar received the entry exactly when this is the bearer of the invented token.
             sent: secretSends.map((header) => header === `Bearer ${SECRET_TOKEN}`),
+            rows: secretUses.rows(),
             confirmed: secretConfirms,
           };
           observations.push({ check: "secrets", result });
@@ -3357,14 +3337,15 @@ export async function startPhoneHome(
           result = { ok: true, before: { ...readings } };
           await removeEveryDevice(core, await controlBody(request));
           break;
-        // The stand-in Google (tests/helpers/phoneGoogle.ts) answers first; the appearance commands, the take-over, the brings, a computer that cannot confirm, the project filter, the tasks-rest part, the run card, the launch pictures and the new cards answer every other request.
+        // The stand-in Google (tests/helpers/phoneGoogle.ts) answers first; the appearance commands, the take-over, the brings, a computer that cannot confirm, the secret uses, the project filter, the tasks-rest part, the run card, the launch pictures and the new cards answer every other request.
         default:
           result = await phoneCrewCardCommand(core, `${request.method} ${command}`);
           result ??=
             (await google.answer(`${request.method} ${command}`)) ??
             (await phoneAppearanceCommand(core, `${request.method} ${command}`, takeOver)) ??
             (await phoneSecretBringCommand(core, task.id, root, `${request.method} ${command}`)) ??
-            (await phoneSecretsElsewhere.command(core, `${request.method} ${command}`));
+            (await phoneSecretsElsewhere.command(core, `${request.method} ${command}`)) ??
+            (await secretUses.command(`${request.method} ${command}`));
           result ??= await projectFilterCommand(core, writes, until, command ?? "");
           result ??= await tasksRestCommand(core, command ?? "");
           result ??= await runCard.command(`${request.method} ${command}`);

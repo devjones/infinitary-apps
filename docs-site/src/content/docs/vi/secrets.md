@@ -13,7 +13,7 @@ source:
   "#allow-a-use":
     "e44e53b4cc2703df"
   "#when-several-runs-wait":
-    "91f56ece7698f8c7"
+    "431e1ef6d6938ea8"
   "#saved-decisions":
     "764dcaf5f8b2a097"
   "#approve-from-your-phone":
@@ -153,7 +153,8 @@ Một lần xác nhận cho phép mọi lần chạy được đánh dấu, mỗ
 **Cho phép trong từng tác vụ** và **Luôn cho phép** chỉ xuất hiện khi mọi lần chạy trên thẻ đều có thể nhận chúng, và mỗi lần chạy giữ quyền của riêng nó.
 Một lần chạy xin trong lúc thẻ đang hiện sẽ được thêm vào thẻ, và bấm vào thẻ như nó trước đó sẽ không làm gì cả, nên hãy đọc lại rồi chọn.
 Một yêu cầu Infinitary tự đưa ra cho chính nó, không phải cho một thủy thủ, vẫn có thẻ riêng.
-Một điện thoại, máy Mac hoặc PC Windows duyệt thay cho máy tính này cho phép một lần chạy được đánh dấu mỗi lần bấm.
+Một điện thoại, máy Mac hoặc PC Windows duyệt thay cho máy tính này cho phép mọi lần chạy được đánh dấu chỉ với một lần bấm và một lần xác nhận ở đó, chẳng hạn Face ID, Touch ID hoặc Windows Hello.
+Thiết bị có Infinitary cũ hơn cho phép một lần chạy được đánh dấu mỗi lần bấm.
 
 ## Quyết định đã lưu {#saved-decisions}
 

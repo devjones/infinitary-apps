@@ -23,6 +23,10 @@ import Testing
         /// While the computer cannot confirm the person, the phones and Macs set up to allow there, as
         /// SecretsSettings.approvals lists them.
         var approvers: [String]?
+        /// The decision formats the computer reads beyond format 1, as SecretsSettings.approvals lists them.
+        var formats: [String]?
+        /// Each decision the phone sent, as SecretsSettings.decideRemotely receives it.
+        private(set) var decided: [[String: Any]] = []
         private(set) var offered: [String] = []
         /// Runs when a key is offered, before the answer arrives: the home's card raises a Secrets change then.
         var onEnroll: () -> Void = {}
@@ -35,6 +39,10 @@ import Testing
 
         func request<T: Decodable & Sendable>(_ channel: PhoneRequest, args: [Any], as: T.Type) async throws -> T {
             let input = try #require(args.first as? [String: Any])
+            if channel == .secretDecide {
+                decided.append(input)
+                return try JSONDecoder().decode(T.self, from: JSONSerialization.data(withJSONObject: ["state": "executing"]))
+            }
             let device = try #require(input["device"] as? String)
             switch channel {
             case .secretApprovals: break
@@ -50,7 +58,7 @@ import Testing
                 "device": holds.map { ["label": "iPhone", "generation": 1, "key": $0.key] as [String: Any] } ?? NSNull(),
                 "offered": !offered.isEmpty, "waiting": waiting,
             ].merging(asked.map { ["asked": $0] } ?? [:]) { $1 }.merging(brings.map { ["brings": $0] } ?? [:]) { $1 }
-                .merging(approvers.map { ["approvers": $0] } ?? [:]) { $1 }
+                .merging(approvers.map { ["approvers": $0] } ?? [:]) { $1 }.merging(formats.map { ["formats": $0] } ?? [:]) { $1 }
             if holdsReads, channel == .secretApprovals { await withCheckedContinuation { held.append($0) } }
             // As ReadOnlySession.request: an answer that arrives after its caller was cancelled is not taken.
             try Task.checkCancellation()
@@ -421,6 +429,60 @@ import Testing
         home.waiting = [row("7f3a")]
         await secrets.read()
         #expect(!secrets.shares(card: "card-secrets-use-7f3a"))
+    }
+
+    /// INF-10968's plan, part 2, for outside request #901 (a series of secret uses asked for the system password once
+    /// per use): an enrolled phone answers a shared card's Only this time with one confirmation and one signed list of
+    /// its ticked rows, beside the rows it read unticked; a computer that lists no `rowsFormat` (an older build) gets
+    /// one format 1 decision for the oldest ticked row, as before.
+    @Test func aSharedCardIsAllowedWithOneSignature() async throws {
+        let keychain = ApprovalStorageTests.Keychain()
+        let kept = try ApprovalKey.create(on: .simulator, in: keychain)
+        let home = Home()
+        home.enrolled = (kept.device, kept.publicKey)
+        let card = "card-secrets-use-7f3a"
+        let row: (String) -> [String: Any] = { request in [
+            "request": request, "card": card, "digest": "digest-\(request)", "expires": 1792900300000,
+            "nonce": "nonce-\(request)", "reason": "Upload the nightly build", "recipient": "Nightly upload",
+            "task": "Upload the nightly build",
+            "secrets": [["ref": "signing", "label": "Release signing key", "version": 1, "environment": ""]],
+            "facts": [],
+        ] }
+        home.waiting = [row("7f3a"), row("8c21"), row("9d40")]
+        home.formats = [PhoneDecision.rowsFormat]
+        let secrets = Self.secrets(home, keychain)
+        await secrets.read()
+        #expect(secrets.standing == .enrolled)
+        let answers: [PhoneJSON] = [
+            .object(["name": .string("inf-secret-allow-8c21"), "values": .array([])]),
+            .object(["name": .string("inf-secret-allow-9d40"), "values": .array([.string("allow")])]),
+        ]
+        let use = try #require(secrets.use(card: card, answers: answers))
+        let outcome = try await secrets.decide(.allow, use, card: card, pass: "allow-once:5b0e", answers: answers)
+        #expect(outcome == .accepted)
+        #expect(home.decided.count == 1)
+        let sent = try #require(home.decided.first)
+        #expect(sent["kind"] as? String == "allow-rows")
+        #expect(sent["card"] as? String == card)
+        #expect(sent["pass"] as? String == "allow-once:5b0e")
+        #expect(sent["generation"] as? Int == 1)
+        let uses = try #require(sent["uses"] as? [[String: String]])
+        #expect(uses == [["request": "7f3a", "nonce": "nonce-7f3a"], ["request": "9d40", "nonce": "nonce-9d40"]])
+        #expect(sent["refused"] as? [String] == ["8c21"])
+        let message = PhoneDecision.rowsMessage(home: "c41a5779-70bc-400b-929d-19f4c4ed06ea", device: kept.device, generation: 1,
+            uses: ["7f3a", "9d40"].map { (request: $0, digest: "digest-\($0)", nonce: "nonce-\($0)", expires: 1792900300000) })
+        let key = try P256.Signing.PublicKey(derRepresentation: try #require(Data(base64Encoded: kept.publicKey)))
+        let signed = try #require(sent["signature"] as? String)
+        let signature = try P256.Signing.ECDSASignature(derRepresentation: try #require(Data(base64Encoded: signed)))
+        #expect(key.isValidSignature(signature, for: Data(message.utf8)))
+
+        home.formats = nil
+        await secrets.read()
+        _ = try await secrets.decide(.allow, use, card: card, pass: "allow-once:5b0e", answers: answers)
+        let older = try #require(home.decided.last)
+        #expect(home.decided.count == 2)
+        #expect(older["kind"] as? String == "allow")
+        #expect(older["request"] as? String == "7f3a")
     }
 
     /// INF-9917, grown from outside report #347 ("on the phone without naming which device"): a computer that cannot

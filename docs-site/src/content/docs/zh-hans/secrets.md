@@ -13,7 +13,7 @@ source:
   "#allow-a-use":
     "e44e53b4cc2703df"
   "#when-several-runs-wait":
-    "91f56ece7698f8c7"
+    "431e1ef6d6938ea8"
   "#saved-decisions":
     "764dcaf5f8b2a097"
   "#approve-from-your-phone":
@@ -153,7 +153,8 @@ Infinitary 会在那时清除它，也会在你选择**立即清除**或退出 I
 只有卡片上的每次运行都能获得时，才会显示**在各自任务中允许**和**始终允许**，并且每次运行各自保留自己的那一项。
 卡片显示期间提出请求的运行会加入这张卡片，而按下之前那个样子的卡片不会有任何作用，所以请重新看一遍再选择。
 Infinitary 为自己而非为船员提出的请求，会保留自己单独的卡片。
-代替这台电脑批准的手机、Mac 或 Windows 电脑，每按一次允许一次勾选的运行。
+代替这台电脑批准的手机、Mac 或 Windows 电脑，只需按一次并在那里确认一次（例如面容 ID、触控 ID 或 Windows Hello），就会允许所有勾选的运行。
+装有较旧版本 Infinitary 的设备每按一次允许一次勾选的运行。
 
 ## 已保存的决定 {#saved-decisions}
 

@@ -13,7 +13,7 @@ source:
   "#allow-a-use":
     "e44e53b4cc2703df"
   "#when-several-runs-wait":
-    "91f56ece7698f8c7"
+    "431e1ef6d6938ea8"
   "#saved-decisions":
     "764dcaf5f8b2a097"
   "#approve-from-your-phone":
@@ -153,7 +153,8 @@ Windows Hello を設定している場合、Windows はパスワードの代わ�
 **各タスクで許可** と **常に許可** は、カード上のすべての実行がそれを受けられる場合にだけ表示され、各実行はそれぞれの許可を持ちます。
 カードの表示中に求めた実行はそのカードに加わり、以前の状態のカードを押しても何も起きません。もう一度読んでから選んでください。
 乗組員ではなく Infinitary 自身が求めるリクエストは、専用のカードのままです。
-このコンピュータの代わりに承認する iPhone、Mac、Windows PC は、1 回押すごとにチェックの入った実行を 1 件許可します。
+このコンピュータの代わりに承認する iPhone、Mac、Windows PC は、1 回押してその場で 1 回確認する（Face ID、Touch ID、Windows Hello など）だけで、チェックの入った実行をすべて許可します。
+Infinitary が古いデバイスでは、1 回押すごとにチェックの入った実行を 1 件許可します。
 
 ## 保存された判断 {#saved-decisions}
 

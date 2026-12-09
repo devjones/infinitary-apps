@@ -851,6 +851,43 @@ import XCTest
         XCTAssertEqual(state["sent"] as? [Bool], [true], "A refusal sends nothing")
         XCTAssertEqual((state["cards"] as? [Any])?.count, 0)
 
+        // INF-10968's plan, part 2, for outside request #901 (a series of secret uses asked for the system password once
+        // per use): three tasks' uses share one Secrets card, and this phone's one Only this time asks for Face ID once
+        // and signs one list of every ticked row; each runs, approved by this phone, and the computer asks nothing.
+        let shared = try await home("secrets-request-rows")
+        let sharedTitle = try XCTUnwrap(shared["title"] as? String)
+        let sharedRequests = try XCTUnwrap(shared["requests"] as? [String])
+        XCTAssertEqual(sharedRequests.count, 3)
+        showCard(sharedTitle)
+        let sharedAllow = app.buttons["approval-allow"]
+        XCTAssertTrue(sharedAllow.waitForPresence(timeout: 20), app.debugDescription)
+        for row in 1...3 { XCTAssertTrue(body("Upload nightly build \(row)").waitForPresence(timeout: 20), app.debugDescription) }
+        waitUntilEnabled(sharedAllow)
+        reveal(sharedAllow)
+        picture("secrets-shared-card")
+        tapOnPhone(sharedAllow, repeatDiscarded: false)
+        _ = waitForPhonePredicate(NSPredicate { _, _ in confirmationRefused() || permitted.exists }, object: nil, timeout: 10)
+        if permitted.exists { tapOnPhone(permitted, repeatDiscarded: false) }
+        _ = try await home("face-in-view")
+        let sharedEnded = waitForPhonePredicate(NSPredicate { _, _ in
+            confirmationRefused() || !self.cardHeading(sharedTitle).exists
+        }, object: nil, timeout: 30)
+        _ = try await home("face-away")
+        XCTAssertNil(confirmationProblem, "The phone did not confirm the shared card: \(confirmationProblem ?? "")")
+        XCTAssertEqual(sharedEnded, .completed, app.debugDescription)
+        picture("secrets-shared-card-allowed")
+        _ = try await home("secrets-rows-ended")
+        state = try await home("secrets-state", method: "GET")
+        XCTAssertEqual(state["rows"] as? [String], ["--row-1", "--row-2", "--row-3"])
+        let sharedEnds = try sharedRequests.map { request in
+            try XCTUnwrap((state["history"] as? [[String: Any]])?.first { $0["request"] as? String == request })
+        }
+        XCTAssertEqual(sharedEnds.map { $0["state"] as? String }, ["completed", "completed", "completed"], "\(sharedEnds)")
+        XCTAssertEqual(sharedEnds.map { $0["approval"] as? String }, ["remote", "remote", "remote"], "\(sharedEnds)")
+        XCTAssertTrue(sharedEnds.allSatisfy { $0["device"] as? String == enrolled }, "\(sharedEnds)")
+        XCTAssertEqual(state["confirmed"] as? Int, asked, "A shared card allowed on this phone asks for no confirmation on the computer")
+        XCTAssertEqual((state["cards"] as? [Any])?.count, 0)
+
         // INF-7282's approved plan, part 2: once this phone approves, its Bring of a bring that gives a kept key to its
         // program asks for Face ID, as Allow once does, and the computer runs it on that signed Allow with no
         // confirmation of its own. Completion: Secrets keeps the vault's login, the vault ran once with the key, the

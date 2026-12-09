@@ -3866,12 +3866,12 @@
 "secretsPcNoHello" = "Este PC não pode aprovar usos de segredos até que o Windows Hello esteja configurado nele. Configure um PIN, uma digital ou o reconhecimento facial em Configurações do Windows, Contas, Opções de entrada, ou permita este uso em %1$@.";
 "secretsPcNotConfirmed" = "Nada foi permitido. O Windows Hello não confirmou que é você.";
 "secretsPcNotSetUp" = "Este PC não aprova usos de segredos. Para configurar, ative Aprova usos de segredos na linha dele em Ajustes, Dispositivos, e depois confirme em %1$@.";
-"secretsPcSaveOnHome" = "Salve uma decisão em %1$@. Este PC pode permitir um uso de cada vez.";
+"secretsPcSaveOnHome" = "Salve uma decisão em %1$@. Este PC só pode permitir desta vez.";
 "secretsRowsAllow" = "Permitir";
 "secretsRowsAlways" = "Cada execução marcada exata, de qualquer tarefa, até você remover nos Ajustes";
 "secretsRowsAskedBy" = "Tarefa: %1$@";
 "secretsRowsConfirm" = "Uma confirmação com sua impressão digital ou senha permite todas as linhas marcadas. Um uso que chegar depois que você olhar pergunta de novo.";
-"secretsRowsConfirmElsewhere" = "Este computador não consegue confirmar que é você, então permita em %1$@: cada Só desta vez lá permite a linha marcada mais antiga.";
+"secretsRowsConfirmElsewhere" = "Este computador não consegue confirmar que é você, então permita em %1$@: um único Só desta vez lá permite todas as linhas marcadas.";
 "secretsRowsDeny" = "Recusa todas as linhas; cada tripulante fica sabendo";
 "secretsRowsEachTask" = "O programa de cada linha marcada com seus segredos, rodando qualquer script, na tarefa dessa linha";
 "secretsRowsJoined" = "Entrou enquanto este cartão esperava";

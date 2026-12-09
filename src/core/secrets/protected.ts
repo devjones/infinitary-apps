@@ -9,6 +9,7 @@ import {
   type LocalProof,
   RemoteApprovals,
   type RemoteDecision,
+  type RowsDecision,
 } from "./approvals";
 import { type Authority, type Evaluation, ProtectedAuthority } from "./authority";
 import type { SourceOutput } from "./bringOutput";
@@ -706,12 +707,14 @@ export class ProtectedSecrets implements SecretsBackend {
     const local = shortRead || forTask || ready.local.consume(proof, `use:${request}`, digest);
     if (!local) {
       const authority = ready.authority.authority;
-      device = ready.remote.consume(proof, {
-        home: authority.home,
-        request,
-        digest,
-        devices: authority.devices,
-      });
+      device =
+        ready.remote.spend(proof, request, digest) ??
+        ready.remote.consume(proof, {
+          home: authority.home,
+          request,
+          digest,
+          devices: authority.devices,
+        });
       if (!device) return false;
     }
     try {
@@ -964,6 +967,27 @@ export class ProtectedSecrets implements SecretsBackend {
       uses: proofs.slice(0, uses.length),
       ...(authority ? { authority: proofs[uses.length] } : {}),
     };
+  }
+
+  /**
+   * One device's signature over several waiting uses (docs/secrets.md,
+   * "Remote decisions"): a proof for each, in order, that `approve` passes
+   * once for that use, or none when the signature does not cover exactly
+   * these uses with their kept challenges; a device removed or set up again
+   * since it read them signs nothing that passes.
+   */
+  confirmRemoteUses(
+    decision: RowsDecision,
+    uses: readonly { request: string; digest: string }[],
+  ): object[] | undefined {
+    const ready = this.ready;
+    if (!ready || uses.some(({ request }) => !this.described.has(request))) return undefined;
+    const authority = ready.authority.authority;
+    return ready.remote.consumeRows(decision, {
+      home: authority.home,
+      uses,
+      devices: authority.devices,
+    })?.proofs;
   }
 
   /** The nonce an enrolled device signs with its decision on this use. */

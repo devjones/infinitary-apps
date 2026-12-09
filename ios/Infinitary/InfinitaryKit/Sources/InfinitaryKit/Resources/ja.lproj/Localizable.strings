@@ -3866,12 +3866,12 @@
 "secretsPcNoHello" = "この PC で Windows Hello を設定するまで、シークレットの使用は承認できません。Windows の設定、アカウント、サインイン オプションで PIN、指紋、または顔認証を設定するか、%1$@でこの使用を許可してください。";
 "secretsPcNotConfirmed" = "何も許可されませんでした。Windows Hello でご本人を確認できませんでした。";
 "secretsPcNotSetUp" = "この PC はシークレットの使用を承認しません。設定するには、設定、デバイスでこの PC の行にある「シークレットの使用を承認」をオンにし、%1$@で確認してください。";
-"secretsPcSaveOnHome" = "%1$@で決定を保存してください。この PC では一度に1回の使用だけを許可できます。";
+"secretsPcSaveOnHome" = "%1$@で決定を保存してください。この PC で許可できるのは今回のみです。";
 "secretsRowsAllow" = "許可";
 "secretsRowsAlways" = "チェックした各実行そのもの。どのタスクからでも、設定で削除するまで";
 "secretsRowsAskedBy" = "タスク: %1$@";
 "secretsRowsConfirm" = "指紋かパスワードによる1回の確認で、チェックしたすべての行を許可します。見た後に届いた使い方は、改めて尋ねます。";
-"secretsRowsConfirmElsewhere" = "このコンピュータではご本人の確認ができません。%1$@ で許可してください。そこでの「今回のみ」は、チェックした最も古い行を1つ許可します。";
+"secretsRowsConfirmElsewhere" = "このコンピュータではご本人の確認ができません。%1$@ で許可してください。そこで「今回のみ」を1回押すと、チェックしたすべての行を許可します。";
 "secretsRowsDeny" = "すべての行を断ります。各クルーに伝わります";
 "secretsRowsEachTask" = "チェックした各行のプログラムとそのシークレット。どのスクリプトでも、その行のタスクで";
 "secretsRowsJoined" = "このカードの待機中に追加";

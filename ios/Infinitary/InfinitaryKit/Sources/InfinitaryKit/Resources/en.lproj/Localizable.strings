@@ -3866,12 +3866,12 @@
 "secretsPcNoHello" = "This PC cannot approve Secrets uses until Windows Hello is set up on it. Set up a PIN, fingerprint or face in Windows Settings, Accounts, Sign-in options, or allow this use on %1$@.";
 "secretsPcNotConfirmed" = "Nothing was allowed. Windows Hello did not confirm you.";
 "secretsPcNotSetUp" = "This PC does not approve Secrets uses. To set it up, turn on Approves secret uses on its row in Settings, Devices, then confirm it on %1$@.";
-"secretsPcSaveOnHome" = "Save a decision on %1$@. This PC can allow one use at a time.";
+"secretsPcSaveOnHome" = "Save a decision on %1$@. This PC can allow only this time.";
 "secretsRowsAllow" = "Allow";
 "secretsRowsAlways" = "Each ticked run exactly, from any task, until removed in Settings";
 "secretsRowsAskedBy" = "Task: %1$@";
 "secretsRowsConfirm" = "One confirmation with your fingerprint or password allows every ticked row. A use that arrives after you look asks again.";
-"secretsRowsConfirmElsewhere" = "This computer cannot confirm it is you, so allow from %1$@: each Only this time there allows the oldest ticked row.";
+"secretsRowsConfirmElsewhere" = "This computer cannot confirm it is you, so allow from %1$@: one Only this time there allows every ticked row.";
 "secretsRowsDeny" = "Refuses every row; each crewmate hears it";
 "secretsRowsEachTask" = "Each ticked row's program with its secrets, running any script, for that row's task";
 "secretsRowsJoined" = "Joined while this card waited";

@@ -3866,12 +3866,12 @@
 "secretsPcNoHello" = "Dieser PC kann erst Geheimnisse freigeben, wenn Windows Hello auf ihm eingerichtet ist. Richte eine PIN, einen Fingerabdruck oder die Gesichtserkennung unter Windows-Einstellungen, Konten, Anmeldeoptionen ein, oder erlaube diese Verwendung auf %1$@.";
 "secretsPcNotConfirmed" = "Nichts wurde erlaubt. Windows Hello hat dich nicht bestätigt.";
 "secretsPcNotSetUp" = "Dieser PC gibt keine Geheimnisse frei. Schalte dazu in seiner Zeile unter Einstellungen, Geräte die Option Gibt Geheimnisse frei ein und bestätige es dann auf %1$@.";
-"secretsPcSaveOnHome" = "Speichere eine Entscheidung auf %1$@. Dieser PC kann jeweils eine Verwendung erlauben.";
+"secretsPcSaveOnHome" = "Speichere eine Entscheidung auf %1$@. Dieser PC kann nur für dieses Mal erlauben.";
 "secretsRowsAllow" = "Erlauben";
 "secretsRowsAlways" = "Genau jeder angehakte Lauf, aus jeder Aufgabe, bis du ihn in den Einstellungen entfernst";
 "secretsRowsAskedBy" = "Aufgabe: %1$@";
 "secretsRowsConfirm" = "Eine Bestätigung mit deinem Fingerabdruck oder Passwort erlaubt jede angehakte Zeile. Was danach ankommt, fragt erneut.";
-"secretsRowsConfirmElsewhere" = "Dieser Computer kann nicht bestätigen, dass du es bist. Erlaube es darum auf %1$@: Jedes Nur dieses Mal dort erlaubt die älteste angehakte Zeile.";
+"secretsRowsConfirmElsewhere" = "Dieser Computer kann nicht bestätigen, dass du es bist. Erlaube es darum auf %1$@: Ein Nur dieses Mal dort erlaubt jede angehakte Zeile.";
 "secretsRowsDeny" = "Lehnt jede Zeile ab; jedes Crewmitglied erfährt es";
 "secretsRowsEachTask" = "Das Programm jeder angehakten Zeile mit ihren Geheimnissen, mit jedem Skript, für die Aufgabe dieser Zeile";
 "secretsRowsJoined" = "Kam hinzu, während diese Karte wartete";

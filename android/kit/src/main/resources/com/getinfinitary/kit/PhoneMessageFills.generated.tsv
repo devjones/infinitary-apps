@@ -3253,6 +3253,7 @@ phoneSecretsAskPlace	place
 phoneSecretsAskPlaceholder		
 phoneSecretsAskReplaces	version	
 phoneSecretsGiveOnce	recipient,secrets	
+phoneSecretsGiveRows	count	count
 phoneSecretsRefusedDenied		
 phoneSecretsRefusedExpired		
 phoneSecretsRefusedGone		
@@ -4022,6 +4023,7 @@ secretsKeyOpenTitle
 secretsKeySaveMessage		
 secretsKeySaveTitle		
 secretsMacConfirmBring	home	
+secretsMacConfirmRows	count,home	count
 secretsMacHomeCannotConfirm	devices,home	
 secretsMoveReasonApprovers	device	
 secretsMoveReplaceReason		

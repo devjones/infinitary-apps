@@ -3866,12 +3866,12 @@
 "secretsPcNoHello" = "Este PC no puede aprobar usos de secretos hasta que Windows Hello esté configurado en él. Configura un PIN, una huella o el reconocimiento facial en Configuración de Windows, Cuentas, Opciones de inicio de sesión, o permite este uso en %1$@.";
 "secretsPcNotConfirmed" = "No se permitió nada. Windows Hello no confirmó que eres tú.";
 "secretsPcNotSetUp" = "Este PC no aprueba usos de secretos. Para configurarlo, activa Aprueba usos de secretos en su fila en Ajustes, Dispositivos, y luego confírmalo en %1$@.";
-"secretsPcSaveOnHome" = "Guarda una decisión en %1$@. Este PC puede permitir un uso cada vez.";
+"secretsPcSaveOnHome" = "Guarda una decisión en %1$@. Este PC solo puede permitir esta vez.";
 "secretsRowsAllow" = "Permitir";
 "secretsRowsAlways" = "Cada ejecución marcada exacta, desde cualquier tarea, hasta que la quites en Configuración";
 "secretsRowsAskedBy" = "Tarea: %1$@";
 "secretsRowsConfirm" = "Una sola confirmación con tu huella digital o tu contraseña permite cada fila marcada. Un uso que llegue después de mirar vuelve a preguntar.";
-"secretsRowsConfirmElsewhere" = "Este ordenador no puede confirmar que eres tú, así que permítelo desde %1$@: cada Solo esta vez allí permite la fila marcada más antigua.";
+"secretsRowsConfirmElsewhere" = "Este ordenador no puede confirmar que eres tú, así que permítelo desde %1$@: un solo Solo esta vez allí permite todas las filas marcadas.";
 "secretsRowsDeny" = "Rechaza todas las filas; cada tripulante lo sabrá";
 "secretsRowsEachTask" = "El programa de cada fila marcada con sus secretos, con cualquier script, para la tarea de esa fila";
 "secretsRowsJoined" = "Se unió mientras esta tarjeta esperaba";

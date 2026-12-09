@@ -13,7 +13,7 @@ source:
   "#allow-a-use":
     "e44e53b4cc2703df"
   "#when-several-runs-wait":
-    "91f56ece7698f8c7"
+    "431e1ef6d6938ea8"
   "#saved-decisions":
     "764dcaf5f8b2a097"
   "#approve-from-your-phone":
@@ -153,7 +153,8 @@ description: 保存船員需要的密碼和金鑰，在卡片上允許每一次�
 只有卡片上的每次執行都能取得時，才會顯示 **在各自任務中允許** 和 **一律允許**，而且每次執行各自保留自己的那一項。
 卡片顯示期間提出要求的執行會加入這張卡片，而按下先前那個樣子的卡片不會有任何作用，所以請重新看一遍再選擇。
 Infinitary 為自己而不是為船員提出的請求，會保留自己的卡片。
-代替這台電腦核准的手機、Mac 或 Windows 電腦，每按一次允許一次勾選的執行。
+代替這台電腦核准的手機、Mac 或 Windows 電腦，只要按一次並在那裡確認一次（例如 Face ID、Touch ID 或 Windows Hello），就會允許所有勾選的執行。
+裝有較舊版本 Infinitary 的裝置每按一次允許一次勾選的執行。
 
 ## 保存的決定 {#saved-decisions}
 

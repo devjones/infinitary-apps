@@ -3866,12 +3866,12 @@
 "secretsPcNoHello" = "Ce PC ne peut pas approuver l’utilisation des secrets tant que Windows Hello n’y est pas configuré. Configurez un code PIN, une empreinte ou la reconnaissance faciale dans Paramètres Windows, Comptes, Options de connexion, ou autorisez cette utilisation sur %1$@.";
 "secretsPcNotConfirmed" = "Rien n’a été autorisé. Windows Hello ne vous a pas confirmé.";
 "secretsPcNotSetUp" = "Ce PC n’approuve pas l’utilisation des secrets. Pour le configurer, activez Approuve l’utilisation des secrets sur sa ligne dans Réglages, Appareils, puis confirmez sur %1$@.";
-"secretsPcSaveOnHome" = "Enregistrez une décision sur %1$@. Ce PC peut autoriser une utilisation à la fois.";
+"secretsPcSaveOnHome" = "Enregistrez une décision sur %1$@. Ce PC ne peut autoriser que cette fois.";
 "secretsRowsAllow" = "Autoriser";
 "secretsRowsAlways" = "Chaque exécution cochée exacte, depuis n’importe quelle tâche, jusqu’à ce que vous la retiriez dans les Réglages";
 "secretsRowsAskedBy" = "Tâche : %1$@";
 "secretsRowsConfirm" = "Une seule confirmation par votre empreinte digitale ou votre mot de passe autorise chaque ligne cochée. Une utilisation qui arrive ensuite redemande.";
-"secretsRowsConfirmElsewhere" = "Cet ordinateur ne peut pas confirmer que c’est vous : autorisez depuis %1$@, où chaque Seulement cette fois autorise la plus ancienne ligne cochée.";
+"secretsRowsConfirmElsewhere" = "Cet ordinateur ne peut pas confirmer que c’est vous : autorisez depuis %1$@, où un seul Seulement cette fois autorise toutes les lignes cochées.";
 "secretsRowsDeny" = "Refuse chaque ligne ; chaque membre d’équipage en est informé";
 "secretsRowsEachTask" = "Le programme de chaque ligne cochée avec ses secrets, quel que soit le script, pour la tâche de cette ligne";
 "secretsRowsJoined" = "Ajoutée pendant que cette carte attendait";

@@ -655,6 +655,15 @@
   "phoneSecretsAskPlaceholder": "الصق القيمة أو اكتبها",
   "phoneSecretsAskReplaces": "يستبدل النسخة {version}",
   "phoneSecretsGiveOnce": "إعطاء {secrets} إلى {recipient} مرة واحدة",
+  "phoneSecretsGiveRows": {
+    "plural": "count",
+    "zero": "إعطاء أسرار إلى {count} برنامج مرة واحدة",
+    "one": "إعطاء أسرار إلى برنامج واحد مرة واحدة",
+    "two": "إعطاء أسرار إلى برنامجين مرة واحدة",
+    "few": "إعطاء أسرار إلى {count} برامج مرة واحدة",
+    "many": "إعطاء أسرار إلى {count} برنامجًا مرة واحدة",
+    "other": "إعطاء أسرار إلى {count} برنامج مرة واحدة"
+  },
   "phoneSecretsRefusedDenied": "رُفض هذا الطلب. لم يُسمح بشيء.",
   "phoneSecretsRefusedExpired": "انتهت صلاحية هذا الطلب. لم يُقبل قرارك.",
   "phoneSecretsRefusedGone": "لم يعد هذا الطلب متاحًا. لم يُقبل قرارك.",

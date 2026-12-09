@@ -3876,6 +3876,12 @@
     <string name="phoneSecretsAskPlaceholder">Вставьте или введите значение</string>
     <string name="phoneSecretsAskReplaces">Заменяет версию %1$s</string>
     <string name="phoneSecretsGiveOnce">Один раз выдать %2$s для %1$s</string>
+    <plurals name="phoneSecretsGiveRows">
+        <item quantity="one">Передать секреты %1$s программе один раз</item>
+        <item quantity="few">Передать секреты %1$s программам один раз</item>
+        <item quantity="many">Передать секреты %1$s программам один раз</item>
+        <item quantity="other">Передать секреты %1$s программы один раз</item>
+    </plurals>
     <string name="phoneSecretsRefusedDenied">Этот запрос отклонён. Ничего не разрешено.</string>
     <string name="phoneSecretsRefusedExpired">Срок действия запроса истёк. Ваше решение не принято.</string>
     <string name="phoneSecretsRefusedGone">Этот запрос больше недоступен. Ваше решение не принято.</string>
@@ -4860,6 +4866,12 @@
     <string name="secretsKeySaveMessage">Храните этот ключ отдельно от архива. Любой, у кого есть и то и другое, может прочитать сохранённые секреты. Сбросить ключ нельзя.</string>
     <string name="secretsKeySaveTitle">Сохранить отдельный ключ восстановления</string>
     <string name="secretsMacConfirmBring">передать сохранённые ключи программе один раз, чтобы перенести секреты на компьютере %1$s</string>
+    <plurals name="secretsMacConfirmRows">
+        <item quantity="one">разрешить один раз %1$s использование Секретов на компьютере %2$s</item>
+        <item quantity="few">разрешить один раз %1$s использования Секретов на компьютере %2$s</item>
+        <item quantity="many">разрешить один раз %1$s использований Секретов на компьютере %2$s</item>
+        <item quantity="other">разрешить один раз %1$s использования Секретов на компьютере %2$s</item>
+    </plurals>
     <string name="secretsMacHomeCannotConfirm">%2$s не может подтвердить, что это вы, поэтому разрешите это использование на %1$s.</string>
     <string name="secretsMoveReasonApprovers">Перенести Секреты вашего старпома и устройства, одобряющие их использование, на устройство %1$s в запечатанном виде, чтобы открыть их могло только устройство %1$s.</string>
     <string name="secretsMoveReplaceReason">Использовать Секреты, которые старпом принёс с прежнего компьютера, заменить значения, сохранённые на этом компьютере, сбросить все сохранённые разрешения и оставить одобряющие устройства, которые он принёс.</string>
@@ -4870,7 +4882,7 @@
     <string name="secretsPcNoHello">Этот ПК не может одобрять использование секретов, пока на нём не настроен Windows Hello. Настройте PIN-код, отпечаток пальца или распознавание лица в разделе Параметры Windows → Учётные записи → Варианты входа или разрешите это использование на %1$s.</string>
     <string name="secretsPcNotConfirmed">Ничего не разрешено. Windows Hello не подтвердил, что это вы.</string>
     <string name="secretsPcNotSetUp">Этот ПК не одобряет использование секретов. Чтобы настроить это, включите «Одобряет использование секретов» в его строке в разделе Настройки → Устройства, а затем подтвердите на %1$s.</string>
-    <string name="secretsPcSaveOnHome">Сохраните решение на %1$s. Этот ПК может разрешать только по одному использованию за раз.</string>
+    <string name="secretsPcSaveOnHome">Сохраните решение на %1$s. Этот ПК может разрешить только в этот раз.</string>
     <string name="secretsRowsAllow">Разрешить</string>
     <string name="secretsRowsAlways">Именно каждый отмеченный запуск из любой задачи, пока вы не удалите разрешение в Настройках</string>
     <string name="secretsRowsAskedBy">Задача: %1$s</string>
@@ -4881,7 +4893,7 @@
         <item quantity="many">Разрешать %1$s показанных в Infinitary использований Секретов сейчас и при каждом новом запросе.</item>
         <item quantity="other">Разрешать %1$s показанного в Infinitary использования Секретов сейчас и при каждом новом запросе.</item>
     </plurals>
-    <string name="secretsRowsConfirmElsewhere">Этот компьютер не может подтвердить, что это вы, поэтому разрешайте с %1$s: каждое «Только в этот раз» там разрешает самую старую отмеченную строку.</string>
+    <string name="secretsRowsConfirmElsewhere">Этот компьютер не может подтвердить, что это вы, поэтому разрешайте с %1$s: одно нажатие «Только в этот раз» там разрешает все отмеченные строки.</string>
     <plurals name="secretsRowsConfirmOnce">
         <item quantity="one">Разрешить один раз %1$s показанное в Infinitary использование Секретов.</item>
         <item quantity="few">Разрешить один раз %1$s показанных в Infinitary использования Секретов.</item>

@@ -555,6 +555,10 @@
   "phoneSecretsAskPlaceholder": "値を貼り付けるか入力",
   "phoneSecretsAskReplaces": "バージョン {version} を置き換えます",
   "phoneSecretsGiveOnce": "{secrets} を {recipient} に一度だけ渡す",
+  "phoneSecretsGiveRows": {
+    "plural": "count",
+    "other": "{count} 個のプログラムにシークレットを一度だけ渡す"
+  },
   "phoneSecretsRefusedDenied": "このリクエストは拒否されました。何も許可されていません。",
   "phoneSecretsRefusedExpired": "このリクエストは期限切れです。判断は受け付けられませんでした。",
   "phoneSecretsRefusedGone": "このリクエストはもう利用できません。判断は受け付けられませんでした。",

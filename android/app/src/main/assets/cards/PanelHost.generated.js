@@ -100908,6 +100908,117 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `give kept keys to a program once to bring secrets on ${home}`;
   }
+  function secretsMacConfirmRows(input2) {
+    const count = formatNumber(input2.count);
+    const home = input2.home;
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input2.count)) {
+          case "zero":
+            return `السماح مرة واحدة بـ ${count} استخدام للأسرار على ${home}`;
+          case "one":
+            return `السماح مرة واحدة باستخدام واحد للأسرار على ${home}`;
+          case "two":
+            return `السماح مرة واحدة باستخدامين للأسرار على ${home}`;
+          case "few":
+            return `السماح مرة واحدة بـ ${count} استخدامات للأسرار على ${home}`;
+          case "many":
+            return `السماح مرة واحدة بـ ${count} استخدامًا للأسرار على ${home}`;
+          default:
+            return `السماح مرة واحدة بـ ${count} استخدام للأسرار على ${home}`;
+        }
+      case "de":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} Nutzung der Geheimnisse auf ${home} einmal erlauben`;
+          default:
+            return `${count} Nutzungen der Geheimnisse auf ${home} einmal erlauben`;
+        }
+      case "es":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `permitir una vez ${count} uso de Secretos en ${home}`;
+          case "many":
+            return `permitir una vez ${count} usos de Secretos en ${home}`;
+          default:
+            return `permitir una vez ${count} usos de Secretos en ${home}`;
+        }
+      case "fr":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `autoriser une fois ${count} utilisation des Secrets sur ${home}`;
+          case "many":
+            return `autoriser une fois ${count} utilisations des Secrets sur ${home}`;
+          default:
+            return `autoriser une fois ${count} utilisations des Secrets sur ${home}`;
+        }
+      case "ja":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${home} でシークレットの使用 ${count} 件を1回だけ許可する`;
+        }
+      case "ko":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${home}에서 비밀 정보 사용 ${count}건을 한 번 허용하기`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `permitir uma vez ${count} uso de Segredos em ${home}`;
+          case "many":
+            return `permitir uma vez ${count} usos de Segredos em ${home}`;
+          default:
+            return `permitir uma vez ${count} usos de Segredos em ${home}`;
+        }
+      case "ru":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `разрешить один раз ${count} использование Секретов на компьютере ${home}`;
+          case "few":
+            return `разрешить один раз ${count} использования Секретов на компьютере ${home}`;
+          case "many":
+            return `разрешить один раз ${count} использований Секретов на компьютере ${home}`;
+          default:
+            return `разрешить один раз ${count} использования Секретов на компьютере ${home}`;
+        }
+      case "vi":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `cho phép ${count} lần dùng Bí mật một lần trên ${home}`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `在 ${home} 上允许一次 ${count} 次机密使用`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `在 ${home} 上允許一次 ${count} 次機密使用`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `[áļļöŵ ${count} Šéçŕéţš ûšé öñçé öñ ${home} ~~~~~~~~~]`;
+          default:
+            return `[áļļöŵ ${count} Šéçŕéţš ûšéš öñçé öñ ${home} ~~~~~~~~~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `‮allow ‬${count}‮ Secrets use once on ‬${home}`;
+          default:
+            return `‮allow ‬${count}‮ Secrets uses once on ‬${home}`;
+        }
+    }
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `allow ${count} Secrets use once on ${home}`;
+      default:
+        return `allow ${count} Secrets uses once on ${home}`;
+    }
+  }
   function secretsMacHomeCannotConfirm(input2) {
     const devices = input2.devices;
     const home = input2.home;
@@ -101228,33 +101339,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const home = input2.home;
     switch (currentLanguage()) {
       case "ar":
-        return `احفظ قرارًا على ${home}. يستطيع هذا الحاسوب السماح باستخدام واحد في كل مرة.`;
+        return `احفظ قرارًا على ${home}. يستطيع هذا الحاسوب السماح لهذه المرة فقط.`;
       case "de":
-        return `Speichere eine Entscheidung auf ${home}. Dieser PC kann jeweils eine Verwendung erlauben.`;
+        return `Speichere eine Entscheidung auf ${home}. Dieser PC kann nur für dieses Mal erlauben.`;
       case "es":
-        return `Guarda una decisión en ${home}. Este PC puede permitir un uso cada vez.`;
+        return `Guarda una decisión en ${home}. Este PC solo puede permitir esta vez.`;
       case "fr":
-        return `Enregistrez une décision sur ${home}. Ce PC peut autoriser une utilisation à la fois.`;
+        return `Enregistrez une décision sur ${home}. Ce PC ne peut autoriser que cette fois.`;
       case "ja":
-        return `${home}で決定を保存してください。この PC では一度に1回の使用だけを許可できます。`;
+        return `${home}で決定を保存してください。この PC で許可できるのは今回のみです。`;
       case "ko":
-        return `${home}에서 결정을 저장하세요. 이 PC에서는 한 번에 한 사용만 허용할 수 있어요.`;
+        return `${home}에서 결정을 저장하세요. 이 PC에서는 이번만 허용할 수 있어요.`;
       case "pt-BR":
-        return `Salve uma decisão em ${home}. Este PC pode permitir um uso de cada vez.`;
+        return `Salve uma decisão em ${home}. Este PC só pode permitir desta vez.`;
       case "ru":
-        return `Сохраните решение на ${home}. Этот ПК может разрешать только по одному использованию за раз.`;
+        return `Сохраните решение на ${home}. Этот ПК может разрешить только в этот раз.`;
       case "vi":
-        return `Hãy lưu quyết định trên ${home}. Máy tính này chỉ cho phép từng lần dùng một.`;
+        return `Hãy lưu quyết định trên ${home}. Máy tính này chỉ có thể cho phép lần này.`;
       case "zh-Hans":
-        return `请在 ${home} 上保存决定。这台电脑一次只能允许一次使用。`;
+        return `请在 ${home} 上保存决定。这台电脑只能允许仅此一次。`;
       case "zh-Hant":
-        return `請在 ${home} 上儲存決定。這台電腦一次只能允許一次使用。`;
+        return `請在 ${home} 上儲存決定。這台電腦只能允許僅此一次。`;
       case "en-XA":
-        return `[Šáṽé á ðéçîšîöñ öñ ${home}. Ţĥîš ÞÇ çáñ áļļöŵ öñé ûšé áţ á ţîɱé. ~~~~~~~~~~~~~~~~~~~]`;
+        return `[Šáṽé á ðéçîšîöñ öñ ${home}. Ţĥîš ÞÇ çáñ áļļöŵ öñļý ţĥîš ţîɱé. ~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Save a decision on ‬${home}‮. This PC can allow one use at a time.‬`;
+        return `‮Save a decision on ‬${home}‮. This PC can allow only this time.‬`;
     }
-    return `Save a decision on ${home}. This PC can allow one use at a time.`;
+    return `Save a decision on ${home}. This PC can allow only this time.`;
   }
   function secretsRowsAllow() {
     switch (currentLanguage()) {
@@ -101495,33 +101606,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const devices = input2.devices;
     switch (currentLanguage()) {
       case "ar":
-        return `لا يستطيع هذا الحاسوب التأكد من أنك أنت، لذا اسمح من ${devices}: كل «هذه المرة فقط» هناك تسمح بأقدم صف محدد.`;
+        return `لا يستطيع هذا الحاسوب التأكد من أنك أنت، لذا اسمح من ${devices}: ضغطة واحدة على «هذه المرة فقط» هناك تسمح بكل الصفوف المحددة.`;
       case "de":
-        return `Dieser Computer kann nicht bestätigen, dass du es bist. Erlaube es darum auf ${devices}: Jedes Nur dieses Mal dort erlaubt die älteste angehakte Zeile.`;
+        return `Dieser Computer kann nicht bestätigen, dass du es bist. Erlaube es darum auf ${devices}: Ein Nur dieses Mal dort erlaubt jede angehakte Zeile.`;
       case "es":
-        return `Este ordenador no puede confirmar que eres tú, así que permítelo desde ${devices}: cada Solo esta vez allí permite la fila marcada más antigua.`;
+        return `Este ordenador no puede confirmar que eres tú, así que permítelo desde ${devices}: un solo Solo esta vez allí permite todas las filas marcadas.`;
       case "fr":
-        return `Cet ordinateur ne peut pas confirmer que c’est vous : autorisez depuis ${devices}, où chaque Seulement cette fois autorise la plus ancienne ligne cochée.`;
+        return `Cet ordinateur ne peut pas confirmer que c’est vous : autorisez depuis ${devices}, où un seul Seulement cette fois autorise toutes les lignes cochées.`;
       case "ja":
-        return `このコンピュータではご本人の確認ができません。${devices} で許可してください。そこでの「今回のみ」は、チェックした最も古い行を1つ許可します。`;
+        return `このコンピュータではご本人の確認ができません。${devices} で許可してください。そこで「今回のみ」を1回押すと、チェックしたすべての行を許可します。`;
       case "ko":
-        return `이 컴퓨터는 본인인지 확인할 수 없어요. ${devices}에서 허용하세요. 거기서 이번만을 누를 때마다 선택한 가장 오래된 줄이 허용돼요.`;
+        return `이 컴퓨터는 본인인지 확인할 수 없어요. ${devices}에서 허용하세요. 거기서 이번만을 한 번 누르면 선택한 모든 줄이 허용돼요.`;
       case "pt-BR":
-        return `Este computador não consegue confirmar que é você, então permita em ${devices}: cada Só desta vez lá permite a linha marcada mais antiga.`;
+        return `Este computador não consegue confirmar que é você, então permita em ${devices}: um único Só desta vez lá permite todas as linhas marcadas.`;
       case "ru":
-        return `Этот компьютер не может подтвердить, что это вы, поэтому разрешайте с ${devices}: каждое «Только в этот раз» там разрешает самую старую отмеченную строку.`;
+        return `Этот компьютер не может подтвердить, что это вы, поэтому разрешайте с ${devices}: одно нажатие «Только в этот раз» там разрешает все отмеченные строки.`;
       case "vi":
-        return `Máy tính này không thể xác nhận đó là bạn, nên hãy cho phép từ ${devices}: mỗi lần Chỉ lần này ở đó cho phép dòng được chọn cũ nhất.`;
+        return `Máy tính này không thể xác nhận đó là bạn, nên hãy cho phép từ ${devices}: một lần nhấn Chỉ lần này ở đó cho phép mọi dòng được chọn.`;
       case "zh-Hans":
-        return `这台电脑无法确认是你本人，请在 ${devices} 上允许：每按一次“仅此一次”，允许最早的已勾选行。`;
+        return `这台电脑无法确认是你本人，请在 ${devices} 上允许：在那里按一次“仅此一次”，允许所有已勾选的行。`;
       case "zh-Hant":
-        return `這台電腦無法確認是你本人，請在 ${devices} 上允許：每按一次「僅此一次」，允許最早的已勾選列。`;
+        return `這台電腦無法確認是你本人，請在 ${devices} 上允許：在那裡按一次「僅此一次」，允許所有已勾選的列。`;
       case "en-XA":
-        return `[Ţĥîš çöɱþûţéŕ çáññöţ çöñƒîŕɱ îţ îš ýöû, šö áļļöŵ ƒŕöɱ ${devices}: éáçĥ Öñļý ţĥîš ţîɱé ţĥéŕé áļļöŵš ţĥé öļðéšţ ţîçķéð ŕöŵ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ţĥîš çöɱþûţéŕ çáññöţ çöñƒîŕɱ îţ îš ýöû, šö áļļöŵ ƒŕöɱ ${devices}: öñé Öñļý ţĥîš ţîɱé ţĥéŕé áļļöŵš éṽéŕý ţîçķéð ŕöŵ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮This computer cannot confirm it is you, so allow from ‬${devices}‮: each Only this time there allows the oldest ticked row.‬`;
+        return `‮This computer cannot confirm it is you, so allow from ‬${devices}‮: one Only this time there allows every ticked row.‬`;
     }
-    return `This computer cannot confirm it is you, so allow from ${devices}: each Only this time there allows the oldest ticked row.`;
+    return `This computer cannot confirm it is you, so allow from ${devices}: one Only this time there allows every ticked row.`;
   }
   function secretsRowsConfirmOnce(input2) {
     const count = formatNumber(input2.count);
@@ -198309,6 +198420,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     secretsKeySaveMessage,
     secretsKeySaveTitle,
     secretsMacConfirmBring,
+    secretsMacConfirmRows,
     secretsMacHomeCannotConfirm,
     secretsMoveReasonApprovers,
     secretsMoveReplaceReason,
@@ -203911,6 +204023,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "secretsKeySaveMessage": [],
     "secretsKeySaveTitle": [],
     "secretsMacConfirmBring": ["home"],
+    "secretsMacConfirmRows": ["count", "home"],
     "secretsMacHomeCannotConfirm": ["devices", "home"],
     "secretsMoveReasonApprovers": ["device"],
     "secretsMoveReplaceReason": [],

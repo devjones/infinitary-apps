@@ -2,14 +2,14 @@ import { secretName as nameOf } from "@shared/secretNames";
 import type { SecretApprovals, SecretDecision, SecretDecisionInput } from "@shared/secrets";
 import { askingView, askingViewLists } from "../askedFromAView";
 import { type SecretAsk, secretApprovers } from "./approvalCard";
-import type { ChallengeNonce, RemoteDecision } from "./approvals";
+import { type ChallengeNonce, type RemoteDecision, ROWS_DECISION_FORMAT } from "./approvals";
 import type { SecretEnrollments } from "./enrollments";
 import { SECRET_APPROVER_FROM_CONTROLLER } from "./fromAWindow";
 import type { ProtectedSecrets } from "./protected";
 import { receiptView } from "./receiptView";
 import type { SecretRequests, UseReceipt } from "./requests";
 import { savedIdentities, withUse } from "./settingsUseView";
-import type { UseCards } from "./useCards";
+import { cardGroupOf, type UseCards } from "./useCards";
 
 /** What a device's approvals read of Secrets' protected owner (`SecretsSettings`' own). */
 type Owner = { protected: ProtectedSecrets; requests: SecretRequests };
@@ -25,6 +25,8 @@ export type RemoteDecisionsHost = {
   ready: () => Promise<Owner | undefined>;
   /** Whether a card of this group is up with its passes. */
   offering: (group: string) => boolean;
+  /** Whether `pass` is the Only this time the card of `group` shows now. */
+  offers: (group: string, pass: string) => boolean;
   /** The switch on each paired device's row and the code cards it leads to. */
   enrollments: Pick<SecretEnrollments, "isAsked" | "confirmHere">;
   /** Uses whose approval card is up. */
@@ -33,6 +35,12 @@ export type RemoteDecisionsHost = {
   ask: (owner: Owner, request: string) => SecretAsk;
   /** Takes down a use's card once it no longer waits. */
   withdrawUseCard: (receipt: UseReceipt) => void;
+  /**
+   * Answers a use card with `run` while no press on it is taken, then draws
+   * it again with any row still waiting or takes it down; false, running
+   * nothing, while a press on it is already being answered.
+   */
+  answerCard: (card: string, run: () => Promise<void>) => Promise<boolean>;
 };
 
 /**
@@ -109,6 +117,7 @@ export class SecretRemoteDecisions {
         ? { approvers: secretApprovers(owner.protected) }
         : {}),
       brings: owner ? (this.host.options.keyBrings?.(nonceFor) ?? []) : [],
+      ...(owner ? { formats: [ROWS_DECISION_FORMAT] } : {}),
       ...(askingViewLists(SECRET_APPROVER_FROM_CONTROLLER)
         ? { confirmHere: this.host.enrollments.confirmHere() }
         : {}),
@@ -122,6 +131,7 @@ export class SecretRemoteDecisions {
     if (input.kind === "deny") {
       return { state: (await owner.requests.deny(input.request))?.state ?? "unavailable" };
     }
+    if (input.kind === "allow-rows") return this.decideRows(owner, input);
     const decision: RemoteDecision = {
       kind: "remote",
       device: input.device,
@@ -134,5 +144,71 @@ export class SecretRemoteDecisions {
       this.host.withdrawUseCard(started),
     );
     return { state: receipt?.state ?? "unavailable" };
+  }
+
+  /**
+   * One device's signed Allow for a shared card's ticked rows
+   * (`infinitary-secrets-decision/2`; docs/secrets.md, "Uses that wait
+   * together"). The press must be on the card's current drawing: its pass is
+   * still one the card offers, so no row joined after the person saw it.
+   * The rows it signs and the rows it read unticked must name every row the
+   * card shows now, each once, or nothing is allowed or refused. Every signed
+   * row is checked again first; one whose facts changed ends `invalidated`
+   * and the rest keep waiting, since one signature allows its whole list or
+   * none of it. Then the signature spends every row's
+   * challenge at once, the rows start in the signed order, each awaited only
+   * until its program begins, and the rows read unticked are refused.
+   */
+  private async decideRows(
+    owner: Owner,
+    input: Extract<SecretDecisionInput, { kind: "allow-rows" }>,
+  ): Promise<SecretDecision> {
+    // No await lies between this check and `answerCard` taking the card's
+    // offers down, so no row can join in between.
+    if (!this.host.offers(cardGroupOf(input.card), input.pass)) return { state: "waiting" };
+    const listed = this.host.useCards.on(input.card).filter((one) => owner.requests.pending(one));
+    const signed = input.uses.map((use) => use.request);
+    const named = [...signed, ...input.refused];
+    if (
+      listed.length === 0 ||
+      named.length !== listed.length ||
+      new Set(named).size !== named.length ||
+      !listed.every((one) => named.includes(one))
+    )
+      return { state: "waiting" };
+    let allowed = false;
+    const answered = await this.host.answerCard(input.card, async () => {
+      for (const request of signed) if (!(await owner.requests.recheck(request))) return;
+      const uses: { request: string; digest: string }[] = [];
+      for (const request of signed) {
+        const pending = owner.requests.pending(request);
+        if (!pending) return;
+        uses.push({ request, digest: pending.digest });
+      }
+      const proofs = owner.protected.confirmRemoteUses(
+        {
+          device: input.device,
+          generation: input.generation,
+          signature: input.signature,
+          uses: input.uses,
+        },
+        uses,
+      );
+      if (!proofs) return;
+      allowed = true;
+      for (const [i, request] of signed.entries())
+        await owner.requests.approve(request, proofs[i], "launched");
+      for (const request of input.refused)
+        if (owner.requests.status(request)?.state === "waiting") await owner.requests.deny(request);
+    });
+    if (!answered) return { state: "waiting" };
+    const states = signed.map((one) => owner.requests.status(one)?.state ?? "unavailable");
+    if (!allowed) return { state: states.find((one) => one !== "waiting") ?? "waiting" };
+    return {
+      state:
+        states.find((one) => one !== "executing" && one !== "completed") ??
+        states[0] ??
+        "unavailable",
+    };
   }
 }

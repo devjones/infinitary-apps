@@ -86,6 +86,9 @@ public struct PhoneApprovals: Decodable, Sendable, Equatable {
     /// While the computer cannot confirm the person, the name of each phone or Mac set up to allow there, so the phone
     /// names them instead of sending the person to that computer. Nil while it can confirm, and from an older computer.
     public let approvers: [String]?
+    /// The signed formats the computer checks beside the one-use format: `PhoneDecision.rowsFormat` lets one signature
+    /// allow a shared card's ticked rows. Nil from an older computer, where this phone signs one row per press.
+    public let formats: [String]?
 }
 
 /// This phone's side of Secrets approvals: its key, its enrollment on the home and its decisions. The home
@@ -135,15 +138,31 @@ public struct PhoneApprovals: Decodable, Sendable, Equatable {
     }
 
     /// The use a press on this card answers. A card listing several uses answers its oldest row the press did not
-    /// read unticked, one per press, until approving devices answer several rows at once (docs/secrets.md, "Uses that
-    /// wait together").
+    /// read unticked; its Only this time signs every such row at once where the computer reads `rowsFormat`
+    /// (`rows(card:answers:)`), and one per press on an older computer (docs/secrets.md, "Uses that wait together").
     public func use(card: String, answers: [PhoneJSON] = []) -> PhoneApprovals.Use? {
-        approvals?.waiting.first { use in
-            guard use.card == card else { return false }
-            guard let box = answers.first(where: { $0["name"].text == PhoneDecision.rowField + use.request }) else { return true }
-            let values = box["values"].list
-            return values.count == 1 && values[0].text == PhoneDecision.rowValue
-        }
+        approvals?.waiting.first { $0.card == card && Self.reading(answers, $0) == .ticked }
+    }
+
+    /// How a press read one row's Allow box: ticked with its one value, or with no reading of it, as from a body that
+    /// draws none; unticked with none; anything else is no answer the box offers.
+    enum Reading { case ticked, unticked, unreadable }
+    static func reading(_ answers: [PhoneJSON], _ use: PhoneApprovals.Use) -> Reading {
+        guard let box = answers.first(where: { $0["name"].text == PhoneDecision.rowField + use.request }) else { return .ticked }
+        let values = box["values"].list
+        if values.isEmpty { return .unticked }
+        return values.count == 1 && values[0].text == PhoneDecision.rowValue ? .ticked : .unreadable
+    }
+
+    /// What one Only this time on a shared card signs where the computer reads `rowsFormat`: every row the press did
+    /// not read unticked, in the card's order, and the rows it read unticked, which the computer refuses. Nil on a card
+    /// of one use, from an older computer, or when a box reads as no answer it offers.
+    public func rows(card: String, answers: [PhoneJSON] = []) -> (ticked: [PhoneApprovals.Use], refused: [String])? {
+        guard shares(card: card), approvals?.formats?.contains(PhoneDecision.rowsFormat) == true,
+              let listed = approvals?.waiting.filter({ $0.card == card }) else { return nil }
+        let read = listed.map { ($0, Self.reading(answers, $0)) }
+        if read.contains(where: { $0.1 == .unreadable }) { return nil }
+        return (read.filter { $0.1 == .ticked }.map(\.0), read.filter { $0.1 == .unticked }.map(\.0.request))
     }
 
     /// Whether this card lists more than one waiting use. Its Not now is then the card's own choice, sent as any card's
@@ -341,6 +360,36 @@ public struct PhoneApprovals: Decodable, Sendable, Equatable {
             "generation": enrolled.generation, "nonce": nonce, "signature": signature])
     }
 
+    /// Allows a shared card's ticked rows with one signature (`PhoneDecision.rowsFormat`): the person confirms once,
+    /// and the signature covers this home, each row's request, digest, challenge and expiry in the card's order, and
+    /// the decision. The rows the press read unticked go beside it, so the computer refuses those and allows nothing
+    /// unless both lists together name every row it shows. `pass` is the Only this time pressed: the computer allows
+    /// only while its card still offers it, so a row that joined after the drawing pressed allows nothing. Nothing is
+    /// sent when the confirmation fails.
+    public func allowRows(card: String, pass: String, ticked: [PhoneApprovals.Use], refused: [String]) async throws -> Outcome {
+        guard let key, standing == .enrolled, let enrolled = approvals?.device, let home = approvals?.home, !ticked.isEmpty
+        else { throw PhoneError.refused(PhoneMessages.phoneSecretsTurnOnFirst()) }
+        var uses: [(request: String, digest: String, nonce: String, expires: Int64)] = []
+        for use in ticked {
+            guard let nonce = use.nonce else { throw PhoneError.refused(PhoneMessages.phoneSecretsTurnOnFirst()) }
+            uses.append((request: use.request, digest: use.digest, nonce: nonce, expires: use.expires))
+        }
+        let message = PhoneDecision.rowsMessage(home: home, device: key.device, generation: enrolled.generation, uses: uses)
+        let signature = try await key.sign(message, reason: PhoneMessages.phoneSecretsGiveRows(count: uses.count))
+        return try await decide(["kind": "allow-rows", "card": card, "pass": pass, "device": key.device, "generation": enrolled.generation,
+            "uses": uses.map { ["request": $0.request, "nonce": $0.nonce] }, "refused": refused, "signature": signature])
+    }
+
+    /// Decides a press on a use card's own choice. On a shared card whose computer reads `rowsFormat`, Only this time
+    /// signs every ticked row at once, sent with `pass`, the choice pressed; otherwise it decides the one use, as
+    /// `decide(_:_:)` does.
+    public func decide(_ choice: Choice, _ use: PhoneApprovals.Use, card: String, pass: String?, answers: [PhoneJSON]) async throws -> Outcome {
+        if choice == .allow, let pass, let rows = rows(card: card, answers: answers), !rows.ticked.isEmpty {
+            return try await allowRows(card: card, pass: pass, ticked: rows.ticked, refused: rows.refused)
+        }
+        return try await decide(choice, use)
+    }
+
     /// Decides one use by a choice the phone makes itself: Only this time signs and Not now refuses. A choice made
     /// elsewhere sends nothing.
     public func decide(_ choice: Choice, _ use: PhoneApprovals.Use) async throws -> Outcome {
@@ -360,7 +409,7 @@ public struct PhoneApprovals: Decodable, Sendable, Equatable {
         struct Decided: Decodable { let state: String }
         let decided = try await session.request(.secretDecide, args: [decision], as: Decided.self)
         await read()
-        return Outcome(state: decided.state, allowing: decision["kind"] as? String == "allow")
+        return Outcome(state: decided.state, allowing: decision["kind"] as? String != "deny")
     }
 
     /// A device name no phone keeps, for reading before this phone has a key.

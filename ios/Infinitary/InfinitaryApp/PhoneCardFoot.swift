@@ -278,7 +278,7 @@ extension PhoneCardPane {
                 if choice == .setUpFirst || choice == .onComputer {
                     if let words = choice.notice(computer: computer, approvers: secrets.approvals?.approvers) { host.notice = words }
                 } else if choice == .deny && secrets.shares(card: card.id) { self.choose(action) }
-                else { decide { try await secrets.decide(choice, use) } } }
+                else { decide { try await secrets.decide(choice, use, card: card.id, pass: action["id"].text, answers: host.reading["answers"].list) } } }
             PhoneCaptionLinks {
                 if let note = secrets.note(use, computer: computer) {
                     Text(note).font(PhoneFont.caption).foregroundStyle(PhoneTheme.secondary).accessibilityIdentifier("approval-note")
