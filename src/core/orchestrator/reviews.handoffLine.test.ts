@@ -196,7 +196,7 @@ describe("a review handoff on the record (#357, relay-lines)", () => {
         tasks
           .timeline(id)
           .filter((event) => event.kind === "steered" && event.data?.handoff)
-          .map((event) => (event.data?.handoff as { lines?: unknown }).lines);
+          .map((event) => (event.data?.handoff as { lines?: unknown } | undefined)?.lines);
       await vi.waitFor(() => expect(reviewer.promptCalls[0]).toContain(first));
       expect(tasks.get(reviewId)?.prompt).toContain(
         `The host counted the whole change at ${first}: +4 −0 lines, and +2 −0 in generated files.`,
