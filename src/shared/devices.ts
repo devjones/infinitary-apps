@@ -4,24 +4,22 @@ import { shortCommit } from "./buildIdentity";
 import {
   abilityGrantSchema,
   type DeviceAbilities,
-  type DeviceAbility,
   deviceAbilitiesSchema,
   deviceAbilitySchema,
   kindHasControl,
   kindHasWork,
 } from "./deviceAbilities";
-import { deviceJoinedOnlySaid } from "./deviceJoined";
 import { COMPUTER, HERE, isPhoneSystem } from "./deviceNames";
 import { dialAddressSchema, splitDialAddress } from "./dialAddress";
 import { inLanguage } from "./i18n/current.ts";
 import { SOURCE_LANGUAGE } from "./i18n/languages.ts";
 import * as m from "./i18n/messages.generated.ts";
-import { englishOf, wordSaid } from "./i18n/said.ts";
 import { phoneTailscaleSchema } from "./tailscale";
 import { updateLetGoSchema, updateWorkSchema } from "./update";
 import { deviceWorkSetupSchema } from "./workSetup";
 
 export { dialAddressSchema, splitDialAddress, typedDialAddress } from "./dialAddress";
+export { deviceJoinedLine } from "./deviceJoined";
 
 /**
  * Devices and pairing (docs/devices.md): what a device is, the link that
@@ -1087,58 +1085,6 @@ export {
 /** A macOS user's short name as the design names it: "Builder" for builder. */
 export function userDisplayName(user: string): string {
   return `${user.charAt(0).toUpperCase()}${user.slice(1)}`;
-}
-
-/** What a computer that runs work has, after it joined (design skill `components/devices/DevicesTab`). */
-function foundWords(found: FoundTools): string {
-  if (found.git && found.claudeCode) return "It has git and Claude Code, and no sign-ins yet.";
-  if (found.git) return "It has git, and no Claude Code or sign-ins yet.";
-  if (found.claudeCode) return "It has Claude Code, and no git or sign-ins yet.";
-  return "It has no git, Claude Code or sign-ins yet.";
-}
-
-/**
- * What the home says once a device joined: the feed line, and the words
- * Settings -> Devices' panel turns to. A Mac that joined at Firstmate's
- * first launch there says what it can do; one a command or its address set
- * up what it has there; another user on this Mac that it is set up to run
- * work only. One already on the list that used the link to find this Mac
- * again says only that.
- */
-export function deviceJoinedLine(joined: {
-  name: string;
-  kind: DeviceKind;
-  user?: string | undefined;
-  onThisMac?: boolean | undefined;
-  found?: FoundTools | undefined;
-  again?: boolean | undefined;
-  reachedOn?: "local" | "private" | undefined;
-  can?: DeviceAbility | undefined;
-}): string {
-  if (joined.can && !joined.again) {
-    const fact = deviceJoinedOnlySaid({ ...joined, can: joined.can });
-    return wordSaid(fact) ?? englishOf(fact);
-  }
-  const way =
-    joined.reachedOn === "private"
-      ? ` It reached ${HERE.this} on your private network.`
-      : joined.reachedOn === "local"
-        ? ` It reached ${HERE.this} on this network.`
-        : "";
-  // A view finds this computer again as a view: it never runs work.
-  if (joined.again && joined.kind === "view")
-    return `${deviceLabel(joined)} found ${HERE.this} again. It can control your first mate.${way}`;
-  if (joined.again)
-    return `${deviceLabel(joined)} found ${HERE.this} again. It runs work as before.${way}`;
-  if (joined.kind === "view")
-    return `${joined.name} joined. It can control your first mate. Your first mate's tasks and conversation stay on ${HERE.this}.${way}`;
-  if (joined.kind === "mac" && !joined.found)
-    return `${joined.name} joined. It can control your first mate and run its work. Your first mate's tasks and conversation stay on ${HERE.this}.${way}`;
-  if (joined.onThisMac && joined.user)
-    return `Running as ${userDisplayName(joined.user)} is set up. It runs work only, and has no sign-ins yet.`;
-  return joined.found
-    ? `${joined.name} joined your devices. ${foundWords(joined.found)}${way}`
-    : `${joined.name} joined your devices.${way}`;
 }
 
 export function namesInWords(names: readonly string[]): string {
