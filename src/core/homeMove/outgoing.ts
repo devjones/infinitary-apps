@@ -11,7 +11,7 @@ import {
 } from "node:fs";
 import { copyFile, open, readFile, stat } from "node:fs/promises";
 import { dirname, join } from "node:path";
-import type { DeviceGrant, SteppedDown } from "@shared/devices";
+import { type DeviceGrant, PAIRING_LINK_ALSO_MAX, type SteppedDown } from "@shared/devices";
 import { KEEP_BOTH, type MoveLeave } from "@shared/firstMateRoles";
 import {
   FILES_PER_ORDER,
@@ -622,8 +622,14 @@ export class OutgoingHomeMove {
   ): Promise<{ reach: ReachResult; devices?: DialFound[] }> {
     const answer = homeReachAnswerSchema.parse(await ask(HOME_REACH_ORDER, []));
     const pin = this.host.pinOf(deviceId);
-    // Your devices dial only where that computer listens, and only while it does, so beside this dial.
-    const listening = answer.addresses.filter((each) => !each.failure).map((each) => each.address);
+    // Your devices dial where that computer listens, and only while it does, so beside this dial;
+    // an address given on the Ready list goes first, as here, within the nine an ask carries.
+    const listening = [
+      ...(given ? [given] : []),
+      ...answer.addresses
+        .filter((each) => !each.failure && each.address !== given)
+        .map((each) => each.address),
+    ].slice(0, PAIRING_LINK_ALSO_MAX + 1);
     const askDevices = options.devices ? this.host.devicesReach : undefined;
     const [reach, devices] = await Promise.all([
       this.dialHere(answer, pin, given),

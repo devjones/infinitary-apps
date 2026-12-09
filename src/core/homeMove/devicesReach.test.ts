@@ -101,6 +101,8 @@ describe("your devices check the computer the first mate moves to", () => {
     };
     const { outgoing } = move(old, to, {
       devicesReach: (deviceId, ask) => devicesReach(host, deviceId, ask, 200),
+      // Mac mini can keep an address given on the Ready list.
+      speaksAddedAddress: () => true,
     });
 
     const ready = await outgoing.ready("mini", KEEP_BOTH, undefined, { devices: true });
@@ -150,7 +152,16 @@ describe("your devices check the computer the first mate moves to", () => {
     expect(plain.gaps.filter((gap) => gap.id.startsWith("device"))).toEqual([]);
     expect(asked).toEqual([]);
 
+    // An address given on the Ready list, such as a forwarded port, goes first in their ask, as in the old home's own dial.
+    asked.length = 0;
+    const given = "203.0.113.5:40123";
+    await outgoing.ready("mini", KEEP_BOTH, given, { devices: true });
+    expect(asked.length).toBe(4);
+    for (const each of asked)
+      expect(each.ask).toEqual({ addresses: [given, ...LISTENS], pin: MINI_PIN });
+
     // Move now goes, and asks no device again.
+    asked.length = 0;
     expect((await outgoing.start("mini")).ok).toBe(true);
     expect(asked).toEqual([]);
   });
