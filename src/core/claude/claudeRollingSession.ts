@@ -28,7 +28,7 @@ import {
 } from "../session/session";
 import { claimStagingFolder, type StagingFolder } from "../session/stagingFolders";
 import type { SessionRecordStore } from "../storage/sessionRecordStore";
-import { assertClaudeWorkSettings, CLAUDE_BYPASS_WITHHELD_TEXT } from "./claudeAccess";
+import { CLAUDE_BYPASS_WITHHELD_TEXT, readClaudeWorkSettings } from "./claudeAccess";
 import { ClaudeCallUsage } from "./claudeCallUsage";
 import { resolveClaudeExecutable } from "./claudeCli";
 import { ClaudeClientExit } from "./claudeClientProcess";
@@ -40,6 +40,14 @@ import {
 } from "./claudeEvents";
 import { canonicalClaudeModelId } from "./claudeModelCatalog";
 import { claudeModelName } from "./claudeModels";
+import {
+  type ClaudeModePolicy,
+  type ClaudeModeRole,
+  type ClaudeRequestedMode,
+  claudeModeWorks,
+  claudeRequestedMode,
+  OPEN_CLAUDE_MODE_POLICY,
+} from "./claudePermissionMode";
 import { type ClaudeProjectResources, claudeProjectResources } from "./claudeProjectResources";
 import {
   CLAUDE_CONTROL_PROFILE,
@@ -156,6 +164,13 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
   private instructions: ServedInstructions | undefined;
   /** New instructions wait for the next prompt's attachment. */
   private reopen = false;
+  /**
+   * The mode the newest client was asked for, from the policy read before it
+   * started, which its init message confirms (`notePermissionMode`).
+   */
+  private permission:
+    | { requested: ClaudeRequestedMode; role: ClaudeModeRole; policy: ClaudeModePolicy }
+    | undefined;
   private wantedEffort: ThinkingLevel | "off";
   private turn: Turn = { kind: "idle", pushed: [] };
   private life: Life = "open";
@@ -716,7 +731,10 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
       if (this.asked === undefined && recorded) this.asked = this.record.swappedFrom(this.id);
       const project = await this.projectResources();
       const folder = recorded ? this.shellFolder() : undefined;
-      await assertClaudeWorkSettings(this.deps.resolveWorkSettings);
+      const policy = await readClaudeWorkSettings(this.deps.resolveWorkSettings);
+      const role: ClaudeModeRole = this.spec.builtins === "coding" ? "crew" : "app-tools";
+      const requested = claudeRequestedMode(policy, role);
+      this.permission = { requested, role, policy };
       const access = await this.deps.accessSettings?.().catch(() => undefined);
       // A company's reporting keys in the launch environment are a setup the
       // receiver passes records on to (`claudeReporting.ts`), not a reason
@@ -749,6 +767,7 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
         stderr: (data) => this.note((costReports?.redact(data) ?? data).trimEnd()),
         exit,
         ...(access ? { access } : {}),
+        mode: requested,
         attachment: {
           ...(this.asked ? { model: this.asked } : {}),
           ...(this.instructions?.text ? { served: this.instructions.text } : {}),
@@ -1028,21 +1047,35 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
   }
 
   /**
-   * The mode the client says it runs in, from its init message. A Claude
-   * Code policy that turns permission bypass off puts the session in another
-   * mode with no word on the client's error output, and from then on every
-   * tool without an allow rule asks for a yes nobody can give
-   * (docs/claude-client.md, "A policy that turns bypass off"). The app's own
-   * tools carry an allow rule (`CLAUDE_TOOL_SERVER_RULE`), so the first mate
-   * goes on; a crewmate's commands and edits do not, so its turn stops with
-   * the reason, and its next prompt starts a client that reads the mode again.
-   * A fenced session only reads, which ask-first mode still allows.
+   * The mode the client says it runs in, from its init message, against the
+   * mode the session asked for (`claudeRequestedMode`). A Claude Code policy
+   * can put the session in another mode with no word on the client's error
+   * output, and a client that does not run auto mode on its model drops to
+   * ask-first mode the same way; there every tool without an allow rule asks
+   * for a yes nobody can give (docs/claude-client.md, "A policy that turns
+   * bypass off"). Bypass and auto mode work. The app's own tools carry an
+   * allow rule (`CLAUDE_TOOL_SERVER_RULE`), so the first mate goes on in
+   * ask-first mode, and reports the policy only when a crewmate would stop
+   * under it; a crewmate's commands and edits do not, so its turn stops with
+   * the reason, and its next prompt starts a client that reads the mode
+   * again. A fenced session only reads, which ask-first mode still allows.
    */
   private notePermissionMode(mode: unknown): void {
     if (typeof mode !== "string" || mode === "bypassPermissions") return;
+    const permission = this.permission ?? {
+      requested: "bypassPermissions" as const,
+      role: this.spec.builtins === "coding" ? ("crew" as const) : ("app-tools" as const),
+      policy: OPEN_CLAUDE_MODE_POLICY,
+    };
     // i18n-exempt: a line of the session's log, never shown.
-    this.note(`the client runs in permission mode ${mode}: a Claude Code policy turned bypass off`);
-    this.deps.onBypassWithheld?.(this.config.accountId);
+    this.note(
+      `the client runs in permission mode ${mode}; it was asked for ${permission.requested}`,
+    );
+    if (mode === "auto") return;
+    const works = claudeModeWorks(mode, permission.requested, permission.role, permission.policy);
+    // The seat reports the policy only when a crewmate on its account would stop under it.
+    const crewStops = claudeRequestedMode(permission.policy, "crew") !== "auto";
+    if (!works || crewStops) this.deps.onBypassWithheld?.(this.config.accountId);
     if (this.spec.builtins !== "coding" || this.spec.fenced) return;
     this.reopen = true;
     void this.interrupt(CLAUDE_BYPASS_WITHHELD_TEXT, true);

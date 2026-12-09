@@ -457,20 +457,23 @@ Crewmates keep their own path above: they have file tools.
 
 ## A policy that turns bypass off
 
-Every session asks the client for `bypassPermissions`, but a Claude Code policy can refuse it: managed settings with `permissions.disableBypassPermissionsMode: "disable"`, put on the computer by an administrator or sent from the Claude organization's server-managed settings.
-The client then starts in `default` mode without an error and says so only in its init message's `permissionMode`; every tool without an allow rule is refused with "Claude requested permissions to use ..., but you haven't granted it yet.", since no person is there to answer.
+A Claude Code policy can refuse permission bypass: managed settings with `permissions.disableBypassPermissionsMode: "disable"`, put on the computer by an administrator or sent from the Claude organization's server-managed settings.
+Before each client starts, the session reads that policy and asks only for a mode it allows: bypass, else auto mode for a crewmate, else ask-first mode ([harness policies](harness-policies.md#claude-codes-policy)).
+The client starts in whatever mode it accepts without an error and says so only in its init message's `permissionMode`; in ask-first mode every tool without an allow rule is refused with "Claude requested permissions to use ..., but you haven't granted it yet.", since no person is there to answer.
 
-- Every session passes the allow rule `mcp__infinitary` (`CLAUDE_TOOL_SERVER_RULE`, `claudeSessionOptions.ts`), so the app's own tool server keeps running under such a policy: the first mate's tools, and a crewmate's report and cards.
-  A policy that also sets `allowManagedPermissionRulesOnly` ignores that rule, and the app's tools are refused too.
-- The rolling session reads the init message's `permissionMode` as a typed fact (`notePermissionMode`, `claudeRollingSession.ts`); any mode but `bypassPermissions` calls the deps' `onBypassWithheld` with the account.
-  The core puts up one note per run of the app, `card-claude-bypass-withheld` (`claudeBypassWithheldCard`, `HostCardStack.addClaudeBypassCard`), naming the policy and its ways out: an administrator of that policy allows `mcp__infinitary` or permission bypass, or the first mate and crew run on a model that is not Claude.
+- A crewmate under a policy that allows auto mode runs in it: the client's own reviewer decides each command and edit under the company's rules, and an action it holds for a person's yes is refused with `CLAUDE_AUTO_ASK_REFUSED_TEXT`, which tells the crewmate to ask the captain on a consent card.
+- The first mate's seat and the question's one-shots call only the app's tools, so they stay in ask-first mode with the allow rule `mcp__infinitary` (`CLAUDE_TOOL_SERVER_RULE`, `claudeSessionOptions.ts`).
+  A policy that also sets `allowManagedPermissionRulesOnly` ignores that rule, so they ask for auto mode instead, where the reviewer lets the app's tools run; with auto mode off too, the app's tools are refused.
+- The rolling session compares the init message's `permissionMode` with the mode it asked for (`notePermissionMode`, `claudeRollingSession.ts`); a mode in which the session's tools cannot run, or a policy that leaves a crewmate neither bypass nor auto mode, calls the deps' `onBypassWithheld` with the account.
+  The core puts up one note per run of the app, `card-claude-bypass-withheld` (`claudeBypassWithheldCard`, `HostCardStack.addClaudeBypassCard`), naming the policy and its ways out: an administrator of that policy allows auto mode or permission bypass, or the first mate and crew run on a model that is not Claude.
   A crewmate's turn that fails with `bypassWithheld` puts up the same note, and a crewmate on a computer that runs work, whose client reports to that computer alone, puts up that computer's own note, once a run for each computer: `card-claude-bypass-withheld-<computer>` (`claudeBypassThereCard`) names that computer, says the policy is there and its crew is under it, and gives the way out there, since the first mate at the home is not under that policy.
-- A crewmate's coding session stops its turn before any of its own commands or edits would wait: the turn fails with `CLAUDE_BYPASS_WITHHELD_TEXT` and `bypassWithheld: true` on its `turn_failed` event.
+- A crewmate's coding session left in ask-first mode stops its turn before any of its own commands or edits would wait: the turn fails with `CLAUDE_BYPASS_WITHHELD_TEXT` and `bypassWithheld: true` on its `turn_failed` event.
   The crew lane is stuck at its provider at that first refusal rather than after three ([inbox](inbox.md)), and its feed line names the policy (`feedClaudeBypassWithheld`); the first mate's stuck wake carries the same text and chooses what to do.
-  A read-only (fenced) session goes on, since the client still runs reads in `default` mode.
+  A read-only (fenced) session goes on, since the client still runs reads in ask-first mode.
+- Settings, General names a policy on the first mate's computer that sets the crew's mode ([harness policies](harness-policies.md#in-settings)).
 
-`claudeBypassPolicy.integration.test.ts` holds this on the client the product would run, boxed with a local provider stub, through a wrapper that hands the client the policy with its own `--managed-settings` flag; a control run without the policy reports nothing.
-The journey `claude-bypass-policy.spec.ts` seats the first mate on that client in the hermetic app: its answer card arrives, the note is up once, and once put away it does not come back for the next turn.
+`claudeBypassPolicy.integration.test.ts` holds this on the client the product would run, boxed with a local provider stub that also answers the auto mode reviewer, through a wrapper that hands the client the policy with its own `--managed-settings` flag: in each mode the policy's `deny` and `ask` rules, the reviewer's block and, on a Mac, its sandbox keep holding, and its MCP server lists leave the app's tools and a crewmate's commands running; a control run without the policy reports nothing.
+The journey `claude-bypass-policy.spec.ts` seats the first mate on that client in the hermetic app under a policy that turns bypass and auto mode off: its answer card arrives, the note is up once, and once put away it does not come back for the next turn.
 
 ## Access a company set up
 

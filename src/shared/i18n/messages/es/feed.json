@@ -66,7 +66,7 @@
   "feedChecksPassed": "Las comprobaciones se superaron",
   "feedChecksRunning": "Comprobaciones: en curso",
   "feedChecksUpdated": "Comprobaciones actualizadas",
-  "feedClaudeBypassWithheld": "una política de Claude Code desactiva la omisión de permisos, así que este tripulante no puede ejecutar comandos ni editar archivos",
+  "feedClaudeBypassWithheld": "una política de Claude Code no deja a este tripulante ni la omisión de permisos ni el modo automático, así que no puede ejecutar comandos ni editar archivos",
   "feedComputerControlOff": "{name} ya no puede controlar a tu primer oficial.{where}",
   "feedComputerControlOn": "{name} ya puede controlar a tu primer oficial.{where}",
   "feedComputerLeft": "{name} salió.",

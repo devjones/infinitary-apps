@@ -66,7 +66,7 @@
   "feedChecksPassed": "Les vérifications ont réussi",
   "feedChecksRunning": "Les vérifications sont en cours",
   "feedChecksUpdated": "Vérifications mises à jour",
-  "feedClaudeBypassWithheld": "une politique Claude Code désactive le contournement des autorisations, donc cet équipier ne peut ni exécuter de commandes ni modifier de fichiers",
+  "feedClaudeBypassWithheld": "une politique Claude Code ne laisse à cet équipier ni le contournement des autorisations ni le mode automatique, donc il ne peut ni exécuter de commandes ni modifier de fichiers",
   "feedComputerControlOff": "{name} ne peut plus contrôler votre second.{where}",
   "feedComputerControlOn": "{name} peut maintenant contrôler votre second.{where}",
   "feedComputerLeft": "{name} est parti.",
