@@ -703,6 +703,7 @@ export class CrewSupervisor {
       isPersonalTask: (taskId) => this.facts.isPersonalTask(taskId),
       personalFacts: () => this.facts.personalFacts(),
       reviewBuilderOf: (record) => this.reviewReads.reviewBuilderOf(record),
+      crewStop: (taskId, stop) => this.hostOps.crewStop(taskId, stop),
       noteTaskActivity: (task) => this.watch.noteTaskActivity(task),
       pokeInbox: () => this.hooks.pokeInbox?.(),
       clientJobStart: (taskId) => this.starts.clientJobStart(taskId),

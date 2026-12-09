@@ -75,6 +75,7 @@ const FOLLOWUP_BUILD_ROWS = contractChange("followup-build-rows");
 const FOLLOWUP_OFFER = contractChange("followup-offer");
 /** A report's waits on other tasks reach a home only once it keeps them. */
 const REPORT_WAITS_ON = contractChange("report-waits-on");
+const CREW_STOP = contractChange("crew-stop");
 /** A tasks query's `tag` filter reaches a home only once it reads it. */
 const TASKS_TAG = contractChange("tasks-tag");
 /** A tasks query's `side_effect` filter reaches a home only once it reads it. */
@@ -327,76 +328,85 @@ export function toolCallbacks(
             // i18n-exempt: served to the crewmate as a tool answer
             `Refused: ${HOME.the} runs an older Infinitary that cannot keep a ${appTool("report")}'s waits_on. Nothing was reported; ${appTool("report")} again without waits_on and name the tasks in your text.`,
           )
-        : asks.withDeadline(
-            "inf:work:report",
-            async (signal) => {
-              if (declared?.validation?.kind === "run") {
-                verifyKeptValidationEvidenceSync(
-                  declared.validation.evidence,
-                  folders.cards,
-                  asks.task,
-                );
-                for (const proof of declared.validation.evidence) {
-                  for (const file of [
-                    proof.file,
-                    ...(proof.posterFile ? [proof.posterFile] : []),
-                  ]) {
-                    if (file.includes("/") || !file.startsWith(`${asks.task}-`))
-                      throw new Error("That proof is not this task's.");
-                    const dot = file.lastIndexOf(".");
-                    const data = readFileSync(join(folders.cards, file));
-                    for (let offset = 0; offset < data.length; offset += CARD_MEDIA_PIECE_BYTES) {
-                      await asks.call(
-                        "inf:work:media",
-                        {
-                          callId: randomUUID(),
-                          id: file.slice(0, dot),
-                          extension: file.slice(dot + 1),
-                          offset,
-                          size: data.length,
-                          data: data
-                            .subarray(offset, offset + CARD_MEDIA_PIECE_BYTES)
-                            .toString("base64"),
-                        },
-                        signal,
-                      );
+        : // An older home drops the stop and would send the change on to review.
+          declared?.stop && !listsChange(options.homeChanges?.() ?? null, CREW_STOP)
+          ? Promise.resolve(
+              // i18n-exempt: served to the crewmate as a tool answer
+              `Refused: ${HOME.the} runs an older Infinitary that cannot keep a ${appTool("report")}'s stop. Nothing was reported; ${appTool("report")} again without stop, with needs_firstmate naming what says to pause, and end your turn.`,
+            )
+          : asks.withDeadline(
+              "inf:work:report",
+              async (signal) => {
+                if (declared?.validation?.kind === "run") {
+                  verifyKeptValidationEvidenceSync(
+                    declared.validation.evidence,
+                    folders.cards,
+                    asks.task,
+                  );
+                  for (const proof of declared.validation.evidence) {
+                    for (const file of [
+                      proof.file,
+                      ...(proof.posterFile ? [proof.posterFile] : []),
+                    ]) {
+                      if (file.includes("/") || !file.startsWith(`${asks.task}-`))
+                        throw new Error("That proof is not this task's.");
+                      const dot = file.lastIndexOf(".");
+                      const data = readFileSync(join(folders.cards, file));
+                      for (let offset = 0; offset < data.length; offset += CARD_MEDIA_PIECE_BYTES) {
+                        await asks.call(
+                          "inf:work:media",
+                          {
+                            callId: randomUUID(),
+                            id: file.slice(0, dot),
+                            extension: file.slice(dot + 1),
+                            offset,
+                            size: data.length,
+                            data: data
+                              .subarray(offset, offset + CARD_MEDIA_PIECE_BYTES)
+                              .toString("base64"),
+                          },
+                          signal,
+                        );
+                      }
                     }
                   }
                 }
-              }
-              // Each handed file goes home whole, a piece at a time, before the
-              // report that names it; its content is never logged here.
-              if (declared?.files && declared.files.length > 0) {
-                const piece = Buffer.alloc(PLACED_COPY_CHUNK_BYTES);
-                for (const handed of declared.files) {
-                  const fd = openSync(join(folders.temp, HANDOVER_OUT_DIR_NAME, handed.file), "r");
-                  try {
-                    for (let offset = 0; offset < handed.size; ) {
-                      const read = readSync(fd, piece, 0, piece.length, offset);
-                      if (!read) throw new Error("A handed file changed before it was sent.");
-                      await asks.call(
-                        "inf:work:handover-file",
-                        {
-                          callId: randomUUID(),
-                          file: handed.file,
-                          size: handed.size,
-                          sha256: handed.sha256,
-                          offset,
-                          data: piece.subarray(0, read).toString("base64"),
-                        },
-                        signal,
-                      );
-                      offset += read;
+                // Each handed file goes home whole, a piece at a time, before the
+                // report that names it; its content is never logged here.
+                if (declared?.files && declared.files.length > 0) {
+                  const piece = Buffer.alloc(PLACED_COPY_CHUNK_BYTES);
+                  for (const handed of declared.files) {
+                    const fd = openSync(
+                      join(folders.temp, HANDOVER_OUT_DIR_NAME, handed.file),
+                      "r",
+                    );
+                    try {
+                      for (let offset = 0; offset < handed.size; ) {
+                        const read = readSync(fd, piece, 0, piece.length, offset);
+                        if (!read) throw new Error("A handed file changed before it was sent.");
+                        await asks.call(
+                          "inf:work:handover-file",
+                          {
+                            callId: randomUUID(),
+                            file: handed.file,
+                            size: handed.size,
+                            sha256: handed.sha256,
+                            offset,
+                            data: piece.subarray(0, read).toString("base64"),
+                          },
+                          signal,
+                        );
+                        offset += read;
+                      }
+                    } finally {
+                      closeSync(fd);
                     }
-                  } finally {
-                    closeSync(fd);
                   }
                 }
-              }
-              return String(await send("inf:work:report", [report, summary, declared], signal));
-            },
-            toolSignal,
-          ),
+                return String(await send("inf:work:report", [report, summary, declared], signal));
+              },
+              toolSignal,
+            ),
     onGithubRead: (input, signal) => {
       // An older home drops fields it does not know and would answer whole.
       if (

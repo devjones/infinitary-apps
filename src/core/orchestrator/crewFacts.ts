@@ -43,9 +43,11 @@ import {
   type GuidanceUnfit,
   guidanceMarkOf,
   guidanceOf,
+  innerKindOf,
   laneTurnText,
   oneRequestOfRows,
   rowAttachments,
+  type WakeFacts,
 } from "./wakes";
 import { deliverableOf } from "./workShape";
 
@@ -157,10 +159,13 @@ export class CrewFacts {
   constructor(private readonly core: CrewCore) {}
 
   deliverableRows(taskId: string, now: number, through = Number.POSITIVE_INFINITY): InboxRow[] {
-    // A row past the newest a send let through (`admit`) is not due to this delivery.
+    // A row past the newest a send let through (`admit`) is not due to this delivery. A change its
+    // crew stopped hears no review handoff until a recorded start, whatever a send let through (#357).
+    const stopped = this.crewStopped(taskId);
+    const stopHeld = (row: InboxRow) => stopped && reviewHandoff(row.facts);
     const pending = this.core.options.inbox
       .pending(taskId, now, { maxAttempts: INBOX_ATTEMPT_MAX })
-      .filter((row) => row.id <= through);
+      .filter((row) => row.id <= through && !stopHeld(row));
     // A captain's guidance mark is read in the order of its marks, which a declaration clears
     // through: marked rows wait behind a lower mark the conversation has not taken, so the
     // crewmate never declares a newer mark first and leaves an older one unread. A row the first
@@ -175,9 +180,12 @@ export class CrewFacts {
     // its link takes - as a prefix of that order, so what is left stays due behind what it follows.
     const marked = this.unreadMarks(taskId);
     const listed = new Set(pending.map((row) => row.id));
+    // A marked row the stop holds stays in `marked`, so the marks after it wait behind it.
     const rows = [
       ...pending,
-      ...marked.filter((row) => !listed.has(row.id) && row.id <= through && dueNow(row, now)),
+      ...marked.filter(
+        (row) => !listed.has(row.id) && row.id <= through && dueNow(row, now) && !stopHeld(row),
+      ),
     ];
     const due = new Set(rows.map((row) => row.id));
     const setAside = this.strandedRows(taskId);
@@ -409,6 +417,20 @@ export class CrewFacts {
   inBacklog(taskId: string): boolean {
     const record = this.core.options.tasks.get(taskId);
     return record?.status === "active" && record.backlogSince != null;
+  }
+
+  /** Whether a crew stop holds this message on the task's lane until a recorded start (#357). */
+  stopHolds(taskId: string, facts: WakeFacts | undefined): boolean {
+    return reviewHandoff(facts) && this.crewStopped(taskId);
+  }
+
+  private crewStopped(taskId: string): boolean {
+    const record = this.core.options.tasks.get(taskId);
+    return Boolean(
+      record?.status === "active" &&
+        record.backlogSince != null &&
+        this.core.options.tasks.starts.crewStopOf(record),
+    );
   }
 
   /**
@@ -666,9 +688,14 @@ export class CrewFacts {
               ),
             );
       // A started task in the backlog (INF-2062) waits for start_now, with how long it has.
+      // A stop its crew declared (#357) names who, why and until, and what a start rests on.
+      const stop = this.core.options.tasks.starts.crewStopOf(record);
+      // i18n-exempt: crew_status, served only to the first mate's model
       const backlog =
         record.status === "active" && record.backlogSince != null
-          ? `started, in the backlog ${formatDurationShort(Math.max(0, this.core.now() - record.backlogSince))}; start_now picks it up`
+          ? stop
+            ? `stopped by ${stop.by === "review" ? `its review ${stop.review ?? ""}` : "its crewmate"}, in the backlog ${formatDurationShort(Math.max(0, this.core.now() - record.backlogSince))}: ${stop.why}; until ${stop.until}. start_now picks it up with from naming the captain's words to start it, or reason naming what cleared`
+            : `started, in the backlog ${formatDurationShort(Math.max(0, this.core.now() - record.backlogSince))}; start_now picks it up`
           : undefined;
       const gate = starting
         ? undefined
@@ -968,4 +995,8 @@ export function serveabilityOf(options: CrewSupervisorOptions): AccountServeabil
     known: (account) => machines?.knows(account) ?? true,
     movesByItself: (taskId, account) => here?.movesByItself?.(taskId, account) ?? false,
   };
+}
+
+function reviewHandoff(facts: WakeFacts | undefined): boolean {
+  return innerKindOf(facts) === "review-handoff";
 }

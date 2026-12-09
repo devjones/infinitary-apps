@@ -161,10 +161,24 @@ The task stays active: `TaskService.starts.setQueued` records when it went (`bac
 Its running turn stops, as an interrupt does; its working copy, branch, conversation, pull request and background jobs stay.
 A kept merge approval stays (INF-2114, the captain's choice): a merge needs no turn, so it goes ahead while the task waits there, once its checks allow.
 While it waits there, the host's own rows - a job's end, a check's result, a timed wait's end, a closed dependency - wait on its lane, and the first of them in each stay wakes the first mate once (`backlog-news`, `CrewSteer.tellBacklogNews`) to start it or leave it; no rung of the idle ladder nudges, wakes or raises a card for it, a report wakes the first mate only to act on it, to close it or to triage what it filed, and a reopen does not carry its turn on.
-Words the captain or the first mate send still reach it, with a line that it waits in the backlog and stays there; that turn carries whatever waited on its lane with it.
+Words the captain or the first mate send still reach it, with a line that it waits in the backlog and stays there; that turn carries whatever waited on its lane with it, except a review handoff to a change its crew stopped (below).
+`Reviews.returnToReview` returns none of its versions to its reviewer while it waits, and the builder's report wake says so (`backlog`).
 Unless the captain moved it there, the first mate recorded that the captain asked for the wait, or the captain put off a card of it until a moment, it is begun work with no next move: the next-move check tells the first mate once and, if it still stands after that turn, shows the captain one card (`docs/report-sort.md`, "The next-move check").
 Start, from the board, the record or `start_now`, takes it out (`TaskService.starts.leaveBacklog`) and delivers what waited, with one line that it left the backlog, in the same conversation; a task whose turn is crash-held delivers nothing, and its Start says the turn stays held (`docs/inbox.md`, "A turn the app stops under twice").
 The board lists it under Backlog, its status "Started", with how long it has waited; `crew_status` lists it with status `backlog`.
+
+### A stop the crew declared
+
+A crewmate whose project's instructions, a check that asks for a person or the captain's words say to pause or ask before a review handoff or repair goes on reports with `stop`, why and until (#357; INF-10347's plan, part crew-stop).
+`ReportIntake` applies it when the report is made, through `HostOps.crewStop`: the task goes to the backlog as the crew's own move, its line by its crewmate with the stop's why and until (`crewStop` on the event's data).
+A reviewer's stop moves the change it reads instead, names the review, and stops that change's running turn as any move to the backlog does; a crewmate's own stop leaves its turn to end with its report.
+While it waits, `Reviews.returnToReview` returns none of its versions to its reviewer, and every handoff the host sends it waits on its lane, a busy turn's included (`CrewSteer`).
+The stop clears what earlier sends let through, and no delivery takes a review handoff to it until a recorded start, not even a turn on the captain's or the first mate's words (`CrewFacts.deliverableRows`); the captain's choice on its reviewer's card is a review handoff too, and waits there, recorded as held, with whatever pictures or files it carries.
+A stop beside a validation record applies as on any report, and the `backlog-news` wake names the stop and the starts it takes.
+The host never infers a stop from a wait on the captain, and counts no rounds.
+The tile's status reads "Stopped by its crewmate" or "Stopped by its review" with the why, from `TaskView.backlogStop` (`TaskStarts.crewStopOf`); the record's Activity carries the stop's line, `crew_status` names who, why and until, and the next-move wake and card name the stop.
+The captain's Start takes it out at once.
+The first mate's `start_now` rests on the captain's words, this turn's or cited with `from`, or on `reason` naming what cleared, and its start line names that basis; a start with none is refused (the captain's answer "You, or the first mate citing your words or a cleared reason").
 
 A drag works as the Models board's does (`useTileDrag`): a press becomes a drag after 5 px, a ghost of the tile follows the pointer while the tile stays at 40%, Esc lets go and writes nothing, and the body scrolls while the pointer rests near one of its edges.
 While a tile is in the air, each lane that takes it is tinted, the one under the pointer has an accent hairline, and one that refuses has a warn hairline, with its reason on the live line.

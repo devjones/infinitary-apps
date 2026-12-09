@@ -63,6 +63,7 @@
     "plural": "count",
     "other": "{head}에서 검토 {round}회차가 고칠 점 {count}개를 찾았고, 앱이 선원에게 보냈어요."
   },
+  "recordHandoffHeld": "앱이 {head}의 검토 전달을 선원이 받을 수 있을 때까지 보류했어요.",
   "recordHandoffProof": "{head}에서 검토 {round}회차가 코드를 통과시켰고, 앱이 선원에게 실제 검증을 요청했어요.",
   "recordHandoffReread": "앱이 {change}의 버전 {head}을(를) 검토 {round}회차를 위해 검토 담당에게 돌려보냈어요.",
   "recordHandoffShip": "{head}에서 검토 {round}회차를 통과했고, 앱이 선원에게 변경을 전달하라고 했어요.",

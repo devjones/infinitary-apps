@@ -7,7 +7,7 @@ source:
   "#the-mark-beside-each-task":
     "031faab8fbe2762e"
   "#the-task-board":
-    "dcf26d19e2edd05a"
+    "3e251e34b174a872"
   "#a-tasks-card":
     "997a51cc0eb237c2"
   "#a-task-split-into-parts":
@@ -112,6 +112,11 @@ Para mover una tarea, arrastra su ficha a otra columna, o usa su menú ⋯:
 
 Un movimiento que iniciaría trabajo o lo abandonaría pregunta primero una vez.
 El tablero nunca fusiona nada: una fusión solo ocurre en la tarjeta de fusión de la tarea.
+
+Un tripulante puede detener su propia tarea cuando las instrucciones del proyecto, una comprobación o tus palabras dicen que se pause antes de que siga su revisión.
+La tarea vuelve a Pendientes, y su estado dice quién la detuvo y por qué.
+Nada vuelve a revisión hasta que presiones **Iniciar**, o tu primer oficial la inicie por tus palabras o cuando se haya resuelto lo que esperaba.
+Su **Actividad** dice quién la volvió a iniciar y por qué.
 
 ## La tarjeta de una tarea {#a-tasks-card}
 

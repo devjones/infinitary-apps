@@ -69,6 +69,7 @@
     "one": "Review-Runde {round} bei {head} fand {count} Punkt zum Beheben; die App hat ihn an das Crewmitglied geschickt.",
     "other": "Review-Runde {round} bei {head} fand {count} Punkte zum Beheben; die App hat sie an das Crewmitglied geschickt."
   },
+  "recordHandoffHeld": "Die App hat eine Review-Übergabe bei {head} zurückgehalten, bis das Crewmitglied sie annehmen konnte.",
   "recordHandoffProof": "Review-Runde {round} bei {head} hat den Code bestanden; die App hat das Crewmitglied um die Live-Prüfung gebeten.",
   "recordHandoffReread": "Die App hat Version {head} von {change} für Review-Runde {round} an den Reviewer zurückgegeben.",
   "recordHandoffShip": "Review-Runde {round} bei {head} ist bestanden; die App hat dem Crewmitglied gesagt, die Änderung auszuliefern.",

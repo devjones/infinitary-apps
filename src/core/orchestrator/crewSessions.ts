@@ -1320,7 +1320,9 @@ export class CrewSessions {
       if (TaskService.isResumable(record)) {
         if (mode === "cancel") {
           note("cancelled-record");
-          this.core.settling.closing.closeRecord(record.id, "cancelled", undefined, source.actor);
+          // A crewmate never cancels: its one interrupt is a review's stop.
+          const actor = source.actor === "crewmate" ? "host" : source.actor;
+          this.core.settling.closing.closeRecord(record.id, "cancelled", undefined, actor);
           this.core.options.broadcastEvent({
             type: "task_finished",
             taskId,

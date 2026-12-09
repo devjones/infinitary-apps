@@ -164,6 +164,8 @@ export const WORK_TOOL_REQUESTS = {
           files: z.array(handoverFileSchema).optional(),
           /** The tasks its task waits on (`report-waits-on.md`); the home resolves and links them. */
           waitsOn: z.array(z.string()).optional(),
+          /** A stop the crew declares (`crew-stop.md`); the home moves the task to the backlog. */
+          stop: z.object({ why: z.string(), until: z.string() }).optional(),
         })
         .optional(),
     }),

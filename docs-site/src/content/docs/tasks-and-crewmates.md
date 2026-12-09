@@ -84,6 +84,11 @@ To move a task, drag its tile to another column, or use its ⋯ menu:
 A move that would start work or drop it asks once first.
 The board never merges anything: a merge happens only on the task's merge card.
 
+A crewmate can stop its own task when the project's instructions, a check or your words say to pause before its review goes on.
+The task goes back to the backlog, and its status names who stopped it and why.
+Nothing goes back to review until you press **Start**, or your first mate starts it on your words or once what it waited for has cleared.
+Its **Activity** says who started it again and on what.
+
 ## A task's card
 
 Open a task to see its card.
