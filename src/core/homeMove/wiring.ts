@@ -168,7 +168,9 @@ export function outgoingHomeMove(
     // A window here dials a Tailscale address through this built-in Tailscale after the move, so the check does too.
     dialTailscale: () =>
       services.tailscale.status().state === "running"
-        ? pinnedReachThrough((target, timeoutMs, signal) => services.tailscale.dial(target, timeoutMs, signal))
+        ? pinnedReachThrough((target, timeoutMs, signal) =>
+            services.tailscale.dial(target, timeoutMs, signal),
+          )
         : null,
     devicesReach: (to, ask) =>
       devicesReach(

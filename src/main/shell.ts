@@ -208,7 +208,7 @@ export class Shell {
     void this.readOwnName();
     const list = this.firstMates.read();
     if (this.remoteOff()) {
-      await this.becomeHome();
+      await this.home.becomeHome();
       return;
     }
     // A grant the work keeps opens the window as that home's view, as it
@@ -1066,7 +1066,7 @@ export class Shell {
   /** The window as a view of one kept first mate, on a computer with no first mate of its own. */
   private becomeView(id: string = PRIMARY, carriedOn?: { at: number; from: ViewBackend }): void {
     if (this.remoteOff()) {
-      void this.becomeHome().catch((error: unknown) => console.warn(String(error)));
+      void this.home.becomeHomeAgain().catch((error: unknown) => console.warn(String(error)));
       return;
     }
     let view: ViewBackend;
@@ -1231,5 +1231,3 @@ export class Shell {
     return this.switching;
   }
 }
-
-export type { ShellOptions } from "./shellOptions";

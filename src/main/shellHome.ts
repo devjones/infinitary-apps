@@ -8,8 +8,8 @@ import { replayedPointing } from "@shared/events";
 import type { PushChannel } from "@shared/ipc";
 import type { Attendance } from "./attendance";
 import type { OwnedRun } from "./runCommand";
-import type { SwitchablePreferences } from "./shellLooks";
 import { followHomeNetwork } from "./shellHomeNetwork";
+import type { SwitchablePreferences } from "./shellLooks";
 import type { BesideMode, HomeMode, ShellOptions, ViewMode } from "./shellOptions";
 import { LocalWindow } from "./view/localWindow";
 

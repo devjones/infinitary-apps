@@ -51,6 +51,7 @@ import { isHalfKey, isLockKey } from "../standby/sealedSecrets";
 import { git } from "../workspace/git";
 import { type DialFound, devicesDialAt, devicesLines } from "./devicesReach";
 import { Inflight, type ListedFile, MoveList, PACK_BYTES, packBytes, sha256Of } from "./packs";
+import { packedSize, readRemotes } from "./projectFacts";
 import {
   answeredFirst,
   dialReach,
@@ -1885,46 +1886,6 @@ class StartedHere extends Error {}
 
 function reason(caught: unknown): string {
   return caught instanceof Error ? caught.message : String(caught);
-}
-
-/**
- * A repository's objects as git counts them, packed and loose, which is
- * about what its bundle holds; 0 for a folder that is not one or does not answer.
- */
-async function packedSize(path: string): Promise<number> {
-  let counted: string;
-  try {
-    counted = await git(path, ["count-objects", "-v"], { timeoutMs: 10_000 });
-  } catch {
-    return 0;
-  }
-  let kib = 0;
-  for (const line of counted.split("\n")) {
-    const [key, value] = line.split(":").map((part) => part.trim());
-    if (key === "size" || key === "size-pack") kib += Number(value) || 0;
-  }
-  return kib * 1024;
-}
-
-/** A repository's remotes, or null for a folder that is not one. */
-async function readRemotes(path: string): Promise<MovedProject["remotes"] | null> {
-  try {
-    await git(path, ["rev-parse", "--git-dir"], { timeoutMs: 10_000 });
-  } catch {
-    return null;
-  }
-  const names = (await git(path, ["remote"], { timeoutMs: 10_000 }).catch(() => ""))
-    .split("\n")
-    .map((line) => line.trim())
-    .filter(Boolean);
-  const remotes: MovedProject["remotes"] = [];
-  for (const name of names.slice(0, 32)) {
-    const url = (
-      await git(path, ["remote", "get-url", name], { timeoutMs: 10_000 }).catch(() => "")
-    ).trim();
-    if (url) remotes.push({ name, url });
-  }
-  return remotes;
 }
 
 export { HOME_MOVE_CHANGE };

@@ -358,7 +358,9 @@ export class ReachListener {
     const looked = this.firewall();
     const own = [...new Set(this.options.addresses())].slice(0, OFFERED_MAX);
     const [heard, tailnet] = await Promise.all([
-      Promise.all(own.map(async (address) => ({ address, failure: await this.listenAt(address, signal) }))),
+      Promise.all(
+        own.map(async (address) => ({ address, failure: await this.listenAt(address, signal) })),
+      ),
       this.listenOverTailnet(),
     ]);
     signal.throwIfAborted();
@@ -410,7 +412,10 @@ export class ReachListener {
     const server = this.tlsServer();
     try {
       const tailnet = await listen(CONNECTION_PORT, (socket) => {
-        if (this.closes !== closes) { socket.destroy(); return; }
+        if (this.closes !== closes) {
+          socket.destroy();
+          return;
+        }
         this.tailnetSockets.add(socket);
         socket.once("close", () => this.tailnetSockets.delete(socket));
         server.emit("connection", socket);
@@ -478,7 +483,10 @@ export class ReachListener {
     return server;
   }
 
-  private async listenAt(address: string, signal: AbortSignal): Promise<HomeReachListenFailure | null> {
+  private async listenAt(
+    address: string,
+    signal: AbortSignal,
+  ): Promise<HomeReachListenFailure | null> {
     const pending = this.servers.get(address);
     if (pending) return pending.bound;
     const at = splitDialAddress(address);

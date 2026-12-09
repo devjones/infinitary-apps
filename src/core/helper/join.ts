@@ -389,7 +389,14 @@ async function findAgain(
     io.say(
       again
         ? helperWords.foundAgain(place, outcome.name, user, background)
-        : helperWords.joined(place, outcome.name, user, background, outcome.grant.kind === "mac", link.can),
+        : helperWords.joined(
+            place,
+            outcome.name,
+            user,
+            background,
+            outcome.grant.kind === "mac",
+            link.can,
+          ),
     );
     return { ok: true, grant: outcome.grant, name: outcome.name, background, again };
   } finally {

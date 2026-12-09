@@ -28,6 +28,7 @@ import {
   sh,
   VERSION,
 } from "../../../tests/helpers/homeMoveHarness";
+import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { DeviceOutOfReachError } from "../connection/connection";
 import type { CoreServices } from "../coreServices";
 import { readHomeNumber } from "../devices/homeNumber";
@@ -36,8 +37,8 @@ import type { CoreEventSink } from "../events";
 import { openDatabase } from "../storage/db";
 import { TaskService } from "../tasks/taskService";
 import { HOME_ARRIVING_DIR, IncomingHomeMove } from "./arriving";
-import { movePending, readPendingMove, START_HERE_OFFER_MS } from "./outgoing";
 import { leaveBehind } from "./leaveBehind";
+import { movePending, readPendingMove, START_HERE_OFFER_MS } from "./outgoing";
 import { PACK_BYTES, packBytes, readLines, readManifest } from "./packs";
 import { MOVED_AWAY_DIR, restoreAside, setAsideRecord } from "./record";
 import {

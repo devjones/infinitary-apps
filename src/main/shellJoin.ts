@@ -1,4 +1,3 @@
-import { REMOTE_ACCESS_DISABLED } from "@shared/managedPolicy";
 import { thisDeviceUser } from "@core/devices/deviceUser";
 import { PairRefusedError } from "@core/devices/dial";
 import type { FirstMates } from "@core/devices/firstMates";
@@ -13,6 +12,7 @@ import {
 } from "@shared/devices";
 import type { CoreInvokeChannel, InvokeResponse } from "@shared/ipc";
 import type { JoinAtAnswer, JoinAtOptions } from "@shared/joinByAddress";
+import { REMOTE_ACCESS_DISABLED } from "@shared/managedPolicy";
 import { heard, type JoinRefusal, joinRefusal } from "./joinRefusals";
 import { type OwnedRun, sameRun } from "./runCommand";
 import type { BesideMode, HomeMode, ShellOptions, ViewMode } from "./shellOptions";
@@ -83,7 +83,10 @@ export class ShellJoins {
     return this.options.policy?.current().effective.disableRemoteAccess === true;
   }
 
-  async join(text: string, signal = this.options.policy?.remoteAccessSignal()): Promise<JoinOutcome> {
+  async join(
+    text: string,
+    signal = this.options.policy?.remoteAccessSignal(),
+  ): Promise<JoinOutcome> {
     signal?.throwIfAborted();
     if (this.remoteOff()) throw new Error(REMOTE_ACCESS_DISABLED);
     // Beside a command, the run this window's starter owns now: only it stops.
@@ -150,7 +153,11 @@ export class ShellJoins {
    * mates"). This computer only controls it: it hosts its own first mate or
    * runs work for another, and an account runs work for at most one.
    */
-  private async joinKeeping(text: string, kind: "mac" | "view", signal?: AbortSignal): Promise<JoinOutcome> {
+  private async joinKeeping(
+    text: string,
+    kind: "mac" | "view",
+    signal?: AbortSignal,
+  ): Promise<JoinOutcome> {
     const claimed = this.claimKeeping(text, kind, signal);
     this.host.switching = claimed.then(() => undefined);
     const grant = await claimed;
@@ -202,13 +209,17 @@ export class ShellJoins {
       const system = hostPlatformProfile().system;
       signal?.throwIfAborted();
       if (this.remoteOff()) throw new Error(REMOTE_ACCESS_DISABLED);
-      const grant = await this.host.tailscale.claimLink(text, {
-        kind,
-        name: await this.options.deviceName(),
-        ...(user ? { window: true as const, user } : {}),
-        ...(system === "windows" || (system && !runsWorkHere()) ? { system } : {}),
-        ...(controls ? { controls: true as const } : {}),
-      }, signal);
+      const grant = await this.host.tailscale.claimLink(
+        text,
+        {
+          kind,
+          name: await this.options.deviceName(),
+          ...(user ? { window: true as const, user } : {}),
+          ...(system === "windows" || (system && !runsWorkHere()) ? { system } : {}),
+          ...(controls ? { controls: true as const } : {}),
+        },
+        signal,
+      );
       return signal?.aborted || this.remoteOff() ? { ok: false, refused: "other" } : grant;
     } catch (error) {
       if (controls && error instanceof PairRefusedError && error.refused === "malformed")

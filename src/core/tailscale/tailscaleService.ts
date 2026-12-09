@@ -489,7 +489,12 @@ export class TailscaleService {
    * built-in Tailscale device is running.
    */
   targets(port = this.options.listenPort): string[] {
-    if (this.options.remoteAccessDisabled?.() || !this.current.enabled || this.current.state !== "running") return [];
+    if (
+      this.options.remoteAccessDisabled?.() ||
+      !this.current.enabled ||
+      this.current.state !== "running"
+    )
+      return [];
     return tailscaleTargetsOf(this.current.ips, this.current.dnsName, port);
   }
 
@@ -859,7 +864,10 @@ export class TailscaleService {
 
   private async handleForwardedSocket(socket: Socket, expectedToken: string): Promise<void> {
     await acceptForwarded(socket, expectedToken, () =>
-      this.options.remoteAccessDisabled?.() || this.token !== expectedToken ? null : this.incomingHandler);
+      this.options.remoteAccessDisabled?.() || this.token !== expectedToken
+        ? null
+        : this.incomingHandler,
+    );
   }
 
   private sendRequest(payload: Record<string, unknown>, timeoutMs: number): Promise<HelperEvent> {

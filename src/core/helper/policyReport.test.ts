@@ -1,5 +1,4 @@
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { NO_POLICY } from "@shared/managedPolicy";
 import { join } from "node:path";
 import { NO_POLICY } from "@shared/managedPolicy";
 import { describe, expect, it, vi } from "vitest";
@@ -27,9 +26,7 @@ describe("a computer that runs work tells its home its policy", () => {
     });
 
     writeFileSync(join(policyDir, "managed-policy.json"), '{"disableBrowser": false}');
-    await expect
-      .poll(heard, { timeout: 5_000 })
-      .toEqual(NO_POLICY);
+    await expect.poll(heard, { timeout: 5_000 }).toEqual(NO_POLICY);
 
     // A home that restarted heard nothing yet; the computer says it whole on reaching it again.
     await world.restartHome();
