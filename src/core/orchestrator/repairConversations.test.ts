@@ -60,13 +60,15 @@ const SENT_BACK: WakeFacts = {
 };
 
 /** An approved change whose merge waits in the host's queue, its builder resting. */
-async function resting(levels: { normalHeld: () => boolean } = { normalHeld: () => true }) {
+async function resting(
+  levels: { held: (model: { id: string }) => boolean } = { held: () => true },
+) {
   const harness = await approved({
     conversations: true,
     realRouter: (db) =>
       catalogLessRouter(db, [DEEP, NORMAL], {
         slotsFor: (model) =>
-          model.id === NORMAL.id ? (levels.normalHeld() ? ["medium"] : []) : ["high"],
+          !levels.held(model) ? [] : model.id === NORMAL.id ? ["medium"] : ["high"],
       }),
   });
   const { supervisor, taskId } = harness;
@@ -258,7 +260,7 @@ describe("a repair of an approved change while its builder rests (INF-10951 part
 
   it("brings the builder back on its own level when the repair's model left every level since", async () => {
     let normalHeld = true;
-    const harness = await resting({ normalHeld: () => normalHeld });
+    const harness = await resting({ held: (model) => normalHeld || model.id !== NORMAL.id });
     const { supervisor, taskId } = harness;
     await repairedAndRested(harness);
     const routings = () =>
@@ -284,6 +286,31 @@ describe("a repair of an approved change while its builder rests (INF-10951 part
       fresh: false,
     });
     expect(routings()).toBe(routed);
+    supervisor.disposeAll();
+  });
+
+  it("routes the builder again when its own model left every level since it rested", async () => {
+    let deepHeld = true;
+    const harness = await resting({ held: (model) => deepHeld || model.id !== DEEP.id });
+    const { supervisor, taskId } = harness;
+    await repairedAndRested(harness);
+    const routings = () =>
+      (
+        harness.db
+          .prepare("SELECT COUNT(*) AS n FROM decisions WHERE kind = 'routing' AND task_id = ?")
+          .get(taskId) as { n: number }
+      ).n;
+    const routed = routings();
+    deepHeld = false;
+
+    await supervisor.steer.steerCrewmate(taskId, "Also rename the meter.", "captain", {
+      via: CREWMATE_TAB_VIA,
+    });
+    const builder = () => harness.opened[0];
+    await vi.waitFor(() => expect(builder()?.promptCalls).toHaveLength(1));
+    // Normal's model is the only one a level holds now: the builder's conversation resumes on it.
+    expect(harness.lastOpen()).toMatchObject({ model: NORMAL, resume: "/tmp/s1.jsonl" });
+    expect(routings()).toBe(routed + 1);
     supervisor.disposeAll();
   });
 

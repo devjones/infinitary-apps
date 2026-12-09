@@ -178,7 +178,8 @@ export function laneOnOpen(
  * accepted as `opened`. An open that reopens a conversation can still come
  * back as another - renewed, found unopenable, moved to another computer or
  * restarted as it waited - and that one takes the asked one's place, so a
- * reopen keeps its level and a rest is recorded on it.
+ * reopen keeps its level and a rest is recorded on it. One whose kept model
+ * left every level routed again, so it keeps the level it opened at.
  */
 export function laneOnOpened(
   lane: ConversationLane,
@@ -187,7 +188,15 @@ export function laneOnOpened(
   opened: { token: string; level?: ConversationLevel; head?: string },
 ): ConversationLane {
   const next = laneOnOpen(lane, choice, opened);
-  return choice.to === "repair" ? next : laneOnReplace(next, asked, opened);
+  if (choice.to === "repair") return next;
+  const placed = laneOnReplace(next, asked, opened);
+  const level = opened.level;
+  if (!level) return placed;
+  if (placed.repair?.token === opened.token)
+    return { ...placed, repair: { ...placed.repair, level } };
+  if (placed.builder.token === opened.token)
+    return { ...placed, builder: { ...placed.builder, level } };
+  return placed;
 }
 
 /**
@@ -238,7 +247,8 @@ export function laneOnRest(
   head: string | undefined,
 ): ConversationLane {
   if (lane?.repair?.token === token) return { ...lane, rested: token, lastWorked: "repair" };
-  const { next: _next, ...rest } = lane ?? { lastWorked: "builder" as const };
+  // Words that arrived while the rest let it go keep what they asked for next.
+  const rest = lane ?? { lastWorked: "builder" as const };
   return {
     ...rest,
     builder: {

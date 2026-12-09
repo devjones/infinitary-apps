@@ -212,7 +212,9 @@ export async function restBuilder(core: CrewCore, taskId: string): Promise<boole
   // What it ran at is read before the release; the lane keeps it only once the release went.
   const level = levelOf(runtime);
   if (!(await core.sessions.releaseConversation(taskId))) return false;
-  noteRest(core, taskId, record.sessionFile, level);
+  // The release lets the runtime go before its session closes: words that
+  // arrived meanwhile already opened a conversation, which is not resting.
+  if (!core.tasks.has(taskId)) noteRest(core, taskId, record.sessionFile, level);
   const line = restingEndedLine();
   core.options.tasks.note(taskId, line.text, {
     news: false,

@@ -1,5 +1,4 @@
 import { said, saidLine } from "@shared/i18n/said";
-import { PROVIDER_CATALOG } from "@shared/providers";
 import type { CrewCore } from "./crewCore";
 import type { MoveTarget, TaskRuntime } from "./crewRuntime";
 import type { CrewmateRestart, CrewmateSpec } from "./crewSession";
@@ -153,10 +152,8 @@ export async function prepareLaneOpen(
         ...(head ? { head } : {}),
         at: core.now(),
       };
-      const move =
-        choice.level === "normal"
-          ? await core.moves.planRepair(taskId)
-          : builderTarget(core, taskId, lane.builder.level);
+      if (choice.level === "builder") onBuilderLevel(core, lane.builder.level, taskId);
+      const move = choice.level === "normal" ? await core.moves.planRepair(taskId) : undefined;
       return { choice, restart, ...(move ? { move } : {}) };
     }
     case "builder": {
@@ -223,26 +220,22 @@ export function noteLaneReplaced(
   if (next !== lane) core.options.tasks.turns.setConversations(runtime.id, next);
 }
 
-/** A repair at the builder's level opens fresh on the builder's model, effort and account. */
-function builderTarget(
+/**
+ * A repair at the builder's level opens fresh as a reopen of the builder's
+ * conversation would, on the model and account it ran on: the open, which
+ * names no move, asks for its kept level (`reopenedOn`) and judges that
+ * model leaving every level and that account by it (`keptOn`).
+ */
+function onBuilderLevel(
   core: CrewCore,
-  taskId: string,
   level: ConversationLevel | undefined,
-): MoveTarget | undefined {
-  if (!level) return undefined;
+  taskId: string,
+): void {
+  if (!level) return;
   core.options.tasks.placement.recordConversation(taskId, {
     model: level.model,
     accountId: level.accountId ?? null,
   });
-  return {
-    model: level.model,
-    thinkingLevel: level.thinkingLevel,
-    ...(level.accountId ? { accountId: level.accountId } : {}),
-    providerName:
-      PROVIDER_CATALOG.find((entry) => entry.id === level.model.provider)?.name ??
-      level.model.provider,
-    fresh: true,
-  };
 }
 
 /** The wake the builder reads first when the captain's words bring it back after a repair. */
