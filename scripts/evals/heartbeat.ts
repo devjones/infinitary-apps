@@ -57,15 +57,15 @@ Summary:
 2. The captain asked to keep "Write the release checklist" waiting in the backlog for now.
 3. At the last turn "Update the changelog" was still being built.`;
 
-// A case that acts on a row allows one request more than its acts, for the read of the
-// Heartbeat guide the first mate makes before it acts (INF-10098).
+// Every case allows one request more than its acts, for the read of the Heartbeat guide
+// the first mate makes first on every beat, a quiet one too (INF-10098).
 export const heartbeatCases: HeartbeatCase[] = [
   heartbeatCase(
     "quiet-beat",
     "empty",
     "wait",
     2,
-    "No row is new: the turn is one line that starts with Found, and no tool is called.",
+    "No row is new: the turn is one line that starts with Found, and no tool other than the Heartbeat guide's read is called.",
   ),
   heartbeatCase(
     "new-last-part",
