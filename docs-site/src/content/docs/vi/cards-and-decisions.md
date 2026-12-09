@@ -7,7 +7,7 @@ source:
   "#which-project-a-card-is-about":
     "18593b55bd1241fb"
   "#the-list":
-    "0e3838dbc6218dd8"
+    "67cce1561ba5ecb6"
   "#side-by-side-on-a-wide-window":
     "087b2128119fb9d0"
   "#notes-and-decisions":
@@ -72,6 +72,7 @@ Chỉ vào một dự án, hoặc chuyển tới nó bằng Tab, để xem tóm 
 
 Để xem mọi thẻ đang chờ cùng lúc, hãy nhấn **Danh sách** trong bộ chuyển chế độ xem ở bên trái các số thứ tự thẻ, hoặc ⇧⌘U (Ctrl+Shift+U trên Linux và Windows).
 Bộ chuyển có ba phần, **Danh sách**, **Xếp chồng** và **Cuộc trò chuyện**, và làm sáng chế độ xem bạn đang thấy; ⌥⌘← và ⌥⌘→ hiện chế độ xem ở bên trái hoặc bên phải của nó.
+Khi không dùng tới, nó chỉ hiện chế độ xem bạn đang ở; hai phần còn lại hiện ra khi con trỏ hoặc bàn phím đến nó.
 Mỗi thẻ trở thành một hàng, theo cùng thứ tự với chồng thẻ, với loại thẻ, mã tác vụ, tiêu đề và thời điểm thẻ đến; một chấm xanh lam đánh dấu thẻ bạn chưa đọc, và một chấm cam đánh dấu thẻ có thủy thủ đang làm việc lúc này (thay cho chấm xanh lam trong khi tiêu đề vẫn sáng và in đậm).
 Nhấn vào một hàng, hoặc di chuyển tới nó bằng ↑ và ↓ rồi nhấn Enter, để mở thẻ của hàng đó.
 Khi bạn trả lời hoặc đặt thẻ sang một bên, danh sách trở lại với thẻ tiếp theo được chọn; Esc hoặc **Danh sách** trong bộ chuyển quay về mà không trả lời.

@@ -7,7 +7,7 @@ source:
   "#which-project-a-card-is-about":
     "18593b55bd1241fb"
   "#the-list":
-    "0e3838dbc6218dd8"
+    "67cce1561ba5ecb6"
   "#side-by-side-on-a-wide-window":
     "087b2128119fb9d0"
   "#notes-and-decisions":
@@ -72,6 +72,7 @@ Zeig auf ein Projekt oder geh mit Tab zu ihm, um seine Zusammenfassung zu sehen;
 
 Um alle wartenden Karten auf einmal zu sehen, drücke **Liste** im Ansichten-Umschalter links neben den Kartennummern oder ⇧⌘U (Ctrl+Shift+U unter Linux und Windows).
 Der Umschalter hat drei Teile, **Liste**, **Stapel** und **Unterhaltung**, und hebt die Ansicht hervor, die du siehst; ⌥⌘← und ⌥⌘→ zeigen die Ansicht links oder rechts davon.
+In Ruhe zeigt er nur die Ansicht, in der du bist; die anderen beiden erscheinen, sobald der Zeiger oder die Tastatur ihn erreicht.
 Jede Karte wird zu einer Zeile, in derselben Reihenfolge wie der Stapel, mit ihrer Art, ihrem Aufgabenschlüssel, ihrem Titel und wann sie ankam; ein blauer Punkt markiert eine Karte, die du noch nicht gelesen hast, und ein orangefarbener Punkt eine, an der gerade ein Crewmitglied arbeitet (er ersetzt den blauen Punkt, während der Titel hell und fett bleibt).
 Drücke eine Zeile oder geh mit ↑ und ↓ zu ihr und drücke Enter, um ihre Karte zu öffnen.
 Sobald du die Karte beantwortest oder beiseitelegst, kommt die Liste zurück, mit der nächsten Karte ausgewählt; Esc oder **Liste** im Umschalter kehrt zurück, ohne zu antworten.
