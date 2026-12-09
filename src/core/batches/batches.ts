@@ -1431,6 +1431,7 @@ export class Batches {
       ...record,
       ...(nextRs ? { repairSet: nextRs } : {}),
       open: { ...open, head: written, generated: written, pushed: this.options.now() },
+      regenerated: this.options.now(),
     });
   }
 
