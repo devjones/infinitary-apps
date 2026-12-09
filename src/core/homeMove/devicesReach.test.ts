@@ -37,6 +37,8 @@ describe("your devices check the computer the first mate moves to", () => {
     // A Mac whose window and work both follow the first mate after the move.
     { id: "studio", kind: "mac", name: "Mac Studio" },
     { id: "phone", kind: "view", name: "iPhone", system: "ios" },
+    // A phone whose app is older than its answer.
+    { id: "ipad", kind: "view", name: "iPad", system: "ios" },
     { id: "old", kind: "work", name: "Old laptop" },
     { id: "slow", kind: "work", name: "Office PC" },
   ] as const;
@@ -72,6 +74,8 @@ describe("your devices check the computer the first mate moves to", () => {
     // What each device's own dial meets at each address.
     const meets: Record<string, (address: string) => Error | null> = {
       air: () => null,
+      // The phone reaches only the second address.
+      phone: (address) => (address === LISTENS[1] ? null : new Error("connect ECONNREFUSED")),
       linux: () => new HomeDialTimeoutError("no answer in 5000 ms"),
       // Its work reaches only the first address and its window only the second.
       "studio:work": (address) =>
@@ -95,8 +99,14 @@ describe("your devices check the computer the first mate moves to", () => {
           id === "slow" ? new Promise(() => {}) : answer(id === "studio" ? "studio:work" : id, ask),
       },
       window: {
-        speaks: (id) => ["air", "studio", "phone"].includes(id),
+        // A phone is never asked as a window, even where this says it could be.
+        speaks: (id) => ["air", "studio", "phone", "ipad"].includes(id),
         ask: (id, _name, ask) => answer(id === "studio" ? "studio:window" : id, ask),
+      },
+      // A phone answers once its hello lists home-move-reach-phone (task INF-10525's goal 1).
+      phone: {
+        speaks: (id) => id === "phone",
+        ask: (id, _name, ask) => answer(id, ask),
       },
     };
     const { outgoing } = move(old, to, {
@@ -110,7 +120,10 @@ describe("your devices check the computer the first mate moves to", () => {
       {
         id: "devices-reached",
         level: "notes",
-        text: m.devicesMoveReachDevices({ devices: "MacBook Air", computer: "Mac mini" }),
+        text: m.devicesMoveReachDevices({
+          devices: formatList(["MacBook Air", "iPhone"]),
+          computer: "Mac mini",
+        }),
       },
       {
         id: "device-reach-linux",
@@ -134,15 +147,15 @@ describe("your devices check the computer the first mate moves to", () => {
         level: "notes",
         text: m.devicesMoveReachUnchecked({
           // In the order Settings -> Devices lists them, joined as the window's language joins a list.
-          devices: formatList(["iPhone", "Old laptop", "Office PC"]),
+          devices: formatList(["iPad", "Old laptop", "Office PC"]),
           computer: "Mac mini",
         }),
       },
     ]);
     expect(ready.gaps.filter((gap) => gap.level === "blocks")).toEqual([]);
-    // Each device dials only where Mac mini listens, pinned to the key Mac mini joined with; the phone is never asked.
+    // Each device dials only where Mac mini listens, pinned to the key Mac mini joined with; the older iPad is never asked.
     expect(asked.map(({ device }) => device).sort()).toEqual(
-      ["air", "linux", "studio:window", "studio:work"].sort(),
+      ["air", "linux", "phone", "studio:window", "studio:work"].sort(),
     );
     for (const each of asked) expect(each.ask).toEqual({ addresses: LISTENS, pin: MINI_PIN });
 

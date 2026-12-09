@@ -238,6 +238,12 @@ export type HomeReachAnswer = z.infer<typeof homeReachAnswerSchema>;
  */
 export const HOME_MOVE_REACH_DEVICES_CHANGE = "home-move-reach-devices";
 
+/**
+ * A phone answering the same check (`src/shared/contract-changes/home-move-reach-phone.md`):
+ * the home asks a phone `inf:devices:reach`, as a window, only when its hello lists it.
+ */
+export const HOME_MOVE_REACH_PHONE_CHANGE = "home-move-reach-phone";
+
 /** What a device is asked to dial: the destination's addresses, and the pin of the key it must answer with. */
 export const homeDialAskSchema = z.strictObject({
   addresses: z

@@ -307,6 +307,8 @@ export type HomeConnection = {
   runningVersions(): RunningDeviceVersion[];
   /** Whether a reachable window can send changes and lists this feature in its hello. */
   viewSupports?(device: string, change: string): boolean;
+  /** Whether a connected phone that can send changes lists this feature in its hello. */
+  phoneSupports?(device: string, change: string): boolean;
   /** Where it listens now, as address:port; empty while nothing is paired. The local door is not among them. */
   listening(): string[];
   /** Where the local door listens now, as `127.0.0.1:port`, or null while it is not open. */

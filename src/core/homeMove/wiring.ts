@@ -9,6 +9,7 @@ import {
   HOME_MOVE_PACKS_CHANGE,
   HOME_MOVE_REACH_CHANGE,
   HOME_MOVE_REACH_DEVICES_CHANGE,
+  HOME_MOVE_REACH_PHONE_CHANGE,
   HOME_MOVE_RESUME_CHANGE,
   HOME_MOVE_SECRETS_CHANGE,
 } from "@shared/homeMove";
@@ -180,6 +181,21 @@ export function outgoingHomeMove(
                   [dialAsk],
                   undefined,
                   { change: HOME_MOVE_REACH_DEVICES_CHANGE, waitMs: DEVICE_REACH_WAIT_MS },
+                )
+              )?.result,
+          },
+          phone: {
+            speaks: (deviceId) =>
+              viewWindows !== undefined &&
+              services.workDevices.phoneSupports(deviceId, HOME_MOVE_REACH_PHONE_CHANGE),
+            ask: async (deviceId, name, dialAsk) =>
+              (
+                await viewWindows?.ask(
+                  { deviceId, name },
+                  "inf:devices:reach",
+                  [dialAsk],
+                  undefined,
+                  { change: HOME_MOVE_REACH_PHONE_CHANGE, waitMs: DEVICE_REACH_WAIT_MS },
                 )
               )?.result,
           },
