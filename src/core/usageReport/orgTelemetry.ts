@@ -17,6 +17,7 @@ import {
   orgErrorBodies,
   orgHeartbeatBodies,
 } from "./orgTelemetryFormats";
+import { OtlpTableError } from "./otlpProtobuf";
 import type { UsageReportDestination } from "./usageReporter";
 import type { OtlpSignal, UsageRole } from "./usageReportFormats";
 
@@ -397,13 +398,21 @@ export class OrgTelemetry {
         JSON.parse(body),
       );
     } catch (caught) {
-      // A body the protobuf table cannot write never goes out; it waits out
-      // its days behind every other batch rather than going out wrong.
-      // i18n-exempt: a log line, never shown to a person
-      this.log(
-        `a kept ${signal} batch could not be written (${caught instanceof Error ? caught.name : "error"}); kept`,
-      );
-      return "refused";
+      if (caught instanceof OtlpTableError) {
+        // A body the protobuf table cannot write never goes out; it waits out
+        // its days behind every other batch rather than going out wrong.
+        // i18n-exempt: a log line, never shown to a person
+        this.log(`a kept ${signal} batch could not be written (${caught.name}); kept`);
+        return "refused";
+      }
+      // Any other throw is the way to the collector failing, such as a gRPC
+      // channel that cannot be made for the address: it counts toward the
+      // failures Settings → Usage warns of, as the reporter counts it.
+      answer = {
+        failure: "unreachable",
+        status: caught instanceof Error ? caught.name : "error",
+        protocol: target.protocols?.[signal] ?? "http/json",
+      };
     }
     const now = this.now();
     if (!answer.failure) {

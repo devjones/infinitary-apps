@@ -6,6 +6,7 @@ import { DEFAULT_COST_LIMIT } from "@shared/costLimit";
 import { type ManagedPolicy, NO_POLICY } from "@shared/managedPolicy";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fakeSessionFactory } from "../../../tests/helpers/fakeSession";
+import { decodeOtlp, grpcCollectorStandIn } from "../../../tests/helpers/otlpProto";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { companyReportingFrom } from "../claude/claudeReporting";
 import type { SessionSpec } from "../session/session";
@@ -25,7 +26,7 @@ import { ORG_SPOOL_DIR, OrgTelemetry } from "./orgTelemetry";
  * login is read.
  */
 
-type Arrived = { path: string; body: unknown };
+type Arrived = { path: string; body: unknown; protobuf?: true };
 type Collector = {
   url: string;
   port: number;
@@ -47,12 +48,20 @@ async function collector(port = 0): Promise<Collector> {
       const chunks: Buffer[] = [];
       request.on("data", (chunk: Buffer) => chunks.push(chunk));
       request.on("end", () => {
-        const text = Buffer.concat(chunks).toString("utf8");
+        const bytes = Buffer.concat(chunks);
+        const path = request.url ?? "";
+        if (request.headers["content-type"] === "application/x-protobuf") {
+          const signal = path.replace(/^\/v1\//, "") as "logs" | "metrics" | "traces";
+          arrived.push({ path, body: decodeOtlp(signal, bytes), protobuf: true });
+          response.writeHead(answer.status, { "content-type": "application/x-protobuf" }).end();
+          return;
+        }
+        const text = bytes.toString("utf8");
         if (answer.refuse?.(text)) {
           response.writeHead(400, { "content-type": "application/json" }).end("{}");
           return;
         }
-        arrived.push({ path: request.url ?? "", body: JSON.parse(text) });
+        arrived.push({ path, body: JSON.parse(text) });
         response.writeHead(answer.status, { "content-type": "application/json" }).end("{}");
       });
     });
@@ -550,6 +559,60 @@ describe("a batch an organization's managed collector never takes", () => {
     await telemetry.spool.running()?.catch(() => undefined);
     expect(telemetry.refusal()).toBeUndefined();
     expect(telemetry.spool.waiting()).toBe(1);
+  });
+});
+
+/**
+ * The plan sends errors and a heartbeat from every managed computer, so a
+ * managed setup over OTLP/gRPC or OTLP/HTTP with protobuf gets a turn's
+ * error, the heartbeat and the kept usage, each in its protocol.
+ */
+describe("a managed collector over gRPC or OTLP/HTTP with protobuf", () => {
+  async function deliversEach(arrived: () => Arrived[], settings: string): Promise<void> {
+    const { telemetry, company } = telemetryFor({
+      computer: "home",
+      dataDir: scratchDir("org-home-"),
+      managedSettings: settings,
+    });
+    started.push(telemetry);
+    const pi = fakeSessionFactory("pi");
+    const factories = telemetry.factories({ pi });
+    await telemetry.start();
+    await factories.pi.open(spec("task-1", { provider: "openai-codex", id: "gpt-5.5" }));
+    pi.sessions[0]?.emit({ type: "turn_failed", taskId: "task-1", error: "401 Unauthorized" });
+    await ledger(company, telemetry)();
+    await telemetry.flush();
+    expect(errorsOf(arrived()).map((e) => e["error.kind"])).toEqual(["signed_out"]);
+    expect(points(arrived(), "infinitary.heartbeat")).toEqual([
+      expect.objectContaining({ value: 1, "infinitary.version": "0.8.17" }),
+    ]);
+    expect(records(arrived()).some((r) => r.name === "claude_code.api_request")).toBe(true);
+    expect(telemetry.spool.waiting()).toBe(0);
+  }
+
+  it("sends each as one gRPC Export call, within the setup's time limit", async () => {
+    const org = await grpcCollectorStandIn();
+    try {
+      const settings = managedSettings(org.origin, {
+        OTEL_EXPORTER_OTLP_PROTOCOL: "grpc",
+        OTEL_EXPORTER_OTLP_TIMEOUT: "3000",
+      });
+      await deliversEach(
+        () => org.received.map((r) => ({ path: r.signal, body: r.body })),
+        settings,
+      );
+      expect(org.received.every((r) => r.timeoutMs > 1000 && r.timeoutMs <= 3000)).toBe(true);
+    } finally {
+      await org.close();
+    }
+  });
+
+  it("posts each as protobuf to the setup's OTLP/HTTP address", async () => {
+    const org = await collector();
+    const settings = managedSettings(org.url, { OTEL_EXPORTER_OTLP_PROTOCOL: "http/protobuf" });
+    await deliversEach(() => org.arrived, settings);
+    expect(org.arrived.filter((a) => !a.protobuf)).toEqual([]);
+    expect(new Set(org.arrived.map((a) => a.path))).toEqual(new Set(["/v1/logs", "/v1/metrics"]));
   });
 });
 
