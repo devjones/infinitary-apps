@@ -8,7 +8,8 @@
  */
 
 import { execFileSync } from "node:child_process";
-import { rmSync } from "node:fs";
+import { rmSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import {
   type Forge,
   type ForgeChange,
@@ -331,6 +332,12 @@ export async function approved(
   // same builder, as a real resume is; every other task opens the reviewer.
   let builder: string | undefined;
   const opened: FakeCrewmate[] = [];
+  // Each conversation after the builder's has a saved file that exists, as a real one's does,
+  // so a wake that names its transcript (`CrewSessions.savedConversation`) finds it; the
+  // builder keeps the stand-in's own token.
+  const saved = where.conversations ? scratchDir("infinitary-crew-conversations-") : undefined;
+  const conversationFile = (n: number) =>
+    saved && n > 1 ? join(saved, `s${n}.jsonl`) : `/tmp/s${n}.jsonl`;
   const conversationFor = (spec: SessionSpec): FakeCrewmate => {
     const resume = spec.shape.turns === "rolling" ? spec.shape.record.resume : undefined;
     const token = resume?.backend === "pi" ? resume.sessionFile : undefined;
@@ -349,9 +356,11 @@ export async function approved(
     // A conversation reopened after it was let go is a new session on the same saved one.
     if (known && !known.disposed) return known;
     const n = known ? at + 1 : opened.length + 1;
+    const sessionFile = conversationFile(n);
+    if (n > 1) writeFileSync(sessionFile, "");
     const session = fakeCrewmate({
       sessionId: `s${n}`,
-      resume: { backend: "pi", sessionFile: `/tmp/s${n}.jsonl` },
+      resume: { backend: "pi", sessionFile },
       ...(spec.model ? { model: spec.model } : {}),
     });
     if (known) opened[at] = session;
@@ -460,6 +469,8 @@ export async function approved(
     reviewer,
     /** With `conversations`, each conversation's newest session, in the order the conversations first opened, the builder's first. */
     opened,
+    /** With `conversations`, the saved file of the nth conversation after the builder's (from 2). */
+    conversationFile,
     forge,
     taskId,
     card,

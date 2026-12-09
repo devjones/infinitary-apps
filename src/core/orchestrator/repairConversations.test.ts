@@ -144,7 +144,7 @@ describe("a repair of an approved change while its builder rests (INF-10951 part
     expect(first).toContain(`The captain's merge approval covers version ${APPROVED}`);
     expect(first).toContain(renderWake({ facts: BASE_MOVED }));
     expect(crewmate.promptCalls).toHaveLength(builderPrompts);
-    expect(harness.tasks.get(taskId)?.sessionFile).toBe("/tmp/s2.jsonl");
+    expect(harness.tasks.get(taskId)?.sessionFile).toBe(harness.conversationFile(2));
 
     // One lane: a second work row while the repair is open goes to it.
     const second: WakeFacts = { ...BASE_MOVED, to: "3333333333333333333333333333333333333333" };
@@ -221,6 +221,9 @@ describe("a repair of an approved change while its builder rests (INF-10951 part
     const harness = await resting();
     const { supervisor, taskId } = harness;
     await repairedAndRested(harness);
+    // The repair's accepted version moved the change past the approved one before it rested.
+    const moved = "3333333333333333333333333333333333333333";
+    seedDelivery(harness.tasks, taskId, { headSha: moved });
 
     await supervisor.steer.steerCrewmate(taskId, "Also rename the meter.", "captain", {
       via: CREWMATE_TAB_VIA,
@@ -237,6 +240,13 @@ describe("a repair of an approved change while its builder rests (INF-10951 part
     });
     const served = builder()?.promptCalls[0] ?? "";
     expect(served).toContain("a separate repair conversation worked on this task");
+    // The wake names the repair's saved transcript and the versions it moved between.
+    expect(served).toContain(
+      `Its transcript is saved at ${harness.conversationFile(2)}; read only the parts you need.`,
+    );
+    expect(served).toContain(
+      `It moved the change from version ${APPROVED} to ${moved}: read what changed with git log ${APPROVED}..${moved} before you act.`,
+    );
     expect(served).toContain("Also rename the meter.");
     expect(harness.tasks.get(taskId)?.sessionFile).toBe("/tmp/s1.jsonl");
 
@@ -327,7 +337,7 @@ describe("a repair of an approved change while its builder rests (INF-10951 part
     expect(harness.opened).toHaveLength(2);
     expect(harness.lastOpen()).toMatchObject({
       model: NORMAL,
-      resume: "/tmp/s2.jsonl",
+      resume: harness.conversationFile(2),
       fresh: false,
     });
     expect(harness.opened[0]?.disposed).toBe(true);
@@ -365,7 +375,7 @@ describe("a repair of an approved change while its builder rests (INF-10951 part
     expect(harness.lastOpen()).toMatchObject({
       model: NORMAL,
       level: repairOpen.level,
-      resume: "/tmp/s2.jsonl",
+      resume: harness.conversationFile(2),
       fresh: false,
     });
     expect(harness.opened[0]?.disposed).toBe(true);
