@@ -387,6 +387,102 @@
       <string>دفعة جديدة · التغييرات: %1$ld</string>
     </dict>
   </dict>
+  <key>batchesPanelPracticeFits</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>%1$ld جاهزة</string>
+      <key>one</key>
+      <string>%1$ld جاهز</string>
+      <key>two</key>
+      <string>%1$ld جاهزان</string>
+      <key>few</key>
+      <string>%1$ld جاهزة</string>
+      <key>many</key>
+      <string>%1$ld جاهزاً</string>
+      <key>other</key>
+      <string>%1$ld جاهزة</string>
+    </dict>
+  </dict>
+  <key>batchesPanelPracticeRebuilding</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>%1$ld قيد إعادة البناء</string>
+      <key>one</key>
+      <string>%1$ld قيد إعادة البناء</string>
+      <key>two</key>
+      <string>%1$ld قيد إعادة البناء</string>
+      <key>few</key>
+      <string>%1$ld قيد إعادة البناء</string>
+      <key>many</key>
+      <string>%1$ld قيد إعادة البناء</string>
+      <key>other</key>
+      <string>%1$ld قيد إعادة البناء</string>
+    </dict>
+  </dict>
+  <key>batchesPanelPracticeUnchecked</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>%1$ld لم تُفحص بعد</string>
+      <key>one</key>
+      <string>%1$ld لم يُفحص بعد</string>
+      <key>two</key>
+      <string>%1$ld لم يُفحصا بعد</string>
+      <key>few</key>
+      <string>%1$ld لم تُفحص بعد</string>
+      <key>many</key>
+      <string>%1$ld لم يُفحص بعد</string>
+      <key>other</key>
+      <string>%1$ld لم تُفحص بعد</string>
+    </dict>
+  </dict>
+  <key>batchesPanelPracticeWaitingRepair</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>%1$ld بانتظار إصلاح</string>
+      <key>one</key>
+      <string>%1$ld بانتظار إصلاح</string>
+      <key>two</key>
+      <string>%1$ld بانتظار إصلاح</string>
+      <key>few</key>
+      <string>%1$ld بانتظار إصلاح</string>
+      <key>many</key>
+      <string>%1$ld بانتظار إصلاح</string>
+      <key>other</key>
+      <string>%1$ld بانتظار إصلاح</string>
+    </dict>
+  </dict>
   <key>batchesPanelStopSays</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

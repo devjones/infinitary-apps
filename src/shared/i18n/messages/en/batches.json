@@ -103,7 +103,28 @@
   "batchesPanelPausedFor": "paused {duration}",
   "batchesPanelPausedHeading": "New batches paused",
   "batchesPanelPausedLine": "You paused new batches at {time}.",
+  "batchesPanelPracticeFits": {
+    "plural": "count",
+    "one": "{count} fits",
+    "other": "{count} fit"
+  },
   "batchesPanelPracticeHeldNote": "Checked on a snapshot of held #{number}. Waiting changes stay out of its repair.",
+  "batchesPanelPracticeOnHeld": "on held snapshot",
+  "batchesPanelPracticeRebuilding": {
+    "plural": "count",
+    "one": "{count} rebuilding",
+    "other": "{count} rebuilding"
+  },
+  "batchesPanelPracticeUnchecked": {
+    "plural": "count",
+    "one": "{count} not checked yet",
+    "other": "{count} not checked yet"
+  },
+  "batchesPanelPracticeWaitingRepair": {
+    "plural": "count",
+    "one": "{count} waiting on repair",
+    "other": "{count} waiting on repair"
+  },
   "batchesPanelRepairing": "repairing {duration}",
   "batchesPanelRerunPassed": "rerun passed",
   "batchesPanelResume": "Resume",

@@ -1292,6 +1292,12 @@ test("a mouse press on Resume or Start now counts after command search closes ba
     const paused = body.locator("[data-batches-paused]");
     const refused = body.locator("[data-batches-refused]");
     await expect(paused).toBeVisible({ timeout: 30_000 });
+    // The captain's ask to see how the waiting changes fit (INF-11002's answer): the waiting row
+    // counts them, and once the app's first passes try all three in the next batch, all fit.
+    await expect(body.locator("[data-batches-line-practice]")).toHaveText(
+      words.batchesPanelPracticeFits({ count: 3 }),
+      { timeout: 30_000 },
+    );
     await panelHeaderButton(page, PANEL, "open").click();
     const details = shownPanelCardBody(page, PANEL, "details");
     // The waiting line's practice result arrives on its own, after the app's first passes, and

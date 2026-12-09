@@ -107,7 +107,32 @@
   "batchesPanelPausedFor": "en pause depuis {duration}",
   "batchesPanelPausedHeading": "Nouveaux lots en pause",
   "batchesPanelPausedLine": "Vous avez mis les nouveaux lots en pause à {time}.",
+  "batchesPanelPracticeFits": {
+    "plural": "count",
+    "one": "{count} prêt",
+    "many": "{count} prêts",
+    "other": "{count} prêts"
+  },
   "batchesPanelPracticeHeldNote": "Vérifié sur un instantané du lot bloqué #{number}. Les changements en attente restent hors de sa réparation.",
+  "batchesPanelPracticeOnHeld": "sur instantané bloqué",
+  "batchesPanelPracticeRebuilding": {
+    "plural": "count",
+    "one": "{count} en reconstruction",
+    "many": "{count} en reconstruction",
+    "other": "{count} en reconstruction"
+  },
+  "batchesPanelPracticeUnchecked": {
+    "plural": "count",
+    "one": "{count} pas encore vérifié",
+    "many": "{count} pas encore vérifiés",
+    "other": "{count} pas encore vérifiés"
+  },
+  "batchesPanelPracticeWaitingRepair": {
+    "plural": "count",
+    "one": "{count} attend une réparation",
+    "many": "{count} attendent une réparation",
+    "other": "{count} attendent une réparation"
+  },
   "batchesPanelRepairing": "en réparation depuis {duration}",
   "batchesPanelRerunPassed": "relance réussie",
   "batchesPanelResume": "Reprendre",

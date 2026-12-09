@@ -399,6 +399,36 @@ export function waitShort(repo: PanelBatchRepo): string | undefined {
   return undefined;
 }
 
+/**
+ * The waiting row's counts: how many fit, are rebuilding, wait on an earlier
+ * repair or are not checked yet, with a held batch's declared fix named by its
+ * key, so every change in line is counted once and the parts add up to the
+ * row's total. A declared fix joins the held batch and is never practiced, so
+ * it is not counted as unchecked. Empty when nothing waits.
+ */
+export function practiceSummary(repo: PanelBatchRepo): string[] {
+  let fits = 0;
+  let rebuilding = 0;
+  let waitingRepair = 0;
+  let unchecked = 0;
+  const fixes: string[] = [];
+  for (const change of repo.line) {
+    if (change.fix) fixes.push(taskName(change));
+    else if (change.practice === "fits") fits++;
+    else if (change.practice === "rebuilding") rebuilding++;
+    else if (change.practice === "waiting-repair") waitingRepair++;
+    else unchecked++;
+  }
+  const parts: string[] = [];
+  if (fits > 0) parts.push(m.batchesPanelPracticeFits({ count: fits }));
+  if (rebuilding > 0) parts.push(m.batchesPanelPracticeRebuilding({ count: rebuilding }));
+  if (waitingRepair > 0) parts.push(m.batchesPanelPracticeWaitingRepair({ count: waitingRepair }));
+  if (unchecked > 0) parts.push(m.batchesPanelPracticeUnchecked({ count: unchecked }));
+  if (fixes.length > 0) parts.push(m.batchesPanelFix({ keys: fixes.join(", ") }));
+  if (parts.length > 0 && repo.practiceOnHeld) parts.push(m.batchesPanelPracticeOnHeld());
+  return parts;
+}
+
 /** Why one change in line waits, in full, for the details card. */
 export function waitFull(repo: PanelBatchRepo, change: PanelBatchRepo["line"][number]): string {
   if (change.fix) return m.batchesPanelWaitsFix();

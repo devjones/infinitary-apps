@@ -99,7 +99,24 @@
   "batchesPanelPausedFor": "已暂停 {duration}",
   "batchesPanelPausedHeading": "新的一批已暂停",
   "batchesPanelPausedLine": "你在 {time} 暂停了新的一批。",
+  "batchesPanelPracticeFits": {
+    "plural": "count",
+    "other": "{count} 项可合入"
+  },
   "batchesPanelPracticeHeldNote": "已基于暂缓批次 #{number} 的快照预检。等待中的变更不会混入其修复。",
+  "batchesPanelPracticeOnHeld": "基于暂缓快照",
+  "batchesPanelPracticeRebuilding": {
+    "plural": "count",
+    "other": "{count} 项重建中"
+  },
+  "batchesPanelPracticeUnchecked": {
+    "plural": "count",
+    "other": "{count} 项尚未检查"
+  },
+  "batchesPanelPracticeWaitingRepair": {
+    "plural": "count",
+    "other": "{count} 项等待修复"
+  },
   "batchesPanelRepairing": "修复中 {duration}",
   "batchesPanelRerunPassed": "重新运行已通过",
   "batchesPanelResume": "恢复",

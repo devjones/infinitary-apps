@@ -119,7 +119,44 @@
   "batchesPanelPausedFor": "متوقفة مؤقتًا منذ {duration}",
   "batchesPanelPausedHeading": "الدفعات الجديدة متوقفة مؤقتًا",
   "batchesPanelPausedLine": "أوقفت الدفعات الجديدة مؤقتًا عند {time}.",
+  "batchesPanelPracticeFits": {
+    "plural": "count",
+    "zero": "{count} جاهزة",
+    "one": "{count} جاهز",
+    "two": "{count} جاهزان",
+    "few": "{count} جاهزة",
+    "many": "{count} جاهزاً",
+    "other": "{count} جاهزة"
+  },
   "batchesPanelPracticeHeldNote": "تم التحقق على لقطة من الدفعة المعلّقة #{number}. التغييرات المنتظرة تبقى خارج إصلاحها.",
+  "batchesPanelPracticeOnHeld": "على لقطة معلّقة",
+  "batchesPanelPracticeRebuilding": {
+    "plural": "count",
+    "zero": "{count} قيد إعادة البناء",
+    "one": "{count} قيد إعادة البناء",
+    "two": "{count} قيد إعادة البناء",
+    "few": "{count} قيد إعادة البناء",
+    "many": "{count} قيد إعادة البناء",
+    "other": "{count} قيد إعادة البناء"
+  },
+  "batchesPanelPracticeUnchecked": {
+    "plural": "count",
+    "zero": "{count} لم تُفحص بعد",
+    "one": "{count} لم يُفحص بعد",
+    "two": "{count} لم يُفحصا بعد",
+    "few": "{count} لم تُفحص بعد",
+    "many": "{count} لم يُفحص بعد",
+    "other": "{count} لم تُفحص بعد"
+  },
+  "batchesPanelPracticeWaitingRepair": {
+    "plural": "count",
+    "zero": "{count} بانتظار إصلاح",
+    "one": "{count} بانتظار إصلاح",
+    "two": "{count} بانتظار إصلاح",
+    "few": "{count} بانتظار إصلاح",
+    "many": "{count} بانتظار إصلاح",
+    "other": "{count} بانتظار إصلاح"
+  },
   "batchesPanelRepairing": "قيد الإصلاح منذ {duration}",
   "batchesPanelRerunPassed": "نجحت إعادة التشغيل",
   "batchesPanelResume": "استئناف",
