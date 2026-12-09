@@ -9,7 +9,7 @@ import type { ProtectedSecrets } from "./protected";
 import { receiptView } from "./receiptView";
 import type { SecretRequests, UseReceipt } from "./requests";
 import { savedIdentities, withUse } from "./settingsUseView";
-import type { UseCards } from "./useCards";
+import { cardGroupOf, type UseCards } from "./useCards";
 
 /** What a device's approvals read of Secrets' protected owner (`SecretsSettings`' own). */
 type Owner = { protected: ProtectedSecrets; requests: SecretRequests };
@@ -25,6 +25,8 @@ export type RemoteDecisionsHost = {
   ready: () => Promise<Owner | undefined>;
   /** Whether a card of this group is up with its passes. */
   offering: (group: string) => boolean;
+  /** Whether `pass` is the Only this time the card of `group` shows now. */
+  offers: (group: string, pass: string) => boolean;
   /** The switch on each paired device's row and the code cards it leads to. */
   enrollments: Pick<SecretEnrollments, "isAsked" | "confirmHere">;
   /** Uses whose approval card is up. */
@@ -147,11 +149,13 @@ export class SecretRemoteDecisions {
   /**
    * One device's signed Allow for a shared card's ticked rows
    * (`infinitary-secrets-decision/2`; docs/secrets.md, "Uses that wait
-   * together"). The rows it signs and the rows it read unticked must name
-   * every row the card shows now, each once, or nothing is allowed or
-   * refused. Every signed row is checked again first; one whose facts changed
-   * ends `invalidated` and the rest keep waiting, since one signature allows
-   * its whole list or none of it. Then the signature spends every row's
+   * together"). The press must be on the card's current drawing: its pass is
+   * still one the card offers, so no row joined after the person saw it.
+   * The rows it signs and the rows it read unticked must name every row the
+   * card shows now, each once, or nothing is allowed or refused. Every signed
+   * row is checked again first; one whose facts changed ends `invalidated`
+   * and the rest keep waiting, since one signature allows its whole list or
+   * none of it. Then the signature spends every row's
    * challenge at once, the rows start in the signed order, each awaited only
    * until its program begins, and the rows read unticked are refused.
    */
@@ -159,6 +163,9 @@ export class SecretRemoteDecisions {
     owner: Owner,
     input: Extract<SecretDecisionInput, { kind: "allow-rows" }>,
   ): Promise<SecretDecision> {
+    // No await lies between this check and `answerCard` taking the card's
+    // offers down, so no row can join in between.
+    if (!this.host.offers(cardGroupOf(input.card), input.pass)) return { state: "waiting" };
     const listed = this.host.useCards.on(input.card).filter((one) => owner.requests.pending(one));
     const signed = input.uses.map((use) => use.request);
     const named = [...signed, ...input.refused];

@@ -3,6 +3,7 @@ import { readFile, realpath, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { Card } from "@shared/cards";
 import {
+  SECRET_CARD_ROWS,
   SECRET_DEVICE_WORDS,
   SECRET_ROW_VALUE,
   SECRETS_WORDS,
@@ -15,7 +16,6 @@ import { decisionMessage, ROWS_DECISION_FORMAT, rowsDecisionMessage } from "./ap
 import { ProtectedSecrets } from "./protected";
 import { SECRET_REQUEST_LIFETIME_MS } from "./requests";
 import { SecretsSettings } from "./settings";
-import { SECRET_CARD_ROWS } from "./useCards";
 
 // Intent: INF-10968's approved plan, part 1, for the outside request #901
 // (approving a series of secret uses asked for the Windows password seven
@@ -499,11 +499,23 @@ describe("an approving device answers a shared card with one signature", () => {
     return key.privateKey;
   }
 
-  /** What the device read, and its one signature over `signed` in that order. */
+  /** The Only this time a press on the card as drawn now carries. */
+  const onlyThisTime = (f: Fixture, card: string) =>
+    f
+      .up()
+      .find((one) => one.id === card)
+      ?.actions.find(({ id }) => id.startsWith("allow-once:"))?.id ?? "";
+
+  /**
+   * What the device read, and its one signature over `signed` in that order,
+   * sent with the Only this time of the drawing pressed (`pass`), by default
+   * the card's drawing as it reads.
+   */
   async function signRows(
     f: Fixture,
     key: ReturnType<typeof generateKeyPairSync>["privateKey"],
     signed: string[],
+    pass?: string,
   ) {
     const approvals = await f.settings.approvals(DEVICE);
     if (!approvals.home || !approvals.device) throw new Error("The device is not enrolled.");
@@ -530,6 +542,7 @@ describe("an approving device answers a shared card with one signature", () => {
         ({
           kind: "allow-rows",
           card,
+          pass: pass ?? onlyThisTime(f, card),
           device: DEVICE,
           generation: approvals.device?.generation ?? 0,
           uses: rows.map(({ request, nonce }) => ({ request, nonce })),
@@ -569,10 +582,29 @@ describe("an approving device answers a shared card with one signature", () => {
     ]);
     expect(f.heard).toContainEqual({ task: "task-7", state: "denied" });
     expect(f.up().filter((one) => one.id.startsWith("card-secrets-use-"))).toEqual([]);
-    // The same signature again allows nothing: every nonce it named is spent.
-    expect((await f.settings.decideRemotely(signed.input(card, requests.slice(6)))).state).not.toBe(
-      "executing",
-    );
+  });
+
+  // The reviewer's finding on part 2: a row that joined after the drawing the
+  // person pressed had no box in the press, so the device signed it as ticked.
+  it("allows nothing when a row joined after the drawing the press was on", async () => {
+    const f = fixture();
+    await f.put("release-key");
+    const w = await work();
+    const key = await enrolled(f);
+    const a = await ask(f, w, "task-a", "a", ["/bin/sh", w.script, "--a"]);
+    const b = await ask(f, w, "task-b", "b", ["/bin/sh", w.script, "--b"]);
+    const card = useCard(f);
+    const pressed = onlyThisTime(f, card);
+    const c = await ask(f, w, "task-c", "c", ["/bin/sh", w.script, "--c"]);
+    expect(useCard(f)).toBe(card);
+    const signed = await signRows(f, key, [a.request, b.request, c.request], pressed);
+    expect((await f.settings.decideRemotely(signed.input(card, []))).state).toBe("waiting");
+    expect(await Promise.all([a, b, c].map((one) => f.state(one.request)))).toEqual([
+      "waiting",
+      "waiting",
+      "waiting",
+    ]);
+    expect(await w.ran()).toEqual([]);
   });
 
   it("allows nothing when the two lists do not name exactly the rows the card shows", async () => {

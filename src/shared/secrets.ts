@@ -601,11 +601,14 @@ export const secretDecisionInputSchema = z.discriminatedUnion("kind", [
    * list that format: `uses` in the order signed, each with the nonce the
    * device signed, and `refused`, the card's rows the press read unticked.
    * Together they name every row of the card as the home shows it, or the
-   * home allows none.
+   * home allows none. `pass` is the Only this time the person pressed: the
+   * home allows only while it is still one of the card's offers, so a row
+   * that joined after the drawing pressed makes the press allow nothing.
    */
   z.strictObject({
     kind: z.literal("allow-rows"),
     card: z.string().min(1).max(256),
+    pass: z.string().min(1).max(256),
     device: approvalDeviceIdSchema,
     generation: z.number().int().positive(),
     uses: z
@@ -1238,8 +1241,9 @@ export function secretsNamedWords(names: readonly string[]): string {
  * The Allow box on each row of a Secrets card listing several uses, ticked as
  * the card comes (docs/secrets.md, "Uses that wait together"): one question per
  * row, named by its use's request, so a row that joins comes ticked. A ticked
- * box sends its one value; an unticked one sends none. The phone and a Mac's
- * window read the same name to sign the oldest ticked row.
+ * box sends its one value; an unticked one sends none. An approving phone,
+ * Mac or Windows PC window reads the same name to sign every ticked row at
+ * once, or, from an older home, the oldest ticked row.
  */
 export const SECRET_ROW_FIELD = "inf-secret-allow-";
 /** The id every use card starts with (`UseCards` in src/core/secrets/useCards.ts). */

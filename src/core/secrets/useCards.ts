@@ -1,7 +1,5 @@
 import { SECRET_USE_CARD as CARD, SECRET_CARD_ROWS } from "@shared/secrets";
 
-export { SECRET_CARD_ROWS };
-
 /**
  * Which uses have their approval card up, by which card id, and in which
  * order its rows list them. A use's card is named by its own request, unless

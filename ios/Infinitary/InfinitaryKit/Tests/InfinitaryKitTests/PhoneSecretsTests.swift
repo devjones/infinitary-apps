@@ -458,12 +458,13 @@ import Testing
             .object(["name": .string("inf-secret-allow-9d40"), "values": .array([.string("allow")])]),
         ]
         let use = try #require(secrets.use(card: card, answers: answers))
-        let outcome = try await secrets.decide(.allow, use, card: card, answers: answers)
+        let outcome = try await secrets.decide(.allow, use, card: card, pass: "allow-once:5b0e", answers: answers)
         #expect(outcome == .accepted)
         #expect(home.decided.count == 1)
         let sent = try #require(home.decided.first)
         #expect(sent["kind"] as? String == "allow-rows")
         #expect(sent["card"] as? String == card)
+        #expect(sent["pass"] as? String == "allow-once:5b0e")
         #expect(sent["generation"] as? Int == 1)
         let uses = try #require(sent["uses"] as? [[String: String]])
         #expect(uses == [["request": "7f3a", "nonce": "nonce-7f3a"], ["request": "9d40", "nonce": "nonce-9d40"]])
@@ -477,7 +478,7 @@ import Testing
 
         home.formats = nil
         await secrets.read()
-        _ = try await secrets.decide(.allow, use, card: card, answers: answers)
+        _ = try await secrets.decide(.allow, use, card: card, pass: "allow-once:5b0e", answers: answers)
         let older = try #require(home.decided.last)
         #expect(home.decided.count == 2)
         #expect(older["kind"] as? String == "allow")

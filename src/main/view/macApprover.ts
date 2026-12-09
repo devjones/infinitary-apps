@@ -439,7 +439,7 @@ export class MacApprover {
       return this.allowRows(
         held,
         { home: approvals.home, generation: approvals.device.generation },
-        card,
+        { card, pass: action },
         rows,
         answers,
       );
@@ -493,12 +493,14 @@ export class MacApprover {
    * (`infinitary-secrets-decision/2`), with the rows read unticked named
    * beside them so the home refuses those. The card's rows and tally, on
    * screen before the press, are what is signed; the confirmation names
-   * the count. A box read as no answer it offers signs nothing.
+   * the count. A box read as no answer it offers signs nothing. The pressed
+   * pass goes with it, so a row that joined after the drawing pressed, which
+   * no box of the press read, makes the home allow nothing.
    */
   private async allowRows(
     held: HeldApproverKey,
     signed: { home: string; generation: number },
-    card: string,
+    { card, pass }: { card: string; pass: string },
     rows: SecretApprovals["waiting"],
     answers: ReturnType<typeof rowAnswers>,
   ): Promise<{ refusal?: string }> {
@@ -531,6 +533,7 @@ export class MacApprover {
       {
         kind: "allow-rows",
         card,
+        pass,
         device: held.device,
         generation,
         uses: uses.map(({ request, nonce }) => ({ request, nonce })),

@@ -109365,6 +109365,11 @@
                     "minLength": 1,
                     "maxLength": 256
                   },
+                  "pass": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256
+                  },
                   "device": {
                     "type": "string",
                     "pattern": "^[A-Za-z0-9-]{1,64}$"
@@ -109413,6 +109418,7 @@
                 "required": [
                   "kind",
                   "card",
+                  "pass",
                   "device",
                   "generation",
                   "uses",
