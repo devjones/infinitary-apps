@@ -66,6 +66,7 @@ import {
   branchFromSource,
   classifyShape,
   deliverableOf,
+  mergeFromSources,
   withBasisVerdict,
   withDeliverable,
   workShape,
@@ -262,6 +263,12 @@ export class CrewStarts {
       });
       return { base, fromSource: false };
     }
+    // A part that combines others starts at the branch work goes into once
+    // each listed part's work is home; its brief names what to bring in.
+    if (record.shape?.merge_from?.length) {
+      this.checkMergeSources(record);
+      return { fromSource: false };
+    }
     const ref = record.shape?.branch_from;
     if (!ref) return { fromSource: false };
     // A source closed with its work still on another computer waits for it, never fails.
@@ -272,6 +279,23 @@ export class CrewStarts {
       base: await this.core.options.workspace.baseAt(await repo(), source.ref),
       fromSource: true,
     };
+  }
+
+  /**
+   * Stops the start of a part that combines others (`merge_from`) until
+   * each listed part's work is home, waiting for the first that is not
+   * (`stopForSourceHome`), and refuses it in words when a listed part is
+   * still open or cannot be combined (`mergeFromSources`).
+   */
+  private checkMergeSources(record: TaskRecord): void {
+    stopForSourceHome(this.core, record);
+    const read = mergeFromSources(
+      this.core.options.tasks,
+      record.shape?.merge_from ?? [],
+      record.repoId,
+      record.id,
+    );
+    if ("refused" in read) throw new Error(read.refused);
   }
 
   /**
@@ -490,6 +514,15 @@ export class CrewStarts {
           if (!machines.sourceRef)
             throw new Error(
               `${machines.placeOf(machine).who ?? "That computer"} must be updated before it starts a task that branches from another.`,
+            );
+        }
+        // A part that combines others starts there at the branch work goes
+        // into, and its brief carries each listed part's work across.
+        if (record?.shape?.merge_from?.length && !(builder && headSha) && !approved) {
+          this.checkMergeSources(record);
+          if (!machines.sourceRef)
+            throw new Error(
+              `${machines.placeOf(machine).who ?? "That computer"} must be updated before it starts a task that combines others.`,
             );
         }
         // Named before anything is reserved, so a name the project cannot

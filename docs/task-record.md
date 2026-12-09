@@ -317,7 +317,7 @@ A task running on another computer carries its result home on the report order; 
 
 `branch_from` names, by key, the task whose last commit a task's working copy starts at: that task's branch head while its working copy is present on this Mac, else the kept ref its work was saved on.
 The host checks it when it is named and again when the task starts, and refuses as tool text an unknown task, the task itself, a task in another project, a working copy on another computer that is still open or running, or a task with neither a branch nor saved work (`handOffShape` in `workShape.ts`).
-A step filed behind open work that has not started yet may name it; a start that then finds nothing to branch from fails in those words.
+A step filed behind work with no working copy yet, open or just claimed for its start while its copy is made, may name it; work running with no working copy, such as a personal-workspace task, is refused; a start that then finds nothing to branch from fails in those words.
 A task whose crewmate has closed while its working copy is still on the computer that ran it, with nothing of it saved here yet, may be named too (`sourceComingHome`): its record closes before that computer saves its work home (`PlacedCopies.retire`), so a program's next part, or a shipping task the first mate names after a program's branch, can be filed in that gap.
 A start from such a source puts the task back in line with a saved wait, never a failure (`heldForSourceHome`): its tile and its Activity line say it waits for that task's work to come back from that computer, in the reader's language (`placeSourceHomeWait`).
 While that computer is out of reach nothing is saved, so it keeps waiting.

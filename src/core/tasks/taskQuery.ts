@@ -240,6 +240,8 @@ export type TaskQueryRow = {
   built_on_by?: TaskQueryBuiltOn[];
   /** The task whose last commit its working copy starts at (INF-799). */
   branch_from?: string;
+  /** The program parts, in listed order, whose saved work this part brings in (docs/programs.md). */
+  merge_from?: string[];
   /**
    * The blocked_by task whose approved merge starts this one, on its approved
    * version (docs/task-graph.md, "A part that starts at approval").
@@ -704,6 +706,7 @@ function toRow(
     ...(record.shape?.basis ? { basis: record.shape.basis } : {}),
     ...(builtOnBy.length > 0 ? { built_on_by: builtOnBy } : {}),
     ...(record.shape?.branch_from ? { branch_from: record.shape.branch_from } : {}),
+    ...(record.shape?.merge_from?.length ? { merge_from: record.shape.merge_from } : {}),
     ...(record.shape?.start_at_approval
       ? { start_at_approval: record.shape.start_at_approval }
       : {}),
