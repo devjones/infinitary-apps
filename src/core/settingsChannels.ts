@@ -2,7 +2,9 @@ import * as m from "@shared/i18n/messages.generated";
 import { PolicyLocked } from "@shared/managedPolicy";
 import type { SummaryPoint, SummaryPointView } from "@shared/summaryPoint";
 import {
+  type SearchService,
   WEB_SEARCH_PLAN_PROVIDERS,
+  type WebSearchAdded,
   type WebSearchRow,
   type WebSearchView,
   webSearchView,
@@ -32,6 +34,7 @@ export function plainSettingsChannels(
     | "slots"
     | "vault"
     | "deviceSignIns"
+    | "webSearchKeys"
   > &
     Partial<Pick<CoreServices, "placed" | "policy">>,
 ) {
@@ -75,6 +78,17 @@ export function plainSettingsChannels(
       services.settings.setWebSearchRow(row, allowed);
       return webSearchSettingsView(services);
     },
+    "inf:settings:web-search:add": async (
+      service: SearchService,
+      key: string,
+    ): Promise<WebSearchAdded> => {
+      const added = await services.webSearchKeys.add(service, key);
+      return added.added ? { added: true, view: webSearchSettingsView(services) } : added;
+    },
+    "inf:settings:web-search:remove": async (service: SearchService) => {
+      await services.webSearchKeys.remove(service);
+      return webSearchSettingsView(services);
+    },
   };
 }
 
@@ -101,12 +115,19 @@ function summaryPointView(
  * crewmate there searches with that computer's own account; Exa Free always.
  */
 export function webSearchSettingsView(
-  services: Pick<CoreServices, "settings" | "vault" | "deviceSignIns">,
+  services: Pick<CoreServices, "settings" | "vault" | "deviceSignIns" | "webSearchKeys">,
 ): WebSearchView {
   const there = services.deviceSignIns.view().flatMap((device) => device.signIns?.accounts ?? []);
-  return webSearchView(services.settings.getWebSearch(), (row) =>
-    [...services.vault.list(WEB_SEARCH_PLAN_PROVIDERS[row]), ...there].some(
-      (account) => account.enabled && account.providerId === WEB_SEARCH_PLAN_PROVIDERS[row],
-    ),
+  const keys = services.settings.getWebSearchKeys();
+  return webSearchView(
+    services.settings.getWebSearch(),
+    (row) =>
+      [...services.vault.list(WEB_SEARCH_PLAN_PROVIDERS[row]), ...there].some(
+        (account) => account.enabled && account.providerId === WEB_SEARCH_PLAN_PROVIDERS[row],
+      ),
+    {
+      refused: (service) => keys.some((each) => each.service === service && each.refused),
+      canKeep: services.webSearchKeys.canKeep(),
+    },
   );
 }

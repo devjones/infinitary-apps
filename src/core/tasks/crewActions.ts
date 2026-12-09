@@ -190,7 +190,10 @@ export class CrewActions {
  * answer's first words, never the pages under them, it names that search's
  * action: `Searched the web with Exa Free for "<query>"`.
  */
-const ROUTED_ANSWER = /^web_search ("(?:[^"\\]|\\.)*") with (Codex|Claude|Exa Free)\b/;
+const ROUTED_ANSWER = new RegExp(
+  // i18n-exempt: a pattern over the routed tool's answer, which is served to a model in English
+  `^web_search ("(?:[^"\\\\]|\\\\.)*") with (${Object.values(WEB_SEARCH_SOURCE_NAMES).join("|")})(?=:| found)`,
+);
 
 function nameSearchSources(text: string, held: Followed): void {
   for (const line of text.split("\n")) {

@@ -6,6 +6,8 @@ import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
 
 /** The routed `web_search` and the provider search switch, served there (`web-search-list.md`). */
 const WEB_SEARCH_LIST = contractChange("web-search-list");
+/** A computer that asks the home to search with a service the person added (`web-search-services.md`). */
+const WEB_SEARCH_SERVICES = contractChange("web-search-services");
 
 /**
  * The web search a crewmate session opening now is served, from the Web
@@ -23,14 +25,21 @@ export function crewWebSearch(
   binding: SessionBinding,
 ): Pick<
   CrewmateSpec,
-  "search" | "providerSearch" | "onWebSearch" | "webSearchChoice" | "onWebSearchUsage"
+  | "search"
+  | "providerSearch"
+  | "onWebSearch"
+  | "webSearchChoice"
+  | "onWebSearchUsage"
+  | "onWebSearchService"
 > {
   const service = options.webSearch;
   if (!service || crewmate.fenced) return {};
   const here = crewmate.machineId === LOCAL_MACHINE_ID;
   if (!here && !options.machines?.listsChange?.(crewmate.machineId, WEB_SEARCH_LIST)) return {};
   const model = crewmate.model;
-  const served = service.served(model?.provider, binding.backend, here);
+  const servicesThere =
+    !here && options.machines?.listsChange?.(crewmate.machineId, WEB_SEARCH_SERVICES) === true;
+  const served = service.served(model?.provider, binding.backend, here, servicesThere);
   const own = ownSearchRow(model?.provider, binding.backend);
   const caller = {
     taskId,
@@ -59,6 +68,21 @@ export function crewWebSearch(
       ? {
           webSearchChoice: () => service.answer(),
           onWebSearchUsage: (input) => service.book({ taskId, ...input }),
+          ...(servicesThere
+            ? {
+                onWebSearchService: async (which, query) => {
+                  const { searched, sources, limited, refused, failure } =
+                    await service.searchService(taskId, which, query);
+                  return {
+                    searched,
+                    sources,
+                    ...(limited ? { limited } : {}),
+                    ...(refused ? { refused } : {}),
+                    ...(failure ? { failure } : {}),
+                  };
+                },
+              }
+            : {}),
         }
       : {}),
   };

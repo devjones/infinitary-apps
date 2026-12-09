@@ -1,6 +1,8 @@
 import { CODEX_PROVIDER_ID } from "@shared/providers";
 import type { CatalogModelView, Slot } from "@shared/quota";
 import {
+  SEARCH_SERVICES,
+  type SearchService,
   WEB_SEARCH_PLAN_PROVIDERS,
   type WebSearchChoice,
   type WebSearchPlanRow,
@@ -8,9 +10,11 @@ import {
 import { orderCandidates } from "../routing/candidates";
 import type { PiModelRef } from "../routing/routingEngine";
 import type { SessionBinding, SessionFactory } from "../session/session";
+import type { SearchKeys } from "./searchKeys";
 import { webSearchRows } from "./webSearchRows";
 import {
   HomeWebSearch,
+  type RowSearch,
   type WebSearchCaller,
   type WebSearchServiceOptions,
 } from "./webSearchService";
@@ -34,6 +38,8 @@ export type HomeWebSearchOptions = {
   recordUsage: WebSearchServiceOptions["recordUsage"];
   /** Where Exa Free is asked (`exaFreeUrl`). */
   exaUrl: string;
+  /** The services the person added with their own keys, searched here through Secrets. */
+  services?: Pick<SearchKeys, "search">;
   fetch?: typeof fetch;
 };
 
@@ -63,23 +69,36 @@ export function homeWebSearch(options: HomeWebSearchOptions): HomeWebSearch {
       return caller.accountId;
     return options.selectAccount(caller.taskId, providerId);
   };
+  const services = options.services;
+  const serviceRows: Partial<Record<SearchService, RowSearch>> = services
+    ? Object.fromEntries(
+        SEARCH_SERVICES.map((service) => [
+          service,
+          (_caller: WebSearchCaller, query: string, signal?: AbortSignal) =>
+            services.search(service, query, signal),
+        ]),
+      )
+    : {};
   return new HomeWebSearch({
     choice: options.choice,
     connected: (row) =>
       options.accounts(WEB_SEARCH_PLAN_PROVIDERS[row]).some((account) => account.enabled),
-    rows: webSearchRows({
-      sessions: options.sessions,
-      bind: async (caller, row) => {
-        const accountId = await accountFor(caller, row);
-        if (!accountId) return undefined;
-        return row === "claude"
-          ? { backend: "claude", accountId }
-          : options.bindAccount(accountId, CODEX_PROVIDER_ID);
-      },
-      modelOf,
-      exaUrl: options.exaUrl,
-      ...(options.fetch ? { fetch: options.fetch } : {}),
-    }),
+    rows: {
+      ...webSearchRows({
+        sessions: options.sessions,
+        bind: async (caller, row) => {
+          const accountId = await accountFor(caller, row);
+          if (!accountId) return undefined;
+          return row === "claude"
+            ? { backend: "claude", accountId }
+            : options.bindAccount(accountId, CODEX_PROVIDER_ID);
+        },
+        modelOf,
+        exaUrl: options.exaUrl,
+        ...(options.fetch ? { fetch: options.fetch } : {}),
+      }),
+      ...serviceRows,
+    },
     models: () => {
       const codex = modelOf("codex");
       const claude = modelOf("claude");

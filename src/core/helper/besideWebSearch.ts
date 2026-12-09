@@ -1,13 +1,16 @@
 import type { FmUsage } from "@shared/events";
 import {
   ownSearchRow,
+  SEARCH_SERVICES,
+  type SearchService,
+  type ServiceSearchOutcome,
   WEB_SEARCH_PLAN_PROVIDERS,
   type WebSearchChoice,
   type WebSearchPlanRow,
 } from "@shared/webSearch";
 import type { PlacedSpec } from "@shared/work";
 import { webSearchRows } from "../search/webSearchRows";
-import { type WebSearchCaller, WebSearchService } from "../search/webSearchService";
+import { type RowSearch, type WebSearchCaller, WebSearchService } from "../search/webSearchService";
 import type { SessionBinding, SessionFactory } from "../session/session";
 
 /**
@@ -15,7 +18,8 @@ import type { SessionBinding, SessionFactory } from "../session/session";
  * on this computer's own accounts (docs/web-search.md): the home answers only
  * the Web search list as it stands, and the model each plan row searches
  * with, before the search and before each row; a plan row with no account
- * here is skipped; what a search spent is booked at the home.
+ * here is skipped; a service the person added is sent by the home, which
+ * alone keeps its key; what a search spent is booked at the home.
  */
 
 /** The home's answer to `inf:work:web-search-choice`. */
@@ -43,6 +47,8 @@ export type BesideWebSearchOptions = {
       model?: { provider: string; id: string };
       usage: FmUsage;
     }) => Promise<void>;
+    /** One search the home sends with an added service (`inf:work:web-search-service`). */
+    service: (service: SearchService, query: string) => Promise<ServiceSearchOutcome>;
   };
   log: (line: string) => void;
   fetch?: typeof fetch;
@@ -75,24 +81,43 @@ export function besideWebSearch(
           (account) => account.enabled,
         ),
       );
+    const asked =
+      (which: SearchService): RowSearch =>
+      async (_caller, query) => {
+        try {
+          return await options.home.service(which, query);
+        } catch (error) {
+          // i18n-exempt: a line in this computer's own log, read in English like its others
+          options.log(`a web search with an added service could not be asked: ${messageOf(error)}`);
+          // i18n-exempt: served to a crewmate model
+          return {
+            searched: false,
+            sources: [],
+            failure: "the first mate's computer did not answer",
+          };
+        }
+      };
     const service = new WebSearchService({
       choice,
       connected: (row) => here.get(row) === true,
-      rows: webSearchRows({
-        sessions: options.sessions,
-        bind: async (asking, row) => {
-          const binding = await options.bind({
-            backend: row === "claude" ? "claude" : "pi",
-            provider: WEB_SEARCH_PLAN_PROVIDERS[row],
-            ...(asking.own === row && asking.accountId ? { accountId: asking.accountId } : {}),
-            ...(project !== undefined ? { project } : {}),
-          });
-          return binding.accountId === options.claudeLoginHere ? undefined : binding;
-        },
-        modelOf: (row) => models[row],
-        exaUrl: options.exaUrl,
-        ...(options.fetch ? { fetch: options.fetch } : {}),
-      }),
+      rows: {
+        ...Object.fromEntries(SEARCH_SERVICES.map((which) => [which, asked(which)])),
+        ...webSearchRows({
+          sessions: options.sessions,
+          bind: async (asking, row) => {
+            const binding = await options.bind({
+              backend: row === "claude" ? "claude" : "pi",
+              provider: WEB_SEARCH_PLAN_PROVIDERS[row],
+              ...(asking.own === row && asking.accountId ? { accountId: asking.accountId } : {}),
+              ...(project !== undefined ? { project } : {}),
+            });
+            return binding.accountId === options.claudeLoginHere ? undefined : binding;
+          },
+          modelOf: (row) => models[row],
+          exaUrl: options.exaUrl,
+          ...(options.fetch ? { fetch: options.fetch } : {}),
+        }),
+      },
       recordUsage: ({ taskId: _task, ...spent }) => {
         void options.home.book(spent).catch((error: unknown) =>
           // i18n-exempt: a line in this computer's own log, read in English like its others
@@ -108,9 +133,12 @@ function messageOf(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
-/** How a conversation on this computer asks its home one of the two search requests. */
+/** How a conversation on this computer asks its home one of its search requests. */
 type AskHome = (
-  channel: "inf:work:web-search-choice" | "inf:work:web-search-usage",
+  channel:
+    | "inf:work:web-search-choice"
+    | "inf:work:web-search-usage"
+    | "inf:work:web-search-service",
   args: Record<string, unknown>,
 ) => Promise<unknown>;
 
@@ -150,6 +178,11 @@ export function conversationWebSearch(input: {
             book: async (spent) => {
               await input.ask("inf:work:web-search-usage", { ...spent });
             },
+            service: async (which, query) =>
+              (await input.ask("inf:work:web-search-service", {
+                service: which,
+                query,
+              })) as ServiceSearchOutcome,
           },
           log: input.log,
         },

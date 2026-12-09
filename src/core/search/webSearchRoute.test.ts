@@ -1,5 +1,6 @@
 import type { BackendId } from "@shared/providers";
 import {
+  type SearchService,
   WEB_SEARCH_ROWS,
   type WebSearchChoice,
   type WebSearchPlanRow,
@@ -62,7 +63,7 @@ const CONNECTED: Record<WebSearchPlanRow, boolean>[] = [
   { codex: true, claude: true },
 ];
 
-type Answer = "pages" | "none" | "failure" | "limited";
+type Answer = "pages" | "none" | "failure" | "limited" | "refused";
 const ANSWERS: Answer[] = ["pages", "none", "failure", "limited"];
 
 function outcomeOf(answer: Answer): RowSearchOutcome {
@@ -73,6 +74,7 @@ function outcomeOf(answer: Answer): RowSearchOutcome {
     };
   if (answer === "none") return { searched: true, sources: [] };
   if (answer === "failure") return { searched: false, sources: [], failure: "the service is down" };
+  if (answer === "refused") return { searched: false, sources: [], refused: true };
   return { searched: false, sources: [], limited: true };
 }
 
@@ -96,13 +98,13 @@ describe("no web search reaches a row that is off", () => {
                   for (const place of PLACES) {
                     const choice: WebSearchChoice = { ...saved };
                     const asked: { row: WebSearchRow; on: boolean }[] = [];
-                    const answers: Record<WebSearchRow, Answer> = { codex, claude, exa };
+                    const answers: Partial<Record<WebSearchRow, Answer>> = { codex, claude, exa };
                     const row =
                       (id: WebSearchRow) =>
                       async (_caller: WebSearchCaller): Promise<RowSearchOutcome> => {
                         asked.push({ row: id, on: choice[id] !== false });
                         if (turn && asked.length === turn.after) choice[turn.row] = false;
-                        return outcomeOf(answers[id]);
+                        return outcomeOf(answers[id] ?? "none");
                       };
                     const service = new WebSearchService({
                       // Beside a crewmate the list is the home's answer, a copy taken when asked.
@@ -121,8 +123,8 @@ describe("no web search reaches a row that is off", () => {
                     expect(new Set(asked.map((call) => call.row)).size).toBe(asked.length);
                     cases += 1;
                   }
-    // 27 choices, 4 crewmates, 4 connections, 64 answer sets, 7 switch moments, 2 places.
-    expect(cases).toBe(27 * 4 * 4 * 64 * 7 * 2);
+    // 27 choices, 4 crewmates, 4 connections, 64 answer sets, 11 switch moments, 2 places.
+    expect(cases).toBe(27 * 4 * 4 * 64 * 11 * 2);
   });
 
   it("serves a crewmate its own provider's search only while that row is on, here or on another computer, until the switch goes off", () => {
@@ -188,5 +190,142 @@ describe("no web search reaches a row that is off", () => {
               }
             }
           }
+  });
+});
+
+/**
+ * Part 4 of the same plan adds the services a person adds with a key (Brave
+ * Search, Exa with their key), each a row between the plans and Exa Free:
+ * the rule now reads "a row that is off" as a row whose switch is off or a
+ * service that is not added, at the moment it is asked.
+ */
+const ADDED: SearchService[][] = [
+  [],
+  ["brave"],
+  ["exa-key"],
+  ["brave", "exa-key"],
+  ["exa-key", "brave"],
+];
+
+/** Codex and Claude as one switch each, on or off; the services and Exa Free on, off or never switched. */
+function everyChoiceWithServices(): WebSearchChoice[] {
+  const choices: WebSearchChoice[] = [];
+  for (const plans of [true, false])
+    for (const brave of SWITCHES)
+      for (const exaKey of SWITCHES)
+        for (const exa of SWITCHES)
+          for (const added of ADDED) {
+            const choice: WebSearchChoice = { codex: plans, claude: !plans, added: [...added] };
+            if (brave !== undefined) choice.brave = brave;
+            if (exaKey !== undefined) choice["exa-key"] = exaKey;
+            if (exa !== undefined) choice.exa = exa;
+            choices.push(choice);
+          }
+  return choices;
+}
+
+/** A change the person makes while the search runs: a switch goes off, or a service is removed. */
+type Change = { after: number; row: WebSearchRow; remove?: true } | undefined;
+const CHANGES: Change[] = [
+  undefined,
+  ...[1, 2].flatMap((after) => [
+    ...WEB_SEARCH_ROWS.map((row) => ({ after, row })),
+    { after, row: "brave" as const, remove: true as const },
+    { after, row: "exa-key" as const, remove: true as const },
+  ]),
+];
+
+/** A service's row is on when it is added and its switch is not off; any other row when its switch is not off. */
+function isOn(choice: WebSearchChoice, row: WebSearchRow): boolean {
+  if (choice[row] === false) return false;
+  return row === "brave" || row === "exa-key" ? (choice.added ?? []).includes(row) : true;
+}
+
+describe("no web search reaches a row that is off, with the services a person adds", () => {
+  it("in every choice, added services and their order, crewmate, service answer and mid-search change", async () => {
+    let cases = 0;
+    const SERVICE_ANSWERS: Answer[] = ["pages", "none", "limited", "refused"];
+    for (const saved of everyChoiceWithServices())
+      for (const crewmate of CREWMATES)
+        for (const brave of SERVICE_ANSWERS)
+          for (const exaKey of SERVICE_ANSWERS)
+            for (const change of CHANGES)
+              for (const place of PLACES) {
+                const choice: WebSearchChoice = structuredClone(saved);
+                const asked: { row: WebSearchRow; on: boolean }[] = [];
+                const answers: Record<WebSearchRow, Answer> = {
+                  codex: "none",
+                  claude: "failure",
+                  brave,
+                  "exa-key": exaKey,
+                  exa: "pages",
+                };
+                const row =
+                  (id: WebSearchRow) =>
+                  async (_caller: WebSearchCaller): Promise<RowSearchOutcome> => {
+                    asked.push({ row: id, on: isOn(choice, id) });
+                    if (change && asked.length === change.after) {
+                      if (change.remove) {
+                        // Removing a service forgets its switch too, as the settings store does.
+                        choice.added = (choice.added ?? []).filter((each) => each !== change.row);
+                        delete choice[change.row];
+                      } else choice[change.row] = false;
+                    }
+                    return outcomeOf(answers[id]);
+                  };
+                const service = new WebSearchService({
+                  choice: place === "home" ? () => choice : async () => structuredClone(choice),
+                  connected: () => true,
+                  rows: {
+                    codex: row("codex"),
+                    claude: row("claude"),
+                    brave: row("brave"),
+                    "exa-key": row("exa-key"),
+                    exa: row("exa"),
+                  },
+                  recordUsage: () => {},
+                });
+                await service.search(
+                  { taskId: "task-1", ...(crewmate.own ? { own: crewmate.own } : {}) },
+                  "electron showInactive",
+                );
+                for (const call of asked)
+                  expect(call, JSON.stringify({ saved, change })).toEqual({ ...call, on: true });
+                expect(new Set(asked.map((call) => call.row)).size).toBe(asked.length);
+                cases += 1;
+              }
+    // 270 choices, 4 crewmates, 16 service answer pairs, 15 changes, 2 places.
+    expect(cases).toBe(270 * 4 * 16 * 15 * 2);
+  });
+
+  it("sends a search a computer that runs work asks for only while its service is added and on at the home", async () => {
+    let cases = 0;
+    for (const saved of everyChoiceWithServices())
+      for (const asked of ["brave", "exa-key"] as const) {
+        const sent: SearchService[] = [];
+        const service = new HomeWebSearch({
+          choice: () => saved,
+          connected: () => true,
+          models: () => ({}),
+          rows: {
+            codex: async () => outcomeOf("pages"),
+            claude: async () => outcomeOf("pages"),
+            brave: async () => {
+              sent.push("brave");
+              return outcomeOf("pages");
+            },
+            "exa-key": async () => {
+              sent.push("exa-key");
+              return outcomeOf("pages");
+            },
+            exa: async () => outcomeOf("pages"),
+          },
+          recordUsage: () => {},
+        });
+        await service.searchService("task-1", asked, "electron showInactive");
+        expect(sent, JSON.stringify({ saved, asked })).toEqual(isOn(saved, asked) ? [asked] : []);
+        cases += 1;
+      }
+    expect(cases).toBe(270 * 2);
   });
 });

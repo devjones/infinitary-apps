@@ -38,7 +38,12 @@ import {
   usageConnectionSaveSchema,
   usageConnectionViewSchema,
 } from "../usageConnection";
-import { webSearchRowSchema, webSearchViewSchema } from "../webSearch";
+import {
+  searchServiceSchema,
+  webSearchAddedSchema,
+  webSearchRowSchema,
+  webSearchViewSchema,
+} from "../webSearch";
 import { type ChannelDeclaration, okSchema } from "./common";
 
 /** Projects and the window's settings: look, layout, panels, sharing, dictation, runbooks and notifications. */
@@ -358,6 +363,25 @@ export const settingsChannels = {
     surface: "core",
     reach: "views",
     request: z.tuple([webSearchRowSchema, z.boolean()]),
+    response: webSearchViewSchema,
+  },
+  /**
+   * Adds a search service with the person's key, kept in Secrets and never
+   * answered back (`web-search-services.md`).
+   */
+  "inf:settings:web-search:add": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([searchServiceSchema, z.string().max(4096)]),
+    response: webSearchAddedSchema,
+  },
+  /** Removes an added search service and forgets its key. */
+  "inf:settings:web-search:remove": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([searchServiceSchema]),
     response: webSearchViewSchema,
   },
   "inf:settings:personal-resources:get": {

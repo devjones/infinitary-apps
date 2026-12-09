@@ -1,6 +1,10 @@
 import type { FmUsage } from "@shared/events";
 import type { BackendId } from "@shared/providers";
 import {
+  isSearchService,
+  listedRows,
+  rowAllowed,
+  type SearchService,
   type ServedWebSearch,
   searchOrder,
   servedWebSearch,
@@ -33,8 +37,10 @@ export type RowSearchOutcome = {
   searched: boolean;
   sources: WebSource[];
   failure?: string;
-  /** The row's service said it is limited for now (Exa Free's rate limit). */
+  /** The row's service said it is limited for now (Exa Free's rate limit, a service's quota). */
   limited?: true;
+  /** The added service refused the person's key. */
+  refused?: true;
   /** What the search spent, on the account it ran on. */
   usage?: FmUsage;
   accountId?: string;
@@ -74,8 +80,8 @@ export class WebSearchService {
   constructor(private readonly options: WebSearchServiceOptions) {}
 
   /** Whether this computer can send a row's searches now: it has the row, and a plan row has an account. */
-  protected serves = (row: WebSearchPlanRow) =>
-    this.options.rows[row] !== undefined && this.options.connected(row);
+  protected serves = (row: Exclude<WebSearchRow, "exa">) =>
+    this.options.rows[row] !== undefined && (isSearchService(row) || this.options.connected(row));
 
   /** The rows this search would try, in order, read at the call. */
   async order(caller: Pick<WebSearchCaller, "own">): Promise<WebSearchRow[]> {
@@ -101,8 +107,10 @@ export class WebSearchService {
     const misses: string[] = [];
     let empty: WebSearchRow | undefined;
     for (const row of order) {
-      // Each row is read again before it is asked, so a switch turned off mid-search stops the rest.
-      if ((await this.options.choice())[row] === false) continue;
+      // Each row is read again before it is asked, so a switch turned off or a
+      // service removed mid-search stops the rest.
+      const now = await this.options.choice();
+      if (!rowAllowed(now, row) || !listedRows(now).includes(row)) continue;
       const search = this.options.rows[row];
       if (!search) continue;
       const outcome = await search(caller, query, signal);
@@ -127,6 +135,8 @@ export class WebSearchService {
       if (signal?.aborted) break;
       // i18n-exempt: served to a crewmate model
       if (outcome.limited) misses.push(`${name} is limited for now`);
+      // i18n-exempt: served to a crewmate model
+      else if (outcome.refused) misses.push(`${name} refused the key in Settings`);
       else if (outcome.failure) misses.push(`${name} failed (${oneLine(outcome.failure)})`);
       else if (outcome.searched) empty ??= row;
       // i18n-exempt: served to a crewmate model
@@ -172,13 +182,38 @@ export class HomeWebSearch extends WebSearchService {
    * another computer that computer's own accounts serve the plan rows, and a
    * row with none there is skipped at the search.
    */
-  served(providerId: string | undefined, backend: BackendId, here = true): ServedWebSearch {
+  served(
+    providerId: string | undefined,
+    backend: BackendId,
+    here = true,
+    /** On another computer: whether it asks the home to search with an added service (`web-search-services.md`). */
+    servicesThere = false,
+  ): ServedWebSearch {
     return servedWebSearch(
       this.home.choice(),
-      here ? this.serves : () => true,
+      here ? this.serves : (row) => !isSearchService(row) || (servicesThere && this.serves(row)),
       providerId,
       backend,
     );
+  }
+
+  /**
+   * A search a computer that runs work asks the home to send with an added
+   * service (`inf:work:web-search-service`), since only the home keeps its
+   * key: sent only while the service is added and its switch is on now.
+   */
+  async searchService(
+    taskId: string,
+    service: SearchService,
+    query: string,
+    signal?: AbortSignal,
+  ): Promise<RowSearchOutcome> {
+    const choice = this.home.choice();
+    const search = this.home.rows[service];
+    if (!search || !choice.added?.includes(service) || choice[service] === false)
+      // i18n-exempt: served to a crewmate model
+      return { searched: false, sources: [], failure: "it is off in Settings" };
+    return search({ taskId }, query, signal);
   }
 
   /** Whether a row's switch is on now: a Claude crewmate's own WebSearch asks it before each search. */
