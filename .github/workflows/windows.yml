@@ -70,6 +70,11 @@ on:
         description: Build on GitHub's hosted Windows and skip the fresh Windows 11 check (an outside contributor's pull request)
         type: boolean
         default: false
+      queue:
+        description: The fresh Windows 11 machine's queue - release for a publishing release, batch for a merge batch, empty for any other run, which waits behind both
+        required: false
+        type: string
+        default: ''
       rounds:
         description: How many check rounds to run on the one installer this run builds, side by side, or for the update check one per channel in order (default 1)
         required: false
@@ -485,8 +490,12 @@ jobs:
     # A fresh Windows 11 virtual machine on the PC for each check (the
     # captain's pick on INF-4243): a standard person signed in at its
     # desktop, no Git installed, removed when the job ends (docs/windows.md,
-    # "The checks").
-    runs-on: ${{ vars.WINDOWS_CLEAN_RUNNER || 'shell-pc-win11' }}
+    # "The checks"). The caller's queue picks the label: the PC's placement
+    # service starts a release's first, then a merge batch's, then every
+    # other run's. Each queue needs a label of its own, since among jobs that
+    # share one label GitHub hands a new runner the oldest job, whichever job
+    # the service started it for.
+    runs-on: ${{ vars.WINDOWS_CLEAN_RUNNER || (inputs.queue == 'release' && 'shell-pc-win11-release') || (inputs.queue == 'batch' && 'shell-pc-win11-batch') || 'shell-pc-win11' }}
     # The installer journey's 45 minutes and the card overlay's 20, with room.
     timeout-minutes: 80
     # Reads the installer from the run that keeps it, which for a request
@@ -723,7 +732,8 @@ jobs:
       matrix:
         round: ${{ fromJSON(needs.build.outputs.rounds) }}
         channel: [alpha, stable]
-    runs-on: ${{ vars.WINDOWS_CLEAN_RUNNER || 'shell-pc-win11' }}
+    # The check job's label, by the same queue.
+    runs-on: ${{ vars.WINDOWS_CLEAN_RUNNER || (inputs.queue == 'release' && 'shell-pc-win11-release') || (inputs.queue == 'batch' && 'shell-pc-win11-batch') || 'shell-pc-win11' }}
     timeout-minutes: 60
     defaults:
       run:

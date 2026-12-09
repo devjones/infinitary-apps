@@ -1263,11 +1263,21 @@ describe("a release's hosted machines", () => {
  * project's own machine.
  */
 describe("windows.yml's runners", () => {
-  type Job = { "runs-on"?: string };
-  const jobs = (loadYamlFile(".github/workflows/windows.yml") as { jobs: Record<string, Job> })
-    .jobs;
-  const runner = (id: string, vars: Record<string, string>, hosted = false) =>
-    workflowValue(jobs[id]?.["runs-on"] ?? "", { vars, inputs: { hosted } });
+  type Job = { "runs-on"?: string; with?: Record<string, string> };
+  const jobsOf = (file: string) =>
+    (loadYamlFile(`.github/workflows/${file}`) as { jobs: Record<string, Job> }).jobs;
+  const jobs = jobsOf("windows.yml");
+  const runner = (
+    id: string,
+    vars: Record<string, string>,
+    hosted = false,
+    inputs: Record<string, unknown> = {},
+  ) => workflowValue(jobs[id]?.["runs-on"] ?? "", { vars, inputs: { hosted, ...inputs } });
+  /** The queue a caller's `windows` job passes, read from its own file. */
+  const queue = (file: string, contexts: Record<string, unknown>) =>
+    workflowString(jobsOf(file).windows?.with?.queue ?? "", contexts);
+  const publishing = { needs: { resolve: { outputs: { dry_run: "false" } } } };
+  const rehearsal = { needs: { resolve: { outputs: { dry_run: "true" } } } };
 
   it("builds on hosted Windows unless a place is named, and always when hosted", () => {
     expect(runner("build", {})).toBe("windows-2025");
@@ -1275,8 +1285,37 @@ describe("windows.yml's runners", () => {
     expect(runner("build", { WINDOWS_RUNNER: "shell-pc-windows" }, true)).toBe("windows-2025");
   });
 
-  it("checks the installer on the clean Windows 11 machine whatever else is set", () => {
-    expect(runner("check", {})).toBe("shell-pc-win11");
-    expect(runner("check", { WINDOWS_CLEAN_RUNNER: "clean" })).toBe("clean");
-  });
+  it.each(["check", "update"])(
+    "runs %s on the clean Windows 11 machine whatever else is set",
+    (id) => {
+      expect(runner(id, {})).toBe("shell-pc-win11");
+      expect(runner(id, { WINDOWS_CLEAN_RUNNER: "clean" })).toBe("clean");
+    },
+  );
+
+  /**
+   * The PC's placement service starts a release's fresh Windows 11 jobs first,
+   * then a merge batch's, then every other run's, and each needs a label of its
+   * own, since GitHub gives a new runner the oldest job of its label.
+   */
+  it.each(["check", "update"])(
+    "asks for %s's own label for a publishing release and a merge batch",
+    (id) => {
+      const at = (passed: string) => runner(id, {}, false, { queue: passed });
+      expect(at(queue("release.yml", publishing))).toBe("shell-pc-win11-release");
+      expect(at(queue("batch-checks.yml", { inputs: { trigger: "Merge batch" } }))).toBe(
+        "shell-pc-win11-batch",
+      );
+      // A rehearsal waits in the ordinary queue, as its Mac jobs do.
+      expect(at(queue("release.yml", rehearsal))).toBe("shell-pc-win11");
+      // A request names no queue, and a contributor's call passes none.
+      expect(jobsOf("contributors.yml").windows?.with).not.toHaveProperty("queue");
+      expect(runner(id, {})).toBe("shell-pc-win11");
+      // The variable still names the one place every queue's job goes.
+      for (const passed of ["release", "batch"])
+        expect(runner(id, { WINDOWS_CLEAN_RUNNER: "clean" }, false, { queue: passed })).toBe(
+          "clean",
+        );
+    },
+  );
 });

@@ -882,6 +882,10 @@ jobs:
       trigger: ${{ needs.resolve.outputs.trigger }}
       ref: ${{ needs.resolve.outputs.source_commit }}
       version: ${{ needs.resolve.outputs.version }}
+      # A publishing release's fresh Windows 11 jobs start ahead of every
+      # other waiting Windows 11 job; a rehearsal waits in the ordinary
+      # queue, as its Mac jobs do.
+      queue: ${{ needs.resolve.outputs.dry_run == 'false' && 'release' || '' }}
 
   # The phone goes first (INF-1649; docs/alpha.md, "The phone goes first"): an
   # alpha waits for a phone build on TestFlight that keeps changing things on

@@ -108,7 +108,10 @@ A request names how many rounds it wants (`rounds`, default 1, a whole number of
 The `build` job builds the installer once and lists the rounds; `check` is a matrix of one job for each round, so every round installs that one installer on its own fresh machine, side by side, and a failed round never cancels the others.
 With more than one round each job's name ends `; round N of M` and each round keeps its evidence as `windows-evidence-round-N`; a batch and an alpha run one round, whose name and batch-stop group are unchanged.
 
-`check` runs on a fresh Windows 11 virtual machine for each check (`vars.WINDOWS_CLEAN_RUNNER`, default `shell-pc-win11`), the captain's pick on the Windows plan.
+`check` runs on a fresh Windows 11 virtual machine for each check, the captain's pick on the Windows plan.
+Its label says which queue the job waits in on the PC's Windows 11 places, from the caller's `queue` input: `shell-pc-win11-release` for a publishing release (`release.yml`), `shell-pc-win11-batch` for a merge batch (`batch-checks.yml`), and `shell-pc-win11` for every other run, a request and a release rehearsal included, as a rehearsal's Mac jobs keep their ordinary kinds (`docs/testing.md`, "Each Mac job's kind and size").
+The PC's placement service starts a waiting release job first, then a batch's, then the rest, and each queue has a label of its own because among jobs that share a label GitHub gives a new runner the oldest one, whichever job the service started it for.
+`vars.WINDOWS_CLEAN_RUNNER`, when set, names the one label every run's job asks for instead; the update check ("The update check") takes the same label.
 The machine must have a standard person signed in at its desktop with Explorer running, no Git installed, and a runner that runs as that person; it is removed when the job ends.
 The portable Git sits in the job's temporary folder and on its own steps' search path only, so the app, opened through Explorer, never sees it.
 Its PowerShell steps run in Windows PowerShell 5.1, the one Windows ships, since the machine has no PowerShell 7.

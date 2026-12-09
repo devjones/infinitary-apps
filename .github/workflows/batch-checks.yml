@@ -363,6 +363,9 @@ jobs:
     with:
       trigger: ${{ inputs.trigger }}
       ref: ${{ inputs.head }}
+      # Its fresh Windows 11 jobs start after a release's and before every
+      # request's.
+      queue: batch
 
   # Whether the batch changes the Android app, a phone generator or the Android
   # check itself, since the main version it left (scripts/affected-android.ts):
