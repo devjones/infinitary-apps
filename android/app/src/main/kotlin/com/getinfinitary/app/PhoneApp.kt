@@ -8,10 +8,13 @@ import kotlinx.coroutines.MainScope
 class PhoneApp : Application() {
     lateinit var home: PhoneHome
         private set
+    lateinit var appearance: PhoneAppearance
+        private set
 
     override fun onCreate() {
         super.onCreate()
         PhoneWords.source = ResourceWords(resources, packageName)
+        appearance = PhoneAppearance(PreferencesSaved(this))
         home = PhoneHome(this, MainScope(), packageManager.getPackageInfo(packageName, 0).versionName)
     }
 }

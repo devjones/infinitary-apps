@@ -4,9 +4,12 @@ import android.content.Intent
 import android.net.ConnectivityManager
 import android.net.Network
 import android.os.Bundle
+import android.graphics.Color as AndroidColor
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 
@@ -24,11 +27,22 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         if (savedInstanceState == null) intent?.let(::read)
         setContent {
-            PhoneLook {
+            val appearance = (application as PhoneApp).appearance
+            PhoneLook(appearance = appearance) {
+                // The system bars' icons follow the look on screen, not only the system's own setting.
+                val dark = LocalDark.current
+                LaunchedEffect(dark) {
+                    val bars = if (dark) SystemBarStyle.dark(AndroidColor.TRANSPARENT)
+                        else SystemBarStyle.light(AndroidColor.TRANSPARENT, AndroidColor.TRANSPARENT)
+                    enableEdgeToEdge(bars, bars)
+                }
                 val screen by home.screen.collectAsState()
+                // The phone keeps one computer: own themes from one that was left or forgotten leave Yours with it.
+                val kept = (screen as? PhoneHome.Screen.Joined)?.session?.mac?.value?.pin
+                LaunchedEffect(kept) { appearance.kept(setOfNotNull(kept)) }
                 when (val shown = screen) {
                     PhoneHome.Screen.Join -> JoinScreen(home)
-                    is PhoneHome.Screen.Joined -> HomeScreen(home, shown.session)
+                    is PhoneHome.Screen.Joined -> PhoneWorkspace(home, shown.session, appearance)
                     PhoneHome.Screen.Removed -> RemovedScreen(home)
                 }
             }

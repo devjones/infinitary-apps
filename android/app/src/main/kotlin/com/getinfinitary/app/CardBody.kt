@@ -59,6 +59,8 @@ class CardBody(
     context: Context,
     private val card: PhoneCard,
     private val dark: Boolean,
+    /** A built-in theme's id, an own theme's tokens, or null for the plain look (`colorTheme` on the card page). */
+    private val colorTheme: JsonElement,
     private var fill: JsonElement,
     private val events: Events,
     private val scope: CoroutineScope,
@@ -144,7 +146,8 @@ class CardBody(
         val fields = mutableMapOf<String, JsonElement>(
             "body" to JsonPrimitive(card.body),
             "theme" to JsonPrimitive(if (dark) "dark" else "light"),
-            "textScale" to JsonPrimitive(resources.configuration.fontScale.toDouble()),
+            "colorTheme" to colorTheme,
+            "textScale" to JsonPrimitive(PhoneTextSize.scale(resources.configuration.fontScale)),
             "language" to JsonPrimitive(resources.configuration.locales[0].toLanguageTag()),
             // A cover answers nothing, but its part's own buttons, Fit among them, stay pressable: read-only locks them all.
             "readOnly" to JsonPrimitive(covering == null && card.isPast),

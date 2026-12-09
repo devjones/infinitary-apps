@@ -116,6 +116,17 @@ class PhoneSession(
     val emotes: SharedFlow<String> = _emotes.asSharedFlow()
     private val _board = MutableStateFlow<JsonElement?>(null)
     val board: StateFlow<JsonElement?> = _board.asStateFlow()
+    /**
+     * The board as Tasks, Activity and the focus read it, in the phone's words. The computer's board is whole: a delta
+     * reads it again (`inf:tasks:delta` below), so each value is read once here and every screen shares it.
+     */
+    private val _taskBoard = MutableStateFlow<PhoneBoard?>(null)
+    val taskBoard: StateFlow<PhoneBoard?> = _taskBoard.asStateFlow()
+
+    private fun board(value: JsonElement?) {
+        _board.value = value
+        _taskBoard.value = value?.let { runCatching { PhoneBoard.read(it, _mac.value.name) }.getOrNull() }
+    }
     private val _feed = MutableStateFlow<JsonElement?>(null)
     val feed: StateFlow<JsonElement?> = _feed.asStateFlow()
     private val _lastTurn = MutableStateFlow<JsonElement?>(null)
@@ -153,6 +164,12 @@ class PhoneSession(
     private val _changesOff = MutableStateFlow<String?>(PhoneMessages.`phoneSessionOutOfReach`())
     /** `changeRefusal` as it changes, for screens that turn their controls off with it. */
     val changesOff: StateFlow<String?> = _changesOff.asStateFlow()
+    private val _homeTakesPictureSets = MutableStateFlow(false)
+    /** The computer takes a message's pictures up to a whole set's size (`message-picture-sets`), not one each. */
+    val homeTakesPictureSets: StateFlow<Boolean> = _homeTakesPictureSets.asStateFlow()
+    private val _homeWorksOwnThemes = MutableStateFlow(false)
+    /** The computer works out the person's own themes for the phone (`own-themes-worked`). */
+    val homeWorksOwnThemes: StateFlow<Boolean> = _homeWorksOwnThemes.asStateFlow()
 
     private fun refreshChangesOff() { _changesOff.value = changeRefusal }
 
@@ -532,6 +549,8 @@ class PhoneSession(
         homeKeepsDrafts = PhoneContract.cardDrafts in changes
         homeHearsShown = PhoneContract.catchUpShown in changes
         homeTakesSceneLevel = PhoneContract.androidSystem in changes && PhoneContract.phoneSceneLevel in changes
+        _homeTakesPictureSets.value = PhoneContract.pictureSets in changes
+        _homeWorksOwnThemes.value = PhoneContract.ownThemesWorked in changes
         setContact(PhoneReach.Reaching)
         // A replay brings every push the phone missed, so what it holds is current once the replay is read; only reads a
         // cut left unanswered go again, unawaited. A change whose result was lost still waits on the full reads.
@@ -579,7 +598,7 @@ class PhoneSession(
                     }
                 }
                 channel == "inf:tasks" && payload != null -> {
-                    if (holding) held?.board = payload else { _board.value = payload; saw(PhoneSnapshot.Board(payload)) }
+                    if (holding) held?.board = payload else { board(payload); saw(PhoneSnapshot.Board(payload)) }
                     if (!replayed && !holding) supersede(PhoneRequest.`board`.raw)
                 }
                 // A delta folds onto the board on the Mac; here the board is read again, the contract's own resync path,
@@ -641,7 +660,7 @@ class PhoneSession(
                 saw(PhoneSnapshot.Cards(syncedCards))
             }
             PhoneContract.feed -> _feed.value = value
-            PhoneRequest.`board`.raw -> { _board.value = value; saw(PhoneSnapshot.Board(value)) }
+            PhoneRequest.`board`.raw -> { board(value); saw(PhoneSnapshot.Board(value)) }
             PhoneRequest.`conversationState`.raw -> value["busy"].bool?.let { _firstmateBusy.value = it }
             PhoneRequest.`computers`.raw -> PhoneComputerPresence.list(value)?.let { _computers.value = it }
             PhoneRequest.`lastTurn`.raw -> { _lastTurn.value = value.takeUnless { it is JsonNull }; saw(PhoneSnapshot.Turn(_lastTurn.value)) }
@@ -698,7 +717,7 @@ class PhoneSession(
         held = null
         catchUp.busy?.let { _firstmateBusy.value = it }
         catchUp.computers?.let { _computers.value = it }
-        catchUp.board?.let { _board.value = it; saw(PhoneSnapshot.Board(it), show = false) }
+        catchUp.board?.let { board(it); saw(PhoneSnapshot.Board(it), show = false) }
         if (catchUp.cardsChanged && drafts.cards(syncedCards)) readDrafts()
         refold()
     }
@@ -770,11 +789,18 @@ class PhoneSession(
      * snapshot holds it; a refusal takes it back and says why, and `restore` puts back what the tap cleared.
      * `taps` plays the soft tap once the computer accepted it, as the iPhone does for a footer choice or a reply.
      */
-    suspend fun change(kind: PhoneIntent.Kind, channel: PhoneCardRequest, args: List<JsonElement>, restore: (() -> Unit)? = null, taps: Boolean = false): JsonElement {
+    suspend fun change(kind: PhoneIntent.Kind, channel: PhoneCardRequest, args: List<JsonElement>, restore: (() -> Unit)? = null, taps: Boolean = false): JsonElement =
+        shown(kind, channel.raw, args, restore, taps)
+
+    /** A message, a start, a stop or a steer shown at the tap, as a card's change is. */
+    suspend fun change(kind: PhoneIntent.Kind, channel: PhoneRequest, args: List<JsonElement>, restore: (() -> Unit)? = null): JsonElement =
+        shown(kind, channel.raw, args, restore, taps = false)
+
+    private suspend fun shown(kind: PhoneIntent.Kind, channel: String, args: List<JsonElement>, restore: (() -> Unit)?, taps: Boolean): JsonElement {
         val id = ledger.add(kind, wall())
         refold()
         try {
-            val value = invoke(channel.raw, changes = true, args)
+            val value = invoke(channel, changes = true, args)
             ledger.accept(id)
             if (taps) _taps.tryEmit(Unit)
             refold()
@@ -793,6 +819,17 @@ class PhoneSession(
             refold()
             throw error
         }
+    }
+
+    /** Turns Home to a card, as a row of Tasks or a line of Activity asks. */
+    fun show(card: String) {
+        _shownCard.value = null
+        _shownCard.value = card
+    }
+
+    /** Brings a card put aside back to Home, on the phone at once and on every computer once it accepts. */
+    suspend fun bringBack(card: String) {
+        change(PhoneIntent.Kind.BringBack(card), PhoneCardRequest.`minimize`, listOf(JsonPrimitive(card), JsonPrimitive(false)))
     }
 
     /** Words the phone itself says in the change notice, such as an answer the card needs before its default choice. */
@@ -903,7 +940,7 @@ class PhoneSession(
     private fun clearContent() {
         wakeReachWaiters()
         syncedCards = emptyList(); syncedThreads = emptyMap(); ledger.clear()
-        _cards.value = emptyList(); _threads.value = emptyMap(); _board.value = null; _computers.value = emptyList(); _feed.value = null; _lastTurn.value = null
+        _cards.value = emptyList(); _threads.value = emptyMap(); board(null); _computers.value = emptyList(); _feed.value = null; _lastTurn.value = null
     }
 
     private fun readDrafts() {
@@ -913,6 +950,14 @@ class PhoneSession(
             if (homeKeepsDrafts) drafts.welcome(value.list.mapNotNull(PhoneCardDraft::read))
         }
     }
+
+    /** A task's whole record, which also settles a start, finish or stop shown at the tap. */
+    suspend fun readDetail(id: String): JsonElement =
+        read(PhoneRequest.`detail`.raw, listOf(JsonPrimitive(id))).also { saw(PhoneSnapshot.Task(it)) }
+
+    /** A task's Crewmate transcript, which also settles a steer shown at the tap. */
+    suspend fun readCrew(id: String): JsonElement =
+        read(PhoneRequest.`crew`.raw, listOf(JsonPrimitive(id))).also { saw(PhoneSnapshot.Crew(it)) }
 
     /** Settles the ledger against a snapshot the home sent, and says why each change it contradicts was taken back. */
     private fun saw(snapshot: PhoneSnapshot, show: Boolean = true) {

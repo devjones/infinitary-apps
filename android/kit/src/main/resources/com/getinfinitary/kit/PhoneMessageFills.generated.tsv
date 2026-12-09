@@ -3313,6 +3313,7 @@ phoneSettingsGoogleSignedIn
 phoneSettingsGoogleSignedOut		
 phoneSettingsGoogleSummary	account	
 phoneSettingsIntegrations		
+phoneSettingsLanguageFollowsAndroid	computer	
 phoneSettingsLanguageOpen		
 phoneSettingsLanguageScope	computer,device	
 phoneSettingsNotifications		
@@ -3330,6 +3331,7 @@ phoneSettingsSwipeToDecide
 phoneSettingsSwipeToDecideScope	device	
 phoneSettingsTextSize		
 phoneSettingsTextSizeScope	device	
+phoneSettingsTextSizeScopeAndroid		
 phoneSettingsTheme		
 phoneSettingsThemeScope	computer,device	
 phoneSettingsThemeSummary	theme	
