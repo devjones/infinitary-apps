@@ -4,7 +4,7 @@ import type { Spelling } from "@shared/codeNames";
 import { type BuildFlavor, olderUserDataFolders, userDataFolderOf } from "@shared/userDataFolders";
 import { isWordState } from "@shared/wordProfiles";
 import { isProfileRetired, RETIRED_PROFILE_MARKER } from "../storage/retiredProfile";
-import { MOVE_RECORD, readMoveRecord } from "./record";
+import { MOVE_RECORD, readMoveRecord, WORKER_HANDOVER } from "./record";
 import { LEFT_BEHIND } from "./tree";
 
 /**
@@ -58,6 +58,7 @@ export const NOT_SAVED_WORK: ReadonlySet<string> = new Set([
   "update-channel.json",
   ".DS_Store",
   MOVE_RECORD,
+  WORKER_HANDOVER,
   RETIRED_PROFILE_MARKER,
 ]);
 

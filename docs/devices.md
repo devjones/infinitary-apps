@@ -1038,7 +1038,9 @@ Move now stays disabled while any gap blocks, and `start` asks the Ready list ag
 A move that begins says its first step, Moving your first mate to Mac mini., before `start` answers, so the Ready list shows a step line and Cancel the move from the click on, however long started tasks, the projects' bundles and the record's first file take to cross before the next step.
 Before acknowledging Cancel, the origin records it so a restarted origin can retry cleanup at the destination.
 A Cancel before the stop takes effect at the next order that would cross, or once the current Git bundle is made.
-The destination drains the cancelled move’s admitted file orders before dropping its partial files and those from earlier unfinished moves.
+The destination closes file admission and drains admitted orders for the cancelled move and each earlier unfinished move selected for cleanup.
+It retries interrupted payload cleanup before acknowledging Cancel, and leaves active arrivals alone.
+An older ordinary abandon acknowledgment cannot retire a pending Cancel.
 If it cannot list those earlier files or read custody for a key it still owns, the origin keeps the cleanup receipt.
 
 ### What crosses

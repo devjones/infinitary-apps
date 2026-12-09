@@ -537,15 +537,19 @@ An update over the connection keeps the copy it replaces until the new one has r
 It applies where the update keeps the home's copy in place of one of the same name, the answer says the background starts the run again (`restarts`), and that background can be started again from outside its run: a Mac's agent, through launchd's own `launchctl`, or a Linux service, through the `systemd-run` beside the user's own `systemctl`.
 Three more routes keep a trial (below); anywhere else the replaced copy goes at once, as before.
 
-1. Keeping the new copy, the update moves the one it replaces beside it (`<app>.previous`) and writes a trial (`app/trial.json`) naming both.
+1. Keeping the new copy writes a trial (`app/trial.json`) naming both copies.
+   A same-name Mac update copies the old app to `<app>.previous` before replacing it.
 2. Once the run let the folder go, it leaves a watcher behind in the system's own shell, outside the run: in a session of its own on a Mac, and as a transient service of the user's own systemd on Linux, since the service's stop takes every process it started with it; the run waits until `systemd-run` started that service.
-   On a Mac the installer saves the exact restore plan before handing off.
-   A later worker start can resume that plan even when the original watcher never started or exited after taking the claim.
+   On a Mac the installer publishes the enrollment-bound restore plan beside the unique trial claim before exposing the trial or replacing live files.
+   The version-one trial itself stays readable to older workers.
+   An allowed installed update or restart command, or a worker start before taking the folder, can resume the plan even when no watcher or worker is running.
+   It derives the launchd commands from the local installation.
 3. The new copy's run ends the trial the first time it reaches the home, on any major; the old run, which kept the copy or is stopping, never does: the previous copy goes.
 4. A trial still open after the update's wait (`UPDATE_RETURN_MS`, the three minutes the home waits for it) means the new copy exited at start, or started and never reached the home.
-   On a Mac the watcher first confirms that launchd let the job go and the worker released the folder.
+   On a Mac the watcher confirms that launchd let the job go, then holds the worker folder against another run until it restores and removes all owned files.
    It puts the previous copy back at its path, then writes `app/went-back.json` before asking the manager to start the restored worker.
-   The backup stays until launchd acknowledges bootstrap or systemd acknowledges restart.
+   The watcher releases the folder before starting the restored worker.
+   It records the manager’s acknowledgment before discarding backups, so an interrupted cleanup does not restore again.
 5. The restored worker says `failedUpdate` in its hello; only the welcome for a hello that carried the notice clears it (`docs/devices.md`, "A copy that does not start").
    The hello names no version: a release bundle says only the numeric core of its version, so an alpha's would not match, and the copy that did not start is the one the home sent, at the home's own version.
 
@@ -562,13 +566,15 @@ Three other routes keep a trial the same way, each setting aside what it replace
   The record remains until the replacement is committed or the service manager acknowledges starting the restored worker.
   Installation, deferred update writes, and removal share a maintenance claim.
   Deferred updates wait for the claim without skipping their trial watcher.
-  The profile move records the exact installation before retiring its source.
-  A later startup retries that handover until it succeeds or confirms a newer installation under the destination label.
+  The profile move records the exact service-backed installation in a sidecar before retiring its source.
+  Older readers can still recognize the verified staged copy from the unchanged version-one move journal.
+  A later startup retries that handover until it succeeds or verifies an existing registration under the destination label.
+  A manual worker does not leave a service handover pending.
   An outstanding trial or pending recovery blocks competing installation and profile moves.
   A maintenance command records the installed worker before pausing it, and releases that record only after the manager acknowledges resume or a replacement is committed.
   Committed removal disposes of the record without resuming the removed worker.
   Going back restores both files, takes the kept copy away, and starts the installed app again using launchd (`bootout`, then `bootstrap`) or systemd (`daemon-reload`, then `restart`).
-- A copy under the other name of the rename, whose work stays in its folder: `installed.json` is copied aside before the background moves, and once the run let the folder go the old copy and its agent's file are moved aside before the old agent is let go.
+- A copy under the other name of the rename, whose work stays in its folder: the old copy, `installed.json`, and its agent’s file are copied aside before the background moves.
   Going back puts the three back, takes the new copy and its agent away, and starts the old agent again.
 - An update over Remote Login ("Started by the home"): the agent's file, `installed.json`, and the kept app are backed up before the sent copy replaces them.
   The watcher starts once the background is running again.

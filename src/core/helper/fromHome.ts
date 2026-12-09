@@ -31,9 +31,8 @@ import { fetchedLauncher, keepApp } from "./join";
 import { STOPPED_RUN_WAIT_MS, takeFolderWithin } from "./lock";
 import type { Launcher } from "./serviceLifecycle";
 import {
-  beginTrial,
+  beginWatchedTrial,
   disarmTrial,
-  prepareTrialWatch,
   putBack,
   resumeMacTrial,
   setAside,
@@ -128,6 +127,7 @@ export async function updateFromHome(
   if (workerRecoveryPending(dataDir) && (!background || !(await recoverWorker(background))))
     return { firstmate: "refused", reason: "busy" };
   if (signal?.aborted) return restricted();
+  if (resumeMacTrial(dataDir, background)) return { firstmate: "refused", reason: "busy" };
   const maintenance = workerMaintenanceClaim(dataDir);
   if (!maintenance) return { firstmate: "refused", reason: "busy" };
   try {
@@ -181,19 +181,27 @@ export async function updateFromHome(
         stageWorkerRecovery(dataDir, files);
         staged = files;
       }
-      kept = keepApp(fetched, dataDir);
       if (watch && before.service) {
-        beginTrial(dataDir, kept, previous, undefined, true, Boolean(staged));
-        startWatch = prepareTrialWatch(dataDir, watch, {
-          seconds: context.trialSeconds,
-          restore: {
-            restore: aside,
-            remove: before.app === kept ? [] : [kept],
-            commands: watch.reload(before.service),
+        const target = join(dataDir, "app", basename(fetched));
+        startWatch = beginWatchedTrial(
+          dataDir,
+          target,
+          previous,
+          watch,
+          {
+            seconds: context.trialSeconds,
+            restore: {
+              restore: aside,
+              remove: before.app === target ? [] : [target],
+              commands: watch.reload(before.service),
+            },
           },
-        });
+          Boolean(staged),
+        );
       }
+      kept = keepApp(fetched, dataDir);
     } catch {
+      if (startWatch) disarmTrial(dataDir);
       if (!staged && kept) rmSync(kept, { recursive: true, force: true });
       kept = null;
     } finally {
@@ -324,7 +332,7 @@ export async function restartInstalled(
   if (workerRecoveryPending(dataDir) && (!background || !(await recoverWorker(background))))
     return { firstmate: "refused", reason: "busy" };
   if (signal?.aborted) return restricted();
-  resumeMacTrial(dataDir);
+  if (resumeMacTrial(dataDir, background)) return { firstmate: "refused", reason: "busy" };
   const maintenance = workerMaintenanceClaim(dataDir);
   if (!maintenance) return { firstmate: "refused", reason: "busy" };
   try {
@@ -393,6 +401,9 @@ export async function restartInstalled(
 export async function restartFromHome(context: FromHomeContext): Promise<WorkOutcome> {
   const { dataDir, background, signal } = context;
   if (signal?.aborted) return restricted();
+  const enrolled = new JoinedHome(dataDir, () => {}).read()?.grant;
+  if (enrolled && expectedHere(enrolled, context.expected) && resumeMacTrial(dataDir, background))
+    return { firstmate: "refused", reason: "busy" };
   const maintenance = workerMaintenanceClaim(dataDir);
   if (!maintenance) return { firstmate: "refused", reason: "busy" };
   try {

@@ -6,7 +6,7 @@ import {
   randomUUID,
   sign,
 } from "node:crypto";
-import { existsSync, mkdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { HOME_PACK_ORDER, type HomeMoveOrderChannel } from "@shared/homeMove";
 import { SECRET_DEVICE_WORDS, SECRETS_WORDS } from "@shared/secrets";
@@ -495,6 +495,41 @@ describe("Secrets crossing in a move", () => {
     expect(existsSync(join(journal, move))).toBe(false);
   });
 
+  it("keeps a Cancel receipt sent while an ordinary abandon is still awaiting acknowledgment", async () => {
+    const old = oldHome();
+    const to = destination();
+    const asked = deferred<string>();
+    const answer = deferred<void>();
+    const { outgoing, progress } = move(old, to, {
+      speaksResume: () => false,
+      ask: async (_device, channel, args) => {
+        if (channel === HOME_PACK_ORDER || channel === "inf:home:receive")
+          throw new Error("The destination lost its transfer");
+        if (channel === "inf:home:abandon") {
+          const [order] = args as [{ move: string; cancelled?: boolean }];
+          if (!order.cancelled) {
+            asked.resolve(order.move);
+            await answer.promise;
+            return { dropped: true };
+          }
+        }
+        return to.incoming.answer(channel as HomeMoveOrderChannel, args);
+      },
+    });
+    expect((await outgoing.start("mini")).ok).toBe(true);
+    const id = await asked.promise;
+    expect(outgoing.cancel().ok).toBe(true);
+    answer.resolve();
+    await finished(progress);
+    const journal = join(
+      old.userData,
+      "home-moving",
+      "retired-locks",
+      createHash("sha256").update("mini").digest("hex"),
+    );
+    expect(readFileSync(join(journal, id), "utf8")).toBe("cancelled");
+  });
+
   it("records the destination and move before asking it to create a key", async () => {
     const { old, oldSecrets, to, outgoing } = await secretsMove();
     const journal = join(
@@ -612,25 +647,47 @@ describe("Secrets crossing in a move", () => {
     expect(await readStandbyLock(lock)).toBeUndefined();
   });
 
-  it("drains an admitted pack before acknowledging the same move’s Cancel", async () => {
+  it("retries payload cleanup after an acknowledged abandon marker survives a restart", async () => {
     const to = destination();
     const move = randomUUID();
     const dir = join(to.homeData, "work", HOME_ARRIVING_DIR, move);
-    const notes = { path: "knowledge/notes.md", bytes: Buffer.from("# Notes from the old home\n") };
-    const pack = await packOf(move, [notes]);
-    const settled: string[] = [];
-    const sending = to.incoming.answer(HOME_PACK_ORDER, [pack]).then(() => settled.push("pack"));
-    const cancelled = to.incoming
-      .answer("inf:home:abandon", [{ move, cancelled: true }])
-      .then((answer) => {
-        settled.push("Cancel");
-        return answer;
-      });
-    await expect(cancelled).resolves.toEqual({ dropped: true });
-    await sending;
-    expect(settled).toEqual(["pack", "Cancel"]);
-    expect(existsSync(dir)).toBe(false);
+    mkdirSync(join(dir, "files"), { recursive: true });
+    writeFileSync(join(dir, "abandoned.json"), "{}\n");
+    writeFileSync(join(dir, "files", "notes.md"), "partial copy");
+    await expect(
+      to.incomingAt().answer("inf:home:abandon", [{ move, cancelled: true }]),
+    ).resolves.toEqual({ dropped: true });
+    expect(existsSync(join(dir, "files"))).toBe(false);
+    expect(existsSync(join(dir, "abandoned.json"))).toBe(true);
   });
+
+  it.each(["same", "earlier"])(
+    "drains an admitted pack for the %s move before acknowledging Cancel",
+    async (when) => {
+      const to = destination();
+      const move = randomUUID();
+      const dir = join(to.homeData, "work", HOME_ARRIVING_DIR, move);
+      const notes = {
+        path: "knowledge/notes.md",
+        bytes: Buffer.from("# Notes from the old home\n"),
+      };
+      const pack = await packOf(move, [notes]);
+      const settled: string[] = [];
+      const sending = to.incoming.answer(HOME_PACK_ORDER, [pack]).then(() => settled.push("pack"));
+      const cancelled = to.incoming
+        .answer("inf:home:abandon", [
+          { move: when === "same" ? move : randomUUID(), cancelled: true },
+        ])
+        .then((answer) => {
+          settled.push("Cancel");
+          return answer;
+        });
+      await expect(cancelled).resolves.toEqual({ dropped: true });
+      await sending;
+      expect(settled).toEqual(["pack", "Cancel"]);
+      expect(existsSync(dir)).toBe(false);
+    },
+  );
 
   it("does not acknowledge Cancel when it cannot enumerate earlier partial moves", async () => {
     const to = destination();

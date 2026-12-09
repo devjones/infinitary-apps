@@ -873,9 +873,11 @@ export class OutgoingHomeMove {
     }
   }
 
-  private clearLockCleanup(deviceId: string, move: string): void {
+  private clearLockCleanup(deviceId: string, move: string, cancelled = false): void {
     try {
-      rmSync(join(this.retiredLockDir(deviceId), move), { force: true });
+      const path = join(this.retiredLockDir(deviceId), move);
+      if (readFileSync(path, "utf8") === (cancelled ? "cancelled" : ""))
+        rmSync(path, { force: true });
     } catch {
       // Replaying an acknowledged receipt is safe after adoption or retirement.
     }
@@ -896,7 +898,7 @@ export class OutgoingHomeMove {
           { move, ...(cancelled ? { cancelled } : {}) },
         ]),
       );
-      if (answer.dropped && !answer.lockPending) this.clearLockCleanup(deviceId, move);
+      if (answer.dropped && !answer.lockPending) this.clearLockCleanup(deviceId, move, cancelled);
     } catch {
       // The durable receipt remains until an acknowledged disposition.
     }

@@ -1,7 +1,9 @@
 import { type SpawnSyncReturns, spawnSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { readFileSync, symlinkSync } from "node:fs";
 import { basename, join, resolve } from "node:path";
 import { build } from "vite";
+import { contractChangeFiles } from "../../src/core/connection/contractChanges";
+import { contractRevisionFiles } from "../../src/core/prompts/contractVersion";
 import { scratchDir } from "./scratchDirs";
 
 const root = resolve(__dirname, "../..");
@@ -25,17 +27,25 @@ export function electronBinary(): string {
  */
 export async function bundleForElectron(
   entry: string,
+  options: { useProjectDependencies?: boolean } = {},
 ): Promise<(...args: string[]) => SpawnSyncReturns<string>> {
   const outDir = scratchDir("infinitary-electron-bundle-");
   const name = `${basename(entry, ".ts")}.mjs`;
+  // Native packages and optional CommonJS dependencies resolve as in the installed program.
+  if (options.useProjectDependencies)
+    symlinkSync(join(root, "node_modules"), join(outDir, "node_modules"), "junction");
   await build({
     configFile: false,
     logLevel: "silent",
     root,
+    define: {
+      __INF_CONTRACT_CHANGES__: JSON.stringify(contractChangeFiles()),
+      __FM_CONTRACT_REVISIONS__: JSON.stringify(contractRevisionFiles()),
+    },
     resolve: {
       alias: { "@core": resolve(root, "src/core"), "@shared": resolve(root, "src/shared") },
     },
-    ssr: { noExternal: true, target: "node" },
+    ssr: { noExternal: options.useProjectDependencies ? undefined : true, target: "node" },
     build: {
       ssr: resolve(root, entry),
       outDir,

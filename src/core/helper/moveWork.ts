@@ -2,7 +2,7 @@ import { existsSync, rmSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import { spellingOfMacApp, workLabelOf } from "@shared/codeNames";
 import type { MoveDeps } from "../folderMove/move";
-import { readMoveRecord, writeMoveRecord } from "../folderMove/record";
+import { readMoveRecord, readWorkerHandover, removeWorkerHandover } from "../folderMove/record";
 import { type TakeOverDeps, takeOverOlderCopy } from "../folderMove/takeOver";
 import { isProfileRetired } from "../storage/retiredProfile";
 import {
@@ -176,7 +176,9 @@ export function pendingWorkerHandover(dataDir: string) {
   const profile = dirname(dataDir);
   if (basename(dataDir) !== "work") return;
   const record = readMoveRecord(profile);
-  if (record?.state === "done" && record.to === profile && record.workerHandover) return record;
+  if (record?.state !== "done" || record.to !== profile) return;
+  const workerHandover = readWorkerHandover(profile);
+  if (workerHandover) return { ...record, workerHandover };
 }
 
 export async function handBackgroundOver(
@@ -189,9 +191,7 @@ export async function handBackgroundOver(
   if (!expected || (pending && pending.workerHandover?.revision !== expected)) return false;
   const label = workLabelOf(options.spelling, options.flavor);
   const settle = () => {
-    if (!pending) return;
-    const { workerHandover: _pending, ...done } = pending;
-    writeMoveRecord(dirname(dataDir), done);
+    if (pending) removeWorkerHandover(dirname(dataDir));
   };
   let release: () => void;
   try {
@@ -226,7 +226,17 @@ export async function handBackgroundOver(
     const background = options.background(dataDir, options.spelling);
     if (pending && pendingWorkerHandover(dataDir)?.workerHandover?.revision !== expected)
       return false;
-    if (!installed.service || !background || installed.service.label === label) return false;
+    if (!installed.service) {
+      settle();
+      return false;
+    }
+    if (!background) return false;
+    if (installed.service.label === label && !pending?.workerHandover?.app) {
+      const state = await backgroundState(background, installed.service);
+      if (existsSync(installed.service.file) && (state === "running" || state === "at-login"))
+        settle();
+      return false;
+    }
     const kept = pending?.workerHandover?.app;
     if (
       kept &&

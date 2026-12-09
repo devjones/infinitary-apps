@@ -10,6 +10,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { join } from "node:path";
+import { APP_IDENTITIES, OWN_IDENTITY } from "@shared/codeNames";
 import { REMOTE_ACCESS_DISABLED_REASON } from "@shared/managedPolicy";
 import { workOutcomeLine } from "@shared/remoteLogin";
 import { afterEach, describe, expect, it } from "vitest";
@@ -32,12 +33,13 @@ import { lockFolder } from "./lock";
 import { finishRemoval, helperStatus } from "./run";
 import {
   beginTrial,
+  beginWatchedTrial,
   packageTrialWatch,
-  prepareTrialWatch,
   recoverPackageTrial,
   setAside,
   setAsidePath,
   trialPathOf,
+  trialWatchOf,
 } from "./updateTrial";
 import { helperWords } from "./words";
 
@@ -49,10 +51,13 @@ import { helperWords } from "./words";
  * stand-in that writes down what it was asked, so no agent is ever loaded.
  */
 
+const appName = APP_IDENTITIES[OWN_IDENTITY].app.dev;
+const bundleName = `${appName}.app`;
+
 function bundleAt(dir: string, says: string): string {
-  const app = join(dir, "Firstmate 3000.app");
+  const app = join(dir, bundleName);
   mkdirSync(join(app, "Contents", "MacOS"), { recursive: true });
-  writeFileSync(join(app, "Contents", "MacOS", "Firstmate 3000"), `#!/bin/sh\n# ${says}\n`, {
+  writeFileSync(join(app, "Contents", "MacOS", appName), `#!/bin/sh\n# ${says}\n`, {
     mode: 0o755,
   });
   return app;
@@ -91,7 +96,7 @@ async function joined() {
   new JoinedHome(dataDir, () => {}).name("MacBook Pro");
   const kept = bundleAt(join(dataDir, "app"), "the old version");
   await startInBackground(background, {
-    launcher: { executable: join(kept, "Contents", "MacOS", "Firstmate 3000"), args: [] },
+    launcher: { executable: join(kept, "Contents", "MacOS", appName), args: [] },
     env: {},
     app: kept,
   });
@@ -122,7 +127,7 @@ describe("the work mode started by its home over Remote Login", () => {
           backgroundEnv: {},
           expected: EXPECTED,
         },
-        { executable: join(at.kept, "Contents", "MacOS", "Firstmate 3000"), args: [] },
+        { executable: join(at.kept, "Contents", "MacOS", appName), args: [] },
       ),
     ).resolves.toEqual({
       firstmate: "refused",
@@ -221,7 +226,7 @@ describe("the work mode started by its home over Remote Login", () => {
     expect(outcome).toEqual({ firstmate: "refused", reason: REMOTE_ACCESS_DISABLED_REASON });
     expect(readInstalled(at.dataDir)).toEqual(before);
     expect(readFileSync(before.service?.file ?? "", "utf8")).toBe(agent);
-    expect(readFileSync(join(at.kept, "Contents", "MacOS", "Firstmate 3000"), "utf8")).toContain(
+    expect(readFileSync(join(at.kept, "Contents", "MacOS", appName), "utf8")).toContain(
       "the old version",
     );
     expect(at.asked.filter(([verb]) => verb === "bootstrap")).toEqual([
@@ -275,7 +280,7 @@ describe("the work mode started by its home over Remote Login", () => {
       sent,
     );
     expect(outcome).toEqual({ firstmate: "updated", background: "running" });
-    expect(readFileSync(join(at.kept, "Contents", "MacOS", "Firstmate 3000"), "utf8")).toContain(
+    expect(readFileSync(join(at.kept, "Contents", "MacOS", appName), "utf8")).toContain(
       "the home's version",
     );
     const file = join(at.background.homeDir, "Library", "LaunchAgents", `${label}.plist`);
@@ -366,7 +371,7 @@ describe("the work mode started by its home over Remote Login", () => {
       ["bootout", `gui/502/${label}`],
       ["bootstrap", "gui/502", file],
     ]);
-    expect(readFileSync(join(at.kept, "Contents", "MacOS", "Firstmate 3000"), "utf8")).toContain(
+    expect(readFileSync(join(at.kept, "Contents", "MacOS", appName), "utf8")).toContain(
       "the old version",
     );
     expect(new JoinedHome(at.dataDir, () => {}).read()?.grant.deviceId).toBe("mini");
@@ -597,7 +602,7 @@ describe("the work mode started by its home over Remote Login", () => {
     }
     expect(at.asked).toEqual([]);
     expect(new JoinedHome(at.dataDir, () => {}).read()?.grant.deviceId).toBe("mini");
-    expect(readFileSync(join(at.kept, "Contents", "MacOS", "Firstmate 3000"), "utf8")).toContain(
+    expect(readFileSync(join(at.kept, "Contents", "MacOS", appName), "utf8")).toContain(
       "the old version",
     );
   });
@@ -632,7 +637,7 @@ describe("the work mode started by its home over Remote Login", () => {
       ["bootout", `gui/502/${label}`],
       ["bootstrap", "gui/502", file],
     ]);
-    expect(readFileSync(join(at.kept, "Contents", "MacOS", "Firstmate 3000"), "utf8")).toContain(
+    expect(readFileSync(join(at.kept, "Contents", "MacOS", appName), "utf8")).toContain(
       "the old version",
     );
     expect(existsSync(join(at.dataDir, "home.json"))).toBe(true);
@@ -666,6 +671,28 @@ describe("the work mode started by its home over Remote Login", () => {
     expect(readFileSync(record, "utf8")).toBe(oldRecord);
     expect(existsSync(previous)).toBe(false);
     expect(existsSync(trialPathOf(dataDir))).toBe(false);
+  });
+
+  it("finishes a package rollback whose acknowledged backup is already gone", async () => {
+    const dataDir = scratchDir("infinitary-finished-package-restore-");
+    const previous = setAsidePath(dataDir);
+    mkdirSync(previous, { recursive: true });
+    const app = join(dataDir, "app", "Infinitary.AppImage");
+    beginTrial(dataDir, app, previous, process.pid);
+    const path = trialPathOf(dataDir);
+    const trial = JSON.parse(readFileSync(path, "utf8")) as { id: string };
+    renameSync(`${path}.${trial.id}`, `${path}.${trial.id}.restored`);
+    rmSync(previous, { recursive: true });
+    const unit = join(dataDir, "infinitary-work.service");
+    const unitText = "[Service]\nExecStart=/usr/bin/infinitary work run --background\n";
+    writeFileSync(unit, unitText);
+    await expect(
+      recoverPackageTrial(dataDir, unit, async () => {
+        throw new Error("An acknowledged service must not be reloaded again");
+      }),
+    ).resolves.toBe(true);
+    expect(readFileSync(unit, "utf8")).toBe(unitText);
+    expect(existsSync(path)).toBe(false);
   });
 
   it("does not acknowledge package recovery when systemd only queues its transient watcher", () => {
@@ -730,16 +757,13 @@ describe("the work mode started by its home over Remote Login", () => {
         [program, "bootout", `gui/502/${label}`],
         [program, "bootstrap", "gui/502", file],
       ];
-      beginTrial(at.dataDir, at.kept, previous);
-      // No deferred callback is used by this startup; only its on-disk plan remains.
-      prepareTrialWatch(
-        at.dataDir,
-        { wrap: [], restart: commands, reload: () => commands, unload: () => commands[0] ?? [] },
-        {
-          seconds: 0,
-          restore: { restore, remove: [], commands },
-        },
-      );
+      const background = { ...at.background, launchctl: launchctlAt(program) };
+      const watch = trialWatchOf(background, { label, file });
+      if (!watch) throw new Error("The stand-in manager did not offer a watcher.");
+      beginWatchedTrial(at.dataDir, at.kept, previous, watch, {
+        seconds: 0,
+        restore: { restore, remove: [], commands },
+      });
       const trial = trialPathOf(at.dataDir);
       if (state === "interrupted after claiming") {
         const claim = readdirSync(join(at.dataDir, "app")).find((name) =>
@@ -750,9 +774,14 @@ describe("the work mode started by its home over Remote Login", () => {
         renameSync(path, `${path}.going`);
       }
       writeFileSync(record, JSON.stringify({ ...JSON.parse(original), app: null }));
-      const run = await bundleForElectron("tests/helpers/macTrialProcess.ts");
-      const restored = run(at.dataDir);
-      expect(restored.status, restored.stderr).toBe(0);
+      const run = await bundleForElectron("tests/helpers/macTrialProcess.ts", {
+        useProjectDependencies: true,
+      });
+      const restored = run(at.dataDir, at.background.homeDir, program, at.kept);
+      expect(restored.status, restored.stderr).toBe(1);
+      expect(restored.stdout, restored.stderr).toContain(
+        workOutcomeLine({ firstmate: "refused", reason: "busy" }),
+      );
       await expect.poll(() => existsSync(trial), { timeout: 8_000 }).toBe(false);
       expect(readFileSync(record, "utf8")).toBe(original);
       expect(existsSync(join(at.dataDir, "app", "went-back.json"))).toBe(true);
@@ -800,7 +829,7 @@ describe("the work mode started by its home over Remote Login", () => {
       sent,
     );
     expect(outcome).toEqual({ firstmate: "updated", background: "running" });
-    expect(readFileSync(join(at.kept, "Contents", "MacOS", "Firstmate 3000"), "utf8")).toContain(
+    expect(readFileSync(join(at.kept, "Contents", "MacOS", appName), "utf8")).toContain(
       "the home's version",
     );
 
@@ -809,7 +838,7 @@ describe("the work mode started by its home over Remote Login", () => {
     writeFileSync(refuse, "");
     try {
       await expect.poll(() => existsSync(stopRefused), { timeout: 8_000 }).toBe(true);
-      const candidate = join(at.kept, "Contents", "MacOS", "Firstmate 3000");
+      const candidate = join(at.kept, "Contents", "MacOS", appName);
       expect(readFileSync(candidate, "utf8")).toContain("the home's version");
       rmSync(refuseStop);
       await expect.poll(() => asked().at(-1), { timeout: 8_000 }).toBe(`bootout gui/502/${label}`);
@@ -830,16 +859,13 @@ describe("the work mode started by its home over Remote Login", () => {
       `bootstrap gui/502 ${file}`,
       `bootstrap gui/502 ${file}`,
     ]);
-    expect(readFileSync(join(at.kept, "Contents", "MacOS", "Firstmate 3000"), "utf8")).toContain(
+    expect(readFileSync(join(at.kept, "Contents", "MacOS", appName), "utf8")).toContain(
       "the old version",
     );
     expect(readFileSync(file, "utf8")).toBe(agent);
     expect(readFileSync(join(at.dataDir, "installed.json"), "utf8")).toBe(record);
     // Its next hello tells the home the copy it sent did not start here.
-    expect(readdirSync(join(at.dataDir, "app")).sort()).toEqual([
-      "Firstmate 3000.app",
-      "went-back.json",
-    ]);
+    expect(readdirSync(join(at.dataDir, "app")).sort()).toEqual([bundleName, "went-back.json"]);
   });
 
   it("keeps the copy the home sent with no trial when its agent starts only at the next login", async () => {
@@ -862,8 +888,8 @@ describe("the work mode started by its home over Remote Login", () => {
     );
     expect(outcome).toEqual({ firstmate: "updated", background: "at-login" });
     // No trial is open, so no watcher takes it back or calls it a copy that did not start.
-    expect(readdirSync(join(at.dataDir, "app"))).toEqual(["Firstmate 3000.app"]);
-    expect(readFileSync(join(at.kept, "Contents", "MacOS", "Firstmate 3000"), "utf8")).toContain(
+    expect(readdirSync(join(at.dataDir, "app"))).toEqual([bundleName]);
+    expect(readFileSync(join(at.kept, "Contents", "MacOS", appName), "utf8")).toContain(
       "the home's version",
     );
   });

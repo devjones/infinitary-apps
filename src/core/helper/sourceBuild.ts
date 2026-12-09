@@ -30,10 +30,10 @@ import {
 import { homeDialOptions } from "./route";
 import type { Launcher } from "./serviceLifecycle";
 import {
-  beginTrial,
+  beginWatchedTrial,
   claimWorkerInstall,
   deferWorkerInstall,
-  prepareTrialWatch,
+  disarmTrial,
   putBack,
   setAside,
   setAsidePath,
@@ -355,35 +355,30 @@ function keepSource(
   const pairs = watch
     ? setAside(previous, [{ path: service.file }, { path: join(dataDir, "installed.json") }])
     : [];
+  let startWatch: (() => Promise<void>) | undefined;
   try {
+    if (watch)
+      startWatch = beginWatchedTrial(dataDir, dir, previous, watch, {
+        seconds: options.trialSeconds,
+        restore: { restore: pairs, remove: [dir], commands: watch.reload(service) },
+      });
     rewriteInBackground(context, service, {
       launcher: sourceLauncher(dir),
       env: background.env,
       app: installed.app,
     });
   } catch (error) {
-    if (watch) putBack(pairs, previous);
+    if (watch && (!startWatch || disarmTrial(dataDir))) putBack(pairs, previous);
     // i18n-exempt: a log line, never shown
     log?.(`could not move the background to the build: ${String(error)}`);
     return { failed: "keep", detail: String(error) };
   }
   pruneBuilds(dataDir, [dir, ...(options.running ? [options.running] : [])]);
   const reload = () => reloadInBackground(context, service);
-  if (!watch) return { restarts: true, afterRun: deferWorkerInstall(dataDir, reload) };
-  try {
-    beginTrial(dataDir, dir, previous, undefined, true);
-  } catch (error) {
-    rmSync(previous, { recursive: true, force: true });
-    // i18n-exempt: a log line, never shown
-    log?.(`could not keep the previous copy on trial: ${String(error)}`);
-    return { restarts: true, afterRun: deferWorkerInstall(dataDir, reload) };
-  }
-  const restore = { restore: pairs, remove: [dir], commands: watch.reload(service) };
-  const startWatch = prepareTrialWatch(dataDir, watch, { seconds: options.trialSeconds, restore });
   return {
     restarts: true,
     afterRun: deferWorkerInstall(dataDir, async () => {
-      await startWatch();
+      await startWatch?.();
       await reload();
     }),
   };

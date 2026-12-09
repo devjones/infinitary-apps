@@ -25,7 +25,7 @@ import { LINUX_APP_FILE } from "../devices/farSystems";
 import { writePrivate } from "../devices/identity";
 import { JoinedHome } from "../devices/joinedHome";
 import { pathsOf } from "../folderMove/due";
-import { readMoveRecord } from "../folderMove/record";
+import { readMoveRecord, WORKER_HANDOVER } from "../folderMove/record";
 import { hostEnv } from "../hostEnv";
 import { moveLockPathFor, moveLockRunning } from "../storage/moveLock";
 import { isProfileRetired } from "../storage/retiredProfile";
@@ -1186,7 +1186,7 @@ export async function retireStrays(context: BackgroundContext): Promise<void> {
   if (
     workerMaintenanceActive(context.dataDir) ||
     workerRecoveryPending(context.dataDir) ||
-    readMoveRecord(dirname(context.dataDir))?.workerHandover
+    existsSync(join(dirname(context.dataDir), WORKER_HANDOVER))
   )
     return;
   const { service, app } = readInstalled(context.dataDir);

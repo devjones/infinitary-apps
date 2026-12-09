@@ -1,4 +1,4 @@
-import { readFileSync, renameSync, writeFileSync } from "node:fs";
+import { readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { z } from "zod";
 import { RETIRED_PROFILE_MARKER } from "../storage/retiredProfile";
@@ -13,6 +13,29 @@ import { RETIRED_PROFILE_MARKER } from "../storage/retiredProfile";
  * question is not asked again.
  */
 export const MOVE_RECORD = "folder-move.json";
+export const WORKER_HANDOVER = "folder-move-worker.json";
+const workerHandoverSchema = z.strictObject({
+  revision: z.string().regex(/^[a-f0-9]{64}$/),
+  app: z.string().optional(),
+});
+type WorkerHandover = z.infer<typeof workerHandoverSchema>;
+
+export function readWorkerHandover(dir: string): WorkerHandover | undefined {
+  try {
+    return workerHandoverSchema.parse(JSON.parse(readFileSync(join(dir, WORKER_HANDOVER), "utf8")));
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") return;
+    throw error;
+  }
+}
+
+export function writeWorkerHandover(dir: string, handover: WorkerHandover): void {
+  writeWhole(join(dir, WORKER_HANDOVER), `${JSON.stringify(handover)}\n`);
+}
+
+export function removeWorkerHandover(dir: string): void {
+  rmSync(join(dir, WORKER_HANDOVER), { force: true });
+}
 
 export const MOVE_STATES = ["verified", "committed", "done", "kept-own"] as const;
 export type MoveState = (typeof MOVE_STATES)[number];
@@ -48,8 +71,6 @@ const moveRecordSchema = z.strictObject({
   outside: z.array(outsideChangeSchema).optional(),
   /** Claude's own session folders copied under this folder's paths. */
   claude: z.array(z.strictObject({ from: z.string(), to: z.string() })).optional(),
-  /** The exact moved worker, pending even after the profile move is done. */
-  workerHandover: z.strictObject({ revision: z.string(), app: z.string().optional() }).optional(),
   /** Where this folder's own work went when the person chose the older folder's. */
   setAside: z.string().optional(),
 });

@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import {
   copyFileSync,
   existsSync,
+  lstatSync,
   mkdirSync,
   readdirSync,
   readFileSync,
@@ -70,6 +71,16 @@ const ARRIVED_FILE = "arrived.json";
 const ARRIVING_FILE = "arriving.json";
 /** The lock this computer made for the move, which the move's abandon removes: its public half. */
 const LOCK_MADE_FILE = "lock-made.json";
+
+function markerPresent(path: string): boolean {
+  try {
+    lstatSync(path);
+    return true;
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") return false;
+    throw error;
+  }
+}
 const ABANDONED_FILE = "abandoned.json";
 /** How many files of one pack are written at once. */
 const WRITES_AT_ONCE = 16;
@@ -165,6 +176,7 @@ export class IncomingHomeMove {
   private readonly fromCopy = new Set<string>();
   /** Takeovers laying out their files here, which no move may take from or remove. */
   private readonly layingOut = new Set<string>();
+  private readonly clearingEarlier = new Map<string, Promise<void>>();
   private readonly fileOrders = new Map<string, Set<Promise<unknown>>>();
   /** Each move's list of what arrived whole, open while its files arrive. */
   private readonly received = new Map<string, ReceivedList>();
@@ -205,7 +217,8 @@ export class IncomingHomeMove {
       channel === HOME_PACK_ORDER || channel === HOME_RECEIVE_ORDER || channel === HOME_HOLDS_ORDER;
     const id = fileOrder && Array.isArray(args) ? homeMoveIdSchema.safeParse(args[0]?.move) : null;
     if (!id?.success) return this.track(this.answerWhile(channel, args, signal));
-    if (this.abandoning.has(id.data)) throw new Error("Home move already abandoned");
+    if (this.abandoning.has(id.data) || this.clearingEarlier.has(id.data))
+      throw new Error("Home move already abandoned");
     const work = this.answerWhile(channel, args, signal);
     const orders = this.fileOrders.get(id.data) ?? new Set<Promise<unknown>>();
     this.fileOrders.set(id.data, orders);
@@ -224,7 +237,11 @@ export class IncomingHomeMove {
   ): Promise<unknown> {
     if (channel !== HOME_ABANDON_ORDER && Array.isArray(args)) {
       const move = homeMoveIdSchema.safeParse(args[0]?.move);
-      if (move.success && existsSync(join(this.dirOf(move.data), ABANDONED_FILE)))
+      if (
+        move.success &&
+        (this.clearingEarlier.has(move.data) ||
+          markerPresent(join(this.dirOf(move.data), ABANDONED_FILE)))
+      )
         throw new Error("Home move already abandoned");
     }
     switch (channel) {
@@ -281,7 +298,7 @@ export class IncomingHomeMove {
   ): Promise<{ key: string | null; pq?: string; retiredLock?: boolean; retiredLocks?: string[] }> {
     const custody = this.options.lock;
     const dir = this.dirOf(move);
-    if (!custody || existsSync(join(dir, ARRIVED_FILE))) return { key: null };
+    if (!custody || markerPresent(join(dir, ARRIVED_FILE))) return { key: null };
     return withStandbyLock(custody, async () => {
       signal.throwIfAborted();
       const retired: string[] = [];
@@ -290,14 +307,12 @@ export class IncomingHomeMove {
         ...(retireLocks ? { retiredLocks: retired } : {}),
       });
       const pending = new Set([...(retireLocks ?? []), ...(retireLock ? [retireLock] : [])]);
-      if (existsSync(this.options.arrivingDir)) {
-        for (const id of readdirSync(this.options.arrivingDir)) {
-          if (
-            homeMoveIdSchema.safeParse(id).success &&
-            existsSync(join(this.dirOf(id), ABANDONED_FILE))
-          )
-            pending.add(id);
-        }
+      for (const id of this.arrivingEntries(true)) {
+        if (
+          homeMoveIdSchema.safeParse(id).success &&
+          markerPresent(join(this.dirOf(id), ABANDONED_FILE))
+        )
+          pending.add(id);
       }
       for (const id of pending) {
         if (id === move) continue;
@@ -309,9 +324,9 @@ export class IncomingHomeMove {
           this.arriving.has(id) ||
           this.abandoning.has(id) ||
           this.layingOut.has(id) ||
-          existsSync(join(old, ARRIVING_FILE))
+          markerPresent(join(old, ARRIVING_FILE))
         ) {
-          if (existsSync(join(old, LOCK_MADE_FILE))) return { key: null, ...acknowledged() };
+          if (markerPresent(join(old, LOCK_MADE_FILE))) return { key: null, ...acknowledged() };
         } else if (!(await this.dropLockMade(id))) return { key: null, ...acknowledged() };
         if (retireLocks?.includes(id) || id === retireLock) retired.push(id);
       }
@@ -347,12 +362,10 @@ export class IncomingHomeMove {
 
   /** Once another move or a standby copy uses the key, no earlier move may delete it. */
   shareLock(key: string, except?: string): void {
-    const dir = this.options.arrivingDir;
-    if (!existsSync(dir)) return;
-    for (const move of readdirSync(dir)) {
+    for (const move of this.arrivingEntries(true)) {
       if (move === except || !homeMoveIdSchema.safeParse(move).success) continue;
       const marker = join(this.dirOf(move), LOCK_MADE_FILE);
-      if (existsSync(marker) && JSON.parse(readFileSync(marker, "utf8")).key === key)
+      if (markerPresent(marker) && JSON.parse(readFileSync(marker, "utf8")).key === key)
         rmSync(marker, { force: true });
     }
   }
@@ -361,9 +374,9 @@ export class IncomingHomeMove {
   private async dropLockMade(move: string): Promise<boolean> {
     const file = join(this.dirOf(move), LOCK_MADE_FILE);
     const custody = this.options.lock;
-    if (!existsSync(file)) return true;
-    if (!custody) return false;
     try {
+      if (!markerPresent(file)) return true;
+      if (!custody) return false;
       const { key } = JSON.parse(readFileSync(file, "utf8")) as { key?: unknown };
       const held = await readStandbyLock(custody);
       if (held === "unavailable") return false;
@@ -463,6 +476,7 @@ export class IncomingHomeMove {
     };
     if (running && !cancelled) return running;
     const drained = async () => {
+      if (cancelled) this.arrivingEntries(true);
       const admitted = this.fileOrders.get(move);
       if (admitted?.size) await Promise.allSettled(admitted);
       return this.abandonOnce(move, signal);
@@ -479,31 +493,28 @@ export class IncomingHomeMove {
     signal?: AbortSignal,
   ): Promise<{ dropped: boolean; lockPending?: boolean }> {
     const dir = this.dirOf(move);
-    if (this.arriving.has(move) || existsSync(join(dir, ARRIVED_FILE))) return { dropped: false };
+    if (this.arriving.has(move) || markerPresent(join(dir, ARRIVED_FILE)))
+      return { dropped: false };
     if (await this.settleStarting(move, signal)) return { dropped: false };
     signal?.throwIfAborted();
     this.undo(move);
     const custody = this.options.lock;
     const abandoned = join(dir, ABANDONED_FILE);
-    const wasAbandoned = existsSync(abandoned);
-    const ownsLock = existsSync(join(dir, LOCK_MADE_FILE));
-    if (ownsLock) writePrivate(abandoned, "{}\n");
-    const lockPending = !(await (custody
-      ? withStandbyLock(custody, () => {
-          signal?.throwIfAborted();
-          return this.dropLockMade(move);
-        })
-      : this.dropLockMade(move)));
+    const wasAbandoned = markerPresent(abandoned);
+    const drop = async () => {
+      signal?.throwIfAborted();
+      if (markerPresent(join(dir, LOCK_MADE_FILE))) writePrivate(abandoned, "{}\n");
+      return this.dropLockMade(move);
+    };
+    const lockPending = !(await (custody ? withStandbyLock(custody, drop) : drop()));
     this.closeReceived(move);
     this.closeEarlier(move);
-    if (lockPending) {
+    if (lockPending || wasAbandoned) {
       for (const file of readdirSync(dir))
         if (file !== LOCK_MADE_FILE && file !== ABANDONED_FILE)
           rmSync(join(dir, file), { recursive: true, force: true });
-      return { dropped: true, lockPending: true };
-    }
-    if (!wasAbandoned) rmSync(dir, { recursive: true, force: true });
-    return { dropped: true };
+    } else rmSync(dir, { recursive: true, force: true });
+    return lockPending ? { dropped: true, lockPending: true } : { dropped: true };
   }
 
   /**
@@ -547,34 +558,41 @@ export class IncomingHomeMove {
     return arrived;
   }
 
-  /**
-   * The moves whose folders here were left by a move that never reached the
-   * stop (docs/devices.md, "What an earlier move left"): neither arrived nor
-   * arriving, with no list of files, which the old home sends only after it
-   * stopped, with no order of theirs being answered, and no takeover laying
-   * out its files there (`filesOf`). A move that reached
-   * the stop is left for its own old home, since only this computer's answer
-   * to it decides whether the first mate starts again there.
-   */
-  private unfinished(except: string, strict = false): string[] {
-    let names: string[];
+  private arrivingEntries(strict: boolean): string[] {
     try {
-      names = readdirSync(this.options.arrivingDir);
+      return readdirSync(this.options.arrivingDir);
     } catch (error) {
       if (strict && (error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
       return [];
     }
-    return names.filter((name) => {
+  }
+
+  /**
+   * The moves whose folders here were left by a move that never reached the
+   * stop (docs/devices.md, "What an earlier move left"): neither arrived nor
+   * arriving, with no list of files, which the old home sends only after it
+   * stopped, and no takeover laying
+   * out its files there (`filesOf`). A move that reached
+   * the stop is left for its own old home, since only this computer's answer
+   * to it decides whether the first mate starts again there. Cancel also
+   * selects IDs with an open file order, which it drains before deleting.
+   */
+  private unfinished(except: string, strict = false): string[] {
+    const names = this.arrivingEntries(strict);
+    return [...new Set(strict ? [...names, ...this.fileOrders.keys()] : names)].filter((name) => {
       if (name === except || !homeMoveIdSchema.safeParse(name).success) return false;
       if (
         this.arriving.has(name) ||
         this.abandoning.has(name) ||
         this.fromCopy.has(name) ||
-        this.layingOut.has(name)
+        this.layingOut.has(name) ||
+        (!strict && this.clearingEarlier.has(name))
       )
         return false;
       const dir = this.dirOf(name);
-      if ([ARRIVED_FILE, ARRIVING_FILE, ABANDONED_FILE].some((file) => existsSync(join(dir, file))))
+      if (
+        [ARRIVED_FILE, ARRIVING_FILE, ABANDONED_FILE].some((file) => markerPresent(join(dir, file)))
+      )
         return false;
       const files = join(dir, "files");
       return (
@@ -605,35 +623,57 @@ export class IncomingHomeMove {
     signal?: AbortSignal,
     requireCleanup = false,
   ): Promise<void> {
-    for (const earlier of this.unfinished(move, requireCleanup)) {
-      signal?.throwIfAborted();
-      try {
-        this.closeReceived(earlier);
-        const dir = this.dirOf(earlier);
-        for (const [asking, lists] of this.earlier)
-          if (lists.some((each) => each.dir === dir)) this.closeEarlier(asking);
-        for (const file of [
-          "files",
-          RECEIVED_FILE,
-          `${RECEIVED_FILE}-wal`,
-          `${RECEIVED_FILE}-shm`,
-        ]) {
-          signal?.throwIfAborted();
-          await rm(join(dir, file), { recursive: true, force: true });
-        }
-        await rmdir(dir).catch((error: NodeJS.ErrnoException) => {
-          if (error.code !== "ENOENT" && error.code !== "ENOTEMPTY" && error.code !== "EEXIST")
-            throw error;
-        });
-        // i18n-exempt: a line of the work log, not shown
-        this.options.log(`removed what an earlier move left: ${earlier}`);
-      } catch (caught) {
-        if (requireCleanup) throw caught;
-        // i18n-exempt: a line of the work log, not shown
-        this.options.log(`could not remove what an earlier move left: ${String(caught)}`);
-      }
+    const selected = this.unfinished(move, requireCleanup);
+    const clearing = selected.map((earlier) => {
+      const existing = this.clearingEarlier.get(earlier);
+      if (existing) return existing;
+      // Each selected ID is closed to new file orders before any drain resumes.
+      const work = Promise.resolve().then(() => this.dropEarlierPayload(earlier, signal));
+      const tracked = work.finally(() => this.clearingEarlier.delete(earlier));
+      this.clearingEarlier.set(earlier, tracked);
+      return tracked;
+    });
+    const results = await Promise.allSettled(clearing);
+    for (const result of results) {
+      if (result.status !== "rejected") continue;
+      if (requireCleanup) throw result.reason;
+      // i18n-exempt: a line of the work log, not shown
+      this.options.log(`could not remove what an earlier move left: ${String(result.reason)}`);
     }
     signal?.throwIfAborted();
+  }
+
+  private async dropEarlierPayload(earlier: string, signal?: AbortSignal): Promise<void> {
+    await Promise.allSettled(this.fileOrders.get(earlier) ?? []);
+    signal?.throwIfAborted();
+    const dir = this.dirOf(earlier);
+    if (
+      this.arriving.has(earlier) ||
+      this.abandoning.has(earlier) ||
+      this.layingOut.has(earlier) ||
+      this.fromCopy.has(earlier) ||
+      [
+        ARRIVED_FILE,
+        ARRIVING_FILE,
+        ABANDONED_FILE,
+        join("files", HOME_MOVE_MANIFEST_LINES),
+        join("files", HOME_MOVE_MANIFEST),
+      ].some((file) => markerPresent(join(dir, file)))
+    )
+      return;
+    this.closeReceived(earlier);
+    for (const [asking, lists] of this.earlier)
+      if (lists.some((each) => each.dir === dir)) this.closeEarlier(asking);
+    for (const file of ["files", RECEIVED_FILE, `${RECEIVED_FILE}-wal`, `${RECEIVED_FILE}-shm`]) {
+      signal?.throwIfAborted();
+      await rm(join(dir, file), { recursive: true, force: true });
+    }
+    await rmdir(dir).catch((error: NodeJS.ErrnoException) => {
+      if (error.code !== "ENOENT" && error.code !== "ENOTEMPTY" && error.code !== "EEXIST")
+        throw error;
+    });
+    // i18n-exempt: a line of the work log, not shown
+    this.options.log(`removed what an earlier move left: ${earlier}`);
   }
 
   private closeEarlier(move: string): void {
@@ -898,6 +938,8 @@ export class IncomingHomeMove {
     manifestSha256: string;
     signal?: AbortSignal;
   }): Promise<Arrived> {
+    if (this.clearingEarlier.has(order.move))
+      return Promise.reject(new Error("Home move already abandoned"));
     const running = this.arriving.get(order.move);
     if (running) return running;
     // The first mate started here listens at the same addresses.

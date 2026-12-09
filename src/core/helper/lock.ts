@@ -25,7 +25,7 @@ import { setTimeout as delay } from "node:timers/promises";
  * a process number (`helper/route.ts`).
  */
 
-const LOCK_FILE = "running.lock";
+export const WORKER_FOLDER_LOCK = "running.lock";
 
 /** The folders this process holds now, so it cannot take one twice. */
 const heldHere = new Set<string>();
@@ -94,7 +94,7 @@ export function holderAlive(
 }
 
 export function folderHolder(dir: string, alive = processAlive): number | null {
-  const path = join(dir, LOCK_FILE);
+  const path = join(dir, WORKER_FOLDER_LOCK);
   const pid = holderIn(path);
   return pid !== null && holderAlive(path, pid, alive) ? pid : null;
 }
@@ -111,7 +111,7 @@ export function lockFolder(
   const alive = options.alive ?? processAlive;
   mkdirSync(dir, { recursive: true, mode: 0o700 });
   chmodSync(dir, 0o700);
-  const path = join(dir, LOCK_FILE);
+  const path = join(dir, WORKER_FOLDER_LOCK);
   for (let attempt = 0; attempt < 2; attempt += 1) {
     let fd: number;
     try {

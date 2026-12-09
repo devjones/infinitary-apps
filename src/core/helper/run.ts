@@ -484,6 +484,18 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     say(helperWords.notJoined);
     return { ok: false, reason: "not-joined" };
   }
+  const log = options.log ?? workLog(dataDir);
+  try {
+    if (resumeMacTrial(dataDir, options.background?.context)) {
+      say(helperWords.busy);
+      return { ok: false, reason: "busy" };
+    }
+  } catch (error) {
+    // i18n-exempt: worker log, not displayed text.
+    log(`could not resume the interrupted Mac trial: ${String(error)}`);
+    say(helperWords.busy);
+    return { ok: false, reason: "busy" };
+  }
   let release: () => void;
   try {
     release = lockFolder(dataDir);
@@ -499,14 +511,6 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     say(helperWords.notJoined);
     return { ok: false, reason: "not-joined" };
   }
-  const log = options.log ?? workLog(dataDir);
-  try {
-    resumeMacTrial(dataDir);
-  } catch (error) {
-    // i18n-exempt: worker log, not displayed text.
-    log(`could not resume the interrupted Mac trial: ${String(error)}`);
-  }
-
   // Under the lock, so the note has this one writer: whether the last run
   // here stopped in order, which the conversations tell the home with a turn
   // that run left running (docs/inbox.md, "A turn the app stops under twice").

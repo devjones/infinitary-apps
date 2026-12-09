@@ -1,7 +1,16 @@
 import { type ChildProcess, spawn } from "node:child_process";
-import { chmodSync, createWriteStream, mkdtempSync, readdirSync, rmSync } from "node:fs";
+import {
+  chmodSync,
+  constants,
+  cpSync,
+  createWriteStream,
+  existsSync,
+  mkdtempSync,
+  readdirSync,
+  rmSync,
+} from "node:fs";
 import { hostname } from "node:os";
-import { basename, dirname, join } from "node:path";
+import { basename, dirname, join, relative } from "node:path";
 import { createInterface } from "node:readline";
 import type { Writable } from "node:stream";
 import { type Spelling, spellingOfMacApp, workLabelOf } from "@shared/codeNames";
@@ -32,7 +41,6 @@ import {
   reloadInBackground,
   rewriteInBackground,
   separateMac,
-  serviceFiles,
   writeInstalled,
 } from "./background";
 import { fetchedLauncher, keepApp } from "./join";
@@ -40,10 +48,10 @@ import { handBackgroundOver } from "./moveWork";
 import { canKeepPackageCopy, keepPackageCopy } from "./packageCopy";
 import { homeDialOptions } from "./route";
 import {
-  beginTrial,
+  beginWatchedTrial,
   claimWorkerInstall,
   deferWorkerInstall,
-  prepareTrialWatch,
+  disarmTrial,
   previousOf,
   putBack,
   setAside,
@@ -293,11 +301,23 @@ function keepFirst(
     ? setAside(previous, [
         { path: service.file },
         { path: join(dataDir, "installed.json") },
-        ...(replaced ? [{ path: first.replaces as string, move: true }] : []),
+        ...(replaced ? [{ path: first.replaces as string }] : []),
       ])
     : [];
+  const target = join(dataDir, "app", basename(bundle));
+  const reload = () => reloadInBackground(context, service);
+  let startWatch: (() => Promise<void>) | undefined;
   let kept: string | null = null;
   try {
+    if (watch)
+      startWatch = beginWatchedTrial(dataDir, target, previous, watch, {
+        seconds: options.trialSeconds,
+        restore: {
+          restore: pairs,
+          remove: replaced ? [] : [target],
+          commands: watch.reload(service),
+        },
+      });
     kept = keepApp(bundle, dataDir);
     rewriteInBackground(context, service, {
       launcher: fetchedLauncher(kept) as NonNullable<ReturnType<typeof fetchedLauncher>>,
@@ -305,45 +325,15 @@ function keepFirst(
       app: kept,
     });
   } catch (error) {
-    if (kept) rmSync(kept, { recursive: true, force: true });
+    if (startWatch && !disarmTrial(dataDir)) throw error;
+    if (kept && !replaced) rmSync(kept, { recursive: true, force: true });
     if (watch) putBack(pairs, previous);
     throw error;
   }
-  const reload = () => reloadInBackground(context, service);
-  if (!watch) return deferWorkerInstall(dataDir, reload);
-  if (!openTrial(dataDir, kept, previous, options.log)) return deferWorkerInstall(dataDir, reload);
-  const restore = {
-    restore: pairs,
-    // The copy put back at the same path takes the new one's place.
-    remove: replaced ? [] : [kept],
-    commands: watch.reload(service),
-  };
-  const startWatch = prepareTrialWatch(dataDir, watch, { seconds: options.trialSeconds, restore });
   return deferWorkerInstall(dataDir, async () => {
-    await startWatch();
+    await startWatch?.();
     await reload();
   });
-}
-
-/**
- * Writes the trial for an update that set aside what it replaced: false,
- * with what was set aside let go, when it could not be written, so the
- * update goes on as one that keeps nothing.
- */
-function openTrial(
-  dataDir: string,
-  app: string,
-  previous: string,
-  log: UpdateHereOptions["log"],
-): boolean {
-  try {
-    beginTrial(dataDir, app, previous, undefined, true);
-    return true;
-  } catch (error) {
-    rmSync(previous, { recursive: true, force: true });
-    log?.(`could not keep the previous copy on trial: ${String(error)}`);
-    return false;
-  }
 }
 
 /**
@@ -387,13 +377,32 @@ async function keepOnTrial(
     keepApp(bundle, dataDir);
     return undefined;
   }
-  keepApp(bundle, dataDir, { previous: previousOf(kept) });
-  // With no trial written, nothing could go back: the previous copy goes.
-  if (!openTrial(dataDir, kept, previousOf(kept), options.log)) return undefined;
-  return deferWorkerInstall(
-    dataDir,
-    prepareTrialWatch(dataDir, watch, { seconds: options.trialSeconds }),
-  );
+  const previous = previousOf(kept);
+  if (!watch.mac) {
+    keepApp(bundle, dataDir, { previous });
+    return deferWorkerInstall(
+      dataDir,
+      beginWatchedTrial(dataDir, kept, previous, watch, { seconds: options.trialSeconds }),
+    );
+  }
+  rmSync(previous, { recursive: true, force: true });
+  cpSync(kept, previous, {
+    recursive: true,
+    verbatimSymlinks: true,
+    preserveTimestamps: true,
+    mode: constants.COPYFILE_FICLONE,
+  });
+  let startWatch: (() => Promise<void>) | undefined;
+  try {
+    startWatch = beginWatchedTrial(dataDir, kept, previous, watch, {
+      seconds: options.trialSeconds,
+    });
+    keepApp(bundle, dataDir);
+    return deferWorkerInstall(dataDir, startWatch);
+  } catch (error) {
+    if (!startWatch) rmSync(previous, { recursive: true, force: true });
+    throw error;
+  }
 }
 
 export type DownloadHereOptions = UpdateHereOptions & {
@@ -541,14 +550,19 @@ async function keepRenamed(
   const old = installed.app as string;
   if (installed.service && !background)
     throw new Error("This run cannot move its background to the home's copy, so nothing changed.");
-  const kept = keepApp(bundle, dataDir);
+  const kept = join(dataDir, "app", basename(bundle));
   if (!installed.service || !background) {
     // Nothing starts it in the background: the next run started here is the new copy.
+    keepApp(bundle, dataDir);
     writeInstalled(dataDir, { service: null, app: kept });
     return deferWorkerInstall(dataDir, async () => rmSync(old, { recursive: true, force: true }));
   }
   const { context, env } = background;
-  const launcher = fetchedLauncher(kept);
+  const executable = fetchedLauncher(bundle);
+  const launcher = executable && {
+    ...executable,
+    executable: join(kept, relative(bundle, executable.executable)),
+  };
   const spelling = spellingOfMacApp(basename(kept), context.flavor);
   // Work in one of the app's own data folders whose app keeps it in another:
   // the folder moves there before the background does. A folder a test or a
@@ -557,6 +571,7 @@ async function keepRenamed(
   const theirs = spelling && userDataFolderOf(spelling, context.flavor);
   if (theirs && spellingOfUserDataFolder(basename(from)) && theirs !== basename(from)) {
     const to = join(dirname(from), theirs);
+    keepApp(bundle, dataDir);
     const revision = workerInstallRevision(dataDir);
     return async () =>
       moveThenHandOver({ ...options, background }, { from, to, kept, spelling, revision });
@@ -567,49 +582,56 @@ async function keepRenamed(
   // in time is taken away with its agent, and the old one starts again.
   const watch = trialWatchOf(context, installed.service);
   const previous = setAsidePath(dataDir);
-  const record = watch ? setAside(previous, [{ path: join(dataDir, "installed.json") }]) : [];
+  const before = installed.service;
+  let startWatch: (() => Promise<void>) | undefined;
+  if (existsSync(kept)) throw new Error("The replacement app already exists.");
   let moved: Awaited<ReturnType<typeof moveInBackground>>;
   try {
     if (!spelling || !launcher) throw new Error("Not an app of this flavor.");
-    moved = await moveInBackground(context, {
-      label: workLabelOf(spelling, context.flavor),
-      launcher,
-      env,
-      app: kept,
-    });
+    const label = workLabelOf(spelling, context.flavor);
+    const unit = join(dirname(before.file), `${label}.plist`);
+    if (unit !== before.file && existsSync(unit))
+      throw new Error("The replacement service already exists.");
+    if (watch) {
+      const pairs = setAside(previous, [
+        { path: join(dataDir, "installed.json") },
+        { path: old },
+        { path: before.file },
+      ]);
+      startWatch = beginWatchedTrial(
+        dataDir,
+        kept,
+        previous,
+        watch,
+        {
+          seconds: options.trialSeconds,
+          restore: {
+            restore: pairs,
+            remove: [kept, unit],
+            commands: [watch.unload(label), ...watch.reload(before)],
+          },
+        },
+        false,
+        label,
+      );
+    }
+    keepApp(bundle, dataDir);
+    moved = await moveInBackground(context, { label, launcher, env, app: kept });
     if (moved.state !== "running" && moved.state !== "at-login")
       throw new Error("The background refused it.");
   } catch (error) {
+    if (startWatch && !disarmTrial(dataDir)) throw error;
     rmSync(kept, { recursive: true, force: true });
     rmSync(previous, { recursive: true, force: true });
     throw new Error(
       `Infinitary could not start in the background from the home's copy, so nothing changed: ${(error as Error).message}`,
     );
   }
-  const before = installed.service;
-  const now = readInstalled(dataDir).service;
-  // A new agent that starts only at the next login could not reach the home
-  // within the trial's wait: it is kept with no trial.
-  if (
-    !watch ||
-    !now ||
-    moved.state !== "running" ||
-    !openTrial(dataDir, kept, previous, options.log)
-  )
-    return deferWorkerInstall(dataDir, async () => {
-      rmSync(previous, { recursive: true, force: true });
-      rmSync(old, { recursive: true, force: true });
-      await moved.retire();
-    });
-  const restore = {
-    restore: [...record, ...setAside(previous, [{ path: old }, { path: before.file }])],
-    remove: [kept, ...serviceFiles(now)],
-    commands: [watch.unload(now.label), ...watch.reload(before)],
-  };
-  const startWatch = prepareTrialWatch(dataDir, watch, { seconds: options.trialSeconds, restore });
   return deferWorkerInstall(dataDir, async () => {
+    if (startWatch && moved.state === "running") await startWatch();
+    else if (!startWatch || disarmTrial(dataDir))
+      rmSync(previous, { recursive: true, force: true });
     rmSync(old, { recursive: true, force: true });
-    await startWatch();
     await moved.retire();
   });
 }

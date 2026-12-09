@@ -12,6 +12,7 @@ import {
 } from "node:fs";
 import { basename, dirname, isAbsolute, join, relative } from "node:path";
 import { isWordState } from "@shared/wordProfiles";
+import { readInstalled } from "../helper/background";
 import { folderHolder, processAlive } from "../helper/lock";
 import { trialInProgress, workerInstallRevision } from "../helper/updateTrial";
 import { assertSavedDataCompatible } from "../storage/db";
@@ -38,8 +39,10 @@ import {
   type MoveRecord,
   type OutsideChange,
   readMoveRecord,
+  removeWorkerHandover,
   writeMoveRecord,
   writeRetiredMarker,
+  writeWorkerHandover,
 } from "./record";
 import {
   outsideGitLinks,
@@ -487,9 +490,12 @@ export async function stageMove(move: FolderMove, deps: MoveDeps): Promise<MoveO
       ...(await rewriteGitLinks(staged, survey.gitLinks, froms, to)),
     ];
     const work = join(staged, "work");
-    const workerHandover = existsSync(join(work, "installed.json"))
-      ? { revision: workerInstallRevision(work), app: deps.workerHandoverApp }
-      : undefined;
+    if (readInstalled(work).service)
+      writeWorkerHandover(staged, {
+        revision: workerInstallRevision(work),
+        app: deps.workerHandoverApp,
+      });
+    else removeWorkerHandover(staged);
     writeMoveRecord(staged, {
       schemaVersion: 1,
       state: "verified",
@@ -506,7 +512,6 @@ export async function stageMove(move: FolderMove, deps: MoveDeps): Promise<MoveO
       rewritten,
       outside,
       ...(setAside ? { setAside } : {}),
-      ...(workerHandover ? { workerHandover } : {}),
     });
     return null;
   } catch (error) {
