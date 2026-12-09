@@ -11,6 +11,18 @@ This trim leaves it at 19,651, 121 under; no crewmate reading changes.
 
 Each moved rule has one home, held by the fixed-context ledger: the delivery guide (`into` and `review_of` rules) and the sequences guide (when the plan is skipped).
 
+## Growth over the preceding fourteen days
+
+The same reading, the prompt plus its tools by the app's count, was taken at both ends of the fourteen days before the base, from main's prompt-budget runs and a local measurement that matches them.
+
+- Start: 20,217, against the budget of 29,658 the first mate then had. With the runbook text served after its prompt, 24,642.
+- Base: 19,812. With the runbook guide index served after its prompt, 20,131.
+- Net growth: -405, or -4,511 with the runbook text. Two moves account for the fall: situational rules moving into guides read on demand, which also set the budget to 19,772, and the previous trim (-476).
+- Additions alone: +2,668 from the start to the reading just before the guide move (22,885), about 195 tokens a day, and +42 since.
+- Restored room: 121 tokens, under a day at that rate.
+- Chosen growth horizon: none beyond the budget itself. The largest conditional text left on the first mate's tools is nine rarely used or captain-only field texts (`update_task`'s `crew_speed`, `decision_cards`, `repository`, `from`, `unstick`, `correct_required_action`, `runs_on`, `cost_limit` and `create_task`'s `doer`), about 480 tokens. Each would keep a pointer and its consent sentence, and a new guide moment would cost about 30 tokens, so moving them nets about 290 tokens, a day and a half more. The 90% target (17,794) needs 1,857 more tokens, more than a fifth of every field and tool text the first mate is served. So a trim at this budget buys hours or days whatever its size, and lasting room is a budget or structure question for the captain.
+- The forecast's limits: the additions were made while the first mate had over 6,000 tokens of room, before the budget fell to 19,772; three readings cannot say whether that rate holds under the lower budget; it covers the first mate only, since no crewmate reading changes.
+
 ## The marked list from node scripts/served-sentences.ts
 
 Crewmate: 0 sentences removed or altered. First mate: 9.
