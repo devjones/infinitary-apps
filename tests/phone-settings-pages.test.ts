@@ -222,7 +222,9 @@ test("the phone's Settings pages say what the computer holds, in the computer's 
     expect(rules["Morning summary"]?.history.runs).toEqual([]);
 
     const { tokens, dollars } = pages;
-    expect(tokens.readouts.map((readout) => readout.value)).toEqual(["19.00M", "8", "2"]);
+    // Three models: the two the fixture booked, and the first mate's own, booked with no tokens by
+    // its turn on the reminder, which fails on the invented sign-in and ends before the phone reads.
+    expect(tokens.readouts.map((readout) => readout.value)).toEqual(["19.00M", "8", "3"]);
     expect(dollars.readouts[0]?.value).toBe("$29.54");
     expect(tokens.empty).toBeUndefined();
     expect(tokens.daily.bars).toHaveLength(30);
