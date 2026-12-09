@@ -34,7 +34,7 @@ import { DevicePairing } from "../devices/pairing";
 import type { CoreEventSink } from "../events";
 import { openDatabase } from "../storage/db";
 import { TaskService } from "../tasks/taskService";
-import { HOME_ARRIVING_DIR, IncomingHomeMove } from "./arriving";
+import { HOME_ARRIVING_DIR } from "./arriving";
 import { leaveBehind } from "./leaveBehind";
 import { movePending, START_HERE_OFFER_MS } from "./outgoing";
 import { PACK_BYTES, packBytes, readLines, readManifest } from "./packs";
