@@ -1,7 +1,7 @@
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { DECLINED_FINDINGS, REVIEW_NEW_HEAD_NEXT } from "../src/core/orchestrator/reportWakes";
 import { renderWake, type WakeFacts } from "../src/core/orchestrator/wakes";
-import { SEQUENCES_SEED } from "../src/core/personal/sequencesSkill";
 import {
   crewmateOwesCompletionRefusal,
   NOTE_NAMES_TASK_REFUSAL,
@@ -16,6 +16,10 @@ import {
   FIRSTMATE_CARD_AUTHORING,
   FIRSTMATE_HANDOFF,
 } from "../src/core/prompts/cardContract";
+import { FIRSTMATE_GUIDES, type FirstmateGuideName } from "../src/core/prompts/firstmateGuides";
+import { Runbooks } from "../src/core/runbooks/runbooks";
+import { openInMemoryDatabase } from "../src/core/storage/db";
+import { SettingsStore } from "../src/core/storage/settingsStore";
 import { firstmateTools } from "./helpers/firstmateTools";
 import {
   FIRSTMATE_BUDGET,
@@ -44,11 +48,22 @@ import { intentsWithoutSentence, type ProtectedIntent } from "./helpers/protecte
 type ServedTool = { name: string; description: string; parameters: Schema };
 type Schema = { description?: string; properties?: Record<string, Schema> };
 
+/**
+ * The bundled runbooks as a fresh install has them on: the first mate is served their guide
+ * index after its prompt and reads each guide whole when its moment comes (INF-10098).
+ */
+const books = new Runbooks(
+  join(__dirname, "../resources/runbooks"),
+  new SettingsStore(openInMemoryDatabase()),
+);
+/** The Common workflows guide, as the first mate's read of the sequences guide answers it. */
+const sequencesGuide = () => books.firstmateGuide("sequences").text;
+
 async function fixedContext(includeRunbooks = true) {
   const tools = piToolsOf(await firstmateTools());
   return {
     systemPrompt: includeRunbooks
-      ? `${buildFirstmateSystemPrompt()}\n\n${SEQUENCES_SEED.trim()}`
+      ? `${buildFirstmateSystemPrompt()}\n\n${books.firstmate().text}`
       : buildFirstmateSystemPrompt(),
     tools,
     served: tools as unknown as ServedTool[],
@@ -64,7 +79,7 @@ function conversation(tokens: number): Parameters<typeof localInputFits>[0]["mes
  * The budget for the fixed part is derived rather than kept by hand
  * (INF-416 piece H, findings P1 and P2; tests/helpers/promptBudget.ts): the
  * smallest local window's floor, minus the reserve, minus the conversation
- * that window promised, raised by half on the captain's choice. It is not a
+ * that window promised, raised by 1,024 tokens. It is not a
  * second number a revision raises.
  */
 const PROMISED_CONVERSATION = FIRSTMATE_PROMISED_CONVERSATION;
@@ -72,10 +87,10 @@ const FIXED_CONTEXT_BOUNDARY = FIRSTMATE_BUDGET;
 
 describe("the Firstmate's fixed context (contract v4.59)", () => {
   it("stays under its hard line by the app's own count", async () => {
-    // (65,536 - 12,288 - 33,476) x 1.5, leaving 23,590 of the 64K window's
+    // 65,536 - 12,288 - 33,476, leaving 33,476 of the 64K window's
     // conversation. The pin is the derivation, not a ceiling kept beside it.
-    expect(PROMISED_CONVERSATION).toBe(23_590);
-    expect(FIXED_CONTEXT_BOUNDARY).toBe(29_658);
+    expect(PROMISED_CONVERSATION).toBe(33_476);
+    expect(FIXED_CONTEXT_BOUNDARY).toBe(19_772);
     // INF-2930: it fails only past the hard line; the prompt-budget check on
     // main holds the budget and files the trim.
     const tokens = fixedTokens(await fixedContext(false));
@@ -91,7 +106,7 @@ describe("the Firstmate's fixed context (contract v4.59)", () => {
 
   it("names a prototype only where it sends the ask to a plan (FI3-872)", async () => {
     const { systemPrompt, tools } = await fixedContext();
-    const mentions = `${systemPrompt}\n${JSON.stringify(tools)}`
+    const mentions = `${systemPrompt}\n${sequencesGuide()}\n${JSON.stringify(tools)}`
       .replace(/\s+/g, " ")
       .split(/(?<=\.)\s+/)
       .filter((sentence) => /prototype/i.test(sentence));
@@ -111,7 +126,7 @@ describe("the Firstmate's fixed context (contract v4.59)", () => {
     // while an overrun waits for its trim.
     expect(fits(roomAtHardLine(FIXED_CONTEXT_BOUNDARY, RAISED_HARD_LINE_FACTOR))).toBe(true);
     // The boundary leaves exactly that conversation, no separately kept slack.
-    expect(OLLAMA_MIN_CONTEXT - LOCAL_CONTEXT_RESERVE - FIXED_CONTEXT_BOUNDARY).toBe(23_590);
+    expect(OLLAMA_MIN_CONTEXT - LOCAL_CONTEXT_RESERVE - FIXED_CONTEXT_BOUNDARY).toBe(33_476);
     // The check is the real one: it refuses what cannot fit.
     const room = OLLAMA_MIN_CONTEXT - LOCAL_CONTEXT_RESERVE - fixedTokens({ systemPrompt, tools });
     expect(fits(room)).toBe(true);
@@ -122,7 +137,8 @@ describe("the Firstmate's fixed context (contract v4.59)", () => {
 /**
  * Where a rule the trim removed from one text is still said. `rule` names
  * what the removed sentence governed; `home` is the text it is still served
- * in - the Firstmate's fixed context, the wake it arises on, the refusal
+ * in - the Firstmate's fixed context, a guide it reads whole when the
+ * guide's moment comes (INF-10098), the wake it arises on, the refusal
  * that answers the call breaking it - and
  * `says` the words that carry it there.
  */
@@ -133,6 +149,7 @@ type Home =
   | "replies"
   | "handoff"
   | "sequences"
+  | { guide: FirstmateGuideName }
   | { wake: keyof typeof WAKES }
   | { refusal: keyof typeof REFUSALS }
   | { tool: string; parameter?: string };
@@ -224,17 +241,17 @@ const LEDGER: { rule: string; home: Home; says: string }[] = [
   // runbook's.
   {
     rule: "a review is commissioned when the builder's report or the captain asks for one",
-    home: "core",
+    home: { guide: "delivery" },
     says: "when a builder's report or the captain asks for one, spawn_crewmate with review_of naming that task and the user's words",
   },
   {
     rule: "what each care asks is the care guidance's, never a hold of the host's",
-    home: "core",
+    home: { guide: "delivery" },
     says: "what each care asks is the care guidance's, never a hold of the host's",
   },
   {
     rule: "every fix and review steer carries the captain's latest decision",
-    home: "core",
+    home: { guide: "delivery" },
     says: "Carry the latest captain decision into every fix and review steer; a genuinely new, materially different problem is still reviewable.",
   },
   {
@@ -277,7 +294,7 @@ const LEDGER: { rule: string; home: Home; says: string }[] = [
   // FI3-566 removes repeats from the captain-approved sequences seed.
   {
     rule: "a continuation waits on its origin before it starts when ready",
-    home: "core",
+    home: { guide: "follow-ups" },
     says: "first link_tasks blocks from origin to filing, then set update_task start_policy when-ready",
   },
   {
@@ -426,7 +443,7 @@ const LEDGER: { rule: string; home: Home; says: string }[] = [
   {
     rule: "a parent completes with its last step",
     home: "sequences",
-    says: "The parent completes when its last step merges.",
+    says: "The parent completes when its last step merges",
   },
   {
     rule: "a delivery ask leaves the repository's default as it was",
@@ -449,7 +466,7 @@ const LEDGER: { rule: string; home: Home; says: string }[] = [
   },
   {
     rule: "what an escalation spawn carries over",
-    home: "core",
+    home: { guide: "escalation" },
     says: "spawn_crewmate again with escalate_from naming that task, their words verbatim as user_words, and the original goal",
   },
   {
@@ -581,12 +598,12 @@ const LEDGER: { rule: string; home: Home; says: string }[] = [
   },
   {
     rule: "flowing text in a figure is foreignObject",
-    home: "authoring",
+    home: { guide: "figures" },
     says: "text elements do not wrap, so shorten labels or use foreignObject for flowing text",
   },
   {
     rule: "each figure lights its own element",
-    home: "authoring",
+    home: { guide: "figures" },
     says: "one accent per figure, not per card",
   },
   {
@@ -603,7 +620,7 @@ const LEDGER: { rule: string; home: Home; says: string }[] = [
   // The same piece: update_task no longer restates the separate basis-then-start call.
   {
     rule: "a missing basis is set, and read back, before a separate start",
-    home: "handoff",
+    home: { guide: "plans" },
     says: "call update_task basis first, read success, then call update_task start_now separately",
   },
   // INF-490: an enforced rule is said once, as its refusal; a rule a wake or
@@ -668,7 +685,7 @@ const LEDGER: { rule: string; home: Home; says: string }[] = [
   },
   {
     rule: "a piece's basis is the approved answer whatever its kind",
-    home: "handoff",
+    home: { guide: "plans" },
     says: "naming the answer's task as basis - the chosen plan or investigation",
   },
   {
@@ -920,7 +937,8 @@ describe("every rule the trim took out of one text is still served (contract v4.
       if (home === "authoring") return FIRSTMATE_CARD_AUTHORING;
       if (home === "replies") return CARD_REPLY;
       if (home === "handoff") return FIRSTMATE_HANDOFF;
-      if (home === "sequences") return SEQUENCES_SEED;
+      if (home === "sequences") return sequencesGuide();
+      if ("guide" in home) return FIRSTMATE_GUIDES[home.guide];
       if ("wake" in home) return renderWake({ facts: WAKES[home.wake] });
       if ("refusal" in home) return REFUSALS[home.refusal];
       const tool = served.find((candidate) => candidate.name === home.tool);
@@ -950,10 +968,16 @@ describe("every rule the trim took out of one text is still served (contract v4.
     expect(systemPrompt).toContain(FIRSTMATE_CARD_AUTHORING);
     expect(systemPrompt).toContain(CARD_REPLY);
     expect(systemPrompt).toContain(FIRSTMATE_HANDOFF);
-    expect(systemPrompt).toContain(SEQUENCES_SEED.trim());
+    // The sequences home is the guide its index line names, read whole when it is needed.
+    expect(systemPrompt).toMatch(/^- sequences \(/m);
     const tools = new Set(served.map((tool) => tool.name));
     for (const { home } of [...LEDGER, ...PROTECTED]) {
       if (typeof home !== "string" && "tool" in home) expect(tools, home.tool).toContain(home.tool);
+      // A guide's home is served by the read the core's GUIDES line names it for.
+      if (typeof home !== "string" && "guide" in home)
+        expect(flat(FIRSTMATE_PROMPT_CORE.slice(FIRSTMATE_PROMPT_CORE.indexOf("GUIDES")))).toMatch(
+          new RegExp(`\\b${home.guide}\\b`),
+        );
     }
   });
 

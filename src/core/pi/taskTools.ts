@@ -208,7 +208,7 @@ const START_POLICY = stringEnum(START_POLICY_VALUES, {
 
 function undeclaredPrerequisites(verb: "filed" | "changed") {
   return {
-    text: `Nothing was ${verb}. Follow HANDOFF. Queued work must declare blocked_by in this call, as create_task's blocked_by says.`,
+    text: `Nothing was ${verb}. Follow HANDOFF and the plans guide. Queued work must declare blocked_by in this call, as create_task's blocked_by says.`,
     details: { refusal: { kind: "undeclared-prerequisites" } },
   };
 }

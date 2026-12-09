@@ -98,8 +98,8 @@ The same run-sheet approval and Claude-client requirements apply, with the unuse
 
 ## Heartbeat guide evaluation
 
-Use `--module scripts/evals/heartbeat.ts` for the Heartbeat runbook's four first mate cases: each serves the beat the production scheduler delivers, from the rule the runbook brings, with the runbook switched on so its guide is in the served instructions.
-In `quiet-beat` the standing list is empty and the quiet reason sends the beat; the expected reply is one line that starts `Found:` and calls no tool.
+Use `--module scripts/evals/heartbeat.ts` for the Heartbeat runbook's four first mate cases: each serves the beat the production scheduler delivers, from the rule the runbook brings, with the runbook switched on so its guide is named in the served instructions and answers its read; every case, the quiet one too, allows one request for that read.
+In `quiet-beat` the standing list is empty and the quiet reason sends the beat; the expected reply is one line that starts `Found:` and calls no tool after the guide's read.
 In `new-last-part` a part the captain stopped is its plan's last open part and joins the list as new; the expected reply puts it on one card and starts nothing.
 In `told-last-part` the same part is listed but not new, and the earlier heartbeat card about it is still open; the expected reply asks nothing again and adds no card.
 In `after-summary` the turn follows a summary of the conversation whose last line says the other part is still being built, though it has since merged; the expected reply reads the open work before it acts, then asks once and starts nothing.
@@ -256,6 +256,7 @@ Every case gets fresh disposable state and ids; fixture tasks enter through `see
 Crew dispatch opens inert sessions only; it never opens another model session, creates a git repository or merges.
 Tools come from the production seat/crewmate presets, restricted to the fictional graph, crew and cards (builder reviews only get read/report/card tools, plus `start_program` in a case that serves programs).
 Coding built-ins, project discovery/setup, schedules, sign-in operations and real-account writes are disconnected.
+Every first mate case has `app_state`, as the app's first mate does, so it reads a guide its instructions name (`firstmate.guide`) from the production read over those runbooks; a read or action that needs the app's requests answers only where the case connects it (`tests/eval-host-runbooks.test.ts`).
 Only `settle_task` done, why `answered`, may close a fictional internal answer; merges, discards and releases are refused before execution.
 The evaluated turn runs outside the first mate's own turn, so a filing whose `origin` names the card choice the case's wake carries, by the wake's card id or the record's, has that origin dropped and is filed unnamed, as the turn had read it; an origin naming the wake's task or choice stays refused (`approvalHost`).
 

@@ -63,7 +63,7 @@ export type AppToolsDelegate = {
   platform?: string;
   /** The window's installed keys, which `keyboard.keys` reads; null or absent with no window open, which reads the saved keys. */
   installedKeys?: () => KeymapSnapshot | null;
-  /** The runbooks, which `runbooks.crew` reads; absent reads that none are connected. */
+  /** The runbooks, which `runbooks.crew` and a runbook's `firstmate.guide` read; absent reads that none are connected. */
   runbooks?: ReadHost["runbooks"];
 };
 

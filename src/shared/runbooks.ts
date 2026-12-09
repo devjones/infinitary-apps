@@ -96,6 +96,12 @@ export const runbookManifestSchema = z.strictObject({
   version: z.string().min(1).optional(),
   panels: z.array(z.string()).optional(),
   firstmate: z.string().optional(),
+  /**
+   * The moment the first mate reads its first-mate guide, as the one line
+   * the guide index serves in its place (docs/runbooks.md, "Serving and
+   * switches"); absent, the description stands in.
+   */
+  firstmateWhen: z.string().min(1).optional(),
   crew: z.union([runbookSectionSchema, z.array(runbookSectionSchema)]).optional(),
   skills: z.string().optional(),
   parts: z.string().optional(),

@@ -1504,6 +1504,7 @@ export class CrewStarts {
           blocker: { id: dead.id, key: dead.key || dead.id, title: dead.title },
           edgeGeneration: generation,
           closed: dead.closedReason ?? "dropped",
+          ...(record.shape?.side_effect ? { sideEffect: true } : {}),
         },
       },
       "agent",

@@ -10,8 +10,8 @@ import { LOCAL_CONTEXT_RESERVE } from "../../src/core/pi/ollamaStream";
  *
  * Each budget is derived from the smallest local window; only the captain
  * raises one, when a trim finds that what every task needs no longer fits.
- * The captain raised the first mate's by half when the first trim under
- * "How a trim works" found its always-needed rules over the budget, and a
+ * The first mate's budget is its derived one, since its situational guides
+ * moved behind a read, and the captain raised a
  * crewmate's by 4,096 tokens when the trim after the per-task notes were
  * counted stopped at moves of conditional text the captain did not pick.
  * INF-2930's plan, which the captain approved ("fail only if we exceed budget
@@ -36,14 +36,11 @@ const CREWMATE_DERIVED_BUDGET = WINDOW_AFTER_RESERVE / 2;
 export const CREWMATE_BUDGET = CREWMATE_DERIVED_BUDGET + 4_096;
 
 /**
- * The first mate's budget before the raise: the window less ten status
- * blocks of the size FI3-539 recorded (2,938 tokens) and the 4,096 recent
- * tokens shortening always keeps, which is 19,772.
+ * The first mate's budget: the window less ten status blocks of the size
+ * FI3-539 recorded (2,938 tokens) and the 4,096 recent tokens shortening
+ * always keeps, which is 19,772.
  */
-const FIRSTMATE_DERIVED_BUDGET = WINDOW_AFTER_RESERVE - (10 * 2_938 + 4_096);
-
-/** The captain's raise of the first mate's budget, by half. */
-export const FIRSTMATE_BUDGET = Math.floor(FIRSTMATE_DERIVED_BUDGET * 1.5);
+export const FIRSTMATE_BUDGET = WINDOW_AFTER_RESERVE - (10 * 2_938 + 4_096);
 
 /** The conversation the smallest local window still promises the first mate. */
 export const FIRSTMATE_PROMISED_CONVERSATION = WINDOW_AFTER_RESERVE - FIRSTMATE_BUDGET;
@@ -52,8 +49,8 @@ export const FIRSTMATE_PROMISED_CONVERSATION = WINDOW_AFTER_RESERVE - FIRSTMATE_
 const HARD_LINE_FACTOR = 1.5;
 
 /**
- * The first mate's raised budget's hard line sits a quarter over it, as the
- * approved plan's raise said, so the smallest local window keeps room for a
+ * The first mate's hard line sits a quarter over its budget, as the approved
+ * plan's earlier raise said, so the smallest local window keeps room for a
  * conversation. A crewmate's raised budget keeps the one-and-a-half hard line
  * the captain's raise stated.
  */

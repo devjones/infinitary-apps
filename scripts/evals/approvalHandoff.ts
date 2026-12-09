@@ -108,8 +108,8 @@ export type ApprovalCase = {
     "availableModels" | "quotaModels" | "slotsOf" | "listedModels" | "offeredModels" | "routingRung"
   >;
   /**
-   * Serve `app_state`, its reads answered by this stand-in for the core's requests; any other
-   * app effect stays disconnected.
+   * Answers the core requests `app_state`'s reads make, as this stand-in; any other app effect
+   * stays disconnected.
    */
   appReads?: (channel: string, args: unknown[]) => Promise<unknown>;
   /**

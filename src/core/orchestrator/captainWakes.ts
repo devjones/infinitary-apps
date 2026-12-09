@@ -901,7 +901,7 @@ export const CAPTAIN_WORDS: KindWords<CaptainFacts> = {
           tool: "tasks",
           arguments: { key: facts.handoff.task.key || facts.handoff.task.id },
         },
-        next: `This receipt is not the plan. For any choice that files, starts or saves work, use read to recover the full report, closing offer and submitted answers before acting. Judge the choice by meaning, not its label: ${APPROVE_AND_BUILD}, ${START_THE_NEXT_STEP} and ${SAVE_AND_DEFER} are examples, not an allowlist. Routine acknowledgements and choices that abandon work (for example, ${ABANDON}) need no read. Follow HANDOFF: reuse an existing successor for authorized work, save deferred work unstarted, and keep design-only and later gates.${facts.handoff.automatic ? ` ${AUTOMATIC_ANSWER_WORDS}` : ""}`,
+        next: `This receipt is not the plan. For any choice that files, starts or saves work, use read to recover the full report, closing offer and submitted answers before acting. Judge the choice by meaning, not its label: ${APPROVE_AND_BUILD}, ${START_THE_NEXT_STEP} and ${SAVE_AND_DEFER} are examples, not an allowlist. Routine acknowledgements and choices that abandon work (for example, ${ABANDON}) need no read. Follow HANDOFF and the plans guide: reuse an existing successor for authorized work, save deferred work unstarted, and keep design-only and later gates.${facts.handoff.automatic ? ` ${AUTOMATIC_ANSWER_WORDS}` : ""}`,
       })}${carriedText(facts.carried, "firstmate")}`,
     );
   },

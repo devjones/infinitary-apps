@@ -21,6 +21,7 @@ import { crewmateSessionSpec } from "../../src/core/orchestrator/crewSession.ts"
 import { firstmateContractStamp, seatSessionSpec } from "../../src/core/orchestrator/seat.ts";
 import { renderBasisSection } from "../../src/core/orchestrator/intentBrief.ts";
 import { APP_READS, appReadList } from "../../src/core/pi/appReads.ts";
+import { GUIDE_READ } from "../../src/core/prompts/firstmateGuides.ts";
 import { PI_CONTROL_PROFILE } from "../../src/core/pi/session.ts";
 import type { ModelRuntime } from "../../src/core/pi/types.ts";
 import type { BoundTool, ToolOutput } from "../../src/core/session/tools.ts";
@@ -574,7 +575,9 @@ export async function approvalHost(
           "close_card",
           ...(knowledge ? ["knowledge"] : []),
           ...(knowledge || appActions.length ? ["app_change"] : []),
-          ...(test.appReads || appActions.length ? ["app_state"] : []),
+          // Served as in the app, so the first mate can read its guides; a read or
+          // action that needs the app's requests answers only where the case connects it.
+          "app_state",
         ]
       : [
           "tasks",
@@ -679,7 +682,14 @@ export async function approvalHost(
   const caseTool = (tool: BoundTool): BoundTool => ({
     ...tool,
     run: async (args: unknown) => {
-      if (tool.name === "app_state" && appActions.length) return connectedAppState(args);
+      // A guide read answers from the production read over the host's bundled
+      // runbooks, which touches no app store.
+      if (
+        tool.name === "app_state" &&
+        appActions.length &&
+        (args as { read?: unknown } | undefined)?.read !== GUIDE_READ
+      )
+        return connectedAppState(args);
       const answer = await tool.run(withoutReadOrigin(actualArgs(args)));
       await settled();
       return answer;
@@ -764,6 +774,17 @@ export async function approvalHost(
       if (name === "settle_task" && args.mode === "done" && args.why === "answered") {
         const task = tasks.resolve(String(args.task_id));
         return task?.status === "done" && task.closedReason === "answered" ? "success" : "refused";
+      }
+      if (name === "emit_card" && typeof args.body !== "string" && typeof args.reply === "string") {
+        // A reply-only emit_card writes a line on the card's thread and leaves the card as it
+        // was, so its effect is that line in the real thread, never a shown body. Scored as a
+        // refusal it cut the whole sheet after the first case.
+        const reply = args.reply.trim();
+        return cards
+          .messages(String(args.id ?? ""))
+          .some((message) => message.who === "firstmate" && message.text.includes(reply))
+          ? "success"
+          : "refused";
       }
       if (name === "emit_card") {
         // Read the real store, including revised cards; never score a proposed card as shown.

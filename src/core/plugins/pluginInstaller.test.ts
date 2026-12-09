@@ -26,6 +26,7 @@ import { READ_WORDS, viewWords } from "@shared/vocabulary";
 import { describe, expect, it, vi } from "vitest";
 import { freshDatabase } from "../../../tests/helpers/database";
 import { fakeBinding, fakeSessionFactory } from "../../../tests/helpers/fakeSession";
+import { runbookGuidesRead } from "../../../tests/helpers/firstmateGuides";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { CrewSupervisor } from "../orchestrator/crewSupervisor";
 import { appPathsFor } from "../paths";
@@ -1277,7 +1278,7 @@ describe("adding runbooks through the panel installer's consent", () => {
         h.supervisor.cardActions.act(consentCardId(id), "decline");
         await h.settled();
         expect(h.records.pending()).toEqual([]);
-        expect(h.books.firstmate().text).not.toContain("# Studio workflows");
+        expect(runbookGuidesRead(h.books)).not.toContain("# Studio workflows");
         await h.installer.install({ source, spec: dir });
         const pin = h.records.get(id)?.pending?.pinned;
         if (source === "path") expect(pin).toMatch(/^sha256:[0-9a-f]{64}$/);
@@ -1287,7 +1288,7 @@ describe("adding runbooks through the panel installer's consent", () => {
         await h.settled();
         expect(h.records.get(id)).toMatchObject({ kind: "runbook", pending: null, pinned: pin });
         expect(h.books.list().find((book) => book.id === "sequences")?.enabled).toBe(false);
-        expect(h.books.firstmate().text).toContain("# Studio workflows");
+        expect(runbookGuidesRead(h.books)).toContain("# Studio workflows");
         expect(h.feed()).toEqual([runbookAddedLine(title, "Studio", "Common workflows")]);
         // The click that adds the runbook agrees to its panel: the record keeps
         // the grant, and the panel shows under the name of the runbook it replaces.
@@ -1379,7 +1380,7 @@ describe("adding runbooks through the panel installer's consent", () => {
         expect(h.store.get("token-watch", "seen")).toBe(2);
         expect(h.store.get("sequences-token-watch", "seen")).toBe(3);
         expect(h.books.list().some((book) => book.id === id)).toBe(false);
-        expect(h.books.firstmate().text).not.toContain("# Studio workflows");
+        expect(runbookGuidesRead(h.books)).not.toContain("# Studio workflows");
         expect(h.feed().at(-1)).toBe(runbookRemovedLine(title, "Studio"));
         expect(h.installed().map((panel) => panel.id)).toEqual(["token-watch"]);
       } finally {
