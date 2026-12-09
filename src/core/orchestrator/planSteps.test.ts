@@ -258,6 +258,7 @@ describe("the first mate's update_task start_plan", () => {
           {
             id: "guard",
             title: "Add the sign-in guard",
+            kind: "implement",
             goal: "Never offer a sign-in Google has not verified.",
             needs: [],
           },
@@ -344,6 +345,7 @@ describe("an approved plan's chain", () => {
     const parts = Array.from({ length: 30 }, (_, index) => ({
       id: `piece-${index + 1}`,
       title: `Build piece ${index + 1}`,
+      kind: "implement",
       goal: `Build piece ${index + 1} of the Gemini sign-in.`,
       needs: index ? [{ on: `piece-${index}` }] : [],
     }));
@@ -370,18 +372,21 @@ describe("an approved plan's chain", () => {
         {
           id: "part-1",
           title: "Keep each part's needs",
+          kind: "implement",
           goal: "Plan cards declare parts.",
           needs: [],
         },
         {
           id: "part-2",
           title: "Show the chain on the plan card",
+          kind: "implement",
           goal: "Draw the chain.",
           needs: [{ on: "part-1" }],
         },
         {
           id: "part-3",
           title: "Teach the planner the chain",
+          kind: "implement",
           goal: "Served words.",
           needs: [{ on: "part-2", moment: "merged", why: "the release that ships the chain" }],
         },
@@ -439,6 +444,7 @@ describe("an approved plan's chain", () => {
     const PHONE = {
       id: "phone",
       title: "Show the chain on the phone",
+      kind: "implement",
       goal: "The phone draws the chain.",
       when: { question: "show-chain", values: ["draw"] },
       needs: [{ on: "guard" }],
@@ -487,6 +493,7 @@ describe("an approved plan's chain", () => {
         {
           id: "site",
           title: "Link the sign-in from the site",
+          kind: "implement",
           goal: "The site links it.",
           repo: site.name,
           needs: [{ on: "guard" }],
@@ -1040,10 +1047,17 @@ describe("a part that waits for an outside event", () => {
     };
   }
 
-  const GUARD_PART = { id: "guard", title: "Add the sign-in guard", goal: "Guard it.", needs: [] };
+  const GUARD_PART = {
+    id: "guard",
+    title: "Add the sign-in guard",
+    kind: "implement",
+    goal: "Guard it.",
+    needs: [],
+  };
   const SIGN_IN_PART = {
     id: "sign-in",
     title: "Add the provider sign-in",
+    kind: "implement",
     goal: "Offer the sign-in once the library ships it.",
     needs: [{ on: "guard", moment: "merged", why: "a release that holds the guard" }],
     waits_for: "outside",
@@ -1051,6 +1065,7 @@ describe("a part that waits for an outside event", () => {
   const DOCS_PART = {
     id: "docs",
     title: "Document the provider sign-in",
+    kind: "implement",
     goal: "Say how to sign in.",
     needs: [],
     waits_for: "outside",
@@ -1274,7 +1289,9 @@ describe("parts on a card that is not a plan's", () => {
           { id: "strict", label: "Strict", default: true },
           { id: "loose", label: "Loose" },
         ],
-        parts: [{ id: "guard", title: "Add the guard", goal: "Guard it.", needs: [] }],
+        parts: [
+          { id: "guard", title: "Add the guard", kind: "implement", goal: "Guard it.", needs: [] },
+        ],
       } as never),
     ).rejects.toThrow("parts are for an answer task's plan card");
   });

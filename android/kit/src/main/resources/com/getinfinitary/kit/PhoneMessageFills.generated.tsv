@@ -3448,6 +3448,7 @@ planNeedTaskApproved	key,title
 planNeedTaskDone	key,title	
 planNeedTaskMerged	key,title	
 planNeedTaskMergedFor	key,title,why	
+planPartAnswers		
 planPartCareful	part	
 planPartOnlyIf	choice	
 planPartPlansFirst		

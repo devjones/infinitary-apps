@@ -29,7 +29,7 @@ source:
   "#merge-cards":
     "2d88f0eeb6edcf79"
   "#things-only-you-can-do":
-    "57e2669030332ef6"
+    "d39bbaa28c28f5ec"
   "#past-cards":
     "db44c21a731ab8a2"
 title: Karten und Entscheidungen
@@ -256,7 +256,7 @@ Seine Karte listet ihn unter „Schritte, die nur du erledigen kannst“ auf, un
 Ein Plan in Teilen zeigt „Wann jeder Teil und Schritt startet“ als Diagramm nach seinem eigenen Text und seinen Fragen, mit diesen Schritten direkt danach; jeder andere Plan listet seine Schritte ganz oben auf.
 Im Diagramm ist jeder Teil und Schritt ein Balken dort, wo er startet, etwa sobald du den Plan freigibst oder sobald ein früherer Teil zusammengeführt ist, mit einer gestrichelten Linie von allem, worauf er wartet.
 Jeder Balken ist gleich lang: Die App kennt die Reihenfolge, in der Teile starten, nicht wie lange einer dauert.
-Eine Legende unter dem Diagramm nennt jede Markierung, die es zeichnet, und das Häkchen für ein sorgfältiges Review eines Teils steht in seiner Zeile.
+Eine Legende unter dem Diagramm nennt jede Markierung, die es zeichnet, und ein Teil, der eine Änderung liefert, hat sein Häkchen für ein sorgfältiges Review in seiner Zeile; ein Teil, der nur eine Antwort findet, sagt, dass er nichts ändert, und hat kein Häkchen.
 Wenn jeder Teil und Schritt startet, sobald du den Plan freigibst, listet die Karte sie ohne Diagramm auf, jeweils mit seinem Start, seiner Bedingung und seinem Häkchen für ein sorgfältiges Review.
 Die Karte eines Schritts kommt erst, wenn die Crew die Arbeit erledigt hat, die der Schritt braucht.
 

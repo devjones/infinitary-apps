@@ -3959,6 +3959,7 @@
     <string name="planNeedTaskDone">%1$s «%2$s» esté terminada</string>
     <string name="planNeedTaskMerged">%1$s «%2$s» se fusione</string>
     <string name="planNeedTaskMergedFor">%1$s «%2$s» se fusione (para %3$s)</string>
+    <string name="planPartAnswers">Encuentra la respuesta y no cambia nada</string>
     <string name="planPartCareful">Construir la parte %1$s con una revisión cuidadosa</string>
     <string name="planPartOnlyIf">Solo si eliges «%1$s»</string>
     <string name="planPartPlansFirst">Primero planifica y te pregunta antes de construir</string>

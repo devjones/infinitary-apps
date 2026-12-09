@@ -3705,6 +3705,7 @@
     <string name="planNeedTaskDone">%1$s “%2$s” hoàn thành</string>
     <string name="planNeedTaskMerged">%1$s “%2$s” được gộp</string>
     <string name="planNeedTaskMergedFor">%1$s “%2$s” được gộp, để %3$s</string>
+    <string name="planPartAnswers">Tìm câu trả lời và không thay đổi gì</string>
     <string name="planPartCareful">Xây dựng phần %1$s kèm lượt rà soát cẩn thận</string>
     <string name="planPartOnlyIf">Chỉ khi bạn chọn “%1$s”</string>
     <string name="planPartPlansFirst">Lập kế hoạch trước và hỏi bạn trước khi xây dựng</string>

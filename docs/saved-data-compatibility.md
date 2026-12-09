@@ -925,6 +925,14 @@ A chain saved before the `why` was asked for parses as it was, and `start_plan` 
 Its card's strip words such a need as before, with no reason.
 An older build drops the `why` when it reads the chain and files the part as it did.
 
+## Plan parts saved without a kind
+
+A plan part's `kind` takes the change kinds `implement`, `fix` and `chore` and the answer kinds `research`, `reproduce`, `retrieval` and `plan` (`planPartKindSchema`, `docs/task-graph.md`, "An approved plan's chain"), saved in the plan's kept chain on its `requiredActionOffer` JSON, so no migration marks it and no saved row changes.
+A chain saved before kinds were asked for parses as it was, and `start_plan` files a part with no kind as `implement`, as before: only a new card must name one (`missingKindRefusal`).
+Its card's strip draws such a part as a change part, with its careful review tick.
+An older build reads a saved part's kind without checking it and files the read-only constraint only for `plan`, so it files a part of another answer kind as a change; a computer that runs work never sends such a card to an older home (`plan-part-answer-kinds`).
+`planAnswerParts.test.ts` files a saved part with no kind as `implement`.
+
 ## A task assigned to the first mate
 
 `doer` on a task's shape (`WorkShape.doer`, `docs/task-graph.md`, "A task assigned to the first mate") rides the existing `task_contracts` JSON, so no migration marks it and no existing row changes.

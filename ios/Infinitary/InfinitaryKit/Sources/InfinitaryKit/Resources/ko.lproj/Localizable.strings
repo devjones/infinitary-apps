@@ -3322,6 +3322,7 @@
 "planNeedTaskDone" = "%1$@ ‘%2$@’이(가) 끝나면";
 "planNeedTaskMerged" = "%1$@ ‘%2$@’이(가) 병합되면";
 "planNeedTaskMergedFor" = "%1$@ ‘%2$@’이(가) 병합되면 (%3$@을(를) 위해)";
+"planPartAnswers" = "답을 찾고, 아무것도 바꾸지 않아요";
 "planPartCareful" = "%1$@번 부분을 신중한 검토를 거쳐 만들기";
 "planPartOnlyIf" = "‘%1$@’을(를) 고른 경우에만";
 "planPartPlansFirst" = "먼저 계획하고, 만들기 전에 물어봐요";

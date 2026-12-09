@@ -3322,6 +3322,7 @@
 "planNeedTaskDone" = "%1$@ «%2$@» готова";
 "planNeedTaskMerged" = "%1$@ «%2$@» слита";
 "planNeedTaskMergedFor" = "%1$@ «%2$@» слита — для: %3$@";
+"planPartAnswers" = "Находит ответ и ничего не меняет";
 "planPartCareful" = "Сделать часть %1$@ с тщательным ревью";
 "planPartOnlyIf" = "Только если вы выберете «%1$@»";
 "planPartPlansFirst" = "Сначала составляет план и спрашивает вас, прежде чем делать";

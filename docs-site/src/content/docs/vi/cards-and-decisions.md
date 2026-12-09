@@ -29,7 +29,7 @@ source:
   "#merge-cards":
     "2d88f0eeb6edcf79"
   "#things-only-you-can-do":
-    "57e2669030332ef6"
+    "d39bbaa28c28f5ec"
   "#past-cards":
     "db44c21a731ab8a2"
 title: Thẻ và quyết định
@@ -256,7 +256,7 @@ Thẻ của kế hoạch liệt kê bước đó dưới “Các bước chỉ b
 Một kế hoạch được chia thành nhiều phần hiển thị “Thời điểm bắt đầu của từng phần và bước” dưới dạng biểu đồ sau lời và câu hỏi của chính nó, với các bước này ngay sau biểu đồ; mọi kế hoạch khác liệt kê các bước của mình ở đầu thẻ.
 Trong biểu đồ, mỗi phần và bước là một thanh đặt tại chỗ nó bắt đầu, chẳng hạn khi bạn phê duyệt kế hoạch hoặc ngay khi một phần trước đó được gộp, với một đường nét đứt từ mỗi thứ mà nó chờ.
 Mọi thanh đều dài như nhau: ứng dụng biết thứ tự các phần bắt đầu, chứ không biết mỗi phần mất bao lâu.
-Một chú giải dưới biểu đồ nêu tên từng ký hiệu mà biểu đồ vẽ, và dấu tích rà soát cẩn thận của một phần nằm trong hàng của phần đó.
+Một chú giải dưới biểu đồ nêu tên từng ký hiệu mà biểu đồ vẽ, và một phần đưa ra thay đổi có dấu tích rà soát cẩn thận trong hàng của nó; một phần chỉ tìm câu trả lời thì ghi rằng nó không thay đổi gì và không có dấu tích.
 Khi mọi phần và bước đều bắt đầu ngay khi bạn phê duyệt kế hoạch, thẻ liệt kê chúng mà không có biểu đồ, mỗi mục kèm thời điểm bắt đầu, điều kiện và dấu tích rà soát cẩn thận của nó.
 Thẻ của một bước chỉ đến khi thủy thủ đoàn đã làm xong công việc mà bước đó cần.
 

@@ -3832,6 +3832,7 @@
     <string name="planNeedTaskDone">%1$s “%2$s” is done</string>
     <string name="planNeedTaskMerged">%1$s “%2$s” merges</string>
     <string name="planNeedTaskMergedFor">%1$s “%2$s” merges, for %3$s</string>
+    <string name="planPartAnswers">Finds the answer and changes nothing</string>
     <string name="planPartCareful">Build part %1$s with a careful review</string>
     <string name="planPartOnlyIf">Only if you choose “%1$s”</string>
     <string name="planPartPlansFirst">Plans first, and asks you before it builds</string>

@@ -3322,6 +3322,7 @@
 "planNeedTaskDone" = "اكتمال %1$@ «%2$@»";
 "planNeedTaskMerged" = "دمج %1$@ «%2$@»";
 "planNeedTaskMergedFor" = "دمج %1$@ «%2$@» (من أجل %3$@)";
+"planPartAnswers" = "يجد الإجابة ولا يغيّر شيئًا";
 "planPartCareful" = "بناء الجزء %1$@ مع مراجعة متأنية";
 "planPartOnlyIf" = "فقط إذا اخترت «%1$@»";
 "planPartPlansFirst" = "يضع خطة أولًا، ويسألك قبل أن يبني";

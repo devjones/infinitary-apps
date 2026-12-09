@@ -3322,6 +3322,7 @@
 "planNeedTaskDone" = "%1$@ “%2$@” is done";
 "planNeedTaskMerged" = "%1$@ “%2$@” merges";
 "planNeedTaskMergedFor" = "%1$@ “%2$@” merges, for %3$@";
+"planPartAnswers" = "Finds the answer and changes nothing";
 "planPartCareful" = "Build part %1$@ with a careful review";
 "planPartOnlyIf" = "Only if you choose “%1$@”";
 "planPartPlansFirst" = "Plans first, and asks you before it builds";

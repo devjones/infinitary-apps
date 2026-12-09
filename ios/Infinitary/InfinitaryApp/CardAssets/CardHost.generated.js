@@ -79970,6 +79970,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `${key} “${title}” merges, for ${why}`;
   }
+  function planPartAnswers() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يجد الإجابة ولا يغيّر شيئًا`;
+      case "de":
+        return `Findet die Antwort und ändert nichts`;
+      case "es":
+        return `Encuentra la respuesta y no cambia nada`;
+      case "fr":
+        return `Trouve la réponse et ne modifie rien`;
+      case "ja":
+        return `答えを見つけ、何も変更しません`;
+      case "ko":
+        return `답을 찾고, 아무것도 바꾸지 않아요`;
+      case "pt-BR":
+        return `Encontra a resposta e não altera nada`;
+      case "ru":
+        return `Находит ответ и ничего не меняет`;
+      case "vi":
+        return `Tìm câu trả lời và không thay đổi gì`;
+      case "zh-Hans":
+        return `找出答案，不做任何更改`;
+      case "zh-Hant":
+        return `找出答案，不做任何變更`;
+      case "en-XA":
+        return `[Ƒîñðš ţĥé áñšŵéŕ áñð çĥáñĝéš ñöţĥîñĝ ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Finds the answer and changes nothing‬`;
+    }
+    return `Finds the answer and changes nothing`;
+  }
   function planPartCareful(input2) {
     const part = input2.part;
     switch (currentLanguage()) {
@@ -190493,6 +190524,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     planNeedTaskDone,
     planNeedTaskMerged,
     planNeedTaskMergedFor,
+    planPartAnswers,
     planPartCareful,
     planPartOnlyIf,
     planPartPlansFirst,
@@ -195882,6 +195914,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "planNeedTaskDone": ["key", "title"],
     "planNeedTaskMerged": ["key", "title"],
     "planNeedTaskMergedFor": ["key", "title", "why"],
+    "planPartAnswers": [],
     "planPartCareful": ["part"],
     "planPartOnlyIf": ["choice"],
     "planPartPlansFirst": [],

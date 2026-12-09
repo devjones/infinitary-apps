@@ -4086,6 +4086,7 @@
     <string name="planNeedTaskDone">%1$s «%2$s» готова</string>
     <string name="planNeedTaskMerged">%1$s «%2$s» слита</string>
     <string name="planNeedTaskMergedFor">%1$s «%2$s» слита — для: %3$s</string>
+    <string name="planPartAnswers">Находит ответ и ничего не меняет</string>
     <string name="planPartCareful">Сделать часть %1$s с тщательным ревью</string>
     <string name="planPartOnlyIf">Только если вы выберете «%1$s»</string>
     <string name="planPartPlansFirst">Сначала составляет план и спрашивает вас, прежде чем делать</string>

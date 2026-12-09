@@ -1,15 +1,18 @@
 import type { CardAnswer } from "@shared/cards";
 import {
+  isAnswerPart,
   type PlanChain,
   type PlanChange,
   type PlanEvent,
   type PlanNeed,
   type PlanPart,
+  type PlanPartKind,
   planChangesSchema,
   planPartsSchema,
 } from "@shared/planParts";
 import type { RepoView } from "@shared/repos";
 import type { RequiredAction } from "@shared/requiredActions";
+import { KINDS_BY_DELIVERABLE } from "@shared/routingPolicy";
 import { zodRefusal } from "@shared/zodRefusal";
 import type { SpawnIntent } from "../orchestrator/intentBrief";
 import type { TaskGate, TaskRecord } from "../storage/taskRecords";
@@ -98,6 +101,52 @@ export function mergedNeedRefusal(
       if (need.moment === "merged" && !need.why)
         // i18n-exempt: served only to the model that declared or files the chain
         return `part ${part.id} needs ${need.on} merged without a why. Approved, the default, covers a need on that work's code, files or generated output: its approved version holds them, and on batched pull requests the part starts on that version and merges behind it. Give merged only when something outside the part's working copy must see that work merged or released, such as a release, a deploy or a workflow that runs only from the default branch, and say what in why; otherwise give approved.`;
+  return undefined;
+}
+
+/**
+ * Why a new card's part names no kind, or undefined: the planner says what
+ * each part delivers, so a part that finds something out is never filed as a
+ * change by omission (#401, INF-10746; the captain's answer on INF-10751's
+ * plan, "Refuse the card until the planner names a kind"). A chain saved
+ * before kinds were asked for files as it was, so emit_card checks it, never
+ * the saved chain.
+ */
+export function missingKindRefusal(
+  parts: readonly { id: string; kind?: PlanPartKind | undefined }[],
+): string | undefined {
+  const unnamed = parts.find((part) => part.kind === undefined);
+  return unnamed
+    ? // i18n-exempt: served only to the model that declares the chain
+      `part ${unnamed.id} names no kind. Give each part the kind of what it delivers: ${KIND_WORDS}.`
+    : undefined;
+}
+
+/** Each part kind and what it files, as a refusal names them. */
+// i18n-exempt: served only to the model that declares the chain
+const KIND_WORDS = `a change kind (${KINDS_BY_DELIVERABLE.change.join(", ")}) ships through its project's delivery; an answer kind (${KINDS_BY_DELIVERABLE.answer.join(", ")}) finds something out, changes nothing and opens no pull request`;
+
+/**
+ * Why a new declaration asks of an answer part what only a change has, or
+ * undefined: a careful review (`review`), since an answer has no merge
+ * policy to review, or a merged need on it, since an answer never merges.
+ * `needing` names the parts whose needs are new words; `parts` gives every
+ * part's kind.
+ */
+export function answerPartRefusal(
+  parts: readonly Pick<PlanPart, "id" | "kind" | "review">[],
+  needing: readonly { id: string; needs?: readonly PlanNeed[] | undefined }[],
+): string | undefined {
+  const answers = new Set(parts.filter(isAnswerPart).map((part) => part.id));
+  const reviewed = parts.find((part) => answers.has(part.id) && part.review);
+  if (reviewed)
+    // i18n-exempt: served only to the model that declares the chain
+    return `part ${reviewed.id} is an answer (${reviewed.kind}) with a review reason. An answer ships nothing to review, so its row has no careful review tick: drop review, or give a change kind if the part ships a change.`;
+  for (const part of needing)
+    for (const need of part.needs ?? [])
+      if (need.moment === "merged" && answers.has(need.on))
+        // i18n-exempt: served only to the model that declares the chain
+        return `part ${part.id} needs ${need.on} merged, but ${need.on} is an answer, which never merges. Give approved: a need on an answer waits for its answer.`;
   return undefined;
 }
 
@@ -205,13 +254,15 @@ export function splitPlanDeclaration(
 }
 
 /**
- * Whether a plan card's strip draws a careful review tick on each part's
- * row: on every card that declares parts, one included, since a plan of one
- * part is the captain's only place to ask for a careful build of it
- * (INF-9056, the captain: "one part still needs to offer that option").
+ * Whether a plan card's strip draws careful review ticks: on every card
+ * with a part that ships a change, one included, since a plan of one part
+ * is the captain's only place to ask for a careful build of it (INF-9056,
+ * the captain: "one part still needs to offer that option"). Each change
+ * part's row takes a tick; an answer part ships nothing to review, so a plan
+ * of answers alone draws none (`isAnswerPart`).
  */
 export function drawsCarefulTicks(parts: readonly PlanPart[]): boolean {
-  return parts.length > 0;
+  return parts.some((part) => !isAnswerPart(part));
 }
 
 /** The plan's parts a step waits on; the tasks it names stay on the action's prerequisites. */
@@ -261,6 +312,7 @@ export function resolvePlan(
       (change.title ||
         change.goal ||
         change.repo ||
+        change.kind ||
         change.needs ||
         change.include ||
         change.waits_for !== undefined)
@@ -276,6 +328,7 @@ export function resolvePlan(
         ...(change.title ? { title: change.title } : {}),
         ...(change.goal ? { goal: change.goal } : {}),
         ...(change.repo ? { repo: change.repo } : {}),
+        ...(change.kind ? { kind: change.kind } : {}),
         ...(change.needs ? { needs: change.needs } : {}),
         ...(change.waits_for ? { waits_for: change.waits_for } : {}),
       };
@@ -283,6 +336,12 @@ export function resolvePlan(
       parts.set(change.id, changed);
     }
   }
+  // A review reason is the planner's recommendation, never the approval's words, so only new needs are read.
+  const merging = answerPartRefusal(
+    [...parts.values()].map(({ id, kind }) => ({ id, kind })),
+    changes.filter((change) => parts.has(change.id)),
+  );
+  if (merging) return { refused: merging };
   for (const part of parts.values()) {
     if (!part.when || included.has(part.id) || dropped.has(part.id)) continue;
     const answer = answers.find((entry) => entry.name === part.when?.question);
@@ -396,7 +455,7 @@ export type PlanPartFiling = {
   startPolicy: "when-ready";
   shape: {
     basis: string;
-    kind: "implement" | "plan";
+    kind: PlanPartKind;
     needs_merge?: string[];
   };
 };
@@ -473,6 +532,7 @@ export function startPlan(
     // i18n-exempt: served only to the model that declared or files the chain
     return { refused: `careful names ${unknownCareful}, which is no part on the plan card.` };
   const stepIds = new Set(resolved.steps.map((step) => step.id));
+  const answered = new Set(resolved.parts.filter(isAnswerPart).map((part) => part.id));
   try {
     return tasks.atomic(
       () => {
@@ -491,7 +551,9 @@ export function startPlan(
               ? (filed.get(need.on)?.key as string)
               : (tasks.resolve(need.on)?.key as string);
           const repoId = repoOf(part);
+          // An answer part never merges, so a need on it waits for its answer.
           const waitsForMerge = (need: PlanNeed) =>
+            !answered.has(need.on) &&
             needWaitsForMerge(
               need,
               partIds.has(need.on)
@@ -499,13 +561,15 @@ export function startPlan(
                 : (tasks.resolve(need.on)?.repoId ?? undefined),
               repoId,
             );
+          const clears = (need: PlanNeed) =>
+            waitsForMerge(need) ? "merged" : answered.has(need.on) ? "answered" : "approved";
           const merged = own.filter(waitsForMerge).map(keyOf);
           const named = [
             ...part.needs.map((need) =>
               // i18n-exempt: served only to the model that declared or files the chain
               stepIds.has(need.on)
                 ? `the captain's step ${need.on}`
-                : `${partIds.has(need.on) ? `part ${need.on}` : need.on} ${waitsForMerge(need) ? "merged" : "approved"}${need.moment === "merged" && need.why ? ` (${need.why})` : ""}`,
+                : `${partIds.has(need.on) ? `part ${need.on}` : need.on} ${clears(need)}${waitsForMerge(need) && need.moment === "merged" && need.why ? ` (${need.why})` : ""}`,
             ),
             // i18n-exempt: served only to the model that declared or files the chain
             ...(part.waits_for ? [`the outside event: ${part.waits_for.why}`] : []),
@@ -516,7 +580,7 @@ export function startPlan(
               goal: part.goal,
               userWords: plan.intent?.userWords ?? "",
               constraints: [
-                ...(part.kind === "plan" ? [{ kind: "read-only" as const }] : []),
+                ...(isAnswerPart(part) ? [{ kind: "read-only" as const }] : []),
                 {
                   kind: "free",
                   // i18n-exempt: served only to the model that declared or files the chain
@@ -534,6 +598,7 @@ export function startPlan(
             startPolicy: "when-ready",
             shape: {
               basis: planId,
+              // A part saved before kinds were asked for builds.
               kind: part.kind ?? "implement",
               ...(merged.length ? { needs_merge: merged } : {}),
             },
@@ -565,9 +630,11 @@ export function startPlan(
             const waiting = filed.get(part.id);
             if (step && waiting) tasks.graph.link(step.id, waiting.id, "blocks", "host");
           }
+        // An answer has no merge policy to set, so its tick files it without Careful, never refusing the filing.
         for (const id of careful) {
           const part = filed.get(id);
-          if (part) tasks.updateFields(part.id, { policies: { rigor: "reviewed" } }, "firstmate");
+          if (part && !answered.has(id))
+            tasks.updateFields(part.id, { policies: { rigor: "reviewed" } }, "firstmate");
         }
         for (const [id, task] of filed) record.tasks[id] = task.id;
         for (const [id, task] of stepTasks) record.tasks[id] = task.id;
@@ -579,7 +646,17 @@ export function startPlan(
         });
         // Work waiting on the plan needs it built, so its wait moves to the parts now on record.
         const carried = tasks.graph.carryPlanWaits(planId, "host");
-        return { ...summary(tasks, chain, record, resolved.left, careful, false), carried };
+        return {
+          ...summary(
+            tasks,
+            chain,
+            record,
+            resolved.left,
+            careful.filter((id) => !answered.has(id)),
+            false,
+          ),
+          carried,
+        };
       },
       () => {},
     );

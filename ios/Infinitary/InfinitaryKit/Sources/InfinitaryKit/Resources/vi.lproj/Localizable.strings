@@ -3322,6 +3322,7 @@
 "planNeedTaskDone" = "%1$@ “%2$@” hoàn thành";
 "planNeedTaskMerged" = "%1$@ “%2$@” được gộp";
 "planNeedTaskMergedFor" = "%1$@ “%2$@” được gộp, để %3$@";
+"planPartAnswers" = "Tìm câu trả lời và không thay đổi gì";
 "planPartCareful" = "Xây dựng phần %1$@ kèm lượt rà soát cẩn thận";
 "planPartOnlyIf" = "Chỉ khi bạn chọn “%1$@”";
 "planPartPlansFirst" = "Lập kế hoạch trước và hỏi bạn trước khi xây dựng";

@@ -3322,6 +3322,7 @@
 "planNeedTaskDone" = "%1$@ «%2$@» esté terminada";
 "planNeedTaskMerged" = "%1$@ «%2$@» se fusione";
 "planNeedTaskMergedFor" = "%1$@ «%2$@» se fusione (para %3$@)";
+"planPartAnswers" = "Encuentra la respuesta y no cambia nada";
 "planPartCareful" = "Construir la parte %1$@ con una revisión cuidadosa";
 "planPartOnlyIf" = "Solo si eliges «%1$@»";
 "planPartPlansFirst" = "Primero planifica y te pregunta antes de construir";

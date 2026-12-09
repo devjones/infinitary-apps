@@ -3705,6 +3705,7 @@
     <string name="planNeedTaskDone">%1$s「%2$s」が完了する</string>
     <string name="planNeedTaskMerged">%1$s「%2$s」がマージされる</string>
     <string name="planNeedTaskMergedFor">%1$s「%2$s」がマージされる（%3$sのため）</string>
+    <string name="planPartAnswers">答えを見つけ、何も変更しません</string>
     <string name="planPartCareful">パート%1$sを慎重なレビュー付きで作る</string>
     <string name="planPartOnlyIf">「%1$s」を選んだ場合のみ</string>
     <string name="planPartPlansFirst">先に計画を立て、作成する前に確認します</string>

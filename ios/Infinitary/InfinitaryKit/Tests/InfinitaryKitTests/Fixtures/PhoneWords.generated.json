@@ -2364,6 +2364,7 @@
   {"said":{"m":"planNeedTaskDone","a":{"key":"‹key›","title":"‹title›"}},"words":"‹key› “‹title›” is done"},
   {"said":{"m":"planNeedTaskMerged","a":{"key":"‹key›","title":"‹title›"}},"words":"‹key› “‹title›” merges"},
   {"said":{"m":"planNeedTaskMergedFor","a":{"key":"‹key›","title":"‹title›","why":"‹why›"}},"words":"‹key› “‹title›” merges, for ‹why›"},
+  {"said":{"m":"planPartAnswers"},"words":"Finds the answer and changes nothing"},
   {"said":{"m":"planPartCareful","a":{"part":"‹part›"}},"words":"Build part ‹part› with a careful review"},
   {"said":{"m":"planPartOnlyIf","a":{"choice":"‹choice›"}},"words":"Only if you choose “‹choice›”"},
   {"said":{"m":"planPartPlansFirst"},"words":"Plans first, and asks you before it builds"},

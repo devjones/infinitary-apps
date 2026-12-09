@@ -126688,7 +126688,12 @@
                           "type": "string",
                           "enum": [
                             "implement",
-                            "plan"
+                            "fix",
+                            "chore",
+                            "retrieval",
+                            "research",
+                            "plan",
+                            "reproduce"
                           ]
                         },
                         "when": {

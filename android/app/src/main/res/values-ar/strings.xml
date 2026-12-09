@@ -4340,6 +4340,7 @@
     <string name="planNeedTaskDone">اكتمال %1$s «%2$s»</string>
     <string name="planNeedTaskMerged">دمج %1$s «%2$s»</string>
     <string name="planNeedTaskMergedFor">دمج %1$s «%2$s» (من أجل %3$s)</string>
+    <string name="planPartAnswers">يجد الإجابة ولا يغيّر شيئًا</string>
     <string name="planPartCareful">بناء الجزء %1$s مع مراجعة متأنية</string>
     <string name="planPartOnlyIf">فقط إذا اخترت «%1$s»</string>
     <string name="planPartPlansFirst">يضع خطة أولًا، ويسألك قبل أن يبني</string>

@@ -3454,6 +3454,7 @@ object PhoneMessages {
     fun `planNeedTaskDone`(`key`: String, `title`: String): String = PhoneWords.format("planNeedTaskDone", listOf(`key`, `title`))
     fun `planNeedTaskMerged`(`key`: String, `title`: String): String = PhoneWords.format("planNeedTaskMerged", listOf(`key`, `title`))
     fun `planNeedTaskMergedFor`(`key`: String, `title`: String, `why`: String): String = PhoneWords.format("planNeedTaskMergedFor", listOf(`key`, `title`, `why`))
+    fun `planPartAnswers`(): String = PhoneWords.format("planPartAnswers", listOf())
     fun `planPartCareful`(`part`: String): String = PhoneWords.format("planPartCareful", listOf(`part`))
     fun `planPartOnlyIf`(`choice`: String): String = PhoneWords.format("planPartOnlyIf", listOf(`choice`))
     fun `planPartPlansFirst`(): String = PhoneWords.format("planPartPlansFirst", listOf())
