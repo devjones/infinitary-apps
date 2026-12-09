@@ -498,6 +498,11 @@ export class TaskService {
     return this.writer.store.statuses();
   }
 
+  /** A row's priority and parent, without composing a record. */
+  rankRow(id: string): { priority: number; parentId: string | null } | undefined {
+    return this.writer.store.rankRow(id);
+  }
+
   /** Every row whose working copy the record still counts as present, live or closed, oldest first. */
   withPresentWorkspace(): TaskRecord[] {
     return this.writer.store.withPresentWorkspace();

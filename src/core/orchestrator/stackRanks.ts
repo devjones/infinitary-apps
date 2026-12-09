@@ -12,7 +12,7 @@ export const NORMAL_TASK_RANK = 2;
 
 /** What the ranks read: the task record, and the cards a run card lists in its place. */
 export type StackRankReader = {
-  tasks: Pick<TaskService, "get" | "graph" | "capture" | "readProjection">;
+  tasks: Pick<TaskService, "rankRow" | "graph" | "capture" | "readProjection">;
   /** The open cards a run card lists in its place (`RunCards.listedIn`). */
   listedIn(runCardId: string): readonly string[];
   /** An open card by id, for a run card's rows. */
@@ -37,14 +37,16 @@ export function stackRanks(
   cards: readonly Card[],
 ): (card: Pick<Card, "id">) => number {
   const ranks = read.tasks.readProjection(() => {
+    // The lean row read keeps the task flags' snapshot free of composed records (INF-2186).
+    const rows = { get: (id: string) => read.tasks.rankRow(id) };
     const priorityOf = (taskId: string | undefined) =>
-      (taskId ? read.tasks.get(taskId)?.priority : undefined) ?? NORMAL_TASK_RANK;
+      (taskId ? rows.get(taskId)?.priority : undefined) ?? NORMAL_TASK_RANK;
     const mostUrgent = (taskIds: readonly (string | undefined)[]) =>
       taskIds.length === 0 ? NORMAL_TASK_RANK : Math.min(...taskIds.map(priorityOf));
     const rankOf = (card: Card): number => {
       if (isRunCard(card.id))
         return mostUrgent(read.listedIn(card.id).map((id) => read.card(id)?.taskId));
-      const reviewed = reviewedTaskOf(card, read.tasks);
+      const reviewed = reviewedTaskOf(card, rows);
       if (reviewed) return priorityOf(reviewed);
       if (card.author === "firstmate" && !card.taskId && card.actions.length > 0) {
         const row = read.tasks.capture.openDecisionFor(card.id);
