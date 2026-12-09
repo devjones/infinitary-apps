@@ -22,6 +22,7 @@ import {
   HANDOFF,
   handoffSentences,
 } from "../prompts/cardContract";
+import { DELIVERY_GUIDE, FIRSTMATE_GUIDES, FOLLOW_UPS_GUIDE } from "../prompts/firstmateGuides";
 import { CREWMATE_TOOLS } from "./crewmateTaskTools";
 import { AFTER_MERGE_STORY_RULE, PREPARE_CHANGE_STORY_DESCRIPTION } from "./forgeTools";
 import {
@@ -58,10 +59,11 @@ describe("continuation instructions served at the seven moments", () => {
     // longer asks the body to name them; the story tool says so instead.
     expect(CREWMATE_EMIT_CARD_DESCRIPTION).not.toContain("name it in the body");
     expect(PREPARE_CHANGE_STORY_DESCRIPTION).toContain(AFTER_MERGE_STORY_RULE);
-    expect(FIRSTMATE_PROMPT_CORE).toContain(
+    // INF-10098: a "Continue: …" filing is the first mate's follow-ups guide's.
+    expect(FOLLOW_UPS_GUIDE).toContain(
       "first link_tasks blocks from origin to filing, then set update_task start_policy when-ready",
     );
-    expect(FIRSTMATE_PROMPT_CORE).toContain(
+    expect(FOLLOW_UPS_GUIDE).toContain(
       'Merge wakes and settle_task results name "Continue: …" tasks that start themselves; drop one only when another task does its work.',
     );
     expect(FIRSTMATE_PROMPT_CORE).toContain("without a merge action");
@@ -69,7 +71,7 @@ describe("continuation instructions served at the seven moments", () => {
     // the waiter's start and merge until the other task closes; INF-5269's
     // default-on rule starts it at that task's approval on batched pull
     // requests unless the waiter needs it merged.
-    expect(FIRSTMATE_PROMPT_CORE).toContain(
+    expect(DELIVERY_GUIDE).toContain(
       "Record every wait that turn with link_tasks blocks from the task whose close gives what the waiter needs; it holds start and merge until then, except that on batched pull requests the start comes at that task's merge approval: when the waiter needs it merged, such as for a release, add that wait with update_task blocked_by and needs_merge in one call instead, since a link alone can start it at once.",
     );
   });
@@ -140,7 +142,9 @@ describe("selective filing reaches every agent that acts on it", () => {
   });
 
   it("has the Firstmate weed out repeats, keep a filing with a reason, offer optional ideas together, and check what a merge covered", () => {
-    const core = FIRSTMATE_PROMPT_CORE;
+    // INF-10098: the first mate reads these in its follow-ups guide, which its core names.
+    expect(FIRSTMATE_PROMPT_CORE).toContain("triage them by the follow-ups guide");
+    const core = FOLLOW_UPS_GUIDE;
     expect(core).toContain("Search tasks first; drop a repeat as covered");
     // #690's plan, part 2: a filing stays planned only for the captain's call.
     expect(core).toContain(
@@ -155,7 +159,10 @@ describe("selective filing reaches every agent that acts on it", () => {
       "Link unstarted tasks the report says it covers to wait on it (link_tasks blocks, on request); after merge, drop one as covered only if its whole goal was met",
     );
     expect(core).toContain("removing blocks links first. Partial or unsure tasks stay");
-    expect(core).toContain("naming each key checked, its fate and those unchecked");
+    // The release-cut re-check stays in the core, beside "Never drop by age".
+    expect(FIRSTMATE_PROMPT_CORE).toContain(
+      "naming each key checked, its fate and those unchecked",
+    );
     expect(updateParameters.properties.verdict?.description).toContain(
       "why it waits for their Start and what waiting costs. The captain reads it on its Backlog row.",
     );
@@ -180,7 +187,8 @@ describe("the tradeoff chart's rules reach every card author (INF-6293)", () => 
       "No table for a look, wording or layout, one quality, a yes or no, a consent",
     ];
     for (const [name, served] of [
-      ["firstmate", buildFirstmateSystemPrompt()],
+      // INF-10098: the first mate reads it in its tradeoffs guide.
+      ["firstmate", `${buildFirstmateSystemPrompt()}\n\n${FIRSTMATE_GUIDES.tradeoffs}`],
       ["crewmate/pi", buildCrewmateSystemPrompt("pi")],
       ["crewmate/claude", buildCrewmateSystemPrompt("claude")],
     ] as const) {
@@ -191,8 +199,9 @@ describe("the tradeoff chart's rules reach every card author (INF-6293)", () => 
 
 /**
  * The plan-to-build handoff, read the way each agent receives it: the
- * served persona prompt, plus the sequences document the Firstmate is
- * served after it and the basis section a builder's brief carries. Each
+ * served persona prompt, plus the sequences document and the guides the
+ * Firstmate reads when their moment comes (INF-10098) and the basis
+ * section a builder's brief carries. Each
  * fact must reach every agent that acts on it, wherever its one home is;
  * a fact that stops reaching one is a change of behaviour, not of structure.
  */
@@ -215,7 +224,7 @@ describe("the plan-to-build handoff reaches every agent that acts on it", () => 
   type Role = "firstmate" | "planner" | "builder";
   const firstmateAgent: Agent = [
     "firstmate",
-    `${buildFirstmateSystemPrompt()}\n\n${SEQUENCES_SEED}`,
+    `${buildFirstmateSystemPrompt()}\n\n${SEQUENCES_SEED}\n\n${Object.values(FIRSTMATE_GUIDES).join("\n\n")}`,
   ];
   const roles: Record<Role, readonly Agent[]> = {
     firstmate: [firstmateAgent],
@@ -405,7 +414,7 @@ describe("the plan-to-build handoff reaches every agent that acts on it", () => 
     expect(update?.description).not.toContain("Ask-first always cancels unsent merges");
     expect(update?.description).not.toContain("destination changes cancel old approval");
     expect(update?.description).not.toContain("Sent merges cannot stop");
-    expect(FIRSTMATE_HANDOFF).toContain(
+    expect(FIRSTMATE_GUIDES.plans).toContain(
       "call update_task basis first, read success, then call update_task start_now separately",
     );
   });

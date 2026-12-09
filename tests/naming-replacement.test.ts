@@ -14,6 +14,7 @@ import { RepoRegistry } from "../src/core/workspace/repoRegistry";
 import { keptRefFor, WorkspaceService } from "../src/core/workspace/workspaceService";
 import type { NamingRule, RunbookFacts } from "../src/shared/runbooks";
 import { freshDatabase } from "./helpers/database";
+import { runbookGuidesRead } from "./helpers/firstmateGuides";
 import { FakeForge, insertDirectPrTask, setup } from "./helpers/prCiHarness";
 import { scratchDir } from "./helpers/scratchDirs";
 
@@ -76,8 +77,8 @@ describe("a replacement naming runbook decides every name", () => {
     // The first mate names each task's branch by the replacement's words (INF-4195's plan, piece 2).
     const builtIn = readFileSync(join(BUNDLE, "naming/guide.md"), "utf8");
     const branchWords = builtIn.slice(builtIn.indexOf("Name a task's branch")).trim();
-    expect(books.firstmate().text).toContain(TEAM_GUIDE);
-    expect(books.firstmate().text).not.toContain(branchWords);
+    expect(runbookGuidesRead(books)).toContain(TEAM_GUIDE);
+    expect(runbookGuidesRead(books)).not.toContain(branchWords);
   });
 
   it("checks pull request titles and the branch's commits by its rule", async () => {

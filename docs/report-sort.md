@@ -140,7 +140,7 @@ An open named task that cannot start until its own blockers close stands for tho
 An open task a dropped blocker holds is named itself, since nothing will free it.
 So INF-785, waiting on an on-request task blocked by a task whose pull request was up for merge, is quiet until that merge; then the on-request task needs a start, and the waiting task's next report wakes the first mate naming it.
 Closed dependencies, including dropped baseline owners, are not unstarted work and do not mask a wait on other work still underway.
-The wake names each such task (`waits` on the report's facts, `IdleLadder.unstartedWaits`); the first mate's prompt says what to do with it: start it, steer the waiting crewmate to fold the fix into its own branch when that is smaller, or one decision card.
+The wake names each such task (`waits` on the report's facts, `IdleLadder.unstartedWaits`); the first mate's delivery guide, which it reads on a wait between tasks, says what to do with it: start it, steer the waiting crewmate to fold the fix into its own branch when that is smaller, or one decision card.
 Host delivery machinery (a review) never counts.
 The row sits after the filings, which wake anyway, and before row 3: a crewmate still moving does not start the work it waits on.
 The idle ladder's turn ignores this witness.

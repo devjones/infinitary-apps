@@ -36,6 +36,19 @@ import { type CardSectionDefinition, readCardSections } from "./cardSections";
 import { type ReaderOfferDefinition, readReaderOffers } from "./readerOffers";
 import { checkRunbookFiles } from "./runbookFiles";
 
+/**
+ * How the runbook guide index opens. It names the read the first mate's
+ * prompt names (`GUIDE_READ`); each line names a guide by its runbook id.
+ */
+export const RUNBOOK_GUIDES_LEAD =
+  // i18n-exempt: served to the first mate, a model, never shown
+  "Runbook guides, each read whole the same way by its name when its moment comes:";
+
+/** How the guide index opens a runbook's line: the name its read takes, then its name for people. */
+export function runbookIndexEntry(manifest: Pick<RunbookManifest, "id" | "name">): string {
+  return `- ${manifest.id} (${manifest.name}): `;
+}
+
 type Entry = {
   manifest: RunbookManifest;
   dir: string;
@@ -477,13 +490,52 @@ export class Runbooks {
         !manifest.projects || (project !== undefined && manifest.projects.includes(project)),
     );
   }
+  /**
+   * The first mate's served runbook text: one line per on runbook's
+   * first-mate guide, naming it and its moment, never the guide itself
+   * (INF-10098, docs/runbooks.md "Serving and switches"); the first mate
+   * reads a guide whole through `firstmateGuide` when its moment comes.
+   */
   firstmate(): { text: string; sha: string } {
-    const text = this.active()
-      .flatMap((entry) =>
-        entry.manifest.firstmate ? [this.read(entry, entry.manifest.firstmate)] : [],
-      )
-      .join("\n\n");
+    const entries = this.guideEntries();
+    const on = new Set(entries.map(({ manifest }) => manifest.id));
+    const lines = entries.map(({ manifest }) => {
+      // A read of the replaced id answers the copy only while the replaced runbook is off; with both on it answers the built-in.
+      const stands =
+        manifest.replaces && !on.has(manifest.replaces) ? manifest.replaces : undefined;
+      // i18n-exempt: served to the first mate, a model, never shown
+      return `${runbookIndexEntry(manifest)}${stands ? `in place of ${stands}, so a read of ${stands} answers it; ` : ""}${manifest.firstmateWhen ?? manifest.description}`;
+    });
+    const text = lines.length > 0 ? [RUNBOOK_GUIDES_LEAD, ...lines].join("\n") : "";
     return { text, sha: createHash("sha256").update(text).digest("hex") };
+  }
+  /**
+   * One on runbook's first-mate guide, whole, by the runbook's id or name,
+   * or by the id of the runbook it replaces: the guide the index line names,
+   * as it was served before the index.
+   */
+  firstmateGuide(name: string): { runbook: string; name: string; text: string } {
+    const entries = this.guideEntries();
+    const wanted = name.trim().toLowerCase();
+    const entry =
+      entries.find(({ manifest }) => manifest.id === name.trim()) ??
+      entries.find(({ manifest }) => manifest.name.toLowerCase() === wanted) ??
+      // The core names a built-in's guide, such as sequences, by its id; an on replacement answers for it.
+      entries.find(({ manifest }) => manifest.replaces === name.trim());
+    if (!entry?.manifest.firstmate)
+      throw new Error(
+        // i18n-exempt: answered to the first mate's read, a model, never shown
+        `No runbook guide "${name}" is on. Runbook guides: ${entries.map(({ manifest }) => manifest.id).join(", ") || "none"}.`,
+      );
+    return {
+      runbook: entry.manifest.id,
+      name: entry.manifest.name,
+      text: this.read(entry, entry.manifest.firstmate),
+    };
+  }
+  /** The on runbooks that have a first-mate guide, in the served order. */
+  private guideEntries(): Entry[] {
+    return this.active().filter((entry) => entry.manifest.firstmate);
   }
   /** The crew sections the facts select, in runbook then manifest order. */
   crewSections(facts: RunbookFacts): string[] {

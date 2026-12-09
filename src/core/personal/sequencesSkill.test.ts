@@ -1,6 +1,7 @@
 import { chmodSync, existsSync, mkdirSync, readFileSync, utimesSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
+import { runbookGuidesRead } from "../../../tests/helpers/firstmateGuides";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { Runbooks } from "../runbooks/runbooks";
 import { openInMemoryDatabase } from "../storage/db";
@@ -68,7 +69,7 @@ describe("Common workflows replaces the workspace's second guide", () => {
     const namingRule = () => books().naming();
     await seedPersonalWorkspace({ dir, skillsSourceDir: process.cwd(), namingRule });
     expect(existsSync(join(dir, SEQUENCES_SKILL_RELATIVE_PATH))).toBe(false);
-    const served = books().firstmate().text;
+    const served = runbookGuidesRead(books());
     expect(served).toContain("one place the change touches, no rule, state transition");
     expect(served).toContain("shape.skipped_plan_because");
     expect(served).not.toContain("clear and small");

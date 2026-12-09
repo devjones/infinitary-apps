@@ -6,7 +6,7 @@ The captain-approved design is task `fm3000-opinionated-workflows-s1` (the repor
 ## The decision
 
 Sequences are guidance, not a runner.
-The first mate reads them from the built-in Common workflows runbook, served through the appended-instructions door when its switch is on (`docs/runbooks.md`).
+The first mate reads them from the built-in Common workflows runbook's guide (`sequences`) when its switch is on, through `firstmate.guide` before it plans, starts or files project work; its line in the guide index goes through the appended-instructions door (`docs/runbooks.md`).
 It opens an ask that takes more than one step as a parent task with each step a child, spawns each step when its turn comes, and bends the plan on the captain's words; an ask that takes one step is one `spawn_crewmate` with no parent (contract v4.19).
 The parent stays on request, so no crewmate starts on it; the first mate talks to each step's crewmate directly.
 Every hand-off is a decision the first mate makes on a wake it already receives.
@@ -91,8 +91,8 @@ The C5 extractor carries the field through (`docs/dispatch-extractor.md`).
 ## The rule (contracts v4.6, v4.19 and v4.32)
 
 One rule in `FIRSTMATE_PROMPT_CORE` replaced "spawn a plan as its own task and the build as a second one".
-The core gives the tool mapping: the parent is `create_task`, the current step is `spawn_crewmate` with `parent` (that spawn alone records it), and the next is `create_task` on request with `parent` and `basis`, started with `update_task start_now` when `HANDOFF` says its turn has come.
-The appended guide owns when an ask needs a parent and when an internal step closes, rather than the core saying both twice.
+The core gives the tool mapping: the parent is `create_task`, the current step is `spawn_crewmate` with `parent` (that spawn alone records it), and the next is `create_task` on request with `parent` and `basis`, started with `update_task start_now` when the plans guide says its turn has come.
+The Common workflows guide, which the first mate reads through `firstmate.guide` before it plans, starts, or files project work, owns when an ask needs a parent and when an internal step closes, rather than the core saying both twice.
 The story's after-merge steps own the mid-work merge ("A landing in the middle of work" below) and the core's plain-reply rule owns a merge with no task; the seed does not repeat them (FI3-566).
 A parent stays on request - its children do its work - and completes when its last child lands.
 The seeded document supplies the objective skip test.
@@ -160,7 +160,7 @@ The captain's replies and choice reach the step there, not through the first mat
 
 ## The proof
 
-`tests/e2e/sequences.spec.ts` runs the feature ask end to end (plan step, the captain's thread reply and choice, the grounded implement step, its merge card, the parent's close and feed line), a plan saved for later (Save and defer files one build on request, nothing starts, and the captain's Start grounds it on the plan), an ask for a prototype (one read-only plan step carrying the plan line, its preview's staged setting submitted by Approve and build, and a builder whose brief carries the card file, the choice and the setting), a clear, small ask (one running implement task and nothing else filed, no parent), and both bug outcomes through the real app and the mock provider, whose first mate follows the instructions by script; in the feature case the scripted first mate relays the document's implement line as a `create_task` constraint, and the spec asserts the implement step's served brief carries it word for word under the captain's words.
+`tests/e2e/sequences.spec.ts` runs the feature ask end to end (plan step, the captain's thread reply and choice, the grounded implement step, its merge card, the parent's close and feed line), a plan saved for later (Save and defer files one build on request, nothing starts, and the captain's Start grounds it on the plan), an ask for a prototype (the scripted first mate reads the Common workflows guide through `firstmate.guide`, then one read-only plan step carrying its plan line, its preview's staged setting submitted by Approve and build, and a builder whose brief carries the card file, the choice and the setting), a clear, small ask (one running implement task and nothing else filed, no parent), and both bug outcomes through the real app and the mock provider, whose first mate follows the instructions by script; in the feature case the scripted first mate relays the document's implement line as a `create_task` constraint, and the spec asserts the implement step's served brief carries it word for word under the captain's words.
 Unit coverage: `taskTools.test.ts` (a planned step's constraint and delivery note reach its brief), `sequencesSkill.test.ts` (seed, ownership, fallbacks), `firstmateSession.instructions.contract.test.ts` (what real Pi sends and records), `firstmateSession.realSession.test.ts` (never mid-turn), `firstmateAgent.context.test.ts` (served at each boundary, the one feed line, the nested index), and `starts.classify.test.ts` and `intake.taskGraph.test.ts` (basis at dispatch, the container rule, the basis section).
 
 ## Notes moved from AGENTS.md
@@ -183,7 +183,7 @@ If a further landing belongs to no task, it asks once with a plain reply button 
 
 ## Persisted handoff facts and recovery
 
-The authorization rule has one home, `HANDOFF` in `src/core/prompts/cardContract.ts`, included once per persona.
+The authorization rule has one home, `HANDOFF` in `src/core/prompts/cardContract.ts`, included once per persona; the first mate's planning and start parts of it are its plans guide, read when a choice, Start or build words, or authorized work to file or start comes (`docs/orchestrator-contract.md`, "Guides read when their moment comes").
 A by-key `tasks` read exposes the persisted closing `resolution` (card, action, time and submitted answers), including the dispatched `offer` when captured; lists omit it.
 Basis briefs retain full report and thread history alongside these facts.
 Legacy resolutions without capture retain their stored card.

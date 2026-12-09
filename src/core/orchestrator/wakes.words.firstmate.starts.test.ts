@@ -518,6 +518,23 @@ const CASES: WordsCases<FirstmateStartWakeKind> = {
       words:
         '[fm-op] queued task b9299a73 INF-2697 "Restructure the first mate files" waits on INF-2696 "Restructure the wakes file", which was dropped, so its wait can never end; the dead edge is blocks INF-2696 -> INF-2697.',
     },
+    {
+      // INF-10098: with its guide read on demand, the first mate removed an outside item's dead
+      // wait on this wake alone, before the captain said what the item should hear.
+      name: "a side-effect task's wording names the outside work items guide",
+      wake: {
+        facts: {
+          kind: "dead-gate",
+          task: { id: "b9299a73", key: "INF-2697", title: "Tell issue #78 how it ended" },
+          blocker: { ...TASK, key: "INF-2696" },
+          edgeGeneration: "linked:42",
+          closed: "dropped",
+          sideEffect: true,
+        },
+      },
+      words:
+        '[fm-op] queued task b9299a73 INF-2697 "Tell issue #78 how it ended" waits on INF-2696 "Restructure the wakes file", which was dropped, so its wait can never end; the dead edge is blocks INF-2696 -> INF-2697. INF-2697 is a side-effect task: read the outside work items guide before you change its waits.',
+    },
   ],
   "nothing-merged": [
     {

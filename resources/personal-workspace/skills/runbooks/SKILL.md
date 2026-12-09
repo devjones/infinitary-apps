@@ -28,11 +28,14 @@ For example, guidance for the first mate and a skill available to every crewmate
   "author": "You",
   "version": "1.0.0",
   "firstmate": "guide.md",
+  "firstmateWhen": "before it drafts or reviews release notes.",
   "skills": "skills"
 }
 ```
 
 Write the lasting instruction in `guide.md` as Markdown.
+The first mate is served one line naming the guide and reads it whole when its moment comes, so `firstmateWhen` says that moment in a few words: the situation in which the guide applies, never what it says.
+Without it, the line shows the description instead.
 A crew instruction instead uses `"crew": { "file": "crew.md" }`.
 Both sections may exist; omit a section that has nothing to say.
 For a skill, create `skills/<skill-name>/SKILL.md` with Agent Skills frontmatter (`name` and `description`) and its instructions.
@@ -83,6 +86,6 @@ A new personal runbook is on when the app next reads it, because the captain ask
 Only when the captain wants it to start off, as an experiment to try later, add `"startsOff": true` to the manifest; it then stays off until they ask the first mate to turn it on.
 No install or extra activation is needed for a new personal folder, and its files are not replaced by app updates.
 An invalid folder shows its reason under Yours and supplies no guidance until repaired.
-The first mate receives guidance at its next idle boundary, and new crew conversations receive their selected guidance and skills.
+The first mate's guide line changes at its next idle boundary, and it reads the guide's current text whenever that moment comes; new crew conversations receive their selected guidance and skills.
 Existing crew conversations do not change mid-turn.
 Report what you created, its reach, and what you checked; the host commits workspace changes.
