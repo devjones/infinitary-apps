@@ -1042,6 +1042,7 @@ export const RAW_WORDS_LEDGER: Readonly<Record<string, number>> = {
   "src/shared/forges.ts": 50,
   "src/shared/handoverActions.ts": 46,
   "src/shared/holds.ts": 36,
+  "src/shared/homeAddresses.ts": 11,
   "src/shared/homeMove.ts": 1,
   "src/shared/i18n/languages.ts": 9,
   "src/shared/integrationActions.ts": 18,
