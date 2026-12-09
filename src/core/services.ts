@@ -25,7 +25,7 @@ import { ClaudeAuthBackend } from "./claude/claudeAuth";
 import { primeClaudeExecutable } from "./claude/claudeCli";
 import { claudeCrewMode } from "./claude/claudePermissionMode";
 import { defaultClaudeConfigDir } from "./claude/claudeQuota";
-import { type SavedResets, signOutCodexHome } from "./codex/savedResets";
+import { lateSavedResetCalls, type SavedResets, signOutCodexHome } from "./codex/savedResets";
 import { computerPortOf, homeCopiesOf, homeCopyKeeper } from "./computers/computers";
 import type { CoreServices } from "./coreServices";
 import { CORRECTION_CASES, CORRECTION_QUESTIONS } from "./decisions/correctionConsumer";
@@ -1310,14 +1310,7 @@ export async function createServices(
     antigravity,
     vault,
     setKeepGoingOnCredits: (...args) => setKeepGoingOnCredits(...args),
-    redeemSavedReset: (accountId, options) => {
-      if (!savedResets) throw new Error("Infinitary is still starting.");
-      return savedResets.use(accountId, options);
-    },
-    setUseSavedResets: (accountId, on, options) => {
-      if (!savedResets) throw new Error("Infinitary is still starting.");
-      return savedResets.setUseSavedResets(accountId, on, options);
-    },
+    ...lateSavedResetCalls(() => savedResets),
     savedResetsSpent: (accountId) => savedResetsSpent(accountId),
     broadcastEvent,
     sessionFactories,
@@ -1675,14 +1668,7 @@ export async function createServices(
     setKeepGoingOnCredits: (...args) => setKeepGoingOnCredits(...args),
     setBudget: (accountId, budget) => homeQuota.setBudget(accountId, budget),
     claudeSignInEnded: claudeCards.signInEnded,
-    redeemSavedReset: (accountId, options) => {
-      if (!savedResets) throw new Error("Infinitary is still starting.");
-      return savedResets.use(accountId, options);
-    },
-    setUseSavedResets: (accountId, on, options) => {
-      if (!savedResets) throw new Error("Infinitary is still starting.");
-      return savedResets.setUseSavedResets(accountId, on, options);
-    },
+    ...lateSavedResetCalls(() => savedResets),
     codexSignedIn: (accountId) => vault.codexSignedIn(accountId),
     flagship,
     scheduler,
