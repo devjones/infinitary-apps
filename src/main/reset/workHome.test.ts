@@ -1,6 +1,7 @@
 import { existsSync } from "node:fs";
 import { createKeyIdentity } from "@core/devices/identity";
 import { JoinedHome } from "@core/devices/joinedHome";
+import { workerMaintenanceClaim } from "@core/helper/workerMaintenance";
 import { describe, expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { leaveWorkHome, type WorkHomeSeams } from "./workHome";
@@ -72,6 +73,24 @@ describe("leaving the home this computer works for", () => {
     expect(await leaveWorkHome({ dataDir, background: null }, seams)).toBe(true);
     expect(heard).toEqual(["dial 192.0.2.20:47623", "leave unheard"]);
     expect(new JoinedHome(dataDir, () => {}).read()).toBeNull();
+  });
+
+  it("keeps the joined worker while maintenance is held, then leaves without dialing under restriction", async () => {
+    const dataDir = joinedWork();
+    const joined = new JoinedHome(dataDir, () => {});
+    const { heard, seams } = home(true);
+    const release = workerMaintenanceClaim(dataDir);
+    if (!release) throw new Error("Could not hold worker maintenance");
+    const input = { dataDir, background: null, signal: AbortSignal.abort() };
+    try {
+      await expect(leaveWorkHome(input, seams)).resolves.toBe(false);
+      expect(joined.readStrict()).not.toBeNull();
+    } finally {
+      release();
+    }
+    await expect(leaveWorkHome(input, seams)).resolves.toBe(true);
+    expect(joined.readStrict()).toBeNull();
+    expect(heard).toEqual([]);
   });
 
   it("dials nothing where this computer works for no home", async () => {

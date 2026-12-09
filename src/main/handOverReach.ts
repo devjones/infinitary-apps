@@ -4,7 +4,7 @@ import { defaultClaudeConfigDir } from "@core/claude/claudeQuota";
 import type { FolderMove } from "@core/folderMove/due";
 import type { MoveDeps } from "@core/folderMove/move";
 import { olderRunAgent, type TakeOverDeps } from "@core/folderMove/takeOver";
-import { pauseInBackground, resumeInBackground } from "@core/helper/background";
+import { handoverAgentPauses } from "@core/helper/background";
 import { handBackgroundOver } from "@core/helper/moveWork";
 import { userUnitsDir } from "@core/helper/serviceLifecycle";
 import { APP_IDENTITIES } from "@shared/codeNames";
@@ -69,12 +69,7 @@ export function handOverReach(
     takeOver: {
       platform: hostPlatform(),
       hostname: hostname(),
-      ...(olderBackground
-        ? {
-            unloadAgent: (service) => pauseInBackground(olderBackground, service),
-            resumeAgent: (service) => resumeInBackground(olderBackground, service),
-          }
-        : {}),
+      ...(olderBackground ? handoverAgentPauses(olderBackground) : {}),
       ...(olderRun ? { runAgent: olderRun } : {}),
     },
     ...(serviceManager

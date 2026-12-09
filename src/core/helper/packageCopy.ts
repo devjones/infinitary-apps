@@ -14,6 +14,7 @@ import {
 import { canPrepareBackup } from "./backupPreparation";
 import { checkAppTarget, fetchedLauncher, keepApp } from "./join";
 import { restoredPackageUnit } from "./packageRecoveryFiles";
+import { ownLoginLink } from "./serviceLifecycle";
 import {
   beginTrial,
   disarmTrial,
@@ -39,6 +40,7 @@ export async function canKeepPackageCopy(
 ): Promise<boolean> {
   try {
     if (!restoredPackageUnit(context.dataDir, service.file)) return false;
+    ownLoginLink(service.file);
     if (
       lstatSync(join(context.dataDir, "app", LINUX_APP_FILE), { throwIfNoEntry: false }) ||
       !canPrepareBackup(setAsidePath(context.dataDir))
@@ -95,6 +97,7 @@ export async function keepPackageCopy(
   signal?.throwIfAborted();
   if (!restoredPackageUnit(context.dataDir, service.file))
     throw new Error("This run cannot start the home's AppImage on trial.");
+  ownLoginLink(service.file);
   if (!canPrepareBackup(previous)) throw new Error("EEXIST: The worker backup path is occupied.");
   const pairs = setAside(previous, [
     { path: service.file },

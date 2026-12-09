@@ -9,25 +9,50 @@ import {
   BackgroundRestoreError,
   backgroundState,
   bootUnit,
+  handoverAgentPauses,
   pauseInstalledWorker,
   readAutomaticStartup,
   readInstalled,
   recoverWorker,
   restartInBackground,
-  resumeInBackground,
+  retireLinuxWorker,
   serviceUnit,
+  stageWorkerRecovery,
   startInBackground,
   workerRecoveryPending,
   writeInstalled,
 } from "./background";
 import { linuxStartup, systemdRuntime } from "./linuxStartup";
+import { lockFolder } from "./lock";
 import { type Systemctl, wantedBy } from "./serviceLifecycle";
 import { updateHere } from "./update";
+import { setAside, setAsidePath } from "./updateTrial";
 
 // INF-1575/INF-1617: keep joining when automatic startup is unsupported, without a next-login promise.
 // Failure readings are from the plan's disposable Ubuntu 24.04 container, not localized-error matching.
 const noBus = { ok: false, output: "Failed to connect to bus: No medium found" };
 const noManager: Systemctl = async () => noBus;
+
+function loadedWorker(directory: string, executable = "/opt/infinitary/infinitary") {
+  return {
+    commands: {
+      ExecStart: [[executable, "--ozone-platform=x11", "work", "run", "--background"]],
+      ExecCondition: [
+        [
+          "/bin/sh",
+          "-c",
+          'test -e "$$1" || test -e "$$2"',
+          "sh",
+          join(directory, "home.json"),
+          join(directory, "left.json"),
+        ],
+      ],
+      ExecStartPre: [],
+    },
+    environment: [],
+    unsetEnvironment: ["WAYLAND_DISPLAY"],
+  };
+}
 
 describe("Linux automatic startup facts", () => {
   it("distinguishes the reproduced container from an inactive systemd user", async () => {
@@ -101,7 +126,14 @@ describe("Linux worker setup and reconnect classification", () => {
         if (args[1] === "restart" && options.restart === false)
           return { ok: false, output: "Operation refused" };
         if (args[2] === "--property=LoadState,FragmentPath,NeedDaemonReload,DropInPaths") {
-          const file = join(homeDir, ".config", "systemd", "user", basename(args[3] ?? ""));
+          const label = basename(args[3] ?? "");
+          const file = join(
+            homeDir,
+            ".config",
+            "systemd",
+            "user",
+            label.endsWith(".service") ? label : `${label}.service`,
+          );
           return existsSync(file)
             ? {
                 ok: true,
@@ -141,6 +173,76 @@ describe("Linux worker setup and reconnect classification", () => {
     expect(workerRecoveryPending(context.dataDir)).toBe(false);
   });
 
+  it.each(["refused while active", "logged out"])(
+    "reports the installed worker pause accurately when %s",
+    async (state) => {
+      const { context, calls } = setup({ runtime: "systemd", user: true });
+      if (!("systemctl" in context)) throw new Error("Expected systemd");
+      await startInBackground(context, {
+        launcher: { executable: "/opt/infinitary/infinitary", args: [] },
+        env: {},
+        app: null,
+      });
+      const { service } = readInstalled(context.dataDir);
+      if (!service) throw new Error("No prior unit");
+      const loggedOut = state === "logged out";
+      const original = context.systemctl;
+      const result = await pauseInstalledWorker(
+        {
+          ...context,
+          systemctl: async (args) => {
+            const seen = await original(args);
+            if (loggedOut && args[0] === "--user") return noBus;
+            return args[1] === "stop" ? { ok: false, output: "Operation refused" } : seen;
+          },
+        },
+        service,
+      );
+      expect(result).toBe(loggedOut);
+      expect(calls.some((args) => args[1] === "stop")).toBe(!loggedOut);
+      expect(workerRecoveryPending(context.dataDir)).toBe(!loggedOut);
+      expect(readInstalled(context.dataDir).service).toEqual(service);
+    },
+  );
+
+  it("does not mistake an external cleanup's folder lock for systemd's service process", async () => {
+    const { context, calls } = setup({ runtime: "systemd", user: true });
+    if (!("systemctl" in context)) throw new Error("Expected systemd");
+    await startInBackground(context, {
+      launcher: { executable: "/opt/infinitary/infinitary", args: [] },
+      env: {},
+      app: null,
+    });
+    const { service } = readInstalled(context.dataDir);
+    if (!service) throw new Error("No prior unit");
+    let canStop = false;
+    const release = lockFolder(context.dataDir);
+    const manager = context.systemctl;
+    const removing: BackgroundContext = {
+      ...context,
+      systemctl: async (args) => {
+        const result = await manager(args);
+        if (args.includes("--property=MainPID"))
+          return { ok: true, output: String(process.pid + 1) };
+        return args[1] === "stop" && !canStop ? { ok: false, output: "Operation refused" } : result;
+      },
+    };
+    try {
+      await expect(retireLinuxWorker(context.dataDir, removing, service)).resolves.toBe(false);
+      expect(existsSync(service.file)).toBe(true);
+      expect(existsSync(wantedBy(service.file))).toBe(true);
+      canStop = true;
+      await expect(retireLinuxWorker(context.dataDir, removing, service)).resolves.toBe(true);
+      expect(existsSync(service.file)).toBe(false);
+      expect(calls.filter((args) => args[1] === "stop")).toEqual([
+        ["--user", "stop", service.label],
+        ["--user", "stop", service.label],
+      ]);
+    } finally {
+      release();
+    }
+  });
+
   it.each(["resource limit", "redirected command"])(
     "handles a systemd override when it is a %s",
     async (kind) => {
@@ -159,7 +261,7 @@ describe("Linux worker setup and reconnect classification", () => {
       writeFileSync(
         dropIn,
         harmless
-          ? "[Service]\nMemoryMax=4G\n"
+          ? "[Service]\nLimitNOFILE=4096\n"
           : "[Service]\nExecStart=\nExecStart=/opt/other/infinitary work run\n",
       );
       calls.length = 0;
@@ -168,6 +270,8 @@ describe("Linux worker setup and reconnect classification", () => {
         restartInBackground(
           {
             ...context,
+            readRoute: async () =>
+              loadedWorker(context.dataDir, harmless ? undefined : "/opt/other/infinitary"),
             systemctl: async (args) => {
               const state = await manager(args);
               return {
@@ -185,21 +289,51 @@ describe("Linux worker setup and reconnect classification", () => {
     },
   );
 
-  it("resumes the window run service after a cancelled handover", async () => {
-    const { context, calls } = setup({ runtime: "systemd", user: true });
-    const label = "com.getinfinitary.infinitary.dev.run";
-    const service = {
-      label,
-      file: join(context.homeDir, ".config/systemd/user", `${label}.service`),
-    };
-    mkdirSync(dirname(service.file), { recursive: true });
-    writeFileSync(
-      service.file,
-      bootUnit({ launcher: { executable: "/opt/infinitary/infinitary", args: [] }, env: {} }),
-    );
-    await resumeInBackground(context, service);
-    expect(calls.filter((args) => args[1] === "start")).toEqual([["--user", "start", label]]);
-  });
+  it.each(["packaged", "source checkout", "foreign executable", "changed before resume"])(
+    "binds Linux handover to its paused run definition: %s",
+    async (kind) => {
+      const { context, calls } = setup({ runtime: "systemd", user: true });
+      if (!("systemctl" in context)) throw new Error("Expected systemd");
+      const label = "com.getinfinitary.infinitary.dev.run";
+      const service = { label, file: join(context.configHome, "systemd/user", `${label}.service`) };
+      mkdirSync(dirname(service.file), { recursive: true });
+      const source = kind === "source checkout";
+      const executable = source
+        ? "/checkout/node_modules/electron/dist/electron"
+        : "/opt/infinitary/infinitary";
+      const args = source ? ["/checkout"] : [];
+      writeFileSync(service.file, bootUnit({ launcher: { executable, args }, env: {} }));
+      const pid = 24580;
+      const manager = context.systemctl;
+      const pair = handoverAgentPauses({
+        ...context,
+        systemctl: async (args) =>
+          args.includes("--property=MainPID") ? { ok: true, output: String(pid) } : manager(args),
+      });
+      const expectedPause = kind !== "foreign executable";
+      await expect(
+        pair.unloadAgent?.(service, {
+          pid,
+          command: {
+            program: expectedPause ? executable : "/different/infinitary",
+            args: [...args, "--ozone-platform=x11", "run"],
+          },
+        }),
+      ).resolves.toBe(expectedPause);
+      if (kind === "changed before resume")
+        writeFileSync(
+          service.file,
+          bootUnit({ launcher: { executable: "/different/infinitary", args }, env: {} }),
+        );
+      await pair.resumeAgent?.(service);
+      expect(calls.filter((args) => args[1] === "stop")).toEqual(
+        expectedPause ? [["--user", "stop", label]] : [],
+      );
+      expect(calls.filter((args) => args[1] === "start")).toEqual(
+        kind === "packaged" || source ? [["--user", "start", label]] : [],
+      );
+    },
+  );
 
   // The managed stop restores the previous effective unit, including a disabled login link.
   it("reloads the restored unit before resuming work when policy cancels a replacement", async () => {
@@ -244,6 +378,98 @@ describe("Linux worker setup and reconnect classification", () => {
       ["--user", "start", service.label],
     ]);
     expect(readInstalled(at.context.dataDir)).toEqual(before);
+  });
+
+  it.each(["prior loaded route", "foreign loaded route", "foreign unit installed during stop"])(
+    "checks rollback ownership at stop and at the write: %s",
+    async (state) => {
+      const { context, calls } = setup({ runtime: "systemd", user: true });
+      if (!("systemctl" in context)) throw new Error("Expected systemd");
+      const launcher = { executable: "/opt/infinitary/infinitary", args: [] };
+      await startInBackground(context, { launcher, env: {}, app: null });
+      const { service } = readInstalled(context.dataDir);
+      if (!service) throw new Error("No prior unit");
+      const prior = readFileSync(service.file, "utf8");
+      const otherFolder = join(context.homeDir, "other work");
+      const foreign = serviceUnit({ dataDir: otherFolder, launcher, env: {} });
+      const policy = new AbortController();
+      const manager = context.systemctl;
+      let pending = false;
+      const updating: BackgroundContext = {
+        ...context,
+        readRoute: async () =>
+          loadedWorker(state === "foreign loaded route" ? otherFolder : context.dataDir),
+        systemctl: async (args) => {
+          if (args[1] === "daemon-reload") {
+            if (!policy.signal.aborted) {
+              pending = true;
+              policy.abort(new Error("Managed remote access is off"));
+              return { ok: false, output: "Operation refused" };
+            }
+            pending = false;
+          }
+          if (args[1] === "stop" && state === "foreign unit installed during stop")
+            writeFileSync(service.file, foreign);
+          const result = await manager(args);
+          return pending
+            ? {
+                ...result,
+                output: result.output.replace("NeedDaemonReload=no", "NeedDaemonReload=yes"),
+              }
+            : result;
+        },
+      };
+      calls.length = 0;
+      const switching = startInBackground(updating, {
+        launcher: { ...launcher, executable: "/opt/infinitary-preview/infinitary" },
+        env: {},
+        app: null,
+        signal: policy.signal,
+      });
+      if (state === "prior loaded route") {
+        await expect(switching).rejects.toThrow("Managed remote access is off");
+        expect(readFileSync(service.file, "utf8")).toBe(prior);
+        expect(workerRecoveryPending(context.dataDir)).toBe(false);
+      } else {
+        await expect(switching).rejects.toBeInstanceOf(BackgroundRestoreError);
+        expect(workerRecoveryPending(context.dataDir)).toBe(true);
+        if (state === "foreign unit installed during stop")
+          expect(readFileSync(service.file, "utf8")).toBe(foreign);
+        else
+          expect(readFileSync(service.file, "utf8")).toContain(
+            "/opt/infinitary-preview/infinitary",
+          );
+      }
+      expect(calls.some((args) => args[1] === "stop")).toBe(state !== "foreign loaded route");
+    },
+  );
+
+  it("retains staged recovery when systemd's stop leaves a foreign replay destination", async () => {
+    const { context, calls } = setup({ runtime: "systemd", user: true });
+    if (!("systemctl" in context)) throw new Error("Expected systemd");
+    const launcher = { executable: "/opt/infinitary/infinitary", args: [] };
+    await startInBackground(context, { launcher, env: {}, app: null });
+    const { service } = readInstalled(context.dataDir);
+    if (!service) throw new Error("No prior unit");
+    const saved = readFileSync(service.file, "utf8");
+    const previous = setAsidePath(context.dataDir);
+    const pairs = setAside(previous, [{ path: service.file }]);
+    stageWorkerRecovery(context.dataDir, { pairs, previous, remove: null });
+    const other = serviceUnit({ dataDir: join(context.homeDir, "other work"), launcher, env: {} });
+    const manager = context.systemctl;
+    await expect(
+      recoverWorker({
+        ...context,
+        systemctl: async (args) => {
+          if (args[1] === "stop") writeFileSync(service.file, other);
+          return manager(args);
+        },
+      }),
+    ).resolves.toBe(false);
+    expect(calls.filter((args) => args[1] === "stop")).toEqual([["--user", "stop", service.label]]);
+    expect(readFileSync(service.file, "utf8")).toBe(other);
+    expect(readFileSync(pairs[0]?.from ?? "", "utf8")).toBe(saved);
+    expect(workerRecoveryPending(context.dataDir)).toBe(true);
   });
 
   it("keeps a restored definition pending until systemd acknowledges the prior worker start", async () => {

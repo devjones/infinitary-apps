@@ -69,13 +69,17 @@ It refuses, changing nothing, where the system has no confirmation to ask, as on
 
 ## Before it quits
 
-The window's program runs the reset (`runReset`, `src/main/reset/running.ts`) once the system confirmed the person, each step capped so a remote service never holds it up, and none stops the next:
+The window's program runs the reset (`runReset`, `src/main/reset/running.ts`) once the system confirms the person.
+An unreachable home does not hold up the reset, but unfinished local worker cleanup keeps the wipe unarmed:
 
 1. The first mate undoes what its own side set up elsewhere (`prepareReset`, `src/core/reset/prepare.ts`): it keeps a removal record of each paired computer no connection reaches now ("Computers out of reach"), then removes its paired phones and computers while the connection still runs, so a connected one hears it was removed; discards each open task, so its registered stops and keeps run, and waits for them and for the working copies those closes handed back to the worktree pool; removes each kept job with its own remove; undoes what it set in projects outside its folder ("Your projects"); signs out its accounts; removes its integrations, revoking a sign-in where the service offers it; and signs the built-in Tailscale device out when enabled, expiring its key so it can no longer connect (its entry stays listed in the Tailscale admin console until someone removes it there).
-2. It writes the mark beside the folder, naming every outside kind still to clear, before anything that could end this program.
-3. On the person's own folder of a flavor, the program clears what it reaches outside the folder now ("Outside the folder"), and leaves the home this computer runs work for (`leaveWorkHome`, `src/main/reset/workHome.ts`): it stops the work's run, tells that home Leave, as a device's own Leave does, so the home takes this computer off its list instead of keeping it as out of reach, and removes what was set up here for it.
+2. On the person's own folder of a flavor, the program leaves the home this computer runs work for (`leaveWorkHome`, `src/main/reset/workHome.ts`).
+   It holds worker maintenance while pausing the run, departing and cleaning up.
+   It sends Leave only while remote access is allowed.
+   If worker retirement or deferred sign-out still needs the folder, it leaves the records for recovery and does not mark the folder for wiping.
    The work's working copies sit inside the data folder, so the next start deletes them with it, unmerged work included.
-   A home out of reach still lists this computer until it is removed there.
+   A home that did not receive Leave still lists this computer until it is removed there.
+3. It writes the mark beside the folder, naming every outside kind still to clear, then clears what it reaches now ("Outside the folder").
 4. It writes the mark again, naming only the outside kinds the next start still clears.
 5. It stops the first mate - beside a command, whichever run holds the folder, with its starter let go for good (`Shell.stopForReset`).
 6. It ends every program of this account still holding a file or working folder in the data folder, such as a server a task started or a terminal the person opened in a task's working copy (`endLeftoverPrograms`, `src/main/reset/leftovers.ts`): each gets 15 seconds to end by itself, then an end request and a kill; never this app or a program it started.

@@ -63,6 +63,7 @@ import {
   workerRecoveryPath,
   workerRecoveryPending,
 } from "./workerMaintenance";
+import { acknowledgeWorkerDefinition } from "./workerService";
 
 /**
  * A copy that does not start (docs/helper.md, "A copy that does not start").
@@ -835,14 +836,14 @@ export async function preparePackageRemoval(
   if (takingSwitch && (!trial.packageInstaller || holderAlive(switching, trial.packageInstaller)))
     return false;
   if (!ownsPackageRemovalService(dataDir, background, service)) return false;
-  if (!restoredPackageUnit(dataDir, service.file)) {
+  const needsEntry = !restoredPackageUnit(dataDir, service.file);
+  if (needsEntry) {
     const fallback = join(trial.previous, `0-${basename(service.file)}`);
     if (!removalPackageEntry(dataDir, service, fallback, background.workProgram))
       guardPackageRemovalUnit(service.file, true);
-    if (!(await background.systemctl(["--user", "daemon-reload"])).ok) return false;
-    if (!restoredPackageUnit(dataDir, service.file)) return false;
   }
-  if (!ownsPackageRemovalService(dataDir, background, service)) return false;
+  if (!(await acknowledgeWorkerDefinition(background, service, needsEntry))) return false;
+  if (!restoredPackageUnit(dataDir, service.file)) return false;
   const pairs = packageRestorePairs(dataDir, trial.previous, service);
   const identity = packagePublicationIdentity(trial.previous, trial.app, pairs ? path : undefined);
   const backupIdentity = pairs && disposalBackupIdentity(dataDir, trial.previous);

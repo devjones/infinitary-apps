@@ -53,11 +53,6 @@ function readPreparation(backup: string) {
   }
 }
 
-export function ownsPreparedBackup(backup: string): boolean {
-  const found = readPreparation(backup);
-  return !!found?.published && identity(backup) === found.published;
-}
-
 export function canPrepareBackup(backup: string): boolean {
   const found = readPreparation(backup);
   const occupied = lstatSync(backup, { throwIfNoEntry: false });

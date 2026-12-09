@@ -3,6 +3,7 @@ import {
   existsSync,
   mkdirSync,
   readFileSync,
+  readlinkSync,
   renameSync,
   rmSync,
   statSync,
@@ -35,6 +36,7 @@ import { removeFromHome } from "../helper/fromHome";
 import { lockFolder } from "../helper/lock";
 import * as packageCopy from "../helper/packageCopy";
 import * as packageKind from "../helper/packageInstall";
+import { wantedBy } from "../helper/serviceLifecycle";
 import {
   beginTrial,
   endTrial,
@@ -456,57 +458,70 @@ it.each([
   await expect(update).resolves.toMatchObject({ workVersion: HOME_APP });
 });
 
-it.each(["occupied", "unreadable", "personal launcher", "foreign preparation receipt"])(
-  "offers the package fallback before starting a copy: %s",
-  async (state) => {
-    const { at, run, old, service, context, request, eligibility, executable } =
-      await joinedPackage(true, false);
-    appImageProbe.supported = true;
-    eligibility.mockRestore();
-    await expect(packageCopy.canKeepPackageCopy(context, service)).resolves.toBe(true);
-    const app = join(at.dataDir, "app", "infinitary.AppImage");
-    if (state === "personal launcher") {
-      const launcher = join(dirname(executable), "resources", "launcher", "infinitary");
-      mkdirSync(dirname(launcher), { recursive: true });
-      writeFileSync(launcher, `#!/bin/sh\nexec "${executable}" --no-sandbox "$@"\n`, {
-        mode: 0o700,
-      });
-      rewriteInBackground(context, service, {
-        launcher: { executable: launcher, args: [] },
-        app: null,
-        env: {},
-      });
-      await run.stop();
-      const restarted = old();
-      await expect.poll(() => restarted.state().contact).toBe("in-reach");
-    } else if (state === "foreign preparation receipt") {
-      mkdirSync(dirname(app), { recursive: true });
-      writeFileSync(`${setAsidePath(at.dataDir)}.preparing`, "retained preparation notes");
-    } else {
-      mkdirSync(dirname(app), { recursive: true });
-      writeFileSync(app, "unrelated AppImage");
-    }
-    if (state === "unreadable") {
-      await run.stop();
-      coarseClock.inaccessible = app;
-      const restarted = old();
-      await expect.poll(() => restarted.state().contact).toBe("in-reach");
-    }
-    await expect(
-      at.computers.update(at.deviceId, { packageFallback: true }),
-    ).resolves.toMatchObject({
-      asks: "package-address",
+it.each([
+  "occupied",
+  "unreadable",
+  "personal launcher",
+  "foreign preparation receipt",
+  "foreign login link",
+])("offers the package fallback before starting a copy: %s", async (state) => {
+  const { at, run, old, service, context, request, eligibility, executable } = await joinedPackage(
+    true,
+    false,
+  );
+  appImageProbe.supported = true;
+  eligibility.mockRestore();
+  await expect(packageCopy.canKeepPackageCopy(context, service)).resolves.toBe(true);
+  const app = join(at.dataDir, "app", "infinitary.AppImage");
+  if (state === "personal launcher") {
+    const launcher = join(dirname(executable), "resources", "launcher", "infinitary");
+    mkdirSync(dirname(launcher), { recursive: true });
+    writeFileSync(launcher, `#!/bin/sh\nexec "${executable}" --no-sandbox "$@"\n`, {
+      mode: 0o700,
     });
-    if (state === "foreign preparation receipt") {
-      expect(existsSync(app)).toBe(false);
-      expect(readFileSync(`${setAsidePath(at.dataDir)}.preparing`, "utf8")).toBe(
-        "retained preparation notes",
-      );
-    } else if (state === "personal launcher") expect(existsSync(app)).toBe(false);
-    else expect(readFileSync(app, "utf8")).toBe("unrelated AppImage");
-    expect(existsSync(request)).toBe(false);
-  },
-);
+    rewriteInBackground(context, service, {
+      launcher: { executable: launcher, args: [] },
+      app: null,
+      env: {},
+    });
+    await run.stop();
+    const restarted = old();
+    await expect.poll(() => restarted.state().contact).toBe("in-reach");
+  } else if (state === "foreign login link") {
+    const login = wantedBy(service.file);
+    rmSync(login, { force: true });
+    mkdirSync(dirname(login), { recursive: true });
+    symlinkSync(join(dirname(service.file), "other-work.service"), login);
+  } else if (state === "foreign preparation receipt") {
+    mkdirSync(dirname(app), { recursive: true });
+    writeFileSync(`${setAsidePath(at.dataDir)}.preparing`, "retained preparation notes");
+  } else {
+    mkdirSync(dirname(app), { recursive: true });
+    writeFileSync(app, "unrelated AppImage");
+  }
+  if (state === "unreadable") {
+    await run.stop();
+    coarseClock.inaccessible = app;
+    const restarted = old();
+    await expect.poll(() => restarted.state().contact).toBe("in-reach");
+  }
+  await expect(at.computers.update(at.deviceId, { packageFallback: true })).resolves.toMatchObject({
+    asks: "package-address",
+  });
+  if (state === "foreign preparation receipt") {
+    expect(existsSync(app)).toBe(false);
+    expect(readFileSync(`${setAsidePath(at.dataDir)}.preparing`, "utf8")).toBe(
+      "retained preparation notes",
+    );
+  } else if (state === "foreign login link") {
+    expect(readlinkSync(wantedBy(service.file))).toBe(
+      join(dirname(service.file), "other-work.service"),
+    );
+    expect(existsSync(app)).toBe(false);
+  } else if (state === "personal launcher") expect(existsSync(app)).toBe(false);
+  else expect(readFileSync(app, "utf8")).toBe("unrelated AppImage");
+  expect(existsSync(request)).toBe(false);
+});
 
 it.each(["owned", "replacement", "legacy", "abandoned", "acknowledged"])(
   "retains the runnable copy through removal's sign-out (publication: %s)",
@@ -1320,6 +1335,54 @@ it.each([false, true])(
     }
   },
 );
+
+it("acknowledges the safe package entry on retry before accepting an unmatched backup", async () => {
+  const { at, run, service, context, executable } = await joinedPackage(true, false);
+  if (!("systemctl" in context)) throw new Error("Expected systemd");
+  await run.stop();
+  const app = join(at.dataDir, "app", "infinitary.AppImage");
+  const previous = setAsidePath(at.dataDir);
+  setAside(previous, [{ path: service.file }, { path: join(at.dataDir, "installed.json") }]);
+  const saved = join(previous, "1-installed.json");
+  writeFileSync(saved, '{"version":1,"app":null,"service":null}');
+  writeFileSync(app, build, { mode: 0o700 });
+  beginTrial(at.dataDir, app, previous, process.pid);
+  const trial = trialPathOf(at.dataDir);
+  new JoinedHome(at.dataDir, () => {}).leave(
+    { name: "Mac mini", reason: "removed", at: Date.now() },
+    [trial],
+  );
+  rewriteInBackground(context, service, { launcher: { executable: app, args: [] }, app, env: {} });
+  let pending = true;
+  const reloads: string[] = [];
+  const manager = context.systemctl;
+  const background: BackgroundContext = {
+    ...context,
+    systemctl: async (args) => {
+      if (args[1] === "daemon-reload") {
+        const [program] = execStart(readFileSync(service.file, "utf8"));
+        reloads.push(program ?? "");
+        if (reloads.length === 1) return { ok: false, output: "Operation refused" };
+        pending = false;
+      }
+      const result = await manager(args);
+      return pending
+        ? {
+            ...result,
+            output: result.output.replace("NeedDaemonReload=no", "NeedDaemonReload=yes"),
+          }
+        : result;
+    },
+  };
+  for (let attempt = 0; attempt < 2; attempt++)
+    await expect(cleanUp({ dataDir: at.dataDir, background })).resolves.toMatchObject({
+      unremoved: [trial],
+    });
+  expect(reloads).toEqual([executable, executable]);
+  expect(pending).toBe(false);
+  expect(readFileSync(saved, "utf8")).toBe('{"version":1,"app":null,"service":null}');
+  expect(existsSync(app)).toBe(true);
+});
 
 it("backs off an unchanged unfinished removal without repeating its result", async () => {
   const { at, run, service, context, holdReload } = await joinedPackage(true, false);

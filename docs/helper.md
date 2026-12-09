@@ -598,6 +598,8 @@ An update refused before activation leaves the previous executable selected.
 A manual worker gets no new service.
 It can finish an acknowledged rollback without needing the deleted backup, both for a same-path update and a fetched copy.
 When a fetched copy changed labels, rollback removes the replacement unit and restores the prior unit and its login link.
+Before stopping a loaded unit or restoring its saved definition, the worker checks the manager's effective launch route and the destination file's ownership.
+Resource-only systemd overrides do not change that route.
 If removal finds the watcher already restoring, it leaves the unit alone until recovery finishes.
 
 Three other routes keep a trial the same way, each setting aside what it replaces in `app/before-update/`, the trial's previous, which ending the trial takes away whole (`setAside`):

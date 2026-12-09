@@ -43,6 +43,20 @@ describe("running a reset", () => {
     expect(existsSync(dataDir)).toBe(true);
   });
 
+  it("keeps the wipe unarmed until the managed worker's local retirement finishes", async () => {
+    const { dataDir, steps, seams: s } = seams();
+    let retired = false;
+    s.finishWorker = async () => retired;
+
+    expect(await runReset(s)).toEqual({ outcome: "kept" });
+    expect(readResetMark(dataDir)).toBeUndefined();
+    expect(steps).toEqual(["prepare"]);
+
+    retired = true;
+    expect(await runReset(s)).toEqual({ outcome: "restarting" });
+    expect(readResetMark(dataDir)).toMatchObject({ stage: "asked" });
+  });
+
   it("changes nothing when the system's own confirmation is not given", async () => {
     for (const confirm of [async () => false, () => Promise.reject(new Error("no prompt"))]) {
       const cleared: string[] = [];

@@ -25,6 +25,8 @@ export type RunningResetSeams = {
   askHome?: () => Promise<boolean>;
   /** The first mate's own undoing (`inf:app:reset-prepare`). */
   prepare: () => Promise<unknown>;
+  /** Worker retirement can still need its local records, so it precedes the wipe mark. */
+  finishWorker?: () => Promise<boolean>;
   /**
    * What this program clears outside the folder now, by kind: true once
    * nothing of it is left. An isolated run passes none.
@@ -55,6 +57,8 @@ export async function runReset(seams: RunningResetSeams): Promise<ResetAnswer> {
   if (!(await seams.confirm().catch(() => false))) return { outcome: "kept" };
   if (seams.askHome && !(await seams.askHome().catch(() => false))) return { outcome: "unreached" };
   await seams.within(seams.prepare(), RESET_PREPARE_MS).catch(() => undefined);
+  if (seams.finishWorker && !(await seams.finishWorker().catch(() => false)))
+    return { outcome: "kept" };
   const clears = Object.entries(seams.clear ?? {}) as [ResetOutsideKind, () => Promise<boolean>][];
   // Written before anything that can end this program - a clearer that stops
   // the run it is in, the first mate's stop hanging, a crash - naming every

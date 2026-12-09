@@ -1,12 +1,21 @@
+import { lstatSync } from "node:fs";
 import { dialHome } from "@core/devices/dial";
 import { HomeLink } from "@core/devices/homeLink";
 import { JoinedHome } from "@core/devices/joinedHome";
-import type { BackgroundContext } from "@core/helper/background";
+import {
+  type BackgroundContext,
+  pauseInstalledWorker,
+  readInstalledStrict,
+  resumeInBackground,
+  resumePausedWorker,
+} from "@core/helper/background";
 import { cleanUp } from "@core/helper/cleanUp";
 import { homePlace } from "@core/helper/homePlace";
 import { STOPPED_RUN_WAIT_MS, takeFolderWithin } from "@core/helper/lock";
 import { homeDialOptions } from "@core/helper/route";
+import { ownsPackageRemovalService, workerRemovalInstall } from "@core/helper/updateTrial";
 import { homeLabel } from "@core/helper/words";
+import { workerMaintenanceClaim, workerRecoveryPending } from "@core/helper/workerMaintenance";
 import type { DeviceGrant } from "@shared/devices";
 
 /** The part of a link to the home a leave uses. */
@@ -42,8 +51,8 @@ export const WORK_HOME_SEAMS: Omit<WorkHomeSeams, "link"> = {
  * reach; then the work lets the home go and removes what was set up here
  * for it, as the home's own removal does (`removeFromHome`). The work's
  * working copies sit inside the data folder, so the next start deletes them
- * with it. Called once the work's run is
- * stopped, so its folder is free. True once nothing of that home is left
+ * with it. The maintenance claim spans pause, departure and cleanup.
+ * True once no further cleanup needs the work folder
  * here; a home out of reach still lists this computer until it is removed
  * there.
  */
@@ -51,34 +60,64 @@ export async function leaveWorkHome(
   input: { dataDir: string; background: BackgroundContext | null; signal?: AbortSignal },
   seams: WorkHomeSeams = { ...WORK_HOME_SEAMS, link: workLink(input.dataDir, input.signal) },
 ): Promise<boolean> {
-  const joinedHome = new JoinedHome(input.dataDir, () => {});
-  const joined = joinedHome.read();
-  if (!joined && !joinedHome.unfinished()) return true;
-  const release = await takeFolderWithin(input.dataDir, STOPPED_RUN_WAIT_MS);
-  if (!release) return false;
+  const { dataDir, background } = input;
+  if (!lstatSync(dataDir, { throwIfNoEntry: false })) return true;
+  const maintenance = workerMaintenanceClaim(dataDir);
+  if (!maintenance) return false;
+  let resume = false;
+  const joinedHome = new JoinedHome(dataDir, () => {});
   try {
-    if (joined) {
-      if (!input.signal?.aborted) {
-        const link = seams.link(joined.grant, joinedHome.homeNumber());
-        link.start(input.signal);
-        const until = seams.now() + seams.reachMs;
-        while (!input.signal?.aborted && !link.connection() && seams.now() < until)
-          await seams.wait(LOOK_MS);
-        if (!input.signal?.aborted) await link.leave().catch(() => false);
-      }
-      joinedHome.leave(
-        {
-          name: homeLabel(homePlace(joined.grant), joined.name),
-          reason: "left",
-          at: seams.now(),
-        },
-        [],
-      );
+    const joined = joinedHome.readStrict();
+    const departed = !joined && !!joinedHome.unfinished();
+    const installed = workerRemovalInstall(dataDir, background);
+    if (!installed) return false;
+    const { service, app } = installed;
+    if (!joined && !departed && !service && !app && !workerRecoveryPending(dataDir)) return true;
+    if (!ownsPackageRemovalService(dataDir, background, service, !joined)) return false;
+    const pause =
+      service &&
+      background &&
+      !departed &&
+      (!service.file.endsWith(".service") || lstatSync(service.file, { throwIfNoEntry: false }));
+    if (pause && !(await pauseInstalledWorker(background, service))) return false;
+    const release = await takeFolderWithin(dataDir, STOPPED_RUN_WAIT_MS);
+    if (!release) {
+      if (pause) await resumePausedWorker(background, service);
+      return false;
     }
-    const { unremoved } = await cleanUp({ dataDir: input.dataDir, background: input.background });
-    return !unremoved?.length;
+    try {
+      if (!ownsPackageRemovalService(dataDir, background, service, !joined)) return false;
+      if (joined) {
+        if (!input.signal?.aborted) {
+          const link = seams.link(joined.grant, joinedHome.homeNumber());
+          link.start(input.signal);
+          const until = seams.now() + seams.reachMs;
+          while (!input.signal?.aborted && !link.connection() && seams.now() < until)
+            await seams.wait(LOOK_MS);
+          if (!input.signal?.aborted) await link.leave().catch(() => false);
+        }
+        joinedHome.leave(
+          {
+            name: homeLabel(homePlace(joined.grant), joined.name),
+            reason: "left",
+            at: seams.now(),
+          },
+          [],
+        );
+      }
+      const { unremoved, claude } = await cleanUp({ dataDir, background, holdsMaintenance: true });
+      resume = claude === "later";
+      return !resume && !unremoved?.length && !readInstalledStrict(dataDir).service;
+    } finally {
+      release();
+    }
   } finally {
-    release();
+    maintenance();
+    if (resume && background) {
+      const { service } = readInstalledStrict(dataDir);
+      if (service && ownsPackageRemovalService(dataDir, background, service))
+        await resumeInBackground(background, service);
+    }
   }
 }
 

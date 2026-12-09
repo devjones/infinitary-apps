@@ -14,7 +14,6 @@ import {
 import type { NetworkInterfaceInfo } from "node:os";
 import { basename, dirname, isAbsolute, join, relative, sep } from "node:path";
 import {
-  APP_IDENTITIES,
   OWN_IDENTITY,
   type Spelling,
   spellingOfMacApp,
@@ -30,6 +29,7 @@ import { JoinedHome } from "../devices/joinedHome";
 import { shellWord } from "../devices/shellWord";
 import { pathsOf } from "../folderMove/due";
 import { readMoveRecord, WORKER_HANDOVER } from "../folderMove/record";
+import type { TakeOverDeps } from "../folderMove/takeOver";
 import { hostEnv } from "../hostEnv";
 import { moveLockPathFor, moveLockRunning } from "../storage/moveLock";
 import { isProfileRetired, RETIRED_PROFILE_MARKER } from "../storage/retiredProfile";
@@ -43,11 +43,10 @@ import {
   shellAdmission,
   takeFolderWithin,
 } from "./lock";
-import { unitBelongsToFolder } from "./packageRecoveryFiles";
+import { unitBelongsToFolder, workerUnitTextBelongsToFolder } from "./packageRecoveryFiles";
 import {
   agentPlist,
   agentUnit,
-  effectiveLinuxUnit,
   type InBackgroundNow,
   type Launchctl,
   type LaunchctlResult,
@@ -62,6 +61,7 @@ import {
   unitWord,
   wantedBy,
 } from "./serviceLifecycle";
+import type { ReadSystemdRoute } from "./systemdRoute";
 import {
   cancelJournalTrialForRemoval,
   disarmJournalTrial,
@@ -86,6 +86,14 @@ import {
   workerRecoveryPath,
   workerRecoveryPending,
 } from "./workerMaintenance";
+
+import {
+  effectiveWorkerRoute,
+  loadedRunDefinition,
+  ownsEffectiveWorker,
+  pausedRunDefinition,
+  retireLinuxWorker,
+} from "./workerService";
 
 export { workerRecoveryPending } from "./workerMaintenance";
 
@@ -122,6 +130,7 @@ export type ServiceManager =
   | { launchctl: Launchctl }
   | {
       systemctl: Systemctl;
+      readRoute?: ReadSystemdRoute;
       configHome: string;
       runtime?: () => SystemdRuntime;
       workProgram?: string;
@@ -146,6 +155,8 @@ export type BackgroundContext = {
 
 /** The agent as `installed.json` records it: its label, and the file it is set up by. */
 export type Service = { label: string; file: string };
+
+export { ownsEffectiveWorker, retireLinuxWorker } from "./workerService";
 
 const INSTALLED_FILE = "installed.json";
 
@@ -363,7 +374,7 @@ type Adapter = {
   /** Lets it go once its files are gone; run from the agent itself, this ends its process. */
   unload: (context: BackgroundContext, service: Service) => Promise<void>;
   /** Stops its run without taking it away. */
-  pause: (context: BackgroundContext, service: Service) => Promise<void>;
+  pause: (context: BackgroundContext, service: Service) => Promise<boolean>;
   /** Starts it again after a pause that changed nothing. */
   resume: (context: BackgroundContext, service: Service) => Promise<void>;
   /**
@@ -425,12 +436,14 @@ const AGENTS: Record<"launchd" | "systemd" | "schtasks", Adapter> = {
       const label = `${named ?? serviceLabel(context.flavor, context.spelling)}.service`;
       return { label, file: join(systemdUserUnits(configHomeOf(context)), label) };
     },
-    write: (context, service, text) =>
+    write: (context, service, text) => {
+      ownLoginLink(service.file);
       systemdOf(context).write(
         service.file,
         serviceUnit({ dataDir: context.dataDir, ...text }),
         true,
-      ),
+      );
+    },
     load: (context, service, signal) => systemdOf(context).load(service.label, undefined, signal),
     // Not waited for: run from the service itself, the stop ends this process.
     unload: (context, service) => systemdOf(context).letGo(service.label),
@@ -477,8 +490,10 @@ const AGENTS: Record<"launchd" | "systemd" | "schtasks", Adapter> = {
     pause: async (context, service) => {
       const { schtasks } = schedulerOf(context);
       // Off first, so its next minute starts nothing, then the run is asked to stop.
-      await schtasks(["/Change", "/TN", service.label, "/DISABLE"]);
+      if (!(await schtasks(["/Change", "/TN", service.label, "/DISABLE"])).ok)
+        return (await schtasks.lookup?.(service.label)) === "gone";
       requestRunStop(context.dataDir);
+      return true;
     },
     resume: async (context, service) => {
       const { schtasks } = schedulerOf(context);
@@ -508,10 +523,11 @@ const AGENTS: Record<"launchd" | "systemd" | "schtasks", Adapter> = {
  * caller waits on (`takeFolderWithin`), resuming the agent when it is not let
  * go in time. A stop the service manager kept is said in the log.
  */
-async function paused(service: Service, stop: Promise<StopAnswer>): Promise<void> {
+async function paused(service: Service, stop: Promise<StopAnswer>): Promise<boolean> {
   const { kept, said } = await stop;
   if (kept)
     console.warn(`[background] ${service.label} was asked to stop and is still held: ${said}`);
+  return !kept;
 }
 
 /**
@@ -636,95 +652,17 @@ export async function startInBackground(
   }
 }
 
-/** The on-disk route is not evidence of the job still loaded under the same label. */
-function ownsRunDefinition(context: BackgroundContext, service: Service): boolean {
-  if (!("systemctl" in context) || !lstatSync(service.file, { throwIfNoEntry: false })?.isFile())
-    return false;
-  const identity = APP_IDENTITIES[context.spelling ?? OWN_IDENTITY].bundleId;
-  const label = `${identity}${context.flavor === "dev" ? ".dev" : ""}.run`;
-  if (service.label !== label || service.file !== AGENTS.systemd.service(context, label).file)
-    return false;
-  const starts = readFileSync(service.file, "utf8")
-    .split("\n")
-    .filter((line) => line.startsWith("ExecStart="));
-  return (
-    starts.length === 1 &&
-    /^ExecStart="(?:[^"\\]|\\.)+" "--ozone-platform=x11" "run"(?: "--settings" "(?:[^"\\]|\\.)+")?$/.test(
-      starts[0] ?? "",
-    )
-  );
-}
-
-export async function ownsEffectiveWorker(
-  context: BackgroundContext,
-  service: Service,
-  restoring = false,
-  run = false,
-): Promise<boolean> {
-  if (!("systemctl" in context)) return true;
-  const ownsDisk = () =>
-    run ? ownsRunDefinition(context, service) : unitBelongsToFolder(context.dataDir, service.file);
-  const absent = () => !lstatSync(service.file, { throwIfNoEntry: false });
-  if (!ownsDisk() && !(restoring && absent())) return false;
-  const state = await effectiveLinuxUnit(context.systemctl, service);
-  if (!state)
-    return (
-      restoring &&
-      ["at-login", "unavailable"].includes(await linuxReadiness(context)) &&
-      (ownsDisk() || absent())
-    );
-  if (!ownsDisk()) return restoring && absent() && state.absent;
-  return (
-    state.absent ||
-    (state.loaded && state.atFile && state.safeOverrides && (state.current || restoring))
-  );
-}
-
-/** Stop an owned unit before unlinking it, then require the manager to read the deletion. */
-export async function retireLinuxWorker(
-  dataDir: string,
-  context: BackgroundContext | null,
-  service: Service,
-): Promise<boolean> {
-  const exists = () => lstatSync(service.file, { throwIfNoEntry: false }) !== undefined;
-  const present = exists();
-  if (present && !unitBelongsToFolder(dataDir, service.file)) return false;
-  if (context && "systemctl" in context) {
-    const manager = await linuxReadiness(context);
-    if (manager === "unknown") return false;
-    if (manager === "available") {
-      if (present) {
-        if (!(await ownsEffectiveWorker(context, service))) return false;
-        if (
-          folderHolder(dataDir) !== process.pid &&
-          (await systemdOf(context).stop(service.label)).kept
-        )
-          return false;
-      } else {
-        const state = await effectiveLinuxUnit(context.systemctl, service);
-        if (!state || (!state.absent && !state.atFile)) return false;
-      }
-    }
-    if (exists() && (!present || !unitBelongsToFolder(dataDir, service.file))) return false;
-    if (ownLoginLink(service.file, true)) rmSync(wantedBy(service.file), { force: true });
-    rmSync(service.file, { force: true });
-    return manager !== "available" || systemdOf(context).reload();
-  }
-  if (ownLoginLink(service.file, true)) rmSync(wantedBy(service.file), { force: true });
-  rmSync(service.file, { force: true });
-  return true;
-}
-
 /** Confirm the manager stopped admitting runs and wait for the existing run to release its folder. */
 async function stopForRestore(
   context: BackgroundContext,
   service: Service,
-  checkOwner = false,
+  previous?: string,
 ): Promise<() => void> {
   if ("systemctl" in context) {
+    const route = await effectiveWorkerRoute(context, service, true, previous);
     if (
-      (checkOwner && !(await ownsEffectiveWorker(context, service))) ||
-      (await systemdOf(context).stop(service.label)).kept
+      route === "refused" ||
+      (route === "owned" && (await systemdOf(context).stop(service.label)).kept)
     )
       throw new Error(service.label);
   } else if ("schtasks" in context) {
@@ -854,12 +792,17 @@ export async function recoverWorker(
       return false;
     const prior = saved.definition?.before ?? saved.priorInstall?.service;
     if (saved.pauseOnly && (!prior || !workerPausePending(context.dataDir))) return false;
-    const restore = () => restoreRecoveryArtifacts(context.dataDir, saved);
+    const restore = () => restoreRecoveryArtifacts(context, saved);
     if (saved.definition) await restoreWorkerDefinition(context, saved.definition, restore);
     else {
+      const priorUnit = prior && saved.pairs.find(({ to }) => to === prior.file);
       const release =
-        saved.pauseOnly && prior
-          ? await stopForRestore(context, prior, true)
+        prior && (saved.pauseOnly || ("systemctl" in context && priorUnit))
+          ? await stopForRestore(
+              context,
+              prior,
+              priorUnit ? readFileSync(priorUnit.from, "utf8") : undefined,
+            )
           : await takeFolderWithin(context.dataDir, STOPPED_RUN_WAIT_MS);
       if (!release) return false;
       try {
@@ -888,10 +831,16 @@ export async function recoverWorker(
 }
 
 function restoreRecoveryArtifacts(
-  dataDir: string,
+  context: BackgroundContext,
   saved: WorkerRecovery,
   ownsTrialSwitch = false,
 ): void {
+  const { dataDir } = context;
+  const prior = saved.definition?.before ?? saved.priorInstall?.service;
+  const check = ({ from, to }: WorkerRecovery["pairs"][number]) => {
+    if ("systemctl" in context && to === prior?.file) checkWorkerDefinitionWrite(context, to, from);
+  };
+  for (const pair of saved.pairs) check(pair);
   if (
     !saved.pauseOnly &&
     existsSync(trialPathOf(dataDir)) &&
@@ -907,6 +856,11 @@ function restoreRecoveryArtifacts(
   if (saved.remove) rmSync(saved.remove, { recursive: true, force: true });
   // Keep every backup until the old manager has acknowledged its resume.
   for (const { from, to } of saved.pairs) {
+    check({ from, to });
+    if ("systemctl" in context && to === prior?.file) {
+      writePrivate(to, readFileSync(from));
+      continue;
+    }
     rmSync(to, { recursive: true, force: true });
     cpSync(from, to, {
       recursive: true,
@@ -1110,6 +1064,15 @@ async function discardDefinition(context: BackgroundContext, service: Service): 
   await adapterOf(context).unload(context, service);
 }
 
+function checkWorkerDefinitionWrite(context: BackgroundContext, to: string, from?: string): void {
+  ownLoginLink(to);
+  if (
+    (lstatSync(to, { throwIfNoEntry: false }) && !unitBelongsToFolder(context.dataDir, to)) ||
+    (from && !unitBelongsToFolder(context.dataDir, from))
+  )
+    throw new Error("The worker definition belongs to another folder.");
+}
+
 async function restoreWorkerDefinition(
   context: BackgroundContext,
   saved: WorkerDefinition,
@@ -1119,16 +1082,18 @@ async function restoreWorkerDefinition(
   let stopped = false;
   let release: (() => void) | undefined;
   try {
+    const previous = priorFile === null ? undefined : Buffer.from(priorFile, "base64").toString();
     if ("systemctl" in context) {
-      ownLoginLink(service.file);
-      if (before && before.file !== service.file) ownLoginLink(before.file);
-      if (!(await ownsEffectiveWorker(context, service, true))) throw new Error(service.label);
+      checkWorkerDefinitionWrite(context, service.file);
+      if (before && before.file !== service.file) checkWorkerDefinitionWrite(context, before.file);
     }
-    release = await stopForRestore(context, service);
+    release = await stopForRestore(context, service, previous);
     stopped = true;
     if ("systemctl" in context) {
-      ownLoginLink(service.file);
-      if (before && before.file !== service.file) ownLoginLink(before.file);
+      checkWorkerDefinitionWrite(context, service.file);
+      if (before && before.file !== service.file) checkWorkerDefinitionWrite(context, before.file);
+      if (previous !== undefined && !workerUnitTextBelongsToFolder(context.dataDir, previous))
+        throw new Error("The saved worker definition belongs to another folder.");
     }
     if (before?.label !== service.label) {
       await discardDefinition(context, service);
@@ -1212,6 +1177,7 @@ export async function moveInBackground(
   }
   const adapter = adapterOf(context);
   const service = adapter.service(context, options.label);
+  if ("systemctl" in context) ownLoginLink(service.file);
   const text: AgentText = {
     launcher: options.launcher,
     env: options.env,
@@ -1266,7 +1232,7 @@ export async function moveInBackground(
       rollback,
       provisional &&
         (() => {
-          restoreRecoveryArtifacts(context.dataDir, provisional, options.ownsTrialSwitch);
+          restoreRecoveryArtifacts(context, provisional, options.ownsTrialSwitch);
         }),
     );
     if (provisional && before && !(await resumeRestoredService(context, before)))
@@ -1356,6 +1322,7 @@ export function rewriteInBackground(
     definitionOnly?: true;
   },
 ): void {
+  if ("systemctl" in context) ownLoginLink(service.file);
   const record = () => writeInstalled(context.dataDir, { service, app: options.app });
   if (options.recordFirst) record();
   adapterOf(context).write(context, service, { launcher: options.launcher, env: options.env });
@@ -1643,6 +1610,38 @@ export async function pauseInBackground(
   await adapterOf(context).pause(context, service);
 }
 
+/** Only the pause allowed for this handover can authorize restarting that run. */
+export function handoverAgentPauses(
+  context: BackgroundContext,
+): Pick<TakeOverDeps, "unloadAgent" | "resumeAgent"> {
+  const pausedRuns = new Map<string, string>();
+  return {
+    unloadAgent: async (service, holder) => {
+      if (!("systemctl" in context)) return adapterOf(context).pause(context, service);
+      if (!service.label.endsWith(".run")) {
+        return (
+          (await ownsEffectiveWorker(context, service)) &&
+          (await adapterOf(context).pause(context, service))
+        );
+      }
+      const definition = await pausedRunDefinition(context, service, holder);
+      if (definition === null || !(await adapterOf(context).pause(context, service))) return false;
+      pausedRuns.set(service.file, definition);
+      return true;
+    },
+    resumeAgent: async (service) => {
+      if (!("systemctl" in context) || !service.label.endsWith(".run")) {
+        await resumeInBackground(context, service);
+        return;
+      }
+      const definition = pausedRuns.get(service.file);
+      pausedRuns.delete(service.file);
+      if (definition !== undefined && (await loadedRunDefinition(context, service, definition)))
+        await adapterOf(context).resume(context, service);
+    },
+  };
+}
+
 /** Record the installed worker before pausing it under its maintenance claim. */
 export async function pauseInstalledWorker(
   context: BackgroundContext,
@@ -1650,8 +1649,9 @@ export async function pauseInstalledWorker(
   signal?: AbortSignal,
 ): Promise<boolean> {
   if (signal?.aborted) return false;
-  if ("systemctl" in context && !(await ownsEffectiveWorker(context, service))) return false;
-  if (signal?.aborted) return false;
+  const route = "systemctl" in context ? await effectiveWorkerRoute(context, service) : "owned";
+  if (signal?.aborted || route === "refused") return false;
+  if (route === "inactive" || route === "absent") return true;
   if (!workerRecoveryPending(context.dataDir))
     keepWorkerRecovery(context.dataDir, {
       ...pauseFiles,
@@ -1659,8 +1659,7 @@ export async function pauseInstalledWorker(
       priorInstall: readInstalled(context.dataDir),
       enrollment: workerEnrollment(context.dataDir),
     });
-  await pauseInBackground(context, service);
-  return true;
+  return adapterOf(context).pause(context, service);
 }
 
 /**
@@ -1687,7 +1686,7 @@ export async function resumeInBackground(
   context: BackgroundContext,
   service: Service,
 ): Promise<void> {
-  if (await ownsEffectiveWorker(context, service, false, service.label.endsWith(".run")))
+  if (await ownsEffectiveWorker(context, service))
     await adapterOf(context).resume(context, service);
 }
 

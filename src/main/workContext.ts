@@ -9,6 +9,7 @@ import {
 import { appLauncher } from "@core/helper/launcher";
 import { type HelperPlace, helperPlace } from "@core/helper/place";
 import { type Launchctl, type Launcher, userConfigHome } from "@core/helper/serviceLifecycle";
+import { systemdRouteReader } from "@core/helper/systemdRoute";
 import { windowsAccount } from "@core/helper/windowsTask";
 import { hostEnv } from "@core/hostEnv";
 import { hostPlatform } from "@core/platform";
@@ -163,9 +164,11 @@ function systemServiceManager(platform: string, env: NodeJS.ProcessEnv): Service
   if (platform === "win32") return serviceManagerAt(platform, windowsSchtasks(env, true), env);
   if (platform !== "linux") return null;
   const systemctl = findOnPath("systemctl", hostEnv());
+  const busctl = findOnPath("busctl", hostEnv());
   return {
     systemctl: systemctl ? systemSystemctl(systemctl) : async () => ({ ok: false, output: "" }),
     configHome: userConfigHome(env, homedir()),
+    ...(busctl ? { readRoute: systemdRouteReader(busctl) } : {}),
     ...(!systemctl ? { runtime: () => "unavailable" as const } : {}),
     ...(app.isPackaged
       ? {

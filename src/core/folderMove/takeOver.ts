@@ -24,6 +24,7 @@ import { hostEnv } from "../hostEnv";
  */
 
 export type ProcessCommand = { program: string; args: string[] };
+export type HandoverProcess = { pid: number; command: ProcessCommand };
 
 /** The kind of older copy a process is: one with its window, a run a command started, or background work. */
 export type OlderCopy = "window" | "run" | "work";
@@ -39,7 +40,7 @@ export type TakeOverDeps = {
   programs?: readonly string[];
   kill?: (pid: number, signal: NodeJS.Signals) => void;
   /** Lets go of an agent so its service manager does not start its run again (`pauseInBackground`); absent where nothing is set up in the background. */
-  unloadAgent?: (service: Service) => Promise<void>;
+  unloadAgent?: (service: Service, holder: HandoverProcess) => Promise<void> | Promise<boolean>;
   /** Starts an agent let go again when the move does not go ahead (`resumeInBackground`). */
   resumeAgent?: (service: Service) => Promise<void>;
   /** The start entry a run of the older copy may have (`olderRunAgent`): let go before a forced end, which it would count as a failure and start the run again. */
@@ -237,15 +238,15 @@ async function identify(
 ): Promise<
   | { kind: "free" }
   | { kind: "left"; why: "window" | "not-ours" }
-  | { kind: "ours"; pid: number; copy: OlderCopy }
+  | ({ kind: "ours"; copy: OlderCopy } & HandoverProcess)
 > {
   const pid = olderHolder(from, deps.hostname, deps.alive ?? processAlive);
   if (pid === null) return { kind: "free" };
   const command = await (deps.command ?? ((pid) => processCommand(pid, deps.platform)))(pid);
   const copy = command ? olderCopyOf(command, deps.programs) : null;
-  if (!copy) return { kind: "left", why: "not-ours" };
+  if (!command || !copy) return { kind: "left", why: "not-ours" };
   if (copy === "window") return { kind: "left", why: "window" };
-  return { kind: "ours", pid, copy };
+  return { kind: "ours", pid, copy, command };
 }
 
 /**
@@ -262,7 +263,9 @@ export async function takeOverOlderCopy(from: string, deps: TakeOverDeps): Promi
   const { pid, copy } = found;
   await deps.stopping?.(copy);
   const unloaded =
-    copy === "work" ? await letAgentGo(readInstalled(join(from, "work")).service, deps) : undefined;
+    copy === "work"
+      ? await letAgentGo(readInstalled(join(from, "work")).service, deps, found)
+      : undefined;
   signal(deps, pid, "SIGTERM");
   const agent = unloaded ? { unloaded } : {};
   if (!(await letGo(from, pid, deps, deps.waitMs ?? STOPPED_RUN_WAIT_MS)))
@@ -271,12 +274,15 @@ export async function takeOverOlderCopy(from: string, deps: TakeOverDeps): Promi
 }
 
 /** Lets go of `service` when it is set up and is not the agent this process runs under; the agent let go. */
-async function letAgentGo(service: Service | null | undefined, deps: TakeOverDeps) {
+async function letAgentGo(
+  service: Service | null | undefined,
+  deps: TakeOverDeps,
+  holder: HandoverProcess,
+) {
   if (!service || !deps.unloadAgent) return undefined;
   if ((deps.runsUnder ?? runsUnderAgent)(service.label)) return undefined;
   try {
-    await deps.unloadAgent(service);
-    return service;
+    return (await deps.unloadAgent(service, holder)) === false ? undefined : service;
   } catch {
     // The ordinary stop still asks the run itself.
     return undefined;
@@ -300,7 +306,7 @@ export async function stopOlderCopyNow(
   if (found.kind !== "ours" || found.pid !== pid) return { free: false };
   // Only a start entry set up on this computer: none is the common case.
   const entry = found.copy === "run" && deps.runAgent && existsSync(deps.runAgent.file);
-  const unloaded = entry ? await letAgentGo(deps.runAgent, deps) : undefined;
+  const unloaded = entry ? await letAgentGo(deps.runAgent, deps, found) : undefined;
   signal(deps, pid, "SIGKILL");
   const free = await letGo(from, pid, deps, deps.waitMs ?? STOPPED_RUN_WAIT_MS);
   return { free, ...(unloaded ? { unloaded } : {}) };

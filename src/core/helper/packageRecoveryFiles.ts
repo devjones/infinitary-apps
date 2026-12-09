@@ -54,8 +54,12 @@ export function packageUnitRoute(text: string): string {
 
 export function unitBelongsToFolder(dataDir: string, unit: string): boolean {
   if (!lstatSync(unit, { throwIfNoEntry: false })?.isFile()) return false;
+  return workerUnitTextBelongsToFolder(dataDir, readFileSync(unit, "utf8"));
+}
+
+export function workerUnitTextBelongsToFolder(dataDir: string, text: string): boolean {
   return (
-    packageUnitRoute(readFileSync(unit, "utf8")) ===
+    packageUnitRoute(text) ===
     packageUnitRoute(
       serviceUnit({
         dataDir,

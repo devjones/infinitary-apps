@@ -1,7 +1,13 @@
 import { hostPlatform } from "@core/platform";
 import { withinMs } from "@core/reset/prepare";
 import type { ResetAnswer } from "@shared/reset";
-import { confirmPerson, outsideAtStart, outsideNow, type ResetPlace } from "./inApp";
+import {
+  confirmPerson,
+  finishResetWorker,
+  outsideAtStart,
+  outsideNow,
+  type ResetPlace,
+} from "./inApp";
 import { endLeftoverPrograms } from "./leftovers";
 import { runReset } from "./running";
 
@@ -38,6 +44,7 @@ export function resetWithoutFirstMate(
       },
       prepare: () => Promise.resolve(),
       clear: outsideNow(input),
+      ...(input.choice.kind === "flavor" ? { finishWorker: () => finishResetWorker(input) } : {}),
       atStart: outsideAtStart(input.choice),
       dataDir: input.dataDir,
       stopFirstMate: () => Promise.resolve(),

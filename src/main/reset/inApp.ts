@@ -1,14 +1,6 @@
-import { lstatSync } from "node:fs";
 import { homedir, userInfo } from "node:os";
 import { basename } from "node:path";
-import { JoinedHome } from "@core/devices/joinedHome";
-import {
-  linuxReadiness,
-  pauseInstalledWorker,
-  readInstalled,
-  type ServiceManager,
-  stopInBackground,
-} from "@core/helper/background";
+import type { ServiceManager } from "@core/helper/background";
 import { hostPlatform } from "@core/platform";
 import { createManagedPolicy } from "@core/policy/managedPolicy";
 import type { ResetOutsideKind } from "@core/reset/mark";
@@ -132,6 +124,7 @@ export function resetInApp(
           }
         : {}),
       clear,
+      ...(own ? { finishWorker: () => finishResetWorker(input) } : {}),
       atStart: own
         ? [...outsideAtStart(input.choice), ...(input.inRun ? ["start-entries" as const] : [])]
         : [],
@@ -236,7 +229,7 @@ export async function confirmPerson(
  * once every one is gone.
  */
 async function clearStartEntries(
-  input: Pick<ResetPlace, "starter" | "work" | "inRun">,
+  input: Pick<ResetPlace, "starter" | "inRun">,
   own: { flavor: BuildFlavor; dir: string },
 ): Promise<boolean> {
   const folder = own.dir;
@@ -262,6 +255,10 @@ async function clearStartEntries(
     ),
   );
   await attempt(() => startAtLoginFor(basename(folder)).set(false));
+  return cleared;
+}
+
+export async function finishResetWorker(input: ResetPlace): Promise<boolean> {
   const { serviceManager } = input.work;
   const background = serviceManager
     ? {
@@ -273,39 +270,16 @@ async function clearStartEntries(
         ...serviceManager,
       }
     : null;
-  const service = readInstalled(input.work.dataDir).service;
-  await attempt(async () => {
-    if (service && background) {
-      if ("systemctl" in background) {
-        const home = new JoinedHome(input.work.dataDir, () => {});
-        const retired =
-          !home.readStrict() &&
-          !!home.unfinished() &&
-          !lstatSync(service.file, { throwIfNoEntry: false });
-        if (!retired && !(await pauseInstalledWorker(background, service))) {
-          const readiness = await linuxReadiness(background);
-          if (readiness === "available" || readiness === "unknown") {
-            cleared = false;
-            return;
-          }
-        }
-      } else await stopInBackground(background, service);
-    }
-    const policy = await createManagedPolicy({
-      standIns: readStandIns(app.isPackaged, process.env),
-    });
-    try {
-      if (
-        !(await leaveWorkHome({
-          dataDir: input.work.dataDir,
-          background,
-          signal: policy.remoteAccessSignal(),
-        }))
-      )
-        cleared = false;
-    } finally {
-      policy.stop();
-    }
+  const policy = await createManagedPolicy({
+    standIns: readStandIns(app.isPackaged, process.env),
   });
-  return cleared;
+  try {
+    return await leaveWorkHome({
+      dataDir: input.work.dataDir,
+      background,
+      signal: policy.remoteAccessSignal(),
+    });
+  } finally {
+    policy.stop();
+  }
 }

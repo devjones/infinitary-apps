@@ -9,12 +9,11 @@ import {
   type BackgroundContext,
   backgroundService,
   backgroundState,
+  handoverAgentPauses,
   moveInBackground,
-  pauseInBackground,
   readInstalled,
   readInstalledStrict,
   reloadInBackground,
-  resumeInBackground,
   rewriteInBackground,
   type Service,
   servicePlist,
@@ -27,6 +26,7 @@ import { type Launcher, wantedBy } from "./serviceLifecycle";
 import { trialInProgress, waitForWorkerInstall, workerInstallRevision } from "./updateTrial";
 import { taskAction, workTaskStarts, workTaskXml } from "./windowsTask";
 import { workerMaintenanceClaim, workerRecoveryPending } from "./workerMaintenance";
+import { effectiveWorkerRoute } from "./workerService";
 
 /**
  * The work's own part in the one-time move of the Infinitary rename
@@ -112,12 +112,7 @@ export async function moveWork(options: MoveWorkOptions): Promise<MovedWork> {
       platform: options.deps.platform,
       hostname: options.deps.hostname,
       ...(options.deps.alive ? { alive: options.deps.alive } : {}),
-      ...(background
-        ? {
-            unloadAgent: (service) => pauseInBackground(background, service),
-            resumeAgent: (service) => resumeInBackground(background, service),
-          }
-        : {}),
+      ...(background ? handoverAgentPauses(background) : {}),
       ...options.takeOver,
     };
     const taken = await takeOverOlderCopy(move.from, deps);
@@ -216,20 +211,7 @@ async function isDestinationAgent(
         .filter((line) => /^(ExecStart|ExecCondition|StandardOutput)=/.test(line))
         .join("\n");
     if (route(actual) !== route(serviceUnit({ ...context, launcher, env: {} }))) return false;
-    const loaded = await context.systemctl([
-      "--user",
-      "show",
-      "--property=FragmentPath,NeedDaemonReload",
-      label,
-    ]);
-    const lines = loaded.output.split("\n");
-    // i18n-exempt: properties returned by systemctl show.
-    if (
-      !loaded.ok ||
-      !lines.includes(`FragmentPath=${file}`) ||
-      !lines.includes("NeedDaemonReload=no")
-    )
-      return false;
+    if ((await effectiveWorkerRoute(context, service)) !== "owned") return false;
     const active = await context.systemctl([
       "--user",
       "show",

@@ -1,12 +1,4 @@
-import {
-  existsSync,
-  lstatSync,
-  mkdirSync,
-  readFileSync,
-  readlinkSync,
-  rmSync,
-  symlinkSync,
-} from "node:fs";
+import { existsSync, lstatSync, mkdirSync, readlinkSync, rmSync, symlinkSync } from "node:fs";
 import { basename, dirname, isAbsolute, join } from "node:path";
 import { writePrivate } from "../devices/identity";
 import { linuxStartup, type SystemdRuntime } from "./linuxStartup";
@@ -525,32 +517,6 @@ export function systemdActivity(state: string): "running" | "stopped" | "unknown
   return active === "inactive" || active === "failed" ? "stopped" : "unknown";
 }
 
-/**
- * systemd's lifecycle for this user's services: `systemctl` is the program
- * itself, asked with `--user` here, and `runtime` whether systemd runs on
- * this computer (`linuxStartup`).
- */
-function harmlessServiceOverrides(value: string): boolean {
-  return value
-    .split(/\s+/)
-    .filter(Boolean)
-    .every((file) => {
-      if (!isAbsolute(file)) return false;
-      try {
-        // Only resource directives leave the program, folder and admission conditions unchanged.
-        return readFileSync(file, "utf8")
-          .split("\n")
-          .every((line) =>
-            /^(?:\s*(?:[#;].*)?|\[Service\]|(?:CPUWeight|CPUQuota|CPUQuotaPeriodSec|MemoryHigh|MemoryMax|MemorySwapMax|TasksMax|IOWeight|Nice)=[^\\]*)$/.test(
-              line.trim(),
-            ),
-          );
-      } catch {
-        return false;
-      }
-    });
-}
-
 export async function effectiveLinuxUnit(
   systemctl: Systemctl,
   service: { file: string; label: string },
@@ -568,14 +534,15 @@ export async function effectiveLinuxUnit(
     loaded: lines.includes("LoadState=loaded"),
     atFile: lines.includes(`FragmentPath=${service.file}`),
     current: lines.includes("NeedDaemonReload=no"),
-    safeOverrides: lines.some(
-      (line) =>
-        line.startsWith("DropInPaths=") &&
-        harmlessServiceOverrides(line.slice("DropInPaths=".length)),
-    ),
+    noOverrides: lines.includes("DropInPaths="),
   };
 }
 
+/**
+ * systemd's lifecycle for this user's services: `systemctl` is the program
+ * itself, asked with `--user` here, and `runtime` whether systemd runs on
+ * this computer (`linuxStartup`).
+ */
 export function systemdLifecycle(
   systemctl: Systemctl,
   uid: number,

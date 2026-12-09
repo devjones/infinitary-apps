@@ -246,8 +246,11 @@ describe("Infinitary's run that finds its work in Firstmate 3000's folder", () =
           runtime: () => "systemd",
           systemctl: async (args) => {
             orders.push([...args]);
-            if (args.includes("--property=FragmentPath,NeedDaemonReload"))
-              return { ok: true, output: `FragmentPath=${resolved}\nNeedDaemonReload=no\n` };
+            if (args.includes("--property=LoadState,FragmentPath,NeedDaemonReload,DropInPaths"))
+              return {
+                ok: true,
+                output: `LoadState=loaded\nFragmentPath=${resolved}\nNeedDaemonReload=no\nDropInPaths=\n`,
+              };
             if (args.includes("--property=ActiveState"))
               return { ok: true, output: active ? "active" : "inactive" };
             if (args.includes("restart")) active = true;
