@@ -64,6 +64,7 @@
   "panelChangeRunbookCopy": "ランブックの自分用コピーを作る",
   "panelChangeShowInDock": "Dockに表示",
   "panelChangeShowWhatsNew": "新機能を表示",
+  "panelChangeSideBySideViews": "広いウィンドウでビューを並べて表示",
   "panelChangeStartAtLogin": "ログイン時に起動",
   "panelChangeSummaryPoint": "長い会話を要約するタイミング",
   "panelChangeTheme": "テーマ",

@@ -357,10 +357,28 @@ Each change of view is stamped by the action that made it (`ViewMove`, `stackAct
 A slide to or from the resting list moves the list and the presentation shell past each other (`slideList`), with their Depth transitions off for that change; the shell coming in holds unseen at its first frame until its entry is ready, so the drawing that stood behind the list never shows.
 Reduced motion makes every move a cut.
 
+## Side-by-side views
+
+A wide window shows the stage's views as columns, in the row's order, list, card and conversation (INF-10197's approved plan, part 3), wherever the stage would otherwise sit empty beside a card; the app adds no scale of its own.
+The stage is the window less the docked side panels' symmetric room (`ShellLayout.railsWidth`), and `columnBand` (`stage/viewColumns.ts`) counts from a full-size card and its margin, never the shown card, so paging between widths never changes the columns: one view while the room beside them is under 576 px, the card and one neighbour from 576, and all three from 1,032.
+In two columns the list rests beside the card, and opening the conversation swaps it in for the list; in three the conversation always stands, its latest rounds while none is open.
+The list's column is 440 px, the conversation's 560 and the card's its own width up to 1,040, 16 px apart; `columnPlaces` centres the group and the room left over stays as even margins.
+The card's column is a stage of its own, so `CardLayer` lays its entry out as a full-size card's (`CARD_COLUMN_LAYOUT`) and a thread opens inside it, and the docks never fold for it.
+An empty stack shows the first mate alone.
+The card layer writes the band to the stack slice (`viewBand`), where `sideBySide` turns `conversationShown` and `listRests` off: the conversation and the list keep their columns, and paging, focusing a card, a tile's card and a card leaving all show their entry in the card's column, the conversation staying open beside it (`reconcileStack`).
+A maximized card still takes the whole window over the columns, and Esc that restores it brings them back; a view key or a segment's press restores it too, then puts the keyboard in the column asked for.
+When fewer columns stand (a narrower window, a docked side panel, the app's Size, an emptied stack), the column the keyboard was last in decides, which the message box and the side panels leave as it was (`keepsConversation`, `stage/viewColumns.ts`): one view keeps the conversation, in front, only when it was last in it; two columns close it only when the list was, so from three it stays beside the card.
+While the card layer is down (Settings in front, the stack emptied) the stage stands one view by the same rule, so the empty stage shows the first mate alone with the message box centred.
+The main message and its strip stand under the card's column, as the pager does (`cardColumnShift`, written by the card layer).
+Appearance → Show views side by side on wide windows (`appearance.sideBySideViews`, on by default) keeps one view at every width; it is saved in its own `side-by-side-views` row only while off (`docs/saved-data-compatibility.md`, "Side-by-side views").
+The switch lights every view on screen and underlines the column that holds the keyboard; a press on a segment puts the keyboard in its column (`focusColumn`), first opening the conversation or giving the list back where two columns need it.
+The conversation's column draws Hide only in two columns, where it gives the list back, and no size control; the strip of the last turn gives way while the conversation is on screen (`conversationOnScreen`).
+How the keyboard moves among the columns is in `docs/keyboard.md`, "Side-by-side views".
+
 ## The list view
 
 The stage shows the waiting cards as a stack or as a list (the captain's INF-8704 plan; the look is the design skill's `CardStack.prompt.md`, "The list view").
-Which one is `appearance.cardView`, saved in its own `card-view` row only while it is `list` (`docs/saved-data-compatibility.md`, "The card list view"), and changed by the view switch beside the pager or `cards.view`, both of which close the conversation.
+Which one is `appearance.cardView`, saved in its own `card-view` row only while it is `list` (`docs/saved-data-compatibility.md`, "The card list view"), and changed by the view switch beside the pager or `cards.view`, both of which close the conversation; side by side they move the keyboard among the columns instead and leave the saved look as it is.
 The list (`stage/CardList.tsx`) draws a fixed 48 px head ("Waiting on you" and a top-right Put every card aside minus that runs `putEveryCardAside` with `cards.minimize-all`'s key hint and reminder), then `listLines`: the entries `stackOf` returns, in its order (scrolling under the head within `min(60vh, 528px) - 48px`), then the cards put aside (`cardsPutAside`) folded at its foot, newest first.
 Each row's left 6 px cell shows an orange working dot (`StatusDot` tone `busy`, labelled "Crewmate working" on rest and in the row's description) while `entryCrewmateWorking` (`stage/entryWorking.ts`) holds for that entry (a crewmate-answered card or a task's held view whose crewmate activity is starting or running, put-aside rows included), taking precedence over the blue unread dot while keeping an unread title bright and bold; `CardLayer` passes `workingIds` beside `unreadIds`.
 Its lit row is the stack's shown entry (`cardIndex`), so the window's card commands act on it: `cards.minimize` puts it aside, `cards.done` presses its note's check, and the pager's commands light the next or previous row; they and the list's own ↓ and ↑ go round past either end (`pagedIndex`).
