@@ -1964,6 +1964,10 @@
 "integrationsMcpEditUnavailable" = "Hier lässt sich nur der Befehl eines lokalen MCP-Servers bearbeiten.";
 "integrationsMcpGrantStale" = "Öffne den Tab Integrationen erneut und prüfe den Befehl, bevor du die Freigabe erneut erteilst.";
 "integrationsMcpGrantUpdateView" = "Aktualisiere die App, die die Einstellungen anzeigt, bevor du einen lokalen MCP-Befehl freigibst.";
+"integrationsMcpHeld" = "Von deiner Organisation angehalten";
+"integrationsMcpHeldDetail" = "Die Richtlinie deiner Organisation erreicht einen MCP-Server auf diesem Computer nur unter localhost oder 127.0.0.1 mit einem Port von 1024 bis 65535, deshalb startet dieser nicht. Entferne ihn oder füge ihn unter einer solchen Adresse neu hinzu.";
+"integrationsMcpLoopbackRule" = "Die Richtlinie deiner Organisation erreicht einen MCP-Server auf diesem Computer nur unter localhost oder 127.0.0.1, mit einem Port von 1024 bis 65535 in der Adresse.";
+"integrationsMcpLoopbackSignIn" = "Die Anmeldung des Servers unter %1$@ liegt auf diesem Computer, und die Richtlinie deiner Organisation erreicht sie nur unter localhost oder 127.0.0.1, mit einem Port von 1024 bis 65535 in der Adresse.";
 "integrationsMcpNameTooLong" = "Der Name darf höchstens %1$@ Zeichen lang sein.";
 "integrationsMcpNeedsSignIn" = "muss neu angemeldet werden";
 "integrationsMcpNoRegistration" = "%1$@ lässt Infinitary sich nicht selbst für die Anmeldung registrieren. Registriere dort eine eigene App und verbinde dich dann mit ihrer ID unter „Eigene App verwenden“ im Formular für MCP-Server.";
@@ -4964,10 +4968,13 @@
 "settingsPolicyFrom" = "Aus %1$@";
 "settingsPolicyHeading" = "Von deiner Organisation festgelegt";
 "settingsPolicyIntro" = "Deine Organisation verwaltet diese Einstellungen auf diesem Computer. Sie lassen sich hier nicht ändern.";
+"settingsPolicyLimited" = "Eingeschränkt";
 "settingsPolicyListAllowedNone" = "Nichts ist erlaubt.";
 "settingsPolicyListAllowedOnly" = "Nur %1$@.";
 "settingsPolicyListBlocked" = "Gesperrt: %1$@.";
 "settingsPolicyListBlockedNone" = "Nichts ist gesperrt.";
+"settingsPolicyLoopbackMcp" = "MCP-Server auf diesem Computer";
+"settingsPolicyLoopbackMcpLimited" = "Eingeschränkt. Ein MCP-Server auf diesem Computer wird nur unter localhost oder 127.0.0.1 mit einem Port von 1024 bis 65535 erreicht.";
 "settingsPolicyOff" = "Aus";
 "settingsPolicyOn" = "Erlaubt";
 "settingsPolicyRemote" = "Verbindungen von anderen Geräten";
@@ -4981,7 +4988,7 @@
 "settingsPolicyUnknownValues" = "Listenwerte, die diese Version nicht kennt";
 "settingsPolicyUnknownValuesDescription" = "%1$@. Diese Version von Infinitary erlaubt und sperrt dafür nichts.";
 "settingsPolicyUnreadable" = "Richtlinie, die nicht gelesen werden konnte";
-"settingsPolicyUnreadableDescription" = "Infinitary konnte sie nicht lesen. Deshalb bleiben Aufgabenbrowser und Verbindungen von anderen Geräten aus, bis es sie lesen kann.";
+"settingsPolicyUnreadableDescription" = "Infinitary konnte sie nicht lesen. Deshalb bleiben Aufgabenbrowser und Verbindungen von anderen Geräten aus und MCP-Server auf diesem Computer eingeschränkt, bis es sie lesen kann.";
 "settingsPrivateSitesEmpty" = "Keine eingetragen. Wenn ein Crewmitglied eine braucht, fragt dein erster Offizier dich zuerst.";
 "settingsPrivateSitesLead" = "Websites im Netz deines Büros, deines Zuhauses oder deines VPN, die Aufgabenbrowser öffnen dürfen. Die Liste gilt auf all deinen Computern.";
 "settingsPrivateSitesOpen" = "Website";

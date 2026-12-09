@@ -1964,6 +1964,10 @@
 "integrationsMcpEditUnavailable" = "ここで編集できるのはローカル MCP サーバーのコマンドだけです。";
 "integrationsMcpGrantStale" = "連携タブを開き直し、コマンドを確認してから再度承認してください。";
 "integrationsMcpGrantUpdateView" = "ローカル MCP コマンドを承認する前に、設定を表示しているアプリを更新してください。";
+"integrationsMcpHeld" = "組織が停止中";
+"integrationsMcpHeldDetail" = "組織のポリシーでは、このコンピューター上の MCP サーバーには localhost または 127.0.0.1 の、1024 から 65535 までのポートでしか接続しません。そのため、このサーバーは起動しません。削除するか、そのようなアドレスで追加し直してください。";
+"integrationsMcpLoopbackRule" = "組織のポリシーでは、このコンピューター上の MCP サーバーには、アドレスに 1024 から 65535 までのポートを書いた localhost または 127.0.0.1 でしか接続しません。";
+"integrationsMcpLoopbackSignIn" = "%1$@ にあるサーバーのサインインはこのコンピューター上にあります。組織のポリシーでは、アドレスに 1024 から 65535 までのポートを書いた localhost または 127.0.0.1 でしか接続しません。";
 "integrationsMcpNameTooLong" = "名前は %1$@ 文字以内にしてください。";
 "integrationsMcpNeedsSignIn" = "もう一度サインインが必要";
 "integrationsMcpNoRegistration" = "%1$@ は Infinitary の自己登録によるサインインを受け付けません。そこで自分のアプリを登録し、MCP サーバーのフォームの「自分のアプリを使う」でその ID を使って接続してください。";
@@ -4964,10 +4968,13 @@
 "settingsPolicyFrom" = "%1$@ から";
 "settingsPolicyHeading" = "組織による設定";
 "settingsPolicyIntro" = "このコンピューターでは、これらの設定を組織が管理しています。ここでは変更できません。";
+"settingsPolicyLimited" = "制限中";
 "settingsPolicyListAllowedNone" = "何も許可されていません。";
 "settingsPolicyListAllowedOnly" = "%1$@ のみ。";
 "settingsPolicyListBlocked" = "ブロック中: %1$@。";
 "settingsPolicyListBlockedNone" = "何もブロックされていません。";
+"settingsPolicyLoopbackMcp" = "このコンピューター上の MCP サーバー";
+"settingsPolicyLoopbackMcpLimited" = "制限中。このコンピューター上の MCP サーバーには、localhost または 127.0.0.1 の 1024 から 65535 までのポートでしか接続しません。";
 "settingsPolicyOff" = "オフ";
 "settingsPolicyOn" = "許可";
 "settingsPolicyRemote" = "ほかのデバイスからの接続";
@@ -4981,7 +4988,7 @@
 "settingsPolicyUnknownValues" = "このバージョンが知らないリストの値";
 "settingsPolicyUnknownValuesDescription" = "%1$@。このバージョンの Infinitary はこれらについて何も許可もブロックもしません。";
 "settingsPolicyUnreadable" = "読み取れなかったポリシー";
-"settingsPolicyUnreadableDescription" = "Infinitary はこれを読み取れませんでした。読み取れるようになるまで、タスクのブラウザーとほかのデバイスからの接続はオフのままです。";
+"settingsPolicyUnreadableDescription" = "Infinitary はこれを読み取れませんでした。読み取れるようになるまで、タスクのブラウザーとほかのデバイスからの接続はオフのまま、このコンピューター上の MCP サーバーは制限されたままです。";
 "settingsPrivateSitesEmpty" = "まだ登録はありません。乗組員が必要とするときは、一等航海士が先にあなたに尋ねます。";
 "settingsPrivateSitesLead" = "タスクのブラウザーが開いてよい、オフィス、自宅、VPN のネットワーク上のサイトです。この一覧はすべてのコンピューターに適用されます。";
 "settingsPrivateSitesOpen" = "サイト";

@@ -2179,6 +2179,10 @@
     <string name="integrationsMcpEditUnavailable">這裡只能編輯本機 MCP 伺服器的命令。</string>
     <string name="integrationsMcpGrantStale">重新開啟「整合」分頁，確認命令後再授予核准。</string>
     <string name="integrationsMcpGrantUpdateView">請先更新顯示「設定」的應用程式，再核准本機 MCP 指令。</string>
+    <string name="integrationsMcpHeld">已被你的組織暫停</string>
+    <string name="integrationsMcpHeldDetail">你的組織的政策只透過 localhost 或 127.0.0.1、連接埠 1024 到 65535 連線這台電腦上的 MCP 伺服器，所以這個伺服器不會啟動。請移除它，或用這樣的位址重新加入。</string>
+    <string name="integrationsMcpLoopbackRule">你的組織的政策只透過 localhost 或 127.0.0.1 連線這台電腦上的 MCP 伺服器，而且位址裡要寫明 1024 到 65535 之間的連接埠。</string>
+    <string name="integrationsMcpLoopbackSignIn">伺服器在 %1$s 的登入位於這台電腦上，你的組織的政策只透過 localhost 或 127.0.0.1 連線它，而且位址裡要寫明 1024 到 65535 之間的連接埠。</string>
     <string name="integrationsMcpNameTooLong">名稱最多 %1$s 個字元。</string>
     <string name="integrationsMcpNeedsSignIn">需要重新登入</string>
     <string name="integrationsMcpNoRegistration">%1$s 不允許 Infinitary 自行註冊來登入。請在那裡註冊你自己的 App，然後在 MCP 伺服器表單的「使用你自己的 App」中用它的 ID 連線。</string>
@@ -5518,10 +5522,13 @@
     <string name="settingsPolicyFrom">來自%1$s</string>
     <string name="settingsPolicyHeading">由你的組織設定</string>
     <string name="settingsPolicyIntro">你的組織在這台電腦上管理這些設定，無法在這裡更改。</string>
+    <string name="settingsPolicyLimited">受限</string>
     <string name="settingsPolicyListAllowedNone">不允許任何內容。</string>
     <string name="settingsPolicyListAllowedOnly">僅限 %1$s。</string>
     <string name="settingsPolicyListBlocked">已封鎖：%1$s。</string>
     <string name="settingsPolicyListBlockedNone">沒有封鎖任何內容。</string>
+    <string name="settingsPolicyLoopbackMcp">這台電腦上的 MCP 伺服器</string>
+    <string name="settingsPolicyLoopbackMcpLimited">受限。只透過 localhost 或 127.0.0.1、連接埠 1024 到 65535 連線這台電腦上的 MCP 伺服器。</string>
     <string name="settingsPolicyOff">關閉</string>
     <string name="settingsPolicyOn">允許</string>
     <string name="settingsPolicyRemote">來自其他裝置的連線</string>
@@ -5535,7 +5542,7 @@
     <string name="settingsPolicyUnknownValues">此版本不認識的清單值</string>
     <string name="settingsPolicyUnknownValuesDescription">%1$s。此版本的 Infinitary 不會因它們允許或封鎖任何內容。</string>
     <string name="settingsPolicyUnreadable">無法讀取的原則</string>
-    <string name="settingsPolicyUnreadableDescription">Infinitary 無法讀取它，所以在能讀取之前，任務瀏覽器和來自其他裝置的連線都保持關閉。</string>
+    <string name="settingsPolicyUnreadableDescription">Infinitary 無法讀取它，所以在能讀取之前，任務瀏覽器和來自其他裝置的連線都保持關閉，這台電腦上的 MCP 伺服器保持受限。</string>
     <string name="settingsPrivateSitesEmpty">還沒有列出任何網站。船員需要某個網站時，你的大副會先問你。</string>
     <string name="settingsPrivateSitesLead">任務瀏覽器可以開啟的、位於你的辦公室、家庭或 VPN 網路上的網站。此清單適用於你的所有電腦。</string>
     <string name="settingsPrivateSitesOpen">網站</string>

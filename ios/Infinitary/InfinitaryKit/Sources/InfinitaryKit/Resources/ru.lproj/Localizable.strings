@@ -1964,6 +1964,10 @@
 "integrationsMcpEditUnavailable" = "Здесь можно изменить только команду локального сервера MCP.";
 "integrationsMcpGrantStale" = "Снова откройте вкладку «Интеграции» и проверьте команду, прежде чем одобрить её ещё раз.";
 "integrationsMcpGrantUpdateView" = "Обновите приложение, в котором открыты Настройки, прежде чем одобрять локальную команду MCP.";
+"integrationsMcpHeld" = "Остановлен вашей организацией";
+"integrationsMcpHeldDetail" = "Политика вашей организации разрешает обращаться к MCP-серверу на этом компьютере только по адресу localhost или 127.0.0.1 с портом от 1024 до 65535, поэтому этот сервер не запускается. Удалите его или добавьте заново по такому адресу.";
+"integrationsMcpLoopbackRule" = "Политика вашей организации разрешает обращаться к MCP-серверу на этом компьютере только по адресу localhost или 127.0.0.1 с портом от 1024 до 65535, указанным в адресе.";
+"integrationsMcpLoopbackSignIn" = "Вход для сервера по адресу %1$@ находится на этом компьютере, а политика вашей организации разрешает обращаться к нему только по адресу localhost или 127.0.0.1 с портом от 1024 до 65535, указанным в адресе.";
 "integrationsMcpNameTooLong" = "Название может содержать не более %1$@ символов.";
 "integrationsMcpNeedsSignIn" = "нужно войти снова";
 "integrationsMcpNoRegistration" = "Сервер %1$@ не позволяет Infinitary самостоятельно зарегистрироваться для входа. Зарегистрируйте там своё приложение, затем подключитесь с его ID в пункте «Использовать своё приложение» в форме сервера MCP.";
@@ -4964,10 +4968,13 @@
 "settingsPolicyFrom" = "Источник: %1$@";
 "settingsPolicyHeading" = "Задано вашей организацией";
 "settingsPolicyIntro" = "Ваша организация управляет этими настройками на этом компьютере. Здесь их изменить нельзя.";
+"settingsPolicyLimited" = "Ограничено";
 "settingsPolicyListAllowedNone" = "Ничего не разрешено.";
 "settingsPolicyListAllowedOnly" = "Только %1$@.";
 "settingsPolicyListBlocked" = "Заблокировано: %1$@.";
 "settingsPolicyListBlockedNone" = "Ничего не заблокировано.";
+"settingsPolicyLoopbackMcp" = "MCP-серверы на этом компьютере";
+"settingsPolicyLoopbackMcpLimited" = "Ограничено. К MCP-серверу на этом компьютере обращаются только по адресу localhost или 127.0.0.1 с портом от 1024 до 65535.";
 "settingsPolicyOff" = "Отключено";
 "settingsPolicyOn" = "Разрешено";
 "settingsPolicyRemote" = "Подключения с других устройств";
@@ -4981,7 +4988,7 @@
 "settingsPolicyUnknownValues" = "Значения списков, которых эта версия не знает";
 "settingsPolicyUnknownValuesDescription" = "%1$@. Эта версия Infinitary ничего не разрешает и не блокирует из-за них.";
 "settingsPolicyUnreadable" = "Не удалось прочитать политику";
-"settingsPolicyUnreadableDescription" = "Infinitary не удалось прочитать политику. Пока она недоступна, браузеры задач и подключения с других устройств отключены.";
+"settingsPolicyUnreadableDescription" = "Infinitary не удалось прочитать политику. Пока она недоступна, браузеры задач и подключения с других устройств отключены, а MCP-серверы на этом компьютере ограничены.";
 "settingsPrivateSitesEmpty" = "Список пуст. Когда члену экипажа понадобится такой сайт, ваш старпом сначала спросит вас.";
 "settingsPrivateSitesLead" = "Сайты в вашей офисной, домашней сети или в сети VPN, которые могут открывать браузеры задач. Список действует на всех ваших компьютерах.";
 "settingsPrivateSitesOpen" = "Сайт";

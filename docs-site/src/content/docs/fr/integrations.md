@@ -10,6 +10,8 @@ source:
     "c18e5e1e9d926033"
   "#mcp-servers":
     "c0484ebbf4f55513"
+  "#on-a-computer-your-organization-manages":
+    "f9ae5a5fa215678d"
   "#a-server-that-asks-you-to-sign-in":
     "1a7eba7bde140bc3"
   "#slack":
@@ -189,6 +191,14 @@ Vous pouvez aussi demander à votre second de la modifier en lui donnant la nouv
 
 Si l’enregistrement est interrompu, Infinitary ne rétablit les autorisations précédentes au redémarrage que s’il peut vérifier que la commande d’origine est toujours enregistrée.
 Si vous consultez les réglages depuis une ancienne application jumelée, mettez-la à jour avant de choisir **Toujours autoriser** pour une commande MCP locale. Vous pouvez retirer des autorisations sans la mettre à jour.
+
+### Sur un ordinateur géré par votre organisation {#on-a-computer-your-organization-manages}
+
+Votre organisation peut limiter les serveurs MCP de cet ordinateur à `localhost` ou `127.0.0.1`, avec un port de 1024 à 65535 écrit dans l’adresse, comme `http://localhost:3000/mcp`.
+**Réglages**, **Général** affiche alors **Serveurs MCP sur cet ordinateur** sous **Défini par votre organisation**.
+Une autre adresse sur cet ordinateur, comme `http://[::1]:3000/mcp`, `http://127.0.0.2:3000/mcp` ou `http://localhost/mcp`, est refusée, et le formulaire dit pourquoi.
+Un serveur ajouté plus tôt à une telle adresse reste dans la liste, suspendu, jusqu’à ce que vous le retiriez ou que votre organisation lève la limite.
+La même limite s’applique à une page de connexion sur cet ordinateur.
 
 ### Un serveur qui vous demande de vous connecter {#a-server-that-asks-you-to-sign-in}
 

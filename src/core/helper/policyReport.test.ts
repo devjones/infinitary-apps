@@ -20,7 +20,7 @@ describe("a computer that runs work tells its home its policy", () => {
 
     await expect
       .poll(heard, { timeout: 5_000 })
-      .toEqual({ disableBrowser: true, disableRemoteAccess: false });
+      .toEqual({ disableBrowser: true, disableRemoteAccess: false, restrictLoopbackMcp: false });
 
     mkdirSync(join(policyDir, "managed-policy.d"));
     writeFileSync(
@@ -29,13 +29,13 @@ describe("a computer that runs work tells its home its policy", () => {
     );
     await expect
       .poll(heard, { timeout: 5_000 })
-      .toEqual({ disableBrowser: true, disableRemoteAccess: true });
+      .toEqual({ disableBrowser: true, disableRemoteAccess: true, restrictLoopbackMcp: false });
 
     // Back on, without a restart on either side.
     writeFileSync(join(policyDir, "managed-policy.json"), '{"disableBrowser": false}');
     await expect
       .poll(heard, { timeout: 5_000 })
-      .toEqual({ disableBrowser: false, disableRemoteAccess: true });
+      .toEqual({ disableBrowser: false, disableRemoteAccess: true, restrictLoopbackMcp: false });
 
     // A home that restarted heard nothing yet; the computer says it whole on reaching it again.
     await world.restartHome();
@@ -43,6 +43,7 @@ describe("a computer that runs work tells its home its policy", () => {
     await expect.poll(heard, { timeout: 5_000 }).toEqual({
       disableBrowser: false,
       disableRemoteAccess: true,
+      restrictLoopbackMcp: false,
     });
   });
 });

@@ -10,6 +10,7 @@ The shape and the merge are `src/shared/managedPolicy.ts`; the reader is `src/co
 | --- | --- | --- |
 | `disableBrowser` | switch | `true` turns off the crew's browser (`docs/task-browser.md`). |
 | `disableRemoteAccess` | switch | `true` turns off connections from other devices, and built-in Tailscale (`docs/connection.md`, `docs/devices.md`). |
+| `restrictLoopbackMcp` | switch | `true` limits an MCP server, or its sign-in, on this computer to `localhost` or `127.0.0.1` with a written port from 1024 to 65535 (`docs/integrations.md`, "MCP servers"). |
 
 Each key declares its kind beside its schema in one table, `POLICY_KEY_RULES`, and a key is added there only with the part it limits.
 A key is one of three kinds:
@@ -97,10 +98,12 @@ The home's own adapter answers `Computer.policy()` with its owner's current poli
 A computer that runs work says its policy over `inf:work:policy` when it reaches the home and on every change, once both sides support the `managed-policy` contract change; the device adapter answers with what it last said, or null before it said anything.
 To a home that does not list the `managed-policy-lists` change it says only its switches, in the shape that home reads (`policyForHome`, `src/core/policy/reportPolicy.ts`), so a list key there is applied by that computer alone; a home reads an older computer's report as no allow limit, nothing blocked and no unknown list items.
 A task's effective policy is the strictest of its home's and its computer's, key by key by the same rules (`taskPolicy`, `src/core/policy/computerPolicies.ts`), so a home's policy reaches work it sends to other computers, and a computer's own policy holds for work sent to it.
+MCP servers run only on the home, so `restrictLoopbackMcp` reads the home's own policy, followed as it changes (`startHomeIntegrations`).
+A side built before that key sends no value for it, which reads as off (`restrict-loopback-mcp.md`).
 
 ## In Settings
 
-Settings > General shows a Set by your organization section only on a computer some source manages, with one read-only row per key a source names: what a switch turns off, or what a list allows only or blocks, and the sources behind it.
+Settings > General shows a Set by your organization section only on a computer some source manages, with one read-only row per key a source names: what a switch turns off or limits, or what a list allows only or blocks, and the sources behind it.
 An unreadable source, a source with unknown keys and a source with unknown list items each get a row naming the source.
 The rows have no switch; nothing a person does in the app changes them.
 The window reads the policy over `inf:policy:get` and follows the `inf:policy` push.

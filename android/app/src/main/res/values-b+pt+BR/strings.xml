@@ -2321,6 +2321,10 @@
     <string name="integrationsMcpEditUnavailable">Só é possível editar aqui o comando de um servidor MCP local.</string>
     <string name="integrationsMcpGrantStale">Reabra a aba Integrações e revise o comando antes de aprová-lo novamente.</string>
     <string name="integrationsMcpGrantUpdateView">Atualize o app que mostra os Ajustes antes de aprovar um comando MCP local.</string>
+    <string name="integrationsMcpHeld">Retido pela sua organização</string>
+    <string name="integrationsMcpHeldDetail">A política da sua organização só alcança um servidor MCP neste computador em localhost ou 127.0.0.1, com uma porta de 1024 a 65535, então este não inicia. Remova-o ou adicione-o de novo em um endereço assim.</string>
+    <string name="integrationsMcpLoopbackRule">A política da sua organização só alcança um servidor MCP neste computador em localhost ou 127.0.0.1, com uma porta de 1024 a 65535 escrita no endereço.</string>
+    <string name="integrationsMcpLoopbackSignIn">O login do servidor em %1$s está neste computador, e a política da sua organização só o alcança em localhost ou 127.0.0.1, com uma porta de 1024 a 65535 escrita no endereço.</string>
     <string name="integrationsMcpNameTooLong">O nome pode ter no máximo %1$s caracteres.</string>
     <string name="integrationsMcpNeedsSignIn">precisa fazer login de novo</string>
     <string name="integrationsMcpNoRegistration">%1$s não deixa o Infinitary se registrar sozinho para entrar. Registre um app seu lá e conecte com o ID dele em “Usar um app seu” no formulário de servidor MCP.</string>
@@ -5886,10 +5890,13 @@
     <string name="settingsPolicyFrom">De %1$s</string>
     <string name="settingsPolicyHeading">Definido pela sua organização</string>
     <string name="settingsPolicyIntro">Sua organização gerencia estes ajustes neste computador. Eles não podem ser alterados aqui.</string>
+    <string name="settingsPolicyLimited">Limitado</string>
     <string name="settingsPolicyListAllowedNone">Nada é permitido.</string>
     <string name="settingsPolicyListAllowedOnly">Somente %1$s.</string>
     <string name="settingsPolicyListBlocked">Bloqueado: %1$s.</string>
     <string name="settingsPolicyListBlockedNone">Nada está bloqueado.</string>
+    <string name="settingsPolicyLoopbackMcp">Servidores MCP neste computador</string>
+    <string name="settingsPolicyLoopbackMcpLimited">Limitado. Um servidor MCP neste computador só é alcançado em localhost ou 127.0.0.1, com uma porta de 1024 a 65535.</string>
     <string name="settingsPolicyOff">Desativado</string>
     <string name="settingsPolicyOn">Permitido</string>
     <string name="settingsPolicyRemote">Conexões de outros dispositivos</string>
@@ -5903,7 +5910,7 @@
     <string name="settingsPolicyUnknownValues">Valores de lista que esta versão não conhece</string>
     <string name="settingsPolicyUnknownValuesDescription">%1$s. Esta versão do Infinitary não permite nem bloqueia nada por eles.</string>
     <string name="settingsPolicyUnreadable">Política que não pôde ser lida</string>
-    <string name="settingsPolicyUnreadableDescription">O Infinitary não conseguiu lê-la, então os navegadores das tarefas e as conexões de outros dispositivos ficam desativados até que consiga.</string>
+    <string name="settingsPolicyUnreadableDescription">O Infinitary não conseguiu lê-la, então os navegadores das tarefas e as conexões de outros dispositivos ficam desativados, e os servidores MCP neste computador ficam limitados, até que consiga.</string>
     <string name="settingsPrivateSitesEmpty">Nenhum listado. Quando um tripulante precisar de um, seu imediato pergunta a você primeiro.</string>
     <string name="settingsPrivateSitesLead">Sites da rede do seu escritório, da sua casa ou da sua VPN que os navegadores das tarefas podem abrir. A lista vale em todos os seus computadores.</string>
     <string name="settingsPrivateSitesOpen">Site</string>

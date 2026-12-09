@@ -2179,6 +2179,10 @@
     <string name="integrationsMcpEditUnavailable">여기서는 로컬 MCP 서버의 명령만 편집할 수 있습니다.</string>
     <string name="integrationsMcpGrantStale">연동 탭을 다시 열고 명령을 확인한 뒤 다시 승인하세요.</string>
     <string name="integrationsMcpGrantUpdateView">로컬 MCP 명령을 승인하기 전에 설정을 표시하는 앱을 업데이트하세요.</string>
+    <string name="integrationsMcpHeld">조직이 멈춰 둠</string>
+    <string name="integrationsMcpHeldDetail">조직의 정책은 이 컴퓨터의 MCP 서버에 localhost 또는 127.0.0.1, 그리고 1024부터 65535까지의 포트로만 연결해요. 그래서 이 서버는 시작하지 않아요. 제거하거나 그런 주소로 다시 추가하세요.</string>
+    <string name="integrationsMcpLoopbackRule">조직의 정책은 이 컴퓨터의 MCP 서버에 주소에 1024부터 65535까지의 포트를 적은 localhost 또는 127.0.0.1로만 연결해요.</string>
+    <string name="integrationsMcpLoopbackSignIn">%1$s에 있는 서버의 로그인은 이 컴퓨터에 있어요. 조직의 정책은 주소에 1024부터 65535까지의 포트를 적은 localhost 또는 127.0.0.1로만 연결해요.</string>
     <string name="integrationsMcpNameTooLong">이름은 최대 %1$s자까지 입력할 수 있습니다.</string>
     <string name="integrationsMcpNeedsSignIn">다시 로그인해야 함</string>
     <string name="integrationsMcpNoRegistration">%1$s은(는) Infinitary가 로그인을 위해 스스로 등록하는 것을 허용하지 않아요. 거기서 내 앱을 등록한 뒤, MCP 서버 양식의 ‘내 앱 사용’에서 앱 ID로 연결하세요.</string>
@@ -5518,10 +5522,13 @@
     <string name="settingsPolicyFrom">%1$s에서</string>
     <string name="settingsPolicyHeading">조직에서 설정함</string>
     <string name="settingsPolicyIntro">이 컴퓨터에서는 조직이 이 설정을 관리해요. 여기서는 바꿀 수 없어요.</string>
+    <string name="settingsPolicyLimited">제한됨</string>
     <string name="settingsPolicyListAllowedNone">아무것도 허용되지 않아요.</string>
     <string name="settingsPolicyListAllowedOnly">%1$s만 허용돼요.</string>
     <string name="settingsPolicyListBlocked">차단됨: %1$s.</string>
     <string name="settingsPolicyListBlockedNone">차단된 것이 없어요.</string>
+    <string name="settingsPolicyLoopbackMcp">이 컴퓨터의 MCP 서버</string>
+    <string name="settingsPolicyLoopbackMcpLimited">제한됨. 이 컴퓨터의 MCP 서버에는 localhost 또는 127.0.0.1, 1024부터 65535까지의 포트로만 연결해요.</string>
     <string name="settingsPolicyOff">꺼짐</string>
     <string name="settingsPolicyOn">허용됨</string>
     <string name="settingsPolicyRemote">다른 기기에서의 연결</string>
@@ -5535,7 +5542,7 @@
     <string name="settingsPolicyUnknownValues">이 버전이 모르는 목록 값</string>
     <string name="settingsPolicyUnknownValuesDescription">%1$s. 이 버전의 Infinitary는 이것들에 대해 아무것도 허용하거나 차단하지 않아요.</string>
     <string name="settingsPolicyUnreadable">읽지 못한 정책</string>
-    <string name="settingsPolicyUnreadableDescription">Infinitary가 이것을 읽지 못해서, 읽을 수 있을 때까지 작업 브라우저와 다른 기기에서의 연결은 꺼진 채로 있어요.</string>
+    <string name="settingsPolicyUnreadableDescription">Infinitary가 이것을 읽지 못해서, 읽을 수 있을 때까지 작업 브라우저와 다른 기기에서의 연결은 꺼진 채로, 이 컴퓨터의 MCP 서버는 제한된 채로 있어요.</string>
     <string name="settingsPrivateSitesEmpty">아직 없어요. 선원에게 필요하면 일등항해사가 먼저 물어봐요.</string>
     <string name="settingsPrivateSitesLead">작업 브라우저가 열 수 있는 사무실, 집, VPN 네트워크의 사이트예요. 이 목록은 내 모든 컴퓨터에 적용돼요.</string>
     <string name="settingsPrivateSitesOpen">사이트</string>

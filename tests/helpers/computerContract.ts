@@ -191,7 +191,11 @@ export function computerContract(
       const { world: opened } = await world();
       expect(opened.computer.policy()).toEqual({
         sources: [],
-        effective: { disableBrowser: false, disableRemoteAccess: false },
+        effective: {
+          disableBrowser: false,
+          disableRemoteAccess: false,
+          restrictLoopbackMcp: false,
+        },
       });
       const file = join(opened.policyFolder, "managed-policy.json");
       writeFileSync(file, JSON.stringify({ disableBrowser: true, extra: 1 }));
@@ -207,13 +211,14 @@ export function computerContract(
             unknownValues: [],
           },
         ],
-        effective: { disableBrowser: true, disableRemoteAccess: false },
+        effective: { disableBrowser: true, disableRemoteAccess: false, restrictLoopbackMcp: false },
       });
       writeFileSync(file, JSON.stringify({ disableBrowser: false }));
       await opened.policyRead();
       expect(opened.computer.policy()?.effective).toEqual({
         disableBrowser: false,
         disableRemoteAccess: false,
+        restrictLoopbackMcp: false,
       });
     });
 

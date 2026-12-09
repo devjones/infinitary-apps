@@ -169,7 +169,11 @@ describe("the strictest value of every source wins, for every kind of key", () =
     const last: PolicySource = { ...quiet, values: { disableRemoteAccess: true } };
     const policy = policyOf([...Array(POLICY_SOURCES_MAX).fill(quiet), last]);
     expect(policy.sources).toHaveLength(POLICY_SOURCES_MAX);
-    expect(policy.effective).toEqual({ disableBrowser: false, disableRemoteAccess: true });
+    expect(policy.effective).toEqual({
+      disableBrowser: false,
+      disableRemoteAccess: true,
+      restrictLoopbackMcp: false,
+    });
   });
 });
 
@@ -204,15 +208,25 @@ describe("a task reads the strictest of its home's and its computer's policy", (
   });
 
   it("with the shipped keys, as the task's policy reads them", () => {
-    const off: EffectivePolicy = { disableBrowser: true, disableRemoteAccess: false };
-    const remote: EffectivePolicy = { disableBrowser: false, disableRemoteAccess: true };
+    const off: EffectivePolicy = {
+      disableBrowser: true,
+      disableRemoteAccess: false,
+      restrictLoopbackMcp: false,
+    };
+    const remote: EffectivePolicy = {
+      disableBrowser: false,
+      disableRemoteAccess: true,
+      restrictLoopbackMcp: true,
+    };
     expect(strictestPolicy([off, remote])).toEqual({
       disableBrowser: true,
       disableRemoteAccess: true,
+      restrictLoopbackMcp: true,
     });
     expect(strictestPolicy([null, null])).toEqual({
       disableBrowser: false,
       disableRemoteAccess: false,
+      restrictLoopbackMcp: false,
     });
   });
 });

@@ -1964,6 +1964,10 @@
 "integrationsMcpEditUnavailable" = "Seule la commande d’un serveur MCP local peut être modifiée ici.";
 "integrationsMcpGrantStale" = "Rouvrez l’onglet Intégrations et vérifiez la commande avant de l’autoriser à nouveau.";
 "integrationsMcpGrantUpdateView" = "Mettez à jour l’application qui affiche les réglages avant d’autoriser une commande MCP locale.";
+"integrationsMcpHeld" = "Retenu par votre organisation";
+"integrationsMcpHeldDetail" = "La politique de votre organisation n’atteint un serveur MCP sur cet ordinateur qu’à localhost ou 127.0.0.1, avec un port de 1024 à 65535 : celui-ci ne démarre donc pas. Retirez-le, ou ajoutez-le de nouveau à une telle adresse.";
+"integrationsMcpLoopbackRule" = "La politique de votre organisation n’atteint un serveur MCP sur cet ordinateur qu’à localhost ou 127.0.0.1, avec un port de 1024 à 65535 écrit dans l’adresse.";
+"integrationsMcpLoopbackSignIn" = "La connexion du serveur à %1$@ est sur cet ordinateur, et la politique de votre organisation ne l’atteint qu’à localhost ou 127.0.0.1, avec un port de 1024 à 65535 écrit dans l’adresse.";
 "integrationsMcpNameTooLong" = "Le nom peut contenir au plus %1$@ caractères.";
 "integrationsMcpNeedsSignIn" = "doit se reconnecter";
 "integrationsMcpNoRegistration" = "%1$@ ne laisse pas Infinitary s’enregistrer lui-même pour se connecter. Enregistrez-y votre propre app, puis connectez-vous avec son ID sous « Utiliser votre propre app » dans le formulaire de serveur MCP.";
@@ -4964,10 +4968,13 @@
 "settingsPolicyFrom" = "Depuis %1$@";
 "settingsPolicyHeading" = "Défini par votre organisation";
 "settingsPolicyIntro" = "Votre organisation gère ces réglages sur cet ordinateur. Ils ne peuvent pas être modifiés ici.";
+"settingsPolicyLimited" = "Limité";
 "settingsPolicyListAllowedNone" = "Rien n’est autorisé.";
 "settingsPolicyListAllowedOnly" = "Uniquement %1$@.";
 "settingsPolicyListBlocked" = "Bloqué : %1$@.";
 "settingsPolicyListBlockedNone" = "Rien n’est bloqué.";
+"settingsPolicyLoopbackMcp" = "Serveurs MCP sur cet ordinateur";
+"settingsPolicyLoopbackMcpLimited" = "Limité. Un serveur MCP sur cet ordinateur n’est atteint qu’à localhost ou 127.0.0.1, avec un port de 1024 à 65535.";
 "settingsPolicyOff" = "Désactivé";
 "settingsPolicyOn" = "Autorisé";
 "settingsPolicyRemote" = "Connexions depuis d’autres appareils";
@@ -4981,7 +4988,7 @@
 "settingsPolicyUnknownValues" = "Valeurs de liste que cette version ne connaît pas";
 "settingsPolicyUnknownValuesDescription" = "%1$@. Cette version d’Infinitary n’autorise et ne bloque rien pour elles.";
 "settingsPolicyUnreadable" = "Stratégie illisible";
-"settingsPolicyUnreadableDescription" = "Infinitary n’a pas pu la lire : les navigateurs des tâches et les connexions depuis d’autres appareils restent désactivés jusqu’à ce qu’il y parvienne.";
+"settingsPolicyUnreadableDescription" = "Infinitary n’a pas pu la lire : les navigateurs des tâches et les connexions depuis d’autres appareils restent désactivés, et les serveurs MCP sur cet ordinateur restent limités, jusqu’à ce qu’il y parvienne.";
 "settingsPrivateSitesEmpty" = "Aucun pour l’instant. Quand un équipier en a besoin d’un, votre second vous demande d’abord.";
 "settingsPrivateSitesLead" = "Les sites du réseau de votre bureau, de votre domicile ou de votre VPN que les navigateurs des tâches peuvent ouvrir. La liste s’applique à tous vos ordinateurs.";
 "settingsPrivateSitesOpen" = "Site";

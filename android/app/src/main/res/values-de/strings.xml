@@ -2250,6 +2250,10 @@
     <string name="integrationsMcpEditUnavailable">Hier lässt sich nur der Befehl eines lokalen MCP-Servers bearbeiten.</string>
     <string name="integrationsMcpGrantStale">Öffne den Tab Integrationen erneut und prüfe den Befehl, bevor du die Freigabe erneut erteilst.</string>
     <string name="integrationsMcpGrantUpdateView">Aktualisiere die App, die die Einstellungen anzeigt, bevor du einen lokalen MCP-Befehl freigibst.</string>
+    <string name="integrationsMcpHeld">Von deiner Organisation angehalten</string>
+    <string name="integrationsMcpHeldDetail">Die Richtlinie deiner Organisation erreicht einen MCP-Server auf diesem Computer nur unter localhost oder 127.0.0.1 mit einem Port von 1024 bis 65535, deshalb startet dieser nicht. Entferne ihn oder füge ihn unter einer solchen Adresse neu hinzu.</string>
+    <string name="integrationsMcpLoopbackRule">Die Richtlinie deiner Organisation erreicht einen MCP-Server auf diesem Computer nur unter localhost oder 127.0.0.1, mit einem Port von 1024 bis 65535 in der Adresse.</string>
+    <string name="integrationsMcpLoopbackSignIn">Die Anmeldung des Servers unter %1$s liegt auf diesem Computer, und die Richtlinie deiner Organisation erreicht sie nur unter localhost oder 127.0.0.1, mit einem Port von 1024 bis 65535 in der Adresse.</string>
     <string name="integrationsMcpNameTooLong">Der Name darf höchstens %1$s Zeichen lang sein.</string>
     <string name="integrationsMcpNeedsSignIn">muss neu angemeldet werden</string>
     <string name="integrationsMcpNoRegistration">%1$s lässt Infinitary sich nicht selbst für die Anmeldung registrieren. Registriere dort eine eigene App und verbinde dich dann mit ihrer ID unter „Eigene App verwenden“ im Formular für MCP-Server.</string>
@@ -5702,10 +5706,13 @@
     <string name="settingsPolicyFrom">Aus %1$s</string>
     <string name="settingsPolicyHeading">Von deiner Organisation festgelegt</string>
     <string name="settingsPolicyIntro">Deine Organisation verwaltet diese Einstellungen auf diesem Computer. Sie lassen sich hier nicht ändern.</string>
+    <string name="settingsPolicyLimited">Eingeschränkt</string>
     <string name="settingsPolicyListAllowedNone">Nichts ist erlaubt.</string>
     <string name="settingsPolicyListAllowedOnly">Nur %1$s.</string>
     <string name="settingsPolicyListBlocked">Gesperrt: %1$s.</string>
     <string name="settingsPolicyListBlockedNone">Nichts ist gesperrt.</string>
+    <string name="settingsPolicyLoopbackMcp">MCP-Server auf diesem Computer</string>
+    <string name="settingsPolicyLoopbackMcpLimited">Eingeschränkt. Ein MCP-Server auf diesem Computer wird nur unter localhost oder 127.0.0.1 mit einem Port von 1024 bis 65535 erreicht.</string>
     <string name="settingsPolicyOff">Aus</string>
     <string name="settingsPolicyOn">Erlaubt</string>
     <string name="settingsPolicyRemote">Verbindungen von anderen Geräten</string>
@@ -5719,7 +5726,7 @@
     <string name="settingsPolicyUnknownValues">Listenwerte, die diese Version nicht kennt</string>
     <string name="settingsPolicyUnknownValuesDescription">%1$s. Diese Version von Infinitary erlaubt und sperrt dafür nichts.</string>
     <string name="settingsPolicyUnreadable">Richtlinie, die nicht gelesen werden konnte</string>
-    <string name="settingsPolicyUnreadableDescription">Infinitary konnte sie nicht lesen. Deshalb bleiben Aufgabenbrowser und Verbindungen von anderen Geräten aus, bis es sie lesen kann.</string>
+    <string name="settingsPolicyUnreadableDescription">Infinitary konnte sie nicht lesen. Deshalb bleiben Aufgabenbrowser und Verbindungen von anderen Geräten aus und MCP-Server auf diesem Computer eingeschränkt, bis es sie lesen kann.</string>
     <string name="settingsPrivateSitesEmpty">Keine eingetragen. Wenn ein Crewmitglied eine braucht, fragt dein erster Offizier dich zuerst.</string>
     <string name="settingsPrivateSitesLead">Websites im Netz deines Büros, deines Zuhauses oder deines VPN, die Aufgabenbrowser öffnen dürfen. Die Liste gilt auf all deinen Computern.</string>
     <string name="settingsPrivateSitesOpen">Website</string>

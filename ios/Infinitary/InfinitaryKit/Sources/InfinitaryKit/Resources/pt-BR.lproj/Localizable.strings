@@ -1964,6 +1964,10 @@
 "integrationsMcpEditUnavailable" = "Só é possível editar aqui o comando de um servidor MCP local.";
 "integrationsMcpGrantStale" = "Reabra a aba Integrações e revise o comando antes de aprová-lo novamente.";
 "integrationsMcpGrantUpdateView" = "Atualize o app que mostra os Ajustes antes de aprovar um comando MCP local.";
+"integrationsMcpHeld" = "Retido pela sua organização";
+"integrationsMcpHeldDetail" = "A política da sua organização só alcança um servidor MCP neste computador em localhost ou 127.0.0.1, com uma porta de 1024 a 65535, então este não inicia. Remova-o ou adicione-o de novo em um endereço assim.";
+"integrationsMcpLoopbackRule" = "A política da sua organização só alcança um servidor MCP neste computador em localhost ou 127.0.0.1, com uma porta de 1024 a 65535 escrita no endereço.";
+"integrationsMcpLoopbackSignIn" = "O login do servidor em %1$@ está neste computador, e a política da sua organização só o alcança em localhost ou 127.0.0.1, com uma porta de 1024 a 65535 escrita no endereço.";
 "integrationsMcpNameTooLong" = "O nome pode ter no máximo %1$@ caracteres.";
 "integrationsMcpNeedsSignIn" = "precisa fazer login de novo";
 "integrationsMcpNoRegistration" = "%1$@ não deixa o Infinitary se registrar sozinho para entrar. Registre um app seu lá e conecte com o ID dele em “Usar um app seu” no formulário de servidor MCP.";
@@ -4964,10 +4968,13 @@
 "settingsPolicyFrom" = "De %1$@";
 "settingsPolicyHeading" = "Definido pela sua organização";
 "settingsPolicyIntro" = "Sua organização gerencia estes ajustes neste computador. Eles não podem ser alterados aqui.";
+"settingsPolicyLimited" = "Limitado";
 "settingsPolicyListAllowedNone" = "Nada é permitido.";
 "settingsPolicyListAllowedOnly" = "Somente %1$@.";
 "settingsPolicyListBlocked" = "Bloqueado: %1$@.";
 "settingsPolicyListBlockedNone" = "Nada está bloqueado.";
+"settingsPolicyLoopbackMcp" = "Servidores MCP neste computador";
+"settingsPolicyLoopbackMcpLimited" = "Limitado. Um servidor MCP neste computador só é alcançado em localhost ou 127.0.0.1, com uma porta de 1024 a 65535.";
 "settingsPolicyOff" = "Desativado";
 "settingsPolicyOn" = "Permitido";
 "settingsPolicyRemote" = "Conexões de outros dispositivos";
@@ -4981,7 +4988,7 @@
 "settingsPolicyUnknownValues" = "Valores de lista que esta versão não conhece";
 "settingsPolicyUnknownValuesDescription" = "%1$@. Esta versão do Infinitary não permite nem bloqueia nada por eles.";
 "settingsPolicyUnreadable" = "Política que não pôde ser lida";
-"settingsPolicyUnreadableDescription" = "O Infinitary não conseguiu lê-la, então os navegadores das tarefas e as conexões de outros dispositivos ficam desativados até que consiga.";
+"settingsPolicyUnreadableDescription" = "O Infinitary não conseguiu lê-la, então os navegadores das tarefas e as conexões de outros dispositivos ficam desativados, e os servidores MCP neste computador ficam limitados, até que consiga.";
 "settingsPrivateSitesEmpty" = "Nenhum listado. Quando um tripulante precisar de um, seu imediato pergunta a você primeiro.";
 "settingsPrivateSitesLead" = "Sites da rede do seu escritório, da sua casa ou da sua VPN que os navegadores das tarefas podem abrir. A lista vale em todos os seus computadores.";
 "settingsPrivateSitesOpen" = "Site";
