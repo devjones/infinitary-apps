@@ -147,7 +147,6 @@ export class CardService {
   /** The reading each merge card behind its change was last handed on at (`mergeFellBehind`). */
   private readonly toldBehind = new Map<string, string>();
   private broadcastTimer: ReturnType<typeof setTimeout> | undefined;
-  /** The stack's order, pushed again when a task change moves it. */
   private readonly order: StackOrder;
   private presentationCheck: ReturnType<typeof setImmediate> | undefined;
   private readonly unsubscribeTasks: () => void;
@@ -176,11 +175,8 @@ export class CardService {
       raise: ({ minimized: _aside, awaiting: _held, ...card }) =>
         this.put({ ...card, priority: this.topPriority(card.priority) }),
     });
-    this.order = new StackOrder(host, {
-      cards: this.cards,
+    this.order = new StackOrder(host, this.cards, this, {
       staged: (card) => this.stageVersion(card),
-      runs: () => this.runs,
-      ended: () => this.ended.values(),
       push: () => this.scheduleBroadcast(),
     });
     this.ended = new EndedCards(host.cardStore, this, this.order);

@@ -532,9 +532,8 @@ export function onStage(card: Pick<Card, "awaiting" | "sentBackAt">): boolean {
 }
 
 /**
- * The stack's order: by card priority, then the task rank of the work a card
- * asks about (0 urgent first), which the core reads and passes in, then
- * oldest. A reply never moves a card. The core snapshot owns the order.
+ * The stack's order, which the core snapshot owns: card priority, the passed-in
+ * task rank of the work a card asks about (0 first), then oldest.
  */
 export function compareStack<C extends Pick<Card, "priority" | "createdAt">>(
   a: C,

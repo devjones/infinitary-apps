@@ -1,6 +1,7 @@
 import { type Card, compareStack } from "@shared/cards";
 import { type StepRunner, unstepped } from "../freeze/passSteps";
 import type { TaskService } from "../tasks/taskService";
+import type { EndedCards } from "./endedCards";
 import { reviewedTaskOf } from "./reviewCard";
 import { isRunCard, type RunCards } from "./runCards";
 
@@ -73,21 +74,24 @@ export class StackOrder {
       tasks: StackRankReader["tasks"] & Pick<TaskService, "onChange">;
       step?: StepRunner | undefined;
     },
+    /** The open cards as their authors last wrote them. */
+    private readonly cards: ReadonlyMap<string, Card>,
+    /** Read at each sort: the service builds them after its order. */
+    private readonly service: {
+      readonly runs: Pick<RunCards, "listedIn">;
+      /** The ended cards the views' stack still draws. */
+      readonly ended: Pick<EndedCards, "values">;
+    },
     private readonly stack: {
-      /** The open cards as their authors last wrote them. */
-      cards: ReadonlyMap<string, Card>;
       /** A card as the stage shows it (`CardService.stageVersion`). */
       staged(card: Card): Card;
-      runs(): Pick<RunCards, "listedIn">;
-      /** The ended cards the views' stack still draws (`EndedCards`). */
-      ended(): Iterable<Card>;
       push(): void;
     },
   ) {
     this.read = {
       tasks: host.tasks,
-      listedIn: (id) => stack.runs().listedIn(id),
-      card: (id) => stack.cards.get(id),
+      listedIn: (id) => service.runs.listedIn(id),
+      card: (id) => cards.get(id),
     };
     this.step = host.step ?? unstepped;
     this.unsubscribe = host.tasks.onChange(() => this.taskChanged());
@@ -115,8 +119,8 @@ export class StackOrder {
   }
 
   private orderKey(): string {
-    const open = [...this.stack.cards.values()].map((card) => this.stack.staged(card));
-    return this.sort([...open, ...this.stack.ended()])
+    const open = [...this.cards.values()].map((card) => this.stack.staged(card));
+    return this.sort([...open, ...this.service.ended.values()])
       .map((card) => card.id)
       .join("\n");
   }
