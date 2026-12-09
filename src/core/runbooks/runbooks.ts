@@ -16,7 +16,8 @@ import {
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { basename, dirname, extname, join, relative, resolve, sep } from "node:path";
 import * as m from "@shared/i18n/messages.generated";
-import { PolicyLocked } from "@shared/managedPolicy";
+import { PolicyLocked, type PolicyLocks } from "@shared/managedPolicy";
+import { runbookName } from "@shared/runbookWords";
 import {
   crewSectionsOf,
   type NamingRule,
@@ -151,6 +152,12 @@ export class Runbooks {
      * serves none from the personal workspace, copies of built-ins included.
      */
     private readonly personalAllowed: () => boolean = () => true,
+    /**
+     * The runbooks the home's administrator policy locks on or off
+     * (`runbooks`, docs/managed-policy.md): each serves as locked, whatever
+     * its switch says, and its switch refuses a change.
+     */
+    private readonly locks: () => PolicyLocks = () => ({}),
   ) {
     this.bundled = readdirSync(root)
       .sort()
@@ -426,6 +433,7 @@ export class Runbooks {
     const { entries, unreadable } = this.scan();
     const states = this.servedStates(entries);
     const blocked = !this.personalAllowed();
+    const locks = this.locks();
     return [
       ...entries.map(({ manifest, dir, source }) => ({
         id: manifest.id,
@@ -434,7 +442,11 @@ export class Runbooks {
         enabled: states[manifest.id] ?? !manifest.startsOff,
         source,
         ...(source === "personal" ? { path: dir } : {}),
-        ...(source === "personal" && blocked ? { policyOff: true as const } : {}),
+        ...(source === "personal" && blocked
+          ? { policyOff: true as const }
+          : Object.hasOwn(locks, manifest.id)
+            ? { policyLocked: true as const }
+            : {}),
         ...(manifest.panels?.length
           ? {
               panels: manifest.panels.map((folder) => ({
@@ -447,10 +459,28 @@ export class Runbooks {
       ...unreadable,
     ];
   }
+  /** Whether the policy locks this runbook, so its switch refuses a change. */
+  locked(id: string): boolean {
+    return Object.hasOwn(this.locks(), id);
+  }
   set(id: string, enabled: boolean): RunbookView[] {
     const entries = this.entries;
     const entry = entries.find(({ manifest }) => manifest.id === id);
     if (!entry) throw new Error("This runbook is not available.");
+    if (this.locked(id))
+      throw new PolicyLocked(
+        "runbooks",
+        m.settingsPolicyRefused({
+          setting: m.settingsPolicyRunbook({
+            name: runbookName({
+              id: entry.manifest.id,
+              name: entry.manifest.name,
+              description: entry.manifest.description,
+              source: entry.source,
+            }),
+          }),
+        }),
+      );
     if (enabled && entry.source === "personal" && !this.personalAllowed())
       throw new PolicyLocked("disablePersonalResources", m.settingsRunbooksPersonalPolicy());
     const before = this.settings.getRunbookStates();
@@ -497,18 +527,31 @@ export class Runbooks {
     }
   }
   /**
-   * The switches as they serve. While personal runbooks may not serve - the
+   * The switches as they serve. A runbook the policy locks serves as locked,
+   * and one it locks on turns off a built-in it replaces that no lock names,
+   * as turning it on would. While personal runbooks may not serve - the
    * home's policy, or `personal` false for a task whose computer's policy
-   * turns them off - each is off, and a built-in that a turned-on copy
-   * replaced serves in its place, so the crew keeps that guidance.
+   * turns them off - each is off, locked on or not, and a built-in that a
+   * turned-on copy replaced serves in its place, so the crew keeps that
+   * guidance.
    */
   private servedStates(entries: Entry[], personal = true): Record<string, boolean> {
-    const states = this.settings.getRunbookStates();
+    const locks = this.locks();
+    const states = { ...this.settings.getRunbookStates(), ...locks };
+    for (const { manifest } of entries) {
+      const replaced = manifest.replaces;
+      if (locks[manifest.id] === true && replaced && !Object.hasOwn(locks, replaced))
+        states[replaced] = false;
+    }
     if (personal && this.personalAllowed()) return states;
     const served = { ...states };
     for (const { manifest, source } of entries) {
       if (source !== "personal") continue;
-      if ((states[manifest.id] ?? !manifest.startsOff) && manifest.replaces)
+      if (
+        (states[manifest.id] ?? !manifest.startsOff) &&
+        manifest.replaces &&
+        !Object.hasOwn(locks, manifest.replaces)
+      )
         served[manifest.replaces] = true;
     }
     for (const { manifest, source } of entries)

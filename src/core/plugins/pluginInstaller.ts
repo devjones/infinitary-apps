@@ -433,11 +433,14 @@ export class PluginInstaller {
     if (staged.kind === "runbook") {
       // An update keeps the same folder, so the kept scan would serve the replaced files.
       this.options.runbooks?.reread();
-      this.options.runbooks?.set(id, true);
+      // A runbook the policy locks serves as locked, so its switch is left alone.
+      if (!this.options.runbooks?.locked(id)) this.options.runbooks?.set(id, true);
       const manifest = checkRunbookFiles(target);
-      const replacement = this.options.runbooks
-        ?.builtins()
-        .find((book) => book.id === manifest.replaces)?.name;
+      // A runbook the policy keeps off turns off nothing it would replace.
+      const served = this.options.runbooks?.list().find((book) => book.id === id)?.enabled;
+      const replacement = served
+        ? this.options.runbooks?.builtins().find((book) => book.id === manifest.replaces)?.name
+        : undefined;
       this.options.broadcast({
         type: "personalized",
         text: runbookAddedLine(staged.title, staged.name, replacement),
