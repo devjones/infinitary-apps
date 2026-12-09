@@ -1,6 +1,7 @@
 import type { Core } from "@core/index";
 import { seedTask } from "@core/tasks/seedTask";
 import { taskGroupPutOffByYou, taskGroupWaitingOnOthers } from "@shared/i18n/messages.generated";
+import { taskPriorityLevelWords } from "@shared/taskPriority";
 import { clearPhoneCards } from "./phoneCrewCards";
 
 /**
@@ -16,6 +17,8 @@ export async function seedRestingTasks(core: Core) {
     title: "Map the harbour lights",
     status: "idle",
   });
+  // The moving task is high priority, so its row draws the high mark between its status mark and its key.
+  tasks.updateFields(counted.id, { priority: 1 }, "host");
   const others = seedTask(tasks, {
     id: "tasks-rest-others",
     title: "Confirm the caterer's quote",
@@ -66,7 +69,11 @@ export async function seedRestingTasks(core: Core) {
     counted: counted.id,
     others: others.id,
     you: you.id,
-    words: { others: taskGroupWaitingOnOthers(), you: taskGroupPutOffByYou() },
+    words: {
+      others: taskGroupWaitingOnOthers(),
+      you: taskGroupPutOffByYou(),
+      high: taskPriorityLevelWords("high"),
+    },
     postures,
   };
 }
