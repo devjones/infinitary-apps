@@ -15,6 +15,7 @@ import { pngImage } from "../../../tests/helpers/images";
 import { standingApproval } from "../../../tests/helpers/settleHarness";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import { SUPERVISOR_STEER } from "./crewRuntime";
+import { condenseActivity } from "../tasks/recordActivity";
 import { REVIEW_HANDOFF_NEXT, REVIEW_NEW_HEAD_NEXT } from "./reportWakes";
 
 // This file chains real git and is not about the utility-QoS clamp, so what
@@ -121,6 +122,7 @@ async function reviewedBuilder(builder = fakeCrewmate()) {
     reviewId,
     builder,
     reviewer,
+    head,
     inBacklog: () => tasks.get(taskId)?.backlogSince != null,
     rereads: () => handoffs(reviewer, REVIEW_HANDOFF_NEXT.reread),
     choices: () => handoffs(builder, "The captain chose"),
@@ -332,6 +334,15 @@ describe("a stop the crew declared holds the review relay (#357)", () => {
         ...STOP,
       });
       expect(env.tasks.get(env.reviewId)?.backlogSince ?? null).toBeNull();
+      // The change's Activity says the stopped verdict's findings wait, never that they were sent
+      // (the plan's relay-lines part: the record says what each review handoff sent).
+      const handoffLines = condenseActivity(env.tasks.timeline(env.taskId), (model) => model)
+        .filter((row) => row.kind === "steered" && row.said?.m?.startsWith("recordHandoff"))
+        .map((row) => row.text);
+      expect(handoffLines).toEqual([
+        `Review round 1 at ${env.head.slice(0, 7)} found 1 thing to fix; the app sent it to the crewmate.`,
+        `The app held a review handoff at ${env.head.slice(0, 7)} until the crewmate could take it.`,
+      ]);
     } finally {
       env.repo.dispose();
     }
