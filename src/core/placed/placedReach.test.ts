@@ -4,6 +4,13 @@ import { PROTOCOL_VERSION } from "@shared/ipc";
 import { type PlacedEventRecord, type PlacedSpec, workOrders } from "@shared/work";
 import { describe, expect, it, vi } from "vitest";
 import {
+  closeCollectors,
+  collector,
+  managedSettings,
+  records,
+  until,
+} from "../../../tests/helpers/otlpCollector";
+import {
   adoptHere,
   api,
   connectingNow,
@@ -19,13 +26,6 @@ import {
   updatingNow,
   world,
 } from "../../../tests/helpers/placedWorld";
-import {
-  closeCollectors,
-  collector,
-  managedSettings,
-  records,
-  until,
-} from "../../../tests/helpers/otlpCollector";
 import {
   scriptedClaudeCleanup,
   scriptedClaudeWorld,
