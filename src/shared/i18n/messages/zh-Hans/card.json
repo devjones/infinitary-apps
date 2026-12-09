@@ -480,6 +480,7 @@
   "cardSpentStartTitleNoRoom": "{where} 上的 {provider} 已没有可用于这些工作的额度",
   "cardSpentTryOnce": "如果你的大副通过另一个登录（例如你自己的设置传入的令牌）连接 {provider}，再试一次会把你的消息发送一次；如果额度仍已用完，它会再次暂停。",
   "cardStallCrashHeld": "应用在它的回合中意外停止了两次，所以没有“催促”：由你的大副决定是引导它、重新开始还是移走它。",
+  "cardStallPullRequest": "它的拉取请求是 {pullRequest}。",
   "cardStandingStripLead": "{button}还会请你的大副把这句话保存为此项目的长期指引",
   "cardStandingStripNote": "之后它涵盖的写入会直接发送，不再问你。要收回，请告诉你的大副。",
   "cardStandingYes": "同意，并长期有效",

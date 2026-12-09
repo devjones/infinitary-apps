@@ -480,6 +480,7 @@
   "cardSpentStartTitleNoRoom": "{where} 上的 {provider} 已沒有可用於這些工作的額度",
   "cardSpentTryOnce": "如果你的大副透過另一個登入（例如你自己的設定傳入的權杖）連到 {provider}，再試一次會把你的訊息送出一次；如果額度仍已用完，它會再次暫停。",
   "cardStallCrashHeld": "應用程式在它的回合中意外停止了兩次，所以沒有「催促」：由你的大副決定是引導它、重新開始還是移走它。",
+  "cardStallPullRequest": "它的 pull request 是 {pullRequest}。",
   "cardStandingStripLead": "{button}還會請你的大副把這句話保存為此專案的長期指引",
   "cardStandingStripNote": "之後它涵蓋的寫入會直接送出，不再問你。要收回，請告訴你的大副。",
   "cardStandingYes": "同意，並長期有效",

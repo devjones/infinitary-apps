@@ -540,6 +540,7 @@
   "cardSpentStartTitleNoRoom": "{provider} em {where} não tem mais franquia para este trabalho",
   "cardSpentTryOnce": "Se o seu imediato chega ao {provider} por outro login, como um token que a sua própria configuração passa, tentar de novo envia suas mensagens uma vez; se a franquia continuar esgotada, ele pausa de novo.",
   "cardStallCrashHeld": "O app parou de forma inesperada duas vezes durante a vez dela, então não há Cutucar: seu imediato escolhe se a orienta, reinicia ou move.",
+  "cardStallPullRequest": "A solicitação de pull dela é {pullRequest}.",
   "cardStandingStripLead": "{button} também pede ao seu imediato que guarde isto como uma diretriz permanente para este projeto",
   "cardStandingStripNote": "Escritas futuras que ela cobre seguem sem perguntar a você. Peça ao seu imediato para desfazer.",
   "cardStandingYes": "Sim, e tornar permanente",

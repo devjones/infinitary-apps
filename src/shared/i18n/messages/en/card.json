@@ -510,6 +510,7 @@
   "cardSpentStartTitleNoRoom": "{provider} on {where} has no allowance left for this work",
   "cardSpentTryOnce": "If your first mate reaches {provider} on another sign-in, such as a token your own setup passes, trying again sends your messages once; if the allowance is still used up, it pauses again.",
   "cardStallCrashHeld": "The app stopped unexpectedly twice during its turn, so there is no Nudge: your first mate chooses whether to steer it, restart it or move it.",
+  "cardStallPullRequest": "Its pull request is {pullRequest}.",
   "cardStandingStripLead": "{button} also asks your first mate to keep this as a standing direction for this project",
   "cardStandingStripNote": "Later writes it covers go without asking you. Ask your first mate to take it back.",
   "cardStandingYes": "Yes, and make it standing",
