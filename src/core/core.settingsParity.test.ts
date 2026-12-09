@@ -23,6 +23,7 @@ import { createActionTrail } from "./dispatcher/actionTrail";
 import { type CoreHandlers, createCatalogDispatch } from "./dispatcher/catalogDispatch";
 import { HOME_MOVE_WORDS } from "./homeMove/words";
 import { type Core, startCore } from "./index";
+import { panelChange } from "./personal/panelChange";
 import { createAppTools } from "./pi/appTools";
 import { catalogRefreshesSettled } from "./pi/modelRuntime";
 import { STANDBY_WORDS } from "./standby/words";
@@ -1200,6 +1201,45 @@ describe("the first mate's Settings actions, driven through the whole core", () 
         });
         return true;
       });
+
+  // The approved plan's part 1 (panel setting changes from another computer's window): a
+  // window's own setting pressed in a panel there changes that window and, as the first
+  // mate's change there does, its Activity line names the computer, each press its own line.
+  it("changes the look of the Mac whose panel was pressed, naming that Mac on Activity", async () => {
+    const devices = vi
+      .spyOn(core.services.computers, "list")
+      .mockReturnValue([device({ id: "studio", name: "Studio" })]);
+    const theirs: Parameters<typeof playWindow>[1] = {
+      appearance: { ...(await appearance()), usageUnit: "tokens" },
+    };
+    const window = playWindow("studio", theirs);
+    try {
+      const here = await appearance();
+      const before = operations().length;
+      const press = (unit: string) =>
+        panelChange(
+          core.dispatch,
+          () => "Look",
+          "look",
+          "usage-unit",
+          { unit },
+          { view: "studio" },
+          async (view) => (view === "studio" ? { deviceId: "studio", name: "Studio" } : null),
+        );
+      expect(await press("usd")).toEqual({ ok: true });
+      expect(await press("tokens")).toEqual({ ok: true });
+      expect(theirs.appearance.usageUnit).toBe("tokens");
+      expect(await appearance()).toEqual(here);
+      expect(
+        operations()
+          .slice(before)
+          .map((task) => task.title),
+      ).toEqual(["usage shown in usd on Studio", "usage shown in tokens on Studio"]);
+    } finally {
+      window.mockRestore();
+      devices.mockRestore();
+    }
+  });
 
   it("changes the named Mac's own look through its window, and leaves this computer's alone", async () => {
     const devices = vi

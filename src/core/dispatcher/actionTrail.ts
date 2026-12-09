@@ -128,7 +128,9 @@ export function createActionTrail(
     actor: ActionActor,
     step?: SettingStep,
   ): void {
-    if (step && actor.kind === "captain") {
+    // A step pressed in another computer's window is a line of its own that
+    // names that computer, never folded into a run another window's steps share.
+    if (step && actor.kind === "captain" && !actor.window) {
       settle(name, value, step, actor.panel);
       return;
     }
