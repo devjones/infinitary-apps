@@ -540,6 +540,24 @@ const CONTRACT_DEPENDENCIES: ReadonlyArray<{
       "tests/browser/work-notice-folds.test.tsx",
     ],
   },
+  // The shell's owners sit a hop behind src/main/shell.ts, which most shell
+  // tests reach only through tests/helpers/viewShell.ts or besideShell.ts:
+  // three hops from the tests that drive them through Shell.
+  {
+    owns: (path) =>
+      path === "src/main/shellHome.ts" ||
+      path === "src/main/shellJoin.ts" ||
+      path === "src/main/shellOptions.ts",
+    readers: [
+      "src/main/shell.beside.restart.test.ts",
+      "src/main/shell.beside.test.ts",
+      "src/main/shell.besideKick.test.ts",
+      "src/main/shell.besideStartHere.test.ts",
+      "src/main/shell.besideStarting.test.ts",
+      "src/main/shell.signIn.test.ts",
+      "src/main/shell.test.ts",
+    ],
+  },
   // The crewmate wake words quote the override sentences the wakes take
   // from the shared holds module.
   {

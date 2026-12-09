@@ -523,6 +523,33 @@ describe("local direct unit reach", () => {
     expect(directUnitReach(["src/shared/voice.ts"], readers, root)).toEqual([]);
   });
 
+  // docs/testing.md, "What a task branch requests": most shell tests reach the shell's owners
+  // only through tests/helpers/viewShell.ts or besideShell.ts and Shell, three hops away.
+  it("keeps the shell tests selected for the shell's owners", () => {
+    const readers = [
+      "src/main/shell.beside.restart.test.ts",
+      "src/main/shell.beside.test.ts",
+      "src/main/shell.besideKick.test.ts",
+      "src/main/shell.besideStartHere.test.ts",
+      "src/main/shell.besideStarting.test.ts",
+      "src/main/shell.signIn.test.ts",
+      "src/main/shell.test.ts",
+    ];
+    for (const owner of [
+      "src/main/shellHome.ts",
+      "src/main/shellJoin.ts",
+      "src/main/shellOptions.ts",
+    ]) {
+      expect(directUnitReach([owner], readers, root)).toEqual(readers);
+      // The sign-in case is a probe, which main's full check runs rather than the PR check's reader step.
+      const { run, elsewhere } = selectLinuxReach([owner], root);
+      expect([...run, ...elsewhere.map(({ file }) => file)]).toEqual(
+        expect.arrayContaining(readers),
+      );
+    }
+    expect(directUnitReach(["src/shared/voice.ts"], readers, root)).toEqual([]);
+  });
+
   it("keeps the task-move readers selected when eligibility moves to its owner", () => {
     const readers = [
       "src/core/orchestrator/taskMoves.computer.test.ts",
