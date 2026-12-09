@@ -361,6 +361,21 @@ export function reportToolFor(mode?: AppToolWordsMode) {
             "Keys of open tasks whose close gives what your work needs; each wait holds start and merge until its close steers you. Unstarted work goes to the first mate. If only part gives it, name that part with needs_firstmate. A replaced task's wait goes to its carrier.",
         }),
       ),
+      stop: Type.Optional(
+        Type.Object(
+          {
+            why: Type.String({
+              description:
+                "The project instruction, check or captain's words that say to pause or ask.",
+            }),
+            until: Type.String({ description: "What starts it again." }),
+          },
+          {
+            description:
+              "When the project's instructions, a check that asks for a person or the captain's words say to pause or ask before a review handoff or repair goes on: your task (a reviewer: the change it reads) moves to the backlog, and nothing returns to review or hands off until a recorded start. Never for an ordinary wait on the captain.",
+          },
+        ),
+      ),
       finished: Type.Optional(
         Type.Boolean({
           description: `True after the captain acknowledges your outcome and nothing remains; the first mate is woken to close it. ${ORDINARY_NOTE_READ_ACK} Aside is not acknowledgement; saved answers await Done: use waiting_on_captain.`,
@@ -463,6 +478,7 @@ export function reportToolFor(mode?: AppToolWordsMode) {
                   }
                 : {}),
               ...(params.finished ? { finished: true } : {}),
+              ...(params.stop ? { stop: { why: params.stop.why, until: params.stop.until } } : {}),
               ...(params.waits_on && params.waits_on.length > 0
                 ? { waitsOn: params.waits_on }
                 : {}),

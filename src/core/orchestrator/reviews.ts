@@ -1125,9 +1125,14 @@ export class Reviews {
    * captain's answer or click decides, and a reread then would re-review
    * a version the captain holds.
    */
-  answerReturn(builder: TaskRecord, answer: boolean): "due" | "spent" | "captain" | undefined {
+  answerReturn(
+    builder: TaskRecord,
+    answer: boolean,
+  ): "due" | "spent" | "captain" | "backlog" | undefined {
     const review = this.openReviewOf(builder.id);
     if (!review || !answer) return undefined;
+    // A change waiting in the backlog returns no version to review until a recorded start (#357).
+    if (builder.status === "active" && builder.backlogSince != null) return "backlog";
     const once = this.answerOnce(review, builder);
     if (!once) return undefined;
     if (this.captainDecides(review, builder)) return "captain";
@@ -1175,6 +1180,7 @@ export class Reviews {
   async returnToReview(builder: TaskRecord, excerpt: string, answer = true): Promise<ReviewReturn> {
     const review = this.openReviewOf(builder.id);
     if (!review || !builder.delivery?.reviewedAt) return "none";
+    if (builder.status === "active" && builder.backlogSince != null) return "backlog";
     const facts = await this.reviewFacts(builder);
     this.lostReturns.delete(builder.id);
     const validation = builder.delivery?.liveValidation;

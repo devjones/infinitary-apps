@@ -63,6 +63,7 @@
     "plural": "count",
     "other": "Vòng rà soát {round} ở {head} tìm thấy {count} điểm cần sửa; ứng dụng đã gửi chúng cho thủy thủ."
   },
+  "recordHandoffHeld": "Ứng dụng đã giữ một lần bàn giao rà soát ở {head} cho đến khi thủy thủ có thể nhận.",
   "recordHandoffProof": "Vòng rà soát {round} ở {head} đã chấp nhận mã; ứng dụng đã nhờ thủy thủ kiểm chứng trực tiếp.",
   "recordHandoffReread": "Ứng dụng đã trả phiên bản {head} của {change} về cho người rà soát để làm vòng rà soát {round}.",
   "recordHandoffShip": "Vòng rà soát {round} ở {head} đã qua; ứng dụng đã bảo thủy thủ giao thay đổi.",

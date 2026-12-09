@@ -63,6 +63,7 @@
     "plural": "count",
     "other": "第 {round} 轮审查（{head}）发现 {count} 处需要修正，应用已把它们发给船员。"
   },
+  "recordHandoffHeld": "应用暂扣了 {head} 的一次审查交接，直到船员能够接收。",
   "recordHandoffProof": "第 {round} 轮审查（{head}）通过了代码，应用已请船员做实测验证。",
   "recordHandoffReread": "应用已把 {change} 的版本 {head} 退回给审查者，进行第 {round} 轮审查。",
   "recordHandoffShip": "第 {round} 轮审查（{head}）已通过，应用已告诉船员交付这项更改。",
