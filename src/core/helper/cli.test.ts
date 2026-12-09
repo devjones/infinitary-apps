@@ -86,6 +86,7 @@ it("reports a newer grant and pauses the registered worker without completing re
       configHome: dataDir,
       systemctl: async (args) => {
         asked.push([...args]);
+        if (args.includes("--property=ActiveState")) return { ok: true, output: "active" };
         return { ok: true, output: "" };
       },
     },

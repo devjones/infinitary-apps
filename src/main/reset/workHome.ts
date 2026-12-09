@@ -115,9 +115,7 @@ export async function leaveWorkHome(
         dataDir,
         background,
         holdsMaintenance: true,
-        ...(disposition !== "paused" && input.signOutClaude
-          ? { signOutClaude: input.signOutClaude, retryClaude: true }
-          : {}),
+        ...(input.signOutClaude ? { signOutClaude: input.signOutClaude, retryClaude: true } : {}),
       });
       if (claude === "later" && disposition === "paused") resume = service;
       return claude !== "later" && !unremoved?.length && !readInstalledStrict(dataDir).service;

@@ -36,6 +36,7 @@ import {
   guardPackageRemovalUnit,
   packageBackupCanBeDisposed,
   packageRestorePairs,
+  packageTrialUnit,
   recordedMissingPackageBackup,
   removalPackageEntry,
   restoredPackageUnit,
@@ -514,7 +515,7 @@ export async function recoverRunningPackageTrial(
   await recoverPackageTrial(
     dataDir,
     service.file,
-    async () => (await context.systemctl(["--user", "daemon-reload"])).ok,
+    () => acknowledgeWorkerDefinition(context, service, true),
     !!watcher,
   );
 }
@@ -629,7 +630,7 @@ export async function recoverPackageTrial(
       [dirname(unit), join(dataDir, "installed.json")].some((file) =>
         lstatSync(file, { throwIfNoEntry: false })?.isSymbolicLink(),
       ) ||
-      (definition ? !unitBelongsToFolder(dataDir, unit) : !abandonedRollback)
+      (definition ? !packageTrialUnit(dataDir, unit, trial.app) : !abandonedRollback)
     )
       return false;
     const backup = lstatSync(trial.previous, { throwIfNoEntry: false });
@@ -689,8 +690,10 @@ export async function recoverPackageTrial(
       writePrivate(wentBackPath(dataDir), readFileSync(going));
     putBack(pairs);
     discardPackagePublication(trial.previous, trial.app, path);
-    if (!(await reload()))
-      throw new Error("The package unit is back on disk, but systemd could not reload it.");
+    if (!(await reload()) || !restoredPackageUnit(dataDir, unit))
+      throw new Error(
+        "The package unit is back on disk, but systemd could not reload its restored route.",
+      );
     if (
       disposalBackupIdentity(dataDir, trial.previous) !== ownsBackup ||
       !canDisposePackage(dataDir, trial, false)
@@ -830,7 +833,7 @@ export async function preparePackageRemoval(
   const takingSwitch = existsSync(switching);
   if (takingSwitch && (!trial.packageInstaller || holderAlive(switching, trial.packageInstaller)))
     return false;
-  if (!ownsPackageRemovalService(dataDir, background, service)) return false;
+  if (!packageTrialUnit(dataDir, service.file, trial.app)) return false;
   const needsEntry = !restoredPackageUnit(dataDir, service.file);
   if (needsEntry) {
     const fallback = join(trial.previous, `0-${basename(service.file)}`);
@@ -862,7 +865,7 @@ export async function preparePackageRemoval(
       if (!restoredPackageUnit(dataDir, service.file)) return false;
       guardPackageRemovalUnit(service.file, false);
       return (
-        (await background.systemctl(["--user", "daemon-reload"])).ok &&
+        (await acknowledgeWorkerDefinition(background, service, true)) &&
         restoredPackageUnit(dataDir, service.file)
       );
     },
@@ -1047,11 +1050,7 @@ export function watcherScript(
     const unit = restore.restore.find(({ to }) => to !== install?.to);
     if (!install || !unit)
       throw new Error("A package rollback needs its own unit and install record.");
-    // i18n-exempt: the shell can restore only the backup directory verified at admission.
-    lines.push(
-      `id=$(stat -c '%d:%i' ${backup} 2>/dev/null || stat -f '%d:%i' ${backup}) && [ "$id" = ${q(backupId ?? "")} ] && [ ! -L ${backup} ] || exit 1`,
-      ...detachedPackagePair(dataDir, at.previous, { file: unit.to, label: basename(unit.to) }),
-    );
+    lines.push(...detachedPackagePair(dataDir, at.previous, unit.to, at.packageCopy, backupId));
     // i18n-exempt: only a replacement that reached the install record can fail activation.
     lines.push(`if ! cmp -s ${q(install.from)} ${q(install.to)}; then`, ...publishNotice, "fi");
   }
@@ -1114,7 +1113,7 @@ export function watcherScript(
       const line = command.map(q).join(" ");
       const unit = linuxUnits.find(({ label }) => label === command[3]);
       return unit && command[1] === "--user" && command[2] === "restart"
-        ? `${checkSlot(unit)} && ${line}`
+        ? `${shellUnitSlot(linuxProgram as string, unit, true)} && ${line}`
         : line;
     });
   if (resume.length) {

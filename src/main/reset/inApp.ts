@@ -127,6 +127,7 @@ export function resetInApp(
           }
         : {}),
       clear,
+      ...(ask.kind === "for-controller" ? { committed: ask.committed } : {}),
       ...(own ? { finishWorker: () => finishResetWorker(input) } : {}),
       atStart: own
         ? [...outsideAtStart(input.choice), ...(input.inRun ? ["start-entries" as const] : [])]
@@ -156,7 +157,7 @@ export function resetInApp(
  */
 export type ResetAsk =
   | { kind: "here" }
-  | { kind: "for-controller" }
+  | { kind: "for-controller"; committed: () => Promise<void> }
   | { kind: "of-home"; home: string };
 
 /**
@@ -226,10 +227,8 @@ export async function confirmPerson(
 
 /**
  * Everything that would start this app or its work again by itself: the
- * command's starter, the start-at-boot entry, the start-at-login item, and
- * the background agent of work this computer runs for another home, whose
- * home then hears this computer leave (./workHome.ts). Each is tried; true
- * once every one is gone.
+ * command's starter, the start-at-boot entry and the start-at-login item.
+ * Worker retirement is completed separately before reset can reach here.
  */
 async function clearStartEntries(
   input: Pick<ResetPlace, "starter" | "inRun">,

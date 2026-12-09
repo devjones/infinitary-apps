@@ -81,6 +81,65 @@ describe("running a reset", () => {
     }
   });
 
+  // docs/reset.md: a controller asks only after confirmation and local retirement,
+  // and arms its own wipe only after the home commits.
+  it("does not ask the home to reset before local cleanup or arm the wipe before acknowledgment", async () => {
+    const cases = [
+      [false, false, false, "kept", []],
+      [false, false, true, "kept", []],
+      [false, true, false, "kept", []],
+      [false, true, true, "kept", []],
+      [true, false, false, "unfinished", ["finish worker"]],
+      [true, false, true, "unfinished", ["finish worker"]],
+      [true, true, false, "unreached", ["finish worker", "ask home"]],
+      [
+        true,
+        true,
+        true,
+        "restarting",
+        ["finish worker", "ask home", "prepare", "stop after mark", "end leftovers", "restart"],
+      ],
+    ] as const;
+    for (const [confirmed, retired, acknowledged, outcome, order] of cases) {
+      const { steps, dataDir, seams: s } = seams({ confirm: async () => confirmed });
+      s.finishWorker = async () => {
+        steps.push("finish worker");
+        return retired;
+      };
+      s.askHome = async () => {
+        steps.push("ask home");
+        expect(readResetMark(dataDir)).toBeUndefined();
+        return acknowledged;
+      };
+      await expect(runReset(s)).resolves.toEqual({ outcome });
+      expect(steps).toEqual(order);
+      if (outcome === "restarting")
+        expect(readResetMark(dataDir)).toMatchObject({ stage: "asked" });
+      else expect(readResetMark(dataDir)).toBeUndefined();
+    }
+  });
+
+  it("acknowledges the controlling computer after the wipe mark and before stopping the connection", async () => {
+    const { steps, dataDir, seams: s } = seams();
+    s.finishWorker = async () => {
+      steps.push("finish worker");
+      return true;
+    };
+    s.committed = async () => {
+      expect(readResetMark(dataDir)).toMatchObject({ stage: "asked" });
+      steps.push("acknowledge");
+    };
+    await expect(runReset(s)).resolves.toEqual({ outcome: "restarting" });
+    expect(steps).toEqual([
+      "finish worker",
+      "prepare",
+      "acknowledge",
+      "stop after mark",
+      "end leftovers",
+      "restart",
+    ]);
+  });
+
   it("changes nothing on this computer when the first mate it controls did not answer", async () => {
     const { steps, dataDir, seams: s } = seams({ askHome: async () => false });
     expect(await runReset(s)).toEqual({ outcome: "unreached" });

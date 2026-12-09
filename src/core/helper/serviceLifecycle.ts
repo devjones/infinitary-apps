@@ -563,6 +563,7 @@ export function systemdLifecycle(
   const lifecycle = {
     /** Whether this user's systemd can be asked now, will be at their login, or cannot be at all. */
     readiness,
+    activity,
     /**
      * Writes the unit's file, and with `atLogin` the link that has this user's
      * login start it, made here as `systemctl --user enable` makes it, so it
@@ -620,10 +621,12 @@ export function systemdLifecycle(
       return after === "available" ? "failed" : after;
     },
     /** A stop acknowledged for an inactive unit did not pause anything. */
-    async pause(unit: string): Promise<StopAnswer> {
+    async pause(unit: string, signal?: AbortSignal, beforeStop?: () => void): Promise<StopAnswer> {
       const before = await activity(unit);
+      if (signal?.aborted) return { kept: false, acknowledged: false, said: "cancelled" };
       if (before !== "running")
         return { kept: before === "unknown", acknowledged: false, said: before };
+      beforeStop?.();
       return lifecycle.stop(unit);
     },
     /** Stops the unit's run, waiting for it to end, with whether systemd may still run it. */

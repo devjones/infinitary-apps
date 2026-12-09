@@ -1,4 +1,13 @@
-import { existsSync, readFileSync, realpathSync } from "node:fs";
+import {
+  closeSync,
+  existsSync,
+  openSync,
+  readFileSync,
+  readlinkSync,
+  readSync,
+  realpathSync,
+  statSync,
+} from "node:fs";
 import { basename, dirname, isAbsolute, join } from "node:path";
 import { hostEnv } from "../hostEnv";
 import { type LinuxInstallation, readLinuxInstallation } from "../update/linuxInstall";
@@ -124,6 +133,50 @@ export function linuxPackageRunBinary(launcher: string): string | undefined {
     if (existsSync(binary)) return binary;
   }
   return undefined;
+}
+
+/** Linux reports the mounted payload as exe; APPIMAGE names the outer image, not another executable in that mount. */
+export function mountedAppImageLaunch(pid: number, executable: string): string | null {
+  const mount = dirname(executable);
+  if (!basename(mount).startsWith(".mount_")) return null;
+  const proc = `/proc/${pid}`;
+  try {
+    if (readlinkSync(`${proc}/exe`) !== executable) return null;
+    if (
+      !readFileSync(`${proc}/mountinfo`, "utf8")
+        .split("\n")
+        .some((line) => {
+          const [location, filesystem] = line.split(" - ");
+          const path = location
+            ?.split(" ")[4]
+            ?.replace(/\\([0-7]{3})/g, (_, octal: string) =>
+              String.fromCharCode(Number.parseInt(octal, 8)),
+            );
+          return path === mount && /^(fuse(?:\.squashfuse|\.AppImage)?) /.test(filesystem ?? "");
+        })
+    )
+      return null;
+    const env = readFileSync(`${proc}/environ`, "utf8").split("\0");
+    const path = (key: string) =>
+      env.find((entry) => entry.startsWith(`${key}=`))?.slice(key.length + 1);
+    const image = path("APPIMAGE");
+    if (!image || !isAbsolute(image) || path("APPDIR") !== mount || !statSync(image).isFile())
+      return null;
+    const magic = Buffer.alloc(11);
+    const fd = openSync(image, "r");
+    try {
+      return readSync(fd, magic, 0, magic.length, 0) === magic.length &&
+        magic.subarray(0, 4).equals(Buffer.from([0x7f, 0x45, 0x4c, 0x46])) &&
+        magic.subarray(8).equals(Buffer.from([0x41, 0x49, 0x02])) &&
+        readlinkSync(`${proc}/exe`) === executable
+        ? realpathSync(image)
+        : null;
+    } finally {
+      closeSync(fd);
+    }
+  } catch {
+    return null;
+  }
 }
 
 export function realpathSyncOrSelf(path: string): string {

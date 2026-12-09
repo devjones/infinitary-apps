@@ -2,13 +2,23 @@ import { lstatSync, readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { APP_IDENTITIES, OWN_IDENTITY } from "@shared/codeNames";
 import type { HandoverProcess } from "../folderMove/takeOver";
-import type { BackgroundContext, Service } from "./background";
-import { linuxPackageRunBinary, realpathSyncOrSelf } from "./launcher";
-import { unitBelongsToFolder, workerUnitTextBelongsToFolder } from "./packageRecoveryFiles";
+import {
+  type BackgroundContext,
+  readInstalledStrict,
+  type Service,
+  serviceUnit,
+} from "./background";
+import { isLinuxCheckoutLaunch, linuxPackageRunBinary, realpathSyncOrSelf } from "./launcher";
+import {
+  recordedTrialStart,
+  restoredPackageUnit,
+  unitBelongsToFolder,
+  unitStartsApp,
+  workerUnitTextBelongsToFolder,
+} from "./packageRecoveryFiles";
 import {
   effectiveLinuxUnit,
   ownLoginLink,
-  systemdActivity,
   systemdLifecycle,
   systemdUserUnits,
   wantedBy,
@@ -46,9 +56,51 @@ export async function effectiveWorkerRoute(
   service: Service,
   restoring = false,
   previous?: string,
+  expected?: string,
 ): Promise<"owned" | "absent" | "inactive" | "refused"> {
   if (!("systemctl" in context)) return "owned";
-  const ownsDisk = () => unitBelongsToFolder(context.dataDir, service.file);
+  const definition = () =>
+    lstatSync(service.file, { throwIfNoEntry: false })?.isFile()
+      ? readFileSync(service.file, "utf8")
+      : null;
+  const initial = definition();
+  const installed = readInstalledStrict(context.dataDir);
+  const sameInstall =
+    installed.service?.label === service.label && installed.service.file === service.file;
+  const ownedLaunch = () => {
+    if (expected !== undefined) return initial === expected || initial === previous;
+    if (sameInstall && installed.app) {
+      return (
+        unitStartsApp(context.dataDir, service.file, installed.app) ||
+        recordedTrialStart(context.dataDir, service.file) ||
+        restoredPackageUnit(context.dataDir, service.file)
+      );
+    }
+    const launcher =
+      context.workLauncher ??
+      (context.workProgram ? { executable: context.workProgram, args: [] } : undefined);
+    if (!launcher || initial === null) return true;
+    const generated = serviceUnit({
+      dataDir: context.dataDir,
+      launcher,
+      env: {},
+    });
+    const commands = routeInUnit(initial).commands.ExecStart;
+    const start = commands[0]?.map((word) => word.replace(/\$\$/g, "$"));
+    return (
+      JSON.stringify(commands) === JSON.stringify(routeInUnit(generated).commands.ExecStart) ||
+      restoredPackageUnit(context.dataDir, service.file) ||
+      (commands.length === 1 &&
+        !!start?.[0] &&
+        isLinuxCheckoutLaunch(start[0], start[1]) &&
+        start.slice(2).join(" ") === "--ozone-platform=x11 work run --background")
+    );
+  };
+  const ownsDisk = () =>
+    initial !== null &&
+    workerUnitTextBelongsToFolder(context.dataDir, initial) &&
+    ownedLaunch() &&
+    definition() === initial;
   const absent = () => !lstatSync(service.file, { throwIfNoEntry: false });
   if (!ownsDisk() && !(restoring && absent())) return "refused";
   const state = await effectiveLinuxUnit(context.systemctl, service);
@@ -59,8 +111,11 @@ export async function effectiveWorkerRoute(
       ? "inactive"
       : "refused";
   }
-  if (!ownsDisk()) return restoring && absent() && state.absent ? "absent" : "refused";
-  if (state.absent) return "absent";
+  if (state.absent) {
+    if ((await managerOf(context).activity(service.label)) !== "stopped") return "refused";
+    return ownsDisk() || (restoring && absent()) ? "absent" : "refused";
+  }
+  if (!ownsDisk()) return "refused";
   if (!(state.loaded && state.atFile && (state.current || restoring))) return "refused";
   if (state.current && state.noOverrides) return "owned";
   const observed = await context.readRoute?.(service.label);
@@ -69,7 +124,7 @@ export async function effectiveWorkerRoute(
   if (!confirmed?.loaded || !confirmed.atFile || state.current !== confirmed.current || !ownsDisk())
     return "refused";
   const matches = (text: string) => sameSystemdRoute(observed, routeInUnit(text));
-  if (matches(readFileSync(service.file, "utf8"))) return "owned";
+  if (initial !== null && matches(initial)) return "owned";
   if (
     !state.current &&
     previous &&
@@ -97,13 +152,15 @@ export async function pausedRunDefinition(
   if (commands.length !== 1 || !start?.[0]) return null;
   const [launcher, ...args] = start;
   const actual = realpathSyncOrSelf(holder.command.program);
-  const direct = realpathSyncOrSelf(launcher) === actual;
+  const direct = !holder.command.appImage && realpathSyncOrSelf(launcher) === actual;
+  const mounted = holder.command.appImage === realpathSyncOrSelf(launcher);
   const wrapped = linuxPackageRunBinary(launcher) === actual;
   const actualArgs =
     wrapped && holder.command.args[0] === "--no-sandbox"
       ? holder.command.args.slice(1)
       : holder.command.args;
-  if (!(direct || wrapped) || JSON.stringify(args) !== JSON.stringify(actualArgs)) return null;
+  if (!(direct || wrapped || mounted) || JSON.stringify(args) !== JSON.stringify(actualArgs))
+    return null;
   if ((await linuxMainPid(context, service)) !== holder.pid) return null;
   return (await loadedRunDefinition(context, service, text)) ? text : null;
 }
@@ -142,14 +199,18 @@ export async function linuxHandoverSlot(
   context: LinuxBackground,
   service: Service,
   previousFolder?: string,
+  expected?: string,
 ): Promise<LinuxBackground | null> {
   try {
+    const label = service.label.endsWith(".service") ? service.label : `${service.label}.service`;
+    if (service.file !== join(systemdUserUnits(context.configHome), label)) return null;
     ownLoginLink(service.file);
     const found =
       previousFolder && unitBelongsToFolder(previousFolder, service.file)
         ? { ...context, dataDir: previousFolder }
         : context;
-    if ((await effectiveWorkerRoute(found, service, true)) === "refused") return null;
+    if ((await effectiveWorkerRoute(found, service, true, undefined, expected)) === "refused")
+      return null;
     ownLoginLink(service.file);
     return found;
   } catch {
@@ -191,17 +252,8 @@ export async function retireLinuxWorker(
       } else {
         const state = await effectiveLinuxUnit(context.systemctl, service);
         if (!state || (!state.absent && !state.atFile)) return false;
-        if (!state.absent) {
-          // The removed definition cannot prove who owns a still-running job.
-          const activity = await context.systemctl([
-            "--user",
-            "show",
-            "--property=ActiveState",
-            "--value",
-            service.label,
-          ]);
-          if (!activity.ok || systemdActivity(activity.output) !== "stopped") return false;
-        }
+        // Neither the removed definition nor LoadState proves the job is stopped.
+        if ((await managerOf(context).activity(service.label)) !== "stopped") return false;
       }
     }
     if (exists() && (!present || !unitBelongsToFolder(dataDir, service.file))) return false;

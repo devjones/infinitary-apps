@@ -90,7 +90,8 @@ export function systemdRouteReader(program: string, home = userInfo().homedir): 
       if (routingProperties.some((name) => !z.array(z.never()).safeParse(data.get(name)).success))
         return null;
       // The user manager runs in the account's home when no directory is set.
-      if (!["", "~", home].includes(z.string().parse(data.get("WorkingDirectory")))) return null;
+      if (!["", "~", home, `!${home}`].includes(z.string().parse(data.get("WorkingDirectory"))))
+        return null;
       if (
         data.get("RootDirectory") !== "" ||
         data.get("RootImage") !== "" ||

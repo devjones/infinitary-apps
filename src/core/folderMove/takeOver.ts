@@ -1,10 +1,10 @@
 import { execFile } from "node:child_process";
 import { existsSync, readFileSync, readlinkSync } from "node:fs";
-import { basename, join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { APP_IDENTITIES, SPELLINGS, type Spelling } from "@shared/codeNames";
 import type { BuildFlavor } from "@shared/userDataFolders";
 import { readInstalled, type Service } from "../helper/background";
-import { isLinuxCheckoutLaunch } from "../helper/launcher";
+import { isLinuxCheckoutLaunch, mountedAppImageLaunch } from "../helper/launcher";
 import { folderHolder, holderAlive, processAlive, STOPPED_RUN_WAIT_MS } from "../helper/lock";
 import { loginAgentFile, sessionAgentFile } from "../helper/runAgent";
 import { hostEnv } from "../hostEnv";
@@ -25,7 +25,7 @@ import { hostPlatform } from "../platform";
  * stop did not work (`stopOlderCopyNow`).
  */
 
-export type ProcessCommand = { program: string; args: string[] };
+export type ProcessCommand = { program: string; args: string[]; appImage?: string };
 export type HandoverProcess = { pid: number; command: ProcessCommand };
 
 /** The kind of older copy a process is: one with its window, a run a command started, or background work. */
@@ -161,7 +161,12 @@ export async function processCommand(
       const [program, ...args] = readFileSync(`/proc/${pid}/cmdline`, "utf8")
         .split("\0")
         .filter((part) => part !== "");
-      return program ? { program, args } : null;
+      if (!program) return null;
+      if (basename(dirname(program)).startsWith(".mount_")) {
+        const appImage = mountedAppImageLaunch(pid, program);
+        return appImage ? { program, args, appImage } : null;
+      }
+      return { program, args };
     } catch {
       return null;
     }

@@ -13,7 +13,11 @@ import {
 } from "./background";
 import { canPrepareBackup } from "./backupPreparation";
 import { checkAppTarget, fetchedLauncher, keepApp } from "./join";
-import { restoredPackageUnit } from "./packageRecoveryFiles";
+import {
+  keepPackageTrialStart,
+  recordedTrialStart,
+  restoredPackageUnit,
+} from "./packageRecoveryFiles";
 import { ownLoginLink } from "./serviceLifecycle";
 import {
   beginTrial,
@@ -29,6 +33,7 @@ import {
   trialWatchOf,
   watchTrial,
 } from "./updateTrial";
+import { acknowledgeWorkerDefinition } from "./workerService";
 
 // FUSE 2's library alone does not give the user's AppImage a mount device.
 // i18n-exempt: shell probe, not a displayed message.
@@ -111,7 +116,6 @@ export async function keepPackageCopy(
   let trial = false;
   let switching = false;
   let rewriting = false;
-  const reload = () => context.systemctl(["--user", "daemon-reload"]);
   try {
     const publication = packagePublication(previous);
     writePrivate(publication, "unpublished");
@@ -137,6 +141,7 @@ export async function keepPackageCopy(
         ...copy.args,
       ],
     };
+    keepPackageTrialStart(dataDir, launcher);
     const release = reservePackageSwitch(dataDir);
     switching = true;
     await watchTrial(dataDir, guarded.watch, { seconds, required: true, restore });
@@ -144,7 +149,11 @@ export async function keepPackageCopy(
     rewriting = true;
     rewriteInBackground(context, service, { launcher, env, app: kept, recordFirst: true });
     // Reload without stopping this run; systemd starts the new unit when the run exits.
-    if (!(await reload()).ok) throw new Error("The user service could not read the new unit.");
+    if (
+      !(await acknowledgeWorkerDefinition(context, service, true)) ||
+      !recordedTrialStart(dataDir, service.file)
+    )
+      throw new Error("The user service could not read the new unit.");
     signal?.throwIfAborted();
     release();
   } catch (error) {
@@ -152,7 +161,7 @@ export async function keepPackageCopy(
       await recoverPackageTrial(
         dataDir,
         service.file,
-        async () => (await reload()).ok,
+        () => acknowledgeWorkerDefinition(context, service, true),
         false,
         true,
       );

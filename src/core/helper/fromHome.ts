@@ -150,7 +150,7 @@ export async function updateFromHome(
       return restricted();
     }
     if (!held) return { firstmate: "refused", reason: "busy" };
-    const { release, resume } = held;
+    const { release, resume, wasPaused } = held;
     const current = new JoinedHome(dataDir, () => {}).read();
     if (!current || !expectedHere(current.grant, context.expected)) {
       release();
@@ -208,7 +208,7 @@ export async function updateFromHome(
           pairs: aside,
           remove: before.app === target ? null : target,
         };
-        stageWorkerRecovery(dataDir, files);
+        stageWorkerRecovery(dataDir, files, wasPaused);
         staged = files;
       }
       if (watch && before.service) {
@@ -576,7 +576,7 @@ function expectedHere(grant: DeviceGrant, expected: ExpectedHome): boolean {
 async function takeFolder(
   context: FromHomeContext,
   service: Service | null,
-): Promise<{ release: () => void; resume: () => Promise<unknown> } | null> {
+): Promise<{ release: () => void; resume: () => Promise<unknown>; wasPaused: boolean } | null> {
   const { background, dataDir, signal } = context;
   if (signal?.aborted) return null;
   const pause =
@@ -601,5 +601,5 @@ async function takeFolder(
     signal,
   );
   if (!release) await resume();
-  return release ? { release, resume } : null;
+  return release ? { release, resume, wasPaused: pause === "paused" } : null;
 }

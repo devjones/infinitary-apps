@@ -1395,6 +1395,14 @@ it("sends a project's rename and tag change to a home that has the change, and s
   }
 });
 
+it("offers two-computer reset only when the home can acknowledge its committed mark", () => {
+  let changes: HomeLinkState["homeChanges"] = ["home-reset"];
+  const view = pressView("view-home-reset-commit-", () => changes, vi.fn());
+  expect(view.thisMac()).not.toHaveProperty("homeResets");
+  changes = ["home-reset", "home-reset-commit"];
+  expect(view.thisMac()).toMatchObject({ homeResets: true });
+});
+
 // A message takes a whole set of pictures only from a home that lists the change (docs/composer.md,
 // "Paste and limits"): this Mac's window reads it from the welcome there, and keeps four otherwise.
 it("tells the window a whole set of pictures may go only while the home's welcome lists it", () => {

@@ -165,25 +165,23 @@ function systemServiceManager(platform: string, env: NodeJS.ProcessEnv): Service
   if (platform !== "linux") return null;
   const systemctl = findOnPath("systemctl", hostEnv());
   const busctl = findOnPath("busctl", hostEnv());
+  const workLauncher = appLauncher({
+    packaged: app.isPackaged,
+    platform,
+    execPath: process.execPath,
+    appDir: app.getAppPath(),
+    resourcesDir: process.resourcesPath,
+    env,
+    program: true,
+    onPath: () => undefined,
+  });
   return {
     systemctl: systemctl ? systemSystemctl(systemctl) : async () => ({ ok: false, output: "" }),
     configHome: userConfigHome(env, homedir()),
     ...(busctl ? { readRoute: systemdRouteReader(busctl) } : {}),
     ...(!systemctl ? { runtime: () => "unavailable" as const } : {}),
-    ...(app.isPackaged
-      ? {
-          workProgram: appLauncher({
-            packaged: true,
-            platform,
-            execPath: process.execPath,
-            appDir: app.getAppPath(),
-            resourcesDir: process.resourcesPath,
-            env,
-            program: true,
-            onPath: () => undefined,
-          }).executable,
-        }
-      : {}),
+    workLauncher,
+    ...(app.isPackaged ? { workProgram: workLauncher.executable } : {}),
   };
 }
 

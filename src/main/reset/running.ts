@@ -37,6 +37,7 @@ export type RunningResetSeams = {
   atStart: readonly ResetOutsideKind[];
   /** Where the folder is, whose mark the next start finds beside it. */
   dataDir: string;
+  committed?: () => Promise<void>;
   /** Stops the first mate this window runs or opened beside, and lets go of what starts it. */
   stopFirstMate: () => Promise<unknown>;
   /** Ends every program of this account still holding a file or working folder in the folder (./leftovers.ts). */
@@ -56,9 +57,9 @@ export const RESET_LEFTOVERS_MS = 45_000;
 
 export async function runReset(seams: RunningResetSeams): Promise<ResetAnswer> {
   if (!(await seams.confirm().catch(() => false))) return { outcome: "kept" };
-  if (seams.askHome && !(await seams.askHome().catch(() => false))) return { outcome: "unreached" };
   if (seams.finishWorker && !(await seams.finishWorker().catch(() => false)))
     return { outcome: "unfinished" };
+  if (seams.askHome && !(await seams.askHome().catch(() => false))) return { outcome: "unreached" };
   await seams.within(seams.prepare(), RESET_PREPARE_MS).catch(() => undefined);
   const clears = Object.entries(seams.clear ?? {}) as [ResetOutsideKind, () => Promise<boolean>][];
   // Written before anything that can end this program - a clearer that stops
@@ -68,6 +69,7 @@ export async function runReset(seams: RunningResetSeams): Promise<ResetAnswer> {
     seams.dataDir,
     askedResetMark([...seams.atStart, ...clears.map(([kind]) => kind)]),
   );
+  await seams.committed?.();
   const left = new Set<ResetOutsideKind>(seams.atStart);
   for (const [kind, clear] of clears) {
     const cleared = await clear().catch(() => false);

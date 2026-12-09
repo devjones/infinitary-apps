@@ -697,8 +697,8 @@ export type HostCapabilities = {
    * Resets this computer's Infinitary for a computer that controls it, whose
    * person confirmed it there (docs/reset.md, "From a computer that controls
    * the first mate"): the program that holds this first mate runs its own
-   * reset on a later tick, so the answer reaches that computer first.
-   * Resolves once the reset is set to start. Absent where no program can.
+   * reset with that computer kept paired until the reply can reach it.
+   * Resolves only once the next start has a reset mark. Absent where no program can.
    */
   resetForController?: () => Promise<void>;
   /** Signed Mac update effects; absent outside an installed release. */

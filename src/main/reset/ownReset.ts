@@ -22,6 +22,7 @@ export function resetWatch(dataDir: string) {
     own:
       <Ask>(reset: (ask?: Ask) => Promise<ResetAnswer>) =>
       async (ask?: Ask): Promise<ResetAnswer> => {
+        if (resetting) return { outcome: "unfinished" };
         resetting = true;
         let answer: ResetAnswer | undefined;
         try {

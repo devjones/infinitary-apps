@@ -25,6 +25,7 @@ import { MADE_LOGIN_FILE } from "../claude/claudeAuth";
 import {
   type BackgroundContext,
   backgroundService,
+  ownsEffectiveWorker,
   readInstalled,
   rewriteInBackground,
   serviceUnit,
@@ -398,6 +399,8 @@ it("installs the package's first copy when app is a separately mounted directory
   expect(readInstalled(at.dataDir)).toEqual({ service, app: kept });
   at.start({ appVersion: HOME_APP, system: { system: "linux", chip: "x64" } }, context);
   await expect(update).resolves.toMatchObject({ workVersion: HOME_APP });
+  await expect.poll(() => existsSync(setAsidePath(at.dataDir))).toBe(false);
+  await expect(ownsEffectiveWorker(context, service)).resolves.toBe(true);
 });
 
 it("restores a saved unit without renaming it across mounts", () => {
@@ -822,6 +825,7 @@ it.each([
   "different service",
   "another folder’s saved unit",
   "another folder’s current unit",
+  "different launcher with the same folder route",
 ])("keeps another installation intact when the package trial names a %s", async (conflict) => {
   const dataDir = scratchDir("infinitary-unowned-package-trial-");
   const unit = join(dataDir, "infinitary-work.service");
@@ -858,7 +862,10 @@ it.each([
     writeFileSync(app, "replacement AppImage");
     writeFileSync(
       unit,
-      packageFixtureUnit(conflict === "another folder’s current unit" ? otherFolder : dataDir, app),
+      packageFixtureUnit(
+        conflict === "another folder’s current unit" ? otherFolder : dataDir,
+        conflict === "different launcher with the same folder route" ? "/usr/bin/false" : app,
+      ),
     );
     writeInstalled(dataDir, { app, service });
   }

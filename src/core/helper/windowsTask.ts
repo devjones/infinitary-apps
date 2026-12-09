@@ -468,32 +468,132 @@ export async function removeRunTask(
   return was;
 }
 
-async function registeredWorkerTask(schtasks: Schtasks, task: { label: string; file: string }) {
+function workerTaskPrincipal(xml: string): { user: string; level: string } | null {
+  // i18n-exempt: Task Scheduler XML fields.
+  const actions = /<Actions(?:\s([^>]*))?>\s*<Exec(?:\s[^>]*)?>[\s\S]*?<\/Exec>\s*<\/Actions>/.exec(
+    xml,
+  );
+  const principals =
+    /<Principals(?:\s[^>]*)?>\s*<Principal(?:\s([^>]*))?>([\s\S]*?)<\/Principal>\s*<\/Principals>/.exec(
+      xml,
+    );
+  const principal = principals?.[2] ?? "";
+  const context = /\bContext="([^"]+)"/.exec(actions?.[1] ?? "")?.[1];
+  const id = /\bid="([^"]+)"/.exec(principals?.[1] ?? "")?.[1];
+  const field = (tag: string) =>
+    fromXml(new RegExp(`<${tag}>([^<]*)</${tag}>`).exec(principal)?.[1]?.trim() ?? "");
+  const user = field("UserId").toLowerCase();
+  const level = field("RunLevel") || "LeastPrivilege";
+  if (!actions || !user || (context && context !== id) || field("LogonType") !== "InteractiveToken")
+    return null;
+  return { user, level };
+}
+
+async function registeredWorkerTask(
+  schtasks: Schtasks,
+  task: { label: string; file: string },
+  account: string,
+) {
+  const unknown = { kind: "unknown" } as const;
+  const sid = (await schtasks.accountSid?.())?.toLowerCase();
   const registered = await schtasks(["/Query", "/TN", task.label, "/XML"], "unicode-xml");
   if (!registered.ok)
     return { kind: (await schtasks.lookup?.(task.label)) === "gone" ? "gone" : "unknown" } as const;
-  const saved = taskAction(readFileSync(task.file).toString("utf16le"));
+  const kept = readFileSync(task.file).toString("utf16le");
+  const saved = taskAction(kept);
   const found = taskAction(registered.output);
-  return saved && found && saved.command === found.command && saved.args === found.args
-    ? ({ kind: "owned", xml: registered.output } as const)
-    : ({ kind: "unknown" } as const);
+  const before = workerTaskPrincipal(kept);
+  const actual = workerTaskPrincipal(registered.output);
+  const own = (user: string) => user === account.toLowerCase() || user === sid;
+  if (
+    !before ||
+    !actual ||
+    !own(before.user) ||
+    !own(actual.user) ||
+    before.level !== actual.level ||
+    !saved ||
+    !found ||
+    saved.command !== found.command ||
+    saved.args !== found.args ||
+    /<WorkingDirectory(?:\s|>)/.test(registered.output)
+  )
+    return unknown;
+  return { kind: "owned", xml: registered.output } as const;
+}
+
+export async function resumeWorkTask(
+  schtasks: Schtasks,
+  task: { label: string; file: string },
+  account: string,
+): Promise<boolean> {
+  if ((await registeredWorkerTask(schtasks, task, account)).kind !== "owned") return false;
+  if (!(await schtasks(["/Change", "/TN", task.label, "/ENABLE"])).ok) return false;
+  if ((await registeredWorkerTask(schtasks, task, account)).kind !== "owned") return false;
+  return startRunTask(schtasks, task.label);
+}
+
+const taskSettings = /(<Settings(?:\s[^>]*)?>)([\s\S]*?)(<\/Settings>)/;
+const enabledSetting = /<Enabled>\s*([^<]*)\s*<\/Enabled>/;
+
+function registeredTaskEnabled(xml: string): boolean | null {
+  const settings = taskSettings.exec(xml)?.[2];
+  if (settings === undefined) return null;
+  const value = enabledSetting.exec(settings)?.[1]?.trim();
+  return value === undefined || value === "true" || value === "1"
+    ? true
+    : value === "false" || value === "0"
+      ? false
+      : null;
+}
+
+/** The saved file can say enabled while Task Scheduler has disabled its registration. */
+export async function disabledWorkerDefinition(
+  schtasks: Schtasks,
+  task: { label: string; file: string },
+  account: string,
+): Promise<string | null> {
+  const found = await registeredWorkerTask(schtasks, task, account);
+  if (found.kind === "gone") return null;
+  if (found.kind !== "owned") throw new Error(task.label);
+  const enabled = registeredTaskEnabled(found.xml);
+  if (enabled === null) throw new Error(task.label);
+  if (enabled) return null;
+  const saved = readFileSync(task.file).toString("utf16le");
+  if (!taskSettings.test(saved)) throw new Error(task.label);
+  return Buffer.from(
+    saved.replace(taskSettings, (_tag, open: string, settings: string, close: string) => {
+      // i18n-exempt: preserve Task Scheduler's effective task setting in its restore XML.
+      const disabled = "<Enabled>false</Enabled>";
+      return (
+        open +
+        (enabledSetting.test(settings)
+          ? settings.replace(enabledSetting, disabled)
+          : settings + disabled) +
+        close
+      );
+    }),
+    "utf16le",
+  ).toString("base64");
 }
 
 /** Preserve a disabled task: a successful second disable did not pause it. */
 export async function pauseWorkTask(
   schtasks: Schtasks,
   task: { label: string; file: string },
+  account: string,
+  signal?: AbortSignal,
+  beforeStop?: () => void,
 ): Promise<"paused" | "unchanged" | "refused"> {
-  const found = await registeredWorkerTask(schtasks, task).catch(
+  const found = await registeredWorkerTask(schtasks, task, account).catch(
     () => ({ kind: "unknown" }) as const,
   );
   if (found.kind === "gone") return "unchanged";
   if (found.kind !== "owned") return "refused";
-  const settings = /<Settings(?:\s[^>]*)?>([\s\S]*?)<\/Settings>/.exec(found.xml)?.[1];
-  if (!settings) return "refused";
-  const enabled = /<Enabled>\s*([^<]*)\s*<\/Enabled>/.exec(settings)?.[1]?.trim();
-  if (enabled === "false" || enabled === "0") return "unchanged";
-  if (enabled !== undefined && enabled !== "true" && enabled !== "1") return "refused";
+  const enabled = registeredTaskEnabled(found.xml);
+  if (enabled === false) return "unchanged";
+  if (enabled === null) return "refused";
+  if (signal?.aborted) return "refused";
+  beforeStop?.();
   const disabled = await schtasks(["/Change", "/TN", task.label, "/DISABLE"]);
   return disabled.ok
     ? "paused"
@@ -506,8 +606,9 @@ export async function pauseWorkTask(
 export async function retireWorkTask(
   schtasks: Schtasks,
   task: { label: string; file: string },
+  account: string,
 ): Promise<boolean> {
-  const registered = await registeredWorkerTask(schtasks, task);
+  const registered = await registeredWorkerTask(schtasks, task, account);
   if (registered.kind === "unknown") return false;
   if (registered.kind === "owned") await removeRunTask(schtasks, task);
   else rmSync(task.file, { force: true });

@@ -3,16 +3,29 @@ import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "n
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
-import { systemSystemctl } from "./background";
+import {
+  backgroundService,
+  pauseInstalledWorker,
+  readInstalled,
+  recoverWorker,
+  serviceLabel,
+  startInBackground,
+  systemSystemctl,
+  workerPausePending,
+  writeInstalled,
+} from "./background";
 import type { Launchctl } from "./serviceLifecycle";
 import {
   markLegacyWorkTask,
+  pauseWorkTask,
   RUN_STOP_FILE,
   RUN_STOP_FOR_FILE,
   readRunTask,
   registerRunTask,
   removeRunTask,
   requestRunStop,
+  resumeWorkTask,
+  retireWorkTask,
   runTaskFile,
   runTaskXml,
   type Schtasks,
@@ -58,6 +71,134 @@ function schtasks(ok = true) {
   };
   return { asked, program };
 }
+
+// Managed remote-off rollback may only affect the enrolled Windows account's task.
+it("refuses a different registered principal even when its worker action matches", async () => {
+  const task = { label: LABEL, file: join(scratchDir("inf-task-principal-"), "work.xml") };
+  const account = "STUDIO\\Operator";
+  const saved = workTaskXml({ launcher: LAUNCHER, account });
+  writeTaskFile(task.file, saved);
+  const sid = "S-1-5-21-1000-1001-1002-1003";
+  const asked: string[][] = [];
+  let registered = saved.replaceAll(account, "S-1-5-21-1000-1001-1002-1004");
+  const scheduler: Schtasks = async (args) => {
+    if (args[0] === "/Query") return { ok: true, output: registered };
+    asked.push([...args]);
+    return { ok: true, output: "" };
+  };
+  scheduler.accountSid = async () => sid;
+  await expect(pauseWorkTask(scheduler, task, account)).resolves.toBe("refused");
+  await expect(resumeWorkTask(scheduler, task, account)).resolves.toBe(false);
+  await expect(retireWorkTask(scheduler, task, account)).resolves.toBe(false);
+  expect(asked).toEqual([]);
+  expect(existsSync(task.file)).toBe(true);
+  registered = saved.replaceAll(account, sid);
+  await expect(pauseWorkTask(scheduler, task, account)).resolves.toBe("paused");
+  expect(asked).toEqual([["/Change", "/TN", task.label, "/DISABLE"]]);
+});
+
+// An unacknowledged pause must not abandon a task the scheduler actually disabled.
+it.each(["refused", "reply lost"])(
+  "reconciles a Windows pause when its command was %s",
+  async (result) => {
+    const dataDir = scratchDir("inf-windows-pause-readback-");
+    const account = "STUDIO\\Operator";
+    const saved = workTaskXml({ launcher: LAUNCHER, account });
+    let registered = saved;
+    let accessible = true;
+    const actions: string[] = [];
+    const schtasks: Schtasks = async (args) => {
+      if (args[0] === "/Query") return { ok: accessible, output: accessible ? registered : "" };
+      if (args.includes("/DISABLE")) {
+        actions.push("disable");
+        if (result === "reply lost") {
+          registered = saved.replace(
+            /(<Settings>[\s\S]*?)<Enabled>true<\/Enabled>/,
+            "$1<Enabled>false</Enabled>",
+          );
+          accessible = false;
+        }
+        return { ok: false, output: "" };
+      }
+      if (args.includes("/ENABLE")) {
+        registered = saved;
+        actions.push("enable");
+      } else if (args[0] === "/Run") actions.push("run");
+      return { ok: true, output: "" };
+    };
+    const context = {
+      dataDir,
+      homeDir: dataDir,
+      flavor: "release" as const,
+      uid: 502,
+      schtasks,
+      account,
+    };
+    const service = backgroundService(context, serviceLabel(context.flavor));
+    writeTaskFile(service.file, saved);
+    writeInstalled(dataDir, { service, app: null });
+    await expect(pauseInstalledWorker(context, service)).resolves.toBe("refused");
+    if (result === "reply lost") {
+      expect(workerPausePending(dataDir)).toBe(true);
+      await expect(recoverWorker(context)).resolves.toBe(false);
+      expect(actions).toEqual(["disable"]);
+    } else expect(workerPausePending(dataDir)).toBe(false);
+    accessible = true;
+    await expect(recoverWorker(context)).resolves.toBe(true);
+    expect(actions).toEqual(result === "reply lost" ? ["disable", "enable", "run"] : ["disable"]);
+    expect(workerPausePending(dataDir)).toBe(false);
+  },
+);
+
+// A refused replacement must restore the prior task without enabling one Windows had disabled.
+it("restores an originally disabled Windows task without scheduling its prior worker", async () => {
+  const dataDir = scratchDir("inf-disabled-worker-rollback-");
+  const account = "STUDIO\\Operator";
+  const saved = workTaskXml({ launcher: LAUNCHER, account });
+  let registered = saved.replace(
+    /(<Settings>[\s\S]*?)<Enabled>true<\/Enabled>/,
+    "$1<Enabled>false</Enabled>",
+  );
+  const activated: string[] = [];
+  const schtasks: Schtasks = async (args) => {
+    if (args[0] === "/Query") return { ok: true, output: registered };
+    if (args[0] === "/Create") {
+      registered = readFileSync(args[4] ?? "", "utf16le");
+      return { ok: true, output: "" };
+    }
+    if (args[0] === "/Run") activated.push(registered);
+    if (args.includes("/ENABLE")) throw new Error("Rollback must not enable the task");
+    return { ok: args.includes("/DISABLE"), output: "" };
+  };
+  const context = {
+    dataDir,
+    homeDir: dataDir,
+    flavor: "release" as const,
+    uid: 502,
+    schtasks,
+    account,
+  };
+  const service = backgroundService(context, serviceLabel(context.flavor));
+  writeTaskFile(service.file, saved);
+  writeInstalled(dataDir, { service, app: null });
+  const launcher = {
+    executable: "C:\\Program Files\\Infinitary Preview\\Infinitary.exe",
+    args: [],
+  };
+  await expect(
+    startInBackground(context, {
+      launcher,
+      app: null,
+      env: {},
+      signal: new AbortController().signal,
+    }),
+  ).resolves.toBe("failed");
+  expect(activated).toHaveLength(1);
+  expect(activated[0]).toContain(launcher.executable);
+  expect(registered).toContain(LAUNCHER.executable);
+  expect(registered).toMatch(/<Settings>[\s\S]*?<Enabled>false<\/Enabled>/);
+  expect(readInstalled(dataDir)).toEqual({ service, app: null });
+});
 
 // The managed remote-off rule suspends an enrolled service without treating a terminal invocation as one.
 it("marks a registered legacy work task without starting it or changing its other settings", async () => {

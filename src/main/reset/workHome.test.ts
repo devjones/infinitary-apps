@@ -122,6 +122,59 @@ describe("leaving the home this computer works for", () => {
     expect(heard).toEqual([]);
   });
 
+  it("keeps an active installed worker's refused reset logout for local retry", async () => {
+    const dataDir = joinedWork();
+    const { heard, seams } = home(true);
+    const claude = claudeOnComputer(dataDir, "made");
+    await claude.signIn;
+    let active = true;
+    const background = {
+      dataDir,
+      flavor: "release" as const,
+      homeDir: scratchDir("inf-reset-worker-launchd-"),
+      uid: 502,
+      launchctl: async ([command]: readonly string[]) => {
+        if (command === "bootout" && active) {
+          active = false;
+          return { ok: true, output: "" };
+        }
+        if (command === "bootstrap")
+          throw new Error("A confirmed reset cannot restart this worker");
+        return { ok: false, output: "No such process", code: 113 };
+      },
+    };
+    const service = backgroundService(background, serviceLabel(background.flavor));
+    rewriteInBackground(background, service, {
+      launcher: { executable: process.execPath, args: [] },
+      app: null,
+      env: {},
+    });
+    const input = { dataDir, background, signal: AbortSignal.abort() };
+    const attempts: boolean[] = [];
+    await expect(
+      leaveWorkHome(
+        {
+          ...input,
+          signOutClaude: async () => {
+            attempts.push(active);
+            return "not-signed-out";
+          },
+        },
+        seams,
+      ),
+    ).resolves.toBe(false);
+    expect(attempts).toEqual([false]);
+    expect(claude.signedIn()).toBe(true);
+    expect(new JoinedHome(dataDir, () => {}).unfinished()).not.toBeNull();
+    expect(readInstalled(dataDir).service).toEqual(service);
+    await expect(
+      leaveWorkHome({ ...input, signOutClaude: claude.signOutClaude }, seams),
+    ).resolves.toBe(true);
+    expect(claude.signedIn()).toBe(false);
+    expect(readInstalled(dataDir).service).toBeNull();
+    expect(heard).toEqual([]);
+  });
+
   it("signs out a stopped installed worker on reset without starting it", async () => {
     const dataDir = joinedWork();
     const { heard, seams } = home(true);

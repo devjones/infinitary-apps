@@ -136,9 +136,9 @@ export type CleanUpOptions = {
   background: BackgroundContext | null;
   /**
    * Signs out the Claude logins Firstmate made for one account here, as its
-   * vault directory's records name them (`ClaudeAuthBackend.logout`). Only
-   * the work's own run passes it; without it the sign-out is left for that
-   * run.
+   * vault directory's records name them (`ClaudeAuthBackend.logout`). The
+   * worker and local Reset can pass it. Without it the sign-out is left for
+   * the worker's own run.
    */
   signOutClaude?: (accountDir: string) => Promise<MachineLoginOutcome>;
   /** A confirmed reset must leave enough state to retry a refused local logout. */
@@ -298,7 +298,11 @@ async function cleanUpWhileHeld(
       );
       if (!retired) unremoved.push(installed.service.file);
     } else if (windows) {
-      const retired = await retireWorkTask(windows.schtasks, installed.service).catch(() => false);
+      const retired = await retireWorkTask(
+        windows.schtasks,
+        installed.service,
+        windows.account,
+      ).catch(() => false);
       if (!retired) unremoved.push(installed.service.file);
     } else for (const file of serviceFiles(installed.service)) remove(file);
   }

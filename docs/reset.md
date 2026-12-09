@@ -18,17 +18,20 @@ The reset command and the screens below ask the system's own confirmation the sa
 
 ## From a computer that controls the first mate
 
-A computer that controls another computer's first mate, the home, shows the row once the home lists the contract change `home-reset` (`ThisMac.homeResets`); an older home shows no row, since it cannot be reset from here.
+A computer that controls another computer's first mate, the home, shows the row once the home lists the contract change `home-reset-commit` (`ThisMac.homeResets`); an older home shows no row, since it cannot be reset from here.
 The row and its question name the home: Reset Infinitary on the home and this computer, which deletes everything Infinitary keeps on both, and the counts are the home's open tasks.
 The person confirms at this computer with its system's own confirmation, which names both computers.
 
-Then this computer's program asks the home `inf:home-reset:start` over the connection, and only once the home answers does it reset itself:
+This computer finishes its local worker cleanup first, then asks the home `inf:home-reset:start`.
+It keeps its pairing until the home confirms that the next start can finish its reset:
 
-1. The home serves the ask only to a paired computer that controls it, never a phone, a computer that only runs work or its own window, and answers before it starts.
+1. The home serves the ask only to a paired computer that controls it, never a phone, a computer that only runs work or its own window.
 2. The home resets itself with no question of its own, since its person confirmed at the computer that asked: every step of "Before it quits" runs there, except that it leaves the asking computer on its list, so the two never race over unpairing.
+   It writes the wipe mark before acknowledging, while the connection can still deliver the answer.
 3. This computer then resets itself: it has no first mate of its own to undo, so it clears what it reaches outside its folder, writes the mark and restarts on the welcome screen.
 
-A home that does not answer, or refuses, resets nothing on either computer: the row says the home did not answer and stays on its question.
+If the home refuses or its acknowledgment does not arrive, this computer keeps its pairing and does not arm its wipe.
+The row stays on its question so the person can retry.
 
 ### A first mate with no window
 
@@ -75,7 +78,7 @@ An unreachable home does not hold up the reset, but unfinished local worker clea
 1. On the person's own folder of a flavor, the program leaves the home this computer runs work for (`leaveWorkHome`, `src/main/reset/workHome.ts`).
    It holds worker maintenance while pausing the run, departing and cleaning up.
    It sends Leave only while remote access is allowed.
-   A manual worker signs out locally without creating a service; an installed worker may finish sign-out from its own verified entry.
+   Reset signs out the worker locally once it holds the folder, without registering a manual worker, and keeps the records if sign-out has to be retried.
    If local cleanup cannot finish, Reset Infinitary reports an unfinished reset and keeps the recovery records.
    It does not run first-mate preparation or mark the folder for wiping until cleanup succeeds.
    The work's working copies sit inside the data folder, so the next start deletes them with it, unmerged work included.

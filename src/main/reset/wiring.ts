@@ -103,9 +103,18 @@ export function resetsFor(input: {
     forController: async (): Promise<void> => {
       const reset = here;
       if (!reset) throw new Error("Infinitary is still starting.");
-      setImmediate(() => {
-        reset({ kind: "for-controller" }).catch((error: unknown) =>
-          console.warn(`[reset] the reset another computer asked failed: ${String(error)}`),
+      await new Promise<void>((resolve, reject) => {
+        const committed = async () => {
+          resolve();
+          // Give the connection its reply before reset can stop the first mate.
+          await new Promise<void>((sent) => setImmediate(sent));
+        };
+        void reset({ kind: "for-controller", committed }).then(
+          () => reject(new Error("Infinitary could not commit its reset.")),
+          (error: unknown) => {
+            reject(error);
+            console.warn(`[reset] the reset another computer asked failed: ${String(error)}`);
+          },
         );
       });
     },

@@ -176,7 +176,7 @@
     {
       "from": "reset",
       "to": "host",
-      "why": "clears the password store through native custody and reads a manual worker’s own sign-in through the worker keychain seam"
+      "why": "clears the password store through native custody and uses a worker’s own sign-in for local reset, whether it runs by hand or as a service"
     },
     {
       "from": "reset",

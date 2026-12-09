@@ -32,6 +32,7 @@ import { hostPlatform } from "../platform";
 import {
   type BackgroundContext,
   backgroundService,
+  forgetInstalled,
   launchctlAt,
   pauseInstalledWorker,
   readInstalled,
@@ -1197,10 +1198,15 @@ done
     expect(spawnSync(guard ?? "", args, { env }).status).toBe(0);
   });
 
-  it.each(["refused", "accepted"])(
-    "uses the installed fetched AppImage guard when watcher submission is %s",
-    async (submission) => {
+  it.each([
+    ["refused", true],
+    ["refused", false],
+    ["accepted", true],
+  ] as const)(
+    "uses the installed fetched AppImage guard when watcher submission is %s (prior worker active: %s)",
+    async (submission, wasActive) => {
       const at = await joined();
+      forgetInstalled(at.dataDir);
       const dir = scratchDir("infinitary-fetched-watcher-refusal-");
       const manager = join(dir, "systemctl");
       const seen = join(dir, "seen-before-activation");
@@ -1220,13 +1226,15 @@ done
         systemctl: Object.assign(
           async (args: readonly string[]) => {
             if (args.includes("--property=LoadState,FragmentPath,NeedDaemonReload,DropInPaths")) {
-              const unit = readInstalled(at.dataDir).service;
+              const unit = join(dir, "systemd", "user", args.at(-1) ?? "");
               return {
                 ok: true,
-                output: `LoadState=loaded\nFragmentPath=${unit?.file ?? ""}\nNeedDaemonReload=no\nDropInPaths=\n`,
+                output: existsSync(unit)
+                  ? `LoadState=loaded\nFragmentPath=${unit}\nNeedDaemonReload=no\nDropInPaths=\n`
+                  : "LoadState=not-found\n",
               };
             }
-            if (args.includes("stop")) active = false;
+            if (args.includes("stop") && args.at(-1)?.endsWith(".service")) active = false;
             if (args.includes("restart") || args.includes("start")) {
               launched.push(readFileSync(app, "utf8"));
               active = true;
@@ -1245,6 +1253,8 @@ done
         app,
       });
       const installed = readInstalled(at.dataDir);
+      if (!wasActive && installed.service)
+        await background.systemctl(["--user", "stop", installed.service.label]);
       launched.length = 0;
       writeFileSync(
         manager,
@@ -1278,7 +1288,7 @@ done
         expect(spawnSync("/bin/sh", ["-c", readFileSync(request, "utf8")], { env }).status).toBe(0);
       } else expect(outcome).toEqual({ firstmate: "refused", reason: "not-kept" });
       expect(readFileSync(app, "utf8")).toBe(prior);
-      expect(launched).toEqual(success ? ["cannot start"] : [prior]);
+      expect(launched).toEqual(success ? ["cannot start"] : wasActive ? [prior] : []);
       expect(readInstalled(at.dataDir)).toEqual(installed);
       expect(existsSync(trialPathOf(at.dataDir))).toBe(false);
     },
@@ -1287,6 +1297,8 @@ done
   it.each([
     "original watcher",
     "reconstructed watcher",
+    "resource-limited watcher",
+    "foreign redirect drop-in",
     "foreign predecessor",
     "foreign replacement login link",
     "service guard",
@@ -1310,6 +1322,17 @@ done
     const next = backgroundService(background, serviceLabel("dev", "inf"));
     const foreign = mode.startsWith("foreign");
     const foreignUnit = join(dir, "other.service");
+    const dropIn = join(dir, "systemd", "90-resource.conf");
+    const override = mode === "resource-limited watcher" || mode === "foreign redirect drop-in";
+    if (override) {
+      mkdirSync(dirname(dropIn), { recursive: true });
+      writeFileSync(
+        dropIn,
+        mode === "resource-limited watcher"
+          ? "[Service]\nCPUQuota=40%\nMemoryMax=2G\n"
+          : "[Service]\nExecStart=\nExecStart=/usr/bin/false\n",
+      );
+    }
     const app = join(at.dataDir, "app", "infinitary.AppImage");
     writeFileSync(app, "prior AppImage");
     mkdirSync(dirname(wantedBy(old.file)), { recursive: true });
@@ -1323,7 +1346,7 @@ done
     writeInstalled(at.dataDir, { service: old, app });
     writeFileSync(
       manager,
-      `#!/bin/sh\n${mode === "foreign predecessor" ? `if [ "$2" = show ] && [ "$4" = '${old.label}' ]; then printf '%s\\n' 'LoadState=loaded' 'FragmentPath=${foreignUnit}' 'NeedDaemonReload=no' 'DropInPaths='; exit 0; fi` : ""}\n${showUnitSlots([old.file, next.file])}\ncase "$*" in *--property=ActiveState*) printf 'inactive\\n'; exit 0;; *is-active*) exit 3;; esac\nprintf '%s\\n' "$*" >> '${commands}'\n`,
+      `#!/bin/sh\n${mode === "foreign predecessor" ? `if [ "$2" = show ] && [ "$4" = '${old.label}' ]; then printf '%s\\n' 'LoadState=loaded' 'FragmentPath=${foreignUnit}' 'NeedDaemonReload=no' 'DropInPaths='; exit 0; fi` : ""}\n${showUnitSlots([old.file, next.file]).replace("'DropInPaths='", `'DropInPaths=${override ? dropIn : ""}'`)}\ncase "$*" in *--property=ActiveState*) printf 'inactive\\n'; exit 0;; *is-active*) exit 3;; esac\nprintf '%s\\n' "$*" >> '${commands}'\n`,
       { mode: 0o755 },
     );
     writeFileSync(
@@ -1406,7 +1429,7 @@ done
       expect(existsSync(trialPathOf(at.dataDir))).toBe(true);
       return;
     }
-    if (mode === "original watcher") await start();
+    if (mode === "original watcher" || mode === "resource-limited watcher") await start();
     else if (mode === "service guard") {
       const preStart = start.preStart;
       if (!preStart) throw new Error("Expected a guard independent of the replacement app");

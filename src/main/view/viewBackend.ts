@@ -103,7 +103,7 @@ import { ViewNotices } from "./viewNotices";
 import { type TakeOverOutcome, ViewTakeOver, viewTakeOverWords } from "./viewTakeOver";
 
 /** A reset of the first mate's computer asked from here (`home-reset.md`, docs/reset.md). */
-const HOME_RESET = contractChange("home-reset");
+const HOME_RESET = contractChange("home-reset-commit");
 /** The first mate takes a whole set of pictures in one message (docs/composer.md, "Paste and limits"). */
 const PICTURE_SETS = contractChange("message-picture-sets");
 /** The first mate takes any attached file up to 25 MB together in one message (docs/composer.md, "Files"). */

@@ -68,28 +68,58 @@ export function workerUnitTextBelongsToFolder(dataDir: string, text: string): bo
   return safeWorkerUnitEffects(text) && packageUnitRoute(text) === workerFolderRoute(dataDir);
 }
 
+// i18n-exempt: one exact command, excluding systemd's later output, not displayed text.
+const starts = (text: string) => text.split("\n").filter((line) => line.startsWith("ExecStart="));
+
+function packageStart(dataDir: string, launcher: Parameters<typeof serviceUnit>[0]["launcher"]) {
+  return starts(serviceUnit({ dataDir, launcher, env: {} }))[0] ?? "";
+}
+
 export function unitStartsApp(dataDir: string, unit: string, app: string): boolean {
   if (!unitBelongsToFolder(dataDir, unit)) return false;
-  // i18n-exempt: systemd directives, not text shown to a person.
-  const starts = (text: string) => text.split("\n").filter((line) => line.startsWith("ExecStart="));
-  const [expected] = starts(
-    serviceUnit({ dataDir, launcher: { executable: app, args: [] }, env: {} }),
-  );
+  const expected = packageStart(dataDir, { executable: app, args: [] });
   const actual = starts(readFileSync(unit, "utf8"));
   return (
     actual.length === 1 &&
-    (actual[0] === expected || actual[0] === expected?.replace(/ "--background"$/, ""))
+    (actual[0] === expected || actual[0] === expected.replace(/ "--background"$/, ""))
   );
+}
+
+const trialUnitRoute = (dataDir: string) => join(dataDir, "app", ".package-trial-start");
+
+/** Keep the exact trial launcher before the installed worker definition changes. */
+export function keepPackageTrialStart(
+  dataDir: string,
+  launcher: Parameters<typeof serviceUnit>[0]["launcher"],
+): void {
+  writePrivate(trialUnitRoute(dataDir), packageStart(dataDir, launcher));
+}
+
+export function packageTrialUnit(dataDir: string, unit: string, app: string): boolean {
+  if (restoredPackageUnit(dataDir, unit) || unitStartsApp(dataDir, unit, app)) return true;
+  return recordedTrialStart(dataDir, unit);
+}
+
+export function recordedTrialStart(dataDir: string, unit: string): boolean {
+  const receipt = trialUnitRoute(dataDir);
+  if (
+    !lstatSync(dirname(receipt), { throwIfNoEntry: false })?.isDirectory() ||
+    !lstatSync(receipt, { throwIfNoEntry: false })?.isFile() ||
+    !unitBelongsToFolder(dataDir, unit)
+  )
+    return false;
+  const actual = starts(readFileSync(unit, "utf8"));
+  return actual.length === 1 && actual[0] === readFileSync(receipt, "utf8");
 }
 
 export function restoredPackageUnit(dataDir: string, unit: string): boolean {
   if (!unitBelongsToFolder(dataDir, unit)) return false;
   // i18n-exempt: legacy units lack the explicit background marker; systemd still owns them.
   const text = readFileSync(unit, "utf8");
-  const starts = text.split("\n").filter((line) => line.startsWith("ExecStart="));
+  const start = starts(text);
   const launcher =
     /^ExecStart="(\/(?:[^"\\\n]|\\.)*)" "--ozone-platform=x11" "work" "run"(?: "--background")?$/.exec(
-      starts.length === 1 ? (starts[0] ?? "") : "",
+      start.length === 1 ? (start[0] ?? "") : "",
     )?.[1];
   if (!launcher) return false;
   const command = launcher.replace(/\$\$/g, "$").replace(/\\(.)/g, "$1").replace(/%%/g, "%");
@@ -193,20 +223,33 @@ export function guardPackageRemovalUnit(unit: string, blocked: boolean): void {
   if (next !== text) writePrivate(unit, next);
 }
 
-export function detachedPackagePair(dataDir: string, previous: string, service: Service): string[] {
-  const pairs = packageRestorePairs(dataDir, previous, service);
+export function detachedPackagePair(
+  dataDir: string,
+  previous: string,
+  file: string,
+  app: string,
+  backupId: string | null | undefined,
+): string[] {
+  const pairs = packageRestorePairs(dataDir, previous, { file, label: basename(file) });
   const [unit, install] = pairs ?? [];
   if (!unit || !install)
     throw new Error("A package rollback needs its own unit and install record.");
   const q = shellWord;
   const saved = readFileSync(unit.from, "utf8");
   const route = q(packageUnitRoute(saved));
+  const prior = q(starts(saved)[0] ?? "");
+  const replacement = q(packageStart(dataDir, { executable: app, args: [] }));
+  const receipt = q(trialUnitRoute(dataDir));
   const record = q(readFileSync(install.from, "utf8").replace(/\n+$/, ""));
-  // i18n-exempt: bind the shell to both verified files before restoring either one.
+  const receiptParent = q(dirname(trialUnitRoute(dataDir)));
+  const backup = q(previous);
+  // i18n-exempt: bind the shell to the verified backup directory and both saved files.
   return [
+    `id=$(stat -c '%d:%i' ${backup} 2>/dev/null || stat -f '%d:%i' ${backup}) && [ "$id" = ${q(backupId ?? "")} ] && [ ! -L ${backup} ] || exit 1`,
     `unit_route() { [ ! -L "$1" ] && [ -f "$1" ] && [ "$(grep -E '^(ExecCondition|StandardOutput)=' "$1")" = ${route} ]; }`,
     `[ ! -L ${q(unit.from)} ] && [ -f ${q(unit.from)} ] && [ "$(cat ${q(unit.from)})" = ${q(saved.replace(/\n+$/, ""))} ] || exit 1`,
-    `{ { [ ! -e ${q(unit.to)} ] && [ ! -L ${q(unit.to)} ]; } || unit_route ${q(unit.to)}; } || exit 1`,
+    `start_owned() { actual=$(grep '^ExecStart=' -- "$1") || return 1; [ "$actual" = ${prior} ] || [ "$actual" = ${replacement} ] || { [ ! -L ${receiptParent} ] && [ -f ${receipt} ] && [ ! -L ${receipt} ] && [ "$actual" = "$(cat ${receipt})" ]; }; }`,
+    `{ { [ ! -e ${q(unit.to)} ] && [ ! -L ${q(unit.to)} ]; } || { unit_route ${q(unit.to)} && start_owned ${q(unit.to)}; }; } || exit 1`,
     `[ ! -L ${q(install.from)} ] && [ -f ${q(install.from)} ] && [ "$(cat ${q(install.from)})" = ${record} ] || exit 1`,
   ];
 }

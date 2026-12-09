@@ -309,7 +309,8 @@ The label follows the folder: `pnpm dev` on the person's own folder takes the in
 When `pnpm dev` sets the work up, as a view of another home does when its work is not running, it writes that one agent with its own launcher, Electron and the checkout, so the work runs from the checkout, on whatever the checkout holds, until the installed app writes the agent again.
 An agent `installed.json` records under the other app's label moves to this app's own in one step (`moveInBackground`, the Infinitary rename's FI3-1780 step 2): the new one is set up and started first, it is recorded only once the service manager took it, and the old one's files go and the service manager lets it go last.
 The two never run work at once, because each works only while it holds the folder (`running.lock`).
-A new one the service manager refuses is taken away again and the old one started again as it was, so a move that fails changes nothing.
+If the service manager refuses the replacement, recovery keeps the prior definition and restores it once it can verify the service still belongs to this installation.
+Recovery can leave a Linux definition pending while the manager refuses it.
 A join, the window and the home's update over Remote Login each start the background this way, under the label of the folder the work is in: this app's own once its work is in this app's folder (below).
 A run updated by its home over the connection is the old agent's own run, so its move hands back what it does last: the old copy and agent go once that run let the folder go, and letting the agent go ends that run (below, "Updated by its home"); while the new agent runs, they are kept aside on trial until the new copy reaches the home ("A copy that does not start").
 A run that holds the folder takes away what a move that stopped partway left (`retireStrays`): an agent of this flavor under the other label whose file names this folder, or the folder the one-time move brought it from, and a copy in `app/` other than the one recorded; another folder's agent stays.
@@ -630,11 +631,14 @@ Three other routes keep a trial the same way, each setting aside what it replace
   It does not resume the removed worker or take a switch a live installer or rollback watcher holds.
   Once removal reaches the validated backup, a retry can finish deleting that backup without the saved files it contained.
   A package first copy records its identity before it enters `app/`; both immediate refusal and rollback check it before removing the copy.
-  Older package trials can recover without a publication receipt.
+  A guarded package trial records its expected launcher before replacing the unit.
+  Recovery checks that launcher independently of the unit’s enrollment and log paths.
+  Older package trials can recover without a publication receipt when the unit still names the verified package or the recorded AppImage directly.
   Ambiguous files stay intact; an occupied AppImage path leaves the worker on the system package route.
   Installed packages can settle this local recovery while remote access is disabled, before waiting for the switch to lift.
   If the old writer already removed the backup, recovery verifies the restored package installation.
-  It then waits for the service manager to acknowledge the restored unit.
+  It then waits for the service manager to acknowledge the restored unit before disposing of the backup.
+  A detached systemd recovery accepts simple resource-only drop-ins, not overrides that redirect commands or paths.
   The failure notice precedes restoration of the package install record, and an unactivated copy leaves no such notice.
   Going back restores both files, takes the kept copy away, and starts the installed app again using launchd (`bootout`, then `bootstrap`) or systemd (`daemon-reload`, then `restart`).
 - A copy under the other name of the rename, whose work stays in its folder: the old copy, `installed.json`, and its agent’s file are copied aside before the background moves.

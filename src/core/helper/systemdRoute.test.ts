@@ -51,7 +51,7 @@ function bus(overrides: Record<string, BusValue> = {}) {
 }
 
 describe("the effective route of a systemd user service", () => {
-  it.each(["~", HOME])(
+  it.each(["~", HOME, `!${HOME}`])(
     "accepts the home working directory %s under the full unit name",
     async (directory) => {
       const observed = await bus({ WorkingDirectory: { type: "s", data: directory } })(
