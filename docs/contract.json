@@ -30842,6 +30842,30 @@
                         ]
                       }
                     ]
+                  },
+                  "when": {
+                    "type": "object",
+                    "properties": {
+                      "question": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64
+                      },
+                      "values": {
+                        "minItems": 1,
+                        "maxItems": 20,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 200
+                        }
+                      }
+                    },
+                    "required": [
+                      "question",
+                      "values"
+                    ]
                   }
                 },
                 "required": [
@@ -32483,6 +32507,30 @@
                           ]
                         }
                       ]
+                    },
+                    "when": {
+                      "type": "object",
+                      "properties": {
+                        "question": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 64
+                        },
+                        "values": {
+                          "minItems": 1,
+                          "maxItems": 20,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 200
+                          }
+                        }
+                      },
+                      "required": [
+                        "question",
+                        "values"
+                      ]
                     }
                   },
                   "required": [
@@ -33937,6 +33985,30 @@
                             "minVersion"
                           ]
                         }
+                      ]
+                    },
+                    "when": {
+                      "type": "object",
+                      "properties": {
+                        "question": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 64
+                        },
+                        "values": {
+                          "minItems": 1,
+                          "maxItems": 20,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 200
+                          }
+                        }
+                      },
+                      "required": [
+                        "question",
+                        "values"
                       ]
                     }
                   },
@@ -37492,6 +37564,30 @@
                           ]
                         }
                       ]
+                    },
+                    "when": {
+                      "type": "object",
+                      "properties": {
+                        "question": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 64
+                        },
+                        "values": {
+                          "minItems": 1,
+                          "maxItems": 20,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 200
+                          }
+                        }
+                      },
+                      "required": [
+                        "question",
+                        "values"
+                      ]
                     }
                   },
                   "required": [
@@ -39144,6 +39240,30 @@
                         "minVersion"
                       ]
                     }
+                  ]
+                },
+                "when": {
+                  "type": "object",
+                  "properties": {
+                    "question": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "values": {
+                      "minItems": 1,
+                      "maxItems": 20,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 200
+                      }
+                    }
+                  },
+                  "required": [
+                    "question",
+                    "values"
                   ]
                 }
               },
@@ -69992,6 +70112,30 @@
                                             ]
                                           }
                                         ]
+                                      },
+                                      "when": {
+                                        "type": "object",
+                                        "properties": {
+                                          "question": {
+                                            "type": "string",
+                                            "minLength": 1,
+                                            "maxLength": 64
+                                          },
+                                          "values": {
+                                            "minItems": 1,
+                                            "maxItems": 20,
+                                            "type": "array",
+                                            "items": {
+                                              "type": "string",
+                                              "minLength": 1,
+                                              "maxLength": 200
+                                            }
+                                          }
+                                        },
+                                        "required": [
+                                          "question",
+                                          "values"
+                                        ]
                                       }
                                     },
                                     "required": [
@@ -72012,6 +72156,30 @@
                                       ]
                                     }
                                   ]
+                                },
+                                "when": {
+                                  "type": "object",
+                                  "properties": {
+                                    "question": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 64
+                                    },
+                                    "values": {
+                                      "minItems": 1,
+                                      "maxItems": 20,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 200
+                                      }
+                                    }
+                                  },
+                                  "required": [
+                                    "question",
+                                    "values"
+                                  ]
                                 }
                               },
                               "required": [
@@ -73947,6 +74115,30 @@
                                               "minVersion"
                                             ]
                                           }
+                                        ]
+                                      },
+                                      "when": {
+                                        "type": "object",
+                                        "properties": {
+                                          "question": {
+                                            "type": "string",
+                                            "minLength": 1,
+                                            "maxLength": 64
+                                          },
+                                          "values": {
+                                            "minItems": 1,
+                                            "maxItems": 20,
+                                            "type": "array",
+                                            "items": {
+                                              "type": "string",
+                                              "minLength": 1,
+                                              "maxLength": 200
+                                            }
+                                          }
+                                        },
+                                        "required": [
+                                          "question",
+                                          "values"
                                         ]
                                       }
                                     },
@@ -80779,6 +80971,30 @@
                                         ]
                                       }
                                     ]
+                                  },
+                                  "when": {
+                                    "type": "object",
+                                    "properties": {
+                                      "question": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 64
+                                      },
+                                      "values": {
+                                        "minItems": 1,
+                                        "maxItems": 20,
+                                        "type": "array",
+                                        "items": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "maxLength": 200
+                                        }
+                                      }
+                                    },
+                                    "required": [
+                                      "question",
+                                      "values"
+                                    ]
                                   }
                                 },
                                 "required": [
@@ -82712,6 +82928,30 @@
                                           "minVersion"
                                         ]
                                       }
+                                    ]
+                                  },
+                                  "when": {
+                                    "type": "object",
+                                    "properties": {
+                                      "question": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 64
+                                      },
+                                      "values": {
+                                        "minItems": 1,
+                                        "maxItems": 20,
+                                        "type": "array",
+                                        "items": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "maxLength": 200
+                                        }
+                                      }
+                                    },
+                                    "required": [
+                                      "question",
+                                      "values"
                                     ]
                                   }
                                 },
@@ -126816,6 +127056,30 @@
                               ]
                             }
                           ]
+                        },
+                        "when": {
+                          "type": "object",
+                          "properties": {
+                            "question": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 64
+                            },
+                            "values": {
+                              "minItems": 1,
+                              "maxItems": 20,
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 200
+                              }
+                            }
+                          },
+                          "required": [
+                            "question",
+                            "values"
+                          ]
                         }
                       },
                       "required": [
@@ -129994,6 +130258,30 @@
                               ]
                             }
                           ]
+                        },
+                        "when": {
+                          "type": "object",
+                          "properties": {
+                            "question": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 64
+                            },
+                            "values": {
+                              "minItems": 1,
+                              "maxItems": 20,
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 200
+                              }
+                            }
+                          },
+                          "required": [
+                            "question",
+                            "values"
+                          ]
                         }
                       },
                       "required": [
@@ -131263,6 +131551,30 @@
                                     "minVersion"
                                   ]
                                 }
+                              ]
+                            },
+                            "when": {
+                              "type": "object",
+                              "properties": {
+                                "question": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 64
+                                },
+                                "values": {
+                                  "minItems": 1,
+                                  "maxItems": 20,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 200
+                                  }
+                                }
+                              },
+                              "required": [
+                                "question",
+                                "values"
                               ]
                             }
                           },
@@ -144813,6 +145125,30 @@
                         ]
                       }
                     ]
+                  },
+                  "when": {
+                    "type": "object",
+                    "properties": {
+                      "question": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64
+                      },
+                      "values": {
+                        "minItems": 1,
+                        "maxItems": 20,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 200
+                        }
+                      }
+                    },
+                    "required": [
+                      "question",
+                      "values"
+                    ]
                   }
                 },
                 "required": [
@@ -148097,6 +148433,30 @@
                                             ]
                                           }
                                         ]
+                                      },
+                                      "when": {
+                                        "type": "object",
+                                        "properties": {
+                                          "question": {
+                                            "type": "string",
+                                            "minLength": 1,
+                                            "maxLength": 64
+                                          },
+                                          "values": {
+                                            "minItems": 1,
+                                            "maxItems": 20,
+                                            "type": "array",
+                                            "items": {
+                                              "type": "string",
+                                              "minLength": 1,
+                                              "maxLength": 200
+                                            }
+                                          }
+                                        },
+                                        "required": [
+                                          "question",
+                                          "values"
+                                        ]
                                       }
                                     },
                                     "required": [
@@ -150079,6 +150439,30 @@
                                               "minVersion"
                                             ]
                                           }
+                                        ]
+                                      },
+                                      "when": {
+                                        "type": "object",
+                                        "properties": {
+                                          "question": {
+                                            "type": "string",
+                                            "minLength": 1,
+                                            "maxLength": 64
+                                          },
+                                          "values": {
+                                            "minItems": 1,
+                                            "maxItems": 20,
+                                            "type": "array",
+                                            "items": {
+                                              "type": "string",
+                                              "minLength": 1,
+                                              "maxLength": 200
+                                            }
+                                          }
+                                        },
+                                        "required": [
+                                          "question",
+                                          "values"
                                         ]
                                       }
                                     },

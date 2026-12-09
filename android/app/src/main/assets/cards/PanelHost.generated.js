@@ -202718,6 +202718,21 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     moved: number().int().nonnegative().optional()
   });
   const whyOnlyYou = string().trim().min(1).max(100).regex(/^[^\r\n\u2028\u2029]+$/);
+  const requiredActionWhenSchema = object({
+    question: string().min(1).max(64),
+    values: array(string().min(1).max(200)).min(1).max(20)
+  });
+  const requiredActionCompletionSchema = discriminatedUnion(
+    "kind",
+    [
+      object({ kind: literal("manual"), label: string().min(1).max(64) }),
+      object({
+        kind: literal("device-version"),
+        deviceId: string().min(1).max(64),
+        minVersion: string().regex(/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/)
+      })
+    ]
+  );
   const requiredActionSchema = object({
     id: string().min(1).max(64).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
     sharedId: string().min(1).max(64).optional(),
@@ -202728,18 +202743,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     instructions: array(string().min(1).max(2e3)).min(1).max(20),
     criterion: string().min(1).max(1e3),
     prerequisites: array(string().min(1).max(64)).max(50),
-    completion: discriminatedUnion("kind", [
-      object({ kind: literal("manual"), label: string().min(1).max(64) }),
-      object({
-        kind: literal("device-version"),
-        deviceId: string().min(1).max(64),
-        minVersion: string().regex(/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/)
-      })
-    ])
+    completion: requiredActionCompletionSchema,
+    when: requiredActionWhenSchema.optional()
   });
   const requiredActionsSchema = array(requiredActionSchema).max(20);
   const newRequiredActionSchema = requiredActionSchema.extend({ whyOnlyYou });
-  array(newRequiredActionSchema).max(20);
+  array(newRequiredActionSchema.omit({ when: true })).max(20);
   const declarationPrerequisites = requiredActionSchema.shape.prerequisites.default([]);
   array(newRequiredActionSchema.extend({ prerequisites: declarationPrerequisites })).max(20);
   array(requiredActionSchema.extend({ prerequisites: declarationPrerequisites })).max(20);
