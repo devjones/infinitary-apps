@@ -31,5 +31,8 @@ object PhoneIcons {
     val settings = lucide("settings-2", "M20 7h-9", "M14 17H5", "M20 17a3 3 0 1 1-6 0a3 3 0 1 1 6 0z", "M10 7a3 3 0 1 1-6 0a3 3 0 1 1 6 0z")
     val minus = lucide("minus", "M5 12h14")
     val send = lucide("arrow-up", "m5 12 7-7 7 7", "M12 19V5")
+    val play = lucide("play", "M6 3l14 9-14 9V3z")
+    val pause = lucide("pause", "M6 4h4v16H6z", "M14 4h4v16h-4z")
+    val replay = lucide("rotate-ccw", "M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8", "M3 3v5h5")
     val computer = lucide("monitor", "M4 3h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z", "M8 21h8", "M12 17v4")
 }
