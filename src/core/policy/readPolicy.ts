@@ -361,16 +361,15 @@ export function registryPolicyObject(read: RegistryKeyRead): Record<string, unkn
     else object[name] = `${value.type === "other" ? value.label : value.type} ${value.data}`;
   }
   for (const [name, entries] of read.subkeys) {
-    const listed = [...entries].every(
-      ([entry, value]) => LIST_ENTRY.test(entry) && value.type === "string",
-    );
-    if (Object.hasOwn(object, name) || !listed) {
+    const items: [number, string][] = [];
+    for (const [entry, value] of entries)
+      if (LIST_ENTRY.test(entry) && value.type === "string")
+        items.push([Number(entry), value.data.trim()]);
+    if (Object.hasOwn(object, name) || items.length !== entries.size) {
       object[name] = "subkey";
       continue;
     }
-    object[name] = [...entries]
-      .sort(([a], [b]) => Number(a) - Number(b))
-      .map(([, value]) => value.data.trim());
+    object[name] = items.sort(([a], [b]) => a - b).map(([, item]) => item);
   }
   return object;
 }
