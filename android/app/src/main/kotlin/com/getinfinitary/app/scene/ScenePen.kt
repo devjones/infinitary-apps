@@ -12,7 +12,9 @@ import android.graphics.Path
 import android.graphics.RadialGradient
 import android.graphics.RectF
 import android.graphics.Shader
+import kotlin.math.abs
 import kotlin.math.ceil
+import kotlin.math.hypot
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -136,38 +138,74 @@ class ScenePen private constructor(
 
     private fun paintOnCanvas(canvas: Canvas, m: Affine, path: PenPath, shading: Shading, style: StrokeStyle?) {
         val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-        if (style == null) {
-            paint.style = Paint.Style.FILL
-        } else {
+        val matrix = m.matrix()
+        // The shape is drawn in device pixels: a stroke is turned into its outline there, and every curve is cut into
+        // lines a fiftieth of a pixel from it, since Skia's own cut lies up to a quarter pixel inside a curve, which
+        // shrinks every disc, ring and round cap against Core Graphics' and the graphics chip's exact edge.
+        var device = path.androidPath().apply { transform(matrix) }
+        val circle = if (style != null && style.dash.isEmpty()) PenOutline.ellipse(path.elements)?.takeIf { abs(it.rx - it.ry) <= 1e-6 * it.rx } else null
+        if (style != null && circle != null) {
+            // A stroked circle is the band half the width each side of its four quarter curves, which run up to
+            // 0.027% outside the true circle, as Core Graphics strokes them; Skia's stroker offsets them up to a fifth
+            // of a pixel off, so the band is built here from the finely cut curve, each point moved along its radius.
+            val center = m.apply(circle.center)
+            val half = (style.lineWidth * m.evenScale / 2).toFloat()
+            val points = device.approximate(0.01f)
+            val radius = (circle.rx * m.evenScale).toFloat()
+            val cx = center.x.toFloat(); val cy = center.y.toFloat()
+            fun ring(outward: Float, path: Path, backward: Boolean) {
+                val count = points.size / 3
+                for (n in 0 until count) {
+                    val i = if (backward) count - 1 - n else n
+                    val x = points[i * 3 + 1]; val y = points[i * 3 + 2]
+                    val l = hypot(x - cx, y - cy)
+                    val ox = if (l > 0) x + (x - cx) / l * outward else x; val oy = if (l > 0) y + (y - cy) / l * outward else y
+                    if (n == 0) path.moveTo(ox, oy) else path.lineTo(ox, oy)
+                }
+                path.close()
+            }
+            device = Path().apply {
+                fillType = Path.FillType.WINDING
+                ring(half, this, false)
+                // A line wider than the circle fills it to the centre, with no hole.
+                if (half < radius) ring(-half, this, true)
+            }
+        } else if (style != null) {
+            val k = m.evenScale.toFloat()
             paint.style = Paint.Style.STROKE
-            paint.strokeWidth = style.lineWidth.toFloat()
+            paint.strokeWidth = style.lineWidth.toFloat() * k
             paint.strokeCap = when (style.lineCap) { LineCap.BUTT -> Paint.Cap.BUTT; LineCap.ROUND -> Paint.Cap.ROUND; LineCap.SQUARE -> Paint.Cap.SQUARE }
             paint.strokeJoin = when (style.lineJoin) { LineJoin.MITER -> Paint.Join.MITER; LineJoin.ROUND -> Paint.Join.ROUND; LineJoin.BEVEL -> Paint.Join.BEVEL }
             paint.strokeMiter = style.miterLimit.toFloat()
             if (style.dash.isNotEmpty()) {
                 // Android needs an even count; Core Graphics repeats an odd pattern, which doubling it matches.
                 val dash = if (style.dash.size % 2 == 0) style.dash else style.dash + style.dash
-                paint.pathEffect = DashPathEffect(dash.map { it.toFloat() }.toFloatArray(), style.dashPhase.toFloat())
+                paint.pathEffect = DashPathEffect(dash.map { it.toFloat() * k }.toFloatArray(), style.dashPhase.toFloat() * k)
             }
+            val outline = Path()
+            @Suppress("DEPRECATION") paint.getFillPath(device, outline)
+            device = outline
+            paint.pathEffect = null
         }
+        paint.style = Paint.Style.FILL
         when (shading) {
             is Shading.Color -> {
                 paint.color = shading.color.argb
                 paint.alpha = alphaByte(shading.color.alpha.coerceIn(0.0, 1.0) * opacity)
             }
             is Shading.Radial -> {
-                paint.shader = radial(shading)
-                paint.alpha = alphaByte(opacity)
+                paint.shader = radial(shading)?.also { it.setLocalMatrix(matrix) }
+                if (paint.shader == null) paint.color = shading.gradient.stops.last().color.argb
+                paint.alpha = alphaByte(opacity * if (paint.shader == null) shading.gradient.stops.last().color.alpha else 1.0)
             }
             is Shading.Linear -> {
-                val g = shading.gradient
                 val from = shading.startPoint; val to = shading.endPoint
+                val (colors, positions) = straight(shading.gradient.stops.map { it.color to it.location })
                 paint.shader = if (from == to) null else LinearGradient(
-                    from.x.toFloat(), from.y.toFloat(), to.x.toFloat(), to.y.toFloat(),
-                    g.stops.map { it.color.argb }.toIntArray(), g.stops.map { it.location.toFloat() }.toFloatArray(), Shader.TileMode.CLAMP,
-                )
-                if (paint.shader == null) paint.color = g.stops.last().color.argb
-                paint.alpha = alphaByte(opacity)
+                    from.x.toFloat(), from.y.toFloat(), to.x.toFloat(), to.y.toFloat(), colors, positions, Shader.TileMode.CLAMP,
+                ).also { it.setLocalMatrix(matrix) }
+                if (paint.shader == null) paint.color = shading.gradient.stops.first().color.argb
+                paint.alpha = alphaByte(opacity * if (paint.shader == null) shading.gradient.stops.first().color.alpha else 1.0)
             }
         }
         if (blend == PenBlend.ADDITIVE) paint.blendMode = BlendMode.PLUS
@@ -175,10 +213,52 @@ class ScenePen private constructor(
             // Skia turns a mask radius into a deviation of 0.57735 r + 0.5; this asks for the deviation the glow needs.
             paint.maskFilter = BlurMaskFilter(max(0.5f, ((soften - 0.5) / 0.57735).toFloat()), BlurMaskFilter.Blur.NORMAL)
         }
-        canvas.save()
-        canvas.concat(m.matrix())
-        canvas.drawPath(path.androidPath(), paint)
-        canvas.restore()
+        drawCovered(canvas, flattened(device), paint)
+    }
+
+    /**
+     * Draws `path` (in the canvas's pixels) with `paint`, its edges measured as finely as Core Graphics measures them.
+     * Skia covers a many-sided path by sampling four rows and four columns a pixel, which misses an edge's true share
+     * by up to a sixteenth; a path that is not a rectangle is therefore covered at four times the resolution into a
+     * mask, which averages back down to sixty-four samples each way, and the mask is painted with `paint`.
+     */
+    private fun drawCovered(canvas: Canvas, path: Path, paint: Paint) {
+        val bounds = RectF()
+        path.computeBounds(bounds, true)
+        if (path.isRect(null) || bounds.isEmpty) { canvas.drawPath(path, paint); return }
+        val left = kotlin.math.floor(bounds.left).toInt() - 1; val top = kotlin.math.floor(bounds.top).toInt() - 1
+        val width = ceil(bounds.right).toInt() + 1 - left; val height = ceil(bounds.bottom).toInt() + 1 - top
+        val fine = Bitmap.createBitmap(width * FINE, height * FINE, Bitmap.Config.ALPHA_8)
+        Canvas(fine).apply {
+            scale(FINE.toFloat(), FINE.toFloat())
+            translate(-left.toFloat(), -top.toFloat())
+            drawPath(path, Paint(Paint.ANTI_ALIAS_FLAG).apply { this.style = Paint.Style.FILL })
+        }
+        val fineBytes = java.nio.ByteBuffer.allocate(fine.rowBytes * fine.height)
+        fine.copyPixelsToBuffer(fineBytes)
+        fine.recycle()
+        val source = fineBytes.array(); val rowBytes = fineBytes.capacity() / (height * FINE)
+        val mask = Bitmap.createBitmap(width, height, Bitmap.Config.ALPHA_8)
+        val maskRow = mask.rowBytes
+        val coarse = ByteArray(maskRow * height)
+        for (y in 0 until height) for (x in 0 until width) {
+            var sum = 0
+            for (j in 0 until FINE) for (i in 0 until FINE) sum += source[(y * FINE + j) * rowBytes + x * FINE + i].toInt() and 0xff
+            coarse[y * maskRow + x] = ((sum + FINE * FINE / 2) / (FINE * FINE)).toByte()
+        }
+        mask.copyPixelsFromBuffer(java.nio.ByteBuffer.wrap(coarse))
+        if (paint.shader == null) {
+            canvas.drawBitmap(mask, left.toFloat(), top.toFloat(), paint)
+        } else {
+            // Skia reads a shader under a mask from the mask's own corner, so a gradient is painted over the mask's
+            // rectangle in a layer of its own, kept where the mask is, and the layer laid with the paint's blend.
+            val rect = RectF(left.toFloat(), top.toFloat(), (left + width).toFloat(), (top + height).toFloat())
+            canvas.saveLayer(rect, Paint().apply { blendMode = paint.blendMode ?: BlendMode.SRC_OVER })
+            canvas.drawBitmap(mask, left.toFloat(), top.toFloat(), Paint().apply { maskFilter = paint.maskFilter })
+            canvas.drawRect(rect, Paint(paint).apply { maskFilter = null; blendMode = BlendMode.SRC_IN })
+            canvas.restore()
+        }
+        mask.recycle()
     }
 
     companion object {
@@ -192,13 +272,55 @@ class ScenePen private constructor(
             val stops = s.gradient.stops
             val r1 = s.endRadius; val r0 = s.startRadius
             if (r1 <= 0) return null
-            val colors = ArrayList<Int>(); val positions = ArrayList<Float>()
-            if (r0 > 0) { colors += stops.first().color.argb; positions += 0f }
-            for (stop in stops) {
-                colors += stop.color.argb
-                positions += ((r0 + stop.location * (r1 - r0)) / r1).toFloat().coerceIn(0f, 1f)
+            val moved = ArrayList<Pair<PenColor, Double>>()
+            if (r0 > 0) moved += stops.first().color to 0.0
+            for (stop in stops) moved += stop.color to ((r0 + stop.location * (r1 - r0)) / r1).coerceIn(0.0, 1.0)
+            val (colors, positions) = straight(moved)
+            return RadialGradient(s.center.x.toFloat(), s.center.y.toFloat(), r1.toFloat(), colors, positions, Shader.TileMode.CLAMP)
+        }
+
+        /**
+         * Stops whose colours Skia's premultiplied blend between them reproduces Core Graphics' straight-colour blend:
+         * each span is cut into short steps, each step's colour mixed straight, so a colour fading to a transparent
+         * other keeps drifting toward that other's hue as it does on the iPhone and on the graphics chip.
+         */
+        private fun straight(stops: List<Pair<PenColor, Double>>): Pair<IntArray, FloatArray> {
+            if (stops.size < 2) {
+                val only = stops.firstOrNull()?.first ?: PenColor(0.0, 0.0, 0.0, 0.0)
+                return intArrayOf(only.argb, only.argb) to floatArrayOf(0f, 1f)
             }
-            return RadialGradient(s.center.x.toFloat(), s.center.y.toFloat(), r1.toFloat(), colors.toIntArray(), positions.toFloatArray(), Shader.TileMode.CLAMP)
+            val colors = ArrayList<Int>(); val positions = ArrayList<Float>()
+            colors += stops[0].first.argb; positions += stops[0].second.toFloat()
+            for (k in 1 until stops.size) {
+                val (a, from) = stops[k - 1]; val (b, to) = stops[k]
+                for (step in 1..GRADIENT_STEPS) {
+                    val t = step.toDouble() / GRADIENT_STEPS
+                    colors += PenColor(a.red + (b.red - a.red) * t, a.green + (b.green - a.green) * t, a.blue + (b.blue - a.blue) * t, a.alpha + (b.alpha - a.alpha) * t).argb
+                    positions += (from + (to - from) * t).toFloat()
+                }
+            }
+            return colors.toIntArray() to positions.toFloatArray()
+        }
+
+        private const val GRADIENT_STEPS = 32
+
+        /** How many times finer the Canvas pen covers a shape's mask than the pixels it paints. */
+        private const val FINE = 4
+
+        /** `path`, in device pixels, with every curve cut into lines no farther than a fiftieth of a pixel from it. */
+        private fun flattened(path: Path): Path {
+            val points = path.approximate(0.02f)
+            val flat = Path().apply { fillType = path.fillType }
+            var i = 0
+            var lastFraction = -1f
+            while (i < points.size) {
+                val fraction = points[i]; val x = points[i + 1]; val y = points[i + 2]
+                // Two points at one fraction mark a jump between contours; the first point of all starts one too.
+                if (i == 0 || fraction == lastFraction) flat.moveTo(x, y) else flat.lineTo(x, y)
+                lastFraction = fraction
+                i += 3
+            }
+            return flat
         }
 
         /**
