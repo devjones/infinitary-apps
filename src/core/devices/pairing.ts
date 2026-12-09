@@ -104,6 +104,7 @@ import {
   whenBackFileSchema,
 } from "./pairingRecords";
 import { joinedKind, REASONS, reachedOn, sameUser } from "./pairingRules";
+import { PairingTailscale } from "./pairingTailscale";
 
 /**
  * Pairing (docs/devices.md): the one writer over `userData/devices/`, and
@@ -193,10 +194,7 @@ export class DevicePairing implements PairedDevices {
   private readonly hostTrust: PairingHostTrust;
   /** Where each device last reached this Mac. */
   private reachedAt = new Map<string, string>();
-  /** Display-only Tailscale caller name for devices admitted over built-in Tailscale. */
-  private readonly tailscaleCallers = new Map<string, string>();
-  /** What each phone last said of its own Tailscale (`phone-tailscale`); never saved. */
-  private readonly phoneTailscales = new Map<string, PhoneTailscale>();
+  private readonly tailscale = new PairingTailscale();
   /**
    * Whether each device listed before the list kept where it joined from
    * dials from this Mac itself, as its newest connection found it.
@@ -559,8 +557,7 @@ export class DevicePairing implements PairedDevices {
       this.saveSshRecords();
     }
     if (this.reachedAt.delete(deviceId)) this.saveReached();
-    this.tailscaleCallers.delete(deviceId);
-    this.phoneTailscales.delete(deviceId);
+    this.tailscale.forget(deviceId);
     if (this.systems.delete(deviceId) && !this.systemsUnreadable) this.saveSystems();
     this.names.forget(deviceId);
     this.abilities.forget(deviceId);
@@ -587,13 +584,7 @@ export class DevicePairing implements PairedDevices {
       throw new Error("No device with that id is on the list.");
     if (!isPhone({ system: this.systems.get(deviceId)?.system }))
       throw new Error("Only a paired phone says its own Tailscale.");
-    const kept = this.phoneTailscales.get(deviceId);
-    if (kept?.inApp === report.inApp && kept.privateNetwork === report.privateNetwork) return;
-    this.phoneTailscales.set(deviceId, {
-      inApp: report.inApp,
-      privateNetwork: report.privateNetwork,
-    });
-    this.changed();
+    if (this.tailscale.setPhone(deviceId, report)) this.changed();
   }
 
   pushTargets(): PhonePushTarget[] {
@@ -1207,21 +1198,13 @@ export class DevicePairing implements PairedDevices {
     const entry = this.entries.find((candidate) => candidate.keyPin === devicePin);
     if (entry) {
       if (isTailscaleSocket(request.socket)) {
-        const tsCaller = tailscaleCallerOf(request.socket);
-        const tsLabel = tailscaleCallerLabel(tsCaller);
-        if (tsLabel && this.tailscaleCallers.get(entry.id) !== tsLabel) {
-          this.tailscaleCallers.set(entry.id, tsLabel);
-          this.invalidateProjection();
-        } else if (!tsLabel && this.tailscaleCallers.delete(entry.id)) {
-          this.invalidateProjection();
-        }
+        const label = tailscaleCallerLabel(tailscaleCallerOf(request.socket));
+        if (this.tailscale.noteCaller(entry.id, label)) this.invalidateProjection();
         // Record this home's own built-in Tailscale address (not the caller's IP)
         // so Devices knows the device reached this computer on an active address.
         this.noteReached(entry.id, this.whereFound.tailscaleTargetsList()[0]);
       } else {
-        if (this.tailscaleCallers.delete(entry.id)) {
-          this.invalidateProjection();
-        }
+        if (this.tailscale.noteCaller(entry.id, undefined)) this.invalidateProjection();
         this.noteReached(entry.id, reachedOn(request.socket));
       }
       if (request.headers.upgrade?.toLowerCase() === "websocket") {
@@ -1690,8 +1673,6 @@ export class DevicePairing implements PairedDevices {
       this.reachedNetworks.set(entry, classified);
     }
     const reachedOn = classified.network;
-    const tailscaleCaller = this.tailscaleCallers.get(entry.id);
-    const phoneTailscale = this.phoneTailscales.get(entry.id);
     return {
       ...this.names.shown(view),
       ...(remoteLogin ? { remoteLogin } : {}),
@@ -1700,13 +1681,12 @@ export class DevicePairing implements PairedDevices {
       ...(said?.chip ? { chip: said.chip } : {}),
       ...(said?.automaticStartup ? { automaticStartup: said.automaticStartup } : {}),
       ...(reachedOn ? { reachedOn } : {}),
-      ...(tailscaleCaller ? { tailscaleCaller } : {}),
+      ...this.tailscale.shown(entry.id),
       abilities: this.abilities.shown(entry.id, {
         kind: entry.kind,
         phone: isPhone({ system: said?.system }),
         onThisMac: entry.onThisMac,
       }),
-      ...(phoneTailscale ? { phoneTailscale } : {}),
     };
   }
 
