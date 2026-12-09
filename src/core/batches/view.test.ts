@@ -1,4 +1,4 @@
-import { type BatchRecord, FINISHED_BATCH_KEPT_MS } from "@shared/batches";
+import { type BatchRecord, type BatchTrial, FINISHED_BATCH_KEPT_MS } from "@shared/batches";
 import { AUTOMATIC_COMPUTER } from "@shared/placement";
 import type { RepoView } from "@shared/repos";
 import { describe, expect, it } from "vitest";
@@ -417,6 +417,56 @@ describe("batches.list", () => {
       }),
     ).toBeNull();
     expect(one(RECORD)).toBeNull();
+  });
+
+  // INF-10855's finding, the captain's ask to keep the run with a fix visible once it has a
+  // failure: the view names the early run while it stands, with its push time and how it reads.
+  it("names the early run with a held batch's fix while it stands, failed or passed, with its push time", () => {
+    const fix = {
+      taskId: "t-repair",
+      branch: "inf/repair",
+      head: HEAD,
+      title: "Repair",
+      body: "",
+      at: NOW,
+      commit: HEAD,
+    };
+    const trial = {
+      task: "t-repair",
+      version: HEAD,
+      head: "5555555555555555555555555555555555555555",
+      base: HEAD,
+      members: [fix],
+      at: NOW - 40 * 60_000,
+      pushed: NOW - 31 * 60_000,
+    };
+    const run = (taken: BatchTrial) =>
+      batchesView(
+        sources([
+          {
+            ...METER,
+            batch: {
+              ...RECORD,
+              repairSet: {
+                held: [HEAD],
+                members: [{ taskId: "t-parser", head: "4444444444444444444444444444444444444444" }],
+                sentBack: [],
+                fixes: [{ taskId: "t-repair", trial: taken }],
+              },
+            },
+          },
+        ]),
+      ).repos[0]?.open;
+    const named = { taskId: "t-repair", key: "MTR-19", title: "Repair" };
+    expect(run(trial)?.fixRun).toEqual({ ...named, since: NOW - 31 * 60_000, outcome: "running" });
+    const failed = run({ ...trial, failed: ["Browser tests (Linux)"] });
+    expect(failed?.fixRun).toEqual({ ...named, since: NOW - 31 * 60_000, outcome: "failed" });
+    expect(failed?.checkingFix).toBeNull();
+    expect(run({ ...trial, passed: true })?.fixRun?.outcome).toBe("passed");
+    // A run saved before its push time was kept counts from when it was taken.
+    const { pushed: _pushed, ...unpushed } = trial;
+    expect(run(unpushed)?.fixRun?.since).toBe(NOW - 40 * 60_000);
+    expect(batchesView(sources([{ ...METER, batch: RECORD }])).repos[0]?.open?.fixRun).toBeNull();
   });
 
   it("lists a batched project with nothing yet, leaves out one delivered otherwise, and keeps one whose record still holds a batch", () => {

@@ -171,6 +171,13 @@ function repoView(
           fixJoins: Boolean(open.hold) && awaitedJoins(record),
           checkingFix:
             trial && !trial.failed ? taskOf(trial.task, trial.members.at(-1)?.title) : null,
+          fixRun: trial
+            ? {
+                ...taskOf(trial.task, trial.members.at(-1)?.title),
+                since: trial.pushed ?? trial.at,
+                outcome: trial.failed ? "failed" : trial.passed ? "passed" : "running",
+              }
+            : null,
         }
       : null,
     leftOut: [

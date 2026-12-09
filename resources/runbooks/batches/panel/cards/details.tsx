@@ -7,6 +7,8 @@ import {
   batchFocusOf,
   batchTitle,
   clock,
+  fixRunLine,
+  fixRunOf,
   holdOf,
   holdSentence,
   leftOutWhy,
@@ -249,9 +251,12 @@ export default function BatchesDetails({ reads, point, view, card }: PanelProps)
               {open.fixKeys.length > 0 && (
                 <p>{m.batchesPanelFix({ keys: open.fixKeys.join(", ") })}</p>
               )}
-              {open.checkingFix && (
-                <p data-batches-details-trial="">
-                  {m.batchesPanelCheckingFix({ key: taskName(open.checkingFix) })}
+              {fixRunLine(open) && (
+                <p
+                  data-batches-details-trial=""
+                  data-batches-details-trial-phase={fixRunOf(open)?.phase}
+                >
+                  {fixRunLine(open)}
                 </p>
               )}
               {(repairCardId || open.hold) && (

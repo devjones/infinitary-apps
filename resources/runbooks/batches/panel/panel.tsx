@@ -19,6 +19,7 @@ import {
   answersInSettings,
   type BatchFocus,
   batchTitle,
+  checksCounts,
   type Control,
   controlsOf,
   clock,
@@ -455,7 +456,7 @@ export default function BatchesPanel({
                   onOpen={openTask}
                 />
               )}
-              <OpenDetail open={open} hold={hold} />
+              <OpenDetail open={open} />
               {(repairCardId || showsTryAgain || answersInSettings(hold)) && (
                 <div className="fm-batches-panel-controls" data-batches-hold-controls="">
                   {repairCardId && (
@@ -773,13 +774,13 @@ function HoldLine({
 }
 
 /**
- * Under the open batch's row while a check at its version runs: the bar and
- * how many checks passed. Red marks failures only when no one moves the batch;
- * while the crew or captain has the step the failed part stays grey. Once every
- * check ended nothing shows: the hold's sentence says who has it, and the
- * details card names each failed check and the fix.
+ * Under the open batch's row while a check at its version, or at its early
+ * run's commit with a fix, runs: the bar and its counts, passed, failed and
+ * running apart, with failed checks red in both. Once every check ended
+ * nothing shows: the hold's sentence says who has it and how the run with a
+ * fix ended, and the details card names each failed check and the fix.
  */
-function OpenDetail({ open, hold }: { open: NonNullable<PanelBatchRepo["open"]>; hold: HoldState | null }) {
+function OpenDetail({ open }: { open: NonNullable<PanelBatchRepo["open"]> }) {
   const checks = open.checks;
   const total = checks ? checks.passed + checks.failed + checks.running : 0;
   if (!checks || total === 0) {
@@ -791,22 +792,29 @@ function OpenDetail({ open, hold }: { open: NonNullable<PanelBatchRepo["open"]>;
     );
   }
   if (checks.running === 0) return null;
-  const failedDanger = !hold || noOneMoves(hold);
-  const said = m.batchesPanelChecksPassed({ passed: String(checks.passed), total: String(total) });
+  const counts = checksCounts(checks);
+  const said = counts.map((count) => count.text).join(" · ");
   return (
     <div className="fm-batches-panel-detail" data-batches-checks="">
       <span className="fm-batches-panel-bar" role="img" aria-label={said}>
         <span style={{ inlineSize: `${(checks.passed / total) * 100}%` }} />
         {checks.failed > 0 && (
           <span
-            className={
-              failedDanger ? "fm-batches-panel-bar-failed" : "fm-batches-panel-bar-failed-quiet"
-            }
+            className="fm-batches-panel-bar-failed"
             style={{ inlineSize: `${(checks.failed / total) * 100}%` }}
           />
         )}
       </span>
-      <span>{said}</span>
+      <span data-batches-checks-said="">
+        {counts.map((count, at) => (
+          <span key={count.kind} data-batches-count={count.kind}>
+            {at > 0 && " · "}
+            <span className={count.kind === "failed" ? "fm-batches-panel-count-failed" : undefined}>
+              {count.text}
+            </span>
+          </span>
+        ))}
+      </span>
     </div>
   );
 }
