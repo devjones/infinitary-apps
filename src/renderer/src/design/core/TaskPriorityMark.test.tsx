@@ -48,4 +48,14 @@ describe("the priority mark", () => {
     expect(pointsUp(1)).toBe(true);
     expect(pointsUp(3)).toBe(false);
   });
+
+  // docs/keyboard.md, "Facts shown on rest": where nothing around the mark is
+  // a Tab stop (a past card's strip), the mark is one, so focus shows its word.
+  it("is a Tab stop only where it is asked to be one", () => {
+    const task = { priority: 0, status: "open" };
+    expect(renderToStaticMarkup(<TaskPriorityMark task={task} focusable />)).toContain(
+      'tabindex="0"',
+    );
+    expect(renderToStaticMarkup(<TaskPriorityMark task={task} />)).not.toContain("tabindex");
+  });
 });

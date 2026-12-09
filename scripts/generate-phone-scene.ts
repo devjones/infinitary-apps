@@ -691,7 +691,7 @@ try {
       row(2924, "Lay the deck", { ...started(15), ...running, parentId: "t-2923" }),
       row(2925, "Order the deck planks", { startPolicy: "on-request", parentId: "t-2922", priority: 1 }),
       row(2926, "Measure the old pier", { ...done(90), parentId: "t-2922" }),
-      row(2912, "Log the tides", done(10)),
+      row(2912, "Log the tides", { ...done(10), priority: 0 }),
       row(2919, "Check the moorings", { ...done(30), parentId: "t-2912" }),
       row(2913, "Mark the old wreck", { status: "dropped", closedReason: "dropped", closedAt: now - 5 * min }),
     ];

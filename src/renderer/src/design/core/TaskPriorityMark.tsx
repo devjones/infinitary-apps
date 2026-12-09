@@ -14,24 +14,26 @@ const COLORS = { urgent: "var(--warn)", high: "var(--fg-2)", low: "var(--fg-3)" 
  * chevron beside the status mark, two up for urgent, one up for high, one
  * down for low; normal and closed work draw nothing. Its word is its
  * accessible name and shows in the app's label when the pointer rests on it.
- * It sits inside a row or tile that is the Tab stop and names the priority
- * in its own label, so the mark takes no focus of its own.
+ * Inside a row, tile or key that is the Tab stop and names the priority in
+ * its own label, it takes no focus of its own; where nothing around it is a
+ * stop, `focusable` makes it one, so the keyboard's focus shows its word as
+ * the pointer's rest does (docs/keyboard.md, "Facts shown on rest").
  */
-export function TaskPriorityMark({ task }: { task: { priority: number; status: string } }) {
+export function TaskPriorityMark({
+  task,
+  focusable = false,
+}: {
+  task: { priority: number; status: string };
+  focusable?: boolean;
+}) {
   const level = taskPriorityMarkOf(task);
   const words = level ? taskPriorityLevelWords(level) : undefined;
-  const {
-    onFocus: _focus,
-    onBlur: _blur,
-    onKeyDown: _key,
-    ...rest
-  } = useRestLabel(words, {
-    fact: true,
-  });
+  const { onFocus, onBlur, onKeyDown, ...rest } = useRestLabel(words, { fact: true });
   if (!level) return null;
   return (
     <span
       {...rest}
+      {...(focusable ? { onFocus, onBlur, onKeyDown, tabIndex: 0 } : {})}
       role="img"
       aria-label={words}
       data-task-priority={level}

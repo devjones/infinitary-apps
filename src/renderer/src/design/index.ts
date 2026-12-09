@@ -74,12 +74,7 @@ export {
   waitChainWords,
   waitRecordedTime,
 } from "@shared/taskPresentation";
-export {
-  type TaskPriorityLevel,
-  taskPriorityLabelPart,
-  taskPriorityLevelWords,
-  taskPriorityMarkOf,
-} from "@shared/taskPriority";
+export { taskPriorityLabelPart } from "@shared/taskPriority";
 export { taskWaitSummary, waitStopsOf } from "@shared/taskWaits";
 export { CARD_STACK_WIDTH, CardStack, type CardStackProps } from "./cards/CardStack";
 export { ResponseCard, type ResponseCardKind, type ResponseCardProps } from "./cards/ResponseCard";

@@ -100,7 +100,7 @@ function PastCardFiles({ past }: { past: PastCard }) {
  */
 function PastCardPriority({ past }: { past: PastCard }) {
   const task = useCardTask(past);
-  return task ? <TaskPriorityMark task={task} /> : null;
+  return task ? <TaskPriorityMark task={task} focusable /> : null;
 }
 
 /**

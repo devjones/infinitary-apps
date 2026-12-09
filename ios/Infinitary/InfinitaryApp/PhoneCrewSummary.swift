@@ -62,7 +62,7 @@ struct PhoneCrewSummary: View {
                 if !task.blockedBy.isEmpty { blockedBy() }
                 if task.program == true { parts() }
                 rows(facts, now: now)
-                if facts.model != nil || facts.delivery != nil { strip(facts, now: now) }
+                if facts.model != nil || facts.delivery != nil || facts.priority != nil { strip(facts, now: now) }
                 if !preview {
                     PhoneChoiceRow {
                         Button(PhoneMessages.phoneCrewSummaryOpenTask()) { open(shown) }.buttonStyle(PhoneChoiceStyle(.secondary))
@@ -247,7 +247,8 @@ struct PhoneCrewSummary: View {
     /// INF-2528, the captain's direction B: one row that never wraps - the model with its intelligence badge, then the
     /// change with its checks as one state and its time (`#813 running for 11m`); a long model name gives way first,
     /// down to its label's width, then a long branch name, each ending in an ellipsis, as on the Mac; the badge and the
-    /// checks keep their width. A review's verdict takes a second row. Reasoning, its footnote, the check counts, a
+    /// checks keep their width. A priority other than normal and a review's verdict take a second row, the record's
+    /// Priority word first. Reasoning, its footnote, the check counts, a
     /// refusal's reason and when the checks finished are the task record's.
     private func strip(_ facts: PhoneTaskFacts, now: Double) -> some View {
         let change = facts.delivery?.change, checks = facts.delivery?.checks
@@ -286,9 +287,17 @@ struct PhoneCrewSummary: View {
                     Spacer(minLength: 0)
                 }
             }
-            if let review = facts.delivery?.review {
-                cell(PhoneMessages.uiTaskFactsReview()) {
-                    HStack(spacing: 4) { PhoneFactDot(state: review.dot); Text(review.words).accessibilityIdentifier("crew-summary-review") }
+            if facts.priority != nil || facts.delivery?.review != nil {
+                HStack(alignment: .top, spacing: PhoneTheme.space4) {
+                    if let priority = facts.priority {
+                        cell(PhoneMessages.uiTaskFactsPriority()) { Text(priority).accessibilityIdentifier("crew-summary-priority") }
+                    }
+                    if let review = facts.delivery?.review {
+                        cell(PhoneMessages.uiTaskFactsReview()) {
+                            HStack(spacing: 4) { PhoneFactDot(state: review.dot); Text(review.words).accessibilityIdentifier("crew-summary-review") }
+                        }
+                    }
+                    Spacer(minLength: 0)
                 }
             }
         }

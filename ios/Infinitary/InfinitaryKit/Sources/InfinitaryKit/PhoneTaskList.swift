@@ -339,16 +339,21 @@ public struct PhoneTaskList: Sendable {
             case .low: PhoneMessages.`uiTaskPriorityLow`()
             }
         }
+
+        /// The Mac's `taskPriorityLevel`: 0, 1 and 3 read urgent, high and low; 2 and any other number read none.
+        public init?(number: Double?) {
+            switch number {
+            case 0: self = .urgent
+            case 1: self = .high
+            case 3: self = .low
+            default: return nil
+            }
+        }
     }
 
     public static func priority(_ task: PhoneTask) -> Priority? {
         guard task.status == "open" || task.status == "active" else { return nil }
-        switch task.priority {
-        case 0: return .urgent
-        case 1: return .high
-        case 3: return .low
-        default: return nil
-        }
+        return Priority(number: task.priority)
     }
 
     /// The one dim word a row may carry after its title (the Mac's `wordOf`).
