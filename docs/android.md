@@ -70,10 +70,12 @@ The joined computer is saved in the app's no-backup folder, so a backup or a mov
 
 Home is the row of cards: one card shown with its neighbours' edges beside it and a pager under it.
 Each card's body runs the generated card runtime in its own Android System WebView page, served from the app's assets with no network; the card shown keeps its page, and its neighbours keep theirs only on a phone whose memory class is 192 MB or more.
-A choice, a reply and Put aside are shown at the tap, as on the iPhone: the card leaves the row before the computer answers, and a refusal brings it back with the computer's words in the change notice.
+A card's choices sit at its foot, the default last at the trailing edge, wrapping onto another line when they do not fit; a live note has only its one button, Done or Got it.
+A choice, a note's button, a reply and Put aside are shown at the tap, as on the iPhone: the card leaves the row before the computer answers, and a refusal brings it back with the computer's words in the change notice.
 A change runs on the session's own scope, so a card that leaves at the tap still hears its outcome.
 Replies keep their drafts per card, threads show under the card, and changes are off with the session's words while the computer is out of reach or lets the phone only read.
-Home says Out of reach and Catching up as the iPhone does, and gives one soft haptic when the computer accepts a footer choice or a reply, or comes back after Out of reach; a choice made inside a card's body plays none.
+The shown card reads its thread and is marked seen once the computer is in reach, again each time it comes back.
+Home says Out of reach and Catching up as the iPhone does, and gives one soft haptic when the computer accepts a footer choice, a note's button or a reply, or comes back after Out of reach; a choice made inside a card's body plays none.
 
 ### The crew scene
 

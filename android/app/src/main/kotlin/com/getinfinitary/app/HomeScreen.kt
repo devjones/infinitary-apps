@@ -278,8 +278,10 @@ private fun CardPage(session: PhoneSession, card: PhoneCard, shown: Boolean, kee
     val reply = words[card.id].orEmpty()
     val refusal by session.changesOff.collectAsState()
 
-    LaunchedEffect(shown) {
-        if (!shown) return@LaunchedEffect
+    val inReach = session.reach.collectAsState().value == PhoneReach.InReach
+    // As on the iPhone, a card shown while out of reach reads its thread and is marked seen once the computer is back.
+    LaunchedEffect(shown, inReach) {
+        if (!shown || !inReach) return@LaunchedEffect
         session.markSeen(card)
         runCatching { session.readThread(card.id) }
     }

@@ -32,6 +32,7 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonPrimitive
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -154,6 +155,20 @@ class PhoneScreensTest {
         inReach(StandInComputer(), dark = true)
         compose.onNodeWithText("Chart the northern entrance").assertIsDisplayed()
         picture("home-dark")
+    }
+
+    /**
+     * The iPhone reads the shown card's thread and marks it seen when the computer comes in reach. Home draws the cards
+     * while the first reads still run, so a card read only when first shown kept no thread and stayed new, as the live
+     * proof showed.
+     */
+    @Test fun theShownCardReadsItsThreadAndIsMarkedSeenOnceInReach() {
+        val computer = StandInComputer()
+        inReach(computer)
+        until { computer.answer(); computer.invokes.any { it["channel"].text == PhoneCardRequest.`seenUpdate`.raw } }
+        val calls = computer.invokes.map { it["channel"].text to it["args"].list.firstOrNull().text }
+        assertTrue("The shown card's thread is read", PhoneCardRequest.`thread`.raw to "c-chart" in calls)
+        assertTrue("The shown card is marked seen", PhoneCardRequest.`seenUpdate`.raw to "c-chart" in calls)
     }
 
     /**
