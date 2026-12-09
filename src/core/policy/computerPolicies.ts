@@ -48,14 +48,14 @@ export type PolicyPort = {
 
 /**
  * A task's effective policy: the strictest of its home's and the computer it
- * runs on, where null names the home. A computer that has said nothing - an
+ * runs on, key by key by its rule, where null names the home. A computer that has said nothing - an
  * older one, or one not yet heard from since the home started - adds
  * nothing to the home's; the rules that act on the policy there handle that
  * computer's own refusals.
  */
 export function taskPolicy(port: PolicyPort, deviceId: string | null): EffectivePolicy {
-  return strictestPolicy(
+  return strictestPolicy([
     port.at(null).policy()?.effective ?? null,
     port.at(deviceId).policy()?.effective ?? null,
-  );
+  ]);
 }

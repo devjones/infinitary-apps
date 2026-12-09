@@ -19155,6 +19155,28 @@
                         "type": "string",
                         "maxLength": 256
                       }
+                    },
+                    "unknownValues": {
+                      "default": [],
+                      "maxItems": 64,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "key": {
+                            "type": "string",
+                            "maxLength": 256
+                          },
+                          "value": {
+                            "type": "string",
+                            "maxLength": 256
+                          }
+                        },
+                        "required": [
+                          "key",
+                          "value"
+                        ]
+                      }
                     }
                   },
                   "required": [
@@ -85634,6 +85656,28 @@
                     "type": "string",
                     "maxLength": 256
                   }
+                },
+                "unknownValues": {
+                  "default": [],
+                  "maxItems": 64,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "key": {
+                        "type": "string",
+                        "maxLength": 256
+                      },
+                      "value": {
+                        "type": "string",
+                        "maxLength": 256
+                      }
+                    },
+                    "required": [
+                      "key",
+                      "value"
+                    ]
+                  }
                 }
               },
               "required": [
@@ -85641,7 +85685,8 @@
                 "location",
                 "state",
                 "values",
-                "unknownKeys"
+                "unknownKeys",
+                "unknownValues"
               ]
             }
           },
@@ -158740,6 +158785,28 @@
                     "type": "string",
                     "maxLength": 256
                   }
+                },
+                "unknownValues": {
+                  "default": [],
+                  "maxItems": 64,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "key": {
+                        "type": "string",
+                        "maxLength": 256
+                      },
+                      "value": {
+                        "type": "string",
+                        "maxLength": 256
+                      }
+                    },
+                    "required": [
+                      "key",
+                      "value"
+                    ]
+                  }
                 }
               },
               "required": [
@@ -158747,7 +158814,8 @@
                 "location",
                 "state",
                 "values",
-                "unknownKeys"
+                "unknownKeys",
+                "unknownValues"
               ]
             }
           },
