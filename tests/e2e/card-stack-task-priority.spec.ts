@@ -9,15 +9,21 @@ import { launchApp } from "./launch";
 import { heroShot, windowShot } from "./pictures";
 import { promptInput } from "./prompt";
 import {
+  STACK_NEW_CARD_ASK,
+  STACK_NEW_CARD_TASK,
+  STACK_NEW_CARD_TASK_ID,
+  STACK_NEW_CARD_TITLE,
   STACK_PRIORITY_ASK,
   STACK_PRIORITY_TASK,
   stackTaskPriority,
 } from "./scenarios/stackTaskPriority";
 import { pagerAt, showCard, shownCard, stageAtRest } from "./stack";
 
-// The captain's ask (INF-11095): "within each card priority group we order
-// by task priority (important first)", and the approved plan's "a priority
-// change re-sorts the stack at once without moving the card on screen".
+// The captain's ask (INF-11095): "when new cards join the stack, do we use
+// priority to order them?" and "within each card priority group we order by
+// task priority (important first)", and the approved plan's "A new card or a
+// priority change moves cards into place at once, and the card on screen
+// stays shown".
 
 type Seed = {
   readonly id: string;
@@ -39,7 +45,7 @@ const seeds: readonly Seed[] = [
   },
   {
     id: "release",
-    task: "Repair the failing release check",
+    task: STACK_NEW_CARD_TASK,
     priority: 0,
     title: "The release check passes again",
     ago: 30,
@@ -61,7 +67,8 @@ const seeds: readonly Seed[] = [
   },
 ];
 
-const titleOf = (id: string) => seeds.find((seed) => seed.id === id)?.title ?? id;
+const titleOf = (id: string) =>
+  id === "joined" ? STACK_NEW_CARD_TITLE : (seeds.find((seed) => seed.id === id)?.title ?? id);
 
 function seed(userDataDir: string): void {
   const db = openDatabase(userDataDir);
@@ -69,7 +76,8 @@ function seed(userDataDir: string): void {
   const cards = new CardStore(db);
   const now = Date.now();
   for (const row of seeds) {
-    const task = seedTask(tasks, { id: `task-${row.id}`, title: row.task, status: "idle" });
+    const id = row.task === STACK_NEW_CARD_TASK ? STACK_NEW_CARD_TASK_ID : `task-${row.id}`;
+    const task = seedTask(tasks, { id, title: row.task, status: "idle" });
     tasks.updateFields(task.id, { priority: row.priority }, "host");
     cards.upsert({
       id: `card-${row.id}`,
@@ -114,7 +122,7 @@ async function ask(page: Page, words: string): Promise<void> {
 }
 
 // biome-ignore lint/correctness/noEmptyPattern: Playwright fixture signature.
-test("each card priority group orders its cards by their task's priority, and a priority change re-sorts without moving the shown card", async ({}) => {
+test("each card priority group orders its cards by their task's priority, and a priority change or a new card re-sorts without moving the shown card", async ({}) => {
   const userDataDir = scratchDir("infinitary-stack-priority-");
   seed(userDataDir);
   const launched = await launchApp({
@@ -177,6 +185,19 @@ test("each card priority group orders its cards by their task's priority, and a 
       await stageAtRest(page);
       await picture("shown-after");
       await listed("list-after-change", ["theme", "settings", "release", "onboarding"]);
+      await expect(shownCard(page, titleOf("settings"))).toBeVisible();
+    });
+
+    await test.step("a new first mate decision about an urgent task joins ahead of the older decision about a normal task, and the shown card stays", async () => {
+      await ask(page, STACK_NEW_CARD_ASK);
+      await expect
+        .poll(() => stackTitles(page), { timeout: 30_000 })
+        .toEqual(["joined", "theme", "settings", "release", "onboarding"].map(titleOf));
+      await expect(pagerAt(page, 3, 5)).toBeVisible();
+      await expect(shownCard(page, titleOf("settings"))).toBeVisible();
+      await stageAtRest(page);
+      await picture("shown-after-join");
+      await listed("list-after-join", ["joined", "theme", "settings", "release", "onboarding"]);
       await expect(shownCard(page, titleOf("settings"))).toBeVisible();
     });
   } finally {

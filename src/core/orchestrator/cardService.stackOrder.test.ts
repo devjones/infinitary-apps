@@ -78,7 +78,7 @@ describe("the stack orders each card priority group by task priority", () => {
     cards.dispose();
   });
 
-  it("ranks a first mate decision with no task by the most urgent task its row names", () => {
+  it("ranks a first mate decision with no task by the most urgent task it names", () => {
     const { tasks, make } = setup(undefined, now);
     task(tasks, "high", "Plan the payments work", 1);
     task(tasks, "urgent", "Repair the failing release check", 0);
@@ -87,15 +87,14 @@ describe("the stack orders each card priority group by task priority", () => {
     cards.emitCrewmateCard("high", question("Which payment methods?"), "m");
     const naming = cards.addFirstmateCard(question("Hold the release?"));
     const bare = cards.addFirstmateCard(question("Start the new week?"));
-    const row = tasks.capture.fileDecision({
+    tasks.capture.fileDecision({
       id: "d1",
       title: "Hold the release?",
       cardId: naming,
+      related: ["low", "urgent"],
     });
-    tasks.graph.link(row.id, "low", "related", "firstmate");
-    tasks.graph.link(row.id, "urgent", "related", "firstmate");
     tasks.capture.fileDecision({ id: "d2", title: "Start the new week?", cardId: bare });
-    // The release decision ranks P0 by its most urgent link; the one naming
+    // The release decision ranks P0 by the most urgent task it names; the one naming
     // no task ranks normal, after the older P1 card.
     expect(titles(cards)).toEqual([
       "Hold the release?",

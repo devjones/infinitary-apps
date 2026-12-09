@@ -143,9 +143,8 @@ describe("the stack's order by card priority, task rank and age (INF-11095)", ()
           rankOf.set(id, () => priorities.get(builder) ?? NORMAL);
         } else {
           const id = cards.addFirstmateCard(question(title));
-          const row = tasks.capture.fileDecision({ id: `d${c}`, title, cardId: id });
           const named = taskIds.filter(() => next() < 0.4);
-          for (const taskId of named) tasks.graph.link(row.id, taskId, "related", "firstmate");
+          tasks.capture.fileDecision({ id: `d${c}`, title, cardId: id, related: named });
           rankOf.set(id, () =>
             named.length === 0
               ? NORMAL

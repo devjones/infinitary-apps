@@ -9,7 +9,7 @@
       "picture": {
         "dark": "cards-by-task-priority-dark.webp",
         "light": "cards-by-task-priority-light.webp",
-        "alt": "The card list with a decision first, then a note about an urgent release check above two older notes about less urgent tasks"
+        "alt": "The card list with a decision first, then a note about an urgent release check above two notes about less urgent tasks"
       },
       "docsSite": ["cards-and-decisions"],
       "provenance": { "origin": "change" }
