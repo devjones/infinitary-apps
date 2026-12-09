@@ -91,7 +91,7 @@ extension PhoneCardPane {
                     .accessibilityIdentifier("note-done")
                 }
             }
-            if !card.isPast, let secrets, let use = secrets.use(card: card.id) {
+            if !card.isPast, let secrets, let use = secrets.use(card: card.id, answers: host.reading["answers"].list) {
                 approvalFoot(use, secrets)
             } else if !card.actions.isEmpty {
                 PhoneChoiceRow {

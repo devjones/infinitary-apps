@@ -132,7 +132,9 @@ export class HostOps {
     decline: (arg: string | undefined) => void;
     inspect: (repoId: string) => Promise<void>;
   } | null = null;
-  private secretsDecision: ((offer: string) => Promise<void>) | undefined;
+  private secretsDecision:
+    | ((offer: string, answers?: readonly CardAnswer[]) => Promise<void>)
+    | undefined;
   private eventScreen: ((arg: string | undefined) => void) | undefined;
   private declineOffer: ((arg: string | undefined) => void) | undefined;
 
@@ -156,7 +158,9 @@ export class HostOps {
   }
 
   /** Only an app-authored Secrets card can spend its private, one-use offer. */
-  setSecretsDecision(decide: (offer: string) => Promise<void>): void {
+  setSecretsDecision(
+    decide: (offer: string, answers?: readonly CardAnswer[]) => Promise<void>,
+  ): void {
     this.secretsDecision = decide;
   }
 
@@ -223,7 +227,8 @@ export class HostOps {
         void this.fseventsdOff?.start(effect.arg);
         return {};
       case "secrets-decision":
-        if (effect.arg) void this.secretsDecision?.(effect.arg);
+        // A use card's rows are read off the click's answers (docs/secrets.md, "Uses that wait together").
+        if (effect.arg) void this.secretsDecision?.(effect.arg, answers);
         return {};
       case "secrets-bring":
       case "secrets-keep":

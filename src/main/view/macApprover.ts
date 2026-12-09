@@ -13,6 +13,7 @@ import {
   type SecretDecision,
   type SecretEnrollConfirm,
   type SecretsView,
+  secretRowReading,
   secretUseAnswerOf,
 } from "@shared/secrets";
 import { escapeCardText } from "../../core/orchestrator/cardText";
@@ -408,7 +409,11 @@ export class MacApprover {
    * A press on a use card's Allow, answered here with this Mac's signature;
    * undefined for every other press, which goes to the home as it is.
    */
-  async act(card: string, action: string): Promise<{ refusal?: string } | undefined> {
+  async act(
+    card: string,
+    action: string,
+    value?: unknown,
+  ): Promise<{ refusal?: string } | undefined> {
     if (action === CONFIRM_HERE) return this.confirmSetUp(card);
     if (!card.startsWith(USE_CARD)) return undefined;
     const answer = secretUseAnswerOf(action);
@@ -423,10 +428,21 @@ export class MacApprover {
     ])) as SecretApprovals;
     if (!approvals.device || approvals.device.key !== held.publicKey || !approvals.home)
       return { refusal: this.notApproving(home) };
-    // A card a later ask revised in place names that ask's use, never the card's first.
+    // A card a later ask revised in place names that ask's use, never the card's
+    // first. A card listing several uses signs its oldest row still ticked, one
+    // per press (docs/secrets.md, "Uses that wait together").
+    const answers = rowAnswers(value);
     const waiting =
-      approvals.waiting.find((use) => use.card === card) ??
-      approvals.waiting.find((use) => use.request === card.slice(USE_CARD.length));
+      approvals.waiting.find(
+        (use) =>
+          use.card === card &&
+          !["unticked", "unreadable"].includes(secretRowReading(answers, use.request)),
+      ) ??
+      approvals.waiting.find(
+        (use) =>
+          use.request === card.slice(USE_CARD.length) &&
+          secretRowReading(answers, use.request) !== "unticked",
+      );
     if (!waiting?.nonce) return { refusal: SECRET_MAC_WORDS.gone };
     const request = waiting.request;
     const signature = await this.sign(
@@ -690,4 +706,17 @@ export class MacApprover {
     if (made) this.held = made;
     return made;
   }
+}
+
+/** A footer press's row answers, as the card's chrome sends them with its value. */
+function rowAnswers(value: unknown): { name: string; values: string[] }[] | undefined {
+  if (typeof value !== "object" || value === null || !("answers" in value)) return undefined;
+  const { answers } = value as { answers: unknown };
+  if (!Array.isArray(answers)) return undefined;
+  return answers.filter(
+    (one): one is { name: string; values: string[] } =>
+      typeof one?.name === "string" &&
+      Array.isArray(one.values) &&
+      one.values.every((v: unknown) => typeof v === "string"),
+  );
 }

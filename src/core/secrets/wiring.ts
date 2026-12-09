@@ -62,7 +62,14 @@ type SecretsSupervisor = {
     secretsAskEnded(task: string | null, ended: SecretAskEnded): void;
     secretsBringEnded(task: string, ended: SecretBringEnded): void;
   };
-  hostOps: { setSecretsDecision(decide: (offer: string) => Promise<void>): void };
+  hostOps: {
+    setSecretsDecision(
+      decide: (
+        offer: string,
+        answers?: readonly { name: string; values: readonly string[] }[],
+      ) => Promise<void>,
+    ): void;
+  };
 };
 
 /**
@@ -186,8 +193,10 @@ export function startSecrets(options: {
     taskTitle,
     ...(host ? { file: join(userData, "secret-brings.json") } : {}),
   });
-  supervisor.hostOps.setSecretsDecision((offer) =>
-    secretBrings.owns(offer) ? secretBrings.decide(offer) : secrets.decide(offer),
+  supervisor.hostOps.setSecretsDecision((offer, answers) =>
+    secretBrings.owns(offer)
+      ? secretBrings.decide(offer)
+      : secrets.decide(offer, "card", undefined, answers),
   );
   // A closed task's waiting asks and its allowances end (docs/secrets.md, "Allow for this task").
   const closed = new Set<string>();

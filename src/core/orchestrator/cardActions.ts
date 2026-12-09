@@ -37,7 +37,12 @@ import { heldMerges } from "@shared/mergeHeld";
 import { isTurnReferencedFile, type TurnFile } from "@shared/pictureSets";
 import { unknownOpenCardRefusal } from "@shared/refusalList";
 import { SECRET_BRING_CARD_WORDS } from "@shared/secretBring";
-import { SECRET_ASK_CARD_WORDS } from "@shared/secrets";
+import {
+  SECRET_ASK_CARD_WORDS,
+  SECRET_ROW_FIELD,
+  SECRET_ROW_VALUE,
+  SECRET_USE_CARD,
+} from "@shared/secrets";
 import type { TaskBrowserHandle } from "@shared/taskBrowser";
 import { ACTION_VALUE_MAX_BYTES } from "../../shared/plugins/bridge";
 import { askedFromAView, askingViewLists } from "../askedFromAView";
@@ -499,6 +504,13 @@ export class CardActions {
         ? this.merges.mergeBehind(card, associated)
         : undefined;
       if (holdsMerge(behind)) throw new CardChoiceUnavailableError("merge-behind", behind);
+      // A Secrets card drawn again, as when a use joined or left its rows, offers
+      // new passes: a click on its older offer answers no row, and the card
+      // shows its current list (docs/secrets.md, "Uses that wait together").
+      if (card.author === "host" && card.id.startsWith(SECRET_USE_CARD)) {
+        this.core.cards.showOpenCard(card.id);
+        throw new CardChoiceUnavailableError("action-changed");
+      }
       throw new CardChoiceUnavailableError("undeclared");
     }
     // A put-off (INF-3846 piece 3) is kept only on the captain's own click,
@@ -562,6 +574,30 @@ export class CardActions {
             card.taskId ? this.core.buildRows.offeredChoices(card.taskId, card.id) : () => [],
           )
         : [];
+    // A Secrets card's rows: a box read as no answer it offers runs nothing,
+    // and an allow with every row unticked allows nothing.
+    const secretRows =
+      card.author === "host" &&
+      chosen.effect?.kind === "host" &&
+      chosen.effect.op === "secrets-decision"
+        ? (answers ?? []).filter((answer) => answer.name.startsWith(SECRET_ROW_FIELD))
+        : [];
+    const unreadableRows = secretRows.filter(
+      (answer) =>
+        answer.values.length > 0 &&
+        !(answer.values.length === 1 && answer.values[0] === SECRET_ROW_VALUE),
+    );
+    if (unreadableRows.length > 0)
+      throw new Error(
+        `Nothing ran: the answer for ${unreadableRows.map((one) => one.name).join(", ")} is not one this card offers. Read the card again and choose.`,
+      );
+    if (
+      secretRows.length > 0 &&
+      secretRows.every((answer) => answer.values.length === 0) &&
+      chosen.effect?.kind === "host" &&
+      chosen.effect.arg?.startsWith("allow-")
+    )
+      throw new CardChoiceUnavailableError("nothing-ticked");
     if (unreadable.length > 0)
       throw new Error(
         `Nothing ran: the answer for ${unreadable.join(", ")} is not one this card offers. Read the card again and choose.`,
