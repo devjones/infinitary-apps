@@ -79,7 +79,7 @@ function world(resetsAt: number) {
       },
     },
     placement: {
-      routesOnLadder: async (_machine: string | null, shape: { intelligence?: Slot }) =>
+      routesOnLadder: async (_deviceId: string, shape: { intelligence?: Slot }) =>
         shape.intelligence !== undefined && back.has(shape.intelligence),
     },
     options: {
@@ -171,7 +171,9 @@ async function run(events: readonly Event[], resetIn: number): Promise<void> {
       const holds = chose[key] !== undefined && at < resetsAt;
       expect(spent.held("local", KEYS[key]), `${key} held model`).toBe(holds ? HAIKU : undefined);
       if (at >= resetsAt || stopped[key].size === 0)
-        expect(cards.has(cardOf(key)), `${key} card up past its reset, restart or room`).toBe(false);
+        expect(cards.has(cardOf(key)), `${key} card up past its reset, restart or room`).toBe(
+          false,
+        );
       if ([...stopped[key]].every((taskId) => statuses.get(taskId) === "active"))
         expect(cards.has(cardOf(key)), `${key} card up with all its work started`).toBe(false);
     }

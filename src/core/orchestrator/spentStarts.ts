@@ -315,10 +315,7 @@ export class SpentStarts {
       if (group.facts.deviceId !== deviceId || this.weighing.has(group)) continue;
       this.weighing.add(group);
       try {
-        const back = await this.core.placement.routesOnLadder(
-          deviceId === LOCAL_MACHINE_ID ? null : deviceId,
-          this.probe(group),
-        );
+        const back = await this.core.placement.routesOnLadder(deviceId, this.probe(group));
         if (back && this.groups.get(key) === group && !this.core.disposed())
           this.end(key, group, m.cardSpentStartBack(), true);
       } catch (caught) {
@@ -512,8 +509,8 @@ export class SpentStarts {
     if (listed) return listed;
     const { bucket } = group.facts;
     return bucket === "premium"
-      ? { kind: "work", intelligence: bucket, premium_ask: true }
-      : { kind: "work", intelligence: bucket };
+      ? { kind: "implement", intelligence: bucket, premium_ask: true }
+      : { kind: "implement", intelligence: bucket };
   }
 
   /** The group's tasks still open with nothing running. */

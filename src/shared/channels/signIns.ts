@@ -48,10 +48,10 @@ import {
   integrationSignInConsentSchema,
   integrationsViewSchema,
 } from "../integrations";
+import { slotSchema } from "../modelSlots";
 import { providerViewSchema } from "../providers";
 import { savedResetResultSchema, useSavedResetOptionsSchema } from "../savedResets";
 import { signInIdSchema } from "../signIns";
-import { slotSchema } from "../modelSlots";
 import { spentStartChoiceSchema, spentStartsViewSchema } from "../spentStartAnswer";
 import { type ChannelDeclaration, okSchema } from "./common";
 

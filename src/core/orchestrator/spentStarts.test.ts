@@ -202,7 +202,9 @@ describe("a start a spent allowance stops", () => {
     await tick();
     const reset = spentWakes().filter((line) => line.includes(" reset. "));
     expect(reset).toHaveLength(1);
-    expect(reset[0]).toContain("The captain chose Wait for Claude on the app's card, so start each of them now");
+    expect(reset[0]).toContain(
+      "The captain chose Wait for Claude on the app's card, so start each of them now",
+    );
     expect(reset[0]).toContain('"Rework the sync engine"');
     expect(reset[0]).toContain('"Port the settings screen"');
   });
@@ -244,7 +246,9 @@ describe("a start a spent allowance stops", () => {
     expect(card()?.title).toBe(m.cardSpentStartTitle({ where: m.cardSpentStartHere() }));
     expect(card()?.body).toContain("Port the settings screen");
     await vi.advanceTimersByTimeAsync(5_000);
-    expect(spentWakes().filter((line) => line.includes('"Port the settings screen"'))).toHaveLength(1);
+    expect(spentWakes().filter((line) => line.includes('"Port the settings screen"'))).toHaveLength(
+      1,
+    );
   });
 
   // INF-10769, every approach (2): a reading with room before the predicted reset ends the group as the reset does.
