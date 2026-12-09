@@ -152,15 +152,12 @@ export function answersForRows(context: {
         await stillWaiting();
         return;
       }
-      // Oldest row first, each with its own proof. Always allow starts each run
-      // before the decision is saved, since a saved decision that meets a
-      // waiting use ends it.
+      // Oldest row first, each with its own proof. Each run is awaited only
+      // until it starts: a later row's proof must not wait out an earlier
+      // run past its window, and Always allow's decision, saved below, ends
+      // any use still waiting when it meets it.
       for (const [i, { request }] of ticked.entries())
-        await owner.requests.approve(
-          request,
-          proofs.uses[i],
-          kind === "always" ? "launched" : undefined,
-        );
+        await owner.requests.approve(request, proofs.uses[i], "launched");
       for (const request of picked.unticked)
         if (owner.requests.status(request)?.state === "waiting") await owner.requests.deny(request);
       if (proposal && proofs.authority) {

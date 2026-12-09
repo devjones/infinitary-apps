@@ -1200,12 +1200,6 @@ export function secretsNamedWords(names: readonly string[]): string {
 }
 
 /**
- * The checked facts under an approval card's "Everything that was checked",
- * one line each (docs/secrets.md, "The crew's pre-check"): what was checked
- * on the left, what it was checked to be on the right, in words, with a
- * fingerprint's first characters where a file was bound by its content.
- */
-/**
  * The Allow box on each row of a Secrets card listing several uses, ticked as
  * the card comes (docs/secrets.md, "Uses that wait together"): one question per
  * row, named by its use's request, so a row that joins comes ticked. A ticked
@@ -1312,6 +1306,12 @@ export const SECRET_ROWS_WORDS = {
   confirmAlways: (count: number) => m.secretsRowsConfirmAlways({ count }),
 };
 
+/**
+ * The checked facts under an approval card's "Everything that was checked",
+ * one line each (docs/secrets.md, "The crew's pre-check"): what was checked
+ * on the left, what it was checked to be on the right, in words, with a
+ * fingerprint's first characters where a file was bound by its content.
+ */
 export const SECRET_CHECKED_WORDS = {
   /** Each requested secret by name, reference and version. */
   secret: "Secret",

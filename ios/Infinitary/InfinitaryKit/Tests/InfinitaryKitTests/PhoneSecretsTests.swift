@@ -395,7 +395,8 @@ import Testing
     }
 
     /// INF-10968's plan, part 1: until approving devices answer several rows at once, a press on a card listing
-    /// several crew uses answers its oldest row the press did not read unticked, one per press.
+    /// several crew uses answers its oldest row the press did not read unticked, one per press, and its Not now is
+    /// the card's own.
     @Test func aSharedCardAnswersItsOldestRowNotUnticked() async throws {
         let home = Home()
         let row: (String) -> [String: Any] = { request in [
@@ -415,6 +416,11 @@ import Testing
         #expect(secrets.use(card: "card-secrets-use-7f3a", answers: [box("7f3a", false), box("8c21", true)])?.request == "8c21")
         #expect(secrets.use(card: "card-secrets-use-7f3a", answers: [box("7f3a", false), box("8c21", false)])?.request == "9d40")
         #expect(secrets.use(card: "card-secrets-use-7f3a", answers: [box("7f3a", false), box("8c21", false), box("9d40", false)]) == nil)
+        // Its Not now is the card's own, which refuses every row; a card of one use keeps the phone's own refusal.
+        #expect(secrets.shares(card: "card-secrets-use-7f3a"))
+        home.waiting = [row("7f3a")]
+        await secrets.read()
+        #expect(!secrets.shares(card: "card-secrets-use-7f3a"))
     }
 
     /// INF-9917, grown from outside report #347 ("on the phone without naming which device"): a computer that cannot

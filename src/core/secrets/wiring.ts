@@ -51,6 +51,7 @@ export function placedCopyOf(
 type SecretsSupervisor = {
   cards: {
     get(id: string): Card | undefined;
+    listedTasks: { setReader(read: (card: string) => readonly string[]): void };
     hostCards: {
       raiseHostCard(card: Omit<Card, "author" | "priority" | "status" | "createdAt">): void;
       withdrawHostCard(id: string, reason: string): void;
@@ -193,6 +194,7 @@ export function startSecrets(options: {
     taskTitle,
     ...(host ? { file: join(userData, "secret-brings.json") } : {}),
   });
+  supervisor.cards.listedTasks.setReader((card) => secrets.tasksOnCard(card));
   supervisor.hostOps.setSecretsDecision((offer, answers) =>
     secretBrings.owns(offer)
       ? secretBrings.decide(offer)

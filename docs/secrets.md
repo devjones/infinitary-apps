@@ -483,12 +483,12 @@ Crew uses waiting on this computer at the same time share one Secrets card, what
 A crew use that finds a card of crew uses up joins it as a row; a use no task asked for, such as an app service's, keeps a card of its own, and so does a crew use while a press on that card is still being answered (`UseCards.joinable`).
 One card lists at most `SECRET_CARD_ROWS` (8) rows; a use that finds every card full raises its own, which later uses join.
 A card with one row is the one-use card above; with more, it draws the integration-ask shape (`secretRowsBody` in `approvalCard.ts`, the `inf-asks` frame classes): a numbered row per use naming its program, its secrets, the reason in the requester's words, its task and this computer, a box named `inf-secret-allow-<request>` that comes ticked, and a tally counting the ticked rows.
-The card belongs to its task while one task asked every row, and to no task otherwise.
+The card belongs to its task while one task asked every row, and to no task otherwise; then every task it lists waits on the captain while it is up (`ListedTasks` in `src/core/orchestrator/listedTasks.ts`, read by the idle ladder's captain gate), so no listed task's crewmate is woken as idle and the card files no operation row of its own.
 
 A press answers exactly the rows its drawing listed (`answersForRows` in `answersForRows.ts`).
 A use that joins, a use that leaves and a revised row draw the card again with new passes, so a press on an older drawing spends nothing, and `CardActions` refuses it as `action-changed` and brings the current card forward.
 Only this time, Allow for each task and Always allow check every ticked row first (`SecretRequests.recheck`), then ask the system once for every ticked row still waiting (`ProtectedSecrets.confirmUses`, one `LocalApprovals.confirmEach`): each row gets its own proof bound to its own digest, or to its digest and task for Allow for each task, each spent once inside its own 300-second window, and each row keeps every fact its one-use card binds.
-The rows then start oldest first; every row the press read unticked ends `denied`, which its crewmate hears.
+The rows then start oldest first, each awaited only until its program begins, so a long first run never holds a later row's proof past its window; every row the press read unticked ends `denied`, which its crewmate hears.
 A press that ticks no row is refused (`nothing-ticked`) and the card stays; a box read as anything but ticked or unticked runs nothing.
 A row a window sends no reading of, as from a window that draws no box, counts as ticked, as on an integration card.
 Allow for each task grants each ticked row its own task's allowance ("Allow for this task"); Always allow saves one Allow per run and secret for the ticked rows in one authority revision under the same confirmation, once every ticked row has started.
@@ -498,6 +498,7 @@ A row that ends, by a cancel, its task closing or a fact it binds changing, leav
 In Settings, Review request on any row brings its shared card forward, and Cancel request ends only that row.
 
 An approving phone, Mac or Windows PC signs one row per press: the oldest row on that card its press did not read unticked (`MacApprover.act`, `PhoneSecrets.use(card:answers:)`), each under its own confirmation there, since a device's signature binds one use.
+Its Not now on such a card is the card's own, as a Mac window's always is (`PhoneSecrets.shares(card:)` on the phone), which refuses every row the card listed.
 The history lists each row as its own use, approved as the card approved it.
 
 ### Allow for this task

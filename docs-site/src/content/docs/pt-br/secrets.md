@@ -93,7 +93,6 @@ Digite um segredo só em um campo que o Infinitary desenha, nunca no campo de re
 
 Quando você mesmo precisar de um valor, por exemplo para colar uma chave em um site, abra a linha do segredo e escolha **Copiar valor**.
 No computador do imediato, o macOS aceita Touch ID ou sua senha, o Linux pede sua senha e o Windows aceita Windows Hello ou sua senha do Windows.
-Onde o Windows Hello está configurado, o Windows pede seu rosto, sua digital ou seu PIN no lugar da sua senha.
 Em uma janela vinculada de um Mac configurado para aprovar, é necessário usar o Touch ID desse Mac; uma senha não confirma essa cópia.
 
 O valor vai apenas para a área de transferência do computador em que você confirmou a cópia.
@@ -135,6 +134,7 @@ Depois escolha:
 Uma linha acima dos botões diz até onde vai cada um.
 
 Cada permissão pede que você confirme antes: no Mac com Touch ID ou sua senha, no Linux com sua senha, e no Windows com o Windows Hello ou sua senha do Windows.
+Onde o Windows Hello está configurado, o Windows pede seu rosto, sua digital ou seu PIN no lugar da sua senha.
 O que recebe um segredo pode guardá-lo.
 Permitir nunca aprova uma ação separada, como implantar ou enviar algo.
 O tripulante fica sabendo quando o programa começa, para seguir trabalhando, e se a execução terminou, nunca o que ela imprimiu.

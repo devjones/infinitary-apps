@@ -444,6 +444,14 @@ export class SecretsSettings {
       this.owner = undefined;
   }
 
+  /**
+   * The tasks whose uses wait on a use card, which each wait on the captain
+   * while it is up: a card several tasks share names none of them as its own.
+   */
+  tasksOnCard(card: string): string[] {
+    return [...new Set(this.useCards.on(card).flatMap((one) => this.requesters.first(one) ?? []))];
+  }
+
   /** Whether this build keeps protected storage at all; it never opens the storage to answer. */
   shown(): boolean {
     return !!this.options.open;

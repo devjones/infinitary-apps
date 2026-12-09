@@ -383,6 +383,8 @@ extension PhoneCardPane {
             let choice = secrets.choice(action["id"].text, for: use)
             if let words = choice.notice(computer: session.mac.name) {
                 host.notice = words
+            } else if choice == .deny && secrets.shares(card: card.id) {
+                choose(action)
             } else {
                 decide { try await secrets.decide(choice, use) }
             }

@@ -8,6 +8,7 @@ import {
   SECRET_DEVICE_WORDS,
   SECRET_MAC_WORDS,
   SECRET_PC_WORDS,
+  SECRET_USE_CARD,
   type SecretAction,
   type SecretApprovals,
   type SecretDecision,
@@ -107,7 +108,6 @@ export type MacApproverOptions = {
 type ShownCard = { id?: unknown; body?: unknown; actions?: unknown };
 type ShownAction = { id?: unknown; default?: unknown; variant?: unknown };
 
-const USE_CARD = "card-secrets-use-";
 const ENROLL_CARD = "card-secrets-enroll-";
 /** The Confirm this window adds to a setup card the home hands to it; never an action of the home's own. */
 const CONFIRM_HERE = "secret-enroll-confirm-here";
@@ -341,7 +341,7 @@ export class MacApprover {
                 ? shown.body
                 : `${shown.body}<p>${escapeCardText(this.notApproving(this.options.home()))}</p>`,
             };
-      if (!shown.id.startsWith(USE_CARD) || !Array.isArray(shown.actions)) return card;
+      if (!shown.id.startsWith(SECRET_USE_CARD) || !Array.isArray(shown.actions)) return card;
       const offered = (shown.actions as ShownAction[]).filter((action) => {
         const answer = typeof action.id === "string" ? secretUseAnswerOf(action.id) : undefined;
         return answer === "deny" || (answer === "allow-once" && this.approves);
@@ -415,7 +415,7 @@ export class MacApprover {
     value?: unknown,
   ): Promise<{ refusal?: string } | undefined> {
     if (action === CONFIRM_HERE) return this.confirmSetUp(card);
-    if (!card.startsWith(USE_CARD)) return undefined;
+    if (!card.startsWith(SECRET_USE_CARD)) return undefined;
     const answer = secretUseAnswerOf(action);
     if (!answer || answer === "deny") return undefined;
     const home = this.options.home();
@@ -440,7 +440,7 @@ export class MacApprover {
       ) ??
       approvals.waiting.find(
         (use) =>
-          use.request === card.slice(USE_CARD.length) &&
+          use.request === card.slice(SECRET_USE_CARD.length) &&
           secretRowReading(answers, use.request) !== "unticked",
       );
     if (!waiting?.nonce) return { refusal: SECRET_MAC_WORDS.gone };

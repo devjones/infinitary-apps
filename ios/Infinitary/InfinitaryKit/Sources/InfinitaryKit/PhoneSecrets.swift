@@ -146,6 +146,10 @@ public struct PhoneApprovals: Decodable, Sendable, Equatable {
         }
     }
 
+    /// Whether this card lists more than one waiting use. Its Not now is then the card's own choice, sent as any card's
+    /// choice is, which refuses every row the card listed; the phone's own refusal names one use only.
+    public func shares(card: String) -> Bool { (approvals?.waiting.filter { $0.card == card }.count ?? 0) > 1 }
+
     /// The bring on this card that gives kept keys to its program, as the computer last said.
     public func keyBring(card: String) -> PhoneApprovals.Bring? { approvals?.brings?.first { $0.card == card } }
 

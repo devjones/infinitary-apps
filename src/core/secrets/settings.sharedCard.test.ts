@@ -157,16 +157,19 @@ describe("crew secret uses that wait together share one card", () => {
     await f.put("release-key");
     await f.put("other-key");
     const w = await work();
-    const plan: [string, string][] = [
-      ["/bin/sh", "release-key"],
-      ["/bin/bash", "release-key"],
-      ["/bin/sh", "other-key"],
-      ["/bin/zsh", "release-key"],
-      ["/bin/zsh", "other-key"],
+    // The script run as a program of its own, through its #! line: present on Linux and macOS alike.
+    const direct = join(w.cwd, "direct.sh");
+    await writeFile(direct, `#!/bin/sh\n. "${w.script}"\n`, { mode: 0o755 });
+    const plan: [string[], string][] = [
+      [["/bin/sh", w.script], "release-key"],
+      [["/bin/bash", w.script], "release-key"],
+      [["/bin/sh", w.script], "other-key"],
+      [[direct], "release-key"],
+      [[direct], "other-key"],
     ];
     const asked = [];
     for (const [i, [program, ref]] of plan.entries())
-      asked.push(await ask(f, w, "one-task", `u${i + 1}`, [program, w.script, `--n${i + 1}`], ref));
+      asked.push(await ask(f, w, "one-task", `u${i + 1}`, [...program, `--n${i + 1}`], ref));
     expect(await Promise.all(asked.map((one) => f.state(one.request)))).toEqual(
       Array(5).fill("waiting"),
     );
@@ -195,6 +198,28 @@ describe("crew secret uses that wait together share one card", () => {
     expect(f.up()).toHaveLength(1);
     expect(f.up()[0]?.title).toBe("Give secrets to 2 programs?");
   });
+
+  // A later row's proof is spent at once, never after an earlier row's
+  // whole run: each run starts while one confirmation's window is open.
+  for (const label of [SECRETS_WORDS.once, SECRETS_WORDS.eachTask])
+    it(`${label} starts every ticked row while the oldest row's program still runs`, async () => {
+      const f = fixture();
+      await f.put("release-key");
+      const w = await work();
+      const release = join(w.cwd, "release");
+      const hold = join(w.cwd, "hold.sh");
+      await writeFile(hold, `while [ ! -f "${release}" ]; do sleep 0.05; done\n. "${w.script}"\n`);
+      const a = await ask(f, w, "task-a", "a", ["/bin/sh", hold, "--a"]);
+      const b = await ask(f, w, "task-b", "b", ["/bin/bash", w.script, "--b"]);
+      const clicked = f.click(label, f.up()[0], boxes([a.request, b.request]));
+      await vi.waitFor(async () => expect(await w.ran()).toEqual(["--b"]));
+      expect(await f.state(a.request)).toBe("executing");
+      await writeFile(release, "");
+      await clicked;
+      await f.ended(a.request);
+      expect(await w.ran()).toEqual(["--a", "--b"]);
+      expect(f.confirms()).toBe(1);
+    });
 
   it("an unticked row ends refused, and its crewmate hears it", async () => {
     const f = fixture();

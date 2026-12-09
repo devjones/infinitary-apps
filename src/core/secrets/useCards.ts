@@ -31,11 +31,6 @@ export class UseCards {
     return this.rows.get(card) ?? [];
   }
 
-  /** Every card up now, with its rows. */
-  cards(): [string, readonly string[]][] {
-    return [...this.rows];
-  }
-
   /**
    * The use's row is up: in place of `revises`'s row when it names one, at
    * the end of `joins` when it names a card, otherwise on its own card;
