@@ -608,13 +608,14 @@ export class BatchRebuilds {
    * it back onto them, again and again with no change to its work
    * (INF-10344). Practice tries it behind them and names a version that
    * carries them. The conditions are the ones under which practice tells a
-   * clashing change at all: it never tells a stacked change no rebuild was
-   * told for (`untoldStack`), a part on a part that has not merged, or a
-   * version whose rebuild stands.
+   * clashing change at all: it never tells a part on a part that has not
+   * merged, or a version whose rebuild stands. A stacked change is marked
+   * only once told, and practice tells it only once its stacked branch
+   * merged (`stackLanded`); one whose branch has not merged keeps its own
+   * place until a batch forms, as an unmarked stacked change does here.
    */
   private practiceJudges(record: BatchRecord, change: BatchChange): boolean {
-    if (!this.host.options.practice || untoldStack(record, change) || rebuildStands(record, change))
-      return false;
+    if (!this.host.options.practice || rebuildStands(record, change)) return false;
     if (change.after && !this.mergedBase(record, change.after)) return false;
     return (change.onBatch?.members ?? []).some((carried) =>
       record.line.some((entry) => entry.taskId === carried.taskId),

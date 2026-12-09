@@ -596,6 +596,92 @@ describe("a practice combine of the changes waiting in line", () => {
     });
   });
 
+  // INF-10875's approved fix A ("practiced as an ordinary change") meets INF-10344: a told stacked
+  // pull request rebuilt on a practice version is left to practice while a change that version
+  // carried still waits in line, rather than told onto the open batch, which lacks that change.
+  it("leaves a told stacked pull request rebuilt on a practice version to practice while a change it carries still waits in line", async () => {
+    const at = host();
+    const base = change(at, {
+      taskId: "task-base",
+      title: "feat(parser): read week numbers",
+      files: { "src/parser.ts": "export const parse = (text: string) => new Date(text, 'w');\n" },
+      approvedAt: 500,
+    });
+    const gone = change(at, {
+      taskId: "task-gone",
+      title: "feat(legend): name the units",
+      files: { "src/legend.ts": "export const units = 'kWh';\n" },
+      approvedAt: 800,
+    });
+    const first = report(at, "task-first", "'date', 'total', 'tax'", 1_000);
+    const stack: BatchChange = {
+      ...report(at, "task-stacked", "'date', 'total', 'fee'", 2_000, base.head),
+      base: base.branch,
+    };
+    // The stacked branch merged as one rewritten commit.
+    run(at.work, "checkout", "--quiet", "-B", "main", "origin/main");
+    run(at.work, "checkout", base.head, "--", "src/parser.ts");
+    run(at.work, "commit", "-qm", "feat(parser): read week numbers (#31)");
+    run(at.work, "push", "--quiet", "origin", "HEAD:refs/heads/main");
+
+    const home = practiceAt(at, { line: [gone, first, stack] });
+    await home.run();
+    const [{ told }] = home.told as [Told];
+    expect(told.members).toEqual([
+      { taskId: gone.taskId, head: gone.head },
+      { taskId: first.taskId, head: first.head },
+    ]);
+    const rebuilt = rebuild(at, stack, told.branch, told.on, "'date', 'total', 'tax', 'fee'");
+    home.set({ line: [gone, first, rebuilt] });
+    const lineTold: string[] = [];
+    const rebuilds = new BatchRebuilds({
+      options: {
+        now: () => AT,
+        practice: true,
+        settle: () => {},
+        taskNote: () => {},
+        rebuild: ({ change: c }) => lineTold.push(c.taskId),
+      },
+      record: () => home.record(),
+      save: (_id, next) => {
+        home.set(next);
+        return next;
+      },
+      stillAt: () => true,
+    });
+    const repo = {
+      id: "repo-meter",
+      path: at.home,
+      origin: null,
+      workingBranch: "main",
+    } as unknown as RepoView;
+    const marked = await rebuilds.markRebuilt(repo, home.record());
+    expect(marked.line[2]?.onBatch?.head).toBe(told.on);
+
+    // The first change it carries left the line, and a batch opened without the change ahead.
+    const other = change(at, {
+      taskId: "task-other",
+      title: "feat(chart): label the axis",
+      files: { "src/axis.ts": "export const axis = 'time';\n" },
+      approvedAt: 100,
+    });
+    const batch = await combine({
+      repoDir: at.home,
+      defaultBranch: "main",
+      changes: [other],
+      at: AT,
+    });
+    run(at.home, "push", "--quiet", "origin", `${batch.head}:refs/heads/infinitary-batch/41`);
+    const { open } = combined(EMPTY_BATCH_RECORD, batch, { branch: "infinitary-batch/41", at: AT });
+    home.set({ open, line: marked.line.slice(1) });
+
+    await rebuilds.tryLine(repo);
+    await home.run();
+    expect(lineTold).toEqual([]);
+    expect(home.toldOpen).toEqual([]);
+    expect(home.told).toHaveLength(1);
+  });
+
   // INF-10875's approved fix A, as INF-10457 met it: "a stacked change on a merged base that
   // clashes with main is told once, before the batch forms."
   it("tells a stacked pull request whose stacked branch merged, and which clashes with the default branch, once to bring it up to date", async () => {
