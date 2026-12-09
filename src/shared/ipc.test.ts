@@ -323,6 +323,8 @@ describe("ipc contract", () => {
    * (docs/run.md, "When the command stops"), and whether the window holds
    * words not yet sent, which an app following its home's version waits on
    * before it starts again (docs/view.md, "Following the home's version").
+   * A window's dial for its home's check before a move is its own too, made
+   * from the network of the Mac it runs on (docs/devices.md, "The Ready list").
    * Everything else is the core's, so a channel added without a deliberate
    * classification lands on the protocol - and fails here if that was wrong.
    */
@@ -384,6 +386,7 @@ describe("ipc contract", () => {
       // Sharing settings and what this computer reads of itself for Set up from your first
       // mate's computer (docs/view.md, "Set up from your first mate's computer").
       "inf:devices:open-sharing",
+      "inf:devices:reach",
       // Try it under the Controlling row while out of reach (docs/view.md, "Out of reach: another address").
       "inf:devices:reach-at",
       "inf:devices:set-up-here",
