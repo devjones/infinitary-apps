@@ -649,6 +649,7 @@
 "cardBrowserUnansweredWorking" = "Không có phản hồi tại %1$@, và thủy thủ của nó đang làm việc. Trang sẽ hiện tại đây khi có phản hồi.";
 "cardBrowserWord" = "Trình duyệt";
 "cardCaptainStepsLead" = "Các bước chỉ bạn mới làm được";
+"cardChat" = "Trò chuyện";
 "cardCheckChangedBody" = "Thủy thủ đã thay đổi việc bước kiểm tra này làm, dùng gì hoặc tốn bao nhiêu, nên tôi đã gỡ các nút của câu hỏi này. Thủy thủ sẽ hỏi lại về bước kiểm tra như hiện tại.";
 "cardCheckChangedTitle" = "Bước kiểm tra này đã thay đổi trước khi bạn trả lời";
 "cardChosenAutomaticallyByProject" = "Cài đặt Thẻ quyết định của dự án này đã chọn “%1$@”.";

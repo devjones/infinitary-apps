@@ -907,6 +907,7 @@
         <item quantity="many">%2$s تُرسل مع اختيارك</item>
         <item quantity="other">%2$s تُرسل مع اختيارك</item>
     </plurals>
+    <string name="cardChat">محادثة</string>
     <string name="cardCheckChangedBody">غيّر فرد الطاقم ما يفعله هذا الفحص أو ما يستخدمه أو تكلفته، لذا أزلت أزرار هذا السؤال. سيسأل مجددًا عن الفحص كما هو الآن.</string>
     <string name="cardCheckChangedTitle">تغيّر هذا الفحص قبل أن تجيب</string>
     <string name="cardChosenAutomaticallyByProject">اختار إعداد بطاقات القرار لهذا المشروع «%1$s».</string>

@@ -779,6 +779,7 @@
         <item quantity="one">%2$s wird mit deiner Wahl gesendet</item>
         <item quantity="other">%2$s werden mit deiner Wahl gesendet</item>
     </plurals>
+    <string name="cardChat">Chat</string>
     <string name="cardCheckChangedBody">Das Crewmitglied hat geändert, was diese Prüfung tut, nutzt oder kostet, deshalb habe ich die Schaltflächen dieser Frage entfernt. Es fragt erneut nach der Prüfung, wie sie jetzt ist.</string>
     <string name="cardCheckChangedTitle">Diese Prüfung hat sich vor deiner Antwort geändert</string>
     <string name="cardChosenAutomaticallyByProject">Die Einstellung Entscheidungskarten dieses Projekts hat „%1$s“ gewählt.</string>

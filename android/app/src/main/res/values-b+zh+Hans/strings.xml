@@ -747,6 +747,7 @@
     <plurals name="cardCarriedWithChoice">
         <item quantity="other">将随你的选择一起发送：%2$s</item>
     </plurals>
+    <string name="cardChat">聊天</string>
     <string name="cardCheckChangedBody">船员更改了这项检查要做的事、使用的资源或费用，所以我移除了这个问题的按钮。船员会按检查现在的样子重新询问。</string>
     <string name="cardCheckChangedTitle">这项检查在你回答前已更改</string>
     <string name="cardChosenAutomaticallyByProject">此项目的决定卡片设置选择了“%1$s”。</string>

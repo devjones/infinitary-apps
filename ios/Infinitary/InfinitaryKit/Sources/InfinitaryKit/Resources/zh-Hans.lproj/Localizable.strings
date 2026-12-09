@@ -649,6 +649,7 @@
 "cardBrowserUnansweredWorking" = "%1$@ 没有响应，船员正在工作。它一响应，页面就会显示在这里。";
 "cardBrowserWord" = "浏览器";
 "cardCaptainStepsLead" = "只有你能完成的步骤";
+"cardChat" = "聊天";
 "cardCheckChangedBody" = "船员更改了这项检查要做的事、使用的资源或费用，所以我移除了这个问题的按钮。船员会按检查现在的样子重新询问。";
 "cardCheckChangedTitle" = "这项检查在你回答前已更改";
 "cardChosenAutomaticallyByProject" = "此项目的决定卡片设置选择了“%1$@”。";

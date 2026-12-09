@@ -139,6 +139,7 @@
     "many": "{items} van con tu elección",
     "other": "{items} van con tu elección"
   },
+  "cardChat": "Conversar",
   "cardCheckChangedBody": "El tripulante cambió lo que hace, usa o cuesta esta comprobación, así que quité los botones de esta pregunta. Volverá a preguntar por la comprobación tal como es ahora.",
   "cardCheckChangedTitle": "Esta comprobación cambió antes de que respondieras",
   "cardChosenAutomaticallyByProject": "La opción Tarjetas de decisión de este proyecto eligió «{label}».",

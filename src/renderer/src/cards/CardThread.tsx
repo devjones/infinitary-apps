@@ -1,7 +1,6 @@
 import type { AttachedFile } from "@shared/attachments";
 import { markNumbers, placeKey, queuedNotesWords, sendNotesLabel } from "@shared/cardNotes";
 import {
-  CARD_CHAT_LABEL,
   CARD_REPLY_MAX_CHARS,
   type Card,
   type CardAnswer,
@@ -252,7 +251,7 @@ export function ChatButton({
           onOpen();
         }}
       >
-        {CARD_CHAT_LABEL}
+        {m.cardChat()}
       </Button>
     );
   return (
@@ -276,7 +275,7 @@ export function ChatButton({
         if (lit) void sendReply(cardId, collect);
       }}
     >
-      {naming ? sendNotesLabel(notes.length) : CARD_CHAT_LABEL}
+      {naming ? sendNotesLabel(notes.length) : m.cardChat()}
     </Button>
   );
 }

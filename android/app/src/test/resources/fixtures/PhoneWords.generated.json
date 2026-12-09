@@ -588,6 +588,7 @@
   {"said":{"m":"cardCarriedWithChoice","a":{"count":1,"items":"‹items›"}},"words":"‹items› goes with your choice"},
   {"said":{"m":"cardCarriedWithChoice","a":{"count":2,"items":"‹items›"}},"words":"‹items› go with your choice"},
   {"said":{"m":"cardCarriedWithChoice","a":{"count":1234,"items":"‹items›"}},"words":"‹items› go with your choice"},
+  {"said":{"m":"cardChat"},"words":"Chat"},
   {"said":{"m":"cardCheckChangedBody"},"words":"The crewmate changed what this check does, uses or costs, so I removed this question's buttons. It will ask again about the check as it is now."},
   {"said":{"m":"cardCheckChangedTitle"},"words":"This check changed before you answered"},
   {"said":{"m":"cardChosenAutomaticallyByProject","a":{"label":"‹label›"}},"words":"This project's Decision cards setting chose “‹label›”."},

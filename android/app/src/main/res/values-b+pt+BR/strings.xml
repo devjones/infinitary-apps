@@ -811,6 +811,7 @@
         <item quantity="many">%2$s vão com sua escolha</item>
         <item quantity="other">%2$s vão com sua escolha</item>
     </plurals>
+    <string name="cardChat">Chat</string>
     <string name="cardCheckChangedBody">O tripulante mudou o que esta verificação faz, usa ou custa, então removi os botões desta pergunta. Ele vai perguntar de novo sobre a verificação como ela está agora.</string>
     <string name="cardCheckChangedTitle">Esta verificação mudou antes da sua resposta</string>
     <string name="cardChosenAutomaticallyByProject">A configuração Cartões de decisão deste projeto escolheu “%1$s”.</string>
