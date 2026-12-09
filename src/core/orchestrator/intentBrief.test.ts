@@ -513,17 +513,41 @@ describe("renderReviewBrief (delivery rigor phase 2, review-before-PR)", () => {
 
   // #411's plan, part outgrow-guidance: a code round weighs the whole change
   // against its approved plan beside judging the code, whose size stays no
-  // measure of quality (INF-2645); a proof read or a re-review after a pass
-  // reads no whole change, so weighs no scope.
-  it("weighs the whole change against its plan, never on a proof read or after a pass", () => {
+  // measure of quality (INF-2645). The captain chose to serve that only once
+  // the change grew since its first reviewed round; a proof read or a
+  // re-review after a pass reads no whole change, so weighs no scope.
+  it("weighs the whole change against its plan once it grew, never on a proof read or after a pass", () => {
     const intent = { goal: "g", userWords: "make the meter test stop flaking" };
-    const codeRound = renderReviewBrief(intent, "direct-pr", facts);
+    const roundOne = {
+      kind: "round" as const,
+      at: 1,
+      review: "INF-2",
+      verdict: "findings",
+      head: "fedcba9876543210fedcba9876543210fedcba98",
+      lines: { added: 2933, deleted: 0 },
+      findings: [],
+    };
+    const grown = { ...facts, history: [roundOne], changeLines: { added: 4621, deleted: 0 } };
+    const codeRound = renderReviewBrief(intent, "direct-pr", grown);
     expect(codeRound).toContain(outgrownPlanRules());
     expect(codeRound).toContain(
       "Judge the code as the change leaves it, whatever the size of the diff",
     );
+    // No earlier round, or no growth since it: nothing to weigh yet.
+    expect(
+      renderReviewBrief(intent, "direct-pr", {
+        ...facts,
+        changeLines: { added: 4621, deleted: 0 },
+      }),
+    ).not.toContain(outgrownPlanRules());
+    expect(
+      renderReviewBrief(intent, "direct-pr", {
+        ...grown,
+        changeLines: { added: 2900, deleted: 33 },
+      }),
+    ).not.toContain(outgrownPlanRules());
     const proofRead = renderReviewBrief(intent, "direct-pr", {
-      ...facts,
+      ...grown,
       passedHead: facts.headSha,
       validation: { ...emptyValidation(), scenarioRevision: 1 },
     });
@@ -531,7 +555,7 @@ describe("renderReviewBrief (delivery rigor phase 2, review-before-PR)", () => {
     expect(proofRead).not.toContain(outgrownPlanRules());
     // INF-401: after an earlier pass only the update's difference is read.
     const afterPass = renderReviewBrief(intent, "direct-pr", {
-      ...facts,
+      ...grown,
       passedHead: "fedcba9876543210fedcba9876543210fedcba98",
     });
     expect(afterPass).toContain("Review only the difference between that passed version");

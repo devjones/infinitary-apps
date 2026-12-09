@@ -8,7 +8,7 @@ import { roundLinesWords } from "@shared/vocabulary";
 import { appTool } from "../axi/appToolWords";
 import { deliveryText, USER_WORDS_PRECEDENCE } from "./briefLines";
 import type { SpawnIntent } from "./intentBrief";
-import { type ReviewHistoryEntry, renderReviewHistory } from "./reviewHistory";
+import { grownFrom, type ReviewHistoryEntry, renderReviewHistory } from "./reviewHistory";
 
 /**
  * How a review brief opens when the builder's record holds no words of the
@@ -167,7 +167,8 @@ export type RepairAssessmentFacts = {
 };
 
 /**
- * The reviewer's scope comparison (#411's plan, part outgrow-guidance): the
+ * The reviewer's scope comparison (#411's plan, part outgrow-guidance),
+ * served once the change has grown since its first reviewed round: the
  * wording is the draft that made real reviewers ask on changes that outgrew
  * their plan and stay quiet on ones within it (INF-10953). Code quality is
  * still judged whatever the size of the diff (INF-2645); size is evidence of
@@ -383,7 +384,11 @@ export function renderReviewBrief(
     ...scope,
     // Scope is weighed on the whole change only: a proof read judges no code,
     // and a review after an earlier pass reads only the update's difference.
-    ...(proofRead || passed ? [] : ["", outgrownPlanRules()]),
+    // It is served only once the change grew since its first reviewed round
+    // (the captain's choice), so a change that has not grown pays nothing.
+    ...(proofRead || passed || !grownFrom(facts.history, facts.changeLines)
+      ? []
+      : ["", outgrownPlanRules()]),
     "",
     `${coverage} If you cannot inspect a path, name the gap and do not call that path reviewed. Check sibling sites of each broken invariant and name all affected sites in a finding; trace the normal callers to distinguish an isolated symptom from the whole defect class. Only comment on things that genuinely matter. Be concise and actionable; no generic advice like "add more tests". Do not report styling, formatting, linting, compilation, or type-checking issues. ${fullPass}: do not stop after the first valid finding - continue until you have enumerated all material issues you can substantiate.`,
     "",
