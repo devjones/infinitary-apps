@@ -13,7 +13,7 @@ source:
   "#what-it-shows":
     "d188846b2dd4392d"
   "#swipe-to-decide":
-    "0471042bc2c0f218"
+    "e09f1059c2e57852"
   "#open-a-cards-files":
     "97fd70c6ffe7b5f2"
   "#a-tasks-files-in-one-place":
@@ -109,9 +109,11 @@ Ative **Deslizar para decidir** em Ajustes → **Aparência** para transformar *
 Vem desativado por padrão e fica salvo só naquele iPhone ou iPad.
 
 - Deslize um cartão na direção do botão principal para escolher a ação padrão ou o botão de uma nota.
+- Deslizar funciona do mesmo jeito enquanto um cartão mostra sua conversa.
 - Deslize para o outro lado para deixar uma nota de lado, tocar no único outro botão do cartão ou abrir um menu acima das setas quando o cartão tiver mais de um outro botão ou uma opção vermelha.
 - Deslizar sozinho nunca aciona uma opção vermelha, uma opção respondida no computador, uma ação de Segredos ou um padrão com pergunta obrigatória sem resposta.
-- Um carimbo mostra o nome da opção antes de você soltar, e **Desfazer** segura uma resposta deslizada no celular por 4 segundos antes de enviá-la.
+- Um marcador desliza de trás do cartão e mostra o nome da opção antes de você soltar; quando um deslize não pode decidir, o motivo aparece no topo da tela no lugar das abas.
+- **Desfazer** segura uma resposta deslizada no celular por 4 segundos antes de enviá-la.
 
 Com **Deslizar para decidir** ativado, use as setas abaixo do cartão ou o menu da contagem para navegar entre os cartões sem respondê-los.
 
