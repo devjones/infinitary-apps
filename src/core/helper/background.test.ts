@@ -349,12 +349,23 @@ describe("running in the background on Windows", () => {
     if (!("schtasks" in ctx)) throw new Error("Expected Task Scheduler");
     const service = { label: "previous worker", file: join(ctx.dataDir, "previous.xml") };
     writeInstalled(ctx.dataDir, { service, app: "previous app" });
+    const replacement = serviceLabel(ctx.flavor);
+    const actions: string[][] = [];
+    const lookups: string[] = [];
     const schtasks = Object.assign(
-      async (args: readonly string[]) => ({
-        ok: args[0] !== "/Create" && !args.includes("/DISABLE"),
-        output: "Task Scheduler answer",
-      }),
-      { lookup: async () => "gone" as const },
+      async (args: readonly string[]) => {
+        actions.push([...args]);
+        if (args[0] === "/Create") return { ok: false, output: "ERROR: Access is denied." };
+        if (args[0] === "/Query" && args[2] === replacement)
+          return { ok: false, output: "ERROR: The system cannot find the file specified." };
+        throw new Error(`Unexpected Task Scheduler command: ${args.join(" ")}`);
+      },
+      {
+        lookup: async (label: string) => {
+          lookups.push(label);
+          return label === replacement ? ("gone" as const) : ("unknown" as const);
+        },
+      },
     );
     await expect(
       startInBackground(
@@ -367,8 +378,18 @@ describe("running in the background on Windows", () => {
         },
       ),
     ).resolves.toBe("failed");
+    expect(actions[0]).toEqual([
+      "/Create",
+      "/TN",
+      replacement,
+      "/XML",
+      join(ctx.dataDir, `${replacement}.xml`),
+      "/F",
+    ]);
+    expect(actions).toContainEqual(["/Query", "/TN", replacement, "/XML"]);
+    expect(new Set(lookups)).toEqual(new Set([replacement]));
     expect(readInstalled(ctx.dataDir)).toEqual({ service, app: "previous app" });
-    expect(existsSync(join(ctx.dataDir, `${serviceLabel("dev")}.xml`))).toBe(false);
+    expect(existsSync(join(ctx.dataDir, `${replacement}.xml`))).toBe(false);
   });
 
   it("registers this account's own task that runs the work mode while it is signed in, and starts it now", async () => {
