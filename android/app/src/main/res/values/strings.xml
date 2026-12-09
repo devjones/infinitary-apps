@@ -1975,6 +1975,7 @@
     <string name="feedComputerWorkOn">%1$s can take work again.%2$s</string>
     <string name="feedContainerFinished">Done: everything under it is finished</string>
     <string name="feedContainerStopped">Stopped: nothing under it went ahead</string>
+    <string name="feedCrewActionsAskFirst">Crew actions is Ask first, so this crewmate cannot run commands or edit files until Crew actions is Full access or Automatic review</string>
     <string name="feedDeliveryBatched">batched pull request</string>
     <string name="feedDeliveryInPlace">built in place</string>
     <string name="feedDeliveryLocal">merged locally</string>
@@ -3905,6 +3906,7 @@
     <string name="phoneWorkspaceShow">Show</string>
     <string name="phoneWorkspaceTabs">Tabs</string>
     <string name="placeAs">as %1$s</string>
+    <string name="placeCrewActionsWait">Waiting: only Claude can run a crewmate while Crew actions is not Full access, and no Claude model can take this task. Sign in to Claude in Settings → Intelligence, or choose Full access for Crew actions in Settings → General if your organization allows it.</string>
     <string name="placeHere">here</string>
     <string name="placeOn">on %1$s</string>
     <string name="placeOnOther">on the other computer</string>
@@ -4924,6 +4926,12 @@
     <string name="settingsCostLimitDescriptionUnread">A task and the work under it stop at a safe point and ask you before they spend more.</string>
     <string name="settingsCostLimitSwitchLabel">Ask before a task spends more</string>
     <string name="settingsCostLimitTitle">Ask before a task spends more than</string>
+    <string name="settingsCrewActions">Crew actions</string>
+    <string name="settingsCrewActionsAsk">Ask first</string>
+    <string name="settingsCrewActionsAuto">Automatic review</string>
+    <string name="settingsCrewActionsDescription">How much your crew does without your yes. Full access runs every command and edit. Automatic review has Claude\'s reviewer check each one against your organization\'s rules. Ask first stops before any command or edit. Outside Full access only Claude runs crewmates.</string>
+    <string name="settingsCrewActionsFull">Full access</string>
+    <string name="settingsCrewActionsRunsAs">Your crew runs under %1$s, the nearest mode your organization allows.</string>
     <string name="settingsDecisionUseCardReaderChoice">The crewmate sees which readings did not pass and decides whether to rewrite the card; a card is never held back. Turn this off at any time.</string>
     <string name="settingsDecisionUseCardReaderCost">Two short questions per card. With your own models answering, that takes a few seconds and a little of your plan\'s allowance each time.</string>
     <string name="settingsDecisionUseCardReaderName">Reader check on cards</string>
@@ -5668,6 +5676,8 @@
     <string name="settingsLevelsAlwaysUseLabel">Try %1$s first</string>
     <string name="settingsLevelsAlwaysUseNote">When you don’t name a model for the task, Infinitary tries pinned models before choosing by level.</string>
     <string name="settingsLevelsBoardHint">Drag a model to another level to move it. Hold %1$s as you drop to use it at both. Or choose it to pick its levels.</string>
+    <string name="settingsLevelsCrewActionsHint">Crew actions is %1$s, so only Claude models take crew work. The dashed models stay placed but are not used.</string>
+    <string name="settingsLevelsCrewActionsLeftOut">Not used for crew work while Crew actions is %1$s: only Claude runs crewmates outside Full access.</string>
     <string name="settingsLevelsDefaultReasoning">Default reasoning · %1$s</string>
     <string name="settingsLevelsDropAlready">Already takes %1$s</string>
     <string name="settingsLevelsDropAlso">Also use for %1$s</string>
@@ -5805,6 +5815,9 @@
     <string name="settingsPolicyAddressSignature">Its answer is not signed by a key this computer\'s policy pins.</string>
     <string name="settingsPolicyAddressUnreadable">Unreadable</string>
     <string name="settingsPolicyAllowed">Allowed by your organization.</string>
+    <string name="settingsPolicyAutoReview">Automatic review rules</string>
+    <string name="settingsPolicyAutoReviewOverLimit">More rules than the crew can carry, so Automatic review is not allowed.</string>
+    <string name="settingsPolicyAutoReviewRules">Rules for Claude\'s reviewer: %2$s environment, %1$s allow, %4$s soft deny and %3$s hard deny.</string>
     <string name="settingsPolicyBrowser">Task browsers</string>
     <string name="settingsPolicyBrowserEngine">Built-in browser engine</string>
     <string name="settingsPolicyBrowserEngineOff">Off. The crew\'s browser opens only in an installed Chrome or Edge, in a fresh profile for each browser.</string>
@@ -5845,7 +5858,7 @@
     <string name="settingsPolicyUnknownValues">List values this version does not know</string>
     <string name="settingsPolicyUnknownValuesDescription">%1$s. This version of Infinitary allows and blocks nothing for them.</string>
     <string name="settingsPolicyUnreadable">Policy that could not be read</string>
-    <string name="settingsPolicyUnreadableDescription">Infinitary could not read it, so every other setting above stays off, and MCP servers on this computer stay limited, until it can.</string>
+    <string name="settingsPolicyUnreadableDescription">Infinitary could not read it, so every other setting above stays off, MCP servers on this computer stay limited, and the crew works only under Ask first, until it can.</string>
     <string name="settingsPolicyUsageConnection">Usage reporting</string>
     <string name="settingsPolicyUsageConnectionOff">Off. Your crew’s usage goes to no reporting connection added in Settings.</string>
     <string name="settingsPrivateSitesEmpty">None listed. When a crewmate needs one, your first mate asks you first.</string>

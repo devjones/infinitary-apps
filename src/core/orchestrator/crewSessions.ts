@@ -234,9 +234,12 @@ export class CrewSessions {
           servedSectionAsks: sectionAsks,
         });
     }
+    // Its instructions name the crew's approval mode as the conversation opens.
+    const approvalMode = this.core.options.crewApproval?.(crewmate.machineId).mode;
+    const served = approvalMode ? { ...briefed, approvalMode } : briefed;
     const spec = this.core.options.sessionSpec
-      ? this.core.options.sessionSpec(briefed, binding)
-      : crewmateSessionSpec(this.core.options.paths, briefed, binding);
+      ? this.core.options.sessionSpec(served, binding)
+      : crewmateSessionSpec(this.core.options.paths, served, binding);
     if (
       spec.speed &&
       (binding.backend === "claude" || (spec.model && spec.model.provider !== "openai-codex"))
@@ -258,6 +261,8 @@ export class CrewSessions {
     if (policy.disableClaudePluginSkills) spec.noClaudePluginSkills = true;
     const summaryPoint = this.core.options.summaryPoint;
     if (summaryPoint) spec.compaction = () => summaryCompaction(summaryPoint());
+    const crewApproval = this.core.options.crewApproval;
+    if (crewApproval) spec.approval = () => crewApproval(crewmate.machineId);
     if (runbookSkills && !spec.fenced) spec.runbookSkills = runbookSkills;
     // A computer that runs work resolves its own (`SessionHost`); a fenced
     // session has no shell to commit from.

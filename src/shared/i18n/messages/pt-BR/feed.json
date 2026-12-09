@@ -83,6 +83,7 @@
   "feedComputerWorkOn": "{name} pode aceitar trabalho de novo.{where}",
   "feedContainerFinished": "Concluída: tudo o que está dentro dela terminou",
   "feedContainerStopped": "Parada: nada dentro dela foi adiante",
+  "feedCrewActionsAskFirst": "“Ações da tripulação” está em “Perguntar antes”, então este tripulante não pode rodar comandos nem editar arquivos até que “Ações da tripulação” esteja em “Acesso total” ou “Revisão automática”",
   "feedDeliveryBatched": "solicitação de pull em lote",
   "feedDeliveryInPlace": "feito no local",
   "feedDeliveryLocal": "mesclado localmente",

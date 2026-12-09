@@ -1,4 +1,5 @@
 import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
+import type { ApprovalMode } from "@shared/approvalMode";
 import type { CrewSpeed } from "@shared/crewSpeed";
 import { isCustomApiProvider } from "@shared/customApi";
 import { modelDisplayName } from "@shared/modelDisplayName";
@@ -18,7 +19,7 @@ import {
   starterMap,
   starterSlots,
 } from "@shared/modelSlots";
-import { catalogEntry } from "@shared/providers";
+import { backendForProvider, catalogEntry } from "@shared/providers";
 import type { ModelsCatalogView } from "@shared/quota";
 import { servedModelKey } from "@shared/quota";
 import { levelDefaultReasoning } from "@shared/routingPolicy";
@@ -105,6 +106,12 @@ export type ModelSlotsOptions = {
    */
   speeds?: () => (accountId: string, ref: PiModelRef) => readonly CrewSpeed[] | undefined;
   reasoningCapabilities?: (ref: PiModelRef) => ReasoningCapabilities | undefined;
+  /**
+   * The crew's approval mode on the first mate's computer (docs/managed-policy.md,
+   * "Approval modes"): outside Full access the board marks each model only a
+   * backend other than Claude's serves as left out of the crew's routing.
+   */
+  crewMode?: () => ApprovalMode;
   accounts: () => AccountModels[];
   quotaModels: () => ModelsCatalogView | undefined;
   /**
@@ -488,6 +495,7 @@ export class ModelSlots {
     const accounts = this.options.accounts();
     const listed = this.listedKeysOf(accounts, state);
     const speedsOf = this.options.speeds?.();
+    const crewMode = this.options.crewMode?.() ?? "full";
     const byKey = new Map<string, SlotModelView>();
     for (const account of accounts) {
       for (const model of account.models) {
@@ -545,6 +553,9 @@ export class ModelSlots {
           ...(reasoning ? { reasoning } : {}),
           ...(isMarked(state, key, now) ? { isNew: true as const } : {}),
           ...(account.place ? { place: account.place } : {}),
+          ...(crewMode !== "full" && backendForProvider(model.provider) !== "claude"
+            ? { crewActions: crewMode }
+            : {}),
         });
       }
     }

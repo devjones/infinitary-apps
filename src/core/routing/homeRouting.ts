@@ -1,4 +1,5 @@
 import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
+import type { ApprovalMode } from "@shared/approvalMode";
 import { backendForProvider, CLAUDE_PROVIDER_ID } from "@shared/providers";
 import { servedProviderOf } from "@shared/quota";
 import { antigravityReasoningCapabilities } from "../antigravity/antigravityModels";
@@ -13,6 +14,7 @@ import { createModelCapabilityLookup } from "../pi/modelCapability";
 import type { PiAuthService } from "../pi/piAuth";
 import { piReasoningCapabilities } from "../pi/reasoning";
 import type { QuotaService } from "../quota/quotaService";
+import { LOCAL_MACHINE_ID } from "../session/session";
 import type { StandIns } from "../standIns";
 import type { DecisionStore } from "../storage/decisionStore";
 import type { SettingsStore } from "../storage/settingsStore";
@@ -74,6 +76,8 @@ export function startHomeRouting(options: {
   onSpentAt?: (piProviders: string[], deviceId?: string) => void;
   /** A committed crew decision chose an account that keeps going on credits (`RoutePreview.creditsAt`). */
   onCreditsAt?: (piProviders: string[], deviceId?: string) => void;
+  /** The crew's approval mode on a computer (`Router` option `crewMode`). */
+  crewMode?: (machineId: string) => ApprovalMode;
 }): HomeRouting {
   const { standIns, settings, vault, served, auth, quota, placedWork, ledger, ticker } = options;
   // The routing pool: account-served models plus base-runtime custom
@@ -106,6 +110,7 @@ export function startHomeRouting(options: {
     lastSaid?: DeviceSignIns["lastSaid"];
   } = {};
   const slots = new ModelSlots({
+    ...(options.crewMode ? { crewMode: () => options.crewMode?.(LOCAL_MACHINE_ID) ?? "full" } : {}),
     settings,
     speeds: () => {
       // Each computer's word is read, and narrowed, once for the whole board.
@@ -248,6 +253,7 @@ export function startHomeRouting(options: {
       accounts.crewAccount(provider, model, placed, taskId),
     ...(options.onSpentAt ? { onSpentAt: options.onSpentAt } : {}),
     ...(options.onCreditsAt ? { onCreditsAt: options.onCreditsAt } : {}),
+    ...(options.crewMode ? { crewMode: options.crewMode } : {}),
   });
   return {
     availableModels,

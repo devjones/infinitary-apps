@@ -81,6 +81,7 @@
   "feedComputerWorkOn": "{name} can take work again.{where}",
   "feedContainerFinished": "Done: everything under it is finished",
   "feedContainerStopped": "Stopped: nothing under it went ahead",
+  "feedCrewActionsAskFirst": "Crew actions is Ask first, so this crewmate cannot run commands or edit files until Crew actions is Full access or Automatic review",
   "feedDeliveryBatched": "batched pull request",
   "feedDeliveryInPlace": "built in place",
   "feedDeliveryLocal": "merged locally",

@@ -4,6 +4,7 @@ import {
   allowanceReaderOffersSchema,
 } from "@shared/allowanceReader";
 import { ownStylesSchema } from "@shared/ambientOwn";
+import { type ApprovalMode, approvalModeSchema, DEFAULT_APPROVAL_MODE } from "@shared/approvalMode";
 import { colorThemeSchema } from "@shared/colorThemes";
 import { type CostLimit, costLimitSchema, DEFAULT_COST_LIMIT } from "@shared/costLimit";
 import {
@@ -815,6 +816,21 @@ export class SettingsStore {
 
   setPersonalResourcesEnabled(enabled: boolean): void {
     this.set("personal-resources", enabled);
+  }
+
+  /**
+   * The person's Crew actions pick (Settings → General; docs/managed-policy.md,
+   * "Approval modes"), Full access until they pick another. A value this
+   * build does not offer reads as Full access; the administrator's policy
+   * decides whether the crew runs in it.
+   */
+  getCrewApprovalMode(): ApprovalMode {
+    const parsed = approvalModeSchema.safeParse(this.get("crew-approval-mode"));
+    return parsed.success ? parsed.data : DEFAULT_APPROVAL_MODE;
+  }
+
+  setCrewApprovalMode(mode: ApprovalMode): void {
+    this.set("crew-approval-mode", approvalModeSchema.parse(mode));
   }
 
   /**

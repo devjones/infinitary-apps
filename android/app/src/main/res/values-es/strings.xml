@@ -2042,6 +2042,7 @@
     <string name="feedComputerWorkOn">%1$s puede volver a aceptar trabajo.%2$s</string>
     <string name="feedContainerFinished">Hecho: todo lo que contiene está terminado</string>
     <string name="feedContainerStopped">Detenida: nada de lo que contiene siguió adelante</string>
+    <string name="feedCrewActionsAskFirst">«Acciones de la tripulación» está en «Preguntar antes», así que este tripulante no puede ejecutar comandos ni editar archivos hasta que «Acciones de la tripulación» esté en «Acceso total» o «Revisión automática»</string>
     <string name="feedDeliveryBatched">solicitud de incorporación de cambios por lotes</string>
     <string name="feedDeliveryInPlace">construido en el lugar</string>
     <string name="feedDeliveryLocal">fusionado localmente</string>
@@ -4037,6 +4038,7 @@
     <string name="phoneWorkspaceShow">Mostrar</string>
     <string name="phoneWorkspaceTabs">Pestañas</string>
     <string name="placeAs">como %1$s</string>
+    <string name="placeCrewActionsWait">Esperando: solo Claude puede ejecutar un tripulante mientras «Acciones de la tripulación» no esté en «Acceso total», y ningún modelo de Claude puede tomar esta tarea. Inicia sesión en Claude en Configuración → Inteligencia, o elige «Acceso total» en «Acciones de la tripulación» en Configuración → General si tu organización lo permite.</string>
     <string name="placeHere">aquí</string>
     <string name="placeOn">en %1$s</string>
     <string name="placeOnOther">en la otra computadora</string>
@@ -5102,6 +5104,12 @@
     <string name="settingsCostLimitDescriptionUnread">Una tarea y el trabajo que depende de ella se detienen en un punto seguro y te preguntan antes de gastar más.</string>
     <string name="settingsCostLimitSwitchLabel">Preguntar antes de que una tarea gaste más</string>
     <string name="settingsCostLimitTitle">Preguntar antes de que una tarea gaste más de</string>
+    <string name="settingsCrewActions">Acciones de la tripulación</string>
+    <string name="settingsCrewActionsAsk">Preguntar antes</string>
+    <string name="settingsCrewActionsAuto">Revisión automática</string>
+    <string name="settingsCrewActionsDescription">Cuánto hace tu tripulación sin tu sí. «Acceso total» ejecuta cada comando y cada edición. Con «Revisión automática», el revisor de Claude comprueba cada uno según las reglas de tu organización. «Preguntar antes» se detiene antes de cualquier comando o edición. Fuera de «Acceso total», solo Claude ejecuta a los tripulantes.</string>
+    <string name="settingsCrewActionsFull">Acceso total</string>
+    <string name="settingsCrewActionsRunsAs">Tu tripulación trabaja en «%1$s», el modo más cercano que permite tu organización.</string>
     <string name="settingsDecisionUseCardReaderChoice">El tripulante ve qué lecturas no pasaron y decide si reescribe la tarjeta; nunca se retiene una tarjeta. Desactívalo cuando quieras.</string>
     <string name="settingsDecisionUseCardReaderCost">Dos preguntas breves por tarjeta. Si responden tus propios modelos, cada vez tarda unos segundos y gasta un poco de la asignación de tu plan.</string>
     <string name="settingsDecisionUseCardReaderName">Revisión de lectura en las tarjetas</string>
@@ -5861,6 +5869,8 @@
     <string name="settingsLevelsAlwaysUseLabel">Probar %1$s primero</string>
     <string name="settingsLevelsAlwaysUseNote">Si no indicas un modelo para la tarea, Infinitary prueba los modelos fijados antes de elegir por nivel.</string>
     <string name="settingsLevelsBoardHint">Arrastra un modelo a otro nivel para moverlo. Mantén %1$s al soltarlo para usarlo en ambos. O elígelo para escoger sus niveles.</string>
+    <string name="settingsLevelsCrewActionsHint">«Acciones de la tripulación» está en «%1$s», así que solo los modelos de Claude toman el trabajo de la tripulación. Los modelos con línea discontinua siguen ubicados, pero no se usan.</string>
+    <string name="settingsLevelsCrewActionsLeftOut">No se usa para el trabajo de la tripulación mientras «Acciones de la tripulación» esté en «%1$s»: fuera de «Acceso total», solo Claude ejecuta a los tripulantes.</string>
     <string name="settingsLevelsDefaultReasoning">Razonamiento predeterminado · %1$s</string>
     <string name="settingsLevelsDropAlready">Ya realiza %1$s</string>
     <string name="settingsLevelsDropAlso">Usar también para %1$s</string>
@@ -5999,6 +6009,9 @@
     <string name="settingsPolicyAddressSignature">Su respuesta no está firmada con una clave que fije la directiva de esta computadora.</string>
     <string name="settingsPolicyAddressUnreadable">No legible</string>
     <string name="settingsPolicyAllowed">Permitido por tu organización.</string>
+    <string name="settingsPolicyAutoReview">Reglas de «Revisión automática»</string>
+    <string name="settingsPolicyAutoReviewOverLimit">Hay más reglas de las que la tripulación puede llevar, así que «Revisión automática» no está permitida.</string>
+    <string name="settingsPolicyAutoReviewRules">Reglas del revisor de Claude: %2$s de entorno, %1$s de permitir, %4$s de denegación suave y %3$s de denegación estricta.</string>
     <string name="settingsPolicyBrowser">Navegadores de tareas</string>
     <string name="settingsPolicyBrowserEngine">Motor de navegador integrado</string>
     <string name="settingsPolicyBrowserEngineOff">Desactivado. El navegador de la tripulación solo se abre en un Chrome o Edge instalado, con un perfil nuevo para cada navegador.</string>
@@ -6039,7 +6052,7 @@
     <string name="settingsPolicyUnknownValues">Valores de lista que esta versión no conoce</string>
     <string name="settingsPolicyUnknownValuesDescription">%1$s. Esta versión de Infinitary no permite ni bloquea nada por ellos.</string>
     <string name="settingsPolicyUnreadable">Directiva que no se pudo leer</string>
-    <string name="settingsPolicyUnreadableDescription">Infinitary no pudo leerla, así que cada otro ajuste de arriba sigue desactivado, y los servidores MCP en esta computadora siguen limitados, hasta que pueda.</string>
+    <string name="settingsPolicyUnreadableDescription">Infinitary no pudo leerla, así que cada otro ajuste de arriba sigue desactivado, los servidores MCP en esta computadora siguen limitados y la tripulación solo trabaja en «Preguntar antes», hasta que pueda.</string>
     <string name="settingsPolicyUsageConnection">Informes de uso</string>
     <string name="settingsPolicyUsageConnectionOff">Desactivados. El uso de tu tripulación no va a ninguna conexión de informes añadida en Ajustes.</string>
     <string name="settingsPrivateSitesEmpty">No hay ninguno. Cuando un tripulante necesite uno, tu primer oficial te preguntará primero.</string>

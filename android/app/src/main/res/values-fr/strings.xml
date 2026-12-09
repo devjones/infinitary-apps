@@ -2042,6 +2042,7 @@
     <string name="feedComputerWorkOn">%1$s peut de nouveau prendre du travail.%2$s</string>
     <string name="feedContainerFinished">Terminée : tout ce qu’elle contient est fini</string>
     <string name="feedContainerStopped">Arrêtée : rien de ce qu’elle contient n’a abouti</string>
+    <string name="feedCrewActionsAskFirst">« Actions de l’équipage » est réglé sur « Demander d’abord » : cet équipier ne peut ni exécuter de commandes ni modifier de fichiers tant que « Actions de l’équipage » n’est pas réglé sur « Accès complet » ou « Revue automatique »</string>
     <string name="feedDeliveryBatched">demande de tirage groupée</string>
     <string name="feedDeliveryInPlace">construit sur place</string>
     <string name="feedDeliveryLocal">fusion locale</string>
@@ -4037,6 +4038,7 @@
     <string name="phoneWorkspaceShow">Afficher</string>
     <string name="phoneWorkspaceTabs">Onglets</string>
     <string name="placeAs">sous l’utilisateur %1$s</string>
+    <string name="placeCrewActionsWait">En attente : seul Claude peut faire tourner un équipier tant que « Actions de l’équipage » n’est pas réglé sur « Accès complet », et aucun modèle Claude ne peut prendre cette tâche. Connectez-vous à Claude dans Réglages → Intelligence, ou choisissez « Accès complet » pour « Actions de l’équipage » dans Réglages → Général si votre organisation le permet.</string>
     <string name="placeHere">ici</string>
     <string name="placeOn">sur %1$s</string>
     <string name="placeOnOther">sur l’autre ordinateur</string>
@@ -5102,6 +5104,12 @@
     <string name="settingsCostLimitDescriptionUnread">Une tâche et le travail qui en dépend s’arrêtent à un point sûr et vous demandent avant de dépenser davantage.</string>
     <string name="settingsCostLimitSwitchLabel">Demander avant qu’une tâche dépense davantage</string>
     <string name="settingsCostLimitTitle">Demander avant qu’une tâche dépense plus de</string>
+    <string name="settingsCrewActions">Actions de l’équipage</string>
+    <string name="settingsCrewActionsAsk">Demander d’abord</string>
+    <string name="settingsCrewActionsAuto">Revue automatique</string>
+    <string name="settingsCrewActionsDescription">Ce que votre équipage fait sans votre accord. « Accès complet » exécute chaque commande et chaque modification. Avec « Revue automatique », le relecteur de Claude vérifie chacune selon les règles de votre organisation. « Demander d’abord » s’arrête avant toute commande ou modification. Hors « Accès complet », seul Claude fait tourner les équipiers.</string>
+    <string name="settingsCrewActionsFull">Accès complet</string>
+    <string name="settingsCrewActionsRunsAs">Votre équipage travaille en « %1$s », le mode le plus proche que votre organisation autorise.</string>
     <string name="settingsDecisionUseCardReaderChoice">L’équipier voit quelles lectures n’ont pas réussi et décide s’il réécrit la carte ; une carte n’est jamais retenue. Désactivez-le à tout moment.</string>
     <string name="settingsDecisionUseCardReaderCost">Deux courtes questions par carte. Si vos propres modèles répondent, cela prend chaque fois quelques secondes et un peu de l’allocation de votre forfait.</string>
     <string name="settingsDecisionUseCardReaderName">Vérification de lecture des cartes</string>
@@ -5861,6 +5869,8 @@
     <string name="settingsLevelsAlwaysUseLabel">Essayer %1$s en priorité</string>
     <string name="settingsLevelsAlwaysUseNote">Sans modèle indiqué pour la tâche, Infinitary essaie les modèles épinglés avant de choisir par niveau.</string>
     <string name="settingsLevelsBoardHint">Faites glisser un modèle vers un autre niveau pour le déplacer. Maintenez %1$s en le déposant pour l’utiliser dans les deux. Ou choisissez-le pour sélectionner ses niveaux.</string>
+    <string name="settingsLevelsCrewActionsHint">« Actions de l’équipage » est réglé sur « %1$s » : seuls les modèles Claude prennent le travail de l’équipage. Les modèles en pointillés restent placés mais ne sont pas utilisés.</string>
+    <string name="settingsLevelsCrewActionsLeftOut">Pas utilisé pour le travail de l’équipage tant que « Actions de l’équipage » est réglé sur « %1$s » : hors « Accès complet », seul Claude fait tourner les équipiers.</string>
     <string name="settingsLevelsDefaultReasoning">Raisonnement par défaut · %1$s</string>
     <string name="settingsLevelsDropAlready">Prend déjà en charge %1$s</string>
     <string name="settingsLevelsDropAlso">Utiliser aussi pour %1$s</string>
@@ -5999,6 +6009,9 @@
     <string name="settingsPolicyAddressSignature">Sa réponse n’est signée par aucune clé que fixe la stratégie de cet ordinateur.</string>
     <string name="settingsPolicyAddressUnreadable">Illisible</string>
     <string name="settingsPolicyAllowed">Autorisé par votre organisation.</string>
+    <string name="settingsPolicyAutoReview">Règles de « Revue automatique »</string>
+    <string name="settingsPolicyAutoReviewOverLimit">Plus de règles que l’équipage ne peut en porter, donc « Revue automatique » n’est pas autorisée.</string>
+    <string name="settingsPolicyAutoReviewRules">Règles du relecteur de Claude : %2$s d’environnement, %1$s d’autorisation, %4$s de refus souple et %3$s de refus strict.</string>
     <string name="settingsPolicyBrowser">Navigateurs des tâches</string>
     <string name="settingsPolicyBrowserEngine">Moteur de navigateur intégré</string>
     <string name="settingsPolicyBrowserEngineOff">Désactivé. Le navigateur de l’équipage ne s’ouvre que dans un Chrome ou un Edge installé, avec un nouveau profil pour chaque navigateur.</string>
@@ -6039,7 +6052,7 @@
     <string name="settingsPolicyUnknownValues">Valeurs de liste que cette version ne connaît pas</string>
     <string name="settingsPolicyUnknownValuesDescription">%1$s. Cette version d’Infinitary n’autorise et ne bloque rien pour elles.</string>
     <string name="settingsPolicyUnreadable">Stratégie illisible</string>
-    <string name="settingsPolicyUnreadableDescription">Infinitary n’a pas pu la lire : chaque autre réglage ci-dessus reste désactivé, et les serveurs MCP sur cet ordinateur restent limités, jusqu’à ce qu’il y parvienne.</string>
+    <string name="settingsPolicyUnreadableDescription">Infinitary n’a pas pu la lire : chaque autre réglage ci-dessus reste désactivé, les serveurs MCP sur cet ordinateur restent limités et l’équipage ne travaille qu’en « Demander d’abord », jusqu’à ce qu’il y parvienne.</string>
     <string name="settingsPolicyUsageConnection">Rapports d’utilisation</string>
     <string name="settingsPolicyUsageConnectionOff">Désactivés. L’utilisation de votre équipage ne va vers aucune connexion de rapport ajoutée dans les Réglages.</string>
     <string name="settingsPrivateSitesEmpty">Aucun pour l’instant. Quand un équipier en a besoin d’un, votre second vous demande d’abord.</string>

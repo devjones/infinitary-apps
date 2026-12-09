@@ -1908,6 +1908,7 @@
     <string name="feedComputerWorkOn">%1$s 컴퓨터가 다시 작업을 맡을 수 있어요.%2$s</string>
     <string name="feedContainerFinished">완료: 하위 작업이 모두 끝났어요</string>
     <string name="feedContainerStopped">중지: 하위 작업이 하나도 진행되지 않았어요</string>
+    <string name="feedCrewActionsAskFirst">‘선원들의 동작’이 ‘먼저 묻기’라서, ‘선원들의 동작’을 ‘전체 권한’이나 ‘자동 검토’로 바꿀 때까지 이 선원은 명령을 실행하거나 파일을 편집할 수 없어요</string>
     <string name="feedDeliveryBatched">일괄 끌어오기 요청</string>
     <string name="feedDeliveryInPlace">그 자리에서 만듦</string>
     <string name="feedDeliveryLocal">로컬에서 병합</string>
@@ -3773,6 +3774,7 @@
     <string name="phoneWorkspaceShow">보기</string>
     <string name="phoneWorkspaceTabs">탭</string>
     <string name="placeAs">%1$s(으)로</string>
+    <string name="placeCrewActionsWait">대기 중: ‘선원들의 동작’이 ‘전체 권한’이 아닌 동안에는 Claude만 선원을 실행할 수 있는데, 이 작업을 맡을 수 있는 Claude 모델이 없어요. 설정 → 지능에서 Claude에 로그인하거나, 조직에서 허용한다면 설정 → 일반에서 ‘선원들의 동작’을 ‘전체 권한’으로 선택하세요.</string>
     <string name="placeHere">여기에서</string>
     <string name="placeOn">%1$s에서</string>
     <string name="placeOnOther">다른 컴퓨터에서</string>
@@ -4746,6 +4748,12 @@
     <string name="settingsCostLimitDescriptionUnread">작업과 그 아래의 작업은 안전한 지점에서 멈추고, 더 쓰기 전에 선장님께 물어요.</string>
     <string name="settingsCostLimitSwitchLabel">작업이 더 쓰기 전에 묻기</string>
     <string name="settingsCostLimitTitle">작업이 이 금액보다 더 쓰기 전에 묻기</string>
+    <string name="settingsCrewActions">선원들의 동작</string>
+    <string name="settingsCrewActionsAsk">먼저 묻기</string>
+    <string name="settingsCrewActionsAuto">자동 검토</string>
+    <string name="settingsCrewActionsDescription">선원들이 허락 없이 얼마나 할 수 있는지 정해요. ‘전체 권한’은 모든 명령과 편집을 실행해요. ‘자동 검토’에서는 Claude의 검토자가 조직의 규칙에 맞춰 하나씩 확인해요. ‘먼저 묻기’는 명령이나 편집 전에 항상 멈춰요. ‘전체 권한’이 아니면 Claude만 선원을 실행해요.</string>
+    <string name="settingsCrewActionsFull">전체 권한</string>
+    <string name="settingsCrewActionsRunsAs">선원들은 조직에서 허용하는 가장 가까운 모드인 ‘%1$s’로 일해요.</string>
     <string name="settingsDecisionUseCardReaderChoice">선원은 어떤 확인이 통과하지 못했는지 보고 카드를 고쳐 쓸지 정해요. 카드가 보류되는 일은 없어요. 언제든 끌 수 있어요.</string>
     <string name="settingsDecisionUseCardReaderCost">카드마다 짧은 질문 두 개를 해요. 내 모델이 답하면 매번 몇 초와 사용 한도를 조금 써요.</string>
     <string name="settingsDecisionUseCardReaderName">카드 읽기 확인</string>
@@ -5475,6 +5483,8 @@
     <string name="settingsLevelsAlwaysUseLabel">%1$s 먼저 시도</string>
     <string name="settingsLevelsAlwaysUseNote">작업에 모델을 지정하지 않으면 Infinitary가 수준에 따라 선택하기 전에 고정된 모델을 시도해요.</string>
     <string name="settingsLevelsBoardHint">모델을 다른 수준으로 끌어 옮기세요. 놓을 때 %1$s을(를) 누르고 있으면 두 곳에서 모두 사용해요. 모델을 골라서 수준을 정할 수도 있어요.</string>
+    <string name="settingsLevelsCrewActionsHint">‘선원들의 동작’이 ‘%1$s’라서 Claude 모델만 선원들의 작업을 맡아요. 점선으로 표시된 모델은 자리에 남아 있지만 쓰이지 않아요.</string>
+    <string name="settingsLevelsCrewActionsLeftOut">‘선원들의 동작’이 ‘%1$s’인 동안 선원들의 작업에 쓰이지 않아요. ‘전체 권한’이 아니면 Claude만 선원을 실행해요.</string>
     <string name="settingsLevelsDefaultReasoning">기본 추론 · %1$s</string>
     <string name="settingsLevelsDropAlready">이미 %1$s 담당</string>
     <string name="settingsLevelsDropAlso">%1$s에도 사용</string>
@@ -5611,6 +5621,9 @@
     <string name="settingsPolicyAddressSignature">응답이 이 컴퓨터의 정책이 고정한 키로 서명되지 않았어요.</string>
     <string name="settingsPolicyAddressUnreadable">읽을 수 없음</string>
     <string name="settingsPolicyAllowed">조직에서 허용했어요.</string>
+    <string name="settingsPolicyAutoReview">‘자동 검토’ 규칙</string>
+    <string name="settingsPolicyAutoReviewOverLimit">선원들이 담을 수 있는 것보다 규칙이 많아서 ‘자동 검토’는 허용되지 않아요.</string>
+    <string name="settingsPolicyAutoReviewRules">Claude 검토자의 규칙: 환경 %2$s, 허용 %1$s, 약한 거부 %4$s, 강한 거부 %3$s.</string>
     <string name="settingsPolicyBrowser">작업 브라우저</string>
     <string name="settingsPolicyBrowserEngine">내장 브라우저 엔진</string>
     <string name="settingsPolicyBrowserEngineOff">꺼짐. 크루의 브라우저는 설치된 Chrome이나 Edge에서만, 브라우저마다 새 프로필로 열려요.</string>
@@ -5651,7 +5664,7 @@
     <string name="settingsPolicyUnknownValues">이 버전이 모르는 목록 값</string>
     <string name="settingsPolicyUnknownValuesDescription">%1$s. 이 버전의 Infinitary는 이것들에 대해 아무것도 허용하거나 차단하지 않아요.</string>
     <string name="settingsPolicyUnreadable">읽지 못한 정책</string>
-    <string name="settingsPolicyUnreadableDescription">Infinitary가 이것을 읽지 못해서, 읽을 수 있을 때까지 위의 다른 모든 설정은 꺼진 채로, 이 컴퓨터의 MCP 서버는 제한된 채로 있어요.</string>
+    <string name="settingsPolicyUnreadableDescription">Infinitary가 이것을 읽지 못해서, 읽을 수 있을 때까지 위의 다른 모든 설정은 꺼진 채로, 이 컴퓨터의 MCP 서버는 제한된 채로 있고, 선원들은 ‘먼저 묻기’로만 일해요.</string>
     <string name="settingsPolicyUsageConnection">사용량 보고</string>
     <string name="settingsPolicyUsageConnectionOff">꺼짐. 선원들의 사용량은 설정에서 추가한 보고 연결로 가지 않아요.</string>
     <string name="settingsPrivateSitesEmpty">아직 없어요. 선원에게 필요하면 일등항해사가 먼저 물어봐요.</string>

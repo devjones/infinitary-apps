@@ -1705,6 +1705,7 @@
 "feedComputerWorkOn" = "%1$@ 可以重新接工作了。%2$@";
 "feedContainerFinished" = "完成：底下的項目都已結束";
 "feedContainerStopped" = "已停止：底下沒有任何項目繼續進行";
+"feedCrewActionsAskFirst" = "「船員操作」為「先問過你」，所以在「船員操作」改為「完整存取」或「自動審查」之前，這位船員無法執行指令或編輯檔案";
 "feedDeliveryBatched" = "批次 pull request";
 "feedDeliveryInPlace" = "就地建置";
 "feedDeliveryLocal" = "本機合併";
@@ -3375,6 +3376,7 @@
 "phoneWorkspaceShow" = "顯示";
 "phoneWorkspaceTabs" = "分頁";
 "placeAs" = "以 %1$@ 身分";
+"placeCrewActionsWait" = "等待中：「船員操作」不是「完整存取」時，只有 Claude 能執行船員，而沒有 Claude 模型能接手這項任務。在 設定 → 智慧等級 中登入 Claude，或在組織允許時，於 設定 → 一般 中把「船員操作」設為「完整存取」。";
 "placeHere" = "在這裡";
 "placeOn" = "在 %1$@ 上";
 "placeOnOther" = "在另一台電腦上";
@@ -4210,6 +4212,12 @@
 "settingsCostLimitDescriptionUnread" = "任務和它底下的工作會在安全的時間點停下，先問過你再繼續花費。";
 "settingsCostLimitSwitchLabel" = "任務花更多錢前先問過你";
 "settingsCostLimitTitle" = "任務花費超過此金額前先問過你";
+"settingsCrewActions" = "船員操作";
+"settingsCrewActionsAsk" = "先問過你";
+"settingsCrewActionsAuto" = "自動審查";
+"settingsCrewActionsDescription" = "你的船員在沒有你同意時能做多少。「完整存取」會執行每個指令和每次編輯。「自動審查」會讓 Claude 的審查者依你組織的規則逐一檢查。「先問過你」會在任何指令或編輯之前停下。除了「完整存取」，只有 Claude 執行船員。";
+"settingsCrewActionsFull" = "完整存取";
+"settingsCrewActionsRunsAs" = "你的船員以「%1$@」執行，這是你的組織允許的最接近模式。";
 "settingsDecisionUseCardReaderChoice" = "船員會看到哪些檢查沒有通過，並決定是否改寫卡片；卡片從不會被扣住。你隨時可以關閉它。";
 "settingsDecisionUseCardReaderCost" = "每張卡片兩個簡短問題。由你自己的模型回答時，每次需要幾秒鐘和少量方案額度。";
 "settingsDecisionUseCardReaderName" = "卡片讀者檢查";
@@ -4894,6 +4902,8 @@
 "settingsLevelsAlwaysUseLabel" = "優先嘗試 %1$@";
 "settingsLevelsAlwaysUseNote" = "如果沒有為任務指定模型，Infinitary 會先嘗試釘選的模型，再按等級選擇。";
 "settingsLevelsBoardHint" = "把模型拖到另一個等級即可移動。放下時按住 %1$@，就能在兩個等級都使用。也可以選擇它來挑選等級。";
+"settingsLevelsCrewActionsHint" = "「船員操作」為「%1$@」，所以只有 Claude 模型接手船員的工作。虛線框的模型仍在原位，但不會被使用。";
+"settingsLevelsCrewActionsLeftOut" = "「船員操作」為「%1$@」時不用於船員的工作：除了「完整存取」，只有 Claude 執行船員。";
 "settingsLevelsDefaultReasoning" = "預設推理 · %1$@";
 "settingsLevelsDropAlready" = "已處理%1$@";
 "settingsLevelsDropAlso" = "也用於%1$@";
@@ -5027,6 +5037,9 @@
 "settingsPolicyAddressSignature" = "它的回應沒有用這台電腦的原則固定的金鑰簽署。";
 "settingsPolicyAddressUnreadable" = "無法讀取";
 "settingsPolicyAllowed" = "你的組織允許。";
+"settingsPolicyAutoReview" = "「自動審查」規則";
+"settingsPolicyAutoReviewOverLimit" = "規則多於船員能承載的數量，所以不允許「自動審查」。";
+"settingsPolicyAutoReviewRules" = "Claude 審查者的規則：環境 %2$@ 條，允許 %1$@ 條，軟性拒絕 %4$@ 條，硬性拒絕 %3$@ 條。";
 "settingsPolicyBrowser" = "任務瀏覽器";
 "settingsPolicyBrowserEngine" = "內建瀏覽器引擎";
 "settingsPolicyBrowserEngineOff" = "已關閉。船員的瀏覽器只在已安裝的 Chrome 或 Edge 中開啟，每個瀏覽器使用一個新的設定檔。";
@@ -5067,7 +5080,7 @@
 "settingsPolicyUnknownValues" = "此版本不認識的清單值";
 "settingsPolicyUnknownValuesDescription" = "%1$@。此版本的 Infinitary 不會因它們允許或封鎖任何內容。";
 "settingsPolicyUnreadable" = "無法讀取的原則";
-"settingsPolicyUnreadableDescription" = "Infinitary 無法讀取它，所以在能讀取之前，上面的其他每項設定都保持關閉，這台電腦上的 MCP 伺服器保持受限。";
+"settingsPolicyUnreadableDescription" = "Infinitary 無法讀取它，所以在能讀取之前，上面的其他每項設定都保持關閉，這台電腦上的 MCP 伺服器保持受限，船員只在「先問過你」下工作。";
 "settingsPolicyUsageConnection" = "用量回報";
 "settingsPolicyUsageConnectionOff" = "已關閉。船員的用量不會傳到在設定中新增的任何回報連線。";
 "settingsPrivateSitesEmpty" = "還沒有列出任何網站。船員需要某個網站時，你的大副會先問你。";

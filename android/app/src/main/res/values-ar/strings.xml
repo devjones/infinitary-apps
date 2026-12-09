@@ -2243,6 +2243,7 @@
     <string name="feedComputerWorkOn">يمكن لـ %1$s أخذ العمل مجددًا.%2$s</string>
     <string name="feedContainerFinished">اكتملت: انتهى كل ما تحتها</string>
     <string name="feedContainerStopped">توقفت: لم يمضِ شيء مما تحتها</string>
+    <string name="feedCrewActionsAskFirst">«إجراءات الطاقم» مضبوطة على «السؤال أولًا»، لذا لا يستطيع فرد الطاقم هذا تشغيل الأوامر أو تعديل الملفات حتى تُضبط «إجراءات الطاقم» على «وصول كامل» أو «مراجعة تلقائية»</string>
     <string name="feedDeliveryBatched">طلب سحب مجمّع</string>
     <string name="feedDeliveryInPlace">بناء في المكان</string>
     <string name="feedDeliveryLocal">دمج محلي</string>
@@ -4433,6 +4434,7 @@
     <string name="phoneWorkspaceShow">عرض</string>
     <string name="phoneWorkspaceTabs">علامات التبويب</string>
     <string name="placeAs">باسم %1$s</string>
+    <string name="placeCrewActionsWait">في الانتظار: لا يستطيع تشغيل فرد الطاقم إلا Claude ما دامت «إجراءات الطاقم» ليست «وصول كامل»، ولا يستطيع أي نموذج من Claude تولّي هذه المهمة. سجّل الدخول إلى Claude من الإعدادات ← الذكاء، أو اختر «وصول كامل» لـ«إجراءات الطاقم» من الإعدادات ← عام إن كانت مؤسستك تسمح بذلك.</string>
     <string name="placeHere">هنا</string>
     <string name="placeOn">على %1$s</string>
     <string name="placeOnOther">على الحاسوب الآخر</string>
@@ -5636,6 +5638,12 @@
     <string name="settingsCostLimitDescriptionUnread">تتوقف المهمة والعمل التابع لها عند نقطة آمنة وتسألك قبل إنفاق المزيد.</string>
     <string name="settingsCostLimitSwitchLabel">السؤال قبل أن تنفق المهمة أكثر</string>
     <string name="settingsCostLimitTitle">السؤال قبل أن تنفق المهمة أكثر من</string>
+    <string name="settingsCrewActions">إجراءات الطاقم</string>
+    <string name="settingsCrewActionsAsk">السؤال أولًا</string>
+    <string name="settingsCrewActionsAuto">مراجعة تلقائية</string>
+    <string name="settingsCrewActionsDescription">مقدار ما يفعله طاقمك دون موافقتك. «وصول كامل» يشغّل كل أمر وكل تعديل. وفي «مراجعة تلقائية» يتحقق مراجِع Claude من كل واحد منها وفق قواعد مؤسستك. و«السؤال أولًا» يتوقف قبل أي أمر أو تعديل. وخارج «وصول كامل» لا يشغّل أفراد الطاقم إلا Claude.</string>
+    <string name="settingsCrewActionsFull">وصول كامل</string>
+    <string name="settingsCrewActionsRunsAs">يعمل طاقمك وفق «%1$s»، وهو أقرب وضع تسمح به مؤسستك.</string>
     <string name="settingsDecisionUseCardReaderChoice">يرى فرد الطاقم أي القراءات لم تنجح ويقرر هل يعيد كتابة البطاقة؛ ولا تُحجب بطاقة أبدًا. أوقف هذا متى شئت.</string>
     <string name="settingsDecisionUseCardReaderCost">سؤالان قصيران لكل بطاقة. وحين تجيب نماذجك أنت، يستغرق ذلك بضع ثوانٍ وقدرًا قليلًا من رصيد باقتك في كل مرة.</string>
     <string name="settingsDecisionUseCardReaderName">فحص قراءة البطاقات</string>
@@ -6440,6 +6448,8 @@
     <string name="settingsLevelsAlwaysUseLabel">جرّب %1$s أولاً</string>
     <string name="settingsLevelsAlwaysUseNote">إذا لم تحدد نموذجًا للمهمة، يجرّب Infinitary النماذج المثبّتة قبل الاختيار حسب المستوى.</string>
     <string name="settingsLevelsBoardHint">اسحب نموذجًا إلى مستوى آخر لنقله. اضغط %1$s مع الإفلات لاستخدامه في كليهما. أو اختره لتحديد مستوياته.</string>
+    <string name="settingsLevelsCrewActionsHint">«إجراءات الطاقم» مضبوطة على «%1$s»، لذا لا تتولى عمل الطاقم إلا نماذج Claude. تبقى النماذج ذات الإطار المتقطع في أماكنها لكنها لا تُستخدم.</string>
+    <string name="settingsLevelsCrewActionsLeftOut">لا يُستخدم لعمل الطاقم ما دامت «إجراءات الطاقم» مضبوطة على «%1$s»: خارج «وصول كامل» لا يشغّل أفراد الطاقم إلا Claude.</string>
     <string name="settingsLevelsDefaultReasoning">الاستدلال الافتراضي · %1$s</string>
     <string name="settingsLevelsDropAlready">يتولى %1$s بالفعل</string>
     <string name="settingsLevelsDropAlso">استخدام أيضًا لـ%1$s</string>
@@ -6581,6 +6591,9 @@
     <string name="settingsPolicyAddressSignature">ردّه غير موقّع بمفتاح تثبّته سياسة هذا الحاسوب.</string>
     <string name="settingsPolicyAddressUnreadable">تعذّرت قراءتها</string>
     <string name="settingsPolicyAllowed">تسمح بها مؤسستك.</string>
+    <string name="settingsPolicyAutoReview">قواعد «مراجعة تلقائية»</string>
+    <string name="settingsPolicyAutoReviewOverLimit">القواعد أكثر مما يستطيع الطاقم حمله، لذا «مراجعة تلقائية» غير مسموح بها.</string>
+    <string name="settingsPolicyAutoReviewRules">قواعد مراجِع Claude: البيئة %2$s، والسماح %1$s، والرفض المرن %4$s، والرفض القاطع %3$s.</string>
     <string name="settingsPolicyBrowser">متصفحات المهام</string>
     <string name="settingsPolicyBrowserEngine">محرك المتصفح المدمج</string>
     <string name="settingsPolicyBrowserEngineOff">متوقف. لا يُفتح متصفح الطاقم إلا في Chrome أو Edge مثبّت، بملف تعريف جديد لكل متصفح.</string>
@@ -6621,7 +6634,7 @@
     <string name="settingsPolicyUnknownValues">قيم قوائم لا يعرفها هذا الإصدار</string>
     <string name="settingsPolicyUnknownValuesDescription">%1$s. لا يسمح هذا الإصدار من Infinitary بشيء ولا يحظر شيئًا بسببها.</string>
     <string name="settingsPolicyUnreadable">سياسة تعذّرت قراءتها</string>
-    <string name="settingsPolicyUnreadableDescription">تعذّر على Infinitary قراءتها، لذا يبقى كل إعداد آخر أعلاه متوقفًا، وتبقى خوادم MCP على هذا الحاسوب مقيّدة، حتى يتمكن من قراءتها.</string>
+    <string name="settingsPolicyUnreadableDescription">تعذّر على Infinitary قراءتها، لذا يبقى كل إعداد آخر أعلاه متوقفًا، وتبقى خوادم MCP على هذا الحاسوب مقيّدة، ولا يعمل الطاقم إلا وفق «السؤال أولًا»، حتى يتمكن من قراءتها.</string>
     <string name="settingsPolicyUsageConnection">تقارير الاستخدام</string>
     <string name="settingsPolicyUsageConnectionOff">متوقفة. لا يذهب استخدام طاقمك إلى أي اتصال تقارير مضاف في الإعدادات.</string>
     <string name="settingsPrivateSitesEmpty">لا شيء مدرج. حين يحتاج فرد من الطاقم إلى موقع، يسألك نائب القبطان أولًا.</string>

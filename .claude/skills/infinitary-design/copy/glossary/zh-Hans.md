@@ -26,6 +26,8 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | Always use | 始终使用 | The setting that sends all crew work to one model; quoted as “始终使用” in sentences. |
 | Appearance | 外观 | |
 | Approves secret uses (switch) | 批准机密使用 | The computer's Settings → Devices should show the same words. |
+| Ask first | 先询问 | a Crew actions mode |
+| Automatic review | 自动审查 | a Crew actions mode |
 | Automation / an automation | 自动化 | The Settings section and one scheduled prompt alike, counted with 项. |
 | backlog | 待办列表 | |
 | batch (your approved changes, combined) | 这批改动 | 批量 stays the adjective in 批量检查 and 批量拉取请求. |
@@ -56,6 +58,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | conversation | 对话 | Used instead of session or transcript. |
 | credits (a provider's, paid past the allowance) | 点数 | ChatGPT's Codex credits; Claude's are called extra usage. |
 | crew | 船员 / 船员们 | 船员们 where the sentence needs the group. |
+| Crew actions | 船员操作 | Settings → General's setting |
 | crewmate | 船员 | One helper of the first mate. |
 | custom API (a connection the person adds) | 自定义 API | The Accounts form and its chip; a saved one is a 连接 (connection), and Disconnect is 断开连接. |
 | decision (a card kind) | 决定 | |
@@ -85,6 +88,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | folder picker (the computer's own) | 文件夹选择器 | What Work in a folder on my computer opens; as the file picker is 文件选择器. |
 | font (Settings → Appearance) | 字体 | |
 | forget (a computer, on the phone) | 忘记 | Leave stays 离开. |
+| Full access | 完全访问 | a Crew actions mode |
 | gate (the checks work passes before it merges) | 把关 | The same word as the Rigor setting: 不经过任何把关. |
 | header (an extra request header) | 请求头 | Short form of 请求标头, as Chinese developer docs say it. |
 | held (a batch that stopped) | 暂缓 | The same word as a merge a rule holds (暂缓了它); 暂停 stays for what a person pauses. |

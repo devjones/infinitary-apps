@@ -346,7 +346,7 @@ export function sourceOf<T extends PolicyRules = typeof POLICY_KEY_RULES>(
     unknownValues: [],
   };
   if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) return unreadable;
-  const values: Record<string, boolean | string[]> = {};
+  const values: Record<string, boolean | string[] | Record<string, string[]>> = {};
   const unknownKeys: string[] = [];
   const unknownValues: PolicyUnknownValue[] = [];
   const localValues: Record<string, unknown> = {};
@@ -366,25 +366,35 @@ export function sourceOf<T extends PolicyRules = typeof POLICY_KEY_RULES>(
       values[key] = value;
       continue;
     }
-    if (
-      !Array.isArray(value) ||
-      value.length > POLICY_LIST_ITEMS_MAX ||
-      !value.every(
-        (item): item is string =>
-          typeof item === "string" && item.length <= POLICY_LIST_ITEM_LENGTH_MAX,
-      )
-    )
-      return unreadable;
-    const known: string[] = [];
-    for (const item of new Set(value)) {
-      if (rule.item.safeParse(item).success) known.push(item);
-      else if (unknownValues.length < POLICY_UNKNOWN_VALUES_MAX)
+    /** Lists an item or list name this version does not know; it allows and adds nothing. */
+    const unknown = (item: string): false => {
+      if (unknownValues.length < POLICY_UNKNOWN_VALUES_MAX)
         unknownValues.push({
           key: key.slice(0, POLICY_KEY_LENGTH_MAX),
           value: item.slice(0, POLICY_KEY_LENGTH_MAX),
         });
+      return false;
+    };
+    if (rule.kind === "lists") {
+      // Named lists: an object (a profile's dictionary, a registry subkey of
+      // multi-strings) whose every list is read as any list is.
+      if (typeof value !== "object" || value === null || Array.isArray(value)) return unreadable;
+      const lists: Record<string, string[]> = {};
+      for (const [name, list] of Object.entries(value)) {
+        const items = listItems(list);
+        if (!items) return unreadable;
+        if (!rule.lists.includes(name)) {
+          unknown(name);
+          continue;
+        }
+        lists[name] = items.filter((item) => rule.item.safeParse(item).success || unknown(item));
+      }
+      values[key] = lists;
+      continue;
     }
-    values[key] = known;
+    const items = listItems(value);
+    if (!items) return unreadable;
+    values[key] = items.filter((item) => rule.item.safeParse(item).success || unknown(item));
   }
   const address = addressConfigOf(localValues);
   if (address === "unreadable") return unreadable;
@@ -398,6 +408,24 @@ export function sourceOf<T extends PolicyRules = typeof POLICY_KEY_RULES>(
   };
   if (address) namedAddresses.set(source, address);
   return source;
+}
+
+/**
+ * A list's items once each, or null when it is not an array of strings
+ * within the caps: such a list is never cut, since a shorter block list
+ * would loosen it, so its source is unreadable.
+ */
+function listItems(value: unknown): string[] | null {
+  if (
+    !Array.isArray(value) ||
+    value.length > POLICY_LIST_ITEMS_MAX ||
+    !value.every(
+      (item): item is string =>
+        typeof item === "string" && item.length <= POLICY_LIST_ITEM_LENGTH_MAX,
+    )
+  )
+    return null;
+  return [...new Set(value)];
 }
 
 /** A JSON file's source, or null when the file is not there. */
@@ -468,7 +496,9 @@ const LIST_ENTRY = /^[1-9][0-9]*$/;
  * A registry key's values as the policy reads them: a REG_DWORD of 0 or 1
  * is a switch, a REG_MULTI_SZ a list, and a subkey named for a key whose
  * values are all REG_SZ or REG_EXPAND_SZ named 1, 2, 3... is a list in
- * their order, as Chrome's policies write one. Each item is trimmed, as `reg`
+ * their order, as Chrome's policies write one; a subkey whose values are all
+ * REG_MULTI_SZ is named lists (`autoReview`), each value one list by its
+ * name. Each item is trimmed, as `reg`
  * prints it, so both readers give the same list; PowerShell reports an
  * expandable string as a string, and Constrained Language Mode cannot tell
  * the two apart, so `reg` reads either as one too. Anything else - another type, a subkey with
@@ -488,6 +518,19 @@ export function registryPolicyObject(read: RegistryKeyRead): Record<string, unkn
     else object[name] = `${value.type === "other" ? value.label : value.type} ${value.data}`;
   }
   for (const [name, entries] of read.subkeys) {
+    const multi = [...entries].filter(([, value]) => value.type === "multi");
+    if (multi.length > 0) {
+      object[name] =
+        Object.hasOwn(object, name) || multi.length !== entries.size
+          ? "subkey"
+          : Object.fromEntries(
+              multi.map(([list, value]) => [
+                list,
+                value.type === "multi" ? value.data.map((item) => item.trim()) : [],
+              ]),
+            );
+      continue;
+    }
     const items: [number, string][] = [];
     for (const [entry, value] of entries)
       if (LIST_ENTRY.test(entry) && value.type === "string")

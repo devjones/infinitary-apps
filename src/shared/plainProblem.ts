@@ -105,6 +105,8 @@ export type TypedFailure = {
   refused?: { category?: string };
   /** A Claude Code policy left the client in neither permission bypass nor auto mode (docs/claude-client.md, "A policy that turns bypass off"). */
   bypassWithheld?: true;
+  /** With `bypassWithheld`: the crew's own Crew actions, Ask first, left the client there (docs/managed-policy.md, "Approval modes"). */
+  askFirst?: true;
 };
 
 const PROVIDER_REFUSED_LINE = "the provider refused the crewmate's request";
@@ -323,7 +325,8 @@ export function plainProblemSaid(
   error: string | undefined,
   typed?: TypedFailure,
 ): string | SaidPart {
-  if (typed?.bypassWithheld) return saidPart("feedClaudeBypassWithheld");
+  if (typed?.bypassWithheld)
+    return saidPart(typed.askFirst ? "feedCrewActionsAskFirst" : "feedClaudeBypassWithheld");
   if (typed?.cutOff?.class === "signed_out" && typed.access)
     return CLAUDE_ACCESS_REFUSED_LINE[typed.access];
   // A model held for usage credits is not the plan running out (docs/quota.md, "A hold on one model").
@@ -432,9 +435,14 @@ export function modelRefusalWords(refused: { category?: string }): string {
  */
 export function turnRefusalWords(
   error: string,
-  typed: { refused?: { category?: string } | undefined; bypassWithheld?: true | undefined },
+  typed: {
+    refused?: { category?: string } | undefined;
+    bypassWithheld?: true | undefined;
+    askFirst?: true | undefined;
+  },
 ): string | undefined {
-  if (typed.bypassWithheld) return "permission_mode:bypass_withheld";
+  if (typed.bypassWithheld)
+    return typed.askFirst ? "permission_mode:ask_first" : "permission_mode:bypass_withheld";
   if (typed.refused) return modelRefusalWords(typed.refused);
   return isProviderRefusal(error) ? refusalWords(error) : undefined;
 }
@@ -447,7 +455,10 @@ export function typedFailureOf(
   data: Record<string, unknown> | null | undefined,
 ): TypedFailure | undefined {
   if (data?.failureSignals !== "typed") return undefined;
-  if (data.bypassWithheld === true) return { bypassWithheld: true };
+  if (data.bypassWithheld === true)
+    return data.askFirst === true
+      ? { bypassWithheld: true, askFirst: true }
+      : { bypassWithheld: true };
   const refused = refusedOf(data.refused);
   const cutOff = data.cutOff;
   if (

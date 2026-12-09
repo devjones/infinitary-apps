@@ -25,7 +25,9 @@ A number placeholder sits directly against its counter with no space (「{count}
 | Always use | 常に使う | The setting that sends all crew work to one model; quoted as 「常に使う」 in sentences. |
 | Appearance | 外観 | macOS Japanese. |
 | Approves secret uses (switch) | シークレットの使用を承認 | The computer's Settings → Devices should show the same words. |
+| Ask first | 先に確認 | a Crew actions mode |
 | Asks first | 先に確認 | Merge setting. |
+| Automatic review | 自動レビュー | a Crew actions mode |
 | Automation | 自動化 | Settings section name. |
 | backlog | バックログ | Common in Japanese project tools. |
 | batch (your approved changes, combined) | 一括プルリクエスト | The batch is named by its pull request; バッチ is avoided as jargon. |
@@ -58,6 +60,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | could not start (the Tasks count) | 開始できず | 「1件が開始できず」: short enough for the collapsed Tasks header at the narrowest rail; a task's own status keeps its longer words. |
 | credits (a provider's, paid past the allowance) | クレジット | ChatGPT's Codex credits; Claude's are called extra usage. |
 | crew | 乗組員 | The native ship word reads warmer than クルー and works for one or many. |
+| Crew actions | 乗組員の操作 | Settings → General's setting |
 | crewmate | 乗組員 | Same word as crew; 担当の乗組員 when it means the crewmate assigned to a task. |
 | custom API (a connection the person adds) | カスタム API | A saved one is a 接続, and Disconnect is 接続を解除. |
 | decision (card kind) | 判断 | Short label for a card with choices. |
@@ -91,6 +94,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | folder picker | フォルダの選択画面 | The system window for choosing a folder, as the app's own message names it. |
 | font (Settings → Appearance) | フォント | |
 | forget (a computer, on the phone) | 登録を解除 | Kept apart from 削除 (Remove) and 離脱 (Leave). |
+| Full access | フルアクセス | a Crew actions mode |
 | gate | 関門 | The checks work passes before it merges; ゲート would read as a physical gate. |
 | header (an extra request header) | ヘッダー | Long-vowel mark. |
 | held (a batch that stopped) | 保留中 | The same word as a merge a rule holds (保留しています); 一時停止 stays for what a person pauses. |

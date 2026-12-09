@@ -1908,6 +1908,7 @@
     <string name="feedComputerWorkOn">%1$s có thể nhận công việc trở lại.%2$s</string>
     <string name="feedContainerFinished">Xong: mọi mục bên dưới đã hoàn tất</string>
     <string name="feedContainerStopped">Đã dừng: không có mục nào bên dưới tiếp tục</string>
+    <string name="feedCrewActionsAskFirst">“Thao tác của thủy thủ đoàn” đang là “Hỏi trước”, nên thủy thủ này không thể chạy lệnh hay sửa tệp cho đến khi “Thao tác của thủy thủ đoàn” là “Toàn quyền” hoặc “Rà soát tự động”</string>
     <string name="feedDeliveryBatched">pull request theo lô</string>
     <string name="feedDeliveryInPlace">xây dựng tại chỗ</string>
     <string name="feedDeliveryLocal">gộp cục bộ</string>
@@ -3773,6 +3774,7 @@
     <string name="phoneWorkspaceShow">Hiển thị</string>
     <string name="phoneWorkspaceTabs">Thẻ mục</string>
     <string name="placeAs">dưới tên người dùng %1$s</string>
+    <string name="placeCrewActionsWait">Đang chờ: chỉ Claude mới chạy được thủy thủ khi “Thao tác của thủy thủ đoàn” không phải là “Toàn quyền”, và không mô hình Claude nào nhận được tác vụ này. Hãy đăng nhập Claude trong Cài đặt → Trí tuệ, hoặc chọn “Toàn quyền” cho “Thao tác của thủy thủ đoàn” trong Cài đặt → Chung nếu tổ chức của bạn cho phép.</string>
     <string name="placeHere">tại đây</string>
     <string name="placeOn">trên %1$s</string>
     <string name="placeOnOther">trên máy tính kia</string>
@@ -4746,6 +4748,12 @@
     <string name="settingsCostLimitDescriptionUnread">Một tác vụ và các công việc thuộc tác vụ đó sẽ dừng ở điểm an toàn và hỏi bạn trước khi chi thêm.</string>
     <string name="settingsCostLimitSwitchLabel">Hỏi trước khi tác vụ chi thêm</string>
     <string name="settingsCostLimitTitle">Hỏi trước khi tác vụ chi nhiều hơn</string>
+    <string name="settingsCrewActions">Thao tác của thủy thủ đoàn</string>
+    <string name="settingsCrewActionsAsk">Hỏi trước</string>
+    <string name="settingsCrewActionsAuto">Rà soát tự động</string>
+    <string name="settingsCrewActionsDescription">Thủy thủ đoàn của bạn được làm đến đâu khi chưa có sự đồng ý của bạn. “Toàn quyền” chạy mọi lệnh và mọi chỉnh sửa. Với “Rà soát tự động”, trình rà soát của Claude kiểm tra từng lệnh và chỉnh sửa theo quy tắc của tổ chức bạn. “Hỏi trước” dừng lại trước mọi lệnh hay chỉnh sửa. Ngoài “Toàn quyền”, chỉ Claude chạy thủy thủ.</string>
+    <string name="settingsCrewActionsFull">Toàn quyền</string>
+    <string name="settingsCrewActionsRunsAs">Thủy thủ đoàn của bạn chạy ở chế độ “%1$s”, chế độ gần nhất mà tổ chức của bạn cho phép.</string>
     <string name="settingsDecisionUseCardReaderChoice">Thủy thủ sẽ thấy những mục đọc nào chưa đạt và quyết định có viết lại thẻ hay không; thẻ không bao giờ bị giữ lại. Bạn có thể tắt bất cứ lúc nào.</string>
     <string name="settingsDecisionUseCardReaderCost">Hai câu hỏi ngắn cho mỗi thẻ. Khi dùng chính mô hình của bạn để trả lời, mỗi lần tốn vài giây và một ít hạn mức gói của bạn.</string>
     <string name="settingsDecisionUseCardReaderName">Kiểm tra độ rõ ràng trên thẻ</string>
@@ -5475,6 +5483,8 @@
     <string name="settingsLevelsAlwaysUseLabel">Thử %1$s trước</string>
     <string name="settingsLevelsAlwaysUseNote">Khi bạn không chỉ định mô hình cho tác vụ, Infinitary sẽ thử các mô hình đã ghim trước khi chọn theo mức.</string>
     <string name="settingsLevelsBoardHint">Kéo một mô hình sang mức khác để di chuyển. Giữ %1$s khi thả để dùng ở cả hai mức. Hoặc chọn mô hình để chọn các mức của nó.</string>
+    <string name="settingsLevelsCrewActionsHint">“Thao tác của thủy thủ đoàn” đang là “%1$s”, nên chỉ mô hình Claude nhận việc của thủy thủ đoàn. Các mô hình viền nét đứt vẫn nằm trong mức nhưng không được dùng.</string>
+    <string name="settingsLevelsCrewActionsLeftOut">Không dùng cho việc của thủy thủ đoàn khi “Thao tác của thủy thủ đoàn” là “%1$s”: ngoài “Toàn quyền”, chỉ Claude chạy thủy thủ.</string>
     <string name="settingsLevelsDefaultReasoning">Suy luận mặc định · %1$s</string>
     <string name="settingsLevelsDropAlready">Đã dùng cho mức %1$s</string>
     <string name="settingsLevelsDropAlso">Cũng dùng cho mức %1$s</string>
@@ -5611,6 +5621,9 @@
     <string name="settingsPolicyAddressSignature">Câu trả lời của nó không được ký bằng khóa mà chính sách của máy tính này ghim.</string>
     <string name="settingsPolicyAddressUnreadable">Không đọc được</string>
     <string name="settingsPolicyAllowed">Được tổ chức của bạn cho phép.</string>
+    <string name="settingsPolicyAutoReview">Quy tắc “Rà soát tự động”</string>
+    <string name="settingsPolicyAutoReviewOverLimit">Số quy tắc nhiều hơn mức thủy thủ đoàn mang được, nên “Rà soát tự động” không được phép.</string>
+    <string name="settingsPolicyAutoReviewRules">Quy tắc cho trình rà soát của Claude: %2$s môi trường, %1$s cho phép, %4$s từ chối mềm và %3$s từ chối cứng.</string>
     <string name="settingsPolicyBrowser">Trình duyệt tác vụ</string>
     <string name="settingsPolicyBrowserEngine">Bộ máy trình duyệt tích hợp</string>
     <string name="settingsPolicyBrowserEngineOff">Tắt. Trình duyệt của thủy thủ đoàn chỉ mở trong Chrome hoặc Edge đã cài đặt, mỗi trình duyệt với một hồ sơ mới.</string>
@@ -5651,7 +5664,7 @@
     <string name="settingsPolicyUnknownValues">Giá trị danh sách mà phiên bản này không biết</string>
     <string name="settingsPolicyUnknownValuesDescription">%1$s. Phiên bản Infinitary này không cho phép hay chặn gì vì chúng.</string>
     <string name="settingsPolicyUnreadable">Chính sách không đọc được</string>
-    <string name="settingsPolicyUnreadableDescription">Infinitary không đọc được nó, nên mọi cài đặt khác ở trên vẫn tắt, và máy chủ MCP trên máy tính này vẫn bị giới hạn, cho đến khi đọc được.</string>
+    <string name="settingsPolicyUnreadableDescription">Infinitary không đọc được nó, nên mọi cài đặt khác ở trên vẫn tắt, máy chủ MCP trên máy tính này vẫn bị giới hạn, và thủy thủ đoàn chỉ làm việc ở chế độ “Hỏi trước”, cho đến khi đọc được.</string>
     <string name="settingsPolicyUsageConnection">Báo cáo sử dụng</string>
     <string name="settingsPolicyUsageConnectionOff">Tắt. Mức sử dụng của thủy thủ đoàn không đến kết nối báo cáo nào được thêm trong Cài đặt.</string>
     <string name="settingsPrivateSitesEmpty">Chưa có trang nào trong danh sách. Khi một thủy thủ cần truy cập, thuyền phó sẽ hỏi bạn trước.</string>

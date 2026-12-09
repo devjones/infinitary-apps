@@ -24,6 +24,8 @@ Particles after a filled value are avoided by word order, or written in the pair
 | Always use | 항상 사용 | The model setting that skips levels |
 | Appearance | 모양 | As macOS's Korean System Settings names it |
 | Approves secret uses (switch) | 비밀 정보 사용 승인 | The computer's Settings → Devices should show the same words. |
+| Ask first | 먼저 묻기 | a Crew actions mode |
+| Automatic review | 자동 검토 | a Crew actions mode |
 | Automation | 자동화 | |
 | autonomy | (not used) | 알아서 병합 / 먼저 물어봄 instead |
 | backlog | 백로그 | |
@@ -54,6 +56,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | conversation | 대화 | Replaces session and transcript; "The crewmate's session" is 선원의 대화 |
 | credits (a provider's, paid past the allowance) | 크레딧 | ChatGPT's Codex credits; Claude's are called extra usage. |
 | crew | 선원들 | The first mate's helpers as a group |
+| Crew actions | 선원들의 동작 | Settings → General's setting |
 | crewmate | 선원 | One helper; "Crewmate" as a tab label is 선원 |
 | custom API | 사용자 지정 API | A connection to a model server the person adds themselves; macOS Korean says 사용자 지정 |
 | Decision / Note / Attention | 결정 / 알림 / 주의 | Card kinds |
@@ -84,6 +87,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | folder picker | 폴더 선택 창 | The system window for choosing a folder, as the app's own message names it. |
 | font (Settings → Appearance) | 글꼴 | |
 | forget (a computer, on the phone) | 지우기 | As iOS forgets a network; kept apart from 제거 and 나가기. |
+| Full access | 전체 권한 | a Crew actions mode |
 | gate | 관문 | What work passes before it merges; kept apart from 검사 |
 | header (a request header) | 헤더 | Only in the custom API form and the usage reporting form, where the person types header names |
 | held (a batch that stopped) | 보류 | 보류됨, 보류 중; 일시 정지 stays for what a person pauses |

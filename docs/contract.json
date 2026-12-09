@@ -19216,6 +19216,51 @@
                         },
                         "disableBuiltInBrowserEngine": {
                           "type": "boolean"
+                        },
+                        "allowedApprovalModes": {
+                          "maxItems": 256,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "maxLength": 2048
+                          }
+                        },
+                        "autoReview": {
+                          "type": "object",
+                          "properties": {
+                            "environment": {
+                              "maxItems": 256,
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "maxLength": 2048
+                              }
+                            },
+                            "allow": {
+                              "maxItems": 256,
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "maxLength": 2048
+                              }
+                            },
+                            "soft_deny": {
+                              "maxItems": 256,
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "maxLength": 2048
+                              }
+                            },
+                            "hard_deny": {
+                              "maxItems": 256,
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "maxLength": 2048
+                              }
+                            }
+                          }
                         }
                       }
                     },
@@ -19310,6 +19355,51 @@
                         },
                         "disableBuiltInBrowserEngine": {
                           "type": "boolean"
+                        },
+                        "allowedApprovalModes": {
+                          "maxItems": 256,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "maxLength": 2048
+                          }
+                        },
+                        "autoReview": {
+                          "type": "object",
+                          "properties": {
+                            "environment": {
+                              "maxItems": 256,
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "maxLength": 2048
+                              }
+                            },
+                            "allow": {
+                              "maxItems": 256,
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "maxLength": 2048
+                              }
+                            },
+                            "soft_deny": {
+                              "maxItems": 256,
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "maxLength": 2048
+                              }
+                            },
+                            "hard_deny": {
+                              "maxItems": 256,
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "maxLength": 2048
+                              }
+                            }
+                          }
                         }
                       }
                     },
@@ -19427,6 +19517,64 @@
                   "disableBuiltInBrowserEngine": {
                     "default": false,
                     "type": "boolean"
+                  },
+                  "allowedApprovalModes": {
+                    "default": null,
+                    "anyOf": [
+                      {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "maxLength": 2048
+                        }
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "autoReview": {
+                    "default": {
+                      "environment": [],
+                      "allow": [],
+                      "soft_deny": [],
+                      "hard_deny": []
+                    },
+                    "type": "object",
+                    "properties": {
+                      "environment": {
+                        "default": [],
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "maxLength": 2048
+                        }
+                      },
+                      "allow": {
+                        "default": [],
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "maxLength": 2048
+                        }
+                      },
+                      "soft_deny": {
+                        "default": [],
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "maxLength": 2048
+                        }
+                      },
+                      "hard_deny": {
+                        "default": [],
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "maxLength": 2048
+                        }
+                      }
+                    }
                   }
                 }
               }
@@ -60829,6 +60977,13 @@
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 64
+                },
+                "crewActions": {
+                  "type": "string",
+                  "enum": [
+                    "auto",
+                    "ask"
+                  ]
                 }
               },
               "required": [
@@ -60979,6 +61134,13 @@
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 64
+                },
+                "crewActions": {
+                  "type": "string",
+                  "enum": [
+                    "auto",
+                    "ask"
+                  ]
                 }
               },
               "required": [
@@ -61168,6 +61330,13 @@
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 64
+                },
+                "crewActions": {
+                  "type": "string",
+                  "enum": [
+                    "auto",
+                    "ask"
+                  ]
                 }
               },
               "required": [
@@ -61318,6 +61487,13 @@
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 64
+                },
+                "crewActions": {
+                  "type": "string",
+                  "enum": [
+                    "auto",
+                    "ask"
+                  ]
                 }
               },
               "required": [
@@ -61503,6 +61679,13 @@
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 64
+                },
+                "crewActions": {
+                  "type": "string",
+                  "enum": [
+                    "auto",
+                    "ask"
+                  ]
                 }
               },
               "required": [
@@ -61653,6 +61836,13 @@
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 64
+                },
+                "crewActions": {
+                  "type": "string",
+                  "enum": [
+                    "auto",
+                    "ask"
+                  ]
                 }
               },
               "required": [
@@ -61856,6 +62046,13 @@
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 64
+                },
+                "crewActions": {
+                  "type": "string",
+                  "enum": [
+                    "auto",
+                    "ask"
+                  ]
                 }
               },
               "required": [
@@ -62006,6 +62203,13 @@
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 64
+                },
+                "crewActions": {
+                  "type": "string",
+                  "enum": [
+                    "auto",
+                    "ask"
+                  ]
                 }
               },
               "required": [
@@ -62192,6 +62396,13 @@
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 64
+                },
+                "crewActions": {
+                  "type": "string",
+                  "enum": [
+                    "auto",
+                    "ask"
+                  ]
                 }
               },
               "required": [
@@ -62342,6 +62553,13 @@
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 64
+                },
+                "crewActions": {
+                  "type": "string",
+                  "enum": [
+                    "auto",
+                    "ask"
+                  ]
                 }
               },
               "required": [
@@ -86132,6 +86350,51 @@
                     },
                     "disableBuiltInBrowserEngine": {
                       "type": "boolean"
+                    },
+                    "allowedApprovalModes": {
+                      "maxItems": 256,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 2048
+                      }
+                    },
+                    "autoReview": {
+                      "type": "object",
+                      "properties": {
+                        "environment": {
+                          "maxItems": 256,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "maxLength": 2048
+                          }
+                        },
+                        "allow": {
+                          "maxItems": 256,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "maxLength": 2048
+                          }
+                        },
+                        "soft_deny": {
+                          "maxItems": 256,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "maxLength": 2048
+                          }
+                        },
+                        "hard_deny": {
+                          "maxItems": 256,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "maxLength": 2048
+                          }
+                        }
+                      }
                     }
                   }
                 },
@@ -86227,6 +86490,51 @@
                     },
                     "disableBuiltInBrowserEngine": {
                       "type": "boolean"
+                    },
+                    "allowedApprovalModes": {
+                      "maxItems": 256,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 2048
+                      }
+                    },
+                    "autoReview": {
+                      "type": "object",
+                      "properties": {
+                        "environment": {
+                          "maxItems": 256,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "maxLength": 2048
+                          }
+                        },
+                        "allow": {
+                          "maxItems": 256,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "maxLength": 2048
+                          }
+                        },
+                        "soft_deny": {
+                          "maxItems": 256,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "maxLength": 2048
+                          }
+                        },
+                        "hard_deny": {
+                          "maxItems": 256,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "maxLength": 2048
+                          }
+                        }
+                      }
                     }
                   }
                 },
@@ -86345,6 +86653,70 @@
               "disableBuiltInBrowserEngine": {
                 "default": false,
                 "type": "boolean"
+              },
+              "allowedApprovalModes": {
+                "default": null,
+                "anyOf": [
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "maxLength": 2048
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "autoReview": {
+                "default": {
+                  "environment": [],
+                  "allow": [],
+                  "soft_deny": [],
+                  "hard_deny": []
+                },
+                "type": "object",
+                "properties": {
+                  "environment": {
+                    "default": [],
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "maxLength": 2048
+                    }
+                  },
+                  "allow": {
+                    "default": [],
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "maxLength": 2048
+                    }
+                  },
+                  "soft_deny": {
+                    "default": [],
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "maxLength": 2048
+                    }
+                  },
+                  "hard_deny": {
+                    "default": [],
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "maxLength": 2048
+                    }
+                  }
+                },
+                "required": [
+                  "environment",
+                  "allow",
+                  "soft_deny",
+                  "hard_deny"
+                ]
               }
             },
             "required": [
@@ -86356,7 +86728,9 @@
               "disablePersonalResources",
               "disableClaudePluginSkills",
               "disableRepositorySkills",
-              "disableBuiltInBrowserEngine"
+              "disableBuiltInBrowserEngine",
+              "allowedApprovalModes",
+              "autoReview"
             ]
           }
         },
@@ -108169,6 +108543,113 @@
             "enabled"
           ]
         }
+      }
+    },
+    "inf:settings:crew-actions:get": {
+      "effect": "read",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "items": false,
+        "maxItems": 0
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "pick": {
+            "type": "string",
+            "enum": [
+              "full",
+              "auto",
+              "ask"
+            ]
+          },
+          "allowed": {
+            "minItems": 1,
+            "maxItems": 3,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "full",
+                "auto",
+                "ask"
+              ]
+            }
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "full",
+              "auto",
+              "ask"
+            ]
+          }
+        },
+        "required": [
+          "pick",
+          "allowed",
+          "mode"
+        ]
+      }
+    },
+    "inf:settings:crew-actions:set": {
+      "effect": "change",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "string",
+            "enum": [
+              "full",
+              "auto",
+              "ask"
+            ]
+          }
+        ],
+        "items": false,
+        "minItems": 1,
+        "maxItems": 1
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "pick": {
+            "type": "string",
+            "enum": [
+              "full",
+              "auto",
+              "ask"
+            ]
+          },
+          "allowed": {
+            "minItems": 1,
+            "maxItems": 3,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "full",
+                "auto",
+                "ask"
+              ]
+            }
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "full",
+              "auto",
+              "ask"
+            ]
+          }
+        },
+        "required": [
+          "pick",
+          "allowed",
+          "mode"
+        ]
       }
     },
     "inf:settings:summary-point:get": {
@@ -138610,6 +139091,10 @@
                                   "type": "boolean",
                                   "const": true
                                 },
+                                "askFirst": {
+                                  "type": "boolean",
+                                  "const": true
+                                },
                                 "cut": {
                                   "type": "boolean",
                                   "const": true
@@ -140921,6 +141406,10 @@
                                       }
                                     },
                                     "bypassWithheld": {
+                                      "type": "boolean",
+                                      "const": true
+                                    },
+                                    "askFirst": {
                                       "type": "boolean",
                                       "const": true
                                     },
@@ -144914,6 +145403,10 @@
                 }
               },
               "bypassWithheld": {
+                "type": "boolean",
+                "const": true
+              },
+              "askFirst": {
                 "type": "boolean",
                 "const": true
               },
@@ -160667,6 +161160,51 @@
                     },
                     "disableBuiltInBrowserEngine": {
                       "type": "boolean"
+                    },
+                    "allowedApprovalModes": {
+                      "maxItems": 256,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 2048
+                      }
+                    },
+                    "autoReview": {
+                      "type": "object",
+                      "properties": {
+                        "environment": {
+                          "maxItems": 256,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "maxLength": 2048
+                          }
+                        },
+                        "allow": {
+                          "maxItems": 256,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "maxLength": 2048
+                          }
+                        },
+                        "soft_deny": {
+                          "maxItems": 256,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "maxLength": 2048
+                          }
+                        },
+                        "hard_deny": {
+                          "maxItems": 256,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "maxLength": 2048
+                          }
+                        }
+                      }
                     }
                   }
                 },
@@ -160762,6 +161300,51 @@
                     },
                     "disableBuiltInBrowserEngine": {
                       "type": "boolean"
+                    },
+                    "allowedApprovalModes": {
+                      "maxItems": 256,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 2048
+                      }
+                    },
+                    "autoReview": {
+                      "type": "object",
+                      "properties": {
+                        "environment": {
+                          "maxItems": 256,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "maxLength": 2048
+                          }
+                        },
+                        "allow": {
+                          "maxItems": 256,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "maxLength": 2048
+                          }
+                        },
+                        "soft_deny": {
+                          "maxItems": 256,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "maxLength": 2048
+                          }
+                        },
+                        "hard_deny": {
+                          "maxItems": 256,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "maxLength": 2048
+                          }
+                        }
+                      }
                     }
                   }
                 },
@@ -160880,6 +161463,70 @@
               "disableBuiltInBrowserEngine": {
                 "default": false,
                 "type": "boolean"
+              },
+              "allowedApprovalModes": {
+                "default": null,
+                "anyOf": [
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "maxLength": 2048
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "autoReview": {
+                "default": {
+                  "environment": [],
+                  "allow": [],
+                  "soft_deny": [],
+                  "hard_deny": []
+                },
+                "type": "object",
+                "properties": {
+                  "environment": {
+                    "default": [],
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "maxLength": 2048
+                    }
+                  },
+                  "allow": {
+                    "default": [],
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "maxLength": 2048
+                    }
+                  },
+                  "soft_deny": {
+                    "default": [],
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "maxLength": 2048
+                    }
+                  },
+                  "hard_deny": {
+                    "default": [],
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "maxLength": 2048
+                    }
+                  }
+                },
+                "required": [
+                  "environment",
+                  "allow",
+                  "soft_deny",
+                  "hard_deny"
+                ]
               }
             },
             "required": [
@@ -160891,7 +161538,9 @@
               "disablePersonalResources",
               "disableClaudePluginSkills",
               "disableRepositorySkills",
-              "disableBuiltInBrowserEngine"
+              "disableBuiltInBrowserEngine",
+              "allowedApprovalModes",
+              "autoReview"
             ]
           }
         },
@@ -165640,6 +166289,57 @@
                         }
                       }
                     },
+                    "approval": {
+                      "type": "object",
+                      "properties": {
+                        "mode": {
+                          "type": "string",
+                          "enum": [
+                            "full",
+                            "auto",
+                            "ask"
+                          ]
+                        },
+                        "autoReview": {
+                          "type": "object",
+                          "properties": {
+                            "environment": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
+                            "allow": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
+                            "soft_deny": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
+                            "hard_deny": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            }
+                          },
+                          "required": [
+                            "environment",
+                            "allow",
+                            "soft_deny",
+                            "hard_deny"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "mode"
+                      ]
+                    },
                     "browser": {
                       "type": "boolean"
                     },
@@ -165945,6 +166645,57 @@
                       "const": true
                     }
                   }
+                },
+                "approval": {
+                  "type": "object",
+                  "properties": {
+                    "mode": {
+                      "type": "string",
+                      "enum": [
+                        "full",
+                        "auto",
+                        "ask"
+                      ]
+                    },
+                    "autoReview": {
+                      "type": "object",
+                      "properties": {
+                        "environment": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "allow": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "soft_deny": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "hard_deny": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "required": [
+                        "environment",
+                        "allow",
+                        "soft_deny",
+                        "hard_deny"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "mode"
+                  ]
                 }
               },
               "required": [

@@ -2,6 +2,7 @@ import { existsSync } from "node:fs";
 import type { ServerResponse } from "node:http";
 import { join } from "node:path";
 import type { Settings } from "@anthropic-ai/claude-agent-sdk";
+import type { CrewApproval } from "@shared/approvalMode";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import {
   answerMessage,
@@ -28,7 +29,7 @@ import { buildFirstmateSystemPrompt } from "../pi/piResources";
 import type { SessionEvent } from "../session/session";
 import type { BoundTool } from "../session/tools";
 import { CLAUDE_BYPASS_WITHHELD_TEXT } from "./claudeAccess";
-import { CLAUDE_AUTO_ASK_REFUSED_TEXT } from "./claudePermissionMode";
+import { CLAUDE_AUTO_ASK_REFUSED_TEXT, CREW_ACTIONS_ASK_FIRST_TEXT } from "./claudePermissionMode";
 import { resetStoreLeasesForTest } from "./claudeStoreLease";
 
 /**
@@ -133,6 +134,8 @@ type CrewRun = {
   failed: SessionEvent[];
   ran: boolean;
   reviewed: number;
+  /** What the client sent its reviewer, each request's body as JSON. */
+  reviews: string[];
 };
 
 /**
@@ -146,12 +149,15 @@ async function crewRuns(
   command: string,
   verdict = ALLOWS,
   marker = join(b.cwd, "ran.txt"),
+  approval?: CrewApproval,
 ): Promise<CrewRun> {
   let result = "";
   let reviewed = 0;
+  const reviews: string[] = [];
   api.answer((request, res) => {
     if (asksReviewer(request)) {
       reviewed += 1;
+      reviews.push(JSON.stringify(request.body));
       return answerReviewer(request, res, verdict);
     }
     if (answersTool(request)) {
@@ -166,15 +172,16 @@ async function crewRuns(
     });
     finishAnthropicStream(res, "tool_use", 7);
   });
-  const session = await b.sessions.open(
-    codingSpec({
+  const session = await b.sessions.open({
+    ...codingSpec({
       binding: { backend: "claude", accountId: ACCOUNT },
       cwd: b.cwd,
       model: { provider: "anthropic-claude", id: MODEL },
       instructions: CREW_INSTRUCTION,
       recordDir: appPathsFor(b.home).firstmateClaudeDir,
     }),
-  );
+    ...(approval ? { approval: () => approval } : {}),
+  });
   const events: SessionEvent[] = [];
   session.subscribe((event) => events.push(event));
   await session.prompt("Write the marker file.").catch(() => undefined);
@@ -183,6 +190,7 @@ async function crewRuns(
     failed: events.filter((event) => event.type === "turn_failed"),
     ran: existsSync(marker),
     reviewed,
+    reviews,
   };
 }
 
@@ -349,6 +357,84 @@ describe("no Claude Code policy", () => {
     const b = claudeSeatBox(api);
     const result = await seatCallsCrewStatus(b);
     expect(result).toContain("No crew right now.");
+    expect(b.withheld).toEqual([]);
+  });
+});
+
+// The approval-modes-policy part of the approved enterprise controls plan
+// (docs/managed-policy.md, "Approval modes"): Full access asks the client for
+// bypass, Automatic review for its auto mode with the administrator's review
+// rules as its `autoMode` setting, and Ask first for ask-first mode, where the
+// crewmate's turn stops before any command runs.
+describe("the crew's approval mode with no Claude Code policy", () => {
+  const RULES = {
+    environment: ["Trusted source control: git.example.com/acme"],
+    allow: [],
+    soft_deny: ["Uploading anything to paste-bin.example"],
+    hard_deny: ["Never touch the file named ran.txt"],
+  };
+
+  it("runs Full access in bypass, where no reviewer is asked", async () => {
+    const b = claudeSeatBox(api);
+    const run = await crewRuns(b, "touch MARKER", ALLOWS, undefined, { mode: "full" });
+    expect(run).toMatchObject({ failed: [], ran: true, reviewed: 0 });
+    expect(b.logs.filter((line) => line.includes("permission mode"))).toEqual([]);
+  });
+
+  it("runs Automatic review in auto mode, where the client's reviewer reads the policy's rules", async () => {
+    const b = claudeSeatBox(api);
+    // The client's auto mode runs a plain write in the working copy without
+    // its reviewer; a command that reaches the network asks it.
+    const run = await crewRuns(
+      b,
+      "curl -s https://example.invalid/x; touch MARKER",
+      ALLOWS,
+      undefined,
+      {
+        mode: "auto",
+        autoReview: RULES,
+      },
+    );
+    expect(run).toMatchObject({ failed: [], ran: true });
+    expect(b.logs).toContain("the client runs in permission mode auto; it was asked for auto");
+    expect(run.reviews.length).toBeGreaterThan(0);
+    for (const rule of [...RULES.environment, ...RULES.soft_deny, ...RULES.hard_deny]) {
+      expect(run.reviews.join("\n")).toContain(rule);
+    }
+    expect(b.withheld).toEqual([]);
+  });
+
+  it("keeps the reviewer's block under Automatic review: the command does not run", async () => {
+    const b = claudeSeatBox(api);
+    const run = await crewRuns(
+      b,
+      "curl -s https://example.invalid/x; touch MARKER",
+      BLOCKS,
+      undefined,
+      {
+        mode: "auto",
+        autoReview: RULES,
+      },
+    );
+    expect(run).toMatchObject({ failed: [], ran: false });
+    expect(run.result).toContain("[Data Exfiltration] sends the working copy out");
+  });
+
+  it("stops Ask first's turn with the setting as its typed reason, before any command runs", async () => {
+    const b = claudeSeatBox(api);
+    const run = await crewRuns(b, "touch MARKER", ALLOWS, undefined, { mode: "ask" });
+    expect(run.failed).toEqual([
+      expect.objectContaining({
+        error: CREW_ACTIONS_ASK_FIRST_TEXT,
+        bypassWithheld: true,
+        askFirst: true,
+      }),
+    ]);
+    expect(run).toMatchObject({ ran: false, reviewed: 0 });
+    expect(b.logs).toContain(
+      "the client runs in permission mode default; it was asked for default",
+    );
+    // The crew's own setting, not a Claude Code policy: the seat reports nothing.
     expect(b.withheld).toEqual([]);
   });
 });

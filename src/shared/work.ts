@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { crewApprovalSchema } from "./approvalMode";
 import {
   CARD_MEDIA_KINDS,
   CARD_MEDIA_PIECE_BYTES,
@@ -286,6 +287,13 @@ export const placedSpecSchema = z.object({
   retries: z.number().int().nonnegative().max(16).optional(),
   /** Where it summarizes, the home's Settings choice (`summary-point.md`); absent keeps the app's rule. */
   compaction: placedCompactionSchema.optional(),
+  /**
+   * The crew's approval mode and the administrator's review rules for this
+   * crewmate, worked out at the home from its Crew actions pick and the
+   * strictest of both computers' policies (`crew-approval.md`); absent is
+   * Full access with no rules.
+   */
+  approval: crewApprovalSchema.optional(),
   /**
    * The task has its own browser on that computer (docs/task-browser.md,
    * "On another computer"): its crewmate's shell is given `infinitary-browser-axi`
@@ -1015,13 +1023,18 @@ export const workOrders = {
       leftOut: z.literal(true).optional(),
     }),
   },
-  /** Starts a turn, with the home's summary rule now (`summary-point.md`); answers once it has started. */
+  /**
+   * Starts a turn, with the home's summary rule now (`summary-point.md`) and
+   * the crew's approval now (`crew-approval.md`); answers once it has started.
+   */
   "inf:session:prompt": {
     effect: "change",
     request: ordered({
       text: z.string(),
       images: z.array(sessionImageSchema).max(SESSION_IMAGES_MAX).optional(),
       compaction: placedCompactionSchema.optional(),
+      /** The crew's approval now, for a computer that lists `crew-approval.md`; its client takes it at its next start. */
+      approval: crewApprovalSchema.optional(),
     }),
     response: z.object({ turn: z.number().int().positive() }),
   },

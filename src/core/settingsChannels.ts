@@ -1,3 +1,9 @@
+import {
+  type ApprovalMode,
+  allowedApprovalModes,
+  type CrewActionsView,
+  crewApprovalMode,
+} from "@shared/approvalMode";
 import * as m from "@shared/i18n/messages.generated";
 import { PolicyLocked } from "@shared/managedPolicy";
 import type { SummaryPoint, SummaryPointView } from "@shared/summaryPoint";
@@ -18,7 +24,8 @@ import { modelLookup } from "./pi/modelRuntime";
  * nothing: the runbook switches (docs/runbooks.md), the personal-resource
  * switch, which sends the home's set to its computers when it turns on, and
  * the app's cost limit (docs/usage.md, "The cost limit"), the reporting
- * connection (docs/usage-report.md) and where long conversations summarize
+ * connection (docs/usage-report.md), the Crew actions pick
+ * (docs/managed-policy.md, "Approval modes"), where long conversations summarize
  * (INF-6693) and the Web search list's switches (docs/web-search.md). The dispatcher
  * spreads them into its table, so it stays under the size check's ceiling.
  */
@@ -35,6 +42,7 @@ export function plainSettingsChannels(
     | "vault"
     | "deviceSignIns"
     | "webSearchKeys"
+    | "policy"
   > &
     Partial<Pick<CoreServices, "placed" | "policy">>,
 ) {
@@ -68,6 +76,16 @@ export function plainSettingsChannels(
       input: Parameters<CoreServices["usage"]["connection"]["save"]>[0],
     ) => services.usage.connection.save(input),
     "inf:settings:usage-connection:remove": () => services.usage.connection.remove(),
+    "inf:settings:crew-actions:get": () => crewActionsView(services),
+    "inf:settings:crew-actions:set": (pick: ApprovalMode) => {
+      // A pick the home's policy forbids is refused with the organization's
+      // reason; one it later forbids is kept and the crew runs the nearest
+      // allowed mode (`crewApprovalMode`).
+      if (!allowedApprovalModes(services.policy.current().effective).includes(pick))
+        throw new PolicyLocked("allowedApprovalModes");
+      services.settings.setCrewApprovalMode(pick);
+      return crewActionsView(services);
+    },
     "inf:settings:summary-point:get": () => summaryPointView(services),
     "inf:settings:summary-point:set": (point: SummaryPoint) => {
       services.settings.setSummaryPoint(point);
@@ -90,6 +108,13 @@ export function plainSettingsChannels(
       return webSearchSettingsView(services);
     },
   };
+}
+
+/** The Crew actions row's view, under the first mate's computer's own policy. */
+function crewActionsView(services: Pick<CoreServices, "settings" | "policy">): CrewActionsView {
+  const pick = services.settings.getCrewApprovalMode();
+  const allowed = allowedApprovalModes(services.policy.current().effective);
+  return { pick, allowed, mode: crewApprovalMode(pick, allowed) };
 }
 
 /**

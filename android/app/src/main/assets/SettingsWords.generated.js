@@ -18108,7 +18108,13 @@ ${events}` : prompt;
      */
     isNew: boolean().optional(),
     /** The computer the model runs on, when it is not this Mac's. */
-    place: string().min(1).max(64).optional()
+    place: string().min(1).max(64).optional(),
+    /**
+     * The crew's approval mode on the first mate's computer, when it leaves
+     * this model out of the crew's routing: outside Full access only Claude
+     * runs crewmates (docs/managed-policy.md, "Approval modes").
+     */
+    crewActions: _enum(["auto", "ask"]).optional()
   });
   object({
     /** The listed rows (docs/model-lists.md): what the board shows. */
@@ -22898,6 +22904,12 @@ ${events}` : prompt;
      * policy that turns bypass off"). Absent on an older side.
      */
     bypassWithheld: literal(true).optional(),
+    /**
+     * With `bypassWithheld`: it was the crew's own Crew actions, Ask first, not
+     * a Claude Code policy, that left the client in ask-first mode
+     * (docs/managed-policy.md, "Approval modes"). Absent on an older side.
+     */
+    askFirst: literal(true).optional(),
     /**
      * The computer that ran the turn stopped or crashed before it ended, as
      * the home's own quit cuts one: no provider failed it, so its messages go

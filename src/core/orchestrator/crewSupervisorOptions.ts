@@ -379,6 +379,12 @@ export type CrewSupervisorOptions = {
   policyOf?: (taskId: string) => import("@shared/managedPolicy").EffectivePolicy;
   /** Where long conversations summarize (Settings → Intelligence), read as each prompt goes. */
   summaryPoint?: () => import("@shared/summaryPoint").SummaryPoint;
+  /**
+   * The crew's approval mode and review rules on a computer, by its machine
+   * id: the person's Crew actions pick within the strictest of the home's
+   * and that computer's policy (docs/managed-policy.md, "Approval modes").
+   */
+  crewApproval?: (machineId: string) => import("@shared/approvalMode").CrewApproval;
   /** The app's routed web search, from the Web search list (docs/web-search.md). */
   webSearch?: import("../search/webSearchService").HomeWebSearch;
   /**

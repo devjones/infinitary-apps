@@ -13,13 +13,21 @@ import * as m from "./i18n/messages.generated";
  * - `switch`: on/off, on once any source turns it on;
  * - `allow`: a list of what is allowed, holding only what every source that
  *   names the key lists, with no limit while no source names it;
- * - `block`: a list of what is blocked, holding what any source lists.
+ * - `block`: a list of what is blocked, holding what any source lists;
+ * - `lists`: named lists of rules a reviewer reads, each holding what any
+ *   source lists in it, as a block list does.
  * `item` is what this version knows a list's item as; an item it refuses is
- * listed on its source and allows or blocks nothing.
+ * listed on its source and allows or blocks nothing. A `lists` key's list
+ * name this version does not know is listed the same way.
  */
 export type PolicyKeyRule =
   | { readonly kind: "switch" }
-  | { readonly kind: "allow" | "block"; readonly item: z.ZodType<string> };
+  | { readonly kind: "allow" | "block"; readonly item: z.ZodType<string> }
+  | {
+      readonly kind: "lists";
+      readonly lists: readonly string[];
+      readonly item: z.ZodType<string>;
+    };
 export type PolicyRules = Readonly<Record<string, PolicyKeyRule>>;
 
 /**
@@ -37,6 +45,12 @@ export const POLICY_KEY_RULES = {
   disableClaudePluginSkills: { kind: "switch" },
   disableRepositorySkills: { kind: "switch" },
   disableBuiltInBrowserEngine: { kind: "switch" },
+  allowedApprovalModes: { kind: "allow", item: z.enum(["full", "auto", "ask"]) },
+  autoReview: {
+    kind: "lists",
+    lists: ["environment", "allow", "soft_deny", "hard_deny"],
+    item: z.string().trim().min(1),
+  },
 } as const satisfies PolicyRules;
 export type ManagedPolicyKey = keyof typeof POLICY_KEY_RULES;
 
@@ -56,12 +70,24 @@ export const POLICY_SOURCES_MAX = 128;
 export const POLICY_LIST_ITEMS_MAX = 256;
 export const POLICY_LIST_ITEM_LENGTH_MAX = 2048;
 
-type ValueOf<R extends PolicyKeyRule> = R extends { kind: "switch" } ? boolean : string[];
+type ListsOf<R> = R extends { kind: "lists"; lists: readonly (infer N extends string)[] }
+  ? N
+  : never;
+type ValueOf<R extends PolicyKeyRule> = R extends { kind: "switch" }
+  ? boolean
+  : R extends { kind: "lists" }
+    ? { [N in ListsOf<R>]?: string[] }
+    : string[];
 type EffectiveValueOf<R extends PolicyKeyRule> = R extends { kind: "switch" }
   ? boolean
   : R extends { kind: "allow" }
     ? string[] | null
-    : string[];
+    : R extends { kind: "lists" }
+      ? { [N in ListsOf<R>]: string[] }
+      : string[];
+
+/** Any key's value as a source or the merge holds it. */
+type AnyValue = boolean | string[] | null | Record<string, string[]>;
 
 /** A key's value as one source sets it; a key a source leaves out is absent. */
 export type PolicyValuesOf<T extends PolicyRules> = { -readonly [K in keyof T]?: ValueOf<T[K]> };
@@ -189,6 +215,16 @@ export function policySchemasFor<T extends PolicyRules>(rules: T) {
     if (rule.kind === "switch") {
       values[key] = z.boolean().optional();
       effective[key] = z.boolean().default(false);
+    } else if (rule.kind === "lists") {
+      // A list name a newer side knows and this one does not is left out.
+      const list = z.array(listItem).max(POLICY_LIST_ITEMS_MAX);
+      values[key] = z
+        .object(Object.fromEntries(rule.lists.map((name) => [name, list.optional()])))
+        .optional();
+      const empty = Object.fromEntries(rule.lists.map((name) => [name, [] as string[]]));
+      effective[key] = z
+        .object(Object.fromEntries(rule.lists.map((name) => [name, z.array(listItem).default([])])))
+        .default(empty as never);
     } else {
       values[key] = z.array(listItem).max(POLICY_LIST_ITEMS_MAX).optional();
       effective[key] =
@@ -259,9 +295,16 @@ export type ManagedPolicy = ManagedPolicyOf<typeof POLICY_KEY_RULES>;
 
 /** Each key with nothing set: switches off, no allow limit, nothing blocked. */
 export function noPolicyFor<T extends PolicyRules>(rules: T): EffectiveOf<T> {
-  const effective: Record<string, boolean | string[] | null> = {};
+  const effective: Record<string, AnyValue> = {};
   for (const [key, rule] of Object.entries(rules))
-    effective[key] = rule.kind === "switch" ? false : rule.kind === "allow" ? null : [];
+    effective[key] =
+      rule.kind === "switch"
+        ? false
+        : rule.kind === "allow"
+          ? null
+          : rule.kind === "lists"
+            ? Object.fromEntries(rule.lists.map((name) => [name, []]))
+            : [];
   return effective as EffectiveOf<T>;
 }
 
@@ -277,8 +320,19 @@ const settled = (items: Iterable<string>) => [...new Set(items)].sort();
  */
 function strictestValue(
   rule: PolicyKeyRule,
-  values: readonly (boolean | string[] | null | undefined | "unreadable")[],
-): boolean | string[] | null {
+  values: readonly (AnyValue | undefined | "unreadable")[],
+): AnyValue {
+  if (rule.kind === "lists")
+    return Object.fromEntries(
+      rule.lists.map((name) => [
+        name,
+        settled(
+          values.flatMap((value) =>
+            value && typeof value === "object" && !Array.isArray(value) ? (value[name] ?? []) : [],
+          ),
+        ),
+      ]),
+    );
   if (rule.kind === "switch")
     return values.some((value) => value === "unreadable" || value === true);
   if (rule.kind === "block")
@@ -302,14 +356,14 @@ export function strictestOf<T extends PolicyRules = typeof POLICY_KEY_RULES>(
   sources: readonly Pick<PolicySourceOf<NoInfer<T>>, "state" | "values">[],
   rules: T = POLICY_KEY_RULES as unknown as T,
 ): EffectiveOf<T> {
-  const effective: Record<string, boolean | string[] | null> = {};
+  const effective: Record<string, AnyValue> = {};
   for (const [key, rule] of Object.entries(rules))
     effective[key] = strictestValue(
       rule,
       sources.map((source) =>
         source.state === "unreadable"
           ? "unreadable"
-          : (source.values as Record<string, boolean | string[] | undefined>)[key],
+          : (source.values as Record<string, AnyValue | undefined>)[key],
       ),
     );
   return effective as EffectiveOf<T>;
@@ -323,14 +377,11 @@ export function strictestPolicy<T extends PolicyRules = typeof POLICY_KEY_RULES>
   policies: readonly (EffectiveOf<NoInfer<T>> | null)[],
   rules: T = POLICY_KEY_RULES as unknown as T,
 ): EffectiveOf<T> {
-  const effective: Record<string, boolean | string[] | null> = {};
+  const effective: Record<string, AnyValue> = {};
   for (const [key, rule] of Object.entries(rules))
     effective[key] = strictestValue(
       rule,
-      policies.map(
-        (policy) =>
-          (policy as Record<string, boolean | string[] | null> | null)?.[key] ?? undefined,
-      ),
+      policies.map((policy) => (policy as Record<string, AnyValue> | null)?.[key] ?? undefined),
     );
   return effective as EffectiveOf<T>;
 }
@@ -375,8 +426,9 @@ export function setBy<T extends PolicyRules = typeof POLICY_KEY_RULES>(
 ): (PolicySourceOf<T> | PolicyAddressSourceOf<T>)[] {
   const rule = rules[key];
   return allSources(policy).filter((source) => {
-    const value = (source.values as Record<string, boolean | string[] | undefined>)[key];
-    if (source.state === "unreadable") return rule?.kind !== "block";
+    const value = (source.values as Record<string, AnyValue | undefined>)[key];
+    // An unreadable source empties an allow list and adds nothing to a list that blocks or reviews.
+    if (source.state === "unreadable") return rule?.kind === "switch" || rule?.kind === "allow";
     return rule?.kind === "switch" ? value === true : value !== undefined;
   });
 }
@@ -425,6 +477,10 @@ export function policyKeyTitle(key: ManagedPolicyKey): string {
       return m.settingsPolicyRepositorySkills();
     case "disableBuiltInBrowserEngine":
       return m.settingsPolicyBrowserEngine();
+    case "allowedApprovalModes":
+      return m.settingsCrewActions();
+    case "autoReview":
+      return m.settingsPolicyAutoReview();
   }
 }
 

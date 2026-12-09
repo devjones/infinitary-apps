@@ -1705,6 +1705,7 @@
 "feedComputerWorkOn" = "%1$@ pode aceitar trabalho de novo.%2$@";
 "feedContainerFinished" = "Concluída: tudo o que está dentro dela terminou";
 "feedContainerStopped" = "Parada: nada dentro dela foi adiante";
+"feedCrewActionsAskFirst" = "“Ações da tripulação” está em “Perguntar antes”, então este tripulante não pode rodar comandos nem editar arquivos até que “Ações da tripulação” esteja em “Acesso total” ou “Revisão automática”";
 "feedDeliveryBatched" = "solicitação de pull em lote";
 "feedDeliveryInPlace" = "feito no local";
 "feedDeliveryLocal" = "mesclado localmente";
@@ -3375,6 +3376,7 @@
 "phoneWorkspaceShow" = "Mostrar";
 "phoneWorkspaceTabs" = "Abas";
 "placeAs" = "como %1$@";
+"placeCrewActionsWait" = "Aguardando: só o Claude pode rodar um tripulante enquanto “Ações da tripulação” não estiver em “Acesso total”, e nenhum modelo do Claude pode assumir esta tarefa. Faça login no Claude em Ajustes → Inteligência, ou escolha “Acesso total” em “Ações da tripulação” em Ajustes → Geral se a sua organização permitir.";
 "placeHere" = "aqui";
 "placeOn" = "em %1$@";
 "placeOnOther" = "no outro computador";
@@ -4210,6 +4212,12 @@
 "settingsCostLimitDescriptionUnread" = "Uma tarefa e o trabalho abaixo dela param em um ponto seguro e perguntam a você antes de gastar mais.";
 "settingsCostLimitSwitchLabel" = "Perguntar antes que uma tarefa gaste mais";
 "settingsCostLimitTitle" = "Perguntar antes que uma tarefa gaste mais de";
+"settingsCrewActions" = "Ações da tripulação";
+"settingsCrewActionsAsk" = "Perguntar antes";
+"settingsCrewActionsAuto" = "Revisão automática";
+"settingsCrewActionsDescription" = "Quanto a sua tripulação faz sem o seu sim. “Acesso total” executa todo comando e toda edição. Em “Revisão automática”, o revisor do Claude confere cada um com as regras da sua organização. “Perguntar antes” para antes de qualquer comando ou edição. Fora de “Acesso total”, só o Claude roda tripulantes.";
+"settingsCrewActionsFull" = "Acesso total";
+"settingsCrewActionsRunsAs" = "Sua tripulação trabalha em “%1$@”, o modo mais próximo que a sua organização permite.";
 "settingsDecisionUseCardReaderChoice" = "O tripulante vê quais leituras não passaram e decide se reescreve o cartão; um cartão nunca é retido. Desative quando quiser.";
 "settingsDecisionUseCardReaderCost" = "Duas perguntas curtas por cartão. Com seus próprios modelos respondendo, isso leva alguns segundos e um pouco da franquia do seu plano a cada vez.";
 "settingsDecisionUseCardReaderName" = "Verificação de leitura nos cartões";
@@ -4894,6 +4902,8 @@
 "settingsLevelsAlwaysUseLabel" = "Tentar %1$@ primeiro";
 "settingsLevelsAlwaysUseNote" = "Se você não indicar um modelo para a tarefa, o Infinitary tenta os modelos fixados antes de escolher por nível.";
 "settingsLevelsBoardHint" = "Arraste um modelo para outro nível para movê-lo. Segure %1$@ ao soltar para usá-lo nos dois. Ou escolha o modelo para definir os níveis dele.";
+"settingsLevelsCrewActionsHint" = "“Ações da tripulação” está em “%1$@”, então só modelos do Claude assumem o trabalho da tripulação. Os modelos tracejados continuam posicionados, mas não são usados.";
+"settingsLevelsCrewActionsLeftOut" = "Não usado no trabalho da tripulação enquanto “Ações da tripulação” estiver em “%1$@”: fora de “Acesso total”, só o Claude roda tripulantes.";
 "settingsLevelsDefaultReasoning" = "Raciocínio padrão · %1$@";
 "settingsLevelsDropAlready" = "Já executa %1$@";
 "settingsLevelsDropAlso" = "Usar também para %1$@";
@@ -5027,6 +5037,9 @@
 "settingsPolicyAddressSignature" = "A resposta não está assinada com uma chave que a política deste computador fixa.";
 "settingsPolicyAddressUnreadable" = "Ilegível";
 "settingsPolicyAllowed" = "Permitido pela sua organização.";
+"settingsPolicyAutoReview" = "Regras da “Revisão automática”";
+"settingsPolicyAutoReviewOverLimit" = "Mais regras do que a tripulação consegue levar, então “Revisão automática” não é permitida.";
+"settingsPolicyAutoReviewRules" = "Regras do revisor do Claude: %2$@ de ambiente, %1$@ de permitir, %4$@ de negação branda e %3$@ de negação rígida.";
 "settingsPolicyBrowser" = "Navegadores das tarefas";
 "settingsPolicyBrowserEngine" = "Mecanismo de navegador integrado";
 "settingsPolicyBrowserEngineOff" = "Desativado. O navegador da tripulação só abre em um Chrome ou Edge instalado, com um perfil novo para cada navegador.";
@@ -5067,7 +5080,7 @@
 "settingsPolicyUnknownValues" = "Valores de lista que esta versão não conhece";
 "settingsPolicyUnknownValuesDescription" = "%1$@. Esta versão do Infinitary não permite nem bloqueia nada por eles.";
 "settingsPolicyUnreadable" = "Política que não pôde ser lida";
-"settingsPolicyUnreadableDescription" = "O Infinitary não conseguiu lê-la, então cada outro ajuste acima fica desativado, e os servidores MCP neste computador ficam limitados, até que consiga.";
+"settingsPolicyUnreadableDescription" = "O Infinitary não conseguiu lê-la, então cada outro ajuste acima fica desativado, os servidores MCP neste computador ficam limitados e a tripulação só trabalha em “Perguntar antes”, até que consiga.";
 "settingsPolicyUsageConnection" = "Relatórios de uso";
 "settingsPolicyUsageConnectionOff" = "Desativados. O uso da sua tripulação não vai para nenhuma conexão de relatórios adicionada nos Ajustes.";
 "settingsPrivateSitesEmpty" = "Nenhum listado. Quando um tripulante precisar de um, seu imediato pergunta a você primeiro.";

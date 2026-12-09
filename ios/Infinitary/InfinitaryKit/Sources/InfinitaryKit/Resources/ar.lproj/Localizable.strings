@@ -1705,6 +1705,7 @@
 "feedComputerWorkOn" = "يمكن لـ %1$@ أخذ العمل مجددًا.%2$@";
 "feedContainerFinished" = "اكتملت: انتهى كل ما تحتها";
 "feedContainerStopped" = "توقفت: لم يمضِ شيء مما تحتها";
+"feedCrewActionsAskFirst" = "«إجراءات الطاقم» مضبوطة على «السؤال أولًا»، لذا لا يستطيع فرد الطاقم هذا تشغيل الأوامر أو تعديل الملفات حتى تُضبط «إجراءات الطاقم» على «وصول كامل» أو «مراجعة تلقائية»";
 "feedDeliveryBatched" = "طلب سحب مجمّع";
 "feedDeliveryInPlace" = "بناء في المكان";
 "feedDeliveryLocal" = "دمج محلي";
@@ -3375,6 +3376,7 @@
 "phoneWorkspaceShow" = "عرض";
 "phoneWorkspaceTabs" = "علامات التبويب";
 "placeAs" = "باسم %1$@";
+"placeCrewActionsWait" = "في الانتظار: لا يستطيع تشغيل فرد الطاقم إلا Claude ما دامت «إجراءات الطاقم» ليست «وصول كامل»، ولا يستطيع أي نموذج من Claude تولّي هذه المهمة. سجّل الدخول إلى Claude من الإعدادات ← الذكاء، أو اختر «وصول كامل» لـ«إجراءات الطاقم» من الإعدادات ← عام إن كانت مؤسستك تسمح بذلك.";
 "placeHere" = "هنا";
 "placeOn" = "على %1$@";
 "placeOnOther" = "على الحاسوب الآخر";
@@ -4210,6 +4212,12 @@
 "settingsCostLimitDescriptionUnread" = "تتوقف المهمة والعمل التابع لها عند نقطة آمنة وتسألك قبل إنفاق المزيد.";
 "settingsCostLimitSwitchLabel" = "السؤال قبل أن تنفق المهمة أكثر";
 "settingsCostLimitTitle" = "السؤال قبل أن تنفق المهمة أكثر من";
+"settingsCrewActions" = "إجراءات الطاقم";
+"settingsCrewActionsAsk" = "السؤال أولًا";
+"settingsCrewActionsAuto" = "مراجعة تلقائية";
+"settingsCrewActionsDescription" = "مقدار ما يفعله طاقمك دون موافقتك. «وصول كامل» يشغّل كل أمر وكل تعديل. وفي «مراجعة تلقائية» يتحقق مراجِع Claude من كل واحد منها وفق قواعد مؤسستك. و«السؤال أولًا» يتوقف قبل أي أمر أو تعديل. وخارج «وصول كامل» لا يشغّل أفراد الطاقم إلا Claude.";
+"settingsCrewActionsFull" = "وصول كامل";
+"settingsCrewActionsRunsAs" = "يعمل طاقمك وفق «%1$@»، وهو أقرب وضع تسمح به مؤسستك.";
 "settingsDecisionUseCardReaderChoice" = "يرى فرد الطاقم أي القراءات لم تنجح ويقرر هل يعيد كتابة البطاقة؛ ولا تُحجب بطاقة أبدًا. أوقف هذا متى شئت.";
 "settingsDecisionUseCardReaderCost" = "سؤالان قصيران لكل بطاقة. وحين تجيب نماذجك أنت، يستغرق ذلك بضع ثوانٍ وقدرًا قليلًا من رصيد باقتك في كل مرة.";
 "settingsDecisionUseCardReaderName" = "فحص قراءة البطاقات";
@@ -4894,6 +4902,8 @@
 "settingsLevelsAlwaysUseLabel" = "جرّب %1$@ أولاً";
 "settingsLevelsAlwaysUseNote" = "إذا لم تحدد نموذجًا للمهمة، يجرّب Infinitary النماذج المثبّتة قبل الاختيار حسب المستوى.";
 "settingsLevelsBoardHint" = "اسحب نموذجًا إلى مستوى آخر لنقله. اضغط %1$@ مع الإفلات لاستخدامه في كليهما. أو اختره لتحديد مستوياته.";
+"settingsLevelsCrewActionsHint" = "«إجراءات الطاقم» مضبوطة على «%1$@»، لذا لا تتولى عمل الطاقم إلا نماذج Claude. تبقى النماذج ذات الإطار المتقطع في أماكنها لكنها لا تُستخدم.";
+"settingsLevelsCrewActionsLeftOut" = "لا يُستخدم لعمل الطاقم ما دامت «إجراءات الطاقم» مضبوطة على «%1$@»: خارج «وصول كامل» لا يشغّل أفراد الطاقم إلا Claude.";
 "settingsLevelsDefaultReasoning" = "الاستدلال الافتراضي · %1$@";
 "settingsLevelsDropAlready" = "يتولى %1$@ بالفعل";
 "settingsLevelsDropAlso" = "استخدام أيضًا لـ%1$@";
@@ -5027,6 +5037,9 @@
 "settingsPolicyAddressSignature" = "ردّه غير موقّع بمفتاح تثبّته سياسة هذا الحاسوب.";
 "settingsPolicyAddressUnreadable" = "تعذّرت قراءتها";
 "settingsPolicyAllowed" = "تسمح بها مؤسستك.";
+"settingsPolicyAutoReview" = "قواعد «مراجعة تلقائية»";
+"settingsPolicyAutoReviewOverLimit" = "القواعد أكثر مما يستطيع الطاقم حمله، لذا «مراجعة تلقائية» غير مسموح بها.";
+"settingsPolicyAutoReviewRules" = "قواعد مراجِع Claude: البيئة %2$@، والسماح %1$@، والرفض المرن %4$@، والرفض القاطع %3$@.";
 "settingsPolicyBrowser" = "متصفحات المهام";
 "settingsPolicyBrowserEngine" = "محرك المتصفح المدمج";
 "settingsPolicyBrowserEngineOff" = "متوقف. لا يُفتح متصفح الطاقم إلا في Chrome أو Edge مثبّت، بملف تعريف جديد لكل متصفح.";
@@ -5067,7 +5080,7 @@
 "settingsPolicyUnknownValues" = "قيم قوائم لا يعرفها هذا الإصدار";
 "settingsPolicyUnknownValuesDescription" = "%1$@. لا يسمح هذا الإصدار من Infinitary بشيء ولا يحظر شيئًا بسببها.";
 "settingsPolicyUnreadable" = "سياسة تعذّرت قراءتها";
-"settingsPolicyUnreadableDescription" = "تعذّر على Infinitary قراءتها، لذا يبقى كل إعداد آخر أعلاه متوقفًا، وتبقى خوادم MCP على هذا الحاسوب مقيّدة، حتى يتمكن من قراءتها.";
+"settingsPolicyUnreadableDescription" = "تعذّر على Infinitary قراءتها، لذا يبقى كل إعداد آخر أعلاه متوقفًا، وتبقى خوادم MCP على هذا الحاسوب مقيّدة، ولا يعمل الطاقم إلا وفق «السؤال أولًا»، حتى يتمكن من قراءتها.";
 "settingsPolicyUsageConnection" = "تقارير الاستخدام";
 "settingsPolicyUsageConnectionOff" = "متوقفة. لا يذهب استخدام طاقمك إلى أي اتصال تقارير مضاف في الإعدادات.";
 "settingsPrivateSitesEmpty" = "لا شيء مدرج. حين يحتاج فرد من الطاقم إلى موقع، يسألك نائب القبطان أولًا.";

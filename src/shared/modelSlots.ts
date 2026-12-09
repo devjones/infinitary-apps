@@ -436,6 +436,12 @@ export const slotModelViewSchema = z.object({
   isNew: z.boolean().optional(),
   /** The computer the model runs on, when it is not this Mac's. */
   place: z.string().min(1).max(64).optional(),
+  /**
+   * The crew's approval mode on the first mate's computer, when it leaves
+   * this model out of the crew's routing: outside Full access only Claude
+   * runs crewmates (docs/managed-policy.md, "Approval modes").
+   */
+  crewActions: z.enum(["auto", "ask"]).optional(),
 });
 export type SlotModelView = z.infer<typeof slotModelViewSchema>;
 

@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { isAbsolute } from "node:path";
+import type { ApprovalMode } from "@shared/approvalMode";
 import { HERE } from "@shared/deviceNames";
 import { type CrewSearch, crewSearchFor } from "@shared/providers";
 import { ROUTED_SEARCH } from "@shared/webSearch";
@@ -52,6 +53,8 @@ export { type CrewmateComputers, type CrewmateProcedureFacts, crewmateProcedureF
 /** A crewmate as the supervisor starts it: the task's facts, and the callbacks its tools run on. */
 export type CrewmateSpec = CrewmateToolDelegate & {
   runbookText?: string;
+  /** The crew's approval mode where it runs as it opens, which its instructions name (docs/managed-policy.md, "Approval modes"). */
+  approvalMode?: ApprovalMode;
   source?: SelfSourceFacts;
   taskId: string;
   /** The machine it runs on (D-11): "local", or the computer that runs work its task names. */
@@ -399,6 +402,7 @@ function servedCrewmateSpec(
             : crewSearchFor(spec.model?.provider, binding.backend),
       spec.ownBranch,
       spec.noRepositorySkills,
+      spec.fenced ? undefined : spec.approvalMode,
     ) +
     (commandsNote ? `\n\n${commandsNote}` : "") +
     (spec.machineId === LOCAL_MACHINE_ID

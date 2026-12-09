@@ -1,3 +1,4 @@
+import type { CrewApproval } from "@shared/approvalMode";
 import type { CutOff } from "@shared/authFailure";
 import type { CrewSpeed, SpeedSelection } from "@shared/crewSpeed";
 import type { FmEvent } from "@shared/events";
@@ -304,6 +305,14 @@ export type SessionSpec = {
    * (`compactionNow`); smaller model budgets still win.
    */
   compaction?: SessionCompaction | (() => SessionCompaction);
+  /**
+   * How much a crewmate does without a person's yes, read at each client
+   * start (docs/managed-policy.md, "Approval modes"): the person's Crew
+   * actions pick within the task's policy, and the administrator's review
+   * rules. Absent, Full access. Only Claude's client carries a mode other
+   * than Full access today; routing leaves every other runtime out of it.
+   */
+  approval?: () => CrewApproval;
   needs?: Partial<Pick<ControlProfile, "steer">>;
   /**
    * What the session's shell carries beyond the host's environment: a
