@@ -19,10 +19,11 @@
 #
 # UBUNTU_MIRRORS names Ubuntu mirrors, space-separated, which apt then tries
 # in that order before the image's own archive (scripts/check-linux-package.sh
-# says which and why); an image on Ubuntu Ports keeps its own. A package list that cannot be downloaded fails the
-# refresh, so an archive that does not answer is never read as a store this
-# system does not package. Every download goes through
-# scripts/apt-next-mirror.sh, which drops a mirror that answers slowly.
+# says which and why); an image on Ubuntu Ports keeps its own sources. A
+# package list that cannot be downloaded fails the refresh, so an archive that
+# does not answer is never read as a store this system does not package.
+# Every download goes through scripts/apt-next-mirror.sh, which drops a
+# mirror that answers slowly.
 #
 # UBUNTU_APT names a folder every case of one check shares, the check's own
 # container and each throwaway one: apt keeps its package lists and the
