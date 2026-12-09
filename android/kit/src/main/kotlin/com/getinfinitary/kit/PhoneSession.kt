@@ -105,6 +105,12 @@ class PhoneSession(
     val changeNotice: StateFlow<PhoneChangeNotice?> = _changeNotice.asStateFlow()
     private val _firstmateBusy = MutableStateFlow(false)
     val firstmateBusy: StateFlow<Boolean> = _firstmateBusy.asStateFlow()
+    private val _computers = MutableStateFlow<List<PhoneComputerPresence>>(emptyList())
+    /** The joined home's computers and whether each is in reach, read where the home offers scene observations. */
+    val computers: StateFlow<List<PhoneComputerPresence>> = _computers.asStateFlow()
+    private val _sceneSignals = MutableSharedFlow<PhoneSceneSignal>(extraBufferCapacity = 64)
+    /** Effects the crew scene plays, heard live while in reach; a replay while reconnecting sends none. */
+    val sceneSignals: SharedFlow<PhoneSceneSignal> = _sceneSignals.asSharedFlow()
     private val _board = MutableStateFlow<JsonElement?>(null)
     val board: StateFlow<JsonElement?> = _board.asStateFlow()
     private val _feed = MutableStateFlow<JsonElement?>(null)
@@ -200,6 +206,7 @@ class PhoneSession(
         var cardsChanged = false
         var busy: Boolean? = null
         var board: JsonElement? = null
+        var computers: List<PhoneComputerPresence>? = null
     }
 
     private val reachReads: List<String>
@@ -578,6 +585,10 @@ class PhoneSession(
                     saw(PhoneSnapshot.Thread(id, payload), show = !holding)
                 }
                 channel == "inf:event" && payload != null -> event(payload, replayed, holding, socket)
+                channel == "inf:computers:presence" && sceneObservations -> PhoneComputerPresence.list(payload)?.let { list ->
+                    if (holding) held?.computers = list else _computers.value = list
+                    if (!replayed && !holding) supersede(PhoneRequest.`computers`.raw)
+                }
             }
         } finally {
             if (seq >= welcomeSeq) { showHeld(); settleCatchUp() }
@@ -590,6 +601,7 @@ class PhoneSession(
             if (holding) held?.busy = busy else _firstmateBusy.value = busy
             if (sceneObservations) supersede(PhoneRequest.`conversationState`.raw)
         }
+        if (contact == PhoneReach.InReach && !replayed) PhoneSceneSignal.read(event)?.let { _sceneSignals.tryEmit(it) }
         if (type == "user_turn" || type == "firstmate_reply") refresh(PhoneRequest.`lastTurn`.raw, socket)
         if (type == "open_card_shown" && !replayed) event["cardId"].text?.let { _shownCard.value = it }
         // The computer owns the feed's wording; only the kinds that can change it are read again.
@@ -623,6 +635,7 @@ class PhoneSession(
             PhoneContract.feed -> _feed.value = value
             PhoneRequest.`board`.raw -> { _board.value = value; saw(PhoneSnapshot.Board(value)) }
             PhoneRequest.`conversationState`.raw -> value["busy"].bool?.let { _firstmateBusy.value = it }
+            PhoneRequest.`computers`.raw -> PhoneComputerPresence.list(value)?.let { _computers.value = it }
             PhoneRequest.`lastTurn`.raw -> { _lastTurn.value = value.takeUnless { it is JsonNull }; saw(PhoneSnapshot.Turn(_lastTurn.value)) }
         }
         markReady(channel)
@@ -676,6 +689,7 @@ class PhoneSession(
         val catchUp = held ?: return
         held = null
         catchUp.busy?.let { _firstmateBusy.value = it }
+        catchUp.computers?.let { _computers.value = it }
         catchUp.board?.let { _board.value = it; saw(PhoneSnapshot.Board(it), show = false) }
         if (catchUp.cardsChanged && drafts.cards(syncedCards)) readDrafts()
         refold()
@@ -881,7 +895,7 @@ class PhoneSession(
     private fun clearContent() {
         wakeReachWaiters()
         syncedCards = emptyList(); syncedThreads = emptyMap(); ledger.clear()
-        _cards.value = emptyList(); _threads.value = emptyMap(); _board.value = null; _feed.value = null; _lastTurn.value = null
+        _cards.value = emptyList(); _threads.value = emptyMap(); _board.value = null; _computers.value = emptyList(); _feed.value = null; _lastTurn.value = null
     }
 
     private fun readDrafts() {
