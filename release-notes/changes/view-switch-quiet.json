@@ -5,7 +5,7 @@
       "kind": "improvement",
       "area": "cards",
       "title": "The view switch beside the card numbers is quieter, with sharper icons",
-      "body": "At rest the switch shows only the view you are on, in gray, with no color or outline around it. Point at it or reach it with Tab to see List, Stack and Conversation, drawn larger in sharper lines.",
+      "body": "At rest the switch shows only the view you are on, in gray, with no color or outline around it. Point at it or reach it with Tab to see List, Stack and Conversation, drawn larger in sharper lines. Over other apps the cards always show as a stack, with no switch.",
       "picture": {
         "dark": "view-switch-quiet-dark.webp",
         "light": "view-switch-quiet-light.webp",

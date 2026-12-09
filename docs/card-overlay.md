@@ -76,7 +76,7 @@ It draws `CardLayer` itself, so every card's peeks, pager, replies, fields, thre
 Only the stack's place differs from the window's (`overlay.css`).
 The pager hangs 10 points under the card and moves with it, card, pager and message box centred together in the panel's height, instead of under the window's fixed lane, which in the panel is nearly its whole height.
 It stands on the overlay's pill surface, as the hide button does, so it reads over any scene; the new badge stays beside it on an opaque ground of its own.
-The panel always shows the stack: it draws no view switch beside the pager, and the list and the conversation stay in the window.
+The panel always shows the stack, one card alone: it draws no view switch beside the pager, takes neither the list view nor side-by-side columns from the look the window keeps (`src/renderer/src/app/appearance.ts`), and the list and the conversation stay in the window.
 The hide button sits just above the card's top corner, clear of the peeks, and follows the card as its height eases; a card made large leaves it in the panel's corner.
 So the tallest card gives up a lane above it for the hide button and lanes under it for the pager and the message box.
 

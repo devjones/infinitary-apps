@@ -16,6 +16,7 @@ import {
 } from "@shared/preferences";
 import { DEFAULT_USAGE_UNIT, type UsageUnit } from "@shared/usage";
 import type { UsageWrappedSaved } from "@shared/wrappedPicture";
+import { isCardOverlayPage } from "../overlay/overlayPage";
 import { SettingSave } from "../settings/settingSave";
 import { forgetConversationVisit } from "./conversationVisit";
 import { LIST_LEAST, stackOf } from "./stack";
@@ -124,6 +125,7 @@ export type AppearanceSlice = {
 
 /** The window's state for a saved look. Idempotent, so an echo of its own write is a no-op. */
 function lookOf(s: ShellState, appearance: Appearance): Partial<ShellState> {
+  const overlay = isCardOverlayPage();
   const look = {
     theme: appearance.theme,
     colorTheme: appearance.colorTheme ?? null,
@@ -135,8 +137,11 @@ function lookOf(s: ShellState, appearance: Appearance): Partial<ShellState> {
     washStrength: appearance.washStrength ?? DEFAULT_APPEARANCE.washStrength ?? 0,
     showCrewModelNames: appearance.showCrewModelNames ?? true,
     crewGrouping: appearance.crewGrouping ?? "computer",
-    cardView: appearance.cardView ?? "stack",
-    sideBySideViews: appearance.sideBySideViews ?? true,
+    // The card overlay always shows the stack, one card alone, whatever view
+    // the window keeps (docs/card-overlay.md). A save starts from the look on
+    // disk, never from these, so the overlay leaves the window's look as it is.
+    cardView: overlay ? "stack" : (appearance.cardView ?? "stack"),
+    sideBySideViews: overlay ? false : (appearance.sideBySideViews ?? true),
     ambientMusic: appearance.ambientMusic ?? false,
     ambientPlaysWhenAway: appearance.ambientPlaysWhenAway ?? false,
     ambientVolume: appearance.ambientVolume ?? DEFAULT_AMBIENT_VOLUME,
