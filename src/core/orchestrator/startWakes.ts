@@ -221,7 +221,7 @@ export type StartFacts =
       edgeGeneration: string;
       /** How the blocker closed. */
       closed: string;
-      /** The waiting task is a side-effect task, an outside item's own action. */
+      /** The waiting task is a side-effect task, an outside action's own task. */
       sideEffect?: boolean;
     }
   | {
