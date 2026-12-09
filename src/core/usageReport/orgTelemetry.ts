@@ -476,11 +476,15 @@ export function turnFailureKind(
 /**
  * A short digest of the policy as this computer read it, sources and all,
  * so a collector tells computers on the same policy from one that differs;
- * `none` for a computer no source manages.
+ * `none` for a computer no source manages. A policy address's `answeredAt`
+ * is left out: it moves with every answer and differs between computers on
+ * the same signed copy, whose serial already says which copy it is.
  */
 export function policyDigest(policy: ManagedPolicy): string {
   if (policy.sources.length === 0) return "none";
-  return createHash("sha256").update(JSON.stringify(policy)).digest("hex").slice(0, 16);
+  const addresses = policy.addresses?.map(({ answeredAt: _, ...address }) => address);
+  const read = addresses ? { ...policy, addresses } : policy;
+  return createHash("sha256").update(JSON.stringify(read)).digest("hex").slice(0, 16);
 }
 
 /** The account the app runs under; `userInfo` throws where the system has no entry for it. */
