@@ -518,6 +518,7 @@ A broker binds its checked destination, operation, input digest, secret referenc
 `httpSecretBroker` supplies bearer/header and form delivery without adding a token reader or another protocol owner; its consumer retains transport policy and renewal.
 It refuses redirects and omits ambient HTTP credentials.
 A raw response remains private for that trusted consumer to take once; neither the command facade, the Settings view nor history receives it.
+The owner keeps its registered adapters, their waiting uses and their untaken responses in `BrokeredUses` (`brokeredUses.ts`), behind its own methods.
 A completed brokered operation reports completion without inventing a process exit code.
 
 Only an adapter-declared supported read without an explicit Ask or Never rule offers the optional bounded permission.
@@ -881,6 +882,7 @@ An archive an earlier version wrote with discovery links still opens; its links 
 The file header is authenticated, and both authentication and strict schema validation precede any restore staging.
 The archive contains no native root, rules, enrolled devices or live approvals.
 Its separate key has no reset, and possession of both files permits reading every archived value.
+The owner seals this archive in `RecoverySealing` (`recoverySealing.ts`), for a backup and for a copy or a move below.
 `ProtectedSecrets.backupRecovery` asks for fresh native confirmation and delivers the archive and key only to a trusted native writer callback, never through a general IPC, agent command, card or return value.
 It refuses damaged or unreadable entries instead of silently making an incomplete backup, clears its buffers after the writer returns and reports a thrown write as unknown rather than retrying it.
 The private native writer in `src/main/host/secretRecoveryFiles.ts` creates the two chosen files exclusively with private permissions, syncs their contents and directories, and never overwrites an existing archive or key.
