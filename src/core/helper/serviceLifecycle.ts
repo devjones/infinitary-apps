@@ -503,9 +503,10 @@ export function launchdLifecycle(launchctl: Launchctl, uid: number) {
       }
       return (await launchctl(["bootstrap", domain, agent.file])).ok ? "running" : "failed";
     },
-    async isRunning(label: string): Promise<boolean> {
+    async restartOwed(label: string): Promise<boolean | null> {
       const read = await launchctl(["print", job(label)]);
-      return read.ok && jobRunsOf(read.output)?.running === true;
+      if (read.ok) return true;
+      return read.code === LAUNCHD_NO_SUCH_SERVICE ? false : null;
     },
     /** Whether launchd holds the job in this user's session; at-login with no session. */
     async state(label: string): Promise<InBackgroundNow> {

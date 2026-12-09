@@ -566,6 +566,42 @@ describe("Linux worker setup and reconnect classification", () => {
     },
   );
 
+  // docs/helper.md: an unreadable startup state cannot clear the prior restart obligation.
+  it("defers replacement when systemd cannot report the prior unit's activity", async () => {
+    const { context, calls } = setup({ runtime: "systemd", user: true });
+    if (!("systemctl" in context)) throw new Error("Expected systemd");
+    const launcher = { executable: "/opt/infinitary/infinitary", args: [] };
+    await startInBackground(context, { launcher, env: {}, app: null });
+    const installed = readInstalled(context.dataDir);
+    if (!installed.service) throw new Error("No prior unit");
+    const { file } = installed.service;
+    const prior = readFileSync(file, "utf8");
+    const previous = setAsidePath(context.dataDir);
+    const pairs = setAside(previous, [{ path: file }]);
+    const manager = context.systemctl;
+    calls.length = 0;
+    await expect(
+      startInBackground(
+        {
+          ...context,
+          systemctl: (args) =>
+            args.includes("--property=ActiveState")
+              ? Promise.resolve({
+                  ok: false,
+                  output: "Failed to get properties: Connection reset by peer",
+                })
+              : manager(args),
+        },
+        { launcher, env: {}, app: null, recoveryFiles: { previous, pairs, remove: null } },
+      ),
+    ).resolves.toBe("failed");
+    expect(
+      calls.filter(([, verb]) => verb === "daemon-reload" || verb === "restart" || verb === "stop"),
+    ).toEqual([]);
+    expect(readInstalled(context.dataDir)).toEqual(installed);
+    expect(readFileSync(file, "utf8")).toBe(prior);
+  });
+
   it("does not report a changed-label install as running when the prior unit refuses retirement", async () => {
     const { context } = setup({ runtime: "systemd", user: true });
     if (!("systemctl" in context)) throw new Error("Expected systemd");

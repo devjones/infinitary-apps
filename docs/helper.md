@@ -275,6 +275,8 @@ Otherwise the adapter checks systemd's runtime directory, `/run/systemd/system`:
 On a running systemd system, the system manager must positively report `user@<uid>.service` as inactive before setup is `at-login`.
 Unreadable runtime or user-manager facts are `unknown`, never a promise that login will start work.
 A reachable user manager that refuses the service is `failed`.
+A replacement that needs to save the prior startup state defers when systemd cannot report the prior unit's activity.
+On macOS, rollback restores a previously loaded launchd job even if it was between runs; an unreadable job defers replacement.
 An unavailable or unknown setup keeps the join without writing a new startup service.
 The joining command reports its startup outcome to the home with a name-only hello, which does not make its work reachable.
 The home keeps that explicit outcome separate from the controller's ordinary `unknown` work progress, which proves nothing about automatic startup.
@@ -301,7 +303,7 @@ For a confirmed empty slot, registration creates only; it cannot replace a task 
 Rollback keeps a previously empty slot empty, even if the previous installation left saved XML on disk.
 When a replacement is pending, rollback and removal check the captured definitions rather than trusting an XML file that could have changed.
 Replacing the task requires verified absence or a registered action and principal that match the prior worker.
-Starting it checks the replacement registration, and rollback checks against the saved definitions rather than accepting new XML from disk as proof.
+Starting it checks the replacement registration.
 The repeat starts the run whatever the folder holds, where launchd starts it only while `home.json` is there and systemd only while its condition holds, so a run that finds no home joined and no removal to finish takes the task away itself (`stopUnjoinedTask`), as after a removal whose `schtasks /Delete` failed.
 Before the work mode does anything, it gives its data folder the owner-only access list the window gives its own (`keepDataFolderPrivate`, `docs/windows-private-files.md`), and refuses a folder that cannot be kept private, and it uses the Git for Windows the window chose, whose `git.exe` it finds and whose Git Bash runs a crewmate's commands and a task's stops (`configureWindowsGit`, `docs/windows.md`, "Git for Windows").
 Electron's main process on Windows ends its standard input at once, so the work mode reads what a person types or pipes, such as the join's typed yes, from the input handle itself (`windowsStdin`, `src/main/windowsStdin.ts`): off the main thread and only while a reader asks for more, since a read at a console waits for the person's next Enter.

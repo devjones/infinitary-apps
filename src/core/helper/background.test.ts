@@ -642,6 +642,59 @@ describe("moving the background between the app's two names", () => {
     expect(existsSync(agentFile(ctx, serviceLabel("dev")))).toBe(false);
   });
 
+  // docs/helper.md: transactional replacement keeps the prior startup obligation.
+  it.each(["between runs", "absent", "unreadable"] as const)(
+    "preserves the prior startup state when launchd reports %s",
+    async (status) => {
+      const { ctx } = context();
+      if (!("launchctl" in ctx)) throw new Error("Expected launchd");
+      await expect(
+        startInBackground(ctx, { launcher: LAUNCHER, env: {}, app: null }),
+      ).resolves.toBe("running");
+      const { service } = readInstalled(ctx.dataDir);
+      if (!service) throw new Error("Expected prior service");
+      const prior = readFileSync(service.file, "utf8");
+      const job = `gui/${ctx.uid}/${service.label}`;
+      const bootstraps: string[] = [];
+      let stops = 0;
+      await expect(
+        startInBackground(
+          {
+            ...ctx,
+            launchctl: async (args) => {
+              if (args[0] === "print" && args[1] === job) {
+                if (status === "between runs")
+                  return { ok: true, output: `${job} = {\n\tstate = waiting\n\truns = 2\n}` };
+                return {
+                  ok: false,
+                  code: status === "absent" ? 113 : 1,
+                  output: "Could not read service",
+                };
+              }
+              if (args[0] === "bootout") stops++;
+              if (args[0] === "bootstrap") {
+                bootstraps.push(readFileSync(service.file, "utf8"));
+                if (bootstraps.length === 1) return { ok: false, output: REFUSED };
+              }
+              return ctx.launchctl(args);
+            },
+          },
+          {
+            launcher: LAUNCHER,
+            env: { INFINITARY_HELPER_DATA_DIR: ctx.dataDir },
+            app: null,
+            signal: new AbortController().signal,
+          },
+        ),
+      ).resolves.toBe("failed");
+      expect(readFileSync(service.file, "utf8")).toBe(prior);
+      if (status === "unreadable") expect(stops).toBe(0);
+      expect(bootstraps.map((definition) => definition === prior)).toEqual(
+        status === "between runs" ? [false, true] : status === "absent" ? [false] : [],
+      );
+    },
+  );
+
   it("confirms a stop after a record-write failure and preserves the backup for recovery on retry", async () => {
     const { ctx } = context();
     if (!("launchctl" in ctx)) throw new Error("Expected launchd");

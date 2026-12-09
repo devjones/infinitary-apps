@@ -1313,6 +1313,16 @@ export async function moveInBackground(
       (before && !sameLabel && !(await slot(before, undefined, true))))
   )
     return { state: "failed", retire: nothing };
+  const restartOwed = async () => {
+    if (!before) return false;
+    if (journal && !atLogin && "systemctl" in context) {
+      const activity = await systemdOf(context).activity(before.label);
+      return activity === "unknown" ? null : activity === "running";
+    }
+    return transactional && sameLabel && "launchctl" in context
+      ? launchdOf(context).restartOwed(before.label)
+      : false;
+  };
   signal?.throwIfAborted();
   if (provisional) {
     const path = workerRecoveryPath(context.dataDir);
@@ -1330,21 +1340,16 @@ export async function moveInBackground(
       provisional.resumePrior = resumePrior ?? pauseOnly === true;
       writePrivate(path, JSON.stringify(provisional));
     } else {
-      if (!atLogin && before && "systemctl" in context) {
-        provisional.resumePrior = (await systemdOf(context).activity(before.label)) === "running";
-      } else if (before && "launchctl" in context && sameLabel) {
-        provisional.resumePrior = await launchdOf(context).isRunning(before.label);
-      }
+      const owed = await restartOwed();
       signal?.throwIfAborted();
+      if (owed === null) return { state: "failed", retire: nothing };
+      provisional.resumePrior = owed;
       keepWorkerRecovery(context.dataDir, provisional);
     }
   }
-  const resumePrior =
-    provisional?.resumePrior ??
-    (transactional && sameLabel && before && "launchctl" in context
-      ? await launchdOf(context).isRunning(before.label)
-      : false);
+  const resumePrior = provisional?.resumePrior ?? (await restartOwed());
   signal?.throwIfAborted();
+  if (resumePrior === null) return { state: "failed", retire: nothing };
   const restore = async () => {
     await restoreWorkerDefinition(
       context,
