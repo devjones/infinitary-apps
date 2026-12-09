@@ -269,17 +269,18 @@ describe('a work computer\'s browser stop, heard at the home (docs/task-browser.
 
 // INF-10824's review, F1: docs/managed-policy.md says a home's policy reaches
 // work it sends to other computers, so its disableBuiltInBrowserEngine pins
-// that computer's task browsers to an installed Chrome or Edge too.
+// that computer's task browsers to an installed Chrome or Edge too. F9, the
+// captain's answer: while the home is out of reach its last answer, saved on
+// that computer, stands, and only a home that never answered counts as on.
 describe("a work computer's browser under the home's policy key (docs/task-browser.md, \"Under the organization's policy\")", () => {
-  async function openThere(options: {
-    homeChanges: string[];
-    homeKey: boolean;
-    ownKey: boolean;
-    homeAnswers?: boolean;
-  }) {
+  /** What the home says, changed between opens; null changes is a computer that has not heard them since its start. */
+  type Home = { changes: string[] | null; key: boolean; answers: boolean };
+
+  /** A computer that runs work beside its home; each `open` opens one task's browser there and returns what the host was asked. */
+  async function computerThere(home: Home, ownKey = false, homeKeyFile?: string) {
     const folders = scratchDir("infinitary-work-engine-");
     const dir = scratchDir("infinitary-work-engine-run-");
-    const home = new PlacedBrowsers({
+    const placed = new PlacedBrowsers({
       devices: {
         ask: async () => undefined,
         onWorkDevice: () => () => {},
@@ -287,7 +288,7 @@ describe("a work computer's browser under the home's policy key (docs/task-brows
       },
       deviceOf: () => "work",
       nameOf: () => "Work computer",
-      installedOnly: () => options.homeKey,
+      installedOnly: () => home.key,
       note: () => {},
       onChange: () => {},
       onReturned: () => {},
@@ -301,7 +302,7 @@ describe("a work computer's browser under the home's policy key (docs/task-brows
           return new FakePage(input);
         },
       },
-      installedOnly: async () => options.ownKey,
+      installedOnly: async () => ownKey,
       spawner: {
         spawn: () => {
           throw new Error("No command runs on this computer here.");
@@ -312,52 +313,76 @@ describe("a work computer's browser under the home's policy key (docs/task-brows
       keysDir: join(dir, "task-channel"),
       evidenceDir: (task) => join(folders, task, "evidence"),
       taskFolder: (task) => join(folders, task),
-      heldTasks: () => ["t1"],
+      heldTasks: () => ["t1", "t2", "t3", "t4"],
       tell: async (channel, args) => {
         if (channel !== "inf:work:browser-policy") return { sites: [] };
-        if (options.homeAnswers === false) throw new Error("The home is out of reach.");
+        // HomeLink.invoke refuses at once while the home is out of reach.
+        if (!home.answers) throw new Error("The home is out of reach.");
         workRequests["inf:work:browser-policy"].request.parse(args);
-        return { installedOnly: home.installedOnly() };
+        return { installedOnly: placed.installedOnly() };
       },
       ask: async () => undefined,
-      homeChanges: () => options.homeChanges,
+      homeChanges: () => home.changes,
+      homeKeyFile: homeKeyFile ?? join(dir, "home-browser-engine.json"),
       log: () => {},
     });
     opened.push(computer);
-    await computer.browsers.forTask("t1").navigate({ url: "https://example.com/" });
-    return asked;
+    let next = 0;
+    return {
+      open: async () => {
+        const task = `t${++next}`;
+        await computer.browsers.forTask(task).navigate({ url: "https://example.com/" });
+        await computer.browsers.forTask(task).close();
+        return asked.at(-1);
+      },
+    };
   }
+  const NEWER = ["managed-browser-engine"];
 
   it("opens only in an installed browser when the home's key is on", async () => {
-    expect(
-      await openThere({ homeChanges: ["managed-browser-engine"], homeKey: true, ownKey: false }),
-    ).toEqual([true]);
+    const there = await computerThere({ changes: NEWER, key: true, answers: true });
+    expect(await there.open()).toBe(true);
   });
 
   it("opens only in an installed browser when its own key is on, whatever the home says", async () => {
-    expect(
-      await openThere({ homeChanges: ["managed-browser-engine"], homeKey: false, ownKey: true }),
-    ).toEqual([true]);
+    const there = await computerThere({ changes: NEWER, key: false, answers: true }, true);
+    expect(await there.open()).toBe(true);
   });
 
   it("keeps the built-in engine when neither key is on", async () => {
-    expect(
-      await openThere({ homeChanges: ["managed-browser-engine"], homeKey: false, ownKey: false }),
-    ).toEqual([undefined]);
+    const there = await computerThere({ changes: NEWER, key: false, answers: true });
+    expect(await there.open()).toBeUndefined();
   });
 
-  it("counts a home that does not answer as the key on", async () => {
-    expect(
-      await openThere({
-        homeChanges: ["managed-browser-engine"],
-        homeKey: false,
-        ownKey: false,
-        homeAnswers: false,
-      }),
-    ).toEqual([true]);
+  it("counts a home that never answered as the key on", async () => {
+    const there = await computerThere({ changes: NEWER, key: false, answers: false });
+    expect(await there.open()).toBe(true);
+  });
+
+  it("keeps the home's last answer while the home is out of reach", async () => {
+    const home: Home = { changes: NEWER, key: false, answers: true };
+    const there = await computerThere(home);
+    expect(await there.open()).toBeUndefined();
+    home.answers = false;
+    expect(await there.open()).toBeUndefined();
+    home.answers = true;
+    home.key = true;
+    expect(await there.open()).toBe(true);
+    home.answers = false;
+    home.key = false;
+    expect(await there.open()).toBe(true);
+  });
+
+  it("keeps the home's last answer across a restart before the home is heard again", async () => {
+    const file = join(scratchDir("infinitary-work-engine-kept-"), "home-browser-engine.json");
+    const before = await computerThere({ changes: NEWER, key: true, answers: true }, false, file);
+    expect(await before.open()).toBe(true);
+    const after = await computerThere({ changes: null, key: false, answers: false }, false, file);
+    expect(await after.open()).toBe(true);
   });
 
   it("asks an older home nothing, since it has no such key", async () => {
-    expect(await openThere({ homeChanges: [], homeKey: true, ownKey: false })).toEqual([undefined]);
+    const there = await computerThere({ changes: [], key: true, answers: true });
+    expect(await there.open()).toBeUndefined();
   });
 });

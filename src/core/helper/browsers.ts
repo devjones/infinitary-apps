@@ -1,4 +1,6 @@
 import { randomUUID } from "node:crypto";
+import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { dirname } from "node:path";
 import type { WorkInvokeChannel } from "@shared/ipc";
 import type { TaskBrowserCommandResult } from "@shared/taskBrowser";
 import { workRequests } from "@shared/work";
@@ -95,6 +97,12 @@ export type ComputerBrowsersOptions = {
   lookup?: GuardLookup;
   /** Where this computer keeps its list of signed-in sites; with none, it keeps none. */
   signInsDir?: string;
+  /**
+   * Where this computer keeps its home's last answer to
+   * `inf:work:browser-policy`, which stands while the home is out of reach
+   * and across a restart; ComputerBrowsers is its only writer.
+   */
+  homeKeyFile?: string;
   /** The contract changes the home listed, read when a browser has news only a newer home hears. */
   homeChanges?: () => readonly string[] | null;
   log: (line: string) => void;
@@ -203,15 +211,51 @@ export class ComputerBrowsers {
   /**
    * The task's effective disableBuiltInBrowserEngine: this computer's own,
    * or else its home's, read live as the browser opens; true wins. A home
-   * without the change has no such key. A read that fails throws, which
-   * the open counts as on.
+   * known to lack the change has no such key. While the home does not
+   * answer, or before it said its changes since a restart, its last answer
+   * saved here stands, and a home that never answered counts as on.
    */
   private async installedOnly(task: string): Promise<boolean> {
     if ((await this.options.installedOnly?.()) === true) return true;
-    if (!listsChange(this.options.homeChanges?.() ?? null, MANAGED_BROWSER_ENGINE)) return false;
-    return workRequests["inf:work:browser-policy"].response.parse(
-      await this.options.tell("inf:work:browser-policy", [{ task }]),
-    ).installedOnly;
+    const changes = this.options.homeChanges?.() ?? null;
+    if (changes !== null && !listsChange(changes, MANAGED_BROWSER_ENGINE)) return false;
+    if (changes !== null) {
+      const answer = await this.options
+        .tell("inf:work:browser-policy", [{ task }])
+        .then((said) => workRequests["inf:work:browser-policy"].response.parse(said).installedOnly)
+        .catch(() => undefined);
+      if (answer !== undefined) {
+        this.keepHomeKey(answer);
+        return answer;
+      }
+    }
+    return this.homeKey() ?? true;
+  }
+
+  /** The home's last answer saved here, or undefined when it never answered. */
+  private homeKey(): boolean | undefined {
+    const file = this.options.homeKeyFile;
+    if (!file) return undefined;
+    try {
+      const kept = JSON.parse(readFileSync(file, "utf8")) as { installedOnly?: unknown };
+      return typeof kept.installedOnly === "boolean" ? kept.installedOnly : undefined;
+    } catch {
+      return undefined;
+    }
+  }
+
+  private keepHomeKey(installedOnly: boolean): void {
+    const file = this.options.homeKeyFile;
+    if (!file || this.homeKey() === installedOnly) return;
+    try {
+      mkdirSync(dirname(file), { recursive: true, mode: 0o700 });
+      // Written whole beside it, then moved over it, so a read never meets half a file.
+      const next = `${file}.next`;
+      writeFileSync(next, `${JSON.stringify({ installedOnly })}\n`, { mode: 0o600 });
+      renameSync(next, file);
+    } catch (error) {
+      this.options.log(`could not keep the home's browser engine key: ${String(error)}`);
+    }
   }
 
   /** The browsers and their channel, listening on this computer's loopback. */
