@@ -204,15 +204,25 @@ describe("a task reads the strictest of its home's and its computer's policy", (
   });
 
   it("with the shipped keys, as the task's policy reads them", () => {
-    const off: EffectivePolicy = { disableBrowser: true, disableRemoteAccess: false };
-    const remote: EffectivePolicy = { disableBrowser: false, disableRemoteAccess: true };
+    const off: EffectivePolicy = {
+      disableBrowser: true,
+      disableRemoteAccess: false,
+      restrictLoopbackMcp: false,
+    };
+    const remote: EffectivePolicy = {
+      disableBrowser: false,
+      disableRemoteAccess: true,
+      restrictLoopbackMcp: true,
+    };
     expect(strictestPolicy([off, remote])).toEqual({
       disableBrowser: true,
       disableRemoteAccess: true,
+      restrictLoopbackMcp: true,
     });
     expect(strictestPolicy([null, null])).toEqual({
       disableBrowser: false,
       disableRemoteAccess: false,
+      restrictLoopbackMcp: false,
     });
   });
 });
