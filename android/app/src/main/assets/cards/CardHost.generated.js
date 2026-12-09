@@ -206074,9 +206074,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   }, true);
   // A lit part is a rounded tint reaching 4 px past its words on every side, inside the body's 4 px inset (the
   // card's own padding, here given to its top and foot too), so no edge cuts it and lighting moves no text; a queued
-  // part's 2 px bar sits in that inset, left of its words. The Mac and the phone draw both alike (INF-3746).
+  // part's 2 px bar sits in that inset where its line starts, so it mirrors in a right-to-left language; a box-shadow
+  // has no logical side, so a queued picture's bar flips by :dir(rtl). The Mac and the phone draw both alike (INF-3746).
   var annotationStyle = document.createElement('style');
-  annotationStyle.textContent = 'body:has([data-inf-target]){padding-block:var(--space-1)}[data-inf-point-lit]{background:var(--accent-dim)!important;border-radius:var(--radius-xs);box-shadow:0 0 0 3px var(--accent-dim),0 0 0 4px var(--line-2)}[data-inf-point-queued]{position:relative}[data-inf-point-queued]::before{content:"";position:absolute;left:calc(-1 * var(--space-1));top:2px;bottom:2px;width:2px;border-radius:2px;background:var(--accent);pointer-events:none}img[data-inf-point-queued]{box-shadow:-4px 0 0 -2px var(--accent)}::highlight(inf-point),::highlight(inf-point-reveal){background:var(--accent-dim);text-decoration:underline;text-decoration-color:var(--accent)}::highlight(inf-point-queued){text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:2px}';
+  annotationStyle.textContent = 'body:has([data-inf-target]){padding-block:var(--space-1)}[data-inf-point-lit]{background:var(--accent-dim)!important;border-radius:var(--radius-xs);box-shadow:0 0 0 3px var(--accent-dim),0 0 0 4px var(--line-2)}[data-inf-point-queued]{position:relative}[data-inf-point-queued]::before{content:"";position:absolute;inset-inline-start:calc(-1 * var(--space-1));top:2px;bottom:2px;width:2px;border-radius:2px;background:var(--accent);pointer-events:none}img[data-inf-point-queued]{box-shadow:-4px 0 0 -2px var(--accent)}img[data-inf-point-queued]:dir(rtl){box-shadow:4px 0 0 -2px var(--accent)}::highlight(inf-point),::highlight(inf-point-reveal){background:var(--accent-dim);text-decoration:underline;text-decoration-color:var(--accent)}::highlight(inf-point-queued){text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:2px}';
   document.head.appendChild(annotationStyle);
 `;
   const FRAME_EXPAND_SCRIPT = `  var expandable = function () { return Array.prototype.slice.call(document.querySelectorAll("[data-inf-expand]")); };
@@ -209703,7 +209704,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   window.addEventListener("keydown", framePressed, true);
   post({ type: "ready", reuseReads: true });
 })();`;
-  const FRAME_BRIDGE_SHA256 = "sha256-FgdToCGX21HV9gOs4Q1VhdsWmxGKBhTofU5lWTCglFM=";
+  const FRAME_BRIDGE_SHA256 = "sha256-nYUzQ76kKfgZ0FT3kaUN7KlhaVRYCDetJFGk5Eg+ETM=";
   const APP_FRAME_SCHEME = "app-frame";
   const CARD_PICTURE_HOST = "images";
   const CARD_MEDIA_HOST = "media";
@@ -216672,7 +216673,7 @@ ${words$2(402, 88, 112, 98, said.tasks)}</g>
   const steps = () => `<div data-welcome-steps hidden><div style="display:flex;align-items:center;gap:var(--space-3);margin-top:var(--space-2);max-width:520px">
 <span data-dots style="display:inline-flex;gap:6px" aria-hidden="true">${'<span style="width:7px;height:7px;border-radius:50%;border:1px solid var(--line-2)"></span>'.repeat(WELCOME_CHAPTERS)}</span>
 <span data-count style="font-family:var(--font-mono);font-size:var(--text-xs);color:var(--fg-3)">1 / ${WELCOME_CHAPTERS}</span>
-<span style="margin-left:auto;display:inline-flex;gap:var(--space-2)"><button type="button" data-step="back">${welcomeBack()}</button><button type="button" data-step="next">${welcomeNext()}</button></span>
+<span style="margin-inline-start:auto;display:inline-flex;gap:var(--space-2)"><button type="button" data-step="back">${welcomeBack()}</button><button type="button" data-step="next">${welcomeNext()}</button></span>
 </div></div>`;
   const PRESENTATION_SCRIPT = `<script>
 (function () {
