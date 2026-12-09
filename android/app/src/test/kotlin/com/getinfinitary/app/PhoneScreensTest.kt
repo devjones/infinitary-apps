@@ -1,6 +1,7 @@
 package com.getinfinitary.app
 
 import android.app.Application
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -9,6 +10,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.test.core.app.ApplicationProvider
 import com.getinfinitary.kit.JoinedMac
 import com.getinfinitary.kit.PhoneCardRequest
@@ -195,6 +197,28 @@ class PhoneScreensTest {
         assertEquals("c-note", done["args"].list[0].text)
         assertEquals("offer-note-1", done["args"].list[1]["offerId"].text)
         until { session.cards.value.none { it.id == "c-note" } }
+    }
+
+    /**
+     * The iPhone's choice wraps a label wider than the row instead of cutting it. The live proof found Android cutting
+     * "Move the four newest builds to the backlog", a choice the desktop's test home offers, after its first line.
+     */
+    @Test fun aChoiceWiderThanTheRowWrapsItsWholeLabel() {
+        val label = "Move the four newest builds to the backlog"
+        val card = PhoneJson.obj(
+            "id" to JsonPrimitive("c-flip"), "title" to JsonPrimitive("Crewmates are waiting in the test line"), "author" to JsonPrimitive("firstmate"),
+            "body" to JsonPrimitive("<p>Four builds wait behind one long check.</p>"),
+            "actions" to JsonArray(listOf(
+                PhoneJson.obj("id" to JsonPrimitive("backlog"), "label" to JsonPrimitive(label)),
+                PhoneJson.obj("id" to JsonPrimitive("drain"), "label" to JsonPrimitive("Let it drain"), "default" to JsonPrimitive(true)),
+            )),
+            "lifecycleId" to JsonPrimitive("life-flip-1"), "offerId" to JsonPrimitive("offer-flip-1"),
+        )
+        inReach(StandInComputer(), cards = JsonArray(listOf(card)))
+        val layouts = mutableListOf<TextLayoutResult>()
+        compose.onNodeWithText(label).fetchSemanticsNode().config[SemanticsActions.GetTextLayoutResult].action!!.invoke(layouts)
+        assertTrue("The long choice's label is drawn whole", !layouts.single().hasVisualOverflow)
+        assertTrue("The long choice's label takes more than one line", layouts.single().lineCount > 1)
     }
 
     @Test fun aChoiceLeavesAtTheTapAndARefusalBringsItBackWithTheComputersWords() {

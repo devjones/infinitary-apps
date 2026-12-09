@@ -6,12 +6,12 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -21,8 +21,8 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.material3.Text
 import dev.chrisbanes.haze.HazeInput
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.blur.HazeBlurStyle
@@ -55,12 +55,16 @@ fun PhoneButton(
             danger -> Modifier.border(1.dp, palette.danger, shape)
             else -> Modifier.border(1.dp, palette.lineStrong, shape)
         }
-        Box(face.height(37.dp).alpha(if (enabled) 1f else 0.45f).padding(horizontal = PhoneTheme.space4), contentAlignment = Alignment.Center) {
+        // A label wider than the row wraps inside a taller button, as the iPhone's choice does, instead of being cut.
+        Box(
+            face.heightIn(min = 37.dp).alpha(if (enabled) 1f else 0.45f).padding(horizontal = PhoneTheme.space4, vertical = PhoneTheme.space2),
+            contentAlignment = Alignment.Center,
+        ) {
             Text(label, style = PhoneFonts.callout, color = when {
                 primary -> palette.onAccent
                 danger -> palette.danger
                 else -> palette.text
-            }, maxLines = 1)
+            }, textAlign = TextAlign.Center)
         }
     }
 }
