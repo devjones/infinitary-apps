@@ -56,7 +56,6 @@ import {
 import { ENDED_STAYS, EndedCards } from "./endedCards";
 import { HostCardStack } from "./hostCardStack";
 import { withHostAnswerer } from "./hostCards";
-import { ListedTasks } from "./listedTasks";
 import { PutOffs } from "./putOffs";
 import type { WakeCard } from "./reportWakes";
 import { requiredActionCard, requiredActionProvenance } from "./requiredActionCard";
@@ -142,8 +141,6 @@ export class CardService {
    */
   private readonly stepsAwaitingTurnEnd = new Set<string>();
   readonly hostCards: HostCardStack;
-  /** The tasks a shared host card asks about (`ListedTasks`). */
-  readonly listedTasks = new ListedTasks();
   /** The put-off choices the host keeps and raises again (INF-3846 piece 3). */
   readonly putOffs: PutOffs;
   /** The reading each merge card behind its change was last handed on at (`mergeFellBehind`). */
@@ -1517,9 +1514,12 @@ export class CardService {
     return this.host.otherChangeOpen?.(taskId) === true;
   }
 
+  /** Every exit from the stack, answered or not, so the tasks a shared card listed are released (`ListedTasks`). */
   private drop(id: string): void {
     this.cards.delete(id);
     this.stage.leave(id);
+    for (const task of this.host.tasks.listedTasks.released(id))
+      this.host.syncCaptainGate(task, this.host.now());
   }
 
   /** Take a card down unanswered: the question it asked is gone. */
@@ -1545,7 +1545,7 @@ export class CardService {
   private placed(card: Card): void {
     this.ended.close(card.id); // Back under an ended card's id, it is open again.
     this.host.cardPlaced?.(card);
-    const { listed, touched } = this.listedTasks.placed(card);
+    const { listed, touched } = this.host.tasks.listedTasks.placed(card);
     for (const task of touched) this.host.syncCaptainGate(task, this.host.now());
     if (card.taskId) {
       this.syncGates(card);
@@ -1585,8 +1585,6 @@ export class CardService {
 
   /** A card left the stack unanswered: the gate it placed, or its row, goes with it. */
   private left(card: Card): void {
-    for (const task of this.listedTasks.left(card.id))
-      this.host.syncCaptainGate(task, this.host.now());
     if (card.taskId) {
       this.syncGates(card);
       this.refreshSettleFacts(this.factsTasksOf(card, card.taskId));

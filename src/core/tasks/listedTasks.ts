@@ -2,9 +2,11 @@ import type { Card } from "@shared/cards";
 
 /**
  * The tasks a host card with no task of its own asks about, read from its
- * owner each time it goes up: a Secrets use card several tasks share. Each
- * listed task's captain gate counts the card, and the card's going or
- * redrawing syncs every task it listed, so no task keeps a stale gate.
+ * owner each time it goes up: a Secrets use card several tasks share. Every
+ * reader of the cards about a task counts the card for each task listed
+ * here (`asksAbout`), and the card's every exit - an answer, a withdrawal,
+ * a revision that lists other tasks - releases the tasks it listed, whose
+ * gates are then synced, so no task keeps a stale gate or an entry here.
  */
 export class ListedTasks {
   private read: (card: string) => readonly string[] = () => [];
@@ -23,7 +25,8 @@ export class ListedTasks {
     return { listed, touched: [...new Set([...before, ...listed])] };
   }
 
-  left(card: string): readonly string[] {
+  /** The card left the stack: the tasks it listed, now listed no longer. */
+  released(card: string): readonly string[] {
     const before = this.listed.get(card) ?? [];
     this.listed.delete(card);
     return before;

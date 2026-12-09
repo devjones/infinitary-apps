@@ -2,7 +2,7 @@ import { readFile, realpath, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { Card } from "@shared/cards";
 import { SECRET_ROW_VALUE, SECRETS_WORDS, secretRowField } from "@shared/secrets";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { disposableCustody } from "../../../tests/helpers/disposableCustody";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { ProtectedSecrets } from "./protected";
@@ -145,6 +145,10 @@ describe("crew secret uses that wait together share one card", () => {
     // Each row names its task, and the card belongs to no one task.
     for (let i = 1; i <= 7; i++) expect(card?.body).toContain(`Task: Title of task-${i}`);
     expect(card?.taskId).toBeUndefined();
+    // Each of those tasks waits on the captain while the card is up (`ListedTasks`).
+    expect(f.settings.tasksOnCard(card?.id ?? "")).toEqual(
+      Array.from({ length: 7 }, (_, i) => `task-${i + 1}`),
+    );
     await f.click(SECRETS_WORDS.once, card, boxes(asked.map((one) => one.request)));
     for (const one of asked) await f.ended(one.request);
     expect(f.confirms()).toBe(1);
@@ -209,6 +213,8 @@ describe("crew secret uses that wait together share one card", () => {
       const release = join(w.cwd, "release");
       const hold = join(w.cwd, "hold.sh");
       await writeFile(hold, `while [ ! -f "${release}" ]; do sleep 0.05; done\n. "${w.script}"\n`);
+      // A failed expectation still lets the held program end.
+      onTestFinished(() => writeFile(release, ""));
       const a = await ask(f, w, "task-a", "a", ["/bin/sh", hold, "--a"]);
       const b = await ask(f, w, "task-b", "b", ["/bin/bash", w.script, "--b"]);
       const clicked = f.click(label, f.up()[0], boxes([a.request, b.request]));

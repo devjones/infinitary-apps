@@ -142,8 +142,6 @@ export type IdleLadderHost = Pick<
   oldestRunningJob?: (taskId: string) => RunningJob | undefined;
   oldestBoundJob?: (taskId: string, now: number) => BoundJob | undefined;
   openCards(): Iterable<Card>;
-  /** The tasks a shared host card with no task of its own asks about (`ListedTasks`). */
-  listedTasks?(cardId: string): readonly string[];
   /** A saved marked answer waits for explicit Done even after it was read. */
   answerNoteForTask?(taskId: string): Card | undefined;
   /** The task's open cards whose captain reply waits on their author, oldest first. */
@@ -625,10 +623,7 @@ export class IdleLadder {
    */
   private decisionCardsFor(taskId: string): Card[] {
     return [...this.host.openCards()].filter(
-      (card) =>
-        (asksAbout(card, taskId, this.host.tasks) ||
-          this.host.listedTasks?.(card.id).includes(taskId) === true) &&
-        cardWord(card) === "decision",
+      (card) => asksAbout(card, taskId, this.host.tasks) && cardWord(card) === "decision",
     );
   }
 

@@ -1,10 +1,12 @@
 /**
  * A Secrets use card several tasks share has no task of its own, yet each
- * task it lists waits on the captain while it is up (the shared Secrets
- * card's plan: "each row naming its task"). Drives a real CrewSupervisor
- * through the crew harness and reads the record.
+ * task it lists waits on the captain while it is up, as it did when each
+ * use had a card on its task (the shared Secrets card's plan: "each row
+ * naming its task"). Drives a real CrewSupervisor through the crew harness
+ * and reads the record.
  */
 
+import type { Card } from "@shared/cards";
 import { describe, expect, it, vi } from "vitest";
 import { endTurn, fakeCrewTimersEachTest, intentOf } from "../../../tests/helpers/crewHarness";
 import {
@@ -23,26 +25,33 @@ fakeCrewTimersEachTest();
 describe("a host card that lists several tasks", () => {
   const { clock, stopped } = idleLadderHarness();
 
-  it("holds every task it lists for the captain, files no row of its own, and frees them when it goes", async () => {
+  async function shared() {
     const harness = await stopped();
-    const { supervisor, crewmate, ops, taskId, tasks, idleSince } = harness;
+    const { supervisor, crewmate, taskId, tasks } = harness;
     const other = (
       await supervisor.intake.commission({ title: "Deploy", intent: intentOf("Start") })
     ).taskId;
     await settle();
     await endTurn(crewmate, other, "Done with step one.");
     const card = "card-secrets-use-shared";
-    supervisor.cards.listedTasks.setReader((id) => (id === card ? [taskId, other] : []));
+    tasks.listedTasks.setReader((id) => (id === card ? [taskId, other] : []));
     supervisor.cards.hostCards.raiseHostCard({
       id: card,
-      title: "2 secret uses wait for your yes",
+      title: "Give secrets to 2 programs?",
       body: "<p>Two runs wait.</p>",
       meta: "secrets",
       actions: [{ id: "deny", label: "Not now", default: true }],
     });
     await settle();
-    for (const task of [taskId, other])
+    return { ...harness, other, card, listed: [taskId, other] };
+  }
+
+  it("holds every task it lists for the captain, as a card about each, and files no row of its own", async () => {
+    const { supervisor, crewmate, ops, tasks, idleSince, card, listed } = await shared();
+    for (const task of listed) {
       expect(tasks.get(task)?.gate).toMatchObject({ kind: "captain", ref: card });
+      expect(supervisor.cards.openCardsFor(task).map((one) => one.id)).toEqual([card]);
+    }
     expect(tasks.capture.openCardTaskFor(card)).toBeUndefined();
 
     const prompts = crewmate.promptCalls.length;
@@ -57,6 +66,20 @@ describe("a host card that lists several tasks", () => {
 
     supervisor.cards.hostCards.withdrawHostCard(card, "no longer waiting");
     await settle();
-    for (const task of [taskId, other]) expect(tasks.get(task)?.gate).toBeNull();
+    for (const task of listed) {
+      expect(tasks.get(task)?.gate).toBeNull();
+      expect(supervisor.cards.openCardsFor(task)).toEqual([]);
+    }
+  });
+
+  it("frees every task it listed when the captain answers it", async () => {
+    const { supervisor, tasks, card, listed } = await shared();
+    supervisor.cards.resolve(supervisor.cards.get(card) as Card, "Not now", "deny");
+    await settle();
+    for (const task of listed) {
+      expect(tasks.get(task)?.gate).toBeNull();
+      expect(supervisor.cards.openCardsFor(task)).toEqual([]);
+    }
+    expect(tasks.listedTasks.of(card)).toEqual([]);
   });
 });
