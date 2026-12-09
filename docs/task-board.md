@@ -119,7 +119,7 @@ Every start that began no crewmate ends in one place (`TaskStarts.returnStart`),
 It leaves the task open and never started, so its record always offers Drop task: Could not start in Backlog, which Start tries again, or, when a sign-in refused it, queued behind that sign-in until it is back.
 The record says Could not start and its reason in its bar, between Drop task and Try again, never in its title row.
 A start the first mate asked for - a spawn, a review or its `start_now` - keeps any working copy the start made for the retry, and the first mate hears that the task is still open (`queued-start-failed` with `open`).
-A start a spent allowance stopped is the exception: its group's one `spent-start` wake tells the first mate instead, or nothing once that wake went, and after the captain chose Leave them each later one is told on its own with `spent-start` and `left` (docs/routing.md, "A start a spent allowance stops").
+A start a spent allowance stopped is the exception: its group's one `spent-start` wake tells the first mate instead, or nothing once that wake went, and after the captain chose Wait each later one is told on its own with `spent-start` and `left` (docs/routing.md, "A start a spent allowance stops").
 A start behind the first mate's answer queues a backlog task while it starts (`TaskStarts.queueForStart`), so a quit that stops it tells nobody it failed and the next launch's ready sweep starts it, and a wait it ends in starts it when that wait ends; a failure puts it back in Backlog, and once it starts it is back on request (`TaskStarts.keepOnRequest`), as a started backlog task always was.
 
 ## A tile is a pointing gesture

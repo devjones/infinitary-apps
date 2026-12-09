@@ -107,7 +107,7 @@ import { SessionBinder } from "./session/binding";
 import { JobEnds, type Told } from "./session/conversationRules";
 import { homePersonalSetOver } from "./session/homePersonalSet";
 import { startHomeSessionFactories } from "./session/homeSessionFactories";
-import type { SessionFactories } from "./session/session";
+import { LOCAL_MACHINE_ID, type SessionFactories } from "./session/session";
 import { startHomeSharing } from "./sharing/homeSharing";
 import { SqlService } from "./sql/sqlService";
 import { SettledBeforeAct } from "./standby/settled";
@@ -1356,6 +1356,8 @@ export async function createServices(
       supervisor.reconcileCutOffs();
       deviceSetup.signInsChanged(deviceId);
       supervisor.placement.deviceSignInsChanged(deviceId);
+      // A start that computer's spent allowance stopped may route there again.
+      void supervisor.starts.spent.allowanceRead(deviceId);
       syncClaudeCards();
       syncSignInAgain();
     },
@@ -1397,6 +1399,8 @@ export async function createServices(
     autoSavedResets.read();
     syncClaudeCards();
     firstmate.onQuotaRefreshed();
+    // A start this Mac's spent allowance stopped may route again.
+    void supervisor.starts.spent.allowanceRead(LOCAL_MACHINE_ID);
     // A refresh may clear a quota-reset gate (R1).
     void supervisor.watch.sweepGates(ticker.now());
     reconcileActivation();

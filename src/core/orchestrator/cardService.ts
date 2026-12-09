@@ -30,6 +30,7 @@ import {
   type PastCard,
 } from "@shared/cards";
 import { unknownCloseCardRefusal } from "@shared/refusalList";
+import { SPENT_START_CARD_PREFIX } from "@shared/spentStartAnswer";
 import { shortTaskTitle } from "@shared/taskTitle";
 import { unstepped } from "../freeze/passSteps";
 import { decidedCardWidth } from "../pi/cardWidth";
@@ -965,6 +966,11 @@ export class CardService {
       // An offer ends on an explicit action or its AUTHOR's withdrawal;
       // putting it away never resolves it. Words about someone else's card
       // are a steer to that author, not permission to withdraw it.
+      // The app's spent-start card takes the captain's words through its own action.
+      if (card.author === "host" && card.id.startsWith(SPENT_START_CARD_PREFIX))
+        throw new Error(
+          `Card "${id}" is not yours to close: it is the app's spent-start card, which goes by itself once its work starts or the allowance is back. To answer it from the captain's words, use app_change spent-start.`,
+        );
       throw new Error(
         `Card "${id}" is not yours to close: only its author withdraws it, and the captain ends a card with Decline or a choice. To pass the captain's words to its author, write on its thread with reply, or revise it under its full id with expected_revision; once its task has closed, tell the captain that Decline ends it.`,
       );

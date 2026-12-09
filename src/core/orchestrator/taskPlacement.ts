@@ -34,7 +34,7 @@ import { RUNS_ON_SOURCE_WORDS, type TaskRunsOn } from "@shared/taskPolicies";
 import type { TaskPlace } from "@shared/tasks";
 import { resolveWorkComputer, takesNoNewWorkWords } from "@shared/workComputer";
 import { ANTIGRAVITY_ON_COMPUTERS } from "../antigravity/placedContract";
-import type { RouteOptions, RouteResult, Router } from "../routing/router";
+import type { PreparedRouteOptions, RouteOptions, RouteResult, Router } from "../routing/router";
 import type { PiModelRef } from "../routing/routingEngine";
 import { LOCAL_MACHINE_ID, type SessionBinding } from "../session/session";
 import type { TaskRecord } from "../storage/taskRecords";
@@ -221,6 +221,24 @@ export class TaskPlacement {
   }
 
   /**
+   * Whether work of this shape would route on its usual ladder where it runs
+   * now (`deviceId` this Mac's own or a computer's): a dry run of `routeTask` with no held
+   * choice, recorded nowhere, which a spent allowance's reading uses to see
+   * that the allowance is back before its reset (`SpentStarts.allowanceRead`).
+   * With `taskId`, it routes as that task's start would, among the accounts
+   * whose Use on names its project too. False with no routing or an unread
+   * computer.
+   */
+  async routesOnLadder(deviceId: string, shape: WorkShape, taskId?: string): Promise<boolean> {
+    const route = taskId === undefined ? {} : { taskId };
+    const prepared = await this.prepared(deviceId === LOCAL_MACHINE_ID ? null : deviceId, route);
+    return (
+      prepared?.router.preview("", shape, { ...prepared.options, ...route }).result.choice !==
+      undefined
+    );
+  }
+
+  /**
    * The reviewer question's models where a review would run (INF-5021): the
    * usual pick, a dry run of `routeTask` that records nothing, and each
    * model a person placed that the computer's sign-ins serve, with why it
@@ -233,14 +251,26 @@ export class TaskPlacement {
     machine: string | null,
     route: Pick<RouteOptions, "avoidProvider" | "images" | "taskId"> = {},
   ): Promise<ReturnType<Router["reviewerModels"]> | undefined> {
+    const prepared = await this.prepared(machine, route);
+    return prepared?.router.reviewerModels(prompt, shape, prepared.options);
+  }
+
+  /**
+   * The router and its options where work would run (`machine` null for
+   * this Mac, whose own sign-ins need no pool); undefined with no routing
+   * or a computer that has said nothing of its sign-ins.
+   */
+  private async prepared(
+    machine: string | null,
+    route: Pick<RouteOptions, "avoidProvider" | "images" | "taskId"> = {},
+  ): Promise<{ router: Router; options: PreparedRouteOptions } | undefined> {
     const router = this.options.router;
     if (!router) return undefined;
     const pool = machine
       ? await this.options.machines?.served(machine, false, route.taskId)
       : undefined;
     if (machine && !pool) return undefined;
-    const options = await router.prepare({ ...route, ...(pool ? { pool } : {}) });
-    return router.reviewerModels(prompt, shape, options);
+    return { router, options: await router.prepare({ ...route, ...(pool ? { pool } : {}) }) };
   }
 
   /**
