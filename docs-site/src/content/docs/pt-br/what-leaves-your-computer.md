@@ -16,6 +16,8 @@ source:
     "d89b26af05e94722"
   "#your-own-usage-reporting":
     "d2c1673e20be1e05"
+  "#your-organizations-policy-address":
+    "531ca7f17bb1bd2d"
   "#update-checks":
     "dc02838934dd39d1"
   "#dictation":
@@ -103,6 +105,14 @@ Ela envia por OTLP/HTTP, ou por OTLP/gRPC quando você o escolhe em **Protocolo*
 Os cabeçalhos que a ferramenta pede, como um token, ficam em Segredos e só vão para esse endereço.
 Ajustes → **Uso** diz para onde ele vai, e Remover o interrompe.
 Em um computador que a sua organização gerencia, o administrador dela pode desativar isso: a linha passa a mostrar **Desativado** e de onde vem a política, uma conexão salva não envia nada, e só **Remover** continua disponível.
+
+## O endereço da política da sua organização {#your-organizations-policy-address}
+
+Em um computador que sua organização gerencia, o administrador pode servir a política de um endereço próprio.
+O Infinitary então pede a política a esse endereço ao iniciar e de novo com a frequência que o administrador definiu, a cada hora se ele não escolheu outra.
+O pedido leva a versão do app e nada sobre você, este computador ou seu trabalho.
+O Infinitary só aplica uma política assinada com uma chave que o administrador definiu neste computador, e guarda a última que aplicou para que ela continue valendo enquanto o endereço não puder ser alcançado.
+Ajustes → **Geral** mostra o endereço em **Definido pela sua organização**, com quando ele respondeu pela última vez.
 
 ## Verificações de atualização {#update-checks}
 

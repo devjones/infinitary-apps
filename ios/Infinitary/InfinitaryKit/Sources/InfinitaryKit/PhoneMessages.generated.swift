@@ -5207,6 +5207,19 @@ public enum PhoneMessages {
     public static func `settingsPhoneStoppedThere`(`home`: String, `reason`: String) -> String { PhoneWords.format("settingsPhoneStoppedThere", [`home`, `reason`]) }
     public static func `settingsPhoneTodayPartial`() -> String { PhoneWords.format("settingsPhoneTodayPartial", []) }
     public static func `settingsPhoneUsageThere`(`home`: String) -> String { PhoneWords.format("settingsPhoneUsageThere", [`home`]) }
+    public static func `settingsPolicyAddress`() -> String { PhoneWords.format("settingsPolicyAddress", []) }
+    public static func `settingsPolicyAddressAnswered`(`when`: String) -> String { PhoneWords.format("settingsPolicyAddressAnswered", [`when`]) }
+    public static func `settingsPolicyAddressApplied`() -> String { PhoneWords.format("settingsPolicyAddressApplied", []) }
+    public static func `settingsPolicyAddressExpired`() -> String { PhoneWords.format("settingsPolicyAddressExpired", []) }
+    public static func `settingsPolicyAddressLocked`() -> String { PhoneWords.format("settingsPolicyAddressLocked", []) }
+    public static func `settingsPolicyAddressNoCopy`() -> String { PhoneWords.format("settingsPolicyAddressNoCopy", []) }
+    public static func `settingsPolicyAddressNotAnswered`() -> String { PhoneWords.format("settingsPolicyAddressNotAnswered", []) }
+    public static func `settingsPolicyAddressNotPolicy`() -> String { PhoneWords.format("settingsPolicyAddressNotPolicy", []) }
+    public static func `settingsPolicyAddressOlderSerial`() -> String { PhoneWords.format("settingsPolicyAddressOlderSerial", []) }
+    public static func `settingsPolicyAddressRedirect`() -> String { PhoneWords.format("settingsPolicyAddressRedirect", []) }
+    public static func `settingsPolicyAddressSerial`(`serial`: String) -> String { PhoneWords.format("settingsPolicyAddressSerial", [`serial`]) }
+    public static func `settingsPolicyAddressSignature`() -> String { PhoneWords.format("settingsPolicyAddressSignature", []) }
+    public static func `settingsPolicyAddressUnreadable`() -> String { PhoneWords.format("settingsPolicyAddressUnreadable", []) }
     public static func `settingsPolicyAllowed`() -> String { PhoneWords.format("settingsPolicyAllowed", []) }
     public static func `settingsPolicyBrowser`() -> String { PhoneWords.format("settingsPolicyBrowser", []) }
     public static func `settingsPolicyBrowserEngine`() -> String { PhoneWords.format("settingsPolicyBrowserEngine", []) }
@@ -12048,6 +12061,19 @@ extension PhoneWords {
         "settingsPhoneStoppedThere": ["home", "reason"],
         "settingsPhoneTodayPartial": [],
         "settingsPhoneUsageThere": ["home"],
+        "settingsPolicyAddress": [],
+        "settingsPolicyAddressAnswered": ["when"],
+        "settingsPolicyAddressApplied": [],
+        "settingsPolicyAddressExpired": [],
+        "settingsPolicyAddressLocked": [],
+        "settingsPolicyAddressNoCopy": [],
+        "settingsPolicyAddressNotAnswered": [],
+        "settingsPolicyAddressNotPolicy": [],
+        "settingsPolicyAddressOlderSerial": [],
+        "settingsPolicyAddressRedirect": [],
+        "settingsPolicyAddressSerial": ["serial"],
+        "settingsPolicyAddressSignature": [],
+        "settingsPolicyAddressUnreadable": [],
         "settingsPolicyAllowed": [],
         "settingsPolicyBrowser": [],
         "settingsPolicyBrowserEngine": [],

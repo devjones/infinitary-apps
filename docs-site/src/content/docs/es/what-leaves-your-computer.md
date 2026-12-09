@@ -16,6 +16,8 @@ source:
     "d89b26af05e94722"
   "#your-own-usage-reporting":
     "d2c1673e20be1e05"
+  "#your-organizations-policy-address":
+    "531ca7f17bb1bd2d"
   "#update-checks":
     "dc02838934dd39d1"
   "#dictation":
@@ -103,6 +105,14 @@ Envía por OTLP/HTTP, o por OTLP/gRPC si lo eliges en **Protocolo**.
 Los encabezados que pide la herramienta, como un token, se guardan en Secretos y solo se envían a esa dirección.
 Configuración → **Uso** dice a dónde va, y Quitar lo detiene.
 En un ordenador que gestiona tu organización, su administrador puede desactivarlo: la fila muestra entonces **Desactivado** y de dónde viene la política, una conexión guardada no envía nada y solo queda **Quitar**.
+
+## La dirección de directiva de tu organización {#your-organizations-policy-address}
+
+En un ordenador que gestiona tu organización, su administrador puede servir la directiva desde una dirección propia.
+Infinitary pide entonces la directiva a esa dirección al iniciarse y de nuevo con la frecuencia que fijó el administrador, cada hora salvo que eligiera otra.
+La petición lleva la versión de la app y nada sobre ti, este ordenador o tu trabajo.
+Infinitary solo aplica una directiva firmada con una clave que el administrador fijó en este ordenador, y guarda la última que aplicó para que siga vigente mientras no se pueda llegar a la dirección.
+Configuración → **General** muestra la dirección en **Establecido por tu organización**, con cuándo respondió por última vez.
 
 ## Búsqueda de actualizaciones {#update-checks}
 

@@ -5201,6 +5201,19 @@ settingsPhoneSignInAction
 settingsPhoneStoppedThere	home,reason	
 settingsPhoneTodayPartial		
 settingsPhoneUsageThere	home	
+settingsPolicyAddress		
+settingsPolicyAddressAnswered	when	
+settingsPolicyAddressApplied		
+settingsPolicyAddressExpired		
+settingsPolicyAddressLocked		
+settingsPolicyAddressNoCopy		
+settingsPolicyAddressNotAnswered		
+settingsPolicyAddressNotPolicy		
+settingsPolicyAddressOlderSerial		
+settingsPolicyAddressRedirect		
+settingsPolicyAddressSerial	serial	
+settingsPolicyAddressSignature		
+settingsPolicyAddressUnreadable		
 settingsPolicyAllowed		
 settingsPolicyBrowser		
 settingsPolicyBrowserEngine		

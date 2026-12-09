@@ -1,13 +1,23 @@
 import { execFile } from "node:child_process";
+import { createPublicKey, type KeyObject } from "node:crypto";
 import { existsSync } from "node:fs";
 import { readdir, readFile, stat } from "node:fs/promises";
 import { userInfo } from "node:os";
 import { join, posix, win32 } from "node:path";
 import {
+  POLICY_ADDRESS_KEY,
+  POLICY_ADDRESS_LENGTH_MAX,
   POLICY_KEY_LENGTH_MAX,
   POLICY_KEY_RULES,
   POLICY_LIST_ITEM_LENGTH_MAX,
   POLICY_LIST_ITEMS_MAX,
+  POLICY_LOCAL_KEYS,
+  POLICY_REFRESH_KEY,
+  POLICY_REFRESH_MINUTES_DEFAULT,
+  POLICY_REFRESH_MINUTES_MAX,
+  POLICY_REFRESH_MINUTES_MIN,
+  POLICY_SIGNING_KEYS_KEY,
+  POLICY_SIGNING_KEYS_MAX,
   POLICY_UNKNOWN_KEYS_MAX,
   POLICY_UNKNOWN_VALUES_MAX,
   type PolicyRules,
@@ -209,18 +219,123 @@ function windowsProgram(env: NodeJS.ProcessEnv, ...path: string[]): string {
 }
 
 /**
+ * A policy address a source on the computer names (docs/managed-policy.md,
+ * "A policy address"): where the signed policy is served, the keys that may
+ * sign it, as given, and how often it is read again.
+ */
+export type PolicyAddressConfig = {
+  address: string;
+  keys: readonly KeyObject[];
+  refreshMinutes: number;
+};
+
+/** The DER prefix that makes a raw 32-byte Ed25519 public key an SPKI one. */
+const ED25519_SPKI_PREFIX = Buffer.from("302a300506032b6570032100", "hex");
+
+/**
+ * One pinned signing key, written in base64 as either the raw 32-byte
+ * Ed25519 public key or its DER SubjectPublicKeyInfo, as `openssl pkey
+ * -pubout -outform DER` prints it; null for anything else.
+ */
+export function signingKeyOf(text: string): KeyObject | null {
+  const trimmed = text.trim();
+  if (!/^[A-Za-z0-9+/]+={0,2}$/.test(trimmed)) return null;
+  const bytes = Buffer.from(trimmed, "base64");
+  const der =
+    bytes.length === 32
+      ? Buffer.concat([ED25519_SPKI_PREFIX, bytes])
+      : bytes.length === ED25519_SPKI_PREFIX.length + 32
+        ? bytes
+        : null;
+  if (!der) return null;
+  try {
+    const key = createPublicKey({ key: der, format: "der", type: "spki" });
+    return key.asymmetricKeyType === "ed25519" ? key : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * A source's policy address keys, or "unreadable" when any is not of its
+ * form: an https address with no user name or password in it, one to four
+ * signing keys, and a refresh of whole minutes from 15 to 1440. An address
+ * named without keys is unreadable too, since nothing could verify it.
+ */
+function addressConfigOf(
+  values: Partial<Record<string, unknown>>,
+): PolicyAddressConfig | null | "unreadable" {
+  const address = values[POLICY_ADDRESS_KEY];
+  const keys = values[POLICY_SIGNING_KEYS_KEY];
+  const refresh = values[POLICY_REFRESH_KEY];
+  if (
+    refresh !== undefined &&
+    !(
+      Number.isInteger(refresh) &&
+      (refresh as number) >= POLICY_REFRESH_MINUTES_MIN &&
+      (refresh as number) <= POLICY_REFRESH_MINUTES_MAX
+    )
+  )
+    return "unreadable";
+  let pinned: KeyObject[] | undefined;
+  if (keys !== undefined) {
+    if (
+      !Array.isArray(keys) ||
+      keys.length < 1 ||
+      keys.length > POLICY_SIGNING_KEYS_MAX ||
+      !keys.every((key) => typeof key === "string")
+    )
+      return "unreadable";
+    pinned = [];
+    for (const key of keys) {
+      const read = signingKeyOf(key);
+      if (!read) return "unreadable";
+      pinned.push(read);
+    }
+  }
+  if (address === undefined) return null;
+  if (typeof address !== "string" || address.length > POLICY_ADDRESS_LENGTH_MAX || !pinned)
+    return "unreadable";
+  let url: URL;
+  try {
+    url = new URL(address.trim());
+  } catch {
+    return "unreadable";
+  }
+  if (url.protocol !== "https:" || url.username !== "" || url.password !== "") return "unreadable";
+  url.hash = "";
+  return {
+    address: url.href,
+    keys: pinned,
+    refreshMinutes: (refresh as number | undefined) ?? POLICY_REFRESH_MINUTES_DEFAULT,
+  };
+}
+
+/** The policy address each source read on this computer names, by the source. */
+const namedAddresses = new WeakMap<object, PolicyAddressConfig>();
+
+/** The policy address a source read on this computer names, if any. */
+export function addressNamedBy(source: object): PolicyAddressConfig | undefined {
+  return namedAddresses.get(source);
+}
+
+/**
  * One source's keys from a parsed object, each by its kind in the key
  * table: a switch must be a boolean and a list an array of strings within
  * the caps, and any other value makes the whole source unreadable rather
  * than guessed at. A list item the key does not know is listed and allows
  * or blocks nothing; an unknown key is listed and does nothing. A Mac
- * profile's own `Payload…` keys are the profile's, not the policy's.
+ * profile's own `Payload…` keys are the profile's, not the policy's. On a
+ * source on the computer (`local`), the policy address keys name an address
+ * (`addressNamedBy`); in a policy address's own answer they are unknown
+ * keys, so an answer can never name another address or its own keys.
  */
 export function sourceOf<T extends PolicyRules = typeof POLICY_KEY_RULES>(
   kind: PolicySourceKind,
   location: string,
   parsed: unknown,
   rules: T = POLICY_KEY_RULES as unknown as T,
+  local = true,
 ): PolicySourceOf<T> {
   const unreadable: PolicySourceOf<T> = {
     kind,
@@ -234,7 +349,12 @@ export function sourceOf<T extends PolicyRules = typeof POLICY_KEY_RULES>(
   const values: Record<string, boolean | string[]> = {};
   const unknownKeys: string[] = [];
   const unknownValues: PolicyUnknownValue[] = [];
+  const localValues: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(parsed)) {
+    if (local && POLICY_LOCAL_KEYS.includes(key)) {
+      localValues[key] = value;
+      continue;
+    }
     const rule = Object.hasOwn(rules, key) ? rules[key] : undefined;
     if (!rule) {
       if (!key.startsWith(PROFILE_OWN_KEYS) && unknownKeys.length < POLICY_UNKNOWN_KEYS_MAX)
@@ -266,7 +386,9 @@ export function sourceOf<T extends PolicyRules = typeof POLICY_KEY_RULES>(
     }
     values[key] = known;
   }
-  return {
+  const address = addressConfigOf(localValues);
+  if (address === "unreadable") return unreadable;
+  const source: PolicySourceOf<T> = {
     kind,
     location,
     state: "read",
@@ -274,6 +396,8 @@ export function sourceOf<T extends PolicyRules = typeof POLICY_KEY_RULES>(
     unknownKeys,
     unknownValues,
   };
+  if (address) namedAddresses.set(source, address);
+  return source;
 }
 
 /** A JSON file's source, or null when the file is not there. */
@@ -355,7 +479,10 @@ const LIST_ENTRY = /^[1-9][0-9]*$/;
 export function registryPolicyObject(read: RegistryKeyRead): Record<string, unknown> {
   const object: Record<string, unknown> = {};
   for (const [name, value] of read.values) {
-    if (value.type === "dword" && (value.data === "0" || value.data === "1"))
+    // The policy address keys hold an address and a number of minutes.
+    if (POLICY_LOCAL_KEYS.includes(name) && (value.type === "string" || value.type === "dword"))
+      object[name] = value.type === "string" ? value.data.trim() : Number(value.data);
+    else if (value.type === "dword" && (value.data === "0" || value.data === "1"))
       object[name] = value.data === "1";
     else if (value.type === "multi") object[name] = value.data.map((item) => item.trim());
     else object[name] = `${value.type === "other" ? value.label : value.type} ${value.data}`;
@@ -709,6 +836,37 @@ export async function readPolicySources<T extends PolicyRules = typeof POLICY_KE
   return (await Promise.all(reads))
     .flat()
     .filter((source): source is PolicySourceOf<T> => source !== null);
+}
+
+/**
+ * Every source present on this computer, as `readPolicySources` reads
+ * them, and each distinct policy address they name. Sources naming one
+ * address agree on it as strictly as they can: only keys every one pins may
+ * sign it, and it is read as often as the most frequent asks.
+ */
+export async function readLocalPolicy<T extends PolicyRules = typeof POLICY_KEY_RULES>(
+  places: PolicyPlaces,
+  io: PolicyIo,
+  rules: T = POLICY_KEY_RULES as unknown as T,
+): Promise<{ sources: PolicySourceOf<T>[]; addresses: PolicyAddressConfig[] }> {
+  const sources = await readPolicySources(places, io, rules);
+  const addresses = new Map<string, PolicyAddressConfig>();
+  for (const source of sources) {
+    const named = addressNamedBy(source);
+    if (!named) continue;
+    const held = addresses.get(named.address);
+    addresses.set(
+      named.address,
+      held
+        ? {
+            address: named.address,
+            keys: held.keys.filter((key) => named.keys.some((other) => other.equals(key))),
+            refreshMinutes: Math.min(held.refreshMinutes, named.refreshMinutes),
+          }
+        : named,
+    );
+  }
+  return { sources, addresses: [...addresses.values()] };
 }
 
 /** The folders a watch follows: each place's folder, whether or not it is there yet. */

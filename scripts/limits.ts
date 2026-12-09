@@ -82,6 +82,32 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     POLICY_LIST_ITEM_LENGTH_MAX: physical(
       "a list item over 2,048 characters, the longest address browsers keep, makes its source unreadable rather than cut, which fails closed",
     ),
+    // The approved policy address plan sets the pins at 1 to 4 keys and the
+    // refresh at 15 to 1,440 minutes (docs/managed-policy.md, "A policy address").
+    POLICY_SIGNING_KEYS_MAX: {
+      rests: "consent",
+      way: "more than 4 pinned keys make the source unreadable, which fails closed; an administrator rotating keys pins the old and the new and drops the old once every computer has it",
+    },
+    POLICY_REFRESH_MINUTES_MIN: {
+      rests: "consent",
+      way: "a refresh under 15 minutes makes the source unreadable, which fails closed; an administrator who needs a change sooner names the address anew, which reads it at once",
+    },
+    POLICY_REFRESH_MINUTES_MAX: {
+      rests: "consent",
+      way: "a refresh over 1,440 minutes makes the source unreadable, which fails closed; a copy meant to hold longer sets no expiry and is read daily",
+    },
+    POLICY_ADDRESS_LENGTH_MAX: physical(
+      "an address over 2,048 characters, the longest address browsers keep, makes its source unreadable rather than cut, which fails closed",
+    ),
+    POLICY_ADDRESSES_MAX: physical(
+      "the effective policy still counts every address; Settings lists the first 16, and an administrator who names more serves them from one",
+    ),
+  },
+  // A policy is a few kilobytes; the cap keeps a wrong address from filling the core's memory.
+  "src/core/policy/policyAddress.ts": {
+    POLICY_ANSWER_BYTES_MAX: physical(
+      "an answer over 1 MiB is refused and the address is named unreadable, which fails closed; a longer block list splits across drop-in files on the computer",
+    ),
   },
   "src/shared/zodRefusal.ts": {
     MAX_ENUM_LISTED: physical(

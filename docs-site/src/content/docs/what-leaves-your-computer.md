@@ -77,6 +77,14 @@ Headers the tool asks for, such as a token, are kept in Secrets and sent only to
 Settings → **Usage** names where it goes, and Remove stops it.
 On a computer your organization manages, its administrator can turn this off: the row then reads **Off** with where the policy comes from, a saved connection sends nothing, and only **Remove** is offered.
 
+## Your organization's policy address
+
+On a computer your organization manages, its administrator can serve the policy from an address of their own.
+Infinitary then asks that address for the policy when it starts and again as often as the administrator set, every hour unless they chose otherwise.
+The request carries the app's version and nothing about you, this computer or your work.
+Infinitary applies only a policy signed with a key the administrator set on this computer, and keeps the last one it applied so it still holds while the address cannot be reached.
+Settings → **General** names the address under **Set by your organization**, with when it last answered.
+
 ## Update checks
 
 Infinitary checks for a newer version every few hours, from the place its releases are published.

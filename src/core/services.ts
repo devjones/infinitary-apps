@@ -87,6 +87,7 @@ import { createMediatedFetch } from "./plugins/mediatedFetch";
 import { PluginRecords } from "./plugins/pluginRecords";
 import { policyOnComputer, SaidPolicies } from "./policy/computerPolicies";
 import { createManagedPolicy } from "./policy/managedPolicy";
+import { POLICY_ADDRESS_FOLDER, policyUserAgent } from "./policy/policyAddress";
 import { ShellPreferencesService } from "./preferences/shellPreferences";
 import { type BudgetCopy, budgetCopiesOf, withBudgetRows } from "./quota/budgetRows";
 import { startHomeCredits } from "./quota/homeCredits";
@@ -173,7 +174,13 @@ export async function createServices(
   const standIns = readStandIns(host.app.packaged, process.env);
   // The administrator's policy, read whole before any browser or listener
   // below starts, and followed from here on (docs/managed-policy.md).
-  const policy = await createManagedPolicy({ standIns });
+  const policy = await createManagedPolicy({
+    standIns,
+    address: {
+      folder: join(paths.userData, POLICY_ADDRESS_FOLDER),
+      userAgent: policyUserAgent(host.app.version),
+    },
+  });
   policy.subscribe((current) => emit("inf:policy", current));
   const saidPolicies = new SaidPolicies();
   // A journey's Claude Code policy, read where the organization's

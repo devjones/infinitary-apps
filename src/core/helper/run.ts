@@ -103,6 +103,7 @@ import { answerPlacementFacts } from "../placed/placementFacts";
 import { readProcessPass } from "../placed/processResources";
 import { ResourceSampler } from "../placed/resourceSampler";
 import { createManagedPolicy } from "../policy/managedPolicy";
+import { POLICY_ADDRESS_FOLDER, policyUserAgent } from "../policy/policyAddress";
 import { policyForHome, reportPolicy } from "../policy/reportPolicy";
 import { restClock } from "../restClock";
 import { beginRunNote } from "../runNote";
@@ -552,7 +553,13 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
   // This computer's administrator policy, read whole before the link to the
   // home starts (below), and said to the home as it reaches it and on each
   // change (docs/managed-policy.md, "On every computer").
-  const policyOwner = createManagedPolicy({ standIns: { policyDir } });
+  const policyOwner = createManagedPolicy({
+    standIns: { policyDir },
+    address: {
+      folder: join(dataDir, POLICY_ADDRESS_FOLDER),
+      userAgent: policyUserAgent(options.appVersion),
+    },
+  });
   let policyReport: ReturnType<typeof reportPolicy> | undefined;
   // This computer's own errors and heartbeat go to its own administrator's
   // managed Claude Code setup once its policy is read, while the home sends
