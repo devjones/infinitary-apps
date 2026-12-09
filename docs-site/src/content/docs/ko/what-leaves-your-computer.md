@@ -13,7 +13,7 @@ source:
   "#your-companys-usage-reporting":
     "66757e1c14178b2d"
   "#your-own-usage-reporting":
-    "713d7c8295a794cf"
+    "a66d91812b7b4e9d"
   "#update-checks":
     "dc02838934dd39d1"
   "#dictation":
@@ -86,6 +86,7 @@ Claude의 작업은 Claude Code가 직접 그곳에 보낼 기록 그대로 가�
 크루가 받는 프롬프트, 그 답변, 도구에 건네는 내용이며, Infinitary가 알아본 키와 비밀번호는 먼저 가려요.
 회사의 보고 설정에는 내 말이 절대 가지 않아요.
 10분마다, 그리고 종료할 때 한 번 더 보내요.
+OTLP/HTTP로 보내고, **프로토콜**에서 고르면 OTLP/gRPC로 보내요.
 토큰처럼 도구가 요구하는 헤더는 비밀 정보에 보관되고 그 주소로만 보내져요.
 설정 → **사용량**에서 어디로 가는지 알려 주고, 제거하면 멈춰요.
 

@@ -107399,6 +107399,13 @@
                   "claude-code"
                 ]
               },
+              "protocol": {
+                "type": "string",
+                "enum": [
+                  "http",
+                  "grpc"
+                ]
+              },
               "headers": {
                 "type": "array",
                 "items": {
@@ -107447,6 +107454,13 @@
                 "enum": [
                   "standard",
                   "claude-code"
+                ]
+              },
+              "protocol": {
+                "type": "string",
+                "enum": [
+                  "http",
+                  "grpc"
                 ]
               },
               "headers": {
@@ -107506,6 +107520,13 @@
                         "enum": [
                           "standard",
                           "claude-code"
+                        ]
+                      },
+                      "protocol": {
+                        "type": "string",
+                        "enum": [
+                          "http",
+                          "grpc"
                         ]
                       },
                       "headers": {
@@ -107593,6 +107614,13 @@
                 "enum": [
                   "standard",
                   "claude-code"
+                ]
+              },
+              "protocol": {
+                "type": "string",
+                "enum": [
+                  "http",
+                  "grpc"
                 ]
               },
               "headers": {
