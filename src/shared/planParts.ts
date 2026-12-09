@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { isAnswerKind, KINDS_BY_DELIVERABLE } from "./routingPolicy";
 import { TASK_TITLE_MAX } from "./taskTitle";
 
 /**
@@ -49,14 +50,38 @@ export type PlanEvent = z.infer<typeof planEventSchema>;
 
 export const PLAN_PART_GOAL_MAX = 2000;
 
+/**
+ * What a part delivers, read from the routing kinds (docs/task-graph.md, "An
+ * approved plan's chain"): a change kind ships through the project's
+ * delivery, and an answer kind files with the read-only constraint, so it
+ * starts as an answer whatever that delivery is. `plan` is an answer: a
+ * read-only plan of its own, filed when its needs clear.
+ */
+export const PLAN_PART_KINDS = [
+  ...KINDS_BY_DELIVERABLE.change,
+  ...KINDS_BY_DELIVERABLE.answer,
+] as const;
+export const planPartKindSchema = z.enum(PLAN_PART_KINDS);
+export type PlanPartKind = z.infer<typeof planPartKindSchema>;
+
+/** Whether a part of this kind finds something out and ships nothing; a part saved with no kind builds. */
+export function isAnswerPart(part: { kind?: PlanPartKind | undefined }): boolean {
+  return isAnswerKind(part.kind);
+}
+
 export const planPartSchema = z.object({
   id: partIdSchema,
   title: z.string().trim().min(1).max(TASK_TITLE_MAX),
   goal: z.string().trim().min(1).max(PLAN_PART_GOAL_MAX),
   /** The project's name or id; the plan's own when absent. */
   repo: z.string().trim().min(1).max(200).optional(),
-  /** plan: a read-only plan of its own, filed when its needs clear. */
-  kind: z.enum(["implement", "plan"]).optional(),
+  /**
+   * What the part delivers (`PLAN_PART_KINDS`). A new card names it
+   * (`missingKindRefusal`); a chain saved before kinds were asked for files a
+   * part with none as implement (docs/saved-data-compatibility.md, "Plan
+   * parts saved without a kind").
+   */
+  kind: planPartKindSchema.optional(),
   /**
    * Filed only when the captain's answer to this question holds one of these
    * values. `careful` is what cards saved before careful review moved to each
@@ -97,7 +122,7 @@ export const planPartsSchema = z.array(planPartSchema);
 /**
  * The first mate's reading of words sent with the approval, applied to the
  * declaration in the same write: drop a part or step, replace a part's
- * needs or outside event, or change its title, goal or project.
+ * needs or outside event, or change its title, goal, project or kind.
  */
 export const planChangeSchema = z.object({
   id: planRefSchema,
@@ -107,6 +132,7 @@ export const planChangeSchema = z.object({
   title: z.string().trim().min(1).max(TASK_TITLE_MAX).optional(),
   goal: z.string().trim().min(1).max(PLAN_PART_GOAL_MAX).optional(),
   repo: z.string().trim().min(1).max(200).optional(),
+  kind: planPartKindSchema.optional(),
   needs: z.array(planNeedSchema).max(20).optional(),
   /** Sets the part's outside event, or with null files it without one. */
   waits_for: planEventSchema.nullable().optional(),

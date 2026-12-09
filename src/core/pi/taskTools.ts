@@ -9,7 +9,7 @@ import type { RequiredActionRevisionInput } from "@shared/requiredActions";
 import { CLASSIFIABLE_KINDS, type WorkShapeAsk } from "@shared/routingPolicy";
 import type { TaskPolicyEdits } from "@shared/taskPolicies";
 import { type Static, Type } from "typebox";
-import { parseSpawnIntent, type SpawnIntent } from "../orchestrator/intentBrief";
+import { answerKindRefusal, parseSpawnIntent, type SpawnIntent } from "../orchestrator/intentBrief";
 import { ANSWER_WHOLE_MAX_CHARACTERS } from "../session/answerFiles";
 import {
   bindTool,
@@ -358,6 +358,8 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
         ...(params.constraints ? { constraints: params.constraints } : {}),
         ...(params.delivery_note !== undefined ? { delivery_note: params.delivery_note } : {}),
       });
+      const contradicts = answerKindRefusal(intent, params.kind);
+      if (contradicts) return { text: `Nothing was filed. ${contradicts}` };
       const planned = delegate.plan({
         title: params.title,
         intent,
@@ -554,7 +556,7 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
           },
           {
             description:
-              "On an approved plan's key: files every part and step its card declared, with each link, in one write, and answers each key and when it starts; a second call files nothing new. changes is your reading of words sent with the approval, each {id of a declared part (the plan's plan_parts in a tasks key read) or step, drop?: true, include?: true for a part whose when the answers missed, title?, goal?, repo?, needs?: replaces its needs, waits_for?: replaces its outside event, null for none}, omitted when they change nothing; careful names part ids for Careful only when the captain's words differ from the card's careful answer.",
+              "On an approved plan's key: files every part and step its card declared, with each link, in one write, and answers each key and when it starts; a second call files nothing new. changes is your reading of words sent with the approval, each {id of a declared part (the plan's plan_parts in a tasks key read) or step, drop?: true, include?: true for a part whose when the answers missed, title?, goal?, repo?, kind?: what it delivers, as the card's kinds, needs?: replaces its needs, waits_for?: replaces its outside event, null for none}, omitted when they change nothing; careful names part ids for Careful only when the captain's words differ from the card's careful answer.",
           },
         ),
       ),
