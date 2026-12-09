@@ -526,6 +526,31 @@ export function deliverableFor(
     : "change";
 }
 
+/**
+ * Why the first mate's declared kind contradicts what the task delivers, or
+ * undefined: an answer kind with neither the read-only nor the operation
+ * constraint, nor work in the project's folder (`folder`, an operation as
+ * `assertDeliverableConstraints` reads it), would start as a change, told to deliver what its kind says it
+ * never ships (#401, INF-10746). Only create_task and spawn_crewmate ask it,
+ * at the tool boundary: `deliverableFor` reads saved rows again at start,
+ * and a row saved with an answer kind and no constraint keeps starting as
+ * it did.
+ */
+export function answerKindRefusal(
+  intent: SpawnIntent,
+  kind: WorkKind | undefined,
+  folder = false,
+): string | undefined {
+  if (!isAnswerKind(kind) || folder) return undefined;
+  const declared = (intent.constraints ?? []).some(
+    (constraint) => constraint.kind === "read-only" || constraint.kind === "operation",
+  );
+  return declared
+    ? undefined
+    : // i18n-exempt: served only to the first mate's model at create_task and spawn_crewmate
+      `kind ${kind} is an answer, but no read-only constraint says so, so the task would start as a change that opens a pull request. Add the read-only constraint for work that finds something out and ships nothing, or give a change kind (implement, fix or chore) for work that ships a change.`;
+}
+
 /** Contradictory typed declarations are refused before any task starts (INF-1430). */
 export function assertDeliverableConstraints(
   intent: SpawnIntent | undefined,

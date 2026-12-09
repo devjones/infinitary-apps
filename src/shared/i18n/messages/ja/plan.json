@@ -9,6 +9,7 @@
   "planNeedTaskDone": "{key}「{title}」が完了する",
   "planNeedTaskMerged": "{key}「{title}」がマージされる",
   "planNeedTaskMergedFor": "{key}「{title}」がマージされる（{why}のため）",
+  "planPartAnswers": "答えを見つけ、何も変更しません",
   "planPartCareful": "パート{part}を慎重なレビュー付きで作る",
   "planPartOnlyIf": "「{choice}」を選んだ場合のみ",
   "planPartPlansFirst": "先に計画を立て、作成する前に確認します",

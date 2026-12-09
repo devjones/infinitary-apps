@@ -89,6 +89,32 @@ describe("crew tools", () => {
     );
   });
 
+  // #401 and INF-10746: an answer kind without read-only started as a change told to open a pull
+  // request, so the tool refuses the contradiction and spawns nothing.
+  it("refuses an answer kind without the read-only constraint, and spawns one that has it", async () => {
+    const { delegate, byName } = toolset();
+    const ask = {
+      title: "Check API request validation",
+      goal: "Find where the API's request validation lets the reported input through.",
+      user_words: "find out why the API accepts it",
+      shape: { kind: "research" },
+    };
+    const refused = await byName.get("spawn_crewmate")?.execute("t1", ask);
+    expect(refused?.content[0]?.text).toContain(
+      "kind research is an answer, but no read-only constraint says so",
+    );
+    expect(delegate.commission).not.toHaveBeenCalled();
+    await byName
+      .get("spawn_crewmate")
+      ?.execute("t2", { ...ask, constraints: [{ kind: "read-only" }] });
+    expect(delegate.commission).toHaveBeenCalledTimes(1);
+    // Work in the project's folder is an operation, which ships nothing either.
+    await byName
+      .get("spawn_crewmate")
+      ?.execute("t3", { ...ask, shape: { kind: "research", in_folder: true } });
+    expect(delegate.commission).toHaveBeenCalledTimes(2);
+  });
+
   it("carries a declared skip reason into the commission without judging it", async () => {
     const { delegate, byName } = toolset();
     await byName.get("spawn_crewmate")?.execute("t1", {
