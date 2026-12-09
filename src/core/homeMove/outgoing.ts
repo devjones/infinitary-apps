@@ -11,7 +11,7 @@ import {
 } from "node:fs";
 import { copyFile, open, readFile, stat } from "node:fs/promises";
 import { dirname, join } from "node:path";
-import { type DeviceGrant, PAIRING_LINK_ALSO_MAX, type SteppedDown } from "@shared/devices";
+import type { DeviceGrant, SteppedDown } from "@shared/devices";
 import { KEEP_BOTH, type MoveLeave } from "@shared/firstMateRoles";
 import {
   FILES_PER_ORDER,
@@ -47,7 +47,7 @@ import { writePrivate } from "../devices/identity";
 import { DATABASES } from "../folderMove/rewrite";
 import { isHalfKey, isLockKey } from "../standby/sealedSecrets";
 import { git } from "../workspace/git";
-import type { DialFound } from "./devicesReach";
+import { type DialFound, devicesDialAt, devicesLines } from "./devicesReach";
 import { Inflight, type ListedFile, MoveList, PACK_BYTES, packBytes, sha256Of } from "./packs";
 import {
   answeredFirst,
@@ -622,14 +622,8 @@ export class OutgoingHomeMove {
   ): Promise<{ reach: ReachResult; devices?: DialFound[] }> {
     const answer = homeReachAnswerSchema.parse(await ask(HOME_REACH_ORDER, []));
     const pin = this.host.pinOf(deviceId);
-    // Your devices dial where that computer listens, and only while it does, so beside this dial;
-    // an address given on the Ready list goes first, as here, within the nine an ask carries.
-    const listening = [
-      ...(given ? [given] : []),
-      ...answer.addresses
-        .filter((each) => !each.failure && each.address !== given)
-        .map((each) => each.address),
-    ].slice(0, PAIRING_LINK_ALSO_MAX + 1);
+    // Your devices dial only while that computer listens, so beside this dial.
+    const listening = devicesDialAt(answer, given);
     const askDevices = options.devices ? this.host.devicesReach : undefined;
     const [reach, devices] = await Promise.all([
       this.dialHere(answer, pin, given),
@@ -1754,52 +1748,6 @@ async function readRemotes(path: string): Promise<MovedProject["remotes"] | null
 }
 
 export { HOME_MOVE_CHANGE };
-
-/**
- * The Ready list's lines on your other devices (docs/devices.md, "The Ready
- * list"): one note naming those that reached `name`, a note in `--warn` for
- * each that reached none of its addresses with each address and why, and one
- * naming those not checked. None blocks.
- */
-function devicesLines(name: string, devices: readonly DialFound[]): HomeMoveGap[] {
-  const words = HOME_MOVE_WORDS;
-  const named = (kind: DialFound["kind"]) =>
-    devices.filter((device) => device.kind === kind).map((device) => device.name);
-  const reached = named("reached");
-  const unchecked = named("unchecked");
-  return [
-    ...(reached.length
-      ? [
-          {
-            id: "devices-reached",
-            level: "notes" as const,
-            text: words.devicesReached(name, reached),
-          },
-        ]
-      : []),
-    ...devices.flatMap((device) =>
-      device.kind === "none"
-        ? [
-            {
-              id: `device-reach-${device.id}`.slice(0, 64),
-              level: "notes" as const,
-              tone: "warn" as const,
-              ...words.deviceReachNone(device.name, name, device.tried),
-            },
-          ]
-        : [],
-    ),
-    ...(unchecked.length
-      ? [
-          {
-            id: "devices-unchecked",
-            level: "notes" as const,
-            text: words.devicesUnchecked(name, unchecked),
-          },
-        ]
-      : []),
-  ];
-}
 
 /** The move's first step, which says when the Secrets kept here stay. */
 function startedWords(running: Running): string {

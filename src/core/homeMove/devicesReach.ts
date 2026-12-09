@@ -4,20 +4,25 @@ import {
   deviceLabel,
   deviceRunsWork,
   isPhone,
+  PAIRING_LINK_ALSO_MAX,
 } from "@shared/devices";
 import {
   type HomeDialAnswer,
   type HomeDialAsk,
   type HomeDialWhy,
+  type HomeMoveGap,
+  type HomeReachAnswer,
   homeDialAnswerSchema,
 } from "@shared/homeMove";
+import { HOME_MOVE_WORDS } from "./words";
 
 /**
  * Your other devices' check of the computer the first mate moves to
  * (docs/devices.md, "The Ready list"; contract change
  * `home-move-reach-devices`): while that computer listens for the reach
  * check, each connected computer that runs work and each connected window
- * dials the addresses where it listens, pinned to its key, and says which
+ * dials the addresses where it listens, an address given on the Ready list
+ * first, pinned to its key, and says which
  * answered. A device that cannot be asked, a phone among them, is not checked.
  */
 
@@ -117,4 +122,64 @@ export async function devicesReach(
         return reached ? { id, name, kind: "reached" } : { id, name, kind: "none", tried };
       }),
   );
+}
+
+/**
+ * Where your devices dial: an address given on the Ready list first, as the
+ * old home dials it, then each address where that computer listens, within
+ * the nine an ask carries.
+ */
+export function devicesDialAt(answer: HomeReachAnswer, given?: string): string[] {
+  return [
+    ...(given ? [given] : []),
+    ...answer.addresses
+      .filter((each) => !each.failure && each.address !== given)
+      .map((each) => each.address),
+  ].slice(0, PAIRING_LINK_ALSO_MAX + 1);
+}
+
+/**
+ * The Ready list's lines on your other devices (docs/devices.md, "The Ready
+ * list"): one note naming those that reached `name`, a note in `--warn` for
+ * each that reached none of its addresses with each address and why, and one
+ * naming those not checked. None blocks.
+ */
+export function devicesLines(name: string, devices: readonly DialFound[]): HomeMoveGap[] {
+  const words = HOME_MOVE_WORDS;
+  const named = (kind: DialFound["kind"]) =>
+    devices.filter((device) => device.kind === kind).map((device) => device.name);
+  const reached = named("reached");
+  const unchecked = named("unchecked");
+  return [
+    ...(reached.length
+      ? [
+          {
+            id: "devices-reached",
+            level: "notes" as const,
+            text: words.devicesReached(name, reached),
+          },
+        ]
+      : []),
+    ...devices.flatMap((device) =>
+      device.kind === "none"
+        ? [
+            {
+              id: `device-reach-${device.id}`.slice(0, 64),
+              level: "notes" as const,
+              tone: "warn" as const,
+              ...words.deviceReachNone(device.name, name, device.tried),
+            },
+          ]
+        : [],
+    ),
+    ...(unchecked.length
+      ? [
+          {
+            id: "devices-unchecked",
+            level: "notes" as const,
+            text: words.devicesUnchecked(name, unchecked),
+          },
+        ]
+      : []),
+  ];
 }
