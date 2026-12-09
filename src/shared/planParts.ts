@@ -121,13 +121,13 @@ export const planPartsSchema = z.array(planPartSchema);
 
 /**
  * The first mate's reading of words sent with the approval, applied to the
- * declaration in the same write: drop a part or step, replace a part's
+ * declaration in the same write: drop or include a part or step, replace a part's
  * needs or outside event, or change its title, goal, project or kind.
  */
 export const planChangeSchema = z.object({
   id: planRefSchema,
   drop: z.literal(true).optional(),
-  /** Files a part whose `when` the captain's answers did not meet. */
+  /** Files a part or step whose `when` the captain's answers did not meet. */
   include: z.literal(true).optional(),
   title: z.string().trim().min(1).max(TASK_TITLE_MAX).optional(),
   goal: z.string().trim().min(1).max(PLAN_PART_GOAL_MAX).optional(),

@@ -8,8 +8,53 @@ const whyOnlyYou = z
   .max(100)
   .regex(/^[^\r\n\u2028\u2029]+$/);
 
+/**
+ * A plan card's step filed only when the captain's answer to `question` holds one of `values`,
+ * as a part's `when` (docs/required-actions.md, "A plan's steps"); start_plan reads it and the
+ * step it files no longer carries it.
+ */
+export interface RequiredActionWhen {
+  question: string;
+  values: string[];
+}
+export const requiredActionWhenSchema: z.ZodType<RequiredActionWhen> = z.object({
+  question: z.string().min(1).max(64),
+  values: z.array(z.string().min(1).max(200)).min(1).max(20),
+});
+
+export type RequiredActionCompletion =
+  | { kind: "manual"; label: string }
+  | { kind: "device-version"; deviceId: string; minVersion: string };
+const requiredActionCompletionSchema: z.ZodType<RequiredActionCompletion> = z.discriminatedUnion(
+  "kind",
+  [
+    z.object({ kind: z.literal("manual"), label: z.string().min(1).max(64) }),
+    z.object({
+      kind: z.literal("device-version"),
+      deviceId: z.string().min(1).max(64),
+      minVersion: z.string().regex(/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/),
+    }),
+  ],
+);
+
+// Named types keep the IPC contract's inferred type under the compiler's serialization limit
+// (TS7056 on `invokeContract`): every card schema there repeats a required action's shape.
+export type RequiredActionShape = {
+  id: z.ZodString;
+  sharedId: z.ZodOptional<z.ZodString>;
+  target: z.ZodString;
+  title: z.ZodString;
+  consequence: z.ZodString;
+  whyOnlyYou: z.ZodOptional<z.ZodString>;
+  instructions: z.ZodArray<z.ZodString>;
+  criterion: z.ZodString;
+  prerequisites: z.ZodArray<z.ZodString>;
+  completion: z.ZodType<RequiredActionCompletion>;
+  when: z.ZodOptional<z.ZodType<RequiredActionWhen>>;
+};
+
 /** Display-only obligations, never executable instructions or permission to run them. */
-export const requiredActionSchema = z.object({
+export const requiredActionSchema: z.ZodObject<RequiredActionShape, z.core.$strip> = z.object({
   id: z
     .string()
     .min(1)
@@ -23,19 +68,16 @@ export const requiredActionSchema = z.object({
   instructions: z.array(z.string().min(1).max(2000)).min(1).max(20),
   criterion: z.string().min(1).max(1000),
   prerequisites: z.array(z.string().min(1).max(64)).max(50),
-  completion: z.discriminatedUnion("kind", [
-    z.object({ kind: z.literal("manual"), label: z.string().min(1).max(64) }),
-    z.object({
-      kind: z.literal("device-version"),
-      deviceId: z.string().min(1).max(64),
-      minVersion: z.string().regex(/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/),
-    }),
-  ]),
+  completion: requiredActionCompletionSchema,
+  when: requiredActionWhenSchema.optional(),
 });
 export const requiredActionsSchema = z.array(requiredActionSchema).max(20);
 // Kept cards and offers predate the reason; only authors of new steps must supply it.
 const newRequiredActionSchema = requiredActionSchema.extend({ whyOnlyYou });
-export const newRequiredActionsSchema = z.array(newRequiredActionSchema).max(20);
+// A change story's steps wait for a merge, which reads no answer, so its schema offers no `when`.
+export const newRequiredActionsSchema = z
+  .array(newRequiredActionSchema.omit({ when: true }))
+  .max(20);
 /**
  * What a card's author declares: a step with no prerequisites may leave them out, as a plan's
  * step for the captain does before any of the plan's tasks exist (docs/required-actions.md).
