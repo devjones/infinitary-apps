@@ -565,7 +565,28 @@
     <string name="batchesPanelPausedFor">en pause depuis %1$s</string>
     <string name="batchesPanelPausedHeading">Nouveaux lots en pause</string>
     <string name="batchesPanelPausedLine">Vous avez mis les nouveaux lots en pause à %1$s.</string>
+    <plurals name="batchesPanelPracticeFits">
+        <item quantity="one">%1$s prêt</item>
+        <item quantity="many">%1$s prêts</item>
+        <item quantity="other">%1$s prêts</item>
+    </plurals>
     <string name="batchesPanelPracticeHeldNote">Vérifié sur un instantané du lot bloqué #%1$s. Les changements en attente restent hors de sa réparation.</string>
+    <string name="batchesPanelPracticeOnHeld">sur instantané bloqué</string>
+    <plurals name="batchesPanelPracticeRebuilding">
+        <item quantity="one">%1$s en reconstruction</item>
+        <item quantity="many">%1$s en reconstruction</item>
+        <item quantity="other">%1$s en reconstruction</item>
+    </plurals>
+    <plurals name="batchesPanelPracticeUnchecked">
+        <item quantity="one">%1$s pas encore vérifié</item>
+        <item quantity="many">%1$s pas encore vérifiés</item>
+        <item quantity="other">%1$s pas encore vérifiés</item>
+    </plurals>
+    <plurals name="batchesPanelPracticeWaitingRepair">
+        <item quantity="one">%1$s attend une réparation</item>
+        <item quantity="many">%1$s attendent une réparation</item>
+        <item quantity="other">%1$s attendent une réparation</item>
+    </plurals>
     <string name="batchesPanelRepairing">en réparation depuis %1$s</string>
     <string name="batchesPanelRerunPassed">relance réussie</string>
     <string name="batchesPanelResume">Reprendre</string>

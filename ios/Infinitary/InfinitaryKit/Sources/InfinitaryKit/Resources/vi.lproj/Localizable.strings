@@ -484,6 +484,7 @@
 "batchesPanelPausedHeading" = "Các lô mới đang tạm dừng";
 "batchesPanelPausedLine" = "Bạn đã tạm dừng các lô mới lúc %1$@.";
 "batchesPanelPracticeHeldNote" = "Đã kiểm tra trên ảnh chụp của lô đang tạm giữ #%1$@. Các thay đổi đang chờ vẫn nằm ngoài bản sửa của lô đó.";
+"batchesPanelPracticeOnHeld" = "trên ảnh chụp lô đang tạm giữ";
 "batchesPanelRepairing" = "đang sửa %1$@";
 "batchesPanelRerunPassed" = "chạy lại đã đạt";
 "batchesPanelResume" = "Tiếp tục";

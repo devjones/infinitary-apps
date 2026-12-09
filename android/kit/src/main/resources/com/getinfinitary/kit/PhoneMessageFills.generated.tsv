@@ -498,7 +498,12 @@ batchesPanelPause
 batchesPanelPausedFor	duration	
 batchesPanelPausedHeading		
 batchesPanelPausedLine	time	
+batchesPanelPracticeFits	count	count
 batchesPanelPracticeHeldNote	number	
+batchesPanelPracticeOnHeld		
+batchesPanelPracticeRebuilding	count	count
+batchesPanelPracticeUnchecked	count	count
+batchesPanelPracticeWaitingRepair	count	count
 batchesPanelRepairing	duration	
 batchesPanelRerunPassed		
 batchesPanelResume		

@@ -484,6 +484,7 @@
 "batchesPanelPausedHeading" = "Lotes nuevos en pausa";
 "batchesPanelPausedLine" = "Pausaste los lotes nuevos a las %1$@.";
 "batchesPanelPracticeHeldNote" = "Comprobado en una instantánea del lote detenido #%1$@. Los cambios en espera quedan fuera de su reparación.";
+"batchesPanelPracticeOnHeld" = "en instantánea detenida";
 "batchesPanelRepairing" = "reparando %1$@";
 "batchesPanelRerunPassed" = "repetición superada";
 "batchesPanelResume" = "Reanudar";

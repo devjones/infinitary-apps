@@ -484,6 +484,7 @@
 "batchesPanelPausedHeading" = "Neue Bündel pausiert";
 "batchesPanelPausedLine" = "Du hast neue Bündel um %1$@ pausiert.";
 "batchesPanelPracticeHeldNote" = "Auf einem Schnappschuss von angehaltenem #%1$@ geprüft. Wartende Änderungen bleiben außerhalb der Reparatur.";
+"batchesPanelPracticeOnHeld" = "auf angehaltenem Stand";
 "batchesPanelRepairing" = "wird seit %1$@ repariert";
 "batchesPanelRerunPassed" = "Wiederholung bestanden";
 "batchesPanelResume" = "Fortsetzen";

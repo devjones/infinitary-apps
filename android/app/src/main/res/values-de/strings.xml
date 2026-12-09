@@ -549,7 +549,24 @@
     <string name="batchesPanelPausedFor">pausiert seit %1$s</string>
     <string name="batchesPanelPausedHeading">Neue Bündel pausiert</string>
     <string name="batchesPanelPausedLine">Du hast neue Bündel um %1$s pausiert.</string>
+    <plurals name="batchesPanelPracticeFits">
+        <item quantity="one">%1$s passt</item>
+        <item quantity="other">%1$s passen</item>
+    </plurals>
     <string name="batchesPanelPracticeHeldNote">Auf einem Schnappschuss von angehaltenem #%1$s geprüft. Wartende Änderungen bleiben außerhalb der Reparatur.</string>
+    <string name="batchesPanelPracticeOnHeld">auf angehaltenem Stand</string>
+    <plurals name="batchesPanelPracticeRebuilding">
+        <item quantity="one">%1$s baut neu</item>
+        <item quantity="other">%1$s bauen neu</item>
+    </plurals>
+    <plurals name="batchesPanelPracticeUnchecked">
+        <item quantity="one">%1$s noch nicht geprüft</item>
+        <item quantity="other">%1$s noch nicht geprüft</item>
+    </plurals>
+    <plurals name="batchesPanelPracticeWaitingRepair">
+        <item quantity="one">%1$s wartet auf Reparatur</item>
+        <item quantity="other">%1$s warten auf Reparatur</item>
+    </plurals>
     <string name="batchesPanelRepairing">wird seit %1$s repariert</string>
     <string name="batchesPanelRerunPassed">Wiederholung bestanden</string>
     <string name="batchesPanelResume">Fortsetzen</string>

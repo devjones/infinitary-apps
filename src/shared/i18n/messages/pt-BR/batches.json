@@ -107,7 +107,32 @@
   "batchesPanelPausedFor": "pausado há {duration}",
   "batchesPanelPausedHeading": "Novos lotes pausados",
   "batchesPanelPausedLine": "Você pausou novos lotes às {time}.",
+  "batchesPanelPracticeFits": {
+    "plural": "count",
+    "one": "{count} encaixa",
+    "many": "{count} encaixam",
+    "other": "{count} encaixam"
+  },
   "batchesPanelPracticeHeldNote": "Verificado em um retrato do lote retido #{number}. As mudanças em espera ficam fora do reparo.",
+  "batchesPanelPracticeOnHeld": "em retrato retido",
+  "batchesPanelPracticeRebuilding": {
+    "plural": "count",
+    "one": "{count} reconstruindo",
+    "many": "{count} reconstruindo",
+    "other": "{count} reconstruindo"
+  },
+  "batchesPanelPracticeUnchecked": {
+    "plural": "count",
+    "one": "{count} ainda não verificada",
+    "many": "{count} ainda não verificadas",
+    "other": "{count} ainda não verificadas"
+  },
+  "batchesPanelPracticeWaitingRepair": {
+    "plural": "count",
+    "one": "{count} aguardando reparo",
+    "many": "{count} aguardando reparo",
+    "other": "{count} aguardando reparo"
+  },
   "batchesPanelRepairing": "em reparo há {duration}",
   "batchesPanelRerunPassed": "passou ao rodar de novo",
   "batchesPanelResume": "Retomar",

@@ -549,7 +549,24 @@
     <string name="batchesPanelPausedFor">paused %1$s</string>
     <string name="batchesPanelPausedHeading">New batches paused</string>
     <string name="batchesPanelPausedLine">You paused new batches at %1$s.</string>
+    <plurals name="batchesPanelPracticeFits">
+        <item quantity="one">%1$s fits</item>
+        <item quantity="other">%1$s fit</item>
+    </plurals>
     <string name="batchesPanelPracticeHeldNote">Checked on a snapshot of held #%1$s. Waiting changes stay out of its repair.</string>
+    <string name="batchesPanelPracticeOnHeld">on held snapshot</string>
+    <plurals name="batchesPanelPracticeRebuilding">
+        <item quantity="one">%1$s rebuilding</item>
+        <item quantity="other">%1$s rebuilding</item>
+    </plurals>
+    <plurals name="batchesPanelPracticeUnchecked">
+        <item quantity="one">%1$s not checked yet</item>
+        <item quantity="other">%1$s not checked yet</item>
+    </plurals>
+    <plurals name="batchesPanelPracticeWaitingRepair">
+        <item quantity="one">%1$s waiting on repair</item>
+        <item quantity="other">%1$s waiting on repair</item>
+    </plurals>
     <string name="batchesPanelRepairing">repairing %1$s</string>
     <string name="batchesPanelRerunPassed">rerun passed</string>
     <string name="batchesPanelResume">Resume</string>

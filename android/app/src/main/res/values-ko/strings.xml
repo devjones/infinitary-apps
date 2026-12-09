@@ -533,7 +533,20 @@
     <string name="batchesPanelPausedFor">일시 정지 %1$s</string>
     <string name="batchesPanelPausedHeading">새 일괄 끌어오기 요청 일시 정지됨</string>
     <string name="batchesPanelPausedLine">%1$s에 새 일괄 끌어오기 요청을 일시 정지했어요.</string>
+    <plurals name="batchesPanelPracticeFits">
+        <item quantity="other">%1$s개 적합</item>
+    </plurals>
     <string name="batchesPanelPracticeHeldNote">보류된 #%1$s의 스냅샷에서 확인했습니다. 대기 중인 변경은 복구에 포함되지 않습니다.</string>
+    <string name="batchesPanelPracticeOnHeld">보류 스냅샷 기준</string>
+    <plurals name="batchesPanelPracticeRebuilding">
+        <item quantity="other">%1$s개 재구성 중</item>
+    </plurals>
+    <plurals name="batchesPanelPracticeUnchecked">
+        <item quantity="other">%1$s개 아직 확인 전</item>
+    </plurals>
+    <plurals name="batchesPanelPracticeWaitingRepair">
+        <item quantity="other">%1$s개 복구 대기</item>
+    </plurals>
     <string name="batchesPanelRepairing">복구 중 %1$s</string>
     <string name="batchesPanelRerunPassed">다시 실행해서 통과</string>
     <string name="batchesPanelResume">재개</string>

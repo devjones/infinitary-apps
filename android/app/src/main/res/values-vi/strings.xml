@@ -533,7 +533,20 @@
     <string name="batchesPanelPausedFor">tạm dừng %1$s</string>
     <string name="batchesPanelPausedHeading">Các lô mới đang tạm dừng</string>
     <string name="batchesPanelPausedLine">Bạn đã tạm dừng các lô mới lúc %1$s.</string>
+    <plurals name="batchesPanelPracticeFits">
+        <item quantity="other">%1$s khớp</item>
+    </plurals>
     <string name="batchesPanelPracticeHeldNote">Đã kiểm tra trên ảnh chụp của lô đang tạm giữ #%1$s. Các thay đổi đang chờ vẫn nằm ngoài bản sửa của lô đó.</string>
+    <string name="batchesPanelPracticeOnHeld">trên ảnh chụp lô đang tạm giữ</string>
+    <plurals name="batchesPanelPracticeRebuilding">
+        <item quantity="other">%1$s đang xây dựng lại</item>
+    </plurals>
+    <plurals name="batchesPanelPracticeUnchecked">
+        <item quantity="other">%1$s chưa kiểm tra</item>
+    </plurals>
+    <plurals name="batchesPanelPracticeWaitingRepair">
+        <item quantity="other">%1$s đang chờ sửa chữa</item>
+    </plurals>
     <string name="batchesPanelRepairing">đang sửa %1$s</string>
     <string name="batchesPanelRerunPassed">chạy lại đã đạt</string>
     <string name="batchesPanelResume">Tiếp tục</string>

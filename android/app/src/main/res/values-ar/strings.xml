@@ -613,7 +613,40 @@
     <string name="batchesPanelPausedFor">متوقفة مؤقتًا منذ %1$s</string>
     <string name="batchesPanelPausedHeading">الدفعات الجديدة متوقفة مؤقتًا</string>
     <string name="batchesPanelPausedLine">أوقفت الدفعات الجديدة مؤقتًا عند %1$s.</string>
+    <plurals name="batchesPanelPracticeFits">
+        <item quantity="zero">%1$s جاهزة</item>
+        <item quantity="one">%1$s جاهز</item>
+        <item quantity="two">%1$s جاهزان</item>
+        <item quantity="few">%1$s جاهزة</item>
+        <item quantity="many">%1$s جاهزاً</item>
+        <item quantity="other">%1$s جاهزة</item>
+    </plurals>
     <string name="batchesPanelPracticeHeldNote">تم التحقق على لقطة من الدفعة المعلّقة #%1$s. التغييرات المنتظرة تبقى خارج إصلاحها.</string>
+    <string name="batchesPanelPracticeOnHeld">على لقطة معلّقة</string>
+    <plurals name="batchesPanelPracticeRebuilding">
+        <item quantity="zero">%1$s قيد إعادة البناء</item>
+        <item quantity="one">%1$s قيد إعادة البناء</item>
+        <item quantity="two">%1$s قيد إعادة البناء</item>
+        <item quantity="few">%1$s قيد إعادة البناء</item>
+        <item quantity="many">%1$s قيد إعادة البناء</item>
+        <item quantity="other">%1$s قيد إعادة البناء</item>
+    </plurals>
+    <plurals name="batchesPanelPracticeUnchecked">
+        <item quantity="zero">%1$s لم تُفحص بعد</item>
+        <item quantity="one">%1$s لم يُفحص بعد</item>
+        <item quantity="two">%1$s لم يُفحصا بعد</item>
+        <item quantity="few">%1$s لم تُفحص بعد</item>
+        <item quantity="many">%1$s لم يُفحص بعد</item>
+        <item quantity="other">%1$s لم تُفحص بعد</item>
+    </plurals>
+    <plurals name="batchesPanelPracticeWaitingRepair">
+        <item quantity="zero">%1$s بانتظار إصلاح</item>
+        <item quantity="one">%1$s بانتظار إصلاح</item>
+        <item quantity="two">%1$s بانتظار إصلاح</item>
+        <item quantity="few">%1$s بانتظار إصلاح</item>
+        <item quantity="many">%1$s بانتظار إصلاح</item>
+        <item quantity="other">%1$s بانتظار إصلاح</item>
+    </plurals>
     <string name="batchesPanelRepairing">قيد الإصلاح منذ %1$s</string>
     <string name="batchesPanelRerunPassed">نجحت إعادة التشغيل</string>
     <string name="batchesPanelResume">استئناف</string>

@@ -484,6 +484,7 @@
 "batchesPanelPausedHeading" = "Novos lotes pausados";
 "batchesPanelPausedLine" = "Você pausou novos lotes às %1$@.";
 "batchesPanelPracticeHeldNote" = "Verificado em um retrato do lote retido #%1$@. As mudanças em espera ficam fora do reparo.";
+"batchesPanelPracticeOnHeld" = "em retrato retido";
 "batchesPanelRepairing" = "em reparo há %1$@";
 "batchesPanelRerunPassed" = "passou ao rodar de novo";
 "batchesPanelResume" = "Retomar";

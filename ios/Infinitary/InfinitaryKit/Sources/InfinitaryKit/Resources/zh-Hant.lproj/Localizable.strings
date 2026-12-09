@@ -484,6 +484,7 @@
 "batchesPanelPausedHeading" = "新批次已暫停";
 "batchesPanelPausedLine" = "你在 %1$@ 暫停了新批次。";
 "batchesPanelPracticeHeldNote" = "已依暫緩批次 #%1$@ 的快照預檢。等待中的變更不會混入其修復。";
+"batchesPanelPracticeOnHeld" = "依暫緩快照";
 "batchesPanelRepairing" = "修復中 %1$@";
 "batchesPanelRerunPassed" = "重新執行已通過";
 "batchesPanelResume" = "繼續";

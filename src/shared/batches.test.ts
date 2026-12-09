@@ -5,6 +5,7 @@ import {
   holdSentence,
   holdState,
   leftOutNext as panelLeftOutNext,
+  practiceSummary,
   shortCheckName,
 } from "../../resources/runbooks/batches/panel/words";
 import {
@@ -641,5 +642,88 @@ describe("the controls the Batches panel offers", () => {
   it("offers nothing for a project read from a home before batch controls", () => {
     const { paused: _paused, ...older } = repo({ line: [waiting] });
     expect(controlsOf(older)).toEqual([]);
+  });
+});
+
+// Intent: the captain's answer on INF-11002's card, bringing back the waiting row's counts line
+// "adding “not checked yet” so it sums to the total": every waiting change is counted once,
+// in the part its state names, so the parts add up to the changes waiting. A bounded check runs
+// every line of up to five changes over the five states a waiting change can be in, with and
+// without a held snapshot.
+describe("the Batches panel's waiting counts", () => {
+  type State = "fits" | "rebuilding" | "waiting-repair" | "unchecked" | "fix";
+  const STATES: readonly State[] = ["fits", "rebuilding", "waiting-repair", "unchecked", "fix"];
+  // Each part's English words, by the state it counts; a fix is named by key, not counted.
+  const PART: ReadonlyArray<[RegExp, State]> = [
+    [/^(\d+) fits?$/, "fits"],
+    [/^(\d+) rebuilding$/, "rebuilding"],
+    [/^(\d+) waiting on repair$/, "waiting-repair"],
+    [/^(\d+) not checked yet$/, "unchecked"],
+  ];
+  const lines = function* (max: number): Generator<State[]> {
+    yield [];
+    for (let size = 1; size <= max; size++)
+      for (let code = 0; code < STATES.length ** size; code++)
+        yield Array.from(
+          { length: size },
+          (_, at) => STATES[Math.floor(code / STATES.length ** at) % STATES.length] as State,
+        );
+  };
+  const repoOf = (states: State[], practiceOnHeld: boolean): PanelBatchRepo => ({
+    repoId: "repo-meter",
+    name: "meter",
+    projectId: null,
+    place: "GitHub",
+    gap: 180,
+    nextBatchAt: null,
+    paused: null,
+    ...(practiceOnHeld ? { practiceOnHeld: true } : {}),
+    line: states.map((state, at) => ({
+      taskId: `t-${at}`,
+      key: `INF-${100 + at}`,
+      title: `Change ${at}`,
+      at: 1_000 + at,
+      afterKey: null,
+      fix: state === "fix",
+      ...(state === "fits" || state === "rebuilding" || state === "waiting-repair"
+        ? { practice: state }
+        : {}),
+    })),
+    open: null,
+    leftOut: [],
+    finished: [],
+  });
+
+  it("counts each waiting change once, so the parts add up to the changes waiting", () => {
+    let cases = 0;
+    for (const states of lines(5))
+      for (const onHeld of [false, true]) {
+        cases++;
+        const parts = practiceSummary(repoOf(states, onHeld));
+        const counted = new Map<State, number>();
+        const fixKeys: string[] = [];
+        let snapshot = false;
+        for (const part of parts) {
+          const fix = /^fix (.+)$/.exec(part);
+          const matched = PART.find(([words]) => words.test(part));
+          if (fix?.[1]) fixKeys.push(...fix[1].split(", "));
+          else if (part === "on held snapshot") snapshot = true;
+          else if (matched) {
+            const [words, state] = matched;
+            expect(counted.has(state), `${part} twice in ${parts.join(" · ")}`).toBe(false);
+            counted.set(state, Number(words.exec(part)?.[1]));
+          } else throw new Error(`an unknown part: ${part}`);
+        }
+        for (const state of ["fits", "rebuilding", "waiting-repair", "unchecked"] as const)
+          expect(counted.get(state) ?? 0).toBe(states.filter((each) => each === state).length);
+        expect(fixKeys).toEqual(
+          states.flatMap((state, at) => (state === "fix" ? [`INF-${100 + at}`] : [])),
+        );
+        const total = [...counted.values()].reduce((sum, count) => sum + count, 0);
+        expect(total + fixKeys.length).toBe(states.length);
+        expect(snapshot).toBe(onHeld && states.length > 0);
+      }
+    // 1 + 5 + 25 + 125 + 625 + 3125 lines, each with and without a held snapshot.
+    expect(cases).toBe(7812);
   });
 });

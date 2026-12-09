@@ -111,7 +111,36 @@
   "batchesPanelPausedFor": "на паузе {duration}",
   "batchesPanelPausedHeading": "Новые пакеты на паузе",
   "batchesPanelPausedLine": "Вы поставили новые пакеты на паузу в {time}.",
+  "batchesPanelPracticeFits": {
+    "plural": "count",
+    "one": "{count} подходит",
+    "few": "{count} подходят",
+    "many": "{count} подходят",
+    "other": "{count} подходят"
+  },
   "batchesPanelPracticeHeldNote": "Проверено на снимке приостановленного пакета #{number}. Ожидающие изменения не входят в его починку.",
+  "batchesPanelPracticeOnHeld": "на снимке приостановленного пакета",
+  "batchesPanelPracticeRebuilding": {
+    "plural": "count",
+    "one": "{count} пересобирается",
+    "few": "{count} пересобираются",
+    "many": "{count} пересобираются",
+    "other": "{count} пересобираются"
+  },
+  "batchesPanelPracticeUnchecked": {
+    "plural": "count",
+    "one": "{count} ещё не проверено",
+    "few": "{count} ещё не проверены",
+    "many": "{count} ещё не проверены",
+    "other": "{count} ещё не проверены"
+  },
+  "batchesPanelPracticeWaitingRepair": {
+    "plural": "count",
+    "one": "{count} ждёт починки",
+    "few": "{count} ждут починки",
+    "many": "{count} ждут починки",
+    "other": "{count} ждут починки"
+  },
   "batchesPanelRepairing": "чинится {duration}",
   "batchesPanelRerunPassed": "повторный запуск пройден",
   "batchesPanelResume": "Возобновить",

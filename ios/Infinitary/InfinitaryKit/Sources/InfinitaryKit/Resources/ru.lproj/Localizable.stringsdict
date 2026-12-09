@@ -323,6 +323,86 @@
       <string>Новый пакет · %1$ld изменения</string>
     </dict>
   </dict>
+  <key>batchesPanelPracticeFits</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld подходит</string>
+      <key>few</key>
+      <string>%1$ld подходят</string>
+      <key>many</key>
+      <string>%1$ld подходят</string>
+      <key>other</key>
+      <string>%1$ld подходят</string>
+    </dict>
+  </dict>
+  <key>batchesPanelPracticeRebuilding</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld пересобирается</string>
+      <key>few</key>
+      <string>%1$ld пересобираются</string>
+      <key>many</key>
+      <string>%1$ld пересобираются</string>
+      <key>other</key>
+      <string>%1$ld пересобираются</string>
+    </dict>
+  </dict>
+  <key>batchesPanelPracticeUnchecked</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld ещё не проверено</string>
+      <key>few</key>
+      <string>%1$ld ещё не проверены</string>
+      <key>many</key>
+      <string>%1$ld ещё не проверены</string>
+      <key>other</key>
+      <string>%1$ld ещё не проверены</string>
+    </dict>
+  </dict>
+  <key>batchesPanelPracticeWaitingRepair</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld ждёт починки</string>
+      <key>few</key>
+      <string>%1$ld ждут починки</string>
+      <key>many</key>
+      <string>%1$ld ждут починки</string>
+      <key>other</key>
+      <string>%1$ld ждут починки</string>
+    </dict>
+  </dict>
   <key>batchesPanelStopSays</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

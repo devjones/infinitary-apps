@@ -481,7 +481,9 @@ test("held batch states draw by who has the step and Review the fix brings its c
 // Intent: the captain's ask "this is way too much information displayed in the batches panel. the
 // failed line is not even that useful", and the approved plan it became: a held batch whose checks
 // all ended shows who has it and nothing else - no bar, no failed check names, no fix lines and no
-// member chips - and the waiting row no practice line or chips; the details card keeps them all.
+// member chips - and the waiting row no chips; the details card keeps them all. The waiting row's
+// counts line came back at the captain's later ask (INF-11002's answer, "Start bringing the line
+// back"), so it says how the waiting changes fit while their chips stay off.
 // The data is batch #752 from the captain's picture: 17 changes, nine failed checks, a repair at
 // work and three changes waiting, two that fit and one rebuilding on the held snapshot.
 test("a held batch whose checks ended draws no bar, failed names, fix lines or chips", async () => {
@@ -546,10 +548,11 @@ test("a held batch whose checks ended draws no bar, failed names, fix lines or c
   expect(said).not.toContain("fix INF-10144");
   for (const member of members) expect(said).not.toContain(member.key);
   expect(said).not.toContain("more");
-  // The waiting row keeps its title and controls, and says nothing of how each change fits.
+  // The waiting row keeps its title and controls and counts its changes, with no chip for any.
   expect(host.querySelector("[data-batches-line]")?.textContent).toContain("3 changes waiting");
-  expect(said).not.toContain("fit");
-  expect(said).not.toContain("rebuilding");
+  expect(host.querySelector("[data-batches-line-practice]")?.textContent).toBe(
+    "2 fit · 1 rebuilding · on held snapshot",
+  );
   expect(said).not.toContain(change("rebuild", 0).key);
 
   // A rerun of the failed jobs runs: the bar and its counts come back, the failed part red.
@@ -558,6 +561,50 @@ test("a held batch whose checks ended draws no bar, failed names, fix lines or c
     "75 passed · 9 failed · 4 running",
   );
   expect(host.querySelector(".fm-batches-panel-bar-failed")).not.toBeNull();
+});
+
+// Intent: the captain's ask "why is the panel not showing that information any more? i need to
+// see" and their answer on INF-11002's card: bring back the waiting row's counts line, "adding
+// “not checked yet” so it sums to the total". The 20 changes are the captain's Dec 7 picture
+// that read 12 fit · 5 rebuilding (INF-10191): the 3 with no practice result count as not checked
+// yet. A held batch's declared fix in line is never practiced, so it is named by its key.
+test("the waiting row counts every change once, so its parts add up to the changes waiting", async () => {
+  const { host, draw } = mount();
+  const many = (count: number, name: string, practice?: Change["practice"]): Change[] =>
+    Array.from({ length: count }, (_, at) => ({
+      ...change(`${name}-${at}`, ago(60 - at)),
+      ...(practice ? { practice } : {}),
+    }));
+  const counts = () => host.querySelector("[data-batches-line-practice]")?.textContent;
+
+  await draw({
+    ...stopped(ago(30)),
+    line: [...many(12, "fits", "fits"), ...many(5, "rebuild", "rebuilding"), ...many(3, "new")],
+  });
+  expect(host.querySelector("[data-batches-line]")?.textContent).toContain("20 changes waiting");
+  expect(counts()).toBe("12 fit · 5 rebuilding · 3 not checked yet");
+  // No chips: no waiting change's key shows in the panel.
+  expect(host.textContent).not.toContain("MTR-rebuild-0");
+
+  // After a restart nothing is practiced yet: every change reads not checked yet.
+  await draw({ ...stopped(ago(30)), line: many(4, "new") });
+  expect(counts()).toBe("4 not checked yet");
+
+  // One waits on an earlier repair and one is the held batch's declared fix.
+  await draw({
+    ...stopped(ago(30)),
+    line: [
+      ...many(1, "fits", "fits"),
+      ...many(1, "after", "waiting-repair"),
+      { ...change("fix", ago(5)), fix: true },
+    ],
+  });
+  expect(counts()).toBe("1 fits · 1 waiting on repair · fix MTR-fix");
+
+  // Nothing waiting while paused: the row stays for Resume and shows no counts.
+  await draw({ ...stopped(ago(30)), line: [] });
+  expect(host.querySelector("[data-batches-line]")).not.toBeNull();
+  expect(host.querySelector("[data-batches-line-practice]")).toBeNull();
 });
 
 // Intent: the captain's ask on INF-10855's picture of batch #895 - "did the checks already start

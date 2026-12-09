@@ -484,6 +484,7 @@
 "batchesPanelPausedHeading" = "New batches paused";
 "batchesPanelPausedLine" = "You paused new batches at %1$@.";
 "batchesPanelPracticeHeldNote" = "Checked on a snapshot of held #%1$@. Waiting changes stay out of its repair.";
+"batchesPanelPracticeOnHeld" = "on held snapshot";
 "batchesPanelRepairing" = "repairing %1$@";
 "batchesPanelRerunPassed" = "rerun passed";
 "batchesPanelResume" = "Resume";

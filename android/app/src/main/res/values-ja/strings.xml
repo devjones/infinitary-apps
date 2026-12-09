@@ -533,7 +533,20 @@
     <string name="batchesPanelPausedFor">一時停止中 %1$s</string>
     <string name="batchesPanelPausedHeading">新しい一括プルリクエストは一時停止中</string>
     <string name="batchesPanelPausedLine">%1$s に新しい一括プルリクエストを一時停止しました。</string>
+    <plurals name="batchesPanelPracticeFits">
+        <item quantity="other">%1$s 件適合</item>
+    </plurals>
     <string name="batchesPanelPracticeHeldNote">保留中の #%1$s のスナップショットで確認済みです。待機中の変更は修復に含まれません。</string>
+    <string name="batchesPanelPracticeOnHeld">保留スナップショット上</string>
+    <plurals name="batchesPanelPracticeRebuilding">
+        <item quantity="other">%1$s 件再構築中</item>
+    </plurals>
+    <plurals name="batchesPanelPracticeUnchecked">
+        <item quantity="other">%1$s 件未確認</item>
+    </plurals>
+    <plurals name="batchesPanelPracticeWaitingRepair">
+        <item quantity="other">%1$s 件修復待ち</item>
+    </plurals>
     <string name="batchesPanelRepairing">修復中 %1$s</string>
     <string name="batchesPanelRerunPassed">再実行で合格</string>
     <string name="batchesPanelResume">再開</string>

@@ -484,6 +484,7 @@
 "batchesPanelPausedHeading" = "Новые пакеты на паузе";
 "batchesPanelPausedLine" = "Вы поставили новые пакеты на паузу в %1$@.";
 "batchesPanelPracticeHeldNote" = "Проверено на снимке приостановленного пакета #%1$@. Ожидающие изменения не входят в его починку.";
+"batchesPanelPracticeOnHeld" = "на снимке приостановленного пакета";
 "batchesPanelRepairing" = "чинится %1$@";
 "batchesPanelRerunPassed" = "повторный запуск пройден";
 "batchesPanelResume" = "Возобновить";

@@ -581,7 +581,32 @@
     <string name="batchesPanelPausedFor">на паузе %1$s</string>
     <string name="batchesPanelPausedHeading">Новые пакеты на паузе</string>
     <string name="batchesPanelPausedLine">Вы поставили новые пакеты на паузу в %1$s.</string>
+    <plurals name="batchesPanelPracticeFits">
+        <item quantity="one">%1$s подходит</item>
+        <item quantity="few">%1$s подходят</item>
+        <item quantity="many">%1$s подходят</item>
+        <item quantity="other">%1$s подходят</item>
+    </plurals>
     <string name="batchesPanelPracticeHeldNote">Проверено на снимке приостановленного пакета #%1$s. Ожидающие изменения не входят в его починку.</string>
+    <string name="batchesPanelPracticeOnHeld">на снимке приостановленного пакета</string>
+    <plurals name="batchesPanelPracticeRebuilding">
+        <item quantity="one">%1$s пересобирается</item>
+        <item quantity="few">%1$s пересобираются</item>
+        <item quantity="many">%1$s пересобираются</item>
+        <item quantity="other">%1$s пересобираются</item>
+    </plurals>
+    <plurals name="batchesPanelPracticeUnchecked">
+        <item quantity="one">%1$s ещё не проверено</item>
+        <item quantity="few">%1$s ещё не проверены</item>
+        <item quantity="many">%1$s ещё не проверены</item>
+        <item quantity="other">%1$s ещё не проверены</item>
+    </plurals>
+    <plurals name="batchesPanelPracticeWaitingRepair">
+        <item quantity="one">%1$s ждёт починки</item>
+        <item quantity="few">%1$s ждут починки</item>
+        <item quantity="many">%1$s ждут починки</item>
+        <item quantity="other">%1$s ждут починки</item>
+    </plurals>
     <string name="batchesPanelRepairing">чинится %1$s</string>
     <string name="batchesPanelRerunPassed">повторный запуск пройден</string>
     <string name="batchesPanelResume">Возобновить</string>

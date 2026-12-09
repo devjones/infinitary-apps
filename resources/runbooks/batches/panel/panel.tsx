@@ -36,6 +36,7 @@ import {
   nextTone,
   noOneMoves,
   pausedFor,
+  practiceSummary,
   showsAny,
   stateOf,
   stateShort,
@@ -61,10 +62,12 @@ import {
  * Each left-out row ends with its next step and who has it (`nextOf`), and
  * resting on it says that step in a sentence and why it was left out.
  *
- * The panel says what is happening and who has the next step, and leaves
- * the rest to the details card: no member chips, failed check names or fix
- * lines, and the checks bar only while a check runs, since a bar that cannot
- * move shows no progress. The repair's key or a left-out row opens its task
+ * The panel says what is happening and who has the next step, and under the
+ * waiting row one counts line whose parts add up to the changes waiting
+ * (`practiceSummary`). It leaves the rest to the details card: no member or
+ * rebuilding chips, failed check names or the open batch's fix lines, and the
+ * checks bar only while a check runs, since a bar that cannot move shows no
+ * progress. The repair's key or a left-out row opens its task
  * as a Tasks row does, a left-out row whose task waits on a card of the
  * captain's brings that card forward instead, and resting on a left-out row
  * peeks; the open batch, the waiting row and a Last day row put up the
@@ -580,6 +583,11 @@ export default function BatchesPanel({
                   <p className="fm-batches-panel-who fm-batches-panel-who-lit" data-batches-paused="">
                     {m.batchesPanelPausedLine({ time: clock(repo.paused) })}
                   </p>
+                )}
+                {repo.line.length > 0 && (
+                  <div className="fm-batches-panel-detail" data-batches-line-practice="">
+                    <span>{practiceSummary(repo).join(" · ")}</span>
+                  </div>
                 )}
                 {can.some((which) => which === "start-now" || which === "pause" || which === "resume") && (
                   <div className="fm-batches-panel-controls" data-batches-line-controls="">

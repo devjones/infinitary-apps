@@ -484,6 +484,7 @@
 "batchesPanelPausedHeading" = "새 일괄 끌어오기 요청 일시 정지됨";
 "batchesPanelPausedLine" = "%1$@에 새 일괄 끌어오기 요청을 일시 정지했어요.";
 "batchesPanelPracticeHeldNote" = "보류된 #%1$@의 스냅샷에서 확인했습니다. 대기 중인 변경은 복구에 포함되지 않습니다.";
+"batchesPanelPracticeOnHeld" = "보류 스냅샷 기준";
 "batchesPanelRepairing" = "복구 중 %1$@";
 "batchesPanelRerunPassed" = "다시 실행해서 통과";
 "batchesPanelResume" = "재개";

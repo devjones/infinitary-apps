@@ -484,6 +484,7 @@
 "batchesPanelPausedHeading" = "新しい一括プルリクエストは一時停止中";
 "batchesPanelPausedLine" = "%1$@ に新しい一括プルリクエストを一時停止しました。";
 "batchesPanelPracticeHeldNote" = "保留中の #%1$@ のスナップショットで確認済みです。待機中の変更は修復に含まれません。";
+"batchesPanelPracticeOnHeld" = "保留スナップショット上";
 "batchesPanelRepairing" = "修復中 %1$@";
 "batchesPanelRerunPassed" = "再実行で合格";
 "batchesPanelResume" = "再開";

@@ -533,7 +533,20 @@
     <string name="batchesPanelPausedFor">已暫停 %1$s</string>
     <string name="batchesPanelPausedHeading">新批次已暫停</string>
     <string name="batchesPanelPausedLine">你在 %1$s 暫停了新批次。</string>
+    <plurals name="batchesPanelPracticeFits">
+        <item quantity="other">%1$s 項可合入</item>
+    </plurals>
     <string name="batchesPanelPracticeHeldNote">已依暫緩批次 #%1$s 的快照預檢。等待中的變更不會混入其修復。</string>
+    <string name="batchesPanelPracticeOnHeld">依暫緩快照</string>
+    <plurals name="batchesPanelPracticeRebuilding">
+        <item quantity="other">%1$s 項重建中</item>
+    </plurals>
+    <plurals name="batchesPanelPracticeUnchecked">
+        <item quantity="other">%1$s 項尚未檢查</item>
+    </plurals>
+    <plurals name="batchesPanelPracticeWaitingRepair">
+        <item quantity="other">%1$s 項等待修復</item>
+    </plurals>
     <string name="batchesPanelRepairing">修復中 %1$s</string>
     <string name="batchesPanelRerunPassed">重新執行已通過</string>
     <string name="batchesPanelResume">繼續</string>

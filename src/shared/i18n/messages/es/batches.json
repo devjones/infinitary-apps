@@ -107,7 +107,32 @@
   "batchesPanelPausedFor": "en pausa {duration}",
   "batchesPanelPausedHeading": "Lotes nuevos en pausa",
   "batchesPanelPausedLine": "Pausaste los lotes nuevos a las {time}.",
+  "batchesPanelPracticeFits": {
+    "plural": "count",
+    "one": "{count} encaja",
+    "many": "{count} encajan",
+    "other": "{count} encajan"
+  },
   "batchesPanelPracticeHeldNote": "Comprobado en una instantánea del lote detenido #{number}. Los cambios en espera quedan fuera de su reparación.",
+  "batchesPanelPracticeOnHeld": "en instantánea detenida",
+  "batchesPanelPracticeRebuilding": {
+    "plural": "count",
+    "one": "{count} reconstruyendo",
+    "many": "{count} reconstruyendo",
+    "other": "{count} reconstruyendo"
+  },
+  "batchesPanelPracticeUnchecked": {
+    "plural": "count",
+    "one": "{count} sin comprobar aún",
+    "many": "{count} sin comprobar aún",
+    "other": "{count} sin comprobar aún"
+  },
+  "batchesPanelPracticeWaitingRepair": {
+    "plural": "count",
+    "one": "{count} esperando reparación",
+    "many": "{count} esperando reparación",
+    "other": "{count} esperando reparación"
+  },
   "batchesPanelRepairing": "reparando {duration}",
   "batchesPanelRerunPassed": "repetición superada",
   "batchesPanelResume": "Reanudar",
