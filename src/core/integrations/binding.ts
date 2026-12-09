@@ -5,6 +5,7 @@ import type {
   IntegrationEffect,
   IntegrationKind,
   IntegrationOwnApp,
+  IntegrationView,
 } from "@shared/integrations";
 import type { PanelIntegrationUse } from "@shared/personal/contracts";
 import type { IntegrationScope } from "@shared/writeAsk";
@@ -192,6 +193,8 @@ export type IntegrationConnection = {
   door?: IntegrationDoorView;
   /** It signs in in the person's browser, and can be signed in again (`IntegrationView.signIn`). */
   signIn?: true;
+  /** What holds it unstarted, for Settings (`IntegrationView.held`). */
+  held?: IntegrationView["held"];
   /**
    * What the crew reads about this connection before its actions, in
    * `show`: how the place names what a person points at (a Slack link).

@@ -10,6 +10,8 @@ source:
     "c18e5e1e9d926033"
   "#mcp-servers":
     "c0484ebbf4f55513"
+  "#on-a-computer-your-organization-manages":
+    "f9ae5a5fa215678d"
   "#a-server-that-asks-you-to-sign-in":
     "1a7eba7bde140bc3"
   "#slack":
@@ -189,6 +191,14 @@ Infinitary 会保留已保存的密钥，检查新程序的操作，并在新程
 
 如果保存中断，Infinitary 仅在能验证原命令仍然保留时，才会在重启后恢复先前的批准。
 如果您在较旧的配对应用中查看设置，请先更新该应用，再为本地 MCP 命令选择**始终允许**。撤销批准无需更新。
+
+### 在你的组织管理的电脑上 {#on-a-computer-your-organization-manages}
+
+你的组织可以把这台电脑上的 MCP 服务器限制为 `localhost` 或 `127.0.0.1`，并在地址中写明 1024 到 65535 之间的端口，例如 `http://localhost:3000/mcp`。
+这时 **设置**、**通用** 会在 **由你的组织设置** 下列出 **这台电脑上的 MCP 服务器**。
+这台电脑上的其他地址，例如 `http://[::1]:3000/mcp`、`http://127.0.0.2:3000/mcp` 或 `http://localhost/mcp`，会被拒绝，表单会说明原因。
+你之前用这类地址添加的服务器会保留在列表中并处于暂停状态，直到你移除它或你的组织取消限制。
+同样的限制也适用于这台电脑上的登录页面。
 
 ### 要求你登录的服务器 {#a-server-that-asks-you-to-sign-in}
 

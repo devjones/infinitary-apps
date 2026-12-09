@@ -53,9 +53,13 @@ function Detail({ children, mono = false }: { children: ReactNode; mono?: boolea
   );
 }
 
-/** A key's words in its rows: a switch also says what it turns off. */
+/**
+ * A key's words in its rows: a switch also says what it turns off, and
+ * `limits` marks a switch that narrows its part rather than turning it off,
+ * so its row says Limited.
+ */
 export type PolicyKeyWords<R extends PolicyKeyRule> = R extends { kind: "switch" }
-  ? { title: () => string; off: () => string }
+  ? { title: () => string; off: () => string; limits?: boolean }
   : { title: () => string };
 
 const KEY_WORDS: {
@@ -63,6 +67,11 @@ const KEY_WORDS: {
 } = {
   disableBrowser: { title: m.settingsPolicyBrowser, off: m.settingsPolicyBrowserOff },
   disableRemoteAccess: { title: m.settingsPolicyRemote, off: m.settingsPolicyRemoteOff },
+  restrictLoopbackMcp: {
+    title: m.settingsPolicyLoopbackMcp,
+    off: m.settingsPolicyLoopbackMcpLimited,
+    limits: true,
+  },
 };
 
 /** What a list comes to, in words: what it allows only, that it allows nothing, or what it blocks. */
@@ -99,7 +108,11 @@ export function PolicyKeyRows<T extends PolicyRules>({
     );
     if (!named && !(rule.kind === "switch" ? value : rule.kind === "allow" && value !== null))
       return null;
-    const keyWords = words[key as keyof T] as { title: () => string; off?: () => string };
+    const keyWords = words[key as keyof T] as {
+      title: () => string;
+      off?: () => string;
+      limits?: boolean;
+    };
     const on = rule.kind === "switch" && value === true;
     const behind =
       rule.kind !== "switch" || on
@@ -125,10 +138,14 @@ export function PolicyKeyRows<T extends PolicyRules>({
         control={
           rule.kind === "switch" ? (
             <span
-              data-policy-value={on ? "off" : "allowed"}
+              data-policy-value={on ? (keyWords.limits ? "limited" : "off") : "allowed"}
               style={{ fontSize: "var(--text-sm)", color: "var(--fg-2)", whiteSpace: "nowrap" }}
             >
-              {on ? m.settingsPolicyOff() : m.settingsPolicyOn()}
+              {on
+                ? keyWords.limits
+                  ? m.settingsPolicyLimited()
+                  : m.settingsPolicyOff()
+                : m.settingsPolicyOn()}
             </span>
           ) : null
         }
