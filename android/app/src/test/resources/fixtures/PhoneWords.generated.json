@@ -4261,7 +4261,6 @@
   {"said":{"m":"settingsPanelsTop"},"words":"Top"},
   {"said":{"m":"settingsPanelsWaitsForKnowledge"},"words":"Shows once there is knowledge"},
   {"said":{"m":"settingsPanelsWaitsForRule"},"words":"Shows when a rule is saved"},
-  {"said":{"m":"settingsPersonalResourcesPolicy"},"words":"Your organization turned this off."},
   {"said":{"m":"settingsPersonalResourcesPolicyRefused"},"words":"Your organization's policy turns off global instructions and skills on this computer, so they stay off."},
   {"said":{"m":"settingsPhoneAccountsThere","a":{"home":"‹home›"}},"words":"Sign-ins stay on ‹home›. Add, pause or remove an account there."},
   {"said":{"m":"settingsPhoneAutomationLead"},"words":"Prompts your first mate gets on a schedule."},

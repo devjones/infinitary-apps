@@ -5937,7 +5937,6 @@
     <string name="settingsPanelsTop">Em cima</string>
     <string name="settingsPanelsWaitsForKnowledge">Aparece quando houver conhecimento</string>
     <string name="settingsPanelsWaitsForRule">Aparece quando uma regra é salva</string>
-    <string name="settingsPersonalResourcesPolicy">Sua organização desativou isto.</string>
     <string name="settingsPersonalResourcesPolicyRefused">A política da sua organização desativa as instruções e habilidades globais neste computador, então elas continuam desativadas.</string>
     <string name="settingsPhoneAccountsThere">Os logins ficam em %1$s. Adicione, pause ou remova uma conta lá.</string>
     <string name="settingsPhoneAutomationLead">Pedidos que seu imediato recebe em horários agendados.</string>

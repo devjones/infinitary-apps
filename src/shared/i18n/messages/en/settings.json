@@ -1195,7 +1195,6 @@
   "settingsPanelsTop": "Top",
   "settingsPanelsWaitsForKnowledge": "Shows once there is knowledge",
   "settingsPanelsWaitsForRule": "Shows when a rule is saved",
-  "settingsPersonalResourcesPolicy": "Your organization turned this off.",
   "settingsPersonalResourcesPolicyRefused": "Your organization's policy turns off global instructions and skills on this computer, so they stay off.",
   "settingsPhoneAccountsThere": "Sign-ins stay on {home}. Add, pause or remove an account there.",
   "settingsPhoneAutomationLead": "Prompts your first mate gets on a schedule.",

@@ -5746,7 +5746,6 @@
     <string name="settingsPanelsTop">Oben</string>
     <string name="settingsPanelsWaitsForKnowledge">Erscheint, sobald es Wissen gibt</string>
     <string name="settingsPanelsWaitsForRule">Erscheint, sobald eine Regel gespeichert ist</string>
-    <string name="settingsPersonalResourcesPolicy">Deine Organisation hat das ausgeschaltet.</string>
     <string name="settingsPersonalResourcesPolicyRefused">Die Richtlinie deiner Organisation schaltet globale Anweisungen und Skills auf diesem Computer aus, deshalb bleiben sie aus.</string>
     <string name="settingsPhoneAccountsThere">Anmeldungen bleiben auf %1$s. Dort kannst du ein Konto hinzufügen, pausieren oder entfernen.</string>
     <string name="settingsPhoneAutomationLead">Nachrichten, die dein erster Offizier nach Zeitplan bekommt.</string>

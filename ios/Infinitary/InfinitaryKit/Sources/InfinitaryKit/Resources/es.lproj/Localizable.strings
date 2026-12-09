@@ -4980,7 +4980,6 @@
 "settingsPanelsTop" = "Arriba";
 "settingsPanelsWaitsForKnowledge" = "Aparece cuando haya conocimiento";
 "settingsPanelsWaitsForRule" = "Aparece cuando se guarda una regla";
-"settingsPersonalResourcesPolicy" = "Tu organización desactivó esto.";
 "settingsPersonalResourcesPolicyRefused" = "La política de tu organización desactiva las instrucciones y habilidades globales en esta computadora, así que siguen desactivadas.";
 "settingsPhoneAccountsThere" = "Los inicios de sesión se quedan en %1$@. Agrega, pausa o quita una cuenta allí.";
 "settingsPhoneAutomationLead" = "Indicaciones que tu primer oficial recibe según una programación.";

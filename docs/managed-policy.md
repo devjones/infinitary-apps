@@ -121,8 +121,8 @@ A conversation already open keeps what it read until it opens again.
 
 - `disablePersonalResources`: `crewSessions.ts` opens every crew session without personal resources, and a computer that runs work reads neither the home's kept copy nor its own home folder when its own policy sets the key (`sessionHost.ts`).
   `PersonalSync` sends a computer nothing while the key holds for it.
-  Global instructions and skills in Settings > Intelligence reads off and has no working switch, with a line saying the organization turned it off; turning it on, from Settings or the first mate's `personal-resources` action, is refused with `PolicyLocked`.
-  The person's own runbooks stop serving: each one's row in Settings > Runbooks says why and offers no switch, and a built-in that a turned-on copy replaced serves in its place (`Runbooks`).
+  Global instructions and skills in Settings > Intelligence is a locked row (see "In Settings"); turning it on, from Settings or the first mate's `personal-resources` action, is refused with `PolicyLocked`.
+  The person's own runbooks stop serving: each one's row in Settings > Runbooks is a locked row that also says a built-in its copy replaced is used, and a built-in that a turned-on copy replaced serves in its place (`Runbooks`).
   Copying a built-in is refused.
 - `disableClaudePluginSkills`: `personalPluginSource` serves no plugin, so `personalSet` sends no plugin files and no session reads a kept plugin.
   A computer too old to leave plugin skills out is asked for no personal resources at all (`askedSpec`).
@@ -144,7 +144,7 @@ The window reads the policy over `inf:policy:get` and follows the `inf:policy` p
 
 A setting a key locks also changes where it lives: its row shows its value, such as Off, in place of its control, with a line under it naming the sources that set it, as a value a repository's own settings file sets does (`docs/project-files.md`, "In Settings and on the phone").
 The pieces are `useManagedPolicy`, `PolicyLockedValue` and `PolicyLockedLine` (`src/renderer/src/settings/policyLock.tsx`), so every locked row reads alike.
-Settings > General's Diagnostics row and Settings > Intelligence's Usage reporting row use them; the reporting row keeps Remove beside its value while a connection is saved, the one button Tab reaches there, and offers no Add or Edit.
+Settings > General's Diagnostics row, Settings > Intelligence's Usage reporting and Global instructions and skills rows, and each personal runbook's row in Settings > Runbooks use them; the reporting row keeps Remove beside its value while a connection is saved, the one button Tab reaches there, and offers no Add or Edit.
 No phone page shows either setting, so the phones show nothing new.
 
 ## In a journey

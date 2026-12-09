@@ -5555,7 +5555,6 @@
     <string name="settingsPanelsTop">Trên</string>
     <string name="settingsPanelsWaitsForKnowledge">Hiện ra khi đã có kiến thức</string>
     <string name="settingsPanelsWaitsForRule">Hiện ra khi có quy tắc được lưu</string>
-    <string name="settingsPersonalResourcesPolicy">Tổ chức của bạn đã tắt mục này.</string>
     <string name="settingsPersonalResourcesPolicyRefused">Chính sách của tổ chức bạn tắt chỉ dẫn và kỹ năng chung trên máy tính này, nên chúng vẫn tắt.</string>
     <string name="settingsPhoneAccountsThere">Thông tin đăng nhập được giữ trên %1$s. Hãy thêm, tạm dừng hoặc gỡ tài khoản tại đó.</string>
     <string name="settingsPhoneAutomationLead">Các yêu cầu thuyền phó nhận theo lịch.</string>

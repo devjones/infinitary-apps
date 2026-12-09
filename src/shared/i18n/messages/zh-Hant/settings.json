@@ -1175,7 +1175,6 @@
   "settingsPanelsTop": "上方",
   "settingsPanelsWaitsForKnowledge": "有知識後顯示",
   "settingsPanelsWaitsForRule": "儲存規則後顯示",
-  "settingsPersonalResourcesPolicy": "你的組織關閉了這項設定。",
   "settingsPersonalResourcesPolicyRefused": "你的組織的政策在這台電腦上關閉了全域指示和技能，所以它們保持關閉。",
   "settingsPhoneAccountsThere": "登入保存在 {home} 上。請在那裡加入、暫停或移除帳號。",
   "settingsPhoneAutomationLead": "依排程傳給你的大副的提示。",

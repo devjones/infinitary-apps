@@ -138625,37 +138625,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Shows when a rule is saved`;
   }
-  function settingsPersonalResourcesPolicy() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `أوقفت مؤسستك هذا الإعداد.`;
-      case "de":
-        return `Deine Organisation hat das ausgeschaltet.`;
-      case "es":
-        return `Tu organización desactivó esto.`;
-      case "fr":
-        return `Votre organisation a désactivé ce réglage.`;
-      case "ja":
-        return `組織がこの設定をオフにしています。`;
-      case "ko":
-        return `조직이 이 설정을 껐어요.`;
-      case "pt-BR":
-        return `Sua organização desativou isto.`;
-      case "ru":
-        return `Ваша организация отключила этот параметр.`;
-      case "vi":
-        return `Tổ chức của bạn đã tắt mục này.`;
-      case "zh-Hans":
-        return `你的组织关闭了这项设置。`;
-      case "zh-Hant":
-        return `你的組織關閉了這項設定。`;
-      case "en-XA":
-        return `[Ýöûŕ öŕĝáñîžáţîöñ ţûŕñéð ţĥîš öƒƒ. ~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮Your organization turned this off.‬`;
-    }
-    return `Your organization turned this off.`;
-  }
   function settingsPersonalResourcesPolicyRefused() {
     switch (currentLanguage()) {
       case "ar":
@@ -197568,7 +197537,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsPanelsTop,
     settingsPanelsWaitsForKnowledge,
     settingsPanelsWaitsForRule,
-    settingsPersonalResourcesPolicy,
     settingsPersonalResourcesPolicyRefused,
     settingsPhoneAccountsThere,
     settingsPhoneAutomationLead,
@@ -203117,7 +203085,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsPanelsTop": [],
     "settingsPanelsWaitsForKnowledge": [],
     "settingsPanelsWaitsForRule": [],
-    "settingsPersonalResourcesPolicy": [],
     "settingsPersonalResourcesPolicyRefused": [],
     "settingsPhoneAccountsThere": ["home"],
     "settingsPhoneAutomationLead": [],

@@ -91,9 +91,6 @@ export const PERSONAL_RESOURCES_WORDS = {
   get description() {
     return m.settingsSubscriptionsPersonalResourcesDescription();
   },
-  get policy() {
-    return m.settingsPersonalResourcesPolicy();
-  },
 } as const;
 
 /**

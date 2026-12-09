@@ -1175,7 +1175,6 @@
   "settingsPanelsTop": "上",
   "settingsPanelsWaitsForKnowledge": "ナレッジができると表示されます",
   "settingsPanelsWaitsForRule": "ルールが保存されると表示されます",
-  "settingsPersonalResourcesPolicy": "組織がこの設定をオフにしています。",
   "settingsPersonalResourcesPolicyRefused": "組織のポリシーにより、このコンピューターでは全体の指示とスキルがオフになっているため、オフのままです。",
   "settingsPhoneAccountsThere": "サインインは {home} に保管されます。アカウントの追加、一時停止、削除はそちらで行ってください。",
   "settingsPhoneAutomationLead": "スケジュールに沿って一等航海士に届くプロンプトです。",

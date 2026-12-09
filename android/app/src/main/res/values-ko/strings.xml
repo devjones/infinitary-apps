@@ -5555,7 +5555,6 @@
     <string name="settingsPanelsTop">위</string>
     <string name="settingsPanelsWaitsForKnowledge">지식이 생기면 나타나요</string>
     <string name="settingsPanelsWaitsForRule">규칙을 저장하면 나타나요</string>
-    <string name="settingsPersonalResourcesPolicy">조직이 이 설정을 껐어요.</string>
     <string name="settingsPersonalResourcesPolicyRefused">조직의 정책이 이 컴퓨터에서 전역 지침과 스킬을 꺼서, 꺼진 채로 있어요.</string>
     <string name="settingsPhoneAccountsThere">로그인은 %1$s에 보관돼요. 계정 추가, 일시 정지, 제거는 그곳에서 하세요.</string>
     <string name="settingsPhoneAutomationLead">일정에 따라 일등항해사가 받는 메시지예요.</string>

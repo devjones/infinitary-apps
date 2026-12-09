@@ -6510,7 +6510,6 @@
     <string name="settingsPanelsTop">أعلى</string>
     <string name="settingsPanelsWaitsForKnowledge">تظهر عند وجود معرفة</string>
     <string name="settingsPanelsWaitsForRule">تظهر عند حفظ قاعدة</string>
-    <string name="settingsPersonalResourcesPolicy">أوقفت مؤسستك هذا الإعداد.</string>
     <string name="settingsPersonalResourcesPolicyRefused">تُوقف سياسة مؤسستك التعليمات والمهارات العامة على هذا الحاسوب، لذا تبقى متوقفة.</string>
     <string name="settingsPhoneAccountsThere">تبقى عمليات تسجيل الدخول على %1$s. أضف حسابًا أو أوقفه مؤقتًا أو أزله هناك.</string>
     <string name="settingsPhoneAutomationLead">رسائل يتلقاها نائب القبطان وفق جدول.</string>

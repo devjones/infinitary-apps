@@ -5937,7 +5937,6 @@
     <string name="settingsPanelsTop">Haut</string>
     <string name="settingsPanelsWaitsForKnowledge">S’affiche dès qu’il y a des connaissances</string>
     <string name="settingsPanelsWaitsForRule">S’affiche quand une règle est enregistrée</string>
-    <string name="settingsPersonalResourcesPolicy">Votre organisation a désactivé ce réglage.</string>
     <string name="settingsPersonalResourcesPolicyRefused">La politique de votre organisation désactive les instructions et compétences globales sur cet ordinateur : elles restent désactivées.</string>
     <string name="settingsPhoneAccountsThere">Les connexions restent sur %1$s. C’est là que vous ajoutez, mettez en pause ou retirez un compte.</string>
     <string name="settingsPhoneAutomationLead">Des consignes que votre second reçoit selon une planification.</string>

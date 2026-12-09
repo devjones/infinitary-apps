@@ -5176,7 +5176,6 @@ public enum PhoneMessages {
     public static func `settingsPanelsTop`() -> String { PhoneWords.format("settingsPanelsTop", []) }
     public static func `settingsPanelsWaitsForKnowledge`() -> String { PhoneWords.format("settingsPanelsWaitsForKnowledge", []) }
     public static func `settingsPanelsWaitsForRule`() -> String { PhoneWords.format("settingsPanelsWaitsForRule", []) }
-    public static func `settingsPersonalResourcesPolicy`() -> String { PhoneWords.format("settingsPersonalResourcesPolicy", []) }
     public static func `settingsPersonalResourcesPolicyRefused`() -> String { PhoneWords.format("settingsPersonalResourcesPolicyRefused", []) }
     public static func `settingsPhoneAccountsThere`(`home`: String) -> String { PhoneWords.format("settingsPhoneAccountsThere", [`home`]) }
     public static func `settingsPhoneAutomationLead`() -> String { PhoneWords.format("settingsPhoneAutomationLead", []) }
@@ -12004,7 +12003,6 @@ extension PhoneWords {
         "settingsPanelsTop": [],
         "settingsPanelsWaitsForKnowledge": [],
         "settingsPanelsWaitsForRule": [],
-        "settingsPersonalResourcesPolicy": [],
         "settingsPersonalResourcesPolicyRefused": [],
         "settingsPhoneAccountsThere": ["home"],
         "settingsPhoneAutomationLead": [],

@@ -1,7 +1,6 @@
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, type Page, test } from "@playwright/test";
-import { PERSONAL_RESOURCES_WORDS } from "../../src/renderer/src/settings/subscriptionsWords";
 import * as m from "../../src/shared/i18n/messages.generated";
 import { scratchDir } from "../helpers/scratchDirs";
 import { personalResourcesHome } from "./homeFixtures";
@@ -219,22 +218,22 @@ test("Administrator policy: turning off personal resources holds the switch, the
     await page.evaluate(() => window.infinitary.settings.setRunbook("my-workflows", true));
     await page.evaluate(() => window.infinitary.settings.setPersonalResources(true));
     writePolicy(policyDir, "managed-policy.json", { disablePersonalResources: true });
+    const policyFile = join(policyDir, "managed-policy.json");
     await expect
       .poll(async () => (await page.evaluate(() => window.infinitary.policy.get())).effective)
       .toMatchObject({ disablePersonalResources: true });
 
-    await test.step("Settings > Intelligence shows the switch off and read-only, saying why", async () => {
+    await test.step("Settings > Intelligence shows Off in place of the switch, naming the policy that set it", async () => {
       await pressWindowKey(app.app, ",", ["meta"]);
       const intelligence = page.locator('[role="tab"][id$="-tab-subscriptions"]');
       await focusOn(intelligence);
       await pressKey(intelligence, "Enter");
       const row = settingRow(page, "personal-resources");
-      const toggle = row.getByRole("switch", { name: PERSONAL_RESOURCES_WORDS.title });
-      await expect(toggle).not.toBeChecked();
-      await expect(toggle).toBeDisabled();
-      await expect(row.locator("[data-policy-line]")).toHaveText(
-        m.settingsPersonalResourcesPolicy(),
+      await expect(row.locator("[data-policy-locked-value]")).toHaveText(m.settingsPolicyOff());
+      await expect(row.locator('[data-policy-locked="disablePersonalResources"]')).toHaveText(
+        m.settingsPolicyLockedFrom({ sources: policyFile }),
       );
+      await expect(row.getByRole("switch")).toHaveCount(0);
       await regionShot(row, test.info().outputPath("personal-resources-off.png"));
       await heroShot(app.app, page, {
         region: row,
@@ -249,8 +248,12 @@ test("Administrator policy: turning off personal resources holds the switch, the
     await test.step("Settings > Runbooks says why the copy is not used and serves the built-in", async () => {
       await page.getByRole("tab", { name: "Runbooks", exact: true }).click();
       const row = settingRow(page, "runbook-my-workflows");
-      await expect(row.locator("[data-policy-line]")).toHaveText(
+      await expect(row.locator("[data-policy-line]")).toContainText(
         m.settingsRunbooksPersonalPolicy(),
+      );
+      await expect(row.locator("[data-policy-locked-value]")).toHaveText(m.settingsPolicyOff());
+      await expect(row.locator('[data-policy-locked="disablePersonalResources"]')).toHaveText(
+        m.settingsPolicyLockedFrom({ sources: policyFile }),
       );
       await expect(row.getByRole("switch")).toHaveCount(0);
       await expect(settingRow(page, "runbook-sequences").getByRole("switch")).toHaveAttribute(

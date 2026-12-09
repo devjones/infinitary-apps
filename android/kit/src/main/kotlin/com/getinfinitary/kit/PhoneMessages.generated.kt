@@ -5176,7 +5176,6 @@ object PhoneMessages {
     fun `settingsPanelsTop`(): String = PhoneWords.format("settingsPanelsTop", listOf())
     fun `settingsPanelsWaitsForKnowledge`(): String = PhoneWords.format("settingsPanelsWaitsForKnowledge", listOf())
     fun `settingsPanelsWaitsForRule`(): String = PhoneWords.format("settingsPanelsWaitsForRule", listOf())
-    fun `settingsPersonalResourcesPolicy`(): String = PhoneWords.format("settingsPersonalResourcesPolicy", listOf())
     fun `settingsPersonalResourcesPolicyRefused`(): String = PhoneWords.format("settingsPersonalResourcesPolicyRefused", listOf())
     fun `settingsPhoneAccountsThere`(`home`: String): String = PhoneWords.format("settingsPhoneAccountsThere", listOf(`home`))
     fun `settingsPhoneAutomationLead`(): String = PhoneWords.format("settingsPhoneAutomationLead", listOf())

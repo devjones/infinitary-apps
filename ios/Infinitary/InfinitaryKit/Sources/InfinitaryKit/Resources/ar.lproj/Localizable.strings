@@ -4980,7 +4980,6 @@
 "settingsPanelsTop" = "أعلى";
 "settingsPanelsWaitsForKnowledge" = "تظهر عند وجود معرفة";
 "settingsPanelsWaitsForRule" = "تظهر عند حفظ قاعدة";
-"settingsPersonalResourcesPolicy" = "أوقفت مؤسستك هذا الإعداد.";
 "settingsPersonalResourcesPolicyRefused" = "تُوقف سياسة مؤسستك التعليمات والمهارات العامة على هذا الحاسوب، لذا تبقى متوقفة.";
 "settingsPhoneAccountsThere" = "تبقى عمليات تسجيل الدخول على %1$@. أضف حسابًا أو أوقفه مؤقتًا أو أزله هناك.";
 "settingsPhoneAutomationLead" = "رسائل يتلقاها نائب القبطان وفق جدول.";

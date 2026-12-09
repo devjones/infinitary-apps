@@ -5555,7 +5555,6 @@
     <string name="settingsPanelsTop">顶部</string>
     <string name="settingsPanelsWaitsForKnowledge">有知识后显示</string>
     <string name="settingsPanelsWaitsForRule">保存规则后显示</string>
-    <string name="settingsPersonalResourcesPolicy">你的组织关闭了这项设置。</string>
     <string name="settingsPersonalResourcesPolicyRefused">你的组织的策略在这台电脑上关闭了全局说明和技能，所以它们保持关闭。</string>
     <string name="settingsPhoneAccountsThere">登录保留在 %1$s 上。请在那里添加、暂停或移除账户。</string>
     <string name="settingsPhoneAutomationLead">按计划发给你的大副的提示。</string>

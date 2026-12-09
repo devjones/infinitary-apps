@@ -1195,7 +1195,6 @@
   "settingsPanelsTop": "Oben",
   "settingsPanelsWaitsForKnowledge": "Erscheint, sobald es Wissen gibt",
   "settingsPanelsWaitsForRule": "Erscheint, sobald eine Regel gespeichert ist",
-  "settingsPersonalResourcesPolicy": "Deine Organisation hat das ausgeschaltet.",
   "settingsPersonalResourcesPolicyRefused": "Die Richtlinie deiner Organisation schaltet globale Anweisungen und Skills auf diesem Computer aus, deshalb bleiben sie aus.",
   "settingsPhoneAccountsThere": "Anmeldungen bleiben auf {home}. Dort kannst du ein Konto hinzufügen, pausieren oder entfernen.",
   "settingsPhoneAutomationLead": "Nachrichten, die dein erster Offizier nach Zeitplan bekommt.",

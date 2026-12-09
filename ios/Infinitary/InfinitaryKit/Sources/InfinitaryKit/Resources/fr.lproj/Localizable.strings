@@ -4980,7 +4980,6 @@
 "settingsPanelsTop" = "Haut";
 "settingsPanelsWaitsForKnowledge" = "S’affiche dès qu’il y a des connaissances";
 "settingsPanelsWaitsForRule" = "S’affiche quand une règle est enregistrée";
-"settingsPersonalResourcesPolicy" = "Votre organisation a désactivé ce réglage.";
 "settingsPersonalResourcesPolicyRefused" = "La politique de votre organisation désactive les instructions et compétences globales sur cet ordinateur : elles restent désactivées.";
 "settingsPhoneAccountsThere" = "Les connexions restent sur %1$@. C’est là que vous ajoutez, mettez en pause ou retirez un compte.";
 "settingsPhoneAutomationLead" = "Des consignes que votre second reçoit selon une planification.";

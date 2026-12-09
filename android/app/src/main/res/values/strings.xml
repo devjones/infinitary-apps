@@ -5746,7 +5746,6 @@
     <string name="settingsPanelsTop">Top</string>
     <string name="settingsPanelsWaitsForKnowledge">Shows once there is knowledge</string>
     <string name="settingsPanelsWaitsForRule">Shows when a rule is saved</string>
-    <string name="settingsPersonalResourcesPolicy">Your organization turned this off.</string>
     <string name="settingsPersonalResourcesPolicyRefused">Your organization\'s policy turns off global instructions and skills on this computer, so they stay off.</string>
     <string name="settingsPhoneAccountsThere">Sign-ins stay on %1$s. Add, pause or remove an account there.</string>
     <string name="settingsPhoneAutomationLead">Prompts your first mate gets on a schedule.</string>

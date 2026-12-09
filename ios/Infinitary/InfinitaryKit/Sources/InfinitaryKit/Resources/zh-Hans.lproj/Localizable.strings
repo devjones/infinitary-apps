@@ -4980,7 +4980,6 @@
 "settingsPanelsTop" = "顶部";
 "settingsPanelsWaitsForKnowledge" = "有知识后显示";
 "settingsPanelsWaitsForRule" = "保存规则后显示";
-"settingsPersonalResourcesPolicy" = "你的组织关闭了这项设置。";
 "settingsPersonalResourcesPolicyRefused" = "你的组织的策略在这台电脑上关闭了全局说明和技能，所以它们保持关闭。";
 "settingsPhoneAccountsThere" = "登录保留在 %1$@ 上。请在那里添加、暂停或移除账户。";
 "settingsPhoneAutomationLead" = "按计划发给你的大副的提示。";

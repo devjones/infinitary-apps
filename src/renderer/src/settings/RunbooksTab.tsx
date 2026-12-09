@@ -14,6 +14,7 @@ import { useShellStore } from "../app/store";
 import { Button } from "../design/core/Button";
 import { Switch } from "../design/core/Switch";
 import { isView } from "../devices/viewWords";
+import { PolicyLockedLine, PolicyLockedValue, useManagedPolicy } from "./policyLock";
 import {
   ROW_GAP,
   SECTION_GAP,
@@ -28,6 +29,7 @@ export function RunbooksTab() {
   const saved = useSettingSave(() => window.infinitary.settings.getRunbooks());
   const thisMac = useShellStore((s) => s.thisMac);
   const remote = isView(thisMac);
+  const policy = useManagedPolicy();
   const folderKeys = useCommandKeys("runbooks.open-folder");
   const [opening, setOpening] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -70,6 +72,7 @@ export function RunbooksTab() {
                   style={{ fontSize: "var(--text-sm)", color: SETTINGS_QUIET_TEXT }}
                 >
                   {m.settingsRunbooksPersonalPolicy()}
+                  <PolicyLockedLine policy={policy} policyKey="disablePersonalResources" />
                 </div>
               ) : null}
             </>
@@ -77,7 +80,9 @@ export function RunbooksTab() {
         }
         error={book.error}
         control={
-          book.error || book.policyOff ? null : (
+          book.error ? null : book.policyOff ? (
+            <PolicyLockedValue>{m.settingsPolicyOff()}</PolicyLockedValue>
+          ) : (
             <div style={{ display: "flex", alignItems: "center", gap: ROW_GAP }}>
               {book.source === "builtin" && !remote && (
                 <Button
