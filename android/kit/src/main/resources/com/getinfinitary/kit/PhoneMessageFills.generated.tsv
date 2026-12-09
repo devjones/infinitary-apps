@@ -5124,6 +5124,10 @@ settingsPolicyBrowserOff
 settingsPolicyFrom	sources	
 settingsPolicyHeading		
 settingsPolicyIntro		
+settingsPolicyListAllowedNone		
+settingsPolicyListAllowedOnly	items	
+settingsPolicyListBlocked	items	
+settingsPolicyListBlockedNone		
 settingsPolicyOff		
 settingsPolicyOn		
 settingsPolicyRemote		
@@ -5134,6 +5138,8 @@ settingsPolicySourceWindowsMachine
 settingsPolicySourceWindowsUser		
 settingsPolicyUnknown		
 settingsPolicyUnknownDescription	keys	
+settingsPolicyUnknownValues		
+settingsPolicyUnknownValuesDescription	values	
 settingsPolicyUnreadable		
 settingsPolicyUnreadableDescription		
 settingsPrivateSitesEmpty		
