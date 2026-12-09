@@ -310,12 +310,15 @@ export class CrewWatch {
     ended?: Extract<FmEvent, { type: "firstmate_note" }>,
   ): Told {
     const inbox = this.core.options.inbox;
+    // The row this wake took on the lane, read after `enqueue` runs.
+    const lane: { row: number | null } = { row: null };
     // False when the lane already kept this wake's once-key.
     const enqueue = (): boolean => {
-      if (typeof result !== "string" && result.once !== undefined)
-        return inbox.enqueueOnce(taskId, { ...result, once: result.once }) !== null;
-      inbox.enqueue(taskId, result);
-      return true;
+      lane.row =
+        typeof result !== "string" && result.once !== undefined
+          ? inbox.enqueueOnce(taskId, { ...result, once: result.once })
+          : inbox.enqueue(taskId, result);
+      return lane.row !== null;
     };
     const task = this.core.tasks.get(taskId);
     if (task?.session && !task.turn.closing) {
@@ -338,6 +341,8 @@ export class CrewWatch {
         this.core.steer.tellBacklogNews(taskId, renderWake(result));
         return "kept";
       }
+      // A resting builder's job notice is a timeline line, and opens nothing.
+      if (lane.row !== null && this.core.facts.keptToTimeline(taskId, lane.row)) return "kept";
       this.afterMoveLooks(taskId, () => {
         void this.core.sessions
           .resumeTask(taskId)
