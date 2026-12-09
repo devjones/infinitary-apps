@@ -28,8 +28,8 @@ import { signingKeyOf } from "./readPolicy";
  * A bounded check on the real reader and merge, over a table with one key
  * of each kind (`LIST_RULES`): every list of up to two sources on the
  * computer, beside an address in each of these states - no answer and
- * nothing kept; each of the 48 policy shapes served, kept from the last
- * start with no answer since, or kept and answered 304; and a kept copy
+ * nothing kept; each of the 48 policy shapes served, or kept from the last
+ * start with no answer since; and a kept copy
  * followed by each refused answer (another key's signature, an older
  * serial, an expired copy, a redirect, a body that is not a signed policy,
  * a body past the size cap). Each answer is signed with a real Ed25519 key
@@ -172,11 +172,6 @@ async function everyOutcome(): Promise<Outcome[]> {
         source: await readAddress(key, values, { kind: "no-answer" }),
         want: values,
       },
-      {
-        name: `kept ${JSON.stringify(values)}, 304`,
-        source: await readAddress(key, values, { kind: "not-modified" }),
-        want: values,
-      },
     );
   }
   const loosest: PolicyValuesOf<Rules> = { disableBrowser: false, allowRemoteAccess: ["phones"] };
@@ -217,8 +212,8 @@ function noLooser(before: Effective, after: Effective): boolean {
 describe("a policy address only adds to the merge", () => {
   it("counts as its copy's keys while it holds one, and as unreadable otherwise", async () => {
     const outcomes = await everyOutcome();
-    // 1 + 48 shapes × 3 ways to hold a copy + 6 refusals.
-    expect(outcomes).toHaveLength(1 + 48 * 3 + 6);
+    // 1 + 48 shapes × 2 ways to hold a copy + 6 refusals.
+    expect(outcomes).toHaveLength(1 + 48 * 2 + 6);
     for (const { name, source, want } of outcomes) {
       if (want === "unreadable") expect(source.state, name).toBe("unreadable");
       else
@@ -246,7 +241,7 @@ describe("a policy address only adds to the merge", () => {
         cases++;
       }
     }
-    // 1 + 49 + 49² lists on the computer, beside each of the 151 address states.
-    expect(cases).toBe((1 + 49 + 49 ** 2) * 151);
+    // 1 + 49 + 49² lists on the computer, beside each of the 103 address states.
+    expect(cases).toBe((1 + 49 + 49 ** 2) * 103);
   });
 });

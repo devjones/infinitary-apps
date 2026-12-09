@@ -431,6 +431,7 @@ A file whose slowest test fits the 5 s default under the rule carries none.
 | `tests/install-clones.test.ts` | `cp -c`, tar, the installed ONNX runtime files, APFS's private size through koffi | 5 s default |
 | `src/core/claude/claudeLoginProbe.test.ts` | the installed Claude client | 5 s default |
 | `src/core/personal/panelInstructions.test.ts` | real git, at the run's own priority | 5 s default |
+| `src/core/policy/policyAddress.integration.test.ts` | a local HTTPS server on certificates OpenSSL makes for the run, Ed25519 keys and the policy owner's kept-copy files; expiry runs on an injected clock and fake timers | 5 s default; 15 s to make the certificates |
 | `src/core/pi/customApiCertificates.integration.test.ts` | a local HTTPS server, OpenSSL writing the certificate files `make-certs.sh` makes, and the custom-API certificate review | 5 s default; 15 s to make the files |
 | `tests/e2e/scenarios/mergeShell.test.ts` | disposable git commits and rebases through both merge scripts, with inline output or a job receipt and exit | 5 s default |
 | `src/core/integrations/providers/mcp/mcpIntegration.test.ts` | a stand-in MCP server in both protocol eras, as a Node child over stdio at the run's own priority and on a local HTTP server, through the integrations service | 10 s (Mac slowest per-case minimum 1.39 s, four child starts) |

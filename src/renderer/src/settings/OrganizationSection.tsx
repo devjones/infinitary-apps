@@ -238,7 +238,7 @@ function problemWords(problem: PolicyAddressProblem | undefined): string {
 
 /**
  * One row per policy address a source names: its address, the serial of
- * the copy applied and when it last answered, and, while it is unreadable,
+ * the last copy accepted and when it last answered, and, while it is unreadable,
  * why, and that every setting above stays off until it answers well.
  */
 export function PolicyAddressRows<T extends PolicyRules>({

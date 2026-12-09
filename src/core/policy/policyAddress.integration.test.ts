@@ -20,8 +20,8 @@ import { policyForHome } from "./reportPolicy";
  * The approved policy address plan (docs/managed-policy.md, "A policy
  * address"): an administrator names an HTTPS address and pins its signing
  * keys in a source on the computer; each computer reads it with no cookie
- * or identity, its version as the User-Agent, its own trusted list,
- * redirects refused and the ETag revalidated; it accepts a copy only when a
+ * or identity, its version as the User-Agent, its own trusted list and
+ * redirects refused; it accepts a copy only when a
  * pinned key signed it, its serial is not below the last one accepted and it
  * has not expired, keeps the last good copy in the app's data, and otherwise
  * names the address as unreadable, which turns every switch on.
@@ -34,7 +34,7 @@ import { policyForHome } from "./reportPolicy";
 let tls: CollectorTls;
 beforeAll(() => {
   tls = collectorTlsFixture(scratchDir("infinitary-policy-address-tls-"));
-});
+}, 15_000);
 beforeEach(() => {
   useSystemRootsForTests(() => [tls.ca]);
 });
@@ -56,23 +56,20 @@ async function address(): Promise<PolicyServer> {
   return server;
 }
 
-/** The server answers this signed policy, with an ETag, and 304 to that ETag. */
-function serves(server: PolicyServer, key: SigningKey, policy: Record<string, unknown>): string {
+/**
+ * The server answers this signed policy, with an ETag a server could use to
+ * tell computers apart if they sent it back.
+ */
+function serves(server: PolicyServer, key: SigningKey, policy: Record<string, unknown>): void {
   const body = signedAnswer(key, policy);
-  const etag = `"${policy.serial}-${body.length}"`;
-  server.answer((request, response) => {
-    if (request.headers["if-none-match"] === etag) {
-      response.statusCode = 304;
-      return response.end();
-    }
-    response.setHeader("etag", etag);
+  server.answer((_, response) => {
+    response.setHeader("etag", `"computer-tag-${policy.serial}"`);
     response.setHeader("content-type", "application/json");
     response.end(body);
   });
-  return etag;
 }
 
-type World = { policyDir: string; kept: string };
+type World = { policyDir: string; kept: string; now?: () => number };
 
 function world(): World {
   return { policyDir: scratchDir("infinitary-policy-dir-"), kept: scratchDir("policy-kept-") };
@@ -81,7 +78,7 @@ function world(): World {
 async function start(at: World): Promise<ManagedPolicyOwner> {
   const owner = await createManagedPolicy({
     standIns: { policyDir: at.policyDir },
-    address: { folder: at.kept, userAgent: VERSION },
+    address: { folder: at.kept, userAgent: VERSION, ...(at.now ? { now: at.now } : {}) },
   });
   owners.push(owner);
   return owner;
@@ -102,10 +99,10 @@ function theAddress(policy: ManagedPolicy) {
 }
 
 describe("a policy address", () => {
-  it("applies a copy a pinned key signed, read with no identity and revalidated by its ETag", async () => {
+  it("applies a copy a pinned key signed, read with no identity and never sending back the server's ETag", async () => {
     const server = await address();
     const key = signingKey();
-    const etag = serves(server, key, { serial: 7, disableBrowser: true });
+    serves(server, key, { serial: 7, disableBrowser: true });
     const at = world();
     namePolicyAddress(at.policyDir, server.url, [key.publicKey]);
     const owner = await start(at);
@@ -130,7 +127,8 @@ describe("a policy address", () => {
     expect(first?.headers["if-none-match"]).toBeUndefined();
 
     await owner.readAddresses();
-    expect(server.seen[1]?.headers["if-none-match"]).toBe(etag);
+    expect(server.seen).toHaveLength(2);
+    expect(server.seen[1]?.headers["if-none-match"]).toBeUndefined();
     expect(theAddress(owner.current())).toMatchObject({ state: "read", serial: 7 });
     expect(owner.current().effective.disableBrowser).toBe(true);
   });
@@ -183,17 +181,33 @@ describe("a policy address", () => {
     expect(owner.current().effective.disableBrowser).toBe(false);
   });
 
-  it("does not apply a kept copy no pinned key signed, or one that expired", async () => {
+  it("does not apply a kept copy no pinned key signed, one edited in place, or one that expired", async () => {
     const server = await address();
     const key = signingKey();
-    serves(server, key, { serial: 3, expires: new Date(Date.now() + 1500).toISOString() });
-    const at = world();
+    let clock = Date.parse("2026-12-09T17:00:00Z");
+    serves(server, key, { serial: 3, expires: "2026-12-09T18:00:00Z" });
+    const at = { ...world(), now: () => clock };
     namePolicyAddress(at.policyDir, server.url, [key.publicKey]);
-    (await start(at)).stop();
+    const first = await start(at);
+    expect(theAddress(first.current())).toMatchObject({ state: "read", serial: 3 });
+    first.stop();
+    expect(readdirSync(at.kept)).toHaveLength(1);
     await server.close();
+
+    clock = Date.parse("2026-12-09T18:00:01Z");
+    const expired = await start(at);
+    expect(theAddress(expired.current())).toMatchObject({
+      state: "unreadable",
+      problem: "expired",
+      serial: 3,
+    });
+    expect(expired.current().effective).toEqual(ALL_ON);
+    expired.stop();
+    clock = Date.parse("2026-12-09T17:30:00Z");
 
     const other = world();
     other.kept = at.kept;
+    other.now = at.now;
     namePolicyAddress(other.policyDir, server.url, [signingKey().publicKey]);
     const rotated = await start(other);
     expect(theAddress(rotated.current())).toMatchObject({
@@ -219,13 +233,18 @@ describe("a policy address", () => {
   it("turns every switch on at its expiry without another read", async () => {
     const server = await address();
     const key = signingKey();
-    serves(server, key, { serial: 1, expires: new Date(Date.now() + 1200).toISOString() });
-    const at = world();
-    namePolicyAddress(at.policyDir, server.url, [key.publicKey]);
+    let clock = Date.parse("2026-12-09T17:00:00Z");
+    serves(server, key, { serial: 1, expires: "2026-12-09T17:30:00Z" });
+    const at = { ...world(), now: () => clock };
+    namePolicyAddress(at.policyDir, server.url, [key.publicKey], { policyRefreshMinutes: 1440 });
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     const owner = await start(at);
     expect(theAddress(owner.current())?.state).toBe("read");
     const changed = new Promise<ManagedPolicy>((resolve) => owner.subscribe(resolve));
+    clock = Date.parse("2026-12-09T17:30:00.001Z");
+    await vi.advanceTimersByTimeAsync(30 * 60_000 + 1);
     const next = await changed;
+    expect(server.seen).toHaveLength(1);
     expect(theAddress(next)).toMatchObject({ state: "unreadable", problem: "expired" });
     expect(next.effective).toEqual(ALL_ON);
   });

@@ -151,7 +151,7 @@ export type PolicyAddressProblem = z.infer<typeof policyAddressProblemSchema>;
  * A policy address as one more source: its keys are those of the last copy
  * accepted from it, while that copy holds, and it is unreadable - every
  * switch on, every allow list empty - with no copy, or when its answer or its
- * copy is refused. `serial` is the applied copy's, `answeredAt` when the
+ * copy is refused. `serial` is the last accepted copy's, which an unreadable address still names, `answeredAt` when the
  * address last answered at all (ISO time), each null before either.
  */
 export type PolicyAddressSourceOf<T extends PolicyRules> = Omit<PolicySourceOf<T>, "kind"> & {

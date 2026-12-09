@@ -39,26 +39,26 @@ export function policyUserAgent(version: string | undefined): string {
 
 /** What one read of the address brought. */
 export type AddressAnswer =
-  | { kind: "copy"; body: string; etag?: string }
-  | { kind: "not-modified" }
+  | { kind: "copy"; body: string }
   | { kind: "redirect" }
   | { kind: "too-large" }
   | { kind: "no-answer" };
 
 export type AddressFetch = (
   address: string,
-  options: { etag?: string; userAgent: string },
+  options: { userAgent: string },
 ) => Promise<AddressAnswer>;
 
 /**
  * One GET of the address: no cookie or identity of any kind, the app's
  * version as its User-Agent, certificates checked against this computer's
- * trusted list, redirects refused, the ETag of the copy kept sent back so
- * an unchanged policy answers 304, and the whole read held to ten seconds.
- * A status other than 200, 304 or a redirect, and any failure to connect,
- * is no answer.
+ * trusted list, redirects refused, and the whole read held to ten seconds.
+ * It sends no conditional header such as If-None-Match: an ETag is a token
+ * the server chooses, so echoing it back could tell computers apart.
+ * A status other than 200 or a redirect, and any failure to connect, is no
+ * answer.
  */
-export const fetchPolicyAddress: AddressFetch = (address, { etag, userAgent }) =>
+export const fetchPolicyAddress: AddressFetch = (address, { userAgent }) =>
   new Promise((resolve) => {
     let settled = false;
     const finish = (answer: AddressAnswer) => {
@@ -77,12 +77,10 @@ export const fetchPolicyAddress: AddressFetch = (address, { etag, userAgent }) =
         headers: {
           accept: "application/json",
           "user-agent": userAgent,
-          ...(etag ? { "if-none-match": etag } : {}),
         },
       },
       (incoming) => {
         const status = incoming.statusCode ?? 0;
-        if (status === 304) return finish({ kind: "not-modified" });
         if (status >= 300 && status < 400) return finish({ kind: "redirect" });
         if (status !== 200) return finish({ kind: "no-answer" });
         const chunks: Buffer[] = [];
@@ -92,14 +90,9 @@ export const fetchPolicyAddress: AddressFetch = (address, { etag, userAgent }) =
           if (length > POLICY_ANSWER_BYTES_MAX) return finish({ kind: "too-large" });
           chunks.push(chunk);
         });
-        incoming.on("end", () => {
-          const tag = incoming.headers.etag;
-          finish({
-            kind: "copy",
-            body: Buffer.concat(chunks).toString("utf8"),
-            ...(typeof tag === "string" && tag.length <= 1024 ? { etag: tag } : {}),
-          });
-        });
+        incoming.on("end", () =>
+          finish({ kind: "copy", body: Buffer.concat(chunks).toString("utf8") }),
+        );
         incoming.on("error", () => finish({ kind: "no-answer" }));
       },
     );
@@ -182,7 +175,6 @@ const keptSchema = z.object({
   address: z.string(),
   policy: z.string(),
   signature: z.string(),
-  etag: z.string().optional(),
   answeredAt: z.string().nullable(),
 });
 
@@ -208,7 +200,6 @@ export type PolicyAddressReaderOptions = {
  */
 export class PolicyAddressReader<T extends PolicyRules = typeof POLICY_KEY_RULES> {
   private held: AcceptedCopy | null = null;
-  private etag: string | undefined;
   private answeredAt: string | null = null;
   private refused: PolicyAddressProblem | null = null;
   private answered = false;
@@ -241,9 +232,11 @@ export class PolicyAddressReader<T extends PolicyRules = typeof POLICY_KEY_RULES
   }
 
   /**
-   * The kept copy, if one is there and still passes every check against
-   * the keys pinned now: a copy no pinned key signed, or past its expiry,
-   * is not applied, and its serial is not trusted as the floor either.
+   * The kept copy, if one is there and a key pinned now signed it: a copy
+   * no pinned key signed is not held, and its serial is not trusted as the
+   * floor either. A signed copy past its expiry is held but not applied, so
+   * the address reads as expired rather than as having no copy, and its
+   * serial stays the floor.
    */
   async load(): Promise<void> {
     const folder = this.options.folder;
@@ -262,11 +255,10 @@ export class PolicyAddressReader<T extends PolicyRules = typeof POLICY_KEY_RULES
       JSON.stringify({ policy: kept.policy, signature: kept.signature }),
       this.config.keys,
       null,
-      this.now(),
+      Number.NEGATIVE_INFINITY,
     );
     if ("problem" in accepted) return;
     this.held = accepted;
-    this.etag = kept.etag;
     this.armExpiry();
   }
 
@@ -325,19 +317,14 @@ export class PolicyAddressReader<T extends PolicyRules = typeof POLICY_KEY_RULES
   }
 
   private async readOnce(): Promise<void> {
-    const answer = await this.fetch(this.config.address, {
-      ...(this.etag && this.held ? { etag: this.etag } : {}),
-      userAgent: this.options.userAgent,
-    });
+    const answer = await this.fetch(this.config.address, { userAgent: this.options.userAgent });
     if (this.stopped) return;
     const before = JSON.stringify(this.source());
     this.answered = answer.kind !== "no-answer";
     if (this.answered) this.answeredAt = new Date(this.now()).toISOString();
     if (answer.kind === "redirect") this.refused = "redirect";
     else if (answer.kind === "too-large") this.refused = "not-policy";
-    else if (answer.kind === "not-modified") {
-      if (this.held) this.refused = null;
-    } else if (answer.kind === "copy") {
+    else if (answer.kind === "copy") {
       const accepted = acceptCopy(
         answer.body,
         this.config.keys,
@@ -348,7 +335,6 @@ export class PolicyAddressReader<T extends PolicyRules = typeof POLICY_KEY_RULES
       else {
         this.refused = null;
         this.held = accepted;
-        this.etag = answer.etag;
         this.armExpiry();
       }
     }
@@ -367,7 +353,6 @@ export class PolicyAddressReader<T extends PolicyRules = typeof POLICY_KEY_RULES
       address: this.config.address,
       policy: this.held.copy.policy,
       signature: this.held.copy.signature,
-      ...(this.etag ? { etag: this.etag } : {}),
       answeredAt: this.answeredAt,
     };
     try {

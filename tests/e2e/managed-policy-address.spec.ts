@@ -12,7 +12,8 @@ import {
 } from "../helpers/policyAddressStandIn";
 import { scratchDir } from "../helpers/scratchDirs";
 import { launchApp } from "./launch";
-import { heroShot } from "./pictures";
+import { resizeWindow } from "./layout";
+import { heroShot, regionShot } from "./pictures";
 import { settingRow, settingsSection } from "./settings";
 import { pressWindowKey } from "./windowKeys";
 
@@ -51,6 +52,7 @@ test("Policy address: a signed policy applies as a source Settings names, and a 
   });
   try {
     const { page } = app;
+    await resizeWindow(app.app, page, { width: 1280, height: 1000 });
     await pressWindowKey(app.app, ",", ["meta"]);
     await expect(settingsSection(page, "general")).toBeVisible();
     const addressRow = settingRow(page, "policy-address");
@@ -83,8 +85,7 @@ test("Policy address: a signed policy applies as a source Settings names, and a 
       const evidence = process.env.INFINITARY_TASK_EVIDENCE_DIR;
       if (evidence) {
         const section = settingsSection(page, "general").locator("[data-policy-section]");
-        await section.scrollIntoViewIfNeeded();
-        await page.screenshot({ path: join(evidence, "policy-address-applied.png") });
+        await regionShot(section, join(evidence, "policy-address-applied.png"));
         await heroShot(app.app, page, { region: section, anchors: [], name: "policy-address" });
       }
     });
@@ -110,8 +111,10 @@ test("Policy address: a signed policy applies as a source Settings names, and a 
           join(evidence, "policy-address-refused.json"),
           JSON.stringify(await page.evaluate(() => window.infinitary.policy.get()), null, 2),
         );
-        await addressRow.scrollIntoViewIfNeeded();
-        await page.screenshot({ path: join(evidence, "policy-address-refused.png") });
+        await regionShot(
+          settingsSection(page, "general").locator("[data-policy-section]"),
+          join(evidence, "policy-address-refused.png"),
+        );
       }
     });
   } finally {
