@@ -1,4 +1,13 @@
-import { constants, cpSync, existsSync, mkdirSync, mkdtempSync, renameSync, rmSync } from "node:fs";
+import {
+  constants,
+  cpSync,
+  existsSync,
+  lstatSync,
+  mkdirSync,
+  mkdtempSync,
+  renameSync,
+  rmSync,
+} from "node:fs";
 import type { NetworkInterfaceInfo } from "node:os";
 import { basename, join } from "node:path";
 import type { DeviceUser, FoundTools } from "@shared/connection";
@@ -864,6 +873,12 @@ function refuser(io: HelperIO) {
   };
 }
 
+/** Refuse an occupied name unless it still belongs to the enrolled installation. */
+export function checkAppTarget(target: string, replacing: string | null): void {
+  if (target !== replacing && lstatSync(target, { throwIfNoEntry: false }))
+    throw new Error("The update target exists.");
+}
+
 /**
  * Keeps the copy of Firstmate a command fetched in the data folder's
  * `app/` - a Mac's bundle, or a Linux AppImage file - cloned where the disk
@@ -874,25 +889,32 @@ function refuser(io: HelperIO) {
 export function keepApp(
   bundle: string,
   dataDir: string,
-  options: { previous?: string } = {},
+  options: { previous?: string; replacing?: string | null } = {},
 ): string {
   const dir = join(dataDir, "app");
   mkdirSync(dir, { recursive: true, mode: 0o700 });
   const target = join(dir, basename(bundle));
-  const next = `${target}.next`;
-  rmSync(next, { recursive: true, force: true });
-  cpSync(bundle, next, {
-    recursive: true,
-    verbatimSymlinks: true,
-    preserveTimestamps: true,
-    mode: constants.COPYFILE_FICLONE,
-  });
-  if (options.previous && existsSync(target)) {
-    rmSync(options.previous, { recursive: true, force: true });
-    renameSync(target, options.previous);
-  } else rmSync(target, { recursive: true, force: true });
-  renameSync(next, target);
-  return target;
+  const stage = mkdtempSync(join(dataDir, ".keep-app-"));
+  const next = join(stage, basename(bundle));
+  try {
+    cpSync(bundle, next, {
+      recursive: true,
+      verbatimSymlinks: true,
+      preserveTimestamps: true,
+      mode: constants.COPYFILE_FICLONE,
+    });
+    if (options.replacing !== undefined) checkAppTarget(target, options.replacing);
+    if (options.previous && existsSync(target)) {
+      rmSync(options.previous, { recursive: true, force: true });
+      renameSync(target, options.previous);
+    } else if (lstatSync(target, { throwIfNoEntry: false })?.isDirectory()) {
+      rmSync(target, { recursive: true, force: true });
+    }
+    renameSync(next, target);
+    return target;
+  } finally {
+    rmSync(stage, { recursive: true, force: true });
+  }
 }
 
 /**

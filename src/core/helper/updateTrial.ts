@@ -7,6 +7,7 @@ import {
   mkdirSync,
   mkdtempSync,
   readFileSync,
+  readlinkSync,
   renameSync,
   rmSync,
   statSync,
@@ -30,6 +31,7 @@ import {
   serviceLabel,
 } from "./background";
 import { bootedAt, FOLDER_ADMISSION_PREFIX, holderAlive, WORKER_FOLDER_LOCK } from "./lock";
+import { wantedBy } from "./serviceLifecycle";
 import {
   workerMaintenanceActive,
   workerMaintenanceClaim,
@@ -79,8 +81,13 @@ const macPlanSchema = z.strictObject({
   files: restoreSchema,
 });
 type MacPlan = z.infer<typeof macPlanSchema>;
-type LinuxPlan = Pick<MacPlan, "due" | "enrollment" | "prior">;
-const linuxPlanSchema = macPlanSchema.pick({ due: true, enrollment: true, prior: true });
+const linuxPlanSchema = macPlanSchema
+  .pick({ due: true, enrollment: true, prior: true, replacement: true })
+  .extend({
+    switchingBy: z.number().int().positive().optional(),
+    login: z.boolean().optional(),
+  });
+type LinuxPlan = z.infer<typeof linuxPlanSchema>;
 
 const trialSchema = z.strictObject({
   version: z.literal(1),
@@ -272,7 +279,7 @@ function takeTrial(
     renameSync(claim, ending);
   } catch {
     if (!existsSync(ending)) {
-      if (!ownsSwitch || !trial?.packageInstaller) return "restoring";
+      if (!ownsSwitch) return "restoring";
       try {
         renameSync(`${claim}.switching`, ending);
       } catch {
@@ -372,15 +379,35 @@ function finishPackageRollback(path: string, trial: Trial, ending: string, resto
   rmSync(restored, { force: true });
 }
 
-export function endTrial(dataDir: string): boolean {
-  const release = workerMaintenanceClaim(dataDir);
-  if (!release) return false;
+export function trialIdentity(dataDir: string): string | undefined {
   try {
-    if (workerRecoveryPending(dataDir)) return false;
-    return takeTrial(dataDir, discardBackup) === "ended";
+    return readTrial(trialPath(dataDir)).id ?? "legacy";
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+  }
+}
+
+export function finishTrialAcceptance(
+  dataDir: string,
+  identity: string,
+  alreadyAccepted = false,
+): "done" | "busy" | "gone" {
+  const release = workerMaintenanceClaim(dataDir);
+  if (!release) return "busy";
+  try {
+    const path = trialPath(dataDir);
+    if (trialIdentity(dataDir) !== identity) return "gone";
+    if (workerRecoveryPending(dataDir)) return "busy";
+    if (alreadyAccepted && !existsSync(`${claimPath(path, readTrial(path))}.ending`)) return "gone";
+    return takeTrial(dataDir, discardBackup) === "ended" ? "done" : "gone";
   } finally {
     release();
   }
+}
+
+export function endTrial(dataDir: string): boolean {
+  const identity = trialIdentity(dataDir);
+  return !!identity && finishTrialAcceptance(dataDir, identity) === "done";
 }
 
 /** Do not remove units while a watcher that won the claim can still restore them. */
@@ -419,6 +446,7 @@ export type TrialRestore = {
   restore: readonly RestorePair[];
   remove: readonly string[];
   commands: readonly (readonly string[])[];
+  priorLogin?: { unit: string; enabled: boolean };
 };
 
 /**
@@ -469,7 +497,7 @@ export function watcherScript(
         ]
       : at.packageInstaller
         ? [
-            `while ! mv ${claim} ${going} 2>/dev/null; do`,
+            `while ${at.appImageWatcher ? `[ ! -e ${going} ] && ` : ""}! mv ${claim} ${going} 2>/dev/null; do`,
             `  if [ ! -e ${switching} ]; then mv ${claim} ${going} 2>/dev/null || exit 0; break; fi`,
             `  if ! kill -0 ${at.packageInstaller} 2>/dev/null; then mv ${switching} ${going} 2>/dev/null || exit 0; break; fi`,
             "  sleep 1",
@@ -479,6 +507,15 @@ export function watcherScript(
   ];
   // i18n-exempt: shell guard skips file restoration after it has finished.
   if (at.macWatcher) lines.push(`continued=1; if [ ! -e ${ready} ]; then continued=0`);
+  const unitStops = at.appImageWatcher
+    ? restore.commands.filter((command) => command[2] === "stop")
+    : [];
+  for (const [program, , , unit] of unitStops) {
+    // i18n-exempt: an already removed unit requires no second stop.
+    lines.push(
+      `until ${q(program as string)} --user stop ${q(unit as string)} || { ${q(program as string)} --user show --property=LoadState --value ${q(unit as string)} | grep -Fqx -- not-found; }; do sleep 5; done`,
+    );
+  }
   const launchdStops = restore.commands.filter((command) => command[1] === "bootout");
   for (const [program, , job] of launchdStops) {
     // i18n-exempt: launchctl print's 113 is the same confirmed absence as launchdKeeps.
@@ -553,6 +590,16 @@ export function watcherScript(
   }
   // i18n-exempt: shell lines.
   for (const path of restore.remove) lines.push(`rm -rf ${q(path)} || exit 1`);
+  if (restore.priorLogin) {
+    const { unit, enabled } = restore.priorLogin;
+    const link = wantedBy(unit);
+    // i18n-exempt: restore the owned systemd login link before daemon-reload.
+    lines.push(
+      enabled
+        ? `mkdir -p ${q(dirname(link))} && ln -sfn ${q(unit)} ${q(link)} || exit 1`
+        : `rm -f ${q(link)} || exit 1`,
+    );
+  }
   // i18n-exempt: publish the notification before any command can start the restored worker.
   lines.push(
     `notice=$(mktemp ${q(join(dirname(at.back), ".infinitary-notice.XXXXXX"))}) || exit 1`,
@@ -564,7 +611,7 @@ export function watcherScript(
   if (launchdStops.length) lines.push("release || exit 1", "trap - EXIT");
   if (at.macWatcher) lines.push("fi");
   const resume = restore.commands
-    .filter((command) => !launchdStops.includes(command))
+    .filter((command) => !launchdStops.includes(command) && !unitStops.includes(command))
     .map((command) => command.map(q).join(" "));
   if (resume.length) {
     // i18n-exempt: a failed manager start leaves the trial claimed and its backup intact.
@@ -697,6 +744,7 @@ type WatchOptions = {
   restore?: TrialRestore;
   required?: boolean;
   trialId?: string;
+  switchingBy?: number;
 };
 
 function enrollmentOf(dataDir: string): string {
@@ -735,10 +783,56 @@ export function beginWatchedTrial(
           due: Date.now() + (options.seconds ?? Math.ceil(UPDATE_RETURN_MS / 1000)) * 1000,
           enrollment: enrollmentOf(dataDir),
           prior: watch.linux.service.label,
+          replacement,
+          switchingBy: options.switchingBy,
+          ...(previous === setAsidePath(dataDir)
+            ? { login: ownLoginLink(watch.linux.service.file) }
+            : {}),
         }
       : undefined;
+  const linuxRestore =
+    linux &&
+    watch.linux &&
+    linux.login !== undefined &&
+    linuxServiceRestore(watch, linux, {
+      restore,
+      remove,
+      commands: watch.reload(watch.linux.service),
+    });
   beginTrial(dataDir, app, previous, undefined, true, ownsRecovery, mac, linux);
-  return () => watchTrial(dataDir, watch, options);
+  return () =>
+    watchTrial(dataDir, watch, linuxRestore ? { ...options, restore: linuxRestore } : options);
+}
+
+function ownLoginLink(unit: string): boolean {
+  const link = wantedBy(unit);
+  if (!lstatSync(link, { throwIfNoEntry: false })) return false;
+  if (readlinkSync(link) !== unit) throw new Error("The login link belongs to another worker.");
+  return true;
+}
+
+function linuxServiceRestore(
+  watch: TrialWatch,
+  plan: LinuxPlan,
+  restore: TrialRestore,
+): TrialRestore {
+  if (!watch.linux) return restore;
+  const { context, service } = watch.linux;
+  const replacementLabel =
+    plan.replacement &&
+    workLabels(context.flavor).find((name) => `${name}.service` === plan.replacement);
+  if (plan.replacement && !replacementLabel)
+    throw new Error("The replacement does not own a worker unit.");
+  const replacement = replacementLabel && backgroundService(context, replacementLabel);
+  const other = replacement && replacement.label !== service.label ? replacement : undefined;
+  return {
+    ...restore,
+    remove: [...restore.remove, ...(other ? [wantedBy(other.file), other.file] : [])],
+    commands: [...(other ? [watch.unload(other.label)] : []), ...watch.reload(service)],
+    ...(plan.login !== undefined
+      ? { priorLogin: { unit: service.file, enabled: plan.login } }
+      : {}),
+  };
 }
 
 function localMacRestore(
@@ -915,13 +1009,7 @@ export function resumeAppImageTrial(
   if (!existsSync(path)) return false;
   const trial = readTrial(path);
   const claim = claimPath(path, trial);
-  if (
-    !trial.id ||
-    trial.packageInstaller ||
-    existsSync(`${claim}.restored`) ||
-    existsSync(`${claim}.ending`)
-  )
-    return false;
+  if (!trial.id || trial.packageInstaller || existsSync(`${claim}.restored`)) return false;
   let plan: LinuxPlan;
   try {
     plan = linuxPlanSchema.parse(JSON.parse(readFileSync(`${claim}.linux`, "utf8")));
@@ -934,6 +1022,15 @@ export function resumeAppImageTrial(
   const label = workLabels(background.flavor).find((name) => `${name}.service` === plan.prior);
   if (!label || !isApp(trial.app) || plan.enrollment !== enrollmentOf(dataDir))
     throw new Error("The AppImage trial belongs to another installation.");
+  if (
+    (trial.previous !== previousOf(trial.app) && trial.previous !== setAsidePath(dataDir)) ||
+    [dataDir, appDir].some((folder) =>
+      lstatSync(folder, { throwIfNoEntry: false })?.isSymbolicLink(),
+    )
+  )
+    throw new Error("The AppImage trial names an unowned backup.");
+  if (existsSync(`${claim}.ending`))
+    return finishTrialAcceptance(dataDir, trial.id, true) === "busy";
   const service = backgroundService(background, label);
   const watch = trialWatchOf(background, service);
   if (!watch) return false;
@@ -967,11 +1064,11 @@ export function resumeAppImageTrial(
       record,
       ...(before.app ? [before.app] : []),
     ]);
-    restore = {
+    restore = linuxServiceRestore(watch, plan, {
       restore: pairs,
       remove: before.app === trial.app ? [] : [trial.app],
       commands: watch.reload(service),
-    };
+    });
   } else throw new Error("The AppImage trial names an unowned backup.");
   const owned = [
     dataDir,
@@ -979,18 +1076,23 @@ export function resumeAppImageTrial(
     trial.previous,
     dirname(service.file),
     ...restore.restore.flatMap(({ from, to }) => [from, to]),
-    ...restore.remove,
+    ...restore.remove.filter(
+      (file) => file !== wantedBy(join(dirname(service.file), plan.replacement ?? service.label)),
+    ),
   ];
   if (
     owned.some((file) => lstatSync(file, { throwIfNoEntry: false })?.isSymbolicLink()) ||
     restore.restore.some(({ from }) => !existsSync(from))
   )
     throw new Error("The AppImage trial backup is missing or unowned.");
+  if (plan.replacement && plan.replacement !== service.label)
+    ownLoginLink(join(dirname(service.file), plan.replacement));
   const restoring = existsSync(`${claim}.going`) || plan.due <= Date.now();
   // i18n-exempt: failed submission leaves the saved trial available to the next entry.
   void watchTrial(dataDir, watch, {
     seconds: Math.max(0, Math.ceil((plan.due - Date.now()) / 1000)),
     trialId: trial.id,
+    switchingBy: plan.switchingBy,
     restore,
     required: true,
   }).catch((error: unknown) =>
@@ -1124,7 +1226,7 @@ export async function watchTrial(
       previous: trial.previous,
       back: wentBackPath(dataDir),
       seconds,
-      packageInstaller: trial.packageInstaller,
+      packageInstaller: options.switchingBy ?? trial.packageInstaller,
       appImageWatcher: appImage ? true : undefined,
     },
     restore,

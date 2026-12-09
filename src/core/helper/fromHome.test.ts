@@ -7,6 +7,7 @@ import {
   readFileSync,
   renameSync,
   rmSync,
+  symlinkSync,
   writeFileSync,
 } from "node:fs";
 import { dirname, join } from "node:path";
@@ -36,11 +37,13 @@ import { removeFromHome, restartFromHome, restartInstalled, updateFromHome } fro
 import { FOLDER_ADMISSION_PREFIX, FolderBusyError, folderHolder, lockFolder } from "./lock";
 import { handBackgroundOver } from "./moveWork";
 import { finishRemoval, helperStatus } from "./run";
+import { wantedBy } from "./serviceLifecycle";
+import { keepOnTrial } from "./update";
 import {
   beginTrial,
   beginWatchedTrial,
-  endTrial,
   finishAcknowledgedAppImageTrial,
+  finishTrialAcceptance,
   packageTrialWatch,
   previousOf,
   recoverPackageTrial,
@@ -48,6 +51,7 @@ import {
   resumeMacTrial,
   setAside,
   setAsidePath,
+  trialIdentity,
   trialPathOf,
   trialWatchOf,
   watcherScript,
@@ -231,10 +235,11 @@ describe("the work mode started by its home over Remote Login", () => {
       const dir = scratchDir("infinitary-independent-manager-");
       const program = join(dir, "launchctl");
       const bootstrapped = join(dir, "bootstrapped");
+      const refused = join(dir, "refused");
       const loaderPid = join(dir, "loader-pid");
       writeFileSync(
         program,
-        `#!/bin/sh\ncase "$1" in bootout) printf '%s' "$PPID" > '${loaderPid}';; bootstrap) touch '${bootstrapped}';; esac\n`,
+        `#!/bin/sh\ncase "$1" in bootout) printf '%s' "$PPID" > '${loaderPid}';; bootstrap) if [ ! -e '${refused}' ]; then touch '${refused}'; exit 1; fi; touch '${bootstrapped}';; print) exit 113;; esac\n`,
         { mode: 0o755 },
       );
       await expect(
@@ -253,11 +258,13 @@ describe("the work mode started by its home over Remote Login", () => {
           log: () => {},
         }),
       ).resolves.toBe(true);
-      await expect.poll(() => existsSync(bootstrapped)).toBe(true);
+      await expect.poll(() => existsSync(bootstrapped), { timeout: 8_000 }).toBe(true);
+      expect(existsSync(refused)).toBe(true);
       expect(Number(readFileSync(loaderPid, "utf8"))).not.toBe(process.pid);
       expect(readWorkerHandover(profile)).toEqual({ revision });
       expect(workerInstallRevision(work)).toBe(revision);
     },
+    10_000,
   );
 
   it("does not consume an existing differently named copy when update is refused", async () => {
@@ -282,6 +289,29 @@ describe("the work mode started by its home over Remote Login", () => {
     expect(readInstalled(at.dataDir).app).toBe(at.kept);
   });
 
+  it("keeps a fetched copy despite staging left by an interrupted updater", async () => {
+    const at = await joined();
+    const fetched = bundleAt(scratchDir("infinitary-fetched-retry-"), "fetched after interruption");
+    const stale = `${at.kept}.next`;
+    mkdirSync(stale);
+    writeFileSync(join(stale, "kept-by-other"), "not the retry's stage");
+    await expect(
+      updateFromHome(
+        {
+          dataDir: at.dataDir,
+          background: at.background,
+          backgroundEnv: {},
+          expected: EXPECTED,
+        },
+        fetched,
+      ),
+    ).resolves.toMatchObject({ firstmate: "updated" });
+    expect(readFileSync(join(at.kept, "Contents", "MacOS", appName), "utf8")).toBe(
+      "#!/bin/sh\n# fetched after interruption\n",
+    );
+    expect(readFileSync(join(stale, "kept-by-other"), "utf8")).toBe("not the retry's stage");
+  });
+
   it("lets only the maintenance owner complete an already accepted trial", async () => {
     const at = await joined();
     beginTrial(at.dataDir, at.kept);
@@ -291,13 +321,16 @@ describe("the work mode started by its home over Remote Login", () => {
     const release = workerMaintenanceClaim(at.dataDir);
     if (!release) throw new Error("Expected the first finisher to own maintenance");
     try {
-      expect(endTrial(at.dataDir)).toBe(false);
+      expect(finishTrialAcceptance(at.dataDir, id)).toBe("busy");
       expect(existsSync(path)).toBe(true);
     } finally {
       release();
     }
-    expect(endTrial(at.dataDir)).toBe(true);
+    expect(finishTrialAcceptance(at.dataDir, id)).toBe("done");
     expect(existsSync(path)).toBe(false);
+    beginTrial(at.dataDir, at.kept);
+    expect(finishTrialAcceptance(at.dataDir, id)).toBe("gone");
+    expect(trialIdentity(at.dataDir)).not.toBe(id);
   });
 
   it("refuses package restart while the previous update can still roll back", async () => {
@@ -938,6 +971,165 @@ describe("the work mode started by its home over Remote Login", () => {
       expect(readFileSync(log, "utf8")).toContain(`--unit=infinitary-update-${id}.service`);
     },
   );
+
+  it("queues an ordinary AppImage trial before overwriting the only runnable executable", async () => {
+    const at = await joined();
+    const dir = scratchDir("infinitary-appimage-switch-");
+    const manager = join(dir, "systemctl");
+    const background: BackgroundContext = {
+      dataDir: at.dataDir,
+      flavor: "dev",
+      uid: 502,
+      homeDir: dir,
+      configHome: dir,
+      runtime: () => "systemd",
+      systemctl: systemSystemctl(manager),
+    };
+    const service = backgroundService(background, serviceLabel("dev"));
+    const app = join(at.dataDir, "app", "Infinitary.AppImage");
+    const fetched = join(dir, "Infinitary.AppImage");
+    const seen = join(dir, "seen-at-queue");
+    const blocked = join(dir, "watcher-saw-installer");
+    writeFileSync(app, "#!/bin/sh\nexit 0\n", { mode: 0o755 });
+    writeFileSync(fetched, "not an executable");
+    writeInstalled(at.dataDir, { service, app });
+    writeFileSync(manager, "#!/bin/sh\nprintf 'active\\n'\n", { mode: 0o755 });
+    writeFileSync(
+      join(dir, "systemd-run"),
+      `#!/bin/sh
+cat '${app}' > '${seen}'
+while [ "$1" != -- ]; do shift; done
+shift
+/bin/sh -c 'sleep() { touch "${blocked}"; command sleep "$@"; }
+'"$3" </dev/null >/dev/null 2>&1 &
+i=0
+until [ -f '${blocked}' ]; do
+  i=$((i+1)); [ "$i" -lt 100 ] || exit 1
+  sleep 0.02
+done
+`,
+      { mode: 0o755 },
+    );
+    const release = workerMaintenanceClaim(at.dataDir);
+    if (!release) throw new Error("Expected the installer to own maintenance");
+    try {
+      await keepOnTrial(
+        { dataDir: at.dataDir, background: { context: background, env: {} }, trialSeconds: 0 },
+        { service, app },
+        fetched,
+      );
+      expect(readFileSync(seen, "utf8")).toBe("#!/bin/sh\nexit 0\n");
+    } finally {
+      release();
+    }
+    await expect
+      .poll(() => readFileSync(app, "utf8"), { timeout: 5_000 })
+      .toBe("#!/bin/sh\nexit 0\n");
+    await expect
+      .poll(() => {
+        finishAcknowledgedAppImageTrial(at.dataDir, "linux");
+        return existsSync(trialPathOf(at.dataDir));
+      })
+      .toBe(false);
+  });
+
+  it.each(["original watcher", "reconstructed watcher"])(
+    "restores the prior AppImage unit and login link through the %s",
+    async (mode) => {
+      const at = await joined();
+      const dir = scratchDir("infinitary-appimage-label-");
+      const manager = join(dir, "systemctl");
+      const commands = join(dir, "commands");
+      const background: BackgroundContext = {
+        dataDir: at.dataDir,
+        flavor: "dev",
+        uid: 502,
+        homeDir: dir,
+        configHome: dir,
+        systemctl: systemSystemctl(manager),
+      };
+      const old = backgroundService(background, serviceLabel("dev", "fm"));
+      const next = backgroundService(background, serviceLabel("dev", "inf"));
+      const app = join(at.dataDir, "app", "Infinitary.AppImage");
+      writeFileSync(app, "prior AppImage");
+      mkdirSync(dirname(wantedBy(old.file)), { recursive: true });
+      writeFileSync(old.file, "prior unit");
+      symlinkSync(old.file, wantedBy(old.file));
+      writeInstalled(at.dataDir, { service: old, app });
+      writeFileSync(manager, `#!/bin/sh\nprintf '%s\\n' "$*" >> '${commands}'\n`, { mode: 0o755 });
+      writeFileSync(
+        join(dir, "systemd-run"),
+        '#!/bin/sh\nwhile [ "$1" != -- ]; do shift; done\nshift\nexec "$@"\n',
+        { mode: 0o755 },
+      );
+      const watch = trialWatchOf(background, old);
+      if (!watch) throw new Error("Expected a transient watcher");
+      const previous = setAsidePath(at.dataDir);
+      const pairs = setAside(previous, [
+        { path: old.file },
+        { path: join(at.dataDir, "installed.json") },
+        { path: app },
+      ]);
+      const start = beginWatchedTrial(
+        at.dataDir,
+        app,
+        previous,
+        watch,
+        { seconds: 0, restore: { restore: pairs, remove: [], commands: watch.reload(old) } },
+        false,
+        next.label,
+      );
+      rmSync(wantedBy(old.file));
+      rmSync(old.file);
+      writeFileSync(next.file, "replacement unit");
+      symlinkSync(next.file, wantedBy(next.file));
+      writeFileSync(app, "unusable replacement");
+      writeInstalled(at.dataDir, { service: next, app });
+      if (mode === "original watcher") await start();
+      else expect(resumeAppImageTrial(at.dataDir, background)).toBe(true);
+      await expect.poll(() => existsSync(trialPathOf(at.dataDir)), { timeout: 5_000 }).toBe(false);
+      expect(readFileSync(wantedBy(old.file), "utf8")).toBe("prior unit");
+      expect(existsSync(next.file)).toBe(false);
+      expect(readdirSync(dirname(wantedBy(old.file)))).toEqual([old.label]);
+      expect(readInstalled(at.dataDir)).toEqual({ service: old, app });
+      expect(readFileSync(commands, "utf8").trim().split("\n")).toEqual([
+        `--user stop ${next.label}`,
+        "--user daemon-reload",
+        `--user restart ${old.label}`,
+      ]);
+    },
+  );
+
+  it("finishes accepted AppImage cleanup on entry without a manager or home acknowledgment", async () => {
+    const at = await joined();
+    const dir = scratchDir("infinitary-appimage-ending-");
+    const manager = join(dir, "systemctl");
+    const background: BackgroundContext = {
+      dataDir: at.dataDir,
+      flavor: "dev",
+      uid: 502,
+      homeDir: dir,
+      configHome: dir,
+      systemctl: systemSystemctl(manager),
+    };
+    const service = backgroundService(background, serviceLabel("dev"));
+    const app = join(at.dataDir, "app", "Infinitary.AppImage");
+    const previous = previousOf(app);
+    writeFileSync(app, "accepted AppImage");
+    writeFileSync(previous, "previous AppImage");
+    writeInstalled(at.dataDir, { service, app });
+    writeFileSync(join(dir, "systemd-run"), "#!/bin/sh\nexit 1\n", { mode: 0o755 });
+    const watch = trialWatchOf(background, service);
+    if (!watch) throw new Error("Expected a transient watcher");
+    beginWatchedTrial(at.dataDir, app, previous, watch, { seconds: 0 });
+    const path = trialPathOf(at.dataDir);
+    const id = trialIdentity(at.dataDir);
+    renameSync(`${path}.${id}`, `${path}.${id}.ending`);
+    expect(resumeAppImageTrial(at.dataDir, background)).toBe(false);
+    expect(existsSync(path)).toBe(false);
+    expect(existsSync(previous)).toBe(false);
+    expect(readFileSync(app, "utf8")).toBe("accepted AppImage");
+  });
 
   it.runIf(hostPlatform() === "darwin")(
     "finishes an accepted Mac update without loading its previous job",

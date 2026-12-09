@@ -558,9 +558,13 @@ Three more routes keep a trial (below); anywhere else the replaced copy goes at 
 
 Each trial has a unique claim file, so a watcher cannot claim a later trial.
 Whoever renames that claim first decides: the new run keeps its copy, removal discards the backup, or the watcher goes back.
-If a Mac exits while finishing acceptance, the next allowed entry finishes acceptance rather than going back.
+If a Mac or Linux AppImage exits while finishing acceptance, the next allowed entry finishes acceptance rather than going back.
+A connected replacement retries acceptance of the same trial when worker maintenance holds the claim.
+Before replacing an ordinary AppImage, the updater reserves the trial and starts the transient watcher.
+Even a replacement that cannot execute has a rollback owner, and that owner waits for the installer to finish the switch or exit.
 A fresh Linux process can restart an interrupted ordinary AppImage watcher under the same transient unit name.
 It can finish an acknowledged rollback without needing the deleted backup, both for a same-path update and a fetched copy.
+When a fetched copy changed labels, rollback removes the replacement unit and restores the prior unit and its login link.
 If removal finds the watcher already restoring, it leaves the unit alone until recovery finishes.
 
 Three other routes keep a trial the same way, each setting aside what it replaces in `app/before-update/`, the trial's previous, which ending the trial takes away whole (`setAside`):
@@ -574,7 +578,8 @@ Three other routes keep a trial the same way, each setting aside what it replace
   Deferred updates wait for the claim without skipping their trial watcher.
   The profile move records the exact service-backed installation in a sidecar before retiring its source.
   Older readers can still recognize the verified staged copy from the unchanged version-one move journal.
-  A later startup retries that handover until it succeeds or verifies the runnable destination launcher and enrollment in the existing registration.
+  A later startup retries that handover until it succeeds or verifies the runnable destination launcher and effective startup in the existing registration.
+  If the worker must restart itself, an independent process retries a refused manager command while that exact handover and installation still own it.
   A same-label load refusal leaves the moved install revision unchanged.
   A launchd or systemd worker that would stop itself hands off the reload to an independent process.
   Local window startup continues if the worker handover cannot be read, without clearing it.

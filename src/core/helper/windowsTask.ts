@@ -332,6 +332,11 @@ export async function createTask(
   return (await schtasks(["/Create", "/TN", options.label, "/XML", options.file, "/F"])).ok;
 }
 
+export function workTaskEnabled(xml: string): boolean {
+  const settings = /<Settings(?:\s[^>]*)?>([\s\S]*?)<\/Settings>/.exec(xml)?.[1];
+  return !!settings && /<Enabled>\s*true\s*<\/Enabled>/.test(settings);
+}
+
 export function taskAction(xml: string) {
   const execs = [...xml.matchAll(/<Exec(?:\s[^>]*)?>([\s\S]*?)<\/Exec>/g)];
   if (execs.length !== 1) return null;

@@ -27,6 +27,7 @@ import {
 } from "./background";
 import { handBackgroundOver, moveWork } from "./moveWork";
 import { helperPlace } from "./place";
+import { wantedBy } from "./serviceLifecycle";
 import { workerInstallRevision } from "./updateTrial";
 import { workTaskXml, writeTaskFile } from "./windowsTask";
 
@@ -199,89 +200,113 @@ describe("Infinitary's run that finds its work in Firstmate 3000's folder", () =
     },
   );
 
-  it.each(["systemd", "Task Scheduler"])(
-    "repairs the destination registered under the same %s identity",
-    async (manager) => {
-      const at = computer({ agent: "none" });
-      const work = join(at.own, "work");
-      mkdirSync(work, { recursive: true });
-      const executable = join(work, "infinitary");
-      writeFileSync(executable, "#!/bin/sh\n", { mode: 0o700 });
-      const launcher = { executable, args: [] };
-      const stale = { executable: join(at.work, "infinitary"), args: [] };
-      const base = { dataDir: work, flavor: "release" as const, homeDir: at.own, uid: 502 };
-      const account = "worker";
-      const orders: string[][] = [];
-      let resolved: string | undefined;
-      let xml = workTaskXml({ launcher: stale, account });
-      const context: BackgroundContext =
-        manager === "systemd"
-          ? {
-              ...base,
-              configHome: at.own,
-              runtime: () => "systemd",
-              systemctl: async (args) => {
-                orders.push([...args]);
-                if (args.includes("--property=FragmentPath,NeedDaemonReload"))
-                  return { ok: true, output: `FragmentPath=${resolved}\nNeedDaemonReload=no\n` };
-                if (args.includes("restart")) resolved = backgroundService(context, OWN_LABEL).file;
-                return { ok: true, output: "" };
-              },
+  it.each([
+    "stale systemd launcher",
+    "stale Task Scheduler launcher",
+    "inactive systemd unit",
+    "systemd unit missing its login link",
+    "disabled Task Scheduler task",
+    "unacknowledged Task Scheduler registration",
+  ])("repairs the destination under the same service identity: %s", async (manager) => {
+    const at = computer({ agent: "none" });
+    const work = join(at.own, "work");
+    mkdirSync(work, { recursive: true });
+    const executable = join(work, "infinitary");
+    writeFileSync(executable, "#!/bin/sh\n", { mode: 0o700 });
+    const launcher = { executable, args: [] };
+    const base = { dataDir: work, flavor: "release" as const, homeDir: at.own, uid: 502 };
+    const account = "worker";
+    const orders: string[][] = [];
+    const linux = manager.includes("systemd");
+    const stale = manager.startsWith("stale");
+    const refused = manager.startsWith("unacknowledged");
+    let unacknowledged = refused;
+    const prior = stale ? { executable: join(at.work, "infinitary"), args: [] } : launcher;
+    let active = stale || manager === "systemd unit missing its login link";
+    let resolved: string;
+    let xml = workTaskXml({ launcher: prior, account });
+    if (manager === "disabled Task Scheduler task" || refused)
+      xml = xml.replace(
+        /(<Settings>[\s\S]*?<Enabled>)true(<\/Enabled>)/,
+        (_match, start: string, end: string) => `${start}false${end}`,
+      );
+    const context: BackgroundContext = linux
+      ? {
+          ...base,
+          configHome: at.own,
+          runtime: () => "systemd",
+          systemctl: async (args) => {
+            orders.push([...args]);
+            if (args.includes("--property=FragmentPath,NeedDaemonReload"))
+              return { ok: true, output: `FragmentPath=${resolved}\nNeedDaemonReload=no\n` };
+            if (args.includes("--property=ActiveState"))
+              return { ok: true, output: active ? "active" : "inactive" };
+            if (args.includes("restart")) active = true;
+            return { ok: true, output: "" };
+          },
+        }
+      : {
+          ...base,
+          account,
+          schtasks: async (args) => {
+            orders.push([...args]);
+            if (args[0] === "/Create") {
+              const path = args[args.indexOf("/XML") + 1];
+              if (path && !unacknowledged) xml = readFileSync(path).toString("utf16le");
             }
-          : {
-              ...base,
-              account,
-              schtasks: async (args) => {
-                orders.push([...args]);
-                if (args[0] === "/Create") {
-                  const path = args[args.indexOf("/XML") + 1];
-                  if (path) xml = readFileSync(path).toString("utf16le");
-                }
-                return { ok: true, output: xml };
-              },
-            };
-      const service = backgroundService(context, OWN_LABEL);
-      if (manager === "systemd") {
-        mkdirSync(dirname(service.file), { recursive: true });
-        writeFileSync(service.file, serviceUnit({ dataDir: at.work, launcher: stale, env: {} }));
-      } else writeTaskFile(service.file, xml);
-      writeInstalled(work, { service, app: null });
-      writeMoveRecord(at.own, {
-        schemaVersion: 1,
-        state: "done",
-        from: at.older,
-        to: at.own,
-        at: new Date().toISOString(),
-      });
-      writeWorkerHandover(at.own, { revision: workerInstallRevision(work) });
-      await expect(
-        handBackgroundOver(work, {
-          spelling: "inf",
-          flavor: "release",
-          background: () => context,
-          launcher,
-          env: {},
-          log: () => {},
-        }),
-      ).resolves.toBe(true);
-      expect(readInstalled(work)).toEqual({ service, app: null });
-      expect(readWorkerHandover(at.own)).toBeUndefined();
-      if (manager === "systemd") {
-        expect(orders).toContainEqual(["--user", "restart", service.label]);
-        expect(readFileSync(service.file, "utf8")).toContain(executable);
-      } else {
-        expect(orders).toContainEqual([
-          "/Create",
-          "/TN",
-          service.label,
-          "/XML",
-          service.file,
-          "/F",
-        ]);
-        expect(xml).toContain(executable);
+            return { ok: true, output: xml };
+          },
+        };
+    const service = backgroundService(context, OWN_LABEL);
+    resolved = service.file;
+    if (linux) {
+      mkdirSync(dirname(service.file), { recursive: true });
+      writeFileSync(
+        service.file,
+        serviceUnit({ dataDir: stale ? at.work : work, launcher: prior, env: {} }),
+      );
+      if (manager !== "systemd unit missing its login link") {
+        mkdirSync(dirname(wantedBy(service.file)), { recursive: true });
+        symlinkSync(service.file, wantedBy(service.file));
       }
-    },
-  );
+    } else writeTaskFile(service.file, xml);
+    writeInstalled(work, { service, app: null });
+    writeMoveRecord(at.own, {
+      schemaVersion: 1,
+      state: "done",
+      from: at.older,
+      to: at.own,
+      at: new Date().toISOString(),
+    });
+    const revision = workerInstallRevision(work);
+    writeWorkerHandover(at.own, { revision });
+    const handover = () =>
+      handBackgroundOver(work, {
+        spelling: "inf",
+        flavor: "release",
+        background: () => context,
+        launcher,
+        env: {},
+        log: () => {},
+      });
+    if (refused) {
+      expect(await handover()).toBe(false);
+      expect(readWorkerHandover(at.own)).toEqual({ revision });
+      expect(workerInstallRevision(work)).toBe(revision);
+      unacknowledged = false;
+    }
+    expect(await handover(), JSON.stringify(orders)).toBe(true);
+    expect(readInstalled(work)).toEqual({ service, app: null });
+    expect(readWorkerHandover(at.own)).toBeUndefined();
+    if (linux) {
+      expect(orders).toContainEqual(["--user", "restart", service.label]);
+      expect(readFileSync(service.file, "utf8")).toContain(executable);
+    } else {
+      expect(orders).toContainEqual(["/Create", "/TN", service.label, "/XML", service.file, "/F"]);
+      expect(xml).toMatch(/<Settings>[\s\S]*?<Enabled>true<\/Enabled>/);
+      expect(xml).toContain(executable);
+    }
+  });
 
   it("moves the folder into its own, then hands its background to Infinitary's label there", async () => {
     const at = computer();

@@ -1,5 +1,5 @@
 import { lstatSync, rmSync } from "node:fs";
-import { basename, dirname, join } from "node:path";
+import { basename, join } from "node:path";
 import type { DeviceGrant } from "@shared/devices";
 import { REMOTE_ACCESS_DISABLED_REASON } from "@shared/managedPolicy";
 import { POLICY_STABLE, type WorkOutcome } from "@shared/remoteLogin";
@@ -9,6 +9,7 @@ import { JoinedHome } from "../devices/joinedHome";
 import {
   type BackgroundContext,
   BackgroundRestoreError,
+  backgroundService,
   keepWorkerRecovery,
   linuxReadiness,
   pauseInstalledWorker,
@@ -28,9 +29,9 @@ import {
 } from "./background";
 import { cleanUp } from "./cleanUp";
 import { homePlace } from "./homePlace";
-import { fetchedLauncher, keepApp } from "./join";
+import { checkAppTarget, fetchedLauncher, keepApp } from "./join";
 import { STOPPED_RUN_WAIT_MS, takeFolderWithin } from "./lock";
-import type { Launcher } from "./serviceLifecycle";
+import { type Launcher, wantedBy } from "./serviceLifecycle";
 import {
   beginWatchedTrial,
   disarmTrial,
@@ -170,20 +171,20 @@ export async function updateFromHome(
       const transactional = Boolean(background);
       const target = join(dataDir, "app", basename(fetched));
       const replacement =
-        watch?.mac && serviceLabel(watch.mac.context.flavor, watch.mac.context.spelling);
+        background &&
+        before.service &&
+        backgroundService(background, serviceLabel(background.flavor, background.spelling));
       const replacedService =
-        replacement && before.service && replacement !== before.service.label
-          ? join(dirname(before.service.file), `${replacement}.plist`)
-          : undefined;
-      // Only an unoccupied target can become a rollback removal owned by this update.
-      for (const path of [
-        ...(before.app === target ? [] : [target]),
-        `${target}.next`,
-        ...(replacedService ? [replacedService] : []),
-      ]) {
-        if (lstatSync(path, { throwIfNoEntry: false }))
-          throw new Error("The update target exists.");
-      }
+        replacement && before.service?.label !== replacement.label ? replacement : undefined;
+      checkAppTarget(target, before.app);
+      if (
+        replacedService &&
+        [
+          replacedService.file,
+          ...(background && "systemctl" in background ? [wantedBy(replacedService.file)] : []),
+        ].some((path) => lstatSync(path, { throwIfNoEntry: false }))
+      )
+        throw new Error("The replacement service already exists.");
       if (watch || transactional)
         aside = setAside(previous, [
           ...(before.service ? [{ path: before.service.file }] : []),
@@ -211,16 +212,16 @@ export async function updateFromHome(
               restore: aside,
               remove: [
                 ...(before.app === target ? [] : [target]),
-                ...(replacedService ? [replacedService] : []),
+                ...(replacedService && watch.mac ? [replacedService.file] : []),
               ],
               commands: watch.reload(before.service),
             },
           },
           Boolean(staged),
-          replacement || undefined,
+          replacedService?.label,
         );
       }
-      kept = keepApp(fetched, dataDir);
+      kept = keepApp(fetched, dataDir, { replacing: before.app });
     } catch {
       if (startWatch) disarmTrial(dataDir);
       if (!staged && kept) rmSync(kept, { recursive: true, force: true });

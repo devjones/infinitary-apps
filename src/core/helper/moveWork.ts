@@ -1,4 +1,4 @@
-import { accessSync, constants, readFileSync, rmSync, statSync } from "node:fs";
+import { accessSync, constants, readFileSync, readlinkSync, rmSync, statSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import { spellingOfMacApp, workLabelOf } from "@shared/codeNames";
 import type { MoveDeps } from "../folderMove/move";
@@ -23,9 +23,9 @@ import {
 } from "./background";
 import { fetchedLauncher } from "./join";
 import { type HelperPlace, workFolderNow } from "./place";
-import type { Launcher } from "./serviceLifecycle";
+import { type Launcher, wantedBy } from "./serviceLifecycle";
 import { trialInProgress, waitForWorkerInstall, workerInstallRevision } from "./updateTrial";
-import { taskAction, workTaskXml } from "./windowsTask";
+import { taskAction, workTaskEnabled, workTaskXml } from "./windowsTask";
 import { workerMaintenanceClaim, workerRecoveryPending } from "./workerMaintenance";
 
 /**
@@ -192,7 +192,11 @@ async function isDestinationAgent(
     const actual = current.ok && taskAction(current.output);
     const expected = taskAction(workTaskXml({ launcher, account: context.account }));
     return Boolean(
-      actual && expected && actual.command === expected.command && actual.args === expected.args,
+      actual &&
+        expected &&
+        actual.command === expected.command &&
+        actual.args === expected.args &&
+        workTaskEnabled(current.output),
     );
   }
   let actual: string;
@@ -218,9 +222,26 @@ async function isDestinationAgent(
     ]);
     const lines = loaded.output.split("\n");
     // i18n-exempt: properties returned by systemctl show.
-    return (
-      loaded.ok && lines.includes(`FragmentPath=${file}`) && lines.includes("NeedDaemonReload=no")
-    );
+    if (
+      !loaded.ok ||
+      !lines.includes(`FragmentPath=${file}`) ||
+      !lines.includes("NeedDaemonReload=no")
+    )
+      return false;
+    const active = await context.systemctl([
+      "--user",
+      "show",
+      "--property=ActiveState",
+      "--value",
+      label,
+    ]);
+    if (!active.ok || active.output.trim() !== "active") return false;
+    try {
+      return readlinkSync(wantedBy(file)) === file;
+    } catch (error) {
+      if (["ENOENT", "EINVAL"].includes((error as NodeJS.ErrnoException).code ?? "")) return false;
+      throw error;
+    }
   }
   const expected = servicePlist({ ...context, label: service.label, launcher, env: {} });
   // i18n-exempt: compare just the generated plist's launch arguments and enrollment condition.
@@ -347,7 +368,7 @@ export async function handBackgroundOver(
           app,
           definitionOnly: true,
         });
-        await reloadInBackground(background, destination);
+        await reloadInBackground(background, destination, Boolean(pending));
         return true;
       }
       const moved = await moveInBackground(background, {
@@ -355,7 +376,10 @@ export async function handBackgroundOver(
         launcher,
         env: options.env,
         app,
-        recordAfterLoad: true,
+        recordAfterLoad:
+          "launchctl" in background
+            ? true
+            : (service) => isDestinationAgent(background, service, launcher),
       });
       if (moved.state !== "running" && moved.state !== "at-login") {
         if (!sameLabel)
@@ -369,6 +393,7 @@ export async function handBackgroundOver(
         return false;
       }
       await moved.retire();
+      if (moved.state === "at-login" && !("launchctl" in background)) return false;
     }
     if (
       kept &&

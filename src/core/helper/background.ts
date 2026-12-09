@@ -2,8 +2,10 @@ import { execFile, spawn } from "node:child_process";
 import {
   cpSync,
   existsSync,
+  linkSync,
   lstatSync,
   mkdirSync,
+  mkdtempSync,
   readdirSync,
   readFileSync,
   realpathSync,
@@ -993,7 +995,7 @@ export async function moveInBackground(
     readiness?: Awaited<ReturnType<typeof linuxReadiness>>;
     signal?: AbortSignal;
     recoveryFiles?: WorkerRecoveryFiles;
-    recordAfterLoad?: true;
+    recordAfterLoad?: true | ((service: Service) => Promise<boolean>);
   },
 ): Promise<MovedInBackground> {
   const signal = options.signal;
@@ -1075,6 +1077,13 @@ export async function moveInBackground(
     if (!transactional && !options.recordAfterLoad && (!before || sameLabel)) record();
     state = await adapter.load(context, service, signal);
     signal?.throwIfAborted();
+    // Keep the handover's revision until the manager confirms the destination, not just the request.
+    if (
+      state === "running" &&
+      typeof options.recordAfterLoad === "function" &&
+      !(await options.recordAfterLoad(service))
+    )
+      state = "failed";
     if (state === "running" || state === "at-login") {
       if (transactional || options.recordAfterLoad || (before && !sameLabel)) record();
     }
@@ -1164,7 +1173,9 @@ export function rewriteInBackground(
 export async function reloadInBackground(
   context: BackgroundContext,
   service: Service,
+  handover = false,
 ): Promise<void> {
+  if (handover) return reloadMovedWorker(context, service);
   if ("systemctl" in context) {
     const program = context.systemctl.program;
     const run = program && join(dirname(program), "systemd-run");
@@ -1206,6 +1217,69 @@ export async function reloadInBackground(
     ],
     { detached: true, stdio: "ignore", env: hostEnv() },
   ).unref();
+}
+
+/** A restart may stop its caller, so the exact handover keeps an independent retry owner. */
+async function reloadMovedWorker(context: BackgroundContext, service: Service): Promise<void> {
+  if ("schtasks" in context) throw new Error("The worker cannot hand off its own restart.");
+  const program = "systemctl" in context ? context.systemctl.program : context.launchctl.program;
+  if (!program) throw new Error("The worker has no independent service manager.");
+  const profile = dirname(context.dataDir);
+  const handover = join(profile, WORKER_HANDOVER);
+  const record = join(context.dataDir, "installed.json");
+  const stage = mkdtempSync(join(context.dataDir, ".worker-reload-"));
+  try {
+    linkSync(handover, join(stage, "handover"));
+    cpSync(service.file, join(stage, "definition"));
+    const inode = lstatSync(record, { bigint: true }).ino.toString();
+    cpSync(record, join(stage, "installed"));
+    // i18n-exempt: the retry must stop when these exact filesystem records have been superseded.
+    const guard = `trap 'rm -rf "$1"' EXIT; handover=$2; definition=$3; installed=$4; saved=$1; inode=$6; owned() { [ "$handover" -ef "$saved/handover" ] && cmp -s "$definition" "$saved/definition" && cmp -s "$installed" "$saved/installed" && [ "$(LC_ALL=C ls -id "$installed" | awk '{print $1}')" = "$inode" ]; }`;
+    const args = ["handover", stage, handover, service.file, record, program, inode];
+    if ("systemctl" in context) {
+      const run = join(dirname(program), "systemd-run");
+      // i18n-exempt: shell retry runs outside the unit it restarts.
+      const script = `${guard}; while owned; do if "$5" --user daemon-reload && owned && "$5" --user restart "$7"; then exit 0; fi; sleep 5; done`;
+      const out = await runManager(run, [
+        "--user",
+        "--quiet",
+        "--collect",
+        "--",
+        "/bin/sh",
+        "-c",
+        script,
+        ...args,
+        service.label,
+      ]);
+      if (!out.ok) throw new Error("The worker restart was not queued.");
+      return;
+    }
+    const domain = `gui/${context.uid}`;
+    // i18n-exempt: do not boot out a restored job again just because a retry's bootstrap refused.
+    const script = `${guard}; while owned; do if "$5" bootout "$8" || { "$5" print "$8"; [ "$?" -eq 113 ]; }; then break; fi; sleep 5; done
+      loaded() { job=$("$5" print "$8" | sed 's/^[[:space:]]*//'); printf '%s\\n' "$job" | grep -Fqx -- "path = $3" && printf '%s\\n' "$job" | grep -Fqx -- "stdout path = $9"; }
+      while owned; do if "$5" bootstrap "$7" "$3" || loaded "$@"; then exit 0; fi; sleep 5; done`;
+    await new Promise<void>((resolve, reject) => {
+      const child = spawn(
+        "/bin/sh",
+        [
+          "-c",
+          script,
+          ...args,
+          domain,
+          `${domain}/${service.label}`,
+          join(context.dataDir, "service.log"),
+        ],
+        { detached: true, stdio: "ignore", env: hostEnv() },
+      );
+      child.once("spawn", resolve);
+      child.once("error", reject);
+      child.unref();
+    });
+  } catch (error) {
+    rmSync(stage, { recursive: true, force: true });
+    throw error;
+  }
 }
 
 /**

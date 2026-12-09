@@ -164,15 +164,16 @@ import {
   updateHere,
 } from "./update";
 import {
-  endTrial,
+  finishTrialAcceptance,
   packageRollbackWatcher,
   recoverPackageTrial,
   resumeAppImageTrial,
   resumeMacTrial,
+  trialIdentity,
   wentBackForHello,
 } from "./updateTrial";
 import { helperWords, homeLabel } from "./words";
-import { workerMaintenanceActive, workerMaintenanceClaim } from "./workerMaintenance";
+import { workerMaintenanceClaim } from "./workerMaintenance";
 
 /** A home that reads a computer's administrator policy (`managed-policy.md`). */
 const MANAGED_POLICY = contractChange("managed-policy");
@@ -1527,23 +1528,30 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
         !downloading &&
         !stopped
       ) {
-        const finishTrial = () => {
-          if (stopped || link.state().contact !== "in-reach") return;
-          if (workerMaintenanceActive(dataDir)) {
-            finishingTrial = setTimeout(finishTrial, 100);
-            finishingTrial.unref();
-            return;
-          }
-          try {
-            // A package restarted before its unit switched cannot accept the AppImage's trial.
-            if (!packageKind() && endTrial(dataDir))
-              log("this copy reached the home, so the previous copy went");
-          } catch (error) {
-            log(`could not end the update's trial: ${String(error)}`);
-          }
-        };
         clearTimeout(finishingTrial);
-        finishTrial();
+        try {
+          // A package restarted before its unit switched cannot accept the AppImage's trial.
+          const identity = !packageKind() && trialIdentity(dataDir);
+          if (identity) {
+            const finishTrial = () => {
+              if (stopped || updating || downloading || link.state().contact !== "in-reach") return;
+              try {
+                const result = finishTrialAcceptance(dataDir, identity);
+                if (result === "busy") {
+                  finishingTrial = setTimeout(finishTrial, 100);
+                  finishingTrial.unref();
+                } else if (result === "done")
+                  log("this copy reached the home, so the previous copy went");
+              } catch (error) {
+                log(`could not end the update's trial: ${String(error)}`);
+              }
+            };
+            finishTrial();
+          }
+        } catch (error) {
+          // i18n-exempt: the diagnostic log for an unreadable update trial.
+          log(`could not read the update's trial: ${String(error)}`);
+        }
       }
       if (state.contact === "in-reach") homeSlept = false;
       if (state.contact !== before?.contact) {
