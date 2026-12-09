@@ -3667,6 +3667,7 @@
 "secretsApprovalAllowed" = "Allowed. This exact run is now a saved decision.";
 "secretsApprovalAlways" = "This exact run, from any task, until removed in Settings";
 "secretsApprovalAlwaysOn" = "This exact run on %1$@, from any task, until removed in Settings";
+"secretsApprovalAlwaysProject" = "This exact run in this project, on any of your computers, from any task, until removed in Settings";
 "secretsApprovalAskedApp" = "Asked by Infinitary itself, not by a task.";
 "secretsApprovalCannotConfirm" = "This computer cannot confirm it is you, so it offers no Allow, and no phone, Mac or Windows PC approves secret uses. On Linux, the .deb or .rpm package installs that confirmation; an AppImage cannot.";
 "secretsApprovalChanged" = "Something this request would use changed, so nothing ran. The crewmate can ask again.";

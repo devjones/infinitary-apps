@@ -4143,6 +4143,7 @@
     <string name="secretsApprovalAllowed">已允许。这次完全相同的运行现在是一个已保存的决定。</string>
     <string name="secretsApprovalAlways">完全相同的这次运行，来自任何任务，直到在设置中移除</string>
     <string name="secretsApprovalAlwaysOn">%1$s 上完全相同的这次运行，来自任何任务，直到在设置中移除</string>
+    <string name="secretsApprovalAlwaysProject">此项目中完全相同的这次运行，在你的任何一台电脑上，来自任何任务，直到在设置中移除</string>
     <string name="secretsApprovalAskedApp">由 Infinitary 自己提出，而不是某个任务。</string>
     <string name="secretsApprovalCannotConfirm">这台电脑无法确认是你本人，因此不提供允许，也没有手机、Mac 或 Windows 电脑批准机密使用。在 Linux 上，.deb 或 .rpm 安装包会安装这项确认；AppImage 无法安装。</string>
     <string name="secretsApprovalChanged">此请求要用到的内容已更改，因此没有运行任何内容。船员可以再次请求。</string>

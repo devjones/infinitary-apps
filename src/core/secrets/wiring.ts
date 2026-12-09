@@ -32,6 +32,22 @@ export function workingCopyOf(
   return { root: task.worktreeDir, project: task.repoId };
 }
 
+/**
+ * A task's working copy on the computer that runs work it is placed on
+ * (docs/secrets.md, "A decision that follows the project"): the folder that
+ * computer's roster names for it (`PlacedSessions.copyFolder`), and the
+ * repository it is a copy of. Only a task of a repository, recorded on that
+ * computer, has one.
+ */
+export function placedCopyOf(
+  task: { repoId: string | null; deviceId?: string | null } | undefined,
+  computer: string,
+  folder: string | undefined,
+): WorkingCopy | undefined {
+  if (!task?.repoId || task.deviceId !== computer || !folder) return undefined;
+  return { root: folder, project: task.repoId };
+}
+
 type SecretsSupervisor = {
   cards: {
     get(id: string): Card | undefined;
@@ -89,6 +105,8 @@ export function startSecrets(options: {
   userData: string;
   /** Where the app makes each task's working copy, by task id (`createTaskWorktree`). */
   worktreesDir: string;
+  /** A task's working copy on a computer that runs work, as that computer's roster names it. */
+  placedCopyFolder?: (computer: string, task: string) => string | undefined;
   beforeUse: () => Promise<void>;
   supervisor: SecretsSupervisor;
   tasks: Pick<TaskService, "get" | "onChange">;
@@ -123,6 +141,8 @@ export function startSecrets(options: {
               environment: hostEnv,
               workingCopy: (task) => workingCopyOf(tasks.get(task), options.worktreesDir),
               ...(options.approves ? { approves: options.approves } : {}),
+              placedCopy: (task, computer) =>
+                placedCopyOf(tasks.get(task), computer, options.placedCopyFolder?.(computer, task)),
               initialize,
             }),
           ...(host.unlock ? { unlock: host.unlock } : {}),

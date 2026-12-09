@@ -11,7 +11,7 @@ source:
   "#copy-a-value":
     "1cc54d3483dc7550"
   "#allow-a-use":
-    "b30feafe695be6d4"
+    "d33fcab6acf43461"
   "#saved-decisions":
     "764dcaf5f8b2a097"
   "#approve-from-your-phone":
@@ -125,7 +125,7 @@ Choisissez ensuite :
   Ce choix n’est proposé que dans la fenêtre de l’ordinateur où se trouve votre second, et jamais pour un secret réglé pour demander à chaque fois.
   Quand le programme s’exécute sur un autre ordinateur qui exécute du travail, il ne couvre que les exécutions de ce programme depuis cette tâche sur cet ordinateur, et la ligne à côté du bouton nomme l’ordinateur.
 - **Toujours autoriser** le donne à cette exécution et enregistre cette exécution exacte, pour n’importe quelle tâche : le même programme, les mêmes fichiers, arguments et dossier.
-  Une exécution dans la copie de travail d’une tâche est enregistrée par sa place dans le projet, donc une autre tâche du même projet peut la lancer sans changement.
+  Une exécution dans la copie de travail d’une tâche est enregistrée par sa place dans le projet, donc une autre tâche du même projet peut la lancer sans changement, sur cet ordinateur ou sur n’importe quel ordinateur qui exécute votre travail.
   Tout ce qui diffère demande de nouveau.
 - **Pas maintenant** refuse, et la prochaine exécution demande de nouveau.
 

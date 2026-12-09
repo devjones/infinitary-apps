@@ -94,7 +94,7 @@ Then choose:
   It is offered only in the window of the computer your first mate is on, and never for a secret set to ask every time.
   When the program runs on another computer that runs work, it covers that program's runs from that task on that computer only, and the line beside the button names the computer.
 - **Always allow** gives it to this run and saves this exact run, for any task: the same program, files, arguments and folder.
-  A run inside a task's working copy is saved by its place in the project, so another task of the same project can run it unchanged.
+  A run inside a task's working copy is saved by its place in the project, so another task of the same project can run it unchanged, on this computer or on any computer that runs your work.
   Anything different asks again.
 - **Not now** refuses, and the next run asks again.
 

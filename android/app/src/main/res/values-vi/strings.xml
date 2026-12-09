@@ -4143,6 +4143,7 @@
     <string name="secretsApprovalAllowed">Đã cho phép. Lần chạy chính xác này hiện là một quyết định đã lưu.</string>
     <string name="secretsApprovalAlways">Lần chạy chính xác này, từ bất kỳ tác vụ nào, cho đến khi gỡ bỏ trong Cài đặt</string>
     <string name="secretsApprovalAlwaysOn">Lần chạy chính xác này trên %1$s, từ bất kỳ tác vụ nào, cho đến khi gỡ bỏ trong Cài đặt</string>
+    <string name="secretsApprovalAlwaysProject">Lần chạy chính xác này trong dự án này, trên bất kỳ máy tính nào của bạn, từ bất kỳ tác vụ nào, cho đến khi gỡ bỏ trong Cài đặt</string>
     <string name="secretsApprovalAskedApp">Do chính Infinitary yêu cầu, không phải từ một tác vụ.</string>
     <string name="secretsApprovalCannotConfirm">Máy tính này không thể xác nhận đó là bạn nên không hiện nút Cho phép, và cũng không có điện thoại, máy Mac hay máy tính Windows nào duyệt việc dùng bí mật. Trên Linux, gói .deb hoặc .rpm sẽ cài đặt phần xác nhận này; tệp AppImage thì không thể.</string>
     <string name="secretsApprovalChanged">Một phần mà yêu cầu này sẽ dùng đã thay đổi, nên không có gì chạy. Thủy thủ có thể hỏi lại.</string>

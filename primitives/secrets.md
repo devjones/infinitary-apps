@@ -64,7 +64,7 @@ Each confirmation, local or a phone's, binds a fresh 300-second window from when
 A waiting program use binds only its own facts: its program and files, its secrets' exact records and the saved decisions that meet its run, so another secret's write or a decision for another run leaves it waiting.
 An optional bounded permission covers eligible brokered reads for at most 600 seconds or 20 uses, never program launches, renewals, writes or direct value disclosure.
 It binds the exact operation and sealed-record revisions, and disappears on restart, secret replacement, a protected rule change or End access.
-Saved reusable permission binds protected code, operation, delivery and destinations, not a task name; a run inside a task's working copy names its paths by repository and path inside it, so the permission follows the project rather than one copy.
+Saved reusable permission binds protected code, operation, delivery and destinations, not a task name; a run inside a task's working copy names its paths by repository and path inside it, so the permission follows the project rather than one copy; the same key names a run inside a task's copy on a computer that runs work, so it follows the project to every computer where the run is identical, while a decision saved before for one computer keeps matching there.
 Existing explicit service permissions retain only their original purpose and recipient; an agent cannot impersonate an app service using context labels.
 The captain selected unchanged lock behavior: approval cards wait for the captain to return, without a new global pause rule.
 Custody unavailability must still be reported honestly, never bypassed by approval.

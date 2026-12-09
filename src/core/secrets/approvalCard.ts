@@ -31,6 +31,13 @@ type ProgramRun = {
   cwd: string;
   /** The computer that runs work it runs on, by the name the person knows it by; absent here. */
   computer?: string;
+  /**
+   * Its saved decision follows the project: the run lies inside the asking
+   * task's working copy, here or on a computer that runs work, so Always
+   * allow covers the same run from any task of that project on any computer
+   * (docs/secrets.md, "A decision that follows the project").
+   */
+  follows?: true;
 };
 
 /**
@@ -295,7 +302,13 @@ export function secretApprovalBody(
         ? choice(SECRETS_WORDS.short, words.read, "lasting")
         : choice(
             SECRETS_WORDS.always,
-            run.kind === "program" && run.computer ? words.alwaysOn(run.computer) : words.always,
+            run.kind !== "program"
+              ? words.always
+              : run.follows
+                ? words.alwaysProject
+                : run.computer
+                  ? words.alwaysOn(run.computer)
+                  : words.always,
             "lasting",
           ),
   ].join("");
@@ -372,6 +385,9 @@ export function secretAskOf(
         cwd: script.facts.cwd,
         env: script.facts.env,
         ...(script.computer ? { computer: script.computer.label } : {}),
+        // A run's own key leads a second one only when it names the project
+        // (`operationKeys`, `elsewhereOperations`).
+        ...(script.operations.length > 1 ? { follows: true as const } : {}),
       },
     };
   const broker = owner.describeBrokered(request);

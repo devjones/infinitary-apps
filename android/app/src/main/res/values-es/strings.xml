@@ -4459,6 +4459,7 @@
     <string name="secretsApprovalAllowed">Permitido. Esta ejecución exacta es ahora una decisión guardada.</string>
     <string name="secretsApprovalAlways">Esta ejecución exacta, desde cualquier tarea, hasta que la quites en Configuración</string>
     <string name="secretsApprovalAlwaysOn">Esta ejecución exacta en %1$s, desde cualquier tarea, hasta que la quites en Configuración</string>
+    <string name="secretsApprovalAlwaysProject">Esta ejecución exacta en este proyecto, en cualquiera de tus computadoras, desde cualquier tarea, hasta que la quites en Configuración</string>
     <string name="secretsApprovalAskedApp">Lo pidió el propio Infinitary, no una tarea.</string>
     <string name="secretsApprovalCannotConfirm">Este ordenador no puede confirmar que eres tú, así que no ofrece Permitir, y ningún teléfono, Mac ni PC con Windows aprueba usos de secretos. En Linux, el paquete .deb o .rpm instala esa confirmación; una AppImage no puede.</string>
     <string name="secretsApprovalChanged">Algo que esta solicitud usaría cambió, así que no se ejecutó nada. El tripulante puede volver a pedirlo.</string>

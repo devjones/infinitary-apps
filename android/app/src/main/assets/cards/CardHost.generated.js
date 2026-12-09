@@ -94207,6 +94207,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `This exact run on ${computer}, from any task, until removed in Settings`;
   }
+  function secretsApprovalAlwaysProject() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `هذا التشغيل نفسه في هذا المشروع، على أي من حواسيبك، من أي مهمة، حتى تزيله من الإعدادات`;
+      case "de":
+        return `Genau dieser Lauf in diesem Projekt, auf jedem deiner Computer, aus jeder Aufgabe, bis du ihn in den Einstellungen entfernst`;
+      case "es":
+        return `Esta ejecución exacta en este proyecto, en cualquiera de tus computadoras, desde cualquier tarea, hasta que la quites en Configuración`;
+      case "fr":
+        return `Cette exécution exacte dans ce projet, sur n’importe lequel de vos ordinateurs, depuis n’importe quelle tâche, jusqu’à ce que vous la retiriez dans les Réglages`;
+      case "ja":
+        return `このプロジェクトでのこの実行そのもの。あなたのどのコンピューターでも、どのタスクからでも、設定で削除するまで`;
+      case "ko":
+        return `이 프로젝트에서의 이 실행 그대로, 내 어느 컴퓨터에서든, 어느 작업에서든, 설정에서 제거할 때까지`;
+      case "pt-BR":
+        return `Esta execução exata neste projeto, em qualquer um dos seus computadores, de qualquer tarefa, até você remover nos Ajustes`;
+      case "ru":
+        return `Именно этот запуск в этом проекте, на любом из ваших компьютеров, из любой задачи, пока вы не удалите разрешение в Настройках`;
+      case "vi":
+        return `Lần chạy chính xác này trong dự án này, trên bất kỳ máy tính nào của bạn, từ bất kỳ tác vụ nào, cho đến khi gỡ bỏ trong Cài đặt`;
+      case "zh-Hans":
+        return `此项目中完全相同的这次运行，在你的任何一台电脑上，来自任何任务，直到在设置中移除`;
+      case "zh-Hant":
+        return `此專案中完全相同的這次執行，在你的任何一台電腦上，來自任何任務，直到在設定中移除`;
+      case "en-XA":
+        return `[Ţĥîš éẋáçţ ŕûñ îñ ţĥîš þŕöĵéçţ, öñ áñý öƒ ýöûŕ çöɱþûţéŕš, ƒŕöɱ áñý ţášķ, ûñţîļ ŕéɱöṽéð îñ Šéţţîñĝš ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This exact run in this project, on any of your computers, from any task, until removed in Settings‬`;
+    }
+    return `This exact run in this project, on any of your computers, from any task, until removed in Settings`;
+  }
   function secretsApprovalAskedApp() {
     switch (currentLanguage()) {
       case "ar":
@@ -190772,6 +190803,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     secretsApprovalAllowed,
     secretsApprovalAlways,
     secretsApprovalAlwaysOn,
+    secretsApprovalAlwaysProject,
     secretsApprovalAskedApp,
     secretsApprovalCannotConfirm,
     secretsApprovalChanged,
@@ -196158,6 +196190,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "secretsApprovalAllowed": [],
     "secretsApprovalAlways": [],
     "secretsApprovalAlwaysOn": ["computer"],
+    "secretsApprovalAlwaysProject": [],
     "secretsApprovalAskedApp": [],
     "secretsApprovalCannotConfirm": [],
     "secretsApprovalChanged": [],

@@ -4143,6 +4143,7 @@
     <string name="secretsApprovalAllowed">許可しました。この実行は保存された判断になりました。</string>
     <string name="secretsApprovalAlways">この実行そのもの。どのタスクからでも、設定で削除するまで</string>
     <string name="secretsApprovalAlwaysOn">%1$s でのこの実行そのもの。どのタスクからでも、設定で削除するまで</string>
+    <string name="secretsApprovalAlwaysProject">このプロジェクトでのこの実行そのもの。あなたのどのコンピューターでも、どのタスクからでも、設定で削除するまで</string>
     <string name="secretsApprovalAskedApp">タスクではなく、Infinitary 自身が頼んでいます。</string>
     <string name="secretsApprovalCannotConfirm">このコンピュータではご本人の確認ができないため、許可は表示されません。また、シークレットの使用を承認する電話、Mac、Windows PC もありません。Linuxでは、.debまたは.rpmパッケージがこの確認を入れます。AppImageでは入れられません。</string>
     <string name="secretsApprovalChanged">このリクエストが使うものが変わったため、何も実行されませんでした。乗組員はもう一度依頼できます。</string>

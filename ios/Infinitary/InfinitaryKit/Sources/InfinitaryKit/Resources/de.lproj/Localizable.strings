@@ -3667,6 +3667,7 @@
 "secretsApprovalAllowed" = "Erlaubt. Genau dieser Lauf ist jetzt eine gespeicherte Entscheidung.";
 "secretsApprovalAlways" = "Genau dieser Lauf, aus jeder Aufgabe, bis du ihn in den Einstellungen entfernst";
 "secretsApprovalAlwaysOn" = "Genau dieser Lauf auf %1$@, aus jeder Aufgabe, bis du ihn in den Einstellungen entfernst";
+"secretsApprovalAlwaysProject" = "Genau dieser Lauf in diesem Projekt, auf jedem deiner Computer, aus jeder Aufgabe, bis du ihn in den Einstellungen entfernst";
 "secretsApprovalAskedApp" = "Von Infinitary selbst erbeten, nicht von einer Aufgabe.";
 "secretsApprovalCannotConfirm" = "Dieser Computer kann nicht bestätigen, dass du es bist, darum bietet er kein Erlauben an, und kein Telefon, Mac oder Windows-PC gibt Geheimnisse frei. Unter Linux installiert das .deb- oder .rpm-Paket diese Bestätigung; ein AppImage kann das nicht.";
 "secretsApprovalChanged" = "Etwas, das diese Anfrage nutzen würde, hat sich geändert, deshalb lief nichts. Das Crewmitglied kann erneut fragen.";

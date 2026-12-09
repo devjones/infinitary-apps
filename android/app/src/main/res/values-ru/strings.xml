@@ -4617,6 +4617,7 @@
     <string name="secretsApprovalAllowed">Разрешено. Именно этот запуск теперь сохранён как решение.</string>
     <string name="secretsApprovalAlways">Именно этот запуск из любой задачи, пока вы не удалите разрешение в Настройках</string>
     <string name="secretsApprovalAlwaysOn">Именно этот запуск на компьютере %1$s из любой задачи, пока вы не удалите разрешение в Настройках</string>
+    <string name="secretsApprovalAlwaysProject">Именно этот запуск в этом проекте, на любом из ваших компьютеров, из любой задачи, пока вы не удалите разрешение в Настройках</string>
     <string name="secretsApprovalAskedApp">Запрос от самого Infinitary, а не от задачи.</string>
     <string name="secretsApprovalCannotConfirm">Этот компьютер не может подтвердить, что это вы, поэтому кнопки «Разрешить» здесь нет, и ни один телефон, Mac или ПК с Windows не одобряет использование секретов. В Linux такое подтверждение устанавливает пакет .deb или .rpm; AppImage этого не умеет.</string>
     <string name="secretsApprovalChanged">Что-то из того, что использует этот запрос, изменилось, поэтому ничего не запущено. Член экипажа может запросить снова.</string>

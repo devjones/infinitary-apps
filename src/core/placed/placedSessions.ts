@@ -381,6 +381,16 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
     return roster ? placedTaskFolders(roster.tasksDir, taskId, roster.worktreesDir) : undefined;
   }
 
+  /**
+   * A task's working copy there, only where that computer's roster names a
+   * folder for its working copies, which it makes each one in by the task's
+   * id (`WorkingCopies`); a computer that keeps none has no such folder.
+   */
+  copyFolder(machine: string, taskId: string): string | undefined {
+    const roster = this.devices.get(machine)?.roster;
+    return roster?.worktreesDir ? this.folders(machine, taskId)?.work : undefined;
+  }
+
   keepsBrowsers(machine: string): boolean {
     return this.browserCapability(machine) === true;
   }

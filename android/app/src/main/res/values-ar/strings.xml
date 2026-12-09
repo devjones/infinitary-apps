@@ -4933,6 +4933,7 @@
     <string name="secretsApprovalAllowed">تم السماح. صار هذا التشغيل نفسه قرارًا محفوظًا.</string>
     <string name="secretsApprovalAlways">هذا التشغيل نفسه، من أي مهمة، حتى تزيله من الإعدادات</string>
     <string name="secretsApprovalAlwaysOn">هذا التشغيل نفسه على %1$s، من أي مهمة، حتى تزيله من الإعدادات</string>
+    <string name="secretsApprovalAlwaysProject">هذا التشغيل نفسه في هذا المشروع، على أي من حواسيبك، من أي مهمة، حتى تزيله من الإعدادات</string>
     <string name="secretsApprovalAskedApp">طلبه Infinitary نفسه، لا مهمة.</string>
     <string name="secretsApprovalCannotConfirm">لا يستطيع هذا الحاسوب التأكد من أنك أنت، لذا لا يعرض السماح، ولا يوجد هاتف أو Mac أو حاسوب Windows يوافق على استخدام الأسرار. على Linux، تثبّت حزمة ‎.deb أو ‎.rpm هذا التأكيد، ولا تستطيع AppImage ذلك.</string>
     <string name="secretsApprovalChanged">تغيّر شيء سيستخدمه هذا الطلب، لذلك لم يُشغَّل أي شيء. يمكن لفرد الطاقم أن يطلب مرة أخرى.</string>

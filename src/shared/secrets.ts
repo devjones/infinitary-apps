@@ -1100,6 +1100,10 @@ export const SECRET_APPROVAL_CARD_WORDS = {
   },
   /** The same line for a run on a computer that runs work, whose saved decision covers only that computer. */
   alwaysOn: (computer: string) => m.secretsApprovalAlwaysOn({ computer }),
+  /** The line for a run inside the task's working copy, whose saved decision follows the project to every computer. */
+  get alwaysProject() {
+    return m.secretsApprovalAlwaysProject();
+  },
   /** The muted line under the button lines: what still holds whichever yes it is. */
   keep: (many: boolean) => (many ? m.secretsApprovalKeepMany() : m.secretsApprovalKeepOne()),
   get never() {

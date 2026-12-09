@@ -3830,6 +3830,7 @@ object PhoneMessages {
     fun `secretsApprovalAllowed`(): String = PhoneWords.format("secretsApprovalAllowed", listOf())
     fun `secretsApprovalAlways`(): String = PhoneWords.format("secretsApprovalAlways", listOf())
     fun `secretsApprovalAlwaysOn`(`computer`: String): String = PhoneWords.format("secretsApprovalAlwaysOn", listOf(`computer`))
+    fun `secretsApprovalAlwaysProject`(): String = PhoneWords.format("secretsApprovalAlwaysProject", listOf())
     fun `secretsApprovalAskedApp`(): String = PhoneWords.format("secretsApprovalAskedApp", listOf())
     fun `secretsApprovalCannotConfirm`(): String = PhoneWords.format("secretsApprovalCannotConfirm", listOf())
     fun `secretsApprovalChanged`(): String = PhoneWords.format("secretsApprovalChanged", listOf())

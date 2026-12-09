@@ -3824,6 +3824,7 @@ secretsAllowTask
 secretsApprovalAllowed		
 secretsApprovalAlways		
 secretsApprovalAlwaysOn	computer	
+secretsApprovalAlwaysProject		
 secretsApprovalAskedApp		
 secretsApprovalCannotConfirm		
 secretsApprovalChanged		

@@ -4301,6 +4301,7 @@
     <string name="secretsApprovalAllowed">Allowed. This exact run is now a saved decision.</string>
     <string name="secretsApprovalAlways">This exact run, from any task, until removed in Settings</string>
     <string name="secretsApprovalAlwaysOn">This exact run on %1$s, from any task, until removed in Settings</string>
+    <string name="secretsApprovalAlwaysProject">This exact run in this project, on any of your computers, from any task, until removed in Settings</string>
     <string name="secretsApprovalAskedApp">Asked by Infinitary itself, not by a task.</string>
     <string name="secretsApprovalCannotConfirm">This computer cannot confirm it is you, so it offers no Allow, and no phone, Mac or Windows PC approves secret uses. On Linux, the .deb or .rpm package installs that confirmation; an AppImage cannot.</string>
     <string name="secretsApprovalChanged">Something this request would use changed, so nothing ran. The crewmate can ask again.</string>

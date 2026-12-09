@@ -23,7 +23,7 @@ import { type CustodyRefusal, canonical, RootKeys, type SecretCustody, sha256 } 
 import { type HistoryItem, type JournalEntry, UseJournal } from "./journal";
 import { ReadAccess, type ReadPermission, SHORT_READ_SECONDS, SHORT_READ_USES } from "./readAccess";
 import {
-  elsewhereOperation,
+  elsewhereOperations,
   type PreparedRecipient,
   prepareRecipient,
   type RecipientFacts,
@@ -81,9 +81,10 @@ export type ProtectedSecretsOptions = {
   now?: () => number;
   /** Trusted consumer adapters, supplied as code by composition, never from agent or saved input. */
   brokers?: readonly SecretBroker[];
-  /** A task's app-made working copy, from its record, so a saved decision follows the project
-   * (docs/secrets.md, "A decision that follows the project"); absent, keys stay folder-bound. */
+  /** A task's app-made working copy here, and on the computer that runs work it is placed on, so
+   * a saved decision follows the project (docs/secrets.md, "A decision that follows the project"). */
   workingCopy?: (task: string) => WorkingCopy | undefined;
+  placedCopy?: (task: string, computer: string) => WorkingCopy | undefined;
   /**
    * Whether the paired device an enrolled key came from may still approve
    * (`approvesSecretUses`): a computer whose Can control your first mate is
@@ -429,14 +430,13 @@ export class ProtectedSecrets implements SecretsBackend {
   /**
    * A use whose program runs on a computer that runs work (docs/secrets.md,
    * "On a computer that runs work"). That computer's recipient bound the
-   * facts; this owner checks the secrets, meets the saved decisions with an
-   * operation key that names the computer too, journals the use, raises the
-   * same approval, and at the start hands the values to that computer once,
-   * after its last authorization check. The computer checks its bound facts
-   * again right before the program starts. A run the asking task's allowance
-   * covers there runs with no card, and that computer binds it again in place
-   * (docs/secrets.md, "Allow for this task"); only a computer that does so
-   * (`inPlace`) is offered or covered by one.
+   * facts; this owner checks the secrets, meets the saved decisions on the
+   * run's keys there (`elsewhereOperations`), journals the use, raises the
+   * same approval, and after its last authorization check hands the values
+   * to that computer once, which checks its bound facts again right before
+   * the program starts. A run the asking task's allowance covers there runs
+   * with no card, bound again in place (docs/secrets.md, "Allow for this
+   * task"); only a computer that does so (`inPlace`) is offered or covered.
    */
   async prepareElsewhere(
     use: ElsewhereUse,
@@ -451,11 +451,10 @@ export class ProtectedSecrets implements SecretsBackend {
     const entries = await this.crewEntries(ready, input.env);
     if (!entries) return undefined;
     const facts = structuredClone(use.facts);
-    const operation = elsewhereOperation(use.computer.id, facts);
+    const place = asker ? this.options.placedCopy?.(asker.task, use.computer.id) : undefined;
     const recipient: PreparedRecipient = {
       facts,
-      operation,
-      operations: [operation],
+      ...elsewhereOperations(use.computer.id, facts, place),
       // That computer checks its bound files again right before the start.
       check: async () => true,
       launch: async (values, _base, authorized, launched) =>
@@ -1320,7 +1319,8 @@ export class ProtectedSecrets implements SecretsBackend {
       if (!entry?.discoverable) return { problem: "secret" };
       entries.push(entry);
     }
-    const operations = [elsewhereOperation(computer.id, facts)];
+    const place = asker ? this.options.placedCopy?.(asker.task, computer.id) : undefined;
+    const { operations } = elsewhereOperations(computer.id, facts, place);
     const decision = ready.authority.evaluate(refs, operations).effect;
     if (
       decision === "ask" &&

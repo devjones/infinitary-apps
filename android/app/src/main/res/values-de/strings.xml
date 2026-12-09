@@ -4301,6 +4301,7 @@
     <string name="secretsApprovalAllowed">Erlaubt. Genau dieser Lauf ist jetzt eine gespeicherte Entscheidung.</string>
     <string name="secretsApprovalAlways">Genau dieser Lauf, aus jeder Aufgabe, bis du ihn in den Einstellungen entfernst</string>
     <string name="secretsApprovalAlwaysOn">Genau dieser Lauf auf %1$s, aus jeder Aufgabe, bis du ihn in den Einstellungen entfernst</string>
+    <string name="secretsApprovalAlwaysProject">Genau dieser Lauf in diesem Projekt, auf jedem deiner Computer, aus jeder Aufgabe, bis du ihn in den Einstellungen entfernst</string>
     <string name="secretsApprovalAskedApp">Von Infinitary selbst erbeten, nicht von einer Aufgabe.</string>
     <string name="secretsApprovalCannotConfirm">Dieser Computer kann nicht bestätigen, dass du es bist, darum bietet er kein Erlauben an, und kein Telefon, Mac oder Windows-PC gibt Geheimnisse frei. Unter Linux installiert das .deb- oder .rpm-Paket diese Bestätigung; ein AppImage kann das nicht.</string>
     <string name="secretsApprovalChanged">Etwas, das diese Anfrage nutzen würde, hat sich geändert, deshalb lief nichts. Das Crewmitglied kann erneut fragen.</string>
