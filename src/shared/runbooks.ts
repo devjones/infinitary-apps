@@ -149,6 +149,12 @@ export const runbookViewSchema = z.strictObject({
    */
   policyLocked: z.literal(true).optional(),
   /**
+   * The name of the runbook the policy keeps on in this built-in's place
+   * (`runbooks`, docs/managed-policy.md): the built-in is kept off, and its
+   * row says which runbook replaces it, with no switch.
+   */
+  policyReplacedBy: z.string().optional(),
+  /**
    * The panels it shows on the rail while it is on (docs/runbooks.md,
    * "Panels"), each by its panel id and title; absent when it lists none.
    */

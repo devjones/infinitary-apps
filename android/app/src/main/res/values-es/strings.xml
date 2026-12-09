@@ -6454,6 +6454,7 @@
     <string name="settingsRunbooksOpenFolder">Abrir carpeta</string>
     <string name="settingsRunbooksPanels">Mientras está activo, muestra %1$s en tus barras.</string>
     <string name="settingsRunbooksPersonalPolicy">Sin usar: tu organización desactivó tus propios manuales, incluidas tus copias de manuales incluidos. Se usa en su lugar el manual incluido que tu copia reemplazó.</string>
+    <string name="settingsRunbooksReplacedByPolicy">Desactivado: tu organización mantiene activado el manual %1$s en su lugar. No se puede cambiar aquí.</string>
     <string name="settingsRunbooksView">Ver</string>
     <string name="settingsRunbooksViewLabel">Ver %1$s</string>
     <string name="settingsRunbooksYours">Tuyos</string>

@@ -1105,6 +1105,9 @@ export function runbooksPage(input: { books: RunbookView[]; home: string }): Pho
           }),
         }
       : {}),
+    ...(book.policyReplacedBy && !book.error
+      ? { error: m.settingsRunbooksReplacedByPolicy({ name: book.policyReplacedBy }) }
+      : {}),
   });
   const builtin = books.filter((book) => book.source === "builtin");
   const yours = books.filter((book) => book.source !== "builtin");

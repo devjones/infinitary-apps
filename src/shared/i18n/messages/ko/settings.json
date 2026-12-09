@@ -1616,6 +1616,7 @@
   "settingsRunbooksOpenFolder": "폴더 열기",
   "settingsRunbooksPanels": "켜져 있는 동안 레일에 보여 주는 패널: {panels}",
   "settingsRunbooksPersonalPolicy": "사용 안 함: 조직이 내 런북을 껐어요. 기본 제공 런북의 사본도 포함돼요. 사본이 대신하던 기본 제공 런북이 대신 사용돼요.",
+  "settingsRunbooksReplacedByPolicy": "꺼짐: 조직이 대신 {name} 런북을 켜 두었어요. 여기서는 바꿀 수 없어요.",
   "settingsRunbooksView": "보기",
   "settingsRunbooksViewLabel": "{name} 보기",
   "settingsRunbooksYours": "내 런북",

@@ -6245,6 +6245,7 @@
     <string name="settingsRunbooksOpenFolder">Open folder</string>
     <string name="settingsRunbooksPanels">While it is on, it shows %1$s on your rails.</string>
     <string name="settingsRunbooksPersonalPolicy">Not used: your organization turned off your own runbooks, your copies of built-in runbooks included. A built-in runbook your copy replaced is used in its place.</string>
+    <string name="settingsRunbooksReplacedByPolicy">Off: your organization keeps the %1$s runbook on in its place. It cannot be changed here.</string>
     <string name="settingsRunbooksView">View</string>
     <string name="settingsRunbooksViewLabel">View %1$s</string>
     <string name="settingsRunbooksYours">Yours</string>

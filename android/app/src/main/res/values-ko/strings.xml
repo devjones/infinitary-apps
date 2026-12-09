@@ -6036,6 +6036,7 @@
     <string name="settingsRunbooksOpenFolder">폴더 열기</string>
     <string name="settingsRunbooksPanels">켜져 있는 동안 레일에 보여 주는 패널: %1$s</string>
     <string name="settingsRunbooksPersonalPolicy">사용 안 함: 조직이 내 런북을 껐어요. 기본 제공 런북의 사본도 포함돼요. 사본이 대신하던 기본 제공 런북이 대신 사용돼요.</string>
+    <string name="settingsRunbooksReplacedByPolicy">꺼짐: 조직이 대신 %1$s 런북을 켜 두었어요. 여기서는 바꿀 수 없어요.</string>
     <string name="settingsRunbooksView">보기</string>
     <string name="settingsRunbooksViewLabel">%1$s 보기</string>
     <string name="settingsRunbooksYours">내 런북</string>

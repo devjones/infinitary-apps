@@ -6036,6 +6036,7 @@
     <string name="settingsRunbooksOpenFolder">フォルダを開く</string>
     <string name="settingsRunbooksPanels">オンの間、パネル列に %1$s を表示します。</string>
     <string name="settingsRunbooksPersonalPolicy">使用されません。組織があなた自身のランブックをオフにしています。組み込みランブックのコピーも含みます。コピーが置き換えていた組み込みランブックが代わりに使われます。</string>
+    <string name="settingsRunbooksReplacedByPolicy">オフ: 組織が代わりにランブック「%1$s」をオンにしています。ここでは変更できません。</string>
     <string name="settingsRunbooksView">表示</string>
     <string name="settingsRunbooksViewLabel">%1$s を表示</string>
     <string name="settingsRunbooksYours">あなたのランブック</string>

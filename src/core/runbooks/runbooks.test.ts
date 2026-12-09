@@ -566,9 +566,24 @@ describe("runbooks over existing prompt and skill doors", () => {
 
     locks = { "my-workflows": true };
     expect(switches(books)).toMatchObject({ sequences: false, "my-workflows": true });
+    // The captain's answer on this change's review: the built-in kept off says
+    // which runbook replaces it, and its switch refuses with that reason.
+    expect(books.list().find((book) => book.id === "sequences")).toMatchObject({
+      enabled: false,
+      policyReplacedBy: "My workflows",
+    });
+    const saved = settings.getRunbookStates();
+    expect(() => books.set("sequences", true)).toThrow(
+      new PolicyLocked(
+        "runbooks",
+        "Off: your organization keeps the My workflows runbook on in its place. It cannot be changed here.",
+      ),
+    );
+    expect(settings.getRunbookStates()).toEqual(saved);
 
     locks = { "my-workflows": true, sequences: true };
     expect(switches(books)).toMatchObject({ sequences: true, "my-workflows": true });
+    expect(books.list().find((book) => book.id === "sequences")?.policyReplacedBy).toBeUndefined();
 
     // Turning off personal runbooks wins over a lock that keeps one on, and
     // the built-in it replaced serves in its place.
@@ -578,6 +593,7 @@ describe("runbooks over existing prompt and skill doors", () => {
     const row = books.list().find((book) => book.id === "my-workflows");
     expect(row).toMatchObject({ policyOff: true });
     expect(row?.policyLocked).toBeUndefined();
+    expect(books.list().find((book) => book.id === "sequences")?.policyReplacedBy).toBeUndefined();
 
     // A built-in the policy locks off stays off even then.
     locks = { "my-workflows": true, sequences: false };

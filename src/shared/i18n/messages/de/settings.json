@@ -1656,6 +1656,7 @@
   "settingsRunbooksOpenFolder": "Ordner öffnen",
   "settingsRunbooksPanels": "Solange er an ist, zeigt er {panels} auf deinen Leisten.",
   "settingsRunbooksPersonalPolicy": "Nicht verwendet: Deine Organisation hat deine eigenen Leitfäden ausgeschaltet, auch deine Kopien mitgelieferter Leitfäden. Ein mitgelieferter Leitfaden, den deine Kopie ersetzt hat, wird stattdessen verwendet.",
+  "settingsRunbooksReplacedByPolicy": "Aus: Deine Organisation hält stattdessen den Leitfaden {name} eingeschaltet. Das lässt sich hier nicht ändern.",
   "settingsRunbooksView": "Ansehen",
   "settingsRunbooksViewLabel": "{name} ansehen",
   "settingsRunbooksYours": "Deine",

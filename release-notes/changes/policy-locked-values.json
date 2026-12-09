@@ -5,7 +5,7 @@
       "kind": "feature",
       "area": "settings",
       "title": "Your organization can keep a managed computer on stable releases and set which runbooks it runs",
-      "body": "An administrator's policy can now set the update channel and turn runbooks on or off. A computer kept on Stable waits for the next stable release rather than going back to an older one, and a computer you open or work on from another one refuses to follow it to an alpha and says why. A runbook the policy turns off stays off, and one it turns on stays on, unless the policy also turns off your own runbooks. The Update channel row and each locked runbook show the value and where the policy comes from, and Set by your organization also names runbooks the policy lists that are not installed.",
+      "body": "An administrator's policy can now set the update channel and turn runbooks on or off. A computer kept on Stable waits for the next stable release rather than going back to an older one, and a computer you open or work on from another one refuses to follow it to an alpha and says why. A runbook the policy turns off stays off, and one it turns on stays on, unless the policy also turns off your own runbooks; a built-in runbook that one it turns on replaces stays off and names the runbook in its place. The Update channel row and each locked runbook show the value and where the policy comes from, and Set by your organization also names runbooks the policy lists that are not installed.",
       "picture": {
         "dark": "policy-locked-values-dark.webp",
         "light": "policy-locked-values-light.webp",

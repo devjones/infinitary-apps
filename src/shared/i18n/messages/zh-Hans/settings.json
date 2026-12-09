@@ -1622,6 +1622,7 @@
   "settingsRunbooksOpenFolder": "打开文件夹",
   "settingsRunbooksPanels": "开启时，会在侧栏上显示 {panels}。",
   "settingsRunbooksPersonalPolicy": "未使用：你的组织关闭了你自己的操作手册，包括你复制的内置操作手册。被你的副本替换的内置操作手册会代替它使用。",
+  "settingsRunbooksReplacedByPolicy": "已关闭：你的组织保持“{name}”操作手册开启以代替它。无法在此更改。",
   "settingsRunbooksView": "查看",
   "settingsRunbooksViewLabel": "查看 {name}",
   "settingsRunbooksYours": "你的",

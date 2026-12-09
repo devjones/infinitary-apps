@@ -6245,6 +6245,7 @@
     <string name="settingsRunbooksOpenFolder">Ordner öffnen</string>
     <string name="settingsRunbooksPanels">Solange er an ist, zeigt er %1$s auf deinen Leisten.</string>
     <string name="settingsRunbooksPersonalPolicy">Nicht verwendet: Deine Organisation hat deine eigenen Leitfäden ausgeschaltet, auch deine Kopien mitgelieferter Leitfäden. Ein mitgelieferter Leitfaden, den deine Kopie ersetzt hat, wird stattdessen verwendet.</string>
+    <string name="settingsRunbooksReplacedByPolicy">Aus: Deine Organisation hält stattdessen den Leitfaden %1$s eingeschaltet. Das lässt sich hier nicht ändern.</string>
     <string name="settingsRunbooksView">Ansehen</string>
     <string name="settingsRunbooksViewLabel">%1$s ansehen</string>
     <string name="settingsRunbooksYours">Deine</string>

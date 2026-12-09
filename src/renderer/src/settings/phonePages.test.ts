@@ -519,4 +519,26 @@ describe("the phone's Runbooks page under a policy that locks a runbook", () => 
       ["sequences", true, undefined],
     ]);
   });
+  // The captain's answer on this change's review: a built-in kept off because
+  // a runbook the policy keeps on replaces it names that runbook.
+  it("names the runbook kept on in a built-in's place on that built-in's row", () => {
+    const books = [
+      {
+        id: "sequences",
+        name: "sequences",
+        description: "",
+        enabled: false,
+        source: "builtin",
+        policyReplacedBy: "My workflows",
+      },
+    ].map((book) => runbookViewSchema.parse(book));
+    const rows = runbooksPage({ books, home: "Studio Mac" }).groups[0]?.books;
+    expect(rows?.map((row) => [row.id, row.enabled, row.error])).toEqual([
+      [
+        "sequences",
+        false,
+        "Off: your organization keeps the My workflows runbook on in its place. It cannot be changed here.",
+      ],
+    ]);
+  });
 });

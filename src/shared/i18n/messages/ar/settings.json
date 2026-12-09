@@ -1792,6 +1792,7 @@
   "settingsRunbooksOpenFolder": "فتح المجلد",
   "settingsRunbooksPanels": "أثناء تشغيله، يعرض {panels} على أشرطتك.",
   "settingsRunbooksPersonalPolicy": "غير مستخدم: أوقفت مؤسستك أدلة التشغيل الخاصة بك، بما فيها نسخك من أدلة التشغيل المضمّنة. يُستخدم دليل التشغيل المضمّن الذي استبدلته نسختك مكانها.",
+  "settingsRunbooksReplacedByPolicy": "متوقف: تُبقي مؤسستك دليل التشغيل {name} قيد التشغيل مكانه. لا يمكن تغيير ذلك هنا.",
   "settingsRunbooksView": "عرض",
   "settingsRunbooksViewLabel": "عرض {name}",
   "settingsRunbooksYours": "أدلتك",

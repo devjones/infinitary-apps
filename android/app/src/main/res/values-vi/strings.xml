@@ -6036,6 +6036,7 @@
     <string name="settingsRunbooksOpenFolder">Mở thư mục</string>
     <string name="settingsRunbooksPanels">Khi đang bật, mục này hiển thị %1$s trên thanh bên của bạn.</string>
     <string name="settingsRunbooksPersonalPolicy">Không dùng: tổ chức của bạn đã tắt các quy trình của riêng bạn, kể cả bản sao quy trình có sẵn. Quy trình có sẵn mà bản sao đã thay thế sẽ được dùng thay vào đó.</string>
+    <string name="settingsRunbooksReplacedByPolicy">Tắt: tổ chức của bạn giữ quy trình %1$s bật thay cho nó. Không thể thay đổi ở đây.</string>
     <string name="settingsRunbooksView">Xem</string>
     <string name="settingsRunbooksViewLabel">Xem %1$s</string>
     <string name="settingsRunbooksYours">Của bạn</string>

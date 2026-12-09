@@ -6454,6 +6454,7 @@
     <string name="settingsRunbooksOpenFolder">Ouvrir le dossier</string>
     <string name="settingsRunbooksPanels">Tant qu’elle est activée, elle affiche %1$s dans vos colonnes.</string>
     <string name="settingsRunbooksPersonalPolicy">Non utilisée : votre organisation a désactivé vos propres procédures, y compris vos copies de procédures intégrées. La procédure intégrée que votre copie remplaçait est utilisée à sa place.</string>
+    <string name="settingsRunbooksReplacedByPolicy">Désactivée : votre organisation garde la procédure %1$s activée à sa place. Cela ne peut pas être modifié ici.</string>
     <string name="settingsRunbooksView">Voir</string>
     <string name="settingsRunbooksViewLabel">Voir %1$s</string>
     <string name="settingsRunbooksYours">Les vôtres</string>

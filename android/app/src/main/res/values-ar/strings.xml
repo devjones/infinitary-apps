@@ -7081,6 +7081,7 @@
     <string name="settingsRunbooksOpenFolder">فتح المجلد</string>
     <string name="settingsRunbooksPanels">أثناء تشغيله، يعرض %1$s على أشرطتك.</string>
     <string name="settingsRunbooksPersonalPolicy">غير مستخدم: أوقفت مؤسستك أدلة التشغيل الخاصة بك، بما فيها نسخك من أدلة التشغيل المضمّنة. يُستخدم دليل التشغيل المضمّن الذي استبدلته نسختك مكانها.</string>
+    <string name="settingsRunbooksReplacedByPolicy">متوقف: تُبقي مؤسستك دليل التشغيل %1$s قيد التشغيل مكانه. لا يمكن تغيير ذلك هنا.</string>
     <string name="settingsRunbooksView">عرض</string>
     <string name="settingsRunbooksViewLabel">عرض %1$s</string>
     <string name="settingsRunbooksYours">أدلتك</string>

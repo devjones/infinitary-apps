@@ -5407,6 +5407,7 @@
 "settingsRunbooksOpenFolder" = "Ordner öffnen";
 "settingsRunbooksPanels" = "Solange er an ist, zeigt er %1$@ auf deinen Leisten.";
 "settingsRunbooksPersonalPolicy" = "Nicht verwendet: Deine Organisation hat deine eigenen Leitfäden ausgeschaltet, auch deine Kopien mitgelieferter Leitfäden. Ein mitgelieferter Leitfaden, den deine Kopie ersetzt hat, wird stattdessen verwendet.";
+"settingsRunbooksReplacedByPolicy" = "Aus: Deine Organisation hält stattdessen den Leitfaden %1$@ eingeschaltet. Das lässt sich hier nicht ändern.";
 "settingsRunbooksView" = "Ansehen";
 "settingsRunbooksViewLabel" = "%1$@ ansehen";
 "settingsRunbooksYours" = "Deine";

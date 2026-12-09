@@ -1724,6 +1724,7 @@
   "settingsRunbooksOpenFolder": "Открыть папку",
   "settingsRunbooksPanels": "Пока руководство включено, оно показывает в ваших колонках: {panels}.",
   "settingsRunbooksPersonalPolicy": "Не используется: ваша организация отключила ваши собственные руководства, включая копии встроенных руководств. Вместо копии используется встроенное руководство, которое она заменяла.",
+  "settingsRunbooksReplacedByPolicy": "Выключено: ваша организация держит включённым руководство «{name}» вместо него. Здесь это изменить нельзя.",
   "settingsRunbooksView": "Просмотреть",
   "settingsRunbooksViewLabel": "Просмотреть руководство {name}",
   "settingsRunbooksYours": "Ваши",

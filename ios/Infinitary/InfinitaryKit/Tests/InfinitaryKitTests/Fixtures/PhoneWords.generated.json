@@ -4745,6 +4745,7 @@
   {"said":{"m":"settingsRunbooksOpenFolder"},"words":"Open folder"},
   {"said":{"m":"settingsRunbooksPanels","a":{"panels":"‹panels›"}},"words":"While it is on, it shows ‹panels› on your rails."},
   {"said":{"m":"settingsRunbooksPersonalPolicy"},"words":"Not used: your organization turned off your own runbooks, your copies of built-in runbooks included. A built-in runbook your copy replaced is used in its place."},
+  {"said":{"m":"settingsRunbooksReplacedByPolicy","a":{"name":"‹name›"}},"words":"Off: your organization keeps the ‹name› runbook on in its place. It cannot be changed here."},
   {"said":{"m":"settingsRunbooksView"},"words":"View"},
   {"said":{"m":"settingsRunbooksViewLabel","a":{"name":"‹name›"}},"words":"View ‹name›"},
   {"said":{"m":"settingsRunbooksYours"},"words":"Yours"},

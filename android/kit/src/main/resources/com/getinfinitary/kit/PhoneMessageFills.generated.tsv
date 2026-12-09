@@ -5615,6 +5615,7 @@ settingsRunbooksOpenFailed
 settingsRunbooksOpenFolder		
 settingsRunbooksPanels	panels	
 settingsRunbooksPersonalPolicy		
+settingsRunbooksReplacedByPolicy	name	
 settingsRunbooksView		
 settingsRunbooksViewLabel	name	
 settingsRunbooksYours		

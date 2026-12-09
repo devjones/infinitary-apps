@@ -5407,6 +5407,7 @@
 "settingsRunbooksOpenFolder" = "Abrir carpeta";
 "settingsRunbooksPanels" = "Mientras está activo, muestra %1$@ en tus barras.";
 "settingsRunbooksPersonalPolicy" = "Sin usar: tu organización desactivó tus propios manuales, incluidas tus copias de manuales incluidos. Se usa en su lugar el manual incluido que tu copia reemplazó.";
+"settingsRunbooksReplacedByPolicy" = "Desactivado: tu organización mantiene activado el manual %1$@ en su lugar. No se puede cambiar aquí.";
 "settingsRunbooksView" = "Ver";
 "settingsRunbooksViewLabel" = "Ver %1$@";
 "settingsRunbooksYours" = "Tuyos";

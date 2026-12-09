@@ -6663,6 +6663,7 @@
     <string name="settingsRunbooksOpenFolder">Открыть папку</string>
     <string name="settingsRunbooksPanels">Пока руководство включено, оно показывает в ваших колонках: %1$s.</string>
     <string name="settingsRunbooksPersonalPolicy">Не используется: ваша организация отключила ваши собственные руководства, включая копии встроенных руководств. Вместо копии используется встроенное руководство, которое она заменяла.</string>
+    <string name="settingsRunbooksReplacedByPolicy">Выключено: ваша организация держит включённым руководство «%1$s» вместо него. Здесь это изменить нельзя.</string>
     <string name="settingsRunbooksView">Просмотреть</string>
     <string name="settingsRunbooksViewLabel">Просмотреть руководство %1$s</string>
     <string name="settingsRunbooksYours">Ваши</string>

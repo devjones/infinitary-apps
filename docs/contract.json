@@ -108765,6 +108765,13 @@
               "type": "boolean",
               "const": true
             },
+            "policyLocked": {
+              "type": "boolean",
+              "const": true
+            },
+            "policyReplacedBy": {
+              "type": "string"
+            },
             "panels": {
               "type": "array",
               "items": {
@@ -108849,6 +108856,13 @@
               "type": "boolean",
               "const": true
             },
+            "policyLocked": {
+              "type": "boolean",
+              "const": true
+            },
+            "policyReplacedBy": {
+              "type": "string"
+            },
             "panels": {
               "type": "array",
               "items": {
@@ -108928,6 +108942,13 @@
             "policyOff": {
               "type": "boolean",
               "const": true
+            },
+            "policyLocked": {
+              "type": "boolean",
+              "const": true
+            },
+            "policyReplacedBy": {
+              "type": "string"
             },
             "panels": {
               "type": "array",

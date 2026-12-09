@@ -1690,6 +1690,7 @@
   "settingsRunbooksOpenFolder": "Abrir pasta",
   "settingsRunbooksPanels": "Enquanto estiver ativado, mostra {panels} nas suas barras laterais.",
   "settingsRunbooksPersonalPolicy": "Não usado: sua organização desativou seus próprios manuais, incluindo suas cópias de manuais incluídos. O manual incluído que sua cópia substituía é usado no lugar dela.",
+  "settingsRunbooksReplacedByPolicy": "Desativado: sua organização mantém o manual {name} ativado no lugar dele. Não é possível alterar isso aqui.",
   "settingsRunbooksView": "Ver",
   "settingsRunbooksViewLabel": "Ver {name}",
   "settingsRunbooksYours": "Seus",

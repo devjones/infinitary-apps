@@ -5621,6 +5621,7 @@ object PhoneMessages {
     fun `settingsRunbooksOpenFolder`(): String = PhoneWords.format("settingsRunbooksOpenFolder", listOf())
     fun `settingsRunbooksPanels`(`panels`: String): String = PhoneWords.format("settingsRunbooksPanels", listOf(`panels`))
     fun `settingsRunbooksPersonalPolicy`(): String = PhoneWords.format("settingsRunbooksPersonalPolicy", listOf())
+    fun `settingsRunbooksReplacedByPolicy`(`name`: String): String = PhoneWords.format("settingsRunbooksReplacedByPolicy", listOf(`name`))
     fun `settingsRunbooksView`(): String = PhoneWords.format("settingsRunbooksView", listOf())
     fun `settingsRunbooksViewLabel`(`name`: String): String = PhoneWords.format("settingsRunbooksViewLabel", listOf(`name`))
     fun `settingsRunbooksYours`(): String = PhoneWords.format("settingsRunbooksYours", listOf())

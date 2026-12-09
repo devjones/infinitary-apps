@@ -1622,6 +1622,7 @@
   "settingsRunbooksOpenFolder": "Mở thư mục",
   "settingsRunbooksPanels": "Khi đang bật, mục này hiển thị {panels} trên thanh bên của bạn.",
   "settingsRunbooksPersonalPolicy": "Không dùng: tổ chức của bạn đã tắt các quy trình của riêng bạn, kể cả bản sao quy trình có sẵn. Quy trình có sẵn mà bản sao đã thay thế sẽ được dùng thay vào đó.",
+  "settingsRunbooksReplacedByPolicy": "Tắt: tổ chức của bạn giữ quy trình {name} bật thay cho nó. Không thể thay đổi ở đây.",
   "settingsRunbooksView": "Xem",
   "settingsRunbooksViewLabel": "Xem {name}",
   "settingsRunbooksYours": "Của bạn",

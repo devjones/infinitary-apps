@@ -1622,6 +1622,7 @@
   "settingsRunbooksOpenFolder": "フォルダを開く",
   "settingsRunbooksPanels": "オンの間、パネル列に {panels} を表示します。",
   "settingsRunbooksPersonalPolicy": "使用されません。組織があなた自身のランブックをオフにしています。組み込みランブックのコピーも含みます。コピーが置き換えていた組み込みランブックが代わりに使われます。",
+  "settingsRunbooksReplacedByPolicy": "オフ: 組織が代わりにランブック「{name}」をオンにしています。ここでは変更できません。",
   "settingsRunbooksView": "表示",
   "settingsRunbooksViewLabel": "{name} を表示",
   "settingsRunbooksYours": "あなたのランブック",

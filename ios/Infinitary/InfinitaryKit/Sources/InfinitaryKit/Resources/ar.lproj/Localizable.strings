@@ -5407,6 +5407,7 @@
 "settingsRunbooksOpenFolder" = "فتح المجلد";
 "settingsRunbooksPanels" = "أثناء تشغيله، يعرض %1$@ على أشرطتك.";
 "settingsRunbooksPersonalPolicy" = "غير مستخدم: أوقفت مؤسستك أدلة التشغيل الخاصة بك، بما فيها نسخك من أدلة التشغيل المضمّنة. يُستخدم دليل التشغيل المضمّن الذي استبدلته نسختك مكانها.";
+"settingsRunbooksReplacedByPolicy" = "متوقف: تُبقي مؤسستك دليل التشغيل %1$@ قيد التشغيل مكانه. لا يمكن تغيير ذلك هنا.";
 "settingsRunbooksView" = "عرض";
 "settingsRunbooksViewLabel" = "عرض %1$@";
 "settingsRunbooksYours" = "أدلتك";

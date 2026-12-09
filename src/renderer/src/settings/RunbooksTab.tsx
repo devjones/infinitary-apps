@@ -60,6 +60,8 @@ export function RunbooksTab() {
     // a personal runbook the policy turns off with all the person's own says
     // only that, as off wins over a lock that keeps it on.
     const locked = book.policyLocked === true;
+    // A built-in that a runbook the policy keeps on replaces is kept off with it.
+    const replacedBy = book.policyReplacedBy;
     return (
       <SettingRow
         key={book.id}
@@ -67,7 +69,7 @@ export function RunbooksTab() {
         title={name}
         description={runbookDescription(book)}
         detail={
-          book.policyOff || book.panels?.length || (policy && locked) ? (
+          book.policyOff || replacedBy || book.panels?.length || (policy && locked) ? (
             <>
               {book.panels?.length ? (
                 <span data-runbook-panels="">
@@ -83,6 +85,14 @@ export function RunbooksTab() {
                 >
                   {m.settingsRunbooksPersonalPolicy()}
                   <PolicyLockedLine policy={policy} policyKey="disablePersonalResources" />
+                </div>
+              ) : null}
+              {replacedBy ? (
+                <div
+                  data-policy-line=""
+                  style={{ fontSize: "var(--text-sm)", color: SETTINGS_QUIET_TEXT }}
+                >
+                  {m.settingsRunbooksReplacedByPolicy({ name: replacedBy })}
                 </div>
               ) : null}
               {policy && locked ? (
@@ -113,7 +123,7 @@ export function RunbooksTab() {
                   {m.settingsRunbooksView()}
                 </Button>
               )}
-              {locked ? (
+              {locked || replacedBy ? (
                 <PolicyLockedValue>
                   {book.enabled ? m.settingsPolicyLockedOn() : m.settingsPolicyOff()}
                 </PolicyLockedValue>

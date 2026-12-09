@@ -1622,6 +1622,7 @@
   "settingsRunbooksOpenFolder": "開啟資料夾",
   "settingsRunbooksPanels": "開啟時，會在側欄上顯示 {panels}。",
   "settingsRunbooksPersonalPolicy": "未使用：你的組織關閉了你自己的作業手冊，包括你複製的內建作業手冊。被你的副本取代的內建作業手冊會代替它使用。",
+  "settingsRunbooksReplacedByPolicy": "已關閉：你的組織保持「{name}」作業手冊開啟以取代它。無法在此變更。",
   "settingsRunbooksView": "檢視",
   "settingsRunbooksViewLabel": "檢視 {name}",
   "settingsRunbooksYours": "你的",

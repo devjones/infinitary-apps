@@ -57,6 +57,13 @@ type Entry = {
   dir: string;
   source: "builtin" | "installed" | "personal";
 };
+const entryName = ({ manifest, source }: Entry): string =>
+  runbookName({ id: manifest.id, name: manifest.name, description: manifest.description, source });
+/** The list field naming the runbook a policy lock keeps in this built-in's place, if any. */
+const replacedBy = (replaced: Map<string, Entry>, id: string): { policyReplacedBy?: string } => {
+  const entry = replaced.get(id);
+  return entry ? { policyReplacedBy: entryName(entry) } : {};
+};
 
 type Scan = { entries: Entry[]; unreadable: RunbookView[] };
 
@@ -434,6 +441,7 @@ export class Runbooks {
     const states = this.servedStates(entries);
     const blocked = !this.personalAllowed();
     const locks = this.locks();
+    const replaced = this.replacedByLock(entries);
     return [
       ...entries.map(({ manifest, dir, source }) => ({
         id: manifest.id,
@@ -446,7 +454,7 @@ export class Runbooks {
           ? { policyOff: true as const }
           : Object.hasOwn(locks, manifest.id)
             ? { policyLocked: true as const }
-            : {}),
+            : replacedBy(replaced, manifest.id)),
         ...(manifest.panels?.length
           ? {
               panels: manifest.panels.map((folder) => ({
@@ -475,18 +483,17 @@ export class Runbooks {
     const entries = this.entries;
     const entry = entries.find(({ manifest }) => manifest.id === id);
     if (!entry) throw new Error("This runbook is not available.");
+    const replacement = this.replacedByLock(entries).get(id);
+    if (replacement)
+      throw new PolicyLocked(
+        "runbooks",
+        m.settingsRunbooksReplacedByPolicy({ name: entryName(replacement) }),
+      );
     if (this.locked(id))
       throw new PolicyLocked(
         "runbooks",
         m.settingsPolicyRefused({
-          setting: m.settingsPolicyRunbook({
-            name: runbookName({
-              id: entry.manifest.id,
-              name: entry.manifest.name,
-              description: entry.manifest.description,
-              source: entry.source,
-            }),
-          }),
+          setting: m.settingsPolicyRunbook({ name: entryName(entry) }),
         }),
       );
     if (enabled && entry.source === "personal" && !this.personalAllowed())
@@ -533,6 +540,24 @@ export class Runbooks {
         this.changed();
       }
     }
+  }
+  /**
+   * Each built-in kept off because a runbook the policy locks on replaces it,
+   * by the built-in's id, with that runbook: its switch shows why and refuses
+   * a change. A personal replacement counts only while personal runbooks may
+   * serve, since otherwise the built-in serves in its place.
+   */
+  private replacedByLock(entries: Entry[]): Map<string, Entry> {
+    const locks = this.locks();
+    const personal = this.personalAllowed();
+    const kept = new Map<string, Entry>();
+    for (const entry of entries) {
+      const replaced = entry.manifest.replaces;
+      if (locks[entry.manifest.id] !== true || !replaced || Object.hasOwn(locks, replaced)) continue;
+      if (entry.source === "personal" && !personal) continue;
+      if (!kept.has(replaced)) kept.set(replaced, entry);
+    }
+    return kept;
   }
   /**
    * The switches as they serve. A runbook the policy locks serves as locked,

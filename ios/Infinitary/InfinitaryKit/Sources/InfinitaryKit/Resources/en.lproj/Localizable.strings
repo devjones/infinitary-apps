@@ -5407,6 +5407,7 @@
 "settingsRunbooksOpenFolder" = "Open folder";
 "settingsRunbooksPanels" = "While it is on, it shows %1$@ on your rails.";
 "settingsRunbooksPersonalPolicy" = "Not used: your organization turned off your own runbooks, your copies of built-in runbooks included. A built-in runbook your copy replaced is used in its place.";
+"settingsRunbooksReplacedByPolicy" = "Off: your organization keeps the %1$@ runbook on in its place. It cannot be changed here.";
 "settingsRunbooksView" = "View";
 "settingsRunbooksViewLabel" = "View %1$@";
 "settingsRunbooksYours" = "Yours";

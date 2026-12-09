@@ -1690,6 +1690,7 @@
   "settingsRunbooksOpenFolder": "Ouvrir le dossier",
   "settingsRunbooksPanels": "Tant qu’elle est activée, elle affiche {panels} dans vos colonnes.",
   "settingsRunbooksPersonalPolicy": "Non utilisée : votre organisation a désactivé vos propres procédures, y compris vos copies de procédures intégrées. La procédure intégrée que votre copie remplaçait est utilisée à sa place.",
+  "settingsRunbooksReplacedByPolicy": "Désactivée : votre organisation garde la procédure {name} activée à sa place. Cela ne peut pas être modifié ici.",
   "settingsRunbooksView": "Voir",
   "settingsRunbooksViewLabel": "Voir {name}",
   "settingsRunbooksYours": "Les vôtres",
