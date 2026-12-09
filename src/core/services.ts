@@ -137,6 +137,7 @@ import { keptRunningAt } from "./tasks/keptRunning";
 import { leftoverProgramsAt } from "./tasks/leftoverPrograms";
 import { TaskService } from "./tasks/taskService";
 import { WorkPresentation } from "./tasks/workPresentation";
+import { channelPolicyOf } from "./update/channelLock";
 import { DEV_STARTER_SETTING, readStarterSession } from "./update/devStarter";
 import { createInstalledUpdateChecker } from "./update/updateChecker";
 import { crewWorkFor } from "./update/updateWork";
@@ -305,6 +306,7 @@ export async function createServices(
             .map((repo) => repo.name)
         : [],
     () => !policy.current().effective.disablePersonalResources,
+    () => policy.current().effective.runbooks,
   );
   policy.subscribe(() => runbooks.policyChanged());
   startTimings.mark("settings-runbooks");
@@ -583,6 +585,7 @@ export async function createServices(
     paths,
     standIns,
     fseventsdWatched: () => fseventsdWatched,
+    keepsStable: (deviceId) => saidPolicies.of(deviceId)?.effective.updateChannel === "stable",
     tasks,
     emit,
     broadcastEvent,
@@ -1559,6 +1562,8 @@ export async function createServices(
     work: crewWorkFor(supervisor.updates, (fact) =>
       broadcastEvent({ type: "firstmate_note", ...saidLine(fact) }),
     ),
+    // An update channel the organization locks is the one read (docs/managed-policy.md).
+    policy: channelPolicyOf(policy),
   });
   startTimings.mark("firstmate-wiring");
   startTimings.finish();

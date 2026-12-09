@@ -1442,6 +1442,7 @@ devicesAppWaitingWords	version
 devicesAppWhyInstallation	version	
 devicesAppWhyOwnWindow		
 devicesAppWhyPackageManager		
+devicesAppWhyPolicy		
 devicesAppWhyUnpublished	version	
 devicesAwayRestarting		
 devicesAwayUpdating		
@@ -1595,6 +1596,8 @@ devicesPackageOnlyUpdate
 devicesPackageOrderCard		
 devicesPackageOrderMatch		
 devicesPhoneTailscaleOnlyPhone		
+devicesPolicyStable	device,version	
+devicesPolicyStableNext		
 devicesReachAskAgain		
 devicesReachCheck		
 devicesReachCheckNoKey	port	
@@ -5274,6 +5277,7 @@ settingsPolicyListAllowedOnly	items
 settingsPolicyListBlocked	items	
 settingsPolicyListBlockedNone		
 settingsPolicyLockedFrom	sources	
+settingsPolicyLockedOn		
 settingsPolicyLoopbackMcp		
 settingsPolicyLoopbackMcpLimited		
 settingsPolicyOff		
@@ -5290,6 +5294,11 @@ settingsPolicyReportingTo	host
 settingsPolicyRepositorySkills		
 settingsPolicyRepositorySkillsBehind	computer	
 settingsPolicyRepositorySkillsOff		
+settingsPolicyRunbook	name	
+settingsPolicyRunbooks		
+settingsPolicyRunbooksMissing	items	
+settingsPolicyRunbooksOff	items	
+settingsPolicyRunbooksOn	items	
 settingsPolicySourceProfile		
 settingsPolicySourceProfileUser		
 settingsPolicySourceWindowsMachine		
@@ -5300,6 +5309,9 @@ settingsPolicyUnknownValues
 settingsPolicyUnknownValuesDescription	values	
 settingsPolicyUnreadable		
 settingsPolicyUnreadableDescription		
+settingsPolicyUpdateChannel		
+settingsPolicyUpdateChannelAlpha		
+settingsPolicyUpdateChannelStable		
 settingsPolicyUsageConnection		
 settingsPolicyUsageConnectionOff		
 settingsPrivateSitesEmpty		
@@ -5985,6 +5997,8 @@ settingsTakeOverTaking
 settingsTwoHomes		
 settingsTwoHomesNamed	other	
 settingsTwoHomesStay	name	
+settingsUpdateChannelCask	cask	
+settingsUpdateChannelCommand		
 settingsUsageAttributionRecorded		
 settingsUsageAttributionRequested		
 settingsUsageAttributionServed		
