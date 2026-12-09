@@ -169,19 +169,24 @@ export function longChecksWake(
  * branch, working copy, saved conversation, approval, story and reviews; a
  * work wake or anyone's words open the conversation again
  * (`CrewFacts.keepRestingQuiet`). Nothing ends while a turn runs, a background
- * job of the task's own still runs, a row is due or in flight, a settle or
- * hand-over holds the task, the lane is held, the captain stopped it or it
- * waits in the backlog: each of those has its own way on. A running job may
- * still move the version the approval waits at, as a send-back's repair
- * committed in the background does, and a resting builder hears its end only
- * as a timeline line, so the rest waits for the job to end. Answers whether
- * the conversation ended.
+ * job of the task's own still runs (in this computer's runner, or as the
+ * background work the conversation reports, as a computer that runs work
+ * reports its jobs), a row is due or in flight, a settle or hand-over holds the
+ * task, the lane is held, the captain stopped it or it waits in the backlog:
+ * each of those has its own way on. A running job may still move the version
+ * the approval waits at, as a send-back's repair committed in the background
+ * does, and a resting builder hears its end only as a timeline line, so the
+ * rest waits for the job to end. Answers whether the conversation ended.
  */
 export async function restBuilder(core: CrewCore, taskId: string): Promise<boolean> {
   const runtime = core.tasks.get(taskId);
   if (!runtime?.session || runtime.turn.busy || runtime.turn.closing) return false;
   if (runtime.turn.stage === "stopped") return false;
-  if (core.options.hasRunningJobs?.(taskId) === true) return false;
+  if (
+    core.options.hasRunningJobs?.(taskId) === true ||
+    core.starts.clientJobStart(taskId) !== undefined
+  )
+    return false;
   const record = core.options.tasks.get(taskId);
   if (!record?.sessionFile || record.kind !== "work" || TaskService.isClosed(record)) return false;
   if (record.pendingSettle || core.settling.locks.holder(taskId)) return false;
