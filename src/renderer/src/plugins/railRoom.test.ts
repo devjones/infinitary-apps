@@ -59,8 +59,9 @@ it("INF-609 write-move: a More choice returns even when the other panels were ex
   expect(result.hidden.size).toBe(3);
 });
 
-// The captain's report, "layout reflow is fighting": only a panel the lift
-// itself folded may keep the rail lifted; one that never fit must not.
+// A held panel keeps its rail lifted, which stops the rail folding and
+// reopening; only a panel the lift itself folded may be held, not one that
+// never fit.
 describe("what the lift alone folded", () => {
   const [tasks] = panels.slice(-1);
   const rail = tasks ? [tasks] : [];
@@ -74,8 +75,8 @@ describe("what the lift alone folded", () => {
   });
 });
 
-// The captain's choice for very short windows: "Show panel headers; add a
-// layout rule".
+// The header-only fallback (docs/renderer.md): a rail with no room above the
+// input for each panel's header keeps its full height and shows only headers.
 describe("a rail with no room above the main message", () => {
   const shown = panels.map((panel) => ({ ...panel, collapsed: false }));
 
