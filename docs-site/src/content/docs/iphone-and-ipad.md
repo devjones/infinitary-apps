@@ -72,9 +72,11 @@ Turn on **Swipe to decide** under Settings → **Appearance** to turn **Home** i
 It is off by default and saved on that iPhone or iPad only.
 
 - Swipe a card toward its main button to choose its default action, or **Got it** / **Done** on a note.
+- Swiping works the same while a card shows its chat thread.
 - Swipe the other way to put a note aside, press the card's single other button, or open a menu above the arrows when the card has more than one other button or a red choice.
 - A swipe alone never presses a red choice, a choice answered on your computer, a Secrets action, or a default with an unanswered required question.
-- A stamp names the choice before you let go, and **Undo** holds a swiped answer on your phone for 4 seconds before sending it.
+- A bookmark slides out from behind the card and names the choice before you let go; when a swipe cannot decide, the reason shows at the top of the screen in place of the tabs.
+- **Undo** holds a swiped answer on your phone for 4 seconds before sending it.
 
 With **Swipe to decide** on, use the arrows under the card or the count menu to move between cards without answering them.
 
