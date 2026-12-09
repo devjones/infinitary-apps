@@ -165,8 +165,7 @@ import {
 } from "./update";
 import {
   finishTrialAcceptance,
-  packageRollbackWatcher,
-  recoverPackageTrial,
+  recoverRunningPackageTrial,
   resumeAppImageTrial,
   resumeMacTrial,
   trialIdentity,
@@ -198,7 +197,13 @@ const MANAGED_POLICY = contractChange("managed-policy");
  * `restarted` when the home asked it to restart and the background starts it
  * again unchanged, `policy-stopped` for a policy-only stop, and `stopped` otherwise.
  */
-export type HelperEnded = "removed" | "updated" | "restarted" | "stopped" | "policy-stopped";
+export type HelperEnded =
+  | "removed"
+  | "updated"
+  | "restarted"
+  | "stopped"
+  | "policy-stopped"
+  | "package-install-interrupted";
 
 export type HelperRun = {
   state: () => HomeLinkState;
@@ -218,6 +223,7 @@ export type HelperRun = {
 
 export type StartHelperOptions = {
   managedPolicy?: ManagedPolicyOwner;
+  installedWorker?: boolean;
   source?: import("../selfSource/resolve").SelfSourceReader;
   dataDir: string;
   say: (lines: readonly string[]) => void;
@@ -537,37 +543,13 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     );
   };
   const packageBackground = options.background?.context;
-  let checkingRollback: Promise<void> | undefined;
-  const logRecoveryFailure = (error: unknown) => {
-    // i18n-exempt: worker log, not displayed text.
-    log(`could not recover the interrupted AppImage trial: ${String(error)}`);
-  };
-  if (packageKind() && packageBackground && "systemctl" in packageBackground) {
-    try {
-      const { service } = readInstalled(dataDir);
-      const recover = async (abandonedRollback = false) => {
-        if (service)
-          await recoverPackageTrial(
-            dataDir,
-            service.file,
-            async () => (await packageBackground.systemctl(["--user", "daemon-reload"])).ok,
-            abandonedRollback,
-          );
-      };
-      const watcher = packageRollbackWatcher(dataDir);
-      checkingRollback = (
-        watcher
-          ? packageBackground
-              .systemctl(["--user", "--quiet", "is-active", watcher])
-              .then(({ code }) => {
-                if ((code === 3 || code === 4) && !stopped) return recover(true);
-              })
-          : recover()
-      ).catch(logRecoveryFailure);
-    } catch (error) {
-      logRecoveryFailure(error);
-    }
-  }
+  const checkingRollback =
+    packageKind() && packageBackground
+      ? recoverRunningPackageTrial(packageBackground, () => !stopped).catch((error: unknown) => {
+          // i18n-exempt: worker log, not displayed text.
+          log(`could not recover the interrupted AppImage trial: ${String(error)}`);
+        })
+      : undefined;
   // With the folder held, an agent or copy a move left behind goes.
   if (options.background)
     void retireStrays(options.background.context).catch((error) =>
@@ -948,6 +930,8 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
   let ending: Promise<void> | undefined;
   let exitAfterAnswer: "updated" | "restarted" | undefined;
   let installingPackage: ReturnType<typeof installPackageHere> | undefined;
+  let packageInstallHandedOff = false;
+  let packageInstalled = false;
   const endAfterAnswer = (how: "updated" | "restarted") => {
     exitAfterAnswer = how;
     setImmediate(() => void end(how));
@@ -1021,7 +1005,15 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
       .then(async () => {
         release();
         // Finish writes already owed, but do not start a deferred profile move after a stop.
-        const exit = how === "policy-stopped" ? (exitAfterAnswer ?? how) : how;
+        const exit =
+          how === "policy-stopped"
+            ? (exitAfterAnswer ??
+              (packageInstalled
+                ? "updated"
+                : packageInstallHandedOff
+                  ? "package-install-interrupted"
+                  : how))
+            : how;
         if ((exit === "updated" || how === "stopped" || how === "policy-stopped") && afterUpdate)
           await afterUpdate(exit === "updated", remoteSignal).catch((error) =>
             log(`could not finish what the update left for last: ${String(error)}`),
@@ -1265,13 +1257,16 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
       order,
       password: Buffer.from(typed, "utf8"),
       signal: stopUpdating.signal,
+      onInstallHandoff: () => {
+        packageInstallHandedOff = true;
+      },
       log,
       ...(options.now ? { now: options.now } : {}),
       ...(options.sudo ? { sudo: options.sudo } : {}),
     }).then(
       (result) => {
         // An installed package needs the old process to exit, not another reach probe.
-        if ("installed" in result) exitAfterAnswer = "updated";
+        if ("installed" in result) packageInstalled = true;
         return result;
       },
       (error: unknown) => {
@@ -1287,15 +1282,16 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
       progress = { received: 0, state: "idle" };
       return installed;
     }
+    let restarts = false;
     try {
-      const restarts = await canRestart(
+      restarts = await canRestart(
         { background: options.background ?? null },
         readInstalled(dataDir).service,
       );
       if (!stopped) say(helperWords.updated(place, name, restarts));
       return { restarts };
     } finally {
-      endAfterAnswer("updated");
+      if (restarts || options.installedWorker) endAfterAnswer("updated");
     }
   };
 

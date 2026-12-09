@@ -366,6 +366,8 @@ export async function world(
       | "trialSeconds"
       | "sourceRun"
       | "managedPolicy"
+      | "installedWorker"
+      | "letGoMs"
       | "build"
     > & {
       /** Its hello's `systemPackage` read from the installation recorded there, as a joined computer's is. */

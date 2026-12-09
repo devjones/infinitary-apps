@@ -664,6 +664,11 @@ const workerDefinitionSchema = z.object({
 type WorkerDefinition = z.infer<typeof workerDefinitionSchema>;
 const workerRecoverySchema = z.object({
   definition: workerDefinitionSchema.optional(),
+  disposalBackup: z
+    .string()
+    .regex(/^\d+:\d+$/)
+    .nullable()
+    .optional(),
   pauseOnly: z.literal(true).optional(),
   priorInstall: installedSchema.omit({ version: true }).nullable().optional(),
   enrollment: z.tuple([z.string(), z.string()]).optional(),
@@ -674,7 +679,7 @@ const workerRecoverySchema = z.object({
 type WorkerRecovery = z.infer<typeof workerRecoverySchema>;
 export type WorkerRecoveryFiles = Omit<
   WorkerRecovery,
-  "definition" | "priorInstall" | "enrollment" | "pauseOnly"
+  "definition" | "priorInstall" | "enrollment" | "pauseOnly" | "disposalBackup"
 >;
 
 function workerEnrollment(dataDir: string): [string, string] | undefined {
@@ -742,6 +747,7 @@ export async function recoverWorker(
     if (!joined.read() && joined.left()) return false;
     const saved = workerRecoverySchema.parse(JSON.parse(readFileSync(path, "utf8")));
     if (
+      saved.disposalBackup !== undefined ||
       (saved.enrollment &&
         JSON.stringify(saved.enrollment) !== JSON.stringify(workerEnrollment(context.dataDir))) ||
       !ownedRecovery(context, saved) ||
@@ -922,6 +928,20 @@ export async function resumePausedWorker(
   return false;
 }
 
+function disposalBackupIdentity(dataDir: string, previous: string | null): string | null {
+  if (!previous) return null;
+  if (
+    (previous !== setAsidePath(dataDir) &&
+      (dirname(previous) !== dataDir || !/^\.rejoin-[a-zA-Z0-9]{6}$/.test(basename(previous)))) ||
+    lstatSync(dataDir).isSymbolicLink() ||
+    lstatSync(dirname(previous), { throwIfNoEntry: false })?.isSymbolicLink()
+  )
+    throw new Error("The disposal backup is outside the work folder.");
+  const stat = lstatSync(previous, { bigint: true, throwIfNoEntry: false });
+  if (stat && !stat.isDirectory()) throw new Error("The disposal backup is not a directory.");
+  return stat ? `${stat.dev}:${stat.ino}` : null;
+}
+
 export async function disposeWorkerRecovery(
   context: BackgroundContext,
   holdsMaintenance = false,
@@ -934,27 +954,37 @@ export async function disposeWorkerRecovery(
   try {
     if (!existsSync(path)) return true;
     const saved = workerRecoverySchema.parse(JSON.parse(readFileSync(path, "utf8")));
-    if (!ownedRecovery(context, saved)) return false;
-    if (
-      removeTrial &&
-      !cancelJournalTrialForRemoval(
-        context.dataDir,
-        saved.previous,
-        saved.remove ?? saved.priorInstall?.app ?? null,
+    if (saved.disposalBackup === undefined) {
+      if (!ownedRecovery(context, saved)) return false;
+      if (
+        removeTrial &&
+        !cancelJournalTrialForRemoval(
+          context.dataDir,
+          saved.previous,
+          saved.remove ?? saved.priorInstall?.app ?? null,
+        )
       )
-    )
-      return false;
-    const service = saved.definition?.service;
-    if (service) {
-      const release = await stopForRestore(context, service);
-      try {
-        await discardDefinition(context, service);
-      } finally {
-        release();
+        return false;
+      const service = saved.definition?.service;
+      if (service) {
+        const release = await stopForRestore(context, service);
+        try {
+          await discardDefinition(context, service);
+        } finally {
+          release();
+        }
       }
+      if (saved.remove) rmSync(saved.remove, { recursive: true, force: true });
+      const identity = disposalBackupIdentity(context.dataDir, saved.previous);
+      // A retry needs the exact remaining backup, not the files this removal can already have erased.
+      writePrivate(path, JSON.stringify({ ...saved, disposalBackup: identity }));
+      saved.disposalBackup = identity;
     }
-    if (saved.remove) rmSync(saved.remove, { recursive: true, force: true });
-    if (saved.previous) rmSync(saved.previous, { recursive: true, force: true });
+    const identity = disposalBackupIdentity(context.dataDir, saved.previous);
+    if (identity !== null) {
+      if (!saved.previous || identity !== saved.disposalBackup) return false;
+      rmSync(saved.previous, { recursive: true, force: true });
+    }
     rmSync(path, { force: true });
     return true;
   } catch {

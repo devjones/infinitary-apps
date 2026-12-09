@@ -25,6 +25,7 @@ import {
   userSystemd,
 } from "../../../tests/helpers/ubuntuPackage";
 import { CONTRACT_CHANGES } from "../connection/contractChanges";
+import * as packageInstaller from "../helper/packageInstall";
 import { installPackageHere, packageKindHere } from "../helper/packageInstall";
 import * as platform from "../platform";
 import { createManagedPolicy, type ManagedPolicyOwner } from "../policy/managedPolicy";
@@ -89,6 +90,8 @@ async function ubuntuComputer(
     pauseTasks?: NonNullable<Parameters<typeof world>[0]>["pauseTasks"];
     schedule?: NonNullable<Parameters<typeof world>[0]>["schedule"];
     managedPolicy?: ManagedPolicyOwner;
+    manual?: boolean;
+    letGoMs?: number;
     beforeServiceStatus?: () => Promise<void>;
   } = {},
 ) {
@@ -111,6 +114,7 @@ async function ubuntuComputer(
   });
   const at = await world({
     fromAnotherMac: true,
+    ...(options.manual ? { background: false } : {}),
     waitMs: 5_000,
     ...(options.nudge ? { nudge: true } : {}),
     updateByAddress,
@@ -139,6 +143,8 @@ async function ubuntuComputer(
         systemPackage: true,
         packageKind: options.packageKind === undefined ? "deb" : options.packageKind,
         sudo: there.sudo,
+        installedWorker: !options.manual,
+        ...(options.letGoMs ? { letGoMs: options.letGoMs } : {}),
         ...(options.managedPolicy ? { managedPolicy: options.managedPolicy } : {}),
         ...(options.changes ? { changes: options.changes } : {}),
       },
@@ -200,6 +206,73 @@ describe("a joined Ubuntu package computer with no SSH server", () => {
       }
     },
   );
+
+  it("retires an installed worker when policy stops an install whose result has not arrived", async () => {
+    const policyDir = scratchDir("infinitary-package-interruption-");
+    const owner = await createManagedPolicy({ standIns: { policyDir } });
+    stops.push(() => owner.stop());
+    const installed = deferred<void>();
+    const release = deferred<void>();
+    const localInstall = packageInstaller.installPackageHere;
+    const install = vi
+      .spyOn(packageInstaller, "installPackageHere")
+      .mockImplementation(async (options) => {
+        const result = await localInstall(options);
+        if (!("installed" in result)) return result;
+        installed.resolve();
+        await release.promise;
+        return result;
+      });
+    try {
+      const { at, bytes, run, there } = await ubuntuComputer("password", {
+        managedPolicy: owner,
+        letGoMs: 100,
+      });
+      const answer = at.work
+        .ask(
+          at.deviceId,
+          WORK_PACKAGE_ORDER,
+          [
+            {
+              password: PASSWORD,
+              size: bytes.length,
+              sha256: createHash("sha256").update(bytes).digest("hex"),
+            },
+          ],
+          { anyVersion: true, secret: true },
+        )
+        .catch(() => undefined);
+      await installed.promise;
+      expect(there.installed()).toEqual(bytes);
+      writeFileSync(join(policyDir, "managed-policy.json"), '{"disableRemoteAccess":true}');
+      await owner.refresh();
+      expect(await run.ended).toBe("package-install-interrupted");
+      await answer;
+    } finally {
+      release.resolve();
+      install.mockRestore();
+    }
+  });
+
+  it("leaves a manual Ubuntu package worker running when nothing will restart it", async () => {
+    const { at, bytes, run, there } = await ubuntuComputer("password", { manual: true });
+    const answer = at.work.ask(
+      at.deviceId,
+      WORK_PACKAGE_ORDER,
+      [
+        {
+          password: PASSWORD,
+          size: bytes.length,
+          sha256: createHash("sha256").update(bytes).digest("hex"),
+        },
+      ],
+      { anyVersion: true, secret: true },
+    );
+    expect(await Promise.race([answer, run.ended])).toEqual({ restarts: false });
+    expect(there.installed()).toEqual(bytes);
+    await run.stop();
+    expect(await run.ended).toBe("stopped");
+  });
 
   it("asks its account's password before anything is saved, then installs this Mac's package over the connection and comes back on this Mac's version", async () => {
     const { at, there, bytes, run, runOn, updateByAddress } = await ubuntuComputer("password");

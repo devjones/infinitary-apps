@@ -54,6 +54,8 @@ export type PackageInstallOptions = {
   now?: () => number;
   /** The run stops: sudo's step is let go, and nothing installs once it has not begun. */
   signal?: AbortSignal;
+  /** The complete package is ready and the next write authorizes the local install. */
+  onInstallHandoff?: () => void;
   /** Where notes go: the folder's own log. Never the password. */
   log?: (line: string) => void;
   /** The program that runs root's step; this system's `sudo` unless a test stands in its own. */
@@ -171,7 +173,8 @@ export async function installPackageHere(
           log(`could not get the package from the home: ${String(error)}`);
           fetched = false;
         }
-        if (fetched && (await received.said)) {
+        if (fetched && (await received.said) && !options.signal?.aborted) {
+          options.onInstallHandoff?.();
           installing = true;
           child.stdin.end(`${STAGE_INSTALL_LINE}\n`);
         } else child.stdin.end();

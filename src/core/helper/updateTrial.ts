@@ -416,7 +416,7 @@ export function discardPackagePublication(
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
     // The old writer published the canonical AppImage before writing the trial record.
-    owned = !!legacyTrial && entry.ctimeNs <= lstatSync(legacyTrial, { bigint: true }).mtimeNs;
+    owned = !!legacyTrial && entry.ctimeNs < lstatSync(legacyTrial, { bigint: true }).mtimeNs;
   }
   if (owned) rmSync(app, { force: true });
 }
@@ -438,6 +438,28 @@ export function packageRollbackWatcher(dataDir: string): string | undefined {
       existsSync(`${claim}.ending`))
   )
     return packageWatcherUnit(trial);
+}
+
+/** Local disk and manager recovery only; callers hold the work folder. */
+export async function recoverRunningPackageTrial(
+  context: BackgroundContext,
+  stillRunning: () => boolean = () => true,
+): Promise<void> {
+  if (!("systemctl" in context)) return;
+  const { dataDir } = context;
+  const service = readInstalledStrict(dataDir).service;
+  if (!service) return;
+  const watcher = packageRollbackWatcher(dataDir);
+  if (watcher) {
+    const { code } = await context.systemctl(["--user", "--quiet", "is-active", watcher]);
+    if ((code !== 3 && code !== 4) || !stillRunning()) return;
+  }
+  await recoverPackageTrial(
+    dataDir,
+    service.file,
+    async () => (await context.systemctl(["--user", "daemon-reload"])).ok,
+    !!watcher,
+  );
 }
 
 function legacyPackageRestoreStarted(dataDir: string, trial: Trial, unit: string): boolean {
@@ -616,7 +638,33 @@ export function endTrial(dataDir: string): boolean {
 
 /** Do not remove units while a watcher that won the claim can still restore them. */
 export function cancelTrialForRemoval(dataDir: string): boolean {
-  if (takeTrial(dataDir, discardBackup) === "restoring") return false;
+  const path = trialPath(dataDir);
+  const trial = existsSync(path) ? readTrial(path) : null;
+  let ownsSwitch = false;
+  if (trial?.packageInstaller) {
+    if (
+      trial.app !== join(dataDir, "app", LINUX_APP_FILE) ||
+      trial.previous !== setAsidePath(dataDir) ||
+      [dataDir, dirname(trial.app), trial.previous].some((file) =>
+        lstatSync(file, { throwIfNoEntry: false })?.isSymbolicLink(),
+      )
+    )
+      return false;
+    const switching = `${claimPath(path, trial)}.switching`;
+    ownsSwitch = existsSync(switching);
+    if (ownsSwitch && holderAlive(switching, trial.packageInstaller)) return false;
+  }
+  if (
+    takeTrial(
+      dataDir,
+      (owned) => {
+        if (owned.packageInstaller) discardPackagePublication(owned.previous, owned.app);
+        discardBackup(owned);
+      },
+      ownsSwitch,
+    ) === "restoring"
+  )
+    return false;
   forgetWentBack(dataDir);
   return true;
 }

@@ -1,5 +1,5 @@
 import { execFile } from "node:child_process";
-import { rmSync } from "node:fs";
+import { lstatSync, rmSync } from "node:fs";
 import { basename, join } from "node:path";
 import { LINUX_APP_FILE, SANDBOX_PROBE } from "../devices/farSystems";
 import { writePrivate } from "../devices/identity";
@@ -36,6 +36,7 @@ export async function canKeepPackageCopy(
 ): Promise<boolean> {
   if (
     trialInProgress(context.dataDir) ||
+    lstatSync(join(context.dataDir, "app", LINUX_APP_FILE), { throwIfNoEntry: false }) ||
     !("systemctl" in context) ||
     !trialWatchOf(context, service)
   )

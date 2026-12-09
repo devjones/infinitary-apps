@@ -58,6 +58,7 @@ describe("the work's run on a Windows PC with no home joined", () => {
 it.each([
   ["updated", 0],
   ["restarted", 75],
+  ["package-install-interrupted", 75],
 ] as const)(
   "exits the installed process after %s even when access became restricted during shutdown",
   async (reason, exitCode) => {

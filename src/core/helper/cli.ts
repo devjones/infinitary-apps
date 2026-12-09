@@ -23,6 +23,7 @@ import { defaultClaudeConfigDir } from "../claude/claudeQuota";
 import { ownComputerName } from "../devices/computerName";
 import { thisDeviceUser } from "../devices/deviceUser";
 import { homeFinder } from "../devices/findHome";
+import { JoinedHome } from "../devices/joinedHome";
 import { shellWord } from "../devices/shellWord";
 import type { HostCapabilities, HostChildSpawner, HostTaskBrowser } from "../host";
 import { hostPlatform } from "../platform";
@@ -53,12 +54,15 @@ import { connectFromHome } from "./connect";
 import { findTools } from "./found";
 import { removeFromHome, restartFromHome, restartInstalled, updateFromHome } from "./fromHome";
 import { fetchedLauncher, type HelperIO, type JoinOptions, joinHome } from "./join";
+import { lockFolder } from "./lock";
 import { moveWork, pendingWorkerHandover } from "./moveWork";
+import { packageKindHere } from "./packageInstall";
 import type { HelperPlace } from "./place";
 import { finishRemoval, helperStatus, startHelper, workLog } from "./run";
 import { startRunAgent } from "./runAgent";
 import { type Launcher, userUnitsDir } from "./serviceLifecycle";
 import { runsSourceBuild } from "./sourceBuild";
+import { recoverRunningPackageTrial } from "./updateTrial";
 import { markLegacyWorkTask } from "./windowsTask";
 import { helperWords } from "./words";
 
@@ -308,6 +312,26 @@ const RESTARTED_EXIT = 75;
 /** Silence for a person: the home reads only the outcome line. */
 const SILENT: HelperIO = { say: () => {}, ask: async () => "" };
 
+async function recoverRestrictedPackage(context: CliContext): Promise<void> {
+  const { place } = context;
+  if (place.retired || !place.packaged || !packageKindHere(process.resourcesPath)) return;
+  const background = backgroundOf(context, process.getuid?.() ?? userInfo().uid);
+  if (!background || !("systemctl" in background)) return;
+  const joined = new JoinedHome(place.dataDir, () => {});
+  try {
+    if (!joined.readStrict()) return;
+    const release = lockFolder(place.dataDir);
+    try {
+      if (joined.readStrict()) await recoverRunningPackageTrial(background);
+    } finally {
+      release();
+    }
+  } catch (error) {
+    // i18n-exempt: worker log, not shown in the CLI.
+    workLog(place.dataDir)(`could not recover the interrupted AppImage trial: ${String(error)}`);
+  }
+}
+
 export async function runCli(args: readonly string[], context: CliContext): Promise<number> {
   const [command, ...rest] = args;
   if (
@@ -356,6 +380,7 @@ export async function runCli(args: readonly string[], context: CliContext): Prom
     const wrapped = { ...context, stopSignal: () => stop.then(() => {}) };
     let code = 0;
     for (;;) {
+      if (owner.current().effective.disableRemoteAccess) await recoverRestrictedPackage(context);
       if (owner.current().effective.disableRemoteAccess) {
         let unwatch: (() => void) | undefined;
         const lifted = new Promise<false>((resolve) => {
@@ -678,6 +703,7 @@ async function runCommand(
         ...(owner ? { managedPolicy: owner } : {}),
         dataDir,
         say: io.say,
+        installedWorker: !!onPolicyStop,
         packaged: place.packaged,
         ...(findHome ? { findHome } : {}),
         dialTailscale: workTailscale.dial,
@@ -742,7 +768,7 @@ async function runCommand(
       // not waited for again, and the run exits with "try again"
       // (`EX_TEMPFAIL`), which every service manager here starts again on
       // (docs/helper.md, "Restarted by its home").
-      if (how === "restarted") {
+      if (how === "restarted" || (how === "package-install-interrupted" && onPolicyStop)) {
         await workTailscale.close();
         return RESTARTED_EXIT;
       }

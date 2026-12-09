@@ -477,8 +477,10 @@ From `package-install-order`, a run from Infinitary's Ubuntu package names its k
    It writes the password once on the step's input only when sudo's own prompt asks for it, and zeroes its bytes as soon as they are written, then waits for the step to say it is ready, so no byte of the package is read as a password; under an account sudo runs the step for with no password, sudo shows no prompt, the step says it is ready first, and the password is zeroed unwritten. sudo asking again, or saying the password did not work, answers `wrong`; sudo saying the account may not run the step answers `refused: "cannot-install"`.
 3. It gets the home's deb for its own chip at `/firstmate` with its own key, written into the step's input as it arrives; a deb larger than its home named, or a step that stopped or reached its time limit first, lets the request go; the deb counts as sent only once the step's input took its last byte, and only once the step says it arrived whole and matched does it write the install line, so root installs its own checked copy (`INSTALL_AS_ROOT`).
    A deb that did not arrive or match answers `failed` with `fetch` or `mismatch`, and an installer that failed answers `failed: "install"`; nothing installed changes nothing here.
-4. Once the package installs, the old run must exit as `updated`, even if managed policy stops its connection during the service status check.
-   While it stays connected, it answers `{ restarts }` and says the updated lines.
+4. Once the package installs, the installed worker exits even if managed policy stops its connection during the service status check.
+   A manual run with no service keeps running while access is allowed.
+   If managed policy stops the run after handing the install to the package manager, an installed worker exits even without a confirmed result.
+   The run does not report success or install again on that uncertain outcome.
 
 The password is never logged, written to a file or sent anywhere else, and one order runs at a time: asked while another update runs, it answers `{ updating }`.
 
@@ -599,8 +601,11 @@ Three other routes keep a trial the same way, each setting aside what it replace
   Resuming an interrupted pause leaves an independent update trial armed.
   Committed removal settles its fetched trial with its recovery record before removing the backup.
   It does not resume the removed worker or take a switch a live installer or rollback watcher holds.
+  Once removal reaches the validated backup, a retry can finish deleting that backup without the saved files it contained.
   A package first copy records its identity before it enters `app/`; both immediate refusal and rollback check it before removing the copy.
   Older package trials can recover without a publication receipt.
+  Ambiguous files stay intact; an occupied AppImage path leaves the worker on the system package route.
+  Installed packages can settle this local recovery while remote access is disabled, before waiting for the switch to lift.
   If the old writer already removed the backup, recovery verifies the restored package installation.
   It then waits for the service manager to acknowledge the restored unit.
   The failure notice precedes restoration of the package install record, and an unactivated copy leaves no such notice.

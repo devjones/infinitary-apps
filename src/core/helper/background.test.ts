@@ -10,7 +10,7 @@ import {
 import { dirname, join } from "node:path";
 import { workLabelOf } from "@shared/codeNames";
 import type { DeviceGrant } from "@shared/devices";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { createKeyIdentity } from "../devices/identity";
 import { JoinedHome } from "../devices/joinedHome";
@@ -34,13 +34,28 @@ import {
   retireStrays,
   serviceLabel,
   servicePlist,
+  stageWorkerRecovery,
   startInBackground,
   stopInBackground,
   workerRecoveryPending,
   writeInstalled,
 } from "./background";
 import { lockFolder } from "./lock";
+import { setAside, setAsidePath } from "./updateTrial";
 import { RUN_STOP_FILE } from "./windowsTask";
+import { workerRecoveryPath } from "./workerMaintenance";
+
+const failedDisposal = vi.hoisted(() => ({ journal: "" }));
+vi.mock("node:fs", async (actual) => {
+  const fs = await actual<typeof import("node:fs")>();
+  return {
+    ...fs,
+    rmSync: (...args: Parameters<typeof fs.rmSync>) => {
+      if (String(args[0]) === failedDisposal.journal) throw new Error("Could not unlink journal");
+      fs.rmSync(...args);
+    },
+  };
+});
 
 /**
  * Running in the background (docs/helper.md, "In the background"): the
@@ -450,6 +465,26 @@ describe("moving the background between the app's two names", () => {
     await expect(recoverWorker(managed)).resolves.toBe(true);
     expect(readFileSync(app, "utf8")).toBe("previous worker");
     expect(workerRecoveryPending(ctx.dataDir)).toBe(false);
+  });
+
+  it("finishes an interrupted disposal after its validated worker backup is gone", async () => {
+    const { ctx, asked } = context();
+    const previous = setAsidePath(ctx.dataDir);
+    writeInstalled(ctx.dataDir, { service: null, app: null });
+    const pairs = setAside(previous, [{ path: join(ctx.dataDir, "installed.json") }]);
+    stageWorkerRecovery(ctx.dataDir, { previous, pairs, remove: null });
+    failedDisposal.journal = workerRecoveryPath(ctx.dataDir);
+    try {
+      await expect(disposeWorkerRecovery(ctx, false, true)).resolves.toBe(false);
+      expect(existsSync(previous)).toBe(false);
+      expect(workerRecoveryPending(ctx.dataDir)).toBe(true);
+      await expect(recoverWorker(ctx)).resolves.toBe(false);
+    } finally {
+      failedDisposal.journal = "";
+    }
+    await expect(disposeWorkerRecovery(ctx, false, true)).resolves.toBe(true);
+    expect(workerRecoveryPending(ctx.dataDir)).toBe(false);
+    expect(asked).toEqual([]);
   });
 
   it("rejects a prior install record that identifies retained work as its executable", async () => {
