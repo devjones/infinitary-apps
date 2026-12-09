@@ -1187,7 +1187,7 @@ A computer that keeps a copy whose sealed file already holds its key moves as be
 Move now asks that computer for its lock with `inf:home:lock`, bound to the move's id: it answers the public half of its own lock, the one a copy keeps, or makes one now in the same keychain item when it keeps none, and notes in the move's folder that it made it (`IncomingHomeMove.lock`, `src/core/homeMove/arriving.ts`).
 A computer whose hello lists `standby-secrets-hybrid` also answers its lock's ML-KEM half (below, "The post-quantum half").
 Nobody is asked there: the captain confirms on the computer the Secrets leave.
-The old home then asks its own Touch ID, password or polkit prompt once, through the protected owner (`ProtectedSecrets.confirmMove`, `src/core/secrets/protected.ts`), naming the destination.
+The old home then asks its own Touch ID, password or polkit prompt once, through the protected owner (`ProtectedSecrets.confirmMove`, which hands it to `RecoverySealing` in `src/core/secrets/recoverySealing.ts`), naming the destination.
 A yes gives the owner one pass, held only in its memory, bound to that move and that lock.
 A refusal starts no move, and the move's abandon tells the destination to remove a lock it made for it.
 A lock that could not be read, or a confirmation that could not be asked, starts the move with the Secrets staying.
