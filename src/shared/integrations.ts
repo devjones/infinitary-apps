@@ -348,7 +348,7 @@ export const integrationClientFileSchema = z
   .min(1)
   .max(16 * 1024);
 
-export const integrationViewSchema = z
+const integrationViewObject = z
   .object({
     id: integrationIdSchema,
     kind: integrationKindSchema,
@@ -384,6 +384,12 @@ export const integrationViewSchema = z
      * its row (an MCP server that asked for a sign-in); absent otherwise.
      */
     signIn: z.literal(true).optional(),
+    /**
+     * Listed but never started, and why: `loopback-policy`, an MCP server on
+     * this computer at an address the administrator's `restrictLoopbackMcp`
+     * refuses (docs/managed-policy.md). Absent on a row that may start.
+     */
+    held: z.literal("loopback-policy").optional(),
     /** The client it signs in as, for a kind that signs in as the person's own (Google). */
     client: integrationClientViewSchema.optional(),
     /**
@@ -394,7 +400,18 @@ export const integrationViewSchema = z
     asker: z.string().min(1).max(64).optional(),
   })
   .strict();
-export type IntegrationView = z.infer<typeof integrationViewSchema>;
+// Interfaces, never aliases of z.infer: the compiler writes an interface by
+// its name but spells out an inferred alias wherever it is used.
+export interface IntegrationView extends z.infer<typeof integrationViewObject> {}
+export interface IntegrationViewInput extends z.input<typeof integrationViewObject> {}
+/**
+ * Typed by its two named types, so the IPC contract's declaration names a
+ * row once instead of spelling it out in every channel that returns the
+ * view: spelled out, `invokeContract`'s inferred type passes the length the
+ * compiler will write (TS7056).
+ */
+export const integrationViewSchema: z.ZodType<IntegrationView, IntegrationViewInput> =
+  integrationViewObject;
 
 export const integrationsViewSchema = z
   .object({

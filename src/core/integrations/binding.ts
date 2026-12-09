@@ -5,6 +5,7 @@ import type {
   IntegrationEffect,
   IntegrationKind,
   IntegrationOwnApp,
+  IntegrationView,
 } from "@shared/integrations";
 import type { PanelIntegrationUse } from "@shared/personal/contracts";
 import type { IntegrationScope } from "@shared/writeAsk";
@@ -192,6 +193,8 @@ export type IntegrationConnection = {
   door?: IntegrationDoorView;
   /** It signs in in the person's browser, and can be signed in again (`IntegrationView.signIn`). */
   signIn?: true;
+  /** What holds it unstarted, for Settings (`IntegrationView.held`). */
+  held?: IntegrationView["held"];
   /**
    * This connection's answers and event summaries carry words anyone can
    * write, in place of the binding's `fence`, with no days kept: an MCP

@@ -26,17 +26,26 @@ import {
 const VALUES: readonly (boolean | undefined)[] = [undefined, false, true];
 
 function everySource(): PolicySource[] {
-  const sources: PolicySource[] = [];
-  for (const state of ["read", "unreadable"] as const)
-    for (const disableBrowser of VALUES)
-      for (const disableRemoteAccess of VALUES) {
-        const values: ManagedPolicyValues = {};
-        if (disableBrowser !== undefined) values.disableBrowser = disableBrowser;
-        if (disableRemoteAccess !== undefined) values.disableRemoteAccess = disableRemoteAccess;
-        // An unreadable source carries no values; its state alone counts.
-        if (state === "unreadable" && Object.keys(values).length > 0) continue;
-        sources.push({ kind: "file", location: "/policy", state, values, unknownKeys: [] });
-      }
+  let valuesList: ManagedPolicyValues[] = [{}];
+  for (const key of MANAGED_POLICY_KEYS)
+    valuesList = valuesList.flatMap((values) =>
+      VALUES.map((value) => (value === undefined ? values : { ...values, [key]: value })),
+    );
+  const sources: PolicySource[] = valuesList.map((values) => ({
+    kind: "file",
+    location: "/policy",
+    state: "read",
+    values,
+    unknownKeys: [],
+  }));
+  // An unreadable source carries no values; its state alone counts.
+  sources.push({
+    kind: "file",
+    location: "/policy",
+    state: "unreadable",
+    values: {},
+    unknownKeys: [],
+  });
   return sources;
 }
 
@@ -59,6 +68,7 @@ function expected(sources: readonly PolicySource[]): EffectivePolicy {
   return {
     disableBrowser: turnsOff("disableBrowser"),
     disableRemoteAccess: turnsOff("disableRemoteAccess"),
+    restrictLoopbackMcp: turnsOff("restrictLoopbackMcp"),
   };
 }
 
@@ -69,8 +79,8 @@ describe("the strictest value of every source wins", () => {
       expect(strictestOf(list), JSON.stringify(list)).toEqual(expected(list));
       cases++;
     }
-    // 10 sources: 1 + 10 + 100 + 1000 lists, every order among them.
-    expect(cases).toBe(1111);
+    // 28 sources (27 read, 1 unreadable): 1 + 28 + 28² + 28³ lists, every order among them.
+    expect(cases).toBe(1 + 28 + 28 ** 2 + 28 ** 3);
   });
 
   it("adding a source never turns a key back on", () => {
@@ -93,15 +103,25 @@ describe("the strictest value of every source wins", () => {
     const last: PolicySource = { ...quiet, values: { disableRemoteAccess: true } };
     const policy = policyOf([...Array(POLICY_SOURCES_MAX).fill(quiet), last]);
     expect(policy.sources).toHaveLength(POLICY_SOURCES_MAX);
-    expect(policy.effective).toEqual({ disableBrowser: false, disableRemoteAccess: true });
+    expect(policy.effective).toEqual({
+      disableBrowser: false,
+      disableRemoteAccess: true,
+      restrictLoopbackMcp: false,
+    });
   });
 });
 
 describe("a task reads the strictest of its home's and its computer's policy", () => {
+  // A side built before restrictLoopbackMcp sends none (`restrict-loopback-mcp.md`).
   const EFFECTIVE: (EffectivePolicy | null)[] = [null];
   for (const disableBrowser of [false, true])
     for (const disableRemoteAccess of [false, true])
-      EFFECTIVE.push({ disableBrowser, disableRemoteAccess });
+      for (const restrictLoopbackMcp of [undefined, false, true])
+        EFFECTIVE.push({
+          disableBrowser,
+          disableRemoteAccess,
+          ...(restrictLoopbackMcp === undefined ? {} : { restrictLoopbackMcp }),
+        });
 
   it("for every pair, either way round", () => {
     for (const home of EFFECTIVE)
@@ -114,6 +134,9 @@ describe("a task reads the strictest of its home's and its computer's policy", (
             disableBrowser: Boolean(home?.disableBrowser || computer?.disableBrowser),
             disableRemoteAccess: Boolean(
               home?.disableRemoteAccess || computer?.disableRemoteAccess,
+            ),
+            restrictLoopbackMcp: Boolean(
+              home?.restrictLoopbackMcp || computer?.restrictLoopbackMcp,
             ),
           });
   });

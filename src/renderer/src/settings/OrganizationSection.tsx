@@ -54,13 +54,16 @@ function KeyRow({
   policyKey,
   title,
   off,
+  limits = false,
 }: {
   policy: ManagedPolicy;
   policyKey: ManagedPolicyKey;
   title: string;
   off: string;
+  /** The key narrows the thing rather than turning it off, so its row says Limited. */
+  limits?: boolean;
 }) {
-  const on = policy.effective[policyKey];
+  const on = policy.effective[policyKey] === true;
   const named = on
     ? setBy(policy, policyKey)
     : policy.sources.filter((source) => source.values[policyKey] !== undefined);
@@ -74,10 +77,10 @@ function KeyRow({
       }
       control={
         <span
-          data-policy-value={on ? "off" : "allowed"}
+          data-policy-value={on ? (limits ? "limited" : "off") : "allowed"}
           style={{ fontSize: "var(--text-sm)", color: "var(--fg-2)", whiteSpace: "nowrap" }}
         >
-          {on ? m.settingsPolicyOff() : m.settingsPolicyOn()}
+          {on ? (limits ? m.settingsPolicyLimited() : m.settingsPolicyOff()) : m.settingsPolicyOn()}
         </span>
       }
     />
@@ -104,7 +107,8 @@ export function OrganizationSection() {
 
   if (!policy || policy.sources.length === 0) return null;
   const named = (key: ManagedPolicyKey) =>
-    policy.effective[key] || policy.sources.some((source) => source.values[key] !== undefined);
+    policy.effective[key] === true ||
+    policy.sources.some((source) => source.values[key] !== undefined);
   const unreadable = policy.sources.filter((source) => source.state === "unreadable");
   const unknown = policy.sources.filter((source) => source.unknownKeys.length > 0);
   return (
@@ -130,6 +134,15 @@ export function OrganizationSection() {
             policyKey="disableRemoteAccess"
             title={m.settingsPolicyRemote()}
             off={m.settingsPolicyRemoteOff()}
+          />
+        )}
+        {named("restrictLoopbackMcp") && (
+          <KeyRow
+            policy={policy}
+            policyKey="restrictLoopbackMcp"
+            title={m.settingsPolicyLoopbackMcp()}
+            off={m.settingsPolicyLoopbackMcpLimited()}
+            limits
           />
         )}
         {unreadable.map((source) => (

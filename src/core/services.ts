@@ -169,8 +169,7 @@ export async function createServices(
   // Every development and end-to-end stand-in this run names, read once; a
   // packaged app reads none of them (standIns.ts).
   const standIns = readStandIns(host.app.packaged, process.env);
-  // The administrator's policy, read whole before any browser or listener
-  // below starts, and followed from here on (docs/managed-policy.md).
+  // Read whole before any browser or listener below starts, then followed (docs/managed-policy.md).
   const policy = await createManagedPolicy({ standIns });
   policy.subscribe((current) => emit("inf:policy", current));
   const saidPolicies = new SaidPolicies();
@@ -736,6 +735,7 @@ export async function createServices(
     crew: () => supervisor,
     decisions: () => decisions,
     deleteOutside: () => savedOutsideData.deleteNow(),
+    policy,
     now: ticker.now,
     emit,
   });

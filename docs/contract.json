@@ -19121,6 +19121,9 @@
                         },
                         "disableRemoteAccess": {
                           "type": "boolean"
+                        },
+                        "restrictLoopbackMcp": {
+                          "type": "boolean"
                         }
                       }
                     },
@@ -19149,6 +19152,9 @@
                     "type": "boolean"
                   },
                   "disableRemoteAccess": {
+                    "type": "boolean"
+                  },
+                  "restrictLoopbackMcp": {
                     "type": "boolean"
                   }
                 },
@@ -50258,6 +50264,10 @@
                   "type": "boolean",
                   "const": true
                 },
+                "held": {
+                  "type": "string",
+                  "const": "loopback-policy"
+                },
                 "client": {
                   "type": "object",
                   "properties": {
@@ -50945,6 +50955,10 @@
                   "type": "boolean",
                   "const": true
                 },
+                "held": {
+                  "type": "string",
+                  "const": "loopback-policy"
+                },
                 "client": {
                   "type": "object",
                   "properties": {
@@ -51589,6 +51603,10 @@
                 "signIn": {
                   "type": "boolean",
                   "const": true
+                },
+                "held": {
+                  "type": "string",
+                  "const": "loopback-policy"
                 },
                 "client": {
                   "type": "object",
@@ -52570,6 +52588,10 @@
                   "type": "boolean",
                   "const": true
                 },
+                "held": {
+                  "type": "string",
+                  "const": "loopback-policy"
+                },
                 "client": {
                   "type": "object",
                   "properties": {
@@ -53202,6 +53224,10 @@
                 "signIn": {
                   "type": "boolean",
                   "const": true
+                },
+                "held": {
+                  "type": "string",
+                  "const": "loopback-policy"
                 },
                 "client": {
                   "type": "object",
@@ -53852,6 +53878,10 @@
                   "type": "boolean",
                   "const": true
                 },
+                "held": {
+                  "type": "string",
+                  "const": "loopback-policy"
+                },
                 "client": {
                   "type": "object",
                   "properties": {
@@ -54498,6 +54528,10 @@
                 "signIn": {
                   "type": "boolean",
                   "const": true
+                },
+                "held": {
+                  "type": "string",
+                  "const": "loopback-policy"
                 },
                 "client": {
                   "type": "object",
@@ -55192,6 +55226,10 @@
                       "type": "boolean",
                       "const": true
                     },
+                    "held": {
+                      "type": "string",
+                      "const": "loopback-policy"
+                    },
                     "client": {
                       "type": "object",
                       "properties": {
@@ -55830,6 +55868,10 @@
                 "signIn": {
                   "type": "boolean",
                   "const": true
+                },
+                "held": {
+                  "type": "string",
+                  "const": "loopback-policy"
                 },
                 "client": {
                   "type": "object",
@@ -56472,6 +56514,10 @@
                 "signIn": {
                   "type": "boolean",
                   "const": true
+                },
+                "held": {
+                  "type": "string",
+                  "const": "loopback-policy"
                 },
                 "client": {
                   "type": "object",
@@ -57134,6 +57180,10 @@
                     "signIn": {
                       "type": "boolean",
                       "const": true
+                    },
+                    "held": {
+                      "type": "string",
+                      "const": "loopback-policy"
                     },
                     "client": {
                       "type": "object",
@@ -57833,6 +57883,10 @@
                   "type": "boolean",
                   "const": true
                 },
+                "held": {
+                  "type": "string",
+                  "const": "loopback-policy"
+                },
                 "client": {
                   "type": "object",
                   "properties": {
@@ -58458,6 +58512,10 @@
                 "signIn": {
                   "type": "boolean",
                   "const": true
+                },
+                "held": {
+                  "type": "string",
+                  "const": "loopback-policy"
                 },
                 "client": {
                   "type": "object",
@@ -85594,6 +85652,9 @@
                     },
                     "disableRemoteAccess": {
                       "type": "boolean"
+                    },
+                    "restrictLoopbackMcp": {
+                      "type": "boolean"
                     }
                   }
                 },
@@ -85622,6 +85683,9 @@
                 "type": "boolean"
               },
               "disableRemoteAccess": {
+                "type": "boolean"
+              },
+              "restrictLoopbackMcp": {
                 "type": "boolean"
               }
             },
@@ -156713,6 +156777,10 @@
                   "type": "boolean",
                   "const": true
                 },
+                "held": {
+                  "type": "string",
+                  "const": "loopback-policy"
+                },
                 "client": {
                   "type": "object",
                   "properties": {
@@ -158700,6 +158768,9 @@
                     },
                     "disableRemoteAccess": {
                       "type": "boolean"
+                    },
+                    "restrictLoopbackMcp": {
+                      "type": "boolean"
                     }
                   }
                 },
@@ -158728,6 +158799,9 @@
                 "type": "boolean"
               },
               "disableRemoteAccess": {
+                "type": "boolean"
+              },
+              "restrictLoopbackMcp": {
                 "type": "boolean"
               }
             },

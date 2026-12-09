@@ -2017,6 +2017,10 @@ public enum PhoneMessages {
     public static func `integrationsMcpEditUnavailable`() -> String { PhoneWords.format("integrationsMcpEditUnavailable", []) }
     public static func `integrationsMcpGrantStale`() -> String { PhoneWords.format("integrationsMcpGrantStale", []) }
     public static func `integrationsMcpGrantUpdateView`() -> String { PhoneWords.format("integrationsMcpGrantUpdateView", []) }
+    public static func `integrationsMcpHeld`() -> String { PhoneWords.format("integrationsMcpHeld", []) }
+    public static func `integrationsMcpHeldDetail`() -> String { PhoneWords.format("integrationsMcpHeldDetail", []) }
+    public static func `integrationsMcpLoopbackRule`() -> String { PhoneWords.format("integrationsMcpLoopbackRule", []) }
+    public static func `integrationsMcpLoopbackSignIn`(`host`: String) -> String { PhoneWords.format("integrationsMcpLoopbackSignIn", [`host`]) }
     public static func `integrationsMcpNameTooLong`(`max`: String) -> String { PhoneWords.format("integrationsMcpNameTooLong", [`max`]) }
     public static func `integrationsMcpNeedsSignIn`() -> String { PhoneWords.format("integrationsMcpNeedsSignIn", []) }
     public static func `integrationsMcpNoRegistration`(`name`: String) -> String { PhoneWords.format("integrationsMcpNoRegistration", [`name`]) }
@@ -5108,6 +5112,9 @@ public enum PhoneMessages {
     public static func `settingsPolicyFrom`(`sources`: String) -> String { PhoneWords.format("settingsPolicyFrom", [`sources`]) }
     public static func `settingsPolicyHeading`() -> String { PhoneWords.format("settingsPolicyHeading", []) }
     public static func `settingsPolicyIntro`() -> String { PhoneWords.format("settingsPolicyIntro", []) }
+    public static func `settingsPolicyLimited`() -> String { PhoneWords.format("settingsPolicyLimited", []) }
+    public static func `settingsPolicyLoopbackMcp`() -> String { PhoneWords.format("settingsPolicyLoopbackMcp", []) }
+    public static func `settingsPolicyLoopbackMcpLimited`() -> String { PhoneWords.format("settingsPolicyLoopbackMcpLimited", []) }
     public static func `settingsPolicyOff`() -> String { PhoneWords.format("settingsPolicyOff", []) }
     public static func `settingsPolicyOn`() -> String { PhoneWords.format("settingsPolicyOn", []) }
     public static func `settingsPolicyRemote`() -> String { PhoneWords.format("settingsPolicyRemote", []) }
@@ -8708,6 +8715,10 @@ extension PhoneWords {
         "integrationsMcpEditUnavailable": [],
         "integrationsMcpGrantStale": [],
         "integrationsMcpGrantUpdateView": [],
+        "integrationsMcpHeld": [],
+        "integrationsMcpHeldDetail": [],
+        "integrationsMcpLoopbackRule": [],
+        "integrationsMcpLoopbackSignIn": ["host"],
         "integrationsMcpNameTooLong": ["max"],
         "integrationsMcpNeedsSignIn": [],
         "integrationsMcpNoRegistration": ["name"],
@@ -11799,6 +11810,9 @@ extension PhoneWords {
         "settingsPolicyFrom": ["sources"],
         "settingsPolicyHeading": [],
         "settingsPolicyIntro": [],
+        "settingsPolicyLimited": [],
+        "settingsPolicyLoopbackMcp": [],
+        "settingsPolicyLoopbackMcpLimited": [],
         "settingsPolicyOff": [],
         "settingsPolicyOn": [],
         "settingsPolicyRemote": [],

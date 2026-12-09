@@ -41,6 +41,7 @@ import {
 } from "../../binding";
 import { type IntegrationKeys, REDACTED } from "../../secrets";
 import {
+  followsLoopbackRule,
   guardedMcpFetch,
   guardedSignInFetch,
   holdMcpDestination,
@@ -131,6 +132,12 @@ export type McpIntegrationOptions = {
   now?: () => number;
   /** The port the person's own app returns to; tests pass one of their own. */
   ownAppPort?: number;
+  /**
+   * The administrator's `restrictLoopbackMcp`, read at each check
+   * (docs/managed-policy.md): an address on this computer is reached only at
+   * localhost or 127.0.0.1 with a port from 1024 to 65535. Absent is off.
+   */
+  restrictLoopback?: () => boolean;
 };
 
 export const MCP_RESOURCE_EVENT = "resource_changed";
@@ -191,8 +198,19 @@ export class McpSignedOutError extends McpConnectError {}
 
 export function mcpIntegration(
   options: McpIntegrationOptions,
-): IntegrationBinding & { moveKeys: () => Promise<void> } {
+): IntegrationBinding & { moveKeys: () => Promise<void>; policyChanged: () => Promise<void> } {
   const store = new McpServerStore(options.root);
+  const restrict = () => options.restrictLoopback?.() === true;
+  /** A saved server on this computer at an address the policy's rule refuses: listed, never started. */
+  const heldByPolicy = (server: Pick<McpSavedServer, "runs" | "network">): boolean => {
+    if (!restrict() || server.network !== "local") return false;
+    try {
+      const runs = parseRuns(server.runs);
+      return runs.kind === "address" && !followsLoopbackRule(new URL(runs.url));
+    } catch {
+      return false;
+    }
+  };
   // Undefined when the file is there but not read whole: then no key is
   // forgotten for seeming unnamed.
   const launched = store.read();
@@ -298,7 +316,7 @@ export function mcpIntegration(
   ): Transport => {
     const runs = parseRuns(server.runs);
     if (runs.kind === "address") {
-      const destination = holdMcpDestination(runs.url, server.network ?? "public");
+      const destination = holdMcpDestination(runs.url, server.network ?? "public", restrict());
       const guarded = guardedMcpFetch(destination, options.resolve);
       // Listening for a sign-in's ask sends no key: it is what a server says
       // before anyone has signed in.
@@ -474,7 +492,11 @@ export function mcpIntegration(
           };
         },
         send: (url, init) =>
-          guardedSignInFetch(brokerNetworks.get(url) ?? "public", options.resolve)(url, {
+          guardedSignInFetch(
+            brokerNetworks.get(url) ?? "public",
+            options.resolve,
+            restrict(),
+          )(url, {
             ...init,
             signal: AbortSignal.timeout(SIGN_IN_REQUEST_MS),
           }),
@@ -632,7 +654,11 @@ export function mcpIntegration(
     const keys = options.keys;
     if (signIn.revoke) {
       if (token && signIn.clientAuth === "none")
-        await guardedSignInFetch(network, options.resolve)(signIn.revoke, {
+        await guardedSignInFetch(
+          network,
+          options.resolve,
+          restrict(),
+        )(signIn.revoke, {
           method: "POST",
           headers: { "content-type": "application/x-www-form-urlencoded" },
           body: new URLSearchParams({
@@ -705,6 +731,7 @@ export function mcpIntegration(
       signal: handle.signal,
       now,
       ...(options.resolve ? { resolve: options.resolve } : {}),
+      restrictLoopback: restrict(),
       ...(app ? { app } : {}),
       appPort: ownAppPort,
       open: async (page, to) => {
@@ -905,6 +932,12 @@ export function mcpIntegration(
 
   const linkOf = async (id: string): Promise<() => Link> => {
     const server = serverOf(id);
+    // Held by the policy: refused with its words, and the row's health stays
+    // as it was, so turning the key off starts it again as before.
+    if (heldByPolicy(server)) {
+      await stop(id);
+      throw new McpConnectError(m.integrationsMcpLoopbackRule());
+    }
     // A signed-out row asks for nothing until the person signs in again.
     if (server.health === "needs_reauth" && signInOf(id)) {
       await stop(id);
@@ -1097,6 +1130,7 @@ export function mcpIntegration(
     id: server.id,
     account: null,
     health: server.health,
+    ...(heldByPolicy(server) ? { held: "loopback-policy" as const } : {}),
     name: server.name,
     runs: server.runs,
     ...(!isAddress(server.runs) ? { canEditRuns: true as const } : {}),
@@ -1134,7 +1168,7 @@ export function mcpIntegration(
             "Runs names a key kept in Secrets: write the key itself, and Infinitary keeps it in Secrets for this server.",
           );
         if (parsed.kind === "address") {
-          network = (await readMcpDestination(parsed.url, options.resolve)).mode;
+          network = (await readMcpDestination(parsed.url, options.resolve, restrict())).mode;
           address = parsed.url;
         }
       } catch (error) {
@@ -1434,6 +1468,12 @@ export function mcpIntegration(
     },
 
     moveKeys,
+
+    /** The policy changed: a server it now holds stops at once, and every row says where it stands. */
+    policyChanged: async () => {
+      await Promise.all(servers.filter(heldByPolicy).map((server) => stop(server.id)));
+      options.changed();
+    },
   };
 }
 

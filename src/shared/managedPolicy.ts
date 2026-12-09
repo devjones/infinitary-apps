@@ -7,7 +7,11 @@ import { z } from "zod";
  */
 
 /** Every key this version applies; any other key a source names is listed, never applied. */
-export const MANAGED_POLICY_KEYS = ["disableBrowser", "disableRemoteAccess"] as const;
+export const MANAGED_POLICY_KEYS = [
+  "disableBrowser",
+  "disableRemoteAccess",
+  "restrictLoopbackMcp",
+] as const;
 export type ManagedPolicyKey = (typeof MANAGED_POLICY_KEYS)[number];
 
 export function isManagedPolicyKey(key: string): key is ManagedPolicyKey {
@@ -24,17 +28,27 @@ export const POLICY_SOURCES_MAX = 128;
 export const managedPolicyValuesSchema = z.object({
   disableBrowser: z.boolean().optional(),
   disableRemoteAccess: z.boolean().optional(),
+  restrictLoopbackMcp: z.boolean().optional(),
 });
 export type ManagedPolicyValues = z.infer<typeof managedPolicyValuesSchema>;
 
-/** What a key comes to once every source is read: true turns the thing off. */
+/**
+ * What a key comes to once every source is read: true turns the thing off,
+ * or limits it. `restrictLoopbackMcp` came later (`restrict-loopback-mcp.md`),
+ * so a side built before it sends none, which reads as false.
+ */
 export const effectivePolicySchema = z.object({
   disableBrowser: z.boolean(),
   disableRemoteAccess: z.boolean(),
+  restrictLoopbackMcp: z.boolean().optional(),
 });
 export type EffectivePolicy = z.infer<typeof effectivePolicySchema>;
 
-export const NO_POLICY: EffectivePolicy = { disableBrowser: false, disableRemoteAccess: false };
+export const NO_POLICY: EffectivePolicy = {
+  disableBrowser: false,
+  disableRemoteAccess: false,
+  restrictLoopbackMcp: false,
+};
 
 /**
  * Where a source lives: a Mac configuration profile for the whole computer
@@ -72,11 +86,19 @@ export type PolicySource = z.infer<typeof policySourceSchema>;
  * (docs/helper.md, "A new feature"): each source present, and what they
  * come to. No source at all is a computer nobody manages.
  */
-export const managedPolicySchema = z.object({
+const managedPolicyObject = z.object({
   sources: z.array(policySourceSchema).max(POLICY_SOURCES_MAX),
   effective: effectivePolicySchema,
 });
-export type ManagedPolicy = z.infer<typeof managedPolicySchema>;
+// An interface, never an alias of z.infer: the compiler writes an interface
+// by its name but spells out an inferred alias wherever it is used.
+export interface ManagedPolicy extends z.infer<typeof managedPolicyObject> {}
+/**
+ * Typed by its named type, so the IPC contract's declaration names it
+ * instead of spelling it out in each channel that carries it (TS7056 on
+ * `invokeContract` otherwise).
+ */
+export const managedPolicySchema: z.ZodType<ManagedPolicy, ManagedPolicy> = managedPolicyObject;
 
 /**
  * The strictest value of every source: a key is on once any source turns it

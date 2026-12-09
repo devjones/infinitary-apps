@@ -2011,6 +2011,10 @@ integrationsMcpEditTooLong
 integrationsMcpEditUnavailable		
 integrationsMcpGrantStale		
 integrationsMcpGrantUpdateView		
+integrationsMcpHeld		
+integrationsMcpHeldDetail		
+integrationsMcpLoopbackRule		
+integrationsMcpLoopbackSignIn	host	
 integrationsMcpNameTooLong	max	
 integrationsMcpNeedsSignIn		
 integrationsMcpNoRegistration	name	
@@ -5102,6 +5106,9 @@ settingsPolicyBrowserOff
 settingsPolicyFrom	sources	
 settingsPolicyHeading		
 settingsPolicyIntro		
+settingsPolicyLimited		
+settingsPolicyLoopbackMcp		
+settingsPolicyLoopbackMcpLimited		
 settingsPolicyOff		
 settingsPolicyOn		
 settingsPolicyRemote		

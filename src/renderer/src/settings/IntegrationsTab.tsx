@@ -616,6 +616,11 @@ export function IntegrationsTab() {
                   connection={forge}
                 />
               )}
+              {integration.held && (
+                <p className="fm-integrations-renamed" data-integration-held={integration.id}>
+                  {m.integrationsMcpHeldDetail()}
+                </p>
+              )}
               {integration.renamed && (
                 <p className="fm-integrations-renamed" data-integration-renamed={integration.id}>
                   {integrationRenameWords(integration.renamed)}
@@ -1027,6 +1032,11 @@ function integrationRowView(
           : FORGE_SECTION_WORDS.reauth
         : null,
     };
+  }
+  // Held by the administrator's policy: it does not start, whatever its health says.
+  if (integration.held) {
+    const held = m.integrationsMcpHeld();
+    return { tone: "danger", label: held, reauth: false, badge: held, problem: held };
   }
   // A server whose sign-in ended signs in again from its row.
   if (integration.signIn && integration.health === "needs_reauth") {

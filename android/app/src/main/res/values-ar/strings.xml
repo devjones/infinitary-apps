@@ -2511,6 +2511,10 @@
     <string name="integrationsMcpEditUnavailable">يمكن هنا تعديل أمر خادم MCP محلي فقط.</string>
     <string name="integrationsMcpGrantStale">أعد فتح علامة تبويب عمليات التكامل وراجع الأمر قبل منح الموافقة من جديد.</string>
     <string name="integrationsMcpGrantUpdateView">حدّث التطبيق الذي يعرض الإعدادات قبل منح الموافقة على أمر MCP محلي.</string>
+    <string name="integrationsMcpHeld">أوقفته مؤسستك</string>
+    <string name="integrationsMcpHeldDetail">لا تصل سياسة مؤسستك إلى خادم MCP على هذا الحاسوب إلا عبر localhost أو 127.0.0.1، بمنفذ من 1024 إلى 65535، لذا لا يبدأ هذا الخادم. أزله، أو أضفه من جديد بعنوان كهذا.</string>
+    <string name="integrationsMcpLoopbackRule">لا تصل سياسة مؤسستك إلى خادم MCP على هذا الحاسوب إلا عبر localhost أو 127.0.0.1، بمنفذ من 1024 إلى 65535 مكتوب في العنوان.</string>
+    <string name="integrationsMcpLoopbackSignIn">تسجيل دخول الخادم في %1$s موجود على هذا الحاسوب، ولا تصل إليه سياسة مؤسستك إلا عبر localhost أو 127.0.0.1، بمنفذ من 1024 إلى 65535 مكتوب في العنوان.</string>
     <string name="integrationsMcpNameTooLong">يمكن أن يصل طول الاسم إلى %1$s حرفًا على الأكثر.</string>
     <string name="integrationsMcpNeedsSignIn">يحتاج إلى تسجيل الدخول مجددًا</string>
     <string name="integrationsMcpNoRegistration">لا يسمح %1$s لـ Infinitary بتسجيل نفسه لتسجيل الدخول. سجّل تطبيقًا خاصًا بك هناك، ثم اتصل بمعرّفه من خلال «استخدم تطبيقًا خاصًا بك» في نموذج خادم MCP.</string>
@@ -6393,6 +6397,9 @@
     <string name="settingsPolicyFrom">من %1$s</string>
     <string name="settingsPolicyHeading">مضبوط من مؤسستك</string>
     <string name="settingsPolicyIntro">تدير مؤسستك هذه الإعدادات على هذا الحاسوب، ولا يمكن تغييرها هنا.</string>
+    <string name="settingsPolicyLimited">مقيّد</string>
+    <string name="settingsPolicyLoopbackMcp">خوادم MCP على هذا الحاسوب</string>
+    <string name="settingsPolicyLoopbackMcpLimited">مقيّد. لا يُوصَل إلى خادم MCP على هذا الحاسوب إلا عبر localhost أو 127.0.0.1، بمنفذ من 1024 إلى 65535.</string>
     <string name="settingsPolicyOff">متوقف</string>
     <string name="settingsPolicyOn">مسموح</string>
     <string name="settingsPolicyRemote">الاتصالات من الأجهزة الأخرى</string>
@@ -6404,7 +6411,7 @@
     <string name="settingsPolicyUnknown">إعدادات لا يطبّقها هذا الإصدار</string>
     <string name="settingsPolicyUnknownDescription">%1$s. لا يغيّر هذا الإصدار من Infinitary شيئًا بسببها.</string>
     <string name="settingsPolicyUnreadable">سياسة تعذّرت قراءتها</string>
-    <string name="settingsPolicyUnreadableDescription">تعذّر على Infinitary قراءتها، لذا تبقى متصفحات المهام والاتصالات من الأجهزة الأخرى متوقفة حتى يتمكن من قراءتها.</string>
+    <string name="settingsPolicyUnreadableDescription">تعذّر على Infinitary قراءتها، لذا تبقى متصفحات المهام والاتصالات من الأجهزة الأخرى متوقفة، وتبقى خوادم MCP على هذا الحاسوب مقيّدة، حتى يتمكن من قراءتها.</string>
     <string name="settingsPrivateSitesEmpty">لا شيء مدرج. حين يحتاج فرد من الطاقم إلى موقع، يسألك نائب القبطان أولًا.</string>
     <string name="settingsPrivateSitesLead">مواقع على شبكة مكتبك أو منزلك أو شبكتك الافتراضية الخاصة يجوز لمتصفحات المهام فتحها. تنطبق القائمة على كل حواسيبك.</string>
     <string name="settingsPrivateSitesOpen">موقع</string>

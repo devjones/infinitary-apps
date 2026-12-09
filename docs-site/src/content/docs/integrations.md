@@ -161,6 +161,14 @@ You can also ask your first mate to make the change; give it the new command wit
 If a save is interrupted, Infinitary restores the previous approvals on restart only when it can verify that the original command is still saved.
 If you use an older paired app to view Settings, update that app before granting **Always allow** for a local MCP command. You can still remove approvals without updating.
 
+### On a computer your organization manages
+
+Your organization can limit MCP servers on this computer to `localhost` or `127.0.0.1`, with a port from 1024 to 65535 written in the address, such as `http://localhost:3000/mcp`.
+**Settings**, **General** then lists **MCP servers on this computer** under **Set by your organization**.
+Another address on this computer, such as `http://[::1]:3000/mcp`, `http://127.0.0.2:3000/mcp` or `http://localhost/mcp`, is refused, and the form says why.
+A server you added earlier at such an address stays listed, held, until you remove it or your organization lifts the limit.
+The same limit applies to a sign-in page on this computer.
+
 ### A server that asks you to sign in
 
 Some servers at an address ask for a sign-in, not a key.
