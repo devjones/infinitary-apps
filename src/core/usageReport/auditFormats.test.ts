@@ -124,7 +124,10 @@ function sent(event: AuditEvent, content: boolean) {
     person: { "user.email": "sam@example.com" },
     content,
   });
-  const record = bodies.logs?.resourceLogs[0]?.scopeLogs[0]?.logRecords[0] as {
+  const logs = bodies.logs as
+    | { resourceLogs: { scopeLogs: { logRecords: unknown[] }[] }[] }
+    | undefined;
+  const record = logs?.resourceLogs[0]?.scopeLogs[0]?.logRecords[0] as {
     attributes: { key: string; value: { stringValue?: string } }[];
   };
   const flat = Object.fromEntries(

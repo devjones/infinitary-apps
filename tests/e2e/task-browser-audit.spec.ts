@@ -115,8 +115,14 @@ test("the crew's browser sends each page, hop, refusal and download to the manag
             .__auditProbe;
           if (args.step === "navigate")
             return (await browsers.forTask("t1").navigate(args.input as { url: string })).text;
-          if (args.step === "take") return JSON.stringify(await browsers.takeControl("t1"));
-          if (args.step === "return") return JSON.stringify(await browsers.returnControl("t1"));
+          if (args.step === "take")
+            return JSON.stringify(
+              await browsers.takeControl("t1", { session: browsers.session, generation: 1 }),
+            );
+          if (args.step === "return")
+            return JSON.stringify(
+              await browsers.returnControl("t1", { session: browsers.session, generation: 1 }),
+            );
           return JSON.stringify(
             await browsers.captainInput("t1", { kind: "open", url: args.input as string }),
           );
