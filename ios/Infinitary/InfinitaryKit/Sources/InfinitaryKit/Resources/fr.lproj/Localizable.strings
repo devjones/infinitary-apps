@@ -1325,6 +1325,13 @@
 "devicesAbilityCardWorkOffTitle" = "Ne plus donner de travail à %1$@ ?";
 "devicesAbilityCardWorkOn" = "De nouvelles tâches peuvent de nouveau y démarrer.";
 "devicesAbilityCardWorkOnTitle" = "Autoriser %1$@ à reprendre du travail ?";
+"devicesAddControlOnlyResult" = "Votre second reste sur %1$@. L’autre ordinateur peut le contrôler depuis Infinitary ouvert là-bas et ne prend aucun travail.";
+"devicesAddControlOnlyTitle" = "Ajouter un ordinateur qui contrôle seulement votre second";
+"devicesAddControlOnlyTitleNamed" = "Ajouter votre %1$@ pour seulement contrôler votre second";
+"devicesAddOnlyOpen" = "Ouvrez le formulaire ici avec seulement cet interrupteur activé, puis ajoutez-le par son adresse, un lien ou une commande.";
+"devicesAddWorkOnlyResult" = "Votre second reste sur %1$@. L’autre ordinateur n’exécute que les projets que vous lui confiez et ne peut pas contrôler votre second.";
+"devicesAddWorkOnlyTitle" = "Ajouter un ordinateur qui prend seulement du travail";
+"devicesAddWorkOnlyTitleNamed" = "Ajouter votre %1$@ pour seulement prendre du travail";
 "devicesAddressCardAdd" = "L’ajouter";
 "devicesAddressCardAsk" = "Seul votre clic peut ajouter un ordinateur, alors je demande d’abord.";
 "devicesAddressCardNoAccount" = "Cette adresse n’indique aucun compte, je me connecte donc avec votre nom d’utilisateur sur %1$@. Si votre compte là-bas porte un autre nom, dites-le-moi d’abord.";
@@ -1433,6 +1440,7 @@
 "devicesJoinPasteSub" = "Vous le créez là-bas, dans Réglages → Appareils, ou en le demandant à votre second.";
 "devicesJoinPickHint" = "Saisissez votre compte, puis choisissez votre %1$@ pour remplir son adresse.";
 "devicesJoinReaching" = "Connexion à l’%2$@ à l’adresse %1$@…";
+"devicesJoinRefusedWorkOnly" = "Ce lien ne fait que prendre du travail, et %1$@ ne fait que contrôler votre second. Créez-y un lien avec « Peut contrôler votre second » activé.";
 "devicesJoinSetUpChip" = "Configurer depuis l’ordinateur de votre second";
 "devicesJoinSetUpCompare" = "Quand il ajoute cet ordinateur à %1$@, l’ordinateur de votre second vous demande de comparer cette ligne.";
 "devicesJoinSetUpCopy" = "Copier";
@@ -1452,7 +1460,10 @@
 "devicesJoinSetUpWaiting" = "En attente que l’ordinateur de votre second ajoute celui-ci. Cette fenêtre ouvre ensuite votre second d’elle-même.";
 "devicesJoinShows" = "%2$@ affiche votre second. Ses cartes, ses tâches et sa conversation restent sur cet %1$@.";
 "devicesJoinStaysBeside" = "Un second démarré hors de cette fenêtre fonctionne ici. Arrêtez-le d’abord pour rejoindre un autre ordinateur depuis cette fenêtre.";
+"devicesJoinTakeWork" = "Prendre du travail pour lui";
 "devicesJoinTryAgain" = "Réessayer";
+"devicesJoinWorkOnly" = "Ce lien permet à %3$@ de prendre du travail pour le second de l’%2$@ à l’adresse %1$@. Il ne peut pas le contrôler.";
+"devicesJoinWorkOnlySay" = "Il n’exécute que les projets que vous lui confiez, avec ses propres connexions.";
 "devicesJoinYourAccount" = "Votre compte";
 "devicesKeepsOwnCopy" = "Exécute sa propre copie d’Infinitary";
 "devicesMoveLookOff" = "Votre second ne peut pas chercher d’espace tant que la procédure Computer cleanup est désactivée. Activez-la d’abord dans Réglages, Procédures.";
@@ -1568,6 +1579,9 @@
 "devicesSourceTooOldNext" = "Installez la dernière version d’Infinitary là-bas, puis choisissez à nouveau Aligner.";
 "devicesSourceWentBack" = "%1$@ est revenu à la copie qu’il utilisait avant, car sa compilation du code de cet ordinateur n’a pas joint cet ordinateur à temps.";
 "devicesTakesNoWork" = "%1$@ ne prend pas de travail. Activez Peut prendre du travail pour lui dans Réglages → Appareils.";
+"devicesTerminalControlOnly" = "Il peut contrôler votre second depuis Infinitary ouvert sur %1$@, et ne prend aucun travail.";
+"devicesTerminalJoinedControlOnly" = "Rejoint. %1$@ ne prend aucun travail pour %2$@.";
+"devicesTerminalWorkOnly" = "Il prend seulement du travail et ne peut pas contrôler votre second.";
 "devicesUpdateApp" = "Mettre à jour l’app";
 "devicesUpdateAppNamed" = "Mettre à jour l’app sur %1$@";
 "devicesUpdateLater" = "Mettre à jour plus tard";
@@ -1660,6 +1674,12 @@
 "feedClaudeBypassWithheld" = "une politique Claude Code ne laisse à cet équipier ni le contournement des autorisations ni le mode automatique, donc il ne peut ni exécuter de commandes ni modifier de fichiers";
 "feedComputerControlOff" = "%1$@ ne peut plus contrôler votre second.%2$@";
 "feedComputerControlOn" = "%1$@ peut maintenant contrôler votre second.%2$@";
+"feedComputerJoinedControlOnly" = "%2$@ a rejoint. Il peut contrôler votre second et ne prend aucun travail. Les tâches et la conversation de votre second restent sur %1$@.";
+"feedComputerJoinedControlOnlyLocal" = "%2$@ a rejoint. Il peut contrôler votre second et ne prend aucun travail. Les tâches et la conversation de votre second restent sur %1$@. Il a joint %1$@ sur ce réseau.";
+"feedComputerJoinedControlOnlyPrivate" = "%2$@ a rejoint. Il peut contrôler votre second et ne prend aucun travail. Les tâches et la conversation de votre second restent sur %1$@. Il a joint %1$@ sur votre réseau privé.";
+"feedComputerJoinedWorkOnly" = "%1$@ a rejoint. Il prend seulement du travail et ne peut pas contrôler votre second.";
+"feedComputerJoinedWorkOnlyLocal" = "%2$@ a rejoint. Il prend seulement du travail et ne peut pas contrôler votre second. Il a joint %1$@ sur ce réseau.";
+"feedComputerJoinedWorkOnlyPrivate" = "%2$@ a rejoint. Il prend seulement du travail et ne peut pas contrôler votre second. Il a joint %1$@ sur votre réseau privé.";
 "feedComputerLeft" = "%1$@ est parti.";
 "feedComputerOtherFirstMate" = "%2$@ exécute désormais le travail d’un autre second. Son travail sur %3$@ s’arrête quand vous le retirez %1$@.";
 "feedComputerOutOfReach" = "%2$@ est hors de portée. L’état de son travail sur %3$@ sera mis à jour %1$@ à son retour.";
@@ -4245,6 +4265,7 @@
 "settingsDevicesAddByCommandWhen" = "Vous pouvez y taper dans Terminal.";
 "settingsDevicesAddByLink" = "Coller un lien dans Infinitary là-bas";
 "settingsDevicesAddByLinkWhen" = "Vous êtes devant cet ordinateur, ou c’est un PC Windows.";
+"settingsDevicesAddCanRunLater" = "L’interrupteur Peut faire tourner votre second se règle plus tard, sur sa ligne.";
 "settingsDevicesAddComputer" = "Un ordinateur";
 "settingsDevicesAddFailed" = "Impossible d’ajouter cet ordinateur.";
 "settingsDevicesAddIt" = "L’ajouter";
@@ -4390,6 +4411,7 @@
 "settingsDevicesPanelCommandLabel" = "Nouvelle commande · un autre ordinateur";
 "settingsDevicesPanelCommandNetwork" = "Elle récupère Infinitary depuis cet ordinateur, donc les deux doivent être sur le même réseau.";
 "settingsDevicesPanelCommandRun" = "Exécutez-la une fois dans Terminal sur l’autre ordinateur, avec l’utilisateur qui doit exécuter son travail.";
+"settingsDevicesPanelControlOnly" = "Cela ajoute un ordinateur qui peut contrôler votre second, et ne prend aucun travail.";
 "settingsDevicesPanelCopyCommand" = "Copier la commande";
 "settingsDevicesPanelCopyLink" = "Copier le lien";
 "settingsDevicesPanelLinkLabel" = "Nouveau lien";
@@ -4406,6 +4428,7 @@
 "settingsDevicesPanelUserCommandLogIn" = "Ouvrez une session avec l’utilisateur qui doit exécuter le travail, et exécutez-la une fois dans Terminal.";
 "settingsDevicesPanelUserCommandLogInWindows" = "Ouvrez une session Windows avec l’utilisateur qui doit exécuter le travail, installez-y Infinitary, et exécutez ceci une fois dans PowerShell.";
 "settingsDevicesPanelUserCommandSwitchBack" = "Revenez à votre session quand elle indique qu’il a rejoint.";
+"settingsDevicesPanelWorkOnly" = "Cela ajoute un ordinateur qui prend seulement du travail et ne peut pas contrôler votre second.";
 "settingsDevicesPhoneAppCodeLabel" = "Scannez ce code avec l’appareil photo de votre téléphone pour ouvrir Infinitary dans l’App Store";
 "settingsDevicesPhoneCodeLabel" = "Scannez ce code dans Infinitary sur votre téléphone";
 "settingsDevicesPhonePlayCodeLabel" = "Scannez ce code avec l’appareil photo de votre téléphone pour ouvrir Infinitary sur Google Play";
@@ -4567,7 +4590,7 @@
 "settingsDevicesWorksOnce" = "fonctionne une fois · reste %1$@";
 "settingsFirstMatesLabel" = "Vos seconds";
 "settingsFirstMatesListedAsWork" = "%1$@ indique que cet ordinateur exécute du travail ; aucun ne tourne ici";
-"settingsFirstMatesRunsWork" = "Cet ordinateur exécute son travail";
+"settingsFirstMatesRunsWork" = "Cet ordinateur prend du travail pour lui";
 "settingsFirstMatesSay" = "La fenêtre en affiche un à la fois. Changez en haut de la fenêtre, ou ici.";
 "settingsFirstMatesSwitch" = "Changer";
 "settingsFirstMatesSwitchNamed" = "Passer à %1$@";
@@ -6353,6 +6376,7 @@
 "viewBrowserAddressUpdateThere" = "Mettez Infinitary à jour sur %1$@ avant de saisir une adresse ici.";
 "viewBrowserHttpUpdateThere" = "Mettez Infinitary à jour sur %1$@ avant d’ouvrir un site en http ici.";
 "viewControlOnAgain" = "Cet ordinateur peut de nouveau contrôler votre second sur %1$@.";
+"viewDevicesAddAbilitiesUpdateThere" = "Mettez Infinitary à jour sur %1$@ avant de choisir ce qu’un ordinateur peut faire quand vous l’ajoutez.";
 "viewFromHomeOnly" = "Ceci ne se trouve que dans les Réglages de %1$@. Choisissez-le là-bas sur cette carte.";
 "viewFromHomeOnlyThere" = "Ceci ne se trouve que dans les Réglages de l’ordinateur de votre second. Choisissez-le là-bas sur cette carte.";
 "viewGoogleUpdateThere" = "Mettez Infinitary à jour sur %1$@ pour vous connecter à Google d’ici.";

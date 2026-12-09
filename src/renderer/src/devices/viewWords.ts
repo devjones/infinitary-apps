@@ -332,8 +332,8 @@ export const JOIN_CONFIRM_WORDS = {
   orPrivate: ", or on your private network",
 };
 
-/** The confirm question's line for a link that adds a Mac that also runs work. */
-export const JOIN_RUNS_WORK = "It can also run work you give it, with sign-ins of its own.";
+/** The confirm question's line for a link that adds a Mac that also takes work. */
+export const JOIN_RUNS_WORK = "It can also take work you give it, with sign-ins of its own.";
 
 export function joinRefusalWords(
   refused: Exclude<JoinOutcome, { ok: true }>["refused"],

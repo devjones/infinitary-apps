@@ -408,6 +408,28 @@ describe.runIf(SSH_SERVER_AVAILABLE)("adding a Mac by its address over Remote Lo
     expect(existsSync(record)).toBe(false);
   });
 
+  // INF-9920's spec, part 2: the add form's answer goes with the link an add by its address
+  // makes, so the computer it adds never gets a switch the form turned off.
+  it.each([
+    { control: true, work: false },
+    { control: false, work: true },
+  ])("adds it with only the switch the add form left on (%o)", async (abilities) => {
+    const sshd = await server();
+    const them = otherUser();
+    const record = join(scratchDir("infinitary-remote-abilities-"), "started");
+    // Another computer, which cannot read this one's locality challenge.
+    const at = await home({
+      ssh: sshd.ssh({ remote: them.env, elsewhere: true }),
+      bundle: standInBundle(record),
+    });
+    const device = await addChecked(at.remote, sshd.address, { abilities });
+    const [listed] = at.pairing.list();
+    expect(listed?.id).toBe(device.id);
+    expect({ control: listed?.abilities?.control.on, work: listed?.abilities?.work.on }).toEqual(
+      abilities,
+    );
+  });
+
   it("says nothing is set up there when the copy is gone, and a copy that cannot send itself sends nothing", async () => {
     const sshd = await server();
     const them = otherUser();

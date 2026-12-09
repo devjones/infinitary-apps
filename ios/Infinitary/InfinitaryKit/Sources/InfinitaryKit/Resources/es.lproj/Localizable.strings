@@ -1325,6 +1325,13 @@
 "devicesAbilityCardWorkOffTitle" = "¿Dejar de dar trabajo a %1$@?";
 "devicesAbilityCardWorkOn" = "Allí pueden volver a empezar tareas nuevas.";
 "devicesAbilityCardWorkOnTitle" = "¿Permitir que %1$@ vuelva a aceptar trabajo?";
+"devicesAddControlOnlyResult" = "Tu primer oficial se queda en %1$@. Esa computadora puede controlarlo desde Infinitary abierto allí y no acepta trabajo.";
+"devicesAddControlOnlyTitle" = "Agregar una computadora que solo controle a tu primer oficial";
+"devicesAddControlOnlyTitleNamed" = "Agregar tu %1$@ solo para controlar a tu primer oficial";
+"devicesAddOnlyOpen" = "Abre aquí el formulario con solo ese interruptor activado y luego agrégala por su dirección, un enlace o un comando.";
+"devicesAddWorkOnlyResult" = "Tu primer oficial se queda en %1$@. Esa computadora solo ejecuta los proyectos que le des y no puede controlar a tu primer oficial.";
+"devicesAddWorkOnlyTitle" = "Agregar una computadora que solo acepte trabajo";
+"devicesAddWorkOnlyTitleNamed" = "Agregar tu %1$@ solo para aceptar trabajo";
 "devicesAddressCardAdd" = "Agregarla";
 "devicesAddressCardAsk" = "Solo tu clic puede agregar una computadora, así que pregunto primero.";
 "devicesAddressCardNoAccount" = "Esta dirección no indica ninguna cuenta, así que inicio sesión con tu nombre de usuario en %1$@. Si tu cuenta allí tiene otro nombre, dímelo antes.";
@@ -1433,6 +1440,7 @@
 "devicesJoinPasteSub" = "Se crea allí, en Configuración → Dispositivos, o pidiéndoselo a tu primer oficial.";
 "devicesJoinPickHint" = "Escribe tu cuenta y luego elige tu %1$@ para completar su dirección.";
 "devicesJoinReaching" = "Conectando con la %2$@ en %1$@…";
+"devicesJoinRefusedWorkOnly" = "Ese enlace solo acepta trabajo, y %1$@ solo controla a tu primer oficial. Crea allí un enlace con «Puede controlar a tu primer oficial» activado.";
 "devicesJoinSetUpChip" = "Configurar desde la computadora de tu primer oficial";
 "devicesJoinSetUpCompare" = "Cuando agregue esta computadora en %1$@, la computadora de tu primer oficial te pide comparar esta línea.";
 "devicesJoinSetUpCopy" = "Copiar";
@@ -1452,7 +1460,10 @@
 "devicesJoinSetUpWaiting" = "Esperando a que la computadora de tu primer oficial agregue esta. Después, esta ventana abre a tu primer oficial por sí sola.";
 "devicesJoinShows" = "%2$@ muestra a tu primer oficial. Sus tarjetas, tareas y conversación se quedan en esa %1$@.";
 "devicesJoinStaysBeside" = "Aquí se ejecuta un primer oficial iniciado fuera de esta ventana. Detenlo primero para unirte a otra computadora desde esta ventana.";
+"devicesJoinTakeWork" = "Aceptar trabajo para él";
 "devicesJoinTryAgain" = "Volver a intentarlo";
+"devicesJoinWorkOnly" = "Este enlace permite que %3$@ acepte trabajo para el primer oficial de la %2$@ en %1$@. No puede controlarlo.";
+"devicesJoinWorkOnlySay" = "Solo ejecuta los proyectos que le des, con sus propios inicios de sesión.";
 "devicesJoinYourAccount" = "Tu cuenta";
 "devicesKeepsOwnCopy" = "Ejecuta su propia copia de Infinitary";
 "devicesMoveLookOff" = "Tu primer oficial no puede buscar espacio mientras el manual Computer cleanup esté desactivado. Actívalo primero en Configuración, Manuales.";
@@ -1568,6 +1579,9 @@
 "devicesSourceTooOldNext" = "Instala allí la versión más reciente de Infinitary y vuelve a elegir Igualar.";
 "devicesSourceWentBack" = "%1$@ volvió a la copia que usaba antes, porque su compilación del código de este ordenador no llegó a tiempo a este ordenador.";
 "devicesTakesNoWork" = "%1$@ no acepta trabajo. Activa Puede aceptar trabajo para él en Configuración → Dispositivos.";
+"devicesTerminalControlOnly" = "Puede controlar a tu primer oficial desde Infinitary abierto en %1$@ y no acepta trabajo.";
+"devicesTerminalJoinedControlOnly" = "Se unió. %1$@ no acepta trabajo para %2$@.";
+"devicesTerminalWorkOnly" = "Solo acepta trabajo y no puede controlar a tu primer oficial.";
 "devicesUpdateApp" = "Actualizar app";
 "devicesUpdateAppNamed" = "Actualizar la app en %1$@";
 "devicesUpdateLater" = "Actualizar más tarde";
@@ -1660,6 +1674,12 @@
 "feedClaudeBypassWithheld" = "una política de Claude Code no deja a este tripulante ni la omisión de permisos ni el modo automático, así que no puede ejecutar comandos ni editar archivos";
 "feedComputerControlOff" = "%1$@ ya no puede controlar a tu primer oficial.%2$@";
 "feedComputerControlOn" = "%1$@ ya puede controlar a tu primer oficial.%2$@";
+"feedComputerJoinedControlOnly" = "%2$@ se unió. Puede controlar a tu primer oficial y no acepta trabajo. Las tareas y la conversación de tu primer oficial se quedan en %1$@.";
+"feedComputerJoinedControlOnlyLocal" = "%2$@ se unió. Puede controlar a tu primer oficial y no acepta trabajo. Las tareas y la conversación de tu primer oficial se quedan en %1$@. Llegó a %1$@ por esta red.";
+"feedComputerJoinedControlOnlyPrivate" = "%2$@ se unió. Puede controlar a tu primer oficial y no acepta trabajo. Las tareas y la conversación de tu primer oficial se quedan en %1$@. Llegó a %1$@ por tu red privada.";
+"feedComputerJoinedWorkOnly" = "%1$@ se unió. Solo acepta trabajo y no puede controlar a tu primer oficial.";
+"feedComputerJoinedWorkOnlyLocal" = "%2$@ se unió. Solo acepta trabajo y no puede controlar a tu primer oficial. Llegó a %1$@ por esta red.";
+"feedComputerJoinedWorkOnlyPrivate" = "%2$@ se unió. Solo acepta trabajo y no puede controlar a tu primer oficial. Llegó a %1$@ por tu red privada.";
 "feedComputerLeft" = "%1$@ salió.";
 "feedComputerOtherFirstMate" = "%2$@ ahora ejecuta trabajo para otro primer oficial. Su trabajo en %3$@ se detiene cuando lo quites %1$@.";
 "feedComputerOutOfReach" = "%2$@ está fuera de alcance. Su trabajo en %3$@ se pone al día %1$@ cuando vuelva.";
@@ -4245,6 +4265,7 @@
 "settingsDevicesAddByCommandWhen" = "Puedes escribir en Terminal allí.";
 "settingsDevicesAddByLink" = "Pegar un enlace en Infinitary allí";
 "settingsDevicesAddByLinkWhen" = "Estás en esa computadora, o es una PC con Windows.";
+"settingsDevicesAddCanRunLater" = "El interruptor Puede ejecutar a tu primer oficial se configura después, en su fila.";
 "settingsDevicesAddComputer" = "Una computadora";
 "settingsDevicesAddFailed" = "No se pudo agregar esta computadora.";
 "settingsDevicesAddIt" = "Agregar";
@@ -4390,6 +4411,7 @@
 "settingsDevicesPanelCommandLabel" = "Comando nuevo · otra computadora";
 "settingsDevicesPanelCommandNetwork" = "Obtiene Infinitary de esta computadora, así que las dos necesitan estar en la misma red.";
 "settingsDevicesPanelCommandRun" = "Ejecuta esto una vez en Terminal en la otra computadora, con el usuario que debe ejecutar su trabajo.";
+"settingsDevicesPanelControlOnly" = "Agrega una computadora que puede controlar a tu primer oficial y no acepta trabajo.";
 "settingsDevicesPanelCopyCommand" = "Copiar comando";
 "settingsDevicesPanelCopyLink" = "Copiar enlace";
 "settingsDevicesPanelLinkLabel" = "Enlace nuevo";
@@ -4406,6 +4428,7 @@
 "settingsDevicesPanelUserCommandLogIn" = "Inicia sesión con el usuario que debe ejecutar el trabajo y ejecuta esto una vez en Terminal.";
 "settingsDevicesPanelUserCommandLogInWindows" = "Inicia sesión en Windows con el usuario que debe ejecutar el trabajo, instala Infinitary allí y ejecuta esto una vez en PowerShell.";
 "settingsDevicesPanelUserCommandSwitchBack" = "Vuelve a tu usuario cuando diga que se unió.";
+"settingsDevicesPanelWorkOnly" = "Agrega una computadora que solo acepta trabajo y no puede controlar a tu primer oficial.";
 "settingsDevicesPhoneAppCodeLabel" = "Escanea este código con la cámara de tu teléfono para abrir Infinitary en el App Store";
 "settingsDevicesPhoneCodeLabel" = "Escanea este código dentro de Infinitary en tu teléfono";
 "settingsDevicesPhonePlayCodeLabel" = "Escanea este código con la cámara de tu teléfono para abrir Infinitary en Google Play";
@@ -4567,7 +4590,7 @@
 "settingsDevicesWorksOnce" = "funciona una vez · quedan %1$@";
 "settingsFirstMatesLabel" = "Tus primeros oficiales";
 "settingsFirstMatesListedAsWork" = "%1$@ indica que este ordenador ejecuta trabajo, pero aquí no se ejecuta ninguno";
-"settingsFirstMatesRunsWork" = "Este ordenador ejecuta su trabajo";
+"settingsFirstMatesRunsWork" = "Esta computadora acepta trabajo para él";
 "settingsFirstMatesSay" = "La ventana muestra uno a la vez. Cambia en la parte superior de la ventana o aquí.";
 "settingsFirstMatesSwitch" = "Cambiar";
 "settingsFirstMatesSwitchNamed" = "Cambiar a %1$@";
@@ -6353,6 +6376,7 @@
 "viewBrowserAddressUpdateThere" = "Actualiza Infinitary en %1$@ antes de escribir una dirección aquí.";
 "viewBrowserHttpUpdateThere" = "Actualiza Infinitary en %1$@ antes de abrir un sitio por http aquí.";
 "viewControlOnAgain" = "Esta computadora puede volver a controlar a tu primer oficial en %1$@.";
+"viewDevicesAddAbilitiesUpdateThere" = "Actualiza Infinitary en %1$@ antes de elegir qué puede hacer una computadora al agregarla.";
 "viewFromHomeOnly" = "Esto solo está en Configuración en %1$@. Elígelo allí en esta tarjeta.";
 "viewFromHomeOnlyThere" = "Esto solo está en Configuración en la computadora de tu primer oficial. Elígelo allí en esta tarjeta.";
 "viewGoogleUpdateThere" = "Actualiza Infinitary en %1$@ para iniciar sesión en Google desde aquí.";

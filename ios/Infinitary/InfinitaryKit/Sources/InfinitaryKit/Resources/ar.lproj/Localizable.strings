@@ -1325,6 +1325,13 @@
 "devicesAbilityCardWorkOffTitle" = "هل تتوقف عن إعطاء %1$@ عملًا؟";
 "devicesAbilityCardWorkOn" = "يمكن أن تبدأ مهام جديدة هناك مجددًا.";
 "devicesAbilityCardWorkOnTitle" = "هل تسمح لـ %1$@ بأخذ العمل مجددًا؟";
+"devicesAddControlOnlyResult" = "يبقى نائب القبطان على %1$@. ويمكن لذلك الحاسوب التحكم فيه من Infinitary المفتوح هناك، ولا يأخذ أي عمل.";
+"devicesAddControlOnlyTitle" = "إضافة حاسوب يتحكم في نائب القبطان فقط";
+"devicesAddControlOnlyTitleNamed" = "إضافة %1$@ للتحكم في نائب القبطان فقط";
+"devicesAddOnlyOpen" = "افتح الاستمارة هنا مع تشغيل ذلك المفتاح وحده، ثم أضِفه بعنوانه أو برابط أو بأمر.";
+"devicesAddWorkOnlyResult" = "يبقى نائب القبطان على %1$@. ولا يشغّل ذلك الحاسوب إلا المشاريع التي تعطيها له، ولا يمكنه التحكم في نائب القبطان.";
+"devicesAddWorkOnlyTitle" = "إضافة حاسوب يأخذ العمل فقط";
+"devicesAddWorkOnlyTitleNamed" = "إضافة %1$@ ليأخذ العمل فقط";
 "devicesAddressCardAdd" = "إضافته";
 "devicesAddressCardAsk" = "لا يضيف حاسوبًا إلا نقرتك، لذا أسأل أولًا.";
 "devicesAddressCardNoAccount" = "لا يذكر هذا العنوان أي حساب، لذا أسجّل الدخول باسم المستخدم الخاص بك على %1$@. إن كان لحسابك هناك اسم آخر، فأخبرني أولًا.";
@@ -1433,6 +1440,7 @@
 "devicesJoinPasteSub" = "تُنشئه هناك من الإعدادات ← الأجهزة، أو تطلبه من نائب القبطان.";
 "devicesJoinPickHint" = "اكتب حسابك، ثم اختر %1$@ لملء عنوانه.";
 "devicesJoinReaching" = "جارٍ الوصول إلى %2$@ على %1$@…";
+"devicesJoinRefusedWorkOnly" = "هذا الرابط يأخذ العمل فقط، و%1$@ يتحكم في نائب القبطان فقط. أنشئ رابطًا هناك مع تشغيل «يمكنه التحكم في نائب القبطان».";
 "devicesJoinSetUpChip" = "الإعداد من حاسوب نائب القبطان";
 "devicesJoinSetUpCompare" = "عندما يضيف هذا الحاسوب على %1$@، سيطلب منك حاسوب نائب القبطان مقارنة هذا السطر.";
 "devicesJoinSetUpCopy" = "نسخ";
@@ -1452,7 +1460,10 @@
 "devicesJoinSetUpWaiting" = "في انتظار أن يضيف حاسوب نائب القبطان هذا الحاسوب. بعدها تفتح هذه النافذة نائب القبطان بنفسها.";
 "devicesJoinShows" = "يعرض %2$@ نائب القبطان. وتبقى بطاقاته ومهامه ومحادثته على ذلك %1$@.";
 "devicesJoinStaysBeside" = "يعمل هنا نائب قبطان بدأ تشغيله خارج هذه النافذة. أوقفه أولًا للانضمام إلى حاسوب آخر من هذه النافذة.";
+"devicesJoinTakeWork" = "أخذ العمل له";
 "devicesJoinTryAgain" = "المحاولة مرة أخرى";
+"devicesJoinWorkOnly" = "يتيح هذا الرابط لـ %3$@ أن يأخذ العمل لنائب القبطان على %2$@ على %1$@. ولا يمكنه التحكم فيه.";
+"devicesJoinWorkOnlySay" = "لا يشغّل إلا المشاريع التي تعطيها له، بتسجيلات دخول خاصة به.";
 "devicesJoinYourAccount" = "حسابك";
 "devicesKeepsOwnCopy" = "يشغّل نسخة خاصة به من Infinitary";
 "devicesMoveLookOff" = "لا يستطيع نائب القبطان البحث عن مساحة ما دام دليل التشغيل Computer cleanup متوقفًا. شغّله أولًا من الإعدادات، أدلة التشغيل.";
@@ -1568,6 +1579,9 @@
 "devicesSourceTooOldNext" = "ثبّت أحدث إصدار من Infinitary هناك، ثم اختر «مطابقة» مرة أخرى.";
 "devicesSourceWentBack" = "عاد %1$@ إلى النسخة التي كان يشغّلها من قبل، لأن بناءه لشيفرة هذا الحاسوب لم يصل إلى هذا الحاسوب في الوقت المحدد.";
 "devicesTakesNoWork" = "لا يأخذ %1$@ عملًا. فعّل يمكنه أخذ العمل له في الإعدادات ← الأجهزة.";
+"devicesTerminalControlOnly" = "يمكنه التحكم في نائب القبطان من Infinitary المفتوح على %1$@، ولا يأخذ أي عمل.";
+"devicesTerminalJoinedControlOnly" = "تم الانضمام. لا يأخذ %1$@ أي عمل لـ %2$@.";
+"devicesTerminalWorkOnly" = "يأخذ العمل فقط، ولا يمكنه التحكم في نائب القبطان.";
 "devicesUpdateApp" = "تحديث التطبيق";
 "devicesUpdateAppNamed" = "تحديث التطبيق على %1$@";
 "devicesUpdateLater" = "التحديث لاحقًا";
@@ -1660,6 +1674,12 @@
 "feedClaudeBypassWithheld" = "سياسة Claude Code لا تترك لفرد الطاقم هذا تجاوز الأذونات ولا الوضع التلقائي، لذا لا يستطيع تشغيل الأوامر أو تعديل الملفات";
 "feedComputerControlOff" = "لم يعد بإمكان %1$@ التحكم في نائب القبطان.%2$@";
 "feedComputerControlOn" = "يمكن لـ %1$@ التحكم في نائب القبطان الآن.%2$@";
+"feedComputerJoinedControlOnly" = "انضم %2$@. يمكنه التحكم في نائب القبطان ولا يأخذ أي عمل. وتبقى مهام نائب القبطان ومحادثته على %1$@.";
+"feedComputerJoinedControlOnlyLocal" = "انضم %2$@. يمكنه التحكم في نائب القبطان ولا يأخذ أي عمل. وتبقى مهام نائب القبطان ومحادثته على %1$@. وصل إلى %1$@ على هذه الشبكة.";
+"feedComputerJoinedControlOnlyPrivate" = "انضم %2$@. يمكنه التحكم في نائب القبطان ولا يأخذ أي عمل. وتبقى مهام نائب القبطان ومحادثته على %1$@. وصل إلى %1$@ على شبكتك الخاصة.";
+"feedComputerJoinedWorkOnly" = "انضم %1$@. يأخذ العمل فقط ولا يمكنه التحكم في نائب القبطان.";
+"feedComputerJoinedWorkOnlyLocal" = "انضم %2$@. يأخذ العمل فقط ولا يمكنه التحكم في نائب القبطان. وصل إلى %1$@ على هذه الشبكة.";
+"feedComputerJoinedWorkOnlyPrivate" = "انضم %2$@. يأخذ العمل فقط ولا يمكنه التحكم في نائب القبطان. وصل إلى %1$@ على شبكتك الخاصة.";
 "feedComputerLeft" = "غادر %1$@.";
 "feedComputerOtherFirstMate" = "يشغّل %2$@ الآن عملًا لنائب قبطان آخر. يتوقف عمله في %3$@ عند إزالته %1$@.";
 "feedComputerOutOfReach" = "%2$@ خارج المتناول. يُحدَّث %1$@ سجل عمله في %3$@ عند عودته.";
@@ -4245,6 +4265,7 @@
 "settingsDevicesAddByCommandWhen" = "يمكنك الكتابة في Terminal هناك.";
 "settingsDevicesAddByLink" = "لصق رابط في Infinitary هناك";
 "settingsDevicesAddByLinkWhen" = "أنت عند ذلك الحاسوب، أو هو حاسوب Windows.";
+"settingsDevicesAddCanRunLater" = "يُضبط مفتاح يمكنه تشغيل نائب القبطان لاحقًا، في صفّه.";
 "settingsDevicesAddComputer" = "حاسوب";
 "settingsDevicesAddFailed" = "تعذّرت إضافة هذا الحاسوب.";
 "settingsDevicesAddIt" = "إضافته";
@@ -4390,6 +4411,7 @@
 "settingsDevicesPanelCommandLabel" = "أمر جديد · حاسوب آخر";
 "settingsDevicesPanelCommandNetwork" = "يجلب Infinitary من هذا الحاسوب، لذا يجب أن يكون الحاسوبان على الشبكة نفسها.";
 "settingsDevicesPanelCommandRun" = "شغّل هذا مرة واحدة في Terminal على الحاسوب الآخر، باسم المستخدم الذي يجب أن يشغّل عمله.";
+"settingsDevicesPanelControlOnly" = "يضيف حاسوبًا يمكنه التحكم في نائب القبطان، ولا يأخذ أي عمل.";
 "settingsDevicesPanelCopyCommand" = "نسخ الأمر";
 "settingsDevicesPanelCopyLink" = "نسخ الرابط";
 "settingsDevicesPanelLinkLabel" = "رابط جديد";
@@ -4406,6 +4428,7 @@
 "settingsDevicesPanelUserCommandLogIn" = "سجّل الدخول باسم المستخدم الذي يجب أن يشغّل العمل، وشغّل هذا مرة واحدة في Terminal.";
 "settingsDevicesPanelUserCommandLogInWindows" = "سجّل الدخول إلى Windows باسم المستخدم الذي يجب أن يشغّل العمل، وثبّت Infinitary له، ثم شغّل هذا مرة واحدة في PowerShell.";
 "settingsDevicesPanelUserCommandSwitchBack" = "عُد عندما يظهر أنه انضم.";
+"settingsDevicesPanelWorkOnly" = "يضيف حاسوبًا يأخذ العمل فقط، ولا يمكنه التحكم في نائب القبطان.";
 "settingsDevicesPhoneAppCodeLabel" = "امسح هذا الرمز بكاميرا هاتفك لفتح Infinitary على App Store";
 "settingsDevicesPhoneCodeLabel" = "امسح هذا الرمز داخل Infinitary على هاتفك";
 "settingsDevicesPhonePlayCodeLabel" = "امسح هذا الرمز بكاميرا هاتفك لفتح Infinitary على Google Play";
@@ -4567,7 +4590,7 @@
 "settingsDevicesWorksOnce" = "يعمل مرة واحدة · متبقٍّ %1$@";
 "settingsFirstMatesLabel" = "نواب القبطان لديك";
 "settingsFirstMatesListedAsWork" = "يُدرج %1$@ هذا الكمبيوتر كجهاز يشغّل العمل، لكن لا عمل يعمل هنا";
-"settingsFirstMatesRunsWork" = "يشغّل هذا الكمبيوتر عمله";
+"settingsFirstMatesRunsWork" = "يأخذ هذا الحاسوب العمل له";
 "settingsFirstMatesSay" = "تعرض النافذة واحدًا في كل مرة. بدّل من أعلى النافذة أو من هنا.";
 "settingsFirstMatesSwitch" = "تبديل";
 "settingsFirstMatesSwitchNamed" = "التبديل إلى %1$@";
@@ -6353,6 +6376,7 @@
 "viewBrowserAddressUpdateThere" = "حدّث Infinitary على %1$@ قبل كتابة عنوان هنا.";
 "viewBrowserHttpUpdateThere" = "حدّث Infinitary على %1$@ قبل فتح موقع عبر http هنا.";
 "viewControlOnAgain" = "يمكن لهذا الحاسوب التحكم في نائب القبطان على %1$@ مجددًا.";
+"viewDevicesAddAbilitiesUpdateThere" = "حدّث Infinitary على %1$@ قبل اختيار ما يمكن للحاسوب فعله عند إضافته.";
 "viewFromHomeOnly" = "هذا موجود في الإعدادات على %1$@ فقط. اختره من هذه البطاقة هناك.";
 "viewFromHomeOnlyThere" = "هذا موجود في الإعدادات على حاسوب نائب القبطان فقط. اختره من هذه البطاقة هناك.";
 "viewGoogleUpdateThere" = "حدّث Infinitary على %1$@ لتسجيل الدخول إلى Google من هنا.";

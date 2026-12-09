@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { fileSizeWords } from "./attachments";
+import { abilityGrantSchema } from "./deviceAbilities";
 import { COMPUTER, HERE } from "./deviceNames";
 import { type DeviceView, deviceLabel, deviceViewSchema, userDisplayName } from "./devices";
 import * as m from "./i18n/messages.generated.ts";
@@ -324,6 +325,11 @@ export const remoteLoginAddOptionsSchema = z.strictObject({
    * keeps none of it.
    */
   password: z.string().min(1).max(1024).optional(),
+  /**
+   * What the add form allowed the computer (docs/devices.md, "Choosing what
+   * it can do"); absent, both. The home keeps it with the link it makes there.
+   */
+  abilities: abilityGrantSchema.optional(),
 });
 export type RemoteLoginAddOptions = z.infer<typeof remoteLoginAddOptionsSchema>;
 

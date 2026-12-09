@@ -2,8 +2,10 @@ import { z } from "zod";
 import { appFollowReportSchema } from "./appFollow";
 import { shortCommit } from "./buildIdentity";
 import {
+  abilityGrantSchema,
   type DeviceAbilities,
   deviceAbilitiesSchema,
+  deviceAbilitySchema,
   kindHasControl,
   kindHasWork,
 } from "./deviceAbilities";
@@ -16,6 +18,7 @@ import { phoneTailscaleSchema } from "./tailscale";
 import { updateLetGoSchema, updateWorkSchema } from "./update";
 import { deviceWorkSetupSchema } from "./workSetup";
 
+export { deviceJoinedLine } from "./deviceJoined";
 export { dialAddressSchema, splitDialAddress, typedDialAddress } from "./dialAddress";
 
 /**
@@ -287,6 +290,13 @@ export const pairingLinkSchema = z.strictObject({
    * One optional part, so a link without it reads as before.
    */
   also: z.array(dialAddressSchema).max(PAIRING_LINK_ALSO_MAX).optional(),
+  /**
+   * The one switch the link grants alone, when its add form turned the
+   * other off (docs/devices.md, "Choosing what it can do"); absent, both.
+   * Only words read it: the home keeps what the form allowed with the link
+   * and grants no more, whatever a device says.
+   */
+  can: deviceAbilitySchema.optional(),
 });
 export type PairingLink = z.infer<typeof pairingLinkSchema>;
 
@@ -297,6 +307,7 @@ const LINK_PARTS = {
   code: "code",
   via: "via",
   also: "also",
+  can: "can",
 } as const;
 
 export function buildPairingLink(link: PairingLink): string {
@@ -308,6 +319,7 @@ export function buildPairingLink(link: PairingLink): string {
     code: parsed.code,
     ...(parsed.via ? { via: parsed.via } : {}),
     ...(parsed.also?.length ? { also: parsed.also.join(",") } : {}),
+    ...(parsed.can ? { can: parsed.can } : {}),
   });
   return `${PAIRING_LINK_PREFIX}${query.toString()}`;
 }
@@ -938,6 +950,12 @@ export const deviceInviteRequestSchema = z.strictObject({
    * `another-user` for kind `work`, which only a command adds.
    */
   command: deviceCommandForSchema.optional(),
+  /**
+   * What the add form allowed the computer this link adds, only for kind
+   * `mac` and never for a phone (docs/devices.md, "Choosing what it can
+   * do"); absent, both. The home keeps it with the link.
+   */
+  abilities: abilityGrantSchema.optional(),
 });
 export type DeviceInviteRequest = z.infer<typeof deviceInviteRequestSchema>;
 
@@ -1067,53 +1085,6 @@ export {
 /** A macOS user's short name as the design names it: "Builder" for builder. */
 export function userDisplayName(user: string): string {
   return `${user.charAt(0).toUpperCase()}${user.slice(1)}`;
-}
-
-/** What a computer that runs work has, after it joined (design skill `components/devices/DevicesTab`). */
-function foundWords(found: FoundTools): string {
-  if (found.git && found.claudeCode) return "It has git and Claude Code, and no sign-ins yet.";
-  if (found.git) return "It has git, and no Claude Code or sign-ins yet.";
-  if (found.claudeCode) return "It has Claude Code, and no git or sign-ins yet.";
-  return "It has no git, Claude Code or sign-ins yet.";
-}
-
-/**
- * What the home says once a device joined: the feed line, and the words
- * Settings -> Devices' panel turns to. A Mac that joined at Firstmate's
- * first launch there says what it can do; one a command or its address set
- * up what it has there; another user on this Mac that it is set up to run
- * work only. One already on the list that used the link to find this Mac
- * again says only that.
- */
-export function deviceJoinedLine(joined: {
-  name: string;
-  kind: DeviceKind;
-  user?: string | undefined;
-  onThisMac?: boolean | undefined;
-  found?: FoundTools | undefined;
-  again?: boolean | undefined;
-  reachedOn?: "local" | "private" | undefined;
-}): string {
-  const way =
-    joined.reachedOn === "private"
-      ? ` It reached ${HERE.this} on your private network.`
-      : joined.reachedOn === "local"
-        ? ` It reached ${HERE.this} on this network.`
-        : "";
-  // A view finds this computer again as a view: it never runs work.
-  if (joined.again && joined.kind === "view")
-    return `${deviceLabel(joined)} found ${HERE.this} again. It can control your first mate.${way}`;
-  if (joined.again)
-    return `${deviceLabel(joined)} found ${HERE.this} again. It runs work as before.${way}`;
-  if (joined.kind === "view")
-    return `${joined.name} joined. It can control your first mate. Your first mate's tasks and conversation stay on ${HERE.this}.${way}`;
-  if (joined.kind === "mac" && !joined.found)
-    return `${joined.name} joined. It can control your first mate and run its work. Your first mate's tasks and conversation stay on ${HERE.this}.${way}`;
-  if (joined.onThisMac && joined.user)
-    return `Running as ${userDisplayName(joined.user)} is set up. It runs work only, and has no sign-ins yet.`;
-  return joined.found
-    ? `${joined.name} joined your devices. ${foundWords(joined.found)}${way}`
-    : `${joined.name} joined your devices.${way}`;
 }
 
 export function namesInWords(names: readonly string[]): string {

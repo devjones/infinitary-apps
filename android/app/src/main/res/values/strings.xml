@@ -1559,6 +1559,13 @@
     <string name="devicesAbilityCardWorkOffTitle">Stop giving %1$s work?</string>
     <string name="devicesAbilityCardWorkOn">New tasks can start there again.</string>
     <string name="devicesAbilityCardWorkOnTitle">Let %1$s take work again?</string>
+    <string name="devicesAddControlOnlyResult">Your first mate stays on %1$s. That computer can control it from Infinitary opened there and takes no work.</string>
+    <string name="devicesAddControlOnlyTitle">Add a computer that only controls your first mate</string>
+    <string name="devicesAddControlOnlyTitleNamed">Add your %1$s to only control your first mate</string>
+    <string name="devicesAddOnlyOpen">Open the form here with only that switch on, then add it by its address, a link or a command.</string>
+    <string name="devicesAddWorkOnlyResult">Your first mate stays on %1$s. That computer runs only the projects you give it and cannot control your first mate.</string>
+    <string name="devicesAddWorkOnlyTitle">Add a computer that only takes work</string>
+    <string name="devicesAddWorkOnlyTitleNamed">Add your %1$s to only take work</string>
     <string name="devicesAddressCardAdd">Add it</string>
     <string name="devicesAddressCardAsk">Only your click can add a computer, so I ask first.</string>
     <string name="devicesAddressCardNoAccount">This address names no account, so I sign in with your user name on %1$s. If your account there has another name, tell me first.</string>
@@ -1679,6 +1686,7 @@
     <string name="devicesJoinPasteSub">You make it there, in Settings → Devices, or by asking your first mate.</string>
     <string name="devicesJoinPickHint">Type your account, then pick your %1$s to fill its address.</string>
     <string name="devicesJoinReaching">Reaching the %2$s at %1$s…</string>
+    <string name="devicesJoinRefusedWorkOnly">That link only takes work, and %1$s only controls your first mate. Make a link there with Can control your first mate on.</string>
     <string name="devicesJoinSetUpChip">Set up from your first mate’s computer</string>
     <string name="devicesJoinSetUpCompare">When it adds this computer at %1$s, your first mate’s computer asks you to compare this line.</string>
     <string name="devicesJoinSetUpCopy">Copy</string>
@@ -1698,7 +1706,10 @@
     <string name="devicesJoinSetUpWaiting">Waiting for your first mate’s computer to add this one. This window then opens your first mate by itself.</string>
     <string name="devicesJoinShows">%2$s shows your first mate. Its cards, tasks and conversation stay on that %1$s.</string>
     <string name="devicesJoinStaysBeside">A first mate started outside this window runs here. Stop it first to join another computer from this window.</string>
+    <string name="devicesJoinTakeWork">Take work for it</string>
     <string name="devicesJoinTryAgain">Try again</string>
+    <string name="devicesJoinWorkOnly">This link lets %3$s take work for the first mate on the %2$s at %1$s. It cannot control it.</string>
+    <string name="devicesJoinWorkOnlySay">It runs only the projects you give it, with sign-ins of its own.</string>
     <string name="devicesJoinYourAccount">Your account</string>
     <string name="devicesKeepsOwnCopy">Runs a copy of Infinitary of its own</string>
     <string name="devicesMoveLookOff">Your first mate cannot look for space while the Computer cleanup runbook is off. Turn it on in Settings, Runbooks, first.</string>
@@ -1814,6 +1825,9 @@
     <string name="devicesSourceTooOldNext">Install the newest Infinitary release there, then choose Match again.</string>
     <string name="devicesSourceWentBack">%1$s went back to the copy it ran before, because its build of this computer\'s code did not reach this computer in time.</string>
     <string name="devicesTakesNoWork">%1$s takes no work. Turn on Can take work for it in Settings → Devices.</string>
+    <string name="devicesTerminalControlOnly">It can control your first mate from Infinitary opened on %1$s, and takes no work.</string>
+    <string name="devicesTerminalJoinedControlOnly">Joined. %1$s takes no work for %2$s.</string>
+    <string name="devicesTerminalWorkOnly">It takes work only and cannot control your first mate.</string>
     <string name="devicesUpdateApp">Update app</string>
     <string name="devicesUpdateAppNamed">Update the app on %1$s</string>
     <string name="devicesUpdateLater">Update later</string>
@@ -1914,6 +1928,12 @@
     <string name="feedClaudeBypassWithheld">a Claude Code policy leaves this crewmate neither permission bypass nor auto mode, so it cannot run commands or edit files</string>
     <string name="feedComputerControlOff">%1$s can no longer control your first mate.%2$s</string>
     <string name="feedComputerControlOn">%1$s can control your first mate now.%2$s</string>
+    <string name="feedComputerJoinedControlOnly">%2$s joined. It can control your first mate and takes no work. Your first mate\'s tasks and conversation stay on %1$s.</string>
+    <string name="feedComputerJoinedControlOnlyLocal">%2$s joined. It can control your first mate and takes no work. Your first mate\'s tasks and conversation stay on %1$s. It reached %1$s on this network.</string>
+    <string name="feedComputerJoinedControlOnlyPrivate">%2$s joined. It can control your first mate and takes no work. Your first mate\'s tasks and conversation stay on %1$s. It reached %1$s on your private network.</string>
+    <string name="feedComputerJoinedWorkOnly">%1$s joined. It takes work only and cannot control your first mate.</string>
+    <string name="feedComputerJoinedWorkOnlyLocal">%2$s joined. It takes work only and cannot control your first mate. It reached %1$s on this network.</string>
+    <string name="feedComputerJoinedWorkOnlyPrivate">%2$s joined. It takes work only and cannot control your first mate. It reached %1$s on your private network.</string>
     <string name="feedComputerLeft">%1$s left.</string>
     <string name="feedComputerOtherFirstMate">%2$s runs work for another first mate now. Its work on %3$s stops when you remove it %1$s.</string>
     <string name="feedComputerOutOfReach">%2$s is out of reach. Its work on %3$s catches up %1$s when it is back.</string>
@@ -4919,6 +4939,7 @@
     <string name="settingsDevicesAddByCommandWhen">You can type in Terminal there.</string>
     <string name="settingsDevicesAddByLink">Paste a link into Infinitary there</string>
     <string name="settingsDevicesAddByLinkWhen">You’re at that computer, or it is a Windows PC.</string>
+    <string name="settingsDevicesAddCanRunLater">Can run your first mate is set later, on its row.</string>
     <string name="settingsDevicesAddComputer">A computer</string>
     <string name="settingsDevicesAddFailed">Could not add this computer.</string>
     <string name="settingsDevicesAddIt">Add it</string>
@@ -5072,6 +5093,7 @@
     <string name="settingsDevicesPanelCommandLabel">New command · another computer</string>
     <string name="settingsDevicesPanelCommandNetwork">It gets Infinitary from this computer, so both need the same network.</string>
     <string name="settingsDevicesPanelCommandRun">Run this once in Terminal on the other computer, as the user who should run its work.</string>
+    <string name="settingsDevicesPanelControlOnly">It adds a computer that can control your first mate and takes no work.</string>
     <string name="settingsDevicesPanelCopyCommand">Copy command</string>
     <string name="settingsDevicesPanelCopyLink">Copy link</string>
     <string name="settingsDevicesPanelLinkLabel">New link</string>
@@ -5088,6 +5110,7 @@
     <string name="settingsDevicesPanelUserCommandLogIn">Log in as the user who should run the work, and run this once in Terminal.</string>
     <string name="settingsDevicesPanelUserCommandLogInWindows">Sign in to Windows as the user who should run the work, install Infinitary there, and run this once in PowerShell.</string>
     <string name="settingsDevicesPanelUserCommandSwitchBack">Switch back when it says it joined.</string>
+    <string name="settingsDevicesPanelWorkOnly">It adds a computer that takes work only and cannot control your first mate.</string>
     <string name="settingsDevicesPhoneAppCodeLabel">Scan this code with your phone’s camera to open Infinitary on the App Store</string>
     <string name="settingsDevicesPhoneCodeLabel">Scan this code inside Infinitary on your phone</string>
     <string name="settingsDevicesPhonePlayCodeLabel">Scan this code with your phone’s camera to open Infinitary on Google Play</string>
@@ -5277,7 +5300,7 @@
     <string name="settingsDevicesWorksOnce">works once · %1$s left</string>
     <string name="settingsFirstMatesLabel">Your first mates</string>
     <string name="settingsFirstMatesListedAsWork">%1$s lists this computer as one that runs work; none runs here</string>
-    <string name="settingsFirstMatesRunsWork">This computer runs its work</string>
+    <string name="settingsFirstMatesRunsWork">This computer takes work for it</string>
     <string name="settingsFirstMatesSay">The window shows one at a time. Switch at the top of the window, or here.</string>
     <string name="settingsFirstMatesSwitch">Switch</string>
     <string name="settingsFirstMatesSwitchNamed">Switch to %1$s</string>
@@ -7251,6 +7274,7 @@
     <string name="viewBrowserAddressUpdateThere">Update Infinitary on %1$s before typing an address here.</string>
     <string name="viewBrowserHttpUpdateThere">Update Infinitary on %1$s before opening a site over http here.</string>
     <string name="viewControlOnAgain">This computer can control your first mate on %1$s again.</string>
+    <string name="viewDevicesAddAbilitiesUpdateThere">Update Infinitary on %1$s before choosing what a computer can do as you add it.</string>
     <string name="viewFromHomeOnly">This is in Settings on %1$s only. Choose it on this card there.</string>
     <string name="viewFromHomeOnlyThere">This is in Settings on your first mate\'s computer only. Choose it on this card there.</string>
     <string name="viewGoogleUpdateThere">Update Infinitary on %1$s to sign in to Google from here.</string>

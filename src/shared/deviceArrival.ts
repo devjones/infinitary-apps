@@ -15,7 +15,8 @@ export type DeviceMake = z.infer<typeof deviceMakeSchema>;
  * panel by + A phone's rule (getting the app first when no phone is
  * listed, so nothing is made yet), remove a device,
  * add the Mac at an address over Remote Login, open + A computer's address
- * form for one the captain will name there, or update Firstmate on a Mac
+ * form for one the captain will name there, with only one switch on when
+ * `can` says, or update Firstmate on a Mac
  * added that way - with `now`, Update now, which waits for no running work -
  * or open a computer's row to turn one of its switches.
  */
@@ -23,7 +24,7 @@ export type DeviceArrival =
   | { make: DeviceMake | "phone" }
   | { remove: string }
   | { add: string }
-  | { addressForm: true }
+  | { addressForm: true; can?: DeviceAbility }
   | { update: string; now?: true }
   | { tailscale: boolean }
   | { ability: { deviceId: string; ability: DeviceAbility; on: boolean } };
@@ -35,6 +36,7 @@ export function deviceArrival(effect: {
   remove?: string | undefined;
   add?: string | undefined;
   addressForm?: true | undefined;
+  addFormCan?: DeviceAbility | undefined;
   update?: string | undefined;
   updateNow?: string | undefined;
   tailscale?: boolean | undefined;
@@ -47,6 +49,9 @@ export function deviceArrival(effect: {
   if (effect.add) return { pendingDeviceArrival: { add: effect.add } };
   // Its own field too, so a view from before opens Devices and opens nothing.
   if (effect.addressForm) return { pendingDeviceArrival: { addressForm: true } };
+  // The form with only one switch on, its own field for the same reason.
+  if (effect.addFormCan)
+    return { pendingDeviceArrival: { addressForm: true, can: effect.addFormCan } };
   // Update now on a let-go update's card: no wait for the work there (docs/devices.md).
   if (effect.updateNow) return { pendingDeviceArrival: { update: effect.updateNow, now: true } };
   if (effect.update) return { pendingDeviceArrival: { update: effect.update } };

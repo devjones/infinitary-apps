@@ -1325,6 +1325,13 @@
 "devicesAbilityCardWorkOffTitle" = "Ngừng giao việc cho %1$@?";
 "devicesAbilityCardWorkOn" = "Các tác vụ mới lại có thể bắt đầu ở đó.";
 "devicesAbilityCardWorkOnTitle" = "Cho %1$@ nhận công việc trở lại?";
+"devicesAddControlOnlyResult" = "Thuyền phó của bạn vẫn ở trên %1$@. Máy tính kia có thể điều khiển thuyền phó từ Infinitary mở ở đó và không nhận công việc.";
+"devicesAddControlOnlyTitle" = "Thêm máy tính chỉ để điều khiển thuyền phó của bạn";
+"devicesAddControlOnlyTitleNamed" = "Thêm %1$@ của bạn chỉ để điều khiển thuyền phó";
+"devicesAddOnlyOpen" = "Mở biểu mẫu tại đây với chỉ công tắc đó được bật, sau đó thêm máy bằng địa chỉ, liên kết hoặc lệnh.";
+"devicesAddWorkOnlyResult" = "Thuyền phó của bạn vẫn ở trên %1$@. Máy tính kia chỉ chạy các dự án bạn giao cho nó và không thể điều khiển thuyền phó của bạn.";
+"devicesAddWorkOnlyTitle" = "Thêm máy tính chỉ để nhận công việc";
+"devicesAddWorkOnlyTitleNamed" = "Thêm %1$@ của bạn chỉ để nhận công việc";
 "devicesAddressCardAdd" = "Thêm máy này";
 "devicesAddressCardAsk" = "Chỉ cú nhấp chuột của bạn mới có thể thêm một máy tính, nên tôi hỏi trước.";
 "devicesAddressCardNoAccount" = "Địa chỉ này không ghi tên tài khoản, nên tôi sẽ đăng nhập bằng tên người dùng của bạn trên %1$@. Nếu tài khoản của bạn ở đó có tên khác, hãy cho tôi biết trước.";
@@ -1433,6 +1440,7 @@
 "devicesJoinPasteSub" = "Bạn tạo liên kết ở đó trong Cài đặt → Thiết bị, hoặc nhờ thuyền phó của bạn.";
 "devicesJoinPickHint" = "Nhập tài khoản của bạn, sau đó chọn %1$@ để tự điền địa chỉ.";
 "devicesJoinReaching" = "Đang liên lạc với %2$@ tại %1$@…";
+"devicesJoinRefusedWorkOnly" = "Liên kết này chỉ nhận công việc, còn %1$@ chỉ điều khiển thuyền phó của bạn. Hãy tạo ở đó một liên kết với “Có thể điều khiển thuyền phó của bạn” được bật.";
 "devicesJoinSetUpChip" = "Thiết lập từ máy tính của thuyền phó";
 "devicesJoinSetUpCompare" = "Khi thêm máy tính này tại %1$@, máy tính của thuyền phó sẽ yêu cầu bạn đối chiếu dòng này.";
 "devicesJoinSetUpCopy" = "Sao chép";
@@ -1452,7 +1460,10 @@
 "devicesJoinSetUpWaiting" = "Đang chờ máy tính của thuyền phó thêm máy tính này. Sau đó cửa sổ này sẽ tự mở thuyền phó của bạn.";
 "devicesJoinShows" = "%2$@ hiển thị thuyền phó của bạn. Các thẻ, tác vụ và cuộc trò chuyện của thuyền phó vẫn ở trên %1$@ đó.";
 "devicesJoinStaysBeside" = "Một thuyền phó được khởi chạy bên ngoài cửa sổ này đang chạy ở đây. Hãy dừng nó trước để tham gia một máy tính khác từ cửa sổ này.";
+"devicesJoinTakeWork" = "Nhận công việc cho thuyền phó";
 "devicesJoinTryAgain" = "Thử lại";
+"devicesJoinWorkOnly" = "Liên kết này cho phép %3$@ nhận công việc cho thuyền phó trên %2$@ tại %1$@. Máy này không thể điều khiển thuyền phó đó.";
+"devicesJoinWorkOnlySay" = "Máy chỉ chạy các dự án bạn giao, với các đăng nhập riêng.";
 "devicesJoinYourAccount" = "Tài khoản của bạn";
 "devicesKeepsOwnCopy" = "Chạy một bản sao Infinitary riêng";
 "devicesMoveLookOff" = "Thuyền phó của bạn không thể tìm dung lượng trống khi quy trình Dọn dẹp máy tính đang tắt. Hãy bật nó trong Cài đặt, Quy trình trước.";
@@ -1568,6 +1579,9 @@
 "devicesSourceTooOldNext" = "Hãy cài đặt bản phát hành Infinitary mới nhất ở đó, sau đó chọn Khớp lại.";
 "devicesSourceWentBack" = "%1$@ đã quay lại bản sao đã chạy trước đó, vì bản dựng từ mã của máy tính này không kịp liên lạc với máy tính này.";
 "devicesTakesNoWork" = "%1$@ không nhận công việc. Bật Có thể nhận công việc cho máy này trong Cài đặt → Thiết bị.";
+"devicesTerminalControlOnly" = "Máy này có thể điều khiển thuyền phó của bạn từ Infinitary mở trên %1$@, và không nhận công việc.";
+"devicesTerminalJoinedControlOnly" = "Đã tham gia. %1$@ không nhận công việc cho %2$@.";
+"devicesTerminalWorkOnly" = "Máy này chỉ nhận công việc và không thể điều khiển thuyền phó của bạn.";
 "devicesUpdateApp" = "Cập nhật ứng dụng";
 "devicesUpdateAppNamed" = "Cập nhật ứng dụng trên %1$@";
 "devicesUpdateLater" = "Cập nhật sau";
@@ -1660,6 +1674,12 @@
 "feedClaudeBypassWithheld" = "một chính sách của Claude Code không cho thủy thủ này dùng chế độ bỏ qua quyền lẫn chế độ tự động, nên thủy thủ này không thể chạy lệnh hay sửa tệp";
 "feedComputerControlOff" = "%1$@ không còn điều khiển được thuyền phó của bạn.%2$@";
 "feedComputerControlOn" = "%1$@ giờ có thể điều khiển thuyền phó của bạn.%2$@";
+"feedComputerJoinedControlOnly" = "%2$@ đã tham gia. Máy này có thể điều khiển thuyền phó của bạn và không nhận công việc. Các tác vụ và cuộc trò chuyện của thuyền phó vẫn ở trên %1$@.";
+"feedComputerJoinedControlOnlyLocal" = "%2$@ đã tham gia. Máy này có thể điều khiển thuyền phó của bạn và không nhận công việc. Các tác vụ và cuộc trò chuyện của thuyền phó vẫn ở trên %1$@. Máy đã liên lạc với %1$@ qua mạng này.";
+"feedComputerJoinedControlOnlyPrivate" = "%2$@ đã tham gia. Máy này có thể điều khiển thuyền phó của bạn và không nhận công việc. Các tác vụ và cuộc trò chuyện của thuyền phó vẫn ở trên %1$@. Máy đã liên lạc với %1$@ qua mạng riêng của bạn.";
+"feedComputerJoinedWorkOnly" = "%1$@ đã tham gia. Máy này chỉ nhận công việc và không thể điều khiển thuyền phó của bạn.";
+"feedComputerJoinedWorkOnlyLocal" = "%2$@ đã tham gia. Máy này chỉ nhận công việc và không thể điều khiển thuyền phó của bạn. Máy đã liên lạc với %1$@ qua mạng này.";
+"feedComputerJoinedWorkOnlyPrivate" = "%2$@ đã tham gia. Máy này chỉ nhận công việc và không thể điều khiển thuyền phó của bạn. Máy đã liên lạc với %1$@ qua mạng riêng của bạn.";
 "feedComputerLeft" = "%1$@ đã rời khỏi.";
 "feedComputerOtherFirstMate" = "%2$@ hiện đang chạy công việc cho một thuyền phó khác. Công việc của nó trên %3$@ sẽ dừng khi bạn gỡ bỏ nó %1$@.";
 "feedComputerOutOfReach" = "%2$@ đang ngoài tầm với. Công việc của nó trên %3$@ sẽ đồng bộ lại %1$@ khi máy tính quay lại.";
@@ -4245,6 +4265,7 @@
 "settingsDevicesAddByCommandWhen" = "Bạn có thể gõ lệnh trong Terminal ở máy đó.";
 "settingsDevicesAddByLink" = "Dán một liên kết vào Infinitary ở máy đó";
 "settingsDevicesAddByLinkWhen" = "Bạn đang ngồi trước máy tính đó, hoặc đó là máy tính Windows.";
+"settingsDevicesAddCanRunLater" = "Công tắc Có thể chạy thuyền phó của bạn được đặt sau, ở hàng của máy đó.";
 "settingsDevicesAddComputer" = "Một máy tính";
 "settingsDevicesAddFailed" = "Không thể thêm máy tính này.";
 "settingsDevicesAddIt" = "Thêm máy này";
@@ -4390,6 +4411,7 @@
 "settingsDevicesPanelCommandLabel" = "Lệnh mới · máy tính khác";
 "settingsDevicesPanelCommandNetwork" = "Máy đó lấy Infinitary từ máy tính này, nên cả hai cần cùng một mạng.";
 "settingsDevicesPanelCommandRun" = "Chạy lệnh này một lần trong Terminal trên máy tính kia, dưới tên người dùng sẽ chạy công việc.";
+"settingsDevicesPanelControlOnly" = "Thao tác này thêm một máy tính có thể điều khiển thuyền phó của bạn và không nhận công việc.";
 "settingsDevicesPanelCopyCommand" = "Sao chép lệnh";
 "settingsDevicesPanelCopyLink" = "Sao chép liên kết";
 "settingsDevicesPanelLinkLabel" = "Liên kết mới";
@@ -4406,6 +4428,7 @@
 "settingsDevicesPanelUserCommandLogIn" = "Đăng nhập dưới tên người dùng sẽ chạy công việc, rồi chạy lệnh này một lần trong Terminal.";
 "settingsDevicesPanelUserCommandLogInWindows" = "Đăng nhập Windows dưới tên người dùng sẽ chạy công việc, cài Infinitary ở đó, rồi chạy lệnh này một lần trong PowerShell.";
 "settingsDevicesPanelUserCommandSwitchBack" = "Chuyển lại khi màn hình báo đã tham gia.";
+"settingsDevicesPanelWorkOnly" = "Thao tác này thêm một máy tính chỉ nhận công việc và không thể điều khiển thuyền phó của bạn.";
 "settingsDevicesPhoneAppCodeLabel" = "Quét mã này bằng camera điện thoại để mở Infinitary trên App Store";
 "settingsDevicesPhoneCodeLabel" = "Quét mã này bên trong Infinitary trên điện thoại của bạn";
 "settingsDevicesPhonePlayCodeLabel" = "Quét mã này bằng camera điện thoại để mở Infinitary trên Google Play";
@@ -4567,7 +4590,7 @@
 "settingsDevicesWorksOnce" = "dùng một lần · còn %1$@";
 "settingsFirstMatesLabel" = "Các thuyền phó của bạn";
 "settingsFirstMatesListedAsWork" = "%1$@ ghi máy tính này là máy chạy công việc; nhưng không có công việc nào chạy ở đây";
-"settingsFirstMatesRunsWork" = "Máy tính này chạy công việc của thuyền phó đó";
+"settingsFirstMatesRunsWork" = "Máy tính này nhận công việc cho thuyền phó đó";
 "settingsFirstMatesSay" = "Cửa sổ hiện từng thuyền phó một. Chuyển ở đầu cửa sổ, hoặc tại đây.";
 "settingsFirstMatesSwitch" = "Chuyển";
 "settingsFirstMatesSwitchNamed" = "Chuyển sang %1$@";
@@ -6353,6 +6376,7 @@
 "viewBrowserAddressUpdateThere" = "Cập nhật Infinitary trên %1$@ trước khi nhập địa chỉ ở đây.";
 "viewBrowserHttpUpdateThere" = "Cập nhật Infinitary trên %1$@ trước khi mở trang qua http ở đây.";
 "viewControlOnAgain" = "Máy tính này lại có thể điều khiển thuyền phó của bạn trên %1$@.";
+"viewDevicesAddAbilitiesUpdateThere" = "Cập nhật Infinitary trên %1$@ trước khi chọn những gì một máy tính làm được khi bạn thêm nó.";
 "viewFromHomeOnly" = "Mục này chỉ có trong Cài đặt trên %1$@. Hãy chọn trên thẻ này ở máy đó.";
 "viewFromHomeOnlyThere" = "Mục này chỉ có trong Cài đặt trên máy tính của thuyền phó. Hãy chọn trên thẻ này ở máy đó.";
 "viewGoogleUpdateThere" = "Cập nhật Infinitary trên %1$@ để đăng nhập Google từ đây.";

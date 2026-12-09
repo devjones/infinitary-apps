@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import {
   ADDED_ADDRESSES_MAX,
@@ -13,6 +13,12 @@ import {
 } from "@shared/devices";
 import { remoteLoginAddressSchema } from "@shared/remoteLogin";
 import { z } from "zod";
+
+/** A saved file in `dir` read through its schema; undefined when it is not there, and throws when it cannot be read. */
+export function readSaved<T>(dir: string, file: string, schema: z.ZodType<T>): T | undefined {
+  const path = join(dir, file);
+  return existsSync(path) ? schema.parse(JSON.parse(readFileSync(path, "utf8"))) : undefined;
+}
 
 /**
  * The files `DevicePairing` keeps in `userData/devices/` (docs/devices.md):

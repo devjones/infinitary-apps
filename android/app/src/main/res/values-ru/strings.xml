@@ -1675,6 +1675,13 @@
     <string name="devicesAbilityCardWorkOffTitle">Больше не давать задачи компьютеру %1$s?</string>
     <string name="devicesAbilityCardWorkOn">Там снова смогут начинаться новые задачи.</string>
     <string name="devicesAbilityCardWorkOnTitle">Снова давать задачи компьютеру %1$s?</string>
+    <string name="devicesAddControlOnlyResult">Ваш старпом не покинет %1$s. Тот компьютер сможет управлять им из открытого там Infinitary и не будет брать работу.</string>
+    <string name="devicesAddControlOnlyTitle">Добавить компьютер, который только управляет старпомом</string>
+    <string name="devicesAddControlOnlyTitleNamed">Добавить %1$s, чтобы он только управлял старпомом</string>
+    <string name="devicesAddOnlyOpen">Откройте здесь форму, где включён только этот переключатель, и добавьте компьютер по адресу, ссылке или команде.</string>
+    <string name="devicesAddWorkOnlyResult">Ваш старпом не покинет %1$s. Тот компьютер будет выполнять только проекты, которые вы ему дадите, и не сможет управлять старпомом.</string>
+    <string name="devicesAddWorkOnlyTitle">Добавить компьютер, который только берёт работу</string>
+    <string name="devicesAddWorkOnlyTitleNamed">Добавить %1$s, чтобы он только брал работу</string>
     <string name="devicesAddressCardAdd">Добавить</string>
     <string name="devicesAddressCardAsk">Добавить компьютер можно только по вашему нажатию, поэтому я сначала спрашиваю.</string>
     <string name="devicesAddressCardNoAccount">В этом адресе не указан аккаунт, поэтому я войду на компьютер %1$s под вашим именем пользователя. Если ваш аккаунт там называется иначе, сначала скажите мне.</string>
@@ -1801,6 +1808,7 @@
     <string name="devicesJoinPasteSub">Её можно создать там в разделе Настройки → Устройства или попросить об этом старпома.</string>
     <string name="devicesJoinPickHint">Введите аккаунт, затем выберите свой %1$s, чтобы подставить его адрес.</string>
     <string name="devicesJoinReaching">Подключение: %2$s по адресу %1$s…</string>
+    <string name="devicesJoinRefusedWorkOnly">Эта ссылка только для работы, а %1$s только управляет старпомом. Создайте там ссылку с включённым «Может управлять вашим старпомом».</string>
     <string name="devicesJoinSetUpChip">Настроить с компьютера старпома</string>
     <string name="devicesJoinSetUpCompare">Когда компьютер старпома будет добавлять этот компьютер по адресу %1$s, он попросит вас сверить эту строку.</string>
     <string name="devicesJoinSetUpCopy">Копировать</string>
@@ -1820,7 +1828,10 @@
     <string name="devicesJoinSetUpWaiting">Ждём, когда компьютер старпома добавит этот. Затем это окно само откроет вашего старпома.</string>
     <string name="devicesJoinShows">%2$s показывает вашего старпома. Его карточки, задачи и разговор хранит тот %1$s.</string>
     <string name="devicesJoinStaysBeside">Здесь работает старпом, запущенный не из этого окна. Чтобы подключиться из этого окна к другому компьютеру, сначала остановите его.</string>
+    <string name="devicesJoinTakeWork">Брать для него работу</string>
     <string name="devicesJoinTryAgain">Попробовать снова</string>
+    <string name="devicesJoinWorkOnly">С этой ссылкой %3$s берёт работу для старпома, который живёт по адресу %1$s (%2$s). Управлять им отсюда нельзя.</string>
+    <string name="devicesJoinWorkOnlySay">Он выполняет только проекты, которые вы ему дадите, и входит в собственные подписки.</string>
     <string name="devicesJoinYourAccount">Ваш аккаунт</string>
     <string name="devicesKeepsOwnCopy">Запускает собственную копию Infinitary</string>
     <string name="devicesMoveLookOff">Старпом не может искать место, пока руководство «Очистка компьютера» выключено. Сначала включите его в разделе Настройки → Руководства.</string>
@@ -1936,6 +1947,9 @@
     <string name="devicesSourceTooOldNext">Установите там новейший выпуск Infinitary, затем снова нажмите «Синхронизировать».</string>
     <string name="devicesSourceWentBack">Компьютер %1$s вернулся к прежней копии, потому что его сборка кода этого компьютера не вышла на связь с этим компьютером вовремя.</string>
     <string name="devicesTakesNoWork">Компьютер %1$s не берёт задачи. Включите для него «Может брать задачи» в разделе Настройки → Устройства.</string>
+    <string name="devicesTerminalControlOnly">Из Infinitary здесь можно будет управлять старпомом, а %1$s не будет брать работу.</string>
+    <string name="devicesTerminalJoinedControlOnly">Подключено. %1$s не берёт работу для %2$s.</string>
+    <string name="devicesTerminalWorkOnly">Он только берёт работу и не может управлять старпомом.</string>
     <string name="devicesUpdateApp">Обновить приложение</string>
     <string name="devicesUpdateAppNamed">Обновить приложение на устройстве %1$s</string>
     <string name="devicesUpdateLater">Обновить позже</string>
@@ -2040,6 +2054,12 @@
     <string name="feedClaudeBypassWithheld">политика Claude Code не оставляет этому члену экипажа ни обхода разрешений, ни автоматического режима, поэтому он не может выполнять команды и редактировать файлы</string>
     <string name="feedComputerControlOff">Компьютер %1$s больше не может управлять вашим старпомом.%2$s</string>
     <string name="feedComputerControlOn">Компьютер %1$s теперь может управлять вашим старпомом.%2$s</string>
+    <string name="feedComputerJoinedControlOnly">Компьютер %2$s подключился. Он может управлять старпомом и не берёт работу. Задачи и разговор старпома по-прежнему хранит %1$s.</string>
+    <string name="feedComputerJoinedControlOnlyLocal">Компьютер %2$s подключился. Он может управлять старпомом и не берёт работу. Задачи и разговор старпома по-прежнему хранит %1$s. Он нашёл %1$s в этой сети.</string>
+    <string name="feedComputerJoinedControlOnlyPrivate">Компьютер %2$s подключился. Он может управлять старпомом и не берёт работу. Задачи и разговор старпома по-прежнему хранит %1$s. Он нашёл %1$s через вашу частную сеть.</string>
+    <string name="feedComputerJoinedWorkOnly">Компьютер %1$s подключился. Он только берёт работу и не может управлять старпомом.</string>
+    <string name="feedComputerJoinedWorkOnlyLocal">Компьютер %2$s подключился. Он только берёт работу и не может управлять старпомом. Он нашёл %1$s в этой сети.</string>
+    <string name="feedComputerJoinedWorkOnlyPrivate">Компьютер %2$s подключился. Он только берёт работу и не может управлять старпомом. Он нашёл %1$s через вашу частную сеть.</string>
     <string name="feedComputerLeft">%1$s больше нет среди ваших устройств.</string>
     <string name="feedComputerOtherFirstMate">Компьютер %2$s теперь выполняет работу для другого старпома. Его работа над %3$s остановится, когда вы удалите его %1$s.</string>
     <string name="feedComputerOutOfReach">Компьютер %2$s вне досягаемости. Состояние его работы над %3$s обновится %1$s, когда он вернётся.</string>
@@ -5255,6 +5275,7 @@
     <string name="settingsDevicesAddByCommandWhen">Там можно работать в Терминале.</string>
     <string name="settingsDevicesAddByLink">Вставить ссылку в Infinitary там</string>
     <string name="settingsDevicesAddByLinkWhen">Вы за тем компьютером, или на нём Windows.</string>
+    <string name="settingsDevicesAddCanRunLater">«Может запускать старпома» настраивается позже, в строке компьютера.</string>
     <string name="settingsDevicesAddComputer">Компьютер</string>
     <string name="settingsDevicesAddFailed">Не удалось добавить этот компьютер.</string>
     <string name="settingsDevicesAddIt">Добавить</string>
@@ -5412,6 +5433,7 @@
     <string name="settingsDevicesPanelCommandLabel">Новая команда · другой компьютер</string>
     <string name="settingsDevicesPanelCommandNetwork">Другой компьютер получит Infinitary с этого, поэтому оба должны быть в одной сети.</string>
     <string name="settingsDevicesPanelCommandRun">Выполните это один раз в Терминале на другом компьютере, войдя как пользователь, который будет выполнять его работу.</string>
+    <string name="settingsDevicesPanelControlOnly">Добавляет компьютер, который может управлять старпомом и не берёт работу.</string>
     <string name="settingsDevicesPanelCopyCommand">Скопировать команду</string>
     <string name="settingsDevicesPanelCopyLink">Скопировать ссылку</string>
     <string name="settingsDevicesPanelLinkLabel">Новая ссылка</string>
@@ -5428,6 +5450,7 @@
     <string name="settingsDevicesPanelUserCommandLogIn">Войдите как пользователь, который будет выполнять работу, и выполните это один раз в Терминале.</string>
     <string name="settingsDevicesPanelUserCommandLogInWindows">Войдите в Windows как пользователь, который будет выполнять работу, установите там Infinitary и выполните это один раз в PowerShell.</string>
     <string name="settingsDevicesPanelUserCommandSwitchBack">Когда появится сообщение о подключении, переключитесь обратно.</string>
+    <string name="settingsDevicesPanelWorkOnly">Добавляет компьютер, который только берёт работу и не может управлять старпомом.</string>
     <string name="settingsDevicesPhoneAppCodeLabel">Отсканируйте этот код камерой телефона, чтобы открыть Infinitary в App Store</string>
     <string name="settingsDevicesPhoneCodeLabel">Отсканируйте этот код в Infinitary на телефоне</string>
     <string name="settingsDevicesPhonePlayCodeLabel">Отсканируйте этот код камерой телефона, чтобы открыть Infinitary в Google Play</string>
@@ -5631,7 +5654,7 @@
     <string name="settingsDevicesWorksOnce">действует один раз · осталось %1$s</string>
     <string name="settingsFirstMatesLabel">Ваши старпомы</string>
     <string name="settingsFirstMatesListedAsWork">Старпом на компьютере %1$s числит этот компьютер среди тех, что выполняют работу; здесь ничего не выполняется</string>
-    <string name="settingsFirstMatesRunsWork">Этот компьютер выполняет его работу</string>
+    <string name="settingsFirstMatesRunsWork">Этот компьютер берёт для него работу</string>
     <string name="settingsFirstMatesSay">Окно показывает одного за раз. Переключайтесь вверху окна или здесь.</string>
     <string name="settingsFirstMatesSwitch">Переключить</string>
     <string name="settingsFirstMatesSwitchNamed">Переключиться на %1$s</string>
@@ -7699,6 +7722,7 @@
     <string name="viewBrowserAddressUpdateThere">Обновите Infinitary на компьютере %1$s, чтобы вводить адрес здесь.</string>
     <string name="viewBrowserHttpUpdateThere">Обновите Infinitary на компьютере %1$s, чтобы открывать здесь сайты по http.</string>
     <string name="viewControlOnAgain">Этот компьютер снова может управлять вашим старпомом на компьютере %1$s.</string>
+    <string name="viewDevicesAddAbilitiesUpdateThere">Обновите Infinitary на компьютере %1$s, прежде чем выбирать, что может добавляемый компьютер.</string>
     <string name="viewFromHomeOnly">Этот параметр есть в Настройках только на компьютере %1$s. Выберите его там, в этой же карточке.</string>
     <string name="viewFromHomeOnlyThere">Этот параметр есть в Настройках только на компьютере вашего старпома. Выберите его там, в этой же карточке.</string>
     <string name="viewGoogleUpdateThere">Обновите Infinitary на компьютере %1$s, чтобы входить в Google отсюда.</string>

@@ -387,6 +387,12 @@ export const fmEventSchema = z.discriminatedUnion("type", [
     again: z.boolean().optional(),
     /** Where it reached this computer, when the socket says. */
     reachedOn: z.enum(["local", "private"]).optional(),
+    /**
+     * The one switch a computer with both parts joined with alone, when its
+     * link's add form turned the other off (docs/devices.md, "Choosing what
+     * it can do").
+     */
+    can: deviceAbilitySchema.optional(),
   }),
   /**
    * A step of adding a Mac by its address, updating Firstmate there, or

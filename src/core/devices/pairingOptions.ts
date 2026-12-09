@@ -1,5 +1,6 @@
 import type { NetworkInterfaceInfo } from "node:os";
 import type { FoundTools } from "@shared/connection";
+import type { AbilityChoice } from "@shared/deviceAbilities";
 import type { DeviceKind, DeviceView, HomeFirewall } from "@shared/devices";
 import type { Repeat } from "../restClock";
 import type { Locality } from "./locality";
@@ -20,6 +21,11 @@ export type Link = {
    * link existed (`./locality.ts`); absent, where its socket dialed from.
    */
   locality?: Locality;
+  /**
+   * What the add form allowed the computer that uses it, when it turned a
+   * switch off; absent, both (docs/devices.md, "Choosing what it can do").
+   */
+  grant?: AbilityChoice;
   /** The device that used it. */
   deviceId?: string;
 };

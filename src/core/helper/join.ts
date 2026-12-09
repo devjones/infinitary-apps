@@ -235,6 +235,7 @@ async function joinWith(options: JoinOptions): Promise<JoinOutcome> {
       options.device.user.name,
       background,
       used.grant.kind === "mac",
+      link.can,
     ),
   );
   return { ok: true, grant: used.grant, name: used.name, background, again: false };
@@ -294,7 +295,14 @@ async function findAgain(
   io.say(
     again
       ? helperWords.foundAgain(place, outcome.name, user, background)
-      : helperWords.joined(place, outcome.name, user, background, outcome.grant.kind === "mac"),
+      : helperWords.joined(
+          place,
+          outcome.name,
+          user,
+          background,
+          outcome.grant.kind === "mac",
+          link.can,
+        ),
   );
   return { ok: true, grant: outcome.grant, name: outcome.name, background, again };
 }
@@ -407,7 +415,7 @@ async function leaveFor(
           ...helperWords.askLeave(from),
           ...(options.fetched || options.agreed
             ? []
-            : helperWords.ask(place, options.device.user.name, options.platform)),
+            : helperWords.ask(place, options.device.user.name, options.platform, link.can)),
         ],
         helperWords.prompt,
       );
@@ -517,7 +525,7 @@ async function joinWithLink(
 
   if (!options.fetched && !options.agreed && !asked) {
     const answer = await io.ask(
-      helperWords.ask(place, options.device.user.name, options.platform),
+      helperWords.ask(place, options.device.user.name, options.platform, link.can),
       helperWords.prompt,
     );
     if (answer.trim().toLowerCase() !== "yes") return refuse("declined", helperWords.declined);
