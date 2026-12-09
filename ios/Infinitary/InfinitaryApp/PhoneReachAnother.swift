@@ -1,0 +1,100 @@
+import InfinitaryKit
+import SwiftUI
+
+/// Reach <name> at another address, inside the computer's own row on Settings' Your computer page while it is out of
+/// reach (docs/ios.md, "Moving the first mate"), under the out-of-reach line it answers. As a computer's window offers it
+/// under its Controlling row, a link opens a field and Try it in the row: the typed address is dialed once, pinned to
+/// the kept key, and kept first only when that computer answered there. Escape or Cancel closes the field and gives
+/// focus back to the link.
+struct PhoneReachAnother: View {
+    let session: ReadOnlySession
+    /// The page's keyboard focus, so the arrows reach the link as they reach the page's other rows.
+    var focus: FocusState<String?>.Binding
+    /// Moves the page's focus by one row from the link, down for 1 and up for -1.
+    var step: (Int) -> Void = { _ in }
+    @State private var open = false
+    @State private var typed = ""
+    @State private var trying = false
+    @State private var said: (text: String, reached: Bool)?
+    @FocusState private var typing: Bool
+
+    static let row = "reach-another-open" // i18n-exempt: a focus name, not shown
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: PhoneTheme.space2) {
+            if open { form } else { opener }
+            if let said {
+                Text(said.text).font(PhoneFont.caption)
+                    .foregroundStyle(said.reached ? PhoneTheme.text : PhoneTheme.warning)
+                    .accessibilityIdentifier("reach-another-said")
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("reach-another")
+        // Words about an address typed before go once the text changes.
+        .onChange(of: typed) { said = nil }
+    }
+
+    private var opener: some View {
+        Button(PhoneMessages.phoneReachHeading(name: session.mac.name), action: show)
+            .buttonStyle(.plain).font(PhoneFont.callout.weight(.semibold)).foregroundStyle(PhoneTheme.accent)
+            .multilineTextAlignment(.leading)
+            .frame(minHeight: 44, alignment: .leading).contentShape(Rectangle())
+            .accessibilityIdentifier("reach-another-open")
+            .focusable().focused(focus, equals: Self.row)
+            .onPlainKey(.return, show).onPlainKey(.space, show)
+            .onPlainKey(.downArrow) { step(1) }.onPlainKey(.upArrow) { step(-1) }
+    }
+
+    private var form: some View {
+        VStack(alignment: .leading, spacing: PhoneTheme.space2) {
+            TextField(PhoneMessages.phoneReachPlaceholder(), text: $typed)
+                .textFieldStyle(.phone).keyboardType(.URL)
+                .textInputAutocapitalization(.never).autocorrectionDisabled()
+                .submitLabel(.go).onSubmit(tryIt)
+                .focused($typing)
+                .onKeyPress(.escape) { close(); return .handled }
+                .accessibilityLabel(PhoneMessages.phoneReachLabel(name: session.mac.name))
+                .accessibilityIdentifier("reach-another-address")
+            Text(PhoneMessages.phoneReachHint(name: session.mac.name, port: String(PhoneContract.connectionPort)))
+                .font(PhoneFont.caption).foregroundStyle(PhoneTheme.secondary)
+            PhoneChoiceRow {
+                Button(PhoneMessages.phoneCommonCancel(), action: close)
+                    .buttonStyle(PhoneChoiceStyle(.secondary)).disabled(trying)
+                    .accessibilityIdentifier("reach-another-cancel")
+                Button(trying ? PhoneMessages.phoneReachTrying() : PhoneMessages.phoneReachTry(), action: tryIt)
+                    .buttonStyle(PhoneChoiceStyle(.primary))
+                    .disabled(trying || typed.trimmingCharacters(in: .whitespaces).isEmpty)
+                    .accessibilityIdentifier("reach-another-try")
+            }
+        }
+    }
+
+    private func show() {
+        said = nil; open = true; typing = true
+    }
+
+    private func close() {
+        guard !trying else { return }
+        open = false; said = nil; typing = false
+        focus.wrappedValue = Self.row
+    }
+
+    private func tryIt() {
+        guard !trying, !typed.trimmingCharacters(in: .whitespaces).isEmpty else { return }
+        // On an iPhone the keyboard covers the words below Try it, so it goes down before they come.
+        trying = true; said = nil; typing = false
+        let name = session.mac.name
+        Task {
+            let outcome = await session.reachAt(typed)
+            trying = false
+            switch outcome {
+            case .notAnAddress: said = (PhoneMessages.phoneReachNotAddress(), false)
+            case .reached(let at): said = (PhoneMessages.phoneReachReached(address: at, name: name), true)
+            case .otherKey(let at): said = (PhoneMessages.phoneReachOtherKey(address: at, name: name), false)
+            case .noAnswer(let at): said = (PhoneMessages.phoneReachNoAnswer(address: at), false)
+            }
+        }
+    }
+}

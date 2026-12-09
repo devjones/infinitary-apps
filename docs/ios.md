@@ -206,9 +206,10 @@ It dials every address at once, each as one TLS 1.3 handshake pinned to the pin 
 That computer ends each connection once its handshake is done, so the finished handshake is the answer: an address counts as reached only once the connection is ready, which needs the computer to have shown that key and proved it holds it; another key reads as another computer, a refused or dropped connection as refused, and no answer in 5 seconds as no answer.
 A lost answer is not sent again, and the Ready list then names the phone as not checked.
 
-Out of reach, Your computer also offers **Reach it at another address**, as a computer's own window does under its Controlling row (`docs/view.md`, "Out of reach: another address"; `PhoneReachAnotherSection.swift`): a field and **Try it**, where a host alone takes port 47623 and `host:port` or `[v6]:port` stand as typed (`PhoneMoveReach.typed`).
+Out of reach, the computer's row on Your computer also offers **Reach <name> at another address** under the line saying it is out of reach, as a computer's own window does under its Controlling row (`docs/view.md`, "Out of reach: another address"; `PhoneReachAnother.swift`): the link opens a field, **Cancel** and **Try it** in the row, where a host alone takes port 47623 and `host:port` or `[v6]:port` stand as typed (`PhoneMoveReach.typed`).
 Try it dials that address once, pinned to the kept pin; only an address where the computer answered with that key is kept, first in the paired record's addresses ahead of every address kept before, as a move's frame orders them (`PhoneHomeMove.followed`), and the phone dials again at once.
 Another computer's key, no answer or text that names no address keeps nothing, and a line under the field says which.
+From a keyboard the arrows reach the link as the page's first row, Return opens it, Return in the field tries the address, and Escape closes the field.
 Once the phone is in reach there, it gives that computer the address by `inf:devices:added-address:add` when its welcome lists `home-added-addresses`, as a window does; a lost answer is not sent again.
 
 ### Smooth while the crew works

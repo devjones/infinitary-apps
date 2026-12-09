@@ -29,6 +29,11 @@ extension PhoneJourney {
         computerDetails()
         let section = app.otherElements["reach-another"]
         XCTAssertTrue(section.waitForPresence(timeout: 10), app.debugDescription)
+        // The offer sits in the computer's row under its out-of-reach line, and opens the field there.
+        let opener = app.buttons["reach-another-open"]
+        XCTAssertTrue(opener.waitForPresence(timeout: 10), app.debugDescription)
+        picture("reach-another-link")
+        tapOnPhone(opener)
         let field = app.textFields["reach-another-address"]
         let tryIt = app.buttons["reach-another-try"]
         revealForProbe(tryIt, in: app.scrollViews.containing(.other, identifier: "reach-another").firstMatch)

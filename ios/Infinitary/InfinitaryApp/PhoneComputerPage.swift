@@ -86,11 +86,6 @@ struct PhoneComputerPage: View {
             if session.homeLost, let standbys = session.mac.standbys, !standbys.isEmpty {
                 PhoneTakeOverSection(session: session, standbys: standbys)
             }
-            // While it is out of reach the computer may answer at an address this phone does not keep, as after a
-            // move it could not follow; the sample has no computer to reach.
-            if session.homeLost, !session.isSample {
-                PhoneReachAnotherSection(session: session)
-            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .onAppear { model.lookAtOthers() }
@@ -144,7 +139,7 @@ struct PhoneComputerPage: View {
     }
 
     private var keptComputers: some View {
-        let order = model.kept.others.map(\.pin) + [Self.addRow]
+        let order = focusOrder
         return PhoneList {
             shownComputer
             ForEach(model.kept.others, id: \.pin) { mac in
@@ -174,13 +169,11 @@ struct PhoneComputerPage: View {
             .focusable().focused($focusedRow, equals: Self.addRow)
             .onPlainKey(.return) { choosingWay = true }
             .onPlainKey(.space) { choosingWay = true }
-            .onPlainKey(.upArrow) {
-                if let last = model.kept.others.last { focusedRow = last.pin }
-            }
+            .onPlainKey(.upArrow) { focusedRow = step(order, from: Self.addRow, by: -1) }
         }.buttonStyle(PhoneRowStyle()).frame(maxWidth: .infinity, alignment: .leading)
-            // With other computers kept, the page opens with the first of them focused, so a keyboard's arrows and
-            // Return reach the list at once.
-            .onAppear { if !model.kept.others.isEmpty { focusedRow = order.first } }
+            // With other computers kept, or a way to reach this one at another address, the page opens with the first
+            // of those rows focused, so a keyboard's arrows and Return reach the list at once.
+            .onAppear { if order.count > 1 { focusedRow = order.first } }
     }
 
     /// The computer shown, the list's first row: its glyph at the name's height, the name, its role, and under them
@@ -206,6 +199,11 @@ struct PhoneComputerPage: View {
                     VStack(alignment: .leading, spacing: 2) { PhoneReach(session: session, oneLine: true); reachedAddress }
                     VStack(alignment: .leading, spacing: 2) { PhoneReach(session: session); reachedAddress }
                 }
+                // While it is out of reach the computer may answer at an address this phone does not keep, as after a
+                // move it could not follow, so the way to give it one sits under the line saying it is out of reach.
+                if offersAnotherAddress { PhoneReachAnother(session: session, focus: $focusedRow) { offset in
+                    focusedRow = step(focusOrder, from: PhoneReachAnother.row, by: offset)
+                } }
             }
         }
         .padding(.horizontal, PhoneTheme.space4).padding(.vertical, PhoneTheme.space3)
@@ -228,6 +226,14 @@ struct PhoneComputerPage: View {
                 .accessibilityIdentifier("reached-address")
         }
     }
+
+    /// The rows a keyboard's arrows move among, in the page's order.
+    private var focusOrder: [String] {
+        (offersAnotherAddress ? [PhoneReachAnother.row] : []) + model.kept.others.map(\.pin) + [Self.addRow]
+    }
+
+    /// The sample has no computer to reach.
+    private var offersAnotherAddress: Bool { session.homeLost && !session.isSample }
 
     private static let addRow = "add-computer" // i18n-exempt: a focus name, not shown
 

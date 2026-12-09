@@ -306,7 +306,7 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
   ] },
   // Outside request #386: a move's reach check answered from the phone, and Reach it at another address out of reach.
   { parts: family("move"), files: [
-    "ios/Infinitary/InfinitaryApp/PhoneReachAnotherSection.swift",
+    "ios/Infinitary/InfinitaryApp/PhoneReachAnother.swift",
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneMoveReach.swift",
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/ReadOnlySession+MoveReach.swift",
     "tests/helpers/phoneMoveReach.ts",
