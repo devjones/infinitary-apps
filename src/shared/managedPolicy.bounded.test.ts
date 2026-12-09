@@ -440,8 +440,9 @@ describe("the built-in browser engine switch", () => {
  * It reaches the merge and the pick: whatever the sources and the pick, the
  * mode chosen is one every source allows, or Ask first alone. That the
  * session then asks its client for that mode, and lets go when it changes, is
- * checked in claudeBypassPolicy.integration.test.ts and
- * useOnHold.approval.test.ts, not here.
+ * checked in claudeBypassPolicy.integration.test.ts,
+ * useOnHold.approval.test.ts and crewSessions.approvalChange.test.ts, not
+ * here.
  */
 describe("the crew's approval modes and review rules", () => {
   const base = {
