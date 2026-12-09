@@ -98,8 +98,8 @@ export type OrgTelemetryOptions = {
  * processes, and a heartbeat, all only to the administrator's managed Claude
  * Code setup; and the report's own batches to that setup, kept on disk until
  * the collector takes them. Built once on every computer by
- * `createOrgTelemetry`, which the home's `createServices` and the work mode's
- * `startHelper` both call.
+ * `createOrgTelemetry`, which the home's `homeOrgTelemetry` and the work
+ * mode's `startHelper` both call.
  */
 export class OrgTelemetry {
   readonly spool: ManagedSpool;
