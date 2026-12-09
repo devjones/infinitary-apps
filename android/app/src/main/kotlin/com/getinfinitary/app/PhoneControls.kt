@@ -32,12 +32,15 @@ import dev.chrisbanes.haze.blur.hazeBlur
 /**
  * The phone's button, the Mac's row: a rounded rectangle at the control radius drawn 37 dp tall inside a 48 dp touch
  * area, its own width; the default filled with the accent, a danger choice in a red outline, the rest in a hairline.
+ * A muted button, the default while a required question waits, keeps only a faint hairline and muted words, as the
+ * iPhone's muted choice does; it still takes its press.
  */
 @Composable
 fun PhoneButton(
     label: String,
     primary: Boolean = false,
     danger: Boolean = false,
+    muted: Boolean = false,
     enabled: Boolean = true,
     tag: String? = null,
     onClick: () -> Unit,
@@ -51,6 +54,7 @@ fun PhoneButton(
         contentAlignment = Alignment.Center,
     ) {
         val face = when {
+            muted -> Modifier.border(1.dp, palette.line, shape)
             primary -> Modifier.background(palette.accent, shape)
             danger -> Modifier.border(1.dp, palette.danger, shape)
             else -> Modifier.border(1.dp, palette.lineStrong, shape)
@@ -61,6 +65,7 @@ fun PhoneButton(
             contentAlignment = Alignment.Center,
         ) {
             Text(label, style = PhoneFonts.callout, color = when {
+                muted -> palette.muted
                 primary -> palette.onAccent
                 danger -> palette.danger
                 else -> palette.text
