@@ -201049,8 +201049,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   var annotation = { enabled: false, mode: false, index: -1, current: null, queued: [], offered: false };
   var annotationControl = 'a,button,input,select,textarea,summary,label,[role=button],[contenteditable],[data-inf-action],[data-inf-draft]';
   function annotationParts() { return Array.from(document.querySelectorAll('[data-inf-target]')).filter(function(el) { return el.getClientRects().length && !el.matches(annotationControl); }); }
-  // Words selected in an option's label belong to its question; a press there still ticks the option.
-  var annotationWordsControl = annotationControl.replace(',label,', ',');
+  // Selected words are read, never pressed: words in a link (a task key's two parts among them), a button,
+  // a toggle's summary or an option's label belong to the part around them, while a press there keeps its
+  // own action. Only a field the person types in keeps its words to itself.
+  var annotationWordsControl = 'input,select,textarea,[contenteditable]';
   function annotationPart(node, words) {
     var el = node && (node.nodeType === 1 ? node : node.parentElement);
     if (!el || el.closest(words ? annotationWordsControl : annotationControl)) return null;
@@ -204803,7 +204805,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   window.addEventListener("keydown", framePressed, true);
   post({ type: "ready", reuseReads: true });
 })();`;
-  const FRAME_BRIDGE_SHA256 = "sha256-bviB9sM79MnxmLlje+LqTrIpcWkvxSVh9ToljH3SAuE=";
+  const FRAME_BRIDGE_SHA256 = "sha256-FgdToCGX21HV9gOs4Q1VhdsWmxGKBhTofU5lWTCglFM=";
   const APP_FRAME_SCHEME = "app-frame";
   const CARD_PICTURE_HOST = "images";
   const CARD_MEDIA_HOST = "media";
