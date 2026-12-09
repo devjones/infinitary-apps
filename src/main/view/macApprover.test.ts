@@ -18,7 +18,9 @@ import {
   SECRET_DEVICE_WORDS,
   SECRET_MAC_WORDS,
   SECRET_PC_WORDS,
+  SECRET_ROWS_WORDS,
   SECRETS_WORDS,
+  type SecretApprovals,
   type SecretEntryInput,
   secretRowField,
 } from "@shared/secrets";
@@ -139,7 +141,7 @@ function world() {
   const macCustody = disposableCustody();
   let touchId = true;
   let macConfirms = 0;
-  const approver = (able = true, custody = macCustody) =>
+  const approver = (able = true, custody = macCustody, reach = invoke) =>
     new MacApprover({
       host: () =>
         able
@@ -156,7 +158,7 @@ function world() {
           : undefined,
       label: () => "Studio Mac",
       home: () => "MacBook Pro",
-      invoke: (channel, args) => invoke(channel, args),
+      invoke: (channel, args) => reach(channel, args),
     });
   const pass = (label: string, card = cards.at(-1)) => {
     const action = card?.actions.find((one) => one.label === label);
@@ -299,43 +301,90 @@ describe("a Mac that approves Secrets uses for another computer", () => {
     expect(w.sent).toHaveLength(1);
   });
 
-  // INF-10968's plan, part 1: until approving devices answer several rows at
-  // once, a Mac window signs a shared card's rows one per press, oldest
-  // ticked row first, and never a row the press read unticked.
-  it("signs a shared card's oldest ticked row per press, skipping an unticked one", async () => {
-    const w = world();
-    await w.settings.put(INPUT);
-    const mac = w.approver();
-    await (await setUp(w, mac)).confirm();
+  // INF-10968's approved plan, part 2, for outside request #901 (a series of
+  // secret uses asked for the system password once per use): one press in a
+  // Mac window signs every row of a shared card it read ticked in one list,
+  // under one Touch ID, and the home refuses the row it read unticked; a home
+  // whose build lists no `infinitary-secrets-decision/2` (an older one) gets
+  // one row per press, oldest ticked row first, as before.
+  const sharedCard = async (w: ReturnType<typeof world>, round = 1) => {
     const cwd = realpathSync(scratchDir("mac-approver-rows-"));
     const crew = (task: string) =>
       w.settings.commandFor({ task }).inject({
-        id: `check-${task}`,
+        id: `check-${task}-${round}`,
         reason: "Check the planning key",
         cwd,
         argv: ["/bin/sh", "-c", "exit 0", task],
         env: { SERVICE_TOKEN: "calendar" },
       });
-    const [a, b, c] = [await crew("task-a"), await crew("task-b"), await crew("task-c")];
+    const rows = [await crew("task-a"), await crew("task-b"), await crew("task-c")];
     const card = w.cards.at(-1);
     expect(card?.title).toBe("Give secrets to 3 programs?");
-    await mac.refresh();
-    const allow = w.pass(SECRETS_WORDS.once, card);
     const boxes = (unticked: string[]) => ({
-      answers: [a, b, c].map(({ request }) => ({
+      answers: rows.map(({ request }) => ({
         name: secretRowField(request),
         values: unticked.includes(request) ? [] : ["allow"],
         changed: unticked.includes(request),
       })),
     });
-    expect(await mac.act(allow.card, allow.action, boxes([a.request]))).toEqual({});
-    await vi.waitFor(async () => expect(await w.state(b.request)).toBe("completed"));
-    expect(await w.state(a.request)).toBe("waiting");
-    expect(await w.state(c.request)).toBe("waiting");
+    return { rows, card, boxes };
+  };
+
+  it("signs a shared card's ticked rows in one list with one confirmation, and the home refuses the unticked one", async () => {
+    const w = world();
+    await w.settings.put(INPUT);
+    const mac = w.approver();
+    await (await setUp(w, mac)).confirm();
+    const { rows, card, boxes } = await sharedCard(w);
+    const [a, b, c] = rows.map(({ request }) => request) as [string, string, string];
+    await mac.refresh();
+    const homeConfirms = w.homeConfirms();
+    const allow = w.pass(SECRETS_WORDS.once, card);
+    expect(await mac.act(allow.card, allow.action, boxes([a]))).toEqual({});
+    expect(w.macConfirms()).toBe(1);
+    expect(w.homeConfirms()).toBe(homeConfirms);
+    await vi.waitFor(async () => expect(await w.state(b)).toBe("completed"));
+    await vi.waitFor(async () => expect(await w.state(c)).toBe("completed"));
+    const { history } = await w.settings.view();
+    expect(history.find((one) => one.request === a)?.state).toBe("denied");
+    expect(
+      [b, c].map((request) => history.find((one) => one.request === request)?.approval),
+    ).toEqual(["remote", "remote"]);
+    // A press that ticks no row signs nothing.
+    const { rows: more, card: next, boxes: unticked } = await sharedCard(w, 2);
+    await mac.refresh();
+    const none = w.pass(SECRETS_WORDS.once, next);
+    expect(
+      await mac.act(none.card, none.action, unticked(more.map(({ request }) => request))),
+    ).toEqual({
+      refusal: SECRET_ROWS_WORDS.noneTicked,
+    });
+    expect(w.macConfirms()).toBe(1);
+  });
+
+  it("signs one row per press, oldest ticked first, for a home that reads one use per signature", async () => {
+    const w = world();
+    await w.settings.put(INPUT);
+    const older = async (channel: string, args: unknown[]) => {
+      const answer = await w.invoke(channel, args);
+      if (channel !== "inf:secrets:approvals") return answer;
+      const { formats: _, ...rest } = answer as SecretApprovals;
+      return rest;
+    };
+    const mac = w.approver(true, w.macCustody, older);
+    await (await setUp(w, mac)).confirm();
+    const { rows, card, boxes } = await sharedCard(w);
+    const [a, b, c] = rows.map(({ request }) => request) as [string, string, string];
+    await mac.refresh();
+    const allow = w.pass(SECRETS_WORDS.once, card);
+    expect(await mac.act(allow.card, allow.action, boxes([a]))).toEqual({});
+    await vi.waitFor(async () => expect(await w.state(b)).toBe("completed"));
+    expect(await w.state(a)).toBe("waiting");
+    expect(await w.state(c)).toBe("waiting");
     const again = w.pass(SECRETS_WORDS.once);
-    expect(await mac.act(again.card, again.action, boxes([a.request]))).toEqual({});
-    await vi.waitFor(async () => expect(await w.state(c.request)).toBe("completed"));
-    expect(await w.state(a.request)).toBe("waiting");
+    expect(await mac.act(again.card, again.action, boxes([a]))).toEqual({});
+    await vi.waitFor(async () => expect(await w.state(c)).toBe("completed"));
+    expect(await w.state(a)).toBe("waiting");
     expect(w.macConfirms()).toBe(2);
   });
 
@@ -605,6 +654,38 @@ describe("a Windows PC that approves Secrets uses for another computer", () => {
     });
     expect(hello.state.presses).toBe(presses);
     expect(w.sent).toHaveLength(1);
+  });
+
+  // INF-10968's approved plan, part 2, for outside request #901, which a
+  // Windows PC reported: a shared card's one press asks Windows Hello once,
+  // never a password, and its RSA-2048 signature over the list allows every
+  // ticked row.
+  it("allows a shared card's ticked rows with one Windows Hello signature", async () => {
+    const w = world();
+    const hello = windowsHello();
+    await w.settings.put(INPUT);
+    const { approver: pc } = pcApprover(w, hello.api);
+    await (await setUp(w, pc, PC)).confirm();
+    const cwd = realpathSync(scratchDir("pc-approver-rows-"));
+    const rows = [];
+    for (const task of ["task-a", "task-b", "task-c"])
+      rows.push(
+        await w.settings.commandFor({ task }).inject({
+          id: `check-${task}`,
+          reason: "Check the planning key",
+          cwd,
+          argv: ["/bin/sh", "-c", "exit 0", task],
+          env: { SERVICE_TOKEN: "calendar" },
+        }),
+      );
+    await pc.refresh();
+    const homeConfirms = w.homeConfirms();
+    const allow = w.pass(SECRETS_WORDS.once, w.cards.at(-1));
+    expect(await pc.act(allow.card, allow.action)).toEqual({});
+    expect(hello.state.signs).toBe(1);
+    expect(w.homeConfirms()).toBe(homeConfirms);
+    for (const { request } of rows)
+      await vi.waitFor(async () => expect(await w.state(request)).toBe("completed"));
   });
 
   it("keeps no key without Windows Hello, and the home's row says to set it up", async () => {
