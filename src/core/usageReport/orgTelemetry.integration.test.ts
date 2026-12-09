@@ -12,6 +12,7 @@ import { companyReportingFrom } from "../claude/claudeReporting";
 import type { SessionSpec } from "../session/session";
 import { openInMemoryDatabase } from "../storage/db";
 import { homeUsage } from "../storage/homeUsage";
+import { CollectorConnections } from "./collectorConnections";
 import { companyDestination } from "./companyDestination";
 import { createOrgTelemetry } from "./createOrgTelemetry";
 import { ORG_SPOOL_DIR, OrgTelemetry } from "./orgTelemetry";
@@ -265,6 +266,7 @@ beforeEach(() => {
 });
 afterEach(async () => {
   vi.useRealTimers();
+  vi.restoreAllMocks();
   vi.unstubAllEnvs();
   for (const telemetry of started.splice(0)) {
     telemetry.stop();
@@ -559,6 +561,56 @@ describe("a batch an organization's managed collector never takes", () => {
     await telemetry.spool.running()?.catch(() => undefined);
     expect(telemetry.refusal()).toBeUndefined();
     expect(telemetry.spool.waiting()).toBe(1);
+  });
+
+  it("holds back no newer batch behind a kept file a power loss cut short", async () => {
+    const org = await collector();
+    const dataDir = scratchDir("org-home-");
+    const spoolDir = join(dataDir, ORG_SPOOL_DIR);
+    mkdirSync(spoolDir, { recursive: true });
+    let clock = Date.now();
+    writeFileSync(
+      join(spoolDir, `${String(clock - 1000).padStart(15, "0")}-000000001-logs.json`),
+      '{"resourceLogs":[{"resou',
+    );
+    const { telemetry } = telemetryFor({
+      computer: "home",
+      dataDir,
+      managedSettings: managedSettings(org.url),
+      now: () => clock,
+    });
+    started.push(telemetry);
+    await telemetry.start();
+    await telemetry.flush();
+    clock += 61_000;
+    telemetry.heard({ type: "task_finished", taskId: "task-1", status: "failed" });
+    await telemetry.flush();
+    expect(errorsOf(org.arrived).map((e) => e["error.kind"])).toEqual(["task_failed"]);
+    expect(points(org.arrived, "infinitary.heartbeat")).toHaveLength(1);
+    expect(telemetry.refusal()).toBeUndefined();
+    expect(telemetry.spool.waiting()).toBe(1);
+  });
+
+  it("warns once sends that fail before reaching the collector have gone on for a minute", async () => {
+    const org = await collector();
+    const failing = vi
+      .spyOn(CollectorConnections.prototype, "send")
+      .mockRejectedValue(new Error("the gRPC client did not load"));
+    let clock = Date.now();
+    const { telemetry } = telemetryFor({
+      computer: "home",
+      dataDir: scratchDir("org-home-"),
+      managedSettings: managedSettings(org.url),
+      now: () => clock,
+    });
+    started.push(telemetry);
+    await telemetry.start();
+    await telemetry.flush();
+    clock += 61_000;
+    await telemetry.flush();
+    expect(failing).toHaveBeenCalled();
+    expect(telemetry.refusal()).toEqual({ host: new URL(org.url).host, reason: "unreachable" });
+    expect(telemetry.spool.waiting()).toBeGreaterThan(0);
   });
 });
 

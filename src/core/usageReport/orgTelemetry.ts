@@ -383,6 +383,17 @@ export class OrgTelemetry {
     const target = this.options.managed();
     const url = target?.endpoints[signal];
     if (!target || !url) return "unreachable";
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(body);
+    } catch {
+      // A kept file cut short, as a power loss can leave one, is a fault in
+      // the batch, never in the collector: it waits out its days behind the
+      // rest rather than holding them at the head of every pass.
+      // i18n-exempt: a log line, never shown to a person
+      this.log(`a kept ${signal} batch could not be read; kept`);
+      return "refused";
+    }
     let answer: CollectorAnswer;
     try {
       answer = await this.connections.send(
@@ -395,7 +406,7 @@ export class OrgTelemetry {
           headers: await target.headers(signal).catch(() => ({})),
         },
         signal,
-        JSON.parse(body),
+        parsed,
       );
     } catch (caught) {
       if (caught instanceof OtlpTableError) {
@@ -405,9 +416,9 @@ export class OrgTelemetry {
         this.log(`a kept ${signal} batch could not be written (${caught.name}); kept`);
         return "refused";
       }
-      // Any other throw is the way to the collector failing, such as a gRPC
-      // channel that cannot be made for the address: it counts toward the
-      // failures Settings → Usage warns of, as the reporter counts it.
+      // Any other throw from the send is the connection failing, such as a
+      // gRPC client that cannot load: it counts toward the failures
+      // Settings → Usage warns of, as the reporter counts it.
       answer = {
         failure: "unreachable",
         status: caught instanceof Error ? caught.name : "error",
