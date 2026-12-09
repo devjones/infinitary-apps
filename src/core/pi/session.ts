@@ -1677,8 +1677,9 @@ async function openCoding(
   const shellCalls = new ShellCalls({ workingCopy: spec.cwd });
   // A fenced session has only reads confined to its working copy: none of
   // Pi's own set, and no shell.
+  const appTools = piToolsOf(spec.tools);
   const customTools: ToolDefinition[] = [
-    ...piToolsOf(spec.tools),
+    ...appTools,
     ...ownTools,
     ...(spec.fenced ? fencedPiReadTools(spec.cwd) : []),
     ...(runBash && !spec.fenced
@@ -1755,7 +1756,9 @@ async function openCoding(
       cwd: spec.cwd,
       approval: spec.approval,
       ask: spec.actionGate,
-      appTools: new Set(customTools.map((tool) => tool.name)),
+      // Only the app's own tools: Pi's shell and web search are custom tools
+      // too, and the gate decides each of their calls.
+      appTools: new Set(appTools.map((tool) => tool.name)),
     },
   });
 }
