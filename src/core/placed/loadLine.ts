@@ -1577,6 +1577,7 @@ export function loadWaitWords(): string {
 
 /** The warning a waiting wrapper prints for a run whose ask only a nearly empty computer gives. */
 export function loadLargeWords(hold: string, demand: LoadDemand, large: LoadLarge): string {
+  // i18n-exempt: a command answer served to a model in English
   const asks = [
     ...(large.cpu === undefined ? [] : [`${demand.cpu} of the ${large.cpu} processors`]),
     ...(large.memoryBytes === undefined
