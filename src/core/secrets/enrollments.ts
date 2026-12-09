@@ -220,16 +220,16 @@ export class SecretEnrollments {
               controller,
             )) === "stored";
         } finally {
-          // A failed save rethrows to the asking program, and the spent pass
-          // still takes the card down: no window can answer it any more.
+          // The pass is spent whether the save stored, refused or threw (a throw
+          // reaches `decide`, which says the store is unavailable and answers
+          // the program unsaved), so no window can answer the card any more:
+          // it comes down everywhere, as the home's own card does once answered.
           settled();
           this.saved.set(group, saved);
           const line = saved
             ? SECRET_DEVICE_WORDS.enrolled(input.label)
             : SECRET_DEVICE_WORDS.unchanged;
           this.host.say(line);
-          // Its pass is spent, so it comes down everywhere, as the home's own
-          // card does once answered.
           this.host.withdraw(`card-secrets-${group}`, line);
         }
         if (saved)
