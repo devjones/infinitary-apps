@@ -350,8 +350,8 @@ const HANDOFF_PARTS: readonly InstructionPart[] = [
     ["firstmate", "answer", "basis"],
     "A consequential unanswered question needs a reachable specific question, not a generic permission wait.",
   ),
-  // Inline, not in the plans guide: a question turn reads no guide, and without this line the
-  // first mate put the question on no task (live evaluation, INF-10098).
+  // Inline, not in the plans guide: a question turn is not a plans-guide moment, and without
+  // this line the first mate put the question on no task (live evaluation, INF-10098).
   readBy(
     ["firstmate"],
     "If the planner has closed and the builder has not started, the first mate emits the question on the open parent or successor.",
