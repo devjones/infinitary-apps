@@ -881,97 +881,118 @@ describe("Linux worker setup and reconnect classification", () => {
     expect(readInstalled(at.context.dataDir)).toEqual(before);
   });
 
-  it.each(["prior loaded route", "foreign loaded route", "foreign unit installed during stop"])(
-    "checks rollback ownership at stop and at the write: %s",
-    async (state) => {
-      const { context, calls } = setup({ runtime: "systemd", user: true });
-      if (!("systemctl" in context)) throw new Error("Expected systemd");
-      const launcher = { executable: "/opt/infinitary/infinitary", args: [] };
-      await startInBackground(context, { launcher, env: {}, app: null });
-      const { service } = readInstalled(context.dataDir);
-      if (!service) throw new Error("No prior unit");
-      const prior = readFileSync(service.file, "utf8");
-      const otherFolder = join(context.homeDir, "other work");
-      const foreign = serviceUnit({ dataDir: otherFolder, launcher, env: {} });
-      const policy = new AbortController();
-      const manager = context.systemctl;
-      let pending = false;
-      const updating: BackgroundContext = {
-        ...context,
-        readRoute: async () =>
-          loadedWorker(state === "foreign loaded route" ? otherFolder : context.dataDir),
-        systemctl: async (args) => {
-          if (args[1] === "daemon-reload") {
-            if (!policy.signal.aborted) {
-              pending = true;
-              policy.abort(new Error("Managed remote access is off"));
-              return { ok: false, output: "Operation refused" };
-            }
-            pending = false;
-          }
-          if (args[1] === "stop" && state === "foreign unit installed during stop")
-            writeFileSync(service.file, foreign);
-          const result = await manager(args);
-          return pending
-            ? {
-                ...result,
-                output: result.output.replace("NeedDaemonReload=no", "NeedDaemonReload=yes"),
-              }
-            : result;
-        },
-      };
-      calls.length = 0;
-      const switching = startInBackground(updating, {
-        launcher: { ...launcher, executable: "/opt/infinitary-preview/infinitary" },
-        env: {},
-        app: null,
-        signal: policy.signal,
-      });
-      if (state === "prior loaded route") {
-        await expect(switching).rejects.toThrow("Managed remote access is off");
-        expect(readFileSync(service.file, "utf8")).toBe(prior);
-        expect(workerRecoveryPending(context.dataDir)).toBe(false);
-      } else {
-        await expect(switching).rejects.toBeInstanceOf(BackgroundRestoreError);
-        expect(workerRecoveryPending(context.dataDir)).toBe(true);
-        if (state === "foreign unit installed during stop")
-          expect(readFileSync(service.file, "utf8")).toBe(foreign);
-        else
-          expect(readFileSync(service.file, "utf8")).toContain(
-            "/opt/infinitary-preview/infinitary",
-          );
-      }
-      expect(calls.some((args) => args[1] === "stop")).toBe(state !== "foreign loaded route");
-    },
-  );
-
-  it("retains staged recovery when systemd's stop leaves a foreign replay destination", async () => {
+  it.each([
+    "prior loaded route",
+    "foreign loaded route",
+    "foreign unit installed during stop",
+    "foreign route loaded during stop",
+  ])("checks rollback ownership at stop and at the write: %s", async (state) => {
     const { context, calls } = setup({ runtime: "systemd", user: true });
     if (!("systemctl" in context)) throw new Error("Expected systemd");
     const launcher = { executable: "/opt/infinitary/infinitary", args: [] };
     await startInBackground(context, { launcher, env: {}, app: null });
     const { service } = readInstalled(context.dataDir);
     if (!service) throw new Error("No prior unit");
-    const saved = readFileSync(service.file, "utf8");
-    const previous = setAsidePath(context.dataDir);
-    const pairs = setAside(previous, [{ path: service.file }]);
-    stageWorkerRecovery(context.dataDir, { pairs, previous, remove: null });
-    const other = serviceUnit({ dataDir: join(context.homeDir, "other work"), launcher, env: {} });
+    const prior = readFileSync(service.file, "utf8");
+    const otherFolder = join(context.homeDir, "other work");
+    const foreign = serviceUnit({ dataDir: otherFolder, launcher, env: {} });
+    const policy = new AbortController();
     const manager = context.systemctl;
-    await expect(
-      recoverWorker({
-        ...context,
-        systemctl: async (args) => {
-          if (args[1] === "stop") writeFileSync(service.file, other);
-          return manager(args);
-        },
-      }),
-    ).resolves.toBe(false);
-    expect(calls.filter((args) => args[1] === "stop")).toEqual([["--user", "stop", service.label]]);
-    expect(readFileSync(service.file, "utf8")).toBe(other);
-    expect(readFileSync(pairs[0]?.from ?? "", "utf8")).toBe(saved);
-    expect(workerRecoveryPending(context.dataDir)).toBe(true);
+    let pending = false;
+    let redirected = state === "foreign loaded route";
+    const updating: BackgroundContext = {
+      ...context,
+      readRoute: async () => loadedWorker(redirected ? otherFolder : context.dataDir),
+      systemctl: async (args) => {
+        if (args[1] === "daemon-reload") {
+          if (!policy.signal.aborted) {
+            pending = true;
+            policy.abort(new Error("Managed remote access is off"));
+            return { ok: false, output: "Operation refused" };
+          }
+          pending = false;
+        }
+        if (args[1] === "stop" && state === "foreign unit installed during stop")
+          writeFileSync(service.file, foreign);
+        if (args[1] === "stop" && state === "foreign route loaded during stop") redirected = true;
+        const result = await manager(args);
+        return pending
+          ? {
+              ...result,
+              output: result.output.replace("NeedDaemonReload=no", "NeedDaemonReload=yes"),
+            }
+          : result;
+      },
+    };
+    calls.length = 0;
+    const switching = startInBackground(updating, {
+      launcher: { ...launcher, executable: "/opt/infinitary-preview/infinitary" },
+      env: {},
+      app: null,
+      signal: policy.signal,
+    });
+    if (state === "prior loaded route") {
+      await expect(switching).rejects.toThrow("Managed remote access is off");
+      expect(readFileSync(service.file, "utf8")).toBe(prior);
+      expect(workerRecoveryPending(context.dataDir)).toBe(false);
+    } else {
+      await expect(switching).rejects.toBeInstanceOf(BackgroundRestoreError);
+      expect(workerRecoveryPending(context.dataDir)).toBe(true);
+      if (state === "foreign unit installed during stop")
+        expect(readFileSync(service.file, "utf8")).toBe(foreign);
+      else
+        expect(readFileSync(service.file, "utf8")).toContain("/opt/infinitary-preview/infinitary");
+    }
+    expect(calls.some((args) => args[1] === "stop")).toBe(state !== "foreign loaded route");
   });
+
+  it.each(["disk definition", "loaded route"] as const)(
+    "retains staged recovery when systemd's stop changes the %s",
+    async (changed) => {
+      const { context, calls } = setup({ runtime: "systemd", user: true });
+      if (!("systemctl" in context)) throw new Error("Expected systemd");
+      const launcher = { executable: "/opt/infinitary/infinitary", args: [] };
+      await startInBackground(context, { launcher, env: {}, app: null });
+      const { service } = readInstalled(context.dataDir);
+      if (!service) throw new Error("No prior unit");
+      const saved = readFileSync(service.file, "utf8");
+      const previous = setAsidePath(context.dataDir);
+      const pairs = setAside(previous, [{ path: service.file }]);
+      stageWorkerRecovery(context.dataDir, { pairs, previous, remove: null });
+      const otherFolder = join(context.homeDir, "other work");
+      const other = serviceUnit({ dataDir: otherFolder, launcher, env: {} });
+      const manager = context.systemctl;
+      let redirected = false;
+      await expect(
+        recoverWorker({
+          ...context,
+          readRoute: async () => loadedWorker(redirected ? otherFolder : context.dataDir),
+          systemctl: async (args) => {
+            if (args[1] === "stop") {
+              if (changed === "disk definition") writeFileSync(service.file, other);
+              else redirected = true;
+            }
+            const result = await manager(args);
+            return redirected
+              ? {
+                  ...result,
+                  output: result.output.replace("NeedDaemonReload=no", "NeedDaemonReload=yes"),
+                }
+              : result;
+          },
+        }),
+      ).resolves.toBe(false);
+      expect(calls.filter((args) => args[1] === "stop")).toEqual([
+        ["--user", "stop", service.label],
+      ]);
+      expect(calls.filter(([, verb]) => verb === "start")).toEqual([]);
+      expect(readFileSync(service.file, "utf8")).toBe(
+        changed === "disk definition" ? other : saved,
+      );
+      expect(readFileSync(pairs[0]?.from ?? "", "utf8")).toBe(saved);
+      expect(workerRecoveryPending(context.dataDir)).toBe(true);
+    },
+  );
 
   it("keeps a restored definition pending until systemd acknowledges the prior worker start", async () => {
     const at = setup({ runtime: "systemd", user: true });

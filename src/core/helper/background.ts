@@ -41,7 +41,7 @@ import {
 } from "./installedWorker";
 import type { SystemdRuntime } from "./linuxStartup";
 import { folderHolder, STOPPED_RUN_WAIT_MS, takeFolderWithin } from "./lock";
-import { unitBelongsToFolder, workerUnitTextBelongsToFolder } from "./packageRecoveryFiles";
+import { workerUnitTextBelongsToFolder } from "./packageRecoveryFiles";
 import {
   agentPlist,
   agentUnit,
@@ -90,6 +90,7 @@ import {
 } from "./workerMaintenance";
 
 import {
+  checkWorkerDefinitionWrite,
   effectiveWorkerRoute,
   linuxHandoverSlot,
   loadedRunDefinition,
@@ -810,16 +811,20 @@ export async function recoverWorker(
     if (saved.definition) await restoreWorkerDefinition(context, saved.definition, restore);
     else {
       const priorUnit = prior && saved.pairs.find(({ to }) => to === prior.file);
+      const priorText = priorUnit ? readFileSync(priorUnit.from, "utf8") : undefined;
       const release =
         prior && (saved.pauseOnly || ("systemctl" in context && priorUnit))
-          ? await stopForRestore(
-              context,
-              prior,
-              priorUnit ? readFileSync(priorUnit.from, "utf8") : undefined,
-            )
+          ? await stopForRestore(context, prior, priorText)
           : await takeFolderWithin(context.dataDir, STOPPED_RUN_WAIT_MS);
       if (!release) return false;
       try {
+        if (
+          prior &&
+          "systemctl" in context &&
+          (saved.pauseOnly || priorUnit) &&
+          (await effectiveWorkerRoute(context, prior, true, priorText)) === "refused"
+        )
+          return false;
         restore();
       } finally {
         release();
@@ -1083,15 +1088,6 @@ async function discardDefinition(
   await adapterOf(context).unload(context, service);
 }
 
-function checkWorkerDefinitionWrite(context: BackgroundContext, to: string, from?: string): void {
-  ownLoginLink(to);
-  if (
-    (lstatSync(to, { throwIfNoEntry: false }) && !unitBelongsToFolder(context.dataDir, to)) ||
-    (from && !unitBelongsToFolder(context.dataDir, from))
-  )
-    throw new Error("The worker definition belongs to another folder.");
-}
-
 async function restoreWorkerDefinition(
   context: BackgroundContext,
   saved: WorkerDefinition,
@@ -1129,6 +1125,11 @@ async function restoreWorkerDefinition(
         !(await ownsEffectiveWorker(context, before, true))
       )
         throw new Error(before.label);
+      if (
+        (await effectiveWorkerRoute(context, service, true, previous, saved.stagedUnit)) ===
+        "refused"
+      )
+        throw new Error(service.label);
       checkWorkerDefinitionWrite(context, service.file);
       if (before && before.file !== service.file) checkWorkerDefinitionWrite(context, before.file);
       if (previous !== undefined && !workerUnitTextBelongsToFolder(context.dataDir, previous))

@@ -315,3 +315,16 @@ export async function retireLinuxWorker(
   rmSync(service.file, { force: true });
   return true;
 }
+
+export function checkWorkerDefinitionWrite(
+  context: BackgroundContext,
+  to: string,
+  from?: string,
+): void {
+  ownLoginLink(to);
+  if (
+    (lstatSync(to, { throwIfNoEntry: false }) && !unitBelongsToFolder(context.dataDir, to)) ||
+    (from && !unitBelongsToFolder(context.dataDir, from))
+  )
+    throw new Error("The worker definition belongs to another folder.");
+}

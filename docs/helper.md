@@ -287,6 +287,7 @@ For a computer added by address the home's SSH connection still supplies the rou
 This adds no startup adapter or container configuration, and neither linger, removing and re-adding, nor updating supplies a missing supported startup system.
 Whether it runs is `ActiveState`, the property systemd answers, never its words.
 Before pausing an active unit, the worker rechecks that the loaded service still runs work for the same folder.
+Rollback verifies the effective service again after stopping it, before restoring the saved definition or login link.
 Taking it away removes the link first, so it never starts at another login, then the unit; then systemd reads the folder again, forgets a failed state, and stops it without waiting, since the run asking may be the service itself.
 The run draws on a display of its own (below, "No screen needed"), so the unit's command names Chromium's X11 platform (`--ozone-platform=x11` before `work run`) and the unit leaves out a Wayland session's display it might inherit (`UnsetEnvironment=WAYLAND_DISPLAY`).
 Chromium chooses its platform once, at its start, before the app's code runs, and left to choose, Electron picks Wayland whenever `XDG_SESSION_TYPE` says `wayland`, which a compositor such as niri puts into the user's systemd; only the command line overrides that, whatever the session's variables say.
