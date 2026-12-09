@@ -2,7 +2,8 @@
  * Bounded check of a task's conversations once its approved builder rested
  * (INF-10951's approved plan, part 2; docs/forge.md, "A repair of an
  * approved change"). Every sequence of up to DEPTH events - a rest, a let-go
- * without a rest, a move that replaces the open conversation, a renewal that
+ * without a rest, a move that replaces the open conversation, the captain's
+ * words held with none open until a move serves them, a renewal that
  * makes the next reopen come back as another conversation, the captain's
  * words, the first mate's words, or one or two host rows of each kind below -
  * runs through the real router
@@ -116,6 +117,7 @@ type Event =
   | { kind: "move" }
   | { kind: "renewal" }
   | { kind: "captain" }
+  | { kind: "captain-held" }
   | { kind: "firstmate" }
   | { kind: "host"; rows: HostKind[] };
 
@@ -125,6 +127,7 @@ const EVENTS: Event[] = [
   { kind: "move" },
   { kind: "renewal" },
   { kind: "captain" },
+  { kind: "captain-held" },
   { kind: "firstmate" },
   ...HOST_KINDS.map((row) => ({ kind: "host" as const, rows: [row] })),
   // Two rows waiting at once: the higher level wins, and two at Normal stay there.
@@ -153,6 +156,9 @@ type World = {
   /** The next reopen comes back as a renewed conversation. */
   renewing: boolean;
   renewals: number;
+  /** The captain's words wait on the lane, held, until a move's open serves them. */
+  held: boolean;
+  helds: number;
 };
 
 const start = (): World => ({
@@ -168,6 +174,8 @@ const start = (): World => ({
   moves: 0,
   renewing: false,
   renewals: 0,
+  held: false,
+  helds: 0,
 });
 
 function clone(world: World): World {
@@ -229,6 +237,8 @@ function openFor(world: World, rows: readonly WakeFacts[], expected: string | "n
 
 function step(world: World, event: Event): World | undefined {
   const next = clone(world);
+  // Held words wait for the move that serves them; nothing else opens first.
+  if (next.held && event.kind !== "move") return undefined;
   switch (event.kind) {
     case "rest": {
       if (!next.open) return undefined;
@@ -256,6 +266,16 @@ function step(world: World, event: Event): World | undefined {
       next.open = token;
       next.last = token;
       next.rested = undefined;
+      next.held = false;
+      return next;
+    }
+    case "captain-held": {
+      // Words with none open on a task whose lane is held (a spent account, say): a later
+      // move outside the router opens the conversation that serves them.
+      if (next.open || !next.lane || next.helds > 0) return undefined;
+      next.helds += 1;
+      next.held = true;
+      next.lane = laneOnSend(next.lane, "captain");
       return next;
     }
     case "renewal": {
@@ -318,8 +338,8 @@ describe("a task's conversations after its approved builder rested, every sequen
     };
     walk(start(), 0);
     // An open and a rest or let-go alternate, so the bound reaches four opens: a second
-    // repair after the builder came back once (415,970 sequences as written).
-    expect(sequences).toBeGreaterThan(400_000);
+    // repair after the builder came back once (449,147 sequences as written).
+    expect(sequences).toBeGreaterThan(440_000);
   });
 });
 

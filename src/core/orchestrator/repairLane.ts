@@ -203,13 +203,17 @@ export function laneOnOpened(
  * The lane once conversation `from` was replaced outside the router - a move
  * to another model, or a restart past the context limit - by `opened`: the
  * new one takes its place and level, so the captain's words, the first
- * mate's and a reopen find it.
+ * mate's and a reopen find it. Words waiting for an open are served by this
+ * one, so what they asked for next ends here, as a routed open's does: a
+ * later host row on its rest opens a repair.
  */
 export function laneOnReplace(
-  lane: ConversationLane,
+  current: ConversationLane,
   from: string | null | undefined,
   opened: { token: string; level?: ConversationLevel },
 ): ConversationLane {
+  const { next: _next, ...served } = current;
+  const lane = current.next === undefined ? current : served;
   if (!from || opened.token === from) return lane;
   if (lane.repair?.token === from)
     return {
