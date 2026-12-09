@@ -1,4 +1,4 @@
-import { expect, type Page, test } from "@playwright/test";
+import { type ElectronApplication, expect, type Page, test } from "@playwright/test";
 import { CardStore } from "../../src/core/storage/cardStore";
 import { openDatabase } from "../../src/core/storage/db";
 import { seedTask } from "../../src/core/tasks/seedTask";
@@ -8,7 +8,7 @@ import { leaveSettings } from "./handoverCards";
 import { launchApp } from "./launch";
 import { resizeWindow } from "./layout";
 import { shownCard } from "./stack";
-import { pressWindowKey } from "./windowKeys";
+import { pressWindowKey, runFromSearch } from "./windowKeys";
 
 // Side-by-side views on wide windows (the captain's ask: "on ultra wide
 // monitors ... all 3 views can show at the same time as columns? but
@@ -75,6 +75,15 @@ const centreOf = async (page: Page, selector: string) => {
 };
 const litRow = (page: Page) =>
   column(page, "list").locator('[role="option"][aria-selected="true"]');
+/**
+ * Runs the view command on that side: ⌥⌘← or ⌥⌘→ on a Mac, and from search
+ * on a Ctrl system, where Ctrl+Alt and an arrow belongs to the desktop and
+ * the command has no key (`views.left` in src/shared/keyboardCommands.ts).
+ */
+const stepView = (app: ElectronApplication, page: Page, side: "left" | "right") =>
+  process.platform === "darwin"
+    ? pressWindowKey(app, side === "left" ? "Left" : "Right", ["meta", "alt"])
+    : runFromSearch(app, page, `views.${side}`);
 
 // biome-ignore lint/correctness/noEmptyPattern: Playwright fixture signature.
 test("a wide window walks the list, the card and the conversation as columns, and Esc goes back the way it came", async ({}) => {
@@ -94,7 +103,7 @@ test("a wide window walks the list, the card and the conversation as columns, an
     await expect.poll(() => litViews(page)).toEqual(["list", "stack"]);
 
     // ⌥⌘← puts the keyboard in the list; ↓ shows the lit row's card at once.
-    await pressWindowKey(app, "Left", ["meta", "alt"]);
+    await stepView(app, page, "left");
     await expect.poll(() => focusedColumn(page)).toBe("list");
     await expect.poll(() => underlined(page)).toBe("list");
     await page.keyboard.press("ArrowDown");
@@ -110,9 +119,9 @@ test("a wide window walks the list, the card and the conversation as columns, an
     await expect.poll(() => focusedColumn(page)).toBe("list");
 
     // ⌥⌘→ twice: the card, then the conversation, which swaps in for the list.
-    await pressWindowKey(app, "Right", ["meta", "alt"]);
+    await stepView(app, page, "right");
     await expect.poll(() => focusedColumn(page)).toBe("stack");
-    await pressWindowKey(app, "Right", ["meta", "alt"]);
+    await stepView(app, page, "right");
     await expect(column(page, "conversation")).toBeVisible();
     await expect(column(page, "list")).toHaveCount(0);
     await expect.poll(() => focusedColumn(page)).toBe("conversation");
@@ -164,7 +173,7 @@ test("a wider window stands all three columns, a maximized card covers them, and
     await expect(column(page, "list")).toBeVisible();
 
     // The conversation always stands in three columns: Esc there goes back to the card.
-    await pressWindowKey(app, "Right", ["meta", "alt"]);
+    await stepView(app, page, "right");
     await expect.poll(() => focusedColumn(page)).toBe("conversation");
     await pressWindowKey(app, "Escape");
     await expect.poll(() => focusedColumn(page)).toBe("stack");
@@ -183,7 +192,7 @@ test("a wider window stands all three columns, a maximized card covers them, and
     // On a maximized card a view key restores it and puts the keyboard in the column asked for.
     await shownCard(page, seeds[0].title).locator("[data-card-size-toggle]").click();
     await expect(page.locator("[data-card-layer][data-card-maximized]")).toBeVisible();
-    await pressWindowKey(app, "Left", ["meta", "alt"]);
+    await stepView(app, page, "left");
     await expect(page.locator("[data-card-layer][data-card-maximized]")).toHaveCount(0);
     await expect.poll(() => focusedColumn(page)).toBe("list");
 
@@ -194,8 +203,8 @@ test("a wider window stands all three columns, a maximized card covers them, and
     await expect.poll(() => focusedColumn(page)).toBe("list");
     await resizeWindow(app, page, { width: 2600, height: 1200 });
     await expect(column(page, "conversation")).toBeVisible();
-    await pressWindowKey(app, "Right", ["meta", "alt"]);
-    await pressWindowKey(app, "Right", ["meta", "alt"]);
+    await stepView(app, page, "right");
+    await stepView(app, page, "right");
     await expect.poll(() => focusedColumn(page)).toBe("conversation");
     await resizeWindow(app, page, { width: 1920, height: 1200 });
     await expect(column(page, "list")).toHaveCount(0);
