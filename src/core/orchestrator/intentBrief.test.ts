@@ -35,7 +35,7 @@ import {
   withoutDeliveryLine,
   withoutOriginReadLine,
 } from "./intentBrief";
-import { OUTGROWN_PLAN_RULES } from "./reviewBrief";
+import { outgrownPlanRules } from "./reviewBrief";
 
 describe("parseSpawnIntent", () => {
   it("normalizes a full intent", () => {
@@ -517,7 +517,7 @@ describe("renderReviewBrief (delivery rigor phase 2, review-before-PR)", () => {
   it("weighs the change against its plan on a code round, never on a proof read", () => {
     const intent = { goal: "g", userWords: "make the meter test stop flaking" };
     const codeRound = renderReviewBrief(intent, "direct-pr", facts);
-    expect(codeRound).toContain(OUTGROWN_PLAN_RULES);
+    expect(codeRound).toContain(outgrownPlanRules());
     expect(codeRound).toContain(
       "Judge the code as the change leaves it, whatever the size of the diff",
     );
@@ -527,7 +527,7 @@ describe("renderReviewBrief (delivery rigor phase 2, review-before-PR)", () => {
       validation: { ...emptyValidation(), scenarioRevision: 1 },
     });
     expect(proofRead).toContain("this turn is the proof read");
-    expect(proofRead).not.toContain(OUTGROWN_PLAN_RULES);
+    expect(proofRead).not.toContain(outgrownPlanRules());
   });
 
   // INF-4201 piece 2 (the captain's approved plan): a reviewer reads the record's current
