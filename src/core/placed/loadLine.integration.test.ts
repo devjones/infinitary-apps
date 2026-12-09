@@ -929,6 +929,60 @@ describe("the declared heavy-run line through its native command", () => {
     }
   });
 
+  // INF-10863, the captain's pick: "the line warns a run whose ask fits only a nearly
+  // empty computer, so its crewmate can ask less". On the recorded 10-processor reading an
+  // empty computer gives one run 8 processors, so an ask of 6 is warned and one of 4 is not.
+  it("prints a warning to a waiting run whose ask only a nearly empty computer gives", async () => {
+    const dir = scratchDir("infinitary-load-large-");
+    const line = new LoadLine({ stateFile: join(dir, "load.json"), now: stillClock });
+    lines.push(line);
+    line.observe(reading, null);
+    const channel = await AxiChannel.open({
+      spawner: forkChildProcess(entry),
+      binDir: bin,
+      version: "9.9.9-test",
+      keysDir: join(dir, "keys"),
+    });
+    channels.push(channel);
+    const program = `console.log('started');process.stdin.resume();process.stdin.on('end',()=>{})`;
+    const start = (task: string, processors: string) =>
+      run(
+        channel.grant(task, { load: line.forTask(task) }),
+        dir,
+        [process.execPath, "-e", program],
+        { processors, memoryMiB: "64" },
+      );
+    const started: ReturnType<typeof run>[] = [];
+    try {
+      const a = start("A", "4");
+      started.push(a);
+      await expect.poll(a.output).toContain("started");
+      const b = start("B", "6");
+      started.push(b);
+      // B must join before C, or C's claim can reach the line first and stand ahead of it.
+      await expect.poll(b.errors).toContain("state: waiting");
+      const c = start("C", "4");
+      started.push(c);
+      await expect.poll(c.errors).toContain("reason: line");
+      const hold = line.snapshot().runs.find((row) => row.taskId === "B")?.id;
+      expect(hold).toBeDefined();
+      // The words are loadLineOrder.test.ts's; here the wrapper prints them to its crewmate.
+      await expect.poll(b.errors).toMatch(/\nwarning: .*6 of the 8 processors.*\n/);
+      expect(b.errors()).toContain(`infinitary-load-axi cancel ${hold}`);
+      expect(c.errors()).not.toContain("warning");
+      expect(a.errors()).toBe("");
+      // The warning only informs: B still starts once A ends.
+      a.child.stdin.end();
+      expect(await a.ended).toBe(0);
+      await expect.poll(b.output).toContain("started");
+      expect(b.errors().match(/warning:/g)).toHaveLength(1);
+    } finally {
+      for (const each of started) each.child.stdin.end();
+      channel.close();
+      await Promise.all(started.map((each) => each.ended));
+    }
+  });
+
   // INF-6381: a run asking more memory than the computer can ever give could never
   // start and held every run behind it; its wrapper now ends at once, naming the most.
   it("refuses at once a run too big for its computer, and the run behind it starts", async () => {

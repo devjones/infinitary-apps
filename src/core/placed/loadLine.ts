@@ -30,7 +30,7 @@ import { hostPlatform } from "../platform";
 import { memoryUsedBytes } from "./memoryUsed";
 import { type ProcessReading, readProcesses, readReceiptProcess } from "./processResources";
 import { processRoots } from "./processRoots";
-import { memoryMarginBytes, pressureBlocksAdmission, resourceCapacity } from "./resourceCapacity";
+import { emptyCapacity, pressureBlocksAdmission, resourceCapacity } from "./resourceCapacity";
 import type { CpuWindow, ProcessWindow } from "./resourceSampler";
 import { windowsJobs } from "./windowsProcesses";
 
@@ -158,8 +158,16 @@ export type LoadReceipt = { hold: string; pid: number; payload: number; started:
  * wrapper answers by asking again (INF-3192). It grants nothing.
  */
 export type LoadClaimAnswer =
-  | LoadRun
+  | (LoadRun & { large?: LoadLarge })
   | { id?: undefined; state: "waiting"; ahead: number; reason: "unavailable" };
+/**
+ * A waiting run whose ask is more than half of what this computer gives one
+ * run with nothing else running (INF-10863): that room, for each amount the
+ * ask takes over half of. Such a run starts only when the line is nearly
+ * empty, and once its passing window ends nothing starts behind it, so its
+ * wrapper warns the caller, who alone knows whether the run can use less.
+ */
+export type LoadLarge = { cpu?: number; memoryBytes?: number };
 /**
  * What lets the line keep a repeated claim until its run changes: `signal`
  * ends the wait early, answering what the claim first found, and
@@ -707,15 +715,15 @@ export class LoadLine {
         (held) => held.taskId === taskId && held.pid === input?.pid && held.state === "waiting",
       );
       const answer = await this.claimOnce(taskId, input);
-      if (!hold || !repeated || !answer.id || answer.state !== "waiting") return answer;
+      if (!hold || !repeated || !answer.id || answer.state !== "waiting") return this.told(answer);
       // An unverified caller's wait asks again on the reading cadence (INF-3192).
-      if (answer.reason === "unavailable") return answer;
+      if (answer.reason === "unavailable") return this.told(answer);
       await this.changeOf(answer.id, shown(answer), hold.signal);
       if (hold.signal?.aborted) return answer;
       if (hold.permitted && !hold.permitted())
         throw new Error("This task no longer has a load command.");
       // A start is told only from a fresh identity check, never from the wait.
-      return await this.claimOnce(taskId, input);
+      return this.told(await this.claimOnce(taskId, input));
     } catch (error) {
       this.journal({
         event: "refuse",
@@ -1194,10 +1202,28 @@ export class LoadLine {
 
   /** The most memory one run can ever get here: installed less the margin, from a fresh reading. */
   private most(): number | undefined {
-    const total = this.observation()?.value.memory.totalBytes;
-    return total === undefined
-      ? undefined
-      : Math.max(0, Math.floor(total - memoryMarginBytes(total)));
+    return this.empty()?.memoryBytes;
+  }
+
+  /** What one run gets here with nothing else running, from a fresh reading. */
+  private empty(): LoadDemand | undefined {
+    const observation = this.observation()?.value;
+    return observation
+      ? emptyCapacity(observation.cpu.logicalCpus, observation.memory.totalBytes)
+      : undefined;
+  }
+
+  /** A waiting run's answer, with the empty computer's room when its ask is over half of it. */
+  private told(answer: LoadClaimAnswer): LoadClaimAnswer {
+    const empty = this.empty();
+    if (!answer.id || answer.state !== "waiting" || !empty) return answer;
+    const large: LoadLarge = {
+      ...(answer.demand.cpu > empty.cpu / 2 ? { cpu: round(empty.cpu) } : {}),
+      ...(answer.demand.memoryBytes > empty.memoryBytes / 2
+        ? { memoryBytes: empty.memoryBytes }
+        : {}),
+    };
+    return Object.keys(large).length ? { ...answer, large } : answer;
   }
 
   /**
@@ -1672,6 +1698,21 @@ function round(value: number): number {
 
 export function loadWaitWords(): string {
   return softHoldWords("load-line", "crewmate");
+}
+
+/** The warning a waiting wrapper prints for a run whose ask only a nearly empty computer gives. */
+export function loadLargeWords(hold: string, demand: LoadDemand, large: LoadLarge): string {
+  // i18n-exempt: a command answer served to a model in English
+  const asks = [
+    ...(large.cpu === undefined ? [] : [`${demand.cpu} of the ${large.cpu} processors`]),
+    ...(large.memoryBytes === undefined
+      ? []
+      : [
+          `${Math.ceil(demand.memoryBytes / MIB)} of the ${Math.floor(large.memoryBytes / MIB)} MiB of memory`,
+        ]),
+  ].join(" and ");
+  // i18n-exempt: a command answer served to a model in English
+  return `This run asks for ${asks} this computer gives one run with nothing else running. That is more than half, so it starts only when the line is nearly empty, and once it has been first in line for ${PASSING_WINDOW_MS / 60_000} minutes no run behind it starts. If the program can do its work with less, cancel it with infinitary-load-axi cancel ${hold} and run it again asking for less; it joins the end of the line.`;
 }
 
 /**
