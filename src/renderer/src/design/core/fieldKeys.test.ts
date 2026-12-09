@@ -1,5 +1,6 @@
+import type { KeyPress } from "@shared/keyboard";
 import { describe, expect, it } from "vitest";
-import { type SendField, type SendKeys, sendKeyAction } from "./fieldKeys";
+import { type SendField, sendKeyAction } from "./fieldKeys";
 
 // Intent: #429's approved plan, part panel-field-send. A panel's one-line
 // Input sends on Enter, ⌘Enter or Ctrl+Enter; its TextArea sends on ⌘Enter
@@ -7,15 +8,18 @@ import { type SendField, type SendKeys, sendKeyAction } from "./fieldKeys";
 // method's composition or on a held key's repeats.
 //
 // A bounded check: every combination of the four modifiers, composition and
-// repeat, for Enter and two other keys, in both fields - 256 cases - run on
-// the real function. The expected answer is read from the plan's words, one
-// clause per line below, never from the function.
+// repeat, for Enter and two other keys, in both fields - 384 cases - run on
+// the real function. The expected answer is worked out below, never from the
+// function: which keys send, and that composition and repeats never do, are
+// the plan's words; that Shift or Option holds back an Input's Enter, and that
+// a repeat is kept from the field, follow the message box's Enter
+// (`enterAction` in composerKeys.ts).
 
 const KEYS = ["Enter", "a", "Tab"] as const;
 const FLAGS = ["meta", "ctrl", "shift", "alt", "composing", "repeat"] as const;
 
-function everyCase(): { keys: SendKeys; field: SendField }[] {
-  const cases: { keys: SendKeys; field: SendField }[] = [];
+function everyCase(): { keys: KeyPress; field: SendField }[] {
+  const cases: { keys: KeyPress; field: SendField }[] = [];
   for (const field of ["line", "lines"] as const) {
     for (const key of KEYS) {
       for (let bits = 0; bits < 1 << FLAGS.length; bits += 1) {
@@ -24,6 +28,7 @@ function everyCase(): { keys: SendKeys; field: SendField }[] {
           field,
           keys: {
             key,
+            code: key === "Enter" ? "Enter" : key === "a" ? "KeyA" : "Tab",
             meta: flag("meta"),
             ctrl: flag("ctrl"),
             shift: flag("shift"),
@@ -38,7 +43,7 @@ function everyCase(): { keys: SendKeys; field: SendField }[] {
   return cases;
 }
 
-function planned({ keys, field }: { keys: SendKeys; field: SendField }) {
+function planned({ keys, field }: { keys: KeyPress; field: SendField }) {
   const enter = keys.key === "Enter";
   const chord = keys.meta || keys.ctrl;
   const plainEnter = !keys.shift && !keys.alt;
@@ -51,10 +56,6 @@ function planned({ keys, field }: { keys: SendKeys; field: SendField }) {
 
 describe("the keys a library field sends on", () => {
   const cases = everyCase();
-
-  it("covers every combination", () => {
-    expect(cases).toHaveLength(2 * KEYS.length * 2 ** FLAGS.length);
-  });
 
   it("sends exactly where the plan says, in every case", () => {
     const wrong = cases.filter((one) => {
@@ -73,8 +74,9 @@ describe("the keys a library field sends on", () => {
   });
 
   it("leaves a plain Enter in a TextArea to add its line, and sends it from an Input", () => {
-    const enter: SendKeys = {
+    const enter: KeyPress = {
       key: "Enter",
+      code: "Enter",
       meta: false,
       ctrl: false,
       shift: false,

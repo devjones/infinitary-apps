@@ -55,7 +55,7 @@ The library's fields send from the keyboard instead (the outside request #429): 
 Neither field sends on an input method's Enter, which confirms its candidate, or on a held key's repeats, which the field keeps (`sendKeyAction`, `src/renderer/src/design/core/fieldKeys.ts`).
 A key the field's own `onKeyDown` prevented sends nothing, and a field with no `onSend` keeps every key as before.
 `TextArea` is `Input`'s look in many lines; a card a panel opens uses the same fields.
-`fieldKeys.test.ts` checks every combination of the keys, the four modifiers, composition and repeat in both fields, and `tests/browser/library-field-send.test.tsx` presses them in Chromium.
+`fieldKeys.test.ts` checks Enter and two other keys under every combination of the four modifiers, composition and repeat in both fields, and `tests/browser/library-field-send.test.tsx` presses them in Chromium.
 
 The app's own Tasks and Activity panels are folders built on exactly this library and API (`src/panels/now/`, `src/panels/activity/`; `docs/ui-plugins.md`, "The app's own panels are ordinary folders"), so either is a working example of a panel that lists tasks or lines.
 
