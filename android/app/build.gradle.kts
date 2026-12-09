@@ -3,6 +3,7 @@ plugins {
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.roborazzi)
     alias(libs.plugins.play.publisher)
+    alias(libs.plugins.baselineprofile)
 }
 
 // android-release.yml hands the release build its version and Play's upload key (docs/android.md, "Releases on
@@ -105,6 +106,9 @@ dependencies {
     implementation(libs.zxing.core)
     implementation(libs.haze)
     implementation(libs.haze.blur)
+    // Installs the Baseline Profile on phones whose store did not, so the scene and Home start compiled.
+    implementation(libs.profileinstaller)
+    baselineProfile(project(":benchmark"))
     testImplementation(testFixtures(project(":kit")))
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)
