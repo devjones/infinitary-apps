@@ -842,6 +842,7 @@ The home leaves any Allow pass a paired view presses unspent (`askingView`), so 
 The phone check's `testSecretsApprovals` enrolls the simulator, allows one brokered read with its Face ID and denies another, against the real controller with disposable custody; before enrolling it presses Bring on a bring that hands a kept key to its program and reads that nothing ran, and after enrolling it brings one with Face ID and reads the key's use as the phone's approval.
 It then has three tasks run a script with a key at once, so their uses share one Secrets card, and allows all three with one Face ID (`tests/helpers/phoneSecretUses.ts`).
 Before it allows, it reads the shared body's prepared environment and computer-only temporary scope, scrolling to that scope and then to the choices.
+Then one task runs a script seven times: the phone presses Allow for this task on the first run's card with one Face ID, the other six run with no card, and the computer asks no confirmation of its own.
 
 A Windows PC that controls the first mate approves as a Mac does, through the same `MacApprover` with Windows Hello's signer (`createWindowsHelloSigner`, `src/main/host/windowsHelloKey.ts`), set up once on the home, or from a computer that controls it as a Mac is.
 Settings → Devices shows Approves secret uses on its row too; turning it on asks that PC, which asks Windows Hello (`KeyCredentialManager`) for an RSA-2048 key under its own name (`SECRET_APPROVER_NAMES`) and offers its public half.
