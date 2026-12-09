@@ -559,6 +559,10 @@
     "plural": "count",
     "other": "{count}개 프로그램에 비밀 정보를 한 번 제공"
   },
+  "phoneSecretsGiveTask": {
+    "plural": "count",
+    "other": "{count}개 프로그램에 각 작업 동안 비밀 정보를 제공"
+  },
   "phoneSecretsRefusedDenied": "이 요청은 거부됐어요. 아무것도 허용하지 않았어요.",
   "phoneSecretsRefusedExpired": "이 요청은 만료됐어요. 결정을 받아들이지 않았어요.",
   "phoneSecretsRefusedGone": "이 요청은 더 이상 없어요. 결정을 받아들이지 않았어요.",

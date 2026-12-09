@@ -2,7 +2,12 @@ import { secretName as nameOf } from "@shared/secretNames";
 import type { SecretApprovals, SecretDecision, SecretDecisionInput } from "@shared/secrets";
 import { askingView, askingViewLists } from "../askedFromAView";
 import { type SecretAsk, secretApprovers } from "./approvalCard";
-import { type ChallengeNonce, type RemoteDecision, ROWS_DECISION_FORMAT } from "./approvals";
+import {
+  type ChallengeNonce,
+  type RemoteDecision,
+  ROWS_DECISION_FORMAT,
+  ROWS_DECISION_TASK,
+} from "./approvals";
 import type { SecretEnrollments } from "./enrollments";
 import { SECRET_APPROVER_FROM_CONTROLLER } from "./fromAWindow";
 import type { ProtectedSecrets } from "./protected";
@@ -25,8 +30,11 @@ export type RemoteDecisionsHost = {
   ready: () => Promise<Owner | undefined>;
   /** Whether a card of this group is up with its passes. */
   offering: (group: string) => boolean;
-  /** Whether `pass` is the Only this time the card of `group` shows now. */
-  offers: (group: string, pass: string) => boolean;
+  /**
+   * Whether `pass` is the card of `group`'s Only this time now, or with
+   * `task` its Allow for this task (Allow for each task on a shared card).
+   */
+  offers: (group: string, pass: string, task: boolean) => boolean;
   /** The switch on each paired device's row and the code cards it leads to. */
   enrollments: Pick<SecretEnrollments, "isAsked" | "confirmHere">;
   /** Uses whose approval card is up. */
@@ -117,7 +125,7 @@ export class SecretRemoteDecisions {
         ? { approvers: secretApprovers(owner.protected) }
         : {}),
       brings: owner ? (this.host.options.keyBrings?.(nonceFor) ?? []) : [],
-      ...(owner ? { formats: [ROWS_DECISION_FORMAT] } : {}),
+      ...(owner ? { formats: [ROWS_DECISION_FORMAT, ROWS_DECISION_TASK] } : {}),
       ...(askingViewLists(SECRET_APPROVER_FROM_CONTROLLER)
         ? { confirmHere: this.host.enrollments.confirmHere() }
         : {}),
@@ -151,6 +159,9 @@ export class SecretRemoteDecisions {
    * (`infinitary-secrets-decision/2`; docs/secrets.md, "Uses that wait
    * together"). The press must be on the card's current drawing: its pass is
    * still one the card offers, so no row joined after the person saw it.
+   * Signed as Allow for this task, the pass must be that answer's, so the
+   * card offered it for every row, and each row's task then holds the
+   * allowance this computer's own Allow for this task grants.
    * The rows it signs and the rows it read unticked must name every row the
    * card shows now, each once, or nothing is allowed or refused. Every signed
    * row is checked again first; one whose facts changed ends `invalidated`
@@ -165,7 +176,8 @@ export class SecretRemoteDecisions {
   ): Promise<SecretDecision> {
     // No await lies between this check and `answerCard` taking the card's
     // offers down, so no row can join in between.
-    if (!this.host.offers(cardGroupOf(input.card), input.pass)) return { state: "waiting" };
+    const task = input.allows === "task";
+    if (!this.host.offers(cardGroupOf(input.card), input.pass, task)) return { state: "waiting" };
     const listed = this.host.useCards.on(input.card).filter((one) => owner.requests.pending(one));
     const signed = input.uses.map((use) => use.request);
     const named = [...signed, ...input.refused];
@@ -191,6 +203,7 @@ export class SecretRemoteDecisions {
           generation: input.generation,
           signature: input.signature,
           uses: input.uses,
+          ...(task ? { kind: "task" as const } : {}),
         },
         uses,
       );

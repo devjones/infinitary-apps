@@ -559,6 +559,10 @@
     "plural": "count",
     "other": "向 {count} 個程式提供一次機密"
   },
+  "phoneSecretsGiveTask": {
+    "plural": "count",
+    "other": "在各自任務中向 {count} 個程式提供機密"
+  },
   "phoneSecretsRefusedDenied": "這項要求已被拒絕。沒有允許任何事。",
   "phoneSecretsRefusedExpired": "這項要求已過期。你的決定沒有被接受。",
   "phoneSecretsRefusedGone": "這項要求已不存在。你的決定沒有被接受。",

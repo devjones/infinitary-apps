@@ -188,7 +188,7 @@ export function answersForRows(context: {
     ...(lasting && always
       ? [{ label: SECRETS_WORDS.always, run: allow("always"), kind: "allow-always" as const }]
       : []),
-    ...(lasting && forTask
+    ...(where !== "nowhere" && forTask
       ? [{ label: SECRETS_WORDS.eachTask, run: allow("task"), kind: "allow-task" as const }]
       : []),
   ];

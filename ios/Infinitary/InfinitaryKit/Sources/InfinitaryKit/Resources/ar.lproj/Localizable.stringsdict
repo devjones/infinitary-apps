@@ -3003,6 +3003,30 @@
       <string>إعطاء أسرار إلى %1$ld برنامج مرة واحدة</string>
     </dict>
   </dict>
+  <key>phoneSecretsGiveTask</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>إعطاء أسرار إلى %1$ld برنامج لمهامها</string>
+      <key>one</key>
+      <string>إعطاء أسرار إلى برنامج واحد لمهمته</string>
+      <key>two</key>
+      <string>إعطاء أسرار إلى برنامجين لمهمتيهما</string>
+      <key>few</key>
+      <string>إعطاء أسرار إلى %1$ld برامج لمهامها</string>
+      <key>many</key>
+      <string>إعطاء أسرار إلى %1$ld برنامجًا لمهامها</string>
+      <key>other</key>
+      <string>إعطاء أسرار إلى %1$ld برنامج لمهامها</string>
+    </dict>
+  </dict>
   <key>phoneShortcutMoreCards</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -4057,6 +4081,30 @@
       <string>السماح مرة واحدة بـ %1$ld استخدامًا للأسرار على %2$@</string>
       <key>other</key>
       <string>السماح مرة واحدة بـ %1$ld استخدام للأسرار على %2$@</string>
+    </dict>
+  </dict>
+  <key>secretsMacConfirmTask</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>السماح بـ %1$ld استخدام للأسرار لمهامها على %2$@</string>
+      <key>one</key>
+      <string>السماح باستخدام واحد للأسرار لمهمته على %2$@</string>
+      <key>two</key>
+      <string>السماح باستخدامين للأسرار لمهمتيهما على %2$@</string>
+      <key>few</key>
+      <string>السماح بـ %1$ld استخدامات للأسرار لمهامها على %2$@</string>
+      <key>many</key>
+      <string>السماح بـ %1$ld استخدامًا للأسرار لمهامها على %2$@</string>
+      <key>other</key>
+      <string>السماح بـ %1$ld استخدام للأسرار لمهامها على %2$@</string>
     </dict>
   </dict>
   <key>secretsRowsConfirmAlways</key>

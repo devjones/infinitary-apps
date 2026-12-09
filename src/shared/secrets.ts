@@ -491,8 +491,10 @@ const secretApprovalsShape = {
   /**
    * The signed formats the home checks beside `infinitary-secrets-decision/1`
    * (docs/secrets.md, "Remote decisions"): `infinitary-secrets-decision/2`,
-   * one signature over a shared card's ticked rows, sent as `allow-rows`.
-   * Absent from an older home, where a device signs each row in turn.
+   * one signature over a shared card's ticked rows, sent as `allow-rows`,
+   * and `infinitary-secrets-decision/2:allow-task`, the same list signed as
+   * Allow for this task. Absent from an older home, where a device signs
+   * each row in turn and makes no lasting allow.
    */
   formats: z.array(z.string()).optional(),
   /**
@@ -604,6 +606,11 @@ export const secretDecisionInputSchema = z.discriminatedUnion("kind", [
    * home allows none. `pass` is the Only this time the person pressed: the
    * home allows only while it is still one of the card's offers, so a row
    * that joined after the drawing pressed makes the press allow nothing.
+   * `allows: "task"` is a press of Allow for this task (or Allow for each
+   * task), whose signature ends `decision:allow-task` and whose `pass` is
+   * that answer's; sent only to a home whose approvals list
+   * `infinitary-secrets-decision/2:allow-task`, and the home grants each
+   * use's task the allowance its own Allow for this task grants.
    */
   z.strictObject({
     kind: z.literal("allow-rows"),
@@ -617,6 +624,7 @@ export const secretDecisionInputSchema = z.discriminatedUnion("kind", [
       .max(SECRET_CARD_ROWS),
     refused: z.array(z.string()).max(SECRET_CARD_ROWS),
     signature: z.string().min(1).max(512),
+    allows: z.literal("task").optional(),
   }),
 ]);
 export const secretDecisionSchema = z.strictObject({ state: secretStateSchema });
@@ -1025,6 +1033,8 @@ export const SECRET_MAC_WORDS = {
   confirm: (home: string) => `allow one Secrets use on ${home}`,
   /** The same, for one press on a shared card's ticked rows, which names how many it allows. */
   confirmRows: (home: string, count: number) => m.secretsMacConfirmRows({ home, count }),
+  /** The same, for Allow for this task, or Allow for each task on a shared card's ticked rows. */
+  confirmTask: (home: string, count: number) => m.secretsMacConfirmTask({ home, count }),
   /** The same, for Bring into Secrets on a bring that gives kept keys to its program. */
   confirmBring: (home: string) => m.secretsMacConfirmBring({ home }),
   /** Added to the home's enrollment card in this Mac's window, for the comparison. */
@@ -1035,6 +1045,8 @@ export const SECRET_MAC_WORDS = {
   cannotApprove: (home: string) =>
     `This computer cannot approve Secrets uses. Allow this use on ${home}, or on a phone, Mac or Windows PC set up to approve them.`,
   saveOnHome: (home: string) => `Save a decision on ${home}. This Mac can allow only this time.`,
+  /** Under a use card, while the home also reads Allow for this task signed here. */
+  saveOnHomeTask: (home: string) => m.secretsMacSaveOnHomeTask({ home }),
   /**
    * Where the home cannot confirm the person, so neither it nor a new setup
    * can allow: the enrolled phones, Macs and Windows PCs that can, by label.
@@ -1055,6 +1067,7 @@ export const SECRET_PC_WORDS = {
   code: (code: string) => m.secretsPcCode({ code }),
   notSetUp: (home: string) => m.secretsPcNotSetUp({ home }),
   saveOnHome: (home: string) => m.secretsPcSaveOnHome({ home }),
+  saveOnHomeTask: (home: string) => m.secretsPcSaveOnHomeTask({ home }),
   get notConfirmed() {
     return m.secretsPcNotConfirmed();
   },

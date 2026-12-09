@@ -242,3 +242,60 @@ describe("one signature over a list of uses (bounded: 3 waiting uses, lists of u
     expect(late.spend(first, USES[0]?.request ?? "", USES[0]?.digest ?? "")).toBeUndefined();
   });
 });
+
+// INF-10968's approved plan, part 3, for the outside request #901: a device's
+// Allow for this task signs the same list with `decision:allow-task` as its
+// last line. A signature of one kind allows nothing as the other, and its
+// proofs spend only as the kind it signed: a task proof never runs a use as
+// Only this time, nor the reverse.
+describe("the decision's kind on the list's last line", () => {
+  it("allows a list only as the kind its signature names, and spends its proofs only as that kind", () => {
+    const key = p256();
+    const all = [0, 1, 2];
+    const own = all.map((use) => ({ use, nonce: use }));
+    for (const signedKind of ["once", "task"] as const)
+      for (const sentKind of ["once", "task"] as const) {
+        const remote = new RemoteApprovals(() => NOW);
+        const nonces = USES.map(
+          ({ request, digest }) => remote.challenge(request, digest, EXPIRES)?.nonce ?? "",
+        );
+        const message = rowsDecisionMessage({
+          home: HOME,
+          device: DEVICE,
+          generation: GENERATION,
+          uses: USES.map((use, i) => ({ ...use, nonce: nonces[i] ?? "", expires: EXPIRES })),
+          ...(signedKind === "task" ? { kind: "task" as const } : {}),
+        });
+        expect(message.split("\n").at(-1)).toBe(
+          signedKind === "task" ? "decision:allow-task" : "decision:allow",
+        );
+        const decision: RowsDecision = {
+          device: DEVICE,
+          generation: GENERATION,
+          signature: key.sign(message),
+          uses: own.map((row) => ({
+            request: USES[row.use]?.request ?? "",
+            nonce: nonces[row.nonce] ?? "",
+          })),
+          ...(sentKind === "task" ? { kind: "task" as const } : {}),
+        };
+        const devices: ApprovalDevice[] = [
+          { device: DEVICE, label: "iPhone", generation: GENERATION, publicKey: key.publicKey },
+        ];
+        const label = `signed ${signedKind}; sent ${sentKind}`;
+        const result = remote.consumeRows(decision, { home: HOME, uses: USES, devices });
+        expect(result !== undefined, label).toBe(signedKind === sentKind);
+        if (!result) continue;
+        const spendAs = (proof: unknown, kind: "once" | "task", i: number) =>
+          kind === "task"
+            ? remote.spendTask(proof, USES[i]?.request ?? "", USES[i]?.digest ?? "")
+            : remote.spend(proof, USES[i]?.request ?? "", USES[i]?.digest ?? "");
+        const other = signedKind === "task" ? "once" : "task";
+        for (const [i, proof] of result.proofs.entries()) {
+          expect(spendAs(proof, other, i), label).toBeUndefined();
+          expect(spendAs(proof, signedKind, i), label).toBe(DEVICE);
+          expect(spendAs(proof, signedKind, i), label).toBeUndefined();
+        }
+      }
+  });
+});

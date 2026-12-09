@@ -559,6 +559,10 @@
     "plural": "count",
     "other": "Cấp bí mật cho {count} chương trình một lần"
   },
+  "phoneSecretsGiveTask": {
+    "plural": "count",
+    "other": "Cấp bí mật cho {count} chương trình trong tác vụ của chúng"
+  },
   "phoneSecretsRefusedDenied": "Yêu cầu này đã bị từ chối. Không có gì được cho phép.",
   "phoneSecretsRefusedExpired": "Yêu cầu này đã hết hạn. Quyết định của bạn không được chấp nhận.",
   "phoneSecretsRefusedGone": "Yêu cầu này không còn khả dụng. Quyết định của bạn không được chấp nhận.",

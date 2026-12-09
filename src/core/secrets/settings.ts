@@ -322,9 +322,13 @@ export class SecretsSettings {
       options: this.options,
       ready: () => this.ready(),
       offering: (group) => this.offering(group),
-      offers: (group, pass) => {
+      offers: (group, pass, task) => {
         const offer = this.offers.get(pass);
-        return offer?.group === group && offer.place === "card" && offer.kind === "allow-once";
+        return (
+          offer?.group === group &&
+          offer.place === "card" &&
+          offer.kind === (task ? "allow-task" : "allow-once")
+        );
       },
       enrollments: this.enrollments,
       useCards: this.useCards,

@@ -700,14 +700,20 @@ export class ProtectedSecrets implements SecretsBackend {
       broker?.description.shortReadEligible === true &&
       ready.local.consume(proof, `short-read:${request}`, this.shortReadDigest(digest));
     const script = this.described.get(request);
-    const forTask =
-      !shortRead && script?.forTask !== undefined
-        ? ready.local.consume(proof, `task-use:${request}`, this.taskUseDigest(request, digest))
-        : false;
-    const local = shortRead || forTask || ready.local.consume(proof, `use:${request}`, digest);
+    const eligible = !shortRead && script?.forTask !== undefined;
+    const localTask = eligible
+      ? ready.local.consume(proof, `task-use:${request}`, this.taskUseDigest(request, digest))
+      : false;
+    const local = shortRead || localTask || ready.local.consume(proof, `use:${request}`, digest);
+    // A device's signed task yes is the same grant as this computer's own
+    // (INF-10968's plan, part 3): only for a use the owner marked eligible.
+    let forTask = localTask;
     if (!local) {
       const authority = ready.authority.authority;
+      const deviceTask = eligible ? ready.remote.spendTask(proof, request, digest) : undefined;
+      forTask = deviceTask !== undefined;
       device =
+        deviceTask ??
         ready.remote.spend(proof, request, digest) ??
         ready.remote.consume(proof, {
           home: authority.home,
@@ -972,9 +978,10 @@ export class ProtectedSecrets implements SecretsBackend {
   /**
    * One device's signature over several waiting uses (docs/secrets.md,
    * "Remote decisions"): a proof for each, in order, that `approve` passes
-   * once for that use, or none when the signature does not cover exactly
-   * these uses with their kept challenges; a device removed or set up again
-   * since it read them signs nothing that passes.
+   * once for that use, granting its task's allowance too for a task yes, or
+   * none when the signature does not cover exactly these uses with their
+   * kept challenges; a device removed or set up again since it read them
+   * signs nothing that passes.
    */
   confirmRemoteUses(
     decision: RowsDecision,
@@ -982,6 +989,12 @@ export class ProtectedSecrets implements SecretsBackend {
   ): object[] | undefined {
     const ready = this.ready;
     if (!ready || uses.some(({ request }) => !this.described.has(request))) return undefined;
+    // A task yes spends nothing unless every use may be allowed for its task, as `confirmUses`.
+    if (
+      decision.kind === "task" &&
+      uses.some(({ request }) => this.described.get(request)?.forTask === undefined)
+    )
+      return undefined;
     const authority = ready.authority.authority;
     return ready.remote.consumeRows(decision, {
       home: authority.home,

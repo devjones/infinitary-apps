@@ -559,6 +559,10 @@
     "plural": "count",
     "other": "{count} 個のプログラムにシークレットを一度だけ渡す"
   },
+  "phoneSecretsGiveTask": {
+    "plural": "count",
+    "other": "{count} 個のプログラムにそれぞれのタスクでシークレットを渡す"
+  },
   "phoneSecretsRefusedDenied": "このリクエストは拒否されました。何も許可されていません。",
   "phoneSecretsRefusedExpired": "このリクエストは期限切れです。判断は受け付けられませんでした。",
   "phoneSecretsRefusedGone": "このリクエストはもう利用できません。判断は受け付けられませんでした。",

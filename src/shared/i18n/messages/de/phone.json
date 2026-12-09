@@ -580,6 +580,11 @@
     "one": "Geheimnisse einmal an {count} Programm geben",
     "other": "Geheimnisse einmal an {count} Programme geben"
   },
+  "phoneSecretsGiveTask": {
+    "plural": "count",
+    "one": "Geheimnisse an {count} Programm für seine Aufgabe geben",
+    "other": "Geheimnisse an {count} Programme für ihre Aufgaben geben"
+  },
   "phoneSecretsRefusedDenied": "Diese Anfrage wurde abgelehnt. Nichts wurde erlaubt.",
   "phoneSecretsRefusedExpired": "Diese Anfrage ist abgelaufen. Deine Entscheidung wurde nicht angenommen.",
   "phoneSecretsRefusedGone": "Diese Anfrage ist nicht mehr verfügbar. Deine Entscheidung wurde nicht angenommen.",
