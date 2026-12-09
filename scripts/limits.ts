@@ -749,6 +749,24 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     WORDS_ARGUMENTS_MAX: physical("the call's arguments go as their cut JSON text; the session records keep them whole"),
     CURSORS_MAX: physical("the least recently read file is let go and read back from its end at its next turn"),
   },
+  // The captain's approved plan for the organization's collector (org-telemetry):
+  // kept batches up to 7 days or 100 MB, an error's message cut at 1,000 characters.
+  "src/core/usageReport/managedSpool.ts": {
+    SPOOL_MAX_AGE_MS: {
+      rests: "consent",
+      way: "the oldest batches are dropped and the collector gets their count once a send gets through; raise the number in a change that says why",
+    },
+    SPOOL_MAX_BYTES: {
+      rests: "consent",
+      way: "the oldest batches are dropped and the collector gets their count once a send gets through; raise the number in a change that says why",
+    },
+  },
+  "src/core/usageReport/orgTelemetry.ts": {
+    ERROR_MESSAGE_MAX: {
+      rests: "consent",
+      way: "the message goes cut; the task's record and the app's log keep the whole error",
+    },
+  },
   "src/core/usageReport/usageReportFormats.ts": {
     WORDS_ATTRIBUTE_MAX: physical(
       "the prompts keep their first messages and the replies their last; the session records keep every message",

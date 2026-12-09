@@ -15,6 +15,7 @@ import type { CoreServices } from "../coreServices";
 import type { RecordReader } from "../recordReads/recordReader";
 import type { TurnWords } from "../usageReport/sessionWords";
 import { type UsageReportDestination, UsageReporter } from "../usageReport/usageReporter";
+import type { OtlpSignal } from "../usageReport/usageReportFormats";
 import { CostLimitStore } from "./costLimitStore";
 import type { AppDatabase } from "./db";
 import type { TaskRecord } from "./taskRecords";
@@ -47,6 +48,8 @@ export type HomeUsageFacts = {
    * only for a destination whose prompts and replies are on.
    */
   turnWords?(taskId: string, since: number, until: number): TurnWords | null;
+  /** Takes a batch for the administrator's managed setup, kept until its collector accepts it. */
+  keepReport?(signal: OtlpSignal, body: unknown): void;
 };
 
 /**
@@ -79,6 +82,7 @@ export function homeUsage(db: AppDatabase, facts: HomeUsageFacts): HomeUsage {
     isTask: facts.isTask,
     firstmateTaskId: FIRSTMATE_USAGE_TASK_ID,
     ...(facts.turnWords ? { words: facts.turnWords } : {}),
+    ...(facts.keepReport ? { keep: facts.keepReport } : {}),
   });
   // The report never costs a turn its cost limit or a window its event.
   const reporting = (run: () => void): void => {

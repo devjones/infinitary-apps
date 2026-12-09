@@ -39,7 +39,7 @@ import type { SecretBroker } from "../secrets/brokers";
 import { canonical, sha256 } from "../secrets/custody";
 import type { HomeUsageFacts } from "../storage/homeUsage";
 import { collectorFailureOf, computerRoots } from "../trustedRoots";
-import { type CompanyHosts, companyUsageDestinations, hostnameOf } from "./companyDestination";
+import { type CompanyHosts, type companyUsageDestinations, hostnameOf } from "./companyDestination";
 import { otlpProtobuf } from "./otlpProtobuf";
 import { appSessionWords } from "./sessionWords";
 import type { UsageReportDestination } from "./usageReporter";
@@ -688,13 +688,13 @@ export function usageReportRoutes<Task>(
   paths: AppPaths,
   taskOf: (taskId: string) => Task | undefined,
   transcriptOf: (task: Task) => { path: string | null },
+  company: ReturnType<typeof companyUsageDestinations>,
   policy: {
     /** The administrator's policy turns the person's connection off, read now. */
     locked: () => boolean;
     subscribe: (heard: () => void) => () => void;
   } = { locked: () => false, subscribe: () => () => undefined },
 ) {
-  const company = companyUsageDestinations();
   const words = appSessionWords(paths, taskOf, transcriptOf);
   const email = claudeEmail();
   let connection: UsageConnection | undefined;

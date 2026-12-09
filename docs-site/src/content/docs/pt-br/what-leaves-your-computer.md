@@ -13,7 +13,7 @@ source:
   "#integrations-you-connect":
     "dd7b886dec3befd4"
   "#your-companys-usage-reporting":
-    "66757e1c14178b2d"
+    "d89b26af05e94722"
   "#your-own-usage-reporting":
     "d2c1673e20be1e05"
   "#update-checks":
@@ -85,6 +85,11 @@ Ajustes → **Uso** diz para onde ele vai.
 Se esse lugar continuar recusando o uso da sua tripulação, ou não puder ser alcançado, essa linha diz isso no lugar.
 Uma configuração que o administrador da sua empresa gerencia para o computador inteiro chega ao Claude Code diretamente, como sempre, e o Infinitary também envia para lá o trabalho de qualquer outro modelo, do mesmo jeito.
 Isso vale seja qual for o jeito como a configuração envia seu uso: por HTTP, como JSON ou protobuf, ou por gRPC.
+O Infinitary também envia para essa configuração cada etapa com falha do trabalho do seu imediato e da sua tripulação, cada tarefa que termina com falha e cada vez que uma parte do app para inesperadamente, com a tarefa, o modelo, o tipo de falha e o nome e a conta do computador.
+As próprias palavras do erro só vão quando essa configuração envia detalhes de ferramentas, com as chaves ocultas.
+A cada poucos minutos, ele também envia que o app está rodando, com o nome e a conta do computador, a versão e o que a política da sua organização desliga.
+Se esse lugar não puder ser alcançado, o Infinitary guarda no computador o que enviaria por até 7 dias, e Ajustes → **Uso** diz isso.
+Ajustes → **Geral** mostra esse lugar em **Definido pela sua organização**, e cada um dos seus outros computadores envia os próprios erros para a configuração gerenciada nele.
 
 ## Seus próprios relatórios de uso {#your-own-usage-reporting}
 

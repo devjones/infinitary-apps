@@ -14,6 +14,7 @@ Each destination gets one format, and nothing is ever sent in two formats.
 | A turn's prompts and replies, from its session records | `SessionWords`, `appSessionWords` (`src/core/usageReport/sessionWords.ts`), over `sessionOffsetAfter` and `sessionEntriesBetween` (`src/core/storage/sessionReader.ts`) |
 | The rows it reads | what `UsageStore.record` answers it wrote (`docs/usage.md`, "What the ledger records") |
 | Where it is built and hears turns | `homeUsage` (`src/core/storage/homeUsage.ts`), `EventSeam.attachUsageReport` (`src/core/eventSeam.ts`) |
+| Errors, the heartbeat and kept batches for a managed setup, on every computer | `createOrgTelemetry` (`src/core/usageReport/createOrgTelemetry.ts`), `OrgTelemetry` (`src/core/usageReport/orgTelemetry.ts`), `ManagedSpool` (`src/core/usageReport/managedSpool.ts`), `orgErrorBodies`, `orgHeartbeatBodies` (`src/core/usageReport/orgTelemetryFormats.ts`) |
 | Its place on the outbound list | `docs/architecture.md` §1, "Usage report destinations" |
 
 ## Destinations
@@ -30,6 +31,7 @@ Otherwise the person's own setup is the destination only where the receiver pass
 The setup is read again at most once a minute, when the reporter asks.
 Settings → Usage names this destination's host as where the crew's usage goes, whichever protocol the setup names (`reporting`).
 Each send's answer counts toward the collector's run of failures beside the receiver's forward (`recordCompanyAnswer`), so the line warns that the crew's usage is not reaching a collector of the person's own setup that keeps refusing, even while no Claude work runs (`docs/usage.md`, "What a person sees").
+A managed setup's destination is kept (`kept`): the reporter hands its batches to the spool instead of posting them ("Errors, the heartbeat and kept batches" below), and `reporting` says `managed`, so Settings → General names its host among the rows set by the organization (`docs/managed-policy.md`, "In Settings").
 
 ## The person's reporting connection
 
@@ -108,16 +110,51 @@ A turn's words are read five seconds after it ends, since its session writes its
 Each session file keeps where the last turn's read stopped, so a long session is read back from its end once, then only by what each turn appended.
 A saved switch is ignored by a build without it, which sends no words.
 
+## Errors, the heartbeat and kept batches
+
+An administrator's managed Claude Code setup (`readManagedReporting`) also gets what an organization needs to run the app on many computers, and only it: the person's own reporting connection and a company setup in the person's own Claude Code settings keep the rules above and get none of this.
+Each computer reads its own managed setup and sends its own errors and heartbeat there; `createOrgTelemetry` builds it the same way on every computer, from the work mode's `startHelper` and, on the home, `homeOrgTelemetry` (`src/core/usageReport/homeUsageReport.ts`), which also wires the usage ledger and its report into `createServices`.
+A computer that runs work reads only the managed tier (`managedOnly`), needs no Claude Code sign-in, and sends no usage: the home keeps the ledger and sends every task's usage to its own managed setup.
+
+Errors are `infinitary.error` log events in Claude Code's event shape (a body naming the event, `event.name` `error` and `event.timestamp`), where the setup takes logs, batched for five seconds:
+- each failed turn of a session this computer's own session factories opened (`turn_failed`), the first mate's and each crewmate's, with `error.kind` from the event's typed facts and the sign-in rules of `authFailure.ts` (`turnFailureKind`); a session another computer runs comes from other factories, so each failure is sent once, by the computer it ran on;
+- each task that ends failed, from the home, which keeps the task record (`task_failed`);
+- each crash of the app's own processes, a window's or a helper's, from Electron's `render-process-gone` and `child-process-gone` (`process_gone`, `followProcessesGone`): an end the app made itself (`killed`, as each task command's utility process ends once it answers) or a clean exit is not a crash; and at the next start a main process that ended without stopping in order, read from the run note (`ended_without_stop`);
+- batches the spool had to drop (`report_dropped`, with `dropped_count`).
+
+Each carries `infinitary.role`, the task's `infinitary.task.id`, its `infinitary.task.key` and `infinitary.work_kind` where this computer keeps the task's record, the session's harness as `infinitary.harness`, `provider`, `model`, and which computer sent it: `infinitary.computer` (`home` or `work`), the computer's name as `host.name` and the account the app runs under as `user.name`.
+The error's own words go as `message` only where the setup turns on `OTEL_LOG_TOOL_DETAILS`, as Claude's own client sends a tool's details only then, with keys hidden (`redactObserveText`) and cut at 1,000 characters (`ERROR_MESSAGE_MAX`).
+
+The heartbeat is a metric where the setup takes metrics, at start and every five minutes (`HEARTBEAT_MS`): the gauge `infinitary.heartbeat`, always 1, with the computer's `infinitary.computer`, `host.name` and `user.name`, so a collector tells which computer went quiet even with no Claude Code sign-in there, the app's version, a digest of this computer's administrator policy (`policyDigest`, `none` with no source) and the switches it turns on, and the gauge `infinitary.report.waiting`, the batches kept.
+
+### Kept until the collector takes it
+
+Every batch for the managed setup, the report's usage included, is kept on disk before it is sent, one file each in `usage-report-kept` in the computer's data folder, which `ManagedSpool` alone writes.
+A batch is written whole under a temporary name and renamed into place, and removed only once the collector accepted it, so a restart sends what waited and nothing twice, except a batch whose acceptance came just as the app stopped.
+What waits is sent oldest first, one batch at a time: a collector out of reach ends the pass, and a refusal keeps that batch and goes on, up to three in a row.
+A batch the collector refused goes after every batch it has not refused, so batches it will never take do not hold newer ones back.
+At quit the app writes the errors heard so far to disk and sends nothing more to the managed setup, so quit never waits on it; the next start sends what waits.
+A pass gets through when the collector took any batch and it did not end out of reach, even if a batch refused before still waits; one that does not tries again after 30 seconds, then a minute, two, four and every five minutes.
+Batches wait at most seven days and 100 MB together (`SPOOL_MAX_AGE_MS`, `SPOOL_MAX_BYTES`), the oldest dropped first; the count dropped is kept on disk and sent as one `report_dropped` error once a send gets through.
+After a minute of failed sends with nothing taken between them, Settings → Usage's line warns that usage and errors are not reaching the managed host and why, and that the app keeps them for up to seven days (`keptRefusal`, `reporting`'s `managed`).
+Each kept batch goes in the protocol the managed setup names for its signal, OTLP/HTTP with JSON or protobuf or OTLP/gRPC, through the same kept connections as the report's other sends (`CollectorConnections`).
+
+## In a journey
+
+An unpackaged run with `INFINITARY_MANAGED_CLAUDE_SETTINGS_FIXTURE` set reads that file as the managed tier's settings (`standIns.managedClaudeSettings`, `resolvePlacedClaudePolicyFixture`), through the Claude SDK's own settings reader, on the home and on a computer that runs work alike; a packaged app never reads it.
+`tests/e2e/managed-reporting.spec.ts` launches the app with that file naming a local collector that refuses, then takes, what it is sent: Settings → General names its host, Settings → Usage warns while it refuses, and the kept heartbeats arrive once each when it takes them.
+`orgTelemetry.integration.test.ts` holds this section against real local collectors from a home and from a computer that runs work with no Claude Code sign-in, through a restart, and `managedSpool.rules.test.ts` holds the spool's rule over every sequence of up to three steps.
+
 ## Sending
 
 The reporter runs on the computer that keeps the ledger, whichever computer the session ran on.
 A batch goes five seconds after its first row or span, as Claude's client batches its own reports, and once more as the app stops.
 Each signal is one request in its destination's protocol, with the destination's headers, over connections kept open between batches: an OTLP/HTTP post of JSON or protobuf (`application/x-protobuf`, written by `otlpProtobuf`), or one unary OTLP/gRPC Export call carrying the same protobuf message.
 Redirects are not followed, and a request gives up after the destination's time limit for the signal, ten seconds unless its source names another; a gRPC call sends it as `grpc-timeout`.
-The protobuf comes from a table of opentelemetry-proto's field numbers rather than a generated package; a body field the table lacks throws, so it is never sent silently wrong, and that batch drops with a log line.
+The protobuf comes from a table of opentelemetry-proto's field numbers rather than a generated package; a body field the table lacks throws, so it is never sent silently wrong, and that batch drops with a log line; a managed setup's kept batch stays kept behind newer ones until its seven days end, while any other failed send to the managed collector counts toward the failures Settings → Usage warns of.
 A secure signal the reporter posts itself, to a company setup's collector, goes the way Claude's forward sends to a company collector (`collectorAgent`, `postOtlpHttp`; `docs/usage.md`, "Certificates"): with the certificate files its source names for it, or else checked against the computer's trusted list, so a collector on a company's own certificate authority, or one that takes only client certificates, gets every provider's work as it gets Claude's; a relative file path resolves against the folder the app runs in.
 The kept connections are made again when a certificate file changes, even at the same path, so a certificate renewed in place is sent from the next batch; the old connections close once idle, so a batch in flight on one finishes.
-A refused or unreachable destination drops that batch with one log line naming its host and the HTTP status or gRPC status code, and the failure (`secure-connection` where the connection could not be made secure), never a header value, and the person's connection says so in Settings → Usage too ("The person's reporting connection" above); recording a row never waits on the network.
+A refused or unreachable destination other than a managed setup's drops that batch with one log line naming its host and the HTTP status or gRPC status code, and the failure (`secure-connection` where the connection could not be made secure), never a header value, and the person's connection says so in Settings → Usage too ("The person's reporting connection" above); recording a row never waits on the network.
 Nothing is retried, so a batch never reaches a collector twice; the ledger and Settings → Usage keep every row.
 
 Over gRPC (`grpcCollector`, on the `@grpc/grpc-js` package, which Claude's forward uses too), each destination signal keeps one channel to the collector's origin: it disconnects after 30 seconds with nothing to send, never holds the app open, and is made again when the address or a certificate file changes, as the HTTP connections are.

@@ -605,8 +605,25 @@ export type HostSecretsRecovery = {
   chooseRestore: () => Promise<import("./secrets/recoveryArchive").RecoveryFiles | undefined>;
 };
 
+/** A process of the app's own that ended, as the host reports it. */
+export type ProcessGone = {
+  /** The host's kind of process, such as `renderer`, `Utility` or `GPU`. */
+  type: string;
+  /** Why it ended, in the host's words, such as `clean-exit`, `crashed`, `oom` or `abnormal-exit`. */
+  reason: string;
+  /** The utility process's own name, when it has one. */
+  name?: string;
+  exitCode?: number;
+};
+
 export type HostCapabilities = {
   readonly app: HostAppInfo;
+  /**
+   * Hands the listener each process of the app's own that ends: every
+   * window's and task browser's renderer and every utility or GPU process
+   * (docs/usage-report.md, "Errors"). Absent on a host that cannot tell.
+   */
+  processesGone?: (hear: (gone: ProcessGone) => void) => void;
   /** Opens an already-vetted url in the user's default browser. */
   openExternal: (url: string) => Promise<void>;
   /**

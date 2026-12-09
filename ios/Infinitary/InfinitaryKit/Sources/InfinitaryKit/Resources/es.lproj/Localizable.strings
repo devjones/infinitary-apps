@@ -4989,6 +4989,8 @@
 "settingsPolicyRefused" = "Establecido por tu organización en esta computadora: %1$@. No se puede cambiar aquí.";
 "settingsPolicyRemote" = "Conexiones desde otros dispositivos";
 "settingsPolicyRemoteOff" = "Desactivado. Solo la ventana y la línea de comandos de esta computadora llegan a tu primer oficial.";
+"settingsPolicyReporting" = "Informes de uso y errores";
+"settingsPolicyReportingTo" = "Se envían a %1$@, que indican los ajustes de Claude Code de tu organización.";
 "settingsPolicySourceProfile" = "el perfil de configuración";
 "settingsPolicySourceProfileUser" = "el perfil de configuración de tu cuenta";
 "settingsPolicySourceWindowsMachine" = "la directiva de Windows de esta computadora";
@@ -5837,6 +5839,9 @@
 "settingsUsageRecentTokensLegend" = "La entrada excluye los tokens en caché. El total cuenta cada categoría una sola vez.";
 "settingsUsageRecentUsdLegend" = "Las estimaciones por categoría usan solo precios registrados. Su cobertura puede ser distinta de la del total.";
 "settingsUsageRecordsOf" = "%1$@ de %2$@ registros";
+"settingsUsageReportingManagedRefused" = "El uso y los errores de tu tripulación en la computadora de tu primer oficial no están llegando a %1$@, que indican los ajustes de Claude Code de tu organización. %1$@ sigue rechazando los informes. La app guarda los informes allí hasta 7 días y los envía cuando %1$@ los acepte. Pide a tu organización que revise sus ajustes de informes de Claude Code.";
+"settingsUsageReportingManagedSecure" = "El uso y los errores de tu tripulación en la computadora de tu primer oficial no están llegando a %1$@, que indican los ajustes de Claude Code de tu organización. La app sigue sin poder conectarse de forma segura a %1$@. Guarda los informes allí hasta 7 días y los envía cuando %1$@ los acepte. Pide a tu organización que revise sus ajustes de informes de Claude Code.";
+"settingsUsageReportingManagedUnreachable" = "El uso y los errores de tu tripulación en la computadora de tu primer oficial no están llegando a %1$@, que indican los ajustes de Claude Code de tu organización. La app sigue sin poder llegar a %1$@. Guarda los informes allí hasta 7 días y los envía cuando %1$@ los acepte.";
 "settingsUsageReportingRefused" = "El uso de tu tripulación no está llegando a %1$@, adonde lo envían los ajustes de Claude Code en la computadora de tu primer oficial. %1$@ sigue rechazando los informes. Revisa los ajustes de informes de Claude Code que te dio tu empresa.";
 "settingsUsageReportingSecure" = "El uso de tu tripulación no está llegando a %1$@, adonde lo envían los ajustes de Claude Code en la computadora de tu primer oficial. La app sigue sin poder conectarse de forma segura a %1$@. Revisa los ajustes de informes de Claude Code que te dio tu empresa.";
 "settingsUsageReportingUnreachable" = "El uso de tu tripulación no está llegando a %1$@, adonde lo envían los ajustes de Claude Code en la computadora de tu primer oficial. La app sigue sin poder llegar a %1$@.";

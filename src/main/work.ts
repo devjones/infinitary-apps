@@ -23,6 +23,7 @@ import { nativeStandbyLock } from "./host/nativeSecrets";
 import { createSetAsideProcessSpawner } from "./host/setAsideProcess";
 import { createTaskBrowserHost } from "./host/taskBrowser";
 import { startOwnDisplay, xvfbFailedWords } from "./ownDisplay";
+import { followProcessesGone } from "./processesGone";
 import { openWindowOnReopen } from "./runReopen";
 import { onStopSignals } from "./stopSignals";
 import { windowsStdin } from "./windowsStdin";
@@ -226,6 +227,9 @@ export function runWorkMode(args: readonly string[], mainDir: string): void {
 
   void runCli(args, {
     version: app.getVersion(),
+    processesGone: (hear) => {
+      followProcessesGone(app, hear);
+    },
     // Which build this is, which its hello tells its home (docs/devices.md, "Matching the home's build").
     build: buildIdentityOf({
       packaged: app.isPackaged,

@@ -4989,6 +4989,8 @@
 "settingsPolicyRefused" = "Set by your organization on this computer: %1$@. It cannot be changed here.";
 "settingsPolicyRemote" = "Connections from other devices";
 "settingsPolicyRemoteOff" = "Off. Only this computer's window and command line reach your first mate.";
+"settingsPolicyReporting" = "Usage and error reports";
+"settingsPolicyReportingTo" = "Sent to %1$@, which your organization’s Claude Code settings name.";
 "settingsPolicySourceProfile" = "the configuration profile";
 "settingsPolicySourceProfileUser" = "your account's configuration profile";
 "settingsPolicySourceWindowsMachine" = "this computer's Windows policy";
@@ -5837,6 +5839,9 @@
 "settingsUsageRecentTokensLegend" = "Input excludes cached tokens. Total counts each category once.";
 "settingsUsageRecentUsdLegend" = "Category estimates use recorded prices only. Their coverage can differ from the total.";
 "settingsUsageRecordsOf" = "%1$@ of %2$@ records";
+"settingsUsageReportingManagedRefused" = "Your crew’s usage and errors on your first mate’s computer are not reaching %1$@, which your organization’s Claude Code settings name. %1$@ keeps turning the reports away. The app keeps the reports there for up to 7 days and sends them once %1$@ takes them. Ask your organization to check its Claude Code reporting settings.";
+"settingsUsageReportingManagedSecure" = "Your crew’s usage and errors on your first mate’s computer are not reaching %1$@, which your organization’s Claude Code settings name. The app keeps failing to connect to %1$@ securely. It keeps the reports there for up to 7 days and sends them once %1$@ takes them. Ask your organization to check its Claude Code reporting settings.";
+"settingsUsageReportingManagedUnreachable" = "Your crew’s usage and errors on your first mate’s computer are not reaching %1$@, which your organization’s Claude Code settings name. The app keeps failing to reach %1$@. It keeps the reports there for up to 7 days and sends them once %1$@ takes them.";
 "settingsUsageReportingRefused" = "Your crew’s usage is not reaching %1$@, which the Claude Code settings on your first mate’s computer name. %1$@ keeps turning the reports away. Check the reporting settings your company gave you for Claude Code.";
 "settingsUsageReportingSecure" = "Your crew’s usage is not reaching %1$@, which the Claude Code settings on your first mate’s computer name. The app keeps failing to connect to %1$@ securely. Check the reporting settings your company gave you for Claude Code.";
 "settingsUsageReportingUnreachable" = "Your crew’s usage is not reaching %1$@, which the Claude Code settings on your first mate’s computer name. The app keeps failing to reach %1$@.";
