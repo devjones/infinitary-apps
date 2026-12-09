@@ -107,6 +107,11 @@ Você o move como qualquer outro painel.
 Para mudá-lo, diga ao seu imediato o que você quer diferente.
 Para tirá-lo, remova-o como diz [Remover um painel](#remove-a-panel), ou peça ao seu imediato que o remova.
 
+Um campo de um painel que você pediu envia pelo teclado.
+Em um campo de uma linha, pressione Enter.
+Em uma caixa de várias linhas, Enter adiciona uma linha, e ⌘Enter (Ctrl+Enter no Linux e no Windows) envia.
+Se um painel feito antes não envia assim, peça ao seu imediato que o atualize.
+
 ## Arquivos que um painel mostra {#files-a-panel-shows}
 
 Um painel que você pediu pode mostrar um PDF, um vídeo, uma imagem ou um som, como um relatório que ele buscou para você.

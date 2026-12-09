@@ -107,6 +107,11 @@ Du verschiebst es wie jedes andere Panel.
 Um es zu ändern, sag deinem ersten Offizier, was anders sein soll.
 Um es zu entfernen, geh vor wie unter [Ein Panel entfernen](#remove-a-panel), oder bitte deinen ersten Offizier darum.
 
+Ein Feld in einem Panel, um das du gebeten hast, sendet über die Tastatur.
+In einem einzeiligen Feld drückst du Enter.
+In einem Kasten mit mehreren Zeilen fügt Enter eine Zeile hinzu, und ⌘Enter (Ctrl+Enter unter Linux und Windows) sendet.
+Wenn ein früher gebautes Panel noch nicht so sendet, bitte deinen ersten Offizier, es zu aktualisieren.
+
 ## Dateien, die ein Panel zeigt {#files-a-panel-shows}
 
 Ein Panel, um das du gebeten hast, kann dir ein PDF, ein Video, ein Bild oder einen Ton zeigen, zum Beispiel einen Bericht, den es für dich geholt hat.

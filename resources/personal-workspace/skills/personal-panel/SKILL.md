@@ -325,11 +325,17 @@ by a pixel. Build from these before you write your own markup:
 | `Empty` | One quiet line where a list would be. |
 | `Disclosure` | A region that shows only its count until it is clicked. |
 | `StatusDot` | State as one 6px dot: `ok` / `ring` / `warn` / `danger` / `idle` / `busy`. |
-| `Badge`, `KeyCap`, `Switch`, `Input`, `Button`, `IconButton`, `RowMenu` | The controls, when a panel genuinely needs one. |
+| `Badge`, `KeyCap`, `Switch`, `Button`, `IconButton`, `RowMenu` | The controls, when a panel genuinely needs one. |
+| `Input`, `TextArea` | The fields. Pass what the panel sends as `onSend`: `Input` sends on Enter, `TextArea` on ⌘Enter or Ctrl+Enter while Enter adds a line. |
 | `QuotaMicroMeter`, `QuotaMeter`, `SlotBadge` | Quota, in the app's own instrument. |
 | `TaskStatusMark` with `taskStatusOf`, `taskStatusLabel` | A task's status mark and its words, exactly as the Tasks panel draws them. |
 | `nowGroupOf`, `NOW_GROUP_LABELS` | The lane a task belongs in and the lane's name, as the Tasks panel and the board say them. |
 | `focusWithRing`, `useInPlaceReveal` | The keyboard's ring when your code moves focus, and the drift a group opens with. |
+
+**Send from the field, never a form.** A panel's frame never fires a form's
+submit, so a `<form onSubmit>` does nothing, and a raw `<textarea>` has no
+send key. Use `Input` or `TextArea` with the panel's send as `onSend`, and
+give a Send button the same function as its `onClick`.
 
 A stylesheet of your own (`board.css`) is for layout: grids, gaps, columns.
 Every color, size and radius in it is still a token, and the lint reads it

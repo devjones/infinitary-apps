@@ -107,6 +107,11 @@ Lo mueves como cualquier otro panel.
 Para cambiarlo, dile a tu primer oficial lo que quieres distinto.
 Para retirarlo, quítalo como dice [Quitar un panel](#remove-a-panel), o pide a tu primer oficial que lo quite.
 
+Un campo de un panel que pediste envía desde el teclado.
+En un campo de una línea, presiona Enter.
+En un cuadro de varias líneas, Enter añade una línea, y ⌘Enter (Ctrl+Enter en Linux y Windows) envía.
+Si un panel creado antes no envía así, pide a tu primer oficial que lo actualice.
+
 ## Archivos que muestra un panel {#files-a-panel-shows}
 
 Un panel que pediste puede mostrarte un PDF, un video, una imagen o un sonido, como un informe que obtuvo para ti.

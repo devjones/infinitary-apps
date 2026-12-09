@@ -107,6 +107,11 @@ Bạn di chuyển nó như mọi bảng khác.
 Để thay đổi nó, hãy nói với thuyền phó điều bạn muốn khác đi.
 Để lấy nó đi, hãy gỡ bỏ nó như [Gỡ bỏ một bảng](#remove-a-panel) hướng dẫn, hoặc nhờ thuyền phó.
 
+Một ô nhập trong bảng bạn yêu cầu gửi được từ bàn phím.
+Trong ô một dòng, hãy nhấn Enter.
+Trong ô nhiều dòng, Enter thêm một dòng, còn ⌘Enter (Ctrl+Enter trên Linux và Windows) sẽ gửi.
+Nếu một bảng làm từ trước chưa gửi được theo cách này, hãy nhờ thuyền phó cập nhật nó.
+
 ## Các tệp mà một bảng hiển thị {#files-a-panel-shows}
 
 Một bảng bạn đã yêu cầu có thể cho bạn xem một tệp PDF, một video, một hình ảnh hay một âm thanh, chẳng hạn một báo cáo nó lấy về cho bạn.
