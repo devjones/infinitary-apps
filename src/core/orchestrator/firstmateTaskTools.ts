@@ -28,9 +28,10 @@ export type FirstmateTaskToolsHost = {
   readonly asks: AskCapture;
   /**
    * Save one action that took effect for the messages the turn has read;
-   * with `under`, only for those typed under that card.
+   * with `under`, only for those typed under that card; `answers` adds the
+   * messages a thread line ended, once the turn holds their words.
    */
-  noteDelivery(entry: DeliveryNote, under?: string): void;
+  noteDelivery(entry: DeliveryNote, under?: string, answers?: readonly string[]): void;
 };
 
 /**

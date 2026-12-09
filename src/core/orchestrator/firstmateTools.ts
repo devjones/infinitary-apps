@@ -389,6 +389,17 @@ export function buildFirstmateTools(host: FirstmateToolHost, answerWhole?: numbe
   // answers only the messages typed under that card, whose thread the
   // captain reads. A message sent from the main input keeps its retry and
   // notice (INF-8644).
+  // A line that ends a captain question also answers the message typed as
+  // that line, even before the session tells its read: Antigravity tells a
+  // steer's read only when the turn ends (INF-11151). The agent keeps only
+  // the ones the running turn holds the words of.
+  const answeredAsks = (cardId: string, line: number | undefined): string[] =>
+    line === undefined
+      ? []
+      : host.options.tasks.capture
+          .listOpenAsks()
+          .filter((ask) => ask.typedUnder?.cardId === cardId && ask.typedUnder.line === line)
+          .map((ask) => ask.id);
   const noteTyped = (mutation: CardMutation, others: boolean): void => {
     if (mutation.effect === "refused") {
       host.noteDelivery({ outcome: "refused", tool: "emit_card", reason: "card-refused" });
@@ -403,6 +414,7 @@ export function buildFirstmateTools(host: FirstmateToolHost, answerWhole?: numbe
           ref: mutation.cardId,
         },
         comment ? mutation.cardId : undefined,
+        answeredAsks(mutation.cardId, mutation.answered),
       );
     }
   };
@@ -428,12 +440,16 @@ export function buildFirstmateTools(host: FirstmateToolHost, answerWhole?: numbe
       // card keeps the app's own body and controls, so every write on it is
       // one (INF-4667 finding 3).
       const inThread = written.line !== undefined && written.changed === false;
-      host.noteDelivery({
-        outcome: "action",
-        kind: inThread ? "reply" : "card",
-        tool: "emit_card",
-        ref: cardId,
-      });
+      host.noteDelivery(
+        {
+          outcome: "action",
+          kind: inThread ? "reply" : "card",
+          tool: "emit_card",
+          ref: cardId,
+        },
+        undefined,
+        answeredAsks(cardId, written.line?.answered),
+      );
       // The receipt says what the line did, so one answer is never written twice.
       return written.line ? { shown: cardId, line: ownCardLineWords(written) } : cardId;
     },

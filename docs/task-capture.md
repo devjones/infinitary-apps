@@ -90,6 +90,7 @@ What the first mate did is recorded where the call succeeds (a typed result, nev
 Never recorded: a refused or thrown call, a lookup (`crew_status`, `tasks`, `locate_project`, `app_state`, `supervision_log`, `knowledge`, `integrations`, a `use_integration` read), a `record_knowledge` call repeating an earlier request, and a graph refusal returned as text.
 A refused `emit_card` is saved as an attempt with its typed reason, `crewmate-owns` or `card-refused`, and voids a later reaction.
 A message that arrives mid-turn is judged only by actions after it; a steer the session never read goes back on the lane carrying its message id, with none of this turn's facts, and the turn that serves it judges it.
+A line in a card's thread that ends a captain's question (`answers_message`, `CardMutation.answered` or `OwnCardWrite`'s line) is also recorded for the open message typed as that line under that card (`AskRecord.typedUnder`) once the running turn holds its words, read or accepted as a steer (`FirstmateAgent.holdsWords`), with no `ask_id` needed: a session that tells a steer's read only when the turn ends, as Antigravity's does, otherwise left a message answered in its thread with no fact, and its retry raised the notice (INF-11151).
 
 The state is saved on `captain_asks` (migration 62): `delivery` (`pending`, `held`, `covered`, `retrying`, `unresolved`, `legacy`), `delivery_facts` and `notice_card_id`.
 Every row from before migration 62 is `legacy` and never checked; every row from before piece 2's migration is unfollowed and keeps the older rule.
