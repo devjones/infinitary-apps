@@ -104,15 +104,18 @@ class PairingTest {
     }
 
     /**
-     * A pairing POST the computer may have taken is never sent twice: when its connection drops, the join ends. A
-     * transport that sent it again on a new connection would reach the 201 waiting behind it and join.
+     * A pairing POST the computer may have taken is never sent twice: when the computer reads it whole and its
+     * connection closes before any answer, the join ends. OkHttp, left to retry, sends such a POST again on a new
+     * connection, which would reach the 201 waiting behind it and join.
      */
     @Test fun aPostWhoseConnectionDropsIsNotSentAgain() {
         server.enqueue(reply(426))
-        server.enqueue(MockResponse.Builder().onRequestStart(SocketEffect.ShutdownConnection).build())
+        server.enqueue(MockResponse.Builder().onResponseStart(SocketEffect.CloseSocket()).build())
         server.enqueue(reply(201, """{"kind":"view","deviceId":"phone-1"}"""))
-        assertThrows(PhoneError::class.java) { pair(link()) }
+        assertThrows(PhoneError.Unavailable::class.java) { pair(link()) }
         assertEquals("GET", server.takeRequest().method)
+        assertEquals("POST", server.takeRequest().method)
+        assertEquals("One POST reached the computer", 2, server.requestCount)
     }
 
     @Test fun aServerErrorOnThePostIsNotRetried() {
