@@ -30,6 +30,12 @@ import {
   savedFiles,
   setAsidePath,
 } from "./backupPreparation";
+import {
+  launchdRollbackOwner,
+  launchdRollbackResume,
+  launchdRollbackStops,
+  type MacRollbackService,
+} from "./launchdRollback";
 import { bootedAt, holderAlive } from "./lock";
 import {
   discardPackagePublication,
@@ -914,6 +920,7 @@ export type TrialRestore = {
   remove: readonly string[];
   commands: readonly (readonly string[])[];
   priorLogin?: { unit: string; enabled: boolean };
+  macServices?: readonly MacRollbackService[];
 };
 
 /**
@@ -984,8 +991,9 @@ export function watcherScript(
           ]
         : [`[ -e ${going} ] || mv ${claim} ${going} 2>/dev/null || exit 0`]),
   ];
-  // i18n-exempt: shell guard skips file restoration after it has finished.
-  if (at.macWatcher) lines.push(`continued=1; if [ ! -e ${ready} ]; then continued=0`);
+  // i18n-exempt: restored-job checks also run when a previous watcher already copied the files back.
+  if (at.macWatcher)
+    lines.push(launchdRollbackOwner(), `continued=1; if [ ! -e ${ready} ]; then continued=0`);
   const linuxProgram =
     at.linuxService && restore.commands.find((command) => command[1] === "--user")?.[0];
   const linuxUnits =
@@ -1019,13 +1027,14 @@ export function watcherScript(
     );
   }
   const launchdStops = restore.commands.filter((command) => command[1] === "bootout");
-  for (const [program, , job] of launchdStops) {
-    // i18n-exempt: launchctl print's 113 is the same confirmed absence as launchdKeeps.
+  if (launchdStops.length)
     lines.push(
-      `until ${q(program as string)} bootout ${q(job as string)} || { ${q(program as string)} print ${q(job as string)}; [ "$?" -eq 113 ]; }; do sleep 5; done`,
+      ...launchdRollbackStops(
+        launchdStops,
+        shellWatcherFolderLock(dataDir, at.sinceBoot ?? 0),
+        at.macWatcher ? (restore.macServices ?? []) : undefined,
+      ),
     );
-  }
-  if (launchdStops.length) lines.push(shellWatcherFolderLock(dataDir, at.sinceBoot ?? 0));
   // i18n-exempt: remember an activated package before restoring its installation record.
   const publishNotice = [
     `notice=$(mktemp ${q(join(dirname(at.back), ".infinitary-notice.XXXXXX"))}) || exit 1`,
@@ -1106,16 +1115,7 @@ export function watcherScript(
     const bootstrap =
       at.macWatcher && restore.commands.find((command) => command[1] === "bootstrap");
     if (bootstrap) {
-      const [program, , domain, file] = bootstrap as [string, string, string, string];
-      const job = q(`${domain}/${basename(file, ".plist")}`);
-      // i18n-exempt: check the already-loaded job by domain and exact launch definition.
-      lines.push(
-        `restored_job() { ${q(program)} print ${job} | sed 's/^[[:space:]]*//' | grep -Fqx -- ${q(`path = ${file}`)}; }`,
-      );
-      // i18n-exempt: only a retry may already have bootstrapped this restored definition.
-      lines.push(
-        `if [ "$continued" -ne 1 ] || ! restored_job; then until ${resume.join(" && ")} || restored_job; do sleep 5; done; fi`,
-      );
+      lines.push(...launchdRollbackResume(bootstrap, resume));
     } else {
       // i18n-exempt: shell code; a failed start keeps its recovery obligation.
       if (at.lostWatcher) lines.push(`${resume.join(" && ")} || exit 1`);
@@ -1474,6 +1474,11 @@ function localMacRestore(
   return withoutUnowedRestart(
     {
       ...saved.files,
+      macServices: [before, ...(replacement ? [next] : [])].map(({ label, file }) => ({
+        file,
+        job: `gui/${context.uid}/${label}`,
+        saved: saved.files.restore.find(({ to }) => to === file)?.from,
+      })),
       commands: [...(replacement ? [watch.unload(next.label)] : []), ...watch.reload(before)],
     },
     saved.resumePrior,

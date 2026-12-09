@@ -20,7 +20,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { claudeOnComputer } from "../../../tests/helpers/computerClaude";
 import { deferred } from "../../../tests/helpers/deferred";
 import { bundleForElectron } from "../../../tests/helpers/electronBundle";
-import { macRollbackManager } from "../../../tests/helpers/macRollbackManager";
+import { launchdPrintShell, macRollbackManager } from "../../../tests/helpers/macRollbackManager";
 import { packageProgram } from "../../../tests/helpers/packageProgram";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { execStart, showUnitSlots } from "../../../tests/helpers/unitExecStart";
@@ -184,7 +184,7 @@ if [ "$1" = '${earlier}' ]; then printf '1\\n' > "$1"; fi
       writeFileSync(app, "replacement");
       writeFileSync(previous, "original");
       const manager = join(dir, "launchctl");
-      writeFileSync(manager, "#!/bin/sh\nexit 0\n", { mode: 0o755 });
+      writeFileSync(manager, `#!/bin/sh\ncase "$1" in print) exit 113;; esac\n`, { mode: 0o755 });
       const cp = join(dir, "cp");
       writeFileSync(
         cp,
@@ -204,6 +204,7 @@ if [ "$1" = '${earlier}' ]; then printf '1\\n' > "$1"; fi
           restore: [{ from: previous, to: app }],
           remove: [],
           commands: [[manager, "bootout", "gui/502/infinitary"]],
+          macServices: [{ job: "gui/502/infinitary", file: join(dir, "infinitary.plist") }],
         },
       );
       for (const decision of ["interrupt", "restore"]) {
@@ -1700,7 +1701,7 @@ done
       const previous = setAsidePath(at.dataDir);
       const original = readFileSync(record, "utf8");
       const program = join(at.dataDir, "launchctl");
-      writeFileSync(program, "#!/bin/sh\nexit 0\n", { mode: 0o755 });
+      writeFileSync(program, `#!/bin/sh\ncase "$1" in print) exit 113;; esac\n`, { mode: 0o755 });
       const file = join(at.background.homeDir, "Library", "LaunchAgents", `${label}.plist`);
       const restore = setAside(previous, [{ path: record }, { path: file }, { path: at.kept }]);
       const commands = [
@@ -1729,8 +1730,8 @@ done
           writeFileSync(
             program,
             state === "already bootstrapped"
-              ? `#!/bin/sh\ncase "$1" in print) printf '%s\\n' 'path = ${file}';; *) touch '${program}-restarted';; esac\n`
-              : `#!/bin/sh\ncase "$1" in print) [ -e '${program}-refused' ] && printf '%s\\n' 'path = ${file}';; bootstrap) if [ -e '${program}-refused' ]; then touch '${program}-restarted'; exit 0; fi; touch '${program}-refused'; exit 1;; esac\n`,
+              ? `#!/bin/sh\n${launchdPrintShell}\ncase "$1" in print) print_job '${file}' '${file}';; *) touch '${program}-restarted';; esac\n`
+              : `#!/bin/sh\n${launchdPrintShell}\ncase "$1" in print) [ -e '${program}-refused' ] || exit 113; print_job '${file}' '${file}';; bootstrap) if [ -e '${program}-refused' ]; then touch '${program}-restarted'; exit 0; fi; touch '${program}-refused'; exit 1;; esac\n`,
           );
         }
       }
@@ -1761,10 +1762,10 @@ done
     timeout: 20_000,
   }, async () => {
     const at = await joined();
-    const { launchctl, asked, stopRefused, refuseStop, stopped, refused, retry } =
-      macRollbackManager();
-    const background: BackgroundContext = { ...at.background, launchctl };
     const file = join(at.background.homeDir, "Library", "LaunchAgents", `${label}.plist`);
+    const { launchctl, asked, stopRefused, refuseStop, stopped, refused, retry } =
+      macRollbackManager(file);
+    const background: BackgroundContext = { ...at.background, launchctl };
     const agent = readFileSync(file, "utf8");
     const unrelated = `${file}.failed`;
     writeFileSync(unrelated, agent);
@@ -1814,11 +1815,7 @@ done
       writeFileSync(retry, "");
     }
     await expect.poll(() => existsSync(trialPathOf(at.dataDir)), { timeout: 8_000 }).toBe(false);
-    expect(asked().slice(-3)).toEqual([
-      `bootstrap gui/502 ${file}`,
-      `print gui/502/${label}`,
-      `bootstrap gui/502 ${file}`,
-    ]);
+    expect(asked().slice(-2)).toEqual([`print gui/502/${label}`, `bootstrap gui/502 ${file}`]);
     expect(readFileSync(join(at.kept, "Contents", "MacOS", appName), "utf8")).toContain(
       "the old version",
     );
