@@ -79,6 +79,7 @@ test("your devices check the computer the first mate moves to: the Ready list na
   const miniPort = await claimedPort();
   const loopback = `127.0.0.1:${miniPort}`;
   const mini = await workComputer("Mac mini");
+  let miniHome: Promise<LaunchedApp> | undefined;
   const miniRun = startHelper({
     dataDir: mini.dataDir,
     say: () => {},
@@ -90,13 +91,14 @@ test("your devices check the computer the first mate moves to: the Ready list na
     homeMoveFree: () => 1024 ** 4,
     homeFirewall: async () => null,
     startHome: async () => {
-      void launchApp({
+      miniHome = launchApp({
         userDataDir: dirname(mini.dataDir),
         env: {
           INFINITARY_DEVICE_NAME: "Mac mini",
           INFINITARY_CONNECTION_LOOPBACK_PORT: String(miniPort),
         },
-      }).then((app) => apps.push(app));
+      });
+      void miniHome.then((app) => apps.push(app));
       return true;
     },
   });
@@ -179,5 +181,9 @@ test("your devices check the computer the first mate moves to: the Ready list na
     await pressKey(moveNow, "Enter");
     await exited;
     expect(readHomeNumber(join(mini.root, "devices"))).toBe(2);
+    // The test ends only once Mac mini's app is up: a launch still under way
+    // when the apps close fails outside any test and fails the run.
+    if (!miniHome) throw new Error("The work mode never started the first mate.");
+    await miniHome;
   });
 });
