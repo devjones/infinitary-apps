@@ -98,6 +98,7 @@ const isolatedUnit = [
   "src/core/helper/sessionHost.idleLetGo.test.ts",
   "src/core/helper/sessionHostJobs.test.ts",
   "src/core/helper/sessionHostPersonal.test.ts",
+  "src/core/helper/sessionHostPolicy.test.ts",
   "src/core/helper/sessionHostRestarts.test.ts",
   "src/core/helper/sessionHostUnexpectedEnd.test.ts",
   "src/core/helper/sessionHostUpdateSave.test.ts",

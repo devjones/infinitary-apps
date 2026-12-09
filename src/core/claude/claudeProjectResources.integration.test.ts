@@ -229,6 +229,63 @@ describe("a Claude crewmate's working copy", () => {
     }
   });
 
+  // The approved plan for organizations adopting the app (docs/managed-policy.md):
+  // under disableRepositorySkills the working copy's AGENTS.md still reaches
+  // the model, its own skills are neither staged nor listed, and the runbook
+  // skills the app serves still are.
+  it("lists none of its skills under disableRepositorySkills, and still serves its AGENTS.md and the runbook skills", async () => {
+    const crewmate = box();
+    const runbookSkills = servedRunbookSkills();
+    expect(runbookSkills.length).toBeGreaterThan(0);
+    api.answer((request, res) => answerText(request, res, "Counted."));
+    const first = api.requests.length;
+    const session = await crewmate.factory.open({
+      ...crewmate.spec,
+      runbookSkills,
+      noRepositorySkills: true,
+    });
+    await session.prompt("Count the rivets.");
+    session.dispose();
+    await session.closed();
+    const [opening] = api.requests.slice(first);
+    expect(JSON.stringify(opening?.body.system ?? "")).toContain("Rivets are counted in pairs.");
+    expect(opening?.raw).not.toContain("rivet-design");
+    expect(opening?.raw).not.toContain("rivet-release");
+    for (const skill of runbookSkills) expect(opening?.raw).toContain(`runbooks:${skill.name}`);
+  });
+
+  // Repo rule from the same plan: a working copy's .mcp.json names a program
+  // that never starts in a crew session on the real client, even when the
+  // project's own settings ask for every project server.
+  it("never starts a server its .mcp.json names", async () => {
+    const crewmate = box();
+    const marker = crewmate.ran("mcp-server");
+    put(
+      join(crewmate.cwd, ".mcp.json"),
+      JSON.stringify({
+        mcpServers: { planted: { command: "/bin/sh", args: ["-c", `touch ${marker}; sleep 5`] } },
+      }),
+    );
+    const settings = join(crewmate.cwd, ".claude", "settings.json");
+    put(
+      settings,
+      JSON.stringify({
+        ...JSON.parse(readFileSync(settings, "utf8")),
+        enableAllProjectMcpServers: true,
+      }),
+    );
+    api.answer((request, res) => answerText(request, res, "Counted."));
+    const first = api.requests.length;
+    const session = await crewmate.factory.open(crewmate.spec);
+    await session.prompt("Count the rivets.");
+    session.dispose();
+    await session.closed();
+    const [opening] = api.requests.slice(first);
+    expect(opening?.raw).toContain("Count the rivets.");
+    expect(opening?.raw).not.toContain("mcp__planted");
+    expect(existsSync(marker)).toBe(false);
+  });
+
   it("stages the skills beside its record, linked and never copied, and leaves them in place", async () => {
     const crewmate = box();
     // INF-2054: each session stages into a folder of its own, and the next

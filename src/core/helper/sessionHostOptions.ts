@@ -86,6 +86,12 @@ export type SessionHostOptions = {
   /** The home's personal set as it last sent it (docs/personal-resources.md); absent, this user's own is read. */
   personal?: PersonalCopy;
   /**
+   * This computer's own administrator policy as it stands
+   * (docs/managed-policy.md): added to what the home sends at each open, so
+   * a key turned on here holds for every conversation here.
+   */
+  policy?: () => import("@shared/managedPolicy").EffectivePolicy | undefined;
+  /**
    * This computer's working copies, which a conversation runs in. Absent,
    * a conversation runs in an empty folder of its task's own.
    */

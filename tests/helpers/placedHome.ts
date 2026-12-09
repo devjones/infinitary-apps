@@ -218,6 +218,8 @@ export function startPlacedHome(options: {
     elsewhere?: (taskId: string) => SecretUsesElsewhere;
   };
   runbooks?: Runbooks;
+  /** The administrator's policy each task's crew reads for its computer; absent, none. */
+  policyOf?: import("../../src/core/orchestrator/crewSupervisorOptions").CrewSupervisorOptions["policyOf"];
   /**
    * This Mac's own subscriptions, for a home that routes as `createServices`
    * composes it: the models its own sign-ins serve, their allowance as read
@@ -363,6 +365,7 @@ export function startPlacedHome(options: {
       ? { runsForAnotherFirstmate: options.runsForAnotherFirstmate }
       : {}),
     ...(options.reachOf ? { reachOf: options.reachOf } : {}),
+    ...(options.policyOf ? { policyOf: options.policyOf } : {}),
     ...(options.updatingOf ? { updatingOf: options.updatingOf } : {}),
     ...(options.browsers ? { browsers: options.browsers } : {}),
     broadcastEvent: (event) => events.push(event),
@@ -543,6 +546,7 @@ export function startPlacedHome(options: {
     recallUpdateCard: (deviceId) => updateCards.push(deviceId),
     ...(knowledge ? { knowledge } : {}),
     ...(options.reachOf ? { reachOf: options.reachOf } : {}),
+    ...(options.policyOf ? { policyOf: options.policyOf } : {}),
     ...(options.updatingOf ? { updatingOf: options.updatingOf } : {}),
     ...(files ? { files } : {}),
     ...(options.programProcess ? { programProcess: options.programProcess } : {}),

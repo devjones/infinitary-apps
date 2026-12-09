@@ -33,6 +33,9 @@ export const POLICY_KEY_RULES = {
   restrictLoopbackMcp: { kind: "switch" },
   disableDiagnostics: { kind: "switch" },
   disableUsageConnection: { kind: "switch" },
+  disablePersonalResources: { kind: "switch" },
+  disableClaudePluginSkills: { kind: "switch" },
+  disableRepositorySkills: { kind: "switch" },
 } as const satisfies PolicyRules;
 export type ManagedPolicyKey = keyof typeof POLICY_KEY_RULES;
 
@@ -322,6 +325,12 @@ export function policyKeyTitle(key: ManagedPolicyKey): string {
       return m.settingsPolicyDiagnostics();
     case "disableUsageConnection":
       return m.settingsPolicyUsageConnection();
+    case "disablePersonalResources":
+      return m.settingsPolicyPersonal();
+    case "disableClaudePluginSkills":
+      return m.settingsPolicyPluginSkills();
+    case "disableRepositorySkills":
+      return m.settingsPolicyRepositorySkills();
   }
 }
 
@@ -335,5 +344,20 @@ export class PolicyLocked extends Error {
   constructor(readonly key: ManagedPolicyKey) {
     super(m.settingsPolicyRefused({ setting: policyKeyTitle(key) }));
     this.name = "PolicyLocked";
+  }
+}
+
+/**
+ * Why the app refused something an administrator's policy turned off: the
+ * key, so a caller can tell this refusal from any other, and words naming
+ * the organization's policy (docs/managed-policy.md).
+ */
+export class ManagedPolicyRefusal extends Error {
+  constructor(
+    readonly key: ManagedPolicyKey,
+    message: string,
+  ) {
+    super(message);
+    this.name = "ManagedPolicyRefusal";
   }
 }

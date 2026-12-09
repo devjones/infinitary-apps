@@ -290,7 +290,10 @@ export async function createServices(
             .filter((repo) => repo.kind !== "personal" && repo.delivery === "queue-pr")
             .map((repo) => repo.name)
         : [],
+    () => !policy.current().effective.disablePersonalResources,
   );
+  // What the runbooks serve follows the policy as it changes (docs/managed-policy.md).
+  policy.subscribe(() => runbooks.policyChanged());
   startTimings.mark("settings-runbooks");
   const repos = new RepoRegistry(db, paths.fleetDir, {
     settings,
@@ -631,6 +634,9 @@ export async function createServices(
     homePersonalSet,
     // A task there binds the account the one account rule picks there.
     selectors: () => homeRouting.selectors,
+    // As `taskPolicy` reads it, from the owners the computer port reads.
+    policyOf: (deviceId) =>
+      strictestPolicy(policy.current().effective, saidPolicies.of(deviceId)?.effective ?? null),
   });
   homeRouting.attachComputerSignIns(deviceSignIns);
   /**

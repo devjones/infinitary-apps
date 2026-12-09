@@ -247,6 +247,15 @@ export const placedSpecSchema = z.object({
   instructions: z.string(),
   /** Only the opt-in travels; each computer reads its own user files. */
   personalResources: z.boolean().optional(),
+  /**
+   * The home's reading of the task's administrator policy
+   * (`policy-skill-switches.md`): no skills of the person's Claude Code
+   * plugins, and none of the working copy's own. The computer adds its own
+   * policy to what the home sends; the home sends these only to a computer
+   * that lists the change.
+   */
+  noClaudePluginSkills: z.literal(true).optional(),
+  noRepositorySkills: z.literal(true).optional(),
   runbookSkills: z.array(runbookSkillFilesSchema).optional(),
   tools: z.array(z.string().min(1).max(64)).max(64),
   /**

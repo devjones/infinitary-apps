@@ -276,6 +276,18 @@ export type SessionSpec = {
    * each computer").
    */
   personalRoot?: string;
+  /**
+   * An administrator's policy turned off the skills of the person's Claude
+   * Code plugins (`disableClaudePluginSkills`, docs/managed-policy.md): the
+   * personal reader serves none, from the home's setting or a kept set.
+   */
+  noClaudePluginSkills?: true;
+  /**
+   * An administrator's policy turned off the working copy's own skills
+   * (`disableRepositorySkills`): its AGENTS.md or CLAUDE.md still loads, and
+   * no provider lists or stages a skill from it.
+   */
+  noRepositorySkills?: true;
   runbookSkills?: RunbookSkillFiles[];
   tools: readonly BoundTool[];
   /**

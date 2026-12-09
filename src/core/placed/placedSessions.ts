@@ -208,6 +208,11 @@ export type PlacedSessionsOptions = {
    * the switch is on (`PersonalSync`); absent, none is sent.
    */
   personal?: HomePersonal;
+  /**
+   * The administrator's policy for work on a computer, the strictest of the
+   * home's and its own (docs/managed-policy.md); absent, nothing is off.
+   */
+  policyOf?: (deviceId: string) => import("@shared/managedPolicy").EffectivePolicy;
 } & Pick<PlacedAccountsOptions, "signIns" | "saidSignIns" | "catalogModels" | "selectors">;
 
 const rosterSchema = workOrders["inf:session:roster"].response;
@@ -284,7 +289,12 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
       placeOf: (deviceId) => this.placeOf(deviceId),
     });
     this.personal = options.personal
-      ? new PersonalSync({ devices: options.devices, personal: options.personal, log: this.log })
+      ? new PersonalSync({
+          devices: options.devices,
+          personal: options.personal,
+          log: this.log,
+          ...(options.policyOf ? { policy: options.policyOf } : {}),
+        })
       : undefined;
     options.personal?.onChange(() => void this.bringPersonal());
     this.callbackReach = {

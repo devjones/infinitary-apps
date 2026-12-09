@@ -33,6 +33,7 @@ import type { PiAuthService } from "../pi/piAuth";
 import { accountLimits } from "../placed/accountLimits";
 import type { AutomaticPlacement } from "../placed/automaticPlacement";
 import type { PlacedSessions } from "../placed/placedSessions";
+import { taskPolicy } from "../policy/computerPolicies";
 import type { ProgramQuestions } from "../program/programQuestions";
 import type { HomeQuota } from "../quota/homeQuota";
 import type { QuotaService } from "../quota/quotaService";
@@ -286,9 +287,10 @@ export function startHomeCrew({
     crewSpeed: (model) => slots.speed(model),
     modelName: (model) => slots.nameOf(model),
     personalResourcesEnabled: () => settings.getPersonalResourcesEnabled(),
+    policyOf: (machine) => taskPolicy(later.port(), machine === LOCAL_MACHINE_ID ? null : machine),
     summaryPoint: () => settings.getSummaryPoint(),
     ...(webSearch ? { webSearch } : {}),
-    personalVersion: async () => (await homePersonalSet.current()).version,
+    personalVersion: async (plugins) => (await homePersonalSet.current(plugins)).version,
     runbooks,
     build: host.app.version,
     // Each runtime's switch, read at each crewmate's open (docs/axi-commands.md, "The switch").

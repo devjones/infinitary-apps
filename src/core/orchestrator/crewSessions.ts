@@ -6,6 +6,7 @@ import { basename, isAbsolute, join } from "node:path";
 import { fileSizeWords } from "@shared/attachments";
 import { isCustomApiProvider } from "@shared/customApi";
 import { COMPUTER, HERE, HOME } from "@shared/deviceNames";
+import { NO_POLICY } from "@shared/managedPolicy";
 import { parseOfferingKey } from "@shared/modelSlots";
 import { PERSONAL_READ_FIELD, type PersonalRead, personalReadOf } from "@shared/personalSet";
 import type { InterruptEventData } from "@shared/provenance";
@@ -199,11 +200,19 @@ export class CrewSessions {
         : { noAppSearch: true as const }),
       ...crewWebSearch(this.core.options, task.id, crewmate, binding),
     };
+    // The administrator's policy as this conversation opens: a key turned on
+    // or off takes effect at a session's next open (docs/managed-policy.md).
+    const policy = this.core.options.policyOf?.(crewmate.machineId) ?? NO_POLICY;
+    // The personal workspace's seeded skills are the app's, never a
+    // repository's, so they stay under the key.
+    if (policy.disableRepositorySkills && !this.core.facts.isPersonalTask(task.id))
+      Object.assign(briefed, { noRepositorySkills: true as const });
     task.backend = binding.backend;
     let runbookSkills: SessionSpec["runbookSkills"];
     if (this.core.options.runbooks) {
       const served = this.core.options.runbooks.crew(
         this.core.briefs.runbookFacts(task.id, briefed.procedure, binding.backend),
+        { personal: !policy.disablePersonalResources },
       );
       Object.assign(briefed, {
         runbookText: crewRunbookText(served),
@@ -249,7 +258,11 @@ export class CrewSessions {
     // A fenced session's reads stop at its working copy, so skills staged
     // outside it would be offered and then refused.
     spec.personalResources =
-      !spec.fenced && this.core.options.personalResourcesEnabled?.() === true;
+      !spec.fenced &&
+      !policy.disablePersonalResources &&
+      this.core.options.personalResourcesEnabled?.() === true;
+    if (policy.disableClaudePluginSkills) spec.noClaudePluginSkills = true;
+    if (briefed.noRepositorySkills) spec.noRepositorySkills = true;
     const summaryPoint = this.core.options.summaryPoint;
     if (summaryPoint) spec.compaction = () => summaryCompaction(summaryPoint());
     if (runbookSkills && !spec.fenced) spec.runbookSkills = runbookSkills;
@@ -261,7 +274,8 @@ export class CrewSessions {
     if (this.core.disposed()) throw new Error("This computer is stopping.");
     beforeOpen?.(spec.model);
     const session = await factory.open(spec);
-    if (spec.personalResources) await this.notePersonal(task.id, crewmate.machineId);
+    if (spec.personalResources)
+      await this.notePersonal(task.id, crewmate.machineId, !spec.noClaudePluginSkills);
     // Unopenable: the backend could not take the recorded conversation, or
     // it was asked to and opened another one instead - a Claude client with
     // no transcript for it, an Antigravity program that could not reopen it.
@@ -293,10 +307,10 @@ export class CrewSessions {
    * and skills a conversation read as it opened, and where, once each time
    * it moves: the record's Info tab shows the newest (docs/personal-resources.md).
    */
-  private async notePersonal(taskId: string, machine: string): Promise<void> {
+  private async notePersonal(taskId: string, machine: string, plugins: boolean): Promise<void> {
     const local = machine === LOCAL_MACHINE_ID;
     const version = local
-      ? await this.core.options.personalVersion?.()
+      ? await this.core.options.personalVersion?.(plugins)
       : this.core.options.machines?.personalOf?.(taskId);
     if (!version) return;
     const computer = local
