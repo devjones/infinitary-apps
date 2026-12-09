@@ -363,6 +363,9 @@ export async function combine(input: CombineInput): Promise<Combined> {
       // change ahead in line or in the open batch has not merged.
       stackLanded = !!defaultTip && (await holds(input.repoDir, defaultTip, stackedOn));
     }
+    // Every clash entry of a stacked change whose base merged says so, rebuilt or not, so practice
+    // tells it as an ordinary change.
+    const landed = stackLanded ? { stackLanded: true as const } : {};
     // Rebuilt on an open batch's version: it goes right behind the changes that version
     // carries, as its own difference from it, and never with work that is not approved.
     const onBatch = change.onBatch;
@@ -387,7 +390,12 @@ export async function combine(input: CombineInput): Promise<Combined> {
       const departed = !onBatch.members.every(standsAhead);
       if (input.probe) await git(input.repoDir, ["cat-file", "-e", `${onBatch.head}^{commit}`]);
       if (!(await contains(input.repoDir, change.head, onBatch.head, !!input.probe))) {
-        leftOut.push({ change, reason: LEFT_OUT_WORDS.batchLost(onBatch.head), clash: true });
+        leftOut.push({
+          change,
+          ...landed,
+          reason: LEFT_OUT_WORDS.batchLost(onBatch.head),
+          clash: true,
+        });
         continue;
       }
       // Mixed-base child: when the branch descends from an older batch and then its verified
@@ -410,7 +418,12 @@ export async function combine(input: CombineInput): Promise<Combined> {
       );
       if (own === null) {
         if (departed) {
-          leftOut.push({ change, reason: LEFT_OUT_WORDS.batchChanged(onBatch.head), clash: true });
+          leftOut.push({
+            change,
+            ...landed,
+            reason: LEFT_OUT_WORDS.batchChanged(onBatch.head),
+            clash: true,
+          });
         } else if (authoredFrom) {
           const clash = await clashAhead(
             input.repoDir,
@@ -437,7 +450,12 @@ export async function combine(input: CombineInput): Promise<Combined> {
                 },
           );
         } else {
-          leftOut.push({ change, reason: LEFT_OUT_WORDS.batchClash(onBatch.head), clash: true });
+          leftOut.push({
+            change,
+            ...landed,
+            reason: LEFT_OUT_WORDS.batchClash(onBatch.head),
+            clash: true,
+          });
         }
         continue;
       }
@@ -506,10 +524,7 @@ export async function combine(input: CombineInput): Promise<Combined> {
     if (settled === null) {
       const clash = await clashAhead(input.repoDir, base, members, change.head, from, regenerates);
       const ownFrom = stackFrom ?? (based === "own" && ahead && builtOn ? builtOn : undefined);
-      const own = {
-        ...(ownFrom ? { stackFrom: ownFrom } : {}),
-        ...(stackLanded ? { stackLanded: true as const } : {}),
-      };
+      const own = { ...(ownFrom ? { stackFrom: ownFrom } : {}), ...landed };
       leftOut.push(
         clash
           ? {

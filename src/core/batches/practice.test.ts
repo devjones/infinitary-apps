@@ -580,6 +580,20 @@ describe("a practice combine of the changes waiting in line", () => {
       head: told.on,
       members: [{ taskId: first.taskId, head: first.head }],
     });
+
+    // The change ahead leaves the line and a later change on the default branch writes the
+    // same line: the rebuilt version's own difference clashes, and it is told again.
+    run(at.work, "checkout", "--quiet", "-B", "main", "origin/main");
+    write(at.work, SHARED, "export const rows = ['date', 'net'];\n");
+    run(at.work, "commit", "-qam", "feat(report): show the net");
+    run(at.work, "push", "--quiet", "origin", "HEAD:refs/heads/main");
+    home.set({ line: [marked.line[1] as BatchChange] });
+    await home.run();
+    expect(home.told).toHaveLength(2);
+    expect(home.told[1]).toMatchObject({
+      taskId: "task-stacked",
+      told: { taskId: "task-stacked", head: rebuilt.head, on: run(at.bare, "rev-parse", "main") },
+    });
   });
 
   // INF-10875's approved fix A, as INF-10457 met it: "a stacked change on a merged base that
