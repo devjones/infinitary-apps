@@ -20,7 +20,7 @@ permissions:
 
 jobs:
   policy:
-    name: Installed browser policy (Linux, GitHub-hosted)
+    name: Manual request · Installed browser policy (Linux, GitHub-hosted)
     # Never LINUX_RUNNER: the test writes the computer's Chrome policy as root.
     runs-on: ubuntu-24.04
     timeout-minutes: 30
