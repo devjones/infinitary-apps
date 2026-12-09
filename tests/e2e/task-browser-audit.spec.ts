@@ -3,6 +3,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { createRequire } from "node:module";
 import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 import { expect, test } from "@playwright/test";
 import type { TaskBrowsers } from "../../src/core/browser/taskBrowsers";
 import type { OrgTelemetry } from "../../src/core/usageReport/orgTelemetry";
@@ -45,6 +46,20 @@ test("the crew's browser sends each page, hop, refusal and download to the manag
     external: ["electron"],
     tsconfig: "tsconfig.node.json",
     outfile: bundle,
+    // The Claude SDK finds its own place through import.meta.url, which a
+    // CommonJS bundle leaves empty, so its settings resolver throws and the
+    // sender sees no managed setup; it stays its own module, as in the app's build.
+    plugins: [
+      {
+        name: "claude-sdk-outside",
+        setup(build: { onResolve: (filter: { filter: RegExp }, then: () => unknown) => void }) {
+          build.onResolve({ filter: /^@anthropic-ai\/claude-agent-sdk$/ }, () => ({
+            path: pathToFileURL(require.resolve("@anthropic-ai/claude-agent-sdk")).href,
+            external: true,
+          }));
+        },
+      },
+    ],
   });
   const server = createServer((req, res) => {
     if (req.url === "/hop") {
