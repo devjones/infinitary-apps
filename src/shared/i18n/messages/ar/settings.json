@@ -312,7 +312,7 @@
   "settingsClaudePolicyFirstMate": "نائب القبطان على Claude",
   "settingsClaudePolicyFirstMateStopped": "تُرفض أدواته، لأن السياسة تقبل أيضًا قواعد أذوناتها فقط. اطلب من مسؤولها السماح بالوضع التلقائي، أو اختر نموذجًا غير Claude.",
   "settingsClaudePolicyHeading": "سياسة Claude Code",
-  "settingsClaudePolicyIntro": "تحدّ سياسة Claude Code الخاصة بمؤسستك من طريقة عمل Claude على هذا الكمبيوتر. يعمل Infinitary ضمنها ولا يخففها أبدًا.",
+  "settingsClaudePolicyIntro": "تحدّ سياسة Claude Code الخاصة بمؤسستك من طريقة عمل Claude على هذا الحاسوب. يعمل Infinitary ضمنها ولا يخففها أبدًا.",
   "settingsClaudePolicyStopped": "متوقف",
   "settingsCommandStartAtLogin": "ابدأ نائب القبطان والطاقم عند تسجيل الدخول.",
   "settingsCommandStop": "إيقاف",

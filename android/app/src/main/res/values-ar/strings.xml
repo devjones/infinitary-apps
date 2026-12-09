@@ -880,7 +880,7 @@
     <string name="cardChosenAutomaticallyReply">ردّ هنا لتغيير المسار؛ وحتى ذلك الحين يستمر العمل بهذا الاختيار.</string>
     <string name="cardChosenAutomaticallyTitle">تقرر تلقائيًا: %1$s</string>
     <string name="cardClaudeAccountRemoved">أُزيل الحساب</string>
-    <string name="cardClaudeBypassBody">سياسة Claude Code على هذا الكمبيوتر، أو من مؤسستك في Claude، توقف تجاوز الأذونات، ولن يعمل Claude Code في الوضع التلقائي بدلًا من ذلك. يسمح Infinitary بأدواته الخاصة، لذا يواصل نائب القبطان العمل ما لم تكن السياسة تقبل قواعد أذوناتها فقط.</string>
+    <string name="cardClaudeBypassBody">سياسة Claude Code على هذا الحاسوب، أو من مؤسستك في Claude، توقف تجاوز الأذونات، ولن يعمل Claude Code في الوضع التلقائي بدلًا من ذلك. يسمح Infinitary بأدواته الخاصة، لذا يواصل نائب القبطان العمل ما لم تكن السياسة تقبل قواعد أذوناتها فقط.</string>
     <string name="cardClaudeBypassBodyThere">سياسة Claude Code على %1$s، أو من مؤسستك في Claude، توقف تجاوز الأذونات لأفراد الطاقم على Claude هناك، ولن يعمل Claude Code في الوضع التلقائي بدلًا من ذلك.</string>
     <string name="cardClaudeBypassCrew">في ظلها لا يستطيع أفراد الطاقم على Claude تشغيل الأوامر أو تعديل الملفات، لذا تتوقف مهامهم ويخبرك نائب القبطان بها.</string>
     <string name="cardClaudeBypassSomeComputer">حاسوب آخر من حواسيبك</string>
@@ -5410,7 +5410,7 @@
     <string name="settingsClaudePolicyFirstMate">نائب القبطان على Claude</string>
     <string name="settingsClaudePolicyFirstMateStopped">تُرفض أدواته، لأن السياسة تقبل أيضًا قواعد أذوناتها فقط. اطلب من مسؤولها السماح بالوضع التلقائي، أو اختر نموذجًا غير Claude.</string>
     <string name="settingsClaudePolicyHeading">سياسة Claude Code</string>
-    <string name="settingsClaudePolicyIntro">تحدّ سياسة Claude Code الخاصة بمؤسستك من طريقة عمل Claude على هذا الكمبيوتر. يعمل Infinitary ضمنها ولا يخففها أبدًا.</string>
+    <string name="settingsClaudePolicyIntro">تحدّ سياسة Claude Code الخاصة بمؤسستك من طريقة عمل Claude على هذا الحاسوب. يعمل Infinitary ضمنها ولا يخففها أبدًا.</string>
     <string name="settingsClaudePolicyStopped">متوقف</string>
     <string name="settingsCommandStartAtLogin">ابدأ نائب القبطان والطاقم عند تسجيل الدخول.</string>
     <string name="settingsCommandStop">إيقاف</string>

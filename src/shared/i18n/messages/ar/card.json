@@ -170,7 +170,7 @@
   "cardChosenAutomaticallyReply": "ردّ هنا لتغيير المسار؛ وحتى ذلك الحين يستمر العمل بهذا الاختيار.",
   "cardChosenAutomaticallyTitle": "تقرر تلقائيًا: {title}",
   "cardClaudeAccountRemoved": "أُزيل الحساب",
-  "cardClaudeBypassBody": "سياسة Claude Code على هذا الكمبيوتر، أو من مؤسستك في Claude، توقف تجاوز الأذونات، ولن يعمل Claude Code في الوضع التلقائي بدلًا من ذلك. يسمح Infinitary بأدواته الخاصة، لذا يواصل نائب القبطان العمل ما لم تكن السياسة تقبل قواعد أذوناتها فقط.",
+  "cardClaudeBypassBody": "سياسة Claude Code على هذا الحاسوب، أو من مؤسستك في Claude، توقف تجاوز الأذونات، ولن يعمل Claude Code في الوضع التلقائي بدلًا من ذلك. يسمح Infinitary بأدواته الخاصة، لذا يواصل نائب القبطان العمل ما لم تكن السياسة تقبل قواعد أذوناتها فقط.",
   "cardClaudeBypassBodyThere": "سياسة Claude Code على {computer}، أو من مؤسستك في Claude، توقف تجاوز الأذونات لأفراد الطاقم على Claude هناك، ولن يعمل Claude Code في الوضع التلقائي بدلًا من ذلك.",
   "cardClaudeBypassCrew": "في ظلها لا يستطيع أفراد الطاقم على Claude تشغيل الأوامر أو تعديل الملفات، لذا تتوقف مهامهم ويخبرك نائب القبطان بها.",
   "cardClaudeBypassSomeComputer": "حاسوب آخر من حواسيبك",

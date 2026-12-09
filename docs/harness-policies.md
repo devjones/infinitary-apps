@@ -27,7 +27,7 @@ An existing Codex policy is written again in Infinitary's, and until it is, a Co
 ## What Claude Code and Antigravity still enforce
 
 - **The Claude Code client** reads its managed tier in every session, whatever `settingSources` says (`docs/claude-client.md`, "Access a company set up"): its `deny` and `ask` rules, its sandbox, its auto mode's own rules (`autoMode`) and the modes it accepts.
-  `claudeBypassPolicy.integration.test.ts` holds on the real client that its `deny` rules, `ask` rules, its auto mode's reviewer and, on a Mac, its sandbox keep holding in each mode the app asks for, and that its MCP server lists leave the app's own tools, an in-process server neither list names, and a crewmate's commands running.
+  `claudeBypassPolicy.integration.test.ts` holds on the real client that its `deny` rules, `ask` rules, its auto mode's reviewer and, on a Mac, its sandbox keep holding in each mode the app asks for (under bypass the app passes no permission prompt, so the client refuses an action its `ask` rule holds on its own), and that its MCP server lists leave the app's own tools, an in-process server neither list names, and a crewmate's commands running.
 - **Antigravity** runs its own agent loop and answers to the person's Google account and Google's terms (`docs/antigravity-client.md`); Infinitary answers each permission question its program asks a crewmate with allow-once, and whatever the program refuses on its own stays refused.
 
 A program's policy that breaks the crew is named in Settings, never loosened: Infinitary passes no setting that weakens a company's managed tier, and never runs a refused action another way.
@@ -42,7 +42,7 @@ Before each client starts, the session reads the managed tier with the client li
 | `permissions.disableAutoMode: "disable"`, or `disableAutoMode: "disable"` at the top level | Auto mode |
 | `allowManagedPermissionRulesOnly: true` | Every permission rule not in the managed tier, the app's own `mcp__infinitary` allow rule among them |
 
-The session then asks for the most open mode the policy allows (`claudeRequestedMode`):
+The session then asks for the mode its role takes under the policy (`claudeRequestedMode`): bypass when allowed, otherwise auto mode for a crewmate, and ask-first mode for the first mate and the question unless the policy accepts only its own rules:
 
 | Policy | A crewmate asks for | The first mate and the question ask for |
 | --- | --- | --- |
@@ -50,7 +50,7 @@ The session then asks for the most open mode the policy allows (`claudeRequested
 | Bypass off, auto mode allowed | `auto` | `default`, with the app's allow rule; `auto` when the policy accepts only its own rules |
 | Bypass and auto mode off | `default`, where its turn stops | `default`, with the app's allow rule |
 
-`claudePermissionMode.bounded.test.ts` checks every managed tier over the four places those keys live, each absent or set to one of six values, for both roles: a session never asks for a mode its policy forbids, and asks for the most open one it allows.
+`claudePermissionMode.bounded.test.ts` checks every managed tier over the four places those keys live, each absent or set to one of five values, for both roles: a session never asks for a mode its policy forbids, and asks for the one the table names.
 
 The client says which mode it runs in only in its init message; the rolling session compares that with the mode it asked for (`notePermissionMode`, `claudeRollingSession.ts`).
 Bypass and auto mode work; ask-first mode works only for a session of the app's own tools whose allow rule counts.

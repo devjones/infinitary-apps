@@ -25181,7 +25181,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function cardClaudeBypassBody() {
     switch (currentLanguage()) {
       case "ar":
-        return `سياسة Claude Code على هذا الكمبيوتر، أو من مؤسستك في Claude، توقف تجاوز الأذونات، ولن يعمل Claude Code في الوضع التلقائي بدلًا من ذلك. يسمح Infinitary بأدواته الخاصة، لذا يواصل نائب القبطان العمل ما لم تكن السياسة تقبل قواعد أذوناتها فقط.`;
+        return `سياسة Claude Code على هذا الحاسوب، أو من مؤسستك في Claude، توقف تجاوز الأذونات، ولن يعمل Claude Code في الوضع التلقائي بدلًا من ذلك. يسمح Infinitary بأدواته الخاصة، لذا يواصل نائب القبطان العمل ما لم تكن السياسة تقبل قواعد أذوناتها فقط.`;
       case "de":
         return `Eine Claude-Code-Richtlinie auf diesem Computer oder aus deiner Claude-Organisation schaltet das Umgehen von Berechtigungen aus, und Claude Code würde stattdessen nicht im automatischen Modus laufen. Infinitary erlaubt seine eigenen Werkzeuge, daher arbeitet dein erster Offizier weiter, außer die Richtlinie akzeptiert nur ihre eigenen Berechtigungsregeln.`;
       case "es":
@@ -107998,7 +107998,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function settingsClaudePolicyIntro() {
     switch (currentLanguage()) {
       case "ar":
-        return `تحدّ سياسة Claude Code الخاصة بمؤسستك من طريقة عمل Claude على هذا الكمبيوتر. يعمل Infinitary ضمنها ولا يخففها أبدًا.`;
+        return `تحدّ سياسة Claude Code الخاصة بمؤسستك من طريقة عمل Claude على هذا الحاسوب. يعمل Infinitary ضمنها ولا يخففها أبدًا.`;
       case "de":
         return `Die Claude-Code-Richtlinie deiner Organisation schränkt ein, wie Claude auf diesem Computer arbeitet. Infinitary arbeitet innerhalb dieser Richtlinie und lockert sie nie.`;
       case "es":
@@ -213251,9 +213251,9 @@ ${FRAME_KEYBOARD_SCRIPT}
      */
     refused: object({ category: string().optional() }).optional(),
     /**
-     * A Claude Code policy turned the client's permission bypass off, so a
-     * crewmate's commands and edits would each wait for a yes nobody can
-     * give: the turn stopped before its work (docs/claude-client.md, "A
+     * A Claude Code policy left the client in neither permission bypass nor
+     * auto mode, so a crewmate's commands and edits would each wait for a yes
+     * nobody can give: the turn stopped before its work (docs/claude-client.md, "A
      * policy that turns bypass off"). Absent on an older side.
      */
     bypassWithheld: literal(true).optional(),

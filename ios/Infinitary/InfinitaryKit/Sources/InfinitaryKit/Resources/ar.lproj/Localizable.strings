@@ -654,7 +654,7 @@
 "cardChosenAutomaticallyReply" = "ردّ هنا لتغيير المسار؛ وحتى ذلك الحين يستمر العمل بهذا الاختيار.";
 "cardChosenAutomaticallyTitle" = "تقرر تلقائيًا: %1$@";
 "cardClaudeAccountRemoved" = "أُزيل الحساب";
-"cardClaudeBypassBody" = "سياسة Claude Code على هذا الكمبيوتر، أو من مؤسستك في Claude، توقف تجاوز الأذونات، ولن يعمل Claude Code في الوضع التلقائي بدلًا من ذلك. يسمح Infinitary بأدواته الخاصة، لذا يواصل نائب القبطان العمل ما لم تكن السياسة تقبل قواعد أذوناتها فقط.";
+"cardClaudeBypassBody" = "سياسة Claude Code على هذا الحاسوب، أو من مؤسستك في Claude، توقف تجاوز الأذونات، ولن يعمل Claude Code في الوضع التلقائي بدلًا من ذلك. يسمح Infinitary بأدواته الخاصة، لذا يواصل نائب القبطان العمل ما لم تكن السياسة تقبل قواعد أذوناتها فقط.";
 "cardClaudeBypassBodyThere" = "سياسة Claude Code على %1$@، أو من مؤسستك في Claude، توقف تجاوز الأذونات لأفراد الطاقم على Claude هناك، ولن يعمل Claude Code في الوضع التلقائي بدلًا من ذلك.";
 "cardClaudeBypassCrew" = "في ظلها لا يستطيع أفراد الطاقم على Claude تشغيل الأوامر أو تعديل الملفات، لذا تتوقف مهامهم ويخبرك نائب القبطان بها.";
 "cardClaudeBypassSomeComputer" = "حاسوب آخر من حواسيبك";
@@ -4064,7 +4064,7 @@
 "settingsClaudePolicyFirstMate" = "نائب القبطان على Claude";
 "settingsClaudePolicyFirstMateStopped" = "تُرفض أدواته، لأن السياسة تقبل أيضًا قواعد أذوناتها فقط. اطلب من مسؤولها السماح بالوضع التلقائي، أو اختر نموذجًا غير Claude.";
 "settingsClaudePolicyHeading" = "سياسة Claude Code";
-"settingsClaudePolicyIntro" = "تحدّ سياسة Claude Code الخاصة بمؤسستك من طريقة عمل Claude على هذا الكمبيوتر. يعمل Infinitary ضمنها ولا يخففها أبدًا.";
+"settingsClaudePolicyIntro" = "تحدّ سياسة Claude Code الخاصة بمؤسستك من طريقة عمل Claude على هذا الحاسوب. يعمل Infinitary ضمنها ولا يخففها أبدًا.";
 "settingsClaudePolicyStopped" = "متوقف";
 "settingsCommandStartAtLogin" = "ابدأ نائب القبطان والطاقم عند تسجيل الدخول.";
 "settingsCommandStop" = "إيقاف";

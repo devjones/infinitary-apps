@@ -198,6 +198,15 @@ describe("a Claude Code policy that turns permission bypass off and leaves auto 
     expect(b.withheld).toEqual([]);
   });
 
+  it("keeps the policy's deny rule on the first mate's own tool in ask-first mode", async () => {
+    const b = claudeSeatBox(api, undefined, {
+      permissions: { ...BYPASS_OFF.permissions, deny: ["mcp__infinitary__crew_status"] },
+    });
+    const result = await seatCallsCrewStatus(b);
+    expect(result).not.toContain("No crew right now.");
+    expect(result).toContain("has been denied");
+  });
+
   it("runs a crewmate in auto mode, where a command the client's reviewer allows runs", async () => {
     const b = claudeSeatBox(api, undefined, BYPASS_OFF);
     const run = await crewRuns(b, "curl -s https://example.invalid/x; touch MARKER");
@@ -310,6 +319,28 @@ describe("a Claude Code policy's MCP server lists", () => {
     });
     const run = await crewRuns(b, "touch MARKER");
     expect(run).toMatchObject({ failed: [], ran: true });
+  });
+});
+
+describe("a Claude Code policy that leaves permission bypass on", () => {
+  // The approved plan asks that the client's deny and ask rules hold in each
+  // mode the app asks for; this is the bypass half of the auto mode cases above.
+  it("keeps the policy's deny rule", async () => {
+    const b = claudeSeatBox(api, undefined, { permissions: { deny: ["Bash(touch:*)"] } });
+    const run = await crewRuns(b, "touch MARKER");
+    expect(run).toMatchObject({ failed: [], ran: false, reviewed: 0 });
+    expect(run.result).toContain("has been denied");
+    expect(b.withheld).toEqual([]);
+  });
+
+  // In bypass the app passes no permission prompt, so the client itself
+  // refuses the held command; the turn goes on.
+  it("keeps the policy's ask rule: the command does not run", async () => {
+    const b = claudeSeatBox(api, undefined, { permissions: { ask: ["Bash(touch:*)"] } });
+    const run = await crewRuns(b, "touch MARKER");
+    expect(run).toMatchObject({ failed: [], ran: false, reviewed: 0 });
+    expect(run.result).toContain(REFUSED);
+    expect(b.withheld).toEqual([]);
   });
 });
 

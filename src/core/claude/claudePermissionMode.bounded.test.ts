@@ -12,7 +12,7 @@ import {
  * bypassPermissions when allowed, else permissionMode auto, else today's
  * stop and note", and its test "the requested mode is never one the client's
  * policy forbids". Every managed tier over the four places the three keys
- * live, each absent or set to one of the values a policy file can hold, for
+ * live, each absent or set to one of five values a policy file can hold, for
  * both roles: 6 x 6 x 6 x 6 x 2 cases.
  *
  * Fixture: the value set is what a managed-settings file or profile can
@@ -35,7 +35,7 @@ function tier(bypass: unknown, autoUnder: unknown, autoTop: unknown, rulesOnly: 
   return settings as Settings;
 }
 
-it("never asks the client for a mode its policy forbids, and asks for the most open one it allows", () => {
+it("never asks the client for a mode its policy forbids, and asks for the one the plan sets for its role", () => {
   let cases = 0;
   for (const bypass of VALUES)
     for (const autoUnder of VALUES)
