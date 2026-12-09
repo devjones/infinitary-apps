@@ -2842,8 +2842,14 @@ phoneCardsRetryNote
 phoneCardsSendReply		
 phoneCardsSwipeAnswerFirst		
 phoneCardsSwipeChoose		
+phoneCardsSwipeNotSentChanged		
+phoneCardsSwipeNotSentClosed		
+phoneCardsSwipeNotSentOutOfReach		
 phoneCardsSwipeOnComputer		
 phoneCardsSwipeOtherChoices		
+phoneCardsSwipeOutOfReach		
+phoneCardsSwipeSending		
+phoneCardsSwipeStillLoading		
 phoneCardsSwipeTakesATap		
 phoneCardsSwipeUndo		
 phoneCardsSwipeUndoChoice	choice	

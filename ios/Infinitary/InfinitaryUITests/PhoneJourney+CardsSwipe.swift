@@ -5,7 +5,9 @@ import XCTest
 /// locally across relaunch, and with it on Home draws a deck where throwing right presses the main choice with
 /// 4-second Undo, throwing left presses one non-danger other button or opens the popover menu for 2+ other buttons
 /// or a red choice, a tap elsewhere closes the menu without sending, onMac and unanswered required questions resist
-/// without sending, and a note thrown left is put aside — verified against the real test home's received actions.
+/// without sending, and a note thrown left is put aside — verified against the real test home's received actions. The
+/// card that comes up after a throw is the card drawn under it, going round past the last, and a diagram opened during the
+/// hold stays open past its end (INF-11143).
 extension PhoneJourney {
     func testCardsSwipeToDecide() async throws {
         try await launchJoined()
@@ -173,6 +175,67 @@ extension PhoneJourney {
         throwCard(right: false, from: cardHeading(note))
         XCTAssertTrue(undo.waitForPresence(timeout: 10), "Left throw on a note must put it aside with Undo")
         try await waitForHomeMinimized("swipe-note")
+
+        try await verifySwipeDeckOrder()
+    }
+
+    /// INF-11143, the captain: "after i actually release the first card, it's not the previously revealed card that shows
+    /// up underneath", and "i click on the diagram, instead of opening the diagram it would jump to another card". The
+    /// card that comes up after a throw is the card drawn under it, the next in stack order going round, never an unread
+    /// card elsewhere (the captain's answer to the plan's next-card question), and nothing changes it when a hold ends.
+    private func verifySwipeDeckOrder() async throws {
+        // The note's hold ends first, so its send never meets the new cards.
+        try await Task.sleep(for: .milliseconds(4500))
+        let fixture = try await home("swipe-deck-order-fixture")
+        let first = try XCTUnwrap(fixture["first"] as? String)
+        let diagramCard = try XCTUnwrap(fixture["diagram"] as? String)
+        let third = try XCTUnwrap(fixture["third"] as? String)
+        let last = try XCTUnwrap(fixture["last"] as? String)
+        let diagramLabel = try XCTUnwrap(fixture["diagramLabel"] as? String)
+        let undo = app.buttons["swipe-undo"].firstMatch
+
+        // 10. The diagram card, earlier in the stack, is still unread: throwing the third card brings up the last, the
+        //     card drawn under it, and the hold's end changes nothing.
+        showCard(third)
+        waitForShownBodyRevealed()
+        throwCard(right: true, from: cardHeading(third))
+        XCTAssertTrue(undo.waitForPresence(timeout: 10), "Throw right must enter the Undo hold: \(app.debugDescription)")
+        XCTAssertTrue(cardHeading(last).waitForPresence(timeout: 10), "The card drawn under the third card must come up")
+        XCTAssertFalse(cardHeading(diagramCard).exists, "An unread card elsewhere must wait for N new, not come up")
+        try await Task.sleep(for: .milliseconds(4500))
+        XCTAssertTrue(cardHeading(last).exists, "The end of the hold must not change the shown card")
+        try await waitForHomeAction("order-third", expectedActionID: "book")
+
+        // 11. With every card read, throwing the last card brings up the first, going round; a second throw within the
+        //     4-second hold brings up the diagram card, the card drawn under the first.
+        showCard(diagramCard)
+        waitForShownBodyRevealed()
+        showCard(last)
+        waitForShownBodyRevealed()
+        throwCard(right: true, from: cardHeading(last))
+        XCTAssertTrue(undo.waitForPresence(timeout: 10), app.debugDescription)
+        XCTAssertTrue(cardHeading(first).waitForPresence(timeout: 10), "Throwing the last card must bring up the first")
+        throwCard(right: true, from: cardHeading(first))
+        XCTAssertTrue(cardHeading(diagramCard).waitForPresence(timeout: 10),
+                      "A second throw within the hold must bring up the card drawn under it")
+        XCTAssertFalse(cardHeading(last).exists, "The card sent first must not come back on top")
+
+        // 12. A diagram tapped during the hold opens and stays open past the hold's end, over the same card.
+        let diagram = app.webViews.images[diagramLabel].firstMatch
+        XCTAssertTrue(diagram.waitForPresence(timeout: 10), app.debugDescription)
+        reveal(diagram); tapOnPhone(diagram)
+        let viewer = app.webViews["card-picture"]
+        XCTAssertTrue(viewer.waitForPresence(timeout: 10), "A tapped diagram must open: \(app.debugDescription)")
+        try await Task.sleep(for: .milliseconds(4500))
+        XCTAssertTrue(viewer.exists, "The end of the hold must leave the diagram open")
+        picture("swipe-diagram-after-hold")
+        tapOnPhone(app.buttons["Done"])
+        XCTAssertTrue(viewer.waitForAbsence(timeout: 10), app.debugDescription)
+        XCTAssertTrue(cardHeading(diagramCard).waitForPresence(timeout: 10), "Closing the diagram must show the same card")
+        try await waitForHomeAction("order-last", expectedActionID: "restock")
+        try await waitForHomeAction("order-first", expectedActionID: "log")
+        let after = try await swipeHomeState()
+        XCTAssertNil(after.pastActions["order-diagram"], "The diagram card must stay unanswered")
     }
 
     private struct SwipeHomeState {

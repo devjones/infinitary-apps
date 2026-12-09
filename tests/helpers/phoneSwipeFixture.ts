@@ -104,10 +104,66 @@ export async function seedSwipeDecideFixture(core: Core): Promise<Record<string,
   };
 }
 
-/** Handles `POST swipe-decide-fixture` and `GET swipe-decide-state` for the `cards-swipe` journey part. */
+/**
+ * INF-11143: four real cards in stack order for the deck-order steps of the `cards-swipe` journey part. The second
+ * carries a diagram, which a tap opens full screen. Each throws right to its one main choice.
+ */
+export async function seedSwipeDeckOrderFixture(core: Core): Promise<Record<string, string>> {
+  await clearPhoneCards(core);
+  const titles = {
+    first: "Log the tide reading",
+    diagram: "Check the mooring plan",
+    third: "Book the crane slot",
+    last: "Restock the safety kit",
+  };
+  const diagram = `<figure><svg viewBox="0 0 750 120" width="100%" role="img" aria-label="Mooring plan in three berths"><rect x="20" y="30" width="200" height="60" rx="8" fill="var(--bg-2)" stroke="var(--line-2)"/><text x="120" y="66" text-anchor="middle" fill="var(--fg-1)">Berth A</text><rect x="275" y="30" width="200" height="60" rx="8" fill="var(--bg-2)" stroke="var(--line-2)"/><text x="375" y="66" text-anchor="middle" fill="var(--fg-1)">Berth B</text><rect x="530" y="30" width="200" height="60" rx="8" fill="var(--accent-dim)" stroke="var(--accent)"/><text x="630" y="66" text-anchor="middle" fill="var(--fg-1)">Berth C</text></svg><figcaption>The three berths</figcaption></figure>`;
+  const cards = core.services.supervisor;
+  const ids = new Map<string, string>();
+  const add = (id: string, title: string, body: string, action: { id: string; label: string }) =>
+    ids.set(
+      id,
+      cards.addFirstmateCard({
+        id,
+        title,
+        body,
+        actions: [
+          { id: "not-now", label: "Not now", declines: true },
+          { ...action, default: true },
+        ],
+      }),
+    );
+  add("order-first", titles.first, "<p>The noon tide reading is ready to log.</p>", {
+    id: "log",
+    label: "Log reading",
+  });
+  add("order-diagram", titles.diagram, `<p>The visiting yacht moves to berth C.</p>${diagram}`, {
+    id: "confirm-plan",
+    label: "Confirm plan",
+  });
+  add("order-third", titles.third, "<p>The crane is free on Thursday morning.</p>", {
+    id: "book",
+    label: "Book slot",
+  });
+  add("order-last", titles.last, "<p>Two flares and the first aid kit are low.</p>", {
+    id: "restock",
+    label: "Restock",
+  });
+  seededCardIds.set(core, ids);
+  cards.cards.closeOut({ kind: "firstmate" }, "turn-end");
+  cards.cards.flushBroadcast();
+  return { ...titles, diagramLabel: "Mooring plan in three berths" };
+}
+
+/**
+ * Handles `POST swipe-decide-fixture`, `POST swipe-deck-order-fixture` and `GET swipe-decide-state` for the
+ * `cards-swipe` journey part.
+ */
 export async function phoneSwipeCommand(core: Core, route: string): Promise<unknown> {
   if (route === "POST swipe-decide-fixture") {
     return await seedSwipeDecideFixture(core);
+  }
+  if (route === "POST swipe-deck-order-fixture") {
+    return await seedSwipeDeckOrderFixture(core);
   }
   if (route === "GET swipe-decide-state") {
     const cards = core.services.supervisor.cards;

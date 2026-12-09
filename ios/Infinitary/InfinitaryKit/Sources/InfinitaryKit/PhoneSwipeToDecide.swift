@@ -404,9 +404,20 @@ public struct PhoneSwipeHold<Payload: Equatable & Sendable>: Equatable, Sendable
     }
 
     public private(set) var current: Entry?
+    /// INF-11143: the cards whose choice went to be sent and that the stack still holds, hidden from the deck until the
+    /// stack drops them or their send settles, so a sent card never shows again among the cards underneath and is never
+    /// the card that comes up.
+    public private(set) var leaving: Set<String> = []
     private var nextToken: UInt64 = 1
 
     public init() {}
+
+    /// The cards the deck leaves out: the one held for Undo and the ones leaving.
+    public var hidden: Set<String> {
+        var cards = leaving
+        if let held = current { cards.insert(held.version.cardID) }
+        return cards
+    }
 
     /// Starts holding a new thrown choice; if an earlier choice was still held, returns `.send(previous)` to flush it at once.
     public mutating func hold(version: PhoneSwipeCardVersion, label: String, payload: Payload) -> (token: UInt64, effect: Effect) {
@@ -414,7 +425,8 @@ public struct PhoneSwipeHold<Payload: Equatable & Sendable>: Equatable, Sendable
         let token = nextToken
         nextToken &+= 1
         current = Entry(token: token, version: version, label: label, payload: payload)
-        return (token, previous.map(Effect.send) ?? .none)
+        guard let previous else { return (token, .none) }
+        return (token, sending(previous))
     }
 
     /// Cancels the held choice and returns it to the stack; nothing is sent.
@@ -428,18 +440,25 @@ public struct PhoneSwipeHold<Payload: Equatable & Sendable>: Equatable, Sendable
     public mutating func timerFired(token: UInt64) -> Effect {
         guard let held = current, held.token == token else { return .none }
         current = nil
-        return .send(held)
+        return sending(held)
     }
 
     /// Flushes the held choice immediately (on the next throw, a button tap, opening the menu, leaving the front, or turning the switch off).
     public mutating func flush() -> Effect {
         guard let held = current else { return .none }
         current = nil
-        return .send(held)
+        return sending(held)
     }
+
+    /// A tapped button's card leaving the deck as its press goes.
+    public mutating func leave(_ cardID: String) { leaving.insert(cardID) }
+
+    /// A send that finished, was refused or never went: the stack, not the deck, now says whether its card shows.
+    public mutating func settled(_ cardID: String) { leaving.remove(cardID) }
 
     /// Reconciles the held choice against the current live stack; drops it unsent if the card closed or changed.
     public mutating func stackChanged(_ versions: [PhoneSwipeCardVersion]) -> Effect {
+        leaving.formIntersection(versions.map(\.cardID))
         guard let held = current else { return .none }
         guard let live = versions.first(where: { $0.cardID == held.version.cardID }), live == held.version else {
             current = nil
@@ -453,5 +472,10 @@ public struct PhoneSwipeHold<Payload: Equatable & Sendable>: Equatable, Sendable
         guard !canChange, let held = current else { return .none }
         current = nil
         return .dropped(held)
+    }
+
+    private mutating func sending(_ entry: Entry) -> Effect {
+        leaving.insert(entry.version.cardID)
+        return .send(entry)
     }
 }
