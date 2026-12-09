@@ -1273,8 +1273,10 @@ composerHintFeedback	command
 composerHintReplaces		
 composerHintSendsAsNew		
 composerLines	count	count
+composerPictureTooBig	max	
 composerPicturesBudget	max	
 composerReplacesLast		
+composerTextTooBig	max	
 composerTooLargeForHome		
 composerTooLongShorten		
 composerWordsOnly		

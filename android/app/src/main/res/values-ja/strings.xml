@@ -1384,8 +1384,10 @@
     <plurals name="composerLines">
         <item quantity="other">%1$s行</item>
     </plurals>
+    <string name="composerPictureTooBig">この画像は大きすぎるため、追加されませんでした。画像は 1 枚 %1$s MB までです。</string>
     <string name="composerPicturesBudget">1 件のメッセージに付けられる画像は合計 %1$s MB までです。</string>
     <string name="composerReplacesLast">最後のメッセージを置き換えます</string>
+    <string name="composerTextTooBig">このテキストは大きすぎるため、追加されませんでした。貼り付けるテキストは %1$s MB までです。</string>
     <string name="composerTooLargeForHome">このメッセージは長すぎて、別のコンピューターに一度に送れません。添える画像を減らすかファイルを短くするか、そちらの Infinitary を更新してください。</string>
     <string name="composerTooLongShorten">長すぎて送信できません。先に短くしてください。</string>
     <string name="composerWordsOnly">Infinitary が更新されるまで、送れるのは文字だけです。送るには画像とファイルを取り除いてください。</string>
