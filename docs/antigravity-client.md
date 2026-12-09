@@ -109,7 +109,7 @@ A crewmate's steer waits for its next turn (`followup-queue`), since a steer int
 On the seat a steer is native: it is another `session/prompt` sent while the turn runs.
 The program answers the earlier prompt at once with `end_turn` and no usage, takes the steer into the running turn, and answers the steer's prompt when the turn ends, and the last prompt's answer ends the turn.
 The session reads each steer the program took (`input_read`) only when the turn ends well; a steer the program refused, one in a turn that failed or was cut, and one with no turn running go back to their owner unread (`takeUndeliveredSteers`), which delivers them again.
-The first mate's tools may still name a message steered into the running turn before that read (`docs/task-capture.md`), so a message sent mid-turn is answered once.
+The first mate's tools may still name a message steered into the running turn before that read, with `ask_id` or by answering its line in a card's thread (`docs/task-capture.md`), so a message sent mid-turn is answered once.
 A steer the program refuses after it already ended the turn with usage leaves that end standing: the turn keeps its work and only the steer goes back.
 The only typed failure is the `refusal` stop, read as a spent plan; every other failure is prose.
 Background work runs inside the program, out of the host's sight.

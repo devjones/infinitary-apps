@@ -227,13 +227,16 @@ export class FirstmateAgent {
    * Save one action that took effect (or one refused card) for the messages
    * the turn has read, or for the messages the action named with `ask_id`
    * (INF-6115, INF-6769): a card shown for one message is shown for it alone.
+   * `answers` are the messages a thread line ended; each counts once the turn
+   * holds its words, read or accepted as a steer (INF-11151). A steer the
+   * session hands back unread from a turn that ended well loses them at its
+   * end; a failed turn parks its steers with their facts, as a named one's.
    */
-  private noteDelivery(entry: DeliveryNote, under?: string): void {
+  private noteDelivery(entry: DeliveryNote, under?: string, answers: readonly string[] = []): void {
     const credited = this.asks.credited(this.turn.read);
-    this.delivery.note(
-      entry,
-      under === undefined ? credited : this.delivery.typedUnder(under, credited),
-    );
+    const held = answers.filter((id) => this.holdsWords(id));
+    const base = under === undefined ? credited : this.delivery.typedUnder(under, credited);
+    this.delivery.note(entry, [...new Set([...base, ...held])]);
     // The same typed facts choose the reply line (./replyLine).
     if (!this.running || entry.outcome !== "action") return;
     this.turn.replyFacts.acted = true;
@@ -1015,7 +1018,7 @@ export class FirstmateAgent {
       decisions: this.decisions,
       delivery: this.delivery,
       appDispatch: () => this.appDispatch,
-      noteDelivery: (entry, under) => this.noteDelivery(entry, under),
+      noteDelivery: (entry, under, answers) => this.noteDelivery(entry, under, answers),
       holdsWords: (askId) => this.holdsWords(askId),
       unreadSteers: () => this.unreadSteers(),
       replyEmote: (emote) => this.replyEmote(emote),
