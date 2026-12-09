@@ -278,4 +278,17 @@ class PhoneBoardTest {
         assertEquals(listOf("Your phone is reading your Mac"), aside(PhoneTaskList.noTag))
         assertEquals(emptyList<String>(), aside("tag-bug"))
     }
+
+    /** The record's Tags row: the carried names, No tags once the project has tags, and no row while it has none. */
+    @Test fun theRecordsTagsRowNamesTheTagsOrNoTags() {
+        val raw = tagged(listOf(
+            carrying(task("t-buoys", "INF-13", "Count the buoys", "open"), listOf("bug", "idea")),
+            task("t-chart", "INF-12", "Chart the northern entrance", "open"),
+        ), listOf("bug", "idea"))
+        val buoys = raw.tasks.first { it.id == "t-buoys" }
+        val chart = raw.tasks.first { it.id == "t-chart" }
+        assertEquals("bug, idea", PhoneRecord.tagsFact(buoys, raw))
+        assertEquals(PhoneMessages.recordTagsNone(), PhoneRecord.tagsFact(chart, raw))
+        assertNull(PhoneRecord.tagsFact(chart, board(emptyList())))
+    }
 }
