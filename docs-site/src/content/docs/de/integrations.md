@@ -15,7 +15,7 @@ source:
   "#a-server-that-asks-you-to-sign-in":
     "1a7eba7bde140bc3"
   "#slack":
-    "55d4e0fab1814ffe"
+    "ac4e0d07820e5b76"
   "#a-server-that-needs-an-app-of-your-own":
     "6c3a81ca5eb21447"
   "#what-each-action-may-do-without-asking-you":
@@ -230,8 +230,8 @@ Wenn du den Server entfernst, vergisst Infinitary die Anmeldung und beendet sie 
 
 Infinitary bewahrt das Client Secret in [Geheimnisse](/de/secrets/) auf, und dein erster Offizier und deine Crew sehen es nie.
 Die Aktionen von Slack handeln in Slack als du.
-Suchen und Lesen liest, eine Nachricht senden und planen sendet, und alles andere, etwa eine Reaktion oder ein Canvas, ändert.
-**Für diese Aufgabe erlauben** und **Hier immer erlauben** für eine Nachricht gelten für eine Unterhaltung, eine Nachricht an eine andere Unterhaltung fragt dich also wieder.
+Suchen und Lesen liest, eine Nachricht senden oder planen und eine Datei teilen sendet, und alles andere, etwa eine Reaktion oder ein Canvas, ändert.
+**Für diese Aufgabe erlauben** und **Hier immer erlauben** für eine Nachricht oder eine geteilte Datei gelten für eine Unterhaltung, Senden an eine andere Unterhaltung fragt dich also wieder.
 Wenn Slack Infinitary bittet, langsamer zu machen, wartet diese Aktion so lange, wie Slack sagt, bevor sie wieder läuft.
 Für einen zweiten Workspace drück **Slack** noch einmal und gib seiner Zeile einen anderen Namen.
 Dein erster Offizier kann dir Slack auch auf einer Karte anbieten: ihr **Integrationen öffnen** öffnet diese Einrichtung, und nichts beginnt, bevor du **Verbinden** drückst.

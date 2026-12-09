@@ -15,7 +15,7 @@ source:
   "#a-server-that-asks-you-to-sign-in":
     "1a7eba7bde140bc3"
   "#slack":
-    "55d4e0fab1814ffe"
+    "ac4e0d07820e5b76"
   "#a-server-that-needs-an-app-of-your-own":
     "6c3a81ca5eb21447"
   "#what-each-action-may-do-without-asking-you":
@@ -230,8 +230,8 @@ Gỡ bỏ máy chủ sẽ quên đăng nhập, và kết thúc nó tại dịch 
 
 Infinitary giữ Client Secret trong [Bí mật](/vi/secrets/), và thuyền phó cùng thủy thủ đoàn của bạn không bao giờ thấy được.
 Các thao tác của Slack hành động trong Slack với tư cách là bạn.
-Tìm kiếm và đọc là đọc, gửi và hẹn giờ một tin nhắn là gửi, còn mọi thứ khác, như một biểu cảm hay một canvas, là thay đổi.
-**Cho phép trong tác vụ này** và **Luôn cho phép tại đây** cho một tin nhắn chỉ áp dụng cho một cuộc trò chuyện, nên tin nhắn tới cuộc trò chuyện khác vẫn hỏi bạn.
+Tìm kiếm và đọc là đọc, gửi hoặc hẹn giờ một tin nhắn và chia sẻ một tệp là gửi, còn mọi thứ khác, như một biểu cảm hay một canvas, là thay đổi.
+**Cho phép trong tác vụ này** và **Luôn cho phép tại đây** cho một tin nhắn hoặc một tệp được chia sẻ chỉ áp dụng cho một cuộc trò chuyện, nên gửi tới cuộc trò chuyện khác vẫn hỏi bạn.
 Khi Slack yêu cầu Infinitary chậm lại, thao tác đó chờ đúng khoảng Slack nói rồi mới chạy lại.
 Để kết nối workspace thứ hai, nhấn **Slack** lần nữa và đặt cho hàng của nó một tên khác.
 Thuyền phó cũng có thể đề xuất Slack trên một thẻ: nút **Mở Tích hợp** trên thẻ mở phần thiết lập này, và không gì bắt đầu cho đến khi bạn nhấn **Kết nối**.

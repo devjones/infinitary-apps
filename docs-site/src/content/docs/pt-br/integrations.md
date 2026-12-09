@@ -15,7 +15,7 @@ source:
   "#a-server-that-asks-you-to-sign-in":
     "1a7eba7bde140bc3"
   "#slack":
-    "55d4e0fab1814ffe"
+    "ac4e0d07820e5b76"
   "#a-server-that-needs-an-app-of-your-own":
     "6c3a81ca5eb21447"
   "#what-each-action-may-do-without-asking-you":
@@ -230,8 +230,8 @@ Remover o servidor esquece o login e o encerra no serviço, quando o serviço pe
 
 O Infinitary guarda o Client Secret em [Segredos](/pt-br/secrets/), e seu imediato e sua tripulação nunca o veem.
 As ações do Slack agem no Slack como você.
-Pesquisar e ler leem, enviar e agendar uma mensagem enviam, e todo o resto, como uma reação ou um canvas, altera.
-**Permitir nesta tarefa** e **Sempre permitir aqui** em uma mensagem cobrem uma conversa, então uma mensagem para outra conversa ainda pergunta a você.
+Pesquisar e ler leem, enviar ou agendar uma mensagem e compartilhar um arquivo enviam, e todo o resto, como uma reação ou um canvas, altera.
+**Permitir nesta tarefa** e **Sempre permitir aqui** em uma mensagem ou um arquivo compartilhado cobrem uma conversa, então enviar para outra conversa ainda pergunta a você.
 Quando o Slack pede ao Infinitary para ir mais devagar, essa ação espera o tempo que o Slack disser antes de rodar de novo.
 Para conectar um segundo workspace, pressione **Slack** de novo e dê outro nome à linha dele.
 Seu imediato também pode oferecer o Slack em um cartão: o **Abrir Integrações** dele abre esta configuração, e nada começa até você pressionar **Conectar**.

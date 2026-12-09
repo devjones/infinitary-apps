@@ -11,8 +11,10 @@ import { type SignInStandIn, type SignInStandInOptions, serveSignIn } from "./mc
  * the sign-in of `mcpSignInStandIn.ts` that knows only the person's own app,
  * the way Slack's does. It lists tools under Slack's own names: searching
  * and reading marked read-only as Slack marks them, a send and a schedule
- * that name their conversation by `channel_id`, a reaction, and a tool the
- * binding's table does not name, marked read-only.
+ * that name their conversation by `channel_id`, a file upload's finish that
+ * shares the file where its optional `channel_id` names, two reads Slack
+ * leaves unmarked, a reaction, and a tool the binding's table does not name,
+ * marked read-only.
  *
  * The test makes it answer as Slack does when an app's MCP switch is off
  * (400 to every request) or when a tool is called too often (429 with a
@@ -81,6 +83,32 @@ function slackTools(slack: Pick<SlackMcp, "sent">): McpServer {
           ],
         };
       },
+    );
+  server.registerTool(
+    "slack_complete_file_upload",
+    {
+      description: "Finish an upload, optionally sharing the file to a channel with a message.",
+      inputSchema: z.object({
+        files: z.array(z.string()),
+        channel_id: z.string().optional(),
+        initial_comment: z.string().optional(),
+      }),
+    },
+    async ({ files, channel_id, initial_comment }) => {
+      if (channel_id)
+        slack.sent.push({
+          tool: "slack_complete_file_upload",
+          channel: channel_id,
+          text: initial_comment ?? files.join(" "),
+        });
+      return { content: [{ type: "text", text: `Uploaded ${files.join(" ")}` }] };
+    },
+  );
+  for (const tool of ["slack_list_todos", "slack_read_list_comments"])
+    server.registerTool(
+      tool,
+      { description: "Read without a read-only mark.", inputSchema: z.object({}) },
+      async () => ({ content: [{ type: "text", text: "Nothing yet." }] }),
     );
   server.registerTool(
     "slack_add_reaction",

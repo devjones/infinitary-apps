@@ -159,6 +159,9 @@ describe("Slack through the team's own app", () => {
       slack_read_channel: "reads",
       slack_send_message: "sends",
       slack_schedule_message: "sends",
+      slack_complete_file_upload: "sends",
+      slack_list_todos: "reads",
+      slack_read_list_comments: "reads",
       slack_add_reaction: "changes",
       [SLACK_UNKNOWN_TOOL]: "changes",
     });
@@ -168,6 +171,9 @@ describe("Slack through the team's own app", () => {
       slack_read_channel: "reads",
       slack_send_message: "changes",
       slack_schedule_message: "changes",
+      slack_complete_file_upload: "changes",
+      slack_list_todos: "changes",
+      slack_read_list_comments: "changes",
       slack_add_reaction: "changes",
       [SLACK_UNKNOWN_TOOL]: "reads",
     });
@@ -240,6 +246,35 @@ describe("Slack through the team's own app", () => {
       ]);
     },
   );
+
+  // Finishing an upload can share the file in a conversation, so its yes covers
+  // the one conversation it names, as a message's does.
+  it("lets a yes to share a file cover the one conversation it named, and an upload naming none only as itself", async () => {
+    const world = await slackWorld();
+    await world.add("Slack", SLACK_MCP_ADDRESS);
+    const share = (input: Record<string, unknown>) =>
+      world.service
+        .forTask("task-1")
+        .call("Slack", "slack_complete_file_upload", input, undefined, REASON);
+    expect((await share({ files: ["F0ONE"], channel_id: "C0SUMMARY" })).refused).toBe("refused");
+    const ask = world.latest();
+    expect(ask.scope?.key).toBe("channel C0SUMMARY");
+    expect((await world.service.sendAsk("task-1", ask.id, "task")).outcome).toEqual({
+      kind: "ran",
+    });
+    const asked = world.kept.size;
+    expect((await share({ files: ["F0TWO"], channel_id: "C0SUMMARY" })).refused).toBeUndefined();
+    expect(world.kept.size).toBe(asked);
+    expect((await share({ files: ["F0THREE"], channel_id: "C0ELSEWHERE" })).refused).toBe(
+      "refused",
+    );
+    expect((await share({ files: ["F0FOUR"] })).refused).toBe("refused");
+    expect(world.latest().scope?.key).toBe('exact {"files":["F0FOUR"]}');
+    expect(world.slack.notes.sent.map((sent) => [sent.tool, sent.channel])).toEqual([
+      ["slack_complete_file_upload", "C0SUMMARY"],
+      ["slack_complete_file_upload", "C0SUMMARY"],
+    ]);
+  });
 
   it("holds a tool Slack answered 429 for its Retry-After, while its other tools run", async () => {
     const world = await slackWorld();

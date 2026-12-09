@@ -15,7 +15,7 @@ source:
   "#a-server-that-asks-you-to-sign-in":
     "1a7eba7bde140bc3"
   "#slack":
-    "55d4e0fab1814ffe"
+    "ac4e0d07820e5b76"
   "#a-server-that-needs-an-app-of-your-own":
     "6c3a81ca5eb21447"
   "#what-each-action-may-do-without-asking-you":
@@ -230,8 +230,8 @@ Infinitary 把这个登录保存在[机密](/zh-hans/secrets/)中，并自行为
 
 Infinitary 把 Client Secret 保存在[机密](/zh-hans/secrets/)中，你的大副和船员永远看不到它。
 Slack 的操作在 Slack 中以你的身份进行。
-搜索和读取属于读取，发送和定时发送消息属于发送，其余的，例如表情回应或画布，属于更改。
-对消息选择 **在此任务中允许** 和 **在这里始终允许** 只涵盖一个会话，所以发往其他会话的消息仍会询问你。
+搜索和读取属于读取，发送和定时发送消息以及共享文件属于发送，其余的，例如表情回应或画布，属于更改。
+对消息或共享的文件选择 **在此任务中允许** 和 **在这里始终允许** 只涵盖一个会话，所以发往其他会话仍会询问你。
 当 Slack 要求 Infinitary 放慢速度时，该操作会按 Slack 说的时间等待，然后才再次运行。
 要连接第二个工作区，再按一次 **Slack**，并给它的那一行另起一个名称。
 你的大副也可以在卡片上向你提供 Slack：卡片上的 **打开集成** 会打开这个设置，你按下 **连接** 之前什么都不会开始。

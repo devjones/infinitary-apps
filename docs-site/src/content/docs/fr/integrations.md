@@ -15,7 +15,7 @@ source:
   "#a-server-that-asks-you-to-sign-in":
     "1a7eba7bde140bc3"
   "#slack":
-    "55d4e0fab1814ffe"
+    "ac4e0d07820e5b76"
   "#a-server-that-needs-an-app-of-your-own":
     "6c3a81ca5eb21447"
   "#what-each-action-may-do-without-asking-you":
@@ -230,8 +230,8 @@ Retirer le serveur oublie la connexion, et y met fin auprès du service quand ce
 
 Infinitary garde le Client Secret dans [Secrets](/fr/secrets/), et votre second et votre équipage ne le voient jamais.
 Les actions de Slack agissent dans Slack en votre nom.
-Chercher et lire lisent, envoyer et programmer un message envoient, et tout le reste, comme une réaction ou un canevas, modifie.
-**Autoriser pour cette tâche** et **Toujours autoriser ici** sur un message couvrent une conversation : un message vers une autre conversation vous demande encore.
+Chercher et lire lisent, envoyer ou programmer un message et partager un fichier envoient, et tout le reste, comme une réaction ou un canevas, modifie.
+**Autoriser pour cette tâche** et **Toujours autoriser ici** sur un message ou un fichier partagé couvrent une conversation : un envoi vers une autre conversation vous demande encore.
 Quand Slack demande à Infinitary de ralentir, cette action attend le temps que Slack indique avant de repartir.
 Pour connecter un deuxième espace de travail, appuyez de nouveau sur **Slack** et donnez un autre nom à sa ligne.
 Votre second peut aussi vous proposer Slack sur une carte : son **Ouvrir Intégrations** ouvre cette configuration, et rien ne démarre avant que vous appuyiez sur **Connecter**.

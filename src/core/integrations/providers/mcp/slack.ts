@@ -11,10 +11,11 @@ import type { McpFetch } from "./guardedFetch";
  */
 
 /**
- * What each of Slack's tools does, by the name Slack gives it: searching and
- * reading read, sending and scheduling a message send, and everything else
- * Slack lists - a draft, a reaction, a canvas, a list, a file, a new
- * conversation, a to-do - changes. A tool this table does not name changes,
+ * What each of Slack's tools does, by the name Slack gives it: searching,
+ * listing and reading read; sending or scheduling a message and finishing a
+ * file upload, which can share the file in a conversation, send; and
+ * everything else Slack lists - a draft, a reaction, a canvas, a list, an
+ * upload's address, a new conversation, a to-do - changes. A tool this table does not name changes,
  * whatever Slack marks it, so a tool Slack adds asks as a change until the
  * table names it.
  */
@@ -29,12 +30,15 @@ export const SLACK_TOOL_EFFECTS: Readonly<Record<string, IntegrationEffect>> = {
   slack_read_canvas: "reads",
   slack_read_file: "reads",
   slack_read_list: "reads",
+  slack_read_list_comments: "reads",
   slack_read_user_profile: "reads",
   slack_list_channel_members: "reads",
   slack_list_user_channels: "reads",
+  slack_list_todos: "reads",
   slack_get_reactions: "reads",
   slack_send_message: "sends",
   slack_schedule_message: "sends",
+  slack_complete_file_upload: "sends",
 };
 
 export function slackEffect(tool: string): IntegrationEffect {
@@ -42,7 +46,7 @@ export function slackEffect(tool: string): IntegrationEffect {
 }
 
 /**
- * The conversation a send names, which one yes covers (INF-8274's part 1:
+ * The conversation a send or a file share names, which one yes covers (INF-8274's part 1:
  * Allow for this task and Always allow here cover one channel). Slack names
  * it `channel_id`; a call that names it as `channel` reaches the same place.
  * A call that names no conversation in either is covered only as exactly

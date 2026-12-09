@@ -199,8 +199,8 @@ Removing the server forgets the sign-in, and ends it at the service where the se
 
 Infinitary keeps the Client Secret in [Secrets](/secrets/), and your first mate and your crew never see it.
 Slack's actions act in Slack as you.
-Searching and reading read, sending and scheduling a message send, and everything else, such as a reaction or a canvas, changes.
-**Allow for this task** and **Always allow here** on a message cover one conversation, so a message to another conversation still asks you.
+Searching and reading read, sending or scheduling a message and sharing a file send, and everything else, such as a reaction or a canvas, changes.
+**Allow for this task** and **Always allow here** on a message or a shared file cover one conversation, so sending to another conversation still asks you.
 When Slack asks Infinitary to slow down, that action waits as long as Slack says before it runs again.
 To connect a second workspace, press **Slack** again and give its row another name.
 Your first mate can offer Slack on a card too: its **Open Integrations** opens this setup, and nothing starts until you press **Connect**.
