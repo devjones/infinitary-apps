@@ -24,7 +24,6 @@ import { PrivateSites } from "./privateSites";
 import { TaskBrowsers } from "./taskBrowsers";
 import { WebSignIns } from "./webSignIns";
 
-
 export type HomeBrowserAudit = Pick<OrgTelemetry, "audit" | "auditFrom">;
 /**
  * Each task's own browser (docs/task-browser.md), on a host that has one.

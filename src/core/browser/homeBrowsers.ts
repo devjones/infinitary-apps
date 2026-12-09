@@ -9,7 +9,11 @@ import type { SaidPolicies } from "../policy/computerPolicies";
 import type { ManagedPolicyOwner } from "../policy/managedPolicy";
 import type { LateTaskFacts } from "../tasks/homeTaskProtocol";
 import type { TaskService } from "../tasks/taskService";
-import { createHomeBrowserStores, type HomeBrowserAudit, startTaskBrowsers } from "./homeTaskBrowsers";
+import {
+  createHomeBrowserStores,
+  type HomeBrowserAudit,
+  startTaskBrowsers,
+} from "./homeTaskBrowsers";
 
 /**
  * The home's task browsers (docs/task-browser.md) and the administrator's
