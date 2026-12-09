@@ -260,6 +260,17 @@ const CONTRACT_DEPENDENCIES: ReadonlyArray<{
     owns: (path) => path === "src/core/placed/placedCopies.ts",
     readers: ["src/core/placed/placedSignIns.test.ts"],
   },
+  // An update over the connection runs under tests/helpers/computerUpdateWorld.ts,
+  // three hops from the tests that drive it through Computers.update.
+  {
+    owns: (path) => path === "src/core/devices/computerConnectionUpdates.ts",
+    readers: [
+      "src/core/devices/computerUpdateLimit.test.ts",
+      "src/core/devices/packageConnectionUpdate.test.ts",
+      "src/core/devices/packageKeptCopy.test.ts",
+      "src/core/devices/packageWorkerUpdate.test.ts",
+    ],
+  },
   // The crewmate wake words quote the override sentences the wakes take
   // from the shared holds module.
   {

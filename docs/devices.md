@@ -1572,6 +1572,8 @@ Linux keeps its current delivery path, and a Mac a command added downloads over 
 
 ### Updating over the connection
 
+`ComputerConnectionUpdates` (`src/core/devices/computerConnectionUpdates.ts`) runs this route, the download before it (below, "Downloading over the connection") and Match's source build, and reads for every route of `Computers.update` whether the computer came back on this Mac's version.
+
 1. "Updating Infinitary on Mac mini.", and once its crew's work is saved, the home asks the update order, `fm:firstmate:update` (`updateOrders`, `src/shared/workUpdate.ts`), of a connected computer whatever its version (`ask` with `anyVersion`).
    The order takes no arguments and answers `{ restarts }`, and its name and shape never change across majors, so a home on any later major can still ask it.
    A computer already back on this Mac's version once its work is saved, such as one updated by hand there meanwhile, is not asked: the feed says "Mac mini runs this computer's version of Infinitary now." at once.
@@ -1659,7 +1661,7 @@ The home says its own from its starter (`starterBuild`, `src/core/devices/source
 
 The row says "Runs another build than this computer, which runs its code at commit 1a2b3c4." and offers one Match, which replaces Update and Install older version for every computer, installed copies too: it brings that computer to whatever the home runs, older or newer.
 
-Match on a source home (`Computers.matchSource`) sends a committed source archive that a Mac builds and runs; edits not committed stay on the home.
+Match on a source home (`ComputerConnectionUpdates.matchSource`, `src/core/devices/computerConnectionUpdates.ts`) sends a committed source archive that a Mac builds and runs; edits not committed stay on the home.
 It refuses before anything is asked there when that computer is out of reach, is not a Mac ("Only a Mac builds Infinitary from code, and Mac mini is not a Mac."), or speaks no `source-builds` change ("Install the newest Infinitary release there, then choose Match again."), each with "It keeps the version it runs."
 Otherwise its crew's work is saved as for an update (above, "Saving work before an update"), the home asks the source order, `inf:source:build` (`sourceOrders`, `src/shared/workUpdate.ts`), with the commit, and follows `fm:firstmate:update-progress` as it runs: "Mac mini is getting this computer's code.", "… is installing what this computer's code needs." and "… is building this computer's code."
 (`fetching`, `installing`, `building`).

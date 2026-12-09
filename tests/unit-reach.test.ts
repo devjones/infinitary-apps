@@ -444,6 +444,25 @@ describe("local direct unit reach", () => {
     }
   });
 
+  // docs/testing.md, "What a task branch requests": the tests that drive an update over the
+  // connection reach its owner only through tests/helpers/computerUpdateWorld.ts and Computers.
+  it("keeps the update tests selected for the update over the connection's owner", () => {
+    const readers = [
+      "src/core/devices/computerUpdateLimit.test.ts",
+      "src/core/devices/packageConnectionUpdate.test.ts",
+      "src/core/devices/packageKeptCopy.test.ts",
+      "src/core/devices/packageWorkerUpdate.test.ts",
+    ];
+    const owner = "src/core/devices/computerConnectionUpdates.ts";
+    expect(directUnitReach([owner], readers, root)).toEqual(readers);
+    // Two of them are probes, which main's full check runs rather than the PR check's reader step.
+    const reach = selectLinuxReach([owner], root);
+    expect([...reach.run, ...reach.elsewhere.map(({ file }) => file)]).toEqual(
+      expect.arrayContaining(readers),
+    );
+    expect(directUnitReach(["src/shared/voice.ts"], readers, root)).toEqual([]);
+  });
+
   it("keeps the task-move readers selected when eligibility moves to its owner", () => {
     const readers = [
       "src/core/orchestrator/taskMoves.computer.test.ts",
