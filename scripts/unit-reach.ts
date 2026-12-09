@@ -452,6 +452,41 @@ const CONTRACT_DEPENDENCIES: ReadonlyArray<{
     owns: (path) => path.startsWith("src/core/"),
     readers: ["src/core/core.capture.test.ts"],
   },
+  // The owners split out of services.ts (INF-10972) are imported by it alone,
+  // so the tests that boot the core through src/core/index.ts lie three hops
+  // away: these are the tests a change to services.ts itself reaches, less
+  // core.capture.test.ts, which the row above already gives every core file.
+  {
+    owns: (path) =>
+      [
+        "src/core/accounts/homeAccountCards.ts",
+        "src/core/browser/homeBrowsers.ts",
+        "src/core/decisions/homeQuestions.ts",
+        "src/core/personal/homeLaunchWatch.ts",
+        "src/core/placed/homePlacedCrew.ts",
+        "src/core/secrets/homeSecrets.ts",
+        "src/core/sharing/homeSharing.ts",
+      ].includes(path),
+    readers: [
+      "src/core/axi/captainCommands.test.ts",
+      "src/core/core.boot.test.ts",
+      "src/core/core.connection.phonePush.test.ts",
+      "src/core/core.connection.test.ts",
+      "src/core/core.contract.test.ts",
+      "src/core/core.feedback.test.ts",
+      "src/core/core.lineWait.test.ts",
+      "src/core/core.projectAccountChoices.integration.test.ts",
+      "src/core/core.projects.test.ts",
+      "src/core/core.settings.test.ts",
+      "src/core/core.settings.trail.test.ts",
+      "src/core/core.settingsParity.test.ts",
+      "src/core/core.wiring.test.ts",
+      "src/core/dispatcher.media.test.ts",
+      "src/core/dispatcher.placement.test.ts",
+      "src/core/forge/signInResume.test.ts",
+      "tests/main-thread-waits.test.ts",
+    ],
+  },
   // INF-10224's audit, the captain's pick "1. Six reach rows for tests that read
   // files at run time" (repo rule). Each row names the late fault it answers.
   //
