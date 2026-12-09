@@ -72,7 +72,7 @@
   "feedChecksPassed": "نجحت الفحوصات",
   "feedChecksRunning": "الفحوصات قيد التشغيل",
   "feedChecksUpdated": "تحديث الفحوصات",
-  "feedClaudeBypassWithheld": "سياسة Claude Code توقف تجاوز الأذونات، لذا لا يستطيع فرد الطاقم هذا تشغيل الأوامر أو تعديل الملفات",
+  "feedClaudeBypassWithheld": "سياسة Claude Code لا تترك لفرد الطاقم هذا تجاوز الأذونات ولا الوضع التلقائي، لذا لا يستطيع تشغيل الأوامر أو تعديل الملفات",
   "feedComputerControlOff": "لم يعد بإمكان {name} التحكم في نائب القبطان.{where}",
   "feedComputerControlOn": "يمكن لـ {name} التحكم في نائب القبطان الآن.{where}",
   "feedComputerLeft": "غادر {name}.",

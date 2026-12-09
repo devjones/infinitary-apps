@@ -20,8 +20,10 @@ import {
   openTaskChannel,
   startTaskBrowsers,
 } from "./browser/homeTaskBrowsers";
+import { readClaudeWorkSettings, resolvePlacedClaudePolicyFixture } from "./claude/claudeAccess";
 import { ClaudeAuthBackend } from "./claude/claudeAuth";
 import { primeClaudeExecutable } from "./claude/claudeCli";
+import { claudeCrewMode } from "./claude/claudePermissionMode";
 import { defaultClaudeConfigDir } from "./claude/claudeQuota";
 import { type SavedResets, signOutCodexHome } from "./codex/savedResets";
 import { computerPortOf, homeCopiesOf, homeCopyKeeper } from "./computers/computers";
@@ -182,6 +184,11 @@ export async function createServices(
   const policy = await createManagedPolicy({ standIns });
   policy.subscribe((current) => emit("inf:policy", current));
   const saidPolicies = new SaidPolicies();
+  // A journey's Claude Code policy, read where the organization's
+  // server-managed settings would be (docs/harness-policies.md, "In a journey").
+  const claudeWorkSettings = standIns.claudePolicy
+    ? resolvePlacedClaudePolicyFixture(standIns.claudePolicy)
+    : undefined;
   // Before the first Pi runtime below, so none of them asks the real pi.dev.
   if (standIns.piCatalogUrl) standInCatalog(standIns.piCatalogUrl);
   // The person's shell's search path, asked once (a run asked as its code
@@ -578,6 +585,7 @@ export async function createServices(
     onLimitRefused: (accountId) => homeQuota.limitRefused(accountId),
     noteCutOff,
     addBypassCard: () => supervisor.cards.hostCards.addClaudeBypassCard(),
+    ...(claudeWorkSettings ? { resolveWorkSettings: claudeWorkSettings } : {}),
   });
   // A clean copy `pnpm dev`'s starter started names its commit (docs/alpha.md, "Updates from source").
   const starterDir = host.app.packaged ? undefined : settingFrom(process.env, DEV_STARTER_SETTING);
@@ -1687,6 +1695,10 @@ export async function createServices(
     computerPort,
     policy,
     saidPolicies,
+    claudePolicy: async () => {
+      const read = await readClaudeWorkSettings(claudeWorkSettings).catch(() => undefined);
+      return read ? claudeCrewMode(read) : null;
+    },
     availableModels,
     slots,
     servedModels: served,

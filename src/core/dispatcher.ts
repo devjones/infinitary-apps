@@ -998,6 +998,9 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     // Settings' rows Set by your organization (docs/managed-policy.md).
     "inf:policy:get": () => services.policy.current(),
 
+    // Settings' rows on a Claude Code policy (docs/harness-policies.md).
+    "inf:claude-policy:get": () => services.claudePolicy(),
+
     "inf:retention:scope": () => ({
       knowledge: services.knowledge !== undefined,
       kept: services.integrations.kept(),

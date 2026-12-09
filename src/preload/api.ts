@@ -717,6 +717,9 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
       onChange: (listener) => subscribe("inf:policy", listener),
       onWorkerChange: (listener) => subscribe("inf:policy:worker", listener),
     },
+    claudePolicy: {
+      get: () => invoke("inf:claude-policy:get"),
+    },
     presence: {
       get: () => invoke("inf:presence:get"),
       set: (settings) =>

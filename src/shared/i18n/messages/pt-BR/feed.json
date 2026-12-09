@@ -66,7 +66,7 @@
   "feedChecksPassed": "As verificações passaram",
   "feedChecksRunning": "As verificações estão em execução",
   "feedChecksUpdated": "Verificações atualizadas",
-  "feedClaudeBypassWithheld": "uma política do Claude Code desativa o bypass de permissões, então este tripulante não pode executar comandos nem editar arquivos",
+  "feedClaudeBypassWithheld": "uma política do Claude Code não deixa a este tripulante nem o bypass de permissões nem o modo automático, então ele não pode executar comandos nem editar arquivos",
   "feedComputerControlOff": "{name} não pode mais controlar seu imediato.{where}",
   "feedComputerControlOn": "{name} já pode controlar seu imediato.{where}",
   "feedComputerLeft": "{name} saiu.",
