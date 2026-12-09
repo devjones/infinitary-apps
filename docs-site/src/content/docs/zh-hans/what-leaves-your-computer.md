@@ -13,7 +13,7 @@ source:
   "#your-companys-usage-reporting":
     "66757e1c14178b2d"
   "#your-own-usage-reporting":
-    "713d7c8295a794cf"
+    "a66d91812b7b4e9d"
   "#update-checks":
     "dc02838934dd39d1"
   "#dictation":
@@ -84,6 +84,7 @@ Claude 的工作以 Claude Code 自己会发送到那里的记录发送。
 只有打开“**同时发送提示和回复**”后，你的话语才会一并发送：船员收到的提示、它的回复以及交给工具的内容，Infinitary 识别出的密钥和密码会先被隐去。
 公司的报告设置永远不会收到你的话语。
 它每十分钟发送一次，退出时再发送一次。
+它通过 OTLP/HTTP 发送；在 **协议** 中选择 OTLP/gRPC 时则通过 OTLP/gRPC 发送。
 工具要求的请求头（例如令牌）保存在“密钥”中，只发送到该地址。
 设置 → “**用量**”会说明它发往何处，移除即可停止。
 
