@@ -1155,6 +1155,7 @@ export async function startPhoneHome(
             // The stand-in calendar received the entry exactly when this is the bearer of the invented token.
             sent: secretSends.map((header) => header === `Bearer ${SECRET_TOKEN}`),
             rows: secretUses.rows(),
+            series: secretUses.series(),
             confirmed: secretConfirms,
           };
           observations.push({ check: "secrets", result });

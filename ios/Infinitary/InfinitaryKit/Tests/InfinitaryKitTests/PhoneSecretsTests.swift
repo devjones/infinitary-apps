@@ -485,6 +485,54 @@ import Testing
         #expect(older["request"] as? String == "7f3a")
     }
 
+    /// INF-10968's plan, part 3, for outside request #901 (a series of secret uses asked for the Windows password seven
+    /// times in a row): an enrolled phone offers the computer's Allow for this task beside Only this time and answers it
+    /// with one signed list whose last line names the task kind, with `allows` "task"; Always allow stays on the computer,
+    /// and a computer that lists no `taskFormat` (an older build) keeps Allow for this task there too.
+    @Test func allowForThisTaskIsSignedOnThePhone() async throws {
+        let keychain = ApprovalStorageTests.Keychain()
+        let kept = try ApprovalKey.create(on: .simulator, in: keychain)
+        let home = Home()
+        home.enrolled = (kept.device, kept.publicKey)
+        let card = "card-secrets-use-7f3a"
+        home.waiting = [[
+            "request": "7f3a", "card": card, "digest": "digest-7f3a", "expires": 1792900300000,
+            "nonce": "nonce-7f3a", "reason": "Upload the nightly build", "recipient": "/bin/sh",
+            "task": "Upload the nightly build",
+            "secrets": [["ref": "signing", "label": "Release signing key", "version": 1, "environment": ""]],
+            "facts": [],
+        ]]
+        home.formats = [PhoneDecision.rowsFormat, PhoneDecision.taskFormat]
+        let secrets = Self.secrets(home, keychain)
+        await secrets.read()
+        let use = try #require(secrets.use(card: card))
+        let passes = ["allow-once:5b0e", "deny:9b3e", "allow-always:c2a8", "allow-task:e7f9"]
+        #expect(passes.map { secrets.choice($0, for: use) } == [.allow, .deny, .onComputer, .allowTask])
+        #expect(PhoneSecrets.Choice.allowTask.notice(computer: "Mac mini") == nil)
+        let outcome = try await secrets.decide(.allowTask, use, card: card, pass: "allow-task:e7f9", answers: [])
+        #expect(outcome == .accepted)
+        let sent = try #require(home.decided.last)
+        #expect(sent["kind"] as? String == "allow-rows")
+        #expect(sent["allows"] as? String == "task")
+        #expect(sent["pass"] as? String == "allow-task:e7f9")
+        #expect(sent["uses"] as? [[String: String]] == [["request": "7f3a", "nonce": "nonce-7f3a"]])
+        let message = PhoneDecision.rowsMessage(home: "c41a5779-70bc-400b-929d-19f4c4ed06ea", device: kept.device, generation: 1,
+            uses: [(request: "7f3a", digest: "digest-7f3a", nonce: "nonce-7f3a", expires: 1792900300000)], task: true)
+        #expect(message.split(separator: "\n").last == "decision:allow-task")
+        let key = try P256.Signing.PublicKey(derRepresentation: try #require(Data(base64Encoded: kept.publicKey)))
+        let signed = try #require(sent["signature"] as? String)
+        let signature = try P256.Signing.ECDSASignature(derRepresentation: try #require(Data(base64Encoded: signed)))
+        #expect(key.isValidSignature(signature, for: Data(message.utf8)))
+        let once = PhoneDecision.rowsMessage(home: "c41a5779-70bc-400b-929d-19f4c4ed06ea", device: kept.device, generation: 1,
+            uses: [(request: "7f3a", digest: "digest-7f3a", nonce: "nonce-7f3a", expires: 1792900300000)])
+        #expect(!key.isValidSignature(signature, for: Data(once.utf8)))
+
+        home.formats = [PhoneDecision.rowsFormat]
+        await secrets.read()
+        let older = try #require(secrets.use(card: card))
+        #expect(secrets.choice("allow-task:e7f9", for: older) == .onComputer)
+    }
+
     /// INF-9917, grown from outside report #347 ("on the phone without naming which device"): a computer that cannot
     /// confirm the person can neither allow nor set this phone up, so the line under a use and a press of Allow once
     /// name the phones and Macs that can, never that computer; with none, the computer's card says so and the phone
