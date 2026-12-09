@@ -53909,6 +53909,72 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `the connection was refused or dropped`;
   }
+  function devicesMoveReached(input2) {
+    const address = input2.address;
+    const computer = input2.computer;
+    switch (currentLanguage()) {
+      case "ar":
+        return `استجاب ${computer} على ${address}، حيث تحاول أجهزتك الوصول إليه أولًا بعد النقل.`;
+      case "de":
+        return `${computer} hat unter ${address} geantwortet, wo deine Geräte es nach dem Umzug zuerst versuchen.`;
+      case "es":
+        return `${computer} respondió en ${address}, donde tus dispositivos lo intentan primero después de la mudanza.`;
+      case "fr":
+        return `${computer} a répondu à ${address}, où vos appareils l’essaient en premier après le déplacement.`;
+      case "ja":
+        return `${computer} は ${address} で応答しました。移動後、デバイスはまずここに接続を試みます。`;
+      case "ko":
+        return `${computer}이(가) ${address}에서 응답했어요. 이동 후 기기는 이 주소로 먼저 연결을 시도해요.`;
+      case "pt-BR":
+        return `${computer} respondeu em ${address}, onde seus dispositivos tentam primeiro depois da mudança.`;
+      case "ru":
+        return `Компьютер ${computer} ответил по адресу ${address}; после переноса ваши устройства сначала попробуют этот адрес.`;
+      case "vi":
+        return `${computer} đã phản hồi tại ${address}, nơi thiết bị của bạn thử kết nối trước tiên sau khi chuyển.`;
+      case "zh-Hans":
+        return `${computer} 在 ${address} 作了响应，移动后你的设备会先尝试这个地址。`;
+      case "zh-Hant":
+        return `${computer} 在 ${address} 作了回應，移動後你的裝置會先嘗試這個位址。`;
+      case "en-XA":
+        return `[${computer} áñšŵéŕéð áţ ${address}, ŵĥéŕé ýöûŕ ðéṽîçéš ţŕý îţ ƒîŕšţ áƒţéŕ ţĥé ɱöṽé. ~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${computer}‮ answered at ‬${address}‮, where your devices try it first after the move.‬`;
+    }
+    return `${computer} answered at ${address}, where your devices try it first after the move.`;
+  }
+  function devicesMoveReachedTailscale(input2) {
+    const address = input2.address;
+    const computer = input2.computer;
+    switch (currentLanguage()) {
+      case "ar":
+        return `استجاب ${computer} عبر Tailscale على ${address}، حيث تحاول أجهزتك الوصول إليه أولًا بعد النقل.`;
+      case "de":
+        return `${computer} hat über Tailscale unter ${address} geantwortet, wo deine Geräte es nach dem Umzug zuerst versuchen.`;
+      case "es":
+        return `${computer} respondió por Tailscale en ${address}, donde tus dispositivos lo intentan primero después de la mudanza.`;
+      case "fr":
+        return `${computer} a répondu via Tailscale à ${address}, où vos appareils l’essaient en premier après le déplacement.`;
+      case "ja":
+        return `${computer} は Tailscale 経由で ${address} で応答しました。移動後、デバイスはまずここに接続を試みます。`;
+      case "ko":
+        return `${computer}이(가) Tailscale을 통해 ${address}에서 응답했어요. 이동 후 기기는 이 주소로 먼저 연결을 시도해요.`;
+      case "pt-BR":
+        return `${computer} respondeu pelo Tailscale em ${address}, onde seus dispositivos tentam primeiro depois da mudança.`;
+      case "ru":
+        return `Компьютер ${computer} ответил через Tailscale по адресу ${address}; после переноса ваши устройства сначала попробуют этот адрес.`;
+      case "vi":
+        return `${computer} đã phản hồi qua Tailscale tại ${address}, nơi thiết bị của bạn thử kết nối trước tiên sau khi chuyển.`;
+      case "zh-Hans":
+        return `${computer} 通过 Tailscale 在 ${address} 作了响应，移动后你的设备会先尝试这个地址。`;
+      case "zh-Hant":
+        return `${computer} 透過 Tailscale 在 ${address} 作了回應，移動後你的裝置會先嘗試這個位址。`;
+      case "en-XA":
+        return `[${computer} áñšŵéŕéð öṽéŕ Ţáîļšçáļé áţ ${address}, ŵĥéŕé ýöûŕ ðéṽîçéš ţŕý îţ ƒîŕšţ áƒţéŕ ţĥé ɱöṽé. ~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${computer}‮ answered over Tailscale at ‬${address}‮, where your devices try it first after the move.‬`;
+    }
+    return `${computer} answered over Tailscale at ${address}, where your devices try it first after the move.`;
+  }
   function devicesMoveSpace(input2) {
     const computer = input2.computer;
     const free = input2.free;
@@ -189634,6 +189700,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     devicesMoveReachNotHere,
     devicesMoveReachOtherKey,
     devicesMoveReachRefused,
+    devicesMoveReached,
+    devicesMoveReachedTailscale,
     devicesMoveSpace,
     devicesMoveSpaceHere,
     devicesMoveStoppedAnswering,
@@ -195021,6 +195089,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "devicesMoveReachNotHere": ["computer"],
     "devicesMoveReachOtherKey": [],
     "devicesMoveReachRefused": [],
+    "devicesMoveReached": ["address", "computer"],
+    "devicesMoveReachedTailscale": ["address", "computer"],
     "devicesMoveSpace": ["computer", "free", "needs", "short"],
     "devicesMoveSpaceHere": ["computer", "free", "needs", "short"],
     "devicesMoveStoppedAnswering": ["computer"],

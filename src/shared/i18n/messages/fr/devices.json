@@ -171,6 +171,8 @@
   "devicesMoveReachNotHere": "{computer} n’a pas pu y écouter, car cette adresse n’est plus la sienne",
   "devicesMoveReachOtherKey": "un autre ordinateur a répondu",
   "devicesMoveReachRefused": "la connexion a été refusée ou coupée",
+  "devicesMoveReached": "{computer} a répondu à {address}, où vos appareils l’essaient en premier après le déplacement.",
+  "devicesMoveReachedTailscale": "{computer} a répondu via Tailscale à {address}, où vos appareils l’essaient en premier après le déplacement.",
   "devicesMoveSpace": "{computer} a {free} d’espace libre et le déplacement demande environ {needs}. Libérez d’abord environ {short} sur cet ordinateur.",
   "devicesMoveSpaceHere": "{computer} a {free} d’espace libre et a besoin d’environ {needs} pour préparer le déplacement. Libérez d’abord environ {short} sur {computer}.",
   "devicesMoveStoppedAnswering": "{computer} a cessé de répondre pendant qu’Infinitary le vérifiait. Réessayez dans un instant.",

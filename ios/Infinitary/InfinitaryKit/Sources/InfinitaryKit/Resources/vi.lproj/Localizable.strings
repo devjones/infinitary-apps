@@ -1463,6 +1463,8 @@
 "devicesMoveReachNotHere" = "%1$@ không thể lắng nghe ở đó vì địa chỉ này giờ không còn là của nó";
 "devicesMoveReachOtherKey" = "một máy tính khác đã phản hồi";
 "devicesMoveReachRefused" = "kết nối bị từ chối hoặc bị ngắt";
+"devicesMoveReached" = "%2$@ đã phản hồi tại %1$@, nơi thiết bị của bạn thử kết nối trước tiên sau khi chuyển.";
+"devicesMoveReachedTailscale" = "%2$@ đã phản hồi qua Tailscale tại %1$@, nơi thiết bị của bạn thử kết nối trước tiên sau khi chuyển.";
 "devicesMoveSpace" = "%1$@ còn trống %2$@ trong khi việc chuyển cần khoảng %3$@. Hãy giải phóng thêm khoảng %4$@ ở đó trước.";
 "devicesMoveSpaceHere" = "%1$@ còn trống %2$@ và cần khoảng %3$@ để chuẩn bị chuyển. Hãy giải phóng thêm khoảng %4$@ trên %1$@ trước.";
 "devicesMoveStoppedAnswering" = "%1$@ đã ngừng phản hồi khi Infinitary kiểm tra. Hãy thử lại sau giây lát.";

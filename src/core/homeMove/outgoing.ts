@@ -46,7 +46,14 @@ import { DATABASES } from "../folderMove/rewrite";
 import { isHalfKey, isLockKey } from "../standby/sealedSecrets";
 import { git } from "../workspace/git";
 import { Inflight, type ListedFile, MoveList, PACK_BYTES, packBytes, sha256Of } from "./packs";
-import { answeredFirst, dialReach, mayBeHeldHere, type ReachDial, type ReachResult } from "./reach";
+import {
+  answeredFirst,
+  dialReach,
+  mayBeHeldHere,
+  REACH_DIAL_MS,
+  type ReachDial,
+  type ReachResult,
+} from "./reach";
 import { COPY_ONLY_ROOTS, hashFile, toRecordPath, walkRecordInTurns } from "./record";
 import { type FreeBytes, freeAt, type MoveSize, spaceShort } from "./space";
 import { HOME_MOVE_WORDS } from "./words";
@@ -161,6 +168,11 @@ export type OutgoingHost = {
   pinOf: (deviceId: string) => string | undefined;
   /** Dials an address pinned to a key (`probeHome`), for the reach check before Move now and before the stop. */
   dial: ReachDial;
+  /**
+   * The same pinned dial through this computer's built-in Tailscale while it
+   * runs (`pinnedReachThrough`), null while it is off; absent where it has none.
+   */
+  dialTailscale?: () => ReachDial | null;
   /**
    * Whether macOS keeps this app off the local network (`localNetworkRefused`
    * in `../devices/nearby.ts`); absent on a computer that cannot tell.
@@ -406,7 +418,8 @@ export class OutgoingHomeMove {
       gaps.push({ id: "background", level: "blocks", text: words.noBackground(name) });
     if (facts.addresses.length === 0)
       gaps.push({ id: "addresses", level: "blocks", text: words.noAddresses(name) });
-    else {
+    let reached: string | undefined;
+    if (facts.addresses.length) {
       // Only an address that answers with that computer's own key keeps the devices with the first mate after the move.
       let reach: ReachResult;
       try {
@@ -417,8 +430,8 @@ export class OutgoingHomeMove {
         gaps.push({ id: "out-of-reach", level: "blocks", text: words.outOfReach(name) });
         return { deviceId, name, gaps, secrets };
       }
-      if (!reach.answered.length)
-        gaps.push({ id: "reach", level: "blocks", ...words.reachNone(name, reach) });
+      [reached] = reach.answered;
+      if (!reached) gaps.push({ id: "reach", level: "blocks", ...words.reachNone(name, reach) });
     }
     const size = await this.moveSize();
     const short = spaceShort(size, facts);
@@ -454,6 +467,8 @@ export class OutgoingHomeMove {
           level: "blocks",
           text: words.taskStays(task.refusal ?? task.id),
         });
+    // Where the devices go first is the first note, after every line that blocks.
+    if (reached) gaps.push({ id: "reached", level: "notes", text: words.reached(name, reached) });
     const moving = tasks.filter((task) => task.movable);
     if (moving.length)
       gaps.push({ id: "tasks", level: "notes", text: words.tasksMoveFirst(moving.length, name) });
@@ -538,7 +553,13 @@ export class OutgoingHomeMove {
     ask: (channel: string, args: unknown) => Promise<unknown>,
   ): Promise<ReachResult> {
     const answer = homeReachAnswerSchema.parse(await ask(HOME_REACH_ORDER, []));
-    const reach = await dialReach(answer, this.host.pinOf(deviceId), this.host.dial);
+    const reach = await dialReach(
+      answer,
+      this.host.pinOf(deviceId),
+      this.host.dial,
+      REACH_DIAL_MS,
+      this.host.dialTailscale?.(),
+    );
     const refused = this.host.localNetworkRefused;
     if (!refused || !mayBeHeldHere(reach) || !(await refused())) return reach;
     return { ...reach, localNetworkRefused: true };

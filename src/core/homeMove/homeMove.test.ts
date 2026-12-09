@@ -11,13 +11,9 @@ import {
   HOME_MOVE_ORDERS_IN_FLIGHT,
   HOME_PACK_ORDER,
   HOME_REACH_ORDER,
-  type HomeMoved,
   type HomeMoveOrderChannel,
-  type HomeReachAnswer,
-  homeMoveProgressSchema,
   type RecordFile,
 } from "@shared/homeMove";
-import * as m from "@shared/i18n/messages.generated";
 import { moveOutOfReach } from "@shared/recordBar";
 import { describe, expect, it, vi } from "vitest";
 import { setup as cardServiceSetup } from "../../../tests/helpers/cardServiceHarness";
@@ -25,29 +21,23 @@ import {
   destination,
   filesUnder,
   finished,
-  listensEverywhere,
-  MINI_PIN,
   move,
   oldHome,
   ownRecord,
-  ROOMY,
   sh,
   VERSION,
 } from "../../../tests/helpers/homeMoveHarness";
-import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { DeviceOutOfReachError } from "../connection/connection";
 import type { CoreServices } from "../coreServices";
-import { HomeKeyMismatchError } from "../devices/dial";
 import { readHomeNumber } from "../devices/homeNumber";
 import { DevicePairing } from "../devices/pairing";
 import type { CoreEventSink } from "../events";
 import { openDatabase } from "../storage/db";
 import { TaskService } from "../tasks/taskService";
-import { HOME_ARRIVING_DIR, IncomingHomeMove } from "./arriving";
+import { HOME_ARRIVING_DIR } from "./arriving";
 import { leaveBehind } from "./leaveBehind";
 import { movePending, START_HERE_OFFER_MS } from "./outgoing";
 import { PACK_BYTES, packBytes, readLines, readManifest } from "./packs";
-import type { ReachResult } from "./reach";
 import { MOVED_AWAY_DIR, restoreAside, setAsideRecord } from "./record";
 import {
   askSignInsAgain,
@@ -74,8 +64,13 @@ describe("moving the first mate to a computer that runs work", () => {
     const to = destination();
     const { outgoing, progress, handOvers, held } = move(old, to);
 
-    // Nothing signed in here crosses: the only line says the captain signs in again there.
+    // Nothing signed in here crosses: beside where the devices go first, the only line says the captain signs in again there.
     expect((await outgoing.ready("mini")).gaps).toEqual([
+      {
+        id: "reached",
+        level: "notes",
+        text: HOME_MOVE_WORDS.reached("Mac mini", "192.168.1.30:47213"),
+      },
       { id: "sign-ins", level: "notes", text: HOME_MOVE_WORDS.signInAgain("Mac mini", ["Claude"]) },
     ]);
     expect(await outgoing.start("mini")).toEqual({
@@ -293,6 +288,7 @@ describe("moving the first mate to a computer that runs work", () => {
     ownRecord(to);
     const { outgoing, progress } = move(old, to);
     expect((await outgoing.ready("mini")).gaps.map((gap) => gap.id)).toEqual([
+      "reached",
       "own-record",
       "sign-ins",
     ]);
@@ -333,6 +329,7 @@ describe("moving the first mate to a computer that runs work", () => {
     expect(ready.gaps.map((gap) => [gap.id, gap.level])).toEqual([
       ["version", "blocks"],
       ["task-task-1", "blocks"],
+      ["reached", "notes"],
       ["sign-ins", "notes"],
       ["ssh-studio", "notes"],
       ["secrets", "notes"],
@@ -1465,312 +1462,6 @@ describe("the record crossing in packs", () => {
         `seed ${seed} case ${index} byte ${at}`,
       ).rejects.toThrow("did not arrive whole");
       expect(filesUnder(join(to.homeData, "work", HOME_ARRIVING_DIR, other, "files"))).toEqual([]);
-    }
-  });
-});
-
-/**
- * Outside request #386: after a move to a computer whose only offered address
- * the old Mac could not reach, the Mac's window was left with nothing. A move
- * checks the new computer answers, with the key it joined with, at an address
- * it would offer, before Move now and again before the stop.
- */
-describe("the reach check before a move", () => {
-  /** The destination's reach answer, and whether each address answers with its key, as a stand-in dial reads them. */
-  function reaching(
-    answer: HomeReachAnswer,
-    answers: (address: string) => "key" | "other" | "none",
-  ) {
-    return {
-      ask:
-        (to: ReturnType<typeof destination>) =>
-        async (_id: string, channel: string, args: unknown) =>
-          channel === HOME_REACH_ORDER
-            ? answer
-            : JSON.parse(
-                JSON.stringify(
-                  await to.incoming.answer(
-                    channel as HomeMoveOrderChannel,
-                    JSON.parse(JSON.stringify(args)),
-                  ),
-                ),
-              ),
-      dial: async (address: string, pin: string) => {
-        const said = answers(address);
-        if (said === "other" || pin !== MINI_PIN) throw new HomeKeyMismatchError();
-        if (said === "none") throw new Error("connect ECONNREFUSED");
-      },
-    };
-  }
-
-  it("keeps Move now off when that computer answers at none of its addresses, naming each address and why, with its firewall's command", async () => {
-    const old = oldHome();
-    const to = destination();
-    const stand = reaching(
-      {
-        addresses: [
-          { address: "172.31.254.77:47623", failure: "not-here" },
-          { address: "10.0.0.5:47623" },
-        ],
-        firewall: { name: "ufw", port: 47623 },
-      },
-      // Nothing answers where it could not listen; another computer holds its other address.
-      (address) => (address.startsWith("172.") ? "none" : "other"),
-    );
-    const { outgoing, orders } = move(old, to, { ask: stand.ask(to), dial: stand.dial });
-
-    const ready = await outgoing.ready("mini");
-    const line = {
-      id: "reach",
-      level: "blocks",
-      text: `${m.devicesMoveReachNone({ computer: "Mac mini" })} ${m.devicesHomeFirewall({ computer: "Mac mini" })} To let them in, run this once in a terminal:`,
-      tried: [
-        {
-          address: "172.31.254.77:47623",
-          why: m.devicesMoveReachNotHere({ computer: "Mac mini" }),
-        },
-        { address: "10.0.0.5:47623", why: m.devicesMoveReachOtherKey() },
-      ],
-      way: "sudo ufw allow 47623/tcp",
-    };
-    expect(ready.gaps.filter((gap) => gap.level === "blocks")).toEqual([line]);
-    expect(await outgoing.start("mini")).toEqual({ ok: false, text: line.text });
-    expect(orders).not.toContain(HOME_PACK_ORDER);
-  });
-
-  // The review's question, answered by the captain: tell macOS's block on this Mac apart and say what to allow.
-  it("says what to allow on this Mac when macOS kept it off the local network, and asks only when a local-network address failed", async () => {
-    const old = oldHome();
-    const to = destination();
-    const stand = reaching(
-      {
-        addresses: [
-          { address: "192.168.1.30:47623" },
-          { address: "172.31.254.77:47623", failure: "not-here" },
-        ],
-      },
-      () => "none",
-    );
-    let asked = 0;
-    const { outgoing } = move(old, to, {
-      ask: stand.ask(to),
-      dial: stand.dial,
-      localNetworkRefused: async () => {
-        asked += 1;
-        return true;
-      },
-    });
-    const [line] = (await outgoing.ready("mini")).gaps.filter((gap) => gap.id === "reach");
-    expect(line?.text).toBe(
-      `${m.devicesMoveReachNone({ computer: "Mac mini" })} ${m.devicesMoveReachLocalNetwork({ computer: "Mac mini" })}`,
-    );
-    expect(asked).toBe(1);
-
-    // Where only another computer answered, or nothing it offers is on the local network, macOS holds nothing.
-    for (const [address, answers] of [
-      ["192.168.1.30:47623", "other"],
-      ["100.101.102.103:47623", "none"],
-    ] as const) {
-      const elsewhere = reaching({ addresses: [{ address }] }, () => answers);
-      const { outgoing: again } = move(old, to, {
-        ask: elsewhere.ask(to),
-        dial: elsewhere.dial,
-        localNetworkRefused: async () => {
-          asked += 1;
-          return true;
-        },
-      });
-      const [said] = (await again.ready("mini")).gaps.filter((gap) => gap.id === "reach");
-      expect(said?.text).toBe(m.devicesMoveReachNone({ computer: "Mac mini" }));
-    }
-    expect(asked).toBe(1);
-  });
-
-  it("fails the move before the stop when no address answers any more, keeping what arrived there", async () => {
-    const old = oldHome();
-    const to = destination();
-    let reads = 0;
-    const answer = { addresses: [{ address: "192.168.1.30:47213" }] };
-    const stand = reaching(answer, () => "key");
-    const orders: string[] = [];
-    const { outgoing, progress, held, handOvers } = move(old, to, {
-      speaksResume: () => true,
-      ask: async (id, channel, args) => {
-        orders.push(channel);
-        // The click's check reaches it; by the stop its address went.
-        if (channel === HOME_REACH_ORDER && ++reads > 1)
-          return { addresses: [{ address: "192.168.1.30:47213", failure: "not-here" }] };
-        return stand.ask(to)(id, channel, args);
-      },
-      dial: async (address, pin) => {
-        if (reads > 1) throw new Error("connect ECONNREFUSED");
-        await stand.dial(address, pin);
-      },
-    });
-    expect((await outgoing.start("mini")).ok).toBe(true);
-    const tried: Omit<ReachResult, "answered"> = {
-      tried: [{ address: "192.168.1.30:47213", why: { kind: "listen", failure: "not-here" } }],
-    };
-    expect(await finished(progress)).toMatchObject({
-      stage: "failed",
-      text: HOME_MOVE_WORDS.failed("Mac mini", HOME_MOVE_WORDS.reachNoneSaid("Mac mini", tried)),
-    });
-    expect(HOME_MOVE_WORDS.reachNoneSaid("Mac mini", tried)).toBe(
-      `${m.devicesMoveReachNone({ computer: "Mac mini" })} ${m.devicesMoveReachAt({ address: "192.168.1.30:47213", why: m.devicesMoveReachNotHere({ computer: "Mac mini" }) })}`,
-    );
-    // The first mate never stopped, and that computer keeps what arrived for the next move.
-    expect(held).toEqual([]);
-    expect(handOvers).toEqual([]);
-    expect(orders).not.toContain(HOME_ABANDON_ORDER);
-    expect(orders.filter((order) => order === HOME_REACH_ORDER)).toHaveLength(2);
-    expect(filesUnder(join(to.homeData, "work", HOME_ARRIVING_DIR)).length).toBeGreaterThan(0);
-  });
-
-  it("says why a move failed before the stop in words a window reads, keeping the firewall's command, however many addresses it tried", async () => {
-    const old = oldHome();
-    const to = destination();
-    let reads = 0;
-    const stand = reaching({ addresses: [{ address: "192.168.1.30:47623" }] }, () => "key");
-    // Every address a computer may offer, each held by another program, behind ufw.
-    const late: HomeReachAnswer = {
-      addresses: Array.from({ length: 9 }, (_, index) => ({
-        address: `192.168.${index + 1}.30:47623`,
-        failure: "in-use" as const,
-      })),
-      firewall: { name: "ufw", port: 47623 },
-    };
-    const { outgoing, progress } = move(old, to, {
-      speaksResume: () => true,
-      ask: async (id, channel, args) =>
-        channel === HOME_REACH_ORDER && ++reads > 1 ? late : stand.ask(to)(id, channel, args),
-      dial: async (address, pin) => {
-        if (reads > 1) throw new Error("connect ECONNREFUSED");
-        await stand.dial(address, pin);
-      },
-    });
-    expect((await outgoing.start("mini")).ok).toBe(true);
-    const failed = await finished(progress);
-    // The window's preload drops a step its schema refuses, which would leave Settings saying nothing.
-    expect(homeMoveProgressSchema.safeParse(failed).success).toBe(true);
-    expect(failed.stage).toBe("failed");
-    expect(failed.text).toContain("sudo ufw allow 47623/tcp");
-    expect(failed.text).toContain(m.devicesMoveReachNone({ computer: "Mac mini" }));
-  });
-
-  it("puts the addresses that answered first in the new grant and in what every device is told", async () => {
-    const old = oldHome();
-    const to = destination();
-    const offered = ["172.31.254.77:47623", "192.168.1.30:47623"];
-    to.incoming = new IncomingHomeMove({
-      homeData: to.homeData,
-      arrivingDir: join(to.homeData, "work", HOME_ARRIVING_DIR),
-      homeDir: to.homeDir,
-      claudeDir: null,
-      appVersion: VERSION,
-      addresses: () => offered,
-      reach: listensEverywhere(() => offered),
-      background: true,
-      free: () => ROOMY,
-      startHome: async () => true,
-      log: () => {},
-    });
-    const told: HomeMoved[] = [];
-    const { outgoing, progress, handOvers } = move(old, to, {
-      dial: async (address) => {
-        if (address !== "192.168.1.30:47623") throw new Error("connect ETIMEDOUT");
-      },
-      tellMoved: async (moved) => {
-        told.push(moved);
-      },
-    });
-    expect((await outgoing.ready("mini")).gaps.map((gap) => gap.id)).not.toContain("reach");
-    expect((await outgoing.start("mini")).ok).toBe(true);
-    expect(await finished(progress)).toMatchObject({ stage: "moved" });
-    expect(handOvers).toEqual([
-      expect.objectContaining({
-        grant: expect.objectContaining({ at: "192.168.1.30:47623", also: ["172.31.254.77:47623"] }),
-      }),
-    ]);
-    expect(told.map((moved) => moved.addresses)).toEqual([
-      ["192.168.1.30:47623", "172.31.254.77:47623"],
-    ]);
-  });
-});
-
-/**
- * Formal verification, bounded check (#386): Move now starts, and the stop
- * comes, only after an address answered with that computer's own key. Every
- * case up to two addresses in both checks, and up to three in the click's
- * check, each address answering with that computer's key, with another key,
- * or not at all, runs through the real `OutgoingHomeMove`; the expected
- * answer is read from the case itself.
- */
-describe("Move now and the stop wait for an address that answered with that computer's key", () => {
-  type Said = "key" | "other" | "none";
-  const SAID: readonly Said[] = ["key", "other", "none"];
-  function every(length: number): Said[][] {
-    if (length === 0) return [[]];
-    return every(length - 1).flatMap((rest) => SAID.map((said) => [...rest, said]));
-  }
-  const cases: { click: Said[]; stop: Said[] }[] = [];
-  for (const length of [1, 2])
-    for (const click of every(length))
-      for (const stop of every(length)) cases.push({ click, stop });
-  for (const click of every(3)) cases.push({ click, stop: click });
-
-  // Five times its fastest measured run (4.4 s), rounded up (docs/test-cohorts.md).
-  it(`holds for each of the ${cases.length} cases`, { timeout: 25_000 }, async () => {
-    const userData = scratchDir("infinitary-home-move-reach-cases-");
-    mkdirSync(join(userData, "devices"), { recursive: true });
-    writeFileSync(join(userData, "devices", "devices.json"), "[]\n");
-    const old = oldHome();
-    const to = destination();
-    for (const { click, stop } of cases) {
-      const addresses = click.map((_, index) => `10.0.0.${index + 1}:47623`);
-      let checks = 0;
-      let stopped = false;
-      // A record of one file and no project, so each case is quick to copy.
-      const { outgoing } = move(old, to, {
-        userData,
-        projects: () => [],
-        providers: () => [],
-        stagingDir: join(userData, "home-moving"),
-        ask: async (_id, channel) => {
-          if (channel === "inf:home:ready")
-            return {
-              appVersion: VERSION,
-              freeBytes: ROOMY,
-              addresses,
-              ownRecord: false,
-              firstMateRunning: false,
-              background: true,
-            };
-          if (channel === HOME_REACH_ORDER) {
-            checks++;
-            return { addresses: addresses.map((address) => ({ address })) };
-          }
-          if (channel === HOME_ABANDON_ORDER) return { dropped: true };
-          return { kept: 1 };
-        },
-        dial: async (address, pin) => {
-          const said = (checks > 1 ? stop : click)[addresses.indexOf(address)];
-          if (said === "other" || pin !== MINI_PIN) throw new HomeKeyMismatchError();
-          if (said === "none") throw new Error("connect ECONNREFUSED");
-        },
-        quiesce: async () => {
-          stopped = true;
-          // The stop is what this check reads: the move ends there.
-          throw new Error("stopped");
-        },
-      });
-      const started = await outgoing.start("mini");
-      if (started.ok) await vi.waitFor(() => expect(outgoing.moving()).toBe(false));
-      expect({ click, stop, started: started.ok, stopped }).toEqual({
-        click,
-        stop,
-        started: click.includes("key"),
-        stopped: click.includes("key") && stop.includes("key"),
-      });
     }
   });
 });

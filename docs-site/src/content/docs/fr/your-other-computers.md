@@ -23,7 +23,7 @@ source:
   "#files-on-another-computer":
     "d6e1536f63b7c2d1"
   "#move-your-first-mate":
-    "30f22a30bf7c080b"
+    "82ee81b7fc603c72"
   "#keep-a-copy-on-another-computer":
     "99f32f246ccf2f87"
   "#take-over":
@@ -210,6 +210,7 @@ Chaque copie ajoute une ligne à l’Activité de la tâche, qui nomme le fichie
 Activez **Fait tourner votre second** sur la ligne d’un ordinateur qui exécute le travail pour y déplacer votre second.
 Une liste montre d’abord tout ce qui fait obstacle, et seul **Déplacer maintenant** lance le déplacement.
 La liste vérifie aussi que vos autres appareils pourraient joindre votre second là-bas : cet ordinateur écoute un instant à chaque adresse qu’il leur donnerait, et celui-ci l’y appelle.
+Si Tailscale intégré y est activé, il écoute aussi sur Tailscale, et cet ordinateur essaie cette adresse par son propre Tailscale intégré, comme le feraient vos appareils ; dès qu’une adresse répond, la liste la nomme et dit si elle a répondu par Tailscale.
 Quand aucune ne répond, la liste nomme chaque adresse et la raison, et **Déplacer maintenant** reste désactivé ; si le pare-feu de cet ordinateur peut bloquer vos appareils, la liste montre la commande qui les laisse entrer.
 Sur un Mac où macOS n’a pas laissé Infinitary utiliser votre réseau local, la liste le dit et nomme où l’autoriser : Réglages Système › Confidentialité et sécurité › Réseau local.
 Une fois qu’il y tourne, cet ordinateur peut contrôler et faire tourner votre second.

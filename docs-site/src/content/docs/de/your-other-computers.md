@@ -23,7 +23,7 @@ source:
   "#files-on-another-computer":
     "d6e1536f63b7c2d1"
   "#move-your-first-mate":
-    "30f22a30bf7c080b"
+    "82ee81b7fc603c72"
   "#keep-a-copy-on-another-computer":
     "99f32f246ccf2f87"
   "#take-over":
@@ -210,6 +210,7 @@ Jede Kopie fügt der Aktivität der Aufgabe eine Zeile hinzu, die die Datei und 
 Schalte in der Zeile eines Computers, der Arbeit ausführt, **Führt deinen ersten Offizier aus** ein, um deinen ersten Offizier dorthin umzuziehen.
 Eine Liste zeigt zuerst, was im Weg steht, und erst **Jetzt umziehen** startet den Umzug.
 Die Liste prüft auch, ob deine anderen Geräte deinen ersten Offizier dort erreichen würden: Dieser Computer lauscht kurz unter jeder Adresse, die er ihnen geben würde, und dieser hier wählt sie an.
+Ist dort das integrierte Tailscale an, horcht er auch über Tailscale, und dieser Computer versucht diese Adresse über sein eigenes integriertes Tailscale, wie es deine Geräte täten; sobald eine Adresse antwortet, nennt die Liste sie und sagt, wenn sie über Tailscale antwortete.
 Antwortet keine, nennt die Liste jede Adresse mit dem Grund, und **Jetzt umziehen** bleibt aus; hält die Firewall dieses Computers deine Geräte womöglich fern, zeigt die Liste den Befehl, der sie hereinlässt.
 Auf einem Mac, auf dem macOS Infinitary dein lokales Netzwerk nicht nutzen lässt, sagt die Liste das und nennt, wo du es erlaubst: Systemeinstellungen › Datenschutz & Sicherheit › Lokales Netzwerk.
 Sobald er dort läuft, kann dieser Computer deinen ersten Offizier steuern und ausführen.

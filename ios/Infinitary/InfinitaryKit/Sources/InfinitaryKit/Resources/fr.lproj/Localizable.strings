@@ -1463,6 +1463,8 @@
 "devicesMoveReachNotHere" = "%1$@ n’a pas pu y écouter, car cette adresse n’est plus la sienne";
 "devicesMoveReachOtherKey" = "un autre ordinateur a répondu";
 "devicesMoveReachRefused" = "la connexion a été refusée ou coupée";
+"devicesMoveReached" = "%2$@ a répondu à %1$@, où vos appareils l’essaient en premier après le déplacement.";
+"devicesMoveReachedTailscale" = "%2$@ a répondu via Tailscale à %1$@, où vos appareils l’essaient en premier après le déplacement.";
 "devicesMoveSpace" = "%1$@ a %2$@ d’espace libre et le déplacement demande environ %3$@. Libérez d’abord environ %4$@ sur cet ordinateur.";
 "devicesMoveSpaceHere" = "%1$@ a %2$@ d’espace libre et a besoin d’environ %3$@ pour préparer le déplacement. Libérez d’abord environ %4$@ sur %1$@.";
 "devicesMoveStoppedAnswering" = "%1$@ a cessé de répondre pendant qu’Infinitary le vérifiait. Réessayez dans un instant.";

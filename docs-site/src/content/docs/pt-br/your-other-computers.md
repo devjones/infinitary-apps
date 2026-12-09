@@ -23,7 +23,7 @@ source:
   "#files-on-another-computer":
     "d6e1536f63b7c2d1"
   "#move-your-first-mate":
-    "30f22a30bf7c080b"
+    "82ee81b7fc603c72"
   "#keep-a-copy-on-another-computer":
     "99f32f246ccf2f87"
   "#take-over":
@@ -210,6 +210,7 @@ Cada cópia acrescenta uma linha à Atividade da tarefa, com o nome do arquivo e
 Ative **Executa seu imediato** na linha de um computador que roda trabalho para levar seu imediato para lá.
 Uma lista mostra antes qualquer coisa que esteja no caminho, e só **Mudar agora** começa a mudança.
 A lista também verifica se seus outros dispositivos alcançariam seu imediato lá: aquele computador escuta por um momento em cada endereço que daria a eles, e este o chama lá.
+Com o Tailscale integrado ligado lá, ele também escuta pelo Tailscale, e este computador tenta esse endereço pelo próprio Tailscale integrado, como seus dispositivos fariam; quando um endereço responde, a lista o nomeia e diz se respondeu pelo Tailscale.
 Quando nenhum responde, a lista nomeia cada endereço e o motivo, e **Mudar agora** fica desligado; se o firewall daquele computador pode bloquear seus dispositivos, a lista mostra o comando que os deixa entrar.
 Num Mac em que o macOS não deixou o Infinitary usar sua rede local, a lista diz isso e nomeia onde permitir: Ajustes do Sistema › Privacidade e Segurança › Rede Local.
 Quando ele roda lá, esse computador pode controlar e executar seu imediato.

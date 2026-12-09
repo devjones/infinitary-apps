@@ -1463,6 +1463,8 @@
 "devicesMoveReachNotHere" = "%1$@ no pudo escuchar allí, porque la dirección ya no es suya";
 "devicesMoveReachOtherKey" = "respondió otra computadora";
 "devicesMoveReachRefused" = "la conexión se rechazó o se cortó";
+"devicesMoveReached" = "%2$@ respondió en %1$@, donde tus dispositivos lo intentan primero después de la mudanza.";
+"devicesMoveReachedTailscale" = "%2$@ respondió por Tailscale en %1$@, donde tus dispositivos lo intentan primero después de la mudanza.";
 "devicesMoveSpace" = "%1$@ tiene %2$@ libres y la mudanza necesita unos %3$@. Libera primero unos %4$@ allí.";
 "devicesMoveSpaceHere" = "%1$@ tiene %2$@ libres y necesita unos %3$@ para preparar la mudanza. Libera primero unos %4$@ en %1$@.";
 "devicesMoveStoppedAnswering" = "%1$@ dejó de responder mientras Infinitary lo comprobaba. Vuelve a intentarlo en un momento.";

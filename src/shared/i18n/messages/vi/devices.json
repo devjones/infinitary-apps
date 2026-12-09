@@ -165,6 +165,8 @@
   "devicesMoveReachNotHere": "{computer} không thể lắng nghe ở đó vì địa chỉ này giờ không còn là của nó",
   "devicesMoveReachOtherKey": "một máy tính khác đã phản hồi",
   "devicesMoveReachRefused": "kết nối bị từ chối hoặc bị ngắt",
+  "devicesMoveReached": "{computer} đã phản hồi tại {address}, nơi thiết bị của bạn thử kết nối trước tiên sau khi chuyển.",
+  "devicesMoveReachedTailscale": "{computer} đã phản hồi qua Tailscale tại {address}, nơi thiết bị của bạn thử kết nối trước tiên sau khi chuyển.",
   "devicesMoveSpace": "{computer} còn trống {free} trong khi việc chuyển cần khoảng {needs}. Hãy giải phóng thêm khoảng {short} ở đó trước.",
   "devicesMoveSpaceHere": "{computer} còn trống {free} và cần khoảng {needs} để chuẩn bị chuyển. Hãy giải phóng thêm khoảng {short} trên {computer} trước.",
   "devicesMoveStoppedAnswering": "{computer} đã ngừng phản hồi khi Infinitary kiểm tra. Hãy thử lại sau giây lát.",

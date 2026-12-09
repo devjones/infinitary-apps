@@ -3,6 +3,7 @@ import { firewallWords, type HomeFirewall } from "@shared/devices";
 import { homeMoveText } from "@shared/homeMove";
 import { formatNumber } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
+import { isTailscaleDialTarget } from "@shared/tailscale";
 import type { ReachResult, ReachWhy } from "./reach";
 
 /** A size as the Ready list writes it: gigabytes of 1024 cubed bytes to one place, megabytes below one. */
@@ -105,6 +106,14 @@ export const HOME_MOVE_WORDS = {
   reachNone,
   /** The same, said in one line by a move that fails before the stop. */
   reachNoneSaid,
+  /**
+   * The destination answered with its key: the Ready list's note naming the
+   * address devices try first after the move, and whether it answered over Tailscale.
+   */
+  reached: (name: string, address: string) =>
+    isTailscaleDialTarget(address)
+      ? m.devicesMoveReachedTailscale({ computer: name, address })
+      : m.devicesMoveReached({ computer: name, address }),
   space: (name: string, free: number, needs: number) =>
     m.devicesMoveSpace({ computer: name, ...spaceFigures(free, needs) }),
   /** `name` is this computer's own, which stages the move. */

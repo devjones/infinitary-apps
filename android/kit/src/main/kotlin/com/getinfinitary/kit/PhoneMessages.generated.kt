@@ -1529,6 +1529,8 @@ object PhoneMessages {
     fun `devicesMoveReachNotHere`(`computer`: String): String = PhoneWords.format("devicesMoveReachNotHere", listOf(`computer`))
     fun `devicesMoveReachOtherKey`(): String = PhoneWords.format("devicesMoveReachOtherKey", listOf())
     fun `devicesMoveReachRefused`(): String = PhoneWords.format("devicesMoveReachRefused", listOf())
+    fun `devicesMoveReached`(`address`: String, `computer`: String): String = PhoneWords.format("devicesMoveReached", listOf(`address`, `computer`))
+    fun `devicesMoveReachedTailscale`(`address`: String, `computer`: String): String = PhoneWords.format("devicesMoveReachedTailscale", listOf(`address`, `computer`))
     fun `devicesMoveSpace`(`computer`: String, `free`: String, `needs`: String, `short`: String): String = PhoneWords.format("devicesMoveSpace", listOf(`computer`, `free`, `needs`, `short`))
     fun `devicesMoveSpaceHere`(`computer`: String, `free`: String, `needs`: String, `short`: String): String = PhoneWords.format("devicesMoveSpaceHere", listOf(`computer`, `free`, `needs`, `short`))
     fun `devicesMoveStoppedAnswering`(`computer`: String): String = PhoneWords.format("devicesMoveStoppedAnswering", listOf(`computer`))

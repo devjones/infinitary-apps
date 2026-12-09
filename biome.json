@@ -512,6 +512,8 @@
         "!src/core/folderMove/move.test.ts",
         "!src/core/folderMove/takeOver.integration.test.ts",
         "!src/core/homeMove/homeMove.test.ts",
+        "!src/core/homeMove/moveReach.test.ts",
+        "!src/core/homeMove/reach.test.ts",
         "!src/core/homeMove/space.test.ts",
         "!src/core/homeMove/secrets.test.ts",
         "!src/core/homeMove/resume.test.ts",

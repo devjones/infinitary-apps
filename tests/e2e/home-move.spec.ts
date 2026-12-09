@@ -21,6 +21,8 @@ import { HOME_MOVE_WORDS } from "../../src/core/homeMove/words";
 import { MOVE_SPACE_ASKED_OPENING } from "../../src/core/orchestrator/noticeWakes";
 import { decisionMessage, type FreshAuthentication } from "../../src/core/secrets/approvals";
 import { readSealedSecrets, readStandbyLocks } from "../../src/core/standby/sealedSecrets";
+import { createClientTailscaleDialer } from "../../src/core/tailscale/clientDialer";
+import { writeTailscaleEnabledFile } from "../../src/core/tailscale/tailscaleService";
 import {
   RUN_LAST_STOP,
   RUN_UPDATED_EXIT,
@@ -28,7 +30,8 @@ import {
   RunStopSchema,
 } from "../../src/main/runCommand";
 import { COMMAND_NOTICE_WORDS } from "../../src/shared/commandNotice";
-import { parsePairingLink } from "../../src/shared/devices";
+import { CONNECTION_PORT } from "../../src/shared/connection";
+import { buildPairingLink, parsePairingLink, splitDialAddress } from "../../src/shared/devices";
 import * as m from "../../src/shared/i18n/messages.generated";
 import { secretName } from "../../src/shared/secretNames";
 import {
@@ -40,6 +43,7 @@ import {
 import { claimedPort } from "../helpers/claimedPort";
 import { disposableCustody } from "../helpers/disposableCustody";
 import { scratchDir } from "../helpers/scratchDirs";
+import { writeTailscaleStandIn } from "../helpers/tailscaleStandIn";
 import { endCommands, run, runEnv } from "./commandRun";
 import { abilitySwitch, BUILDER, openDevices, selectDevice } from "./deviceFixtures";
 import { cardBody } from "./frames";
@@ -565,6 +569,146 @@ test("a window a move left out of reach reaches the new first mate at an address
       window.infinitary.devices.invite({ kind: "work" }).then((made) => made.link),
     );
     expect(parsePairingLink(after).also ?? []).toEqual([]);
+  });
+});
+
+/**
+ * A computer the old home reaches only over built-in Tailscale (outside
+ * request #386; docs/devices.md, "Built-in Tailscale" and "The Ready list").
+ * The home is the built app with built-in Tailscale on; Mac mini is the work
+ * mode in this process, offering as its own only 172.31.254.77, an address no
+ * computer here holds, with built-in Tailscale on as 100.64.0.42. Both
+ * Tailscale helpers are stand-ins speaking the helper's protocol: Mac mini's
+ * hears its tailnet listen on a loopback port, and the home's dials Mac
+ * mini's Tailscale address there.
+ *
+ * Promised result: the Ready list says Mac mini answered over Tailscale at
+ * its Tailscale address and Move now is on; the move goes, and the old home's
+ * grant keeps that address first, with Mac mini's own after it.
+ * Data: a scratch home with no project.
+ * Completion signal: the old home's kept grant names Mac mini's Tailscale address first.
+ * Platform prerequisites: none; it runs on Linux and the Mac.
+ * Shared resources: two loopback ports this journey claims.
+ */
+test("a computer reached only over its built-in Tailscale: the Ready list says it answered over Tailscale, and the move carries that address", async () => {
+  test.setTimeout(300_000);
+  const proDir = scratchDir("infinitary-home-move-tailnet-pro-");
+  const miniRoot = scratchDir("infinitary-home-move-tailnet-mini-");
+  const dataDir = join(miniRoot, "work");
+  const miniPort = await claimedPort();
+  const tailnetPort = await claimedPort();
+  const unreachable = `172.31.254.77:${miniPort}`;
+  const tailscaleAt = `100.64.0.42:${CONNECTION_PORT}`;
+  const miniDnsName = "infinitary-mac-mini.tail1234.ts.net";
+  writeTailscaleEnabledFile(proDir, true);
+  const proTailscale = writeTailscaleStandIn(scratchDir("infinitary-home-move-tailnet-pro-ts-"), {
+    tailscaleIPs: ["100.64.0.77"],
+    dnsName: "infinitary-macbook-pro.tail1234.ts.net",
+    dialMap: { [tailscaleAt]: `127.0.0.1:${tailnetPort}` },
+  });
+  const pro = await launchApp({
+    userDataDir: proDir,
+    env: { ...MACBOOK, INFINITARY_TAILSCALE_BIN: proTailscale },
+  });
+  apps.push(pro);
+
+  const invite = await pro.page.evaluate(() => window.infinitary.devices.invite({ kind: "work" }));
+  // With built-in Tailscale on, the link names only the home's Tailscale addresses; Mac mini joins at loopback.
+  const link = parsePairingLink(invite.link);
+  const homePort = splitDialAddress(link.at)?.port;
+  const joined = await joinHome({
+    text: buildPairingLink({ ...link, at: `127.0.0.1:${homePort}`, also: [] }),
+    dataDir,
+    io: { say: () => {}, ask: async () => "yes" },
+    device: { name: "Mac mini", user: BUILDER },
+    timeoutMs: 5_000,
+  });
+  if (!joined.ok) throw new Error(joined.reason);
+  const miniTailscale = createClientTailscaleDialer({
+    userDataDir: miniRoot,
+    binaryPath: writeTailscaleStandIn(scratchDir("infinitary-home-move-tailnet-mini-ts-"), {
+      tailscaleIPs: ["100.64.0.42"],
+      dnsName: miniDnsName,
+      listenMap: { [String(CONNECTION_PORT)]: `127.0.0.1:${tailnetPort}` },
+      dialMap: { [link.at]: `127.0.0.1:${homePort}` },
+    }),
+    computerName: () => "Mac mini",
+    isEnabled: () => true,
+    preferExistingProxy: true,
+  });
+  await miniTailscale.startIfEnabled();
+  const started = startHelper({
+    dataDir,
+    say: () => {},
+    retryMs: [50],
+    log: () => {},
+    appVersion: appVersion(),
+    homeAddresses: () => [unreachable],
+    tailscale: miniTailscale,
+    dialTailscale: miniTailscale.dial,
+    homeFolder: join(miniRoot, "home"),
+    homeMoveFree: () => 1024 ** 4,
+    // No firewall to report, whatever the runner's own reads.
+    homeFirewall: async () => null,
+    startHome: async () => {
+      void launchApp({
+        userDataDir: dirname(dataDir),
+        env: {
+          INFINITARY_DEVICE_NAME: "Mac mini",
+          INFINITARY_CONNECTION_LOOPBACK_PORT: String(miniPort),
+        },
+      }).then((app) => apps.push(app));
+      return true;
+    },
+  });
+  if (!started.ok) {
+    await miniTailscale.close();
+    throw new Error(started.reason);
+  }
+  runs.push({
+    ...started.run,
+    stop: async () => {
+      await started.run.stop();
+      await miniTailscale.close();
+    },
+  });
+  await expect
+    .poll(() => started.run.state().contact, { timeout: FIRST_CONTACT_TIMEOUT_MS })
+    .toBe("in-reach");
+
+  const ready = pro.page.locator(`[data-home-move="${joined.grant.deviceId}"]`);
+  const moveNow = ready.getByRole("button", { name: m.settingsDevicesMoveNow() });
+  await test.step("the Ready list says Mac mini answered over Tailscale, and Move now is on", async () => {
+    await openDevices(pro.page);
+    await selectDevice(pro.page, joined.grant.deviceId);
+    await pressKey(abilitySwitch(pro.page, joined.grant.deviceId, "runs"), "Space");
+    await expect(ready).toBeVisible();
+    await expect(ready.locator('[data-gap="reach"], [data-gap="reached"]')).toBeVisible({
+      timeout: 30_000,
+    });
+    await pro.page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+    await regionShot(ready, test.info().outputPath("home-move-tailnet-ready.png"));
+    if (test.info().repeatEachIndex === 0 && process.env.INFINITARY_TASK_EVIDENCE_DIR)
+      await heroShot(pro.app, pro.page, { region: ready, name: "move-reaches-over-tailscale" });
+    const reached = ready.locator('[data-gap="reached"]');
+    await expect(reached).toHaveAttribute("data-level", "notes");
+    await expect(reached).toHaveText(
+      m.devicesMoveReachedTailscale({ computer: "Mac mini", address: tailscaleAt }),
+    );
+    await expect(ready.locator('[data-gap="reach"]')).toHaveCount(0);
+    await expect(moveNow).toBeEnabled();
+  });
+
+  const exited = new Promise<void>((resolve) => pro.app.process().once("exit", () => resolve()));
+  await test.step("the move goes, and the old home's grant keeps the Tailscale address first", async () => {
+    await pressKey(moveNow, "Enter");
+    await exited;
+    expect(readHomeNumber(join(miniRoot, "devices"))).toBe(2);
+    const kept = new JoinedHome(join(proDir, "joined"), () => {});
+    expect(kept.read()?.grant).toMatchObject({
+      at: tailscaleAt,
+      also: [unreachable, `${miniDnsName}:${CONNECTION_PORT}`],
+    });
   });
 });
 

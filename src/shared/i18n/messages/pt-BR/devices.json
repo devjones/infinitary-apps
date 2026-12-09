@@ -171,6 +171,8 @@
   "devicesMoveReachNotHere": "{computer} não conseguiu escutar lá, porque o endereço não é mais dele",
   "devicesMoveReachOtherKey": "outro computador respondeu",
   "devicesMoveReachRefused": "a conexão foi recusada ou caiu",
+  "devicesMoveReached": "{computer} respondeu em {address}, onde seus dispositivos tentam primeiro depois da mudança.",
+  "devicesMoveReachedTailscale": "{computer} respondeu pelo Tailscale em {address}, onde seus dispositivos tentam primeiro depois da mudança.",
   "devicesMoveSpace": "{computer} tem {free} livres e a mudança precisa de cerca de {needs}. Libere primeiro cerca de {short} lá.",
   "devicesMoveSpaceHere": "{computer} tem {free} livres e precisa de cerca de {needs} para preparar a mudança. Libere primeiro cerca de {short} em {computer}.",
   "devicesMoveStoppedAnswering": "{computer} parou de responder enquanto o Infinitary o verificava. Tente de novo daqui a pouco.",

@@ -180,6 +180,8 @@
   "devicesMoveReachNotHere": "تعذّر على {computer} الاستماع هناك، لأن العنوان لم يعد عنوانه الآن",
   "devicesMoveReachOtherKey": "استجاب حاسوب آخر هناك",
   "devicesMoveReachRefused": "رُفض الاتصال أو انقطع",
+  "devicesMoveReached": "استجاب {computer} على {address}، حيث تحاول أجهزتك الوصول إليه أولًا بعد النقل.",
+  "devicesMoveReachedTailscale": "استجاب {computer} عبر Tailscale على {address}، حيث تحاول أجهزتك الوصول إليه أولًا بعد النقل.",
   "devicesMoveSpace": "في {computer} مساحة حرة قدرها {free}، ويحتاج النقل إلى نحو {needs}. وفّر نحو {short} هناك أولًا.",
   "devicesMoveSpaceHere": "في {computer} مساحة حرة قدرها {free}، ويحتاج إلى نحو {needs} لتجهيز النقل. وفّر نحو {short} على {computer} أولًا.",
   "devicesMoveStoppedAnswering": "توقّف {computer} عن الاستجابة بينما كان Infinitary يفحصه. حاول مرة أخرى بعد قليل.",

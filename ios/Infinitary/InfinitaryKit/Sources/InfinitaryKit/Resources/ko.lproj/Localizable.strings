@@ -1463,6 +1463,8 @@
 "devicesMoveReachNotHere" = "이 주소가 지금 %1$@의 주소가 아니라서 그곳에서 연결을 기다릴 수 없음";
 "devicesMoveReachOtherKey" = "다른 컴퓨터가 응답함";
 "devicesMoveReachRefused" = "연결이 거부되었거나 끊김";
+"devicesMoveReached" = "%2$@이(가) %1$@에서 응답했어요. 이동 후 기기는 이 주소로 먼저 연결을 시도해요.";
+"devicesMoveReachedTailscale" = "%2$@이(가) Tailscale을 통해 %1$@에서 응답했어요. 이동 후 기기는 이 주소로 먼저 연결을 시도해요.";
 "devicesMoveSpace" = "%1$@의 여유 공간은 %2$@이고 이동에는 약 %3$@이(가) 필요해요. 먼저 그곳에서 약 %4$@을(를) 확보하세요.";
 "devicesMoveSpaceHere" = "%1$@의 여유 공간은 %2$@이고 이동을 준비하려면 약 %3$@이(가) 필요해요. 먼저 %1$@에서 약 %4$@을(를) 확보하세요.";
 "devicesMoveStoppedAnswering" = "Infinitary가 확인하는 동안 %1$@이(가) 응답을 멈췄어요. 잠시 후 다시 시도하세요.";

@@ -1523,6 +1523,8 @@ devicesMoveReachNone	computer
 devicesMoveReachNotHere	computer	
 devicesMoveReachOtherKey		
 devicesMoveReachRefused		
+devicesMoveReached	address,computer	
+devicesMoveReachedTailscale	address,computer	
 devicesMoveSpace	computer,free,needs,short	
 devicesMoveSpaceHere	computer,free,needs,short	
 devicesMoveStoppedAnswering	computer	

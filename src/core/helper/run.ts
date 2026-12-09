@@ -41,7 +41,12 @@ import {
   STANDBY_PHONE_TAKE_OVER,
   standbyPhoneOrders,
 } from "@shared/standbyPhone";
-import { isTailscaleOrderChannel, type TailscaleStatus, tailscaleOrders } from "@shared/tailscale";
+import {
+  isTailscaleOrderChannel,
+  type TailscaleStatus,
+  tailscaleOrders,
+  tailscaleTargetsOf,
+} from "@shared/tailscale";
 import { placedTaskFolders, worktreesDirOf } from "@shared/work";
 import { browserOrders, isBrowserOrderChannel } from "@shared/workBrowsers";
 import {
@@ -728,9 +733,21 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
   let takeOver: TakeOverHere | undefined;
   // A move's reach check listens with the key this computer joined with, whose pin the home keeps.
   const moveFirewall = options.homeFirewall ?? ownFirewallLook();
+  const moveTailscale = options.tailscale;
   const moveReach = new ReachListener({
     own: () => ({ key: joined.grant.key, cert: joined.grant.cert }),
     addresses: ownAddresses,
+    ...(moveTailscale
+      ? {
+          tailnet: (port, accept) => moveTailscale.listen(port, accept),
+          tailnetTargets: () => {
+            const status = moveTailscale.status();
+            return status.enabled && status.state === "running"
+              ? tailscaleTargetsOf(status.ips, status.dnsName, CONNECTION_PORT)
+              : [];
+          },
+        }
+      : {}),
     ...(moveFirewall ? { firewall: moveFirewall } : {}),
     log,
   });
@@ -745,7 +762,8 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
       ? join(options.homeFolder, ".claude")
       : defaultClaudeConfigDir(hostEnv()),
     appVersion: options.appVersion ?? null,
-    addresses: ownAddresses,
+    // Its built-in Tailscale addresses go after its own, as the first mate started here offers them.
+    addresses: () => moveReach.offered(),
     reach: moveReach,
     background: Boolean(options.startHome),
     ...(options.homeMoveFree ? { free: options.homeMoveFree } : {}),

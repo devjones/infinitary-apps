@@ -876,6 +876,11 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       way: "the model is tried once more after a minute; a second refusal shows beside its row and Save can run again later",
     },
   },
+  "src/core/homeMove/reach.ts": {
+    OFFERED_MAX: outside(
+      "as many as a link carries, since installed readers refuse more; the computer's own last addresses drop first and every Tailscale one stays",
+    ),
+  },
   "src/shared/devices.ts": {
     PAIRING_LINK_ALSO_MAX: outside("installed readers refuse more; a link carries the first, the welcome all"),
     // The approved plan's "at most two added addresses" (INF-10489, part reach-another-address).
