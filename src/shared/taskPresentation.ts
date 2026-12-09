@@ -72,6 +72,7 @@ export type TaskStatusInput = Pick<
       | "waitingCardMerges"
       | "queueWait"
       | "backlogSince"
+      | "backlogStop"
       | "answerNoteId"
       | "answerSince"
       | "partsStatus"
@@ -206,7 +207,14 @@ export function taskStatusOf(task: TaskStatusInput, now = Date.now()): TaskStatu
   }
   // Started work back in the backlog (INF-2062): Backlog, marked started, since it went.
   if (task.status === "active" && task.backlogSince !== undefined) {
-    return { ...reading("backlog", STARTED_BACKLOG_REASON), since: task.backlogSince };
+    // A stop its crew declared names who stopped it and why (#357).
+    const stop = task.backlogStop;
+    const reason = !stop
+      ? STARTED_BACKLOG_REASON
+      : stop.by === "review"
+        ? m.taskStatusStoppedByReview({ review: stop.review ?? "", why: stop.why })
+        : m.taskStatusStoppedByCrewmate({ why: stop.why });
+    return { ...reading("backlog", reason), since: task.backlogSince };
   }
   if (task.startNotice && (task.status === "open" || task.status === "active")) {
     const mark = task.startPolicy === "on-request" ? "backlog" : "queued";

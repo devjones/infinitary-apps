@@ -69,6 +69,7 @@
     "one": "Review round {round} at {head} found {count} thing to fix; the app sent it to the crewmate.",
     "other": "Review round {round} at {head} found {count} things to fix; the app sent them to the crewmate."
   },
+  "recordHandoffHeld": "The app held a review handoff at {head} until the crewmate could take it.",
   "recordHandoffProof": "Review round {round} at {head} passed the code; the app asked the crewmate for live validation.",
   "recordHandoffReread": "The app returned version {head} of {change} to the reviewer for review round {round}.",
   "recordHandoffShip": "Review round {round} at {head} passed; the app told the crewmate to deliver the change.",

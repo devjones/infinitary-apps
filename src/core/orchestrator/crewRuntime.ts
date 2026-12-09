@@ -134,7 +134,8 @@ export type PlacementRecord = {
 };
 
 export type InterruptSource = {
-  actor: "firstmate" | "captain";
+  /** The crewmate's only interrupt is a review's stop of the change it reads (`HostOps.crewStop`). */
+  actor: "firstmate" | "captain" | "crewmate";
   via: InterruptEventData["via"];
   decision: string | null;
   /** The panel the captain moved it from, by its title (a panel's Drop task on started work). */

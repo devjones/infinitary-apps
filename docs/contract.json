@@ -70020,6 +70020,32 @@
                 "backlogSince": {
                   "type": "number"
                 },
+                "backlogStop": {
+                  "type": "object",
+                  "properties": {
+                    "by": {
+                      "type": "string",
+                      "enum": [
+                        "crewmate",
+                        "review"
+                      ]
+                    },
+                    "review": {
+                      "type": "string"
+                    },
+                    "why": {
+                      "type": "string"
+                    },
+                    "until": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "by",
+                    "why",
+                    "until"
+                  ]
+                },
                 "pinnedAt": {
                   "type": "number"
                 },
@@ -72014,6 +72040,32 @@
           "backlogSince": {
             "type": "number"
           },
+          "backlogStop": {
+            "type": "object",
+            "properties": {
+              "by": {
+                "type": "string",
+                "enum": [
+                  "crewmate",
+                  "review"
+                ]
+              },
+              "review": {
+                "type": "string"
+              },
+              "why": {
+                "type": "string"
+              },
+              "until": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "by",
+              "why",
+              "until"
+            ]
+          },
           "pinnedAt": {
             "type": "number"
           },
@@ -73923,6 +73975,32 @@
                 },
                 "backlogSince": {
                   "type": "number"
+                },
+                "backlogStop": {
+                  "type": "object",
+                  "properties": {
+                    "by": {
+                      "type": "string",
+                      "enum": [
+                        "crewmate",
+                        "review"
+                      ]
+                    },
+                    "review": {
+                      "type": "string"
+                    },
+                    "why": {
+                      "type": "string"
+                    },
+                    "until": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "by",
+                    "why",
+                    "until"
+                  ]
                 },
                 "pinnedAt": {
                   "type": "number"
@@ -80729,6 +80807,32 @@
             "backlogSince": {
               "type": "number"
             },
+            "backlogStop": {
+              "type": "object",
+              "properties": {
+                "by": {
+                  "type": "string",
+                  "enum": [
+                    "crewmate",
+                    "review"
+                  ]
+                },
+                "review": {
+                  "type": "string"
+                },
+                "why": {
+                  "type": "string"
+                },
+                "until": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "by",
+                "why",
+                "until"
+              ]
+            },
             "pinnedAt": {
               "type": "number"
             },
@@ -82636,6 +82740,32 @@
             },
             "backlogSince": {
               "type": "number"
+            },
+            "backlogStop": {
+              "type": "object",
+              "properties": {
+                "by": {
+                  "type": "string",
+                  "enum": [
+                    "crewmate",
+                    "review"
+                  ]
+                },
+                "review": {
+                  "type": "string"
+                },
+                "why": {
+                  "type": "string"
+                },
+                "until": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "by",
+                "why",
+                "until"
+              ]
             },
             "pinnedAt": {
               "type": "number"
@@ -127363,6 +127493,21 @@
                     "items": {
                       "type": "string"
                     }
+                  },
+                  "stop": {
+                    "type": "object",
+                    "properties": {
+                      "why": {
+                        "type": "string"
+                      },
+                      "until": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "why",
+                      "until"
+                    ]
                   }
                 }
               }
@@ -147980,6 +148125,32 @@
                 "backlogSince": {
                   "type": "number"
                 },
+                "backlogStop": {
+                  "type": "object",
+                  "properties": {
+                    "by": {
+                      "type": "string",
+                      "enum": [
+                        "crewmate",
+                        "review"
+                      ]
+                    },
+                    "review": {
+                      "type": "string"
+                    },
+                    "why": {
+                      "type": "string"
+                    },
+                    "until": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "by",
+                    "why",
+                    "until"
+                  ]
+                },
                 "pinnedAt": {
                   "type": "number"
                 },
@@ -149936,6 +150107,32 @@
                 },
                 "backlogSince": {
                   "type": "number"
+                },
+                "backlogStop": {
+                  "type": "object",
+                  "properties": {
+                    "by": {
+                      "type": "string",
+                      "enum": [
+                        "crewmate",
+                        "review"
+                      ]
+                    },
+                    "review": {
+                      "type": "string"
+                    },
+                    "why": {
+                      "type": "string"
+                    },
+                    "until": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "by",
+                    "why",
+                    "until"
+                  ]
                 },
                 "pinnedAt": {
                   "type": "number"

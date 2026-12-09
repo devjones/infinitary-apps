@@ -286,7 +286,7 @@ export function condenseActivity(
         break;
       }
       case "steered": {
-        const handoff = handoffSaid(data.handoff);
+        const handoff = handoffSaid(data.handoff, data.outcome === "recorded-held");
         const words = handoff ?? replyWords(event, cardTitle) ?? event.text;
         if (waiting.has(event.id)) {
           const shown = saidLine(said("recordWaitingDelivery", { words }));
@@ -547,11 +547,14 @@ function replyWords(
  * tab keeps. Undefined for any other steer, or one recorded before handoffs
  * kept their facts.
  */
-function handoffSaid(value: unknown): SaidPart | undefined {
+function handoffSaid(value: unknown, held: boolean): SaidPart | undefined {
   const parsed = reviewHandoffDataSchema.safeParse(value);
   if (!parsed.success) return undefined;
   const { stage, head, from, findings = 0, round } = parsed.data;
   const version = /^[0-9a-f]{40}$/.test(head) ? head.slice(0, 7) : head;
+  // A steer kept on the lane (a crew stop, a parked task, an out-of-reach
+  // computer) reached no one yet, so its line never says the app sent it.
+  if (held) return saidPart("recordHandoffHeld", { head: version });
   const count = String(round ?? 1);
   switch (stage) {
     case "fix":

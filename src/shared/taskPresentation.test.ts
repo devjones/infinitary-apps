@@ -85,6 +85,24 @@ describe("one task status", () => {
     expect(parked).toMatchObject({ mark: "backlog", word: "Backlog", since: 9 });
     expect(taskStatusLabel(parked)).toBe(`Backlog · ${STARTED_BACKLOG_REASON}`);
   });
+  // #357: a stop the crew declared names who stopped it and why on the tile.
+  it("reads a crew stop as Backlog with who stopped it and why", () => {
+    const why = "CONTRIBUTING.md asks a maintainer first";
+    const own = read({
+      status: "active",
+      activity: "idle",
+      backlogSince: 9,
+      backlogStop: { by: "crewmate", why, until: "a maintainer replies" },
+    });
+    expect(own).toMatchObject({ mark: "backlog", reason: `Stopped by its crewmate · ${why}` });
+    const review = read({
+      status: "active",
+      activity: "idle",
+      backlogSince: 9,
+      backlogStop: { by: "review", review: "INF-12", why, until: "a maintainer replies" },
+    });
+    expect(review.reason).toBe(`Stopped by its review INF-12 · ${why}`);
+  });
   it.each([
     [{}, "backlog", "Backlog"],
     [{ startPolicy: "when-ready" }, "queued", "Queued"],
