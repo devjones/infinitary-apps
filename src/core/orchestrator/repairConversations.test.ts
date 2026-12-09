@@ -60,12 +60,13 @@ const SENT_BACK: WakeFacts = {
 };
 
 /** An approved change whose merge waits in the host's queue, its builder resting. */
-async function resting() {
+async function resting(levels: { normalHeld: () => boolean } = { normalHeld: () => true }) {
   const harness = await approved({
     conversations: true,
     realRouter: (db) =>
       catalogLessRouter(db, [DEEP, NORMAL], {
-        slotsFor: (model) => (model.id === NORMAL.id ? ["medium"] : ["high"]),
+        slotsFor: (model) =>
+          model.id === NORMAL.id ? (levels.normalHeld() ? ["medium"] : []) : ["high"],
       }),
   });
   const { supervisor, taskId } = harness;
@@ -252,6 +253,37 @@ describe("a repair of an approved change while its builder rests (INF-10951 part
       ].find((text) => text.includes("Thanks, and the test too."));
     await vi.waitFor(() => expect(words()).toBeDefined());
     expect(words()).not.toContain("a separate repair conversation");
+    supervisor.disposeAll();
+  });
+
+  it("brings the builder back on its own level when the repair's model left every level since", async () => {
+    let normalHeld = true;
+    const harness = await resting({ normalHeld: () => normalHeld });
+    const { supervisor, taskId } = harness;
+    await repairedAndRested(harness);
+    const routings = () =>
+      (
+        harness.db
+          .prepare("SELECT COUNT(*) AS n FROM decisions WHERE kind = 'routing' AND task_id = ?")
+          .get(taskId) as { n: number }
+      ).n;
+    const routed = routings();
+    // The task's newest routing row is the repair's, whose model no level holds now; the
+    // builder's model still holds at its own.
+    normalHeld = false;
+
+    await supervisor.steer.steerCrewmate(taskId, "Also rename the meter.", "captain", {
+      via: CREWMATE_TAB_VIA,
+    });
+    const builder = () => harness.opened[0];
+    await vi.waitFor(() => expect(builder()?.promptCalls).toHaveLength(1));
+    expect(harness.lastOpen()).toMatchObject({
+      model: DEEP,
+      level: harness.builderOpen.level,
+      resume: "/tmp/s1.jsonl",
+      fresh: false,
+    });
+    expect(routings()).toBe(routed);
     supervisor.disposeAll();
   });
 

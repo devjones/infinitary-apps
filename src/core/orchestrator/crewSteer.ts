@@ -933,11 +933,16 @@ export class CrewSteer {
       return requested.inboxId;
     };
     const task = this.core.tasks.get(taskId);
+    // With no conversation open on a task whose approved builder rested, the captain's words ask
+    // for the builder and the first mate's for the one that worked last (`repairLane.ts`), on
+    // every path that keeps them for its next open.
+    const sender = given.actor === "supervisor" ? "host" : given.actor;
     if (held) {
       if (!task?.session || task.turn.closing) {
         const refused = this.steerRefusal(taskId, given.actor);
         if (refused) throw new Error(refused);
       }
+      noteSend(this.core, taskId, sender);
       const id = enqueue();
       this.recordSteer(taskId, message, source, "recorded-held", id);
       return "recorded-held";
@@ -1026,15 +1031,13 @@ export class CrewSteer {
     const refused = this.steerRefusal(taskId, given.actor);
     const record = this.core.options.tasks.get(taskId);
     if (refused || !record) throw new Error(refused);
+    noteSend(this.core, taskId, sender);
     if (given.actor !== "supervisor" && (this.waitsToStart(record) || this.opensNow(record))) {
       const queued = enqueue();
       this.recordSteer(taskId, message, source, "recorded-queued", queued);
       return "recorded-queued";
     }
     const resumeId = enqueue();
-    // With no conversation open on a task whose approved builder rested, the captain's words ask
-    // for the builder and the first mate's for the one that worked last (`repairLane.ts`).
-    noteSend(this.core, taskId, given.actor === "supervisor" ? "host" : given.actor);
     if (this.core.facts.laneHeld(taskId) || (waits && this.core.facts.inBacklog(taskId))) {
       this.recordSteer(taskId, message, source, "recorded-held", resumeId);
       if (sentByHost) this.tellBacklogNews(taskId, message);

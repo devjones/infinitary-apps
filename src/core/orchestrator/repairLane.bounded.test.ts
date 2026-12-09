@@ -2,7 +2,8 @@
  * Bounded check of a task's conversations once its approved builder rested
  * (INF-10951's approved plan, part 2; docs/forge.md, "A repair of an
  * approved change"). Every sequence of up to DEPTH events - a rest, a let-go
- * without a rest, a move that replaces the open conversation, the captain's
+ * without a rest, a move that replaces the open conversation, a renewal that
+ * makes the next reopen come back as another conversation, the captain's
  * words, the first mate's words, or one or two host rows of each kind below -
  * runs through the real router
  * (`repairLane.ts`), and after each open the rules the plan states hold:
@@ -12,7 +13,8 @@
  *    kind's level: Normal, except a change its batch sent back and a held
  *    batch of one, at the builder's level.
  * 2. The captain's words with none open bring back the builder's own
- *    conversation (or what a move replaced it with) at its level, told of a repair once when one worked since.
+ *    conversation (or what a move or a renewal replaced it with) at its
+ *    level, told of a repair once when one worked since.
  * 3. The first mate's words with none open reopen the conversation that
  *    worked last.
  * 4. A reopen of any conversation asks for the level it first opened at.
@@ -30,7 +32,7 @@ import {
   type ConversationLane,
   type ConversationLevel,
   keptLevel,
-  laneOnOpen,
+  laneOnOpened,
   laneOnReplace,
   laneOnRest,
   laneOnSend,
@@ -112,6 +114,7 @@ type Event =
   | { kind: "rest" }
   | { kind: "let-go" }
   | { kind: "move" }
+  | { kind: "renewal" }
   | { kind: "captain" }
   | { kind: "firstmate" }
   | { kind: "host"; rows: HostKind[] };
@@ -120,6 +123,7 @@ const EVENTS: Event[] = [
   { kind: "rest" },
   { kind: "let-go" },
   { kind: "move" },
+  { kind: "renewal" },
   { kind: "captain" },
   { kind: "firstmate" },
   ...HOST_KINDS.map((row) => ({ kind: "host" as const, rows: [row] })),
@@ -138,7 +142,7 @@ type World = {
   levels: Map<string, ConversationLevel>;
   /** The conversation that worked last. */
   last: string;
-  /** The builder's own conversation, or the one a move replaced it with. */
+  /** The builder's own conversation, or the one a move or a renewal replaced it with. */
   builder: string;
   /** Rested by a rest and not reopened since. */
   rested: string | undefined;
@@ -146,6 +150,9 @@ type World = {
   untold: boolean;
   repairs: number;
   moves: number;
+  /** The next reopen comes back as a renewed conversation. */
+  renewing: boolean;
+  renewals: number;
 };
 
 const start = (): World => ({
@@ -159,6 +166,8 @@ const start = (): World => ({
   untold: false,
   repairs: 0,
   moves: 0,
+  renewing: false,
+  renewals: 0,
 });
 
 function clone(world: World): World {
@@ -194,8 +203,18 @@ function openFor(world: World, rows: readonly WakeFacts[], expected: string | "n
     expect(asked).toEqual(world.levels.get(token));
   }
   if (level) world.levels.set(token, level);
+  const asked = token;
+  // A renewal: the reopen comes back as another conversation at the asked one's level.
+  if (world.renewing && choice.to !== "repair") {
+    world.renewing = false;
+    world.renewals += 1;
+    token = `renewed-${world.renewals}`;
+    const kept = world.levels.get(asked);
+    if (kept) world.levels.set(token, kept);
+    if (asked === world.builder) world.builder = token;
+  }
   if (world.lane)
-    world.lane = laneOnOpen(world.lane, choice, {
+    world.lane = laneOnOpened(world.lane, choice, asked, {
       token,
       ...(world.levels.get(token) ? { level: world.levels.get(token) } : {}),
     });
@@ -239,6 +258,12 @@ function step(world: World, event: Event): World | undefined {
       next.rested = undefined;
       return next;
     }
+    case "renewal": {
+      // The app renews the conversation the next reopen asks for, once.
+      if (next.open || next.renewing || next.renewals > 0) return undefined;
+      next.renewing = true;
+      return next;
+    }
     case "captain": {
       if (next.open) return undefined;
       if (next.lane) next.lane = laneOnSend(next.lane, "captain");
@@ -246,9 +271,9 @@ function step(world: World, event: Event): World | undefined {
       const builder = next.builder;
       const choice = openFor(next, [], builder);
       // Rule 2: the builder comes back at its own level, told once when a repair worked since.
-      expect(keptLevel(next.lane, builder) ?? next.levels.get(builder)).toEqual(
-        builder === "builder" ? BUILDER : MOVED,
-      );
+      expect(
+        next.lane ? keptLevel(next.lane, next.builder) : next.levels.get(next.builder),
+      ).toEqual(next.levels.get(builder));
       expect(choice.to === "builder" && choice.told).toBe(choice.to === "builder" && untold);
       return next;
     }
@@ -293,8 +318,8 @@ describe("a task's conversations after its approved builder rested, every sequen
     };
     walk(start(), 0);
     // An open and a rest or let-go alternate, so the bound reaches four opens: a second
-    // repair after the builder came back once (249,222 sequences as written).
-    expect(sequences).toBeGreaterThan(200_000);
+    // repair after the builder came back once (415,970 sequences as written).
+    expect(sequences).toBeGreaterThan(400_000);
   });
 });
 

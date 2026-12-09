@@ -7,7 +7,7 @@ import { candidateHead, standingAuthorization } from "./mergeAuthorization";
 import {
   type ConversationLane,
   type ConversationLevel,
-  laneOnOpen,
+  laneOnOpened,
   laneOnReplace,
   laneOnRest,
   laneOnSend,
@@ -75,10 +75,12 @@ export function noteRest(
 /**
  * Words or a row reached a task with no conversation open: the captain's
  * bring the builder back, the first mate's the one that worked last
- * (`laneOnSend`). A conversation open takes every row as it is.
+ * (`laneOnSend`). A conversation open takes every row as it is; one closing
+ * takes none, so the next open is the one the words ask for.
  */
 export function noteSend(core: CrewCore, taskId: string, sender: Sender): void {
-  if (sender === "host" || core.tasks.has(taskId)) return;
+  const open = core.tasks.get(taskId);
+  if (sender === "host" || (open && !open.turn.closing)) return;
   const lane = laneOf(core, taskId);
   if (!lane) return;
   const next = laneOnSend(lane, sender);
@@ -101,8 +103,10 @@ export async function openOnLane(
   const plain = !asked.move && !asked.restart && !core.tasks.has(taskId);
   const laned = plain ? await prepareLaneOpen(core, taskId) : undefined;
   if (laned) {
+    const asked = core.options.tasks.get(taskId)?.sessionFile;
     const runtime = await open(laned.move, laned.restart);
-    noteLaneOpened(core, runtime, laned.choice);
+    noteLaneOpened(core, runtime, laned.choice, asked);
+    sayOpen(core, taskId, laned.choice);
     return runtime;
   }
   const before = core.options.tasks.get(taskId)?.sessionFile;
@@ -153,7 +157,6 @@ export async function prepareLaneOpen(
         choice.level === "normal"
           ? await core.moves.planRepair(taskId)
           : builderTarget(core, taskId, lane.builder.level);
-      sayOpen(core, taskId, choice);
       return { choice, restart, ...(move ? { move } : {}) };
     }
     case "builder": {
@@ -163,7 +166,6 @@ export async function prepareLaneOpen(
         ...(level ? { model: level.model, accountId: level.accountId ?? null } : {}),
       });
       if (choice.told) tellReturn(core, taskId, lane);
-      sayOpen(core, taskId, choice);
       return { choice };
     }
     case "last-repair": {
@@ -179,14 +181,22 @@ export async function prepareLaneOpen(
   }
 }
 
-/** Records what opened, once its conversation was accepted (`laneOnOpen`). */
-export function noteLaneOpened(core: CrewCore, runtime: TaskRuntime, choice: OpenChoice): void {
+/**
+ * Records what opened, once its conversation was accepted (`laneOnOpened`):
+ * `asked` is the conversation the record named as the open began.
+ */
+export function noteLaneOpened(
+  core: CrewCore,
+  runtime: TaskRuntime,
+  choice: OpenChoice,
+  asked: string | null | undefined,
+): void {
   const lane = laneOf(core, runtime.id);
   const record = core.options.tasks.get(runtime.id);
   if (!lane || !record?.sessionFile) return;
   core.options.tasks.turns.setConversations(
     runtime.id,
-    laneOnOpen(lane, choice, {
+    laneOnOpened(lane, choice, asked, {
       token: record.sessionFile,
       ...(runtime.openedAt ? { level: runtime.openedAt } : {}),
       ...(record.delivery?.headSha ? { head: record.delivery.headSha } : {}),
@@ -261,14 +271,17 @@ function tellReturn(core: CrewCore, taskId: string, lane: ConversationLane): voi
   );
 }
 
-/** One quiet timeline line as a repair opens or the builder comes back. */
+/**
+ * One quiet timeline line once a repair's open was accepted, or the
+ * builder's after a repair worked since it last did.
+ */
 function sayOpen(core: CrewCore, taskId: string, choice: OpenChoice): void {
   const line =
     choice.to === "repair"
       ? saidLine(
           said(choice.level === "normal" ? "keptRepairOpenedNormal" : "keptRepairOpenedBuilder"),
         )
-      : choice.to === "builder"
+      : choice.to === "builder" && choice.told
         ? saidLine(said("keptRepairBuilderBack"))
         : undefined;
   if (!line) return;

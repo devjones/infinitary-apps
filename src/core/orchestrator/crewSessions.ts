@@ -7,7 +7,7 @@ import { fileSizeWords } from "@shared/attachments";
 import { isCustomApiProvider } from "@shared/customApi";
 import { COMPUTER, HOME } from "@shared/deviceNames";
 import { NO_POLICY } from "@shared/managedPolicy";
-import { parseOfferingKey } from "@shared/modelSlots";
+import { offeringKey, parseOfferingKey } from "@shared/modelSlots";
 import type { InterruptEventData } from "@shared/provenance";
 import { isRetiredProvider } from "@shared/providers";
 import { isFolderRepair } from "@shared/routingPolicy";
@@ -63,7 +63,7 @@ import { CrewTurn } from "./crewTurn";
 import { crewWebSearch } from "./crewWebSearch";
 import { notePersonalRead } from "./personalRead";
 import { premiumWaitAt } from "./premiumHold";
-import { reopenedOn } from "./reopenedOn";
+import { keptOn, reopenedOn } from "./reopenedOn";
 import { noteOpenedAt, openOnLane } from "./repairConversations";
 import { restBuilder } from "./restingBuilder";
 import { describeStatus } from "./settleService";
@@ -864,11 +864,10 @@ export class CrewSessions {
       throw new Error(
         "This task’s custom connection was disconnected. It cannot resume on another server automatically.",
       );
-    // A model that left every level routes again before a new conversation
-    // opens, wherever it opens (docs/routing.md, "A model that left every
-    // level"); a move names its model. An open that may reattach to a
-    // conversation open on its computer waits for no model, and its move
-    // is recorded only if that computer opens a new conversation on it.
+    // A model that left every level routes again before a new conversation opens, wherever
+    // it opens (docs/routing.md, "A model that left every level"); a move names its model, a
+    // kept level its own (`keptOn`). One that may reattach to a conversation open on its
+    // computer waits for no model; its move is recorded only if that computer opens one anew.
     const moving = fresh?.changed === "computer";
     // A computer that opens only what it holds is asked that first, on the
     // model and backend it holds, and this routes only once it answers that
@@ -891,8 +890,9 @@ export class CrewSessions {
       machine !== LOCAL_MACHINE_ID &&
       !fresh &&
       this.core.options.machines?.conversationOpen?.(machine, record.id) === true;
+    const named = move ?? keptOn(this.core, record);
     const routedAgain =
-      move || reattaching
+      named || reattaching
         ? undefined
         : await this.core.moves.routeAgainIfLeft(record.id, { machine, ownMove: moving, attach });
     if (routedAgain === "wait") {
@@ -929,7 +929,7 @@ export class CrewSessions {
     // chosen for a task there.
     const local = machine === LOCAL_MACHINE_ID;
     const ranOn = local ? record.accountId : this.accountThere(machine, record.id);
-    const resumedOn = chosen ?? record.model ?? undefined;
+    const resumedOn = named ? offeringKey(named.model) : (chosen ?? record.model ?? undefined);
     // That computer is asked what it holds when it has said nothing since
     // this Mac started; until it says, the account it ran on stands, since
     // nothing there is known to have changed.
@@ -1122,7 +1122,7 @@ export class CrewSessions {
         // One opened anew on another model than it asked takes no words.
         this.core.moves.refuseOpened(record.id, machine);
         verdict = "elsewhere";
-      } else if (creation && !move && !(await this.core.moves.keepsModel(record.id, machine))) {
+      } else if (creation && !named && !(await this.core.moves.keepsModel(record.id, machine))) {
         // One opened anew on the model it had takes work only while a level
         // where it opened still holds that model, or the task names it: one
         // that left every level while it opened is let go, and the task

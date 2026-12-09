@@ -2,7 +2,7 @@ import { levelDefaultReasoning } from "@shared/routingPolicy";
 import type { TaskRecord } from "../storage/taskRecords";
 import type { CrewCore } from "./crewCore";
 import type { CrewmateSpec } from "./crewSession";
-import { keptLevel } from "./repairLane";
+import { type ConversationLevel, keptLevel } from "./repairLane";
 
 /**
  * What a reopen asks for (INF-1272): the model of the task's newest
@@ -25,7 +25,7 @@ export function reopenedOn(
   core: Pick<CrewCore, "options">,
   record: TaskRecord,
 ): Pick<CrewmateSpec, "model" | "thinkingLevel" | "quick"> {
-  const kept = keptLevel(core.options.tasks.turns.conversations(record.id), record.sessionFile);
+  const kept = keptOn(core, record);
   if (kept)
     return {
       model: kept.model,
@@ -43,4 +43,18 @@ export function reopenedOn(
     // As its start did: Quick care opens a rung lower unless an effort was chosen.
     ...(record.shape?.rigor === "quick" && !chosen ? { quick: true } : {}),
   };
+}
+
+/**
+ * The level the conversation `record` names kept, when its task's approved
+ * builder rested (`repairLane.ts`). The task's newest routing row may be a
+ * later repair's, so a reopen of a kept conversation judges its model
+ * leaving, its account and what it opened on by this level, never by that
+ * row (`CrewSessions.openResumed`).
+ */
+export function keptOn(
+  core: Pick<CrewCore, "options">,
+  record: TaskRecord,
+): ConversationLevel | undefined {
+  return keptLevel(core.options.tasks.turns.conversations(record.id), record.sessionFile);
 }

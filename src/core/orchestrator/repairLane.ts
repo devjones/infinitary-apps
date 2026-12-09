@@ -174,6 +174,23 @@ export function laneOnOpen(
 }
 
 /**
+ * The lane once the open `choice` asked for conversation `asked` was
+ * accepted as `opened`. An open that reopens a conversation can still come
+ * back as another - renewed, found unopenable, moved to another computer or
+ * restarted as it waited - and that one takes the asked one's place, so a
+ * reopen keeps its level and a rest is recorded on it.
+ */
+export function laneOnOpened(
+  lane: ConversationLane,
+  choice: OpenChoice,
+  asked: string | null | undefined,
+  opened: { token: string; level?: ConversationLevel; head?: string },
+): ConversationLane {
+  const next = laneOnOpen(lane, choice, opened);
+  return choice.to === "repair" ? next : laneOnReplace(next, asked, opened);
+}
+
+/**
  * The lane once conversation `from` was replaced outside the router - a move
  * to another model, or a restart past the context limit - by `opened`: the
  * new one takes its place and level, so the captain's words, the first
