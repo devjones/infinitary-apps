@@ -413,8 +413,8 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
   }
   // The resting list is never maximized; the card keeps its size for when it opens.
   const maximized = !listing && isMaximized(sizeChoice.at, cardId, focusRequest);
-  // The views on screen side by side; a maximized card still takes the whole
-  // window, and Esc that restores it brings the columns back.
+  // The views on screen side by side; a maximized card still covers them,
+  // and Esc that restores it brings the columns back.
   const columnViews = columnsOnScreen({
     band,
     count: shown.length,
@@ -450,13 +450,14 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
   // that folded them still reads true and the pair cannot oscillate. A
   // wide card folds them the same way, and they unfold when it leaves,
   // unless the main message still needs them folded (`foldRails`). A
-  // maximized card folds them too, and hides them and the main message
-  // with their state untouched until it is restored.
+  // maximized card folds them only where its room between them is short
+  // (`maximizedStage`), and puts the main message aside with its state
+  // untouched until it is restored.
   useLayoutEffect(() => {
     const root = document.documentElement;
     if (cardId) root.setAttribute("data-card-stack-open", "");
     else root.removeAttribute("data-card-stack-open");
-    foldRails("card", folded || maximized);
+    foldRails("card", folded);
     if (maximized) root.setAttribute("data-card-maximized", "");
     else root.removeAttribute("data-card-maximized");
     return () => {
