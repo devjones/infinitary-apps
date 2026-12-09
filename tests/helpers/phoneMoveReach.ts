@@ -54,7 +54,8 @@ export function phoneMoveReachControls(home: PhoneMoveReachHome) {
       }
       if (channel !== "inf:view:answer" || !Array.isArray(args)) return;
       const [id, answer] = args as [unknown, unknown];
-      if (typeof id === "string") windows.answered(id, answer, actor as Parameters<typeof windows.answered>[2]);
+      if (typeof id === "string")
+        windows.answered(id, answer, actor as Parameters<typeof windows.answered>[2]);
     },
     async command(command: string): Promise<unknown> {
       switch (command) {
@@ -66,7 +67,9 @@ export function phoneMoveReachControls(home: PhoneMoveReachHome) {
           const { listener, pin } = listening(to);
           const listened = await listener.answer();
           if (listened.addresses.some((each) => "failure" in each))
-            throw new Error(`The computer a move goes to could not listen: ${JSON.stringify(listened)}`);
+            throw new Error(
+              `The computer a move goes to could not listen: ${JSON.stringify(listened)}`,
+            );
           const ask = { addresses: [`127.0.0.1:${to}`, `127.0.0.1:${closed}`], pin };
           const { id } = phone();
           let answer: unknown = null;
