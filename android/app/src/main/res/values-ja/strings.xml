@@ -3920,9 +3920,12 @@
         <item quantity="other">レビューの第%3$sラウンド（%2$s）で直す点が%1$s件見つかり、アプリが乗組員に送りました。</item>
     </plurals>
     <string name="recordHandoffHeld">アプリは%1$sのレビューの引き渡しを、乗組員が受け取れるようになるまで保留しました。</string>
+    <string name="recordHandoffLines">+%1$s −%2$s 行</string>
+    <string name="recordHandoffLinesGenerated">+%1$s −%2$s 行と、生成ファイルで +%3$s −%4$s 行</string>
     <string name="recordHandoffProof">レビューの第%2$sラウンド（%1$s）でコードが通り、アプリが乗組員に実地検証を頼みました。</string>
     <string name="recordHandoffReread">アプリが %1$s のバージョン %2$s を、レビューの第%3$sラウンドのためにレビュー担当へ戻しました。</string>
     <string name="recordHandoffShip">レビューの第%2$sラウンド（%1$s）が通り、アプリが乗組員に変更を届けるよう伝えました。</string>
+    <string name="recordHandoffSized">%1$s%2$s 時点の変更は %3$s です。</string>
     <string name="recordHelperAskFirstMate">このタスクのこれらの設定を変えるには、一等航海士に頼んでください。</string>
     <string name="recordHelperClosed">このタスクは終了しています。方針は履歴として残ります。</string>
     <string name="recordHelperLocalCare">ローカルマージでは慎重さが「標準」になります。プルリクエストには引き続き「慎重」を求めます。</string>

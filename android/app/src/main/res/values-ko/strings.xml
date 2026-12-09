@@ -3920,9 +3920,12 @@
         <item quantity="other">%2$s에서 검토 %3$s회차가 고칠 점 %1$s개를 찾았고, 앱이 선원에게 보냈어요.</item>
     </plurals>
     <string name="recordHandoffHeld">앱이 %1$s의 검토 전달을 선원이 받을 수 있을 때까지 보류했어요.</string>
+    <string name="recordHandoffLines">+%1$s −%2$s줄</string>
+    <string name="recordHandoffLinesGenerated">+%1$s −%2$s줄, 그리고 생성된 파일에서 +%3$s −%4$s줄</string>
     <string name="recordHandoffProof">%1$s에서 검토 %2$s회차가 코드를 통과시켰고, 앱이 선원에게 실제 검증을 요청했어요.</string>
     <string name="recordHandoffReread">앱이 %1$s의 버전 %2$s을(를) 검토 %3$s회차를 위해 검토 담당에게 돌려보냈어요.</string>
     <string name="recordHandoffShip">%1$s에서 검토 %2$s회차를 통과했고, 앱이 선원에게 변경을 전달하라고 했어요.</string>
+    <string name="recordHandoffSized">%1$s %2$s 시점의 변경은 %3$s입니다.</string>
     <string name="recordHelperAskFirstMate">이 작업의 설정을 바꾸려면 일등항해사에게 요청하세요.</string>
     <string name="recordHelperClosed">이 작업은 닫혔어요. 정책은 기록으로 남아요.</string>
     <string name="recordHelperLocalCare">로컬 병합에는 기본 주의 수준이 적용되고, 끌어오기 요청에는 여전히 신중하게가 요청돼요.</string>

@@ -3483,9 +3483,12 @@
 "recordHandoffDecided" = "검토가 끝난 뒤 앱이 검토 담당의 카드에서 고른 선택을 선원에게 보냈어요.";
 "recordHandoffDecision" = "앱이 검토 담당의 카드에서 고른 선택을 선원에게 보냈어요.";
 "recordHandoffHeld" = "앱이 %1$@의 검토 전달을 선원이 받을 수 있을 때까지 보류했어요.";
+"recordHandoffLines" = "+%1$@ −%2$@줄";
+"recordHandoffLinesGenerated" = "+%1$@ −%2$@줄, 그리고 생성된 파일에서 +%3$@ −%4$@줄";
 "recordHandoffProof" = "%1$@에서 검토 %2$@회차가 코드를 통과시켰고, 앱이 선원에게 실제 검증을 요청했어요.";
 "recordHandoffReread" = "앱이 %1$@의 버전 %2$@을(를) 검토 %3$@회차를 위해 검토 담당에게 돌려보냈어요.";
 "recordHandoffShip" = "%1$@에서 검토 %2$@회차를 통과했고, 앱이 선원에게 변경을 전달하라고 했어요.";
+"recordHandoffSized" = "%1$@ %2$@ 시점의 변경은 %3$@입니다.";
 "recordHelperAskFirstMate" = "이 작업의 설정을 바꾸려면 일등항해사에게 요청하세요.";
 "recordHelperClosed" = "이 작업은 닫혔어요. 정책은 기록으로 남아요.";
 "recordHelperLocalCare" = "로컬 병합에는 기본 주의 수준이 적용되고, 끌어오기 요청에는 여전히 신중하게가 요청돼요.";

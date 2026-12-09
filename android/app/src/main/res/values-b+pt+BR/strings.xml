@@ -4210,9 +4210,12 @@
         <item quantity="other">A rodada de revisão %3$s em %2$s encontrou %1$s pontos a corrigir; o app os enviou ao tripulante.</item>
     </plurals>
     <string name="recordHandoffHeld">O app reteve uma entrega de revisão em %1$s até que o tripulante pudesse recebê-la.</string>
+    <string name="recordHandoffLines">+%1$s −%2$s linhas</string>
+    <string name="recordHandoffLinesGenerated">+%1$s −%2$s linhas, e +%3$s −%4$s em arquivos gerados</string>
     <string name="recordHandoffProof">A rodada de revisão %2$s em %1$s aprovou o código; o app pediu ao tripulante a validação ao vivo.</string>
     <string name="recordHandoffReread">O app devolveu a versão %2$s de %1$s ao revisor para a rodada de revisão %3$s.</string>
     <string name="recordHandoffShip">A rodada de revisão %2$s em %1$s foi aprovada; o app disse ao tripulante para entregar a mudança.</string>
+    <string name="recordHandoffSized">%1$s A mudança em %2$s soma %3$s.</string>
     <string name="recordHelperAskFirstMate">Peça ao seu imediato para mudar isso nesta tarefa.</string>
     <string name="recordHelperClosed">Esta tarefa está fechada. Suas políticas ficam guardadas como histórico.</string>
     <string name="recordHelperLocalCare">A mesclagem local usa o cuidado Padrão; para solicitações de pull, o pedido continua sendo Cuidadoso.</string>

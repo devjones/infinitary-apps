@@ -64,9 +64,12 @@
     "other": "第 {round} 轮审查（{head}）发现 {count} 处需要修正，应用已把它们发给船员。"
   },
   "recordHandoffHeld": "应用暂扣了 {head} 的一次审查交接，直到船员能够接收。",
+  "recordHandoffLines": "+{added} −{deleted} 行",
+  "recordHandoffLinesGenerated": "+{added} −{deleted} 行，另有生成文件中 +{generatedAdded} −{generatedDeleted} 行",
   "recordHandoffProof": "第 {round} 轮审查（{head}）通过了代码，应用已请船员做实测验证。",
   "recordHandoffReread": "应用已把 {change} 的版本 {head} 退回给审查者，进行第 {round} 轮审查。",
   "recordHandoffShip": "第 {round} 轮审查（{head}）已通过，应用已告诉船员交付这项更改。",
+  "recordHandoffSized": "{handoff}{head} 处的改动共 {lines}。",
   "recordHelperAskFirstMate": "如需为这个任务更改这些设置，请告诉你的大副。",
   "recordHelperClosed": "这个任务已关闭。它的策略作为历史保留。",
   "recordHelperLocalCare": "本地合并使用默认把关；拉取请求仍要求谨慎把关。",

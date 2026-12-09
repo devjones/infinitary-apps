@@ -4355,9 +4355,12 @@
         <item quantity="other">Раунд ревью %3$s на версии %2$s нашёл %1$s пункта для исправления; приложение отправило их члену экипажа.</item>
     </plurals>
     <string name="recordHandoffHeld">Приложение задержало передачу ревью на версии %1$s, пока член экипажа не смог её принять.</string>
+    <string name="recordHandoffLines">+%1$s −%2$s строк</string>
+    <string name="recordHandoffLinesGenerated">+%1$s −%2$s строк и +%3$s −%4$s в сгенерированных файлах</string>
     <string name="recordHandoffProof">Раунд ревью %2$s на версии %1$s принял код; приложение попросило члена экипажа о проверке вживую.</string>
     <string name="recordHandoffReread">Приложение вернуло версию %2$s изменения %1$s ревьюеру для раунда ревью %3$s.</string>
     <string name="recordHandoffShip">Раунд ревью %2$s на версии %1$s пройден; приложение сказало члену экипажа доставить изменение.</string>
+    <string name="recordHandoffSized">%1$s Изменение на %2$s: %3$s.</string>
     <string name="recordHelperAskFirstMate">Попросите старпома изменить их для этой задачи.</string>
     <string name="recordHelperClosed">Эта задача закрыта. Её правила сохранены как история.</string>
     <string name="recordHelperLocalCare">Локальное слияние идёт с тщательностью «Стандартно»; для пул-реквестов по-прежнему запрошено «Тщательно».</string>

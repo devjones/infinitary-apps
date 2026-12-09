@@ -19,7 +19,7 @@ source:
   "#rigor":
     "ef3bd6c097ab587b"
   "#when-a-new-review-runs":
-    "ec0584cf67df91ec"
+    "57a15fb6a33cbfbd"
   "#which-model-reviews":
     "aafa49e9940f1417"
   "#asking-before-merging":
@@ -201,6 +201,7 @@ Un envoi qui met la tâche à jour avec sa branche principale garde la revue du 
 Un envoi qui reconstruit le changement sur d'autres changements approuvés fusionnés avec lui garde la revue du code de la même façon : seules comptent les lignes propres au changement, et les fichiers que le projet marque comme générés sont laissés de côté.
 Un envoi qui modifie des fichiers reçoit une revue de ce qui a changé, et le membre d'équipage relance les vérifications que ce changement touche.
 Chaque étape entre la revue et l’équipier se lit dans l’**Activité** de la tâche en une ligne, comme « Le tour de revue 2 sur 7551832 a trouvé 8 points à corriger ; l’app les a envoyés à l’équipier. », et les mots envoyés à l’équipier restent dans son onglet **Équipier**.
+Une ligne issue d’un tour de revue dit aussi la taille de la modification à cette version, comme « La modification à 7551832 compte +4 621 −0 lignes. », les fichiers que le projet marque comme générés étant comptés à part, pour que vous voyiez une modification grandir d’un tour à l’autre.
 
 ### Quel modèle fait la revue {#which-model-reviews}
 

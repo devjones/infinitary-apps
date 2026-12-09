@@ -19,7 +19,7 @@ source:
   "#rigor":
     "ef3bd6c097ab587b"
   "#when-a-new-review-runs":
-    "ec0584cf67df91ec"
+    "57a15fb6a33cbfbd"
   "#which-model-reviews":
     "aafa49e9940f1417"
   "#asking-before-merging":
@@ -201,6 +201,7 @@ Một lần đẩy lên để cập nhật tác vụ theo nhánh chính của n�
 Một lần đẩy lên dựng lại thay đổi trên các thay đổi đã phê duyệt khác đang được gộp cùng nó cũng giữ lượt rà soát mã theo cách đó: chỉ các dòng của chính thay đổi được tính, và các tệp mà dự án đánh dấu là được tạo tự động bị bỏ ra.
 Một lần đẩy lên làm thay đổi tệp sẽ được rà soát phần đã thay đổi, và thủy thủ chạy lại các kiểm tra mà thay đổi đó chạm tới.
 Mỗi bước giữa rà soát và thủy thủ hiện trong **Hoạt động** của tác vụ thành một dòng, chẳng hạn "Vòng rà soát 2 ở 7551832 tìm thấy 8 điểm cần sửa; ứng dụng đã gửi chúng cho thủy thủ.", còn những lời đã gửi cho thủy thủ vẫn nằm trong thẻ **Thủy thủ**.
+Dòng của một vòng rà soát cũng cho biết thay đổi lớn đến đâu ở phiên bản đó, chẳng hạn "Thay đổi ở 7551832 gồm +4.621 −0 dòng.", các tệp mà dự án đánh dấu là được tạo tự động được đếm riêng, để bạn thấy một thay đổi lớn dần qua từng vòng.
 
 ### Mô hình nào rà soát {#which-model-reviews}
 

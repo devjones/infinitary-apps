@@ -3627,9 +3627,12 @@ recordHandoffDecided
 recordHandoffDecision		
 recordHandoffFix	count,head,round	count
 recordHandoffHeld	head	
+recordHandoffLines	added,deleted	
+recordHandoffLinesGenerated	added,deleted,generatedAdded,generatedDeleted	
 recordHandoffProof	head,round	
 recordHandoffReread	change,head,round	
 recordHandoffShip	head,round	
+recordHandoffSized	handoff,head,lines	
 recordHelperAskFirstMate		
 recordHelperClosed		
 recordHelperLocalCare		

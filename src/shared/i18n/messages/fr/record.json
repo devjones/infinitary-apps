@@ -76,9 +76,12 @@
     "other": "Le tour de revue {round} sur {head} a trouvé {count} points à corriger ; l’app les a envoyés à l’équipier."
   },
   "recordHandoffHeld": "L’app a retenu une transmission de revue sur {head} jusqu’à ce que l’équipier puisse la recevoir.",
+  "recordHandoffLines": "+{added} −{deleted} lignes",
+  "recordHandoffLinesGenerated": "+{added} −{deleted} lignes, et +{generatedAdded} −{generatedDeleted} dans des fichiers générés",
   "recordHandoffProof": "Le tour de revue {round} sur {head} a validé le code ; l’app a demandé à l’équipier la validation en direct.",
   "recordHandoffReread": "L’app a renvoyé la version {head} de {change} au relecteur pour le tour de revue {round}.",
   "recordHandoffShip": "Le tour de revue {round} sur {head} est réussi ; l’app a dit à l’équipier de livrer la modification.",
+  "recordHandoffSized": "{handoff} La modification à {head} compte {lines}.",
   "recordHelperAskFirstMate": "Demandez à votre second de les modifier pour cette tâche.",
   "recordHelperClosed": "Cette tâche est fermée. Ses règles sont conservées comme historique.",
   "recordHelperLocalCare": "La fusion locale utilise le soin Par défaut ; Minutieux reste demandé pour les demandes de tirage.",

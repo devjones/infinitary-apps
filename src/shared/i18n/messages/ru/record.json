@@ -82,9 +82,12 @@
     "other": "Раунд ревью {round} на версии {head} нашёл {count} пункта для исправления; приложение отправило их члену экипажа."
   },
   "recordHandoffHeld": "Приложение задержало передачу ревью на версии {head}, пока член экипажа не смог её принять.",
+  "recordHandoffLines": "+{added} −{deleted} строк",
+  "recordHandoffLinesGenerated": "+{added} −{deleted} строк и +{generatedAdded} −{generatedDeleted} в сгенерированных файлах",
   "recordHandoffProof": "Раунд ревью {round} на версии {head} принял код; приложение попросило члена экипажа о проверке вживую.",
   "recordHandoffReread": "Приложение вернуло версию {head} изменения {change} ревьюеру для раунда ревью {round}.",
   "recordHandoffShip": "Раунд ревью {round} на версии {head} пройден; приложение сказало члену экипажа доставить изменение.",
+  "recordHandoffSized": "{handoff} Изменение на {head}: {lines}.",
   "recordHelperAskFirstMate": "Попросите старпома изменить их для этой задачи.",
   "recordHelperClosed": "Эта задача закрыта. Её правила сохранены как история.",
   "recordHelperLocalCare": "Локальное слияние идёт с тщательностью «Стандартно»; для пул-реквестов по-прежнему запрошено «Тщательно».",

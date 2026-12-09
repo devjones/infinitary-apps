@@ -70,9 +70,12 @@
     "other": "Review round {round} at {head} found {count} things to fix; the app sent them to the crewmate."
   },
   "recordHandoffHeld": "The app held a review handoff at {head} until the crewmate could take it.",
+  "recordHandoffLines": "+{added} −{deleted} lines",
+  "recordHandoffLinesGenerated": "+{added} −{deleted} lines, and +{generatedAdded} −{generatedDeleted} in generated files",
   "recordHandoffProof": "Review round {round} at {head} passed the code; the app asked the crewmate for live validation.",
   "recordHandoffReread": "The app returned version {head} of {change} to the reviewer for review round {round}.",
   "recordHandoffShip": "Review round {round} at {head} passed; the app told the crewmate to deliver the change.",
+  "recordHandoffSized": "{handoff} The change at {head} counts {lines}.",
   "recordHelperAskFirstMate": "Ask your first mate to change these for this task.",
   "recordHelperClosed": "This task is closed. Its policies are kept as history.",
   "recordHelperLocalCare": "Local merge uses Default rigor; Careful remains requested for pull requests.",

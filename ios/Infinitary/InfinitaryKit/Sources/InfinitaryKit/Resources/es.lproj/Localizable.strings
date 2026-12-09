@@ -3483,9 +3483,12 @@
 "recordHandoffDecided" = "La app le envió al tripulante la elección hecha en la tarjeta del revisor, después de que terminó la revisión.";
 "recordHandoffDecision" = "La app le envió al tripulante la elección hecha en la tarjeta del revisor.";
 "recordHandoffHeld" = "La app retuvo una entrega de revisión en %1$@ hasta que el tripulante pudo recibirla.";
+"recordHandoffLines" = "+%1$@ −%2$@ líneas";
+"recordHandoffLinesGenerated" = "+%1$@ −%2$@ líneas, y +%3$@ −%4$@ en archivos generados";
 "recordHandoffProof" = "La ronda de revisión %2$@ en %1$@ aprobó el código; la app le pidió al tripulante la validación en vivo.";
 "recordHandoffReread" = "La app devolvió la versión %2$@ de %1$@ al revisor para la ronda de revisión %3$@.";
 "recordHandoffShip" = "La ronda de revisión %2$@ en %1$@ se superó; la app le dijo al tripulante que entregue el cambio.";
+"recordHandoffSized" = "%1$@ El cambio en %2$@ suma %3$@.";
 "recordHelperAskFirstMate" = "Pídele a tu primer oficial que cambie esto para esta tarea.";
 "recordHelperClosed" = "Esta tarea está cerrada. Sus políticas se conservan como historial.";
 "recordHelperLocalCare" = "La fusión local usa el cuidado Predeterminado; para las solicitudes de incorporación de cambios se sigue pidiendo Cuidadoso.";

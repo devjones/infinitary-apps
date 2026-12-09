@@ -3483,9 +3483,12 @@
 "recordHandoffDecided" = "The app sent the choice on the reviewer's card to the crewmate after the review closed.";
 "recordHandoffDecision" = "The app sent the choice on the reviewer's card to the crewmate.";
 "recordHandoffHeld" = "The app held a review handoff at %1$@ until the crewmate could take it.";
+"recordHandoffLines" = "+%1$@ −%2$@ lines";
+"recordHandoffLinesGenerated" = "+%1$@ −%2$@ lines, and +%3$@ −%4$@ in generated files";
 "recordHandoffProof" = "Review round %2$@ at %1$@ passed the code; the app asked the crewmate for live validation.";
 "recordHandoffReread" = "The app returned version %2$@ of %1$@ to the reviewer for review round %3$@.";
 "recordHandoffShip" = "Review round %2$@ at %1$@ passed; the app told the crewmate to deliver the change.";
+"recordHandoffSized" = "%1$@ The change at %2$@ counts %3$@.";
 "recordHelperAskFirstMate" = "Ask your first mate to change these for this task.";
 "recordHelperClosed" = "This task is closed. Its policies are kept as history.";
 "recordHelperLocalCare" = "Local merge uses Default rigor; Careful remains requested for pull requests.";

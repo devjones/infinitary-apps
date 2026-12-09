@@ -87275,6 +87275,74 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `The app held a review handoff at ${head2} until the crewmate could take it.`;
   }
+  function recordHandoffLines(input2) {
+    const added = input2.added;
+    const deleted = input2.deleted;
+    switch (currentLanguage()) {
+      case "ar":
+        return `+${added} −${deleted} سطر`;
+      case "de":
+        return `+${added} −${deleted} Zeilen`;
+      case "es":
+        return `+${added} −${deleted} líneas`;
+      case "fr":
+        return `+${added} −${deleted} lignes`;
+      case "ja":
+        return `+${added} −${deleted} 行`;
+      case "ko":
+        return `+${added} −${deleted}줄`;
+      case "pt-BR":
+        return `+${added} −${deleted} linhas`;
+      case "ru":
+        return `+${added} −${deleted} строк`;
+      case "vi":
+        return `+${added} −${deleted} dòng`;
+      case "zh-Hans":
+        return `+${added} −${deleted} 行`;
+      case "zh-Hant":
+        return `+${added} −${deleted} 行`;
+      case "en-XA":
+        return `[+${added} −${deleted} ļîñéš ~~~]`;
+      case "ar-XB":
+        return `‮+‬${added}‮ −‬${deleted}‮ lines‬`;
+    }
+    return `+${added} −${deleted} lines`;
+  }
+  function recordHandoffLinesGenerated(input2) {
+    const added = input2.added;
+    const deleted = input2.deleted;
+    const generatedAdded = input2.generatedAdded;
+    const generatedDeleted = input2.generatedDeleted;
+    switch (currentLanguage()) {
+      case "ar":
+        return `+${added} −${deleted} سطر، و+${generatedAdded} −${generatedDeleted} في ملفات مولّدة`;
+      case "de":
+        return `+${added} −${deleted} Zeilen sowie +${generatedAdded} −${generatedDeleted} in generierten Dateien`;
+      case "es":
+        return `+${added} −${deleted} líneas, y +${generatedAdded} −${generatedDeleted} en archivos generados`;
+      case "fr":
+        return `+${added} −${deleted} lignes, et +${generatedAdded} −${generatedDeleted} dans des fichiers générés`;
+      case "ja":
+        return `+${added} −${deleted} 行と、生成ファイルで +${generatedAdded} −${generatedDeleted} 行`;
+      case "ko":
+        return `+${added} −${deleted}줄, 그리고 생성된 파일에서 +${generatedAdded} −${generatedDeleted}줄`;
+      case "pt-BR":
+        return `+${added} −${deleted} linhas, e +${generatedAdded} −${generatedDeleted} em arquivos gerados`;
+      case "ru":
+        return `+${added} −${deleted} строк и +${generatedAdded} −${generatedDeleted} в сгенерированных файлах`;
+      case "vi":
+        return `+${added} −${deleted} dòng, và +${generatedAdded} −${generatedDeleted} trong tệp được tạo tự động`;
+      case "zh-Hans":
+        return `+${added} −${deleted} 行，另有生成文件中 +${generatedAdded} −${generatedDeleted} 行`;
+      case "zh-Hant":
+        return `+${added} −${deleted} 行，另有產生的檔案中 +${generatedAdded} −${generatedDeleted} 行`;
+      case "en-XA":
+        return `[+${added} −${deleted} ļîñéš, áñð +${generatedAdded} −${generatedDeleted} îñ ĝéñéŕáţéð ƒîļéš ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮+‬${added}‮ −‬${deleted}‮ lines, and +‬${generatedAdded}‮ −‬${generatedDeleted}‮ in generated files‬`;
+    }
+    return `+${added} −${deleted} lines, and +${generatedAdded} −${generatedDeleted} in generated files`;
+  }
   function recordHandoffProof(input2) {
     const head2 = input2.head;
     const round = input2.round;
@@ -87374,6 +87442,40 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Review round ‬${round}‮ at ‬${head2}‮ passed; the app told the crewmate to deliver the change.‬`;
     }
     return `Review round ${round} at ${head2} passed; the app told the crewmate to deliver the change.`;
+  }
+  function recordHandoffSized(input2) {
+    const handoff2 = input2.handoff;
+    const head2 = input2.head;
+    const lines = input2.lines;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${handoff2} يضم التغيير على النسخة ${head2}: ${lines}.`;
+      case "de":
+        return `${handoff2} Die Änderung bei ${head2} umfasst ${lines}.`;
+      case "es":
+        return `${handoff2} El cambio en ${head2} suma ${lines}.`;
+      case "fr":
+        return `${handoff2} La modification à ${head2} compte ${lines}.`;
+      case "ja":
+        return `${handoff2}${head2} 時点の変更は ${lines} です。`;
+      case "ko":
+        return `${handoff2} ${head2} 시점의 변경은 ${lines}입니다.`;
+      case "pt-BR":
+        return `${handoff2} A mudança em ${head2} soma ${lines}.`;
+      case "ru":
+        return `${handoff2} Изменение на ${head2}: ${lines}.`;
+      case "vi":
+        return `${handoff2} Thay đổi ở ${head2} gồm ${lines}.`;
+      case "zh-Hans":
+        return `${handoff2}${head2} 处的改动共 ${lines}。`;
+      case "zh-Hant":
+        return `${handoff2}${head2} 處的變更共 ${lines}。`;
+      case "en-XA":
+        return `[${handoff2} Ţĥé çĥáñĝé áţ ${head2} çöûñţš ${lines}. ~~~~~~~~]`;
+      case "ar-XB":
+        return `${handoff2}‮ The change at ‬${head2}‮ counts ‬${lines}‮.‬`;
+    }
+    return `${handoff2} The change at ${head2} counts ${lines}.`;
   }
   function recordHelperAskFirstMate() {
     switch (currentLanguage()) {
@@ -192018,9 +192120,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     recordHandoffDecision,
     recordHandoffFix,
     recordHandoffHeld,
+    recordHandoffLines,
+    recordHandoffLinesGenerated,
     recordHandoffProof,
     recordHandoffReread,
     recordHandoffShip,
+    recordHandoffSized,
     recordHelperAskFirstMate,
     recordHelperClosed,
     recordHelperLocalCare,
@@ -197442,9 +197547,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "recordHandoffDecision": [],
     "recordHandoffFix": ["count", "head", "round"],
     "recordHandoffHeld": ["head"],
+    "recordHandoffLines": ["added", "deleted"],
+    "recordHandoffLinesGenerated": ["added", "deleted", "generatedAdded", "generatedDeleted"],
     "recordHandoffProof": ["head", "round"],
     "recordHandoffReread": ["change", "head", "round"],
     "recordHandoffShip": ["head", "round"],
+    "recordHandoffSized": ["handoff", "head", "lines"],
     "recordHelperAskFirstMate": [],
     "recordHelperClosed": [],
     "recordHelperLocalCare": [],

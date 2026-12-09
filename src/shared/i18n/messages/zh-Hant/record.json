@@ -64,9 +64,12 @@
     "other": "第 {round} 輪審查（{head}）發現 {count} 處需要修正，應用程式已把它們傳給船員。"
   },
   "recordHandoffHeld": "應用程式暫扣了 {head} 的一次審查交接，直到船員能夠接收。",
+  "recordHandoffLines": "+{added} −{deleted} 行",
+  "recordHandoffLinesGenerated": "+{added} −{deleted} 行，另有產生的檔案中 +{generatedAdded} −{generatedDeleted} 行",
   "recordHandoffProof": "第 {round} 輪審查（{head}）通過了程式碼，應用程式已請船員進行實測驗證。",
   "recordHandoffReread": "應用程式已把 {change} 的版本 {head} 退回給審查者，進行第 {round} 輪審查。",
   "recordHandoffShip": "第 {round} 輪審查（{head}）已通過，應用程式已告訴船員交付這項變更。",
+  "recordHandoffSized": "{handoff}{head} 處的變更共 {lines}。",
   "recordHelperAskFirstMate": "想為這項任務更改這些設定，請告訴你的大副。",
   "recordHelperClosed": "這項任務已關閉。它的規則會保留為歷史紀錄。",
   "recordHelperLocalCare": "本機合併使用預設謹慎度；pull request 仍要求謹慎。",

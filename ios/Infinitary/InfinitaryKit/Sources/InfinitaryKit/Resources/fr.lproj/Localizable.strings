@@ -3483,9 +3483,12 @@
 "recordHandoffDecided" = "L’app a envoyé à l’équipier le choix fait sur la carte du relecteur, après la clôture de la revue.";
 "recordHandoffDecision" = "L’app a envoyé à l’équipier le choix fait sur la carte du relecteur.";
 "recordHandoffHeld" = "L’app a retenu une transmission de revue sur %1$@ jusqu’à ce que l’équipier puisse la recevoir.";
+"recordHandoffLines" = "+%1$@ −%2$@ lignes";
+"recordHandoffLinesGenerated" = "+%1$@ −%2$@ lignes, et +%3$@ −%4$@ dans des fichiers générés";
 "recordHandoffProof" = "Le tour de revue %2$@ sur %1$@ a validé le code ; l’app a demandé à l’équipier la validation en direct.";
 "recordHandoffReread" = "L’app a renvoyé la version %2$@ de %1$@ au relecteur pour le tour de revue %3$@.";
 "recordHandoffShip" = "Le tour de revue %2$@ sur %1$@ est réussi ; l’app a dit à l’équipier de livrer la modification.";
+"recordHandoffSized" = "%1$@ La modification à %2$@ compte %3$@.";
 "recordHelperAskFirstMate" = "Demandez à votre second de les modifier pour cette tâche.";
 "recordHelperClosed" = "Cette tâche est fermée. Ses règles sont conservées comme historique.";
 "recordHelperLocalCare" = "La fusion locale utilise le soin Par défaut ; Minutieux reste demandé pour les demandes de tirage.";

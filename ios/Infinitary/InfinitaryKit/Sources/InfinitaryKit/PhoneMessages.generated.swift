@@ -3633,9 +3633,12 @@ public enum PhoneMessages {
     public static func `recordHandoffDecision`() -> String { PhoneWords.format("recordHandoffDecision", []) }
     public static func `recordHandoffFix`(`count`: Int, `head`: String, `round`: String) -> String { PhoneWords.format("recordHandoffFix", [`count`, `head`, `round`]) }
     public static func `recordHandoffHeld`(`head`: String) -> String { PhoneWords.format("recordHandoffHeld", [`head`]) }
+    public static func `recordHandoffLines`(`added`: String, `deleted`: String) -> String { PhoneWords.format("recordHandoffLines", [`added`, `deleted`]) }
+    public static func `recordHandoffLinesGenerated`(`added`: String, `deleted`: String, `generatedAdded`: String, `generatedDeleted`: String) -> String { PhoneWords.format("recordHandoffLinesGenerated", [`added`, `deleted`, `generatedAdded`, `generatedDeleted`]) }
     public static func `recordHandoffProof`(`head`: String, `round`: String) -> String { PhoneWords.format("recordHandoffProof", [`head`, `round`]) }
     public static func `recordHandoffReread`(`change`: String, `head`: String, `round`: String) -> String { PhoneWords.format("recordHandoffReread", [`change`, `head`, `round`]) }
     public static func `recordHandoffShip`(`head`: String, `round`: String) -> String { PhoneWords.format("recordHandoffShip", [`head`, `round`]) }
+    public static func `recordHandoffSized`(`handoff`: String, `head`: String, `lines`: String) -> String { PhoneWords.format("recordHandoffSized", [`handoff`, `head`, `lines`]) }
     public static func `recordHelperAskFirstMate`() -> String { PhoneWords.format("recordHelperAskFirstMate", []) }
     public static func `recordHelperClosed`() -> String { PhoneWords.format("recordHelperClosed", []) }
     public static func `recordHelperLocalCare`() -> String { PhoneWords.format("recordHelperLocalCare", []) }
@@ -10331,9 +10334,12 @@ extension PhoneWords {
         "recordHandoffDecision": [],
         "recordHandoffFix": ["count", "head", "round"],
         "recordHandoffHeld": ["head"],
+        "recordHandoffLines": ["added", "deleted"],
+        "recordHandoffLinesGenerated": ["added", "deleted", "generatedAdded", "generatedDeleted"],
         "recordHandoffProof": ["head", "round"],
         "recordHandoffReread": ["change", "head", "round"],
         "recordHandoffShip": ["head", "round"],
+        "recordHandoffSized": ["handoff", "head", "lines"],
         "recordHelperAskFirstMate": [],
         "recordHelperClosed": [],
         "recordHelperLocalCare": [],

@@ -2,7 +2,9 @@ import { cardAnswerLines } from "@shared/cardAnswerLines";
 import { type CardAnswer, choiceCarriedRecordSchema } from "@shared/cards";
 import { isRepairAssessment } from "@shared/checkRepair";
 import { gapPermission, type LiveValidation } from "@shared/liveValidation";
+import { type RoundLines, roundLinesSchema } from "@shared/provenance";
 import { renderFinding } from "@shared/rigor";
+import { roundLinesWords } from "@shared/vocabulary";
 import { withoutFirstmateHint } from "../overflow";
 import { BRIEF_CARRIED_LEAD } from "../prompts/choiceCarried";
 import type { TaskEvent } from "../storage/taskEventStore";
@@ -23,6 +25,8 @@ export type ReviewHistoryEntry =
       review: string;
       verdict: string;
       head?: string;
+      /** The change's lines at `head`, read with the review's assignment; absent when unread. */
+      lines?: RoundLines;
       /** The round's typed findings, one line each. */
       findings: string[];
     }
@@ -115,12 +119,14 @@ export function reviewHistory(
           (typeof head !== "string" || item.head === head) &&
           item.at <= event.at,
       );
+      const lines = roundLinesSchema.safeParse(event.data?.reviewLines);
       entries.push({
         kind: "round",
         at: event.at,
         review: review.key || review.id,
         verdict: event.data?.reviewVerdict as string,
         ...(typeof head === "string" ? { head } : {}),
+        ...(lines.success ? { lines: lines.data } : {}),
         findings: (record?.findings ?? []).map(renderFinding),
       });
     }
@@ -261,8 +267,10 @@ function historyLine(entry: ReviewHistoryEntry): string {
   switch (entry.kind) {
     case "round": {
       const at = entry.head ? ` at ${entry.head.slice(0, 7)}` : "";
+      // i18n-exempt: served to the reviewer and the first mate, stays English
+      const size = entry.lines ? ` on a change of ${roundLinesWords(entry.lines)}` : "";
       return [
-        `- Review ${entry.review} returned ${entry.verdict}${at}${entry.findings.length === 0 ? " with no findings." : ":"}`,
+        `- Review ${entry.review} returned ${entry.verdict}${at}${size}${entry.findings.length === 0 ? " with no findings." : ":"}`,
         ...entry.findings.map((line) => `  - ${line}`),
       ].join("\n");
     }

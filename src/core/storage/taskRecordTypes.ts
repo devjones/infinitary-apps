@@ -10,6 +10,7 @@ import type { LiveValidation } from "@shared/liveValidation";
 import type { MergeReview } from "@shared/mergeReview";
 import type { CommittedPlacement } from "@shared/placement";
 import type { ProjectFileChange, ProjectSettingChange } from "@shared/projectFiles";
+import type { RoundLines } from "@shared/provenance";
 import type { CaptainAction, RequiredActionOffer } from "@shared/requiredActions";
 import type { ReviewRisk, ReviewVerdict } from "@shared/rigor";
 import type { RiskAssessment } from "@shared/risk";
@@ -591,6 +592,15 @@ export type TaskDelivery = {
    * be read, including a computer on an older app.
    */
   reviewChange?: string;
+  /**
+   * The change's lines at the version a review read (#411's plan, part
+   * size-each-round): on a REVIEW task, read with its assignment at
+   * `headSha`; on the BUILDER, carried with the verdict at `reviewSha`.
+   * Absent when that version could not be read: an unread change shows no
+   * count, never a zero. Nothing holds, caps, wakes or routes by it. Not a
+   * published field.
+   */
+  reviewLines?: RoundLines;
   /**
    * On a REVIEW task: the version an earlier review of its builder passed,
    * when this review was commissioned for a later one (INF-401). Every

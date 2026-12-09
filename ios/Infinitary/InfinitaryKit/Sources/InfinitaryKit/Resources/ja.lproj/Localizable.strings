@@ -3483,9 +3483,12 @@
 "recordHandoffDecided" = "レビューが終わった後、アプリがレビュー担当のカードでの選択を乗組員に送りました。";
 "recordHandoffDecision" = "アプリがレビュー担当のカードでの選択を乗組員に送りました。";
 "recordHandoffHeld" = "アプリは%1$@のレビューの引き渡しを、乗組員が受け取れるようになるまで保留しました。";
+"recordHandoffLines" = "+%1$@ −%2$@ 行";
+"recordHandoffLinesGenerated" = "+%1$@ −%2$@ 行と、生成ファイルで +%3$@ −%4$@ 行";
 "recordHandoffProof" = "レビューの第%2$@ラウンド（%1$@）でコードが通り、アプリが乗組員に実地検証を頼みました。";
 "recordHandoffReread" = "アプリが %1$@ のバージョン %2$@ を、レビューの第%3$@ラウンドのためにレビュー担当へ戻しました。";
 "recordHandoffShip" = "レビューの第%2$@ラウンド（%1$@）が通り、アプリが乗組員に変更を届けるよう伝えました。";
+"recordHandoffSized" = "%1$@%2$@ 時点の変更は %3$@ です。";
 "recordHelperAskFirstMate" = "このタスクのこれらの設定を変えるには、一等航海士に頼んでください。";
 "recordHelperClosed" = "このタスクは終了しています。方針は履歴として残ります。";
 "recordHelperLocalCare" = "ローカルマージでは慎重さが「標準」になります。プルリクエストには引き続き「慎重」を求めます。";

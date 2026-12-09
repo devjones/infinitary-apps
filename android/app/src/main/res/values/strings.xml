@@ -4065,9 +4065,12 @@
         <item quantity="other">Review round %3$s at %2$s found %1$s things to fix; the app sent them to the crewmate.</item>
     </plurals>
     <string name="recordHandoffHeld">The app held a review handoff at %1$s until the crewmate could take it.</string>
+    <string name="recordHandoffLines">+%1$s −%2$s lines</string>
+    <string name="recordHandoffLinesGenerated">+%1$s −%2$s lines, and +%3$s −%4$s in generated files</string>
     <string name="recordHandoffProof">Review round %2$s at %1$s passed the code; the app asked the crewmate for live validation.</string>
     <string name="recordHandoffReread">The app returned version %2$s of %1$s to the reviewer for review round %3$s.</string>
     <string name="recordHandoffShip">Review round %2$s at %1$s passed; the app told the crewmate to deliver the change.</string>
+    <string name="recordHandoffSized">%1$s The change at %2$s counts %3$s.</string>
     <string name="recordHelperAskFirstMate">Ask your first mate to change these for this task.</string>
     <string name="recordHelperClosed">This task is closed. Its policies are kept as history.</string>
     <string name="recordHelperLocalCare">Local merge uses Default rigor; Careful remains requested for pull requests.</string>

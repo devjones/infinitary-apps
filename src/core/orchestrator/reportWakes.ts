@@ -8,9 +8,10 @@
  */
 
 import type { ProofAwaitingReader } from "@shared/liveValidation";
-import type { ReviewHandoffData } from "@shared/provenance";
+import type { ReviewHandoffData, RoundLines } from "@shared/provenance";
 import type { recoveryWay, StallFact, WorkWait } from "@shared/recovery";
 import type { ReviewVerdict } from "@shared/rigor";
+import { roundLinesWords } from "@shared/vocabulary";
 import { type AppToolWordsMode, appTool } from "../axi/appToolWords";
 import type { CardRefusal } from "../storage/taskRecords";
 import type { RelayedWords } from "../tasks/taskOrigin";
@@ -36,6 +37,8 @@ export type ReportFacts =
       history?: ReviewHistoryEntry[];
       /** The round its record names (`ReviewHandoffData.round`); never in the words served. */
       round?: number;
+      /** The change's lines at `head`, when the host read them (`ReviewHandoffData.lines`). */
+      lines?: RoundLines;
     }
   | {
       kind: "requested-response";
@@ -574,12 +577,14 @@ export function reviewHandoffOf(facts: { kind: string }): ReviewHandoffData | un
     from: handoff.from,
     ...(handoff.findings?.length ? { findings: handoff.findings.length } : {}),
     ...(handoff.round !== undefined ? { round: handoff.round } : {}),
+    ...(handoff.lines ? { lines: handoff.lines } : {}),
   };
 }
 
 export const REPORT_WORDS: KindWords<ReportFacts> = {
   "review-handoff": (facts) => {
-    return `Host handoff from ${facts.from} at ${facts.head}: ${facts.excerpt}${facts.findings?.length ? `\n${facts.stage === "card" ? "Findings for the captain" : "Auto-fix findings"}:\n${facts.findings.map((line) => `- ${line}`).join("\n")}` : ""}${facts.history?.length ? `\n${renderReviewHistory(facts.history)}\n` : ""}\n${REVIEW_HANDOFF_NEXT[facts.stage]}`;
+    // i18n-exempt: served to the crewmate in its handoff, stays English
+    return `Host handoff from ${facts.from} at ${facts.head}: ${facts.excerpt}${facts.lines ? `\nThe host counted the whole change at ${facts.head}: ${roundLinesWords(facts.lines)}.` : ""}${facts.findings?.length ? `\n${facts.stage === "card" ? "Findings for the captain" : "Auto-fix findings"}:\n${facts.findings.map((line) => `- ${line}`).join("\n")}` : ""}${facts.history?.length ? `\n${renderReviewHistory(facts.history)}\n` : ""}\n${REVIEW_HANDOFF_NEXT[facts.stage]}`;
   },
   "requested-response": (facts) =>
     `${REQUESTED_RESPONSE_OPENING}${facts.responseId} to request ${facts.requestId} for task ${facts.taskId}, submitted by task ${facts.contributorTask} (${facts.status}). Request: ${facts.question}\nResponse: ${facts.excerpt}\nThis is a saved response, independent of later reports and continuing work. Handling acknowledges delivery, not correctness. ${requestedResponseNext(facts)}`,

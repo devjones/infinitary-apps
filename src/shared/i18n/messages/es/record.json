@@ -76,9 +76,12 @@
     "other": "La ronda de revisión {round} en {head} encontró {count} cosas que corregir; la app se las envió al tripulante."
   },
   "recordHandoffHeld": "La app retuvo una entrega de revisión en {head} hasta que el tripulante pudo recibirla.",
+  "recordHandoffLines": "+{added} −{deleted} líneas",
+  "recordHandoffLinesGenerated": "+{added} −{deleted} líneas, y +{generatedAdded} −{generatedDeleted} en archivos generados",
   "recordHandoffProof": "La ronda de revisión {round} en {head} aprobó el código; la app le pidió al tripulante la validación en vivo.",
   "recordHandoffReread": "La app devolvió la versión {head} de {change} al revisor para la ronda de revisión {round}.",
   "recordHandoffShip": "La ronda de revisión {round} en {head} se superó; la app le dijo al tripulante que entregue el cambio.",
+  "recordHandoffSized": "{handoff} El cambio en {head} suma {lines}.",
   "recordHelperAskFirstMate": "Pídele a tu primer oficial que cambie esto para esta tarea.",
   "recordHelperClosed": "Esta tarea está cerrada. Sus políticas se conservan como historial.",
   "recordHelperLocalCare": "La fusión local usa el cuidado Predeterminado; para las solicitudes de incorporación de cambios se sigue pidiendo Cuidadoso.",
