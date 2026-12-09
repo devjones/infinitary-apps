@@ -234,8 +234,12 @@ test("a press on the open batch's row opens the card on it with its first change
   close();
   const { host } = await mountCard(emitted[0]?.data, 1, null);
   const open = host.querySelector("[data-batches-details-open]");
-  await expect.poll(() => open?.getAttribute("aria-current")).toBe("true");
-  expect(document.activeElement?.getAttribute("data-batches-stop")).toBe("member:t-m0");
+  // The card marks the batch in a render and moves focus in an effect after it,
+  // so the mark can show before the focus lands.
+  await expect
+    .poll(() => document.activeElement?.getAttribute("data-batches-stop"))
+    .toBe("member:t-m0");
+  expect(open?.getAttribute("aria-current")).toBe("true");
   expect(host.querySelector('[data-batches-finished-row="31"]')?.getAttribute("aria-current")).toBe(
     null,
   );
