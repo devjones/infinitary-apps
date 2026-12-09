@@ -200,6 +200,7 @@ export function computerContract(
           disablePersonalResources: false,
           disableClaudePluginSkills: false,
           disableRepositorySkills: false,
+          disableBuiltInBrowserEngine: false,
         },
       });
       const file = join(opened.policyFolder, "managed-policy.json");
@@ -225,6 +226,7 @@ export function computerContract(
           disablePersonalResources: false,
           disableClaudePluginSkills: false,
           disableRepositorySkills: false,
+          disableBuiltInBrowserEngine: false,
         },
       });
       writeFileSync(file, JSON.stringify({ disableBrowser: false }));
@@ -238,6 +240,7 @@ export function computerContract(
         disablePersonalResources: false,
         disableClaudePluginSkills: false,
         disableRepositorySkills: false,
+        disableBuiltInBrowserEngine: false,
       });
     });
 

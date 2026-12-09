@@ -27,6 +27,7 @@ describe("a computer that runs work tells its home its policy", () => {
       disablePersonalResources: false,
       disableClaudePluginSkills: false,
       disableRepositorySkills: false,
+      disableBuiltInBrowserEngine: false,
     });
 
     mkdirSync(join(policyDir, "managed-policy.d"));
@@ -43,6 +44,7 @@ describe("a computer that runs work tells its home its policy", () => {
       disablePersonalResources: false,
       disableClaudePluginSkills: false,
       disableRepositorySkills: false,
+      disableBuiltInBrowserEngine: false,
     });
 
     // Back on, without a restart on either side.
@@ -56,6 +58,7 @@ describe("a computer that runs work tells its home its policy", () => {
       disablePersonalResources: false,
       disableClaudePluginSkills: false,
       disableRepositorySkills: false,
+      disableBuiltInBrowserEngine: false,
     });
 
     // A home that restarted heard nothing yet; the computer says it whole on reaching it again.
@@ -70,6 +73,7 @@ describe("a computer that runs work tells its home its policy", () => {
       disablePersonalResources: false,
       disableClaudePluginSkills: false,
       disableRepositorySkills: false,
+      disableBuiltInBrowserEngine: false,
     });
   });
 });

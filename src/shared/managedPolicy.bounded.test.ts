@@ -185,6 +185,7 @@ describe("the strictest value of every source wins, for every kind of key", () =
       disablePersonalResources: false,
       disableClaudePluginSkills: false,
       disableRepositorySkills: false,
+      disableBuiltInBrowserEngine: false,
     });
   });
 });
@@ -229,6 +230,7 @@ describe("a task reads the strictest of its home's and its computer's policy", (
       disablePersonalResources: false,
       disableClaudePluginSkills: false,
       disableRepositorySkills: false,
+      disableBuiltInBrowserEngine: true,
     };
     const remote: EffectivePolicy = {
       disableBrowser: false,
@@ -239,6 +241,7 @@ describe("a task reads the strictest of its home's and its computer's policy", (
       disablePersonalResources: false,
       disableClaudePluginSkills: false,
       disableRepositorySkills: false,
+      disableBuiltInBrowserEngine: false,
     };
     expect(strictestPolicy([off, remote])).toEqual({
       disableBrowser: true,
@@ -249,6 +252,7 @@ describe("a task reads the strictest of its home's and its computer's policy", (
       disablePersonalResources: false,
       disableClaudePluginSkills: false,
       disableRepositorySkills: false,
+      disableBuiltInBrowserEngine: true,
     });
     expect(strictestPolicy([null, null])).toEqual({
       disableBrowser: false,
@@ -259,6 +263,7 @@ describe("a task reads the strictest of its home's and its computer's policy", (
       disablePersonalResources: false,
       disableClaudePluginSkills: false,
       disableRepositorySkills: false,
+      disableBuiltInBrowserEngine: false,
     });
   });
 });
@@ -363,3 +368,80 @@ describeShippedSwitches("the skill switches", [
   "disableClaudePluginSkills",
   "disableRepositorySkills",
 ]);
+
+/**
+ * `disableBuiltInBrowserEngine` holds to the switch rule (docs/managed-policy.md,
+ * "Keys"): true from any source wins, and an unreadable source turns it on, so
+ * the crew's browser never falls back to the built-in engine once any source
+ * asks for installed browsers only. A bounded check on the shipped key table:
+ * every list of up to three sources, each read or unreadable with this key and
+ * the first two switches each absent, false or true, in every order; and a
+ * task's two policies, where a report from a computer built before the key
+ * names none of it.
+ */
+describe("the built-in browser engine switch", () => {
+  const KEYS = ["disableBrowser", "disableRemoteAccess", "disableBuiltInBrowserEngine"] as const;
+  const base = {
+    kind: "file",
+    location: "/policy",
+    unknownKeys: [],
+    unknownValues: [],
+  } satisfies Partial<PolicySource>;
+  let everyValues: ManagedPolicyValues[] = [{}];
+  for (const key of KEYS)
+    everyValues = everyValues.flatMap((values) =>
+      SWITCHES.map((value) => (value === undefined ? values : { ...values, [key]: value })),
+    );
+  const sources: PolicySource[] = [
+    ...everyValues.map((values) => ({ ...base, state: "read" as const, values })),
+    // An unreadable source carries no values; its state alone counts.
+    { ...base, state: "unreadable", values: {} },
+  ];
+
+  it("is a switch in the shipped table", () => {
+    expect(POLICY_KEY_RULES.disableBuiltInBrowserEngine).toEqual({ kind: "switch" });
+  });
+
+  it("for every list of up to three sources, in every order", () => {
+    let cases = 0;
+    const wrong: string[] = [];
+    let lists: PolicySource[][] = [[]];
+    const check = (list: PolicySource[]) => {
+      const got = strictestOf(list);
+      const unreadable = list.some((source) => source.state === "unreadable");
+      for (const key of KEYS) {
+        const want = unreadable || list.some((source) => source.values[key] === true);
+        if (got[key] !== want && wrong.length < 5) wrong.push(JSON.stringify({ list, key }));
+      }
+      cases++;
+    };
+    check([]);
+    for (let length = 1; length <= 3; length++) {
+      lists = lists.flatMap((list) => sources.map((source) => [...list, source]));
+      for (const list of lists) check(list);
+    }
+    expect(wrong).toEqual([]);
+    // 28 sources: 27 read ones and the unreadable one; 1 + 28 + 28² + 28³ lists.
+    expect(cases).toBe(1 + 28 + 28 ** 2 + 28 ** 3);
+  });
+
+  it("a task's two policies, for every pair either way round", () => {
+    const every: (EffectivePolicy | null)[] = [null];
+    for (let bits = 0; bits < 2 ** KEYS.length; bits++)
+      every.push({
+        ...NO_POLICY,
+        ...Object.fromEntries(KEYS.map((key, at) => [key, (bits & (1 << at)) !== 0])),
+      } as EffectivePolicy);
+    const { disableBuiltInBrowserEngine: _, ...older } = NO_POLICY;
+    every.push(older as EffectivePolicy);
+    for (const home of every)
+      for (const computer of every) {
+        const want = {
+          ...NO_POLICY,
+          ...Object.fromEntries(KEYS.map((key) => [key, Boolean(home?.[key] || computer?.[key])])),
+        };
+        expect(strictestPolicy([home, computer])).toEqual(want);
+        expect(strictestPolicy([computer, home])).toEqual(want);
+      }
+  });
+});

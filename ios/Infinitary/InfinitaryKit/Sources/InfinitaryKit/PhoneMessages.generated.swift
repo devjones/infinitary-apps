@@ -657,6 +657,11 @@ public enum PhoneMessages {
     public static func `cardBrowserControlName`(`action`: String, `holder`: String) -> String { PhoneWords.format("cardBrowserControlName", [`action`, `holder`]) }
     public static func `cardBrowserCopyAddress`() -> String { PhoneWords.format("cardBrowserCopyAddress", []) }
     public static func `cardBrowserCrewmateCannotSee`() -> String { PhoneWords.format("cardBrowserCrewmateCannotSee", []) }
+    public static func `cardBrowserEngineDebuggingOff`(`browser`: String) -> String { PhoneWords.format("cardBrowserEngineDebuggingOff", [`browser`]) }
+    public static func `cardBrowserEngineExtensionMissing`(`browser`: String, `extension`: String) -> String { PhoneWords.format("cardBrowserEngineExtensionMissing", [`browser`, `extension`]) }
+    public static func `cardBrowserEngineNotInstalled`() -> String { PhoneWords.format("cardBrowserEngineNotInstalled", []) }
+    public static func `cardBrowserEngineTooOld`(`browser`: String) -> String { PhoneWords.format("cardBrowserEngineTooOld", [`browser`]) }
+    public static func `cardBrowserEngineWouldNotStart`(`browser`: String) -> String { PhoneWords.format("cardBrowserEngineWouldNotStart", [`browser`]) }
     public static func `cardBrowserFit`() -> String { PhoneWords.format("cardBrowserFit", []) }
     public static func `cardBrowserForward`() -> String { PhoneWords.format("cardBrowserForward", []) }
     public static func `cardBrowserHandFailed`(`place`: String) -> String { PhoneWords.format("cardBrowserHandFailed", [`place`]) }
@@ -5204,6 +5209,8 @@ public enum PhoneMessages {
     public static func `settingsPhoneUsageThere`(`home`: String) -> String { PhoneWords.format("settingsPhoneUsageThere", [`home`]) }
     public static func `settingsPolicyAllowed`() -> String { PhoneWords.format("settingsPolicyAllowed", []) }
     public static func `settingsPolicyBrowser`() -> String { PhoneWords.format("settingsPolicyBrowser", []) }
+    public static func `settingsPolicyBrowserEngine`() -> String { PhoneWords.format("settingsPolicyBrowserEngine", []) }
+    public static func `settingsPolicyBrowserEngineOff`() -> String { PhoneWords.format("settingsPolicyBrowserEngineOff", []) }
     public static func `settingsPolicyBrowserOff`() -> String { PhoneWords.format("settingsPolicyBrowserOff", []) }
     public static func `settingsPolicyDiagnostics`() -> String { PhoneWords.format("settingsPolicyDiagnostics", []) }
     public static func `settingsPolicyDiagnosticsOff`() -> String { PhoneWords.format("settingsPolicyDiagnosticsOff", []) }
@@ -7491,6 +7498,11 @@ extension PhoneWords {
         "cardBrowserControlName": ["action", "holder"],
         "cardBrowserCopyAddress": [],
         "cardBrowserCrewmateCannotSee": [],
+        "cardBrowserEngineDebuggingOff": ["browser"],
+        "cardBrowserEngineExtensionMissing": ["browser", "extension"],
+        "cardBrowserEngineNotInstalled": [],
+        "cardBrowserEngineTooOld": ["browser"],
+        "cardBrowserEngineWouldNotStart": ["browser"],
         "cardBrowserFit": [],
         "cardBrowserForward": [],
         "cardBrowserHandFailed": ["place"],
@@ -12038,6 +12050,8 @@ extension PhoneWords {
         "settingsPhoneUsageThere": ["home"],
         "settingsPolicyAllowed": [],
         "settingsPolicyBrowser": [],
+        "settingsPolicyBrowserEngine": [],
+        "settingsPolicyBrowserEngineOff": [],
         "settingsPolicyBrowserOff": [],
         "settingsPolicyDiagnostics": [],
         "settingsPolicyDiagnosticsOff": [],

@@ -770,6 +770,11 @@
     <string name="cardBrowserControlName">%2$s. %1$s</string>
     <string name="cardBrowserCopyAddress">Copiar la dirección de la página</string>
     <string name="cardBrowserCrewmateCannotSee">El tripulante no ve esta página.</string>
+    <string name="cardBrowserEngineDebuggingOff">Tu organización solo permite abrir el navegador de la tripulación en un Chrome o Edge instalado, y su política para %1$s desactiva la depuración remota que necesita el navegador de la tripulación (RemoteDebuggingAllowed).</string>
+    <string name="cardBrowserEngineExtensionMissing">Tu organización solo permite abrir el navegador de la tripulación en un Chrome o Edge instalado, y la extensión %2$s que su política instala en %1$s no se inició a tiempo.</string>
+    <string name="cardBrowserEngineNotInstalled">Tu organización solo permite abrir el navegador de la tripulación en un Chrome o Edge instalado, y la computadora que ejecuta esta tarea no tiene ninguno.</string>
+    <string name="cardBrowserEngineTooOld">Tu organización solo permite abrir el navegador de la tripulación en un Chrome o Edge instalado, y %1$s en la computadora que ejecuta esta tarea es demasiado antiguo. Al actualizarlo, el navegador se abre.</string>
+    <string name="cardBrowserEngineWouldNotStart">Tu organización solo permite abrir el navegador de la tripulación en un Chrome o Edge instalado, y %1$s no se inició en la computadora que ejecuta esta tarea.</string>
     <string name="cardBrowserFit">Ajustar</string>
     <string name="cardBrowserForward">Adelante</string>
     <string name="cardBrowserHandFailed">%1$s no pudo ceder el navegador en este momento.</string>
@@ -5969,6 +5974,8 @@
     <string name="settingsPhoneUsageThere">Las tareas recientes y el detalle de cada modelo están en Configuración → Uso en %1$s.</string>
     <string name="settingsPolicyAllowed">Permitido por tu organización.</string>
     <string name="settingsPolicyBrowser">Navegadores de tareas</string>
+    <string name="settingsPolicyBrowserEngine">Motor de navegador integrado</string>
+    <string name="settingsPolicyBrowserEngineOff">Desactivado. El navegador de la tripulación solo se abre en un Chrome o Edge instalado, con un perfil nuevo para cada navegador.</string>
     <string name="settingsPolicyBrowserOff">Desactivado. La tripulación no abre ninguna página web en un navegador propio.</string>
     <string name="settingsPolicyDiagnostics">Diagnósticos</string>
     <string name="settingsPolicyDiagnosticsOff">Desactivados. Infinitary no envía diagnósticos desde esta computadora ni desde los teléfonos vinculados a ella.</string>

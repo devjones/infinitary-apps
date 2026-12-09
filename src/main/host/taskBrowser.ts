@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { rm } from "node:fs/promises";
-import { homedir } from "node:os";
+import { homedir, userInfo } from "node:os";
 import { join } from "node:path";
 import { GUARD_SIGN_IN_HOST } from "@core/browser/connectionGuard";
 import {
@@ -20,6 +20,8 @@ import {
 } from "@core/host";
 import { hostEnv } from "@core/hostEnv";
 import { hostPlatform } from "@core/platform";
+import { systemPolicyIo } from "@core/policy/readPolicy";
+import { settingFrom } from "@shared/envSettings";
 import { KEPT_PARTITION } from "@shared/taskBrowser";
 import {
   app,
@@ -32,6 +34,7 @@ import {
 } from "electron";
 import { deferCoreDisposal } from "../lifecycle";
 import { type ChromeEngine, ChromeUnavailable, createChromeEngine } from "./chrome/chromeEngine";
+import { readInstalledBrowserPolicy } from "./chrome/chromePolicy";
 import { findInstalledBrowser } from "./chrome/findChrome";
 import { installedEngineOrder, openInEngine } from "./engineChoice";
 import { systemClipboard } from "./pageClipboard";
@@ -848,6 +851,12 @@ export function createTaskBrowserHost(
   // identity is Electron's fallback, set before any page opens. The app's
   // own windows show only its own files, which do not read it.
   app.userAgentFallback = ordinaryUserAgent(app.userAgentFallback);
+  // Leftovers of browsers' own profiles from a run that ended without
+  // closing them go before any browser makes its own there.
+  const cleared = rm(freshProfiles(), { recursive: true, force: true }).catch(() => undefined);
+  deferCoreDisposal(app, async () => {
+    await Promise.all([...freshEngines].map((engine) => engine.stop()));
+  });
   const installed = installedEngineOrder(process.env).map((kind) => ({
     kind,
     empty: chromeEngine(kind),
@@ -859,11 +868,23 @@ export function createTaskBrowserHost(
       return openInEngine(input, {
         installed: installed.map(({ kind, empty, kept }) => ({
           kind,
-          open: (input.kept ? kept : empty).open,
+          // Under the managed key each browser outside the kept profile is a
+          // Chrome of its own, in a fresh profile the organization's policy
+          // reaches whole (docs/task-browser.md, "Installed browser engines").
+          open: input.kept
+            ? kept.open
+            : input.installedOnly
+              ? async (input) => {
+                  await cleared;
+                  return freshChrome(kind)(input);
+                }
+              : empty.open,
         })),
         builtIn: openTaskPage,
         declined: (error) =>
-          error instanceof ChromeUnavailable ? { reason: error.reason } : undefined,
+          error instanceof ChromeUnavailable
+            ? { reason: error.reason, extension: error.extension }
+            : undefined,
         log: (line) => console.info(line),
       });
     },
@@ -891,30 +912,99 @@ function keptBrowserProfile(browser: InstalledBrowser): string {
   return join(app.getPath("userData"), `task-browser-${browser}-kept`);
 }
 
+/** Where each browser's own profile under the managed key is made, under the app's data. */
+function freshProfiles(): string {
+  return join(app.getPath("userData"), "task-browser-profiles");
+}
+
+/**
+ * One browser's own installed browser under the managed key: a Chrome
+ * started for it alone in a fresh profile folder, which goes with it.
+ */
+function freshChrome(
+  browser: InstalledBrowser,
+): (input: HostBrowserOpen) => Promise<HostBrowserPage> {
+  return (input) => {
+    const id = randomUUID();
+    const engine = chromeEngine(browser, {
+      kept: true,
+      profileDir: join(freshProfiles(), `${browser}-${id}`),
+      downloadsDir: join(app.getPath("temp"), `infinitary-task-downloads-${process.pid}-${id}`),
+      fresh: { stopped: () => forget(engine) },
+    });
+    return engine.open(input);
+  };
+}
+
+/**
+ * The installed browser's own managed policy on this computer
+ * (`./chrome/chromePolicy.ts`); a source build's journeys and tests name a
+ * stand-in folder for it, as for the app's own policy.
+ */
+function installedBrowserPolicy(browser: InstalledBrowser) {
+  const standIn = app.isPackaged ? undefined : settingFrom(process.env, "MANAGED_POLICY_DIR");
+  let user: string | undefined;
+  try {
+    user = userInfo().username || undefined;
+  } catch {
+    user = undefined;
+  }
+  return readInstalledBrowserPolicy(browser, hostPlatform(), systemPolicyIo(), {
+    ...(user ? { user } : {}),
+    ...(standIn ? { standIn: join(standIn, "installed-browsers") } : {}),
+  });
+}
+
+/** Each browser's own Chrome still running, stopped as the app quits. */
+const freshEngines = new Set<ChromeEngine>();
+function forget(engine: ChromeEngine): void {
+  freshEngines.delete(engine);
+  const shared = globalThis as typeof globalThis & { [CHROME_ENGINES]?: Set<ChromeEngine> };
+  shared[CHROME_ENGINES]?.delete(engine);
+}
+
 /**
  * An installed browser, in a profile folder under the app's data,
- * ended with the app: the empty contexts' Chrome, or the kept profile's.
+ * ended with the app: the empty contexts' Chrome, the kept profile's, or
+ * one browser's own under the managed key.
  */
-function chromeEngine(browser: InstalledBrowser, options: { kept?: true } = {}): ChromeEngine {
+function chromeEngine(
+  browser: InstalledBrowser,
+  options: {
+    kept?: true;
+    profileDir?: string;
+    downloadsDir?: string;
+    fresh?: { stopped: () => void };
+  } = {},
+): ChromeEngine {
   const data = app.getPath("userData");
   const engine = createChromeEngine({
     browser,
     executable: () => findInstalledBrowser(browser, hostPlatform(), process.env, homedir()),
     platform: hostPlatform(),
-    profileDir: options.kept ? keptBrowserProfile(browser) : join(data, `task-browser-${browser}`),
-    downloadsDir: join(
-      app.getPath("temp"),
-      `infinitary-task-downloads-${process.pid}-${browser}${options.kept ? "-kept" : ""}`,
-    ),
+    profileDir:
+      options.profileDir ??
+      (options.kept ? keptBrowserProfile(browser) : join(data, `task-browser-${browser}`)),
+    downloadsDir:
+      options.downloadsDir ??
+      join(
+        app.getPath("temp"),
+        `infinitary-task-downloads-${process.pid}-${browser}${options.kept ? "-kept" : ""}`,
+      ),
+    policy: () => installedBrowserPolicy(browser),
     env: () => hostEnv(),
     clipboard: systemClipboard,
     log: (line) => console.info(line),
     claims: (url) => app.getApplicationNameForProtocol(url) !== "",
-    ...options,
+    ...(options.kept ? { kept: true as const } : {}),
+    ...(options.fresh ? { fresh: options.fresh } : {}),
   });
   // The quit waits until Chrome has let go of its profile under the app's data,
-  // so nothing writes there once the app is gone.
-  deferCoreDisposal(app, () => engine.stop());
+  // so nothing writes there once the app is gone. One browser's own Chrome
+  // is stopped with the rest of its kind (`freshEngines`), so a run of many
+  // browsers registers no wait for each.
+  if (options.fresh) freshEngines.add(engine);
+  else deferCoreDisposal(app, () => engine.stop());
   // A source build lets its journeys read Chrome's pages as they read the
   // built-in engine's through Electron (docs/task-browser.md, "Tests"); a
   // packaged app publishes nothing.

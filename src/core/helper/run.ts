@@ -242,7 +242,7 @@ export type StartHelperOptions = {
    * own browsers run on (docs/task-browser.md, "On another computer");
    * absent, it keeps none and its tasks have no browser.
    */
-  browser?: Omit<ComputerBrowserParts, "version">;
+  browser?: Omit<ComputerBrowserParts, "version" | "installedOnly">;
   /**
    * Starts the process each file the home copies from here is set aside in,
    * so a copy never drops this process's own locks
@@ -842,7 +842,15 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
           // A browser's fact and pictures go once, while the home is in reach.
           tell: (channel, args) => link.invoke(channel, args),
           ...(options.browser
-            ? { browser: { ...options.browser, version: options.appVersion ?? "0.0.0" } }
+            ? {
+                browser: {
+                  ...options.browser,
+                  version: options.appVersion ?? "0.0.0",
+                  installedOnly: async () =>
+                    (await policyOwner).current().effective.disableBuiltInBrowserEngine === true,
+                  homeDevice: joined.grant.deviceId,
+                },
+              }
             : {}),
           accounts: async () => (await signingIn()).accounts,
           signedIn: () => signIns?.then((held) => held.accounts),

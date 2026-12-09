@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import { createServer as createSecureServer } from "node:https";
 import { connect } from "node:net";
@@ -24,6 +24,7 @@ import {
   chromeMajor,
   createChromeEngine,
 } from "./chromeEngine";
+import type { InstalledBrowserPolicy } from "./chromePolicy";
 import { findChrome } from "./findChrome";
 
 /**
@@ -969,5 +970,141 @@ fs.createReadStream(null, { fd: 3 }).on("data", (chunk) => {
     });
     await expect(refusing.open(open)).rejects.toMatchObject({ reason: "would-not-start" });
     await until(() => existsSync(closed));
+  });
+});
+
+/**
+ * Under the managed key disableBuiltInBrowserEngine each browser is its own
+ * Chrome in a fresh profile on disk, removed when it closes, and the
+ * browser's own managed policy decides whether it may open at all
+ * (docs/task-browser.md, "Installed browser engines"; INF-10824's goal and
+ * the captain's profile-per-browser answer).
+ */
+describe.skipIf(!chrome)("one browser's own Chrome under the managed key", () => {
+  /** A fresh-profile engine as the host makes one, with a stand-in for the browser's own policy. */
+  function freshEngine(
+    policy: InstalledBrowserPolicy = { debugging: true, extensions: [] },
+    extensionsMs?: number,
+    executable: string | undefined = chrome,
+  ): { made: ChromeEngine; profileDir: string; downloadsDir: string; stopped: Promise<void> } {
+    const dir = scratchDir("chrome-fresh-");
+    const profileDir = join(dir, "profile");
+    let stop: () => void = () => undefined;
+    const stopped = new Promise<void>((resolve) => {
+      stop = resolve;
+    });
+    const made = createChromeEngine({
+      kept: true,
+      fresh: { stopped: () => stop() },
+      policy: async () => policy,
+      ...(extensionsMs === undefined ? {} : { extensionsMs }),
+      executable: () => executable,
+      platform: process.platform,
+      profileDir,
+      downloadsDir: join(dir, "downloads"),
+      env: () => process.env,
+      clipboard: NO_CLIPBOARD,
+      log: () => undefined,
+    });
+    engines.push(made);
+    return { made, profileDir, downloadsDir: join(dir, "downloads"), stopped };
+  }
+
+  it("opens in a fresh profile of its own and removes it once the browser closes", async () => {
+    const { open } = await opening();
+    const { made, profileDir, stopped } = freshEngine();
+    const page = await made.open({ ...open, installedOnly: true });
+    expect(page.engine?.kind).toBe("chrome");
+    await page.load(local("/"));
+    expect(await textOf(page, "Sign up")).toBeDefined();
+    expect(existsSync(join(profileDir, "Default"))).toBe(true);
+    page.close();
+    await stopped;
+    expect(existsSync(profileDir)).toBe(false);
+  });
+
+  // It shows the file arrives under the key, never which of Chrome's download
+  // paths carried it: the hosted DownloadRestrictions case proves that.
+  it("saves a download where the core says under the managed key", async () => {
+    const downloads = scratchDir("chrome-downloads-");
+    const { open, recorded } = await opening({ downloads });
+    const { made } = freshEngine();
+    const page = await made.open({ ...open, installedOnly: true });
+    await page.load(local("/download"));
+    await press(page, "Get", "link");
+    const outcome = await until(() => recorded.downloads[0]);
+    expect(outcome.state).toBe("completed");
+    expect(readFileSync(join(downloads, "receipt.txt"), "utf8")).toBe("a receipt");
+    page.close();
+  });
+
+  it("refuses before Chrome starts when the browser's own policy turns remote debugging off", async () => {
+    const { open } = await opening();
+    const { made, profileDir } = freshEngine({ debugging: false, extensions: [] });
+    await expect(made.open({ ...open, installedOnly: true })).rejects.toMatchObject({
+      reason: "debugging-off",
+    });
+    expect(existsSync(profileDir)).toBe(false);
+  });
+
+  it("refuses naming a force-installed extension that never starts, and removes the profile", async () => {
+    const missing = "abcdefghijklmnopabcdefghijklmnop";
+    const { open } = await opening();
+    const { made, profileDir, stopped } = freshEngine(
+      { debugging: true, extensions: [missing] },
+      1_000,
+    );
+    await expect(made.open({ ...open, installedOnly: true })).rejects.toMatchObject({
+      reason: "extension-missing",
+      extension: missing,
+    });
+    await stopped;
+    expect(existsSync(profileDir)).toBe(false);
+  });
+
+  // INF-10824's review, F4: a Chrome that fails at its start never reaches
+  // its stop, yet docs/task-browser.md says its folder goes once it exits.
+  it("removes the profile and tells its owner when Chrome ends at its start", async () => {
+    const dir = scratchDir("chrome-ends-at-start-");
+    const ends = join(dir, "ends-at-start");
+    writeFileSync(ends, "#!/bin/sh\nexit 3\n", { mode: 0o755 });
+    const { open } = await opening();
+    const { made, profileDir, downloadsDir, stopped } = freshEngine(undefined, undefined, ends);
+    await expect(made.open({ ...open, installedOnly: true })).rejects.toMatchObject({
+      reason: "would-not-start",
+    });
+    await stopped;
+    expect(existsSync(profileDir)).toBe(false);
+    expect(existsSync(downloadsDir)).toBe(false);
+  });
+
+  // INF-10824's review, F3: the kept profile's Chrome outlives a missed
+  // extension wait, so the next open waits again instead of refusing at once.
+  it("waits again in the kept profile once an extension that missed its wait installs", async () => {
+    const missing = "abcdefghijklmnopabcdefghijklmnop";
+    const dir = scratchDir("chrome-kept-wait-");
+    const profileDir = join(dir, "profile");
+    const made = createChromeEngine({
+      kept: true,
+      policy: async () => ({ debugging: true, extensions: [missing] }),
+      extensionsMs: 1_000,
+      executable: () => chrome,
+      platform: process.platform,
+      profileDir,
+      downloadsDir: join(dir, "downloads"),
+      env: () => process.env,
+      clipboard: NO_CLIPBOARD,
+      log: () => undefined,
+    });
+    engines.push(made);
+    const { open } = await opening();
+    await expect(made.open({ ...open, kept: true, installedOnly: true })).rejects.toMatchObject({
+      reason: "extension-missing",
+    });
+    // Where an installed extension with no target of its own is found.
+    mkdirSync(join(profileDir, "Default", "Extensions", missing), { recursive: true });
+    const page = await made.open({ ...open, kept: true, installedOnly: true });
+    expect(page.engine?.kind).toBe("chrome");
+    page.close();
   });
 });

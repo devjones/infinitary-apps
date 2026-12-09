@@ -1248,6 +1248,8 @@
   "settingsPhoneUsageThere": "Las tareas recientes y el detalle de cada modelo están en Configuración → Uso en {home}.",
   "settingsPolicyAllowed": "Permitido por tu organización.",
   "settingsPolicyBrowser": "Navegadores de tareas",
+  "settingsPolicyBrowserEngine": "Motor de navegador integrado",
+  "settingsPolicyBrowserEngineOff": "Desactivado. El navegador de la tripulación solo se abre en un Chrome o Edge instalado, con un perfil nuevo para cada navegador.",
   "settingsPolicyBrowserOff": "Desactivado. La tripulación no abre ninguna página web en un navegador propio.",
   "settingsPolicyDiagnostics": "Diagnósticos",
   "settingsPolicyDiagnosticsOff": "Desactivados. Infinitary no envía diagnósticos desde esta computadora ni desde los teléfonos vinculados a ella.",

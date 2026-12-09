@@ -74,6 +74,10 @@ const KEY_WORDS: {
     title: m.settingsPolicyRepositorySkills,
     off: m.settingsPolicyRepositorySkillsOff,
   },
+  disableBuiltInBrowserEngine: {
+    title: m.settingsPolicyBrowserEngine,
+    off: m.settingsPolicyBrowserEngineOff,
+  },
 };
 
 /** What a list comes to, in words: what it allows only, that it allows nothing, or what it blocks. */

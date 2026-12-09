@@ -1300,6 +1300,7 @@ describe("a task that runs on a computer that runs work", () => {
         heardFrame: (task, frame) => heard.push(["frame", task, frame]),
         heardEvent: (deviceId, task, event) => heard.push(["event", deviceId, task, event]),
         privateSiteList: () => ["wiki.corp.example"],
+        installedOnly: () => true,
       }),
     });
     model([{ text: "Looking." }]);
@@ -1331,6 +1332,10 @@ describe("a task that runs on a computer that runs work", () => {
     await expect(
       home.placed.answer(at.deviceId, "inf:work:private-sites", { task: "t-browse" }),
     ).resolves.toEqual({ sites: ["wiki.corp.example"] });
+    // The home's disableBuiltInBrowserEngine reaches that computer's browser (INF-10824 review F1).
+    await expect(
+      home.placed.answer(at.deviceId, "inf:work:browser-policy", { task: "t-browse" }),
+    ).resolves.toEqual({ installedOnly: true });
     const note = { kind: "note" as const, text: "Signed in to the club." };
     for (let repeat = 0; repeat < 2; repeat++)
       await expect(

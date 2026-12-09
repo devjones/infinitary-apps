@@ -1227,6 +1227,8 @@
   "settingsPhoneUsageThere": "Letzte Aufgaben und die Details zu jedem Modell stehen unter Einstellungen → Nutzung auf {home}.",
   "settingsPolicyAllowed": "Von deiner Organisation erlaubt.",
   "settingsPolicyBrowser": "Aufgabenbrowser",
+  "settingsPolicyBrowserEngine": "Eingebaute Browser-Engine",
+  "settingsPolicyBrowserEngineOff": "Aus. Der Browser der Crew öffnet sich nur in einem installierten Chrome oder Edge, für jeden Browser in einem neuen Profil.",
   "settingsPolicyBrowserOff": "Aus. Die Crew öffnet keine Webseite in einem eigenen Browser.",
   "settingsPolicyDiagnostics": "Diagnose",
   "settingsPolicyDiagnosticsOff": "Aus. Infinitary sendet keine Diagnose von diesem Computer oder den damit gekoppelten Telefonen.",

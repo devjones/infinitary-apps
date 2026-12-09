@@ -46,8 +46,14 @@ describe("the enterprise controls plan: neither task computer can loosen disable
                 throw new Error("This check starts no program.");
               },
             },
+            // A current home whose own policy leaves the built-in engine on (docs/managed-policy.md).
             tell: async (channel) =>
-              channel === "inf:work:private-sites" ? { sites: [] } : undefined,
+              channel === "inf:work:private-sites"
+                ? { sites: [] }
+                : channel === "inf:work:browser-policy"
+                  ? { installedOnly: false }
+                  : undefined,
+            homeChanges: () => ["managed-browser-engine"],
             ask: async () => undefined,
             log: () => {},
           });

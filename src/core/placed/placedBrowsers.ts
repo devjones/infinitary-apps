@@ -115,6 +115,8 @@ export type PlacedBrowsersOptions = {
   computers?: () => readonly string[];
   /** The captain's private sites list, lent whole to a browser there as it opens a page. */
   privateSites?: Pick<PrivateSites, "list">;
+  /** Whether this Mac's administrator turned off the built-in engine, which a browser there also follows. */
+  installedOnly?: () => boolean;
   /** One line on the task's own timeline. */
   note: (taskId: string, text: string) => void;
   /** A task's browser changed for the captain: its record and view read it again. */
@@ -605,6 +607,10 @@ export class PlacedBrowsers implements PlacedBrowserSink {
     return this.disabledFor(taskId) || (device && this.workerPolicyUnknown(device))
       ? []
       : (this.options.privateSites?.list() ?? []);
+  }
+
+  installedOnly(): boolean {
+    return this.options.installedOnly?.() === true;
   }
 
   heardFact(deviceId: string, task: string, fact: TaskBrowserFact | null, unstarted?: true): void {

@@ -623,6 +623,11 @@
 "cardBrowserControlName" = "%2$@. %1$@";
 "cardBrowserCopyAddress" = "Copy page address";
 "cardBrowserCrewmateCannotSee" = "The crewmate cannot see this page.";
+"cardBrowserEngineDebuggingOff" = "Your organization lets the crew's browser open only in an installed Chrome or Edge, and its policy for %1$@ turns off the remote debugging the crew's browser needs (RemoteDebuggingAllowed).";
+"cardBrowserEngineExtensionMissing" = "Your organization lets the crew's browser open only in an installed Chrome or Edge, and the extension %2$@ that its policy installs in %1$@ did not start in time.";
+"cardBrowserEngineNotInstalled" = "Your organization lets the crew's browser open only in an installed Chrome or Edge, and the computer that runs this task has neither.";
+"cardBrowserEngineTooOld" = "Your organization lets the crew's browser open only in an installed Chrome or Edge, and %1$@ on the computer that runs this task is too old. Updating it lets the browser open.";
+"cardBrowserEngineWouldNotStart" = "Your organization lets the crew's browser open only in an installed Chrome or Edge, and %1$@ on the computer that runs this task did not start.";
 "cardBrowserFit" = "Fit";
 "cardBrowserForward" = "Forward";
 "cardBrowserHandFailed" = "%1$@ could not hand the browser over right now.";
@@ -5007,6 +5012,8 @@
 "settingsPhoneUsageThere" = "Recent tasks and each model's detail are in Settings → Usage on %1$@.";
 "settingsPolicyAllowed" = "Allowed by your organization.";
 "settingsPolicyBrowser" = "Task browsers";
+"settingsPolicyBrowserEngine" = "Built-in browser engine";
+"settingsPolicyBrowserEngineOff" = "Off. The crew's browser opens only in an installed Chrome or Edge, in a fresh profile for each browser.";
 "settingsPolicyBrowserOff" = "Off. The crew opens no web page in a browser of its own.";
 "settingsPolicyDiagnostics" = "Diagnostics";
 "settingsPolicyDiagnosticsOff" = "Off. Infinitary sends no Diagnostics from this computer or the phones paired with it.";

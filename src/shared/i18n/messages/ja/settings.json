@@ -1206,6 +1206,8 @@
   "settingsPhoneUsageThere": "最近のタスクと各モデルの詳細は、{home} の「設定 → 使用量」にあります。",
   "settingsPolicyAllowed": "組織が許可しています。",
   "settingsPolicyBrowser": "タスクのブラウザー",
+  "settingsPolicyBrowserEngine": "内蔵のブラウザー エンジン",
+  "settingsPolicyBrowserEngineOff": "オフ。クルーのブラウザーはインストール済みの Chrome か Edge でのみ、ブラウザーごとに新しいプロファイルで開きます。",
   "settingsPolicyBrowserOff": "オフ。クルーは自分のブラウザーで Web ページを開きません。",
   "settingsPolicyDiagnostics": "診断",
   "settingsPolicyDiagnosticsOff": "オフ。Infinitary はこのコンピューターからも、ペアリングした電話からも診断を送りません。",

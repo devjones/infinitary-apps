@@ -23836,6 +23836,166 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `The crewmate cannot see this page.`;
   }
+  function cardBrowserEngineDebuggingOff(input2) {
+    const browser = input2.browser;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا تسمح مؤسستك بفتح متصفح الطاقم إلا في Chrome أو Edge مثبّت، وسياستها لـ${browser} توقف التصحيح عن بُعد الذي يحتاجه متصفح الطاقم (RemoteDebuggingAllowed).`;
+      case "de":
+        return `Deine Organisation lässt den Browser der Crew nur in einem installierten Chrome oder Edge öffnen, und ihre Richtlinie für ${browser} schaltet das Remote-Debugging aus, das der Browser der Crew braucht (RemoteDebuggingAllowed).`;
+      case "es":
+        return `Tu organización solo permite abrir el navegador de la tripulación en un Chrome o Edge instalado, y su política para ${browser} desactiva la depuración remota que necesita el navegador de la tripulación (RemoteDebuggingAllowed).`;
+      case "fr":
+        return `Votre organisation n’autorise le navigateur de l’équipage que dans un Chrome ou un Edge installé, et sa stratégie pour ${browser} désactive le débogage à distance dont le navigateur de l’équipage a besoin (RemoteDebuggingAllowed).`;
+      case "ja":
+        return `組織の設定により、クルーのブラウザーはインストール済みの Chrome か Edge でしか開けませんが、組織の ${browser} のポリシーが、クルーのブラウザーに必要なリモート デバッグをオフにしています (RemoteDebuggingAllowed)。`;
+      case "ko":
+        return `조직 설정에 따라 크루의 브라우저는 설치된 Chrome이나 Edge에서만 열 수 있는데, 조직의 ${browser} 정책이 크루의 브라우저에 필요한 원격 디버깅을 꺼 두었어요 (RemoteDebuggingAllowed).`;
+      case "pt-BR":
+        return `Sua organização só permite abrir o navegador da tripulação em um Chrome ou Edge instalado, e a política dela para o ${browser} desativa a depuração remota de que o navegador da tripulação precisa (RemoteDebuggingAllowed).`;
+      case "ru":
+        return `Ваша организация разрешает открывать браузер экипажа только в установленном Chrome или Edge, а её политика для ${browser} отключает удалённую отладку, которая нужна браузеру экипажа (RemoteDebuggingAllowed).`;
+      case "vi":
+        return `Tổ chức của bạn chỉ cho phép mở trình duyệt của thủy thủ đoàn trong Chrome hoặc Edge đã cài đặt, nhưng chính sách của tổ chức cho ${browser} tắt gỡ lỗi từ xa mà trình duyệt của thủy thủ đoàn cần (RemoteDebuggingAllowed).`;
+      case "zh-Hans":
+        return `你的组织只允许在已安装的 Chrome 或 Edge 中打开船员的浏览器，而组织对 ${browser} 的策略关闭了船员的浏览器所需的远程调试（RemoteDebuggingAllowed）。`;
+      case "zh-Hant":
+        return `你的組織只允許在已安裝的 Chrome 或 Edge 中開啟船員的瀏覽器，而組織對 ${browser} 的原則關閉了船員的瀏覽器所需的遠端偵錯（RemoteDebuggingAllowed）。`;
+      case "en-XA":
+        return `[Ýöûŕ öŕĝáñîžáţîöñ ļéţš ţĥé çŕéŵ'š ƀŕöŵšéŕ öþéñ öñļý îñ áñ îñšţáļļéð Çĥŕöɱé öŕ Éðĝé, áñð îţš þöļîçý ƒöŕ ${browser} ţûŕñš öƒƒ ţĥé ŕéɱöţé ðéƀûĝĝîñĝ ţĥé çŕéŵ'š ƀŕöŵšéŕ ñééðš (ŔéɱöţéÐéƀûĝĝîñĝÅļļöŵéð). ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your organization lets the crew's browser open only in an installed Chrome or Edge, and its policy for ‬${browser}‮ turns off the remote debugging the crew's browser needs (RemoteDebuggingAllowed).‬`;
+    }
+    return `Your organization lets the crew's browser open only in an installed Chrome or Edge, and its policy for ${browser} turns off the remote debugging the crew's browser needs (RemoteDebuggingAllowed).`;
+  }
+  function cardBrowserEngineExtensionMissing(input2) {
+    const browser = input2.browser;
+    const extension = input2.extension;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا تسمح مؤسستك بفتح متصفح الطاقم إلا في Chrome أو Edge مثبّت، والإضافة ${extension} التي تثبّتها سياستها في ${browser} لم تبدأ في الوقت المحدد.`;
+      case "de":
+        return `Deine Organisation lässt den Browser der Crew nur in einem installierten Chrome oder Edge öffnen, und die Erweiterung ${extension}, die ihre Richtlinie in ${browser} installiert, ist nicht rechtzeitig gestartet.`;
+      case "es":
+        return `Tu organización solo permite abrir el navegador de la tripulación en un Chrome o Edge instalado, y la extensión ${extension} que su política instala en ${browser} no se inició a tiempo.`;
+      case "fr":
+        return `Votre organisation n’autorise le navigateur de l’équipage que dans un Chrome ou un Edge installé, et l’extension ${extension} que sa stratégie installe dans ${browser} n’a pas démarré à temps.`;
+      case "ja":
+        return `組織の設定により、クルーのブラウザーはインストール済みの Chrome か Edge でしか開けませんが、組織のポリシーが ${browser} にインストールする拡張機能 ${extension} が時間内に起動しませんでした。`;
+      case "ko":
+        return `조직 설정에 따라 크루의 브라우저는 설치된 Chrome이나 Edge에서만 열 수 있는데, 조직 정책이 ${browser}에 설치하는 확장 프로그램 ${extension}이(가) 제때 시작되지 않았어요.`;
+      case "pt-BR":
+        return `Sua organização só permite abrir o navegador da tripulação em um Chrome ou Edge instalado, e a extensão ${extension} que a política dela instala no ${browser} não iniciou a tempo.`;
+      case "ru":
+        return `Ваша организация разрешает открывать браузер экипажа только в установленном Chrome или Edge, а расширение ${extension}, которое её политика устанавливает в ${browser}, не запустилось вовремя.`;
+      case "vi":
+        return `Tổ chức của bạn chỉ cho phép mở trình duyệt của thủy thủ đoàn trong Chrome hoặc Edge đã cài đặt, nhưng tiện ích ${extension} mà chính sách của tổ chức cài vào ${browser} đã không khởi động kịp.`;
+      case "zh-Hans":
+        return `你的组织只允许在已安装的 Chrome 或 Edge 中打开船员的浏览器，而组织策略在 ${browser} 中安装的扩展 ${extension} 没有及时启动。`;
+      case "zh-Hant":
+        return `你的組織只允許在已安裝的 Chrome 或 Edge 中開啟船員的瀏覽器，而組織原則在 ${browser} 中安裝的擴充功能 ${extension} 沒有及時啟動。`;
+      case "en-XA":
+        return `[Ýöûŕ öŕĝáñîžáţîöñ ļéţš ţĥé çŕéŵ'š ƀŕöŵšéŕ öþéñ öñļý îñ áñ îñšţáļļéð Çĥŕöɱé öŕ Éðĝé, áñð ţĥé éẋţéñšîöñ ${extension} ţĥáţ îţš þöļîçý îñšţáļļš îñ ${browser} ðîð ñöţ šţáŕţ îñ ţîɱé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your organization lets the crew's browser open only in an installed Chrome or Edge, and the extension ‬${extension}‮ that its policy installs in ‬${browser}‮ did not start in time.‬`;
+    }
+    return `Your organization lets the crew's browser open only in an installed Chrome or Edge, and the extension ${extension} that its policy installs in ${browser} did not start in time.`;
+  }
+  function cardBrowserEngineNotInstalled() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا تسمح مؤسستك بفتح متصفح الطاقم إلا في Chrome أو Edge مثبّت، والحاسوب الذي يشغّل هذه المهمة لا يحتوي على أيّ منهما.`;
+      case "de":
+        return `Deine Organisation lässt den Browser der Crew nur in einem installierten Chrome oder Edge öffnen, und der Computer, auf dem diese Aufgabe läuft, hat keinen von beiden.`;
+      case "es":
+        return `Tu organización solo permite abrir el navegador de la tripulación en un Chrome o Edge instalado, y la computadora que ejecuta esta tarea no tiene ninguno.`;
+      case "fr":
+        return `Votre organisation n’autorise le navigateur de l’équipage que dans un Chrome ou un Edge installé, et l’ordinateur qui exécute cette tâche n’a ni l’un ni l’autre.`;
+      case "ja":
+        return `組織の設定により、クルーのブラウザーはインストール済みの Chrome か Edge でしか開けませんが、このタスクを実行しているコンピューターにはどちらもありません。`;
+      case "ko":
+        return `조직 설정에 따라 크루의 브라우저는 설치된 Chrome이나 Edge에서만 열 수 있는데, 이 작업을 실행하는 컴퓨터에는 둘 다 없어요.`;
+      case "pt-BR":
+        return `Sua organização só permite abrir o navegador da tripulação em um Chrome ou Edge instalado, e o computador que executa esta tarefa não tem nenhum dos dois.`;
+      case "ru":
+        return `Ваша организация разрешает открывать браузер экипажа только в установленном Chrome или Edge, а на компьютере, где выполняется эта задача, нет ни того, ни другого.`;
+      case "vi":
+        return `Tổ chức của bạn chỉ cho phép mở trình duyệt của thủy thủ đoàn trong Chrome hoặc Edge đã cài đặt, nhưng máy tính chạy tác vụ này không có cái nào.`;
+      case "zh-Hans":
+        return `你的组织只允许在已安装的 Chrome 或 Edge 中打开船员的浏览器，而运行此任务的电脑上两者都没有。`;
+      case "zh-Hant":
+        return `你的組織只允許在已安裝的 Chrome 或 Edge 中開啟船員的瀏覽器，而執行這項任務的電腦上兩者都沒有。`;
+      case "en-XA":
+        return `[Ýöûŕ öŕĝáñîžáţîöñ ļéţš ţĥé çŕéŵ'š ƀŕöŵšéŕ öþéñ öñļý îñ áñ îñšţáļļéð Çĥŕöɱé öŕ Éðĝé, áñð ţĥé çöɱþûţéŕ ţĥáţ ŕûñš ţĥîš ţášķ ĥáš ñéîţĥéŕ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your organization lets the crew's browser open only in an installed Chrome or Edge, and the computer that runs this task has neither.‬`;
+    }
+    return `Your organization lets the crew's browser open only in an installed Chrome or Edge, and the computer that runs this task has neither.`;
+  }
+  function cardBrowserEngineTooOld(input2) {
+    const browser = input2.browser;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا تسمح مؤسستك بفتح متصفح الطاقم إلا في Chrome أو Edge مثبّت، و${browser} على الحاسوب الذي يشغّل هذه المهمة قديم جدًا. بعد تحديثه يُفتح المتصفح.`;
+      case "de":
+        return `Deine Organisation lässt den Browser der Crew nur in einem installierten Chrome oder Edge öffnen, und ${browser} auf dem Computer, auf dem diese Aufgabe läuft, ist zu alt. Nach einem Update öffnet sich der Browser.`;
+      case "es":
+        return `Tu organización solo permite abrir el navegador de la tripulación en un Chrome o Edge instalado, y ${browser} en la computadora que ejecuta esta tarea es demasiado antiguo. Al actualizarlo, el navegador se abre.`;
+      case "fr":
+        return `Votre organisation n’autorise le navigateur de l’équipage que dans un Chrome ou un Edge installé, et ${browser} sur l’ordinateur qui exécute cette tâche est trop ancien. Une fois mis à jour, le navigateur s’ouvre.`;
+      case "ja":
+        return `組織の設定により、クルーのブラウザーはインストール済みの Chrome か Edge でしか開けませんが、このタスクを実行しているコンピューターの ${browser} が古すぎます。更新すると開けるようになります。`;
+      case "ko":
+        return `조직 설정에 따라 크루의 브라우저는 설치된 Chrome이나 Edge에서만 열 수 있는데, 이 작업을 실행하는 컴퓨터의 ${browser}이(가) 너무 오래됐어요. 업데이트하면 브라우저가 열려요.`;
+      case "pt-BR":
+        return `Sua organização só permite abrir o navegador da tripulação em um Chrome ou Edge instalado, e o ${browser} no computador que executa esta tarefa é antigo demais. Depois de atualizá-lo, o navegador abre.`;
+      case "ru":
+        return `Ваша организация разрешает открывать браузер экипажа только в установленном Chrome или Edge, а ${browser} на компьютере, где выполняется эта задача, слишком старый. После обновления браузер откроется.`;
+      case "vi":
+        return `Tổ chức của bạn chỉ cho phép mở trình duyệt của thủy thủ đoàn trong Chrome hoặc Edge đã cài đặt, nhưng ${browser} trên máy tính chạy tác vụ này quá cũ. Cập nhật nó thì trình duyệt sẽ mở được.`;
+      case "zh-Hans":
+        return `你的组织只允许在已安装的 Chrome 或 Edge 中打开船员的浏览器，而运行此任务的电脑上的 ${browser} 版本太旧。更新后即可打开浏览器。`;
+      case "zh-Hant":
+        return `你的組織只允許在已安裝的 Chrome 或 Edge 中開啟船員的瀏覽器，而執行這項任務的電腦上的 ${browser} 版本太舊。更新後即可開啟瀏覽器。`;
+      case "en-XA":
+        return `[Ýöûŕ öŕĝáñîžáţîöñ ļéţš ţĥé çŕéŵ'š ƀŕöŵšéŕ öþéñ öñļý îñ áñ îñšţáļļéð Çĥŕöɱé öŕ Éðĝé, áñð ${browser} öñ ţĥé çöɱþûţéŕ ţĥáţ ŕûñš ţĥîš ţášķ îš ţöö öļð. Ûþðáţîñĝ îţ ļéţš ţĥé ƀŕöŵšéŕ öþéñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your organization lets the crew's browser open only in an installed Chrome or Edge, and ‬${browser}‮ on the computer that runs this task is too old. Updating it lets the browser open.‬`;
+    }
+    return `Your organization lets the crew's browser open only in an installed Chrome or Edge, and ${browser} on the computer that runs this task is too old. Updating it lets the browser open.`;
+  }
+  function cardBrowserEngineWouldNotStart(input2) {
+    const browser = input2.browser;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا تسمح مؤسستك بفتح متصفح الطاقم إلا في Chrome أو Edge مثبّت، و${browser} لم يبدأ على الحاسوب الذي يشغّل هذه المهمة.`;
+      case "de":
+        return `Deine Organisation lässt den Browser der Crew nur in einem installierten Chrome oder Edge öffnen, und ${browser} auf dem Computer, auf dem diese Aufgabe läuft, ist nicht gestartet.`;
+      case "es":
+        return `Tu organización solo permite abrir el navegador de la tripulación en un Chrome o Edge instalado, y ${browser} no se inició en la computadora que ejecuta esta tarea.`;
+      case "fr":
+        return `Votre organisation n’autorise le navigateur de l’équipage que dans un Chrome ou un Edge installé, et ${browser} n’a pas démarré sur l’ordinateur qui exécute cette tâche.`;
+      case "ja":
+        return `組織の設定により、クルーのブラウザーはインストール済みの Chrome か Edge でしか開けませんが、このタスクを実行しているコンピューターで ${browser} が起動しませんでした。`;
+      case "ko":
+        return `조직 설정에 따라 크루의 브라우저는 설치된 Chrome이나 Edge에서만 열 수 있는데, 이 작업을 실행하는 컴퓨터에서 ${browser}이(가) 시작되지 않았어요.`;
+      case "pt-BR":
+        return `Sua organização só permite abrir o navegador da tripulação em um Chrome ou Edge instalado, e o ${browser} não iniciou no computador que executa esta tarefa.`;
+      case "ru":
+        return `Ваша организация разрешает открывать браузер экипажа только в установленном Chrome или Edge, а ${browser} на компьютере, где выполняется эта задача, не запустился.`;
+      case "vi":
+        return `Tổ chức của bạn chỉ cho phép mở trình duyệt của thủy thủ đoàn trong Chrome hoặc Edge đã cài đặt, nhưng ${browser} trên máy tính chạy tác vụ này đã không khởi động.`;
+      case "zh-Hans":
+        return `你的组织只允许在已安装的 Chrome 或 Edge 中打开船员的浏览器，而运行此任务的电脑上的 ${browser} 没有启动。`;
+      case "zh-Hant":
+        return `你的組織只允許在已安裝的 Chrome 或 Edge 中開啟船員的瀏覽器，而執行這項任務的電腦上的 ${browser} 沒有啟動。`;
+      case "en-XA":
+        return `[Ýöûŕ öŕĝáñîžáţîöñ ļéţš ţĥé çŕéŵ'š ƀŕöŵšéŕ öþéñ öñļý îñ áñ îñšţáļļéð Çĥŕöɱé öŕ Éðĝé, áñð ${browser} öñ ţĥé çöɱþûţéŕ ţĥáţ ŕûñš ţĥîš ţášķ ðîð ñöţ šţáŕţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your organization lets the crew's browser open only in an installed Chrome or Edge, and ‬${browser}‮ on the computer that runs this task did not start.‬`;
+    }
+    return `Your organization lets the crew's browser open only in an installed Chrome or Edge, and ${browser} on the computer that runs this task did not start.`;
+  }
   function cardBrowserFit() {
     switch (currentLanguage()) {
       case "ar":
@@ -139811,6 +139971,68 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Task browsers`;
   }
+  function settingsPolicyBrowserEngine() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `محرك المتصفح المدمج`;
+      case "de":
+        return `Eingebaute Browser-Engine`;
+      case "es":
+        return `Motor de navegador integrado`;
+      case "fr":
+        return `Moteur de navigateur intégré`;
+      case "ja":
+        return `内蔵のブラウザー エンジン`;
+      case "ko":
+        return `내장 브라우저 엔진`;
+      case "pt-BR":
+        return `Mecanismo de navegador integrado`;
+      case "ru":
+        return `Встроенный движок браузера`;
+      case "vi":
+        return `Bộ máy trình duyệt tích hợp`;
+      case "zh-Hans":
+        return `内置浏览器引擎`;
+      case "zh-Hant":
+        return `內建瀏覽器引擎`;
+      case "en-XA":
+        return `[Ɓûîļţ-îñ ƀŕöŵšéŕ éñĝîñé ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Built-in browser engine‬`;
+    }
+    return `Built-in browser engine`;
+  }
+  function settingsPolicyBrowserEngineOff() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `متوقف. لا يُفتح متصفح الطاقم إلا في Chrome أو Edge مثبّت، بملف تعريف جديد لكل متصفح.`;
+      case "de":
+        return `Aus. Der Browser der Crew öffnet sich nur in einem installierten Chrome oder Edge, für jeden Browser in einem neuen Profil.`;
+      case "es":
+        return `Desactivado. El navegador de la tripulación solo se abre en un Chrome o Edge instalado, con un perfil nuevo para cada navegador.`;
+      case "fr":
+        return `Désactivé. Le navigateur de l’équipage ne s’ouvre que dans un Chrome ou un Edge installé, avec un nouveau profil pour chaque navigateur.`;
+      case "ja":
+        return `オフ。クルーのブラウザーはインストール済みの Chrome か Edge でのみ、ブラウザーごとに新しいプロファイルで開きます。`;
+      case "ko":
+        return `꺼짐. 크루의 브라우저는 설치된 Chrome이나 Edge에서만, 브라우저마다 새 프로필로 열려요.`;
+      case "pt-BR":
+        return `Desativado. O navegador da tripulação só abre em um Chrome ou Edge instalado, com um perfil novo para cada navegador.`;
+      case "ru":
+        return `Отключён. Браузер экипажа открывается только в установленном Chrome или Edge, для каждого браузера в новом профиле.`;
+      case "vi":
+        return `Tắt. Trình duyệt của thủy thủ đoàn chỉ mở trong Chrome hoặc Edge đã cài đặt, mỗi trình duyệt với một hồ sơ mới.`;
+      case "zh-Hans":
+        return `已关闭。船员的浏览器只在已安装的 Chrome 或 Edge 中打开，每个浏览器使用一个新的配置文件。`;
+      case "zh-Hant":
+        return `已關閉。船員的瀏覽器只在已安裝的 Chrome 或 Edge 中開啟，每個瀏覽器使用一個新的設定檔。`;
+      case "en-XA":
+        return `[Öƒƒ. Ţĥé çŕéŵ'š ƀŕöŵšéŕ öþéñš öñļý îñ áñ îñšţáļļéð Çĥŕöɱé öŕ Éðĝé, îñ á ƒŕéšĥ þŕöƒîļé ƒöŕ éáçĥ ƀŕöŵšéŕ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Off. The crew's browser opens only in an installed Chrome or Edge, in a fresh profile for each browser.‬`;
+    }
+    return `Off. The crew's browser opens only in an installed Chrome or Edge, in a fresh profile for each browser.`;
+  }
   function settingsPolicyBrowserOff() {
     switch (currentLanguage()) {
       case "ar":
@@ -194596,6 +194818,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardBrowserControlName,
     cardBrowserCopyAddress,
     cardBrowserCrewmateCannotSee,
+    cardBrowserEngineDebuggingOff,
+    cardBrowserEngineExtensionMissing,
+    cardBrowserEngineNotInstalled,
+    cardBrowserEngineTooOld,
+    cardBrowserEngineWouldNotStart,
     cardBrowserFit,
     cardBrowserForward,
     cardBrowserHandFailed,
@@ -198011,6 +198238,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsPhoneUsageThere,
     settingsPolicyAllowed,
     settingsPolicyBrowser,
+    settingsPolicyBrowserEngine,
+    settingsPolicyBrowserEngineOff,
     settingsPolicyBrowserOff,
     settingsPolicyDiagnostics,
     settingsPolicyDiagnosticsOff,
@@ -200151,6 +200380,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardBrowserControlName": ["action", "holder"],
     "cardBrowserCopyAddress": [],
     "cardBrowserCrewmateCannotSee": [],
+    "cardBrowserEngineDebuggingOff": ["browser"],
+    "cardBrowserEngineExtensionMissing": ["browser", "extension"],
+    "cardBrowserEngineNotInstalled": [],
+    "cardBrowserEngineTooOld": ["browser"],
+    "cardBrowserEngineWouldNotStart": ["browser"],
     "cardBrowserFit": [],
     "cardBrowserForward": [],
     "cardBrowserHandFailed": ["place"],
@@ -203566,6 +203800,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsPhoneUsageThere": ["home"],
     "settingsPolicyAllowed": [],
     "settingsPolicyBrowser": [],
+    "settingsPolicyBrowserEngine": [],
+    "settingsPolicyBrowserEngineOff": [],
     "settingsPolicyBrowserOff": [],
     "settingsPolicyDiagnostics": [],
     "settingsPolicyDiagnosticsOff": [],
