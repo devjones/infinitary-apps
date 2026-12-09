@@ -57,6 +57,8 @@ function rows(markup: string): [string, string][] {
       row
         .slice(row.indexOf(">") + 1)
         .replace(/<[^>]+>/g, "")
+        // The next row's opening tag, cut at its attribute.
+        .replace(/<[^>]*$/, "")
         .replaceAll("&#x27;", "'")
         .replaceAll("&amp;", "&"),
     ]);
