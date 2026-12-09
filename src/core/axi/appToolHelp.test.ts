@@ -9,7 +9,7 @@ import {
 } from "./appToolCommands";
 import { APP_TOOL_COMMANDS, isBridgedAppTool } from "./appToolRegistry";
 import { withAppToolWords } from "./appToolWords";
-import { runTaskAxiCli } from "./cli";
+import { parseAxiArguments, runTaskAxiCli } from "./cli";
 
 /**
  * Intent: INF-9707's evaluation of task commands against the typed tools.
@@ -46,6 +46,7 @@ type FlagEntry = {
   required?: boolean;
   values?: string;
   shape?: string;
+  json?: string;
   description?: string;
 };
 type VerbHelp = { flags?: Record<string, FlagEntry>; fields?: unknown; forms?: unknown };
@@ -366,5 +367,64 @@ describe("task command help gives back what each typed tool's schema gives", () 
         expect(top.forms, def.command).toEqual(own.forms);
       }
     }
+  });
+  /**
+   * Intent: INF-11047. Every help answer's forms note says a list takes
+   * `--flag-json` with a JSON array, and help writes a list of objects as
+   * `T[]`; in INF-11009's command gate, crewmates who read help were refused
+   * `Unknown flag: --plan-json` (15 times on Claude, 28 on Codex).
+   */
+  it("names a --flag-json form on every list's help, and each verb accepts it", async () => {
+    let lists = 0;
+    for (const def of APP_TOOL_COMMANDS) {
+      const cli = appToolAxi(def.command, COMMAND_SPECS, "0.0.0-test", async () => {
+        throw new Error("parse only");
+      });
+      for (const { verb } of def.verbs) {
+        const help = decode(await helpText(def.command, [verb, "--help"])) as VerbHelp;
+        const command = cli.commands[verb];
+        if (!command) throw new Error(`${def.command} ${verb} is not bound`);
+        for (const [flag, entry] of Object.entries(help.flags ?? {})) {
+          const isList =
+            entry.type?.endsWith("(repeat the flag)") ||
+            (entry.shape !== undefined && readShape(entry.shape).kind === "list");
+          if (!isList) continue;
+          lists++;
+          expect(entry.json, `${def.command} ${verb} ${flag}`).toBe(`${flag}-json`);
+          const parsed = parseAxiArguments([`${flag}-json`, "[]"], command.flags, command.flagHelp);
+          expect(parsed.flags[`${flag}-json`], `${def.command} ${verb} ${flag}-json`).toBe("[]");
+        }
+      }
+    }
+    // progress --plan, emit --actions and --parts, prepare's lists and more: a
+    // count of zero would mean the help stopped writing lists as this test reads them.
+    expect(lists).toBeGreaterThan(5);
+  });
+
+  it("hands progress --plan-json's list to note_progress as given", async () => {
+    const plan = [
+      { label: "Reproduce the refusal", short: "Reproduce", state: "done" },
+      { label: "Accept the JSON form", short: "Fix", state: "current" },
+    ];
+    let sent: unknown;
+    const connection = {
+      call: async (_command: string, _op: string, input: { params: unknown }) => {
+        sent = input.params;
+        return { kind: "answer", answer: { text: "Noted" } };
+      },
+    } as unknown as AppToolConnection;
+    const saved = process.exitCode;
+    process.exitCode = 0;
+    try {
+      await runTaskAxiCli(
+        appToolAxi("infinitary-task-axi", COMMAND_SPECS, "0.0.0-test", async () => connection),
+        ["progress", "--text", "Plan-json accepted", "--plan-json", JSON.stringify(plan)],
+        { write: () => {} },
+      );
+      expect(process.exitCode ?? 0).toBe(0);
+    } finally {
+      process.exitCode = saved;
+    }
+    expect(sent).toEqual({ text: "Plan-json accepted", plan });
   });
 });
