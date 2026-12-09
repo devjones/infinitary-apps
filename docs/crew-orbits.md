@@ -125,17 +125,19 @@ The machine name sits 20 px under the cluster's edge and follows its seat.
 
 **The crew layer is the window.**
 With one computer or several, the two crew canvases grow to the window's width and to its height less the room the activity line and the input keep (`sceneBox` in `CrewOrbit.tsx`), centered on the first mate and never smaller than the home formation's 560 px square or than the scene reaches; they already lie under the rails, their panels, the cards and the message box, and nothing in the app moves or resizes for them.
-At rest the scene keeps clear of an expanded panel (below); a crewmate under a panel or a card takes no pointer and no hover, since the pointer counts only on the stage itself.
+At rest the scene keeps clear of each rail that reserves room from it (below); a crewmate under a panel or a card takes no pointer and no hover, since the pointer counts only on the stage itself.
 No box holds a crewmate in (captain, INF-5726: "why can't we just let the crewmates render anywhere without being bounded? two computers' animations can totally overlap"): a companion's circle and a task's moons keep their formation-scaled radii wherever they ride, so they may pass beyond the window's edge, under the top bar or the input, or over another computer's cluster or the first mate, and no cluster's seat moves apart for them.
-The whole scene, the first mate included, shrinks only when the window is shorter than the home formation (the existing fit) or shorter than the wings (`sceneHeightFit`; the model publishes how far the scene reaches up and down as `OrbitFrame.scene`), or when it is wider than the room the open side panels leave, never below 30 percent from that width.
+The whole scene, the first mate included, shrinks only when the window is shorter than the home formation (the existing fit) or shorter than the wings (`sceneHeightFit`; the model publishes how far the scene reaches up and down as `OrbitFrame.scene`), or when it is wider than the room the side panels leave (below), never below 30 percent from that width.
 At 1280 by 800 with no panel expanded, two computers of eight shrink nothing; five computers of twenty-four each fit at about 60 percent.
 
 **The room the panels leave.**
-The room is the window less each rail that holds an expanded panel (`--crew-stage-rail-left` and `--crew-stage-rail-right`); a rail folded for the message box or a rail of collapsed headers gives 0.
-A card can borrow rail space without changing the crew room (INF-8767's approved plan, the captain's "Fit to the open panels" and "Slide the scene into the room").
+The room is the window less what each rail reserves (`--crew-stage-rail-left` and `--crew-stage-rail-right`).
+A rail with an expanded or held panel, or the create-your-own-panel slot, reserves its width; a held panel is one folded only to clear the input (`docs/renderer.md`, "The header-only fallback").
+A card can fold a rail out of sight to borrow its space without changing the crew room (INF-8767's approved plan, the captain's "Fit to the open panels" and "Slide the scene into the room").
+A rail whose collapsed headers hold no held panel reserves nothing without that slot, and neither rail does while both fold to give the message box its width.
 The scene's reach is kept per side from the first mate's center, read from its orbits rather than its circling crew so it holds still while they circle, an idle crewmate's share further out, each fixed star where it stands, half the largest glyph and 24 px of clear air (`sceneReach` in `sceneFrame.ts`).
 The scale is the smaller of the height fit and the room's width over the scene's, never under the floor from the width; then the first mate moves from the window's center the least distance that keeps the whole scene inside the room, and the scene centers in the room when even the floor cannot fit it (`frameScene`).
-With no panel expanded nothing moves: the first mate keeps the window's center.
+While neither rail reserves room, the rails inset nothing: the room is the whole window.
 At 960 by 640, 12 crew here and 8 on a second computer, both panels expanded, the scene fits at about 50 percent with the first mate about 60 px left of the window's center; with only Tasks expanded it keeps the height fit and the first mate moves about 175 px left.
 Panels, cards and the message box never move for it; only the scene does.
 The stylesheet holds the same rule (`frameSceneScaleCss`, `FRAME_SCENE_OFFSET_CSS`) over registered lengths for the room and the reach (`scene.css`), so opening or folding a panel, or a crewmate going out or coming home, glides the fit and the slide over the rails' motion token, reduced motion lands them at once, and a still frame keeps fitting; a warp draws the orbits in for a few seconds and the reach keeps its last value meanwhile, so the scene does not zoom with it.
