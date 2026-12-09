@@ -198,7 +198,12 @@ const savedServiceSchema = z.looseObject({
   refused: z.literal(true).optional(),
 });
 type SavedService = z.infer<typeof savedServiceSchema>;
-const savedServicesSchema = z.looseObject({ services: z.array(savedServiceSchema) });
+/** Each entry is read on its own, so one a newer build writes in another shape hides no other. */
+const savedServicesSchema = z.looseObject({ services: z.array(z.unknown()) });
+const readService = (entry: unknown): SavedService | undefined => {
+  const parsed = savedServiceSchema.safeParse(entry);
+  return parsed.success ? parsed.data : undefined;
+};
 export type SavedSearchService = { service: SearchService; ref: string; refused?: true };
 
 /** The `own-color-themes` row: the person's own color themes (docs/themes.md, "Your own themes"). */
@@ -847,11 +852,12 @@ export class SettingsStore {
   setWebSearchRow(row: WebSearchRow, allowed: boolean): WebSearchChoice {
     if (isSearchService(row)) {
       const saved = this.savedServices();
-      if (saved?.some((each) => each.service === row))
+      if (saved?.some((each) => readService(each)?.service === row))
         this.setServices(
           saved.map((each) => {
-            if (each.service !== row) return each;
-            const { allowed: _was, ...rest } = each;
+            const read = readService(each);
+            if (read?.service !== row) return each;
+            const { allowed: _was, ...rest } = read;
             return allowed ? rest : { ...rest, allowed: false as const };
           }),
         );
@@ -884,10 +890,10 @@ export class SettingsStore {
    */
   addWebSearchService(service: SearchService, ref: string): string | undefined {
     const saved = this.savedServices() ?? [];
-    const replaced = saved.find((each) => each.service === service)?.ref;
+    const replaced = this.knownServices().find((each) => each.service === service)?.ref;
     this.setServices(
       replaced
-        ? saved.map((each) => (each.service === service ? { service, ref } : each))
+        ? saved.map((each) => (readService(each)?.ref === replaced ? { service, ref } : each))
         : [...saved, { service, ref }],
     );
     return replaced === ref ? undefined : replaced;
@@ -896,21 +902,22 @@ export class SettingsStore {
   /** Removes a service and its switch; answers its key's reference, for its caller to forget. */
   removeWebSearchService(service: SearchService): string | undefined {
     const saved = this.savedServices() ?? [];
-    const removed = saved.find((each) => each.service === service);
+    const removed = this.knownServices().find((each) => each.service === service);
     if (!removed) return undefined;
-    this.setServices(saved.filter((each) => each.service !== service));
+    this.setServices(saved.filter((each) => readService(each)?.service !== service));
     return removed.ref;
   }
 
   /** Records whether a service refused the key under `ref`; a key replaced since is left alone. */
   markWebSearchKey(service: SearchService, ref: string, refused: boolean): void {
     const saved = this.savedServices() ?? [];
-    const at = saved.find((each) => each.service === service && each.ref === ref);
+    const at = this.knownServices().find((each) => each.service === service && each.ref === ref);
     if (!at || (at.refused === true) === refused) return;
     this.setServices(
       saved.map((each) => {
-        if (each !== at) return each;
-        const { refused: _was, ...rest } = each;
+        const read = readService(each);
+        if (read?.service !== service || read.ref !== ref) return each;
+        const { refused: _was, ...rest } = read;
         return refused ? { ...rest, refused: true as const } : rest;
       }),
     );
@@ -918,12 +925,12 @@ export class SettingsStore {
 
   /**
    * Every saved service's key reference, a newer build's services included,
-   * or undefined when the saved value cannot be read, so Secrets forgets no
-   * key a damaged value may name.
+   * or undefined when the saved value or any entry in it cannot be read, so
+   * Secrets forgets no key it may name.
    */
   readWebSearchKeys(): { service: string; ref: string }[] | undefined {
-    if (!this.has("web-search-services")) return [];
-    return this.savedServices();
+    const read = this.savedServices()?.map(readService);
+    return read?.every((each) => each !== undefined) ? read : undefined;
   }
 
   /** The plan rows' and Exa Free's switches; a value this build cannot read reads as none switched. */
@@ -932,8 +939,8 @@ export class SettingsStore {
     return parsed.success ? parsed.data : {};
   }
 
-  /** The saved services, or undefined when the value cannot be read. */
-  private savedServices(): SavedService[] | undefined {
+  /** The saved entries as written, or undefined when the list cannot be read. */
+  private savedServices(): unknown[] | undefined {
     if (!this.has("web-search-services")) return [];
     const parsed = savedServicesSchema.safeParse(this.get("web-search-services"));
     return parsed.success ? parsed.data.services : undefined;
@@ -942,19 +949,22 @@ export class SettingsStore {
   /** The saved services this build can search with, each once, in the order added. */
   private knownServices(): (SavedService & { service: SearchService })[] {
     const seen = new Set<string>();
-    return (this.savedServices() ?? []).filter(
-      (each): each is SavedService & { service: SearchService } =>
-        searchServiceSchema.safeParse(each.service).success &&
-        !seen.has(each.service) &&
-        Boolean(seen.add(each.service)),
-    );
+    return (this.savedServices() ?? [])
+      .map(readService)
+      .filter(
+        (each): each is SavedService & { service: SearchService } =>
+          each !== undefined &&
+          searchServiceSchema.safeParse(each.service).success &&
+          !seen.has(each.service) &&
+          Boolean(seen.add(each.service)),
+      );
   }
 
   /**
    * Writes the services, keeping the row's other fields as read. A value it
    * cannot read is never written over, since it may name keys in Secrets.
    */
-  private setServices(services: SavedService[]): void {
+  private setServices(services: unknown[]): void {
     const parsed = savedServicesSchema.safeParse(this.get("web-search-services"));
     if (this.has("web-search-services") && !parsed.success)
       throw new Error("The saved web search services cannot be read.");

@@ -291,9 +291,10 @@ The format revision therefore stays at 1.
 
 The Web search list keeps the plan rows' and Exa Free's switches under the settings key `web-search`, and each service added with the person's key under `web-search-services`: its name, its switch when off, whether its key was refused, and its key's Secrets reference, never the key (`docs/web-search.md`, "Services you add").
 A build without added services rewrites `web-search` whole and never reads `web-search-services`, so its switches leave the services as they are, and going back to a newer build shows them again.
-A service a newer build added is kept with its switch and key, left out of the list and of searches, and its key is not forgotten.
+Each entry is read on its own: a service a newer build added, or an entry it wrote in another shape, is kept as written, left out of the list and of searches, and while any entry cannot be read no key is forgotten.
 A damaged `web-search-services` value reads as no service added, forgets no key and is never written over, so adding a service fails while it cannot be read.
 Each key's vault record carries `consumer: "web-search"` (`docs/secrets.md`, "App sign-ins"), which an older build's check refuses, so that build leaves the record out of Secrets, never forgets it, and makes no recovery archive while one exists.
+A recovery archive this build makes while such a key exists, the sealed copy for a computer that keeps one included, carries `consumer: "web-search"` too, and a build that knows only `usage-report` refuses that archive under its strict schema.
 
 ## An ask's how-to in waiting asks
 

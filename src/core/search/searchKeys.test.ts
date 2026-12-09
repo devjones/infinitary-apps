@@ -197,6 +197,36 @@ describe("a search service's key", () => {
     ]);
   });
 
+  it("lists and adds services beside an entry a newer build wrote in another shape, keeps it, and then forgets no key", async () => {
+    // A server a newer build may add takes an address, not a key.
+    const stand = await brave(() => PAGES);
+    const { secrets, db, settings, keys } = setup(stand.url);
+    await keys.add("brave", KEY);
+    const other = { service: "a-newer-server", address: "http://192.168.1.20:8080" };
+    const row = db
+      .prepare("SELECT value FROM settings WHERE key = ?")
+      .get("web-search-services") as { value: string };
+    const saved = JSON.parse(row.value) as { services: unknown[] };
+    db.prepare("UPDATE settings SET value = ? WHERE key = ?").run(
+      JSON.stringify({ services: [...saved.services, other] }),
+      "web-search-services",
+    );
+    expect(settings.getWebSearch()).toEqual({ added: ["brave"] });
+    expect(await keys.add("exa-key", "invented-exa-key")).toEqual({ added: true });
+    expect(settings.getWebSearch()).toEqual({ added: ["brave", "exa-key"] });
+    const written = db
+      .prepare("SELECT value FROM settings WHERE key = ?")
+      .get("web-search-services") as { value: string };
+    expect((JSON.parse(written.value) as { services: unknown[] }).services).toContainEqual(other);
+    const left = await secrets.keys.keepHidden({
+      label: "Web search: Brave Search",
+      value: Buffer.from("invented-left-key", "utf8"),
+      consumer: "web-search",
+    });
+    await secrets.keys.view();
+    expect((await secrets.entries()).map((entry) => entry.ref)).toContain(left);
+  });
+
   it("refuses an empty key, and a run that keeps no Secrets", async () => {
     const stand = await brave(() => PAGES);
     const { keys } = setup(stand.url);
