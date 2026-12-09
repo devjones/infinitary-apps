@@ -5240,6 +5240,7 @@ settingsPolicyAutoReviewRules	allow,environment,hardDeny,softDeny
 settingsPolicyBrowser		
 settingsPolicyBrowserEngine		
 settingsPolicyBrowserEngineOff		
+settingsPolicyBrowserEngineOffBrowserOff		
 settingsPolicyBrowserOff		
 settingsPolicyDiagnostics		
 settingsPolicyDiagnosticsOff		

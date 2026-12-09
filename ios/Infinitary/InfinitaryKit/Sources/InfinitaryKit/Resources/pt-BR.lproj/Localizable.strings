@@ -5047,6 +5047,7 @@
 "settingsPolicyBrowser" = "Navegadores das tarefas";
 "settingsPolicyBrowserEngine" = "Mecanismo de navegador integrado";
 "settingsPolicyBrowserEngineOff" = "Desativado. O navegador da tripulação só abre em um Chrome ou Edge instalado, com um perfil novo para cada navegador.";
+"settingsPolicyBrowserEngineOffBrowserOff" = "Desativado. Os navegadores das tarefas também estão desativados, então a tripulação não abre nenhum navegador, nem mesmo um Chrome ou Edge instalado.";
 "settingsPolicyBrowserOff" = "Desativados. A tripulação não abre nenhuma página da web em um navegador próprio.";
 "settingsPolicyDiagnostics" = "Diagnóstico";
 "settingsPolicyDiagnosticsOff" = "Desativado. O Infinitary não envia diagnóstico deste computador nem dos telefones pareados a ele.";

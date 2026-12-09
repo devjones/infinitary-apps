@@ -5246,6 +5246,7 @@ object PhoneMessages {
     fun `settingsPolicyBrowser`(): String = PhoneWords.format("settingsPolicyBrowser", listOf())
     fun `settingsPolicyBrowserEngine`(): String = PhoneWords.format("settingsPolicyBrowserEngine", listOf())
     fun `settingsPolicyBrowserEngineOff`(): String = PhoneWords.format("settingsPolicyBrowserEngineOff", listOf())
+    fun `settingsPolicyBrowserEngineOffBrowserOff`(): String = PhoneWords.format("settingsPolicyBrowserEngineOffBrowserOff", listOf())
     fun `settingsPolicyBrowserOff`(): String = PhoneWords.format("settingsPolicyBrowserOff", listOf())
     fun `settingsPolicyDiagnostics`(): String = PhoneWords.format("settingsPolicyDiagnostics", listOf())
     fun `settingsPolicyDiagnosticsOff`(): String = PhoneWords.format("settingsPolicyDiagnosticsOff", listOf())

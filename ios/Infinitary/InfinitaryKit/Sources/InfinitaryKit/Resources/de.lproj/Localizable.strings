@@ -5047,6 +5047,7 @@
 "settingsPolicyBrowser" = "Aufgabenbrowser";
 "settingsPolicyBrowserEngine" = "Eingebaute Browser-Engine";
 "settingsPolicyBrowserEngineOff" = "Aus. Der Browser der Crew öffnet sich nur in einem installierten Chrome oder Edge, für jeden Browser in einem neuen Profil.";
+"settingsPolicyBrowserEngineOffBrowserOff" = "Aus. Auch die Aufgabenbrowser sind aus, also öffnet die Crew keinen Browser, auch kein installiertes Chrome oder Edge.";
 "settingsPolicyBrowserOff" = "Aus. Die Crew öffnet keine Webseite in einem eigenen Browser.";
 "settingsPolicyDiagnostics" = "Diagnose";
 "settingsPolicyDiagnosticsOff" = "Aus. Infinitary sendet keine Diagnose von diesem Computer oder den damit gekoppelten Telefonen.";

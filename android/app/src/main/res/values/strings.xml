@@ -5825,6 +5825,7 @@
     <string name="settingsPolicyBrowser">Task browsers</string>
     <string name="settingsPolicyBrowserEngine">Built-in browser engine</string>
     <string name="settingsPolicyBrowserEngineOff">Off. The crew\'s browser opens only in an installed Chrome or Edge, in a fresh profile for each browser.</string>
+    <string name="settingsPolicyBrowserEngineOffBrowserOff">Off. Task browsers are off too, so the crew opens no browser, not even an installed Chrome or Edge.</string>
     <string name="settingsPolicyBrowserOff">Off. The crew opens no web page in a browser of its own.</string>
     <string name="settingsPolicyDiagnostics">Diagnostics</string>
     <string name="settingsPolicyDiagnosticsOff">Off. Infinitary sends no Diagnostics from this computer or the phones paired with it.</string>

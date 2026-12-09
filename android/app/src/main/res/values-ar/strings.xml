@@ -6601,6 +6601,7 @@
     <string name="settingsPolicyBrowser">متصفحات المهام</string>
     <string name="settingsPolicyBrowserEngine">محرك المتصفح المدمج</string>
     <string name="settingsPolicyBrowserEngineOff">متوقف. لا يُفتح متصفح الطاقم إلا في Chrome أو Edge مثبّت، بملف تعريف جديد لكل متصفح.</string>
+    <string name="settingsPolicyBrowserEngineOffBrowserOff">متوقف. متصفحات المهام متوقفة أيضًا، لذا لا يفتح الطاقم أي متصفح، ولا حتى Chrome أو Edge مثبّتًا.</string>
     <string name="settingsPolicyBrowserOff">متوقفة. لا يفتح الطاقم أي صفحة ويب في متصفح خاص به.</string>
     <string name="settingsPolicyDiagnostics">التشخيص</string>
     <string name="settingsPolicyDiagnosticsOff">متوقف. لا يرسل Infinitary أي تشخيص من هذا الحاسوب أو من الهواتف المقترنة به.</string>

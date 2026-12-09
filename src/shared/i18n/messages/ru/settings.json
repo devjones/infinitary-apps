@@ -1295,6 +1295,7 @@
   "settingsPolicyBrowser": "Браузеры задач",
   "settingsPolicyBrowserEngine": "Встроенный движок браузера",
   "settingsPolicyBrowserEngineOff": "Отключён. Браузер экипажа открывается только в установленном Chrome или Edge, для каждого браузера в новом профиле.",
+  "settingsPolicyBrowserEngineOffBrowserOff": "Отключён. Браузеры задач тоже отключены, поэтому экипаж не открывает ни один браузер, даже установленный Chrome или Edge.",
   "settingsPolicyBrowserOff": "Отключены. Экипаж не открывает веб-страницы в собственном браузере.",
   "settingsPolicyDiagnostics": "Диагностика",
   "settingsPolicyDiagnosticsOff": "Отключена. Infinitary не отправляет диагностику с этого компьютера и связанных с ним телефонов.",

@@ -5047,6 +5047,7 @@
 "settingsPolicyBrowser" = "任務瀏覽器";
 "settingsPolicyBrowserEngine" = "內建瀏覽器引擎";
 "settingsPolicyBrowserEngineOff" = "已關閉。船員的瀏覽器只在已安裝的 Chrome 或 Edge 中開啟，每個瀏覽器使用一個新的設定檔。";
+"settingsPolicyBrowserEngineOffBrowserOff" = "已關閉。任務瀏覽器也已關閉，所以船員不會開啟任何瀏覽器，包括已安裝的 Chrome 或 Edge。";
 "settingsPolicyBrowserOff" = "已關閉。船員不會在自己的瀏覽器中開啟任何網頁。";
 "settingsPolicyDiagnostics" = "診斷";
 "settingsPolicyDiagnosticsOff" = "已關閉。Infinitary 不會從這台電腦或與它配對的手機傳送診斷。";

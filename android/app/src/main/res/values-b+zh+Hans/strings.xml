@@ -5631,6 +5631,7 @@
     <string name="settingsPolicyBrowser">任务浏览器</string>
     <string name="settingsPolicyBrowserEngine">内置浏览器引擎</string>
     <string name="settingsPolicyBrowserEngineOff">已关闭。船员的浏览器只在已安装的 Chrome 或 Edge 中打开，每个浏览器使用一个新的配置文件。</string>
+    <string name="settingsPolicyBrowserEngineOffBrowserOff">已关闭。任务浏览器也已关闭，所以船员不会打开任何浏览器，包括已安装的 Chrome 或 Edge。</string>
     <string name="settingsPolicyBrowserOff">已关闭。船员不会在自己的浏览器中打开任何网页。</string>
     <string name="settingsPolicyDiagnostics">诊断</string>
     <string name="settingsPolicyDiagnosticsOff">已关闭。Infinitary 不会从这台电脑或与它配对的手机发送诊断。</string>
