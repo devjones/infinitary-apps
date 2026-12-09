@@ -268,7 +268,6 @@ private fun CardRow(session: PhoneSession, stage: List<PhoneCard>, bodies: Mutab
  * One card: the Mac's raised surface with its head, its body in a sandboxed WebView, its choices, the reply row and the
  * thread. A choice, a reply and putting the card aside show at the tap; a refusal takes them back with the computer's words.
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun CardPage(session: PhoneSession, card: PhoneCard, shown: Boolean, keepsBody: Boolean, bodies: MutableMap<String, Int>) {
     val palette = LocalPalette.current
@@ -315,7 +314,7 @@ private fun CardPage(session: PhoneSession, card: PhoneCard, shown: Boolean, kee
 
     fun choose(action: JsonElement) {
         val id = action["id"].text ?: return
-        if (action["default"].flag && reading != null && reading?.get("answered") != reading?.get("of")) {
+        if (action["default"].flag && card.waitsOnAnswers(reading)) {
             session.say(PhoneMessages.`phoneCardsAnswerRequiredFirst`(), card.id); return
         }
         busy = true
@@ -430,30 +429,39 @@ private fun CardPage(session: PhoneSession, card: PhoneCard, shown: Boolean, kee
             },
             onRelease = { it.detach?.invoke(); it.close() },
         ) }
-        val actions = card.actions
-        val noteLabel = card.value["noteDone"]["label"].text.takeIf { actions.isEmpty() && !card.isPast }
-        if (actions.isNotEmpty() || noteLabel != null) {
-            // Choices that do not fit one line wrap onto the next, each line at the trailing edge, as the iPhone's row does.
-            FlowRow(
-                Modifier.fillMaxWidth().padding(horizontal = PhoneTheme.space3, vertical = PhoneTheme.space2),
-                horizontalArrangement = Arrangement.spacedBy(PhoneTheme.space2, Alignment.End),
-            ) {
-                noteLabel?.let { label ->
-                    PhoneButton(label, primary = true, enabled = !busy && refusal == null, tag = "note-done") { noteDone() }
-                }
-                // The default goes last, at the trailing edge.
-                for (action in actions.sortedBy { it["default"].flag }) {
-                    PhoneButton(
-                        action["label"].text ?: PhoneMessages.`phoneCardsChooseFallback`(),
-                        primary = action["default"].flag, danger = action["danger"].flag,
-                        enabled = !busy && refusal == null, tag = "card-action-${action["id"].text}",
-                    ) { choose(action) }
-                }
-            }
-        }
+        CardChoices(card, reading, enabled = !busy && refusal == null, onChoose = ::choose, onNoteDone = ::noteDone)
         ReplyRow(reply, refusal, onType = { drafts.type(card.id, it) }, onSend = ::send)
         threads[card.id]?.let { Thread(it) }
         Spacer(Modifier.height(PhoneTheme.space3))
+    }
+}
+
+/**
+ * The card's foot: its choices, or a live note's one button. The default is drawn muted while the body's reading counts
+ * a required question with no answer, the same rule its press checks, as on the iPhone.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun CardChoices(card: PhoneCard, reading: JsonElement?, enabled: Boolean, onChoose: (JsonElement) -> Unit, onNoteDone: () -> Unit) {
+    val actions = card.actions
+    val noteLabel = card.value["noteDone"]["label"].text.takeIf { actions.isEmpty() && !card.isPast }
+    if (actions.isEmpty() && noteLabel == null) return
+    val waits = card.waitsOnAnswers(reading)
+    // Choices that do not fit one line wrap onto the next, each line at the trailing edge, as the iPhone's row does.
+    FlowRow(
+        Modifier.fillMaxWidth().padding(horizontal = PhoneTheme.space3, vertical = PhoneTheme.space2),
+        horizontalArrangement = Arrangement.spacedBy(PhoneTheme.space2, Alignment.End),
+    ) {
+        noteLabel?.let { label -> PhoneButton(label, primary = true, enabled = enabled, tag = "note-done", onClick = onNoteDone) }
+        // The default goes last, at the trailing edge.
+        for (action in actions.sortedBy { it["default"].flag }) {
+            val default = action["default"].flag
+            PhoneButton(
+                action["label"].text ?: PhoneMessages.`phoneCardsChooseFallback`(),
+                primary = default, danger = action["danger"].flag, muted = default && waits,
+                enabled = enabled, tag = "card-action-${action["id"].text}",
+            ) { onChoose(action) }
+        }
     }
 }
 
