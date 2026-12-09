@@ -487,7 +487,7 @@ export function secretRowsBody(
     .secret-request code { font-family:var(--font-mono); font-size:var(--text-sm); color:var(--fg-1); }
     .secret-request .inf-ask-call { white-space:normal; overflow-wrap:anywhere; }
     .secret-row-secrets { list-style:none; margin:var(--space-1) 0 0; padding:0; display:grid; row-gap:2px; font-size:var(--text-sm); }
-    .secret-request-as { margin-left:6px; color:var(--fg-3); }
+    .secret-request-as { margin-inline-start:6px; color:var(--fg-3); }
     .secret-row-task { margin:var(--space-1) 0 0; font-size:var(--text-sm); color:var(--fg-3); }
     .secret-row-checked { margin:var(--space-1) 0 0; padding:0; border:0; border-radius:0; }
     .secret-row-checked summary { font-size:var(--text-sm); font-weight:400; color:var(--fg-2); }
@@ -499,7 +499,7 @@ export function secretRowsBody(
     .secret-request-none { margin:var(--space-4) 0 var(--space-2); }
     @media (max-width:480px) {
       .secret-request-deep > div { grid-template-columns:minmax(0,1fr); row-gap:2px; }
-      .secret-request-as { display:block; margin-left:0; }
+      .secret-request-as { display:block; margin-inline-start:0; }
     }
   </style>
   <div class="secret-request secret-rows">
