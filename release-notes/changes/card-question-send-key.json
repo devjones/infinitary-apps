@@ -11,7 +11,7 @@
         "light": "card-question-send-key-light.webp",
         "alt": "A decision card with South Basin picked, its thread showing the reply just sent with its settings, and Chat showing ⌘⏎ while a question field has focus"
       },
-      "docsSite": ["cards-and-decisions", "keyboard"],
+      "docsSite": ["cards-and-decisions"],
       "provenance": { "origin": "change" }
     }
   ],
