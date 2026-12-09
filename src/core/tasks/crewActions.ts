@@ -3,11 +3,10 @@ import { basename } from "node:path";
 import * as m from "@shared/i18n/messages.generated";
 import type { TaskActionLine } from "@shared/tasks";
 import { cutText } from "@shared/textCut";
-import { ROUTED_SEARCH } from "@shared/webSearch";
+import { ROUTED_SEARCH, WEB_SEARCH_SOURCE_NAMES } from "@shared/webSearch";
 import { runsTaskCommand } from "../axi/names";
 import { CLAUDE_WEB_SEARCH_TOOL, WEB_SEARCH_OFF_REFUSAL } from "../claude/claudeClientTools";
 import { redactObserveText } from "../observe/redact";
-import { WEB_SEARCH_SOURCE_NAMES } from "../search/webSearchService";
 import {
   bareToolName,
   type SessionDialect,

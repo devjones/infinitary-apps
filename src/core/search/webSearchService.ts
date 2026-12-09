@@ -4,6 +4,7 @@ import {
   type ServedWebSearch,
   searchOrder,
   servedWebSearch,
+  WEB_SEARCH_SOURCE_NAMES,
   type WebSearchChoice,
   type WebSearchPlanRow,
   type WebSearchRow,
@@ -65,14 +66,6 @@ export type WebSearchServiceOptions = {
     usage: FmUsage;
   }): void;
   now?: () => number;
-};
-
-/** Each row's name in the answers a crewmate reads and the lines that show its search. */
-// i18n-exempt: served to a crewmate model; the rows' own names
-export const WEB_SEARCH_SOURCE_NAMES: Record<WebSearchRow, string> = {
-  codex: "Codex",
-  claude: "Claude",
-  exa: "Exa Free",
 };
 
 export type WebSearchAnswer = { text: string; isError: boolean; source?: WebSearchRow };

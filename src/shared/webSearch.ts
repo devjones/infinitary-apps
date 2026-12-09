@@ -16,6 +16,15 @@ import {
  */
 export const WEB_SEARCH_ROWS = ["codex", "claude", "exa"] as const;
 export type WebSearchRow = (typeof WEB_SEARCH_ROWS)[number];
+
+/** Each row's name in the answers a crewmate reads and the lines that show its search. */
+// i18n-exempt: served to a crewmate model; the rows' own names
+export const WEB_SEARCH_SOURCE_NAMES: Record<WebSearchRow, string> = {
+  codex: "Codex",
+  claude: "Claude",
+  exa: "Exa Free",
+};
+
 export const webSearchRowSchema = z.enum(WEB_SEARCH_ROWS);
 
 /** A plan row's provider: an account of it serves that row's searches. */
