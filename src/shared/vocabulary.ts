@@ -254,9 +254,11 @@ export function roundLinesWords(lines: {
   deleted: number;
   generated?: { added: number; deleted: number };
 }): string {
+  // i18n-exempt: served to the crew, stays English
   const written = `${changeLinesShortWords(lines.added, lines.deleted)} lines`;
   return lines.generated
-    ? `${written}, and ${changeLinesShortWords(lines.generated.added, lines.generated.deleted)} in generated files`
+    ? // i18n-exempt: served to the crew, stays English
+      `${written}, and ${changeLinesShortWords(lines.generated.added, lines.generated.deleted)} in generated files`
     : written;
 }
 

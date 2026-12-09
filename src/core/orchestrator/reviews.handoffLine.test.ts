@@ -207,7 +207,9 @@ describe("a review handoff on the record (#357, relay-lines)", () => {
         findings: [F1],
       });
       await tick();
-      expect(handoffLines(taskId)).toEqual([{ added: 4, deleted: 0, generated: { added: 2, deleted: 0 } }]);
+      expect(handoffLines(taskId)).toEqual([
+        { added: 4, deleted: 0, generated: { added: 2, deleted: 0 } },
+      ]);
       expect(activity(taskId)).toEqual([
         `Review round 1 at ${first.slice(0, 7)} found 1 thing to fix; the app sent it to the crewmate. The change at ${first.slice(0, 7)} counts +4 −0 lines, and +2 −0 in generated files.`,
       ]);

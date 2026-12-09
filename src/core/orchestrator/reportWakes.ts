@@ -583,6 +583,7 @@ export function reviewHandoffOf(facts: { kind: string }): ReviewHandoffData | un
 
 export const REPORT_WORDS: KindWords<ReportFacts> = {
   "review-handoff": (facts) => {
+    // i18n-exempt: served to the crewmate in its handoff, stays English
     return `Host handoff from ${facts.from} at ${facts.head}: ${facts.excerpt}${facts.lines ? `\nThe host counted the whole change at ${facts.head}: ${roundLinesWords(facts.lines)}.` : ""}${facts.findings?.length ? `\n${facts.stage === "card" ? "Findings for the captain" : "Auto-fix findings"}:\n${facts.findings.map((line) => `- ${line}`).join("\n")}` : ""}${facts.history?.length ? `\n${renderReviewHistory(facts.history)}\n` : ""}\n${REVIEW_HANDOFF_NEXT[facts.stage]}`;
   },
   "requested-response": (facts) =>

@@ -267,6 +267,7 @@ function historyLine(entry: ReviewHistoryEntry): string {
   switch (entry.kind) {
     case "round": {
       const at = entry.head ? ` at ${entry.head.slice(0, 7)}` : "";
+      // i18n-exempt: served to the reviewer and the first mate, stays English
       const size = entry.lines ? ` on a change of ${roundLinesWords(entry.lines)}` : "";
       return [
         `- Review ${entry.review} returned ${entry.verdict}${at}${size}${entry.findings.length === 0 ? " with no findings." : ":"}`,
