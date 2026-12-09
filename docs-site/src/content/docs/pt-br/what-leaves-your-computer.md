@@ -15,13 +15,13 @@ source:
   "#your-companys-usage-reporting":
     "66757e1c14178b2d"
   "#your-own-usage-reporting":
-    "a66d91812b7b4e9d"
+    "d2c1673e20be1e05"
   "#update-checks":
     "dc02838934dd39d1"
   "#dictation":
     "50cb335e9e7c664b"
   "#diagnostics-the-one-switch-that-sends-to-us":
-    "c520daaae0b35be9"
+    "f428f27ace54b452"
   "#feedback-you-send":
     "76ea584a5bb6d80a"
   "#secrets":
@@ -97,6 +97,7 @@ Ela envia a cada dez minutos, e mais uma vez ao sair.
 Ela envia por OTLP/HTTP, ou por OTLP/gRPC quando você o escolhe em **Protocolo**.
 Os cabeçalhos que a ferramenta pede, como um token, ficam em Segredos e só vão para esse endereço.
 Ajustes → **Uso** diz para onde ele vai, e Remover o interrompe.
+Em um computador que a sua organização gerencia, o administrador dela pode desativar isso: a linha passa a mostrar **Desativado** e de onde vem a política, uma conexão salva não envia nada, e só **Remover** continua disponível.
 
 ## Verificações de atualização {#update-checks}
 
@@ -137,6 +138,7 @@ Seu celular não envia nada por conta própria; seu computador envia os eventos 
 Para ver exatamente o que sairia, abra **O que sairia deste computador** em **Compartilhamento**.
 Ele mostra o ID de instalação, o que aguarda envio, o que foi enviado e todos os eventos que o Diagnóstico pode enviar.
 Desligue o **Diagnóstico**, e nada mais é registrado nem enviado.
+Em um computador que a sua organização gerencia, o administrador dela pode desativar o **Diagnóstico**: a linha passa a mostrar **Desativado** e de onde vem a política no lugar do botão, e nada é registrado nem enviado.
 
 ## O feedback que você envia {#feedback-you-send}
 

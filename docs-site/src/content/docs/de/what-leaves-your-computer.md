@@ -15,13 +15,13 @@ source:
   "#your-companys-usage-reporting":
     "66757e1c14178b2d"
   "#your-own-usage-reporting":
-    "a66d91812b7b4e9d"
+    "d2c1673e20be1e05"
   "#update-checks":
     "dc02838934dd39d1"
   "#dictation":
     "50cb335e9e7c664b"
   "#diagnostics-the-one-switch-that-sends-to-us":
-    "c520daaae0b35be9"
+    "f428f27ace54b452"
   "#feedback-you-send":
     "76ea584a5bb6d80a"
   "#secrets":
@@ -97,6 +97,7 @@ Sie schickt alle zehn Minuten und noch einmal, wenn du die App beendest.
 Sie schickt über OTLP/HTTP oder, wenn du es unter **Protokoll** wählst, über OTLP/gRPC.
 Header, die das Werkzeug verlangt, etwa ein Token, bleiben in Geheimnisse und gehen nur an diese Adresse.
 Einstellungen → **Nutzung** nennt, wohin sie geht, und Entfernen beendet sie.
+Auf einem Computer, den deine Organisation verwaltet, kann ihr Administrator das ausschalten: Die Zeile zeigt dann **Aus** und woher die Richtlinie kommt, eine gespeicherte Verbindung sendet nichts, und nur **Entfernen** bleibt.
 
 ## Suche nach Updates {#update-checks}
 
@@ -137,6 +138,7 @@ Dein Telefon sendet selbst nichts; dein Computer sendet seine Ereignisse unter d
 Um genau zu sehen, was gehen würde, öffne unter **Teilen** den Eintrag **Was dieser Computer verlassen würde**.
 Er zeigt die Installations-ID, was auf das Senden wartet, was gesendet wurde und jedes Ereignis, das die Diagnose senden kann.
 Schalte **Diagnose** aus, und nichts wird mehr aufgezeichnet oder gesendet.
+Auf einem Computer, den deine Organisation verwaltet, kann ihr Administrator **Diagnose** ausschalten: Die Zeile zeigt dann statt des Schalters **Aus** und woher die Richtlinie kommt, und nichts wird aufgezeichnet oder gesendet.
 
 ## Feedback, das du sendest {#feedback-you-send}
 

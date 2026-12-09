@@ -108,7 +108,7 @@ Diagnostics and the reporting connection leave from the computer that keeps them
 ## A refused change
 
 Every writer of a part a key turns off refuses with `PolicyLocked` (`src/shared/managedPolicy.ts`), which carries the key and a reason naming the organization and the setting, in the person's language.
-The sharing service refuses turning Diagnostics on or off, and the reporting connection refuses a save; a window, the first mate's settings actions and any other caller reach these through the same channels, so they read the same refusal.
+The sharing service refuses turning Diagnostics on, while turning it off is the person's own choice and is taken, and the reporting connection refuses a save; a window, the first mate's settings actions and any other caller reach these through the same channels, so they read the same refusal.
 Removing a saved reporting connection is never refused, since it only stops sending and forgets.
 
 ## In Settings

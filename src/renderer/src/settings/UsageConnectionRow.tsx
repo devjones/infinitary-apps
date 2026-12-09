@@ -79,6 +79,19 @@ export function UsageConnectionRow() {
   const focusAfter = useFocusAfter(() => document.querySelector(ROW), [view, editing, armed]);
   if (view === undefined) return null;
   const host = view ? new URL(view.endpoint).host : null;
+  const removeButton = (
+    <Button
+      variant="ghost"
+      size="sm"
+      data-usage-connection-remove=""
+      onClick={() => {
+        setArmed(true);
+        focusAfter("[data-usage-connection-confirm]");
+      }}
+    >
+      {m.settingsUsageConnectionRemove()}
+    </Button>
+  );
   return (
     <SettingRow
       id="usage-connection"
@@ -155,19 +168,7 @@ export function UsageConnectionRow() {
         editing || armed ? null : locked ? (
           <div className="fm-usage-conn-acts">
             <PolicyLockedValue>{m.settingsPolicyOff()}</PolicyLockedValue>
-            {view ? (
-              <Button
-                variant="ghost"
-                size="sm"
-                data-usage-connection-remove=""
-                onClick={() => {
-                  setArmed(true);
-                  focusAfter("[data-usage-connection-confirm]");
-                }}
-              >
-                {m.settingsUsageConnectionRemove()}
-              </Button>
-            ) : null}
+            {view ? removeButton : null}
           </div>
         ) : view ? (
           <div className="fm-usage-conn-acts">
@@ -179,16 +180,7 @@ export function UsageConnectionRow() {
             >
               {m.settingsUsageConnectionEdit()}
             </Button>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => {
-                setArmed(true);
-                focusAfter("[data-usage-connection-confirm]");
-              }}
-            >
-              {m.settingsUsageConnectionRemove()}
-            </Button>
+            {removeButton}
           </div>
         ) : (
           <Button

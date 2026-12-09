@@ -664,24 +664,40 @@ describe("SharingService - an administrator's policy", () => {
     });
   });
 
-  it("refuses turning the switch either way, naming the organization", () => {
+  it("refuses turning the switch on, naming the organization", () => {
     const { service, lock } = locked();
     service.start();
     lock(true);
-    for (const enabled of [true, false]) {
-      let refused: unknown;
-      try {
-        service.setSwitch("diagnostics", enabled);
-      } catch (caught) {
-        refused = caught;
-      }
-      expect(refused).toBeInstanceOf(PolicyLocked);
-      expect((refused as PolicyLocked).key).toBe("disableDiagnostics");
-      expect((refused as Error).message).toBe(
-        m.settingsPolicyRefused({ setting: m.settingsPolicyDiagnostics() }),
-      );
+    let refused: unknown;
+    try {
+      service.setSwitch("diagnostics", true);
+    } catch (caught) {
+      refused = caught;
     }
+    expect(refused).toBeInstanceOf(PolicyLocked);
+    expect((refused as PolicyLocked).key).toBe("disableDiagnostics");
+    expect((refused as Error).message).toBe(
+      m.settingsPolicyRefused({ setting: m.settingsPolicyDiagnostics() }),
+    );
     expect(service.setSwitch("contribution", false).contribution.enabled).toBe(false);
+  });
+
+  // The review of this change: off asked for during the lock is the person's
+  // own choice, so it is taken and still holds once the policy lets go.
+  it("takes turning the switch off, and the off holds after the policy lets go", async () => {
+    const { service, raw, settings, lock } = locked();
+    service.start();
+    service.markViewed("diagnostics");
+    await drain();
+    const sentBefore = raw.sent.length;
+    lock(true);
+    expect(service.setSwitch("diagnostics", false).diagnosticsLocked).toBe(true);
+    expect(settings.getSharing().diagnostics).toMatchObject({ enabled: false, installId: null });
+    lock(false);
+    service.record({ name: "main_agent_turn_end", data: { trigger: "captain" } });
+    await drain();
+    expect(raw.sent.length).toBe(sentBefore);
+    expect(service.get().diagnostics).toMatchObject({ enabled: false, installId: null });
   });
 
   it("letting go follows the person's switch again under a new install ID, never the old one", async () => {

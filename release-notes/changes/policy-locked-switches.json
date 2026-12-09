@@ -11,7 +11,9 @@
         "light": "policy-locked-switches-light.webp",
         "alt": "Settings, General: Set by your organization lists Diagnostics and Usage reporting as Off from the configuration profile, and the Diagnostics row under Sharing reads Off in place of its switch, set by your organization"
       },
-      "noDocsSite": "No docs site page covers an administrator's policy yet; the administrator guide, a page of its own, will list every key.",
+      "docsSite": [
+        "what-leaves-your-computer"
+      ],
       "provenance": {
         "origin": "change"
       }

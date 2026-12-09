@@ -183,7 +183,9 @@ export class SharingService {
    * been shown what it sends (`markViewed`).
    */
   setSwitch(channel: SharingChannel, enabled: boolean): SharingView {
-    if (channel === "diagnostics" && this.diagnosticsLocked())
+    // Only turning it on is the organization's to refuse: off is the person's
+    // own choice, and it holds once the policy lets go.
+    if (channel === "diagnostics" && enabled && this.diagnosticsLocked())
       throw new PolicyLocked("disableDiagnostics");
     if (channel === "contribution" && enabled && !this.terms.published) return this.get();
     const state = this.state();

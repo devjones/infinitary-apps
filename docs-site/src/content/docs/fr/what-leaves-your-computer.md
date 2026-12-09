@@ -15,13 +15,13 @@ source:
   "#your-companys-usage-reporting":
     "66757e1c14178b2d"
   "#your-own-usage-reporting":
-    "a66d91812b7b4e9d"
+    "d2c1673e20be1e05"
   "#update-checks":
     "dc02838934dd39d1"
   "#dictation":
     "50cb335e9e7c664b"
   "#diagnostics-the-one-switch-that-sends-to-us":
-    "c520daaae0b35be9"
+    "f428f27ace54b452"
   "#feedback-you-send":
     "76ea584a5bb6d80a"
   "#secrets":
@@ -97,6 +97,7 @@ Elle envoie toutes les dix minutes, et une dernière fois quand vous quittez.
 Elle envoie en OTLP/HTTP, ou en OTLP/gRPC si vous le choisissez sous **Protocole**.
 Les en-têtes que l’outil demande, comme un jeton, sont gardés dans Secrets et envoyés seulement à cette adresse.
 Réglages → **Utilisation** indique où il va, et Retirer l’arrête.
+Sur un ordinateur que gère votre organisation, son administrateur peut désactiver cela : la ligne affiche alors **Désactivé** et d’où vient la politique, une connexion enregistrée n’envoie rien, et seul **Retirer** reste proposé.
 
 ## Les recherches de mises à jour {#update-checks}
 
@@ -137,6 +138,7 @@ Votre téléphone n’envoie rien lui-même ; votre ordinateur envoie ses év�
 Pour voir exactement ce qui partirait, ouvrez **Ce qui quitterait cet ordinateur** sous **Partage**.
 Cela affiche l’identifiant d’installation, ce qui attend d’être envoyé, ce qui a été envoyé, et chaque événement que Diagnostics peut envoyer.
 Désactivez **Diagnostics**, et plus rien n’est enregistré ni envoyé.
+Sur un ordinateur que gère votre organisation, son administrateur peut désactiver **Diagnostics** : la ligne affiche alors **Désactivé** et d’où vient la politique à la place de l’interrupteur, et rien n’est enregistré ni envoyé.
 
 ## Les avis que vous envoyez {#feedback-you-send}
 
