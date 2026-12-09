@@ -72,15 +72,17 @@ import {
   FRAME_WATCHDOG_MISSES,
 } from "../../plugins/frames/frameController";
 import { giveFocusBack, takeFocusFromFrame } from "../../plugins/frames/frameFocus";
+import { ConversationCard } from "../ConversationCard";
 import { type CardStage, lendCardStage, notifyCardStage } from "../cardStage";
 import { dictationKeyTakenByPointer } from "../dictationKey";
 import { useCommandKeys } from "../keyHints";
 import { oncePressesHeard, pressesSoFar } from "../presses";
 import { firstTabbable, lastTabbable } from "../regions";
-import { foldRails, useShellLayout } from "../shellLayout";
+import { foldRails, type ShellLayout, useShellLayout } from "../shellLayout";
 import {
   type CenterView,
   CONVERSATION_ENTRY_ID,
+  type ConversationEntry,
   cardFindable,
   conversationShown,
   conversationStageEntry,
@@ -100,6 +102,7 @@ import { useShellStore } from "../store";
 import { TOP_BAR_HEIGHT } from "../TopBar";
 import { CardEdges, FocusEdge, FoldedRailTabs } from "./CardEdges";
 import { CardList } from "./CardList";
+import { COLUMN_ATTRIBUTE, lastColumn } from "./columnFocus";
 import { EntrySurface } from "./EntrySurface";
 import {
   drawnBody,
@@ -112,6 +115,17 @@ import {
 } from "./entryView";
 import { entryCrewmateWorking, entryWorking } from "./entryWorking";
 import type { StackedCardProps } from "./StackedCard";
+import { useColumnBand, useColumnFocusRequest } from "./useColumnFocus";
+import {
+  CARD_COLUMN,
+  CONVERSATION_COLUMN,
+  type ColumnBand,
+  columnBand,
+  columnPlaces,
+  columnsOnScreen,
+  keepsConversation,
+  LIST_COLUMN,
+} from "./viewColumns";
 import { listSlides, slideList, useViewTurn, viewStageMove } from "./viewTurn";
 
 /** Depth's one move: the stack's page duration, for its scale and its fade alike. */
@@ -127,6 +141,18 @@ const STAGE_CEILING = `calc(100vw - 2 * max(var(--occupied-rail-left, 0px), var(
 const MAXIMIZED_TOP = `calc(${TOP_BAR_HEIGHT}px + var(--space-4))`;
 /** The pager's own lane under a maximized card: its 10 px of air and its 28 px arrows. */
 const PAGER_LANE = 40;
+/**
+ * The card's column as the thread ladder reads it (`entryView`): a stage a
+ * full-size card wide with its margin and no docked panels.
+ */
+const CARD_COLUMN_LAYOUT: ShellLayout = {
+  windowWidth: CARD_COLUMN + THREAD_STAGE_MARGIN,
+  left: 0,
+  right: 0,
+  railsWidth: 0,
+};
+/** The conversation's column with nothing opened in it yet: the latest rounds. */
+const LATEST_ROUNDS: ConversationEntry = {};
 /**
  * The room a maximized card has, top to bottom: the window less the top bar,
  * 16 px of air at each end, and the pager's lane when there is a pager. It
@@ -287,11 +313,32 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
   const closeHeldEntry = useShellStore((s) => s.closeHeldEntry);
   const shown = stackOf({ cards, heldBackCardIds, records });
   const index = Math.min(cardIndex, shown.length - 1);
+  const layout = useShellLayout();
+  // Side by side (docs/renderer.md, "Side-by-side views"): from the room a
+  // full-size card leaves on the stage, the list and the conversation stand
+  // in columns of their own beside the card's. An empty stack shows the
+  // first mate alone.
+  const sideBySideViews = useShellStore((s) => s.sideBySideViews);
+  const band: ColumnBand =
+    sideBySideViews && shown.length > 0 ? columnBand(layout.windowWidth - layout.railsWidth) : 1;
+  const focusedView = useColumnBand(band);
+  const focusColumn = useShellStore((s) => s.focusColumn);
+  const closeConversation = useShellStore((s) => s.closeConversation);
+  const listColumn = useRef<HTMLDivElement>(null);
+  const conversationColumn = useRef<HTMLDivElement>(null);
   // The conversation, a view of the stage of its own (docs/renderer.md, "The
   // center views"), is drawn as an entry of the stage while it is shown, in
   // front of the stack's, which the pager still counts.
-  const conversation = useShellStore((s) => s.conversation);
-  const conversationOn = conversationShown({ conversation });
+  const keptConversation = useShellStore((s) => s.conversation);
+  // The render that drops columns draws what the drop rule leaves, before
+  // `standColumns` writes it, so no column the keyboard is in unmounts for a frame.
+  const dropping = band < useShellStore((s) => s.viewBand);
+  const conversation = !dropping
+    ? keptConversation
+    : keepsConversation(band, lastColumn())
+      ? (keptConversation ?? LATEST_ROUNDS)
+      : null;
+  const conversationOn = conversationShown({ conversation, viewBand: band });
   const conversationEntry = useMemo(
     () => (conversation && conversationOn ? conversationStageEntry(conversation) : undefined),
     [conversation, conversationOn],
@@ -303,7 +350,8 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
   const cardView = useShellStore((s) => s.cardView);
   const listOpen = useShellStore((s) => s.listOpen);
   const listView = cardView === "list";
-  const listing = card !== undefined && listRests({ cardView, listOpen, conversation });
+  const listing =
+    card !== undefined && listRests({ cardView, listOpen, conversation, viewBand: band });
   const showView = useShellStore((s) => s.showView);
   const lightListRow = useShellStore((s) => s.lightListRow);
   const openListRow = useShellStore((s) => s.openListRow);
@@ -363,10 +411,27 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
   }
   // The resting list is never maximized; the card keeps its size for when it opens.
   const maximized = !listing && isMaximized(sizeChoice.at, cardId, focusRequest);
-
-  const layout = useShellLayout();
+  // The views on screen side by side; a maximized card still takes the whole
+  // window, and Esc that restores it brings the columns back.
+  const columnViews = columnsOnScreen({
+    band,
+    count: shown.length,
+    conversation: conversation != null,
+  });
+  const sideColumns = maximized ? null : columnViews;
+  useColumnFocusRequest(
+    maximized,
+    () => {
+      setSizeChoice((choice) => ({ ...choice, at: null }));
+      if (keepCardsMaximized) setCardsMaximized(false);
+    },
+    listColumn,
+    conversationColumn,
+  );
   const facts: ViewFacts = {
-    layout,
+    // The card's column is a stage of its own, a full-size card wide, so a
+    // thread opens inside it, never over a column beside it.
+    layout: sideColumns ? CARD_COLUMN_LAYOUT : layout,
     threads,
     replyNotes,
     closedThreadIds,
@@ -1026,6 +1091,11 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
     if (isHeldEntry(card)) closeRecord();
     else closeCard(card.id, card);
   };
+  const conversationColumnSize: CardSize = {
+    maximized: false,
+    corner: cardCornerOf("window-panel"),
+    minimize: { run: closeConversation },
+  };
   const cardSize: CardSize | null = cardId
     ? {
         maximized,
@@ -1061,6 +1131,19 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
   useLayoutEffect(() => {
     shownCorner.current = cardId ? { id: cardId, lent: { size: cardSize, find: cardFind } } : null;
   });
+
+  // The main message and its strip stand under the card's column side by side.
+  const cardShift = (() => {
+    const place =
+      sideColumns && view
+        ? columnPlaces(sideColumns, view.width).find((column) => column.view === "stack")
+        : undefined;
+    return place ? place.left + place.width / 2 : 0;
+  })();
+  useLayoutEffect(() => {
+    if (useShellStore.getState().cardColumnShift !== cardShift)
+      useShellStore.setState({ cardColumnShift: cardShift });
+  }, [cardShift]);
 
   // The drawing a stack that just emptied is still dropping away, if any.
   const exit = card ? undefined : stage.outgoing?.view;
@@ -1216,14 +1299,22 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
 
   const beside = layerView.home === "beside";
   const lone = layerView.home === "none";
+  // Each column's place on the stage, the group centred (`columnPlaces`).
+  const places = sideColumns && card ? columnPlaces(sideColumns, layerView.width) : null;
+  const placeOf = (view: CenterView) => places?.find((place) => place.view === view);
+  const cardPlace = placeOf("stack");
+  const listPlace = placeOf("list");
+  const conversationPlace = placeOf("conversation");
   // The drag's upper bound is the room the stage gives now: a drag never
   // folds the docks, and a card they folded for can still be narrowed.
   const dragMax = Math.max(
     CARD_DRAG_MIN,
-    cardWidth(
-      folded ? layout.windowWidth : layout.windowWidth - layout.railsWidth,
-      CARD_SIZES.full,
-    ),
+    sideColumns
+      ? CARD_COLUMN
+      : cardWidth(
+          folded ? layout.windowWidth : layout.windowWidth - layout.railsWidth,
+          CARD_SIZES.full,
+        ),
   );
   // The lone-card tab returns the card to regular. Offer it only when that
   // exact placement unfolds the docks; a narrow window still needs them folded.
@@ -1236,12 +1327,13 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
     defaultCardSize === "full" || defaultCardSize === "maximized"
       ? CARD_SIZES.full
       : CARD_SIZES.wide;
-  const lines = listView
-    ? listLines(
-        { cards, heldBackCardIds, records },
-        cardsPutAside({ cards, letThroughCardIds, letThroughFocus, goingAsideCardIds }),
-      )
-    : null;
+  const lines =
+    listView || listPlace
+      ? listLines(
+          { cards, heldBackCardIds, records },
+          cardsPutAside({ cards, letThroughCardIds, letThroughFocus, goingAsideCardIds }),
+        )
+      : null;
   const workingIds = lines
     ? [...lines.entries, ...lines.aside]
         .filter((entry) => entryCrewmateWorking(entry, crewActivity))
@@ -1254,7 +1346,8 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
   const viewSwitch: CardViewSwitch | undefined =
     card && center
       ? {
-          current: center,
+          current: sideColumns ? (focusedView ?? "stack") : center,
+          ...(sideColumns ? { onScreen: sideColumns } : {}),
           views: offeredViews({ cards, heldBackCardIds, records }).map((to) => ({
             view: to,
             onPress: () => showView(to),
@@ -1309,6 +1402,48 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
           }
         />
       )}
+      {listPlace && lines && card && (
+        <div
+          ref={listColumn}
+          data-window-region="column"
+          {...{ [COLUMN_ATTRIBUTE]: "list" }}
+          tabIndex={-1}
+          style={{
+            position: "fixed",
+            top: STAGE_TOP,
+            left: `calc(50% + ${listPlace.left}px)`,
+            width: LIST_COLUMN,
+            transform: "translateY(-50%)",
+            outline: "none",
+          }}
+        >
+          <CardList
+            entries={lines.entries}
+            aside={lines.aside}
+            lit={index}
+            unreadIds={unreadCardIds}
+            workingIds={workingIds}
+            width={LIST_COLUMN}
+            resting={false}
+            column
+            minimizeAllKeys={minimizeAllKeys}
+            // A lit row's card shows beside the list at once; opening it
+            // puts the keyboard in the card's column.
+            onLight={lightListRow}
+            onOpen={(row) => {
+              lightListRow(row);
+              focusColumn("stack");
+            }}
+            onPutAside={(entry) => {
+              if (isHeldEntry(entry)) closeHeldEntry(entry.id);
+              else closeCard(entry.id, entry);
+            }}
+            onPutAllAside={putEveryCardAside}
+            onDone={(row) => void pressNote(row.id, row)}
+            onBringBack={(row) => void focusCard(row.id)}
+          />
+        </div>
+      )}
       <div
         // The layer is the stack's while a card is up; once the stack empties
         // it only holds the last drawing as it drops away.
@@ -1318,10 +1453,11 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
         data-card-width={layerCard.width ?? "wide"}
         data-card-size={shownCardSize(layerView.card)}
         data-card-maximized={maximized ? "" : undefined}
+        {...(cardPlace ? { [COLUMN_ATTRIBUTE]: "stack" } : {})}
         style={
           {
             position: "fixed",
-            left: "50%",
+            left: cardPlace ? `calc(50% + ${cardPlace.left + cardPlace.width / 2}px)` : "50%",
             // Lifted by half the composer's growth (docs/composer.md); a
             // maximized card hangs under the top bar instead.
             top: maximized ? MAXIMIZED_TOP : STAGE_TOP,
@@ -1358,7 +1494,7 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
           viewSwitch={viewSwitch}
           listing={listing || conversationOn}
         >
-          {lines && card && (
+          {lines && card && !sideColumns && (
             <div ref={listRef} data-card-list-stage="" style={depth(!listing, listWidth, sliding)}>
               <CardList
                 entries={lines.entries}
@@ -1390,7 +1526,7 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
             onPointerDownCapture={presentation.pressGeometry}
             onFocusCapture={presentation.cancelGeometry}
             style={
-              lines
+              lines && !sideColumns
                 ? depth(
                     listing,
                     layerView.width,
@@ -1539,6 +1675,32 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
         </CardStack>
         {maximized && <FocusEdge onFocus={() => focusRound("first")} />}
       </div>
+      {conversationPlace && (
+        <div
+          ref={conversationColumn}
+          data-window-region="column"
+          {...{ [COLUMN_ATTRIBUTE]: "conversation" }}
+          tabIndex={-1}
+          style={{
+            position: "fixed",
+            top: STAGE_TOP,
+            left: `calc(50% + ${conversationPlace.left}px)`,
+            width: CONVERSATION_COLUMN,
+            transform: "translateY(-50%)",
+            outline: "none",
+          }}
+        >
+          {/* In two columns it stands in place of the list, and its minus
+              gives the list back; in three it always stands. */}
+          <CardSizeContext.Provider value={band === 2 ? conversationColumnSize : null}>
+            <ConversationCard
+              entry={conversation ?? LATEST_ROUNDS}
+              width={CONVERSATION_COLUMN}
+              corner={band === 2}
+            />
+          </CardSizeContext.Provider>
+        </div>
+      )}
       {viewing?.log && (
         <LogReader
           title={viewing.title}

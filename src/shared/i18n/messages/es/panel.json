@@ -64,6 +64,7 @@
   "panelChangeRunbookCopy": "Hacer tu propia copia de un manual",
   "panelChangeShowInDock": "Mostrar en el Dock",
   "panelChangeShowWhatsNew": "Mostrar las novedades",
+  "panelChangeSideBySideViews": "Mostrar las vistas lado a lado en ventanas anchas",
   "panelChangeStartAtLogin": "Abrir al iniciar sesión",
   "panelChangeSummaryPoint": "Cuándo se resumen las conversaciones largas",
   "panelChangeTheme": "Tema",

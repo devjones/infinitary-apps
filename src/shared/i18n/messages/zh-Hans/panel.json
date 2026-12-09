@@ -64,6 +64,7 @@
   "panelChangeRunbookCopy": "复制一份自己的操作手册",
   "panelChangeShowInDock": "在程序坞中显示",
   "panelChangeShowWhatsNew": "显示新功能",
+  "panelChangeSideBySideViews": "在宽窗口中并排显示视图",
   "panelChangeStartAtLogin": "登录时启动",
   "panelChangeSummaryPoint": "长对话何时总结",
   "panelChangeTheme": "主题",

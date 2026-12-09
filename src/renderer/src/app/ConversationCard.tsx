@@ -476,12 +476,19 @@ export function ConversationCard({
   width,
   onDrawn,
   shown = true,
+  corner = true,
 }: {
   entry: ConversationEntry;
   width: number | string;
   onDrawn?: () => void;
   /** Whether this copy is the one the captain reads, not an unseen one, such as a drawing on its way out. */
   shown?: boolean;
+  /**
+   * Whether its head draws the corner's buttons: in its own column where it
+   * always stands (docs/renderer.md, "Side-by-side views") there is nothing
+   * to hide it to.
+   */
+  corner?: boolean;
 }) {
   // Coming back from a card opened from it, the visit so far stands: the
   // rounds read, and the place by `useCardReadingPlace`.
@@ -766,6 +773,7 @@ export function ConversationCard({
       width={width}
       minHeight={160}
       bodyRef={bodyRef}
+      corner={corner}
     >
       <div className="conversation" data-conversation={view}>
         {loaded?.fallback && <p className="conversation-notice">{m.shellConversationPartial()}</p>}
