@@ -5,7 +5,7 @@ source:
   "#your-work-goes-to-the-provider-you-chose":
     "d55dc74bf411fb34"
   "#web-searches-your-crew-makes":
-    "0e1a8a211a9f58e3"
+    "656d04118487165f"
   "#your-projects-go-where-they-live":
     "47d8b40919f72ac5"
   "#your-other-computers-and-your-phone":
@@ -46,7 +46,7 @@ Vos connexions restent sur votre ordinateur.
 
 ## Les recherches web de votre équipage {#web-searches-your-crew-makes}
 
-Quand un équipier cherche sur le web, seuls les mots qu’il cherche partent, vers une source que vous autorisez sous **Recherche web** dans Réglages → **Intelligence**.
+Quand un équipier cherche sur le web, les mots qu’il cherche partent vers une source que vous autorisez sous **Recherche web** dans Réglages → **Intelligence**, et avec eux votre clé d’API quand cette source est un service que vous avez ajouté.
 Une recherche avec Codex ou Claude va à OpenAI ou Anthropic par votre forfait.
 Une recherche avec **Exa Free** va à Exa, sans compte et sans rien de vous que les mots ; Exa peut les conserver.
 Une recherche avec un service que vous avez ajouté, **Brave Search** ou **Exa**, va à ce service avec la clé d’API que vous lui avez donnée, et est facturée sur cette clé.

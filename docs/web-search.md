@@ -15,8 +15,9 @@ The Web search list in Settings > Intelligence, after Models, names the sources 
   Always shown, always last.
 
 Every row starts allowed, Exa Free and an added service included.
-`SettingsStore` is the one writer of the choice (`getWebSearch`, `setWebSearchRow`, key `web-search`), which keeps only the rows turned off or on by the person, and the services added; a row never switched is on.
-The renderer reads and writes it through `inf:settings:web-search:get` and `inf:settings:web-search:set` (`src/shared/channels/settings.ts`), and the list is drawn by `WebSearchSection.tsx`, read again whenever the accounts here or on a computer that runs work change.
+`SettingsStore` is the one writer of the choice (`getWebSearch`, `setWebSearchRow`), which keeps only the rows turned off or on by the person; a row never switched is on.
+The plan rows' and Exa Free's switches are under the key `web-search`, and the services added, each with its switch, under `web-search-services`, since a build without added services rewrites `web-search` whole; a service a newer build added is kept there with its key, and this build leaves it out of the list.
+The renderer reads and writes it through `inf:settings:web-search:get` and `inf:settings:web-search:set`, and adds and removes a service through `inf:settings:web-search:add` and `inf:settings:web-search:remove` (`src/shared/channels/settings.ts`), and the list is drawn by `WebSearchSection.tsx`, read again whenever the accounts here or on a computer that runs work change.
 A plan row shows for an account only a computer that runs work holds, since a crewmate there searches with it ("Where it runs"), so its switch is always reachable (`webSearchSettingsView`, `src/core/settingsChannels.ts`).
 Each row is a Settings row with a switch, so Tab reaches every switch and Space turns it on or off.
 The list's rows, their order and what a row shown means are one function, `webSearchView` (`src/shared/webSearch.ts`).
@@ -66,7 +67,7 @@ A plan row's search is counted on the account it ran on, under the task that ask
 A search runs on the crewmate's own computer, on that computer's own accounts, and the switches are always the home's.
 For a crewmate here the home runs it (`homeWebSearch`, `src/core/search/homeWebSearch.ts`): a plan row runs on the account the account policy picks (`selectForSpawn`), and a crewmate's own row on its own account when this home holds it.
 On a computer that runs work the search runs there, beside the crewmate (`besideWebSearch`, `src/core/helper/besideWebSearch.ts`): its plan rows bind that computer's own accounts as its conversations do (`bindHere`), and a row with no account there is skipped.
-That computer asks its home only `inf:work:web-search-choice`, before each search and again before each row, which answers the list as it stands and the model each plan row searches with, since only the home knows which models work may use.
+That computer asks its home `inf:work:web-search-choice` before each search and again before each row, which answers the list as it stands and the model each plan row searches with, since only the home knows which models work may use.
 An unanswered ask reads every row as off, so the search sends nothing.
 What a plan row's search spent there is booked at the home with `inf:work:web-search-usage`, on the account and model it ran on there.
 
@@ -80,13 +81,13 @@ A home answers that ask, and a computer lists the added services among its rows,
 
 Under the list, Add search service offers each service not yet added: Brave Search, and Exa with the person's own key.
 Pressing one opens a form on the list with one hidden field for its API key, which has no reveal button, and Add and Cancel; Escape cancels and returns the keyboard to the service's add button.
-Add keeps the key in Secrets as a hidden entry of the `web-search` consumer (`searchKeys`, `src/core/search/searchKeys.ts`), a key the app keeps for its own service (`docs/secrets.md`, "App services"), and saves only that entry's reference with the service in `web-search`; the key is never in a settings file and never comes back to the window.
+Add keeps the key in Secrets as a hidden entry of the `web-search` consumer (`searchKeys`, `src/core/search/searchKeys.ts`), a key the app keeps for its own service (`docs/secrets.md`, "App services"), and saves only that entry's reference with the service in `web-search-services`; the key is never in a settings file and never comes back to the window.
 The service becomes a row after the others it was added after, before Exa Free, with its own switch, starting on.
 Adding the same service again replaces its key and forgets the old one.
 A home that keeps no Secrets offers no service to add.
 
 Each row has a Remove button, which asks on its row; Remove service drops the row and its switch and forgets the key in Secrets, and Keep service leaves it.
-A key a crash left in Secrets with no service naming it is forgotten when Secrets next opens, unless the saved list cannot be read whole.
+A key a crash left in Secrets with no service naming it is forgotten when Secrets next opens, unless the saved services cannot be read whole.
 
 A search with a service runs at the home through Secrets' `web-search` broker, which applies the key inside Secrets and sends it only to that service's own address; adding the service was the person's consent, so a search asks nothing, and each one is a line in Secrets' Use history.
 Each service's request and answers are typed from its API's own documents (`keyedSearch`, `src/core/search/keyedSearch.ts`), asking for five pages:
