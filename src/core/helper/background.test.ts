@@ -513,6 +513,62 @@ describe("running in the background on Windows", () => {
     },
   );
 
+  // docs/helper.md: replay checks the captured registrations, independently of mutable XML on disk.
+  it.each(["dispose", "resume owned", "refuse foreign resume"] as const)(
+    "uses the captured Windows definition to %s",
+    async (effect) => {
+      const { ctx, asked, registrations } = windowsContext();
+      if (!("schtasks" in ctx)) throw new Error("Expected Task Scheduler");
+      const service = backgroundService(ctx, serviceLabel(ctx.flavor));
+      const prior = workTaskXml({ account: ctx.account, launcher: PC_LAUNCHER });
+      const staged = workTaskXml({
+        account: ctx.account,
+        launcher: { executable: "C:\\Infinitary-next\\Infinitary.exe", args: [] },
+      });
+      const foreign = workTaskXml({
+        account: ctx.account,
+        launcher: { executable: "C:\\Other\\Other.exe", args: [] },
+      });
+      const xmlBytes = (xml: string) => Buffer.from(`\uFEFF${xml}`, "utf16le");
+      writeInstalled(ctx.dataDir, { service, app: null });
+      writeFileSync(service.file, xmlBytes(foreign));
+      registrations.set(service.label, staged);
+      keepWorkerRecovery(ctx.dataDir, {
+        definition: {
+          service,
+          before: service,
+          priorFile: xmlBytes(prior).toString("base64"),
+          priorLogin: false,
+          stagedUnit: staged,
+        },
+        previous: null,
+        pairs: [],
+        remove: null,
+        resumePrior: true,
+      });
+      const scheduler = ctx.schtasks;
+      const schtasks = Object.assign(
+        async (args: readonly string[]) => {
+          if (args.includes("/ENABLE")) {
+            writeFileSync(service.file, xmlBytes(foreign));
+            if (effect === "refuse foreign resume") registrations.set(service.label, foreign);
+          }
+          return scheduler(args);
+        },
+        { lookup: scheduler.lookup },
+      );
+      if (effect === "dispose") {
+        await expect(disposeWorkerRecovery({ ...ctx, schtasks })).resolves.toBe(true);
+        expect(registrations.has(service.label)).toBe(false);
+        expect(existsSync(service.file)).toBe(false);
+      } else {
+        await expect(recoverWorker({ ...ctx, schtasks })).resolves.toBe(effect === "resume owned");
+        expect(asked.some(([verb]) => verb === "/Run")).toBe(effect === "resume owned");
+      }
+      expect(workerRecoveryPending(ctx.dataDir)).toBe(effect === "refuse foreign resume");
+    },
+  );
+
   it("registers this account's own task that runs the work mode while it is signed in, and starts it now", async () => {
     const { ctx, asked } = windowsContext();
     expect(await startInBackground(ctx, { launcher: PC_LAUNCHER, env: {}, app: null })).toBe(

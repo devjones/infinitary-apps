@@ -27,7 +27,7 @@ import { readMoveRecord, WORKER_HANDOVER } from "../folderMove/record";
 import type { TakeOverDeps } from "../folderMove/takeOver";
 import { hostEnv } from "../hostEnv";
 import { isProfileRetired } from "../storage/retiredProfile";
-import { handOffPreparedBackup } from "./backupPreparation";
+import { disposalBackupIdentity, handOffPreparedBackup } from "./backupPreparation";
 import { onHomeMac } from "./homePlace";
 import {
   type Installed,
@@ -660,6 +660,12 @@ const workerDefinitionSchema = z.object({
   stagedUnit: z.string().optional(),
 });
 type WorkerDefinition = z.infer<typeof workerDefinitionSchema>;
+const capturedWindowsPrior = ({ priorFile, priorWindowsAbsent }: WorkerDefinition) =>
+  priorFile && !priorWindowsAbsent
+    ? Buffer.from(priorFile, "base64").toString("utf16le")
+    : undefined;
+const resumeDefinitions = (saved?: WorkerDefinition) =>
+  saved && saved.before?.label === saved.service.label ? [capturedWindowsPrior(saved)] : undefined;
 const workerRecoverySchema = z.object({
   definition: workerDefinitionSchema.optional(),
   disposalBackup: z
@@ -829,7 +835,7 @@ export async function recoverWorker(
       prior &&
       !saved.definition?.priorWindowsAbsent &&
       saved.resumePrior !== false &&
-      !(await resumeRestoredService(context, prior))
+      !(await resumeRestoredService(context, prior, resumeDefinitions(saved.definition)))
     )
       return false;
     rmSync(path, { force: true });
@@ -977,10 +983,12 @@ function ownedRecovery(context: BackgroundContext, saved: WorkerRecovery): boole
 async function resumeRestoredService(
   context: BackgroundContext,
   service: Service,
+  definitions?: readonly (string | undefined)[],
 ): Promise<boolean> {
   if ("systemctl" in context)
     return (await ownsEffectiveWorker(context, service)) && systemdOf(context).start(service.label);
-  if ("schtasks" in context) return resumeWorkTask(context.schtasks, service, context.account);
+  if ("schtasks" in context)
+    return resumeWorkTask(context.schtasks, service, context.account, definitions);
   return launchdOf(context).bootstrap(service);
 }
 
@@ -988,28 +996,15 @@ async function resumeRestoredService(
 export async function resumePausedWorker(
   context: BackgroundContext,
   service: Service,
+  definitions?: readonly (string | undefined)[],
 ): Promise<boolean> {
-  if (await resumeRestoredService(context, service).catch(() => false)) {
+  if (await resumeRestoredService(context, service, definitions).catch(() => false)) {
     if (workerPausePending(context.dataDir)) clearWorkerRecovery(context.dataDir);
     return true;
   }
   if (!workerRecoveryPending(context.dataDir))
     stageWorkerRecovery(context.dataDir, { previous: null, pairs: [], remove: null }, true);
   return false;
-}
-
-export function disposalBackupIdentity(dataDir: string, previous: string | null): string | null {
-  if (!previous) return null;
-  if (
-    (previous !== setAsidePath(dataDir) &&
-      (dirname(previous) !== dataDir || !/^\.rejoin-[a-zA-Z0-9]{6}$/.test(basename(previous)))) ||
-    lstatSync(dataDir).isSymbolicLink() ||
-    lstatSync(dirname(previous), { throwIfNoEntry: false })?.isSymbolicLink()
-  )
-    throw new Error("The disposal backup is outside the work folder.");
-  const stat = lstatSync(previous, { bigint: true, throwIfNoEntry: false });
-  if (stat && !stat.isDirectory()) throw new Error("The disposal backup is not a directory.");
-  return stat ? `${stat.dev}:${stat.ino}` : null;
 }
 
 export async function disposeWorkerRecovery(
@@ -1035,14 +1030,16 @@ export async function disposeWorkerRecovery(
         )
       )
         return false;
-      const service = saved.definition?.service;
-      if (service) {
+      const definition = saved.definition;
+      if (definition) {
+        const { service, stagedUnit } = definition;
         if ("systemctl" in context) {
           if (!(await retireLinuxWorker(context.dataDir, context, service))) return false;
         } else {
-          const release = await stopForRestore(context, service);
+          const previous = "schtasks" in context ? capturedWindowsPrior(definition) : undefined;
+          const release = await stopForRestore(context, service, previous, stagedUnit ?? null);
           try {
-            await discardDefinition(context, service);
+            await discardDefinition(context, service, [previous, stagedUnit]);
           } finally {
             release();
           }
@@ -1361,7 +1358,7 @@ export async function moveInBackground(
       resumePrior &&
       !rollback.priorWindowsAbsent &&
       before &&
-      !(await resumePausedWorker(context, before))
+      !(await resumePausedWorker(context, before, resumeDefinitions(rollback)))
     )
       throw new BackgroundRestoreError(before.label, {}, true, rollback);
   };

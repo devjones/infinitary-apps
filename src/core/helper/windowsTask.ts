@@ -627,10 +627,13 @@ export async function resumeWorkTask(
   schtasks: Schtasks,
   task: { label: string; file: string },
   account: string,
+  definitions?: readonly (string | undefined)[],
 ): Promise<boolean> {
-  if ((await registeredWorkerTask(schtasks, task, account)).kind !== "owned") return false;
+  if ((await registeredWorkerTask(schtasks, task, account, definitions)).kind !== "owned")
+    return false;
   if (!(await schtasks(["/Change", "/TN", task.label, "/ENABLE"])).ok) return false;
-  if ((await registeredWorkerTask(schtasks, task, account)).kind !== "owned") return false;
+  if ((await registeredWorkerTask(schtasks, task, account, definitions)).kind !== "owned")
+    return false;
   return startRunTask(schtasks, task.label);
 }
 

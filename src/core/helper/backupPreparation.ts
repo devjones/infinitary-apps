@@ -197,3 +197,17 @@ export function putBack(pairs: readonly RestorePair[], previous?: string): void 
   }
   if (previous) rmSync(previous, { recursive: true, force: true });
 }
+
+export function disposalBackupIdentity(dataDir: string, previous: string | null): string | null {
+  if (!previous) return null;
+  if (
+    (previous !== setAsidePath(dataDir) &&
+      (dirname(previous) !== dataDir || !/^\.rejoin-[a-zA-Z0-9]{6}$/.test(basename(previous)))) ||
+    lstatSync(dataDir).isSymbolicLink() ||
+    lstatSync(dirname(previous), { throwIfNoEntry: false })?.isSymbolicLink()
+  )
+    throw new Error("The disposal backup is outside the work folder.");
+  const stat = lstatSync(previous, { bigint: true, throwIfNoEntry: false });
+  if (stat && !stat.isDirectory()) throw new Error("The disposal backup is not a directory.");
+  return stat ? `${stat.dev}:${stat.ino}` : null;
+}

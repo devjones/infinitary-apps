@@ -299,6 +299,7 @@ Whether it runs is whether Task Scheduler still holds the task (`schtasks /Query
 Handover accepts that registration only when the scheduled starts, the execution principal, and the command match the destination worker, with no working-directory override.
 For a confirmed empty slot, registration creates only; it cannot replace a task that arrives concurrently.
 Rollback keeps a previously empty slot empty, even if the previous installation left saved XML on disk.
+When a replacement is pending, rollback and removal check the captured definitions rather than trusting an XML file that could have changed.
 Replacing the task requires verified absence or a registered action and principal that match the prior worker.
 Starting it checks the replacement registration, and rollback checks against the saved definitions rather than accepting new XML from disk as proof.
 The repeat starts the run whatever the folder holds, where launchd starts it only while `home.json` is there and systemd only while its condition holds, so a run that finds no home joined and no removal to finish takes the task away itself (`stopUnjoinedTask`), as after a removal whose `schtasks /Delete` failed.

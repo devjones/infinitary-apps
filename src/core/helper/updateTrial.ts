@@ -16,7 +16,6 @@ import { isProfileRetired } from "../storage/retiredProfile";
 import {
   type BackgroundContext,
   backgroundService,
-  disposalBackupIdentity,
   readInstalled,
   readInstalledStrict,
   type Service,
@@ -24,6 +23,7 @@ import {
   writeInstalled,
 } from "./background";
 import {
+  disposalBackupIdentity,
   handOffPreparedBackup,
   putBack,
   type RestorePair,
