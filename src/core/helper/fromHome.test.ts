@@ -1003,38 +1003,42 @@ if [ "$1" = '${earlier}' ]; then printf '1\\n' > "$1"; fi
     },
   );
 
-  it("queues an ordinary AppImage trial before overwriting the only runnable executable", async () => {
-    const at = await joined();
-    const dir = scratchDir("infinitary-appimage-switch-");
-    const manager = join(dir, "systemctl");
-    const background: BackgroundContext = {
-      dataDir: at.dataDir,
-      flavor: "dev",
-      uid: 502,
-      homeDir: dir,
-      configHome: dir,
-      runtime: () => "systemd",
-      systemctl: systemSystemctl(manager),
-    };
-    const service = backgroundService(background, serviceLabel("dev"));
-    const app = join(at.dataDir, "app", "Infinitary.AppImage");
-    const fetched = join(dir, "Infinitary.AppImage");
-    const seen = join(dir, "seen-at-queue");
-    const blocked = join(dir, "watcher-saw-installer");
-    writeFileSync(app, "#!/bin/sh\nexit 0\n", { mode: 0o755 });
-    writeFileSync(fetched, "not an executable");
-    mkdirSync(dirname(service.file), { recursive: true });
-    writeFileSync(
-      service.file,
-      serviceUnit({ dataDir: at.dataDir, launcher: { executable: app, args: [] }, env: {} }),
-    );
-    writeInstalled(at.dataDir, { service, app });
-    writeFileSync(manager, `#!/bin/sh\n${showUnitSlots([service.file])}\nprintf 'active\\n'\n`, {
-      mode: 0o755,
-    });
-    writeFileSync(
-      join(dir, "systemd-run"),
-      `#!/bin/sh
+  it.each(["infinitary.AppImage", "infinitary-next-c58dbe5a-169f-4fb4-8289-806f31000849.AppImage"])(
+    "queues the connected AppImage trial before replacing the selected executable: %s",
+    async (name) => {
+      const at = await joined();
+      const dir = scratchDir("infinitary-appimage-switch-");
+      const manager = join(dir, "systemctl");
+      const background: BackgroundContext = {
+        dataDir: at.dataDir,
+        flavor: "dev",
+        uid: 502,
+        homeDir: dir,
+        configHome: dir,
+        runtime: () => "systemd",
+        systemctl: systemSystemctl(manager),
+      };
+      const service = backgroundService(background, serviceLabel("dev"));
+      const app = join(at.dataDir, "app", name);
+      const fetched = join(dir, "infinitary.AppImage");
+      const canonical = join(at.dataDir, "app", "infinitary.AppImage");
+      if (canonical !== app) writeFileSync(canonical, "earlier Linux worker");
+      const seen = join(dir, "seen-at-queue");
+      const blocked = join(dir, "watcher-saw-installer");
+      writeFileSync(app, "#!/bin/sh\nexit 0\n", { mode: 0o755 });
+      writeFileSync(fetched, "not an executable");
+      mkdirSync(dirname(service.file), { recursive: true });
+      writeFileSync(
+        service.file,
+        serviceUnit({ dataDir: at.dataDir, launcher: { executable: app, args: [] }, env: {} }),
+      );
+      writeInstalled(at.dataDir, { service, app });
+      writeFileSync(manager, `#!/bin/sh\n${showUnitSlots([service.file])}\nprintf 'active\\n'\n`, {
+        mode: 0o755,
+      });
+      writeFileSync(
+        join(dir, "systemd-run"),
+        `#!/bin/sh
 cat '${app}' > '${seen}'
 while [ "$1" != -- ]; do shift; done
 shift
@@ -1046,30 +1050,33 @@ until [ -f '${blocked}' ]; do
   sleep 0.02
 done
 `,
-      { mode: 0o755 },
-    );
-    const release = workerMaintenanceClaim(at.dataDir);
-    if (!release) throw new Error("Expected the installer to own maintenance");
-    try {
-      await keepOnTrial(
-        { dataDir: at.dataDir, background: { context: background, env: {} }, trialSeconds: 0 },
-        { service, app },
-        fetched,
+        { mode: 0o755 },
       );
-      expect(readFileSync(seen, "utf8")).toBe("#!/bin/sh\nexit 0\n");
-    } finally {
-      release();
-    }
-    await expect
-      .poll(() => readFileSync(app, "utf8"), { timeout: 5_000 })
-      .toBe("#!/bin/sh\nexit 0\n");
-    await expect
-      .poll(() => {
-        finishAcknowledgedAppImageTrial(at.dataDir, "linux");
-        return existsSync(trialPathOf(at.dataDir));
-      })
-      .toBe(false);
-  });
+      const release = workerMaintenanceClaim(at.dataDir);
+      if (!release) throw new Error("Expected the installer to own maintenance");
+      try {
+        await keepOnTrial(
+          { dataDir: at.dataDir, background: { context: background, env: {} }, trialSeconds: 0 },
+          { service, app },
+          fetched,
+        );
+        expect(readFileSync(app, "utf8")).toBe("not an executable");
+        if (canonical !== app) expect(readFileSync(canonical, "utf8")).toBe("earlier Linux worker");
+        expect(readFileSync(seen, "utf8")).toBe("#!/bin/sh\nexit 0\n");
+      } finally {
+        release();
+      }
+      await expect
+        .poll(() => readFileSync(app, "utf8"), { timeout: 5_000 })
+        .toBe("#!/bin/sh\nexit 0\n");
+      await expect
+        .poll(() => {
+          finishAcknowledgedAppImageTrial(at.dataDir, "linux");
+          return existsSync(trialPathOf(at.dataDir));
+        })
+        .toBe(false);
+    },
+  );
 
   it.each(["manager state", "watcher submission", "guard reload"] as const)(
     "keeps the running AppImage when the update lifetime aborts at %s",

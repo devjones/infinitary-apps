@@ -654,6 +654,7 @@ Three other routes keep a trial the same way, each setting aside what it replace
 - An update over Remote Login ("Started by the home"): the agent's file, `installed.json`, and the kept app are backed up before the sent copy replaces them.
   Linux submits the independent watcher before replacing the executable for an update that will start now; on a Mac the watcher starts once the background is running again.
   If Linux confirms the user manager is inactive, an owned installation keeps the update for the next login without starting a service or a watcher.
+  A later connected update or fetched rejoin replaces the selected installed copy, not an earlier copy still at the transfer's filename.
   The update keeps new AppImage bytes at a different path from the configured executable, so a manager starting during publication can still launch the prior copy.
   An observed login before unit publication defers the update without stopping that worker.
   An existing Linux service checks the trial before launching the replacement, so a restarted manager can resubmit a lost watcher without running the replacement.

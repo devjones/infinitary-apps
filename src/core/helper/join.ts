@@ -35,12 +35,14 @@ import {
   PairRefusedError,
   probeHome,
 } from "../devices/dial";
+import { LINUX_APP_FILE } from "../devices/farSystems";
 import { HomeLink } from "../devices/homeLink";
 import { type Joined, JoinedHome } from "../devices/joinedHome";
 import {
   BackgroundRestoreError,
   clearWorkerRecovery,
   keepWorkerRecovery,
+  NEXT_LOGIN_APP_NAME,
   readInstalled,
   readInstalledStrict,
   stageWorkerRecovery,
@@ -731,7 +733,13 @@ function stageFetchedAgain(
     options.dial?.signal?.aborted
   )
     return { kept: before };
-  const target = join(dataDir, "app", basename(options.fetched.app));
+  let targetName: string;
+  try {
+    targetName = selectedAppName(dataDir, options.fetched.app, before);
+  } catch {
+    return { kept: before, failed: true };
+  }
+  const target = join(dataDir, "app", targetName);
   let stagedDir: string | undefined;
   let previous: string | undefined;
   const restore = () => {
@@ -746,7 +754,7 @@ function stageFetchedAgain(
   };
   let staged = false;
   try {
-    reclaimAppStages(dataDir, basename(options.fetched.app), before);
+    reclaimAppStages(dataDir, targetName, before);
     before = readInstalledStrict(dataDir).app;
     checkAppTarget(target, before);
     // The durable backup is complete before the canonical path moves.
@@ -766,7 +774,7 @@ function stageFetchedAgain(
     };
     stageWorkerRecovery(dataDir, recoveryFiles);
     staged = true;
-    const kept = keepApp(options.fetched.app, dataDir, { replacing: before });
+    const kept = keepApp(options.fetched.app, dataDir, { replacing: before, targetName });
     return {
       kept,
       recoveryFiles,
@@ -907,6 +915,24 @@ function refuser(io: HelperIO) {
 }
 
 /** Refuse an occupied name unless it still belongs to the enrolled installation. */
+export function selectedAppName(
+  dataDir: string,
+  fetched: string,
+  installed: string | null,
+): string {
+  const name = basename(fetched);
+  if (!installed || name !== LINUX_APP_FILE || !NEXT_LOGIN_APP_NAME.test(basename(installed)))
+    return name;
+  if (
+    installed === join(dataDir, "app", basename(installed)) &&
+    readInstalledStrict(dataDir).app === installed &&
+    lstatSync(join(dataDir, "app"), { throwIfNoEntry: false })?.isDirectory() &&
+    lstatSync(installed, { throwIfNoEntry: false })?.isFile()
+  )
+    return basename(installed);
+  throw new Error("The selected AppImage is not a kept copy in this work folder.");
+}
+
 export function checkAppTarget(target: string, replacing: string | null): void {
   if (target !== replacing && lstatSync(target, { throwIfNoEntry: false }))
     throw new Error("The update target exists.");

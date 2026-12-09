@@ -51,6 +51,7 @@ import {
   fetchedLauncher,
   keepApp,
   reclaimAppStages,
+  selectedAppName,
   settleAppPublication,
 } from "./join";
 import { handBackgroundOver } from "./moveWork";
@@ -368,7 +369,8 @@ async function keepHere(
   bundle: string,
 ): Promise<FinishUpdate | undefined> {
   const kept = installed.app as string;
-  if (basename(bundle) === basename(kept)) return await keepOnTrial(options, installed, bundle);
+  if (selectedAppName(options.dataDir, bundle, kept) === basename(kept))
+    return await keepOnTrial(options, installed, bundle);
   if (otherSpelling(basename(kept), basename(bundle)))
     return keepRenamed(options, installed, bundle);
   throw new Error("The home sent another app than the one kept here, so nothing changed.");
@@ -389,6 +391,7 @@ export async function keepOnTrial(
 ): Promise<(() => Promise<void>) | undefined> {
   const { dataDir, background } = options;
   const kept = installed.app as string;
+  const targetName = selectedAppName(dataDir, bundle, kept);
   // A copy nobody is asked to start now is not on trial: it is kept.
   const { service } = installed;
   const managed = service && background && (await canRestart(options, service));
@@ -397,7 +400,7 @@ export async function keepOnTrial(
   if (!watch) {
     if (managed && kept.endsWith(".AppImage"))
       throw new Error("The worker cannot arm its update watcher.");
-    keepApp(bundle, dataDir, { replacing: kept });
+    keepApp(bundle, dataDir, { replacing: kept, targetName });
     return undefined;
   }
   if (watch.linux && !(await detachedWorkerCanRestore(watch.linux.context, watch.linux.service)))
@@ -451,7 +454,7 @@ export async function keepOnTrial(
         if (!(await context.systemctl(["--user", "daemon-reload"])).ok)
           throw new Error("The user service could not read its update guard.");
         options.signal?.throwIfAborted();
-        keepApp(bundle, dataDir, { replacing: kept });
+        keepApp(bundle, dataDir, { replacing: kept, targetName });
       } catch (error) {
         if (disarmTrial(dataDir, true)) rmSync(previous, { recursive: true, force: true });
         startWatch = undefined;
@@ -467,7 +470,7 @@ export async function keepOnTrial(
       release();
       return undefined;
     }
-    keepApp(bundle, dataDir, { replacing: kept });
+    keepApp(bundle, dataDir, { replacing: kept, targetName });
     return deferWorkerInstall(dataDir, startWatch);
   } catch (error) {
     if (startWatch) rollbackWatchedTrial(dataDir, startWatch);

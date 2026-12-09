@@ -13,7 +13,6 @@ import {
   backgroundService,
   keepWorkerRecovery,
   linuxReadiness,
-  NEXT_LOGIN_APP_NAME,
   pauseInstalledWorker,
   readInstalled,
   recoverWorker,
@@ -31,7 +30,7 @@ import {
 } from "./background";
 import { cleanUp } from "./cleanUp";
 import { homePlace } from "./homePlace";
-import { checkAppTarget, fetchedLauncher, keepApp } from "./join";
+import { checkAppTarget, fetchedLauncher, keepApp, selectedAppName } from "./join";
 import { STOPPED_RUN_WAIT_MS, takeFolderWithin } from "./lock";
 import { type Launcher, wantedBy } from "./serviceLifecycle";
 import {
@@ -187,15 +186,10 @@ export async function updateFromHome(
       signal?.throwIfAborted();
       const transactional = Boolean(background);
       const name = basename(fetched);
-      const published = join(dataDir, "app", name);
       const targetName =
         nextLogin && before.app && name.endsWith(".AppImage")
           ? `infinitary-next-${randomUUID()}.AppImage`
-          : before.app &&
-              NEXT_LOGIN_APP_NAME.test(basename(before.app)) &&
-              lstatSync(published, { throwIfNoEntry: false })
-            ? basename(before.app)
-            : name;
+          : selectedAppName(dataDir, fetched, before.app);
       const target = join(dataDir, "app", targetName);
       const replacement =
         background &&

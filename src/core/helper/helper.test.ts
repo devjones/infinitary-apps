@@ -28,6 +28,7 @@ import {
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { claimedPort } from "../../../tests/helpers/claimedPort";
 import { claudeOnComputer } from "../../../tests/helpers/computerClaude";
+import { fetchedRejoin } from "../../../tests/helpers/fetchedRejoin";
 import { scratchDir, socketScratchDir } from "../../../tests/helpers/scratchDirs";
 import { forwardSocket, type SocketForward } from "../../../tests/helpers/socketForward";
 import {
@@ -771,30 +772,28 @@ describe("finding the home again after its address changes", () => {
     expect(new JoinedHome(dataDir).read()?.grant.deviceId).toBe(grant.deviceId);
   });
 
-  it("keeps a freshly fetched manual worker on rejoin without a background adapter", async () => {
-    const at = await home();
-    const { dataDir } = await joinedAt(at);
-    const bin = join("Contents", "MacOS", "Firstmate 3000");
-    const fetched = join(scratchDir("infinitary-manual-rejoin-"), "Firstmate 3000.app");
-    mkdirSync(join(fetched, "Contents", "MacOS"), { recursive: true });
-    const contents = "#!/bin/sh\n# replacement manual worker\n";
-    writeFileSync(join(fetched, bin), contents, { mode: 0o755 });
-    await at.move();
-    await expect(
-      joinHome({
-        text: await at.link(),
-        dataDir,
-        io: person().io,
-        device: { name: "MacBook Pro", user: BUILDER },
-        timeoutMs: 2_000,
-        dial: { signal: new AbortController().signal },
-        fetched: { app: fetched },
-      }),
-    ).resolves.toMatchObject({ ok: true, again: true, background: "none" });
-    const app = join(dataDir, "app", "Firstmate 3000.app");
-    expect(readInstalled(dataDir)).toEqual({ service: null, app });
-    expect(readFileSync(join(app, bin), "utf8")).toBe(contents);
-  });
+  it.each(["Mac bundle", "selected AppImage"] as const)(
+    "keeps a fetched manual worker on rejoin: %s",
+    async (kind) => {
+      const at = await home();
+      const { dataDir } = await joinedAt(at);
+      const copy = fetchedRejoin(dataDir, kind);
+      await at.move();
+      await expect(
+        joinHome({
+          text: await at.link(),
+          dataDir,
+          io: person().io,
+          device: { name: "Builder", user: BUILDER },
+          timeoutMs: 2_000,
+          dial: { signal: new AbortController().signal },
+          fetched: { app: copy.fetched },
+        }),
+      ).resolves.toMatchObject({ ok: true, again: true, background: "none" });
+      expect(readInstalled(dataDir)).toEqual({ service: null, app: copy.app });
+      expect(copy.read()).toEqual(copy.expected);
+    },
+  );
 
   it.each(["Firstmate 3000.app", "Infinitary.app"])(
     "restores the prior manual app when first registration of %s is refused",
