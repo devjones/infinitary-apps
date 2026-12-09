@@ -1784,6 +1784,7 @@
     <string name="devicesPackageOnlyUpdate">Si usa el paquete de Ubuntu de Infinitary en Ubuntu 24.04 o 26.04, actualízala por Sesión remota en Dispositivos, en la computadora donde vive tu primer oficial. Sesión remota puede pedir la contraseña de su cuenta allí. Si no, actualiza Infinitary en esa computadora.</string>
     <string name="devicesPackageOrderCard">Usa el paquete de Ubuntu de Infinitary. Actualizar pide la contraseña de su cuenta allí, aquí en Dispositivos, y luego instala el paquete nuevo por esta conexión, sin Sesión remota.</string>
     <string name="devicesPackageOrderMatch">Usa el paquete de Ubuntu de Infinitary. Igualar pide la contraseña de su cuenta allí y luego instala el paquete nuevo por esta conexión, sin Sesión remota.</string>
+    <string name="devicesPhoneTailscaleOnlyPhone">Solo ese teléfono vinculado dice si está en Tailscale.</string>
     <string name="devicesReachAskAgain">Luego vuelve a pedirlo.</string>
     <string name="devicesReachCheck">Revisa su dirección y que esté encendida. Ambas computadoras necesitan la misma red o red privada, como Tailscale.</string>
     <string name="devicesReachCheckNoKey">Revisa que el puerto %1$s sea su servidor SSH y no otro servicio.</string>
@@ -5327,6 +5328,8 @@
     <string name="settingsDevicesTailscaleOffPlace">Desactivado. Une %1$s directamente a tu red de Tailscale desde Infinitary.</string>
     <string name="settingsDevicesTailscaleOnPlace">Tailscale en %1$s</string>
     <string name="settingsDevicesTailscaleOtherTailnet">En otra red de Tailscale, %3$s. Desde otra red, %1$s no puede llegar a %2$s.</string>
+    <string name="settingsDevicesTailscalePhoneInApp">En Tailscale dentro de Infinitary.</string>
+    <string name="settingsDevicesTailscalePhoneTurnOn">Actívalo en Infinitary en %1$s, en Configuración, Dispositivos.</string>
     <string name="settingsDevicesTailscaleSignIn">Iniciar sesión en Tailscale</string>
     <string name="settingsDevicesTailscaleSignOut">Cerrar sesión</string>
     <string name="settingsDevicesTailscaleStarting">Iniciando Tailscale…</string>

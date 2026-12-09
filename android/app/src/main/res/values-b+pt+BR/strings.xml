@@ -1784,6 +1784,7 @@
     <string name="devicesPackageOnlyUpdate">Se ele usa o pacote do Ubuntu do Infinitary no Ubuntu 24.04 ou 26.04, atualize-o por Login Remoto em Dispositivos, no computador onde seu imediato mora. O Login Remoto pode pedir a senha da conta dele lá. Se não, atualize o Infinitary nesse computador.</string>
     <string name="devicesPackageOrderCard">Ele usa o pacote do Ubuntu do Infinitary. Atualizar pede a senha da conta dele lá, aqui em Dispositivos, e depois instala o pacote novo por esta conexão, sem Login Remoto.</string>
     <string name="devicesPackageOrderMatch">Ele usa o pacote do Ubuntu do Infinitary. Igualar pede a senha da conta dele lá e depois instala o pacote novo por esta conexão, sem Login Remoto.</string>
+    <string name="devicesPhoneTailscaleOnlyPhone">Só o próprio telefone pareado diz se está no Tailscale.</string>
     <string name="devicesReachAskAgain">Depois peça de novo.</string>
     <string name="devicesReachCheck">Verifique o endereço dele e se ele está ligado. Os dois computadores precisam da mesma rede ou rede privada, como a Tailscale.</string>
     <string name="devicesReachCheckNoKey">Verifique se a porta %1$s é o servidor SSH dele e não outro serviço.</string>
@@ -5327,6 +5328,8 @@
     <string name="settingsDevicesTailscaleOffPlace">Desativado. Conecte %1$s diretamente à sua rede Tailscale pelo Infinitary.</string>
     <string name="settingsDevicesTailscaleOnPlace">Tailscale em %1$s</string>
     <string name="settingsDevicesTailscaleOtherTailnet">Em outra rede Tailscale, %3$s. Em outra rede, %1$s não consegue alcançar %2$s.</string>
+    <string name="settingsDevicesTailscalePhoneInApp">No Tailscale dentro do Infinitary.</string>
+    <string name="settingsDevicesTailscalePhoneTurnOn">Ative no Infinitary em %1$s, em Ajustes, Dispositivos.</string>
     <string name="settingsDevicesTailscaleSignIn">Entrar no Tailscale</string>
     <string name="settingsDevicesTailscaleSignOut">Sair</string>
     <string name="settingsDevicesTailscaleStarting">Iniciando Tailscale…</string>
