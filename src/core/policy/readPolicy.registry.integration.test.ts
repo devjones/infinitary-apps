@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { LIST_RULES } from "../../../tests/fixtures/policyListRules";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { type PolicyIo, type PolicyPlaces, readPolicySources, systemPolicyIo } from "./readPolicy";
@@ -137,6 +137,14 @@ afterEach(() => {
 });
 
 describe.runIf(process.platform === "win32")("a Windows policy key", () => {
+  // A hosted runner's first Windows PowerShell start has taken from half a
+  // second to over five, past a test's own limit, so the reader's script runs
+  // once here, against a key that is not there, under a limit of its own.
+  beforeAll(async () => {
+    const missing = `SOFTWARE\\InfinitaryPolicyCheck-${randomUUID()}\\Policies\\Infinitary`;
+    await readPolicySources(placesFor(missing), regRefusedIo("FullLanguage"));
+  }, 60_000);
+
   it("reads a present key's REG_DWORD values and lists its other values", async () => {
     const { key, location } = throwawayKey();
     setValue(key, "disableBrowser", "REG_DWORD", "1");
