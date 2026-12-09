@@ -59,7 +59,7 @@ export const LEDGER: Ledger = {
     ],
     "src/core/orchestrator/crewSession.ts": [merges("tool-table", 10)],
     "src/core/orchestrator/crewSessions.ts": [
-      merges("restart-rules", 22),
+      merges("restart-rules", 21),
       stands("older", "a crewmate is told of the app's own search tool only where its computer's contract has the change that adds it", 1),
     ],
     "src/core/orchestrator/crewWebSearch.ts": [
@@ -91,6 +91,7 @@ export const LEDGER: Ledger = {
     "src/core/orchestrator/keptApproval.ts": [stands("one record", BRANCH_HOME, 1)],
     "src/core/orchestrator/lostStarts.ts": [stands("link", OUT_OF_REACH, 1)],
     "src/core/orchestrator/modelReroutes.ts": [stands("link", MOVES, 4)],
+    "src/core/orchestrator/personalRead.ts": [merges("restart-rules", 1)],
     "src/core/orchestrator/pictureHandover.ts": [stands("owns", FILES_THERE, 1)],
     "src/core/orchestrator/reportIntake.ts": [stands("one record", BRANCH_HOME, 2)],
     "src/core/orchestrator/reportSort.ts": [stands("link", OUT_OF_REACH, 3)],

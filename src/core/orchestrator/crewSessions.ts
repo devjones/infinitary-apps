@@ -5,10 +5,9 @@ import { tmpdir } from "node:os";
 import { basename, isAbsolute, join } from "node:path";
 import { fileSizeWords } from "@shared/attachments";
 import { isCustomApiProvider } from "@shared/customApi";
-import { COMPUTER, HERE, HOME } from "@shared/deviceNames";
+import { COMPUTER, HOME } from "@shared/deviceNames";
 import { NO_POLICY } from "@shared/managedPolicy";
 import { parseOfferingKey } from "@shared/modelSlots";
-import { PERSONAL_READ_FIELD, type PersonalRead, personalReadOf } from "@shared/personalSet";
 import type { InterruptEventData } from "@shared/provenance";
 import { isRetiredProvider } from "@shared/providers";
 import { isFolderRepair } from "@shared/routingPolicy";
@@ -62,6 +61,7 @@ import {
 import type { ResumeAccount } from "./crewSupervisorOptions";
 import { CrewTurn } from "./crewTurn";
 import { crewWebSearch } from "./crewWebSearch";
+import { notePersonalRead } from "./personalRead";
 import { premiumWaitAt } from "./premiumHold";
 import { reopenedOn } from "./reopenedOn";
 import { restBuilder } from "./restingBuilder";
@@ -267,7 +267,8 @@ export class CrewSessions {
     if (this.core.disposed()) throw new Error("This computer is stopping.");
     beforeOpen?.(spec.model);
     const session = await factory.open(spec);
-    if (spec.personalResources) await this.notePersonal(task.id, crewmate.machineId, spec);
+    if (spec.personalResources)
+      await notePersonalRead(this.core, task.id, crewmate.machineId, !spec.noClaudePluginSkills);
     // Unopenable: the backend could not take the recorded conversation, or
     // it was asked to and opened another one instead - a Claude client with
     // no transcript for it, an Antigravity program that could not reopen it.
@@ -292,31 +293,6 @@ export class CrewSessions {
     if (crewmate.resumeToken) this.carries.set(session, carry);
     else carry();
     return session;
-  }
-
-  /**
-   * Names on the timeline the version of the home's personal instructions
-   * and skills a conversation read as it opened, and where, once each time
-   * it moves: the record's Info tab shows the newest (docs/personal-resources.md).
-   */
-  private async notePersonal(taskId: string, machine: string, spec: SessionSpec): Promise<void> {
-    const local = machine === LOCAL_MACHINE_ID;
-    const version = local
-      ? await this.core.options.personalVersion?.(!spec.noClaudePluginSkills)
-      : this.core.options.machines?.personalOf?.(taskId);
-    if (!version) return;
-    const computer = local
-      ? undefined
-      : (this.core.options.machines?.nameOf(machine) ?? `another ${COMPUTER.one}`);
-    const last = personalReadOf(this.core.options.tasks.timeline(taskId));
-    const where = last && ("home" in last ? undefined : last.computer);
-    if (last?.version === version.version && where === computer) return;
-    const read: PersonalRead = computer ? { ...version, computer } : { ...version, home: true };
-    this.core.options.tasks.note(
-      taskId,
-      `Read the personal instructions and skills, version ${version.version.slice(0, 12)}, on ${computer ?? HERE.this}.`,
-      { news: false, data: { [PERSONAL_READ_FIELD]: read } },
-    );
   }
 
   /** One association writer for starts, replacements, moves and completed turns. */
