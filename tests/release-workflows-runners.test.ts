@@ -687,6 +687,9 @@ it("sends every Linux job to LINUX_RUNNER, and hosted Ubuntu when it is unset, u
     "android.yml:request",
     "android.yml:journeys",
     "batch-checks.yml:android-paths",
+    // The deletion of the Gradle cache a failed Android cache fill saved, which holds an Actions write token
+    // (docs/testing.md, "The Android check on request").
+    "android-cache.yml:discard",
     // The batch's release notes check and phone contract flag: plain Node
     // reading the batch's commits, as release.yml's notes job does.
     "batch-checks.yml:notes",
