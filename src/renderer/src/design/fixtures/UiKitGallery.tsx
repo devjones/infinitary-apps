@@ -25,6 +25,7 @@ import {
   Switch,
   TaskKey,
   TaskKeyWords,
+  TaskPriorityMark,
   TaskStatusMark,
 } from "../index";
 
@@ -95,6 +96,7 @@ export const HELPER_EXPORTS: readonly string[] = [
   "workingRestOf",
   "workingCountsOf",
   "workingLightOf",
+  "taskPriorityLabelPart",
   "taskStatusLabel",
   "taskStatusOf",
   "taskWaitSummary",
@@ -158,6 +160,9 @@ export function UiKitGallery() {
       </Item>
       <Item name="TaskStatusMark">
         <TaskStatusMark reading={{ mark: "working", word: "working", reason: "" }} />
+      </Item>
+      <Item name="TaskPriorityMark">
+        <TaskPriorityMark task={{ priority: 0, status: "active" }} />
       </Item>
       <Item name="Row">
         <Row title="Refactor the auth middleware" tone="warn" trailing="FM3K-9" />
