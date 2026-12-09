@@ -810,14 +810,14 @@ export class CardService {
       record.shape?.deliverable !== "answer"
     )
       return;
-    const card = this.host.cardStore.newestForTask(taskId, "crewmate");
-    return card?.answering &&
-      card.actions.length === 0 &&
-      !card.continues &&
-      card.awaiting === undefined &&
-      card.status === "ready" &&
-      cardEmitter(card.id, taskId) === "crewmate"
-      ? card
+    const head = this.host.cardStore.newestHeadForTask(taskId, "crewmate");
+    return head?.answering &&
+      head.actions === 0 &&
+      !head.continues &&
+      head.awaiting === undefined &&
+      head.status === "ready" &&
+      cardEmitter(head.id, taskId) === "crewmate"
+      ? this.host.cardStore.get(head.id)
       : undefined;
   }
 
