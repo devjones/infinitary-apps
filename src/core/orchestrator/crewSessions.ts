@@ -200,8 +200,7 @@ export class CrewSessions {
         : { noAppSearch: true as const }),
       ...crewWebSearch(this.core.options, task.id, crewmate, binding),
     };
-    // A key turned on or off applies at a session's next open (docs/managed-policy.md);
-    // the personal workspace's seeded skills are the app's, so they stay under it.
+    // A key applies at the next open; a personal workspace keeps its seeded skills, the app's own.
     const policy = this.core.options.policyOf?.(task.id) ?? NO_POLICY;
     if (policy.disableRepositorySkills && !this.core.facts.isPersonalTask(task.id))
       Object.assign(briefed, { noRepositorySkills: true as const });
