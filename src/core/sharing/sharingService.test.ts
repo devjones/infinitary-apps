@@ -508,7 +508,9 @@ describe("SharingService - a phone's events", () => {
       name: "ios_scene_level",
       data: { device: "android_phone", level: "light" },
     } as const;
-    expect(phoneDiagnosticSchema.parse({ ...settled, version: "0.1.0", at: 1 })).toMatchObject(settled);
+    expect(phoneDiagnosticSchema.parse({ ...settled, version: "0.1.0", at: 1 })).toMatchObject(
+      settled,
+    );
     service.recordPhone("device-pixel", settled, "0.1.0", 10_000);
     await drain();
     expect(raw.sent.slice(computerSent).map(payloadOf)).toEqual([
@@ -523,7 +525,9 @@ describe("SharingService - a phone's events", () => {
       { name: "ios_launch", data: { device: "android_phone", level: "full" } },
     ];
     for (const event of refused) {
-      expect(phoneDiagnosticSchema.safeParse({ ...event, version: "0.1.0", at: 1 }).success).toBe(false);
+      expect(phoneDiagnosticSchema.safeParse({ ...event, version: "0.1.0", at: 1 }).success).toBe(
+        false,
+      );
     }
   });
 

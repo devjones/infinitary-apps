@@ -1,6 +1,7 @@
 import {
   DIAGNOSTIC_EVENT_NAMES,
   DIAGNOSTIC_EVENTS,
+  type DiagnosticEventName,
   type DiagnosticEventSpec,
 } from "@shared/diagnostics";
 import { formatDate, formatTime } from "@shared/i18n/format";
@@ -308,6 +309,14 @@ function InstallId({ installId }: { installId: string | null }) {
 }
 
 /**
+ * Event descriptions the catalog words, in every language; an event missing here still shows the allowlist's English
+ * ("Words still typed in the code", `docs/i18n.md`).
+ */
+const CATALOG_DESCRIPTIONS: Partial<Record<DiagnosticEventName, () => string>> = {
+  ios_scene_level: m.settingsSharingEventIosSceneLevel,
+};
+
+/**
  * Every event Diagnostics can send and every field it carries, read from
  * the allowlist itself (`src/shared/diagnostics.ts`), so the list cannot
  * drift from what the wire allows.
@@ -336,7 +345,7 @@ function EventCatalog() {
               >
                 {name}
               </code>
-              <span style={viewerNote}>{spec.description}</span>
+              <span style={viewerNote}>{CATALOG_DESCRIPTIONS[name]?.() ?? spec.description}</span>
             </div>
             {fields.map(([field, fieldSpec]) => (
               <div

@@ -1754,6 +1754,7 @@
   "settingsSharingDiagnosticsSent": "{summary} 送信先は {destination} です。会話、コード、カードは決して送信されません。",
   "settingsSharingDiagnosticsSentTitle": "送信済みの診断",
   "settingsSharingDiagnosticsWaiting": "送信待ちの診断",
+  "settingsSharingEventIosSceneLevel": "Android スマートフォン：乗組員のシーンが落ち着いた画質レベル。",
   "settingsSharingHeading": "共有",
   "settingsSharingInstallId": "匿名のインストール ID",
   "settingsSharingInstallIdNote": "インストール ID はランダムで、あなたや {place} に関する情報とは結び付いていません。診断をオフにしてからオンに戻すたびに、新しい ID に置き換わります。",

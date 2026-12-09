@@ -157576,6 +157576,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Diagnostics waiting to send`;
   }
+  function settingsSharingEventIosSceneLevel() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `هاتف Android: مستوى الجودة الذي استقر عليه مشهد الطاقم.`;
+      case "de":
+        return `Android-Telefon: die Qualitätsstufe, auf der sich die Crew-Szene eingependelt hat.`;
+      case "es":
+        return `Teléfono Android: el nivel de calidad en el que se asentó la escena de la tripulación.`;
+      case "fr":
+        return `Téléphone Android : le niveau de qualité auquel la scène de l’équipage s’est stabilisée.`;
+      case "ja":
+        return `Android スマートフォン：乗組員のシーンが落ち着いた画質レベル。`;
+      case "ko":
+        return `Android 휴대폰: 선원들 장면이 자리 잡은 품질 수준.`;
+      case "pt-BR":
+        return `Celular Android: o nível de qualidade em que a cena da tripulação se estabilizou.`;
+      case "ru":
+        return `Телефон Android: уровень качества, на котором остановилась сцена экипажа.`;
+      case "vi":
+        return `Điện thoại Android: mức chất lượng mà cảnh thủy thủ đoàn đã ổn định.`;
+      case "zh-Hans":
+        return `Android 手机：船员场景稳定下来的画质级别。`;
+      case "zh-Hant":
+        return `Android 手機：船員場景穩定下來的畫質等級。`;
+      case "en-XA":
+        return `[Åñðŕöîð þĥöñé: ţĥé ǫûáļîţý ļéṽéļ ţĥé çŕéŵ šçéñé šéţţļéð áţ. ~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Android phone: the quality level the crew scene settled at.‬`;
+    }
+    return `Android phone: the quality level the crew scene settled at.`;
+  }
   function settingsSharingHeading() {
     switch (currentLanguage()) {
       case "ar":
@@ -200997,6 +201028,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsSharingDiagnosticsSent,
     settingsSharingDiagnosticsSentTitle,
     settingsSharingDiagnosticsWaiting,
+    settingsSharingEventIosSceneLevel,
     settingsSharingHeading,
     settingsSharingInstallId,
     settingsSharingInstallIdNote,
@@ -206632,6 +206664,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsSharingDiagnosticsSent": ["destination", "summary"],
     "settingsSharingDiagnosticsSentTitle": [],
     "settingsSharingDiagnosticsWaiting": [],
+    "settingsSharingEventIosSceneLevel": [],
     "settingsSharingHeading": [],
     "settingsSharingInstallId": [],
     "settingsSharingInstallIdNote": ["place"],

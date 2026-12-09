@@ -1754,6 +1754,7 @@
   "settingsSharingDiagnosticsSent": "{summary} Đã gửi đến {destination}. Không bao giờ gửi cuộc trò chuyện, mã nguồn hay thẻ.",
   "settingsSharingDiagnosticsSentTitle": "Chẩn đoán đã gửi",
   "settingsSharingDiagnosticsWaiting": "Chẩn đoán đang chờ gửi",
+  "settingsSharingEventIosSceneLevel": "Điện thoại Android: mức chất lượng mà cảnh thủy thủ đoàn đã ổn định.",
   "settingsSharingHeading": "Chia sẻ",
   "settingsSharingInstallId": "Mã cài đặt ẩn danh",
   "settingsSharingInstallIdNote": "Mã cài đặt là ngẫu nhiên, không gắn với bất kỳ thông tin nào về bạn hay {place}, và sẽ được thay bằng mã mới mỗi khi Chẩn đoán tắt rồi bật lại.",

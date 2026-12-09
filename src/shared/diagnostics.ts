@@ -191,12 +191,14 @@ export const DIAGNOSTIC_EVENTS = {
     fields: { device },
   },
   ios_scene_level: {
+    // i18n-exempt: Settings shows the catalog's settingsSharingEventIosSceneLevel; this copy documents the allowlist.
     description: "Phone: the crew scene settled at a quality level (Android).",
     fields: {
       device,
       level: {
         type: "enum",
         values: PHONE_SCENE_LEVELS,
+        // i18n-exempt: documents the wire field; no view shows a field's description.
         description: "the quality level the phone kept up with",
       },
     },

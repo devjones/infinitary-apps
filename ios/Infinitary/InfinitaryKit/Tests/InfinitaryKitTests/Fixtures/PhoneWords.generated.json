@@ -4874,6 +4874,7 @@
   {"said":{"m":"settingsSharingDiagnosticsSent","a":{"destination":"‹destination›","summary":"‹summary›"}},"words":"‹summary› Sent to ‹destination›. Never a conversation, code or a card."},
   {"said":{"m":"settingsSharingDiagnosticsSentTitle"},"words":"Diagnostics sent"},
   {"said":{"m":"settingsSharingDiagnosticsWaiting"},"words":"Diagnostics waiting to send"},
+  {"said":{"m":"settingsSharingEventIosSceneLevel"},"words":"Android phone: the quality level the crew scene settled at."},
   {"said":{"m":"settingsSharingHeading"},"words":"Sharing"},
   {"said":{"m":"settingsSharingInstallId"},"words":"Anonymous install ID"},
   {"said":{"m":"settingsSharingInstallIdNote","a":{"place":"‹place›"}},"words":"The install ID is random, tied to nothing about you or ‹place›, and replaced with a new one whenever Diagnostics is turned off and back on."},
