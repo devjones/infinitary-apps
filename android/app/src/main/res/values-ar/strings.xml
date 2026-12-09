@@ -1318,6 +1318,7 @@
     <string name="cardSpentStartTitleNoRoom">لم تعد لدى %1$s على %2$s حصة لهذا العمل</string>
     <string name="cardSpentTryOnce">إذا كان نائب القبطان يصل إلى %1$s بتسجيل دخول آخر، مثل رمز يمرّره إعدادك الخاص، فإن المحاولة مرة أخرى ترسل رسائلك مرة واحدة؛ وإذا كان الرصيد لا يزال مستنفدًا، يتوقف مؤقتًا مرة أخرى.</string>
     <string name="cardStallCrashHeld">توقّف التطبيق فجأة مرتين أثناء دورها، لذا لا يوجد زر التنبيه: يختار نائب القبطان هل يوجّهها أو يعيد تشغيلها أو ينقلها.</string>
+    <string name="cardStallPullRequest">طلب السحب الخاص بها هو %1$s.</string>
     <string name="cardStandingStripLead">يطلب %1$s أيضًا من نائب القبطان حفظ هذا توجيهًا دائمًا لهذا المشروع</string>
     <string name="cardStandingStripNote">تُرسَل الكتابات اللاحقة التي يشملها دون سؤالك. اطلب من نائب القبطان التراجع عنه.</string>
     <string name="cardStandingYes">نعم، واجعلها دائمة</string>

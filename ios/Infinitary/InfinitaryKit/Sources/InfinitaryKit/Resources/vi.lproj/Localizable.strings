@@ -916,6 +916,7 @@
 "cardSpentStartTitleNoRoom" = "%1$@ trên %2$@ không còn hạn mức cho công việc này";
 "cardSpentTryOnce" = "Nếu thuyền phó của bạn truy cập %1$@ bằng một tài khoản đăng nhập khác, chẳng hạn một mã thông báo do thiết lập riêng của bạn truyền vào, việc thử lại sẽ gửi tin nhắn của bạn một lần; nếu hạn mức vẫn đã hết, quá trình sẽ tạm dừng lại.";
 "cardStallCrashHeld" = "Ứng dụng đã dừng bất ngờ hai lần trong lượt của tác vụ, nên không có Nhắc: thuyền phó của bạn chọn chỉ dẫn, khởi động lại hay chuyển nó.";
+"cardStallPullRequest" = "Pull request của tác vụ là %1$@.";
 "cardStandingStripLead" = "%1$@ cũng yêu cầu thuyền phó của bạn giữ điều này làm chỉ dẫn cố định cho dự án này";
 "cardStandingStripNote" = "Những thao tác ghi sau này thuộc phạm vi đó sẽ chạy mà không cần hỏi bạn. Hãy bảo thuyền phó nếu bạn muốn rút lại.";
 "cardStandingYes" = "Có, và đặt làm chỉ dẫn cố định";

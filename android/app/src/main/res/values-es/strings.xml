@@ -1168,6 +1168,7 @@
     <string name="cardSpentStartTitleNoRoom">%1$s en %2$s ya no tiene asignación para este trabajo</string>
     <string name="cardSpentTryOnce">Si tu primer oficial llega a %1$s con otro inicio de sesión, como un token que pasa tu propia configuración, volver a intentarlo envía tus mensajes una vez; si la asignación sigue agotada, vuelve a pausarse.</string>
     <string name="cardStallCrashHeld">La app se cerró de forma inesperada dos veces durante su turno, así que no hay Empujar: tu primer oficial decide si la guía, la reinicia o la mueve.</string>
+    <string name="cardStallPullRequest">Su solicitud de incorporación de cambios es %1$s.</string>
     <string name="cardStandingStripLead">%1$s también pide a tu primer oficial que guarde esto como una directriz permanente para este proyecto</string>
     <string name="cardStandingStripNote">Las escrituras posteriores que cubra se envían sin preguntarte. Pide a tu primer oficial que lo retire.</string>
     <string name="cardStandingYes">Sí, y que sea permanente</string>

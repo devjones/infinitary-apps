@@ -916,6 +916,7 @@
 "cardSpentStartTitleNoRoom" = "%1$@ auf %2$@ hat kein Kontingent mehr für diese Arbeit";
 "cardSpentTryOnce" = "Wenn dein erster Offizier %1$@ über eine andere Anmeldung erreicht, etwa einen Token, den deine eigene Einrichtung übergibt, sendet ein neuer Versuch deine Nachrichten einmal; ist das Kontingent noch aufgebraucht, pausiert er wieder.";
 "cardStallCrashHeld" = "Die App wurde während ihres Zugs zweimal unerwartet beendet, deshalb gibt es kein Anstoßen: Dein erster Offizier entscheidet, ob er sie lenkt, neu startet oder verschiebt.";
+"cardStallPullRequest" = "Ihr Pull Request ist %1$@.";
 "cardStandingStripLead" = "%1$@ bittet deinen ersten Offizier außerdem, dies als dauerhafte Vorgabe für dieses Projekt zu behalten";
 "cardStandingStripNote" = "Spätere Schreibvorgänge, die es abdeckt, gehen ohne Rückfrage raus. Bitte deinen ersten Offizier, es zurückzunehmen.";
 "cardStandingYes" = "Ja, und dauerhaft erlauben";

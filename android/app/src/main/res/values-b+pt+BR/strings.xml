@@ -1168,6 +1168,7 @@
     <string name="cardSpentStartTitleNoRoom">%1$s em %2$s não tem mais franquia para este trabalho</string>
     <string name="cardSpentTryOnce">Se o seu imediato chega ao %1$s por outro login, como um token que a sua própria configuração passa, tentar de novo envia suas mensagens uma vez; se a franquia continuar esgotada, ele pausa de novo.</string>
     <string name="cardStallCrashHeld">O app parou de forma inesperada duas vezes durante a vez dela, então não há Cutucar: seu imediato escolhe se a orienta, reinicia ou move.</string>
+    <string name="cardStallPullRequest">A solicitação de pull dela é %1$s.</string>
     <string name="cardStandingStripLead">%1$s também pede ao seu imediato que guarde isto como uma diretriz permanente para este projeto</string>
     <string name="cardStandingStripNote">Escritas futuras que ela cobre seguem sem perguntar a você. Peça ao seu imediato para desfazer.</string>
     <string name="cardStandingYes">Sim, e tornar permanente</string>

@@ -971,6 +971,7 @@ object PhoneMessages {
     fun `cardSpentStartTitleNoRoom`(`provider`: String, `where`: String): String = PhoneWords.format("cardSpentStartTitleNoRoom", listOf(`provider`, `where`))
     fun `cardSpentTryOnce`(`provider`: String): String = PhoneWords.format("cardSpentTryOnce", listOf(`provider`))
     fun `cardStallCrashHeld`(): String = PhoneWords.format("cardStallCrashHeld", listOf())
+    fun `cardStallPullRequest`(`pullRequest`: String): String = PhoneWords.format("cardStallPullRequest", listOf(`pullRequest`))
     fun `cardStandingStripLead`(`button`: String): String = PhoneWords.format("cardStandingStripLead", listOf(`button`))
     fun `cardStandingStripNote`(): String = PhoneWords.format("cardStandingStripNote", listOf())
     fun `cardStandingYes`(): String = PhoneWords.format("cardStandingYes", listOf())

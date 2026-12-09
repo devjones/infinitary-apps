@@ -1068,6 +1068,7 @@
     <string name="cardSpentStartTitleNoRoom">%2$s 上的 %1$s 已沒有可用於這些工作的額度</string>
     <string name="cardSpentTryOnce">如果你的大副透過另一個登入（例如你自己的設定傳入的權杖）連到 %1$s，再試一次會把你的訊息送出一次；如果額度仍已用完，它會再次暫停。</string>
     <string name="cardStallCrashHeld">應用程式在它的回合中意外停止了兩次，所以沒有「催促」：由你的大副決定是引導它、重新開始還是移走它。</string>
+    <string name="cardStallPullRequest">它的 pull request 是 %1$s。</string>
     <string name="cardStandingStripLead">%1$s還會請你的大副把這句話保存為此專案的長期指引</string>
     <string name="cardStandingStripNote">之後它涵蓋的寫入會直接送出，不再問你。要收回，請告訴你的大副。</string>
     <string name="cardStandingYes">同意，並長期有效</string>

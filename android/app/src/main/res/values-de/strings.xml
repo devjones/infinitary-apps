@@ -1118,6 +1118,7 @@
     <string name="cardSpentStartTitleNoRoom">%1$s auf %2$s hat kein Kontingent mehr für diese Arbeit</string>
     <string name="cardSpentTryOnce">Wenn dein erster Offizier %1$s über eine andere Anmeldung erreicht, etwa einen Token, den deine eigene Einrichtung übergibt, sendet ein neuer Versuch deine Nachrichten einmal; ist das Kontingent noch aufgebraucht, pausiert er wieder.</string>
     <string name="cardStallCrashHeld">Die App wurde während ihres Zugs zweimal unerwartet beendet, deshalb gibt es kein Anstoßen: Dein erster Offizier entscheidet, ob er sie lenkt, neu startet oder verschiebt.</string>
+    <string name="cardStallPullRequest">Ihr Pull Request ist %1$s.</string>
     <string name="cardStandingStripLead">%1$s bittet deinen ersten Offizier außerdem, dies als dauerhafte Vorgabe für dieses Projekt zu behalten</string>
     <string name="cardStandingStripNote">Spätere Schreibvorgänge, die es abdeckt, gehen ohne Rückfrage raus. Bitte deinen ersten Offizier, es zurückzunehmen.</string>
     <string name="cardStandingYes">Ja, und dauerhaft erlauben</string>

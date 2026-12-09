@@ -944,6 +944,7 @@
   {"said":{"m":"cardSpentStartTitleNoRoom","a":{"provider":"‹provider›","where":"‹where›"}},"words":"‹provider› on ‹where› has no allowance left for this work"},
   {"said":{"m":"cardSpentTryOnce","a":{"provider":"‹provider›"}},"words":"If your first mate reaches ‹provider› on another sign-in, such as a token your own setup passes, trying again sends your messages once; if the allowance is still used up, it pauses again."},
   {"said":{"m":"cardStallCrashHeld"},"words":"The app stopped unexpectedly twice during its turn, so there is no Nudge: your first mate chooses whether to steer it, restart it or move it."},
+  {"said":{"m":"cardStallPullRequest","a":{"pullRequest":"‹pullRequest›"}},"words":"Its pull request is ‹pullRequest›."},
   {"said":{"m":"cardStandingStripLead","a":{"button":"‹button›"}},"words":"‹button› also asks your first mate to keep this as a standing direction for this project"},
   {"said":{"m":"cardStandingStripNote"},"words":"Later writes it covers go without asking you. Ask your first mate to take it back."},
   {"said":{"m":"cardStandingYes"},"words":"Yes, and make it standing"},

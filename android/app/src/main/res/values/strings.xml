@@ -1118,6 +1118,7 @@
     <string name="cardSpentStartTitleNoRoom">%1$s on %2$s has no allowance left for this work</string>
     <string name="cardSpentTryOnce">If your first mate reaches %1$s on another sign-in, such as a token your own setup passes, trying again sends your messages once; if the allowance is still used up, it pauses again.</string>
     <string name="cardStallCrashHeld">The app stopped unexpectedly twice during its turn, so there is no Nudge: your first mate chooses whether to steer it, restart it or move it.</string>
+    <string name="cardStallPullRequest">Its pull request is %1$s.</string>
     <string name="cardStandingStripLead">%1$s also asks your first mate to keep this as a standing direction for this project</string>
     <string name="cardStandingStripNote">Later writes it covers go without asking you. Ask your first mate to take it back.</string>
     <string name="cardStandingYes">Yes, and make it standing</string>

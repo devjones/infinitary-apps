@@ -965,6 +965,7 @@ cardSpentStartTitleNext	where
 cardSpentStartTitleNoRoom	provider,where	
 cardSpentTryOnce	provider	
 cardStallCrashHeld		
+cardStallPullRequest	pullRequest	
 cardStandingStripLead	button	
 cardStandingStripNote		
 cardStandingYes		
