@@ -855,5 +855,6 @@ it("keeps the full authoring and handoff sources word for word", () => {
   // and has a plan card that builds work without declaring parts ask careful review of a lone piece too.
   // INF-10751's approved plan (#401, INF-10746) has a plan card's part name its kind, an answer kind for a part that ships nothing,
   // draws the careful review tick only on change parts, and files a partless plan's read-only piece with its answer kind.
-  expect(hash(HANDOFF)).toBe("3291e54292c9e2a2cb1c54b089982d268786393898f8a96b8b97d3327552ee02");
+  // INF-10718 finding 1 (the captain's "Start a task now to build it") lets a plan's step carry when, as a part does.
+  expect(hash(HANDOFF)).toBe("79b98591d1810c707515a1297b7cdc2fb4ac57257710263058b1e42067f776de");
 });
