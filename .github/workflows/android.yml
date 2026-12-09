@@ -10,9 +10,9 @@ name: android
 # of about 20 recorded minutes (scripts/affected-android.ts). A call, the swept batch's or a release's, names its
 # version and whether journeys run; the batch's runs none (batch-checks.yml).
 #
-# Gradle's cache is saved only by a run on main, a request there or a release's call, so a branch or a batch reads
-# main's cache and never fills it with its own. Without it every job downloads its libraries from Maven Central,
-# which can answer a burst with 429 Too Many Requests.
+# Gradle's cache and Robolectric's framework are saved only by a run on main, so a branch or a batch reads main's and
+# never fills its own; android-cache.yml calls the checks job on main to write them. Without them every job downloads
+# its plugins and libraries from public repositories, any of which can answer a burst with 429 Too Many Requests.
 run-name: ${{ github.event_name == 'workflow_dispatch' && inputs.affected && inputs.parts == '' && 'android · affected request' || 'android' }}
 on:
   workflow_dispatch:
@@ -73,10 +73,35 @@ jobs:
       - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c
         with:
           cache-read-only: ${{ github.ref != 'refs/heads/main' }}
+      # Robolectric fetches the Android framework the JVM tests run on (android-all-instrumented, about 210 MB) from
+      # Maven Central itself, outside Gradle, into ~/.m2, which Gradle's cache leaves out. Only main saves it, as with
+      # Gradle's cache; a changed Robolectric or target level restores main's newest and fetches the new one. It is
+      # fetched only while the JVM tests run, and Gradle's restored build cache can answer them without running, so
+      # main reruns them whenever it has no copy under this key.
+      - id: robolectric
+        name: Restore main's Robolectric framework
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-${{ runner.os }}-${{ hashFiles('android/gradle/libs.versions.toml', 'android/app/build.gradle.kts') }}
+          restore-keys: robolectric-${{ runner.os }}-
       # The hosted image carries the Android SDK and its licenses; the build adds the platform it compiles against.
-      - name: Build, JVM tests and pictures
+      - id: build
+        name: Build, JVM tests and pictures
         working-directory: android
-        run: ./gradlew --stacktrace :kit:build :app:assembleDebug :app:testDebugUnitTest
+        env:
+          RERUN_TESTS: ${{ github.ref == 'refs/heads/main' && steps.robolectric.outputs.cache-hit != 'true' }}
+        run: |
+          if [ "$RERUN_TESTS" = true ]; then set -- --rerun; fi
+          ./gradlew --stacktrace :kit:build :app:assembleDebug :app:testDebugUnitTest "$@"
+      - name: Save the Robolectric framework from main
+        # A run whose tests failed fetched the framework all the same; a save that fails never fails the check.
+        if: ${{ always() && github.ref == 'refs/heads/main' && steps.robolectric.outputs.cache-hit != 'true' && (steps.build.outcome == 'success' || steps.build.outcome == 'failure') }}
+        continue-on-error: true
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: ${{ steps.robolectric.outputs.cache-primary-key }}
       - name: Keep the pictures
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
