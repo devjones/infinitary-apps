@@ -7,7 +7,7 @@ source:
   "#add-a-computer":
     "4c6a82734bedff90"
   "#control-your-first-mate-from-another-computer":
-    "6611076f89277d62"
+    "ad2a81c593365b72"
   "#keep-several-first-mates":
     "decff17a7e449bcd"
   "#rename-a-computer":
@@ -107,6 +107,8 @@ Cada computadora conserva su propia Apariencia, Teclado y Paneles.
 Tus propios temas y estilos de música son la excepción: todas las computadoras muestran los mismos, guardados en la computadora donde vive tu primer oficial, y cada computadora sigue eligiendo cuál lleva y cuál reproduce.
 Cuando le pides a tu primer oficial que cambie uno de esos ajustes desde una computadora, lo lee y lo cambia en esa computadora a menos que nombres otra.
 Las demás secciones de Configuración se leen y se cambian en la computadora donde vive tu primer oficial.
+Un panel que cambia ajustes, como **Lotes**, también funciona allí: los ajustes de tu primer oficial cambian en la computadora donde vive, y el aspecto propio de esta computadora cambia en esta computadora.
+Los ajustes que solo tiene la computadora donde vive tu primer oficial, como abrirse al iniciar sesión, no aparecen allí.
 
 Para dejar de hacerlo, abre Configuración → **Dispositivos** en esa computadora y presiona **Salir**.
 Para desconectar una computadora de la computadora donde vive tu primer oficial, abre su menú, los tres puntos de su fila, y elige **Quitar**.

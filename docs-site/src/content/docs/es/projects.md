@@ -17,7 +17,7 @@ source:
   "#focus-on-one-project":
     "063e21dd28f4633a"
   "#how-changes-reach-your-project":
-    "e59a15e275048bee"
+    "08ea8336b0fb6240"
   "#settings-from-a-projects-files":
     "0a8db2ad1713381e"
   "#the-accounts-a-project-uses":
@@ -213,6 +213,7 @@ Si las comprobaciones todavía están en curso, el botón dice **Fusionar cuando
 En un proyecto con solicitudes de incorporación de cambios por lotes, el panel **Lotes** te deja llevar sus lotes a mano, y tu primer oficial hace lo mismo cuando se lo pides.
 **Empezar ahora** empieza el lote en espera antes de que termine la espera entre lotes.
 **Pausar** retiene los lotes nuevos, incluso pasada esa espera y tras un reinicio, hasta que pulses **Reanudar**.
+Estos botones funcionan igual en la ventana de Infinitary en otra computadora que controla a tu primer oficial.
 **Detener** cierra el lote que se está comprobando después de preguntarte: sus cambios vuelven al principio de la fila, conservan su aprobación y esperan en pausa hasta que los empieces.
 Sus comprobaciones que siguen en marcha donde vive el proyecto se cancelan, salvo en Bitbucket Data Center, cuyas comprobaciones ejecuta otro servicio.
 **Volver a intentar** aparece al frente en un lote retenido cuando un ajuste bloquea la fusión, no hay ninguna reparación trabajando en él o nada lo está moviendo (su reparación se detuvo, no hay comprobaciones en curso y no viene ninguna corrección); vuelve a combinar el lote y ejecuta de nuevo todas las comprobaciones.

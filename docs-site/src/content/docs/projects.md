@@ -186,6 +186,7 @@ If the checks are still running, the button reads **Merge when checks pass**, an
 On a project with batched pull requests, the **Batches** panel lets you run its batches by hand, and your first mate does the same when you ask.
 **Start now** starts the waiting batch before the wait between batches ends.
 **Pause** holds new batches, even past that wait and after a restart, until you press **Resume**.
+These buttons work the same in Infinitary's window on another computer that controls your first mate.
 **Stop** closes the batch being checked after asking: its changes go back to the front of the line, keep their approval, and wait paused until you start them.
 Its checks still running where the project lives are cancelled, except on Bitbucket Data Center, whose checks another service runs.
 **Try again** appears first on a held batch when a setting blocks the merge, no repair is working on it, or nothing is moving it (its repair stopped, no check runs and no fix is on its way), combining the batch again and running every check over.

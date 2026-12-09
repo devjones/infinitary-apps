@@ -2612,6 +2612,7 @@ panelChangeFirstmateAccount
 panelChangeFirstmateModel		
 panelChangeFont		
 panelChangeHomeMoveCancel		
+panelChangeHomeOnly	setting	
 panelChangeInboxLink		
 panelChangeIntegrationCheck		
 panelChangeIntegrationSettings		
@@ -2624,6 +2625,7 @@ panelChangeNotAsked
 panelChangeNotGranted	setting	
 panelChangeNotifications		
 panelChangeOrigin		
+panelChangeOwnWindow	setting	
 panelChangePanel		
 panelChangePanelCollapse		
 panelChangePersonalResources		

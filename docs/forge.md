@@ -1842,7 +1842,7 @@ Evidence: `src/core/batches/view.test.ts`, `line.test.ts` ("a batch that ended")
 ### Batch controls
 
 The captain controls a batched project's batches by hand from the Batches panel or by asking the first mate, which both call one asked-tier action, `project-batch-control` (`inf:repos:batch-control`, `Batches.control`).
-An app panel may call the actions its manifest names (`appPanelChangeGrant`), and the Batches panel names `project-batch-control` and `project-batch-answer`.
+An app panel may call the actions its manifest names (`appPanelChangeGrant`), and the Batches panel names `project-batch-control` and `project-batch-answer`, so its controls work from a window on another computer as well (`docs/ui-plugins.md`, "Changing settings").
 Each control's feed line names who did it.
 
 - **Start now** forms the waiting batch at once, clearing a pause, and moves `formed` to now.

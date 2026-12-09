@@ -172,6 +172,13 @@ export const thisMacSchema = z.discriminatedUnion("role", [
      */
     anyFiles: z.literal(true).optional(),
     /**
+     * The first mate's computer takes a panel's setting change from this
+     * window (the `panel-settings-from-a-view` contract change), so its
+     * panels get the settings they were granted (docs/ui-plugins.md,
+     * "Changing settings").
+     */
+    panelSettings: z.literal(true).optional(),
+    /**
      * The first mate takes >25 MB file references in one message (the
      * `message-file-references` contract change), so a computer that runs work
      * may attach files up to 1 GB by reference without copying them at send

@@ -133,7 +133,7 @@ export function createActionTrail(
       return;
     }
     // A change asked of another computer's window names that computer.
-    const computer = actor.kind === "firstmate" ? actor.window?.name : undefined;
+    const computer = actor.window?.name;
     const text = `${ACTIONS[name].done(value)}${computer ? ` on ${computer}` : ""}`;
     const said = ACTIONS[name].doneSaid?.(value, {
       who: byWho(actor.kind, actor.kind === "captain" ? actor.panel : undefined),

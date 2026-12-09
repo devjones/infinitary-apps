@@ -68,6 +68,8 @@ Each computer keeps its own Appearance, Keyboard and Panels.
 Your own themes and music styles are the exception: every computer shows the same ones, kept on the computer where your first mate lives, and each computer still picks which one it wears and plays.
 When you ask your first mate to change one of those settings from a computer, it reads and changes it on that computer unless you name another.
 Other Settings sections are read and changed on the computer where your first mate lives.
+A panel that changes settings, such as **Batches**, works there too: your first mate's settings change on the computer where it lives, and this computer's own look changes on this computer.
+Settings only the computer where your first mate lives has, such as starting at login, are left out there.
 
 To stop, open Settings → **Devices** on that computer and press **Leave**.
 To cut a computer off from the computer where your first mate lives, open its menu, the three dots on its row, and choose **Remove**.
