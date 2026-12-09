@@ -1,11 +1,11 @@
 import { X509Certificate } from "node:crypto";
-import { getCACertificates } from "node:tls";
+import { getCACertificates, setDefaultCACertificates } from "node:tls";
 
 /**
- * This computer's trusted certificate list, shared by every connection that
- * trusts what the computer trusts rather than Node's bundled list alone:
- * Claude's usage reporting, the usage report's collectors and Amazon
- * Bedrock. Nothing here changes a process-wide setting.
+ * This computer's trusted certificate list. Claude's usage reporting, the
+ * usage report's collectors and Amazon Bedrock pass it on each connection;
+ * `trustComputerRootsByDefault` makes it the default for every other
+ * connection that names no list of its own.
  */
 
 /**
@@ -52,6 +52,29 @@ export function computerRoots(now = Date.now()): string[] {
   }
   const current = systemRoots.filter((root) => root.endsAt > now).map((root) => root.pem);
   return [...new Set([...getCACertificates("default"), ...current])];
+}
+
+/**
+ * Makes the computer's trusted list the default for every TLS connection this
+ * process makes afterwards that names no list of its own. The platform fetch
+ * is the one that matters: Pi's ChatGPT sign-in, the allowance readers and
+ * GitHub's requests go through it with no list, and Node's default is its
+ * bundled list alone, so a company proxy whose root the computer trusts
+ * failed them with UNABLE_TO_VERIFY_LEAF_SIGNATURE unless the person set
+ * `NODE_USE_SYSTEM_CA=1` themselves; a packaged app's fuses strip
+ * `NODE_EXTRA_CA_CERTS`. A connection that names its own list, such as a
+ * custom API's bundled roots, is unchanged. The list is read once, so a root
+ * that expires while the app runs stays in the default until it starts again.
+ * Returns false and leaves the default as it was when the runtime cannot set
+ * it.
+ */
+export function trustComputerRootsByDefault(now = Date.now()): boolean {
+  try {
+    setDefaultCACertificates(computerRoots(now));
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 /** Stands a list in for the system's, or restores the real one with none. */

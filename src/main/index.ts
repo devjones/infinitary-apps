@@ -3,6 +3,7 @@ import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { armWatchdog, isFreezeRecorderEnabled } from "../core/freeze/watchdog";
 import { hostPlatform } from "../core/platform";
+import { trustComputerRootsByDefault } from "../core/trustedRoots";
 import { appExecutable } from "./appExecutable";
 import { compileCacheBuild, startCompileCache } from "./compileCache";
 import { keepFaultSignalsFatal } from "./faultSignals";
@@ -51,6 +52,11 @@ keepFaultSignalsFatal();
 // is made: set here, the hybrid post-quantum key exchange reaches the device
 // link and every outbound HTTPS call (./hybridKeyExchange.ts).
 preferHybridKeyExchange();
+
+// The same holds for the default certificate list: set here, every outbound
+// HTTPS call that names no list of its own, the platform fetch included,
+// trusts what this computer trusts (src/core/trustedRoots.ts).
+trustComputerRootsByDefault();
 
 // Both modes set things Electron reads only before the app is ready - the
 // privileged schemes, userData, hardware acceleration - and Electron is
