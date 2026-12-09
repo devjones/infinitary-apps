@@ -530,6 +530,7 @@ Each count is one run of feed lines (`feedRunSchema`, `src/shared/events.ts`): i
 A copy that stops is refused as before, with its last count left in the feed above the two lines.
 Updating a Mac by its address counts a send the same way, or shows its own download count (below, "Downloading on a Mac reached by its address"), and so does updating any computer over the connection (below, "Updating over the connection" and "Downloading over the connection").
 After either transfer, the row says "Starting Infinitary on Mac mini…" while the update starts.
+A sent copy says Starting only after its last count: that Mac's tar stops at the archive's end, so its script can print that it starts before this Mac hears its own packing end, and a count after Starting would put the row back to sending while the update runs.
 
 ### Infinitary for another system
 

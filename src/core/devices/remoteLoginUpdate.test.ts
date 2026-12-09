@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto";
 import { cpSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { deviceLabel } from "@shared/devices";
@@ -11,13 +12,18 @@ import {
   escapeRegExp,
   home,
   otherUser,
+  packedSize,
   server,
   standInBundle,
   THEIR_UID,
 } from "../../../tests/helpers/remoteLoginHome";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { SSH_SERVER_AVAILABLE } from "../../../tests/helpers/sshServer";
-import { STAND_IN_APP, standInFirstmate } from "../../../tests/helpers/standInFirstmate";
+import {
+  addStandInPayload,
+  STAND_IN_APP,
+  standInFirstmate,
+} from "../../../tests/helpers/standInFirstmate";
 import { UPDATE_STARTING } from "./remoteDownload";
 import { RemoteLoginRefusedError } from "./remoteLogin";
 
@@ -82,6 +88,40 @@ describe.runIf(SSH_SERVER_AVAILABLE)("adding a Mac by its address over Remote Lo
       `started: work remove --from-home ${expected}\n`,
     );
   });
+
+  // INF-11233: a Mac's tar stops at the archive's end, so it can say it
+  // starts the update before this Mac hears its own packing end. The count
+  // said after that put the row back to "Sending…" for as long as the update
+  // ran there. Here it says so a second before it reads the copy, which is
+  // bigger than SSH holds in flight, so this Mac is still sending when it
+  // hears it. Only a Mac's copy is counted.
+  it.runIf(process.platform === "darwin")(
+    "says Starting after the copy's last count, even when that Mac starts before this Mac's copy ends",
+    async () => {
+      const sshd = await server();
+      const them = otherUser();
+      const record = join(scratchDir("infinitary-remote-record-"), "started");
+      const bundle = standInBundle(record);
+      addStandInPayload(bundle, randomBytes(4_000_000));
+      const unpack = 'tar -xzf - -C "$T" || exit 4';
+      const ssh = sshd.ssh({
+        remote: them.env,
+        programs: { [unpack]: `printf "${UPDATE_STARTING}\\n"; sleep 1; ${unpack}` },
+      });
+      const at = await home({ ssh, bundle });
+      const device = await addChecked(at.remote, sshd.address);
+      at.said.splice(0);
+
+      expect(await at.remote.update(device.id)).toMatchObject({ id: device.id });
+      const order = at.said.map((event) => event.copy?.state ?? event.stage);
+      expect(order.filter((state) => state === "starting")).toHaveLength(1);
+      expect(order.slice(order.indexOf("starting"))).toEqual(["starting", "done"]);
+      expect(order.lastIndexOf("sending")).toBe(order.indexOf("starting") - 1);
+      // Its last count still says all it sent.
+      expect(at.sending().at(-1)?.copy?.sent).toBe(await packedSize(bundle));
+      expect(readFileSync(record, "utf8")).toContain("started: work update");
+    },
+  );
 
   // A save that lost the computer refuses its update as out of reach (docs/devices.md,
   // "Saving work before an update"), as the connection's own route does.
