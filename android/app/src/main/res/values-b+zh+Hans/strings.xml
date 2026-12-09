@@ -453,8 +453,8 @@
     </plurals>
     <string name="batchesPanelChecking">检查中 %1$s</string>
     <string name="batchesPanelCheckingFix">正在带上修正 %1$s 运行检查，尚未批准</string>
+    <string name="batchesPanelCheckingFixFor">检查修复中 %1$s</string>
     <string name="batchesPanelChecksFull">检查：%2$s 项已通过，%1$s 项未通过，%3$s 项正在运行，读取于 %4$s</string>
-    <string name="batchesPanelChecksPassed">%2$s 项检查中已通过 %1$s 项</string>
     <string name="batchesPanelChecksUnread">尚未读取检查</string>
     <string name="batchesPanelClosed">已关闭</string>
     <string name="batchesPanelClosedNumber">#%1$s 已关闭</string>
@@ -465,10 +465,16 @@
     <string name="batchesPanelColumnHeld">暂缓次数</string>
     <string name="batchesPanelColumnTook">用时</string>
     <string name="batchesPanelCombining">合成中</string>
+    <string name="batchesPanelCountFailed">失败 %1$s</string>
+    <string name="batchesPanelCountPassed">通过 %1$s</string>
+    <string name="batchesPanelCountRunning">运行中 %1$s</string>
     <string name="batchesPanelEmpty">这个项目没有批量拉取请求</string>
     <string name="batchesPanelEndedTook">%1$s · 用时 %2$s</string>
     <string name="batchesPanelFailedNames">未通过的检查：%1$s</string>
     <string name="batchesPanelFix">修复：%1$s</string>
+    <string name="batchesPanelFixRunFailed">批准前带着修复 %1$s 的检查失败</string>
+    <string name="batchesPanelFixRunPassed">批准前带着修复 %1$s 的检查已通过</string>
+    <string name="batchesPanelFixRunRunningFailed">批准前带着修复 %1$s 检查中，部分已失败</string>
     <string name="batchesPanelHeld">已暂缓 %1$s</string>
     <string name="batchesPanelHoldChecks">自 %1$s 起暂缓：检查未通过</string>
     <string name="batchesPanelHoldMergeWay">自 %1$s 起暂缓：项目的合并设置不允许这种合并方式</string>
@@ -570,6 +576,10 @@
     <string name="batchesPanelWaitsRepairAhead">等待 %1$s 修复完成后再重建</string>
     <string name="batchesPanelWhoApprove">%1$s 做好了修正。批准即可合并这批改动。</string>
     <string name="batchesPanelWhoCard">%1$s 需要你的回答才能继续。</string>
+    <string name="batchesPanelWhoFixFailed">带着 %1$s 的修复运行的检查失败了。</string>
+    <string name="batchesPanelWhoFixPassed">带着 %1$s 的修复运行的检查已通过。</string>
+    <string name="batchesPanelWhoFixRunning">检查正在带着 %1$s 的修复重新运行。</string>
+    <string name="batchesPanelWhoFixRunningFailed">检查正在带着 %1$s 的修复重新运行，部分已失败。</string>
     <string name="batchesPanelWhoFixing">%1$s 做好了修正。它会加入这批改动，检查会重新运行。</string>
     <string name="batchesPanelWhoNoWay">项目的合并设置不允许这种合并方式。</string>
     <string name="batchesPanelWhoNone">目前没人在修这批改动。暂缓时已通知你的大副。</string>
@@ -5469,6 +5479,8 @@
     <string name="settingsProjectsBatchAnswerYourself">亲自介入</string>
     <string name="settingsProjectsBatchChanges">要退回的改动</string>
     <string name="settingsProjectsBatchCheckingFix">在你批准 %1$s 的修正之前，检查正在带上这个修正运行。若检查通过，批准该修正即会按原样合并这批改动。</string>
+    <string name="settingsProjectsBatchCheckingFixFailed">在你批准 %1$s 的修复之前，带着该修复运行的部分检查失败了。</string>
+    <string name="settingsProjectsBatchCheckingFixPassed">在你批准 %1$s 的修复之前，带着该修复运行的检查已通过。批准它会按原样合并这一批。</string>
     <string name="settingsProjectsBatchFixRefused">无法带入 %1$s 的修正：%2$s。未推送任何内容，这批改动保持暂缓。</string>
     <string name="settingsProjectsBatchGap">何时开始一批改动</string>
     <string name="settingsProjectsBatchGapDescription">间隔越长，每批包含的已批准改动越多，检查运行得越少。暂缓的这批改动，其修复从不等待。</string>
@@ -5504,6 +5516,10 @@
     <string name="settingsProjectsBatchHeldTitleStalled">这批改动已暂缓：没有任何进展</string>
     <string name="settingsProjectsBatchHeldWhoApprove">%1$s 做好了修正。批准即可合并这批改动。</string>
     <string name="settingsProjectsBatchHeldWhoCard">%1$s 需要你的回答才能继续。</string>
+    <string name="settingsProjectsBatchHeldWhoFixFailed">带着 %1$s 的修复运行的检查失败了。你无需操作。</string>
+    <string name="settingsProjectsBatchHeldWhoFixPassed">带着 %1$s 的修复运行的检查已通过。你无需操作。</string>
+    <string name="settingsProjectsBatchHeldWhoFixRunning">检查正在带着 %1$s 的修复重新运行。你无需操作。</string>
+    <string name="settingsProjectsBatchHeldWhoFixRunningFailed">检查正在带着 %1$s 的修复重新运行，部分已失败。你无需操作。</string>
     <string name="settingsProjectsBatchHeldWhoFixing">%1$s 做好了修正。它会加入这批改动，检查会重新运行。不需要你做什么。</string>
     <string name="settingsProjectsBatchHeldWhoNone">目前没人在修这批改动。暂缓时已通知你的大副。</string>
     <string name="settingsProjectsBatchHeldWhoOwn">%1$s 正在修正自己的改动。不需要你做什么。</string>

@@ -430,8 +430,8 @@ public enum PhoneMessages {
     public static func `batchesPanelBatchTitle`(`count`: Int, `number`: String) -> String { PhoneWords.format("batchesPanelBatchTitle", [`count`, `number`]) }
     public static func `batchesPanelChecking`(`duration`: String) -> String { PhoneWords.format("batchesPanelChecking", [`duration`]) }
     public static func `batchesPanelCheckingFix`(`key`: String) -> String { PhoneWords.format("batchesPanelCheckingFix", [`key`]) }
+    public static func `batchesPanelCheckingFixFor`(`duration`: String) -> String { PhoneWords.format("batchesPanelCheckingFixFor", [`duration`]) }
     public static func `batchesPanelChecksFull`(`failed`: String, `passed`: String, `running`: String, `time`: String) -> String { PhoneWords.format("batchesPanelChecksFull", [`failed`, `passed`, `running`, `time`]) }
-    public static func `batchesPanelChecksPassed`(`passed`: String, `total`: String) -> String { PhoneWords.format("batchesPanelChecksPassed", [`passed`, `total`]) }
     public static func `batchesPanelChecksUnread`() -> String { PhoneWords.format("batchesPanelChecksUnread", []) }
     public static func `batchesPanelClosed`() -> String { PhoneWords.format("batchesPanelClosed", []) }
     public static func `batchesPanelClosedNumber`(`number`: String) -> String { PhoneWords.format("batchesPanelClosedNumber", [`number`]) }
@@ -442,10 +442,16 @@ public enum PhoneMessages {
     public static func `batchesPanelColumnHeld`() -> String { PhoneWords.format("batchesPanelColumnHeld", []) }
     public static func `batchesPanelColumnTook`() -> String { PhoneWords.format("batchesPanelColumnTook", []) }
     public static func `batchesPanelCombining`() -> String { PhoneWords.format("batchesPanelCombining", []) }
+    public static func `batchesPanelCountFailed`(`count`: String) -> String { PhoneWords.format("batchesPanelCountFailed", [`count`]) }
+    public static func `batchesPanelCountPassed`(`count`: String) -> String { PhoneWords.format("batchesPanelCountPassed", [`count`]) }
+    public static func `batchesPanelCountRunning`(`count`: String) -> String { PhoneWords.format("batchesPanelCountRunning", [`count`]) }
     public static func `batchesPanelEmpty`() -> String { PhoneWords.format("batchesPanelEmpty", []) }
     public static func `batchesPanelEndedTook`(`time`: String, `took`: String) -> String { PhoneWords.format("batchesPanelEndedTook", [`time`, `took`]) }
     public static func `batchesPanelFailedNames`(`names`: String) -> String { PhoneWords.format("batchesPanelFailedNames", [`names`]) }
     public static func `batchesPanelFix`(`keys`: String) -> String { PhoneWords.format("batchesPanelFix", [`keys`]) }
+    public static func `batchesPanelFixRunFailed`(`key`: String) -> String { PhoneWords.format("batchesPanelFixRunFailed", [`key`]) }
+    public static func `batchesPanelFixRunPassed`(`key`: String) -> String { PhoneWords.format("batchesPanelFixRunPassed", [`key`]) }
+    public static func `batchesPanelFixRunRunningFailed`(`key`: String) -> String { PhoneWords.format("batchesPanelFixRunRunningFailed", [`key`]) }
     public static func `batchesPanelHeld`(`duration`: String) -> String { PhoneWords.format("batchesPanelHeld", [`duration`]) }
     public static func `batchesPanelHoldChecks`(`time`: String) -> String { PhoneWords.format("batchesPanelHoldChecks", [`time`]) }
     public static func `batchesPanelHoldMergeWay`(`time`: String) -> String { PhoneWords.format("batchesPanelHoldMergeWay", [`time`]) }
@@ -535,6 +541,10 @@ public enum PhoneMessages {
     public static func `batchesPanelWaitsRepairAhead`(`key`: String) -> String { PhoneWords.format("batchesPanelWaitsRepairAhead", [`key`]) }
     public static func `batchesPanelWhoApprove`(`key`: String) -> String { PhoneWords.format("batchesPanelWhoApprove", [`key`]) }
     public static func `batchesPanelWhoCard`(`key`: String) -> String { PhoneWords.format("batchesPanelWhoCard", [`key`]) }
+    public static func `batchesPanelWhoFixFailed`(`key`: String) -> String { PhoneWords.format("batchesPanelWhoFixFailed", [`key`]) }
+    public static func `batchesPanelWhoFixPassed`(`key`: String) -> String { PhoneWords.format("batchesPanelWhoFixPassed", [`key`]) }
+    public static func `batchesPanelWhoFixRunning`(`key`: String) -> String { PhoneWords.format("batchesPanelWhoFixRunning", [`key`]) }
+    public static func `batchesPanelWhoFixRunningFailed`(`key`: String) -> String { PhoneWords.format("batchesPanelWhoFixRunningFailed", [`key`]) }
     public static func `batchesPanelWhoFixing`(`key`: String) -> String { PhoneWords.format("batchesPanelWhoFixing", [`key`]) }
     public static func `batchesPanelWhoNoWay`() -> String { PhoneWords.format("batchesPanelWhoNoWay", []) }
     public static func `batchesPanelWhoNone`() -> String { PhoneWords.format("batchesPanelWhoNone", []) }
@@ -5104,6 +5114,8 @@ public enum PhoneMessages {
     public static func `settingsProjectsBatchAnswerYourself`() -> String { PhoneWords.format("settingsProjectsBatchAnswerYourself", []) }
     public static func `settingsProjectsBatchChanges`() -> String { PhoneWords.format("settingsProjectsBatchChanges", []) }
     public static func `settingsProjectsBatchCheckingFix`(`key`: String) -> String { PhoneWords.format("settingsProjectsBatchCheckingFix", [`key`]) }
+    public static func `settingsProjectsBatchCheckingFixFailed`(`key`: String) -> String { PhoneWords.format("settingsProjectsBatchCheckingFixFailed", [`key`]) }
+    public static func `settingsProjectsBatchCheckingFixPassed`(`key`: String) -> String { PhoneWords.format("settingsProjectsBatchCheckingFixPassed", [`key`]) }
     public static func `settingsProjectsBatchFixRefused`(`key`: String, `reason`: String) -> String { PhoneWords.format("settingsProjectsBatchFixRefused", [`key`, `reason`]) }
     public static func `settingsProjectsBatchGap`() -> String { PhoneWords.format("settingsProjectsBatchGap", []) }
     public static func `settingsProjectsBatchGapDescription`() -> String { PhoneWords.format("settingsProjectsBatchGapDescription", []) }
@@ -5129,6 +5141,10 @@ public enum PhoneMessages {
     public static func `settingsProjectsBatchHeldTitleStalled`() -> String { PhoneWords.format("settingsProjectsBatchHeldTitleStalled", []) }
     public static func `settingsProjectsBatchHeldWhoApprove`(`key`: String) -> String { PhoneWords.format("settingsProjectsBatchHeldWhoApprove", [`key`]) }
     public static func `settingsProjectsBatchHeldWhoCard`(`key`: String) -> String { PhoneWords.format("settingsProjectsBatchHeldWhoCard", [`key`]) }
+    public static func `settingsProjectsBatchHeldWhoFixFailed`(`key`: String) -> String { PhoneWords.format("settingsProjectsBatchHeldWhoFixFailed", [`key`]) }
+    public static func `settingsProjectsBatchHeldWhoFixPassed`(`key`: String) -> String { PhoneWords.format("settingsProjectsBatchHeldWhoFixPassed", [`key`]) }
+    public static func `settingsProjectsBatchHeldWhoFixRunning`(`key`: String) -> String { PhoneWords.format("settingsProjectsBatchHeldWhoFixRunning", [`key`]) }
+    public static func `settingsProjectsBatchHeldWhoFixRunningFailed`(`key`: String) -> String { PhoneWords.format("settingsProjectsBatchHeldWhoFixRunningFailed", [`key`]) }
     public static func `settingsProjectsBatchHeldWhoFixing`(`key`: String) -> String { PhoneWords.format("settingsProjectsBatchHeldWhoFixing", [`key`]) }
     public static func `settingsProjectsBatchHeldWhoNone`() -> String { PhoneWords.format("settingsProjectsBatchHeldWhoNone", []) }
     public static func `settingsProjectsBatchHeldWhoOwn`(`key`: String) -> String { PhoneWords.format("settingsProjectsBatchHeldWhoOwn", [`key`]) }
@@ -7069,8 +7085,8 @@ extension PhoneWords {
         "batchesPanelBatchTitle": ["count", "number"],
         "batchesPanelChecking": ["duration"],
         "batchesPanelCheckingFix": ["key"],
+        "batchesPanelCheckingFixFor": ["duration"],
         "batchesPanelChecksFull": ["failed", "passed", "running", "time"],
-        "batchesPanelChecksPassed": ["passed", "total"],
         "batchesPanelChecksUnread": [],
         "batchesPanelClosed": [],
         "batchesPanelClosedNumber": ["number"],
@@ -7081,10 +7097,16 @@ extension PhoneWords {
         "batchesPanelColumnHeld": [],
         "batchesPanelColumnTook": [],
         "batchesPanelCombining": [],
+        "batchesPanelCountFailed": ["count"],
+        "batchesPanelCountPassed": ["count"],
+        "batchesPanelCountRunning": ["count"],
         "batchesPanelEmpty": [],
         "batchesPanelEndedTook": ["time", "took"],
         "batchesPanelFailedNames": ["names"],
         "batchesPanelFix": ["keys"],
+        "batchesPanelFixRunFailed": ["key"],
+        "batchesPanelFixRunPassed": ["key"],
+        "batchesPanelFixRunRunningFailed": ["key"],
         "batchesPanelHeld": ["duration"],
         "batchesPanelHoldChecks": ["time"],
         "batchesPanelHoldMergeWay": ["time"],
@@ -7174,6 +7196,10 @@ extension PhoneWords {
         "batchesPanelWaitsRepairAhead": ["key"],
         "batchesPanelWhoApprove": ["key"],
         "batchesPanelWhoCard": ["key"],
+        "batchesPanelWhoFixFailed": ["key"],
+        "batchesPanelWhoFixPassed": ["key"],
+        "batchesPanelWhoFixRunning": ["key"],
+        "batchesPanelWhoFixRunningFailed": ["key"],
         "batchesPanelWhoFixing": ["key"],
         "batchesPanelWhoNoWay": [],
         "batchesPanelWhoNone": [],
@@ -11743,6 +11769,8 @@ extension PhoneWords {
         "settingsProjectsBatchAnswerYourself": [],
         "settingsProjectsBatchChanges": [],
         "settingsProjectsBatchCheckingFix": ["key"],
+        "settingsProjectsBatchCheckingFixFailed": ["key"],
+        "settingsProjectsBatchCheckingFixPassed": ["key"],
         "settingsProjectsBatchFixRefused": ["key", "reason"],
         "settingsProjectsBatchGap": [],
         "settingsProjectsBatchGapDescription": [],
@@ -11768,6 +11796,10 @@ extension PhoneWords {
         "settingsProjectsBatchHeldTitleStalled": [],
         "settingsProjectsBatchHeldWhoApprove": ["key"],
         "settingsProjectsBatchHeldWhoCard": ["key"],
+        "settingsProjectsBatchHeldWhoFixFailed": ["key"],
+        "settingsProjectsBatchHeldWhoFixPassed": ["key"],
+        "settingsProjectsBatchHeldWhoFixRunning": ["key"],
+        "settingsProjectsBatchHeldWhoFixRunningFailed": ["key"],
         "settingsProjectsBatchHeldWhoFixing": ["key"],
         "settingsProjectsBatchHeldWhoNone": [],
         "settingsProjectsBatchHeldWhoOwn": ["key"],

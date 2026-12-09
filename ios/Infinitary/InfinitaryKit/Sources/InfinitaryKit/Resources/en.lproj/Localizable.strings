@@ -412,8 +412,8 @@
 "batchesPanelAfter" = "after #%1$@";
 "batchesPanelChecking" = "checking %1$@";
 "batchesPanelCheckingFix" = "checks run with fix %1$@ before its approval";
+"batchesPanelCheckingFixFor" = "checking fix %1$@";
 "batchesPanelChecksFull" = "Checks: %2$@ passed, %1$@ failed, %3$@ running, as read at %4$@";
-"batchesPanelChecksPassed" = "%1$@ of %2$@ checks passed";
 "batchesPanelChecksUnread" = "checks not read yet";
 "batchesPanelClosed" = "closed";
 "batchesPanelClosedNumber" = "#%1$@ closed";
@@ -424,10 +424,16 @@
 "batchesPanelColumnHeld" = "Times held";
 "batchesPanelColumnTook" = "Took";
 "batchesPanelCombining" = "combining";
+"batchesPanelCountFailed" = "%1$@ failed";
+"batchesPanelCountPassed" = "%1$@ passed";
+"batchesPanelCountRunning" = "%1$@ running";
 "batchesPanelEmpty" = "No batches in this project";
 "batchesPanelEndedTook" = "%1$@ · took %2$@";
 "batchesPanelFailedNames" = "Failed checks: %1$@";
 "batchesPanelFix" = "fix %1$@";
+"batchesPanelFixRunFailed" = "checks with fix %1$@ failed before its approval";
+"batchesPanelFixRunPassed" = "checks with fix %1$@ passed before its approval";
+"batchesPanelFixRunRunningFailed" = "checks running with fix %1$@ before its approval, some already failed";
 "batchesPanelHeld" = "held %1$@";
 "batchesPanelHoldChecks" = "Held since %1$@: checks failed";
 "batchesPanelHoldMergeWay" = "Held since %1$@: your project's merge settings refuse this way to merge";
@@ -511,6 +517,10 @@
 "batchesPanelWaitsRepairAhead" = "Waiting for %1$@’s repair before rebuilding";
 "batchesPanelWhoApprove" = "%1$@ made a fix. Approve it to merge this batch.";
 "batchesPanelWhoCard" = "%1$@ needs your answer to go on.";
+"batchesPanelWhoFixFailed" = "The checks with %1$@’s fix failed.";
+"batchesPanelWhoFixPassed" = "The checks passed with %1$@’s fix.";
+"batchesPanelWhoFixRunning" = "The checks are running again with %1$@’s fix.";
+"batchesPanelWhoFixRunningFailed" = "The checks are running again with %1$@’s fix, and some already failed.";
 "batchesPanelWhoFixing" = "%1$@ made a fix. It joins this batch and the checks run again.";
 "batchesPanelWhoNoWay" = "Your project's merge settings refuse this way to merge.";
 "batchesPanelWhoNone" = "No one is fixing this batch. Your first mate was told when it held.";
@@ -4915,6 +4925,8 @@
 "settingsProjectsBatchAnswerYourself" = "Step in yourself";
 "settingsProjectsBatchChanges" = "Changes to send back";
 "settingsProjectsBatchCheckingFix" = "Its checks are running now with the fix from %1$@, before you approve that fix. If they pass, approving it merges the batch as it is.";
+"settingsProjectsBatchCheckingFixFailed" = "Some of its checks failed with the fix from %1$@, before you approve that fix.";
+"settingsProjectsBatchCheckingFixPassed" = "Its checks passed with the fix from %1$@, before you approve that fix. Approving it merges the batch as it is.";
 "settingsProjectsBatchFixRefused" = "%1$@’s fix could not be carried: %2$@. Nothing was pushed and the batch stays held.";
 "settingsProjectsBatchGap" = "When a batch starts";
 "settingsProjectsBatchGapDescription" = "A longer time between batches puts more approved changes in each one, so their checks run less often. A held batch's repair never waits.";
@@ -4935,6 +4947,10 @@
 "settingsProjectsBatchHeldTitleStalled" = "Batch held: nothing is moving it";
 "settingsProjectsBatchHeldWhoApprove" = "%1$@ made a fix. Approve it to merge this batch.";
 "settingsProjectsBatchHeldWhoCard" = "%1$@ needs your answer to go on.";
+"settingsProjectsBatchHeldWhoFixFailed" = "The checks with %1$@’s fix failed. Nothing is needed from you.";
+"settingsProjectsBatchHeldWhoFixPassed" = "The checks passed with %1$@’s fix. Nothing is needed from you.";
+"settingsProjectsBatchHeldWhoFixRunning" = "The checks are running again with %1$@’s fix. Nothing is needed from you.";
+"settingsProjectsBatchHeldWhoFixRunningFailed" = "The checks are running again with %1$@’s fix, and some already failed. Nothing is needed from you.";
 "settingsProjectsBatchHeldWhoFixing" = "%1$@ made a fix. It joins this batch and the checks run again. Nothing is needed from you.";
 "settingsProjectsBatchHeldWhoNone" = "No one is fixing this batch. Your first mate was told when it held.";
 "settingsProjectsBatchHeldWhoOwn" = "%1$@ is fixing its own change. Nothing is needed from you.";

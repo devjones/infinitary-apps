@@ -412,8 +412,8 @@
 "batchesPanelAfter" = "排在 #%1$@ 之后";
 "batchesPanelChecking" = "检查中 %1$@";
 "batchesPanelCheckingFix" = "正在带上修正 %1$@ 运行检查，尚未批准";
+"batchesPanelCheckingFixFor" = "检查修复中 %1$@";
 "batchesPanelChecksFull" = "检查：%2$@ 项已通过，%1$@ 项未通过，%3$@ 项正在运行，读取于 %4$@";
-"batchesPanelChecksPassed" = "%2$@ 项检查中已通过 %1$@ 项";
 "batchesPanelChecksUnread" = "尚未读取检查";
 "batchesPanelClosed" = "已关闭";
 "batchesPanelClosedNumber" = "#%1$@ 已关闭";
@@ -424,10 +424,16 @@
 "batchesPanelColumnHeld" = "暂缓次数";
 "batchesPanelColumnTook" = "用时";
 "batchesPanelCombining" = "合成中";
+"batchesPanelCountFailed" = "失败 %1$@";
+"batchesPanelCountPassed" = "通过 %1$@";
+"batchesPanelCountRunning" = "运行中 %1$@";
 "batchesPanelEmpty" = "这个项目没有批量拉取请求";
 "batchesPanelEndedTook" = "%1$@ · 用时 %2$@";
 "batchesPanelFailedNames" = "未通过的检查：%1$@";
 "batchesPanelFix" = "修复：%1$@";
+"batchesPanelFixRunFailed" = "批准前带着修复 %1$@ 的检查失败";
+"batchesPanelFixRunPassed" = "批准前带着修复 %1$@ 的检查已通过";
+"batchesPanelFixRunRunningFailed" = "批准前带着修复 %1$@ 检查中，部分已失败";
 "batchesPanelHeld" = "已暂缓 %1$@";
 "batchesPanelHoldChecks" = "自 %1$@ 起暂缓：检查未通过";
 "batchesPanelHoldMergeWay" = "自 %1$@ 起暂缓：项目的合并设置不允许这种合并方式";
@@ -511,6 +517,10 @@
 "batchesPanelWaitsRepairAhead" = "等待 %1$@ 修复完成后再重建";
 "batchesPanelWhoApprove" = "%1$@ 做好了修正。批准即可合并这批改动。";
 "batchesPanelWhoCard" = "%1$@ 需要你的回答才能继续。";
+"batchesPanelWhoFixFailed" = "带着 %1$@ 的修复运行的检查失败了。";
+"batchesPanelWhoFixPassed" = "带着 %1$@ 的修复运行的检查已通过。";
+"batchesPanelWhoFixRunning" = "检查正在带着 %1$@ 的修复重新运行。";
+"batchesPanelWhoFixRunningFailed" = "检查正在带着 %1$@ 的修复重新运行，部分已失败。";
 "batchesPanelWhoFixing" = "%1$@ 做好了修正。它会加入这批改动，检查会重新运行。";
 "batchesPanelWhoNoWay" = "项目的合并设置不允许这种合并方式。";
 "batchesPanelWhoNone" = "目前没人在修这批改动。暂缓时已通知你的大副。";
@@ -4915,6 +4925,8 @@
 "settingsProjectsBatchAnswerYourself" = "亲自介入";
 "settingsProjectsBatchChanges" = "要退回的改动";
 "settingsProjectsBatchCheckingFix" = "在你批准 %1$@ 的修正之前，检查正在带上这个修正运行。若检查通过，批准该修正即会按原样合并这批改动。";
+"settingsProjectsBatchCheckingFixFailed" = "在你批准 %1$@ 的修复之前，带着该修复运行的部分检查失败了。";
+"settingsProjectsBatchCheckingFixPassed" = "在你批准 %1$@ 的修复之前，带着该修复运行的检查已通过。批准它会按原样合并这一批。";
 "settingsProjectsBatchFixRefused" = "无法带入 %1$@ 的修正：%2$@。未推送任何内容，这批改动保持暂缓。";
 "settingsProjectsBatchGap" = "何时开始一批改动";
 "settingsProjectsBatchGapDescription" = "间隔越长，每批包含的已批准改动越多，检查运行得越少。暂缓的这批改动，其修复从不等待。";
@@ -4935,6 +4947,10 @@
 "settingsProjectsBatchHeldTitleStalled" = "这批改动已暂缓：没有任何进展";
 "settingsProjectsBatchHeldWhoApprove" = "%1$@ 做好了修正。批准即可合并这批改动。";
 "settingsProjectsBatchHeldWhoCard" = "%1$@ 需要你的回答才能继续。";
+"settingsProjectsBatchHeldWhoFixFailed" = "带着 %1$@ 的修复运行的检查失败了。你无需操作。";
+"settingsProjectsBatchHeldWhoFixPassed" = "带着 %1$@ 的修复运行的检查已通过。你无需操作。";
+"settingsProjectsBatchHeldWhoFixRunning" = "检查正在带着 %1$@ 的修复重新运行。你无需操作。";
+"settingsProjectsBatchHeldWhoFixRunningFailed" = "检查正在带着 %1$@ 的修复重新运行，部分已失败。你无需操作。";
 "settingsProjectsBatchHeldWhoFixing" = "%1$@ 做好了修正。它会加入这批改动，检查会重新运行。不需要你做什么。";
 "settingsProjectsBatchHeldWhoNone" = "目前没人在修这批改动。暂缓时已通知你的大副。";
 "settingsProjectsBatchHeldWhoOwn" = "%1$@ 正在修正自己的改动。不需要你做什么。";

@@ -479,8 +479,8 @@
     </plurals>
     <string name="batchesPanelChecking">vérification depuis %1$s</string>
     <string name="batchesPanelCheckingFix">les vérifications tournent avec le correctif %1$s avant son approbation</string>
+    <string name="batchesPanelCheckingFixFor">vérifie le correctif %1$s</string>
     <string name="batchesPanelChecksFull">Vérifications : %2$s réussies, %1$s échouées, %3$s en cours, lues à %4$s</string>
-    <string name="batchesPanelChecksPassed">%1$s vérifications réussies sur %2$s</string>
     <string name="batchesPanelChecksUnread">vérifications pas encore lues</string>
     <string name="batchesPanelClosed">fermé</string>
     <string name="batchesPanelClosedNumber">#%1$s fermé</string>
@@ -491,10 +491,16 @@
     <string name="batchesPanelColumnHeld">Fois retenu</string>
     <string name="batchesPanelColumnTook">Durée</string>
     <string name="batchesPanelCombining">regroupement</string>
+    <string name="batchesPanelCountFailed">%1$s échouées</string>
+    <string name="batchesPanelCountPassed">%1$s réussies</string>
+    <string name="batchesPanelCountRunning">%1$s en cours</string>
     <string name="batchesPanelEmpty">Aucun lot dans ce projet</string>
     <string name="batchesPanelEndedTook">%1$s · a duré %2$s</string>
     <string name="batchesPanelFailedNames">Vérifications échouées : %1$s</string>
     <string name="batchesPanelFix">correctif %1$s</string>
+    <string name="batchesPanelFixRunFailed">vérifications avec le correctif %1$s échouées avant son approbation</string>
+    <string name="batchesPanelFixRunPassed">vérifications avec le correctif %1$s réussies avant son approbation</string>
+    <string name="batchesPanelFixRunRunningFailed">vérifications en cours avec le correctif %1$s avant son approbation, certaines déjà échouées</string>
     <string name="batchesPanelHeld">retenu depuis %1$s</string>
     <string name="batchesPanelHoldChecks">Retenu depuis %1$s : les vérifications ont échoué</string>
     <string name="batchesPanelHoldMergeWay">Retenu depuis %1$s : les réglages de fusion de votre projet refusent ce mode de fusion</string>
@@ -608,6 +614,10 @@
     <string name="batchesPanelWaitsRepairAhead">Attend la réparation de %1$s avant de reconstruire</string>
     <string name="batchesPanelWhoApprove">%1$s a préparé un correctif. Approuvez-le pour fusionner ce lot.</string>
     <string name="batchesPanelWhoCard">%1$s a besoin de votre réponse pour continuer.</string>
+    <string name="batchesPanelWhoFixFailed">Les vérifications avec le correctif de %1$s ont échoué.</string>
+    <string name="batchesPanelWhoFixPassed">Les vérifications avec le correctif de %1$s ont réussi.</string>
+    <string name="batchesPanelWhoFixRunning">Les vérifications tournent à nouveau avec le correctif de %1$s.</string>
+    <string name="batchesPanelWhoFixRunningFailed">Les vérifications tournent à nouveau avec le correctif de %1$s, et certaines ont déjà échoué.</string>
     <string name="batchesPanelWhoFixing">%1$s a préparé un correctif. Il rejoint ce lot et les vérifications repartent.</string>
     <string name="batchesPanelWhoNoWay">Les réglages de fusion de votre projet refusent ce mode de fusion.</string>
     <string name="batchesPanelWhoNone">Personne ne corrige ce lot. Votre second a été prévenu lors de la mise en attente.</string>
@@ -5837,6 +5847,8 @@
     <string name="settingsProjectsBatchAnswerYourself">Intervenir vous-même</string>
     <string name="settingsProjectsBatchChanges">Modifications à renvoyer</string>
     <string name="settingsProjectsBatchCheckingFix">Ses vérifications tournent maintenant avec le correctif de %1$s, avant que vous l’approuviez. Si elles réussissent, l’approuver fusionne le lot tel quel.</string>
+    <string name="settingsProjectsBatchCheckingFixFailed">Certaines de ses vérifications ont échoué avec le correctif de %1$s, avant que vous approuviez ce correctif.</string>
+    <string name="settingsProjectsBatchCheckingFixPassed">Ses vérifications ont réussi avec le correctif de %1$s, avant que vous approuviez ce correctif. L’approuver fusionne le lot tel quel.</string>
     <string name="settingsProjectsBatchFixRefused">Le correctif de %1$s n’a pas pu être repris : %2$s. Rien n’a été poussé et le lot reste en attente.</string>
     <string name="settingsProjectsBatchGap">Quand un lot démarre</string>
     <string name="settingsProjectsBatchGapDescription">Un intervalle plus long met plus de modifications approuvées dans chaque lot, donc ses vérifications s’exécutent moins souvent. La réparation d’un lot retenu n’attend jamais.</string>
@@ -5882,6 +5894,10 @@
     <string name="settingsProjectsBatchHeldTitleStalled">Lot retenu : rien ne le fait avancer</string>
     <string name="settingsProjectsBatchHeldWhoApprove">%1$s a préparé un correctif. Approuvez-le pour fusionner ce lot.</string>
     <string name="settingsProjectsBatchHeldWhoCard">%1$s a besoin de votre réponse pour continuer.</string>
+    <string name="settingsProjectsBatchHeldWhoFixFailed">Les vérifications avec le correctif de %1$s ont échoué. Vous n’avez rien à faire.</string>
+    <string name="settingsProjectsBatchHeldWhoFixPassed">Les vérifications avec le correctif de %1$s ont réussi. Vous n’avez rien à faire.</string>
+    <string name="settingsProjectsBatchHeldWhoFixRunning">Les vérifications tournent à nouveau avec le correctif de %1$s. Vous n’avez rien à faire.</string>
+    <string name="settingsProjectsBatchHeldWhoFixRunningFailed">Les vérifications tournent à nouveau avec le correctif de %1$s, et certaines ont déjà échoué. Vous n’avez rien à faire.</string>
     <string name="settingsProjectsBatchHeldWhoFixing">%1$s a préparé un correctif. Il rejoint ce lot et les vérifications repartent. Rien n’est attendu de vous.</string>
     <string name="settingsProjectsBatchHeldWhoNone">Personne ne corrige ce lot. Votre second a été prévenu lors de la mise en attente.</string>
     <string name="settingsProjectsBatchHeldWhoOwn">%1$s corrige son propre changement. Rien n’est attendu de vous.</string>

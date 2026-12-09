@@ -1147,6 +1147,19 @@ export const batchesViewSchema = z.object({
           fixJoins: z.boolean().optional(),
           /** The declared fix its checks run with before approval (`OpenBatch.trial`), until they fail. */
           checkingFix: batchTaskSchema.nullable(),
+          /**
+           * The early run with a declared fix (`repairSet.fixes[].trial`) while it stands, failed
+           * or passed included: the fix's task, when the run's commit was pushed (epoch ms) and
+           * how its checks last read. `failed` while a failed check stands, even with others
+           * still running; absent from an older home, which says only `checkingFix`.
+           */
+          fixRun: batchTaskSchema
+            .extend({
+              since: z.number(),
+              outcome: z.enum(["running", "failed", "passed"]),
+            })
+            .nullable()
+            .optional(),
         })
         .nullable(),
       leftOut: z.array(

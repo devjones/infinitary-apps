@@ -412,8 +412,8 @@
 "batchesPanelAfter" = "tras el #%1$@";
 "batchesPanelChecking" = "comprobando %1$@";
 "batchesPanelCheckingFix" = "las comprobaciones se ejecutan con la corrección %1$@ antes de su aprobación";
+"batchesPanelCheckingFixFor" = "comprobando corrección %1$@";
 "batchesPanelChecksFull" = "Comprobaciones: %2$@ superadas, %1$@ fallidas, %3$@ en curso, leídas a las %4$@";
-"batchesPanelChecksPassed" = "%1$@ de %2$@ comprobaciones superadas";
 "batchesPanelChecksUnread" = "comprobaciones aún sin leer";
 "batchesPanelClosed" = "cerrado";
 "batchesPanelClosedNumber" = "#%1$@ cerrado";
@@ -424,10 +424,16 @@
 "batchesPanelColumnHeld" = "Veces retenido";
 "batchesPanelColumnTook" = "Duración";
 "batchesPanelCombining" = "combinando";
+"batchesPanelCountFailed" = "%1$@ fallidas";
+"batchesPanelCountPassed" = "%1$@ superadas";
+"batchesPanelCountRunning" = "%1$@ en curso";
 "batchesPanelEmpty" = "No hay lotes en este proyecto";
 "batchesPanelEndedTook" = "%1$@ · duró %2$@";
 "batchesPanelFailedNames" = "Comprobaciones fallidas: %1$@";
 "batchesPanelFix" = "corrección %1$@";
+"batchesPanelFixRunFailed" = "comprobaciones con la corrección %1$@ fallidas antes de su aprobación";
+"batchesPanelFixRunPassed" = "comprobaciones con la corrección %1$@ superadas antes de su aprobación";
+"batchesPanelFixRunRunningFailed" = "comprobaciones en curso con la corrección %1$@ antes de su aprobación, algunas ya fallaron";
 "batchesPanelHeld" = "retenido %1$@";
 "batchesPanelHoldChecks" = "Retenido desde las %1$@: las comprobaciones fallaron";
 "batchesPanelHoldMergeWay" = "Retenido desde las %1$@: los ajustes de fusión de tu proyecto rechazan esta forma de fusionar";
@@ -511,6 +517,10 @@
 "batchesPanelWaitsRepairAhead" = "Esperando la reparación de %1$@ antes de reconstruir";
 "batchesPanelWhoApprove" = "%1$@ hizo una corrección. Apruébala para fusionar este lote.";
 "batchesPanelWhoCard" = "%1$@ necesita tu respuesta para seguir.";
+"batchesPanelWhoFixFailed" = "Las comprobaciones con la corrección de %1$@ fallaron.";
+"batchesPanelWhoFixPassed" = "Las comprobaciones con la corrección de %1$@ pasaron.";
+"batchesPanelWhoFixRunning" = "Las comprobaciones se están ejecutando de nuevo con la corrección de %1$@.";
+"batchesPanelWhoFixRunningFailed" = "Las comprobaciones se están ejecutando de nuevo con la corrección de %1$@, y algunas ya fallaron.";
 "batchesPanelWhoFixing" = "%1$@ hizo una corrección. Se suma a este lote y las comprobaciones se ejecutan de nuevo.";
 "batchesPanelWhoNoWay" = "Los ajustes de fusión de tu proyecto rechazan esta forma de fusionar.";
 "batchesPanelWhoNone" = "Nadie está corrigiendo este lote. Se avisó a tu primer oficial cuando se retuvo.";
@@ -4915,6 +4925,8 @@
 "settingsProjectsBatchAnswerYourself" = "Intervenir tú mismo";
 "settingsProjectsBatchChanges" = "Cambios para devolver";
 "settingsProjectsBatchCheckingFix" = "Sus comprobaciones se están ejecutando ahora con la corrección de %1$@, antes de que la apruebes. Si se superan, al aprobarla el lote se fusiona tal como está.";
+"settingsProjectsBatchCheckingFixFailed" = "Algunas de sus comprobaciones fallaron con la corrección de %1$@, antes de que apruebes esa corrección.";
+"settingsProjectsBatchCheckingFixPassed" = "Sus comprobaciones pasaron con la corrección de %1$@, antes de que apruebes esa corrección. Aprobarla fusiona el lote tal como está.";
 "settingsProjectsBatchFixRefused" = "No se pudo incluir la corrección de %1$@: %2$@. No se envió nada y el lote sigue retenido.";
 "settingsProjectsBatchGap" = "Cuándo empieza un lote";
 "settingsProjectsBatchGapDescription" = "Un intervalo más largo pone más cambios aprobados en cada lote, así que sus comprobaciones se ejecutan menos a menudo. La reparación de un lote retenido nunca espera.";
@@ -4935,6 +4947,10 @@
 "settingsProjectsBatchHeldTitleStalled" = "Lote retenido: nada lo está moviendo";
 "settingsProjectsBatchHeldWhoApprove" = "%1$@ hizo una corrección. Apruébala para fusionar este lote.";
 "settingsProjectsBatchHeldWhoCard" = "%1$@ necesita tu respuesta para seguir.";
+"settingsProjectsBatchHeldWhoFixFailed" = "Las comprobaciones con la corrección de %1$@ fallaron. No necesitas hacer nada.";
+"settingsProjectsBatchHeldWhoFixPassed" = "Las comprobaciones con la corrección de %1$@ pasaron. No necesitas hacer nada.";
+"settingsProjectsBatchHeldWhoFixRunning" = "Las comprobaciones se están ejecutando de nuevo con la corrección de %1$@. No necesitas hacer nada.";
+"settingsProjectsBatchHeldWhoFixRunningFailed" = "Las comprobaciones se están ejecutando de nuevo con la corrección de %1$@, y algunas ya fallaron. No necesitas hacer nada.";
 "settingsProjectsBatchHeldWhoFixing" = "%1$@ hizo una corrección. Se suma a este lote y las comprobaciones se ejecutan de nuevo. No necesitas hacer nada.";
 "settingsProjectsBatchHeldWhoNone" = "Nadie está corrigiendo este lote. Se avisó a tu primer oficial cuando se retuvo.";
 "settingsProjectsBatchHeldWhoOwn" = "%1$@ está corrigiendo su propio cambio. No necesitas hacer nada.";

@@ -424,8 +424,8 @@ batchesPanelAfter	number
 batchesPanelBatchTitle	count,number	count
 batchesPanelChecking	duration	
 batchesPanelCheckingFix	key	
+batchesPanelCheckingFixFor	duration	
 batchesPanelChecksFull	failed,passed,running,time	
-batchesPanelChecksPassed	passed,total	
 batchesPanelChecksUnread		
 batchesPanelClosed		
 batchesPanelClosedNumber	number	
@@ -436,10 +436,16 @@ batchesPanelColumnFormed
 batchesPanelColumnHeld		
 batchesPanelColumnTook		
 batchesPanelCombining		
+batchesPanelCountFailed	count	
+batchesPanelCountPassed	count	
+batchesPanelCountRunning	count	
 batchesPanelEmpty		
 batchesPanelEndedTook	time,took	
 batchesPanelFailedNames	names	
 batchesPanelFix	keys	
+batchesPanelFixRunFailed	key	
+batchesPanelFixRunPassed	key	
+batchesPanelFixRunRunningFailed	key	
 batchesPanelHeld	duration	
 batchesPanelHoldChecks	time	
 batchesPanelHoldMergeWay	time	
@@ -529,6 +535,10 @@ batchesPanelWaitsRepair
 batchesPanelWaitsRepairAhead	key	
 batchesPanelWhoApprove	key	
 batchesPanelWhoCard	key	
+batchesPanelWhoFixFailed	key	
+batchesPanelWhoFixPassed	key	
+batchesPanelWhoFixRunning	key	
+batchesPanelWhoFixRunningFailed	key	
 batchesPanelWhoFixing	key	
 batchesPanelWhoNoWay		
 batchesPanelWhoNone		
@@ -5098,6 +5108,8 @@ settingsProjectsBatchAnswerRuleNote
 settingsProjectsBatchAnswerYourself		
 settingsProjectsBatchChanges		
 settingsProjectsBatchCheckingFix	key	
+settingsProjectsBatchCheckingFixFailed	key	
+settingsProjectsBatchCheckingFixPassed	key	
 settingsProjectsBatchFixRefused	key,reason	
 settingsProjectsBatchGap		
 settingsProjectsBatchGapDescription		
@@ -5123,6 +5135,10 @@ settingsProjectsBatchHeldTitleSetting
 settingsProjectsBatchHeldTitleStalled		
 settingsProjectsBatchHeldWhoApprove	key	
 settingsProjectsBatchHeldWhoCard	key	
+settingsProjectsBatchHeldWhoFixFailed	key	
+settingsProjectsBatchHeldWhoFixPassed	key	
+settingsProjectsBatchHeldWhoFixRunning	key	
+settingsProjectsBatchHeldWhoFixRunningFailed	key	
 settingsProjectsBatchHeldWhoFixing	key	
 settingsProjectsBatchHeldWhoNone		
 settingsProjectsBatchHeldWhoOwn	key	

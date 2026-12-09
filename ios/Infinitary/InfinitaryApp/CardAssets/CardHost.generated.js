@@ -136578,6 +136578,70 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Its checks are running now with the fix from ${key}, before you approve that fix. If they pass, approving it merges the batch as it is.`;
   }
+  function settingsProjectsBatchCheckingFixFailed(input2) {
+    const key = input2.key;
+    switch (currentLanguage()) {
+      case "ar":
+        return `فشل بعض الفحوصات مع الإصلاح من ${key}، قبل أن تعتمد ذلك الإصلاح.`;
+      case "de":
+        return `Einige Überprüfungen sind mit der Korrektur aus ${key} fehlgeschlagen, bevor du sie freigibst.`;
+      case "es":
+        return `Algunas de sus comprobaciones fallaron con la corrección de ${key}, antes de que apruebes esa corrección.`;
+      case "fr":
+        return `Certaines de ses vérifications ont échoué avec le correctif de ${key}, avant que vous approuviez ce correctif.`;
+      case "ja":
+        return `${key} の修正を承認する前に、その修正を含めたチェックの一部が失敗しました。`;
+      case "ko":
+        return `${key}의 수정을 승인하기 전에, 그 수정을 포함한 검사 일부가 실패했습니다.`;
+      case "pt-BR":
+        return `Algumas verificações falharam com a correção de ${key}, antes de você aprovar essa correção.`;
+      case "ru":
+        return `Часть проверок не прошла с исправлением из ${key}, до того как вы его одобрите.`;
+      case "vi":
+        return `Một số bước kiểm tra đã thất bại với bản sửa từ ${key}, trước khi bạn duyệt bản sửa đó.`;
+      case "zh-Hans":
+        return `在你批准 ${key} 的修复之前，带着该修复运行的部分检查失败了。`;
+      case "zh-Hant":
+        return `在你核准 ${key} 的修正之前，帶著該修正執行的部分檢查失敗了。`;
+      case "en-XA":
+        return `[Šöɱé öƒ îţš çĥéçķš ƒáîļéð ŵîţĥ ţĥé ƒîẋ ƒŕöɱ ${key}, ƀéƒöŕé ýöû áþþŕöṽé ţĥáţ ƒîẋ. ~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Some of its checks failed with the fix from ‬${key}‮, before you approve that fix.‬`;
+    }
+    return `Some of its checks failed with the fix from ${key}, before you approve that fix.`;
+  }
+  function settingsProjectsBatchCheckingFixPassed(input2) {
+    const key = input2.key;
+    switch (currentLanguage()) {
+      case "ar":
+        return `نجحت الفحوصات مع الإصلاح من ${key}، قبل أن تعتمد ذلك الإصلاح. اعتماده يدمج الدفعة كما هي.`;
+      case "de":
+        return `Die Überprüfungen waren mit der Korrektur aus ${key} erfolgreich, bevor du sie freigibst. Mit deiner Freigabe wird das Bündel so zusammengeführt, wie es ist.`;
+      case "es":
+        return `Sus comprobaciones pasaron con la corrección de ${key}, antes de que apruebes esa corrección. Aprobarla fusiona el lote tal como está.`;
+      case "fr":
+        return `Ses vérifications ont réussi avec le correctif de ${key}, avant que vous approuviez ce correctif. L’approuver fusionne le lot tel quel.`;
+      case "ja":
+        return `${key} の修正を承認する前に、その修正を含めたチェックに合格しました。修正を承認するとこの一括プルリクエストがそのままマージされます。`;
+      case "ko":
+        return `${key}의 수정을 승인하기 전에, 그 수정을 포함한 검사를 통과했습니다. 승인하면 이 묶음이 그대로 병합됩니다.`;
+      case "pt-BR":
+        return `As verificações passaram com a correção de ${key}, antes de você aprovar essa correção. Aprová-la mescla o lote como está.`;
+      case "ru":
+        return `Проверки прошли с исправлением из ${key}, до того как вы его одобрите. Одобрение сливает пакет как есть.`;
+      case "vi":
+        return `Các bước kiểm tra đã đạt với bản sửa từ ${key}, trước khi bạn duyệt bản sửa đó. Duyệt nó sẽ hợp nhất lô như hiện tại.`;
+      case "zh-Hans":
+        return `在你批准 ${key} 的修复之前，带着该修复运行的检查已通过。批准它会按原样合并这一批。`;
+      case "zh-Hant":
+        return `在你核准 ${key} 的修正之前，帶著該修正執行的檢查已通過。核准它會按原樣合併這一批。`;
+      case "en-XA":
+        return `[Îţš çĥéçķš þáššéð ŵîţĥ ţĥé ƒîẋ ƒŕöɱ ${key}, ƀéƒöŕé ýöû áþþŕöṽé ţĥáţ ƒîẋ. Åþþŕöṽîñĝ îţ ɱéŕĝéš ţĥé ƀáţçĥ áš îţ îš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Its checks passed with the fix from ‬${key}‮, before you approve that fix. Approving it merges the batch as it is.‬`;
+    }
+    return `Its checks passed with the fix from ${key}, before you approve that fix. Approving it merges the batch as it is.`;
+  }
   function settingsProjectsBatchFixRefused(input2) {
     const key = input2.key;
     const reason = input2.reason;
@@ -137754,6 +137818,134 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${key}‮ needs your answer to go on.‬`;
     }
     return `${key} needs your answer to go on.`;
+  }
+  function settingsProjectsBatchHeldWhoFixFailed(input2) {
+    const key = input2.key;
+    switch (currentLanguage()) {
+      case "ar":
+        return `فشلت الفحوصات مع إصلاح ${key}. لا يلزمك فعل شيء.`;
+      case "de":
+        return `Die Überprüfungen mit der Korrektur von ${key} sind fehlgeschlagen. Du musst nichts tun.`;
+      case "es":
+        return `Las comprobaciones con la corrección de ${key} fallaron. No necesitas hacer nada.`;
+      case "fr":
+        return `Les vérifications avec le correctif de ${key} ont échoué. Vous n’avez rien à faire.`;
+      case "ja":
+        return `${key} の修正を含めたチェックが失敗しました。あなたの操作は不要です。`;
+      case "ko":
+        return `${key}의 수정을 포함한 검사가 실패했습니다. 하실 일은 없습니다.`;
+      case "pt-BR":
+        return `As verificações com a correção de ${key} falharam. Você não precisa fazer nada.`;
+      case "ru":
+        return `Проверки с исправлением ${key} не прошли. От вас ничего не нужно.`;
+      case "vi":
+        return `Các bước kiểm tra với bản sửa của ${key} đã thất bại. Bạn không cần làm gì.`;
+      case "zh-Hans":
+        return `带着 ${key} 的修复运行的检查失败了。你无需操作。`;
+      case "zh-Hant":
+        return `帶著 ${key} 的修正執行的檢查失敗了。你不需要做任何事。`;
+      case "en-XA":
+        return `[Ţĥé çĥéçķš ŵîţĥ ${key}’š ƒîẋ ƒáîļéð. Ñöţĥîñĝ îš ñééðéð ƒŕöɱ ýöû. ~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The checks with ‬${key}‮’s fix failed. Nothing is needed from you.‬`;
+    }
+    return `The checks with ${key}’s fix failed. Nothing is needed from you.`;
+  }
+  function settingsProjectsBatchHeldWhoFixPassed(input2) {
+    const key = input2.key;
+    switch (currentLanguage()) {
+      case "ar":
+        return `نجحت الفحوصات مع إصلاح ${key}. لا يلزمك فعل شيء.`;
+      case "de":
+        return `Die Überprüfungen mit der Korrektur von ${key} waren erfolgreich. Du musst nichts tun.`;
+      case "es":
+        return `Las comprobaciones con la corrección de ${key} pasaron. No necesitas hacer nada.`;
+      case "fr":
+        return `Les vérifications avec le correctif de ${key} ont réussi. Vous n’avez rien à faire.`;
+      case "ja":
+        return `${key} の修正を含めたチェックに合格しました。あなたの操作は不要です。`;
+      case "ko":
+        return `${key}의 수정을 포함한 검사를 통과했습니다. 하실 일은 없습니다.`;
+      case "pt-BR":
+        return `As verificações com a correção de ${key} passaram. Você não precisa fazer nada.`;
+      case "ru":
+        return `Проверки с исправлением ${key} прошли. От вас ничего не нужно.`;
+      case "vi":
+        return `Các bước kiểm tra với bản sửa của ${key} đã đạt. Bạn không cần làm gì.`;
+      case "zh-Hans":
+        return `带着 ${key} 的修复运行的检查已通过。你无需操作。`;
+      case "zh-Hant":
+        return `帶著 ${key} 的修正執行的檢查已通過。你不需要做任何事。`;
+      case "en-XA":
+        return `[Ţĥé çĥéçķš þáššéð ŵîţĥ ${key}’š ƒîẋ. Ñöţĥîñĝ îš ñééðéð ƒŕöɱ ýöû. ~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The checks passed with ‬${key}‮’s fix. Nothing is needed from you.‬`;
+    }
+    return `The checks passed with ${key}’s fix. Nothing is needed from you.`;
+  }
+  function settingsProjectsBatchHeldWhoFixRunning(input2) {
+    const key = input2.key;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعمل الفحوصات مجددًا مع إصلاح ${key}. لا يلزمك فعل شيء.`;
+      case "de":
+        return `Die Überprüfungen laufen erneut mit der Korrektur von ${key}. Du musst nichts tun.`;
+      case "es":
+        return `Las comprobaciones se están ejecutando de nuevo con la corrección de ${key}. No necesitas hacer nada.`;
+      case "fr":
+        return `Les vérifications tournent à nouveau avec le correctif de ${key}. Vous n’avez rien à faire.`;
+      case "ja":
+        return `${key} の修正を含めてチェックを再実行中です。あなたの操作は不要です。`;
+      case "ko":
+        return `${key}의 수정을 포함해 검사를 다시 실행하고 있습니다. 하실 일은 없습니다.`;
+      case "pt-BR":
+        return `As verificações estão rodando de novo com a correção de ${key}. Você não precisa fazer nada.`;
+      case "ru":
+        return `Проверки снова идут с исправлением ${key}. От вас ничего не нужно.`;
+      case "vi":
+        return `Các bước kiểm tra đang chạy lại với bản sửa của ${key}. Bạn không cần làm gì.`;
+      case "zh-Hans":
+        return `检查正在带着 ${key} 的修复重新运行。你无需操作。`;
+      case "zh-Hant":
+        return `檢查正在帶著 ${key} 的修正重新執行。你不需要做任何事。`;
+      case "en-XA":
+        return `[Ţĥé çĥéçķš áŕé ŕûññîñĝ áĝáîñ ŵîţĥ ${key}’š ƒîẋ. Ñöţĥîñĝ îš ñééðéð ƒŕöɱ ýöû. ~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The checks are running again with ‬${key}‮’s fix. Nothing is needed from you.‬`;
+    }
+    return `The checks are running again with ${key}’s fix. Nothing is needed from you.`;
+  }
+  function settingsProjectsBatchHeldWhoFixRunningFailed(input2) {
+    const key = input2.key;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعمل الفحوصات مجددًا مع إصلاح ${key}، وفشل بعضها بالفعل. لا يلزمك فعل شيء.`;
+      case "de":
+        return `Die Überprüfungen laufen erneut mit der Korrektur von ${key}, und einige sind schon fehlgeschlagen. Du musst nichts tun.`;
+      case "es":
+        return `Las comprobaciones se están ejecutando de nuevo con la corrección de ${key}, y algunas ya fallaron. No necesitas hacer nada.`;
+      case "fr":
+        return `Les vérifications tournent à nouveau avec le correctif de ${key}, et certaines ont déjà échoué. Vous n’avez rien à faire.`;
+      case "ja":
+        return `${key} の修正を含めてチェックを再実行中で、すでに一部が失敗しています。あなたの操作は不要です。`;
+      case "ko":
+        return `${key}의 수정을 포함해 검사를 다시 실행하고 있으며, 일부는 이미 실패했습니다. 하실 일은 없습니다.`;
+      case "pt-BR":
+        return `As verificações estão rodando de novo com a correção de ${key}, e algumas já falharam. Você não precisa fazer nada.`;
+      case "ru":
+        return `Проверки снова идут с исправлением ${key}, и некоторые уже не прошли. От вас ничего не нужно.`;
+      case "vi":
+        return `Các bước kiểm tra đang chạy lại với bản sửa của ${key}, và một số đã thất bại. Bạn không cần làm gì.`;
+      case "zh-Hans":
+        return `检查正在带着 ${key} 的修复重新运行，部分已失败。你无需操作。`;
+      case "zh-Hant":
+        return `檢查正在帶著 ${key} 的修正重新執行，部分已失敗。你不需要做任何事。`;
+      case "en-XA":
+        return `[Ţĥé çĥéçķš áŕé ŕûññîñĝ áĝáîñ ŵîţĥ ${key}’š ƒîẋ, áñð šöɱé áļŕéáðý ƒáîļéð. Ñöţĥîñĝ îš ñééðéð ƒŕöɱ ýöû. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The checks are running again with ‬${key}‮’s fix, and some already failed. Nothing is needed from you.‬`;
+    }
+    return `The checks are running again with ${key}’s fix, and some already failed. Nothing is needed from you.`;
   }
   function settingsProjectsBatchHeldWhoFixing(input2) {
     const key = input2.key;
@@ -191702,6 +191894,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsProjectsBatchAnswerYourself,
     settingsProjectsBatchChanges,
     settingsProjectsBatchCheckingFix,
+    settingsProjectsBatchCheckingFixFailed,
+    settingsProjectsBatchCheckingFixPassed,
     settingsProjectsBatchFixRefused,
     settingsProjectsBatchGap,
     settingsProjectsBatchGapDescription,
@@ -191727,6 +191921,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsProjectsBatchHeldTitleStalled,
     settingsProjectsBatchHeldWhoApprove,
     settingsProjectsBatchHeldWhoCard,
+    settingsProjectsBatchHeldWhoFixFailed,
+    settingsProjectsBatchHeldWhoFixPassed,
+    settingsProjectsBatchHeldWhoFixRunning,
+    settingsProjectsBatchHeldWhoFixRunningFailed,
     settingsProjectsBatchHeldWhoFixing,
     settingsProjectsBatchHeldWhoNone,
     settingsProjectsBatchHeldWhoOwn,
@@ -197077,6 +197275,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsProjectsBatchAnswerYourself": [],
     "settingsProjectsBatchChanges": [],
     "settingsProjectsBatchCheckingFix": ["key"],
+    "settingsProjectsBatchCheckingFixFailed": ["key"],
+    "settingsProjectsBatchCheckingFixPassed": ["key"],
     "settingsProjectsBatchFixRefused": ["key", "reason"],
     "settingsProjectsBatchGap": [],
     "settingsProjectsBatchGapDescription": [],
@@ -197102,6 +197302,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsProjectsBatchHeldTitleStalled": [],
     "settingsProjectsBatchHeldWhoApprove": ["key"],
     "settingsProjectsBatchHeldWhoCard": ["key"],
+    "settingsProjectsBatchHeldWhoFixFailed": ["key"],
+    "settingsProjectsBatchHeldWhoFixPassed": ["key"],
+    "settingsProjectsBatchHeldWhoFixRunning": ["key"],
+    "settingsProjectsBatchHeldWhoFixRunningFailed": ["key"],
     "settingsProjectsBatchHeldWhoFixing": ["key"],
     "settingsProjectsBatchHeldWhoNone": [],
     "settingsProjectsBatchHeldWhoOwn": ["key"],
@@ -214242,7 +214446,17 @@ ${startersHtml()}`;
           /** A declared fix joins it at the next pass (`awaitedJoins`); absent from an older home. */
           fixJoins: boolean().optional(),
           /** The declared fix its checks run with before approval (`OpenBatch.trial`), until they fail. */
-          checkingFix: batchTaskSchema.nullable()
+          checkingFix: batchTaskSchema.nullable(),
+          /**
+           * The early run with a declared fix (`repairSet.fixes[].trial`) while it stands, failed
+           * or passed included: the fix's task, when the run's commit was pushed (epoch ms) and
+           * how its checks last read. `failed` while a failed check stands, even with others
+           * still running; absent from an older home, which says only `checkingFix`.
+           */
+          fixRun: batchTaskSchema.extend({
+            since: number(),
+            outcome: _enum(["running", "failed", "passed"])
+          }).nullable().optional()
         }).nullable(),
         leftOut: array(
           batchTaskSchema.extend({

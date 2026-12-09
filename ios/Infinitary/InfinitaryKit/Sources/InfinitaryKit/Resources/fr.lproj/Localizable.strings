@@ -412,8 +412,8 @@
 "batchesPanelAfter" = "après #%1$@";
 "batchesPanelChecking" = "vérification depuis %1$@";
 "batchesPanelCheckingFix" = "les vérifications tournent avec le correctif %1$@ avant son approbation";
+"batchesPanelCheckingFixFor" = "vérifie le correctif %1$@";
 "batchesPanelChecksFull" = "Vérifications : %2$@ réussies, %1$@ échouées, %3$@ en cours, lues à %4$@";
-"batchesPanelChecksPassed" = "%1$@ vérifications réussies sur %2$@";
 "batchesPanelChecksUnread" = "vérifications pas encore lues";
 "batchesPanelClosed" = "fermé";
 "batchesPanelClosedNumber" = "#%1$@ fermé";
@@ -424,10 +424,16 @@
 "batchesPanelColumnHeld" = "Fois retenu";
 "batchesPanelColumnTook" = "Durée";
 "batchesPanelCombining" = "regroupement";
+"batchesPanelCountFailed" = "%1$@ échouées";
+"batchesPanelCountPassed" = "%1$@ réussies";
+"batchesPanelCountRunning" = "%1$@ en cours";
 "batchesPanelEmpty" = "Aucun lot dans ce projet";
 "batchesPanelEndedTook" = "%1$@ · a duré %2$@";
 "batchesPanelFailedNames" = "Vérifications échouées : %1$@";
 "batchesPanelFix" = "correctif %1$@";
+"batchesPanelFixRunFailed" = "vérifications avec le correctif %1$@ échouées avant son approbation";
+"batchesPanelFixRunPassed" = "vérifications avec le correctif %1$@ réussies avant son approbation";
+"batchesPanelFixRunRunningFailed" = "vérifications en cours avec le correctif %1$@ avant son approbation, certaines déjà échouées";
 "batchesPanelHeld" = "retenu depuis %1$@";
 "batchesPanelHoldChecks" = "Retenu depuis %1$@ : les vérifications ont échoué";
 "batchesPanelHoldMergeWay" = "Retenu depuis %1$@ : les réglages de fusion de votre projet refusent ce mode de fusion";
@@ -511,6 +517,10 @@
 "batchesPanelWaitsRepairAhead" = "Attend la réparation de %1$@ avant de reconstruire";
 "batchesPanelWhoApprove" = "%1$@ a préparé un correctif. Approuvez-le pour fusionner ce lot.";
 "batchesPanelWhoCard" = "%1$@ a besoin de votre réponse pour continuer.";
+"batchesPanelWhoFixFailed" = "Les vérifications avec le correctif de %1$@ ont échoué.";
+"batchesPanelWhoFixPassed" = "Les vérifications avec le correctif de %1$@ ont réussi.";
+"batchesPanelWhoFixRunning" = "Les vérifications tournent à nouveau avec le correctif de %1$@.";
+"batchesPanelWhoFixRunningFailed" = "Les vérifications tournent à nouveau avec le correctif de %1$@, et certaines ont déjà échoué.";
 "batchesPanelWhoFixing" = "%1$@ a préparé un correctif. Il rejoint ce lot et les vérifications repartent.";
 "batchesPanelWhoNoWay" = "Les réglages de fusion de votre projet refusent ce mode de fusion.";
 "batchesPanelWhoNone" = "Personne ne corrige ce lot. Votre second a été prévenu lors de la mise en attente.";
@@ -4915,6 +4925,8 @@
 "settingsProjectsBatchAnswerYourself" = "Intervenir vous-même";
 "settingsProjectsBatchChanges" = "Modifications à renvoyer";
 "settingsProjectsBatchCheckingFix" = "Ses vérifications tournent maintenant avec le correctif de %1$@, avant que vous l’approuviez. Si elles réussissent, l’approuver fusionne le lot tel quel.";
+"settingsProjectsBatchCheckingFixFailed" = "Certaines de ses vérifications ont échoué avec le correctif de %1$@, avant que vous approuviez ce correctif.";
+"settingsProjectsBatchCheckingFixPassed" = "Ses vérifications ont réussi avec le correctif de %1$@, avant que vous approuviez ce correctif. L’approuver fusionne le lot tel quel.";
 "settingsProjectsBatchFixRefused" = "Le correctif de %1$@ n’a pas pu être repris : %2$@. Rien n’a été poussé et le lot reste en attente.";
 "settingsProjectsBatchGap" = "Quand un lot démarre";
 "settingsProjectsBatchGapDescription" = "Un intervalle plus long met plus de modifications approuvées dans chaque lot, donc ses vérifications s’exécutent moins souvent. La réparation d’un lot retenu n’attend jamais.";
@@ -4935,6 +4947,10 @@
 "settingsProjectsBatchHeldTitleStalled" = "Lot retenu : rien ne le fait avancer";
 "settingsProjectsBatchHeldWhoApprove" = "%1$@ a préparé un correctif. Approuvez-le pour fusionner ce lot.";
 "settingsProjectsBatchHeldWhoCard" = "%1$@ a besoin de votre réponse pour continuer.";
+"settingsProjectsBatchHeldWhoFixFailed" = "Les vérifications avec le correctif de %1$@ ont échoué. Vous n’avez rien à faire.";
+"settingsProjectsBatchHeldWhoFixPassed" = "Les vérifications avec le correctif de %1$@ ont réussi. Vous n’avez rien à faire.";
+"settingsProjectsBatchHeldWhoFixRunning" = "Les vérifications tournent à nouveau avec le correctif de %1$@. Vous n’avez rien à faire.";
+"settingsProjectsBatchHeldWhoFixRunningFailed" = "Les vérifications tournent à nouveau avec le correctif de %1$@, et certaines ont déjà échoué. Vous n’avez rien à faire.";
 "settingsProjectsBatchHeldWhoFixing" = "%1$@ a préparé un correctif. Il rejoint ce lot et les vérifications repartent. Rien n’est attendu de vous.";
 "settingsProjectsBatchHeldWhoNone" = "Personne ne corrige ce lot. Votre second a été prévenu lors de la mise en attente.";
 "settingsProjectsBatchHeldWhoOwn" = "%1$@ corrige son propre changement. Rien n’est attendu de vous.";

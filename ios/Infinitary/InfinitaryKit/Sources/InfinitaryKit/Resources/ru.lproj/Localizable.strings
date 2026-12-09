@@ -412,8 +412,8 @@
 "batchesPanelAfter" = "после #%1$@";
 "batchesPanelChecking" = "проверяется %1$@";
 "batchesPanelCheckingFix" = "проверки идут вместе с исправлением %1$@ до его одобрения";
+"batchesPanelCheckingFixFor" = "проверка исправления %1$@";
 "batchesPanelChecksFull" = "Проверки: пройдено %2$@, не пройдено %1$@, выполняется %3$@, данные на %4$@";
-"batchesPanelChecksPassed" = "Пройдено проверок: %1$@ из %2$@";
 "batchesPanelChecksUnread" = "проверки ещё не прочитаны";
 "batchesPanelClosed" = "закрыт";
 "batchesPanelClosedNumber" = "#%1$@ закрыт";
@@ -424,10 +424,16 @@
 "batchesPanelColumnHeld" = "Приостановок";
 "batchesPanelColumnTook" = "Длительность";
 "batchesPanelCombining" = "объединение";
+"batchesPanelCountFailed" = "не прошло: %1$@";
+"batchesPanelCountPassed" = "прошло: %1$@";
+"batchesPanelCountRunning" = "идёт: %1$@";
 "batchesPanelEmpty" = "В этом проекте нет пакетов";
 "batchesPanelEndedTook" = "%1$@ · длился %2$@";
 "batchesPanelFailedNames" = "Непройденные проверки: %1$@";
 "batchesPanelFix" = "исправление %1$@";
+"batchesPanelFixRunFailed" = "проверки с исправлением %1$@ не прошли до его одобрения";
+"batchesPanelFixRunPassed" = "проверки с исправлением %1$@ прошли до его одобрения";
+"batchesPanelFixRunRunningFailed" = "проверки идут с исправлением %1$@ до его одобрения, некоторые уже не прошли";
 "batchesPanelHeld" = "приостановлен %1$@";
 "batchesPanelHoldChecks" = "Приостановлен с %1$@: проверки не пройдены";
 "batchesPanelHoldMergeWay" = "Приостановлен с %1$@: настройки слияния вашего проекта не разрешают такой способ слияния";
@@ -511,6 +517,10 @@
 "batchesPanelWaitsRepairAhead" = "Ждёт починки %1$@, чтобы пересобраться";
 "batchesPanelWhoApprove" = "Задача %1$@ подготовила исправление. Одобрите его, чтобы слить этот пакет.";
 "batchesPanelWhoCard" = "Задаче %1$@ нужен ваш ответ, чтобы продолжить.";
+"batchesPanelWhoFixFailed" = "Проверки с исправлением %1$@ не прошли.";
+"batchesPanelWhoFixPassed" = "Проверки с исправлением %1$@ прошли.";
+"batchesPanelWhoFixRunning" = "Проверки снова идут с исправлением %1$@.";
+"batchesPanelWhoFixRunningFailed" = "Проверки снова идут с исправлением %1$@, и некоторые уже не прошли.";
 "batchesPanelWhoFixing" = "Задача %1$@ подготовила исправление. Оно войдёт в этот пакет, и проверки запустятся снова.";
 "batchesPanelWhoNoWay" = "Настройки слияния вашего проекта не разрешают такой способ слияния.";
 "batchesPanelWhoNone" = "Этот пакет никто не чинит. Вашему старпому сообщили, когда пакет приостановился.";
@@ -4915,6 +4925,8 @@
 "settingsProjectsBatchAnswerYourself" = "Вмешаться самому";
 "settingsProjectsBatchChanges" = "Изменения, которые нужно вернуть";
 "settingsProjectsBatchCheckingFix" = "Проверки пакета сейчас выполняются с исправлением от задачи %1$@ — ещё до того, как вы одобрите это исправление. Если они пройдут, одобрение сольёт пакет как есть.";
+"settingsProjectsBatchCheckingFixFailed" = "Часть проверок не прошла с исправлением из %1$@, до того как вы его одобрите.";
+"settingsProjectsBatchCheckingFixPassed" = "Проверки прошли с исправлением из %1$@, до того как вы его одобрите. Одобрение сливает пакет как есть.";
 "settingsProjectsBatchFixRefused" = "Не удалось перенести исправление задачи %1$@: %2$@. Ничего не отправлено, пакет остаётся приостановленным.";
 "settingsProjectsBatchGap" = "Когда запускается пакет";
 "settingsProjectsBatchGapDescription" = "Чем больше времени между пакетами, тем больше одобренных изменений попадает в каждый и тем реже выполняются их проверки. Починка приостановленного пакета никогда не ждёт.";
@@ -4935,6 +4947,10 @@
 "settingsProjectsBatchHeldTitleStalled" = "Пакет приостановлен: его никто не двигает";
 "settingsProjectsBatchHeldWhoApprove" = "Задача %1$@ сделала исправление. Одобрите его, чтобы слить этот пакет.";
 "settingsProjectsBatchHeldWhoCard" = "Задаче %1$@ нужен ваш ответ, чтобы продолжить.";
+"settingsProjectsBatchHeldWhoFixFailed" = "Проверки с исправлением %1$@ не прошли. От вас ничего не нужно.";
+"settingsProjectsBatchHeldWhoFixPassed" = "Проверки с исправлением %1$@ прошли. От вас ничего не нужно.";
+"settingsProjectsBatchHeldWhoFixRunning" = "Проверки снова идут с исправлением %1$@. От вас ничего не нужно.";
+"settingsProjectsBatchHeldWhoFixRunningFailed" = "Проверки снова идут с исправлением %1$@, и некоторые уже не прошли. От вас ничего не нужно.";
 "settingsProjectsBatchHeldWhoFixing" = "Задача %1$@ сделала исправление. Оно войдёт в этот пакет, и проверки запустятся снова. От вас ничего не нужно.";
 "settingsProjectsBatchHeldWhoNone" = "Этот пакет никто не чинит. Ваш старпом получил сообщение, когда пакет приостановился.";
 "settingsProjectsBatchHeldWhoOwn" = "Задача %1$@ чинит своё изменение. От вас ничего не нужно.";

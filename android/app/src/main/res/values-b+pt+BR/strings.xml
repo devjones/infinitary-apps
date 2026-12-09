@@ -479,8 +479,8 @@
     </plurals>
     <string name="batchesPanelChecking">verificando há %1$s</string>
     <string name="batchesPanelCheckingFix">as verificações rodam com a correção %1$s antes da aprovação</string>
+    <string name="batchesPanelCheckingFixFor">verificando correção %1$s</string>
     <string name="batchesPanelChecksFull">Verificações: %2$s passaram, %1$s falharam, %3$s em execução, lidas às %4$s</string>
-    <string name="batchesPanelChecksPassed">%1$s de %2$s verificações passaram</string>
     <string name="batchesPanelChecksUnread">verificações ainda não lidas</string>
     <string name="batchesPanelClosed">fechado</string>
     <string name="batchesPanelClosedNumber">#%1$s fechado</string>
@@ -491,10 +491,16 @@
     <string name="batchesPanelColumnHeld">Vezes retido</string>
     <string name="batchesPanelColumnTook">Duração</string>
     <string name="batchesPanelCombining">combinando</string>
+    <string name="batchesPanelCountFailed">%1$s com falha</string>
+    <string name="batchesPanelCountPassed">%1$s aprovadas</string>
+    <string name="batchesPanelCountRunning">%1$s rodando</string>
     <string name="batchesPanelEmpty">Nenhum lote neste projeto</string>
     <string name="batchesPanelEndedTook">%1$s · levou %2$s</string>
     <string name="batchesPanelFailedNames">Verificações que falharam: %1$s</string>
     <string name="batchesPanelFix">correção %1$s</string>
+    <string name="batchesPanelFixRunFailed">verificações com a correção %1$s falharam antes da aprovação</string>
+    <string name="batchesPanelFixRunPassed">verificações com a correção %1$s passaram antes da aprovação</string>
+    <string name="batchesPanelFixRunRunningFailed">verificações rodando com a correção %1$s antes da aprovação, algumas já falharam</string>
     <string name="batchesPanelHeld">retido há %1$s</string>
     <string name="batchesPanelHoldChecks">Retido desde as %1$s: as verificações falharam</string>
     <string name="batchesPanelHoldMergeWay">Retido desde as %1$s: os ajustes de mesclagem do seu projeto recusam esta forma de mesclar</string>
@@ -608,6 +614,10 @@
     <string name="batchesPanelWaitsRepairAhead">Aguardando o reparo de %1$s antes de reconstruir</string>
     <string name="batchesPanelWhoApprove">%1$s fez uma correção. Aprove para mesclar este lote.</string>
     <string name="batchesPanelWhoCard">%1$s precisa da sua resposta para continuar.</string>
+    <string name="batchesPanelWhoFixFailed">As verificações com a correção de %1$s falharam.</string>
+    <string name="batchesPanelWhoFixPassed">As verificações com a correção de %1$s passaram.</string>
+    <string name="batchesPanelWhoFixRunning">As verificações estão rodando de novo com a correção de %1$s.</string>
+    <string name="batchesPanelWhoFixRunningFailed">As verificações estão rodando de novo com a correção de %1$s, e algumas já falharam.</string>
     <string name="batchesPanelWhoFixing">%1$s fez uma correção. Ela entra neste lote e as verificações rodam de novo.</string>
     <string name="batchesPanelWhoNoWay">Os ajustes de mesclagem do seu projeto recusam esta forma de mesclar.</string>
     <string name="batchesPanelWhoNone">Ninguém está corrigindo este lote. Seu imediato foi avisado quando ele ficou retido.</string>
@@ -5837,6 +5847,8 @@
     <string name="settingsProjectsBatchAnswerYourself">Intervir você mesmo</string>
     <string name="settingsProjectsBatchChanges">Alterações para devolver</string>
     <string name="settingsProjectsBatchCheckingFix">As verificações estão rodando agora com a correção de %1$s, antes de você aprová-la. Se passarem, aprovar a correção mescla o lote como está.</string>
+    <string name="settingsProjectsBatchCheckingFixFailed">Algumas verificações falharam com a correção de %1$s, antes de você aprovar essa correção.</string>
+    <string name="settingsProjectsBatchCheckingFixPassed">As verificações passaram com a correção de %1$s, antes de você aprovar essa correção. Aprová-la mescla o lote como está.</string>
     <string name="settingsProjectsBatchFixRefused">A correção de %1$s não pôde ser incluída: %2$s. Nada foi enviado e o lote continua retido.</string>
     <string name="settingsProjectsBatchGap">Quando um lote começa</string>
     <string name="settingsProjectsBatchGapDescription">Um intervalo maior coloca mais alterações aprovadas em cada lote, então as verificações rodam com menos frequência. O reparo de um lote retido nunca espera.</string>
@@ -5882,6 +5894,10 @@
     <string name="settingsProjectsBatchHeldTitleStalled">Lote retido: nada está movendo ele</string>
     <string name="settingsProjectsBatchHeldWhoApprove">%1$s fez uma correção. Aprove para mesclar este lote.</string>
     <string name="settingsProjectsBatchHeldWhoCard">%1$s precisa da sua resposta para continuar.</string>
+    <string name="settingsProjectsBatchHeldWhoFixFailed">As verificações com a correção de %1$s falharam. Você não precisa fazer nada.</string>
+    <string name="settingsProjectsBatchHeldWhoFixPassed">As verificações com a correção de %1$s passaram. Você não precisa fazer nada.</string>
+    <string name="settingsProjectsBatchHeldWhoFixRunning">As verificações estão rodando de novo com a correção de %1$s. Você não precisa fazer nada.</string>
+    <string name="settingsProjectsBatchHeldWhoFixRunningFailed">As verificações estão rodando de novo com a correção de %1$s, e algumas já falharam. Você não precisa fazer nada.</string>
     <string name="settingsProjectsBatchHeldWhoFixing">%1$s fez uma correção. Ela entra neste lote e as verificações rodam de novo. Nada é necessário de você.</string>
     <string name="settingsProjectsBatchHeldWhoNone">Ninguém está corrigindo este lote. Seu imediato foi avisado quando ele ficou retido.</string>
     <string name="settingsProjectsBatchHeldWhoOwn">%1$s está corrigindo a própria alteração. Nada é necessário de você.</string>

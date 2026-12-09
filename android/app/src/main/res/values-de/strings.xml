@@ -466,8 +466,8 @@
     </plurals>
     <string name="batchesPanelChecking">prüft seit %1$s</string>
     <string name="batchesPanelCheckingFix">Überprüfungen laufen mit Korrektur %1$s vor ihrer Freigabe</string>
+    <string name="batchesPanelCheckingFixFor">prüft Korrektur seit %1$s</string>
     <string name="batchesPanelChecksFull">Überprüfungen: %2$s erfolgreich, %1$s fehlgeschlagen, %3$s laufen, Stand %4$s</string>
-    <string name="batchesPanelChecksPassed">%1$s von %2$s Überprüfungen erfolgreich</string>
     <string name="batchesPanelChecksUnread">Überprüfungen noch nicht gelesen</string>
     <string name="batchesPanelClosed">geschlossen</string>
     <string name="batchesPanelClosedNumber">#%1$s geschlossen</string>
@@ -478,10 +478,16 @@
     <string name="batchesPanelColumnHeld">Mal angehalten</string>
     <string name="batchesPanelColumnTook">Dauer</string>
     <string name="batchesPanelCombining">wird zusammengestellt</string>
+    <string name="batchesPanelCountFailed">%1$s fehlgeschlagen</string>
+    <string name="batchesPanelCountPassed">%1$s erfolgreich</string>
+    <string name="batchesPanelCountRunning">%1$s laufen</string>
     <string name="batchesPanelEmpty">Keine Bündel in diesem Projekt</string>
     <string name="batchesPanelEndedTook">%1$s · Dauer %2$s</string>
     <string name="batchesPanelFailedNames">Fehlgeschlagene Überprüfungen: %1$s</string>
     <string name="batchesPanelFix">Korrektur %1$s</string>
+    <string name="batchesPanelFixRunFailed">Überprüfungen mit Korrektur %1$s vor ihrer Freigabe fehlgeschlagen</string>
+    <string name="batchesPanelFixRunPassed">Überprüfungen mit Korrektur %1$s vor ihrer Freigabe erfolgreich</string>
+    <string name="batchesPanelFixRunRunningFailed">Überprüfungen laufen mit Korrektur %1$s vor ihrer Freigabe, einige schon fehlgeschlagen</string>
     <string name="batchesPanelHeld">seit %1$s angehalten</string>
     <string name="batchesPanelHoldChecks">Seit %1$s angehalten: Die Überprüfungen sind fehlgeschlagen</string>
     <string name="batchesPanelHoldMergeWay">Seit %1$s angehalten: Die Einstellungen deines Projekts erlauben diese Art des Zusammenführens nicht</string>
@@ -589,6 +595,10 @@
     <string name="batchesPanelWaitsRepairAhead">Wartet vor dem Neubau auf die Reparatur von %1$s</string>
     <string name="batchesPanelWhoApprove">%1$s hat eine Korrektur erstellt. Bestätige sie, um dieses Bündel zusammenzuführen.</string>
     <string name="batchesPanelWhoCard">%1$s braucht deine Antwort, um weiterzumachen.</string>
+    <string name="batchesPanelWhoFixFailed">Die Überprüfungen mit der Korrektur von %1$s sind fehlgeschlagen.</string>
+    <string name="batchesPanelWhoFixPassed">Die Überprüfungen mit der Korrektur von %1$s waren erfolgreich.</string>
+    <string name="batchesPanelWhoFixRunning">Die Überprüfungen laufen erneut mit der Korrektur von %1$s.</string>
+    <string name="batchesPanelWhoFixRunningFailed">Die Überprüfungen laufen erneut mit der Korrektur von %1$s, und einige sind schon fehlgeschlagen.</string>
     <string name="batchesPanelWhoFixing">%1$s hat eine Korrektur erstellt. Sie kommt in dieses Bündel und die Überprüfungen laufen erneut.</string>
     <string name="batchesPanelWhoNoWay">Die Einstellungen deines Projekts erlauben diese Art des Zusammenführens nicht.</string>
     <string name="batchesPanelWhoNone">Niemand korrigiert dieses Bündel. Dein Erster Offizier wurde beim Anhalten informiert.</string>
@@ -5653,6 +5663,8 @@
     <string name="settingsProjectsBatchAnswerYourself">Selbst eingreifen</string>
     <string name="settingsProjectsBatchChanges">Änderungen zum Zurückschicken</string>
     <string name="settingsProjectsBatchCheckingFix">Die Überprüfungen laufen jetzt mit der Korrektur aus %1$s, bevor du sie freigibst. Sind sie erfolgreich, wird das Bündel mit deiner Freigabe so zusammengeführt, wie es ist.</string>
+    <string name="settingsProjectsBatchCheckingFixFailed">Einige Überprüfungen sind mit der Korrektur aus %1$s fehlgeschlagen, bevor du sie freigibst.</string>
+    <string name="settingsProjectsBatchCheckingFixPassed">Die Überprüfungen waren mit der Korrektur aus %1$s erfolgreich, bevor du sie freigibst. Mit deiner Freigabe wird das Bündel so zusammengeführt, wie es ist.</string>
     <string name="settingsProjectsBatchFixRefused">Die Korrektur aus %1$s konnte nicht übernommen werden: %2$s. Es wurde nichts gesendet und das Bündel bleibt angehalten.</string>
     <string name="settingsProjectsBatchGap">Wann ein Bündel startet</string>
     <string name="settingsProjectsBatchGapDescription">Ein längerer Abstand bringt mehr bestätigte Änderungen in jedes Bündel, sodass seine Überprüfungen seltener laufen. Die Reparatur eines angehaltenen Bündels wartet nie darauf.</string>
@@ -5693,6 +5705,10 @@
     <string name="settingsProjectsBatchHeldTitleStalled">Bündel angehalten: Nichts bringt es voran</string>
     <string name="settingsProjectsBatchHeldWhoApprove">%1$s hat eine Korrektur erstellt. Bestätige sie, um dieses Bündel zusammenzuführen.</string>
     <string name="settingsProjectsBatchHeldWhoCard">%1$s braucht deine Antwort, um weiterzumachen.</string>
+    <string name="settingsProjectsBatchHeldWhoFixFailed">Die Überprüfungen mit der Korrektur von %1$s sind fehlgeschlagen. Du musst nichts tun.</string>
+    <string name="settingsProjectsBatchHeldWhoFixPassed">Die Überprüfungen mit der Korrektur von %1$s waren erfolgreich. Du musst nichts tun.</string>
+    <string name="settingsProjectsBatchHeldWhoFixRunning">Die Überprüfungen laufen erneut mit der Korrektur von %1$s. Du musst nichts tun.</string>
+    <string name="settingsProjectsBatchHeldWhoFixRunningFailed">Die Überprüfungen laufen erneut mit der Korrektur von %1$s, und einige sind schon fehlgeschlagen. Du musst nichts tun.</string>
     <string name="settingsProjectsBatchHeldWhoFixing">%1$s hat eine Korrektur erstellt. Sie kommt in dieses Bündel und die Überprüfungen laufen erneut. Du musst nichts tun.</string>
     <string name="settingsProjectsBatchHeldWhoNone">Niemand korrigiert dieses Bündel. Dein Erster Offizier wurde beim Anhalten informiert.</string>
     <string name="settingsProjectsBatchHeldWhoOwn">%1$s korrigiert die eigene Änderung. Du musst nichts tun.</string>

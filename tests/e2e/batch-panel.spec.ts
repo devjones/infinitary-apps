@@ -668,8 +668,13 @@ test("a held batch whose checks run with its fix before approval says so in the 
     const said = words.batchesPanelCheckingFix({ key: repairKey });
 
     await test.step("the panel names the repair, and its details card the fix the checks run with", async () => {
+      // The run with the fix is under way, so the panel says its checks run with it now and its
+      // header counts that run (the captain's ask after INF-10855).
       await expect(body.locator('[data-batches-who="fixing"]')).toHaveText(
-        words.batchesPanelWhoFixing({ key: repairKey }),
+        words.batchesPanelWhoFixRunning({ key: repairKey }),
+      );
+      await expect(body.locator("[data-batches-open]")).toContainText(
+        words.batchesPanelCheckingFixFor({ duration: "" }).trim(),
       );
       if (evidence) await regionShot(panel, join(evidence, "batches-panel-trial-after.png"));
       await runFromSearch(launched.app, page, panelCommandId(PANEL, "open"));
@@ -687,7 +692,7 @@ test("a held batch whose checks run with its fix before approval says so in the 
       const held = settingsSection(page, "projects").locator(`[data-batch-hold="${REPO}"]`);
       await expect(held).toBeVisible();
       await expect(held.locator("[data-batch-hold-trial]")).toHaveText(
-        BATCH_HOLD_WORDS.checkingFix(repairKey),
+        BATCH_HOLD_WORDS.checkingFix(repairKey, "running"),
       );
       if (evidence) await regionShot(held, join(evidence, "settings-batch-trial-after.png"));
       await leaveSettings(page);

@@ -13157,6 +13157,52 @@
                               "type": "null"
                             }
                           ]
+                        },
+                        "fixRun": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "taskId": {
+                                  "type": "string"
+                                },
+                                "key": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "title": {
+                                  "type": "string"
+                                },
+                                "since": {
+                                  "type": "number"
+                                },
+                                "outcome": {
+                                  "type": "string",
+                                  "enum": [
+                                    "running",
+                                    "failed",
+                                    "passed"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "taskId",
+                                "key",
+                                "title",
+                                "since",
+                                "outcome"
+                              ]
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
                         }
                       },
                       "required": [

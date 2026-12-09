@@ -1,4 +1,4 @@
-import type { PanelBatchRepo, PanelTaskRow } from "@infinitary/contracts";
+import type { PanelBatchRepo, PanelBatchTask, PanelTaskRow } from "@infinitary/contracts";
 import * as m from "./messages.generated";
 
 /**
@@ -176,6 +176,43 @@ export function toneOf(open: Open, hold: HoldState | null = null): "busy" | "dan
   return "busy";
 }
 
+/**
+ * Where the early run with a held batch's declared fix stands: its checks
+ * running, still running after one failed, failed or passed. `running-failed`
+ * needs the batch's reading at the run's own commit, which is any reading not
+ * at the held version (`Batches.checksReading`).
+ */
+export type FixRunPhase = "running" | "running-failed" | "failed" | "passed";
+
+/**
+ * The early run with a held batch's declared fix, or null with none: its
+ * fix, when its commit was pushed and where it stands. An older home sends
+ * only `checkingFix`, which names a run that has not failed, with no time.
+ */
+export function fixRunOf(
+  open: Open,
+): { fix: PanelBatchTask; since: number | null; phase: FixRunPhase } | null {
+  const run =
+    open.fixRun ??
+    (open.checkingFix ? { ...open.checkingFix, since: null, outcome: "running" as const } : null);
+  if (!run) return null;
+  const { since, outcome, ...fix } = run;
+  const atRun = open.checks !== null && open.checks.head !== open.head;
+  const phase: FixRunPhase =
+    outcome === "failed"
+      ? atRun && (open.checks?.running ?? 0) > 0
+        ? "running-failed"
+        : "failed"
+      : outcome;
+  return { fix, since, phase };
+}
+
+/** Whether the early run with a held batch's fix still has checks running. */
+export function fixRunActive(open: Open): boolean {
+  const phase = fixRunOf(open)?.phase;
+  return phase === "running" || phase === "running-failed";
+}
+
 /** A held batch's sentence: who has the hold, with the repair's key where `{key}` stands. */
 export function holdSentence(open: Open, hold: HoldState): string {
   const key = open.repair ? taskName(open.repair) : "";
@@ -185,7 +222,18 @@ export function holdSentence(open: Open, hold: HoldState): string {
     case "own":
       return m.batchesPanelWhoOwn({ key });
     case "fixing":
-      return m.batchesPanelWhoFixing({ key });
+      switch (fixRunOf(open)?.phase) {
+        case "running":
+          return m.batchesPanelWhoFixRunning({ key });
+        case "running-failed":
+          return m.batchesPanelWhoFixRunningFailed({ key });
+        case "failed":
+          return m.batchesPanelWhoFixFailed({ key });
+        case "passed":
+          return m.batchesPanelWhoFixPassed({ key });
+        default:
+          return m.batchesPanelWhoFixing({ key });
+      }
     case "sent-back":
       return m.batchesPanelWhoSentBack({ key });
     case "passed": {
@@ -206,6 +254,41 @@ export function holdSentence(open: Open, hold: HoldState): string {
       return m.batchesPanelWhoNone();
     case "stalled":
       return m.batchesPanelWhoStalled({ key });
+  }
+}
+
+/**
+ * A checks reading's counts as the bar's caption says them, in order, each
+ * with its kind: passed, then failed only when one failed, then running.
+ */
+export function checksCounts(checks: {
+  passed: number;
+  failed: number;
+  running: number;
+}): { kind: "passed" | "failed" | "running"; text: string }[] {
+  return [
+    { kind: "passed" as const, text: m.batchesPanelCountPassed({ count: String(checks.passed) }) },
+    ...(checks.failed > 0
+      ? [{ kind: "failed" as const, text: m.batchesPanelCountFailed({ count: String(checks.failed) }) }]
+      : []),
+    { kind: "running" as const, text: m.batchesPanelCountRunning({ count: String(checks.running) }) },
+  ];
+}
+
+/** The details card's line for the early run with the fix, by where it stands. */
+export function fixRunLine(open: Open): string | null {
+  const run = fixRunOf(open);
+  if (!run) return null;
+  const key = taskName(run.fix);
+  switch (run.phase) {
+    case "running":
+      return m.batchesPanelCheckingFix({ key });
+    case "running-failed":
+      return m.batchesPanelFixRunRunningFailed({ key });
+    case "failed":
+      return m.batchesPanelFixRunFailed({ key });
+    case "passed":
+      return m.batchesPanelFixRunPassed({ key });
   }
 }
 
@@ -235,6 +318,11 @@ export function stateShort(open: Open, now: number, hold: HoldState | null = nul
     case "held": {
       const duration = took(now - (open.hold?.at ?? now));
       if (hold === "passed") return m.batchesPanelRerunPassed();
+      // While the run with the fix has checks running, the clock is that run's, from its push;
+      // an older home sends no push time, so its clock stays the hold's.
+      const since = fixRunOf(open)?.since ?? null;
+      if (hold && crewHolds(hold) && fixRunActive(open) && since !== null)
+        return m.batchesPanelCheckingFixFor({ duration: took(now - since) });
       if (hold && crewHolds(hold)) return m.batchesPanelRepairing({ duration });
       if (hold === "approve" || hold === "card" || hold === "setting")
         return m.batchesPanelNeedsYou({ duration });

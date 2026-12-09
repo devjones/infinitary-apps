@@ -412,8 +412,8 @@
 "batchesPanelAfter" = "بعد #%1$@";
 "batchesPanelChecking" = "قيد الفحص منذ %1$@";
 "batchesPanelCheckingFix" = "تعمل الفحوصات مع الإصلاح %1$@ قبل الموافقة عليه";
+"batchesPanelCheckingFixFor" = "فحص الإصلاح منذ %1$@";
 "batchesPanelChecksFull" = "الفحوصات: نجح %2$@، فشل %1$@، قيد التشغيل %3$@، كما قُرئت عند %4$@";
-"batchesPanelChecksPassed" = "الفحوصات الناجحة: %1$@ من %2$@";
 "batchesPanelChecksUnread" = "لم تُقرأ الفحوصات بعد";
 "batchesPanelClosed" = "مغلقة";
 "batchesPanelClosedNumber" = "#%1$@ مغلقة";
@@ -424,10 +424,16 @@
 "batchesPanelColumnHeld" = "مرات التعليق";
 "batchesPanelColumnTook" = "المدة";
 "batchesPanelCombining" = "قيد الجمع";
+"batchesPanelCountFailed" = "فشل %1$@";
+"batchesPanelCountPassed" = "نجح %1$@";
+"batchesPanelCountRunning" = "قيد التشغيل %1$@";
 "batchesPanelEmpty" = "لا توجد دفعات في هذا المشروع";
 "batchesPanelEndedTook" = "%1$@ · استغرقت %2$@";
 "batchesPanelFailedNames" = "الفحوصات التي فشلت: %1$@";
 "batchesPanelFix" = "الإصلاح %1$@";
+"batchesPanelFixRunFailed" = "فشلت الفحوصات مع الإصلاح %1$@ قبل اعتماده";
+"batchesPanelFixRunPassed" = "نجحت الفحوصات مع الإصلاح %1$@ قبل اعتماده";
+"batchesPanelFixRunRunningFailed" = "الفحوصات تعمل مع الإصلاح %1$@ قبل اعتماده، وفشل بعضها بالفعل";
 "batchesPanelHeld" = "معلّقة منذ %1$@";
 "batchesPanelHoldChecks" = "معلّقة منذ %1$@: فشلت الفحوصات";
 "batchesPanelHoldMergeWay" = "معلّقة منذ %1$@: إعدادات الدمج في مشروعك ترفض طريقة الدمج هذه";
@@ -511,6 +517,10 @@
 "batchesPanelWaitsRepairAhead" = "بانتظار إصلاح %1$@ قبل إعادة البناء";
 "batchesPanelWhoApprove" = "أعدّ %1$@ تصحيحًا. وافق عليه لدمج هذه الدفعة.";
 "batchesPanelWhoCard" = "يحتاج %1$@ إلى إجابتك للمتابعة.";
+"batchesPanelWhoFixFailed" = "فشلت الفحوصات مع إصلاح %1$@.";
+"batchesPanelWhoFixPassed" = "نجحت الفحوصات مع إصلاح %1$@.";
+"batchesPanelWhoFixRunning" = "تعمل الفحوصات مجددًا مع إصلاح %1$@.";
+"batchesPanelWhoFixRunningFailed" = "تعمل الفحوصات مجددًا مع إصلاح %1$@، وفشل بعضها بالفعل.";
 "batchesPanelWhoFixing" = "أعدّ %1$@ تصحيحًا. سينضم إلى هذه الدفعة وتعمل الفحوصات مجددًا.";
 "batchesPanelWhoNoWay" = "إعدادات الدمج في مشروعك ترفض طريقة الدمج هذه.";
 "batchesPanelWhoNone" = "لا أحد يصلح هذه الدفعة. أُبلغ نائب القبطان حين عُلّقت.";
@@ -4915,6 +4925,8 @@
 "settingsProjectsBatchAnswerYourself" = "تولَّ الأمر بنفسك";
 "settingsProjectsBatchChanges" = "التغييرات المراد إرجاعها";
 "settingsProjectsBatchCheckingFix" = "تعمل فحوصاتها الآن مع التصحيح من %1$@، قبل أن توافق على ذلك التصحيح. إذا نجحت، فإن الموافقة عليه تدمج الدفعة كما هي.";
+"settingsProjectsBatchCheckingFixFailed" = "فشل بعض الفحوصات مع الإصلاح من %1$@، قبل أن تعتمد ذلك الإصلاح.";
+"settingsProjectsBatchCheckingFixPassed" = "نجحت الفحوصات مع الإصلاح من %1$@، قبل أن تعتمد ذلك الإصلاح. اعتماده يدمج الدفعة كما هي.";
 "settingsProjectsBatchFixRefused" = "تعذّر تضمين التصحيح من %1$@: %2$@. لم يُرسل شيء وتبقى الدفعة معلّقة.";
 "settingsProjectsBatchGap" = "متى تبدأ الدفعة";
 "settingsProjectsBatchGapDescription" = "كلما طال الفاصل دخلت تغييرات موافق عليها أكثر في كل دفعة، فتعمل فحوصاتها مرات أقل. إصلاح الدفعة المعلّقة لا ينتظره أبدًا.";
@@ -4935,6 +4947,10 @@
 "settingsProjectsBatchHeldTitleStalled" = "الدفعة معلّقة: لا شيء يحرّكها";
 "settingsProjectsBatchHeldWhoApprove" = "أعدّ %1$@ تصحيحًا. وافق عليه لدمج هذه الدفعة.";
 "settingsProjectsBatchHeldWhoCard" = "يحتاج %1$@ إلى إجابتك للمتابعة.";
+"settingsProjectsBatchHeldWhoFixFailed" = "فشلت الفحوصات مع إصلاح %1$@. لا يلزمك فعل شيء.";
+"settingsProjectsBatchHeldWhoFixPassed" = "نجحت الفحوصات مع إصلاح %1$@. لا يلزمك فعل شيء.";
+"settingsProjectsBatchHeldWhoFixRunning" = "تعمل الفحوصات مجددًا مع إصلاح %1$@. لا يلزمك فعل شيء.";
+"settingsProjectsBatchHeldWhoFixRunningFailed" = "تعمل الفحوصات مجددًا مع إصلاح %1$@، وفشل بعضها بالفعل. لا يلزمك فعل شيء.";
 "settingsProjectsBatchHeldWhoFixing" = "أعدّ %1$@ تصحيحًا. سينضم إلى هذه الدفعة وتعمل الفحوصات مجددًا. لا يلزمك فعل شيء.";
 "settingsProjectsBatchHeldWhoNone" = "لا أحد يصلح هذه الدفعة. أُبلغ نائب القبطان حين عُلّقت.";
 "settingsProjectsBatchHeldWhoOwn" = "يصلح %1$@ تغييره الخاص. لا يلزمك فعل شيء.";

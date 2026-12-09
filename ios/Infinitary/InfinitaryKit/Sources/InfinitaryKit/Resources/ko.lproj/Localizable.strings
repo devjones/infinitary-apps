@@ -412,8 +412,8 @@
 "batchesPanelAfter" = "#%1$@ 다음";
 "batchesPanelChecking" = "검사 중 %1$@";
 "batchesPanelCheckingFix" = "승인 전에 수정 %1$@을 포함해 검사 중";
+"batchesPanelCheckingFixFor" = "수정 검사 중 %1$@";
 "batchesPanelChecksFull" = "검사: 통과 %2$@, 실패 %1$@, 실행 중 %3$@, %4$@ 기준";
-"batchesPanelChecksPassed" = "검사 %2$@개 중 %1$@개 통과";
 "batchesPanelChecksUnread" = "검사를 아직 읽지 않음";
 "batchesPanelClosed" = "닫힘";
 "batchesPanelClosedNumber" = "#%1$@ 닫힘";
@@ -424,10 +424,16 @@
 "batchesPanelColumnHeld" = "보류 횟수";
 "batchesPanelColumnTook" = "소요 시간";
 "batchesPanelCombining" = "묶는 중";
+"batchesPanelCountFailed" = "실패 %1$@";
+"batchesPanelCountPassed" = "통과 %1$@";
+"batchesPanelCountRunning" = "실행 중 %1$@";
 "batchesPanelEmpty" = "이 프로젝트에 일괄 끌어오기 요청이 없어요";
 "batchesPanelEndedTook" = "%1$@ · %2$@ 걸림";
 "batchesPanelFailedNames" = "실패한 검사: %1$@";
 "batchesPanelFix" = "수정: %1$@";
+"batchesPanelFixRunFailed" = "승인 전 수정 %1$@을 포함한 검사 실패";
+"batchesPanelFixRunPassed" = "승인 전 수정 %1$@을 포함한 검사 통과";
+"batchesPanelFixRunRunningFailed" = "승인 전 수정 %1$@을 포함해 검사 중, 일부는 이미 실패";
 "batchesPanelHeld" = "보류 중 %1$@";
 "batchesPanelHoldChecks" = "%1$@부터 보류 중: 검사가 실패했어요";
 "batchesPanelHoldMergeWay" = "%1$@부터 보류 중: 프로젝트의 병합 설정이 이 병합 방식을 거부해요";
@@ -511,6 +517,10 @@
 "batchesPanelWaitsRepairAhead" = "재구성 전 %1$@의 복구를 기다리는 중";
 "batchesPanelWhoApprove" = "%1$@이(가) 수정을 만들었습니다. 승인하면 이 배치가 병합됩니다.";
 "batchesPanelWhoCard" = "%1$@이(가) 계속하려면 답변이 필요합니다.";
+"batchesPanelWhoFixFailed" = "%1$@의 수정을 포함한 검사가 실패했습니다.";
+"batchesPanelWhoFixPassed" = "%1$@의 수정을 포함한 검사를 통과했습니다.";
+"batchesPanelWhoFixRunning" = "%1$@의 수정을 포함해 검사를 다시 실행하고 있습니다.";
+"batchesPanelWhoFixRunningFailed" = "%1$@의 수정을 포함해 검사를 다시 실행하고 있으며, 일부는 이미 실패했습니다.";
 "batchesPanelWhoFixing" = "%1$@이(가) 수정을 만들었습니다. 이 배치에 합류해 검사를 다시 실행합니다.";
 "batchesPanelWhoNoWay" = "프로젝트의 병합 설정이 이 병합 방식을 거부해요.";
 "batchesPanelWhoNone" = "이 배치를 고치는 사람이 없습니다. 보류되었을 때 일등항해사에게 알렸습니다.";
@@ -4915,6 +4925,8 @@
 "settingsProjectsBatchAnswerYourself" = "직접 개입하기";
 "settingsProjectsBatchChanges" = "돌려보낼 변경";
 "settingsProjectsBatchCheckingFix" = "%1$@의 수정을 승인하기 전에, 그 수정을 포함해 검사를 실행하고 있어요. 통과하면 수정을 승인할 때 이 일괄 끌어오기 요청이 그대로 병합돼요.";
+"settingsProjectsBatchCheckingFixFailed" = "%1$@의 수정을 승인하기 전에, 그 수정을 포함한 검사 일부가 실패했습니다.";
+"settingsProjectsBatchCheckingFixPassed" = "%1$@의 수정을 승인하기 전에, 그 수정을 포함한 검사를 통과했습니다. 승인하면 이 묶음이 그대로 병합됩니다.";
 "settingsProjectsBatchFixRefused" = "%1$@의 수정을 포함할 수 없었어요: %2$@. 아무것도 보내지 않았고, 일괄 끌어오기 요청은 보류 상태로 유지돼요.";
 "settingsProjectsBatchGap" = "일괄 끌어오기 요청을 시작하는 때";
 "settingsProjectsBatchGapDescription" = "간격이 길수록 일괄 끌어오기 요청마다 승인된 변경이 더 많이 들어가서 검사가 덜 자주 실행돼요. 보류된 일괄 끌어오기 요청의 수정은 기다리지 않아요.";
@@ -4937,6 +4949,10 @@
 "settingsProjectsBatchHeldTitleStalled" = "일괄 끌어오기 요청 보류됨: 진행 중인 것이 없어요";
 "settingsProjectsBatchHeldWhoApprove" = "%1$@이(가) 수정을 만들었습니다. 승인하면 이 배치가 병합됩니다.";
 "settingsProjectsBatchHeldWhoCard" = "%1$@이(가) 계속하려면 답변이 필요합니다.";
+"settingsProjectsBatchHeldWhoFixFailed" = "%1$@의 수정을 포함한 검사가 실패했습니다. 하실 일은 없습니다.";
+"settingsProjectsBatchHeldWhoFixPassed" = "%1$@의 수정을 포함한 검사를 통과했습니다. 하실 일은 없습니다.";
+"settingsProjectsBatchHeldWhoFixRunning" = "%1$@의 수정을 포함해 검사를 다시 실행하고 있습니다. 하실 일은 없습니다.";
+"settingsProjectsBatchHeldWhoFixRunningFailed" = "%1$@의 수정을 포함해 검사를 다시 실행하고 있으며, 일부는 이미 실패했습니다. 하실 일은 없습니다.";
 "settingsProjectsBatchHeldWhoFixing" = "%1$@이(가) 수정을 만들었습니다. 이 배치에 합류해 검사를 다시 실행합니다. 따로 할 일은 없습니다.";
 "settingsProjectsBatchHeldWhoNone" = "이 배치를 고치는 사람이 없습니다. 보류되었을 때 일등항해사에게 알렸습니다.";
 "settingsProjectsBatchHeldWhoOwn" = "%1$@이(가) 자신의 변경을 고치고 있습니다. 따로 할 일은 없습니다.";

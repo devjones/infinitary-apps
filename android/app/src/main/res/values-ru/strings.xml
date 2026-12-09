@@ -492,8 +492,8 @@
     </plurals>
     <string name="batchesPanelChecking">проверяется %1$s</string>
     <string name="batchesPanelCheckingFix">проверки идут вместе с исправлением %1$s до его одобрения</string>
+    <string name="batchesPanelCheckingFixFor">проверка исправления %1$s</string>
     <string name="batchesPanelChecksFull">Проверки: пройдено %2$s, не пройдено %1$s, выполняется %3$s, данные на %4$s</string>
-    <string name="batchesPanelChecksPassed">Пройдено проверок: %1$s из %2$s</string>
     <string name="batchesPanelChecksUnread">проверки ещё не прочитаны</string>
     <string name="batchesPanelClosed">закрыт</string>
     <string name="batchesPanelClosedNumber">#%1$s закрыт</string>
@@ -504,10 +504,16 @@
     <string name="batchesPanelColumnHeld">Приостановок</string>
     <string name="batchesPanelColumnTook">Длительность</string>
     <string name="batchesPanelCombining">объединение</string>
+    <string name="batchesPanelCountFailed">не прошло: %1$s</string>
+    <string name="batchesPanelCountPassed">прошло: %1$s</string>
+    <string name="batchesPanelCountRunning">идёт: %1$s</string>
     <string name="batchesPanelEmpty">В этом проекте нет пакетов</string>
     <string name="batchesPanelEndedTook">%1$s · длился %2$s</string>
     <string name="batchesPanelFailedNames">Непройденные проверки: %1$s</string>
     <string name="batchesPanelFix">исправление %1$s</string>
+    <string name="batchesPanelFixRunFailed">проверки с исправлением %1$s не прошли до его одобрения</string>
+    <string name="batchesPanelFixRunPassed">проверки с исправлением %1$s прошли до его одобрения</string>
+    <string name="batchesPanelFixRunRunningFailed">проверки идут с исправлением %1$s до его одобрения, некоторые уже не прошли</string>
     <string name="batchesPanelHeld">приостановлен %1$s</string>
     <string name="batchesPanelHoldChecks">Приостановлен с %1$s: проверки не пройдены</string>
     <string name="batchesPanelHoldMergeWay">Приостановлен с %1$s: настройки слияния вашего проекта не разрешают такой способ слияния</string>
@@ -627,6 +633,10 @@
     <string name="batchesPanelWaitsRepairAhead">Ждёт починки %1$s, чтобы пересобраться</string>
     <string name="batchesPanelWhoApprove">Задача %1$s подготовила исправление. Одобрите его, чтобы слить этот пакет.</string>
     <string name="batchesPanelWhoCard">Задаче %1$s нужен ваш ответ, чтобы продолжить.</string>
+    <string name="batchesPanelWhoFixFailed">Проверки с исправлением %1$s не прошли.</string>
+    <string name="batchesPanelWhoFixPassed">Проверки с исправлением %1$s прошли.</string>
+    <string name="batchesPanelWhoFixRunning">Проверки снова идут с исправлением %1$s.</string>
+    <string name="batchesPanelWhoFixRunningFailed">Проверки снова идут с исправлением %1$s, и некоторые уже не прошли.</string>
     <string name="batchesPanelWhoFixing">Задача %1$s подготовила исправление. Оно войдёт в этот пакет, и проверки запустятся снова.</string>
     <string name="batchesPanelWhoNoWay">Настройки слияния вашего проекта не разрешают такой способ слияния.</string>
     <string name="batchesPanelWhoNone">Этот пакет никто не чинит. Вашему старпому сообщили, когда пакет приостановился.</string>
@@ -6021,6 +6031,8 @@
     <string name="settingsProjectsBatchAnswerYourself">Вмешаться самому</string>
     <string name="settingsProjectsBatchChanges">Изменения, которые нужно вернуть</string>
     <string name="settingsProjectsBatchCheckingFix">Проверки пакета сейчас выполняются с исправлением от задачи %1$s — ещё до того, как вы одобрите это исправление. Если они пройдут, одобрение сольёт пакет как есть.</string>
+    <string name="settingsProjectsBatchCheckingFixFailed">Часть проверок не прошла с исправлением из %1$s, до того как вы его одобрите.</string>
+    <string name="settingsProjectsBatchCheckingFixPassed">Проверки прошли с исправлением из %1$s, до того как вы его одобрите. Одобрение сливает пакет как есть.</string>
     <string name="settingsProjectsBatchFixRefused">Не удалось перенести исправление задачи %1$s: %2$s. Ничего не отправлено, пакет остаётся приостановленным.</string>
     <string name="settingsProjectsBatchGap">Когда запускается пакет</string>
     <string name="settingsProjectsBatchGapDescription">Чем больше времени между пакетами, тем больше одобренных изменений попадает в каждый и тем реже выполняются их проверки. Починка приостановленного пакета никогда не ждёт.</string>
@@ -6071,6 +6083,10 @@
     <string name="settingsProjectsBatchHeldTitleStalled">Пакет приостановлен: его никто не двигает</string>
     <string name="settingsProjectsBatchHeldWhoApprove">Задача %1$s сделала исправление. Одобрите его, чтобы слить этот пакет.</string>
     <string name="settingsProjectsBatchHeldWhoCard">Задаче %1$s нужен ваш ответ, чтобы продолжить.</string>
+    <string name="settingsProjectsBatchHeldWhoFixFailed">Проверки с исправлением %1$s не прошли. От вас ничего не нужно.</string>
+    <string name="settingsProjectsBatchHeldWhoFixPassed">Проверки с исправлением %1$s прошли. От вас ничего не нужно.</string>
+    <string name="settingsProjectsBatchHeldWhoFixRunning">Проверки снова идут с исправлением %1$s. От вас ничего не нужно.</string>
+    <string name="settingsProjectsBatchHeldWhoFixRunningFailed">Проверки снова идут с исправлением %1$s, и некоторые уже не прошли. От вас ничего не нужно.</string>
     <string name="settingsProjectsBatchHeldWhoFixing">Задача %1$s сделала исправление. Оно войдёт в этот пакет, и проверки запустятся снова. От вас ничего не нужно.</string>
     <string name="settingsProjectsBatchHeldWhoNone">Этот пакет никто не чинит. Ваш старпом получил сообщение, когда пакет приостановился.</string>
     <string name="settingsProjectsBatchHeldWhoOwn">Задача %1$s чинит своё изменение. От вас ничего не нужно.</string>

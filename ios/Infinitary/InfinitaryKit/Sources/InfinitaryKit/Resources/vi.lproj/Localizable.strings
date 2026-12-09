@@ -412,8 +412,8 @@
 "batchesPanelAfter" = "sau #%1$@";
 "batchesPanelChecking" = "đang kiểm tra %1$@";
 "batchesPanelCheckingFix" = "các kiểm tra chạy cùng bản sửa %1$@ trước khi được duyệt";
+"batchesPanelCheckingFixFor" = "đang kiểm tra bản sửa %1$@";
 "batchesPanelChecksFull" = "Các kiểm tra: %2$@ đạt, %1$@ thất bại, %3$@ đang chạy, đọc lúc %4$@";
-"batchesPanelChecksPassed" = "%1$@ trên %2$@ kiểm tra đã đạt";
 "batchesPanelChecksUnread" = "chưa đọc các kiểm tra";
 "batchesPanelClosed" = "đã đóng";
 "batchesPanelClosedNumber" = "#%1$@ đã đóng";
@@ -424,10 +424,16 @@
 "batchesPanelColumnHeld" = "Số lần tạm giữ";
 "batchesPanelColumnTook" = "Thời lượng";
 "batchesPanelCombining" = "đang kết hợp";
+"batchesPanelCountFailed" = "%1$@ thất bại";
+"batchesPanelCountPassed" = "%1$@ đạt";
+"batchesPanelCountRunning" = "%1$@ đang chạy";
 "batchesPanelEmpty" = "Chưa có lô nào trong dự án này";
 "batchesPanelEndedTook" = "%1$@ · mất %2$@";
 "batchesPanelFailedNames" = "Các kiểm tra thất bại: %1$@";
 "batchesPanelFix" = "bản sửa %1$@";
+"batchesPanelFixRunFailed" = "kiểm tra với bản sửa %1$@ đã thất bại trước khi duyệt";
+"batchesPanelFixRunPassed" = "kiểm tra với bản sửa %1$@ đã đạt trước khi duyệt";
+"batchesPanelFixRunRunningFailed" = "kiểm tra đang chạy với bản sửa %1$@ trước khi duyệt, một số đã thất bại";
 "batchesPanelHeld" = "đang tạm giữ %1$@";
 "batchesPanelHoldChecks" = "Tạm giữ từ %1$@: các kiểm tra thất bại";
 "batchesPanelHoldMergeWay" = "Tạm giữ từ %1$@: cài đặt gộp của dự án từ chối cách gộp này";
@@ -511,6 +517,10 @@
 "batchesPanelWaitsRepairAhead" = "Đang chờ lượt sửa chữa của %1$@ rồi mới xây dựng lại";
 "batchesPanelWhoApprove" = "%1$@ đã tạo bản sửa. Hãy duyệt để gộp lô này.";
 "batchesPanelWhoCard" = "%1$@ cần câu trả lời của bạn để tiếp tục.";
+"batchesPanelWhoFixFailed" = "Các bước kiểm tra với bản sửa của %1$@ đã thất bại.";
+"batchesPanelWhoFixPassed" = "Các bước kiểm tra với bản sửa của %1$@ đã đạt.";
+"batchesPanelWhoFixRunning" = "Các bước kiểm tra đang chạy lại với bản sửa của %1$@.";
+"batchesPanelWhoFixRunningFailed" = "Các bước kiểm tra đang chạy lại với bản sửa của %1$@, và một số đã thất bại.";
 "batchesPanelWhoFixing" = "%1$@ đã tạo bản sửa. Bản sửa sẽ vào lô này và các kiểm tra sẽ chạy lại.";
 "batchesPanelWhoNoWay" = "Cài đặt gộp của dự án từ chối cách gộp này.";
 "batchesPanelWhoNone" = "Chưa có ai đang sửa lô này. Thuyền phó của bạn đã được báo khi lô bị tạm giữ.";
@@ -4915,6 +4925,8 @@
 "settingsProjectsBatchAnswerYourself" = "Tự can thiệp";
 "settingsProjectsBatchChanges" = "Các thay đổi cần gửi trả lại";
 "settingsProjectsBatchCheckingFix" = "Các kiểm tra của lô đang chạy với bản sửa từ %1$@ trước khi bạn duyệt bản sửa đó. Nếu đạt, việc duyệt sẽ gộp lô nguyên trạng.";
+"settingsProjectsBatchCheckingFixFailed" = "Một số bước kiểm tra đã thất bại với bản sửa từ %1$@, trước khi bạn duyệt bản sửa đó.";
+"settingsProjectsBatchCheckingFixPassed" = "Các bước kiểm tra đã đạt với bản sửa từ %1$@, trước khi bạn duyệt bản sửa đó. Duyệt nó sẽ hợp nhất lô như hiện tại.";
 "settingsProjectsBatchFixRefused" = "Không thể đưa bản sửa của %1$@ vào lô: %2$@. Không có gì được đẩy lên và lô vẫn đang tạm giữ.";
 "settingsProjectsBatchGap" = "Thời điểm bắt đầu một lô";
 "settingsProjectsBatchGapDescription" = "Khoảng cách giữa các lô càng dài thì mỗi lô gom được càng nhiều thay đổi đã duyệt, giúp các kiểm tra chạy ít lần hơn. Việc sửa chữa một lô đang tạm giữ không bao giờ phải chờ.";
@@ -4935,6 +4947,10 @@
 "settingsProjectsBatchHeldTitleStalled" = "Lô đang tạm giữ: không có gì đang xử lý";
 "settingsProjectsBatchHeldWhoApprove" = "%1$@ đã tạo bản sửa. Hãy duyệt để gộp lô này.";
 "settingsProjectsBatchHeldWhoCard" = "%1$@ cần câu trả lời của bạn để tiếp tục.";
+"settingsProjectsBatchHeldWhoFixFailed" = "Các bước kiểm tra với bản sửa của %1$@ đã thất bại. Bạn không cần làm gì.";
+"settingsProjectsBatchHeldWhoFixPassed" = "Các bước kiểm tra với bản sửa của %1$@ đã đạt. Bạn không cần làm gì.";
+"settingsProjectsBatchHeldWhoFixRunning" = "Các bước kiểm tra đang chạy lại với bản sửa của %1$@. Bạn không cần làm gì.";
+"settingsProjectsBatchHeldWhoFixRunningFailed" = "Các bước kiểm tra đang chạy lại với bản sửa của %1$@, và một số đã thất bại. Bạn không cần làm gì.";
 "settingsProjectsBatchHeldWhoFixing" = "%1$@ đã tạo bản sửa. Bản sửa sẽ nhập vào lô này và các kiểm tra sẽ chạy lại. Bạn không cần làm gì.";
 "settingsProjectsBatchHeldWhoNone" = "Chưa có ai đang sửa lô này. Thuyền phó của bạn đã được báo khi lô bị tạm giữ.";
 "settingsProjectsBatchHeldWhoOwn" = "%1$@ đang tự sửa thay đổi của mình. Bạn không cần làm gì.";

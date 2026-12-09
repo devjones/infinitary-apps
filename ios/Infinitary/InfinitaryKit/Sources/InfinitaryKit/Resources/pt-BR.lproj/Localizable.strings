@@ -412,8 +412,8 @@
 "batchesPanelAfter" = "após #%1$@";
 "batchesPanelChecking" = "verificando há %1$@";
 "batchesPanelCheckingFix" = "as verificações rodam com a correção %1$@ antes da aprovação";
+"batchesPanelCheckingFixFor" = "verificando correção %1$@";
 "batchesPanelChecksFull" = "Verificações: %2$@ passaram, %1$@ falharam, %3$@ em execução, lidas às %4$@";
-"batchesPanelChecksPassed" = "%1$@ de %2$@ verificações passaram";
 "batchesPanelChecksUnread" = "verificações ainda não lidas";
 "batchesPanelClosed" = "fechado";
 "batchesPanelClosedNumber" = "#%1$@ fechado";
@@ -424,10 +424,16 @@
 "batchesPanelColumnHeld" = "Vezes retido";
 "batchesPanelColumnTook" = "Duração";
 "batchesPanelCombining" = "combinando";
+"batchesPanelCountFailed" = "%1$@ com falha";
+"batchesPanelCountPassed" = "%1$@ aprovadas";
+"batchesPanelCountRunning" = "%1$@ rodando";
 "batchesPanelEmpty" = "Nenhum lote neste projeto";
 "batchesPanelEndedTook" = "%1$@ · levou %2$@";
 "batchesPanelFailedNames" = "Verificações que falharam: %1$@";
 "batchesPanelFix" = "correção %1$@";
+"batchesPanelFixRunFailed" = "verificações com a correção %1$@ falharam antes da aprovação";
+"batchesPanelFixRunPassed" = "verificações com a correção %1$@ passaram antes da aprovação";
+"batchesPanelFixRunRunningFailed" = "verificações rodando com a correção %1$@ antes da aprovação, algumas já falharam";
 "batchesPanelHeld" = "retido há %1$@";
 "batchesPanelHoldChecks" = "Retido desde as %1$@: as verificações falharam";
 "batchesPanelHoldMergeWay" = "Retido desde as %1$@: os ajustes de mesclagem do seu projeto recusam esta forma de mesclar";
@@ -511,6 +517,10 @@
 "batchesPanelWaitsRepairAhead" = "Aguardando o reparo de %1$@ antes de reconstruir";
 "batchesPanelWhoApprove" = "%1$@ fez uma correção. Aprove para mesclar este lote.";
 "batchesPanelWhoCard" = "%1$@ precisa da sua resposta para continuar.";
+"batchesPanelWhoFixFailed" = "As verificações com a correção de %1$@ falharam.";
+"batchesPanelWhoFixPassed" = "As verificações com a correção de %1$@ passaram.";
+"batchesPanelWhoFixRunning" = "As verificações estão rodando de novo com a correção de %1$@.";
+"batchesPanelWhoFixRunningFailed" = "As verificações estão rodando de novo com a correção de %1$@, e algumas já falharam.";
 "batchesPanelWhoFixing" = "%1$@ fez uma correção. Ela entra neste lote e as verificações rodam de novo.";
 "batchesPanelWhoNoWay" = "Os ajustes de mesclagem do seu projeto recusam esta forma de mesclar.";
 "batchesPanelWhoNone" = "Ninguém está corrigindo este lote. Seu imediato foi avisado quando ele ficou retido.";
@@ -4915,6 +4925,8 @@
 "settingsProjectsBatchAnswerYourself" = "Intervir você mesmo";
 "settingsProjectsBatchChanges" = "Alterações para devolver";
 "settingsProjectsBatchCheckingFix" = "As verificações estão rodando agora com a correção de %1$@, antes de você aprová-la. Se passarem, aprovar a correção mescla o lote como está.";
+"settingsProjectsBatchCheckingFixFailed" = "Algumas verificações falharam com a correção de %1$@, antes de você aprovar essa correção.";
+"settingsProjectsBatchCheckingFixPassed" = "As verificações passaram com a correção de %1$@, antes de você aprovar essa correção. Aprová-la mescla o lote como está.";
 "settingsProjectsBatchFixRefused" = "A correção de %1$@ não pôde ser incluída: %2$@. Nada foi enviado e o lote continua retido.";
 "settingsProjectsBatchGap" = "Quando um lote começa";
 "settingsProjectsBatchGapDescription" = "Um intervalo maior coloca mais alterações aprovadas em cada lote, então as verificações rodam com menos frequência. O reparo de um lote retido nunca espera.";
@@ -4935,6 +4947,10 @@
 "settingsProjectsBatchHeldTitleStalled" = "Lote retido: nada está movendo ele";
 "settingsProjectsBatchHeldWhoApprove" = "%1$@ fez uma correção. Aprove para mesclar este lote.";
 "settingsProjectsBatchHeldWhoCard" = "%1$@ precisa da sua resposta para continuar.";
+"settingsProjectsBatchHeldWhoFixFailed" = "As verificações com a correção de %1$@ falharam. Você não precisa fazer nada.";
+"settingsProjectsBatchHeldWhoFixPassed" = "As verificações com a correção de %1$@ passaram. Você não precisa fazer nada.";
+"settingsProjectsBatchHeldWhoFixRunning" = "As verificações estão rodando de novo com a correção de %1$@. Você não precisa fazer nada.";
+"settingsProjectsBatchHeldWhoFixRunningFailed" = "As verificações estão rodando de novo com a correção de %1$@, e algumas já falharam. Você não precisa fazer nada.";
 "settingsProjectsBatchHeldWhoFixing" = "%1$@ fez uma correção. Ela entra neste lote e as verificações rodam de novo. Nada é necessário de você.";
 "settingsProjectsBatchHeldWhoNone" = "Ninguém está corrigindo este lote. Seu imediato foi avisado quando ele ficou retido.";
 "settingsProjectsBatchHeldWhoOwn" = "%1$@ está corrigindo a própria alteração. Nada é necessário de você.";

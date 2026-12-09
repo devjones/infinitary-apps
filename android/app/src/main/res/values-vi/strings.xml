@@ -453,8 +453,8 @@
     </plurals>
     <string name="batchesPanelChecking">đang kiểm tra %1$s</string>
     <string name="batchesPanelCheckingFix">các kiểm tra chạy cùng bản sửa %1$s trước khi được duyệt</string>
+    <string name="batchesPanelCheckingFixFor">đang kiểm tra bản sửa %1$s</string>
     <string name="batchesPanelChecksFull">Các kiểm tra: %2$s đạt, %1$s thất bại, %3$s đang chạy, đọc lúc %4$s</string>
-    <string name="batchesPanelChecksPassed">%1$s trên %2$s kiểm tra đã đạt</string>
     <string name="batchesPanelChecksUnread">chưa đọc các kiểm tra</string>
     <string name="batchesPanelClosed">đã đóng</string>
     <string name="batchesPanelClosedNumber">#%1$s đã đóng</string>
@@ -465,10 +465,16 @@
     <string name="batchesPanelColumnHeld">Số lần tạm giữ</string>
     <string name="batchesPanelColumnTook">Thời lượng</string>
     <string name="batchesPanelCombining">đang kết hợp</string>
+    <string name="batchesPanelCountFailed">%1$s thất bại</string>
+    <string name="batchesPanelCountPassed">%1$s đạt</string>
+    <string name="batchesPanelCountRunning">%1$s đang chạy</string>
     <string name="batchesPanelEmpty">Chưa có lô nào trong dự án này</string>
     <string name="batchesPanelEndedTook">%1$s · mất %2$s</string>
     <string name="batchesPanelFailedNames">Các kiểm tra thất bại: %1$s</string>
     <string name="batchesPanelFix">bản sửa %1$s</string>
+    <string name="batchesPanelFixRunFailed">kiểm tra với bản sửa %1$s đã thất bại trước khi duyệt</string>
+    <string name="batchesPanelFixRunPassed">kiểm tra với bản sửa %1$s đã đạt trước khi duyệt</string>
+    <string name="batchesPanelFixRunRunningFailed">kiểm tra đang chạy với bản sửa %1$s trước khi duyệt, một số đã thất bại</string>
     <string name="batchesPanelHeld">đang tạm giữ %1$s</string>
     <string name="batchesPanelHoldChecks">Tạm giữ từ %1$s: các kiểm tra thất bại</string>
     <string name="batchesPanelHoldMergeWay">Tạm giữ từ %1$s: cài đặt gộp của dự án từ chối cách gộp này</string>
@@ -570,6 +576,10 @@
     <string name="batchesPanelWaitsRepairAhead">Đang chờ lượt sửa chữa của %1$s rồi mới xây dựng lại</string>
     <string name="batchesPanelWhoApprove">%1$s đã tạo bản sửa. Hãy duyệt để gộp lô này.</string>
     <string name="batchesPanelWhoCard">%1$s cần câu trả lời của bạn để tiếp tục.</string>
+    <string name="batchesPanelWhoFixFailed">Các bước kiểm tra với bản sửa của %1$s đã thất bại.</string>
+    <string name="batchesPanelWhoFixPassed">Các bước kiểm tra với bản sửa của %1$s đã đạt.</string>
+    <string name="batchesPanelWhoFixRunning">Các bước kiểm tra đang chạy lại với bản sửa của %1$s.</string>
+    <string name="batchesPanelWhoFixRunningFailed">Các bước kiểm tra đang chạy lại với bản sửa của %1$s, và một số đã thất bại.</string>
     <string name="batchesPanelWhoFixing">%1$s đã tạo bản sửa. Bản sửa sẽ vào lô này và các kiểm tra sẽ chạy lại.</string>
     <string name="batchesPanelWhoNoWay">Cài đặt gộp của dự án từ chối cách gộp này.</string>
     <string name="batchesPanelWhoNone">Chưa có ai đang sửa lô này. Thuyền phó của bạn đã được báo khi lô bị tạm giữ.</string>
@@ -5469,6 +5479,8 @@
     <string name="settingsProjectsBatchAnswerYourself">Tự can thiệp</string>
     <string name="settingsProjectsBatchChanges">Các thay đổi cần gửi trả lại</string>
     <string name="settingsProjectsBatchCheckingFix">Các kiểm tra của lô đang chạy với bản sửa từ %1$s trước khi bạn duyệt bản sửa đó. Nếu đạt, việc duyệt sẽ gộp lô nguyên trạng.</string>
+    <string name="settingsProjectsBatchCheckingFixFailed">Một số bước kiểm tra đã thất bại với bản sửa từ %1$s, trước khi bạn duyệt bản sửa đó.</string>
+    <string name="settingsProjectsBatchCheckingFixPassed">Các bước kiểm tra đã đạt với bản sửa từ %1$s, trước khi bạn duyệt bản sửa đó. Duyệt nó sẽ hợp nhất lô như hiện tại.</string>
     <string name="settingsProjectsBatchFixRefused">Không thể đưa bản sửa của %1$s vào lô: %2$s. Không có gì được đẩy lên và lô vẫn đang tạm giữ.</string>
     <string name="settingsProjectsBatchGap">Thời điểm bắt đầu một lô</string>
     <string name="settingsProjectsBatchGapDescription">Khoảng cách giữa các lô càng dài thì mỗi lô gom được càng nhiều thay đổi đã duyệt, giúp các kiểm tra chạy ít lần hơn. Việc sửa chữa một lô đang tạm giữ không bao giờ phải chờ.</string>
@@ -5504,6 +5516,10 @@
     <string name="settingsProjectsBatchHeldTitleStalled">Lô đang tạm giữ: không có gì đang xử lý</string>
     <string name="settingsProjectsBatchHeldWhoApprove">%1$s đã tạo bản sửa. Hãy duyệt để gộp lô này.</string>
     <string name="settingsProjectsBatchHeldWhoCard">%1$s cần câu trả lời của bạn để tiếp tục.</string>
+    <string name="settingsProjectsBatchHeldWhoFixFailed">Các bước kiểm tra với bản sửa của %1$s đã thất bại. Bạn không cần làm gì.</string>
+    <string name="settingsProjectsBatchHeldWhoFixPassed">Các bước kiểm tra với bản sửa của %1$s đã đạt. Bạn không cần làm gì.</string>
+    <string name="settingsProjectsBatchHeldWhoFixRunning">Các bước kiểm tra đang chạy lại với bản sửa của %1$s. Bạn không cần làm gì.</string>
+    <string name="settingsProjectsBatchHeldWhoFixRunningFailed">Các bước kiểm tra đang chạy lại với bản sửa của %1$s, và một số đã thất bại. Bạn không cần làm gì.</string>
     <string name="settingsProjectsBatchHeldWhoFixing">%1$s đã tạo bản sửa. Bản sửa sẽ nhập vào lô này và các kiểm tra sẽ chạy lại. Bạn không cần làm gì.</string>
     <string name="settingsProjectsBatchHeldWhoNone">Chưa có ai đang sửa lô này. Thuyền phó của bạn đã được báo khi lô bị tạm giữ.</string>
     <string name="settingsProjectsBatchHeldWhoOwn">%1$s đang tự sửa thay đổi của mình. Bạn không cần làm gì.</string>

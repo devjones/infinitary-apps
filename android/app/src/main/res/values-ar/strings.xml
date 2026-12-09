@@ -518,8 +518,8 @@
     </plurals>
     <string name="batchesPanelChecking">قيد الفحص منذ %1$s</string>
     <string name="batchesPanelCheckingFix">تعمل الفحوصات مع الإصلاح %1$s قبل الموافقة عليه</string>
+    <string name="batchesPanelCheckingFixFor">فحص الإصلاح منذ %1$s</string>
     <string name="batchesPanelChecksFull">الفحوصات: نجح %2$s، فشل %1$s، قيد التشغيل %3$s، كما قُرئت عند %4$s</string>
-    <string name="batchesPanelChecksPassed">الفحوصات الناجحة: %1$s من %2$s</string>
     <string name="batchesPanelChecksUnread">لم تُقرأ الفحوصات بعد</string>
     <string name="batchesPanelClosed">مغلقة</string>
     <string name="batchesPanelClosedNumber">#%1$s مغلقة</string>
@@ -530,10 +530,16 @@
     <string name="batchesPanelColumnHeld">مرات التعليق</string>
     <string name="batchesPanelColumnTook">المدة</string>
     <string name="batchesPanelCombining">قيد الجمع</string>
+    <string name="batchesPanelCountFailed">فشل %1$s</string>
+    <string name="batchesPanelCountPassed">نجح %1$s</string>
+    <string name="batchesPanelCountRunning">قيد التشغيل %1$s</string>
     <string name="batchesPanelEmpty">لا توجد دفعات في هذا المشروع</string>
     <string name="batchesPanelEndedTook">%1$s · استغرقت %2$s</string>
     <string name="batchesPanelFailedNames">الفحوصات التي فشلت: %1$s</string>
     <string name="batchesPanelFix">الإصلاح %1$s</string>
+    <string name="batchesPanelFixRunFailed">فشلت الفحوصات مع الإصلاح %1$s قبل اعتماده</string>
+    <string name="batchesPanelFixRunPassed">نجحت الفحوصات مع الإصلاح %1$s قبل اعتماده</string>
+    <string name="batchesPanelFixRunRunningFailed">الفحوصات تعمل مع الإصلاح %1$s قبل اعتماده، وفشل بعضها بالفعل</string>
     <string name="batchesPanelHeld">معلّقة منذ %1$s</string>
     <string name="batchesPanelHoldChecks">معلّقة منذ %1$s: فشلت الفحوصات</string>
     <string name="batchesPanelHoldMergeWay">معلّقة منذ %1$s: إعدادات الدمج في مشروعك ترفض طريقة الدمج هذه</string>
@@ -665,6 +671,10 @@
     <string name="batchesPanelWaitsRepairAhead">بانتظار إصلاح %1$s قبل إعادة البناء</string>
     <string name="batchesPanelWhoApprove">أعدّ %1$s تصحيحًا. وافق عليه لدمج هذه الدفعة.</string>
     <string name="batchesPanelWhoCard">يحتاج %1$s إلى إجابتك للمتابعة.</string>
+    <string name="batchesPanelWhoFixFailed">فشلت الفحوصات مع إصلاح %1$s.</string>
+    <string name="batchesPanelWhoFixPassed">نجحت الفحوصات مع إصلاح %1$s.</string>
+    <string name="batchesPanelWhoFixRunning">تعمل الفحوصات مجددًا مع إصلاح %1$s.</string>
+    <string name="batchesPanelWhoFixRunningFailed">تعمل الفحوصات مجددًا مع إصلاح %1$s، وفشل بعضها بالفعل.</string>
     <string name="batchesPanelWhoFixing">أعدّ %1$s تصحيحًا. سينضم إلى هذه الدفعة وتعمل الفحوصات مجددًا.</string>
     <string name="batchesPanelWhoNoWay">إعدادات الدمج في مشروعك ترفض طريقة الدمج هذه.</string>
     <string name="batchesPanelWhoNone">لا أحد يصلح هذه الدفعة. أُبلغ نائب القبطان حين عُلّقت.</string>
@@ -6389,6 +6399,8 @@
     <string name="settingsProjectsBatchAnswerYourself">تولَّ الأمر بنفسك</string>
     <string name="settingsProjectsBatchChanges">التغييرات المراد إرجاعها</string>
     <string name="settingsProjectsBatchCheckingFix">تعمل فحوصاتها الآن مع التصحيح من %1$s، قبل أن توافق على ذلك التصحيح. إذا نجحت، فإن الموافقة عليه تدمج الدفعة كما هي.</string>
+    <string name="settingsProjectsBatchCheckingFixFailed">فشل بعض الفحوصات مع الإصلاح من %1$s، قبل أن تعتمد ذلك الإصلاح.</string>
+    <string name="settingsProjectsBatchCheckingFixPassed">نجحت الفحوصات مع الإصلاح من %1$s، قبل أن تعتمد ذلك الإصلاح. اعتماده يدمج الدفعة كما هي.</string>
     <string name="settingsProjectsBatchFixRefused">تعذّر تضمين التصحيح من %1$s: %2$s. لم يُرسل شيء وتبقى الدفعة معلّقة.</string>
     <string name="settingsProjectsBatchGap">متى تبدأ الدفعة</string>
     <string name="settingsProjectsBatchGapDescription">كلما طال الفاصل دخلت تغييرات موافق عليها أكثر في كل دفعة، فتعمل فحوصاتها مرات أقل. إصلاح الدفعة المعلّقة لا ينتظره أبدًا.</string>
@@ -6449,6 +6461,10 @@
     <string name="settingsProjectsBatchHeldTitleStalled">الدفعة معلّقة: لا شيء يحرّكها</string>
     <string name="settingsProjectsBatchHeldWhoApprove">أعدّ %1$s تصحيحًا. وافق عليه لدمج هذه الدفعة.</string>
     <string name="settingsProjectsBatchHeldWhoCard">يحتاج %1$s إلى إجابتك للمتابعة.</string>
+    <string name="settingsProjectsBatchHeldWhoFixFailed">فشلت الفحوصات مع إصلاح %1$s. لا يلزمك فعل شيء.</string>
+    <string name="settingsProjectsBatchHeldWhoFixPassed">نجحت الفحوصات مع إصلاح %1$s. لا يلزمك فعل شيء.</string>
+    <string name="settingsProjectsBatchHeldWhoFixRunning">تعمل الفحوصات مجددًا مع إصلاح %1$s. لا يلزمك فعل شيء.</string>
+    <string name="settingsProjectsBatchHeldWhoFixRunningFailed">تعمل الفحوصات مجددًا مع إصلاح %1$s، وفشل بعضها بالفعل. لا يلزمك فعل شيء.</string>
     <string name="settingsProjectsBatchHeldWhoFixing">أعدّ %1$s تصحيحًا. سينضم إلى هذه الدفعة وتعمل الفحوصات مجددًا. لا يلزمك فعل شيء.</string>
     <string name="settingsProjectsBatchHeldWhoNone">لا أحد يصلح هذه الدفعة. أُبلغ نائب القبطان حين عُلّقت.</string>
     <string name="settingsProjectsBatchHeldWhoOwn">يصلح %1$s تغييره الخاص. لا يلزمك فعل شيء.</string>

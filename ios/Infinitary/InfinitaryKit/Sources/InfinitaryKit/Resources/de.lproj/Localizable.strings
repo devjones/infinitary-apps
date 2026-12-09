@@ -412,8 +412,8 @@
 "batchesPanelAfter" = "nach #%1$@";
 "batchesPanelChecking" = "prüft seit %1$@";
 "batchesPanelCheckingFix" = "Überprüfungen laufen mit Korrektur %1$@ vor ihrer Freigabe";
+"batchesPanelCheckingFixFor" = "prüft Korrektur seit %1$@";
 "batchesPanelChecksFull" = "Überprüfungen: %2$@ erfolgreich, %1$@ fehlgeschlagen, %3$@ laufen, Stand %4$@";
-"batchesPanelChecksPassed" = "%1$@ von %2$@ Überprüfungen erfolgreich";
 "batchesPanelChecksUnread" = "Überprüfungen noch nicht gelesen";
 "batchesPanelClosed" = "geschlossen";
 "batchesPanelClosedNumber" = "#%1$@ geschlossen";
@@ -424,10 +424,16 @@
 "batchesPanelColumnHeld" = "Mal angehalten";
 "batchesPanelColumnTook" = "Dauer";
 "batchesPanelCombining" = "wird zusammengestellt";
+"batchesPanelCountFailed" = "%1$@ fehlgeschlagen";
+"batchesPanelCountPassed" = "%1$@ erfolgreich";
+"batchesPanelCountRunning" = "%1$@ laufen";
 "batchesPanelEmpty" = "Keine Bündel in diesem Projekt";
 "batchesPanelEndedTook" = "%1$@ · Dauer %2$@";
 "batchesPanelFailedNames" = "Fehlgeschlagene Überprüfungen: %1$@";
 "batchesPanelFix" = "Korrektur %1$@";
+"batchesPanelFixRunFailed" = "Überprüfungen mit Korrektur %1$@ vor ihrer Freigabe fehlgeschlagen";
+"batchesPanelFixRunPassed" = "Überprüfungen mit Korrektur %1$@ vor ihrer Freigabe erfolgreich";
+"batchesPanelFixRunRunningFailed" = "Überprüfungen laufen mit Korrektur %1$@ vor ihrer Freigabe, einige schon fehlgeschlagen";
 "batchesPanelHeld" = "seit %1$@ angehalten";
 "batchesPanelHoldChecks" = "Seit %1$@ angehalten: Die Überprüfungen sind fehlgeschlagen";
 "batchesPanelHoldMergeWay" = "Seit %1$@ angehalten: Die Einstellungen deines Projekts erlauben diese Art des Zusammenführens nicht";
@@ -511,6 +517,10 @@
 "batchesPanelWaitsRepairAhead" = "Wartet vor dem Neubau auf die Reparatur von %1$@";
 "batchesPanelWhoApprove" = "%1$@ hat eine Korrektur erstellt. Bestätige sie, um dieses Bündel zusammenzuführen.";
 "batchesPanelWhoCard" = "%1$@ braucht deine Antwort, um weiterzumachen.";
+"batchesPanelWhoFixFailed" = "Die Überprüfungen mit der Korrektur von %1$@ sind fehlgeschlagen.";
+"batchesPanelWhoFixPassed" = "Die Überprüfungen mit der Korrektur von %1$@ waren erfolgreich.";
+"batchesPanelWhoFixRunning" = "Die Überprüfungen laufen erneut mit der Korrektur von %1$@.";
+"batchesPanelWhoFixRunningFailed" = "Die Überprüfungen laufen erneut mit der Korrektur von %1$@, und einige sind schon fehlgeschlagen.";
 "batchesPanelWhoFixing" = "%1$@ hat eine Korrektur erstellt. Sie kommt in dieses Bündel und die Überprüfungen laufen erneut.";
 "batchesPanelWhoNoWay" = "Die Einstellungen deines Projekts erlauben diese Art des Zusammenführens nicht.";
 "batchesPanelWhoNone" = "Niemand korrigiert dieses Bündel. Dein Erster Offizier wurde beim Anhalten informiert.";
@@ -4915,6 +4925,8 @@
 "settingsProjectsBatchAnswerYourself" = "Selbst eingreifen";
 "settingsProjectsBatchChanges" = "Änderungen zum Zurückschicken";
 "settingsProjectsBatchCheckingFix" = "Die Überprüfungen laufen jetzt mit der Korrektur aus %1$@, bevor du sie freigibst. Sind sie erfolgreich, wird das Bündel mit deiner Freigabe so zusammengeführt, wie es ist.";
+"settingsProjectsBatchCheckingFixFailed" = "Einige Überprüfungen sind mit der Korrektur aus %1$@ fehlgeschlagen, bevor du sie freigibst.";
+"settingsProjectsBatchCheckingFixPassed" = "Die Überprüfungen waren mit der Korrektur aus %1$@ erfolgreich, bevor du sie freigibst. Mit deiner Freigabe wird das Bündel so zusammengeführt, wie es ist.";
 "settingsProjectsBatchFixRefused" = "Die Korrektur aus %1$@ konnte nicht übernommen werden: %2$@. Es wurde nichts gesendet und das Bündel bleibt angehalten.";
 "settingsProjectsBatchGap" = "Wann ein Bündel startet";
 "settingsProjectsBatchGapDescription" = "Ein längerer Abstand bringt mehr bestätigte Änderungen in jedes Bündel, sodass seine Überprüfungen seltener laufen. Die Reparatur eines angehaltenen Bündels wartet nie darauf.";
@@ -4935,6 +4947,10 @@
 "settingsProjectsBatchHeldTitleStalled" = "Bündel angehalten: Nichts bringt es voran";
 "settingsProjectsBatchHeldWhoApprove" = "%1$@ hat eine Korrektur erstellt. Bestätige sie, um dieses Bündel zusammenzuführen.";
 "settingsProjectsBatchHeldWhoCard" = "%1$@ braucht deine Antwort, um weiterzumachen.";
+"settingsProjectsBatchHeldWhoFixFailed" = "Die Überprüfungen mit der Korrektur von %1$@ sind fehlgeschlagen. Du musst nichts tun.";
+"settingsProjectsBatchHeldWhoFixPassed" = "Die Überprüfungen mit der Korrektur von %1$@ waren erfolgreich. Du musst nichts tun.";
+"settingsProjectsBatchHeldWhoFixRunning" = "Die Überprüfungen laufen erneut mit der Korrektur von %1$@. Du musst nichts tun.";
+"settingsProjectsBatchHeldWhoFixRunningFailed" = "Die Überprüfungen laufen erneut mit der Korrektur von %1$@, und einige sind schon fehlgeschlagen. Du musst nichts tun.";
 "settingsProjectsBatchHeldWhoFixing" = "%1$@ hat eine Korrektur erstellt. Sie kommt in dieses Bündel und die Überprüfungen laufen erneut. Du musst nichts tun.";
 "settingsProjectsBatchHeldWhoNone" = "Niemand korrigiert dieses Bündel. Dein Erster Offizier wurde beim Anhalten informiert.";
 "settingsProjectsBatchHeldWhoOwn" = "%1$@ korrigiert die eigene Änderung. Du musst nichts tun.";

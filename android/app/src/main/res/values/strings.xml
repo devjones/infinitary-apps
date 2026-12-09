@@ -466,8 +466,8 @@
     </plurals>
     <string name="batchesPanelChecking">checking %1$s</string>
     <string name="batchesPanelCheckingFix">checks run with fix %1$s before its approval</string>
+    <string name="batchesPanelCheckingFixFor">checking fix %1$s</string>
     <string name="batchesPanelChecksFull">Checks: %2$s passed, %1$s failed, %3$s running, as read at %4$s</string>
-    <string name="batchesPanelChecksPassed">%1$s of %2$s checks passed</string>
     <string name="batchesPanelChecksUnread">checks not read yet</string>
     <string name="batchesPanelClosed">closed</string>
     <string name="batchesPanelClosedNumber">#%1$s closed</string>
@@ -478,10 +478,16 @@
     <string name="batchesPanelColumnHeld">Times held</string>
     <string name="batchesPanelColumnTook">Took</string>
     <string name="batchesPanelCombining">combining</string>
+    <string name="batchesPanelCountFailed">%1$s failed</string>
+    <string name="batchesPanelCountPassed">%1$s passed</string>
+    <string name="batchesPanelCountRunning">%1$s running</string>
     <string name="batchesPanelEmpty">No batches in this project</string>
     <string name="batchesPanelEndedTook">%1$s · took %2$s</string>
     <string name="batchesPanelFailedNames">Failed checks: %1$s</string>
     <string name="batchesPanelFix">fix %1$s</string>
+    <string name="batchesPanelFixRunFailed">checks with fix %1$s failed before its approval</string>
+    <string name="batchesPanelFixRunPassed">checks with fix %1$s passed before its approval</string>
+    <string name="batchesPanelFixRunRunningFailed">checks running with fix %1$s before its approval, some already failed</string>
     <string name="batchesPanelHeld">held %1$s</string>
     <string name="batchesPanelHoldChecks">Held since %1$s: checks failed</string>
     <string name="batchesPanelHoldMergeWay">Held since %1$s: your project\'s merge settings refuse this way to merge</string>
@@ -589,6 +595,10 @@
     <string name="batchesPanelWaitsRepairAhead">Waiting for %1$s’s repair before rebuilding</string>
     <string name="batchesPanelWhoApprove">%1$s made a fix. Approve it to merge this batch.</string>
     <string name="batchesPanelWhoCard">%1$s needs your answer to go on.</string>
+    <string name="batchesPanelWhoFixFailed">The checks with %1$s’s fix failed.</string>
+    <string name="batchesPanelWhoFixPassed">The checks passed with %1$s’s fix.</string>
+    <string name="batchesPanelWhoFixRunning">The checks are running again with %1$s’s fix.</string>
+    <string name="batchesPanelWhoFixRunningFailed">The checks are running again with %1$s’s fix, and some already failed.</string>
     <string name="batchesPanelWhoFixing">%1$s made a fix. It joins this batch and the checks run again.</string>
     <string name="batchesPanelWhoNoWay">Your project\'s merge settings refuse this way to merge.</string>
     <string name="batchesPanelWhoNone">No one is fixing this batch. Your first mate was told when it held.</string>
@@ -5653,6 +5663,8 @@
     <string name="settingsProjectsBatchAnswerYourself">Step in yourself</string>
     <string name="settingsProjectsBatchChanges">Changes to send back</string>
     <string name="settingsProjectsBatchCheckingFix">Its checks are running now with the fix from %1$s, before you approve that fix. If they pass, approving it merges the batch as it is.</string>
+    <string name="settingsProjectsBatchCheckingFixFailed">Some of its checks failed with the fix from %1$s, before you approve that fix.</string>
+    <string name="settingsProjectsBatchCheckingFixPassed">Its checks passed with the fix from %1$s, before you approve that fix. Approving it merges the batch as it is.</string>
     <string name="settingsProjectsBatchFixRefused">%1$s’s fix could not be carried: %2$s. Nothing was pushed and the batch stays held.</string>
     <string name="settingsProjectsBatchGap">When a batch starts</string>
     <string name="settingsProjectsBatchGapDescription">A longer time between batches puts more approved changes in each one, so their checks run less often. A held batch\'s repair never waits.</string>
@@ -5693,6 +5705,10 @@
     <string name="settingsProjectsBatchHeldTitleStalled">Batch held: nothing is moving it</string>
     <string name="settingsProjectsBatchHeldWhoApprove">%1$s made a fix. Approve it to merge this batch.</string>
     <string name="settingsProjectsBatchHeldWhoCard">%1$s needs your answer to go on.</string>
+    <string name="settingsProjectsBatchHeldWhoFixFailed">The checks with %1$s’s fix failed. Nothing is needed from you.</string>
+    <string name="settingsProjectsBatchHeldWhoFixPassed">The checks passed with %1$s’s fix. Nothing is needed from you.</string>
+    <string name="settingsProjectsBatchHeldWhoFixRunning">The checks are running again with %1$s’s fix. Nothing is needed from you.</string>
+    <string name="settingsProjectsBatchHeldWhoFixRunningFailed">The checks are running again with %1$s’s fix, and some already failed. Nothing is needed from you.</string>
     <string name="settingsProjectsBatchHeldWhoFixing">%1$s made a fix. It joins this batch and the checks run again. Nothing is needed from you.</string>
     <string name="settingsProjectsBatchHeldWhoNone">No one is fixing this batch. Your first mate was told when it held.</string>
     <string name="settingsProjectsBatchHeldWhoOwn">%1$s is fixing its own change. Nothing is needed from you.</string>
