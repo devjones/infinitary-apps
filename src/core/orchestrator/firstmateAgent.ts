@@ -828,11 +828,9 @@ export class FirstmateAgent {
     void this.drainInbox();
   }
 
-  /**
-   * Reads the app's own source facts once at boot, so the captain's first
-   * message does not wait for the walk (`./sourceFactsRead`).
-   */
-  readSourceFacts(): void {
+  startDeliveryAtBoot(): void {
+    this.pokeInbox();
+    // Warm the source facts so the captain's first message does not wait for the walk.
     void this.sourceRead.fresh();
   }
 
