@@ -252,6 +252,22 @@ export type SessionSpec = {
    * build it; a computer that runs work refuses it.
    */
   fenced?: true;
+  /**
+   * The provider's own web search with the coding set (Claude's client
+   * WebSearch, the Pi factory's Codex `web_search`): false takes it away, as
+   * when its row of the Web search list is off or the app's routed
+   * `web_search` serves the session instead (docs/web-search.md). A function
+   * is asked before each of Claude's searches, so a switch turned off reaches
+   * a session already open; on a computer that runs work it asks the home.
+   * Absent keeps it.
+   */
+  providerSearch?: false | (() => boolean | Promise<boolean>);
+  /**
+   * A one-shot Claude session that searches for the app (docs/web-search.md,
+   * "Claude for other crewmates"): its only tool is the client's WebSearch,
+   * and each search's output is handed to `onResult`.
+   */
+  clientSearch?: { onResult(output: unknown): void };
   /** Opt-in to personal instructions and skills: this user's own, or `personalRoot`'s. */
   personalResources?: boolean;
   /**

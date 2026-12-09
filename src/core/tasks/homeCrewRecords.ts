@@ -1,3 +1,4 @@
+import { ROUTED_SEARCH } from "@shared/webSearch";
 import { createCrewmateTranscriptResolver } from "../observe/transcriptSource";
 import { type AppPaths, crewmateSessionsDir } from "../paths";
 import type { AccountVault } from "../pi/accountVault";
@@ -43,7 +44,11 @@ export function startHomeCrewRecords({
   const crewActions = new CrewActions({
     recordDirOf,
     currentSession: (record) => crewmateTranscript(record).path,
-    appTools: new Set(CREWMATE_TOOLS.map((tool) => tool.name)),
+    // The routed `web_search` keeps no task event of its own, so it reads
+    // as the crewmate's action, naming the search that answered.
+    appTools: new Set(
+      CREWMATE_TOOLS.map((tool) => tool.name).filter((name) => name !== ROUTED_SEARCH.tool),
+    ),
   });
   const timeline = new TaskTimeline({
     tasks,

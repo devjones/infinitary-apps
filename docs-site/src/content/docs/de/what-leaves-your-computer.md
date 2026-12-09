@@ -4,6 +4,8 @@ source:
     "9562339faafa13f8"
   "#your-work-goes-to-the-provider-you-chose":
     "d55dc74bf411fb34"
+  "#web-searches-your-crew-makes":
+    "198cf21b257f34a6"
   "#your-projects-go-where-they-live":
     "47d8b40919f72ac5"
   "#your-other-computers-and-your-phone":
@@ -41,6 +43,14 @@ Bei einem eigenen Anbieter geht es an die Adresse, die du eingegeben hast.
 Bei Amazon Bedrock über die Adresse deiner Organisation geht es an diese Adresse statt an AWS.
 
 Deine Anmeldungen bleiben auf deinem Computer.
+
+## Websuchen deiner Crew {#web-searches-your-crew-makes}
+
+Wenn ein Crewmitglied im Web sucht, gehen nur die Wörter hinaus, nach denen es sucht, an eine Quelle, die du unter **Websuche** in Einstellungen → **Intelligenz** erlaubst.
+Eine Suche mit Codex oder Claude geht über deinen Tarif an OpenAI oder Anthropic.
+Eine Suche mit **Exa Free** geht an Exa, ohne Konto und mit nichts von dir außer den Wörtern; Exa kann sie speichern.
+Schalte eine Quelle aus, und keine Suche geht an sie.
+Siehe [Websuche](/de/subscriptions-and-quota/#web-search).
 
 ## Deine Projekte gehen dorthin, wo sie liegen {#your-projects-go-where-they-live}
 

@@ -42,6 +42,8 @@ source:
     "4687a2d45ad0cb59"
   "#usage":
     "b5ee4ecde9b11381"
+  "#web-search":
+    "394c8fbe864b2016"
   "#long-conversations":
     "929a6d93f00adcc5"
 title: Abos und Kontingent
@@ -368,6 +370,22 @@ Es wird auf deinem Computer gezeichnet, und nichts wird hochgeladen.
 
 Unter **Intelligenz** legt **Fragen, bevor eine Aufgabe mehr ausgibt als** einen Betrag fest.
 Eine Aufgabe, die ihn überschreitet, hält an einem sicheren Punkt an und fragt dich auf einer Karte, bevor sie mehr ausgibt.
+
+## Websuche {#web-search}
+
+Unter **Intelligenz** listet **Websuche** nach **Modelle** auf, womit deine Crew im Web suchen darf, jeweils mit einem Schalter.
+
+- **Codex** sucht mit deinem Codex-Tarif und zählt auf dessen Kontingent; die Suchanfragen deiner Crew gehen an OpenAI. Es erscheint, solange ein Codex-Abo verbunden ist.
+- **Claude** sucht mit deinem Claude-Tarif und zählt auf dessen Kontingent; Suchanfragen gehen an Anthropic. Es erscheint, solange ein Claude-Abo verbunden ist.
+- **Exa Free** ist die kostenlose öffentliche Suche von Exa, ohne Konto; Exa kann die Suchanfragen speichern, die es erhält. Es ist immer da, als Letztes.
+
+Jede Quelle ist zu Beginn erlaubt.
+Ein Crewmitglied sucht mit der Suche seines eigenen Tarifs, wenn diese Quelle erlaubt ist, und sonst mit der ersten erlaubten Quelle der Liste.
+Ein Crewmitglied, das auf einem anderen deiner Computer arbeitet, sucht von diesem Computer aus, mit den dort verbundenen Abos, und überspringt einen Tarif, für den dieser Computer keines hat.
+Gesendet werden nur die Wörter, nach denen es sucht, nie dein Projekt.
+Ist Exa Free ausgelastet, erfährt das Crewmitglied, dass es vorerst begrenzt ist, und versucht es später noch einmal oder nutzt Adressen, die es kennt.
+Schalte jede Quelle aus, und deine Crew hat kein Suchwerkzeug.
+Mit Tab erreichst du jeden Schalter, und die Leertaste schaltet ihn ein oder aus.
 
 ## Lange Unterhaltungen {#long-conversations}
 

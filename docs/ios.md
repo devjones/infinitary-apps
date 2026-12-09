@@ -1108,6 +1108,7 @@ Intelligence only shows.
 It lists every account in the computer's order, under the computer it is on where other computers run work, each with its status dot, provider, plan and identity, the marks for the crew's preferred account and the first mate's, every allowance window as the computer's micro meter (what is left, the reset clock's tick, when it resets) and the row's one verdict.
 A reading the computer could not refresh is drawn dim, and a computer out of reach keeps its last reading under its out-of-reach note.
 A row that waits for a sign-in says where to sign in, by the computer's name; the phone starts no sign-in and offers no pause, rename or remove.
+The computer's Web search list (`docs/web-search.md`) is not on it: the page lists accounts only.
 
 Automation lists each rule with its name and two lines: its schedule, then its next run in the rule's own time zone (`automationNextWords`) beside its term, or its state where it has none (Paused, Draft, Done).
 A row's one button is what the phone may do to it: Pause, Resume, or Turn on… on a draft; Pause all asks once and names how many it pauses.

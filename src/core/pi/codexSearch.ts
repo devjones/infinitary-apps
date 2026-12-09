@@ -46,8 +46,15 @@ export type WebSearchOutcome = {
 };
 
 /** Whether this session's model gets the Codex search tool. */
-export function servesCodexSearch(spec: Pick<SessionSpec, "builtins" | "fenced" | "model">) {
-  return spec.builtins === "coding" && !spec.fenced && spec.model?.provider === CODEX_PROVIDER_ID;
+export function servesCodexSearch(
+  spec: Pick<SessionSpec, "builtins" | "fenced" | "model" | "providerSearch">,
+) {
+  return (
+    spec.builtins === "coding" &&
+    !spec.fenced &&
+    spec.providerSearch !== false &&
+    spec.model?.provider === CODEX_PROVIDER_ID
+  );
 }
 
 type JsonRecord = Record<string, unknown>;
@@ -350,8 +357,15 @@ export async function runCodexSearch(
 }
 
 /** The tool's answer to the crewmate: the pages between reader-data marks, or why there are none. */
-export function webSearchAnswer(query: string, outcome: WebSearchOutcome, at = Date.now()) {
-  const asked = JSON.stringify(oneLine(query));
+export function webSearchAnswer(
+  query: string,
+  outcome: WebSearchOutcome,
+  at = Date.now(),
+  /** The Web search list's row that answered, named in the answer (docs/web-search.md). */
+  source?: string,
+) {
+  // i18n-exempt: served to a crewmate model
+  const asked = `${JSON.stringify(oneLine(query))}${source ? ` with ${source}` : ""}`;
   if (outcome.sources.length > 0) {
     const list = outcome.sources
       .map((source, index) =>

@@ -396,12 +396,19 @@ describe("the dev-only local orchestrator (roadmap 1.7)", () => {
         booted.dispatch("inf:devices:forge-sign-in", ["mini", "github.com"]),
       ).rejects.toThrow("No computer that runs work has that id");
       // A crewmate's conversation on a computer that runs work: every work
-      // request is read, here refused only for its malformed request.
+      // request is read, here refused only for its malformed request. The Web
+      // search list's ask carries nothing beyond the task and its call, so it
+      // reads whole and is refused for the task that is not on that computer.
       const device = { kind: "device" as const, deviceId: "mini" };
+      const nothingToRead = new Set<string>(["inf:work:web-search-choice"]);
       for (const channel of WORK_INVOKE_CHANNELS)
         await expect(
           booted.dispatch(channel, [{ task: "t1", callId: "c1" }], device),
-        ).rejects.toThrow(`Rejected ${channel}: malformed request`);
+        ).rejects.toThrow(
+          nothingToRead.has(channel)
+            ? "No task of this home runs on that computer."
+            : `Rejected ${channel}: malformed request`,
+        );
       // A task whose record places it on such a computer never runs here
       // instead; no computer is ever in reach, and no Mac controls this
       // Firstmate, before the shell attaches the connection.

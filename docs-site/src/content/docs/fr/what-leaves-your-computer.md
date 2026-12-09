@@ -4,6 +4,8 @@ source:
     "9562339faafa13f8"
   "#your-work-goes-to-the-provider-you-chose":
     "d55dc74bf411fb34"
+  "#web-searches-your-crew-makes":
+    "198cf21b257f34a6"
   "#your-projects-go-where-they-live":
     "47d8b40919f72ac5"
   "#your-other-computers-and-your-phone":
@@ -41,6 +43,14 @@ Avec un fournisseur personnalisé, cela va à l’adresse que vous avez saisie.
 Avec Amazon Bedrock envoyé via l’adresse de votre organisation, cela va à cette adresse au lieu d’AWS.
 
 Vos connexions restent sur votre ordinateur.
+
+## Les recherches web de votre équipage {#web-searches-your-crew-makes}
+
+Quand un équipier cherche sur le web, seuls les mots qu’il cherche partent, vers une source que vous autorisez sous **Recherche web** dans Réglages → **Intelligence**.
+Une recherche avec Codex ou Claude va à OpenAI ou Anthropic par votre forfait.
+Une recherche avec **Exa Free** va à Exa, sans compte et sans rien de vous que les mots ; Exa peut les conserver.
+Désactivez une source et aucune recherche n’y va.
+Voir [Recherche web](/fr/subscriptions-and-quota/#web-search).
 
 ## Vos projets vont là où ils sont hébergés {#your-projects-go-where-they-live}
 

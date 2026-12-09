@@ -60,6 +60,7 @@ import {
 } from "./crewSession";
 import type { ResumeAccount } from "./crewSupervisorOptions";
 import { CrewTurn } from "./crewTurn";
+import { crewWebSearch } from "./crewWebSearch";
 import { premiumWaitAt } from "./premiumHold";
 import { reopenedOn } from "./reopenedOn";
 import { describeStatus } from "./settleService";
@@ -195,6 +196,7 @@ export class CrewSessions {
       this.core.options.machines?.listsChange?.(crewmate.machineId, CODEX_WEB_SEARCH)
         ? {}
         : { noAppSearch: true as const }),
+      ...crewWebSearch(this.core.options, task.id, crewmate, binding),
     };
     task.backend = binding.backend;
     let runbookSkills: SessionSpec["runbookSkills"];

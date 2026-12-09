@@ -83,6 +83,7 @@ import type { WorkflowEvidenceService } from "./workflowEvidence";
  * late-binds what the crew's own presence lets it build afterwards.
  */
 export function startHomeCrew({
+  webSearch,
   captainPlaces,
   decisions,
   tasks,
@@ -153,6 +154,8 @@ export function startHomeCrew({
   onCardPlaced,
   later,
 }: {
+  /** The app's routed web search (docs/web-search.md). */
+  webSearch?: import("../search/webSearchService").HomeWebSearch;
   captainPlaces: CaptainPlaces;
   decisions: DecisionModels;
   tasks: TaskService;
@@ -284,6 +287,7 @@ export function startHomeCrew({
     modelName: (model) => slots.nameOf(model),
     personalResourcesEnabled: () => settings.getPersonalResourcesEnabled(),
     summaryPoint: () => settings.getSummaryPoint(),
+    ...(webSearch ? { webSearch } : {}),
     personalVersion: async () => (await homePersonalSet.current()).version,
     runbooks,
     build: host.app.version,

@@ -334,6 +334,8 @@ export type StartHelperOptions = {
     homeChanges?: () => readonly string[] | null;
     /** Whether its crewmates' builds and tests stay below the UI: on the home's own Mac (`separateMac`). */
     belowUi: boolean;
+    /** Whether it runs from a packaged app: an unpackaged one may name its own Exa Free. */
+    packaged?: boolean;
   }) => Promise<Conversations>;
   /**
    * Loads this computer's own sign-ins (`startSignIns`) unless a test
@@ -816,6 +818,8 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
           homeChanges: () => link.state().homeChanges,
           ...(runNote.endedUnexpectedly ? { lastRunEndedUnexpectedly: true as const } : {}),
           belowUi: !separateMac(dataDir, options.interfaces),
+          // Read off an unpackaged app only, as Exa Free's address (`exaFreeUrl`).
+          packaged,
         }),
       )
       .then((held) => {

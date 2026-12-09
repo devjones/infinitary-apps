@@ -4,12 +4,14 @@ import type { CardEffect, CardMutation, CardPicture, LiveAttachment } from "@sha
 import type { CheckChangeInput } from "@shared/checkRepair";
 import type { CrewResponse } from "@shared/crewResponses";
 import type { CrewSpeed, SpeedSelection } from "@shared/crewSpeed";
+import type { FmUsage } from "@shared/events";
 import type { SqlViewName } from "@shared/personal/contracts";
 import type { PlanPart } from "@shared/planParts";
 import type { PutOffUntil } from "@shared/putOff";
 import type { RequiredAction, RequiredActionRevisionInput } from "@shared/requiredActions";
 import type { Rigor } from "@shared/rigor";
 import type { RiskAssessment, RiskDeclaration } from "@shared/risk";
+import type { WebSearchChoice, WebSearchPlanRow } from "@shared/webSearch";
 import type {
   PlacedSecretAskAnswer,
   PlacedSecretAskInput,
@@ -353,6 +355,28 @@ export type CrewmateToolDelegate = {
     selection: SpeedSelection,
   ) => void;
   requestedSpeed?: (model: { provider: string; id: string }) => CrewSpeed | Promise<CrewSpeed>;
+  /**
+   * Its provider's own search with the coding set: false takes it away, and
+   * a function is asked before each Claude WebSearch here; a computer that
+   * runs work reads the row in `webSearchChoice` instead
+   * (`SessionSpec.providerSearch`, docs/web-search.md).
+   */
+  providerSearch?: false | (() => boolean);
+  /**
+   * The home's Web search list as it stands, and the model each plan row
+   * searches with, which a computer that runs work asks before each search
+   * and each row it runs beside the crewmate (`inf:work:web-search-choice`).
+   */
+  webSearchChoice?: () => {
+    choice: WebSearchChoice;
+    models: Partial<Record<WebSearchPlanRow, { provider: string; id: string }>>;
+  };
+  /** A search a computer that runs work ran, booked at the home on the account it ran on there. */
+  onWebSearchUsage?: (input: {
+    accountId?: string;
+    model?: { provider: string; id: string };
+    usage: FmUsage;
+  }) => void;
   taskId?: string;
   cwd?: string;
   /**
@@ -541,6 +565,11 @@ export type CrewmateToolDelegate = {
    * marked as data from outside (docs/agents-reach.md, "An unsafe data reader").
    */
   onWebRead?: (input: WebReadInput, signal?: AbortSignal) => Promise<string>;
+  /**
+   * The app's routed web search, run on the crewmate's own computer from the
+   * Web search list as it stands at the call (docs/web-search.md).
+   */
+  onWebSearch?: (input: { query: string }, signal?: AbortSignal) => Promise<string>;
   /**
    * This task's own browser (docs/task-browser.md), handed to a crewmate
    * whose task runs on this Mac when the host has one.

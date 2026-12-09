@@ -42,6 +42,8 @@ source:
     "4687a2d45ad0cb59"
   "#usage":
     "b5ee4ecde9b11381"
+  "#web-search":
+    "394c8fbe864b2016"
   "#long-conversations":
     "929a6d93f00adcc5"
 title: Abonnements et allocation
@@ -368,6 +370,22 @@ Elle est dessinée sur votre ordinateur, et rien n’est envoyé.
 
 Sous **Intelligence**, **Demander avant qu’une tâche dépense plus de** fixe un montant.
 Une tâche qui le dépasse s’arrête à un point sûr et vous demande sur une carte avant de dépenser davantage.
+
+## Recherche web {#web-search}
+
+Sous **Intelligence**, après **Modèles**, **Recherche web** liste ce avec quoi votre équipage peut chercher sur le web, chacun avec un interrupteur.
+
+- **Codex** cherche avec votre forfait Codex et compte sur son allocation ; les requêtes de votre équipage vont à OpenAI. Il s’affiche tant qu’un abonnement Codex est connecté.
+- **Claude** cherche avec votre forfait Claude et compte sur son allocation ; les requêtes vont à Anthropic. Il s’affiche tant qu’un abonnement Claude est connecté.
+- **Exa Free** est la recherche publique gratuite d’Exa, sans compte ; Exa peut conserver les requêtes qu’il reçoit. Il est toujours là, en dernier.
+
+Chaque source est autorisée au départ.
+Un équipier cherche avec la recherche de son propre forfait quand cette source est autorisée, et sinon avec la première source autorisée de la liste.
+Un équipier qui travaille sur un autre de vos ordinateurs cherche depuis cet ordinateur, avec les abonnements qui y sont connectés, et passe un forfait dont cet ordinateur n’a aucun abonnement.
+Seuls les mots qu’il cherche sont envoyés, jamais votre projet.
+Quand Exa Free est saturé, l’équipier apprend qu’il est limité pour l’instant et réessaie plus tard ou utilise des adresses qu’il connaît.
+Désactivez toutes les sources et votre équipage n’a plus d’outil de recherche.
+Tab atteint chaque interrupteur, et Espace l’active ou le désactive.
 
 ## Longues conversations {#long-conversations}
 

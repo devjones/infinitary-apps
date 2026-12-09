@@ -4,6 +4,8 @@ source:
     "9562339faafa13f8"
   "#your-work-goes-to-the-provider-you-chose":
     "d55dc74bf411fb34"
+  "#web-searches-your-crew-makes":
+    "198cf21b257f34a6"
   "#your-projects-go-where-they-live":
     "47d8b40919f72ac5"
   "#your-other-computers-and-your-phone":
@@ -41,6 +43,14 @@ Claude를 쓰면 Infinitary는 설치된 Claude Code를 사용하고, 그 Claude
 조직의 주소를 거치는 Amazon Bedrock을 쓰면 AWS 대신 그 주소로 가요.
 
 로그인 정보는 컴퓨터에 남아 있어요.
+
+## 선원들의 웹 검색 {#web-searches-your-crew-makes}
+
+선원이 웹을 검색하면, 검색하는 단어만 설정 → **지능**의 **웹 검색**에서 허용한 소스로 나가요.
+Codex나 Claude로 하는 검색은 내 요금제를 통해 OpenAI나 Anthropic으로 가요.
+**Exa Free**로 하는 검색은 계정 없이 Exa로 가고, 검색하는 단어 말고는 내 것이 아무것도 가지 않아요. Exa가 그 단어를 보관할 수 있어요.
+소스를 끄면 그 소스로는 어떤 검색도 가지 않아요.
+[웹 검색](/ko/subscriptions-and-quota/#web-search)을 보세요.
 
 ## 프로젝트는 프로젝트가 있는 곳으로 가요 {#your-projects-go-where-they-live}
 

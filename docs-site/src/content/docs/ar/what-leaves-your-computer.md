@@ -4,6 +4,8 @@ source:
     "9562339faafa13f8"
   "#your-work-goes-to-the-provider-you-chose":
     "d55dc74bf411fb34"
+  "#web-searches-your-crew-makes":
+    "198cf21b257f34a6"
   "#your-projects-go-where-they-live":
     "47d8b40919f72ac5"
   "#your-other-computers-and-your-phone":
@@ -41,6 +43,14 @@ description: ما يرسله Infinitary، وإلى أين يذهب، والمف�
 مع Amazon Bedrock المُرسَل عبر عنوان مؤسستك، يذهب ذلك إلى ذلك العنوان بدلًا من AWS.
 
 تبقى عمليات تسجيل الدخول الخاصة بك على حاسوبك.
+
+## عمليات البحث على الويب التي يجريها طاقمك {#web-searches-your-crew-makes}
+
+حين يبحث فرد الطاقم على الويب، لا يخرج إلا الكلمات التي يبحث عنها، إلى مصدر تسمح به تحت **البحث على الويب** في الإعدادات ← **الذكاء**.
+يذهب البحث عبر Codex أو Claude إلى OpenAI أو Anthropic عبر باقتك.
+يذهب البحث عبر **Exa Free** إلى Exa، بلا حساب ولا شيء يخصك سوى الكلمات؛ وقد تحتفظ Exa بها.
+أوقف مصدرًا ولن يذهب إليه أي بحث.
+راجع [البحث على الويب](/ar/subscriptions-and-quota/#web-search).
 
 ## تذهب مشاريعك إلى حيث تُستضاف {#your-projects-go-where-they-live}
 

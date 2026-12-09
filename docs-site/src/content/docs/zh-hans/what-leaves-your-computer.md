@@ -4,6 +4,8 @@ source:
     "9562339faafa13f8"
   "#your-work-goes-to-the-provider-you-chose":
     "d55dc74bf411fb34"
+  "#web-searches-your-crew-makes":
+    "198cf21b257f34a6"
   "#your-projects-go-where-they-live":
     "47d8b40919f72ac5"
   "#your-other-computers-and-your-phone":
@@ -41,6 +43,14 @@ Infinitary 在你的电脑上运行，使用的是你已有的订阅。
 通过你所在组织的地址使用 Amazon Bedrock 时，内容会发送到那个地址，而不是 AWS。
 
 你的登录信息会留在你的电脑上。
+
+## 你的船员们发出的网页搜索 {#web-searches-your-crew-makes}
+
+船员搜索网页时，只有它搜索的词会离开，发送到你在“设置”→**智能**的**网页搜索**中允许的来源。
+用 Codex 或 Claude 搜索时，会通过你的套餐发送给 OpenAI 或 Anthropic。
+用 **Exa Free** 搜索时会发送给 Exa，不需要账户，除了这些词不带任何你的东西；Exa 可能保留它们。
+关闭一个来源，就不会有搜索发送给它。
+请参阅[网页搜索](/zh-hans/subscriptions-and-quota/#web-search)。
 
 ## 你的项目留在它们所在的地方 {#your-projects-go-where-they-live}
 

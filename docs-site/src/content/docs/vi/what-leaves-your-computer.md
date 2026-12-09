@@ -4,6 +4,8 @@ source:
     "9562339faafa13f8"
   "#your-work-goes-to-the-provider-you-chose":
     "d55dc74bf411fb34"
+  "#web-searches-your-crew-makes":
+    "198cf21b257f34a6"
   "#your-projects-go-where-they-live":
     "47d8b40919f72ac5"
   "#your-other-computers-and-your-phone":
@@ -41,6 +43,14 @@ Với một nhà cung cấp tùy chỉnh, dữ liệu được gửi đến đ�
 Với Amazon Bedrock được gửi qua địa chỉ của tổ chức bạn, dữ liệu được gửi đến địa chỉ đó thay vì AWS.
 
 Thông tin đăng nhập của bạn ở lại trên máy tính của bạn.
+
+## Những lần thủy thủ đoàn tìm kiếm trên web {#web-searches-your-crew-makes}
+
+Khi thủy thủ tìm kiếm trên web, chỉ những từ họ tìm kiếm rời khỏi máy, tới một nguồn bạn cho phép dưới **Tìm kiếm trên web** trong Cài đặt → **Trí tuệ**.
+Một lần tìm kiếm bằng Codex hoặc Claude được gửi tới OpenAI hoặc Anthropic qua gói của bạn.
+Một lần tìm kiếm bằng **Exa Free** được gửi tới Exa, không cần tài khoản và không có gì của bạn ngoài những từ đó; Exa có thể lưu chúng.
+Tắt một nguồn thì không có lần tìm kiếm nào được gửi tới nguồn đó.
+Xem [Tìm kiếm trên web](/vi/subscriptions-and-quota/#web-search).
 
 ## Dự án của bạn đến nơi lưu trữ dự án {#your-projects-go-where-they-live}
 

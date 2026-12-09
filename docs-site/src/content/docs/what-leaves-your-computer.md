@@ -17,6 +17,14 @@ With Amazon Bedrock sent through your organization's address, it goes to that ad
 
 Your sign-ins stay on your computer.
 
+## Web searches your crew makes
+
+When a crewmate searches the web, only the words it searches for leave, to a source you allow under **Web search** in Settings → **Intelligence**.
+A search with Codex or Claude goes to OpenAI or Anthropic through your plan.
+A search with **Exa Free** goes to Exa, with no account and nothing of yours but the words; Exa may keep them.
+Turn a source off and no search goes to it.
+See [Web search](/subscriptions-and-quota/#web-search).
+
 ## Your projects go where they live
 
 A crewmate works in a working copy of your project on your computer.
