@@ -107,7 +107,8 @@ describe("programs (INF-799 piece 2)", () => {
     execFileSync("git", ["-C", dir, "init", "--initial-branch=main"]);
     if (options.remote) execFileSync("git", ["-C", dir, "remote", "add", "origin", options.remote]);
     if (options.files) {
-      for (const [file, text] of Object.entries(options.files)) writeFileSync(join(dir, file), text);
+      for (const [file, text] of Object.entries(options.files))
+        writeFileSync(join(dir, file), text);
       gitIn(dir, "add", ".");
       gitIn(dir, "commit", "-m", "chore: the project as it starts");
     }
@@ -1204,11 +1205,75 @@ describe("programs (INF-799 piece 2)", () => {
       gitIn(both.worktreeDir, "diff-tree", "--no-commit-id", "--name-only", "-r", rev);
     expect([changed("HEAD~1"), changed("HEAD")]).toEqual(["meter.ts", "gauge.ts"]);
     expect(gitIn(both.worktreeDir, "rev-parse", "HEAD~2")).toBe(v2);
-    expect(readFileSync(join(both.worktreeDir, "meter.ts"), "utf8")).toBe("export const meter = 2;\n");
-    expect(readFileSync(join(both.worktreeDir, "gauge.ts"), "utf8")).toBe("export const gauge = 2;\n");
+    expect(readFileSync(join(both.worktreeDir, "meter.ts"), "utf8")).toBe(
+      "export const meter = 2;\n",
+    );
+    expect(readFileSync(join(both.worktreeDir, "gauge.ts"), "utf8")).toBe(
+      "export const gauge = 2;\n",
+    );
     expect(readFileSync(join(both.worktreeDir, "readme.md"), "utf8")).toBe("Meter lab.\n");
     await h.report(3, "Combined the caps.");
     await vi.waitFor(() => expect(h.tasks.get(h.program.id)?.status).toBe("done"), PROGRAM_WAIT);
+  });
+
+  // INF-10622 part combine-parts: every label in from is waited on as after
+  // is, a single label included, and a part already dropped when the
+  // combining part is filed holds nothing to wait for and is left out.
+  it("waits on a single from part, and combines without waiting on a part dropped before it was filed", async () => {
+    const h = await programHarness(
+      `
+      const meter = task("Cap the meter.", { label: "meter" });
+      const polish = task("Polish the meter.", { label: "polish", from: "meter" });
+      await meter;
+      await polish;
+      const gauge = await task("Cap the gauge.", { label: "gauge" });
+      return { gauge, combined: await task("Combine the caps.", { label: "both", from: ["polish", "gauge"] }), branch: "both" };
+      `,
+      4,
+      { extras: { realWorkspace: true }, files: { "meter.ts": "export const meter = 1;\n" } },
+    );
+    const meter = await h.part(0);
+    const polishFiled = await vi.waitFor(() => {
+      const found = h.tasks.graph
+        .children(h.program.id)
+        .find((child) => child.shape?.program_part?.call === 1);
+      if (!found) throw new Error("polish is not filed");
+      return found;
+    }, PROGRAM_WAIT);
+    expect(polishFiled.shape?.branch_from).toBe(meter.key);
+    expect(h.tasks.graph.blockers(polishFiled.id).map((row) => row.id)).toEqual([meter.id]);
+    writeFileSync(join(meter.worktreeDir, "meter.ts"), "export const meter = 2;\n");
+    gitIn(meter.worktreeDir, "commit", "-am", "feat: cap the meter");
+    await h.report(0, "Capped the meter.");
+    const polish = await h.part(1);
+    writeFileSync(join(polish.worktreeDir, "meter.ts"), "export const meter = 3;\n");
+    gitIn(polish.worktreeDir, "commit", "-am", "feat: polish the meter");
+    await h.report(1, "Polished the meter.");
+    const gauge = await h.part(2);
+    // The first mate discards the gauge's part while it runs: the script reads null.
+    expect(
+      (await h.supervisor.settling.settle.settleTaskDetailed(gauge.id, "discard", true)).ok,
+    ).toBe(true);
+    await vi.waitFor(() => expect(h.tasks.get(gauge.id)?.status).toBe("dropped"), PROGRAM_WAIT);
+    await vi.waitFor(
+      () => expect(h.tasks.get(polish.id)?.workspaceState).toBe("removed"),
+      PROGRAM_WAIT,
+    );
+    const both = await h.part(3);
+    expect(both.shape?.merge_from).toEqual([polish.key, gauge.key]);
+    expect(h.tasks.graph.blockers(both.id).map((row) => row.id)).toEqual([polish.id]);
+    const brief = h.sessions[3]?.promptCalls[0] ?? "";
+    expect(brief).toMatch(new RegExp(`git commit: 1\\. ${polish.key} "polish": [0-9a-f]{40}\\.`));
+    expect(brief).toContain(
+      `Left out, with nothing to bring in: ${gauge.key} "gauge" was dropped.`,
+    );
+    await h.report(3, "Combined the caps.");
+    await vi.waitFor(() => expect(h.tasks.get(h.program.id)?.status).toBe("done"), PROGRAM_WAIT);
+    expect(h.tasks.latestResult(h.program.id)?.value).toEqual({
+      gauge: null,
+      combined: "Combined the caps.",
+      branch: "both",
+    });
   });
 
   // INF-8592 finding 3 part 1: the captain asked why a program needed a project; its parts

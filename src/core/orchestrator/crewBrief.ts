@@ -319,22 +319,23 @@ export class CrewBrief {
         `${read.coming.task.key || read.coming.task.id}'s work is not home yet, so this task cannot combine it.`,
       );
     const machine = this.host.machineOf(taskId);
+    // Here the home names each part's saved commit; there it carries each to that computer.
+    const here = machine === LOCAL_MACHINE_ID;
     const machines = this.options.machines;
     const sources = [];
     const leftOut = [...read.leftOut];
-    const repoDir =
-      machine === LOCAL_MACHINE_ID
-        ? record.repoId
-          ? this.options.repos.get(record.repoId)?.path
-          : await this.options.workspace.ensureDefaultRepo()
-        : undefined;
+    const repoDir = here
+      ? record.repoId
+        ? this.options.repos.get(record.repoId)?.path
+        : await this.options.workspace.ensureDefaultRepo()
+      : undefined;
     for (const source of read.sources) {
       const named = {
         key: source.task.key || source.task.id,
         title: source.task.title,
         ref: source.ref,
       };
-      if (machine === LOCAL_MACHINE_ID) {
+      if (here) {
         const sha = repoDir ? await this.mergeSourceCommit(repoDir, source, record) : null;
         if (!sha)
           throw new Error(`${named.key}'s work names no commit here, so it cannot be combined.`);
@@ -365,10 +366,10 @@ export class CrewBrief {
       leftOut
         .sort((a, b) => listedAt(merging, a.task) - listedAt(merging, b.task))
         .map((part) => ({
-        key: part.task.key || part.task.id,
-        title: part.task.title,
-        why: part.why,
-      })),
+          key: part.task.key || part.task.id,
+          title: part.task.title,
+          why: part.why,
+        })),
     );
   }
 

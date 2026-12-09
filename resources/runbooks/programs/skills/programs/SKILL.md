@@ -57,7 +57,7 @@ Adapt each to the work, and write the intelligence into each `task()` call that 
 - Audit: `Promise.all` over high finders, one per area or angle, then a medium verifier per finding to check one located claim, with one high recheck when a verifier cannot settle it.
 - Deep research: `Promise.all` over medium researchers, one per narrow question, each citing sources, then one high writer `after` them all that reconciles conflicting evidence.
 - Migrate: a medium part per item applying an established recipe, each `from` the previous item's label; return the last as the `branch`.
-- Gather: `Promise.all` over one part for each question, option, area or item, each with its own goal and result shape; return the results and carry on with them in your own task; return a `branch` only when one part's code is what ships, or, when several parts' code ships together, a medium part `from` all their labels that combines them, returned as the `branch`.
+- Gather: `Promise.all` over one part for each question, option, area or item, each with its own goal and result shape; return the results and carry on with them in your own task; return a `branch` only when one part's code is what ships, or, when several parts' code ships together, end with one high part `from` all their labels that combines them, returned as the `branch`.
 
 ```js
 let last = null;

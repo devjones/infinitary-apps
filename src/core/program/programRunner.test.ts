@@ -413,7 +413,10 @@ describe("the program runner", () => {
 
   it.each([
     [`["meter", "meter"]`, 'task()\'s from names "meter" twice.'],
-    [`["meter", "nope"]`, 'task() names "nope", which no earlier task() call of this program is labelled.'],
+    [
+      `["meter", "nope"]`,
+      'task() names "nope", which no earlier task() call of this program is labelled.',
+    ],
     [`["meter", 7]`, "task()'s from names an earlier part's label, or a list of labels."],
     [`["meter", ""]`, "task()'s from names an earlier part's label, or a list of labels."],
   ])("refuses from: %s before filing the call", async (from, error) => {

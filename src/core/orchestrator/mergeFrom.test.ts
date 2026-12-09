@@ -92,7 +92,9 @@ describe("a program part that combines others", () => {
       // refuses (its blocks link was removed), work not home yet waits.
       const holding = list.find(
         (entry) =>
-          entry.state === "queued" || entry.state.startsWith("running") || entry.state === "done-coming-home",
+          entry.state === "queued" ||
+          entry.state.startsWith("running") ||
+          entry.state === "done-coming-home",
       );
       if (holding) {
         expect("sources" in read, where).toBe(false);
@@ -121,7 +123,9 @@ describe("a program part that combines others", () => {
         where,
       ).toEqual(
         list
-          .filter((entry) => entry.state.startsWith("dropped") || entry.state === "done-nothing-saved")
+          .filter(
+            (entry) => entry.state.startsWith("dropped") || entry.state === "done-nothing-saved",
+          )
           .map((entry) => [
             entry.part.id,
             entry.state.startsWith("dropped") ? "dropped" : "nothing-saved",
@@ -134,8 +138,18 @@ describe("a program part that combines others", () => {
     const tasks = record();
     const meter = seedPart(tasks, "meter", "running-here");
     const gauge = seedPart(tasks, "gauge", "queued");
-    const other = seedTask(tasks, { id: "other", title: "Elsewhere", repoId: "repo-2" });
-    const self = seedTask(tasks, { id: "self", title: "Combine", repoId: "repo-1" });
+    const other = seedTask(tasks, {
+      id: "other",
+      title: "Elsewhere",
+      status: "queued",
+      repoId: "repo-2",
+    });
+    const self = seedTask(tasks, {
+      id: "self",
+      title: "Combine",
+      status: "queued",
+      repoId: "repo-1",
+    });
     expect(mergeFromShape(tasks, [gauge.id, meter.id], "repo-1", self.id)).toEqual({
       merge_from: [gauge.key, meter.key],
     });

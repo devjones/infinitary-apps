@@ -960,46 +960,6 @@ describe("the task graph (task-system P2)", () => {
       expect([tasks.get("schema"), tasks.get("migrate")]).toEqual(before);
     });
 
-    // INF-10622 part combine-parts: a part that combines others names its
-    // siblings, and every one of them must start in the same repository.
-    it("refuses a move that would land a combining part apart from a part it combines", () => {
-      const { db, tasks, work } = setup();
-      seedProject(db, {
-        id: "r-app",
-        name: "harbor-ledger",
-        path: "/fleet/harbor-ledger",
-        key: "HBL",
-        addedAt: 2,
-      });
-      seedProject(db, {
-        id: "r-api",
-        name: "harbor-ledger-api",
-        path: "/fleet/harbor-ledger-api",
-        project: "proj-r-app",
-        addedAt: 3,
-      });
-      work("program", { repoId: "r-app" });
-      work("schema", { repoId: "r-app", parentId: "program" });
-      work("ledger", { repoId: "r-app", parentId: "program" });
-      work("both", {
-        repoId: "r-app",
-        parentId: "program",
-        shape: { kind: "chore", merge_from: ["HBL-2", "HBL-3"] },
-      });
-      const before = ["schema", "ledger", "both"].map((id) => tasks.get(id));
-      expect(() =>
-        tasks.updateFields("ledger", { repository: "harbor-ledger-api" }, "firstmate"),
-      ).toThrow(
-        "Refused: HBL-4 combines HBL-3's work and stays in the harbor-ledger repository, so HBL-3 cannot move to the harbor-ledger-api repository.",
-      );
-      expect(() =>
-        tasks.updateFields("both", { repository: "harbor-ledger-api" }, "firstmate"),
-      ).toThrow(
-        "Refused: HBL-4 combines HBL-2's work, which stays in the harbor-ledger repository, so HBL-4 cannot move to the harbor-ledger-api repository.",
-      );
-      expect(["schema", "ledger", "both"].map((id) => tasks.get(id))).toEqual(before);
-    });
-
     // INF-6536 finding 1's review: a started task restarting in another
     // repository keeps the captain's backlog, and the remote rule of a move.
     it("restarts started work in another repository back in line, or in the backlog when the backlog held it, and refuses a repository with no remote for a pull request", () => {

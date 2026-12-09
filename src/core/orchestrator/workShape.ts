@@ -668,6 +668,7 @@ export function mergeFromSources(
     if (named) return { refused: named };
     if (!task) continue;
     const key = task.key || task.id;
+    // i18n-exempt: tool text served to the first mate or a program's crewmate, never shown to a person
     if (task.status === "open" || task.status === "active")
       return {
         refused: `merge_from ${key} is still ${task.status}: a part that combines others starts only once each has closed.`,
@@ -693,7 +694,9 @@ function mergeFromRefusal(
   repoId: string | null,
   selfId: string | undefined,
 ): string | undefined {
+  // i18n-exempt: tool text served to the first mate or a program's crewmate, never shown to a person
   if (!task) return `Unknown merge_from "${ref}": name a task by its key.`;
+  // i18n-exempt: tool text served to the first mate or a program's crewmate, never shown to a person
   if (task.id === selfId) return "A task cannot combine its own work.";
   if (task.repoId === repoId) return undefined;
   const projectId =
@@ -717,13 +720,16 @@ export function mergeFromShape(
   repoId: string | null,
   selfId?: string,
 ): { merge_from: string[] } | { refused: string } {
+  // i18n-exempt: tool text served to the first mate or a program's crewmate, never shown to a person
   if (refs.length < 2) return { refused: "merge_from names two or more parts." };
   const keys: string[] = [];
   for (const ref of refs) {
     const task = tasks.resolve(ref.trim());
     const refused = mergeFromRefusal(tasks, ref, task, repoId, selfId);
+    // i18n-exempt: tool text served to the first mate or a program's crewmate, never shown to a person
     if (refused || !task) return { refused: refused ?? `Unknown merge_from "${ref}".` };
     const key = task.key || task.id;
+    // i18n-exempt: tool text served to the first mate or a program's crewmate, never shown to a person
     if (keys.includes(key)) return { refused: `merge_from names ${key} twice.` };
     keys.push(key);
   }
