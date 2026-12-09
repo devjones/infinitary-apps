@@ -1227,6 +1227,8 @@
   "settingsPhoneUsageThere": "Recent tasks and each model's detail are in Settings → Usage on {home}.",
   "settingsPolicyAllowed": "Allowed by your organization.",
   "settingsPolicyBrowser": "Task browsers",
+  "settingsPolicyBrowserEngine": "Built-in browser engine",
+  "settingsPolicyBrowserEngineOff": "Off. The crew's browser opens only in an installed Chrome or Edge, in a fresh profile for each browser.",
   "settingsPolicyBrowserOff": "Off. The crew opens no web page in a browser of its own.",
   "settingsPolicyDiagnostics": "Diagnostics",
   "settingsPolicyDiagnosticsOff": "Off. Infinitary sends no Diagnostics from this computer or the phones paired with it.",

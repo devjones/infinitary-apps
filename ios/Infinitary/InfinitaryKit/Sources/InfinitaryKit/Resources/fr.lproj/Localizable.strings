@@ -623,6 +623,11 @@
 "cardBrowserControlName" = "%2$@. %1$@";
 "cardBrowserCopyAddress" = "Copier l’adresse de la page";
 "cardBrowserCrewmateCannotSee" = "L’équipier ne voit pas cette page.";
+"cardBrowserEngineDebuggingOff" = "Votre organisation n’autorise le navigateur de l’équipage que dans un Chrome ou un Edge installé, et sa stratégie pour %1$@ désactive le débogage à distance dont le navigateur de l’équipage a besoin (RemoteDebuggingAllowed).";
+"cardBrowserEngineExtensionMissing" = "Votre organisation n’autorise le navigateur de l’équipage que dans un Chrome ou un Edge installé, et l’extension %2$@ que sa stratégie installe dans %1$@ n’a pas démarré à temps.";
+"cardBrowserEngineNotInstalled" = "Votre organisation n’autorise le navigateur de l’équipage que dans un Chrome ou un Edge installé, et l’ordinateur qui exécute cette tâche n’a ni l’un ni l’autre.";
+"cardBrowserEngineTooOld" = "Votre organisation n’autorise le navigateur de l’équipage que dans un Chrome ou un Edge installé, et %1$@ sur l’ordinateur qui exécute cette tâche est trop ancien. Une fois mis à jour, le navigateur s’ouvre.";
+"cardBrowserEngineWouldNotStart" = "Votre organisation n’autorise le navigateur de l’équipage que dans un Chrome ou un Edge installé, et %1$@ n’a pas démarré sur l’ordinateur qui exécute cette tâche.";
 "cardBrowserFit" = "Ajuster";
 "cardBrowserForward" = "Suivant";
 "cardBrowserHandFailed" = "%1$@ n’a pas pu céder le navigateur pour l’instant.";
@@ -5007,6 +5012,8 @@
 "settingsPhoneUsageThere" = "Les tâches récentes et le détail de chaque modèle se trouvent dans Réglages → Utilisation sur %1$@.";
 "settingsPolicyAllowed" = "Autorisé par votre organisation.";
 "settingsPolicyBrowser" = "Navigateurs des tâches";
+"settingsPolicyBrowserEngine" = "Moteur de navigateur intégré";
+"settingsPolicyBrowserEngineOff" = "Désactivé. Le navigateur de l’équipage ne s’ouvre que dans un Chrome ou un Edge installé, avec un nouveau profil pour chaque navigateur.";
 "settingsPolicyBrowserOff" = "Désactivés. L’équipage n’ouvre aucune page web dans un navigateur à lui.";
 "settingsPolicyDiagnostics" = "Diagnostics";
 "settingsPolicyDiagnosticsOff" = "Désactivés. Infinitary n’envoie aucun diagnostic depuis cet ordinateur ni depuis les téléphones associés.";

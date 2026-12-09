@@ -17,6 +17,7 @@ import type {
   HostBrowserOpen,
   HostBrowserPage,
   HostCookie,
+  HostEngineRefused,
   HostLoadOutcome,
   HostOriginStorage,
   HostPageStorage,
@@ -350,6 +351,10 @@ export function harness(
     privateSites?: TaskBrowsersOptions["privateSites"];
     /** Set when the host should open no page, as one that cannot start a browser. */
     refuseOpen?: () => boolean;
+    /** Whether the organization's policy keeps the browser in an installed Chrome or Edge. */
+    installedOnly?: TaskBrowsersOptions["installedOnly"];
+    /** Why no installed browser opens, as the host refuses an open that may use only one; one opens when absent. */
+    installedRefusal?: HostEngineRefused;
     /** Where stopped pages are kept across a restart; none when absent. */
     keptPages?: TaskBrowsersOptions["kept"];
     /** What a loopback port answers; unknown, and so nothing, when absent. */
@@ -371,7 +376,14 @@ export function harness(
   const pending: { ms: number; fn: () => void; cancelled: boolean }[] = [];
   const evidence = scratchDir("infinitary-browser-");
   /** Each browser's connection guard, as the stand-in for the real one on loopback. */
-  const guards: (ConnectionGuardOptions & { closed: boolean; rechecks: number })[] = [];
+  const guards: (ConnectionGuardOptions & {
+    closed: boolean;
+    rechecks: number;
+    /** Each window it carried callers without the sign-in, by `admitUnsigned`. */
+    unsigned: { ms: number; open: boolean }[];
+  })[] = [];
+  /** For each open the host was asked for, whether a guard's unsigned window was open then. */
+  const unsignedAtOpen: boolean[] = [];
   /** The kept profile's site data, which every page opened in it shares and no browser's stop clears. */
   const kept: {
     cookies: FakeJar;
@@ -381,7 +393,9 @@ export function harness(
   } = { cookies: new FakeJar(), store: new FakeStore() };
   const host: HostTaskBrowser = {
     open: async (input) => {
+      unsignedAtOpen.push(guards.some((guard) => guard.unsigned.some((window) => window.open)));
       if (options.refuseOpen?.()) throw new Error("no browser could start");
+      if (input.installedOnly && options.installedRefusal) throw options.installedRefusal;
       const page = input.kept ? new FakePage(input, kept.cookies, kept.store) : new FakePage(input);
       pages.push(page);
       return page;
@@ -421,8 +435,14 @@ export function harness(
     ...(options.now ? { now: options.now } : {}),
     ...(options.serve ? { serve: options.serve } : {}),
     ...(options.privateSites ? { privateSites: options.privateSites } : {}),
+    ...(options.installedOnly ? { installedOnly: options.installedOnly } : {}),
     guard: async (guardOptions) => {
-      const guard = { ...guardOptions, closed: false, rechecks: 0 };
+      const guard = {
+        ...guardOptions,
+        closed: false,
+        rechecks: 0,
+        unsigned: [] as { ms: number; open: boolean }[],
+      };
       guards.push(guard);
       return {
         host: "127.0.0.1",
@@ -434,6 +454,13 @@ export function harness(
         },
         recheck: () => {
           guard.rechecks += 1;
+        },
+        admitUnsigned: (ms) => {
+          const window = { ms, open: true };
+          guard.unsigned.push(window);
+          return () => {
+            window.open = false;
+          };
         },
       };
     },
@@ -467,6 +494,7 @@ export function harness(
     unanswered,
     slotFree,
     guards,
+    unsignedAtOpen,
     kept,
   };
 }

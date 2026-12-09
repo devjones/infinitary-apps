@@ -639,6 +639,9 @@ it("sends every Linux job to LINUX_RUNNER, and hosted Ubuntu when it is unset, u
     "app-store-watch.yml:submitted-version",
     "app-store-preflight.yml:tool",
     "app-store-preflight.yml:contact",
+    // It writes the computer's own Chrome policy as root, so it runs only on a
+    // throwaway machine GitHub hosts (docs/testing.md, "The installed browser policy check on request").
+    "installed-browser-policy.yml:policy",
     // Its callers (INF-2441): main.yml, the swept batch and a Linux-only request.
     "linux-startup.yml:runtime-facts",
     // INF-2465: main's wait for the alpha cut, which main.yml alone calls;

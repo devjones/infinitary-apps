@@ -117,6 +117,16 @@ export type ConnectionGuardHandle = GuardEndpoint & {
    * it no longer stands. A stand-in may omit it.
    */
   recheck?: () => void;
+  /**
+   * Carry callers without the sign-in for at most `ms`, until the returned
+   * function is called: the window while an installed browser under the
+   * organization's policy key starts and installs the extensions its own
+   * policy forces, since Chrome's extension installer never answers the
+   * guard's sign-in challenge (docs/task-browser.md, "Under the
+   * organization's policy"). Every address check still holds. A stand-in
+   * may omit it.
+   */
+  admitUnsigned?: (ms: number) => () => void;
 };
 
 /**
@@ -201,10 +211,19 @@ export async function startConnectionGuard(
     sockets.add(socket);
     socket.once("close", () => sockets.delete(socket));
   };
+  /** Each open `admitUnsigned` window, by the time it ends on its own. */
+  const unsigned = new Set<{ until: number }>();
   const signedIn = (request: IncomingMessage): boolean => {
     const given = Buffer.from(request.headers["proxy-authorization"] ?? "");
     return given.length === expected.length && timingSafeEqual(given, expected);
   };
+  /**
+   * Signed in, or inside the unsigned window. The sign-in host always asks
+   * for the sign-in, so a browser that signs in once still gets it.
+   */
+  const admitted = (request: IncomingMessage, host?: string): boolean =>
+    signedIn(request) ||
+    (host !== GUARD_SIGN_IN_HOST && [...unsigned].some(({ until }) => Date.now() < until));
 
   /**
    * The first of the checked addresses that answers, or nothing, and
@@ -334,7 +353,7 @@ export async function startConnectionGuard(
    * https alone.
    */
   const forward = (request: IncomingMessage, response: ServerResponse): void => {
-    if (!signedIn(request)) {
+    if (!admitted(request)) {
       response.writeHead(407, {
         "proxy-authenticate": `Basic realm="${REALM}"`,
         connection: "close",
@@ -432,7 +451,7 @@ export async function startConnectionGuard(
   server.on("connect", (request: IncomingMessage, socket: Duplex, head: Buffer) => {
     socket.on("error", () => socket.destroy());
     void (async () => {
-      if (!signedIn(request)) {
+      if (!admitted(request, targetOf(request)?.host)) {
         answer(socket, "407 Proxy Authentication Required", [
           `Proxy-Authenticate: Basic realm="${REALM}"`,
         ]);
@@ -491,6 +510,13 @@ export async function startConnectionGuard(
         if (options.listed?.(host) !== true) upstream.destroy();
       for (const [upstream, { host, port }] of byAllowance)
         if (options.insecure?.(host, port) !== true) upstream.destroy();
+    },
+    admitUnsigned: (ms) => {
+      const opened = { until: Date.now() + ms };
+      unsigned.add(opened);
+      return () => {
+        unsigned.delete(opened);
+      };
     },
   };
 }

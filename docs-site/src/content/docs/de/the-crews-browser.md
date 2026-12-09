@@ -3,7 +3,7 @@ source:
   start:
     "97a4321c6dc93ec5"
   "#a-tasks-own-browser":
-    "a69dcb7242a9f48c"
+    "3eddf9eae476bf9b"
   "#how-it-finds-pages":
     "07592330cd06580f"
   "#watch-it-work":
@@ -45,6 +45,7 @@ Ist der Arbeitscomputer nicht verbunden, wenn der Heimcomputer die Aufgabenbrows
 Der Browser läuft auf dem Computer, auf dem die Aufgabe läuft, und gehört genau zu dieser einen Aufgabe.
 Er startet leer und bei nichts angemeldet und ist von deinem eigenen Browser getrennt, sodass er nie die Anmeldungen, den Verlauf oder die gespeicherten Passwörter deines eigenen Browsers nutzt.
 Ist auf diesem Computer Google Chrome oder Microsoft Edge installiert, läuft der Browser der Aufgabe darin, auf dieselbe Weise getrennt; sonst nutzt er den von Infinitary.
+Auf einem Computer, den deine Organisation verwaltet, kann ihr Administrator Chrome oder Edge vorschreiben: Dann startet jeder Browser mit einem frischen Profil unter der Browserrichtlinie der Organisation, und ist keiner nutzbar, öffnet sich der Browser nicht, und das Crewmitglied und der Browser-Tab sagen, warum.
 Sein Fenster bleibt minimiert, und die Bilder, die das Crewmitglied von der Seite macht, holen es nie auf deinen Bildschirm.
 Es kann kurz erscheinen, wenn eine Website eine zweite Seite öffnet, und unter Linux auch, wenn der Browser startet.
 Nichts, was eine Seite verlangt, öffnet sich in deinem eigenen Browser oder in einer anderen App.

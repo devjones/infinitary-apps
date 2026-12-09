@@ -1269,6 +1269,8 @@
   "settingsPhoneUsageThere": "Недавние задачи и подробности по каждой модели — в разделе «Настройки → Использование» на компьютере {home}.",
   "settingsPolicyAllowed": "Разрешено вашей организацией.",
   "settingsPolicyBrowser": "Браузеры задач",
+  "settingsPolicyBrowserEngine": "Встроенный движок браузера",
+  "settingsPolicyBrowserEngineOff": "Отключён. Браузер экипажа открывается только в установленном Chrome или Edge, для каждого браузера в новом профиле.",
   "settingsPolicyBrowserOff": "Отключены. Экипаж не открывает веб-страницы в собственном браузере.",
   "settingsPolicyDiagnostics": "Диагностика",
   "settingsPolicyDiagnosticsOff": "Отключена. Infinitary не отправляет диагностику с этого компьютера и связанных с ним телефонов.",

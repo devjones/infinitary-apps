@@ -55,6 +55,7 @@ test("Administrator policy: read-only rows on a managed computer, the strictest 
           disablePersonalResources: false,
           disableClaudePluginSkills: false,
           disableRepositorySkills: false,
+          disableBuiltInBrowserEngine: false,
         },
       });
     });
@@ -143,23 +144,24 @@ test("Administrator policy: read-only rows on a managed computer, the strictest 
         disablePersonalResources: false,
         disableClaudePluginSkills: false,
         disableRepositorySkills: false,
+        disableBuiltInBrowserEngine: false,
       });
       rmSync(dropIn, { recursive: true });
       await expect(unknown).toHaveCount(0);
     });
 
-    await test.step("a file that is not JSON turns both off and is named", async () => {
+    await test.step("a file that is not JSON turns all three off and is named", async () => {
       writePolicy(policyDir, "managed-policy.json", "{ disableBrowser: true");
       const unreadable = settingRow(page, "policy-unreadable");
       await expect(unreadable.locator("[data-policy-source]")).toHaveText(file);
-      for (const key of ["disableBrowser", "disableRemoteAccess"])
+      for (const key of ["disableBrowser", "disableRemoteAccess", "disableBuiltInBrowserEngine"])
         await expect(
           settingRow(page, `policy-${key}`).locator("[data-policy-value]"),
         ).toHaveAttribute("data-policy-value", "off");
       await page.screenshot({ path: test.info().outputPath("unreadable-json.png") });
     });
 
-    await test.step("a known key that is not a boolean turns both off too", async () => {
+    await test.step("a known key that is not a boolean turns all three off too", async () => {
       writePolicy(policyDir, "managed-policy.json", { disableBrowser: "yes" });
       await expect
         .poll(async () => (await page.evaluate(() => window.infinitary.policy.get())).sources)
@@ -174,7 +176,7 @@ test("Administrator policy: read-only rows on a managed computer, the strictest 
           },
         ]);
       await expect(settingRow(page, "policy-unreadable")).toBeVisible();
-      for (const key of ["disableBrowser", "disableRemoteAccess"])
+      for (const key of ["disableBrowser", "disableRemoteAccess", "disableBuiltInBrowserEngine"])
         await expect(
           settingRow(page, `policy-${key}`).locator("[data-policy-value]"),
         ).toHaveAttribute("data-policy-value", "off");

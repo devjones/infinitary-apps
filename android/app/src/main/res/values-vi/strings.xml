@@ -712,6 +712,11 @@
     <string name="cardBrowserControlName">%2$s. %1$s</string>
     <string name="cardBrowserCopyAddress">Sao chép địa chỉ trang</string>
     <string name="cardBrowserCrewmateCannotSee">Thủy thủ không thể thấy trang này.</string>
+    <string name="cardBrowserEngineDebuggingOff">Tổ chức của bạn chỉ cho phép mở trình duyệt của thủy thủ đoàn trong Chrome hoặc Edge đã cài đặt, nhưng chính sách của tổ chức cho %1$s tắt gỡ lỗi từ xa mà trình duyệt của thủy thủ đoàn cần (RemoteDebuggingAllowed).</string>
+    <string name="cardBrowserEngineExtensionMissing">Tổ chức của bạn chỉ cho phép mở trình duyệt của thủy thủ đoàn trong Chrome hoặc Edge đã cài đặt, nhưng tiện ích %2$s mà chính sách của tổ chức cài vào %1$s đã không khởi động kịp.</string>
+    <string name="cardBrowserEngineNotInstalled">Tổ chức của bạn chỉ cho phép mở trình duyệt của thủy thủ đoàn trong Chrome hoặc Edge đã cài đặt, nhưng máy tính chạy tác vụ này không có cái nào.</string>
+    <string name="cardBrowserEngineTooOld">Tổ chức của bạn chỉ cho phép mở trình duyệt của thủy thủ đoàn trong Chrome hoặc Edge đã cài đặt, nhưng %1$s trên máy tính chạy tác vụ này quá cũ. Cập nhật nó thì trình duyệt sẽ mở được.</string>
+    <string name="cardBrowserEngineWouldNotStart">Tổ chức của bạn chỉ cho phép mở trình duyệt của thủy thủ đoàn trong Chrome hoặc Edge đã cài đặt, nhưng %1$s trên máy tính chạy tác vụ này đã không khởi động.</string>
     <string name="cardBrowserFit">Vừa khung</string>
     <string name="cardBrowserForward">Đi tiếp</string>
     <string name="cardBrowserHandFailed">%1$s không thể bàn giao trình duyệt ngay lúc này.</string>
@@ -5585,6 +5590,8 @@
     <string name="settingsPhoneUsageThere">Các tác vụ gần đây và chi tiết từng mô hình nằm trong Cài đặt → Sử dụng trên %1$s.</string>
     <string name="settingsPolicyAllowed">Được tổ chức của bạn cho phép.</string>
     <string name="settingsPolicyBrowser">Trình duyệt tác vụ</string>
+    <string name="settingsPolicyBrowserEngine">Bộ máy trình duyệt tích hợp</string>
+    <string name="settingsPolicyBrowserEngineOff">Tắt. Trình duyệt của thủy thủ đoàn chỉ mở trong Chrome hoặc Edge đã cài đặt, mỗi trình duyệt với một hồ sơ mới.</string>
     <string name="settingsPolicyBrowserOff">Tắt. Thủy thủ đoàn không mở trang web nào trong trình duyệt riêng.</string>
     <string name="settingsPolicyDiagnostics">Chẩn đoán</string>
     <string name="settingsPolicyDiagnosticsOff">Tắt. Infinitary không gửi chẩn đoán từ máy tính này hay các điện thoại đã ghép nối với nó.</string>

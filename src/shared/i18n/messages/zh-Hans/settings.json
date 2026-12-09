@@ -1206,6 +1206,8 @@
   "settingsPhoneUsageThere": "最近的任务和各模型的明细在 {home} 上的“设置” → “用量”中。",
   "settingsPolicyAllowed": "你的组织允许。",
   "settingsPolicyBrowser": "任务浏览器",
+  "settingsPolicyBrowserEngine": "内置浏览器引擎",
+  "settingsPolicyBrowserEngineOff": "已关闭。船员的浏览器只在已安装的 Chrome 或 Edge 中打开，每个浏览器使用一个新的配置文件。",
   "settingsPolicyBrowserOff": "已关闭。船员不会在自己的浏览器中打开任何网页。",
   "settingsPolicyDiagnostics": "诊断",
   "settingsPolicyDiagnosticsOff": "已关闭。Infinitary 不会从这台电脑或与它配对的手机发送诊断。",

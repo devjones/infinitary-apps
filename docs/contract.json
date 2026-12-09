@@ -19195,6 +19195,9 @@
                         },
                         "disableRepositorySkills": {
                           "type": "boolean"
+                        },
+                        "disableBuiltInBrowserEngine": {
+                          "type": "boolean"
                         }
                       }
                     },
@@ -19270,6 +19273,10 @@
                     "type": "boolean"
                   },
                   "disableRepositorySkills": {
+                    "default": false,
+                    "type": "boolean"
+                  },
+                  "disableBuiltInBrowserEngine": {
                     "default": false,
                     "type": "boolean"
                   }
@@ -85974,6 +85981,9 @@
                     },
                     "disableRepositorySkills": {
                       "type": "boolean"
+                    },
+                    "disableBuiltInBrowserEngine": {
+                      "type": "boolean"
                     }
                   }
                 },
@@ -86052,6 +86062,10 @@
               "disableRepositorySkills": {
                 "default": false,
                 "type": "boolean"
+              },
+              "disableBuiltInBrowserEngine": {
+                "default": false,
+                "type": "boolean"
               }
             },
             "required": [
@@ -86062,7 +86076,8 @@
               "disableUsageConnection",
               "disablePersonalResources",
               "disableClaudePluginSkills",
-              "disableRepositorySkills"
+              "disableRepositorySkills",
+              "disableBuiltInBrowserEngine"
             ]
           }
         },
@@ -159792,6 +159807,9 @@
                     },
                     "disableRepositorySkills": {
                       "type": "boolean"
+                    },
+                    "disableBuiltInBrowserEngine": {
+                      "type": "boolean"
                     }
                   }
                 },
@@ -159870,6 +159888,10 @@
               "disableRepositorySkills": {
                 "default": false,
                 "type": "boolean"
+              },
+              "disableBuiltInBrowserEngine": {
+                "default": false,
+                "type": "boolean"
               }
             },
             "required": [
@@ -159880,7 +159902,8 @@
               "disableUsageConnection",
               "disablePersonalResources",
               "disableClaudePluginSkills",
-              "disableRepositorySkills"
+              "disableRepositorySkills",
+              "disableBuiltInBrowserEngine"
             ]
           }
         },

@@ -58,6 +58,7 @@ export function startHomeBrowsers({
     cardStack: () => taskFacts.cardStack,
     broadcastEvent,
     disabled: homeBrowserDisabled,
+    installedOnly: () => policy.current().effective.disableBuiltInBrowserEngine === true,
     taskDisabled: browserDisabled,
     browserCapability: (device: string) => placed.browserCapability(device),
     computerDisabled: (device: string) => saidPolicies.of(device)?.effective.disableBrowser,

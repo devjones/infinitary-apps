@@ -22,6 +22,7 @@ import { changesOf } from "./changes";
 import { browserCommand } from "./commandWords";
 import { checkOpenable } from "./destinations";
 import type { DiagnosticsList } from "./diagnostics";
+import { crewmateEngineRefusal } from "./engineRefusal";
 import { captureFileName, writePicture } from "./evidenceFiles";
 import {
   HIDDEN_VALUE_WORDS,
@@ -490,8 +491,14 @@ export class CrewmateCommands {
         `opened its browser at ${check.url.origin}`,
         { cancelled },
       );
-      if (!browser)
-        return refused(`${HERE.This} could not open a browser for this task right now.`);
+      if (!browser) {
+        const engine = this.core.engineRefusal(taskId);
+        return refused(
+          engine
+            ? crewmateEngineRefusal(engine)
+            : `${HERE.This} could not open a browser for this task right now.`,
+        );
+      }
       this.core.stopped.delete(taskId);
       fresh = why
         ? browser.saved.size > 0

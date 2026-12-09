@@ -712,6 +712,11 @@
     <string name="cardBrowserControlName">%2$s. %1$s</string>
     <string name="cardBrowserCopyAddress">페이지 주소 복사</string>
     <string name="cardBrowserCrewmateCannotSee">선원은 이 페이지를 볼 수 없어요.</string>
+    <string name="cardBrowserEngineDebuggingOff">조직 설정에 따라 크루의 브라우저는 설치된 Chrome이나 Edge에서만 열 수 있는데, 조직의 %1$s 정책이 크루의 브라우저에 필요한 원격 디버깅을 꺼 두었어요 (RemoteDebuggingAllowed).</string>
+    <string name="cardBrowserEngineExtensionMissing">조직 설정에 따라 크루의 브라우저는 설치된 Chrome이나 Edge에서만 열 수 있는데, 조직 정책이 %1$s에 설치하는 확장 프로그램 %2$s이(가) 제때 시작되지 않았어요.</string>
+    <string name="cardBrowserEngineNotInstalled">조직 설정에 따라 크루의 브라우저는 설치된 Chrome이나 Edge에서만 열 수 있는데, 이 작업을 실행하는 컴퓨터에는 둘 다 없어요.</string>
+    <string name="cardBrowserEngineTooOld">조직 설정에 따라 크루의 브라우저는 설치된 Chrome이나 Edge에서만 열 수 있는데, 이 작업을 실행하는 컴퓨터의 %1$s이(가) 너무 오래됐어요. 업데이트하면 브라우저가 열려요.</string>
+    <string name="cardBrowserEngineWouldNotStart">조직 설정에 따라 크루의 브라우저는 설치된 Chrome이나 Edge에서만 열 수 있는데, 이 작업을 실행하는 컴퓨터에서 %1$s이(가) 시작되지 않았어요.</string>
     <string name="cardBrowserFit">맞춤</string>
     <string name="cardBrowserForward">앞으로</string>
     <string name="cardBrowserHandFailed">%1$s에서 지금 브라우저를 넘겨줄 수 없었어요.</string>
@@ -5585,6 +5590,8 @@
     <string name="settingsPhoneUsageThere">최근 작업과 모델별 세부 정보는 %1$s의 설정 → 사용량에 있어요.</string>
     <string name="settingsPolicyAllowed">조직에서 허용했어요.</string>
     <string name="settingsPolicyBrowser">작업 브라우저</string>
+    <string name="settingsPolicyBrowserEngine">내장 브라우저 엔진</string>
+    <string name="settingsPolicyBrowserEngineOff">꺼짐. 크루의 브라우저는 설치된 Chrome이나 Edge에서만, 브라우저마다 새 프로필로 열려요.</string>
     <string name="settingsPolicyBrowserOff">꺼짐. 크루는 자체 브라우저로 웹 페이지를 열지 않아요.</string>
     <string name="settingsPolicyDiagnostics">진단</string>
     <string name="settingsPolicyDiagnosticsOff">꺼짐. Infinitary는 이 컴퓨터와 연결된 휴대폰에서 진단을 보내지 않아요.</string>

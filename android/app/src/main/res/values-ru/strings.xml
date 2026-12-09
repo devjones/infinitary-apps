@@ -799,6 +799,11 @@
     <string name="cardBrowserControlName">%2$s. %1$s</string>
     <string name="cardBrowserCopyAddress">Скопировать адрес страницы</string>
     <string name="cardBrowserCrewmateCannotSee">Член экипажа не видит эту страницу.</string>
+    <string name="cardBrowserEngineDebuggingOff">Ваша организация разрешает открывать браузер экипажа только в установленном Chrome или Edge, а её политика для %1$s отключает удалённую отладку, которая нужна браузеру экипажа (RemoteDebuggingAllowed).</string>
+    <string name="cardBrowserEngineExtensionMissing">Ваша организация разрешает открывать браузер экипажа только в установленном Chrome или Edge, а расширение %2$s, которое её политика устанавливает в %1$s, не запустилось вовремя.</string>
+    <string name="cardBrowserEngineNotInstalled">Ваша организация разрешает открывать браузер экипажа только в установленном Chrome или Edge, а на компьютере, где выполняется эта задача, нет ни того, ни другого.</string>
+    <string name="cardBrowserEngineTooOld">Ваша организация разрешает открывать браузер экипажа только в установленном Chrome или Edge, а %1$s на компьютере, где выполняется эта задача, слишком старый. После обновления браузер откроется.</string>
+    <string name="cardBrowserEngineWouldNotStart">Ваша организация разрешает открывать браузер экипажа только в установленном Chrome или Edge, а %1$s на компьютере, где выполняется эта задача, не запустился.</string>
     <string name="cardBrowserFit">По размеру</string>
     <string name="cardBrowserForward">Вперёд</string>
     <string name="cardBrowserHandFailed">%1$s сейчас не может передать браузер.</string>
@@ -6161,6 +6166,8 @@
     <string name="settingsPhoneUsageThere">Недавние задачи и подробности по каждой модели — в разделе «Настройки → Использование» на компьютере %1$s.</string>
     <string name="settingsPolicyAllowed">Разрешено вашей организацией.</string>
     <string name="settingsPolicyBrowser">Браузеры задач</string>
+    <string name="settingsPolicyBrowserEngine">Встроенный движок браузера</string>
+    <string name="settingsPolicyBrowserEngineOff">Отключён. Браузер экипажа открывается только в установленном Chrome или Edge, для каждого браузера в новом профиле.</string>
     <string name="settingsPolicyBrowserOff">Отключены. Экипаж не открывает веб-страницы в собственном браузере.</string>
     <string name="settingsPolicyDiagnostics">Диагностика</string>
     <string name="settingsPolicyDiagnosticsOff">Отключена. Infinitary не отправляет диагностику с этого компьютера и связанных с ним телефонов.</string>

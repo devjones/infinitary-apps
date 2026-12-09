@@ -651,6 +651,11 @@ cardBrowserBlockedPrivate	site
 cardBrowserControlName	action,holder	
 cardBrowserCopyAddress		
 cardBrowserCrewmateCannotSee		
+cardBrowserEngineDebuggingOff	browser	
+cardBrowserEngineExtensionMissing	browser,extension	
+cardBrowserEngineNotInstalled		
+cardBrowserEngineTooOld	browser	
+cardBrowserEngineWouldNotStart	browser	
 cardBrowserFit		
 cardBrowserForward		
 cardBrowserHandFailed	place	
@@ -5198,6 +5203,8 @@ settingsPhoneTodayPartial
 settingsPhoneUsageThere	home	
 settingsPolicyAllowed		
 settingsPolicyBrowser		
+settingsPolicyBrowserEngine		
+settingsPolicyBrowserEngineOff		
 settingsPolicyBrowserOff		
 settingsPolicyDiagnostics		
 settingsPolicyDiagnosticsOff		

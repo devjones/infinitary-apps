@@ -38,6 +38,14 @@ export type TaskBrowsersOptions = {
   host: HostTaskBrowser;
   /** The effective policy of this browser’s home and the computer where it runs. */
   disabled?: () => boolean;
+  /**
+   * Whether this computer's administrator turned off the built-in engine
+   * (the managed policy key `disableBuiltInBrowserEngine`), read at each
+   * open: the browser then opens only in an installed Chrome or Edge, or not
+   * at all, and its crewmate and the captain are told why. A read that fails
+   * counts as on.
+   */
+  installedOnly?: () => boolean | Promise<boolean>;
   /** Where a task's pictures go: its evidence folder, outside the working copy. */
   evidenceDir: (taskId: string) => string;
   /**

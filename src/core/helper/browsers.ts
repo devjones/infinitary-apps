@@ -60,6 +60,11 @@ export type ComputerBrowsersOptions = {
   /** This computer's browser engine (`src/main/host/taskBrowser.ts`). */
   host?: HostTaskBrowser;
   policy?: Pick<import("../policy/managedPolicy").ManagedPolicyOwner, "current" | "subscribe">;
+  /**
+   * Whether this computer's administrator turned off the built-in engine
+   * (docs/managed-policy.md): its own policy, since the browser runs here.
+   */
+  installedOnly?: () => Promise<boolean>;
   /** Starts the process one command runs in (`src/main/host/axiProcess.ts`). */
   spawner: HostChildSpawner;
   /** The launcher's folder (`resources/axi-bin`). */
@@ -128,6 +133,7 @@ export class ComputerBrowsers {
         },
       },
       disabled,
+      ...(options.installedOnly ? { installedOnly: options.installedOnly } : {}),
       evidenceDir: options.evidenceDir,
       ...(options.workingCopy ? { workingCopy: options.workingCopy } : {}),
       ...(options.lookup ? { lookup: options.lookup } : {}),

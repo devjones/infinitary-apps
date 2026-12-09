@@ -40,6 +40,8 @@ type HomeBrowserOptions = {
   browserPolicyReported?: PlacedBrowsersOptions["browserPolicyReported"];
   legacyGrant?: PlacedBrowsersOptions["legacyGrant"];
   browserCapability?: (device: string) => boolean | undefined;
+  /** Whether this computer's administrator turned off the built-in engine (docs/managed-policy.md). */
+  installedOnly: () => boolean;
   stores?: HomeBrowsers;
 };
 
@@ -59,6 +61,7 @@ export function createHomeBrowserStores(options: HomeBrowserOptions): HomeBrowse
   const localBrowsers = new TaskBrowsers({
     host: host.browser,
     disabled: () => options.disabled?.() === true,
+    installedOnly: options.installedOnly,
     ...browserLookup(host.app.packaged),
     evidenceDir: (taskId) => crewmateEvidenceDir(paths, taskId),
     // A page's request for a file takes one from the task's working copy alone.

@@ -712,6 +712,11 @@
     <string name="cardBrowserControlName">%2$s。%1$s</string>
     <string name="cardBrowserCopyAddress">ページのアドレスをコピー</string>
     <string name="cardBrowserCrewmateCannotSee">乗組員にはこのページが見えません。</string>
+    <string name="cardBrowserEngineDebuggingOff">組織の設定により、クルーのブラウザーはインストール済みの Chrome か Edge でしか開けませんが、組織の %1$s のポリシーが、クルーのブラウザーに必要なリモート デバッグをオフにしています (RemoteDebuggingAllowed)。</string>
+    <string name="cardBrowserEngineExtensionMissing">組織の設定により、クルーのブラウザーはインストール済みの Chrome か Edge でしか開けませんが、組織のポリシーが %1$s にインストールする拡張機能 %2$s が時間内に起動しませんでした。</string>
+    <string name="cardBrowserEngineNotInstalled">組織の設定により、クルーのブラウザーはインストール済みの Chrome か Edge でしか開けませんが、このタスクを実行しているコンピューターにはどちらもありません。</string>
+    <string name="cardBrowserEngineTooOld">組織の設定により、クルーのブラウザーはインストール済みの Chrome か Edge でしか開けませんが、このタスクを実行しているコンピューターの %1$s が古すぎます。更新すると開けるようになります。</string>
+    <string name="cardBrowserEngineWouldNotStart">組織の設定により、クルーのブラウザーはインストール済みの Chrome か Edge でしか開けませんが、このタスクを実行しているコンピューターで %1$s が起動しませんでした。</string>
     <string name="cardBrowserFit">合わせる</string>
     <string name="cardBrowserForward">進む</string>
     <string name="cardBrowserHandFailed">%1$s は今、ブラウザを引き渡せませんでした。</string>
@@ -5585,6 +5590,8 @@
     <string name="settingsPhoneUsageThere">最近のタスクと各モデルの詳細は、%1$s の「設定 → 使用量」にあります。</string>
     <string name="settingsPolicyAllowed">組織が許可しています。</string>
     <string name="settingsPolicyBrowser">タスクのブラウザー</string>
+    <string name="settingsPolicyBrowserEngine">内蔵のブラウザー エンジン</string>
+    <string name="settingsPolicyBrowserEngineOff">オフ。クルーのブラウザーはインストール済みの Chrome か Edge でのみ、ブラウザーごとに新しいプロファイルで開きます。</string>
     <string name="settingsPolicyBrowserOff">オフ。クルーは自分のブラウザーで Web ページを開きません。</string>
     <string name="settingsPolicyDiagnostics">診断</string>
     <string name="settingsPolicyDiagnosticsOff">オフ。Infinitary はこのコンピューターからも、ペアリングした電話からも診断を送りません。</string>

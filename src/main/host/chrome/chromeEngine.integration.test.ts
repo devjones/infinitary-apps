@@ -24,6 +24,7 @@ import {
   chromeMajor,
   createChromeEngine,
 } from "./chromeEngine";
+import type { InstalledBrowserPolicy } from "./chromePolicy";
 import { findChrome } from "./findChrome";
 
 /**
@@ -969,5 +970,92 @@ fs.createReadStream(null, { fd: 3 }).on("data", (chunk) => {
     });
     await expect(refusing.open(open)).rejects.toMatchObject({ reason: "would-not-start" });
     await until(() => existsSync(closed));
+  });
+});
+
+/**
+ * Under the managed key disableBuiltInBrowserEngine each browser is its own
+ * Chrome in a fresh profile on disk, removed when it closes, and the
+ * browser's own managed policy decides whether it may open at all
+ * (docs/task-browser.md, "Installed browser engines"; INF-10824's goal and
+ * the captain's profile-per-browser answer).
+ */
+describe.skipIf(!chrome)("one browser's own Chrome under the managed key", () => {
+  /** A fresh-profile engine as the host makes one, with a stand-in for the browser's own policy. */
+  function freshEngine(
+    policy: InstalledBrowserPolicy = { debugging: true, extensions: [] },
+    extensionsMs?: number,
+  ): { made: ChromeEngine; profileDir: string; stopped: Promise<void> } {
+    const dir = scratchDir("chrome-fresh-");
+    const profileDir = join(dir, "profile");
+    let stop: () => void = () => undefined;
+    const stopped = new Promise<void>((resolve) => {
+      stop = resolve;
+    });
+    const made = createChromeEngine({
+      kept: true,
+      fresh: { stopped: () => stop() },
+      policy: async () => policy,
+      ...(extensionsMs === undefined ? {} : { extensionsMs }),
+      executable: () => chrome,
+      platform: process.platform,
+      profileDir,
+      downloadsDir: join(dir, "downloads"),
+      env: () => process.env,
+      clipboard: NO_CLIPBOARD,
+      log: () => undefined,
+    });
+    engines.push(made);
+    return { made, profileDir, stopped };
+  }
+
+  it("opens in a fresh profile of its own and removes it once the browser closes", async () => {
+    const { open } = await opening();
+    const { made, profileDir, stopped } = freshEngine();
+    const page = await made.open({ ...open, installedOnly: true });
+    expect(page.engine?.kind).toBe("chrome");
+    await page.load(local("/"));
+    expect(await textOf(page, "Sign up")).toBeDefined();
+    expect(existsSync(join(profileDir, "Default"))).toBe(true);
+    page.close();
+    await stopped;
+    expect(existsSync(profileDir)).toBe(false);
+  });
+
+  it("saves a download through Chrome's own download handling where the core says", async () => {
+    const downloads = scratchDir("chrome-downloads-");
+    const { open, recorded } = await opening({ downloads });
+    const { made } = freshEngine();
+    const page = await made.open({ ...open, installedOnly: true });
+    await page.load(local("/download"));
+    await press(page, "Get", "link");
+    const outcome = await until(() => recorded.downloads[0]);
+    expect(outcome.state).toBe("completed");
+    expect(readFileSync(join(downloads, "receipt.txt"), "utf8")).toBe("a receipt");
+    page.close();
+  });
+
+  it("refuses before Chrome starts when the browser's own policy turns remote debugging off", async () => {
+    const { open } = await opening();
+    const { made, profileDir } = freshEngine({ debugging: false, extensions: [] });
+    await expect(made.open({ ...open, installedOnly: true })).rejects.toMatchObject({
+      reason: "debugging-off",
+    });
+    expect(existsSync(profileDir)).toBe(false);
+  });
+
+  it("refuses naming a force-installed extension that never starts, and removes the profile", async () => {
+    const missing = "abcdefghijklmnopabcdefghijklmnop";
+    const { open } = await opening();
+    const { made, profileDir, stopped } = freshEngine(
+      { debugging: true, extensions: [missing] },
+      1_000,
+    );
+    await expect(made.open({ ...open, installedOnly: true })).rejects.toMatchObject({
+      reason: "extension-missing",
+      extension: missing,
+    });
+    await stopped;
+    expect(existsSync(profileDir)).toBe(false);
   });
 });
