@@ -277,7 +277,12 @@ describe("a work computer's browser under the home's policy key (docs/task-brows
   type Home = { changes: string[] | null; key: boolean; answers: boolean };
 
   /** A computer that runs work beside its home; each `open` opens one task's browser there and returns what the host was asked. */
-  async function computerThere(home: Home, ownKey = false, homeKeyFile?: string) {
+  async function computerThere(
+    home: Home,
+    ownKey = false,
+    homeKeyFile?: string,
+    homeDevice = "grant-1",
+  ) {
     const folders = scratchDir("infinitary-work-engine-");
     const dir = scratchDir("infinitary-work-engine-run-");
     const placed = new PlacedBrowsers({
@@ -324,6 +329,7 @@ describe("a work computer's browser under the home's policy key (docs/task-brows
       ask: async () => undefined,
       homeChanges: () => home.changes,
       homeKeyFile: homeKeyFile ?? join(dir, "home-browser-engine.json"),
+      homeDevice,
       log: () => {},
     });
     opened.push(computer);
@@ -375,9 +381,35 @@ describe("a work computer's browser under the home's policy key (docs/task-brows
 
   it("keeps the home's last answer across a restart before the home is heard again", async () => {
     const file = join(scratchDir("infinitary-work-engine-kept-"), "home-browser-engine.json");
-    const before = await computerThere({ changes: NEWER, key: true, answers: true }, false, file);
-    expect(await before.open()).toBe(true);
-    const after = await computerThere({ changes: null, key: false, answers: false }, false, file);
+    const before = await computerThere({ changes: NEWER, key: false, answers: true }, false, file);
+    expect(await before.open()).toBeUndefined();
+    const after = await computerThere({ changes: null, key: true, answers: false }, false, file);
+    expect(await after.open()).toBeUndefined();
+  });
+
+  it("keeps an older home's lack of the key across a restart before it is heard again", async () => {
+    const file = join(scratchDir("infinitary-work-engine-kept-"), "home-browser-engine.json");
+    const before = await computerThere({ changes: [], key: true, answers: true }, false, file);
+    expect(await before.open()).toBeUndefined();
+    const after = await computerThere({ changes: null, key: true, answers: false }, false, file);
+    expect(await after.open()).toBeUndefined();
+  });
+
+  it("counts another home's saved answer as never heard after the computer joins a new home", async () => {
+    const file = join(scratchDir("infinitary-work-engine-kept-"), "home-browser-engine.json");
+    const before = await computerThere(
+      { changes: NEWER, key: false, answers: true },
+      false,
+      file,
+      "grant-1",
+    );
+    expect(await before.open()).toBeUndefined();
+    const after = await computerThere(
+      { changes: null, key: false, answers: false },
+      false,
+      file,
+      "grant-2",
+    );
     expect(await after.open()).toBe(true);
   });
 

@@ -848,6 +848,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
                   version: options.appVersion ?? "0.0.0",
                   installedOnly: async () =>
                     (await policyOwner).current().effective.disableBuiltInBrowserEngine === true,
+                  homeDevice: joined.grant.deviceId,
                 },
               }
             : {}),

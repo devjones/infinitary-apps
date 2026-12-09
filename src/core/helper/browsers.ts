@@ -1,6 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
-import { dirname } from "node:path";
+import { readFileSync } from "node:fs";
 import type { WorkInvokeChannel } from "@shared/ipc";
 import type { TaskBrowserCommandResult } from "@shared/taskBrowser";
 import { workRequests } from "@shared/work";
@@ -18,6 +17,7 @@ import { PageStarts } from "../browser/pageStarts";
 import { type BrowserFrameSink, type CrewmateBrowser, TaskBrowsers } from "../browser/taskBrowsers";
 import { WebSignIns } from "../browser/webSignIns";
 import { contractChange, listsChange } from "../connection/contractChanges";
+import { writePrivate } from "../devices/identity";
 import type { TaskFiles } from "../files/taskFiles";
 import type { HostBrowserFrame, HostChildSpawner, HostTaskBrowser } from "../host";
 import type { TaskIntegrations } from "../integrations";
@@ -103,6 +103,12 @@ export type ComputerBrowsersOptions = {
    * and across a restart; ComputerBrowsers is its only writer.
    */
   homeKeyFile?: string;
+  /**
+   * The grant's device id this computer joined its home with; the saved
+   * answer counts only for that grant, so a computer that joins another home
+   * never applies the last one's.
+   */
+  homeDevice?: string;
   /** The contract changes the home listed, read when a browser has news only a newer home hears. */
   homeChanges?: () => readonly string[] | null;
   log: (line: string) => void;
@@ -218,7 +224,11 @@ export class ComputerBrowsers {
   private async installedOnly(task: string): Promise<boolean> {
     if ((await this.options.installedOnly?.()) === true) return true;
     const changes = this.options.homeChanges?.() ?? null;
-    if (changes !== null && !listsChange(changes, MANAGED_BROWSER_ENGINE)) return false;
+    if (changes !== null && !listsChange(changes, MANAGED_BROWSER_ENGINE)) {
+      // An older home has no such key: kept as its answer, so a restart while it is away is not a home never heard.
+      this.keepHomeKey(false);
+      return false;
+    }
     if (changes !== null) {
       const answer = await this.options
         .tell("inf:work:browser-policy", [{ task }])
@@ -232,27 +242,28 @@ export class ComputerBrowsers {
     return this.homeKey() ?? true;
   }
 
-  /** The home's last answer saved here, or undefined when it never answered. */
+  /** The home's last answer saved here for this grant, or undefined when it never answered. */
   private homeKey(): boolean | undefined {
-    const file = this.options.homeKeyFile;
-    if (!file) return undefined;
+    const { homeKeyFile: file, homeDevice: device } = this.options;
+    if (!file || !device) return undefined;
     try {
-      const kept = JSON.parse(readFileSync(file, "utf8")) as { installedOnly?: unknown };
-      return typeof kept.installedOnly === "boolean" ? kept.installedOnly : undefined;
+      const kept = JSON.parse(readFileSync(file, "utf8")) as {
+        device?: unknown;
+        installedOnly?: unknown;
+      };
+      return kept.device === device && typeof kept.installedOnly === "boolean"
+        ? kept.installedOnly
+        : undefined;
     } catch {
       return undefined;
     }
   }
 
   private keepHomeKey(installedOnly: boolean): void {
-    const file = this.options.homeKeyFile;
-    if (!file || this.homeKey() === installedOnly) return;
+    const { homeKeyFile: file, homeDevice: device } = this.options;
+    if (!file || !device || this.homeKey() === installedOnly) return;
     try {
-      mkdirSync(dirname(file), { recursive: true, mode: 0o700 });
-      // Written whole beside it, then moved over it, so a read never meets half a file.
-      const next = `${file}.next`;
-      writeFileSync(next, `${JSON.stringify({ installedOnly })}\n`, { mode: 0o600 });
-      renameSync(next, file);
+      writePrivate(file, `${JSON.stringify({ version: 1, device, installedOnly })}\n`);
     } catch (error) {
       this.options.log(`could not keep the home's browser engine key: ${String(error)}`);
     }
