@@ -108,8 +108,8 @@ class SceneGovernorTest {
     }
 
     @Test fun aPhoneThatCannotHoldFullSettlesAtLight() {
-        // A reviewer's finding on INF-10376: the step-up probe and the settling shared one moment, so a phone that drops
-        // back from each probe at Full was never settled at Light.
+        // The step-up probe fires at the moment a level has held twenty seconds, so a phone that drops back from each
+        // probe at Full still settles at Light, the level a relaunch starts at and diagnostics hear.
         val g = SceneGovernor(SceneLevel.LIGHT, now = 0.0)
         var now = 0.0
         repeat(3) {
@@ -123,8 +123,8 @@ class SceneGovernorTest {
     }
 
     @Test fun aDisplayHeldAt60HzIsNotLateAtFull() {
-        // A reviewer's finding on INF-10376: a 120 Hz panel held at 60 Hz delivers a frame every 16.7 ms, and Full's 8.3 ms
-        // interval counted every one late.
+        // A 120 Hz panel held at 60 Hz delivers a frame every 16.7 ms: at Full, whose own interval is 8.3 ms, those frames
+        // are on time, and only a missed delivery or overlong work is late.
         val full = 1_000_000_000L / 120
         val delivered = 1_000_000_000L / 60
         assertEquals(false, FrameSlot.late(work = 4_000_000L, gap = delivered, interval = full, delivered = delivered))
