@@ -1492,8 +1492,10 @@
         <item quantity="many">%1$s linhas</item>
         <item quantity="other">%1$s linhas</item>
     </plurals>
+    <string name="composerPictureTooBig">Essa imagem é grande demais, então não foi adicionada. Cada imagem pode ter até %1$s MB.</string>
     <string name="composerPicturesBudget">Uma mensagem leva até %1$s MB de imagens no total.</string>
     <string name="composerReplacesLast">Substitui sua última mensagem</string>
+    <string name="composerTextTooBig">Esse texto é grande demais, então não foi adicionado. Um texto colado pode ter até %1$s MB.</string>
     <string name="composerTooLargeForHome">Esta mensagem é longa demais para ir de uma vez ao outro computador. Envie menos imagens ou arquivos mais curtos com ela, ou atualize o Infinitary lá.</string>
     <string name="composerTooLongShorten">Longo demais para enviar. Encurte primeiro.</string>
     <string name="composerWordsOnly">Só palavras podem ir até o Infinitary ser atualizado. Remova as imagens e os arquivos para enviar isto.</string>

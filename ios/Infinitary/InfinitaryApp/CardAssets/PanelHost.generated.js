@@ -45733,6 +45733,38 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${count} lines`;
     }
   }
+  function composerPictureTooBig(input2) {
+    const max = input2.max;
+    switch (currentLanguage()) {
+      case "ar":
+        return `هذه الصورة كبيرة جدًا، لذا لم تُضف. يمكن أن يصل حجم كل صورة إلى ${max} ميغابايت.`;
+      case "de":
+        return `Dieses Bild ist zu groß und wurde nicht hinzugefügt. Ein Bild darf höchstens ${max} MB groß sein.`;
+      case "es":
+        return `Esa imagen es demasiado grande, así que no se añadió. Cada imagen puede tener hasta ${max} MB.`;
+      case "fr":
+        return `Cette image est trop volumineuse, elle n’a donc pas été ajoutée. Chaque image peut faire jusqu’à ${max} Mo.`;
+      case "ja":
+        return `この画像は大きすぎるため、追加されませんでした。画像は 1 枚 ${max} MB までです。`;
+      case "ko":
+        return `이 사진은 너무 커서 추가하지 않았어요. 사진은 한 장에 ${max}MB까지 넣을 수 있어요.`;
+      case "pt-BR":
+        return `Essa imagem é grande demais, então não foi adicionada. Cada imagem pode ter até ${max} MB.`;
+      case "ru":
+        return `Это изображение слишком большое, поэтому оно не добавлено. Каждое изображение может занимать до ${max} МБ.`;
+      case "vi":
+        return `Ảnh đó quá lớn nên chưa được thêm. Mỗi ảnh tối đa ${max} MB.`;
+      case "zh-Hans":
+        return `该图片太大，未添加。每张图片最大 ${max} MB。`;
+      case "zh-Hant":
+        return `該圖片太大，未新增。每張圖片最大 ${max} MB。`;
+      case "en-XA":
+        return `[Ţĥáţ þîçţûŕé îš ţöö ļáŕĝé, šö îţ ŵáš ñöţ áððéð. Éáçĥ þîçţûŕé çáñ ƀé ûþ ţö ${max} ṀƁ. ~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮That picture is too large, so it was not added. Each picture can be up to ‬${max}‮ MB.‬`;
+    }
+    return `That picture is too large, so it was not added. Each picture can be up to ${max} MB.`;
+  }
   function composerPicturesBudget(input2) {
     const max = input2.max;
     switch (currentLanguage()) {
@@ -45795,6 +45827,38 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Replaces your last message‬`;
     }
     return `Replaces your last message`;
+  }
+  function composerTextTooBig(input2) {
+    const max = input2.max;
+    switch (currentLanguage()) {
+      case "ar":
+        return `هذا النص كبير جدًا، لذا لم يُضف. يمكن أن يصل حجم النص الملصق إلى ${max} ميغابايت.`;
+      case "de":
+        return `Dieser Text ist zu groß und wurde nicht hinzugefügt. Eingefügter Text darf höchstens ${max} MB groß sein.`;
+      case "es":
+        return `Ese texto es demasiado grande, así que no se añadió. El texto pegado puede tener hasta ${max} MB.`;
+      case "fr":
+        return `Ce texte est trop volumineux, il n’a donc pas été ajouté. Un texte collé peut faire jusqu’à ${max} Mo.`;
+      case "ja":
+        return `このテキストは大きすぎるため、追加されませんでした。貼り付けるテキストは ${max} MB までです。`;
+      case "ko":
+        return `이 텍스트는 너무 커서 추가하지 않았어요. 붙여 넣는 텍스트는 ${max}MB까지 넣을 수 있어요.`;
+      case "pt-BR":
+        return `Esse texto é grande demais, então não foi adicionado. Um texto colado pode ter até ${max} MB.`;
+      case "ru":
+        return `Этот текст слишком большой, поэтому он не добавлен. Вставленный текст может занимать до ${max} МБ.`;
+      case "vi":
+        return `Văn bản đó quá lớn nên chưa được thêm. Văn bản dán vào tối đa ${max} MB.`;
+      case "zh-Hans":
+        return `该文本太大，未添加。粘贴的文本最大 ${max} MB。`;
+      case "zh-Hant":
+        return `該文字太大，未新增。貼上的文字最大 ${max} MB。`;
+      case "en-XA":
+        return `[Ţĥáţ ţéẋţ îš ţöö ļáŕĝé, šö îţ ŵáš ñöţ áððéð. Þášţéð ţéẋţ çáñ ƀé ûþ ţö ${max} ṀƁ. ~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮That text is too large, so it was not added. Pasted text can be up to ‬${max}‮ MB.‬`;
+    }
+    return `That text is too large, so it was not added. Pasted text can be up to ${max} MB.`;
   }
   function composerTooLargeForHome() {
     switch (currentLanguage()) {
@@ -190514,8 +190578,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     composerHintReplaces,
     composerHintSendsAsNew,
     composerLines,
+    composerPictureTooBig,
     composerPicturesBudget,
     composerReplacesLast,
+    composerTextTooBig,
     composerTooLargeForHome,
     composerTooLongShorten,
     composerWordsOnly,
@@ -195929,8 +195995,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "composerHintReplaces": [],
     "composerHintSendsAsNew": [],
     "composerLines": ["count"],
+    "composerPictureTooBig": ["max"],
     "composerPicturesBudget": ["max"],
     "composerReplacesLast": [],
+    "composerTextTooBig": ["max"],
     "composerTooLargeForHome": [],
     "composerTooLongShorten": [],
     "composerWordsOnly": [],
