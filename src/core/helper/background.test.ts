@@ -25,13 +25,16 @@ import {
   agentProbe,
   type BackgroundContext,
   BackgroundRestoreError,
+  backgroundService,
   disposeWorkerRecovery,
   keepWorkerRecovery,
   moveInBackground,
+  pauseInstalledWorker,
   pauseNewerWork,
   readInstalled,
   recoverWorker,
   retireStrays,
+  rewriteInBackground,
   serviceLabel,
   servicePlist,
   stageWorkerRecovery,
@@ -321,6 +324,25 @@ describe("running in the background on Windows", () => {
     };
     return { ctx, asked };
   }
+
+  it("does not pause or queue a stop for an already disabled Windows task", async () => {
+    const { ctx, asked } = windowsContext();
+    if (!("schtasks" in ctx)) throw new Error("Expected Task Scheduler");
+    const service = backgroundService(ctx, serviceLabel(ctx.flavor));
+    rewriteInBackground(ctx, service, { launcher: PC_LAUNCHER, app: null, env: {} });
+    const registered = readFileSync(service.file)
+      .toString("utf16le")
+      .replace(/(<Settings>[\s\S]*?<Enabled>)true/, "$1false");
+    const schtasks = async (args: readonly string[]) => {
+      asked.push([...args]);
+      return { ok: true, output: registered };
+    };
+    await expect(pauseInstalledWorker({ ...ctx, schtasks }, service)).resolves.toBe("unchanged");
+    expect(asked).toEqual([["/Query", "/TN", service.label, "/XML"]]);
+    expect(existsSync(join(ctx.dataDir, RUN_STOP_FILE))).toBe(false);
+    expect(workerRecoveryPending(ctx.dataDir)).toBe(false);
+    expect(readInstalled(ctx.dataDir).service).toEqual(service);
+  });
 
   it("restores a refused registration when Windows confirms the replacement task never existed", async () => {
     const { ctx } = windowsContext();

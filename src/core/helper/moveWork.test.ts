@@ -205,6 +205,7 @@ describe("Infinitary's run that finds its work in Firstmate 3000's folder", () =
     "stale Task Scheduler launcher",
     "inactive systemd unit",
     "systemd unit missing its login link",
+    "systemd unit loaded from a foreign fragment",
     "disabled Task Scheduler task",
     "Task Scheduler task without logon",
     "Task Scheduler task for another account",
@@ -270,7 +271,8 @@ describe("Infinitary's run that finds its work in Firstmate 3000's folder", () =
           },
         };
     const service = backgroundService(context, OWN_LABEL);
-    resolved = service.file;
+    const foreign = manager === "systemd unit loaded from a foreign fragment";
+    resolved = foreign ? join(at.older, "different.service") : service.file;
     if (linux) {
       mkdirSync(dirname(service.file), { recursive: true });
       writeFileSync(
@@ -301,6 +303,17 @@ describe("Infinitary's run that finds its work in Firstmate 3000's folder", () =
         env: {},
         log: () => {},
       });
+    if (foreign) {
+      const before = readFileSync(service.file);
+      expect(await handover()).toBe(false);
+      expect(readFileSync(service.file)).toEqual(before);
+      expect(orders.filter((args) => args[1] === "restart" || args[1] === "daemon-reload")).toEqual(
+        [],
+      );
+      expect(readWorkerHandover(at.own)).toEqual({ revision });
+      expect(workerInstallRevision(work)).toBe(revision);
+      resolved = service.file;
+    }
     if (refused) {
       expect(await handover()).toBe(false);
       expect(readWorkerHandover(at.own)).toEqual({ revision });

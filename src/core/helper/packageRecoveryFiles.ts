@@ -5,6 +5,7 @@ import { writePrivate } from "../devices/identity";
 import { PACKAGE_TYPE_FILE, shellWord } from "../update/linuxInstall";
 import { disposalBackupIdentity, runAgentEnv, type Service, serviceUnit } from "./background";
 import { appLauncher } from "./launcher";
+import { safeWorkerUnitEffects } from "./systemdRoute";
 
 export function packageRestorePairs(dataDir: string, previous: string, service: Service) {
   const pairs = [service.file, join(dataDir, "installed.json")].map((to, index) => ({
@@ -57,17 +58,14 @@ export function unitBelongsToFolder(dataDir: string, unit: string): boolean {
   return workerUnitTextBelongsToFolder(dataDir, readFileSync(unit, "utf8"));
 }
 
-export function workerUnitTextBelongsToFolder(dataDir: string, text: string): boolean {
-  return (
-    packageUnitRoute(text) ===
-    packageUnitRoute(
-      serviceUnit({
-        dataDir,
-        launcher: { executable: "", args: [] },
-        env: {},
-      }),
-    )
+export function workerFolderRoute(dataDir: string): string {
+  return packageUnitRoute(
+    serviceUnit({ dataDir, launcher: { executable: "", args: [] }, env: {} }),
   );
+}
+
+export function workerUnitTextBelongsToFolder(dataDir: string, text: string): boolean {
+  return safeWorkerUnitEffects(text) && packageUnitRoute(text) === workerFolderRoute(dataDir);
 }
 
 export function unitStartsApp(dataDir: string, unit: string, app: string): boolean {

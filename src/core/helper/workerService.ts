@@ -3,16 +3,18 @@ import { join } from "node:path";
 import { APP_IDENTITIES, OWN_IDENTITY } from "@shared/codeNames";
 import type { HandoverProcess } from "../folderMove/takeOver";
 import type { BackgroundContext, Service } from "./background";
+import { linuxPackageRunBinary, realpathSyncOrSelf } from "./launcher";
 import { unitBelongsToFolder, workerUnitTextBelongsToFolder } from "./packageRecoveryFiles";
 import {
   effectiveLinuxUnit,
   ownLoginLink,
+  systemdActivity,
   systemdLifecycle,
   systemdUserUnits,
   wantedBy,
 } from "./serviceLifecycle";
 
-import { routeInUnit, sameSystemdRoute } from "./systemdRoute";
+import { routeInUnit, safeWorkerUnitEffects, sameSystemdRoute } from "./systemdRoute";
 
 function managerOf(context: Extract<BackgroundContext, { systemctl: unknown }>) {
   return systemdLifecycle(context.systemctl, context.uid, context.runtime);
@@ -91,13 +93,17 @@ export async function pausedRunDefinition(
     return null;
   const text = readFileSync(service.file, "utf8");
   const commands = routeInUnit(text).commands.ExecStart;
-  const processArgs = [holder.command.program, ...holder.command.args];
-  if (
-    commands.length !== 1 ||
-    JSON.stringify(commands[0]?.map((arg) => arg.replace(/\$\$/g, "$"))) !==
-      JSON.stringify(processArgs)
-  )
-    return null;
+  const start = commands[0]?.map((arg) => arg.replace(/\$\$/g, "$"));
+  if (commands.length !== 1 || !start?.[0]) return null;
+  const [launcher, ...args] = start;
+  const actual = realpathSyncOrSelf(holder.command.program);
+  const direct = realpathSyncOrSelf(launcher) === actual;
+  const wrapped = linuxPackageRunBinary(launcher) === actual;
+  const actualArgs =
+    wrapped && holder.command.args[0] === "--no-sandbox"
+      ? holder.command.args.slice(1)
+      : holder.command.args;
+  if (!(direct || wrapped) || JSON.stringify(args) !== JSON.stringify(actualArgs)) return null;
   if ((await linuxMainPid(context, service)) !== holder.pid) return null;
   return (await loadedRunDefinition(context, service, text)) ? text : null;
 }
@@ -107,7 +113,7 @@ export async function loadedRunDefinition(
   service: Service,
   text: string,
 ): Promise<boolean> {
-  if (!runServiceFile(context, service)) return false;
+  if (!runServiceFile(context, service) || !safeWorkerUnitEffects(text)) return false;
   const state = await effectiveLinuxUnit(context.systemctl, service);
   if (!state?.loaded || !state.atFile || !state.current) return false;
   if (!state.noOverrides) {
@@ -129,6 +135,26 @@ async function linuxMainPid(context: LinuxBackground, service: Service): Promise
     service.label,
   ]);
   return main.ok && /^[0-9]+$/.test(main.output.trim()) ? Number(main.output.trim()) : null;
+}
+
+/** A handover can repair its old folder's definition, never a foreign unit or login link. */
+export async function linuxHandoverSlot(
+  context: LinuxBackground,
+  service: Service,
+  previousFolder?: string,
+): Promise<LinuxBackground | null> {
+  try {
+    ownLoginLink(service.file);
+    const found =
+      previousFolder && unitBelongsToFolder(previousFolder, service.file)
+        ? { ...context, dataDir: previousFolder }
+        : context;
+    if ((await effectiveWorkerRoute(found, service, true)) === "refused") return null;
+    ownLoginLink(service.file);
+    return found;
+  } catch {
+    return null;
+  }
 }
 
 export async function acknowledgeWorkerDefinition(
@@ -165,6 +191,17 @@ export async function retireLinuxWorker(
       } else {
         const state = await effectiveLinuxUnit(context.systemctl, service);
         if (!state || (!state.absent && !state.atFile)) return false;
+        if (!state.absent) {
+          // The removed definition cannot prove who owns a still-running job.
+          const activity = await context.systemctl([
+            "--user",
+            "show",
+            "--property=ActiveState",
+            "--value",
+            service.label,
+          ]);
+          if (!activity.ok || systemdActivity(activity.output) !== "stopped") return false;
+        }
       }
     }
     if (exists() && (!present || !unitBelongsToFolder(dataDir, service.file))) return false;

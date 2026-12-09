@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import type { FolderMove } from "@core/folderMove/due";
 import type { TakeOverDeps } from "@core/folderMove/takeOver";
-import { pauseInBackground, resumeInBackground, writeInstalled } from "@core/helper/background";
+import { handoverAgentPauses, writeInstalled } from "@core/helper/background";
 import { helperPlace } from "@core/helper/place";
 import { isProfileRetired } from "@core/storage/retiredProfile";
 import { workLabelOf } from "@shared/codeNames";
@@ -136,8 +136,7 @@ function olderFolder(answer?: string) {
     hostname: HOSTNAME,
     programs: PROGRAMS,
     runsUnder: () => false,
-    unloadAgent: (service) => pauseInBackground(background, service),
-    resumeAgent: (service) => resumeInBackground(background, service),
+    ...handoverAgentPauses(background),
     waitMs: 5000,
   };
   const printed: string[] = [];

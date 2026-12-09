@@ -1,5 +1,5 @@
-import { existsSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { existsSync, readFileSync, realpathSync } from "node:fs";
+import { basename, dirname, isAbsolute, join } from "node:path";
 import { hostEnv } from "../hostEnv";
 import { type LinuxInstallation, readLinuxInstallation } from "../update/linuxInstall";
 import type { LinuxPackage } from "../update/releaseBuilds";
@@ -95,4 +95,41 @@ function launcherOf(installation: LinuxInstallation, resourcesDir: string): stri
   if (!installation.package || !LAUNCHER_PACKAGES.has(installation.package)) return undefined;
   const launcher = join(resourcesDir, "launcher", LINUX_COMMAND);
   return existsSync(launcher) ? launcher : undefined;
+}
+
+/** Checkout Electron is only ours with that checkout's own application entry. */
+export function isLinuxCheckoutLaunch(executable: string, checkout: string | undefined): boolean {
+  if (!checkout || !isAbsolute(checkout) || basename(executable) !== "electron") return false;
+  try {
+    const manifest = JSON.parse(readFileSync(join(checkout, "package.json"), "utf8"));
+    return (
+      (manifest.name === "infinitary" || manifest.name === "firstmate-3000") &&
+      manifest.main === "./out/main/index.js" &&
+      existsSync(join(checkout, manifest.main)) &&
+      realpathSync(executable) ===
+        realpathSync(join(checkout, "node_modules/electron/dist/electron"))
+    );
+  } catch {
+    return false;
+  }
+}
+
+/** `personLauncher` may exec the system package binary; do not follow arbitrary wrappers. */
+export function linuxPackageRunBinary(launcher: string): string | undefined {
+  const resolved = realpathSyncOrSelf(launcher);
+  if (resolved === "/opt/infinitary/resources/launcher/infinitary")
+    return "/opt/infinitary/infinitary";
+  if (resolved.startsWith("/nix/store/") && resolved.endsWith("/bin/infinitary")) {
+    const binary = join(dirname(dirname(resolved)), "lib/infinitary/infinitary");
+    if (existsSync(binary)) return binary;
+  }
+  return undefined;
+}
+
+export function realpathSyncOrSelf(path: string): string {
+  try {
+    return realpathSync(path);
+  } catch {
+    return path;
+  }
 }

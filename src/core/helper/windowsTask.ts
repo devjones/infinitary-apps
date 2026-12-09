@@ -468,6 +468,52 @@ export async function removeRunTask(
   return was;
 }
 
+async function registeredWorkerTask(schtasks: Schtasks, task: { label: string; file: string }) {
+  const registered = await schtasks(["/Query", "/TN", task.label, "/XML"], "unicode-xml");
+  if (!registered.ok)
+    return { kind: (await schtasks.lookup?.(task.label)) === "gone" ? "gone" : "unknown" } as const;
+  const saved = taskAction(readFileSync(task.file).toString("utf16le"));
+  const found = taskAction(registered.output);
+  return saved && found && saved.command === found.command && saved.args === found.args
+    ? ({ kind: "owned", xml: registered.output } as const)
+    : ({ kind: "unknown" } as const);
+}
+
+/** Preserve a disabled task: a successful second disable did not pause it. */
+export async function pauseWorkTask(
+  schtasks: Schtasks,
+  task: { label: string; file: string },
+): Promise<"paused" | "unchanged" | "refused"> {
+  const found = await registeredWorkerTask(schtasks, task).catch(
+    () => ({ kind: "unknown" }) as const,
+  );
+  if (found.kind === "gone") return "unchanged";
+  if (found.kind !== "owned") return "refused";
+  const settings = /<Settings(?:\s[^>]*)?>([\s\S]*?)<\/Settings>/.exec(found.xml)?.[1];
+  if (!settings) return "refused";
+  const enabled = /<Enabled>\s*([^<]*)\s*<\/Enabled>/.exec(settings)?.[1]?.trim();
+  if (enabled === "false" || enabled === "0") return "unchanged";
+  if (enabled !== undefined && enabled !== "true" && enabled !== "1") return "refused";
+  const disabled = await schtasks(["/Change", "/TN", task.label, "/DISABLE"]);
+  return disabled.ok
+    ? "paused"
+    : (await schtasks.lookup?.(task.label)) === "gone"
+      ? "unchanged"
+      : "refused";
+}
+
+/** Retire only the task whose registered action matches this worker's saved definition. */
+export async function retireWorkTask(
+  schtasks: Schtasks,
+  task: { label: string; file: string },
+): Promise<boolean> {
+  const registered = await registeredWorkerTask(schtasks, task);
+  if (registered.kind === "unknown") return false;
+  if (registered.kind === "owned") await removeRunTask(schtasks, task);
+  else rmSync(task.file, { force: true });
+  return true;
+}
+
 /**
  * Task Scheduler's own answer for one task in its root folder, through its
  * scripting interface in Windows' own PowerShell: its not-found error

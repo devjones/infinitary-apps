@@ -72,13 +72,15 @@ It refuses, changing nothing, where the system has no confirmation to ask, as on
 The window's program runs the reset (`runReset`, `src/main/reset/running.ts`) once the system confirms the person.
 An unreachable home does not hold up the reset, but unfinished local worker cleanup keeps the wipe unarmed:
 
-1. The first mate undoes what its own side set up elsewhere (`prepareReset`, `src/core/reset/prepare.ts`): it keeps a removal record of each paired computer no connection reaches now ("Computers out of reach"), then removes its paired phones and computers while the connection still runs, so a connected one hears it was removed; discards each open task, so its registered stops and keeps run, and waits for them and for the working copies those closes handed back to the worktree pool; removes each kept job with its own remove; undoes what it set in projects outside its folder ("Your projects"); signs out its accounts; removes its integrations, revoking a sign-in where the service offers it; and signs the built-in Tailscale device out when enabled, expiring its key so it can no longer connect (its entry stays listed in the Tailscale admin console until someone removes it there).
-2. On the person's own folder of a flavor, the program leaves the home this computer runs work for (`leaveWorkHome`, `src/main/reset/workHome.ts`).
+1. On the person's own folder of a flavor, the program leaves the home this computer runs work for (`leaveWorkHome`, `src/main/reset/workHome.ts`).
    It holds worker maintenance while pausing the run, departing and cleaning up.
    It sends Leave only while remote access is allowed.
-   If worker retirement or deferred sign-out still needs the folder, it leaves the records for recovery and does not mark the folder for wiping.
+   A manual worker signs out locally without creating a service; an installed worker may finish sign-out from its own verified entry.
+   If local cleanup cannot finish, Reset Infinitary reports an unfinished reset and keeps the recovery records.
+   It does not run first-mate preparation or mark the folder for wiping until cleanup succeeds.
    The work's working copies sit inside the data folder, so the next start deletes them with it, unmerged work included.
    A home that did not receive Leave still lists this computer until it is removed there.
+2. The first mate undoes what its own side set up elsewhere (`prepareReset`, `src/core/reset/prepare.ts`): it keeps a removal record of each paired computer no connection reaches now ("Computers out of reach"), then removes its paired phones and computers while the connection still runs, so a connected one hears it was removed; discards each open task, so its registered stops and keeps run, and waits for them and for the working copies those closes handed back to the worktree pool; removes each kept job with its own remove; undoes what it set in projects outside its folder ("Your projects"); signs out its accounts; removes its integrations, revoking a sign-in where the service offers it; and signs the built-in Tailscale device out when enabled, expiring its key so it can no longer connect (its entry stays listed in the Tailscale admin console until someone removes it there).
 3. It writes the mark beside the folder, naming every outside kind still to clear, then clears what it reaches now ("Outside the folder").
 4. It writes the mark again, naming only the outside kinds the next start still clears.
 5. It stops the first mate - beside a command, whichever run holds the folder, with its starter let go for good (`Shell.stopForReset`).

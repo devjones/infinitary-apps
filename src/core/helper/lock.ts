@@ -241,7 +241,7 @@ export const STOPPED_RUN_WAIT_MS = 15_000;
 /**
  * Takes the folder once the process holding it lets it go, trying until
  * `waitMs` has passed; null while it is still held then. What a command
- * does after it stopped the background's run (`pauseInBackground`).
+ * does after it stopped the background's run (`pauseInstalledWorker`).
  */
 export async function takeFolderWithin(
   dir: string,

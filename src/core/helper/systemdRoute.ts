@@ -1,20 +1,48 @@
 import { execFile } from "node:child_process";
+import { userInfo } from "node:os";
 import { isAbsolute } from "node:path";
 import { z } from "zod";
 import { hostEnv } from "../hostEnv";
 
 const SYSTEMD = "org.freedesktop.systemd1";
-const commands = ["ExecStart", "ExecCondition", "ExecStartPre"] as const;
+const commands = [
+  "ExecStart",
+  "ExecCondition",
+  "ExecStartPre",
+  "ExecStartPost",
+  "ExecStop",
+  "ExecStopPost",
+] as const;
+const routingProperties = [
+  "EnvironmentFiles",
+  "PassEnvironment",
+  "BindPaths",
+  "BindReadOnlyPaths",
+  "TemporaryFileSystem",
+  "MountImages",
+  "ExtensionImages",
+  "ExtensionDirectories",
+] as const;
+// These directives can move files or run another command even when the
+// worker's own ExecStart and enrollment paths stay the same.
+export const unsupportedWorkerEffects =
+  "ExecStop(Post)?|ExecStartPost|Bind(ReadOnly)?Paths|TemporaryFileSystem|MountImages|ExtensionImages|ExtensionDirectories|RootDirectory|RootImage|ProtectHome|WorkingDirectory|EnvironmentFile|PassEnvironment";
+const unexpectedEffect = new RegExp(`^\\s*(${unsupportedWorkerEffects})\\s*=`, "m");
+
+export function safeWorkerUnitEffects(text: string): boolean {
+  return !unexpectedEffect.test(text);
+}
+
 const properties = [
   ...commands,
   // i18n-exempt: a systemd D-Bus property name, not displayed text.
   "Environment",
-  "EnvironmentFiles",
-  "PassEnvironment",
   "UnsetEnvironment",
   "WorkingDirectory",
   "RootDirectory",
   "RootImage",
+  "ProtectHome",
+  ...routingProperties,
 ] as const;
 
 const commandEntry = z.tuple([z.string(), z.array(z.string()), z.boolean()]).rest(z.unknown());
@@ -28,7 +56,7 @@ export type SystemdRoute = {
 
 export type ReadSystemdRoute = (label: string) => Promise<SystemdRoute | null>;
 
-export function systemdRouteReader(program: string): ReadSystemdRoute {
+export function systemdRouteReader(program: string, home = userInfo().homedir): ReadSystemdRoute {
   const read = (args: string[]) =>
     new Promise<string | null>((resolve) => {
       execFile(
@@ -47,7 +75,7 @@ export function systemdRouteReader(program: string): ReadSystemdRoute {
         `${SYSTEMD}.Manager`,
         "GetUnit",
         "s",
-        label,
+        label.endsWith(".service") ? label : `${label}.service`,
       ]);
       const path =
         object &&
@@ -58,12 +86,17 @@ export function systemdRouteReader(program: string): ReadSystemdRoute {
       if (!raw) return null;
       const lines = raw.split("\n").map((line) => values.parse(JSON.parse(line)));
       if (lines.length !== properties.length) return null;
-      const [start, condition, preStart, env, envFiles, pass, unset, work, root, image] = lines.map(
-        (line) => line.data,
-      );
-      if ([envFiles, pass].some((entries) => !Array.isArray(entries) || entries.length !== 0))
+      const data = new Map(properties.map((property, index) => [property, lines[index]?.data]));
+      if (routingProperties.some((name) => !z.array(z.never()).safeParse(data.get(name)).success))
         return null;
-      if ([work, root, image].some((directory) => directory !== "")) return null;
+      // The user manager runs in the account's home when no directory is set.
+      if (!["", "~", home].includes(z.string().parse(data.get("WorkingDirectory")))) return null;
+      if (
+        data.get("RootDirectory") !== "" ||
+        data.get("RootImage") !== "" ||
+        data.get("ProtectHome") !== "no"
+      )
+        return null;
       const argv = (data: unknown) =>
         z
           .array(commandEntry)
@@ -74,17 +107,27 @@ export function systemdRouteReader(program: string): ReadSystemdRoute {
             return args;
           });
       return {
-        commands: {
-          ExecStart: argv(start),
-          ExecCondition: argv(condition),
-          ExecStartPre: argv(preStart),
-        },
-        environment: z.array(z.string()).parse(env),
-        unsetEnvironment: z.array(z.string()).parse(unset),
+        commands: readCommands((name) => argv(data.get(name))),
+        // i18n-exempt: a systemd D-Bus property name, not displayed text.
+        environment: z.array(z.string()).parse(data.get("Environment")),
+        unsetEnvironment: z.array(z.string()).parse(data.get("UnsetEnvironment")),
       };
     } catch {
       return null;
     }
+  };
+}
+
+function readCommands(
+  read: (key: (typeof commands)[number]) => readonly (readonly string[])[],
+): SystemdRoute["commands"] {
+  return {
+    ExecStart: read("ExecStart"),
+    ExecCondition: read("ExecCondition"),
+    ExecStartPre: read("ExecStartPre"),
+    ExecStartPost: read("ExecStartPost"),
+    ExecStop: read("ExecStop"),
+    ExecStopPost: read("ExecStopPost"),
   };
 }
 
@@ -115,11 +158,7 @@ export function routeInUnit(text: string): SystemdRoute {
       .filter((line) => line.startsWith(`${key}=`))
       .map((line) => line.slice(key.length + 1));
   return {
-    commands: {
-      ExecStart: entries("ExecStart").map(unitWords),
-      ExecCondition: entries("ExecCondition").map(unitWords),
-      ExecStartPre: entries("ExecStartPre").map(unitWords),
-    },
+    commands: readCommands((name) => entries(name).map(unitWords)),
     // i18n-exempt: a systemd unit directive, not displayed text.
     environment: entries("Environment").flatMap(unitWords).sort(),
     unsetEnvironment: entries("UnsetEnvironment").flatMap(unitWords).sort(),

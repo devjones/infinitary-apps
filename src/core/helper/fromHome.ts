@@ -143,25 +143,23 @@ export async function updateFromHome(
       background && "systemctl" in background ? await linuxReadiness(background) : undefined;
     if (signal?.aborted) return restricted();
     const before = readInstalled(dataDir);
-    const release = await takeFolder(context, before.service);
+    const held = await takeFolder(context, before.service);
     if (signal?.aborted) {
-      if (release) {
-        release();
-        if (before.service && background) await resumePausedWorker(background, before.service);
-      }
+      held?.release();
+      await held?.resume();
       return restricted();
     }
-    if (!release) return { firstmate: "refused", reason: "busy" };
+    if (!held) return { firstmate: "refused", reason: "busy" };
+    const { release, resume } = held;
     const current = new JoinedHome(dataDir, () => {}).read();
     if (!current || !expectedHere(current.grant, context.expected)) {
       release();
-      if (before.service && background && workerPausePending(dataDir))
-        await resumePausedWorker(background, before.service);
+      await resume();
       return { firstmate: "refused", reason: "not-joined" };
     }
     if (trialInProgress(dataDir, true, workerPausePending(dataDir))) {
       release();
-      if (before.service && background) await resumePausedWorker(background, before.service);
+      await resume();
       return { firstmate: "refused", reason: "busy" };
     }
     const watch = background && before.service ? trialWatchOf(background, before.service) : null;
@@ -252,7 +250,7 @@ export async function updateFromHome(
       if (staged && background) await recoverWorker(background, true);
       else {
         if (aside.length) putBack(aside, previous);
-        if (before.service && background) await resumePausedWorker(background, before.service);
+        await resume();
       }
       return signal?.aborted ? restricted() : { firstmate: "refused", reason: "not-kept" };
     }
@@ -314,8 +312,7 @@ export async function updateFromHome(
       if (watch && !disarm()) return restricted();
       rmSync(kept, { recursive: true, force: true });
       if (aside.length) putBack(aside, previous);
-      if (restored && before.service && background)
-        await resumePausedWorker(background, before.service);
+      if (restored) await resume();
       return restricted();
     }
     if (
@@ -326,7 +323,7 @@ export async function updateFromHome(
       if (watch && !disarm()) return { firstmate: "refused", reason: "not-kept" };
       rmSync(kept, { recursive: true, force: true });
       if (aside.length) putBack(aside, previous);
-      if (before.service) await resumePausedWorker(background, before.service);
+      await resume();
       return { firstmate: "refused", reason: "not-kept" };
     }
     // A copy under another name - the app on the other side of the Infinitary
@@ -340,7 +337,7 @@ export async function updateFromHome(
         if (watch || signal) {
           if (watch && !disarm()) return { firstmate: "refused", reason: "not-kept" };
           if (aside.length) putBack(aside, previous);
-          if (before.service && background) await resumePausedWorker(background, before.service);
+          await resume();
         }
         return { firstmate: "refused", reason: "not-kept" };
       }
@@ -387,20 +384,18 @@ export async function restartInstalled(
     const readiness =
       background && "systemctl" in background ? await linuxReadiness(background) : undefined;
     const before = readInstalled(dataDir);
-    const release = await takeFolder(context, before.service);
+    const held = await takeFolder(context, before.service);
     if (signal?.aborted) {
-      if (release) {
-        release();
-        if (before.service && background) await resumePausedWorker(background, before.service);
-      }
+      held?.release();
+      await held?.resume();
       return restricted();
     }
-    if (!release) return { firstmate: "refused", reason: "busy" };
+    if (!held) return { firstmate: "refused", reason: "busy" };
+    const { release, resume } = held;
     const current = new JoinedHome(dataDir, () => {}).read();
     if (!current || !expectedHere(current.grant, context.expected)) {
       release();
-      if (before.service && background && workerPausePending(dataDir))
-        await resumePausedWorker(background, before.service);
+      await resume();
       return { firstmate: "refused", reason: "not-joined" };
     }
     release();
@@ -426,8 +421,7 @@ export async function restartInstalled(
           return signal?.aborted ? null : ("failed" as const);
         })
       : "none";
-    if (restored && before.service && background && workerPausePending(dataDir))
-      await resumePausedWorker(background, before.service);
+    if (restored && workerPausePending(dataDir)) await resume();
     if (state === null) return restricted();
     if (signal && (state === "failed" || state === "unavailable" || state === "unknown"))
       return { firstmate: "refused", reason: "failed" };
@@ -506,20 +500,14 @@ export async function removeFromHome(context: FromHomeContext): Promise<WorkOutc
       !lstatSync(service.file, { throwIfNoEntry: false })
         ? null
         : service;
-    const release = await takeFolder(context, pausedService);
+    const held = await takeFolder(context, pausedService);
     if (signal?.aborted) {
-      if (release) {
-        release();
-        if (
-          pausedService &&
-          background &&
-          ownsPackageRemovalService(dataDir, background, pausedService)
-        )
-          await resumePausedWorker(background, pausedService);
-      }
+      held?.release();
+      await held?.resume();
       return restricted();
     }
-    if (!release) return { firstmate: "refused", reason: "busy" };
+    if (!held) return { firstmate: "refused", reason: "busy" };
+    const { release } = held;
     let outcome: WorkOutcome;
     let claudeLater = false;
     try {
@@ -588,19 +576,30 @@ function expectedHere(grant: DeviceGrant, expected: ExpectedHome): boolean {
 async function takeFolder(
   context: FromHomeContext,
   service: Service | null,
-): Promise<(() => void) | null> {
+): Promise<{ release: () => void; resume: () => Promise<unknown> } | null> {
   const { background, dataDir, signal } = context;
   if (signal?.aborted) return null;
-  if (service && background) {
-    if (!ownsPackageRemovalService(dataDir, background, service)) return null;
-    if (!(await pauseInstalledWorker(background, service, signal))) return null;
-  }
+  const pause =
+    service && background
+      ? ownsPackageRemovalService(dataDir, background, service)
+        ? await pauseInstalledWorker(background, service, signal)
+        : "refused"
+      : "unchanged";
+  if (pause === "refused") return null;
+  const resume = async () => {
+    if (
+      pause === "paused" &&
+      service &&
+      background &&
+      ownsPackageRemovalService(dataDir, background, service)
+    )
+      await resumePausedWorker(background, service);
+  };
   const release = await takeFolderWithin(
     dataDir,
     context.lockWaitMs ?? STOPPED_RUN_WAIT_MS,
     signal,
   );
-  if (!release && service && background && ownsPackageRemovalService(dataDir, background, service))
-    await resumePausedWorker(background, service);
-  return release;
+  if (!release) await resume();
+  return release ? { release, resume } : null;
 }

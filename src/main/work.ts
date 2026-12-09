@@ -6,7 +6,6 @@ import { runCli } from "@core/helper/cli";
 import { buildIdentityOf } from "@core/helper/sourceBuild";
 import { watchRunStop } from "@core/helper/windowsTask";
 import { helperWords } from "@core/helper/words";
-import type { HostKeychain } from "@core/host";
 import { fseventsdHelperPath } from "@core/placed/fseventsdAutoRestart";
 import { dataFolderRefusal } from "@core/storage/dataFolderRefusal";
 import { keepDataFolderPrivate } from "@core/storage/ownerOnly";
@@ -22,6 +21,7 @@ import { hostProbes } from "./host/hostProbes";
 import { nativeStandbyLock } from "./host/nativeSecrets";
 import { createSetAsideProcessSpawner } from "./host/setAsideProcess";
 import { createTaskBrowserHost } from "./host/taskBrowser";
+import { workerKeychain } from "./host/workerKeychain";
 import { startOwnDisplay, xvfbFailedWords } from "./ownDisplay";
 import { followProcessesGone } from "./processesGone";
 import { openWindowOnReopen } from "./runReopen";
@@ -74,25 +74,6 @@ function noteToLog(dataDir: () => string): void {
   console.info = note("info");
   console.debug = note("debug");
   console.warn = note("warn");
-}
-
-/**
- * This Mac's saved passwords, where Claude Code keeps its login, read the way
- * the app reads its own (./host/keychainProcess.ts) and loaded with the first
- * read, so a computer that never signs in to Claude never loads it. It
- * offers no unlock: nothing here ever lets macOS ask (docs/helper.md, "Its
- * own sign-ins").
- */
-function savedPasswords(mainDir: string): HostKeychain {
-  let loaded: Promise<HostKeychain> | undefined;
-  const keychain = () =>
-    (loaded ??= import("./host/electronKeychain").then(({ createElectronKeychain }) =>
-      createElectronKeychain(join(mainDir, "keychainProcessMain.js")),
-    ));
-  return {
-    findGenericPassword: async (query) => (await keychain()).findGenericPassword(query),
-    readGenericPassword: async (query) => (await keychain()).readGenericPassword(query),
-  };
 }
 
 /** The commands that live past Chromium's start, and so need a display to draw on. */
@@ -281,7 +262,7 @@ export function runWorkMode(args: readonly string[], mainDir: string): void {
     },
     // A run whose data a test isolated reads no saved passwords, so no test
     // ever reads the Claude login of the person running it.
-    ...(hostPlatform() === "darwin" && !isolated ? { keychain: savedPasswords(mainDir) } : {}),
+    ...(hostPlatform() === "darwin" && !isolated ? { keychain: workerKeychain(mainDir) } : {}),
     // This computer's own lock for the secrets kept with its copy
     // (docs/devices.md, "Secrets on a computer that keeps a copy"), never in
     // a run a test isolated, which keeps no Secrets of the person's.

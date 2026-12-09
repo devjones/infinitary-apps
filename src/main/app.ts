@@ -616,6 +616,7 @@ export async function startApp(
     // same step as it took the lock.
     if (privacy?.temp && !besideRun && !windowless) await clearPrivateTemp(privacy.temp);
     const resets = resetsFor({
+      mainDir,
       ...{ dataDir, choice: userDataChoice, starter, work, isolated: Boolean(isolatedUserDataDir) },
       countsStarts: !windowless && !move && !besideRun && app.getPath("userData") === dataDir,
       relaunch: (args) => relaunchWith(args, besideRun ? process.env.APPIMAGE : undefined),

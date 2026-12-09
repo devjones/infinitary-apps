@@ -1,8 +1,15 @@
 import { existsSync } from "node:fs";
 import { createKeyIdentity } from "@core/devices/identity";
 import { JoinedHome } from "@core/devices/joinedHome";
+import {
+  backgroundService,
+  readInstalled,
+  rewriteInBackground,
+  serviceLabel,
+} from "@core/helper/background";
 import { workerMaintenanceClaim } from "@core/helper/workerMaintenance";
 import { describe, expect, it } from "vitest";
+import { claudeOnComputer } from "../../../tests/helpers/computerClaude";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { leaveWorkHome, type WorkHomeSeams } from "./workHome";
 
@@ -90,6 +97,68 @@ describe("leaving the home this computer works for", () => {
     }
     await expect(leaveWorkHome(input, seams)).resolves.toBe(true);
     expect(joined.readStrict()).toBeNull();
+    expect(heard).toEqual([]);
+  });
+
+  it("finishes a restricted manual worker's deferred sign-out on a local reset retry", async () => {
+    const dataDir = joinedWork();
+    const { heard, seams } = home(true);
+    const claude = claudeOnComputer(dataDir, "made");
+    await claude.signIn;
+    const joined = new JoinedHome(dataDir, () => {});
+    const input = { dataDir, background: null, signal: AbortSignal.abort() };
+    await expect(leaveWorkHome(input, seams)).resolves.toBe(false);
+    expect(joined.unfinished()).not.toBeNull();
+    const refused = async () => "not-signed-out" as const;
+    await expect(leaveWorkHome({ ...input, signOutClaude: refused }, seams)).resolves.toBe(false);
+    expect(claude.signedIn()).toBe(true);
+    expect(joined.unfinished()).not.toBeNull();
+    await expect(
+      leaveWorkHome({ ...input, signOutClaude: claude.signOutClaude }, seams),
+    ).resolves.toBe(true);
+    expect(claude.signedIn()).toBe(false);
+    expect(joined.unfinished()).toBeNull();
+    expect(readInstalled(dataDir).service).toBeNull();
+    expect(heard).toEqual([]);
+  });
+
+  it("signs out a stopped installed worker on reset without starting it", async () => {
+    const dataDir = joinedWork();
+    const { heard, seams } = home(true);
+    const claude = claudeOnComputer(dataDir, "made");
+    await claude.signIn;
+    const commands: string[] = [];
+    const background = {
+      dataDir,
+      flavor: "release" as const,
+      homeDir: scratchDir("inf-reset-worker-launchd-"),
+      uid: 502,
+      launchctl: async ([command]: readonly string[]) => {
+        if (command) commands.push(command);
+        return { ok: false, output: "No such process", code: 113 };
+      },
+    };
+    const service = backgroundService(background, serviceLabel(background.flavor));
+    rewriteInBackground(background, service, {
+      launcher: { executable: process.execPath, args: [] },
+      app: null,
+      env: {},
+    });
+    await expect(
+      leaveWorkHome(
+        {
+          dataDir,
+          background,
+          signOutClaude: claude.signOutClaude,
+          signal: AbortSignal.abort(),
+        },
+        seams,
+      ),
+    ).resolves.toBe(true);
+    expect(commands).toContain("print");
+    expect(commands).not.toContain("bootstrap");
+    expect(claude.signedIn()).toBe(false);
+    expect(readInstalled(dataDir).service).toBeNull();
     expect(heard).toEqual([]);
   });
 

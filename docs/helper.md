@@ -598,8 +598,10 @@ An update refused before activation leaves the previous executable selected.
 A manual worker gets no new service.
 It can finish an acknowledged rollback without needing the deleted backup, both for a same-path update and a fetched copy.
 When a fetched copy changed labels, rollback removes the replacement unit and restores the prior unit and its login link.
-Before stopping a loaded unit or restoring its saved definition, the worker checks the manager's effective launch route and the destination file's ownership.
-Resource-only systemd overrides do not change that route.
+Before stopping or replaying a unit, the worker checks its effective launch, stop and filesystem routes, including both labels if the replacement changed names.
+Resource-only systemd overrides do not change those routes.
+The detached watcher only acts on a current, unoverridden definition it can verify in the shell.
+It checks each affected file and login link again at the write, and keeps the trial for local recovery if it cannot verify ownership.
 If removal finds the watcher already restoring, it leaves the unit alone until recovery finishes.
 
 Three other routes keep a trial the same way, each setting aside what it replaces in `app/before-update/`, the trial's previous, which ending the trial takes away whole (`setAside`):
@@ -615,7 +617,8 @@ Three other routes keep a trial the same way, each setting aside what it replace
   Older readers can still recognize the verified staged copy from the unchanged version-one move journal.
   A later startup retries that handover until it succeeds or verifies the runnable destination launcher and effective startup in the existing registration.
   If the worker must restart itself, an independent process retries a refused manager command while that exact handover and installation still own it.
-  A same-label load refusal leaves the moved install revision unchanged.
+  A Linux handover checks the source and destination service slots before publication and checks ownership again before restarting or retiring either one.
+  A refused load or retirement leaves the moved install revision unchanged.
   A launchd or systemd worker that would stop itself hands off the reload to an independent process.
   Local window startup continues if the worker handover cannot be read, without clearing it.
   A manual worker does not leave a service handover pending.

@@ -1,6 +1,8 @@
 import { homedir, userInfo } from "node:os";
 import { basename } from "node:path";
 import type { ServiceManager } from "@core/helper/background";
+import { workerClaudeSignOut } from "@core/helper/cleanUp";
+import type { HostKeychain } from "@core/host";
 import { hostPlatform } from "@core/platform";
 import { createManagedPolicy } from "@core/policy/managedPolicy";
 import type { ResetOutsideKind } from "@core/reset/mark";
@@ -48,6 +50,7 @@ export type ResetPlace = {
     flavor: BuildFlavor;
     spelling: Spelling;
     serviceManager: ServiceManager | null;
+    keychain?: HostKeychain;
   };
   /**
    * The system's own confirmation the app's Secrets use: Touch ID or the
@@ -278,6 +281,7 @@ export async function finishResetWorker(input: ResetPlace): Promise<boolean> {
       dataDir: input.work.dataDir,
       background,
       signal: policy.remoteAccessSignal(),
+      signOutClaude: workerClaudeSignOut(input.work.keychain),
     });
   } finally {
     policy.stop();

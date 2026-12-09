@@ -4,9 +4,11 @@ import { basename, join } from "node:path";
 import { APP_IDENTITIES, SPELLINGS, type Spelling } from "@shared/codeNames";
 import type { BuildFlavor } from "@shared/userDataFolders";
 import { readInstalled, type Service } from "../helper/background";
+import { isLinuxCheckoutLaunch } from "../helper/launcher";
 import { folderHolder, holderAlive, processAlive, STOPPED_RUN_WAIT_MS } from "../helper/lock";
 import { loginAgentFile, sessionAgentFile } from "../helper/runAgent";
 import { hostEnv } from "../hostEnv";
+import { hostPlatform } from "../platform";
 
 /**
  * Taking over from the older copy that holds the saved work (INF-5468's
@@ -39,8 +41,8 @@ export type TakeOverDeps = {
   /** The names our programs run under (`OUR_PROGRAMS`). */
   programs?: readonly string[];
   kill?: (pid: number, signal: NodeJS.Signals) => void;
-  /** Lets go of an agent so its service manager does not start its run again (`pauseInBackground`); absent where nothing is set up in the background. */
-  unloadAgent?: (service: Service, holder: HandoverProcess) => Promise<void> | Promise<boolean>;
+  /** Lets go of an agent so its service manager does not start its run again (`handoverAgentPauses`); absent where nothing is set up in the background. */
+  unloadAgent?: (service: Service, holder: HandoverProcess) => Promise<boolean>;
   /** Starts an agent let go again when the move does not go ahead (`resumeInBackground`). */
   resumeAgent?: (service: Service) => Promise<void>;
   /** The start entry a run of the older copy may have (`olderRunAgent`): let go before a forced end, which it would count as a failure and start the run again. */
@@ -181,9 +183,13 @@ export async function processCommand(
 export function olderCopyOf(
   command: ProcessCommand,
   programs: readonly string[] = OUR_PROGRAMS,
+  platform: NodeJS.Platform = hostPlatform(),
 ): OlderCopy | null {
-  if (!programs.includes(basename(command.program))) return null;
   const words = command.args.filter((arg) => !arg.startsWith("-"));
+  if (!programs.includes(basename(command.program))) {
+    if (platform !== "linux" || !isLinuxCheckoutLaunch(command.program, words[0])) return null;
+    words.shift();
+  }
   for (let at = 0; at < words.length - 1; at += 1)
     if (words[at] === "work" && words[at + 1] === "run") return "work";
   return words.includes("run") ? "run" : "window";
@@ -243,7 +249,7 @@ async function identify(
   const pid = olderHolder(from, deps.hostname, deps.alive ?? processAlive);
   if (pid === null) return { kind: "free" };
   const command = await (deps.command ?? ((pid) => processCommand(pid, deps.platform)))(pid);
-  const copy = command ? olderCopyOf(command, deps.programs) : null;
+  const copy = command ? olderCopyOf(command, deps.programs, deps.platform) : null;
   if (!command || !copy) return { kind: "left", why: "not-ours" };
   if (copy === "window") return { kind: "left", why: "window" };
   return { kind: "ours", pid, copy, command };
@@ -282,7 +288,7 @@ async function letAgentGo(
   if (!service || !deps.unloadAgent) return undefined;
   if ((deps.runsUnder ?? runsUnderAgent)(service.label)) return undefined;
   try {
-    return (await deps.unloadAgent(service, holder)) === false ? undefined : service;
+    return (await deps.unloadAgent(service, holder)) ? service : undefined;
   } catch {
     // The ordinary stop still asks the run itself.
     return undefined;
@@ -307,6 +313,7 @@ export async function stopOlderCopyNow(
   // Only a start entry set up on this computer: none is the common case.
   const entry = found.copy === "run" && deps.runAgent && existsSync(deps.runAgent.file);
   const unloaded = entry ? await letAgentGo(deps.runAgent, deps, found) : undefined;
+  if (entry && deps.platform === "linux" && deps.unloadAgent && !unloaded) return { free: false };
   signal(deps, pid, "SIGKILL");
   const free = await letGo(from, pid, deps, deps.waitMs ?? STOPPED_RUN_WAIT_MS);
   return { free, ...(unloaded ? { unloaded } : {}) };

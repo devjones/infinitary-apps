@@ -22,7 +22,7 @@ import { deferred } from "../../../tests/helpers/deferred";
 import { bundleForElectron } from "../../../tests/helpers/electronBundle";
 import { packageProgram } from "../../../tests/helpers/packageProgram";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
-import { execStart } from "../../../tests/helpers/unitExecStart";
+import { execStart, showUnitSlots } from "../../../tests/helpers/unitExecStart";
 import { createKeyIdentity } from "../devices/identity";
 import { JoinedHome } from "../devices/joinedHome";
 import { runMove } from "../folderMove/move";
@@ -951,7 +951,6 @@ describe("the work mode started by its home over Remote Login", () => {
       const dir = scratchDir("infinitary-appimage-manager-");
       const manager = join(dir, "systemctl");
       const log = join(dir, "submitted");
-      writeFileSync(manager, "#!/bin/sh\nexit 0\n", { mode: 0o755 });
       writeFileSync(
         join(dir, "systemd-run"),
         `#!/bin/sh\nprintf '%s\n' "$*" > '${log}'\nwhile [ "$1" != -- ]; do shift; done\nshift\nexec "$@"\n`,
@@ -968,6 +967,14 @@ describe("the work mode started by its home over Remote Login", () => {
       const service = backgroundService(background, serviceLabel("dev"));
       const app = join(at.dataDir, "app", "Infinitary.AppImage");
       const previous = previousOf(app);
+      mkdirSync(dirname(service.file), { recursive: true });
+      writeFileSync(
+        service.file,
+        serviceUnit({ dataDir: at.dataDir, launcher: { executable: app, args: [] }, env: {} }),
+      );
+      writeFileSync(manager, `#!/bin/sh\n${showUnitSlots([service.file])}\nexit 0\n`, {
+        mode: 0o755,
+      });
       writeFileSync(app, "replacement AppImage");
       writeFileSync(previous, "previous AppImage");
       writeInstalled(at.dataDir, { service, app });
@@ -1006,9 +1013,14 @@ describe("the work mode started by its home over Remote Login", () => {
     writeFileSync(app, "#!/bin/sh\nexit 0\n", { mode: 0o755 });
     writeFileSync(fetched, "not an executable");
     mkdirSync(dirname(service.file), { recursive: true });
-    writeFileSync(service.file, `[Service]\nExecStart="${app}"\n`);
+    writeFileSync(
+      service.file,
+      serviceUnit({ dataDir: at.dataDir, launcher: { executable: app, args: [] }, env: {} }),
+    );
     writeInstalled(at.dataDir, { service, app });
-    writeFileSync(manager, "#!/bin/sh\nprintf 'active\\n'\n", { mode: 0o755 });
+    writeFileSync(manager, `#!/bin/sh\n${showUnitSlots([service.file])}\nprintf 'active\\n'\n`, {
+      mode: 0o755,
+    });
     writeFileSync(
       join(dir, "systemd-run"),
       `#!/bin/sh
@@ -1147,11 +1159,14 @@ done
     writeFileSync(app, "#!/bin/sh\nexit 0\n", { mode: 0o700 });
     writeFileSync(fetched, "unlaunchable AppImage");
     mkdirSync(dirname(service.file), { recursive: true });
-    writeFileSync(service.file, `[Service]\nExecStart="${app}"\n`);
+    writeFileSync(
+      service.file,
+      serviceUnit({ dataDir: at.dataDir, launcher: { executable: app, args: [] }, env: {} }),
+    );
     writeInstalled(at.dataDir, { service, app });
     writeFileSync(
       manager,
-      `#!/bin/sh\ncase "$3" in is-active) [ -f '${request}' ] && exit 0; exit 3;; esac\nprintf 'active\\n'\n`,
+      `#!/bin/sh\n${showUnitSlots([service.file])}\ncase "$3" in is-active) [ -f '${request}' ] && exit 0; exit 3;; esac\nprintf 'active\\n'\n`,
       { mode: 0o700 },
     );
     writeFileSync(
@@ -1231,9 +1246,13 @@ done
       });
       const installed = readInstalled(at.dataDir);
       launched.length = 0;
-      writeFileSync(manager, '#!/bin/sh\ncase "$*" in *is-active*) exit 3;; esac\n', {
-        mode: 0o700,
-      });
+      writeFileSync(
+        manager,
+        `#!/bin/sh\n${showUnitSlots(installed.service ? [installed.service.file] : [])}\ncase "$*" in *is-active*) exit 3;; esac\n`,
+        {
+          mode: 0o700,
+        },
+      );
       writeFileSync(
         join(dir, "systemd-run"),
         `#!/bin/sh\ncat '${app}' > '${seen}'\nwhile [ "$1" != -- ]; do shift; done\nshift\nprintf '%s' "$3" > '${request}'\nexit ${success ? 0 : 1}\n`,
@@ -1268,6 +1287,8 @@ done
   it.each([
     "original watcher",
     "reconstructed watcher",
+    "foreign predecessor",
+    "foreign replacement login link",
     "service guard",
     "interrupted installer",
     "removing an open trial",
@@ -1287,6 +1308,8 @@ done
     };
     const old = backgroundService(background, serviceLabel("dev", "fm"));
     const next = backgroundService(background, serviceLabel("dev", "inf"));
+    const foreign = mode.startsWith("foreign");
+    const foreignUnit = join(dir, "other.service");
     const app = join(at.dataDir, "app", "infinitary.AppImage");
     writeFileSync(app, "prior AppImage");
     mkdirSync(dirname(wantedBy(old.file)), { recursive: true });
@@ -1300,7 +1323,7 @@ done
     writeInstalled(at.dataDir, { service: old, app });
     writeFileSync(
       manager,
-      `#!/bin/sh\ncase "$*" in *is-active*) exit 3;; *LoadState,FragmentPath,NeedDaemonReload,DropInPaths*) printf '%s\\n' 'LoadState=loaded' 'FragmentPath=${old.file}' 'NeedDaemonReload=no' 'DropInPaths='; exit 0;; esac\nprintf '%s\\n' "$*" >> '${commands}'\n`,
+      `#!/bin/sh\n${mode === "foreign predecessor" ? `if [ "$2" = show ] && [ "$4" = '${old.label}' ]; then printf '%s\\n' 'LoadState=loaded' 'FragmentPath=${foreignUnit}' 'NeedDaemonReload=no' 'DropInPaths='; exit 0; fi` : ""}\n${showUnitSlots([old.file, next.file])}\ncase "$*" in *--property=ActiveState*) printf 'inactive\\n'; exit 0;; *is-active*) exit 3;; esac\nprintf '%s\\n' "$*" >> '${commands}'\n`,
       { mode: 0o755 },
     );
     writeFileSync(
@@ -1363,10 +1386,26 @@ done
     }
     rmSync(wantedBy(old.file));
     rmSync(old.file);
-    writeFileSync(next.file, "replacement unit");
-    symlinkSync(next.file, wantedBy(next.file));
+    writeFileSync(
+      next.file,
+      serviceUnit({ dataDir: at.dataDir, launcher: { executable: app, args: [] }, env: {} }),
+    );
+    symlinkSync(
+      mode === "foreign replacement login link" ? foreignUnit : next.file,
+      wantedBy(next.file),
+    );
     writeFileSync(app, "unusable replacement");
     writeInstalled(at.dataDir, { service: next, app });
+    if (foreign) {
+      await start();
+      expect(existsSync(commands)).toBe(false);
+      expect(readFileSync(app, "utf8")).toBe("unusable replacement");
+      expect(readInstalled(at.dataDir)).toEqual({ service: next, app });
+      expect(existsSync(next.file)).toBe(true);
+      expect(existsSync(previous)).toBe(true);
+      expect(existsSync(trialPathOf(at.dataDir))).toBe(true);
+      return;
+    }
     if (mode === "original watcher") await start();
     else if (mode === "service guard") {
       const preStart = start.preStart;
@@ -1527,7 +1566,7 @@ done
     const restart = [systemctl, "--user", "restart", "infinitary-work.service"];
     writeFileSync(
       systemctl,
-      '#!/bin/sh\ncase "$*" in *is-active*) exit 3;; *restart*) exit 1;; esac\n',
+      `#!/bin/sh\n${showUnitSlots([unit])}\ncase "$*" in *is-active*) exit 3;; *restart*) exit 1;; esac\n`,
       { mode: 0o755 },
     );
     writeFileSync(systemdRun, `#!/bin/sh\nprintf '%s' "$8" > '${queued}'\n`, { mode: 0o755 });

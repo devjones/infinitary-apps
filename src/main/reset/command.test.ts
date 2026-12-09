@@ -91,6 +91,21 @@ describe("the reset command", () => {
     expect(steps).toEqual(["hold", "reset", "release"]);
   });
 
+  it("reports unfinished local cleanup after confirmation without attempting the wipe", async () => {
+    const { steps, seams: s } = seams({
+      reset: async () => {
+        steps.push("reset");
+        return { outcome: "unfinished" };
+      },
+    });
+    expect(await answerResetCommand([], s)).toEqual({
+      code: 1,
+      out: "",
+      error: `${m.resetHeldMessage()}\n`,
+    });
+    expect(steps).toEqual(["hold", "reset", "release"]);
+  });
+
   it("says the next start finishes it when another program holds the folder", async () => {
     const { seams: s } = seams({ finish: async () => "held" });
     expect(await answerResetCommand([], s)).toMatchObject({

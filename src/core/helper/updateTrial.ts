@@ -30,13 +30,7 @@ import {
   savedFiles,
   setAsidePath,
 } from "./backupPreparation";
-import {
-  bootedAt,
-  FOLDER_ADMISSION_PREFIX,
-  holderAlive,
-  shellAdmission,
-  WORKER_FOLDER_LOCK,
-} from "./lock";
+import { bootedAt, holderAlive } from "./lock";
 import {
   detachedPackagePair,
   guardPackageRemovalUnit,
@@ -64,6 +58,7 @@ import {
   workerRecoveryPending,
 } from "./workerMaintenance";
 import { acknowledgeWorkerDefinition } from "./workerService";
+import { shellUnitSlot, shellWatcherFolderLock, systemdShellOwner } from "./workerWatcher";
 
 /**
  * A copy that does not start (docs/helper.md, "A copy that does not start").
@@ -954,6 +949,7 @@ export function watcherScript(
     sinceBoot?: number;
     journal?: string;
     packageCopy?: string;
+    linuxService?: Service;
   },
   restore: TrialRestore,
 ): string {
@@ -1001,13 +997,36 @@ export function watcherScript(
   ];
   // i18n-exempt: shell guard skips file restoration after it has finished.
   if (at.macWatcher) lines.push(`continued=1; if [ ! -e ${ready} ]; then continued=0`);
-  const unitStops = at.appImageWatcher
-    ? restore.commands.filter((command) => command[2] === "stop")
-    : [];
-  for (const [program, , , unit] of unitStops) {
-    // i18n-exempt: an already removed unit requires no second stop.
+  const linuxProgram =
+    at.linuxService && restore.commands.find((command) => command[1] === "--user")?.[0];
+  const linuxUnits =
+    linuxProgram && at.linuxService
+      ? [
+          at.linuxService,
+          ...restore.remove
+            .filter(
+              (file) =>
+                file.endsWith(".service") && dirname(file) === dirname(at.linuxService?.file ?? ""),
+            )
+            .map((file) => ({ file, label: basename(file) })),
+        ]
+      : [];
+  const checkSlot = (unit: Service) => shellUnitSlot(linuxProgram as string, unit);
+  // i18n-exempt: check every affected service slot before the detached rollback changes anything.
+  if (linuxUnits.length)
     lines.push(
-      `until ${q(program as string)} --user stop ${q(unit as string)} || { ${q(program as string)} --user show --property=LoadState --value ${q(unit as string)} | grep -Fqx -- not-found; }; do sleep 5; done`,
+      systemdShellOwner(dataDir),
+      ...linuxUnits.map((unit) => `${checkSlot(unit)} || exit 1`),
+    );
+  const unitStops = at.appImageWatcher
+    ? restore.commands.filter((command) => command[1] === "--user" && command[2] === "stop")
+    : [];
+  for (const [program, , , label] of unitStops) {
+    const unit = linuxUnits.find((unit) => unit.label === label);
+    if (!unit) throw new Error("The watcher has no owned stop definition.");
+    // i18n-exempt: check ownership again on each stop attempt and allow a confirmed absence.
+    lines.push(
+      `while :; do ${checkSlot(unit)} || exit 1; ${q(program as string)} --user stop ${q(unit.label)} || { loaded_absent ${q(program as string)} ${q(unit.label)} || { sleep 5; continue; }; }; break; done`,
     );
   }
   const launchdStops = restore.commands.filter((command) => command[1] === "bootout");
@@ -1017,38 +1036,7 @@ export function watcherScript(
       `until ${q(program as string)} bootout ${q(job as string)} || { ${q(program as string)} print ${q(job as string)}; [ "$?" -eq 113 ]; }; do sleep 5; done`,
     );
   }
-  if (launchdStops.length) {
-    const dataDir = dirname(dirname(at.trial));
-    const lock = q(join(dataDir, WORKER_FOLDER_LOCK));
-    const prefix = join(dataDir, FOLDER_ADMISSION_PREFIX);
-    const boot = at.sinceBoot ?? 0;
-    // i18n-exempt: the same admission tickets as lockFolder serialize inspecting and replacing a stale PID.
-    lines.push(`
-      ${shellAdmission(prefix, boot, false)}
-      mine=$(mktemp ${lock}.XXXXXX) || exit 1
-      owner=${q(prefix)}$$-\${mine##*.}.lock
-      release() {
-        rm -f "$owner" "$mine.ticket"
-        if [ "$mine" -ef ${lock} ]; then rm -f ${lock} || return 1; fi
-        rm -f "$mine"
-      }
-      trap release EXIT
-      printf '%s\\n' "$$" > "$mine" || exit 1
-      while :; do
-        if claim; then
-          if [ -e ${lock} ]; then
-            pid=$(cat ${lock}) || exit 1
-            case "$pid" in ''|*[!0-9]*|0) rm -f ${lock} || exit 1;;
-              *) if ! alive ${lock} "$pid"; then rm -f ${lock} || exit 1; fi;; esac
-          fi
-          if ln "$mine" ${lock} 2>/dev/null; then rm -f "$owner" || exit 1; break; fi
-        else
-          [ "$?" -eq 2 ] || exit 1
-        fi
-        rm -f "$owner" || exit 1
-        sleep 1
-      done`);
-  }
+  if (launchdStops.length) lines.push(shellWatcherFolderLock(dataDir, at.sinceBoot ?? 0));
   // i18n-exempt: remember an activated package before restoring its installation record.
   const publishNotice = [
     `notice=$(mktemp ${q(join(dirname(at.back), ".infinitary-notice.XXXXXX"))}) || exit 1`,
@@ -1068,6 +1056,9 @@ export function watcherScript(
     lines.push(`if ! cmp -s ${q(install.from)} ${q(install.to)}; then`, ...publishNotice, "fi");
   }
   for (const { from, to } of restore.restore) {
+    const unit = linuxUnits.find(({ file }) => file === to);
+    // i18n-exempt: shell checks for both sides of the definition copy.
+    if (unit) lines.push(`${checkSlot(unit)} && definition_owned ${q(from)} || exit 1`);
     // i18n-exempt: shell commands; displace into the directory this attempt owns.
     lines.push(
       `[ -e ${q(from)} ] || exit 1`,
@@ -1086,6 +1077,9 @@ export function watcherScript(
   }
   // i18n-exempt: shell lines.
   for (const path of restore.remove) {
+    const unit = linuxUnits.find(({ file }) => file === path || wantedBy(file) === path);
+    // i18n-exempt: only the matching service slot may be removed.
+    if (unit) lines.push(`${checkSlot(unit)} || exit 1`);
     if (at.packageCopy === path) {
       // i18n-exempt: compare with the inode recorded before publishing the copy.
       lines.push(
@@ -1101,6 +1095,7 @@ export function watcherScript(
     const link = wantedBy(unit);
     // i18n-exempt: restore the owned systemd login link before daemon-reload.
     lines.push(
+      `login_owned ${q(link)} ${q(unit)} && definition_owned ${q(unit)} || exit 1`,
       enabled
         ? `mkdir -p ${q(dirname(link))} && ln -sfn ${q(unit)} ${q(link)} || exit 1`
         : `rm -f ${q(link)} || exit 1`,
@@ -1115,7 +1110,13 @@ export function watcherScript(
   if (at.macWatcher) lines.push("fi");
   const resume = restore.commands
     .filter((command) => !launchdStops.includes(command) && !unitStops.includes(command))
-    .map((command) => command.map(q).join(" "));
+    .map((command) => {
+      const line = command.map(q).join(" ");
+      const unit = linuxUnits.find(({ label }) => label === command[3]);
+      return unit && command[1] === "--user" && command[2] === "restart"
+        ? `${checkSlot(unit)} && ${line}`
+        : line;
+    });
   if (resume.length) {
     // i18n-exempt: a failed manager start leaves the trial claimed and its backup intact.
     const bootstrap =
@@ -1224,6 +1225,7 @@ export function packageTrialWatch(
       previous: trial.previous,
       back: wentBackPath(dataDir),
       seconds: 0,
+      linuxService: watch.linux?.service,
       ...(ordinaryInstaller
         ? {
             packageInstaller: ordinaryInstaller,
@@ -1765,6 +1767,7 @@ export async function watchTrial(
       seconds,
       packageInstaller: options.switchingBy ?? trial.packageInstaller,
       appImageWatcher: appImage ? true : undefined,
+      linuxService: watch.linux?.service,
       ...(trial.packageInstaller ? { packageCopy: trial.app } : {}),
       ...(appImage && trial.previous === setAsidePath(dataDir)
         ? { journal: workerRecoveryPath(dataDir) }

@@ -21,9 +21,15 @@ import { JoinedHome } from "../devices/joinedHome";
 import { HOME_ARRIVING_DIR } from "../homeMove/arriving";
 import { STANDBY_DIR } from "../standby/keeper";
 import { git } from "../workspace/git";
-import { type BackgroundContext, readInstalled, startInBackground } from "./background";
+import {
+  type BackgroundContext,
+  readInstalled,
+  startInBackground,
+  writeInstalled,
+} from "./background";
 import { cleanUp, LEFT_CLAUDE_ACCOUNTS, LEFT_CLAUDE_LOGIN } from "./cleanUp";
 import { HomeRoute } from "./route";
+import { type Schtasks, workTaskXml, writeTaskFile } from "./windowsTask";
 import { WorkingCopies } from "./workingCopies";
 
 /**
@@ -188,6 +194,48 @@ describe("removing what Firstmate set up on a computer that runs work", () => {
     expect(existsSync(at.app)).toBe(false);
     expect(existsSync(service?.file ?? "")).toBe(false);
     expect(at.asked).toEqual([["bootout", `gui/502/${service?.label}`]]);
+  });
+
+  it("keeps the Windows task definition and installation record until retirement is acknowledged", async () => {
+    const dataDir = scratchDir("infinitary-cleanup-windows-");
+    const service = { label: "com.getinfinitary.infinitary.work", file: join(dataDir, "work.xml") };
+    const account = "STUDIO\\Operator";
+    const task = (executable: string) =>
+      workTaskXml({ launcher: { executable, args: [] }, account });
+    const owned = task("C:\\Program Files\\Infinitary\\Infinitary.exe");
+    const foreign = task("C:\\Other Installation\\Infinitary.exe");
+    writeTaskFile(service.file, owned);
+    writeInstalled(dataDir, { service, app: null });
+    let registered = foreign;
+    let refuse = true;
+    const asked: string[] = [];
+    const schtasks: Schtasks = async ([command]) => {
+      if (command === "/Query") return { ok: true, output: registered };
+      if (command === "/Delete") asked.push(command);
+      return { ok: command === "/Delete" && !refuse, output: "" };
+    };
+    schtasks.lookup = async () => "there";
+    const background: BackgroundContext = {
+      dataDir,
+      homeDir: dataDir,
+      uid: 502,
+      flavor: "release",
+      account,
+      schtasks,
+    };
+    const remove = () => cleanUp({ dataDir, background });
+
+    await expect(remove()).resolves.toMatchObject({ unremoved: [service.file] });
+    expect(asked).toEqual([]);
+    registered = owned;
+    await expect(remove()).resolves.toMatchObject({ unremoved: [service.file] });
+    expect(asked).toEqual(["/Delete"]);
+    expect(existsSync(service.file)).toBe(true);
+    expect(readInstalled(dataDir).service).toEqual(service);
+    refuse = false;
+    await expect(remove()).resolves.toEqual({ kept: [] });
+    expect(existsSync(service.file)).toBe(false);
+    expect(readInstalled(dataDir).service).toBeNull();
   });
 
   it("removes the route between the home's SSH connection's writes, so a renewal under way never writes it back", async () => {

@@ -1,9 +1,10 @@
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import type { DeviceGrant } from "@shared/devices";
 import { describe, expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { createKeyIdentity } from "../devices/identity";
+import { stopOlderCopyNow } from "../folderMove/takeOver";
 import {
   type BackgroundContext,
   BackgroundRestoreError,
@@ -48,6 +49,9 @@ function loadedWorker(directory: string, executable = "/opt/infinitary/infinitar
         ],
       ],
       ExecStartPre: [],
+      ExecStartPost: [],
+      ExecStop: [],
+      ExecStopPost: [],
     },
     environment: [],
     unsetEnvironment: ["WAYLAND_DISPLAY"],
@@ -168,12 +172,12 @@ describe("Linux worker setup and reconnect classification", () => {
         return state;
       },
     };
-    await expect(pauseInstalledWorker(checking, service, policy.signal)).resolves.toBe(false);
+    await expect(pauseInstalledWorker(checking, service, policy.signal)).resolves.toBe("refused");
     expect(calls.some((args) => args[1] === "stop")).toBe(false);
     expect(workerRecoveryPending(context.dataDir)).toBe(false);
   });
 
-  it.each(["refused while active", "logged out"])(
+  it.each(["refused while active", "logged out", "already inactive"])(
     "reports the installed worker pause accurately when %s",
     async (state) => {
       const { context, calls } = setup({ runtime: "systemd", user: true });
@@ -186,6 +190,7 @@ describe("Linux worker setup and reconnect classification", () => {
       const { service } = readInstalled(context.dataDir);
       if (!service) throw new Error("No prior unit");
       const loggedOut = state === "logged out";
+      const wasActive = state === "refused while active";
       const original = context.systemctl;
       const result = await pauseInstalledWorker(
         {
@@ -193,14 +198,18 @@ describe("Linux worker setup and reconnect classification", () => {
           systemctl: async (args) => {
             const seen = await original(args);
             if (loggedOut && args[0] === "--user") return noBus;
-            return args[1] === "stop" ? { ok: false, output: "Operation refused" } : seen;
+            if (state === "already inactive" && args.includes("--property=ActiveState"))
+              return { ok: true, output: "inactive" };
+            return wasActive && args[1] === "stop"
+              ? { ok: false, output: "Operation refused" }
+              : seen;
           },
         },
         service,
       );
-      expect(result).toBe(loggedOut);
-      expect(calls.some((args) => args[1] === "stop")).toBe(!loggedOut);
-      expect(workerRecoveryPending(context.dataDir)).toBe(!loggedOut);
+      expect(result).toBe(wasActive ? "refused" : "unchanged");
+      expect(calls.some((args) => args[1] === "stop")).toBe(wasActive);
+      expect(workerRecoveryPending(context.dataDir)).toBe(wasActive);
       expect(readInstalled(context.dataDir).service).toEqual(service);
     },
   );
@@ -289,6 +298,30 @@ describe("Linux worker setup and reconnect classification", () => {
     },
   );
 
+  it.each([
+    ["a stop hook", "ExecStopPost=/usr/bin/logger stopped"],
+    ["a bind mount", "BindPaths=/srv/replacement:/home/crew"],
+  ])("refuses to stop a current definition with %s", async (_kind, directive) => {
+    const { context, calls } = setup({ runtime: "systemd", user: true });
+    if (!("systemctl" in context)) throw new Error("Expected systemd");
+    await startInBackground(context, {
+      launcher: { executable: "/opt/infinitary/infinitary", args: [] },
+      env: {},
+      app: null,
+    });
+    const { service } = readInstalled(context.dataDir);
+    if (!service) throw new Error("No prior unit");
+    const changed = readFileSync(service.file, "utf8").replace(
+      "[Service]\n",
+      `[Service]\n  ${directive}\n`,
+    );
+    writeFileSync(service.file, changed);
+    calls.length = 0;
+    await expect(pauseInstalledWorker(context, service)).resolves.toBe("refused");
+    expect(calls.filter((args) => args[1] === "stop")).toEqual([]);
+    expect(readFileSync(service.file, "utf8")).toBe(changed);
+  });
+
   it.each(["packaged", "source checkout", "foreign executable", "changed before resume"])(
     "binds Linux handover to its paused run definition: %s",
     async (kind) => {
@@ -298,12 +331,26 @@ describe("Linux worker setup and reconnect classification", () => {
       const service = { label, file: join(context.configHome, "systemd/user", `${label}.service`) };
       mkdirSync(dirname(service.file), { recursive: true });
       const source = kind === "source checkout";
-      const executable = source
-        ? "/checkout/node_modules/electron/dist/electron"
-        : "/opt/infinitary/infinitary";
-      const args = source ? ["/checkout"] : [];
-      writeFileSync(service.file, bootUnit({ launcher: { executable, args }, env: {} }));
+      const checkout = join(context.homeDir, "checkout");
+      const electron = join(checkout, "node_modules/electron/dist/electron");
+      if (source) {
+        mkdirSync(dirname(electron), { recursive: true });
+        writeFileSync(electron, "", { mode: 0o700 });
+        mkdirSync(join(checkout, "out/main"), { recursive: true });
+        writeFileSync(join(checkout, "out/main/index.js"), "");
+        writeFileSync(
+          join(checkout, "package.json"),
+          JSON.stringify({ name: "infinitary", main: "./out/main/index.js" }),
+        );
+      }
+      const binary = source ? electron : "/opt/infinitary/infinitary";
+      const launcher = source ? electron : "/opt/infinitary/resources/launcher/infinitary";
+      const args = source ? [checkout] : [];
+      writeFileSync(service.file, bootUnit({ launcher: { executable: launcher, args }, env: {} }));
       const pid = 24580;
+      const hostname = "studio";
+      const from = context.homeDir;
+      symlinkSync(`${hostname}-${pid}`, join(from, "SingletonLock"));
       const manager = context.systemctl;
       const pair = handoverAgentPauses({
         ...context,
@@ -311,15 +358,25 @@ describe("Linux worker setup and reconnect classification", () => {
           args.includes("--property=MainPID") ? { ok: true, output: String(pid) } : manager(args),
       });
       const expectedPause = kind !== "foreign executable";
+      const signs: NodeJS.Signals[] = [];
       await expect(
-        pair.unloadAgent?.(service, {
-          pid,
-          command: {
-            program: expectedPause ? executable : "/different/infinitary",
-            args: [...args, "--ozone-platform=x11", "run"],
+        stopOlderCopyNow(from, pid, {
+          ...pair,
+          platform: "linux",
+          hostname,
+          runAgent: service,
+          runsUnder: () => false,
+          alive: () => signs.length === 0,
+          kill: (_pid, signal) => {
+            signs.push(signal);
           },
+          command: async () => ({
+            program: expectedPause ? binary : "/different/infinitary",
+            args: [...args, "--ozone-platform=x11", "run"],
+          }),
         }),
-      ).resolves.toBe(expectedPause);
+      ).resolves.toEqual(expectedPause ? { free: true, unloaded: service } : { free: false });
+      expect(signs).toEqual(expectedPause ? ["SIGKILL"] : []);
       if (kind === "changed before resume")
         writeFileSync(
           service.file,

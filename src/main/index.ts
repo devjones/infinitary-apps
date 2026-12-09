@@ -197,7 +197,12 @@ if (word) {
   if (hostPlatform() === "darwin") (await import("electron")).app.setActivationPolicy("prohibited");
   const { choice, dataDir } = await commandDataChoice();
   const { runResetCommand } = await import("./reset/commandRun");
-  void runResetCommand({ words: reset, choice, dataDir }).then(
+  void runResetCommand({
+    words: reset,
+    choice,
+    dataDir,
+    mainDir: dirname(fileURLToPath(import.meta.url)),
+  }).then(
     async (result) => {
       if (result.out) await new Promise((done) => process.stdout.write(result.out, done));
       if (result.error) await new Promise((done) => process.stderr.write(result.error, done));

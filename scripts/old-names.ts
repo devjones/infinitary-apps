@@ -220,6 +220,13 @@ export const RULES: readonly Rule[] = [
     families: ["3000"],
   },
   {
+    class: "identity",
+    why: "the package name of a checkout from before the rename, which Linux handover still recognizes",
+    path: /^src\/core\/helper\/launcher\.ts$/,
+    line: /manifest\.name === "firstmate-3000"/,
+    families: ["3000"],
+  },
+  {
     class: "reader",
     why: "the persona's opening before the rename, which Observe still redacts from a session recorded then",
     path: /^src\/core\/observe\/redact\.ts$/,

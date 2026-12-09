@@ -6,10 +6,10 @@ import {
   type BackgroundContext,
   pauseInstalledWorker,
   readInstalledStrict,
-  resumeInBackground,
   resumePausedWorker,
+  type Service,
 } from "@core/helper/background";
-import { cleanUp } from "@core/helper/cleanUp";
+import { type CleanUpOptions, cleanUp } from "@core/helper/cleanUp";
 import { homePlace } from "@core/helper/homePlace";
 import { STOPPED_RUN_WAIT_MS, takeFolderWithin } from "@core/helper/lock";
 import { homeDialOptions } from "@core/helper/route";
@@ -57,14 +57,19 @@ export const WORK_HOME_SEAMS: Omit<WorkHomeSeams, "link"> = {
  * there.
  */
 export async function leaveWorkHome(
-  input: { dataDir: string; background: BackgroundContext | null; signal?: AbortSignal },
+  input: {
+    dataDir: string;
+    background: BackgroundContext | null;
+    signal?: AbortSignal;
+    signOutClaude?: CleanUpOptions["signOutClaude"];
+  },
   seams: WorkHomeSeams = { ...WORK_HOME_SEAMS, link: workLink(input.dataDir, input.signal) },
 ): Promise<boolean> {
   const { dataDir, background } = input;
   if (!lstatSync(dataDir, { throwIfNoEntry: false })) return true;
   const maintenance = workerMaintenanceClaim(dataDir);
   if (!maintenance) return false;
-  let resume = false;
+  let resume: Service | null = null;
   const joinedHome = new JoinedHome(dataDir, () => {});
   try {
     const joined = joinedHome.readStrict();
@@ -79,10 +84,11 @@ export async function leaveWorkHome(
       background &&
       !departed &&
       (!service.file.endsWith(".service") || lstatSync(service.file, { throwIfNoEntry: false }));
-    if (pause && !(await pauseInstalledWorker(background, service))) return false;
+    const disposition = pause ? await pauseInstalledWorker(background, service) : "unchanged";
+    if (disposition === "refused") return false;
     const release = await takeFolderWithin(dataDir, STOPPED_RUN_WAIT_MS);
     if (!release) {
-      if (pause) await resumePausedWorker(background, service);
+      if (pause && disposition === "paused") await resumePausedWorker(background, service);
       return false;
     }
     try {
@@ -105,18 +111,32 @@ export async function leaveWorkHome(
           [],
         );
       }
-      const { unremoved, claude } = await cleanUp({ dataDir, background, holdsMaintenance: true });
-      resume = claude === "later";
-      return !resume && !unremoved?.length && !readInstalledStrict(dataDir).service;
+      const { unremoved, claude } = await cleanUp({
+        dataDir,
+        background,
+        holdsMaintenance: true,
+        ...(disposition !== "paused" && input.signOutClaude
+          ? { signOutClaude: input.signOutClaude, retryClaude: true }
+          : {}),
+      });
+      if (claude === "later" && disposition === "paused") resume = service;
+      return claude !== "later" && !unremoved?.length && !readInstalledStrict(dataDir).service;
     } finally {
       release();
     }
   } finally {
-    maintenance();
-    if (resume && background) {
-      const { service } = readInstalledStrict(dataDir);
-      if (service && ownsPackageRemovalService(dataDir, background, service))
-        await resumeInBackground(background, service);
+    try {
+      if (resume && background) {
+        const { service } = readInstalledStrict(dataDir);
+        if (
+          service?.label === resume.label &&
+          service.file === resume.file &&
+          ownsPackageRemovalService(dataDir, background, resume)
+        )
+          await resumePausedWorker(background, resume);
+      }
+    } finally {
+      maintenance();
     }
   }
 }

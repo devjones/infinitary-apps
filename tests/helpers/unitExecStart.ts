@@ -9,3 +9,20 @@ export function execStart(unit: string): string[] {
     (match[1] ?? "").replace(/\$\$/g, "$").replace(/\\(.)/g, "$1").replace(/%%/g, "%"),
   );
 }
+
+/** Reports the fragment for the unit the shell watcher actually asks the manager about. */
+export function showUnitSlots(files: string[]): string {
+  const q = (word: string) => `'${word.replaceAll("'", "'\\''")}'`;
+  return `if [ "$2" = show ]; then
+    for file in ${files.map(q).join(" ")}; do
+      if [ "\${file##*/}" = "$4" ] || [ "\${file##*/}" = "$3" ]; then
+        if [ -f "$file" ]; then
+          printf '%s\\n' 'LoadState=loaded' "FragmentPath=$file" 'NeedDaemonReload=no' 'DropInPaths='
+        else
+          printf '%s\\n' 'LoadState=not-found' 'FragmentPath=' 'NeedDaemonReload=no' 'DropInPaths='
+        fi
+        exit 0
+      fi
+    done
+  fi`;
+}

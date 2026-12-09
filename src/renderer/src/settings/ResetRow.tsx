@@ -66,8 +66,11 @@ export function ResetRow({ home }: { home?: string } = {}) {
       ({ outcome }) => {
         if (outcome === "restarting") return;
         setResetting(false);
-        // The system's own confirmation was not given, or the first mate's
-        // computer did not answer: nothing changed.
+        if (outcome === "unfinished") {
+          setError(m.resetHeldMessage());
+          keepEverything();
+          return;
+        }
         if (outcome === "unreached" && home) {
           refocus.current = true;
           setError(m.settingsGeneralResetUnreached({ home }));

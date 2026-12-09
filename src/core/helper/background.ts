@@ -1,4 +1,4 @@
-import { execFile, spawn } from "node:child_process";
+import { spawn } from "node:child_process";
 import {
   cpSync,
   existsSync,
@@ -31,7 +31,7 @@ import { pathsOf } from "../folderMove/due";
 import { readMoveRecord, WORKER_HANDOVER } from "../folderMove/record";
 import type { TakeOverDeps } from "../folderMove/takeOver";
 import { hostEnv } from "../hostEnv";
-import { moveLockPathFor, moveLockRunning } from "../storage/moveLock";
+import { moveLockPathFor } from "../storage/moveLock";
 import { isProfileRetired, RETIRED_PROFILE_MARKER } from "../storage/retiredProfile";
 import { handOffPreparedBackup } from "./backupPreparation";
 import { onHomeMac } from "./homePlace";
@@ -49,11 +49,11 @@ import {
   agentUnit,
   type InBackgroundNow,
   type Launchctl,
-  type LaunchctlResult,
   type Launcher,
   launchdLifecycle,
   ownLoginLink,
   plistString,
+  runManager,
   type StopAnswer,
   type Systemctl,
   systemdLifecycle,
@@ -72,6 +72,7 @@ import {
 } from "./updateTrial";
 import {
   createTask,
+  pauseWorkTask,
   requestRunStop,
   type Schtasks,
   startRunTask,
@@ -89,13 +90,17 @@ import {
 
 import {
   effectiveWorkerRoute,
+  linuxHandoverSlot,
   loadedRunDefinition,
   ownsEffectiveWorker,
   pausedRunDefinition,
   retireLinuxWorker,
 } from "./workerService";
 
+import { systemdShellOwner } from "./workerWatcher";
+
 export { workerRecoveryPending } from "./workerMaintenance";
+export { agentProbe } from "./workerProbe";
 
 /**
  * Running in the background (docs/helper.md, "In the background"): once a
@@ -374,7 +379,7 @@ type Adapter = {
   /** Lets it go once its files are gone; run from the agent itself, this ends its process. */
   unload: (context: BackgroundContext, service: Service) => Promise<void>;
   /** Stops its run without taking it away. */
-  pause: (context: BackgroundContext, service: Service) => Promise<boolean>;
+  pause: (context: BackgroundContext, service: Service) => Promise<WorkerPause>;
   /** Starts it again after a pause that changed nothing. */
   resume: (context: BackgroundContext, service: Service) => Promise<void>;
   /**
@@ -447,7 +452,7 @@ const AGENTS: Record<"launchd" | "systemd" | "schtasks", Adapter> = {
     load: (context, service, signal) => systemdOf(context).load(service.label, undefined, signal),
     // Not waited for: run from the service itself, the stop ends this process.
     unload: (context, service) => systemdOf(context).letGo(service.label),
-    pause: (context, service) => paused(service, systemdOf(context).stop(service.label)),
+    pause: (context, service) => paused(service, systemdOf(context).pause(service.label)),
     resume: async (context, service) => {
       await systemdOf(context).start(service.label);
     },
@@ -490,10 +495,9 @@ const AGENTS: Record<"launchd" | "systemd" | "schtasks", Adapter> = {
     pause: async (context, service) => {
       const { schtasks } = schedulerOf(context);
       // Off first, so its next minute starts nothing, then the run is asked to stop.
-      if (!(await schtasks(["/Change", "/TN", service.label, "/DISABLE"])).ok)
-        return (await schtasks.lookup?.(service.label)) === "gone";
-      requestRunStop(context.dataDir);
-      return true;
+      const result = await pauseWorkTask(schtasks, service);
+      if (result === "paused") requestRunStop(context.dataDir);
+      return result;
     },
     resume: async (context, service) => {
       const { schtasks } = schedulerOf(context);
@@ -523,11 +527,11 @@ const AGENTS: Record<"launchd" | "systemd" | "schtasks", Adapter> = {
  * caller waits on (`takeFolderWithin`), resuming the agent when it is not let
  * go in time. A stop the service manager kept is said in the log.
  */
-async function paused(service: Service, stop: Promise<StopAnswer>): Promise<boolean> {
-  const { kept, said } = await stop;
+async function paused(service: Service, stop: Promise<StopAnswer>): Promise<WorkerPause> {
+  const { kept, acknowledged, said } = await stop;
   if (kept)
     console.warn(`[background] ${service.label} was asked to stop and is still held: ${said}`);
-  return !kept;
+  return kept ? "refused" : acknowledged ? "paused" : "unchanged";
 }
 
 /**
@@ -1085,18 +1089,33 @@ async function restoreWorkerDefinition(
     const previous = priorFile === null ? undefined : Buffer.from(priorFile, "base64").toString();
     if ("systemctl" in context) {
       checkWorkerDefinitionWrite(context, service.file);
+      if (
+        before &&
+        before.file !== service.file &&
+        !(await ownsEffectiveWorker(context, before, true))
+      )
+        throw new Error(before.label);
       if (before && before.file !== service.file) checkWorkerDefinitionWrite(context, before.file);
     }
     release = await stopForRestore(context, service, previous);
     stopped = true;
     if ("systemctl" in context) {
+      if (
+        before &&
+        before.file !== service.file &&
+        !(await ownsEffectiveWorker(context, before, true))
+      )
+        throw new Error(before.label);
       checkWorkerDefinitionWrite(context, service.file);
       if (before && before.file !== service.file) checkWorkerDefinitionWrite(context, before.file);
       if (previous !== undefined && !workerUnitTextBelongsToFolder(context.dataDir, previous))
         throw new Error("The saved worker definition belongs to another folder.");
     }
     if (before?.label !== service.label) {
-      await discardDefinition(context, service);
+      if ("systemctl" in context) {
+        // stopForRestore already stopped the verified replacement; a second stop after reload can target another job.
+        for (const file of serviceFiles(service)) rmSync(file, { force: true });
+      } else await discardDefinition(context, service);
       restoreFiles?.();
       if ("systemctl" in context && !(await systemdOf(context).reload()))
         throw new Error(service.label);
@@ -1158,6 +1177,7 @@ export async function moveInBackground(
     ownsTrialSwitch?: true;
     preStart?: Launcher;
     recordAfterLoad?: true | ((service: Service) => Promise<boolean>);
+    linuxHandover?: { previousFolder?: string };
   },
 ): Promise<MovedInBackground> {
   const signal = options.signal;
@@ -1177,6 +1197,13 @@ export async function moveInBackground(
   }
   const adapter = adapterOf(context);
   const service = adapter.service(context, options.label);
+  const handover = "systemctl" in context ? options.linuxHandover : undefined;
+  if (
+    handover &&
+    "systemctl" in context &&
+    !(await linuxHandoverSlot(context, service, handover.previousFolder))
+  )
+    return { state: "failed", retire: async () => {} };
   if ("systemctl" in context) ownLoginLink(service.file);
   const text: AgentText = {
     launcher: options.launcher,
@@ -1188,6 +1215,12 @@ export async function moveInBackground(
   const transactional = Boolean(signal || options.recoveryFiles);
   const nothing = async () => {};
   const sameLabel = before?.label === service.label;
+  const priorSlotStillOwned = async () =>
+    !handover ||
+    !("systemctl" in context) ||
+    !before ||
+    sameLabel ||
+    Boolean(await linuxHandoverSlot(context, before, handover.previousFolder));
   const priorFile =
     transactional && sameLabel && existsSync(service.file)
       ? readFileSync(service.file).toString("base64")
@@ -1240,9 +1273,25 @@ export async function moveInBackground(
   };
   let state: InBackgroundNow;
   try {
+    if (
+      handover &&
+      "systemctl" in context &&
+      (!(await priorSlotStillOwned()) ||
+        !(await linuxHandoverSlot(context, service, handover.previousFolder)))
+    )
+      return { state: "failed", retire: nothing };
     adapter.write(context, service, text);
     if (!transactional && !options.recordAfterLoad && (!before || sameLabel)) record();
-    state = await adapter.load(context, service, signal);
+    state = handover
+      ? await systemdOf(context).load(
+          service.label,
+          undefined,
+          signal,
+          async () =>
+            (await priorSlotStillOwned()) &&
+            (await effectiveWorkerRoute(context, service)) === "owned",
+        )
+      : await adapter.load(context, service, signal);
     signal?.throwIfAborted();
     // Keep the handover's revision until the manager confirms the destination, not just the request.
     if (
@@ -1252,10 +1301,14 @@ export async function moveInBackground(
     )
       state = "failed";
     if (state === "running" || state === "at-login") {
-      if (transactional || options.recordAfterLoad || (before && !sameLabel)) record();
+      if (
+        !(handover && before && !sameLabel) &&
+        (transactional || options.recordAfterLoad || (before && !sameLabel))
+      )
+        record();
     }
   } catch (error) {
-    if (transactional || (before && !sameLabel)) await restore();
+    if (!handover && (transactional || (before && !sameLabel))) await restore();
     clearJournal();
     throw error;
   }
@@ -1265,8 +1318,10 @@ export async function moveInBackground(
     return { state, retire: nothing };
   }
   if (!transactional && before && !sameLabel && state !== "running" && state !== "at-login") {
-    await discardDefinition(context, service);
-    await adapter.resume(context, before);
+    if (!handover) {
+      await discardDefinition(context, service);
+      await adapter.resume(context, before);
+    }
     clearJournal();
     return { state, retire: nothing };
   }
@@ -1283,6 +1338,13 @@ export async function moveInBackground(
   return {
     state,
     retire: async () => {
+      if (handover && "systemctl" in context) {
+        const owner = await linuxHandoverSlot(context, before, handover.previousFolder);
+        if (!owner || !(await retireLinuxWorker(owner.dataDir, owner, before)))
+          throw new Error(before.label);
+        record();
+        return;
+      }
       for (const file of serviceFiles(before)) rmSync(file, { force: true });
       await adapter.unload(context, before);
     },
@@ -1453,7 +1515,12 @@ async function reloadMovedWorker(context: BackgroundContext, service: Service): 
       const run = join(dirname(program), "systemd-run");
       // i18n-exempt: shell retry runs outside the unit it restarts.
       const script = `${guard}
-restart() { "$1" --user daemon-reload && owned && "$1" --user restart "$2"; }
+${systemdShellOwner(context.dataDir)}
+restart() {
+  login=${shellWord(wantedBy(service.file))}
+  reload_slot_owned "$1" "$2" "$definition" "$login" && "$1" --user daemon-reload &&
+    owned && unit_owned "$1" "$2" "$definition" "$login" && "$1" --user restart "$2"
+}
 retry restart "$5" "$7"`;
       const out = await runManager(run, [
         "--user",
@@ -1598,18 +1665,6 @@ export async function pauseNewerWork(context: BackgroundContext): Promise<void> 
   await adapterOf(context).pause(context, service);
 }
 
-/**
- * Stops the agent's run without taking the agent away, so a running `work
- * run` lets the folder go: what the home's update and removal over Remote
- * Login do first. The file stays; `resumeInBackground` starts it again.
- */
-export async function pauseInBackground(
-  context: BackgroundContext,
-  service: Service,
-): Promise<void> {
-  await adapterOf(context).pause(context, service);
-}
-
 /** Only the pause allowed for this handover can authorize restarting that run. */
 export function handoverAgentPauses(
   context: BackgroundContext,
@@ -1617,15 +1672,17 @@ export function handoverAgentPauses(
   const pausedRuns = new Map<string, string>();
   return {
     unloadAgent: async (service, holder) => {
-      if (!("systemctl" in context)) return adapterOf(context).pause(context, service);
+      if (!("systemctl" in context))
+        return (await adapterOf(context).pause(context, service)) === "paused";
       if (!service.label.endsWith(".run")) {
         return (
           (await ownsEffectiveWorker(context, service)) &&
-          (await adapterOf(context).pause(context, service))
+          (await adapterOf(context).pause(context, service)) === "paused"
         );
       }
       const definition = await pausedRunDefinition(context, service, holder);
-      if (definition === null || !(await adapterOf(context).pause(context, service))) return false;
+      if (definition === null || (await adapterOf(context).pause(context, service)) !== "paused")
+        return false;
       pausedRuns.set(service.file, definition);
       return true;
     },
@@ -1642,24 +1699,30 @@ export function handoverAgentPauses(
   };
 }
 
+export type WorkerPause = "paused" | "unchanged" | "refused";
+
 /** Record the installed worker before pausing it under its maintenance claim. */
 export async function pauseInstalledWorker(
   context: BackgroundContext,
   service: Service,
   signal?: AbortSignal,
-): Promise<boolean> {
-  if (signal?.aborted) return false;
+): Promise<WorkerPause> {
+  if (signal?.aborted) return "refused";
   const route = "systemctl" in context ? await effectiveWorkerRoute(context, service) : "owned";
-  if (signal?.aborted || route === "refused") return false;
-  if (route === "inactive" || route === "absent") return true;
-  if (!workerRecoveryPending(context.dataDir))
+  if (signal?.aborted || route === "refused") return "refused";
+  if (route === "inactive" || route === "absent") return "unchanged";
+  const staged = !workerRecoveryPending(context.dataDir);
+  if (staged)
     keepWorkerRecovery(context.dataDir, {
       ...pauseFiles,
       pauseOnly: true,
       priorInstall: readInstalled(context.dataDir),
       enrollment: workerEnrollment(context.dataDir),
     });
-  return adapterOf(context).pause(context, service);
+  const result = await adapterOf(context).pause(context, service);
+  if (result === "unchanged" && staged && workerPausePending(context.dataDir))
+    clearWorkerRecovery(context.dataDir);
+  return result;
 }
 
 /**
@@ -1718,69 +1781,4 @@ export function launchctlAt(program: string): Launchctl {
 /** This Linux computer's own systemctl, where its search path finds it. */
 export function systemSystemctl(program: string): Systemctl {
   return launchctlAt(program);
-}
-
-function runManager(
-  program: string,
-  args: readonly string[],
-  output?: "unicode-xml",
-): Promise<LaunchctlResult> {
-  return new Promise((resolve) => {
-    execFile(
-      program,
-      [...args],
-      { env: hostEnv(), timeout: 15_000, encoding: "buffer" },
-      (error, stdout, stderr) => {
-        let text = `${stdout.toString("utf8")}${stderr.toString("utf8")}`.trim();
-        if (output === "unicode-xml" && !error) {
-          // The scheduler writes XML to a pipe as UTF-16LE, including without a BOM.
-          const utf16 =
-            (stdout[0] === 0xff && stdout[1] === 0xfe) || (stdout[0] === 0x3c && stdout[1] === 0);
-          text = stdout.toString(utf16 ? "utf16le" : "utf8").replace(/^\uFEFF/, "");
-        }
-        resolve({
-          ok: !error,
-          output: text,
-          ...(!error ? { code: 0 } : typeof error.code === "number" ? { code: error.code } : {}),
-        });
-      },
-    );
-  });
-}
-
-/** How many beats in a row a loaded agent may hold no run before the work is said not to start. */
-const IDLE_BEATS_BEFORE_FAILED = 2;
-
-/**
- * `backgroundState` for the connection's beats: an agent the service manager holds that
- * leaves the data folder with no live run on two beats in a row keeps
- * exiting, so the work cannot start (`failed`) rather than `running`.
- * One beat with no run is a start in progress and answers `unknown`, and so
- * does a live move of the data folder: the run moves it before it takes the
- * folder, and a move of a large folder outlasts both beats. A move that has
- * run past `MOVE_LOCK_TRUST_MS` no longer counts, so a stuck one reads failed.
- */
-export function agentProbe(
-  context: BackgroundContext,
-  service: Service,
-  now: () => number = Date.now,
-): () => Promise<InBackgroundNow> {
-  let idle = 0;
-  return async () => {
-    const state = await backgroundState(context, service);
-    if (state !== "running") {
-      idle = 0;
-      return state;
-    }
-    if (folderHolder(context.dataDir) !== null) {
-      idle = 0;
-      return "running";
-    }
-    if (moveLockRunning(moveLockPathFor(dirname(context.dataDir)), now)) {
-      idle = 0;
-      return "unknown";
-    }
-    idle += 1;
-    return idle >= IDLE_BEATS_BEFORE_FAILED ? "failed" : "unknown";
-  };
 }

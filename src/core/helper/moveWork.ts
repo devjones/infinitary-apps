@@ -26,7 +26,7 @@ import { type Launcher, wantedBy } from "./serviceLifecycle";
 import { trialInProgress, waitForWorkerInstall, workerInstallRevision } from "./updateTrial";
 import { taskAction, workTaskStarts, workTaskXml } from "./windowsTask";
 import { workerMaintenanceClaim, workerRecoveryPending } from "./workerMaintenance";
-import { effectiveWorkerRoute } from "./workerService";
+import { effectiveWorkerRoute, linuxHandoverSlot } from "./workerService";
 
 /**
  * The work's own part in the one-time move of the Infinitary rename
@@ -332,6 +332,13 @@ export async function handBackgroundOver(
     const destination = backgroundService(background, label);
     const sameLabel = installed.service.label === destination.label;
     if (sameLabel && installed.service.file !== destination.file) return false;
+    const previousFolder = pending && join(pending.from, "work");
+    if (
+      "systemctl" in background &&
+      (!(await linuxHandoverSlot(background, destination, previousFolder)) ||
+        (!sameLabel && !(await linuxHandoverSlot(background, installed.service, previousFolder))))
+    )
+      return false;
     const alreadyThere =
       sameLabel && (await isDestinationAgent(background, installed.service, launcher));
     if (alreadyThere) {
@@ -360,13 +367,14 @@ export async function handBackgroundOver(
         launcher,
         env: options.env,
         app,
+        ...("systemctl" in background ? { linuxHandover: { previousFolder } } : {}),
         recordAfterLoad:
           "launchctl" in background
             ? true
             : (service) => isDestinationAgent(background, service, launcher),
       });
       if (moved.state !== "running" && moved.state !== "at-login") {
-        if (!sameLabel)
+        if (!sameLabel && !("systemctl" in background))
           rewriteInBackground(background, installed.service, {
             launcher,
             env: options.env,
@@ -376,7 +384,12 @@ export async function handBackgroundOver(
         options.log("could not start the background under this app's own label");
         return false;
       }
-      await moved.retire();
+      try {
+        await moved.retire();
+      } catch (error) {
+        if (!("systemctl" in background)) throw error;
+        return false;
+      }
       if (moved.state === "at-login" && !("launchctl" in background)) return false;
     }
     if (

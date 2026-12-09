@@ -2,9 +2,10 @@ import { copyFileSync, existsSync, mkdirSync, readdirSync, renameSync } from "no
 import { basename, dirname, join } from "node:path";
 import type { MachineLoginOutcome } from "@shared/accounts";
 import { CLAUDE_PROVIDER_ID } from "@shared/providers";
-import { CLAUDE_FOLDER_FILE, MADE_LOGIN_FILE } from "../claude/claudeAuth";
+import { CLAUDE_FOLDER_FILE, ClaudeAuthBackend, MADE_LOGIN_FILE } from "../claude/claudeAuth";
 import { HOME_ADDRESSES_FILE, JoinedHome } from "../devices/joinedHome";
 import { HOME_ARRIVING_DIR } from "../homeMove/arriving";
+import type { HostKeychain } from "../host";
 import { removeAll } from "../removeWhole";
 import { STANDBY_DIR } from "../standby/keeper";
 import { holdsUnmergedWork } from "../workspace/unmergedWork";
@@ -27,6 +28,7 @@ import {
   trialPathOf,
   workerRemovalInstall,
 } from "./updateTrial";
+import { retireWorkTask } from "./windowsTask";
 import { workerMaintenanceClaim } from "./workerMaintenance";
 import { WorkingCopies } from "./workingCopies";
 
@@ -139,7 +141,17 @@ export type CleanUpOptions = {
    * run.
    */
   signOutClaude?: (accountDir: string) => Promise<MachineLoginOutcome>;
+  /** A confirmed reset must leave enough state to retry a refused local logout. */
+  retryClaude?: boolean;
 };
+
+export function workerClaudeSignOut(
+  keychain?: HostKeychain,
+): NonNullable<CleanUpOptions["signOutClaude"]> {
+  const claude = new ClaudeAuthBackend({ ...(keychain ? { keychain } : {}), pasteCode: true });
+  return async (dir) =>
+    (await claude.logout({ providerId: CLAUDE_PROVIDER_ID, accountId: basename(dir), dir })).login;
+}
 
 /**
  * What a removal left: `kept` the working copies kept for their unmerged work
@@ -229,7 +241,8 @@ async function cleanUpWhileHeld(
     if (!status || (status.present && holdsUnmergedWork(status))) kept.push(copies.dir(task));
   }
   // Before its account's folder goes with the rest.
-  const claude = await claudeLogin(dataDir, options.signOutClaude);
+  const claude = await claudeLogin(dataDir, options.signOutClaude, options.retryClaude);
+  if (options.retryClaude && claude.outcome === "not-signed-out") return finishLater();
   if (packageRemoval && (claude.left || unremoved.length === 0)) {
     const safe = await packageRemoval.prepareResume().catch(() => false);
     if (!safe) {
@@ -276,11 +289,16 @@ async function cleanUpWhileHeld(
     }
   }
   const linux = installed.service?.file.endsWith(".service");
+  const windows =
+    options.background && "schtasks" in options.background ? options.background : null;
   if (installed.service && finished()) {
     if (linux) {
       const retired = await retireLinuxWorker(dataDir, options.background, installed.service).catch(
         () => false,
       );
+      if (!retired) unremoved.push(installed.service.file);
+    } else if (windows) {
+      const retired = await retireWorkTask(windows.schtasks, installed.service).catch(() => false);
       if (!retired) unremoved.push(installed.service.file);
     } else for (const file of serviceFiles(installed.service)) remove(file);
   }
@@ -311,7 +329,7 @@ async function cleanUpWhileHeld(
   if (!finished()) return result;
   forgetInstalled(dataDir);
   // Last: run from the agent itself, taking it away ends this process.
-  if (!linux && installed.service && options.background)
+  if (!linux && !windows && installed.service && options.background)
     await stopInBackground(options.background, installed.service);
   return result;
 }
@@ -325,6 +343,7 @@ async function cleanUpWhileHeld(
 async function claudeLogin(
   dataDir: string,
   signOut: CleanUpOptions["signOutClaude"],
+  retryRefusal?: boolean,
 ): Promise<{ outcome?: CleanUpResult["claude"]; left?: string }> {
   const left = join(dataDir, LEFT_CLAUDE_ACCOUNTS);
   const vault = join(dataDir, "accounts", CLAUDE_PROVIDER_ID);
@@ -348,7 +367,7 @@ async function claudeLogin(
       // Not kept: they can only be signed out here.
     }
   }
-  return { outcome: await signOutEach([...accounts.values()], dataDir, signOut) };
+  return { outcome: await signOutEach([...accounts.values()], dataDir, signOut, retryRefusal) };
 }
 
 /**
@@ -388,6 +407,7 @@ async function signOutEach(
   dirs: readonly string[],
   dataDir: string,
   signOut: CleanUpOptions["signOutClaude"],
+  retryRefusal?: boolean,
 ): Promise<MachineLoginOutcome> {
   const outcomes: MachineLoginOutcome[] = [];
   for (const dir of dirs)
@@ -396,12 +416,9 @@ async function signOutEach(
         ? await signOut(dir).catch((): MachineLoginOutcome => "not-signed-out")
         : "not-signed-out",
     );
-  removeAll(join(dataDir, LEFT_CLAUDE_ACCOUNTS));
-  return outcomes.includes("not-signed-out")
-    ? "not-signed-out"
-    : outcomes.includes("signed-out")
-      ? "signed-out"
-      : "kept";
+  const refused = outcomes.includes("not-signed-out");
+  if (!refused || !retryRefusal) removeAll(join(dataDir, LEFT_CLAUDE_ACCOUNTS));
+  return refused ? "not-signed-out" : outcomes.includes("signed-out") ? "signed-out" : "kept";
 }
 
 function holdsRecords(dir: string): boolean {

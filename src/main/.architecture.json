@@ -171,12 +171,12 @@
     {
       "from": "reset",
       "to": "core",
-      "why": "asks the first mate to undo its side, asks a home this computer controls to reset first, leaves the home it works for, ends leftover programs and finishes the mark"
+      "why": "finishes local worker cleanup before asking the first mate to undo its side, ends leftover programs and finishes the mark"
     },
     {
       "from": "reset",
       "to": "host",
-      "why": "clears the password store through the native custody"
+      "why": "clears the password store through native custody and reads a manual worker’s own sign-in through the worker keychain seam"
     },
     {
       "from": "reset",

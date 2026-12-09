@@ -1,6 +1,8 @@
+import { execFile } from "node:child_process";
 import { existsSync, lstatSync, mkdirSync, readlinkSync, rmSync, symlinkSync } from "node:fs";
 import { basename, dirname, isAbsolute, join } from "node:path";
 import { writePrivate } from "../devices/identity";
+import { hostEnv } from "../hostEnv";
 import { linuxStartup, type SystemdRuntime } from "./linuxStartup";
 
 /**
@@ -63,7 +65,7 @@ export type Agent = { label: string; file: string };
  * job gone says so, and one that waits on the data folder's lock instead
  * reads that.
  */
-export type StopAnswer = { kept: boolean; said: string };
+export type StopAnswer = { kept: boolean; acknowledged: boolean; said: string };
 
 /**
  * When the service manager starts the run again by itself. `whilePresent`:
@@ -471,7 +473,11 @@ export function launchdLifecycle(launchctl: Launchctl, uid: number) {
      */
     async stop(label: string): Promise<StopAnswer> {
       const out = await launchctl(["bootout", job(label)]);
-      return { kept: await launchdKeeps(launchctl, job(label), out), said: out.output };
+      return {
+        kept: await launchdKeeps(launchctl, job(label), out),
+        acknowledged: out.ok,
+        said: out.output,
+      };
     },
     /** Asks launchd to start the job's run, without `-k`, so a run going is left alone. */
     async start(label: string): Promise<boolean> {
@@ -594,22 +600,38 @@ export function systemdLifecycle(
      * `write`, when given, writes the unit once systemd can be asked, so
      * nothing is written where it cannot start.
      */
-    async load(unit: string, write?: () => void, signal?: AbortSignal): Promise<InBackgroundNow> {
+    async load(
+      unit: string,
+      write?: () => void,
+      signal?: AbortSignal,
+      verify?: () => Promise<boolean>,
+    ): Promise<InBackgroundNow> {
       const ready = await readiness();
       signal?.throwIfAborted();
       if (ready !== "available") return ready;
       write?.();
       const reloaded = await lifecycle.reload();
       signal?.throwIfAborted();
-      if (reloaded && (await user(["restart", unit])).ok) return "running";
+      if (reloaded && (!verify || (await verify()))) {
+        signal?.throwIfAborted();
+        if ((await user(["restart", unit])).ok) return "running";
+      }
       const after = await readiness();
       return after === "available" ? "failed" : after;
+    },
+    /** A stop acknowledged for an inactive unit did not pause anything. */
+    async pause(unit: string): Promise<StopAnswer> {
+      const before = await activity(unit);
+      if (before !== "running")
+        return { kept: before === "unknown", acknowledged: false, said: before };
+      return lifecycle.stop(unit);
     },
     /** Stops the unit's run, waiting for it to end, with whether systemd may still run it. */
     async stop(unit: string): Promise<StopAnswer> {
       const out = await user(["stop", unit]);
       return {
         kept: !out.ok && (await activity(unit)) !== "stopped",
+        acknowledged: out.ok,
         said: out.output,
       };
     },
@@ -649,4 +671,32 @@ export function systemdLifecycle(
     },
   };
   return lifecycle;
+}
+
+export function runManager(
+  program: string,
+  args: readonly string[],
+  output?: "unicode-xml",
+): Promise<LaunchctlResult> {
+  return new Promise((resolve) => {
+    execFile(
+      program,
+      [...args],
+      { env: hostEnv(), timeout: 15_000, encoding: "buffer" },
+      (error, stdout, stderr) => {
+        let text = `${stdout.toString("utf8")}${stderr.toString("utf8")}`.trim();
+        if (output === "unicode-xml" && !error) {
+          // The scheduler writes XML to a pipe as UTF-16LE, including without a BOM.
+          const utf16 =
+            (stdout[0] === 0xff && stdout[1] === 0xfe) || (stdout[0] === 0x3c && stdout[1] === 0);
+          text = stdout.toString(utf16 ? "utf16le" : "utf8").replace(/^\uFEFF/, "");
+        }
+        resolve({
+          ok: !error,
+          output: text,
+          ...(!error ? { code: 0 } : typeof error.code === "number" ? { code: error.code } : {}),
+        });
+      },
+    );
+  });
 }

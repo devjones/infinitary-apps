@@ -1,6 +1,7 @@
 import { hostPlatform } from "@core/platform";
 import { app } from "electron";
 import { commandStarter } from "../commandStarter";
+import { workerKeychain } from "../host/workerKeychain";
 import type { UserDataChoice } from "../userDataDir";
 import { workContext } from "../workContext";
 import { finishResetAtStart } from "./atStart";
@@ -18,6 +19,7 @@ export async function runResetCommand(input: {
   words: readonly string[];
   choice: UserDataChoice;
   dataDir: string;
+  mainDir: string;
 }): Promise<CommandAnswer> {
   const { choice, dataDir } = input;
   const platform = hostPlatform();
@@ -43,6 +45,7 @@ export async function runResetCommand(input: {
       flavor: work.place.flavor,
       spelling: work.place.folderSpelling,
       serviceManager: work.serviceManager,
+      ...(own && platform === "darwin" ? { keychain: workerKeychain(input.mainDir) } : {}),
     },
     questionConfirms: false,
     restart: () => {},

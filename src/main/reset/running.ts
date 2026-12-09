@@ -4,8 +4,9 @@ import type { ResetAnswer } from "@shared/reset";
 /**
  * Reset Infinitary, once the person confirmed it in Settings → General
  * (docs/reset.md, "Before it quits"). The system confirms the person at
- * this computer; then the first mate undoes what its own
- * side set up elsewhere; this program clears what only it reaches; the mark
+ * this computer; then local worker cleanup finishes before
+ * the first mate undoes what its own side set up elsewhere; this program
+ * clears what only it reaches; the mark
  * beside the folder asks the next start to wipe it; the first mate stops,
  * every program still holding a file or working folder in the folder ends,
  * and the app starts again. Nothing here deletes the folder, which this start
@@ -56,9 +57,9 @@ export const RESET_LEFTOVERS_MS = 45_000;
 export async function runReset(seams: RunningResetSeams): Promise<ResetAnswer> {
   if (!(await seams.confirm().catch(() => false))) return { outcome: "kept" };
   if (seams.askHome && !(await seams.askHome().catch(() => false))) return { outcome: "unreached" };
-  await seams.within(seams.prepare(), RESET_PREPARE_MS).catch(() => undefined);
   if (seams.finishWorker && !(await seams.finishWorker().catch(() => false)))
-    return { outcome: "kept" };
+    return { outcome: "unfinished" };
+  await seams.within(seams.prepare(), RESET_PREPARE_MS).catch(() => undefined);
   const clears = Object.entries(seams.clear ?? {}) as [ResetOutsideKind, () => Promise<boolean>][];
   // Written before anything that can end this program - a clearer that stops
   // the run it is in, the first mate's stop hanging, a crash - naming every

@@ -20,7 +20,7 @@ import { HOME_APP, stops, world } from "../../../tests/helpers/computerUpdateWor
 import { deferred } from "../../../tests/helpers/deferred";
 import { packageProgram } from "../../../tests/helpers/packageProgram";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
-import { execStart } from "../../../tests/helpers/unitExecStart";
+import { execStart, showUnitSlots } from "../../../tests/helpers/unitExecStart";
 import { MADE_LOGIN_FILE } from "../claude/claudeAuth";
 import {
   type BackgroundContext,
@@ -177,7 +177,7 @@ async function joinedPackage(
   const transientUnit = join(sys, "transient-unit");
   writeFileSync(
     systemctl,
-    `#!/bin/sh\nprintf '%s\\n' "$*" >> '${commands}'\nif [ "$3" = is-active ]; then test -f '${transientUnit}' && test "$(cat '${transientUnit}')" = "$4" && exit 0; exit 3; fi\n`,
+    `#!/bin/sh\n${showUnitSlots([unitFile])}\nprintf '%s\\n' "$*" >> '${commands}'\nif [ "$3" = is-active ]; then test -f '${transientUnit}' && test "$(cat '${transientUnit}')" = "$4" && exit 0; exit 3; fi\n`,
     { mode: 0o700 },
   );
   const systemdRun = join(sys, "systemd-run");
@@ -218,6 +218,8 @@ async function joinedPackage(
             existsSync(transientUnit) && readFileSync(transientUnit, "utf8") === args.at(-1);
           return { ok: true, output: active ? "deactivating" : "inactive" };
         }
+        if (args.includes("--property=ActiveState"))
+          return { ok: true, output: existsSync(service.file) ? "active" : "inactive" };
         return { ok: true, output: args.includes("show") ? "active" : "" };
       },
       { program: systemctl },
@@ -1053,6 +1055,28 @@ it("retains unfinished removal until systemd reloads the retired definition", as
   });
   expect(existsSync(join(at.dataDir, "installed.json"))).toBe(false);
   expect(manager.mock.calls.filter(([args]) => args[1] === "stop")).toHaveLength(1);
+});
+
+it("keeps the install record when the work unit file is gone but the manager still has a running job", async () => {
+  const { at, run, service, context } = await joinedPackage(true, false);
+  await run.stop();
+  rmSync(service.file);
+  const manager = vi.spyOn(context, "systemctl").mockImplementation(async (args) => {
+    if (args.includes("--property=ActiveState")) return { ok: true, output: "active\n" };
+    if (args[1] === "show")
+      return {
+        ok: true,
+        output: `LoadState=loaded\nFragmentPath=${service.file}\nNeedDaemonReload=yes\nDropInPaths=\n`,
+      };
+    return { ok: true, output: "" };
+  });
+  await expect(cleanUp({ dataDir: at.dataDir, background: context })).resolves.toMatchObject({
+    unremoved: [service.file],
+  });
+  expect(existsSync(join(at.dataDir, "installed.json"))).toBe(true);
+  expect(
+    manager.mock.calls.filter(([args]) => ["stop", "daemon-reload"].includes(args[1] ?? "")),
+  ).toEqual([]);
 });
 
 it("refuses to pause a loaded unit from a different service fragment", async () => {

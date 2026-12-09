@@ -104,8 +104,8 @@ export function screenDocument(view: ScreenView): string {
 /**
  * Draws the screen in `win` and follows its buttons: Reset Infinitary asks
  * the question, Keep everything goes back, and Reset Infinitary runs
- * `reset`. A reset that was not confirmed goes back to the screen and says
- * nothing changed. `again` and `quit`, on a screen that offers them, are the
+ * `reset`. A reset that does not restart returns to the screen with its
+ * result. `again` and `quit`, on a screen that offers them, are the
  * caller's.
  */
 export async function followResetScreen(input: {
@@ -139,7 +139,9 @@ export async function followResetScreen(input: {
           (answer) => {
             if (answer.outcome === "restarting") return;
             resetting = false;
-            void offer(m.resetScreenKept());
+            void offer(
+              answer.outcome === "unfinished" ? m.resetHeldMessage() : m.resetScreenKept(),
+            );
           },
           (error: unknown) => {
             console.warn(`[reset] the reset did not start: ${String(error)}`);

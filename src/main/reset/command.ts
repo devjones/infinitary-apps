@@ -50,6 +50,7 @@ export async function answerResetCommand(
   } finally {
     seams.releaseFolder();
   }
+  if (answer.outcome === "unfinished") return refuse(m.resetHeldMessage());
   if (answer.outcome !== "restarting") return refuse(m.resetCommandKept());
   const finished = await seams.finish().catch(() => "held" as const);
   if (finished === "done") return { code: 0, out: `${m.resetCommandDone()}\n`, error: "" };

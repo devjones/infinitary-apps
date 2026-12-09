@@ -48,12 +48,13 @@ describe("running a reset", () => {
     let retired = false;
     s.finishWorker = async () => retired;
 
-    expect(await runReset(s)).toEqual({ outcome: "kept" });
+    expect(await runReset(s)).toEqual({ outcome: "unfinished" });
     expect(readResetMark(dataDir)).toBeUndefined();
-    expect(steps).toEqual(["prepare"]);
+    expect(steps).toEqual([]);
 
     retired = true;
     expect(await runReset(s)).toEqual({ outcome: "restarting" });
+    expect(steps).toEqual(["prepare", "stop after mark", "end leftovers", "restart"]);
     expect(readResetMark(dataDir)).toMatchObject({ stage: "asked" });
   });
 

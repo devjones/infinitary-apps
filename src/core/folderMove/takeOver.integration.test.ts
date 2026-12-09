@@ -4,7 +4,7 @@ import { basename, join } from "node:path";
 import { workLabelOf } from "@shared/codeNames";
 import { afterEach, describe, expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
-import { pauseInBackground, readInstalled, writeInstalled } from "../helper/background";
+import { handoverAgentPauses, readInstalled, writeInstalled } from "../helper/background";
 import { handBackgroundOver, moveWork, pendingWorkerHandover } from "../helper/moveWork";
 import { helperPlace } from "../helper/place";
 import { SESSION_AGENT_FILE } from "../helper/runAgent";
@@ -113,11 +113,14 @@ function olderFolder() {
     hostname: HOSTNAME,
     programs: PROGRAMS,
     runsUnder: () => false,
-    unloadAgent: (service) =>
-      pauseInBackground(
-        { flavor: "release", dataDir: work, spelling: "fm", homeDir, uid: 502, launchctl },
-        service,
-      ),
+    ...handoverAgentPauses({
+      flavor: "release",
+      dataDir: work,
+      spelling: "fm",
+      homeDir,
+      uid: 502,
+      launchctl,
+    }),
     waitMs: 5000,
   };
   return { appData, homeDir, from, work, asked, deps, service: { label: OLDER_LABEL, file } };

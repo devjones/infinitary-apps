@@ -1,6 +1,6 @@
 import { writeFileSync } from "node:fs";
 import { homedir, hostname, userInfo } from "node:os";
-import { basename, dirname, join } from "node:path";
+import { dirname, join } from "node:path";
 import { createInterface } from "node:readline";
 import type { BuildIdentity } from "@shared/buildIdentity";
 import { runLabelOf } from "@shared/codeNames";
@@ -8,7 +8,6 @@ import { settingFrom } from "@shared/envSettings";
 import * as m from "@shared/i18n/messages.generated";
 import { PROTOCOL_VERSION } from "@shared/ipc";
 import { REMOTE_ACCESS_DISABLED_REASON } from "@shared/managedPolicy";
-import { CLAUDE_PROVIDER_ID } from "@shared/providers";
 import { type WorkOutcome, workOutcomeLine } from "@shared/remoteLogin";
 import {
   type ExpectedHome,
@@ -18,7 +17,6 @@ import {
   sshJoinSchema,
 } from "@shared/sshConnection";
 import { browserLookup } from "../browser/connectionGuard";
-import { ClaudeAuthBackend } from "../claude/claudeAuth";
 import { defaultClaudeConfigDir } from "../claude/claudeQuota";
 import { ownComputerName } from "../devices/computerName";
 import { thisDeviceUser } from "../devices/deviceUser";
@@ -48,9 +46,8 @@ import {
   type ServiceManager,
   startInBackground,
   stopUnjoinedTask,
-  workerRecoveryPending,
 } from "./background";
-import { cleanUp } from "./cleanUp";
+import { cleanUp, workerClaudeSignOut } from "./cleanUp";
 import { connectFromHome } from "./connect";
 import { findTools } from "./found";
 import { removeFromHome, restartFromHome, restartInstalled, updateFromHome } from "./fromHome";
@@ -323,18 +320,7 @@ const PACKAGE_RECOVERY_RETRY_MS = 1_000;
 
 function workerRemoval(context: CliContext, dataDir: string, background: BackgroundContext | null) {
   // The worker signs out the logins it made from the user's own login session.
-  const claude = new ClaudeAuthBackend({
-    ...(context.keychain ? { keychain: context.keychain } : {}),
-    pasteCode: true,
-  });
-  const signOutClaude = async (accountDir: string) =>
-    (
-      await claude.logout({
-        providerId: CLAUDE_PROVIDER_ID,
-        accountId: basename(accountDir),
-        dir: accountDir,
-      })
-    ).login;
+  const signOutClaude = workerClaudeSignOut(context.keychain);
   return {
     signOutClaude,
     removing: (holdsMaintenance?: boolean) =>
@@ -621,11 +607,9 @@ async function runCommand(
               pauseBackground: async () => {
                 const { service } = readInstalled(place.dataDir);
                 if (!service) return null;
-                if (!(await pauseInstalledWorker(background, service, signal))) return false;
-                return () =>
-                  workerRecoveryPending(place.dataDir)
-                    ? resumePausedWorker(background, service)
-                    : Promise.resolve(true);
+                const paused = await pauseInstalledWorker(background, service, signal);
+                if (paused === "refused") return false;
+                return paused === "paused" ? () => resumePausedWorker(background, service) : null;
               },
             }
           : {}),

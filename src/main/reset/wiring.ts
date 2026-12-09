@@ -2,6 +2,7 @@ import { hostPlatform } from "@core/platform";
 import type { FreshAuthentication } from "@core/secrets/approvals";
 import type { ResetAnswer } from "@shared/reset";
 import type { CommandStarter } from "../commandStarter";
+import { workerKeychain } from "../host/workerKeychain";
 import type { Shell } from "../shell";
 import type { UserDataChoice } from "../userDataDir";
 import type { WorkContext } from "../workContext";
@@ -23,6 +24,7 @@ import { resetWithoutFirstMate } from "./withoutFirstMate";
  */
 export function resetsFor(input: {
   dataDir: string;
+  mainDir: string;
   choice: UserDataChoice;
   starter: CommandStarter | null;
   work: WorkContext;
@@ -49,6 +51,9 @@ export function resetsFor(input: {
       flavor: work.place.flavor,
       spelling: work.place.folderSpelling,
       serviceManager: work.serviceManager,
+      ...(!input.isolated && hostPlatform() === "darwin"
+        ? { keychain: workerKeychain(input.mainDir) }
+        : {}),
     },
   };
   // Made once the shell's window side is wired; a computer that controls this one asks it too.
