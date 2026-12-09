@@ -67,7 +67,7 @@ const NAMES = {
  * mode make them. The home keeps task t1's record (key ACME-12, served
  * through Claude); a computer that runs work keeps only the key, as the
  * home's open names it (`SessionHost.taskKeyOf`). Task t2 (ACME-20) stands
- * for one an older computer runs, whose open it kept no key from.
+ * for one whose open gave that computer no key, as an older computer keeps none.
  */
 async function telemetryOn(computer: "home" | "work", settings: string) {
   const { telemetry } = createOrgTelemetry({
@@ -477,9 +477,9 @@ describe("a computer that runs work", () => {
     });
   });
 
-  // docs/audit-stream.md: the home keys an event that crosses without one,
-  // as an older computer's does, which keeps no key from the home's open.
-  it("keys at the home an event that crosses without the task's key", async () => {
+  // docs/audit-stream.md: the home keys each crossed event from its own
+  // record, even one whose computer had no key from the home's open.
+  it("keys at the home a crossed event for a task the computer had no key for", async () => {
     const own = await collector();
     const homeCollector = await collector();
     const { computer, work, homeTelemetry } = await computers({

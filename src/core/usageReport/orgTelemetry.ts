@@ -243,7 +243,7 @@ export class OrgTelemetry {
     if (this.stopped) return;
     const logs = this.options.managed()?.endpoints.logs;
     if (sentTo !== undefined && logs === sentTo) return;
-    const key = event.task.key ?? this.options.taskKeyOf(event.task.id) ?? undefined;
+    const key = this.options.taskKeyOf(event.task.id) ?? undefined;
     const harness = event.harness ?? this.harnessFor(event.task.id);
     this.addAudit({
       event: {

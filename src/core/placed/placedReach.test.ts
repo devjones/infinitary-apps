@@ -26,6 +26,7 @@ import {
   updatingNow,
   world,
 } from "../../../tests/helpers/placedWorld";
+import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import {
   scriptedClaudeCleanup,
   scriptedClaudeWorld,
@@ -96,6 +97,8 @@ describe("a task that runs on a computer that runs work", () => {
   });
 
   it("sends that computer's own audit records with the task's key from the home's open", async () => {
+    // The helper's telemetry reads the Claude sign-in's email under HOME.
+    vi.stubEnv("HOME", scratchDir("placed-audit-home-"));
     vi.stubEnv("CLAUDE_CONFIG_DIR", "");
     const org = await collector();
     let telemetry: OrgTelemetry | undefined;
@@ -111,7 +114,8 @@ describe("a task that runs on a computer that runs work", () => {
       model([{ text: "Made the footer blue." }]);
       await at.start("t-audited");
       await expect.poll(() => home.tasks.get("t-audited")?.outcome).toBe("Made the footer blue.");
-      await telemetry?.start();
+      // The helper starts its telemetry itself; audit events wait for the managed read.
+      await expect.poll(() => telemetry?.auditAddress()).toBeDefined();
       telemetry?.audit("t-audited", {
         name: "browser.page",
         url: "http://localhost:5173/",

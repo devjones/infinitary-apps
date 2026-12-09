@@ -48,7 +48,7 @@ While the captain waits for a crewmate's running command (`taking`), that comman
 ## On a computer that runs work
 
 The computer where an event happens sends it to its own managed setup with the task's key the home's open named, as it sends its own errors, and crosses it to the home on `inf:work:browser-event` with the computer's name, its account and the logs address it already sent to.
-The home sends it to its own managed setup with the task's harness, and its key where the event has none, as an older computer's has not, unless that setup's logs address is the one the event was already sent to, so a collector both computers share gets each event once.
+The home sends it to its own managed setup with the task's key and harness from its own record of the task, since the crossing carries the task's id alone, unless that setup's logs address is the one the event was already sent to, so a collector both computers share gets each event once.
 A home that predates the stream does not list `audit-events`, and the computer crosses nothing to it.
 A task's browser hears nothing for the stream, and reads no download back for its hash, while nothing would take the event: on the home, while its setup takes no logs (`auditing`, `auditSender`); on a computer that runs work, while neither its own setup takes logs nor its home lists `audit-events`.
 Integration calls happen at the home, which sends them.
