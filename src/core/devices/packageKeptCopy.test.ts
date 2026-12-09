@@ -24,18 +24,23 @@ import {
   backgroundService,
   readInstalled,
   rewriteInBackground,
+  serviceUnit,
+  writeInstalled,
 } from "../helper/background";
 import { cleanUp } from "../helper/cleanUp";
 import { runCli } from "../helper/cli";
+import { removeFromHome } from "../helper/fromHome";
 import * as packageCopy from "../helper/packageCopy";
 import * as packageKind from "../helper/packageInstall";
 import {
   beginTrial,
   endTrial,
+  finishTrialAcceptance,
   packagePublication,
   previousOf,
   putBack,
   recoverPackageTrial,
+  recoverRunningPackageTrial,
   reservePackageSwitch,
   setAside,
   setAsidePath,
@@ -52,6 +57,8 @@ import { JoinedHome } from "./joinedHome";
 
 const mounts = vi.hoisted(() => ({ paths: null as { work: string; config: string } | null }));
 const coarseClock = vi.hoisted(() => ({ entry: "", ctimeNs: 0n, inaccessible: "" }));
+const interrupted = vi.hoisted(() => ({ backup: "", replace: "", attempts: 0 }));
+const unreadableTrial = vi.hoisted(() => ({ path: "", reads: [] as number[] }));
 const appImageProbe = vi.hoisted(() => ({ supported: false }));
 vi.mock("node:child_process", async (actual) => {
   const cp = await actual<typeof import("node:child_process")>();
@@ -87,7 +94,30 @@ vi.mock("node:fs", async (actual) => {
         stat.ctimeNs = coarseClock.ctimeNs;
       return stat;
     },
+    readFileSync: (...args: Parameters<typeof fs.readFileSync>) => {
+      if (String(args[0]) === unreadableTrial.path) {
+        unreadableTrial.reads.push(performance.now());
+        throw Object.assign(new Error("Cannot read trial"), { code: "EIO" });
+      }
+      return fs.readFileSync(...args);
+    },
+    rmSync: (...args: Parameters<typeof fs.rmSync>) => {
+      if (String(args[0]) === interrupted.backup) {
+        interrupted.backup = "";
+        fs.rmSync(join(String(args[0]), "1-installed.json"));
+        throw new Error("Backup disposal interrupted");
+      }
+      return fs.rmSync(...args);
+    },
     renameSync: (...args: Parameters<typeof fs.renameSync>) => {
+      if (
+        String(args[1]) === interrupted.replace &&
+        /\.infinitary-restore-/.test(String(args[0]))
+      ) {
+        interrupted.replace = "";
+        if (fs.existsSync(args[1])) interrupted.attempts++;
+        throw new Error("Atomic replacement interrupted");
+      }
       const paths = mounts.paths;
       if (
         paths &&
@@ -108,6 +138,11 @@ afterEach(async () => {
   coarseClock.entry = "";
   coarseClock.inaccessible = "";
   appImageProbe.supported = false;
+  interrupted.backup = "";
+  interrupted.replace = "";
+  interrupted.attempts = 0;
+  unreadableTrial.path = "";
+  unreadableTrial.reads.length = 0;
   vi.restoreAllMocks();
 });
 
@@ -148,6 +183,10 @@ async function joinedPackage(
     { mode: 0o700 },
   );
   let onReload = () => Promise.resolve();
+  let onStart = () => Promise.resolve();
+  const holdStart = (start: () => Promise<void>) => {
+    onStart = start;
+  };
   const holdReload = (hold: () => Promise<void>) => {
     onReload = hold;
   };
@@ -161,6 +200,7 @@ async function joinedPackage(
     systemctl: Object.assign(
       async (args: readonly string[]) => {
         if (args.includes("daemon-reload")) await onReload();
+        if (args.includes("start")) await onStart();
         if (args.includes("show") && args.at(-1)?.startsWith("infinitary-update-")) {
           const active =
             existsSync(transientUnit) && readFileSync(transientUnit, "utf8") === args.at(-1);
@@ -213,6 +253,7 @@ async function joinedPackage(
     transientUnit,
     eligibility,
     holdReload,
+    holdStart,
   };
 }
 
@@ -475,11 +516,12 @@ it.each(["owned", "replacement", "legacy", "abandoned", "acknowledged"])(
         [path],
       );
     }
-    rewriteInBackground(context, service, {
-      launcher: { executable: app, args: [] },
-      app,
-      env: {},
-    });
+    if (state !== "legacy")
+      rewriteInBackground(context, service, {
+        launcher: { executable: app, args: [] },
+        app,
+        env: {},
+      });
     const account = join(at.dataDir, "accounts", CLAUDE_PROVIDER_ID, "removed-account");
     mkdirSync(account, { recursive: true });
     writeFileSync(join(account, MADE_LOGIN_FILE), "{}");
@@ -504,6 +546,46 @@ it.each(["owned", "replacement", "legacy", "abandoned", "acknowledged"])(
     else expect(existsSync(app)).toBe(false);
   },
 );
+
+it("starts deferred sign-out from the verified package unit, never the replaced AppImage", async () => {
+  const { at, run, service, context, executable, holdStart } = await joinedPackage(true, false);
+  await run.stop();
+  const app = join(at.dataDir, "app", "infinitary.AppImage");
+  const previous = setAsidePath(at.dataDir);
+  setAside(previous, [{ path: service.file }, { path: join(at.dataDir, "installed.json") }]);
+  writeFileSync(app, build, { mode: 0o700 });
+  const inode = statSync(app, { bigint: true });
+  writeFileSync(packagePublication(previous), `${inode.dev}:${inode.ino}`);
+  beginTrial(at.dataDir, app, previous, process.pid);
+  renameSync(app, join(at.dataDir, "former-copy"));
+  writeFileSync(app, "#!/bin/sh\nexit 99\n", { mode: 0o700 });
+  rewriteInBackground(context, service, { launcher: { executable: app, args: [] }, app, env: {} });
+  const account = join(at.dataDir, "accounts", CLAUDE_PROVIDER_ID, "removed-account");
+  mkdirSync(account, { recursive: true });
+  writeFileSync(join(account, MADE_LOGIN_FILE), "{}");
+  const entry = deferred<{ program: string; result: string }>();
+  holdStart(async () => {
+    const [program, ...args] = execStart(readFileSync(service.file, "utf8"));
+    if (!program) throw new Error("The removed worker lost its launcher");
+    const launched = spawnSync(program, args, {
+      encoding: "utf8",
+      env: hostEnv(),
+    });
+    entry.resolve({ program, result: launched.stdout.trim() });
+  });
+  const joined = new JoinedHome(at.dataDir, () => {}).readStrict();
+  if (!joined) throw new Error("Expected the enrolled worker");
+  await expect(
+    removeFromHome({
+      dataDir: at.dataDir,
+      background: context,
+      backgroundEnv: {},
+      expected: { homeKey: joined.grant.homeKey, deviceId: joined.grant.deviceId },
+    }),
+  ).resolves.toMatchObject({ firstmate: "removed" });
+  await expect(entry.promise).resolves.toEqual({ program: executable, result: oldVersion });
+  expect(readFileSync(app, "utf8")).toBe("#!/bin/sh\nexit 99\n");
+});
 
 it.each([false, true])(
   "disposes a published package copy during removal (abandoned switch: %s)",
@@ -550,34 +632,340 @@ function installedPackageCli(dataDir: string, context: BackgroundContext, stop: 
   });
 }
 
-it("finishes a departed package rollback under restriction without a home grant", async () => {
-  const { at, run, service, context } = await joinedPackage(true, false);
+it.each(["package trial", "ordinary removal"])(
+  "finishes a departed worker under restriction: %s",
+  async (kind) => {
+    const { at, run, service, context } = await joinedPackage(true, false);
+    await run.stop();
+    const app = join(at.dataDir, "app", "infinitary.AppImage");
+    const previous = setAsidePath(at.dataDir);
+    const path = trialPathOf(at.dataDir);
+    if (kind === "package trial") {
+      setAside(previous, [{ path: service.file }, { path: join(at.dataDir, "installed.json") }]);
+      writeFileSync(app, build, { mode: 0o700 });
+      const inode = statSync(app, { bigint: true });
+      writeFileSync(packagePublication(previous), `${inode.dev}:${inode.ino}`);
+      beginTrial(at.dataDir, app, previous, process.pid);
+      const claim = `${path}.${trialIdentity(at.dataDir)}`;
+      renameSync(claim, `${claim}.going`);
+    }
+    new JoinedHome(at.dataDir, () => {}).leave(
+      { name: "Mac mini", reason: "removed", at: Date.now() },
+      [path],
+    );
+    const policyDir = scratchDir("infinitary-departed-package-");
+    writeFileSync(join(policyDir, "managed-policy.json"), '{"disableRemoteAccess":true}');
+    const owner = await createManagedPolicy({ standIns: { policyDir } });
+    vi.spyOn(managed, "createManagedPolicy").mockResolvedValue(owner);
+    const stop = deferred<void>();
+    const cli = installedPackageCli(at.dataDir, context, stop.promise);
+    try {
+      await expect.poll(() => existsSync(service.file), { timeout: 3_000 }).toBe(false);
+      await expect(cli).resolves.toBe(0);
+      expect(existsSync(app)).toBe(false);
+      expect(existsSync(service.file)).toBe(false);
+      expect(at.work.inReach(at.deviceId)).toBe(false);
+    } finally {
+      stop.resolve();
+      await cli;
+    }
+  },
+);
+
+const packageFixtureUnit = (dataDir: string, executable: string) =>
+  serviceUnit({ dataDir, launcher: { executable, args: [] }, env: {} });
+
+it.each(["current claim", "legacy ending"])(
+  "retains a package trial through refused daemon-reload and retries from its %s",
+  async (state) => {
+    const dataDir = scratchDir("infinitary-package-recovery-");
+    const unit = join(dataDir, "infinitary-work.service");
+    const record = join(dataDir, "installed.json");
+    const previous = setAsidePath(dataDir);
+    const app = join(dataDir, "app", "infinitary.AppImage");
+    const oldUnit = packageFixtureUnit(dataDir, "/usr/bin/infinitary");
+    const oldRecord = JSON.stringify({
+      version: 1,
+      app: null,
+      service: { file: unit, label: "infinitary-work" },
+    });
+    writeFileSync(unit, oldUnit);
+    writeFileSync(record, oldRecord);
+    setAside(previous, [{ path: unit }, { path: record }]);
+    beginTrial(dataDir, app, previous, process.pid);
+    writeFileSync(app, "trial AppImage");
+    const inode = statSync(app, { bigint: true });
+    writeFileSync(packagePublication(previous), `${inode.dev}:${inode.ino}`);
+    writeInstalled(dataDir, { app, service: { file: unit, label: "infinitary-work" } });
+    writeFileSync(unit, packageFixtureUnit(dataDir, app));
+    const legacy = state === "legacy ending";
+    if (legacy) {
+      const path = `${trialPathOf(dataDir)}.${trialIdentity(dataDir)}`;
+      renameSync(path, `${path}.ending`);
+      await expect(recoverPackageTrial(dataDir, unit, async () => true, true)).resolves.toBe(false);
+      expect(readFileSync(app, "utf8")).toBe("trial AppImage");
+      writeFileSync(unit, oldUnit);
+      expect(finishTrialAcceptance(dataDir, trialIdentity(dataDir) ?? "")).toBe("gone");
+    }
+    await expect(recoverPackageTrial(dataDir, unit, async () => false, legacy)).rejects.toThrow(
+      "could not reload",
+    );
+    expect(readFileSync(unit, "utf8")).toBe(oldUnit);
+    expect(existsSync(previous)).toBe(true);
+    expect(existsSync(trialPathOf(dataDir))).toBe(true);
+    expect(existsSync(app)).toBe(false);
+    expect(wentBackForHello(dataDir)).toBeTypeOf("function");
+    const identity = trialIdentity(dataDir);
+    if (!identity) throw new Error("Expected the pending package rollback");
+    expect(finishTrialAcceptance(dataDir, identity)).not.toBe("done");
+    expect(existsSync(previous)).toBe(true);
+    await expect(recoverPackageTrial(dataDir, unit, async () => true, true)).resolves.toBe(true);
+    expect(readFileSync(record, "utf8")).toBe(oldRecord);
+    expect(wentBackForHello(dataDir)).toBeTypeOf("function");
+    expect(existsSync(previous)).toBe(false);
+    expect(existsSync(trialPathOf(dataDir))).toBe(false);
+  },
+);
+
+it("finishes a package rollback whose acknowledged backup is already gone", async () => {
+  const dataDir = scratchDir("infinitary-finished-package-restore-");
+  const previous = setAsidePath(dataDir);
+  mkdirSync(previous, { recursive: true });
+  const app = join(dataDir, "app", "infinitary.AppImage");
+  beginTrial(dataDir, app, previous, process.pid);
+  const path = trialPathOf(dataDir);
+  const trial = JSON.parse(readFileSync(path, "utf8")) as { id: string };
+  renameSync(`${path}.${trial.id}`, `${path}.${trial.id}.restored`);
+  rmSync(previous, { recursive: true });
+  const unit = join(dataDir, "infinitary-work.service");
+  const unitText = packageFixtureUnit(dataDir, "/usr/bin/infinitary");
+  writeFileSync(unit, unitText);
+  writeInstalled(dataDir, {
+    app: null,
+    service: { file: unit, label: "infinitary-work.service" },
+  });
+  await expect(
+    recoverPackageTrial(dataDir, unit, async () => {
+      throw new Error("An acknowledged service must not be reloaded again");
+    }),
+  ).resolves.toBe(true);
+  expect(readFileSync(unit, "utf8")).toBe(unitText);
+  expect(existsSync(path)).toBe(false);
+});
+
+it.each([
+  "relocated backup",
+  "different service",
+  "another folder’s saved unit",
+  "another folder’s current unit",
+])("keeps another installation intact when the package trial names a %s", async (conflict) => {
+  const dataDir = scratchDir("infinitary-unowned-package-trial-");
+  const unit = join(dataDir, "infinitary-work.service");
+  const app = join(dataDir, "app", "infinitary.AppImage");
+  mkdirSync(dirname(app), { recursive: true });
+  const previous =
+    conflict === "relocated backup"
+      ? scratchDir("infinitary-other-install-backup-")
+      : setAsidePath(dataDir);
+  const service = { file: unit, label: "infinitary-work.service" };
+  const record = join(dataDir, "installed.json");
+  const otherFolder = scratchDir("infinitary-other-folder-");
+  const prior = packageFixtureUnit(
+    conflict === "another folder’s saved unit" ? otherFolder : dataDir,
+    "/usr/bin/infinitary",
+  );
+  writeFileSync(unit, prior);
+  writeInstalled(dataDir, {
+    app: null,
+    service:
+      conflict === "different service"
+        ? { ...service, file: join(dirname(previous), "elsewhere", service.label) }
+        : service,
+  });
+  const pairs = setAside(previous, [{ path: unit }, { path: record }]);
+  beginTrial(dataDir, app, previous, process.pid);
+  const path = trialPathOf(dataDir);
+  const claim = `${path}.${trialIdentity(dataDir)}`;
+  if (conflict === "relocated backup") {
+    renameSync(claim, `${claim}.going`);
+    writeFileSync(`${claim}.restored`, "");
+    writeInstalled(dataDir, { app: null, service });
+  } else {
+    writeFileSync(app, "replacement AppImage");
+    writeFileSync(
+      unit,
+      packageFixtureUnit(conflict === "another folder’s current unit" ? otherFolder : dataDir, app),
+    );
+    writeInstalled(dataDir, { app, service });
+  }
+  const currentUnit = readFileSync(unit, "utf8");
+  const currentInstall = readFileSync(record, "utf8");
+  await expect(
+    recoverPackageTrial(
+      dataDir,
+      unit,
+      async () => {
+        throw new Error("An unowned trial cannot change the service");
+      },
+      true,
+    ),
+  ).resolves.toBe(false);
+  expect(readFileSync(unit, "utf8")).toBe(currentUnit);
+  expect(readFileSync(record, "utf8")).toBe(currentInstall);
+  expect(pairs.every(({ from }) => existsSync(from))).toBe(true);
+  expect(existsSync(path)).toBe(true);
+});
+
+it.each(["rollback", "acceptance", "removal"])(
+  "finishes the same backup after partial deletion during package %s",
+  async (operation) => {
+    const { at, run, service, context } = await joinedPackage(true, false);
+    await run.stop();
+    const app = join(at.dataDir, "app", "infinitary.AppImage");
+    const previous = setAsidePath(at.dataDir);
+    setAside(previous, [{ path: service.file }, { path: join(at.dataDir, "installed.json") }]);
+    writeFileSync(app, build, { mode: 0o700 });
+    const inode = statSync(app, { bigint: true });
+    writeFileSync(packagePublication(previous), `${inode.dev}:${inode.ino}`);
+    beginTrial(at.dataDir, app, previous, process.pid);
+    const path = trialPathOf(at.dataDir);
+    rewriteInBackground(context, service, {
+      launcher: { executable: app, args: [] },
+      app,
+      env: {},
+    });
+    interrupted.backup = previous;
+    if (operation === "acceptance") {
+      expect(() => endTrial(at.dataDir)).toThrow("Backup disposal interrupted");
+    } else if (operation === "rollback") {
+      await expect(recoverPackageTrial(at.dataDir, service.file, async () => true)).rejects.toThrow(
+        "Backup disposal interrupted",
+      );
+    } else {
+      await expect(cleanUp({ dataDir: at.dataDir, background: context })).resolves.toMatchObject({
+        unremoved: [path],
+      });
+    }
+    expect(existsSync(previous)).toBe(true);
+    expect(existsSync(join(previous, "1-installed.json"))).toBe(false);
+    expect(existsSync(path)).toBe(true);
+    if (operation === "acceptance") expect(endTrial(at.dataDir)).toBe(true);
+    else if (operation === "rollback") {
+      await expect(
+        recoverPackageTrial(
+          at.dataDir,
+          service.file,
+          async () => {
+            throw new Error("Acknowledged rollback must not be replayed");
+          },
+          true,
+        ),
+      ).resolves.toBe(true);
+    } else
+      await expect(cleanUp({ dataDir: at.dataDir, background: context })).resolves.toEqual({
+        kept: [],
+      });
+    expect(existsSync(previous)).toBe(false);
+    expect(existsSync(path)).toBe(false);
+    expect(existsSync(app)).toBe(operation === "acceptance");
+  },
+);
+
+it("never hides the current install record during package restore", async () => {
+  const { at, run, service, context, record } = await joinedPackage(true, false);
+  await run.stop();
+  const installed = join(at.dataDir, "installed.json");
+  const app = join(at.dataDir, "app", "infinitary.AppImage");
+  const previous = setAsidePath(at.dataDir);
+  setAside(previous, [{ path: service.file }, { path: installed }]);
+  writeFileSync(app, build, { mode: 0o700 });
+  beginTrial(at.dataDir, app, previous, process.pid);
+  rewriteInBackground(context, service, { launcher: { executable: app, args: [] }, app, env: {} });
+  interrupted.replace = installed;
+  await expect(recoverPackageTrial(at.dataDir, service.file, async () => true)).rejects.toThrow(
+    "Atomic replacement interrupted",
+  );
+  expect(interrupted.attempts).toBe(1);
+  expect(readInstalled(at.dataDir).app).toBe(app);
+  await expect(recoverPackageTrial(at.dataDir, service.file, async () => true, true)).resolves.toBe(
+    true,
+  );
+  expect(readFileSync(installed, "utf8")).toBe(record);
+});
+
+it("recovers when an older package watcher displaced the install record", async () => {
+  const { at, run, service, context, record, unit } = await joinedPackage(true, false);
   await run.stop();
   const app = join(at.dataDir, "app", "infinitary.AppImage");
   const previous = setAsidePath(at.dataDir);
-  setAside(previous, [{ path: service.file }, { path: join(at.dataDir, "installed.json") }]);
+  const installed = join(at.dataDir, "installed.json");
+  setAside(previous, [{ path: service.file }, { path: installed }]);
   writeFileSync(app, build, { mode: 0o700 });
   const inode = statSync(app, { bigint: true });
   writeFileSync(packagePublication(previous), `${inode.dev}:${inode.ino}`);
   beginTrial(at.dataDir, app, previous, process.pid);
+  const ticket = `${trialPathOf(at.dataDir)}.${trialIdentity(at.dataDir)}`;
+  renameSync(ticket, `${ticket}.going`);
+  renameSync(installed, join(at.dataDir, "displaced-install.json"));
+  await recoverRunningPackageTrial(context);
+  expect(readFileSync(installed, "utf8")).toBe(record);
+  expect(readFileSync(service.file, "utf8")).toBe(unit);
+  expect(existsSync(trialPathOf(at.dataDir))).toBe(false);
+  expect(existsSync(app)).toBe(false);
+});
+
+it.each(["unactivated legacy", "unmatched legacy backup", "published with unmatched backup"])(
+  "deletes only owned bytes during package removal: %s",
+  async (kind) => {
+    const { at, run, service, context } = await joinedPackage(true, false);
+    await run.stop();
+    const app = join(at.dataDir, "app", "infinitary.AppImage");
+    const previous = setAsidePath(at.dataDir);
+    setAside(previous, [{ path: service.file }, { path: join(at.dataDir, "installed.json") }]);
+    writeFileSync(app, build, { mode: 0o700 });
+    beginTrial(at.dataDir, app, previous, process.pid);
+    const path = trialPathOf(at.dataDir);
+    coarseClock.entry = app;
+    coarseClock.ctimeNs = statSync(path, { bigint: true }).mtimeNs - 1n;
+    if (kind !== "unactivated legacy")
+      writeFileSync(join(previous, "1-installed.json"), '{"version":1,"app":null,"service":null}');
+    if (kind === "published with unmatched backup") {
+      const inode = statSync(app, { bigint: true });
+      writeFileSync(packagePublication(previous), `${inode.dev}:${inode.ino}`);
+    }
+    expect(readInstalled(at.dataDir).app).toBeNull();
+    await expect(cleanUp({ dataDir: at.dataDir, background: context })).resolves.toEqual({
+      kept: [],
+    });
+    expect(existsSync(path)).toBe(false);
+    expect(existsSync(app)).toBe(kind === "unmatched legacy backup");
+    expect(existsSync(previous)).toBe(kind !== "unactivated legacy");
+  },
+);
+
+it("logs a persistent restricted recovery fault only when it changes", async () => {
+  const { at, run, context } = await joinedPackage(true, false);
+  await run.stop();
   const path = trialPathOf(at.dataDir);
-  const claim = `${path}.${trialIdentity(at.dataDir)}`;
-  renameSync(claim, `${claim}.going`);
-  new JoinedHome(at.dataDir, () => {}).leave(
-    { name: "Mac mini", reason: "removed", at: Date.now() },
-    [path],
-  );
-  const policyDir = scratchDir("infinitary-departed-package-");
+  mkdirSync(dirname(path), { recursive: true });
+  writeFileSync(path, "{}");
+  unreadableTrial.path = path;
+  const policyDir = scratchDir("infinitary-unreadable-package-trial-");
   writeFileSync(join(policyDir, "managed-policy.json"), '{"disableRemoteAccess":true}');
   const owner = await createManagedPolicy({ standIns: { policyDir } });
   vi.spyOn(managed, "createManagedPolicy").mockResolvedValue(owner);
+  vi.spyOn(packageKind, "packageKindHere").mockReturnValue("deb");
   const stop = deferred<void>();
   const cli = installedPackageCli(at.dataDir, context, stop.promise);
   try {
-    await expect.poll(() => existsSync(path), { timeout: 3_000 }).toBe(false);
-    await expect(cli).resolves.toBe(0);
-    expect(existsSync(app)).toBe(false);
-    expect(existsSync(service.file)).toBe(false);
+    await expect
+      .poll(() => unreadableTrial.reads.length, { timeout: 6_000 })
+      .toBeGreaterThanOrEqual(3);
+    const [, second, third] = unreadableTrial.reads;
+    expect((third ?? 0) - (second ?? 0)).toBeGreaterThanOrEqual(1_900);
+    expect(
+      readFileSync(join(at.dataDir, "work.log"), "utf8").match(/Cannot read trial/g),
+    ).toHaveLength(1);
     expect(at.work.inReach(at.deviceId)).toBe(false);
   } finally {
     stop.resolve();

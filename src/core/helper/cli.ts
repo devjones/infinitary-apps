@@ -335,39 +335,39 @@ function workerRemoval(context: CliContext, dataDir: string, background: Backgro
   };
 }
 
-async function recoverRestrictedPackage(
+async function recoverRestrictedWorker(
   context: CliContext,
 ): Promise<"idle" | "pending" | "removed"> {
   const { place } = context;
-  if (place.retired || !place.packaged) return "idle";
+  if (place.retired) return "idle";
   const background = backgroundOf(context, process.getuid?.() ?? userInfo().uid);
-  if (!background || !("systemctl" in background)) return "idle";
   const joined = new JoinedHome(place.dataDir, () => {});
+  if (joined.unfinished() && !joined.readStrict()) {
+    if (context.appGit) adoptBundledGit(context.appGit, context.env);
+    const { removing } = workerRemoval(context, place.dataDir, background);
+    const result = await finishRemoval({
+      dataDir: place.dataDir,
+      say: terminalIO(context).say,
+      cleanUp: removing,
+    });
+    return result === "busy" || result?.unremoved ? "pending" : result ? "removed" : "idle";
+  }
+  if (
+    !place.packaged ||
+    !background ||
+    !("systemctl" in background) ||
+    !packageKindHere(process.resourcesPath) ||
+    !packageRecoveryPending(place.dataDir) ||
+    !joined.readStrict()
+  )
+    return "idle";
+  const release = lockFolder(place.dataDir);
   try {
-    if (!packageRecoveryPending(place.dataDir)) return "idle";
-    if (!joined.readStrict()) {
-      if (!joined.unfinished()) return "idle";
-      const { removing } = workerRemoval(context, place.dataDir, background);
-      const result = await finishRemoval({
-        dataDir: place.dataDir,
-        say: terminalIO(context).say,
-        cleanUp: removing,
-      });
-      return result === "busy" || result?.unremoved ? "pending" : result ? "removed" : "idle";
-    }
-    if (!packageKindHere(process.resourcesPath)) return "idle";
-    const release = lockFolder(place.dataDir);
-    try {
-      if (!joined.readStrict()) return "pending";
-      await recoverRunningPackageTrial(background);
-      return packageRecoveryPending(place.dataDir) ? "pending" : "idle";
-    } finally {
-      release();
-    }
-  } catch (error) {
-    // i18n-exempt: worker log, not shown in the CLI.
-    workLog(place.dataDir)(`could not recover the interrupted AppImage trial: ${String(error)}`);
-    return "pending";
+    if (!joined.readStrict()) return "pending";
+    await recoverRunningPackageTrial(background);
+    return packageRecoveryPending(place.dataDir) ? "pending" : "idle";
+  } finally {
+    release();
   }
 }
 
@@ -419,10 +419,26 @@ export async function runCli(args: readonly string[], context: CliContext): Prom
     const stop = context.stopSignal().then(() => exiting.abort());
     const wrapped = { ...context, stopSignal: () => stop };
     let code = 0;
+    let lastRecoveryFault: string | undefined;
+    let retryMs = PACKAGE_RECOVERY_RETRY_MS;
     for (;;) {
-      const recovery = owner.current().effective.disableRemoteAccess
-        ? await recoverRestrictedPackage(context)
-        : "idle";
+      let recovery: Awaited<ReturnType<typeof recoverRestrictedWorker>> = "idle";
+      if (owner.current().effective.disableRemoteAccess) {
+        try {
+          recovery = await recoverRestrictedWorker(context);
+          lastRecoveryFault = undefined;
+          retryMs = PACKAGE_RECOVERY_RETRY_MS;
+        } catch (error) {
+          const fault = String(error);
+          if (fault !== lastRecoveryFault) {
+            // i18n-exempt: worker log, not shown in the CLI.
+            workLog(context.place.dataDir)(`could not finish local worker recovery: ${fault}`);
+            lastRecoveryFault = fault;
+            retryMs = PACKAGE_RECOVERY_RETRY_MS;
+          } else retryMs = Math.min(30_000, retryMs * 2);
+          recovery = "pending";
+        }
+      }
       if (recovery === "removed") return 0;
       if (exiting.signal.aborted) return code;
       if (owner.current().effective.disableRemoteAccess) {
@@ -435,8 +451,7 @@ export async function runCli(args: readonly string[], context: CliContext): Prom
           unwatch = owner.subscribe((policy) => {
             if (!policy.effective.disableRemoteAccess) resolve("lift");
           });
-          if (recovery === "pending")
-            retry = setTimeout(() => resolve("retry"), PACKAGE_RECOVERY_RETRY_MS);
+          if (recovery === "pending") retry = setTimeout(() => resolve("retry"), retryMs);
         });
         if (onStop) exiting.signal.removeEventListener("abort", onStop);
         clearTimeout(retry);

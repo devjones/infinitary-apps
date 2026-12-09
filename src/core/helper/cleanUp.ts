@@ -217,6 +217,14 @@ async function cleanUpWhileHeld(
   }
   // Before its account's folder goes with the rest.
   const claude = await claudeLogin(dataDir, options.signOutClaude);
+  if (claude.left && packageRemoval) {
+    const safe = await packageRemoval.prepareResume().catch(() => false);
+    if (!safe) {
+      const pending = [...new Set([...begun, trialPathOf(dataDir), claude.left])];
+      joinedHome.setUnfinished(pending);
+      return { kept, unremoved: pending };
+    }
+  }
   for (const folder of ALWAYS) remove(join(dataDir, folder));
   if (kept.length === 0) {
     for (const folder of CLONES) remove(join(dataDir, folder));

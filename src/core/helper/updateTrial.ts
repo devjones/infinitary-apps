@@ -27,6 +27,7 @@ import { isProfileRetired } from "../storage/retiredProfile";
 import {
   type BackgroundContext,
   backgroundService,
+  disposalBackupIdentity,
   readInstalled,
   readInstalledStrict,
   type Service,
@@ -39,6 +40,13 @@ import {
   shellAdmission,
   WORKER_FOLDER_LOCK,
 } from "./lock";
+import {
+  packageBackupCanBeDisposed,
+  packageRestorePairs,
+  packageUnitRoute,
+  restoredPackageUnit,
+  unitBelongsToFolder,
+} from "./packageRecoveryFiles";
 import {
   type Launcher,
   plistString,
@@ -488,9 +496,15 @@ export async function recoverRunningPackageTrial(
 ): Promise<void> {
   if (!("systemctl" in context) || !packageRecoveryPending(context.dataDir)) return;
   const { dataDir } = context;
-  const service = readInstalledStrict(dataDir).service;
-  if (!service || !isPackageService(context, service)) return;
   const trial = readTrial(trialPath(dataDir));
+  if (!packageTrialPathsAreOwned(dataDir, trial)) return;
+  const recorded = readInstalledStrict(dataDir).service;
+  const service =
+    recorded ??
+    workLabels(context.flavor)
+      .map((label) => backgroundService(context, label))
+      .find((candidate) => packageRestorePairs(dataDir, trial.previous, candidate));
+  if (!service || !isPackageService(context, service)) return;
   const watcher = packageRollbackWatcher(dataDir);
   if ((watcher && !(await packageWatcherStopped(context, trial))) || !stillRunning()) return;
   await recoverPackageTrial(
@@ -518,32 +532,16 @@ function packageTrialPathsAreOwned(dataDir: string, trial: Trial): boolean {
   );
 }
 
-function packageRestorePairs(dataDir: string, trial: Trial, service: Service) {
-  const pairs = savedFiles(trial.previous, [service.file, join(dataDir, "installed.json")]);
-  const [, installed] = pairs;
-  if (!installed || pairs.some(({ from }) => !lstatSync(from, { throwIfNoEntry: false })?.isFile()))
-    return null;
-  const prior = z
-    .object({
-      version: z.literal(1),
-      app: z.null(),
-      service: z.object({
-        label: z.string(),
-        file: z.string(),
-      }),
-    })
-    .safeParse(JSON.parse(readFileSync(installed.from, "utf8")));
-  return prior.success &&
-    prior.data.service.file === service.file &&
-    prior.data.service.label === service.label
-    ? pairs
-    : null;
+function packageDisposalFile(dataDir: string, trial: Trial): string {
+  return `${claimPath(trialPath(dataDir), trial)}.disposal`;
 }
 
-function restoredPackageUnit(unit: string): boolean {
-  const execStart = readFileSync(unit, "utf8").match(/^ExecStart=(\S[^\n]*)$/m)?.[1];
-  return (
-    !!execStart && !/\.AppImage\b/i.test(execStart) && /"?work"?\s+"?run"?(?:\s|$)/.test(execStart)
+function canDisposePackage(dataDir: string, trial: Trial, verified: boolean): boolean {
+  return packageBackupCanBeDisposed(
+    dataDir,
+    trial.previous,
+    packageDisposalFile(dataDir, trial),
+    verified,
   );
 }
 
@@ -570,31 +568,37 @@ export async function recoverPackageTrial(
     if (!trial.packageInstaller) return false;
     if (!packageTrialPathsAreOwned(dataDir, trial)) return false;
     const installed = readInstalledStrict(dataDir);
-    const service = installed.service;
-    if (
-      !service ||
-      service.file !== unit ||
-      (installed.app !== null && installed.app !== trial.app) ||
-      [dirname(unit), unit, join(dataDir, "installed.json")].some((file) =>
-        lstatSync(file, { throwIfNoEntry: false })?.isSymbolicLink(),
-      )
-    )
-      return false;
+    const service = installed.service ?? { file: unit, label: basename(unit) };
     const claim = claimPath(path, trial);
     const going = `${claim}.going`;
     const restored = `${claim}.restored`;
     const ending = `${claim}.ending`;
+    const definition = lstatSync(unit, { throwIfNoEntry: false });
+    if (
+      service.file !== unit ||
+      (installed.app !== null && installed.app !== trial.app) ||
+      [dirname(unit), join(dataDir, "installed.json")].some((file) =>
+        lstatSync(file, { throwIfNoEntry: false })?.isSymbolicLink(),
+      ) ||
+      (definition ? !unitBelongsToFolder(dataDir, unit) : !abandonedRollback)
+    )
+      return false;
     const backup = lstatSync(trial.previous, { throwIfNoEntry: false });
-    const pairs = packageRestorePairs(dataDir, trial, service);
-    if (backup && !pairs) return false;
+    const pairs = packageRestorePairs(dataDir, trial.previous, service);
     if (existsSync(restored)) {
-      if (installed.app !== null || !restoredPackageUnit(unit)) return false;
+      if (
+        !installed.service ||
+        installed.app !== null ||
+        !restoredPackageUnit(dataDir, unit) ||
+        !canDisposePackage(dataDir, trial, !!pairs)
+      )
+        return false;
       finishPackageRollback(path, trial, existsSync(ending) ? ending : going, restored);
       return true;
     }
     if (!backup && abandonedRollback && installed.app === null && existsSync(ending)) {
       // The old writer finished restoring both files before removing its backup.
-      if (!restoredPackageUnit(unit)) return false;
+      if (!installed.service || !restoredPackageUnit(dataDir, unit)) return false;
       discardPackagePublication(trial.previous, trial.app, path);
       if (!(await reload())) return false;
       writePrivate(restored, "");
@@ -631,6 +635,7 @@ export async function recoverPackageTrial(
     if (!(await reload()))
       throw new Error("The package unit is back on disk, but systemd could not reload it.");
     writePrivate(restored, "");
+    if (!canDisposePackage(dataDir, trial, true)) return false;
     finishPackageRollback(path, trial, going, restored);
     return true;
   } finally {
@@ -644,6 +649,7 @@ function finishPackageRollback(path: string, trial: Trial, ending: string, resto
   rmSync(ending, { force: true });
   rmSync(`${restored.slice(0, -".restored".length)}.going`, { force: true });
   rmSync(restored, { force: true });
+  rmSync(packageDisposalFile(dirname(dirname(path)), trial), { force: true });
 }
 
 function acceptingTrial(path: string): Trial | undefined {
@@ -686,13 +692,30 @@ export function finishTrialAcceptance(
       if (
         !service ||
         app !== trial.app ||
-        (existsSync(trial.previous) && !packageRestorePairs(dataDir, trial, service)) ||
+        !unitBelongsToFolder(dataDir, service.file) ||
         (existsSync(ending) && legacyPackageRestoreStarted(dataDir, trial, service.file))
       )
         return "gone";
     }
     if (alreadyAccepted && !existsSync(ending)) return "gone";
-    return takeTrial(dataDir, discardBackup) === "ended" ? "done" : "gone";
+    const accepted = takeTrial(dataDir, (record) => {
+      if (record.packageInstaller) {
+        const { service } = readInstalledStrict(dataDir);
+        if (
+          !service ||
+          !canDisposePackage(
+            dataDir,
+            record,
+            !!packageRestorePairs(dataDir, record.previous, service),
+          )
+        )
+          throw new Error("The accepted package backup is not owned by this installation.");
+      }
+      discardBackup(record);
+    });
+    if (accepted === "ended" && trial.packageInstaller)
+      rmSync(packageDisposalFile(dataDir, trial), { force: true });
+    return accepted === "ended" ? "done" : "gone";
   } finally {
     release();
   }
@@ -703,7 +726,7 @@ export function endTrial(dataDir: string): boolean {
   return !!identity && finishTrialAcceptance(dataDir, identity) === "done";
 }
 
-type PackageRemoval = { app: string; finish: () => void };
+type PackageRemoval = { app: string; prepareResume: () => Promise<boolean>; finish: () => void };
 
 /** Keep the trial's receipt and runnable copy until account and service cleanup can finish. */
 export async function preparePackageRemoval(
@@ -731,24 +754,42 @@ export async function preparePackageRemoval(
     renameSync(takingSwitch ? switching : claim, ending);
   }
   const installed = readInstalledStrict(dataDir);
-  const legacyTrial =
-    background &&
-    installed.service &&
-    isPackageService(background, installed.service) &&
-    packageRestorePairs(dataDir, trial, installed.service)
-      ? path
-      : undefined;
-  const identity = packagePublicationIdentity(trial.previous, trial.app, legacyTrial);
+  const { service } = installed;
+  if (
+    service &&
+    ((background && !isPackageService(background, service)) ||
+      (existsSync(service.file) && !unitBelongsToFolder(dataDir, service.file)))
+  )
+    return false;
+  const pairs = service && packageRestorePairs(dataDir, trial.previous, service);
+  const identity = packagePublicationIdentity(trial.previous, trial.app, pairs ? path : undefined);
+  const backupIdentity = pairs && disposalBackupIdentity(dataDir, trial.previous);
   return {
     app: trial.app,
+    prepareResume: async () => {
+      if (!service || !background || !("systemctl" in background)) return false;
+      if (!unitBelongsToFolder(dataDir, service.file)) return false;
+      if (backupIdentity && disposalBackupIdentity(dataDir, trial.previous) === backupIdentity) {
+        const verified = packageRestorePairs(dataDir, trial.previous, service);
+        if (verified) putBack(verified);
+      }
+      if (!restoredPackageUnit(dataDir, service.file, true)) return false;
+      return (await background.systemctl(["--user", "daemon-reload"])).ok;
+    },
     finish: () => {
       if (!packageTrialPathsAreOwned(dataDir, trial))
         throw new Error("The package removal paths changed.");
       const current = lstatSync(trial.app, { bigint: true, throwIfNoEntry: false });
       if (identity && current?.isFile() && `${current.dev}:${current.ino}` === identity)
         rmSync(trial.app, { force: true });
-      if (takeTrial(dataDir, discardBackup) !== "ended")
+      const discard = canDisposePackage(
+        dataDir,
+        trial,
+        !!backupIdentity && disposalBackupIdentity(dataDir, trial.previous) === backupIdentity,
+      );
+      if (takeTrial(dataDir, discard ? discardBackup : undefined) !== "ended")
         throw new Error("The package removal claim was lost.");
+      rmSync(packageDisposalFile(dataDir, trial), { force: true });
       forgetWentBack(dataDir);
     },
   };
@@ -828,7 +869,16 @@ export function watcherScript(
   const ready = q(`${at.claim}.ready`);
   const cleaning = q(`${at.claim}.cleaning`);
   // i18n-exempt: shell cleanup after the manager accepts the restored worker.
-  const finished = `rm -rf ${q(at.previous)} && rm -f ${trial} && rm -f ${going} ${restored} ${ready} ${cleaning} ${q(`${at.claim}.mac`)} ${q(`${at.claim}.linux`)} ${q(watcherLock(dirname(dirname(at.trial)), at.claim))}`;
+  const backup = q(at.previous);
+  const dataDir = dirname(dirname(at.trial));
+  const backupId = at.packageCopy ? disposalBackupIdentity(dataDir, at.previous) : null;
+  const disposal = q(`${at.claim}.disposal`);
+  // i18n-exempt: same durable directory-identity receipt as the TypeScript disposal path.
+  const dispose = at.packageCopy
+    ? `if [ -e ${backup} ]; then id=$(stat -c '%d:%i' ${backup} 2>/dev/null || stat -f '%d:%i' ${backup}) && [ ! -L ${backup} ] && [ "$id" = ${q(backupId ?? "")} ] || exit 1; if [ ! -e ${disposal} ]; then tmp=$(mktemp ${disposal}.XXXXXX) && printf '%s\\n' "$id" > "$tmp" && mv "$tmp" ${disposal} || exit 1; fi; [ ! -L ${disposal} ] && [ "$(cat ${disposal})" = "$id" ] && rm -rf ${backup} || exit 1; fi`
+    : `rm -rf ${backup}`;
+  // i18n-exempt: shell cleanup after manager acknowledgment.
+  const finished = `${dispose} && rm -f ${trial} && rm -f ${going} ${restored} ${ready} ${cleaning} ${disposal} ${q(`${at.claim}.mac`)} ${q(`${at.claim}.linux`)} ${q(watcherLock(dirname(dirname(at.trial)), at.claim))}`;
   // i18n-exempt: shell condition; the second claim check covers a switch that just released it.
   const pending = at.packageInstaller
     ? `{ [ -e ${claim} ] || [ -e ${switching} ] || [ -e ${claim} ]; }`
@@ -909,7 +959,20 @@ export function watcherScript(
   ];
   if (at.packageCopy) {
     const install = restore.restore.find(({ to }) => basename(to) === "installed.json");
-    if (!install) throw new Error("A package rollback needs its install record.");
+    const unit = restore.restore.find(({ to }) => to !== install?.to);
+    if (!install || !unit || !restoredPackageUnit(dataDir, unit.from))
+      throw new Error("A package rollback needs its own unit and install record.");
+    const saved = readFileSync(unit.from, "utf8");
+    const route = q(packageUnitRoute(saved));
+    // i18n-exempt: the saved command must still be the one verified when generating the watcher.
+    const start = q(saved.split("\n").find((line) => line.startsWith("ExecStart=")) ?? "");
+    // i18n-exempt: both paths must be the local work unit even when the user label is shared.
+    lines.push(
+      `unit_route() { [ ! -L "$1" ] && [ -f "$1" ] && [ "$(grep -E '^(ExecCondition|StandardOutput)=' "$1")" = ${route} ]; }`,
+      `id=$(stat -c '%d:%i' ${backup} 2>/dev/null || stat -f '%d:%i' ${backup}) && [ "$id" = ${q(backupId ?? "")} ] && [ ! -L ${backup} ] || exit 1`,
+      `unit_route ${q(unit.from)} && [ "$(grep '^ExecStart=' ${q(unit.from)})" = ${start} ] && { { [ ! -e ${q(unit.to)} ] && [ ! -L ${q(unit.to)} ]; } || unit_route ${q(unit.to)}; } || exit 1`,
+      `[ ! -L ${q(install.from)} ] && [ -f ${q(install.from)} ] || exit 1`,
+    );
     // i18n-exempt: only a replacement that reached the install record can fail activation.
     lines.push(`if ! cmp -s ${q(install.from)} ${q(install.to)}; then`, ...publishNotice, "fi");
   }
@@ -919,8 +982,14 @@ export function watcherScript(
       `[ -e ${q(from)} ] || exit 1`,
       `tmp=$(mktemp -d ${q(join(dirname(to), ".infinitary-restore.XXXXXX"))}) || exit 1`,
       `if ! cp -pPR ${q(from)} "$tmp/restored"; then rm -rf "$tmp"; exit 1; fi`,
-      `if [ -e ${q(to)} ] || [ -L ${q(to)} ]; then mv ${q(to)} "$tmp/displaced" || exit 1; fi`,
-      `mv "$tmp/restored" ${q(to)} || { if [ -e "$tmp/displaced" ] || [ -L "$tmp/displaced" ]; then mv "$tmp/displaced" ${q(to)} || exit 1; fi; rm -rf "$tmp"; exit 1; }`,
+      ...(at.packageCopy
+        ? [
+            `[ ! -L ${q(to)} ] && { [ ! -e ${q(to)} ] || [ -f ${q(to)} ]; } && mv -f "$tmp/restored" ${q(to)} || { rm -rf "$tmp"; exit 1; }`,
+          ]
+        : [
+            `if [ -e ${q(to)} ] || [ -L ${q(to)} ]; then mv ${q(to)} "$tmp/displaced" || exit 1; fi`,
+            `mv "$tmp/restored" ${q(to)} || { if [ -e "$tmp/displaced" ] || [ -L "$tmp/displaced" ]; then mv "$tmp/displaced" ${q(to)} || exit 1; fi; rm -rf "$tmp"; exit 1; }`,
+          ]),
       `rm -rf "$tmp"`,
     );
   }
@@ -1690,6 +1759,11 @@ export function putBack(pairs: readonly RestorePair[], previous?: string): void 
       const staged = join(temp, basename(to));
       try {
         cpSync(from, staged, { recursive: true, verbatimSymlinks: true, preserveTimestamps: true });
+        const current = lstatSync(to, { throwIfNoEntry: false });
+        if ((!current || current.isFile()) && lstatSync(staged).isFile()) {
+          renameSync(staged, to);
+          continue;
+        }
         const displaced = join(temp, "displaced");
         if (existsSync(to)) renameSync(to, displaced);
         try {

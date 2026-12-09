@@ -36,6 +36,7 @@ import {
   readInstalled,
   recoverWorker,
   serviceLabel,
+  serviceUnit,
   stageWorkerRecovery,
   startInBackground,
   systemSystemctl,
@@ -57,7 +58,6 @@ import {
   packagePublication,
   packageTrialWatch,
   previousOf,
-  recoverPackageTrial,
   reservePackageSwitch,
   resumeAppImageTrial,
   resumeMacTrial,
@@ -67,7 +67,6 @@ import {
   trialPathOf,
   trialWatchOf,
   watcherScript,
-  wentBackForHello,
   workerInstallRevision,
 } from "./updateTrial";
 import { helperWords } from "./words";
@@ -925,140 +924,6 @@ describe("the work mode started by its home over Remote Login", () => {
     expect(existsSync(join(at.dataDir, "home.json"))).toBe(true);
   });
 
-  it.each(["current claim", "legacy ending"])(
-    "retains a package trial through refused daemon-reload and retries from its %s",
-    async (state) => {
-      const dataDir = scratchDir("infinitary-package-recovery-");
-      const unit = join(dataDir, "infinitary-work.service");
-      const record = join(dataDir, "installed.json");
-      const previous = setAsidePath(dataDir);
-      const app = join(dataDir, "app", "infinitary.AppImage");
-      const oldUnit = "[Service]\nExecStart=/usr/bin/infinitary work run --background\n";
-      const oldRecord = JSON.stringify({
-        version: 1,
-        app: null,
-        service: { file: unit, label: "infinitary-work" },
-      });
-      writeFileSync(unit, oldUnit);
-      writeFileSync(record, oldRecord);
-      setAside(previous, [{ path: unit }, { path: record }]);
-      beginTrial(dataDir, app, previous, process.pid);
-      writeFileSync(app, "trial AppImage");
-      const inode = statSync(app, { bigint: true });
-      writeFileSync(packagePublication(previous), `${inode.dev}:${inode.ino}`);
-      writeInstalled(dataDir, { app, service: { file: unit, label: "infinitary-work" } });
-      writeFileSync(unit, `[Service]\nExecStart=${app} work run --background\n`);
-      const legacy = state === "legacy ending";
-      if (legacy) {
-        const path = `${trialPathOf(dataDir)}.${trialIdentity(dataDir)}`;
-        renameSync(path, `${path}.ending`);
-        await expect(recoverPackageTrial(dataDir, unit, async () => true, true)).resolves.toBe(
-          false,
-        );
-        expect(readFileSync(app, "utf8")).toBe("trial AppImage");
-        writeFileSync(unit, oldUnit);
-        expect(finishTrialAcceptance(dataDir, trialIdentity(dataDir) ?? "")).toBe("gone");
-      }
-      await expect(recoverPackageTrial(dataDir, unit, async () => false, legacy)).rejects.toThrow(
-        "could not reload",
-      );
-      expect(readFileSync(unit, "utf8")).toBe(oldUnit);
-      expect(existsSync(previous)).toBe(true);
-      expect(existsSync(trialPathOf(dataDir))).toBe(true);
-      expect(existsSync(app)).toBe(false);
-      expect(wentBackForHello(dataDir)).toBeTypeOf("function");
-      const identity = trialIdentity(dataDir);
-      if (!identity) throw new Error("Expected the pending package rollback");
-      expect(finishTrialAcceptance(dataDir, identity)).not.toBe("done");
-      expect(existsSync(previous)).toBe(true);
-      await expect(recoverPackageTrial(dataDir, unit, async () => true, true)).resolves.toBe(true);
-      expect(readFileSync(record, "utf8")).toBe(oldRecord);
-      expect(wentBackForHello(dataDir)).toBeTypeOf("function");
-      expect(existsSync(previous)).toBe(false);
-      expect(existsSync(trialPathOf(dataDir))).toBe(false);
-    },
-  );
-
-  it("finishes a package rollback whose acknowledged backup is already gone", async () => {
-    const dataDir = scratchDir("infinitary-finished-package-restore-");
-    const previous = setAsidePath(dataDir);
-    mkdirSync(previous, { recursive: true });
-    const app = join(dataDir, "app", "infinitary.AppImage");
-    beginTrial(dataDir, app, previous, process.pid);
-    const path = trialPathOf(dataDir);
-    const trial = JSON.parse(readFileSync(path, "utf8")) as { id: string };
-    renameSync(`${path}.${trial.id}`, `${path}.${trial.id}.restored`);
-    rmSync(previous, { recursive: true });
-    const unit = join(dataDir, "infinitary-work.service");
-    const unitText = "[Service]\nExecStart=/usr/bin/infinitary work run --background\n";
-    writeFileSync(unit, unitText);
-    writeInstalled(dataDir, {
-      app: null,
-      service: { file: unit, label: "infinitary-work.service" },
-    });
-    await expect(
-      recoverPackageTrial(dataDir, unit, async () => {
-        throw new Error("An acknowledged service must not be reloaded again");
-      }),
-    ).resolves.toBe(true);
-    expect(readFileSync(unit, "utf8")).toBe(unitText);
-    expect(existsSync(path)).toBe(false);
-  });
-
-  it.each(["relocated backup", "different service"])(
-    "keeps another installation intact when the package trial names a %s",
-    async (conflict) => {
-      const dataDir = scratchDir("infinitary-unowned-package-trial-");
-      const unit = join(dataDir, "infinitary-work.service");
-      const app = join(dataDir, "app", "infinitary.AppImage");
-      mkdirSync(dirname(app), { recursive: true });
-      const previous =
-        conflict === "relocated backup"
-          ? scratchDir("infinitary-other-install-backup-")
-          : setAsidePath(dataDir);
-      const service = { file: unit, label: "infinitary-work.service" };
-      const record = join(dataDir, "installed.json");
-      const prior = "[Service]\nExecStart=/usr/bin/infinitary work run --background\n";
-      writeFileSync(unit, prior);
-      writeInstalled(dataDir, {
-        app: null,
-        service:
-          conflict === "different service"
-            ? { ...service, file: join(dirname(previous), "elsewhere", service.label) }
-            : service,
-      });
-      const pairs = setAside(previous, [{ path: unit }, { path: record }]);
-      beginTrial(dataDir, app, previous, process.pid);
-      const path = trialPathOf(dataDir);
-      const claim = `${path}.${trialIdentity(dataDir)}`;
-      if (conflict === "relocated backup") {
-        renameSync(claim, `${claim}.going`);
-        writeFileSync(`${claim}.restored`, "");
-        writeInstalled(dataDir, { app: null, service });
-      } else {
-        writeFileSync(app, "replacement AppImage");
-        writeFileSync(unit, `[Service]\nExecStart=${app} work run --background\n`);
-        writeInstalled(dataDir, { app, service });
-      }
-      const currentUnit = readFileSync(unit, "utf8");
-      const currentInstall = readFileSync(record, "utf8");
-      await expect(
-        recoverPackageTrial(
-          dataDir,
-          unit,
-          async () => {
-            throw new Error("An unowned trial cannot change the service");
-          },
-          true,
-        ),
-      ).resolves.toBe(false);
-      expect(readFileSync(unit, "utf8")).toBe(currentUnit);
-      expect(readFileSync(record, "utf8")).toBe(currentInstall);
-      expect(pairs.every(({ from }) => existsSync(from))).toBe(true);
-      expect(existsSync(path)).toBe(true);
-    },
-  );
-
   it.each(["same-name", "fetched"])(
     "finishes an acknowledged %s AppImage rollback without its backup",
     (layout) => {
@@ -1626,7 +1491,10 @@ done
     const unit = join(dataDir, "infinitary-work.service");
     const previous = setAsidePath(dataDir);
     const app = join(dataDir, "app", "Infinitary.AppImage");
-    writeFileSync(unit, "[Service]\nExecStart=/usr/bin/infinitary work run --background\n");
+    writeFileSync(
+      unit,
+      serviceUnit({ dataDir, launcher: { executable: "/usr/bin/infinitary", args: [] }, env: {} }),
+    );
     const install = join(dataDir, "installed.json");
     const service = { file: unit, label: "infinitary-work.service" };
     writeInstalled(dataDir, { app: null, service });

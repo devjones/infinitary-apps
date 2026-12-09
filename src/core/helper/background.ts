@@ -928,7 +928,7 @@ export async function resumePausedWorker(
   return false;
 }
 
-function disposalBackupIdentity(dataDir: string, previous: string | null): string | null {
+export function disposalBackupIdentity(dataDir: string, previous: string | null): string | null {
   if (!previous) return null;
   if (
     (previous !== setAsidePath(dataDir) &&
