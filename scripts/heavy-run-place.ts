@@ -24,8 +24,11 @@ export type HeavyRunPlace = {
 export type HeavyRunKind = "phone" | "journeys" | "check-changed" | "unit-repeats" | "vitest";
 export type CheckChangedScope = "none" | "typecheck" | "full";
 
-/** INF-9271 captain choice (`run_size = up-to-four`): local repo checks and Vitest runs ask at most 4 processors. */
+/** INF-9271 captain choice (`run_size = up-to-four`): local repo checks ask at most 4 processors. */
 export const LOCAL_RUN_MAX_PROCESSORS = 4;
+
+/** INF-10863 captain choice (`vitest-two`): a busy shared load line starts 2-processor asks far sooner than 4. */
+export const VITEST_RUN_MAX_PROCESSORS = 2;
 
 /** Measured on the 14-core Mac mini: a 1-file Vitest run took 1.04 avg processors and 1.76 GiB RSS. */
 const VITEST_WORKER_MIB = 1024;
@@ -63,7 +66,7 @@ export function checkChangedLanes(needs: HeavyRunNeeds): number {
 
 /**
  * Worker count and load-line needs for a local Vitest or `unit-repeats --run` run,
- * bounded to the file count, any caller limit, and `LOCAL_RUN_MAX_PROCESSORS` (INF-9271 part 1).
+ * bounded to the file count, any caller limit, and `VITEST_RUN_MAX_PROCESSORS`.
  */
 export function vitestRunNeeds(
   files: number,
@@ -71,8 +74,8 @@ export function vitestRunNeeds(
 ): { workers: number; needs: HeavyRunNeeds } {
   const limit =
     maxWorkers !== undefined && maxWorkers > 0
-      ? Math.min(maxWorkers, LOCAL_RUN_MAX_PROCESSORS)
-      : LOCAL_RUN_MAX_PROCESSORS;
+      ? Math.min(maxWorkers, VITEST_RUN_MAX_PROCESSORS)
+      : VITEST_RUN_MAX_PROCESSORS;
   const workers = Math.max(1, Math.min(Math.max(1, files), limit));
   return {
     workers,
@@ -123,8 +126,8 @@ export const HEAVY_RUN_NEEDS: Record<HeavyRunKind, HeavyRunNeeds> = {
   phone: phoneRunNeeds(1),
   journeys: journeyRunNeeds(LOCAL_JOURNEY_WORKERS),
   "check-changed": { processors: LOCAL_RUN_MAX_PROCESSORS, memoryMib: 4096 },
-  "unit-repeats": vitestRunNeeds(LOCAL_RUN_MAX_PROCESSORS).needs,
-  vitest: vitestRunNeeds(LOCAL_RUN_MAX_PROCESSORS).needs,
+  "unit-repeats": vitestRunNeeds(VITEST_RUN_MAX_PROCESSORS).needs,
+  vitest: vitestRunNeeds(VITEST_RUN_MAX_PROCESSORS).needs,
 };
 
 /** How a person starts each run that takes its own place, for the line it prints when it finds itself wrapped. */
