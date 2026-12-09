@@ -195,7 +195,7 @@ export function tieredPresentationCardBody(
     '<span style="display:inline-block;padding:1px var(--space-1);font-family:var(--font-mono);font-size:var(--text-xs);font-weight:400;color:var(--fg-1);background:var(--accent-dim);border:1px solid var(--accent);border-radius:var(--radius-s)">New</span>';
   const table = (head: string, rows: (RetainedPresentationMedia | undefined)[][]) => {
     const cell = (entry: RetainedPresentationMedia | undefined, column: number, last: boolean) =>
-      `<td style="vertical-align:top${column ? `;border-left:${LINE}` : ""}${last ? ";border-bottom:0" : ""}">${entry ? media(entry) : ""}</td>`;
+      `<td style="vertical-align:top${column ? `;border-inline-start:${LINE}` : ""}${last ? ";border-bottom:0" : ""}">${entry ? media(entry) : ""}</td>`;
     const body = rows
       .map(
         (row, index) =>
@@ -223,7 +223,7 @@ export function tieredPresentationCardBody(
         { length: Math.max(view.before.length, view.after.length) },
         (_, index) => [view.before[index], view.after[index]],
       );
-      return `<section><p>${html(view.caption)}</p>${table(`<th scope="col">Before</th><th scope="col" style="border-left:${LINE}">After</th>`, rows)}</section>`;
+      return `<section><p>${html(view.caption)}</p>${table(`<th scope="col">Before</th><th scope="col" style="border-inline-start:${LINE}">After</th>`, rows)}</section>`;
     })
     .join("\n");
   const fold = (title: string, lines: string[]) =>
