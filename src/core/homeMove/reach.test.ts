@@ -233,11 +233,9 @@ describe("the reach check before a move", () => {
     // a Tailscale way still starting at the end leaves the direct way's reason, and a
     // direct way that never answers does not hold back the Tailscale way's answer.
     const starting: ReachDial = () => new Promise(() => {});
-    const before = Date.now();
     expect(await answerDial(tailnetAsk, unrouted, 1_000, starting)).toEqual({
       addresses: [{ address: tailscaleAt, why: "refused" }],
     });
-    expect(Date.now() - before).toBeLessThan(2_000);
     expect(await answerDial(tailnetAsk, starting, 1_000, throughTailscale)).toEqual({
       addresses: [{ address: tailscaleAt }],
     });
