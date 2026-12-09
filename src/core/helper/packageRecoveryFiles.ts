@@ -2,9 +2,7 @@ import { accessSync, constants, lstatSync, readFileSync, realpathSync, statSync 
 import { basename, dirname, join } from "node:path";
 import { z } from "zod";
 import { writePrivate } from "../devices/identity";
-import { hostEnv } from "../hostEnv";
 import { PACKAGE_TYPE_FILE, shellWord } from "../update/linuxInstall";
-import { findOnPath } from "../userBin";
 import { disposalBackupIdentity, runAgentEnv, type Service, serviceUnit } from "./background";
 import { appLauncher } from "./launcher";
 
@@ -128,22 +126,46 @@ function isWorkerPackageProgram(dataDir: string, command: string): boolean {
   }
 }
 
+function systemPackagePrograms(): string[] {
+  return ["/opt/infinitary/infinitary", "/opt/firstmate-3000/firstmate-3000"].filter((file) => {
+    try {
+      const resolved = realpathSync(file);
+      if (resolved !== "/opt/infinitary/infinitary") return false;
+      return [
+        "/opt",
+        dirname(resolved),
+        resolved,
+        join(dirname(resolved), "resources"),
+        join(dirname(resolved), "resources", PACKAGE_TYPE_FILE),
+      ].every((path) => {
+        const entry = lstatSync(path);
+        return !entry.isSymbolicLink() && entry.uid === 0 && (entry.mode & 0o022) === 0;
+      });
+    } catch {
+      return false;
+    }
+  });
+}
+
 export function removalPackageEntry(
   dataDir: string,
   service: Service,
   savedUnit: string,
   workProgram?: string,
 ): boolean {
-  if (restoredPackageUnit(dataDir, savedUnit)) {
-    writePrivate(service.file, readFileSync(savedUnit));
+  let saved: Buffer | undefined;
+  try {
+    if (restoredPackageUnit(dataDir, savedUnit)) saved = readFileSync(savedUnit);
+  } catch {
+    // An unreadable backup remains in place; it must not prevent installing the local entry.
+  }
+  if (saved) {
+    writePrivate(service.file, saved);
     return true;
   }
-  const executable = [
-    workProgram,
-    findOnPath("infinitary", hostEnv()),
-    "/opt/infinitary/infinitary",
-    "/opt/firstmate-3000/firstmate-3000",
-  ].find((program): program is string => !!program && isWorkerPackageProgram(dataDir, program));
+  const executable = [workProgram, ...systemPackagePrograms()].find(
+    (program): program is string => !!program && isWorkerPackageProgram(dataDir, program),
+  );
   if (!executable) return false;
   writePrivate(
     service.file,

@@ -7,10 +7,11 @@ import { hostEnv } from "../hostEnv";
 import {
   type BackgroundContext,
   backgroundState,
+  ownsEffectiveWorker,
   rewriteInBackground,
   type Service,
 } from "./background";
-import { ownsPreparedBackup } from "./backupPreparation";
+import { canPrepareBackup } from "./backupPreparation";
 import { checkAppTarget, fetchedLauncher, keepApp } from "./join";
 import { restoredPackageUnit } from "./packageRecoveryFiles";
 import {
@@ -40,8 +41,7 @@ export async function canKeepPackageCopy(
     if (!restoredPackageUnit(context.dataDir, service.file)) return false;
     if (
       lstatSync(join(context.dataDir, "app", LINUX_APP_FILE), { throwIfNoEntry: false }) ||
-      (lstatSync(setAsidePath(context.dataDir), { throwIfNoEntry: false }) &&
-        !ownsPreparedBackup(setAsidePath(context.dataDir)))
+      !canPrepareBackup(setAsidePath(context.dataDir))
     )
       return false;
   } catch {
@@ -53,6 +53,7 @@ export async function canKeepPackageCopy(
     !trialWatchOf(context, service)
   )
     return false;
+  if (!(await ownsEffectiveWorker(context, service).catch(() => false))) return false;
   if ((await backgroundState(context, service)) !== "running") return false;
   return new Promise((resolve) => {
     execFile(
@@ -89,6 +90,12 @@ export async function keepPackageCopy(
   const target = join(dataDir, "app", basename(bundle));
   checkAppTarget(target, null);
   const previous = setAsidePath(dataDir);
+  if (!(await ownsEffectiveWorker(context, service)))
+    throw new Error("This run cannot start the home's AppImage on trial.");
+  signal?.throwIfAborted();
+  if (!restoredPackageUnit(context.dataDir, service.file))
+    throw new Error("This run cannot start the home's AppImage on trial.");
+  if (!canPrepareBackup(previous)) throw new Error("EEXIST: The worker backup path is occupied.");
   const pairs = setAside(previous, [
     { path: service.file },
     { path: join(dataDir, "installed.json") },

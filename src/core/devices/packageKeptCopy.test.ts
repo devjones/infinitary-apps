@@ -456,7 +456,7 @@ it.each([
   await expect(update).resolves.toMatchObject({ workVersion: HOME_APP });
 });
 
-it.each(["occupied", "unreadable", "personal launcher"])(
+it.each(["occupied", "unreadable", "personal launcher", "foreign preparation receipt"])(
   "offers the package fallback before starting a copy: %s",
   async (state) => {
     const { at, run, old, service, context, request, eligibility, executable } =
@@ -479,6 +479,9 @@ it.each(["occupied", "unreadable", "personal launcher"])(
       await run.stop();
       const restarted = old();
       await expect.poll(() => restarted.state().contact).toBe("in-reach");
+    } else if (state === "foreign preparation receipt") {
+      mkdirSync(dirname(app), { recursive: true });
+      writeFileSync(`${setAsidePath(at.dataDir)}.preparing`, "retained preparation notes");
     } else {
       mkdirSync(dirname(app), { recursive: true });
       writeFileSync(app, "unrelated AppImage");
@@ -494,7 +497,12 @@ it.each(["occupied", "unreadable", "personal launcher"])(
     ).resolves.toMatchObject({
       asks: "package-address",
     });
-    if (state === "personal launcher") expect(existsSync(app)).toBe(false);
+    if (state === "foreign preparation receipt") {
+      expect(existsSync(app)).toBe(false);
+      expect(readFileSync(`${setAsidePath(at.dataDir)}.preparing`, "utf8")).toBe(
+        "retained preparation notes",
+      );
+    } else if (state === "personal launcher") expect(existsSync(app)).toBe(false);
     else expect(readFileSync(app, "utf8")).toBe("unrelated AppImage");
     expect(existsSync(request)).toBe(false);
   },
@@ -985,9 +993,52 @@ it.each([false, true])(
     expect(existsSync(join(at.dataDir, "installed.json"))).toBe(false);
     expect(existsSync(service.file)).toBe(false);
     expect(readFileSync(link, "utf8")).toBe(readFileSync(foreign, "utf8"));
-    if (retired) expect(manager).not.toHaveBeenCalled();
+    if (retired) expect(manager.mock.calls.some(([args]) => args[1] === "stop")).toBe(false);
   },
 );
+
+it("finishes an already departed worker through the removal command after its unit is gone", async () => {
+  const { at, run, service, context } = await joinedPackage(true, false);
+  await run.stop();
+  const home = new JoinedHome(at.dataDir, () => {});
+  const joined = home.readStrict();
+  if (!joined) throw new Error("Expected an enrolled worker");
+  home.leave({ name: "Mac mini", reason: "removed", at: Date.now() }, [service.file]);
+  rmSync(service.file);
+  const manager = vi.spyOn(context, "systemctl");
+  await expect(
+    removeFromHome({
+      dataDir: at.dataDir,
+      background: context,
+      backgroundEnv: {},
+      expected: { homeKey: joined.grant.homeKey, deviceId: joined.grant.deviceId },
+    }),
+  ).resolves.toEqual({ firstmate: "removed", kept: [] });
+  expect(home.unfinished()).toBeNull();
+  expect(existsSync(join(at.dataDir, "installed.json"))).toBe(false);
+  expect(manager.mock.calls.filter(([args]) => args[1] === "stop")).toEqual([]);
+});
+
+it("retains unfinished removal until systemd reloads the retired definition", async () => {
+  const { at, run, service, context, holdReload } = await joinedPackage(true, false);
+  await run.stop();
+  let refuse = true;
+  holdReload(async () => {
+    if (refuse) throw new Error("Manager reload unavailable");
+  });
+  const manager = vi.spyOn(context, "systemctl");
+  await expect(cleanUp({ dataDir: at.dataDir, background: context })).resolves.toMatchObject({
+    unremoved: [service.file],
+  });
+  expect(existsSync(service.file)).toBe(false);
+  expect(existsSync(join(at.dataDir, "installed.json"))).toBe(true);
+  refuse = false;
+  await expect(cleanUp({ dataDir: at.dataDir, background: context })).resolves.toEqual({
+    kept: [],
+  });
+  expect(existsSync(join(at.dataDir, "installed.json"))).toBe(false);
+  expect(manager.mock.calls.filter(([args]) => args[1] === "stop")).toHaveLength(1);
+});
 
 it("refuses to pause a loaded unit from a different service fragment", async () => {
   const { at, run, service, context, unit } = await joinedPackage(true, false);

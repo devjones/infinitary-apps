@@ -163,13 +163,25 @@ function systemServiceManager(platform: string, env: NodeJS.ProcessEnv): Service
   if (platform === "win32") return serviceManagerAt(platform, windowsSchtasks(env, true), env);
   if (platform !== "linux") return null;
   const systemctl = findOnPath("systemctl", hostEnv());
-  return systemctl
-    ? serviceManagerAt(platform, systemSystemctl(systemctl), env)
-    : {
-        systemctl: async () => ({ ok: false, output: "" }),
-        configHome: userConfigHome(env, homedir()),
-        runtime: () => "unavailable",
-      };
+  return {
+    systemctl: systemctl ? systemSystemctl(systemctl) : async () => ({ ok: false, output: "" }),
+    configHome: userConfigHome(env, homedir()),
+    ...(!systemctl ? { runtime: () => "unavailable" as const } : {}),
+    ...(app.isPackaged
+      ? {
+          workProgram: appLauncher({
+            packaged: true,
+            platform,
+            execPath: process.execPath,
+            appDir: app.getAppPath(),
+            resourcesDir: process.resourcesPath,
+            env,
+            program: true,
+            onPath: () => undefined,
+          }).executable,
+        }
+      : {}),
+  };
 }
 
 function serviceManagerAt(

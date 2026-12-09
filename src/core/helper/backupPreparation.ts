@@ -58,6 +58,13 @@ export function ownsPreparedBackup(backup: string): boolean {
   return !!found?.published && identity(backup) === found.published;
 }
 
+export function canPrepareBackup(backup: string): boolean {
+  const found = readPreparation(backup);
+  const occupied = lstatSync(backup, { throwIfNoEntry: false });
+  if (occupied && (!found?.published || identity(backup) !== found.published)) return false;
+  return !!found || !lstatSync(receipt(backup), { throwIfNoEntry: false });
+}
+
 function stopPreparing(backup: string, found: NonNullable<ReturnType<typeof readPreparation>>) {
   if (found.ownStage && identity(found.stage) === found.stageIdentity)
     rmSync(found.stage, { recursive: true });

@@ -835,9 +835,6 @@ export async function preparePackageRemoval(
   if (takingSwitch && (!trial.packageInstaller || holderAlive(switching, trial.packageInstaller)))
     return false;
   if (!ownsPackageRemovalService(dataDir, background, service)) return false;
-  const pairs = packageRestorePairs(dataDir, trial.previous, service);
-  const identity = packagePublicationIdentity(trial.previous, trial.app, pairs ? path : undefined);
-  const backupIdentity = pairs && disposalBackupIdentity(dataDir, trial.previous);
   if (!restoredPackageUnit(dataDir, service.file)) {
     const fallback = join(trial.previous, `0-${basename(service.file)}`);
     if (!removalPackageEntry(dataDir, service, fallback, background.workProgram))
@@ -846,6 +843,9 @@ export async function preparePackageRemoval(
     if (!restoredPackageUnit(dataDir, service.file)) return false;
   }
   if (!ownsPackageRemovalService(dataDir, background, service)) return false;
+  const pairs = packageRestorePairs(dataDir, trial.previous, service);
+  const identity = packagePublicationIdentity(trial.previous, trial.app, pairs ? path : undefined);
+  const backupIdentity = pairs && disposalBackupIdentity(dataDir, trial.previous);
   if (installed.app === trial.app && !pairs && !canDisposePackage(dataDir, trial, false))
     return false;
   if (recovering) {

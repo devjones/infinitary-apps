@@ -1,4 +1,12 @@
-import { existsSync, lstatSync, mkdirSync, readlinkSync, rmSync, symlinkSync } from "node:fs";
+import {
+  existsSync,
+  lstatSync,
+  mkdirSync,
+  readFileSync,
+  readlinkSync,
+  rmSync,
+  symlinkSync,
+} from "node:fs";
 import { basename, dirname, isAbsolute, join } from "node:path";
 import { writePrivate } from "../devices/identity";
 import { linuxStartup, type SystemdRuntime } from "./linuxStartup";
@@ -522,6 +530,52 @@ export function systemdActivity(state: string): "running" | "stopped" | "unknown
  * itself, asked with `--user` here, and `runtime` whether systemd runs on
  * this computer (`linuxStartup`).
  */
+function harmlessServiceOverrides(value: string): boolean {
+  return value
+    .split(/\s+/)
+    .filter(Boolean)
+    .every((file) => {
+      if (!isAbsolute(file)) return false;
+      try {
+        // Only resource directives leave the program, folder and admission conditions unchanged.
+        return readFileSync(file, "utf8")
+          .split("\n")
+          .every((line) =>
+            /^(?:\s*(?:[#;].*)?|\[Service\]|(?:CPUWeight|CPUQuota|CPUQuotaPeriodSec|MemoryHigh|MemoryMax|MemorySwapMax|TasksMax|IOWeight|Nice)=[^\\]*)$/.test(
+              line.trim(),
+            ),
+          );
+      } catch {
+        return false;
+      }
+    });
+}
+
+export async function effectiveLinuxUnit(
+  systemctl: Systemctl,
+  service: { file: string; label: string },
+) {
+  const state = await systemctl([
+    "--user",
+    "show",
+    "--property=LoadState,FragmentPath,NeedDaemonReload,DropInPaths",
+    service.label,
+  ]);
+  if (!state.ok) return null;
+  const lines = state.output.split("\n");
+  return {
+    absent: lines.includes("LoadState=not-found"),
+    loaded: lines.includes("LoadState=loaded"),
+    atFile: lines.includes(`FragmentPath=${service.file}`),
+    current: lines.includes("NeedDaemonReload=no"),
+    safeOverrides: lines.some(
+      (line) =>
+        line.startsWith("DropInPaths=") &&
+        harmlessServiceOverrides(line.slice("DropInPaths=".length)),
+    ),
+  };
+}
+
 export function systemdLifecycle(
   systemctl: Systemctl,
   uid: number,
@@ -607,10 +661,16 @@ export function systemdLifecycle(
       return (await user(["start", unit])).ok;
     },
     /** Stops its run and starts it again; the unit's own TimeoutStopSec forces a stop that hangs past 20 s. */
-    async restart(unit: string, signal?: AbortSignal): Promise<InBackgroundNow> {
+    async restart(
+      unit: string,
+      signal?: AbortSignal,
+      ownsUnit?: () => Promise<boolean>,
+    ): Promise<InBackgroundNow> {
       const ready = await readiness();
       signal?.throwIfAborted();
       if (ready !== "available") return ready;
+      if (ownsUnit && !(await ownsUnit())) return "failed";
+      signal?.throwIfAborted();
       return (await user(["restart", unit])).ok ? "running" : "failed";
     },
     /** Whether the unit runs now, as this user's systemd holds it. */

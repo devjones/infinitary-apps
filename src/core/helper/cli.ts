@@ -199,9 +199,6 @@ function backgroundOf(
     homeDir: homedir(),
     uid,
     ...context.serviceManager,
-    ...("systemctl" in context.serviceManager
-      ? { workProgram: context.serviceManager.workProgram ?? context.launcher.executable }
-      : {}),
   };
 }
 
@@ -624,7 +621,7 @@ async function runCommand(
               pauseBackground: async () => {
                 const { service } = readInstalled(place.dataDir);
                 if (!service) return null;
-                await pauseInstalledWorker(background, service);
+                if (!(await pauseInstalledWorker(background, service, signal))) return false;
                 return () =>
                   workerRecoveryPending(place.dataDir)
                     ? resumePausedWorker(background, service)

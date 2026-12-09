@@ -497,15 +497,25 @@ export async function removeFromHome(context: FromHomeContext): Promise<WorkOutc
     if (joined && !expectedHere(joined.grant, context.expected))
       return { firstmate: "refused", reason: "other-home" };
     const installed = workerRemovalInstall(dataDir, background);
-    if (!installed || !ownsPackageRemovalService(dataDir, background, installed.service))
+    if (!installed || !ownsPackageRemovalService(dataDir, background, installed.service, !joined))
       return { firstmate: "refused", reason: "busy" };
     const { service } = installed;
-    const release = await takeFolder(context, service);
+    const pausedService =
+      !joined &&
+      service?.file.endsWith(".service") &&
+      !lstatSync(service.file, { throwIfNoEntry: false })
+        ? null
+        : service;
+    const release = await takeFolder(context, pausedService);
     if (signal?.aborted) {
       if (release) {
         release();
-        if (service && background && ownsPackageRemovalService(dataDir, background, service))
-          await resumePausedWorker(background, service);
+        if (
+          pausedService &&
+          background &&
+          ownsPackageRemovalService(dataDir, background, pausedService)
+        )
+          await resumePausedWorker(background, pausedService);
       }
       return restricted();
     }
@@ -513,7 +523,7 @@ export async function removeFromHome(context: FromHomeContext): Promise<WorkOutc
     let outcome: WorkOutcome;
     let claudeLater = false;
     try {
-      if (!ownsPackageRemovalService(dataDir, background, service))
+      if (!ownsPackageRemovalService(dataDir, background, service, !joined))
         return { firstmate: "refused", reason: "busy" };
       // Noted as not finished until the removal says what it could not remove.
       if (joined)
@@ -583,7 +593,7 @@ async function takeFolder(
   if (signal?.aborted) return null;
   if (service && background) {
     if (!ownsPackageRemovalService(dataDir, background, service)) return null;
-    if (!(await pauseInstalledWorker(background, service))) return null;
+    if (!(await pauseInstalledWorker(background, service, signal))) return null;
   }
   const release = await takeFolderWithin(
     dataDir,

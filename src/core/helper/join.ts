@@ -144,7 +144,7 @@ export type JoinOptions = {
    * nothing runs in the background. Nothing is stopped when absent.
    */
   recoverBackground?: () => Promise<boolean>;
-  pauseBackground?: () => Promise<(() => Promise<void | boolean>) | null>;
+  pauseBackground?: () => Promise<(() => Promise<void | boolean>) | null | false>;
   /** How long to wait for a stopped run to let the folder go. */
   lockWaitMs?: number;
   /**
@@ -320,6 +320,8 @@ async function findAgain(
   try {
     if (trialInProgress(dataDir, true)) return refuse("busy", helperWords.busy);
     let resume = (await options.pauseBackground?.()) ?? null;
+    if (resume === false)
+      return options.dial?.signal?.aborted ? restricted(io) : refuse("busy", helperWords.busy);
     const release = await takeFolderWithin(
       dataDir,
       resume ? (options.lockWaitMs ?? STOPPED_RUN_WAIT_MS) : 0,
@@ -520,6 +522,8 @@ async function leaveFor(
   try {
     if (trialInProgress(dataDir, true)) return refuse("busy", helperWords.busy);
     let resume = (await options.pauseBackground?.()) ?? null;
+    if (resume === false)
+      return options.dial?.signal?.aborted ? restricted(io) : refuse("busy", helperWords.busy);
     const release = await takeFolderWithin(
       dataDir,
       resume ? (options.lockWaitMs ?? STOPPED_RUN_WAIT_MS) : 0,

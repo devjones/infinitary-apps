@@ -440,9 +440,12 @@ On any version from `WORK_UPDATE_SINCE` on, the run answers its home's update or
    A restarted package can also recover an interrupted first-copy trial, even when the watcher never started.
    Under managed restriction an installed worker finishes committed removal before any remote work.
    It retries pending local recovery without the network or holding the work folder, backing off repeated faults.
-   Pausing or resuming a Linux worker checks the work folder on disk and the service definition loaded by systemd.
-   Removal can finish after its unit is already absent.
-   It leaves a login link that does not point to that unit.
+   Pausing or resuming a Linux worker checks its service file and the definition loaded by systemd.
+   Resource-limit overrides do not change which worker the definition starts.
+   A remote request that expires during this check does not pause the worker.
+   Linux removal confirms the manager stopped the owned worker before taking away its unit.
+   A retry with an absent unit checks the manager and completes the outstanding reload without stopping a different unit.
+   Removal leaves a login link that does not point to its unit.
    Replay verifies the saved and current routes and uses the package worker’s launcher rules.
    These rules allow a Nix profile and old aliases that resolve to a worker program, not the personal Linux package wrapper.
    Both shipped `work run` units and units marked `--background` can recover.

@@ -1,6 +1,14 @@
+import { lstatSync } from "node:fs";
 import { homedir, userInfo } from "node:os";
 import { basename } from "node:path";
-import { readInstalled, type ServiceManager, stopInBackground } from "@core/helper/background";
+import { JoinedHome } from "@core/devices/joinedHome";
+import {
+  linuxReadiness,
+  pauseInstalledWorker,
+  readInstalled,
+  type ServiceManager,
+  stopInBackground,
+} from "@core/helper/background";
 import { hostPlatform } from "@core/platform";
 import { createManagedPolicy } from "@core/policy/managedPolicy";
 import type { ResetOutsideKind } from "@core/reset/mark";
@@ -266,8 +274,23 @@ async function clearStartEntries(
       }
     : null;
   const service = readInstalled(input.work.dataDir).service;
-  if (service && background) await attempt(() => stopInBackground(background, service));
   await attempt(async () => {
+    if (service && background) {
+      if ("systemctl" in background) {
+        const home = new JoinedHome(input.work.dataDir, () => {});
+        const retired =
+          !home.readStrict() &&
+          !!home.unfinished() &&
+          !lstatSync(service.file, { throwIfNoEntry: false });
+        if (!retired && !(await pauseInstalledWorker(background, service))) {
+          const readiness = await linuxReadiness(background);
+          if (readiness === "available" || readiness === "unknown") {
+            cleared = false;
+            return;
+          }
+        }
+      } else await stopInBackground(background, service);
+    }
     const policy = await createManagedPolicy({
       standIns: readStandIns(app.isPackaged, process.env),
     });
