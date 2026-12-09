@@ -1,7 +1,7 @@
 import { generateKeyPairSync } from "node:crypto";
 import type { Card } from "@shared/cards";
 import { SECRET_DEVICE_WORDS } from "@shared/secrets";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { disposableCustody } from "../../../tests/helpers/disposableCustody";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { asAView } from "../askedFromAView";
@@ -217,6 +217,29 @@ describe("Setting up an approver from a computer that controls a home that canno
     });
     expect(await f.devices()).toEqual([]);
     expect(f.elsewhere).toEqual([]);
+  });
+
+  it("takes the spent card down when the save fails", async () => {
+    const f = fixture();
+    await f.open();
+    await f.from(AIR, () => f.settings.action({ kind: "ask-phone", paired: AIR }));
+    await f.from(AIR, () =>
+      f.settings.enroll({ device: "air-key", label: "MacBook Air", key: approvalKey() }),
+    );
+    const pass = (await f.passFor(AIR, "air-key")) ?? "";
+    // The native store fails the write, as a failed save rethrows from the protected store.
+    const owner = (await f.settings.ready())?.protected;
+    if (!owner) throw new Error("storage did not open");
+    const save = vi
+      .spyOn(owner, "saveEnrollmentConfirmedOn")
+      .mockRejectedValueOnce(new Error("disk full"));
+    expect(await f.from(AIR, () => f.settings.confirmEnrollment({ pass }))).toEqual({
+      saved: false,
+    });
+    expect(save).toHaveBeenCalledTimes(1);
+    expect(f.withdrawn).toEqual([
+      { id: "card-secrets-enroll-air-key", reason: SECRET_DEVICE_WORDS.unchanged },
+    ]);
   });
 
   it("answers the switch only from a computer that controls it", async () => {

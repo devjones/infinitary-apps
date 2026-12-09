@@ -210,22 +210,28 @@ export class SecretEnrollments {
     if (controller) {
       this.labels.set(group, input.label);
       this.host.offerTo(group, controller, async () => {
-        const authority = owner.authority();
-        const saved =
-          !!authority &&
-          (await owner.saveEnrollmentConfirmedOn(
-            { rules: authority.rules, devices: next(structuredClone(authority.devices)) },
-            controller,
-          )) === "stored";
-        settled();
-        this.saved.set(group, saved);
-        const line = saved
-          ? SECRET_DEVICE_WORDS.enrolled(input.label)
-          : SECRET_DEVICE_WORDS.unchanged;
-        this.host.say(line);
-        // Its pass is spent, so no window can answer the card any more: it comes down
-        // everywhere, as the home's own card does once answered.
-        this.host.withdraw(`card-secrets-${group}`, line);
+        let saved = false;
+        try {
+          const authority = owner.authority();
+          saved =
+            !!authority &&
+            (await owner.saveEnrollmentConfirmedOn(
+              { rules: authority.rules, devices: next(structuredClone(authority.devices)) },
+              controller,
+            )) === "stored";
+        } finally {
+          // A failed save rethrows to the asking program, and the spent pass
+          // still takes the card down: no window can answer it any more.
+          settled();
+          this.saved.set(group, saved);
+          const line = saved
+            ? SECRET_DEVICE_WORDS.enrolled(input.label)
+            : SECRET_DEVICE_WORDS.unchanged;
+          this.host.say(line);
+          // Its pass is spent, so it comes down everywhere, as the home's own
+          // card does once answered.
+          this.host.withdraw(`card-secrets-${group}`, line);
+        }
         if (saved)
           this.host.changedElsewhere?.({
             kind: "approver",

@@ -186,7 +186,8 @@ export { newReference } from "./references";
  * uses on a computer that runs work are `SecretUsesElsewhere`' (`elsewhere.ts`),
  * Backup, restore, Start over and the copies' sealed values are `SecretsRecovery`'
  * (`settingsRecovery.ts`), a phone's or a Mac's approvals are `SecretRemoteDecisions`'
- * (`remoteDecisions.ts`), and changes to the saved decisions and approving devices
+ * (`remoteDecisions.ts`), setting up an approving device, its code card and a controlling
+ * computer's confirmation of it are `SecretEnrollments`' (`enrollments.ts`), and changes to the saved decisions and approving devices
  * are `SecretAuthorityChanges`' (`authorityChanges.ts`).
  */
 export class SecretsSettings {
