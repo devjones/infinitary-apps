@@ -2050,6 +2050,8 @@
 "keptQueueOwn" = "En attente de la vérification groupée : cette version est fusionnée avec vos autres modifications approuvées, en une seule demande de tirage groupée. Votre fusion est conservée. L’app fusionne le lot une fois ses vérifications réussies.";
 "keptRefused" = "Fusion impossible pour l’instant : %1$@ l’a refusée. Votre fusion est conservée et s’exécutera de nouveau dès que son équipier aura corrigé la cause.";
 "keptRepair" = "Fusion impossible pour l’instant : elle a changé après la carte que vous avez approuvée. Votre fusion est conservée et s’exécutera dès que son équipier aura montré que le travail est toujours celui que vous avez approuvé.";
+"keptRestingEnded" = "Votre modification approuvée attend sa fusion, son équipier s’est donc arrêté pour l’instant. Il reprend pour une correction, ou quand vous ou votre second lui écrivez.";
+"keptRestingNoted" = "Noté pendant que votre modification approuvée attend, sans réveiller son équipier : %1$@";
 "keptReview" = "En attente de revue : la fusion attend l’approbation de %1$@. Votre fusion est conservée et s’exécutera une fois approuvée.";
 "keptReviewChanges" = "Modifications demandées : %1$@ a demandé des modifications, et la fusion attend sa revue. Votre fusion est conservée et s’exécutera une fois approuvée.";
 "keptReviewChangesUnnamed" = "Modifications demandées : un relecteur a demandé des modifications, et la fusion attend sa revue. Votre fusion est conservée et s’exécutera une fois approuvée.";

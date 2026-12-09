@@ -405,6 +405,9 @@ const WAKE_WORDS: KindWords<WakeFacts> = {
   ...NOTICE_WORDS,
 };
 
+/** Every wake kind, read off the map the compiler holds complete (`WAKE_WORDS`). */
+export const WAKE_KINDS = Object.keys(WAKE_WORDS) as WakeFacts["kind"][];
+
 function renderFacts(
   facts: WakeFacts,
   wake: Pick<WakeEnvelope, "ways" | "text">,

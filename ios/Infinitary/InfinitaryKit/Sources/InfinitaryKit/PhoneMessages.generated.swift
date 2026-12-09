@@ -2130,6 +2130,8 @@ public enum PhoneMessages {
     public static func `keptQueueOwn`() -> String { PhoneWords.format("keptQueueOwn", []) }
     public static func `keptRefused`(`place`: String) -> String { PhoneWords.format("keptRefused", [`place`]) }
     public static func `keptRepair`() -> String { PhoneWords.format("keptRepair", []) }
+    public static func `keptRestingEnded`() -> String { PhoneWords.format("keptRestingEnded", []) }
+    public static func `keptRestingNoted`(`news`: String) -> String { PhoneWords.format("keptRestingNoted", [`news`]) }
     public static func `keptReview`(`who`: String) -> String { PhoneWords.format("keptReview", [`who`]) }
     public static func `keptReviewChanges`(`who`: String) -> String { PhoneWords.format("keptReviewChanges", [`who`]) }
     public static func `keptReviewChangesUnnamed`() -> String { PhoneWords.format("keptReviewChangesUnnamed", []) }
@@ -8910,6 +8912,8 @@ extension PhoneWords {
         "keptQueueOwn": [],
         "keptRefused": ["place"],
         "keptRepair": [],
+        "keptRestingEnded": [],
+        "keptRestingNoted": ["news"],
         "keptReview": ["who"],
         "keptReviewChanges": ["who"],
         "keptReviewChangesUnnamed": [],

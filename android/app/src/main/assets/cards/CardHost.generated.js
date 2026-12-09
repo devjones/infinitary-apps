@@ -73633,6 +73633,69 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Cannot merge yet: it changed after the card you approved. Your merge is kept and runs once its crewmate shows the work is still what you approved.`;
   }
+  function keptRestingEnded() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تغييرك الموافق عليه ينتظر الدمج، لذا توقف فرد الطاقم مؤقتًا. يعود للعمل عند الحاجة إلى إصلاح، أو عندما تكتب إليه أنت أو نائب القبطان.`;
+      case "de":
+        return `Deine bestätigte Änderung wartet aufs Zusammenführen, darum pausiert ihr Crewmitglied vorerst. Es macht weiter, wenn eine Korrektur nötig ist oder wenn du oder dein erster Offizier ihm schreibt.`;
+      case "es":
+        return `Tu cambio aprobado espera a fusionarse, así que su tripulante se detuvo por ahora. Vuelve a empezar si hace falta una corrección o cuando tú o tu primer oficial le escriban.`;
+      case "fr":
+        return `Votre modification approuvée attend sa fusion, son équipier s’est donc arrêté pour l’instant. Il reprend pour une correction, ou quand vous ou votre second lui écrivez.`;
+      case "ja":
+        return `承認済みの変更がマージを待っているため、担当の乗組員はいったん止まりました。修正が必要になったとき、またはあなたか一等航海士が話しかけたときに再開します。`;
+      case "ko":
+        return `승인한 변경이 병합을 기다리고 있어 선원은 잠시 멈췄어요. 수정이 필요하거나 당신 또는 일등항해사가 말을 걸면 다시 시작해요.`;
+      case "pt-BR":
+        return `Sua alteração aprovada aguarda a mesclagem, então o tripulante parou por enquanto. Ele volta quando for preciso uma correção ou quando você ou seu imediato escreverem para ele.`;
+      case "ru":
+        return `Ваше одобренное изменение ждёт слияния, поэтому член экипажа пока остановился. Он продолжит, если понадобится исправление или если вы или старпом ему напишете.`;
+      case "vi":
+        return `Thay đổi bạn đã duyệt đang chờ gộp, nên thủy thủ tạm dừng. Thủy thủ sẽ tiếp tục khi cần sửa, hoặc khi bạn hay thuyền phó nhắn cho họ.`;
+      case "zh-Hans":
+        return `你批准的变更正在等待合并，所以它的船员暂时停下。需要修复时，或你或大副给它发消息时，它会重新开始。`;
+      case "zh-Hant":
+        return `你核准的變更正在等待合併，所以船員暫時停下。需要修正時，或你或大副傳訊息給它時，它會重新開始。`;
+      case "en-XA":
+        return `[Ýöûŕ áþþŕöṽéð çĥáñĝé ŵáîţš ţö ɱéŕĝé, šö îţš çŕéŵɱáţé šţöþþéð ƒöŕ ñöŵ. Îţ šţáŕţš áĝáîñ ƒöŕ á ƒîẋ, öŕ ŵĥéñ ýöû öŕ ţĥé ƒîŕšţ ɱáţé ŵŕîţé ţö îţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your approved change waits to merge, so its crewmate stopped for now. It starts again for a fix, or when you or the first mate write to it.‬`;
+    }
+    return `Your approved change waits to merge, so its crewmate stopped for now. It starts again for a fix, or when you or the first mate write to it.`;
+  }
+  function keptRestingNoted(input2) {
+    const news = input2.news;
+    switch (currentLanguage()) {
+      case "ar":
+        return `سُجّل أثناء انتظار تغييرك الموافق عليه، دون إيقاظ فرد الطاقم: ${news}`;
+      case "de":
+        return `Notiert, während deine bestätigte Änderung wartet, ohne ihr Crewmitglied zu wecken: ${news}`;
+      case "es":
+        return `Anotado mientras tu cambio aprobado espera, sin despertar a su tripulante: ${news}`;
+      case "fr":
+        return `Noté pendant que votre modification approuvée attend, sans réveiller son équipier : ${news}`;
+      case "ja":
+        return `承認済みの変更が待機中のため、担当の乗組員を起こさずに記録しました：${news}`;
+      case "ko":
+        return `승인한 변경이 기다리는 동안 선원을 깨우지 않고 기록했어요: ${news}`;
+      case "pt-BR":
+        return `Registrado enquanto sua alteração aprovada aguarda, sem acordar o tripulante: ${news}`;
+      case "ru":
+        return `Записано, пока ваше одобренное изменение ждёт, без пробуждения члена экипажа: ${news}`;
+      case "vi":
+        return `Đã ghi lại trong lúc thay đổi bạn đã duyệt đang chờ, không đánh thức thủy thủ: ${news}`;
+      case "zh-Hans":
+        return `在你批准的变更等待期间记下，没有唤醒它的船员：${news}`;
+      case "zh-Hant":
+        return `在你核准的變更等待期間記下，沒有喚醒船員：${news}`;
+      case "en-XA":
+        return `[Ñöţéð ŵĥîļé ýöûŕ áþþŕöṽéð çĥáñĝé ŵáîţš, ŵîţĥöûţ ŵáķîñĝ îţš çŕéŵɱáţé: ${news} ~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Noted while your approved change waits, without waking its crewmate: ‬${news}`;
+    }
+    return `Noted while your approved change waits, without waking its crewmate: ${news}`;
+  }
   function keptReview(input2) {
     const who = input2.who;
     switch (currentLanguage()) {
@@ -193838,6 +193901,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     keptQueueOwn,
     keptRefused,
     keptRepair,
+    keptRestingEnded,
+    keptRestingNoted,
     keptReview,
     keptReviewChanges,
     keptReviewChangesUnnamed,
@@ -199339,6 +199404,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "keptQueueOwn": [],
     "keptRefused": ["place"],
     "keptRepair": [],
+    "keptRestingEnded": [],
+    "keptRestingNoted": ["news"],
     "keptReview": ["who"],
     "keptReviewChanges": ["who"],
     "keptReviewChangesUnnamed": [],

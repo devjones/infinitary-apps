@@ -315,8 +315,15 @@ export async function approved(
           head: async () => forge.headSha,
         })
     : undefined;
+  // The builder's task is the first session's owner. Its conversation opened
+  // again - after it rested while its approval waits (INF-10951) - is the
+  // same builder, as a real resume is; every other task opens the reviewer.
+  let builder: string | undefined;
   const harness = setup(crewmate, {
-    crewmates: [reviewer],
+    open: async (spec) => {
+      builder ??= spec.owner;
+      return spec.owner === builder ? crewmate : reviewer;
+    },
     ...(where.story
       ? {
           completionPresentation: (id: string, revision: number) =>

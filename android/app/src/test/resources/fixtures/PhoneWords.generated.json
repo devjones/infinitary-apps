@@ -2161,6 +2161,8 @@
   {"said":{"m":"keptQueueOwn"},"words":"Waiting for the batch check: this version merges with your other approved changes, as one batch pull request. Your merge is kept. The app merges the batch after its checks pass."},
   {"said":{"m":"keptRefused","a":{"place":"‹place›"}},"words":"Cannot merge yet: ‹place› refused it. Your merge is kept and runs again once its crewmate has fixed the cause."},
   {"said":{"m":"keptRepair"},"words":"Cannot merge yet: it changed after the card you approved. Your merge is kept and runs once its crewmate shows the work is still what you approved."},
+  {"said":{"m":"keptRestingEnded"},"words":"Your approved change waits to merge, so its crewmate stopped for now. It starts again for a fix, or when you or the first mate write to it."},
+  {"said":{"m":"keptRestingNoted","a":{"news":"‹news›"}},"words":"Noted while your approved change waits, without waking its crewmate: ‹news›"},
   {"said":{"m":"keptReview","a":{"who":"‹who›"}},"words":"Waiting for review: the merge waits for ‹who› to approve it. Your merge is kept and runs once they approve."},
   {"said":{"m":"keptReviewChanges","a":{"who":"‹who›"}},"words":"Changes requested: ‹who› asked for changes, and the merge waits for their review. Your merge is kept and runs once they approve."},
   {"said":{"m":"keptReviewChangesUnnamed"},"words":"Changes requested: a reviewer asked for changes, and the merge waits for their review. Your merge is kept and runs once it is approved."},

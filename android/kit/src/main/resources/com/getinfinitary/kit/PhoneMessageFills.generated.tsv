@@ -2124,6 +2124,8 @@ keptQuestions
 keptQueueOwn		
 keptRefused	place	
 keptRepair		
+keptRestingEnded		
+keptRestingNoted	news	
 keptReview	who	
 keptReviewChanges	who	
 keptReviewChangesUnnamed		

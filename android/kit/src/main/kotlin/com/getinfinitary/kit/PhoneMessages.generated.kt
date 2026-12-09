@@ -2130,6 +2130,8 @@ object PhoneMessages {
     fun `keptQueueOwn`(): String = PhoneWords.format("keptQueueOwn", listOf())
     fun `keptRefused`(`place`: String): String = PhoneWords.format("keptRefused", listOf(`place`))
     fun `keptRepair`(): String = PhoneWords.format("keptRepair", listOf())
+    fun `keptRestingEnded`(): String = PhoneWords.format("keptRestingEnded", listOf())
+    fun `keptRestingNoted`(`news`: String): String = PhoneWords.format("keptRestingNoted", listOf(`news`))
     fun `keptReview`(`who`: String): String = PhoneWords.format("keptReview", listOf(`who`))
     fun `keptReviewChanges`(`who`: String): String = PhoneWords.format("keptReviewChanges", listOf(`who`))
     fun `keptReviewChangesUnnamed`(): String = PhoneWords.format("keptReviewChangesUnnamed", listOf())

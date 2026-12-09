@@ -1036,6 +1036,9 @@ export class CrewSteer {
       if (sentByHost) this.tellBacklogNews(taskId, message);
       return "recorded-held";
     }
+    // A host notice that asks nothing of a resting builder is one timeline line, and opens nothing
+    // (`CrewFacts.keepRestingQuiet`); the captain's and the first mate's words always open it.
+    if (sentByHost && this.core.facts.keptToTimeline(taskId, resumeId)) return "recorded-held";
     const resumed = this.core.sessions
       .resumeTask(record.id)
       .then((runtime): SteerDelivery => {
