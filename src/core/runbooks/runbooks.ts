@@ -15,6 +15,8 @@ import {
 } from "node:fs";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { basename, dirname, extname, join, relative, resolve, sep } from "node:path";
+import * as m from "@shared/i18n/messages.generated";
+import { PolicyLocked } from "@shared/managedPolicy";
 import {
   crewSectionsOf,
   type NamingRule,
@@ -143,6 +145,12 @@ export class Runbooks {
      * such as those on batched pull requests (`RUNBOOK_OFFERS`).
      */
     private readonly using: (offer: RunbookOffer) => string[] = () => [],
+    /**
+     * Whether the home's administrator policy lets the person's own runbooks
+     * serve (`disablePersonalResources`, docs/managed-policy.md): false
+     * serves none from the personal workspace, copies of built-ins included.
+     */
+    private readonly personalAllowed: () => boolean = () => true,
   ) {
     this.bundled = readdirSync(root)
       .sort()
@@ -172,6 +180,10 @@ export class Runbooks {
   subscribe(listener: () => void): () => void {
     this.listeners.add(listener);
     return () => this.listeners.delete(listener);
+  }
+  /** The administrator's policy changed: what serves may have changed with it. */
+  policyChanged(): void {
+    this.changed();
   }
   private changed(): void {
     for (const listener of this.listeners) listener();
@@ -377,6 +389,8 @@ export class Runbooks {
   /** Copy only our immutable bundle, never overwrite personal work or activate new guidance. */
   copy(id: string, copyId: string, name: string): RunbookView[] {
     if (!this.personalRoot) throw new Error("The personal workspace is not available.");
+    if (!this.personalAllowed())
+      throw new PolicyLocked("disablePersonalResources", m.settingsRunbooksPersonalPolicy());
     const source = this.bundled.find((entry) => entry.manifest.id === id);
     if (!source) throw new Error("Choose a built-in runbook to copy.");
     const manifest = runbookManifestSchema.parse({
@@ -409,8 +423,9 @@ export class Runbooks {
     return this.list();
   }
   list(): RunbookView[] {
-    const states = this.settings.getRunbookStates();
     const { entries, unreadable } = this.scan();
+    const states = this.servedStates(entries);
+    const blocked = !this.personalAllowed();
     return [
       ...entries.map(({ manifest, dir, source }) => ({
         id: manifest.id,
@@ -419,6 +434,7 @@ export class Runbooks {
         enabled: states[manifest.id] ?? !manifest.startsOff,
         source,
         ...(source === "personal" ? { path: dir } : {}),
+        ...(source === "personal" && blocked ? { policyOff: true as const } : {}),
         ...(manifest.panels?.length
           ? {
               panels: manifest.panels.map((folder) => ({
@@ -435,6 +451,8 @@ export class Runbooks {
     const entries = this.entries;
     const entry = entries.find(({ manifest }) => manifest.id === id);
     if (!entry) throw new Error("This runbook is not available.");
+    if (enabled && entry.source === "personal" && !this.personalAllowed())
+      throw new PolicyLocked("disablePersonalResources", m.settingsRunbooksPersonalPolicy());
     const before = this.settings.getRunbookStates();
     const states = { ...before, [id]: enabled };
     if (enabled && entry.manifest.replaces) states[entry.manifest.replaces] = false;
@@ -455,7 +473,8 @@ export class Runbooks {
    * the host reads only what one offers, and never which one.
    */
   offers(): Set<RunbookOffer> {
-    return offersUnder(this.keptEntries, this.settings.getRunbookStates());
+    const entries = this.keptEntries;
+    return offersUnder(entries, this.servedStates(entries));
   }
   /**
    * Turn on the built-in that offers a choice a project still uses while no
@@ -477,15 +496,33 @@ export class Runbooks {
       }
     }
   }
-  /** The runbooks that are on, from one scan and one read of the switches. */
-  private enabled(kept = false): Entry[] {
+  /**
+   * The switches as they serve. While personal runbooks may not serve - the
+   * home's policy, or `personal` false for a task whose computer's policy
+   * turns them off - each is off, and a built-in that a turned-on copy
+   * replaced serves in its place, so the crew keeps that guidance.
+   */
+  private servedStates(entries: Entry[], personal = true): Record<string, boolean> {
     const states = this.settings.getRunbookStates();
-    return (kept ? this.keptEntries : this.entries).filter(
-      ({ manifest }) => states[manifest.id] ?? !manifest.startsOff,
-    );
+    if (personal && this.personalAllowed()) return states;
+    const served = { ...states };
+    for (const { manifest, source } of entries) {
+      if (source !== "personal") continue;
+      if ((states[manifest.id] ?? !manifest.startsOff) && manifest.replaces)
+        served[manifest.replaces] = true;
+    }
+    for (const { manifest, source } of entries)
+      if (source === "personal") served[manifest.id] = false;
+    return served;
   }
-  private active(project?: string, kept = false): Entry[] {
-    return this.enabled(kept).filter(
+  /** The runbooks that are on, from one scan and one read of the switches. */
+  private enabled(kept = false, personal = true): Entry[] {
+    const entries = kept ? this.keptEntries : this.entries;
+    const states = this.servedStates(entries, personal);
+    return entries.filter(({ manifest }) => states[manifest.id] ?? !manifest.startsOff);
+  }
+  private active(project?: string, kept = false, personal = true): Entry[] {
+    return this.enabled(kept, personal).filter(
       ({ manifest }) =>
         !manifest.projects || (project !== undefined && manifest.projects.includes(project)),
     );
@@ -538,14 +575,18 @@ export class Runbooks {
     return this.active().filter((entry) => entry.manifest.firstmate);
   }
   /** The crew sections the facts select, in runbook then manifest order. */
-  crewSections(facts: RunbookFacts): string[] {
-    return this.active(facts.project).flatMap((entry) =>
+  crewSections(facts: RunbookFacts, personal = true): string[] {
+    return this.active(facts.project, false, personal).flatMap((entry) =>
       crewSectionsOf(entry.manifest)
         .filter((section) => runbookMatches(section.when, facts))
         .map((section) => renderAppToolMentions(this.read(entry, section.file))),
     );
   }
-  crew(facts: RunbookFacts): {
+  crew(
+    facts: RunbookFacts,
+    /** `personal` false: the task's computer's policy turns the person's own runbooks off there. */
+    { personal = true }: { personal?: boolean } = {},
+  ): {
     text: string;
     skills: RunbookSkillFiles[];
     sha: string;
@@ -554,7 +595,7 @@ export class Runbooks {
     /** The card sections the selected crew sections ask for, each as the ids any one of which answers it. */
     sectionAsks: string[][];
   } {
-    const active = this.active(facts.project);
+    const active = this.active(facts.project, false, personal);
     const asks = active.flatMap((entry) =>
       crewSectionsOf(entry.manifest).flatMap((section) =>
         runbookMatches(section.when, facts)
@@ -568,7 +609,7 @@ export class Runbooks {
         ? (entry.manifest.wakes ?? [])
         : [],
     );
-    const text = this.crewSections(facts).join("\n\n");
+    const text = this.crewSections(facts, personal).join("\n\n");
     const roots = active.flatMap((entry) =>
       entry.manifest.skills ? [this.path(entry, entry.manifest.skills)] : [],
     );
@@ -598,7 +639,7 @@ export class Runbooks {
         `No runbook "${name}". Runbooks: ${entries.map(({ manifest }) => `${manifest.name} (${manifest.id})`).join(", ")}.`,
       );
     const { manifest } = entry;
-    const states = this.settings.getRunbookStates();
+    const states = this.servedStates(entries);
     return {
       id: manifest.id,
       name: manifest.name,

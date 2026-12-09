@@ -28,6 +28,7 @@
     <string name="accountsAntigravityNotGemini">Infinitary는 Antigravity를 Gemini 모델로만 써요. %1$s은(는) Gemini 모델이 아니에요.</string>
     <string name="accountsAntigravityNotNow">나중에</string>
     <string name="accountsAntigravityOrchestrator">%1$s은(는) Antigravity 안에서만 작동해서 Infinitary에서 실행할 수 없어요.</string>
+    <string name="accountsAntigravityRepositorySkillsOff">조직이 프로젝트 스킬을 껐는데 Antigravity는 프로젝트 스킬을 스스로 불러오기 때문에, %1$s에서는 선원을 시작하지 않아요. Claude 모델과 다른 제공자의 모델은 계속 실행돼요.</string>
     <string name="accountsAntigravitySeatNotIsolated">%1$s의 Antigravity가 Infinitary가 주지 않은 도구를 일등항해사에게 제공해서 Infinitary가 이번 턴을 멈췄어요. Antigravity를 업데이트한 뒤 다시 시도하세요.</string>
     <string name="accountsAntigravitySignInGo">Google로 로그인</string>
     <string name="accountsAntigravitySignedOut">%1$s에서 Antigravity에 로그인하지 않았어요. Antigravity에 로그인한 뒤 작업을 다시 시작하세요.</string>
@@ -5554,6 +5555,7 @@
     <string name="settingsPanelsTop">위</string>
     <string name="settingsPanelsWaitsForKnowledge">지식이 생기면 나타나요</string>
     <string name="settingsPanelsWaitsForRule">규칙을 저장하면 나타나요</string>
+    <string name="settingsPersonalResourcesPolicyRefused">조직의 정책이 이 컴퓨터에서 전역 지침과 스킬을 꺼서, 꺼진 채로 있어요.</string>
     <string name="settingsPhoneAccountsThere">로그인은 %1$s에 보관돼요. 계정 추가, 일시 정지, 제거는 그곳에서 하세요.</string>
     <string name="settingsPhoneAutomationLead">일정에 따라 일등항해사가 받는 메시지예요.</string>
     <string name="settingsPhoneAutomationsThere">자동화를 만들거나 바꾸거나 삭제하려면 %1$s에서 설정 → 자동화를 여세요.</string>
@@ -5592,11 +5594,18 @@
     <string name="settingsPolicyLoopbackMcpLimited">제한됨. 이 컴퓨터의 MCP 서버에는 localhost 또는 127.0.0.1, 1024부터 65535까지의 포트로만 연결해요.</string>
     <string name="settingsPolicyOff">꺼짐</string>
     <string name="settingsPolicyOn">허용됨</string>
+    <string name="settingsPolicyPersonal">전역 지침과 스킬</string>
+    <string name="settingsPolicyPersonalOff">꺼짐. 선원은 내 지침, 스킬, 런북을 받지 않아요.</string>
+    <string name="settingsPolicyPluginSkills">Claude Code 플러그인 스킬</string>
+    <string name="settingsPolicyPluginSkillsOff">꺼짐. 선원은 내 Claude Code 플러그인의 스킬을 받지 않아요.</string>
     <string name="settingsPolicyRefused">이 컴퓨터에서 조직이 설정함: %1$s. 여기서는 바꿀 수 없어요.</string>
     <string name="settingsPolicyRemote">다른 기기에서의 연결</string>
     <string name="settingsPolicyRemoteOff">꺼짐. 이 컴퓨터의 창과 명령줄만 일등항해사에게 닿아요.</string>
     <string name="settingsPolicyReporting">사용량 및 오류 보고</string>
     <string name="settingsPolicyReportingTo">조직의 Claude Code 설정이 지정한 %1$s로 전송돼요.</string>
+    <string name="settingsPolicyRepositorySkills">프로젝트 스킬</string>
+    <string name="settingsPolicyRepositorySkillsBehind">이 작업을 실행하기 전에 %1$s의 Infinitary를 업데이트하세요. 조직이 프로젝트 스킬을 껐고, 더 새로운 버전만 이를 빼고 실행해요.</string>
+    <string name="settingsPolicyRepositorySkillsOff">꺼짐. 선원은 프로젝트 자체 폴더의 스킬을 받지 않아요. AGENTS.md나 CLAUDE.md는 계속 불러와요.</string>
     <string name="settingsPolicySourceProfile">구성 프로파일</string>
     <string name="settingsPolicySourceProfileUser">내 계정의 구성 프로파일</string>
     <string name="settingsPolicySourceWindowsMachine">이 컴퓨터의 Windows 정책</string>
@@ -5933,6 +5942,7 @@
     <string name="settingsRunbooksOpenFailed">이 폴더를 열 수 없었어요. 다시 시도해 주세요.</string>
     <string name="settingsRunbooksOpenFolder">폴더 열기</string>
     <string name="settingsRunbooksPanels">켜져 있는 동안 레일에 보여 주는 패널: %1$s</string>
+    <string name="settingsRunbooksPersonalPolicy">사용 안 함: 조직이 내 런북을 껐어요. 기본 제공 런북의 사본도 포함돼요. 사본이 대신하던 기본 제공 런북이 대신 사용돼요.</string>
     <string name="settingsRunbooksView">보기</string>
     <string name="settingsRunbooksViewLabel">%1$s 보기</string>
     <string name="settingsRunbooksYours">내 런북</string>

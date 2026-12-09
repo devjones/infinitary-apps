@@ -1,3 +1,4 @@
+import { type EffectivePolicy, NO_POLICY } from "@shared/managedPolicy";
 import { workOrders } from "@shared/work";
 import { contractChange, listsChange } from "../connection/contractChanges";
 import type { PersonalFile, PersonalVersion } from "../session/personalSet";
@@ -44,6 +45,13 @@ export class PersonalSync {
       devices: Pick<WorkDevices, "ask" | "inReach" | "version">;
       personal: HomePersonal;
       log: (line: string) => void;
+      /**
+       * The administrator's policy for work on that computer, the strictest
+       * of the home's and its own (docs/managed-policy.md): with personal
+       * resources off nothing is sent there, and with plugin skills off the
+       * set goes without its plugin files.
+       */
+      policy?: (deviceId: string) => EffectivePolicy;
     },
   ) {}
 
@@ -81,19 +89,28 @@ export class PersonalSync {
     return settled;
   }
 
+  private allowed(deviceId: string): EffectivePolicy | undefined {
+    const policy = this.options.policy?.(deviceId) ?? NO_POLICY;
+    return policy.disablePersonalResources ? undefined : policy;
+  }
+
   private async send(deviceId: string): Promise<void> {
     if (!this.options.personal.enabled() || !this.options.devices.inReach(deviceId)) return;
     if (!this.kept.has(deviceId)) return;
+    const policy = this.allowed(deviceId);
+    if (!policy) return;
     const changes = this.options.devices.version(deviceId)?.changes;
     if (!listsChange(changes, PERSONAL_SYNC)) return;
     // A computer that keeps no plugins is sent the set without them, which it accepts.
-    const plugins = listsChange(changes, PERSONAL_PLUGINS);
+    const plugins = listsChange(changes, PERSONAL_PLUGINS) && !policy.disableClaudePluginSkills;
     const now = await this.options.personal.current(plugins);
     if (this.kept.get(deviceId)?.version === now.version.version) return;
     const { version, files } = await this.options.personal.read(plugins);
-    // The switch may have turned off, or the computer gone or taken this
-    // version, while the set was read.
+    // The switch or the policy may have turned it off, or the computer gone
+    // or taken this version, while the set was read.
     if (!this.options.personal.enabled() || !this.options.devices.inReach(deviceId)) return;
+    const still = this.allowed(deviceId);
+    if (!still || (plugins && still.disableClaudePluginSkills)) return;
     if (!this.kept.has(deviceId) || this.kept.get(deviceId)?.version === version.version) return;
     const answer = keepAnswerSchema.parse(
       await this.options.devices.ask(deviceId, "inf:session:personal", [

@@ -226,6 +226,9 @@ export const ANTIGRAVITY_WORDS = {
   get noOneShot() {
     return m.accountsAntigravityNoOneShot();
   },
+  get repositorySkillsOff() {
+    return m.accountsAntigravityRepositorySkillsOff({ here: HERE.this });
+  },
   get stopped() {
     return m.accountsAntigravityStopped();
   },
@@ -1565,11 +1568,14 @@ export class AntigravitySession implements ModelSession {
         `The working copy's own instructions, from ${project.path}:\n<project_instructions>\n${project.content}\n</project_instructions>`,
       );
     }
-    const projectSkills = projectSkillFolders(this.spec.cwd);
+    const projectSkills = projectSkillFolders(this.spec);
     const personal = this.spec.personalResources
       ? personalResources(
           this.spec.personalRoot ?? this.deps.home,
           new Set(projectSkills.map((skill) => skill.name)),
+          // The program is given no plugin's files, so its skills stay out
+          // under the policy as they always have here.
+          this.spec.noClaudePluginSkills ? { none: true } : undefined,
         )
       : undefined;
     if (personal) {

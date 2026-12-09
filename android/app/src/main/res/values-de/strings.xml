@@ -28,6 +28,7 @@
     <string name="accountsAntigravityNotGemini">Infinitary nutzt Antigravity nur mit Gemini-Modellen, und %1$s ist keins.</string>
     <string name="accountsAntigravityNotNow">Nicht jetzt</string>
     <string name="accountsAntigravityOrchestrator">%1$s funktioniert nur in Antigravity, daher kann Infinitary es nicht ausführen.</string>
+    <string name="accountsAntigravityRepositorySkillsOff">Deine Organisation hat Projekt-Skills ausgeschaltet, und Antigravity lädt die Skills eines Projekts selbst, deshalb startet es auf %1$s kein Crewmitglied. Claude-Modelle und die Modelle der anderen Anbieter laufen weiter.</string>
     <string name="accountsAntigravitySeatNotIsolated">Antigravity auf %1$s hat deinem ersten Offizier Werkzeuge angeboten, die Infinitary ihm nicht gegeben hat, deshalb hat Infinitary den Durchgang beendet. Aktualisiere Antigravity und versuche es dann erneut.</string>
     <string name="accountsAntigravitySignInGo">Mit Google anmelden</string>
     <string name="accountsAntigravitySignedOut">Antigravity ist auf %1$s nicht angemeldet. Melde dich bei Antigravity an und starte die Aufgabe dann neu.</string>
@@ -5745,6 +5746,7 @@
     <string name="settingsPanelsTop">Oben</string>
     <string name="settingsPanelsWaitsForKnowledge">Erscheint, sobald es Wissen gibt</string>
     <string name="settingsPanelsWaitsForRule">Erscheint, sobald eine Regel gespeichert ist</string>
+    <string name="settingsPersonalResourcesPolicyRefused">Die Richtlinie deiner Organisation schaltet globale Anweisungen und Skills auf diesem Computer aus, deshalb bleiben sie aus.</string>
     <string name="settingsPhoneAccountsThere">Anmeldungen bleiben auf %1$s. Dort kannst du ein Konto hinzufügen, pausieren oder entfernen.</string>
     <string name="settingsPhoneAutomationLead">Nachrichten, die dein erster Offizier nach Zeitplan bekommt.</string>
     <string name="settingsPhoneAutomationsThere">Um eine Automatisierung zu erstellen, zu ändern oder zu löschen, öffne Einstellungen → Automatisierung auf %1$s.</string>
@@ -5784,11 +5786,18 @@
     <string name="settingsPolicyLoopbackMcpLimited">Eingeschränkt. Ein MCP-Server auf diesem Computer wird nur unter localhost oder 127.0.0.1 mit einem Port von 1024 bis 65535 erreicht.</string>
     <string name="settingsPolicyOff">Aus</string>
     <string name="settingsPolicyOn">Erlaubt</string>
+    <string name="settingsPolicyPersonal">Globale Anweisungen und Skills</string>
+    <string name="settingsPolicyPersonalOff">Aus. Crewmitglieder bekommen keine deiner eigenen Anweisungen, Skills oder Leitfäden.</string>
+    <string name="settingsPolicyPluginSkills">Skills aus Claude-Code-Plugins</string>
+    <string name="settingsPolicyPluginSkillsOff">Aus. Crewmitglieder bekommen keine Skills aus deinen Claude-Code-Plugins.</string>
     <string name="settingsPolicyRefused">Von deiner Organisation auf diesem Computer festgelegt: %1$s. Das lässt sich hier nicht ändern.</string>
     <string name="settingsPolicyRemote">Verbindungen von anderen Geräten</string>
     <string name="settingsPolicyRemoteOff">Aus. Nur das Fenster und die Befehlszeile dieses Computers erreichen deinen ersten Offizier.</string>
     <string name="settingsPolicyReporting">Nutzungs- und Fehlerberichte</string>
     <string name="settingsPolicyReportingTo">Gehen an %1$s, das die Claude-Code-Einstellungen deiner Organisation nennen.</string>
+    <string name="settingsPolicyRepositorySkills">Projekt-Skills</string>
+    <string name="settingsPolicyRepositorySkillsBehind">Aktualisiere Infinitary auf %1$s, bevor es diese Aufgabe ausführt: Deine Organisation hat Projekt-Skills ausgeschaltet, und nur eine neuere Version lässt sie weg.</string>
+    <string name="settingsPolicyRepositorySkillsOff">Aus. Crewmitglieder bekommen keine Skills aus den Ordnern eines Projekts. Seine AGENTS.md oder CLAUDE.md wird weiter geladen.</string>
     <string name="settingsPolicySourceProfile">dem Konfigurationsprofil</string>
     <string name="settingsPolicySourceProfileUser">dem Konfigurationsprofil deines Benutzerkontos</string>
     <string name="settingsPolicySourceWindowsMachine">der Windows-Richtlinie dieses Computers</string>
@@ -6138,6 +6147,7 @@
     <string name="settingsRunbooksOpenFailed">Dieser Ordner konnte nicht geöffnet werden. Bitte versuch es noch einmal.</string>
     <string name="settingsRunbooksOpenFolder">Ordner öffnen</string>
     <string name="settingsRunbooksPanels">Solange er an ist, zeigt er %1$s auf deinen Leisten.</string>
+    <string name="settingsRunbooksPersonalPolicy">Nicht verwendet: Deine Organisation hat deine eigenen Leitfäden ausgeschaltet, auch deine Kopien mitgelieferter Leitfäden. Ein mitgelieferter Leitfaden, den deine Kopie ersetzt hat, wird stattdessen verwendet.</string>
     <string name="settingsRunbooksView">Ansehen</string>
     <string name="settingsRunbooksViewLabel">%1$s ansehen</string>
     <string name="settingsRunbooksYours">Deine</string>

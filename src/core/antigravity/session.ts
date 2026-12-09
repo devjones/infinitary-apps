@@ -1,3 +1,4 @@
+import { PolicyLocked } from "@shared/managedPolicy";
 import {
   admits,
   LOCAL_MACHINE_ID,
@@ -41,6 +42,11 @@ export function createAntigravitySessionFactory(deps: AntigravitySessionDeps): S
       // The program's own tools cannot be fenced (`providerFencesReaders`), so
       // a reader's session is refused before the program starts.
       if (spec.fenced) throw new Error(ANTIGRAVITY_WORDS.noReader);
+      // The program loads a working copy's own Antigravity skills itself and
+      // offers no way to turn that off for a crewmate (docs/antigravity-client.md,
+      // "Instructions"), so under the policy it starts no crewmate at all.
+      if (spec.noRepositorySkills)
+        throw new PolicyLocked("disableRepositorySkills", ANTIGRAVITY_WORDS.repositorySkillsOff);
       return AntigravitySession.open(spec, deps);
     },
   };

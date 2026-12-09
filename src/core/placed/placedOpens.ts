@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
 import { awayWord } from "@shared/devices";
+import * as m from "@shared/i18n/messages.generated";
 import { catalogEntry } from "@shared/providers";
 import type { PlacedSpec, WorkOrderChannel, WorkOrderResponse } from "@shared/work";
 import { DeviceOutOfReachError } from "../connection/connection";
@@ -34,6 +35,7 @@ import {
   type HeldSpec,
   type OpenTakes,
   openWithBrowserPolicy,
+  POLICY_SKILL_SWITCHES,
   type ReopenProgress,
   readyPlacedPrompt,
   reopenedSpec,
@@ -176,6 +178,15 @@ export class PlacedOpens {
           const words = channel === "inf:session:prompt" || channel === "inf:session:steer";
           if (words && (await placed.reopening) === false) throw new NotOpenThere(task);
           if (channel === "inf:session:prompt") {
+            // A computer that would serve the working copy's skills anyway
+            // takes no words: the task waits, open, for its update and carries
+            // on by itself once it lists the change (docs/managed-policy.md).
+            if (spec.noRepositorySkills && !this.reach.listsChange(deviceId, POLICY_SKILL_SWITCHES))
+              throw new ComputerBehindError(
+                m.settingsPolicyRepositorySkillsBehind({ computer: this.reach.nameOf(deviceId) }),
+                deviceId,
+                POLICY_SKILL_SWITCHES,
+              );
             if (state.backend === "claude") {
               if (!this.options.devices.version(deviceId)) throw new DeviceOutOfReachError();
               if (!this.reach.listsChange(deviceId, JOINED_CREW_PROMPT))

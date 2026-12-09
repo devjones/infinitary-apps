@@ -26,6 +26,7 @@
 "accountsAntigravityNotGemini" = "Infinitary usa Antigravity solo con modelos Gemini, y %1$@ no es uno de ellos.";
 "accountsAntigravityNotNow" = "Ahora no";
 "accountsAntigravityOrchestrator" = "%1$@ solo funciona dentro de Antigravity, así que Infinitary no puede ejecutarlo.";
+"accountsAntigravityRepositorySkillsOff" = "Tu organización desactivó las habilidades del proyecto, y Antigravity carga por sí mismo las habilidades de un proyecto, así que no inicia ningún tripulante en %1$@. Los modelos de Claude y los de los demás proveedores siguen funcionando.";
 "accountsAntigravitySeatNotIsolated" = "El Antigravity de %1$@ ofreció a tu primer oficial herramientas que Infinitary no le dio, así que Infinitary detuvo el turno. Actualiza Antigravity y vuelve a intentarlo.";
 "accountsAntigravitySignInGo" = "Iniciar sesión con Google";
 "accountsAntigravitySignedOut" = "Antigravity no tiene la sesión iniciada en %1$@. Inicia sesión en Antigravity y vuelve a iniciar la tarea.";
@@ -4979,6 +4980,7 @@
 "settingsPanelsTop" = "Arriba";
 "settingsPanelsWaitsForKnowledge" = "Aparece cuando haya conocimiento";
 "settingsPanelsWaitsForRule" = "Aparece cuando se guarda una regla";
+"settingsPersonalResourcesPolicyRefused" = "La política de tu organización desactiva las instrucciones y habilidades globales en esta computadora, así que siguen desactivadas.";
 "settingsPhoneAccountsThere" = "Los inicios de sesión se quedan en %1$@. Agrega, pausa o quita una cuenta allí.";
 "settingsPhoneAutomationLead" = "Indicaciones que tu primer oficial recibe según una programación.";
 "settingsPhoneAutomationsThere" = "Para crear, cambiar o eliminar una automatización, abre Configuración → Automatización en %1$@.";
@@ -5014,11 +5016,18 @@
 "settingsPolicyLoopbackMcpLimited" = "Limitado. Solo se llega a un servidor MCP en esta computadora en localhost o 127.0.0.1, con un puerto de 1024 a 65535.";
 "settingsPolicyOff" = "Desactivado";
 "settingsPolicyOn" = "Permitido";
+"settingsPolicyPersonal" = "Instrucciones y habilidades globales";
+"settingsPolicyPersonalOff" = "Desactivado. Los tripulantes no reciben ninguna de tus instrucciones, habilidades ni manuales.";
+"settingsPolicyPluginSkills" = "Habilidades de plugins de Claude Code";
+"settingsPolicyPluginSkillsOff" = "Desactivado. Los tripulantes no reciben habilidades de tus plugins de Claude Code.";
 "settingsPolicyRefused" = "Establecido por tu organización en esta computadora: %1$@. No se puede cambiar aquí.";
 "settingsPolicyRemote" = "Conexiones desde otros dispositivos";
 "settingsPolicyRemoteOff" = "Desactivado. Solo la ventana y la línea de comandos de esta computadora llegan a tu primer oficial.";
 "settingsPolicyReporting" = "Informes de uso y errores";
 "settingsPolicyReportingTo" = "Se envían a %1$@, que indican los ajustes de Claude Code de tu organización.";
+"settingsPolicyRepositorySkills" = "Habilidades del proyecto";
+"settingsPolicyRepositorySkillsBehind" = "Actualiza Infinitary en %1$@ antes de que ejecute esta tarea: tu organización desactivó las habilidades del proyecto y solo una versión más reciente las deja fuera.";
+"settingsPolicyRepositorySkillsOff" = "Desactivado. Los tripulantes no reciben habilidades de las carpetas propias de un proyecto. Su AGENTS.md o CLAUDE.md se sigue cargando.";
 "settingsPolicySourceProfile" = "el perfil de configuración";
 "settingsPolicySourceProfileUser" = "el perfil de configuración de tu cuenta";
 "settingsPolicySourceWindowsMachine" = "la directiva de Windows de esta computadora";
@@ -5316,6 +5325,7 @@
 "settingsRunbooksOpenFailed" = "No se pudo abrir esta carpeta. Inténtalo de nuevo.";
 "settingsRunbooksOpenFolder" = "Abrir carpeta";
 "settingsRunbooksPanels" = "Mientras está activo, muestra %1$@ en tus barras.";
+"settingsRunbooksPersonalPolicy" = "Sin usar: tu organización desactivó tus propios manuales, incluidas tus copias de manuales incluidos. Se usa en su lugar el manual incluido que tu copia reemplazó.";
 "settingsRunbooksView" = "Ver";
 "settingsRunbooksViewLabel" = "Ver %1$@";
 "settingsRunbooksYours" = "Tuyos";

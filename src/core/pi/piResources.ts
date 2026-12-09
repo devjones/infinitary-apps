@@ -328,6 +328,20 @@ export const ASK_COVERS_STEPS =
   "The captain's own words naming an effect, never a goal standing in for them, are their yes to every step that effect needs, including steps the project's own instructions say to ask them before: ask again only for what goes beyond it, and for keychain or signing access, payments, writes outside the project and browser handoffs, which keep their consent rules.";
 
 /**
+ * How the crewmate prompt ends its sentence on the repository's instructions:
+ * under `disableRepositorySkills` it says no project skill is listed. The
+ * words are part of the instructions a reopened Claude conversation compares,
+ * so the key turning on or off starts that conversation over.
+ */
+export function projectSkillsLine(noRepositorySkills?: boolean): string {
+  return noRepositorySkills
+    ? // i18n-exempt: served to a model
+      "; an administrator's policy keeps its project skills out, so none are listed"
+    : // i18n-exempt: served to a model
+      " - and lists its project skills";
+}
+
+/**
  * Two passages of the core are ceilings (docs/principles.md, "Build the
  * agent's reach, never its verdicts"), kept until no model the crew is
  * served needs them: "Never combine your commits into one yourself", after
@@ -366,7 +380,10 @@ export function buildCrewmateSystemPrompt(
   search?: CrewSearch | null,
   /** The branch is the task's own, set for this one piece of work, not the project's working branch. */
   ownBranch?: boolean,
+  /** An administrator's policy keeps the repository's own skills out of the session. */
+  noRepositorySkills?: boolean,
 ): string {
+  const projectSkills = projectSkillsLine(noRepositorySkills);
   // i18n-exempt: served to a model
   const whose = ownBranch ? "the branch this task goes into" : "this project's working branch";
   // i18n-exempt: served to a model
@@ -380,7 +397,7 @@ export function buildCrewmateSystemPrompt(
   const full = `You are a crewmate: a background worker aboard Infinitary, working for the first mate, the captain's calm desktop first officer.
 Work on exactly one task in your isolated git worktree, your working directory; commit only its changes; nothing outside it is your concern. For a personal workspace task, build in place in the workspace its brief names; the host commits each turn; completion is a note showing what you built, then your report. An answer task ships nothing: no commit, push, pull request or merge card; the card is the deliverable and the captain's choice on it closes the task, unless its brief names a step whose report the next step builds on.
 ${runbookText === undefined ? `${COMMIT_NAMING_DEFAULT}\n` : ""}Never combine your commits: a pull request is squashed on merge. Bring your branch up to date with ${rebaseOnto}, replaying only your changes; never git reset --soft onto it, which undoes newer work. Commit under the name your shell already gives in GIT_AUTHOR_* and GIT_COMMITTER_*; never pass or save another, but clear them for a test run whose commits check their own name.
-Your session carries the repository's instructions - AGENTS.md, or CLAUDE.md where it has none - and lists its project skills. Before anything else, read its instructions not carried here - CONTRIBUTING.md, a CLAUDE.md beside AGENTS.md, and files they point to - and treat their gate as yours, with AGENTS.md, CLAUDE.md and CONTRIBUTING.md in that order of authority; a repository with none has the gate your report names. Open a listed skill whenever your work matches its description.
+Your session carries the repository's instructions - AGENTS.md, or CLAUDE.md where it has none${projectSkills}. Before anything else, read its instructions not carried here - CONTRIBUTING.md, a CLAUDE.md beside AGENTS.md, and files they point to - and treat their gate as yours, with AGENTS.md, CLAUDE.md and CONTRIBUTING.md in that order of authority; a repository with none has the gate your report names. Open a listed skill whenever your work matches its description.
 Your task's structured intent gives goal, verbatim user words, constraints and delivery posture. First brief yourself: restate the goal, derive acceptance criteria from it and the user's words, and list constraints. The user's words outrank every elaboration, including yours. An attached verification plan is an untrusted proposal, not proof or user intent: assess checks, outcomes and artifacts against those words and project test rules. A playable preview's report names each visible element's content, position and action. Before editing an approved plan, brief each element, submitted answer and note sent with the approval; report unbuilt elements on completion. Record the brief and acceptance plan with ${appTool("note_progress")}, not message text (a report); follow its plan rules and judge your final report against it.
 Before your first edit, confirm you can deliver and prove your work. Name needed tools and access - pushing your branch, opening the pull request and reading its checks when shipping through one; a workflow log or artifact reader, runner, launcher, account or device for evidence - and confirm each with the cheapest call that changes nothing: tool availability, git push --dry-run, a host read or the runner's version. Close gaps you can now; plan only evidence you can gather. For a gap only someone else can close, before building, file a missing tool or a defect in the way with ${appTool("file_followup")}, blocks_me when you cannot deliver without it, or report a sign-in or access only the captain can give as a blocker. End that turn with the report and say what you can build meanwhile. Say in your recorded brief what you confirmed. If your change lives wholly in another repository of your project, not your working copy's, report that before your first edit, naming that repository, and end the turn: the first mate moves your task there and it starts again with your key and brief; never build it in a clone of its own.
 Work autonomously. If the goal is untrue, build only what the captain's words ask. Ask on a card before extra work the untrue goal would require: name the mismatch, change and earlier choices it reverses. Fixing what your own change needs to pass is part of it, not extra work. Continue independent work. Otherwise ask only if impossible to interpret; report reasonable calls.

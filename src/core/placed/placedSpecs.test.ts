@@ -228,3 +228,56 @@ it("asks a computer to bind a crewmate's commands for its shell alone when it is
   const { appCommands: _, ...asTools } = held;
   expect(askedSpec("pi", asTools as HeldSpec, there).appCommands).toBeUndefined();
 });
+
+// The approved plan for organizations adopting the app (docs/managed-policy.md):
+// the spec a computer opens carries the task's skill switches. One that lists
+// `policy-skill-switches` is told to leave plugin skills out; an older one, which
+// cannot, opens with no personal resources at all rather than serve them.
+it("carries the policy's skill switches, and asks an older computer for no personal resources under the plugin key", () => {
+  const held = {
+    binding: { backend: "pi", runtime: {} },
+    model: STARTER,
+    thinking: { level: "medium" },
+    instructions: { base: "Fix the footer." },
+    tools: [{ name: "report" }],
+    shape: { turns: "rolling", record: {} },
+    personalResources: true,
+    noClaudePluginSkills: true,
+    noRepositorySkills: true,
+  } as unknown as HeldSpec;
+  const there = (changes: readonly string[]) => ({
+    deviceId: "mac",
+    resume: undefined,
+    speed: false,
+    roster: { browsers: false },
+    takes: {
+      takesStops: () => false,
+      takesKeeps: () => undefined,
+      takesIntegrations: () => false,
+      takesFiles: () => false,
+      takesSecrets: () => false,
+      takesSecretUses: () => false,
+      takesSecretAsks: () => false,
+      takesSecretBrings: () => false,
+      listsChange: (_machine: string, change: string) => changes.includes(change),
+    } as OpenTakes,
+    project: null,
+  });
+  const current = askedSpec("pi", held, there(["policy-skill-switches"]));
+  expect(current).toMatchObject({
+    personalResources: true,
+    noClaudePluginSkills: true,
+    noRepositorySkills: true,
+  });
+  const older = askedSpec("pi", held, there([]));
+  expect(older.personalResources).toBe(false);
+  expect(older.noClaudePluginSkills).toBeUndefined();
+  expect(older.noRepositorySkills).toBe(true);
+  const unset = askedSpec(
+    "pi",
+    { ...held, noClaudePluginSkills: undefined, noRepositorySkills: undefined } as HeldSpec,
+    there([]),
+  );
+  expect(unset.personalResources).toBe(true);
+  expect(unset).not.toHaveProperty("noRepositorySkills");
+});

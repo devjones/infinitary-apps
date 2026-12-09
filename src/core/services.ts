@@ -85,7 +85,7 @@ import { shellGroupsOf } from "./placed/shellGroups";
 import { startHomePlugins } from "./plugins/homePlugins";
 import { createMediatedFetch } from "./plugins/mediatedFetch";
 import { PluginRecords } from "./plugins/pluginRecords";
-import { SaidPolicies } from "./policy/computerPolicies";
+import { policyOnComputer, SaidPolicies } from "./policy/computerPolicies";
 import { createManagedPolicy } from "./policy/managedPolicy";
 import { ShellPreferencesService } from "./preferences/shellPreferences";
 import { type BudgetCopy, budgetCopiesOf, withBudgetRows } from "./quota/budgetRows";
@@ -181,6 +181,7 @@ export async function createServices(
   const claudeWorkSettings = standIns.claudePolicy
     ? resolvePlacedClaudePolicyFixture(standIns.claudePolicy)
     : undefined;
+  const devicePolicy = policyOnComputer(policy, saidPolicies);
   // Before the first Pi runtime below, so none of them asks the real pi.dev.
   if (standIns.piCatalogUrl) standInCatalog(standIns.piCatalogUrl);
   // The person's shell's search path, asked once (a run asked as its code
@@ -290,7 +291,9 @@ export async function createServices(
             .filter((repo) => repo.kind !== "personal" && repo.delivery === "queue-pr")
             .map((repo) => repo.name)
         : [],
+    () => !policy.current().effective.disablePersonalResources,
   );
+  policy.subscribe(() => runbooks.policyChanged());
   startTimings.mark("settings-runbooks");
   const repos = new RepoRegistry(db, paths.fleetDir, {
     settings,
@@ -631,6 +634,7 @@ export async function createServices(
     homePersonalSet,
     // A task there binds the account the one account rule picks there.
     selectors: () => homeRouting.selectors,
+    policyOf: devicePolicy,
   });
   homeRouting.attachComputerSignIns(deviceSignIns);
   /**

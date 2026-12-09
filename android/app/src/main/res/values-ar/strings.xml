@@ -28,6 +28,7 @@
     <string name="accountsAntigravityNotGemini">يشغّل Infinitary ‏Antigravity على نماذج Gemini فقط، و%1$s ليس منها.</string>
     <string name="accountsAntigravityNotNow">ليس الآن</string>
     <string name="accountsAntigravityOrchestrator">يعمل %1$s داخل Antigravity فقط، لذا لا يستطيع Infinitary تشغيله.</string>
+    <string name="accountsAntigravityRepositorySkillsOff">أوقفت مؤسستك مهارات المشروع، وAntigravity يحمّل مهارات المشروع بنفسه، لذا لا يشغّل أي فرد طاقم على %1$s. ما زالت نماذج Claude ونماذج المزوّدين الآخرين تعمل.</string>
     <string name="accountsAntigravitySeatNotIsolated">قدّم Antigravity على %1$s لنائب القبطان أدوات لم يعطه إياها Infinitary، لذلك أوقف Infinitary الدور. حدّث Antigravity ثم حاول مرة أخرى.</string>
     <string name="accountsAntigravitySignInGo">سجّل الدخول باستخدام Google</string>
     <string name="accountsAntigravitySignedOut">لم يُسجَّل الدخول إلى Antigravity على %1$s. سجّل الدخول إلى Antigravity، ثم ابدأ المهمة من جديد.</string>
@@ -6509,6 +6510,7 @@
     <string name="settingsPanelsTop">أعلى</string>
     <string name="settingsPanelsWaitsForKnowledge">تظهر عند وجود معرفة</string>
     <string name="settingsPanelsWaitsForRule">تظهر عند حفظ قاعدة</string>
+    <string name="settingsPersonalResourcesPolicyRefused">تُوقف سياسة مؤسستك التعليمات والمهارات العامة على هذا الحاسوب، لذا تبقى متوقفة.</string>
     <string name="settingsPhoneAccountsThere">تبقى عمليات تسجيل الدخول على %1$s. أضف حسابًا أو أوقفه مؤقتًا أو أزله هناك.</string>
     <string name="settingsPhoneAutomationLead">رسائل يتلقاها نائب القبطان وفق جدول.</string>
     <string name="settingsPhoneAutomationsThere">لإنشاء أتمتة أو تغييرها أو حذفها، افتح الإعدادات ← الأتمتة على %1$s.</string>
@@ -6552,11 +6554,18 @@
     <string name="settingsPolicyLoopbackMcpLimited">مقيّد. لا يُوصَل إلى خادم MCP على هذا الحاسوب إلا عبر localhost أو 127.0.0.1، بمنفذ من 1024 إلى 65535.</string>
     <string name="settingsPolicyOff">متوقف</string>
     <string name="settingsPolicyOn">مسموح</string>
+    <string name="settingsPolicyPersonal">التعليمات والمهارات العامة</string>
+    <string name="settingsPolicyPersonalOff">متوقفة. لا يحصل أفراد الطاقم على أي من تعليماتك أو مهاراتك أو أدلة التشغيل الخاصة بك.</string>
+    <string name="settingsPolicyPluginSkills">مهارات إضافات Claude Code</string>
+    <string name="settingsPolicyPluginSkillsOff">متوقفة. لا يحصل أفراد الطاقم على أي مهارات من إضافات Claude Code لديك.</string>
     <string name="settingsPolicyRefused">مضبوط من مؤسستك على هذا الحاسوب: %1$s. لا يمكن تغييره هنا.</string>
     <string name="settingsPolicyRemote">الاتصالات من الأجهزة الأخرى</string>
     <string name="settingsPolicyRemoteOff">متوقفة. لا يصل إلى نائب القبطان إلا نافذة هذا الحاسوب وسطر أوامره.</string>
     <string name="settingsPolicyReporting">تقارير الاستخدام والأخطاء</string>
     <string name="settingsPolicyReportingTo">تُرسل إلى %1$s، وهو ما تحدده إعدادات Claude Code الخاصة بمؤسستك.</string>
+    <string name="settingsPolicyRepositorySkills">مهارات المشروع</string>
+    <string name="settingsPolicyRepositorySkillsBehind">حدّث Infinitary على %1$s قبل أن يشغّل هذه المهمة: أوقفت مؤسستك مهارات المشروع، ولا يستبعدها إلا إصدار أحدث.</string>
+    <string name="settingsPolicyRepositorySkillsOff">متوقفة. لا يحصل أفراد الطاقم على أي مهارات من مجلدات المشروع نفسه. يبقى ملف AGENTS.md أو CLAUDE.md الخاص به محمّلًا.</string>
     <string name="settingsPolicySourceProfile">ملف تعريف التهيئة</string>
     <string name="settingsPolicySourceProfileUser">ملف تعريف التهيئة لحسابك</string>
     <string name="settingsPolicySourceWindowsMachine">سياسة Windows لهذا الحاسوب</string>
@@ -6958,6 +6967,7 @@
     <string name="settingsRunbooksOpenFailed">تعذّر فتح هذا المجلد. حاول مرة أخرى.</string>
     <string name="settingsRunbooksOpenFolder">فتح المجلد</string>
     <string name="settingsRunbooksPanels">أثناء تشغيله، يعرض %1$s على أشرطتك.</string>
+    <string name="settingsRunbooksPersonalPolicy">غير مستخدم: أوقفت مؤسستك أدلة التشغيل الخاصة بك، بما فيها نسخك من أدلة التشغيل المضمّنة. يُستخدم دليل التشغيل المضمّن الذي استبدلته نسختك مكانها.</string>
     <string name="settingsRunbooksView">عرض</string>
     <string name="settingsRunbooksViewLabel">عرض %1$s</string>
     <string name="settingsRunbooksYours">أدلتك</string>

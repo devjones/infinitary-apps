@@ -26,6 +26,7 @@
 "accountsAntigravityNotGemini" = "Infinitary runs Antigravity on Gemini models only, and %1$@ is not one.";
 "accountsAntigravityNotNow" = "Not now";
 "accountsAntigravityOrchestrator" = "%1$@ works only inside Antigravity, so Infinitary cannot run it.";
+"accountsAntigravityRepositorySkillsOff" = "Your organization turned off project skills, and Antigravity loads a project's own skills itself, so it starts no crewmate on %1$@. Claude models and the other providers' models still run.";
 "accountsAntigravitySeatNotIsolated" = "The Antigravity on %1$@ offered your first mate tools Infinitary did not give it, so Infinitary stopped the turn. Update Antigravity, then try again.";
 "accountsAntigravitySignInGo" = "Sign in with Google";
 "accountsAntigravitySignedOut" = "Antigravity is not signed in on %1$@. Sign in to Antigravity, then start the task again.";
@@ -4979,6 +4980,7 @@
 "settingsPanelsTop" = "Top";
 "settingsPanelsWaitsForKnowledge" = "Shows once there is knowledge";
 "settingsPanelsWaitsForRule" = "Shows when a rule is saved";
+"settingsPersonalResourcesPolicyRefused" = "Your organization's policy turns off global instructions and skills on this computer, so they stay off.";
 "settingsPhoneAccountsThere" = "Sign-ins stay on %1$@. Add, pause or remove an account there.";
 "settingsPhoneAutomationLead" = "Prompts your first mate gets on a schedule.";
 "settingsPhoneAutomationsThere" = "To make, change or delete an automation, open Settings → Automation on %1$@.";
@@ -5014,11 +5016,18 @@
 "settingsPolicyLoopbackMcpLimited" = "Limited. An MCP server on this computer is reached only at localhost or 127.0.0.1, with a port from 1024 to 65535.";
 "settingsPolicyOff" = "Off";
 "settingsPolicyOn" = "Allowed";
+"settingsPolicyPersonal" = "Global instructions and skills";
+"settingsPolicyPersonalOff" = "Off. Crewmates get none of your own instructions, skills or runbooks.";
+"settingsPolicyPluginSkills" = "Claude Code plugin skills";
+"settingsPolicyPluginSkillsOff" = "Off. Crewmates get no skills from your Claude Code plugins.";
 "settingsPolicyRefused" = "Set by your organization on this computer: %1$@. It cannot be changed here.";
 "settingsPolicyRemote" = "Connections from other devices";
 "settingsPolicyRemoteOff" = "Off. Only this computer's window and command line reach your first mate.";
 "settingsPolicyReporting" = "Usage and error reports";
 "settingsPolicyReportingTo" = "Sent to %1$@, which your organization’s Claude Code settings name.";
+"settingsPolicyRepositorySkills" = "Project skills";
+"settingsPolicyRepositorySkillsBehind" = "Update Infinitary on %1$@ before it runs this task: your organization turned off project skills, and only a newer version leaves them out.";
+"settingsPolicyRepositorySkillsOff" = "Off. Crewmates get no skills from a project's own folders. Its AGENTS.md or CLAUDE.md still loads.";
 "settingsPolicySourceProfile" = "the configuration profile";
 "settingsPolicySourceProfileUser" = "your account's configuration profile";
 "settingsPolicySourceWindowsMachine" = "this computer's Windows policy";
@@ -5316,6 +5325,7 @@
 "settingsRunbooksOpenFailed" = "Could not open this folder. Please try again.";
 "settingsRunbooksOpenFolder" = "Open folder";
 "settingsRunbooksPanels" = "While it is on, it shows %1$@ on your rails.";
+"settingsRunbooksPersonalPolicy" = "Not used: your organization turned off your own runbooks, your copies of built-in runbooks included. A built-in runbook your copy replaced is used in its place.";
 "settingsRunbooksView" = "View";
 "settingsRunbooksViewLabel" = "View %1$@";
 "settingsRunbooksYours" = "Yours";

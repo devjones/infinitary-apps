@@ -370,6 +370,13 @@ export type CrewSupervisorOptions = {
   bind: (accountId: string | undefined, providerId?: string) => Promise<SessionBinding>;
   /** The home's opt-in; a computer that runs work reads the home's set it keeps. */
   personalResourcesEnabled?: () => boolean;
+  /**
+   * A task's administrator policy, by its id: the strictest of the home's
+   * and its computer's (`taskPolicy`, docs/managed-policy.md), read at each
+   * crewmate's open. Absent, nothing is turned off. A personal workspace
+   * keeps its seeded skills under `disableRepositorySkills`: they are the app's.
+   */
+  policyOf?: (taskId: string) => import("@shared/managedPolicy").EffectivePolicy;
   /** Where long conversations summarize (Settings → Intelligence), read as each prompt goes. */
   summaryPoint?: () => import("@shared/summaryPoint").SummaryPoint;
   /** The app's routed web search, from the Web search list (docs/web-search.md). */
@@ -378,7 +385,7 @@ export type CrewSupervisorOptions = {
    * The version of the home's personal set a conversation on this Mac reads
    * (docs/personal-resources.md): its timeline names it, and the Info tab.
    */
-  personalVersion?: () => Promise<import("@shared/personalSet").PersonalVersion>;
+  personalVersion?: (plugins?: boolean) => Promise<import("@shared/personalSet").PersonalVersion>;
   source?: import("../selfSource/resolve").SelfSourceReader;
   runbooks?: Runbooks;
   /**

@@ -59,3 +59,17 @@ export function taskPolicy(port: PolicyPort, deviceId: string | null): Effective
     port.at(deviceId).policy()?.effective ?? null,
   ]);
 }
+
+/**
+ * `taskPolicy` read straight from the home's own policy and what each
+ * computer said, for owners built before the computer port exists.
+ */
+export function policyOnComputer(
+  home: { current: () => ManagedPolicy },
+  said: SaidPolicies,
+): (deviceId: string | null) => EffectivePolicy {
+  const port: PolicyPort = {
+    at: (id) => ({ policy: () => (id === null ? home.current() : said.of(id)) }),
+  };
+  return (deviceId) => taskPolicy(port, deviceId);
+}

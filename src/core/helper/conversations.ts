@@ -472,6 +472,7 @@ export async function startConversations(options: {
     ...(options.typefaceProbe ? { typefaceProbe: options.typefaceProbe } : {}),
     ...(options.homeVersion ? { homeVersion: options.homeVersion } : {}),
     ...(options.homeChanges ? { homeChanges: options.homeChanges } : {}),
+    ...(options.policy ? { policy: () => options.policy?.current().effective } : {}),
     ...(options.lastRunEndedUnexpectedly ? { lastRunEndedUnexpectedly: true as const } : {}),
     ...(browsers
       ? {

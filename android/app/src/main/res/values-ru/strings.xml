@@ -28,6 +28,7 @@
     <string name="accountsAntigravityNotGemini">Infinitary запускает Antigravity только на моделях Gemini, а модель %1$s к ним не относится.</string>
     <string name="accountsAntigravityNotNow">Не сейчас</string>
     <string name="accountsAntigravityOrchestrator">Модель %1$s работает только внутри Antigravity, поэтому Infinitary не может её запустить.</string>
+    <string name="accountsAntigravityRepositorySkillsOff">Ваша организация отключила навыки проекта, а Antigravity сам загружает навыки проекта, поэтому на %1$s он не запускает членов экипажа. Модели Claude и модели других провайдеров по-прежнему работают.</string>
     <string name="accountsAntigravitySeatNotIsolated">Antigravity на %1$s предложил вашему старпому инструменты, которых Infinitary ему не давал, поэтому Infinitary остановил ход. Обновите Antigravity и попробуйте снова.</string>
     <string name="accountsAntigravitySignInGo">Войти через Google</string>
     <string name="accountsAntigravitySignedOut">В Antigravity на %1$s не выполнен вход. Войдите в Antigravity, затем снова запустите задачу.</string>
@@ -6127,6 +6128,7 @@
     <string name="settingsPanelsTop">Вверху</string>
     <string name="settingsPanelsWaitsForKnowledge">Появится, когда будут знания</string>
     <string name="settingsPanelsWaitsForRule">Появится, когда будет сохранено правило</string>
+    <string name="settingsPersonalResourcesPolicyRefused">Политика вашей организации отключает глобальные инструкции и навыки на этом компьютере, поэтому они остаются отключёнными.</string>
     <string name="settingsPhoneAccountsThere">Входы хранятся на компьютере %1$s. Добавить аккаунт, поставить его на паузу или удалить можно там.</string>
     <string name="settingsPhoneAutomationLead">Сообщения, которые ваш старпом получает по расписанию.</string>
     <string name="settingsPhoneAutomationsThere">Чтобы создать, изменить или удалить автоматизацию, откройте «Настройки → Автоматизация» на компьютере %1$s.</string>
@@ -6168,11 +6170,18 @@
     <string name="settingsPolicyLoopbackMcpLimited">Ограничено. К MCP-серверу на этом компьютере обращаются только по адресу localhost или 127.0.0.1 с портом от 1024 до 65535.</string>
     <string name="settingsPolicyOff">Отключено</string>
     <string name="settingsPolicyOn">Разрешено</string>
+    <string name="settingsPolicyPersonal">Глобальные инструкции и навыки</string>
+    <string name="settingsPolicyPersonalOff">Отключены. Члены экипажа не получают ваших собственных инструкций, навыков и руководств.</string>
+    <string name="settingsPolicyPluginSkills">Навыки плагинов Claude Code</string>
+    <string name="settingsPolicyPluginSkillsOff">Отключены. Члены экипажа не получают навыков из ваших плагинов Claude Code.</string>
     <string name="settingsPolicyRefused">Задано вашей организацией на этом компьютере: %1$s. Здесь это изменить нельзя.</string>
     <string name="settingsPolicyRemote">Подключения с других устройств</string>
     <string name="settingsPolicyRemoteOff">Отключены. Связаться со старпомом можно только через окно приложения или командную строку на этом компьютере.</string>
     <string name="settingsPolicyReporting">Отчёты об использовании и ошибках</string>
     <string name="settingsPolicyReportingTo">Отправляются на сервер %1$s, который указан в настройках Claude Code вашей организации.</string>
+    <string name="settingsPolicyRepositorySkills">Навыки проекта</string>
+    <string name="settingsPolicyRepositorySkillsBehind">Обновите Infinitary на %1$s, прежде чем он выполнит эту задачу: ваша организация отключила навыки проекта, и только более новая версия их исключает.</string>
+    <string name="settingsPolicyRepositorySkillsOff">Отключены. Члены экипажа не получают навыков из собственных папок проекта. Его AGENTS.md или CLAUDE.md по-прежнему загружается.</string>
     <string name="settingsPolicySourceProfile">профиль конфигурации</string>
     <string name="settingsPolicySourceProfileUser">профиль конфигурации вашей учётной записи</string>
     <string name="settingsPolicySourceWindowsMachine">политика Windows для этого компьютера</string>
@@ -6548,6 +6557,7 @@
     <string name="settingsRunbooksOpenFailed">Не удалось открыть эту папку. Попробуйте снова.</string>
     <string name="settingsRunbooksOpenFolder">Открыть папку</string>
     <string name="settingsRunbooksPanels">Пока руководство включено, оно показывает в ваших колонках: %1$s.</string>
+    <string name="settingsRunbooksPersonalPolicy">Не используется: ваша организация отключила ваши собственные руководства, включая копии встроенных руководств. Вместо копии используется встроенное руководство, которое она заменяла.</string>
     <string name="settingsRunbooksView">Просмотреть</string>
     <string name="settingsRunbooksViewLabel">Просмотреть руководство %1$s</string>
     <string name="settingsRunbooksYours">Ваши</string>

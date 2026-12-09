@@ -31,7 +31,11 @@ export function startHomePlacedSessions({
   now,
   homePersonalSet,
   selectors,
-}: Pick<PlacedSessionsOptions, "tasks" | "paths" | "browsers" | "now" | "selectors"> & {
+  policyOf,
+}: Pick<
+  PlacedSessionsOptions,
+  "tasks" | "paths" | "browsers" | "now" | "selectors" | "policyOf"
+> & {
   beforeAct: NonNullable<PlacedSessionsOptions["beforeKept"]>;
   homeDevices: PlacementDevices;
   sessionFactories: SessionFactories;
@@ -102,5 +106,6 @@ export function startHomePlacedSessions({
     broadcastEvent: (event) => broadcastEvent(event),
     now,
     personal: homePersonalSet,
+    ...(policyOf ? { policyOf } : {}),
   });
 }

@@ -197,6 +197,9 @@ export function computerContract(
           restrictLoopbackMcp: false,
           disableDiagnostics: false,
           disableUsageConnection: false,
+          disablePersonalResources: false,
+          disableClaudePluginSkills: false,
+          disableRepositorySkills: false,
         },
       });
       const file = join(opened.policyFolder, "managed-policy.json");
@@ -219,6 +222,9 @@ export function computerContract(
           restrictLoopbackMcp: false,
           disableDiagnostics: false,
           disableUsageConnection: false,
+          disablePersonalResources: false,
+          disableClaudePluginSkills: false,
+          disableRepositorySkills: false,
         },
       });
       writeFileSync(file, JSON.stringify({ disableBrowser: false }));
@@ -229,6 +235,9 @@ export function computerContract(
         restrictLoopbackMcp: false,
         disableDiagnostics: false,
         disableUsageConnection: false,
+        disablePersonalResources: false,
+        disableClaudePluginSkills: false,
+        disableRepositorySkills: false,
       });
     });
 

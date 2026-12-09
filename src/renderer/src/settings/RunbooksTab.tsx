@@ -14,13 +14,22 @@ import { useShellStore } from "../app/store";
 import { Button } from "../design/core/Button";
 import { Switch } from "../design/core/Switch";
 import { isView } from "../devices/viewWords";
-import { ROW_GAP, SECTION_GAP, SectionLabel, SettingError, SettingRow } from "./settingRows";
+import { PolicyLockedLine, PolicyLockedValue, useManagedPolicy } from "./policyLock";
+import {
+  ROW_GAP,
+  SECTION_GAP,
+  SETTINGS_QUIET_TEXT,
+  SectionLabel,
+  SettingError,
+  SettingRow,
+} from "./settingRows";
 import { useSettingSave } from "./useSettingSave";
 
 export function RunbooksTab() {
   const saved = useSettingSave(() => window.infinitary.settings.getRunbooks());
   const thisMac = useShellStore((s) => s.thisMac);
   const remote = isView(thisMac);
+  const policy = useManagedPolicy();
   const folderKeys = useCommandKeys("runbooks.open-folder");
   const [opening, setOpening] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -48,17 +57,32 @@ export function RunbooksTab() {
         title={name}
         description={runbookDescription(book)}
         detail={
-          book.panels?.length ? (
-            <span data-runbook-panels="">
-              {m.settingsRunbooksPanels({
-                panels: formatList(runbookPanelTitles(book)),
-              })}
-            </span>
+          book.policyOff || book.panels?.length ? (
+            <>
+              {book.panels?.length ? (
+                <span data-runbook-panels="">
+                  {m.settingsRunbooksPanels({
+                    panels: formatList(runbookPanelTitles(book)),
+                  })}
+                </span>
+              ) : null}
+              {book.policyOff ? (
+                <div
+                  data-policy-line=""
+                  style={{ fontSize: "var(--text-sm)", color: SETTINGS_QUIET_TEXT }}
+                >
+                  {m.settingsRunbooksPersonalPolicy()}
+                  <PolicyLockedLine policy={policy} policyKey="disablePersonalResources" />
+                </div>
+              ) : null}
+            </>
           ) : undefined
         }
         error={book.error}
         control={
-          book.error ? null : (
+          book.error ? null : book.policyOff ? (
+            <PolicyLockedValue>{m.settingsPolicyOff()}</PolicyLockedValue>
+          ) : (
             <div style={{ display: "flex", alignItems: "center", gap: ROW_GAP }}>
               {book.source === "builtin" && !remote && (
                 <Button

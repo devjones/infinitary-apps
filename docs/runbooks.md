@@ -129,6 +129,9 @@ The built-in stays available and unchanged; to restore it, turn the copy off and
 Turning the copy off does not automatically restore the built-in, and turning the built-in on does not turn other runbooks off.
 An invalid personal folder supplies no guidance until repaired; the saved switches remain as they were.
 
+Under an administrator's `disablePersonalResources` key, personal runbooks, copies included, serve nothing: each one's row says why and offers no switch, turning one on and copying a built-in are refused, and a built-in that a turned-on copy replaced serves in its place while the saved switches stay as they were (`docs/managed-policy.md`, "The skill and personal-resource keys").
+A task whose computer's own policy sets the key is served the same way, through `Runbooks.crew`'s `personal` option.
+
 ## Card sections
 
 A runbook shapes the merge card through its own files, so any person writing one can add to the card without a change to the app (`docs/forge.md`, "A section").

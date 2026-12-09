@@ -26,6 +26,7 @@
   "accountsAntigravityNotGemini": "Infinitary chỉ chạy Antigravity trên các mô hình Gemini, và {model} không thuộc nhóm này.",
   "accountsAntigravityNotNow": "Để sau",
   "accountsAntigravityOrchestrator": "{model} chỉ hoạt động bên trong Antigravity, nên Infinitary không thể chạy mô hình này.",
+  "accountsAntigravityRepositorySkillsOff": "Tổ chức của bạn đã tắt kỹ năng của dự án, và Antigravity tự nạp kỹ năng của dự án, nên nó không khởi động thủy thủ nào trên {here}. Các mô hình Claude và mô hình của nhà cung cấp khác vẫn chạy.",
   "accountsAntigravitySeatNotIsolated": "Antigravity trên {here} đã cấp cho thuyền phó của bạn những công cụ mà Infinitary không cấp, nên Infinitary đã dừng lượt chạy. Hãy cập nhật Antigravity, rồi thử lại.",
   "accountsAntigravitySignInGo": "Đăng nhập bằng Google",
   "accountsAntigravitySignedOut": "Antigravity chưa đăng nhập trên {here}. Hãy đăng nhập vào Antigravity, rồi khởi chạy lại tác vụ.",

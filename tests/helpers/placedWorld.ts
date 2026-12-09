@@ -254,6 +254,7 @@ export function startHome(
     | "programProcess"
     | "secrets"
     | "runbooks"
+    | "policyOf"
     | "personal"
     | "build"
   > & {
@@ -292,6 +293,7 @@ export function startHome(
     ...(extra.programProcess ? { programProcess: extra.programProcess } : {}),
     ...(extra.secrets ? { secrets: extra.secrets } : {}),
     ...(extra.runbooks ? { runbooks: extra.runbooks } : {}),
+    ...(extra.policyOf ? { policyOf: extra.policyOf } : {}),
     ...(extra.personal ? { personal: extra.personal } : {}),
     ...(extra.build ? { build: extra.build } : {}),
     ...(extra.runsHere
@@ -411,6 +413,8 @@ export async function world(
     github?: Parameters<typeof startPlacedHome>[0]["github"];
     secrets?: Parameters<typeof startPlacedHome>[0]["secrets"];
     runbooks?: Parameters<typeof startPlacedHome>[0]["runbooks"];
+    /** The administrator's policy each task's crew reads for its computer (`CrewSupervisorOptions.policyOf`). */
+    policyOf?: Parameters<typeof startPlacedHome>[0]["policyOf"];
     /** Google's stand-in, which the home's integrations reach. */
     google?: Parameters<typeof startPlacedHome>[0]["google"];
     /** The home's knowledge, whose standing directions its crew is told. */
@@ -519,6 +523,8 @@ export async function world(
   const bound: PlacedSpec["binding"][] = [];
   /** Every order the computer was sent, oldest first, by its channel. */
   const ordered: string[] = [];
+  /** Each spec the home asked the computer to open, oldest first. */
+  const openedSpecs: PlacedSpec[] = [];
   const startComputer = (
     tools: readonly CrewmateTool[] | undefined = options.tools,
     version = protocolVersion,
@@ -676,6 +682,8 @@ export async function world(
         const answer = held.answer.bind(held);
         held.answer = (channel, args) => {
           ordered.push(channel);
+          if (channel === "inf:session:open")
+            openedSpecs.push((args as [{ spec: PlacedSpec }])[0].spec);
           if (workOrderRefusal) return Promise.reject(workOrderRefusal);
           const answered = answer(channel, args);
           answering.add(answered);
@@ -797,6 +805,7 @@ export async function world(
     /** Every binding the home asked the computer to resolve, oldest first. */
     bound,
     ordered,
+    openedSpecs,
     refuseOpens: (on: boolean) => {
       refusing = on;
     },

@@ -326,6 +326,8 @@ export async function placed(
     commands?: SessionHostOptions["commands"];
     /** The routed `web_search` it runs beside a crewmate (`besideWebSearch`). */
     webSearch?: SessionHostOptions["webSearch"];
+    /** The computer's own administrator policy (`SessionHostOptions.policy`). */
+    policy?: SessionHostOptions["policy"];
   } = {},
 ) {
   const home = standInHome();
@@ -395,6 +397,7 @@ export async function placed(
           ...(options.accounts ? { accounts: options.accounts } : {}),
           ...(options.commands ? { commands: options.commands } : {}),
           ...(options.webSearch ? { webSearch: options.webSearch } : {}),
+          ...(options.policy ? { policy: options.policy } : {}),
           ask,
           factories: {
             pi: options.toolSignal

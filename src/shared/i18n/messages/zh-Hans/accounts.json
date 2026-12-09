@@ -26,6 +26,7 @@
   "accountsAntigravityNotGemini": "Infinitary 只用 Gemini 模型运行 Antigravity，而 {model} 不是 Gemini 模型。",
   "accountsAntigravityNotNow": "暂不",
   "accountsAntigravityOrchestrator": "{model} 只能在 Antigravity 内使用，因此 Infinitary 无法运行它。",
+  "accountsAntigravityRepositorySkillsOff": "你的组织关闭了项目技能，而 Antigravity 会自行加载项目的技能，所以它不会在 {here} 上启动船员。Claude 模型和其他提供商的模型仍会运行。",
   "accountsAntigravitySeatNotIsolated": "{here} 上的 Antigravity 向你的大副提供了 Infinitary 没有给它的工具，所以 Infinitary 停止了这一轮。请更新 Antigravity，然后重试。",
   "accountsAntigravitySignInGo": "使用 Google 登录",
   "accountsAntigravitySignedOut": "{here} 上未登录 Antigravity。请登录 Antigravity，然后重新开始任务。",

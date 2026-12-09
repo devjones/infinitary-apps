@@ -18,6 +18,9 @@ import {
   REATTACH_ONLY_OPEN,
 } from "./crewMachines";
 
+/** A computer that applies the skill switches of a task's policy (`policy-skill-switches.md`). */
+export const POLICY_SKILL_SWITCHES = contractChange("policy-skill-switches");
+
 /** A computer that opens a session at the Max reasoning level (`reasoning-max.md`). */
 const REASONING_ABOVE_XHIGH = contractChange("reasoning-max");
 /** A computer that serves the routed `web_search` and takes `providerSearch` (`web-search-list.md`). */
@@ -103,7 +106,19 @@ export function askedSpec(backend: SessionBackend, spec: HeldSpec, there: OpenTh
     instructions: spec.instructions.base,
     ...(spec.homeSource ? { homeSource: spec.homeSource } : {}),
     ...(spec.runbookSkills ? { runbookSkills: spec.runbookSkills } : {}),
-    ...(spec.personalResources !== undefined ? { personalResources: spec.personalResources } : {}),
+    ...(spec.personalResources !== undefined
+      ? {
+          // A computer that cannot leave plugin skills out reads no personal
+          // resources at all rather than serve them.
+          personalResources:
+            spec.personalResources &&
+            !(spec.noClaudePluginSkills && !takes.listsChange(deviceId, POLICY_SKILL_SWITCHES)),
+        }
+      : {}),
+    ...(spec.noClaudePluginSkills && takes.listsChange(deviceId, POLICY_SKILL_SWITCHES)
+      ? { noClaudePluginSkills: true }
+      : {}),
+    ...(spec.noRepositorySkills ? { noRepositorySkills: true } : {}),
     // Served commands, it binds the bridged tools there too, for its shell alone.
     tools: [...spec.tools, ...(spec.appCommands ?? [])].map((tool) => tool.name),
     ...(spec.appCommands ? { appCommands: true } : {}),

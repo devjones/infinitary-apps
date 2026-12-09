@@ -1096,6 +1096,8 @@ export function runbooksPage(input: { books: RunbookView[]; home: string }): Pho
     description: book.description,
     enabled: book.enabled,
     ...(book.error ? { error: book.error } : {}),
+    // The phone's row has one line beside a runbook it cannot switch: the policy's words ride it.
+    ...(book.policyOff && !book.error ? { error: m.settingsRunbooksPersonalPolicy() } : {}),
   });
   const builtin = books.filter((book) => book.source === "builtin");
   const yours = books.filter((book) => book.source !== "builtin");

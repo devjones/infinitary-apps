@@ -1,3 +1,5 @@
+import * as m from "@shared/i18n/messages.generated";
+import { PolicyLocked } from "@shared/managedPolicy";
 import type { SummaryPoint, SummaryPointView } from "@shared/summaryPoint";
 import {
   WEB_SEARCH_PLAN_PROVIDERS,
@@ -31,20 +33,29 @@ export function plainSettingsChannels(
     | "vault"
     | "deviceSignIns"
   > &
-    Partial<Pick<CoreServices, "placed">>,
+    Partial<Pick<CoreServices, "placed" | "policy">>,
 ) {
+  // The first mate's computer's policy turns Global instructions and skills
+  // off whatever the saved switch says (docs/managed-policy.md).
+  const personalOff = () => services.policy?.current().effective.disablePersonalResources === true;
   return {
     "inf:settings:runbooks:get": () => services.runbooks.list(),
     "inf:settings:runbooks:copy": (id: string, copyId: string, name: string) =>
       services.runbooks.copy(id, copyId, name),
     "inf:settings:runbooks:set": (id: string, enabled: boolean) =>
       services.runbooks.set(id, enabled),
-    "inf:settings:personal-resources:get": () => services.settings.getPersonalResourcesEnabled(),
+    "inf:settings:personal-resources:get": () =>
+      !personalOff() && services.settings.getPersonalResourcesEnabled(),
     "inf:settings:personal-resources:set": (enabled: boolean) => {
+      if (enabled && personalOff())
+        throw new PolicyLocked(
+          "disablePersonalResources",
+          m.settingsPersonalResourcesPolicyRefused(),
+        );
       services.settings.setPersonalResourcesEnabled(enabled);
       // Turned on, the home's set goes to each computer in reach at once.
       if (enabled) void services.placed?.bringPersonal?.();
-      return services.settings.getPersonalResourcesEnabled();
+      return !personalOff() && services.settings.getPersonalResourcesEnabled();
     },
     "inf:settings:cost-limit:get": () => services.costLimit.view(),
     "inf:settings:cost-limit:set": (limit: Parameters<CoreServices["costLimit"]["set"]>[0]) =>

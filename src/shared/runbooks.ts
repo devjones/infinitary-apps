@@ -135,6 +135,12 @@ export const runbookViewSchema = z.strictObject({
   source: z.enum(["builtin", "installed", "personal"]).optional(),
   error: z.string().optional(),
   /**
+   * The organization's policy keeps the person's own runbooks from being
+   * served (`disablePersonalResources`, docs/managed-policy.md): a personal
+   * one shows why, quietly, with no switch.
+   */
+  policyOff: z.literal(true).optional(),
+  /**
    * The panels it shows on the rail while it is on (docs/runbooks.md,
    * "Panels"), each by its panel id and title; absent when it lists none.
    */

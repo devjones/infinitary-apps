@@ -28,6 +28,7 @@
     <string name="accountsAntigravityNotGemini">Infinitary 只用 Gemini 模型运行 Antigravity，而 %1$s 不是 Gemini 模型。</string>
     <string name="accountsAntigravityNotNow">暂不</string>
     <string name="accountsAntigravityOrchestrator">%1$s 只能在 Antigravity 内使用，因此 Infinitary 无法运行它。</string>
+    <string name="accountsAntigravityRepositorySkillsOff">你的组织关闭了项目技能，而 Antigravity 会自行加载项目的技能，所以它不会在 %1$s 上启动船员。Claude 模型和其他提供商的模型仍会运行。</string>
     <string name="accountsAntigravitySeatNotIsolated">%1$s 上的 Antigravity 向你的大副提供了 Infinitary 没有给它的工具，所以 Infinitary 停止了这一轮。请更新 Antigravity，然后重试。</string>
     <string name="accountsAntigravitySignInGo">使用 Google 登录</string>
     <string name="accountsAntigravitySignedOut">%1$s 上未登录 Antigravity。请登录 Antigravity，然后重新开始任务。</string>
@@ -5554,6 +5555,7 @@
     <string name="settingsPanelsTop">顶部</string>
     <string name="settingsPanelsWaitsForKnowledge">有知识后显示</string>
     <string name="settingsPanelsWaitsForRule">保存规则后显示</string>
+    <string name="settingsPersonalResourcesPolicyRefused">你的组织的策略在这台电脑上关闭了全局说明和技能，所以它们保持关闭。</string>
     <string name="settingsPhoneAccountsThere">登录保留在 %1$s 上。请在那里添加、暂停或移除账户。</string>
     <string name="settingsPhoneAutomationLead">按计划发给你的大副的提示。</string>
     <string name="settingsPhoneAutomationsThere">要创建、更改或删除自动化，请在 %1$s 上打开“设置” → “自动化”。</string>
@@ -5592,11 +5594,18 @@
     <string name="settingsPolicyLoopbackMcpLimited">受限。只通过 localhost 或 127.0.0.1、端口 1024 到 65535 连接这台电脑上的 MCP 服务器。</string>
     <string name="settingsPolicyOff">关闭</string>
     <string name="settingsPolicyOn">允许</string>
+    <string name="settingsPolicyPersonal">全局说明和技能</string>
+    <string name="settingsPolicyPersonalOff">已关闭。船员不会获得你自己的说明、技能或操作手册。</string>
+    <string name="settingsPolicyPluginSkills">Claude Code 插件技能</string>
+    <string name="settingsPolicyPluginSkillsOff">已关闭。船员不会获得你的 Claude Code 插件中的技能。</string>
     <string name="settingsPolicyRefused">由你的组织在这台电脑上设置：%1$s。无法在这里更改。</string>
     <string name="settingsPolicyRemote">来自其他设备的连接</string>
     <string name="settingsPolicyRemoteOff">已关闭。只有这台电脑的窗口和命令行能连到你的大副。</string>
     <string name="settingsPolicyReporting">用量和错误报告</string>
     <string name="settingsPolicyReportingTo">发送到你的组织的 Claude Code 设置指定的 %1$s。</string>
+    <string name="settingsPolicyRepositorySkills">项目技能</string>
+    <string name="settingsPolicyRepositorySkillsBehind">请先更新 %1$s 上的 Infinitary，再让它运行这个任务：你的组织关闭了项目技能，只有较新的版本才会把它们排除在外。</string>
+    <string name="settingsPolicyRepositorySkillsOff">已关闭。船员不会获得项目自身文件夹中的技能。项目的 AGENTS.md 或 CLAUDE.md 仍会加载。</string>
     <string name="settingsPolicySourceProfile">配置描述文件</string>
     <string name="settingsPolicySourceProfileUser">你账户的配置描述文件</string>
     <string name="settingsPolicySourceWindowsMachine">这台电脑的 Windows 策略</string>
@@ -5933,6 +5942,7 @@
     <string name="settingsRunbooksOpenFailed">无法打开这个文件夹。请再试一次。</string>
     <string name="settingsRunbooksOpenFolder">打开文件夹</string>
     <string name="settingsRunbooksPanels">开启时，会在侧栏上显示 %1$s。</string>
+    <string name="settingsRunbooksPersonalPolicy">未使用：你的组织关闭了你自己的操作手册，包括你复制的内置操作手册。被你的副本替换的内置操作手册会代替它使用。</string>
     <string name="settingsRunbooksView">查看</string>
     <string name="settingsRunbooksViewLabel">查看 %1$s</string>
     <string name="settingsRunbooksYours">你的</string>

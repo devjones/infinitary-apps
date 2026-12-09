@@ -28,6 +28,7 @@
     <string name="accountsAntigravityNotGemini">Infinitary chỉ chạy Antigravity trên các mô hình Gemini, và %1$s không thuộc nhóm này.</string>
     <string name="accountsAntigravityNotNow">Để sau</string>
     <string name="accountsAntigravityOrchestrator">%1$s chỉ hoạt động bên trong Antigravity, nên Infinitary không thể chạy mô hình này.</string>
+    <string name="accountsAntigravityRepositorySkillsOff">Tổ chức của bạn đã tắt kỹ năng của dự án, và Antigravity tự nạp kỹ năng của dự án, nên nó không khởi động thủy thủ nào trên %1$s. Các mô hình Claude và mô hình của nhà cung cấp khác vẫn chạy.</string>
     <string name="accountsAntigravitySeatNotIsolated">Antigravity trên %1$s đã cấp cho thuyền phó của bạn những công cụ mà Infinitary không cấp, nên Infinitary đã dừng lượt chạy. Hãy cập nhật Antigravity, rồi thử lại.</string>
     <string name="accountsAntigravitySignInGo">Đăng nhập bằng Google</string>
     <string name="accountsAntigravitySignedOut">Antigravity chưa đăng nhập trên %1$s. Hãy đăng nhập vào Antigravity, rồi khởi chạy lại tác vụ.</string>
@@ -5554,6 +5555,7 @@
     <string name="settingsPanelsTop">Trên</string>
     <string name="settingsPanelsWaitsForKnowledge">Hiện ra khi đã có kiến thức</string>
     <string name="settingsPanelsWaitsForRule">Hiện ra khi có quy tắc được lưu</string>
+    <string name="settingsPersonalResourcesPolicyRefused">Chính sách của tổ chức bạn tắt chỉ dẫn và kỹ năng chung trên máy tính này, nên chúng vẫn tắt.</string>
     <string name="settingsPhoneAccountsThere">Thông tin đăng nhập được giữ trên %1$s. Hãy thêm, tạm dừng hoặc gỡ tài khoản tại đó.</string>
     <string name="settingsPhoneAutomationLead">Các yêu cầu thuyền phó nhận theo lịch.</string>
     <string name="settingsPhoneAutomationsThere">Để tạo, thay đổi hoặc xóa một tự động hóa, hãy mở Cài đặt → Tự động hóa trên %1$s.</string>
@@ -5592,11 +5594,18 @@
     <string name="settingsPolicyLoopbackMcpLimited">Bị giới hạn. Chỉ kết nối tới máy chủ MCP trên máy tính này qua localhost hoặc 127.0.0.1, với cổng từ 1024 đến 65535.</string>
     <string name="settingsPolicyOff">Tắt</string>
     <string name="settingsPolicyOn">Được phép</string>
+    <string name="settingsPolicyPersonal">Chỉ dẫn và kỹ năng chung</string>
+    <string name="settingsPolicyPersonalOff">Tắt. Thủy thủ không nhận chỉ dẫn, kỹ năng hay quy trình nào của riêng bạn.</string>
+    <string name="settingsPolicyPluginSkills">Kỹ năng từ plugin Claude Code</string>
+    <string name="settingsPolicyPluginSkillsOff">Tắt. Thủy thủ không nhận kỹ năng nào từ plugin Claude Code của bạn.</string>
     <string name="settingsPolicyRefused">Do tổ chức của bạn đặt trên máy tính này: %1$s. Không thể thay đổi ở đây.</string>
     <string name="settingsPolicyRemote">Kết nối từ thiết bị khác</string>
     <string name="settingsPolicyRemoteOff">Tắt. Chỉ cửa sổ và dòng lệnh của máy tính này đến được thuyền phó của bạn.</string>
     <string name="settingsPolicyReporting">Báo cáo mức sử dụng và lỗi</string>
     <string name="settingsPolicyReportingTo">Được gửi tới %1$s theo cài đặt Claude Code của tổ chức bạn.</string>
+    <string name="settingsPolicyRepositorySkills">Kỹ năng của dự án</string>
+    <string name="settingsPolicyRepositorySkillsBehind">Hãy cập nhật Infinitary trên %1$s trước khi nó chạy tác vụ này: tổ chức của bạn đã tắt kỹ năng của dự án, và chỉ phiên bản mới hơn mới bỏ chúng ra.</string>
+    <string name="settingsPolicyRepositorySkillsOff">Tắt. Thủy thủ không nhận kỹ năng nào từ thư mục riêng của dự án. AGENTS.md hoặc CLAUDE.md của dự án vẫn được nạp.</string>
     <string name="settingsPolicySourceProfile">hồ sơ cấu hình</string>
     <string name="settingsPolicySourceProfileUser">hồ sơ cấu hình của tài khoản bạn</string>
     <string name="settingsPolicySourceWindowsMachine">chính sách Windows của máy tính này</string>
@@ -5933,6 +5942,7 @@
     <string name="settingsRunbooksOpenFailed">Không thể mở thư mục này. Vui lòng thử lại.</string>
     <string name="settingsRunbooksOpenFolder">Mở thư mục</string>
     <string name="settingsRunbooksPanels">Khi đang bật, mục này hiển thị %1$s trên thanh bên của bạn.</string>
+    <string name="settingsRunbooksPersonalPolicy">Không dùng: tổ chức của bạn đã tắt các quy trình của riêng bạn, kể cả bản sao quy trình có sẵn. Quy trình có sẵn mà bản sao đã thay thế sẽ được dùng thay vào đó.</string>
     <string name="settingsRunbooksView">Xem</string>
     <string name="settingsRunbooksViewLabel">Xem %1$s</string>
     <string name="settingsRunbooksYours">Của bạn</string>

@@ -26,6 +26,7 @@
 "accountsAntigravityNotGemini" = "Infinitary 只用 Gemini 模型執行 Antigravity，而 %1$@ 不是 Gemini 模型。";
 "accountsAntigravityNotNow" = "暫不";
 "accountsAntigravityOrchestrator" = "%1$@ 只能在 Antigravity 內使用，因此 Infinitary 無法執行它。";
+"accountsAntigravityRepositorySkillsOff" = "你的組織關閉了專案技能，而 Antigravity 會自行載入專案的技能，所以它不會在 %1$@ 上啟動船員。Claude 模型和其他供應商的模型仍會執行。";
 "accountsAntigravitySeatNotIsolated" = "%1$@ 上的 Antigravity 向你的大副提供了 Infinitary 沒有給它的工具，所以 Infinitary 停止了這一輪。請更新 Antigravity，然後再試一次。";
 "accountsAntigravitySignInGo" = "使用 Google 登入";
 "accountsAntigravitySignedOut" = "%1$@ 上尚未登入 Antigravity。請登入 Antigravity，然後重新開始任務。";
@@ -4979,6 +4980,7 @@
 "settingsPanelsTop" = "上方";
 "settingsPanelsWaitsForKnowledge" = "有知識後顯示";
 "settingsPanelsWaitsForRule" = "儲存規則後顯示";
+"settingsPersonalResourcesPolicyRefused" = "你的組織的政策在這台電腦上關閉了全域指示和技能，所以它們保持關閉。";
 "settingsPhoneAccountsThere" = "登入保存在 %1$@ 上。請在那裡加入、暫停或移除帳號。";
 "settingsPhoneAutomationLead" = "依排程傳給你的大副的提示。";
 "settingsPhoneAutomationsThere" = "若要建立、變更或刪除自動化，請在 %1$@ 上開啟「設定 → 自動化」。";
@@ -5014,11 +5016,18 @@
 "settingsPolicyLoopbackMcpLimited" = "受限。只透過 localhost 或 127.0.0.1、連接埠 1024 到 65535 連線這台電腦上的 MCP 伺服器。";
 "settingsPolicyOff" = "關閉";
 "settingsPolicyOn" = "允許";
+"settingsPolicyPersonal" = "全域指示和技能";
+"settingsPolicyPersonalOff" = "已關閉。船員不會取得你自己的指示、技能或作業手冊。";
+"settingsPolicyPluginSkills" = "Claude Code 外掛技能";
+"settingsPolicyPluginSkillsOff" = "已關閉。船員不會取得你的 Claude Code 外掛中的技能。";
 "settingsPolicyRefused" = "由你的組織在這台電腦上設定：%1$@。無法在這裡更改。";
 "settingsPolicyRemote" = "來自其他裝置的連線";
 "settingsPolicyRemoteOff" = "已關閉。只有這台電腦的視窗和命令列能連到你的大副。";
 "settingsPolicyReporting" = "用量和錯誤回報";
 "settingsPolicyReportingTo" = "送到你的組織的 Claude Code 設定指定的 %1$@。";
+"settingsPolicyRepositorySkills" = "專案技能";
+"settingsPolicyRepositorySkillsBehind" = "請先更新 %1$@ 上的 Infinitary，再讓它執行這個任務：你的組織關閉了專案技能，只有較新的版本才會將它們排除在外。";
+"settingsPolicyRepositorySkillsOff" = "已關閉。船員不會取得專案自身資料夾中的技能。專案的 AGENTS.md 或 CLAUDE.md 仍會載入。";
 "settingsPolicySourceProfile" = "設定描述檔";
 "settingsPolicySourceProfileUser" = "你帳號的設定描述檔";
 "settingsPolicySourceWindowsMachine" = "這台電腦的 Windows 原則";
@@ -5316,6 +5325,7 @@
 "settingsRunbooksOpenFailed" = "無法開啟這個資料夾。請再試一次。";
 "settingsRunbooksOpenFolder" = "開啟資料夾";
 "settingsRunbooksPanels" = "開啟時，會在側欄上顯示 %1$@。";
+"settingsRunbooksPersonalPolicy" = "未使用：你的組織關閉了你自己的作業手冊，包括你複製的內建作業手冊。被你的副本取代的內建作業手冊會代替它使用。";
 "settingsRunbooksView" = "檢視";
 "settingsRunbooksViewLabel" = "檢視 %1$@";
 "settingsRunbooksYours" = "你的";
