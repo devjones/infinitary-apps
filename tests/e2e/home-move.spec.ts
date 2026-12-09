@@ -681,7 +681,7 @@ test("a computer reached only over its built-in Tailscale: the Ready list says i
   await test.step("the Ready list says Mac mini answered over Tailscale, and Move now is on", async () => {
     await openDevices(pro.page);
     await selectDevice(pro.page, joined.grant.deviceId);
-    await pressKey(await rowAction(pro.page, joined.grant.deviceId, "home-move"), "Enter");
+    await pressKey(abilitySwitch(pro.page, joined.grant.deviceId, "runs"), "Space");
     await expect(ready).toBeVisible();
     await expect(ready.locator('[data-gap="reach"], [data-gap="reached"]')).toBeVisible({
       timeout: 30_000,
