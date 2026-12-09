@@ -295,6 +295,8 @@ export type TailscaleListen = {
   /** This device's `host:port` targets at the port it listens on, as `TailscaleService.targets` reads them. */
   readonly addresses: string[];
   readonly close: () => void;
+  /** Settles once the listen ends, by `close` or on its own: the helper restarting, another process taking the device, or Tailscale turning off. */
+  readonly ended: Promise<void>;
 };
 
 /**
@@ -358,13 +360,19 @@ export async function listenTailscaleProxy(
     if (!resp.ok) throw new Error(resp.error ?? "Tailscale listen failed.");
     // The helper ends the listen when this connection closes, from either side.
     control.on("error", () => {});
-    control.once("close", () => forward.close());
+    const live = control;
+    const ended = new Promise<void>((resolve) => {
+      live.once("close", () => {
+        forward.close();
+        resolve();
+      });
+    });
     control.resume();
     const ips = Array.isArray(resp.tailscaleIPs)
       ? resp.tailscaleIPs.filter((ip): ip is string => typeof ip === "string")
       : [];
     const dnsName = typeof resp.dnsName === "string" ? resp.dnsName : undefined;
-    return { addresses: tailscaleTargetsOf(ips, dnsName, port), close };
+    return { addresses: tailscaleTargetsOf(ips, dnsName, port), close, ended };
   } catch (err) {
     close();
     throw err;

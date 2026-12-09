@@ -14,6 +14,7 @@ import {
   dialReach,
   pinnedReach,
   pinnedReachThrough,
+  type ReachDial,
   ReachListener,
   type ReachListenerOptions,
   withTailnet,
@@ -194,26 +195,66 @@ describe("the reach check before a move", () => {
     });
     expect(listener.offered()).toEqual([`127.0.0.1:${own}`, tailscaleAt, dnsAt]);
     const throughTailscale = pinnedReachThrough(homesTailnet.dial);
+    // This computer has no route to the Tailscale range of its own, as without the Tailscale app.
+    const unrouted: ReachDial = async () => {
+      throw new Error("connect EHOSTUNREACH");
+    };
 
     // Its Tailscale address answers only through the old home's own built-in Tailscale, pinned as any address is.
     const tailnetOnly = { addresses: [{ address: tailscaleAt }] };
-    expect(await dialReach(tailnetOnly, mini.pin, pinnedReach, 1_000)).toMatchObject({
+    expect(await dialReach(tailnetOnly, mini.pin, unrouted, 1_000)).toMatchObject({
       answered: [],
     });
-    expect(await dialReach(tailnetOnly, mini.pin, pinnedReach, 1_000, throughTailscale)).toEqual({
+    expect(await dialReach(tailnetOnly, mini.pin, unrouted, 1_000, throughTailscale)).toEqual({
       answered: [tailscaleAt],
       tried: [],
     });
     const another = createKeyIdentity("Mac mini");
-    expect(await dialReach(tailnetOnly, another.pin, pinnedReach, 1_000, throughTailscale)).toEqual(
-      { answered: [], tried: [{ address: tailscaleAt, why: { kind: "other-key" } }] },
-    );
+    expect(await dialReach(tailnetOnly, another.pin, unrouted, 1_000, throughTailscale)).toEqual({
+      answered: [],
+      tried: [{ address: tailscaleAt, why: { kind: "other-key" } }],
+    });
+
+    // Its helper restarting ends the listen there; the next check listens again.
+    await minisTailnet.close();
+    await minisTailnet.startIfEnabled();
+    await listener.answer();
+    expect(await dialReach(tailnetOnly, mini.pin, unrouted, 1_000, throughTailscale)).toEqual({
+      answered: [tailscaleAt],
+      tried: [],
+    });
 
     // Once it stops, as an arrive stops it, nothing takes the connection there either.
     listener.close();
-    expect(
-      await dialReach(tailnetOnly, mini.pin, pinnedReach, 1_000, throughTailscale),
-    ).toMatchObject({ answered: [] });
+    expect(await dialReach(tailnetOnly, mini.pin, unrouted, 1_000, throughTailscale)).toMatchObject(
+      { answered: [] },
+    );
+  });
+
+  it("listens on built-in Tailscale again for the next check once a listen there ended on its own", async () => {
+    const ends: (() => void)[] = [];
+    const listener = new ReachListener({
+      own: () => createKeyIdentity("Mac mini"),
+      addresses: () => [],
+      tailnet: async () => {
+        let end = () => {};
+        const ended = new Promise<void>((resolve) => {
+          end = resolve;
+        });
+        ends.push(end);
+        return { addresses: ["100.64.0.42:47623"], close: () => {}, ended };
+      },
+      log: () => {},
+    });
+    listeners.push(listener);
+    expect((await listener.answer()).addresses).toEqual([{ address: "100.64.0.42:47623" }]);
+    await listener.answer();
+    expect(ends).toHaveLength(1);
+    // The helper restarted, or a window took the device over.
+    ends[0]?.();
+    await Promise.resolve();
+    expect((await listener.answer()).addresses).toEqual([{ address: "100.64.0.42:47623" }]);
+    expect(ends).toHaveLength(2);
   });
 
   it("keeps every Tailscale address within the nine a move offers, dropping its own last ones", () => {

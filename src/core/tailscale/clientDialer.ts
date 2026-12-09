@@ -96,8 +96,8 @@ export function createViewTailscaleDialer(
 }
 
 /**
- * Dial-only `TailscaleService` controller for a controlling computer or work
- * computer. Enforces one helper per `<userDataDir>/tailscale` state folder:
+ * `TailscaleService` controller that dials and listens for a controlling
+ * computer or work computer. Enforces one helper per `<userDataDir>/tailscale` state folder:
  * - A controlling window (`role: "window"`) owns the state folder while open,
  *   taking over from any background work-helper run via `owner.json`.
  * - A work helper (`preferExistingProxy: true`, `role: "work"`) dials through

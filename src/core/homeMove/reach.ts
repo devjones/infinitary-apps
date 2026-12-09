@@ -180,7 +180,7 @@ export function withTailnet(own: readonly string[], tailnet: readonly string[]):
 export type TailnetListen = (
   port: number,
   accept: (socket: Socket) => void,
-) => Promise<{ addresses: string[]; close: () => void }>;
+) => Promise<{ addresses: string[]; close: () => void; ended: Promise<void> }>;
 
 export type ReachListenerOptions = {
   /** The key and certificate this computer joined with, PEM, whose pin the home keeps for it. */
@@ -215,7 +215,7 @@ export class ReachListener {
   private readonly servers = new Map<string, Server>();
   private timer: NodeJS.Timeout | null = null;
   /** Its listen over built-in Tailscale, while one runs. */
-  private tailnet: { addresses: string[]; close: () => void } | null = null;
+  private tailnet: Awaited<ReturnType<TailnetListen>> | null = null;
   private tailnetStarting: Promise<string[]> | null = null;
   /** Where its last listen over built-in Tailscale was heard, kept once it ends for an arrive's answer. */
   private tailnetAt: string[] = [];
@@ -296,6 +296,10 @@ export class ReachListener {
       }
       this.tailnet = tailnet;
       this.tailnetAt = tailnet.addresses;
+      // A listen that ends on its own is dropped, so the next answer listens there again.
+      void tailnet.ended.then(() => {
+        if (this.tailnet === tailnet) this.tailnet = null;
+      });
       return tailnet.addresses;
     } catch (error) {
       // i18n-exempt: a line of the work log, not shown

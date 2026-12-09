@@ -304,7 +304,7 @@ func TestBridgeListenThroughDialProxy(t *testing.T) {
 	peer, _ := start("infinitary-old-home", peerToken)
 	target := net.JoinHostPort(destStatus.TailscaleIPs[0], "47623")
 
-	// A forward address off loopback, or the wrong token, listens nowhere.
+	// A forward address off loopback listens nowhere.
 	offLoopback, _, refused := proxyRequest(t, dest, dialRequest{Token: destToken, Listen: 47623, ForwardAddr: "10.0.0.5:9"})
 	_ = offLoopback.Close()
 	if refused.OK {
