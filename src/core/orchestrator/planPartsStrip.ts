@@ -1,6 +1,6 @@
 import { type DomNode, ELEMENT_TYPES, NON_COPY, textOf } from "@shared/cardHeadings";
 import { type Said, type SaidPart, said, saidMark, saidPart } from "@shared/i18n/said";
-import type { PlanNeed, PlanPart } from "@shared/planParts";
+import { isAnswerPart, type PlanNeed, type PlanPart } from "@shared/planParts";
 import type { RequiredAction } from "@shared/requiredActions";
 import { effectiveTaskPolicies } from "@shared/taskPolicies";
 import { parseDocument } from "htmlparser2";
@@ -34,12 +34,14 @@ import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
  * rows as a plain list instead of the chart (`rowList`). A card that declares
  * no parts gets no strip: the empty string.
  *
- * On every card that declares parts, one included, each part's row also
- * carries its careful review tick, one checkbox named `careful` whose value
+ * On every card with a part that ships a change, one included, each such
+ * part's row also carries its careful review tick, one checkbox named `careful` whose value
  * is the part's id, so careful review is asked apart from every question's
  * options and beside the condition that builds the part (INF-7994, the
  * captain's "careful review vs not is an orthogonal choice"), and a plan of
- * one part can still be built carefully (INF-9056). A part whose planner gave a
+ * one part can still be built carefully (INF-9056). An answer part's row
+ * says it finds the answer and changes nothing, and takes no tick, since an
+ * answer ships nothing to review (#401). A part whose planner gave a
  * `review` reason arrives ticked and marked recommended, its reason under
  * it. The ticks form one question whose prompt is the hidden group label;
  * `carefulFromAnswers` reads its answer, and a tick on a part the answers
@@ -62,7 +64,7 @@ export function planPartsStrip(
   // Each row is numbered, so a part names another by its number.
   const named = (id: string) => ({ part: String([...byId.keys()].indexOf(id) + 1) });
   const policiesOf = (part: PlanPart) => {
-    if (part.kind === "plan") return null;
+    if (isAnswerPart(part)) return null;
     const repoId = repoOf(part);
     return effectiveTaskPolicies(
       { kind: "work", status: "open", shape: {} },
@@ -270,13 +272,18 @@ export function planPartsStrip(
           "data-inf-plan-only-if",
         )
       : "";
-    const plans = part.kind === "plan" ? line(said("planPartPlansFirst")) : "";
+    const plans =
+      part.kind === "plan"
+        ? line(said("planPartPlansFirst"))
+        : isAnswerPart(part)
+          ? line(said("planPartAnswers"))
+          : "";
     return {
       key: partKey(part.id),
       id: part.id,
       number: String(at + 1),
       label: `<strong>${escapeCardText(part.title)}</strong>`,
-      lines: `${starts}${onlyIf}${plans}${ticks ? carefulTick(part, String(at + 1)) : ""}`,
+      lines: `${starts}${onlyIf}${plans}${ticks && !isAnswerPart(part) ? carefulTick(part, String(at + 1)) : ""}`,
       start: startOf(waits),
       waits,
       order: PLAN_ROWS + at,
@@ -546,7 +553,8 @@ function carefulTick(part: PlanPart, number: string): string {
  * Why a plan card's own words ask careful review where the app now asks it
  * itself (INF-7994): a part declaring `when.careful`, which offers careful
  * review as one more option of its question, or on a card that declares
- * parts, a part whose `when` names the ticks' answer, a body control named
+ * parts, a part whose `when` names the ticks' answer where the card draws
+ * them (`drawsCarefulTicks`), a body control named
  * as the app's ticks, or a checkbox question, not one a part's `when` names,
  * whose options are part ids. Undefined when none.
  */
@@ -554,9 +562,11 @@ export function carefulAskRefusal(parts: readonly PlanPart[], body: string): str
   const offered = parts.find((part) => part.when?.careful?.length);
   if (offered)
     // i18n-exempt: a refusal served to the model that declares the chain, never shown to a person
-    return `part ${offered.id} declares when.careful, which offers careful review as an option of its question. Careful review is never an option of another question: drop when.careful and the careful option, and give the part a review reason if you recommend a careful review of it. The app draws a careful review tick on each part's row.`;
-  if (!drawsCarefulTicks(parts)) return undefined;
-  const gate = parts.find((part) => part.when?.question === CAREFUL_TICKS_NAME);
+    return `part ${offered.id} declares when.careful, which offers careful review as an option of its question. Careful review is never an option of another question: drop when.careful and the careful option, and give the part a review reason if you recommend a careful review of it. The app draws a careful review tick on each change part's row.`;
+  if (!parts.length) return undefined;
+  const gate = drawsCarefulTicks(parts)
+    ? parts.find((part) => part.when?.question === CAREFUL_TICKS_NAME)
+    : undefined;
   if (gate)
     // i18n-exempt: a refusal served to the model that declares the chain, never shown to a person
     return `part ${gate.id}'s when names ${CAREFUL_TICKS_NAME}, the answer of the app's careful review ticks, so a careful review tick would decide whether the part is built. Name the question that chooses the approach instead.`;
@@ -584,7 +594,7 @@ export function carefulAskRefusal(parts: readonly PlanPart[], body: string): str
   );
   return list
     ? // i18n-exempt: a refusal served to the model that declares the chain, never shown to a person
-      `the body asks careful review in its own question ${list[0]}. The app draws a careful review tick on each part's row, a lone part's too: drop that question, and give each part you recommend a careful review of a review reason.`
+      `the body asks careful review in its own question ${list[0]}. The app draws a careful review tick on each change part's row, a lone part's too, and none on an answer part's: drop that question, and give each change part you recommend a careful review of a review reason.`
     : undefined;
 }
 

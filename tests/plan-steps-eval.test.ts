@@ -221,12 +221,14 @@ describe("the plan-chain evaluation's planner fixtures", { timeout: 10_000 }, ()
         {
           id: "guard",
           title: "Add the sign-in guard",
+          kind: "implement",
           goal: "Never offer the library's sign-in.",
           needs: [],
         },
         {
           id: "sign-in",
           title: "Add the subscription sign-in",
+          kind: "implement",
           goal: "Offer the sign-in with the app's own client.",
           needs: [
             { on: "provider-request" },
@@ -245,12 +247,14 @@ describe("the plan-chain evaluation's planner fixtures", { timeout: 10_000 }, ()
         {
           id: "guard",
           title: "Add the sign-in guard",
+          kind: "implement",
           goal: "Never offer the library's sign-in.",
           needs: [],
         },
         {
           id: "sign-in",
           title: "Add the subscription sign-in",
+          kind: "implement",
           goal: "Offer the sign-in with the app's own client.",
           needs: [{ on: "provider-request" }, { on: "guard" }],
           waits_for: {
@@ -268,6 +272,7 @@ describe("the plan-chain evaluation's planner fixtures", { timeout: 10_000 }, ()
         {
           id: "site",
           title: "Link the account from the website",
+          kind: "implement",
           goal: "Footer and share tags.",
           repo: "meter-site",
           needs: [],
@@ -275,6 +280,7 @@ describe("the plan-chain evaluation's planner fixtures", { timeout: 10_000 }, ()
         {
           id: "app",
           title: "Link the account from the app",
+          kind: "implement",
           goal: "README, docs and the note.",
           needs: [],
         },
@@ -288,6 +294,7 @@ describe("the plan-chain evaluation's planner fixtures", { timeout: 10_000 }, ()
           {
             id: "shared",
             title: "Make the shared fixes",
+            kind: "implement",
             goal: "Filter and setup.",
             review: "It changes the filter every run reads.",
             needs: [],
@@ -295,6 +302,7 @@ describe("the plan-chain evaluation's planner fixtures", { timeout: 10_000 }, ()
           {
             id: "pool",
             title: "Serve the label",
+            kind: "implement",
             goal: "The pool serves it.",
             repo: "runner-pool",
             needs: [],
@@ -302,12 +310,14 @@ describe("the plan-chain evaluation's planner fixtures", { timeout: 10_000 }, ()
           {
             id: "dispatch",
             title: "Use the label",
+            kind: "implement",
             goal: "Dispatch uses it.",
             needs: [{ on: "pool", moment: "merged", why: "the runner pool serving the label" }],
           },
           {
             id: "cap",
             title: "Cap the run",
+            kind: "implement",
             goal: "Cap.",
             when: { question: "direction", values: ["B"] },
             needs: [],
