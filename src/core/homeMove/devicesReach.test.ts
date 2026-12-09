@@ -14,7 +14,7 @@ import {
 } from "../../../tests/helpers/homeMoveHarness";
 import { HomeDialTimeoutError, HomeKeyMismatchError } from "../devices/dial";
 import { HOME_ARRIVING_DIR, IncomingHomeMove } from "./arriving";
-import { type DevicesReachHost, devicesReach } from "./devicesReach";
+import { type DevicesReachHost, devicesDialAt, devicesReach } from "./devicesReach";
 import { answerDial } from "./reach";
 
 // The move's git runs at the test run's own priority (docs/test-cohorts.md, "Budgets").
@@ -164,5 +164,34 @@ describe("your devices check the computer the first mate moves to", () => {
     asked.length = 0;
     expect((await outgoing.start("mini")).ok).toBe(true);
     expect(asked).toEqual([]);
+  });
+
+  // An answer lists at most nine addresses (homeReachAnswerSchema), and an ask carries at most nine (homeDialAskSchema).
+  it("dials a given address first and once, within the nine addresses an ask carries", () => {
+    const own = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => `192.168.1.${n}:47623`);
+    const answer = {
+      addresses: [
+        ...own.map((address) => ({ address })),
+        { address: "172.31.254.77:47623", failure: "not-here" as const },
+      ],
+    };
+    // A forwarded port it does not list goes first, and the ask stays at nine.
+    expect(
+      devicesDialAt(
+        { addresses: [...answer.addresses.slice(0, 8), { address: "10.0.0.9:47623" }] },
+        "203.0.113.5:40123",
+      ),
+    ).toEqual(["203.0.113.5:40123", ...own]);
+    // An address it lists, given again, is dialed once, first; one it cannot listen at is not dialed.
+    expect(devicesDialAt(answer, "192.168.1.3:47623")).toEqual([
+      "192.168.1.3:47623",
+      "192.168.1.1:47623",
+      "192.168.1.2:47623",
+      "192.168.1.4:47623",
+      "192.168.1.5:47623",
+      "192.168.1.6:47623",
+      "192.168.1.7:47623",
+      "192.168.1.8:47623",
+    ]);
   });
 });
