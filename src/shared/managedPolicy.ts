@@ -210,10 +210,12 @@ function strictestValue(
 
 /**
  * The strictest value of every source, key by key by its rule, so no source
- * - and no order of sources - can loosen what another set.
+ * - and no order of sources - can loosen what another set. Here and in
+ * strictestPolicy and policyOf the key table comes from `rules` alone: read
+ * from a source written in place it would widen to any table, dropping keys.
  */
 export function strictestOf<T extends PolicyRules = typeof POLICY_KEY_RULES>(
-  sources: readonly PolicySourceOf<T>[],
+  sources: readonly PolicySourceOf<NoInfer<T>>[],
   rules: T = POLICY_KEY_RULES as unknown as T,
 ): EffectiveOf<T> {
   const effective: Record<string, boolean | string[] | null> = {};
@@ -234,7 +236,7 @@ export function strictestOf<T extends PolicyRules = typeof POLICY_KEY_RULES>(
  * home's and its own; null is a computer that said none, which adds nothing.
  */
 export function strictestPolicy<T extends PolicyRules = typeof POLICY_KEY_RULES>(
-  policies: readonly (EffectiveOf<T> | null)[],
+  policies: readonly (EffectiveOf<NoInfer<T>> | null)[],
   rules: T = POLICY_KEY_RULES as unknown as T,
 ): EffectiveOf<T> {
   const effective: Record<string, boolean | string[] | null> = {};
@@ -255,7 +257,7 @@ export function strictestPolicy<T extends PolicyRules = typeof POLICY_KEY_RULES>
  * folder of many files can never push one that tightens out of the count.
  */
 export function policyOf<T extends PolicyRules = typeof POLICY_KEY_RULES>(
-  sources: readonly PolicySourceOf<T>[],
+  sources: readonly PolicySourceOf<NoInfer<T>>[],
   rules: T = POLICY_KEY_RULES as unknown as T,
 ): ManagedPolicyOf<T> {
   return { sources: sources.slice(0, POLICY_SOURCES_MAX), effective: strictestOf(sources, rules) };
