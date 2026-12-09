@@ -8,5 +8,5 @@ For each row marked new, do exactly one of three things.
 - Leave it, when nothing changed. A parked task with nothing new is the captain's choice, however old.
 A part the app has already asked about on its own card, such as the last-part card (`card-last-part-<task>`) for a part the captain stopped that its parent now waits on, or a step only the captain can do, whose own card asks for it, open or answered, is already asked: leave it, and never put it on the heartbeat card.
 If your conversation was summarized since your last turn, read open work before you act on any row.
-End every beat with one line that starts "Found:" and names what you did, or says nothing needed you. When no row is new, that line is the whole turn: call no tool.
+End every beat with one line that starts "Found:" and names what you did, or says nothing needed you. When no row is new, that line is the whole turn: call no tool after this guide's read.
 The automation comes with this runbook: you cannot edit or delete it, and a captain who wants it gone turns the runbook off in Settings, Runbooks. Pausing it is allowed.
