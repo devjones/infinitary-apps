@@ -1520,9 +1520,12 @@ export class CardService {
     return this.host.otherChangeOpen?.(taskId) === true;
   }
 
+  /** Every exit from the stack, answered or not, so the tasks a shared card listed are released (`ListedTasks`). */
   private drop(id: string): void {
     this.cards.delete(id);
     this.stage.leave(id);
+    for (const task of this.host.tasks.listedTasks.released(id))
+      this.host.syncCaptainGate(task, this.host.now());
   }
 
   /** Take a card down unanswered: the question it asked is gone. */
@@ -1548,6 +1551,8 @@ export class CardService {
   private placed(card: Card): void {
     this.ended.close(card.id); // Back under an ended card's id, it is open again.
     this.host.cardPlaced?.(card);
+    const { listed, touched } = this.host.tasks.listedTasks.placed(card);
+    for (const task of touched) this.host.syncCaptainGate(task, this.host.now());
     if (card.taskId) {
       this.syncGates(card);
       // Its merge card's line follows what else is open (INF-2525), and a
@@ -1555,7 +1560,8 @@ export class CardService {
       this.refreshSettleFacts(this.factsTasksOf(card, card.taskId));
       return;
     }
-    if (card.author !== "host" || cardWord(card) !== "decision") return;
+    // A card its tasks' gates count files no row of its own.
+    if (listed.length > 0 || card.author !== "host" || cardWord(card) !== "decision") return;
     // A run card's rows are each on its own task, whose gate counts it.
     if (isRunCard(card.id)) return;
     if (this.host.tasks.capture.openCardTaskFor(card.id)) return;

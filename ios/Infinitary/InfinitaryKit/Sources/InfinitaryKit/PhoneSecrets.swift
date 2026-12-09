@@ -134,7 +134,21 @@ public struct PhoneApprovals: Decodable, Sendable, Equatable {
         return enrolled.key == key?.publicKey ? .enrolled : .replaced
     }
 
-    public func use(card: String) -> PhoneApprovals.Use? { approvals?.waiting.first { $0.card == card } }
+    /// The use a press on this card answers. A card listing several uses answers its oldest row the press did not
+    /// read unticked, one per press, until approving devices answer several rows at once (docs/secrets.md, "Uses that
+    /// wait together").
+    public func use(card: String, answers: [PhoneJSON] = []) -> PhoneApprovals.Use? {
+        approvals?.waiting.first { use in
+            guard use.card == card else { return false }
+            guard let box = answers.first(where: { $0["name"].text == PhoneDecision.rowField + use.request }) else { return true }
+            let values = box["values"].list
+            return values.count == 1 && values[0].text == PhoneDecision.rowValue
+        }
+    }
+
+    /// Whether this card lists more than one waiting use. Its Not now is then the card's own choice, sent as any card's
+    /// choice is, which refuses every row the card listed; the phone's own refusal names one use only.
+    public func shares(card: String) -> Bool { (approvals?.waiting.filter { $0.card == card }.count ?? 0) > 1 }
 
     /// The bring on this card that gives kept keys to its program, as the computer last said.
     public func keyBring(card: String) -> PhoneApprovals.Bring? { approvals?.brings?.first { $0.card == card } }

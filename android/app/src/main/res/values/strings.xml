@@ -4380,6 +4380,7 @@
     <string name="riskUndoLow">revert and done</string>
     <string name="riskUndoMedium">needs a step: saved data or settings moved</string>
     <string name="secretsAllowAlways">Always allow</string>
+    <string name="secretsAllowEachTask">Allow for each task</string>
     <string name="secretsAllowOnce">Only this time</string>
     <plurals name="secretsAllowShort">
         <item quantity="one">Allow for %1$s minute</item>
@@ -4527,6 +4528,36 @@
     <string name="secretsPcNotConfirmed">Nothing was allowed. Windows Hello did not confirm you.</string>
     <string name="secretsPcNotSetUp">This PC does not approve Secrets uses. To set it up, turn on Approves secret uses on its row in Settings, Devices, then confirm it on %1$s.</string>
     <string name="secretsPcSaveOnHome">Save a decision on %1$s. This PC can allow one use at a time.</string>
+    <string name="secretsRowsAllow">Allow</string>
+    <string name="secretsRowsAlways">Each ticked run exactly, from any task, until removed in Settings</string>
+    <string name="secretsRowsAskedBy">Task: %1$s</string>
+    <string name="secretsRowsConfirm">One confirmation with your fingerprint or password allows every ticked row. A use that arrives after you look asks again.</string>
+    <plurals name="secretsRowsConfirmAlways">
+        <item quantity="one">Allow the %1$s exact Secrets use shown in Infinitary now and every time it is asked again.</item>
+        <item quantity="other">Allow the %1$s exact Secrets uses shown in Infinitary now and every time each is asked again.</item>
+    </plurals>
+    <string name="secretsRowsConfirmElsewhere">This computer cannot confirm it is you, so allow from %1$s: each Only this time there allows the oldest ticked row.</string>
+    <plurals name="secretsRowsConfirmOnce">
+        <item quantity="one">Allow the %1$s exact Secrets use shown in Infinitary once.</item>
+        <item quantity="other">Allow the %1$s exact Secrets uses shown in Infinitary once.</item>
+    </plurals>
+    <plurals name="secretsRowsConfirmTask">
+        <item quantity="one">Allow the %1$s program shown in Infinitary to use its secrets for the rest of its task.</item>
+        <item quantity="other">Allow the %1$s programs shown in Infinitary to use their secrets for the rest of their tasks.</item>
+    </plurals>
+    <string name="secretsRowsDeny">Refuses every row; each crewmate hears it</string>
+    <string name="secretsRowsEachTask">Each ticked row\'s program with its secrets, running any script, for that row\'s task</string>
+    <string name="secretsRowsJoined">Joined while this card waited</string>
+    <string name="secretsRowsLead">Waiting on this computer, oldest first. Every row comes ticked; untick Allow on any you do not want to run.</string>
+    <string name="secretsRowsNoneTicked">No row is ticked, so nothing was allowed. Tick a row, or choose Not now.</string>
+    <string name="secretsRowsOf">\u0020of\u0020</string>
+    <string name="secretsRowsOn">On %1$s</string>
+    <string name="secretsRowsOnce">Each ticked run, this once</string>
+    <string name="secretsRowsTicked">\u0020ticked</string>
+    <plurals name="secretsRowsTitle">
+        <item quantity="one">Give secrets to %1$s program?</item>
+        <item quantity="other">Give secrets to %1$s programs?</item>
+    </plurals>
     <string name="secretsWindowAdded">%1$s added %2$s to Secrets.</string>
     <string name="secretsWindowApprover">%1$s confirmed that %2$s approves Secrets uses.</string>
     <string name="secretsWindowCancelled">%1$s cancelled the waiting request for %2$s.</string>

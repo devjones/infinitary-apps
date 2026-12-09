@@ -3900,6 +3900,7 @@ public enum PhoneMessages {
     public static func `riskUndoLow`() -> String { PhoneWords.format("riskUndoLow", []) }
     public static func `riskUndoMedium`() -> String { PhoneWords.format("riskUndoMedium", []) }
     public static func `secretsAllowAlways`() -> String { PhoneWords.format("secretsAllowAlways", []) }
+    public static func `secretsAllowEachTask`() -> String { PhoneWords.format("secretsAllowEachTask", []) }
     public static func `secretsAllowOnce`() -> String { PhoneWords.format("secretsAllowOnce", []) }
     public static func `secretsAllowShort`(`minutes`: Int) -> String { PhoneWords.format("secretsAllowShort", [`minutes`]) }
     public static func `secretsAllowTask`() -> String { PhoneWords.format("secretsAllowTask", []) }
@@ -4029,6 +4030,24 @@ public enum PhoneMessages {
     public static func `secretsPcNotConfirmed`() -> String { PhoneWords.format("secretsPcNotConfirmed", []) }
     public static func `secretsPcNotSetUp`(`home`: String) -> String { PhoneWords.format("secretsPcNotSetUp", [`home`]) }
     public static func `secretsPcSaveOnHome`(`home`: String) -> String { PhoneWords.format("secretsPcSaveOnHome", [`home`]) }
+    public static func `secretsRowsAllow`() -> String { PhoneWords.format("secretsRowsAllow", []) }
+    public static func `secretsRowsAlways`() -> String { PhoneWords.format("secretsRowsAlways", []) }
+    public static func `secretsRowsAskedBy`(`task`: String) -> String { PhoneWords.format("secretsRowsAskedBy", [`task`]) }
+    public static func `secretsRowsConfirm`() -> String { PhoneWords.format("secretsRowsConfirm", []) }
+    public static func `secretsRowsConfirmAlways`(`count`: Int) -> String { PhoneWords.format("secretsRowsConfirmAlways", [`count`]) }
+    public static func `secretsRowsConfirmElsewhere`(`devices`: String) -> String { PhoneWords.format("secretsRowsConfirmElsewhere", [`devices`]) }
+    public static func `secretsRowsConfirmOnce`(`count`: Int) -> String { PhoneWords.format("secretsRowsConfirmOnce", [`count`]) }
+    public static func `secretsRowsConfirmTask`(`count`: Int) -> String { PhoneWords.format("secretsRowsConfirmTask", [`count`]) }
+    public static func `secretsRowsDeny`() -> String { PhoneWords.format("secretsRowsDeny", []) }
+    public static func `secretsRowsEachTask`() -> String { PhoneWords.format("secretsRowsEachTask", []) }
+    public static func `secretsRowsJoined`() -> String { PhoneWords.format("secretsRowsJoined", []) }
+    public static func `secretsRowsLead`() -> String { PhoneWords.format("secretsRowsLead", []) }
+    public static func `secretsRowsNoneTicked`() -> String { PhoneWords.format("secretsRowsNoneTicked", []) }
+    public static func `secretsRowsOf`() -> String { PhoneWords.format("secretsRowsOf", []) }
+    public static func `secretsRowsOn`(`computer`: String) -> String { PhoneWords.format("secretsRowsOn", [`computer`]) }
+    public static func `secretsRowsOnce`() -> String { PhoneWords.format("secretsRowsOnce", []) }
+    public static func `secretsRowsTicked`() -> String { PhoneWords.format("secretsRowsTicked", []) }
+    public static func `secretsRowsTitle`(`count`: Int) -> String { PhoneWords.format("secretsRowsTitle", [`count`]) }
     public static func `secretsWindowAdded`(`computer`: String, `secret`: String) -> String { PhoneWords.format("secretsWindowAdded", [`computer`, `secret`]) }
     public static func `secretsWindowApprover`(`computer`: String, `device`: String) -> String { PhoneWords.format("secretsWindowApprover", [`computer`, `device`]) }
     public static func `secretsWindowCancelled`(`computer`: String, `secret`: String) -> String { PhoneWords.format("secretsWindowCancelled", [`computer`, `secret`]) }
@@ -10698,6 +10717,7 @@ extension PhoneWords {
         "riskUndoLow": [],
         "riskUndoMedium": [],
         "secretsAllowAlways": [],
+        "secretsAllowEachTask": [],
         "secretsAllowOnce": [],
         "secretsAllowShort": ["minutes"],
         "secretsAllowTask": [],
@@ -10827,6 +10847,24 @@ extension PhoneWords {
         "secretsPcNotConfirmed": [],
         "secretsPcNotSetUp": ["home"],
         "secretsPcSaveOnHome": ["home"],
+        "secretsRowsAllow": [],
+        "secretsRowsAlways": [],
+        "secretsRowsAskedBy": ["task"],
+        "secretsRowsConfirm": [],
+        "secretsRowsConfirmAlways": ["count"],
+        "secretsRowsConfirmElsewhere": ["devices"],
+        "secretsRowsConfirmOnce": ["count"],
+        "secretsRowsConfirmTask": ["count"],
+        "secretsRowsDeny": [],
+        "secretsRowsEachTask": [],
+        "secretsRowsJoined": [],
+        "secretsRowsLead": [],
+        "secretsRowsNoneTicked": [],
+        "secretsRowsOf": [],
+        "secretsRowsOn": ["computer"],
+        "secretsRowsOnce": [],
+        "secretsRowsTicked": [],
+        "secretsRowsTitle": ["count"],
         "secretsWindowAdded": ["computer", "secret"],
         "secretsWindowApprover": ["computer", "device"],
         "secretsWindowCancelled": ["computer", "secret"],
@@ -13766,6 +13804,10 @@ extension PhoneWords {
         "secretsApprovalRead": "uses",
         "secretsAskReplaceMany": "count",
         "secretsAskTitleMany": "count",
+        "secretsRowsConfirmAlways": "count",
+        "secretsRowsConfirmOnce": "count",
+        "secretsRowsConfirmTask": "count",
+        "secretsRowsTitle": "count",
         "settingsAccountsCount": "count",
         "settingsAccountsWaiting": "count",
         "settingsAutomationRunCatchingUpMissed": "count",

@@ -4219,6 +4219,7 @@
     <string name="riskUndoLow">還原即可</string>
     <string name="riskUndoMedium">需要一個步驟：已儲存的資料或設定被移動</string>
     <string name="secretsAllowAlways">一律允許</string>
+    <string name="secretsAllowEachTask">在各自任務中允許</string>
     <string name="secretsAllowOnce">僅此一次</string>
     <plurals name="secretsAllowShort">
         <item quantity="other">允許 %1$s 分鐘</item>
@@ -4360,6 +4361,32 @@
     <string name="secretsPcNotConfirmed">沒有允許任何內容。Windows Hello 未能確認你本人。</string>
     <string name="secretsPcNotSetUp">這台電腦不核准使用機密。要設定，請在設定、裝置中這台電腦的那一列開啟「核准使用機密」，然後在 %1$s 上確認。</string>
     <string name="secretsPcSaveOnHome">請在 %1$s 上儲存決定。這台電腦一次只能允許一次使用。</string>
+    <string name="secretsRowsAllow">允許</string>
+    <string name="secretsRowsAlways">完全相同的每個已勾選執行，來自任何任務，直到在設定中移除</string>
+    <string name="secretsRowsAskedBy">任務：%1$s</string>
+    <string name="secretsRowsConfirm">用指紋或密碼確認一次，即允許所有已勾選的列。你查看之後才到的使用會再次詢問。</string>
+    <plurals name="secretsRowsConfirmAlways">
+        <item quantity="other">現在以及每次再次請求時，都允許 Infinitary 中顯示的這 %1$s 次機密使用。</item>
+    </plurals>
+    <string name="secretsRowsConfirmElsewhere">這台電腦無法確認是你本人，請在 %1$s 上允許：每按一次「僅此一次」，允許最早的已勾選列。</string>
+    <plurals name="secretsRowsConfirmOnce">
+        <item quantity="other">允許一次 Infinitary 中顯示的這 %1$s 次機密使用。</item>
+    </plurals>
+    <plurals name="secretsRowsConfirmTask">
+        <item quantity="other">允許 Infinitary 中顯示的 %1$s 個程式在各自任務的剩餘時間裡使用其機密。</item>
+    </plurals>
+    <string name="secretsRowsDeny">拒絕每一列；每位船員都會收到通知</string>
+    <string name="secretsRowsEachTask">每個已勾選列的程式及其機密，可執行任何指令碼，限該列的任務</string>
+    <string name="secretsRowsJoined">在此卡片等待時加入</string>
+    <string name="secretsRowsLead">在這台電腦上等待，最早的在前。每一列都已勾選；不想執行的，取消勾選「允許」。</string>
+    <string name="secretsRowsNoneTicked">沒有勾選任何列，因此沒有允許任何使用。請勾選一列，或選擇「暫時不要」。</string>
+    <string name="secretsRowsOf">\u0020/\u0020</string>
+    <string name="secretsRowsOn">在 %1$s 上</string>
+    <string name="secretsRowsOnce">每個已勾選的執行，僅此一次</string>
+    <string name="secretsRowsTicked">\u0020列已勾選</string>
+    <plurals name="secretsRowsTitle">
+        <item quantity="other">將機密交給 %1$s 個程式？</item>
+    </plurals>
     <string name="secretsWindowAdded">%1$s 在機密中新增了 %2$s。</string>
     <string name="secretsWindowApprover">%1$s 確認了 %2$s 可以核准機密的使用。</string>
     <string name="secretsWindowCancelled">%1$s 取消了對 %2$s 的待處理請求。</string>

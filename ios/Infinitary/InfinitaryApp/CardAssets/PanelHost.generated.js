@@ -96421,6 +96421,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Always allow`;
   }
+  function secretsAllowEachTask() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `السماح لكل مهمة`;
+      case "de":
+        return `Für jede Aufgabe erlauben`;
+      case "es":
+        return `Permitir para cada tarea`;
+      case "fr":
+        return `Autoriser pour chaque tâche`;
+      case "ja":
+        return `各タスクで許可`;
+      case "ko":
+        return `각 작업에 허용`;
+      case "pt-BR":
+        return `Permitir em cada tarefa`;
+      case "ru":
+        return `Разрешить для каждой задачи`;
+      case "vi":
+        return `Cho phép trong từng tác vụ`;
+      case "zh-Hans":
+        return `在各自任务中允许`;
+      case "zh-Hant":
+        return `在各自任務中允許`;
+      case "en-XA":
+        return `[Åļļöŵ ƒöŕ éáçĥ ţášķ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Allow for each task‬`;
+    }
+    return `Allow for each task`;
+  }
   function secretsAllowOnce() {
     switch (currentLanguage()) {
       case "ar":
@@ -100937,6 +100968,883 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Save a decision on ‬${home}‮. This PC can allow one use at a time.‬`;
     }
     return `Save a decision on ${home}. This PC can allow one use at a time.`;
+  }
+  function secretsRowsAllow() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `السماح`;
+      case "de":
+        return `Erlauben`;
+      case "es":
+        return `Permitir`;
+      case "fr":
+        return `Autoriser`;
+      case "ja":
+        return `許可`;
+      case "ko":
+        return `허용`;
+      case "pt-BR":
+        return `Permitir`;
+      case "ru":
+        return `Разрешить`;
+      case "vi":
+        return `Cho phép`;
+      case "zh-Hans":
+        return `允许`;
+      case "zh-Hant":
+        return `允許`;
+      case "en-XA":
+        return `[Åļļöŵ ~~]`;
+      case "ar-XB":
+        return `‮Allow‬`;
+    }
+    return `Allow`;
+  }
+  function secretsRowsAlways() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `كل تشغيل محدد بعينه، من أي مهمة، حتى تزيله من الإعدادات`;
+      case "de":
+        return `Genau jeder angehakte Lauf, aus jeder Aufgabe, bis du ihn in den Einstellungen entfernst`;
+      case "es":
+        return `Cada ejecución marcada exacta, desde cualquier tarea, hasta que la quites en Configuración`;
+      case "fr":
+        return `Chaque exécution cochée exacte, depuis n’importe quelle tâche, jusqu’à ce que vous la retiriez dans les Réglages`;
+      case "ja":
+        return `チェックした各実行そのもの。どのタスクからでも、設定で削除するまで`;
+      case "ko":
+        return `선택한 각 실행 그대로, 어느 작업에서든, 설정에서 제거할 때까지`;
+      case "pt-BR":
+        return `Cada execução marcada exata, de qualquer tarefa, até você remover nos Ajustes`;
+      case "ru":
+        return `Именно каждый отмеченный запуск из любой задачи, пока вы не удалите разрешение в Настройках`;
+      case "vi":
+        return `Đúng từng lần chạy được chọn, từ bất kỳ tác vụ nào, cho đến khi gỡ bỏ trong Cài đặt`;
+      case "zh-Hans":
+        return `完全相同的每个已勾选运行，来自任何任务，直到在设置中移除`;
+      case "zh-Hant":
+        return `完全相同的每個已勾選執行，來自任何任務，直到在設定中移除`;
+      case "en-XA":
+        return `[Éáçĥ ţîçķéð ŕûñ éẋáçţļý, ƒŕöɱ áñý ţášķ, ûñţîļ ŕéɱöṽéð îñ Šéţţîñĝš ~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Each ticked run exactly, from any task, until removed in Settings‬`;
+    }
+    return `Each ticked run exactly, from any task, until removed in Settings`;
+  }
+  function secretsRowsAskedBy(input2) {
+    const task = input2.task;
+    switch (currentLanguage()) {
+      case "ar":
+        return `المهمة: ${task}`;
+      case "de":
+        return `Aufgabe: ${task}`;
+      case "es":
+        return `Tarea: ${task}`;
+      case "fr":
+        return `Tâche : ${task}`;
+      case "ja":
+        return `タスク: ${task}`;
+      case "ko":
+        return `작업: ${task}`;
+      case "pt-BR":
+        return `Tarefa: ${task}`;
+      case "ru":
+        return `Задача: ${task}`;
+      case "vi":
+        return `Tác vụ: ${task}`;
+      case "zh-Hans":
+        return `任务：${task}`;
+      case "zh-Hant":
+        return `任務：${task}`;
+      case "en-XA":
+        return `[Ţášķ: ${task} ~~]`;
+      case "ar-XB":
+        return `‮Task: ‬${task}`;
+    }
+    return `Task: ${task}`;
+  }
+  function secretsRowsConfirm() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تأكيد واحد ببصمتك أو كلمة السر يسمح بكل الصفوف المحددة. أي استخدام يصل بعد أن تنظر يطلب مرة أخرى.`;
+      case "de":
+        return `Eine Bestätigung mit deinem Fingerabdruck oder Passwort erlaubt jede angehakte Zeile. Was danach ankommt, fragt erneut.`;
+      case "es":
+        return `Una sola confirmación con tu huella digital o tu contraseña permite cada fila marcada. Un uso que llegue después de mirar vuelve a preguntar.`;
+      case "fr":
+        return `Une seule confirmation par votre empreinte digitale ou votre mot de passe autorise chaque ligne cochée. Une utilisation qui arrive ensuite redemande.`;
+      case "ja":
+        return `指紋かパスワードによる1回の確認で、チェックしたすべての行を許可します。見た後に届いた使い方は、改めて尋ねます。`;
+      case "ko":
+        return `지문이나 암호로 한 번 확인하면 선택한 모든 줄이 허용돼요. 확인한 뒤에 들어온 사용은 다시 물어요.`;
+      case "pt-BR":
+        return `Uma confirmação com sua impressão digital ou senha permite todas as linhas marcadas. Um uso que chegar depois que você olhar pergunta de novo.`;
+      case "ru":
+        return `Одно подтверждение отпечатком пальца или паролем разрешает все отмеченные строки. То, что придёт позже, спросит снова.`;
+      case "vi":
+        return `Một lần xác nhận bằng dấu vân tay hoặc mật khẩu cho phép mọi dòng được chọn. Lần dùng đến sau khi bạn xem sẽ hỏi lại.`;
+      case "zh-Hans":
+        return `用指纹或密码确认一次，即允许所有已勾选的行。你查看之后才到的使用会再次询问。`;
+      case "zh-Hant":
+        return `用指紋或密碼確認一次，即允許所有已勾選的列。你查看之後才到的使用會再次詢問。`;
+      case "en-XA":
+        return `[Öñé çöñƒîŕɱáţîöñ ŵîţĥ ýöûŕ ƒîñĝéŕþŕîñţ öŕ þáššŵöŕð áļļöŵš éṽéŕý ţîçķéð ŕöŵ. Å ûšé ţĥáţ áŕŕîṽéš áƒţéŕ ýöû ļööķ ášķš áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮One confirmation with your fingerprint or password allows every ticked row. A use that arrives after you look asks again.‬`;
+    }
+    return `One confirmation with your fingerprint or password allows every ticked row. A use that arrives after you look asks again.`;
+  }
+  function secretsRowsConfirmAlways(input2) {
+    const count = formatNumber(input2.count);
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input2.count)) {
+          case "zero":
+            return `السماح بـ ${count} استخدام للأسرار كما يعرضها Infinitary الآن وفي كل مرة يُطلب فيها مجددًا.`;
+          case "one":
+            return `السماح باستخدام الأسرار المعروض في Infinitary الآن وفي كل مرة يُطلب فيها مجددًا.`;
+          case "two":
+            return `السماح باستخدامي الأسرار المعروضين في Infinitary الآن وفي كل مرة يُطلب فيها أي منهما مجددًا.`;
+          case "few":
+            return `السماح بـ ${count} استخدامات للأسرار كما يعرضها Infinitary الآن وفي كل مرة يُطلب فيها أي منها مجددًا.`;
+          case "many":
+            return `السماح بـ ${count} استخدامًا للأسرار كما يعرضها Infinitary الآن وفي كل مرة يُطلب فيها أي منها مجددًا.`;
+          default:
+            return `السماح بـ ${count} استخدام للأسرار كما يعرضها Infinitary الآن وفي كل مرة يُطلب فيها أي منها مجددًا.`;
+        }
+      case "de":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Die ${count} in Infinitary gezeigte genaue Nutzung der Geheimnisse jetzt und bei jeder erneuten Anfrage erlauben.`;
+          default:
+            return `Die ${count} in Infinitary gezeigten genauen Nutzungen der Geheimnisse jetzt und bei jeder erneuten Anfrage erlauben.`;
+        }
+      case "es":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Permitir el ${count} uso exacto de Secretos que muestra Infinitary ahora y cada vez que se vuelva a pedir.`;
+          case "many":
+            return `Permitir los ${count} usos exactos de Secretos que muestra Infinitary ahora y cada vez que se vuelvan a pedir.`;
+          default:
+            return `Permitir los ${count} usos exactos de Secretos que muestra Infinitary ahora y cada vez que se vuelvan a pedir.`;
+        }
+      case "fr":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Autoriser l’utilisation exacte des Secrets affichée dans Infinitary (${count}) maintenant et à chaque nouvelle demande.`;
+          case "many":
+            return `Autoriser les ${count} utilisations exactes des Secrets affichées dans Infinitary maintenant et à chaque nouvelle demande.`;
+          default:
+            return `Autoriser les ${count} utilisations exactes des Secrets affichées dans Infinitary maintenant et à chaque nouvelle demande.`;
+        }
+      case "ja":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `Infinitary に表示された ${count} 件のシークレットの使い方を、今回も、次に尋ねられたときも許可します。`;
+        }
+      case "ko":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `Infinitary에 표시된 비밀 정보 사용 ${count}건을 지금과 다시 요청될 때마다 그대로 허용해요.`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Permitir o ${count} uso exato de Segredos mostrado no Infinitary agora e toda vez que for pedido de novo.`;
+          case "many":
+            return `Permitir os ${count} usos exatos de Segredos mostrados no Infinitary agora e toda vez que forem pedidos de novo.`;
+          default:
+            return `Permitir os ${count} usos exatos de Segredos mostrados no Infinitary agora e toda vez que forem pedidos de novo.`;
+        }
+      case "ru":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Разрешать ${count} показанное в Infinitary использование Секретов сейчас и при каждом новом запросе.`;
+          case "few":
+            return `Разрешать ${count} показанных в Infinitary использования Секретов сейчас и при каждом новом запросе.`;
+          case "many":
+            return `Разрешать ${count} показанных в Infinitary использований Секретов сейчас и при каждом новом запросе.`;
+          default:
+            return `Разрешать ${count} показанного в Infinitary использования Секретов сейчас и при каждом новом запросе.`;
+        }
+      case "vi":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `Cho phép đúng ${count} lần dùng Bí mật đang hiển thị trong Infinitary, ngay bây giờ và mỗi khi được hỏi lại.`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `现在以及每次再次请求时，都允许 Infinitary 中显示的这 ${count} 次机密使用。`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `現在以及每次再次請求時，都允許 Infinitary 中顯示的這 ${count} 次機密使用。`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `[Åļļöŵ ţĥé ${count} éẋáçţ Šéçŕéţš ûšé šĥöŵñ îñ Îñƒîñîţáŕý ñöŵ áñð éṽéŕý ţîɱé îţ îš ášķéð áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+          default:
+            return `[Åļļöŵ ţĥé ${count} éẋáçţ Šéçŕéţš ûšéš šĥöŵñ îñ Îñƒîñîţáŕý ñöŵ áñð éṽéŕý ţîɱé éáçĥ îš ášķéð áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `‮Allow the ‬${count}‮ exact Secrets use shown in Infinitary now and every time it is asked again.‬`;
+          default:
+            return `‮Allow the ‬${count}‮ exact Secrets uses shown in Infinitary now and every time each is asked again.‬`;
+        }
+    }
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `Allow the ${count} exact Secrets use shown in Infinitary now and every time it is asked again.`;
+      default:
+        return `Allow the ${count} exact Secrets uses shown in Infinitary now and every time each is asked again.`;
+    }
+  }
+  function secretsRowsConfirmElsewhere(input2) {
+    const devices = input2.devices;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يستطيع هذا الحاسوب التأكد من أنك أنت، لذا اسمح من ${devices}: كل «هذه المرة فقط» هناك تسمح بأقدم صف محدد.`;
+      case "de":
+        return `Dieser Computer kann nicht bestätigen, dass du es bist. Erlaube es darum auf ${devices}: Jedes Nur dieses Mal dort erlaubt die älteste angehakte Zeile.`;
+      case "es":
+        return `Este ordenador no puede confirmar que eres tú, así que permítelo desde ${devices}: cada Solo esta vez allí permite la fila marcada más antigua.`;
+      case "fr":
+        return `Cet ordinateur ne peut pas confirmer que c’est vous : autorisez depuis ${devices}, où chaque Seulement cette fois autorise la plus ancienne ligne cochée.`;
+      case "ja":
+        return `このコンピュータではご本人の確認ができません。${devices} で許可してください。そこでの「今回のみ」は、チェックした最も古い行を1つ許可します。`;
+      case "ko":
+        return `이 컴퓨터는 본인인지 확인할 수 없어요. ${devices}에서 허용하세요. 거기서 이번만을 누를 때마다 선택한 가장 오래된 줄이 허용돼요.`;
+      case "pt-BR":
+        return `Este computador não consegue confirmar que é você, então permita em ${devices}: cada Só desta vez lá permite a linha marcada mais antiga.`;
+      case "ru":
+        return `Этот компьютер не может подтвердить, что это вы, поэтому разрешайте с ${devices}: каждое «Только в этот раз» там разрешает самую старую отмеченную строку.`;
+      case "vi":
+        return `Máy tính này không thể xác nhận đó là bạn, nên hãy cho phép từ ${devices}: mỗi lần Chỉ lần này ở đó cho phép dòng được chọn cũ nhất.`;
+      case "zh-Hans":
+        return `这台电脑无法确认是你本人，请在 ${devices} 上允许：每按一次“仅此一次”，允许最早的已勾选行。`;
+      case "zh-Hant":
+        return `這台電腦無法確認是你本人，請在 ${devices} 上允許：每按一次「僅此一次」，允許最早的已勾選列。`;
+      case "en-XA":
+        return `[Ţĥîš çöɱþûţéŕ çáññöţ çöñƒîŕɱ îţ îš ýöû, šö áļļöŵ ƒŕöɱ ${devices}: éáçĥ Öñļý ţĥîš ţîɱé ţĥéŕé áļļöŵš ţĥé öļðéšţ ţîçķéð ŕöŵ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This computer cannot confirm it is you, so allow from ‬${devices}‮: each Only this time there allows the oldest ticked row.‬`;
+    }
+    return `This computer cannot confirm it is you, so allow from ${devices}: each Only this time there allows the oldest ticked row.`;
+  }
+  function secretsRowsConfirmOnce(input2) {
+    const count = formatNumber(input2.count);
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input2.count)) {
+          case "zero":
+            return `السماح مرة واحدة بـ ${count} استخدام للأسرار كما يعرضها Infinitary.`;
+          case "one":
+            return `السماح مرة واحدة باستخدام واحد للأسرار كما يعرضه Infinitary.`;
+          case "two":
+            return `السماح مرة واحدة باستخدامين للأسرار كما يعرضهما Infinitary.`;
+          case "few":
+            return `السماح مرة واحدة بـ ${count} استخدامات للأسرار كما يعرضها Infinitary.`;
+          case "many":
+            return `السماح مرة واحدة بـ ${count} استخدامًا للأسرار كما يعرضها Infinitary.`;
+          default:
+            return `السماح مرة واحدة بـ ${count} استخدام للأسرار كما يعرضها Infinitary.`;
+        }
+      case "de":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Die ${count} in Infinitary gezeigte genaue Nutzung der Geheimnisse einmal erlauben.`;
+          default:
+            return `Die ${count} in Infinitary gezeigten genauen Nutzungen der Geheimnisse einmal erlauben.`;
+        }
+      case "es":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Permitir una vez el ${count} uso exacto de Secretos que muestra Infinitary.`;
+          case "many":
+            return `Permitir una vez los ${count} usos exactos de Secretos que muestra Infinitary.`;
+          default:
+            return `Permitir una vez los ${count} usos exactos de Secretos que muestra Infinitary.`;
+        }
+      case "fr":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Autoriser une fois l’utilisation exacte des Secrets affichée dans Infinitary (${count}).`;
+          case "many":
+            return `Autoriser une fois les ${count} utilisations exactes des Secrets affichées dans Infinitary.`;
+          default:
+            return `Autoriser une fois les ${count} utilisations exactes des Secrets affichées dans Infinitary.`;
+        }
+      case "ja":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `Infinitary に表示された ${count} 件のシークレットの使い方を、そのまま1回だけ許可します。`;
+        }
+      case "ko":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `Infinitary에 표시된 비밀 정보 사용 ${count}건을 그대로 한 번 허용해요.`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Permitir uma vez o ${count} uso exato de Segredos mostrado no Infinitary.`;
+          case "many":
+            return `Permitir uma vez os ${count} usos exatos de Segredos mostrados no Infinitary.`;
+          default:
+            return `Permitir uma vez os ${count} usos exatos de Segredos mostrados no Infinitary.`;
+        }
+      case "ru":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Разрешить один раз ${count} показанное в Infinitary использование Секретов.`;
+          case "few":
+            return `Разрешить один раз ${count} показанных в Infinitary использования Секретов.`;
+          case "many":
+            return `Разрешить один раз ${count} показанных в Infinitary использований Секретов.`;
+          default:
+            return `Разрешить один раз ${count} показанного в Infinitary использования Секретов.`;
+        }
+      case "vi":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `Cho phép đúng ${count} lần dùng Bí mật đang hiển thị trong Infinitary, mỗi lần một lần.`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `允许一次 Infinitary 中显示的这 ${count} 次机密使用。`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `允許一次 Infinitary 中顯示的這 ${count} 次機密使用。`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `[Åļļöŵ ţĥé ${count} éẋáçţ Šéçŕéţš ûšé šĥöŵñ îñ Îñƒîñîţáŕý öñçé. ~~~~~~~~~~~~~~~~~~]`;
+          default:
+            return `[Åļļöŵ ţĥé ${count} éẋáçţ Šéçŕéţš ûšéš šĥöŵñ îñ Îñƒîñîţáŕý öñçé. ~~~~~~~~~~~~~~~~~~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `‮Allow the ‬${count}‮ exact Secrets use shown in Infinitary once.‬`;
+          default:
+            return `‮Allow the ‬${count}‮ exact Secrets uses shown in Infinitary once.‬`;
+        }
+    }
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `Allow the ${count} exact Secrets use shown in Infinitary once.`;
+      default:
+        return `Allow the ${count} exact Secrets uses shown in Infinitary once.`;
+    }
+  }
+  function secretsRowsConfirmTask(input2) {
+    const count = formatNumber(input2.count);
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input2.count)) {
+          case "zero":
+            return `السماح لـ ${count} برنامج معروض في Infinitary باستخدام أسراره حتى نهاية مهمته.`;
+          case "one":
+            return `السماح للبرنامج المعروض في Infinitary باستخدام أسراره حتى نهاية مهمته.`;
+          case "two":
+            return `السماح للبرنامجين المعروضين في Infinitary باستخدام أسرارهما حتى نهاية مهمتيهما.`;
+          case "few":
+            return `السماح لـ ${count} برامج معروضة في Infinitary باستخدام أسرارها حتى نهاية مهامها.`;
+          case "many":
+            return `السماح لـ ${count} برنامجًا معروضًا في Infinitary باستخدام أسرارها حتى نهاية مهامها.`;
+          default:
+            return `السماح لـ ${count} برنامج معروض في Infinitary باستخدام أسرارها حتى نهاية مهامها.`;
+        }
+      case "de":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Dem in Infinitary gezeigten Programm (${count}) erlauben, seine Geheimnisse für den Rest seiner Aufgabe zu nutzen.`;
+          default:
+            return `Den ${count} in Infinitary gezeigten Programmen erlauben, ihre Geheimnisse für den Rest ihrer Aufgaben zu nutzen.`;
+        }
+      case "es":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Permitir que el ${count} programa que muestra Infinitary use sus secretos el resto de su tarea.`;
+          case "many":
+            return `Permitir que los ${count} programas que muestra Infinitary usen sus secretos el resto de sus tareas.`;
+          default:
+            return `Permitir que los ${count} programas que muestra Infinitary usen sus secretos el resto de sus tareas.`;
+        }
+      case "fr":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Autoriser le programme affiché dans Infinitary (${count}) à utiliser ses secrets jusqu’à la fin de sa tâche.`;
+          case "many":
+            return `Autoriser les ${count} programmes affichés dans Infinitary à utiliser leurs secrets jusqu’à la fin de leurs tâches.`;
+          default:
+            return `Autoriser les ${count} programmes affichés dans Infinitary à utiliser leurs secrets jusqu’à la fin de leurs tâches.`;
+        }
+      case "ja":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `Infinitary に表示された ${count} 個のプログラムが、それぞれのタスクが終わるまでそのシークレットを使えるようにします。`;
+        }
+      case "ko":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `Infinitary에 표시된 프로그램 ${count}개가 각자의 작업이 끝날 때까지 그 비밀 정보를 쓰도록 허용해요.`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Permitir que o ${count} programa mostrado no Infinitary use seus segredos pelo resto da tarefa.`;
+          case "many":
+            return `Permitir que os ${count} programas mostrados no Infinitary usem seus segredos pelo resto das tarefas.`;
+          default:
+            return `Permitir que os ${count} programas mostrados no Infinitary usem seus segredos pelo resto das tarefas.`;
+        }
+      case "ru":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Разрешить ${count} показанной в Infinitary программе использовать свои секреты до конца её задачи.`;
+          case "few":
+            return `Разрешить ${count} показанным в Infinitary программам использовать свои секреты до конца их задач.`;
+          case "many":
+            return `Разрешить ${count} показанным в Infinitary программам использовать свои секреты до конца их задач.`;
+          default:
+            return `Разрешить ${count} показанной в Infinitary программы использовать свои секреты до конца их задач.`;
+        }
+      case "vi":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `Cho phép ${count} chương trình đang hiển thị trong Infinitary dùng bí mật của chúng cho đến hết tác vụ của mỗi chương trình.`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `允许 Infinitary 中显示的 ${count} 个程序在各自任务的剩余时间里使用其机密。`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `允許 Infinitary 中顯示的 ${count} 個程式在各自任務的剩餘時間裡使用其機密。`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `[Åļļöŵ ţĥé ${count} þŕöĝŕáɱ šĥöŵñ îñ Îñƒîñîţáŕý ţö ûšé îţš šéçŕéţš ƒöŕ ţĥé ŕéšţ öƒ îţš ţášķ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+          default:
+            return `[Åļļöŵ ţĥé ${count} þŕöĝŕáɱš šĥöŵñ îñ Îñƒîñîţáŕý ţö ûšé ţĥéîŕ šéçŕéţš ƒöŕ ţĥé ŕéšţ öƒ ţĥéîŕ ţášķš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `‮Allow the ‬${count}‮ program shown in Infinitary to use its secrets for the rest of its task.‬`;
+          default:
+            return `‮Allow the ‬${count}‮ programs shown in Infinitary to use their secrets for the rest of their tasks.‬`;
+        }
+    }
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `Allow the ${count} program shown in Infinitary to use its secrets for the rest of its task.`;
+      default:
+        return `Allow the ${count} programs shown in Infinitary to use their secrets for the rest of their tasks.`;
+    }
+  }
+  function secretsRowsDeny() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يرفض كل الصفوف، ويعلم بذلك كل زميل في الطاقم`;
+      case "de":
+        return `Lehnt jede Zeile ab; jedes Crewmitglied erfährt es`;
+      case "es":
+        return `Rechaza todas las filas; cada tripulante lo sabrá`;
+      case "fr":
+        return `Refuse chaque ligne ; chaque membre d’équipage en est informé`;
+      case "ja":
+        return `すべての行を断ります。各クルーに伝わります`;
+      case "ko":
+        return `모든 줄을 거절하고, 각 크루원에게 알려요`;
+      case "pt-BR":
+        return `Recusa todas as linhas; cada tripulante fica sabendo`;
+      case "ru":
+        return `Отклоняет все строки; каждый член экипажа узнает об этом`;
+      case "vi":
+        return `Từ chối mọi dòng; từng thành viên tổ lái đều được báo`;
+      case "zh-Hans":
+        return `拒绝每一行；每位船员都会收到通知`;
+      case "zh-Hant":
+        return `拒絕每一列；每位船員都會收到通知`;
+      case "en-XA":
+        return `[Ŕéƒûšéš éṽéŕý ŕöŵ; éáçĥ çŕéŵɱáţé ĥéáŕš îţ ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Refuses every row; each crewmate hears it‬`;
+    }
+    return `Refuses every row; each crewmate hears it`;
+  }
+  function secretsRowsEachTask() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `برنامج كل صف محدد مع أسراره، مهما كان البرنامج النصي، لمهمة ذلك الصف`;
+      case "de":
+        return `Das Programm jeder angehakten Zeile mit ihren Geheimnissen, mit jedem Skript, für die Aufgabe dieser Zeile`;
+      case "es":
+        return `El programa de cada fila marcada con sus secretos, con cualquier script, para la tarea de esa fila`;
+      case "fr":
+        return `Le programme de chaque ligne cochée avec ses secrets, quel que soit le script, pour la tâche de cette ligne`;
+      case "ja":
+        return `チェックした各行のプログラムとそのシークレット。どのスクリプトでも、その行のタスクで`;
+      case "ko":
+        return `선택한 각 줄의 프로그램과 그 비밀 정보, 어떤 스크립트든, 그 줄의 작업에서`;
+      case "pt-BR":
+        return `O programa de cada linha marcada com seus segredos, rodando qualquer script, na tarefa dessa linha`;
+      case "ru":
+        return `Программа каждой отмеченной строки с её секретами, выполняющая любой скрипт, для задачи этой строки`;
+      case "vi":
+        return `Chương trình của mỗi dòng được chọn cùng các bí mật của nó, chạy bất kỳ tập lệnh nào, trong tác vụ của dòng đó`;
+      case "zh-Hans":
+        return `每个已勾选行的程序及其机密，可运行任何脚本，限该行的任务`;
+      case "zh-Hant":
+        return `每個已勾選列的程式及其機密，可執行任何指令碼，限該列的任務`;
+      case "en-XA":
+        return `[Éáçĥ ţîçķéð ŕöŵ'š þŕöĝŕáɱ ŵîţĥ îţš šéçŕéţš, ŕûññîñĝ áñý šçŕîþţ, ƒöŕ ţĥáţ ŕöŵ'š ţášķ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Each ticked row's program with its secrets, running any script, for that row's task‬`;
+    }
+    return `Each ticked row's program with its secrets, running any script, for that row's task`;
+  }
+  function secretsRowsJoined() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `انضم بينما كانت هذه البطاقة تنتظر`;
+      case "de":
+        return `Kam hinzu, während diese Karte wartete`;
+      case "es":
+        return `Se unió mientras esta tarjeta esperaba`;
+      case "fr":
+        return `Ajoutée pendant que cette carte attendait`;
+      case "ja":
+        return `このカードの待機中に追加`;
+      case "ko":
+        return `이 카드가 기다리는 동안 추가됨`;
+      case "pt-BR":
+        return `Entrou enquanto este cartão esperava`;
+      case "ru":
+        return `Добавлено, пока карточка ждала`;
+      case "vi":
+        return `Thêm vào khi thẻ này đang chờ`;
+      case "zh-Hans":
+        return `在此卡片等待时加入`;
+      case "zh-Hant":
+        return `在此卡片等待時加入`;
+      case "en-XA":
+        return `[Ĵöîñéð ŵĥîļé ţĥîš çáŕð ŵáîţéð ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Joined while this card waited‬`;
+    }
+    return `Joined while this card waited`;
+  }
+  function secretsRowsLead() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تنتظر على هذا الحاسوب، الأقدم أولًا. يأتي كل صف محددًا؛ ألغِ تحديد «السماح» لأي صف لا تريد تشغيله.`;
+      case "de":
+        return `Warten auf diesem Computer, älteste zuerst. Jede Zeile ist angehakt; entferne den Haken bei Erlauben, wenn etwas nicht laufen soll.`;
+      case "es":
+        return `Esperan en este ordenador, del más antiguo al más reciente. Cada fila viene marcada; desmarca Permitir en las que no quieras ejecutar.`;
+      case "fr":
+        return `En attente sur cet ordinateur, de la plus ancienne à la plus récente. Chaque ligne est cochée ; décochez Autoriser pour celles que vous ne voulez pas exécuter.`;
+      case "ja":
+        return `このコンピュータで待機中です。古い順に並んでいます。どの行もチェック済みです。実行したくない行は「許可」のチェックを外してください。`;
+      case "ko":
+        return `이 컴퓨터에서 기다리는 중이며 오래된 순서예요. 모든 줄이 선택된 상태로 와요. 실행하지 않을 줄은 허용 선택을 해제하세요.`;
+      case "pt-BR":
+        return `Esperando neste computador, do mais antigo ao mais novo. Cada linha vem marcada; desmarque Permitir nas que você não quer executar.`;
+      case "ru":
+        return `Ждут на этом компьютере, сначала самые старые. Каждая строка отмечена; снимите отметку «Разрешить» там, где запуск не нужен.`;
+      case "vi":
+        return `Đang chờ trên máy tính này, cũ nhất trước. Mỗi dòng đều được chọn sẵn; bỏ chọn Cho phép ở dòng bạn không muốn chạy.`;
+      case "zh-Hans":
+        return `在这台电脑上等待，最早的在前。每一行都已勾选；不想运行的，取消勾选“允许”。`;
+      case "zh-Hant":
+        return `在這台電腦上等待，最早的在前。每一列都已勾選；不想執行的，取消勾選「允許」。`;
+      case "en-XA":
+        return `[Ŵáîţîñĝ öñ ţĥîš çöɱþûţéŕ, öļðéšţ ƒîŕšţ. Éṽéŕý ŕöŵ çöɱéš ţîçķéð; ûñţîçķ Åļļöŵ öñ áñý ýöû ðö ñöţ ŵáñţ ţö ŕûñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Waiting on this computer, oldest first. Every row comes ticked; untick Allow on any you do not want to run.‬`;
+    }
+    return `Waiting on this computer, oldest first. Every row comes ticked; untick Allow on any you do not want to run.`;
+  }
+  function secretsRowsNoneTicked() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يوجد صف محدد، لذا لم يُسمح بشيء. حدد صفًا، أو اختر «ليس الآن».`;
+      case "de":
+        return `Keine Zeile ist angehakt, also wurde nichts erlaubt. Hake eine Zeile an oder wähle Nicht jetzt.`;
+      case "es":
+        return `No hay ninguna fila marcada, así que no se permitió nada. Marca una fila o elige Ahora no.`;
+      case "fr":
+        return `Aucune ligne n’est cochée, donc rien n’a été autorisé. Cochez une ligne ou choisissez Pas maintenant.`;
+      case "ja":
+        return `チェックした行がないため、何も許可していません。行にチェックを入れるか、「今はしない」を選んでください。`;
+      case "ko":
+        return `선택된 줄이 없어서 아무것도 허용하지 않았어요. 줄을 선택하거나 나중에를 고르세요.`;
+      case "pt-BR":
+        return `Nenhuma linha está marcada, então nada foi permitido. Marque uma linha ou escolha Agora não.`;
+      case "ru":
+        return `Ни одна строка не отмечена, поэтому ничего не разрешено. Отметьте строку или выберите «Не сейчас».`;
+      case "vi":
+        return `Không có dòng nào được chọn nên chưa cho phép gì. Hãy chọn một dòng hoặc chọn Để sau.`;
+      case "zh-Hans":
+        return `没有勾选任何行，因此没有允许任何使用。请勾选一行，或选择“暂不”。`;
+      case "zh-Hant":
+        return `沒有勾選任何列，因此沒有允許任何使用。請勾選一列，或選擇「暫時不要」。`;
+      case "en-XA":
+        return `[Ñö ŕöŵ îš ţîçķéð, šö ñöţĥîñĝ ŵáš áļļöŵéð. Ţîçķ á ŕöŵ, öŕ çĥööšé Ñöţ ñöŵ. ~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮No row is ticked, so nothing was allowed. Tick a row, or choose Not now.‬`;
+    }
+    return `No row is ticked, so nothing was allowed. Tick a row, or choose Not now.`;
+  }
+  function secretsRowsOf() {
+    switch (currentLanguage()) {
+      case "ar":
+        return ` من `;
+      case "de":
+        return ` von `;
+      case "es":
+        return ` de `;
+      case "fr":
+        return ` sur `;
+      case "ja":
+        return ` / `;
+      case "ko":
+        return ` / `;
+      case "pt-BR":
+        return ` de `;
+      case "ru":
+        return ` из `;
+      case "vi":
+        return ` / `;
+      case "zh-Hans":
+        return ` / `;
+      case "zh-Hant":
+        return ` / `;
+      case "en-XA":
+        return `[ öƒ  ~~]`;
+      case "ar-XB":
+        return `‮ of ‬`;
+    }
+    return ` of `;
+  }
+  function secretsRowsOn(input2) {
+    const computer = input2.computer;
+    switch (currentLanguage()) {
+      case "ar":
+        return `على ${computer}`;
+      case "de":
+        return `Auf ${computer}`;
+      case "es":
+        return `En ${computer}`;
+      case "fr":
+        return `Sur ${computer}`;
+      case "ja":
+        return `${computer} で`;
+      case "ko":
+        return `${computer}에서`;
+      case "pt-BR":
+        return `Em ${computer}`;
+      case "ru":
+        return `На ${computer}`;
+      case "vi":
+        return `Trên ${computer}`;
+      case "zh-Hans":
+        return `在 ${computer} 上`;
+      case "zh-Hant":
+        return `在 ${computer} 上`;
+      case "en-XA":
+        return `[Öñ ${computer} ~]`;
+      case "ar-XB":
+        return `‮On ‬${computer}`;
+    }
+    return `On ${computer}`;
+  }
+  function secretsRowsOnce() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `كل تشغيل محدد، هذه المرة فقط`;
+      case "de":
+        return `Jeder angehakte Lauf, nur dieses Mal`;
+      case "es":
+        return `Cada ejecución marcada, solo esta vez`;
+      case "fr":
+        return `Chaque exécution cochée, cette fois seulement`;
+      case "ja":
+        return `チェックした各実行を今回だけ`;
+      case "ko":
+        return `선택한 각 실행을 이번 한 번만`;
+      case "pt-BR":
+        return `Cada execução marcada, só desta vez`;
+      case "ru":
+        return `Каждый отмеченный запуск, только в этот раз`;
+      case "vi":
+        return `Mỗi lần chạy được chọn, chỉ lần này`;
+      case "zh-Hans":
+        return `每个已勾选的运行，仅此一次`;
+      case "zh-Hant":
+        return `每個已勾選的執行，僅此一次`;
+      case "en-XA":
+        return `[Éáçĥ ţîçķéð ŕûñ, ţĥîš öñçé ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Each ticked run, this once‬`;
+    }
+    return `Each ticked run, this once`;
+  }
+  function secretsRowsTicked() {
+    switch (currentLanguage()) {
+      case "ar":
+        return ` محددة`;
+      case "de":
+        return ` angehakt`;
+      case "es":
+        return ` marcadas`;
+      case "fr":
+        return ` cochées`;
+      case "ja":
+        return ` 件チェック済み`;
+      case "ko":
+        return `개 선택됨`;
+      case "pt-BR":
+        return ` marcadas`;
+      case "ru":
+        return ` отмечено`;
+      case "vi":
+        return ` dòng được chọn`;
+      case "zh-Hans":
+        return ` 行已勾选`;
+      case "zh-Hant":
+        return ` 列已勾選`;
+      case "en-XA":
+        return `[ ţîçķéð ~~~]`;
+      case "ar-XB":
+        return `‮ ticked‬`;
+    }
+    return ` ticked`;
+  }
+  function secretsRowsTitle(input2) {
+    const count = formatNumber(input2.count);
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input2.count)) {
+          case "zero":
+            return `هل تعطي الأسرار إلى ${count} برنامج؟`;
+          case "one":
+            return `هل تعطي الأسرار إلى برنامج واحد؟`;
+          case "two":
+            return `هل تعطي الأسرار إلى برنامجين؟`;
+          case "few":
+            return `هل تعطي الأسرار إلى ${count} برامج؟`;
+          case "many":
+            return `هل تعطي الأسرار إلى ${count} برنامجًا؟`;
+          default:
+            return `هل تعطي الأسرار إلى ${count} برنامج؟`;
+        }
+      case "de":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Geheimnisse an ${count} Programm geben?`;
+          default:
+            return `Geheimnisse an ${count} Programme geben?`;
+        }
+      case "es":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `¿Dar secretos a ${count} programa?`;
+          case "many":
+            return `¿Dar secretos a ${count} programas?`;
+          default:
+            return `¿Dar secretos a ${count} programas?`;
+        }
+      case "fr":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Donner des secrets à ${count} programme ?`;
+          case "many":
+            return `Donner des secrets à ${count} programmes ?`;
+          default:
+            return `Donner des secrets à ${count} programmes ?`;
+        }
+      case "ja":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count} 個のプログラムにシークレットを渡しますか？`;
+        }
+      case "ko":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count}개 프로그램에 비밀 정보를 줄까요?`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Dar segredos a ${count} programa?`;
+          case "many":
+            return `Dar segredos a ${count} programas?`;
+          default:
+            return `Dar segredos a ${count} programas?`;
+        }
+      case "ru":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Передать секреты ${count} программе?`;
+          case "few":
+            return `Передать секреты ${count} программам?`;
+          case "many":
+            return `Передать секреты ${count} программам?`;
+          default:
+            return `Передать секреты ${count} программам?`;
+        }
+      case "vi":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `Cấp bí mật cho ${count} chương trình?`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `将机密交给 ${count} 个程序？`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `將機密交給 ${count} 個程式？`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `[Ĝîṽé šéçŕéţš ţö ${count} þŕöĝŕáɱ? ~~~~~~~~~]`;
+          default:
+            return `[Ĝîṽé šéçŕéţš ţö ${count} þŕöĝŕáɱš? ~~~~~~~~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `‮Give secrets to ‬${count}‮ program?‬`;
+          default:
+            return `‮Give secrets to ‬${count}‮ programs?‬`;
+        }
+    }
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `Give secrets to ${count} program?`;
+      default:
+        return `Give secrets to ${count} programs?`;
+    }
   }
   function secretsWindowAdded(input2) {
     const computer = input2.computer;
@@ -195270,6 +196178,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     riskUndoLow,
     riskUndoMedium,
     secretsAllowAlways,
+    secretsAllowEachTask,
     secretsAllowOnce,
     secretsAllowShort,
     secretsAllowTask,
@@ -195399,6 +196308,24 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     secretsPcNotConfirmed,
     secretsPcNotSetUp,
     secretsPcSaveOnHome,
+    secretsRowsAllow,
+    secretsRowsAlways,
+    secretsRowsAskedBy,
+    secretsRowsConfirm,
+    secretsRowsConfirmAlways,
+    secretsRowsConfirmElsewhere,
+    secretsRowsConfirmOnce,
+    secretsRowsConfirmTask,
+    secretsRowsDeny,
+    secretsRowsEachTask,
+    secretsRowsJoined,
+    secretsRowsLead,
+    secretsRowsNoneTicked,
+    secretsRowsOf,
+    secretsRowsOn,
+    secretsRowsOnce,
+    secretsRowsTicked,
+    secretsRowsTitle,
     secretsWindowAdded,
     secretsWindowApprover,
     secretsWindowCancelled,
@@ -200789,6 +201716,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "riskUndoLow": [],
     "riskUndoMedium": [],
     "secretsAllowAlways": [],
+    "secretsAllowEachTask": [],
     "secretsAllowOnce": [],
     "secretsAllowShort": ["minutes"],
     "secretsAllowTask": [],
@@ -200918,6 +201846,24 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "secretsPcNotConfirmed": [],
     "secretsPcNotSetUp": ["home"],
     "secretsPcSaveOnHome": ["home"],
+    "secretsRowsAllow": [],
+    "secretsRowsAlways": [],
+    "secretsRowsAskedBy": ["task"],
+    "secretsRowsConfirm": [],
+    "secretsRowsConfirmAlways": ["count"],
+    "secretsRowsConfirmElsewhere": ["devices"],
+    "secretsRowsConfirmOnce": ["count"],
+    "secretsRowsConfirmTask": ["count"],
+    "secretsRowsDeny": [],
+    "secretsRowsEachTask": [],
+    "secretsRowsJoined": [],
+    "secretsRowsLead": [],
+    "secretsRowsNoneTicked": [],
+    "secretsRowsOf": [],
+    "secretsRowsOn": ["computer"],
+    "secretsRowsOnce": [],
+    "secretsRowsTicked": [],
+    "secretsRowsTitle": ["count"],
     "secretsWindowAdded": ["computer", "secret"],
     "secretsWindowApprover": ["computer", "device"],
     "secretsWindowCancelled": ["computer", "secret"],

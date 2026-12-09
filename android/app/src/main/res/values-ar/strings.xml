@@ -5024,6 +5024,7 @@
     <string name="riskUndoLow">يُلغى التغيير وينتهي الأمر</string>
     <string name="riskUndoMedium">يحتاج خطوة: نُقلت بيانات أو إعدادات محفوظة</string>
     <string name="secretsAllowAlways">السماح دائمًا</string>
+    <string name="secretsAllowEachTask">السماح لكل مهمة</string>
     <string name="secretsAllowOnce">هذه المرة فقط</string>
     <plurals name="secretsAllowShort">
         <item quantity="zero">السماح لمدة %1$s دقيقة</item>
@@ -5195,6 +5196,52 @@
     <string name="secretsPcNotConfirmed">لم يُسمح بشيء. لم يؤكد Windows Hello أنك أنت.</string>
     <string name="secretsPcNotSetUp">لا يوافق هذا الحاسوب على استخدام الأسرار. لإعداده، شغّل يوافق على استخدام الأسرار في صفّه ضمن الإعدادات، الأجهزة، ثم أكّد ذلك على %1$s.</string>
     <string name="secretsPcSaveOnHome">احفظ قرارًا على %1$s. يستطيع هذا الحاسوب السماح باستخدام واحد في كل مرة.</string>
+    <string name="secretsRowsAllow">السماح</string>
+    <string name="secretsRowsAlways">كل تشغيل محدد بعينه، من أي مهمة، حتى تزيله من الإعدادات</string>
+    <string name="secretsRowsAskedBy">المهمة: %1$s</string>
+    <string name="secretsRowsConfirm">تأكيد واحد ببصمتك أو كلمة السر يسمح بكل الصفوف المحددة. أي استخدام يصل بعد أن تنظر يطلب مرة أخرى.</string>
+    <plurals name="secretsRowsConfirmAlways">
+        <item quantity="zero">السماح بـ %1$s استخدام للأسرار كما يعرضها Infinitary الآن وفي كل مرة يُطلب فيها مجددًا.</item>
+        <item quantity="one">السماح باستخدام الأسرار المعروض في Infinitary الآن وفي كل مرة يُطلب فيها مجددًا.</item>
+        <item quantity="two">السماح باستخدامي الأسرار المعروضين في Infinitary الآن وفي كل مرة يُطلب فيها أي منهما مجددًا.</item>
+        <item quantity="few">السماح بـ %1$s استخدامات للأسرار كما يعرضها Infinitary الآن وفي كل مرة يُطلب فيها أي منها مجددًا.</item>
+        <item quantity="many">السماح بـ %1$s استخدامًا للأسرار كما يعرضها Infinitary الآن وفي كل مرة يُطلب فيها أي منها مجددًا.</item>
+        <item quantity="other">السماح بـ %1$s استخدام للأسرار كما يعرضها Infinitary الآن وفي كل مرة يُطلب فيها أي منها مجددًا.</item>
+    </plurals>
+    <string name="secretsRowsConfirmElsewhere">لا يستطيع هذا الحاسوب التأكد من أنك أنت، لذا اسمح من %1$s: كل «هذه المرة فقط» هناك تسمح بأقدم صف محدد.</string>
+    <plurals name="secretsRowsConfirmOnce">
+        <item quantity="zero">السماح مرة واحدة بـ %1$s استخدام للأسرار كما يعرضها Infinitary.</item>
+        <item quantity="one">السماح مرة واحدة باستخدام واحد للأسرار كما يعرضه Infinitary.</item>
+        <item quantity="two">السماح مرة واحدة باستخدامين للأسرار كما يعرضهما Infinitary.</item>
+        <item quantity="few">السماح مرة واحدة بـ %1$s استخدامات للأسرار كما يعرضها Infinitary.</item>
+        <item quantity="many">السماح مرة واحدة بـ %1$s استخدامًا للأسرار كما يعرضها Infinitary.</item>
+        <item quantity="other">السماح مرة واحدة بـ %1$s استخدام للأسرار كما يعرضها Infinitary.</item>
+    </plurals>
+    <plurals name="secretsRowsConfirmTask">
+        <item quantity="zero">السماح لـ %1$s برنامج معروض في Infinitary باستخدام أسراره حتى نهاية مهمته.</item>
+        <item quantity="one">السماح للبرنامج المعروض في Infinitary باستخدام أسراره حتى نهاية مهمته.</item>
+        <item quantity="two">السماح للبرنامجين المعروضين في Infinitary باستخدام أسرارهما حتى نهاية مهمتيهما.</item>
+        <item quantity="few">السماح لـ %1$s برامج معروضة في Infinitary باستخدام أسرارها حتى نهاية مهامها.</item>
+        <item quantity="many">السماح لـ %1$s برنامجًا معروضًا في Infinitary باستخدام أسرارها حتى نهاية مهامها.</item>
+        <item quantity="other">السماح لـ %1$s برنامج معروض في Infinitary باستخدام أسرارها حتى نهاية مهامها.</item>
+    </plurals>
+    <string name="secretsRowsDeny">يرفض كل الصفوف، ويعلم بذلك كل زميل في الطاقم</string>
+    <string name="secretsRowsEachTask">برنامج كل صف محدد مع أسراره، مهما كان البرنامج النصي، لمهمة ذلك الصف</string>
+    <string name="secretsRowsJoined">انضم بينما كانت هذه البطاقة تنتظر</string>
+    <string name="secretsRowsLead">تنتظر على هذا الحاسوب، الأقدم أولًا. يأتي كل صف محددًا؛ ألغِ تحديد «السماح» لأي صف لا تريد تشغيله.</string>
+    <string name="secretsRowsNoneTicked">لا يوجد صف محدد، لذا لم يُسمح بشيء. حدد صفًا، أو اختر «ليس الآن».</string>
+    <string name="secretsRowsOf">\u0020من\u0020</string>
+    <string name="secretsRowsOn">على %1$s</string>
+    <string name="secretsRowsOnce">كل تشغيل محدد، هذه المرة فقط</string>
+    <string name="secretsRowsTicked">\u0020محددة</string>
+    <plurals name="secretsRowsTitle">
+        <item quantity="zero">هل تعطي الأسرار إلى %1$s برنامج؟</item>
+        <item quantity="one">هل تعطي الأسرار إلى برنامج واحد؟</item>
+        <item quantity="two">هل تعطي الأسرار إلى برنامجين؟</item>
+        <item quantity="few">هل تعطي الأسرار إلى %1$s برامج؟</item>
+        <item quantity="many">هل تعطي الأسرار إلى %1$s برنامجًا؟</item>
+        <item quantity="other">هل تعطي الأسرار إلى %1$s برنامج؟</item>
+    </plurals>
     <string name="secretsWindowAdded">أضاف %1$s ‏%2$s إلى الأسرار.</string>
     <string name="secretsWindowApprover">أكّد %1$s أن %2$s يوافق على استخدامات الأسرار.</string>
     <string name="secretsWindowCancelled">ألغى %1$s الطلب المنتظر لـ %2$s.</string>

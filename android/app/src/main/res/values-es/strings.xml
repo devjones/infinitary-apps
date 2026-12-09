@@ -4541,6 +4541,7 @@
     <string name="riskUndoLow">se revierte y listo</string>
     <string name="riskUndoMedium">requiere un paso: datos o ajustes guardados movidos</string>
     <string name="secretsAllowAlways">Permitir siempre</string>
+    <string name="secretsAllowEachTask">Permitir para cada tarea</string>
     <string name="secretsAllowOnce">Solo esta vez</string>
     <plurals name="secretsAllowShort">
         <item quantity="one">Permitir durante %1$s minuto</item>
@@ -4694,6 +4695,40 @@
     <string name="secretsPcNotConfirmed">No se permitió nada. Windows Hello no confirmó que eres tú.</string>
     <string name="secretsPcNotSetUp">Este PC no aprueba usos de secretos. Para configurarlo, activa Aprueba usos de secretos en su fila en Ajustes, Dispositivos, y luego confírmalo en %1$s.</string>
     <string name="secretsPcSaveOnHome">Guarda una decisión en %1$s. Este PC puede permitir un uso cada vez.</string>
+    <string name="secretsRowsAllow">Permitir</string>
+    <string name="secretsRowsAlways">Cada ejecución marcada exacta, desde cualquier tarea, hasta que la quites en Configuración</string>
+    <string name="secretsRowsAskedBy">Tarea: %1$s</string>
+    <string name="secretsRowsConfirm">Una sola confirmación con tu huella digital o tu contraseña permite cada fila marcada. Un uso que llegue después de mirar vuelve a preguntar.</string>
+    <plurals name="secretsRowsConfirmAlways">
+        <item quantity="one">Permitir el %1$s uso exacto de Secretos que muestra Infinitary ahora y cada vez que se vuelva a pedir.</item>
+        <item quantity="many">Permitir los %1$s usos exactos de Secretos que muestra Infinitary ahora y cada vez que se vuelvan a pedir.</item>
+        <item quantity="other">Permitir los %1$s usos exactos de Secretos que muestra Infinitary ahora y cada vez que se vuelvan a pedir.</item>
+    </plurals>
+    <string name="secretsRowsConfirmElsewhere">Este ordenador no puede confirmar que eres tú, así que permítelo desde %1$s: cada Solo esta vez allí permite la fila marcada más antigua.</string>
+    <plurals name="secretsRowsConfirmOnce">
+        <item quantity="one">Permitir una vez el %1$s uso exacto de Secretos que muestra Infinitary.</item>
+        <item quantity="many">Permitir una vez los %1$s usos exactos de Secretos que muestra Infinitary.</item>
+        <item quantity="other">Permitir una vez los %1$s usos exactos de Secretos que muestra Infinitary.</item>
+    </plurals>
+    <plurals name="secretsRowsConfirmTask">
+        <item quantity="one">Permitir que el %1$s programa que muestra Infinitary use sus secretos el resto de su tarea.</item>
+        <item quantity="many">Permitir que los %1$s programas que muestra Infinitary usen sus secretos el resto de sus tareas.</item>
+        <item quantity="other">Permitir que los %1$s programas que muestra Infinitary usen sus secretos el resto de sus tareas.</item>
+    </plurals>
+    <string name="secretsRowsDeny">Rechaza todas las filas; cada tripulante lo sabrá</string>
+    <string name="secretsRowsEachTask">El programa de cada fila marcada con sus secretos, con cualquier script, para la tarea de esa fila</string>
+    <string name="secretsRowsJoined">Se unió mientras esta tarjeta esperaba</string>
+    <string name="secretsRowsLead">Esperan en este ordenador, del más antiguo al más reciente. Cada fila viene marcada; desmarca Permitir en las que no quieras ejecutar.</string>
+    <string name="secretsRowsNoneTicked">No hay ninguna fila marcada, así que no se permitió nada. Marca una fila o elige Ahora no.</string>
+    <string name="secretsRowsOf">\u0020de\u0020</string>
+    <string name="secretsRowsOn">En %1$s</string>
+    <string name="secretsRowsOnce">Cada ejecución marcada, solo esta vez</string>
+    <string name="secretsRowsTicked">\u0020marcadas</string>
+    <plurals name="secretsRowsTitle">
+        <item quantity="one">¿Dar secretos a %1$s programa?</item>
+        <item quantity="many">¿Dar secretos a %1$s programas?</item>
+        <item quantity="other">¿Dar secretos a %1$s programas?</item>
+    </plurals>
     <string name="secretsWindowAdded">%1$s añadió %2$s a Secretos.</string>
     <string name="secretsWindowApprover">%1$s confirmó que %2$s aprueba usos de Secretos.</string>
     <string name="secretsWindowCancelled">%1$s canceló la solicitud pendiente de %2$s.</string>

@@ -20,6 +20,7 @@ import {
   SECRET_PC_WORDS,
   SECRETS_WORDS,
   type SecretEntryInput,
+  secretRowField,
 } from "@shared/secrets";
 import { describe, expect, it, vi } from "vitest";
 import { disposableCustody } from "../../../tests/helpers/disposableCustody";
@@ -296,6 +297,46 @@ describe("a Mac that approves Secrets uses for another computer", () => {
     const deny = w.pass(SECRETS_WORDS.deny);
     expect(await mac.act(deny.card, deny.action)).toBeUndefined();
     expect(w.sent).toHaveLength(1);
+  });
+
+  // INF-10968's plan, part 1: until approving devices answer several rows at
+  // once, a Mac window signs a shared card's rows one per press, oldest
+  // ticked row first, and never a row the press read unticked.
+  it("signs a shared card's oldest ticked row per press, skipping an unticked one", async () => {
+    const w = world();
+    await w.settings.put(INPUT);
+    const mac = w.approver();
+    await (await setUp(w, mac)).confirm();
+    const cwd = realpathSync(scratchDir("mac-approver-rows-"));
+    const crew = (task: string) =>
+      w.settings.commandFor({ task }).inject({
+        id: `check-${task}`,
+        reason: "Check the planning key",
+        cwd,
+        argv: ["/bin/sh", "-c", "exit 0", task],
+        env: { SERVICE_TOKEN: "calendar" },
+      });
+    const [a, b, c] = [await crew("task-a"), await crew("task-b"), await crew("task-c")];
+    const card = w.cards.at(-1);
+    expect(card?.title).toBe("Give secrets to 3 programs?");
+    await mac.refresh();
+    const allow = w.pass(SECRETS_WORDS.once, card);
+    const boxes = (unticked: string[]) => ({
+      answers: [a, b, c].map(({ request }) => ({
+        name: secretRowField(request),
+        values: unticked.includes(request) ? [] : ["allow"],
+        changed: unticked.includes(request),
+      })),
+    });
+    expect(await mac.act(allow.card, allow.action, boxes([a.request]))).toEqual({});
+    await vi.waitFor(async () => expect(await w.state(b.request)).toBe("completed"));
+    expect(await w.state(a.request)).toBe("waiting");
+    expect(await w.state(c.request)).toBe("waiting");
+    const again = w.pass(SECRETS_WORDS.once);
+    expect(await mac.act(again.card, again.action, boxes([a.request]))).toEqual({});
+    await vi.waitFor(async () => expect(await w.state(c.request)).toBe("completed"));
+    expect(await w.state(a.request)).toBe("waiting");
+    expect(w.macConfirms()).toBe(2);
   });
 
   it("refuses an Allow on a Mac never set up, and the home does not take that press as its own", async () => {

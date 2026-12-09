@@ -8,11 +8,13 @@ import {
   SECRET_DEVICE_WORDS,
   SECRET_MAC_WORDS,
   SECRET_PC_WORDS,
+  SECRET_USE_CARD,
   type SecretAction,
   type SecretApprovals,
   type SecretDecision,
   type SecretEnrollConfirm,
   type SecretsView,
+  secretRowReading,
   secretUseAnswerOf,
 } from "@shared/secrets";
 import { escapeCardText } from "../../core/orchestrator/cardText";
@@ -106,7 +108,6 @@ export type MacApproverOptions = {
 type ShownCard = { id?: unknown; body?: unknown; actions?: unknown };
 type ShownAction = { id?: unknown; default?: unknown; variant?: unknown };
 
-const USE_CARD = "card-secrets-use-";
 const ENROLL_CARD = "card-secrets-enroll-";
 /** The Confirm this window adds to a setup card the home hands to it; never an action of the home's own. */
 const CONFIRM_HERE = "secret-enroll-confirm-here";
@@ -340,7 +341,7 @@ export class MacApprover {
                 ? shown.body
                 : `${shown.body}<p>${escapeCardText(this.notApproving(this.options.home()))}</p>`,
             };
-      if (!shown.id.startsWith(USE_CARD) || !Array.isArray(shown.actions)) return card;
+      if (!shown.id.startsWith(SECRET_USE_CARD) || !Array.isArray(shown.actions)) return card;
       const offered = (shown.actions as ShownAction[]).filter((action) => {
         const answer = typeof action.id === "string" ? secretUseAnswerOf(action.id) : undefined;
         return answer === "deny" || (answer === "allow-once" && this.approves);
@@ -408,9 +409,13 @@ export class MacApprover {
    * A press on a use card's Allow, answered here with this Mac's signature;
    * undefined for every other press, which goes to the home as it is.
    */
-  async act(card: string, action: string): Promise<{ refusal?: string } | undefined> {
+  async act(
+    card: string,
+    action: string,
+    value?: unknown,
+  ): Promise<{ refusal?: string } | undefined> {
     if (action === CONFIRM_HERE) return this.confirmSetUp(card);
-    if (!card.startsWith(USE_CARD)) return undefined;
+    if (!card.startsWith(SECRET_USE_CARD)) return undefined;
     const answer = secretUseAnswerOf(action);
     if (!answer || answer === "deny") return undefined;
     const home = this.options.home();
@@ -423,10 +428,21 @@ export class MacApprover {
     ])) as SecretApprovals;
     if (!approvals.device || approvals.device.key !== held.publicKey || !approvals.home)
       return { refusal: this.notApproving(home) };
-    // A card a later ask revised in place names that ask's use, never the card's first.
+    // A card a later ask revised in place names that ask's use, never the card's
+    // first. A card listing several uses signs its oldest row still ticked, one
+    // per press (docs/secrets.md, "Uses that wait together").
+    const answers = rowAnswers(value);
     const waiting =
-      approvals.waiting.find((use) => use.card === card) ??
-      approvals.waiting.find((use) => use.request === card.slice(USE_CARD.length));
+      approvals.waiting.find(
+        (use) =>
+          use.card === card &&
+          !["unticked", "unreadable"].includes(secretRowReading(answers, use.request)),
+      ) ??
+      approvals.waiting.find(
+        (use) =>
+          use.request === card.slice(SECRET_USE_CARD.length) &&
+          secretRowReading(answers, use.request) !== "unticked",
+      );
     if (!waiting?.nonce) return { refusal: SECRET_MAC_WORDS.gone };
     const request = waiting.request;
     const signature = await this.sign(
@@ -690,4 +706,17 @@ export class MacApprover {
     if (made) this.held = made;
     return made;
   }
+}
+
+/** A footer press's row answers, as the card's chrome sends them with its value. */
+function rowAnswers(value: unknown): { name: string; values: string[] }[] | undefined {
+  if (typeof value !== "object" || value === null || !("answers" in value)) return undefined;
+  const { answers } = value as { answers: unknown };
+  if (!Array.isArray(answers)) return undefined;
+  return answers.filter(
+    (one): one is { name: string; values: string[] } =>
+      typeof one?.name === "string" &&
+      Array.isArray(one.values) &&
+      one.values.every((v: unknown) => typeof v === "string"),
+  );
 }

@@ -394,6 +394,35 @@ import Testing
         #expect(secrets.use(card: "card-secrets-use-7f3a") == nil)
     }
 
+    /// INF-10968's plan, part 1: until approving devices answer several rows at once, a press on a card listing
+    /// several crew uses answers its oldest row the press did not read unticked, one per press, and its Not now is
+    /// the card's own.
+    @Test func aSharedCardAnswersItsOldestRowNotUnticked() async throws {
+        let home = Home()
+        let row: (String) -> [String: Any] = { request in [
+            "request": request, "card": "card-secrets-use-7f3a", "digest": "5b0c1d", "expires": 1792900300000,
+            "nonce": NSNull(), "reason": "Publish the staging build", "recipient": "Staging deploy check",
+            "task": "Publish the staging build",
+            "secrets": [["ref": "notes", "label": "Notes key", "version": 2, "environment": ""]],
+            "facts": [],
+        ] }
+        home.waiting = [row("7f3a"), row("8c21"), row("9d40")]
+        let secrets = Self.secrets(home, ApprovalStorageTests.Keychain())
+        await secrets.read()
+        let box: (String, Bool) -> PhoneJSON = { request, ticked in
+            .object(["name": .string("inf-secret-allow-\(request)"), "values": .array(ticked ? [.string("allow")] : [])])
+        }
+        #expect(secrets.use(card: "card-secrets-use-7f3a")?.request == "7f3a")
+        #expect(secrets.use(card: "card-secrets-use-7f3a", answers: [box("7f3a", false), box("8c21", true)])?.request == "8c21")
+        #expect(secrets.use(card: "card-secrets-use-7f3a", answers: [box("7f3a", false), box("8c21", false)])?.request == "9d40")
+        #expect(secrets.use(card: "card-secrets-use-7f3a", answers: [box("7f3a", false), box("8c21", false), box("9d40", false)]) == nil)
+        // Its Not now is the card's own, which refuses every row; a card of one use keeps the phone's own refusal.
+        #expect(secrets.shares(card: "card-secrets-use-7f3a"))
+        home.waiting = [row("7f3a")]
+        await secrets.read()
+        #expect(!secrets.shares(card: "card-secrets-use-7f3a"))
+    }
+
     /// INF-9917, grown from outside report #347 ("on the phone without naming which device"): a computer that cannot
     /// confirm the person can neither allow nor set this phone up, so the line under a use and a press of Allow once
     /// name the phones and Macs that can, never that computer; with none, the computer's card says so and the phone

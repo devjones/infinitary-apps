@@ -4011,6 +4011,102 @@
       <string>هل تضيف %1$ld سر؟</string>
     </dict>
   </dict>
+  <key>secretsRowsConfirmAlways</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>السماح بـ %1$ld استخدام للأسرار كما يعرضها Infinitary الآن وفي كل مرة يُطلب فيها مجددًا.</string>
+      <key>one</key>
+      <string>السماح باستخدام الأسرار المعروض في Infinitary الآن وفي كل مرة يُطلب فيها مجددًا.</string>
+      <key>two</key>
+      <string>السماح باستخدامي الأسرار المعروضين في Infinitary الآن وفي كل مرة يُطلب فيها أي منهما مجددًا.</string>
+      <key>few</key>
+      <string>السماح بـ %1$ld استخدامات للأسرار كما يعرضها Infinitary الآن وفي كل مرة يُطلب فيها أي منها مجددًا.</string>
+      <key>many</key>
+      <string>السماح بـ %1$ld استخدامًا للأسرار كما يعرضها Infinitary الآن وفي كل مرة يُطلب فيها أي منها مجددًا.</string>
+      <key>other</key>
+      <string>السماح بـ %1$ld استخدام للأسرار كما يعرضها Infinitary الآن وفي كل مرة يُطلب فيها أي منها مجددًا.</string>
+    </dict>
+  </dict>
+  <key>secretsRowsConfirmOnce</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>السماح مرة واحدة بـ %1$ld استخدام للأسرار كما يعرضها Infinitary.</string>
+      <key>one</key>
+      <string>السماح مرة واحدة باستخدام واحد للأسرار كما يعرضه Infinitary.</string>
+      <key>two</key>
+      <string>السماح مرة واحدة باستخدامين للأسرار كما يعرضهما Infinitary.</string>
+      <key>few</key>
+      <string>السماح مرة واحدة بـ %1$ld استخدامات للأسرار كما يعرضها Infinitary.</string>
+      <key>many</key>
+      <string>السماح مرة واحدة بـ %1$ld استخدامًا للأسرار كما يعرضها Infinitary.</string>
+      <key>other</key>
+      <string>السماح مرة واحدة بـ %1$ld استخدام للأسرار كما يعرضها Infinitary.</string>
+    </dict>
+  </dict>
+  <key>secretsRowsConfirmTask</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>السماح لـ %1$ld برنامج معروض في Infinitary باستخدام أسراره حتى نهاية مهمته.</string>
+      <key>one</key>
+      <string>السماح للبرنامج المعروض في Infinitary باستخدام أسراره حتى نهاية مهمته.</string>
+      <key>two</key>
+      <string>السماح للبرنامجين المعروضين في Infinitary باستخدام أسرارهما حتى نهاية مهمتيهما.</string>
+      <key>few</key>
+      <string>السماح لـ %1$ld برامج معروضة في Infinitary باستخدام أسرارها حتى نهاية مهامها.</string>
+      <key>many</key>
+      <string>السماح لـ %1$ld برنامجًا معروضًا في Infinitary باستخدام أسرارها حتى نهاية مهامها.</string>
+      <key>other</key>
+      <string>السماح لـ %1$ld برنامج معروض في Infinitary باستخدام أسرارها حتى نهاية مهامها.</string>
+    </dict>
+  </dict>
+  <key>secretsRowsTitle</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>هل تعطي الأسرار إلى %1$ld برنامج؟</string>
+      <key>one</key>
+      <string>هل تعطي الأسرار إلى برنامج واحد؟</string>
+      <key>two</key>
+      <string>هل تعطي الأسرار إلى برنامجين؟</string>
+      <key>few</key>
+      <string>هل تعطي الأسرار إلى %1$ld برامج؟</string>
+      <key>many</key>
+      <string>هل تعطي الأسرار إلى %1$ld برنامجًا؟</string>
+      <key>other</key>
+      <string>هل تعطي الأسرار إلى %1$ld برنامج؟</string>
+    </dict>
+  </dict>
   <key>settingsAccountsCount</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
