@@ -4,7 +4,7 @@ import { basename, dirname, join } from "node:path";
 import { APP_IDENTITIES, SPELLINGS, type Spelling } from "@shared/codeNames";
 import type { BuildFlavor } from "@shared/userDataFolders";
 import { readInstalled, type Service } from "../helper/background";
-import { isLinuxCheckoutLaunch, mountedAppImageLaunch } from "../helper/launcher";
+import { isLinuxCheckoutLaunch } from "../helper/launcher";
 import { folderHolder, holderAlive, processAlive, STOPPED_RUN_WAIT_MS } from "../helper/lock";
 import { loginAgentFile, sessionAgentFile } from "../helper/runAgent";
 import { hostEnv } from "../hostEnv";
@@ -155,17 +155,19 @@ function run(program: string, args: readonly string[]): Promise<string | null> {
 export async function processCommand(
   pid: number,
   platform: NodeJS.Platform,
+  procRoot = "/proc",
 ): Promise<ProcessCommand | null> {
   if (platform === "linux") {
     try {
-      const [program, ...args] = readFileSync(`/proc/${pid}/cmdline`, "utf8")
+      const proc = join(procRoot, String(pid));
+      const [program, ...args] = readFileSync(join(proc, "cmdline"), "utf8")
         .split("\0")
         .filter((part) => part !== "");
       if (!program) return null;
-      if (basename(dirname(program)).startsWith(".mount_")) {
-        const appImage = mountedAppImageLaunch(pid, program);
-        return appImage ? { program, args, appImage } : null;
-      }
+      // Mount metadata and APPIMAGE name a mount and a file independently, not its backing image.
+      const executable = readlinkSync(join(proc, "exe"));
+      if ([program, executable].some((path) => basename(dirname(path)).startsWith(".mount_")))
+        return null;
       return { program, args };
     } catch {
       return null;

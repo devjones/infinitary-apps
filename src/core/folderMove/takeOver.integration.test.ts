@@ -1,5 +1,12 @@
 import { type ChildProcess, spawn } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, rmdirSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  rmdirSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { basename, join } from "node:path";
 import { workLabelOf } from "@shared/codeNames";
 import { afterEach, describe, expect, it } from "vitest";
@@ -14,6 +21,7 @@ import { isProfileRetired } from "../storage/retiredProfile";
 import { runMove } from "./move";
 import {
   olderRunAgent,
+  processCommand,
   runsUnderAgent,
   stopOlderCopyNow,
   type TakeOverDeps,
@@ -140,6 +148,29 @@ async function started(from: string, words: string[], options?: { stubborn?: boo
 }
 
 describe("taking over from the older copy that holds the saved work", () => {
+  // docs/saved-data-compatibility.md: a mounted payload is not proof of the outer executable.
+  it("does not identify a mounted AppImage payload as an owned Linux process", async () => {
+    const proc = scratchDir("infinitary-proc-");
+    const pid = 24_580;
+    const entry = join(proc, String(pid));
+    mkdirSync(entry);
+    const payload = "/tmp/.mount_infini3JPX0B/infinitary";
+    symlinkSync(payload, join(entry, "exe"));
+    writeFileSync(join(entry, "cmdline"), `${payload}\0work\0run\0`);
+    await expect(processCommand(pid, "linux", proc)).resolves.toBeNull();
+
+    const installed = "/opt/infinitary/infinitary";
+    writeFileSync(join(entry, "cmdline"), `${installed}\0work\0run\0`);
+    await expect(processCommand(pid, "linux", proc)).resolves.toBeNull();
+    const direct = join(proc, String(pid + 1));
+    mkdirSync(direct);
+    symlinkSync(installed, join(direct, "exe"));
+    writeFileSync(join(direct, "cmdline"), `${installed}\0work\0run\0`);
+    await expect(processCommand(pid + 1, "linux", proc)).resolves.toEqual({
+      program: installed,
+      args: ["work", "run"],
+    });
+  });
   afterEach(() => {
     for (const holder of holders.splice(0)) if (stillRunning(holder)) holder.child.kill("SIGKILL");
   });

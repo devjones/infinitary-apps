@@ -168,7 +168,9 @@ Whenever the hand-over ends without moving before anything was committed - Quit,
 The work run starts them again only when it ends without the work, to be started again itself; when it carries the work on from the older folder instead, the older agent stays let go, so the two do not take turns at the folder.
 Once the move committed, the older folder is a frozen recovery copy, and nothing starts on it again.
 Once the work is in, the hand-over hands the background to Infinitary's label, set up anew from the moved folder, and the older agent and its file go, as the work run's move does (`handBackgroundOver`, `docs/helper.md`, "Under the other name"), so the older agent does not start its program again at the next login.
-An older copy with its window open keeps the person's own Quit and the refusal's words, and a process that is not ours, or whose program cannot be read (Windows), is never stopped, so the refusal stands.
+An older copy with its window open keeps the person's own Quit and the refusal's words, and a process that is not ours, or whose program cannot be read, is never stopped, so the refusal stands.
+For a mounted Linux AppImage, the mounted executable and the process environment do not establish which outer image backs the mount.
+Infinitary leaves that copy running rather than taking over from it.
 Once taken over, a copy that holds the folder again shows the refusal, and Try again takes over once more.
 
 The system keeps start at login per app, so the new app cannot read the older one's.
