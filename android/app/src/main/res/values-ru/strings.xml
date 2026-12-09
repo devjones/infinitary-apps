@@ -3079,6 +3079,7 @@
     <string name="panelChangeRunbookCopy">Сделать свою копию руководства</string>
     <string name="panelChangeShowInDock">Показывать в Dock</string>
     <string name="panelChangeShowWhatsNew">Показывать, что нового</string>
+    <string name="panelChangeSideBySideViews">Показывать виды рядом в широких окнах</string>
     <string name="panelChangeStartAtLogin">Запускать при входе в систему</string>
     <string name="panelChangeSummaryPoint">Когда длинные разговоры сжимаются в сводку</string>
     <string name="panelChangeTheme">Тема</string>
@@ -4848,6 +4849,8 @@
     <string name="settingsAppearanceKeepMaximized">Оставлять карточки развёрнутыми</string>
     <string name="settingsAppearanceKeepMaximizedDescription">Если развернуть карточку, все карточки остаются развёрнутыми, пока вы не вернёте одной из них прежний размер.</string>
     <string name="settingsAppearanceOwnLook">Задано только для одного компьютера: %2$s. У компьютера %1$s своё оформление.</string>
+    <string name="settingsAppearanceSideBySide">Показывать виды рядом в широких окнах</string>
+    <string name="settingsAppearanceSideBySideDescription">В широком окне список, карточка и разговор показываются колонками.</string>
     <string name="settingsAppearanceSize">Размер</string>
     <string name="settingsAppearanceSizeDescription">Увеличивает текст и всё вокруг него.</string>
     <string name="settingsAppearanceSizeDescriptionKey">Увеличивает текст и всё вокруг него. Сочетание %1$s меняет этот же размер.</string>

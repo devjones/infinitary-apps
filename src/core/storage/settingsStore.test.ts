@@ -145,6 +145,27 @@ describe("SettingsStore preferences", () => {
     expect(new SettingsStore(db).getAppearance().crewGrouping).toBeUndefined();
   });
 
+  // INF-10197's approved plan: "Show views side by side on wide windows" is
+  // on by default and its off is kept in its own row, which an older build's
+  // stricter look never meets; a later write of the look keeps the choice.
+  it("keeps side-by-side views turned off only in their own row, and reads on without one", () => {
+    const db = openInMemoryDatabase();
+    const settings = new SettingsStore(db);
+    const readRow = (key: string) =>
+      db.prepare("SELECT value FROM settings WHERE key = ?").get(key);
+    expect(settings.getAppearance().sideBySideViews).toBeUndefined();
+    settings.setAppearance({ theme: "dark", sideBySideViews: false });
+    expect(readRow("side-by-side-views")).toBeDefined();
+    expect(String((readRow("appearance") as { value: string }).value)).not.toContain(
+      "sideBySideViews",
+    );
+    settings.setAppearance({ theme: "light", washStrength: 30 });
+    expect(new SettingsStore(db).getAppearance().sideBySideViews).toBe(false);
+    settings.setAppearance({ theme: "light", sideBySideViews: true });
+    expect(readRow("side-by-side-views")).toBeUndefined();
+    expect(new SettingsStore(db).getAppearance().sideBySideViews).toBeUndefined();
+  });
+
   // INF-8704's plan: "the app reopens in List" once List is chosen; a saved
   // look without the choice reads as the stack, and the choice lives in its
   // own row, which an older build's stricter look never meets.

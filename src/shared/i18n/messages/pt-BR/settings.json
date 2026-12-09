@@ -68,6 +68,8 @@
   "settingsAppearanceKeepMaximized": "Manter os cartões maximizados",
   "settingsAppearanceKeepMaximizedDescription": "Depois que você maximiza um cartão, todos ficam maximizados até você restaurar um.",
   "settingsAppearanceOwnLook": "Definido só em {place}. {computer} mantém o próprio.",
+  "settingsAppearanceSideBySide": "Mostrar as visualizações lado a lado em janelas largas",
+  "settingsAppearanceSideBySideDescription": "Em uma janela larga, a lista, o cartão e a conversa aparecem como colunas.",
   "settingsAppearanceSize": "Tamanho",
   "settingsAppearanceSizeDescription": "Aumente o texto e tudo ao redor dele.",
   "settingsAppearanceSizeDescriptionKey": "Aumente o texto e tudo ao redor dele. {key} muda o mesmo tamanho.",

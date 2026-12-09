@@ -3275,6 +3275,7 @@
     <string name="panelChangeRunbookCopy">إنشاء نسختك من دليل تشغيل</string>
     <string name="panelChangeShowInDock">العرض في Dock</string>
     <string name="panelChangeShowWhatsNew">عرض الجديد</string>
+    <string name="panelChangeSideBySideViews">عرض طرق العرض جنبًا إلى جنب في النوافذ العريضة</string>
     <string name="panelChangeStartAtLogin">التشغيل عند تسجيل الدخول</string>
     <string name="panelChangeSummaryPoint">متى تُلخَّص المحادثات الطويلة</string>
     <string name="panelChangeTheme">السمة</string>
@@ -5178,6 +5179,8 @@
     <string name="settingsAppearanceKeepMaximized">إبقاء البطاقات مكبّرة</string>
     <string name="settingsAppearanceKeepMaximizedDescription">بعد تكبير بطاقة، تبقى كل البطاقات مكبّرة حتى تعيد إحداها إلى حجمها.</string>
     <string name="settingsAppearanceOwnLook">مضبوط على %2$s فقط. يحتفظ %1$s بإعداده الخاص.</string>
+    <string name="settingsAppearanceSideBySide">عرض طرق العرض جنبًا إلى جنب في النوافذ العريضة</string>
+    <string name="settingsAppearanceSideBySideDescription">في نافذة عريضة، تظهر القائمة والبطاقة والمحادثة كأعمدة.</string>
     <string name="settingsAppearanceSize">الحجم</string>
     <string name="settingsAppearanceSizeDescription">تكبير النص وكل ما حوله.</string>
     <string name="settingsAppearanceSizeDescriptionKey">تكبير النص وكل ما حوله. %1$s يغيّر الحجم نفسه.</string>

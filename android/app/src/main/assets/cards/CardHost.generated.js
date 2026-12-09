@@ -76183,6 +76183,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Show what's new`;
   }
+  function panelChangeSideBySideViews() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عرض طرق العرض جنبًا إلى جنب في النوافذ العريضة`;
+      case "de":
+        return `Ansichten in breiten Fenstern nebeneinander zeigen`;
+      case "es":
+        return `Mostrar las vistas lado a lado en ventanas anchas`;
+      case "fr":
+        return `Afficher les vues côte à côte dans les fenêtres larges`;
+      case "ja":
+        return `広いウィンドウでビューを並べて表示`;
+      case "ko":
+        return `넓은 창에서 보기를 나란히 표시`;
+      case "pt-BR":
+        return `Mostrar as visualizações lado a lado em janelas largas`;
+      case "ru":
+        return `Показывать виды рядом в широких окнах`;
+      case "vi":
+        return `Hiển thị các chế độ xem cạnh nhau trên cửa sổ rộng`;
+      case "zh-Hans":
+        return `在宽窗口中并排显示视图`;
+      case "zh-Hant":
+        return `在寬視窗中並排顯示檢視`;
+      case "en-XA":
+        return `[Šĥöŵ ṽîéŵš šîðé ƀý šîðé öñ ŵîðé ŵîñðöŵš ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Show views side by side on wide windows‬`;
+    }
+    return `Show views side by side on wide windows`;
+  }
   function panelChangeStartAtLogin() {
     switch (currentLanguage()) {
       case "ar":
@@ -100922,6 +100953,68 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Set on ‬${place}‮ only. ‬${computer}‮ keeps its own.‬`;
     }
     return `Set on ${place} only. ${computer} keeps its own.`;
+  }
+  function settingsAppearanceSideBySide() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عرض طرق العرض جنبًا إلى جنب في النوافذ العريضة`;
+      case "de":
+        return `Ansichten in breiten Fenstern nebeneinander zeigen`;
+      case "es":
+        return `Mostrar las vistas lado a lado en ventanas anchas`;
+      case "fr":
+        return `Afficher les vues côte à côte dans les fenêtres larges`;
+      case "ja":
+        return `広いウィンドウでビューを並べて表示`;
+      case "ko":
+        return `넓은 창에서 보기를 나란히 표시`;
+      case "pt-BR":
+        return `Mostrar as visualizações lado a lado em janelas largas`;
+      case "ru":
+        return `Показывать виды рядом в широких окнах`;
+      case "vi":
+        return `Hiển thị các chế độ xem cạnh nhau trên cửa sổ rộng`;
+      case "zh-Hans":
+        return `在宽窗口中并排显示视图`;
+      case "zh-Hant":
+        return `在寬視窗中並排顯示檢視`;
+      case "en-XA":
+        return `[Šĥöŵ ṽîéŵš šîðé ƀý šîðé öñ ŵîðé ŵîñðöŵš ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Show views side by side on wide windows‬`;
+    }
+    return `Show views side by side on wide windows`;
+  }
+  function settingsAppearanceSideBySideDescription() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `في نافذة عريضة، تظهر القائمة والبطاقة والمحادثة كأعمدة.`;
+      case "de":
+        return `In einem breiten Fenster erscheinen die Liste, die Karte und die Unterhaltung als Spalten.`;
+      case "es":
+        return `En una ventana ancha, la lista, la tarjeta y la conversación se muestran como columnas.`;
+      case "fr":
+        return `Dans une fenêtre large, la liste, la carte et la conversation s’affichent en colonnes.`;
+      case "ja":
+        return `広いウィンドウでは、リスト、カード、会話が列として並びます。`;
+      case "ko":
+        return `넓은 창에서는 목록, 카드, 대화가 열로 나란히 보여요.`;
+      case "pt-BR":
+        return `Em uma janela larga, a lista, o cartão e a conversa aparecem como colunas.`;
+      case "ru":
+        return `В широком окне список, карточка и разговор показываются колонками.`;
+      case "vi":
+        return `Trên cửa sổ rộng, danh sách, thẻ và cuộc trò chuyện hiển thị thành các cột.`;
+      case "zh-Hans":
+        return `在宽窗口中，列表、卡片和对话以列的形式并排显示。`;
+      case "zh-Hant":
+        return `在寬視窗中，清單、卡片和對話會以欄的形式並排顯示。`;
+      case "en-XA":
+        return `[Öñ á ŵîðé ŵîñðöŵ, ţĥé ļîšţ, ţĥé çáŕð áñð ţĥé çöñṽéŕšáţîöñ šĥöŵ áš çöļûɱñš. ~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮On a wide window, the list, the card and the conversation show as columns.‬`;
+    }
+    return `On a wide window, the list, the card and the conversation show as columns.`;
   }
   function settingsAppearanceSize() {
     switch (currentLanguage()) {
@@ -190409,6 +190502,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     panelChangeRunbookCopy,
     panelChangeShowInDock,
     panelChangeShowWhatsNew,
+    panelChangeSideBySideViews,
     panelChangeStartAtLogin,
     panelChangeSummaryPoint,
     panelChangeTheme,
@@ -191096,6 +191190,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsAppearanceKeepMaximized,
     settingsAppearanceKeepMaximizedDescription,
     settingsAppearanceOwnLook,
+    settingsAppearanceSideBySide,
+    settingsAppearanceSideBySideDescription,
     settingsAppearanceSize,
     settingsAppearanceSizeDescription,
     settingsAppearanceSizeDescriptionKey,
@@ -195799,6 +195895,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "panelChangeRunbookCopy": [],
     "panelChangeShowInDock": [],
     "panelChangeShowWhatsNew": [],
+    "panelChangeSideBySideViews": [],
     "panelChangeStartAtLogin": [],
     "panelChangeSummaryPoint": [],
     "panelChangeTheme": [],
@@ -196486,6 +196583,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsAppearanceKeepMaximized": [],
     "settingsAppearanceKeepMaximizedDescription": [],
     "settingsAppearanceOwnLook": ["computer", "place"],
+    "settingsAppearanceSideBySide": [],
+    "settingsAppearanceSideBySideDescription": [],
     "settingsAppearanceSize": [],
     "settingsAppearanceSizeDescription": [],
     "settingsAppearanceSizeDescriptionKey": ["key"],
@@ -207469,6 +207568,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     "window-size": true,
     "crew-model-names": true,
     "crew-grouping": true,
+    "side-by-side-views": true,
     "ambient-music": true,
     // Saves only: panelChange.ts refuses a panel's `remove`, since a panel never deletes.
     "ambient-own-style": true,

@@ -8,6 +8,8 @@ source:
     "18593b55bd1241fb"
   "#the-list":
     "0e3838dbc6218dd8"
+  "#side-by-side-on-a-wide-window":
+    "087b2128119fb9d0"
   "#notes-and-decisions":
     "bf6b3aee1900440d"
   "#answering-a-decision":
@@ -77,6 +79,16 @@ Bajo el puntero, una fila ofrece **Apartar**, y una nota ofrece además su propi
 El signo menos en la esquina superior derecha de la barra de título de la lista aparta todas las tarjetas a la vez, como hace ⌥⇧⌘M (Ctrl+Alt+Shift+M en Linux y Windows), para despejar el centro de la ventana.
 Las tarjetas que apartas quedan plegadas al pie de la lista.
 Pulsa **Pila** para volver a ver una tarjeta cada vez; la app recuerda tu elección.
+
+## Lado a lado en una ventana ancha {#side-by-side-on-a-wide-window}
+
+En una ventana ancha, la lista, la tarjeta y la conversación se muestran lado a lado como columnas, allí donde el centro de la ventana quedaría vacío junto a una tarjeta.
+Con espacio para dos, la lista está junto a la tarjeta, y al abrir la conversación esta aparece en el lugar de la lista; con espacio para tres, aparecen las tres.
+Solo una columna a la vez recibe ↑, ↓ y Enter, y su parte del selector aparece subrayada: ⌥⌘← y ⌥⌘→ pasan de una columna a otra, y ⇧⌘U (Ctrl+Shift+U en Linux y Windows) pasa entre la lista y la tarjeta.
+En la lista, ↑ y ↓ muestran cada tarjeta a su lado a medida que avanzas, y Enter pasa a la tarjeta.
+Esc vuelve a la columna de la que viniste; con dos columnas, Esc en la conversación la cierra y trae de vuelta la lista.
+Una tarjeta maximizada sigue ocupando toda la ventana, y Esc trae de vuelta las columnas.
+Para ver una sola vista a la vez, desactiva **Mostrar las vistas lado a lado en ventanas anchas** en Configuración, Apariencia.
 
 ## Notas y decisiones {#notes-and-decisions}
 

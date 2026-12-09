@@ -8,6 +8,8 @@ source:
     "18593b55bd1241fb"
   "#the-list":
     "0e3838dbc6218dd8"
+  "#side-by-side-on-a-wide-window":
+    "087b2128119fb9d0"
   "#notes-and-decisions":
     "bf6b3aee1900440d"
   "#answering-a-decision":
@@ -77,6 +79,16 @@ Sob o ponteiro, uma linha oferece **Deixar de lado**, e uma nota oferece também
 O sinal de menos no canto superior direito da barra de título da lista deixa todos os cartões de lado de uma vez, como faz ⌥⇧⌘M (Ctrl+Alt+Shift+M no Linux e no Windows), para liberar o meio da janela.
 Os cartões deixados de lado ficam recolhidos no fim da lista.
 Pressione **Pilha** para voltar a ver um cartão por vez; o app lembra a sua escolha.
+
+## Lado a lado em uma janela larga {#side-by-side-on-a-wide-window}
+
+Em uma janela larga, a lista, o cartão e a conversa aparecem lado a lado como colunas, onde o meio da janela ficaria vazio ao lado de um cartão.
+Com espaço para duas, a lista fica ao lado do cartão, e abrir a conversa a mostra no lugar da lista; com espaço para três, as três aparecem.
+Só uma coluna por vez recebe ↑, ↓ e Enter, e a parte dela no seletor fica sublinhada: ⌥⌘← e ⌥⌘→ passam de uma coluna para outra, e ⇧⌘U (Ctrl+Shift+U no Linux e no Windows) passa entre a lista e o cartão.
+Na lista, ↑ e ↓ mostram cada cartão ao lado conforme você avança, e Enter passa para o cartão.
+Esc volta para a coluna de onde você veio; com duas colunas, Esc na conversa a fecha e traz a lista de volta.
+Um cartão maximizado continua ocupando a janela, e Esc traz as colunas de volta.
+Para ver uma visualização por vez, desative **Mostrar as visualizações lado a lado em janelas largas** em Ajustes, Aparência.
 
 ## Notas e decisões {#notes-and-decisions}
 

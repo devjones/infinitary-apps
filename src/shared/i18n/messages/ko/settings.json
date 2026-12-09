@@ -64,6 +64,8 @@
   "settingsAppearanceKeepMaximized": "카드 최대화 유지",
   "settingsAppearanceKeepMaximizedDescription": "카드를 최대화하면, 카드 하나를 원래 크기로 되돌릴 때까지 모든 카드가 최대화된 채로 있어요.",
   "settingsAppearanceOwnLook": "{place}에만 적용돼요. {computer}의 설정은 그대로예요.",
+  "settingsAppearanceSideBySide": "넓은 창에서 보기를 나란히 표시",
+  "settingsAppearanceSideBySideDescription": "넓은 창에서는 목록, 카드, 대화가 열로 나란히 보여요.",
   "settingsAppearanceSize": "크기",
   "settingsAppearanceSizeDescription": "글자와 그 주변의 모든 것을 크게 해요.",
   "settingsAppearanceSizeDescriptionKey": "글자와 그 주변의 모든 것을 크게 해요. {key} 키로도 같은 크기를 바꿀 수 있어요.",

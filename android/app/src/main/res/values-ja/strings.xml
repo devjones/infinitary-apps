@@ -2785,6 +2785,7 @@
     <string name="panelChangeRunbookCopy">ランブックの自分用コピーを作る</string>
     <string name="panelChangeShowInDock">Dockに表示</string>
     <string name="panelChangeShowWhatsNew">新機能を表示</string>
+    <string name="panelChangeSideBySideViews">広いウィンドウでビューを並べて表示</string>
     <string name="panelChangeStartAtLogin">ログイン時に起動</string>
     <string name="panelChangeSummaryPoint">長い会話を要約するタイミング</string>
     <string name="panelChangeTheme">テーマ</string>
@@ -4353,6 +4354,8 @@
     <string name="settingsAppearanceKeepMaximized">カードを最大化したままにする</string>
     <string name="settingsAppearanceKeepMaximizedDescription">カードを最大化すると、どれかを元に戻すまで、すべてのカードが最大化されたままになります。</string>
     <string name="settingsAppearanceOwnLook">%2$s だけの設定です。%1$s は独自の設定を保ちます。</string>
+    <string name="settingsAppearanceSideBySide">広いウィンドウでビューを並べて表示</string>
+    <string name="settingsAppearanceSideBySideDescription">広いウィンドウでは、リスト、カード、会話が列として並びます。</string>
     <string name="settingsAppearanceSize">サイズ</string>
     <string name="settingsAppearanceSizeDescription">テキストとその周りのすべてを大きくします。</string>
     <string name="settingsAppearanceSizeDescriptionKey">テキストとその周りのすべてを大きくします。%1$s でも同じサイズを変更できます。</string>

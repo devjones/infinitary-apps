@@ -2489,6 +2489,7 @@
 "panelChangeRunbookCopy" = "إنشاء نسختك من دليل تشغيل";
 "panelChangeShowInDock" = "العرض في Dock";
 "panelChangeShowWhatsNew" = "عرض الجديد";
+"panelChangeSideBySideViews" = "عرض طرق العرض جنبًا إلى جنب في النوافذ العريضة";
 "panelChangeStartAtLogin" = "التشغيل عند تسجيل الدخول";
 "panelChangeSummaryPoint" = "متى تُلخَّص المحادثات الطويلة";
 "panelChangeTheme" = "السمة";
@@ -3856,6 +3857,8 @@
 "settingsAppearanceKeepMaximized" = "إبقاء البطاقات مكبّرة";
 "settingsAppearanceKeepMaximizedDescription" = "بعد تكبير بطاقة، تبقى كل البطاقات مكبّرة حتى تعيد إحداها إلى حجمها.";
 "settingsAppearanceOwnLook" = "مضبوط على %2$@ فقط. يحتفظ %1$@ بإعداده الخاص.";
+"settingsAppearanceSideBySide" = "عرض طرق العرض جنبًا إلى جنب في النوافذ العريضة";
+"settingsAppearanceSideBySideDescription" = "في نافذة عريضة، تظهر القائمة والبطاقة والمحادثة كأعمدة.";
 "settingsAppearanceSize" = "الحجم";
 "settingsAppearanceSizeDescription" = "تكبير النص وكل ما حوله.";
 "settingsAppearanceSizeDescriptionKey" = "تكبير النص وكل ما حوله. %1$@ يغيّر الحجم نفسه.";

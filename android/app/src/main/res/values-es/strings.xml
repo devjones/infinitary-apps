@@ -2981,6 +2981,7 @@
     <string name="panelChangeRunbookCopy">Hacer tu propia copia de un manual</string>
     <string name="panelChangeShowInDock">Mostrar en el Dock</string>
     <string name="panelChangeShowWhatsNew">Mostrar las novedades</string>
+    <string name="panelChangeSideBySideViews">Mostrar las vistas lado a lado en ventanas anchas</string>
     <string name="panelChangeStartAtLogin">Abrir al iniciar sesión</string>
     <string name="panelChangeSummaryPoint">Cuándo se resumen las conversaciones largas</string>
     <string name="panelChangeTheme">Tema</string>
@@ -4683,6 +4684,8 @@
     <string name="settingsAppearanceKeepMaximized">Mantener las tarjetas maximizadas</string>
     <string name="settingsAppearanceKeepMaximizedDescription">Después de maximizar una tarjeta, todas siguen maximizadas hasta que restaures una.</string>
     <string name="settingsAppearanceOwnLook">Solo se aplica en %2$s. %1$s conserva el suyo.</string>
+    <string name="settingsAppearanceSideBySide">Mostrar las vistas lado a lado en ventanas anchas</string>
+    <string name="settingsAppearanceSideBySideDescription">En una ventana ancha, la lista, la tarjeta y la conversación se muestran como columnas.</string>
     <string name="settingsAppearanceSize">Tamaño</string>
     <string name="settingsAppearanceSizeDescription">Agranda el texto y todo lo que lo rodea.</string>
     <string name="settingsAppearanceSizeDescriptionKey">Agranda el texto y todo lo que lo rodea. %1$s cambia el mismo tamaño.</string>

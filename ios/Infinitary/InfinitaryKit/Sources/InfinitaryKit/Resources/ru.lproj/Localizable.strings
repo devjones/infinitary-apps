@@ -2489,6 +2489,7 @@
 "panelChangeRunbookCopy" = "Сделать свою копию руководства";
 "panelChangeShowInDock" = "Показывать в Dock";
 "panelChangeShowWhatsNew" = "Показывать, что нового";
+"panelChangeSideBySideViews" = "Показывать виды рядом в широких окнах";
 "panelChangeStartAtLogin" = "Запускать при входе в систему";
 "panelChangeSummaryPoint" = "Когда длинные разговоры сжимаются в сводку";
 "panelChangeTheme" = "Тема";
@@ -3856,6 +3857,8 @@
 "settingsAppearanceKeepMaximized" = "Оставлять карточки развёрнутыми";
 "settingsAppearanceKeepMaximizedDescription" = "Если развернуть карточку, все карточки остаются развёрнутыми, пока вы не вернёте одной из них прежний размер.";
 "settingsAppearanceOwnLook" = "Задано только для одного компьютера: %2$@. У компьютера %1$@ своё оформление.";
+"settingsAppearanceSideBySide" = "Показывать виды рядом в широких окнах";
+"settingsAppearanceSideBySideDescription" = "В широком окне список, карточка и разговор показываются колонками.";
 "settingsAppearanceSize" = "Размер";
 "settingsAppearanceSizeDescription" = "Увеличивает текст и всё вокруг него.";
 "settingsAppearanceSizeDescriptionKey" = "Увеличивает текст и всё вокруг него. Сочетание %1$@ меняет этот же размер.";

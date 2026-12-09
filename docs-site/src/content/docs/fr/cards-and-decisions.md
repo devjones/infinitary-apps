@@ -8,6 +8,8 @@ source:
     "18593b55bd1241fb"
   "#the-list":
     "0e3838dbc6218dd8"
+  "#side-by-side-on-a-wide-window":
+    "087b2128119fb9d0"
   "#notes-and-decisions":
     "bf6b3aee1900440d"
   "#answering-a-decision":
@@ -77,6 +79,16 @@ Sous le pointeur, une ligne propose **Mettre de côté**, et une note propose au
 Le moins en haut à droite de la barre de titre de la liste met toutes les cartes de côté d’un coup, comme ⌥⇧⌘M (Ctrl+Alt+Shift+M sous Linux et Windows), pour libérer le milieu de la fenêtre.
 Les cartes mises de côté sont repliées en bas de la liste.
 Appuie sur **Pile** pour revenir à une carte à la fois ; l’app retient ton choix.
+
+## Côte à côte dans une fenêtre large {#side-by-side-on-a-wide-window}
+
+Dans une fenêtre large, la liste, la carte et la conversation s’affichent côte à côte en colonnes, là où le centre de la fenêtre resterait sinon vide à côté d’une carte.
+Avec la place pour deux, la liste se tient à côté de la carte, et ouvrir la conversation l’affiche à la place de la liste ; avec la place pour trois, les trois s’affichent.
+Une seule colonne à la fois reçoit ↑, ↓ et Entrée, et sa partie du sélecteur est soulignée : ⌥⌘← et ⌥⌘→ passent d’une colonne à l’autre, et ⇧⌘U (Ctrl+Shift+U sous Linux et Windows) passe de la liste à la carte.
+Dans la liste, ↑ et ↓ affichent chaque carte à côté au fur et à mesure, et Entrée passe à la carte.
+Échap revient à la colonne d’où vous veniez ; avec deux colonnes, Échap dans la conversation la ferme et fait revenir la liste.
+Une carte agrandie remplit toujours la fenêtre, et Échap fait revenir les colonnes.
+Pour garder une seule vue à la fois, désactivez **Afficher les vues côte à côte dans les fenêtres larges** dans Réglages, Apparence.
 
 ## Notes et décisions {#notes-and-decisions}
 

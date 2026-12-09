@@ -64,6 +64,8 @@
   "settingsAppearanceKeepMaximized": "讓卡片保持最大化",
   "settingsAppearanceKeepMaximizedDescription": "最大化一張卡片後，所有卡片都會保持最大化，直到你還原其中一張。",
   "settingsAppearanceOwnLook": "只在 {place} 上設定。{computer} 保留自己的設定。",
+  "settingsAppearanceSideBySide": "在寬視窗中並排顯示檢視",
+  "settingsAppearanceSideBySideDescription": "在寬視窗中，清單、卡片和對話會以欄的形式並排顯示。",
   "settingsAppearanceSize": "大小",
   "settingsAppearanceSizeDescription": "放大文字和它周圍的一切。",
   "settingsAppearanceSizeDescriptionKey": "放大文字和它周圍的一切。{key} 調整的是同一個大小。",

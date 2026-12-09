@@ -8,6 +8,8 @@ source:
     "18593b55bd1241fb"
   "#the-list":
     "0e3838dbc6218dd8"
+  "#side-by-side-on-a-wide-window":
+    "087b2128119fb9d0"
   "#notes-and-decisions":
     "bf6b3aee1900440d"
   "#answering-a-decision":
@@ -77,6 +79,16 @@ Khi con trỏ chuột nằm trên một hàng, hàng đó có **Đặt sang mộ
 Dấu trừ ở góc trên bên phải thanh tiêu đề của danh sách đặt mọi thẻ sang một bên cùng lúc, như ⌥⇧⌘M (Ctrl+Alt+Shift+M trên Linux và Windows), để dọn trống phần giữa cửa sổ.
 Các thẻ bạn đã đặt sang một bên được gấp lại ở cuối danh sách.
 Nhấn **Xếp chồng** để quay lại xem từng thẻ một; ứng dụng ghi nhớ lựa chọn của bạn.
+
+## Cạnh nhau trên cửa sổ rộng {#side-by-side-on-a-wide-window}
+
+Trên cửa sổ rộng, danh sách, thẻ và cuộc trò chuyện hiển thị cạnh nhau thành các cột, ở nơi phần giữa cửa sổ lẽ ra để trống bên cạnh một thẻ.
+Khi đủ chỗ cho hai cột, danh sách nằm cạnh thẻ, và khi mở cuộc trò chuyện, nó hiện ở chỗ của danh sách; khi đủ chỗ cho ba cột, cả ba cùng hiện.
+Mỗi lúc chỉ một cột nhận ↑, ↓ và Enter, và phần của cột đó trên nút chuyển được gạch chân: ⌥⌘← và ⌥⌘→ chuyển giữa các cột, còn ⇧⌘U (Ctrl+Shift+U trên Linux và Windows) chuyển giữa danh sách và thẻ.
+Trong danh sách, ↑ và ↓ hiện ngay từng thẻ bên cạnh, và Enter chuyển sang thẻ.
+Esc quay lại cột bạn vừa rời; khi có hai cột, Esc trong cuộc trò chuyện sẽ đóng nó và đưa danh sách trở lại.
+Một thẻ phóng to vẫn chiếm cả cửa sổ, và Esc đưa các cột trở lại.
+Để chỉ xem một chế độ mỗi lúc, hãy tắt **Hiển thị các chế độ xem cạnh nhau trên cửa sổ rộng** trong Cài đặt, Giao diện.
 
 ## Ghi chú và quyết định {#notes-and-decisions}
 

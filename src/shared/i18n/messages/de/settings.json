@@ -66,6 +66,8 @@
   "settingsAppearanceKeepMaximized": "Karten maximiert lassen",
   "settingsAppearanceKeepMaximizedDescription": "Nachdem du eine Karte maximiert hast, bleibt jede Karte maximiert, bis du eine wiederherstellst.",
   "settingsAppearanceOwnLook": "Nur auf {place} eingestellt. {computer} behält seine eigene Einstellung.",
+  "settingsAppearanceSideBySide": "Ansichten in breiten Fenstern nebeneinander zeigen",
+  "settingsAppearanceSideBySideDescription": "In einem breiten Fenster erscheinen die Liste, die Karte und die Unterhaltung als Spalten.",
   "settingsAppearanceSize": "Größe",
   "settingsAppearanceSizeDescription": "Text und alles drumherum größer machen.",
   "settingsAppearanceSizeDescriptionKey": "Text und alles drumherum größer machen. {key} ändert dieselbe Größe.",

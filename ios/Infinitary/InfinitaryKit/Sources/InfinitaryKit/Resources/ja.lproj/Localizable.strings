@@ -2489,6 +2489,7 @@
 "panelChangeRunbookCopy" = "ランブックの自分用コピーを作る";
 "panelChangeShowInDock" = "Dockに表示";
 "panelChangeShowWhatsNew" = "新機能を表示";
+"panelChangeSideBySideViews" = "広いウィンドウでビューを並べて表示";
 "panelChangeStartAtLogin" = "ログイン時に起動";
 "panelChangeSummaryPoint" = "長い会話を要約するタイミング";
 "panelChangeTheme" = "テーマ";
@@ -3856,6 +3857,8 @@
 "settingsAppearanceKeepMaximized" = "カードを最大化したままにする";
 "settingsAppearanceKeepMaximizedDescription" = "カードを最大化すると、どれかを元に戻すまで、すべてのカードが最大化されたままになります。";
 "settingsAppearanceOwnLook" = "%2$@ だけの設定です。%1$@ は独自の設定を保ちます。";
+"settingsAppearanceSideBySide" = "広いウィンドウでビューを並べて表示";
+"settingsAppearanceSideBySideDescription" = "広いウィンドウでは、リスト、カード、会話が列として並びます。";
 "settingsAppearanceSize" = "サイズ";
 "settingsAppearanceSizeDescription" = "テキストとその周りのすべてを大きくします。";
 "settingsAppearanceSizeDescriptionKey" = "テキストとその周りのすべてを大きくします。%1$@ でも同じサイズを変更できます。";

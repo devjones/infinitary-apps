@@ -2981,6 +2981,7 @@
     <string name="panelChangeRunbookCopy">Faire votre copie d’une procédure</string>
     <string name="panelChangeShowInDock">Afficher dans le Dock</string>
     <string name="panelChangeShowWhatsNew">Afficher les nouveautés</string>
+    <string name="panelChangeSideBySideViews">Afficher les vues côte à côte dans les fenêtres larges</string>
     <string name="panelChangeStartAtLogin">Ouvrir à la connexion</string>
     <string name="panelChangeSummaryPoint">Quand les longues conversations sont résumées</string>
     <string name="panelChangeTheme">Thème</string>
@@ -4683,6 +4684,8 @@
     <string name="settingsAppearanceKeepMaximized">Garder les cartes agrandies</string>
     <string name="settingsAppearanceKeepMaximizedDescription">Après avoir agrandi une carte, toutes les cartes restent agrandies jusqu’à ce que vous en restauriez une.</string>
     <string name="settingsAppearanceOwnLook">Réglé sur %2$s seulement. %1$s garde le sien.</string>
+    <string name="settingsAppearanceSideBySide">Afficher les vues côte à côte dans les fenêtres larges</string>
+    <string name="settingsAppearanceSideBySideDescription">Dans une fenêtre large, la liste, la carte et la conversation s’affichent en colonnes.</string>
     <string name="settingsAppearanceSize">Taille</string>
     <string name="settingsAppearanceSizeDescription">Agrandir le texte et tout ce qui l’entoure.</string>
     <string name="settingsAppearanceSizeDescriptionKey">Agrandir le texte et tout ce qui l’entoure. %1$s modifie la même taille.</string>

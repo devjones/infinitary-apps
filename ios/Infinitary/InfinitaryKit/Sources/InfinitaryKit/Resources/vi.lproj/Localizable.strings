@@ -2489,6 +2489,7 @@
 "panelChangeRunbookCopy" = "Tạo bản sao quy trình của riêng bạn";
 "panelChangeShowInDock" = "Hiện trên Dock";
 "panelChangeShowWhatsNew" = "Hiện có gì mới";
+"panelChangeSideBySideViews" = "Hiển thị các chế độ xem cạnh nhau trên cửa sổ rộng";
 "panelChangeStartAtLogin" = "Khởi chạy khi đăng nhập";
 "panelChangeSummaryPoint" = "Thời điểm tóm tắt các cuộc trò chuyện dài";
 "panelChangeTheme" = "Chủ đề";
@@ -3856,6 +3857,8 @@
 "settingsAppearanceKeepMaximized" = "Giữ thẻ ở trạng thái phóng to";
 "settingsAppearanceKeepMaximizedDescription" = "Sau khi bạn phóng to một thẻ, mọi thẻ đều giữ nguyên trạng thái phóng to cho đến khi bạn thu nhỏ lại một thẻ.";
 "settingsAppearanceOwnLook" = "Chỉ đặt trên %2$@. %1$@ giữ cài đặt riêng.";
+"settingsAppearanceSideBySide" = "Hiển thị các chế độ xem cạnh nhau trên cửa sổ rộng";
+"settingsAppearanceSideBySideDescription" = "Trên cửa sổ rộng, danh sách, thẻ và cuộc trò chuyện hiển thị thành các cột.";
 "settingsAppearanceSize" = "Kích thước";
 "settingsAppearanceSizeDescription" = "Làm chữ và mọi thành phần xung quanh lớn hơn.";
 "settingsAppearanceSizeDescriptionKey" = "Làm chữ và mọi thành phần xung quanh lớn hơn. %1$@ cũng chỉnh cùng kích thước này.";

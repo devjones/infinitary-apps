@@ -2785,6 +2785,7 @@
     <string name="panelChangeRunbookCopy">复制一份自己的操作手册</string>
     <string name="panelChangeShowInDock">在程序坞中显示</string>
     <string name="panelChangeShowWhatsNew">显示新功能</string>
+    <string name="panelChangeSideBySideViews">在宽窗口中并排显示视图</string>
     <string name="panelChangeStartAtLogin">登录时启动</string>
     <string name="panelChangeSummaryPoint">长对话何时总结</string>
     <string name="panelChangeTheme">主题</string>
@@ -4353,6 +4354,8 @@
     <string name="settingsAppearanceKeepMaximized">保持卡片最大化</string>
     <string name="settingsAppearanceKeepMaximizedDescription">最大化一张卡片后，所有卡片都会保持最大化，直到你还原其中一张。</string>
     <string name="settingsAppearanceOwnLook">仅在 %2$s 上设置。%1$s 保留自己的设置。</string>
+    <string name="settingsAppearanceSideBySide">在宽窗口中并排显示视图</string>
+    <string name="settingsAppearanceSideBySideDescription">在宽窗口中，列表、卡片和对话以列的形式并排显示。</string>
     <string name="settingsAppearanceSize">大小</string>
     <string name="settingsAppearanceSizeDescription">放大文字及其周围的一切。</string>
     <string name="settingsAppearanceSizeDescriptionKey">放大文字及其周围的一切。%1$s 调整的是同一个大小。</string>

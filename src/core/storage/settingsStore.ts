@@ -478,6 +478,7 @@ export class SettingsStore {
       ...(this.get("ambient-away-plays") === true ? { ambientPlaysWhenAway: true } : {}),
       ...(this.get("crew-grouping") === "project" ? { crewGrouping: "project" as const } : {}),
       ...(this.get("card-view") === "list" ? { cardView: "list" as const } : {}),
+      ...(this.get("side-by-side-views") === false ? { sideBySideViews: false } : {}),
       ...(ambient.success
         ? { ambientMusic: ambient.data.on, ambientVolume: ambient.data.volume }
         : {}),
@@ -509,7 +510,8 @@ export class SettingsStore {
    * style goes to `ambient-style` the same way. Keep playing while away is
    * `ambient-away-plays`, kept only while on, and grouping the crew by
    * project is `crew-grouping`, kept only while chosen, as the list view is
-   * `card-view`. A look saved paused, by this
+   * `card-view`, and side-by-side views are `side-by-side-views`, kept only
+   * while off. A look saved paused, by this
    * build's read of the old `ambient-paused` row or by an older view, is
    * saved off and the row removed (`foldAmbientPause`). The person's own
    * styles and color themes are never saved here: they are the one list every
@@ -543,6 +545,7 @@ export class SettingsStore {
       ownColorThemes: _ownThemes,
       crewGrouping,
       cardView,
+      sideBySideViews,
       usageWrapped,
       usageWrappedOpened,
       ...look
@@ -566,6 +569,8 @@ export class SettingsStore {
     else this.remove("crew-grouping");
     if (cardView === "list") this.set("card-view", "list");
     else this.remove("card-view");
+    if (sideBySideViews === false) this.set("side-by-side-views", false);
+    else this.remove("side-by-side-views");
     if (colorTheme === undefined) this.remove("color-theme");
     else this.set("color-theme", { theme: colorTheme, base: look.theme });
     if (language === undefined) this.remove("language");
