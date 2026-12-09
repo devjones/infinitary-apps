@@ -228,8 +228,9 @@ export class FirstmateAgent {
    * the turn has read, or for the messages the action named with `ask_id`
    * (INF-6115, INF-6769): a card shown for one message is shown for it alone.
    * `answers` are the messages a thread line ended; each counts once the turn
-   * holds its words, read or accepted as a steer (INF-11151). A steer handed
-   * back unread loses them again at the turn's end.
+   * holds its words, read or accepted as a steer (INF-11151). A steer the
+   * session hands back unread from a turn that ended well loses them at its
+   * end; a failed turn parks its steers with their facts, as a named one's.
    */
   private noteDelivery(entry: DeliveryNote, under?: string, answers: readonly string[] = []): void {
     const credited = this.asks.credited(this.turn.read);
