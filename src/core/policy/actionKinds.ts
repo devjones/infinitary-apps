@@ -3,6 +3,7 @@ import { GATE_INPUT_MAX } from "@shared/actionGate";
 import { bridgedToolFromShellCommand } from "../axi/appToolRegistry";
 import { outsideWorkingCopy } from "../session/fencedReads";
 import { CLAUDE_SEAT_TOOL_SERVER } from "../storage/sessionReader";
+import { keyOf } from "./actionOrder";
 
 /**
  * The gate's first step, typed per runtime (docs/action-gate.md, "The
@@ -184,18 +185,34 @@ function canonical(value: unknown): unknown {
   return value;
 }
 
+/** A call's whole input as canonical JSON. */
+function wholeInput(input: unknown): string {
+  try {
+    return JSON.stringify(canonical(input ?? {})) ?? "null";
+  } catch {
+    return String(input);
+  }
+}
+
 /** A call's input as the gate carries it: canonical JSON, cut with a mark past `GATE_INPUT_MAX`. */
 export function gateInput(input: unknown): string {
-  let whole: string;
-  try {
-    whole = JSON.stringify(canonical(input ?? {})) ?? "null";
-  } catch {
-    whole = String(input);
-  }
+  const whole = wholeInput(input);
   // i18n-exempt: served to the reviewer model, never shown.
   return whole.length > GATE_INPUT_MAX
     ? `${whole.slice(0, GATE_INPUT_MAX)} [cut: ${whole.length} characters]`
     : whole;
+}
+
+/**
+ * The input a call's key is made from: Claude's shell call less its
+ * `description`, the model's own words for the command, so the same command
+ * said another way is still the call the captain said yes to.
+ */
+function keyedInput(runtime: GateRuntime, tool: string, input: unknown): unknown {
+  if (runtime !== "claude" || tool !== "Bash" || typeof input !== "object" || input === null)
+    return input;
+  const { description: _description, ...rest } = input as Json;
+  return rest;
 }
 
 export function gateAction(
@@ -209,6 +226,7 @@ export function gateAction(
     runtime,
     tool,
     input: gateInput(input),
+    key: keyOf(tool, wholeInput(keyedInput(runtime, tool, input))),
     ...(pass ? { pass } : {}),
     ...(extra.held ? { held: true } : {}),
     ...(extra.runtimeReviews ? { runtimeReviews: true } : {}),

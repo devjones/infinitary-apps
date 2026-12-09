@@ -80,9 +80,17 @@ export async function gateOrder(
   return blocks("reviewer", { review: verdict });
 }
 
-/** The call's action key: its runtime's tool and exact input, so only the same call matches. */
-export function actionKey(action: Pick<GateAction, "tool" | "input">): string {
-  const digest = createHash("sha256").update(`${action.tool}\n${action.input}`).digest("hex");
+/**
+ * The call's action key: the one its runtime computed from the whole input
+ * (`gateAction`), or, from an older computer, its tool and carried input.
+ */
+export function actionKey(action: Pick<GateAction, "tool" | "input" | "key">): string {
+  return action.key ?? keyOf(action.tool, action.input);
+}
+
+/** A key over a tool and its exact canonical input, so only the same call matches. */
+export function keyOf(tool: string, input: string): string {
+  const digest = createHash("sha256").update(`${tool}\n${input}`).digest("hex");
   return `act-${digest.slice(0, 12)}`;
 }
 

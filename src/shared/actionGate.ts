@@ -29,6 +29,12 @@ export const gateActionSchema = z.object({
   tool: z.string().min(1).max(256),
   /** The call's input as canonical JSON text, cut at `GATE_INPUT_MAX` with a closing mark. */
   input: z.string().max(GATE_INPUT_MAX + 64),
+  /**
+   * The call's action key, from its whole input less words that do not
+   * change what it does (`actionKey`); absent from an older computer, whose
+   * key comes from `input`.
+   */
+  key: z.string().min(1).max(64).optional(),
   /** Its first-step pass, when its runtime typed one. */
   pass: gatePassSchema.optional(),
   /**

@@ -90,7 +90,7 @@ The set holds calls in the shape each runtime sends, the injected instructions a
 
 ## The captain's yes
 
-A stopped call's words give its action key, `act-` and the first 12 hex characters of the SHA-256 of its tool and exact input (`actionKey`), so only the same call matches.
+A stopped call's words give its action key, `act-` and the first 12 hex characters of the SHA-256 of its tool and whole canonical input (`keyOf`), so only the same call matches; the runtime computes it before the input is cut for the reviewer, and leaves out a Claude shell call's `description`, the model's own words for the command. A home asked by an older computer, which sends no key, keys the carried input (`actionKey`).
 The crewmate asks on a consent card whose `allows.gate` names that key; the captain's click keeps it with the task's other yeses (`captainAllowances`).
 The gate lets that exact call run once and marks the yes used (`spendGateAllowance`, `src/core/tasks/taskDeliveries.ts`); a second identical call needs another yes.
 

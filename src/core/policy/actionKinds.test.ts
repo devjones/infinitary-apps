@@ -94,6 +94,26 @@ describe("the action key", () => {
     expect(actionKey(one)).not.toBe(actionKey(other));
   });
 
+  // INF-10838's brief: the captain's yes covers "that exact action, once".
+  it("keys the same command said in other words as one call", () => {
+    const one = gateAction("claude", "Bash", { command: "ls", description: "list" }, undefined);
+    const two = gateAction(
+      "claude",
+      "Bash",
+      { command: "ls", description: "show files" },
+      undefined,
+    );
+    expect(actionKey(one)).toBe(actionKey(two));
+  });
+
+  it("keys two long calls that differ only past the cut as two calls", () => {
+    const head = "x".repeat(10_000);
+    const one = gateAction("pi", "write", { path: "/tmp/a", content: `${head}A` }, undefined);
+    const two = gateAction("pi", "write", { path: "/tmp/a", content: `${head}B` }, undefined);
+    expect(one.input).toBe(two.input);
+    expect(actionKey(one)).not.toBe(actionKey(two));
+  });
+
   it("cuts a long input with a mark", () => {
     const text = gateInput({ content: "x".repeat(20_000) });
     expect(text.length).toBeLessThan(8_100);

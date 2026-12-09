@@ -135457,6 +135457,11 @@
                     "type": "string",
                     "maxLength": 8064
                   },
+                  "key": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  },
                   "pass": {
                     "type": "string",
                     "enum": [
