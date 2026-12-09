@@ -1023,7 +1023,9 @@ describe.skipIf(!chrome)("one browser's own Chrome under the managed key", () =>
     expect(existsSync(profileDir)).toBe(false);
   });
 
-  it("saves a download through Chrome's own download handling where the core says", async () => {
+  // It shows the file arrives under the key, never which of Chrome's download
+  // paths carried it: the hosted DownloadRestrictions case proves that.
+  it("saves a download where the core says under the managed key", async () => {
     const downloads = scratchDir("chrome-downloads-");
     const { open, recorded } = await opening({ downloads });
     const { made } = freshEngine();
