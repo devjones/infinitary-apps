@@ -292,6 +292,7 @@ struct PhoneSwipeBookmarkShape: InsettableShape {
 /// pill in the tab strip's place, with an arrow the way the finger pulls.
 struct PhoneCardSwipeReasonPill: View {
     let reason: PhoneSwipeReasonShown
+    let context: PhoneMessageContext
 
     var body: some View {
         HStack(spacing: PhoneTheme.space2) {
@@ -306,19 +307,27 @@ struct PhoneCardSwipeReasonPill: View {
         .background(PhoneTheme.surface, in: Capsule())
         .overlay { Capsule().strokeBorder(PhoneTheme.muted, style: StrokeStyle(lineWidth: 2, dash: [6, 4])) }
         .fixedSize()
-        .opacity(reason.opacity)
-        .scaleEffect(0.9 + 0.1 * reason.opacity)
+        .opacity(context.swipeReasonOpacity)
+        .scaleEffect(0.9 + 0.1 * context.swipeReasonOpacity)
         .allowsHitTesting(false)
         .accessibilityIdentifier("swipe-stamp")
     }
 }
 
-/// What the reason pill shows while a held throw resists: its words, the way the finger pulls on screen, and how far
-/// it has faded in.
+/// What the reason pill shows while a held throw resists: its words and the way the finger pulls on screen.
 struct PhoneSwipeReasonShown: Equatable {
     let words: String
     let right: Bool
-    let opacity: Double
+}
+
+/// The tab strip fades as the reason pill fades in over it. The fade is read here, not in the workspace's toolbar
+/// builder, so a held throw's per-frame fade redraws only the strip, never the whole workspace.
+struct PhoneSwipeReasonFades: ViewModifier {
+    let context: PhoneMessageContext
+
+    func body(content: Content) -> some View {
+        content.opacity(1 - context.swipeReasonOpacity)
+    }
 }
 
 /// Under Reduce Motion, the card stays still and darkens while this pill chip at the logical side carries the label.
@@ -514,9 +523,10 @@ extension PhoneCards {
     /// A held throw's reason while it shows, for the tab strip's place; Reduce Motion's chip carries it instead.
     var swipeReasonShown: PhoneSwipeReasonShown? {
         guard !reduceMotion, deck.resisted, deck.stampOpacity > 0, !deck.stampWords.isEmpty, let side = deck.stampSide else { return nil }
-        return PhoneSwipeReasonShown(words: deck.stampWords, right: side.physicalDirection(rightToLeft: isRightToLeft) > 0,
-                                     opacity: deck.stampOpacity)
+        return PhoneSwipeReasonShown(words: deck.stampWords, right: side.physicalDirection(rightToLeft: isRightToLeft) > 0)
     }
+    /// How far the reason pill has faded in, which changes every frame of a held throw and so travels apart from its words.
+    var swipeReasonOpacity: Double { swipeReasonShown == nil ? 0 : deck.stampOpacity }
     var isRightToLeft: Bool { layoutDirection == .rightToLeft }
 
     /// Cards currently on the stage: when Swipe to decide is on, a card waiting in the 4-second Undo hold

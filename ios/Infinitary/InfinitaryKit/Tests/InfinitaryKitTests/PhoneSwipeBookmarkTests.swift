@@ -6,7 +6,7 @@ import Testing
 /// card, and its outer end stays 10 points inside the stage measured through the lean, so the label never leaves the
 /// screen during a throw (the captain: the stamp "get[s] hidden off screen very quickly").
 @Suite struct PhoneSwipeBookmarkTests {
-    /// Where a point of the card lands on screen once the card leans `degrees` about its foot's centre: the screen's
+    /// Where a point of the card lands on screen once the card leans `degrees` about a foot's centre: the screen's
     /// y grows downward, so a positive angle turns the card clockwise, as SwiftUI's `rotationEffect` does.
     private func turned(_ x: Double, _ y: Double, aboutX fx: Double, _ fy: Double, degrees: Double) -> (x: Double, y: Double) {
         let a = degrees * .pi / 180
@@ -48,7 +48,9 @@ import Testing
 
                             // The card's own corners before it leans: its foot at y = 0, its top at -cardHeight.
                             let left = cardMinX + pose.offset, right = left + cardWidth
-                            let footX = left + cardWidth / 2
+                            // PhoneCardDeckShown offsets the card before it leans, and SwiftUI's rotationEffect turns
+                            // about the unmoved frame's foot.
+                            let footX = cardMinX + cardWidth / 2
                             let outerX = direction > 0 ? left - slide : right + slide
                             let corners = [-cardHeight + PhoneSwipeBookmark.topPt,
                                            -cardHeight + PhoneSwipeBookmark.topPt + PhoneSwipeBookmark.heightPt]

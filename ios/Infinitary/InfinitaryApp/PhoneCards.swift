@@ -118,7 +118,8 @@ struct PhoneCards<Content: View>: View {
         }
         .onChange(of: session.canChange) { _, _ in reconcileDeckReach() }
         .onChange(of: swipeReasonShown) { _, shown in messageContext.swipeReason = shown }
-        .onDisappear { messageContext.swipeReason = nil }
+        .onChange(of: swipeReasonOpacity) { _, opacity in messageContext.swipeReasonOpacity = opacity }
+        .onDisappear { messageContext.swipeReason = nil; messageContext.swipeReasonOpacity = 0 }
         .onChange(of: deck.menuOpen) { old, open in
             if old && !open && deck.menuCardID != nil { dismissDeckMenu(glideBack: true) }
         }

@@ -63,6 +63,8 @@ extension EnvironmentValues {
     var cardWidth: String?
     /// INF-10660: a held Swipe to decide throw's reason, which the top bar shows in the tab strip's place.
     var swipeReason: PhoneSwipeReasonShown?
+    /// How far that reason's pill has faded in; only the pill and the tab strip's fade read it.
+    var swipeReasonOpacity: Double = 0
     var cardFirst = false
     var replyTucked = false
     /// INF-1524: a card's draft button, or a panel's `point.draft`, for the message box to take its words, unsent.
@@ -323,11 +325,15 @@ struct PhoneWorkspace<Tasks: View, Composer: View>: View {
             if !wideBar {
                 ToolbarItem(placement: .principal) {
                     PhoneTabStrip(tabs: tabs, selection: $selection)
-                        .opacity(1 - (messageContext.swipeReason?.opacity ?? 0))
-                        .overlay { if let reason = messageContext.swipeReason { PhoneCardSwipeReasonPill(reason: reason) } }
+                        .modifier(PhoneSwipeReasonFades(context: messageContext))
+                        .overlay {
+                            if let reason = messageContext.swipeReason {
+                                PhoneCardSwipeReasonPill(reason: reason, context: messageContext)
+                            }
+                        }
                 }
             } else if let reason = messageContext.swipeReason {
-                ToolbarItem(placement: .principal) { PhoneCardSwipeReasonPill(reason: reason) }
+                ToolbarItem(placement: .principal) { PhoneCardSwipeReasonPill(reason: reason, context: messageContext) }
             }
         }
         // The panel toggle runs when a card replaces the crew scene, and on Home with no card the Tailscale offer's

@@ -75,6 +75,24 @@ import Testing
         #expect(thread == .openMenu([PhoneSwipeMenuRow(action: chat, isDanger: false), PhoneSwipeMenuRow(action: notNow, isDanger: false)]))
     }
 
+    /// The thread's foot leaves out Bring into Secrets too (PhoneCardFoot.savesFromBack). The shipping bring card makes
+    /// Bring its default, which a throw never presses; here it is one of three other buttons, so it would reach the menu.
+    @Test func throwFromTheThreadLeavesOutBringIntoSecrets() throws {
+        let offer = #"{"rows":[{"id":"s1","name":"Staging token","place":"Staging","ticked":true}]}"#
+        let bring = action("pass-go", label: "Bring into Secrets",
+                           effect: .object(["kind": .string("host"), "op": .string("secrets-bring"), "arg": .string(offer)]))
+        let dont = action("pass-dont", label: "Don't bring", declines: true, variant: "ghost")
+        let chat = action("chat", label: "Answer in chat")
+        let card = try makeCard(id: "card-secrets-bring-t1-staging-keys", author: "host", actions: [dont, bring, chat])
+        #expect(PhoneSecretBring.of(card)?.pass == "pass-go")
+
+        let face = PhoneSwipeDecision.resolve(card, side: .towardOther, state: PhoneSwipeCardState())
+        let thread = PhoneSwipeDecision.resolve(card, side: .towardOther, state: PhoneSwipeCardState(showsBack: true))
+        #expect(face == .openMenu([PhoneSwipeMenuRow(action: bring, isDanger: false), PhoneSwipeMenuRow(action: chat, isDanger: false),
+                                   PhoneSwipeMenuRow(action: dont, isDanger: false)]))
+        #expect(thread == .openMenu([PhoneSwipeMenuRow(action: chat, isDanger: false), PhoneSwipeMenuRow(action: dont, isDanger: false)]))
+    }
+
     @Test func switchDefaultsToOffAndSavesLocally() {
         let suite = "PhoneSwipeToDecideTests-\(UUID().uuidString)"
         let defaults = UserDefaults(suiteName: suite)!

@@ -69,7 +69,7 @@ public enum PhoneSwipeBookmark {
 
     /// How far a bookmark `width` points long shows past the card's trailing edge: as far as the stage leaves room
     /// for, never more than leaves `tuckPt` under the card, and never so far that either outer corner of its tail
-    /// passes `marginPt` from the stage's edge once the card is moved `offset` and leaned `leanDeg` about its foot.
+    /// passes `marginPt` from the stage's edge once the card is moved `offset` and leaned `leanDeg` about its unmoved foot.
     /// `direction` is the card's travel on screen, +1 right and -1 left; the stage runs from 0 to `stageWidth` and the
     /// card at rest from `cardMinX`, `cardWidth` wide and `cardHeight` tall.
     public static func slide(width: Double, direction: Double, offset: Double, leanDeg: Double,
@@ -78,17 +78,18 @@ public enum PhoneSwipeBookmark {
         let angle = leanDeg * .pi / 180
         let cosine = cos(angle), sine = sin(angle)
         guard cosine > 0 else { return 0 }
-        // A point `dx` along the card from its foot's centre and `rise` above its foot lands at
-        // footX + dx·cos + rise·sin on screen (SwiftUI's rotation turns clockwise for a positive angle).
-        let footX = cardMinX + cardWidth / 2 + offset
+        // The deck moves the card with `offset` before it leans, and SwiftUI turns that about the foot of the card's
+        // unmoved frame, so a point `dx` along the card from its moved foot's centre and `rise` above its foot lands
+        // at restFootX + (offset + dx)·cos + rise·sin on screen (a positive angle turns clockwise).
+        let restFootX = cardMinX + cardWidth / 2
         let rises = [cardHeight - topPt, cardHeight - topPt - heightPt]
         let room: Double
         if direction > 0 {
             let lowest = rises.map { $0 * sine }.min() ?? 0
-            room = (footX - cardWidth / 2 * cosine + lowest - marginPt) / cosine
+            room = (restFootX + (offset - cardWidth / 2) * cosine + lowest - marginPt) / cosine
         } else {
             let highest = rises.map { $0 * sine }.max() ?? 0
-            room = (stageWidth - marginPt - footX - cardWidth / 2 * cosine - highest) / cosine
+            room = (stageWidth - marginPt - restFootX - (offset + cardWidth / 2) * cosine - highest) / cosine
         }
         return max(0, min(width - tuckPt, room))
     }
