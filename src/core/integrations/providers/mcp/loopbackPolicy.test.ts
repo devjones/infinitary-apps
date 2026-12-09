@@ -4,6 +4,8 @@ import { type NotesHttpServer, serveNotesHttp } from "../../../../../tests/helpe
 import { scratchDir } from "../../../../../tests/helpers/scratchDirs";
 import { hostEnv } from "../../../hostEnv";
 import { atUtilityQos } from "../../../utilityQos";
+import { IntegrationsService } from "../../service";
+import { IntegrationSettingsStore } from "../../store";
 import { mcpIntegration } from "./mcpIntegration";
 
 /**
@@ -116,5 +118,24 @@ describe("a saved MCP server the loopback policy refuses", () => {
     // The add resolved the name once to read its class, and sent nothing.
     expect(setup.reached()).toBe(1);
     expect(setup.binding.connections()).toEqual([]);
+  });
+
+  it("tells the first mate and crew that the server is held, and why, before any call", async () => {
+    const setup = await heldSetup();
+    const service = new IntegrationsService({
+      bindings: [setup.binding],
+      store: new IntegrationSettingsStore(scratchDir("mcp-loopback-roster")),
+    });
+    await setup.add({ name: "Notes", runs: setup.runs });
+    expect(service.rosterLine()).toBe("Notes");
+
+    await setup.turn(true);
+    const why =
+      "held by the administrator's policy, which allows an MCP server on this computer only at localhost or 127.0.0.1 with a port from 1024 to 65535; the captain removes it in Settings → Integrations";
+    expect(service.rosterLine()).toBe(`Notes (${why})`);
+    expect(service.roster()).toContainEqual(
+      expect.objectContaining({ name: "Notes", held: "loopback-policy", heldWhy: why }),
+    );
+    expect(service.show("Notes")).toMatchObject({ held: "loopback-policy", heldWhy: why });
   });
 });
