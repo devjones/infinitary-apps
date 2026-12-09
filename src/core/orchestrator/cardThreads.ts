@@ -48,6 +48,7 @@ import {
 import type { WakeCard } from "./reportWakes";
 import { requiredActionCard, requiredActionProvenance } from "./requiredActionCard";
 import { openReviewQuestions } from "./reviewCard";
+import { type StackHold, stackHold, stackHoldWords } from "./stackHold";
 
 /**
  * A card's thread and every write on someone else's card
@@ -613,6 +614,7 @@ export class CardThreads {
     const card = this.stack.cards.get(id) ?? this.host.cardStore.get(id);
     if (!card) return undefined;
     const open = this.stack.cards.has(id);
+    const held = open ? this.stackHold(id) : undefined;
     const task = card.taskId ? this.host.tasks.get(card.taskId) : undefined;
     const captainAction = task?.delivery?.captainAction;
     const question =
@@ -628,6 +630,9 @@ export class CardThreads {
       author: card.author,
       ...(task ? { task: task.key || task.id } : {}),
       open,
+      ...(held
+        ? { offStack: stackHoldWords(held, (taskId) => this.host.tasks.get(taskId)?.key || taskId) }
+        : {}),
       ...(past
         ? {
             ended: {
@@ -694,6 +699,16 @@ export class CardThreads {
           }
         : {}),
     };
+  }
+
+  /**
+   * Why the captain's stack does not show an open card, from the stage's
+   * typed hold on it (`stackHold`); undefined while the stack shows it or
+   * for no open card.
+   */
+  stackHold(id: string): StackHold | undefined {
+    const card = this.stack.cards.get(id);
+    return card && stackHold(card, this.stack.stage.of(card));
   }
 
   /**
@@ -1342,6 +1357,8 @@ export type CardRead = {
     choice?: { id: string; label: string };
     answers: string[];
   };
+  /** Why the captain's stack does not show the open card (`stackHoldWords`). */
+  offStack?: string;
   lifecycle?: string;
   revision?: string;
   waitingOn?: { messageId: number; text: string };

@@ -91,6 +91,7 @@ describe("annotation reply delivery", () => {
         storedCard: (id) => h.cardStore.get(id),
         pastCard: (id) => h.supervisor.cards.past(id),
         owed: (id) => h.supervisor.cards.owed(id),
+        stackHold: (id) => h.supervisor.cards.stackHold(id),
         thread: (id) => h.supervisor.cards.thread(id),
         served: h.supervisor.cards.threads,
       },

@@ -649,6 +649,7 @@ export function buildFirstmateTools(host: FirstmateToolHost, answerWhole?: numbe
           storedCard: (id) => supervisor.cards.get(id) ?? supervisor.cards.stored(id),
           pastCard: (id) => supervisor.cards.past(id),
           owed: (id) => supervisor.cards.owed(id),
+          stackHold: (id) => supervisor.cards.stackHold(id),
           thread: (id) => supervisor.cards.thread(id),
           served: supervisor.cards.threads,
         },

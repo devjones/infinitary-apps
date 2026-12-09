@@ -170,6 +170,7 @@ describe("CardDrafts", () => {
       storedCard: (id: string) => h.cardStore.get(id),
       pastCard: (id: string) => h.supervisor.cards.past(id),
       owed: (id: string) => h.supervisor.cards.owed(id),
+      stackHold: (id: string) => h.supervisor.cards.stackHold(id),
       thread: (id: string) => h.supervisor.cards.thread(id),
       served: h.supervisor.cards.threads,
     };
