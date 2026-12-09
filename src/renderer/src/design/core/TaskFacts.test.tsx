@@ -53,7 +53,7 @@ const task = {
   kind: "work",
   title: "Speed up the first paint",
   goal: null,
-  priority: 2,
+  priority: 1,
   status: "active",
   activity: "idle",
   workPosture: { state: "idle", reason: "checks" },
@@ -143,11 +143,18 @@ describe("one task's facts on the crew summary and the task record", () => {
     expect(shown.map(([id]) => id)).toEqual(TASK_FACTS.filter((id) => !recordOnly.includes(id)));
     const onRecord = factsOf(record);
     const { why, reasoning, reason, ...recordShared } = Object.fromEntries(onRecord);
-    expect(recordShared).toEqual(Object.fromEntries(shown));
+    // The record names its priority in its own top cell (RecordCard), beside
+    // its status, not among these rows; the summary's Priority cell is the
+    // approved priority mark plan's (form A).
+    const { priority, ...summaryShared } = Object.fromEntries(shown);
+    expect(priority).toBe("High");
+    expect(recordShared).toEqual(summaryShared);
     expect(reasoning).toBe("Extra high");
     expect(reason).toBe("Reasoning one step lower for Quick rigor.");
     expect(why).toBe("Why this modelBuilding from the plan in SCR-1.Comparison not recorded");
-    expect(onRecord.map(([id]) => id)).toEqual(TASK_FACTS.filter((id) => id !== "browser"));
+    expect(onRecord.map(([id]) => id)).toEqual(
+      TASK_FACTS.filter((id) => id !== "browser" && id !== "priority"),
+    );
     const stripAt = record.indexOf("data-record-strip");
     const rowsAt = record.indexOf("data-record-rows");
     expect(rowsAt).toBeGreaterThan(-1);
@@ -160,6 +167,7 @@ describe("one task's facts on the crew summary and the task record", () => {
       model: "Nano Banana Pro",
       change: "#57",
       checks: "running for 15m",
+      priority: "High",
       review: "passed · risk low",
     });
     // Every strip cell has its micro label over its value, as the merge card's do.
@@ -229,7 +237,10 @@ describe("one task's facts on the crew summary and the task record", () => {
       });
       rows.push(row);
     });
-    expect(rows).toEqual([["Model", "Difficulty", "Pull request"], ["Review"]]);
+    expect(rows).toEqual([
+      ["Model", "Difficulty", "Pull request"],
+      ["Priority", "Review"],
+    ]);
     expect(labels(summary)).not.toContain("Intelligence");
     expect(Object.fromEntries(factsOf(summary))).toMatchObject({
       model: "Nano Banana Pro",

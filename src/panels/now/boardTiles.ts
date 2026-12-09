@@ -129,8 +129,8 @@ export function boardLaneOf(task: PanelTaskRow, at: number): BoardLane | null {
 
 /**
  * A tile's one dim word: blocked or held open work first, then open work
- * assigned to the first mate, urgent work at the top priority, a crew filing's origin, then the parent of a child standing
- * alone.
+ * assigned to the first mate, a crew filing's origin, then the parent of a child standing
+ * alone. Priority is its own mark beside the key (`TaskPriorityMark`), never this word.
  */
 export function tileWordOf(task: PanelTaskRow, partOf: string | null): string {
   if (task.status === "open" && task.flags.blocked) return "blocked";
@@ -139,7 +139,6 @@ export function tileWordOf(task: PanelTaskRow, partOf: string | null): string {
   // is (the captain's answer on INF-8452's review: "Show it under Working,
   // marked first mate, Start off").
   if (task.status === "open" && task.firstmate) return m.nowPanelRowFirstmate();
-  if (task.priority === 0 && (task.status === "open" || task.status === "active")) return "urgent";
   if (task.status === "open" && task.foundOn)
     return m.nowPanelBoardTileFoundOn({ key: task.foundOn });
   return partOf ? m.nowPanelBoardTilePartOf({ key: partOf }) : "";

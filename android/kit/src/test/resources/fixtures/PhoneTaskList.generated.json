@@ -1033,7 +1033,7 @@
             "kind": "work",
             "title": "Log the tides",
             "goal": "Log the tides",
-            "priority": 2,
+            "priority": 0,
             "status": "done",
             "activity": null,
             "closedReason": "landed",
@@ -1221,6 +1221,7 @@
               },
               "mark": "backlog",
               "reason": "Starts when you press Start",
+              "priority": "high",
               "home": "working"
             },
             {
@@ -1273,6 +1274,7 @@
               },
               "mark": "queued",
               "reason": "Waiting for a free crewmate · since Nov 6, 8:40 AM",
+              "priority": "high",
               "home": "queued",
               "wait": "Waiting for a free crewmate · since Nov 6, 8:40 AM"
             },
@@ -1307,6 +1309,7 @@
               },
               "mark": "waiting",
               "reason": "A decision card is ready",
+              "priority": "high",
               "home": "waiting"
             },
             {
@@ -1340,6 +1343,7 @@
               },
               "mark": "working",
               "reason": "Waiting for checks",
+              "priority": "urgent",
               "home": "working"
             },
             {
@@ -1438,6 +1442,7 @@
               },
               "mark": "starting",
               "reason": "",
+              "priority": "high",
               "home": "queued"
             },
             {
@@ -1451,6 +1456,7 @@
               },
               "mark": "queued",
               "reason": "Studio is connecting",
+              "priority": "low",
               "home": "queued"
             },
             {
@@ -1464,6 +1470,7 @@
               },
               "mark": "queued",
               "reason": "Studio is updating",
+              "priority": "low",
               "home": "queued"
             }
           ]
@@ -1499,6 +1506,7 @@
               },
               "mark": "backlog",
               "reason": "Blocked by another task",
+              "priority": "urgent",
               "home": "backlog"
             },
             {
@@ -2610,7 +2618,7 @@
             "kind": "work",
             "title": "Log the tides",
             "goal": "Log the tides",
-            "priority": 2,
+            "priority": 0,
             "status": "done",
             "activity": null,
             "closedReason": "landed",
@@ -2794,6 +2802,7 @@
               },
               "mark": "backlog",
               "reason": "Starts when you press Start",
+              "priority": "high",
               "home": "working"
             },
             {
@@ -2846,6 +2855,7 @@
               },
               "mark": "queued",
               "reason": "Waiting for a free crewmate · since Nov 6, 8:40 AM",
+              "priority": "high",
               "home": "queued",
               "wait": "Waiting for a free crewmate · since Nov 6, 8:40 AM"
             },
@@ -2880,6 +2890,7 @@
               },
               "mark": "waiting",
               "reason": "A decision card is ready",
+              "priority": "high",
               "home": "waiting"
             },
             {
@@ -2913,6 +2924,7 @@
               },
               "mark": "working",
               "reason": "Waiting for checks",
+              "priority": "urgent",
               "home": "working"
             },
             {
@@ -3011,6 +3023,7 @@
               },
               "mark": "starting",
               "reason": "",
+              "priority": "high",
               "home": "queued"
             },
             {
@@ -3024,6 +3037,7 @@
               },
               "mark": "queued",
               "reason": "Studio is connecting",
+              "priority": "low",
               "home": "queued"
             },
             {
@@ -3037,6 +3051,7 @@
               },
               "mark": "queued",
               "reason": "Studio is updating",
+              "priority": "low",
               "home": "queued"
             }
           ]
@@ -3072,6 +3087,7 @@
               },
               "mark": "backlog",
               "reason": "Blocked by another task",
+              "priority": "urgent",
               "home": "backlog"
             },
             {
@@ -4901,7 +4917,7 @@
             "kind": "work",
             "title": "Log the tides",
             "goal": "Log the tides",
-            "priority": 2,
+            "priority": 0,
             "status": "done",
             "activity": null,
             "closedReason": "landed",
@@ -5202,6 +5218,7 @@
               },
               "mark": "queued",
               "reason": "Waiting for a free crewmate · since Nov 6, 8:40 AM",
+              "priority": "high",
               "home": "queued",
               "wait": "Waiting for a free crewmate · since Nov 6, 8:40 AM"
             },
@@ -5236,6 +5253,7 @@
               },
               "mark": "waiting",
               "reason": "A decision card is ready",
+              "priority": "high",
               "home": "waiting"
             }
           ]
@@ -5256,6 +5274,7 @@
               },
               "mark": "queued",
               "reason": "Studio is updating",
+              "priority": "low",
               "home": "queued"
             }
           ]
@@ -6387,7 +6406,7 @@
             "kind": "work",
             "title": "Log the tides",
             "goal": "Log the tides",
-            "priority": 2,
+            "priority": 0,
             "status": "done",
             "activity": null,
             "closedReason": "landed",
@@ -6631,6 +6650,7 @@
               },
               "mark": "backlog",
               "reason": "Starts when you press Start",
+              "priority": "high",
               "home": "working"
             },
             {
@@ -6683,6 +6703,7 @@
               },
               "mark": "queued",
               "reason": "Waiting for a free crewmate · since Nov 6, 8:40 AM",
+              "priority": "high",
               "home": "queued",
               "wait": "Waiting for a free crewmate · since Nov 6, 8:40 AM"
             },
@@ -6717,6 +6738,7 @@
               },
               "mark": "waiting",
               "reason": "A decision card is ready",
+              "priority": "high",
               "home": "waiting"
             },
             {
@@ -6750,6 +6772,7 @@
               },
               "mark": "working",
               "reason": "Waiting for checks",
+              "priority": "urgent",
               "home": "working"
             },
             {
@@ -6848,6 +6871,7 @@
               },
               "mark": "starting",
               "reason": "",
+              "priority": "high",
               "home": "queued"
             },
             {
@@ -6861,6 +6885,7 @@
               },
               "mark": "queued",
               "reason": "Studio is connecting",
+              "priority": "low",
               "home": "queued"
             },
             {
@@ -6874,6 +6899,7 @@
               },
               "mark": "queued",
               "reason": "Studio is updating",
+              "priority": "low",
               "home": "queued"
             }
           ]
@@ -6909,6 +6935,7 @@
               },
               "mark": "backlog",
               "reason": "Blocked by another task",
+              "priority": "urgent",
               "home": "backlog"
             },
             {
@@ -8060,7 +8087,7 @@
             "kind": "work",
             "title": "Log the tides",
             "goal": "Log the tides",
-            "priority": 2,
+            "priority": 0,
             "status": "done",
             "activity": null,
             "closedReason": "landed",
@@ -8278,6 +8305,7 @@
               },
               "mark": "queued",
               "reason": "Waiting for a free crewmate · since Nov 6, 8:40 AM",
+              "priority": "high",
               "home": "queued",
               "wait": "Waiting for a free crewmate · since Nov 6, 8:40 AM"
             }
@@ -9379,7 +9407,7 @@
             "kind": "work",
             "title": "Log the tides",
             "goal": "Log the tides",
-            "priority": 2,
+            "priority": 0,
             "status": "done",
             "activity": null,
             "closedReason": "landed",
@@ -9610,6 +9638,7 @@
               },
               "mark": "backlog",
               "reason": "Starts when you press Start",
+              "priority": "high",
               "home": "working"
             },
             {
@@ -9682,6 +9711,7 @@
               },
               "mark": "waiting",
               "reason": "A decision card is ready",
+              "priority": "high",
               "home": "waiting"
             },
             {
@@ -9715,6 +9745,7 @@
               },
               "mark": "working",
               "reason": "Waiting for checks",
+              "priority": "urgent",
               "home": "working"
             },
             {
@@ -9800,6 +9831,7 @@
               },
               "mark": "starting",
               "reason": "",
+              "priority": "high",
               "home": "queued"
             },
             {
@@ -9813,6 +9845,7 @@
               },
               "mark": "queued",
               "reason": "Studio is connecting",
+              "priority": "low",
               "home": "queued"
             },
             {
@@ -9826,6 +9859,7 @@
               },
               "mark": "queued",
               "reason": "Studio is updating",
+              "priority": "low",
               "home": "queued"
             }
           ]
@@ -9846,6 +9880,7 @@
               },
               "mark": "backlog",
               "reason": "Blocked by another task",
+              "priority": "urgent",
               "home": "backlog"
             },
             {
@@ -10971,7 +11006,7 @@
             "kind": "work",
             "title": "Log the tides",
             "goal": "Log the tides",
-            "priority": 2,
+            "priority": 0,
             "status": "done",
             "activity": null,
             "closedReason": "landed",
@@ -11309,6 +11344,7 @@
               },
               "mark": "queued",
               "reason": "Waiting for a free crewmate · since Nov 6, 8:40 AM",
+              "priority": "high",
               "home": "queued",
               "wait": "Waiting for a free crewmate · since Nov 6, 8:40 AM"
             }
@@ -12408,7 +12444,7 @@
             "kind": "work",
             "title": "Log the tides",
             "goal": "Log the tides",
-            "priority": 2,
+            "priority": 0,
             "status": "done",
             "activity": null,
             "closedReason": "landed",
@@ -12635,6 +12671,7 @@
               },
               "mark": "backlog",
               "reason": "Starts when you press Start",
+              "priority": "high",
               "home": "working"
             },
             {
@@ -12687,6 +12724,7 @@
               },
               "mark": "queued",
               "reason": "Waiting for a free crewmate · since Nov 6, 8:40 AM",
+              "priority": "high",
               "home": "queued",
               "wait": "Waiting for a free crewmate · since Nov 6, 8:40 AM"
             },
@@ -12721,6 +12759,7 @@
               },
               "mark": "waiting",
               "reason": "A decision card is ready",
+              "priority": "high",
               "home": "waiting"
             },
             {
@@ -12754,6 +12793,7 @@
               },
               "mark": "working",
               "reason": "Waiting for checks",
+              "priority": "urgent",
               "home": "working"
             },
             {
@@ -12852,6 +12892,7 @@
               },
               "mark": "starting",
               "reason": "",
+              "priority": "high",
               "home": "queued"
             },
             {
@@ -12865,6 +12906,7 @@
               },
               "mark": "queued",
               "reason": "Studio is connecting",
+              "priority": "low",
               "home": "queued"
             },
             {
@@ -12878,6 +12920,7 @@
               },
               "mark": "queued",
               "reason": "Studio is updating",
+              "priority": "low",
               "home": "queued"
             }
           ]
@@ -12913,6 +12956,7 @@
               },
               "mark": "backlog",
               "reason": "Blocked by another task",
+              "priority": "urgent",
               "home": "backlog"
             },
             {
@@ -14024,7 +14068,7 @@
             "kind": "work",
             "title": "Log the tides",
             "goal": "Log the tides",
-            "priority": 2,
+            "priority": 0,
             "status": "done",
             "activity": null,
             "closedReason": "landed",
@@ -14186,6 +14230,7 @@
               },
               "mark": "working",
               "reason": "Waiting for checks",
+              "priority": "urgent",
               "home": "working"
             },
             {
@@ -14219,6 +14264,7 @@
               },
               "mark": "queued",
               "reason": "Studio is connecting",
+              "priority": "low",
               "home": "queued"
             },
             {
@@ -14232,6 +14278,7 @@
               },
               "mark": "queued",
               "reason": "Studio is updating",
+              "priority": "low",
               "home": "queued"
             }
           ]
@@ -15271,7 +15318,7 @@
             "kind": "work",
             "title": "Log the tides",
             "goal": "Log the tides",
-            "priority": 2,
+            "priority": 0,
             "status": "done",
             "activity": null,
             "closedReason": "landed",
@@ -15572,6 +15619,7 @@
               },
               "mark": "queued",
               "reason": "Waiting for a free crewmate · since Nov 6, 8:40 AM",
+              "priority": "high",
               "home": "queued",
               "wait": "Waiting for a free crewmate · since Nov 6, 8:40 AM"
             },
@@ -15606,6 +15654,7 @@
               },
               "mark": "waiting",
               "reason": "A decision card is ready",
+              "priority": "high",
               "home": "waiting"
             }
           ]
@@ -16737,7 +16786,7 @@
             "kind": "work",
             "title": "Log the tides",
             "goal": "Log the tides",
-            "priority": 2,
+            "priority": 0,
             "status": "done",
             "activity": null,
             "closedReason": "landed",
@@ -18012,7 +18061,7 @@
             "kind": "work",
             "title": "Log the tides",
             "goal": "Log the tides",
-            "priority": 2,
+            "priority": 0,
             "status": "done",
             "activity": null,
             "closedReason": "landed",
@@ -18204,6 +18253,7 @@
               },
               "mark": "working",
               "reason": "Waiting for checks",
+              "priority": "urgent",
               "home": "working"
             },
             {
@@ -18237,6 +18287,7 @@
               },
               "mark": "queued",
               "reason": "Studio is connecting",
+              "priority": "low",
               "home": "queued"
             },
             {
@@ -18250,6 +18301,7 @@
               },
               "mark": "queued",
               "reason": "Studio is updating",
+              "priority": "low",
               "home": "queued"
             }
           ]

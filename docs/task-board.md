@@ -100,6 +100,10 @@ With no answer in five seconds the list says earlier results are unavailable, ne
 Blank Find asks for nothing earlier, and Earlier matches goes away.
 
 A tile keeps the shared status mark, task key, dim word, project and two-line title.
+Open and active work at priority 0, 1 or 3 adds the priority mark between the status mark and the key: two chevrons up for urgent, one up for high, one down for low (`TaskPriorityMark`, `src/shared/taskPriority.ts`); normal, any other number and closed work draw none.
+The mark has its own place, so a blocked, held or first mate task still shows it, and urgent is no longer the dim word; the tile's accessible label and the mark's rest label name the priority's word.
+The same mark leads a Tasks row's title, sits before the key in a card list row, a card's head and a past card's strip, and the crew summary names it as the record does, a Priority cell.
+Nothing in the window sets priority, and the mark reorders nothing.
 Its existing two-line status area holds the lifecycle word, grouped wait names and the earliest recorded event; full recorded-since dates stay on the task card.
 When its one wait is another task whose line goes further, or ends in a hold, the second line names where it stops instead of the event, as `Waiting on INF-12 · INF-9 waits until 12:00 PM`, and wraps rather than widening the column (INF-5578).
 Without the optional structured waits it keeps the previous reason and recorded-since presentation.
