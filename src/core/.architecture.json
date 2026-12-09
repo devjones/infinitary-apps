@@ -321,7 +321,7 @@
     {
       "name": "policy",
       "path": "src/core/policy",
-      "about": "Reads the administrator's policy on each computer, keeps it current and says it to the home",
+      "about": "Reads the administrator's policy on each computer and at the address it names, keeps it current and says it to the home",
       "group": "The app's upkeep"
     },
     {
@@ -426,6 +426,10 @@
     {
       "name": "usage collectors",
       "about": "The OpenTelemetry collectors a company or a person points the usage report at"
+    },
+    {
+      "name": "policy addresses",
+      "about": "The HTTPS address an organization's administrator serves its signed policy from"
     }
   ],
   "links": [
@@ -2218,6 +2222,11 @@
       "from": "routing",
       "to": "antigravity",
       "why": "reads the thinking levels the program offers"
+    },
+    {
+      "from": "policy",
+      "to": "policy addresses",
+      "why": "reads the signed policy a policy names, keeps its last good copy and reads it again on its refresh"
     },
     {
       "from": "policy",
