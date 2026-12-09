@@ -963,7 +963,7 @@ describe("the declared heavy-run line through its native command", () => {
       await expect.poll(c.errors).toContain("reason: line");
       const hold = line.snapshot().runs.find((row) => row.taskId === "B")?.id;
       expect(hold).toBeDefined();
-      // The words are loadLine.test.ts's; here the wrapper prints them to its crewmate.
+      // The words are loadLineOrder.test.ts's; here the wrapper prints them to its crewmate.
       await expect.poll(b.errors).toMatch(/\nwarning: .*6 of the 8 processors.*\n/);
       expect(b.errors()).toContain(`infinitary-load-axi cancel ${hold}`);
       expect(c.errors()).not.toContain("warning");
