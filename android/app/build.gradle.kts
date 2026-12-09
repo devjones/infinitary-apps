@@ -90,6 +90,11 @@ play {
     defaultToAppBundles.set(true)
 }
 
+// One profile for every build type, kept under src/main where git tracks it: the repository ignores every release/ folder.
+baselineProfile {
+    mergeIntoMain = true
+}
+
 dependencies {
     implementation(project(":kit"))
     implementation(platform(libs.compose.bom))
