@@ -68,6 +68,7 @@ A collapsed panel keeps its whole header height when a sibling overflows; expand
 The bottom group docks together: only its first shown panel consumes spare height above it, and later panels keep only the rail's normal gap.
 Hidden bottom panels do not consume the group's leading margin.
 The focused browser stylesheet contracts are `tests/renderer/railDocking.spec.ts` for docking and `tests/renderer/collapsedRailPanel.spec.ts` for collapsed headers beside overflowing content, and `tests/renderer/railExpandedPanels.spec.ts` for two expanded panels sharing an overflowing rail.
+A rail may also be drawn as headers only, whatever each panel's own state (`docs/renderer.md`, "The header-only fallback").
 A personal or added panel that names no placement lands at the top of the left rail (`DEFAULT_PERSONAL_PLACEMENT`).
 Above the left rail's top group, `Rail` draws the create-your-own-panel slot while it shows (`docs/first-launch.md`): it docks the rail as a panel does and counts toward no cap.
 
