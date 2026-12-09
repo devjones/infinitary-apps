@@ -103,7 +103,7 @@ describe("your devices check the computer the first mate moves to", () => {
       devicesReach: (deviceId, ask) => devicesReach(host, deviceId, ask, 200),
     });
 
-    const ready = await outgoing.ready("mini", KEEP_BOTH, { devices: true });
+    const ready = await outgoing.ready("mini", KEEP_BOTH, undefined, { devices: true });
     expect(ready.gaps.filter((gap) => gap.id.startsWith("device"))).toEqual([
       {
         id: "devices-reached",
