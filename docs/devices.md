@@ -991,11 +991,11 @@ A listen there that ends on its own, as when its helper restarts or a window tak
 It answers its Tailscale address and MagicDNS name after its own addresses, nine at most with every Tailscale one kept (`withTailnet`), and `inf:home:ready`'s facts and `inf:home:arrive`'s answer offer the same (`ReachListener.offered`).
 The old home dials every address at once, pinned to the key it keeps for that computer (`probeHome`, through nc on macOS), for 5 seconds each (`REACH_DIAL_MS`), so another computer at that address does not count.
 A Tailscale address that does not answer directly is dialed again through this computer's built-in Tailscale while it runs, pinned the same way (`pinnedReachThrough`), as a window here dials after the move (`dialOverTailscale`, `src/core/devices/dial.ts`); with it off, such an address counts only if it answered directly.
-When an address answers, a note names the first one, where the devices try first after the move, and says it answered over Tailscale when that address is a Tailscale one (`devicesMoveReached`, `devicesMoveReachedTailscale`); it is the first note, after every line that blocks.
+When an offered address answers on the Ready list before Check, a note names the first one, where the devices try first after the move, and says it answered over Tailscale when that address is a Tailscale one (`devicesMoveReached`, `devicesMoveReachedTailscale`); it is the first note, after every line that blocks.
 When none answers with that key, a line that blocks says so, lists each address in mono with why (no answer in time, refused or dropped, another computer answered, or why it could not listen there), and adds the firewall's two lines and its command in mono when that computer reported one (`devicesMoveReachNone`, `tried` and `way` on `homeMoveGapSchema`).
 Under the blocked reach line, Give another address opens a field for a host or host and port, such as an address forwarded to the new computer.
 Check starts the same listener and dials the address pinned to the destination’s joined key; no answer or another key keeps nothing.
-A matching answer clears the reach line.
+A matching answer clears the reach line and shows a status naming the checked address in place of the note about offered addresses (`devicesMoveGivenAddressReached`).
 The old home checks the address again at Move now and before the stop; if it stops answering with the destination’s key, the move stays here.
 The destination keeps the checked route as an added address before it starts, without listening on the forwarded address itself.
 That address goes first in the old window’s grant and in the notification sent to devices (`home-move-added-address`).
