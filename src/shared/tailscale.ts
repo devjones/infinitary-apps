@@ -148,6 +148,22 @@ export function tailscaleCallerLabel(caller: TailscaleCaller | undefined): strin
   return undefined;
 }
 
+/**
+ * A built-in Tailscale device's `host:port` targets at `port`, as links,
+ * welcomes and a move offer them: each IPv4 Tailscale address, then its
+ * MagicDNS name; IPv6 addresses are left out.
+ */
+export function tailscaleTargetsOf(
+  ips: readonly string[],
+  dnsName: string | undefined,
+  port: number,
+): string[] {
+  return [
+    ...ips.filter((ip) => !ip.includes(":")).map((ip) => `${ip}:${port}`),
+    ...(dnsName ? [`${dnsName}:${port}`] : []),
+  ];
+}
+
 /** True when a `host:port` target looks like a Tailscale IPv4 (`100.64.0.0/10`) or MagicDNS name (`*.ts.net`). */
 export function isTailscaleDialTarget(at: string): boolean {
   const lastColon = at.lastIndexOf(":");
