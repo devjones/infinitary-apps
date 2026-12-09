@@ -1,5 +1,5 @@
 import { execFileSync, spawnSync } from "node:child_process";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { expect, it } from "vitest";
 import {
@@ -10,6 +10,13 @@ import {
   notGenerated,
   REGENERATED_SUBJECT,
 } from "../scripts/batch-regenerate.ts";
+import {
+  compileCatalogs,
+  PHONE_INFO_PLIST,
+  PHONE_SHORTCUTS_SWIFT,
+  phoneFiles,
+  readCatalogs,
+} from "../scripts/generate-messages.ts";
 import { loadYamlFile, workflowString, workflowValue } from "./helpers/releaseWorkflows.ts";
 import { scratchDir } from "./helpers/scratchDirs";
 
@@ -110,6 +117,28 @@ it("regenerates the app parts list before the phone's card bundle, and the proje
 it("regenerates the published contract, and the project marks the file it writes generated", () => {
   expect(BATCH_GENERATORS).toContain("scripts/generate-contract.ts");
   expect(notGenerated(process.cwd(), ["docs/contract.json"])).toEqual([]);
+});
+
+// A change built on an older compiler carries only the message files that
+// compiler wrote, such as the iPhone's without the Android app's, so the
+// batch writes every phone message file from the combined catalog, and each
+// must be one the app takes in the batch's commit.
+it("regenerates the phone's message files first, and the project marks every one the compiler writes generated", async () => {
+  expect(BATCH_GENERATORS[0]).toBe("scripts/generate-messages.ts");
+  const compiled = compileCatalogs(
+    readCatalogs(),
+    readFileSync(PHONE_INFO_PLIST, "utf8"),
+    readFileSync(PHONE_SHORTCUTS_SWIFT, "utf8"),
+  );
+  const written = Object.keys(await phoneFiles(compiled));
+  expect(written).toEqual(
+    expect.arrayContaining([
+      "android/app/src/main/res/values/strings.xml",
+      "android/app/src/test/resources/fixtures/PhoneWords.generated.json",
+      "ios/Infinitary/InfinitaryApp/de.lproj/InfoPlist.strings",
+    ]),
+  );
+  expect(notGenerated(process.cwd(), written)).toEqual([]);
 });
 
 type Step = { run: string; env: Record<string, string> };

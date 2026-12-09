@@ -6,6 +6,8 @@ ios/**/*.generated.* linguist-generated
 # catalogs, which stay hand-written and unmarked.
 ios/**/Localizable.strings linguist-generated
 ios/**/Localizable.stringsdict linguist-generated
+ios/**/InfoPlist.strings linguist-generated
+ios/**/AppShortcuts.strings linguist-generated
 ios/Infinitary/InfinitaryApp/CardAssets/** linguist-generated
 ios/Infinitary/InfinitaryApp/Assets.xcassets/LaunchBackground.colorset/Contents.json linguist-generated
 android/**/*.generated.* linguist-generated
