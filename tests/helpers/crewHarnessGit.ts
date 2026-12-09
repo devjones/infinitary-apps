@@ -294,6 +294,8 @@ export async function approved(
       branch: string;
       forge: KeptForge;
     }) => number;
+    /** Whether a task's own background job still runs, as the job manager answers it. */
+    hasRunningJobs?: (taskId: string) => boolean;
   } = {},
 ) {
   const forge = new KeptForge(where.kind);
@@ -348,6 +350,7 @@ export async function approved(
     checkChange: (id, input) => service().checkTool.checkForCrew(id, input),
     ...(where.checkWatch ? { readCheckWatch: (id) => service().checks.readWatched(id) } : {}),
     ...(where.guidance ? { runbooks: bundledRunbooks() } : {}),
+    ...(where.hasRunningJobs ? { hasRunningJobs: where.hasRunningJobs } : {}),
   });
   delivery = createChangeDelivery({
     tasks: harness.tasks,
