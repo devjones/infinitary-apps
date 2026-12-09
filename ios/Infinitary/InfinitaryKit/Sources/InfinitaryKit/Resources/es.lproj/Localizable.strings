@@ -4964,6 +4964,10 @@
 "settingsPolicyFrom" = "Desde %1$@";
 "settingsPolicyHeading" = "Establecido por tu organización";
 "settingsPolicyIntro" = "Tu organización administra estos ajustes en esta computadora. No se pueden cambiar aquí.";
+"settingsPolicyListAllowedNone" = "No se permite nada.";
+"settingsPolicyListAllowedOnly" = "Solo %1$@.";
+"settingsPolicyListBlocked" = "Bloqueado: %1$@.";
+"settingsPolicyListBlockedNone" = "No hay nada bloqueado.";
 "settingsPolicyOff" = "Desactivado";
 "settingsPolicyOn" = "Permitido";
 "settingsPolicyRemote" = "Conexiones desde otros dispositivos";
@@ -4974,6 +4978,8 @@
 "settingsPolicySourceWindowsUser" = "la directiva de Windows de tu cuenta";
 "settingsPolicyUnknown" = "Ajustes que esta versión no aplica";
 "settingsPolicyUnknownDescription" = "%1$@. Esta versión de Infinitary no cambia nada por ellos.";
+"settingsPolicyUnknownValues" = "Valores de lista que esta versión no conoce";
+"settingsPolicyUnknownValuesDescription" = "%1$@. Esta versión de Infinitary no permite ni bloquea nada por ellos.";
 "settingsPolicyUnreadable" = "Directiva que no se pudo leer";
 "settingsPolicyUnreadableDescription" = "Infinitary no pudo leerla, así que los navegadores de tareas y las conexiones desde otros dispositivos siguen desactivados hasta que pueda.";
 "settingsPrivateSitesEmpty" = "No hay ninguno. Cuando un tripulante necesite uno, tu primer oficial te preguntará primero.";

@@ -2,39 +2,65 @@ import { z } from "zod";
 
 /**
  * An administrator's policy for Infinitary on one computer
- * (docs/managed-policy.md): switches a person and a repository cannot
- * loosen, read from places only an administrator writes.
+ * (docs/managed-policy.md): keys a person and a repository cannot loosen,
+ * read from places only an administrator writes.
  */
 
-/** Every key this version applies; any other key a source names is listed, never applied. */
-export const MANAGED_POLICY_KEYS = ["disableBrowser", "disableRemoteAccess"] as const;
-export type ManagedPolicyKey = (typeof MANAGED_POLICY_KEYS)[number];
+/**
+ * What one key holds and how sources that disagree on it come together,
+ * so that adding a source can only tighten it:
+ * - `switch`: on/off, on once any source turns it on;
+ * - `allow`: a list of what is allowed, holding only what every source that
+ *   names the key lists, with no limit while no source names it;
+ * - `block`: a list of what is blocked, holding what any source lists.
+ * `item` is what this version knows a list's item as; an item it refuses is
+ * listed on its source and allows or blocks nothing.
+ */
+export type PolicyKeyRule =
+  | { readonly kind: "switch" }
+  | { readonly kind: "allow" | "block"; readonly item: z.ZodType<string> };
+export type PolicyRules = Readonly<Record<string, PolicyKeyRule>>;
 
-export function isManagedPolicyKey(key: string): key is ManagedPolicyKey {
-  return (MANAGED_POLICY_KEYS as readonly string[]).includes(key);
-}
+/**
+ * Every key this version applies, with its kind beside it; any other key a
+ * source names is listed, never applied. A key is added here only with the
+ * part it turns off, so a policy is never half-applied.
+ */
+export const POLICY_KEY_RULES = {
+  disableBrowser: { kind: "switch" },
+  disableRemoteAccess: { kind: "switch" },
+} as const satisfies PolicyRules;
+export type ManagedPolicyKey = keyof typeof POLICY_KEY_RULES;
+
+export const MANAGED_POLICY_KEYS = Object.keys(POLICY_KEY_RULES) as ManagedPolicyKey[];
 
 /** The most unknown keys one source lists, and the longest one kept. */
 export const POLICY_UNKNOWN_KEYS_MAX = 64;
 export const POLICY_KEY_LENGTH_MAX = 256;
+/** The most unknown list items one source lists; each is cut to `POLICY_KEY_LENGTH_MAX`. */
+export const POLICY_UNKNOWN_VALUES_MAX = 64;
 /** The most sources one computer reports: its fixed places plus a drop-in folder's files. */
 export const POLICY_SOURCES_MAX = 128;
+/**
+ * The longest list and item one source may set. A list past either is not
+ * cut, since a shorter block list would loosen it: the source is unreadable.
+ */
+export const POLICY_LIST_ITEMS_MAX = 256;
+export const POLICY_LIST_ITEM_LENGTH_MAX = 2048;
 
-/** A key's value as a source sets it; a key a source leaves out is absent. */
-export const managedPolicyValuesSchema = z.object({
-  disableBrowser: z.boolean().optional(),
-  disableRemoteAccess: z.boolean().optional(),
-});
-export type ManagedPolicyValues = z.infer<typeof managedPolicyValuesSchema>;
+type ValueOf<R extends PolicyKeyRule> = R extends { kind: "switch" } ? boolean : string[];
+type EffectiveValueOf<R extends PolicyKeyRule> = R extends { kind: "switch" }
+  ? boolean
+  : R extends { kind: "allow" }
+    ? string[] | null
+    : string[];
 
-/** What a key comes to once every source is read: true turns the thing off. */
-export const effectivePolicySchema = z.object({
-  disableBrowser: z.boolean(),
-  disableRemoteAccess: z.boolean(),
-});
-export type EffectivePolicy = z.infer<typeof effectivePolicySchema>;
-
-export const NO_POLICY: EffectivePolicy = { disableBrowser: false, disableRemoteAccess: false };
+/** A key's value as one source sets it; a key a source leaves out is absent. */
+export type PolicyValuesOf<T extends PolicyRules> = { -readonly [K in keyof T]?: ValueOf<T[K]> };
+/** What each key comes to: a switch on, an allow list (null: no limit) or a block list. */
+export type EffectiveOf<T extends PolicyRules> = {
+  -readonly [K in keyof T]: EffectiveValueOf<T[K]>;
+};
 
 /**
  * Where a source lives: a Mac configuration profile for the whole computer
@@ -51,52 +77,178 @@ export const policySourceKindSchema = z.enum([
 ]);
 export type PolicySourceKind = z.infer<typeof policySourceKindSchema>;
 
+/** A list item a source set that this version does not know: listed, never applied. */
+export const policyUnknownValueSchema = z.object({
+  key: z.string().max(POLICY_KEY_LENGTH_MAX),
+  value: z.string().max(POLICY_KEY_LENGTH_MAX),
+});
+export type PolicyUnknownValue = z.infer<typeof policyUnknownValueSchema>;
+
 /**
  * One source that is present. `unreadable` is a source that is there but
- * could not be read whole - not its format, or a known key of the wrong
- * type - and it turns every switch on (the captain's answer "unreadable",
- * fail closed), naming itself so Settings can say which.
+ * could not be read whole - not its format, a known key of the wrong type or
+ * a list past its caps - and it turns every switch on and empties every
+ * allow list (the captain's answer "unreadable", fail closed), naming itself
+ * so Settings can say which.
  */
-export const policySourceSchema = z.object({
-  kind: policySourceKindSchema,
+export type PolicySourceOf<T extends PolicyRules> = {
+  kind: PolicySourceKind;
   /** A path or a registry key, as an administrator would find it. */
-  location: z.string().min(1).max(4096),
-  state: z.enum(["read", "unreadable"]),
-  values: managedPolicyValuesSchema,
-  unknownKeys: z.array(z.string().max(POLICY_KEY_LENGTH_MAX)).max(POLICY_UNKNOWN_KEYS_MAX),
-});
-export type PolicySource = z.infer<typeof policySourceSchema>;
+  location: string;
+  state: "read" | "unreadable";
+  values: PolicyValuesOf<T>;
+  unknownKeys: string[];
+  unknownValues: PolicyUnknownValue[];
+};
+
+/** One computer's policy: each source present, and what they come to. */
+export type ManagedPolicyOf<T extends PolicyRules> = {
+  sources: PolicySourceOf<T>[];
+  effective: EffectiveOf<T>;
+};
+
+const listItem = z.string().max(POLICY_LIST_ITEM_LENGTH_MAX);
+
+/**
+ * The shapes a key table reads and reports in. List items are plain strings
+ * here, never the table's own item, so a home reads a newer computer's item
+ * it does not know. A list key a report leaves out, as an older computer's
+ * does, reads as no limit and nothing blocked: that computer applies none.
+ */
+export function policySchemasFor<T extends PolicyRules>(rules: T) {
+  const values: Record<string, z.ZodType> = {};
+  const effective: Record<string, z.ZodType> = {};
+  for (const [key, rule] of Object.entries(rules)) {
+    if (rule.kind === "switch") {
+      values[key] = z.boolean().optional();
+      effective[key] = z.boolean();
+    } else {
+      values[key] = z.array(listItem).max(POLICY_LIST_ITEMS_MAX).optional();
+      effective[key] =
+        rule.kind === "allow"
+          ? z.array(listItem).nullable().default(null)
+          : z.array(listItem).default([]);
+    }
+  }
+  const valuesSchema = z.object(values) as unknown as z.ZodType<PolicyValuesOf<T>>;
+  const effectiveSchema = z.object(effective) as unknown as z.ZodType<EffectiveOf<T>>;
+  const sourceSchema = z.object({
+    kind: policySourceKindSchema,
+    location: z.string().min(1).max(4096),
+    state: z.enum(["read", "unreadable"]),
+    values: valuesSchema,
+    unknownKeys: z.array(z.string().max(POLICY_KEY_LENGTH_MAX)).max(POLICY_UNKNOWN_KEYS_MAX),
+    // An older computer's source lists none.
+    unknownValues: z.array(policyUnknownValueSchema).max(POLICY_UNKNOWN_VALUES_MAX).default([]),
+  }) as unknown as z.ZodType<PolicySourceOf<T>>;
+  const policySchema = z.object({
+    sources: z.array(sourceSchema).max(POLICY_SOURCES_MAX),
+    effective: effectiveSchema,
+  }) as unknown as z.ZodType<ManagedPolicyOf<T>>;
+  return {
+    values: valuesSchema,
+    effective: effectiveSchema,
+    source: sourceSchema,
+    policy: policySchema,
+  };
+}
+
+const SCHEMAS = policySchemasFor(POLICY_KEY_RULES);
+
+export const managedPolicyValuesSchema = SCHEMAS.values;
+export type ManagedPolicyValues = PolicyValuesOf<typeof POLICY_KEY_RULES>;
+
+/** What a key comes to once every source is read: a switch's true turns the thing off. */
+export const effectivePolicySchema = SCHEMAS.effective;
+export type EffectivePolicy = EffectiveOf<typeof POLICY_KEY_RULES>;
+
+export const policySourceSchema = SCHEMAS.source;
+export type PolicySource = PolicySourceOf<typeof POLICY_KEY_RULES>;
 
 /**
  * One computer's policy in the one shape every computer reports it in
  * (docs/helper.md, "A new feature"): each source present, and what they
  * come to. No source at all is a computer nobody manages.
  */
-export const managedPolicySchema = z.object({
-  sources: z.array(policySourceSchema).max(POLICY_SOURCES_MAX),
-  effective: effectivePolicySchema,
-});
-export type ManagedPolicy = z.infer<typeof managedPolicySchema>;
+export const managedPolicySchema = SCHEMAS.policy;
+export type ManagedPolicy = ManagedPolicyOf<typeof POLICY_KEY_RULES>;
 
-/**
- * The strictest value of every source: a key is on once any source turns it
- * on or any source is unreadable, so no source - and no order of sources -
- * can loosen what another set.
- */
-export function strictestOf(sources: readonly PolicySource[]): EffectivePolicy {
-  const effective = { ...NO_POLICY };
-  for (const source of sources)
-    for (const key of MANAGED_POLICY_KEYS)
-      if (source.state === "unreadable" || source.values[key] === true) effective[key] = true;
-  return effective;
+/** Each key with nothing set: switches off, no allow limit, nothing blocked. */
+export function noPolicyFor<T extends PolicyRules>(rules: T): EffectiveOf<T> {
+  const effective: Record<string, boolean | string[] | null> = {};
+  for (const [key, rule] of Object.entries(rules))
+    effective[key] = rule.kind === "switch" ? false : rule.kind === "allow" ? null : [];
+  return effective as EffectiveOf<T>;
 }
 
-/** The strictest of several computers' policies, as a task on one reads its home's and its own. */
-export function strictestPolicy(...policies: readonly (EffectivePolicy | null)[]): EffectivePolicy {
-  const effective = { ...NO_POLICY };
-  for (const policy of policies)
-    for (const key of MANAGED_POLICY_KEYS) if (policy?.[key]) effective[key] = true;
-  return effective;
+export const NO_POLICY: EffectivePolicy = noPolicyFor(POLICY_KEY_RULES);
+
+/** A list as the merge gives it: each item once, in one order whatever order sources came in. */
+const settled = (items: Iterable<string>) => [...new Set(items)].sort();
+
+/**
+ * Several values of one key brought together by its rule: `unreadable` is
+ * a value that could not be read, which turns a switch on, allows nothing
+ * and blocks nothing more; `undefined` is a value left unset.
+ */
+function strictestValue(
+  rule: PolicyKeyRule,
+  values: readonly (boolean | string[] | null | undefined | "unreadable")[],
+): boolean | string[] | null {
+  if (rule.kind === "switch")
+    return values.some((value) => value === "unreadable" || value === true);
+  if (rule.kind === "block")
+    return settled(values.flatMap((value) => (Array.isArray(value) ? value : [])));
+  if (values.includes("unreadable")) return [];
+  let allowed: string[] | null = null;
+  for (const value of values) {
+    if (!Array.isArray(value)) continue;
+    allowed = allowed === null ? [...value] : allowed.filter((item) => value.includes(item));
+  }
+  return allowed === null ? null : settled(allowed);
+}
+
+/**
+ * The strictest value of every source, key by key by its rule, so no source
+ * - and no order of sources - can loosen what another set. Here and in
+ * strictestPolicy and policyOf the key table comes from `rules` alone: read
+ * from a source written in place it would widen to any table, dropping keys.
+ */
+export function strictestOf<T extends PolicyRules = typeof POLICY_KEY_RULES>(
+  sources: readonly PolicySourceOf<NoInfer<T>>[],
+  rules: T = POLICY_KEY_RULES as unknown as T,
+): EffectiveOf<T> {
+  const effective: Record<string, boolean | string[] | null> = {};
+  for (const [key, rule] of Object.entries(rules))
+    effective[key] = strictestValue(
+      rule,
+      sources.map((source) =>
+        source.state === "unreadable"
+          ? "unreadable"
+          : (source.values as Record<string, boolean | string[] | undefined>)[key],
+      ),
+    );
+  return effective as EffectiveOf<T>;
+}
+
+/**
+ * The strictest of several computers' policies, as a task on one reads its
+ * home's and its own; null is a computer that said none, which adds nothing.
+ */
+export function strictestPolicy<T extends PolicyRules = typeof POLICY_KEY_RULES>(
+  policies: readonly (EffectiveOf<NoInfer<T>> | null)[],
+  rules: T = POLICY_KEY_RULES as unknown as T,
+): EffectiveOf<T> {
+  const effective: Record<string, boolean | string[] | null> = {};
+  for (const [key, rule] of Object.entries(rules))
+    effective[key] = strictestValue(
+      rule,
+      policies.map(
+        (policy) =>
+          (policy as Record<string, boolean | string[] | null> | null)?.[key] ?? undefined,
+      ),
+    );
+  return effective as EffectiveOf<T>;
 }
 
 /**
@@ -104,15 +256,50 @@ export function strictestPolicy(...policies: readonly (EffectivePolicy | null)[]
  * every source, before the list is cut to what a report carries, so a
  * folder of many files can never push one that tightens out of the count.
  */
-export function policyOf(sources: readonly PolicySource[]): ManagedPolicy {
-  return { sources: sources.slice(0, POLICY_SOURCES_MAX), effective: strictestOf(sources) };
+export function policyOf<T extends PolicyRules = typeof POLICY_KEY_RULES>(
+  sources: readonly PolicySourceOf<NoInfer<T>>[],
+  rules: T = POLICY_KEY_RULES as unknown as T,
+): ManagedPolicyOf<T> {
+  return { sources: sources.slice(0, POLICY_SOURCES_MAX), effective: strictestOf(sources, rules) };
 }
 
 export const UNMANAGED: ManagedPolicy = { sources: [], effective: NO_POLICY };
 
-/** The sources that turned a key on: the unreadable ones and those that set it. */
-export function setBy(policy: ManagedPolicy, key: ManagedPolicyKey): PolicySource[] {
-  return policy.sources.filter(
-    (source) => source.state === "unreadable" || source.values[key] === true,
-  );
+/**
+ * The sources behind what a key comes to: every unreadable one, since it
+ * turns a switch on and empties an allow list, and each that sets the key -
+ * a switch only where it sets it on, a list wherever it names it.
+ */
+export function setBy<T extends PolicyRules = typeof POLICY_KEY_RULES>(
+  policy: ManagedPolicyOf<T>,
+  key: keyof T & string,
+  rules: T = POLICY_KEY_RULES as unknown as T,
+): PolicySourceOf<T>[] {
+  const rule = rules[key];
+  return policy.sources.filter((source) => {
+    const value = (source.values as Record<string, boolean | string[] | undefined>)[key];
+    if (source.state === "unreadable") return rule?.kind !== "block";
+    return rule?.kind === "switch" ? value === true : value !== undefined;
+  });
+}
+
+/**
+ * The report for a home that does not list the `managed-policy-lists`
+ * change: the switches alone, in the shape that home reads, so the keys it
+ * would not know are left out rather than left to how it parses them.
+ */
+export function policyForOlderHome(policy: ManagedPolicy): ManagedPolicy {
+  const switches = (values: Record<string, unknown>) =>
+    Object.fromEntries(
+      Object.entries(values).filter(
+        ([key]) => (POLICY_KEY_RULES as PolicyRules)[key]?.kind === "switch",
+      ),
+    );
+  return {
+    sources: policy.sources.map(({ unknownValues: _, ...source }) => ({
+      ...source,
+      values: switches(source.values),
+    })) as ManagedPolicy["sources"],
+    effective: switches(policy.effective) as EffectivePolicy,
+  };
 }

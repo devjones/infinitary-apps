@@ -91,11 +91,18 @@ test("Administrator policy: read-only rows on a managed computer, the strictest 
       writePolicy(policyDir, "managed-policy.json", { disableBrowser: true });
       const dropIn = join(policyDir, "managed-policy.d");
       mkdirSync(dropIn);
-      writePolicy(dropIn, "20-team.json", { disableBrowser: false, allowTelemetry: true });
+      // An unknown key holding a list, as a later version's allow list would,
+      // is listed like any unknown key and leaves the source readable.
+      writePolicy(dropIn, "20-team.json", {
+        disableBrowser: false,
+        allowTelemetry: true,
+        allowRemoteAccess: ["phones"],
+      });
       const unknown = settingRow(page, "policy-unknown");
       await expect(unknown).toContainText(
-        m.settingsPolicyUnknownDescription({ keys: "allowTelemetry" }),
+        m.settingsPolicyUnknownDescription({ keys: "allowTelemetry, allowRemoteAccess" }),
       );
+      await expect(settingRow(page, "policy-unreadable")).toHaveCount(0);
       await expect(unknown.locator("[data-policy-source]")).toHaveText(
         join(dropIn, "20-team.json"),
       );
@@ -133,7 +140,14 @@ test("Administrator policy: read-only rows on a managed computer, the strictest 
       await expect
         .poll(async () => (await page.evaluate(() => window.infinitary.policy.get())).sources)
         .toEqual([
-          { kind: "file", location: file, state: "unreadable", values: {}, unknownKeys: [] },
+          {
+            kind: "file",
+            location: file,
+            state: "unreadable",
+            values: {},
+            unknownKeys: [],
+            unknownValues: [],
+          },
         ]);
       await expect(settingRow(page, "policy-unreadable")).toBeVisible();
       for (const key of ["disableBrowser", "disableRemoteAccess"])

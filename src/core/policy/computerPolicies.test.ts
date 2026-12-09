@@ -1,18 +1,27 @@
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { type ManagedPolicy, policyOf, UNMANAGED } from "@shared/managedPolicy";
+import {
+  type ManagedPolicy,
+  type ManagedPolicyValues,
+  managedPolicySchema,
+  policyOf,
+  policySchemasFor,
+  UNMANAGED,
+} from "@shared/managedPolicy";
 import { describe, expect, it } from "vitest";
+import { z } from "zod";
+import { LIST_RULES } from "../../../tests/fixtures/policyListRules";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { SaidPolicies, taskPolicy } from "./computerPolicies";
 import { createManagedPolicy } from "./managedPolicy";
-import { reportPolicy } from "./reportPolicy";
+import { policyForHome, reportPolicy } from "./reportPolicy";
 
 // The approved enterprise controls plan (docs/managed-policy.md, "On every
 // computer"): a computer that runs work says its policy to the home when it
 // reaches it and on each change, and a task reads the strictest of its
 // home's and its computer's.
 
-function fileSays(values: Record<string, boolean>): ManagedPolicy {
+function fileSays(values: ManagedPolicyValues): ManagedPolicy {
   return policyOf([
     {
       kind: "file",
@@ -20,6 +29,7 @@ function fileSays(values: Record<string, boolean>): ManagedPolicy {
       state: "read",
       values,
       unknownKeys: [],
+      unknownValues: [],
     },
   ]);
 }
@@ -89,5 +99,94 @@ describe("a computer that runs work says its policy", () => {
     said.heard("mini", UNMANAGED);
     said.heard("mini", fileSays({ disableBrowser: true }));
     expect(told).toEqual(["mini", "mini"]);
+  });
+});
+
+// The policy lists part of the approved enterprise plan (docs/managed-policy.md,
+// "On every computer"): the report gets the contract change
+// `managed-policy-lists` by name, so a home without it reads a newer
+// computer's report and a newer home reads an older computer's.
+describe("a policy report across versions", () => {
+  /** `ManagedPolicy` as a home before policy lists parses it, as it was written then. */
+  const olderHomeSchema = z.object({
+    sources: z
+      .array(
+        z.object({
+          kind: z.enum([
+            "mac-profile",
+            "mac-profile-user",
+            "windows-machine",
+            "windows-user",
+            "file",
+            "drop-in",
+          ]),
+          location: z.string().min(1).max(4096),
+          state: z.enum(["read", "unreadable"]),
+          values: z.object({
+            disableBrowser: z.boolean().optional(),
+            disableRemoteAccess: z.boolean().optional(),
+          }),
+          unknownKeys: z.array(z.string().max(256)).max(64),
+        }),
+      )
+      .max(128),
+    effective: z.object({ disableBrowser: z.boolean(), disableRemoteAccess: z.boolean() }),
+  });
+
+  /** A later computer's report: a list key it applies, and an item it does not know. */
+  const later = {
+    sources: [
+      {
+        kind: "file",
+        location: "/etc/infinitary/managed-policy.json",
+        state: "read",
+        values: { disableBrowser: true, allowRemoteAccess: ["phones"] },
+        unknownKeys: [],
+        unknownValues: [{ key: "allowRemoteAccess", value: "tablets" }],
+      },
+    ],
+    effective: { disableBrowser: true, disableRemoteAccess: false, allowRemoteAccess: ["phones"] },
+  } as unknown as ManagedPolicy;
+
+  it("says only the switches, in the older shape, to a home without the change", () => {
+    const said = policyForHome(["managed-policy"], later);
+    expect(said).toEqual({
+      sources: [
+        {
+          kind: "file",
+          location: "/etc/infinitary/managed-policy.json",
+          state: "read",
+          values: { disableBrowser: true },
+          unknownKeys: [],
+        },
+      ],
+      effective: { disableBrowser: true, disableRemoteAccess: false },
+    });
+    expect(olderHomeSchema.parse(said)).toEqual(said);
+  });
+
+  it("says it whole to a home that lists the change", () => {
+    expect(policyForHome(["managed-policy", "managed-policy-lists"], later)).toBe(later);
+  });
+
+  it("reads an older computer's report as no allow limit, nothing blocked and no unknown items", () => {
+    const older = {
+      sources: [
+        {
+          kind: "windows-machine",
+          location: "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Infinitary",
+          state: "read",
+          values: { disableRemoteAccess: true },
+          unknownKeys: ["Proxy Server"],
+        },
+      ],
+      effective: { disableBrowser: false, disableRemoteAccess: true },
+    };
+    expect(managedPolicySchema.parse(older).sources[0]?.unknownValues).toEqual([]);
+    expect(policySchemasFor(LIST_RULES).policy.parse(older).effective).toEqual({
+      disableBrowser: false,
+      allowRemoteAccess: null,
+      blockedSites: [],
+    });
   });
 });

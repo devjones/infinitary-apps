@@ -3,6 +3,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { userInfo } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { LIST_RULES } from "../../../tests/fixtures/policyListRules";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { readPolicySources, systemPolicyIo } from "./readPolicy";
 
@@ -50,6 +51,45 @@ const DATED_PROFILE = `<?xml version="1.0" encoding="UTF-8"?>
 </plist>
 `;
 
+/**
+ * A profile setting lists as an administrator writes them: arrays of
+ * strings, one with an item this version does not know, and one with an
+ * integer where only strings belong.
+ */
+const LIST_PROFILE = `<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>PayloadIdentifier</key>
+	<string>com.example.infinitary.policy</string>
+	<key>allowRemoteAccess</key>
+	<array>
+		<string>work-computers</string>
+		<string>tablets</string>
+		<string>phones</string>
+	</array>
+	<key>blockedSites</key>
+	<array>
+		<string>ads.example.com</string>
+		<string>*.tracker.example</string>
+	</array>
+</dict>
+</plist>
+`;
+
+const MIXED_LIST_PROFILE = `<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>blockedSites</key>
+	<array>
+		<string>ads.example.com</string>
+		<integer>7</integer>
+	</array>
+</dict>
+</plist>
+`;
+
 const FILE = "com.getinfinitary.infinitary.plist";
 
 describe.runIf(process.platform === "darwin")("a Mac configuration profile", () => {
@@ -67,6 +107,7 @@ describe.runIf(process.platform === "darwin")("a Mac configuration profile", () 
         state: "read",
         values: { disableBrowser: true, disableRemoteAccess: false },
         unknownKeys: ["updateChannel"],
+        unknownValues: [],
       },
       {
         kind: "mac-profile-user",
@@ -74,6 +115,7 @@ describe.runIf(process.platform === "darwin")("a Mac configuration profile", () 
         state: "read",
         values: { disableRemoteAccess: true },
         unknownKeys: [],
+        unknownValues: [],
       },
     ]);
   });
@@ -103,7 +145,47 @@ describe.runIf(process.platform === "darwin")("a Mac configuration profile", () 
         state: "unreadable",
         values: {},
         unknownKeys: [],
+        unknownValues: [],
       },
     ]);
+  });
+
+  it("reads a profile's arrays as lists, listing an item the key does not know", async () => {
+    const folder = scratchDir("policy-list-profile-");
+    writeFileSync(join(folder, FILE), LIST_PROFILE);
+    execFileSync("/usr/bin/plutil", ["-convert", "binary1", join(folder, FILE)]);
+    expect(
+      await readPolicySources(
+        { profiles: { folder, user: "nobody-here" } },
+        systemPolicyIo(),
+        LIST_RULES,
+      ),
+    ).toEqual([
+      {
+        kind: "mac-profile",
+        location: join(folder, FILE),
+        state: "read",
+        values: {
+          allowRemoteAccess: ["work-computers", "phones"],
+          blockedSites: ["ads.example.com", "*.tracker.example"],
+        },
+        unknownKeys: [],
+        unknownValues: [{ key: "allowRemoteAccess", value: "tablets" }],
+      },
+    ]);
+  });
+
+  it("reads a profile whose list holds an integer as unreadable", async () => {
+    const folder = scratchDir("policy-list-profile-");
+    writeFileSync(join(folder, FILE), MIXED_LIST_PROFILE);
+    expect(
+      (
+        await readPolicySources(
+          { profiles: { folder, user: "nobody-here" } },
+          systemPolicyIo(),
+          LIST_RULES,
+        )
+      ).map((source) => source.state),
+    ).toEqual(["unreadable"]);
   });
 });

@@ -4964,6 +4964,10 @@
 "settingsPolicyFrom" = "%1$@ から";
 "settingsPolicyHeading" = "組織による設定";
 "settingsPolicyIntro" = "このコンピューターでは、これらの設定を組織が管理しています。ここでは変更できません。";
+"settingsPolicyListAllowedNone" = "何も許可されていません。";
+"settingsPolicyListAllowedOnly" = "%1$@ のみ。";
+"settingsPolicyListBlocked" = "ブロック中: %1$@。";
+"settingsPolicyListBlockedNone" = "何もブロックされていません。";
 "settingsPolicyOff" = "オフ";
 "settingsPolicyOn" = "許可";
 "settingsPolicyRemote" = "ほかのデバイスからの接続";
@@ -4974,6 +4978,8 @@
 "settingsPolicySourceWindowsUser" = "あなたのアカウントの Windows ポリシー";
 "settingsPolicyUnknown" = "このバージョンが適用しない設定";
 "settingsPolicyUnknownDescription" = "%1$@。このバージョンの Infinitary はこれらについて何も変えません。";
+"settingsPolicyUnknownValues" = "このバージョンが知らないリストの値";
+"settingsPolicyUnknownValuesDescription" = "%1$@。このバージョンの Infinitary はこれらについて何も許可もブロックもしません。";
 "settingsPolicyUnreadable" = "読み取れなかったポリシー";
 "settingsPolicyUnreadableDescription" = "Infinitary はこれを読み取れませんでした。読み取れるようになるまで、タスクのブラウザーとほかのデバイスからの接続はオフのままです。";
 "settingsPrivateSitesEmpty" = "まだ登録はありません。乗組員が必要とするときは、一等航海士が先にあなたに尋ねます。";

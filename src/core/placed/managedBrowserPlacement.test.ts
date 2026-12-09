@@ -163,6 +163,7 @@ it("holds a new legacy browser grant until a report without discarding the curre
       location: "/etc/infinitary/managed-policy.json",
       values: { disableBrowser: true, disableRemoteAccess: true },
       unknownKeys: [],
+      unknownValues: [],
     },
   ]);
   try {
