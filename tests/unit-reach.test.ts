@@ -543,6 +543,47 @@ describe("local direct unit reach", () => {
     expect(directUnitReach(["src/shared/voice.ts"], readers, root)).toEqual([]);
   });
 
+  // docs/testing.md, "What a task branch requests": the owners the protected Secrets owner keeps
+  // behind its own methods select the tests that drive them, which reach them only through that hub.
+  it("keeps the protected Secrets owner's readers selected for the owners behind its methods", () => {
+    const readers: Record<string, string[]> = {
+      "src/core/secrets/brokeredUses.ts": [
+        "src/core/homeMove/secrets.test.ts",
+        "src/core/integrations/providers/mcp/mcpIntegration.keys.test.ts",
+        "src/core/integrations/providers/mcp/mcpIntegration.signIn.test.ts",
+        "src/core/integrations/providers/mcp/ownApp.test.ts",
+        "src/core/integrations/providers/signInEnded.test.ts",
+        "src/core/integrations/savedOutsideData.test.ts",
+        "src/core/secrets/brokered.test.ts",
+        "src/core/secrets/legacyLinks.test.ts",
+        "src/core/secrets/recoveryRestore.test.ts",
+        "src/core/secrets/settings.fromAWindow.test.ts",
+        "src/core/secrets/settings.test.ts",
+        "src/core/secrets/startOver.test.ts",
+        "src/core/standby/secrets.test.ts",
+        "src/core/usageReport/usageConnection.integration.test.ts",
+        "src/core/usageReport/usageConnection.test.ts",
+        "src/main/view/macApprover.test.ts",
+      ],
+      "src/core/secrets/recoverySealing.ts": [
+        "src/core/homeMove/secrets.test.ts",
+        "src/core/secrets/legacyLinks.test.ts",
+        "src/core/secrets/protected.test.ts",
+        "src/core/secrets/recoveryOwner.test.ts",
+        "src/core/secrets/recoveryRestore.test.ts",
+        "src/core/secrets/settings.forTask.test.ts",
+        "src/core/secrets/settings.test.ts",
+        "src/core/standby/secrets.test.ts",
+      ],
+      "src/core/secrets/vault.ts": ["src/core/secrets/settings.test.ts"],
+    };
+    for (const [owner, read] of Object.entries(readers)) {
+      expect(directUnitReach([owner], read, root)).toEqual(read);
+      expect(selectLinuxReach([owner], root).run).toEqual(expect.arrayContaining(read));
+      expect(directUnitReach(["src/shared/voice.ts"], read, root)).toEqual([]);
+    }
+  });
+
   it("does not broaden inventory coverage to unrelated files or the whole shared folder", () => {
     const inventory = "src/shared/actions.test.ts";
     expect(directUnitReach(["src/shared/voice.ts"], [inventory], root)).toEqual([]);
