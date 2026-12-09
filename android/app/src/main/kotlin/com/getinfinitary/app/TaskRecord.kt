@@ -126,9 +126,11 @@ fun TaskRecord(session: PhoneSession, id: String, focus: ProjectFocus, onClose: 
     var dropping by remember { mutableStateOf(false) }
     var tab by rememberSaveable(opened) { mutableStateOf("info") }
     // Compose hands keys only to the focused node and its ancestors, so the record takes focus as it opens and as its
-    // tab changes; the workspace leaves focus to an open record (PhoneWorkspace), and Ctrl+C and Escape reach it.
+    // tab changes, unless focus already sits inside it: requestFocus on the record would take it from the pressed tab
+    // or the steer box. The workspace leaves focus to an open record (PhoneWorkspace), and Ctrl+C and Escape reach it.
     val keys = remember { FocusRequester() }
-    LaunchedEffect(opened, tab) { if (!steerFocused) runCatching { keys.requestFocus() } }
+    var holdsFocus by remember { mutableStateOf(false) }
+    LaunchedEffect(opened, tab) { if (!holdsFocus) runCatching { keys.requestFocus() } }
     var now by remember { mutableDoubleStateOf(System.currentTimeMillis().toDouble()) }
     // The board's row already carries the person's changes; the record's own read takes them the same way.
     val task = detail?.let { PhoneIntentFold.task(it, intents) } ?: listed
@@ -203,7 +205,7 @@ fun TaskRecord(session: PhoneSession, id: String, focus: ProjectFocus, onClose: 
                     crewState == PhoneRecord.CrewState.working && !stopping && session.canChange -> { stop(); true }
                 else -> false
             }
-        }.focusRequester(keys).focusable(),
+        }.onFocusChanged { holdsFocus = it.hasFocus }.focusRequester(keys).focusable(),
     ) {
         Row(Modifier.fillMaxWidth().padding(horizontal = PhoneTheme.space2), verticalAlignment = Alignment.CenterVertically) {
             IconButton(

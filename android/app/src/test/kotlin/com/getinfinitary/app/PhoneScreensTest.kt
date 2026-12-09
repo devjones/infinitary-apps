@@ -2,8 +2,12 @@ package com.getinfinitary.app
 
 import android.app.Application
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -323,6 +327,39 @@ class PhoneScreensTest {
         compose.onRoot().performKeyInput { withKeyDown(Key.CtrlLeft) { pressKey(Key.C) } }
         until { computer.answer(); computer.invokes.any { it["channel"].text == PhoneRequest.`interrupt`.raw } }
         assertEquals(task["id"].text, computer.invokes.last { it["channel"].text == PhoneRequest.`interrupt`.raw }["args"].list[0].text)
+    }
+
+    /**
+     * docs/keyboard.md, every action works from the keyboard: a record tab picked with Enter keeps focus, so the focus
+     * ring stays on it and the next Tab moves on from it rather than starting again at the back button.
+     */
+    @Test fun aRecordTabPickedFromTheKeyboardKeepsFocus() {
+        val board = reading("several projects")["board"]!!
+        val task = board["tasks"].list.first { it["activity"].text == "running" && it["waitingCardId"].text == null }
+        inReach(StandInComputer(mapOf(PhoneRequest.`board`.raw to board, PhoneRequest.`detail`.raw to task)))
+        compose.onNodeWithTag("tab-tasks").performClick()
+        compose.onNodeWithTag("task-${task["id"].text}").performClick()
+        compose.waitForIdle()
+        val crewmate = compose.onNodeWithTag("record-tab-crewmate")
+        fun focused() = crewmate.fetchSemanticsNode().config.getOrNull(SemanticsProperties.Focused) == true
+        val window = (compose as androidx.compose.ui.test.junit4.AndroidComposeTestRule<*, *>).activity.window.decorView
+        fun press(code: Int) {
+            for (action in listOf(android.view.KeyEvent.ACTION_DOWN, android.view.KeyEvent.ACTION_UP))
+                window.dispatchKeyEvent(android.view.KeyEvent(action, code))
+            compose.waitForIdle()
+        }
+        // A hardware key takes a phone out of touch mode, which lets buttons take focus; the window Robolectric builds
+        // never leaves it on a dispatched key, so the test leaves it as the system would.
+        val attachInfo = android.view.View::class.java.getDeclaredField("mAttachInfo").apply { isAccessible = true }.get(window)
+        attachInfo.javaClass.getDeclaredField("mInTouchMode").apply { isAccessible = true }.setBoolean(attachInfo, false)
+        android.view.ViewTreeObserver::class.java.getDeclaredMethod("dispatchOnTouchModeChanged", Boolean::class.javaPrimitiveType)
+            .apply { isAccessible = true }.invoke(window.viewTreeObserver, false)
+        compose.waitForIdle()
+        repeat(40) { if (!focused()) press(android.view.KeyEvent.KEYCODE_TAB) }
+        crewmate.assertIsFocused()
+        press(android.view.KeyEvent.KEYCODE_ENTER)
+        compose.waitForIdle()
+        compose.onNodeWithTag("record-tab-crewmate").assertIsSelected().assertIsFocused()
     }
 
     /** Activity keeps only the focused project's lines, as the kit's recorded `kept` reading names them. */
