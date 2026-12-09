@@ -37,6 +37,20 @@ export type AllowanceOffer = {
   gate?: string;
 };
 
+/**
+ * What the host keeps of a card's marked yes shown on `offer`, when there
+ * are both: a `gate` key ties it to the one stopped call it lets run
+ * (docs/action-gate.md, "The captain's yes").
+ */
+export function allowanceOfferOf(
+  allows: { action: string; covers: string; gate?: string } | undefined,
+  offer: string | undefined,
+): Omit<AllowanceOffer, "card"> | undefined {
+  if (!allows || !offer) return undefined;
+  const gate = allows.gate?.trim();
+  return { offer, action: allows.action, covers: allows.covers.trim(), ...(gate ? { gate } : {}) };
+}
+
 /** A recorded yes as a later reader is served it, with the task it was given on when that is another. */
 export type ServedAllowance = CaptainAllowance & { from?: { key: string; title: string } };
 

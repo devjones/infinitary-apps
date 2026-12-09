@@ -934,8 +934,8 @@ export async function createServices(
   const actionGate = new ActionGate({
     task: (taskId) => tasks.get(taskId),
     approval: (machineId) => crewApproval(machineId),
-    grant: (taskId, key) => tasks.delivery.gateAllowance(taskId, key),
-    spendGrant: (taskId, card, key) => tasks.delivery.spendGateAllowance(taskId, card, key),
+    grant: (taskId, key) => tasks.gateAllowances.find(taskId, key),
+    spendGrant: (taskId, card, key) => tasks.gateAllowances.spend(taskId, card, key),
     transcript: (record) =>
       crewRecords.crewTranscripts.of(record, tasks.timeline(record.id), false).lines,
     trusted: (record) => trustedPlaces(record.repoDir),

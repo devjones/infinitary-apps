@@ -52,7 +52,7 @@ Pi's `beforeToolCall` asks the gate before each call (`src/core/pi/session.ts`);
 ### Antigravity
 
 An Antigravity crewmate's program asks over ACP's `session/request_permission` before a call it does not allow on its own.
-To make it ask before every call, the crewmate's own `--gemini-dir` holds `config/hooks.json` with one `PreToolUse` hook that answers `{"decision":"force_ask"}` (`crewHooks`, `src/core/antigravity/antigravitySession.ts`); the program then asks even for a call it was told to allow always.
+To make it ask before every call, the crewmate's own `--gemini-dir` holds `config/hooks.json` with one `PreToolUse` hook that answers `{"decision":"force_ask"}` (`crewHooks`, `src/core/antigravity/crewHooks.ts`); the program then asks even for a call it was told to allow always.
 The session answers each request through the gate and picks only an allow-once option, never allow-always.
 ACP's reject carries no reason, so the gate's words for each stopped call lead the crewmate's next prompt.
 The first mate's seat on Antigravity calls only the app's tools and is not gated.

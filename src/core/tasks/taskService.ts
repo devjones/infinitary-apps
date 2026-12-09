@@ -57,6 +57,7 @@ import {
 import { compactBrief, expandBrief, reportHash } from "./briefReceipt";
 import { admitUnderParent, type ContainerLoop, reopenHeldContainers } from "./containerParents";
 import { CrewFilings, type FileFollowupInput, type FileFollowupResult } from "./crewFilings";
+import { GateAllowances } from "./gateAllowances";
 import { ListedTasks } from "./listedTasks";
 import {
   joinWithRepositories,
@@ -321,6 +322,8 @@ export class TaskService {
   readonly placement: TaskPlacement;
   /** The change, its validation, write asks and required actions (taskDeliveries.ts). */
   readonly delivery: TaskDeliveries;
+  /** The captain's yes that lets one stopped call run once (gateAllowances.ts). */
+  readonly gateAllowances: GateAllowances;
   /** A crewmate's turns: activity, reports, steers and replies (taskTurns.ts). */
   readonly turns: TaskTurns;
   /** Recorded sessions and specifications, import, discards and the purge (taskArchive.ts). */
@@ -343,6 +346,7 @@ export class TaskService {
     this.capture = new TaskCapture(this.writer, this);
     this.placement = new TaskPlacement(this.writer);
     this.delivery = new TaskDeliveries(this.writer, this);
+    this.gateAllowances = new GateAllowances(this.writer);
     this.turns = new TaskTurns(this.writer, this);
     this.archive = new TaskArchive(this.writer, this);
     this.closes = new RecordCloses(this.writer, this);

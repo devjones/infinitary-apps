@@ -1,6 +1,7 @@
 import { rm } from "node:fs/promises";
 import { basename, dirname, extname } from "node:path";
 import { isDeepStrictEqual } from "node:util";
+import { allowanceOfferOf } from "@shared/captainAllowances";
 import { cardPictureFiles } from "@shared/cardPictures";
 import {
   type Card,
@@ -1004,14 +1005,7 @@ export class CrewmateCards {
       this.options.tasks.delivery.offerAllowance(
         task.id,
         id,
-        input.allows && allowsOffer
-          ? {
-              offer: allowsOffer,
-              action: input.allows.action,
-              covers: input.allows.covers.trim(),
-              ...(input.allows.gate?.trim() ? { gate: input.allows.gate.trim() } : {}),
-            }
-          : undefined,
+        allowanceOfferOf(input.allows, allowsOffer),
       );
       if (input.validationDecision) {
         const offered = this.host.cards.get(id);
