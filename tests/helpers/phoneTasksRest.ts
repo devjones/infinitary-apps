@@ -17,8 +17,6 @@ export async function seedRestingTasks(core: Core) {
     title: "Map the harbour lights",
     status: "idle",
   });
-  // The moving task is high priority, so its row draws the high mark between its status mark and its key.
-  tasks.updateFields(counted.id, { priority: 1 }, "host");
   const others = seedTask(tasks, {
     id: "tasks-rest-others",
     title: "Confirm the caterer's quote",
@@ -29,6 +27,10 @@ export async function seedRestingTasks(core: Core) {
     title: "Choose the logo later",
     status: "idle",
   });
+  // One task at each priority a person sees, so the rows draw the high, low and urgent marks between status and key.
+  tasks.updateFields(counted.id, { priority: 1 }, "host");
+  tasks.updateFields(others.id, { priority: 3 }, "host");
+  tasks.updateFields(you.id, { priority: 0 }, "host");
   tasks.turns.recordReport(others.id, {
     text: "Waiting for the caterer's quote.",
     summary: "Waiting for the caterer's quote.",
@@ -73,6 +75,8 @@ export async function seedRestingTasks(core: Core) {
       others: taskGroupWaitingOnOthers(),
       you: taskGroupPutOffByYou(),
       high: taskPriorityLevelWords("high"),
+      low: taskPriorityLevelWords("low"),
+      urgent: taskPriorityLevelWords("urgent"),
     },
     postures,
   };
