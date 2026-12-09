@@ -132,8 +132,12 @@ The switch and its keys slide instead (below).
 ## The view switch
 
 The stage has three views in one row, List, Stack and Conversation (`components/cards/Conversation`; `docs/renderer.md`, "The center views").
-The switch is one small segmented track hung left of the centred pager, outside its flow as the New badge is on the other side: a 1 px `--line-1` border, `--bg-0` fill and `--radius-pill`, holding a 24 px icon button (`IconButton`) per view offered, in the row's order.
-The lit segment, the view on the stage, is `--accent` on `--accent-dim` and pressed (`aria-pressed`); the others are `quiet`, `--fg-3` at rest, brightening with their label under the pointer or keyboard focus.
+The switch is a quiet control hung left of the centred pager, `--space-2` from it and outside its flow as the New badge is on the other side: a `quiet` icon button (`IconButton`) per view offered, in the row's order, each the icon's 16 px plus 8, 2 px apart (INF-10906's plan).
+Nothing in it draws in `--accent`, which the row keeps for a new card.
+At rest it shows only the lit segment, the view on the stage, `--fg-3` and pressed (`aria-pressed`), with no outline or fill; the others keep their room unseen, so nothing moves.
+The pointer over the switch, or the keyboard's focus in it, brings the others in at `--fg-3` over `--dur-fast`, draws a 1 px `--line-1` hairline track at `--radius-pill` with 1 px inside it, and turns the lit segment `--fg-1` on a `--bg-3` circle; a press with the pointer leaves it closed once the pointer goes.
+Each icon is drawn on a 16-unit grid in 1 px round-ended lines on half-unit coordinates, so every line fills whole pixels at one device pixel per point: a dotted list, a card with one behind it, and a chat bubble with its tail at the bottom middle.
+The floating card window draws no switch: it always shows the stack, and ⇧⌘U does nothing there.
 Each segment's label is its view's name; an unlit List or Stack segment carries ⇧⌘U where that key goes, and Conversation carries Open the conversation's key.
 List leaves with fewer than two entries; the switch shows whenever the stage is up, the conversation alone included.
 A card opened in front of the list or the conversation lights Stack; its List or Conversation segment goes back to the view it came from.
@@ -148,7 +152,7 @@ On a wide window the views stand as columns in the row's order, the list 440 px,
 Columns stand only where the stage would otherwise sit empty beside a full-size card: the card and the list from 576 px of room beside it, the conversation swapping in for the list when it opens; all three from 1,032.
 Each column rests vertically centred on the stage, as the card does, and keeps its own surface: the list as in the list view, the conversation as its card, with Hide only where it gives the list back and no size control.
 The pager hangs under the card's column, and the main message and the strip of the last turn stand centred under it too.
-The switch lights every view on screen and underlines the one whose column holds the keyboard with a 2 px `--accent` inset line at the segment's foot (`aria-current`); a press on any segment puts the keyboard in its column.
+The switch lights every view on screen, each shown at rest, and marks the one whose column holds the keyboard with a 12 by 1 px line 2 px above its button's foot, in the segment's own color (`aria-current`); a press on any segment puts the keyboard in its column.
 A maximized card covers the columns as it covers the window, and restoring it brings them back.
 Moving among the columns slides nothing: focus moves, and the switch's underline follows it.
 

@@ -67,6 +67,7 @@ import { LogReader, type ViewerLog } from "../../design/cards/LogReader";
 import type { ViewerDemo } from "../../design/cards/PictureViewer";
 import { CARD_MAX_HEIGHT } from "../../design/cards/ResponseCard";
 import { focusWithRing } from "../../design/focus";
+import { isCardOverlayPage } from "../../overlay/overlayPage";
 import {
   FRAME_WATCHDOG_INTERVAL_MS,
   FRAME_WATCHDOG_MISSES,
@@ -1346,7 +1347,8 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
   // list's and the stack's segment name ⇧⌘U's key where it goes, and the
   // conversation's the key that opens it.
   const viewSwitch: CardViewSwitch | undefined =
-    card && center
+    // The card overlay always shows the stack, with no other view to switch to.
+    card && center && !isCardOverlayPage()
       ? {
           current: sideColumns ? (focusedView ?? "stack") : center,
           ...(sideColumns ? { onScreen: sideColumns } : {}),

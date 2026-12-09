@@ -9,7 +9,7 @@
       "picture": {
         "dark": "side-by-side-views-dark.webp",
         "light": "side-by-side-views-light.webp",
-        "alt": "The card list as a column on the left of a full-size card, with the view switch lighting both List and Stack"
+        "alt": "The card list as a column on the left of a full-size card, with the view switch showing both List and Stack, Stack underlined"
       },
       "docsSite": [
         "cards-and-decisions",
