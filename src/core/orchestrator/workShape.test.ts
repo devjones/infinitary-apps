@@ -1147,28 +1147,33 @@ describe("branch_from a closed task whose work is still on another computer", ()
    * check over every source state the record can hold - status, working
    * copy, the computer holding it, a branch and a saved ref - on the real
    * record and the real start decision (`branchFromSource`) and its wait
-   * (`sourceComingHome`).
+   * (`sourceComingHome`). A source claimed for its start whose working copy
+   * is still being made is filed like one not started (INF-10629: a program
+   * that files its next part without awaiting the last was refused there).
    */
   it("starts only from work home: every combination of a source's state", () => {
-    const statuses = ["queued", "running", "done", "dropped"] as const;
+    const statuses = ["queued", "starting", "running", "done", "dropped"] as const;
     let cases = 0;
     for (const status of statuses)
       for (const removed of [false, true])
         for (const elsewhere of [false, true])
           for (const hasBranch of [false, true])
             for (const saved of [false, true]) {
-              if (status === "queued" && (removed || saved)) continue;
+              const copyless = status === "queued" || status === "starting";
+              if (copyless && (removed || saved)) continue;
               const { tasks } = setup(fakeCrewmate());
               const id = `src-${cases}`;
               seedTask(tasks, {
                 id,
                 title: "Source",
-                status: status === "queued" ? "queued" : "idle",
+                status: copyless ? "queued" : "idle",
                 repoId: "repo-1",
-                ...(status === "queued" ? {} : { worktreeDir: `/work/${id}` }),
+                ...(copyless ? {} : { worktreeDir: `/work/${id}` }),
                 ...(hasBranch ? { branch: `inf/source-${cases}` } : {}),
                 ...(elsewhere ? { deviceId: "mini-1" } : {}),
               });
+              // Claimed for its start, with its working copy still being made.
+              if (status === "starting") expect(tasks.starts.claimForDispatch(id)).toBe(true);
               const keptRef = `refs/infinitary/kept/${id}`;
               if (saved)
                 tasks.note(id, "working copy removed - work saved first", {
@@ -1182,7 +1187,7 @@ describe("branch_from a closed task whose work is still on another computer", ()
               if (removed) tasks.placement.markWorkspaceRemoved(id);
               cases++;
               const record = tasks.get(id) as TaskRecord;
-              const present = status !== "queued" && !removed;
+              const present = !copyless && !removed;
               const closed = status === "done" || status === "dropped";
               const start = branchFromSource(tasks, record.key, "repo-1", "next");
               const waits = sourceComingHome(tasks, record.key, "repo-1", "next");
@@ -1195,13 +1200,12 @@ describe("branch_from a closed task whose work is still on another computer", ()
               // Closed with its work only on another computer: it waits, never starts.
               const onItsWay = closed && present && elsewhere && !saved;
               expect(waits !== undefined, where).toBe(onItsWay);
-              // Filing takes what starts, what waits and work not started yet;
-              // open or running work there is refused, not waited for.
+              // Filing takes what starts, what waits and work with no working
+              // copy yet; open or running work there is refused, not waited for.
               const filed = handOffShape(tasks, { branch_from: record.key }, "repo-1", "next");
-              const unstarted = status === "queued";
-              expect("refused" in filed, where).toBe(!(home || saved || onItsWay || unstarted));
+              expect("refused" in filed, where).toBe(!(home || saved || onItsWay || copyless));
             }
-    // Unstarted work has no copy and no save: 4 of its 16 combinations exist.
-    expect(cases).toBe(4 + 3 * 16);
+    // Work with no copy yet has no save: 4 of its 16 combinations exist, twice.
+    expect(cases).toBe(2 * 4 + 3 * 16);
   });
 });
