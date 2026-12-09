@@ -8,6 +8,7 @@ import {
   type MergeRepairImpact,
   repairImpact,
 } from "@shared/checkRepair";
+import { failsAllowed, isRedCheckState, waitsToStart } from "@shared/checkSnapshot";
 import { hasChangeRequests } from "@shared/forge";
 import { changeHostOf, changeRequestHost, changeRequestHostAt } from "@shared/forgeKinds";
 import { englishOf, type Said, said, saidLine, saidPart } from "@shared/i18n/said";
@@ -322,11 +323,45 @@ export function waitingInLine(
 }
 
 /**
+ * The waits a kept merge rests on (INF-10951): each moves without its
+ * crewmate - the batch line, the host's merge queue, the review the host
+ * requires, checks still running, or the host still working out the merge.
+ * Every other wait needs the crewmate or a person.
+ */
+const RESTING_WAITS: ReadonlySet<MergeWait> = new Set([
+  "queue",
+  "host-queue",
+  "review",
+  "checks",
+  "computing",
+]);
+
+/** Whether a kept merge's wait is one it rests on (`RESTING_WAITS`). */
+export function restsOn(wait: MergeWait): boolean {
+  return RESTING_WAITS.has(wait);
+}
+
+/**
+ * The checks read on `head` are still running with none failed and none
+ * waiting for a person to start it: a red check needs a repair, and a manual
+ * one a person, so neither rests. An unread version does not rest either.
+ */
+function checksRunningClean(delivery: TaskDelivery | null | undefined, head: string): boolean {
+  const reading = delivery?.checks;
+  if (!reading || reading.headSha !== head || reading.problem) return false;
+  return reading.items.every(
+    (item) => !waitsToStart(item) && (!isRedCheckState(item.state) || failsAllowed(item)),
+  );
+}
+
+/**
  * Whether the task's kept merge rests where the host or the batch merges it
- * on its own, so its idle crewmate is not stalled: in a line
- * (`waitingInLine`), or with every standing approval waiting at its current
- * version on the review its host requires (INF-8759), which the host reads
- * again on its own and the first mate hears of. `current` is what the
+ * on its own, so its idle crewmate is not stalled and its conversation can
+ * end (INF-10951; docs/forge.md, "A requested merge"): every standing
+ * approval waits at its current version on one of `RESTING_WAITS` - in a
+ * line (`waitingInLine`), on the review its host requires (INF-8759), on
+ * checks still running with none failed, or on the host still working out
+ * whether it can merge. `current` is what the
  * record names as the task's current version (`currentVersions`): once any
  * of it is a version no standing approval covers, the builder has moved past
  * the approved one, and the wait on that newer version is its own
@@ -343,10 +378,18 @@ export function keptMergeRests(
     all.flatMap((kept) => [kept.approvedHead, ...kept.lineage.map((step) => step.toHead)]),
   );
   if (current.some((head) => !approved.has(head))) return false;
-  if (waitingInLine(delivery)) return true;
   return (
     all.length > 0 &&
-    all.every((kept) => kept.waiting?.on === "review" && kept.waiting.head === candidateHead(kept))
+    all.every((kept) => {
+      const head = candidateHead(kept);
+      const on = kept.waiting?.on;
+      return (
+        on !== undefined &&
+        RESTING_WAITS.has(on) &&
+        kept.waiting?.head === head &&
+        (on !== "checks" || checksRunningClean(delivery, head))
+      );
+    })
   );
 }
 
@@ -1372,6 +1415,9 @@ const TIMED_WAITS: Partial<Record<MergeWait, number>> = {
   queue: 10 * 60_000,
   // The host's own merge queue tells the app nothing: its place there is read again.
   "host-queue": 60_000,
+  // The check watch stops at its bound, and a resting builder has no turn to
+  // read the checks again (INF-10951), so the kept merge reads them itself.
+  checks: 10 * 60_000,
 };
 
 const MAX_RETRY_MS = 30 * 60_000;

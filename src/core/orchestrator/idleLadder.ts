@@ -195,6 +195,11 @@ export type IdleLadderHost = Pick<
   /** Deliver a task lane's due rows now, resuming the task when no runtime holds it. */
   deliverLane(taskId: string): void;
   /**
+   * End an idle builder's conversation while its approved change rests
+   * (`CrewSessions.restBuilder`); false when it stays open. Absent = none ends.
+   */
+  restBuilder?: (taskId: string) => Promise<boolean>;
+  /**
    * The account a cut-off held a task on serves again: the sign-in card its
    * turn raised comes down, since nothing is left to sign in to. Absent =
    * no card is raised for one.
@@ -722,10 +727,15 @@ export class IdleLadder {
     // A check-back later than the job's bound never silences the bound,
     // which stays the backstop (INF-1244).
     if (turn === "moving" && witnesses.timedWait) this.checkJobBound(record, now);
-    // Told when the nudge would have come: a quick line costs its crewmate no turn.
+    // An approved change that rests ends its builder's conversation here, at the turn's end or the
+    // first tick after the click (INF-10951); it ends synchronously when it ends at all.
+    if (turn === "moving" && witnesses.mergeInLine && runtime) void this.host.restBuilder?.(taskId);
+    // Told when the nudge would have come, only while a conversation is still open: a quick line
+    // costs its crewmate no turn, and a rested one hears nothing.
     if (
       turn === "moving" &&
       witnesses.mergeInLine &&
+      this.host.runtime(taskId) !== undefined &&
       record.idleSince != null &&
       now - record.idleSince >= STALL_WAKE_MS
     )

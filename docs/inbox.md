@@ -243,6 +243,15 @@ The host's own rows - a job's result, a check's, a timed wait's end, a closed de
 A steer the captain or the first mate sends still goes out, as a turn that opens with a line that the task waits in the backlog, and carries what waited with it.
 Start delivers what waited, with one line that the task left the backlog, in the same conversation, unless its turn is crash-held, when everything stays held ("A turn the app stops under twice").
 
+## A lane of a resting builder
+
+An approved change whose kept approval waits at the task's current version on something that moves without its builder ends the builder's conversation (`docs/report-sort.md`, "The idle ladder"; `docs/forge.md`, "A requested merge").
+While no conversation is open, `CrewFacts.keepRestingQuiet` runs before every read of what the lane delivers (`deliverableRows`), before a host steer opens the conversation (`CrewSteer.steerInWords`) and before a job's result does (`CrewWatch.deliverJobResult`): each row still due whose kind asks nothing of a resting builder (`quietWhileResting`, `src/core/orchestrator/restingBuilder.ts`) gets one timeline line naming what it said and is acknowledged, never delivered.
+A row already in a turn's hands, words with no kind, and every other kind stay on the lane and open the saved conversation as before; while a conversation is open, or once the version moves or the approval ends, nothing is kept back.
+A kind the list does not name is delivered, so a new wake never stalls an approved change in silence.
+A kept row says its news in the catalog's words for its kind, never the wake's own text, which is written for the model (`restingNotedLine`).
+Checks still running when the check watch stops at its bound are kept too, and wake the first mate once for that version (`longChecksWake`); the kept merge reads those checks again on its own timer.
+
 ## A lane behind a hand-over of files
 
 A first mate `steer_crewmate` with `files_from` (INF-3060) records its message on the task's lane when it is sent, after a line about the files, and holds the lane while the files cross (`CrewSteer.handingOver`, read by `CrewFacts.laneHeld`).
