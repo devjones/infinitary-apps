@@ -61,7 +61,6 @@ const samePairing = (a: RoutePairing, b: RoutePairing) =>
 const routeFileSchema = z.strictObject({
   version: z.literal(1),
   generation: z.number().int().positive(),
-  pending: routePairing.optional(),
   route: z
     .strictObject({
       socket: z.string().min(1).max(4096),
@@ -130,7 +129,9 @@ export class HomeRoute {
       const generation = (this.read()?.generation ?? 0) + 1;
       const pending =
         pairing && routePairing.parse({ homeKey: pairing.homeKey, deviceId: pairing.deviceId });
-      this.write({ version: 1, generation, route: null, ...(pending ? { pending } : {}) });
+      // A v1 writer must read the generation even while the pairing has no dialable socket.
+      const route = pending ? { ...pending, socket: "pending", leaseUntil: 0 } : null;
+      this.write({ version: 1, generation, route });
       return generation;
     });
   }
@@ -147,7 +148,7 @@ export class HomeRoute {
     return this.locked(() => {
       const read = this.read();
       if (read?.generation !== generation) return false;
-      const pairing = read.pending ?? read.route;
+      const pairing = read.route;
       if (pairing && !samePairing(pairing, entry)) return false;
       this.write({
         version: 1,
@@ -161,7 +162,7 @@ export class HomeRoute {
   withdraw(generation: number): void {
     this.locked(() => {
       const read = this.read();
-      if (read?.generation !== generation || (read.route === null && !read.pending)) return;
+      if (read?.generation !== generation || read.route === null) return;
       this.write({ version: 1, generation, route: null });
     });
   }
@@ -176,7 +177,7 @@ export class HomeRoute {
   remove(keep?: Pick<DeviceGrant, "homeKey" | "deviceId">): void {
     this.locked(() => {
       const read = keep ? this.read() : null;
-      const pairing = read?.pending ?? read?.route;
+      const pairing = read?.route;
       if (keep && pairing && samePairing(keep, pairing)) return;
       rmSync(this.file, { force: true });
     });

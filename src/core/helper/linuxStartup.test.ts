@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { createKeyIdentity } from "../devices/identity";
 import { JoinedHome } from "../devices/joinedHome";
-import { stopOlderCopyNow } from "../folderMove/takeOver";
+import { processCommand, stopOlderCopyNow } from "../folderMove/takeOver";
 import {
   type BackgroundContext,
   BackgroundRestoreError,
@@ -550,7 +550,7 @@ describe("Linux worker setup and reconnect classification", () => {
     "source checkout",
     "foreign executable",
     "mounted AppImage",
-    "different source AppImage",
+    "installed path naming a mounted AppImage",
     "changed before resume",
   ])("binds Linux handover to its paused run definition: %s", async (kind) => {
     const { context, calls } = setup({ runtime: "systemd", user: true });
@@ -595,7 +595,16 @@ describe("Linux worker setup and reconnect classification", () => {
       systemctl: async (args) =>
         args.includes("--property=MainPID") ? { ok: true, output: String(pid) } : manager(args),
     });
-    const expectedPause = kind !== "foreign executable" && kind !== "different source AppImage";
+    const proc = scratchDir("infinitary-handover-proc-");
+    const entry = join(proc, String(pid));
+    mkdirSync(entry);
+    symlinkSync(kind === "foreign executable" ? "/different/worker" : binary, join(entry, "exe"));
+    const reported = kind === "mounted AppImage" ? binary : launcher;
+    writeFileSync(
+      join(entry, "cmdline"),
+      [reported, ...args, "--ozone-platform=x11", "run", ""].join("\0"),
+    );
+    const expectedPause = !image && kind !== "foreign executable";
     const signs: NodeJS.Signals[] = [];
     await expect(
       stopOlderCopyNow(from, pid, {
@@ -608,16 +617,7 @@ describe("Linux worker setup and reconnect classification", () => {
         kill: (_pid, signal) => {
           signs.push(signal);
         },
-        command: async () => ({
-          program: kind === "foreign executable" ? "/different/infinitary" : binary,
-          ...(image
-            ? {
-                appImage:
-                  kind === "mounted AppImage" ? appImage : join(context.homeDir, "other.AppImage"),
-              }
-            : {}),
-          args: [...args, "--ozone-platform=x11", "run"],
-        }),
+        command: (holder) => processCommand(holder, "linux", proc),
       }),
     ).resolves.toEqual(expectedPause ? { free: true, unloaded: service } : { free: false });
     expect(signs).toEqual(expectedPause ? ["SIGKILL"] : []);

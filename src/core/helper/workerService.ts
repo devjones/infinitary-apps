@@ -162,15 +162,13 @@ export async function pausedRunDefinition(
   if (commands.length !== 1 || !start?.[0]) return null;
   const [launcher, ...args] = start;
   const actual = realpathSyncOrSelf(holder.command.program);
-  const direct = !holder.command.appImage && realpathSyncOrSelf(launcher) === actual;
-  const mounted = holder.command.appImage === realpathSyncOrSelf(launcher);
+  const direct = realpathSyncOrSelf(launcher) === actual;
   const wrapped = linuxPackageRunBinary(launcher) === actual;
   const actualArgs =
     wrapped && holder.command.args[0] === "--no-sandbox"
       ? holder.command.args.slice(1)
       : holder.command.args;
-  if (!(direct || wrapped || mounted) || JSON.stringify(args) !== JSON.stringify(actualArgs))
-    return null;
+  if (!(direct || wrapped) || JSON.stringify(args) !== JSON.stringify(actualArgs)) return null;
   if ((await linuxMainPid(context, service)) !== holder.pid) return null;
   return (await loadedRunDefinition(context, service, text)) ? text : null;
 }

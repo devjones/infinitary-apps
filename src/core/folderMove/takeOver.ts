@@ -25,7 +25,7 @@ import { hostPlatform } from "../platform";
  * stop did not work (`stopOlderCopyNow`).
  */
 
-export type ProcessCommand = { program: string; args: string[]; appImage?: string };
+export type ProcessCommand = { program: string; args: string[] };
 export type HandoverProcess = { pid: number; command: ProcessCommand };
 
 /** The kind of older copy a process is: one with its window, a run a command started, or background work. */
@@ -149,7 +149,7 @@ function run(program: string, args: readonly string[]): Promise<string | null> {
 
 /**
  * A process's program and arguments, as the system keeps them: on Linux its
- * own `/proc/<pid>/cmdline`, and on a Mac `ps`'s executable path and the
+ * own `/proc/<pid>/exe` and `/proc/<pid>/cmdline`, and on a Mac `ps`'s executable path and the
  * words after it. Elsewhere, and for a process gone, null.
  */
 export async function processCommand(
@@ -168,7 +168,7 @@ export async function processCommand(
       const executable = readlinkSync(join(proc, "exe"));
       if ([program, executable].some((path) => basename(dirname(path)).startsWith(".mount_")))
         return null;
-      return { program, args };
+      return { program: executable, args };
     } catch {
       return null;
     }

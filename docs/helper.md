@@ -198,6 +198,7 @@ Its grant then says `via: "ssh"`, and the run never dials the grant's address: i
   No route, one whose lease ran out, another home's or device's, one that cannot be read, or a socket that is not this user's in a folder only this user may enter, is out of reach: the run keeps trying, and never dials the grant's address, forgets the grant or removes anything.
 - **One writer at a time, by generation.**
   Each connection takes a new generation (`begin`) for its pairing, which withdraws the route until it publishes its own.
+  Its pending pairing is recorded as an expired, undialable route in the existing format so an older worker still reads the generation.
   A connection whose generation is no longer the file's can neither publish nor withdraw, so an old one cannot write over or clean up a newer one.
   Shared-pairing reset keeps that pairing's pending or published route; a pending route cannot be dialed.
   Writes are one step under `route.lock`; a lock older than ten seconds was left by a writer that died holding it and is taken over, without reading a process number that may be another's now.

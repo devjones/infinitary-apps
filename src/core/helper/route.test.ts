@@ -109,6 +109,28 @@ describe("the route to a home over its SSH connection", () => {
     expect(route.publish(generation, { socket, ...grant })).toBe(false);
   });
 
+  it("lets a v1 writer supersede a pending pairing without reusing its generation", async () => {
+    const dataDir = scratchDir("infinitary-route-");
+    const file = join(dataDir, "route.json");
+    const route = new HomeRoute(dataDir, clock().now);
+    const socket = await privateSocket();
+    const pending = route.begin(grant);
+    const saved = JSON.parse(readFileSync(file, "utf8"));
+    expect(saved).toEqual({
+      version: 1,
+      generation: pending,
+      route: { ...grant, socket: "pending", leaseUntil: 0 },
+    });
+    expect(route.current(grant)).toBeNull();
+
+    const later = saved.generation + 1;
+    writeFileSync(file, JSON.stringify({ version: 1, generation: later, route: null }));
+    expect(route.publish(pending, { socket, ...grant })).toBe(false);
+    expect(route.publish(later, { socket, ...grant })).toBe(true);
+    route.withdraw(pending);
+    expect(route.current(grant)).toBe(socket);
+  });
+
   it("lets no earlier connection write over or withdraw a later one's route", async () => {
     const dataDir = scratchDir("infinitary-route-");
     const route = new HomeRoute(dataDir);
