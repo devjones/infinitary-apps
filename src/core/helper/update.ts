@@ -54,6 +54,7 @@ import {
   disarmTrial,
   previousOf,
   putBack,
+  rollbackWatchedTrial,
   setAside,
   setAsidePath,
   trialInProgress,
@@ -325,7 +326,10 @@ function keepFirst(
       app: kept,
     });
   } catch (error) {
-    if (startWatch && !disarmTrial(dataDir)) throw error;
+    if (startWatch) {
+      rollbackWatchedTrial(dataDir, startWatch);
+      throw error;
+    }
     if (kept && !replaced) rmSync(kept, { recursive: true, force: true });
     if (watch) putBack(pairs, previous);
     throw error;
@@ -378,13 +382,6 @@ async function keepOnTrial(
     return undefined;
   }
   const previous = previousOf(kept);
-  if (!watch.mac) {
-    keepApp(bundle, dataDir, { previous });
-    return deferWorkerInstall(
-      dataDir,
-      beginWatchedTrial(dataDir, kept, previous, watch, { seconds: options.trialSeconds }),
-    );
-  }
   rmSync(previous, { recursive: true, force: true });
   cpSync(kept, previous, {
     recursive: true,
@@ -400,7 +397,8 @@ async function keepOnTrial(
     keepApp(bundle, dataDir);
     return deferWorkerInstall(dataDir, startWatch);
   } catch (error) {
-    if (!startWatch) rmSync(previous, { recursive: true, force: true });
+    if (startWatch) rollbackWatchedTrial(dataDir, startWatch);
+    else rmSync(previous, { recursive: true, force: true });
     throw error;
   }
 }
@@ -607,8 +605,11 @@ async function keepRenamed(
           seconds: options.trialSeconds,
           restore: {
             restore: pairs,
-            remove: [kept, unit],
-            commands: [watch.unload(label), ...watch.reload(before)],
+            remove: [kept, ...(unit !== before.file ? [unit] : [])],
+            commands: [
+              ...(unit !== before.file ? [watch.unload(label)] : []),
+              ...watch.reload(before),
+            ],
           },
         },
         false,
@@ -620,9 +621,11 @@ async function keepRenamed(
     if (moved.state !== "running" && moved.state !== "at-login")
       throw new Error("The background refused it.");
   } catch (error) {
-    if (startWatch && !disarmTrial(dataDir)) throw error;
-    rmSync(kept, { recursive: true, force: true });
-    rmSync(previous, { recursive: true, force: true });
+    if (startWatch) rollbackWatchedTrial(dataDir, startWatch);
+    else {
+      rmSync(kept, { recursive: true, force: true });
+      rmSync(previous, { recursive: true, force: true });
+    }
     throw new Error(
       `Infinitary could not start in the background from the home's copy, so nothing changed: ${(error as Error).message}`,
     );

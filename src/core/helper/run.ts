@@ -165,6 +165,7 @@ import {
 } from "./update";
 import {
   endTrial,
+  finishAcknowledgedAppImageTrial,
   packageRollbackWatcher,
   recoverPackageTrial,
   resumeMacTrial,
@@ -486,13 +487,14 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
   }
   const log = options.log ?? workLog(dataDir);
   try {
+    finishAcknowledgedAppImageTrial(dataDir);
     if (resumeMacTrial(dataDir, options.background?.context)) {
       say(helperWords.busy);
       return { ok: false, reason: "busy" };
     }
   } catch (error) {
     // i18n-exempt: worker log, not displayed text.
-    log(`could not resume the interrupted Mac trial: ${String(error)}`);
+    log(`could not resume the interrupted worker trial: ${String(error)}`);
     say(helperWords.busy);
     return { ok: false, reason: "busy" };
   }

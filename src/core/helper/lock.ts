@@ -1,9 +1,11 @@
+import { randomUUID } from "node:crypto";
 import {
   chmodSync,
   closeSync,
   lstatSync,
   mkdirSync,
   openSync,
+  readdirSync,
   readFileSync,
   rmSync,
   writeSync,
@@ -11,6 +13,7 @@ import {
 import { uptime } from "node:os";
 import { join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
+import { writePrivate } from "../devices/identity";
 
 /**
  * One process at a time works from a data folder (docs/helper.md): the one
@@ -99,6 +102,44 @@ export function folderHolder(dir: string, alive = processAlive): number | null {
   return pid !== null && holderAlive(path, pid, alive) ? pid : null;
 }
 
+export const FOLDER_ADMISSION_PREFIX = "running-admit-";
+
+function folderAdmission(dir: string): () => void {
+  const id = `${FOLDER_ADMISSION_PREFIX}${process.pid}-${randomUUID()}.lock`;
+  const path = join(dir, id);
+  const tickets = () =>
+    readdirSync(dir).flatMap((name) => {
+      const owner = /^running-admit-(\d+)-[a-zA-Z0-9-]+\.lock$/.exec(name);
+      if (!owner || name === id) return [];
+      const at = join(dir, name);
+      if (!holderAlive(at, Number(owner[1]))) {
+        rmSync(at, { force: true });
+        return [];
+      }
+      try {
+        return [{ name, rank: Number(readFileSync(at, "utf8")) || 0 }];
+      } catch (error) {
+        if ((error as NodeJS.ErrnoException).code === "ENOENT") return [];
+        throw error;
+      }
+    });
+  const release = () => rmSync(path, { force: true });
+  writePrivate(path, "0\n");
+  try {
+    // A zero ticket means that the other entrant may still choose the same rank.
+    const rank = Math.max(0, ...tickets().map((ticket) => ticket.rank)) + 1;
+    writePrivate(path, `${rank}\n`);
+    if (
+      tickets().some((ticket) => ticket.rank < rank || (ticket.rank === rank && ticket.name < id))
+    )
+      throw new FolderBusyError(folderHolder(dir) ?? 0);
+    return release;
+  } catch (error) {
+    release();
+    throw error;
+  }
+}
+
 /**
  * Takes the folder for this process, making it if it is missing, and answers
  * the release. Throws `FolderBusyError` while another live process holds it.
@@ -112,36 +153,41 @@ export function lockFolder(
   mkdirSync(dir, { recursive: true, mode: 0o700 });
   chmodSync(dir, 0o700);
   const path = join(dir, WORKER_FOLDER_LOCK);
-  for (let attempt = 0; attempt < 2; attempt += 1) {
-    let fd: number;
-    try {
-      fd = openSync(path, "wx", 0o600);
-    } catch (error) {
-      if ((error as NodeJS.ErrnoException).code !== "EEXIST") throw error;
-      const holder = holderIn(path);
-      if (holder === pid && heldHere.has(path)) throw new FolderBusyError(pid);
-      if (holder !== null && holder !== pid && holderAlive(path, holder, alive))
-        throw new FolderBusyError(holder);
-      // Left by a process that is gone, or by an earlier one that had this
-      // process's number: take it over.
-      rmSync(path, { force: true });
-      continue;
+  const endAdmission = folderAdmission(dir);
+  try {
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      let fd: number;
+      try {
+        fd = openSync(path, "wx", 0o600);
+      } catch (error) {
+        if ((error as NodeJS.ErrnoException).code !== "EEXIST") throw error;
+        const holder = holderIn(path);
+        if (holder === pid && heldHere.has(path)) throw new FolderBusyError(pid);
+        if (holder !== null && holder !== pid && holderAlive(path, holder, alive))
+          throw new FolderBusyError(holder);
+        // Left by a process that is gone, or by an earlier one that had this
+        // process's number: take it over.
+        rmSync(path, { force: true });
+        continue;
+      }
+      try {
+        writeSync(fd, `${pid}\n`);
+      } finally {
+        closeSync(fd);
+      }
+      heldHere.add(path);
+      let released = false;
+      return () => {
+        if (released) return;
+        released = true;
+        heldHere.delete(path);
+        if (holderIn(path) === pid) rmSync(path, { force: true });
+      };
     }
-    try {
-      writeSync(fd, `${pid}\n`);
-    } finally {
-      closeSync(fd);
-    }
-    heldHere.add(path);
-    let released = false;
-    return () => {
-      if (released) return;
-      released = true;
-      heldHere.delete(path);
-      if (holderIn(path) === pid) rmSync(path, { force: true });
-    };
+    throw new FolderBusyError(holderIn(path) ?? 0);
+  } finally {
+    endAdmission();
   }
-  throw new FolderBusyError(holderIn(path) ?? 0);
 }
 
 /** How long a command waits for a run it stopped to let the folder go. */

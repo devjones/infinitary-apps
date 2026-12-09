@@ -14,11 +14,13 @@ import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { createKeyIdentity } from "../devices/identity";
 import { JoinedHome } from "../devices/joinedHome";
 import { stagedFolderFor } from "../folderMove/due";
+import { readWorkerHandover, writeMoveRecord, writeWorkerHandover } from "../folderMove/record";
 import { acquireMoveLock, moveLockPathFor } from "../storage/moveLock";
 import { isProfileRetired } from "../storage/retiredProfile";
 import { type BackgroundContext, readInstalled, servicePlist, writeInstalled } from "./background";
-import { moveWork } from "./moveWork";
+import { handBackgroundOver, moveWork } from "./moveWork";
 import { helperPlace } from "./place";
+import { workerInstallRevision } from "./updateTrial";
 
 /**
  * The work's own part in the one-time move of the Infinitary rename
@@ -126,10 +128,42 @@ function computer(
       },
       log: (line) => notes.push(line),
     });
-  return { older, own, work, app, place, asked, agentFile, notes, run };
+  return { older, own, work, app, place, asked, agentFile, notes, background, run };
 }
 
 describe("Infinitary's run that finds its work in Firstmate 3000's folder", () => {
+  it("replaces a loaded same-label agent that still names the retired folder", async () => {
+    const at = computer({ agent: "own" });
+    const work = join(at.own, "work");
+    const app = join(work, "app", "infinitary.AppImage");
+    mkdirSync(join(work, "app"), { recursive: true });
+    writeFileSync(app, readFileSync(at.app));
+    const file = at.agentFile(OWN_LABEL);
+    writeInstalled(work, { service: { label: OWN_LABEL, file }, app });
+    writeMoveRecord(at.own, {
+      schemaVersion: 1,
+      state: "done",
+      from: at.older,
+      to: at.own,
+      at: new Date().toISOString(),
+    });
+    writeWorkerHandover(at.own, { revision: workerInstallRevision(work) });
+    await expect(
+      handBackgroundOver(work, {
+        spelling: "inf",
+        flavor: "release",
+        background: at.background,
+        launcher: { executable: app, args: [] },
+        env: {},
+        log: () => {},
+      }),
+    ).resolves.toBe(true);
+    expect(at.asked).toContainEqual(["bootstrap", "gui/502", file]);
+    expect(readFileSync(file, "utf8")).toContain(`<key>${join(work, "home.json")}</key>`);
+    expect(readFileSync(file, "utf8")).toContain(`<string>${app}</string>`);
+    expect(readWorkerHandover(at.own)).toBeUndefined();
+  });
+
   it("moves the folder into its own, then hands its background to Infinitary's label there", async () => {
     const at = computer();
     expect(at.place.dataDir).toBe(at.work);

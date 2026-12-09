@@ -22,8 +22,8 @@ import { shellWord } from "../devices/shellWord";
 import { hostEnv } from "../hostEnv";
 import { hostPlatform } from "../platform";
 import { isProfileRetired } from "../storage/retiredProfile";
-import { type BackgroundContext, readInstalled, type Service } from "./background";
-import { bootedAt, WORKER_FOLDER_LOCK } from "./lock";
+import { type BackgroundContext, readInstalled, type Service, serviceLabel } from "./background";
+import { bootedAt, FOLDER_ADMISSION_PREFIX, holderAlive, WORKER_FOLDER_LOCK } from "./lock";
 import {
   workerMaintenanceActive,
   workerMaintenanceClaim,
@@ -198,6 +198,10 @@ function claimPath(path: string, trial: Trial | null): string {
   return trial?.id ? `${path}.${trial.id}` : path;
 }
 
+function watcherLock(dataDir: string, claim: string): string {
+  return join(dataDir, `${basename(claim)}.watch`);
+}
+
 function readTrial(path: string): Trial {
   return trialSchema.parse(JSON.parse(readFileSync(path, "utf8")));
 }
@@ -269,7 +273,7 @@ function takeTrial(
   rmSync(path, { force: true });
   rmSync(ending, { force: true });
   rmSync(`${claim}.mac`, { force: true });
-  rmSync(`${claim}.watch`, { force: true });
+  rmSync(watcherLock(dataDir, claim), { force: true });
   return "ended";
 }
 
@@ -417,6 +421,7 @@ export function watcherScript(
     packageInstaller?: number;
     lostWatcher?: true;
     macWatcher?: true;
+    appImageWatcher?: true;
     sinceBoot?: number;
   },
   restore: TrialRestore,
@@ -428,17 +433,16 @@ export function watcherScript(
   const switching = q(`${at.claim}.switching`);
   const restored = q(`${at.claim}.restored`);
   const ready = q(`${at.claim}.ready`);
+  const cleaning = q(`${at.claim}.cleaning`);
   // i18n-exempt: shell cleanup after the manager accepts the restored worker.
-  const finished = `rm -rf ${q(at.previous)} && rm -f ${trial} && rm -f ${going} ${restored} ${ready} ${q(`${at.claim}.mac`)} ${q(`${at.claim}.watch`)}`;
+  const finished = `rm -rf ${q(at.previous)} && rm -f ${trial} && rm -f ${going} ${restored} ${ready} ${cleaning} ${q(`${at.claim}.mac`)} ${q(watcherLock(dirname(dirname(at.trial)), at.claim))}`;
   // i18n-exempt: shell condition; the second claim check covers a switch that just released it.
   const pending = at.packageInstaller
     ? `{ [ -e ${claim} ] || [ -e ${switching} ] || [ -e ${claim} ]; }`
     : `[ -e ${claim} ]`;
   // i18n-exempt: a shell script for the system's own shell, never words a person reads.
   const lines = [
-    ...(at.macWatcher || at.packageInstaller || at.lostWatcher
-      ? [`if [ -e ${restored} ]; then ${finished}; exit $?; fi`]
-      : []),
+    `if [ -e ${restored} ]; then ${finished}; exit $?; fi`,
     "i=0",
     `while ${pending} && [ "$i" -lt ${Math.max(0, Math.floor(at.seconds))} ]; do sleep 1; i=$((i+1)); done`,
     ...(at.lostWatcher
@@ -453,12 +457,10 @@ export function watcherScript(
             "  sleep 1",
             "done",
           ]
-        : at.macWatcher
-          ? [`[ -e ${going} ] || mv ${claim} ${going} 2>/dev/null || exit 0`]
-          : [`mv ${claim} ${going} 2>/dev/null || exit 0`]),
+        : [`[ -e ${going} ] || mv ${claim} ${going} 2>/dev/null || exit 0`]),
   ];
   // i18n-exempt: shell guard skips file restoration after it has finished.
-  if (at.macWatcher) lines.push(`if [ ! -e ${ready} ]; then`);
+  if (at.macWatcher) lines.push(`continued=1; if [ ! -e ${ready} ]; then continued=0`);
   const launchdStops = restore.commands.filter((command) => command[1] === "bootout");
   for (const [program, , job] of launchdStops) {
     // i18n-exempt: launchctl print's 113 is the same confirmed absence as launchdKeeps.
@@ -467,22 +469,58 @@ export function watcherScript(
     );
   }
   if (launchdStops.length) {
-    const lock = q(join(dirname(dirname(at.trial)), WORKER_FOLDER_LOCK));
-    // i18n-exempt: publish the complete pid with a link and use the run's pre-boot cutoff.
-    lines.push(
-      `mine=$(mktemp ${lock}.XXXXXX) || exit 1`,
-      `printf '%s\\n' "$$" > "$mine" || exit 1`,
-      `while ! ln "$mine" ${lock} 2>/dev/null; do`,
-      `  entry=$(stat -f '%i %m' ${lock} 2>/dev/null) || continue`,
-      `  pid=$(cat ${lock} 2>/dev/null) || { sleep 1; continue; }`,
-      `  case "$pid" in ''|*[!0-9]*|0) sleep 1; [ "$(cat ${lock} 2>/dev/null)" = "$pid" ] || continue; pid=0;; esac`,
-      `  if [ "\${entry##* }" -lt ${at.sinceBoot ?? 0} ] || [ "$pid" -eq 0 ] || { ! kill -0 "$pid" 2>/dev/null && ! ps -p "$pid" >/dev/null 2>&1; }; then`,
-      `    [ "$(stat -f '%i %m' ${lock} 2>/dev/null)" = "$entry" ] && rm -f ${lock}`,
-      `  else sleep 1; fi`,
-      "done",
-      `release() { if [ "$mine" -ef ${lock} ]; then rm -f ${lock} || return 1; fi; rm -f "$mine"; }`,
-      `trap release EXIT`,
-    );
+    const dataDir = dirname(dirname(at.trial));
+    const lock = q(join(dataDir, WORKER_FOLDER_LOCK));
+    const prefix = q(join(dataDir, FOLDER_ADMISSION_PREFIX));
+    const boot = at.sinceBoot ?? 0;
+    // i18n-exempt: the same admission tickets as lockFolder serialize inspecting and replacing a stale PID.
+    lines.push(`
+      export LC_ALL=C
+      mine=$(mktemp ${lock}.XXXXXX) || exit 1
+      owner=${prefix}$$-\${mine##*.}.lock
+      release() {
+        rm -f "$owner" "$mine.ticket"
+        if [ "$mine" -ef ${lock} ]; then rm -f ${lock} || return 1; fi
+        rm -f "$mine"
+      }
+      trap release EXIT
+      alive() {
+        [ "$(stat -f '%m' "$1" 2>/dev/null)" -ge ${boot} ] &&
+          { kill -0 "$2" 2>/dev/null || ps -p "$2" >/dev/null 2>&1; }
+      }
+      publish() { printf '%s\\n' "$1" > "$mine.ticket" && mv "$mine.ticket" "$owner"; }
+      tickets() {
+        for each in ${prefix}*.lock; do
+          [ "$each" != "$owner" ] && [ -e "$each" ] || continue
+          pid=\${each#${prefix}}; pid=\${pid%%-*}
+          case "$pid" in ''|*[!0-9]*|0) continue;; esac
+          if ! alive "$each" "$pid"; then rm -f "$each" || return 1; continue; fi
+          other=$(cat "$each" 2>/dev/null) || { [ ! -e "$each" ] && continue; return 1; }
+          case "$other" in ''|*[!0-9]*) other=0;; esac
+          if [ "$1" = choose ]; then
+            if [ "$other" -ge "$rank" ]; then rank=$((other+1)); fi
+          elif [ "$other" -lt "$rank" ] || { [ "$other" -eq "$rank" ] && [ "$each" < "$owner" ]; }; then
+            return 2
+          fi
+        done
+      }
+      printf '%s\\n' "$$" > "$mine" || exit 1
+      while :; do
+        publish 0 || exit 1
+        rank=1; tickets choose || exit 1; publish "$rank" || exit 1
+        if tickets check; then
+          if [ -e ${lock} ]; then
+            pid=$(cat ${lock}) || exit 1
+            case "$pid" in ''|*[!0-9]*|0) rm -f ${lock} || exit 1;;
+              *) if ! alive ${lock} "$pid"; then rm -f ${lock} || exit 1; fi;; esac
+          fi
+          if ln "$mine" ${lock} 2>/dev/null; then rm -f "$owner" || exit 1; break; fi
+        else
+          [ "$?" -eq 2 ] || exit 1
+        fi
+        rm -f "$owner" || exit 1
+        sleep 1
+      done`);
   }
   for (const { from, to } of restore.restore) {
     // i18n-exempt: shell commands; displace into the directory this attempt owns.
@@ -512,13 +550,30 @@ export function watcherScript(
     .map((command) => command.map(q).join(" "));
   if (resume.length) {
     // i18n-exempt: a failed manager start leaves the trial claimed and its backup intact.
-    if (at.lostWatcher) lines.push(`${resume.join(" && ")} || exit 1`);
-    else lines.push(`until ${resume.join(" && ")}; do sleep 5; done`);
+    const bootstrap =
+      at.macWatcher && restore.commands.find((command) => command[1] === "bootstrap");
+    if (bootstrap) {
+      const [program, , domain, file] = bootstrap as [string, string, string, string];
+      const job = q(`${domain}/${basename(file, ".plist")}`);
+      // i18n-exempt: check the already-loaded job by domain and exact launch definition.
+      lines.push(
+        `restored_job() { ${q(program)} print ${job} | sed 's/^[[:space:]]*//' | grep -Fqx -- ${q(`path = ${file}`)}; }`,
+      );
+      // i18n-exempt: only a retry may already have bootstrapped this restored definition.
+      lines.push(
+        `if [ "$continued" -ne 1 ] || ! restored_job; then until ${resume.join(" && ")}; do sleep 5; done; fi`,
+      );
+    } else {
+      // i18n-exempt: shell code; a failed start keeps its recovery obligation.
+      if (at.lostWatcher) lines.push(`${resume.join(" && ")} || exit 1`);
+      // i18n-exempt: shell code; the active watcher retries a refused start.
+      else lines.push(`until ${resume.join(" && ")}; do sleep 5; done`);
+    }
   }
+  // i18n-exempt: the restarted worker can finish cleanup only after this watcher exits.
+  if (at.appImageWatcher) lines.push(`printf '%s\\n' "$$" > ${cleaning} || exit 1`);
   // i18n-exempt: shell cleanup runs only after the restored service starts.
-  if (at.macWatcher || at.packageInstaller || at.lostWatcher)
-    lines.push(`mv ${going} ${restored} && ${finished}`);
-  else lines.push(`rm -rf ${q(at.previous)}`, `rm -f ${trial}`, `rm -f ${going}`);
+  lines.push(`mv ${going} ${restored} && ${finished}`);
   return lines.join("\n");
 }
 
@@ -697,8 +752,12 @@ function localMacRestore(
   const before = service(saved.prior);
   const next = saved.replacement ? service(saved.replacement) : before;
   const replacement = next.label !== before.label;
-  const nextSpelling = spellingOfMacApp(basename(trial.app), flavor);
-  if (replacement && (!nextSpelling || next.label !== workLabelOf(nextSpelling, flavor)))
+  const inferred = spellingOfMacApp(basename(trial.app), flavor);
+  if (
+    replacement &&
+    next.label !== serviceLabel(flavor, context.spelling) &&
+    (!inferred || next.label !== workLabelOf(inferred, flavor))
+  )
     throw new Error("The replacement Mac app does not own this service.");
   const accepted = new Set<string>();
   const installedRecord = join(dataDir, "installed.json");
@@ -707,7 +766,8 @@ function localMacRestore(
     throw new Error("The prior Mac app belongs to another installation.");
   const claim = claimPath(trialPath(dataDir), trial);
   const finished = existsSync(`${claim}.restored`);
-  if (finished) return { restore: [], remove: [], commands: [] };
+  if (finished || (trial.id && existsSync(`${claim}.ending`)))
+    return { restore: [], remove: [], commands: [] };
   if (trial.previous === previousOf(trial.app)) {
     const installed = readInstalled(dataDir);
     if (
@@ -726,7 +786,7 @@ function localMacRestore(
           dirname(from) === trial.previous &&
           /^\d+-/.test(basename(from)) &&
           basename(from).replace(/^\d+-/, "") === basename(to);
-    if (!ownedCopy || accepted.has(to) || !safe(from) || !safe(to))
+    if (!ownedCopy || accepted.has(to) || !existsSync(from) || !safe(from) || !safe(to))
       throw new Error("The Mac trial has an unowned backup.");
     if (to === installedRecord) {
       const savedInstall = JSON.parse(readFileSync(from, "utf8"));
@@ -739,6 +799,12 @@ function localMacRestore(
     }
     accepted.add(to);
   }
+  const required =
+    trial.previous === previousOf(trial.app)
+      ? [trial.app]
+      : [before.file, installedRecord, ...(priorApp && !source ? [priorApp] : [])];
+  if (required.some((path) => !accepted.has(path)))
+    throw new Error("The Mac trial backup is incomplete.");
   if (
     saved.files.remove.some(
       (path) =>
@@ -764,6 +830,56 @@ function readMacPlan(path: string, trial: Trial): MacPlan | undefined {
   }
 }
 
+/** Completes ordinary Linux cleanup after the watcher recorded manager acknowledgment. */
+export function finishAcknowledgedAppImageTrial(dataDir: string): void {
+  if (hostPlatform() !== "linux") return;
+  const path = trialPath(dataDir);
+  if (!existsSync(path)) return;
+  const trial = readTrial(path);
+  if (
+    trial.packageInstaller ||
+    dirname(trial.app) !== join(dataDir, "app") ||
+    !trial.app.endsWith(".AppImage") ||
+    trial.previous !== previousOf(trial.app)
+  )
+    return;
+  const claim = claimPath(path, trial);
+  const restored = `${claim}.restored`;
+  if (!existsSync(restored)) return;
+  const release = workerMaintenanceClaim(dataDir);
+  if (!release) return;
+  try {
+    if (!existsSync(path) || readTrial(path).id !== trial.id || !existsSync(restored)) return;
+    const cleaning = `${claim}.cleaning`;
+    try {
+      const pid = Number(readFileSync(cleaning, "utf8"));
+      if (!Number.isSafeInteger(pid) || pid < 1 || holderAlive(cleaning, pid)) return;
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+    }
+    finishPackageRollback(path, trial, `${claim}.ending`, restored);
+    rmSync(cleaning, { force: true });
+  } finally {
+    release();
+  }
+}
+
+/** A failed live rewrite leaves the watcher, not the caller, owning restoration. */
+export function rollbackWatchedTrial(dataDir: string, watch: () => Promise<void>): void {
+  const path = trialPath(dataDir);
+  const trial = readTrial(path);
+  const claim = claimPath(path, trial);
+  try {
+    renameSync(claim, `${claim}.going`);
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+  }
+  void watch().catch((error: unknown) => {
+    // i18n-exempt: the saved trial remains available after a failed watcher launch.
+    console.warn(`Could not start worker rollback: ${String(error)}`);
+  });
+}
+
 /** Before admission: a background worker may be stopped with no process left to hand off. */
 export function resumeMacTrial(dataDir: string, background?: BackgroundContext | null): boolean {
   if (
@@ -781,6 +897,18 @@ export function resumeMacTrial(dataDir: string, background?: BackgroundContext |
   const saved = readMacPlan(path, trial);
   if (!saved) return false;
   const claim = claimPath(path, trial);
+  if (existsSync(`${claim}.ending`)) {
+    const release = workerMaintenanceClaim(dataDir);
+    if (!release) return true;
+    try {
+      if (!existsSync(path)) return false;
+      if (readTrial(path).id !== trial.id) return true;
+      localMacRestore(background, trial, saved);
+      return takeTrial(dataDir, discardBackup) !== "ended";
+    } finally {
+      release();
+    }
+  }
   const restoring =
     existsSync(`${claim}.going`) || existsSync(`${claim}.restored`) || saved.due <= Date.now();
   startMacWatcher(background, trial, saved);
@@ -796,7 +924,7 @@ function startMacWatcher(
   const restore = localMacRestore(context, trial, saved);
   const path = trialPath(dataDir);
   const claim = claimPath(path, trial);
-  const lock = `${claim}.watch`;
+  const lock = watcherLock(dataDir, claim);
   const script = watcherScript(
     {
       trial: path,
@@ -860,6 +988,8 @@ export async function watchTrial(
       back: wentBackPath(dataDir),
       seconds,
       packageInstaller: trial.packageInstaller,
+      appImageWatcher:
+        !trial.packageInstaller && trial.app.endsWith(".AppImage") ? true : undefined,
     },
     restore,
   );

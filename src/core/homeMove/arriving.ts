@@ -45,7 +45,7 @@ import { ADDED_ADDRESSES_FILE } from "../devices/pairingRecords";
 import { rewriteDatabases } from "../folderMove/rewrite";
 import type { SecretCustody } from "../secrets/custody";
 import { keepHalf, readStandbyLock, withStandbyLock } from "../standby/lock";
-import { makeLock } from "../standby/sealedSecrets";
+import { isLockKey, makeLock } from "../standby/sealedSecrets";
 import { git } from "../workspace/git";
 import {
   type ManifestReader,
@@ -299,8 +299,14 @@ export class IncomingHomeMove {
     const custody = this.options.lock;
     const dir = this.dirOf(move);
     if (!custody || markerPresent(join(dir, ARRIVED_FILE))) return { key: null };
+    const closed = () =>
+      this.abandoning.has(move) ||
+      this.clearingEarlier.has(move) ||
+      [ABANDONED_FILE, ARRIVED_FILE].some((file) => markerPresent(join(dir, file)));
+    if (closed()) return { key: null };
     return withStandbyLock(custody, async () => {
       signal.throwIfAborted();
+      if (closed()) return { key: null };
       const retired: string[] = [];
       const acknowledged = () => ({
         ...(retireLock ? { retiredLock: retired.includes(retireLock) } : {}),
@@ -333,7 +339,7 @@ export class IncomingHomeMove {
       signal.throwIfAborted();
       const held = await readStandbyLock(custody);
       signal.throwIfAborted();
-      if (held === "unavailable") return { key: null };
+      if (closed() || held === "unavailable") return { key: null };
       let key = held?.publicKey;
       if (!key) {
         const made = makeLock();
@@ -351,6 +357,7 @@ export class IncomingHomeMove {
       signal.throwIfAborted();
       const half = hybrid ? await keepHalf(custody) : undefined;
       signal.throwIfAborted();
+      if (closed()) return { key: null };
       this.shareLock(key, move);
       return {
         key,
@@ -378,6 +385,7 @@ export class IncomingHomeMove {
       if (!markerPresent(file)) return true;
       if (!custody) return false;
       const { key } = JSON.parse(readFileSync(file, "utf8")) as { key?: unknown };
+      if (typeof key !== "string" || !isLockKey(key)) return false;
       const held = await readStandbyLock(custody);
       if (held === "unavailable") return false;
       // Remove the half first: the root still identifies a partial cleanup on a later retry.
@@ -590,10 +598,9 @@ export class IncomingHomeMove {
       )
         return false;
       const dir = this.dirOf(name);
-      if (
-        [ARRIVED_FILE, ARRIVING_FILE, ABANDONED_FILE].some((file) => markerPresent(join(dir, file)))
-      )
+      if ([ARRIVED_FILE, ARRIVING_FILE].some((file) => markerPresent(join(dir, file))))
         return false;
+      if (markerPresent(join(dir, ABANDONED_FILE))) return strict;
       const files = join(dir, "files");
       return (
         !existsSync(join(files, HOME_MOVE_MANIFEST_LINES)) &&
@@ -626,10 +633,14 @@ export class IncomingHomeMove {
     const selected = this.unfinished(move, requireCleanup);
     const clearing = selected.map((earlier) => {
       const existing = this.clearingEarlier.get(earlier);
-      if (existing) return existing;
-      // Each selected ID is closed to new file orders before any drain resumes.
-      const work = Promise.resolve().then(() => this.dropEarlierPayload(earlier, signal));
-      const tracked = work.finally(() => this.clearingEarlier.delete(earlier));
+      if (existing && !requireCleanup) return existing;
+      // An ordinary cleanup may skip an abandoned directory, but Cancel must check it again.
+      const work = Promise.allSettled(existing ? [existing] : []).then(() =>
+        this.dropEarlierPayload(earlier, requireCleanup, signal),
+      );
+      const tracked = work.finally(() => {
+        if (this.clearingEarlier.get(earlier) === tracked) this.clearingEarlier.delete(earlier);
+      });
       this.clearingEarlier.set(earlier, tracked);
       return tracked;
     });
@@ -643,7 +654,11 @@ export class IncomingHomeMove {
     signal?.throwIfAborted();
   }
 
-  private async dropEarlierPayload(earlier: string, signal?: AbortSignal): Promise<void> {
+  private async dropEarlierPayload(
+    earlier: string,
+    cancelled: boolean,
+    signal?: AbortSignal,
+  ): Promise<void> {
     await Promise.allSettled(this.fileOrders.get(earlier) ?? []);
     signal?.throwIfAborted();
     const dir = this.dirOf(earlier);
@@ -652,13 +667,13 @@ export class IncomingHomeMove {
       this.abandoning.has(earlier) ||
       this.layingOut.has(earlier) ||
       this.fromCopy.has(earlier) ||
-      [
-        ARRIVED_FILE,
-        ARRIVING_FILE,
-        ABANDONED_FILE,
-        join("files", HOME_MOVE_MANIFEST_LINES),
-        join("files", HOME_MOVE_MANIFEST),
-      ].some((file) => markerPresent(join(dir, file)))
+      [ARRIVED_FILE, ARRIVING_FILE].some((file) => markerPresent(join(dir, file))) ||
+      (!(cancelled && markerPresent(join(dir, ABANDONED_FILE))) &&
+        [
+          ABANDONED_FILE,
+          join("files", HOME_MOVE_MANIFEST_LINES),
+          join("files", HOME_MOVE_MANIFEST),
+        ].some((file) => markerPresent(join(dir, file))))
     )
       return;
     this.closeReceived(earlier);

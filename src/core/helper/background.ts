@@ -164,13 +164,23 @@ export function serviceLabel(flavor: BuildFlavor, spelling: Spelling = OWN_IDENT
   return workLabelOf(spelling, flavor);
 }
 
-/** What Firstmate set up outside its data folder here, or nothing when it set up nothing. */
-export function readInstalled(dataDir: string): Installed {
+/** An absent record has no service; an unreadable one does not establish that. */
+export function readInstalledStrict(dataDir: string): Installed {
   try {
     const { version: _version, ...installed } = installedSchema.parse(
       JSON.parse(readFileSync(join(dataDir, INSTALLED_FILE), "utf8")),
     );
     return installed;
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") return { service: null, app: null };
+    throw error;
+  }
+}
+
+/** What Firstmate set up outside its data folder here, or nothing when it cannot be read. */
+export function readInstalled(dataDir: string): Installed {
+  try {
+    return readInstalledStrict(dataDir);
   } catch {
     return { service: null, app: null };
   }

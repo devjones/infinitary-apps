@@ -33,8 +33,8 @@ import {
   beginWatchedTrial,
   claimWorkerInstall,
   deferWorkerInstall,
-  disarmTrial,
   putBack,
+  rollbackWatchedTrial,
   setAside,
   setAsidePath,
   trialInProgress,
@@ -368,7 +368,8 @@ function keepSource(
       app: installed.app,
     });
   } catch (error) {
-    if (watch && (!startWatch || disarmTrial(dataDir))) putBack(pairs, previous);
+    if (startWatch) rollbackWatchedTrial(dataDir, startWatch);
+    else if (watch) putBack(pairs, previous);
     // i18n-exempt: a log line, never shown
     log?.(`could not move the background to the build: ${String(error)}`);
     return { failed: "keep", detail: String(error) };

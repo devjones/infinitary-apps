@@ -7,7 +7,9 @@ import {
   sign,
 } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import * as fsPromises from "node:fs/promises";
 import { join } from "node:path";
+import { setImmediate as nextTurn } from "node:timers/promises";
 import { HOME_PACK_ORDER, type HomeMoveOrderChannel } from "@shared/homeMove";
 import { SECRET_DEVICE_WORDS, SECRETS_WORDS } from "@shared/secrets";
 import { describe, expect, it, vi } from "vitest";
@@ -54,6 +56,8 @@ import { moveSecretsHost } from "./secrets";
 import { HOME_MOVE_WORDS } from "./words";
 
 // The move's git runs at the test run's own priority (docs/test-cohorts.md, "Budgets").
+vi.mock("node:fs/promises", { spy: true });
+
 vi.mock("../utilityQos", async (importOriginal) =>
   (await import("../../../tests/helpers/unclampedQos")).unclampedQos(importOriginal),
 );
@@ -474,6 +478,17 @@ describe("Secrets crossing in a move", () => {
     expect(existsSync(join(partial, "notes.md"))).toBe(true);
   });
 
+  it("does not issue a move order when the origin cannot enumerate its Cancel receipts", async () => {
+    const { old, outgoing, orders, progress } = await secretsMove({ secretsGoTo: () => true });
+    const staging = join(old.userData, "home-moving");
+    mkdirSync(staging, { recursive: true });
+    writeFileSync(join(staging, "retired-locks"), "not a journal directory");
+    const result = await outgoing.start("mini");
+    if (result.ok) await finished(progress);
+    expect(result).toMatchObject({ ok: false });
+    expect(orders).toEqual([]);
+  });
+
   it("replays a deferred Cancel instead of treating it as resumable cleanup", async () => {
     const { old, oldSecrets, outgoing, orders } = await secretsMove();
     const move = randomUUID();
@@ -672,22 +687,84 @@ describe("Secrets crossing in a move", () => {
         bytes: Buffer.from("# Notes from the old home\n"),
       };
       const pack = await packOf(move, [notes]);
+      const writeAt = join(dir, "files", notes.path);
+      const entered = deferred<void>();
+      const proceed = deferred<void>();
+      const actual = await vi.importActual<typeof fsPromises>("node:fs/promises");
+      const write = vi.spyOn(fsPromises, "writeFile").mockImplementation(async (...args) => {
+        if (args[0] === writeAt) {
+          entered.resolve();
+          await proceed.promise;
+        }
+        return actual.writeFile(...args);
+      });
+      const remove = vi.spyOn(fsPromises, "rm").mockImplementation((...args) => actual.rm(...args));
       const settled: string[] = [];
       const sending = to.incoming.answer(HOME_PACK_ORDER, [pack]).then(() => settled.push("pack"));
-      const cancelled = to.incoming
-        .answer("inf:home:abandon", [
-          { move: when === "same" ? move : randomUUID(), cancelled: true },
-        ])
-        .then((answer) => {
-          settled.push("Cancel");
-          return answer;
+      void sending.catch(() => {});
+      try {
+        await entered.promise;
+        const cancelled = to.incoming
+          .answer("inf:home:abandon", [
+            { move: when === "same" ? move : randomUUID(), cancelled: true },
+          ])
+          .then((answer) => {
+            settled.push("Cancel");
+            return answer;
+          });
+        const checked = nextTurn().then(() => {
+          expect(remove.mock.calls.some(([path]) => path === join(dir, "files"))).toBe(false);
+          expect(settled).toEqual([]);
         });
-      await expect(cancelled).resolves.toEqual({ dropped: true });
-      await sending;
-      expect(settled).toEqual(["pack", "Cancel"]);
+        const results = await Promise.allSettled([
+          checked.finally(() => proceed.resolve()),
+          sending,
+          cancelled,
+        ]);
+        expect(results[0]).toEqual({ status: "fulfilled", value: undefined });
+        expect(results[1]).toEqual({ status: "fulfilled", value: 1 });
+        expect(results[2]).toEqual({ status: "fulfilled", value: { dropped: true } });
+        expect(settled).toEqual(["pack", "Cancel"]);
+      } finally {
+        proceed.resolve();
+        write.mockRestore();
+        remove.mockRestore();
+      }
       expect(existsSync(dir)).toBe(false);
     },
   );
+
+  it("removes an earlier abandoned move’s remaining payload but not its markers", async () => {
+    const { lock, to } = await secretsMove();
+    const earlier = randomUUID();
+    const dir = join(to.homeData, "work", HOME_ARRIVING_DIR, earlier);
+    await to.incoming.answer("inf:home:lock", [{ move: earlier }]);
+    mkdirSync(join(dir, "files"));
+    writeFileSync(join(dir, "files", "notes.md"), "partly transferred notes");
+    writeFileSync(join(dir, "abandoned.json"), "{}\n");
+    await expect(
+      to.incoming.answer("inf:home:abandon", [{ move: randomUUID(), cancelled: true }]),
+    ).resolves.toEqual({ dropped: true });
+    expect(existsSync(join(dir, "files"))).toBe(false);
+    expect(existsSync(join(dir, "abandoned.json"))).toBe(true);
+    expect(existsSync(join(dir, "lock-made.json"))).toBe(true);
+    expect(await readStandbyLock(lock)).toBeDefined();
+  });
+
+  it("keeps an indeterminate owner receipt instead of treating a malformed key as adoption", async () => {
+    const { lock, to } = await secretsMove();
+    const earlier = randomUUID();
+    const dir = join(to.homeData, "work", HOME_ARRIVING_DIR, earlier);
+    await to.incoming.answer("inf:home:lock", [{ move: earlier }]);
+    const original = await readStandbyLock(lock);
+    const marker = join(dir, "lock-made.json");
+    writeFileSync(marker, '{"key":"not a public key"}\n');
+    await expect(
+      to.incoming.answer("inf:home:lock", [{ move: randomUUID(), retireLock: earlier }]),
+    ).resolves.toMatchObject({ key: null, retiredLock: false });
+    expect(existsSync(marker)).toBe(true);
+    expect(await readStandbyLock(lock)).toEqual(original);
+  });
 
   it("does not acknowledge Cancel when it cannot enumerate earlier partial moves", async () => {
     const to = destination();

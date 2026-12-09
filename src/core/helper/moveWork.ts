@@ -1,4 +1,4 @@
-import { existsSync, rmSync } from "node:fs";
+import { existsSync, readFileSync, rmSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import { spellingOfMacApp, workLabelOf } from "@shared/codeNames";
 import type { MoveDeps } from "../folderMove/move";
@@ -11,9 +11,11 @@ import {
   moveInBackground,
   pauseInBackground,
   readInstalled,
+  readInstalledStrict,
   resumeInBackground,
   rewriteInBackground,
   type Service,
+  servicePlist,
 } from "./background";
 import { fetchedLauncher } from "./join";
 import { type HelperPlace, workFolderNow } from "./place";
@@ -161,6 +163,47 @@ export async function moveWork(options: MoveWorkOptions): Promise<MovedWork> {
 export type BackgroundHandOver = Pick<HelperPlace, "spelling" | "flavor"> &
   Pick<MoveWorkOptions, "background" | "launcher" | "env" | "log">;
 
+function workerLaunchFile(context: BackgroundContext, label: string): string {
+  // i18n-exempt: macOS launchd directory, never displayed text.
+  return join(context.homeDir, "Library", "LaunchAgents", `${label}.plist`);
+}
+
+async function isDestinationAgent(
+  context: BackgroundContext,
+  service: Service,
+  launcher: Launcher,
+): Promise<boolean> {
+  if (!("launchctl" in context)) return false;
+  const file = workerLaunchFile(context, service.label);
+  if (service.file !== file || !existsSync(launcher.executable)) return false;
+  let actual: string;
+  try {
+    actual = readFileSync(file, "utf8");
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") return false;
+    throw error;
+  }
+  const expected = servicePlist({ ...context, label: service.label, launcher, env: {} });
+  // i18n-exempt: compare just the generated plist's launch arguments and enrollment condition.
+  const target = (text: string) => text.match(/<key>ProgramArguments<\/key>[\s\S]*?<\/array>/)?.[0];
+  const enrollment = (text: string) =>
+    text.match(/<key>KeepAlive<\/key>[\s\S]*?<\/dict>\s*<\/dict>/)?.[0];
+  if (target(actual) !== target(expected) || enrollment(actual) !== enrollment(expected))
+    return false;
+  const state = await backgroundState(context, service);
+  if (state !== "running") return state === "at-login";
+  // A loaded job can still hold the old definition after its file was rewritten.
+  const { ok, output } = await context.launchctl(["print", `gui/${context.uid}/${service.label}`]);
+  const lines = output.split("\n").map((line) => line.trim());
+  return (
+    ok &&
+    lines.includes(`path = ${file}`) &&
+    lines.includes(`program = ${launcher.executable}`) &&
+    // i18n-exempt: property in launchctl's output.
+    lines.includes(`stdout path = ${join(context.dataDir, "service.log")}`)
+  );
+}
+
 /**
  * Hands the background to this app's own label, set up anew from the work
  * folder it moved into; the agent recorded before it goes last, which ends
@@ -201,7 +244,7 @@ export async function handBackgroundOver(
     const claim = pending && workerMaintenanceClaim(dataDir);
     if (claim) {
       try {
-        const { service } = readInstalled(dataDir);
+        const { service, app } = readInstalledStrict(dataDir);
         const background = options.background(dataDir, options.spelling);
         if (
           pendingWorkerHandover(dataDir)?.workerHandover?.revision === expected &&
@@ -209,11 +252,12 @@ export async function handBackgroundOver(
           !trialInProgress(dataDir, true) &&
           background &&
           service?.label === label &&
-          existsSync(service.file) &&
           workerInstallRevision(dataDir) !== expected
         ) {
-          const state = await backgroundState(background, service);
-          if (state === "running" || state === "at-login") settle();
+          if (
+            await isDestinationAgent(background, service, fetchedLauncher(app) ?? options.launcher)
+          )
+            settle();
         }
       } finally {
         claim();
@@ -222,7 +266,7 @@ export async function handBackgroundOver(
     return false;
   }
   try {
-    const installed = readInstalled(dataDir);
+    const installed = readInstalledStrict(dataDir);
     const background = options.background(dataDir, options.spelling);
     if (pending && pendingWorkerHandover(dataDir)?.workerHandover?.revision !== expected)
       return false;
@@ -231,12 +275,6 @@ export async function handBackgroundOver(
       return false;
     }
     if (!background) return false;
-    if (installed.service.label === label && !pending?.workerHandover?.app) {
-      const state = await backgroundState(background, installed.service);
-      if (existsSync(installed.service.file) && (state === "running" || state === "at-login"))
-        settle();
-      return false;
-    }
     const kept = pending?.workerHandover?.app;
     if (
       kept &&
@@ -246,6 +284,17 @@ export async function handBackgroundOver(
     const app = kept ? join(dataDir, "app", kept) : installed.app;
     const launcher = fetchedLauncher(app) ?? (kept ? undefined : options.launcher);
     if (!launcher || (kept && !existsSync(launcher.executable))) return false;
+    if (installed.service.label === label && !kept) {
+      if (
+        !("launchctl" in background) ||
+        installed.service.file !== workerLaunchFile(background, label)
+      )
+        return false;
+      if (await isDestinationAgent(background, installed.service, launcher)) {
+        settle();
+        return false;
+      }
+    }
     const moved = await moveInBackground(background, { label, launcher, env: options.env, app });
     if (moved.state !== "running" && moved.state !== "at-login") {
       // The agent before it runs on as it was loaded, naming the older

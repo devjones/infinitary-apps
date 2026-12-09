@@ -538,23 +538,28 @@ It applies where the update keeps the home's copy in place of one of the same na
 Three more routes keep a trial (below); anywhere else the replaced copy goes at once, as before.
 
 1. Keeping the new copy writes a trial (`app/trial.json`) naming both copies.
-   A same-name Mac update copies the old app to `<app>.previous` before replacing it.
+   A same-name update backs up the executable or Mac app and publishes its trial before replacing it.
 2. Once the run let the folder go, it leaves a watcher behind in the system's own shell, outside the run: in a session of its own on a Mac, and as a transient service of the user's own systemd on Linux, since the service's stop takes every process it started with it; the run waits until `systemd-run` started that service.
    On a Mac the installer publishes the enrollment-bound restore plan beside the unique trial claim before exposing the trial or replacing live files.
    The version-one trial itself stays readable to older workers.
    An allowed installed update or restart command, or a worker start before taking the folder, can resume the plan even when no watcher or worker is running.
-   It derives the launchd commands from the local installation.
+   It checks that the saved plan owns every required backup and derives the launchd commands from the local installation.
+   The watcher lock lives outside `app/` so starting the watcher does not change the captured installation revision.
 3. The new copy's run ends the trial the first time it reaches the home, on any major; the old run, which kept the copy or is stopping, never does: the previous copy goes.
 4. A trial still open after the update's wait (`UPDATE_RETURN_MS`, the three minutes the home waits for it) means the new copy exited at start, or started and never reached the home.
    On a Mac the watcher confirms that launchd let the job go, then holds the worker folder against another run until it restores and removes all owned files.
    It puts the previous copy back at its path, then writes `app/went-back.json` before asking the manager to start the restored worker.
+   Both the watcher and a normal run arbitrate stale folder-lock takeover before removing the old lock.
    The watcher releases the folder before starting the restored worker.
+   A Mac retry recognizes that launchd already loaded the restored definition rather than starting it again.
    It records the manager’s acknowledgment before discarding backups, so an interrupted cleanup does not restore again.
 5. The restored worker says `failedUpdate` in its hello; only the welcome for a hello that carried the notice clears it (`docs/devices.md`, "A copy that does not start").
    The hello names no version: a release bundle says only the numeric core of its version, so an alpha's would not match, and the copy that did not start is the one the home sent, at the home's own version.
 
 Each trial has a unique claim file, so a watcher cannot claim a later trial.
 Whoever renames that claim first decides: the new run keeps its copy, removal discards the backup, or the watcher goes back.
+If a Mac exits while finishing acceptance, the next allowed entry finishes acceptance rather than going back.
+A fresh Linux process can finish an acknowledged AppImage rollback without needing the deleted backup.
 If removal finds the watcher already restoring, it leaves the unit alone until recovery finishes.
 
 Three other routes keep a trial the same way, each setting aside what it replaces in `app/before-update/`, the trial's previous, which ending the trial takes away whole (`setAside`):
@@ -568,8 +573,10 @@ Three other routes keep a trial the same way, each setting aside what it replace
   Deferred updates wait for the claim without skipping their trial watcher.
   The profile move records the exact service-backed installation in a sidecar before retiring its source.
   Older readers can still recognize the verified staged copy from the unchanged version-one move journal.
-  A later startup retries that handover until it succeeds or verifies an existing registration under the destination label.
+  A later startup retries that handover until it succeeds or verifies the destination launcher and enrollment in the existing registration.
+  Local window startup continues if the worker handover cannot be read, without clearing it.
   A manual worker does not leave a service handover pending.
+  A worker installation record that cannot be read prevents the source from being retired.
   An outstanding trial or pending recovery blocks competing installation and profile moves.
   A maintenance command records the installed worker before pausing it, and releases that record only after the manager acknowledges resume or a replacement is committed.
   Committed removal disposes of the record without resuming the removed worker.

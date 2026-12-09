@@ -12,7 +12,7 @@ import {
 } from "node:fs";
 import { basename, dirname, isAbsolute, join, relative } from "node:path";
 import { isWordState } from "@shared/wordProfiles";
-import { readInstalled } from "../helper/background";
+import { readInstalledStrict } from "../helper/background";
 import { folderHolder, processAlive } from "../helper/lock";
 import { trialInProgress, workerInstallRevision } from "../helper/updateTrial";
 import { assertSavedDataCompatible } from "../storage/db";
@@ -490,7 +490,7 @@ export async function stageMove(move: FolderMove, deps: MoveDeps): Promise<MoveO
       ...(await rewriteGitLinks(staged, survey.gitLinks, froms, to)),
     ];
     const work = join(staged, "work");
-    if (readInstalled(work).service)
+    if (readInstalledStrict(work).service)
       writeWorkerHandover(staged, {
         revision: workerInstallRevision(work),
         app: deps.workerHandoverApp,

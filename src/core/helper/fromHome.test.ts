@@ -34,8 +34,11 @@ import { finishRemoval, helperStatus } from "./run";
 import {
   beginTrial,
   beginWatchedTrial,
+  finishAcknowledgedAppImageTrial,
   packageTrialWatch,
+  previousOf,
   recoverPackageTrial,
+  resumeMacTrial,
   setAside,
   setAsidePath,
   trialPathOf,
@@ -695,6 +698,48 @@ describe("the work mode started by its home over Remote Login", () => {
     expect(existsSync(path)).toBe(false);
   });
 
+  it.runIf(hostPlatform() === "linux")(
+    "finishes an acknowledged ordinary AppImage rollback without its backup",
+    () => {
+      const dataDir = scratchDir("infinitary-finished-appimage-restore-");
+      const app = join(dataDir, "app", "Infinitary.AppImage");
+      beginTrial(dataDir, app);
+      writeFileSync(app, "the restored AppImage");
+      const path = trialPathOf(dataDir);
+      const { id } = JSON.parse(readFileSync(path, "utf8")) as { id: string };
+      const restored = `${path}.${id}.restored`;
+      renameSync(`${path}.${id}`, restored);
+      finishAcknowledgedAppImageTrial(dataDir);
+      expect(existsSync(path)).toBe(false);
+      expect(existsSync(restored)).toBe(false);
+      expect(readFileSync(app, "utf8")).toBe("the restored AppImage");
+    },
+  );
+
+  it.runIf(hostPlatform() === "darwin")(
+    "finishes an accepted Mac update without loading its previous job",
+    async () => {
+      const at = await joined();
+      const program = join(at.dataDir, "launchctl");
+      const called = join(at.dataDir, "manager-called");
+      writeFileSync(program, `#!/bin/sh\ntouch '${called}'\n`, { mode: 0o755 });
+      const background = { ...at.background, launchctl: launchctlAt(program) };
+      const file = join(at.background.homeDir, "Library", "LaunchAgents", `${label}.plist`);
+      const watch = trialWatchOf(background, { label, file });
+      if (!watch) throw new Error("Expected the local watcher");
+      const previous = previousOf(at.kept);
+      mkdirSync(previous);
+      beginWatchedTrial(at.dataDir, at.kept, previous, watch, { seconds: 0 });
+      const trial = trialPathOf(at.dataDir);
+      const { id } = JSON.parse(readFileSync(trial, "utf8")) as { id: string };
+      renameSync(`${trial}.${id}`, `${trial}.${id}.ending`);
+      expect(resumeMacTrial(at.dataDir, background)).toBe(false);
+      expect(existsSync(trial)).toBe(false);
+      expect(existsSync(previous)).toBe(false);
+      expect(existsSync(called)).toBe(false);
+    },
+  );
+
   it("does not acknowledge package recovery when systemd only queues its transient watcher", () => {
     const dataDir = scratchDir("infinitary-package-queued-");
     const unit = join(dataDir, "infinitary-work.service");
@@ -741,7 +786,9 @@ describe("the work mode started by its home over Remote Login", () => {
     expect(existsSync(previous)).toBe(false);
   });
 
-  it.runIf(hostPlatform() === "darwin").each(["not started", "interrupted after claiming"])(
+  it
+    .runIf(hostPlatform() === "darwin")
+    .each(["not started", "interrupted after claiming", "already bootstrapped"])(
     "recovers the saved Mac rollback in a fresh process with a watcher %s",
     { timeout: 15_000 },
     async (state) => {
@@ -749,10 +796,10 @@ describe("the work mode started by its home over Remote Login", () => {
       const record = join(at.dataDir, "installed.json");
       const previous = setAsidePath(at.dataDir);
       const original = readFileSync(record, "utf8");
-      const restore = setAside(previous, [{ path: record }]);
       const program = join(at.dataDir, "launchctl");
       writeFileSync(program, "#!/bin/sh\nexit 0\n", { mode: 0o755 });
       const file = join(at.background.homeDir, "Library", "LaunchAgents", `${label}.plist`);
+      const restore = setAside(previous, [{ path: record }, { path: file }, { path: at.kept }]);
       const commands = [
         [program, "bootout", `gui/502/${label}`],
         [program, "bootstrap", "gui/502", file],
@@ -765,26 +812,41 @@ describe("the work mode started by its home over Remote Login", () => {
         restore: { restore, remove: [], commands },
       });
       const trial = trialPathOf(at.dataDir);
-      if (state === "interrupted after claiming") {
+      if (state !== "not started") {
         const claim = readdirSync(join(at.dataDir, "app")).find((name) =>
           /^trial\.json\.[\da-f-]+$/.test(name),
         );
         expect(claim).toBeDefined();
         const path = join(at.dataDir, "app", claim ?? "missing-claim");
         renameSync(path, `${path}.going`);
+        if (state === "already bootstrapped") {
+          writeFileSync(`${path}.ready`, "");
+          writeFileSync(
+            program,
+            `#!/bin/sh\ncase "$1" in print) printf '%s\\n' 'path = ${file}';; *) touch '${program}-restarted';; esac\n`,
+          );
+        }
       }
-      writeFileSync(record, JSON.stringify({ ...JSON.parse(original), app: null }));
-      const run = await bundleForElectron("tests/helpers/macTrialProcess.ts", {
-        useProjectDependencies: true,
-      });
-      const restored = run(at.dataDir, at.background.homeDir, program, at.kept);
-      expect(restored.status, restored.stderr).toBe(1);
-      expect(restored.stdout, restored.stderr).toContain(
-        workOutcomeLine({ firstmate: "refused", reason: "busy" }),
-      );
+      if (state !== "already bootstrapped")
+        writeFileSync(record, JSON.stringify({ ...JSON.parse(original), app: null }));
+      if (state === "already bootstrapped") {
+        resumeMacTrial(at.dataDir, background);
+      } else {
+        const run = await bundleForElectron("tests/helpers/macTrialProcess.ts", {
+          useProjectDependencies: true,
+        });
+        const restored = run(at.dataDir, at.background.homeDir, program, at.kept);
+        expect(restored.status, restored.stderr).toBe(1);
+        expect(restored.stdout, restored.stderr).toContain(
+          workOutcomeLine({ firstmate: "refused", reason: "busy" }),
+        );
+      }
       await expect.poll(() => existsSync(trial), { timeout: 8_000 }).toBe(false);
       expect(readFileSync(record, "utf8")).toBe(original);
-      expect(existsSync(join(at.dataDir, "app", "went-back.json"))).toBe(true);
+      expect(existsSync(`${program}-restarted`)).toBe(false);
+      expect(existsSync(join(at.dataDir, "app", "went-back.json"))).toBe(
+        state !== "already bootstrapped",
+      );
       expect(existsSync(previous)).toBe(false);
     },
   );

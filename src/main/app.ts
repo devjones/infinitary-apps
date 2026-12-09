@@ -819,11 +819,13 @@ export async function startApp(
         return;
       }
       if (userDataChoice.kind === "flavor") {
-        const pending = pendingWorkerHandover(join(userDataChoice.dir, "work"));
-        if (pending)
-          void handOverReach(pending, work)
-            .handBackground?.()
-            .catch(() => undefined);
+        const dataDir = join(userDataChoice.dir, "work");
+        void Promise.resolve()
+          .then(() => {
+            const pending = pendingWorkerHandover(dataDir);
+            if (pending) return handOverReach(pending, work).handBackground?.();
+          })
+          .catch((error: unknown) => console.warn("Could not resume worker handover", error));
       }
       // A hand-over that finished left its throwaway profile behind.
       if (userDataChoice.kind === "flavor")

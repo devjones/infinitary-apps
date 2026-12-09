@@ -809,9 +809,7 @@ export class OutgoingHomeMove {
     signal?.addEventListener("abort", drop, { once: true });
     try {
       const journal = this.retiredLockDir(deviceId);
-      const retireLocks = existsSync(journal)
-        ? readdirSync(journal).filter((id) => homeMoveIdSchema.safeParse(id).success)
-        : [];
+      const retireLocks = this.lockCleanupIds(journal);
       const [retireLock] = retireLocks;
       signal?.throwIfAborted();
       const hybrid = moving.hybrid?.(deviceId) === true;
@@ -827,9 +825,13 @@ export class OutgoingHomeMove {
         ]),
       );
       for (const retired of retiredLocks ?? (retireLock && retiredLock ? [retireLock] : []))
-        if (retireLocks.includes(retired)) rmSync(join(journal, retired), { force: true });
+        if (retireLocks.includes(retired)) this.clearLockCleanup(deviceId, retired);
       signal?.throwIfAborted();
-      if (key && isLockKey(key) && !retireLocks.some((id) => existsSync(join(journal, id))))
+      if (
+        key &&
+        isLockKey(key) &&
+        !this.lockCleanupIds(journal).some((id) => retireLocks.includes(id))
+      )
         answer = await moving.confirm(
           move,
           { device: deviceId, key, ...(hybrid && pq && isHalfKey(pq) ? { pq } : {}) },
@@ -850,13 +852,20 @@ export class OutgoingHomeMove {
     return join(this.host.stagingDir, "retired-locks", device);
   }
 
+  private lockCleanupIds(journal: string): string[] {
+    try {
+      return readdirSync(journal).filter((id) => homeMoveIdSchema.safeParse(id).success);
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code === "ENOENT") return [];
+      throw error;
+    }
+  }
+
   private async replayCancelled(deviceId: string, signal?: AbortSignal): Promise<boolean> {
     const journal = this.retiredLockDir(deviceId);
     try {
       signal?.throwIfAborted();
-      if (!existsSync(journal)) return true;
-      for (const id of readdirSync(journal)) {
-        if (!homeMoveIdSchema.safeParse(id).success) continue;
+      for (const id of this.lockCleanupIds(journal)) {
         const file = join(journal, id);
         if (readFileSync(file, "utf8") !== "cancelled") continue;
         signal?.throwIfAborted();
