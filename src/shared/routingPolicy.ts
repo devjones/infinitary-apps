@@ -300,12 +300,12 @@ export const workShapeSchema = z.object({
    */
   branch_from: z.string().optional(),
   /**
-   * The earlier parts of a program, by key in the order the script listed
-   * them, whose saved work this part brings in, each as one commit of its
-   * own (docs/programs.md, "Parts that combine"). Written only by the
-   * program runner when a task() call's `from` lists two or more parts,
-   * never beside `branch_from`: the part starts at the branch work goes
-   * into, and its brief names each part's saved commit.
+   * The tasks, by key in the order listed, whose saved work this task
+   * brings in, each as one commit of its own (docs/programs.md, "Parts that
+   * combine"): written by the program runner when a task() call's `from`
+   * lists two or more parts, or declared by the first mate. Never beside
+   * `branch_from`: the task starts at the branch work goes into, and its
+   * brief names each listed task's saved commit.
    */
   merge_from: z.array(z.string()).optional(),
   /**
@@ -549,6 +549,7 @@ export const CAPTAIN_OWNED_SHAPE_FIELDS = [
   "skipped_plan_because",
   "result_schema",
   "branch_from",
+  "merge_from",
   "start_at_approval",
   "needs_merge",
   "side_effect",
@@ -584,7 +585,6 @@ export const HOST_KEPT_SHAPE_FIELDS = [
   "home_copy",
   "away_copies",
   "program_part",
-  "merge_from",
   "built_on",
   "review_model",
 ] as const satisfies readonly (keyof WorkShape)[];
@@ -642,6 +642,7 @@ export const workShapeAskSchema = workShapeSchema
     skipped_plan_because: true,
     result_schema: true,
     branch_from: true,
+    merge_from: true,
     start_at_approval: true,
     needs_merge: true,
     side_effect: true,

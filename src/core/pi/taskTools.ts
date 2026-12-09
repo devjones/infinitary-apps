@@ -94,6 +94,8 @@ export type TaskToolsDelegate = {
     resultSchema?: Record<string, unknown> | null;
     /** The task whose last commit it starts at (INF-799); empty clears it. */
     branchFrom?: string;
+    /** The tasks whose work it combines, before it starts; empty clears it. */
+    mergeFrom?: string[];
     /** The branch name the first mate wrote, before it starts; empty clears it. */
     branch?: string;
     /** The branch it starts from and its change goes into, checked, before it starts; empty clears it. */
@@ -281,6 +283,7 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
       // Their rule is said once, in the served sequences guide (INF-799).
       result_schema: Type.Optional(RESULT_SCHEMA_PARAM),
       branch_from: Type.Optional(Type.String()),
+      merge_from: Type.Optional(Type.Array(Type.String())),
       start_at_approval: Type.Optional(
         Type.String({
           description:
@@ -345,6 +348,7 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
           ? { result_schema: params.result_schema as Record<string, unknown> }
           : {}),
         ...(params.branch_from?.trim() ? { branch_from: params.branch_from.trim() } : {}),
+        ...(params.merge_from?.length ? { merge_from: params.merge_from } : {}),
         ...(params.start_at_approval?.trim()
           ? { start_at_approval: params.start_at_approval.trim() }
           : {}),
@@ -443,6 +447,7 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
       ),
       result_schema: Type.Optional(RESULT_SCHEMA_PARAM),
       branch_from: Type.Optional(Type.String()),
+      merge_from: Type.Optional(Type.Array(Type.String())),
       branch: Type.Optional(
         Type.String({
           description: "As spawn_crewmate's branch, pre-start; empty clears.",
@@ -859,6 +864,8 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
             }
           : {}),
         ...(params.branch_from !== undefined ? { branchFrom: params.branch_from } : {}),
+        // An empty list clears it, as an empty branch_from does.
+        ...(params.merge_from !== undefined ? { mergeFrom: params.merge_from } : {}),
         ...(params.branch !== undefined ? { branch: params.branch } : {}),
         // A branch already the project's own clears it, so the task follows its project.
         ...(params.into !== undefined ? { into: into ? (into.into ?? "") : params.into } : {}),

@@ -301,11 +301,12 @@ export class CrewBrief {
   }
 
   /**
-   * The brief line of a part that combines others (`merge_from`): each
-   * listed part closed done with saved work, in order, at its saved commit
-   * here, or on a computer that runs work at the ref the home carried it
-   * to there, one ref per part (`PlacedCopies.sourceRef`); the rest named
-   * as left out. The start already waited for each part's work to come home.
+   * The brief line of a task that combines others (`merge_from`), a
+   * program's part or the first mate's own: each listed task closed done
+   * with saved work, in order, at its saved commit here, or on a computer
+   * that runs work at the ref the home carried it to there, one ref per
+   * task (`PlacedCopies.sourceRef`); the rest named as left out. The start
+   * already waited for each listed task's work to come home.
    */
   private async mergeFromLine(
     taskId: string,
@@ -370,6 +371,7 @@ export class CrewBrief {
           title: part.task.title,
           why: part.why,
         })),
+      record.shape?.program_part ? "part" : "task",
     );
   }
 

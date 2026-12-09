@@ -65,6 +65,7 @@ import { limitWaitFor } from "./useOnHold";
 import {
   type EscalationPlan,
   handOffShape,
+  mergeFromWaits,
   resolveEscalation,
   UNSAFE_DATA_READER_ANSWERS,
   UNSAFE_DATA_READER_ANSWERS_RULE,
@@ -1039,7 +1040,10 @@ export class TaskIntake {
     const folder = input.shape?.in_folder ? this.folderWorkOf(repo, input.shape) : undefined;
     const delivery = this.resolveSpawnDelivery(repo, input.intent, input.shape);
     const blockedBy = [
-      ...new Set((input.blockedBy ?? []).map((ref) => this.resolveTaskRef(ref, "blocked_by").id)),
+      ...new Set([
+        ...(input.blockedBy ?? []).map((ref) => this.resolveTaskRef(ref, "blocked_by").id),
+        ...mergeFromWaits(this.options.tasks, input.shape?.merge_from),
+      ]),
     ];
     return {
       repoId,

@@ -732,6 +732,8 @@ export function createCrewTools(delegate: CrewDelegate) {
             "Start from this task’s last commit, held here; for work on another computer, name its pushed version in the brief.",
         }),
       ),
+      // Its rule is said once, in the served sequences guide, as branch_from's (INF-799).
+      merge_from: Type.Optional(Type.Array(Type.String())),
       branch: Type.Optional(BRANCH_PARAM),
       into: Type.Optional(INTO_PARAM),
       start_after: Type.Optional(
@@ -793,6 +795,7 @@ export function createCrewTools(delegate: CrewDelegate) {
           ? { result_schema: params.result_schema as Record<string, unknown> }
           : {}),
         ...(params.branch_from ? { branch_from: params.branch_from } : {}),
+        ...(params.merge_from?.length ? { merge_from: params.merge_from } : {}),
         ...(params.branch ? { branch: params.branch } : {}),
         ...(into && "into" in into && into.into ? { into: into.into } : {}),
       });
@@ -1129,6 +1132,7 @@ function shapeAskFrom(params: {
   skipped_plan_because?: string;
   result_schema?: Record<string, unknown>;
   branch_from?: string;
+  merge_from?: string[];
   branch?: string;
   into?: string;
 }): WorkShapeAsk | undefined {
@@ -1168,6 +1172,7 @@ function shapeAskFrom(params: {
       : {}),
     ...(params.result_schema ? { result_schema: params.result_schema } : {}),
     ...(params.branch_from?.trim() ? { branch_from: params.branch_from.trim() } : {}),
+    ...(params.merge_from?.length ? { merge_from: params.merge_from } : {}),
     ...(params.branch?.trim() ? { branch: params.branch.trim() } : {}),
     ...(params.into?.trim() ? { into: params.into.trim() } : {}),
   };
