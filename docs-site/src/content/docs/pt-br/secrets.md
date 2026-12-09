@@ -124,7 +124,7 @@ Depois escolha:
   Só aparece na janela do computador onde está seu imediato, e nunca para um segredo configurado para perguntar toda vez.
   Quando o programa roda em outro computador que executa trabalho, vale só para as execuções desse programa a partir dessa tarefa nesse computador, e a linha ao lado do botão diz o nome do computador.
 - **Sempre permitir** dá o segredo para esta execução e salva esta execução exata, para qualquer tarefa: o mesmo programa, os mesmos arquivos, argumentos e pasta.
-  Uma execução dentro da cópia de trabalho de uma tarefa é salva pelo lugar dela no projeto, então outra tarefa do mesmo projeto pode executá-la sem mudanças.
+  Uma execução dentro da cópia de trabalho de uma tarefa é salva pelo lugar dela no projeto, então outra tarefa do mesmo projeto pode executá-la sem mudanças, neste computador ou em qualquer computador que execute o seu trabalho.
   Qualquer coisa diferente pergunta de novo.
 - **Agora não** recusa, e a próxima execução pergunta de novo.
 

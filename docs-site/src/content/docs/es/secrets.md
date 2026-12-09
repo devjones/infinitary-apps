@@ -124,7 +124,7 @@ Luego elige:
   Solo se ofrece en la ventana de la computadora donde está tu primer oficial, y nunca para un secreto configurado para preguntar cada vez.
   Cuando el programa se ejecuta en otra computadora que ejecuta trabajo, cubre solo las ejecuciones de ese programa desde esa tarea en esa computadora, y la línea junto al botón nombra la computadora.
 - **Permitir siempre** lo da a esta ejecución y guarda esta ejecución exacta, para cualquier tarea: el mismo programa, archivos, argumentos y carpeta.
-  Una ejecución dentro de la copia de trabajo de una tarea se guarda por su lugar en el proyecto, así que otra tarea del mismo proyecto puede ejecutarla sin cambios.
+  Una ejecución dentro de la copia de trabajo de una tarea se guarda por su lugar en el proyecto, así que otra tarea del mismo proyecto puede ejecutarla sin cambios, en esta computadora o en cualquier computadora que ejecute tu trabajo.
   Cualquier diferencia vuelve a preguntar.
 - **Ahora no** lo rechaza, y la próxima ejecución vuelve a preguntar.
 
