@@ -11,6 +11,7 @@ import {
   DISCOVERY_STRANDED_LIMIT,
   DISK_RECHECK_MS,
   DiscoveryProbes,
+  type DiskDiscovery,
   type DiskPath,
   DiskVolumeReader,
   type PathReading,
@@ -51,6 +52,16 @@ function countedDiscovery() {
     return answered;
   };
   return { discover, batches, control, settled: () => pending };
+}
+
+/** A discovery that rechecks with another, as the app's process discovery rechecks on a thread. */
+function withRecheck(
+  discovery: ReturnType<typeof countedDiscovery>,
+  recheck: ReturnType<typeof countedDiscovery>,
+): DiskDiscovery {
+  return Object.assign((paths: readonly string[]) => discovery.discover(paths), {
+    recheck: recheck.discover,
+  });
 }
 
 /** Counts the threads a round starts besides discovery's own. */
@@ -157,7 +168,7 @@ describe("reading free space once per volume", () => {
     const paths = [created, ...diskPaths([], tasks)];
     const discovery = countedDiscovery();
     const recheck = countedDiscovery();
-    const reader = new DiskVolumeReader(discovery.discover, recheck.discover);
+    const reader = new DiskVolumeReader(withRecheck(discovery, recheck));
     await reader.read(paths);
     await discovery.settled();
     for (let round = 0; round < 5; round++) {
@@ -195,7 +206,7 @@ describe("reading free space once per volume", () => {
     const paths = diskPaths([], taskTree(home, 3, ["root", "temp", "evidence", "work"]));
     const discovery = countedDiscovery();
     const recheck = countedDiscovery();
-    const reader = new DiskVolumeReader(discovery.discover, recheck.discover);
+    const reader = new DiskVolumeReader(withRecheck(discovery, recheck));
     await reader.read(paths);
     await discovery.settled();
     await settledRound(reader, paths);
@@ -215,6 +226,26 @@ describe("reading free space once per volume", () => {
     await discovery.settled();
     expect(discovery.batches).toHaveLength(2);
     expect(discovery.batches[1]).toContain(fresh.path);
+  });
+
+  /**
+   * INF-9469 keeps the phone test home off the host disk with a discovery that answers every
+   * folder missing. Its 30-second rechecks went to a thread that read the host disk, and the
+   * phone home then never let its process end, so every phone part passed and timed out.
+   */
+  it("rechecks with the discovery itself when it names no recheck of its own", async () => {
+    const home = scratchDir("infinitary-disk-stand-in-");
+    const paths = diskPaths([], taskTree(home, 2, ["root", "temp"]));
+    const batches: string[][] = [];
+    const reader = new DiskVolumeReader(async (asked) => {
+      batches.push([...asked]);
+      return new Map(asked.map((path) => [path, null]));
+    });
+    await reader.read(paths);
+    vi.advanceTimersByTime(DISK_RECHECK_MS);
+    const reading = await reader.read(paths);
+    expect(batches).toEqual([paths.map(({ path }) => path), paths.map(({ path }) => path)]);
+    expect(reading.volumes).toEqual([]);
   });
 
   it.skipIf(process.platform !== "darwin" && process.platform !== "linux")(
