@@ -81,11 +81,12 @@ public enum PhoneSwipeWait: Equatable, Sendable {
     case loading
 
     /// Why a throw on `card` in `state` resists as `PhoneSwipeBlockReason.unavailable`, in the order
-    /// `PhoneSwipeDecision.resolve` checks: nil when it waits on none of these, such as a past card, a panel's card or one
-    /// held by photos still being added. A live note takes a throw before its body loads, so loading never holds one.
-    public static func of(_ card: PhoneCard, _ state: PhoneSwipeCardState) -> PhoneSwipeWait? {
+    /// `PhoneSwipeDecision.resolve` checks: nil when it waits on none of these, such as a past card, a panel's card, one
+    /// held by photos still being added, or a phone in reach that may only read, which cannot change by waiting. A live
+    /// note takes a throw before its body loads, so loading never holds one.
+    public static func of(_ card: PhoneCard, _ state: PhoneSwipeCardState, inReach: Bool) -> PhoneSwipeWait? {
         guard !card.isPast, card.panelEntryID == nil else { return nil }
-        if !state.canChange { return .outOfReach }
+        if !state.canChange { return inReach ? nil : .outOfReach }
         if state.changing { return .sending }
         if !card.actions.isEmpty && !state.revealed { return .loading }
         return nil

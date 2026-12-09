@@ -208,6 +208,8 @@ extension PhoneJourney {
 
         // 11. With every card read, throwing the last card brings up the first, going round; a second throw within the
         //     4-second hold brings up the diagram card, the card drawn under the first.
+        showCard(first)
+        waitForShownBodyRevealed()
         showCard(diagramCard)
         waitForShownBodyRevealed()
         showCard(last)

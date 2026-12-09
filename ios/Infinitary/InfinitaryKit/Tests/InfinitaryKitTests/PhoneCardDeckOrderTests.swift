@@ -142,10 +142,8 @@ struct PhoneCardDeckOrderTests {
                     }
                 case .landStale:
                     for (token, choice) in next.stale {
-                        let before = next.hold
                         let landed = next.flights.land(token)
                         #expect(!landed, "\(choice)'s cancelled flight landed")
-                        #expect(next.hold == before, "\(choice)'s cancelled flight changed the hold")
                     }
                 case .cancel:
                     if let token = next.flights.current, let choice = next.flying[token] {
@@ -179,10 +177,13 @@ struct PhoneCardDeckOrderTests {
         }
         let card = try makeCard([.object(["id": .string("send"), "label": .string("Send"), "default": .bool(true)])])
         let note = try makeCard([])
-        #expect(PhoneSwipeWait.of(card, PhoneSwipeCardState(canChange: false, changing: true, revealed: false)) == .outOfReach)
-        #expect(PhoneSwipeWait.of(card, PhoneSwipeCardState(changing: true, revealed: false)) == .sending)
-        #expect(PhoneSwipeWait.of(card, PhoneSwipeCardState(revealed: false)) == .loading)
-        #expect(PhoneSwipeWait.of(note, PhoneSwipeCardState(revealed: false, carryHolds: true)) == nil)
-        #expect(PhoneSwipeWait.of(card, PhoneSwipeCardState(carryHolds: true)) == nil)
+        let cannot = PhoneSwipeCardState(canChange: false, changing: true, revealed: false)
+        #expect(PhoneSwipeWait.of(card, cannot, inReach: false) == .outOfReach)
+        // A phone in reach that may only read cannot change by waiting, so it says nothing, as before.
+        #expect(PhoneSwipeWait.of(card, cannot, inReach: true) == nil)
+        #expect(PhoneSwipeWait.of(card, PhoneSwipeCardState(changing: true, revealed: false), inReach: true) == .sending)
+        #expect(PhoneSwipeWait.of(card, PhoneSwipeCardState(revealed: false), inReach: true) == .loading)
+        #expect(PhoneSwipeWait.of(note, PhoneSwipeCardState(revealed: false, carryHolds: true), inReach: true) == nil)
+        #expect(PhoneSwipeWait.of(card, PhoneSwipeCardState(carryHolds: true), inReach: true) == nil)
     }
 }

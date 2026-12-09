@@ -48,7 +48,7 @@ import Testing
 
                             // The card's own corners before it leans: its foot at y = 0, its top at -cardHeight.
                             let left = cardMinX + pose.offset, right = left + cardWidth
-                            // PhoneCardDeckShown offsets the card before it leans, and SwiftUI's rotationEffect turns
+                            // PhoneCardDeckPlace offsets the card before it leans, and SwiftUI's rotationEffect turns
                             // about the unmoved frame's foot.
                             let footX = cardMinX + cardWidth / 2
                             let outerX = direction > 0 ? left - slide : right + slide

@@ -47,7 +47,7 @@ struct PhoneCardDeckSlot: Identifiable {
     var flushBeforeTap: (() -> Void)?
     /// Flies the shown card off before a tapped button's press goes; false when Undo, a chevron, the count's menu, the
     /// switch or a close took the deck meanwhile, and the press must not go.
-    var tapFlyOff: ((PhoneSwipeTapDirection) async -> Bool)?
+    var tapFlyOff: ((String, PhoneSwipeTapDirection) async -> Bool)?
     /// The tapped button's press finished, was refused or never went: the deck stops leaving its card out.
     var tapSettled: ((String) -> Void)?
 }
@@ -96,6 +96,8 @@ struct PhoneCardDeckSlot: Identifiable {
     var heldSide: CGFloat = 1
     /// A held card dropped while a finger or a flight held the deck, brought back once the deck rests.
     var returning: String?
+    /// The card flying back in from a side: a tapped button on it ends the fly-in rather than waiting on it.
+    var flyingIn = false
     /// A marked arrival that came while the deck was held, shown once it rests.
     var pendingShow: String?
     /// Why a held choice was not sent, in the count's place for the length of a hold.
@@ -117,7 +119,6 @@ struct PhoneCardDeckSlot: Identifiable {
     var holdTask: Task<Void, Never>?
 
     /// The card id currently hidden from the deck while waiting in the 4-second Undo hold.
-    var heldCardID: String? { hold.current?.version.cardID }
     var heldEntry: PhoneSwipeHold<PhoneSwipePreparedSend>.Entry? { hold.current }
     var menuCardID: String? { menuCardVersion?.cardID }
     /// True while a finger, a flight or the parked menu holds the deck: the depth-1 card is a real pane, and nothing
@@ -155,6 +156,7 @@ struct PhoneCardDeckSlot: Identifiable {
 
     /// Ends the flight in progress without landing it, so its commit does nothing.
     func endFlight() {
+        flyingIn = false
         flights.cancel()
         landing?.finish()
         landing = nil
@@ -694,7 +696,7 @@ extension PhoneCards {
             let clampedOffset = moved * CGFloat(PhoneSwipeDecideMotion.heldMovesPercent)
             let p = min(1, Double(abs(moved) / line))
             // INF-11143: a card that cannot take a press right now says why: still loading, sending or out of reach.
-            let words = reason.stampWords ?? (reason == .unavailable ? PhoneSwipeWait.of(card, state)?.words : nil)
+            let words = reason.stampWords ?? (reason == .unavailable ? PhoneSwipeWait.of(card, state, inReach: session.contact == "in-reach")?.words : nil)
             deck.resisted = true
             deck.armed = false
             deck.offset = clampedOffset
@@ -815,14 +817,26 @@ extension PhoneCards {
     /// Flies the shown card off the deck before a tapped footer button removes it from the stack:
     /// main choice toward the main side, no toward the other side, any other choice downward. INF-11143: false when Undo,
     /// a chevron, the count's menu, the switch or a close took the deck meanwhile, and the press must not go; otherwise
-    /// the card drawn underneath comes up and the tapped card stays out until its press settles.
-    func playTapFlyOff(_ direction: PhoneSwipeTapDirection) async -> Bool {
+    /// the card drawn underneath comes up and the tapped card stays out until its press settles. A card flying back in
+    /// lands at once and flies off; a tapped card that is no longer the shown one, as when another card came up while
+    /// its button read the card, sends its press without flying the shown card.
+    func playTapFlyOff(_ tapped: String, _ direction: PhoneSwipeTapDirection) async -> Bool {
         guard swipeToDecide, past == nil else { return true }
-        guard !deck.inFlight, let card else { return false }
+        if deck.flyingIn {
+            driver.stop()
+            moves += 1
+            deck.endFlight()
+            deck.resetDrag()
+        }
+        // A throw or another fly-off already takes this card off the deck.
+        guard !deck.inFlight else { return false }
+        guard let card, card.id == tapped else { return true }
         deck.closeMenuState()
         let (token, landing) = beginDeckFlight()
         let previous = stack.map(\.id)
-        let drawn = PhoneCardDeckOrder.underneath(card.id, in: previous, hidden: deck.hold.hidden).first
+        // Drawn now, as a touch draws it, so a card arriving in flight changes neither the card underneath nor the landing.
+        deck.under = PhoneCardDeckOrder.underneath(card.id, in: previous, hidden: deck.hold.hidden)
+        let drawn = deck.under.first
         if reduceMotion {
             withAnimation(PhoneCardRowMotion.fade) { deck.tapOpacity = 0 } completion: { landing.finish() }
         } else {
@@ -914,9 +928,14 @@ extension PhoneCards {
                 return
             }
         }
+        // A card asked for while the deck was held, a marked arrival or a pick, comes in over the card drawn underneath
+        // once that card has shown, so the landing never swaps it out.
         if let id = deck.pendingShow {
             deck.pendingShow = nil
-            if visibleStack.contains(where: { $0.id == id }) { selected = id; past = nil }
+            if id != card?.id && visibleStack.contains(where: { $0.id == id }) {
+                flyIn(id)
+                return
+            }
         }
         keepDeckBodies()
     }
@@ -945,6 +964,7 @@ extension PhoneCards {
             return
         }
         let (token, landing) = beginDeckFlight()
+        deck.flyingIn = true
         var still = Transaction()
         still.disablesAnimations = true
         withTransaction(still) {
@@ -957,6 +977,7 @@ extension PhoneCards {
         Task { @MainActor in
             await landing.wait()
             guard deck.flights.land(token) else { return }
+            deck.flyingIn = false
             deck.landing = nil
             deck.resetDrag()
             deckRested()
@@ -965,8 +986,8 @@ extension PhoneCards {
 
     /// A held choice that will not be sent: the pager says why for the length of a hold, and a card still on the stack
     /// comes back on top, flying in, once no finger or flight holds the deck.
-    private func bringBack(_ id: String, words: String) {
-        deck.showNotSent(words)
+    private func bringBack(_ id: String, words: String?) {
+        if let words { deck.showNotSent(words) }
         guard stack.contains(where: { $0.id == id }) else { return }
         if deck.holdsDeck { deck.returning = id } else { flyIn(id) }
     }
@@ -1151,6 +1172,21 @@ extension PhoneCards {
         }
     }
 
+    /// Why a held choice did not go when the phone cannot change: out of reach, or nothing for a phone in reach that may
+    /// only read, as before.
+    private var notSentForReach: String? {
+        session.contact == "in-reach" ? nil : PhoneMessages.phoneCardsSwipeNotSentOutOfReach()
+    }
+
+    /// A card asked for by "N new", a notification's or notice's tap or a Tasks row: while a finger, a flight or the
+    /// parked menu holds the deck it waits and flies in once the deck rests, so the landing never overrides it.
+    /// False when it shows at once.
+    func deckWaits(toShow id: String) -> Bool {
+        guard swipeToDecide, past == nil, deck.holdsDeck else { return false }
+        deck.pendingShow = id
+        return true
+    }
+
     /// Reconciles menu and hold state when reachability / `canChange` changes.
     func reconcileDeckReach() {
         if !session.canChange && deck.menuOpen {
@@ -1159,7 +1195,7 @@ extension PhoneCards {
         let effect = deck.hold.reachChanged(canChange: session.canChange)
         if case .dropped(let entry) = effect {
             deck.cancelHoldTimer()
-            bringBack(entry.version.cardID, words: PhoneMessages.phoneCardsSwipeNotSentOutOfReach())
+            bringBack(entry.version.cardID, words: notSentForReach)
         }
     }
 
@@ -1170,7 +1206,7 @@ extension PhoneCards {
         let live = stack.first(where: { $0.id == id })
         guard session.canChange, let live, PhoneSwipeCardVersion(live) == entry.version else {
             deck.hold.settled(id)
-            let words = !session.canChange ? PhoneMessages.phoneCardsSwipeNotSentOutOfReach()
+            let words = !session.canChange ? notSentForReach
                 : live == nil ? PhoneMessages.phoneCardsSwipeNotSentClosed() : PhoneMessages.phoneCardsSwipeNotSentChanged()
             bringBack(id, words: words)
             return

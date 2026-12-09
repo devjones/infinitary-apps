@@ -107,7 +107,7 @@ struct PhoneCards<Content: View>: View {
         .sensoryFeedback(.selection, trigger: deck.tickCount)
         .onAppear {
             deckBridge.flushBeforeTap = { flushHeld() }
-            deckBridge.tapFlyOff = { await playTapFlyOff($0) }
+            deckBridge.tapFlyOff = { await playTapFlyOff($0, $1) }
             deckBridge.tapSettled = { tapSettled($0) }
         }
         .onChange(of: stack.map(PhoneSwipeCardVersion.init)) { _, _ in reconcileDeckStack() }
@@ -189,7 +189,8 @@ struct PhoneCards<Content: View>: View {
             guard let id else { return }
             session.pointAt(id)
             guard stack.contains(where: { $0.id == id }) else { return }
-            selected = id; past = nil; messageContext.showOnHome = nil
+            messageContext.showOnHome = nil
+            if !deckWaits(toShow: id) { selected = id; past = nil }
         }
         // INF-3460: a card shown from the count's menu, or by the stack's own rule, leaves the row still: the card that
         // showed before sits beside it again, its body set aside with the rest.
@@ -208,7 +209,7 @@ struct PhoneCards<Content: View>: View {
             guard let id else { return }
             // A notification's or the notice's tap and the first mate showing a card point at it.
             session.pointAt(id)
-            if stack.contains(where: { $0.id == id }) { selected = id; past = nil }
+            if stack.contains(where: { $0.id == id }) { if !deckWaits(toShow: id) { selected = id; past = nil } }
             else { past = session.pastCards.first { $0.id == id } }
             session.showCardID = nil
         }
@@ -227,8 +228,17 @@ struct PhoneCards<Content: View>: View {
     }
 
     /// The cards whose bodies stay loaded: the row's neighbours, or with Swipe to decide on the deck's own next cards
-    /// (INF-11143), which are the cards a throw brings up.
-    private var keptCards: [PhoneCard] { swipeToDecide && past == nil ? deckSlots.map(\.card) : rowCards.map(\.card) }
+    /// (INF-11143), which are the cards a throw brings up, with the card held for Undo, which Undo brings back, and the
+    /// card before the shown one, which the back chevron brings up.
+    private var keptCards: [PhoneCard] {
+        guard swipeToDecide && past == nil else { return rowCards.map(\.card) }
+        var cards = deckSlots.map(\.card)
+        let held = deck.heldEntry.flatMap { entry in stack.first { $0.id == entry.version.cardID } }
+        let before = visibleStack.count > 1
+            ? visibleStack[PhoneCardRing.index(visibleIndex - 1, count: visibleStack.count)] : nil
+        for card in [held, before].compactMap({ $0 }) where !cards.contains(where: { $0.id == card.id }) { cards.append(card) }
+        return cards
+    }
 
     /// INF-11143: the deck's next cards keep their bodies loaded, and the rest are let go, once the deck rests.
     func keepDeckBodies() {
@@ -581,12 +591,13 @@ struct PhoneCards<Content: View>: View {
         for key in [card.map(Self.newKey), Self.newKey(next)].compactMap({ $0 }) where !passed.contains(key) { passed.append(key) }
         newShown = passed
         newRead.formIntersection(still); newReturned.formIntersection(still)
-        selected = next.id; past = nil
+        if !deckWaits(toShow: next.id) { selected = next.id; past = nil }
     }
     /// A card a Tasks row brought back shows once its return reaches the stack, whichever arrives first.
     private func showRestored(_ ids: [String]) {
         guard let id = messageContext.restoring, ids.contains(id) else { return }
-        selected = id; past = nil; messageContext.restoring = nil
+        messageContext.restoring = nil
+        if !deckWaits(toShow: id) { selected = id; past = nil }
     }
     /// The chevrons and Shift-Command-[ and ] slide the row one card, as a swipe does (the captain's pick).
     private func page(_ delta: Int) {
