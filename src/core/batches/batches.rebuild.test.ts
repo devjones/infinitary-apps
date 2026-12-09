@@ -499,6 +499,7 @@ describe("a change rebuilt while it waits", () => {
     clashing: string[] = [],
     /** When the project's batches last took a generated commit. */
     regenerated?: number,
+    practice = false,
   ) {
     const pushed = combined(
       enqueue(EMPTY_BATCH_RECORD, PARSER),
@@ -520,6 +521,7 @@ describe("a change rebuilt while it waits", () => {
     const rebuilds = new BatchRebuilds({
       options: {
         now: () => 9_000,
+        ...(practice ? { practice } : {}),
         settle: () => {},
         taskNote: () => {},
         rebuild: ({ change, reason }) => told.push({ taskId: change.taskId, reason }),
@@ -565,6 +567,34 @@ describe("a change rebuilt while it waits", () => {
     expect(gone.told).toEqual([
       { taskId: LEGEND.taskId, reason: LEFT_OUT_WORDS.batchChanged(PRACTICE) },
     ]);
+  });
+
+  // Intent: INF-10344: while practice runs, a version rebuilt on a practice version that carries a
+  // change still waiting in line is practice's to judge behind that change, even once another
+  // change it carries left the open batch; the open batch's recheck alone would name a version
+  // without the change ahead, which the next practice rejects at once.
+  it("leaves a version rebuilt on a practice version to practice while a change it carries still waits in line, and tells it as before without practice or once none waits", async () => {
+    const behindAxis = {
+      ...rebuiltOnPractice,
+      onBatch: {
+        head: PRACTICE,
+        members: [...rebuiltOnPractice.onBatch.members, { taskId: AXIS.taskId, head: AXIS.head }],
+      },
+    };
+    const reason = LEFT_OUT_WORDS.batchChanged(PRACTICE);
+
+    const practiced = rebuildsOver([AXIS, behindAxis], [behindAxis.head], undefined, true);
+    await practiced.tryLine();
+    expect(practiced.tried.filter((t) => t.head === behindAxis.head)).toEqual([]);
+    expect(practiced.told).toEqual([]);
+
+    const unpracticed = rebuildsOver([AXIS, behindAxis], [behindAxis.head]);
+    await unpracticed.tryLine();
+    expect(unpracticed.told).toEqual([{ taskId: LEGEND.taskId, reason }]);
+
+    const noneWaits = rebuildsOver([behindAxis], [behindAxis.head], undefined, true);
+    await noneWaits.tryLine();
+    expect(noneWaits.told).toEqual([{ taskId: LEGEND.taskId, reason }]);
   });
 
   // Intent: INF-10199's fix 1, which the captain picked: a rebuilt change is woken to rebuild
