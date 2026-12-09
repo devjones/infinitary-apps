@@ -189,6 +189,9 @@ export class ComputerBrowsers {
                 ...(sentTo ? { sentTo } : {}),
               });
             },
+            auditing: () =>
+              options.audit?.auditAddress() !== undefined ||
+              listsChange(options.homeChanges?.() ?? null, AUDIT_EVENTS),
           }
         : {}),
       onChange: (task) => {

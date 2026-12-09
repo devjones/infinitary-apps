@@ -19,12 +19,13 @@ Each event is a log record in Claude Code's event shape: a body naming it (`infi
 
 - `infinitary.browser.page`: each top-level page the crew's browser opened or was refused, heard where `TaskBrowsers` decides whether a page may load, so the built-in engine and Google Chrome alike, a redirect's every hop included.
   A frame inside a page is not a page.
+  A page's own move to an address the browser makes itself (`about:`, `blob:`, `data:`) is heard once on the built-in engine, which asks its policy about it; Google Chrome loads such moves without a request and sends none of them.
   A crewmate's open the browser refuses before any page loads, such as a `file:` address, is a refused page too.
   It carries `browser.outcome` (`opened` or `refused`) and, for a refusal, `browser.refusal`, the browser policy's reason (`RequestDecision.kind`, or `kept-profile` for a site its task may not use in the kept profile, or the open check's own).
-- `infinitary.browser.download`: each download, once at its start and once at its end (`download.phase`), with the file's name (`file.name`), its size (`file.size`) and, at the end of one that completed, the saved file's SHA-256 (`file.hash.sha256`), read from the evidence folder after the file is whole, so the end may arrive after later pages.
+- `infinitary.browser.download`: each download, once at its start and once at its end (`download.phase`), with its size (`file.size`) and, at the end of one that completed, the saved file's SHA-256 (`file.hash.sha256`), read from the evidence folder after the file is whole, so the end may arrive after later pages.
   `download.outcome` is `completed`, `cancelled`, `interrupted`, or `not-saved` where the evidence folder could not take it.
 - `infinitary.integration.call`: each call that reached a rule's decision, with the integration's kind, the connection's name, the action and its effect (`reads` or `changes`), the caller (`task`, `firstmate` or `panel`), the yes that let it run (`integration.approval`) and how it ended (`integration.outcome`: `ran`, `refused`, `unknown` or `asked`).
-  The approval is `always` (Always allowed), `place` (a place's own Always allow), `task` (allowed for the rest of the task), `job` (a call an inside job placed), `reader` (an unsafe data reader's rule), `captain-once`, `captain-task` or `captain-always` (the captain's pick on its card), or `none` where nothing let it run: a call held for the captain's card is `asked`, and one refused for a missing reason is `refused`.
+  The approval is `always` (Always allowed), `place-asks` (a place that asks the captain itself), `place` (a place's Always allow here), `task` (allowed for the rest of the task), `job` (a call an inside job placed), `reader` (an unsafe data reader's rule), `captain-once`, `captain-task` or `captain-always` (the captain's pick on its card), or `none` where nothing let it run: a call held for the captain's card is `asked`, and one refused for a missing reason is `refused`.
   A call refused before any rule, for an unknown connection, a paused one, an action turned off or an input that does not parse, is not on the stream.
 
 Every record carries the task's `infinitary.task.id`, its `infinitary.task.key` where the sending computer keeps the task's record, `infinitary.role`, the harness as `infinitary.harness` (`pi`, `claude` or `antigravity`), the Claude sign-in's email as `user.email` where the setup names one, the computer as `infinitary.computer` (`home` or `work`), `host.name`, and the account the app runs under as `user.name`.
@@ -34,8 +35,8 @@ No record carries a prompt, a reply or a task's title.
 ## What of an event leaves
 
 The managed setup's `OTEL_LOG_TOOL_DETAILS` decides, as it decides what Claude's own client sends of a tool's details (the client reads it as a plain switch, and with it off sends only an MCP server's and tool's names):
-- With it on, a page's or download's whole address goes as `url.full` with its sign-in part dropped and the keys `redactObserveText` recognizes hidden, and an integration call's input goes as `integration.input`, JSON with its keys hidden (`redactDeep`), cut at 2,000 characters (`AUDIT_INPUT_MAX`).
-- With it off, only the site goes (`url.domain`: a web address's host, or the scheme of an address another app opens), the file's name, and the integration's names.
+- With it on, a page's or download's whole address goes as `url.full`, and a download's file name as `file.name`, with its sign-in part dropped and the keys `redactObserveText` recognizes hidden, and an integration call's input goes as `integration.input`, JSON with its keys hidden (`redactDeep`), cut at 2,000 characters (`AUDIT_INPUT_MAX`).
+- With it off, only the site goes (`url.domain`: a web address's host, or the scheme of an address another app opens) and the integration's names, never a downloaded file's name.
 
 An event keeps at most 8,192 characters of an address and 1,024 of a file's name (`AUDIT_URL_MAX`, `AUDIT_FILE_MAX`), since a page may build a whole document into its own address.
 
@@ -49,6 +50,7 @@ While the captain waits for a crewmate's running command (`taking`), that comman
 The computer where an event happens sends it to its own managed setup, as it sends its own errors, and crosses it to the home on `inf:work:browser-event` with the computer's name, its account and the logs address it already sent to.
 The home sends it to its own managed setup with the task's key and harness, which the home keeps, unless that setup's logs address is the one the event was already sent to, so a collector both computers share gets each event once.
 A home that predates the stream does not list `audit-events`, and the computer crosses nothing to it.
+A task's browser hears nothing for the stream, and reads no download back for its hash, while nothing would take the event: on the home, while its setup takes no logs (`auditing`, `auditSender`); on a computer that runs work, while neither its own setup takes logs nor its home lists `audit-events`.
 Integration calls happen at the home, which sends them.
 
 ## Tests

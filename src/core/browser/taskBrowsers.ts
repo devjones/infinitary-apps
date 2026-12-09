@@ -25,7 +25,7 @@ import {
   HostEngineRefused,
   type HostLoadOutcome,
 } from "../host";
-import { auditDownload } from "./browserAudit";
+import { auditDownload, auditSender } from "./browserAudit";
 import { BrowserControl } from "./browserControl";
 import { browserPolicyRefusal, browserPolicyResult } from "./browserPolicy";
 import {
@@ -1174,8 +1174,9 @@ export class TaskBrowsers {
           );
           // A top-level page is the audit stream's, but never one the captain holds.
           const page = (outcome: "opened" | "refused", refusal?: string) => {
-            if (request.topLevel && browser.control !== "captain")
-              this.options.audit?.(taskId, {
+            const audit = auditSender(this.options);
+            if (audit && request.topLevel && browser.control !== "captain")
+              audit(taskId, {
                 name: "browser.page",
                 url: request.url,
                 outcome,
@@ -1214,7 +1215,7 @@ export class TaskBrowsers {
           // Who held the browser as it started decides: a download the
           // captain started is never the audit stream's, even if it ends
           // after the return.
-          const audit = this.options.audit;
+          const audit = auditSender(this.options);
           return audit && browser.control !== "captain"
             ? auditDownload((body) => audit(taskId, body), offer, saved)
             : saved;

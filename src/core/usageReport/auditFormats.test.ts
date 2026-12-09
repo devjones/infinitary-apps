@@ -5,10 +5,10 @@ import { AUDIT_INPUT_MAX, orgAuditBodies } from "./auditFormats";
 /**
  * Formal verification, bounded check. The rule, from the captain's answer
  * "follow" on what the audit stream carries (docs/audit-stream.md): a whole
- * address or a call's input leaves only where the managed setup turns on a
- * tool's details, and even then no sign-in part or key in it does; with the
- * switch off, only the site and names go. Every event kind and phase is
- * crossed with the switch and with each shape of address and input below,
+ * address, a downloaded file's name or a call's input leaves only where the
+ * managed setup turns on a tool's details, and even then no sign-in part or
+ * key in it does; with the switch off, only the site and the integration's
+ * names go. Every event kind and phase is crossed with the switch and with each shape of address and input below,
  * through the real formatter, and each case's expected site is typed.
  */
 
@@ -84,6 +84,7 @@ function events(): { event: AuditEvent; site?: string; hidden: string[]; secrets
     for (const phase of ["start", "end"] as const)
       cases.push({
         ...at,
+        hidden: [...at.hidden, "export.bin"],
         event: {
           ...BASE,
           name: "browser.download",
@@ -153,6 +154,7 @@ describe("what of an audit event leaves (bounded check)", () => {
       if (site) {
         expect(on.flat["url.domain"]).toBe(site);
         expect(on.flat["url.full"]).toContain(hidden[0]);
+        if (event.name === "browser.download") expect(on.flat["file.name"]).toBe("export.bin");
       } else {
         expect(on.flat["integration.input"]).toContain(hidden[0]);
         expect((on.flat["integration.input"] ?? "").length).toBeLessThanOrEqual(AUDIT_INPUT_MAX);

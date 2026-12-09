@@ -367,6 +367,8 @@ export function harness(
     onChange?: (taskId: string) => void;
     /** Where each audit event goes (docs/audit-stream.md); none when absent. */
     audit?: TaskBrowsersOptions["audit"];
+    /** Whether anything takes the audit events now; always when absent. */
+    auditing?: TaskBrowsersOptions["auditing"];
   } = {},
 ) {
   const pages: FakePage[] = [];
@@ -439,6 +441,7 @@ export function harness(
     ...(options.privateSites ? { privateSites: options.privateSites } : {}),
     ...(options.installedOnly ? { installedOnly: options.installedOnly } : {}),
     ...(options.audit ? { audit: options.audit } : {}),
+    ...(options.auditing ? { auditing: options.auditing } : {}),
     guard: async (guardOptions) => {
       const guard = {
         ...guardOptions,

@@ -24,7 +24,7 @@ import { PrivateSites } from "./privateSites";
 import { TaskBrowsers } from "./taskBrowsers";
 import { WebSignIns } from "./webSignIns";
 
-export type HomeBrowserAudit = Pick<OrgTelemetry, "audit" | "auditFrom">;
+export type HomeBrowserAudit = Pick<OrgTelemetry, "audit" | "auditFrom" | "auditAddress">;
 /**
  * Each task's own browser (docs/task-browser.md), on a host that has one.
  * A task's browser goes when the task closes; the app's quit stops them
@@ -81,7 +81,12 @@ export function createHomeBrowserStores(options: HomeBrowserOptions): HomeBrowse
     workingCopy: (taskId) => tasks.get(taskId)?.worktreeDir ?? undefined,
     // What happens to a task's browser is news on its record.
     note: (taskId, text) => tasks.note(taskId, text, { news: true }),
-    ...(options.audit ? { audit: (taskId, body) => options.audit?.audit(taskId, body) } : {}),
+    ...(options.audit
+      ? {
+          audit: (taskId, body) => options.audit?.audit(taskId, body),
+          auditing: () => options.audit?.auditAddress() !== undefined,
+        }
+      : {}),
     // The record's Browser line and the view re-read the task's detail.
     onChange: (taskId) => broadcastEvent({ type: "task_browser", taskId }),
     // The captain's Return control is its crewmate's one wake, through

@@ -80,9 +80,8 @@ function eventAttributes(
     case "browser.download":
       return {
         "url.domain": auditSite(event.url),
-        ...(content ? { "url.full": auditAddress(event.url) } : {}),
+        ...(content ? { "url.full": auditAddress(event.url), "file.name": event.file } : {}),
         "download.phase": event.phase,
-        "file.name": event.file,
         "file.size": event.bytes,
         "file.hash.sha256": event.sha256,
         "download.outcome": event.outcome,

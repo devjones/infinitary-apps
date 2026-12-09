@@ -380,7 +380,13 @@ export class IntegrationsService {
         this.options.asks,
       );
     const reader = this.isReader(caller);
-    const runs = reader ? this.runsForReader(row, spec) : this.covered(caller, row, spec, parsed);
+    // The yes is read once, before the run, so a rule changed while a slow call runs does not rewrite what let it run.
+    const yes = reader
+      ? this.runsForReader(row, spec)
+        ? "reader"
+        : undefined
+      : this.covered(caller, row, spec, parsed);
+    const runs = yes !== undefined;
     const placed =
       runs || reader || caller.kind !== "task"
         ? undefined
@@ -388,12 +394,7 @@ export class IntegrationsService {
     if (!runs && !placed) return audit(asks(), checked, "none", "asked");
     const at = placed ?? { row, view, spec };
     const { answer, unknown } = await this.run(at.row, at.view.name, at.spec.name, parsed, caller);
-    const approval = placed
-      ? "job"
-      : reader
-        ? "reader"
-        : this.approvalOf(caller, row, spec, parsed);
-    audit(answer, at, approval, callOutcome(answer, unknown));
+    audit(answer, at, yes ?? "job", callOutcome(answer, unknown));
     if (placed && caller.kind === "task")
       this.options.jobs?.note(caller.taskId, placedLine(placed, answer, unknown));
     if (answer.confirm)
@@ -412,36 +413,24 @@ export class IntegrationsService {
       : answer;
   }
 
-  /** Which yes `covered` found, first match first. */
-  private approvalOf(
-    caller: IntegrationCaller,
-    row: Row,
-    spec: IntegrationActionSpec,
-    input: unknown,
-  ): CallApproval {
-    if (this.allowed(row, spec)) return this.granted(row, spec) ? "always" : "place";
-    if (this.yeses.placeAllows(row.ref, spec, input)) return "place";
-    return caller.kind === "task" && this.yeses.taskAllows(caller.taskId, row.ref, spec, input)
-      ? "task"
-      : "none";
-  }
-
   /**
-   * Whether a yes already lets this call run without a card: the action
-   * Always allowed, a place Always allow here kept, or, for a task's
-   * crewmate, its task's own yes.
+   * The yes that already lets this call run without a card, first match
+   * first: the action Always allowed, a place that asks the captain itself,
+   * a place Always allow here kept, or, for a task's crewmate, its task's
+   * own yes; undefined where none does.
    */
   private covered(
     caller: IntegrationCaller,
     row: Row,
     spec: IntegrationActionSpec,
     input: unknown,
-  ) {
-    return (
-      this.allowed(row, spec) ||
-      this.yeses.placeAllows(row.ref, spec, input) ||
-      (caller.kind === "task" && this.yeses.taskAllows(caller.taskId, row.ref, spec, input))
-    );
+  ): CallApproval | undefined {
+    if (this.granted(row, spec)) return "always";
+    if (placeAsks(this.options.store, row, spec)) return "place-asks";
+    if (this.yeses.placeAllows(row.ref, spec, input)) return "place";
+    if (caller.kind === "task" && this.yeses.taskAllows(caller.taskId, row.ref, spec, input))
+      return "task";
+    return undefined;
   }
 
   /**
@@ -571,7 +560,7 @@ export class IntegrationsService {
         const checked = await this.checked(caller, one.name, one.action, one.input);
         if (!("spec" in checked)) return { refused: checked };
         const { row, view, spec, parsed } = checked;
-        if (this.covered(caller, row, spec, parsed))
+        if (this.covered(caller, row, spec, parsed) !== undefined)
           return { covered: scopeOf(spec, parsed).words };
         return { call: this.asked(caller, row, view.name, spec, parsed) };
       },

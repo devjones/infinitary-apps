@@ -8,6 +8,18 @@ import type { HostDownloadOffer, HostDownloadTarget } from "../host";
 export type BrowserAudit = (taskId: string, body: AuditBody) => void;
 
 /**
+ * The sender while something takes the audit stream, so a download is read
+ * back for its hash, and a page crossed to the home, only where an event is
+ * kept; with no `auditing`, always the sender.
+ */
+export function auditSender(options: {
+  audit?: BrowserAudit;
+  auditing?: () => boolean;
+}): BrowserAudit | undefined {
+  return options.audit && (options.auditing?.() ?? true) ? options.audit : undefined;
+}
+
+/**
  * Hears one download for the audit stream: its start as the host offers
  * it, and its end with the saved file's SHA-256 once it completed. `saved`
  * is where the evidence folder took it, or nothing where it could not, which

@@ -189,7 +189,7 @@ describe("the crew's browser on the audit stream", () => {
     expect(sent).not.toContain("ya29.");
   });
 
-  it("sends only sites and names where the managed setup keeps a tool's details off", async () => {
+  it("sends only sites where the managed setup keeps a tool's details off", async () => {
     const org = await collector();
     const telemetry = await telemetryOn("home", managedSettings(org.url));
     const h = harness({ audit: (task, body) => telemetry.audit(task, body) });
@@ -199,11 +199,12 @@ describe("the crew's browser on the audit stream", () => {
     const arrived = await audits(telemetry, org.arrived, 3);
     expect(arrived.map((r) => [r.name, r["url.domain"], r["file.name"]])).toEqual([
       ["infinitary.browser.page", "localhost", undefined],
-      ["infinitary.browser.download", "bank.example.com", "2026-10.pdf"],
-      ["infinitary.browser.download", "bank.example.com", "2026-10.pdf"],
+      ["infinitary.browser.download", "bank.example.com", undefined],
+      ["infinitary.browser.download", "bank.example.com", undefined],
     ]);
     for (const record of arrived) expect(record).not.toHaveProperty("url.full");
     const sent = JSON.stringify(org.arrived);
+    expect(sent).not.toContain("2026-10.pdf");
     expect(sent).not.toContain("month=10");
     expect(sent).not.toContain("/statements");
   });
