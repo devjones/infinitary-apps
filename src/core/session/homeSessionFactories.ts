@@ -1,7 +1,11 @@
 import type { CutOff } from "@shared/authFailure";
 import { checkMissingLogin } from "../accounts/loginMissing";
 import type { AntigravityHome } from "../antigravity/antigravityHome";
-import { accessFlagSettings, readClaudeAccess } from "../claude/claudeAccess";
+import {
+  accessFlagSettings,
+  type ResolveClaudeSettings,
+  readClaudeAccess,
+} from "../claude/claudeAccess";
 import { claudeReportingDeps } from "../claude/claudeCostPolicy";
 import { defaultClaudeConfigDir } from "../claude/claudeQuota";
 import { createClaudeSessionFactory } from "../claude/session";
@@ -38,6 +42,7 @@ export function startHomeSessionFactories({
   onLimitRefused,
   noteCutOff,
   addBypassCard,
+  resolveWorkSettings,
 }: {
   paths: Pick<AppPaths, "piAgentDir" | "firstmateAntigravityDir">;
   version: string;
@@ -55,6 +60,8 @@ export function startHomeSessionFactories({
   noteCutOff: (accountId: string, cutOff: CutOff) => void;
   /** Late-bound: the crew whose stack holds the card is built after the factories. */
   addBypassCard: () => void;
+  /** The Claude settings reader each session's admission and mode read; a journey's stand-in. */
+  resolveWorkSettings?: ResolveClaudeSettings;
 }): SessionFactories {
   const bounds = new BoundsWatcher(clock);
   return {
@@ -83,6 +90,7 @@ export function startHomeSessionFactories({
         onBypassWithheld: addBypassCard,
         log: (line) => console.warn(`[claude-session] ${line}`),
         accessSettings: async () => accessFlagSettings(await readClaudeAccess()),
+        ...(resolveWorkSettings ? { resolveWorkSettings } : {}),
         ...claudeReportingDeps(),
       }),
     ),

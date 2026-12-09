@@ -64,7 +64,7 @@
   "feedChecksPassed": "Die Überprüfungen waren erfolgreich",
   "feedChecksRunning": "Die Überprüfungen laufen",
   "feedChecksUpdated": "Überprüfungen aktualisiert",
-  "feedClaudeBypassWithheld": "eine Claude-Code-Richtlinie schaltet das Umgehen von Berechtigungen aus, daher kann dieses Crewmitglied keine Befehle ausführen und keine Dateien bearbeiten",
+  "feedClaudeBypassWithheld": "eine Claude-Code-Richtlinie lässt diesem Crewmitglied weder das Umgehen von Berechtigungen noch den automatischen Modus, daher kann es keine Befehle ausführen und keine Dateien bearbeiten",
   "feedComputerControlOff": "{name} kann deinen ersten Offizier nicht mehr steuern.{where}",
   "feedComputerControlOn": "{name} kann deinen ersten Offizier jetzt steuern.{where}",
   "feedComputerLeft": "{name} hat deine Geräte verlassen.",

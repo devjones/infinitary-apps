@@ -1,4 +1,5 @@
 import type { AccountBudget } from "@shared/budget";
+import type { ClaudeCrewMode } from "@shared/claudeCrewMode";
 import type { AppCostLimitView, CostLimit } from "@shared/costLimit";
 import type { DeviceChip, DeviceInvite, DeviceInviteRequest, DeviceSystem } from "@shared/devices";
 import type { FmEvent } from "@shared/events";
@@ -379,6 +380,11 @@ export type CoreServices = {
   deviceSignIns: DeviceSignIns;
   /** This computer's administrator policy (docs/managed-policy.md). */
   policy: ManagedPolicyOwner;
+  /**
+   * How a Claude Code policy on this computer sets the mode Claude runs in,
+   * read fresh, or null when its Claude settings cannot be read.
+   */
+  claudePolicy: () => Promise<ClaudeCrewMode | null>;
   /** What each computer that runs work last said of its own. */
   saidPolicies: SaidPolicies;
   /**

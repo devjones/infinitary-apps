@@ -49,6 +49,12 @@ export type StandIns = {
   policyDir?: string;
   /** Disposable server-managed settings used to exercise placed Claude admission. */
   placedClaudePolicy?: string;
+  /**
+   * Disposable server-managed Claude Code settings the first mate's
+   * computer's Claude sessions and Settings read as its Claude Code policy
+   * (docs/harness-policies.md, "In a journey").
+   */
+  claudePolicy?: string;
   /** The served starter list's address (docs/model-lists.md). */
   startersUrl?: string;
   /** The pi.dev catalog every Pi runtime asks instead of pi.dev (docs/model-lists.md). */
@@ -129,6 +135,7 @@ export function readStandIns(
     bedrockUrl: text(env, "BEDROCK_TEST_URL"),
     awsCli: text(env, "AWS_CLI"),
     placedClaudePolicy: text(env, "PLACED_CLAUDE_POLICY_FIXTURE"),
+    claudePolicy: text(env, "CLAUDE_POLICY_FIXTURE"),
     policyDir: text(env, "MANAGED_POLICY_DIR"),
     ...(isolatedResources ? { isolatedResources } : {}),
     ...(fseventsdFixture ? { fseventsdFixture } : {}),

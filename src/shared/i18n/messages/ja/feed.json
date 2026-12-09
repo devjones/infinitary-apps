@@ -62,7 +62,7 @@
   "feedChecksPassed": "チェックに合格しました",
   "feedChecksRunning": "チェック実行中",
   "feedChecksUpdated": "チェックを更新",
-  "feedClaudeBypassWithheld": "Claude Code のポリシーが権限のバイパスをオフにしているため、この乗組員はコマンドの実行やファイルの編集ができません",
+  "feedClaudeBypassWithheld": "Claude Code のポリシーにより権限のバイパスも自動モードも使えないため、この乗組員はコマンドの実行やファイルの編集ができません",
   "feedComputerControlOff": "{name} は一等航海士を操作できなくなりました。{where}",
   "feedComputerControlOn": "{name} が一等航海士を操作できるようになりました。{where}",
   "feedComputerLeft": "{name} が離脱しました。",

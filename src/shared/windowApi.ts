@@ -40,6 +40,7 @@ import type {
   WindowControl,
   WindowState,
 } from "./channels/shell";
+import type { ClaudeCrewMode } from "./claudeCrewMode";
 import type { ConversationPage, ConversationPageRequest } from "./conversation";
 import type { AppCostLimitView, CostLimit } from "./costLimit";
 import type { CrewSpeed } from "./crewSpeed";
@@ -1138,6 +1139,10 @@ export type FirstmateApi = {
     get: () => Promise<ManagedPolicy>;
     onChange: (listener: (policy: ManagedPolicy) => void) => () => void;
     onWorkerChange: (listener: (event: null) => void) => () => void;
+  };
+  /** How a Claude Code policy on the first mate's computer sets Claude's mode (docs/harness-policies.md). */
+  claudePolicy: {
+    get: () => Promise<ClaudeCrewMode | null>;
   };
   presence: {
     get: () => Promise<PresenceSettings>;
