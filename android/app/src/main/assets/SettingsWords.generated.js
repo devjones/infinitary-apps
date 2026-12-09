@@ -17205,10 +17205,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     m: string(),
     a: record(string(), union([leafFillSchema, saidPartSchema])).optional()
   });
-  function saidPart(m, ...args) {
-    const [a] = args;
-    return a && Object.keys(a).length ? { m, a } : { m };
-  }
   array(strictObject({ text: string(), said: saidSchema }));
   const rigorSchema = _enum(["quick", "standard", "reviewed"]);
   _enum(["pass", "findings", "blocked"]);
@@ -17769,10 +17765,6 @@ ${events}` : prompt;
   function hereAs(text, name) {
     return name === null ? text : text.replaceAll(HERE.This, name).replaceAll(HERE.this, name);
   }
-  ({
-    this: saidPart("placeThisComputer"),
-    here: saidPart("placeHere")
-  });
   const COMPUTER = {
     one: "computer"
   };

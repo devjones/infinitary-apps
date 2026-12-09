@@ -6693,15 +6693,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function currentLanguage() {
     return language;
   }
-  function inLanguage(tag, word) {
-    const spoken = language;
-    language = tag;
-    try {
-      return word();
-    } finally {
-      language = spoken;
-    }
-  }
   function languageLocale() {
     return languageFormatTag(language);
   }
@@ -6732,10 +6723,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     return rules.select(count);
   }
   function formatList(items, join = "and") {
-    if (currentLanguage() !== SOURCE_LANGUAGE) {
-      const type = join === "and" ? "conjunction" : "disjunction";
-      return new Intl.ListFormat(languageLocale(), { style: "long", type }).format(items);
-    }
     if (items.length <= 1) return items.join("");
     return `${items.slice(0, -1).join(", ")} ${join} ${items.at(-1)}`;
   }
@@ -58931,36 +58918,36 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     return `Fix what keeps Xvfb from starting, then run this again.`;
   }
   function displayXvfbSaid(input2) {
-    const said2 = input2.said;
+    const said = input2.said;
     switch (currentLanguage()) {
       case "ar":
-        return `قال Xvfb: ${said2}`;
+        return `قال Xvfb: ${said}`;
       case "de":
-        return `Xvfb meldete: ${said2}`;
+        return `Xvfb meldete: ${said}`;
       case "es":
-        return `Xvfb dijo: ${said2}`;
+        return `Xvfb dijo: ${said}`;
       case "fr":
-        return `Xvfb a dit : ${said2}`;
+        return `Xvfb a dit : ${said}`;
       case "ja":
-        return `Xvfb のメッセージ: ${said2}`;
+        return `Xvfb のメッセージ: ${said}`;
       case "ko":
-        return `Xvfb 메시지: ${said2}`;
+        return `Xvfb 메시지: ${said}`;
       case "pt-BR":
-        return `O Xvfb disse: ${said2}`;
+        return `O Xvfb disse: ${said}`;
       case "ru":
-        return `Xvfb сообщил: ${said2}`;
+        return `Xvfb сообщил: ${said}`;
       case "vi":
-        return `Xvfb báo: ${said2}`;
+        return `Xvfb báo: ${said}`;
       case "zh-Hans":
-        return `Xvfb 提示：${said2}`;
+        return `Xvfb 提示：${said}`;
       case "zh-Hant":
-        return `Xvfb 提示：${said2}`;
+        return `Xvfb 提示：${said}`;
       case "en-XA":
-        return `[Ẋṽƒƀ šáîð: ${said2} ~~~~]`;
+        return `[Ẋṽƒƀ šáîð: ${said} ~~~~]`;
       case "ar-XB":
-        return `‮Xvfb said: ‬${said2}`;
+        return `‮Xvfb said: ‬${said}`;
     }
-    return `Xvfb said: ${said2}`;
+    return `Xvfb said: ${said}`;
   }
   function displayXvfbSilent() {
     switch (currentLanguage()) {
@@ -204893,20 +204880,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     uses: string().max(1e3).optional()
   });
   const afterMergeShownListSchema = array(afterMergeShownSchema);
-  function isHigh(code) {
-    return code >= 55296 && code <= 56319;
-  }
-  function isLow(code) {
-    return code >= 56320 && code <= 57343;
-  }
-  function cutText(text, max) {
-    if (text.length <= max) return text;
-    const end = Math.max(0, max);
-    if (end > 0 && isHigh(text.charCodeAt(end - 1)) && isLow(text.charCodeAt(end))) {
-      return text.slice(0, end - 1);
-    }
-    return text.slice(0, end);
-  }
   const REFERENCED_FILE_MAX_BYTES = 1024 * 1024 * 1024;
   const IMAGE_TYPES = ["image/png", "image/jpeg", "image/gif", "image/webp"];
   function hasControlChars(value) {
@@ -205526,37 +205499,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     result: string()
   });
   const rigorSchema = _enum(["quick", "standard", "reviewed"]);
-  const EVIDENCE_HEADINGS = [
-    "Intent",
-    "What changed",
-    "Verified",
-    "Risk",
-    "Not done"
-  ];
-  function evidenceHeadingOf(line2) {
-    const bare = line2.trim().replace(/^[#>\-*_\s]+/, "");
-    for (const heading of EVIDENCE_HEADINGS) {
-      if (bare.slice(0, heading.length).toLowerCase() !== heading.toLowerCase()) continue;
-      const after = bare.slice(heading.length).replace(/^[*_`]+/, "");
-      if (after.trim() === "" || after.trimStart().startsWith(":")) {
-        return {
-          heading,
-          rest: after.trimStart().replace(/^:[*_`]*/, "").trim()
-        };
-      }
-    }
-    return void 0;
-  }
-  function withoutIntentLead(report) {
-    const lines = report.split(/\r?\n/);
-    const first = lines.findIndex((line2) => line2.trim() !== "");
-    const lead = first === -1 ? void 0 : evidenceHeadingOf(lines[first] ?? "");
-    if (lead?.heading !== "Intent") return report;
-    const next = lines.findIndex((line2, index) => index > first && evidenceHeadingOf(line2));
-    if (next === -1) return [lead.rest, ...lines.slice(first + 1)].join("\n");
-    const section = evidenceHeadingOf(lines[next] ?? "");
-    return [section?.rest ?? "", ...lines.slice(next + 1)].join("\n");
-  }
   const reviewVerdictSchema = _enum(["pass", "findings", "blocked"]);
   const reviewRiskSchema = _enum(["low", "medium", "high"]);
   const findingSeveritySchema = _enum(["error", "warning", "info"]);
@@ -211421,12 +211363,12 @@ ${FRAME_KEYBOARD_SCRIPT}
     more: number().int().nonnegative()
   });
   const crewSenderSchema = _enum(["captain", "firstmate", "app"]);
-  const line$1 = { id: string(), at: number() };
+  const line = { id: string(), at: number() };
   const crewLineSchema = discriminatedUnion("kind", [
     /** The brief the crewmate ran from, folded to one line. */
-    object({ kind: literal("brief"), ...line$1, text: string() }),
+    object({ kind: literal("brief"), ...line, text: string() }),
     /** The crewmate's own words. */
-    object({ kind: literal("said"), ...line$1, text: string() }),
+    object({ kind: literal("said"), ...line, text: string() }),
     /**
      * A call to a tool, in two lines: the tool, its target and the line the
      * crewmate wrote to say what it does; then its result, folded. Null
@@ -211434,7 +211376,7 @@ ${FRAME_KEYBOARD_SCRIPT}
      */
     object({
       kind: literal("tool"),
-      ...line$1,
+      ...line,
       name: string(),
       /** The call's main argument in one line: a path in the working copy, a command, a page. */
       target: string(),
@@ -211446,7 +211388,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     /** A line the crewmate was told, and by whom; queued until its session holds it. */
     object({
       kind: literal("sent"),
-      ...line$1,
+      ...line,
       from: crewSenderSchema,
       text: string(),
       queued: boolean(),
@@ -211466,24 +211408,24 @@ ${FRAME_KEYBOARD_SCRIPT}
     /** The plan it reported with a progress note. */
     object({
       kind: literal("plan"),
-      ...line$1,
+      ...line,
       text: string(),
       items: array(object({ label: string(), state: planItemStateSchema }))
     }),
-    object({ kind: literal("report"), ...line$1, summary: string(), text: string() }),
+    object({ kind: literal("report"), ...line, summary: string(), text: string() }),
     /** A card it put up; its id when the call named one. */
     object({
       kind: literal("card"),
-      ...line$1,
+      ...line,
       title: string(),
       cardId: string().nullable()
     }),
     /** The pull request it opened. */
-    object({ kind: literal("change"), ...line$1, title: string() }),
-    object({ kind: literal("stopped"), ...line$1, by: crewSenderSchema }),
-    object({ kind: literal("compacted"), ...line$1 }),
+    object({ kind: literal("change"), ...line, title: string() }),
+    object({ kind: literal("stopped"), ...line, by: crewSenderSchema }),
+    object({ kind: literal("compacted"), ...line }),
     /** A turn the model could not finish, in its error's words. */
-    object({ kind: literal("failed"), ...line$1, text: string() })
+    object({ kind: literal("failed"), ...line, text: string() })
   ]);
   const crewTranscriptSchema = object({
     taskId: string(),
@@ -211552,10 +211494,6 @@ ${FRAME_KEYBOARD_SCRIPT}
     m: string(),
     a: record(string(), union([leafFillSchema, saidPartSchema])).optional()
   });
-  function said(m, ...args) {
-    const [a] = args;
-    return a && Object.keys(a).length ? { m, a } : { m };
-  }
   const SAID_LIST = "[list]";
   function wordList(fills) {
     const given = fills ?? {};
@@ -211569,6 +211507,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     return items.length ? formatList(items) : void 0;
   }
   const SAID_WORDS = "[words]";
+  // @__NO_SIDE_EFFECTS__
   function saidPart(m, ...args) {
     const [a] = args;
     return a && Object.keys(a).length ? { m, a } : { m };
@@ -211600,9 +211539,6 @@ ${FRAME_KEYBOARD_SCRIPT}
     const word = MESSAGES[fact.m];
     return word(input2);
   }
-  function englishOf(fact) {
-    return inLanguage(SOURCE_LANGUAGE, () => wordSaid(fact)) ?? "";
-  }
   function wordedLine(line2) {
     if (!line2.said) return line2.text;
     return wordSaid(line2.said) ?? line2.text;
@@ -211610,10 +211546,6 @@ ${FRAME_KEYBOARD_SCRIPT}
   array(strictObject({ text: string(), said: saidSchema }));
   const HERE = {
     this: "this computer"
-  };
-  const PLACE_SAID = {
-    this: saidPart("placeThisComputer"),
-    here: saidPart("placeHere")
   };
   const unavailableSchema = object({
     note: string(),
@@ -212050,37 +211982,6 @@ ${FRAME_KEYBOARD_SCRIPT}
     reason: workSetupReasonSchema.optional()
   });
   strictObject({ deviceId: string().min(1).max(64) });
-  function deviceJoinedOnlySaid(joined) {
-    const { name } = joined;
-    const computer = PLACE_SAID.this;
-    if (joined.can === "work")
-      return joined.reachedOn === "private" ? said("feedComputerJoinedWorkOnlyPrivate", { name, computer }) : joined.reachedOn === "local" ? said("feedComputerJoinedWorkOnlyLocal", { name, computer }) : said("feedComputerJoinedWorkOnly", { name });
-    return joined.reachedOn === "private" ? said("feedComputerJoinedControlOnlyPrivate", { name, computer }) : joined.reachedOn === "local" ? said("feedComputerJoinedControlOnlyLocal", { name, computer }) : said("feedComputerJoinedControlOnly", { name, computer });
-  }
-  function foundWords(found) {
-    if (found.git && found.claudeCode) return "It has git and Claude Code, and no sign-ins yet.";
-    if (found.git) return "It has git, and no Claude Code or sign-ins yet.";
-    if (found.claudeCode) return "It has Claude Code, and no git or sign-ins yet.";
-    return "It has no git, Claude Code or sign-ins yet.";
-  }
-  function deviceJoinedLine(joined) {
-    if (joined.can && !joined.again) {
-      const fact = deviceJoinedOnlySaid({ ...joined, can: joined.can });
-      return wordSaid(fact) ?? englishOf(fact);
-    }
-    const way = joined.reachedOn === "private" ? ` It reached ${HERE.this} on your private network.` : joined.reachedOn === "local" ? ` It reached ${HERE.this} on this network.` : "";
-    if (joined.again && joined.kind === "view")
-      return `${deviceLabel(joined)} found ${HERE.this} again. It can control your first mate.${way}`;
-    if (joined.again)
-      return `${deviceLabel(joined)} found ${HERE.this} again. It runs work as before.${way}`;
-    if (joined.kind === "view")
-      return `${joined.name} joined. It can control your first mate. Your first mate's tasks and conversation stay on ${HERE.this}.${way}`;
-    if (joined.kind === "mac" && !joined.found)
-      return `${joined.name} joined. It can control your first mate and run its work. Your first mate's tasks and conversation stay on ${HERE.this}.${way}`;
-    if (joined.onThisMac && joined.user)
-      return `Running as ${userDisplayName(joined.user)} is set up. It runs work only, and has no sign-ins yet.`;
-    return joined.found ? `${joined.name} joined your devices. ${foundWords(joined.found)}${way}` : `${joined.name} joined your devices.${way}`;
-  }
   const ADDED_ADDRESSES_MAX = 2;
   const deviceAddressNetworkSchema = _enum(["local", "private"]);
   const deviceFirewallSchema = strictObject({
@@ -212835,13 +212736,6 @@ ${FRAME_KEYBOARD_SCRIPT}
      */
     onHomeMac: boolean().optional()
   });
-  function userDisplayName(user) {
-    return `${user.charAt(0).toUpperCase()}${user.slice(1)}`;
-  }
-  function deviceLabel(device) {
-    if (device.ownName !== void 0) return device.name;
-    return device.onThisMac && device.user ? `Running as ${userDisplayName(device.user)}` : device.name;
-  }
   strictObject({
     name: string().min(1).max(256),
     chosen: deviceNameSchema.optional()
@@ -215639,28 +215533,6 @@ ${FRAME_KEYBOARD_SCRIPT}
     askUseOn: boolean().optional(),
     step: signInStepSchema
   });
-  function deviceSignedOutLine(event) {
-    const { who, provider } = event;
-    switch (event.login) {
-      case "signed-out":
-        return {
-          kind: "info",
-          text: `Infinitary signed ${who} out of the ${provider} login it made.`
-        };
-      case "kept":
-        return {
-          kind: "info",
-          text: `Infinitary stopped using ${who}'s ${provider} login. It stays, since Infinitary did not make it.`
-        };
-      case "not-signed-out":
-        return {
-          kind: "warn",
-          text: `Infinitary stopped using ${who}'s ${provider} login, but could not sign it out.`
-        };
-      default:
-        return { kind: "info", text: `${who} is signed out of ${provider}.` };
-    }
-  }
   const placementSystemSchema = _enum(["macos", "linux"]);
   const workSystemSchema = _enum(["macos", "linux", "windows"]);
   const placementProfileSchema = _enum(["conversation", "standard", "heavy"]);
@@ -217222,7 +217094,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     },
     {
       test: (error2) => /^\S+ is checked out at .+; switch that folder to another branch first\./m.test(error2),
-      line: saidPart("settleBranchOpenElsewhere")
+      line: /* @__PURE__ */ saidPart("settleBranchOpenElsewhere")
     }
   ];
   const CONVERSATION_FULL_LINE = "the conversation grew too long for the model - try again";
@@ -217277,18 +217149,7 @@ ${FRAME_KEYBOARD_SCRIPT}
       line: "it was stopped before it finished"
     }
   ];
-  const PLAIN_PROBLEM_FALLBACK = "something went wrong - try again";
   RULES.filter((rule) => !rule.readsClass);
-  function plainProblem(error2, typed) {
-    const line2 = plainProblemSaid(error2);
-    return typeof line2 === "string" ? line2 : englishOf(line2);
-  }
-  function plainProblemSaid(error2, typed) {
-    const raw = error2?.trim() ?? "";
-    if (!raw) return PLAIN_PROBLEM_FALLBACK;
-    const rules = RULES;
-    return rules.find((rule) => rule.test(raw))?.line ?? PLAIN_PROBLEM_FALLBACK;
-  }
   const checkStateSchema = _enum([
     "success",
     "failure",
@@ -220209,19 +220070,6 @@ ${FRAME_KEYBOARD_SCRIPT}
      */
     said: saidSchema.optional()
   });
-  function taskFeedKind(kind, closedStatus) {
-    if (kind === "landed" || kind === "merged") return "ok";
-    if (kind === "failed") return "danger";
-    if (kind === "ci") return "warn";
-    return "info";
-  }
-  const FEED_REPORT_LIMIT = 120;
-  function reportSummary(text, limit = FEED_REPORT_LIMIT) {
-    const collapsed = withoutIntentLead(text).replace(/\s+/g, " ").trim();
-    if (!collapsed) return "";
-    const sentence = collapsed.match(/^(.+?[.!?])(?:\s|$)/)?.[1] ?? collapsed;
-    return sentence.length <= limit ? sentence : cutText(sentence, limit).trimEnd();
-  }
   const FEED_EVENT_TYPES = [
     "task_event",
     "firstmate_note",
@@ -220247,151 +220095,23 @@ ${FRAME_KEYBOARD_SCRIPT}
   function isFeedEvent(event) {
     return feedTypes.has(event.type);
   }
-  function inPanel(panel, text, fact) {
-    const part = fact ? saidPartSchema.safeParse(fact) : null;
-    return line(
-      "info",
-      said("feedCaptainSetInPanel", {
-        text: part?.success ? part.data : text || (fact ? englishOf(fact) : ""),
-        panel
-      })
-    );
-  }
-  function byWho(actor, panel) {
-    return actor === "captain" ? panel ? saidPart("feedByCaptainInPanel", { panel }) : saidPart("feedByCaptain") : actor === "firstmate" ? saidPart("feedByFirstMate") : "";
-  }
-  const DELIVERY_SAID = {
-    "direct-pr": saidPart("feedDeliveryPull"),
-    "queue-pr": saidPart("feedDeliveryBatched"),
-    "local-only": saidPart("feedDeliveryLocal"),
-    "in-place": saidPart("feedDeliveryInPlace")
-  };
-  const CARE_SAID = {
-    quick: saidPart("feedCareQuick"),
-    standard: saidPart("feedCareStandard"),
-    reviewed: saidPart("feedCareReviewed")
-  };
-  function line(kind, fact) {
-    return { kind, text: englishOf(fact), said: fact };
-  }
-  const ABILITY_SAID = {
-    control: { on: "feedComputerControlOn", off: "feedComputerControlOff" },
-    work: { on: "feedComputerWorkOn", off: "feedComputerWorkOff" }
-  };
-  function deviceAbilityLine(event) {
-    const where = event.changedOn ? saidPart("feedChangedOn", { name: event.changedOn }) : "";
-    return line(
-      "info",
-      said(ABILITY_SAID[event.ability][event.on ? "on" : "off"], { name: event.name, where })
-    );
-  }
-  function feedLineFrom(event) {
-    if (!isFeedEvent(event)) return null;
+  function writesFeedLine(event) {
     switch (event.type) {
       case "task_event":
-        return event.feed ? {
-          kind: taskFeedKind(event.kind),
-          text: event.text,
-          taskKey: event.key,
-          ...event.said ? { said: event.said } : {}
-        } : null;
-      case "firstmate_note":
-        return {
-          kind: event.tone ?? "info",
-          text: event.text,
-          ...event.said ? { said: event.said } : {}
-        };
-      case "memory_noted":
-        return line("info", said("feedRemembered", { text: event.text }));
+        return event.feed;
       case "personalized":
-        if (event.run?.withdrawn) return null;
-        if (event.said) return line("info", event.said);
-        return line(
-          "info",
-          event.actor === "captain" ? event.panel ? said("feedCaptainSetInPanel", { text: event.text, panel: event.panel }) : said("feedCaptainSet", { text: event.text }) : event.actor ? said("feedFirstMateSet", { text: event.text }) : said("feedPersonalized", { text: event.text })
-        );
-      case "user_turn": {
-        const preview = reportSummary(event.text);
-        return line("you", preview ? said("feedCaptainSaid", { preview }) : said("feedCaptainImage"));
-      }
-      case "repo_setup": {
-        const fills = { who: byWho(event.actor), name: event.name };
-        if (event.project)
-          return line(
-            "info",
-            said("feedProjectRepositoryAdded", { ...fills, project: event.project })
-          );
-        return line(
-          "info",
-          event.kind === "clone" ? said("feedProjectCloned", fills) : event.kind === "init" ? said("feedProjectCreated", fills) : said("feedProjectLinked", fills)
-        );
-      }
-      case "repo_configured": {
-        if (event.panel && (event.said || event.description))
-          return inPanel(event.panel, event.description ?? "", event.said);
-        if (event.said)
-          return { kind: "info", text: event.description ?? englishOf(event.said), said: event.said };
-        if (event.description) return { kind: "info", text: event.description };
-        const fills = {
-          who: byWho(event.actor, event.panel),
-          name: event.name,
-          delivery: DELIVERY_SAID[event.delivery] ?? event.delivery,
-          merging: event.autonomy ? saidPart("feedMergesOnItsOwn") : saidPart("feedAsksFirst")
-        };
-        return line(
-          "info",
-          event.rigor ? said("feedProjectSettingsCare", {
-            ...fills,
-            care: CARE_SAID[event.rigor] ?? event.rigor
-          }) : said("feedProjectSettings", fills)
-        );
-      }
-      case "repo_runs_on":
-        if (event.panel) return inPanel(event.panel, event.text, event.said);
-        return { kind: "info", text: event.text, ...event.said ? { said: event.said } : {} };
-      case "repo_unregistered":
-        return line(
-          "info",
-          said("feedProjectRemoved", { who: byWho(event.actor), name: event.name })
-        );
-      case "device_joined":
-        if (event.can && !event.again)
-          return line("info", deviceJoinedOnlySaid({ ...event, can: event.can }));
-        return { kind: "info", text: deviceJoinedLine(event) };
-      case "device_update":
-        return { kind: event.tone, text: event.text, ...event.said ? { said: event.said } : {} };
-      case "device_setup":
-      case "device_connection":
-        return { kind: event.tone, text: event.text };
-      case "device_left":
-        return line("info", said("feedComputerLeft", { name: event.name }));
-      case "device_ability":
-        return deviceAbilityLine(event);
-      case "device_reset_removal":
-        return event.outcome === "removed" ? line("info", said("feedResetRemovalRemoved", { name: event.name })) : line("warn", said("feedResetRemovalStayed", { name: event.name }));
-      case "device_signed_in":
-        return line(
-          "info",
-          said("feedComputerSignedIn", { who: event.who, provider: event.provider })
-        );
-      case "device_signed_out":
-        return deviceSignedOutLine(event);
-      case "turn_failed": {
-        if (event.taskId !== FIRSTMATE_SESSION_ID) return null;
-        if (event.paused) return null;
-        return line("danger", said("feedFirstMateProblem", { problem: plainProblem(event.error) }));
-      }
-      default: {
-        const unhandled = event;
-        return unhandled;
-      }
+        return !event.run?.withdrawn;
+      case "turn_failed":
+        return event.taskId === FIRSTMATE_SESSION_ID && !event.paused;
+      default:
+        return true;
     }
   }
   function feedRunOf(event) {
     return event.type === "personalized" || event.type === "device_setup" || event.type === "device_update" ? event.run : void 0;
   }
   function changesFeed(event) {
-    return feedLineFrom(event) !== null || feedRunOf(event)?.withdrawn === true;
+    return isFeedEvent(event) && writesFeedLine(event) || feedRunOf(event)?.withdrawn === true;
   }
   const privateSiteSchema = string().min(1).max(253);
   object({
@@ -223390,7 +223110,7 @@ ${autoHeight ? PANEL_AUTO_HEIGHT_STYLE : PANEL_FILL_STYLE}`;
         if (name === "projects.list" && board) return presentProjects(value, presentBoard(board, cards).tasks);
         if (name === "tasks.detail") return presentTask(value, cards);
         if (name === "feed.recent") {
-          return value.map(({ said: said2, ...line2 }) => said2 ? { ...line2, text: wordedLine({ text: line2.text, said: said2 }) } : line2);
+          return value.map(({ said, ...line2 }) => said ? { ...line2, text: wordedLine({ text: line2.text, said }) } : line2);
         }
         if (name === "computers.resources") return panelComputerResources(value);
         if (name === "quota.snapshot") return panelQuotaSnapshot(value);
