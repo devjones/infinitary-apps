@@ -18,6 +18,11 @@ import {
 } from "./claudeClientTools";
 import { CLAUDE_FENCED_TOOLS, claudeFenceHook } from "./claudeFence";
 import {
+  type ClaudeModeRole,
+  type ClaudeRequestedMode,
+  claudeAutoAskRefusal,
+} from "./claudePermissionMode";
+import {
   type ClaudeProjectResources,
   claudeProjectInstructionsText,
   stagedSkillPlugins,
@@ -191,6 +196,11 @@ type ClaudeSessionOptionsInput = {
    */
   access?: ClaudeAccessSettings;
   /**
+   * The permission mode the client's policy allows this session to ask for
+   * (`claudeRequestedMode`); bypass when left out.
+   */
+  mode?: ClaudeRequestedMode;
+  /**
    * A rolling session's client attachment: the model it asks for (never
    * one the client swapped in), the captain's text served right now, and
    * whether it resumes the recorded session or starts one under the
@@ -211,14 +221,32 @@ type ClaudeSessionOptionsInput = {
 
 /**
  * The allow rule for every tool on the app's own server. Bypass already lets
- * them run; a Claude Code policy that turns bypass off
- * (`permissions.disableBypassPermissionsMode`) drops the session to ask-first
- * mode, where only an allow rule lets a call run without a yes nobody can
- * give (docs/claude-client.md, "A policy that turns bypass off"). A policy
- * that accepts only its own rules (`allowManagedPermissionRulesOnly`) still
- * ignores it.
+ * them run; under a Claude Code policy that turns bypass off
+ * (`permissions.disableBypassPermissionsMode`) a session of the app's own
+ * tools asks for ask-first mode, where only an allow rule lets a call run
+ * without a yes nobody can give (docs/claude-client.md, "A policy that turns
+ * bypass off"). A policy that accepts only its own rules
+ * (`allowManagedPermissionRulesOnly`) ignores it, so such a session asks for
+ * auto mode instead (`claudeRequestedMode`).
  */
 export const CLAUDE_TOOL_SERVER_RULE = `mcp__${CLAUDE_SEAT_TOOL_SERVER}`;
+
+/**
+ * The mode a session asks for, and what goes with it: bypass needs the
+ * SDK's own acknowledgement, and auto mode answers every permission prompt
+ * the client raises with a refusal that says how to ask (`claudeAutoAskRefusal`).
+ * Ask-first mode passes nothing more: with no prompt answerer, the client
+ * refuses a call no allow rule covers on its own.
+ */
+function permissionOptions(
+  mode: ClaudeRequestedMode,
+  role: ClaudeModeRole,
+): Pick<Options, "permissionMode" | "allowDangerouslySkipPermissions" | "canUseTool"> {
+  if (mode === "bypassPermissions")
+    return { permissionMode: mode, allowDangerouslySkipPermissions: true };
+  if (mode === "auto") return { permissionMode: mode, canUseTool: claudeAutoAskRefusal(role) };
+  return { permissionMode: mode };
+}
 
 /**
  * The app's in-process server for the spec's tools, served always-load, with
@@ -409,9 +437,9 @@ export function claudeSessionOptions(input: ClaudeSessionOptionsInput): Options 
       // The app's tools are its own and typed, and a coding session works
       // alone in its own worktree - the isolation Pi's has (docs/architecture.md
       // section 4: social and a worktree, not a filesystem jail) - so there
-      // is nothing to ask about.
-      permissionMode: "bypassPermissions",
-      allowDangerouslySkipPermissions: true,
+      // is nothing to ask about, unless the client's policy forbids bypass
+      // (docs/harness-policies.md).
+      ...permissionOptions(input.mode ?? "bypassPermissions", coding ? "crew" : "app-tools"),
       includePartialMessages: true,
       // Set the coding level on the query itself: the per-turn update skips
       // it when the recorded effort already matches the requested level.
@@ -473,8 +501,7 @@ export function claudeSessionOptions(input: ClaudeSessionOptionsInput): Options 
       ? {
           mcpServers: toolServer(spec.tools),
           allowedTools: [CLAUDE_TOOL_SERVER_RULE],
-          permissionMode: "bypassPermissions" as const,
-          allowDangerouslySkipPermissions: true,
+          ...permissionOptions(input.mode ?? "bypassPermissions", "app-tools"),
         }
       : {}),
     ...sessionHooks(spec.tools),

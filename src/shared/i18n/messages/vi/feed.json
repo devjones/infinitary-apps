@@ -62,7 +62,7 @@
   "feedChecksPassed": "Các kiểm tra đã đạt",
   "feedChecksRunning": "Các kiểm tra đang chạy",
   "feedChecksUpdated": "Đã cập nhật các kiểm tra",
-  "feedClaudeBypassWithheld": "một chính sách của Claude Code đang tắt chế độ bỏ qua quyền, nên thủy thủ này không thể chạy lệnh hay sửa tệp",
+  "feedClaudeBypassWithheld": "một chính sách của Claude Code không cho thủy thủ này dùng chế độ bỏ qua quyền lẫn chế độ tự động, nên thủy thủ này không thể chạy lệnh hay sửa tệp",
   "feedComputerControlOff": "{name} không còn điều khiển được thuyền phó của bạn.{where}",
   "feedComputerControlOn": "{name} giờ có thể điều khiển thuyền phó của bạn.{where}",
   "feedComputerLeft": "{name} đã rời khỏi.",

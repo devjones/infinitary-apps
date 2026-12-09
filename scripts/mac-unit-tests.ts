@@ -53,6 +53,8 @@ export const MAC_UNIT_FILES = [
   "tests/run-temp-root.test.ts",
   // A local phone gate's place in the load line: the gate needs Xcode on a Mac.
   "tests/heavy-run-place-phone.test.ts",
+  // The Claude client's sandbox under a policy, which needs macOS Seatbelt (Linux runners lack bubblewrap).
+  "src/core/claude/claudeBypassPolicy.integration.test.ts",
   // A configuration profile's managed preferences, read with the Mac's own plutil.
   "src/core/policy/readPolicy.plist.integration.test.ts",
   // The real shell's Mac app-folder lookup (Linux uses AppImage paths).

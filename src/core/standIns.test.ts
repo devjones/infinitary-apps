@@ -17,6 +17,7 @@ const NAMED = {
   INFINITARY_QUOTA_FIXTURE_DIR: " /fixtures/quota ",
   INFINITARY_AWS_CLI: " /fixtures/aws ",
   INFINITARY_PLACED_CLAUDE_POLICY_FIXTURE: " /fixtures/policy.json ",
+  INFINITARY_CLAUDE_POLICY_FIXTURE: " /fixtures/claude-policy.json ",
   INFINITARY_MANAGED_POLICY_DIR: " /fixtures/managed-policy ",
   INFINITARY_CLAUDE_USAGE_URL: "http://127.0.0.1:9/claude",
   INFINITARY_GROK_USAGE_URL: "http://127.0.0.1:9/grok",
@@ -54,6 +55,7 @@ describe("readStandIns", () => {
       quotaFixtureDir: "/fixtures/quota",
       awsCli: "/fixtures/aws",
       placedClaudePolicy: "/fixtures/policy.json",
+      claudePolicy: "/fixtures/claude-policy.json",
       policyDir: "/fixtures/managed-policy",
       quotaEndpoints: {
         claudeUsageUrl: "http://127.0.0.1:9/claude",

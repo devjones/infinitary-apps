@@ -860,8 +860,8 @@ export const CLAUDE_BYPASS_CARD_ID = "card-claude-bypass-withheld";
 const CLAUDE_BYPASS_RULE = `mcp__${CLAUDE_SEAT_TOOL_SERVER}`;
 
 /**
- * The notice that a Claude Code policy turned permission bypass off
- * (docs/claude-client.md, "A policy that turns bypass off"): what still
+ * The notice that a Claude Code policy left the client in neither permission
+ * bypass nor auto mode (docs/claude-client.md, "A policy that turns bypass off"): what still
  * works, what stops, and the two ways out. A note: nothing in the app can
  * answer for the policy, so it asks for no choice.
  */
