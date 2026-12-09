@@ -292,7 +292,7 @@
   "settingsClaudePolicyAskFirstMode": "Chế độ hỏi trước",
   "settingsClaudePolicyAutoMode": "Chế độ tự động",
   "settingsClaudePolicyCrew": "Thủy thủ Claude",
-  "settingsClaudePolicyCrewAskFirst": "Họ làm việc ở chế độ hỏi trước của Claude Code, vì chính sách tắt cả chế độ bỏ qua xác nhận quyền lẫn chế độ tự động. Infinitary trả lời từng thao tác mà Claude Code hỏi theo cài đặt thao tác của thủy thủ đoàn của bạn.",
+  "settingsClaudePolicyCrewAskFirst": "Họ làm việc ở chế độ hỏi trước của Claude Code, vì chính sách tắt cả chế độ bỏ qua xác nhận quyền lẫn chế độ tự động. Việc đọc và chỉnh sửa bên trong bản làm việc vẫn chạy; mọi thao tác khác chỉ chạy sau khi bạn đồng ý trên một thẻ, dù cài đặt thao tác của thủy thủ đoàn của bạn là gì.",
   "settingsClaudePolicyCrewAuto": "Họ làm việc ở chế độ tự động của Claude Code, vì chính sách tắt chế độ bỏ qua xác nhận quyền. Trình duyệt xét riêng của Claude Code kiểm tra từng thao tác thay cho trình của Infinitary, và thao tác nào bị giữ lại chỉ chạy sau khi bạn đồng ý trên một thẻ.",
   "settingsClaudePolicyFirstMate": "Thuyền phó dùng Claude",
   "settingsClaudePolicyFirstMateStopped": "Các công cụ của thuyền phó bị từ chối, vì chính sách còn chỉ chấp nhận quy tắc quyền của riêng nó. Hãy nhờ quản trị viên của chính sách cho phép chế độ tự động, hoặc chọn một mô hình không phải Claude.",

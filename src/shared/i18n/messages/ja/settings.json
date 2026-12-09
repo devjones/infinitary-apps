@@ -292,7 +292,7 @@
   "settingsClaudePolicyAskFirstMode": "先に確認モード",
   "settingsClaudePolicyAutoMode": "自動モード",
   "settingsClaudePolicyCrew": "Claude の乗組員",
-  "settingsClaudePolicyCrewAskFirst": "ポリシーが権限のバイパスと自動モードの両方をオフにしているため、Claude Code の先に確認モードで作業します。Claude Code が確認を求める各操作には、「乗組員の操作」の設定に従って Infinitary が答えます。",
+  "settingsClaudePolicyCrewAskFirst": "ポリシーが権限のバイパスと自動モードの両方をオフにしているため、Claude Code の先に確認モードで作業します。読み取りと作業コピー内の編集は実行されます。それ以外の操作は、「乗組員の操作」の設定にかかわらず、カードであなたが承認してから実行されます。",
   "settingsClaudePolicyCrewAuto": "ポリシーが権限のバイパスをオフにしているため、Claude Code の自動モードで作業します。Infinitary のレビュアーに代わって Claude Code 自身のレビュアーが各操作を確認し、保留された操作はカードであなたが承認してから実行されます。",
   "settingsClaudePolicyFirstMate": "Claude の一等航海士",
   "settingsClaudePolicyFirstMateStopped": "ポリシーが独自の権限ルールしか受け付けないため、ツールが拒否されます。管理者に自動モードを許可してもらうか、Claude 以外のモデルを選んでください。",

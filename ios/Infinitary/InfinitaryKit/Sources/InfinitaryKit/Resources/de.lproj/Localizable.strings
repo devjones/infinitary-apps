@@ -4188,7 +4188,7 @@
 "settingsClaudePolicyAskFirstMode" = "Vorher-fragen-Modus";
 "settingsClaudePolicyAutoMode" = "Automatischer Modus";
 "settingsClaudePolicyCrew" = "Claude-Crewmitglieder";
-"settingsClaudePolicyCrewAskFirst" = "Sie arbeiten im Vorher-fragen-Modus von Claude Code, weil die Richtlinie sowohl das Umgehen von Berechtigungen als auch den automatischen Modus ausschaltet. Infinitary beantwortet jede Aktion, nach der Claude Code fragt, gemäß deiner Einstellung für Crew-Aktionen.";
+"settingsClaudePolicyCrewAskFirst" = "Sie arbeiten im Vorher-fragen-Modus von Claude Code, weil die Richtlinie sowohl das Umgehen von Berechtigungen als auch den automatischen Modus ausschaltet. Lesen und Bearbeitungen in der Arbeitskopie laufen; jede andere Aktion läuft erst nach deinem Ja auf einer Karte, egal wie deine Einstellung für Crew-Aktionen ist.";
 "settingsClaudePolicyCrewAuto" = "Sie arbeiten im automatischen Modus von Claude Code, weil die Richtlinie das Umgehen von Berechtigungen ausschaltet. Der eigene Prüfer von Claude Code prüft jede Aktion anstelle des Prüfers von Infinitary, und eine Aktion, die er zurückhält, läuft erst nach deinem Ja auf einer Karte.";
 "settingsClaudePolicyFirstMate" = "Erster Offizier auf Claude";
 "settingsClaudePolicyFirstMateStopped" = "Seine Werkzeuge werden abgelehnt, weil die Richtlinie außerdem nur ihre eigenen Berechtigungsregeln akzeptiert. Bitte ihren Administrator, den automatischen Modus zu erlauben, oder wähle ein Modell, das nicht Claude ist.";

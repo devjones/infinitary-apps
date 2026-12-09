@@ -5090,7 +5090,7 @@
     <string name="settingsClaudePolicyAskFirstMode">Modo perguntar antes</string>
     <string name="settingsClaudePolicyAutoMode">Modo automático</string>
     <string name="settingsClaudePolicyCrew">Tripulantes no Claude</string>
-    <string name="settingsClaudePolicyCrewAskFirst">Eles trabalham no modo de perguntar antes do Claude Code, porque a política desativa tanto o bypass de permissões quanto o modo automático. O Infinitary responde a cada ação sobre a qual o Claude Code pergunta conforme a sua configuração de Ações da tripulação.</string>
+    <string name="settingsClaudePolicyCrewAskFirst">Eles trabalham no modo de perguntar antes do Claude Code, porque a política desativa tanto o bypass de permissões quanto o modo automático. Leituras e edições dentro da cópia de trabalho são executadas; qualquer outra ação só é executada depois do seu sim em um cartão, seja qual for a sua configuração de Ações da tripulação.</string>
     <string name="settingsClaudePolicyCrewAuto">Eles trabalham no modo automático do Claude Code, porque a política desativa o bypass de permissões. O próprio revisor do Claude Code verifica cada ação no lugar do revisor do Infinitary, e uma ação que ele retém só é executada depois do seu sim em um cartão.</string>
     <string name="settingsClaudePolicyFirstMate">Imediato no Claude</string>
     <string name="settingsClaudePolicyFirstMateStopped">As ferramentas dele são recusadas, porque a política também aceita apenas as próprias regras de permissão. Peça ao administrador dela para permitir o modo automático, ou escolha um modelo que não seja o Claude.</string>

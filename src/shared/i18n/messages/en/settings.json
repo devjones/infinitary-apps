@@ -297,7 +297,7 @@
   "settingsClaudePolicyAskFirstMode": "Ask-first mode",
   "settingsClaudePolicyAutoMode": "Auto mode",
   "settingsClaudePolicyCrew": "Claude crewmates",
-  "settingsClaudePolicyCrewAskFirst": "They work in Claude Code's ask-first mode, because the policy turns off both permission bypass and auto mode. Infinitary answers each action Claude Code asks about under your Crew actions setting.",
+  "settingsClaudePolicyCrewAskFirst": "They work in Claude Code's ask-first mode, because the policy turns off both permission bypass and auto mode. Reads and edits inside the working copy run; every other action runs only after your yes on a card, whatever your Crew actions setting.",
   "settingsClaudePolicyCrewAuto": "They work in Claude Code's auto mode, because the policy turns off permission bypass. Claude Code's own reviewer checks each action in place of Infinitary's, and an action it holds runs only after your yes on a card.",
   "settingsClaudePolicyFirstMate": "Claude first mate",
   "settingsClaudePolicyFirstMateStopped": "Its tools are refused, because the policy also accepts only its own permission rules. Ask its administrator to allow auto mode, or choose a model that is not Claude.",

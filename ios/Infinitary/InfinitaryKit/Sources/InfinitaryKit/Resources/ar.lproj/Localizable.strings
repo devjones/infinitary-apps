@@ -4188,7 +4188,7 @@
 "settingsClaudePolicyAskFirstMode" = "وضع السؤال أولًا";
 "settingsClaudePolicyAutoMode" = "الوضع التلقائي";
 "settingsClaudePolicyCrew" = "أفراد الطاقم على Claude";
-"settingsClaudePolicyCrewAskFirst" = "يعملون في وضع السؤال أولًا لـ Claude Code، لأن السياسة توقف تجاوز الأذونات والوضع التلقائي معًا. ويجيب Infinitary عن كل إجراء يسأل عنه Claude Code وفق إعداد إجراءات الطاقم لديك.";
+"settingsClaudePolicyCrewAskFirst" = "يعملون في وضع السؤال أولًا لـ Claude Code، لأن السياسة توقف تجاوز الأذونات والوضع التلقائي معًا. تعمل القراءات والتعديلات داخل نسخة العمل، ولا يعمل أي إجراء آخر إلا بعد موافقتك على بطاقة، مهما كان إعداد إجراءات الطاقم لديك.";
 "settingsClaudePolicyCrewAuto" = "يعملون في الوضع التلقائي لـ Claude Code، لأن السياسة توقف تجاوز الأذونات. يتحقق مراجع Claude Code نفسه من كل إجراء بدلًا من مراجع Infinitary، ولا يُنفَّذ الإجراء الذي يوقفه إلا بعد موافقتك على بطاقة.";
 "settingsClaudePolicyFirstMate" = "نائب القبطان على Claude";
 "settingsClaudePolicyFirstMateStopped" = "تُرفض أدواته، لأن السياسة تقبل أيضًا قواعد أذوناتها فقط. اطلب من مسؤولها السماح بالوضع التلقائي، أو اختر نموذجًا غير Claude.";

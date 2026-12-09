@@ -4188,7 +4188,7 @@
 "settingsClaudePolicyAskFirstMode" = "Modo preguntar antes";
 "settingsClaudePolicyAutoMode" = "Modo automático";
 "settingsClaudePolicyCrew" = "Tripulantes de Claude";
-"settingsClaudePolicyCrewAskFirst" = "Trabajan en el modo de preguntar antes de Claude Code, porque la política desactiva tanto la omisión de permisos como el modo automático. Infinitary responde cada acción por la que pregunta Claude Code según tu ajuste de Acciones de la tripulación.";
+"settingsClaudePolicyCrewAskFirst" = "Trabajan en el modo de preguntar antes de Claude Code, porque la política desactiva tanto la omisión de permisos como el modo automático. Las lecturas y las ediciones dentro de la copia de trabajo se ejecutan; cualquier otra acción se ejecuta solo después de tu sí en una tarjeta, sea cual sea tu ajuste de Acciones de la tripulación.";
 "settingsClaudePolicyCrewAuto" = "Trabajan en el modo automático de Claude Code, porque la política desactiva la omisión de permisos. El propio revisor de Claude Code comprueba cada acción en lugar del de Infinitary, y una acción que retiene se ejecuta solo después de tu sí en una tarjeta.";
 "settingsClaudePolicyFirstMate" = "Primer oficial en Claude";
 "settingsClaudePolicyFirstMateStopped" = "Sus herramientas se rechazan, porque la política además solo acepta sus propias reglas de permisos. Pide a su administrador que permita el modo automático, o elige un modelo que no sea Claude.";

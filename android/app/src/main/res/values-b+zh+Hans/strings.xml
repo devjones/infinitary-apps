@@ -4730,7 +4730,7 @@
     <string name="settingsClaudePolicyAskFirstMode">先询问模式</string>
     <string name="settingsClaudePolicyAutoMode">自动模式</string>
     <string name="settingsClaudePolicyCrew">Claude 船员</string>
-    <string name="settingsClaudePolicyCrewAskFirst">由于该策略同时关闭了权限绕过和自动模式，它们在 Claude Code 的先询问模式下工作。Claude Code 询问的每个操作，都由 Infinitary 按你的船员操作设置来回答。</string>
+    <string name="settingsClaudePolicyCrewAskFirst">由于该策略同时关闭了权限绕过和自动模式，它们在 Claude Code 的先询问模式下工作。读取和工作副本内的编辑会执行；其他每个操作都要在你于卡片上同意后才会执行，无论你的船员操作设置如何。</string>
     <string name="settingsClaudePolicyCrewAuto">由于该策略关闭了权限绕过，它们在 Claude Code 的自动模式下工作。Claude Code 自己的审查器代替 Infinitary 的审查器检查每个操作，被它扣下的操作要在你于卡片上同意后才会运行。</string>
     <string name="settingsClaudePolicyFirstMate">Claude 大副</string>
     <string name="settingsClaudePolicyFirstMateStopped">由于该策略还只接受它自己的权限规则，大副的工具会被拒绝。请让该策略的管理员允许自动模式，或选择非 Claude 的模型。</string>

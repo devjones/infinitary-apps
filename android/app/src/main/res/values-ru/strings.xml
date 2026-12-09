@@ -5270,7 +5270,7 @@
     <string name="settingsClaudePolicyAskFirstMode">Режим «сначала спрашивать»</string>
     <string name="settingsClaudePolicyAutoMode">Автоматический режим</string>
     <string name="settingsClaudePolicyCrew">Члены экипажа на Claude</string>
-    <string name="settingsClaudePolicyCrewAskFirst">Они работают в режиме «сначала спрашивать» Claude Code, потому что политика отключает и обход разрешений, и автоматический режим. На каждое действие, о котором спрашивает Claude Code, Infinitary отвечает по вашей настройке действий экипажа.</string>
+    <string name="settingsClaudePolicyCrewAskFirst">Они работают в режиме «сначала спрашивать» Claude Code, потому что политика отключает и обход разрешений, и автоматический режим. Чтение и правки внутри рабочей копии выполняются; любое другое действие выполняется только после вашего согласия на карточке, какой бы ни была ваша настройка действий экипажа.</string>
     <string name="settingsClaudePolicyCrewAuto">Они работают в автоматическом режиме Claude Code, потому что политика отключает обход разрешений. Собственный проверяющий Claude Code оценивает каждое действие вместо проверяющего Infinitary, а задержанное им действие выполняется только после вашего согласия на карточке.</string>
     <string name="settingsClaudePolicyFirstMate">Старпом на Claude</string>
     <string name="settingsClaudePolicyFirstMateStopped">Его инструменты отклоняются, потому что политика к тому же принимает только собственные правила разрешений. Попросите её администратора разрешить автоматический режим или выберите модель, отличную от Claude.</string>

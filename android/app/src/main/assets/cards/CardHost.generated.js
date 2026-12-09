@@ -112094,33 +112094,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function settingsClaudePolicyCrewAskFirst() {
     switch (currentLanguage()) {
       case "ar":
-        return `يعملون في وضع السؤال أولًا لـ Claude Code، لأن السياسة توقف تجاوز الأذونات والوضع التلقائي معًا. ويجيب Infinitary عن كل إجراء يسأل عنه Claude Code وفق إعداد إجراءات الطاقم لديك.`;
+        return `يعملون في وضع السؤال أولًا لـ Claude Code، لأن السياسة توقف تجاوز الأذونات والوضع التلقائي معًا. تعمل القراءات والتعديلات داخل نسخة العمل، ولا يعمل أي إجراء آخر إلا بعد موافقتك على بطاقة، مهما كان إعداد إجراءات الطاقم لديك.`;
       case "de":
-        return `Sie arbeiten im Vorher-fragen-Modus von Claude Code, weil die Richtlinie sowohl das Umgehen von Berechtigungen als auch den automatischen Modus ausschaltet. Infinitary beantwortet jede Aktion, nach der Claude Code fragt, gemäß deiner Einstellung für Crew-Aktionen.`;
+        return `Sie arbeiten im Vorher-fragen-Modus von Claude Code, weil die Richtlinie sowohl das Umgehen von Berechtigungen als auch den automatischen Modus ausschaltet. Lesen und Bearbeitungen in der Arbeitskopie laufen; jede andere Aktion läuft erst nach deinem Ja auf einer Karte, egal wie deine Einstellung für Crew-Aktionen ist.`;
       case "es":
-        return `Trabajan en el modo de preguntar antes de Claude Code, porque la política desactiva tanto la omisión de permisos como el modo automático. Infinitary responde cada acción por la que pregunta Claude Code según tu ajuste de Acciones de la tripulación.`;
+        return `Trabajan en el modo de preguntar antes de Claude Code, porque la política desactiva tanto la omisión de permisos como el modo automático. Las lecturas y las ediciones dentro de la copia de trabajo se ejecutan; cualquier otra acción se ejecuta solo después de tu sí en una tarjeta, sea cual sea tu ajuste de Acciones de la tripulación.`;
       case "fr":
-        return `Ils travaillent dans le mode « demander d’abord » de Claude Code, car la politique désactive à la fois le contournement des autorisations et le mode automatique. Infinitary répond à chaque action que Claude Code demande selon votre réglage Actions de l’équipage.`;
+        return `Ils travaillent dans le mode « demander d’abord » de Claude Code, car la politique désactive à la fois le contournement des autorisations et le mode automatique. Les lectures et les modifications dans la copie de travail s’exécutent ; toute autre action ne s’exécute qu’après votre oui sur une carte, quel que soit votre réglage Actions de l’équipage.`;
       case "ja":
-        return `ポリシーが権限のバイパスと自動モードの両方をオフにしているため、Claude Code の先に確認モードで作業します。Claude Code が確認を求める各操作には、「乗組員の操作」の設定に従って Infinitary が答えます。`;
+        return `ポリシーが権限のバイパスと自動モードの両方をオフにしているため、Claude Code の先に確認モードで作業します。読み取りと作業コピー内の編集は実行されます。それ以外の操作は、「乗組員の操作」の設定にかかわらず、カードであなたが承認してから実行されます。`;
       case "ko":
-        return `정책이 권한 우회와 자동 모드를 모두 꺼 두었기 때문에 Claude Code의 먼저 묻기 모드에서 작업합니다. Claude Code가 묻는 각 작업에는 ‘선원들의 동작’ 설정에 따라 Infinitary가 답합니다.`;
+        return `정책이 권한 우회와 자동 모드를 모두 꺼 두었기 때문에 Claude Code의 먼저 묻기 모드에서 작업합니다. 읽기와 작업 사본 안의 편집은 실행됩니다. 그 밖의 작업은 ‘선원들의 동작’ 설정과 관계없이 카드에서 내가 허락한 뒤에만 실행됩니다.`;
       case "pt-BR":
-        return `Eles trabalham no modo de perguntar antes do Claude Code, porque a política desativa tanto o bypass de permissões quanto o modo automático. O Infinitary responde a cada ação sobre a qual o Claude Code pergunta conforme a sua configuração de Ações da tripulação.`;
+        return `Eles trabalham no modo de perguntar antes do Claude Code, porque a política desativa tanto o bypass de permissões quanto o modo automático. Leituras e edições dentro da cópia de trabalho são executadas; qualquer outra ação só é executada depois do seu sim em um cartão, seja qual for a sua configuração de Ações da tripulação.`;
       case "ru":
-        return `Они работают в режиме «сначала спрашивать» Claude Code, потому что политика отключает и обход разрешений, и автоматический режим. На каждое действие, о котором спрашивает Claude Code, Infinitary отвечает по вашей настройке действий экипажа.`;
+        return `Они работают в режиме «сначала спрашивать» Claude Code, потому что политика отключает и обход разрешений, и автоматический режим. Чтение и правки внутри рабочей копии выполняются; любое другое действие выполняется только после вашего согласия на карточке, какой бы ни была ваша настройка действий экипажа.`;
       case "vi":
-        return `Họ làm việc ở chế độ hỏi trước của Claude Code, vì chính sách tắt cả chế độ bỏ qua xác nhận quyền lẫn chế độ tự động. Infinitary trả lời từng thao tác mà Claude Code hỏi theo cài đặt thao tác của thủy thủ đoàn của bạn.`;
+        return `Họ làm việc ở chế độ hỏi trước của Claude Code, vì chính sách tắt cả chế độ bỏ qua xác nhận quyền lẫn chế độ tự động. Việc đọc và chỉnh sửa bên trong bản làm việc vẫn chạy; mọi thao tác khác chỉ chạy sau khi bạn đồng ý trên một thẻ, dù cài đặt thao tác của thủy thủ đoàn của bạn là gì.`;
       case "zh-Hans":
-        return `由于该策略同时关闭了权限绕过和自动模式，它们在 Claude Code 的先询问模式下工作。Claude Code 询问的每个操作，都由 Infinitary 按你的船员操作设置来回答。`;
+        return `由于该策略同时关闭了权限绕过和自动模式，它们在 Claude Code 的先询问模式下工作。读取和工作副本内的编辑会执行；其他每个操作都要在你于卡片上同意后才会执行，无论你的船员操作设置如何。`;
       case "zh-Hant":
-        return `由於該政策同時關閉了權限繞過和自動模式，它們在 Claude Code 的先問過你模式下工作。Claude Code 詢問的每個操作，都由 Infinitary 依你的船員操作設定來回答。`;
+        return `由於該政策同時關閉了權限繞過和自動模式，它們在 Claude Code 的先問過你模式下工作。讀取和工作副本內的編輯會執行；其他每個操作都要在你於卡片上同意後才會執行，無論你的船員操作設定如何。`;
       case "en-XA":
-        return `[Ţĥéý ŵöŕķ îñ Çļáûðé Çöðé'š ášķ-ƒîŕšţ ɱöðé, ƀéçáûšé ţĥé þöļîçý ţûŕñš öƒƒ ƀöţĥ þéŕɱîššîöñ ƀýþášš áñð áûţö ɱöðé. Îñƒîñîţáŕý áñšŵéŕš éáçĥ áçţîöñ Çļáûðé Çöðé ášķš áƀöûţ ûñðéŕ ýöûŕ Çŕéŵ áçţîöñš šéţţîñĝ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ţĥéý ŵöŕķ îñ Çļáûðé Çöðé'š ášķ-ƒîŕšţ ɱöðé, ƀéçáûšé ţĥé þöļîçý ţûŕñš öƒƒ ƀöţĥ þéŕɱîššîöñ ƀýþášš áñð áûţö ɱöðé. Ŕéáðš áñð éðîţš îñšîðé ţĥé ŵöŕķîñĝ çöþý ŕûñ; éṽéŕý öţĥéŕ áçţîöñ ŕûñš öñļý áƒţéŕ ýöûŕ ýéš öñ á çáŕð, ŵĥáţéṽéŕ ýöûŕ Çŕéŵ áçţîöñš šéţţîñĝ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮They work in Claude Code's ask-first mode, because the policy turns off both permission bypass and auto mode. Infinitary answers each action Claude Code asks about under your Crew actions setting.‬`;
+        return `‮They work in Claude Code's ask-first mode, because the policy turns off both permission bypass and auto mode. Reads and edits inside the working copy run; every other action runs only after your yes on a card, whatever your Crew actions setting.‬`;
     }
-    return `They work in Claude Code's ask-first mode, because the policy turns off both permission bypass and auto mode. Infinitary answers each action Claude Code asks about under your Crew actions setting.`;
+    return `They work in Claude Code's ask-first mode, because the policy turns off both permission bypass and auto mode. Reads and edits inside the working copy run; every other action runs only after your yes on a card, whatever your Crew actions setting.`;
   }
   function settingsClaudePolicyCrewAuto() {
     switch (currentLanguage()) {

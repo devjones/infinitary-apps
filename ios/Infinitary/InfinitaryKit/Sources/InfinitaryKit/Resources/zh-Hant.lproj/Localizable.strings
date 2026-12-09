@@ -4188,7 +4188,7 @@
 "settingsClaudePolicyAskFirstMode" = "先問過你模式";
 "settingsClaudePolicyAutoMode" = "自動模式";
 "settingsClaudePolicyCrew" = "Claude 船員";
-"settingsClaudePolicyCrewAskFirst" = "由於該政策同時關閉了權限繞過和自動模式，它們在 Claude Code 的先問過你模式下工作。Claude Code 詢問的每個操作，都由 Infinitary 依你的船員操作設定來回答。";
+"settingsClaudePolicyCrewAskFirst" = "由於該政策同時關閉了權限繞過和自動模式，它們在 Claude Code 的先問過你模式下工作。讀取和工作副本內的編輯會執行；其他每個操作都要在你於卡片上同意後才會執行，無論你的船員操作設定如何。";
 "settingsClaudePolicyCrewAuto" = "由於該政策關閉了權限繞過，它們在 Claude Code 的自動模式下工作。Claude Code 自己的審查器代替 Infinitary 的審查器檢查每個操作，被它扣下的操作要在你於卡片上同意後才會執行。";
 "settingsClaudePolicyFirstMate" = "Claude 大副";
 "settingsClaudePolicyFirstMateStopped" = "由於該政策還只接受它自己的權限規則，大副的工具會被拒絕。請讓該政策的管理員允許自動模式，或選擇非 Claude 的模型。";

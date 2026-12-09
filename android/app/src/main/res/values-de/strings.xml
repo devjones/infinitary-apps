@@ -4910,7 +4910,7 @@
     <string name="settingsClaudePolicyAskFirstMode">Vorher-fragen-Modus</string>
     <string name="settingsClaudePolicyAutoMode">Automatischer Modus</string>
     <string name="settingsClaudePolicyCrew">Claude-Crewmitglieder</string>
-    <string name="settingsClaudePolicyCrewAskFirst">Sie arbeiten im Vorher-fragen-Modus von Claude Code, weil die Richtlinie sowohl das Umgehen von Berechtigungen als auch den automatischen Modus ausschaltet. Infinitary beantwortet jede Aktion, nach der Claude Code fragt, gemäß deiner Einstellung für Crew-Aktionen.</string>
+    <string name="settingsClaudePolicyCrewAskFirst">Sie arbeiten im Vorher-fragen-Modus von Claude Code, weil die Richtlinie sowohl das Umgehen von Berechtigungen als auch den automatischen Modus ausschaltet. Lesen und Bearbeitungen in der Arbeitskopie laufen; jede andere Aktion läuft erst nach deinem Ja auf einer Karte, egal wie deine Einstellung für Crew-Aktionen ist.</string>
     <string name="settingsClaudePolicyCrewAuto">Sie arbeiten im automatischen Modus von Claude Code, weil die Richtlinie das Umgehen von Berechtigungen ausschaltet. Der eigene Prüfer von Claude Code prüft jede Aktion anstelle des Prüfers von Infinitary, und eine Aktion, die er zurückhält, läuft erst nach deinem Ja auf einer Karte.</string>
     <string name="settingsClaudePolicyFirstMate">Erster Offizier auf Claude</string>
     <string name="settingsClaudePolicyFirstMateStopped">Seine Werkzeuge werden abgelehnt, weil die Richtlinie außerdem nur ihre eigenen Berechtigungsregeln akzeptiert. Bitte ihren Administrator, den automatischen Modus zu erlauben, oder wähle ein Modell, das nicht Claude ist.</string>

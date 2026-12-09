@@ -4188,7 +4188,7 @@
 "settingsClaudePolicyAskFirstMode" = "Mode demander d’abord";
 "settingsClaudePolicyAutoMode" = "Mode automatique";
 "settingsClaudePolicyCrew" = "Équipiers Claude";
-"settingsClaudePolicyCrewAskFirst" = "Ils travaillent dans le mode « demander d’abord » de Claude Code, car la politique désactive à la fois le contournement des autorisations et le mode automatique. Infinitary répond à chaque action que Claude Code demande selon votre réglage Actions de l’équipage.";
+"settingsClaudePolicyCrewAskFirst" = "Ils travaillent dans le mode « demander d’abord » de Claude Code, car la politique désactive à la fois le contournement des autorisations et le mode automatique. Les lectures et les modifications dans la copie de travail s’exécutent ; toute autre action ne s’exécute qu’après votre oui sur une carte, quel que soit votre réglage Actions de l’équipage.";
 "settingsClaudePolicyCrewAuto" = "Ils travaillent dans le mode automatique de Claude Code, car la politique désactive le contournement des autorisations. Le propre vérificateur de Claude Code contrôle chaque action à la place de celui d’Infinitary, et une action qu’il retient ne s’exécute qu’après votre oui sur une carte.";
 "settingsClaudePolicyFirstMate" = "Second sur Claude";
 "settingsClaudePolicyFirstMateStopped" = "Ses outils sont refusés, car la politique n’accepte en outre que ses propres règles d’autorisation. Demandez à son administrateur d’autoriser le mode automatique, ou choisissez un modèle qui n’est pas Claude.";
