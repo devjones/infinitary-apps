@@ -49,6 +49,7 @@ import {
   SECRET_BRING_WORDS,
   SECRETS_CHECK_WORDS,
   SECRETS_ELSEWHERE_HELP,
+  SECRETS_STATUS_WORDS,
 } from "../secrets/commandWords";
 import {
   type Injection,
@@ -1258,7 +1259,18 @@ export class AxiChannel {
           const bring = await secrets.bringStatus?.(id);
           if (bring) return { bring };
           const receipt = await secrets.status(id);
-          return receipt ? { receipt } : { unavailable: true };
+          if (receipt) return { receipt };
+          // An ask answers by the id it was asked with: waiting, or how it ended, never a value.
+          const ask = await secrets.askStatus?.(id);
+          if (ask)
+            return ask.state === "waiting" ? { ask, help: SECRET_ASK_WORDS.waiting } : { ask };
+          return {
+            unknown: id,
+            help:
+              secrets.ask && !secrets.askStatus
+                ? SECRETS_STATUS_WORDS.askNotRead
+                : SECRETS_STATUS_WORDS.unknown,
+          };
         }
         case "secrets.ask": {
           if (!secrets.ask) return { unavailable: true, help: SECRET_ASK_WORDS.notHere };

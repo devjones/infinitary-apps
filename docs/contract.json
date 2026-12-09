@@ -135437,6 +135437,24 @@
                       "id"
                     ],
                     "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "op": {
+                        "type": "string",
+                        "const": "status"
+                      },
+                      "id": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "required": [
+                      "op",
+                      "id"
+                    ],
+                    "additionalProperties": false
                   }
                 ]
               }
@@ -135557,6 +135575,123 @@
             },
             "required": [
               "withdrawn"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "status": {
+                "anyOf": [
+                  {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "ask": {
+                            "type": "string"
+                          },
+                          "state": {
+                            "type": "string",
+                            "const": "waiting"
+                          }
+                        },
+                        "required": [
+                          "ask",
+                          "state"
+                        ]
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "ask": {
+                            "type": "string"
+                          },
+                          "state": {
+                            "type": "string",
+                            "const": "kept"
+                          },
+                          "secrets": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "ref": {
+                                  "type": "string",
+                                  "minLength": 1
+                                },
+                                "name": {
+                                  "type": "string"
+                                },
+                                "place": {
+                                  "type": "string"
+                                },
+                                "version": {
+                                  "type": "integer",
+                                  "minimum": -9007199254740991,
+                                  "maximum": 9007199254740991
+                                }
+                              },
+                              "required": [
+                                "ref",
+                                "name",
+                                "place",
+                                "version"
+                              ]
+                            }
+                          }
+                        },
+                        "required": [
+                          "ask",
+                          "state",
+                          "secrets"
+                        ]
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "ask": {
+                            "type": "string"
+                          },
+                          "state": {
+                            "type": "string",
+                            "const": "not-kept"
+                          }
+                        },
+                        "required": [
+                          "ask",
+                          "state"
+                        ]
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "ask": {
+                            "type": "string"
+                          },
+                          "state": {
+                            "type": "string",
+                            "const": "withdrawn"
+                          },
+                          "why": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "ask",
+                          "state",
+                          "why"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "status"
             ]
           }
         ]

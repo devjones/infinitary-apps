@@ -1473,6 +1473,7 @@ export class SecretsSettings {
       status: async (request: string) => (await this.ready())?.requests.status(request),
       ask: (input: SecretAskInput) => this.askToKeep(context.task, input),
       cancelAsk: (id: string) => this.cancelAsk(context.task, id),
+      askStatus: (id: string) => this.asks.askStatus(context.task, id),
       cancel: async (request: string) => {
         const owner = await this.ready();
         // The caller receives its cancellation directly; other requesters still need the result.
@@ -1514,6 +1515,7 @@ export class SecretsSettings {
    */
   async askElsewhere(task: string, input: PlacedSecretAskInput): Promise<PlacedSecretAskAnswer> {
     if (input.op === "cancel") return { withdrawn: this.cancelAsk(task, input.id) };
+    if (input.op === "status") return { status: this.asks.askStatus(task, input.id) ?? null };
     const { op: _op, ...ask } = input;
     return { ask: await this.askToKeep(task, ask) };
   }

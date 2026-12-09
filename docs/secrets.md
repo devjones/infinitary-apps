@@ -45,7 +45,8 @@ On an older one, `inject`, `status` and `cancel` answer `unavailable` with a fix
 The example neither approves that script nor reads a secret.
 The channel adds the calling shell's working folder as the request's working directory, which the recipient binds like any other fact and which never grants authority.
 A request may name a slash-rooted folder or a fully qualified Windows drive path; the recipient checks the folder on the computer where the program would run.
-`status <request>` reads a receipt and never executes again; `cancel <request>` withdraws unused authority.
+`status <request>` reads a receipt and never executes again, or a bring's or an ask's state by the id it was made with; an id the task never used answers `unknown` with words saying so, never a bare `unavailable` (`SECRETS_STATUS_WORDS`, `commandWords.ts`).
+`cancel <request>` withdraws unused authority.
 `check --env '<references>' -- <program> [args...]` is the crew's pre-check (see "The crew's pre-check").
 Help and version use the ordinary runtime; unknown flags and unsupported commands refuse.
 `ask` asks the captain to keep a secret by name, place and reason ("Asking to keep a secret").
@@ -337,6 +338,9 @@ A computer without the change keeps its `ask` answering `unavailable` with words
 The first mate asks the same way with its `ask_secret` tool, whose `how` is the same how-to.
 `SecretsSettings.askToKeep` answers at once: `waiting` while the card asks, `kept` with each reference when every secret it names is already kept under that name and place, so no card goes up, or `unavailable` with words where Secrets is not offered or the secret it replaces cannot be read.
 Asking again with a waiting ask's id raises nothing new, and `cancel <ask>` (or `ask_secret` with `cancel`) withdraws it.
+`status <ask>` reads the task's own ask by that id (`SecretAsks.askStatus`): `waiting`, or how it ended, `kept` with each reference, `not-kept` or `withdrawn` with why, never a value.
+An ended ask's outcome is remembered only until the app restarts, since it already reached the asker's inbox once.
+A task on a computer that runs work reads it from the home with the work route's `status` order when the home lists `secret-ask-status`; with an older home, `status` answers that an ask's state cannot be read from that computer.
 A waiting ask is kept in `<userData>/secret-asks.json`, which holds names, places, reasons, how-tos and references and never a value (`SecretAskBook`, `asks.ts`); after a restart each comes back with new passes, and a closed task's ask ends.
 `SecretsSettings` answers each ask through `SecretAsks` (`askToKeep.ts`), which raises the ask's card and spends its Save with the controller's own passes and protected owner.
 

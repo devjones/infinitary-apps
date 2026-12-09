@@ -582,6 +582,7 @@
         "!src/core/axi/channel.test.ts",
         "!src/core/axi/windowsLauncher.integration.test.ts",
         "!src/core/axi/secretTaskFolder.test.ts",
+        "!src/core/axi/secretAskStatus.test.ts",
         "!src/core/axi/captainCommands.test.ts",
         "!src/core/integrations/providers/inbox.test.ts",
         "!src/core/secrets/protected.test.ts",

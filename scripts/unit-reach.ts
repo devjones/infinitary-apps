@@ -701,12 +701,12 @@ const CONTRACT_DEPENDENCIES: ReadonlyArray<{
     owns: (path) => path === "scripts/publish-downloads.ts" || path === "scripts/release-storage.mjs",
     readers: ["tests/release-workflows-handoff.test.ts"],
   },
-  // The secret task folder test builds the command process into one bundle and
+  // The secret task folder and ask status tests build the command process into one bundle and
   // forks it, so every file the bundle inlines is read at run time: a change that
   // pulled SQLite into the bundle failed merge batch #338 (INF-8265, repaired by INF-8390).
   {
     owns: (path, root) => axiProcessBundle(root).has(path),
-    readers: ["src/core/axi/secretTaskFolder.test.ts"],
+    readers: ["src/core/axi/secretTaskFolder.test.ts", "src/core/axi/secretAskStatus.test.ts"],
   },
   // The protected Secrets owner keeps its brokered uses and the archives it
   // seals for a backup, a copy or a move in owners behind its own methods, a

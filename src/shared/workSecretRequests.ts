@@ -51,7 +51,8 @@ export const secretWorkRequests = {
   /**
    * The Secrets command's ask to keep a secret there, raised on the home's
    * own card (`secret-asks-elsewhere.md`; docs/secrets.md, "Asking to keep a
-   * secret"): names, places, a reason and the asker's id, or a withdrawal,
+   * secret"): names, places, a reason and the asker's id, a withdrawal or a
+   * status read (`secret-ask-status.md`),
    * never a value. Asked again with a waiting ask's id, it raises nothing new.
    */
   "inf:work:secret-ask": {
