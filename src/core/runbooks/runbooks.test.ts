@@ -552,10 +552,11 @@ describe("runbooks over existing prompt and skill doors", () => {
     const personal = join(scratchDir("inf-locked-copy-"), "runbooks");
     let locks: PolicyLocks = {};
     let allowed = true;
+    let installed: string[] = [];
     const books = new Runbooks(
       root,
       settings,
-      () => [],
+      () => installed,
       personal,
       () => [],
       () => allowed,
@@ -598,6 +599,30 @@ describe("runbooks over existing prompt and skill doors", () => {
     // A built-in the policy locks off stays off even then.
     locks = { "my-workflows": true, sequences: false };
     expect(switches(books)).toMatchObject({ sequences: false, "my-workflows": false });
+
+    // An installed runbook the policy locks on keeps the built-in off even
+    // while personal runbooks are off and the person's own copy of it is on:
+    // the row, the refusal and what serves agree.
+    const team = join(scratchDir("inf-locked-installed-"), "team-workflows");
+    cpSync(join(personal, "my-workflows"), team, { recursive: true });
+    const manifest = JSON.parse(readFileSync(join(team, "runbook.json"), "utf8"));
+    writeFileSync(
+      join(team, "runbook.json"),
+      JSON.stringify({ ...manifest, id: "team-workflows", name: "Team workflows" }),
+    );
+    installed = [team];
+    settings.setRunbookStates({ ...settings.getRunbookStates(), "my-workflows": true });
+    locks = { "team-workflows": true };
+    expect(switches(books)).toMatchObject({
+      sequences: false,
+      "team-workflows": true,
+      "my-workflows": false,
+    });
+    expect(books.list().find((book) => book.id === "sequences")).toMatchObject({
+      enabled: false,
+      policyReplacedBy: "Team workflows",
+    });
+    expect(() => books.set("sequences", true)).toThrow(PolicyLocked);
   });
 
   // The same rule for one task whose computer's own policy turns them off:

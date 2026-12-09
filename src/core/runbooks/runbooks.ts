@@ -545,11 +545,11 @@ export class Runbooks {
    * Each built-in kept off because a runbook the policy locks on replaces it,
    * by the built-in's id, with that runbook: its switch shows why and refuses
    * a change. A personal replacement counts only while personal runbooks may
-   * serve, since otherwise the built-in serves in its place.
+   * serve, since otherwise the built-in serves in its place. `list`, `set`
+   * and serving all read this one map, so a row never contradicts what serves.
    */
-  private replacedByLock(entries: Entry[]): Map<string, Entry> {
+  private replacedByLock(entries: Entry[], personal = this.personalAllowed()): Map<string, Entry> {
     const locks = this.locks();
-    const personal = this.personalAllowed();
     const kept = new Map<string, Entry>();
     for (const entry of entries) {
       const replaced = entry.manifest.replaces;
@@ -571,20 +571,19 @@ export class Runbooks {
    */
   private servedStates(entries: Entry[], personal = true): Record<string, boolean> {
     const locks = this.locks();
+    const allowed = personal && this.personalAllowed();
     const states = { ...this.settings.getRunbookStates(), ...locks };
-    for (const { manifest } of entries) {
-      const replaced = manifest.replaces;
-      if (locks[manifest.id] === true && replaced && !Object.hasOwn(locks, replaced))
-        states[replaced] = false;
-    }
-    if (personal && this.personalAllowed()) return states;
+    const kept = this.replacedByLock(entries, allowed);
+    for (const replaced of kept.keys()) states[replaced] = false;
+    if (allowed) return states;
     const served = { ...states };
     for (const { manifest, source } of entries) {
       if (source !== "personal") continue;
       if (
         (states[manifest.id] ?? !manifest.startsOff) &&
         manifest.replaces &&
-        !Object.hasOwn(locks, manifest.replaces)
+        !Object.hasOwn(locks, manifest.replaces) &&
+        !kept.has(manifest.replaces)
       )
         served[manifest.replaces] = true;
     }
