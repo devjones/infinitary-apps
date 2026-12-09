@@ -7,7 +7,7 @@ import { SECRET_DEVICE_WORDS, SECRETS_WORDS } from "../../src/shared/secrets";
 import { scratchDir } from "../helpers/scratchDirs";
 import type { LaunchedApp } from "./launch";
 import { resizeWindow } from "./layout";
-import { regionShot, windowShot } from "./pictures";
+import { heroShot, regionShot, windowShot } from "./pictures";
 import { launchSecrets, type SecretsJourneyGlobal } from "./secretsHarness";
 import { shownCard, shownEntry } from "./stack";
 import { MAC_ONLY_TAG } from "./tags";
@@ -57,18 +57,20 @@ test("an approving Mac's window allows a task's series of seven runs with one pr
   try {
     const confirmations = (app: LaunchedApp["app"]) =>
       app.evaluate(() => (globalThis as SecretsJourneyGlobal).secretsJourney.confirmations);
-    const ref = await pro.app.evaluate(async (_electron, label) => {
-      const view = await (
-        globalThis as SecretsJourneyGlobal
-      ).secretsJourney.core.services.secrets.put({
-        label,
-        value: "invented-release-signing-value",
-        expectedVersion: 0,
-        expectedRevision: null,
-        environment: "",
-      });
-      return view.entries.find((entry) => entry.label === label)?.ref ?? "";
-    }, LABEL);
+    const ref = await pro.app.evaluate(
+      (_electron, label) =>
+        (globalThis as SecretsJourneyGlobal).secretsJourney.onTurn(async ({ services }) => {
+          const view = await services.secrets.put({
+            label,
+            value: "invented-release-signing-value",
+            expectedVersion: 0,
+            expectedRevision: null,
+            environment: "",
+          });
+          return view.entries.find((entry) => entry.label === label)?.ref ?? "";
+        }),
+      LABEL,
+    );
 
     const invite = await pro.page.evaluate(() => window.infinitary.devices.invite({ kind: "mac" }));
     air = await launchSecrets({
@@ -113,19 +115,19 @@ test("an approving Mac's window allows a task's series of seven runs with one pr
     /** One run of the script from `task`, as a crewmate's tool asks it; answers its receipt's state. */
     const run = (task: { id: string; title: string }, n: number) =>
       pro.app.evaluate(
-        async (_electron, { ref, task, n, cwd }) => {
-          const services = (globalThis as SecretsJourneyGlobal).secretsJourney.core.services;
-          if (!services.tasks.get(task.id))
-            services.tasks.create({ ...task, prompt: task.title, repoId: null });
-          const receipt = await services.secrets.commandFor({ task: task.id }).inject({
-            id: `${task.id}-${n}`,
-            reason: task.title,
-            cwd,
-            argv: ["/bin/sh", "upload.sh", `--run-${n}`],
-            env: { KEY: ref },
-          });
-          return receipt.state;
-        },
+        (_electron, { ref, task, n, cwd }) =>
+          (globalThis as SecretsJourneyGlobal).secretsJourney.onTurn(async ({ services }) => {
+            if (!services.tasks.get(task.id))
+              services.tasks.create({ ...task, prompt: task.title, repoId: null });
+            const receipt = await services.secrets.commandFor({ task: task.id }).inject({
+              id: `${task.id}-${n}`,
+              reason: task.title,
+              cwd,
+              argv: ["/bin/sh", "upload.sh", `--run-${n}`],
+              env: { KEY: ref },
+            });
+            return receipt.state;
+          }),
         { ref, task, n, cwd },
       );
 
@@ -143,11 +145,17 @@ test("an approving Mac's window allows a task's series of seven runs with one pr
         card.getByRole("button", { name: SECRETS_WORDS.always, exact: true }),
       ).toHaveCount(0);
       await regionShot(shownEntry(win.page), test.info().outputPath("window-task-card.png"));
+      await heroShot(win.app, win.page, {
+        region: shownEntry(win.page),
+        name: "secret-task-yes-on-devices",
+        dir: test.info().outputPath("hero"),
+      });
       await pressKey(card.getByRole("button", { name: SECRETS_WORDS.task, exact: true }), "Enter");
       await expect.poll(runs, { timeout: 30_000 }).toEqual(["--run-1"]);
       for (let n = 2; n <= 7; n++) expect(["executing", "completed"]).toContain(await run(TASK, n));
+      // Runs 2-7 start once the run before has begun, so two can note in either order.
       await expect
-        .poll(runs, { timeout: 30_000 })
+        .poll(() => runs().sort(), { timeout: 30_000 })
         .toEqual([1, 2, 3, 4, 5, 6, 7].map((n) => `--run-${n}`));
       await expect(card.getByRole("button", { name: SECRETS_WORDS.task, exact: true })).toHaveCount(
         0,

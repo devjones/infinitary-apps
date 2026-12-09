@@ -145,7 +145,8 @@ export function phoneSecretUses(
     command: (route: string) => routes[route]?.(),
     /** Each shared-card row's script that ran with the key, sorted. */
     rows: () => (existsSync(ran) ? readFileSync(ran, "utf8").trim().split("\n").sort() : []),
-    /** Each series run's script that ran with the key, in the order they ran. */
-    series: () => (existsSync(seriesRan) ? readFileSync(seriesRan, "utf8").trim().split("\n") : []),
+    /** Each series run's script that ran with the key, sorted: runs 2-7 start once the run before began, so two can note in either order. */
+    series: () =>
+      existsSync(seriesRan) ? readFileSync(seriesRan, "utf8").trim().split("\n").sort() : [],
   };
 }
