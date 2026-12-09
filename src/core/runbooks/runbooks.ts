@@ -553,7 +553,8 @@ export class Runbooks {
     const kept = new Map<string, Entry>();
     for (const entry of entries) {
       const replaced = entry.manifest.replaces;
-      if (locks[entry.manifest.id] !== true || !replaced || Object.hasOwn(locks, replaced)) continue;
+      if (locks[entry.manifest.id] !== true || !replaced || Object.hasOwn(locks, replaced))
+        continue;
       if (entry.source === "personal" && !personal) continue;
       if (!kept.has(replaced)) kept.set(replaced, entry);
     }

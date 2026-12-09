@@ -153772,6 +153772,38 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Not used: your organization turned off your own runbooks, your copies of built-in runbooks included. A built-in runbook your copy replaced is used in its place.`;
   }
+  function settingsRunbooksReplacedByPolicy(input2) {
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `متوقف: تُبقي مؤسستك دليل التشغيل ${name} قيد التشغيل مكانه. لا يمكن تغيير ذلك هنا.`;
+      case "de":
+        return `Aus: Deine Organisation hält stattdessen den Leitfaden ${name} eingeschaltet. Das lässt sich hier nicht ändern.`;
+      case "es":
+        return `Desactivado: tu organización mantiene activado el manual ${name} en su lugar. No se puede cambiar aquí.`;
+      case "fr":
+        return `Désactivée : votre organisation garde la procédure ${name} activée à sa place. Cela ne peut pas être modifié ici.`;
+      case "ja":
+        return `オフ: 組織が代わりにランブック「${name}」をオンにしています。ここでは変更できません。`;
+      case "ko":
+        return `꺼짐: 조직이 대신 ${name} 런북을 켜 두었어요. 여기서는 바꿀 수 없어요.`;
+      case "pt-BR":
+        return `Desativado: sua organização mantém o manual ${name} ativado no lugar dele. Não é possível alterar isso aqui.`;
+      case "ru":
+        return `Выключено: ваша организация держит включённым руководство «${name}» вместо него. Здесь это изменить нельзя.`;
+      case "vi":
+        return `Tắt: tổ chức của bạn giữ quy trình ${name} bật thay cho nó. Không thể thay đổi ở đây.`;
+      case "zh-Hans":
+        return `已关闭：你的组织保持“${name}”操作手册开启以代替它。无法在此更改。`;
+      case "zh-Hant":
+        return `已關閉：你的組織保持「${name}」作業手冊開啟以取代它。無法在此變更。`;
+      case "en-XA":
+        return `[Öƒƒ: ýöûŕ öŕĝáñîžáţîöñ ķééþš ţĥé ${name} ŕûñƀööķ öñ îñ îţš þļáçé. Îţ çáññöţ ƀé çĥáñĝéð ĥéŕé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Off: your organization keeps the ‬${name}‮ runbook on in its place. It cannot be changed here.‬`;
+    }
+    return `Off: your organization keeps the ${name} runbook on in its place. It cannot be changed here.`;
+  }
   function settingsRunbooksView() {
     switch (currentLanguage()) {
       case "ar":
@@ -201636,6 +201668,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsRunbooksOpenFolder,
     settingsRunbooksPanels,
     settingsRunbooksPersonalPolicy,
+    settingsRunbooksReplacedByPolicy,
     settingsRunbooksView,
     settingsRunbooksViewLabel,
     settingsRunbooksYours,
@@ -207288,6 +207321,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsRunbooksOpenFolder": [],
     "settingsRunbooksPanels": ["panels"],
     "settingsRunbooksPersonalPolicy": [],
+    "settingsRunbooksReplacedByPolicy": ["name"],
     "settingsRunbooksView": [],
     "settingsRunbooksViewLabel": ["name"],
     "settingsRunbooksYours": [],
