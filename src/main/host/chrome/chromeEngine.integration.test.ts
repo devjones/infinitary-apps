@@ -15,6 +15,7 @@ import {
   type HostPopup,
 } from "@core/host";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { chromiumTempEnv } from "../../../../tests/helpers/browserChromiumTemp";
 import { customApiCaFixture } from "../../../../tests/helpers/customApiCaFixture";
 import { scratchDir } from "../../../../tests/helpers/scratchDirs";
 import {
@@ -252,7 +253,9 @@ function engine(
     platform: process.platform,
     profileDir: join(dir, "profile"),
     downloadsDir: join(dir, "downloads"),
-    env: () => process.env,
+    // What Chrome leaves in its own temporary folder goes with the run's
+    // Chromium folder (tests/helpers/browserChromiumTemp.ts).
+    env: chromiumTempEnv,
     clipboard: NO_CLIPBOARD,
     log: () => undefined,
   });
