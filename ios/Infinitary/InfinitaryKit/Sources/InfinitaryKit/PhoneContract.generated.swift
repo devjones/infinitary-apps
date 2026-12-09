@@ -50,6 +50,7 @@ public enum PhoneContract {
     public static let pastCardFiles = "past-card-files"
     public static let homeMoveReachPhone = "home-move-reach-phone"
     public static let connectionPort = 47623
+    public static let homeAddedAddresses = "home-added-addresses"
     public static let planStepsInBody = "plan-steps-in-body"
     public static let takeBackWindowMs: Double = 60000
     public static let cards = "inf:cards:list"
@@ -170,8 +171,9 @@ public enum PhoneRequest: String, Sendable {
     case sentPicture = "inf:pictures:sent"
     case firstRun = "inf:app:first-run"
     case viewAnswer = "inf:view:answer"
+    case devicesAddedAddressAdd = "inf:devices:added-address:add"
     public var changes: Bool {
-        switch self { case .converse, .run, .pin, .steer, .interrupt, .secretEnroll, .secretDecide, .secretKeep, .secretBring, .signIn, .signInReturn, .signInCancel, .integrationRemove, .keepClient, .integrationCheck, .automationApply, .automationState, .automationPauseAll, .automationSave, .projectConfigure, .runbookSet, .homeUpdateInstall, .homeUpdateLater, .devicesPush, .takeBack, .crewGroupingSet, .viewAnswer: true; default: false }
+        switch self { case .converse, .run, .pin, .steer, .interrupt, .secretEnroll, .secretDecide, .secretKeep, .secretBring, .signIn, .signInReturn, .signInCancel, .integrationRemove, .keepClient, .integrationCheck, .automationApply, .automationState, .automationPauseAll, .automationSave, .projectConfigure, .runbookSet, .homeUpdateInstall, .homeUpdateLater, .devicesPush, .takeBack, .crewGroupingSet, .viewAnswer, .devicesAddedAddressAdd: true; default: false }
     }
 }
 

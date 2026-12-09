@@ -25,6 +25,8 @@ export function phoneMoveReachControls(home: PhoneMoveReachHome) {
   // The core's window asks are its own; the phone's answers to these asks are handed here (`heard`).
   const windows = homeViewWindows(home.workDevices);
   const listeners: ReachListener[] = [];
+  const given: string[] = [];
+  let onGiven: (() => void) | null = null;
   const listening = (port: number) => {
     const own = createKeyIdentity("Test Mac Studio");
     const listener = new ReachListener({
@@ -43,9 +45,13 @@ export function phoneMoveReachControls(home: PhoneMoveReachHome) {
   return {
     /**
      * Hands the phone's `inf:view:answer` to these asks too; the core's own window asks hold none of their ids, and
-     * answer it as they answer any other.
+     * answer it as they answer any other. Notes each address the phone gave the home, which the core keeps or not.
      */
     heard(channel: string, args: unknown, actor: unknown): void {
+      if (channel === "inf:devices:added-address:add" && Array.isArray(args)) {
+        given.push(String(args[0]));
+        onGiven?.();
+      }
       if (channel !== "inf:view:answer" || !Array.isArray(args)) return;
       const [id, answer] = args as [unknown, unknown];
       if (typeof id === "string") windows.answered(id, answer, actor as Parameters<typeof windows.answered>[2]);
@@ -104,6 +110,19 @@ export function phoneMoveReachControls(home: PhoneMoveReachHome) {
             closed: `127.0.0.1:${closed}`,
             moved: `127.0.0.1:${moved}`,
           };
+        }
+        // The phone gives the address once its connection there is in reach, which may come after the page shows it.
+        case "GET reach-another-given": {
+          if (given.length === 0)
+            await new Promise<void>((resolve) => {
+              const limit = setTimeout(resolve, 20_000);
+              onGiven = () => {
+                clearTimeout(limit);
+                resolve();
+              };
+            });
+          onGiven = null;
+          return { given };
         }
         default:
           return undefined;

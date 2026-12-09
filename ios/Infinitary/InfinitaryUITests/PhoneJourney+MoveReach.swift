@@ -51,6 +51,9 @@ extension PhoneJourney {
         XCTAssertTrue(section.waitForAbsence(timeout: 30), app.debugDescription)
         XCTAssertTrue(app.staticTexts[moved].waitForPresence(timeout: 20), app.debugDescription)
         picture("reach-another-reached")
+        // The phone gives the computer the address it kept, as a computer's window does.
+        let given = try await home("reach-another-given", method: "GET")
+        XCTAssertEqual(given["given"] as? [String], [moved], "\(given)")
         closeComputerDetails()
         reach("Live", timeout: 30)
     }

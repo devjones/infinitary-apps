@@ -273,6 +273,10 @@ import Observation
     /// The computer takes this phone's own Tailscale (`phone-tailscale`), said in its welcome (docs/ios.md, "Tailscale
     /// in this app").
     public private(set) var homeTakesPhoneTailscale = false
+    /// The computer keeps an address a device reached it at with its key (`home-added-addresses`), said in its welcome.
+    @ObservationIgnored private var homeKeepsGivenAddresses = false
+    /// The address Try it kept, given to the computer once a connection there is in reach (`giveAddress`).
+    @ObservationIgnored private var giving: String?
     /// Each time a connection's welcome turns In reach, where the phone hands its computer what it holds.
     @ObservationIgnored public var onReached: (() -> Void)?
     /// A card a notification's tap opened before this connection read the computer's cards, shown once it is in reach.
@@ -1196,8 +1200,19 @@ import Observation
         let (outcome, next) = await PhoneMoveReach.tryAddress(text, mac: mac, dial: moveReachDial)
         guard let next, !removed else { return outcome }
         mac = next; onMacChanged?(mac)
+        giving = next.addresses.first
         start()
         return outcome
+    }
+
+    /// Gives the computer the address Try it kept, once, as a computer's window does: only when the connection now in
+    /// reach was dialed there, which the dial pinned to the computer's key, and only to a computer that keeps one.
+    /// A lost answer is not sent again.
+    private func giveAddress() {
+        guard let at = giving else { return }
+        giving = nil
+        guard reachedAddress == at, homeKeepsGivenAddresses, access == "full" else { return }
+        Task { _ = try? await request(.devicesAddedAddressAdd, args: [at], as: PhoneJSON.self) }
     }
 
     public func found(addresses: [String]) {
@@ -1460,6 +1475,7 @@ import Observation
             homeTakesPushes = homeChanges.contains(PhoneContract.phonePush)
             homeTakesWithdrawals = homeChanges.contains(PhoneContract.phonePushWithdraw)
             homeTakesPhoneTailscale = homeChanges.contains(PhoneContract.phoneTailscale)
+            homeKeepsGivenAddresses = homeChanges.contains(PhoneContract.homeAddedAddresses)
             servesPanels = folded || homeChanges.contains(PhonePanelRequest.change)
             servesAppPanels = servesPanels && homeChanges.contains(PhonePanelRequest.appPanelsChange)
             if catchUp == "reload" { resyncOnReach = true }
@@ -1699,7 +1715,7 @@ import Observation
         if reached { reachRoute() }
         contact = "in-reach"
         if missed { missed = false; returns += 1 }
-        if reached { reaches += 1; onSecretsChanged?(); wakeReachWaiters(); handUsage(); onReached?(); readDrafts(); readCrewGrouping()
+        if reached { reaches += 1; onSecretsChanged?(); wakeReachWaiters(); handUsage(); giveAddress(); onReached?(); readDrafts(); readCrewGrouping()
             if resyncOnReach { resyncOnReach = false; onPanelResync?(); for page in readPages.values { page.resync() } }
             conversationReadable = true; readStrip()
             if let id = openOnReach { openOnReach = nil; openCard(id) }
