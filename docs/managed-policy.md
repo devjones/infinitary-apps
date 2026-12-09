@@ -115,6 +115,7 @@ Removing a saved reporting connection is never refused, since it only stops send
 
 Settings > General shows a Set by your organization section only on a computer some source manages, with one read-only row per key a source names: what a switch turns off or limits, or what a list allows only or blocks, and the sources behind it.
 An unreadable source, a source with unknown keys and a source with unknown list items each get a row naming the source.
+Where the organization's managed Claude Code settings name a collector the app can send to, the section shows on that computer too, with a row naming its host as where usage and error reports go (`usage.reporting`'s `managed`; `docs/usage-report.md`, "Errors, the heartbeat and kept batches").
 The rows have no switch; nothing a person does in the app changes them.
 The window reads the policy over `inf:policy:get` and follows the `inf:policy` push.
 

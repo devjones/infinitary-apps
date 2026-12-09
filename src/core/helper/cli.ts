@@ -26,6 +26,7 @@ import type { HostCapabilities, HostChildSpawner, HostTaskBrowser } from "../hos
 import { hostPlatform } from "../platform";
 import type { StandbyLockHost } from "../standby/lock";
 import { createClientTailscaleDialer, isTailscaleEnabledInDir } from "../tailscale/clientDialer";
+import { createOrgTelemetry } from "../usageReport/createOrgTelemetry";
 import { adoptBundledGit, type BundledGitApp } from "../workspace/bundledGit";
 import {
   agentProbe,
@@ -68,7 +69,7 @@ export type CliContext = Pick<
   HostCapabilities,
   "mediaProbe" | "typefaceProbe" | "resourceMemory" | "diskDiscovery" | "setAsideProcess"
 > &
-  Partial<Pick<HostCapabilities, "keychain">> & {
+  Partial<Pick<HostCapabilities, "keychain" | "processesGone">> & {
     source?: import("../selfSource/resolve").SelfSourceReader;
     version: string;
     /** Which build it runs (`buildIdentityOf`), which its hello tells the home. */
@@ -539,6 +540,8 @@ export async function runCli(args: readonly string[], context: CliContext): Prom
         dialTailscale: workTailscale.dial,
         tailscale: workTailscale,
         appVersion: context.version,
+        ...(context.processesGone ? { processesGone: context.processesGone } : {}),
+        orgTelemetry: createOrgTelemetry,
         ...(context.build ? { build: context.build } : {}),
         ...(context.appDir && runsSourceBuild(dataDir, context.appDir, place.packaged)
           ? { sourceRun: context.appDir }

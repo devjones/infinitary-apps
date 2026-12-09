@@ -90,8 +90,12 @@ const MESSAGES: Record<string, Record<string, [number, Shape]>> = {
     name: [1, "string"],
     description: [2, "string"],
     unit: [3, "string"],
+    gauge: [5, { message: "Gauge" }],
     sum: [7, { message: "Sum" }],
     histogram: [9, { message: "Histogram" }],
+  },
+  Gauge: {
+    dataPoints: [1, { message: "NumberDataPoint", repeated: true }],
   },
   Sum: {
     dataPoints: [1, { message: "NumberDataPoint", repeated: true }],

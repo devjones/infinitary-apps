@@ -13,7 +13,7 @@ source:
   "#integrations-you-connect":
     "dd7b886dec3befd4"
   "#your-companys-usage-reporting":
-    "66757e1c14178b2d"
+    "d89b26af05e94722"
   "#your-own-usage-reporting":
     "d2c1673e20be1e05"
   "#update-checks":
@@ -85,6 +85,11 @@ Réglages → **Utilisation** indique où il va.
 Si cet endroit continue de refuser l’utilisation de votre équipage, ou s’il est impossible de le joindre, cette ligne le dit à la place.
 Une configuration que l’administrateur de votre entreprise gère pour tout l’ordinateur atteint Claude Code directement, comme avant, et Infinitary y envoie aussi le travail de tout autre modèle, de la même façon.
 C’est vrai quelle que soit la façon dont la configuration envoie son utilisation : par HTTP, en JSON ou en protobuf, ou par gRPC.
+Infinitary envoie aussi à cette configuration chaque étape échouée du travail de votre second et de votre équipage, chaque tâche qui se termine en échec et chaque arrêt inattendu d’une partie de l’app, avec la tâche, le modèle, le type d’échec, ainsi que le nom et le compte de l’ordinateur.
+Les mots de l’erreur eux-mêmes ne partent que si cette configuration envoie le détail des outils, clés masquées.
+Toutes les quelques minutes, il envoie aussi que l’app tourne, avec le nom et le compte de l’ordinateur, sa version et ce que la politique de votre organisation désactive.
+Si cet endroit est injoignable, Infinitary garde sur l’ordinateur ce qu’il enverrait jusqu’à 7 jours, et Réglages → **Utilisation** le précise.
+Réglages → **Général** nomme cet endroit sous **Défini par votre organisation**, et chacun de vos autres ordinateurs envoie ses propres erreurs à la configuration gérée sur lui.
 
 ## Vos propres rapports d’utilisation {#your-own-usage-reporting}
 

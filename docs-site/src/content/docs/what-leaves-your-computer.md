@@ -58,6 +58,11 @@ Settings → **Usage** names where it goes.
 If that place keeps turning your crew's usage away, or cannot be reached, that line says so instead.
 A setup your company's administrator manages for the whole computer reaches Claude Code directly, as it always did, and Infinitary sends every other model's work there too, the same way.
 This holds whichever way the setup sends its usage: over HTTP, as JSON or protobuf, or over gRPC.
+Infinitary also sends that setup each failed step of your first mate's and your crew's work, each task that ends failed and each time part of the app stops unexpectedly, with the task, the model, the kind of failure, and the computer's name and account.
+The error's own words go only when that setup sends tool details, with keys hidden.
+Every few minutes it also sends that the app is running, with the computer's name and account, its version and what your organization's policy turns off.
+If that place cannot be reached, Infinitary keeps what it would send on the computer for up to 7 days, and Settings → **Usage** says so.
+Settings → **General** names that place under **Set by your organization**, and each of your other computers sends its own errors to the setup managed there.
 
 ## Your own usage reporting
 

@@ -345,7 +345,7 @@
     {
       "name": "usageReport",
       "path": "src/core/usageReport",
-      "about": "Infinitary's own usage report, one format per destination",
+      "about": "Infinitary's own usage report, one format per destination, and the errors and heartbeat an administrator's managed setup gets",
       "group": "The app's upkeep"
     }
   ],
@@ -2127,7 +2127,17 @@
     {
       "from": "usageReport",
       "to": "usage collectors",
-      "why": "sends usage in each one's format, and the person's words to their own when they turn them on"
+      "why": "sends usage in each one's format, the person's words to their own when they turn them on, and errors and a heartbeat, kept on disk until taken, to an administrator's managed one"
+    },
+    {
+      "from": "usageReport",
+      "to": "session",
+      "why": "hears each failed turn of the sessions this computer's own factories open"
+    },
+    {
+      "from": "helper",
+      "to": "usageReport",
+      "why": "sends that computer's own errors and heartbeat to its managed collector"
     },
     {
       "from": "antigravity",

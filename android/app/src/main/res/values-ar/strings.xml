@@ -6495,6 +6495,8 @@
     <string name="settingsPolicyRefused">مضبوط من مؤسستك على هذا الحاسوب: %1$s. لا يمكن تغييره هنا.</string>
     <string name="settingsPolicyRemote">الاتصالات من الأجهزة الأخرى</string>
     <string name="settingsPolicyRemoteOff">متوقفة. لا يصل إلى نائب القبطان إلا نافذة هذا الحاسوب وسطر أوامره.</string>
+    <string name="settingsPolicyReporting">تقارير الاستخدام والأخطاء</string>
+    <string name="settingsPolicyReportingTo">تُرسل إلى %1$s، وهو ما تحدده إعدادات Claude Code الخاصة بمؤسستك.</string>
     <string name="settingsPolicySourceProfile">ملف تعريف التهيئة</string>
     <string name="settingsPolicySourceProfileUser">ملف تعريف التهيئة لحسابك</string>
     <string name="settingsPolicySourceWindowsMachine">سياسة Windows لهذا الحاسوب</string>
@@ -7535,6 +7537,9 @@
     <string name="settingsUsageRecentTokensLegend">لا يشمل الإدخال الرموز المخزّنة مؤقتًا. يحسب المجموع كل فئة مرة واحدة.</string>
     <string name="settingsUsageRecentUsdLegend">تعتمد تقديرات الفئات على الأسعار المسجّلة فقط. قد تختلف تغطيتها عن المجموع.</string>
     <string name="settingsUsageRecordsOf">%1$s من أصل %2$s سجل</string>
+    <string name="settingsUsageReportingManagedRefused">لا يصل استخدام طاقمك وأخطاؤه على حاسوب نائب القبطان إلى %1$s، وهو ما تحدده إعدادات Claude Code الخاصة بمؤسستك. لا يزال %1$s يرفض التقارير. يحتفظ التطبيق بالتقارير هناك حتى 7 أيام ويرسلها حين يقبلها %1$s. اطلب من مؤسستك مراجعة إعدادات التقارير الخاصة بـ Claude Code.</string>
+    <string name="settingsUsageReportingManagedSecure">لا يصل استخدام طاقمك وأخطاؤه على حاسوب نائب القبطان إلى %1$s، وهو ما تحدده إعدادات Claude Code الخاصة بمؤسستك. لا يزال يتعذر على التطبيق إنشاء اتصال آمن بـ %1$s. يحتفظ بالتقارير هناك حتى 7 أيام ويرسلها حين يقبلها %1$s. اطلب من مؤسستك مراجعة إعدادات التقارير الخاصة بـ Claude Code.</string>
+    <string name="settingsUsageReportingManagedUnreachable">لا يصل استخدام طاقمك وأخطاؤه على حاسوب نائب القبطان إلى %1$s، وهو ما تحدده إعدادات Claude Code الخاصة بمؤسستك. لا يزال يتعذر على التطبيق الوصول إلى %1$s. يحتفظ بالتقارير هناك حتى 7 أيام ويرسلها حين يقبلها %1$s.</string>
     <string name="settingsUsageReportingRefused">لا يصل استخدام طاقمك إلى %1$s، وهو ما تحدده إعدادات Claude Code على حاسوب نائب القبطان. لا يزال %1$s يرفض التقارير. راجع إعدادات التقارير الخاصة بـ Claude Code التي أعطتك إياها شركتك.</string>
     <string name="settingsUsageReportingSecure">لا يصل استخدام طاقمك إلى %1$s، وهو ما تحدده إعدادات Claude Code على حاسوب نائب القبطان. لا يزال يتعذر على التطبيق إنشاء اتصال آمن بـ %1$s. راجع إعدادات التقارير الخاصة بـ Claude Code التي أعطتك إياها شركتك.</string>
     <string name="settingsUsageReportingUnreachable">لا يصل استخدام طاقمك إلى %1$s، وهو ما تحدده إعدادات Claude Code على حاسوب نائب القبطان. لا يزال يتعذر على التطبيق الوصول إلى %1$s.</string>

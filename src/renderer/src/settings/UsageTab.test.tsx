@@ -172,6 +172,25 @@ describe("Usage's line on where usage is also reported", () => {
     },
   );
 
+  // The plan's part (5): Usage warns when sends to a managed collector keep failing, and says the reports are kept.
+  it.each([
+    [
+      "unreachable",
+      m.settingsUsageReportingManagedUnreachable,
+      m.settingsUsageReportingUnreachable,
+    ],
+    ["secure-connection", m.settingsUsageReportingManagedSecure, m.settingsUsageReportingSecure],
+    ["refused", m.settingsUsageReportingManagedRefused, m.settingsUsageReportingRefused],
+  ] as const)(
+    "says the reports are kept while an organization's managed collector keeps refusing: %s",
+    (reason, managedWords, ownWords) => {
+      const markup = line({ host: HOST, managed: true, refusal: { host: HOST, reason } });
+      expect(markup).toContain('data-tone="warn"');
+      expect(markup).toContain(managedWords({ host: HOST }));
+      expect(markup).not.toContain(ownWords({ host: HOST }));
+    },
+  );
+
   it("is not drawn where no collector is named", () => {
     expect(line({ host: null })).toBe("");
   });
