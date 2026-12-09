@@ -205,11 +205,11 @@ describe("a crewmate stuck at its provider", () => {
   });
 
   // INF-7967, started by the captain from INF-7962's answer: "Stop a Claude
-  // crewmate's task with that reason". A Claude Code policy that turns
-  // permission bypass off refuses every turn alike until someone changes it.
-  // INF-10461's part claude-policy-unblock: a crewmate stops only when the
-  // policy leaves it auto mode neither, and its feed line says so.
-  it("stops at the first turn a policy without permission bypass refused, and tells the first mate its words", async () => {
+  // crewmate's task with that reason", as INF-10461's part
+  // claude-policy-unblock narrows it: a Claude Code policy that leaves a
+  // crewmate neither permission bypass nor auto mode stops every turn alike
+  // until someone changes it, and the feed line says so.
+  it("stops at the first turn a policy leaving neither permission bypass nor auto mode refused, and tells the first mate its words", async () => {
     const harness = await stopped();
     const { supervisor, crewmate, taskId, tasks, inbox, ops } = harness;
     await supervisor.steer.steerCrewmate(taskId, "carry on with the handoff");
@@ -237,7 +237,7 @@ describe("a crewmate stuck at its provider", () => {
   // INF-8661's disagreement 18, settled by INF-8738: a computer that runs
   // work reports the policy only on its crewmate's failed turn, so the
   // notice the home's own sessions raise goes up from that turn too.
-  it("puts up the notice that a policy turned permission bypass off from a crewmate's refused turn, once", async () => {
+  it("puts up the notice that a policy left neither permission bypass nor auto mode from a crewmate's refused turn, once", async () => {
     const harness = await stopped();
     const { supervisor, crewmate, taskId } = harness;
     const notices = () =>
