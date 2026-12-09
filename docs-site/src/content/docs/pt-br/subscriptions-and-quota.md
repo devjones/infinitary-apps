@@ -43,7 +43,7 @@ source:
   "#usage":
     "b5ee4ecde9b11381"
   "#web-search":
-    "394c8fbe864b2016"
+    "10c7499e6c2c21a0"
   "#long-conversations":
     "929a6d93f00adcc5"
 title: Assinaturas e franquia
@@ -377,6 +377,7 @@ Em **Inteligência**, depois de **Modelos**, **Pesquisa na web** lista com o que
 
 - **Codex** pesquisa com seu plano do Codex e conta na franquia dele; as pesquisas da sua tripulação vão para a OpenAI. Ele aparece enquanto uma assinatura do Codex está conectada.
 - **Claude** pesquisa com seu plano do Claude e conta na franquia dele; as pesquisas vão para a Anthropic. Ele aparece enquanto uma assinatura do Claude está conectada.
+- **Brave Search** e **Exa** aparecem quando você os adiciona com sua própria chave de API, depois dos seus planos; as pesquisas vão para esse serviço, cobradas na sua chave.
 - **Exa Free** é a pesquisa pública gratuita da Exa, sem conta; a Exa pode guardar as pesquisas que recebe. Ela está sempre lá, por último.
 
 Toda fonte começa permitida.
@@ -386,6 +387,13 @@ Só as palavras que ele pesquisa são enviadas, nunca o seu projeto.
 Quando a Exa Free está ocupada, o tripulante fica sabendo que ela está limitada por enquanto e tenta de novo mais tarde ou usa endereços que já conhece.
 Desligue todas as fontes e sua tripulação fica sem ferramenta de pesquisa.
 Tab chega a cada botão, e Espaço liga ou desliga.
+
+Abaixo da lista, **Adicionar serviço de pesquisa** oferece **Brave Search** e **Exa com sua chave**, para um serviço de pesquisa que você paga com sua própria chave de API.
+Escolha um, cole a chave de API e escolha **Adicionar**; o campo nunca mostra a chave, e Esc cancela.
+O Infinitary guarda a chave em [Segredos](/pt-br/secrets/) e a envia só para esse serviço, com cada pesquisa.
+O serviço aparece então na lista depois dos seus planos e antes da Exa Free, com seu próprio botão.
+Se o serviço recusar sua chave, a linha dele avisa: remova o serviço e adicione-o de novo com uma chave que funcione.
+Para remover um serviço, escolha **Remover** na linha dele e depois **Remover serviço**; o Infinitary esquece a chave.
 
 ## Conversas longas {#long-conversations}
 

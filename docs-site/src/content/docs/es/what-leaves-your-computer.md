@@ -5,7 +5,7 @@ source:
   "#your-work-goes-to-the-provider-you-chose":
     "d55dc74bf411fb34"
   "#web-searches-your-crew-makes":
-    "198cf21b257f34a6"
+    "656d04118487165f"
   "#your-projects-go-where-they-live":
     "47d8b40919f72ac5"
   "#your-other-computers-and-your-phone":
@@ -48,9 +48,10 @@ Tus inicios de sesión se quedan en tu computadora.
 
 ## Búsquedas web de tu tripulación {#web-searches-your-crew-makes}
 
-Cuando un tripulante busca en la web, solo salen las palabras que busca, hacia una fuente que permites en **Búsqueda web** en Configuración → **Inteligencia**.
+Cuando un tripulante busca en la web, salen las palabras que busca, hacia una fuente que permites en **Búsqueda web** en Configuración → **Inteligencia**, y con ellas tu clave de API cuando esa fuente es un servicio que agregaste.
 Una búsqueda con Codex o Claude va a OpenAI o Anthropic a través de tu plan.
 Una búsqueda con **Exa Free** va a Exa, sin cuenta y sin nada tuyo más que las palabras; Exa puede guardarlas.
+Una búsqueda con un servicio que agregaste, **Brave Search** o **Exa**, va a ese servicio con la clave de API que le diste y se cobra a esa clave.
 Desactiva una fuente y ninguna búsqueda irá a ella.
 Consulta [Búsqueda web](/es/subscriptions-and-quota/#web-search).
 

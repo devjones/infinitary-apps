@@ -1,5 +1,5 @@
-import { settingFrom } from "@shared/envSettings";
 import { WEB_SEARCH_MAX_SOURCES, type WebSearchOutcome, type WebSource } from "../pi/codexSearch";
+import { localStandIn } from "./keyedSearch";
 
 /**
  * Exa Free: Exa's public search over its MCP address, with no account and no
@@ -30,10 +30,7 @@ export type ExaOutcome = Pick<WebSearchOutcome, "searched" | "sources" | "failur
  * reads it.
  */
 export function exaFreeUrl(packaged: boolean, env = process.env): string {
-  const named = packaged ? undefined : settingFrom(env, "EXA_URL")?.trim();
-  return named && /^http:\/\/(127\.0\.0\.1|localhost):\d+(\/.*)?$/.test(named)
-    ? named
-    : EXA_FREE_URL;
+  return localStandIn(packaged, "EXA_URL", env) ?? EXA_FREE_URL;
 }
 
 /** The request's body: the query and the count, and nothing else. */

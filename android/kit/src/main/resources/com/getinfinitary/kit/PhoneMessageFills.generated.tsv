@@ -5632,6 +5632,7 @@ settingsSecretsKeptForProgram
 settingsSecretsKeptLeftOver		
 settingsSecretsKeptSignIn		
 settingsSecretsKeptUsageReport		
+settingsSecretsKeptWebSearch		
 settingsSecretsKeyringChanged	mac	
 settingsSecretsKeyringDiffer		
 settingsSecretsKeyringPassword		
@@ -6209,17 +6210,40 @@ settingsVersionReleaseNotes
 settingsVersionRunning	name	
 settingsVersionShowMore		
 settingsVersionTitle		
+settingsWebSearchAdd		
+settingsWebSearchAddExaKey		
+settingsWebSearchAddFailed		
+settingsWebSearchAddHeading		
 settingsWebSearchAllow	source	
+settingsWebSearchBraveWhere		
+settingsWebSearchCancel		
 settingsWebSearchClaudeUses		
 settingsWebSearchClaudeWhere		
 settingsWebSearchCodexUses		
 settingsWebSearchCodexWhere		
+settingsWebSearchExaKeyWhere		
 settingsWebSearchExaName		
 settingsWebSearchExaUses		
 settingsWebSearchExaWhere		
 settingsWebSearchHeading		
 settingsWebSearchIntro		
+settingsWebSearchKeep		
+settingsWebSearchKeyField	service	
+settingsWebSearchKeyHint	service	
+settingsWebSearchKeyLabel	service	
+settingsWebSearchKeyUses		
+settingsWebSearchProblemEmpty		
+settingsWebSearchProblemNoSecrets		
+settingsWebSearchProblemSecretsLocked		
+settingsWebSearchRefused	service	
+settingsWebSearchRemove		
+settingsWebSearchRemoveConfirm		
+settingsWebSearchRemoveService	service	
+settingsWebSearchRemoveWarning	service	
 settingsWebSearchSaveFailed		
+settingsWebSearchUseOperation	service	
+settingsWebSearchUseReason	service	
+settingsWebSearchUseResult		
 settingsWebsiteSignInsAutomaticFailed	place	
 settingsWebsiteSignInsEmpty		
 settingsWebsiteSignInsHeading		

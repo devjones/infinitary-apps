@@ -496,6 +496,9 @@ export function hermeticEnv(input: {
     // Exa Free's searches go to a closed port unless a spec serves a stand-in
     // in `env`, so no query reaches Exa (docs/web-search.md).
     INFINITARY_EXA_URL: "http://127.0.0.1:9/mcp?tools=web_search_exa",
+    // So do the searches with a service the person adds, and its key with them.
+    INFINITARY_BRAVE_SEARCH_URL: "http://127.0.0.1:9/res/v1/web/search",
+    INFINITARY_EXA_SEARCH_URL: "http://127.0.0.1:9/search",
     // Only an explicit Chrome trial may use an installed browser.
     INFINITARY_TASK_BROWSER_ENGINE:
       process.env.INFINITARY_TASK_BROWSER_ENGINE === "chrome" ? "chrome" : "built-in",

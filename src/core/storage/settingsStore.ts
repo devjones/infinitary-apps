@@ -79,7 +79,13 @@ import {
 import { DEFAULT_SHARING, type Sharing, sharingSchema } from "@shared/sharing";
 import { DEFAULT_SUMMARY_POINT, type SummaryPoint, summaryPointSchema } from "@shared/summaryPoint";
 import { tagCheckReachSchema } from "@shared/tagCheck";
-import { type WebSearchChoice, type WebSearchRow, webSearchChoiceSchema } from "@shared/webSearch";
+import {
+  isSearchService,
+  type SearchService,
+  searchServiceSchema,
+  type WebSearchChoice,
+  type WebSearchRow,
+} from "@shared/webSearch";
 import { usageWrappedSavedSchema } from "@shared/wrappedPicture";
 import { z } from "zod";
 import { runbookStateSchema } from "../../shared/runbooks";
@@ -166,6 +172,40 @@ const ambientOwnRowSchema = z.strictObject({ styles: ownStylesSchema });
  * only the `appearance` row: a base that no longer matches is its switch.
  */
 const colorThemeRowSchema = z.strictObject({ theme: colorThemeSchema, base: themeSchema });
+/**
+ * The `web-search` row: the switches of the plan rows and Exa Free, the
+ * value part 3 of the Web search list wrote. A build without added services
+ * rewrites it whole, so the services live under a row of their own; a row's
+ * switch a newer build adds stays as written.
+ */
+const savedWebSearchSchema = z.looseObject({
+  codex: z.boolean().optional(),
+  claude: z.boolean().optional(),
+  exa: z.boolean().optional(),
+});
+type SavedWebSearch = z.infer<typeof savedWebSearchSchema>;
+
+/**
+ * An added search service as saved under `web-search-services`: its key's
+ * Secrets reference (never the key), its switch when turned off and whether
+ * the service last refused the key. `service` is read as any name, so a
+ * service a newer build added keeps its place, switch and key here.
+ */
+const savedServiceSchema = z.looseObject({
+  service: z.string().min(1),
+  ref: z.string().min(1),
+  allowed: z.literal(false).optional(),
+  refused: z.literal(true).optional(),
+});
+type SavedService = z.infer<typeof savedServiceSchema>;
+/** Each entry is read on its own, so one a newer build writes in another shape hides no other. */
+const savedServicesSchema = z.looseObject({ services: z.array(z.unknown()) });
+const readService = (entry: unknown): SavedService | undefined => {
+  const parsed = savedServiceSchema.safeParse(entry);
+  return parsed.success ? parsed.data : undefined;
+};
+export type SavedSearchService = { service: SearchService; ref: string; refused?: true };
+
 /** The `own-color-themes` row: the person's own color themes (docs/themes.md, "Your own themes"). */
 const ownColorThemesRowSchema = z.strictObject({ themes: ownColorThemesSchema });
 
@@ -797,14 +837,141 @@ export class SettingsStore {
    * as allowed. A saved value this build cannot read reads as none switched.
    */
   getWebSearch(): WebSearchChoice {
-    const parsed = webSearchChoiceSchema.safeParse(this.get("web-search"));
+    const { codex, claude, exa } = this.savedWebSearch();
+    const switches: WebSearchChoice = {
+      ...(codex === undefined ? {} : { codex }),
+      ...(claude === undefined ? {} : { claude }),
+      ...(exa === undefined ? {} : { exa }),
+    };
+    const known = this.knownServices();
+    for (const each of known) if (each.allowed === false) switches[each.service] = false;
+    return known.length ? { ...switches, added: known.map((each) => each.service) } : switches;
+  }
+
+  /** A service's switch is kept beside its key, and only while it is added. */
+  setWebSearchRow(row: WebSearchRow, allowed: boolean): WebSearchChoice {
+    if (isSearchService(row)) {
+      const saved = this.savedServices();
+      if (saved?.some((each) => readService(each)?.service === row))
+        this.setServices(
+          saved.map((each) => {
+            const read = readService(each);
+            if (read?.service !== row) return each;
+            const { allowed: _was, ...rest } = read;
+            return allowed ? rest : { ...rest, allowed: false as const };
+          }),
+        );
+    } else {
+      this.set(
+        "web-search",
+        savedWebSearchSchema.parse({ ...this.savedWebSearch(), [row]: allowed }),
+      );
+    }
+    return this.getWebSearch();
+  }
+
+  /**
+   * The services this build can search with, in the order added, each with
+   * the reference of its key's hidden entry in Secrets (never the key) and
+   * whether the service last refused that key.
+   */
+  getWebSearchKeys(): SavedSearchService[] {
+    return this.knownServices().map(({ service, ref, refused }) => ({
+      service,
+      ref,
+      ...(refused ? { refused } : {}),
+    }));
+  }
+
+  /**
+   * Adds a service after the others with its key's Secrets reference,
+   * starting allowed; a service added again keeps its place and takes the
+   * new reference. Answers the reference it replaced, for its caller to forget.
+   */
+  addWebSearchService(service: SearchService, ref: string): string | undefined {
+    const saved = this.savedServices() ?? [];
+    const replaced = this.knownServices().find((each) => each.service === service)?.ref;
+    this.setServices(
+      replaced
+        ? saved.map((each) => (readService(each)?.ref === replaced ? { service, ref } : each))
+        : [...saved, { service, ref }],
+    );
+    return replaced === ref ? undefined : replaced;
+  }
+
+  /** Removes a service and its switch; answers its key's reference, for its caller to forget. */
+  removeWebSearchService(service: SearchService): string | undefined {
+    const saved = this.savedServices() ?? [];
+    const removed = this.knownServices().find((each) => each.service === service);
+    if (!removed) return undefined;
+    this.setServices(saved.filter((each) => readService(each)?.service !== service));
+    return removed.ref;
+  }
+
+  /** Records whether a service refused the key under `ref`; a key replaced since is left alone. */
+  markWebSearchKey(service: SearchService, ref: string, refused: boolean): void {
+    const saved = this.savedServices() ?? [];
+    const at = this.knownServices().find((each) => each.service === service && each.ref === ref);
+    if (!at || (at.refused === true) === refused) return;
+    this.setServices(
+      saved.map((each) => {
+        const read = readService(each);
+        if (read?.service !== service || read.ref !== ref) return each;
+        const { refused: _was, ...rest } = read;
+        return refused ? { ...rest, refused: true as const } : rest;
+      }),
+    );
+  }
+
+  /**
+   * Every saved service's key reference, a newer build's services included,
+   * or undefined when the saved value or any entry in it cannot be read, so
+   * Secrets forgets no key it may name.
+   */
+  readWebSearchKeys(): { service: string; ref: string }[] | undefined {
+    const read = this.savedServices()?.map(readService);
+    return read?.every((each) => each !== undefined) ? read : undefined;
+  }
+
+  /** The plan rows' and Exa Free's switches; a value this build cannot read reads as none switched. */
+  private savedWebSearch(): SavedWebSearch {
+    const parsed = savedWebSearchSchema.safeParse(this.get("web-search"));
     return parsed.success ? parsed.data : {};
   }
 
-  setWebSearchRow(row: WebSearchRow, allowed: boolean): WebSearchChoice {
-    const next = webSearchChoiceSchema.parse({ ...this.getWebSearch(), [row]: allowed });
-    this.set("web-search", next);
-    return next;
+  /** The saved entries as written, or undefined when the list cannot be read. */
+  private savedServices(): unknown[] | undefined {
+    if (!this.has("web-search-services")) return [];
+    const parsed = savedServicesSchema.safeParse(this.get("web-search-services"));
+    return parsed.success ? parsed.data.services : undefined;
+  }
+
+  /** The saved services this build can search with, each once, in the order added. */
+  private knownServices(): (SavedService & { service: SearchService })[] {
+    const seen = new Set<string>();
+    return (this.savedServices() ?? [])
+      .map(readService)
+      .filter(
+        (each): each is SavedService & { service: SearchService } =>
+          each !== undefined &&
+          searchServiceSchema.safeParse(each.service).success &&
+          !seen.has(each.service) &&
+          Boolean(seen.add(each.service)),
+      );
+  }
+
+  /**
+   * Writes the services, keeping the row's other fields as read. A value it
+   * cannot read is never written over, since it may name keys in Secrets.
+   */
+  private setServices(services: unknown[]): void {
+    const parsed = savedServicesSchema.safeParse(this.get("web-search-services"));
+    if (this.has("web-search-services") && !parsed.success)
+      throw new Error("The saved web search services cannot be read.");
+    this.set(
+      "web-search-services",
+      savedServicesSchema.parse({ ...(parsed.success ? parsed.data : {}), services }),
+    );
   }
 
   /**

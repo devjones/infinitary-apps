@@ -154410,6 +154410,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Infinitary keeps this header for your reporting connection and sends it without asking: saving the connection was your consent. Change or remove it in Settings → Intelligence.`;
   }
+  function settingsSecretsKeptWebSearch() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يحتفظ Infinitary بهذا المفتاح لخدمة بحث أضفتها إلى البحث على الويب ويرسله دون أن يسألك: إضافة الخدمة كانت موافقتك. أزلها في الإعدادات ← الذكاء.`;
+      case "de":
+        return `Infinitary bewahrt diesen Schlüssel für einen Suchdienst auf, den du zur Websuche hinzugefügt hast, und sendet ihn ohne Rückfrage: Das Hinzufügen des Dienstes war deine Zustimmung. Entferne ihn in Einstellungen → Intelligenz.`;
+      case "es":
+        return `Infinitary guarda esta clave para un servicio de búsqueda que agregaste a Búsqueda web y la envía sin preguntar: agregar el servicio fue tu consentimiento. Quítalo en Configuración → Inteligencia.`;
+      case "fr":
+        return `Infinitary garde cette clé pour un service de recherche que vous avez ajouté à Recherche web et l’envoie sans demander : ajouter le service valait accord. Retirez-le dans Réglages → Intelligence.`;
+      case "ja":
+        return `Infinitary はウェブ検索に追加した検索サービスのためにこのキーを保管し、確認せずに送信します。サービスを追加したことが同意です。削除は 設定 → インテリジェンス で行ってください。`;
+      case "ko":
+        return `Infinitary는 웹 검색에 추가한 검색 서비스를 위해 이 키를 보관하고 묻지 않고 보냅니다. 서비스를 추가한 것이 동의입니다. 설정 → 지능에서 제거하세요.`;
+      case "pt-BR":
+        return `O Infinitary guarda esta chave para um serviço de pesquisa que você adicionou a Pesquisa na web e a envia sem perguntar: adicionar o serviço foi o seu consentimento. Remova em Ajustes → Inteligência.`;
+      case "ru":
+        return `Infinitary хранит этот ключ для поискового сервиса, который вы добавили в Веб-поиск, и отправляет его, не спрашивая: добавив сервис, вы дали согласие. Удалить его можно в разделе Настройки → Интеллект.`;
+      case "vi":
+        return `Infinitary giữ khóa này cho một dịch vụ tìm kiếm bạn đã thêm vào Tìm kiếm trên web và gửi đi mà không hỏi lại: việc thêm dịch vụ là sự đồng ý của bạn. Gỡ bỏ trong Cài đặt → Trí tuệ.`;
+      case "zh-Hans":
+        return `Infinitary 为你添加到网页搜索的搜索服务保存此密钥，并在发送时不再询问：添加该服务即表示你已同意。在设置 → 智能中移除。`;
+      case "zh-Hant":
+        return `Infinitary 為你新增到網頁搜尋的搜尋服務保存此金鑰，並在傳送時不再詢問：新增該服務即表示你已同意。在設定 → 智慧等級 中移除。`;
+      case "en-XA":
+        return `[Îñƒîñîţáŕý ķééþš ţĥîš ķéý ƒöŕ á šéáŕçĥ šéŕṽîçé ýöû áððéð ţö Ŵéƀ šéáŕçĥ áñð šéñðš îţ ŵîţĥöûţ ášķîñĝ: áððîñĝ ţĥé šéŕṽîçé ŵáš ýöûŕ çöñšéñţ. Ŕéɱöṽé îţ îñ Šéţţîñĝš → Îñţéļļîĝéñçé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Infinitary keeps this key for a search service you added to Web search and sends it without asking: adding the service was your consent. Remove it in Settings → Intelligence.‬`;
+    }
+    return `Infinitary keeps this key for a search service you added to Web search and sends it without asking: adding the service was your consent. Remove it in Settings → Intelligence.`;
+  }
   function settingsSecretsKeyringChanged(input2) {
     const mac = input2.mac;
     switch (currentLanguage()) {
@@ -173493,6 +173524,130 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Version`;
   }
+  function settingsWebSearchAdd() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إضافة`;
+      case "de":
+        return `Hinzufügen`;
+      case "es":
+        return `Agregar`;
+      case "fr":
+        return `Ajouter`;
+      case "ja":
+        return `追加`;
+      case "ko":
+        return `추가`;
+      case "pt-BR":
+        return `Adicionar`;
+      case "ru":
+        return `Добавить`;
+      case "vi":
+        return `Thêm`;
+      case "zh-Hans":
+        return `添加`;
+      case "zh-Hant":
+        return `新增`;
+      case "en-XA":
+        return `[Åðð ~]`;
+      case "ar-XB":
+        return `‮Add‬`;
+    }
+    return `Add`;
+  }
+  function settingsWebSearchAddExaKey() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `Exa بمفتاحك`;
+      case "de":
+        return `Exa mit deinem Schlüssel`;
+      case "es":
+        return `Exa con tu clave`;
+      case "fr":
+        return `Exa avec votre clé`;
+      case "ja":
+        return `自分のキーで Exa`;
+      case "ko":
+        return `내 키로 Exa`;
+      case "pt-BR":
+        return `Exa com sua chave`;
+      case "ru":
+        return `Exa с вашим ключом`;
+      case "vi":
+        return `Exa bằng khóa của bạn`;
+      case "zh-Hans":
+        return `使用你的密钥的 Exa`;
+      case "zh-Hant":
+        return `使用你的金鑰的 Exa`;
+      case "en-XA":
+        return `[Éẋá ŵîţĥ ýöûŕ ķéý ~~~~~~]`;
+      case "ar-XB":
+        return `‮Exa with your key‬`;
+    }
+    return `Exa with your key`;
+  }
+  function settingsWebSearchAddFailed() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّرت إضافة الخدمة. حاول مرة أخرى.`;
+      case "de":
+        return `Der Dienst konnte nicht hinzugefügt werden. Versuch es noch einmal.`;
+      case "es":
+        return `No se pudo agregar el servicio. Inténtalo de nuevo.`;
+      case "fr":
+        return `Le service n’a pas pu être ajouté. Réessayez.`;
+      case "ja":
+        return `サービスを追加できませんでした。もう一度お試しください。`;
+      case "ko":
+        return `서비스를 추가하지 못했어요. 다시 시도해 주세요.`;
+      case "pt-BR":
+        return `Não foi possível adicionar o serviço. Tente de novo.`;
+      case "ru":
+        return `Не удалось добавить сервис. Попробуйте ещё раз.`;
+      case "vi":
+        return `Không thêm được dịch vụ. Hãy thử lại.`;
+      case "zh-Hans":
+        return `无法添加该服务。请重试。`;
+      case "zh-Hant":
+        return `無法新增該服務。請再試一次。`;
+      case "en-XA":
+        return `[Ţĥé šéŕṽîçé çöûļð ñöţ ƀé áððéð. Ţŕý áĝáîñ. ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The service could not be added. Try again.‬`;
+    }
+    return `The service could not be added. Try again.`;
+  }
+  function settingsWebSearchAddHeading() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إضافة خدمة بحث`;
+      case "de":
+        return `Suchdienst hinzufügen`;
+      case "es":
+        return `Agregar servicio de búsqueda`;
+      case "fr":
+        return `Ajouter un service de recherche`;
+      case "ja":
+        return `検索サービスを追加`;
+      case "ko":
+        return `검색 서비스 추가`;
+      case "pt-BR":
+        return `Adicionar serviço de pesquisa`;
+      case "ru":
+        return `Добавить поисковый сервис`;
+      case "vi":
+        return `Thêm dịch vụ tìm kiếm`;
+      case "zh-Hans":
+        return `添加搜索服务`;
+      case "zh-Hant":
+        return `新增搜尋服務`;
+      case "en-XA":
+        return `[Åðð šéáŕçĥ šéŕṽîçé ~~~~~~]`;
+      case "ar-XB":
+        return `‮Add search service‬`;
+    }
+    return `Add search service`;
+  }
   function settingsWebSearchAllow(input2) {
     const source = input2.source;
     switch (currentLanguage()) {
@@ -173524,6 +173679,68 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Allow ‬${source}‮ for web search‬`;
     }
     return `Allow ${source} for web search`;
+  }
+  function settingsWebSearchBraveWhere() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تذهب عبارات البحث إلى Brave، وتُحتسب على مفتاحك`;
+      case "de":
+        return `Suchanfragen gehen an Brave, abgerechnet über deinen Schlüssel`;
+      case "es":
+        return `Las búsquedas van a Brave, cobradas a tu clave`;
+      case "fr":
+        return `Les requêtes vont à Brave, facturées sur votre clé`;
+      case "ja":
+        return `検索語は Brave に送られ、あなたのキーに請求されます`;
+      case "ko":
+        return `검색어는 Brave로 가고, 내 키로 청구돼요`;
+      case "pt-BR":
+        return `As pesquisas vão para a Brave, cobradas na sua chave`;
+      case "ru":
+        return `Запросы уходят в Brave, оплата по вашему ключу`;
+      case "vi":
+        return `Truy vấn được gửi tới Brave, tính phí vào khóa của bạn`;
+      case "zh-Hans":
+        return `搜索词发送给 Brave，按你的密钥计费`;
+      case "zh-Hant":
+        return `搜尋詞傳送給 Brave，依你的金鑰計費`;
+      case "en-XA":
+        return `[Ǫûéŕîéš ĝö ţö Ɓŕáṽé, ƀîļļéð ţö ýöûŕ ķéý ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Queries go to Brave, billed to your key‬`;
+    }
+    return `Queries go to Brave, billed to your key`;
+  }
+  function settingsWebSearchCancel() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إلغاء`;
+      case "de":
+        return `Abbrechen`;
+      case "es":
+        return `Cancelar`;
+      case "fr":
+        return `Annuler`;
+      case "ja":
+        return `キャンセル`;
+      case "ko":
+        return `취소`;
+      case "pt-BR":
+        return `Cancelar`;
+      case "ru":
+        return `Отменить`;
+      case "vi":
+        return `Hủy`;
+      case "zh-Hans":
+        return `取消`;
+      case "zh-Hant":
+        return `取消`;
+      case "en-XA":
+        return `[Çáñçéļ ~~]`;
+      case "ar-XB":
+        return `‮Cancel‬`;
+    }
+    return `Cancel`;
   }
   function settingsWebSearchClaudeUses() {
     switch (currentLanguage()) {
@@ -173648,6 +173865,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Queries go to OpenAI‬`;
     }
     return `Queries go to OpenAI`;
+  }
+  function settingsWebSearchExaKeyWhere() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تذهب عبارات البحث إلى Exa، وتُحتسب على مفتاحك`;
+      case "de":
+        return `Suchanfragen gehen an Exa, abgerechnet über deinen Schlüssel`;
+      case "es":
+        return `Las búsquedas van a Exa, cobradas a tu clave`;
+      case "fr":
+        return `Les requêtes vont à Exa, facturées sur votre clé`;
+      case "ja":
+        return `検索語は Exa に送られ、あなたのキーに請求されます`;
+      case "ko":
+        return `검색어는 Exa로 가고, 내 키로 청구돼요`;
+      case "pt-BR":
+        return `As pesquisas vão para a Exa, cobradas na sua chave`;
+      case "ru":
+        return `Запросы уходят в Exa, оплата по вашему ключу`;
+      case "vi":
+        return `Truy vấn được gửi tới Exa, tính phí vào khóa của bạn`;
+      case "zh-Hans":
+        return `搜索词发送给 Exa，按你的密钥计费`;
+      case "zh-Hant":
+        return `搜尋詞傳送給 Exa，依你的金鑰計費`;
+      case "en-XA":
+        return `[Ǫûéŕîéš ĝö ţö Éẋá, ƀîļļéð ţö ýöûŕ ķéý ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Queries go to Exa, billed to your key‬`;
+    }
+    return `Queries go to Exa, billed to your key`;
   }
   function settingsWebSearchExaName() {
     switch (currentLanguage()) {
@@ -173804,6 +174052,415 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Crewmates search with these instead of opening a browser. Each uses its own plan's search when allowed, otherwise the first allowed source below.`;
   }
+  function settingsWebSearchKeep() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الإبقاء على الخدمة`;
+      case "de":
+        return `Dienst behalten`;
+      case "es":
+        return `Conservar servicio`;
+      case "fr":
+        return `Garder le service`;
+      case "ja":
+        return `サービスを残す`;
+      case "ko":
+        return `서비스 유지`;
+      case "pt-BR":
+        return `Manter serviço`;
+      case "ru":
+        return `Оставить сервис`;
+      case "vi":
+        return `Giữ dịch vụ`;
+      case "zh-Hans":
+        return `保留服务`;
+      case "zh-Hant":
+        return `保留服務`;
+      case "en-XA":
+        return `[Ķééþ šéŕṽîçé ~~~~]`;
+      case "ar-XB":
+        return `‮Keep service‬`;
+    }
+    return `Keep service`;
+  }
+  function settingsWebSearchKeyField(input2) {
+    const service = input2.service;
+    switch (currentLanguage()) {
+      case "ar":
+        return `مفتاح API لـ ${service}`;
+      case "de":
+        return `API-Schlüssel für ${service}`;
+      case "es":
+        return `Clave de API de ${service}`;
+      case "fr":
+        return `Clé d’API ${service}`;
+      case "ja":
+        return `${service} の API キー`;
+      case "ko":
+        return `${service} API 키`;
+      case "pt-BR":
+        return `Chave de API do ${service}`;
+      case "ru":
+        return `API-ключ ${service}`;
+      case "vi":
+        return `Khóa API ${service}`;
+      case "zh-Hans":
+        return `${service} API 密钥`;
+      case "zh-Hant":
+        return `${service} API 金鑰`;
+      case "en-XA":
+        return `[${service} ÅÞÎ ķéý ~~~]`;
+      case "ar-XB":
+        return `${service}‮ API key‬`;
+    }
+    return `${service} API key`;
+  }
+  function settingsWebSearchKeyHint(input2) {
+    const service = input2.service;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يحفظ Infinitary المفتاح في الأسرار ولا يرسله إلا إلى ${service}، مع كل عبارة بحث.`;
+      case "de":
+        return `Infinitary bewahrt den Schlüssel in Geheimnisse auf und sendet ihn nur an ${service}, mit jeder Suchanfrage.`;
+      case "es":
+        return `Infinitary guarda la clave en Secretos y la envía solo a ${service}, con cada búsqueda.`;
+      case "fr":
+        return `Infinitary garde la clé dans Secrets et ne l’envoie qu’à ${service}, avec chaque requête.`;
+      case "ja":
+        return `Infinitary はキーをシークレットに保管し、検索のたびに ${service} にだけ送ります。`;
+      case "ko":
+        return `Infinitary는 키를 비밀 정보에 보관하고 검색할 때마다 ${service}에만 보내요.`;
+      case "pt-BR":
+        return `O Infinitary guarda a chave em Segredos e a envia só para o ${service}, com cada pesquisa.`;
+      case "ru":
+        return `Infinitary хранит ключ в Секретах и отправляет его только в ${service}, с каждым запросом.`;
+      case "vi":
+        return `Infinitary giữ khóa trong Bí mật và chỉ gửi nó tới ${service}, kèm mỗi truy vấn.`;
+      case "zh-Hans":
+        return `Infinitary 将密钥保存在机密中，每次搜索时只发送给 ${service}。`;
+      case "zh-Hant":
+        return `Infinitary 將金鑰保存在機密中，每次搜尋時只傳送給 ${service}。`;
+      case "en-XA":
+        return `[Îñƒîñîţáŕý ķééþš ţĥé ķéý îñ Šéçŕéţš áñð šéñðš îţ öñļý ţö ${service}, ŵîţĥ éáçĥ ǫûéŕý. ~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Infinitary keeps the key in Secrets and sends it only to ‬${service}‮, with each query.‬`;
+    }
+    return `Infinitary keeps the key in Secrets and sends it only to ${service}, with each query.`;
+  }
+  function settingsWebSearchKeyLabel(input2) {
+    const service = input2.service;
+    switch (currentLanguage()) {
+      case "ar":
+        return `البحث على الويب: ${service}`;
+      case "de":
+        return `Websuche: ${service}`;
+      case "es":
+        return `Búsqueda web: ${service}`;
+      case "fr":
+        return `Recherche web : ${service}`;
+      case "ja":
+        return `ウェブ検索: ${service}`;
+      case "ko":
+        return `웹 검색: ${service}`;
+      case "pt-BR":
+        return `Pesquisa na web: ${service}`;
+      case "ru":
+        return `Веб-поиск: ${service}`;
+      case "vi":
+        return `Tìm kiếm trên web: ${service}`;
+      case "zh-Hans":
+        return `网页搜索：${service}`;
+      case "zh-Hant":
+        return `網頁搜尋：${service}`;
+      case "en-XA":
+        return `[Ŵéƀ šéáŕçĥ: ${service} ~~~~]`;
+      case "ar-XB":
+        return `‮Web search: ‬${service}`;
+    }
+    return `Web search: ${service}`;
+  }
+  function settingsWebSearchKeyUses() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مفتاحك، محفوظ في الأسرار`;
+      case "de":
+        return `Dein Schlüssel, in Geheimnisse aufbewahrt`;
+      case "es":
+        return `Tu clave, guardada en Secretos`;
+      case "fr":
+        return `Votre clé, gardée dans Secrets`;
+      case "ja":
+        return `あなたのキー、シークレットに保管`;
+      case "ko":
+        return `내 키, 비밀 정보에 보관돼요`;
+      case "pt-BR":
+        return `Sua chave, guardada em Segredos`;
+      case "ru":
+        return `Ваш ключ, хранится в Секретах`;
+      case "vi":
+        return `Khóa của bạn, lưu trong Bí mật`;
+      case "zh-Hans":
+        return `你的密钥，保存在机密中`;
+      case "zh-Hant":
+        return `你的金鑰，保存在機密中`;
+      case "en-XA":
+        return `[Ýöûŕ ķéý, ķéþţ îñ Šéçŕéţš ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your key, kept in Secrets‬`;
+    }
+    return `Your key, kept in Secrets`;
+  }
+  function settingsWebSearchProblemEmpty() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `اكتب المفتاح أولًا.`;
+      case "de":
+        return `Gib zuerst den Schlüssel ein.`;
+      case "es":
+        return `Escribe primero la clave.`;
+      case "fr":
+        return `Saisissez d’abord la clé.`;
+      case "ja":
+        return `先にキーを入力してください。`;
+      case "ko":
+        return `먼저 키를 입력하세요.`;
+      case "pt-BR":
+        return `Digite a chave primeiro.`;
+      case "ru":
+        return `Сначала введите ключ.`;
+      case "vi":
+        return `Hãy nhập khóa trước.`;
+      case "zh-Hans":
+        return `请先输入密钥。`;
+      case "zh-Hant":
+        return `請先輸入金鑰。`;
+      case "en-XA":
+        return `[Ţýþé ţĥé ķéý ƒîŕšţ. ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Type the key first.‬`;
+    }
+    return `Type the key first.`;
+  }
+  function settingsWebSearchProblemNoSecrets() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يحفظ هذا الحاسوب أي أسرار، لذا لا يمكن إضافة خدمة بمفتاح هنا.`;
+      case "de":
+        return `Dieser Computer bewahrt keine Geheimnisse auf, daher kann hier kein Dienst mit Schlüssel hinzugefügt werden.`;
+      case "es":
+        return `Esta computadora no guarda secretos, así que aquí no se puede agregar un servicio con clave.`;
+      case "fr":
+        return `Cet ordinateur ne garde aucun secret, donc aucun service avec une clé ne peut être ajouté ici.`;
+      case "ja":
+        return `このコンピューターはシークレットを保管しないため、ここではキーを使うサービスを追加できません。`;
+      case "ko":
+        return `이 컴퓨터는 비밀 정보를 보관하지 않으므로 여기서는 키가 필요한 서비스를 추가할 수 없어요.`;
+      case "pt-BR":
+        return `Este computador não guarda segredos, então não dá para adicionar aqui um serviço com chave.`;
+      case "ru":
+        return `Этот компьютер не хранит секреты, поэтому здесь нельзя добавить сервис с ключом.`;
+      case "vi":
+        return `Máy tính này không lưu bí mật, nên không thể thêm dịch vụ cần khóa tại đây.`;
+      case "zh-Hans":
+        return `这台电脑不保存机密，所以这里无法添加需要密钥的服务。`;
+      case "zh-Hant":
+        return `這台電腦不保存機密，所以這裡無法新增需要金鑰的服務。`;
+      case "en-XA":
+        return `[Ţĥîš çöɱþûţéŕ ķééþš ñö šéçŕéţš, šö á šéŕṽîçé ŵîţĥ á ķéý çáññöţ ƀé áððéð ĥéŕé. ~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This computer keeps no secrets, so a service with a key cannot be added here.‬`;
+    }
+    return `This computer keeps no secrets, so a service with a key cannot be added here.`;
+  }
+  function settingsWebSearchProblemSecretsLocked() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر على الأسرار حفظ المفتاح الآن. افتح الإعدادات ← الأسرار، ثم أضف الخدمة مرة أخرى.`;
+      case "de":
+        return `Geheimnisse konnte den Schlüssel gerade nicht aufbewahren. Öffne Einstellungen → Geheimnisse und füge den Dienst dann erneut hinzu.`;
+      case "es":
+        return `Secretos no pudo guardar la clave ahora. Abre Configuración → Secretos y vuelve a agregar el servicio.`;
+      case "fr":
+        return `Secrets n’a pas pu garder la clé pour l’instant. Ouvrez Réglages → Secrets, puis ajoutez de nouveau le service.`;
+      case "ja":
+        return `シークレットが今キーを保管できませんでした。設定 → シークレットを開いてから、もう一度サービスを追加してください。`;
+      case "ko":
+        return `비밀 정보가 지금 키를 보관하지 못했어요. 설정 → 비밀 정보를 연 다음 서비스를 다시 추가하세요.`;
+      case "pt-BR":
+        return `Segredos não conseguiu guardar a chave agora. Abra Ajustes → Segredos e adicione o serviço de novo.`;
+      case "ru":
+        return `Сейчас не удалось сохранить ключ в Секретах. Откройте Настройки → Секреты, затем добавьте сервис снова.`;
+      case "vi":
+        return `Bí mật hiện không thể lưu khóa. Mở Cài đặt → Bí mật, rồi thêm lại dịch vụ.`;
+      case "zh-Hans":
+        return `机密暂时无法保存密钥。请打开设置 → 机密，然后重新添加该服务。`;
+      case "zh-Hant":
+        return `機密暫時無法保存金鑰。請開啟設定 → 機密，然後重新新增該服務。`;
+      case "en-XA":
+        return `[Šéçŕéţš çöûļð ñöţ ķééþ ţĥé ķéý ĵûšţ ñöŵ. Öþéñ Šéţţîñĝš → Šéçŕéţš, ţĥéñ áðð ţĥé šéŕṽîçé áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Secrets could not keep the key just now. Open Settings → Secrets, then add the service again.‬`;
+    }
+    return `Secrets could not keep the key just now. Open Settings → Secrets, then add the service again.`;
+  }
+  function settingsWebSearchRefused(input2) {
+    const service = input2.service;
+    switch (currentLanguage()) {
+      case "ar":
+        return `رفضت ${service} هذا المفتاح. أزل الخدمة، ثم أضفها مرة أخرى بمفتاح يعمل.`;
+      case "de":
+        return `${service} hat diesen Schlüssel abgelehnt. Entferne den Dienst und füge ihn dann mit einem funktionierenden Schlüssel erneut hinzu.`;
+      case "es":
+        return `${service} rechazó esta clave. Quita el servicio y vuelve a agregarlo con una clave que funcione.`;
+      case "fr":
+        return `${service} a refusé cette clé. Retirez le service, puis ajoutez-le de nouveau avec une clé qui fonctionne.`;
+      case "ja":
+        return `${service} がこのキーを拒否しました。サービスを削除してから、使えるキーでもう一度追加してください。`;
+      case "ko":
+        return `${service}가 이 키를 거부했어요. 서비스를 제거한 다음 작동하는 키로 다시 추가하세요.`;
+      case "pt-BR":
+        return `O ${service} recusou esta chave. Remova o serviço e adicione-o de novo com uma chave que funcione.`;
+      case "ru":
+        return `${service} отклонил этот ключ. Удалите сервис, затем добавьте его снова с рабочим ключом.`;
+      case "vi":
+        return `${service} đã từ chối khóa này. Gỡ bỏ dịch vụ, rồi thêm lại với một khóa dùng được.`;
+      case "zh-Hans":
+        return `${service} 拒绝了这个密钥。请移除该服务，然后用可用的密钥重新添加。`;
+      case "zh-Hant":
+        return `${service} 拒絕了這個金鑰。請移除該服務，然後用可用的金鑰重新新增。`;
+      case "en-XA":
+        return `[${service} ŕéƒûšéð ţĥîš ķéý. Ŕéɱöṽé ţĥé šéŕṽîçé, ţĥéñ áðð îţ áĝáîñ ŵîţĥ á ŵöŕķîñĝ ķéý. ~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${service}‮ refused this key. Remove the service, then add it again with a working key.‬`;
+    }
+    return `${service} refused this key. Remove the service, then add it again with a working key.`;
+  }
+  function settingsWebSearchRemove() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إزالة`;
+      case "de":
+        return `Entfernen`;
+      case "es":
+        return `Quitar`;
+      case "fr":
+        return `Retirer`;
+      case "ja":
+        return `削除`;
+      case "ko":
+        return `제거`;
+      case "pt-BR":
+        return `Remover`;
+      case "ru":
+        return `Удалить`;
+      case "vi":
+        return `Gỡ bỏ`;
+      case "zh-Hans":
+        return `移除`;
+      case "zh-Hant":
+        return `移除`;
+      case "en-XA":
+        return `[Ŕéɱöṽé ~~]`;
+      case "ar-XB":
+        return `‮Remove‬`;
+    }
+    return `Remove`;
+  }
+  function settingsWebSearchRemoveConfirm() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إزالة الخدمة`;
+      case "de":
+        return `Dienst entfernen`;
+      case "es":
+        return `Quitar servicio`;
+      case "fr":
+        return `Retirer le service`;
+      case "ja":
+        return `サービスを削除`;
+      case "ko":
+        return `서비스 제거`;
+      case "pt-BR":
+        return `Remover serviço`;
+      case "ru":
+        return `Удалить сервис`;
+      case "vi":
+        return `Gỡ bỏ dịch vụ`;
+      case "zh-Hans":
+        return `移除服务`;
+      case "zh-Hant":
+        return `移除服務`;
+      case "en-XA":
+        return `[Ŕéɱöṽé šéŕṽîçé ~~~~~]`;
+      case "ar-XB":
+        return `‮Remove service‬`;
+    }
+    return `Remove service`;
+  }
+  function settingsWebSearchRemoveService(input2) {
+    const service = input2.service;
+    switch (currentLanguage()) {
+      case "ar":
+        return `إزالة ${service}`;
+      case "de":
+        return `${service} entfernen`;
+      case "es":
+        return `Quitar ${service}`;
+      case "fr":
+        return `Retirer ${service}`;
+      case "ja":
+        return `${service} を削除`;
+      case "ko":
+        return `${service} 제거`;
+      case "pt-BR":
+        return `Remover ${service}`;
+      case "ru":
+        return `Удалить ${service}`;
+      case "vi":
+        return `Gỡ bỏ ${service}`;
+      case "zh-Hans":
+        return `移除 ${service}`;
+      case "zh-Hant":
+        return `移除 ${service}`;
+      case "en-XA":
+        return `[Ŕéɱöṽé ${service} ~~~]`;
+      case "ar-XB":
+        return `‮Remove ‬${service}`;
+    }
+    return `Remove ${service}`;
+  }
+  function settingsWebSearchRemoveWarning(input2) {
+    const service = input2.service;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يتوقف Infinitary عن البحث بـ ${service} وينسى مفتاحها.`;
+      case "de":
+        return `Infinitary sucht nicht mehr mit ${service} und vergisst seinen Schlüssel.`;
+      case "es":
+        return `Infinitary deja de buscar con ${service} y olvida su clave.`;
+      case "fr":
+        return `Infinitary arrête de chercher avec ${service} et oublie sa clé.`;
+      case "ja":
+        return `Infinitary は ${service} での検索をやめ、そのキーを忘れます。`;
+      case "ko":
+        return `Infinitary는 ${service}로 검색하지 않고 그 키를 잊어요.`;
+      case "pt-BR":
+        return `O Infinitary para de pesquisar com o ${service} e esquece a chave dele.`;
+      case "ru":
+        return `Infinitary перестаёт искать через ${service} и забывает его ключ.`;
+      case "vi":
+        return `Infinitary ngừng tìm kiếm bằng ${service} và quên khóa của nó.`;
+      case "zh-Hans":
+        return `Infinitary 将不再用 ${service} 搜索，并忘记它的密钥。`;
+      case "zh-Hant":
+        return `Infinitary 將不再用 ${service} 搜尋，並忘記它的金鑰。`;
+      case "en-XA":
+        return `[Îñƒîñîţáŕý šţöþš šéáŕçĥîñĝ ŵîţĥ ${service} áñð ƒöŕĝéţš îţš ķéý. ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Infinitary stops searching with ‬${service}‮ and forgets its key.‬`;
+    }
+    return `Infinitary stops searching with ${service} and forgets its key.`;
+  }
   function settingsWebSearchSaveFailed() {
     switch (currentLanguage()) {
       case "ar":
@@ -173834,6 +174491,101 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮The Web search list could not be saved. Try again.‬`;
     }
     return `The Web search list could not be saved. Try again.`;
+  }
+  function settingsWebSearchUseOperation(input2) {
+    const service = input2.service;
+    switch (currentLanguage()) {
+      case "ar":
+        return `البحث على الويب بـ ${service}`;
+      case "de":
+        return `Mit ${service} im Web suchen`;
+      case "es":
+        return `Buscar en la web con ${service}`;
+      case "fr":
+        return `Chercher sur le web avec ${service}`;
+      case "ja":
+        return `${service} でウェブを検索`;
+      case "ko":
+        return `${service}로 웹 검색`;
+      case "pt-BR":
+        return `Pesquisar na web com o ${service}`;
+      case "ru":
+        return `Искать в интернете через ${service}`;
+      case "vi":
+        return `Tìm kiếm trên web bằng ${service}`;
+      case "zh-Hans":
+        return `用 ${service} 搜索网页`;
+      case "zh-Hant":
+        return `用 ${service} 搜尋網頁`;
+      case "en-XA":
+        return `[Šéáŕçĥ ţĥé ŵéƀ ŵîţĥ ${service} ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Search the web with ‬${service}`;
+    }
+    return `Search the web with ${service}`;
+  }
+  function settingsWebSearchUseReason(input2) {
+    const service = input2.service;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يبحث Infinitary على الويب بـ ${service} لأحد أفراد الطاقم، كما تسمح قائمة البحث على الويب لديك.`;
+      case "de":
+        return `Infinitary sucht für ein Crewmitglied mit ${service} im Web, wie deine Websuche-Liste es erlaubt.`;
+      case "es":
+        return `Infinitary busca en la web con ${service} para un tripulante, como lo permite tu lista de búsqueda web.`;
+      case "fr":
+        return `Infinitary cherche sur le web avec ${service} pour un équipier, comme votre liste de recherche web le permet.`;
+      case "ja":
+        return `ウェブ検索のリストが許可するとおり、Infinitary は乗組員のために ${service} でウェブを検索します。`;
+      case "ko":
+        return `웹 검색 목록이 허용하는 대로 Infinitary가 선원을 위해 ${service}로 웹을 검색해요.`;
+      case "pt-BR":
+        return `O Infinitary pesquisa na web com o ${service} para um tripulante, como sua lista de pesquisa na web permite.`;
+      case "ru":
+        return `Infinitary ищет в интернете через ${service} для члена экипажа, как разрешает ваш список веб-поиска.`;
+      case "vi":
+        return `Infinitary tìm kiếm trên web bằng ${service} cho một thủy thủ, theo danh sách tìm kiếm trên web của bạn cho phép.`;
+      case "zh-Hans":
+        return `按你的网页搜索列表所允许的，Infinitary 为船员用 ${service} 搜索网页。`;
+      case "zh-Hant":
+        return `依你的網頁搜尋清單所允許的，Infinitary 為船員用 ${service} 搜尋網頁。`;
+      case "en-XA":
+        return `[Îñƒîñîţáŕý šéáŕçĥéš ţĥé ŵéƀ ŵîţĥ ${service} ƒöŕ á çŕéŵɱáţé, áš ýöûŕ Ŵéƀ šéáŕçĥ ļîšţ áļļöŵš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Infinitary searches the web with ‬${service}‮ for a crewmate, as your Web search list allows.‬`;
+    }
+    return `Infinitary searches the web with ${service} for a crewmate, as your Web search list allows.`;
+  }
+  function settingsWebSearchUseResult() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الصفحات التي وُجدت، لفرد الطاقم الذي سأل`;
+      case "de":
+        return `Die gefundenen Seiten, für das Crewmitglied, das gefragt hat`;
+      case "es":
+        return `Las páginas encontradas, para el tripulante que preguntó`;
+      case "fr":
+        return `Les pages trouvées, pour l’équipier qui a demandé`;
+      case "ja":
+        return `見つかったページ、尋ねた乗組員向け`;
+      case "ko":
+        return `찾은 페이지, 요청한 선원에게`;
+      case "pt-BR":
+        return `As páginas encontradas, para o tripulante que pediu`;
+      case "ru":
+        return `Найденные страницы, для члена экипажа, который спросил`;
+      case "vi":
+        return `Các trang tìm được, cho thủy thủ đã hỏi`;
+      case "zh-Hans":
+        return `找到的网页，交给提问的船员`;
+      case "zh-Hant":
+        return `找到的網頁，交給提問的船員`;
+      case "en-XA":
+        return `[Ţĥé þáĝéš ƒöûñð, ƒöŕ ţĥé çŕéŵɱáţé ţĥáţ ášķéð ~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The pages found, for the crewmate that asked‬`;
+    }
+    return `The pages found, for the crewmate that asked`;
   }
   function settingsWebsiteSignInsAutomaticFailed(input2) {
     const place = input2.place;
@@ -199167,6 +199919,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsSecretsKeptLeftOver,
     settingsSecretsKeptSignIn,
     settingsSecretsKeptUsageReport,
+    settingsSecretsKeptWebSearch,
     settingsSecretsKeyringChanged,
     settingsSecretsKeyringDiffer,
     settingsSecretsKeyringPassword,
@@ -199744,17 +200497,40 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsVersionRunning,
     settingsVersionShowMore,
     settingsVersionTitle,
+    settingsWebSearchAdd,
+    settingsWebSearchAddExaKey,
+    settingsWebSearchAddFailed,
+    settingsWebSearchAddHeading,
     settingsWebSearchAllow,
+    settingsWebSearchBraveWhere,
+    settingsWebSearchCancel,
     settingsWebSearchClaudeUses,
     settingsWebSearchClaudeWhere,
     settingsWebSearchCodexUses,
     settingsWebSearchCodexWhere,
+    settingsWebSearchExaKeyWhere,
     settingsWebSearchExaName,
     settingsWebSearchExaUses,
     settingsWebSearchExaWhere,
     settingsWebSearchHeading,
     settingsWebSearchIntro,
+    settingsWebSearchKeep,
+    settingsWebSearchKeyField,
+    settingsWebSearchKeyHint,
+    settingsWebSearchKeyLabel,
+    settingsWebSearchKeyUses,
+    settingsWebSearchProblemEmpty,
+    settingsWebSearchProblemNoSecrets,
+    settingsWebSearchProblemSecretsLocked,
+    settingsWebSearchRefused,
+    settingsWebSearchRemove,
+    settingsWebSearchRemoveConfirm,
+    settingsWebSearchRemoveService,
+    settingsWebSearchRemoveWarning,
     settingsWebSearchSaveFailed,
+    settingsWebSearchUseOperation,
+    settingsWebSearchUseReason,
+    settingsWebSearchUseResult,
     settingsWebsiteSignInsAutomaticFailed,
     settingsWebsiteSignInsEmpty,
     settingsWebsiteSignInsHeading,
@@ -204745,6 +205521,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsSecretsKeptLeftOver": [],
     "settingsSecretsKeptSignIn": [],
     "settingsSecretsKeptUsageReport": [],
+    "settingsSecretsKeptWebSearch": [],
     "settingsSecretsKeyringChanged": ["mac"],
     "settingsSecretsKeyringDiffer": [],
     "settingsSecretsKeyringPassword": [],
@@ -205322,17 +206099,40 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsVersionRunning": ["name"],
     "settingsVersionShowMore": [],
     "settingsVersionTitle": [],
+    "settingsWebSearchAdd": [],
+    "settingsWebSearchAddExaKey": [],
+    "settingsWebSearchAddFailed": [],
+    "settingsWebSearchAddHeading": [],
     "settingsWebSearchAllow": ["source"],
+    "settingsWebSearchBraveWhere": [],
+    "settingsWebSearchCancel": [],
     "settingsWebSearchClaudeUses": [],
     "settingsWebSearchClaudeWhere": [],
     "settingsWebSearchCodexUses": [],
     "settingsWebSearchCodexWhere": [],
+    "settingsWebSearchExaKeyWhere": [],
     "settingsWebSearchExaName": [],
     "settingsWebSearchExaUses": [],
     "settingsWebSearchExaWhere": [],
     "settingsWebSearchHeading": [],
     "settingsWebSearchIntro": [],
+    "settingsWebSearchKeep": [],
+    "settingsWebSearchKeyField": ["service"],
+    "settingsWebSearchKeyHint": ["service"],
+    "settingsWebSearchKeyLabel": ["service"],
+    "settingsWebSearchKeyUses": [],
+    "settingsWebSearchProblemEmpty": [],
+    "settingsWebSearchProblemNoSecrets": [],
+    "settingsWebSearchProblemSecretsLocked": [],
+    "settingsWebSearchRefused": ["service"],
+    "settingsWebSearchRemove": [],
+    "settingsWebSearchRemoveConfirm": [],
+    "settingsWebSearchRemoveService": ["service"],
+    "settingsWebSearchRemoveWarning": ["service"],
     "settingsWebSearchSaveFailed": [],
+    "settingsWebSearchUseOperation": ["service"],
+    "settingsWebSearchUseReason": ["service"],
+    "settingsWebSearchUseResult": [],
     "settingsWebsiteSignInsAutomaticFailed": ["place"],
     "settingsWebsiteSignInsEmpty": [],
     "settingsWebsiteSignInsHeading": [],

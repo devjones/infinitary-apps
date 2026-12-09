@@ -87,6 +87,7 @@ import type { QuotaService } from "./quota/quotaService";
 import type { ModelSlots } from "./routing/modelSlots";
 import type { Runbooks } from "./runbooks/runbooks";
 import type { RunNote } from "./runNote";
+import type { SearchKeys } from "./search/searchKeys";
 import type { SecretBrings } from "./secrets/bring";
 import type { SecretsSettings } from "./secrets/settings";
 import type { SharingService } from "./sharing/sharingService";
@@ -378,6 +379,8 @@ export type CoreServices = {
    * Settings -> Intelligence draws it (docs/helper.md, "Its own sign-ins").
    */
   deviceSignIns: DeviceSignIns;
+  /** The search services the person added to the Web search list, their keys in Secrets (docs/web-search.md). */
+  webSearchKeys: SearchKeys;
   /** This computer's administrator policy (docs/managed-policy.md). */
   policy: ManagedPolicyOwner;
   /**

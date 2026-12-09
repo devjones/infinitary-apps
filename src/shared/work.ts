@@ -35,7 +35,11 @@ import {
   taskBrowserHandleSchema,
 } from "./taskBrowser";
 import { toolObservationSchema } from "./toolCompletion";
-import { webSearchChoiceSchema } from "./webSearch";
+import {
+  searchServiceSchema,
+  serviceSearchOutcomeSchema,
+  webSearchChoiceSchema,
+} from "./webSearch";
 import { cardRefusalReasonSchema } from "./workCards";
 import {
   bundledRefSchema,
@@ -502,6 +506,18 @@ export const workRequests = {
       choice: webSearchChoiceSchema,
       models: z.object({ codex: modelRefSchema.optional(), claude: modelRefSchema.optional() }),
     }),
+  },
+  /**
+   * One search with a service the person added with their own key, sent by
+   * the home, which alone keeps the key, while that service is added and on
+   * (`web-search-services.md`). The answer holds the pages, or whether the
+   * service was limited, refused the key or failed, in fixed words; never
+   * the key or its reference.
+   */
+  "inf:work:web-search-service": {
+    effect: "read",
+    request: asked({ service: searchServiceSchema, query: z.string().min(1).max(2_000) }),
+    response: serviceSearchOutcomeSchema,
   },
   /**
    * What a search the computer ran beside the crewmate spent, booked at the

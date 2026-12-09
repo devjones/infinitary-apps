@@ -614,6 +614,8 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
       setSummaryPoint: (point) => invoke("inf:settings:summary-point:set", point),
       getWebSearch: () => invoke("inf:settings:web-search:get"),
       setWebSearch: (row, allowed) => invoke("inf:settings:web-search:set", row, allowed),
+      addWebSearchService: (service, key) => invoke("inf:settings:web-search:add", service, key),
+      removeWebSearchService: (service) => invoke("inf:settings:web-search:remove", service),
       getCostLimit: () => invoke("inf:settings:cost-limit:get"),
       setCostLimit: (limit) =>
         readableRequest("inf:settings:cost-limit:set", () =>

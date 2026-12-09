@@ -330,6 +330,7 @@ Under **Intelligence**, after **Models**, **Web search** lists what your crew ma
 
 - **Codex** searches with your Codex plan and counts on its allowance; your crew's queries go to OpenAI. It shows while a Codex subscription is connected.
 - **Claude** searches with your Claude plan and counts on its allowance; queries go to Anthropic. It shows while a Claude subscription is connected.
+- **Brave Search** and **Exa** show once you add them with your own API key, after your plans; their queries go to that service, billed to your key.
 - **Exa Free** is Exa's free public search, with no account; Exa may keep the queries it gets. It is always there, last.
 
 Every source starts allowed.
@@ -339,6 +340,13 @@ Only the words it searches for are sent, never your project.
 When Exa Free is busy, the crewmate hears that it is limited for now and tries again later or uses addresses it knows.
 Turn every source off and your crew has no search tool.
 Tab reaches each switch, and Space turns it on or off.
+
+Under the list, **Add search service** offers **Brave Search** and **Exa with your key**, for a search service you pay for with your own API key.
+Choose one, paste its API key and choose **Add**; the field never shows the key, and Escape cancels.
+Infinitary keeps the key in [Secrets](/secrets/) and sends it only to that service, with each search.
+The service then shows in the list after your plans and before Exa Free, with its own switch.
+If the service refuses your key, its row says so: remove the service, then add it again with a working key.
+To remove a service, choose **Remove** on its row, then **Remove service**; Infinitary forgets its key.
 
 ## Long conversations
 

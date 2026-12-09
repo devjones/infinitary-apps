@@ -11,7 +11,12 @@ import type { PutOffUntil } from "@shared/putOff";
 import type { RequiredAction, RequiredActionRevisionInput } from "@shared/requiredActions";
 import type { Rigor } from "@shared/rigor";
 import type { RiskAssessment, RiskDeclaration } from "@shared/risk";
-import type { WebSearchChoice, WebSearchPlanRow } from "@shared/webSearch";
+import type {
+  SearchService,
+  ServiceSearchOutcome,
+  WebSearchChoice,
+  WebSearchPlanRow,
+} from "@shared/webSearch";
 import type {
   PlacedSecretAskAnswer,
   PlacedSecretAskInput,
@@ -371,6 +376,12 @@ export type CrewmateToolDelegate = {
     choice: WebSearchChoice;
     models: Partial<Record<WebSearchPlanRow, { provider: string; id: string }>>;
   };
+  /**
+   * A search with a service the person added, which a computer that runs
+   * work asks the home to send, since only the home keeps its key
+   * (`inf:work:web-search-service`).
+   */
+  onWebSearchService?: (service: SearchService, query: string) => Promise<ServiceSearchOutcome>;
   /** A search a computer that runs work ran, booked at the home on the account it ran on there. */
   onWebSearchUsage?: (input: {
     accountId?: string;

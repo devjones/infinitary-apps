@@ -774,6 +774,11 @@ export function openUsageConnection(): void {
   );
 }
 
+/** Settings → Intelligence at the Web search list's first added service, from a kept key on Secrets. */
+export function openWebSearchServices(): void {
+  openSettingsAt("subscriptions", "[data-web-search-remove], [data-web-search-add]");
+}
+
 /** The tab's first control: a row's disclosure, or an add chip with nothing connected. */
 const INTEGRATIONS_FIRST = "[data-integration-toggle], [data-integration-add]";
 

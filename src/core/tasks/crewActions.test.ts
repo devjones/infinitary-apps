@@ -280,6 +280,40 @@ describe("a crewmate's actions, read from its kept session", () => {
     ]);
   });
 
+  // INF-10079's approved plan, part 4: a service the person added names itself too, and Exa with their key is not read as Exa Free.
+  it("names an added search service that answered", () => {
+    const { reader, write } = setup();
+    const pages = {
+      searched: true,
+      sources: [{ title: "BrowserWindow", url: "https://www.electronjs.org/docs", excerpt: "" }],
+    };
+    const piAnswer = (seconds: number, id: string, text: string): Line => ({
+      type: "message",
+      timestamp: iso(seconds),
+      message: {
+        role: "toolResult",
+        toolCallId: id,
+        toolName: "web_search",
+        content: [{ type: "text", text }],
+      },
+    });
+    write(
+      "t9",
+      "2026-10-07T10-00-00-000Z_pi.jsonl",
+      jsonl([
+        { type: "session", version: 3, id: "pi-9", timestamp: iso(0), cwd: WORKTREE },
+        piCall(1, "web_search", { query: "electron showInactive" }),
+        piAnswer(2, "c1", webSearchAnswer("electron showInactive", pages, T0, "Brave Search").text),
+        piCall(3, "web_search", { query: "electron focus" }),
+        piAnswer(4, "c3", webSearchAnswer("electron focus", pages, T0, "Exa").text),
+      ]),
+    );
+    expect(reader.of(task("t9")).map((action) => action.text)).toEqual([
+      'Searched the web with Brave Search for "electron showInactive"',
+      'Searched the web with Exa for "electron focus"',
+    ]);
+  });
+
   it("follows a growing session: a call shows once its line is whole, and a shorter file is read again", () => {
     const { reader, write } = setup();
     const path = write(

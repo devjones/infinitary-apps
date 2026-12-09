@@ -1,5 +1,5 @@
 import type { FmUsage } from "@shared/events";
-import type { WebSearchChoice } from "@shared/webSearch";
+import type { SearchService, ServiceSearchOutcome, WebSearchChoice } from "@shared/webSearch";
 import type { PlacedSpec } from "@shared/work";
 import { describe, expect, it } from "vitest";
 import type {
@@ -68,8 +68,11 @@ const codexRuntime = {
 function computer(options: {
   choice: WebSearchChoice | Error;
   accounts: Record<string, { id: string; enabled: boolean }[]>;
+  /** The home's answer to a search with an added service. */
+  service?: (service: SearchService, query: string) => ServiceSearchOutcome | Error;
 }) {
   const asked: string[] = [];
+  const services: { service: SearchService; query: string }[] = [];
   const bound: PlacedSpec["binding"][] = [];
   const opened: SessionSpec[] = [];
   const booked: { accountId?: string; model?: unknown; usage: FmUsage }[] = [];
@@ -129,13 +132,19 @@ function computer(options: {
           book: async (input) => {
             booked.push(input);
           },
+          service: async (service, query) => {
+            services.push({ service, query });
+            const answer = options.service?.(service, query) ?? new Error("no service here");
+            if (answer instanceof Error) throw answer;
+            return answer;
+          },
         },
         log: () => {},
       },
       caller,
       "infinitary",
     );
-  return { search, asked, bound, opened, booked, fetched };
+  return { search, asked, bound, opened, booked, fetched, services };
 }
 
 describe("a web search runs beside the crewmate, on its computer's own accounts", () => {
@@ -208,6 +217,53 @@ describe("a web search runs beside the crewmate, on its computer's own accounts"
     expect(there.opened).toEqual([]);
     expect(there.fetched).toEqual([]);
     expect(there.booked).toEqual([]);
+  });
+});
+
+/**
+ * INF-10079's approved plan, part 4: a service the person added keeps its
+ * key at the home only, so a crewmate on a computer that runs work has the
+ * home send that search, in the list's order: after the plans, before Exa Free.
+ */
+describe("a search with a service the person added, from a computer that runs work", () => {
+  it("asks the home to send it after the plans and before Exa Free, and passes on its pages", async () => {
+    const there = computer({
+      choice: { added: ["exa-key", "brave"], "exa-key": false },
+      accounts: {},
+      service: () => ({
+        searched: true,
+        sources: [{ title: "BrowserWindow | Electron", url: ELECTRON, excerpt: "" }],
+      }),
+    });
+    const text = await there.search({
+      taskId: "task-5",
+      accountId: "acct-xai",
+      model: { provider: "xai", id: "grok-5" },
+    })({ query: "electron showInactive" });
+    expect(text).toMatch(/^web_search "electron showInactive" with Brave Search: 1 page\./);
+    // Exa with the person's key is off, so only Brave Search is asked.
+    expect(there.services).toEqual([{ service: "brave", query: "electron showInactive" }]);
+    expect(there.fetched).toEqual([]);
+  });
+
+  it("says a refused key and a home that did not answer, then tries Exa Free", async () => {
+    const there = computer({
+      choice: { added: ["brave", "exa-key"] },
+      accounts: {},
+      service: (service) =>
+        service === "brave"
+          ? { searched: false, sources: [], refused: true }
+          : new Error("the home is out of reach"),
+    });
+    const text = await there.search({
+      taskId: "task-6",
+      accountId: "acct-xai",
+      model: { provider: "xai", id: "grok-5" },
+    })({ query: "electron showInactive" });
+    expect(text).toContain("Brave Search refused the key in Settings");
+    expect(text).toContain("Exa failed (the first mate's computer did not answer)");
+    expect(there.services.map((each) => each.service)).toEqual(["brave", "exa-key"]);
+    expect(there.fetched).toHaveLength(1);
   });
 });
 

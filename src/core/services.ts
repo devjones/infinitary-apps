@@ -100,6 +100,8 @@ import { Runbooks } from "./runbooks/runbooks";
 import { beginRunNote } from "./runNote";
 import { exaFreeUrl } from "./search/exaSearch";
 import { homeWebSearch } from "./search/homeWebSearch";
+import { keyedServiceUrl } from "./search/keyedSearch";
+import { searchKeys } from "./search/searchKeys";
 import type { SecretBroker } from "./secrets/brokers";
 import { startHomeSecrets } from "./secrets/homeSecrets";
 import type { SecretsSettings } from "./secrets/settings";
@@ -885,8 +887,18 @@ export async function createServices(
     githubGateway,
   });
   const cardDrafts = new CardDrafts(db, (draft) => emit("inf:cards:draft", draft));
+  // The search services the person adds with their own keys, kept in Secrets (docs/web-search.md).
+  const webSearchKeys = searchKeys({
+    keys: integrationKeys,
+    settings,
+    urls: {
+      brave: keyedServiceUrl("brave", host.app.packaged),
+      "exa-key": keyedServiceUrl("exa-key", host.app.packaged),
+    },
+  });
   // The app's routed web search, from the Web search list (docs/web-search.md).
   const webSearch = homeWebSearch({
+    services: webSearchKeys,
     choice: () => settings.getWebSearch(),
     accounts: (providerId) => vault.list(providerId),
     sessions: sessionFactories,
@@ -1647,6 +1659,7 @@ export async function createServices(
     keptRunning: keptRunningAt(placed.keptJobs, workDevices, devices, homeName),
     leftovers: leftoverPrograms,
     deviceSignIns,
+    webSearchKeys,
     forgeChanges: forges.changes,
     forgeProjects: forges.projects,
     forgeProjectsListed: forges.projectsListed,

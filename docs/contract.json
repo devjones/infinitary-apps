@@ -108361,16 +108361,32 @@
                   "enum": [
                     "codex",
                     "claude",
+                    "brave",
+                    "exa-key",
                     "exa"
                   ]
                 },
                 "allowed": {
                   "type": "boolean"
+                },
+                "refused": {
+                  "type": "boolean",
+                  "const": true
                 }
               },
               "required": [
                 "id",
                 "allowed"
+              ]
+            }
+          },
+          "addable": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "brave",
+                "exa-key"
               ]
             }
           }
@@ -108391,6 +108407,8 @@
             "enum": [
               "codex",
               "claude",
+              "brave",
+              "exa-key",
               "exa"
             ]
           },
@@ -108415,16 +108433,206 @@
                   "enum": [
                     "codex",
                     "claude",
+                    "brave",
+                    "exa-key",
                     "exa"
                   ]
                 },
                 "allowed": {
                   "type": "boolean"
+                },
+                "refused": {
+                  "type": "boolean",
+                  "const": true
                 }
               },
               "required": [
                 "id",
                 "allowed"
+              ]
+            }
+          },
+          "addable": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "brave",
+                "exa-key"
+              ]
+            }
+          }
+        },
+        "required": [
+          "rows"
+        ]
+      }
+    },
+    "inf:settings:web-search:add": {
+      "effect": "change",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "string",
+            "enum": [
+              "brave",
+              "exa-key"
+            ]
+          },
+          {
+            "type": "string",
+            "maxLength": 4096
+          }
+        ],
+        "items": false,
+        "minItems": 2,
+        "maxItems": 2
+      },
+      "response": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "added": {
+                "type": "boolean",
+                "const": true
+              },
+              "view": {
+                "type": "object",
+                "properties": {
+                  "rows": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "enum": [
+                            "codex",
+                            "claude",
+                            "brave",
+                            "exa-key",
+                            "exa"
+                          ]
+                        },
+                        "allowed": {
+                          "type": "boolean"
+                        },
+                        "refused": {
+                          "type": "boolean",
+                          "const": true
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "allowed"
+                      ]
+                    }
+                  },
+                  "addable": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "brave",
+                        "exa-key"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "rows"
+                ]
+              }
+            },
+            "required": [
+              "added",
+              "view"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "added": {
+                "type": "boolean",
+                "const": false
+              },
+              "problem": {
+                "type": "string",
+                "enum": [
+                  "empty",
+                  "no-secrets",
+                  "secrets-locked"
+                ]
+              }
+            },
+            "required": [
+              "added",
+              "problem"
+            ]
+          }
+        ]
+      }
+    },
+    "inf:settings:web-search:remove": {
+      "effect": "change",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "string",
+            "enum": [
+              "brave",
+              "exa-key"
+            ]
+          }
+        ],
+        "items": false,
+        "minItems": 1,
+        "maxItems": 1
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "enum": [
+                    "codex",
+                    "claude",
+                    "brave",
+                    "exa-key",
+                    "exa"
+                  ]
+                },
+                "allowed": {
+                  "type": "boolean"
+                },
+                "refused": {
+                  "type": "boolean",
+                  "const": true
+                }
+              },
+              "required": [
+                "id",
+                "allowed"
+              ]
+            }
+          },
+          "addable": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "brave",
+                "exa-key"
               ]
             }
           }
@@ -110096,7 +110304,8 @@
                 "consumer": {
                   "type": "string",
                   "enum": [
-                    "usage-report"
+                    "usage-report",
+                    "web-search"
                   ]
                 },
                 "unnamed": {
@@ -110908,7 +111117,8 @@
                 "consumer": {
                   "type": "string",
                   "enum": [
-                    "usage-report"
+                    "usage-report",
+                    "web-search"
                   ]
                 },
                 "unnamed": {
@@ -112202,7 +112412,8 @@
                 "consumer": {
                   "type": "string",
                   "enum": [
-                    "usage-report"
+                    "usage-report",
+                    "web-search"
                   ]
                 },
                 "unnamed": {
@@ -133987,8 +134198,24 @@
               "claude": {
                 "type": "boolean"
               },
+              "brave": {
+                "type": "boolean"
+              },
+              "exa-key": {
+                "type": "boolean"
+              },
               "exa": {
                 "type": "boolean"
+              },
+              "added": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "brave",
+                    "exa-key"
+                  ]
+                }
               }
             }
           },
@@ -134035,6 +134262,100 @@
         "required": [
           "choice",
           "models"
+        ]
+      }
+    },
+    "inf:work:web-search-service": {
+      "effect": "read",
+      "reach": "work",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "object",
+            "properties": {
+              "task": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-]{1,64}$"
+              },
+              "callId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "service": {
+                "type": "string",
+                "enum": [
+                  "brave",
+                  "exa-key"
+                ]
+              },
+              "query": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2000
+              }
+            },
+            "required": [
+              "task",
+              "callId",
+              "service",
+              "query"
+            ]
+          }
+        ],
+        "items": false,
+        "minItems": 1,
+        "maxItems": 1
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "searched": {
+            "type": "boolean"
+          },
+          "sources": {
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "type": "string",
+                  "maxLength": 2000
+                },
+                "url": {
+                  "type": "string",
+                  "maxLength": 8000
+                },
+                "excerpt": {
+                  "type": "string",
+                  "maxLength": 8000
+                }
+              },
+              "required": [
+                "title",
+                "url",
+                "excerpt"
+              ]
+            }
+          },
+          "limited": {
+            "type": "boolean",
+            "const": true
+          },
+          "refused": {
+            "type": "boolean",
+            "const": true
+          },
+          "failure": {
+            "type": "string",
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "searched",
+          "sources"
         ]
       }
     },

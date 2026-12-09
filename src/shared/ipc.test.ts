@@ -792,7 +792,9 @@ describe("ipc contract", () => {
       "inf:settings:usage-connection:get",
       "inf:settings:usage-connection:remove",
       "inf:settings:usage-connection:save",
+      "inf:settings:web-search:add",
       "inf:settings:web-search:get",
+      "inf:settings:web-search:remove",
       "inf:settings:web-search:set",
       "inf:shell:preferences",
       "inf:sql:query",
@@ -899,6 +901,7 @@ describe("ipc contract", () => {
       "inf:work:typeface",
       "inf:work:use-integration",
       "inf:work:web-search-choice",
+      "inf:work:web-search-service",
       "inf:work:web-search-usage",
     ]);
     for (const channel of WORK_INVOKE_CHANNELS)

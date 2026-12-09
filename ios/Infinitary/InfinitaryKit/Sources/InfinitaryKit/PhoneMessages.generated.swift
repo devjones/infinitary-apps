@@ -5638,6 +5638,7 @@ public enum PhoneMessages {
     public static func `settingsSecretsKeptLeftOver`() -> String { PhoneWords.format("settingsSecretsKeptLeftOver", []) }
     public static func `settingsSecretsKeptSignIn`() -> String { PhoneWords.format("settingsSecretsKeptSignIn", []) }
     public static func `settingsSecretsKeptUsageReport`() -> String { PhoneWords.format("settingsSecretsKeptUsageReport", []) }
+    public static func `settingsSecretsKeptWebSearch`() -> String { PhoneWords.format("settingsSecretsKeptWebSearch", []) }
     public static func `settingsSecretsKeyringChanged`(`mac`: String) -> String { PhoneWords.format("settingsSecretsKeyringChanged", [`mac`]) }
     public static func `settingsSecretsKeyringDiffer`() -> String { PhoneWords.format("settingsSecretsKeyringDiffer", []) }
     public static func `settingsSecretsKeyringPassword`() -> String { PhoneWords.format("settingsSecretsKeyringPassword", []) }
@@ -6215,17 +6216,40 @@ public enum PhoneMessages {
     public static func `settingsVersionRunning`(`name`: String) -> String { PhoneWords.format("settingsVersionRunning", [`name`]) }
     public static func `settingsVersionShowMore`() -> String { PhoneWords.format("settingsVersionShowMore", []) }
     public static func `settingsVersionTitle`() -> String { PhoneWords.format("settingsVersionTitle", []) }
+    public static func `settingsWebSearchAdd`() -> String { PhoneWords.format("settingsWebSearchAdd", []) }
+    public static func `settingsWebSearchAddExaKey`() -> String { PhoneWords.format("settingsWebSearchAddExaKey", []) }
+    public static func `settingsWebSearchAddFailed`() -> String { PhoneWords.format("settingsWebSearchAddFailed", []) }
+    public static func `settingsWebSearchAddHeading`() -> String { PhoneWords.format("settingsWebSearchAddHeading", []) }
     public static func `settingsWebSearchAllow`(`source`: String) -> String { PhoneWords.format("settingsWebSearchAllow", [`source`]) }
+    public static func `settingsWebSearchBraveWhere`() -> String { PhoneWords.format("settingsWebSearchBraveWhere", []) }
+    public static func `settingsWebSearchCancel`() -> String { PhoneWords.format("settingsWebSearchCancel", []) }
     public static func `settingsWebSearchClaudeUses`() -> String { PhoneWords.format("settingsWebSearchClaudeUses", []) }
     public static func `settingsWebSearchClaudeWhere`() -> String { PhoneWords.format("settingsWebSearchClaudeWhere", []) }
     public static func `settingsWebSearchCodexUses`() -> String { PhoneWords.format("settingsWebSearchCodexUses", []) }
     public static func `settingsWebSearchCodexWhere`() -> String { PhoneWords.format("settingsWebSearchCodexWhere", []) }
+    public static func `settingsWebSearchExaKeyWhere`() -> String { PhoneWords.format("settingsWebSearchExaKeyWhere", []) }
     public static func `settingsWebSearchExaName`() -> String { PhoneWords.format("settingsWebSearchExaName", []) }
     public static func `settingsWebSearchExaUses`() -> String { PhoneWords.format("settingsWebSearchExaUses", []) }
     public static func `settingsWebSearchExaWhere`() -> String { PhoneWords.format("settingsWebSearchExaWhere", []) }
     public static func `settingsWebSearchHeading`() -> String { PhoneWords.format("settingsWebSearchHeading", []) }
     public static func `settingsWebSearchIntro`() -> String { PhoneWords.format("settingsWebSearchIntro", []) }
+    public static func `settingsWebSearchKeep`() -> String { PhoneWords.format("settingsWebSearchKeep", []) }
+    public static func `settingsWebSearchKeyField`(`service`: String) -> String { PhoneWords.format("settingsWebSearchKeyField", [`service`]) }
+    public static func `settingsWebSearchKeyHint`(`service`: String) -> String { PhoneWords.format("settingsWebSearchKeyHint", [`service`]) }
+    public static func `settingsWebSearchKeyLabel`(`service`: String) -> String { PhoneWords.format("settingsWebSearchKeyLabel", [`service`]) }
+    public static func `settingsWebSearchKeyUses`() -> String { PhoneWords.format("settingsWebSearchKeyUses", []) }
+    public static func `settingsWebSearchProblemEmpty`() -> String { PhoneWords.format("settingsWebSearchProblemEmpty", []) }
+    public static func `settingsWebSearchProblemNoSecrets`() -> String { PhoneWords.format("settingsWebSearchProblemNoSecrets", []) }
+    public static func `settingsWebSearchProblemSecretsLocked`() -> String { PhoneWords.format("settingsWebSearchProblemSecretsLocked", []) }
+    public static func `settingsWebSearchRefused`(`service`: String) -> String { PhoneWords.format("settingsWebSearchRefused", [`service`]) }
+    public static func `settingsWebSearchRemove`() -> String { PhoneWords.format("settingsWebSearchRemove", []) }
+    public static func `settingsWebSearchRemoveConfirm`() -> String { PhoneWords.format("settingsWebSearchRemoveConfirm", []) }
+    public static func `settingsWebSearchRemoveService`(`service`: String) -> String { PhoneWords.format("settingsWebSearchRemoveService", [`service`]) }
+    public static func `settingsWebSearchRemoveWarning`(`service`: String) -> String { PhoneWords.format("settingsWebSearchRemoveWarning", [`service`]) }
     public static func `settingsWebSearchSaveFailed`() -> String { PhoneWords.format("settingsWebSearchSaveFailed", []) }
+    public static func `settingsWebSearchUseOperation`(`service`: String) -> String { PhoneWords.format("settingsWebSearchUseOperation", [`service`]) }
+    public static func `settingsWebSearchUseReason`(`service`: String) -> String { PhoneWords.format("settingsWebSearchUseReason", [`service`]) }
+    public static func `settingsWebSearchUseResult`() -> String { PhoneWords.format("settingsWebSearchUseResult", []) }
     public static func `settingsWebsiteSignInsAutomaticFailed`(`place`: String) -> String { PhoneWords.format("settingsWebsiteSignInsAutomaticFailed", [`place`]) }
     public static func `settingsWebsiteSignInsEmpty`() -> String { PhoneWords.format("settingsWebsiteSignInsEmpty", []) }
     public static func `settingsWebsiteSignInsHeading`() -> String { PhoneWords.format("settingsWebsiteSignInsHeading", []) }
@@ -12495,6 +12519,7 @@ extension PhoneWords {
         "settingsSecretsKeptLeftOver": [],
         "settingsSecretsKeptSignIn": [],
         "settingsSecretsKeptUsageReport": [],
+        "settingsSecretsKeptWebSearch": [],
         "settingsSecretsKeyringChanged": ["mac"],
         "settingsSecretsKeyringDiffer": [],
         "settingsSecretsKeyringPassword": [],
@@ -13072,17 +13097,40 @@ extension PhoneWords {
         "settingsVersionRunning": ["name"],
         "settingsVersionShowMore": [],
         "settingsVersionTitle": [],
+        "settingsWebSearchAdd": [],
+        "settingsWebSearchAddExaKey": [],
+        "settingsWebSearchAddFailed": [],
+        "settingsWebSearchAddHeading": [],
         "settingsWebSearchAllow": ["source"],
+        "settingsWebSearchBraveWhere": [],
+        "settingsWebSearchCancel": [],
         "settingsWebSearchClaudeUses": [],
         "settingsWebSearchClaudeWhere": [],
         "settingsWebSearchCodexUses": [],
         "settingsWebSearchCodexWhere": [],
+        "settingsWebSearchExaKeyWhere": [],
         "settingsWebSearchExaName": [],
         "settingsWebSearchExaUses": [],
         "settingsWebSearchExaWhere": [],
         "settingsWebSearchHeading": [],
         "settingsWebSearchIntro": [],
+        "settingsWebSearchKeep": [],
+        "settingsWebSearchKeyField": ["service"],
+        "settingsWebSearchKeyHint": ["service"],
+        "settingsWebSearchKeyLabel": ["service"],
+        "settingsWebSearchKeyUses": [],
+        "settingsWebSearchProblemEmpty": [],
+        "settingsWebSearchProblemNoSecrets": [],
+        "settingsWebSearchProblemSecretsLocked": [],
+        "settingsWebSearchRefused": ["service"],
+        "settingsWebSearchRemove": [],
+        "settingsWebSearchRemoveConfirm": [],
+        "settingsWebSearchRemoveService": ["service"],
+        "settingsWebSearchRemoveWarning": ["service"],
         "settingsWebSearchSaveFailed": [],
+        "settingsWebSearchUseOperation": ["service"],
+        "settingsWebSearchUseReason": ["service"],
+        "settingsWebSearchUseResult": [],
         "settingsWebsiteSignInsAutomaticFailed": ["place"],
         "settingsWebsiteSignInsEmpty": [],
         "settingsWebsiteSignInsHeading": [],

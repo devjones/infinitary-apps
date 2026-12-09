@@ -96,6 +96,16 @@ export const ACTION_EXCEPTIONS: Partial<Record<CoreInvokeChannel, ActionExceptio
     // i18n-exempt: an inventory reason the channel parity test reads, never shown
     "The person's reporting connection carries header values typed into Settings and kept in Secrets; never a first mate operation, since no value may pass through an agent",
   ],
+  "inf:settings:web-search:add": [
+    "credential",
+    // i18n-exempt: an inventory reason the channel parity test reads, never shown
+    "Adds a search service with the key the person typed into Settings, kept in Secrets; never a first mate operation, since no key may pass through an agent",
+  ],
+  "inf:settings:web-search:remove": [
+    "destructive",
+    // i18n-exempt: an inventory reason the channel parity test reads, never shown
+    "Removes a search service and forgets its kept key on the captain's click in Settings",
+  ],
   "inf:settings:usage-connection:remove": [
     "destructive",
     // i18n-exempt: an inventory reason the channel parity test reads, never shown

@@ -43,7 +43,7 @@ source:
   "#usage":
     "b5ee4ecde9b11381"
   "#web-search":
-    "394c8fbe864b2016"
+    "10c7499e6c2c21a0"
   "#long-conversations":
     "929a6d93f00adcc5"
 title: Abonnements et allocation
@@ -377,6 +377,7 @@ Sous **Intelligence**, après **Modèles**, **Recherche web** liste ce avec quoi
 
 - **Codex** cherche avec votre forfait Codex et compte sur son allocation ; les requêtes de votre équipage vont à OpenAI. Il s’affiche tant qu’un abonnement Codex est connecté.
 - **Claude** cherche avec votre forfait Claude et compte sur son allocation ; les requêtes vont à Anthropic. Il s’affiche tant qu’un abonnement Claude est connecté.
+- **Brave Search** et **Exa** apparaissent une fois ajoutés avec votre propre clé d’API, après vos forfaits ; leurs requêtes vont à ce service, facturées sur votre clé.
 - **Exa Free** est la recherche publique gratuite d’Exa, sans compte ; Exa peut conserver les requêtes qu’il reçoit. Il est toujours là, en dernier.
 
 Chaque source est autorisée au départ.
@@ -386,6 +387,13 @@ Seuls les mots qu’il cherche sont envoyés, jamais votre projet.
 Quand Exa Free est saturé, l’équipier apprend qu’il est limité pour l’instant et réessaie plus tard ou utilise des adresses qu’il connaît.
 Désactivez toutes les sources et votre équipage n’a plus d’outil de recherche.
 Tab atteint chaque interrupteur, et Espace l’active ou le désactive.
+
+Sous la liste, **Ajouter un service de recherche** propose **Brave Search** et **Exa avec votre clé**, pour un service de recherche que vous payez avec votre propre clé d’API.
+Choisissez-en un, collez sa clé d’API et choisissez **Ajouter** ; le champ n’affiche jamais la clé, et Échap annule.
+Infinitary garde la clé dans [Secrets](/fr/secrets/) et ne l’envoie qu’à ce service, avec chaque recherche.
+Le service apparaît alors dans la liste après vos forfaits et avant Exa Free, avec son propre interrupteur.
+Si le service refuse votre clé, sa ligne le dit : retirez le service, puis ajoutez-le de nouveau avec une clé qui fonctionne.
+Pour retirer un service, choisissez **Retirer** sur sa ligne, puis **Retirer le service** ; Infinitary oublie sa clé.
 
 ## Longues conversations {#long-conversations}
 

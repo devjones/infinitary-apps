@@ -40,7 +40,8 @@ function view(home: AccountView[], there: AccountView[] | null) {
     settings,
     vault: { list: (providerId: string) => home.filter((row) => row.providerId === providerId) },
     deviceSignIns: { view: () => (there ? [computer(there)] : []) },
-  } as unknown as Pick<CoreServices, "settings" | "vault" | "deviceSignIns">;
+    webSearchKeys: { canKeep: () => false },
+  } as unknown as Pick<CoreServices, "settings" | "vault" | "deviceSignIns" | "webSearchKeys">;
   return webSearchSettingsView(services).rows.map((row) => row.id);
 }
 

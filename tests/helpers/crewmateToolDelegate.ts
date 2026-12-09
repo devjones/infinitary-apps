@@ -33,6 +33,10 @@ export function crewmateToolDelegate(): Required<
     onWebSearchUsage: (input) => {
       calls.push({ callback: "onWebSearchUsage", input });
     },
+    onWebSearchService: async (service, query) => {
+      calls.push({ callback: "onWebSearchService", input: { service, query } });
+      return { searched: true, sources: [] };
+    },
     onSpeed: (model, selection) => {
       calls.push({ callback: "onSpeed", input: { model, selection } });
     },

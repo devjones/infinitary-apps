@@ -19,9 +19,10 @@ Your sign-ins stay on your computer.
 
 ## Web searches your crew makes
 
-When a crewmate searches the web, only the words it searches for leave, to a source you allow under **Web search** in Settings → **Intelligence**.
+When a crewmate searches the web, the words it searches for leave, to a source you allow under **Web search** in Settings → **Intelligence**, and with them your API key when that source is a service you added.
 A search with Codex or Claude goes to OpenAI or Anthropic through your plan.
 A search with **Exa Free** goes to Exa, with no account and nothing of yours but the words; Exa may keep them.
+A search with a service you added, **Brave Search** or **Exa**, goes to that service with the API key you gave it, and is billed to that key.
 Turn a source off and no search goes to it.
 See [Web search](/subscriptions-and-quota/#web-search).
 

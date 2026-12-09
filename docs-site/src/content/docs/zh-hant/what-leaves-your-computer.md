@@ -5,7 +5,7 @@ source:
   "#your-work-goes-to-the-provider-you-chose":
     "d55dc74bf411fb34"
   "#web-searches-your-crew-makes":
-    "198cf21b257f34a6"
+    "656d04118487165f"
   "#your-projects-go-where-they-live":
     "47d8b40919f72ac5"
   "#your-other-computers-and-your-phone":
@@ -48,9 +48,10 @@ Infinitary 在你的電腦上執行，透過你已經有的訂閱方案運作。
 
 ## 你的船員發出的網頁搜尋 {#web-searches-your-crew-makes}
 
-船員搜尋網頁時，只有它搜尋的詞會離開，傳送到你在設定 → 「**智慧等級**」的「**網頁搜尋**」中允許的來源。
+船員搜尋網頁時，它搜尋的詞會離開，傳送到你在設定 → 「**智慧等級**」的「**網頁搜尋**」中允許的來源；如果該來源是你新增的服務，你的 API 金鑰也會一起傳送。
 用 Codex 或 Claude 搜尋時，會透過你的方案傳送給 OpenAI 或 Anthropic。
 用 **Exa Free** 搜尋時會傳送給 Exa，不需要帳號，除了這些詞之外不帶任何你的東西；Exa 可能保留它們。
+用你新增的服務（**Brave Search** 或 **Exa**）搜尋時，會連同你給它的 API 金鑰一起傳送給該服務，並依該金鑰計費。
 關閉一個來源，就不會有搜尋傳送給它。
 請看 [網頁搜尋](/zh-hant/subscriptions-and-quota/#web-search)。
 

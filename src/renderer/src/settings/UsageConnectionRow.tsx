@@ -35,7 +35,10 @@ const ROW_BUTTON =
  * the next render has drawn it, since the control a key pressed has just
  * unmounted (docs/keyboard.md).
  */
-function useFocusAfter(within: () => ParentNode | null | undefined, deps: readonly unknown[]) {
+export function useFocusAfter(
+  within: () => ParentNode | null | undefined,
+  deps: readonly unknown[],
+) {
   const [selector, setSelector] = useState<string | null>(null);
   // biome-ignore lint/correctness/useExhaustiveDependencies: it runs after each render the callers name
   useEffect(() => {
