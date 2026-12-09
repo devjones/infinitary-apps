@@ -6,6 +6,7 @@ import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { disposableCustody } from "../../../tests/helpers/disposableCustody";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { ProtectedSecrets } from "./protected";
+import { SECRET_REQUEST_LIFETIME_MS } from "./requests";
 import { SecretsSettings } from "./settings";
 import { SECRET_CARD_ROWS } from "./useCards";
 
@@ -317,6 +318,38 @@ describe("crew secret uses that wait together share one card", () => {
     const crossed = await ask(f, w, "task-a", "a3", ["/bin/bash", w.script, "--a3"]);
     expect(crossed.state).toBe("waiting");
     expect(f.confirms()).toBe(1);
+  });
+
+  it("a card leaves out Allow for each task when one row lacks it, here a secret set to ask every time", async () => {
+    const f = fixture();
+    await f.put("release-key");
+    await f.put("other-key");
+    const owner = await f.settings.ready();
+    if (!owner) throw new Error("Secrets did not open.");
+    const proposal = owner.protected.proposeAuthority({
+      rules: [{ id: "ask-other", effect: "ask", secret: "other-key" }],
+      devices: owner.protected.authority()?.devices ?? [],
+    });
+    if (!proposal) throw new Error("No proposal.");
+    const proof = await owner.protected.confirmAuthority(
+      proposal.digest,
+      Date.now() + SECRET_REQUEST_LIFETIME_MS,
+      "Save the Ask rule",
+    );
+    expect(await owner.protected.saveAuthority(proposal.authority, proof)).toBe("stored");
+    const w = await work();
+    const a = await ask(f, w, "task-a", "a", ["/bin/sh", w.script, "--a"]);
+    const b = await ask(f, w, "task-b", "b", ["/bin/bash", w.script, "--b"], "other-key");
+    const card = f.up()[0];
+    expect(f.up()).toHaveLength(1);
+    expect(card?.actions.map((action) => action.label)).toEqual([
+      SECRETS_WORDS.once,
+      SECRETS_WORDS.deny,
+      SECRETS_WORDS.always,
+    ]);
+    await f.click(SECRETS_WORDS.once, card, boxes([a.request, b.request]));
+    for (const one of [a, b]) await f.ended(one.request);
+    expect(await w.ran()).toEqual(["--a", "--b"]);
   });
 
   it("Always allow saves each ticked row's own decision under one confirmation", async () => {
