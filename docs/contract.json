@@ -19195,19 +19195,18 @@
                 "type": "object",
                 "properties": {
                   "disableBrowser": {
+                    "default": false,
                     "type": "boolean"
                   },
                   "disableRemoteAccess": {
+                    "default": false,
                     "type": "boolean"
                   },
                   "restrictLoopbackMcp": {
+                    "default": false,
                     "type": "boolean"
                   }
-                },
-                "required": [
-                  "disableBrowser",
-                  "disableRemoteAccess"
-                ]
+                }
               }
             },
             "required": [
@@ -85805,18 +85804,22 @@
             "type": "object",
             "properties": {
               "disableBrowser": {
+                "default": false,
                 "type": "boolean"
               },
               "disableRemoteAccess": {
+                "default": false,
                 "type": "boolean"
               },
               "restrictLoopbackMcp": {
+                "default": false,
                 "type": "boolean"
               }
             },
             "required": [
               "disableBrowser",
-              "disableRemoteAccess"
+              "disableRemoteAccess",
+              "restrictLoopbackMcp"
             ]
           }
         },
@@ -159515,18 +159518,22 @@
             "type": "object",
             "properties": {
               "disableBrowser": {
+                "default": false,
                 "type": "boolean"
               },
               "disableRemoteAccess": {
+                "default": false,
                 "type": "boolean"
               },
               "restrictLoopbackMcp": {
+                "default": false,
                 "type": "boolean"
               }
             },
             "required": [
               "disableBrowser",
-              "disableRemoteAccess"
+              "disableRemoteAccess",
+              "restrictLoopbackMcp"
             ]
           }
         },
