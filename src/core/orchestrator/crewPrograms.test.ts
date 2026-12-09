@@ -1119,10 +1119,10 @@ describe("programs (INF-799 piece 2)", () => {
     }
   });
 
-  // The two combining tests each chain real git through a program: 3.4 and
-  // 3.7 s on the Linux check's fastest run, so five times that rounded up
+  // The two combining tests each chain real git through a program: 2.3 and
+  // 2.6 s on the Linux check's fastest run, so five times that rounded up
   // to a whole 5 s (docs/test-cohorts.md, "Budgets").
-  const COMBINE_BUDGET = 20_000;
+  const COMBINE_BUDGET = 15_000;
 
   // INF-10622 part combine-parts, the captain's Approve and build: a part
   // from two or more labels waits for each, starts at the branch work goes
