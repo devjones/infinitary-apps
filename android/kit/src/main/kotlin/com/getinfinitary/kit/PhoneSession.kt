@@ -135,6 +135,9 @@ class PhoneSession(
     private var homeHearsShown = false
     private var homeLeavesClosed = false
     private var sceneObservations = false
+    /** The computer takes the scene's settled level: it lists the Android device kinds and the event's change. */
+    private var homeTakesSceneLevel = false
+    private val usageWaiting = PhoneDiagnosticsQueue()
 
     val canChange: Boolean get() = contact == PhoneReach.InReach && _access.value == "full"
 
@@ -516,6 +519,7 @@ class PhoneSession(
         homeReadsSkips = PhoneContract.cardAnswerSkipped in changes
         homeKeepsDrafts = PhoneContract.cardDrafts in changes
         homeHearsShown = PhoneContract.catchUpShown in changes
+        homeTakesSceneLevel = PhoneContract.androidSystem in changes && PhoneContract.phoneSceneLevel in changes
         setContact(PhoneReach.Reaching)
         // A replay brings every push the phone missed, so what it holds is current once the replay is read; only reads a
         // cut left unanswered go again, unawaited. A change whose result was lost still waits on the full reads.
@@ -641,6 +645,7 @@ class PhoneSession(
             reaches += 1
             wakeReachWaiters()
             readDrafts()
+            handUsage()
             serving?.let { address ->
                 val preferred = PhoneAddresses.preferred(_mac.value.addresses + address).take(25)
                 if (preferred != _mac.value.addresses) updateMac(_mac.value.copy(addresses = preferred))
@@ -819,6 +824,30 @@ class PhoneSession(
     private fun finishLeave(error: Throwable?) {
         val done = leave ?: return
         if (error == null) done.complete(Unit) else done.completeExceptionally(error)
+    }
+
+    /**
+     * Notes the level the crew scene settled at, `full`, `light` or `lean`, as one usage event from a phone of kind
+     * `device`: it waits in memory until the computer is in reach, then is handed over once (docs/sharing.md).
+     */
+    fun noteSceneLevel(level: String, device: PhoneDiagnosticDevice) {
+        val version = appVersion ?: return
+        if (removed || version.isEmpty()) return
+        usageWaiting.note(PhoneDiagnosticEvent.`sceneLevel`, device, level, wall())
+        handUsage()
+    }
+
+    /**
+     * Hands every waiting event to a computer in reach. One that does not take them, or that this phone may only read
+     * from, is sent nothing and keeps nothing. A lost answer is never sent again.
+     */
+    private fun handUsage() {
+        val version = appVersion ?: return
+        if (contact != PhoneReach.InReach || socket == null) return
+        if (!homeTakesSceneLevel || _access.value != "full") { usageWaiting.drop(); return }
+        for (argument in usageWaiting.handOver(version)) {
+            scope.launch { runCatching { invoke(PhoneDiagnosticEvent.request, changes = true, args = listOf(argument)) } }
+        }
     }
 
     private suspend fun invoke(channel: String, changes: Boolean, args: List<JsonElement>): JsonElement {
