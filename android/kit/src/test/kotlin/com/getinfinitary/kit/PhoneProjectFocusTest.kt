@@ -4,6 +4,7 @@ import kotlinx.serialization.json.JsonElement
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 
@@ -84,6 +85,22 @@ class PhoneProjectFocusTest {
             val before = cards.filter { PhoneProjectFocus.holdsBack(it, focus, null) }.map { it.id }
             assertEquals("${focus ?: "none"} before the board is read", reading["beforeBoard"].list.map { it.text }, before)
         }
+    }
+
+    /**
+     * The captain's ask that a project focus scope the pending decisions (docs/project-focus.md): the Conversation's
+     * Waiting on you leaves out the cards the focus holds off Home.
+     */
+    @Test fun waitingOnYouLeavesOutTheCardsTheFocusHoldsBack() {
+        val every = PhoneConversation.waiting(cards).map { it.id }
+        val holds = mac["holds"].list
+        for (reading in holds) {
+            val focus = reading["focus"].text
+            val held = reading["held"].list.map { it.text }
+            val waiting = PhoneConversation.waiting(cards, focus, board).map { it.id }
+            assertEquals(focus ?: "none", every.filter { it !in held }, waiting)
+        }
+        assertTrue(holds.any { reading -> val held = reading["held"].list.map { it.text }; held.isNotEmpty() && held.any { it in every } })
     }
 
     /**
