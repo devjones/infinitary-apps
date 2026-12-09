@@ -1421,8 +1421,7 @@ describe("the load wrapper's fork into a group of its own", () => {
   it("leaves the caller's error output and descriptors to the program, run after run", async () => {
     const dir = scratchDir("infinitary-load-fork-");
     const wrapper = standInWrapper(dir, "printf 'state: running\\nhold: stand-in\\n'");
-    const program =
-      "echo said >&2; echo three >&3; if (: >&4) 2>/dev/null; then echo four >&3; fi";
+    const program = "echo said >&2; echo three >&3; if (: >&4) 2>/dev/null; then echo four >&3; fi";
     const runOnce = () =>
       new Promise<{ code: number | null; output: string; errors: string; extra: string }>(
         (done, fail) => {
