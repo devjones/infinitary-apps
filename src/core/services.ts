@@ -1,25 +1,20 @@
 import { join, resolve } from "node:path";
-import { approvesSecretUses, isControllingComputer } from "@shared/devices";
 import { settingFrom } from "@shared/envSettings";
 import { installSshHostName, type KnownForgeHost } from "@shared/forge";
 import { saidLine } from "@shared/i18n/said";
 import { speakChoice } from "@shared/i18n/start";
-import { strictestPolicy } from "@shared/managedPolicy";
 import { parseOfferingKey } from "@shared/modelSlots";
 import { desktopConventions } from "@shared/platform";
 import { BATCHED_PULL_REQUESTS_OFFER, FSEVENTSD_WATCH_OFFER } from "@shared/runbooks";
 import type { ComputerSignIns } from "@shared/signIns";
 import { branchWorkGoesInto } from "@shared/workingBranch";
-import { startHomeClaudeCards } from "./accounts/homeClaudeCards";
+import { startHomeAccountCards } from "./accounts/homeAccountCards";
 import { createOwnAccounts } from "./accounts/ownAccounts";
 import { providerViewsOf } from "./accounts/providerViews";
 import { initAttachmentsDir } from "./attachments";
 import { recoverAtBoot, tellFirstmateJobEnd } from "./bootRecovery";
-import {
-  createHomeBrowserStores,
-  openTaskChannel,
-  startTaskBrowsers,
-} from "./browser/homeTaskBrowsers";
+import { startHomeBrowsers } from "./browser/homeBrowsers";
+import { openTaskChannel } from "./browser/homeTaskBrowsers";
 import { readClaudeWorkSettings, resolvePlacedClaudePolicyFixture } from "./claude/claudeAccess";
 import { ClaudeAuthBackend } from "./claude/claudeAuth";
 import { primeClaudeExecutable } from "./claude/claudeCli";
@@ -29,13 +24,12 @@ import { lateSavedResetCalls, type SavedResets, signOutCodexHome } from "./codex
 import { computerPortOf, homeCopiesOf, homeCopyKeeper } from "./computers/computers";
 import type { CoreServices } from "./coreServices";
 import { CORRECTION_CASES, CORRECTION_QUESTIONS } from "./decisions/correctionConsumer";
-import { startHomeDecisions } from "./decisions/homeDecisions";
+import { startHomeQuestions } from "./decisions/homeQuestions";
 import { startCorrections } from "./decisions/startCorrections";
 import { startTaskTagger } from "./decisions/taskTagger";
 import { CaptainPlaces } from "./devices/captainPlaces";
 import { ownComputerName } from "./devices/computerName";
 import { startHomeDevices } from "./devices/homeDevices";
-import { saveThereFor } from "./devices/saveThere";
 import { homeSourceOf, starterBuild } from "./devices/sourceArchive";
 import { createEventSeam } from "./eventSeam";
 import type { CoreEventSink } from "./events";
@@ -72,10 +66,10 @@ import { TICK_PERIOD_MS, Ticker, tickPeriodFor } from "./orchestrator/ticker";
 import type { TypedWake } from "./orchestrator/wakes";
 import { initOverflowDir } from "./overflow";
 import { appPathsFor } from "./paths";
+import { watchHomeLaunch } from "./personal/homeLaunchWatch";
 import { startHomePersonal } from "./personal/homePersonal";
 import { PanelOutsideData } from "./personal/panelOutsideData";
 import { PersonalStore } from "./personal/personalStore";
-import { LaunchWatch } from "./personal/safeMode";
 import { appPiAccountBackend } from "./pi/appPiAccountBackend";
 import { standInCatalog } from "./pi/modelRuntime";
 import { PiAuthService } from "./pi/piAuth";
@@ -83,6 +77,7 @@ import { AutomaticPlacement } from "./placed/automaticPlacement";
 import { computerChooser } from "./placed/computerChoice";
 import { attachComputerNotices } from "./placed/computerNotices";
 import { startHomeFseventsd } from "./placed/homeFseventsd";
+import { servePlacedToCrew } from "./placed/homePlacedCrew";
 import { startHomePlacedSessions } from "./placed/homePlacedSessions";
 import { accountKey } from "./placed/placedAccounts";
 import type { PlacedBrowsers } from "./placed/placedBrowsers";
@@ -93,29 +88,25 @@ import { PluginRecords } from "./plugins/pluginRecords";
 import { SaidPolicies } from "./policy/computerPolicies";
 import { createManagedPolicy } from "./policy/managedPolicy";
 import { ShellPreferencesService } from "./preferences/shellPreferences";
-import { startProgramQuestions } from "./program/programQuestions";
 import { type BudgetCopy, budgetCopiesOf, withBudgetRows } from "./quota/budgetRows";
 import { startHomeCredits } from "./quota/homeCredits";
 import { claudeLoginFoldersOf, startHomeQuota } from "./quota/homeQuota";
-import { syncSignInAgainCards } from "./quota/needsReauth";
 import { RecordReader } from "./recordReads/recordReader";
-import { DecisionKindClassifier } from "./routing/decisionKindClassifier";
 import { startHomeRouting } from "./routing/homeRouting";
 import { reconcileModelNews } from "./routing/modelNews";
 import { PlacedWorkScores } from "./routing/placedWork";
 import { Runbooks } from "./runbooks/runbooks";
 import { beginRunNote } from "./runNote";
 import type { SecretBroker } from "./secrets/brokers";
-import { SECRET_APPROVER_FROM_CONTROLLER, SIGNED_SECRET_REMOVALS } from "./secrets/fromAWindow";
+import { startHomeSecrets } from "./secrets/homeSecrets";
 import type { SecretsSettings } from "./secrets/settings";
-import { hostSecretsInstall, startSecrets } from "./secrets/wiring";
 import { readSelfSource, readSelfSourceIdentity, resolveSelfSourceDir } from "./selfSource/resolve";
 import { SessionBinder } from "./session/binding";
 import { JobEnds, type Told } from "./session/conversationRules";
 import { homePersonalSetOver } from "./session/homePersonalSet";
 import { startHomeSessionFactories } from "./session/homeSessionFactories";
 import type { SessionFactories } from "./session/session";
-import { SharingService } from "./sharing/sharingService";
+import { startHomeSharing } from "./sharing/homeSharing";
 import { SqlService } from "./sql/sqlService";
 import { SettledBeforeAct } from "./standby/settled";
 import { readStandIns } from "./standIns";
@@ -138,7 +129,6 @@ import { keptRunningAt } from "./tasks/keptRunning";
 import { leftoverProgramsAt } from "./tasks/leftoverPrograms";
 import { TaskService } from "./tasks/taskService";
 import { WorkPresentation } from "./tasks/workPresentation";
-import { createAppTelemetry } from "./telemetry";
 import { DEV_STARTER_SETTING, readStarterSession } from "./update/devStarter";
 import { createInstalledUpdateChecker } from "./update/updateChecker";
 import { crewWorkFor } from "./update/updateWork";
@@ -373,42 +363,12 @@ export async function createServices(
   const preferences = new ShellPreferencesService(settings, emit);
   // Boot recovery and the inbox below word their turns in the captain's choice.
   await speakChoice(settings.getAppearance().language, options.computerLanguage);
-  // The two switches (roadmap 1.4, docs/sharing.md): the wire is built here
-  // from the build-time ids and handed to the sharing service, the one
-  // caller of it. Diagnostics - the allowlisted events of
-  // src/shared/diagnostics.ts with the anonymous install ID - is on by
-  // default, goes once the person has been told, and stops with the switch.
-  const appTelemetry = createAppTelemetry({ version: host.app.version });
-  const sharing = new SharingService({
+  const sharing = startHomeSharing({ host, settings, emit, tasks });
+  const { launchWatch, enteredSafeMode, personalPanelsEnabled } = watchHomeLaunch({
     settings,
-    emit,
-    raw: appTelemetry.client,
-    telemetryConfig: appTelemetry.body,
-    destination: appTelemetry.destination,
-    decisions: {
-      list: (since, limit) => tasks.decisionBacklog(since, limit),
-      count: (since) => tasks.decisionBacklogCount(since),
-    },
+    standIns,
+    preferences,
   });
-  // The launch event, and whatever an earlier run left unsent.
-  sharing.start();
-  // Safe-mode boot (talk-to-personalize Step 5): before anything a personal
-  // panel could reach, decide whether the last two launches survived. Two
-  // that did not come up with the captain's own panels off, with the reason
-  // recorded so the app can say why rather than losing them silently.
-  //
-  // Dev/e2e may widen the window a launch has to survive, so the crash-loop
-  // fixture kills the app on a signal rather than racing a slow boot; a
-  // packaged build always uses the design's.
-  const launchWatch = new LaunchWatch({
-    read: () => settings.getLaunchRecord(),
-    write: (record) => settings.setLaunchRecord(record),
-    ...(standIns.earlyLaunchMs !== undefined ? { earlyLaunchMs: standIns.earlyLaunchMs } : {}),
-  });
-  const launch = launchWatch.begin();
-  const enteredSafeMode = launch.safeMode && preferences.get().panels.enabled;
-  if (enteredSafeMode) preferences.setPersonalPanels(false, "safe-mode");
-  const personalPanelsEnabled = preferences.get().panels.enabled;
   const activity = new ActivityStore(db);
   let closingResolutionOf: (taskId: string) => CardResolution | undefined = () => undefined;
   const knowledge = startHomeKnowledge({
@@ -562,16 +522,7 @@ export async function createServices(
     readFacts: (read) => tasks.readProjection(read),
     ticker,
   });
-  const {
-    availableModels,
-    capabilityFor,
-    slots,
-    routableModels,
-    decisionServedModels,
-    decisionNamedModels,
-    accounts,
-    router,
-  } = homeRouting;
+  const { availableModels, slots, routableModels, router } = homeRouting;
   const sessionFactories: SessionFactories = startHomeSessionFactories({
     paths,
     version: host.app.version,
@@ -815,84 +766,33 @@ export async function createServices(
   });
   const { personal, panelMounts } = homePersonal;
   startTimings.mark("personal-workspace");
-  // The decision models (decisions/homeDecisions.ts): typed, bounded questions for any module.
-  const questionModels = {
-    availableModels: () => decisionServedModels(),
-    capabilityFor,
-    quotaModels: () => quota.latestModels(),
-    sessions: sessionFactories,
-    // Whoever observes a typed cut-off records it on the account.
-    noteCutOff,
-  };
-  const selectQuestionAccount = (taskId: string, piProviderId: string) =>
-    accounts.selectForSpawn(taskId, piProviderId);
-  const decisions = startHomeDecisions({
+  const { decisions, programQuestions, classifier } = startHomeQuestions({
     paths,
     standIns,
     settings,
     vault,
-    baseRuntime: auth.modelRuntime,
-    adapted: { ...questionModels, namedModels: () => decisionNamedModels() },
-    selectAccount: selectQuestionAccount,
+    auth,
+    routing: homeRouting,
+    quota,
+    sessionFactories,
+    noteCutOff,
     recordUsage,
-    onNote: (text) => broadcastEvent({ type: "firstmate_note", text }),
+    broadcastEvent,
   });
-  // A program's ask() is answered by the person's own models, apart from
-  // the decision models (programs/programQuestions.ts).
-  const programQuestions = startProgramQuestions({
-    paths,
-    settings,
-    vault,
-    baseRuntime: auth.modelRuntime,
-    models: questionModels,
-    selectAccount: selectQuestionAccount,
-    recordUsage,
-  });
-  // The class's first consumer (S7a): what a spawn IS, so the captain's table can route it.
-  const classifier = new DecisionKindClassifier(decisions);
-  const homeBrowserDisabled = () => policy.current().effective.disableBrowser;
-  const browserDisabled = (taskId: string) => {
-    const device = tasks.get(taskId)?.deviceId;
-    return strictestPolicy(
-      policy.current().effective,
-      saidPolicies.of(device ?? "")?.effective ?? null,
-    ).disableBrowser;
-  };
-  const browserOptions = {
+  const { browserData, readBrowsers, browserDisabled } = startHomeBrowsers({
     host,
     paths,
     tasks,
     workDevices,
     devices,
-    cardStack: () => taskFacts.cardStack,
+    taskFacts,
     broadcastEvent,
-    disabled: homeBrowserDisabled,
-    taskDisabled: browserDisabled,
-    browserCapability: (device: string) => placed.browserCapability(device),
-    computerDisabled: (device: string) => saidPolicies.of(device)?.effective.disableBrowser,
-    browserPolicyReported: (device: string) => saidPolicies.reportedInContact(device),
-    legacyGrant: (task: string) => placed.legacyBrowserGrant(task),
-  };
-  const browserData = createHomeBrowserStores(browserOptions);
-  const readBrowsers = () =>
-    browserData && startTaskBrowsers({ ...browserOptions, stores: browserData });
+    policy,
+    saidPolicies,
+    placed,
+    emit,
+  });
   browsersThere = browserData?.there;
-  let disabled = homeBrowserDisabled();
-  const refreshBrowserPolicy = (deviceId?: string) => {
-    browserData?.policyChanged(deviceId);
-    emit("inf:policy:worker", null);
-    taskFacts.cardStack?.cards.scheduleBroadcast();
-  };
-  policy.subscribe(() => {
-    const next = homeBrowserDisabled();
-    if (disabled === next) return;
-    disabled = next;
-    refreshBrowserPolicy();
-  });
-  saidPolicies.subscribe(refreshBrowserPolicy);
-  workDevices.onWorkDevice(({ deviceId, contact }) => {
-    if (contact === "gone") saidPolicies.disconnected(deviceId);
-  });
   const taskCommands = await openTaskChannel({
     host,
     paths,
@@ -1055,37 +955,20 @@ export async function createServices(
   taskFacts.computerMove = (record) => supervisor.moves.computerMoveFacts(record);
   closingResolutionOf = (taskId) => supervisor.cards.newestResolutionForTask(taskId);
   taskFacts.cardStack = supervisor;
-  const { secrets, secretBrings } = startSecrets({
-    host: host.secrets,
-    install: hostSecretsInstall(host.app),
-    userData: paths.userData,
-    worktreesDir: paths.worktreesDir,
-    placedCopyFolder: (computer, task) => placed.copyFolder(computer, task),
-    beforeUse: beforeAct,
+  const { secrets, secretBrings } = startHomeSecrets({
+    host,
+    paths,
+    placed,
+    beforeAct,
     supervisor,
     tasks,
     emit,
     homeName,
-    computerName: (device) => deviceById(device)?.name,
-    approvingMac: (id) =>
-      workDevices.viewSupports(id, SIGNED_SECRET_REMOVALS) &&
-      devices
-        .list()
-        .some(
-          (device) =>
-            device.id === id && (device.system === "macos" || device.system === "windows"),
-        ),
-    approves: (id) => {
-      const device = devices.list().find((listed) => listed.id === id);
-      return !device || approvesSecretUses(device);
-    },
-    // Never a phone or a computer that only runs work (docs/secrets.md, "Setting up from a computer that controls it").
-    controller: (id) =>
-      workDevices.viewSupports(id, SECRET_APPROVER_FROM_CONTROLLER) &&
-      devices.list().some((device) => device.id === id && isControllingComputer(device)),
-    note: (line) => broadcastEvent({ type: "firstmate_note", ...saidLine(line), tone: "info" }),
+    deviceById,
+    workDevices,
+    devices,
+    broadcastEvent,
   });
-  workDevices.onViewDevice(() => emit("inf:secrets:changed", {}));
   integrationSecrets = secrets;
   for (const broker of integrationBrokers.splice(0)) secrets.registerBroker(broker);
   // A Google sign-in an earlier version kept in its own file, and the keys an
@@ -1169,25 +1052,7 @@ export async function createServices(
   // The quiet-crewmate watchdog (P4): a stalled turn surfaces instead of
   // spinning forever; escalation only, never an automatic interrupt.
   supervisor.watch.startWatchdog(ticker);
-  placed.serve({
-    adopt: (taskId) => supervisor.adoptPlaced(taskId),
-    caughtUp: (taskIds) => supervisor.placedCaughtUp(taskIds),
-    settled: (taskId) => supervisor.placedSettled(taskId),
-    jobExit: (_taskId, exit) => void supervisor.watch.deliverJobEnd(exit),
-    reopened: (taskId) => supervisor.placedReopened(taskId),
-    toolsNow: (taskId) => supervisor.toolsNow(taskId),
-    appToolWordsOf: (taskId) => supervisor.appToolWordsOf(taskId),
-    reopenModel: (taskId, machine, attach) => supervisor.reopenModel(taskId, machine, attach),
-    modelKept: (taskId, machine) => supervisor.moves.keepsModel(taskId, machine),
-    letGo: (taskId, now) =>
-      now ? supervisor.placedLetGo(taskId, undefined, now) : supervisor.placedLetGo(taskId),
-    awayCopyKept: (taskId) => supervisor.moves.tellAwayCopies(taskId),
-    workHome: () => supervisor.placedWorkHome(),
-    letGoUpdate: (deviceId) =>
-      supervisor.updates.letGoReturned(deviceId, saveThereFor(workDevices, deviceId)),
-  });
-  // A computer with work out of reach for a minute is said once in the feed.
-  ticker.register("placed-reach", TICK_PERIOD_MS, (now) => placed.tick(now));
+  servePlacedToCrew({ placed, supervisor, workDevices, ticker });
   // Your devices, Remove and Update, and each computer's setup and update
   // cards (docs/devices.md), now that the supervisor holds the stack.
   const { computers, setup: deviceSetup } = homeDevices.attachCrew({
@@ -1447,45 +1312,23 @@ export async function createServices(
       now: ticker.now,
       broadcastEvent,
     });
-  const claudeCardIds = () => deviceSignIns.view().map((computer) => computer.deviceId);
-  const claudeCards = startHomeClaudeCards({
-    computerIds: () => claudeCardIds(),
-    computers: () => computerPort,
-    selectors: () => homeRouting.selectors,
+  const { claudeCards, syncClaudeCards, syncSignInAgain } = startHomeAccountCards({
+    deviceSignIns,
+    computerPort,
+    homeRouting,
     tasks,
-    boundAccount: (record) =>
-      record.deviceId
-        ? placed.accountOf(record.deviceId, record.id)
-        : (record.accountId ?? undefined),
-    waitsToRun: (taskId) => supervisor.facts.servesTurn(taskId, ticker.now()),
-    router,
+    placed,
     supervisor,
     ticker,
+    router,
     broadcastEvent,
     offerAnswers,
+    vault,
+    homeQuota,
+    firstmate,
+    scheduleWorkPresentation: (trigger) => scheduleWorkPresentation(trigger),
   });
-  const syncClaudeCards = claudeCards.sync;
-  // The sign-in-again card, only from proof, on every computer (needsReauth.ts).
-  const syncSignInAgain = () =>
-    syncSignInAgainCards(claudeCardIds(), computerPort, supervisor.cards);
-  // A cut-off recorded or cleared is heard now, not at the next tick: a
-  // held lane goes on the moment its account serves again, and so does a
-  // paused seat.
-  vault.onCutOffChange(() => {
-    scheduleWorkPresentation("cutoff");
-    supervisor.reconcileCutOffs();
-    firstmate.onCutOffChanged();
-    syncClaudeCards();
-  });
-  // A changed login (the machine's Claude login switched, say): what the old
-  // login was refused or read is not this account's any more, so its saved
-  // refusals and last reading go and a new reading is taken now
-  // (docs/quota.md "A changed login"). Health and allowance share the
-  // same store reader; there is no separate focus-time identity check.
-  vault.onLoginChange((accountId) => homeQuota.forgetLogin(accountId));
-  vault.onAllowanceReaderChange((accountId) => homeQuota.readerChanged(accountId));
-  vault.onCustomLimitRefused((accountId) => homeQuota.limitRefused(accountId));
-  // So is one a computer that runs work names on its own sign-ins; its
+  // The sign-ins a computer that runs work names on its own are heard now; its
   // setup card reads them too, and a task waiting for a sign-in there
   // starts now rather than at the next tick.
   homeDevices.attachSignIns(

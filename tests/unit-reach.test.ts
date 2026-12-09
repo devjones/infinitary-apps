@@ -1,7 +1,7 @@
 import { relative, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { CONTRACTS_PATH } from "../scripts/generate-personal-env.ts";
-import { directUnitReach, TWO_HOP_IMPORTER_CAP } from "../scripts/unit-reach.ts";
+import { directUnitReach, TWO_HOP_IMPORTER_CAP, unitFiles } from "../scripts/unit-reach.ts";
 import { selectLinuxReach } from "../scripts/unit-repeats.ts";
 
 // INF-2394 measure 3: exercise the actual consumers that motivated local
@@ -506,6 +506,29 @@ describe("local direct unit reach", () => {
       expect(directUnitReach([owner], readers, root)).toEqual(readers);
       expect(selectLinuxReach([owner], root).run).toEqual(expect.arrayContaining(readers));
     }
+    expect(directUnitReach(["src/shared/voice.ts"], readers, root)).toEqual([]);
+  });
+
+  // docs/testing.md, "What a task branch requests": an owner split out of services.ts selects every
+  // test a change to services.ts selects, though only services.ts imports it.
+  it("keeps the core-boot tests selected for the owners split out of services.ts", () => {
+    // This file names every path below, which makes it a literal-path reader of each.
+    const readers = directUnitReach(["src/core/services.ts"], unitFiles(root), root).filter(
+      (file) => file !== "tests/unit-reach.test.ts",
+    );
+    expect(readers).toContain("src/core/core.boot.test.ts");
+    const owners = [
+      "src/core/accounts/homeAccountCards.ts",
+      "src/core/browser/homeBrowsers.ts",
+      "src/core/decisions/homeQuestions.ts",
+      "src/core/personal/homeLaunchWatch.ts",
+      "src/core/placed/homePlacedCrew.ts",
+      "src/core/secrets/homeSecrets.ts",
+      "src/core/sharing/homeSharing.ts",
+    ];
+    for (const owner of owners) expect(directUnitReach([owner], readers, root)).toEqual(readers);
+    const { run, elsewhere } = selectLinuxReach(owners, root);
+    expect([...run, ...elsewhere.map(({ file }) => file)]).toEqual(expect.arrayContaining(readers));
     expect(directUnitReach(["src/shared/voice.ts"], readers, root)).toEqual([]);
   });
 
