@@ -3,7 +3,7 @@ import { isAbsolute, resolve } from "node:path";
 import { encode } from "@toon-format/toon";
 import { AxiError } from "axi-sdk-js";
 import { shapeAppToolAnswer } from "./appToolAnswers";
-import { appToolCommandSpec } from "./appToolRegistry";
+import { appCommandDescription, appToolCommandSpec } from "./appToolRegistry";
 import type { AxiArguments, AxiCommand, AxiFlagKind, TaskAxiCli } from "./cli";
 import type { ChannelReply } from "./protocol";
 
@@ -882,7 +882,7 @@ export function appToolAxi(
 
   return {
     name: def.command,
-    description: def.description,
+    description: appCommandDescription(def, availableVerbs),
     version,
     connect,
     commands,

@@ -24,6 +24,7 @@ import {
   LIMITS,
   planAllowances,
   readOnlyVault,
+  rerunFits,
   reservation,
   runEvaluation,
 } from "../scripts/evals/runner.ts";
@@ -325,6 +326,17 @@ describe("account evaluation call allowances", () => {
       true,
     );
   });
+  // INF-11054: a provider-failed case runs again only while the run can still hold its whole
+  // allowance beside every unrun case's, so a rerun never takes an approved case's room.
+  it("holds a rerun only while it and every unrun case still fit the ceilings", () => {
+    const remaining = [
+      { calls: 4, inputTokens: 900 },
+      { calls: 2, inputTokens: 300 },
+    ];
+    expect(rerunFits(10, 800, remaining, { calls: 16, inputTokens: 2_000 })).toBe(true);
+    expect(rerunFits(11, 800, remaining, { calls: 16, inputTokens: 2_000 })).toBe(false);
+    expect(rerunFits(10, 801, remaining, { calls: 16, inputTokens: 2_000 })).toBe(false);
+  });
   it("states each case's smaller allowance when the full plan passes the ceiling", async () => {
     // Two real cases whose user turns are padded until both full plans cannot fit.
     const padding = "x".repeat(1_500_000);
@@ -607,13 +619,72 @@ describe("account evaluation stop reasons", () => {
       { ...opts, live: true, claudeCrewTurn: true, approvedHash: dry.sheetHash },
       deps,
     );
-    const record = JSON.parse(readFileSync(join(opts.out, `${test.id}.json`), "utf8"));
-    expect(record).toMatchObject({ ending: "bounded", reason, requests: allowance });
     const capped = reason === "case call limit";
     const read = (file: string) => JSON.parse(readFileSync(join(opts.out, file), "utf8"));
-    expect(read("usage.json").stop).toBe(capped ? undefined : reason);
+    // A provider failure runs the case again, here twice more, and keeps the first attempt's file.
+    // The stand-in refuses every later request before it begins, which the client reports as
+    // no request at all.
+    const first = capped ? `${test.id}.json` : `${test.id}.provider-failure-1.json`;
+    expect(read(first)).toMatchObject({ ending: "bounded", reason, requests: allowance });
+    const later = "no observed model request";
+    if (!capped) {
+      expect(read(`${test.id}.provider-failure-2.json`)).toMatchObject({ reason: later });
+      expect(read(`${test.id}.json`)).toMatchObject({ ending: "bounded", reason: later });
+    }
+    expect(read("usage.json").stop).toBe(capped ? undefined : later);
     expect(read(`${next.id}.json`)).toMatchObject({ requests: capped ? allowance : 0 });
   });
+  // INF-11054: a provider failure was counted as the model's miss, and stopped every later case. The
+  // case runs again on a fresh host while the sheet's rerun room holds it beside every unrun case;
+  // a sheet whose ceilings leave no room for it stops as before.
+  it.each([
+    { room: "has room", reruns: 2, rerun: true },
+    { room: "has no room", reruns: 0, rerun: false },
+  ])(
+    "runs a case again after a provider failure when the sheet $room",
+    async ({ reruns, rerun }) => {
+      const root = scratchDir("eval-claude-rerun-");
+      const api = await startStubApi();
+      closeProvider = api.close;
+      const refusal = { type: "api_error", message: "The provider failed." };
+      api.answer(({ n }, res) => {
+        // The first request's stream fails, and so does the client's one unstreamed ask after it.
+        if (n === 2) return writeAnthropicError(res, 400, refusal);
+        beginAnthropicStream(res, 42, n);
+        if (n === 1) {
+          writeAnthropicEvent(res, "error", { type: "error", error: refusal });
+          return res.end();
+        }
+        writeAnthropicText(res, 0, "The plan card is up.");
+        finishAnthropicStream(res, "end_turn", 7);
+      });
+      const opts = options(root, "claude");
+      const next = { ...plannerCase, id: `${plannerCase.id}-next` };
+      const deps = {
+        module: { ...plannerEvaluation, cases: [plannerCase, next], providerReruns: reruns },
+        registryHash: () => "unchanged-disposable-registry",
+        scratch: () => scratchDir("eval-case-"),
+        crewClient: () => true,
+        crewFolder: disposableClaudeFolder(root),
+        factory: boxedClaudeFactory(root, Number(new URL(api.url).port)),
+      };
+      const dry = await runEvaluation(opts, deps);
+      const result = await runEvaluation(
+        { ...opts, live: true, claudeCrewTurn: true, approvedHash: dry.sheetHash },
+        deps,
+      );
+      const read = (file: string) => JSON.parse(readFileSync(join(opts.out, file), "utf8"));
+      const failed = rerun ? `${plannerCase.id}.provider-failure-1.json` : `${plannerCase.id}.json`;
+      expect(read(failed)).toMatchObject({
+        ending: "bounded",
+        reason: "provider failure",
+        requests: 1,
+      });
+      expect(result.responses![plannerCase.id]!.endedNormally).toBe(rerun);
+      expect(read("usage.json").stop).toBe(rerun ? undefined : "provider failure");
+      expect(read(`${next.id}.json`)).toMatchObject({ requests: rerun ? 1 : 0 });
+    },
+  );
 });
 
 it.each(
@@ -669,7 +740,8 @@ it.each(
     );
     expect(Object.keys(result.responses!)).toEqual([test.id]);
     if (reject) {
-      expect(rejectedRequests).toBe(1);
+      // One request per attempt, with no client retry: the case and its two provider reruns.
+      expect(rejectedRequests).toBe(1 + result.sheet.limits.providerReruns);
       expect(Object.values(result.responses!).every((run) => !run.endedNormally)).toBe(true);
       expect(result.sheet.limits.retries).toBe(0);
       // A failed turn the runner did not cut is still the provider's. The Claude client reports
@@ -677,6 +749,7 @@ it.each(
       const reason = backend === "pi" ? "provider failure" : "no observed model request";
       const record = JSON.parse(readFileSync(join(opts.out, `${test.id}.json`), "utf8"));
       expect(record.reason).toBe(reason);
+      expect(existsSync(join(opts.out, `${test.id}.provider-failure-2.json`))).toBe(true);
       expect(JSON.parse(readFileSync(join(opts.out, "usage.json"), "utf8")).stop).toBe(reason);
       return;
     }

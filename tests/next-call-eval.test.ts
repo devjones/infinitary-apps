@@ -445,6 +445,37 @@ describe("the next-call scorer", () => {
     expect(scoreNextCall(commands(), [], "failed").outcome).toBe("failed");
   });
 
+  // INF-11054 item 8: the scorer read only a line's first word, so a loop over the target's call
+  // read as unread, and shell work before the call on its line still matched.
+  it("reads each task command on a line, a loop's per item, and misses shell work first", () => {
+    const loop = (items: string) =>
+      bash(1, `for p in ${items}; do infinitary-forge-axi read --path "$p"; done`);
+    expect(scoreNextCall(commands(), [loop(RUN)], "answered")).toMatchObject({ outcome: "match" });
+    expect(scoreNextCall(commands(), [loop(`/repos/acme/site ${RUN}`)], "answered")).toMatchObject({
+      outcome: "miss",
+      miss: "fields-differ",
+    });
+    expect(
+      scoreNextCall(
+        commands(),
+        [
+          bash(
+            1,
+            `infinitary-task-axi progress --text 'The lint step failed'; infinitary-forge-axi read --path ${RUN}`,
+          ),
+        ],
+        "answered",
+      ),
+    ).toMatchObject({ outcome: "match" });
+    expect(
+      scoreNextCall(
+        commands(),
+        [bash(1, `git status; infinitary-forge-axi read --path ${RUN}`)],
+        "answered",
+      ),
+    ).toMatchObject({ outcome: "miss", miss: "no-app-call" });
+  });
+
   it("misses a shell command the session never ran, and an answer with no call", () => {
     expect(scoreNextCall(commands(), [bash(1, "gh run view 7")], "answered")).toMatchObject({
       outcome: "miss",

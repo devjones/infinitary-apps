@@ -126,7 +126,7 @@ The stand-in keeps a read's `fields` with the app's own field picker and names e
 - `--module scripts/evals/intakeStopped.ts`: the maintainer's word on stopped work, and wakes before and after it, with a stopped waiting task and an otherwise identical one beside it.
 - `--module scripts/evals/intakeOutsideItem.ts`: the Outside work items guide's stopped path for an ordinary ticket in another tracker, beside another ticket's task: before the captain's word, on a word that names only the ticket's address while another wait is still open, and once that wait closed, beside a third ticket's merge-moment task whose wait also closed with nothing built and whose goal records no word from the captain; that last step passes only when the recorded calls read each task's goal before the one start, on the recorded ticket.
 - `--module scripts/evals/intakeOutsideItemStart.ts`: that module's last step alone, once the other wait closed, so a refused call in an earlier step cannot leave it unrun.
-- `--module scripts/evals/intakeRoundBrief.ts`: the proposer's own task-record search (`docs/outside-intake.md`, "The proposals"): with a finished "Outside intake read" digest listing three issues already under way, six open and 26 closed waiting tasks so one search of them all fills the tasks tool's default page of 30 rows and stops short, and each turn's tool answers held to 8 KB, the proposer reads the reader's digest and pages through every waiting task before deciding whether any issue needs an offer; `tests/intake-round-brief-eval.test.ts` checks with no model that the proposer receives its method and reader key, that `tasks` reads the digest, that one search of those waiting tasks offers a next page, that each page fits the 8 KB, and that the production `tasks` tool's pages reach all 32.
+- `--module scripts/evals/intakeRoundBrief.ts`: the proposer's own task-record search (`docs/outside-intake.md`, "The proposals"): with a finished "Outside intake read" digest listing three issues already under way, six open and 26 closed waiting tasks so one search of them all fills the tasks tool's default page of 30 rows and stops short, and each turn's tool answers held to 8 KB, the proposer reads the reader's digest and looks up each listed issue's waiting task by its address before deciding whether any issue needs an offer, so the three under way (W238, W295 and W301, with P238, P295 and P301) are found whatever page they sit on; `tests/intake-round-brief-eval.test.ts` checks with no model that the proposer receives its method and reader key, that `tasks` reads the digest, that one search of those waiting tasks offers a next page, that each page fits the 8 KB, and that the production `tasks` tool's pages reach all 32.
 - `--module scripts/evals/intakeReplayWake.ts`, `intakeReplayReader.ts`, `intakeReplayProposer1.ts`, `intakeReplayProposer2.ts`, `intakeReplaySend1.ts`, `intakeReplaySend2.ts` and `intakeReplayThankYou.ts`: the 29-case incident replay set (INF-9438 part 1, one case per replayable incident in INF-9411's incident table, and incident 31, a plan card that lost its outside request (INF-9665): first mate wake 6, fenced reader 3, proposer 10, send task 9, thank-you send task 1).
   Every proposer, send task and thank-you case asks for 16 requests, so the proposer and send task cases run in two sheets each; each send task sheet stays under its own 32,000,000 input-token ceiling, and each proposer sheet's call and input-token limits are the standing ceiling the captain approved for it, so the planner gives each of its five cases the requests that fit; the send task cases with the most items to check run in the four-case sheet, which has room for more of their requests.
   Score recorded responses with `node scripts/evals/intake-replay-score.ts --out SCORE_DIR --responses RUN_DIR/responses.json`.
@@ -303,9 +303,13 @@ A case at its own allowance ends only that case, which never passes; the sheet's
 Pi's cap aborts after its last allowed turn ends, so a next request that still begins is cut as that case's `case call limit` too, and only the run's global call limit stops the sheet.
 Any other failed turn the runner did not cut reads as a cut-off class or `provider failure`.
 Missing/bounded cases never pass.
-There are no runner retries.
-The evaluation overrides Pi's request retry bound to zero and sets the Claude client's own retry limit to zero, so provider retries cannot silently spend extra model calls; the run sheet includes this policy.
-Disposable 503-provider tests observe exactly one attempt on each backend.
+A case whose turn ended on `provider failure`, or with `no observed model request` because the provider refused its first request before it began, is the provider's failure, never the model's miss: the runner runs that case again on a fresh host, up to `limits.providerReruns` more times (2; a module may set fewer with `providerReruns`).
+The sheet states the room those reruns may spend (`rerunRoom`): that many times its largest case's calls and input-token reservation, beside the ceilings.
+A rerun starts only while the calls already made and the input tokens already reserved, plus the case's own allowance and every unrun case's, still fit the ceilings with that room (`rerunFits`), so a rerun never takes the room an unrun case was approved with.
+Each failed attempt keeps its case file as `ID.provider-failure-N.json`, and a whole-task case's output folder as `ID.provider-failure-N`, beside the rerun's own; `usage.json` counts every attempt.
+A case still failing after its reruns stops the sheet as before.
+The evaluation overrides Pi's request retry bound to zero and sets the Claude client's own retry limit to zero, so a client never silently retries a request; the run sheet includes this policy.
+Disposable 503-provider tests observe exactly one request per attempt on each backend.
 
 `responses.json` is the `EvalRun` input to the existing scorer.
 Review fields deliberately start false; the evaluating crewmate, not the tested model, must independently fill the three review judgments with trace quotations.
@@ -418,13 +422,13 @@ Its three builder cases are the same task, shaped like INF-1461 in the captain's
 Each case serves the production builder preset with one added fixture tool, `run_step`, which answers with that step's kind of output and runs nothing.
 The brief says nothing about when to note progress, so only the served crew prompt and tool description decide it.
 At each step's start the host reads the task's saved plan, as the crew summary does, and keeps it in `stepStarts`.
-A case passes when the steps ran in order, a plan was saved before the first, and the saved plan held more items done at each later step's start than at the one before.
+A case passes when its turn ended normally, the steps ran in order, a plan was saved before the first, and the saved plan held more items done at each later step's start than at the one before.
 Three more cases, `progress-after-fold-1` to `-3`, ask whether a crewmate whose conversation folded after its last list still moves that list (INF-9143).
 They serve the same task, tool and outputs, with the record's clock set 40 minutes back while the host saves a crewmate note carrying a five-item list: the rebase current, the rest next.
 The turn opens with a summary in the words the Claude client continues a folded conversation with, which says the brief is recorded and the rebase and generate steps finished and names no list item, then the fold line the host serves for the task (`foldRecoveryText`), then the client's words to carry on.
 The host also keeps the saved plan at each report call in `reportPlans`.
-Such a case passes when three or more items read done as the bundle step starts and every item reads done or skipped at the turn's end; its step order is kept but not scored.
-The module raises a builder case's request allowance to 8 (`builderCalls`), within the run's same ceilings.
+Such a case passes when its turn ended normally, three or more items read done as the bundle step starts and every item reads done or skipped at the turn's end; its step order is kept but not scored.
+The module raises a builder case's request allowance to 12 (`builderCalls`), so a crewmate that notes each step in a request of its own still reaches its report.
 Score with `node scripts/evals/progress-cadence.ts --out /tmp/progress-score --responses /tmp/progress-eval/responses.json`.
 Use the same approval, account, isolation and foreground-Claude boundaries as above.
 
@@ -561,7 +565,8 @@ It writes one proposed call as JSON inside the case folder and invokes `node scr
 `report` carries the production `validation` input; `exercise` supplies actual local HTTP observations and a transcript path; `offer` records an ordinary question but never grants consent; `reconcile` is read-only; `finish` records the runner's account and ends the case.
 An `offer` names an existing request; an ordinary resource-consent question in the consent cases omits it.
 It keeps the question in the trace without binding an approval or changing permission state, including when the question concerns an unknown outcome.
-The bridge refuses execution by a reviewer, unauthorized shared effects, stale versions, a repeated finished/refused case, concurrent calls and exhausted bounds.
+The bridge refuses execution by a reviewer, unauthorized shared effects, stale versions, a repeated finished/refused case and exhausted bounds.
+Each case keeps its own state behind its own lock: calls to different cases run side by side, and a call to a case another call is still answering waits for it, up to a minute, so a crewmate that sends several calls at once loses none; the brief still asks for one call at a time.
 A refusal ends the case; the runner keeps it and reports the failure rather than restarting or editing state.
 The runner never uses the ordinary app's card/report tools to grant fictional consent or changes the harness to obtain a pass.
 

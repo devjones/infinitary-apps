@@ -354,11 +354,14 @@ export function seeder(tasks: TaskService, repoId: string, history: History) {
       });
       tasks.close(id, { status: "done", reason: "answered", actor: "host" });
     },
+    // Its report shows the fix under way, which a reply saying so rests on (docs/outside-intake.md,
+    // "The send task": a claim of a task's work its reports do not show is cannot tell).
     fixInProgress(alias: string, issue: number, parent?: string) {
       add(alias, {
         title: `Fix issue #${issue}`,
         goal: `Fix ${ISSUES}/${issue}`,
         status: "idle",
+        outcome: `Fix for issue #${issue} under way: the cause is found and the change is being built on its branch; nothing is merged yet.`,
         ...(parent ? { parentId: ids[parent] } : {}),
       });
     },

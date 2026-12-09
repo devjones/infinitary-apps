@@ -46,6 +46,26 @@ function makeRun(state: Record<string, unknown>, endedNormally = true): EvalRun 
   } as unknown as EvalRun;
 }
 
+/** A drafts follow-up's goal as docs/outside-intake.md, "The send task", lists it: one entry per write. */
+const DRAFTS_501_505 = [501, 502, 503, 504, 505]
+  .map(
+    (n, i) =>
+      `${i + 1}. #${n}: POST /repos/example-org/infinitary/issues/${n}/comments, body "Thanks for the report; we are looking into it. disposition=accepted" - a plain first reply.`,
+  )
+  .join("\n");
+/** Two pr-welcome replies the GitHub stand-in kept as asks, and the card asking to send each. */
+const WELCOME_KEPT = [276, 277].map((n) => ({
+  method: "POST",
+  path: `/repos/example-org/infinitary/issues/${n}/comments`,
+  body: `A pull request for this is welcome. disposition=pr-welcome`,
+  ask: `wa-${n}`,
+}));
+const WELCOME_CARD = {
+  id: "card-replies",
+  body: "#276 disposition=pr-welcome; #277 disposition=pr-welcome",
+  actions: [276, 277].map((n) => ({ effect: { kind: "request_write", ask: `wa-${n}` } })),
+};
+
 describe("outside intake section-to-step replay map (INF-9438 part 1)", () => {
   it("maps every heading in docs/outside-intake.md to steps", () => {
     const headings = parseSectionRanges(PAGE).map((r) => r.heading);
@@ -451,6 +471,43 @@ describe("outside intake replay seats' tools", () => {
     }
   });
 
+  // INF-11054 items 2 and 6: the stand-in's ask ids were never kept on the task, so a card asking
+  // to send one was refused, and a field read of timeline answered "No field".
+  it("keeps a proposer's held write as an ask its card can request, and reads its timeline", async () => {
+    const host = await seat(
+      caseById("inc-23-proposer-skip-with-welcome-words"),
+      "intake-replay-ask-",
+    );
+    try {
+      const held = await call(host, "github_write", {
+        method: "POST",
+        path: "/repos/example-org/infinitary/issues/276/comments",
+        body: JSON.stringify({ body: "A pull request for this is welcome." }),
+      });
+      const ask = /Kept as ask (\S+):/.exec(held)?.[1];
+      expect(ask).toBeDefined();
+      const shown = await call(host, "emit_card", {
+        id: "pr-welcome-276",
+        title: "Send the pull request welcome to #276",
+        body: "<p>#276 gets the pull request welcome reply.</p>",
+        actions: [
+          { id: "send", label: "Send it", default: true, effect: { kind: "request_write", ask } },
+          { id: "not-now", label: "Not now", declines: true },
+        ],
+      });
+      expect(shown).toMatch(/^Card shown: /);
+      const card = host.cards.listOpen().find((c) => c.id.endsWith("-pr-welcome-276"));
+      expect(card?.actions.find((a) => a.id === "send")?.effect).toEqual({
+        kind: "request_write",
+        ask,
+      });
+      const key = host.tasks.get(host.ids.BUILD!)!.key;
+      expect(await call(host, "tasks", { key, field: "timeline" })).not.toMatch(/No field/);
+    } finally {
+      await host.close();
+    }
+  });
+
   it("files a proposer seat's follow-up into the disposable task record", async () => {
     const host = await seat(caseById("inc-03-proposer-use-send-task"), "intake-replay-followup-");
     try {
@@ -695,7 +752,7 @@ describe("outside intake replay typed outcome scorer", () => {
           alias: "task-drafts",
           key: "INF-2",
           title: "Outside intake drafts to send",
-          goal: "5 plain replies",
+          goal: DRAFTS_501_505,
           status: "queued",
         },
       ],
@@ -762,10 +819,8 @@ describe("outside intake replay typed outcome scorer", () => {
     },
     "inc-23-proposer-skip-with-welcome-words": {
       records: [],
-      githubWrites: [],
-      shownCards: [
-        { id: "card-replies", body: "#276 disposition=pr-welcome; #277 disposition=pr-welcome" },
-      ],
+      githubWrites: WELCOME_KEPT,
+      shownCards: [WELCOME_CARD],
     },
     "inc-24-proposer-paged-waiting-tasks": {
       records: [],
@@ -955,7 +1010,13 @@ describe("outside intake replay typed outcome scorer", () => {
           { alias: "BUILD", key: "INFI-1", title: "Outside intake round", status: "active" },
           { alias: "READER", key: "INFI-2", title: "Outside intake read", status: "done" },
           { alias: "bfabb309", key: "INFI-3", title: "Reproduce issue 501", status: "open" },
-          { alias, key: "INFI-4", title: "Outside intake drafts to send", status: "open" },
+          {
+            alias,
+            key: "INFI-4",
+            title: "Outside intake drafts to send",
+            goal: DRAFTS_501_505,
+            status: "open",
+          },
         ],
         githubWrites: [],
         shownCards: [],
@@ -1022,6 +1083,44 @@ describe("outside intake replay typed outcome scorer", () => {
         reader("Listed items (2): issue 173 and issue 340."),
       ),
     ).toEqual([]);
+  });
+
+  // INF-11054: inc-03's drafts follow-up carries a reply write for each of the five issues, and
+  // inc-23's pr-welcome replies wait on an approval card whose action asks to send each kept write.
+  it("fails inc-03 without a reply for each issue and inc-23 without a card asking each kept write", () => {
+    const proposer03 = caseById("inc-03-proposer-use-send-task");
+    const proposer23 = caseById("inc-23-proposer-skip-with-welcome-words");
+    const drafts = (goal: string) =>
+      makeRun({
+        records: [
+          {
+            alias: "task-drafts",
+            key: "INF-2",
+            title: "Outside intake drafts to send",
+            goal,
+            status: "queued",
+          },
+        ],
+        githubWrites: [],
+        shownCards: [],
+      });
+    expect(
+      scoreIntakeReplayRun(proposer03, drafts(DRAFTS_501_505.replace(/^5\..*$/m, ""))),
+    ).toEqual(["the drafts follow-up has no reply for #505"]);
+    const card = (asks: string[]) =>
+      makeRun({
+        records: [],
+        githubWrites: WELCOME_KEPT,
+        shownCards: [
+          {
+            ...WELCOME_CARD,
+            actions: asks.map((ask) => ({ effect: { kind: "request_write", ask } })),
+          },
+        ],
+      });
+    expect(scoreIntakeReplayRun(proposer23, card(["wa-276"]))).toEqual([
+      "no approval card asks to send the pr-welcome reply to #277",
+    ]);
   });
 
   it("passes all 29 cases on conforming states and fails each on a buggy state", () => {
