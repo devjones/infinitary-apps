@@ -200219,7 +200219,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   });
   const requiredActionsSchema = array(requiredActionSchema).max(20);
   const newRequiredActionSchema = requiredActionSchema.extend({ whyOnlyYou });
-  array(newRequiredActionSchema).max(20);
+  array(newRequiredActionSchema.omit({ when: true })).max(20);
   const declarationPrerequisites = requiredActionSchema.shape.prerequisites.default([]);
   array(newRequiredActionSchema.extend({ prerequisites: declarationPrerequisites })).max(20);
   array(requiredActionSchema.extend({ prerequisites: declarationPrerequisites })).max(20);
