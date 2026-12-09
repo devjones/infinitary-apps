@@ -27,7 +27,7 @@ import { sealedFor } from "../standby/sealedSecrets";
 import { readStandIns } from "../standIns";
 import { leaveBehind } from "./leaveBehind";
 import { type HomeHandOver, type LocalTask, OutgoingHomeMove } from "./outgoing";
-import { pinnedReach } from "./reach";
+import { pinnedReach, pinnedReachThrough } from "./reach";
 import { HOME_MOVING } from "./record";
 import { moveSecretsHost } from "./secrets";
 import { askSignInsAgain } from "./signInAgain";
@@ -139,6 +139,11 @@ export function outgoingHomeMove(
       services.workDevices.version(deviceId)?.changes?.includes(HOME_MOVE_RESUME_CHANGE) ?? false,
     pinOf: (deviceId) => services.devices.keyPinOf(deviceId),
     dial: pinnedReach,
+    // A window here dials a Tailscale address through this built-in Tailscale after the move, so the check does too.
+    dialTailscale: () =>
+      services.tailscale.status().state === "running"
+        ? pinnedReachThrough((target, timeoutMs) => services.tailscale.dial(target, timeoutMs))
+        : null,
     ...(dnsSd ? { localNetworkRefused: () => localNetworkRefused(runDnsSd(dnsSd)) } : {}),
     homeNumber: () => services.devices.homeNumber(),
     raiseHomeNumber: (homeNumber) => services.devices.raiseHomeNumber(homeNumber),

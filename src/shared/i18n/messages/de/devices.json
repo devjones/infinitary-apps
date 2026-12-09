@@ -168,6 +168,8 @@
   "devicesMoveReachNotHere": "{computer} konnte dort nicht lauschen, weil die Adresse gerade nicht seine eigene ist",
   "devicesMoveReachOtherKey": "dort hat ein anderer Computer geantwortet",
   "devicesMoveReachRefused": "die Verbindung wurde abgelehnt oder abgebrochen",
+  "devicesMoveReached": "{computer} hat unter {address} geantwortet, wo deine Geräte es nach dem Umzug zuerst versuchen.",
+  "devicesMoveReachedTailscale": "{computer} hat über Tailscale unter {address} geantwortet, wo deine Geräte es nach dem Umzug zuerst versuchen.",
   "devicesMoveSpace": "{computer} hat {free} frei, und der Umzug braucht etwa {needs}. Gib dort zuerst etwa {short} frei.",
   "devicesMoveSpaceHere": "{computer} hat {free} frei und braucht etwa {needs}, um den Umzug vorzubereiten. Gib auf {computer} zuerst etwa {short} frei.",
   "devicesMoveStoppedAnswering": "{computer} hat nicht mehr geantwortet, während Infinitary ihn geprüft hat. Versuch es gleich noch einmal.",

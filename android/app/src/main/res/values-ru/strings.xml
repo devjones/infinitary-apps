@@ -1831,6 +1831,8 @@
     <string name="devicesMoveReachNotHere">компьютер %1$s не смог принимать подключения по этому адресу: этот адрес ему больше не принадлежит</string>
     <string name="devicesMoveReachOtherKey">по этому адресу ответил другой компьютер</string>
     <string name="devicesMoveReachRefused">подключение было отклонено или прервано</string>
+    <string name="devicesMoveReached">Компьютер %2$s ответил по адресу %1$s; после переноса ваши устройства сначала попробуют этот адрес.</string>
+    <string name="devicesMoveReachedTailscale">Компьютер %2$s ответил через Tailscale по адресу %1$s; после переноса ваши устройства сначала попробуют этот адрес.</string>
     <string name="devicesMoveSpace">На компьютере %1$s свободно %2$s, а для переноса нужно около %3$s. Сначала освободите там около %4$s.</string>
     <string name="devicesMoveSpaceHere">На компьютере %1$s свободно %2$s, а для подготовки переноса нужно около %3$s. Сначала освободите около %4$s на компьютере %1$s.</string>
     <string name="devicesMoveStoppedAnswering">Компьютер %1$s перестал отвечать, пока Infinitary его проверял. Попробуйте ещё раз чуть позже.</string>

@@ -1648,6 +1648,8 @@
     <string name="devicesMoveReachNotHere">이 주소가 지금 %1$s의 주소가 아니라서 그곳에서 연결을 기다릴 수 없음</string>
     <string name="devicesMoveReachOtherKey">다른 컴퓨터가 응답함</string>
     <string name="devicesMoveReachRefused">연결이 거부되었거나 끊김</string>
+    <string name="devicesMoveReached">%2$s이(가) %1$s에서 응답했어요. 이동 후 기기는 이 주소로 먼저 연결을 시도해요.</string>
+    <string name="devicesMoveReachedTailscale">%2$s이(가) Tailscale을 통해 %1$s에서 응답했어요. 이동 후 기기는 이 주소로 먼저 연결을 시도해요.</string>
     <string name="devicesMoveSpace">%1$s의 여유 공간은 %2$s이고 이동에는 약 %3$s이(가) 필요해요. 먼저 그곳에서 약 %4$s을(를) 확보하세요.</string>
     <string name="devicesMoveSpaceHere">%1$s의 여유 공간은 %2$s이고 이동을 준비하려면 약 %3$s이(가) 필요해요. 먼저 %1$s에서 약 %4$s을(를) 확보하세요.</string>
     <string name="devicesMoveStoppedAnswering">Infinitary가 확인하는 동안 %1$s이(가) 응답을 멈췄어요. 잠시 후 다시 시도하세요.</string>

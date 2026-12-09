@@ -1770,6 +1770,8 @@
     <string name="devicesMoveReachNotHere">%1$s n’a pas pu y écouter, car cette adresse n’est plus la sienne</string>
     <string name="devicesMoveReachOtherKey">un autre ordinateur a répondu</string>
     <string name="devicesMoveReachRefused">la connexion a été refusée ou coupée</string>
+    <string name="devicesMoveReached">%2$s a répondu à %1$s, où vos appareils l’essaient en premier après le déplacement.</string>
+    <string name="devicesMoveReachedTailscale">%2$s a répondu via Tailscale à %1$s, où vos appareils l’essaient en premier après le déplacement.</string>
     <string name="devicesMoveSpace">%1$s a %2$s d’espace libre et le déplacement demande environ %3$s. Libérez d’abord environ %4$s sur cet ordinateur.</string>
     <string name="devicesMoveSpaceHere">%1$s a %2$s d’espace libre et a besoin d’environ %3$s pour préparer le déplacement. Libérez d’abord environ %4$s sur %1$s.</string>
     <string name="devicesMoveStoppedAnswering">%1$s a cessé de répondre pendant qu’Infinitary le vérifiait. Réessayez dans un instant.</string>

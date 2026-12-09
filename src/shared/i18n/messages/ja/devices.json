@@ -165,6 +165,8 @@
   "devicesMoveReachNotHere": "このアドレスは今 {computer} のものではないため、そこで待ち受けできませんでした",
   "devicesMoveReachOtherKey": "別のコンピューターが応答しました",
   "devicesMoveReachRefused": "接続が拒否されたか、切れました",
+  "devicesMoveReached": "{computer} は {address} で応答しました。移動後、デバイスはまずここに接続を試みます。",
+  "devicesMoveReachedTailscale": "{computer} は Tailscale 経由で {address} で応答しました。移動後、デバイスはまずここに接続を試みます。",
   "devicesMoveSpace": "{computer} の空きは {free} で、移動には約 {needs} が必要です。先にそちらで約 {short} を空けてください。",
   "devicesMoveSpaceHere": "{computer} の空きは {free} で、移動の準備に約 {needs} が必要です。先に {computer} で約 {short} を空けてください。",
   "devicesMoveStoppedAnswering": "Infinitary が確認している間に {computer} が応答しなくなりました。少ししてからもう一度試してください。",

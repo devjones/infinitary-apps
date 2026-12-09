@@ -171,6 +171,8 @@
   "devicesMoveReachNotHere": "{computer} no pudo escuchar allí, porque la dirección ya no es suya",
   "devicesMoveReachOtherKey": "respondió otra computadora",
   "devicesMoveReachRefused": "la conexión se rechazó o se cortó",
+  "devicesMoveReached": "{computer} respondió en {address}, donde tus dispositivos lo intentan primero después de la mudanza.",
+  "devicesMoveReachedTailscale": "{computer} respondió por Tailscale en {address}, donde tus dispositivos lo intentan primero después de la mudanza.",
   "devicesMoveSpace": "{computer} tiene {free} libres y la mudanza necesita unos {needs}. Libera primero unos {short} allí.",
   "devicesMoveSpaceHere": "{computer} tiene {free} libres y necesita unos {needs} para preparar la mudanza. Libera primero unos {short} en {computer}.",
   "devicesMoveStoppedAnswering": "{computer} dejó de responder mientras Infinitary lo comprobaba. Vuelve a intentarlo en un momento.",

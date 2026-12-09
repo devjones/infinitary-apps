@@ -1648,6 +1648,8 @@
     <string name="devicesMoveReachNotHere">このアドレスは今 %1$s のものではないため、そこで待ち受けできませんでした</string>
     <string name="devicesMoveReachOtherKey">別のコンピューターが応答しました</string>
     <string name="devicesMoveReachRefused">接続が拒否されたか、切れました</string>
+    <string name="devicesMoveReached">%2$s は %1$s で応答しました。移動後、デバイスはまずここに接続を試みます。</string>
+    <string name="devicesMoveReachedTailscale">%2$s は Tailscale 経由で %1$s で応答しました。移動後、デバイスはまずここに接続を試みます。</string>
     <string name="devicesMoveSpace">%1$s の空きは %2$s で、移動には約 %3$s が必要です。先にそちらで約 %4$s を空けてください。</string>
     <string name="devicesMoveSpaceHere">%1$s の空きは %2$s で、移動の準備に約 %3$s が必要です。先に %1$s で約 %4$s を空けてください。</string>
     <string name="devicesMoveStoppedAnswering">Infinitary が確認している間に %1$s が応答しなくなりました。少ししてからもう一度試してください。</string>

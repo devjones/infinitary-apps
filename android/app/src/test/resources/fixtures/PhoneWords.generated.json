@@ -1535,6 +1535,8 @@
   {"said":{"m":"devicesMoveReachNotHere","a":{"computer":"‹computer›"}},"words":"‹computer› could not listen there, since the address is not its own now"},
   {"said":{"m":"devicesMoveReachOtherKey"},"words":"another computer answered there"},
   {"said":{"m":"devicesMoveReachRefused"},"words":"the connection was refused or dropped"},
+  {"said":{"m":"devicesMoveReached","a":{"address":"‹address›","computer":"‹computer›"}},"words":"‹computer› answered at ‹address›, where your devices try it first after the move."},
+  {"said":{"m":"devicesMoveReachedTailscale","a":{"address":"‹address›","computer":"‹computer›"}},"words":"‹computer› answered over Tailscale at ‹address›, where your devices try it first after the move."},
   {"said":{"m":"devicesMoveSpace","a":{"computer":"‹computer›","free":"‹free›","needs":"‹needs›","short":"‹short›"}},"words":"‹computer› has ‹free› free and the move needs about ‹needs›. Free about ‹short› there first."},
   {"said":{"m":"devicesMoveSpaceHere","a":{"computer":"‹computer›","free":"‹free›","needs":"‹needs›","short":"‹short›"}},"words":"‹computer› has ‹free› free and needs about ‹needs› to prepare the move. Free about ‹short› on ‹computer› first."},
   {"said":{"m":"devicesMoveStoppedAnswering","a":{"computer":"‹computer›"}},"words":"‹computer› stopped answering while Infinitary checked it. Try again in a moment."},

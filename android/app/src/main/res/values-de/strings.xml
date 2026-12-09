@@ -1709,6 +1709,8 @@
     <string name="devicesMoveReachNotHere">%1$s konnte dort nicht lauschen, weil die Adresse gerade nicht seine eigene ist</string>
     <string name="devicesMoveReachOtherKey">dort hat ein anderer Computer geantwortet</string>
     <string name="devicesMoveReachRefused">die Verbindung wurde abgelehnt oder abgebrochen</string>
+    <string name="devicesMoveReached">%2$s hat unter %1$s geantwortet, wo deine Geräte es nach dem Umzug zuerst versuchen.</string>
+    <string name="devicesMoveReachedTailscale">%2$s hat über Tailscale unter %1$s geantwortet, wo deine Geräte es nach dem Umzug zuerst versuchen.</string>
     <string name="devicesMoveSpace">%1$s hat %2$s frei, und der Umzug braucht etwa %3$s. Gib dort zuerst etwa %4$s frei.</string>
     <string name="devicesMoveSpaceHere">%1$s hat %2$s frei und braucht etwa %3$s, um den Umzug vorzubereiten. Gib auf %1$s zuerst etwa %4$s frei.</string>
     <string name="devicesMoveStoppedAnswering">%1$s hat nicht mehr geantwortet, während Infinitary ihn geprüft hat. Versuch es gleich noch einmal.</string>

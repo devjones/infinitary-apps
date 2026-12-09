@@ -1953,6 +1953,8 @@
     <string name="devicesMoveReachNotHere">تعذّر على %1$s الاستماع هناك، لأن العنوان لم يعد عنوانه الآن</string>
     <string name="devicesMoveReachOtherKey">استجاب حاسوب آخر هناك</string>
     <string name="devicesMoveReachRefused">رُفض الاتصال أو انقطع</string>
+    <string name="devicesMoveReached">استجاب %2$s على %1$s، حيث تحاول أجهزتك الوصول إليه أولًا بعد النقل.</string>
+    <string name="devicesMoveReachedTailscale">استجاب %2$s عبر Tailscale على %1$s، حيث تحاول أجهزتك الوصول إليه أولًا بعد النقل.</string>
     <string name="devicesMoveSpace">في %1$s مساحة حرة قدرها %2$s، ويحتاج النقل إلى نحو %3$s. وفّر نحو %4$s هناك أولًا.</string>
     <string name="devicesMoveSpaceHere">في %1$s مساحة حرة قدرها %2$s، ويحتاج إلى نحو %3$s لتجهيز النقل. وفّر نحو %4$s على %1$s أولًا.</string>
     <string name="devicesMoveStoppedAnswering">توقّف %1$s عن الاستجابة بينما كان Infinitary يفحصه. حاول مرة أخرى بعد قليل.</string>

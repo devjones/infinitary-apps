@@ -23,7 +23,7 @@ source:
   "#files-on-another-computer":
     "d6e1536f63b7c2d1"
   "#move-your-first-mate":
-    "30f22a30bf7c080b"
+    "82ee81b7fc603c72"
   "#keep-a-copy-on-another-computer":
     "99f32f246ccf2f87"
   "#take-over":
@@ -210,6 +210,7 @@ Cada copia agrega una línea a la Actividad de la tarea, que nombra el archivo y
 Activa **Ejecuta a tu primer oficial** en la fila de una computadora que hace trabajo para mudar a tu primer oficial ahí.
 Primero una lista muestra cualquier cosa que lo impida, y solo **Mudar ahora** empieza la mudanza.
 La lista también comprueba que tus otros dispositivos podrían llegar a tu primer oficial allí: esa computadora escucha un momento en cada dirección que les daría, y esta la llama ahí.
+Con Tailscale integrado activado allí, también escucha en Tailscale, y esta computadora prueba esa dirección a través de su propio Tailscale integrado, como lo harían tus dispositivos; cuando una dirección responde, la lista la nombra y dice si respondió por Tailscale.
 Cuando ninguna responde, la lista nombra cada dirección y el motivo, y **Mudar ahora** queda desactivado; si el firewall de esa computadora puede impedir la entrada de tus dispositivos, la lista muestra el comando que los deja entrar.
 En un Mac donde macOS no ha dejado que Infinitary use tu red local, la lista lo dice y nombra dónde permitirlo: Configuración del Sistema › Privacidad y seguridad › Red local.
 Una vez que se ejecuta ahí, esa computadora puede controlar y ejecutar a tu primer oficial.

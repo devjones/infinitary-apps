@@ -168,6 +168,8 @@
   "devicesMoveReachNotHere": "{computer} could not listen there, since the address is not its own now",
   "devicesMoveReachOtherKey": "another computer answered there",
   "devicesMoveReachRefused": "the connection was refused or dropped",
+  "devicesMoveReached": "{computer} answered at {address}, where your devices try it first after the move.",
+  "devicesMoveReachedTailscale": "{computer} answered over Tailscale at {address}, where your devices try it first after the move.",
   "devicesMoveSpace": "{computer} has {free} free and the move needs about {needs}. Free about {short} there first.",
   "devicesMoveSpaceHere": "{computer} has {free} free and needs about {needs} to prepare the move. Free about {short} on {computer} first.",
   "devicesMoveStoppedAnswering": "{computer} stopped answering while Infinitary checked it. Try again in a moment.",

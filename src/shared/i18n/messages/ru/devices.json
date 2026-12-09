@@ -174,6 +174,8 @@
   "devicesMoveReachNotHere": "компьютер {computer} не смог принимать подключения по этому адресу: этот адрес ему больше не принадлежит",
   "devicesMoveReachOtherKey": "по этому адресу ответил другой компьютер",
   "devicesMoveReachRefused": "подключение было отклонено или прервано",
+  "devicesMoveReached": "Компьютер {computer} ответил по адресу {address}; после переноса ваши устройства сначала попробуют этот адрес.",
+  "devicesMoveReachedTailscale": "Компьютер {computer} ответил через Tailscale по адресу {address}; после переноса ваши устройства сначала попробуют этот адрес.",
   "devicesMoveSpace": "На компьютере {computer} свободно {free}, а для переноса нужно около {needs}. Сначала освободите там около {short}.",
   "devicesMoveSpaceHere": "На компьютере {computer} свободно {free}, а для подготовки переноса нужно около {needs}. Сначала освободите около {short} на компьютере {computer}.",
   "devicesMoveStoppedAnswering": "Компьютер {computer} перестал отвечать, пока Infinitary его проверял. Попробуйте ещё раз чуть позже.",

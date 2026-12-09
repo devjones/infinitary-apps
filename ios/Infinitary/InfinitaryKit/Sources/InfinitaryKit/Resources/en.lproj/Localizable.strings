@@ -1463,6 +1463,8 @@
 "devicesMoveReachNotHere" = "%1$@ could not listen there, since the address is not its own now";
 "devicesMoveReachOtherKey" = "another computer answered there";
 "devicesMoveReachRefused" = "the connection was refused or dropped";
+"devicesMoveReached" = "%2$@ answered at %1$@, where your devices try it first after the move.";
+"devicesMoveReachedTailscale" = "%2$@ answered over Tailscale at %1$@, where your devices try it first after the move.";
 "devicesMoveSpace" = "%1$@ has %2$@ free and the move needs about %3$@. Free about %4$@ there first.";
 "devicesMoveSpaceHere" = "%1$@ has %2$@ free and needs about %3$@ to prepare the move. Free about %4$@ on %1$@ first.";
 "devicesMoveStoppedAnswering" = "%1$@ stopped answering while Infinitary checked it. Try again in a moment.";

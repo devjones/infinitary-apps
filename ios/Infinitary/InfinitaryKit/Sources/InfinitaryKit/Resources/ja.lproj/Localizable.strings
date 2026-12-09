@@ -1463,6 +1463,8 @@
 "devicesMoveReachNotHere" = "このアドレスは今 %1$@ のものではないため、そこで待ち受けできませんでした";
 "devicesMoveReachOtherKey" = "別のコンピューターが応答しました";
 "devicesMoveReachRefused" = "接続が拒否されたか、切れました";
+"devicesMoveReached" = "%2$@ は %1$@ で応答しました。移動後、デバイスはまずここに接続を試みます。";
+"devicesMoveReachedTailscale" = "%2$@ は Tailscale 経由で %1$@ で応答しました。移動後、デバイスはまずここに接続を試みます。";
 "devicesMoveSpace" = "%1$@ の空きは %2$@ で、移動には約 %3$@ が必要です。先にそちらで約 %4$@ を空けてください。";
 "devicesMoveSpaceHere" = "%1$@ の空きは %2$@ で、移動の準備に約 %3$@ が必要です。先に %1$@ で約 %4$@ を空けてください。";
 "devicesMoveStoppedAnswering" = "Infinitary が確認している間に %1$@ が応答しなくなりました。少ししてからもう一度試してください。";

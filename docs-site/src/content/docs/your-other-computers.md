@@ -173,6 +173,7 @@ Each copy adds one line to the task's Activity, naming the file and the computer
 Turn on **Runs your first mate** on the row of a computer that runs work to move your first mate there.
 A list first shows anything that stands in the way, and only **Move now** starts the move.
 The list also checks that your other devices could reach your first mate there: that computer listens a moment at each address it would give them, and this one dials there.
+With built-in Tailscale on there, it listens on Tailscale too, and this computer tries that address through its own built-in Tailscale, as your devices would; once an address answers, the list names it and says when it answered over Tailscale.
 When none answers, the list names each address and why, and **Move now** stays off; if that computer's firewall may keep your devices out, the list shows the command that lets them in.
 On a Mac where macOS has not let Infinitary use your local network, the list says so and names where to allow it: System Settings › Privacy & Security › Local Network.
 Once it runs there, that computer can control and run your first mate.

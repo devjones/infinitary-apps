@@ -1463,6 +1463,8 @@
 "devicesMoveReachNotHere" = "%1$@ 無法在那裡監聽，因為這個位址現在不是它的";
 "devicesMoveReachOtherKey" = "另一台電腦作了回應";
 "devicesMoveReachRefused" = "連線被拒絕或中斷";
+"devicesMoveReached" = "%2$@ 在 %1$@ 作了回應，移動後你的裝置會先嘗試這個位址。";
+"devicesMoveReachedTailscale" = "%2$@ 透過 Tailscale 在 %1$@ 作了回應，移動後你的裝置會先嘗試這個位址。";
 "devicesMoveSpace" = "%1$@ 有 %2$@ 可用空間，而這次移動大約需要 %3$@。請先在那裡騰出約 %4$@。";
 "devicesMoveSpaceHere" = "%1$@ 有 %2$@ 可用空間，準備這次移動大約需要 %3$@。請先在 %1$@ 上騰出約 %4$@。";
 "devicesMoveStoppedAnswering" = "Infinitary 檢查 %1$@ 時，它停止了回應。請稍後再試一次。";

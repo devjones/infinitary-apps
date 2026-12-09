@@ -165,6 +165,8 @@
   "devicesMoveReachNotHere": "{computer} 无法在那里监听，因为这个地址现在不是它的",
   "devicesMoveReachOtherKey": "另一台电脑作了响应",
   "devicesMoveReachRefused": "连接被拒绝或中断",
+  "devicesMoveReached": "{computer} 在 {address} 作了响应，移动后你的设备会先尝试这个地址。",
+  "devicesMoveReachedTailscale": "{computer} 通过 Tailscale 在 {address} 作了响应，移动后你的设备会先尝试这个地址。",
   "devicesMoveSpace": "{computer} 有 {free} 可用空间，而这次移动大约需要 {needs}。请先在那里腾出约 {short}。",
   "devicesMoveSpaceHere": "{computer} 有 {free} 可用空间，准备这次移动大约需要 {needs}。请先在 {computer} 上腾出约 {short}。",
   "devicesMoveStoppedAnswering": "Infinitary 检查 {computer} 时，它停止了响应。请稍后重试。",
