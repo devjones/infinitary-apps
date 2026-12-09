@@ -4,12 +4,16 @@ import { readdir, readFile, stat } from "node:fs/promises";
 import { userInfo } from "node:os";
 import { join, posix, win32 } from "node:path";
 import {
-  isManagedPolicyKey,
-  type ManagedPolicyValues,
   POLICY_KEY_LENGTH_MAX,
+  POLICY_KEY_RULES,
+  POLICY_LIST_ITEM_LENGTH_MAX,
+  POLICY_LIST_ITEMS_MAX,
   POLICY_UNKNOWN_KEYS_MAX,
-  type PolicySource,
+  POLICY_UNKNOWN_VALUES_MAX,
+  type PolicyRules,
   type PolicySourceKind,
+  type PolicySourceOf,
+  type PolicyUnknownValue,
 } from "@shared/managedPolicy";
 import { z } from "zod";
 import { hostEnv } from "../hostEnv";
@@ -205,49 +209,91 @@ function windowsProgram(env: NodeJS.ProcessEnv, ...path: string[]): string {
 }
 
 /**
- * One source's keys from a parsed object: a known key must be a boolean,
- * and any other type makes the whole source unreadable rather than guessed
- * at; an unknown key is listed and does nothing. A Mac profile's own
- * `Payload…` keys are the profile's, not the policy's.
+ * One source's keys from a parsed object, each by its kind in the key
+ * table: a switch must be a boolean and a list an array of strings within
+ * the caps, and any other value makes the whole source unreadable rather
+ * than guessed at. A list item the key does not know is listed and allows
+ * or blocks nothing; an unknown key is listed and does nothing. A Mac
+ * profile's own `Payload…` keys are the profile's, not the policy's.
  */
-export function sourceOf(kind: PolicySourceKind, location: string, parsed: unknown): PolicySource {
-  const unreadable: PolicySource = {
+export function sourceOf<T extends PolicyRules = typeof POLICY_KEY_RULES>(
+  kind: PolicySourceKind,
+  location: string,
+  parsed: unknown,
+  rules: T = POLICY_KEY_RULES as unknown as T,
+): PolicySourceOf<T> {
+  const unreadable: PolicySourceOf<T> = {
     kind,
     location,
     state: "unreadable",
     values: {},
     unknownKeys: [],
+    unknownValues: [],
   };
   if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) return unreadable;
-  const values: ManagedPolicyValues = {};
+  const values: Record<string, boolean | string[]> = {};
   const unknownKeys: string[] = [];
+  const unknownValues: PolicyUnknownValue[] = [];
   for (const [key, value] of Object.entries(parsed)) {
-    if (isManagedPolicyKey(key)) {
+    const rule = Object.hasOwn(rules, key) ? rules[key] : undefined;
+    if (!rule) {
+      if (!key.startsWith(PROFILE_OWN_KEYS) && unknownKeys.length < POLICY_UNKNOWN_KEYS_MAX)
+        unknownKeys.push(key.slice(0, POLICY_KEY_LENGTH_MAX));
+      continue;
+    }
+    if (rule.kind === "switch") {
       if (typeof value !== "boolean") return unreadable;
       values[key] = value;
-    } else if (!key.startsWith(PROFILE_OWN_KEYS) && unknownKeys.length < POLICY_UNKNOWN_KEYS_MAX)
-      unknownKeys.push(key.slice(0, POLICY_KEY_LENGTH_MAX));
+      continue;
+    }
+    if (
+      !Array.isArray(value) ||
+      value.length > POLICY_LIST_ITEMS_MAX ||
+      !value.every(
+        (item): item is string =>
+          typeof item === "string" && item.length <= POLICY_LIST_ITEM_LENGTH_MAX,
+      )
+    )
+      return unreadable;
+    const known: string[] = [];
+    for (const item of new Set(value)) {
+      if (rule.item.safeParse(item).success) known.push(item);
+      else if (unknownValues.length < POLICY_UNKNOWN_VALUES_MAX)
+        unknownValues.push({
+          key: key.slice(0, POLICY_KEY_LENGTH_MAX),
+          value: item.slice(0, POLICY_KEY_LENGTH_MAX),
+        });
+    }
+    values[key] = known;
   }
-  return { kind, location, state: "read", values, unknownKeys };
+  return {
+    kind,
+    location,
+    state: "read",
+    values: values as PolicySourceOf<T>["values"],
+    unknownKeys,
+    unknownValues,
+  };
 }
 
 /** A JSON file's source, or null when the file is not there. */
-async function jsonSource(
+async function jsonSource<T extends PolicyRules>(
   io: PolicyIo,
   kind: PolicySourceKind,
   path: string,
-): Promise<PolicySource | null> {
+  rules: T,
+): Promise<PolicySourceOf<T> | null> {
   let text: string | null;
   try {
     text = await io.readText(path);
   } catch {
-    return sourceOf(kind, path, undefined);
+    return sourceOf(kind, path, undefined, rules);
   }
   if (text === null) return null;
   try {
-    return sourceOf(kind, path, JSON.parse(text));
+    return sourceOf(kind, path, JSON.parse(text), rules);
   } catch {
-    return sourceOf(kind, path, undefined);
+    return sourceOf(kind, path, undefined, rules);
   }
 }
 
@@ -256,49 +302,127 @@ async function jsonSource(
  * through the person's own defaults domain, which they may write. Null when
  * no profile put the file there.
  */
-async function profileSource(
+async function profileSource<T extends PolicyRules>(
   io: PolicyIo,
   kind: PolicySourceKind,
   path: string,
-): Promise<PolicySource | null> {
+  rules: T,
+): Promise<PolicySourceOf<T> | null> {
   try {
     // Present at all? Its bytes are binary or XML, so only plutil reads them.
     if ((await io.readText(path)) === null) return null;
   } catch {
-    return sourceOf(kind, path, undefined);
+    return sourceOf(kind, path, undefined, rules);
   }
+  // A profile's array is a JSON array here, so a list reads as any JSON source's.
   const { code, stdout } = await io.run(io.plutil, ["-convert", "json", "-o", "-", "--", path]);
-  if (code !== 0) return sourceOf(kind, path, undefined);
+  if (code !== 0) return sourceOf(kind, path, undefined, rules);
   try {
-    return sourceOf(kind, path, JSON.parse(stdout));
+    return sourceOf(kind, path, JSON.parse(stdout), rules);
   } catch {
-    return sourceOf(kind, path, undefined);
+    return sourceOf(kind, path, undefined, rules);
   }
 }
 
+/** One registry value as either reader gives it. */
+type RegistryValue =
+  | { type: "dword"; data: string }
+  | { type: "string"; data: string }
+  | { type: "multi"; data: string[] }
+  | { type: "other"; label: string; data: string };
+
+/** The policy key's own values, and its subkeys' values by subkey, as read. */
+type RegistryKeyRead = {
+  values: Map<string, RegistryValue>;
+  subkeys: Map<string, Map<string, RegistryValue>>;
+};
+
+/** A subkey value's name in a list: 1, 2, 3, as Chrome's policies number them. */
+const LIST_ENTRY = /^[1-9][0-9]*$/;
+
 /**
- * The values of `reg query`'s answer for one key: its own values only, as
- * `name  REG_TYPE  data` lines, until the first subkey. A known key is a
- * REG_DWORD of 0 or 1; anything else is not a value of this policy.
+ * A registry key's values as the policy reads them: a REG_DWORD of 0 or 1
+ * is a switch, a REG_MULTI_SZ a list, and a subkey named for a key whose
+ * values are all REG_SZ or REG_EXPAND_SZ named 1, 2, 3... is a list in
+ * their order, as Chrome's policies write one. Each item is trimmed, as `reg`
+ * prints it, so both readers give the same list; PowerShell reports an
+ * expandable string as a string, and Constrained Language Mode cannot tell
+ * the two apart, so `reg` reads either as one too. Anything else - another type, a subkey with
+ * other values, or a key set both as a value and as a subkey - is a text no
+ * known key accepts, so it makes a known key's source unreadable and leaves
+ * an unknown key listed.
  */
-export function registryObject(answer: string, key: string): Record<string, unknown> {
-  const values: Record<string, unknown> = {};
-  let inKey = false;
-  for (const line of answer.split(/\r?\n/)) {
-    if (/^HKEY_/i.test(line)) {
-      if (inKey) break;
-      inKey = line.trim().toLowerCase() === key.toLowerCase();
+export function registryPolicyObject(read: RegistryKeyRead): Record<string, unknown> {
+  const object: Record<string, unknown> = {};
+  for (const [name, value] of read.values) {
+    if (value.type === "dword" && (value.data === "0" || value.data === "1"))
+      object[name] = value.data === "1";
+    else if (value.type === "multi") object[name] = value.data.map((item) => item.trim());
+    else object[name] = `${value.type === "other" ? value.label : value.type} ${value.data}`;
+  }
+  for (const [name, entries] of read.subkeys) {
+    const items: [number, string][] = [];
+    for (const [entry, value] of entries)
+      if (LIST_ENTRY.test(entry) && value.type === "string")
+        items.push([Number(entry), value.data.trim()]);
+    if (Object.hasOwn(object, name) || items.length !== entries.size) {
+      object[name] = "subkey";
       continue;
     }
-    if (!inKey) continue;
+    object[name] = items.sort(([a], [b]) => a - b).map(([, item]) => item);
+  }
+  return object;
+}
+
+/** One `reg query` value line's type and data. */
+function regValue(type: string, data: string): RegistryValue {
+  const text = data.trim();
+  if (type === "REG_DWORD" && /^0x[0-9a-f]+$/i.test(text))
+    return { type: "dword", data: String(Number.parseInt(text, 16)) };
+  if (type === "REG_SZ" || type === "REG_EXPAND_SZ") return { type: "string", data: text };
+  // reg prints a multi-string's items joined by the two characters \0.
+  if (type === "REG_MULTI_SZ") return { type: "multi", data: text === "" ? [] : text.split("\\0") };
+  return { type: "other", label: type, data: text };
+}
+
+/**
+ * `reg query /s`'s answer for one key: its own values, as `name  REG_TYPE
+ * data` lines under the key's line, and each direct subkey's under its own;
+ * deeper subkeys are not part of the policy.
+ */
+export function registryRead(answer: string, key: string): RegistryKeyRead {
+  const read: RegistryKeyRead = { values: new Map(), subkeys: new Map() };
+  const own = key.toLowerCase();
+  let into: Map<string, RegistryValue> | null = null;
+  for (const line of answer.split(/\r?\n/)) {
+    if (/^HKEY_/i.test(line)) {
+      const header = line.trim();
+      const lower = header.toLowerCase();
+      into = null;
+      if (lower === own) into = read.values;
+      else if (lower.startsWith(`${own}\\`)) {
+        const name = header.slice(key.length + 1);
+        if (!name.includes("\\")) {
+          into = new Map();
+          read.subkeys.set(name, into);
+        }
+      }
+      continue;
+    }
+    if (!into) continue;
     const match = /^\s+(\S(?:.*?\S)?)\s{2,}(REG_[A-Z_]+)\s*(.*)$/.exec(line);
     if (!match) continue;
     const [, name, type, data] = match as unknown as [string, string, string, string];
-    if (type === "REG_DWORD" && /^0x[01]$/i.test(data.trim()))
-      values[name] = data.trim().endsWith("1");
-    else values[name] = `${type} ${data.trim()}`;
+    // PowerShell lists no default value, so neither reader reads one.
+    if (name.toLowerCase() === "(default)") continue;
+    into.set(name, regValue(type, data));
   }
-  return values;
+  return read;
+}
+
+/** The policy values of `reg query /s`'s answer for one key. */
+export function registryObject(answer: string, key: string): Record<string, unknown> {
+  return registryPolicyObject(registryRead(answer, key));
 }
 
 const hiveName = (hive: PolicyHive) =>
@@ -306,9 +430,9 @@ const hiveName = (hive: PolicyHive) =>
 const hiveKind = (hive: PolicyHive): PolicySourceKind =>
   hive === "HKLM" ? "windows-machine" : "windows-user";
 
-/** What `reg` gave for one hive's key: its source, none, or that `reg` could not answer. */
+/** What `reg` gave for one hive's key: what it read, none, or that `reg` could not answer. */
 type RegAnswer =
-  | { hive: PolicyHive; source: PolicySource | null }
+  | { hive: PolicyHive; read: Record<string, unknown> | null }
   | { hive: PolicyHive; refused: true };
 
 /**
@@ -324,6 +448,7 @@ const regRefused = new WeakSet<PolicyIo>();
  * costs a PC with no policy one `reg` a hive. "Prevent access to registry
  * editing tools" makes `reg` refuse every query, and a Policies key whose
  * rights refuse the account answers the same; either is left to PowerShell.
+ * `/s` brings the key's subkeys, where a list may be numbered values.
  */
 async function regSource(io: PolicyIo, hive: PolicyHive, key: string): Promise<RegAnswer> {
   const location = `${hiveName(hive)}\\${key}`;
@@ -333,13 +458,10 @@ async function regSource(io: PolicyIo, hive: PolicyHive, key: string): Promise<R
   const listed = listing.stdout
     .split(/\r?\n/)
     .some((line) => line.trim().toLowerCase() === location.toLowerCase());
-  if (!listed) return { hive, source: null };
-  const answer = await io.run(io.reg, ["query", location, "/reg:64"]);
+  if (!listed) return { hive, read: null };
+  const answer = await io.run(io.reg, ["query", location, "/s", "/reg:64"]);
   if (answer.code !== 0) return { hive, refused: true };
-  return {
-    hive,
-    source: sourceOf(hiveKind(hive), location, registryObject(answer.stdout, location)),
-  };
+  return { hive, read: registryObject(answer.stdout, location) };
 }
 
 /**
@@ -347,21 +469,37 @@ async function regSource(io: PolicyIo, hive: PolicyHive, key: string): Promise<R
  * PowerShell start for all the hives it could not, so a key is unreadable
  * only when neither can read it.
  */
-async function registrySources(
+async function registrySources<T extends PolicyRules>(
   io: PolicyIo,
   hives: readonly PolicyHive[],
   key: string,
-): Promise<(PolicySource | null)[]> {
+  rules: T,
+): Promise<(PolicySourceOf<T> | null)[]> {
   const answers: RegAnswer[] = regRefused.has(io)
     ? hives.map((hive) => ({ hive, refused: true }))
     : await Promise.all(hives.map((hive) => regSource(io, hive, key)));
   const refused = answers.filter((answer) => "refused" in answer).map(({ hive }) => hive);
   if (refused.length > 0) regRefused.add(io);
-  const read = refused.length > 0 ? await powershellSources(io, refused, key) : new Map();
-  return answers.map((answer) =>
-    "refused" in answer ? (read.get(answer.hive) ?? null) : answer.source,
-  );
+  const powershell =
+    refused.length > 0
+      ? await powershellReads(io, refused, key)
+      : new Map<PolicyHive, Record<string, unknown> | null | undefined>();
+  return answers.map((answer) => {
+    const location = `${hiveName(answer.hive)}\\${key}`;
+    // undefined: PowerShell could not answer for the hive either.
+    const read = "refused" in answer ? powershell.get(answer.hive) : answer.read;
+    if (read === null) return null;
+    return sourceOf(hiveKind(answer.hive), location, read, rules);
+  });
 }
+
+/** One value as `powershellRead` prints it: its kind, and its data or a multi-string's items. */
+const powershellValue = z.object({
+  kind: z.string(),
+  value: z.string().optional(),
+  items: z.array(z.string()).optional(),
+});
+const powershellValues = z.record(z.string(), powershellValue);
 
 /** What `powershellRead` prints for each hive: whether the key is there, and its values by name. */
 const powershellHive = z.discriminatedUnion("state", [
@@ -369,9 +507,18 @@ const powershellHive = z.discriminatedUnion("state", [
   z.object({ state: z.literal("refused") }),
   z.object({
     state: z.literal("read"),
-    values: z.record(z.string(), z.object({ kind: z.string(), value: z.string() })),
+    values: powershellValues,
+    // A key with no subkey prints none.
+    lists: z.record(z.string(), powershellValues).optional(),
   }),
 ]);
+
+function powershellRegistryValue(value: z.infer<typeof powershellValue>): RegistryValue {
+  if (value.kind === "MultiString") return { type: "multi", data: value.items ?? [] };
+  if (value.kind === "DWord") return { type: "dword", data: value.value ?? "" };
+  if (value.kind === "String") return { type: "string", data: value.value ?? "" };
+  return { type: "other", label: value.kind, data: value.value ?? "" };
+}
 
 /** A PowerShell string literal: single quotes, each one inside doubled. */
 const quoted = (text: string) => `'${text.replaceAll("'", "''")}'`;
@@ -379,11 +526,12 @@ const quoted = (text: string) => `'${text.replaceAll("'", "''")}'`;
 /**
  * A script that reads the policy key of each hive through PowerShell's
  * registry provider, as one JSON object by hive: absent when there is no
- * Policies key or it does not list the key, refused when either cannot be read, and otherwise each
- * value's kind and data. It calls only cmdlets, by their module's name, and
- * type checks, since AppLocker or WDAC script rules run PowerShell in
- * Constrained Language Mode, which refuses a method call on a .NET object.
- * Listing Policies by name only opens no other vendor's key.
+ * Policies key or it does not list the key, refused when either cannot be
+ * read, and otherwise each value's kind and data, and each direct subkey's,
+ * where a list may be numbered values. It calls only cmdlets, by their
+ * module's name, and type checks, since AppLocker or WDAC script rules run
+ * PowerShell in Constrained Language Mode, which refuses a method call on a
+ * .NET object. Listing Policies by name only opens no other vendor's key.
  */
 function powershellRead(hives: readonly PolicyHive[], key: string): string {
   const cut = key.lastIndexOf("\\");
@@ -395,6 +543,9 @@ function powershellRead(hives: readonly PolicyHive[], key: string): string {
     // any cmdlet loads: a module path is the person's to set, and Windows
     // PowerShell can put the account's own modules folder ahead of it.
     "foreach ($module in 'Microsoft.PowerShell.Management', 'Microsoft.PowerShell.Utility') { Microsoft.PowerShell.Core\\Import-Module -Name \"$PSHOME\\Modules\\$module\\$module.psd1\" }",
+    // A multi-string is a string[], tested before string; @() keeps a
+    // one-item list an array in the JSON.
+    "function Read-PolicyValues($path) { $item = Microsoft.PowerShell.Management\\Get-Item -LiteralPath $path; $values = @{}; foreach ($value in @($item.Property)) { if ($value -and $value -ne '(default)') { $data = Microsoft.PowerShell.Management\\Get-ItemPropertyValue -LiteralPath $path -Name $value; if ($data -is [string[]]) { $values[$value] = @{ kind = 'MultiString'; items = @($data) } } else { $kind = if ($data -is [int]) { 'DWord' } elseif ($data -is [long]) { 'QWord' } elseif ($data -is [string]) { 'String' } else { 'Other' }; $values[$value] = @{ kind = $kind; value = [string]$data } } } }; $values }",
     "$answer = @{}",
   ];
   for (const hive of hives) {
@@ -408,31 +559,28 @@ function powershellRead(hives: readonly PolicyHive[], key: string): string {
       `try { $names = @(Microsoft.PowerShell.Management\\Get-ChildItem -LiteralPath ${quoted(parent)} -Name) } catch { if ($_.FullyQualifiedErrorId -like 'PathNotFound,*') { $listed = $false } else { throw } }`,
       `if (-not $listed -or -not ($names -contains ${quoted(name)})) { $answer[${quoted(hive)}] = @{ state = 'absent' } } else {`,
       `$path = ${quoted(`${parent}\\${name}`)}`,
-      "$item = Microsoft.PowerShell.Management\\Get-Item -LiteralPath $path",
-      "$values = @{}",
-      "foreach ($value in @($item.Property)) { if ($value -and $value -ne '(default)') {",
-      "$data = Microsoft.PowerShell.Management\\Get-ItemPropertyValue -LiteralPath $path -Name $value",
-      "$kind = if ($data -is [int]) { 'DWord' } elseif ($data -is [long]) { 'QWord' } elseif ($data -is [string]) { 'String' } else { 'Other' }",
-      "$values[$value] = @{ kind = $kind; value = [string]$data } } }",
-      `$answer[${quoted(hive)}] = @{ state = 'read'; values = $values } }`,
+      "$values = Read-PolicyValues $path",
+      "$lists = @{}",
+      "foreach ($sub in @(Microsoft.PowerShell.Management\\Get-ChildItem -LiteralPath $path -Name)) { $lists[$sub] = Read-PolicyValues ($path + '\\' + $sub) }",
+      `$answer[${quoted(hive)}] = @{ state = 'read'; values = $values; lists = $lists } }`,
       `} catch { $answer[${quoted(hive)}] = @{ state = 'refused' } }`,
     );
   }
   // i18n-exempt: a PowerShell script for the computer, never shown to a person
-  lines.push("$answer | Microsoft.PowerShell.Utility\\ConvertTo-Json -Compress -Depth 5");
+  lines.push("$answer | Microsoft.PowerShell.Utility\\ConvertTo-Json -Compress -Depth 8");
   return lines.join("\n");
 }
 
 /**
  * The policy keys `reg` could not answer, read through PowerShell in one
- * start. A known value is a DWord of 0 or 1, as `registryObject` reads it;
- * a hive PowerShell could not answer for is unreadable.
+ * start, into what `registryObject` gives from `reg`: null where the key is
+ * absent and undefined where PowerShell could not answer for the hive.
  */
-async function powershellSources(
+async function powershellReads(
   io: PolicyIo,
   hives: readonly PolicyHive[],
   key: string,
-): Promise<Map<PolicyHive, PolicySource | null>> {
+): Promise<Map<PolicyHive, Record<string, unknown> | null | undefined>> {
   const { code, stdout } = await io.run(io.powershell, [
     "-NoProfile",
     "-NonInteractive",
@@ -445,40 +593,52 @@ async function powershellSources(
   } catch {
     parsed = {};
   }
-  const read = new Map<PolicyHive, PolicySource | null>();
+  const reads = new Map<PolicyHive, Record<string, unknown> | null | undefined>();
   for (const hive of hives) {
-    const location = `${hiveName(hive)}\\${key}`;
     const answer = powershellHive.safeParse(parsed[hive]);
     if (!answer.success || answer.data.state === "refused") {
-      read.set(hive, sourceOf(hiveKind(hive), location, undefined));
+      reads.set(hive, undefined);
       continue;
     }
     if (answer.data.state === "absent") {
-      read.set(hive, null);
+      reads.set(hive, null);
       continue;
     }
-    const values: Record<string, unknown> = {};
-    for (const [name, { kind: type, value }] of Object.entries(answer.data.values))
-      values[name] = type === "DWord" && /^[01]$/.test(value) ? value === "1" : `${type} ${value}`;
-    read.set(hive, sourceOf(hiveKind(hive), location, values));
+    const valuesOf = (values: z.infer<typeof powershellValues>) =>
+      new Map(
+        Object.entries(values).map(([name, value]) => [name, powershellRegistryValue(value)]),
+      );
+    reads.set(
+      hive,
+      registryPolicyObject({
+        values: valuesOf(answer.data.values),
+        subkeys: new Map(
+          Object.entries(answer.data.lists ?? {}).map(([name, values]) => [name, valuesOf(values)]),
+        ),
+      }),
+    );
   }
-  return read;
+  return reads;
 }
 
 /** One policy folder's file, then its drop-in folder's `.json` files by name. */
-async function folderSources(io: PolicyIo, folder: string): Promise<(PolicySource | null)[]> {
+async function folderSources<T extends PolicyRules>(
+  io: PolicyIo,
+  folder: string,
+  rules: T,
+): Promise<(PolicySourceOf<T> | null)[]> {
   const dropIn = join(folder, POLICY_DROP_IN);
   const [file, names] = await Promise.all([
-    jsonSource(io, "file", join(folder, POLICY_FILE)),
+    jsonSource(io, "file", join(folder, POLICY_FILE), rules),
     io.list(dropIn).catch(() => undefined),
   ]);
   // A drop-in folder that is there but cannot be listed is itself unreadable.
-  if (names === undefined) return [file, sourceOf("drop-in", dropIn, undefined)];
+  if (names === undefined) return [file, sourceOf("drop-in", dropIn, undefined, rules)];
   const dropIns = await Promise.all(
     (names ?? [])
       .filter((entry) => entry.endsWith(".json"))
       .sort()
-      .map((name) => jsonSource(io, "drop-in", join(dropIn, name))),
+      .map((name) => jsonSource(io, "drop-in", join(dropIn, name), rules)),
   );
   return [file, ...dropIns];
 }
@@ -486,30 +646,33 @@ async function folderSources(io: PolicyIo, folder: string): Promise<(PolicySourc
 /**
  * Every source present on this computer, read side by side and listed in a
  * fixed order: the profiles, the registry keys, then each policy folder's
- * file and drop-ins.
+ * file and drop-ins. `rules` is the key table they are read against.
  */
-export async function readPolicySources(
+export async function readPolicySources<T extends PolicyRules = typeof POLICY_KEY_RULES>(
   places: PolicyPlaces,
   io: PolicyIo,
-): Promise<PolicySource[]> {
-  const reads: Promise<PolicySource | null | (PolicySource | null)[]>[] = [];
+  rules: T = POLICY_KEY_RULES as unknown as T,
+): Promise<PolicySourceOf<T>[]> {
+  const reads: Promise<PolicySourceOf<T> | null | (PolicySourceOf<T> | null)[]>[] = [];
   if (places.profiles) {
     const file = `${POLICY_DOMAIN}.plist`;
-    reads.push(profileSource(io, "mac-profile", join(places.profiles.folder, file)));
+    reads.push(profileSource(io, "mac-profile", join(places.profiles.folder, file), rules));
     if (places.profiles.user)
       reads.push(
         profileSource(
           io,
           "mac-profile-user",
           join(places.profiles.folder, places.profiles.user, file),
+          rules,
         ),
       );
   }
-  if (places.registry) reads.push(registrySources(io, places.registry.hives, places.registry.key));
-  for (const folder of places.folders ?? []) reads.push(folderSources(io, folder));
+  if (places.registry)
+    reads.push(registrySources(io, places.registry.hives, places.registry.key, rules));
+  for (const folder of places.folders ?? []) reads.push(folderSources(io, folder, rules));
   return (await Promise.all(reads))
     .flat()
-    .filter((source): source is PolicySource => source !== null);
+    .filter((source): source is PolicySourceOf<T> => source !== null);
 }
 
 /** The folders a watch follows: each place's folder, whether or not it is there yet. */
