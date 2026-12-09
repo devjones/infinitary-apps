@@ -2325,14 +2325,14 @@ The launcher gives each app a throwaway HOME, userData, TMPDIR and XDG configura
 ## Linux automatic startup fixtures
 
 `linux-startup.yml` runs the production runtime/session classifier through `.github/actions/linux-startup`; `main.yml` calls it once per main check, so a burst of pushes to main is checked once.
-No pull request runs it: it caught nothing on 504 pull request runs (INF-2915's plan), and the swept batch does not run it either.
+No pull request runs it, since it caught nothing on 504 pull request runs (INF-2915's plan); the swept batch's `startup` job runs it before a merge ("The swept batch").
 Both startup fixtures and their result summary run even when the other fixture fails, unless the job was cancelled.
 The fixtures need systemd and Docker.
 It uses a disposable GitHub-hosted `ubuntu-24.04` machine ("A release's hosted machines").
 It checks a disposable logged-out user under running systemd, then starts that user's manager for the available case.
 It also checks a plain Ubuntu container with installed systemctl but no running systemd, then an unavailable systemctl.
-The container's systemctl is the machine's own, put in place with every library it loads, from the same Ubuntu release as the image, and it must run there before either check.
-The container runs with no network, so the fixture downloads no package, and Ubuntu's package archive refusing connections cannot fail it with no change to the code.
+The container's image is made on the machine from its own Ubuntu files: bash and systemctl with every library they and node load, and the links Ubuntu keeps from `/bin`, `/lib` and `/lib64` into `/usr`; systemctl must run there before either check.
+The image is imported locally and the container runs with `--pull never` and no network, so the fixture fetches no image and no package, and Docker Hub or Ubuntu's package archive refusing connections cannot fail it with no change to the code.
 The job logs the runtime, commands, statuses and classification, never the user manager's environment values.
 The fixture removes its disposable user and manager; it changes no person's startup configuration.
 
