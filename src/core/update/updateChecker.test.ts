@@ -1388,9 +1388,8 @@ describe("a copy whose organization locks the update channel", () => {
       });
     });
 
-    // The review's finding F1: a status cached for hours kept the lock as it
-    // was read, so a lock added or lifted on the channel already read showed
-    // only on the next check.
+    // A policy change lets go of the cached status, so a lock added or lifted
+    // on the channel already read shows on the next read.
     it("shows a lock added or lifted on the channel already read at once", async () => {
       let policy: ManagedPolicy | null = UNMANAGED;
       const listeners = new Set<() => void>();

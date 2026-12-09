@@ -1234,7 +1234,7 @@ describe("adding runbooks through the panel installer's consent", () => {
       h.personal.dispose();
     }
   });
-  // The review's finding F3: a built-in the policy keeps on stays on when a
+  // A built-in the policy keeps on stays on when a
   // runbook that replaces it is added, so neither the card nor the added
   // line may say it turns off.
   it("names no built-in turned off when the policy keeps that built-in on", async () => {

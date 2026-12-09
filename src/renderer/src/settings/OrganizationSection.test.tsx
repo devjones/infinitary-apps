@@ -289,8 +289,8 @@ describe("the rows Set by your organization for the update channel and runbooks"
       ],
     ]);
   });
-  // The review's finding F5: a personal runbook the policy locks on is off
-  // while the policy also keeps out the person's own resources, as its row says.
+  // A personal runbook the policy locks on is off while the policy also keeps
+  // out the person's own resources, as its own row says (docs/managed-policy.md).
   it("names a personal runbook kept out with the person's own resources as kept off", () => {
     const personal: RunbookView = {
       id: "my-workflows",
@@ -313,9 +313,8 @@ describe("the rows Set by your organization for the update channel and runbooks"
     ]);
   });
 
-  // The review's finding F6: a channel this version does not know counts as
-  // Stable, so its row says it reads as the strictest choice, not that it
-  // allows and blocks nothing.
+  // A channel this version does not know counts as Stable, so its row says it
+  // reads as the strictest choice, not that it allows and blocks nothing.
   it("says a channel this version does not know reads as the strictest choice", () => {
     const policy = policyOf([
       {

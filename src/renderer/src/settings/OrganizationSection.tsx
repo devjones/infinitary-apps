@@ -302,7 +302,7 @@ function useRunbooksNamed(names: boolean): readonly RunbookView[] | null {
   return books;
 }
 
-/** The rows that name a source rather than a key: unreadable, unknown keys, unknown list items. */
+/** The rows that name a source rather than a key: unreadable, unknown keys, unknown list items, unknown choices. */
 export function PolicySourceRows<T extends PolicyRules>({
   policy,
   rules,
