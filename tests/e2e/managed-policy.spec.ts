@@ -249,7 +249,9 @@ test("Administrator policy: turning off personal resources holds the switch, the
     await test.step("Settings > Runbooks says why the copy is not used and serves the built-in", async () => {
       await page.getByRole("tab", { name: "Runbooks", exact: true }).click();
       const row = settingRow(page, "runbook-my-workflows");
-      await expect(row).toContainText(m.settingsRunbooksPersonalPolicy());
+      await expect(row.locator("[data-policy-line]")).toHaveText(
+        m.settingsRunbooksPersonalPolicy(),
+      );
       await expect(row.getByRole("switch")).toHaveCount(0);
       await expect(settingRow(page, "runbook-sequences").getByRole("switch")).toHaveAttribute(
         "aria-checked",

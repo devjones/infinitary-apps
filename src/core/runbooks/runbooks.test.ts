@@ -433,11 +433,9 @@ describe("runbooks over existing prompt and skill doors", () => {
     expect(heard).toBe(1);
     expect(books.firstmate()).toEqual(original);
     const row = books.list().find((book) => book.id === "my-workflows");
-    expect(row).toMatchObject({
-      enabled: false,
-      error:
-        "Not used: your organization turned off your own runbooks, your copies of built-in runbooks included. A built-in runbook your copy replaced is used in its place.",
-    });
+    // A quiet fact on its row, never a fault (the design skill keeps danger for real faults).
+    expect(row).toMatchObject({ enabled: false, policyOff: true });
+    expect(row?.error).toBeUndefined();
     expect(books.list().find((book) => book.id === "sequences")?.enabled).toBe(true);
     expect(() => books.set("my-workflows", true)).toThrow(ManagedPolicyRefusal);
     expect(() => books.copy("sequences", "more-workflows", "More workflows")).toThrow(
@@ -448,7 +446,7 @@ describe("runbooks over existing prompt and skill doors", () => {
     allowed = true;
     books.policyChanged();
     expect(books.firstmate().text).toContain("# My workflows");
-    expect(books.list().find((book) => book.id === "my-workflows")?.error).toBeUndefined();
+    expect(books.list().find((book) => book.id === "my-workflows")?.policyOff).toBeUndefined();
   });
 
   // The same rule for one task whose computer's own policy turns them off:

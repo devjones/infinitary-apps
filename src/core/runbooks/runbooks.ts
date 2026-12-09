@@ -437,8 +437,7 @@ export class Runbooks {
         enabled: states[manifest.id] ?? !manifest.startsOff,
         source,
         ...(source === "personal" ? { path: dir } : {}),
-        // Its row says why and offers no switch, as an unreadable one does.
-        ...(source === "personal" && blocked ? { error: m.settingsRunbooksPersonalPolicy() } : {}),
+        ...(source === "personal" && blocked ? { policyOff: true as const } : {}),
         ...(manifest.panels?.length
           ? {
               panels: manifest.panels.map((folder) => ({

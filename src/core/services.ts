@@ -638,6 +638,10 @@ export async function createServices(
     policyOf: (deviceId) =>
       strictestPolicy(policy.current().effective, saidPolicies.of(deviceId)?.effective ?? null),
   });
+  // A key lifting on the home or a computer sends the set it held back, so
+  // the next open there reads it (docs/managed-policy.md); an unchanged set is not sent again.
+  policy.subscribe(() => void placed.bringPersonal());
+  saidPolicies.subscribe(() => void placed.bringPersonal());
   homeRouting.attachComputerSignIns(deviceSignIns);
   /**
    * A crewmate's account to its binding: the account's own Pi runtime, or

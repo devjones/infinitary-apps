@@ -107681,6 +107681,10 @@
             "error": {
               "type": "string"
             },
+            "policyOff": {
+              "type": "boolean",
+              "const": true
+            },
             "panels": {
               "type": "array",
               "items": {
@@ -107761,6 +107765,10 @@
             "error": {
               "type": "string"
             },
+            "policyOff": {
+              "type": "boolean",
+              "const": true
+            },
             "panels": {
               "type": "array",
               "items": {
@@ -107836,6 +107844,10 @@
             },
             "error": {
               "type": "string"
+            },
+            "policyOff": {
+              "type": "boolean",
+              "const": true
             },
             "panels": {
               "type": "array",

@@ -328,6 +328,20 @@ export const ASK_COVERS_STEPS =
   "The captain's own words naming an effect, never a goal standing in for them, are their yes to every step that effect needs, including steps the project's own instructions say to ask them before: ask again only for what goes beyond it, and for keychain or signing access, payments, writes outside the project and browser handoffs, which keep their consent rules.";
 
 /**
+ * How the crewmate prompt ends its sentence on the repository's instructions:
+ * under `disableRepositorySkills` it says no project skill is listed. The
+ * words are part of the instructions a reopened Claude conversation compares,
+ * so the key turning on or off starts that conversation over.
+ */
+export function projectSkillsLine(noRepositorySkills?: boolean): string {
+  return noRepositorySkills
+    ? // i18n-exempt: served to a model
+      "; an administrator's policy keeps its project skills out, so none are listed"
+    : // i18n-exempt: served to a model
+      " - and lists its project skills";
+}
+
+/**
  * Two passages of the core are ceilings (docs/principles.md, "Build the
  * agent's reach, never its verdicts"), kept until no model the crew is
  * served needs them: "Never combine your commits into one yourself", after
@@ -369,11 +383,7 @@ export function buildCrewmateSystemPrompt(
   /** An administrator's policy keeps the repository's own skills out of the session. */
   noRepositorySkills?: boolean,
 ): string {
-  const projectSkills = noRepositorySkills
-    ? // i18n-exempt: served to a model
-      "; an administrator's policy keeps its project skills out, so none are listed"
-    : // i18n-exempt: served to a model
-      " - and lists its project skills";
+  const projectSkills = projectSkillsLine(noRepositorySkills);
   // i18n-exempt: served to a model
   const whose = ownBranch ? "the branch this task goes into" : "this project's working branch";
   // i18n-exempt: served to a model
