@@ -5129,6 +5129,10 @@ public enum PhoneMessages {
     public static func `settingsPolicyFrom`(`sources`: String) -> String { PhoneWords.format("settingsPolicyFrom", [`sources`]) }
     public static func `settingsPolicyHeading`() -> String { PhoneWords.format("settingsPolicyHeading", []) }
     public static func `settingsPolicyIntro`() -> String { PhoneWords.format("settingsPolicyIntro", []) }
+    public static func `settingsPolicyListAllowedNone`() -> String { PhoneWords.format("settingsPolicyListAllowedNone", []) }
+    public static func `settingsPolicyListAllowedOnly`(`items`: String) -> String { PhoneWords.format("settingsPolicyListAllowedOnly", [`items`]) }
+    public static func `settingsPolicyListBlocked`(`items`: String) -> String { PhoneWords.format("settingsPolicyListBlocked", [`items`]) }
+    public static func `settingsPolicyListBlockedNone`() -> String { PhoneWords.format("settingsPolicyListBlockedNone", []) }
     public static func `settingsPolicyOff`() -> String { PhoneWords.format("settingsPolicyOff", []) }
     public static func `settingsPolicyOn`() -> String { PhoneWords.format("settingsPolicyOn", []) }
     public static func `settingsPolicyRemote`() -> String { PhoneWords.format("settingsPolicyRemote", []) }
@@ -5139,6 +5143,8 @@ public enum PhoneMessages {
     public static func `settingsPolicySourceWindowsUser`() -> String { PhoneWords.format("settingsPolicySourceWindowsUser", []) }
     public static func `settingsPolicyUnknown`() -> String { PhoneWords.format("settingsPolicyUnknown", []) }
     public static func `settingsPolicyUnknownDescription`(`keys`: String) -> String { PhoneWords.format("settingsPolicyUnknownDescription", [`keys`]) }
+    public static func `settingsPolicyUnknownValues`() -> String { PhoneWords.format("settingsPolicyUnknownValues", []) }
+    public static func `settingsPolicyUnknownValuesDescription`(`values`: String) -> String { PhoneWords.format("settingsPolicyUnknownValuesDescription", [`values`]) }
     public static func `settingsPolicyUnreadable`() -> String { PhoneWords.format("settingsPolicyUnreadable", []) }
     public static func `settingsPolicyUnreadableDescription`() -> String { PhoneWords.format("settingsPolicyUnreadableDescription", []) }
     public static func `settingsPrivateSitesEmpty`() -> String { PhoneWords.format("settingsPrivateSitesEmpty", []) }
@@ -11841,6 +11847,10 @@ extension PhoneWords {
         "settingsPolicyFrom": ["sources"],
         "settingsPolicyHeading": [],
         "settingsPolicyIntro": [],
+        "settingsPolicyListAllowedNone": [],
+        "settingsPolicyListAllowedOnly": ["items"],
+        "settingsPolicyListBlocked": ["items"],
+        "settingsPolicyListBlockedNone": [],
         "settingsPolicyOff": [],
         "settingsPolicyOn": [],
         "settingsPolicyRemote": [],
@@ -11851,6 +11861,8 @@ extension PhoneWords {
         "settingsPolicySourceWindowsUser": [],
         "settingsPolicyUnknown": [],
         "settingsPolicyUnknownDescription": ["keys"],
+        "settingsPolicyUnknownValues": [],
+        "settingsPolicyUnknownValuesDescription": ["values"],
         "settingsPolicyUnreadable": [],
         "settingsPolicyUnreadableDescription": [],
         "settingsPrivateSitesEmpty": [],

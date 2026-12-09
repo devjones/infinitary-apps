@@ -133,7 +133,14 @@ test("Administrator policy: read-only rows on a managed computer, the strictest 
       await expect
         .poll(async () => (await page.evaluate(() => window.infinitary.policy.get())).sources)
         .toEqual([
-          { kind: "file", location: file, state: "unreadable", values: {}, unknownKeys: [] },
+          {
+            kind: "file",
+            location: file,
+            state: "unreadable",
+            values: {},
+            unknownKeys: [],
+            unknownValues: [],
+          },
         ]);
       await expect(settingRow(page, "policy-unreadable")).toBeVisible();
       for (const key of ["disableBrowser", "disableRemoteAccess"])
