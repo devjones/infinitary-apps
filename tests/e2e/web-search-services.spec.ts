@@ -264,6 +264,14 @@ test("the person adds Brave Search and Exa with their keys by keyboard, a crewma
     await expect(row).toContainText(m.settingsWebSearchRemoveWarning({ service: "Brave Search" }));
     const confirm = row.locator('[data-web-search-confirm="brave"]');
     await expect(confirm).toBeFocused();
+    // Keep changes nothing and gives focus back to Remove.
+    await pressKey(row.getByRole("button", { name: m.settingsWebSearchKeep() }), "Enter");
+    await expect(row).not.toContainText(
+      m.settingsWebSearchRemoveWarning({ service: "Brave Search" }),
+    );
+    await expect(app.page.locator('[data-web-search-remove="brave"]')).toBeFocused();
+    await pressKey(app.page.locator('[data-web-search-remove="brave"]'), "Enter");
+    await expect(confirm).toBeFocused();
     await pressKey(confirm, "Enter");
     await expect(row).toHaveCount(0);
     await expect(app.page.locator('[data-web-search-add="brave"]')).toBeFocused();
