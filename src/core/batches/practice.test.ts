@@ -519,6 +519,69 @@ describe("a practice combine of the changes waiting in line", () => {
     expect(run(at.home, "rev-parse", `${told.on}^`)).toBe(main);
   });
 
+  // INF-10875's approved fix A: a stacked pull request (#887 there) waited in line untried for
+  // 110 minutes after the branch under it merged. Once its stacked branch's work is on the
+  // default branch, practice tries it as an ordinary change; before then it keeps its own place.
+  it("tells a stacked pull request whose stacked branch merged to rebuild, not before, and reads its rebuilt version as built on the practice version", async () => {
+    const at = host();
+    const base = change(at, {
+      taskId: "task-base",
+      title: "feat(parser): read week numbers",
+      files: { "src/parser.ts": "export const parse = (text: string) => new Date(text, 'w');\n" },
+      approvedAt: 500,
+    });
+    const first = report(at, "task-first", "'date', 'total', 'tax'", 1_000);
+    const stack: BatchChange = {
+      ...report(at, "task-stacked", "'date', 'total', 'fee'", 2_000, base.head),
+      base: base.branch,
+    };
+
+    const unmerged = practiceAt(at, { line: [base, first, stack] });
+    await unmerged.run();
+    expect(unmerged.told).toEqual([]);
+
+    // The stacked branch merged as one rewritten commit.
+    run(at.work, "checkout", "--quiet", "-B", "main", "origin/main");
+    run(at.work, "checkout", base.head, "--", "src/parser.ts");
+    run(at.work, "commit", "-qm", "feat(parser): read week numbers (#31)");
+    run(at.work, "push", "--quiet", "origin", "HEAD:refs/heads/main");
+
+    const home = practiceAt(at, { line: [first, stack] });
+    await home.run();
+    expect(home.told).toHaveLength(1);
+    const [{ told, reason, carries }] = home.told as [Told];
+    expect(reason).toBe(LEFT_OUT_WORDS.aheadInLine(first.title));
+    expect(told).toMatchObject({
+      taskId: "task-stacked",
+      members: [{ taskId: first.taskId, head: first.head }],
+      practice: true,
+    });
+    expect(carries).toEqual([first.title]);
+
+    const rebuilt = rebuild(at, stack, told.branch, told.on, "'date', 'total', 'tax', 'fee'");
+    home.set({ line: [first, rebuilt] });
+    const rebuilds = new BatchRebuilds({
+      options: { now: () => AT, settle: () => {}, taskNote: () => {} },
+      record: () => home.record(),
+      save: (_id, next) => {
+        home.set(next);
+        return next;
+      },
+      stillAt: () => true,
+    });
+    const repo = {
+      id: "repo-meter",
+      path: at.home,
+      origin: null,
+      workingBranch: "main",
+    } as unknown as RepoView;
+    const marked = await rebuilds.markRebuilt(repo, home.record());
+    expect(marked.line[1]?.onBatch).toEqual({
+      head: told.on,
+      members: [{ taskId: first.taskId, head: first.head }],
+    });
+  });
+
   it("practices with the project's merge setting, as the next batch combines", async () => {
     const at = host();
     const waiting = report(at, "task-waiting", "'tax'", 1_000);

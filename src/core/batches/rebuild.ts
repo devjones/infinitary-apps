@@ -89,8 +89,20 @@ export function tellStackMain(
 }
 
 /** A change stacked on another pull request's branch, rather than built on another task's version. */
-export function stacked(change: Pick<BatchChange, "after" | "base">): boolean {
+function stacked(change: Pick<BatchChange, "after" | "base">): boolean {
   return change.base !== undefined && change.after === undefined;
+}
+
+/**
+ * A stacked change no rebuild was told for. One told was practiced or left out for a clash
+ * with its stacked branch's work already held, so its rebuilt version is read as built on the
+ * version it was told, as an ordinary change's is.
+ */
+export function untoldStack(
+  record: BatchRecord,
+  change: Pick<BatchChange, "taskId" | "after" | "base">,
+): boolean {
+  return stacked(change) && !record.rebuilds?.some((told) => told.taskId === change.taskId);
 }
 
 export class BatchRebuilds {
@@ -129,8 +141,9 @@ export class BatchRebuilds {
     let workBranch: Promise<string | undefined> | undefined;
     for (const change of record.line) {
       // A part built on another's version is marked too: the combine counts a batch version
-      // that carried that part as built on it (INF-6854). A stacked pull request is not.
-      if (change.onBatch || stacked(change)) continue;
+      // that carried that part as built on it (INF-6854). A stacked pull request is marked only
+      // once told to rebuild.
+      if (change.onBatch || untoldStack(record, change)) continue;
       if (declarationsOf(record, change).length) continue;
       const versions = rebuildVersions(record, change.taskId);
       if (versions.length === 0) continue;

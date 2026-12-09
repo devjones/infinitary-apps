@@ -331,9 +331,14 @@ export class BatchPractice {
         stackKey = currentKey();
       }
       if (!left?.clash) continue;
-      // A stacked change and a part built on another's version keep their own place, until
-      // that part merged: then it is a change of its own (INF-6854).
-      if (!left.stackFrom && (change.after ? !baseMerged(change.after) : change.base)) continue;
+      // A stacked change and a part built on another's version keep their own place until
+      // what they build on merged: then each is a change of its own (INF-6854), so a stacked
+      // pull request is not left untried until a batch forms.
+      if (
+        !left.stackFrom &&
+        (change.after ? !baseMerged(change.after) : change.base && !left.stackLanded)
+      )
+        continue;
       // The rebuild owner alone can supply a usable target for an intervening clash.
       if (left.stackFrom) outcomes.set(change.taskId, "wait");
       const earlier = [...clashing];

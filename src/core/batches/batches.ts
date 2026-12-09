@@ -105,7 +105,7 @@ import {
 import { BatchMerges } from "./merge";
 import { BATCH_NO_CHECKS_WAKE_MS, batchRunsNoChecks, noneStartedOn } from "./noChecks";
 import { BatchPractice, type BatchPracticeSnapshot } from "./practice";
-import { BatchRebuilds, stacked } from "./rebuild";
+import { BatchRebuilds, untoldStack } from "./rebuild";
 import { type StackDisposition, stackReady } from "./stackPractice";
 import { BatchStories, batchTitle, trialMark } from "./stories";
 import {
@@ -922,7 +922,10 @@ export class Batches {
     if (
       ((record.open?.members.length && !record.open.hold) || record.rebuilds?.length) &&
       record.line.some(
-        (entry) => !entry.onBatch && declarationsOf(record, entry).length === 0 && !stacked(entry),
+        (entry) =>
+          !entry.onBatch &&
+          declarationsOf(record, entry).length === 0 &&
+          !untoldStack(record, entry),
       )
     )
       record = await this.rebuilds.markRebuilt(repo, record);

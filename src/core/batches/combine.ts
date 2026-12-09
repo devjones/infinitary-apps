@@ -160,6 +160,13 @@ export type Combined = {
     clash?: true;
     stackFrom?: string;
     stackMain?: { branch: string; head: string };
+    /**
+     * A stacked pull request (`base` without `after`) whose stacked branch's
+     * version the default branch already holds: its base merged, so practice
+     * tries it as an ordinary change (docs/forge.md, "A change rebuilt while
+     * it waits").
+     */
+    stackLanded?: true;
     /** An outside pull request left out once merge commits are not allowed (`BatchLeftOut.alone`). */
     alone?: true;
   }[];
@@ -456,12 +463,16 @@ export async function combine(input: CombineInput): Promise<Combined> {
     }
     // The stacked branch's version it was verified against, whose commits are not this change's own.
     let stackedOn: string | undefined;
+    let stackLanded = false;
     if (!change.after && change.base) {
       stackedOn = await carries(input.repoDir, head, change.base, fetch);
       if (!stackedOn) {
         leftOut.push({ change, reason: LEFT_OUT_WORDS.stacked(change.base) });
         continue;
       }
+      // Read against the default branch, not the batch: a stacked branch carried only by a
+      // change ahead in line or in the open batch has not merged.
+      stackLanded = !!defaultTip && (await holds(input.repoDir, defaultTip, stackedOn));
     }
     // A fix built on a version of the held batch carries only its own difference from it,
     // and once verified that version goes with it: a branch that lost it, or a version that
@@ -493,7 +504,10 @@ export async function combine(input: CombineInput): Promise<Combined> {
     if (settled === null) {
       const clash = await clashAhead(input.repoDir, base, members, change.head, from, regenerates);
       const ownFrom = stackFrom ?? (based === "own" && ahead && builtOn ? builtOn : undefined);
-      const own = ownFrom ? { stackFrom: ownFrom } : {};
+      const own = {
+        ...(ownFrom ? { stackFrom: ownFrom } : {}),
+        ...(stackLanded ? { stackLanded: true as const } : {}),
+      };
       leftOut.push(
         clash
           ? {
@@ -847,11 +861,18 @@ async function carries(
   const base = await fetch(branch, STACK_REF)
     .then(() => git(repoDir, ["rev-parse", "--verify", `${STACK_REF}^{commit}`]))
     .catch(unread);
-  if (base === null || !(await sharesHistory(repoDir, head, base))) return undefined;
-  const tree = await mergedTree(repoDir, head, base);
-  return tree !== null && tree === (await git(repoDir, ["rev-parse", `${head}^{tree}`]))
-    ? base
-    : undefined;
+  if (base === null) return undefined;
+  return (await holds(repoDir, head, base)) ? base : undefined;
+}
+
+/**
+ * Whether `head` already holds `version`'s work: merging it in changes
+ * nothing, so a rewritten (squashed) copy of that work counts too.
+ */
+async function holds(repoDir: string, head: string, version: string): Promise<boolean> {
+  if (!(await sharesHistory(repoDir, head, version))) return false;
+  const tree = await mergedTree(repoDir, head, version);
+  return tree !== null && tree === (await git(repoDir, ["rev-parse", `${head}^{tree}`]));
 }
 
 /**
