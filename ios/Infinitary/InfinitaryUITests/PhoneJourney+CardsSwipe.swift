@@ -238,6 +238,13 @@ extension PhoneJourney {
         try await waitForHomeAction("order-first", expectedActionID: "log")
         let after = try await swipeHomeState()
         XCTAssertNil(after.pastActions["order-diagram"], "The diagram card must stay unanswered")
+
+        // 13. A tapped choice flies its card off the deck and its press goes once.
+        let confirm = app.buttons["card-action-confirm-plan"].firstMatch
+        XCTAssertTrue(confirm.waitForPresence(timeout: 10), app.debugDescription)
+        tapOnPhone(confirm)
+        XCTAssertTrue(cardHeading(diagramCard).waitForAbsence(timeout: 10), "A tapped choice must take its card off the deck")
+        try await waitForHomeAction("order-diagram", expectedActionID: "confirm-plan")
     }
 
     private struct SwipeHomeState {
