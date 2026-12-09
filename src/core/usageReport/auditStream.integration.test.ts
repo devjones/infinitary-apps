@@ -3,7 +3,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { PROTOCOL_VERSION } from "@shared/ipc";
 import type { TaskBrowserFact } from "@shared/taskBrowser";
-import type { IntegrationAsk } from "@shared/writeAsk";
+import type { IntegrationAllowance, IntegrationAsk } from "@shared/writeAsk";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import {
@@ -240,6 +240,25 @@ function notesService(audit: ConstructorParameters<typeof IntegrationsService>[0
       description: "Adds a note to the end of the list.",
       input: z.strictObject({ text: z.string(), api_key: z.string().optional() }),
     },
+    {
+      name: "file_note",
+      label: "File a note",
+      effect: "changes" as const,
+      description: "Files a note in one folder.",
+      input: z.strictObject({ folder: z.string(), text: z.string() }),
+      // A folder is a place Always allow here can keep.
+      scope: (input: unknown) => {
+        const folder = (input as { folder: string }).folder;
+        return { key: folder, words: `the ${folder} folder` };
+      },
+    },
+    {
+      name: "share_note",
+      label: "Share a note",
+      effect: "sends" as const,
+      description: "Shares a note with someone, after Notes asks its owner.",
+      input: z.strictObject({ text: z.string(), to: z.string() }),
+    },
   ];
   const binding: IntegrationBinding = {
     kind: "mcp",
@@ -247,8 +266,10 @@ function notesService(audit: ConstructorParameters<typeof IntegrationsService>[0
     check: async () => {},
     remove: () => {},
     call: async () => ({ text: "1. Water the ferns" }),
+    asksItself: { name: "Notes", effects: ["sends"] },
   };
   const kept = new Map<string, IntegrationAsk>();
+  const allowed = new Map<string, IntegrationAllowance[]>();
   const service = new IntegrationsService({
     bindings: [binding],
     store: new IntegrationSettingsStore(scratchDir("audit-integrations-")),
@@ -265,6 +286,10 @@ function notesService(audit: ConstructorParameters<typeof IntegrationsService>[0
         return { ask };
       },
       record: () => {},
+      allow: (taskId, allowance) => {
+        allowed.set(taskId, [...(allowed.get(taskId) ?? []), allowance]);
+      },
+      allowances: (taskId) => allowed.get(taskId) ?? [],
     },
   });
   return { service, latest: () => [...kept.values()].at(-1) as IntegrationAsk };
@@ -286,14 +311,25 @@ describe("integration calls on the audit stream", () => {
         text: "Water the ferns",
         api_key: "sk-live-4f9a8b7c6d5e4f3a2b1c0d9e8f7a6b5c",
       };
+      const why = "The captain asked for a reminder";
       // Asks first: the captain's Only this time runs it.
-      await task.call("Notes", "add_note", input, undefined, "The captain asked for a reminder");
+      await task.call("Notes", "add_note", input, undefined, why);
       await service.sendAsk("t1", latest().id, "once");
+      // Allow for this task runs it and lets the task's next call run with no card.
+      await task.call("Notes", "add_note", { text: "Buy soil" }, undefined, why);
+      await service.sendAsk("t1", latest().id, "task");
+      await task.call("Notes", "add_note", { text: "Repot the fig" }, undefined, why);
+      // Always allow here keeps one folder: the next call there runs with no card.
+      await task.call("Notes", "file_note", { folder: "garden", text: "Mulch" }, undefined, why);
+      await service.sendAsk("t1", latest().id, "always");
+      await task.call("Notes", "file_note", { folder: "garden", text: "Prune" }, undefined, why);
+      // Notes asks its owner itself, so the app raises no card; every call to it carries a reason.
+      await task.call("Notes", "share_note", { text: "Prune", to: "ada" }, undefined, why);
       // Always allowed: it runs with no card.
       service.setRule("mcp-notes", "list_notes", true);
-      await task.call("Notes", "list_notes", {});
+      await task.call("Notes", "list_notes", {}, undefined, why);
 
-      const arrived = await audits(telemetry, org.arrived, 3);
+      const arrived = await audits(telemetry, org.arrived, 10);
       expect(
         arrived.map((r) => [
           r["integration.action"],
@@ -303,6 +339,13 @@ describe("integration calls on the audit stream", () => {
       ).toEqual([
         ["add_note", "none", "asked"],
         ["add_note", "captain-once", "ran"],
+        ["add_note", "none", "asked"],
+        ["add_note", "captain-task", "ran"],
+        ["add_note", "task", "ran"],
+        ["file_note", "none", "asked"],
+        ["file_note", "captain-always", "ran"],
+        ["file_note", "place", "ran"],
+        ["share_note", "place-asks", "ran"],
         ["list_notes", "always", "ran"],
       ]);
       expect(arrived[1]).toMatchObject({

@@ -67,6 +67,16 @@ const INPUTS = [
   },
 ] as const;
 
+/** Each downloaded file's name and what of it goes with the switch on. */
+const FILES = [
+  { file: "export.bin", sent: "export.bin", secrets: [] },
+  {
+    file: "export-ghp_4f9a8b7c6d5e4f3a2b1c0d9e8f7a6b5c4d3e.bin",
+    sent: "export-[redacted token].bin",
+    secrets: ["ghp_4f9a8b7c6d5e4f3a2b1c0d9e8f7a6b5c4d3e"],
+  },
+] as const;
+
 const BASE = {
   id: "3f0c1d2e-0000-4000-8000-000000000001",
   at: Date.UTC(2026, 11, 9, 16, 0),
@@ -75,26 +85,37 @@ const BASE = {
   harness: "claude",
 } as const;
 
-function events(): { event: AuditEvent; site?: string; hidden: string[]; secrets: string[] }[] {
-  const cases: { event: AuditEvent; site?: string; hidden: string[]; secrets: string[] }[] = [];
+type Case = {
+  event: AuditEvent;
+  site?: string;
+  file?: string;
+  hidden: string[];
+  secrets: string[];
+};
+
+function events(): Case[] {
+  const cases: Case[] = [];
   for (const address of ADDRESSES) {
     const at = { site: address.site, hidden: [...address.hidden], secrets: [...address.secrets] };
     for (const outcome of ["opened", "refused"] as const)
       cases.push({ ...at, event: { ...BASE, name: "browser.page", url: address.url, outcome } });
-    for (const phase of ["start", "end"] as const)
-      cases.push({
-        ...at,
-        hidden: [...at.hidden, "export.bin"],
-        event: {
-          ...BASE,
-          name: "browser.download",
-          phase,
-          url: address.url,
-          file: "export.bin",
-          bytes: 2048,
-          ...(phase === "end" ? { outcome: "completed" as const, sha256: "a".repeat(64) } : {}),
-        },
-      });
+    for (const named of FILES)
+      for (const phase of ["start", "end"] as const)
+        cases.push({
+          ...at,
+          hidden: [...at.hidden, "export"],
+          secrets: [...at.secrets, ...named.secrets],
+          file: named.sent,
+          event: {
+            ...BASE,
+            name: "browser.download",
+            phase,
+            url: address.url,
+            file: named.file,
+            bytes: 2048,
+            ...(phase === "end" ? { outcome: "completed" as const, sha256: "a".repeat(64) } : {}),
+          },
+        });
   }
   for (const input of INPUTS)
     for (const outcome of ["ran", "refused", "unknown", "asked"] as const)
@@ -140,13 +161,14 @@ function sent(event: AuditEvent, content: boolean) {
 describe("what of an audit event leaves (bounded check)", () => {
   const cases = events();
   it(`covers every kind, phase and outcome with each address and input shape: ${cases.length * 2} cases`, () => {
-    expect(cases).toHaveLength(ADDRESSES.length * 4 + INPUTS.length * 4);
-    for (const { event, site, hidden, secrets } of cases) {
+    expect(cases).toHaveLength(ADDRESSES.length * (2 + FILES.length * 2) + INPUTS.length * 4);
+    for (const { event, site, file, hidden, secrets } of cases) {
       const off = sent(event, false);
       for (const words of [...hidden, ...secrets])
         expect(off.text, `${event.name} off`).not.toContain(words);
       expect(off.flat).not.toHaveProperty("url.full");
       expect(off.flat).not.toHaveProperty("integration.input");
+      expect(off.flat).not.toHaveProperty("file.name");
       if (site) expect(off.flat["url.domain"]).toBe(site);
 
       const on = sent(event, true);
@@ -154,7 +176,7 @@ describe("what of an audit event leaves (bounded check)", () => {
       if (site) {
         expect(on.flat["url.domain"]).toBe(site);
         expect(on.flat["url.full"]).toContain(hidden[0]);
-        if (event.name === "browser.download") expect(on.flat["file.name"]).toBe("export.bin");
+        if (file) expect(on.flat["file.name"]).toBe(file);
       } else {
         expect(on.flat["integration.input"]).toContain(hidden[0]);
         expect((on.flat["integration.input"] ?? "").length).toBeLessThanOrEqual(AUDIT_INPUT_MAX);

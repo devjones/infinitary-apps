@@ -102,7 +102,7 @@ describe("the audit stream and the captain's hold (bounded check)", () => {
         expect(heard).toHaveLength(expected);
       });
 
-  // From the review of this change: a download is read back for its hash only where an event is kept.
+  // A download is read back for its hash only while something takes the stream.
   it("hears nothing while nothing takes the stream", async () => {
     const heard: AuditBody[] = [];
     const h = harness({ audit: (_task, body) => heard.push(body), auditing: () => false });

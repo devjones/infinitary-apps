@@ -8,9 +8,10 @@ import type { HostDownloadOffer, HostDownloadTarget } from "../host";
 export type BrowserAudit = (taskId: string, body: AuditBody) => void;
 
 /**
- * The sender while something takes the audit stream, so a download is read
- * back for its hash, and a page crossed to the home, only where an event is
- * kept; with no `auditing`, always the sender.
+ * The sender while something takes the audit stream (a managed setup with
+ * logs, or a home that hears the stream), so a download is read back for its
+ * hash, and a page crossed to the home, only then; with no `auditing`, always
+ * the sender.
  */
 export function auditSender(options: {
   audit?: BrowserAudit;

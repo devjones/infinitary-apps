@@ -20,8 +20,8 @@ export type AuditRecord = { event: AuditEvent; computer: OrgComputer };
  * naming the event, `event.name` and `event.timestamp`), as the
  * organization's errors go, so a collector forwards them to a SIEM by event
  * name (docs/audit-stream.md). `content` is the managed setup's tool-details
- * switch: with it on, a whole address and an integration call's input go,
- * keys hidden; with it off, only sites and names.
+ * switch: with it on, a whole address, a downloaded file's name and an
+ * integration call's input go, keys hidden; with it off, only sites and names.
  */
 export function orgAuditBodies(
   records: readonly AuditRecord[],
@@ -80,7 +80,9 @@ function eventAttributes(
     case "browser.download":
       return {
         "url.domain": auditSite(event.url),
-        ...(content ? { "url.full": auditAddress(event.url), "file.name": event.file } : {}),
+        ...(content
+          ? { "url.full": auditAddress(event.url), "file.name": redactObserveText(event.file) }
+          : {}),
         "download.phase": event.phase,
         "file.size": event.bytes,
         "file.hash.sha256": event.sha256,

@@ -55,6 +55,6 @@ Integration calls happen at the home, which sends them.
 
 ## Tests
 
-`auditStream.integration.test.ts` (`src/core/usageReport/`) holds this page against real local collectors and managed settings files: each page, refusal and download with its hash from a crewmate's browser, nothing during the captain's hold, the content switch, a setup without logs, integration calls under each yes, and a computer that runs work crossing to the home, a shared collector and an older home.
+`auditStream.integration.test.ts` (`src/core/usageReport/`) holds this page against real local collectors and managed settings files: each page, refusal and download with its hash from a crewmate's browser, nothing during the captain's hold, the content switch, a setup without logs, integration calls asked, run under each of the captain's answers, under a task's yes, a place kept, a place that asks itself and Always allow, and a computer that runs work crossing to the home, a shared collector and an older home.
 `auditFormats.test.ts` checks every event kind and phase against each shape of address and input with the switch on and off, and `taskBrowsers.audit.test.ts` every hold phase against every way an event starts.
 `tests/e2e/task-browser-audit.spec.ts` drives the built-in engine on the real Electron host to a local collector, and `chromeEngine.integration.test.ts` the installed Google Chrome.

@@ -64,7 +64,7 @@ export type TaskBrowsersOptions = {
    * (docs/audit-stream.md); nothing while the captain holds the browser.
    */
   audit?: BrowserAudit;
-  /** Whether anything takes `audit`'s events now: a managed setup with logs, or a home that does. */
+  /** Whether anything takes `audit`'s events now: a managed setup with logs, or a home that hears the stream. */
   auditing?: () => boolean;
   /** A task's browser changed for the captain: it opened, moved, acted or stopped. */
   onChange?: (taskId: string) => void;
