@@ -737,10 +737,13 @@ export default function TasksPanel({ reads, point, view, asks, rail, tasks, stor
     openPriorityGroups,
   ]);
   const navItems = useMemo(() => nowNavItems(shownGroups), [shownGroups]);
-  // A row a collapse hid hands its stop to the collapsed task it is under.
-  const hiddenStop = lastStop?.startsWith("row:")
-    ? fold.hiddenUnder.get(lastStop.slice("row:".length))
-    : undefined;
+  // A row a collapse hid hands its stop to the collapsed task it is under; a
+  // row still listed keeps it, as a part does in a gathered group, which
+  // lists it flat whatever its parent's fold.
+  const hiddenStop =
+    lastStop?.startsWith("row:") && !navItems.some((item) => item.key === lastStop)
+      ? fold.hiddenUnder.get(lastStop.slice("row:".length))
+      : undefined;
   const stop = rovingKey(navItems, hiddenStop ? rowNavKey(hiddenStop) : lastStop);
   const stopNow = useRef(stop);
   stopNow.current = stop;
@@ -801,8 +804,10 @@ export default function TasksPanel({ reads, point, view, asks, rail, tasks, stor
     if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
     const target = event.target as HTMLElement;
     // On a task with parts listed under it, ← collapses it and → expands it; from a part, ← goes
-    // to the row it is listed under. A tag group's rows are flat: ← goes to its header.
-    const flat = target.dataset.nowNav?.includes("@") === true;
+    // to the row it is listed under. A gathered group's rows (by tag or by priority) are
+    // flat: ← goes to its header. Its group says so, not its key: a priority row's key is plain.
+    const navItem = navItems.find((item) => item.key === target.dataset.nowNav);
+    const flat = navItem !== undefined && isGatheredGroup(navItem.group);
     const rowId = target.matches("[data-now-row]") && !flat ? target.dataset.nowRow : undefined;
     if (rowId && (event.key === "ArrowLeft" || event.key === "ArrowRight")) {
       const shut = !typed && collapsed.has(rowId);

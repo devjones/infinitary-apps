@@ -169,7 +169,7 @@ A part that moved there is not pinned: its pin stays an outline, and pinning or 
 Only parts some group would list move; a dropped part lists nowhere, as before.
 A finished part stays in done · 7d unless it is pinned itself (the captain's words: "in the pinned section of the tasks panel, we should not show already completed children that aren't pinned themselves"), and its own open parts move up in its place.
 A part pinned itself lists once, under its pinned parent, and at the top level of Pinned once its parent is unpinned.
-The top-level rows keep the order they were pinned in, newest last, each reading as every other row does: the mark, the key, the title, the one dim word and the trailing words.
+The top-level rows keep that order, each reading as every other row does: the mark, the key, the title, the one dim word and the trailing words.
 A pinned task that waits for a free crewmate keeps its dated wait line, and a pinned backlog task keeps its Start.
 A search narrows Pinned like any group; a part whose parent the search hides moves up in its place.
 
@@ -331,7 +331,8 @@ A task that starts from there moves to Queued, then Working, and focus follows i
 The header of a group that is always open is a label, not a stop.
 In the search, ↓ goes to the first match, and F6 brings focus to the row it was last on.
 The tag row is one stop after the project chips (Tags, above).
-A tag group's header is a stop like Backlog's: → opens it, ← folds it.
+A tag or priority group's header is a stop like Backlog's: → opens it, ← folds it.
+Its rows are flat: ← from any of them, a task with parts or a part, goes to its header and folds nothing in By status.
 Closed from the keyboard (Esc, or Enter on Close search), the filter gives focus to the list's stop, the row it was last on.
 Focus is the `--focus-ring` hairline and glow, drawn over whatever the row paints: a row whose record is open keeps its `--accent-dim` tint, so focus and the open task never read as one.
 A row and a group header span the panel's frame, which cuts whatever is drawn past its edge, so each draws it inside its own edge (`--focus-ring-inset`).

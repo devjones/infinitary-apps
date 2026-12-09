@@ -241,7 +241,7 @@ describe("a priority group's heading", () => {
     expect(html).toContain(">Normal<");
   });
 
-  it("folds on a press, saying its count and listing only its rows waiting on you", () => {
+  it("folded, says its count and lists only its rows waiting on you", () => {
     const html = heading("normal", "Normal");
     expect(html).toContain('aria-expanded="false"');
     expect(html).toContain('data-now-count="priority:normal">2<');

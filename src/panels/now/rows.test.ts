@@ -480,10 +480,10 @@ describe("the earlier group (FI3-579 piece 3)", () => {
 /**
  * The captain's words (INF-3127): "when a task is pinned, it always show in a
  * "pinned" section in the tasks panel at the top, no matter what state it's
- * in"; and on the plan card, listed in Pinned alone, in pin order, newest last.
+ * in"; and on the plan card, listed in Pinned alone. INF-11097's plan, the
+ * captain's answer to question 2, ranks it "By priority, then the order you
+ * pinned them", newest last.
  */
-// INF-11097's plan, the captain's answer to question 2: "By priority, then
-// the order you pinned them".
 describe("the Pinned group (INF-3127)", () => {
   const working = task({ id: "w", key: "FI3-30", status: "active", priority: 1, pinnedAt: 30 });
   const backlog = task({

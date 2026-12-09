@@ -9,7 +9,7 @@
       "picture": {
         "dark": "tasks-by-priority-dark.webp",
         "light": "tasks-by-priority-light.webp",
-        "alt": "Tasks grouped by priority, with urgent and high open and normal and low folded with their bars"
+        "alt": "Tasks grouped by priority: the folded Normal and Low groups, Low with its mark, each under a bar and still listing its task waiting on you"
       },
       "docsSite": ["tasks-and-crewmates"],
       "provenance": { "origin": "change" }
