@@ -472,9 +472,9 @@ describe("the task channel and the infinitary-browser-axi launcher", () => {
   });
 
   // INF-8835: a command process per ask cost waiting runs about four processors.
-  // The wrapper's claims and receipts are answered by the app itself; its other
+  // The wrapper's claims, receipts and peak requests are answered by the app itself; its other
   // commands still run in a process of their own.
-  it("answers load claims and receipts without a command process, with the words one would print", async () => {
+  it("answers load claims, receipts and peak requests without a command process, with the words one would print", async () => {
     let spawns = 0;
     const native = forkChildProcess(entry);
     const channel = await AxiChannel.open({
@@ -491,6 +491,7 @@ describe("the task channel and the infinitary-browser-axi launcher", () => {
     channels.push(channel);
     const claims: unknown[] = [];
     const receipts: unknown[] = [];
+    const peaks: number[] = [];
     const granted = channel.grant("load-task", {
       load: {
         claim: async (input) => {
@@ -511,6 +512,16 @@ describe("the task channel and the infinitary-browser-axi launcher", () => {
         groups: () => [],
         cancel: async (hold) => {
           throw new Error(`This task has no run ${hold} in this computer's line.`);
+        },
+        peak: async (caller) => {
+          peaks.push(caller);
+          return {
+            id: "6f1c1d4e-9a8b-4c3d-8e7f-1a2b3c4d5e6f",
+            demand: { cpu: 2, memoryBytes: 512 * 1024 ** 2 },
+            peakBytes: 3994 * 1024 ** 2,
+            readings: 41,
+            ended: true,
+          };
         },
       },
     });
@@ -571,6 +582,13 @@ describe("the task channel and the infinitary-browser-axi launcher", () => {
       code: "VALIDATION_ERROR",
     });
     expect(claims).toHaveLength(1);
+    // INF-10486 run-peak-line: every started run asks for its peak as it ends.
+    const peak = await load(["peak", "--caller", "4242"]);
+    expect(peak.exitCode).toBe(0);
+    expect(peak.stdout).toBe(
+      "peak memory 3994 MiB measured of 512 MiB declared (summed resident memory of the run's processes, highest of 41 readings, one every 2 seconds)\n",
+    );
+    expect(peaks).toEqual([4242]);
     expect(spawns).toBe(0);
     // The bare command, its help and anything else still run in a command process.
     const help = await load(["claim", "--help"]);

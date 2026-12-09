@@ -408,6 +408,7 @@
         "!src/core/placed/placementFacts.integration.test.ts",
         "!src/core/placed/loadLine.integration.test.ts",
         "!src/core/placed/loadCancel.integration.test.ts",
+        "!src/core/placed/loadPeak.integration.test.ts",
         "!src/core/placed/windowsProcesses.integration.test.ts",
         "!src/core/runbooks/cleanupProcessReads.integration.test.ts",
         "!src/core/orchestrator/automaticSignInWait.integration.test.ts",

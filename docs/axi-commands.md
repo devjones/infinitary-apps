@@ -48,12 +48,12 @@ The app's quit stops every running command process and removes the keys; a heavy
 ## The command process
 
 axi-sdk-js writes `process.exitCode` and reads `process.argv`, so each command runs in a process of its own, never the app's: the host starts one per request (`src/core/axi/axiProcess.ts`, a utility process in the app through `HostCapabilities.axiProcess`, a plain `fork` in tests).
-The load wrapper's own `claim` and `receipt` are the one exception: the host answers them itself with `answerTaskAxiCommand` (`src/core/axi/cli.ts`), which runs the same command table and prints the same words and exit codes without the SDK's dispatcher, because waiting runs ask often and a process per ask cost the processors the line was waiting for (INF-8835).
+The load wrapper's own `claim`, `receipt` and `peak` are the one exception: the host answers them itself with `answerTaskAxiCommand` (`src/core/axi/cli.ts`), which runs the same command table and prints the same words and exit codes without the SDK's dispatcher, because waiting runs ask often and a process per ask cost the processors the line was waiting for (INF-8835), and every started run asks for its peak as it ends.
 Their help, and every other command, still runs in a command process.
 It runs `runTaskAxiCli` (`src/core/axi/cli.ts`) over the command's table with what the shell passed, its home view naming the path the shell ran it from, and sends back what the command printed and its exit code.
 The table reaches the task's tool only through one call per operation, which the app answers against the tool it granted that task: for the browser, `CrewmateBrowser`'s `navigate`, `inspect`, `act`, `capture`, `close` and `pages`, and never a picture's bytes.
 The Node fork stops accepting replies as soon as it is told to stop, and a failed IPC write stops the child through the same exit path instead of raising an uncaught error in the parent.
-A command process that has not answered in a minute is stopped, and a claim or receipt the host answers itself gets the same minute.
+A command process that has not answered in a minute is stopped, and a claim, receipt or peak the host answers itself gets the same minute.
 An interrupted native load claim returns `CLAIM_UNAVAILABLE` with the existing reading cadence, letting its waiting wrapper keep the same process group and ask again; other commands still fail without retry permission.
 A claim the host is holding ends that way at once when its task's key is revoked or the app quits.
 Its output goes to the app alone, never to the app's log.
@@ -74,7 +74,7 @@ A shell whose command reaches the app only after its limit is already a backgrou
 
 ## The runtime
 
-`runTaskAxiCli` (`src/core/axi/cli.ts`) is the shared runtime, built on `axi-sdk-js` 0.1.13, and runs only in the command process; `answerTaskAxiCommand` answers one listed command of a table with the same parsing and words, for the load wrapper's claims and receipts in the app.
+`runTaskAxiCli` (`src/core/axi/cli.ts`) is the shared runtime, built on `axi-sdk-js` 0.1.13, and runs only in the command process; `answerTaskAxiCommand` answers one listed command of a table with the same parsing and words, for the load wrapper's claims, receipts and peak requests in the app.
 Each tool supplies its name, purpose, version, home callback and command table, and each command its usage, description, accepted flags and callback.
 A flag is a switch, consumes a value, gathers the value of each repeat (`values`), or is a `boolean` switch that also takes a literal `true` or `false` after `=` or as the next argument; unknown flags, a repeat of a flag that gathers no values and a missing value refuse before connecting.
 A tool may give `helpNotes`, which its top-level help and each command's help carry, and set `fullHelp`, which makes its top-level `--help` carry every command's flags and fields too, so one read covers the tool.
@@ -97,6 +97,7 @@ The common launcher also distinguishes a claim's transport timeout from a channe
 The host may still finish a timed-out claim, so recovery always asks with the same identity and requires a fresh admission reply before executing the program.
 A separate `receipt` operation records the exact living payload identity after launch; only that receipt can repeat after launch through `RECEIPT_UNAVAILABLE`.
 The native supervisor keeps the payload in the same group, preserves its streams and signal behavior, and cancels receipt pursuit when it finishes.
+Once a started run's program ends, the wrapper's `peak --caller <pid>` request names the run by its recorded caller, the outer wrapper itself, and prints the measured peak beside the declaration as its last line ([Declared heavy runs](heavy-runs.md), "Asking and running").
 Claim and receipt polling clear the shell cap and shell ID and use separate stable operation identities, never another operation's kept answer.
 Processor reservations end only after verified launch and a complete following aggregate CPU interval; memory growth reservations continue.
 No command table can release another task's group or bypass the recorded `load-line` hold; `cancel` ends only a group of the asking task, and the hold leaves with it.

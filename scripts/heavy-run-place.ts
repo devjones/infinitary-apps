@@ -228,6 +228,9 @@ function takeLine(
   // The command prints where the run stands in line on its error output.
   let told = "";
   createInterface({ input: child.stderr }).on("line", (line) => {
+    // The held group runs only the place-keeping program, never the run's own
+    // work, so the peak its end line names is not this run's.
+    if (line.startsWith("peak memory ")) return;
     told += `${line}\n`;
     log(line);
   });

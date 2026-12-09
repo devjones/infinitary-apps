@@ -585,7 +585,13 @@ vitest.close();
     );
     try {
       expect(await outer.exited).toBe(0);
-      const answer = JSON.parse(outer.output().trim().split("\n").at(-1) as string);
+      // The wrapper's peak line follows the program's answer on standard error.
+      const answer = JSON.parse(
+        outer
+          .output()
+          .split("\n")
+          .findLast((line) => line.startsWith("{")) as string,
+      );
       expect(answer.hold).toBeTruthy();
       expect(answer.holds).toEqual([answer.hold, answer.hold, answer.hold]);
       expect(answer.needs).toEqual([null, null, null]);

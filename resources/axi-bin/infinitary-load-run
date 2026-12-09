@@ -245,6 +245,17 @@ if [ -z "$group" ] && [ -z "${INFINITARY_LOAD_HOLD:-}" ]; then
         printf 'ended: signal %s from outside the program ended this run while it waited in line; its program never started\n' "$signal" >&2
       fi
     fi
+    # A run whose program started ends with the line's measured peak beside
+    # its declaration, after everything the program printed. The line finds
+    # the run by its recorded caller, this wrapper: on Windows by the number
+    # it named in its claims. A request that fails prints nothing.
+    if [ -n "$started" ]; then
+      asker=$$
+      if [ -r "/proc/$$/winpid" ]; then read -r asker < "/proc/$$/winpid"; fi
+      peak=$(INFINITARY_SHELL_CAP_MS= FM3000_SHELL_CAP_MS= INFINITARY_SHELL_ID= \
+        /bin/sh "${0%/*}/infinitary-load-axi" peak --caller "$asker" 2>/dev/null) && [ -n "$peak" ] &&
+        printf '%s\n' "$peak" >&2
+    fi
     exit "$code"
   done
 fi

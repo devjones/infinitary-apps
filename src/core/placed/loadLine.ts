@@ -104,6 +104,18 @@ export const CLAIM_HOLD_MS = 30_000;
  * channel's one-minute bound. In memory only.
  */
 export const UNCOLLECTED_MS = 2 * 60_000;
+/**
+ * How long a run that left the line keeps its measured peak for its wrapper
+ * to read (`peak`), which asks as soon as its program ends. In memory only.
+ */
+export const ENDED_KEPT_MS = 2 * 60_000;
+/**
+ * How long a wrapper's peak request waits for the run's group to end, so the
+ * figure it prints is the one the release entry writes. A group that outlives
+ * its program's end, such as one whose program left a process running,
+ * answers its peak so far once this passes.
+ */
+export const PEAK_WAIT_MS = 5_000;
 
 /** One journal line: what the line did, to which run, and what it compared against. */
 export type LoadJournalEntry = {
@@ -126,6 +138,10 @@ export type LoadJournalEntry = {
   /** A passing admission: the hold first in line that it started ahead of. */
   passed?: string;
   residentBytes?: number;
+  /** A running hold's highest summed resident memory over the readings that measured it. */
+  peakBytes?: number;
+  /** How many readings measured the running hold; 0 when the run ended before the first. */
+  readings?: number;
   why?: string;
 };
 
@@ -161,12 +177,26 @@ export type LoadCancel = {
   state: "waiting" | "running";
   signal: "TERM" | "KILL" | "none";
 };
+/**
+ * What a run's wrapper prints when its program ends: the declaration beside the
+ * highest summed resident memory the line's readings measured while it ran, absent
+ * when no reading measured it. `ended` is false while processes of its group still run.
+ */
+export type LoadPeak = {
+  id: string;
+  demand: LoadDemand;
+  peakBytes?: number;
+  readings: number;
+  ended: boolean;
+};
 export type TaskLoad = {
   receipt: (input: LoadReceipt, permitted?: () => boolean) => Promise<void>;
   claim: (input: LoadClaim, hold?: ClaimHold) => Promise<LoadClaimAnswer>;
   read: () => LoadSnapshot;
   groups: () => LoadGroup[];
   cancel: (hold: string) => Promise<LoadCancel>;
+  /** The peak of this task's run whose recorded caller is this live process. */
+  peak: (caller: number) => Promise<LoadPeak>;
 };
 
 /**
@@ -260,6 +290,17 @@ export class LoadLine {
   /** Running holds whose admitted program has exited while other group members live on. */
   private exited = new Set<string>();
   private readonly journaledExits = new Set<string>();
+  /**
+   * Each running hold's highest summed resident memory and how many readings
+   * measured it. In memory only: after a restart a run counts from its first reading.
+   */
+  private readonly peaks = new Map<string, { bytes: number; readings: number }>();
+  /** Running holds that left the line, kept until `until` so their wrapper can read their peak. */
+  private leftRuns: (LoadPeak & {
+    taskId: string;
+    caller?: { pid: number; started: string };
+    until: number;
+  })[] = [];
   /**
    * Groups that left because their caller ended or their task cancelled them,
    * with the refusal a later claim from one reads.
@@ -440,6 +481,7 @@ export class LoadLine {
           .map((held) => ({ id: held.id, state: held.state, pid: held.pid }));
       },
       cancel: (hold) => this.cancel(taskId, hold),
+      peak: (caller) => this.peak(taskId, caller),
     };
   }
 
@@ -530,6 +572,16 @@ export class LoadLine {
           if (id)
             this.measuredMemory.set(id, (this.measuredMemory.get(id) ?? 0) + row.residentBytes);
         }
+        for (const held of this.held) {
+          const bytes = this.measuredMemory.get(held.id);
+          if (held.state !== "running" || this.uncollected.has(held.id) || bytes === undefined)
+            continue;
+          const peak = this.peaks.get(held.id);
+          this.peaks.set(held.id, {
+            bytes: Math.max(peak?.bytes ?? 0, bytes),
+            readings: (peak?.readings ?? 0) + 1,
+          });
+        }
       }
       for (const held of this.held) {
         if (!this.exited.has(held.id) || this.journaledExits.has(held.id)) continue;
@@ -540,6 +592,7 @@ export class LoadLine {
           hold: held.id,
           demand: held.demand,
           residentBytes: this.measuredMemory.get(held.id) ?? 0,
+          ...this.peakFields(held),
           why: "its program exited; the reservation drops to what its processes use",
         });
       }
@@ -1002,6 +1055,59 @@ export class LoadLine {
     return { id: hold, state, signal };
   }
 
+  /**
+   * The peak of the task's running or just-ended run whose recorded caller is the
+   * asking wrapper. A group that has ended leaves the line here rather than at the
+   * next pass, so the answer and the release entry carry one figure.
+   */
+  private async peak(taskId: string, caller: number): Promise<LoadPeak> {
+    this.check();
+    const rows = await this.rowsFor(caller);
+    this.check();
+    // The wrapper asks while it lives, so its birth stamp tells its run from an
+    // earlier one whose caller had the same number; an unreadable table cannot.
+    const started = rows?.find((row) => row.pid === caller)?.started;
+    const asked = (of?: { pid: number; started: string }): boolean =>
+      of?.pid === caller && (started === undefined || of.started === started);
+    const held = this.held.find(
+      (held) => held.taskId === taskId && held.state === "running" && asked(held.caller),
+    );
+    if (held) {
+      const gone = await this.ended(held.pid, PEAK_WAIT_MS);
+      this.check();
+      if (gone && this.held.some((each) => each.id === held.id))
+        this.commit(this.held.filter((each) => each.id !== held.id));
+      const current = this.held.find((each) => each.id === held.id);
+      if (current)
+        return { id: current.id, demand: current.demand, ...this.peakOf(current), ended: false };
+    }
+    const now = this.now();
+    const run = this.leftRuns.findLast(
+      (run) =>
+        run.taskId === taskId && run.until > now && (held ? run.id === held.id : asked(run.caller)),
+    );
+    if (!run)
+      // i18n-exempt: a refusal the crewmate's command reads, served to a model in English
+      throw new Error("This task has no run started by that process in this computer's line.");
+    return {
+      id: run.id,
+      demand: run.demand,
+      readings: run.readings,
+      ...(run.peakBytes === undefined ? {} : { peakBytes: run.peakBytes }),
+      ended: true,
+    };
+  }
+
+  private peakOf(held: Held): { peakBytes?: number; readings: number } {
+    const peak = this.peaks.get(held.id);
+    return peak ? { peakBytes: peak.bytes, readings: peak.readings } : { readings: 0 };
+  }
+
+  /** A running hold's peak for its journal entries; a waiting hold has none. */
+  private peakFields(held: Held): { peakBytes?: number; readings?: number } {
+    return held.state === "running" ? this.peakOf(held) : {};
+  }
+
   /** Whether the run's group has ended within `ms`, looking every `CANCEL_POLL_MS`. */
   private async ended(group: number, ms: number): Promise<boolean> {
     const exists = this.options.groupExists ?? loadGroupExists;
@@ -1316,6 +1422,7 @@ export class LoadLine {
     for (const held of lapsed) {
       this.admittedAt.delete(held.id);
       this.uncollected.add(held.id);
+      this.peaks.delete(held.id);
       this.exited.delete(held.id);
       this.journaledExits.delete(held.id);
       this.baselines.delete(held.id);
@@ -1428,14 +1535,32 @@ export class LoadLine {
           until: this.now() + KEPT_PLACE_MS,
         });
       }
+      // Whichever pass sees a cancelled run's group end first releases it, and
+      // the cancel then finds nothing left to release: the reason stays the cancel.
+      const reason = this.cancelling.has(held.id) ? CANCELLED_WHY : why;
+      const peak = this.peakFields(held);
+      this.peaks.delete(held.id);
+      if (held.state === "running")
+        this.leftRuns.push({
+          id: held.id,
+          taskId: held.taskId,
+          demand: held.demand,
+          readings: peak.readings ?? 0,
+          ...(peak.peakBytes === undefined ? {} : { peakBytes: peak.peakBytes }),
+          ended: true,
+          ...(held.caller ? { caller: held.caller } : {}),
+          until: now + ENDED_KEPT_MS,
+        });
       this.journal({
         event: "release",
         taskId: held.taskId,
         hold: held.id,
         demand: held.demand,
-        why: held.state === "waiting" ? `it left the line: ${why}` : why,
+        ...peak,
+        why: held.state === "waiting" ? `it left the line: ${reason}` : reason,
       });
     }
+    this.leftRuns = this.leftRuns.filter((run) => run.until > now);
     this.held = next;
     for (const held of next) if (!this.roots.has(held.id)) this.track(held);
     this.options.changed?.();

@@ -2,16 +2,22 @@ import { LOAD_COMMAND, loadDemandSchema } from "@shared/load";
 import { RESOURCE_REFRESH_MS } from "@shared/resources";
 import { encode } from "@toon-format/toon";
 import { AxiError } from "axi-sdk-js";
-import type { LoadCancel, LoadClaim, LoadGroup, LoadReceipt } from "../placed/loadLine";
+import type { LoadCancel, LoadClaim, LoadGroup, LoadPeak, LoadReceipt } from "../placed/loadLine";
 import type { TaskAxiCli } from "./cli";
 import type { ChannelReply, IntegrationChannelAnswer } from "./protocol";
 
-export type LoadOp = "load.claim" | "load.read" | "load.receipt" | "load.groups" | "load.cancel";
+export type LoadOp =
+  | "load.claim"
+  | "load.read"
+  | "load.receipt"
+  | "load.groups"
+  | "load.cancel"
+  | "load.peak";
 export type LoadConnection = {
   call: (
     command: string,
     op: LoadOp,
-    input: LoadClaim | LoadReceipt | { hold: string } | Record<string, never>,
+    input: LoadClaim | LoadReceipt | { hold: string } | { caller: number } | Record<string, never>,
   ) => Promise<ChannelReply<IntegrationChannelAnswer>>;
 };
 
@@ -40,6 +46,29 @@ function cancelled(data: LoadCancel): string {
   const was = data.state === "running" ? "its program had started" : "it was waiting in line";
   // i18n-exempt: a command answer served to a model in English
   return `${encode({ cancelled: data.id, was: data.state, signal: data.signal })}\n${encode({ result: `${how}; ${was}. It left this computer's line and keeps no place in it.` })}\n`;
+}
+
+const MIB = 1024 ** 2;
+
+/**
+ * The one line a run's wrapper prints on standard error when its program ends:
+ * what the line measured beside what the caller declared, in the MiB the
+ * declaration names. It reports only; the app never resizes a declaration.
+ */
+export function peakLine(peak: LoadPeak): string {
+  // i18n-exempt: part of the wrapper's answer served to a model in English
+  const declared = `${Math.ceil(peak.demand.memoryBytes / MIB)} MiB declared`;
+  // i18n-exempt: part of the wrapper's answer served to a model in English
+  const every = `one every ${RESOURCE_REFRESH_MS / 1000} seconds`;
+  // i18n-exempt: a line the crewmate's shell reads, served to a model in English
+  const measured =
+    peak.peakBytes === undefined || peak.readings === 0
+      ? `peak memory not measured: the run ended before the line's first reading of it (${every}); ${declared}`
+      : `peak memory ${Math.ceil(peak.peakBytes / MIB)} MiB measured of ${declared} (summed resident memory of the run's processes, highest of ${peak.readings} ${peak.readings === 1 ? "reading" : "readings"}, ${every})`;
+  // i18n-exempt: a line the crewmate's shell reads, served to a model in English
+  return peak.ended
+    ? measured
+    : `${measured}; processes of the run still run, so its peak may still rise`;
 }
 
 export function loadAxi(
@@ -77,6 +106,24 @@ export function loadAxi(
               await connection.call(`cancel:${hold}`, "load.cancel", { hold }),
             ) as LoadCancel,
           );
+        },
+      },
+      // i18n-exempt: command help served to a model in English
+      peak: {
+        usage: "peak --caller <pid>",
+        description:
+          "The run wrapper's request, once its program ends, for the run's measured peak memory beside its declaration, which it prints as its last line.",
+        flags: { "--caller": "value" },
+        run: async (args, connection) => {
+          const caller = Number(args.flags["--caller"]);
+          if (args.positional.length || !Number.isSafeInteger(caller) || caller <= 0)
+            throw new AxiError(
+              "Name the run's caller by its positive process number.",
+              "VALIDATION_ERROR",
+            );
+          return `${peakLine(
+            answered(await connection.call(`peak:${caller}`, "load.peak", { caller })) as LoadPeak,
+          )}\n`;
         },
       },
       // i18n-exempt: command help served to a model in English
@@ -131,7 +178,7 @@ export function loadAxi(
       run: {
         usage: "run --processors <number> --memory-mib <number> -- <program> [arguments]",
         description:
-          "Wait in this computer's line, which this task shows, then run the program with its original input, output, environment and exit status. Processors stay reserved until a complete reading covers verified launch, then measured load counts instead; memory growth stays reserved until the group exits.",
+          "Wait in this computer's line, which this task shows, then run the program with its original input, output, environment and exit status. Processors stay reserved until a complete reading covers verified launch, then measured load counts instead; memory growth stays reserved until the group exits. When the program ends, the wrapper's last line on standard error names the run's peak memory as the line measured it beside the declaration; a later declaration of the same work may use it.",
         flags: { "--processors": "value", "--memory-mib": "value" },
         run: async () => {
           throw new AxiError(
