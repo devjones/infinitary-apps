@@ -1,0 +1,192 @@
+import type { BackendId } from "@shared/providers";
+import {
+  WEB_SEARCH_ROWS,
+  type WebSearchChoice,
+  type WebSearchPlanRow,
+  type WebSearchRow,
+} from "@shared/webSearch";
+import { describe, expect, it } from "vitest";
+import { crewWebSearch } from "../orchestrator/crewWebSearch";
+import { placedProviderSearch } from "../placed/placedSpecs";
+import { LOCAL_MACHINE_ID, type SessionBinding } from "../session/session";
+import {
+  HomeWebSearch,
+  type RowSearchOutcome,
+  type WebSearchCaller,
+  WebSearchService,
+} from "./webSearchService";
+
+/**
+ * The rule INF-10079's approved plan, part 3, sets for the Web search list:
+ * a web search never sends its query to a row whose switch is off when that
+ * row is asked. A bounded check: every case below runs on the real routing
+ * code, and the expected answer is the rule itself, read off the switches at
+ * the moment each row is asked. The search runs on the crewmate's own
+ * computer: at the home it reads the saved list itself, and on a computer
+ * that runs work it asks the home for it, an answer that arrives later.
+ */
+
+/** Where the search runs: at the home, or beside a crewmate on a computer that asks the home. */
+const PLACES = ["home", "beside"] as const;
+
+/** A row's switch as saved: on, off, or never switched (which starts on). */
+const SWITCHES = [true, false, undefined] as const;
+
+function everyChoice(): WebSearchChoice[] {
+  const choices: WebSearchChoice[] = [];
+  for (const codex of SWITCHES)
+    for (const claude of SWITCHES)
+      for (const exa of SWITCHES) {
+        const choice: WebSearchChoice = {};
+        if (codex !== undefined) choice.codex = codex;
+        if (claude !== undefined) choice.claude = claude;
+        if (exa !== undefined) choice.exa = exa;
+        choices.push(choice);
+      }
+  return choices;
+}
+
+/** The crewmates that may search: a Codex one, a Claude one, one on another Pi provider, and Antigravity. */
+const CREWMATES: { provider: string; backend: BackendId; own?: WebSearchPlanRow }[] = [
+  { provider: "openai-codex", backend: "pi", own: "codex" },
+  { provider: "anthropic-claude", backend: "claude", own: "claude" },
+  { provider: "xai", backend: "pi" },
+  { provider: "google-antigravity", backend: "antigravity" },
+];
+
+/** Which plan rows have an account connected on the crewmate's computer. */
+const CONNECTED: Record<WebSearchPlanRow, boolean>[] = [
+  { codex: false, claude: false },
+  { codex: true, claude: false },
+  { codex: false, claude: true },
+  { codex: true, claude: true },
+];
+
+type Answer = "pages" | "none" | "failure" | "limited";
+const ANSWERS: Answer[] = ["pages", "none", "failure", "limited"];
+
+function outcomeOf(answer: Answer): RowSearchOutcome {
+  if (answer === "pages")
+    return {
+      searched: true,
+      sources: [{ title: "BrowserWindow", url: "https://www.electronjs.org/docs", excerpt: "" }],
+    };
+  if (answer === "none") return { searched: true, sources: [] };
+  if (answer === "failure") return { searched: false, sources: [], failure: "the service is down" };
+  return { searched: false, sources: [], limited: true };
+}
+
+/** A switch the person turns off while the search runs: after the n-th row is asked, `row` goes off. */
+type Turn = { after: number; row: WebSearchRow } | undefined;
+const TURNS: Turn[] = [
+  undefined,
+  ...[1, 2].flatMap((after) => WEB_SEARCH_ROWS.map((row) => ({ after, row }))),
+];
+
+describe("no web search reaches a row that is off", () => {
+  it("in every choice, crewmate, connection, row answer and mid-search switch", async () => {
+    let cases = 0;
+    for (const saved of everyChoice())
+      for (const crewmate of CREWMATES)
+        for (const connected of CONNECTED)
+          for (const codex of ANSWERS)
+            for (const claude of ANSWERS)
+              for (const exa of ANSWERS)
+                for (const turn of TURNS)
+                  for (const place of PLACES) {
+                    const choice: WebSearchChoice = { ...saved };
+                    const asked: { row: WebSearchRow; on: boolean }[] = [];
+                    const answers: Record<WebSearchRow, Answer> = { codex, claude, exa };
+                    const row =
+                      (id: WebSearchRow) =>
+                      async (_caller: WebSearchCaller): Promise<RowSearchOutcome> => {
+                        asked.push({ row: id, on: choice[id] !== false });
+                        if (turn && asked.length === turn.after) choice[turn.row] = false;
+                        return outcomeOf(answers[id]);
+                      };
+                    const service = new WebSearchService({
+                      // Beside a crewmate the list is the home's answer, a copy taken when asked.
+                      choice: place === "home" ? () => choice : async () => structuredClone(choice),
+                      connected: (plan) => connected[plan],
+                      rows: { codex: row("codex"), claude: row("claude"), exa: row("exa") },
+                      recordUsage: () => {},
+                    });
+                    await service.search(
+                      { taskId: "task-1", ...(crewmate.own ? { own: crewmate.own } : {}) },
+                      "electron showInactive",
+                    );
+                    for (const call of asked)
+                      expect(call, JSON.stringify(saved)).toEqual({ ...call, on: true });
+                    // Each row is asked at most once per search.
+                    expect(new Set(asked.map((call) => call.row)).size).toBe(asked.length);
+                    cases += 1;
+                  }
+    // 27 choices, 4 crewmates, 4 connections, 64 answer sets, 7 switch moments, 2 places.
+    expect(cases).toBe(27 * 4 * 4 * 64 * 7 * 2);
+  });
+
+  it("serves a crewmate its own provider's search only while that row is on, here or on another computer, until the switch goes off", () => {
+    for (const saved of everyChoice())
+      for (const crewmate of CREWMATES)
+        for (const connected of CONNECTED)
+          for (const here of [true, false]) {
+            const choice: WebSearchChoice = { ...saved };
+            const service = new HomeWebSearch({
+              choice: () => choice,
+              connected: (plan) => connected[plan],
+              models: () => ({}),
+              rows: {
+                codex: async () => outcomeOf("pages"),
+                claude: async () => outcomeOf("pages"),
+                exa: async () => outcomeOf("pages"),
+              },
+              recordUsage: () => {},
+            });
+            const binding = (
+              crewmate.backend === "pi"
+                ? { backend: "pi", accountId: "acct-1", runtime: {} }
+                : { backend: crewmate.backend, accountId: "acct-1" }
+            ) as SessionBinding;
+            const served = crewWebSearch(
+              {
+                webSearch: service,
+                machines: { listsChange: () => true } as never,
+              },
+              "task-1",
+              {
+                taskId: "task-1",
+                machineId: here ? LOCAL_MACHINE_ID : "device-2",
+                cwd: "/work",
+                model: { provider: crewmate.provider, id: "a-model" },
+              } as never,
+              binding,
+            );
+            const what = JSON.stringify({ saved, crewmate, here });
+            const keepsOwn = served.providerSearch !== false;
+            if (crewmate.own && keepsOwn) {
+              expect(saved[crewmate.own], what).not.toBe(false);
+              // A session that keeps its own plan's search, here or there, asks the row before each search.
+              expect(typeof served.providerSearch, what).toBe("function");
+            }
+            // A Codex crewmate's own search always goes through the routed tool, which reads the list at each call.
+            if (crewmate.own === "codex") expect(served.providerSearch).toBe(false);
+            const gate = served.providerSearch;
+            if (typeof gate === "function" && crewmate.own) {
+              expect(gate(), what).toBe(true);
+              // The session opened; then the person turns its row off; its next search asks and is refused.
+              choice[crewmate.own] = false;
+              expect(gate(), what).toBe(false);
+              // A computer that runs work is told to ask its home before each search.
+              if (!here) expect(placedProviderSearch(gate), what).toBe("ask");
+            }
+            // There the list it asks for is the home's as it stands now.
+            if (!here && (served.onWebSearch || served.providerSearch)) {
+              expect(served.webSearchChoice?.().choice, what).toEqual(choice);
+              if (crewmate.own) {
+                choice[crewmate.own] = false;
+                expect(served.webSearchChoice?.().choice[crewmate.own], what).toBe(false);
+              }
+            }
+          }
+  });
+});

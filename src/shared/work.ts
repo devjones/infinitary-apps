@@ -6,7 +6,7 @@ import {
   CARD_TYPEFACE_KINDS,
 } from "./cardPictures";
 import { crewSpeedSchema, speedSelectionSchema } from "./crewSpeed";
-import { cutOffSchema, fmEventSchema, turnFailedSchema } from "./events";
+import { cutOffSchema, fmEventSchema, turnFailedSchema, usageSchema } from "./events";
 import { filesAnswerSchema, filesReadInputSchema } from "./files";
 import { keptFilesKeepSchema } from "./keptFiles";
 import { closeOrder } from "./leftoverPrograms";
@@ -35,6 +35,7 @@ import {
   taskBrowserHandleSchema,
 } from "./taskBrowser";
 import { toolObservationSchema } from "./toolCompletion";
+import { webSearchChoiceSchema } from "./webSearch";
 import { cardRefusalReasonSchema } from "./workCards";
 import {
   bundledRefSchema,
@@ -248,6 +249,16 @@ export const placedSpecSchema = z.object({
   personalResources: z.boolean().optional(),
   runbookSkills: z.array(runbookSkillFilesSchema).optional(),
   tools: z.array(z.string().min(1).max(64)).max(64),
+  /**
+   * The session's own provider search is taken away: Claude's WebSearch, or
+   * the Codex `web_search` this computer's Pi factory adds, since the home's
+   * Web search list has it off or serves the routed `web_search` among
+   * `tools` instead (docs/web-search.md). The home sends it only to a
+   * computer that lists `web-search-list`. "ask" keeps it and asks the home
+   * with `inf:work:web-search-choice` before each of Claude's searches, so
+   * a switch turned off reaches a session already open there.
+   */
+  providerSearch: z.union([z.literal(false), z.literal("ask")]).optional(),
   /**
    * The bridged app tools among `tools` reach the crewmate as task commands
    * in its shell there, and the model is served only the rest
@@ -467,6 +478,34 @@ export const workRequests = {
     effect: "read",
     request: asked({ model: modelRefSchema }),
     response: crewSpeedSchema,
+  },
+  /**
+   * The home's Web search list as it stands, and the model each plan row
+   * searches with where the crewmate does not own it, asked before each
+   * search the computer runs beside the crewmate, before each row it asks,
+   * and before each of a Claude crewmate's own searches (`web-search-list.md`).
+   */
+  "inf:work:web-search-choice": {
+    effect: "read",
+    request: asked({}),
+    response: z.object({
+      choice: webSearchChoiceSchema,
+      models: z.object({ codex: modelRefSchema.optional(), claude: modelRefSchema.optional() }),
+    }),
+  },
+  /**
+   * What a search the computer ran beside the crewmate spent, booked at the
+   * home under the task on the account and model it ran on there. A cut-off
+   * is not asked again, so a search is never counted twice.
+   */
+  "inf:work:web-search-usage": {
+    effect: "change",
+    request: asked({
+      accountId: z.string().min(1).max(256).optional(),
+      model: modelRefSchema.optional(),
+      usage: usageSchema,
+    }),
+    response: doneSchema,
   },
   /**
    * The integrations command's list, with no name, and its show: the home

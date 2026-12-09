@@ -324,6 +324,22 @@ It is drawn on your computer, and nothing is uploaded.
 Under **Intelligence**, **Ask before a task spends more than** sets an amount.
 A task that passes it stops at a safe point and asks you on a card before it spends more.
 
+## Web search
+
+Under **Intelligence**, after **Models**, **Web search** lists what your crew may search the web with, each with a switch.
+
+- **Codex** searches with your Codex plan and counts on its allowance; your crew's queries go to OpenAI. It shows while a Codex subscription is connected.
+- **Claude** searches with your Claude plan and counts on its allowance; queries go to Anthropic. It shows while a Claude subscription is connected.
+- **Exa Free** is Exa's free public search, with no account; Exa may keep the queries it gets. It is always there, last.
+
+Every source starts allowed.
+A crewmate searches with its own plan's search when that source is allowed, and otherwise with the first allowed source in the list.
+A crewmate working on another of your computers searches from that computer, with the subscriptions connected there, and skips a plan that computer has none of.
+Only the words it searches for are sent, never your project.
+When Exa Free is busy, the crewmate hears that it is limited for now and tries again later or uses addresses it knows.
+Turn every source off and your crew has no search tool.
+Tab reaches each switch, and Space turns it on or off.
+
 ## Long conversations
 
 When a conversation grows long, your first mate and crew summarize it and carry on from the summary, so each message costs less and still fits the model.

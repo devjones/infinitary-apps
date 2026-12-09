@@ -42,6 +42,8 @@ source:
     "4687a2d45ad0cb59"
   "#usage":
     "b5ee4ecde9b11381"
+  "#web-search":
+    "394c8fbe864b2016"
   "#long-conversations":
     "929a6d93f00adcc5"
 title: Gói đăng ký và hạn mức
@@ -368,6 +370,22 @@ Wrapped ghi nhớ các lựa chọn của bạn cho lần sau.
 
 Dưới **Trí tuệ**, **Hỏi trước khi tác vụ chi nhiều hơn** đặt một số tiền.
 Một tác vụ vượt quá số tiền đó sẽ dừng ở một điểm an toàn và hỏi bạn trên một thẻ trước khi chi thêm.
+
+## Tìm kiếm trên web {#web-search}
+
+Dưới **Trí tuệ**, sau **Mô hình**, **Tìm kiếm trên web** liệt kê những gì thủy thủ đoàn của bạn có thể dùng để tìm kiếm trên web, mỗi mục có một công tắc.
+
+- **Codex** tìm kiếm bằng gói Codex của bạn và tính vào hạn mức của gói; truy vấn của thủy thủ đoàn được gửi tới OpenAI. Mục này hiện khi có một gói đăng ký Codex được kết nối.
+- **Claude** tìm kiếm bằng gói Claude của bạn và tính vào hạn mức của gói; truy vấn được gửi tới Anthropic. Mục này hiện khi có một gói đăng ký Claude được kết nối.
+- **Exa Free** là tìm kiếm công khai miễn phí của Exa, không cần tài khoản; Exa có thể lưu các truy vấn nhận được. Mục này luôn có, ở cuối.
+
+Mọi nguồn đều bắt đầu ở trạng thái được cho phép.
+Thủy thủ tìm kiếm bằng tìm kiếm của gói riêng khi nguồn đó được cho phép, nếu không thì bằng nguồn được cho phép đầu tiên trong danh sách.
+Thủy thủ làm việc trên một máy tính khác của bạn sẽ tìm kiếm từ máy đó, bằng các gói đăng ký được kết nối ở đó, và bỏ qua gói mà máy đó không có.
+Chỉ những từ thủy thủ tìm kiếm được gửi đi, không bao giờ là dự án của bạn.
+Khi Exa Free đang bận, thủy thủ được báo rằng nguồn này tạm thời bị giới hạn và thử lại sau hoặc dùng những địa chỉ đã biết.
+Tắt mọi nguồn thì thủy thủ đoàn của bạn không có công cụ tìm kiếm.
+Phím Tab đi tới từng công tắc, và Space bật hoặc tắt công tắc đó.
 
 ## Cuộc trò chuyện dài {#long-conversations}
 

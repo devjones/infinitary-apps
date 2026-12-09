@@ -1,3 +1,4 @@
 {
-  "activityPanelLinesLabel": "أسطر النشاط"
+  "activityPanelLinesLabel": "أسطر النشاط",
+  "activitySearchedWebWith": "بحث في الويب باستخدام {source} عن \"{query}\""
 }

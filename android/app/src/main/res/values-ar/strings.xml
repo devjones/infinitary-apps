@@ -445,6 +445,7 @@
     <string name="accountsSavedResetUsedChecking">استُخدمت إعادة تعيين محفوظة لـ %1$s. يعيد Infinitary التحقق من رصيده.</string>
     <string name="accountsUseSavedResetsSignInFirst">لم يسجّل Codex الدخول إلى %1$s بعد، لذا يبقى «استخدام إعادات التعيين المحفوظة تلقائيًا» متوقفًا. شغّله من صف الحساب في الإعدادات ليسجّل Codex الدخول.</string>
     <string name="activityPanelLinesLabel">أسطر النشاط</string>
+    <string name="activitySearchedWebWith">بحث في الويب باستخدام %2$s عن \"%1$s\"</string>
     <string name="attachCancelled">أُلغي %1$s</string>
     <string name="automationEventsSkipped">أحداث متخطاة</string>
     <string name="automationKeptOffer">الأتمتة تجيب الآن عن «%2$s» بـ«%1$s»، دون بطاقة - %3$s</string>
@@ -7572,6 +7573,17 @@
     <string name="settingsVersionRunning">%1$s.</string>
     <string name="settingsVersionShowMore">عرض المزيد</string>
     <string name="settingsVersionTitle">الإصدار</string>
+    <string name="settingsWebSearchAllow">السماح بـ %1$s للبحث على الويب</string>
+    <string name="settingsWebSearchClaudeUses">خطتك في Claude، تُحتسب من حصتها</string>
+    <string name="settingsWebSearchClaudeWhere">تذهب عبارات البحث إلى Anthropic</string>
+    <string name="settingsWebSearchCodexUses">خطتك في Codex، تُحتسب من حصتها</string>
+    <string name="settingsWebSearchCodexWhere">تذهب عبارات البحث إلى OpenAI</string>
+    <string name="settingsWebSearchExaName">Exa Free</string>
+    <string name="settingsWebSearchExaUses">بحث عام مجاني، بلا حساب</string>
+    <string name="settingsWebSearchExaWhere">قد تحتفظ Exa بعبارات البحث</string>
+    <string name="settingsWebSearchHeading">البحث على الويب</string>
+    <string name="settingsWebSearchIntro">يبحث أفراد الطاقم بهذه المصادر بدلًا من فتح متصفح. يستخدم كل منهم بحث خطته الخاصة عند السماح به، وإلا فأول مصدر مسموح به أدناه.</string>
+    <string name="settingsWebSearchSaveFailed">تعذّر حفظ قائمة البحث على الويب. حاول مرة أخرى.</string>
     <string name="settingsWebsiteSignInsAutomaticFailed">تعذّر على %1$s تغيير هذا الإذن الآن.</string>
     <string name="settingsWebsiteSignInsEmpty">لا شيء بعد. يُضاف موقع حين تسجّل الدخول إليه في متصفح مهمة وتعيد التحكم.</string>
     <string name="settingsWebsiteSignInsHeading">تسجيلات الدخول إلى المواقع</string>

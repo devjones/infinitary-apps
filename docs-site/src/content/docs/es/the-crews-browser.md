@@ -5,7 +5,7 @@ source:
   "#a-tasks-own-browser":
     "a69dcb7242a9f48c"
   "#how-it-finds-pages":
-    "addf997bdd0eca27"
+    "07592330cd06580f"
   "#watch-it-work":
     "5c437ad4a0b07294"
   "#take-control":
@@ -66,11 +66,12 @@ Una computadora ejecuta como máximo cuatro navegadores de tareas a la vez.
 
 ## Cómo encuentra páginas {#how-it-finds-pages}
 
-Un tripulante con herramienta de búsqueda encuentra páginas en la web con ella, no con su navegador, así que sus búsquedas nunca abren una ventana del navegador y ninguna comprobación de un buscador para saber si es una persona lo detiene.
-Los tripulantes de Claude y Antigravity buscan con su propia herramienta de búsqueda, y los de Codex con la búsqueda web propia de Codex, que cuenta en el mismo plan de Codex que su trabajo.
+Un tripulante encuentra páginas en la web con una herramienta de búsqueda, no con su navegador, así que sus búsquedas nunca abren una ventana del navegador y ninguna comprobación de un buscador para saber si es una persona lo detiene.
+Busca con las fuentes que permites en **Búsqueda web** en Configuración → **Inteligencia**: con la búsqueda de su propio plan cuando esa fuente está permitida y, si no, con la primera fuente permitida de la lista ([Búsqueda web](/es/subscriptions-and-quota/#web-search)).
+Los tripulantes de Antigravity buscan con su propia herramienta de búsqueda.
 Abren el navegador solo para usar una página, por ejemplo para iniciar sesión, hacer clic o rellenar un formulario.
-Los demás tripulantes todavía no tienen herramienta de búsqueda: siguen buscando en el navegador, y prueban otro buscador cuando uno les pregunta si son una persona.
-Cuando ningún buscador responde, abren direcciones que ya conocen y dicen en su informe lo que no pudieron encontrar.
+Con todas las fuentes desactivadas, un tripulante no tiene herramienta de búsqueda: sigue buscando en el navegador, y prueba otro buscador cuando uno le pregunta si es una persona.
+Cuando ningún buscador responde, abre direcciones que ya conoce y dice en su informe lo que no pudo encontrar.
 Un tripulante lee una página que encontró sin su navegador cuando puede.
 Cuando una página que la tarea necesita pregunta si es una persona, el tripulante te pregunta a ti ([más abajo](#when-a-page-needs-you)).
 

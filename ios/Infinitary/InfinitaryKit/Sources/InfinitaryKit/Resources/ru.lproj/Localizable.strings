@@ -379,6 +379,7 @@
 "accountsSavedResetUsedChecking" = "Использован сохранённый сброс аккаунта %1$@. Infinitary снова проверяет его лимит.";
 "accountsUseSavedResetsSignInFirst" = "Codex ещё не вошёл в аккаунт %1$@, поэтому «Использовать сохранённые сбросы автоматически» остаётся выключенным. Включите эту настройку в строке аккаунта в Настройках, чтобы войти в Codex.";
 "activityPanelLinesLabel" = "Строки активности";
+"activitySearchedWebWith" = "Искал в интернете с помощью %2$@: «%1$@»";
 "attachCancelled" = "Отменено: %1$@";
 "automationEventsSkipped" = "Пропущенные события";
 "automationKeptOffer" = "Автоматизация теперь отвечает на «%2$@» вариантом «%1$@», без карточки — %3$@";
@@ -5890,6 +5891,17 @@
 "settingsVersionRunning" = "%1$@.";
 "settingsVersionShowMore" = "Показать больше";
 "settingsVersionTitle" = "Версия";
+"settingsWebSearchAllow" = "Разрешить %1$@ для веб-поиска";
+"settingsWebSearchClaudeUses" = "Ваш тариф Claude, расходует его лимит";
+"settingsWebSearchClaudeWhere" = "Запросы уходят в Anthropic";
+"settingsWebSearchCodexUses" = "Ваш тариф Codex, расходует его лимит";
+"settingsWebSearchCodexWhere" = "Запросы уходят в OpenAI";
+"settingsWebSearchExaName" = "Exa Free";
+"settingsWebSearchExaUses" = "Бесплатный публичный поиск, без аккаунта";
+"settingsWebSearchExaWhere" = "Exa может хранить запросы";
+"settingsWebSearchHeading" = "Веб-поиск";
+"settingsWebSearchIntro" = "Члены экипажа ищут с их помощью, а не открывают браузер. Каждый использует поиск своего тарифа, если он разрешён, иначе первый разрешённый источник ниже.";
+"settingsWebSearchSaveFailed" = "Не удалось сохранить список веб-поиска. Попробуйте ещё раз.";
 "settingsWebsiteSignInsAutomaticFailed" = "%1$@ сейчас не может изменить это разрешение.";
 "settingsWebsiteSignInsEmpty" = "Пока нет. Сайт появится здесь, когда вы войдёте на него в браузере задачи и вернёте управление.";
 "settingsWebsiteSignInsHeading" = "Входы на сайты";

@@ -405,6 +405,7 @@
     <string name="accountsSavedResetUsedChecking">%1$s の保存済みのリセットを使いました。Infinitary が利用枠を読み取り直しています。</string>
     <string name="accountsUseSavedResetsSignInFirst">Codex はまだ %1$s にサインインしていないため、「保存済みのリセットを自動で使う」はオフのままです。設定でこのアカウントの行からオンにすると、Codex がサインインします。</string>
     <string name="activityPanelLinesLabel">アクティビティの行</string>
+    <string name="activitySearchedWebWith">%2$s でウェブを検索：「%1$s」</string>
     <string name="attachCancelled">%1$s を取り消しました</string>
     <string name="automationEventsSkipped">スキップしたイベント</string>
     <string name="automationKeptOffer">自動化はこれから、「%2$s」にカードなしで「%1$s」と答えます - %3$s</string>
@@ -6522,6 +6523,17 @@
     <string name="settingsVersionRunning">%1$s。</string>
     <string name="settingsVersionShowMore">さらに表示</string>
     <string name="settingsVersionTitle">バージョン</string>
+    <string name="settingsWebSearchAllow">%1$s をウェブ検索に許可</string>
+    <string name="settingsWebSearchClaudeUses">Claude のプラン、その利用枠に数えます</string>
+    <string name="settingsWebSearchClaudeWhere">検索語は Anthropic に送られます</string>
+    <string name="settingsWebSearchCodexUses">Codex のプラン、その利用枠に数えます</string>
+    <string name="settingsWebSearchCodexWhere">検索語は OpenAI に送られます</string>
+    <string name="settingsWebSearchExaName">Exa Free</string>
+    <string name="settingsWebSearchExaUses">無料の公開検索、アカウント不要</string>
+    <string name="settingsWebSearchExaWhere">Exa が検索語を保存する場合があります</string>
+    <string name="settingsWebSearchHeading">ウェブ検索</string>
+    <string name="settingsWebSearchIntro">乗組員はブラウザを開く代わりにこれらで検索します。許可されていれば各自のプランの検索を使い、そうでなければ下の最初の許可されたソースを使います。</string>
+    <string name="settingsWebSearchSaveFailed">ウェブ検索のリストを保存できませんでした。もう一度お試しください。</string>
     <string name="settingsWebsiteSignInsAutomaticFailed">%1$s は現在その権限を変更できませんでした。</string>
     <string name="settingsWebsiteSignInsEmpty">まだありません。タスクのブラウザでサイトにサインインして操作を戻すと追加されます。</string>
     <string name="settingsWebsiteSignInsHeading">Web サイトのサインイン</string>

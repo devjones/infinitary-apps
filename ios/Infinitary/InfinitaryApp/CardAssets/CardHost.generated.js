@@ -19277,6 +19277,39 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Codex is not signed in to ${account} yet, so Use saved resets on their own stays off. Turn it on from the account's row in Settings to sign Codex in.`;
   }
+  function activitySearchedWebWith(input2) {
+    const query = input2.query;
+    const source = input2.source;
+    switch (currentLanguage()) {
+      case "ar":
+        return `بحث في الويب باستخدام ${source} عن "${query}"`;
+      case "de":
+        return `Mit ${source} im Web nach „${query}“ gesucht`;
+      case "es":
+        return `Buscó en la web con ${source}: "${query}"`;
+      case "fr":
+        return `A cherché sur le web avec ${source} : « ${query} »`;
+      case "ja":
+        return `${source} でウェブを検索：「${query}」`;
+      case "ko":
+        return `${source}(으)로 웹에서 "${query}" 검색`;
+      case "pt-BR":
+        return `Pesquisou na web com ${source}: "${query}"`;
+      case "ru":
+        return `Искал в интернете с помощью ${source}: «${query}»`;
+      case "vi":
+        return `Đã tìm trên web bằng ${source}: "${query}"`;
+      case "zh-Hans":
+        return `用 ${source} 在网上搜索了“${query}”`;
+      case "zh-Hant":
+        return `用 ${source} 在網路上搜尋了「${query}」`;
+      case "en-XA":
+        return `[Šéáŕçĥéð ţĥé ŵéƀ ŵîţĥ ${source} ƒöŕ "${query}" ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Searched the web with ‬${source}‮ for "‬${query}‮"‬`;
+    }
+    return `Searched the web with ${source} for "${query}"`;
+  }
   function attachCancelled(input2) {
     const name = input2.name;
     switch (currentLanguage()) {
@@ -169659,6 +169692,348 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Version`;
   }
+  function settingsWebSearchAllow(input2) {
+    const source = input2.source;
+    switch (currentLanguage()) {
+      case "ar":
+        return `السماح بـ ${source} للبحث على الويب`;
+      case "de":
+        return `${source} für die Websuche erlauben`;
+      case "es":
+        return `Permitir ${source} para la búsqueda web`;
+      case "fr":
+        return `Autoriser ${source} pour la recherche web`;
+      case "ja":
+        return `${source} をウェブ検索に許可`;
+      case "ko":
+        return `웹 검색에 ${source} 허용`;
+      case "pt-BR":
+        return `Permitir ${source} para pesquisa na web`;
+      case "ru":
+        return `Разрешить ${source} для веб-поиска`;
+      case "vi":
+        return `Cho phép ${source} tìm kiếm trên web`;
+      case "zh-Hans":
+        return `允许 ${source} 用于网页搜索`;
+      case "zh-Hant":
+        return `允許 ${source} 用於網頁搜尋`;
+      case "en-XA":
+        return `[Åļļöŵ ${source} ƒöŕ ŵéƀ šéáŕçĥ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Allow ‬${source}‮ for web search‬`;
+    }
+    return `Allow ${source} for web search`;
+  }
+  function settingsWebSearchClaudeUses() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `خطتك في Claude، تُحتسب من حصتها`;
+      case "de":
+        return `Dein Claude-Tarif, zählt auf sein Kontingent`;
+      case "es":
+        return `Tu plan de Claude, cuenta para su asignación`;
+      case "fr":
+        return `Votre forfait Claude, compte sur son allocation`;
+      case "ja":
+        return `Claude のプラン、その利用枠に数えます`;
+      case "ko":
+        return `내 Claude 요금제, 그 한도에 포함돼요`;
+      case "pt-BR":
+        return `Seu plano do Claude, conta na franquia dele`;
+      case "ru":
+        return `Ваш тариф Claude, расходует его лимит`;
+      case "vi":
+        return `Gói Claude của bạn, tính vào hạn mức của gói`;
+      case "zh-Hans":
+        return `你的 Claude 套餐，计入其额度`;
+      case "zh-Hant":
+        return `你的 Claude 方案，計入其額度`;
+      case "en-XA":
+        return `[Ýöûŕ Çļáûðé þļáñ, çöûñţš öñ îţš áļļöŵáñçé ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your Claude plan, counts on its allowance‬`;
+    }
+    return `Your Claude plan, counts on its allowance`;
+  }
+  function settingsWebSearchClaudeWhere() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تذهب عبارات البحث إلى Anthropic`;
+      case "de":
+        return `Suchanfragen gehen an Anthropic`;
+      case "es":
+        return `Las búsquedas van a Anthropic`;
+      case "fr":
+        return `Les requêtes vont à Anthropic`;
+      case "ja":
+        return `検索語は Anthropic に送られます`;
+      case "ko":
+        return `검색어는 Anthropic으로 가요`;
+      case "pt-BR":
+        return `As pesquisas vão para a Anthropic`;
+      case "ru":
+        return `Запросы уходят в Anthropic`;
+      case "vi":
+        return `Truy vấn được gửi tới Anthropic`;
+      case "zh-Hans":
+        return `搜索词发送给 Anthropic`;
+      case "zh-Hant":
+        return `搜尋詞傳送給 Anthropic`;
+      case "en-XA":
+        return `[Ǫûéŕîéš ĝö ţö Åñţĥŕöþîç ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Queries go to Anthropic‬`;
+    }
+    return `Queries go to Anthropic`;
+  }
+  function settingsWebSearchCodexUses() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `خطتك في Codex، تُحتسب من حصتها`;
+      case "de":
+        return `Dein Codex-Tarif, zählt auf sein Kontingent`;
+      case "es":
+        return `Tu plan de Codex, cuenta para su asignación`;
+      case "fr":
+        return `Votre forfait Codex, compte sur son allocation`;
+      case "ja":
+        return `Codex のプラン、その利用枠に数えます`;
+      case "ko":
+        return `내 Codex 요금제, 그 한도에 포함돼요`;
+      case "pt-BR":
+        return `Seu plano do Codex, conta na franquia dele`;
+      case "ru":
+        return `Ваш тариф Codex, расходует его лимит`;
+      case "vi":
+        return `Gói Codex của bạn, tính vào hạn mức của gói`;
+      case "zh-Hans":
+        return `你的 Codex 套餐，计入其额度`;
+      case "zh-Hant":
+        return `你的 Codex 方案，計入其額度`;
+      case "en-XA":
+        return `[Ýöûŕ Çöðéẋ þļáñ, çöûñţš öñ îţš áļļöŵáñçé ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your Codex plan, counts on its allowance‬`;
+    }
+    return `Your Codex plan, counts on its allowance`;
+  }
+  function settingsWebSearchCodexWhere() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تذهب عبارات البحث إلى OpenAI`;
+      case "de":
+        return `Suchanfragen gehen an OpenAI`;
+      case "es":
+        return `Las búsquedas van a OpenAI`;
+      case "fr":
+        return `Les requêtes vont à OpenAI`;
+      case "ja":
+        return `検索語は OpenAI に送られます`;
+      case "ko":
+        return `검색어는 OpenAI로 가요`;
+      case "pt-BR":
+        return `As pesquisas vão para a OpenAI`;
+      case "ru":
+        return `Запросы уходят в OpenAI`;
+      case "vi":
+        return `Truy vấn được gửi tới OpenAI`;
+      case "zh-Hans":
+        return `搜索词发送给 OpenAI`;
+      case "zh-Hant":
+        return `搜尋詞傳送給 OpenAI`;
+      case "en-XA":
+        return `[Ǫûéŕîéš ĝö ţö ÖþéñÅÎ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Queries go to OpenAI‬`;
+    }
+    return `Queries go to OpenAI`;
+  }
+  function settingsWebSearchExaName() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `Exa Free`;
+      case "de":
+        return `Exa Free`;
+      case "es":
+        return `Exa Free`;
+      case "fr":
+        return `Exa Free`;
+      case "ja":
+        return `Exa Free`;
+      case "ko":
+        return `Exa Free`;
+      case "pt-BR":
+        return `Exa Free`;
+      case "ru":
+        return `Exa Free`;
+      case "vi":
+        return `Exa Free`;
+      case "zh-Hans":
+        return `Exa Free`;
+      case "zh-Hant":
+        return `Exa Free`;
+      case "en-XA":
+        return `[Éẋá Ƒŕéé ~~~]`;
+      case "ar-XB":
+        return `‮Exa Free‬`;
+    }
+    return `Exa Free`;
+  }
+  function settingsWebSearchExaUses() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بحث عام مجاني، بلا حساب`;
+      case "de":
+        return `Kostenlose öffentliche Suche, kein Konto`;
+      case "es":
+        return `Búsqueda pública gratuita, sin cuenta`;
+      case "fr":
+        return `Recherche publique gratuite, sans compte`;
+      case "ja":
+        return `無料の公開検索、アカウント不要`;
+      case "ko":
+        return `무료 공개 검색, 계정 필요 없음`;
+      case "pt-BR":
+        return `Pesquisa pública gratuita, sem conta`;
+      case "ru":
+        return `Бесплатный публичный поиск, без аккаунта`;
+      case "vi":
+        return `Tìm kiếm công khai miễn phí, không cần tài khoản`;
+      case "zh-Hans":
+        return `免费公开搜索，无需账户`;
+      case "zh-Hant":
+        return `免費公開搜尋，無需帳號`;
+      case "en-XA":
+        return `[Ƒŕéé þûƀļîç šéáŕçĥ, ñö áççöûñţ ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Free public search, no account‬`;
+    }
+    return `Free public search, no account`;
+  }
+  function settingsWebSearchExaWhere() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قد تحتفظ Exa بعبارات البحث`;
+      case "de":
+        return `Exa kann Suchanfragen speichern`;
+      case "es":
+        return `Exa puede guardar las búsquedas`;
+      case "fr":
+        return `Exa peut conserver les requêtes`;
+      case "ja":
+        return `Exa が検索語を保存する場合があります`;
+      case "ko":
+        return `Exa가 검색어를 보관할 수 있어요`;
+      case "pt-BR":
+        return `A Exa pode guardar as pesquisas`;
+      case "ru":
+        return `Exa может хранить запросы`;
+      case "vi":
+        return `Exa có thể lưu truy vấn`;
+      case "zh-Hans":
+        return `Exa 可能保留搜索词`;
+      case "zh-Hant":
+        return `Exa 可能保留搜尋詞`;
+      case "en-XA":
+        return `[Éẋá ɱáý ķééþ ǫûéŕîéš ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Exa may keep queries‬`;
+    }
+    return `Exa may keep queries`;
+  }
+  function settingsWebSearchHeading() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `البحث على الويب`;
+      case "de":
+        return `Websuche`;
+      case "es":
+        return `Búsqueda web`;
+      case "fr":
+        return `Recherche web`;
+      case "ja":
+        return `ウェブ検索`;
+      case "ko":
+        return `웹 검색`;
+      case "pt-BR":
+        return `Pesquisa na web`;
+      case "ru":
+        return `Веб-поиск`;
+      case "vi":
+        return `Tìm kiếm trên web`;
+      case "zh-Hans":
+        return `网页搜索`;
+      case "zh-Hant":
+        return `網頁搜尋`;
+      case "en-XA":
+        return `[Ŵéƀ šéáŕçĥ ~~~~]`;
+      case "ar-XB":
+        return `‮Web search‬`;
+    }
+    return `Web search`;
+  }
+  function settingsWebSearchIntro() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يبحث أفراد الطاقم بهذه المصادر بدلًا من فتح متصفح. يستخدم كل منهم بحث خطته الخاصة عند السماح به، وإلا فأول مصدر مسموح به أدناه.`;
+      case "de":
+        return `Crewmitglieder suchen hiermit, statt einen Browser zu öffnen. Jedes nutzt die Suche seines eigenen Tarifs, wenn sie erlaubt ist, sonst die erste erlaubte Quelle unten.`;
+      case "es":
+        return `Los tripulantes buscan con estas fuentes en lugar de abrir un navegador. Cada uno usa la búsqueda de su propio plan cuando está permitida y, si no, la primera fuente permitida de abajo.`;
+      case "fr":
+        return `Les équipiers cherchent avec ces sources au lieu d’ouvrir un navigateur. Chacun utilise la recherche de son propre forfait si elle est autorisée, sinon la première source autorisée ci-dessous.`;
+      case "ja":
+        return `乗組員はブラウザを開く代わりにこれらで検索します。許可されていれば各自のプランの検索を使い、そうでなければ下の最初の許可されたソースを使います。`;
+      case "ko":
+        return `선원은 브라우저를 여는 대신 이 목록으로 검색해요. 허용된 경우 각자 자신의 요금제 검색을 쓰고, 아니면 아래에서 처음 허용된 소스를 써요.`;
+      case "pt-BR":
+        return `Os tripulantes pesquisam com estas fontes em vez de abrir um navegador. Cada um usa a pesquisa do próprio plano quando permitida; caso contrário, a primeira fonte permitida abaixo.`;
+      case "ru":
+        return `Члены экипажа ищут с их помощью, а не открывают браузер. Каждый использует поиск своего тарифа, если он разрешён, иначе первый разрешённый источник ниже.`;
+      case "vi":
+        return `Thủy thủ tìm kiếm bằng các nguồn này thay vì mở trình duyệt. Mỗi thủy thủ dùng tìm kiếm của gói riêng khi được cho phép, nếu không thì dùng nguồn được cho phép đầu tiên bên dưới.`;
+      case "zh-Hans":
+        return `船员用这些来源搜索，而不是打开浏览器。允许时，每位船员使用自己套餐的搜索，否则使用下面第一个允许的来源。`;
+      case "zh-Hant":
+        return `船員用這些來源搜尋，而不是開啟瀏覽器。允許時，每位船員使用自己方案的搜尋，否則使用下方第一個允許的來源。`;
+      case "en-XA":
+        return `[Çŕéŵɱáţéš šéáŕçĥ ŵîţĥ ţĥéšé îñšţéáð öƒ öþéñîñĝ á ƀŕöŵšéŕ. Éáçĥ ûšéš îţš öŵñ þļáñ'š šéáŕçĥ ŵĥéñ áļļöŵéð, öţĥéŕŵîšé ţĥé ƒîŕšţ áļļöŵéð šöûŕçé ƀéļöŵ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Crewmates search with these instead of opening a browser. Each uses its own plan's search when allowed, otherwise the first allowed source below.‬`;
+    }
+    return `Crewmates search with these instead of opening a browser. Each uses its own plan's search when allowed, otherwise the first allowed source below.`;
+  }
+  function settingsWebSearchSaveFailed() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر حفظ قائمة البحث على الويب. حاول مرة أخرى.`;
+      case "de":
+        return `Die Liste für die Websuche konnte nicht gespeichert werden. Versuch es noch einmal.`;
+      case "es":
+        return `No se pudo guardar la lista de búsqueda web. Inténtalo de nuevo.`;
+      case "fr":
+        return `La liste de recherche web n’a pas pu être enregistrée. Réessayez.`;
+      case "ja":
+        return `ウェブ検索のリストを保存できませんでした。もう一度お試しください。`;
+      case "ko":
+        return `웹 검색 목록을 저장하지 못했어요. 다시 시도해 주세요.`;
+      case "pt-BR":
+        return `Não foi possível salvar a lista de pesquisa na web. Tente de novo.`;
+      case "ru":
+        return `Не удалось сохранить список веб-поиска. Попробуйте ещё раз.`;
+      case "vi":
+        return `Không lưu được danh sách tìm kiếm trên web. Hãy thử lại.`;
+      case "zh-Hans":
+        return `无法保存网页搜索列表。请重试。`;
+      case "zh-Hant":
+        return `無法儲存網頁搜尋清單。請再試一次。`;
+      case "en-XA":
+        return `[Ţĥé Ŵéƀ šéáŕçĥ ļîšţ çöûļð ñöţ ƀé šáṽéð. Ţŕý áĝáîñ. ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The Web search list could not be saved. Try again.‬`;
+    }
+    return `The Web search list could not be saved. Try again.`;
+  }
   function settingsWebsiteSignInsAutomaticFailed(input2) {
     const place = input2.place;
     switch (currentLanguage()) {
@@ -191020,6 +191395,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     accountsSavedResetUsedAutoChecking,
     accountsSavedResetUsedChecking,
     accountsUseSavedResetsSignInFirst,
+    activitySearchedWebWith,
     attachCancelled,
     automationEventsSkipped,
     automationKeptOffer,
@@ -195463,6 +195839,17 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsVersionRunning,
     settingsVersionShowMore,
     settingsVersionTitle,
+    settingsWebSearchAllow,
+    settingsWebSearchClaudeUses,
+    settingsWebSearchClaudeWhere,
+    settingsWebSearchCodexUses,
+    settingsWebSearchCodexWhere,
+    settingsWebSearchExaName,
+    settingsWebSearchExaUses,
+    settingsWebSearchExaWhere,
+    settingsWebSearchHeading,
+    settingsWebSearchIntro,
+    settingsWebSearchSaveFailed,
     settingsWebsiteSignInsAutomaticFailed,
     settingsWebsiteSignInsEmpty,
     settingsWebsiteSignInsHeading,
@@ -196482,6 +196869,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "accountsSavedResetUsedAutoChecking": ["account"],
     "accountsSavedResetUsedChecking": ["account"],
     "accountsUseSavedResetsSignInFirst": ["account"],
+    "activitySearchedWebWith": ["query", "source"],
     "attachCancelled": ["name"],
     "automationEventsSkipped": [],
     "automationKeptOffer": ["choice", "offer", "rule"],
@@ -200925,6 +201313,17 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsVersionRunning": ["name"],
     "settingsVersionShowMore": [],
     "settingsVersionTitle": [],
+    "settingsWebSearchAllow": ["source"],
+    "settingsWebSearchClaudeUses": [],
+    "settingsWebSearchClaudeWhere": [],
+    "settingsWebSearchCodexUses": [],
+    "settingsWebSearchCodexWhere": [],
+    "settingsWebSearchExaName": [],
+    "settingsWebSearchExaUses": [],
+    "settingsWebSearchExaWhere": [],
+    "settingsWebSearchHeading": [],
+    "settingsWebSearchIntro": [],
+    "settingsWebSearchSaveFailed": [],
     "settingsWebsiteSignInsAutomaticFailed": ["place"],
     "settingsWebsiteSignInsEmpty": [],
     "settingsWebsiteSignInsHeading": [],

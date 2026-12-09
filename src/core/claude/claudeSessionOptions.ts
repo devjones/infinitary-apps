@@ -13,8 +13,11 @@ import { claudeEnvFor } from "./claudeCli";
 import { type ClaudeClientExit, claudeClientSpawn } from "./claudeClientProcess";
 import {
   CLAUDE_REMOVED_CLIENT_TOOLS,
+  CLAUDE_WEB_SEARCH_TOOL,
   claudeKeptClientSkills,
   claudeSkillHooksGate,
+  claudeWebSearchGate,
+  claudeWebSearchResults,
 } from "./claudeClientTools";
 import { CLAUDE_FENCED_TOOLS, claudeFenceHook } from "./claudeFence";
 import {
@@ -275,10 +278,12 @@ function sessionHooks(
   fence?: HookCallback,
   shellFolder?: HookCallback,
   skillHooks?: HookCallback,
+  searchGate?: HookCallback,
 ): Pick<Options, "hooks"> {
   const gates = [
     ...(fence ? [fence] : []),
     ...(skillHooks ? [skillHooks] : []),
+    ...(searchGate ? [searchGate] : []),
     ...(toolGate ? [toolGate] : []),
     ...(shellFolder ? [shellFolder] : []),
   ];
@@ -390,7 +395,12 @@ export function claudeSessionOptions(input: ClaudeSessionOptionsInput): Options 
       ...(fenced ? { tools: [...CLAUDE_FENCED_TOOLS] } : coding ? {} : { tools: [] }),
       ...(coding && !fenced
         ? {
-            disallowedTools: [...CLAUDE_REMOVED_CLIENT_TOOLS],
+            // Off with Claude's row of the Web search list, or where the
+            // app's routed `web_search` serves the session (docs/web-search.md).
+            disallowedTools: [
+              ...CLAUDE_REMOVED_CLIENT_TOOLS,
+              ...(spec.providerSearch === false ? [CLAUDE_WEB_SEARCH_TOOL] : []),
+            ],
             // Every staged project, personal, plugin and runbook skill plus the
             // two bundled client skills crewmates use, so every other bundled
             // skill and any new one stays off (`claudeClientTools.ts`); omitted
@@ -459,6 +469,9 @@ export function claudeSessionOptions(input: ClaudeSessionOptionsInput): Options 
         fenced ? claudeFenceHook(spec.cwd) : undefined,
         attachment.shellFolder,
         staged && !hooksOff ? claudeSkillHooksGate(skillPlugins) : undefined,
+        coding && !fenced && typeof spec.providerSearch === "function"
+          ? claudeWebSearchGate(spec.providerSearch)
+          : undefined,
       ),
       ...("resume" in attachment.session
         ? { resume: attachment.session.resume }
@@ -505,6 +518,19 @@ export function claudeSessionOptions(input: ClaudeSessionOptionsInput): Options 
         }
       : {}),
     ...sessionHooks(spec.tools),
+    // A search for the app: the client's WebSearch is its one tool, and each
+    // search's pages are read off the tool's output (docs/web-search.md).
+    ...(spec.clientSearch
+      ? {
+          tools: [CLAUDE_WEB_SEARCH_TOOL],
+          allowedTools: [CLAUDE_WEB_SEARCH_TOOL],
+          permissionMode: "bypassPermissions" as const,
+          allowDangerouslySkipPermissions: true,
+          hooks: {
+            PostToolUse: [{ hooks: [claudeWebSearchResults(spec.clientSearch.onResult)] }],
+          },
+        }
+      : {}),
     strictMcpConfig: true,
     ...(request?.maxModelTurns !== undefined ? { maxTurns: request.maxModelTurns } : {}),
     ...(level !== "off" ? { effort: level } : {}),

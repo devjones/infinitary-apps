@@ -379,6 +379,7 @@
 "accountsSavedResetUsedChecking" = "Used a saved reset on %1$@. Infinitary is checking its allowance again.";
 "accountsUseSavedResetsSignInFirst" = "Codex is not signed in to %1$@ yet, so Use saved resets on their own stays off. Turn it on from the account's row in Settings to sign Codex in.";
 "activityPanelLinesLabel" = "Activity lines";
+"activitySearchedWebWith" = "Searched the web with %2$@ for \"%1$@\"";
 "attachCancelled" = "Cancelled %1$@";
 "automationEventsSkipped" = "Events skipped";
 "automationKeptOffer" = "Automation now answers “%2$@” with “%1$@”, with no card - %3$@";
@@ -5890,6 +5891,17 @@
 "settingsVersionRunning" = "%1$@.";
 "settingsVersionShowMore" = "Show more";
 "settingsVersionTitle" = "Version";
+"settingsWebSearchAllow" = "Allow %1$@ for web search";
+"settingsWebSearchClaudeUses" = "Your Claude plan, counts on its allowance";
+"settingsWebSearchClaudeWhere" = "Queries go to Anthropic";
+"settingsWebSearchCodexUses" = "Your Codex plan, counts on its allowance";
+"settingsWebSearchCodexWhere" = "Queries go to OpenAI";
+"settingsWebSearchExaName" = "Exa Free";
+"settingsWebSearchExaUses" = "Free public search, no account";
+"settingsWebSearchExaWhere" = "Exa may keep queries";
+"settingsWebSearchHeading" = "Web search";
+"settingsWebSearchIntro" = "Crewmates search with these instead of opening a browser. Each uses its own plan's search when allowed, otherwise the first allowed source below.";
+"settingsWebSearchSaveFailed" = "The Web search list could not be saved. Try again.";
 "settingsWebsiteSignInsAutomaticFailed" = "%1$@ could not change that permission right now.";
 "settingsWebsiteSignInsEmpty" = "None yet. A site is added when you sign in to it in a task's browser and return control.";
 "settingsWebsiteSignInsHeading" = "Website sign-ins";

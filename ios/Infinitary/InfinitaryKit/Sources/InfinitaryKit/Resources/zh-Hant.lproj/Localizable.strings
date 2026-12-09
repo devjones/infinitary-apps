@@ -379,6 +379,7 @@
 "accountsSavedResetUsedChecking" = "已使用 %1$@ 的一次已儲存的重設。Infinitary 正在重新檢查它的額度。";
 "accountsUseSavedResetsSignInFirst" = "Codex 尚未登入 %1$@，因此「自動使用已儲存的重設」保持關閉。請在設定中該帳號那一列開啟它，讓 Codex 登入。";
 "activityPanelLinesLabel" = "動態項目";
+"activitySearchedWebWith" = "用 %2$@ 在網路上搜尋了「%1$@」";
 "attachCancelled" = "已取消 %1$@";
 "automationEventsSkipped" = "已略過的事件";
 "automationKeptOffer" = "自動化現在會以「%1$@」答覆「%2$@」，不出卡片 - %3$@";
@@ -5890,6 +5891,17 @@
 "settingsVersionRunning" = "%1$@。";
 "settingsVersionShowMore" = "顯示更多";
 "settingsVersionTitle" = "版本";
+"settingsWebSearchAllow" = "允許 %1$@ 用於網頁搜尋";
+"settingsWebSearchClaudeUses" = "你的 Claude 方案，計入其額度";
+"settingsWebSearchClaudeWhere" = "搜尋詞傳送給 Anthropic";
+"settingsWebSearchCodexUses" = "你的 Codex 方案，計入其額度";
+"settingsWebSearchCodexWhere" = "搜尋詞傳送給 OpenAI";
+"settingsWebSearchExaName" = "Exa Free";
+"settingsWebSearchExaUses" = "免費公開搜尋，無需帳號";
+"settingsWebSearchExaWhere" = "Exa 可能保留搜尋詞";
+"settingsWebSearchHeading" = "網頁搜尋";
+"settingsWebSearchIntro" = "船員用這些來源搜尋，而不是開啟瀏覽器。允許時，每位船員使用自己方案的搜尋，否則使用下方第一個允許的來源。";
+"settingsWebSearchSaveFailed" = "無法儲存網頁搜尋清單。請再試一次。";
 "settingsWebsiteSignInsAutomaticFailed" = "%1$@ 目前無法變更這項權限。";
 "settingsWebsiteSignInsEmpty" = "還沒有。在任務的瀏覽器中登入一個網站並交還控制權後，它就會出現在這裡。";
 "settingsWebsiteSignInsHeading" = "網站登入";

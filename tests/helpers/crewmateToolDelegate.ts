@@ -28,6 +28,11 @@ export function crewmateToolDelegate(): Required<
     calls,
     contributionNotes: false,
     requestedSpeed: () => "standard",
+    providerSearch: () => true,
+    webSearchChoice: () => ({ choice: {}, models: {} }),
+    onWebSearchUsage: (input) => {
+      calls.push({ callback: "onWebSearchUsage", input });
+    },
     onSpeed: (model, selection) => {
       calls.push({ callback: "onSpeed", input: { model, selection } });
     },
@@ -82,6 +87,7 @@ export function crewmateToolDelegate(): Required<
     onIntegrations: async (input) => answer("onIntegrations", "integrations listed")(input),
     onUseIntegration: async (input) => answer("onUseIntegration", "integration answered")(input),
     onWebRead: async (input) => answer("onWebRead", "page read")(input),
+    onWebSearch: async (input) => answer("onWebSearch", "searched")(input),
     onPrepareChange: async (input) => answer("onPrepareChange", "story prepared")(input),
     onOpenChange: async (input) => answer("onOpenChange", "change opened")(input),
     onShowMergeCard: async (input) => answer("onShowMergeCard", "merge card shown")(input),

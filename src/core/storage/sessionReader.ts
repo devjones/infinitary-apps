@@ -194,6 +194,8 @@ export type SessionToolCall = {
   /** The tool, as the Pi dialect's `toolCall` names it. */
   name: string;
   arguments: JsonRecord;
+  /** The call's id, which its answer names, when the line gives one. */
+  id?: string;
 };
 
 /** A line only an assistant's message can be, in each dialect; anything else holds no call. */
@@ -259,6 +261,7 @@ export function sessionAssistantLines(
           at: read.at,
           name: typed.name,
           arguments: args && typeof args === "object" ? (args as JsonRecord) : {},
+          ...(typeof typed.id === "string" && typed.id ? { id: typed.id } : {}),
         });
       }
       lines.push(read);
@@ -274,6 +277,7 @@ export function sessionAssistantLines(
         at: read.at,
         name: String(block.name),
         arguments: block.arguments as JsonRecord,
+        ...(block.id ? { id: String(block.id) } : {}),
       });
     }
     lines.push(read);

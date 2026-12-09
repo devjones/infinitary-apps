@@ -421,6 +421,7 @@
     <string name="accountsSavedResetUsedChecking">Une réinitialisation enregistrée de %1$s a été utilisée. Infinitary revérifie son allocation.</string>
     <string name="accountsUseSavedResetsSignInFirst">Codex n’est pas encore connecté à %1$s, donc « Utiliser les réinitialisations enregistrées d’office » reste désactivé. Activez-le sur la ligne du compte dans les réglages pour connecter Codex.</string>
     <string name="activityPanelLinesLabel">Lignes d’activité</string>
+    <string name="activitySearchedWebWith">A cherché sur le web avec %2$s : « %1$s »</string>
     <string name="attachCancelled">%1$s annulé</string>
     <string name="automationEventsSkipped">Événements ignorés</string>
     <string name="automationKeptOffer">L’automatisation répond désormais à « %2$s » par « %1$s », sans carte - %3$s</string>
@@ -6942,6 +6943,17 @@
     <string name="settingsVersionRunning">%1$s.</string>
     <string name="settingsVersionShowMore">Afficher plus</string>
     <string name="settingsVersionTitle">Version</string>
+    <string name="settingsWebSearchAllow">Autoriser %1$s pour la recherche web</string>
+    <string name="settingsWebSearchClaudeUses">Votre forfait Claude, compte sur son allocation</string>
+    <string name="settingsWebSearchClaudeWhere">Les requêtes vont à Anthropic</string>
+    <string name="settingsWebSearchCodexUses">Votre forfait Codex, compte sur son allocation</string>
+    <string name="settingsWebSearchCodexWhere">Les requêtes vont à OpenAI</string>
+    <string name="settingsWebSearchExaName">Exa Free</string>
+    <string name="settingsWebSearchExaUses">Recherche publique gratuite, sans compte</string>
+    <string name="settingsWebSearchExaWhere">Exa peut conserver les requêtes</string>
+    <string name="settingsWebSearchHeading">Recherche web</string>
+    <string name="settingsWebSearchIntro">Les équipiers cherchent avec ces sources au lieu d’ouvrir un navigateur. Chacun utilise la recherche de son propre forfait si elle est autorisée, sinon la première source autorisée ci-dessous.</string>
+    <string name="settingsWebSearchSaveFailed">La liste de recherche web n’a pas pu être enregistrée. Réessayez.</string>
     <string name="settingsWebsiteSignInsAutomaticFailed">%1$s n’a pas pu modifier cette autorisation pour l’instant.</string>
     <string name="settingsWebsiteSignInsEmpty">Aucun pour l’instant. Un site s’ajoute quand vous vous y connectez dans le navigateur d’une tâche et rendez le contrôle.</string>
     <string name="settingsWebsiteSignInsHeading">Connexions aux sites web</string>
