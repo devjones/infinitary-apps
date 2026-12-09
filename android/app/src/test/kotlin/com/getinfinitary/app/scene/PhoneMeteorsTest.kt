@@ -1,6 +1,7 @@
 package com.getinfinitary.app.scene
 
 import com.getinfinitary.app.scene.CharacterMachine.Fidget
+import com.getinfinitary.app.scene.CharacterMachine.Mode
 import com.getinfinitary.kit.get
 import com.getinfinitary.kit.list
 import com.getinfinitary.kit.numeric
@@ -8,13 +9,18 @@ import com.getinfinitary.kit.text
 import com.getinfinitary.kit.whole
 import kotlinx.serialization.json.JsonElement
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
+import kotlin.math.hypot
+import kotlin.math.min
 
 /**
  * Replay the desktop traces from generate-phone-scene.ts. The meteor fidgets play on the phone as on the Mac (the
  * captain's ask: a few meteor shower fidgets for the first mate that look pleasing and inspire awe; the approved plan
  * lights only the crew circling the first mate and moves none of them): the carriage, eyes, lights, storm points and crew
- * light replay the desktop's own readings. The crew-play checks wait for the phone's crew scene, which seats the crew.
+ * light replay the desktop's own readings, and played through the crew scene they light only the home crew, move none
+ * and let their light go when cut short (PhoneMeteorsTests).
  */
 class PhoneMeteorsTest {
     init { SceneFixtures.install() }
@@ -63,5 +69,60 @@ class PhoneMeteorsTest {
             }
             assertEquals(label, reading["glints"].whole, glints)
         }
+    }
+
+    private class Played(val moved: Double, val lit: Double, val last: PhoneSceneMotion.Frame, val still: PhoneSceneMotion.Frame, val motion: PhoneSceneMotion)
+
+    /**
+     * Plays one meteor fidget to `endAt` seconds, or the whole of it, and then a second more, beside a scene with none.
+     * Returns how far any crewmate moved and how brightly the home crew lit, and checks other computers' crew stay dark.
+     */
+    private fun play(variant: Fidget, roster: PhoneSceneRoster, endAt: Double? = null): Played {
+        val raining = PhoneSceneMotion(); val still = PhoneSceneMotion()
+        val seconds = CharacterCatalog.shared.fidgets[variant.raw]!! / 1000; val end = endAt ?: seconds
+        val home = List(32) { 20.0 }
+        var moved = 0.0; var lit = 0.0; var last: PhoneSceneMotion.Frame? = null; var alone: PhoneSceneMotion.Frame? = null
+        for (step in 0..((end + 1) * 60).toInt()) {
+            val now = step.toDouble() / 60
+            val pose = CharacterPose(mode = Mode.FIDGET, progress = min(1.0, now / seconds), variant = variant, milliseconds = now * 1000)
+            if (now >= end) { pose.mode = Mode.IDLE; pose.variant = null }
+            val a = raining.frame(roster, now, false, meteors = CharacterMeteors.frame(pose, 280 * 0.27, home))
+            val b = still.frame(roster, now, false)
+            val twin = b.glyphs.associateBy { it.taskId }
+            for (glyph in a.glyphs) {
+                val other = twin.getValue(glyph.taskId)
+                moved = maxOf(moved, hypot(glyph.point.x - other.point.x, glyph.point.y - other.point.y))
+                if (glyph.taskId.startsWith("studio")) assertEquals("${glyph.taskId} at $now", other.flash, glyph.flash, 0.0)
+                else lit = maxOf(lit, glyph.flash - other.flash)
+            }
+            last = a; alone = b
+        }
+        return Played(moved, lit, last!!, alone!!, raining)
+    }
+
+    private fun assertAsTwin(frame: PhoneSceneMotion.Frame, twin: PhoneSceneMotion.Frame, label: String) {
+        val other = twin.glyphs.associateBy { it.taskId }
+        for (glyph in frame.glyphs) assertEquals("$label ${glyph.taskId}", other[glyph.taskId]?.flash, glyph.flash)
+    }
+
+    @Test
+    fun theMeteorsLightOnlyTheHomeCrewAndMoveNone() {
+        val roster = SceneBoards.crew(home = 12, remote = 3)
+        for (variant in listOf(Fidget.SHOWER, Fidget.STORM, Fidget.FIREBALL)) {
+            val played = play(variant, roster)
+            assertEquals("$variant moves no crewmate", 0.0, played.moved, 0.000001)
+            assertTrue("$variant lights the home crew it passes", played.lit > 0.3)
+            assertNull("$variant has ended", played.motion.meteors)
+            assertAsTwin(played.last, played.still, "$variant played whole")
+        }
+    }
+
+    @Test
+    fun aMeteorFidgetCutShortLetsItsLightGo() {
+        val roster = SceneBoards.crew(home = 12, remote = 3)
+        val seconds = CharacterCatalog.shared.fidgets["fireball"]!! / 1000
+        val played = play(Fidget.FIREBALL, roster, endAt = seconds * 0.4)
+        assertNull("the release has ended", played.motion.meteors)
+        assertAsTwin(played.last, played.still, "cut short")
     }
 }
