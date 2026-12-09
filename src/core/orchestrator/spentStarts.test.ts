@@ -559,7 +559,7 @@ describe("a start a spent allowance stops", () => {
     expect(card()?.body).toContain("Port the settings screen");
   });
 
-  // INF-9185 F2, the captain's pick b: with no reset time, the choice covers only the listed tasks.
+  // INF-9185 F2, the captain's pick b, as INF-10774's review answer keeps it for Run on (Wait reaches later stops until room returns): with no reset time, Run on covers only the listed tasks.
   it("with no reading of the reset, runs only the listed tasks on the captain's model and asks again for a later one", async () => {
     const { commission, supervisor, sessionSpecs, card, reading } = world();
     reading.resetsAtMs = undefined;
@@ -578,7 +578,7 @@ describe("a start a spent allowance stops", () => {
     expect(card()?.body).not.toContain("Rework the sync engine");
   });
 
-  // INF-9185 F2: a note with no room and no reset reading ends its wait, so a later stop is told too.
+  // INF-9185 F2: a note with no room and no reset reading asks nothing more once told, so a later stop is told too.
   it("with no room and no reading of the reset, tells the first mate again about a later stop", async () => {
     const { commission, card, reading, spentWakes } = world();
     reading.resetsAtMs = undefined;
