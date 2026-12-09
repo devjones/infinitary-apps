@@ -8,6 +8,8 @@ import okhttp3.tls.HandshakeCertificates
 import okhttp3.tls.HeldCertificate
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNotSame
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Before
@@ -68,6 +70,33 @@ class PairingTest {
         assertEquals(code, sent["code"].text)
         assertEquals("android", sent["system"].text)
         assertEquals(2, server.requestCount)
+    }
+
+    /**
+     * The session cuts a quiet socket on the main thread, and closing a TLS connection writes its close notice, which
+     * Android refuses there (NetworkOnMainThreadException); the live proof crashed the app on the silence watch's cut.
+     */
+    @Test fun closingTheTransportClosesItsConnectionsOffTheCallersThread() {
+        val closedOn = java.util.concurrent.LinkedBlockingQueue<Thread>()
+        val sockets = object : javax.net.SocketFactory() {
+            override fun createSocket(): java.net.Socket = object : java.net.Socket() {
+                override fun close() { closedOn.offer(Thread.currentThread()); super.close() }
+            }
+            override fun createSocket(host: String, port: Int) = createSocket().apply { connect(java.net.InetSocketAddress(host, port)) }
+            override fun createSocket(host: String, port: Int, local: java.net.InetAddress, localPort: Int) = createSocket(host, port)
+            override fun createSocket(host: java.net.InetAddress, port: Int) = createSocket().apply { connect(java.net.InetSocketAddress(host, port)) }
+            override fun createSocket(host: java.net.InetAddress, port: Int, local: java.net.InetAddress, localPort: Int) = createSocket(host, port)
+        }
+        server.enqueue(reply(426))
+        server.enqueue(reply(201, """{"kind":"view","deviceId":"phone-1"}"""))
+        val transport = PinnedTransport(link().pin, phone, PinnedTransport.Purpose.Pairing, sockets)
+        runBlocking { transport.pair(link(), "Pixel") }
+        assertEquals("The pairing left its connection open in the pool", 0, closedOn.size)
+
+        transport.close()
+        val closer = closedOn.poll(5, TimeUnit.SECONDS)
+        assertNotNull("The pool's connection was closed", closer)
+        assertNotSame(Thread.currentThread(), closer)
     }
 
     @Test fun aComputerThatIsNotThePinGetsNoPost() {

@@ -22,6 +22,7 @@ import java.security.cert.CertificateException
 import java.security.cert.X509Certificate
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
+import javax.net.SocketFactory
 import javax.net.ssl.SSLContext
 import javax.net.ssl.SSLEngine
 import javax.net.ssl.X509ExtendedKeyManager
@@ -33,7 +34,7 @@ import kotlin.coroutines.resumeWithException
  * One attempt's pinned connection to a computer: TLS 1.3 only, the computer trusted by the pin of its key alone, the
  * phone's own certificate presented, and no cookies, cache, proxy, redirects or silent retries. Each attempt owns one.
  */
-class PinnedTransport(private val pin: String, private val phone: PhoneIdentity, purpose: Purpose) {
+class PinnedTransport(private val pin: String, private val phone: PhoneIdentity, purpose: Purpose, sockets: SocketFactory = SocketFactory.getDefault()) {
     enum class Purpose { Pairing, Connection }
 
     private val rejectedPin = AtomicBoolean(false)
@@ -78,6 +79,7 @@ class PinnedTransport(private val pin: String, private val phone: PhoneIdentity,
             .connectionSpecs(listOf(ConnectionSpec.Builder(ConnectionSpec.MODERN_TLS).tlsVersions(TlsVersion.TLS_1_3).build()))
             // The pin, not the name, says which computer answered; its certificate names no address the phone dials.
             .hostnameVerifier { _, _ -> true }
+            .socketFactory(sockets)
             .proxy(Proxy.NO_PROXY)
             .followRedirects(false)
             .followSslRedirects(false)
@@ -95,7 +97,9 @@ class PinnedTransport(private val pin: String, private val phone: PhoneIdentity,
 
     fun close() {
         client.dispatcher.cancelAll()
-        client.connectionPool.evictAll()
+        // Closing a TLS connection writes its close notice, which Android refuses on the main thread, where the session
+        // cuts a quiet socket; OkHttp's own threads close the pool's connections instead.
+        client.dispatcher.executorService.execute { client.connectionPool.evictAll() }
     }
 
     /**
