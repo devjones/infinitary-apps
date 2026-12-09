@@ -11,6 +11,7 @@ import { Badge, type BadgeTone } from "../../design/core/Badge";
 import { IconButton } from "../../design/core/IconButton";
 import { useRestLabel } from "../../design/core/restLabel";
 import { StatusDot } from "../../design/core/StatusDot";
+import { TaskPriorityMark } from "../../design/core/TaskPriorityMark";
 import { TaskKeyText } from "../../design/panel/TaskKey";
 import type { CommandKeys } from "../keyHints";
 import { isHeldEntry, pagedIndex, type StackEntry } from "../stack";
@@ -60,12 +61,13 @@ function arrived(at: number, now = Date.now()): string {
 }
 
 /** A held view's row: its own heading as the title, and the task it shows, if any. */
-function heldHeading(entry: StackEntry): { key: string; title: string; task: string } {
+function heldHeading(entry: StackEntry): Omit<RowFacts, "chip" | "projects"> {
   const task = (id: string | undefined) => (id ? taskKeyIndex.byId(id) : undefined);
   const of = (heading: string, id: string | undefined) => ({
     key: task(id)?.key ?? "",
     title: heading,
     task: task(id)?.title ?? "",
+    about: task(id),
   });
   if (entry.recordTaskId) return of(m.uiCardTaskRecord(), entry.recordTaskId);
   if (entry.browserTaskId) return of(m.cardBrowserWord(), entry.browserTaskId);
@@ -310,6 +312,8 @@ type RowFacts = {
   projects?: readonly string[];
   title: string;
   task: string;
+  /** The task it shows, for its priority mark; none for a card about no task. */
+  about?: { priority: number; status: string } | undefined;
 };
 
 /**
@@ -327,6 +331,7 @@ function useCardRow(card: Card): RowFacts {
       : {}),
     title: card.title,
     task: task?.title ?? "",
+    about: firstmate ? undefined : (task ?? undefined),
   };
 }
 
@@ -351,6 +356,19 @@ function RowKey({ facts }: { facts: Pick<RowFacts, "key" | "projects"> }) {
       ))}
       {projectsLead(facts.projects).slice(projectsLead(shown).length)}
       {` · ${facts.key}`}
+    </span>
+  );
+}
+
+/**
+ * The priority mark of the task a row is about, leading its title so the key
+ * column keeps its width (design skill TaskPriorityMark).
+ */
+function RowPriority({ facts }: { facts: Pick<RowFacts, "about"> }) {
+  if (!facts.about) return null;
+  return (
+    <span style={{ display: "inline-flex", verticalAlign: "middle", marginInlineEnd: 4 }}>
+      <TaskPriorityMark task={facts.about} />
     </span>
   );
 }
@@ -557,6 +575,7 @@ function ListRow({
         <RowKey facts={facts} />
       </span>
       <span style={{ ...ellipsis, fontSize: "var(--text-sm)" }}>
+        <RowPriority facts={facts} />
         <span
           data-list-row-title=""
           style={{
@@ -683,6 +702,7 @@ function AsideRow({
         <RowKey facts={row} />
       </span>
       <span style={{ ...ellipsis, fontSize: "var(--text-sm)", color: "var(--fg-2)" }}>
+        <RowPriority facts={row} />
         {row.title}
         {row.task && <span style={{ color: "var(--fg-3)" }}>{`  ${row.task}`}</span>}
       </span>

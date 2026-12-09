@@ -325,6 +325,32 @@ public struct PhoneTaskList: Sendable {
                 : task.place?.noNewWork == true ? PhoneTaskRowWords.reachNoNewWork : PhoneTaskRowWords.reachAway)
     }
 
+    /// The level a task's priority mark draws (the Mac's `taskPriorityMarkOf`): urgent, high or low, on open and
+    /// active work only; normal (2), any other number and closed work draw nothing. A row from an older Mac without a
+    /// priority draws none.
+    public enum Priority: String, Sendable {
+        case urgent, high, low
+
+        /// Its word: the mark's spoken label and the record's Priority value.
+        public var word: String {
+            switch self {
+            case .urgent: PhoneMessages.`uiTaskPriorityUrgent`()
+            case .high: PhoneMessages.`uiTaskPriorityHigh`()
+            case .low: PhoneMessages.`uiTaskPriorityLow`()
+            }
+        }
+    }
+
+    public static func priority(_ task: PhoneTask) -> Priority? {
+        guard task.status == "open" || task.status == "active" else { return nil }
+        switch task.priority {
+        case 0: return .urgent
+        case 1: return .high
+        case 3: return .low
+        default: return nil
+        }
+    }
+
     /// The one dim word a row may carry after its title (the Mac's `wordOf`).
     public static func word(_ task: PhoneTask) -> String {
         if task.startAttempt?.phase == "preparing" || task.startAttempt?.phase == "checking" || task.activity == "starting" {

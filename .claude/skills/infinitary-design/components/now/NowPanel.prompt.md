@@ -31,6 +31,7 @@ The row keeps the full project name and where it runs in its accessible label; t
 A blocked or held row, or working one waiting on its checks, carries exactly one dim word after the title; a child row indents under its parent when both belong to the same group.
 The task key also stays on hover, search, and the row locator.
 The shared mark, word and reason follow the Shared task status rule below; group membership is not a status.
+An urgent, high or low open or active row leads its title with the priority mark, before the key (`TaskPriorityMark`); a normal row draws nothing there, so its title keeps the whole width, and the row's accessible label ends its status with the priority's word.
 Nothing else in the rail: no chips, models, or ages, and one meter only, a collapsed task's parts bar (Parts, below) - everything richer hides behind a rest (the crew summary, Row hover below) or a click (the record).
 
 ```jsx

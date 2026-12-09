@@ -375,6 +375,35 @@ struct PhoneTaskMark: View {
     }
 }
 
+/// TaskPriorityMark: a task's priority as a 12-point chevron in the desktop's 16-unit box - two up for urgent in warning,
+/// one up for high in secondary, one down for low in muted. Its word is its spoken label; a row that names the priority
+/// in its own label hides it.
+struct PhoneTaskPriorityMark: View {
+    let level: PhoneTaskList.Priority
+
+    var body: some View {
+        let color: Color = level == .urgent ? PhoneTheme.warning : level == .high ? PhoneTheme.secondary : PhoneTheme.muted
+        Canvas { context, _ in
+            context.scaleBy(x: 0.75, y: 0.75)
+            func chevron(_ y: CGFloat, up: Bool) -> Path {
+                var path = Path()
+                path.addLines(up ? [CGPoint(x: 4, y: y + 4), CGPoint(x: 8, y: y), CGPoint(x: 12, y: y + 4)]
+                    : [CGPoint(x: 4, y: y), CGPoint(x: 8, y: y + 4), CGPoint(x: 12, y: y)])
+                return path
+            }
+            let round = StrokeStyle(lineWidth: 1.6, lineCap: .round, lineJoin: .round)
+            switch level {
+            case .urgent:
+                context.stroke(chevron(4.5, up: true), with: .color(color), style: round)
+                context.stroke(chevron(8.5, up: true), with: .color(color), style: round)
+            case .high: context.stroke(chevron(6, up: true), with: .color(color), style: round)
+            case .low: context.stroke(chevron(6, up: false), with: .color(color), style: round)
+            }
+        }
+        .frame(width: 12, height: 12).accessibilityLabel(level.word).accessibilityIdentifier("task-priority-\(level.rawValue)")
+    }
+}
+
 /// FactDot: a fact cell's state at 10 points - a disc with a tick, cross or bang, or a ring.
 struct PhoneFactDot: View {
     let state: String
