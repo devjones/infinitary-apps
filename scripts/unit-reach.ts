@@ -496,6 +496,51 @@ const CONTRACT_DEPENDENCIES: ReadonlyArray<{
     owns: (path, root) => axiProcessBundle(root).has(path),
     readers: ["src/core/axi/secretTaskFolder.test.ts"],
   },
+  // The protected Secrets owner keeps its brokered uses and the archives it
+  // seals for a backup, a copy or a move in owners behind its own methods, a
+  // hub over TWO_HOP_IMPORTER_CAP, so the tests that drive them, through it or
+  // the Settings controller, reach those owners only through it.
+  {
+    owns: (path) => path === "src/core/secrets/brokeredUses.ts",
+    readers: [
+      "src/core/homeMove/secrets.test.ts",
+      "src/core/integrations/providers/mcp/mcpIntegration.keys.test.ts",
+      "src/core/integrations/providers/mcp/mcpIntegration.signIn.test.ts",
+      "src/core/integrations/providers/mcp/ownApp.test.ts",
+      "src/core/integrations/providers/signInEnded.test.ts",
+      "src/core/integrations/savedOutsideData.test.ts",
+      "src/core/secrets/brokered.test.ts",
+      "src/core/secrets/legacyLinks.test.ts",
+      "src/core/secrets/recoveryRestore.test.ts",
+      "src/core/secrets/settings.fromAWindow.test.ts",
+      "src/core/secrets/settings.test.ts",
+      "src/core/secrets/startOver.test.ts",
+      "src/core/standby/secrets.test.ts",
+      "src/core/usageReport/usageConnection.integration.test.ts",
+      "src/core/usageReport/usageConnection.test.ts",
+      "src/main/view/macApprover.test.ts",
+    ],
+  },
+  {
+    owns: (path) => path === "src/core/secrets/recoverySealing.ts",
+    readers: [
+      "src/core/homeMove/secrets.test.ts",
+      "src/core/secrets/legacyLinks.test.ts",
+      "src/core/secrets/protected.test.ts",
+      "src/core/secrets/recoveryOwner.test.ts",
+      "src/core/secrets/recoveryRestore.test.ts",
+      "src/core/secrets/settings.forTask.test.ts",
+      "src/core/secrets/settings.test.ts",
+      "src/core/standby/secrets.test.ts",
+    ],
+  },
+  // The secrets an approval names (`preparedSecret`) reach the Settings view
+  // and the phone's list through the same owner, where only the Settings
+  // test pins each one's environment.
+  {
+    owns: (path) => path === "src/core/secrets/vault.ts",
+    readers: ["src/core/secrets/settings.test.ts"],
+  },
 ];
 
 const MCP_BINDING = "src/core/integrations/providers/mcp/mcpIntegration.ts";
