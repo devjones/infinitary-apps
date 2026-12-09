@@ -208,6 +208,7 @@ export async function linuxHandoverSlot(
   service: Service,
   previousFolder?: string,
   expected?: string,
+  nextLoginOnly?: true,
 ): Promise<LinuxBackground | null> {
   try {
     const label = service.label.endsWith(".service") ? service.label : `${service.label}.service`;
@@ -217,8 +218,8 @@ export async function linuxHandoverSlot(
       previousFolder && unitBelongsToFolder(previousFolder, service.file)
         ? { ...context, dataDir: previousFolder }
         : context;
-    if ((await effectiveWorkerRoute(found, service, true, undefined, expected)) === "refused")
-      return null;
+    const route = await effectiveWorkerRoute(found, service, true, undefined, expected);
+    if (nextLoginOnly ? route !== "inactive" : route === "refused") return null;
     ownLoginLink(service.file);
     return found;
   } catch {

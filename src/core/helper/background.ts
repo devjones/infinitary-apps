@@ -3,7 +3,6 @@ import {
   cpSync,
   existsSync,
   lstatSync,
-  mkdirSync,
   readdirSync,
   readFileSync,
   realpathSync,
@@ -18,7 +17,6 @@ import {
   workLabelOf,
   workLabels,
 } from "@shared/codeNames";
-import { automaticStartupSchema } from "@shared/devices";
 import type { BuildFlavor } from "@shared/userDataFolders";
 import { z } from "zod";
 import { LINUX_APP_FILE } from "../devices/farSystems";
@@ -31,6 +29,16 @@ import { hostEnv } from "../hostEnv";
 import { isProfileRetired } from "../storage/retiredProfile";
 import { handOffPreparedBackup } from "./backupPreparation";
 import { onHomeMac } from "./homePlace";
+import {
+  type Installed,
+  installedSchema,
+  NEXT_LOGIN_APP_NAME,
+  readInstalled,
+  readInstalledStrict,
+  type Service,
+  writeAutomaticStartup,
+  writeInstalled,
+} from "./installedWorker";
 import type { SystemdRuntime } from "./linuxStartup";
 import { folderHolder, STOPPED_RUN_WAIT_MS, takeFolderWithin } from "./lock";
 import { unitBelongsToFolder, workerUnitTextBelongsToFolder } from "./packageRecoveryFiles";
@@ -151,45 +159,17 @@ export type BackgroundContext = {
   uid: number;
 } & ServiceManager;
 
-/** The agent as `installed.json` records it: its label, and the file it is set up by. */
-export type Service = { label: string; file: string };
-
+export {
+  forgetInstalled,
+  type Installed,
+  NEXT_LOGIN_APP_NAME,
+  readAutomaticStartup,
+  readInstalled,
+  readInstalledStrict,
+  type Service,
+  writeInstalled,
+} from "./installedWorker";
 export { ownsEffectiveWorker, retireLinuxWorker } from "./workerService";
-
-const INSTALLED_FILE = "installed.json";
-export const NEXT_LOGIN_APP_NAME = /^infinitary-next-[a-f0-9-]{36}\.AppImage$/;
-const installedSchema = z.strictObject({
-  version: z.literal(1),
-  service: z.strictObject({ label: z.string().min(1), file: z.string().min(1) }).nullable(),
-  /** The copy of Firstmate a command fetched from its home; null when this user runs one already here. */
-  app: z.string().min(1).nullable(),
-});
-export type Installed = Omit<z.infer<typeof installedSchema>, "version">;
-
-/** Kept separately so an older app can still read and remove its installed service. */
-const AUTOMATIC_STARTUP_FILE = "automatic-startup.json";
-const automaticStartupFileSchema = z.strictObject({
-  version: z.literal(1),
-  state: automaticStartupSchema,
-});
-
-export function readAutomaticStartup(dataDir: string) {
-  try {
-    return automaticStartupFileSchema.parse(
-      JSON.parse(readFileSync(join(dataDir, AUTOMATIC_STARTUP_FILE), "utf8")),
-    ).state;
-  } catch {
-    return undefined;
-  }
-}
-
-function writeAutomaticStartup(
-  dataDir: string,
-  state: z.infer<typeof automaticStartupSchema>,
-): void {
-  mkdirSync(dataDir, { recursive: true, mode: 0o700 });
-  writePrivate(join(dataDir, AUTOMATIC_STARTUP_FILE), `${JSON.stringify({ version: 1, state })}\n`);
-}
 
 /**
  * This app's agent label: one per flavor, so a development copy never
@@ -198,41 +178,6 @@ function writeAutomaticStartup(
  */
 export function serviceLabel(flavor: BuildFlavor, spelling: Spelling = OWN_IDENTITY): string {
   return workLabelOf(spelling, flavor);
-}
-
-/** An absent record has no service; an unreadable one does not establish that. */
-export function readInstalledStrict(dataDir: string): Installed {
-  try {
-    const { version: _version, ...installed } = installedSchema.parse(
-      JSON.parse(readFileSync(join(dataDir, INSTALLED_FILE), "utf8")),
-    );
-    return installed;
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === "ENOENT") return { service: null, app: null };
-    throw error;
-  }
-}
-
-/** What Firstmate set up outside its data folder here, or nothing when it cannot be read. */
-export function readInstalled(dataDir: string): Installed {
-  try {
-    return readInstalledStrict(dataDir);
-  } catch {
-    return { service: null, app: null };
-  }
-}
-
-export function writeInstalled(dataDir: string, installed: Installed): void {
-  mkdirSync(dataDir, { recursive: true, mode: 0o700 });
-  writePrivate(
-    join(dataDir, INSTALLED_FILE),
-    `${JSON.stringify({ version: 1, ...installed }, null, 2)}\n`,
-  );
-}
-
-export function forgetInstalled(dataDir: string): void {
-  rmSync(join(dataDir, INSTALLED_FILE), { force: true });
-  rmSync(join(dataDir, AUTOMATIC_STARTUP_FILE), { force: true });
 }
 
 /**
@@ -727,6 +672,10 @@ const workerRecoverySchema = z.object({
   previous: z.string().nullable(),
   pairs: z.array(z.object({ from: z.string(), to: z.string(), copy: z.literal(true).optional() })),
   remove: z.string().nullable(),
+  unpublishedApp: z
+    .string()
+    .regex(/^\d+:\d+$/)
+    .optional(),
 });
 type WorkerRecovery = z.infer<typeof workerRecoverySchema>;
 export type WorkerRecoveryFiles = Omit<
@@ -817,6 +766,20 @@ export async function recoverWorker(
       saved.pairs.some(({ from }) => !existsSync(from))
     )
       return false;
+    // Until a service definition is journaled, only the staged copy could have changed.
+    if (!saved.definition && saved.unpublishedApp && saved.remove) {
+      const app = lstatSync(saved.remove, { bigint: true, throwIfNoEntry: false });
+      if (
+        JSON.stringify(saved.priorInstall) !==
+          JSON.stringify(readInstalledStrict(context.dataDir)) ||
+        (app && (!app.isFile() || `${app.dev}:${app.ino}` !== saved.unpublishedApp))
+      )
+        return false;
+      if (app) rmSync(saved.remove);
+      clearWorkerRecovery(context.dataDir);
+      if (saved.previous) rmSync(saved.previous, { recursive: true, force: true });
+      return true;
+    }
     const prior = saved.definition?.before ?? saved.priorInstall?.service;
     if (saved.pauseOnly && (!prior || !workerPausePending(context.dataDir))) return false;
     if (saved.pauseOnly && saved.resumePrior === null) {
@@ -1273,9 +1236,9 @@ export async function moveInBackground(
   const sameLabel = before?.label === service.label;
   const expected =
     "systemctl" in context ? serviceUnit({ dataDir: context.dataDir, ...text }) : undefined;
-  const slot = async (entry: Service, staged?: string) =>
+  const slot = (entry: Service, staged?: string, offline?: true) =>
     "systemctl" in context
-      ? linuxHandoverSlot(context, entry, handover?.previousFolder, staged)
+      ? linuxHandoverSlot(context, entry, handover?.previousFolder, staged, offline)
       : null;
   const priorSlotStillOwned = async () => !before || sameLabel || Boolean(await slot(before));
   const linuxSlotsOwned = async () =>
@@ -1327,6 +1290,13 @@ export async function moveInBackground(
     priorInstall: existsSync(join(context.dataDir, "installed.json")) ? installed : null,
     enrollment: workerEnrollment(context.dataDir),
   };
+  if (
+    atLogin &&
+    (!(await slot(service, undefined, true)) ||
+      (before && !sameLabel && !(await slot(before, undefined, true))))
+  )
+    return { state: "failed", retire: nothing };
+  signal?.throwIfAborted();
   if (provisional) {
     const path = workerRecoveryPath(context.dataDir);
     if (existsSync(path)) {
@@ -1343,7 +1313,7 @@ export async function moveInBackground(
       provisional.resumePrior = resumePrior ?? pauseOnly === true;
       writePrivate(path, JSON.stringify(provisional));
     } else {
-      if (before && "systemctl" in context) {
+      if (!atLogin && before && "systemctl" in context) {
         provisional.resumePrior = (await systemdOf(context).activity(before.label)) === "running";
       } else if (before && "launchctl" in context && sameLabel) {
         provisional.resumePrior = await launchdOf(context).isRunning(before.label);
@@ -1413,13 +1383,14 @@ export async function moveInBackground(
     )
       state = "failed";
     if (state === "running" || state === "at-login") {
-      if (
+      if (retireHere) await retirePrior();
+      else if (atLogin) {
+        if (!before || sameLabel) record();
+      } else if (
         !("systemctl" in context && before && !sameLabel) &&
         (transactional || options.recordAfterLoad || (before && !sameLabel))
       )
         record();
-      if (retireHere) await retirePrior();
-      else if (atLogin && (!before || sameLabel)) record();
     }
   } catch (error) {
     if (!handover && (transactional || (before && !sameLabel))) await restore();

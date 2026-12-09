@@ -9,7 +9,7 @@ import {
 } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import type { DeviceGrant } from "@shared/devices";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { createKeyIdentity } from "../devices/identity";
 import { JoinedHome } from "../devices/joinedHome";
@@ -36,6 +36,7 @@ import {
   writeInstalled,
 } from "./background";
 import { updateFromHome } from "./fromHome";
+import * as installedWorker from "./installedWorker";
 import { linuxStartup, systemdRuntime } from "./linuxStartup";
 import { lockFolder } from "./lock";
 import { type Systemctl, wantedBy } from "./serviceLifecycle";
@@ -125,6 +126,7 @@ describe("Linux worker setup and reconnect classification", () => {
     user: boolean;
     restart?: boolean;
     onUserRead?: () => void;
+    onUnitRead?: () => void;
   }) {
     const homeDir = scratchDir("infinitary-linux-background-");
     const calls: string[][] = [];
@@ -146,6 +148,7 @@ describe("Linux worker setup and reconnect classification", () => {
         if (args[1] === "restart" && options.restart === false)
           return { ok: false, output: "Operation refused" };
         if (args[1] === "show") {
+          options.onUnitRead?.();
           if (!options.user) return noBus;
           const label = basename(args.at(-1) ?? "");
           const file = join(
@@ -211,10 +214,15 @@ describe("Linux worker setup and reconnect classification", () => {
   });
 
   // docs/helper.md: the currently selected executable stays runnable across login during an offline update.
-  it.each([false, true])(
-    "keeps the selected AppImage bytes across offline publication (login: %s)",
+  it.each(["inactive", "manager ready", "unit loaded"] as const)(
+    "keeps the selected AppImage bytes across offline publication: %s",
     async (login) => {
-      const kernel = { runtime: "systemd" as const, user: false, onUserRead: () => {} };
+      const kernel = {
+        runtime: "systemd" as const,
+        user: false,
+        onUserRead: () => {},
+        onUnitRead: () => {},
+      };
       const { context, calls } = setup(kernel);
       if (!("systemctl" in context)) throw new Error("Expected systemd");
       const { dataDir } = context;
@@ -253,6 +261,11 @@ describe("Linux worker setup and reconnect classification", () => {
       const replacement = '#!/bin/sh\nexec /opt/infinitary-new/infinitary "$@"\n';
       writeFileSync(fetched, replacement, { mode: 0o755 });
       let launchAtLogin: string | undefined;
+      let endWorker: (() => void) | undefined;
+      const loginNow = () => {
+        kernel.user = true;
+        endWorker = lockFolder(dataDir);
+      };
       kernel.onUserRead = () => {
         if (launchAtLogin !== undefined) return;
         if (
@@ -262,14 +275,24 @@ describe("Linux worker setup and reconnect classification", () => {
           readFileSync(app, "utf8") !== original
         ) {
           launchAtLogin = readFileSync(app, "utf8");
-          kernel.user = login;
+          if (login === "manager ready") loginNow();
+          else if (login === "unit loaded")
+            kernel.onUnitRead = () => {
+              if (!kernel.user) loginNow();
+            };
         }
       };
       calls.length = 0;
+      const publish = vi.spyOn(installedWorker, "writeInstalled");
       const result = await updateFromHome(
         { dataDir, background: context, backgroundEnv: {}, expected: grant },
         fetched,
-      );
+      ).finally(() => {
+        endWorker?.();
+        const writes = publish.mock.calls.length;
+        publish.mockRestore();
+        expect(writes).toBe(login === "inactive" ? 1 : 0);
+      });
       expect(launchAtLogin).toBe(original);
       expect(readFileSync(app, "utf8")).toBe(original);
       expect(existsSync(submitted)).toBe(false);
@@ -279,7 +302,8 @@ describe("Linux worker setup and reconnect classification", () => {
         ),
       ).toEqual([]);
       expect(workerRecoveryPending(dataDir)).toBe(false);
-      if (login) {
+      if (login !== "inactive") {
+        expect(endWorker).toBeTypeOf("function");
         expect(result).toEqual({ firstmate: "refused", reason: "not-kept" });
         expect(readInstalled(dataDir)).toEqual(installed);
         expect(readdirSync(appDir)).toEqual([basename(app)]);

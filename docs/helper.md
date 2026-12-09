@@ -657,6 +657,7 @@ Three other routes keep a trial the same way, each setting aside what it replace
   A later connected update or fetched rejoin replaces the selected installed copy, not an earlier copy still at the transfer's filename.
   The update keeps new AppImage bytes at a different path from the configured executable, so a manager starting during publication can still launch the prior copy.
   An observed login before unit publication defers the update without stopping that worker.
+  On deferral, the recovery record identifies the unpublished copy so it can be discarded without waiting for the unchanged worker to release its folder.
   An existing Linux service checks the trial before launching the replacement, so a restarted manager can resubmit a lost watcher without running the replacement.
   If the installer stops before committing the replacement, its worker recovery record retains the backup and only that recovery may restore it.
   Going back restores the bundle or executable with the agent and record.

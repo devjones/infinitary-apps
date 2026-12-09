@@ -191,6 +191,8 @@ export async function updateFromHome(
           ? `infinitary-next-${randomUUID()}.AppImage`
           : selectedAppName(dataDir, fetched, before.app);
       const target = join(dataDir, "app", targetName);
+      if (nextLogin && before.app === target)
+        throw new Error("A next-login update must stage a different executable.");
       const replacement =
         background &&
         before.service &&
@@ -221,15 +223,17 @@ export async function updateFromHome(
           { path: join(dataDir, "installed.json") },
           ...(before.app && !nextLogin ? [{ path: before.app }] : []),
         ]);
-      if (transactional) {
+      const stage = (unpublishedApp?: string) => {
         const files = {
           previous: aside.length ? previous : null,
           pairs: aside,
           remove: before.app === target ? null : target,
+          ...(unpublishedApp ? { unpublishedApp } : {}),
         };
         stageWorkerRecovery(dataDir, files, wasPaused);
         staged = files;
-      }
+      };
+      if (transactional && !nextLogin) stage();
       if (watch && before.service) {
         startWatch = beginWatchedTrial(
           dataDir,
@@ -258,7 +262,11 @@ export async function updateFromHome(
         }
       }
       signal?.throwIfAborted();
-      kept = keepApp(fetched, dataDir, { targetName, replacing: before.app });
+      kept = keepApp(fetched, dataDir, {
+        targetName,
+        replacing: before.app,
+        ...(nextLogin ? { beforePublish: stage } : {}),
+      });
     } catch {
       if (startWatch) disarm();
       if (!staged && kept) rmSync(kept, { recursive: true, force: true });
@@ -268,6 +276,7 @@ export async function updateFromHome(
     }
     if (!kept) {
       if (staged && background) await recoverWorker(background, true);
+      else if (nextLogin) rmSync(previous, { recursive: true, force: true });
       else {
         if (aside.length) putBack(aside, previous);
         await resume();
