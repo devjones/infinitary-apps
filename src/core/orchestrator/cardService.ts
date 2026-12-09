@@ -70,6 +70,7 @@ import {
 import { type OpenMergeAction, openMergeActionIn } from "./settleHost";
 import { withMergeLine } from "./settleWords";
 import { seenMergeOf } from "./sinceSeen";
+import type { StackHold } from "./stackHold";
 
 /**
  * The card stack (the primitives review's P4 and P6, docs/card-threads.md):
@@ -884,6 +885,11 @@ export class CardService {
   /** One card's current facts for a writer about to edit or answer it (`CardThreads`). */
   cardRead(id: string): CardRead | undefined {
     return this.threads.cardRead(id);
+  }
+
+  /** Why the stack does not show an open card, or undefined while it does (`CardThreads`). */
+  stackHold(id: string): StackHold | undefined {
+    return this.threads.stackHold(id);
   }
 
   /** Revise or answer someone else's card (`CardThreads`). */

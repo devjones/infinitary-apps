@@ -183,6 +183,19 @@ Its judgment's one home is the `about:` line of the turn the captain wrote under
 The host refuses it, writing nothing (`firstmateSignOffRefusal`): on anyone else's card, on an `asking` or `continues` card, on a card with a merge, settle, write or host action such as a required action's Confirm, or a browser hand-off, when it names a message other than the one the card waits on, and beside a body.
 Every message the card was shown for takes it as its answer, where `close_card` would withdraw it and leave them without one.
 
+## Why a card is off the stack
+
+An open card the stack does not show is not one the captain can find, so the agents' reads of it say so (INF-10798).
+The first mate's `open_work` index row, its overview and its card read carry `off_stack`, and the crew's card read (`tasks card`, `CardService.cardRead`) carries `offStack`, only while the stack holds the card back.
+Both read one typed fact, `stackHold` (`stackHold.ts`), from the card's saved wait and its `StageHold`, and say it in words (`stackHoldWords`):
+
+- `merge`: a story note held until its task's merge has a result (`StageHold.forMerge`; "When a card reaches the stage");
+- `close-out`: written on and waiting for its writer's close-out, named as the first mate's turn end or the crewmate on its task reporting or ending its turn (`StageHold.writer`, else the card's author);
+- `answer`: a card an older version sent away on a reply, waiting for its author's answer;
+- `aside`: the captain put it aside (`Card.minimized`, `StageHold.aside`).
+
+The reads change nothing: the stack, the phone's stack and the holds themselves stay as they are.
+
 ## A merge card behind its change
 
 The captain never reads an outdated merge card as if it were current (INF-4031).
