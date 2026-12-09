@@ -213,10 +213,16 @@ function publicKeyOf(base64Key: string): KeyObject {
 
 /** Whether a public half is an X25519 key this format can seal to. */
 export function isLockKey(base64Key: string): boolean {
+  return canonicalLockKey(base64Key) !== undefined;
+}
+
+export function canonicalLockKey(base64Key: string): string | undefined {
   try {
-    return publicKeyOf(base64Key).asymmetricKeyType === "x25519";
+    const key = publicKeyOf(base64Key);
+    if (key.asymmetricKeyType === "x25519")
+      return key.export({ format: "der", type: "spki" }).toString("base64");
   } catch {
-    return false;
+    return undefined;
   }
 }
 

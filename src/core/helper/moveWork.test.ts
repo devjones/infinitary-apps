@@ -7,7 +7,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { uptime } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { workLabelOf } from "@shared/codeNames";
 import { describe, expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
@@ -17,10 +17,18 @@ import { stagedFolderFor } from "../folderMove/due";
 import { readWorkerHandover, writeMoveRecord, writeWorkerHandover } from "../folderMove/record";
 import { acquireMoveLock, moveLockPathFor } from "../storage/moveLock";
 import { isProfileRetired } from "../storage/retiredProfile";
-import { type BackgroundContext, readInstalled, servicePlist, writeInstalled } from "./background";
+import {
+  type BackgroundContext,
+  backgroundService,
+  readInstalled,
+  servicePlist,
+  serviceUnit,
+  writeInstalled,
+} from "./background";
 import { handBackgroundOver, moveWork } from "./moveWork";
 import { helperPlace } from "./place";
 import { workerInstallRevision } from "./updateTrial";
+import { workTaskXml, writeTaskFile } from "./windowsTask";
 
 /**
  * The work's own part in the one-time move of the Infinitary rename
@@ -132,37 +140,148 @@ function computer(
 }
 
 describe("Infinitary's run that finds its work in Firstmate 3000's folder", () => {
-  it("replaces a loaded same-label agent that still names the retired folder", async () => {
-    const at = computer({ agent: "own" });
-    const work = join(at.own, "work");
-    const app = join(work, "app", "infinitary.AppImage");
-    mkdirSync(join(work, "app"), { recursive: true });
-    writeFileSync(app, readFileSync(at.app));
-    const file = at.agentFile(OWN_LABEL);
-    writeInstalled(work, { service: { label: OWN_LABEL, file }, app });
-    writeMoveRecord(at.own, {
-      schemaVersion: 1,
-      state: "done",
-      from: at.older,
-      to: at.own,
-      at: new Date().toISOString(),
-    });
-    writeWorkerHandover(at.own, { revision: workerInstallRevision(work) });
-    await expect(
-      handBackgroundOver(work, {
-        spelling: "inf",
-        flavor: "release",
-        background: at.background,
-        launcher: { executable: app, args: [] },
-        env: {},
-        log: () => {},
-      }),
-    ).resolves.toBe(true);
-    expect(at.asked).toContainEqual(["bootstrap", "gui/502", file]);
-    expect(readFileSync(file, "utf8")).toContain(`<key>${join(work, "home.json")}</key>`);
-    expect(readFileSync(file, "utf8")).toContain(`<string>${app}</string>`);
-    expect(readWorkerHandover(at.own)).toBeUndefined();
-  });
+  it.each(["loaded definition", "refused load", "missing launcher"])(
+    "preserves the moved worker and repairs its same-label agent after %s",
+    async (state) => {
+      const at = computer({ agent: "own" });
+      const work = join(at.own, "work");
+      const app = join(work, "app", "infinitary.AppImage");
+      mkdirSync(join(work, "app"), { recursive: true });
+      if (state !== "missing launcher") writeFileSync(app, readFileSync(at.app), { mode: 0o700 });
+      const file = at.agentFile(OWN_LABEL);
+      writeInstalled(work, { service: { label: OWN_LABEL, file }, app });
+      writeMoveRecord(at.own, {
+        schemaVersion: 1,
+        state: "done",
+        from: at.older,
+        to: at.own,
+        at: new Date().toISOString(),
+      });
+      const revision = workerInstallRevision(work);
+      writeWorkerHandover(at.own, { revision });
+      let refuse = state === "refused load";
+      const handover = () =>
+        handBackgroundOver(work, {
+          spelling: "inf",
+          flavor: "release",
+          background: (dataDir, spelling) => {
+            const context = at.background(dataDir, spelling);
+            if (!("launchctl" in context)) throw new Error("Expected launchd");
+            return {
+              ...context,
+              launchctl: async (args) => {
+                const result = await context.launchctl(args);
+                return refuse && args[0] === "bootstrap"
+                  ? { ok: false, output: "refused" }
+                  : result;
+              },
+            };
+          },
+          launcher: { executable: app, args: [] },
+          env: {},
+          log: () => {},
+        });
+      if (state !== "loaded definition") {
+        await expect(handover()).resolves.toBe(false);
+        expect(readWorkerHandover(at.own)).toEqual({ revision });
+        expect(workerInstallRevision(work)).toBe(revision);
+        if (state === "missing launcher") {
+          expect(at.asked).toEqual([]);
+          return;
+        }
+        refuse = false;
+      }
+      await expect(handover()).resolves.toBe(true);
+      expect(at.asked).toContainEqual(["bootstrap", "gui/502", file]);
+      expect(readFileSync(file, "utf8")).toContain(`<key>${join(work, "home.json")}</key>`);
+      expect(readFileSync(file, "utf8")).toContain(`<string>${app}</string>`);
+      expect(readWorkerHandover(at.own)).toBeUndefined();
+    },
+  );
+
+  it.each(["systemd", "Task Scheduler"])(
+    "repairs the destination registered under the same %s identity",
+    async (manager) => {
+      const at = computer({ agent: "none" });
+      const work = join(at.own, "work");
+      mkdirSync(work, { recursive: true });
+      const executable = join(work, "infinitary");
+      writeFileSync(executable, "#!/bin/sh\n", { mode: 0o700 });
+      const launcher = { executable, args: [] };
+      const stale = { executable: join(at.work, "infinitary"), args: [] };
+      const base = { dataDir: work, flavor: "release" as const, homeDir: at.own, uid: 502 };
+      const account = "worker";
+      const orders: string[][] = [];
+      let resolved: string | undefined;
+      let xml = workTaskXml({ launcher: stale, account });
+      const context: BackgroundContext =
+        manager === "systemd"
+          ? {
+              ...base,
+              configHome: at.own,
+              runtime: () => "systemd",
+              systemctl: async (args) => {
+                orders.push([...args]);
+                if (args.includes("--property=FragmentPath,NeedDaemonReload"))
+                  return { ok: true, output: `FragmentPath=${resolved}\nNeedDaemonReload=no\n` };
+                if (args.includes("restart")) resolved = backgroundService(context, OWN_LABEL).file;
+                return { ok: true, output: "" };
+              },
+            }
+          : {
+              ...base,
+              account,
+              schtasks: async (args) => {
+                orders.push([...args]);
+                if (args[0] === "/Create") {
+                  const path = args[args.indexOf("/XML") + 1];
+                  if (path) xml = readFileSync(path).toString("utf16le");
+                }
+                return { ok: true, output: xml };
+              },
+            };
+      const service = backgroundService(context, OWN_LABEL);
+      if (manager === "systemd") {
+        mkdirSync(dirname(service.file), { recursive: true });
+        writeFileSync(service.file, serviceUnit({ dataDir: at.work, launcher: stale, env: {} }));
+      } else writeTaskFile(service.file, xml);
+      writeInstalled(work, { service, app: null });
+      writeMoveRecord(at.own, {
+        schemaVersion: 1,
+        state: "done",
+        from: at.older,
+        to: at.own,
+        at: new Date().toISOString(),
+      });
+      writeWorkerHandover(at.own, { revision: workerInstallRevision(work) });
+      await expect(
+        handBackgroundOver(work, {
+          spelling: "inf",
+          flavor: "release",
+          background: () => context,
+          launcher,
+          env: {},
+          log: () => {},
+        }),
+      ).resolves.toBe(true);
+      expect(readInstalled(work)).toEqual({ service, app: null });
+      expect(readWorkerHandover(at.own)).toBeUndefined();
+      if (manager === "systemd") {
+        expect(orders).toContainEqual(["--user", "restart", service.label]);
+        expect(readFileSync(service.file, "utf8")).toContain(executable);
+      } else {
+        expect(orders).toContainEqual([
+          "/Create",
+          "/TN",
+          service.label,
+          "/XML",
+          service.file,
+          "/F",
+        ]);
+        expect(xml).toContain(executable);
+      }
+    },
+  );
 
   it("moves the folder into its own, then hands its background to Infinitary's label there", async () => {
     const at = computer();

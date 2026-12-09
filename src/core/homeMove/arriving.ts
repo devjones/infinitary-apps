@@ -45,7 +45,7 @@ import { ADDED_ADDRESSES_FILE } from "../devices/pairingRecords";
 import { rewriteDatabases } from "../folderMove/rewrite";
 import type { SecretCustody } from "../secrets/custody";
 import { keepHalf, readStandbyLock, withStandbyLock } from "../standby/lock";
-import { isLockKey, makeLock } from "../standby/sealedSecrets";
+import { canonicalLockKey, makeLock } from "../standby/sealedSecrets";
 import { git } from "../workspace/git";
 import {
   type ManifestReader,
@@ -169,6 +169,10 @@ export class IncomingHomeMove {
   private readonly arriving = new Map<string, Promise<Arrived>>();
   /** Each move's abandon while it runs, so a re-ask or an arrive never settles it twice. */
   private readonly abandoning = new Map<
+    string,
+    Promise<{ dropped: boolean; lockPending?: boolean }>
+  >();
+  private readonly abandoningPayload = new Map<
     string,
     Promise<{ dropped: boolean; lockPending?: boolean }>
   >();
@@ -369,10 +373,14 @@ export class IncomingHomeMove {
 
   /** Once another move or a standby copy uses the key, no earlier move may delete it. */
   shareLock(key: string, except?: string): void {
+    const shared = canonicalLockKey(key);
+    if (!shared) return;
     for (const move of this.arrivingEntries(true)) {
       if (move === except || !homeMoveIdSchema.safeParse(move).success) continue;
       const marker = join(this.dirOf(move), LOCK_MADE_FILE);
-      if (markerPresent(marker) && JSON.parse(readFileSync(marker, "utf8")).key === key)
+      if (!markerPresent(marker)) continue;
+      const { key: owner } = JSON.parse(readFileSync(marker, "utf8")) as { key?: unknown };
+      if (typeof owner === "string" && canonicalLockKey(owner) === shared)
         rmSync(marker, { force: true });
     }
   }
@@ -385,11 +393,14 @@ export class IncomingHomeMove {
       if (!markerPresent(file)) return true;
       if (!custody) return false;
       const { key } = JSON.parse(readFileSync(file, "utf8")) as { key?: unknown };
-      if (typeof key !== "string" || !isLockKey(key)) return false;
+      const owner = typeof key === "string" && canonicalLockKey(key);
+      if (!owner) return false;
       const held = await readStandbyLock(custody);
       if (held === "unavailable") return false;
       // Remove the half first: the root still identifies a partial cleanup on a later retry.
-      if (held && held.publicKey === key) {
+      const current = held && canonicalLockKey(held.publicKey);
+      if (held && !current) return false;
+      if (current === owner) {
         const half = await custody.remove?.("post-quantum");
         if (half !== "removed" && half !== "absent") return false;
         const root = await custody.remove?.("root");
@@ -489,7 +500,12 @@ export class IncomingHomeMove {
       if (admitted?.size) await Promise.allSettled(admitted);
       return this.abandonOnce(move, signal);
     };
-    const abandoned = (running ?? drained()).then(cleanup).finally(() => {
+    const startPayload = () => {
+      const payload = drained().finally(() => this.abandoningPayload.delete(move));
+      this.abandoningPayload.set(move, payload);
+      return payload;
+    };
+    const abandoned = (running ?? startPayload()).then(cleanup).finally(() => {
       if (this.abandoning.get(move) === abandoned) this.abandoning.delete(move);
     });
     this.abandoning.set(move, abandoned);
@@ -644,7 +660,11 @@ export class IncomingHomeMove {
       this.clearingEarlier.set(earlier, tracked);
       return tracked;
     });
-    const results = await Promise.allSettled(clearing);
+    // Await only payload phases, never another Cancel's cleanup of earlier moves.
+    const abandoning = requireCleanup
+      ? [...this.abandoningPayload].filter(([id]) => id !== move).map(([, work]) => work)
+      : [];
+    const results = await Promise.allSettled([...clearing, ...abandoning]);
     for (const result of results) {
       if (result.status !== "rejected") continue;
       if (requireCleanup) throw result.reason;
@@ -661,6 +681,11 @@ export class IncomingHomeMove {
   ): Promise<void> {
     await Promise.allSettled(this.fileOrders.get(earlier) ?? []);
     signal?.throwIfAborted();
+    const abandon = this.abandoningPayload.get(earlier);
+    if (cancelled && abandon) {
+      await abandon;
+      return;
+    }
     const dir = this.dirOf(earlier);
     if (
       this.arriving.has(earlier) ||

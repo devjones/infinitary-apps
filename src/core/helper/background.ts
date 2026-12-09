@@ -524,6 +524,10 @@ function launchdOf(context: BackgroundContext) {
   return launchdLifecycle(launchctlOf(context), context.uid);
 }
 
+export function backgroundService(context: BackgroundContext, label: string): Service {
+  return adapterOf(context).service(context, label);
+}
+
 function systemdOf(context: BackgroundContext) {
   if (!("systemctl" in context)) throw new Error("Not a Linux background context.");
   return systemdLifecycle(context.systemctl, context.uid, context.runtime);
@@ -989,6 +993,7 @@ export async function moveInBackground(
     readiness?: Awaited<ReturnType<typeof linuxReadiness>>;
     signal?: AbortSignal;
     recoveryFiles?: WorkerRecoveryFiles;
+    recordAfterLoad?: true;
   },
 ): Promise<MovedInBackground> {
   const signal = options.signal;
@@ -1067,11 +1072,11 @@ export async function moveInBackground(
   let state: InBackgroundNow;
   try {
     adapter.write(context, service, text);
-    if (!transactional && (!before || sameLabel)) record();
+    if (!transactional && !options.recordAfterLoad && (!before || sameLabel)) record();
     state = await adapter.load(context, service, signal);
     signal?.throwIfAborted();
     if (state === "running" || state === "at-login") {
-      if (transactional || (before && !sameLabel)) record();
+      if (transactional || options.recordAfterLoad || (before && !sameLabel)) record();
     }
   } catch (error) {
     if (transactional || (before && !sameLabel)) await restore();
@@ -1160,7 +1165,28 @@ export async function reloadInBackground(
   context: BackgroundContext,
   service: Service,
 ): Promise<void> {
-  if (!("launchctl" in context)) throw new Error("Only a Mac's agent is read anew this way.");
+  if ("systemctl" in context) {
+    const program = context.systemctl.program;
+    const run = program && join(dirname(program), "systemd-run");
+    if (!run || !existsSync(run)) throw new Error("The worker cannot hand off its own restart.");
+    await runManager(run, [
+      "--user",
+      "--quiet",
+      "--collect",
+      "--",
+      "/bin/sh",
+      "-c",
+      // i18n-exempt: the transient unit survives the restarting worker's service.
+      '"$0" --user daemon-reload && "$0" --user restart "$1"',
+      program as string,
+      service.label,
+    ]).then(({ ok }) => {
+      if (!ok) throw new Error("The worker restart was not queued.");
+    });
+    return;
+  }
+  if (!("launchctl" in context))
+    throw new Error("Only launchd and systemd reload a worker this way.");
   const domain = `gui/${context.uid}`;
   const { launchctl } = context;
   if (!launchctl.program) {

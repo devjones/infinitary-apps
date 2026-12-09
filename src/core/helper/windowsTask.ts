@@ -332,6 +332,18 @@ export async function createTask(
   return (await schtasks(["/Create", "/TN", options.label, "/XML", options.file, "/F"])).ok;
 }
 
+export function taskAction(xml: string) {
+  const execs = [...xml.matchAll(/<Exec(?:\s[^>]*)?>([\s\S]*?)<\/Exec>/g)];
+  if (execs.length !== 1) return null;
+  const exec = execs[0];
+  const args = /<Arguments>([^<]*)<\/Arguments>/.exec(exec?.[1] ?? "");
+  const command = /<Command>([^<]*)<\/Command>/.exec(exec?.[1] ?? "")?.[1];
+  if (!args?.[1] || !command || exec?.index === undefined) return null;
+  const end =
+    exec.index + exec[0].indexOf(">") + 1 + args.index + args[0].length - "</Arguments>".length;
+  return { command: fromXml(command), args: fromXml(args[1]), end };
+}
+
 /** Upgrades the action of a kept legacy work task without restarting it or changing its triggers. */
 export async function markLegacyWorkTask(
   schtasks: Schtasks,
@@ -345,23 +357,12 @@ export async function markLegacyWorkTask(
   } catch {
     return;
   }
-  const action = (xml: string) => {
-    const execs = [...xml.matchAll(/<Exec(?:\s[^>]*)?>([\s\S]*?)<\/Exec>/g)];
-    if (execs.length !== 1) return null;
-    const exec = execs[0];
-    const args = /<Arguments>([^<]*)<\/Arguments>/.exec(exec?.[1] ?? "");
-    const command = /<Command>([^<]*)<\/Command>/.exec(exec?.[1] ?? "")?.[1];
-    if (!args?.[1] || !command || exec?.index === undefined) return null;
-    const end =
-      exec.index + exec[0].indexOf(">") + 1 + args.index + args[0].length - "</Arguments>".length;
-    return { command: fromXml(command), args: fromXml(args[1]), end };
-  };
-  const before = action(kept);
+  const before = taskAction(kept);
   if (!before || !/(^| )work run$/.test(before.args)) return;
   const read = await schtasks(["/Query", "/TN", task.label, "/XML"], "unicode-xml");
   if (!read.ok) return;
   const xml = read.output.replace(/^\uFEFF/, "");
-  const registered = action(xml);
+  const registered = taskAction(xml);
   if (!registered || registered.args !== before.args || registered.command !== before.command)
     return;
   const marked = `${xml.slice(0, registered.end)} --background${xml.slice(registered.end)}`;

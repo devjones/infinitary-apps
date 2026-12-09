@@ -640,6 +640,23 @@ describe("Secrets crossing in a move", () => {
     expect(existsSync(earlier)).toBe(false);
   });
 
+  it("retires an exclusive key recorded with different base64 formatting", async () => {
+    const { lock, to } = await secretsMove();
+    const move = randomUUID();
+    await to.incoming.answer("inf:home:lock", [{ move }]);
+    const held = await readStandbyLock(lock);
+    if (!held || held === "unavailable") throw new Error("Expected an exclusive key");
+    const dir = join(to.homeData, "work", HOME_ARRIVING_DIR, move);
+    writeFileSync(
+      join(dir, "lock-made.json"),
+      JSON.stringify({ key: ` ${held.publicKey.replace(/=+$/, "")}\n` }),
+    );
+    await expect(to.incoming.answer("inf:home:abandon", [{ move }])).resolves.toEqual({
+      dropped: true,
+    });
+    expect(await readStandbyLock(lock)).toBeUndefined();
+  });
+
   it("keeps an exclusive owner through a restart without custody and retires it when custody returns", async () => {
     const { to, lock } = await secretsMove();
     const move = randomUUID();
@@ -676,7 +693,7 @@ describe("Secrets crossing in a move", () => {
     expect(existsSync(join(dir, "abandoned.json"))).toBe(true);
   });
 
-  it.each(["same", "earlier"])(
+  it.each(["same", "earlier", "earlier with an ordinary abandon"])(
     "drains an admitted pack for the %s move before acknowledging Cancel",
     async (when) => {
       const to = destination();
@@ -704,6 +721,10 @@ describe("Secrets crossing in a move", () => {
       void sending.catch(() => {});
       try {
         await entered.promise;
+        const abandon =
+          when === "earlier with an ordinary abandon"
+            ? to.incoming.answer("inf:home:abandon", [{ move }])
+            : undefined;
         const cancelled = to.incoming
           .answer("inf:home:abandon", [
             { move: when === "same" ? move : randomUUID(), cancelled: true },
@@ -720,11 +741,13 @@ describe("Secrets crossing in a move", () => {
           checked.finally(() => proceed.resolve()),
           sending,
           cancelled,
+          abandon,
         ]);
         expect(results[0]).toEqual({ status: "fulfilled", value: undefined });
         expect(results[1]).toEqual({ status: "fulfilled", value: 1 });
         expect(results[2]).toEqual({ status: "fulfilled", value: { dropped: true } });
         expect(settled).toEqual(["pack", "Cancel"]);
+        if (abandon) expect(results[3]).toEqual({ status: "fulfilled", value: { dropped: true } });
       } finally {
         proceed.resolve();
         write.mockRestore();

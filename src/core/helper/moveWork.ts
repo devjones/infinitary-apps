@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, rmSync } from "node:fs";
+import { accessSync, constants, readFileSync, rmSync, statSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import { spellingOfMacApp, workLabelOf } from "@shared/codeNames";
 import type { MoveDeps } from "../folderMove/move";
@@ -7,20 +7,25 @@ import { type TakeOverDeps, takeOverOlderCopy } from "../folderMove/takeOver";
 import { isProfileRetired } from "../storage/retiredProfile";
 import {
   type BackgroundContext,
+  backgroundService,
   backgroundState,
   moveInBackground,
   pauseInBackground,
   readInstalled,
   readInstalledStrict,
+  reloadInBackground,
   resumeInBackground,
   rewriteInBackground,
   type Service,
   servicePlist,
+  serviceUnit,
+  writeInstalled,
 } from "./background";
 import { fetchedLauncher } from "./join";
 import { type HelperPlace, workFolderNow } from "./place";
 import type { Launcher } from "./serviceLifecycle";
 import { trialInProgress, waitForWorkerInstall, workerInstallRevision } from "./updateTrial";
+import { taskAction, workTaskXml } from "./windowsTask";
 import { workerMaintenanceClaim, workerRecoveryPending } from "./workerMaintenance";
 
 /**
@@ -55,6 +60,7 @@ export type MoveWorkOptions = {
   /** What the background carries of this process's environment. */
   env: Readonly<Record<string, string>>;
   deps: MoveDeps;
+  runningService?: string;
   /** Stand-ins for the take-over's reads and signals, as a test gives them. */
   takeOver?: Partial<TakeOverDeps>;
   log: (line: string) => void;
@@ -161,11 +167,17 @@ export async function moveWork(options: MoveWorkOptions): Promise<MovedWork> {
 }
 
 export type BackgroundHandOver = Pick<HelperPlace, "spelling" | "flavor"> &
-  Pick<MoveWorkOptions, "background" | "launcher" | "env" | "log">;
+  Pick<MoveWorkOptions, "background" | "launcher" | "env" | "log" | "runningService">;
 
-function workerLaunchFile(context: BackgroundContext, label: string): string {
-  // i18n-exempt: macOS launchd directory, never displayed text.
-  return join(context.homeDir, "Library", "LaunchAgents", `${label}.plist`);
+function runnable(context: BackgroundContext, launcher: Launcher): boolean {
+  try {
+    accessSync(launcher.executable, "schtasks" in context ? constants.F_OK : constants.X_OK);
+    return statSync(launcher.executable).isFile();
+  } catch (error) {
+    if (["ENOENT", "ENOTDIR", "EACCES"].includes((error as NodeJS.ErrnoException).code ?? ""))
+      return false;
+    throw error;
+  }
 }
 
 async function isDestinationAgent(
@@ -173,15 +185,42 @@ async function isDestinationAgent(
   service: Service,
   launcher: Launcher,
 ): Promise<boolean> {
-  if (!("launchctl" in context)) return false;
-  const file = workerLaunchFile(context, service.label);
-  if (service.file !== file || !existsSync(launcher.executable)) return false;
+  if (!runnable(context, launcher)) return false;
+  const { file, label } = service;
+  if ("schtasks" in context) {
+    const current = await context.schtasks(["/Query", "/TN", label, "/XML"], "unicode-xml");
+    const actual = current.ok && taskAction(current.output);
+    const expected = taskAction(workTaskXml({ launcher, account: context.account }));
+    return Boolean(
+      actual && expected && actual.command === expected.command && actual.args === expected.args,
+    );
+  }
   let actual: string;
   try {
     actual = readFileSync(file, "utf8");
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code === "ENOENT") return false;
     throw error;
+  }
+  if ("systemctl" in context) {
+    // i18n-exempt: compare the launcher, enrollment wrapper and log target from the actual unit.
+    const route = (text: string) =>
+      text
+        .split("\n")
+        .filter((line) => /^(ExecStart|ExecCondition|StandardOutput)=/.test(line))
+        .join("\n");
+    if (route(actual) !== route(serviceUnit({ ...context, launcher, env: {} }))) return false;
+    const loaded = await context.systemctl([
+      "--user",
+      "show",
+      "--property=FragmentPath,NeedDaemonReload",
+      label,
+    ]);
+    const lines = loaded.output.split("\n");
+    // i18n-exempt: properties returned by systemctl show.
+    return (
+      loaded.ok && lines.includes(`FragmentPath=${file}`) && lines.includes("NeedDaemonReload=no")
+    );
   }
   const expected = servicePlist({ ...context, label: service.label, launcher, env: {} });
   // i18n-exempt: compare just the generated plist's launch arguments and enrollment condition.
@@ -251,7 +290,8 @@ export async function handBackgroundOver(
           !workerRecoveryPending(dataDir) &&
           !trialInProgress(dataDir, true) &&
           background &&
-          service?.label === label &&
+          service?.label === backgroundService(background, label).label &&
+          service.file === backgroundService(background, label).file &&
           workerInstallRevision(dataDir) !== expected
         ) {
           if (
@@ -283,32 +323,53 @@ export async function handBackgroundOver(
       return false;
     const app = kept ? join(dataDir, "app", kept) : installed.app;
     const launcher = fetchedLauncher(app) ?? (kept ? undefined : options.launcher);
-    if (!launcher || (kept && !existsSync(launcher.executable))) return false;
-    if (installed.service.label === label && !kept) {
+    if (!launcher || !runnable(background, launcher)) return false;
+    const destination = backgroundService(background, label);
+    const sameLabel = installed.service.label === destination.label;
+    if (sameLabel && installed.service.file !== destination.file) return false;
+    const alreadyThere =
+      sameLabel && (await isDestinationAgent(background, installed.service, launcher));
+    if (alreadyThere) {
+      if (installed.app !== app) writeInstalled(dataDir, { service: destination, app });
+    } else {
       if (
-        !("launchctl" in background) ||
-        installed.service.file !== workerLaunchFile(background, label)
-      )
-        return false;
-      if (await isDestinationAgent(background, installed.service, launcher)) {
-        settle();
-        return false;
+        sameLabel &&
+        !("schtasks" in background) &&
+        options.runningService === destination.label
+      ) {
+        if (
+          !("launchctl" in background ? background.launchctl.program : background.systemctl.program)
+        )
+          return false;
+        rewriteInBackground(background, destination, {
+          launcher,
+          env: options.env,
+          app,
+          definitionOnly: true,
+        });
+        await reloadInBackground(background, destination);
+        return true;
       }
-    }
-    const moved = await moveInBackground(background, { label, launcher, env: options.env, app });
-    if (moved.state !== "running" && moved.state !== "at-login") {
-      // The agent before it runs on as it was loaded, naming the older
-      // folder; its file names this one from its next load.
-      rewriteInBackground(background, installed.service, {
+      const moved = await moveInBackground(background, {
+        label,
         launcher,
         env: options.env,
         app,
-        ...(pending ? { definitionOnly: true } : {}),
+        recordAfterLoad: true,
       });
-      options.log("could not start the background under this app's own label");
-      return false;
+      if (moved.state !== "running" && moved.state !== "at-login") {
+        if (!sameLabel)
+          rewriteInBackground(background, installed.service, {
+            launcher,
+            env: options.env,
+            app,
+            ...(pending ? { definitionOnly: true } : {}),
+          });
+        options.log("could not start the background under this app's own label");
+        return false;
+      }
+      await moved.retire();
     }
-    await moved.retire();
     if (
       kept &&
       installed.app &&
@@ -318,7 +379,7 @@ export async function handBackgroundOver(
     )
       rmSync(installed.app, { recursive: true, force: true });
     settle();
-    return true;
+    return !alreadyThere;
   } finally {
     release();
   }

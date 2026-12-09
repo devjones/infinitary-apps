@@ -1,4 +1,4 @@
-import { existsSync, rmSync } from "node:fs";
+import { lstatSync, rmSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import type { DeviceGrant } from "@shared/devices";
 import { REMOTE_ACCESS_DISABLED_REASON } from "@shared/managedPolicy";
@@ -34,8 +34,8 @@ import type { Launcher } from "./serviceLifecycle";
 import {
   beginWatchedTrial,
   disarmTrial,
-  finishAcknowledgedAppImageTrial,
   putBack,
+  resumeAppImageTrial,
   resumeMacTrial,
   setAside,
   setAsidePath,
@@ -129,8 +129,8 @@ export async function updateFromHome(
   if (workerRecoveryPending(dataDir) && (!background || !(await recoverWorker(background))))
     return { firstmate: "refused", reason: "busy" };
   if (signal?.aborted) return restricted();
-  finishAcknowledgedAppImageTrial(dataDir);
-  if (resumeMacTrial(dataDir, background)) return { firstmate: "refused", reason: "busy" };
+  if (resumeAppImageTrial(dataDir, background) || resumeMacTrial(dataDir, background))
+    return { firstmate: "refused", reason: "busy" };
   const maintenance = workerMaintenanceClaim(dataDir);
   if (!maintenance) return { firstmate: "refused", reason: "busy" };
   try {
@@ -168,6 +168,22 @@ export async function updateFromHome(
     let startWatch: (() => Promise<void>) | undefined;
     try {
       const transactional = Boolean(background);
+      const target = join(dataDir, "app", basename(fetched));
+      const replacement =
+        watch?.mac && serviceLabel(watch.mac.context.flavor, watch.mac.context.spelling);
+      const replacedService =
+        replacement && before.service && replacement !== before.service.label
+          ? join(dirname(before.service.file), `${replacement}.plist`)
+          : undefined;
+      // Only an unoccupied target can become a rollback removal owned by this update.
+      for (const path of [
+        ...(before.app === target ? [] : [target]),
+        `${target}.next`,
+        ...(replacedService ? [replacedService] : []),
+      ]) {
+        if (lstatSync(path, { throwIfNoEntry: false }))
+          throw new Error("The update target exists.");
+      }
       if (watch || transactional)
         aside = setAside(previous, [
           ...(before.service ? [{ path: before.service.file }] : []),
@@ -175,7 +191,6 @@ export async function updateFromHome(
           ...(before.app ? [{ path: before.app, move: !transactional }] : []),
         ]);
       if (transactional) {
-        const target = join(dataDir, "app", basename(fetched));
         const files = {
           previous: aside.length ? previous : null,
           pairs: aside,
@@ -185,15 +200,6 @@ export async function updateFromHome(
         staged = files;
       }
       if (watch && before.service) {
-        const target = join(dataDir, "app", basename(fetched));
-        const replacement =
-          watch.mac && serviceLabel(watch.mac.context.flavor, watch.mac.context.spelling);
-        const replacedService =
-          replacement && replacement !== before.service.label
-            ? join(dirname(before.service.file), `${replacement}.plist`)
-            : undefined;
-        if (replacedService && existsSync(replacedService))
-          throw new Error("The replacement service already exists.");
         startWatch = beginWatchedTrial(
           dataDir,
           target,
@@ -347,8 +353,8 @@ export async function restartInstalled(
   if (workerRecoveryPending(dataDir) && (!background || !(await recoverWorker(background))))
     return { firstmate: "refused", reason: "busy" };
   if (signal?.aborted) return restricted();
-  finishAcknowledgedAppImageTrial(dataDir);
-  if (resumeMacTrial(dataDir, background)) return { firstmate: "refused", reason: "busy" };
+  if (resumeAppImageTrial(dataDir, background) || resumeMacTrial(dataDir, background))
+    return { firstmate: "refused", reason: "busy" };
   const maintenance = workerMaintenanceClaim(dataDir);
   if (!maintenance) return { firstmate: "refused", reason: "busy" };
   try {
@@ -418,9 +424,11 @@ export async function restartFromHome(context: FromHomeContext): Promise<WorkOut
   const { dataDir, background, signal } = context;
   if (signal?.aborted) return restricted();
   const enrolled = new JoinedHome(dataDir, () => {}).read()?.grant;
-  if (enrolled && expectedHere(enrolled, context.expected))
-    finishAcknowledgedAppImageTrial(dataDir);
-  if (enrolled && expectedHere(enrolled, context.expected) && resumeMacTrial(dataDir, background))
+  if (
+    enrolled &&
+    expectedHere(enrolled, context.expected) &&
+    (resumeAppImageTrial(dataDir, background) || resumeMacTrial(dataDir, background))
+  )
     return { firstmate: "refused", reason: "busy" };
   const maintenance = workerMaintenanceClaim(dataDir);
   if (!maintenance) return { firstmate: "refused", reason: "busy" };

@@ -104,39 +104,47 @@ export function folderHolder(dir: string, alive = processAlive): number | null {
 
 export const FOLDER_ADMISSION_PREFIX = "running-admit-";
 
-function folderAdmission(dir: string): () => void {
-  const id = `${FOLDER_ADMISSION_PREFIX}${process.pid}-${randomUUID()}.lock`;
+export function admissionTickets(dir: string, prefix: string, own?: string) {
+  const shape = /^(\d+)-[a-zA-Z0-9-]+\.lock$/;
+  return readdirSync(dir).flatMap((name) => {
+    const owner = name.startsWith(prefix) && shape.exec(name.slice(prefix.length));
+    if (!owner || name === own) return [];
+    const path = join(dir, name);
+    if (!holderAlive(path, Number(owner[1]))) {
+      // A unique attempt name cannot become a new owner's ticket.
+      rmSync(path, { force: true });
+      return [];
+    }
+    try {
+      const rank = Number(readFileSync(path, "utf8"));
+      return [{ name, rank: Number.isSafeInteger(rank) && rank > 0 ? rank : 0 }];
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code === "ENOENT") return [];
+      throw error;
+    }
+  });
+}
+
+export function claimAdmission(dir: string, prefix: string): (() => void) | null {
+  const id = `${prefix}${process.pid}-${randomUUID()}.lock`;
   const path = join(dir, id);
-  const tickets = () =>
-    readdirSync(dir).flatMap((name) => {
-      const owner = /^running-admit-(\d+)-[a-zA-Z0-9-]+\.lock$/.exec(name);
-      if (!owner || name === id) return [];
-      const at = join(dir, name);
-      if (!holderAlive(at, Number(owner[1]))) {
-        rmSync(at, { force: true });
-        return [];
-      }
-      try {
-        return [{ name, rank: Number(readFileSync(at, "utf8")) || 0 }];
-      } catch (error) {
-        if ((error as NodeJS.ErrnoException).code === "ENOENT") return [];
-        throw error;
-      }
-    });
+  const tickets = () => admissionTickets(dir, prefix, id);
   const release = () => rmSync(path, { force: true });
+  // Publish zero before scanning: a contender still choosing has priority over a ranked one.
   writePrivate(path, "0\n");
+  let held = false;
   try {
-    // A zero ticket means that the other entrant may still choose the same rank.
     const rank = Math.max(0, ...tickets().map((ticket) => ticket.rank)) + 1;
+    if (!Number.isSafeInteger(rank)) return null;
     writePrivate(path, `${rank}\n`);
     if (
       tickets().some((ticket) => ticket.rank < rank || (ticket.rank === rank && ticket.name < id))
     )
-      throw new FolderBusyError(folderHolder(dir) ?? 0);
+      return null;
+    held = true;
     return release;
-  } catch (error) {
-    release();
-    throw error;
+  } finally {
+    if (!held) release();
   }
 }
 
@@ -153,7 +161,8 @@ export function lockFolder(
   mkdirSync(dir, { recursive: true, mode: 0o700 });
   chmodSync(dir, 0o700);
   const path = join(dir, WORKER_FOLDER_LOCK);
-  const endAdmission = folderAdmission(dir);
+  const endAdmission = claimAdmission(dir, FOLDER_ADMISSION_PREFIX);
+  if (!endAdmission) throw new FolderBusyError(folderHolder(dir) ?? 0);
   try {
     for (let attempt = 0; attempt < 2; attempt += 1) {
       let fd: number;

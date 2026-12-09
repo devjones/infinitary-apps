@@ -1,4 +1,4 @@
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import {
   chmodSync,
   existsSync,
@@ -9,7 +9,7 @@ import {
   rmSync,
   writeFileSync,
 } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { APP_IDENTITIES, OWN_IDENTITY } from "@shared/codeNames";
 import { REMOTE_ACCESS_DISABLED_REASON } from "@shared/managedPolicy";
 import { workOutcomeLine } from "@shared/remoteLogin";
@@ -19,32 +19,43 @@ import { bundleForElectron } from "../../../tests/helpers/electronBundle";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { createKeyIdentity } from "../devices/identity";
 import { JoinedHome } from "../devices/joinedHome";
+import { readWorkerHandover, writeMoveRecord, writeWorkerHandover } from "../folderMove/record";
 import { hostPlatform } from "../platform";
 import {
   type BackgroundContext,
+  backgroundService,
   launchctlAt,
   readInstalled,
   serviceLabel,
   startInBackground,
+  systemSystemctl,
+  writeInstalled,
 } from "./background";
 import { cleanUp, LEFT_CLAUDE_ACCOUNTS } from "./cleanUp";
 import { removeFromHome, restartFromHome, restartInstalled, updateFromHome } from "./fromHome";
-import { lockFolder } from "./lock";
+import { FOLDER_ADMISSION_PREFIX, FolderBusyError, folderHolder, lockFolder } from "./lock";
+import { handBackgroundOver } from "./moveWork";
 import { finishRemoval, helperStatus } from "./run";
 import {
   beginTrial,
   beginWatchedTrial,
+  endTrial,
   finishAcknowledgedAppImageTrial,
   packageTrialWatch,
   previousOf,
   recoverPackageTrial,
+  resumeAppImageTrial,
   resumeMacTrial,
   setAside,
   setAsidePath,
   trialPathOf,
   trialWatchOf,
+  watcherScript,
+  workerInstallRevision,
 } from "./updateTrial";
 import { helperWords } from "./words";
+
+import { workerMaintenanceClaim } from "./workerMaintenance";
 
 /**
  * What the work mode does when its home started it over Remote Login
@@ -119,6 +130,176 @@ afterEach(() => {
 });
 
 describe("the work mode started by its home over Remote Login", () => {
+  it.runIf(hostPlatform() === "darwin")(
+    "yields tied admission to the earlier ticket and excludes another worker through a shell restart",
+    async () => {
+      const dir = scratchDir("infinitary-shell-admission-");
+      const appDir = join(dir, "app");
+      mkdirSync(appDir);
+      const trial = join(appDir, "trial.json");
+      const claim = `${trial}.current`;
+      const app = join(appDir, "Infinitary");
+      const previous = `${app}.previous`;
+      const restoring = join(dir, "restoring");
+      const earlier = join(dir, `${FOLDER_ADMISSION_PREFIX}1-earlier.lock`);
+      const yielded = join(dir, "yielded");
+      // The contender publishes its rank immediately after the shell reads its zero ticket.
+      writeFileSync(earlier, "0\n");
+      writeFileSync(
+        join(dir, "cat"),
+        `#!/bin/sh\n/bin/cat "$@"\nif [ "$1" = '${earlier}' ]; then printf '1\\n' > "$1"; fi\n`,
+        { mode: 0o755 },
+      );
+      writeFileSync(join(dir, "sleep"), `#!/bin/sh\ntouch '${yielded}'\nrm -f '${earlier}'\n`, {
+        mode: 0o755,
+      });
+      writeFileSync(trial, "{}\n");
+      writeFileSync(claim, "{}\n");
+      writeFileSync(app, "replacement");
+      writeFileSync(previous, "original");
+      writeFileSync(join(dir, "running.lock"), "2147483647\n");
+      const manager = join(dir, "launchctl");
+      writeFileSync(manager, "#!/bin/sh\nexit 0\n", { mode: 0o755 });
+      const cp = join(dir, "cp");
+      writeFileSync(
+        cp,
+        `#!/bin/sh\nif [ "$1" = -pPR ]; then touch '${restoring}'; IFS= read -r decision; [ "$decision" = restore ] || exit 1; fi\nexec /bin/cp "$@"\n`,
+        { mode: 0o755 },
+      );
+      const script = watcherScript(
+        {
+          trial,
+          claim,
+          previous,
+          back: join(appDir, "went-back.json"),
+          seconds: 0,
+          macWatcher: true,
+        },
+        {
+          restore: [{ from: previous, to: app }],
+          remove: [],
+          commands: [[manager, "bootout", "gui/502/infinitary"]],
+        },
+      );
+      for (const decision of ["interrupt", "restore"]) {
+        rmSync(restoring, { force: true });
+        const child = spawn("/bin/sh", ["-c", script], {
+          env: { PATH: `${dir}:/usr/bin:/bin` },
+          stdio: ["pipe", "ignore", "ignore"],
+        });
+        const ended = new Promise<number | null>((resolve, reject) => {
+          child.once("error", reject);
+          child.once("exit", resolve);
+        });
+        try {
+          await expect.poll(() => existsSync(restoring)).toBe(true);
+          expect(existsSync(yielded)).toBe(true);
+          expect(folderHolder(dir)).toBe(child.pid);
+          expect(() => lockFolder(dir)).toThrow(FolderBusyError);
+        } finally {
+          child.stdin.end(`${decision}\n`);
+          expect(await ended).toBe(decision === "restore" ? 0 : 1);
+        }
+        lockFolder(dir)();
+      }
+      expect(readFileSync(app, "utf8")).toBe("original");
+      expect(existsSync(trial)).toBe(false);
+    },
+  );
+
+  it.runIf(hostPlatform() === "darwin")(
+    "lets an independent process reload the launchd job that started the worker",
+    async () => {
+      const at = await joined();
+      const profile = scratchDir("infinitary-handover-destination-");
+      const work = join(profile, "work");
+      const app = bundleAt(join(work, "app"), "moved copy");
+      const service = {
+        label,
+        file: join(at.background.homeDir, "Library", "LaunchAgents", `${label}.plist`),
+      };
+      writeInstalled(work, { service, app });
+      writeMoveRecord(profile, {
+        schemaVersion: 1,
+        state: "done",
+        from: dirname(at.dataDir),
+        to: profile,
+        at: new Date().toISOString(),
+      });
+      const revision = workerInstallRevision(work);
+      writeWorkerHandover(profile, { revision });
+      const dir = scratchDir("infinitary-independent-manager-");
+      const program = join(dir, "launchctl");
+      const bootstrapped = join(dir, "bootstrapped");
+      const loaderPid = join(dir, "loader-pid");
+      writeFileSync(
+        program,
+        `#!/bin/sh\ncase "$1" in bootout) printf '%s' "$PPID" > '${loaderPid}';; bootstrap) touch '${bootstrapped}';; esac\n`,
+        { mode: 0o755 },
+      );
+      await expect(
+        handBackgroundOver(work, {
+          spelling: OWN_IDENTITY,
+          flavor: "dev",
+          runningService: label,
+          background: (dataDir, spelling) => ({
+            ...at.background,
+            dataDir,
+            spelling,
+            launchctl: launchctlAt(program),
+          }),
+          launcher: { executable: join(app, "Contents", "MacOS", appName), args: [] },
+          env: {},
+          log: () => {},
+        }),
+      ).resolves.toBe(true);
+      await expect.poll(() => existsSync(bootstrapped)).toBe(true);
+      expect(Number(readFileSync(loaderPid, "utf8"))).not.toBe(process.pid);
+      expect(readWorkerHandover(profile)).toEqual({ revision });
+      expect(workerInstallRevision(work)).toBe(revision);
+    },
+  );
+
+  it("does not consume an existing differently named copy when update is refused", async () => {
+    const at = await joined();
+    const name = "Infinitary.AppImage";
+    const existing = join(at.dataDir, "app", name);
+    writeFileSync(existing, "retained copy");
+    const fetched = join(scratchDir("infinitary-fetched-target-"), name);
+    writeFileSync(fetched, "fetched copy");
+    await expect(
+      updateFromHome(
+        {
+          dataDir: at.dataDir,
+          background: at.background,
+          backgroundEnv: {},
+          expected: EXPECTED,
+        },
+        fetched,
+      ),
+    ).resolves.toEqual({ firstmate: "refused", reason: "not-kept" });
+    expect(readFileSync(existing, "utf8")).toBe("retained copy");
+    expect(readInstalled(at.dataDir).app).toBe(at.kept);
+  });
+
+  it("lets only the maintenance owner complete an already accepted trial", async () => {
+    const at = await joined();
+    beginTrial(at.dataDir, at.kept);
+    const path = trialPathOf(at.dataDir);
+    const { id } = JSON.parse(readFileSync(path, "utf8")) as { id: string };
+    renameSync(`${path}.${id}`, `${path}.${id}.ending`);
+    const release = workerMaintenanceClaim(at.dataDir);
+    if (!release) throw new Error("Expected the first finisher to own maintenance");
+    try {
+      expect(endTrial(at.dataDir)).toBe(false);
+      expect(existsSync(path)).toBe(true);
+    } finally {
+      release();
+    }
+    expect(endTrial(at.dataDir)).toBe(true);
+    expect(existsSync(path)).toBe(false);
+  });
+
   it("refuses package restart while the previous update can still roll back", async () => {
     const at = await joined();
     beginTrial(at.dataDir, at.kept);
@@ -698,21 +879,63 @@ describe("the work mode started by its home over Remote Login", () => {
     expect(existsSync(path)).toBe(false);
   });
 
-  it.runIf(hostPlatform() === "linux")(
-    "finishes an acknowledged ordinary AppImage rollback without its backup",
-    () => {
+  it.each(["same-name", "fetched"])(
+    "finishes an acknowledged %s AppImage rollback without its backup",
+    (layout) => {
       const dataDir = scratchDir("infinitary-finished-appimage-restore-");
       const app = join(dataDir, "app", "Infinitary.AppImage");
-      beginTrial(dataDir, app);
+      mkdirSync(join(dataDir, "app"));
+      beginTrial(dataDir, app, layout === "fetched" ? setAsidePath(dataDir) : undefined);
       writeFileSync(app, "the restored AppImage");
       const path = trialPathOf(dataDir);
       const { id } = JSON.parse(readFileSync(path, "utf8")) as { id: string };
       const restored = `${path}.${id}.restored`;
       renameSync(`${path}.${id}`, restored);
-      finishAcknowledgedAppImageTrial(dataDir);
+      finishAcknowledgedAppImageTrial(dataDir, "linux");
       expect(existsSync(path)).toBe(false);
       expect(existsSync(restored)).toBe(false);
       expect(readFileSync(app, "utf8")).toBe("the restored AppImage");
+    },
+  );
+
+  it.each(["not started", "interrupted after claiming"])(
+    "resumes an ordinary AppImage watcher %s",
+    async (state) => {
+      const at = await joined();
+      const dir = scratchDir("infinitary-appimage-manager-");
+      const manager = join(dir, "systemctl");
+      const log = join(dir, "submitted");
+      writeFileSync(manager, "#!/bin/sh\nexit 0\n", { mode: 0o755 });
+      writeFileSync(
+        join(dir, "systemd-run"),
+        `#!/bin/sh\nprintf '%s\n' "$*" > '${log}'\nwhile [ "$1" != -- ]; do shift; done\nshift\nexec "$@"\n`,
+        { mode: 0o755 },
+      );
+      const background: BackgroundContext = {
+        dataDir: at.dataDir,
+        flavor: "dev",
+        uid: 502,
+        homeDir: dir,
+        systemctl: systemSystemctl(manager),
+        configHome: dir,
+      };
+      const service = backgroundService(background, serviceLabel("dev"));
+      const app = join(at.dataDir, "app", "Infinitary.AppImage");
+      const previous = previousOf(app);
+      writeFileSync(app, "replacement AppImage");
+      writeFileSync(previous, "previous AppImage");
+      writeInstalled(at.dataDir, { service, app });
+      const watch = trialWatchOf(background, service);
+      if (!watch) throw new Error("Expected a transient watcher");
+      beginWatchedTrial(at.dataDir, app, previous, watch, { seconds: 0 });
+      const path = trialPathOf(at.dataDir);
+      const { id } = JSON.parse(readFileSync(path, "utf8")) as { id: string };
+      if (state === "interrupted after claiming")
+        renameSync(`${path}.${id}`, `${path}.${id}.going`);
+      expect(resumeAppImageTrial(at.dataDir, background)).toBe(true);
+      await expect.poll(() => existsSync(path), { timeout: 5_000 }).toBe(false);
+      expect(readFileSync(app, "utf8")).toBe("previous AppImage");
+      expect(readFileSync(log, "utf8")).toContain(`--unit=infinitary-update-${id}.service`);
     },
   );
 
@@ -788,7 +1011,12 @@ describe("the work mode started by its home over Remote Login", () => {
 
   it
     .runIf(hostPlatform() === "darwin")
-    .each(["not started", "interrupted after claiming", "already bootstrapped"])(
+    .each([
+      "not started",
+      "interrupted after claiming",
+      "already bootstrapped",
+      "loaded after a refused bootstrap",
+    ])(
     "recovers the saved Mac rollback in a fresh process with a watcher %s",
     { timeout: 15_000 },
     async (state) => {
@@ -812,6 +1040,8 @@ describe("the work mode started by its home over Remote Login", () => {
         restore: { restore, remove: [], commands },
       });
       const trial = trialPathOf(at.dataDir);
+      const loaded =
+        state === "already bootstrapped" || state === "loaded after a refused bootstrap";
       if (state !== "not started") {
         const claim = readdirSync(join(at.dataDir, "app")).find((name) =>
           /^trial\.json\.[\da-f-]+$/.test(name),
@@ -819,17 +1049,18 @@ describe("the work mode started by its home over Remote Login", () => {
         expect(claim).toBeDefined();
         const path = join(at.dataDir, "app", claim ?? "missing-claim");
         renameSync(path, `${path}.going`);
-        if (state === "already bootstrapped") {
+        if (loaded) {
           writeFileSync(`${path}.ready`, "");
           writeFileSync(
             program,
-            `#!/bin/sh\ncase "$1" in print) printf '%s\\n' 'path = ${file}';; *) touch '${program}-restarted';; esac\n`,
+            state === "already bootstrapped"
+              ? `#!/bin/sh\ncase "$1" in print) printf '%s\\n' 'path = ${file}';; *) touch '${program}-restarted';; esac\n`
+              : `#!/bin/sh\ncase "$1" in print) [ -e '${program}-refused' ] && printf '%s\\n' 'path = ${file}';; bootstrap) if [ -e '${program}-refused' ]; then touch '${program}-restarted'; exit 0; fi; touch '${program}-refused'; exit 1;; esac\n`,
           );
         }
       }
-      if (state !== "already bootstrapped")
-        writeFileSync(record, JSON.stringify({ ...JSON.parse(original), app: null }));
-      if (state === "already bootstrapped") {
+      if (!loaded) writeFileSync(record, JSON.stringify({ ...JSON.parse(original), app: null }));
+      if (loaded) {
         resumeMacTrial(at.dataDir, background);
       } else {
         const run = await bundleForElectron("tests/helpers/macTrialProcess.ts", {
@@ -844,9 +1075,7 @@ describe("the work mode started by its home over Remote Login", () => {
       await expect.poll(() => existsSync(trial), { timeout: 8_000 }).toBe(false);
       expect(readFileSync(record, "utf8")).toBe(original);
       expect(existsSync(`${program}-restarted`)).toBe(false);
-      expect(existsSync(join(at.dataDir, "app", "went-back.json"))).toBe(
-        state !== "already bootstrapped",
-      );
+      expect(existsSync(join(at.dataDir, "app", "went-back.json"))).toBe(!loaded);
       expect(existsSync(previous)).toBe(false);
     },
   );
@@ -916,9 +1145,10 @@ describe("the work mode started by its home over Remote Login", () => {
     expect(existsSync(join(at.dataDir, "app", "went-back.json"))).toBe(true);
     expect(readFileSync(unrelated, "utf8")).toBe(agent);
     await expect.poll(() => existsSync(trialPathOf(at.dataDir)), { timeout: 8_000 }).toBe(false);
-    expect(asked().slice(-3)).toEqual([
+    expect(asked().slice(-4)).toEqual([
       `bootout gui/502/${label}`,
       `bootstrap gui/502 ${file}`,
+      `print gui/502/${label}`,
       `bootstrap gui/502 ${file}`,
     ]);
     expect(readFileSync(join(at.kept, "Contents", "MacOS", appName), "utf8")).toContain(
@@ -927,7 +1157,9 @@ describe("the work mode started by its home over Remote Login", () => {
     expect(readFileSync(file, "utf8")).toBe(agent);
     expect(readFileSync(join(at.dataDir, "installed.json"), "utf8")).toBe(record);
     // Its next hello tells the home the copy it sent did not start here.
-    expect(readdirSync(join(at.dataDir, "app")).sort()).toEqual([bundleName, "went-back.json"]);
+    await expect
+      .poll(() => readdirSync(join(at.dataDir, "app")).sort())
+      .toEqual([bundleName, "went-back.json"]);
   });
 
   it("keeps the copy the home sent with no trial when its agent starts only at the next login", async () => {

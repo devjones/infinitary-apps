@@ -559,7 +559,8 @@ Three more routes keep a trial (below); anywhere else the replaced copy goes at 
 Each trial has a unique claim file, so a watcher cannot claim a later trial.
 Whoever renames that claim first decides: the new run keeps its copy, removal discards the backup, or the watcher goes back.
 If a Mac exits while finishing acceptance, the next allowed entry finishes acceptance rather than going back.
-A fresh Linux process can finish an acknowledged AppImage rollback without needing the deleted backup.
+A fresh Linux process can restart an interrupted ordinary AppImage watcher under the same transient unit name.
+It can finish an acknowledged rollback without needing the deleted backup, both for a same-path update and a fetched copy.
 If removal finds the watcher already restoring, it leaves the unit alone until recovery finishes.
 
 Three other routes keep a trial the same way, each setting aside what it replaces in `app/before-update/`, the trial's previous, which ending the trial takes away whole (`setAside`):
@@ -573,7 +574,9 @@ Three other routes keep a trial the same way, each setting aside what it replace
   Deferred updates wait for the claim without skipping their trial watcher.
   The profile move records the exact service-backed installation in a sidecar before retiring its source.
   Older readers can still recognize the verified staged copy from the unchanged version-one move journal.
-  A later startup retries that handover until it succeeds or verifies the destination launcher and enrollment in the existing registration.
+  A later startup retries that handover until it succeeds or verifies the runnable destination launcher and enrollment in the existing registration.
+  A same-label load refusal leaves the moved install revision unchanged.
+  A launchd or systemd worker that would stop itself hands off the reload to an independent process.
   Local window startup continues if the worker handover cannot be read, without clearing it.
   A manual worker does not leave a service handover pending.
   A worker installation record that cannot be read prevents the source from being retired.

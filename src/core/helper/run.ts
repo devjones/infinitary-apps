@@ -165,9 +165,9 @@ import {
 } from "./update";
 import {
   endTrial,
-  finishAcknowledgedAppImageTrial,
   packageRollbackWatcher,
   recoverPackageTrial,
+  resumeAppImageTrial,
   resumeMacTrial,
   wentBackForHello,
 } from "./updateTrial";
@@ -487,8 +487,10 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
   }
   const log = options.log ?? workLog(dataDir);
   try {
-    finishAcknowledgedAppImageTrial(dataDir);
-    if (resumeMacTrial(dataDir, options.background?.context)) {
+    if (
+      resumeAppImageTrial(dataDir, options.background?.context) ||
+      resumeMacTrial(dataDir, options.background?.context)
+    ) {
       say(helperWords.busy);
       return { ok: false, reason: "busy" };
     }

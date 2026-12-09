@@ -368,7 +368,12 @@ export async function runCli(args: readonly string[], context: CliContext): Prom
         if (stopped) return code;
       }
       const runPolicy = owner.remoteAccessSignal();
-      code = await runCommand(["run"], wrapped, owner);
+      code = await runCommand(
+        ["run"],
+        wrapped,
+        owner,
+        context.env[RUN_AGENT_ENV] || context.env.XPC_SERVICE_NAME || service?.label,
+      );
       if (!runPolicy.aborted) return code;
     }
   } finally {
@@ -380,6 +385,7 @@ async function runCommand(
   args: readonly string[],
   context: CliContext,
   owner?: ManagedPolicyOwner,
+  runningService?: string,
 ): Promise<number> {
   // Before any command looks for git or runs it: a clone, a crewmate's
   // shell, a removal's look at a working copy (docs/helper.md, "Running").
@@ -598,6 +604,7 @@ async function runCommand(
       if (place.move || pendingWorkerHandover(place.dataDir)) {
         const moved = await moveWork({
           place,
+          runningService,
           background: (dir, spelling) => backgroundOf(context, uid, { dataDir: dir, spelling }),
           launcher: context.launcher,
           env: context.backgroundEnv,
