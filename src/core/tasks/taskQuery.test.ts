@@ -106,6 +106,23 @@ describe("the tasks query's named choices", () => {
     tasks.updateFields("hotfix", { into: "" }, "firstmate");
     expect(query({ key: "hotfix" }).rows[0]).not.toHaveProperty("into");
   });
+
+  // INF-10622 part combine-parts: the parts a program part combines, in the order listed.
+  it("reads back the parts a program part combines, in the order its script listed them", () => {
+    const { tasks, query } = setup();
+    tasks.create({ id: "gauge", title: "Cap the gauge", prompt: "p", repoId: null });
+    tasks.create({ id: "meter", title: "Cap the meter", prompt: "p", repoId: null });
+    const keys = [tasks.get("meter")?.key, tasks.get("gauge")?.key] as string[];
+    tasks.create({
+      id: "both",
+      title: "Combine the caps",
+      prompt: "p",
+      repoId: null,
+      shape: { kind: "chore", merge_from: keys },
+    });
+    expect(query({ key: "both" }).rows[0]?.merge_from).toEqual(keys);
+    expect(query({ key: "meter" }).rows[0]).not.toHaveProperty("merge_from");
+  });
 });
 
 describe("the tasks query by key (Task B)", () => {
