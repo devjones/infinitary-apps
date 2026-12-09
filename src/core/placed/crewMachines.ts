@@ -601,6 +601,8 @@ export type PlacedBrowserSink = {
   legacyRefreshed?: (deviceId: string, taskId: string, token: string) => void;
   /** The captain's private sites list, lent to a task's browser there as it opens a page. */
   privateSiteList?: (taskId: string) => string[];
+  /** Whether this Mac's own managed policy turned off the built-in engine, read as a browser there opens. */
+  installedOnly?: () => boolean;
   automaticSignIn?: (
     task: string,
     site: string,

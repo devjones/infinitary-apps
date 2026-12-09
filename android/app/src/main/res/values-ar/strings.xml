@@ -857,6 +857,11 @@
     <string name="cardBrowserControlName">%2$s. %1$s</string>
     <string name="cardBrowserCopyAddress">نسخ عنوان الصفحة</string>
     <string name="cardBrowserCrewmateCannotSee">لا يرى فرد الطاقم هذه الصفحة.</string>
+    <string name="cardBrowserEngineDebuggingOff">لا تسمح مؤسستك بفتح متصفح الطاقم إلا في Chrome أو Edge مثبّت، وسياستها لـ%1$s توقف التصحيح عن بُعد الذي يحتاجه متصفح الطاقم (RemoteDebuggingAllowed).</string>
+    <string name="cardBrowserEngineExtensionMissing">لا تسمح مؤسستك بفتح متصفح الطاقم إلا في Chrome أو Edge مثبّت، والإضافة %2$s التي تثبّتها سياستها في %1$s لم تبدأ في الوقت المحدد.</string>
+    <string name="cardBrowserEngineNotInstalled">لا تسمح مؤسستك بفتح متصفح الطاقم إلا في Chrome أو Edge مثبّت، والحاسوب الذي يشغّل هذه المهمة لا يحتوي على أيّ منهما.</string>
+    <string name="cardBrowserEngineTooOld">لا تسمح مؤسستك بفتح متصفح الطاقم إلا في Chrome أو Edge مثبّت، و%1$s على الحاسوب الذي يشغّل هذه المهمة قديم جدًا. بعد تحديثه يُفتح المتصفح.</string>
+    <string name="cardBrowserEngineWouldNotStart">لا تسمح مؤسستك بفتح متصفح الطاقم إلا في Chrome أو Edge مثبّت، و%1$s لم يبدأ على الحاسوب الذي يشغّل هذه المهمة.</string>
     <string name="cardBrowserFit">ملاءمة</string>
     <string name="cardBrowserForward">تقدّم</string>
     <string name="cardBrowserHandFailed">تعذّر على %1$s تسليم المتصفح الآن.</string>
@@ -6545,6 +6550,8 @@
     <string name="settingsPhoneUsageThere">المهام الأخيرة وتفاصيل كل نموذج موجودة في الإعدادات ← الاستخدام على %1$s.</string>
     <string name="settingsPolicyAllowed">تسمح بها مؤسستك.</string>
     <string name="settingsPolicyBrowser">متصفحات المهام</string>
+    <string name="settingsPolicyBrowserEngine">محرك المتصفح المدمج</string>
+    <string name="settingsPolicyBrowserEngineOff">متوقف. لا يُفتح متصفح الطاقم إلا في Chrome أو Edge مثبّت، بملف تعريف جديد لكل متصفح.</string>
     <string name="settingsPolicyBrowserOff">متوقفة. لا يفتح الطاقم أي صفحة ويب في متصفح خاص به.</string>
     <string name="settingsPolicyDiagnostics">التشخيص</string>
     <string name="settingsPolicyDiagnosticsOff">متوقف. لا يرسل Infinitary أي تشخيص من هذا الحاسوب أو من الهواتف المقترنة به.</string>

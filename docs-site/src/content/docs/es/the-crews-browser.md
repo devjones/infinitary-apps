@@ -3,7 +3,7 @@ source:
   start:
     "97a4321c6dc93ec5"
   "#a-tasks-own-browser":
-    "a69dcb7242a9f48c"
+    "3eddf9eae476bf9b"
   "#how-it-finds-pages":
     "07592330cd06580f"
   "#watch-it-work":
@@ -45,6 +45,7 @@ Si el ordenador de trabajo está desconectado cuando el ordenador de casa desact
 El navegador se ejecuta en la computadora donde se ejecuta la tarea, y pertenece solo a esa tarea.
 Empieza vacío y sin sesión iniciada en nada, separado de tu propio navegador, así que nunca usa los inicios de sesión, el historial ni las contraseñas guardadas de tu propio navegador.
 Cuando Google Chrome o Microsoft Edge está instalado en esa computadora, el navegador de la tarea se ejecuta en él, separado de la misma forma; si no, usa el de Infinitary.
+En una computadora que administra tu organización, su administrador puede exigir Chrome o Edge: entonces cada navegador empieza con un perfil nuevo bajo la política de navegador de la organización y, si ninguno se puede usar, el navegador no se abre, y el tripulante y la pestaña Navegador dicen por qué.
 Su ventana sigue minimizada, y las fotos que el tripulante toma de la página nunca la traen a tu pantalla.
 Puede aparecer un instante cuando un sitio abre una segunda página, y en Linux también cuando se abre el navegador.
 Nada de lo que pide una página se abre en tu propio navegador ni en otra app.

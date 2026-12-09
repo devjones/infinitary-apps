@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { readFileSync } from "node:fs";
 import type { WorkInvokeChannel } from "@shared/ipc";
 import type { TaskBrowserCommandResult } from "@shared/taskBrowser";
 import { workRequests } from "@shared/work";
@@ -16,6 +17,7 @@ import { PageStarts } from "../browser/pageStarts";
 import { type BrowserFrameSink, type CrewmateBrowser, TaskBrowsers } from "../browser/taskBrowsers";
 import { WebSignIns } from "../browser/webSignIns";
 import { contractChange, listsChange } from "../connection/contractChanges";
+import { writePrivate } from "../devices/identity";
 import type { TaskFiles } from "../files/taskFiles";
 import type { HostBrowserFrame, HostChildSpawner, HostTaskBrowser } from "../host";
 import type { TaskIntegrations } from "../integrations";
@@ -60,6 +62,12 @@ export type ComputerBrowsersOptions = {
   /** This computer's browser engine (`src/main/host/taskBrowser.ts`). */
   host?: HostTaskBrowser;
   policy?: Pick<import("../policy/managedPolicy").ManagedPolicyOwner, "current" | "subscribe">;
+  /**
+   * Whether this computer's administrator turned off the built-in engine
+   * (docs/managed-policy.md): its own policy, which the home's joins as each
+   * browser opens.
+   */
+  installedOnly?: () => Promise<boolean>;
   /** Starts the process one command runs in (`src/main/host/axiProcess.ts`). */
   spawner: HostChildSpawner;
   /** The launcher's folder (`resources/axi-bin`). */
@@ -89,6 +97,18 @@ export type ComputerBrowsersOptions = {
   lookup?: GuardLookup;
   /** Where this computer keeps its list of signed-in sites; with none, it keeps none. */
   signInsDir?: string;
+  /**
+   * Where this computer keeps its home's last answer to
+   * `inf:work:browser-policy`, which stands while the home is out of reach
+   * and across a restart; ComputerBrowsers is its only writer.
+   */
+  homeKeyFile?: string;
+  /**
+   * The grant's device id this computer joined its home with; the saved
+   * answer counts only for that grant, so a computer that joins another home
+   * never applies the last one's.
+   */
+  homeDevice?: string;
   /** The contract changes the home listed, read when a browser has news only a newer home hears. */
   homeChanges?: () => readonly string[] | null;
   log: (line: string) => void;
@@ -101,6 +121,8 @@ const PAGE_UNANSWERED = contractChange("page-unanswered");
 /** A home that hears a browser stop leave room for a refused task (`browser-slot-free.md`). */
 const BROWSER_SLOT_FREE = contractChange("browser-slot-free");
 const BROWSER_POLICY = contractChange("task-browser-policy");
+/** A home that answers its disableBuiltInBrowserEngine key (`managed-browser-engine.md`). */
+const MANAGED_BROWSER_ENGINE = contractChange("managed-browser-engine");
 
 export class ComputerBrowsers {
   /** The tasks whose browser has said anything here: the facts the home asks for. */
@@ -128,6 +150,7 @@ export class ComputerBrowsers {
         },
       },
       disabled,
+      installedOnly: (task) => this.installedOnly(task),
       evidenceDir: options.evidenceDir,
       ...(options.workingCopy ? { workingCopy: options.workingCopy } : {}),
       ...(options.lookup ? { lookup: options.lookup } : {}),
@@ -189,6 +212,62 @@ export class ComputerBrowsers {
 
   keepsBrowserEngine(): boolean {
     return this.options.host !== undefined;
+  }
+
+  /**
+   * The task's effective disableBuiltInBrowserEngine: this computer's own,
+   * or else its home's, read live as the browser opens; true wins. A home
+   * known to lack the change has no such key. While the home does not
+   * answer, or before it said its changes since a restart, its last answer
+   * saved here stands, and a home that never answered counts as on.
+   */
+  private async installedOnly(task: string): Promise<boolean> {
+    if ((await this.options.installedOnly?.()) === true) return true;
+    const changes = this.options.homeChanges?.() ?? null;
+    if (changes !== null && !listsChange(changes, MANAGED_BROWSER_ENGINE)) {
+      // An older home has no such key: kept as its answer, so a restart while it is away is not a home never heard.
+      this.keepHomeKey(false);
+      return false;
+    }
+    if (changes !== null) {
+      const answer = await this.options
+        .tell("inf:work:browser-policy", [{ task }])
+        .then((said) => workRequests["inf:work:browser-policy"].response.parse(said).installedOnly)
+        .catch(() => undefined);
+      if (answer !== undefined) {
+        this.keepHomeKey(answer);
+        return answer;
+      }
+    }
+    return this.homeKey() ?? true;
+  }
+
+  /** The home's last answer saved here for this grant, or undefined when it never answered. */
+  private homeKey(): boolean | undefined {
+    const { homeKeyFile: file, homeDevice: device } = this.options;
+    if (!file || !device) return undefined;
+    try {
+      const kept = JSON.parse(readFileSync(file, "utf8")) as {
+        device?: unknown;
+        installedOnly?: unknown;
+      };
+      return kept.device === device && typeof kept.installedOnly === "boolean"
+        ? kept.installedOnly
+        : undefined;
+    } catch {
+      return undefined;
+    }
+  }
+
+  private keepHomeKey(installedOnly: boolean): void {
+    const { homeKeyFile: file, homeDevice: device } = this.options;
+    if (!file || !device || this.homeKey() === installedOnly) return;
+    try {
+      writePrivate(file, `${JSON.stringify({ version: 1, device, installedOnly })}\n`);
+    } catch (error) {
+      // i18n-exempt: a log line, never shown to a person
+      this.options.log(`could not keep the home's browser engine key: ${String(error)}`);
+    }
   }
 
   /** The browsers and their channel, listening on this computer's loopback. */

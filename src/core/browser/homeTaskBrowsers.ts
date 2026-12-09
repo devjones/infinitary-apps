@@ -1,5 +1,6 @@
 import { join } from "node:path";
 import type { FmEvent } from "@shared/events";
+import type { ManagedPolicy } from "@shared/managedPolicy";
 import { canOpenAgain } from "@shared/taskBrowser";
 import { AxiChannel } from "../axi/channel";
 import type { DevicePairing } from "../devices/pairing";
@@ -34,7 +35,8 @@ type HomeBrowserOptions = {
   /** The card stack, which hears the captain's Return control; absent until the supervisor holds it. */
   cardStack: () => Pick<CrewSupervisor, "cardActions"> | undefined;
   broadcastEvent: (event: FmEvent) => void;
-  disabled?: () => boolean;
+  /** This computer's own managed policy, with what an organization set (docs/managed-policy.md). */
+  policy: () => ManagedPolicy["effective"];
   taskDisabled?: (task: string) => boolean;
   computerDisabled?: (device: string) => boolean | undefined;
   browserPolicyReported?: PlacedBrowsersOptions["browserPolicyReported"];
@@ -44,7 +46,7 @@ type HomeBrowserOptions = {
 };
 
 export function startTaskBrowsers(options: HomeBrowserOptions): HomeBrowsers | undefined {
-  if (options.disabled?.()) return undefined;
+  if (options.policy().disableBrowser) return undefined;
   return options.stores ?? createHomeBrowserStores(options);
 }
 
@@ -58,7 +60,8 @@ export function createHomeBrowserStores(options: HomeBrowserOptions): HomeBrowse
   const privateSites = new PrivateSites(paths.privateSitesFile);
   const localBrowsers = new TaskBrowsers({
     host: host.browser,
-    disabled: () => options.disabled?.() === true,
+    disabled: () => options.policy().disableBrowser === true,
+    installedOnly: () => options.policy().disableBuiltInBrowserEngine === true,
     ...browserLookup(host.app.packaged),
     evidenceDir: (taskId) => crewmateEvidenceDir(paths, taskId),
     // A page's request for a file takes one from the task's working copy alone.
@@ -91,7 +94,7 @@ export function createHomeBrowserStores(options: HomeBrowserOptions): HomeBrowse
   });
   const placedBrowsers = new PlacedBrowsers({
     devices: options.workDevices,
-    homeDisabled: () => options.disabled?.() === true,
+    homeDisabled: () => options.policy().disableBrowser === true,
     taskDisabled: (task) => options.taskDisabled?.(task) === true,
     computerDisabled: (device) => options.computerDisabled?.(device),
     browserPolicyReported: options.browserPolicyReported,
@@ -115,6 +118,7 @@ export function createHomeBrowserStores(options: HomeBrowserOptions): HomeBrowse
         .filter((device) => device.kind === "work")
         .map((device) => device.id),
     privateSites,
+    installedOnly: () => options.policy().disableBuiltInBrowserEngine === true,
     note: (taskId, text) => tasks.note(taskId, text, { news: true }),
     onChange: (taskId) => broadcastEvent({ type: "task_browser", taskId }),
     onReturned: (taskId, returned) => cardStack()?.cardActions.browserReturned(taskId, returned),

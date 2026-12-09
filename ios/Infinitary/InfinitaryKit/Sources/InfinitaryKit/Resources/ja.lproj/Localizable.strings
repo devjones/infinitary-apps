@@ -623,6 +623,11 @@
 "cardBrowserControlName" = "%2$@。%1$@";
 "cardBrowserCopyAddress" = "ページのアドレスをコピー";
 "cardBrowserCrewmateCannotSee" = "乗組員にはこのページが見えません。";
+"cardBrowserEngineDebuggingOff" = "組織の設定により、クルーのブラウザーはインストール済みの Chrome か Edge でしか開けませんが、組織の %1$@ のポリシーが、クルーのブラウザーに必要なリモート デバッグをオフにしています (RemoteDebuggingAllowed)。";
+"cardBrowserEngineExtensionMissing" = "組織の設定により、クルーのブラウザーはインストール済みの Chrome か Edge でしか開けませんが、組織のポリシーが %1$@ にインストールする拡張機能 %2$@ が時間内に起動しませんでした。";
+"cardBrowserEngineNotInstalled" = "組織の設定により、クルーのブラウザーはインストール済みの Chrome か Edge でしか開けませんが、このタスクを実行しているコンピューターにはどちらもありません。";
+"cardBrowserEngineTooOld" = "組織の設定により、クルーのブラウザーはインストール済みの Chrome か Edge でしか開けませんが、このタスクを実行しているコンピューターの %1$@ が古すぎます。更新すると開けるようになります。";
+"cardBrowserEngineWouldNotStart" = "組織の設定により、クルーのブラウザーはインストール済みの Chrome か Edge でしか開けませんが、このタスクを実行しているコンピューターで %1$@ が起動しませんでした。";
 "cardBrowserFit" = "合わせる";
 "cardBrowserForward" = "進む";
 "cardBrowserHandFailed" = "%1$@ は今、ブラウザを引き渡せませんでした。";
@@ -5007,6 +5012,8 @@
 "settingsPhoneUsageThere" = "最近のタスクと各モデルの詳細は、%1$@ の「設定 → 使用量」にあります。";
 "settingsPolicyAllowed" = "組織が許可しています。";
 "settingsPolicyBrowser" = "タスクのブラウザー";
+"settingsPolicyBrowserEngine" = "内蔵のブラウザー エンジン";
+"settingsPolicyBrowserEngineOff" = "オフ。クルーのブラウザーはインストール済みの Chrome か Edge でのみ、ブラウザーごとに新しいプロファイルで開きます。";
 "settingsPolicyBrowserOff" = "オフ。クルーは自分のブラウザーで Web ページを開きません。";
 "settingsPolicyDiagnostics" = "診断";
 "settingsPolicyDiagnosticsOff" = "オフ。Infinitary はこのコンピューターからも、ペアリングした電話からも診断を送りません。";

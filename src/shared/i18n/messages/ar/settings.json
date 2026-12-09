@@ -1311,6 +1311,8 @@
   "settingsPhoneUsageThere": "المهام الأخيرة وتفاصيل كل نموذج موجودة في الإعدادات ← الاستخدام على {home}.",
   "settingsPolicyAllowed": "تسمح بها مؤسستك.",
   "settingsPolicyBrowser": "متصفحات المهام",
+  "settingsPolicyBrowserEngine": "محرك المتصفح المدمج",
+  "settingsPolicyBrowserEngineOff": "متوقف. لا يُفتح متصفح الطاقم إلا في Chrome أو Edge مثبّت، بملف تعريف جديد لكل متصفح.",
   "settingsPolicyBrowserOff": "متوقفة. لا يفتح الطاقم أي صفحة ويب في متصفح خاص به.",
   "settingsPolicyDiagnostics": "التشخيص",
   "settingsPolicyDiagnosticsOff": "متوقف. لا يرسل Infinitary أي تشخيص من هذا الحاسوب أو من الهواتف المقترنة به.",

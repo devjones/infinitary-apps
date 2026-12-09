@@ -133,6 +133,11 @@ export class PlacedRequests {
         input,
       )) as InvokeResponse<C>;
     }
+    if (channel === "inf:work:browser-policy") {
+      return {
+        installedOnly: this.options.browsers?.()?.installedOnly?.() === true,
+      } as InvokeResponse<C>;
+    }
     if (channel === "inf:work:private-sites") {
       return {
         sites: this.options.browsers?.()?.privateSiteList?.(asked.task) ?? [],

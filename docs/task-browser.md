@@ -99,6 +99,7 @@ Installed engines send loopback through the guard too, because its request pausi
 WebRTC reaches its peers only through the guard (`disable_non_proxied_udp`), so it never goes around it.
 
 The guard listens on loopback alone, starts when its browser opens and stops when it does, and answers only its own browser: the session signs in with a secret made for that guard, and any other caller is refused before anything is resolved.
+The one exception is the open of an installed browser under the organization's policy key ("Under the organization's policy"): its Chrome's extension installer never answers the guard's sign-in challenge, so the core opens the guard to callers without the sign-in until that open settles, for at most 30 seconds (`admitUnsigned`, `UNSIGNED_INSTALL_MS`), every address check still holding and its sign-in host still asking for the sign-in.
 The browser never answers a sign-in challenge for a page's cross-origin picture, so the host signs the session in once before the page loads, by asking the guard for `GUARD_SIGN_IN_HOST`, which it answers at once and never resolves; every connection after carries the sign-in.
 An unpackaged run may stand in its own resolver with `INFINITARY_TASK_BROWSER_HOSTS`, a JSON map of names to addresses (`hostsLookup`); the guard still checks every answer, so the map can only narrow what a page reaches, and the end-to-end launcher gives every run an empty one, so no page reaches a real network.
 
@@ -966,6 +967,28 @@ It uses its installed browser identity and does not suppress its automation indi
   The host sends every command that prepares a page without waiting for its answer, then lets the page run: Chrome answers some only once the page runs, as for a page a form opens with its answer.
 - The page commands both engines share - the outline, input at a point, a list's option, the pictures and the picture stream, the in-page dropdown rule and the protocol messages the core hears - live in one module (`src/main/host/pageProtocol.ts`).
 - Chrome's protocol has no way to pick a client certificate, so Chrome asks in its own window, where nobody answers.
+
+### Under the organization's policy
+
+When the policy key `disableBuiltInBrowserEngine` is on in the task's effective policy, its home's or the computer the browser runs on (`docs/managed-policy.md`), the built-in engine never opens a task browser: `openInEngine` (`src/main/host/engineChoice.ts`) tries the installed Chrome and Edge in their order and, when neither opens, throws `HostEngineRefused` with the last one's reason instead of falling back.
+The core reads the key before each open, and a read that fails counts as on (`installedOnly`, `src/core/browser/taskBrowserOptions.ts`).
+A computer that runs work reads its own policy and asks its home for the home's key (`inf:work:browser-policy`) before each open, true winning; a home without the `managed-browser-engine` change has no such key.
+That computer keeps the home's last answer, off for an older home, in `home-browser-engine.json` in its data folder for the grant it joined with, its one writer `ComputerBrowsers`; while the home does not answer, and after a restart before the home is heard again, that saved answer stands, and only a home never heard counts as on.
+An older computer that runs work never asks, so its browsers keep the built-in engine until it updates.
+`disableBrowser` wins when both keys are set, since it refuses before any engine is asked.
+
+- Each browser outside the kept profile is its own Chrome or Edge with a fresh profile folder under the app's data (`task-browser-profiles/`), whose one proxy is the browser's connection guard (`--proxy-server`), so the browser's own managed policy reaches it whole, extensions and URL rules included.
+  The folder is removed once that Chrome exits, and every folder left there is removed when the app starts.
+  A kept profile started before the key was on restarts once no browser is open in it; while one is open, a browser that needs the key is refused.
+- Before it starts, the host reads that browser's own managed policy from where the browser reads it (`src/main/host/chrome/chromePolicy.ts`): its Mac configuration profiles, its Windows policy keys (with `reg`, or PowerShell where `reg` is blocked, as the app's own policy is read: `readRegistryKey`, `src/core/policy/readPolicy.ts`) or its Linux `policies/managed` folder.
+  `ExtensionSettings` is read from a JSON file or profile, or from the registry's string value holding JSON, and an entry naming several ids separated by commas forces each.
+  `RemoteDebuggingAllowed` set to `false` refuses at once, since the browser would never answer its pipe.
+  Each extension it force-installs (`ExtensionInstallForcelist`, or `ExtensionSettings` with `force_installed`) must be running or installed in the profile within 30 seconds before the browser's first page; past that the open is refused naming the extension, its Chrome and folder go, and no other installed browser is tried, so a page never opens without the organization's extension (the captain's answer to INF-10824's review).
+  Its installer reaches the update and download servers through the guard's unsigned window ("Where a page may go"), so an update server the guard refuses, such as one on a private network not on the captain's list, leaves the extension missing.
+  An extension's own pages and workers are let run and never driven or policed.
+- A download goes through the browser's own download handling (`Browser.setDownloadBehavior` `default`, with events), so the organization's download rules apply, and lands where the core says once it completes.
+- The refusal names the organization and the reason: the crewmate's tool answer says it in English (`src/core/browser/engineRefusal.ts`), and the browser view says it in the captain's language when they open the page again or open a project page.
+- A journey or test sets the browser's policy through `installed-browsers/<chrome|edge>/*.json` in its stand-in policy folder; a packaged app never reads it.
 
 ## The record and the evidence
 

@@ -623,6 +623,11 @@
 "cardBrowserControlName" = "%2$@。%1$@";
 "cardBrowserCopyAddress" = "複製網頁網址";
 "cardBrowserCrewmateCannotSee" = "船員看不到這個網頁。";
+"cardBrowserEngineDebuggingOff" = "你的組織只允許在已安裝的 Chrome 或 Edge 中開啟船員的瀏覽器，而組織對 %1$@ 的原則關閉了船員的瀏覽器所需的遠端偵錯（RemoteDebuggingAllowed）。";
+"cardBrowserEngineExtensionMissing" = "你的組織只允許在已安裝的 Chrome 或 Edge 中開啟船員的瀏覽器，而組織原則在 %1$@ 中安裝的擴充功能 %2$@ 沒有及時啟動。";
+"cardBrowserEngineNotInstalled" = "你的組織只允許在已安裝的 Chrome 或 Edge 中開啟船員的瀏覽器，而執行這項任務的電腦上兩者都沒有。";
+"cardBrowserEngineTooOld" = "你的組織只允許在已安裝的 Chrome 或 Edge 中開啟船員的瀏覽器，而執行這項任務的電腦上的 %1$@ 版本太舊。更新後即可開啟瀏覽器。";
+"cardBrowserEngineWouldNotStart" = "你的組織只允許在已安裝的 Chrome 或 Edge 中開啟船員的瀏覽器，而執行這項任務的電腦上的 %1$@ 沒有啟動。";
 "cardBrowserFit" = "符合大小";
 "cardBrowserForward" = "下一頁";
 "cardBrowserHandFailed" = "%1$@ 現在無法交出瀏覽器。";
@@ -5007,6 +5012,8 @@
 "settingsPhoneUsageThere" = "最近的任務和各模型的詳細資料在 %1$@ 上的「設定 → 用量」。";
 "settingsPolicyAllowed" = "你的組織允許。";
 "settingsPolicyBrowser" = "任務瀏覽器";
+"settingsPolicyBrowserEngine" = "內建瀏覽器引擎";
+"settingsPolicyBrowserEngineOff" = "已關閉。船員的瀏覽器只在已安裝的 Chrome 或 Edge 中開啟，每個瀏覽器使用一個新的設定檔。";
 "settingsPolicyBrowserOff" = "已關閉。船員不會在自己的瀏覽器中開啟任何網頁。";
 "settingsPolicyDiagnostics" = "診斷";
 "settingsPolicyDiagnosticsOff" = "已關閉。Infinitary 不會從這台電腦或與它配對的手機傳送診斷。";

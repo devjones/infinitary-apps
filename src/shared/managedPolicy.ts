@@ -36,6 +36,7 @@ export const POLICY_KEY_RULES = {
   disablePersonalResources: { kind: "switch" },
   disableClaudePluginSkills: { kind: "switch" },
   disableRepositorySkills: { kind: "switch" },
+  disableBuiltInBrowserEngine: { kind: "switch" },
 } as const satisfies PolicyRules;
 export type ManagedPolicyKey = keyof typeof POLICY_KEY_RULES;
 
@@ -331,6 +332,8 @@ export function policyKeyTitle(key: ManagedPolicyKey): string {
       return m.settingsPolicyPluginSkills();
     case "disableRepositorySkills":
       return m.settingsPolicyRepositorySkills();
+    case "disableBuiltInBrowserEngine":
+      return m.settingsPolicyBrowserEngine();
   }
 }
 

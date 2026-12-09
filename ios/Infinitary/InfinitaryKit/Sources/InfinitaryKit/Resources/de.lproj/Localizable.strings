@@ -623,6 +623,11 @@
 "cardBrowserControlName" = "%2$@. %1$@";
 "cardBrowserCopyAddress" = "Seitenadresse kopieren";
 "cardBrowserCrewmateCannotSee" = "Das Crewmitglied sieht diese Seite nicht.";
+"cardBrowserEngineDebuggingOff" = "Deine Organisation lässt den Browser der Crew nur in einem installierten Chrome oder Edge öffnen, und ihre Richtlinie für %1$@ schaltet das Remote-Debugging aus, das der Browser der Crew braucht (RemoteDebuggingAllowed).";
+"cardBrowserEngineExtensionMissing" = "Deine Organisation lässt den Browser der Crew nur in einem installierten Chrome oder Edge öffnen, und die Erweiterung %2$@, die ihre Richtlinie in %1$@ installiert, ist nicht rechtzeitig gestartet.";
+"cardBrowserEngineNotInstalled" = "Deine Organisation lässt den Browser der Crew nur in einem installierten Chrome oder Edge öffnen, und der Computer, auf dem diese Aufgabe läuft, hat keinen von beiden.";
+"cardBrowserEngineTooOld" = "Deine Organisation lässt den Browser der Crew nur in einem installierten Chrome oder Edge öffnen, und %1$@ auf dem Computer, auf dem diese Aufgabe läuft, ist zu alt. Nach einem Update öffnet sich der Browser.";
+"cardBrowserEngineWouldNotStart" = "Deine Organisation lässt den Browser der Crew nur in einem installierten Chrome oder Edge öffnen, und %1$@ auf dem Computer, auf dem diese Aufgabe läuft, ist nicht gestartet.";
 "cardBrowserFit" = "Einpassen";
 "cardBrowserForward" = "Vorwärts";
 "cardBrowserHandFailed" = "%1$@ konnte den Browser gerade nicht übergeben.";
@@ -5007,6 +5012,8 @@
 "settingsPhoneUsageThere" = "Letzte Aufgaben und die Details zu jedem Modell stehen unter Einstellungen → Nutzung auf %1$@.";
 "settingsPolicyAllowed" = "Von deiner Organisation erlaubt.";
 "settingsPolicyBrowser" = "Aufgabenbrowser";
+"settingsPolicyBrowserEngine" = "Eingebaute Browser-Engine";
+"settingsPolicyBrowserEngineOff" = "Aus. Der Browser der Crew öffnet sich nur in einem installierten Chrome oder Edge, für jeden Browser in einem neuen Profil.";
 "settingsPolicyBrowserOff" = "Aus. Die Crew öffnet keine Webseite in einem eigenen Browser.";
 "settingsPolicyDiagnostics" = "Diagnose";
 "settingsPolicyDiagnosticsOff" = "Aus. Infinitary sendet keine Diagnose von diesem Computer oder den damit gekoppelten Telefonen.";

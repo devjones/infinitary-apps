@@ -1206,6 +1206,8 @@
   "settingsPhoneUsageThere": "최근 작업과 모델별 세부 정보는 {home}의 설정 → 사용량에 있어요.",
   "settingsPolicyAllowed": "조직에서 허용했어요.",
   "settingsPolicyBrowser": "작업 브라우저",
+  "settingsPolicyBrowserEngine": "내장 브라우저 엔진",
+  "settingsPolicyBrowserEngineOff": "꺼짐. 크루의 브라우저는 설치된 Chrome이나 Edge에서만, 브라우저마다 새 프로필로 열려요.",
   "settingsPolicyBrowserOff": "꺼짐. 크루는 자체 브라우저로 웹 페이지를 열지 않아요.",
   "settingsPolicyDiagnostics": "진단",
   "settingsPolicyDiagnosticsOff": "꺼짐. Infinitary는 이 컴퓨터와 연결된 휴대폰에서 진단을 보내지 않아요.",

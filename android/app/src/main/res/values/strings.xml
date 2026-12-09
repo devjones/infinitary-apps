@@ -741,6 +741,11 @@
     <string name="cardBrowserControlName">%2$s. %1$s</string>
     <string name="cardBrowserCopyAddress">Copy page address</string>
     <string name="cardBrowserCrewmateCannotSee">The crewmate cannot see this page.</string>
+    <string name="cardBrowserEngineDebuggingOff">Your organization lets the crew\'s browser open only in an installed Chrome or Edge, and its policy for %1$s turns off the remote debugging the crew\'s browser needs (RemoteDebuggingAllowed).</string>
+    <string name="cardBrowserEngineExtensionMissing">Your organization lets the crew\'s browser open only in an installed Chrome or Edge, and the extension %2$s that its policy installs in %1$s did not start in time.</string>
+    <string name="cardBrowserEngineNotInstalled">Your organization lets the crew\'s browser open only in an installed Chrome or Edge, and the computer that runs this task has neither.</string>
+    <string name="cardBrowserEngineTooOld">Your organization lets the crew\'s browser open only in an installed Chrome or Edge, and %1$s on the computer that runs this task is too old. Updating it lets the browser open.</string>
+    <string name="cardBrowserEngineWouldNotStart">Your organization lets the crew\'s browser open only in an installed Chrome or Edge, and %1$s on the computer that runs this task did not start.</string>
     <string name="cardBrowserFit">Fit</string>
     <string name="cardBrowserForward">Forward</string>
     <string name="cardBrowserHandFailed">%1$s could not hand the browser over right now.</string>
@@ -5777,6 +5782,8 @@
     <string name="settingsPhoneUsageThere">Recent tasks and each model\'s detail are in Settings → Usage on %1$s.</string>
     <string name="settingsPolicyAllowed">Allowed by your organization.</string>
     <string name="settingsPolicyBrowser">Task browsers</string>
+    <string name="settingsPolicyBrowserEngine">Built-in browser engine</string>
+    <string name="settingsPolicyBrowserEngineOff">Off. The crew\'s browser opens only in an installed Chrome or Edge, in a fresh profile for each browser.</string>
     <string name="settingsPolicyBrowserOff">Off. The crew opens no web page in a browser of its own.</string>
     <string name="settingsPolicyDiagnostics">Diagnostics</string>
     <string name="settingsPolicyDiagnosticsOff">Off. Infinitary sends no Diagnostics from this computer or the phones paired with it.</string>

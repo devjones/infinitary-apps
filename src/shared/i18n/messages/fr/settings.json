@@ -1248,6 +1248,8 @@
   "settingsPhoneUsageThere": "Les tâches récentes et le détail de chaque modèle se trouvent dans Réglages → Utilisation sur {home}.",
   "settingsPolicyAllowed": "Autorisé par votre organisation.",
   "settingsPolicyBrowser": "Navigateurs des tâches",
+  "settingsPolicyBrowserEngine": "Moteur de navigateur intégré",
+  "settingsPolicyBrowserEngineOff": "Désactivé. Le navigateur de l’équipage ne s’ouvre que dans un Chrome ou un Edge installé, avec un nouveau profil pour chaque navigateur.",
   "settingsPolicyBrowserOff": "Désactivés. L’équipage n’ouvre aucune page web dans un navigateur à lui.",
   "settingsPolicyDiagnostics": "Diagnostics",
   "settingsPolicyDiagnosticsOff": "Désactivés. Infinitary n’envoie aucun diagnostic depuis cet ordinateur ni depuis les téléphones associés.",
