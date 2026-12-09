@@ -1,7 +1,9 @@
 package com.getinfinitary.app
 
 import android.app.Application
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -38,8 +40,8 @@ import java.io.File
 
 /**
  * The Android app's first screens, from INF-10375's ask: joining a computer, and Home's card row with choices shown at
- * the tap. Home reads a stand-in computer holding the iPhone kit's own Home fixture through the real session. Each test
- * also takes the screen's picture in light and dark, in Arabic and at 200% text, into `build/outputs/roborazzi`.
+ * the tap. Home reads a stand-in computer holding the iPhone kit's own Home fixture through the real session. A test
+ * that names a picture takes it into `build/outputs/roborazzi`; together they cover light and dark, Arabic and 200% text.
  *
  * Robolectric has no System WebView, so a card's body is not drawn here; the emulator's live run shows it.
  */
@@ -123,6 +125,24 @@ class PhoneScreensTest {
         compose.onNodeWithText(PhoneMessages.`phoneCardsPagerPosition`(`position` = "1", `total` = "2")).assertIsDisplayed()
         compose.onNodeWithTag("reach-line").assertDoesNotExist()
         picture("home-light")
+    }
+
+    /**
+     * INF-10335's answer on graphics across phones: card bodies are capped by the phone's memory class. The neighbour
+     * whose edge shows is composed by the pager either way, so the cap must hold its body back on a low-memory phone.
+     */
+    @Test fun aLowMemoryPhoneHoldsBackTheNeighboursBody() {
+        val activities = context.getSystemService(android.app.ActivityManager::class.java)
+        org.robolectric.Shadows.shadowOf(activities).setMemoryClass(128)
+        inReach(StandInComputer())
+        compose.onAllNodesWithTag("card-body-held").assertCountEquals(1)
+    }
+
+    @Test fun aPhoneWithMoreMemoryKeepsTheNeighboursBody() {
+        val activities = context.getSystemService(android.app.ActivityManager::class.java)
+        org.robolectric.Shadows.shadowOf(activities).setMemoryClass(256)
+        inReach(StandInComputer())
+        compose.onAllNodesWithTag("card-body-held").assertCountEquals(0)
     }
 
     @Test @Config(qualifiers = "+night") fun homeInDark() {

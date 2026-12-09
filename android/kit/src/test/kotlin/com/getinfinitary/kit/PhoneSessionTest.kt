@@ -2,6 +2,7 @@ package com.getinfinitary.kit
 
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
@@ -191,6 +192,43 @@ class PhoneSessionTest {
         assertEquals("c-chart", h.session.changeNotice.value?.place)
     }
 
+    /** The design skill's Android section: the soft tap plays on the iPhone's moments only, a sent choice or reply. */
+    @Test fun aSentChoiceTapsOnceAndASeenChangeTapsNone() = runTest {
+        val h = harness()
+        val computer = h.computer()
+        h.session.start()
+        runCurrent()
+        h.welcome(computer, 0, "reload")
+        h.answer(computer)
+        var taps = 0
+        backgroundScope.launch { h.session.taps.collect { taps += 1 } }
+        runCurrent()
+
+        fun answerLast() {
+            computer.frame("t" to "result", "id" to computer.invokes.last()["id"].whole, "ok" to true, "value" to null)
+            runCurrent()
+        }
+        backgroundScope.launch {
+            runCatching {
+                h.session.change(PhoneIntent.Kind.Seen("c-chart", "life-chart-1", "u-1"), PhoneCardRequest.`seenUpdate`,
+                    listOf(PhoneJson.obj("id" to JsonPrimitive("c-chart"), "updateId" to JsonPrimitive("u-1"))))
+            }
+        }
+        runCurrent()
+        answerLast()
+        assertEquals("Showing an updated card plays no tap", 0, taps)
+
+        backgroundScope.launch {
+            runCatching {
+                h.session.change(PhoneIntent.Kind.Choose("c-chart", "life-chart-1", "offer-chart-1"), PhoneCardRequest.`act`,
+                    listOf(JsonPrimitive("c-chart"), JsonPrimitive("publish")))
+            }
+        }
+        runCurrent()
+        answerLast()
+        assertEquals("A sent choice plays one tap", 1, taps)
+    }
+
     @Test fun aChangeWhileOutOfReachIsRefusedWithTheReachWords() = runTest {
         val h = harness()
         h.session.start()
@@ -198,6 +236,33 @@ class PhoneSessionTest {
         val refused = runCatching { h.session.change(PhoneCardRequest.`close`, listOf(JsonPrimitive("c-chart"))) }.exceptionOrNull()
         assertEquals(PhoneError.Unavailable, refused)
         assertEquals(PhoneMessages.`phoneSessionOutOfReach`(), h.session.changeRefusal)
+    }
+
+    /** Review finding: a dial that opened just after the round's limit closed its channel crashed the app. */
+    @Test fun aDialThatOpensAfterTheRoundsLimitIsClosedAndNothingCrashes() = runTest {
+        val late = Computer()
+        val session = PhoneSession(
+            mac = mac.copy(addresses = listOf("192.168.1.20:47623", "192.168.1.21:47623")),
+            dialer = { address ->
+                if (address.startsWith("192.168.1.20")) throw PhoneSocketEnded(null)
+                // Opens at the limit's own moment, but after the limit's turn: the channel is closed by then.
+                kotlinx.coroutines.delay(PhoneSession.DIAL_LIMIT_MS)
+                kotlinx.coroutines.yield()
+                late
+            },
+            scope = backgroundScope,
+            appVersion = "1.0.0",
+            now = { testScheduler.currentTime },
+            wall = { testScheduler.currentTime },
+            random = { 1.0 },
+            decoding = StandardTestDispatcher(testScheduler),
+        )
+        session.start()
+        advanceTimeBy(PhoneSession.DIAL_LIMIT_MS + 1)
+        runCurrent()
+        assertEquals("The late socket is closed, never kept", 1001, late.cancelled)
+        assertTrue(late.sent.isEmpty())
+        assertEquals(PhoneReach.Lost, session.reach.value)
     }
 
     @Test fun roundsWaitLongerEachTimeUpToFourteenSeconds() {

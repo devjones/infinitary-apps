@@ -14,16 +14,13 @@ import kotlinx.serialization.json.JsonObject
 class PhoneFrame private constructor(
     val frame: JsonObject,
     private val cards: Result<List<PhoneCard>>?,
-    /** The thread the parsing ran on, kept so a test can show the decoding left the session's own thread. */
-    val parsedOn: Thread = Thread.currentThread(),
 ) {
     val kind: String? get() = frame["t"].text
 
     fun cards(): List<PhoneCard> = cards?.getOrThrow() ?: throw PhoneError.InvalidReply
 
     companion object {
-        /** Parses `text` on a worker thread; `reads` maps each read the session waits for to its channel. */
-        /** Decodes off the session's thread, so a long frame never stalls a swipe. */
+        /** Parses `text` on a worker thread, so a long frame never stalls a swipe; `reads` maps each read the session waits for to its channel. */
         suspend fun decode(text: String, reads: Map<Int, String>, on: CoroutineDispatcher = Dispatchers.Default): PhoneFrame =
             withContext(on) { read(text, reads) }
 

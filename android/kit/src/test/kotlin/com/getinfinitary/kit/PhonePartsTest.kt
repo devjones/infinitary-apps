@@ -1,6 +1,8 @@
 package com.getinfinitary.kit
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Test
@@ -36,5 +38,15 @@ class PhonePartsTest {
         assertEquals("{}", PhoneParts().also { it.read("""{"t":"parts","bytes":2}""") }.read("{}"))
         assertThrows(PhoneError.InvalidReply::class.java) { PhoneParts().read("""{"t":"parts","bytes":${PhoneContract.maxFrameBytes + 1}}""") }
         assertThrows(PhoneError.InvalidReply::class.java) { PhoneParts().read("""{"t":"parts"}""") }
+    }
+
+    /** Review finding: the frame limit counts UTF-8 bytes, so a frame of two-byte letters at the limit's length is refused. */
+    @Test fun theFrameLimitCountsBytesNotCharacters() {
+        val limit = 12
+        assertFalse(overLimit("a".repeat(12), limit))
+        assertTrue("Twelve letters of two bytes each are 24 bytes", overLimit("é".repeat(12), limit))
+        assertFalse(overLimit("é".repeat(6), limit))
+        assertTrue("Four emoji are 16 bytes", overLimit("😀".repeat(4), limit))
+        assertFalse(overLimit("😀".repeat(3), limit))
     }
 }

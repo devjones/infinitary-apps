@@ -20,7 +20,6 @@ class PhoneCard private constructor(val value: JsonObject) {
     val author: String get() = value["author"].text!!
     val meta: String? get() = value["meta"].text
     val body: String get() = value["body"].text!!
-    val isFirstmateOwn: Boolean get() = author == "firstmate" && meta == "firstmate"
     val taskId: String? get() = value["taskId"].text
     val reviewTaskId: String? get() = value["reviewTaskId"].text
     val awaiting: String? get() = value["awaiting"].text
@@ -32,13 +31,6 @@ class PhoneCard private constructor(val value: JsonObject) {
     val actions: List<JsonElement> get() = value["actions"].list
     val isPast: Boolean get() = !value["ending"].isNull
     val minimized: Boolean get() = value["minimized"].flag
-
-    /** Who answers a reply under it, as the Mac's `cardAnswerer`: the first mate, or the crewmate of the card's task. */
-    val takesReplies: Boolean
-        get() = value["replies"] != JsonPrimitive(false) && (
-            author == "firstmate" || value["answeredBy"].text == "firstmate" ||
-                ((author == "crewmate" || value["answeredBy"].text == "crewmate") && taskId != null)
-            )
 
     /** A copy with one field the intent layer folded in, never one the computer sent. */
     fun with(key: String, field: JsonElement): PhoneCard = PhoneCard(JsonObject(value + (key to field)))

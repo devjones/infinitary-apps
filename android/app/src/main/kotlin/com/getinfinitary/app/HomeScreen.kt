@@ -83,6 +83,7 @@ import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlin.math.abs
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
@@ -101,9 +102,8 @@ fun HomeScreen(home: PhoneHome, session: PhoneSession) {
     val frosted = rememberFrost()
     var settings by rememberSaveable { mutableStateOf(false) }
 
-    // The one soft tap: the computer accepted a change, or came back after the words said out of reach.
     LaunchedEffect(session) {
-        session.accepted.collect {
+        session.taps.collect {
             view.performHapticFeedback(if (Build.VERSION.SDK_INT >= 30) HapticFeedbackConstants.CONFIRM else HapticFeedbackConstants.VIRTUAL_KEY)
         }
     }
@@ -202,8 +202,9 @@ private fun since(context: Context, at: Long): String {
 }
 
 /**
- * Home's row of cards: one card shown, the previous and next cards' edges at its sides, and a pager under it. Each card
- * keeps its body while it is the one shown or, where the phone's memory class allows, one of its neighbours.
+ * Home's row of cards: one card shown, the previous and next cards' edges at its sides, and a pager under it. A card
+ * keeps its body only while it is the one shown or, where the phone's memory class allows, one of its neighbours; the
+ * pager composes the neighbours whose edges show either way, so the cap is held here, not by the pager.
  */
 @Composable
 private fun CardRow(session: PhoneSession, stage: List<PhoneCard>, modifier: Modifier) {
@@ -232,7 +233,9 @@ private fun CardRow(session: PhoneSession, stage: List<PhoneCard>, modifier: Mod
             modifier = Modifier.weight(1f).widthIn(max = 576.dp).testTag("card-row"),
         ) { index ->
             val card = stage[index]
-            key(card.id) { CardPage(session, card, shown = pager.currentPage == index) }
+            key(card.id) {
+                CardPage(session, card, shown = pager.currentPage == index, keepsBody = abs(pager.currentPage - index) <= neighbours)
+            }
         }
         if (stage.size > 1) {
             Row(Modifier.height(48.dp).testTag("card-pager"), verticalAlignment = Alignment.CenterVertically) {
@@ -256,7 +259,7 @@ private fun CardRow(session: PhoneSession, stage: List<PhoneCard>, modifier: Mod
  * thread. A choice, a reply and putting the card aside show at the tap; a refusal takes them back with the computer's words.
  */
 @Composable
-private fun CardPage(session: PhoneSession, card: PhoneCard, shown: Boolean) {
+private fun CardPage(session: PhoneSession, card: PhoneCard, shown: Boolean, keepsBody: Boolean) {
     val palette = LocalPalette.current
     val dark = LocalDark.current
     val context = LocalContext.current
@@ -312,7 +315,7 @@ private fun CardPage(session: PhoneSession, card: PhoneCard, shown: Boolean) {
 
     fun send() {
         val text = reply.trim()
-        if (text.isEmpty()) return
+        if (!PhoneCard.canSendReply(text)) return
         val before = PhoneIntentLedger.captainMessages(threads[card.id])
         drafts.type(card.id, "")
         session.launch {
@@ -359,12 +362,19 @@ private fun CardPage(session: PhoneSession, card: PhoneCard, shown: Boolean) {
             }
         }
         val bodyHeight = if (height > 0) height.dp else 48.dp
-        if (CardBody.supported) AndroidView(
+        // A revision keeps the card's id, and the body is built with the card it mounts, so a revised body, actions,
+        // ending or marks build the body again; the drafts' fill carries the answers already given across.
+        // A card past the cap holds its body's last height with no page, so the row keeps its place without a WebView.
+        if (!keepsBody) Box(Modifier.fillMaxWidth().height(bodyHeight).testTag("card-body-held"))
+        else if (CardBody.supported) key(card.body, card.actions, card.isPast, card.value["changes"]) { AndroidView(
             modifier = Modifier.fillMaxWidth().height(bodyHeight).padding(horizontal = PhoneTheme.space4).testTag("card-body"),
             factory = { viewContext ->
                 CardBody(viewContext, card, dark, drafts.fill(card.id), object : CardBody.Events {
                     override fun drawn(height: Int) { bodyDrawn(height) }
-                    override fun answers(reading: JsonElement) { bodyRead(reading) }
+                    override fun answers(reading: JsonElement) {
+                        bodyRead(reading)
+                        if (!card.isPast) reading["answers"]?.let { drafts.read(card.id, it) }
+                    }
                     override fun draft(text: String) { drafts.type(card.id, text) }
                     override fun link(uri: android.net.Uri) { runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, uri)) } }
                     override fun notice(words: String) { session.say(words, card.id) }
@@ -372,10 +382,13 @@ private fun CardPage(session: PhoneSession, card: PhoneCard, shown: Boolean) {
                         PhoneIntent.Kind.Choose(card.id, card.lifecycleId, card.offerId), PhoneCardRequest.`act`,
                         listOf(JsonPrimitive(card.id), JsonPrimitive(id), JsonPrimitive("frame"), value, submission()),
                     )
-                }, scope)
+                }, scope).also { body ->
+                    // Every body of a live card writes its answers to the card's draft and takes another screen's picks.
+                    if (!card.isPast) body.detach = drafts.attach(card.id) { body.fill(it) }
+                }
             },
-            onRelease = { it.close() },
-        )
+            onRelease = { it.detach?.invoke(); it.close() },
+        ) }
         val actions = card.actions
         if (actions.isNotEmpty()) {
             Row(

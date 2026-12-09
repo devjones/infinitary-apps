@@ -48,7 +48,7 @@ internal class OkHttpPhoneSocket(private val maxBytes: Int) : PhoneSocket {
         override fun onOpen(webSocket: WebSocket, response: Response) { open.complete(Unit) }
 
         override fun onMessage(webSocket: WebSocket, text: String) {
-            if (text.length > maxBytes) { end(PhoneError.InvalidReply); webSocket.cancel(); return }
+            if (overLimit(text, maxBytes)) { end(PhoneError.InvalidReply); webSocket.cancel(); return }
             messages.trySend(text)
         }
 
@@ -98,4 +98,27 @@ internal class OkHttpPhoneSocket(private val maxBytes: Int) : PhoneSocket {
         if (!socket.close(code, null)) socket.cancel()
         end(null)
     }
+}
+
+/**
+ * Whether `text` is longer than `maxBytes` once written as UTF-8, the unit the contract's frame limit counts: a frame of
+ * characters wider than one byte passes a character count up to three times the limit.
+ */
+internal fun overLimit(text: String, maxBytes: Int): Boolean {
+    // No UTF-16 unit writes as more than three UTF-8 bytes, so a short frame needs no count.
+    if (text.length.toLong() * 3 <= maxBytes) return false
+    var bytes = 0L
+    var index = 0
+    while (index < text.length) {
+        val unit = text[index]
+        bytes += when {
+            unit.code < 0x80 -> 1
+            unit.code < 0x800 -> 2
+            Character.isHighSurrogate(unit) && index + 1 < text.length && Character.isLowSurrogate(text[index + 1]) -> { index += 1; 4 }
+            else -> 3
+        }
+        if (bytes > maxBytes) return true
+        index += 1
+    }
+    return false
 }

@@ -93,14 +93,14 @@ class CardBody(
         destroy()
     }
 
-    /** Puts another screen's answers in the body; true when it took them. */
-    fun fill(answers: JsonElement) {
-        if (!closed) evaluateJavascript("window.phoneCard?.fill(${PhoneJson.write(answers)})", null)
-    }
+    /** Lets the card's draft go of this body; set by whoever attached it. */
+    var detach: (() -> Unit)? = null
 
-    /** The finger moved the card the press began on, which the page cannot tell. */
-    fun pressMoved() {
-        if (!closed) evaluateJavascript("window.phoneCard?.pressMoved()", null)
+    /** Puts another screen's answers in the body; true when it took them, false once the body closed. */
+    fun fill(answers: JsonElement): Boolean {
+        if (closed) return false
+        evaluateJavascript("window.phoneCard?.fill(${PhoneJson.write(answers)})", null)
+        return true
     }
 
     private fun mount() {

@@ -1,9 +1,6 @@
 package com.getinfinitary.kit
 
 import kotlinx.coroutines.CancellableContinuation
-import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -40,10 +37,6 @@ class PinnedTransport(private val pin: String, private val phone: PhoneIdentity,
     enum class Purpose { Pairing, Connection }
 
     private val rejectedPin = AtomicBoolean(false)
-    private val answeredPreflight = AtomicBoolean(false)
-
-    /** True once a route answered the non-mutating preflight and the one-use pairing POST started on it. */
-    val preflightAnswered: Boolean get() = answeredPreflight.get()
 
     /** True once the computer presented a key whose pin is not the one this transport trusts. */
     val pinRejected: Boolean get() = rejectedPin.get()
@@ -120,7 +113,6 @@ class PinnedTransport(private val pin: String, private val phone: PhoneIdentity,
                 if (error is kotlinx.coroutines.CancellationException) throw error
                 continue
             }
-            answeredPreflight.set(true)
             try {
                 return pair(link, address, name, again = false)
             } catch (error: Exception) {
@@ -161,16 +153,6 @@ class PinnedTransport(private val pin: String, private val phone: PhoneIdentity,
         val id = result["deviceId"].text
         if (result["kind"].text != "view" || id.isNullOrEmpty() || id.length > 64) throw PhoneError.InvalidReply
         return JoinedMac(addresses = link.routes, pin = link.pin, deviceId = id, name = link.computer)
-    }
-
-    /**
-     * Whether the computer answers at one of `addresses`, by the same pinned, non-mutating check a join sends first. It
-     * opens no session; every address is tried at once, so one that times out does not hide one that answers.
-     */
-    suspend fun answers(addresses: List<String>): Boolean = coroutineScope {
-        addresses.mapNotNull { runCatching { JoinLink.url(it, PhoneContract.connectionPath) }.getOrNull() }
-            .map { url -> async { runCatching { execute(Request.Builder().url(url).build()).use { it.code == 426 } }.getOrDefault(false) } }
-            .awaitAll().any { it }
     }
 
     /** Opens the computer's WebSocket at `address`; returns once the pinned TLS, the phone's key and the upgrade passed. */

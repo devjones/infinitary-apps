@@ -114,9 +114,9 @@ class PhoneSession(
     private val _shownCard = MutableStateFlow<String?>(null)
     /** A card another screen showed, which Home turns to. */
     val shownCard: StateFlow<String?> = _shownCard.asStateFlow()
-    private val _accepted = MutableSharedFlow<Unit>(extraBufferCapacity = 8)
-    /** Each time the computer accepted a change, and each return after the words said out of reach: the one soft tap. */
-    val accepted: SharedFlow<Unit> = _accepted.asSharedFlow()
+    private val _taps = MutableSharedFlow<Unit>(extraBufferCapacity = 8)
+    /** The one soft tap, on the iPhone's moments: a choice or reply sent, and a return after the words said out of reach. */
+    val taps: SharedFlow<Unit> = _taps.asSharedFlow()
 
     /** Each open card's unsent answers, words and notes, shared through a computer that keeps drafts. */
     val drafts = PhoneCardDrafts(
@@ -128,7 +128,6 @@ class PhoneSession(
 
     /** What the computer's welcome said it takes; each is a contract change name or folded into a major. */
     var homeReadsSkips = false; private set
-    var homeTakesChoiceAttachments = false; private set
     var cardNotes = false; private set
     private var homeKeepsDrafts = false
     /** The computer's contract major is below this phone's, so a reads-only phone names the computer as the side to update. */
@@ -167,7 +166,6 @@ class PhoneSession(
     private val ready = mutableSetOf<String>()
     private val owed = mutableSetOf<String>()
     private val calls = mutableMapOf<Int, Pair<Boolean, CancellableContinuation<JsonElement>>>()
-    private var discoveries: List<String> = emptyList()
     private var refused = 0
     private var removed = false
     private var generation = 0
@@ -193,8 +191,6 @@ class PhoneSession(
     /** Why the last connection that opened ended, for the tests. */
     enum class Cut { Unanswered, Quiet, Failed }
     var lastCut: Cut? = null; private set
-    /** How many welcomes this session read, and how many first reads it sent, for the tests. */
-    val welcomeCount: Int get() = welcomes
 
     private class HeldCatchUp(val cards: List<PhoneCard>) {
         var cardsChanged = false
@@ -235,8 +231,6 @@ class PhoneSession(
         setContact(PhoneReach.Lost)
     }
 
-    /** Addresses a nearby computer announced; dialed beside the saved ones, never trusted without the pin. */
-    fun found(addresses: List<String>) { discoveries = addresses.toSortedSet().toList() }
 
     private fun alive(current: Int) = scope.isActive && !removed && current == generation
 
@@ -250,7 +244,7 @@ class PhoneSession(
             // Out of reach stays while later rounds try again on their own; a reopen says it is reaching.
             if (attempt == 0 || woken) setContact(PhoneReach.Reaching)
             woken = false
-            val dialed = dial(PhoneAddresses.preferred(_mac.value.addresses + discoveries), current)
+            val dialed = dial(PhoneAddresses.preferred(_mac.value.addresses), current)
             if (!alive(current)) { dialed?.second?.cancel(); return }
             if (dialed != null && serve(dialed.first, dialed.second, current)) { attempt = 0; continue }
             if (!alive(current)) return
@@ -272,7 +266,9 @@ class PhoneSession(
         val attempts = addresses.map { address ->
             scope.launch {
                 if (!PhoneAddresses.isPrivate(address) && addresses.any(PhoneAddresses::isPrivate)) delay(PRIVATE_LEAD_MS)
-                outcome.send(address to runCatching { dialer.open(address) })
+                val result = runCatching { dialer.open(address) }
+                // The limit may close the channel while this dial was still opening: a socket nobody can receive is closed.
+                if (outcome.trySend(address to result).isFailure) result.getOrNull()?.cancel(1001)
             }
         }
         val limit = scope.launch { delay(DIAL_LIMIT_MS); outcome.close() }
@@ -518,7 +514,6 @@ class PhoneSession(
         homeLeavesClosed = folded || PhoneContract.boardWithoutClosed in changes
         homeReadsSkips = PhoneContract.cardAnswerSkipped in changes
         homeKeepsDrafts = PhoneContract.cardDrafts in changes
-        homeTakesChoiceAttachments = PhoneContract.choiceAttachments in changes
         homeHearsShown = PhoneContract.catchUpShown in changes
         setContact(PhoneReach.Reaching)
         // A replay brings every push the phone missed, so what it holds is current once the replay is read; only reads a
@@ -640,7 +635,7 @@ class PhoneSession(
         if (!reachReads.all { it in ready }) return
         val reached = contact != PhoneReach.InReach
         setContact(PhoneReach.InReach)
-        if (missed) { missed = false; _accepted.tryEmit(Unit) }
+        if (missed) { missed = false; _taps.tryEmit(Unit) }
         if (reached) {
             reaches += 1
             readDrafts()
@@ -716,11 +711,11 @@ class PhoneSession(
      */
     suspend fun change(kind: PhoneIntent.Kind, channel: PhoneCardRequest, args: List<JsonElement>, restore: (() -> Unit)? = null): JsonElement {
         val id = ledger.add(kind, wall())
+        if (kind is PhoneIntent.Kind.Choose || kind is PhoneIntent.Kind.Reply) _taps.tryEmit(Unit)
         refold()
         try {
             val value = invoke(channel.raw, changes = true, args)
             ledger.accept(id)
-            _accepted.tryEmit(Unit)
             refold()
             return value
         } catch (error: Throwable) {
@@ -843,8 +838,6 @@ class PhoneSession(
         _threads.value = PhoneIntentFold.threads(syncedThreads, ledger.intents)
     }
 
-    /** The changes this phone's pending ledger still shows over the computer's snapshot, for the tests. */
-    val pendingIntents: List<PhoneIntent> get() = ledger.intents
 
     companion object {
         /** Two missed heartbeats: In reach may stay this long on a quiet connection. */

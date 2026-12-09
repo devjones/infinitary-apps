@@ -3,6 +3,7 @@ package com.getinfinitary.kit
 import kotlinx.coroutines.runBlocking
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
+import mockwebserver3.SocketEffect
 import okhttp3.tls.HandshakeCertificates
 import okhttp3.tls.HeldCertificate
 import org.junit.After
@@ -100,6 +101,18 @@ class PairingTest {
         val again = server.takeRequest()
         assertEquals(true, PhoneJson.parse(again.body!!.utf8())["again"].bool)
         assertEquals(5, server.requestCount)
+    }
+
+    /**
+     * A pairing POST the computer may have taken is never sent twice: when its connection drops, the join ends. A
+     * transport that sent it again on a new connection would reach the 201 waiting behind it and join.
+     */
+    @Test fun aPostWhoseConnectionDropsIsNotSentAgain() {
+        server.enqueue(reply(426))
+        server.enqueue(MockResponse.Builder().onRequestStart(SocketEffect.ShutdownConnection).build())
+        server.enqueue(reply(201, """{"kind":"view","deviceId":"phone-1"}"""))
+        assertThrows(PhoneError::class.java) { pair(link()) }
+        assertEquals("GET", server.takeRequest().method)
     }
 
     @Test fun aServerErrorOnThePostIsNotRetried() {

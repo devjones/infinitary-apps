@@ -8,6 +8,7 @@ import androidx.camera.core.CameraSelector
 import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.ImageProxy
 import androidx.camera.core.Preview
+import androidx.camera.core.UseCase
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.view.PreviewView
 import androidx.compose.foundation.BorderStroke
@@ -241,7 +242,18 @@ private fun CameraPreview(onCode: (String) -> Unit) {
     val owner = LocalLifecycleOwner.current
     val analyzer = remember { Executors.newSingleThreadExecutor() }
     var done by remember { mutableStateOf(false) }
-    DisposableEffect(Unit) { onDispose { analyzer.shutdown() } }
+    // The camera stays bound to the activity until it is unbound, so the scanner unbinds its own use cases when it
+    // leaves; a provider that answers after that binds nothing.
+    val bound = remember { arrayOfNulls<Pair<ProcessCameraProvider, Array<UseCase>>>(1) }
+    var gone by remember { mutableStateOf(false) }
+    DisposableEffect(Unit) {
+        onDispose {
+            gone = true
+            bound[0]?.let { (provider, cases) -> provider.unbind(*cases) }
+            bound[0] = null
+            analyzer.shutdown()
+        }
+    }
     AndroidView(
         modifier = Modifier.fillMaxSize(),
         factory = { viewContext ->
@@ -257,9 +269,11 @@ private fun CameraPreview(onCode: (String) -> Unit) {
                     image.close()
                     if (text != null) ContextCompat.getMainExecutor(context).execute { if (!done) { done = true; onCode(text) } }
                 }
+                if (gone) return@addListener
                 runCatching {
                     provider.unbindAll()
                     provider.bindToLifecycle(owner, CameraSelector.DEFAULT_BACK_CAMERA, preview, analysis)
+                    bound[0] = provider to arrayOf(preview, analysis)
                 }
             }, ContextCompat.getMainExecutor(viewContext))
             view

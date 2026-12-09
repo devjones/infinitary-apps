@@ -26,13 +26,6 @@ class PhoneKeys(private val context: Context) : PhoneIdentity {
     override val privateKey: PrivateKey get() = entry().privateKey
     override val certificate: X509Certificate get() = entry().certificate as X509Certificate
 
-    /** Whether the key lives in StrongBox, the phone's separate security chip, for the record and the tests. */
-    val strongBox: Boolean get() = runCatching {
-        val factory = java.security.KeyFactory.getInstance(privateKey.algorithm, STORE)
-        val info = factory.getKeySpec(privateKey, android.security.keystore.KeyInfo::class.java)
-        if (android.os.Build.VERSION.SDK_INT >= 31) info.securityLevel == KeyProperties.SECURITY_LEVEL_STRONGBOX else false
-    }.getOrDefault(false)
-
     @Synchronized
     private fun entry(): KeyStore.PrivateKeyEntry =
         store.getEntry(ALIAS, null) as? KeyStore.PrivateKeyEntry ?: make().let { store.getEntry(ALIAS, null) as KeyStore.PrivateKeyEntry }
