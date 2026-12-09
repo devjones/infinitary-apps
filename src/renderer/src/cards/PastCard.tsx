@@ -14,6 +14,7 @@ import { ResponseCard } from "../design/cards/ResponseCard";
 import { RiskChart, riskBodyInset, riskChartBox } from "../design/cards/RiskChart";
 import { RISK_CHART_GAP } from "../design/cards/riskRadar";
 import { useCutWords } from "../design/core/overflowTitle";
+import { TaskPriorityMark } from "../design/core/TaskPriorityMark";
 import { NoteAnchor } from "./AnnotationControls";
 import { afterMergeParts } from "./afterMergeStrip";
 import { CardFiles } from "./CardFiles";
@@ -91,6 +92,15 @@ function PastCardFiles({ past }: { past: PastCard }) {
       folderName={found?.title ?? past.title}
     />
   );
+}
+
+/**
+ * The priority mark of the task a past card was about, before its key in the
+ * strip, while that task is still open or active.
+ */
+function PastCardPriority({ past }: { past: PastCard }) {
+  const task = useCardTask(past);
+  return task ? <TaskPriorityMark task={task} focusable /> : null;
 }
 
 /**
@@ -185,6 +195,7 @@ export function PastCardColumn({
             >
               {m.cardPastMark()}
             </span>
+            {!findField && past.taskKey && <PastCardPriority past={past} />}
             {findField ?? (
               <span data-past-ending="" {...endingCut} style={{ ...microText, flex: 1 }}>
                 {strip}

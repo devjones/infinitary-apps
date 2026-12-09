@@ -145,6 +145,7 @@ Vietnamese does not inflect nouns for plural, so every plural message gives only
 | PR #N | PR #N | Kept as is, in mono. |
 | Premium / Hard / Normal / Simple (a task's level), Difficulty | Cao cấp / Khó / Thường / Đơn giản, Độ khó | How hard the task is, never a reasoning word. |
 | preset (keyboard) | bộ phím mẫu | |
+| priority: urgent / high / normal / low (a task's) | Khẩn cấp / Cao / Bình thường / Thấp | The record's Priority cell and the priority mark's label; normal is never shown. |
 | private sites; signed-in sites | trang riêng tư; trang đã đăng nhập | Settings → Secrets and the browser page use the same words. |
 | project | dự án | |
 | prompt (an automation's) | yêu cầu | What the first mate is told on a schedule, as in "Yêu cầu tác vụ". |

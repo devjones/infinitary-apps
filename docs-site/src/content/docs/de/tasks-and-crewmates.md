@@ -5,7 +5,7 @@ source:
   "#where-a-task-stands":
     "efaed21c967abc09"
   "#the-mark-beside-each-task":
-    "031faab8fbe2762e"
+    "f0596348a17fd7f0"
   "#the-task-board":
     "3e251e34b174a872"
   "#a-tasks-card":
@@ -87,6 +87,10 @@ Zum Beispiel zeigt eine Backlog-Aufgabe auf diesem Computer <svg class="task-mar
 Eine in Teile aufgeteilte Aufgabe listet ihre Teile unter sich auf.
 Sobald einer ihrer Teile startet, steht die Aufgabe unter Arbeitet, mit ihren offenen Teilen darunter.
 Eine eingereihte Aufgabe behält dort das Zeichen für Eingereiht, eine Backlog-Aufgabe, deren Teile die Arbeit erledigen, zeigt dagegen das Zeichen ihres dringendsten offenen Teils, etwa Wartet auf dich, während die Karte eines Teils wartet.
+
+Solange eine Aufgabe offen ist oder bearbeitet wird, setzt eine dringende, hohe oder niedrige Priorität ein Zeichen neben ihr Statuszeichen: <svg class="task-mark task-mark-hot" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 8.5 8 4.5 12 8.5 M4 12.5 8 8.5 12 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg> **Dringend**, <svg class="task-mark" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 10 8 6 12 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg> **Hoch**, <svg class="task-mark task-mark-dim" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6 8 10 12 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg> **Niedrig**.
+Eine Aufgabe mit normaler Priorität zeigt keines.
+Ihre Kachel auf dem Board und ihre Karten zeigen dasselbe Zeichen, ihr Verlauf nennt ihre Priorität, und hältst du den Zeiger über das Zeichen, zeigt es sein Wort.
 
 Um den Status einer Aufgabe und seinen Grund in Worten zu lesen, halte den Zeiger über ihre Zeile oder geh mit der Tastatur zur Zeile.
 

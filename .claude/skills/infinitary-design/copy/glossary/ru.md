@@ -162,6 +162,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | PR #N | PR #N | Stays as is, in mono. |
 | Premium / Hard / Normal / Simple (a task's level), Difficulty | Премиум / Сложная / Обычная / Простая, Сложность | How hard the task is, agreeing with "задача"; never a reasoning word. |
 | preset (keyboard) | набор | "Набор сочетаний клавиш" where the sentence needs it. |
+| priority: urgent / high / normal / low (a task's) | Срочно / Высокий / Обычный / Низкий | The record's Priority cell and the priority mark's label; normal is never shown. |
 | project | проект | |
 | Projects (Settings section) | Проекты | |
 | prompt (an automation's words) | сообщение | What the first mate gets; the plain word over "промпт". |

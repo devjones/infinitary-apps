@@ -31,6 +31,7 @@ The row keeps the full project name and where it runs in its accessible label; t
 A blocked or held row, or working one waiting on its checks, carries exactly one dim word after the title; a child row indents under its parent when both belong to the same group.
 The task key also stays on hover, search, and the row locator.
 The shared mark, word and reason follow the Shared task status rule below; group membership is not a status.
+An urgent, high or low open or active row leads its title with the priority mark, before the key (`TaskPriorityMark`); a normal row draws nothing there, so its title keeps the whole width, and the row's accessible label ends its status with the priority's word.
 Nothing else in the rail: no chips, models, or ages, and one meter only, a collapsed task's parts bar (Parts, below) - everything richer hides behind a rest (the crew summary, Row hover below) or a click (the record).
 
 ```jsx
@@ -223,10 +224,10 @@ The action bar follows in a separate piece.
 
 ## Shared task facts (FI3-565, direction A, piece 2)
 
-The crew summary and the task record read one set of task facts: status, task, Now, Progress, then the fact strip - model, intelligence, reasoning, the change, its checks, a review - with the model's reason under it, and the browser.
+The crew summary and the task record read one set of task facts: status, task, Now, Progress, then the fact strip - model, intelligence, reasoning, the change, its checks, its priority, a review - with the model's reason under it, and the browser.
 The summary draws them in that order, leaves the browser out, and adds a Project row under Task from the Tasks row's own project name, followed by where another computer runs it (`website · on Mac mini`).
 Its fact strip is one row (INF-2528, the captain's direction B: "the preview should remain concise and only the most critical information"): MODEL, the name alone, DIFFICULTY, the task's own level as its `SlotBadge`, then PULL REQUEST, the change's label with its checks as one state and its time (`#813 ○ running for 11m`, `passed in 14m`, `failed after 9m`); with no change the second cell is CHECKS.
-The row never wraps: a long model name gives way first, down to its label's width, then a long branch name, each ending in an ellipsis with the whole name on hover; a review's verdict takes a second row.
+The row never wraps: a long model name gives way first, down to its label's width, then a long branch name, each ending in an ellipsis with the whole name on hover; a second row holds PRIORITY, the record's word for a priority other than normal (`Urgent`, `High`, `Low`), then a review's verdict.
 Reasoning, the footnote, the check counts, a refusal's reason, how long ago the checks finished and each watch's next read are the record's alone; a check the app cannot read keeps the warning dot and says `cannot read all checks`.
 The status, the task title, the project and the tags wrap in full; other summary facts stay one line.
 The task record's Info tab is shaped like the summary (INF-2261): its relations as rows of keys and the goal with the captain's words folded under it lead, then Project, Now, Progress and the browser line, then the same one row of facts the summary ends with, grown by what the record adds - REASONING and REVIEW cells, DELIVERY, RUNS ON, a dim mono USE and a RUN cell - with the footnote under it, then a closed More row (`../cards/TaskRecord.prompt.md`, "The Info tab").

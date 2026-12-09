@@ -5,7 +5,7 @@ source:
   "#where-a-task-stands":
     "efaed21c967abc09"
   "#the-mark-beside-each-task":
-    "031faab8fbe2762e"
+    "f0596348a17fd7f0"
   "#the-task-board":
     "3e251e34b174a872"
   "#a-tasks-card":
@@ -87,6 +87,10 @@ description: 什么是任务，它如何从待办列表走到完成，在哪里�
 拆分成多个部分的任务，会在它下面列出它的各个部分。
 一旦其中一个部分开始，这个任务就会列在“工作中”下，它未完成的部分列在它下面。
 排队中的任务在那里保留排队中的标记；而由各部分做工作的待办列表任务，会显示它最紧迫的未完成部分的标记，比如某个部分的卡片在等待时显示“等你处理”。
+
+任务未开始或进行中时，紧急、高或低优先级会在状态标记旁加一个标记：<svg class="task-mark task-mark-hot" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 8.5 8 4.5 12 8.5 M4 12.5 8 8.5 12 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg> **紧急**、<svg class="task-mark" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 10 8 6 12 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg> **高**、<svg class="task-mark task-mark-dim" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6 8 10 12 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg> **低**。
+普通优先级的任务不显示标记。
+它在看板上的卡片和它的卡片显示同样的标记，它的记录写明优先级，指针停在标记上会显示对应的词。
 
 要用文字读取任务的状态及其原因，请把指针停在它那一行上，或用键盘移到该行。
 

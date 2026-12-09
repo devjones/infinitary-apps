@@ -5,7 +5,7 @@ source:
   "#where-a-task-stands":
     "efaed21c967abc09"
   "#the-mark-beside-each-task":
-    "031faab8fbe2762e"
+    "f0596348a17fd7f0"
   "#the-task-board":
     "3e251e34b174a872"
   "#a-tasks-card":
@@ -87,6 +87,10 @@ description: Что такое задача, как она проходит пу
 Под задачей, разделённой на части, перечислены её части.
 Как только запускается одна из её частей, задача переходит в группу «В работе», а под ней показаны её открытые части.
 Задача из очереди сохраняет там значок «В очереди», а задача из вашего бэклога, работу которой выполняют её части, получает значок самой срочной из открытых частей — например, «Ждёт вас», пока карточка одной из частей ждёт ответа.
+
+Пока задача открыта или в работе, срочный, высокий или низкий приоритет добавляет знак рядом со знаком статуса: <svg class="task-mark task-mark-hot" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 8.5 8 4.5 12 8.5 M4 12.5 8 8.5 12 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg> **Срочно**, <svg class="task-mark" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 10 8 6 12 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg> **Высокий**, <svg class="task-mark task-mark-dim" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6 8 10 12 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg> **Низкий**.
+У задачи с обычным приоритетом знака нет.
+Её плитка на доске и её карточки показывают тот же знак, её запись называет приоритет, а если задержать указатель на знаке, появится его слово.
 
 Чтобы прочитать состояние задачи и его причину словами, наведите указатель на её строку или перейдите к этой строке с клавиатуры.
 

@@ -539,14 +539,14 @@ export function RecordCell({
  * that never wraps - the model, then its Difficulty badge, then the change
  * with its checks as one state and its time (`#813 running for 11m`); a
  * long model name gives way first, down to its label's width, then a long
- * branch name, each ending in an ellipsis. A review's verdict takes a
- * second row. Reasoning, the footnote, the check counts, a
+ * branch name, each ending in an ellipsis. A priority other than normal and
+ * a review's verdict take a second row, the record's Priority word first. Reasoning, the footnote, the check counts, a
  * refusal's reason and each watched run's next read are the task card's.
  */
 function SummaryStrip({ facts }: { facts: TaskFacts }) {
   const now = useMinute();
   const { change, checks, review } = facts.delivery ?? {};
-  if (!facts.model && !change && !checks && !review) return null;
+  if (!facts.model && !change && !checks && !review && !facts.priority) return null;
   const changeWords = change ? (change.label ?? change.noun) : "";
   return (
     <div className="strip">
@@ -593,12 +593,19 @@ function SummaryStrip({ facts }: { facts: TaskFacts }) {
           )}
         </div>
       )}
-      {review && (
+      {(review || facts.priority) && (
         <div className="cells">
-          <Cell label={m.uiTaskFactsReview()} fact="review" data-dot={review.dot}>
-            <FactDot state={review.dot} />
-            {review.words}
-          </Cell>
+          {facts.priority && (
+            <Cell label={m.uiTaskFactsPriority()} fact="priority">
+              {facts.priority}
+            </Cell>
+          )}
+          {review && (
+            <Cell label={m.uiTaskFactsReview()} fact="review" data-dot={review.dot}>
+              <FactDot state={review.dot} />
+              {review.words}
+            </Cell>
+          )}
         </div>
       )}
     </div>
