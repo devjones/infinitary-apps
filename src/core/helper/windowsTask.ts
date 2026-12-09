@@ -493,14 +493,16 @@ async function registeredWorkerTask(
   schtasks: Schtasks,
   task: { label: string; file: string },
   account: string,
-  definitions: readonly (string | undefined)[] = [],
+  definitions?: readonly (string | undefined)[],
 ) {
   const unknown = { kind: "unknown" } as const;
   const sid = (await schtasks.accountSid?.())?.toLowerCase();
   const registered = await schtasks(["/Query", "/TN", task.label, "/XML"], "unicode-xml");
   if (!registered.ok)
     return { kind: (await schtasks.lookup?.(task.label)) === "gone" ? "gone" : "unknown" } as const;
-  const kept = existsSync(task.file) ? readFileSync(task.file).toString("utf16le") : undefined;
+  const allowed = definitions ?? [
+    existsSync(task.file) ? readFileSync(task.file).toString("utf16le") : undefined,
+  ];
   const found = taskAction(registered.output);
   const actual = workerTaskPrincipal(registered.output);
   const own = (user: string) => user === account.toLowerCase() || user === sid;
@@ -518,9 +520,7 @@ async function registeredWorkerTask(
       action.args === found.args
     );
   };
-  return matches(kept) || definitions.some(matches)
-    ? ({ kind: "owned", xml: registered.output } as const)
-    : unknown;
+  return allowed.some(matches) ? ({ kind: "owned", xml: registered.output } as const) : unknown;
 }
 
 export async function canRestoreWorkTask(
@@ -530,6 +530,71 @@ export async function canRestoreWorkTask(
   definitions: readonly (string | undefined)[],
 ): Promise<boolean> {
   return (await registeredWorkerTask(schtasks, task, account, definitions)).kind !== "unknown";
+}
+
+type WorkerSlot = { label: string; file: string };
+
+type WorkerRegistration = { previous?: string; expected: string };
+
+export async function prepareWorkerRegistration(
+  schtasks: Schtasks,
+  task: WorkerSlot,
+  account: string,
+  prior: string | null,
+  launcher: Launcher,
+): Promise<WorkerRegistration | null> {
+  const previous = prior === null ? undefined : Buffer.from(prior, "base64").toString("utf16le");
+  if (!(await canRestoreWorkTask(schtasks, task, account, [previous]))) return null;
+  return { previous, expected: workTaskXml({ launcher, account }) };
+}
+
+export async function startRegisteredWorkerTask(
+  schtasks: Schtasks,
+  task: WorkerSlot,
+  account: string,
+  registration: WorkerRegistration,
+  signal?: AbortSignal,
+): Promise<boolean> {
+  const { previous, expected } = registration;
+  if (!(await registerWorkerTask(schtasks, task, account, [previous], expected, signal)))
+    return false;
+  signal?.throwIfAborted();
+  return startRunTask(schtasks, task.label);
+}
+
+export async function restoreRegisteredWorkerTask(
+  schtasks: Schtasks,
+  task: WorkerSlot,
+  account: string,
+  prior: string,
+  staged?: string,
+): Promise<boolean> {
+  const bytes = Buffer.from(prior, "base64");
+  const expected = bytes.toString("utf16le");
+  const allowed = [expected, staged];
+  if (!(await canRestoreWorkTask(schtasks, task, account, allowed))) return false;
+  writePrivate(task.file, bytes);
+  return registerWorkerTask(schtasks, task, account, allowed, expected);
+}
+
+async function registerWorkerTask(
+  schtasks: Schtasks,
+  task: { label: string; file: string },
+  account: string,
+  allowed: readonly (string | undefined)[],
+  expected: string,
+  signal?: AbortSignal,
+): Promise<boolean> {
+  if (!(await canRestoreWorkTask(schtasks, task, account, allowed))) return false;
+  signal?.throwIfAborted();
+  if (
+    readFileSync(task.file)
+      .toString("utf16le")
+      .replace(/^\uFEFF/, "") !== expected.replace(/^\uFEFF/, "")
+  )
+    return false;
+  if (!(await createTask(schtasks, task))) return false;
+  return (await registeredWorkerTask(schtasks, task, account, [expected])).kind === "owned";
 }
 
 export async function resumeWorkTask(
@@ -619,8 +684,9 @@ export async function retireWorkTask(
   schtasks: Schtasks,
   task: { label: string; file: string },
   account: string,
+  definitions?: readonly (string | undefined)[],
 ): Promise<boolean> {
-  const registered = await registeredWorkerTask(schtasks, task, account);
+  const registered = await registeredWorkerTask(schtasks, task, account, definitions);
   if (registered.kind === "unknown") return false;
   if (registered.kind === "owned") await removeRunTask(schtasks, task);
   else rmSync(task.file, { force: true });

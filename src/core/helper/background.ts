@@ -61,19 +61,18 @@ import {
   trialPathOf,
 } from "./updateTrial";
 import {
-  canRestoreWorkTask,
-  createTask,
   disabledWorkerDefinition,
   pauseWorkTask,
+  prepareWorkerRegistration,
   requestRunStop,
+  restoreRegisteredWorkerTask,
   resumeWorkTask,
   retireWorkTask,
   type Schtasks,
-  startRunTask,
+  startRegisteredWorkerTask,
   workTaskXml,
   writeTaskFile,
 } from "./windowsTask";
-
 import {
   workerMaintenanceActive,
   workerMaintenanceClaim,
@@ -369,6 +368,7 @@ type Adapter = {
     context: BackgroundContext,
     service: Service,
     signal?: AbortSignal,
+    windows?: { previous?: string; expected: string },
   ) => Promise<InBackgroundNow>;
   /** Lets it go once its files are gone; run from the agent itself, this ends its process. */
   unload: (context: BackgroundContext, service: Service) => Promise<void>;
@@ -416,11 +416,8 @@ const AGENTS: Record<"launchd" | "systemd" | "schtasks", Adapter> = {
           ...text,
         }),
       ),
-    // A job launchd never started is one the background cannot start, as a
-    // refused one. It stays loaded, so a start launchd gives it later still
-    // runs the work, which nothing else here runs instead; the window's run
-    // agent lets such a job go, since the window runs its first mate itself
-    // (`startRunAgent`, ./runAgent.ts).
+    // A job launchd never started stays loaded for a later launch. Only the
+    // window's run agent lets it go because the window runs its own first mate.
     load: async (context, service, signal) => {
       const loaded = await launchdOf(context).load(service, undefined, signal);
       return loaded === "never-ran" ? "failed" : loaded;
@@ -486,13 +483,12 @@ const AGENTS: Record<"launchd" | "systemd" | "schtasks", Adapter> = {
         workTaskXml({ launcher: text.launcher, account: schedulerOf(context).account }),
       );
     },
-    load: async (context, service, signal) => {
-      const { schtasks } = schedulerOf(context);
-      signal?.throwIfAborted();
-      if (!(await createTask(schtasks, service))) return "failed";
-      signal?.throwIfAborted();
-      // Started now, not at the next minute: a run going already is left alone.
-      return (await startRunTask(schtasks, service.label)) ? "running" : "failed";
+    load: async (context, service, signal, windows) => {
+      const { schtasks, account } = schedulerOf(context);
+      return windows &&
+        (await startRegisteredWorkerTask(schtasks, service, account, windows, signal))
+        ? "running"
+        : "failed";
     },
     unload: async (context, service) => {
       await schedulerOf(context).schtasks(["/Delete", "/TN", service.label, "/F"]);
@@ -668,10 +664,10 @@ async function stopForRestore(
   context: BackgroundContext,
   service: Service,
   previous?: string,
-  staged?: string,
+  staged?: string | null,
 ): Promise<() => void> {
   if ("systemctl" in context) {
-    const route = await effectiveWorkerRoute(context, service, true, previous, staged);
+    const route = await effectiveWorkerRoute(context, service, true, previous, staged ?? undefined);
     if (
       route === "refused" ||
       (route === "owned" && (await systemdOf(context).stop(service.label)).kept)
@@ -684,7 +680,7 @@ async function stopForRestore(
       context.account,
       undefined,
       undefined,
-      [previous, staged],
+      staged === undefined ? undefined : [previous, staged ?? undefined],
     );
     if (result === "refused") throw new Error(service.label);
     if (result === "paused") requestRunStop(context.dataDir);
@@ -1101,9 +1097,13 @@ export async function disposeWorkerRecovery(
   }
 }
 
-async function discardDefinition(context: BackgroundContext, service: Service): Promise<void> {
+async function discardDefinition(
+  context: BackgroundContext,
+  service: Service,
+  definitions?: readonly (string | undefined)[],
+): Promise<void> {
   if ("schtasks" in context) {
-    if (!(await retireWorkTask(context.schtasks, service, context.account)))
+    if (!(await retireWorkTask(context.schtasks, service, context.account, definitions)))
       throw new Error(service.label);
     requestRunStop(context.dataDir);
     return;
@@ -1144,7 +1144,7 @@ async function restoreWorkerDefinition(
         throw new Error(before.label);
       if (before && before.file !== service.file) checkWorkerDefinitionWrite(context, before.file);
     }
-    release = await stopForRestore(context, service, previous, saved.stagedUnit);
+    release = await stopForRestore(context, service, previous, saved.stagedUnit ?? null);
     stopped = true;
     if ("systemctl" in context) {
       if (
@@ -1162,7 +1162,7 @@ async function restoreWorkerDefinition(
       if ("systemctl" in context) {
         // stopForRestore already stopped the verified replacement; a second stop after reload can target another job.
         for (const file of serviceFiles(service)) rmSync(file, { force: true });
-      } else await discardDefinition(context, service);
+      } else await discardDefinition(context, service, [previous, saved.stagedUnit]);
       restoreFiles?.();
       if ("systemctl" in context) {
         const systemd = systemdOf(context);
@@ -1175,18 +1175,19 @@ async function restoreWorkerDefinition(
       return;
     }
     if (priorFile !== null) {
-      if (
-        "schtasks" in context &&
-        !(await canRestoreWorkTask(context.schtasks, service, context.account, [
-          previous,
+      if (!("schtasks" in context)) writePrivate(service.file, Buffer.from(priorFile, "base64"));
+      else if (
+        !(await restoreRegisteredWorkerTask(
+          context.schtasks,
+          service,
+          context.account,
+          priorFile,
           saved.stagedUnit,
-        ]))
+        ))
       )
         throw new Error(service.label);
-      writePrivate(service.file, Buffer.from(priorFile, "base64"));
-      if ("schtasks" in context && !(await createTask(context.schtasks, service)))
-        throw new Error(service.label);
-    } else rmSync(service.file, { force: true });
+    } else if ("schtasks" in context) await discardDefinition(context, service, [saved.stagedUnit]);
+    else rmSync(service.file, { force: true });
     restoreFiles?.();
     if ("systemctl" in context) {
       const systemd = systemdOf(context);
@@ -1266,7 +1267,7 @@ export async function moveInBackground(
   };
   const installed = readInstalled(context.dataDir);
   const before = installed.service;
-  const transactional = Boolean(signal || options.recoveryFiles);
+  const transactional = Boolean(signal || options.recoveryFiles || "schtasks" in context);
   const nothing = async () => {};
   const sameLabel = before?.label === service.label;
   const expected =
@@ -1289,15 +1290,22 @@ export async function moveInBackground(
     if (disabled) priorFile = disabled;
     signal?.throwIfAborted();
   }
+  const windows =
+    "schtasks" in context
+      ? await prepareWorkerRegistration(
+          context.schtasks,
+          service,
+          context.account,
+          priorFile,
+          text.launcher,
+        )
+      : undefined;
+  if (windows === null) return { state: "failed", retire: nothing };
   const rollback: WorkerDefinition = {
     service,
     before,
     priorFile,
-    ...(expected
-      ? { stagedUnit: expected }
-      : "schtasks" in context
-        ? { stagedUnit: workTaskXml({ launcher: text.launcher, account: context.account }) }
-        : {}),
+    ...(expected ? { stagedUnit: expected } : windows ? { stagedUnit: windows.expected } : {}),
     priorLogin: Boolean(
       priorFile && "systemctl" in context && systemdOf(context).startsAtLogin(service.file),
     ),
@@ -1395,7 +1403,7 @@ export async function moveInBackground(
                 "owned" &&
               !!(await slot(service, expected)),
           )
-        : await adapter.load(context, service, signal);
+        : await adapter.load(context, service, signal, windows);
     signal?.throwIfAborted();
     // Keep the handover's revision until the manager confirms the destination, not just the request.
     if (

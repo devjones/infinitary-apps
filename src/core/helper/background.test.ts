@@ -45,7 +45,7 @@ import {
 } from "./background";
 import { lockFolder } from "./lock";
 import { setAside, setAsidePath } from "./updateTrial";
-import { RUN_STOP_FILE } from "./windowsTask";
+import { RUN_STOP_FILE, workTaskXml } from "./windowsTask";
 import { workerRecoveryPath } from "./workerMaintenance";
 
 const failedDisposal = vi.hoisted(() => ({ journal: "" }));
@@ -311,18 +311,33 @@ describe("running in the background on Windows", () => {
 
   function windowsContext() {
     const asked: string[][] = [];
+    const registrations = new Map<string, string>();
     const ctx: BackgroundContext = {
       flavor: "dev",
       dataDir: join(scratchDir("infinitary-background-"), "work"),
       homeDir: scratchDir("infinitary-background-home-"),
       uid: -1,
       account: "DESKTOP-7Q2\\ada",
-      schtasks: async (args) => {
-        asked.push([...args]);
-        return { ok: true, output: "SUCCESS" };
-      },
+      schtasks: Object.assign(
+        async (args: readonly string[]) => {
+          asked.push([...args]);
+          const [verb, , label = "", , file] = args;
+          if (verb === "/Query") {
+            const output = registrations.get(label);
+            return output ? { ok: true, output } : { ok: false, output: "Task not found" };
+          }
+          if (verb === "/Create" && file)
+            registrations.set(label, readFileSync(file).toString("utf16le"));
+          if (verb === "/Delete") registrations.delete(label);
+          return { ok: true, output: "SUCCESS" };
+        },
+        {
+          lookup: async (label: string) =>
+            registrations.has(label) ? ("there" as const) : ("gone" as const),
+        },
+      ),
     };
-    return { ctx, asked };
+    return { ctx, asked, registrations };
   }
 
   it("does not pause or queue a stop for an already disabled Windows task", async () => {
@@ -378,7 +393,8 @@ describe("running in the background on Windows", () => {
         },
       ),
     ).resolves.toBe("failed");
-    expect(actions[0]).toEqual([
+    expect(actions[0]).toEqual(["/Query", "/TN", replacement, "/XML"]);
+    expect(actions).toContainEqual([
       "/Create",
       "/TN",
       replacement,
@@ -392,6 +408,60 @@ describe("running in the background on Windows", () => {
     expect(existsSync(join(ctx.dataDir, `${replacement}.xml`))).toBe(false);
   });
 
+  // docs/helper.md: a same-label task is not this worker's unless the registration proves it.
+  it("leaves an unrelated registered Windows task untouched before writing a first definition", async () => {
+    const { ctx, asked, registrations } = windowsContext();
+    if (!("schtasks" in ctx)) throw new Error("Expected Task Scheduler");
+    const service = backgroundService(ctx, serviceLabel(ctx.flavor));
+    const other = workTaskXml({
+      account: ctx.account,
+      launcher: { ...PC_LAUNCHER, executable: "C:\\Program Files\\Other\\Other.exe" },
+    });
+    registrations.set(service.label, other);
+    await expect(
+      startInBackground(ctx, { launcher: PC_LAUNCHER, env: {}, app: null }),
+    ).resolves.toBe("failed");
+    expect(asked).toEqual([["/Query", "/TN", service.label, "/XML"]]);
+    expect(existsSync(service.file)).toBe(false);
+    expect(registrations.get(service.label)).toBe(other);
+  });
+
+  // docs/helper.md: once a worker stages XML, ownership comes from the captured definitions.
+  it("refuses a foreign registration even if the staged Windows file is rewritten to match it", async () => {
+    const { ctx } = windowsContext();
+    if (!("schtasks" in ctx)) throw new Error("Expected Task Scheduler");
+    const { account } = ctx;
+    const service = backgroundService(ctx, serviceLabel(ctx.flavor));
+    const other = workTaskXml({
+      account,
+      launcher: { ...PC_LAUNCHER, executable: "C:\\Program Files\\Other\\Other.exe" },
+    });
+    let first = true;
+    const effects: string[] = [];
+    const schtasks = Object.assign(
+      async (args: readonly string[]) => {
+        if (args[0] !== "/Query") {
+          effects.push(args.join(" "));
+          return { ok: false, output: "Unexpected change" };
+        }
+        if (first) {
+          first = false;
+          return { ok: false, output: "Task not found" };
+        }
+        expect(existsSync(service.file)).toBe(true);
+        writeFileSync(service.file, Buffer.from(other, "utf16le"));
+        return { ok: true, output: other };
+      },
+      { lookup: async () => "gone" as const },
+    );
+    await expect(
+      startInBackground({ ...ctx, schtasks }, { launcher: PC_LAUNCHER, env: {}, app: null }),
+    ).rejects.toBeInstanceOf(BackgroundRestoreError);
+    expect(effects).toEqual([]);
+    expect(readFileSync(service.file).toString("utf16le")).toBe(other);
+    expect(readInstalled(ctx.dataDir)).toEqual({ service: null, app: null });
+  });
+
   it("registers this account's own task that runs the work mode while it is signed in, and starts it now", async () => {
     const { ctx, asked } = windowsContext();
     expect(await startInBackground(ctx, { launcher: PC_LAUNCHER, env: {}, app: null })).toBe(
@@ -400,7 +470,10 @@ describe("running in the background on Windows", () => {
     const label = serviceLabel("dev");
     const file = join(ctx.dataDir, `${label}.xml`);
     expect(asked).toEqual([
+      ["/Query", "/TN", label, "/XML"],
+      ["/Query", "/TN", label, "/XML"],
       ["/Create", "/TN", label, "/XML", file, "/F"],
+      ["/Query", "/TN", label, "/XML"],
       ["/Run", "/TN", label],
     ]);
     const xml = readFileSync(file).subarray(2).toString("utf16le");
