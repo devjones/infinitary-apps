@@ -169,6 +169,9 @@ fun PhoneWorkspace(home: PhoneHome, session: PhoneSession, appearance: PhoneAppe
                 // Escape closes what is on top: a record; a sheet closes itself. With nothing open it does nothing,
                 // so the app is never left by Escape.
                 event.key == Key.Escape && record != null && sheet == PhoneSheet.None -> { record = null; true }
+                // A Back key reaching Compose while the record holds focus would only move focus out of it (Compose
+                // reads Back as leaving the focused node), so the first Back would close nothing.
+                event.key == Key.Back && record != null && sheet == PhoneSheet.None -> { record = null; true }
                 else -> false
             }
         }.focusRequester(keys).focusable(),

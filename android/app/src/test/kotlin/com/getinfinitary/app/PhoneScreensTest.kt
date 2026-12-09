@@ -362,6 +362,27 @@ class PhoneScreensTest {
         compose.onNodeWithTag("record-tab-crewmate").assertIsSelected().assertIsFocused()
     }
 
+    /**
+     * docs/android.md, back closes the topmost surface: one Back from the keyboard or the system closes a record a row
+     * opened, though the record holds focus for its own keys.
+     */
+    @Test fun oneBackClosesARecordARowOpened() {
+        val board = reading("several projects")["board"]!!
+        val task = board["tasks"].list.first { it["activity"].text == "running" && it["waitingCardId"].text == null }
+        inReach(StandInComputer(mapOf(PhoneRequest.`board`.raw to board, PhoneRequest.`detail`.raw to task)))
+        compose.onNodeWithTag("tab-tasks").performClick()
+        compose.onNodeWithTag("task-${task["id"].text}").performClick()
+        compose.onNodeWithTag("task-record").assertIsDisplayed()
+        val window = (compose as androidx.compose.ui.test.junit4.AndroidComposeTestRule<*, *>).activity.window.decorView
+        compose.runOnUiThread {
+            for (action in listOf(android.view.KeyEvent.ACTION_DOWN, android.view.KeyEvent.ACTION_UP))
+                window.dispatchKeyEvent(android.view.KeyEvent(action, android.view.KeyEvent.KEYCODE_BACK))
+        }
+        compose.waitForIdle()
+        compose.onNodeWithTag("task-record").assertDoesNotExist()
+        compose.onNodeWithTag("task-${task["id"].text}").assertIsDisplayed()
+    }
+
     /** Activity keeps only the focused project's lines, as the kit's recorded `kept` reading names them. */
     @Test fun theProjectFilterNarrowsActivityToItsLines() {
         val focused = projectFocus["kept"].list.single { it["focus"].text == "p-inf" }
