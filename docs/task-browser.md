@@ -11,6 +11,11 @@ Every build has the task browser, stable, alpha and development alike.
 The core keeps task browsers wherever its host has a browser engine; on a host with none, `CoreServices.browsers` is absent, so no crewmate is handed one or its command, and the view's commands and signed-in sites answer that this Mac keeps no task browsers.
 `core.boot.test.ts` ("every build keeps task browsers on a host that has one") holds that for a packaged core, an unpackaged one and one whose host has no browser.
 
+## Whose work a website is
+
+Work on a website, such as opening an account or filling in a profile, is the crew's, done in a task's browser; the captain gives there only a sign-in, a code, a payment or a choice, through "Asking for help" (the served fleet-work text, `src/core/prompts/fleetWork.ts`).
+A step only the captain can finish on a website, such as a purchase, can name its site, and its card then offers to hand the step to a task's browser (`docs/required-actions.md`, "A step on a website").
+
 ## What a crewmate has
 
 One command in its shell, `infinitary-browser-axi`, on Pi and the Claude client alike, and one line in its instructions that says to run it (`docs/axi-commands.md` has the command, its channel and its table):

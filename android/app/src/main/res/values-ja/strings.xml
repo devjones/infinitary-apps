@@ -998,6 +998,7 @@
     <string name="cardRecordWhy">理由</string>
     <string name="cardRecordYouSaid">あなたの発言</string>
     <string name="cardReplyHint">補足があれば</string>
+    <string name="cardRequiredActionCrewBrowser">乗組員のブラウザーで行う</string>
     <string name="cardRequiredActionWaits">%1$s はこのステップを待っています。</string>
     <string name="cardRequiredActionsLead">マージ後、次の作業が必要です…</string>
     <string name="cardReviewFinding">レビューの指摘</string>

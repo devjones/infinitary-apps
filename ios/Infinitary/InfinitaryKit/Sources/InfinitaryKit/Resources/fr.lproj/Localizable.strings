@@ -864,6 +864,7 @@
 "cardRecordWhy" = "Pourquoi";
 "cardRecordYouSaid" = "Vous avez dit";
 "cardReplyHint" = "quelque chose à ajouter ?";
+"cardRequiredActionCrewBrowser" = "Le faire dans le navigateur de l’équipage";
 "cardRequiredActionWaits" = "%1$@ attend cette étape.";
 "cardRequiredActionsLead" = "Après la fusion, vous devez…";
 "cardReviewFinding" = "Constat de la revue";

@@ -864,6 +864,7 @@
 "cardRecordWhy" = "السبب";
 "cardRecordYouSaid" = "قلت";
 "cardReplyHint" = "هل من إضافة؟";
+"cardRequiredActionCrewBrowser" = "نفّذها في متصفح الطاقم";
 "cardRequiredActionWaits" = "تنتظر %1$@ هذه الخطوة.";
 "cardRequiredActionsLead" = "بعد الدمج، عليك أن…";
 "cardReviewFinding" = "نتيجة المراجعة";

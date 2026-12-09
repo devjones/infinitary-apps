@@ -1086,6 +1086,7 @@
     <string name="cardRecordWhy">Pourquoi</string>
     <string name="cardRecordYouSaid">Vous avez dit</string>
     <string name="cardReplyHint">quelque chose à ajouter ?</string>
+    <string name="cardRequiredActionCrewBrowser">Le faire dans le navigateur de l’équipage</string>
     <string name="cardRequiredActionWaits">%1$s attend cette étape.</string>
     <string name="cardRequiredActionsLead">Après la fusion, vous devez…</string>
     <string name="cardReviewFinding">Constat de la revue</string>

@@ -1,4 +1,5 @@
 import type { Card } from "@shared/cards";
+import * as m from "@shared/i18n/messages.generated";
 import { said, saidMark } from "@shared/i18n/said";
 import type { CaptainAction } from "@shared/requiredActions";
 import type { TaskService } from "../tasks/taskService";
@@ -36,6 +37,7 @@ export function requiredActionCard(
   if (!first) throw new Error("A required action has no requirements.");
   const e = escapeCardText;
   const manual = requirements.every((entry) => entry.action.completion.kind === "manual");
+  const site = crewBrowserSite(action);
   return {
     id: action.cardId,
     taskId,
@@ -67,6 +69,18 @@ export function requiredActionCard(
         effect: { kind: "host", op: "defer-required-action", arg: taskId },
       },
       { id: "failed", label: "It failed", variant: "secondary" },
+      // Like It failed, a choice with no effect: it reaches the first mate in
+      // the card's thread, which starts the task that does the step
+      // (docs/required-actions.md, "A step on a website").
+      ...(site
+        ? [
+            {
+              id: REQUIRED_ACTION_CREW_BROWSER,
+              label: site.label,
+              variant: "secondary" as const,
+            },
+          ]
+        : []),
       ...(manual
         ? [
             {
@@ -95,6 +109,22 @@ export function requiredActionCard(
           ]),
     ],
   };
+}
+
+export const REQUIRED_ACTION_CREW_BROWSER = "crew-browser";
+
+/**
+ * The website a step the captain confirms is done on, with the label of its
+ * card's choice handing it to a task's browser: absent for a step on no
+ * website, or one a device's version confirms.
+ */
+export function crewBrowserSite(
+  action: CaptainAction | undefined,
+): { site: string; label: string } | undefined {
+  if (!action?.requirements.every((entry) => entry.action.completion.kind === "manual"))
+    return undefined;
+  const site = action.requirements.find((entry) => entry.action.site)?.action.site;
+  return site ? { site, label: m.cardRequiredActionCrewBrowser() } : undefined;
 }
 
 function provenanceLines(

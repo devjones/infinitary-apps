@@ -276,6 +276,7 @@ Lời đề xuất và thẻ riêng của bước giải thích vì sao thủy t
 Sau khi bạn gộp thay đổi hoặc phê duyệt kế hoạch, mỗi việc như vậy trở lại thành một thẻ riêng.
 Hãy làm theo những gì thẻ nói, rồi nhấn nút của thẻ để xác nhận.
 Nếu không được, hãy dán những gì bạn thấy vào ô của thẻ và chọn **Không thành công**, và thuyền phó của bạn sẽ sắp xếp cách khắc phục.
+Một bước làm trên trang web cũng có thể có **Làm trong trình duyệt của thủy thủ đoàn**: thuyền phó của bạn bắt đầu một tác vụ làm bước đó trong trình duyệt của thủy thủ đoàn, còn bạn chỉ đăng nhập, nhập mã, thanh toán hoặc chọn ở đó.
 **Để sau** để nó lại dưới Đang chờ bạn trong Tác vụ.
 **Từ chối** cho biết bạn sẽ không làm việc đó: thẻ đóng lại, bước bị bỏ qua, và thuyền phó của bạn nhận được lời từ chối của bạn kèm mọi điều bạn đã gõ.
 

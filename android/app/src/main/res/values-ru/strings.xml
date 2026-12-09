@@ -1130,6 +1130,7 @@
     <string name="cardRecordWhy">Зачем</string>
     <string name="cardRecordYouSaid">Вы сказали</string>
     <string name="cardReplyHint">что-нибудь добавить?</string>
+    <string name="cardRequiredActionCrewBrowser">Сделать в браузере экипажа</string>
     <string name="cardRequiredActionWaits">Этого шага ждёт задача «%1$s».</string>
     <string name="cardRequiredActionsLead">После слияния вам нужно…</string>
     <string name="cardReviewFinding">Замечание ревью</string>

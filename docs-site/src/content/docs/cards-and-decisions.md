@@ -241,6 +241,7 @@ The offer and the step’s own card explain why the crew cannot do the step for 
 After you merge the change or approve the plan, each of these comes back as a card of its own.
 Do what it says, then press its button to confirm.
 If it did not work, paste what you saw into its field and choose **It failed**, and your first mate arranges a fix.
+A step done on a website can also offer **Do it in the crew's browser**: your first mate starts a task that does the step in the crew's browser, and you only sign in, enter a code, pay or choose there.
 **Not now** leaves it under Waiting on you in Tasks.
 **Decline** says you will not do it: the card closes, the step is dropped, and your first mate hears your no with anything you typed.
 

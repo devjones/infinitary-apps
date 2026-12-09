@@ -913,6 +913,7 @@ public enum PhoneMessages {
     public static func `cardRecordWhy`() -> String { PhoneWords.format("cardRecordWhy", []) }
     public static func `cardRecordYouSaid`() -> String { PhoneWords.format("cardRecordYouSaid", []) }
     public static func `cardReplyHint`() -> String { PhoneWords.format("cardReplyHint", []) }
+    public static func `cardRequiredActionCrewBrowser`() -> String { PhoneWords.format("cardRequiredActionCrewBrowser", []) }
     public static func `cardRequiredActionWaits`(`task`: String) -> String { PhoneWords.format("cardRequiredActionWaits", [`task`]) }
     public static func `cardRequiredActionsLead`() -> String { PhoneWords.format("cardRequiredActionsLead", []) }
     public static func `cardReviewFinding`() -> String { PhoneWords.format("cardReviewFinding", []) }
@@ -7591,6 +7592,7 @@ extension PhoneWords {
         "cardRecordWhy": [],
         "cardRecordYouSaid": [],
         "cardReplyHint": [],
+        "cardRequiredActionCrewBrowser": [],
         "cardRequiredActionWaits": ["task"],
         "cardRequiredActionsLead": [],
         "cardReviewFinding": [],

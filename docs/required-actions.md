@@ -9,6 +9,7 @@ The declaration is display-only: it grants no execution permission.
 Each new action includes `whyOnlyYou`, a line of up to 100 characters naming what the crew lacks.
 The app checks the line's shape, not whether the author is right about ownership.
 Before filing a step, the author checks the available tools and access, and asks for consent rather than handing over the work when consent is all the crew lacks.
+It also checks whether the step's criterion already holds, and files no step already done (INF-10718, finding 2).
 Independent change reviewers read the builder's proposed steps and report any the crew could cover.
 Saved actions without the line still read as before.
 
@@ -42,7 +43,8 @@ The blocked action stays visible in its record, but its card appears only when p
 
 ## A plan's steps
 
-A plan can hold a step only the captain can do, such as a purchase, a new account or a request in their name (INF-7250, finding 3).
+A plan can hold a step only the captain can do, such as a purchase or a request in their name (INF-7250, finding 3).
+Opening an account on a website is not one: it is crew work in a task's browser, where the captain gives only the sign-in, a code, a payment or a choice ("A step on a website").
 A plan card declares such steps in `required_actions`, the same shape a merge card uses, and only the steps the captain alone can give: the plan's author names each one, and the app never judges whose a step is.
 The crewmate's card on an answer task keeps the declaration on the plan as its `requiredActionOffer` and starts nothing (`keepPlanSteps`); a revision of that card replaces the declaration with its own, and one that declares none takes the steps back, so the first mate starts only what the approved card showed.
 The card's strip leads them with "Steps only you can do", on the phone too, since no merge comes first; a card with a merge button, or the risk chart a merge card keeps once its buttons go, leads them with the merge's words (`stepsWaitForMerge`).
@@ -63,6 +65,17 @@ A plan saved for later starts its steps only when the captain starts its saved b
 A step's own card repeats why only the captain can do it.
 A step's card names the open work that waits on it, one catalog line each (`cardRequiredActionWaits`), and the gate sweep redraws the shown card's body when that work changes, since the pieces are filed after the step's card went up.
 Work that waits only on a step reads as waiting on the captain, as work they stopped does (`waitsOnStopped`, `docs/report-sort.md`), so the first mate is not woken to start it.
+
+## A step on a website
+
+Work on a website is the crew's, done in a task's own browser (`docs/task-browser.md`); the served fleet-work text says so, and that the crew searches the captain's saved knowledge and projects before asking them for a fact (INF-10718, finding 2).
+A step still lands on a website when only the captain can finish it, such as a purchase.
+Its author names the website's host in the action's optional `site`, such as `dash.cloudflare.com` (`requiredActionSchema`).
+A step whose actions all complete by hand and that names a site gets "Do it in the crew's browser" on its card, between It failed and its completion button (`requiredActionCard`).
+Like It failed, the choice has no effect of its own: it reaches the card's thread, completes nothing and offers the step again.
+The about line of that reply tells the first mate to start a crewmate task with the step's words, which asks the captain in its browser only for a sign-in, a code, a payment or a choice, and to drop the step with `replaced_by` naming that task, so the waits on the step move to it (`crewBrowserSite`, `firstmateContext.ts`).
+A step on no website, and one a device's version confirms, offers no such choice.
+An older side drops `site` when it reads the step, so its card offers none either (`src/shared/contract-changes/required-action-site.md`).
 
 ## Confirmation and deferral
 

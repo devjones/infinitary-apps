@@ -998,6 +998,7 @@
     <string name="cardRecordWhy">이유</string>
     <string name="cardRecordYouSaid">내가 한 말</string>
     <string name="cardReplyHint">덧붙일 말이 있나요?</string>
+    <string name="cardRequiredActionCrewBrowser">선원들의 브라우저에서 하기</string>
     <string name="cardRequiredActionWaits">%1$s 작업이 이 단계를 기다리고 있어요.</string>
     <string name="cardRequiredActionsLead">병합한 뒤 해야 할 일…</string>
     <string name="cardReviewFinding">검토에서 발견한 점</string>

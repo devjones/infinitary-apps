@@ -864,6 +864,7 @@
 "cardRecordWhy" = "Lý do";
 "cardRecordYouSaid" = "Bạn đã nói";
 "cardReplyHint" = "có gì muốn thêm không?";
+"cardRequiredActionCrewBrowser" = "Làm trong trình duyệt của thủy thủ đoàn";
 "cardRequiredActionWaits" = "%1$@ đang chờ bước này.";
 "cardRequiredActionsLead" = "Sau khi gộp, bạn cần…";
 "cardReviewFinding" = "Phát hiện khi rà soát";

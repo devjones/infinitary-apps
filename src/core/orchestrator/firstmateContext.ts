@@ -66,6 +66,7 @@ import {
   servedTaskTitle,
   withReaderDataReminder,
 } from "./readerData";
+import { crewBrowserSite } from "./requiredActionCard";
 import { ageText } from "./savedPlan";
 import { scheduleText } from "./scheduler";
 
@@ -666,8 +667,15 @@ export class FirstmateContext {
         : undefined;
     // INF-1137 friction 2: guidance belongs to this conversation, not the
     // fixed instructions every unrelated turn pays for.
+    const stepSite = requiredActionTask
+      ? crewBrowserSite(this.options.tasks.get(requiredActionTask)?.delivery?.captainAction)
+      : undefined;
     const requiredActionGuide = requiredActionTask
-      ? `; required captain action task_id ${requiredActionTask}. Answer with emit_card using this same id, task_id and reply; the host preserves instructions and controls. For failure, read the output, arrange repair through the crew and keep repair status in this thread. On the captain’s ask, or when another task does this work, use update_task drop with a reason; name that task with replaced_by. Never confirm for the captain.`
+      ? `; required captain action task_id ${requiredActionTask}. Answer with emit_card using this same id, task_id and reply; the host preserves instructions and controls. For failure, read the output, arrange repair through the crew and keep repair status in this thread. On the captain’s ask, or when another task does this work, use update_task drop with a reason; name that task with replaced_by. Never confirm for the captain.${
+          stepSite
+            ? ` Its "${stepSite.label}" choice asks the crew to do this step on ${stepSite.site} in a task's browser: start a crewmate task with the step's words, which asks the captain there only for a sign-in, a code, a payment or a choice, then drop this step with replaced_by naming it.`
+            : ""
+        }`
       : "";
     // A host card naming the first mate as its answerer: every host card
     // but a crewmate's ask and one taking no reply (`withHostAnswerer`).

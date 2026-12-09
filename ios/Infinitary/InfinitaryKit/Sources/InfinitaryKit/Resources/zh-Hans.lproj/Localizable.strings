@@ -864,6 +864,7 @@
 "cardRecordWhy" = "原因";
 "cardRecordYouSaid" = "你说了";
 "cardReplyHint" = "还有要补充的吗？";
+"cardRequiredActionCrewBrowser" = "在船员的浏览器中完成";
 "cardRequiredActionWaits" = "%1$@ 正在等待此步骤。";
 "cardRequiredActionsLead" = "合并之后，你需要……";
 "cardReviewFinding" = "审查发现";

@@ -998,6 +998,7 @@
     <string name="cardRecordWhy">原因</string>
     <string name="cardRecordYouSaid">你說了</string>
     <string name="cardReplyHint">還有要補充的嗎？</string>
+    <string name="cardRequiredActionCrewBrowser">在船員的瀏覽器中完成</string>
     <string name="cardRequiredActionWaits">%1$s 正在等待此步驟。</string>
     <string name="cardRequiredActionsLead">合併之後，你需要…</string>
     <string name="cardReviewFinding">審查發現</string>

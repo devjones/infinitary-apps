@@ -1218,6 +1218,7 @@
     <string name="cardRecordWhy">السبب</string>
     <string name="cardRecordYouSaid">قلت</string>
     <string name="cardReplyHint">هل من إضافة؟</string>
+    <string name="cardRequiredActionCrewBrowser">نفّذها في متصفح الطاقم</string>
     <string name="cardRequiredActionWaits">تنتظر %1$s هذه الخطوة.</string>
     <string name="cardRequiredActionsLead">بعد الدمج، عليك أن…</string>
     <string name="cardReviewFinding">نتيجة المراجعة</string>

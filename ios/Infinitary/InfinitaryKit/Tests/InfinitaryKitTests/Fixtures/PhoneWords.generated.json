@@ -868,6 +868,7 @@
   {"said":{"m":"cardRecordWhy"},"words":"Why"},
   {"said":{"m":"cardRecordYouSaid"},"words":"You said"},
   {"said":{"m":"cardReplyHint"},"words":"anything to add?"},
+  {"said":{"m":"cardRequiredActionCrewBrowser"},"words":"Do it in the crew's browser"},
   {"said":{"m":"cardRequiredActionWaits","a":{"task":"‹task›"}},"words":"‹task› waits on this step."},
   {"said":{"m":"cardRequiredActionsLead"},"words":"After merging, you need to…"},
   {"said":{"m":"cardReviewFinding"},"words":"Review finding"},

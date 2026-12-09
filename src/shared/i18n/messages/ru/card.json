@@ -476,6 +476,7 @@
   "cardRecordWhy": "Зачем",
   "cardRecordYouSaid": "Вы сказали",
   "cardReplyHint": "что-нибудь добавить?",
+  "cardRequiredActionCrewBrowser": "Сделать в браузере экипажа",
   "cardRequiredActionWaits": "Этого шага ждёт задача «{task}».",
   "cardRequiredActionsLead": "После слияния вам нужно…",
   "cardReviewFinding": "Замечание ревью",

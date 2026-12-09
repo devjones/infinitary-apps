@@ -864,6 +864,7 @@
 "cardRecordWhy" = "理由";
 "cardRecordYouSaid" = "あなたの発言";
 "cardReplyHint" = "補足があれば";
+"cardRequiredActionCrewBrowser" = "乗組員のブラウザーで行う";
 "cardRequiredActionWaits" = "%1$@ はこのステップを待っています。";
 "cardRequiredActionsLead" = "マージ後、次の作業が必要です…";
 "cardReviewFinding" = "レビューの指摘";

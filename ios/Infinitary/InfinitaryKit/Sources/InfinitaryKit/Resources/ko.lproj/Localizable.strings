@@ -864,6 +864,7 @@
 "cardRecordWhy" = "이유";
 "cardRecordYouSaid" = "내가 한 말";
 "cardReplyHint" = "덧붙일 말이 있나요?";
+"cardRequiredActionCrewBrowser" = "선원들의 브라우저에서 하기";
 "cardRequiredActionWaits" = "%1$@ 작업이 이 단계를 기다리고 있어요.";
 "cardRequiredActionsLead" = "병합한 뒤 해야 할 일…";
 "cardReviewFinding" = "검토에서 발견한 점";

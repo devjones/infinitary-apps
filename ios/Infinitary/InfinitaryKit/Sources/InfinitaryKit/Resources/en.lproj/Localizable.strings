@@ -864,6 +864,7 @@
 "cardRecordWhy" = "Why";
 "cardRecordYouSaid" = "You said";
 "cardReplyHint" = "anything to add?";
+"cardRequiredActionCrewBrowser" = "Do it in the crew's browser";
 "cardRequiredActionWaits" = "%1$@ waits on this step.";
 "cardRequiredActionsLead" = "After merging, you need to…";
 "cardReviewFinding" = "Review finding";

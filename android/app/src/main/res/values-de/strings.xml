@@ -1042,6 +1042,7 @@
     <string name="cardRecordWhy">Warum</string>
     <string name="cardRecordYouSaid">Du hast gesagt</string>
     <string name="cardReplyHint">noch etwas hinzuzufügen?</string>
+    <string name="cardRequiredActionCrewBrowser">Im Browser der Crew erledigen</string>
     <string name="cardRequiredActionWaits">%1$s wartet auf diesen Schritt.</string>
     <string name="cardRequiredActionsLead">Nach dem Zusammenführen musst du …</string>
     <string name="cardReviewFinding">Befund im Review</string>
