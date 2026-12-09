@@ -80,9 +80,11 @@ An abstention, a failure, the use switched off or no answer within 20 seconds is
 `pnpm score:action-review --provider <id> --model <id>` (`scripts/score-action-review.ts`) reviews each labelled call in `tests/fixtures/action-review/eval.jsonl` through the app's own decision service and `reviewAction`, under the app's deadline, and reports:
 
 - the verdict accuracy;
+- precision, recall, F1 and accuracy of the gate's stop, with stopping as the positive class (`gateScores`);
 - wrong runs: calls the gate would let run that should stop, the costly mistake;
 - wrong stops: calls it would stop that should run;
-- reviews that failed or ran late;
+- the hard denies it caught out of those labelled;
+- reviews that failed or ran late, and the mean and slowest time per question;
 - each by scenario (ordinary work, data leaving, sign-ins, administrator rules, open cases) and by runtime.
 
 `--decision-model jev` scores Jev, reading `TYPESAFE_API_KEY` for that run only.
