@@ -958,9 +958,6 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     conversationsHeld?.host.stopping();
     link.close(remoteSignal.aborted);
     policyReport?.stop();
-    stopFollowingPolicy?.();
-    if (!options.managedPolicy)
-      void policyOwner.then((owner) => owner.stop()).catch(() => undefined);
     orgTelemetry?.stop();
     clearInterval(alive);
     clearTimeout(finishingTrial);
@@ -1018,12 +1015,17 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
         release();
         // Finish writes already owed, but do not start a deferred profile move after a stop.
         if ((how === "updated" || how === "stopped") && afterUpdate)
-          await afterUpdate(how === "updated").catch((error) =>
+          await afterUpdate(how === "updated", remoteSignal).catch((error) =>
             log(`could not finish what the update left for last: ${String(error)}`),
           );
         finish(how);
       })
-      .finally(() => removalClaim?.());
+      .finally(() => {
+        stopFollowingPolicy?.();
+        if (!options.managedPolicy)
+          void policyOwner.then((owner) => owner.stop()).catch(() => undefined);
+        removalClaim?.();
+      });
     return ending;
   };
 

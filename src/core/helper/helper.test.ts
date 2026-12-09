@@ -1,4 +1,12 @@
-import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  renameSync,
+  statSync,
+  utimesSync,
+  writeFileSync,
+} from "node:fs";
 import type { NetworkInterfaceInfo } from "node:os";
 import { join } from "node:path";
 import { PassThrough } from "node:stream";
@@ -45,7 +53,7 @@ import { connectFromHome } from "./connect";
 import type { Conversations } from "./conversations";
 import { updateFromHome } from "./fromHome";
 import { onHomeMac } from "./homePlace";
-import { type HelperIO, homeDialAddress, joinHome } from "./join";
+import { type HelperIO, homeDialAddress, joinHome, keepApp } from "./join";
 import { HomeRoute, ROUTE_LEASE_MS } from "./route";
 import { type HelperRun, helperStatus, startHelper } from "./run";
 import type { HeldSignIns } from "./signIns";
@@ -471,16 +479,25 @@ describe("joining a home as a computer that runs work", () => {
       }).then((outcome) => ({ outcome, said, asked }));
     };
     const link = await at.link();
+    const publishedBeforeBoot = (folder: string) =>
+      keepApp(fetched, folder, {
+        publication: { kind: "join", retain: (stage) => utimesSync(stage, 0, 0) },
+      });
     const occupied = scratchDir("infinitary-occupied-join-");
-    const saved = join(occupied, "app", "Firstmate 3000.app");
+    const saved = publishedBeforeBoot(occupied);
+    renameSync(saved, join(occupied, "previous-published-bundle"));
     mkdirSync(saved, { recursive: true });
     writeFileSync(join(saved, "retained"), "prior bundle");
     expect((await join2(link, occupied)).outcome).toMatchObject({ ok: false, reason: "not-kept" });
     expect(readFileSync(join(saved, "retained"), "utf8")).toBe("prior bundle");
+    const abandoned = publishedBeforeBoot(dataDir);
+    writeFileSync(join(abandoned, "partial-publication"), "discard with the old attempt");
     const first = await join2(link, dataDir);
     expect(first.outcome).toMatchObject({ ok: true });
     expect(first.asked).toEqual([]);
     const kept = join(dataDir, "app", "Firstmate 3000.app");
+    expect(readInstalled(dataDir).app).toBe(kept);
+    expect(existsSync(join(kept, "partial-publication"))).toBe(false);
     expect(readFileSync(join(kept, "Contents", "MacOS", "Firstmate 3000"), "utf8")).toBe(
       "#!/bin/sh\n",
     );

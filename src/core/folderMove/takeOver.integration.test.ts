@@ -123,6 +123,12 @@ function olderFolder() {
   return { appData, homeDir, from, work, asked, deps, service: { label: OLDER_LABEL, file } };
 }
 
+function replacementLauncher() {
+  const executable = join(scratchDir("infinitary-take-over-launcher-"), "Infinitary");
+  writeFileSync(executable, "#!/bin/sh\nexit 0\n", { mode: 0o755 });
+  return { executable, args: [] };
+}
+
 const holders: Holder[] = [];
 async function started(from: string, words: string[], options?: { stubborn?: boolean }) {
   const holder = await hold(from, words, options);
@@ -315,7 +321,7 @@ describe("taking over from the older copy that holds the saved work", () => {
           return { ok: true, output: "" };
         },
       }),
-      launcher: { executable: "/opt/infinitary/infinitary", args: [] },
+      launcher: replacementLauncher(),
       env: {},
       deps: {
         platform: "linux",
@@ -428,7 +434,7 @@ describe("taking over from the older copy that holds the saved work", () => {
           return { ok: true, output: "" };
         },
       }),
-      launcher: { executable: "/Applications/Infinitary.app/Contents/MacOS/Infinitary", args: [] },
+      launcher: replacementLauncher(),
       env: {},
       log: () => {},
     };

@@ -180,10 +180,15 @@ const OWN_DISPLAY_SWITCH = "--ozone-platform=x11";
  * journal without one; `env` is what it carries of the starting process's
  * environment.
  */
+export function unitExecStartPre(launcher: Launcher): string {
+  return `ExecStartPre=${[launcher.executable, ...launcher.args].map(unitWord).join(" ")}`;
+}
+
 export function agentUnit(options: {
   title: string;
   description: string;
   launcher: Launcher;
+  preStart?: Launcher;
   command: readonly string[];
   keepAlive: KeepAlive;
   log?: string;
@@ -214,6 +219,7 @@ export function agentUnit(options: {
           `ExecCondition=/bin/sh -c ${unitWord(keep.whilePresent.map((_, at) => `test -e "$${at + 1}"`).join(" || "))} sh ${keep.whilePresent.map(unitWord).join(" ")}`,
         ]
       : []),
+    ...(options.preStart ? [unitExecStartPre(options.preStart)] : []),
     `ExecStart=${words.map(unitWord).join(" ")}`,
     ...("whilePresent" in keep
       ? ["Restart=always", "RestartSec=10"]

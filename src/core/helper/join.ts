@@ -41,6 +41,7 @@ import {
   clearWorkerRecovery,
   keepWorkerRecovery,
   readInstalled,
+  readInstalledStrict,
   stageWorkerRecovery,
   type WorkerRecoveryFiles,
   workerRecoveryPending,
@@ -639,9 +640,17 @@ async function joinWithLink(
   // The copy a command fetched is kept before the link is used, so a Mac
   // that joined always has the Firstmate it runs.
   let kept: string | null = null;
+  let publication: string | undefined;
   if (options.fetched) {
     try {
-      kept = keepApp(options.fetched.app, dataDir);
+      kept = keepApp(options.fetched.app, dataDir, {
+        publication: {
+          kind: "join",
+          retain: (path) => {
+            publication = path;
+          },
+        },
+      });
     } catch {
       return refuse("not-kept", helperWords.notKept);
     }
@@ -655,15 +664,16 @@ async function joinWithLink(
       linkDial(options),
     );
   } catch (error) {
-    if (kept) rmSync(kept, { recursive: true, force: true });
+    if (publication) settleAppPublication(dataDir, publication, false);
     return linkRefused(io, error, place);
   }
   if (options.dial?.signal?.aborted) {
-    if (kept) rmSync(kept, { recursive: true, force: true });
+    if (publication) settleAppPublication(dataDir, publication, false);
     return restricted(io);
   }
   const joinedHome = new JoinedHome(dataDir, () => {});
   joinedHome.join(grant, (options.now ?? Date.now)());
+  if (publication) settleAppPublication(dataDir, publication, true);
 
   // Once, to hear the home say its own name, and where this computer runs,
   // before its background is set up.
@@ -702,6 +712,8 @@ function stageFetchedAgain(
   saveRecovery?: (error?: BackgroundRestoreError) => void;
   recoveryFiles?: WorkerRecoveryFiles;
 } {
+  if (options.fetched)
+    reclaimAppStages(dataDir, basename(options.fetched.app), readInstalled(dataDir).app);
   const installed = readInstalled(dataDir);
   const before = installed.app;
   if (
@@ -895,17 +907,41 @@ export function checkAppTarget(target: string, replacing: string | null): void {
  * can (APFS), replacing only the caller's enrolled copy. An interrupted
  * attempt can leave its old directory beside the destination until retry.
  */
-export function keepApp(
-  bundle: string,
-  dataDir: string,
-  options: { replacing?: string | null } = {},
-): string {
+function appFileIdentity(file: string): string | undefined {
+  const stat = lstatSync(file, { bigint: true, throwIfNoEntry: false });
+  if (stat && !stat.isSymbolicLink()) return `${stat.dev}:${stat.ino}`;
+}
+
+function readPublication(stage: string): string | undefined {
+  try {
+    return readFileSync(join(stage, "publication"), "utf8");
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+  }
+}
+
+export function settleAppPublication(dataDir: string, stage: string, committed: boolean): void {
+  const name = readFileSync(join(stage, "target"), "utf8");
+  const publication = readPublication(stage);
+  if (basename(name) !== name || !/\.(?:app|AppImage)$/.test(name) || !publication)
+    throw new Error("Invalid app publication record.");
+  const target = join(dataDir, "app", name);
+  const [kind, identity] = publication.split(" ");
+  if ((kind !== "join" && kind !== "rename") || !identity || !/^\d+:\d+$/.test(identity))
+    throw new Error("Invalid app publication identity.");
+  if (appFileIdentity(target) === identity) {
+    const installed = readInstalledStrict(dataDir);
+    if (kind === "join" && committed && !installed.app && !installed.service)
+      writeInstalled(dataDir, { ...installed, app: target });
+    if (!committed && installed.app !== target) rmSync(target, { recursive: true, force: true });
+  }
+  rmSync(stage, { recursive: true, force: true });
+}
+
+export function reclaimAppStages(dataDir: string, name: string, replacing: string | null): void {
   const dir = join(dataDir, "app");
-  mkdirSync(dir, { recursive: true, mode: 0o700 });
-  const name = basename(bundle);
+  if (!existsSync(dir)) return;
   const target = join(dir, name);
-  const replacing = options.replacing ?? null;
-  checkAppTarget(target, replacing);
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     const pid = /^\.keep-app-(\d+)-[A-Za-z0-9]{6}$/.exec(entry.name)?.[1];
     if (!pid || !entry.isDirectory()) continue;
@@ -919,6 +955,12 @@ export function keepApp(
       throw error;
     }
     if (owner !== name) continue;
+    const publication = readPublication(abandoned);
+    if (publication) {
+      const joined = publication.startsWith("join ") && !!new JoinedHome(dataDir, () => {}).read();
+      settleAppPublication(dataDir, abandoned, joined);
+      continue;
+    }
     const previous = join(abandoned, "previous");
     if (lstatSync(previous, { throwIfNoEntry: false })) {
       if (target !== replacing) continue;
@@ -926,10 +968,28 @@ export function keepApp(
     }
     rmSync(abandoned, { recursive: true, force: true });
   }
+}
+
+export function keepApp(
+  bundle: string,
+  dataDir: string,
+  options: {
+    replacing?: string | null;
+    publication?: { kind: "join" | "rename"; retain: (stage: string) => void };
+  } = {},
+): string {
+  const dir = join(dataDir, "app");
+  mkdirSync(dir, { recursive: true, mode: 0o700 });
+  const name = basename(bundle);
+  const target = join(dir, name);
+  const replacing = options.replacing ?? null;
+  reclaimAppStages(dataDir, name, replacing);
+  checkAppTarget(target, replacing);
   const stage = mkdtempSync(join(dir, `.keep-app-${process.pid}-`));
   const next = join(stage, "next");
   const previous = join(stage, "previous");
   let displaced = false;
+  let published = false;
   try {
     writeFileSync(join(stage, "target"), name, { flag: "wx", mode: 0o600 });
     cpSync(bundle, next, {
@@ -943,8 +1003,18 @@ export function keepApp(
       renameSync(target, previous);
       displaced = true;
     }
+    if (options.publication) {
+      const identity = appFileIdentity(next);
+      if (!identity) throw new Error("App publication requires an owned file.");
+      writeFileSync(join(stage, "publication"), `${options.publication.kind} ${identity}`, {
+        flag: "wx",
+        mode: 0o600,
+      });
+    }
     renameSync(next, target);
     displaced = false;
+    published = Boolean(options.publication);
+    options.publication?.retain(stage);
     return target;
   } catch (error) {
     if (displaced && !lstatSync(target, { throwIfNoEntry: false })) {
@@ -953,7 +1023,7 @@ export function keepApp(
     }
     throw error;
   } finally {
-    if (!displaced) rmSync(stage, { recursive: true, force: true });
+    if (!displaced && !published) rmSync(stage, { recursive: true, force: true });
   }
 }
 

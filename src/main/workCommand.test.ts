@@ -53,14 +53,14 @@ describe("the commands a Linux unit starts", () => {
     }
   });
 
-  it("starts the work mode on X11 and reads as work run", () => {
+  it("starts the work mode on X11 as an installed background run", () => {
     for (const [launcher, defaultApp] of [
       [packaged, false],
       [checkout, true],
     ] as const) {
       const argv = execStart(serviceUnit({ launcher, dataDir: "/home/kai/work", env: {} }));
       expect(argv).toContain("--ozone-platform=x11");
-      expect(workCommand(argv, defaultApp)).toEqual(["run"]);
+      expect(workCommand(argv, defaultApp)).toEqual(["run", "--background"]);
     }
   });
 });

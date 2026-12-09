@@ -195,7 +195,8 @@ A change is applied at once, whichever way it goes: turning a key off and turnin
 
 The owner is built once for every computer (`docs/helper.md`, "A new feature").
 The home's own adapter answers `Computer.policy()` with its owner's current policy.
-A computer that runs work says its policy over `inf:work:policy` when it reaches the home and on every change, once both sides support the `managed-policy` contract change; the device adapter answers with what it last said, or null before it said anything.
+While remote access is allowed, a computer that runs work says its policy over `inf:work:policy` when it reaches the home and on every change, once both sides support the `managed-policy` contract change; the device adapter answers with what it last said, or null before it said anything.
+When remote access is disabled, the computer closes the connection without sending a final policy report.
 A report carries its policy addresses in `addresses`, beside `sources`, so a side that reads only the six kinds of `sources` still reads it, and `effective` counts them either way (`policy-address.md`); a report carries at most 16 addresses, with what they come to worked out from every one.
 To a home that does not list the `managed-policy-lists` change it says only its switches, in the shape that home reads (`policyForHome`, `src/core/policy/reportPolicy.ts`), so a list key there is applied by that computer alone; a home reads an older computer's report as no allow limit, nothing blocked and no unknown list items.
 A task's effective policy is the strictest of its home's and its computer's, key by key by the same rules (`taskPolicy`, `src/core/policy/computerPolicies.ts`), so a home's policy reaches work it sends to other computers, and a computer's own policy holds for work sent to it.

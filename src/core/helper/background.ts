@@ -57,7 +57,13 @@ import {
   unitWord,
   wantedBy,
 } from "./serviceLifecycle";
-import { disarmTrial, setAsidePath, trialInProgress, trialPathOf } from "./updateTrial";
+import {
+  disarmJournalTrial,
+  disarmTrial,
+  setAsidePath,
+  trialInProgress,
+  trialPathOf,
+} from "./updateTrial";
 import {
   createTask,
   requestRunStop,
@@ -244,6 +250,7 @@ export function servicePlist(options: {
  */
 export function serviceUnit(options: {
   launcher: Launcher;
+  preStart?: Launcher;
   dataDir: string;
   env: Readonly<Record<string, string>>;
 }): string {
@@ -251,6 +258,7 @@ export function serviceUnit(options: {
     title: 'Infinitary\'s work for this user (docs/helper.md, "In the background").',
     description: "Infinitary work",
     launcher: options.launcher,
+    ...(options.preStart ? { preStart: options.preStart } : {}),
     command: ["work", "run", "--background"],
     keepAlive: {
       whilePresent: [join(options.dataDir, "home.json"), join(options.dataDir, "left.json")],
@@ -360,7 +368,7 @@ type Adapter = {
   state: (context: BackgroundContext, service: Service) => Promise<InBackgroundNow>;
 };
 
-type AgentText = { launcher: Launcher; env: Readonly<Record<string, string>> };
+type AgentText = { launcher: Launcher; preStart?: Launcher; env: Readonly<Record<string, string>> };
 
 /**
  * The work agent on each of the three, each kept through its service
@@ -583,6 +591,7 @@ export async function startInBackground(
     holdsMaintenance?: boolean;
     recoveryFiles?: WorkerRecoveryFiles;
     ownsTrialSwitch?: true;
+    preStart?: Launcher;
   },
 ): Promise<InBackgroundNow> {
   const claim = options.holdsMaintenance ? () => {} : workerMaintenanceClaim(context.dataDir);
@@ -770,7 +779,16 @@ function restoreRecoveryArtifacts(
   saved: WorkerRecovery,
   ownsTrialSwitch = false,
 ): void {
-  if (existsSync(trialPathOf(dataDir)) && !disarmTrial(dataDir, ownsTrialSwitch))
+  if (
+    existsSync(trialPathOf(dataDir)) &&
+    !(ownsTrialSwitch
+      ? disarmTrial(dataDir, true)
+      : disarmJournalTrial(
+          dataDir,
+          saved.previous,
+          saved.remove ?? saved.priorInstall?.app ?? null,
+        ))
+  )
     throw new Error("The prior update still owns the trial.");
   if (saved.remove) rmSync(saved.remove, { recursive: true, force: true });
   // Keep every backup until the old manager has acknowledged its resume.
@@ -1009,6 +1027,7 @@ export async function moveInBackground(
     signal?: AbortSignal;
     recoveryFiles?: WorkerRecoveryFiles;
     ownsTrialSwitch?: true;
+    preStart?: Launcher;
     recordAfterLoad?: true | ((service: Service) => Promise<boolean>);
   },
 ): Promise<MovedInBackground> {
@@ -1029,7 +1048,11 @@ export async function moveInBackground(
   }
   const adapter = adapterOf(context);
   const service = adapter.service(context, options.label);
-  const text = { launcher: options.launcher, env: options.env };
+  const text: AgentText = {
+    launcher: options.launcher,
+    env: options.env,
+    ...(options.preStart ? { preStart: options.preStart } : {}),
+  };
   const installed = readInstalled(context.dataDir);
   const before = installed.service;
   const transactional = Boolean(signal || options.recoveryFiles);
@@ -1265,7 +1288,7 @@ async function reloadMovedWorker(context: BackgroundContext, service: Service): 
     const guard = `
       ${shellAdmission(prefix, Math.floor((bootedAt() - 2000) / 1000), linux)}
       handover=$2; definition=$3; installed=$4; saved=$1; inode=$6; mine=$saved/admission
-      owner=${shellWord(prefix)}$$-\${saved##*/}.lock
+      ticket=\${saved##*/}; owner=${shellWord(prefix)}$$-\${ticket#.}.lock
       trap 'rm -f "$owner"; rm -rf "$saved"' EXIT
       inode_of() { ls -id "$1" 2>/dev/null | awk '{print $1}'; }
       owned() {

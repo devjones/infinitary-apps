@@ -69,7 +69,8 @@ export async function keepPackageCopy(
   if (trialInProgress(dataDir, holdsMaintenance))
     throw new Error("The previous worker update still needs recovery.");
   signal?.throwIfAborted();
-  checkAppTarget(join(dataDir, "app", basename(bundle)), null);
+  const target = join(dataDir, "app", basename(bundle));
+  checkAppTarget(target, null);
   const previous = setAsidePath(dataDir);
   const pairs = setAside(previous, [
     { path: service.file },
@@ -85,11 +86,11 @@ export async function keepPackageCopy(
   let rewriting = false;
   const reload = () => context.systemctl(["--user", "daemon-reload"]);
   try {
+    beginTrial(dataDir, target, previous, process.pid, holdsMaintenance);
+    trial = true;
     kept = keepApp(bundle, dataDir);
     const copy = fetchedLauncher(kept);
     if (!copy) throw new Error("This run could not keep the home's AppImage.");
-    beginTrial(dataDir, kept, previous, process.pid, holdsMaintenance);
-    trial = true;
     const restore = { restore: pairs, remove: [kept], commands: watch.reload(service) };
     const guarded = packageTrialWatch(dataDir, watch, systemctl, restore);
     // Probe again at launch; the service must not let an AppImage launcher fall back to no sandbox.

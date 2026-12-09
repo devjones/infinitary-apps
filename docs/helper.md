@@ -598,10 +598,14 @@ Three other routes keep a trial the same way, each setting aside what it replace
   Going back puts the three back, takes the new copy and its agent away, and starts the old agent again.
 - An update over Remote Login ("Started by the home"): the agent's file, `installed.json`, and the kept app are backed up before the sent copy replaces them.
   Linux requires the independent watcher to be submitted before replacing the executable or starting the service; on a Mac the watcher starts once the background is running again.
+  An existing Linux service checks the trial before launching the replacement, so a restarted manager can resubmit a lost watcher without running the replacement.
+  If the installer stops before committing the replacement, its worker recovery record retains the backup and only that recovery may restore it.
   Going back restores the bundle or executable with the agent and record.
   The watcher keeps its trial and backup while the manager refuses to start the restored worker.
 
 A copy under the other name whose work moves into the other spelling's data folder keeps no trial: the move retires the older folder, which the copy before it cannot open again.
+If remote access is disabled before retirement, the uncommitted move discards its staging and leaves the older folder active.
+An already-committed move still finishes its local handover.
 A route whose background starts only at the next login, or not at all, keeps no trial either: the new copy could not reach the home within the wait, so the trial and what was set aside go and the new copy stays.
 A Windows PC keeps no trial, since a newer Infinitary reaches it only by an install there.
 

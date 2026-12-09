@@ -375,6 +375,10 @@ export async function runMove(
     const record = readMoveRecord(staged);
     if (!record) throw new Error("The staged copy lost its record.");
     deps.progress?.({ phase: "finishing", done: 0, total: 0 });
+    if (!isProfileRetired(from) && deps.signal?.aborted) {
+      undoStage(staged, to, record.setAside);
+      deps.signal.throwIfAborted();
+    }
     // From here the older folder is retired: the older app never opens it
     // again, and it stays as it was, the recovery copy.
     writeRetiredMarker(from, to, now().toISOString());

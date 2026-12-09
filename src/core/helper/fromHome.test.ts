@@ -23,6 +23,7 @@ import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { execStart } from "../../../tests/helpers/unitExecStart";
 import { createKeyIdentity } from "../devices/identity";
 import { JoinedHome } from "../devices/joinedHome";
+import { runMove } from "../folderMove/move";
 import { readWorkerHandover, writeMoveRecord, writeWorkerHandover } from "../folderMove/record";
 import { hostEnv } from "../hostEnv";
 import { hostPlatform } from "../platform";
@@ -31,9 +32,12 @@ import {
   backgroundService,
   launchctlAt,
   readInstalled,
+  recoverWorker,
   serviceLabel,
+  stageWorkerRecovery,
   startInBackground,
   systemSystemctl,
+  workerRecoveryPending,
   writeInstalled,
 } from "./background";
 import { cleanUp, LEFT_CLAUDE_ACCOUNTS } from "./cleanUp";
@@ -51,6 +55,7 @@ import {
   packageTrialWatch,
   previousOf,
   recoverPackageTrial,
+  reservePackageSwitch,
   resumeAppImageTrial,
   resumeMacTrial,
   setAside,
@@ -241,9 +246,10 @@ describe("the work mode started by its home over Remote Login", () => {
       const bootstrapped = join(dir, "bootstrapped");
       const refused = join(dir, "refused");
       const loaderPid = join(dir, "loader-pid");
+      const releaseBootout = join(dir, "release-bootout");
       writeFileSync(
         program,
-        `#!/bin/sh\ncase "$1" in bootout) printf '%s' "$PPID" > '${loaderPid}';; bootstrap) if [ ! -e '${refused}' ]; then touch '${refused}'; exit 1; fi; touch '${bootstrapped}';; print) exit 113;; esac\n`,
+        `#!/bin/sh\ncase "$1" in bootout) printf '%s' "$PPID" > '${loaderPid}'; i=0; until [ -f '${releaseBootout}' ]; do i=$((i+1)); [ "$i" -lt 200 ] || exit 1; sleep 0.02; done;; bootstrap) if [ ! -e '${refused}' ]; then touch '${refused}'; exit 1; fi; touch '${bootstrapped}';; print) exit 113;; esac\n`,
         { mode: 0o755 },
       );
       await expect(
@@ -262,6 +268,24 @@ describe("the work mode started by its home over Remote Login", () => {
           log: () => {},
         }),
       ).resolves.toBe(true);
+      try {
+        await expect.poll(() => existsSync(loaderPid)).toBe(true);
+        const installer = workerMaintenanceClaim(work);
+        installer?.();
+        expect(installer).toBeNull();
+        await expect(
+          runMove(
+            { from: profile, to: join(dir, "destination") },
+            {
+              platform: "darwin",
+              claudeConfigDir: dir,
+              hostname: "builder-mac",
+            },
+          ),
+        ).resolves.toMatchObject({ kind: "refused", refusal: { reason: "busy" } });
+      } finally {
+        writeFileSync(releaseBootout, "");
+      }
       await expect.poll(() => existsSync(refused)).toBe(true);
       if (installation === "superseded") {
         const next = bundleAt(scratchDir("infinitary-handover-superseding-"), "newer copy");
@@ -904,7 +928,11 @@ describe("the work mode started by its home over Remote Login", () => {
     expect(existsSync(previous)).toBe(true);
     expect(existsSync(trialPathOf(dataDir))).toBe(true);
     expect(existsSync(app)).toBe(false);
-    await expect(recoverPackageTrial(dataDir, unit, async () => true)).resolves.toBe(true);
+    const identity = trialIdentity(dataDir);
+    if (!identity) throw new Error("Expected the pending package rollback");
+    expect(finishTrialAcceptance(dataDir, identity)).not.toBe("done");
+    expect(existsSync(previous)).toBe(true);
+    await expect(recoverPackageTrial(dataDir, unit, async () => true, true)).resolves.toBe(true);
     expect(readFileSync(record, "utf8")).toBe(oldRecord);
     expect(existsSync(previous)).toBe(false);
     expect(existsSync(trialPathOf(dataDir))).toBe(false);
@@ -1180,9 +1208,7 @@ done
     expect(readFileSync(app, "utf8")).toBe("unlaunchable AppImage");
     rmSync(request);
     const unit = readFileSync(service.file, "utf8");
-    const [guard, ...args] = execStart(
-      unit.replace(/^ExecStartPre=\/bin\/sh /m, 'ExecStart="/bin/sh" '),
-    );
+    const [guard, ...args] = execStart(unit.replace(/^ExecStartPre=/m, "ExecStart="));
     const env = hostEnv();
     expect(spawnSync(guard ?? "", args, { env }).status).toBe(1);
     expect(spawnSync("/bin/sh", ["-c", readFileSync(request, "utf8")], { env }).status).toBe(0);
@@ -1241,7 +1267,7 @@ done
     expect(existsSync(trialPathOf(at.dataDir))).toBe(false);
   });
 
-  it.each(["original watcher", "reconstructed watcher"])(
+  it.each(["original watcher", "reconstructed watcher", "service guard", "interrupted installer"])(
     "restores the prior AppImage unit and login link through the %s",
     async (mode) => {
       const at = await joined();
@@ -1258,13 +1284,17 @@ done
       };
       const old = backgroundService(background, serviceLabel("dev", "fm"));
       const next = backgroundService(background, serviceLabel("dev", "inf"));
-      const app = join(at.dataDir, "app", "Infinitary.AppImage");
+      const app = join(at.dataDir, "app", "infinitary.AppImage");
       writeFileSync(app, "prior AppImage");
       mkdirSync(dirname(wantedBy(old.file)), { recursive: true });
       writeFileSync(old.file, "prior unit");
       symlinkSync(old.file, wantedBy(old.file));
       writeInstalled(at.dataDir, { service: old, app });
-      writeFileSync(manager, `#!/bin/sh\nprintf '%s\\n' "$*" >> '${commands}'\n`, { mode: 0o755 });
+      writeFileSync(
+        manager,
+        `#!/bin/sh\ncase "$*" in *is-active*) exit 3;; esac\nprintf '%s\\n' "$*" >> '${commands}'\n`,
+        { mode: 0o755 },
+      );
       writeFileSync(
         join(dir, "systemd-run"),
         '#!/bin/sh\nwhile [ "$1" != -- ]; do shift; done\nshift\nexec "$@"\n',
@@ -1278,15 +1308,36 @@ done
         { path: join(at.dataDir, "installed.json") },
         { path: app },
       ]);
+      const interrupted = mode === "interrupted installer";
+      const installer = interrupted ? spawnSync("/bin/sh", ["-c", "exit 0"]).pid : process.pid;
+      if (interrupted) stageWorkerRecovery(at.dataDir, { previous, pairs, remove: null });
       const start = beginWatchedTrial(
         at.dataDir,
         app,
         previous,
         watch,
-        { seconds: 0, restore: { restore: pairs, remove: [], commands: watch.reload(old) } },
-        false,
+        {
+          seconds: 0,
+          ...(interrupted || mode === "service guard" ? { switchingBy: installer } : {}),
+          restore: { restore: pairs, remove: [], commands: watch.reload(old) },
+        },
+        interrupted,
         next.label,
       );
+      if (interrupted) {
+        reservePackageSwitch(at.dataDir);
+        writeFileSync(app, "unusable replacement");
+        await start();
+        expect(readFileSync(app, "utf8")).toBe("unusable replacement");
+        expect(workerRecoveryPending(at.dataDir)).toBe(true);
+        expect(existsSync(previous)).toBe(true);
+        await expect(recoverWorker(background)).resolves.toBe(true);
+        expect(readFileSync(app, "utf8")).toBe("prior AppImage");
+        expect(workerRecoveryPending(at.dataDir)).toBe(false);
+        expect(existsSync(previous)).toBe(false);
+        expect(existsSync(trialPathOf(at.dataDir))).toBe(false);
+        return;
+      }
       rmSync(wantedBy(old.file));
       rmSync(old.file);
       writeFileSync(next.file, "replacement unit");
@@ -1294,7 +1345,12 @@ done
       writeFileSync(app, "unusable replacement");
       writeInstalled(at.dataDir, { service: next, app });
       if (mode === "original watcher") await start();
-      else expect(resumeAppImageTrial(at.dataDir, background)).toBe(true);
+      else if (mode === "service guard") {
+        const preStart = start.preStart;
+        if (!preStart) throw new Error("Expected a guard independent of the replacement app");
+        expect(spawnSync(preStart.executable, [...preStart.args]).status).toBe(1);
+        expect(spawnSync(preStart.executable, [...preStart.args]).status).toBe(0);
+      } else expect(resumeAppImageTrial(at.dataDir, background)).toBe(true);
       await expect.poll(() => existsSync(trialPathOf(at.dataDir)), { timeout: 5_000 }).toBe(false);
       expect(readFileSync(wantedBy(old.file), "utf8")).toBe("prior unit");
       expect(existsSync(next.file)).toBe(false);
@@ -1356,6 +1412,20 @@ done
     expect(finishTrialAcceptance(at.dataDir, "legacy", true)).toBe("done");
     expect(existsSync(previous)).toBe(false);
     expect(existsSync(`${path}.ending`)).toBe(false);
+  });
+
+  it("retains a legacy ending record that names retained work instead of its own backup", async () => {
+    const at = await joined();
+    const previous = join(at.dataDir, "worktrees", "task-with-unmerged-work");
+    mkdirSync(previous, { recursive: true });
+    const kept = join(previous, "README.md");
+    writeFileSync(kept, "Unmerged work\n");
+    const path = `${trialPathOf(at.dataDir)}.ending`;
+    const record = JSON.stringify({ version: 1, app: at.kept, previous });
+    writeFileSync(path, record);
+    expect(finishTrialAcceptance(at.dataDir, "legacy", true)).not.toBe("done");
+    expect(readFileSync(kept, "utf8")).toBe("Unmerged work\n");
+    expect(readFileSync(path, "utf8")).toBe(record);
   });
 
   it.runIf(hostPlatform() === "darwin")(

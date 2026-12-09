@@ -37,10 +37,11 @@ import {
   shellAdmission,
   WORKER_FOLDER_LOCK,
 } from "./lock";
-import { wantedBy } from "./serviceLifecycle";
+import { type Launcher, wantedBy } from "./serviceLifecycle";
 import {
   workerMaintenanceActive,
   workerMaintenanceClaim,
+  workerRecoveryPath,
   workerRecoveryPending,
 } from "./workerMaintenance";
 
@@ -279,6 +280,7 @@ function takeTrial(
   } catch {
     // A record that predates the claim, or is unreadable, uses the record itself.
   }
+  if (trial && finish && !trial.id && !ownedLegacyBackup(dataDir, trial)) return "restoring";
   const claim = claimPath(path, trial);
   const ending = `${claim}.ending`;
   try {
@@ -305,6 +307,39 @@ function takeTrial(
 /** A synchronous rollback owns the trial but still needs its backup. */
 export function disarmTrial(dataDir: string, ownsSwitch = false): boolean {
   return takeTrial(dataDir, undefined, ownsSwitch) !== "restoring";
+}
+
+export function disarmJournalTrial(
+  dataDir: string,
+  previous: string | null,
+  app: string | null,
+): boolean {
+  const path = trialPath(dataDir);
+  const trial = readTrial(path);
+  const claim = claimPath(path, trial);
+  const ownsSwitch =
+    !trial.packageInstaller &&
+    previous === setAsidePath(dataDir) &&
+    trial.previous === previous &&
+    trial.app === app &&
+    existsSync(`${claim}.linux`);
+  return disarmTrial(dataDir, ownsSwitch);
+}
+
+function ownedLegacyBackup(dataDir: string, trial: Trial): boolean {
+  const appDir = join(dataDir, "app");
+  const isApp = dirname(trial.app) === appDir && /\.(?:app|AppImage)$/.test(basename(trial.app));
+  const isSource =
+    dirname(trial.app) === join(dataDir, "source") &&
+    /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(basename(trial.app));
+  return (
+    (isApp || isSource) &&
+    (trial.previous === setAsidePath(dataDir) ||
+      (isApp && trial.previous === previousOf(trial.app))) &&
+    ![dataDir, appDir, trial.previous].some((file) =>
+      lstatSync(file, { throwIfNoEntry: false })?.isSymbolicLink(),
+    )
+  );
 }
 
 function discardBackup(trial: Trial): void {
@@ -341,22 +376,20 @@ export async function recoverPackageTrial(
     const trial = readTrial(path);
     if (!trial.packageInstaller) return false;
     const claim = claimPath(path, trial);
-    const ending = `${claim}.ending`;
+    const going = `${claim}.going`;
     const restored = `${claim}.restored`;
     if (existsSync(restored)) {
-      finishPackageRollback(path, trial, ending, restored);
+      finishPackageRollback(path, trial, going, restored);
       return true;
     }
-    if (!existsSync(ending)) {
-      const available = [
-        claim,
-        `${claim}.switching`,
-        ...(abandonedRollback ? [`${claim}.going`] : []),
-      ];
+    if (existsSync(going)) {
+      if (!abandonedRollback) return false;
+    } else {
+      const available = [claim, `${claim}.switching`];
       const owned = available.find((at) => existsSync(at));
       if (!owned) return false;
       try {
-        renameSync(owned, ending);
+        renameSync(owned, going);
       } catch (error) {
         if ((error as NodeJS.ErrnoException).code === "ENOENT") return false;
         throw error;
@@ -366,14 +399,14 @@ export async function recoverPackageTrial(
     if (pairs.some(({ from }) => !existsSync(from)))
       throw new Error("The trial backup is incomplete.");
     // The package may restart before activation; the home must not mark an untried build failed.
-    if (!installerOwnsSwitch && (abandonedRollback || readInstalled(dataDir).app === trial.app))
-      writePrivate(wentBackPath(dataDir), readFileSync(ending));
+    if (!installerOwnsSwitch && readInstalled(dataDir).app === trial.app)
+      writePrivate(wentBackPath(dataDir), readFileSync(going));
     putBack(pairs);
     rmSync(trial.app, { force: true });
     if (!(await reload()))
       throw new Error("The package unit is back on disk, but systemd could not reload it.");
     writePrivate(restored, "");
-    finishPackageRollback(path, trial, ending, restored);
+    finishPackageRollback(path, trial, going, restored);
     return true;
   } finally {
     release();
@@ -419,7 +452,8 @@ export function finishTrialAcceptance(
     const path = trialPath(dataDir);
     const trial = acceptingTrial(path);
     if (!trial || (trial.id ?? "legacy") !== identity) return "gone";
-    if (workerRecoveryPending(dataDir)) return "busy";
+    if (workerRecoveryPending(dataDir) || (!trial.id && !ownedLegacyBackup(dataDir, trial)))
+      return "busy";
     if (alreadyAccepted && !existsSync(`${claimPath(path, trial)}.ending`)) return "gone";
     return takeTrial(dataDir, discardBackup) === "ended" ? "done" : "gone";
   } finally {
@@ -491,6 +525,7 @@ export function watcherScript(
     macWatcher?: true;
     appImageWatcher?: true;
     sinceBoot?: number;
+    journal?: string;
   },
   restore: TrialRestore,
 ): string {
@@ -521,7 +556,7 @@ export function watcherScript(
         ? [
             `while ${at.appImageWatcher ? `[ ! -e ${going} ] && ` : ""}! mv ${claim} ${going} 2>/dev/null; do`,
             `  if [ ! -e ${switching} ]; then mv ${claim} ${going} 2>/dev/null || exit 0; break; fi`,
-            `  if ! kill -0 ${at.packageInstaller} 2>/dev/null; then mv ${switching} ${going} 2>/dev/null || exit 0; break; fi`,
+            `  if ! kill -0 ${at.packageInstaller} 2>/dev/null; then ${at.journal ? `[ ! -e ${q(at.journal)} ] || exit 0; ` : ""}mv ${switching} ${going} 2>/dev/null || exit 0; break; fi`,
             "  sleep 1",
             "done",
           ]
@@ -722,7 +757,13 @@ export function packageTrialWatch(
       back: wentBackPath(dataDir),
       seconds: 0,
       ...(ordinaryInstaller
-        ? { packageInstaller: ordinaryInstaller, appImageWatcher: true }
+        ? {
+            packageInstaller: ordinaryInstaller,
+            appImageWatcher: true,
+            ...(trial.previous === setAsidePath(dataDir)
+              ? { journal: workerRecoveryPath(dataDir) }
+              : {}),
+          }
         : { lostWatcher: true }),
     },
     restore,
@@ -772,7 +813,7 @@ export function beginWatchedTrial(
   options: WatchOptions = {},
   ownsRecovery = false,
   replacement?: string,
-): () => Promise<void> {
+): (() => Promise<void>) & { preStart?: Launcher } {
   const { restore, remove } = options.restore ?? {
     restore: [{ from: previous, to: app }],
     remove: [],
@@ -809,8 +850,29 @@ export function beginWatchedTrial(
       commands: watch.reload(watch.linux.service),
     });
   beginTrial(dataDir, app, previous, undefined, true, ownsRecovery, mac, linux);
-  return () =>
-    watchTrial(dataDir, watch, linuxRestore ? { ...options, restore: linuxRestore } : options);
+  const effectiveRestore = linuxRestore || options.restore;
+  const start = () =>
+    watchTrial(
+      dataDir,
+      watch,
+      effectiveRestore ? { ...options, restore: effectiveRestore } : options,
+    );
+  const systemctl = watch.linux?.context.systemctl.program;
+  if (!linux || !systemctl || !options.switchingBy || !effectiveRestore) return start;
+  const guarded = packageTrialWatch(
+    dataDir,
+    watch,
+    systemctl,
+    effectiveRestore,
+    options.switchingBy,
+  );
+  return Object.assign(start, {
+    preStart: {
+      executable: "/bin/sh",
+      // i18n-exempt: every successful pre-start path exits before the service runs its app.
+      args: ["-c", `${guarded.guard} exit 0`, "infinitary-trial", ...guarded.args],
+    },
+  });
 }
 
 function ownLoginLink(unit: string): boolean {
@@ -1242,6 +1304,9 @@ export async function watchTrial(
       seconds,
       packageInstaller: options.switchingBy ?? trial.packageInstaller,
       appImageWatcher: appImage ? true : undefined,
+      ...(appImage && trial.previous === setAsidePath(dataDir)
+        ? { journal: workerRecoveryPath(dataDir) }
+        : {}),
     },
     restore,
   );

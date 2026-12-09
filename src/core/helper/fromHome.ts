@@ -167,7 +167,7 @@ export async function updateFromHome(
     let aside: ReturnType<typeof setAside> = [];
     let kept: string | null = null;
     let staged: WorkerRecoveryFiles | undefined;
-    let startWatch: (() => Promise<void>) | undefined;
+    let startWatch: ReturnType<typeof beginWatchedTrial> | undefined;
     let releaseSwitch: (() => void) | undefined;
     const disarm = () => disarmTrial(dataDir, !!releaseSwitch);
     try {
@@ -266,6 +266,7 @@ export async function updateFromHome(
             app: kept,
             holdsMaintenance: true,
             ...(releaseSwitch ? { ownsTrialSwitch: true } : {}),
+            ...(startWatch?.preStart ? { preStart: startWatch.preStart } : {}),
             ...(staged ? { recoveryFiles: staged } : {}),
             ...(readiness ? { readiness } : {}),
             ...(signal ? { signal } : {}),

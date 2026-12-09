@@ -1,4 +1,5 @@
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { NO_POLICY } from "@shared/managedPolicy";
 import { join } from "node:path";
 import { NO_POLICY } from "@shared/managedPolicy";
 import { describe, expect, it, vi } from "vitest";
@@ -25,32 +26,43 @@ describe("a computer that runs work tells its home its policy", () => {
       disableRemoteAccess: false,
     });
 
-    mkdirSync(join(policyDir, "managed-policy.d"));
-    writeFileSync(
-      join(policyDir, "managed-policy.d", "20-remote.json"),
-      '{"disableRemoteAccess": true}',
-    );
-    await expect.poll(heard, { timeout: 5_000 }).toEqual({
-      ...NO_POLICY,
-      disableBrowser: true,
-      disableRemoteAccess: true,
-    });
-
-    // Back on, without a restart on either side.
     writeFileSync(join(policyDir, "managed-policy.json"), '{"disableBrowser": false}');
-    await expect.poll(heard, { timeout: 5_000 }).toEqual({
-      ...NO_POLICY,
-      disableBrowser: false,
-      disableRemoteAccess: true,
-    });
+    await expect
+      .poll(heard, { timeout: 5_000 })
+      .toEqual(NO_POLICY);
 
     // A home that restarted heard nothing yet; the computer says it whole on reaching it again.
     await world.restartHome();
     expect(world.policies().of(world.deviceId)).toBeNull();
     await expect.poll(heard, { timeout: 5_000 }).toEqual({
       ...NO_POLICY,
-      disableBrowser: false,
-      disableRemoteAccess: true,
     });
+  });
+
+  it("reports nothing while restricted and reports again after access returns", async () => {
+    const policyDir = scratchDir("infinitary-helper-policy-");
+    const dropIns = join(policyDir, "managed-policy.d");
+    mkdirSync(dropIns);
+    vi.stubEnv("INFINITARY_MANAGED_POLICY_DIR", policyDir);
+    const world = await joined();
+    const grant = join(world.dataDir, "home.json");
+    const saved = readFileSync(grant, "utf8");
+    await expect
+      .poll(() => world.policies().of(world.deviceId)?.effective.disableRemoteAccess)
+      .toBe(false);
+    const restriction = join(dropIns, "20-remote.json");
+    writeFileSync(restriction, '{"disableRemoteAccess": true}');
+    await expect.poll(() => world.work.inReach(world.deviceId)).toBe(false);
+    expect(world.policies().of(world.deviceId)?.effective.disableRemoteAccess).toBe(false);
+    expect(readFileSync(grant, "utf8")).toBe(saved);
+    await world.restartHome();
+    expect(world.policies().of(world.deviceId)).toBeNull();
+
+    rmSync(restriction);
+    writeFileSync(join(policyDir, "managed-policy.json"), '{"disableBrowser": true}');
+    await world.restartWorker();
+    await expect
+      .poll(() => world.policies().of(world.deviceId)?.effective)
+      .toEqual({ ...NO_POLICY, disableBrowser: true });
   });
 });

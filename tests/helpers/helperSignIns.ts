@@ -517,7 +517,7 @@ export async function joined(
   if (options.claudeLogin === "live") signIn(claudeDir);
   let held: Promise<HeldSignIns> | undefined;
   const logs: string[] = [];
-  const started = startHelper({
+  const workerOptions: StartHelperOptions = {
     dataDir,
     say: () => {},
     retryMs: [20],
@@ -631,12 +631,17 @@ export async function joined(
       });
       return held;
     },
-  });
-  if (!started.ok) throw new Error(started.reason);
-  runs.push(started.run);
-  // The helper's own connection, not the one joining dialed once to hear the home's name.
-  await expect.poll(() => started.run.state().contact).toBe("in-reach");
-  await expect.poll(() => work.inReach(deviceId)).toBe(true);
+  };
+  const startWorker = async () => {
+    const started = startHelper(workerOptions);
+    if (!started.ok) throw new Error(started.reason);
+    runs.push(started.run);
+    // This must be the helper's connection, not the short-lived join dial.
+    await expect.poll(() => started.run.state().contact).toBe("in-reach");
+    await expect.poll(() => work.inReach(deviceId)).toBe(true);
+    return started.run;
+  };
+  let worker = await startWorker();
 
   const steps = (signInId: string): SignInStep[] =>
     pushes.filter((event) => event.signInId === signInId).map((event) => event.step);
@@ -686,8 +691,12 @@ export async function joined(
       if (!held) throw new Error("The computer's sign-ins never loaded.");
       return held;
     },
-    state: started.run.state,
-    stop: () => started.run.stop(),
+    state: () => worker.state(),
+    stop: () => worker.stop(),
+    restartWorker: async () => {
+      await worker.stop();
+      worker = await startWorker();
+    },
   };
 }
 

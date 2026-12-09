@@ -45,17 +45,22 @@ import {
   separateMac,
   writeInstalled,
 } from "./background";
-import { checkAppTarget, fetchedLauncher, keepApp } from "./join";
+import {
+  checkAppTarget,
+  fetchedLauncher,
+  keepApp,
+  reclaimAppStages,
+  settleAppPublication,
+} from "./join";
 import { handBackgroundOver } from "./moveWork";
 import { canKeepPackageCopy, keepPackageCopy } from "./packageCopy";
 import { homeDialOptions } from "./route";
-import { unitWord } from "./serviceLifecycle";
+import { unitExecStartPre } from "./serviceLifecycle";
 import {
   beginWatchedTrial,
   claimWorkerInstall,
   deferWorkerInstall,
   disarmTrial,
-  packageTrialWatch,
   previousOf,
   putBack,
   reservePackageSwitch,
@@ -149,7 +154,7 @@ export type UpdateHereOptions = {
  * agent taken away or set aside. Run from that agent, the last step ends
  * this process.
  */
-type FinishUpdate = (continueUpdate?: boolean) => Promise<void>;
+type FinishUpdate = (continueUpdate?: boolean, remoteAccess?: AbortSignal) => Promise<void>;
 export type UpdatedHere = WorkUpdateAnswer & { afterRun?: FinishUpdate };
 
 const QUIET_MS = 60_000;
@@ -401,7 +406,7 @@ export async function keepOnTrial(
     preserveTimestamps: true,
     mode: constants.COPYFILE_FICLONE,
   });
-  let startWatch: (() => Promise<void>) | undefined;
+  let startWatch: ReturnType<typeof beginWatchedTrial> | undefined;
   const restore: TrialRestore = {
     restore: [{ from: previous, to: kept, copy: true }],
     remove: [],
@@ -421,12 +426,8 @@ export async function keepOnTrial(
       try {
         await startWatch();
         options.signal?.throwIfAborted();
-        const program = context.systemctl.program;
-        if (!program) throw new Error("The worker cannot arm its update watcher.");
-        const guarded = packageTrialWatch(dataDir, watch, program, restore, process.pid);
-        const line = ["-c", `${guarded.guard} exit 0`, "infinitary-trial", ...guarded.args]
-          .map(unitWord)
-          .join(" ");
+        if (!startWatch.preStart) throw new Error("The worker cannot arm its update watcher.");
+        const line = unitExecStartPre(startWatch.preStart);
         const text = readFileSync(unit.file, "utf8");
         if (!text.includes("[Service]\n")) throw new Error("The worker unit cannot be guarded.");
         // i18n-exempt: the unit can restore the old executable even if the transient watcher vanished.
@@ -438,10 +439,7 @@ export async function keepOnTrial(
         original = text;
         writePrivate(
           unit.file,
-          definition.replace(
-            "[Service]\n",
-            () => `[Service]\n${marker}\nExecStartPre=/bin/sh ${line}\n`,
-          ),
+          definition.replace("[Service]\n", () => `[Service]\n${marker}\n${line}\n`),
         );
         if (!(await context.systemctl(["--user", "daemon-reload"])).ok)
           throw new Error("The user service could not read its update guard.");
@@ -618,6 +616,7 @@ async function keepRenamed(
   if (installed.service && !background)
     throw new Error("This run cannot move its background to the home's copy, so nothing changed.");
   const kept = join(dataDir, "app", basename(bundle));
+  reclaimAppStages(dataDir, basename(bundle), null);
   checkAppTarget(kept, null);
   if (!installed.service || !background) {
     // Nothing starts it in the background: the next run started here is the new copy.
@@ -639,11 +638,21 @@ async function keepRenamed(
   const theirs = spelling && userDataFolderOf(spelling, context.flavor);
   if (theirs && spellingOfUserDataFolder(basename(from)) && theirs !== basename(from)) {
     const to = join(dirname(from), theirs);
-    keepApp(bundle, dataDir, { replacing: null });
+    let publication = "";
+    keepApp(bundle, dataDir, {
+      replacing: null,
+      publication: {
+        kind: "rename",
+        retain: (path) => {
+          publication = path;
+        },
+      },
+    });
     const revision = workerInstallRevision(dataDir);
-    const at = { from, to, kept, spelling, revision };
-    return async (continueUpdate = true) => {
-      if (continueUpdate) await moveThenHandOver({ ...options, background }, at);
+    const at = { from, to, kept, spelling, revision, publication };
+    return async (continueUpdate = true, remoteAccess) => {
+      if (continueUpdate && !remoteAccess?.aborted)
+        await moveThenHandOver({ ...options, background }, at, remoteAccess);
       else discardStagedRename(dataDir, at);
     };
   }
@@ -730,7 +739,15 @@ async function moveThenHandOver(
   options: UpdateHereOptions & {
     background: { context: BackgroundContext; env: Readonly<Record<string, string>> };
   },
-  at: { from: string; to: string; kept: string; spelling: Spelling; revision: string },
+  at: {
+    from: string;
+    to: string;
+    kept: string;
+    spelling: Spelling;
+    revision: string;
+    publication: string;
+  },
+  remoteAccess?: AbortSignal,
 ): Promise<void> {
   const { context, env } = options.background;
   const log = options.log ?? (() => {});
@@ -743,6 +760,7 @@ async function moveThenHandOver(
         claudeConfigDir: defaultClaudeConfigDir(),
         hostname: hostname(),
       }),
+      ...(remoteAccess ? { signal: remoteAccess } : {}),
       workerHandoverApp: basename(at.kept),
     },
     undefined,
@@ -755,24 +773,28 @@ async function moveThenHandOver(
     discardStagedRename(options.dataDir, at);
     return;
   }
+  settleAppPublication(options.dataDir, at.publication, true);
   const work = join(at.to, basename(options.dataDir));
   const launcher = fetchedLauncher(join(work, "app", basename(at.kept)));
   if (!launcher) return;
-  await handBackgroundOver(work, {
-    spelling: at.spelling,
-    flavor: context.flavor,
-    background: () => ({ ...context, dataDir: work, spelling: at.spelling }),
-    launcher,
-    env,
-    log,
-  });
+  if (
+    await handBackgroundOver(work, {
+      spelling: at.spelling,
+      flavor: context.flavor,
+      background: () => ({ ...context, dataDir: work, spelling: at.spelling }),
+      launcher,
+      env,
+      log,
+    })
+  )
+    rmSync(join(work, "app", basename(at.publication)), { recursive: true, force: true });
 }
 
-function discardStagedRename(dataDir: string, at: { kept: string; revision: string }): void {
+function discardStagedRename(dataDir: string, at: { publication: string; revision: string }): void {
   try {
     const release = claimWorkerInstall(dataDir, at.revision, true);
     try {
-      rmSync(at.kept, { recursive: true, force: true });
+      settleAppPublication(dataDir, at.publication, false);
     } finally {
       release();
     }

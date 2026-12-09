@@ -758,6 +758,23 @@ describe("the one-time move of a data folder", () => {
     expect(git(world.outside, "worktree", "list")).toContain(join(world.to, "worktrees", "two"));
   });
 
+  it("keeps both profiles when managed suspension arrives just before retirement", async () => {
+    const world = olderFolder();
+    const policy = new AbortController();
+    const outcome = await runMove(world.move, {
+      ...world.deps,
+      signal: policy.signal,
+      progress: ({ phase }) => {
+        if (phase === "finishing") policy.abort();
+      },
+    });
+    expect(outcome).toMatchObject({ kind: "refused", refusal: { committed: false } });
+    expect(isProfileRetired(world.from)).toBe(false);
+    expect(stagedFolders(world.to)).toEqual([]);
+    expect(readMoveRecord(world.to)).toBeUndefined();
+    expect(git(world.outside, "worktree", "list")).toContain(join(world.from, "worktrees", "two"));
+  });
+
   it("finishes a move stopped after its commit", async () => {
     const world = olderFolder();
     await runMove(world.move, world.deps);
