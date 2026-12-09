@@ -532,23 +532,14 @@ export function onStage(card: Pick<Card, "awaiting" | "sentBackAt">): boolean {
 }
 
 /**
- * The task rank of a card with no task, or one whose task the record does
- * not know: a normal task's (P2), as the heavy-run line ranks one.
- */
-export const NORMAL_TASK_RANK = 2;
-
-/**
- * The stack's order: by card priority, then by the task rank of the work
- * the card asks about (0 urgent first, 3 low last), then oldest. The core
- * reads each rank from the task record and passes it in, so the order stays
- * a pure function of what it is given; with no ranks every card ranks
- * normal. A reply never moves a card, so a card awaiting its author's answer
- * keeps its place. The core snapshot owns the order.
+ * The stack's order: by card priority, then the task rank of the work a card
+ * asks about (0 urgent first), which the core reads and passes in, then
+ * oldest. A reply never moves a card. The core snapshot owns the order.
  */
 export function compareStack<C extends Pick<Card, "priority" | "createdAt">>(
   a: C,
   b: C,
-  rank: (card: C) => number = () => NORMAL_TASK_RANK,
+  rank: (card: C) => number = () => 0,
 ): number {
   return b.priority - a.priority || rank(a) - rank(b) || a.createdAt - b.createdAt;
 }
@@ -898,10 +889,7 @@ export const cardSchema = z.strictObject({
   /** Host-validated independent review of this card’s task (INF-63). */
   reviewTaskId: z.string().optional(),
   author: cardAuthorSchema,
-  /**
-   * Higher shows first in the stack; inside one priority the task rank of
-   * the work it asks about orders it (`compareStack`).
-   */
+  /** Higher shows first in the stack; the task rank orders one priority (`compareStack`). */
   priority: z.number(),
   title: z.string(),
   meta: z.string(),

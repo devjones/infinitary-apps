@@ -1,8 +1,14 @@
-import { type Card, compareStack, NORMAL_TASK_RANK } from "@shared/cards";
+import { type Card, compareStack } from "@shared/cards";
 import { type StepRunner, unstepped } from "../freeze/passSteps";
 import type { TaskService } from "../tasks/taskService";
 import { reviewedTaskOf } from "./reviewCard";
 import { isRunCard, type RunCards } from "./runCards";
+
+/**
+ * The task rank of a card with no task, or one whose task the record does
+ * not know: a normal task's (P2), as the heavy-run line ranks one.
+ */
+export const NORMAL_TASK_RANK = 2;
 
 /** What the ranks read: the task record, and the cards a run card lists in its place. */
 export type StackRankReader = {

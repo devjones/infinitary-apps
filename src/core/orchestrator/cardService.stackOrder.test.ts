@@ -87,7 +87,11 @@ describe("the stack orders each card priority group by task priority", () => {
     cards.emitCrewmateCard("high", question("Which payment methods?"), "m");
     const naming = cards.addFirstmateCard(question("Hold the release?"));
     const bare = cards.addFirstmateCard(question("Start the new week?"));
-    const row = tasks.capture.fileDecision({ id: "d1", title: "Hold the release?", cardId: naming });
+    const row = tasks.capture.fileDecision({
+      id: "d1",
+      title: "Hold the release?",
+      cardId: naming,
+    });
     tasks.graph.link(row.id, "low", "related", "firstmate");
     tasks.graph.link(row.id, "urgent", "related", "firstmate");
     tasks.capture.fileDecision({ id: "d2", title: "Start the new week?", cardId: bare });
