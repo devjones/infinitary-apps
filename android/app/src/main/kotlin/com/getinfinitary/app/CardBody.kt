@@ -189,8 +189,11 @@ class CardBody(
     }
 
     private inner class Client : WebViewClient() {
-        override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse {
+        override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? {
             val url = request.url
+            // The trusted page itself reaches here as the data URL loadDataWithBaseURL makes of it; answering it with
+            // the 404 below would leave every body on WebView's error page. Navigations away are refused below.
+            if (request.isForMainFrame && url.scheme == "data") return null
             // The card's typefaces, from the app's own copy (the frame's CSP allows fonts from this scheme alone).
             if (url.scheme == "app-frame" && url.host == "fonts") {
                 val name = url.lastPathSegment.orEmpty()
