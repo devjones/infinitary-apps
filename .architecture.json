@@ -141,6 +141,10 @@
       "about": "Tailscale's coordination server, relays and certificate authority, reached only while built-in Tailscale is on"
     },
     {
+      "name": "policy addresses",
+      "about": "The HTTPS address an organization's administrator serves its signed policy from"
+    },
+    {
       "name": "Exa Free",
       "about": "Exa's free public web search, which needs no account"
     }
@@ -350,6 +354,11 @@
       "from": "tailscale helper",
       "to": "Tailscale",
       "why": "joins the person's Tailscale network and routes peer connections while enabled"
+    },
+    {
+      "from": "core",
+      "to": "policy addresses",
+      "why": "reads the signed policy an administrator's policy names, with no cookie or identity"
     },
     {
       "from": "core",

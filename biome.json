@@ -312,6 +312,7 @@
         "!src/core/pi/bedrockConnection.integration.test.ts",
         "!src/core/policy/readPolicy.plist.integration.test.ts",
         "!src/core/policy/readPolicy.registry.integration.test.ts",
+        "!src/core/policy/policyAddress.integration.test.ts",
         "!src/core/pi/customApiCertificates.integration.test.ts",
         "!src/core/pi/customApiToken.integration.test.ts",
         "!src/core/integrations/providers/mcp/mcpIntegration.test.ts",

@@ -109,9 +109,67 @@ export type PolicySourceOf<T extends PolicyRules> = {
   unknownValues: PolicyUnknownValue[];
 };
 
-/** One computer's policy: each source present, and what they come to. */
+/**
+ * The keys only a source on the computer itself names, never a policy
+ * address's answer (docs/managed-policy.md, "A policy address"): the HTTPS
+ * address an administrator serves a signed policy from, the Ed25519 public
+ * keys that may sign it, and how often it is read again.
+ */
+export const POLICY_ADDRESS_KEY = "policyAddress";
+export const POLICY_SIGNING_KEYS_KEY = "policyKeys";
+export const POLICY_REFRESH_KEY = "policyRefreshMinutes";
+export const POLICY_LOCAL_KEYS: readonly string[] = [
+  POLICY_ADDRESS_KEY,
+  POLICY_SIGNING_KEYS_KEY,
+  POLICY_REFRESH_KEY,
+];
+export const POLICY_SIGNING_KEYS_MAX = 4;
+export const POLICY_REFRESH_MINUTES_MIN = 15;
+export const POLICY_REFRESH_MINUTES_MAX = 1440;
+export const POLICY_REFRESH_MINUTES_DEFAULT = 60;
+export const POLICY_ADDRESS_LENGTH_MAX = 2048;
+/** The most policy addresses one computer reports; what they come to counts every one. */
+export const POLICY_ADDRESSES_MAX = 16;
+
+/**
+ * Why a policy address is unreadable, so Settings can tell its
+ * administrator what to fix: no good copy yet, an answer no pinned key
+ * signed, a serial below the last one accepted, a copy past its `expires`,
+ * a redirect, or an answer that is not a signed policy at all.
+ */
+export const policyAddressProblemSchema = z.enum([
+  "no-copy",
+  "signature",
+  "older-serial",
+  "expired",
+  "redirect",
+  "not-policy",
+]);
+export type PolicyAddressProblem = z.infer<typeof policyAddressProblemSchema>;
+
+/**
+ * A policy address as one more source: its keys are those of the last copy
+ * accepted from it, while that copy holds, and it is unreadable - every
+ * switch on, every allow list empty - with no copy, or when its answer or its
+ * copy is refused. `serial` is the last accepted copy's, which an unreadable address still names, `answeredAt` when the
+ * address last answered at all (ISO time), each null before either.
+ */
+export type PolicyAddressSourceOf<T extends PolicyRules> = Omit<PolicySourceOf<T>, "kind"> & {
+  kind: "address";
+  serial: number | null;
+  answeredAt: string | null;
+  problem?: PolicyAddressProblem;
+};
+
+/**
+ * One computer's policy: each source present, and what they come to.
+ * `addresses` are the policy addresses its sources name, beside `sources`
+ * so a side that reads only the six kinds of `sources` still reads the
+ * report (`policy-address.md`); `effective` counts them either way.
+ */
 export type ManagedPolicyOf<T extends PolicyRules> = {
   sources: PolicySourceOf<T>[];
+  addresses?: PolicyAddressSourceOf<T>[];
   effective: EffectiveOf<T>;
 };
 
@@ -150,14 +208,28 @@ export function policySchemasFor<T extends PolicyRules>(rules: T) {
     // An older computer's source lists none.
     unknownValues: z.array(policyUnknownValueSchema).max(POLICY_UNKNOWN_VALUES_MAX).default([]),
   }) as unknown as z.ZodType<PolicySourceOf<T>>;
+  const addressSchema = z.object({
+    kind: z.literal("address"),
+    location: z.string().min(1).max(POLICY_ADDRESS_LENGTH_MAX),
+    state: z.enum(["read", "unreadable"]),
+    values: valuesSchema,
+    unknownKeys: z.array(z.string().max(POLICY_KEY_LENGTH_MAX)).max(POLICY_UNKNOWN_KEYS_MAX),
+    unknownValues: z.array(policyUnknownValueSchema).max(POLICY_UNKNOWN_VALUES_MAX).default([]),
+    serial: z.number().int().nullable(),
+    answeredAt: z.string().max(64).nullable(),
+    problem: policyAddressProblemSchema.optional(),
+  }) as unknown as z.ZodType<PolicyAddressSourceOf<T>>;
   const policySchema = z.object({
     sources: z.array(sourceSchema).max(POLICY_SOURCES_MAX),
+    // An older computer's report names none.
+    addresses: z.array(addressSchema).max(POLICY_ADDRESSES_MAX).optional(),
     effective: effectiveSchema,
   }) as unknown as z.ZodType<ManagedPolicyOf<T>>;
   return {
     values: valuesSchema,
     effective: effectiveSchema,
     source: sourceSchema,
+    address: addressSchema,
     policy: policySchema,
   };
 }
@@ -173,6 +245,9 @@ export type EffectivePolicy = EffectiveOf<typeof POLICY_KEY_RULES>;
 
 export const policySourceSchema = SCHEMAS.source;
 export type PolicySource = PolicySourceOf<typeof POLICY_KEY_RULES>;
+
+export const policyAddressSourceSchema = SCHEMAS.address;
+export type PolicyAddressSource = PolicyAddressSourceOf<typeof POLICY_KEY_RULES>;
 
 /**
  * One computer's policy in the one shape every computer reports it in
@@ -224,7 +299,7 @@ function strictestValue(
  * from a source written in place it would widen to any table, dropping keys.
  */
 export function strictestOf<T extends PolicyRules = typeof POLICY_KEY_RULES>(
-  sources: readonly PolicySourceOf<NoInfer<T>>[],
+  sources: readonly Pick<PolicySourceOf<NoInfer<T>>, "state" | "values">[],
   rules: T = POLICY_KEY_RULES as unknown as T,
 ): EffectiveOf<T> {
   const effective: Record<string, boolean | string[] | null> = {};
@@ -261,15 +336,29 @@ export function strictestPolicy<T extends PolicyRules = typeof POLICY_KEY_RULES>
 }
 
 /**
- * A computer's report of its sources. What they come to is worked out from
- * every source, before the list is cut to what a report carries, so a
- * folder of many files can never push one that tightens out of the count.
+ * A computer's report of its sources and policy addresses. What they come
+ * to is worked out from every one, before each list is cut to what a report
+ * carries, so a folder of many files can never push one that tightens out
+ * of the count. A report with no address leaves `addresses` out, in the
+ * shape a computer with none always said.
  */
 export function policyOf<T extends PolicyRules = typeof POLICY_KEY_RULES>(
   sources: readonly PolicySourceOf<NoInfer<T>>[],
   rules: T = POLICY_KEY_RULES as unknown as T,
+  addresses: readonly PolicyAddressSourceOf<NoInfer<T>>[] = [],
 ): ManagedPolicyOf<T> {
-  return { sources: sources.slice(0, POLICY_SOURCES_MAX), effective: strictestOf(sources, rules) };
+  return {
+    sources: sources.slice(0, POLICY_SOURCES_MAX),
+    ...(addresses.length > 0 ? { addresses: addresses.slice(0, POLICY_ADDRESSES_MAX) } : {}),
+    effective: strictestOf([...sources, ...addresses], rules),
+  };
+}
+
+/** Every source a report names: those on the computer, then its policy addresses. */
+export function allSources<T extends PolicyRules>(
+  policy: ManagedPolicyOf<T>,
+): (PolicySourceOf<T> | PolicyAddressSourceOf<T>)[] {
+  return [...policy.sources, ...(policy.addresses ?? [])];
 }
 
 export const UNMANAGED: ManagedPolicy = { sources: [], effective: NO_POLICY };
@@ -283,9 +372,9 @@ export function setBy<T extends PolicyRules = typeof POLICY_KEY_RULES>(
   policy: ManagedPolicyOf<T>,
   key: keyof T & string,
   rules: T = POLICY_KEY_RULES as unknown as T,
-): PolicySourceOf<T>[] {
+): (PolicySourceOf<T> | PolicyAddressSourceOf<T>)[] {
   const rule = rules[key];
-  return policy.sources.filter((source) => {
+  return allSources(policy).filter((source) => {
     const value = (source.values as Record<string, boolean | string[] | undefined>)[key];
     if (source.state === "unreadable") return rule?.kind !== "block";
     return rule?.kind === "switch" ? value === true : value !== undefined;
@@ -295,9 +384,11 @@ export function setBy<T extends PolicyRules = typeof POLICY_KEY_RULES>(
 /**
  * The report for a home that does not list the `managed-policy-lists`
  * change: the switches alone, in the shape that home reads, so the keys it
- * would not know are left out rather than left to how it parses them.
+ * would not know are left out rather than left to how it parses them. Its
+ * policy addresses are left out too, while what the switches come to still
+ * counts them.
  */
-export function policyForOlderHome(policy: ManagedPolicy): ManagedPolicy {
+export function policyForOlderHome({ addresses: _, ...policy }: ManagedPolicy): ManagedPolicy {
   const switches = (values: Record<string, unknown>) =>
     Object.fromEntries(
       Object.entries(values).filter(

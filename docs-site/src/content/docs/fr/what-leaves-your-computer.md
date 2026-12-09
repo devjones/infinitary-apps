@@ -16,6 +16,8 @@ source:
     "d89b26af05e94722"
   "#your-own-usage-reporting":
     "d2c1673e20be1e05"
+  "#your-organizations-policy-address":
+    "531ca7f17bb1bd2d"
   "#update-checks":
     "dc02838934dd39d1"
   "#dictation":
@@ -103,6 +105,14 @@ Elle envoie en OTLP/HTTP, ou en OTLP/gRPC si vous le choisissez sous **Protocole
 Les en-têtes que l’outil demande, comme un jeton, sont gardés dans Secrets et envoyés seulement à cette adresse.
 Réglages → **Utilisation** indique où il va, et Retirer l’arrête.
 Sur un ordinateur que gère votre organisation, son administrateur peut désactiver cela : la ligne affiche alors **Désactivé** et d’où vient la politique, une connexion enregistrée n’envoie rien, et seul **Retirer** reste proposé.
+
+## L'adresse de stratégie de votre organisation {#your-organizations-policy-address}
+
+Sur un ordinateur que gère votre organisation, son administrateur peut servir la stratégie depuis une adresse à lui.
+Infinitary demande alors la stratégie à cette adresse au démarrage, puis aussi souvent que l'administrateur l'a fixé, toutes les heures sauf choix contraire.
+La requête contient la version de l'app et rien sur vous, cet ordinateur ou votre travail.
+Infinitary n'applique qu'une stratégie signée par une clé que l'administrateur a fixée sur cet ordinateur, et garde la dernière appliquée pour qu'elle reste en vigueur tant que l'adresse est injoignable.
+Réglages → **Général** indique l'adresse sous **Défini par votre organisation**, avec l'heure de sa dernière réponse.
 
 ## Les recherches de mises à jour {#update-checks}
 

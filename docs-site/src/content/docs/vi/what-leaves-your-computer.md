@@ -16,6 +16,8 @@ source:
     "d89b26af05e94722"
   "#your-own-usage-reporting":
     "d2c1673e20be1e05"
+  "#your-organizations-policy-address":
+    "531ca7f17bb1bd2d"
   "#update-checks":
     "dc02838934dd39d1"
   "#dictation":
@@ -103,6 +105,14 @@ Kết nối gửi qua OTLP/HTTP, hoặc qua OTLP/gRPC khi bạn chọn nó ở *
 Các tiêu đề (header) mà công cụ yêu cầu, chẳng hạn một mã thông báo, được giữ trong Bí mật và chỉ được gửi đến địa chỉ đó.
 Cài đặt → **Sử dụng** nêu nơi dữ liệu được gửi đến, và Gỡ bỏ sẽ dừng việc gửi.
 Trên máy tính do tổ chức của bạn quản lý, quản trị viên có thể tắt mục này: khi đó hàng hiển thị **Tắt** cùng nguồn của chính sách, kết nối đã lưu không gửi gì, và chỉ còn **Gỡ bỏ**.
+
+## Địa chỉ chính sách của tổ chức bạn {#your-organizations-policy-address}
+
+Trên máy tính do tổ chức của bạn quản lý, quản trị viên có thể cung cấp chính sách từ một địa chỉ của riêng họ.
+Khi đó Infinitary hỏi địa chỉ ấy để lấy chính sách lúc khởi động và lặp lại theo tần suất quản trị viên đặt, mỗi giờ nếu họ không chọn khác.
+Yêu cầu chỉ mang phiên bản của ứng dụng, không có gì về bạn, máy tính này hay công việc của bạn.
+Infinitary chỉ áp dụng chính sách được ký bằng khóa mà quản trị viên đã đặt trên máy tính này, và giữ chính sách áp dụng gần nhất để nó vẫn có hiệu lực khi không kết nối được tới địa chỉ.
+Cài đặt → **Chung** ghi địa chỉ trong **Do tổ chức của bạn đặt**, kèm lúc nó trả lời lần gần nhất.
 
 ## Kiểm tra bản cập nhật {#update-checks}
 

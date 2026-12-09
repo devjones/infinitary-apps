@@ -1,13 +1,25 @@
 import { type FSWatcher, watch } from "node:fs";
-import { type ManagedPolicy, policyOf } from "@shared/managedPolicy";
+import {
+  type ManagedPolicy,
+  POLICY_KEY_RULES,
+  type PolicySource,
+  policyOf,
+} from "@shared/managedPolicy";
 import { hostPlatform } from "../platform";
 import type { StandIns } from "../standIns";
 import {
+  type AddressFetch,
+  POLICY_ADDRESS_TIMEOUT_MS,
+  PolicyAddressReader,
+  sameConfig,
+} from "./policyAddress";
+import {
   isFolder,
+  type PolicyAddressConfig,
   type PolicyIo,
   type PolicyPlaces,
   policyPlacesFor,
-  readPolicySources,
+  readLocalPolicy,
   systemPolicyIo,
   watchedFolders,
 } from "./readPolicy";
@@ -23,6 +35,16 @@ const SETTLE_MS = 200;
 
 type Listener = (policy: ManagedPolicy) => void;
 
+/** How a policy address is read: where its copy is kept, as whom, and through what. */
+export type PolicyAddressOptions = {
+  /** The app data folder where each address's last good copy is kept; none keeps nothing. */
+  folder?: string;
+  /** The User-Agent each read sends: the app and its version. */
+  userAgent: string;
+  fetch?: AddressFetch;
+  now?: () => number;
+};
+
 /**
  * This computer's administrator policy (docs/managed-policy.md): read once
  * before anything starts, then kept current - each change applied at once,
@@ -32,6 +54,8 @@ type Listener = (policy: ManagedPolicy) => void;
  */
 export class ManagedPolicyOwner {
   private policy: ManagedPolicy;
+  private local: PolicySource[] = [];
+  private readers: PolicyAddressReader[] = [];
   private readonly listeners = new Set<Listener>();
   private readonly watchers = new Map<string, FSWatcher>();
   private poll: NodeJS.Timeout | undefined;
@@ -44,8 +68,62 @@ export class ManagedPolicyOwner {
     private readonly places: PolicyPlaces,
     private readonly io: PolicyIo,
     first: ManagedPolicy,
+    private readonly addressOptions: PolicyAddressOptions = { userAgent: "Infinitary" },
   ) {
     this.policy = first;
+  }
+
+  /**
+   * Takes the sources a read found and the addresses they name: an address
+   * named as before keeps its reader, and a new one is read before it
+   * counts, up to ten seconds - at once from its kept copy where that copy
+   * still holds - and unreadable after that until its answer comes.
+   */
+  async take(sources: PolicySource[], addresses: readonly PolicyAddressConfig[]): Promise<void> {
+    this.local = sources;
+    const kept: PolicyAddressReader[] = [];
+    const opened: PolicyAddressReader[] = [];
+    for (const config of addresses) {
+      const held = this.readers.find((reader) => sameConfig(reader.config, config));
+      if (held) kept.push(held);
+      else {
+        const reader = new PolicyAddressReader({
+          config,
+          ...this.addressOptions,
+          changed: () => this.recompute(),
+        });
+        opened.push(reader);
+      }
+    }
+    for (const reader of this.readers) if (!kept.includes(reader)) reader.stop();
+    this.readers = [...kept, ...opened];
+    await Promise.all(opened.map((reader) => openReader(reader)));
+  }
+
+  /** Reads every policy address again now, as its refresh would. */
+  async readAddresses(): Promise<void> {
+    await Promise.all(this.readers.map((reader) => reader.read()));
+  }
+
+  /** What the sources and addresses come to now. */
+  compose(): ManagedPolicy {
+    return policyOf(
+      this.local,
+      POLICY_KEY_RULES,
+      this.readers.map((reader) => reader.source()),
+    );
+  }
+
+  /** Takes what the sources and addresses come to now, telling the listeners when it moved. */
+  recompute(): void {
+    if (this.stopped) return;
+    this.publish(this.compose());
+  }
+
+  private publish(next: ManagedPolicy): void {
+    if (JSON.stringify(next) === JSON.stringify(this.policy)) return;
+    this.policy = next;
+    for (const listener of [...this.listeners]) listener(next);
   }
 
   current(): ManagedPolicy {
@@ -71,12 +149,12 @@ export class ManagedPolicyOwner {
     this.reading = (async () => {
       do {
         this.again = false;
-        const next = policyOf(await readPolicySources(this.places, this.io));
+        const { sources, addresses } = await readLocalPolicy(this.places, this.io);
+        if (this.stopped) return;
+        await this.take(sources, addresses);
         if (this.stopped) return;
         await this.follow();
-        if (JSON.stringify(next) === JSON.stringify(this.policy)) continue;
-        this.policy = next;
-        for (const listener of [...this.listeners]) listener(next);
+        this.publish(this.compose());
       } while (this.again && !this.stopped);
     })().finally(() => {
       this.reading = undefined;
@@ -98,6 +176,8 @@ export class ManagedPolicyOwner {
     for (const watcher of this.watchers.values()) watcher.close();
     this.watchers.clear();
     this.listeners.clear();
+    for (const reader of this.readers) reader.stop();
+    this.readers = [];
   }
 
   /** Watches each place's folder that is there now, and lets go of one that went. */
@@ -133,9 +213,31 @@ export class ManagedPolicyOwner {
   }
 }
 
+/**
+ * A new address's first read: from its kept copy at once where that copy
+ * still holds, with a read in the background; otherwise a read awaited up
+ * to ten seconds, which still applies its answer if it comes later.
+ */
+async function openReader(reader: PolicyAddressReader): Promise<void> {
+  await reader.load();
+  if (reader.holdsGoodCopy()) return reader.start();
+  const first = reader.read();
+  let timer: NodeJS.Timeout | undefined;
+  await Promise.race([
+    first,
+    new Promise<void>((resolve) => {
+      timer = setTimeout(resolve, POLICY_ADDRESS_TIMEOUT_MS);
+      timer.unref();
+    }),
+  ]);
+  clearTimeout(timer);
+}
+
 export type ManagedPolicyOptions = {
   /** The run's stand-ins: a journey's policy folder, which a packaged app never reads. */
   standIns: Pick<StandIns, "policyDir">;
+  /** How a policy address a source names is read; a test stands in its own fetch. */
+  address?: PolicyAddressOptions;
   /** The system's readers; a test stands in for `reg.exe` here. */
   io?: PolicyIo;
   platform?: NodeJS.Platform;
@@ -145,7 +247,8 @@ export type ManagedPolicyOptions = {
 /**
  * Builds this computer's policy owner and reads it whole before answering,
  * so whoever awaits it starts no browser and no listener before the policy
- * is known. The watches start with it.
+ * is known; a policy address with no good copy holds the answer up to ten
+ * seconds. The watches start with it.
  */
 export async function createManagedPolicy(
   options: ManagedPolicyOptions,
@@ -156,7 +259,10 @@ export async function createManagedPolicy(
     options.standIns.policyDir,
   );
   const io = options.io ?? systemPolicyIo();
-  const owner = new ManagedPolicyOwner(places, io, policyOf(await readPolicySources(places, io)));
+  const { sources, addresses } = await readLocalPolicy(places, io);
+  const owner = new ManagedPolicyOwner(places, io, policyOf(sources), options.address);
+  await owner.take(sources, addresses);
+  owner.recompute();
   owner.start();
   return owner;
 }

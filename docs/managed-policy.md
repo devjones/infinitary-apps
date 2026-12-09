@@ -37,6 +37,7 @@ Diagnostics and the usage report leave only from the computer that keeps the fir
 
 Each source is a place an administrator controls.
 Nothing under the person's home folder or the app's data is ever a source, and no place is found through the person's own environment alone, since they can change it without an administrator.
+The one thing kept in the app's data that counts is a policy address's last good copy ("A policy address" below), and only while a key a source on the computer pins still verifies its signature.
 A source that is added can only turn more off, because the strictest value wins, so the one way to loosen the policy is to delete a source; the administrator keeps each policy folder read-only for standard users so no one else can.
 
 | Computer | Source | Kind in the report |
@@ -47,6 +48,8 @@ A source that is added can only turn more off, because the strictest value wins,
 | Windows | Values under `HKEY_CURRENT_USER\SOFTWARE\Policies\Infinitary` | `windows-user` |
 | Every system | `managed-policy.json` in `/Library/Application Support/Infinitary`, `C:\ProgramData\Infinitary` or `/etc/infinitary` | `file` |
 | Every system | Each `.json` file of `managed-policy.d` beside it, read in name order | `drop-in` |
+
+A source on the computer may also name a policy address, which is read and merged as one more source ("A policy address").
 
 ## How each source holds a value
 
@@ -92,6 +95,55 @@ A source that is not there is not a source; a computer with no source at all is 
 
 A report carries at most 128 sources, and 64 unknown keys and 64 unknown list items per source; what the keys come to is worked out from every source before the list is cut.
 
+## A policy address
+
+An administrator can serve the policy from an HTTPS address of their own, so a change reaches every computer without pushing a profile or a file again.
+A source on the computer names it with three keys, which only such a source reads; in the address's own answer they are listed as keys this version does not apply, so an answer never names another address or its own keys.
+
+| Key | Holds |
+| --- | --- |
+| `policyAddress` | The address, `https` only, with no user name or password in it; a `#` part is dropped. A Windows value is a `REG_SZ`. |
+| `policyKeys` | One to four Ed25519 public keys that may sign the policy, each in base64 as its raw 32 bytes or as its DER public key info, as `openssl pkey -pubout -outform DER` prints it. A Windows value is a `REG_MULTI_SZ`, or a numbered subkey as any list. |
+| `policyRefreshMinutes` | How often it is read again, in whole minutes from 15 to 1440; 60 when left out. A Windows value is a `REG_DWORD`. |
+
+A source whose address keys are not of these forms, or that names an address with no keys, is unreadable.
+Two sources naming the same address read it once, with only the keys every one of them pins and as often as the most frequent asks.
+Staged rollout gives each group of computers, such as an MDM group, a profile naming its own address; the app sends nothing about the computer that would let one address serve groups differently.
+
+### What the address answers
+
+The address answers a JSON object `{ "policy": "<base64>", "signature": "<base64>" }`: `policy` is the policy's exact bytes, a JSON object, and `signature` the Ed25519 signature over those bytes.
+The policy holds `serial`, a whole number of 0 or more, an optional `expires`, an ISO time, and any key of the table above but the three address keys; any other key is listed and applies nothing, as in any source.
+
+To make a key and sign a policy with OpenSSL 3:
+
+```sh
+openssl genpkey -algorithm ed25519 -out policy-signing.pem
+# The value for policyKeys:
+openssl pkey -in policy-signing.pem -pubout -outform DER | base64
+# Sign policy.json exactly as served, and write the answer:
+openssl pkeyutl -sign -inkey policy-signing.pem -rawin -in policy.json -out policy.sig
+printf '{"policy":"%s","signature":"%s"}' "$(base64 < policy.json | tr -d '\n')" "$(base64 < policy.sig | tr -d '\n')" > answer.json
+```
+
+The signing key stays off every computer the policy manages; a second pinned key lets the administrator move to a new key without a gap.
+
+### How it is read
+
+Each computer reads it at its start and every `policyRefreshMinutes` (`src/core/policy/policyAddress.ts`): one GET with no cookie, sign-in or anything else naming the computer or person, `Infinitary/<version>` as its User-Agent, certificates checked against the computer's trusted list (`computerRoots`, `src/core/trustedRoots.ts`), redirects refused, no conditional header such as `If-None-Match` (an ETag is a token the server chooses, which could tell computers apart), and the whole read held to 10 seconds and 1 MiB.
+The read connects to the address directly and goes through no proxy, so on a network that only reaches the outside through a proxy the address gives no answer: the last good copy applies until its `expires`, and the address is unreadable after it or with none.
+While it has no good copy and gets no answer, it is tried again each minute.
+
+A copy is accepted only when a pinned key verifies its signature, its serial is not below the last one accepted and it has not expired; it is then applied, and kept as the last good copy in the app's data, in `policy-address/` under the app's folder, one file per address, which the address's reader alone writes.
+With no answer - no connection, a certificate the computer does not trust, a timeout or a status other than 200 or a redirect - the last good copy applies until its `expires`.
+With no good copy, or an answer with a bad signature, an older serial, an expired copy, a redirect or a body that is not a signed policy, the address is unreadable: every switch on, every allow list empty, named in Settings with why.
+At its expiry a held copy turns unreadable at once, without waiting for a read.
+A kept copy is checked again against the keys pinned now each time it is read, so a copy no pinned key signed, or one edited in place, is not applied; deleting it leaves the address unreadable until it answers, which only tightens.
+A person who keeps an older signed copy can put it back in place of a newer one, so `expires` bounds how long an older copy can apply.
+
+At the start, an address with a good copy applies it at once and is read in the background; with none, the owner waits up to 10 seconds for its answer, then starts with the address unreadable and applies the answer when it comes.
+An address added while the app runs is read the same way before the policy counts it.
+
 ## Read before anything starts, then kept current
 
 `createManagedPolicy` (`src/core/policy/managedPolicy.ts`) reads every source before it answers, and the home's `createServices` awaits it before it builds the services that start a browser or a listener; a computer that runs work's `startHelper` awaits it before it opens its connection to the home.
@@ -103,6 +155,7 @@ A change is applied at once, whichever way it goes: turning a key off and turnin
 The owner is built once for every computer (`docs/helper.md`, "A new feature").
 The home's own adapter answers `Computer.policy()` with its owner's current policy.
 A computer that runs work says its policy over `inf:work:policy` when it reaches the home and on every change, once both sides support the `managed-policy` contract change; the device adapter answers with what it last said, or null before it said anything.
+A report carries its policy addresses in `addresses`, beside `sources`, so a side that reads only the six kinds of `sources` still reads it, and `effective` counts them either way (`policy-address.md`); a report carries at most 16 addresses, with what they come to worked out from every one.
 To a home that does not list the `managed-policy-lists` change it says only its switches, in the shape that home reads (`policyForHome`, `src/core/policy/reportPolicy.ts`), so a list key there is applied by that computer alone; a home reads an older computer's report as no allow limit, nothing blocked and no unknown list items.
 A task's effective policy is the strictest of its home's and its computer's, key by key by the same rules (`taskPolicy`, `src/core/policy/computerPolicies.ts`), so a home's policy reaches work it sends to other computers, and a computer's own policy holds for work sent to it.
 MCP servers run only on the home, so `restrictLoopbackMcp` reads the home's own policy, followed as it changes (`startHomeIntegrations`).
@@ -140,6 +193,7 @@ A computer that says its policy from an earlier version names none of these keys
 Settings > General shows a Set by your organization section only on a computer some source manages, with one read-only row per key a source names: what a switch turns off or limits, or what a list allows only or blocks, and the sources behind it.
 An unreadable source, a source with unknown keys and a source with unknown list items each get a row naming the source.
 Where the organization's managed Claude Code settings name a collector the app can send to, the section shows on that computer too, with a row naming its host as where usage and error reports go (`usage.reporting`'s `managed`; `docs/usage-report.md`, "Errors, the heartbeat and kept batches").
+Each policy address gets a row naming the address, the serial of the last copy accepted and when it last answered, marked Applied or Unreadable, and while it is unreadable, why.
 The rows have no switch; nothing a person does in the app changes them.
 The window reads the policy over `inf:policy:get` and follows the `inf:policy` push.
 

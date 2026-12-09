@@ -19241,6 +19241,136 @@
                   ]
                 }
               },
+              "addresses": {
+                "maxItems": 16,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "const": "address"
+                    },
+                    "location": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 2048
+                    },
+                    "state": {
+                      "type": "string",
+                      "enum": [
+                        "read",
+                        "unreadable"
+                      ]
+                    },
+                    "values": {
+                      "type": "object",
+                      "properties": {
+                        "disableBrowser": {
+                          "type": "boolean"
+                        },
+                        "disableRemoteAccess": {
+                          "type": "boolean"
+                        },
+                        "restrictLoopbackMcp": {
+                          "type": "boolean"
+                        },
+                        "disableDiagnostics": {
+                          "type": "boolean"
+                        },
+                        "disableUsageConnection": {
+                          "type": "boolean"
+                        },
+                        "disablePersonalResources": {
+                          "type": "boolean"
+                        },
+                        "disableClaudePluginSkills": {
+                          "type": "boolean"
+                        },
+                        "disableRepositorySkills": {
+                          "type": "boolean"
+                        },
+                        "disableBuiltInBrowserEngine": {
+                          "type": "boolean"
+                        }
+                      }
+                    },
+                    "unknownKeys": {
+                      "maxItems": 64,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 256
+                      }
+                    },
+                    "unknownValues": {
+                      "default": [],
+                      "maxItems": 64,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "key": {
+                            "type": "string",
+                            "maxLength": 256
+                          },
+                          "value": {
+                            "type": "string",
+                            "maxLength": 256
+                          }
+                        },
+                        "required": [
+                          "key",
+                          "value"
+                        ]
+                      }
+                    },
+                    "serial": {
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "answeredAt": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "maxLength": 64
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "problem": {
+                      "type": "string",
+                      "enum": [
+                        "no-copy",
+                        "signature",
+                        "older-serial",
+                        "expired",
+                        "redirect",
+                        "not-policy"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "location",
+                    "state",
+                    "values",
+                    "unknownKeys",
+                    "serial",
+                    "answeredAt"
+                  ]
+                }
+              },
               "effective": {
                 "type": "object",
                 "properties": {
@@ -86025,6 +86155,137 @@
                 "values",
                 "unknownKeys",
                 "unknownValues"
+              ]
+            }
+          },
+          "addresses": {
+            "maxItems": 16,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "const": "address"
+                },
+                "location": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 2048
+                },
+                "state": {
+                  "type": "string",
+                  "enum": [
+                    "read",
+                    "unreadable"
+                  ]
+                },
+                "values": {
+                  "type": "object",
+                  "properties": {
+                    "disableBrowser": {
+                      "type": "boolean"
+                    },
+                    "disableRemoteAccess": {
+                      "type": "boolean"
+                    },
+                    "restrictLoopbackMcp": {
+                      "type": "boolean"
+                    },
+                    "disableDiagnostics": {
+                      "type": "boolean"
+                    },
+                    "disableUsageConnection": {
+                      "type": "boolean"
+                    },
+                    "disablePersonalResources": {
+                      "type": "boolean"
+                    },
+                    "disableClaudePluginSkills": {
+                      "type": "boolean"
+                    },
+                    "disableRepositorySkills": {
+                      "type": "boolean"
+                    },
+                    "disableBuiltInBrowserEngine": {
+                      "type": "boolean"
+                    }
+                  }
+                },
+                "unknownKeys": {
+                  "maxItems": 64,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "maxLength": 256
+                  }
+                },
+                "unknownValues": {
+                  "default": [],
+                  "maxItems": 64,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "key": {
+                        "type": "string",
+                        "maxLength": 256
+                      },
+                      "value": {
+                        "type": "string",
+                        "maxLength": 256
+                      }
+                    },
+                    "required": [
+                      "key",
+                      "value"
+                    ]
+                  }
+                },
+                "serial": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "answeredAt": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "maxLength": 64
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "problem": {
+                  "type": "string",
+                  "enum": [
+                    "no-copy",
+                    "signature",
+                    "older-serial",
+                    "expired",
+                    "redirect",
+                    "not-policy"
+                  ]
+                }
+              },
+              "required": [
+                "kind",
+                "location",
+                "state",
+                "values",
+                "unknownKeys",
+                "unknownValues",
+                "serial",
+                "answeredAt"
               ]
             }
           },
@@ -159887,6 +160148,137 @@
                 "values",
                 "unknownKeys",
                 "unknownValues"
+              ]
+            }
+          },
+          "addresses": {
+            "maxItems": 16,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "const": "address"
+                },
+                "location": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 2048
+                },
+                "state": {
+                  "type": "string",
+                  "enum": [
+                    "read",
+                    "unreadable"
+                  ]
+                },
+                "values": {
+                  "type": "object",
+                  "properties": {
+                    "disableBrowser": {
+                      "type": "boolean"
+                    },
+                    "disableRemoteAccess": {
+                      "type": "boolean"
+                    },
+                    "restrictLoopbackMcp": {
+                      "type": "boolean"
+                    },
+                    "disableDiagnostics": {
+                      "type": "boolean"
+                    },
+                    "disableUsageConnection": {
+                      "type": "boolean"
+                    },
+                    "disablePersonalResources": {
+                      "type": "boolean"
+                    },
+                    "disableClaudePluginSkills": {
+                      "type": "boolean"
+                    },
+                    "disableRepositorySkills": {
+                      "type": "boolean"
+                    },
+                    "disableBuiltInBrowserEngine": {
+                      "type": "boolean"
+                    }
+                  }
+                },
+                "unknownKeys": {
+                  "maxItems": 64,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "maxLength": 256
+                  }
+                },
+                "unknownValues": {
+                  "default": [],
+                  "maxItems": 64,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "key": {
+                        "type": "string",
+                        "maxLength": 256
+                      },
+                      "value": {
+                        "type": "string",
+                        "maxLength": 256
+                      }
+                    },
+                    "required": [
+                      "key",
+                      "value"
+                    ]
+                  }
+                },
+                "serial": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "answeredAt": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "maxLength": 64
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "problem": {
+                  "type": "string",
+                  "enum": [
+                    "no-copy",
+                    "signature",
+                    "older-serial",
+                    "expired",
+                    "redirect",
+                    "not-policy"
+                  ]
+                }
+              },
+              "required": [
+                "kind",
+                "location",
+                "state",
+                "values",
+                "unknownKeys",
+                "unknownValues",
+                "serial",
+                "answeredAt"
               ]
             }
           },

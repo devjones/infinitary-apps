@@ -139680,6 +139680,411 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Recent tasks and each model's detail are in Settings → Usage on ${home}.`;
   }
+  function settingsPolicyAddress() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عنوان السياسة`;
+      case "de":
+        return `Richtlinienadresse`;
+      case "es":
+        return `Dirección de directiva`;
+      case "fr":
+        return `Adresse de stratégie`;
+      case "ja":
+        return `ポリシーのアドレス`;
+      case "ko":
+        return `정책 주소`;
+      case "pt-BR":
+        return `Endereço da política`;
+      case "ru":
+        return `Адрес политики`;
+      case "vi":
+        return `Địa chỉ chính sách`;
+      case "zh-Hans":
+        return `策略地址`;
+      case "zh-Hant":
+        return `原則位址`;
+      case "en-XA":
+        return `[Þöļîçý áððŕéšš ~~~~~]`;
+      case "ar-XB":
+        return `‮Policy address‬`;
+    }
+    return `Policy address`;
+  }
+  function settingsPolicyAddressAnswered(input2) {
+    const when = input2.when;
+    switch (currentLanguage()) {
+      case "ar":
+        return `آخر رد ${when}.`;
+      case "de":
+        return `Zuletzt geantwortet ${when}.`;
+      case "es":
+        return `Última respuesta ${when}.`;
+      case "fr":
+        return `Dernière réponse ${when}.`;
+      case "ja":
+        return `最後の応答 ${when}。`;
+      case "ko":
+        return `마지막 응답 ${when}.`;
+      case "pt-BR":
+        return `Última resposta ${when}.`;
+      case "ru":
+        return `Последний ответ ${when}.`;
+      case "vi":
+        return `Trả lời lần cuối ${when}.`;
+      case "zh-Hans":
+        return `上次应答 ${when}。`;
+      case "zh-Hant":
+        return `上次回應 ${when}。`;
+      case "en-XA":
+        return `[Ļášţ áñšŵéŕéð ${when}. ~~~~~]`;
+      case "ar-XB":
+        return `‮Last answered ‬${when}‮.‬`;
+    }
+    return `Last answered ${when}.`;
+  }
+  function settingsPolicyAddressApplied() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مطبّقة`;
+      case "de":
+        return `Angewendet`;
+      case "es":
+        return `Aplicada`;
+      case "fr":
+        return `Appliquée`;
+      case "ja":
+        return `適用中`;
+      case "ko":
+        return `적용됨`;
+      case "pt-BR":
+        return `Aplicada`;
+      case "ru":
+        return `Применена`;
+      case "vi":
+        return `Đã áp dụng`;
+      case "zh-Hans":
+        return `已应用`;
+      case "zh-Hant":
+        return `已套用`;
+      case "en-XA":
+        return `[Åþþļîéð ~~~]`;
+      case "ar-XB":
+        return `‮Applied‬`;
+    }
+    return `Applied`;
+  }
+  function settingsPolicyAddressExpired() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `انتهت صلاحية نسخته.`;
+      case "de":
+        return `Ihre Kopie ist abgelaufen.`;
+      case "es":
+        return `Su copia ha caducado.`;
+      case "fr":
+        return `Sa copie a expiré.`;
+      case "ja":
+        return `コピーの有効期限が切れています。`;
+      case "ko":
+        return `사본이 만료됐어요.`;
+      case "pt-BR":
+        return `A cópia expirou.`;
+      case "ru":
+        return `Срок действия копии истёк.`;
+      case "vi":
+        return `Bản sao của nó đã hết hạn.`;
+      case "zh-Hans":
+        return `它的副本已过期。`;
+      case "zh-Hant":
+        return `它的副本已過期。`;
+      case "en-XA":
+        return `[Îţš çöþý ĥáš éẋþîŕéð. ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Its copy has expired.‬`;
+    }
+    return `Its copy has expired.`;
+  }
+  function settingsPolicyAddressLocked() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إلى أن يردّ بنسخة صالحة، يبقى كل إعداد آخر أعلاه متوقفًا، وتبقى خوادم MCP على هذا الحاسوب مقيّدة.`;
+      case "de":
+        return `Bis sie mit einer gültigen Kopie antwortet, bleibt jede andere Einstellung oben aus und MCP-Server auf diesem Computer bleiben eingeschränkt.`;
+      case "es":
+        return `Hasta que responda con una copia válida, cada otro ajuste de arriba sigue desactivado, y los servidores MCP en esta computadora siguen limitados.`;
+      case "fr":
+        return `Tant qu’elle ne répond pas avec une copie valide, chaque autre réglage ci-dessus reste désactivé, et les serveurs MCP sur cet ordinateur restent limités.`;
+      case "ja":
+        return `正しいコピーで応答するまで、上のほかの設定はすべてオフのまま、このコンピューター上の MCP サーバーは制限されたままです。`;
+      case "ko":
+        return `올바른 사본으로 응답할 때까지 위의 다른 모든 설정은 꺼진 채로, 이 컴퓨터의 MCP 서버는 제한된 채로 있어요.`;
+      case "pt-BR":
+        return `Até que ele responda com uma cópia válida, cada outro ajuste acima fica desativado, e os servidores MCP neste computador ficam limitados.`;
+      case "ru":
+        return `Пока адрес не ответит действительной копией, все остальные настройки выше отключены, а MCP-серверы на этом компьютере ограничены.`;
+      case "vi":
+        return `Cho đến khi nó trả lời bằng một bản sao hợp lệ, mọi cài đặt khác ở trên vẫn tắt, và máy chủ MCP trên máy tính này vẫn bị giới hạn.`;
+      case "zh-Hans":
+        return `在它以有效副本应答之前，上面的其他每项设置都保持关闭，这台电脑上的 MCP 服务器保持受限。`;
+      case "zh-Hant":
+        return `在它以有效副本回應之前，上面的其他每項設定都保持關閉，這台電腦上的 MCP 伺服器保持受限。`;
+      case "en-XA":
+        return `[Ûñţîļ îţ áñšŵéŕš ŵîţĥ á ĝööð çöþý, éṽéŕý öţĥéŕ šéţţîñĝ áƀöṽé šţáýš öƒƒ, áñð ṀÇÞ šéŕṽéŕš öñ ţĥîš çöɱþûţéŕ šţáý ļîɱîţéð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Until it answers with a good copy, every other setting above stays off, and MCP servers on this computer stay limited.‬`;
+    }
+    return `Until it answers with a good copy, every other setting above stays off, and MCP servers on this computer stay limited.`;
+  }
+  function settingsPolicyAddressNoCopy() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا توجد لدى Infinitary نسخة موقّعة منه بعد.`;
+      case "de":
+        return `Infinitary hat noch keine signierte Kopie davon.`;
+      case "es":
+        return `Infinitary aún no tiene una copia firmada de ella.`;
+      case "fr":
+        return `Infinitary n’en a encore aucune copie signée.`;
+      case "ja":
+        return `Infinitary にはまだ署名付きのコピーがありません。`;
+      case "ko":
+        return `Infinitary에 아직 서명된 사본이 없어요.`;
+      case "pt-BR":
+        return `O Infinitary ainda não tem uma cópia assinada dele.`;
+      case "ru":
+        return `У Infinitary пока нет подписанной копии.`;
+      case "vi":
+        return `Infinitary chưa có bản sao đã ký nào của nó.`;
+      case "zh-Hans":
+        return `Infinitary 还没有它的签名副本。`;
+      case "zh-Hant":
+        return `Infinitary 還沒有它的簽署副本。`;
+      case "en-XA":
+        return `[Îñƒîñîţáŕý ĥáš ñö šîĝñéð çöþý öƒ îţ ýéţ. ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Infinitary has no signed copy of it yet.‬`;
+    }
+    return `Infinitary has no signed copy of it yet.`;
+  }
+  function settingsPolicyAddressNotAnswered() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يردّ بعد.`;
+      case "de":
+        return `Noch nicht geantwortet.`;
+      case "es":
+        return `Aún no ha respondido.`;
+      case "fr":
+        return `Pas encore de réponse.`;
+      case "ja":
+        return `まだ応答がありません。`;
+      case "ko":
+        return `아직 응답이 없어요.`;
+      case "pt-BR":
+        return `Ainda sem resposta.`;
+      case "ru":
+        return `Ответа пока не было.`;
+      case "vi":
+        return `Chưa trả lời.`;
+      case "zh-Hans":
+        return `尚未应答。`;
+      case "zh-Hant":
+        return `尚未回應。`;
+      case "en-XA":
+        return `[Ñöţ áñšŵéŕéð ýéţ. ~~~~~~]`;
+      case "ar-XB":
+        return `‮Not answered yet.‬`;
+    }
+    return `Not answered yet.`;
+  }
+  function settingsPolicyAddressNotPolicy() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ردّه ليس سياسة موقّعة يستطيع Infinitary قراءتها.`;
+      case "de":
+        return `Ihre Antwort ist keine signierte Richtlinie, die Infinitary lesen kann.`;
+      case "es":
+        return `Su respuesta no es una directiva firmada que Infinitary pueda leer.`;
+      case "fr":
+        return `Sa réponse n’est pas une stratégie signée qu’Infinitary peut lire.`;
+      case "ja":
+        return `応答が、Infinitary が読み取れる署名付きポリシーではありません。`;
+      case "ko":
+        return `응답이 Infinitary가 읽을 수 있는 서명된 정책이 아니에요.`;
+      case "pt-BR":
+        return `A resposta não é uma política assinada que o Infinitary consiga ler.`;
+      case "ru":
+        return `Ответ не является подписанной политикой, которую Infinitary может прочитать.`;
+      case "vi":
+        return `Câu trả lời của nó không phải chính sách đã ký mà Infinitary đọc được.`;
+      case "zh-Hans":
+        return `它的应答不是 Infinitary 能读取的签名策略。`;
+      case "zh-Hant":
+        return `它的回應不是 Infinitary 能讀取的簽署原則。`;
+      case "en-XA":
+        return `[Îţš áñšŵéŕ îš ñöţ á šîĝñéð þöļîçý Îñƒîñîţáŕý çáñ ŕéáð. ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Its answer is not a signed policy Infinitary can read.‬`;
+    }
+    return `Its answer is not a signed policy Infinitary can read.`;
+  }
+  function settingsPolicyAddressOlderSerial() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `رقم ردّه التسلسلي أقل من رقم النسخة المطبّقة.`;
+      case "de":
+        return `Ihre Antwort hat eine niedrigere Seriennummer als die bereits angewendete Kopie.`;
+      case "es":
+        return `Su respuesta tiene un número de serie menor que la copia ya aplicada.`;
+      case "fr":
+        return `Sa réponse a un numéro de série inférieur à celui de la copie déjà appliquée.`;
+      case "ja":
+        return `応答のシリアルが、すでに適用されているコピーより小さいです。`;
+      case "ko":
+        return `응답의 일련번호가 이미 적용된 사본보다 낮아요.`;
+      case "pt-BR":
+        return `A resposta tem um número de série menor que o da cópia já aplicada.`;
+      case "ru":
+        return `Серийный номер в ответе меньше, чем у уже применённой копии.`;
+      case "vi":
+        return `Câu trả lời của nó có số sê-ri thấp hơn bản sao đã áp dụng.`;
+      case "zh-Hans":
+        return `它的应答序列号低于已应用的副本。`;
+      case "zh-Hant":
+        return `它的回應序號低於已套用的副本。`;
+      case "en-XA":
+        return `[Îţš áñšŵéŕ ĥáš á ļöŵéŕ šéŕîáļ ţĥáñ ţĥé çöþý áļŕéáðý áþþļîéð. ~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Its answer has a lower serial than the copy already applied.‬`;
+    }
+    return `Its answer has a lower serial than the copy already applied.`;
+  }
+  function settingsPolicyAddressRedirect() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ردّ بإعادة توجيه، ولا يتبع Infinitary إعادة التوجيه.`;
+      case "de":
+        return `Sie hat mit einer Weiterleitung geantwortet, der Infinitary nicht folgt.`;
+      case "es":
+        return `Respondió con una redirección, que Infinitary no sigue.`;
+      case "fr":
+        return `Elle a répondu par une redirection, qu’Infinitary ne suit pas.`;
+      case "ja":
+        return `リダイレクトで応答しました。Infinitary はリダイレクトをたどりません。`;
+      case "ko":
+        return `리디렉션으로 응답했는데, Infinitary는 리디렉션을 따르지 않아요.`;
+      case "pt-BR":
+        return `Ele respondeu com um redirecionamento, que o Infinitary não segue.`;
+      case "ru":
+        return `Адрес ответил перенаправлением, а Infinitary не следует перенаправлениям.`;
+      case "vi":
+        return `Nó trả lời bằng một chuyển hướng, mà Infinitary không đi theo.`;
+      case "zh-Hans":
+        return `它以重定向应答，而 Infinitary 不跟随重定向。`;
+      case "zh-Hant":
+        return `它以重新導向回應，而 Infinitary 不跟隨重新導向。`;
+      case "en-XA":
+        return `[Îţ áñšŵéŕéð ŵîţĥ á ŕéðîŕéçţ, ŵĥîçĥ Îñƒîñîţáŕý ðöéš ñöţ ƒöļļöŵ. ~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮It answered with a redirect, which Infinitary does not follow.‬`;
+    }
+    return `It answered with a redirect, which Infinitary does not follow.`;
+  }
+  function settingsPolicyAddressSerial(input2) {
+    const serial = input2.serial;
+    switch (currentLanguage()) {
+      case "ar":
+        return `الرقم التسلسلي ${serial}.`;
+      case "de":
+        return `Seriennummer ${serial}.`;
+      case "es":
+        return `Número de serie ${serial}.`;
+      case "fr":
+        return `Numéro de série ${serial}.`;
+      case "ja":
+        return `シリアル ${serial}。`;
+      case "ko":
+        return `일련번호 ${serial}.`;
+      case "pt-BR":
+        return `Número de série ${serial}.`;
+      case "ru":
+        return `Серийный номер ${serial}.`;
+      case "vi":
+        return `Số sê-ri ${serial}.`;
+      case "zh-Hans":
+        return `序列号 ${serial}。`;
+      case "zh-Hant":
+        return `序號 ${serial}。`;
+      case "en-XA":
+        return `[Šéŕîáļ ${serial}. ~~~]`;
+      case "ar-XB":
+        return `‮Serial ‬${serial}‮.‬`;
+    }
+    return `Serial ${serial}.`;
+  }
+  function settingsPolicyAddressSignature() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ردّه غير موقّع بمفتاح تثبّته سياسة هذا الحاسوب.`;
+      case "de":
+        return `Ihre Antwort ist mit keinem Schlüssel signiert, den die Richtlinie dieses Computers festlegt.`;
+      case "es":
+        return `Su respuesta no está firmada con una clave que fije la directiva de esta computadora.`;
+      case "fr":
+        return `Sa réponse n’est signée par aucune clé que fixe la stratégie de cet ordinateur.`;
+      case "ja":
+        return `応答が、このコンピューターのポリシーが固定する鍵で署名されていません。`;
+      case "ko":
+        return `응답이 이 컴퓨터의 정책이 고정한 키로 서명되지 않았어요.`;
+      case "pt-BR":
+        return `A resposta não está assinada com uma chave que a política deste computador fixa.`;
+      case "ru":
+        return `Ответ не подписан ни одним ключом, закреплённым политикой этого компьютера.`;
+      case "vi":
+        return `Câu trả lời của nó không được ký bằng khóa mà chính sách của máy tính này ghim.`;
+      case "zh-Hans":
+        return `它的应答没有用这台电脑的策略固定的密钥签名。`;
+      case "zh-Hant":
+        return `它的回應沒有用這台電腦的原則固定的金鑰簽署。`;
+      case "en-XA":
+        return `[Îţš áñšŵéŕ îš ñöţ šîĝñéð ƀý á ķéý ţĥîš çöɱþûţéŕ'š þöļîçý þîñš. ~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Its answer is not signed by a key this computer's policy pins.‬`;
+    }
+    return `Its answer is not signed by a key this computer's policy pins.`;
+  }
+  function settingsPolicyAddressUnreadable() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّرت قراءتها`;
+      case "de":
+        return `Nicht lesbar`;
+      case "es":
+        return `No legible`;
+      case "fr":
+        return `Illisible`;
+      case "ja":
+        return `読み取れません`;
+      case "ko":
+        return `읽을 수 없음`;
+      case "pt-BR":
+        return `Ilegível`;
+      case "ru":
+        return `Не читается`;
+      case "vi":
+        return `Không đọc được`;
+      case "zh-Hans":
+        return `无法读取`;
+      case "zh-Hant":
+        return `無法讀取`;
+      case "en-XA":
+        return `[Ûñŕéáðáƀļé ~~~~]`;
+      case "ar-XB":
+        return `‮Unreadable‬`;
+    }
+    return `Unreadable`;
+  }
   function settingsPolicyAllowed() {
     switch (currentLanguage()) {
       case "ar":
@@ -198007,6 +198412,19 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsPhoneStoppedThere,
     settingsPhoneTodayPartial,
     settingsPhoneUsageThere,
+    settingsPolicyAddress,
+    settingsPolicyAddressAnswered,
+    settingsPolicyAddressApplied,
+    settingsPolicyAddressExpired,
+    settingsPolicyAddressLocked,
+    settingsPolicyAddressNoCopy,
+    settingsPolicyAddressNotAnswered,
+    settingsPolicyAddressNotPolicy,
+    settingsPolicyAddressOlderSerial,
+    settingsPolicyAddressRedirect,
+    settingsPolicyAddressSerial,
+    settingsPolicyAddressSignature,
+    settingsPolicyAddressUnreadable,
     settingsPolicyAllowed,
     settingsPolicyBrowser,
     settingsPolicyBrowserEngine,
@@ -203569,6 +203987,19 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsPhoneStoppedThere": ["home", "reason"],
     "settingsPhoneTodayPartial": [],
     "settingsPhoneUsageThere": ["home"],
+    "settingsPolicyAddress": [],
+    "settingsPolicyAddressAnswered": ["when"],
+    "settingsPolicyAddressApplied": [],
+    "settingsPolicyAddressExpired": [],
+    "settingsPolicyAddressLocked": [],
+    "settingsPolicyAddressNoCopy": [],
+    "settingsPolicyAddressNotAnswered": [],
+    "settingsPolicyAddressNotPolicy": [],
+    "settingsPolicyAddressOlderSerial": [],
+    "settingsPolicyAddressRedirect": [],
+    "settingsPolicyAddressSerial": ["serial"],
+    "settingsPolicyAddressSignature": [],
+    "settingsPolicyAddressUnreadable": [],
     "settingsPolicyAllowed": [],
     "settingsPolicyBrowser": [],
     "settingsPolicyBrowserEngine": [],

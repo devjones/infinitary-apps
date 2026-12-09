@@ -1,9 +1,13 @@
+import { formatDateTime } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import {
+  allSources,
   type ManagedPolicy,
   type ManagedPolicyKey,
   type ManagedPolicyOf,
   POLICY_KEY_RULES,
+  type PolicyAddressProblem,
+  type PolicyAddressSourceOf,
   type PolicyKeyRule,
   type PolicyRules,
   setBy,
@@ -109,7 +113,7 @@ export function PolicyKeyRows<T extends PolicyRules>({
   const effective = policy.effective as Record<string, boolean | string[] | null>;
   return Object.entries(rules).map(([key, rule]) => {
     const value = effective[key];
-    const named = policy.sources.some(
+    const named = allSources(policy).some(
       (source) => (source.values as Record<string, unknown>)[key] !== undefined,
     );
     if (!named && !(rule.kind === "switch" ? value : rule.kind === "allow" && value !== null))
@@ -123,7 +127,7 @@ export function PolicyKeyRows<T extends PolicyRules>({
     const behind =
       rule.kind !== "switch" || on
         ? setBy(policy, key as keyof T & string, rules)
-        : policy.sources.filter(
+        : allSources(policy).filter(
             (source) => (source.values as Record<string, unknown>)[key] !== undefined,
           );
     return (
@@ -182,7 +186,7 @@ export function PolicySourceRows<T extends PolicyRules>({
             control={null}
           />
         ))}
-      {policy.sources
+      {allSources(policy)
         .filter((source) => source.unknownKeys.length > 0)
         .map((source) => (
           <SettingRow
@@ -196,7 +200,7 @@ export function PolicySourceRows<T extends PolicyRules>({
             control={null}
           />
         ))}
-      {policy.sources
+      {allSources(policy)
         .filter((source) => source.unknownValues.length > 0)
         .map((source) => (
           <SettingRow
@@ -212,6 +216,69 @@ export function PolicySourceRows<T extends PolicyRules>({
         ))}
     </>
   );
+}
+
+/** Why a policy address is unreadable, in words its administrator can act on. */
+function problemWords(problem: PolicyAddressProblem | undefined): string {
+  switch (problem) {
+    case "signature":
+      return m.settingsPolicyAddressSignature();
+    case "older-serial":
+      return m.settingsPolicyAddressOlderSerial();
+    case "expired":
+      return m.settingsPolicyAddressExpired();
+    case "redirect":
+      return m.settingsPolicyAddressRedirect();
+    case "not-policy":
+      return m.settingsPolicyAddressNotPolicy();
+    default:
+      return m.settingsPolicyAddressNoCopy();
+  }
+}
+
+/**
+ * One row per policy address a source names: its address, the serial of
+ * the last copy accepted and when it last answered, and, while it is unreadable,
+ * why, and that every setting above stays off until it answers well.
+ */
+export function PolicyAddressRows<T extends PolicyRules>({
+  policy,
+}: {
+  policy: ManagedPolicyOf<T>;
+}) {
+  return (policy.addresses ?? []).map((address: PolicyAddressSourceOf<T>) => {
+    const status = [
+      ...(address.serial !== null
+        ? [m.settingsPolicyAddressSerial({ serial: String(address.serial) })]
+        : []),
+      address.answeredAt
+        ? m.settingsPolicyAddressAnswered({ when: formatDateTime(Date.parse(address.answeredAt)) })
+        : m.settingsPolicyAddressNotAnswered(),
+    ];
+    const words =
+      address.state === "unreadable"
+        ? [problemWords(address.problem), m.settingsPolicyAddressLocked(), ...status]
+        : status;
+    return (
+      <SettingRow
+        key={`address-${address.location}`}
+        id="policy-address"
+        title={m.settingsPolicyAddress()}
+        description={words.join(" ")}
+        detail={<Detail mono>{address.location}</Detail>}
+        control={
+          <span
+            data-policy-address-state={address.state}
+            style={{ fontSize: "var(--text-sm)", color: "var(--fg-2)", whiteSpace: "nowrap" }}
+          >
+            {address.state === "read"
+              ? m.settingsPolicyAddressApplied()
+              : m.settingsPolicyAddressUnreadable()}
+          </span>
+        }
+      />
+    );
+  });
 }
 
 export function OrganizationSection() {
@@ -261,6 +328,7 @@ export function OrganizationRows({
           />
         )}
         {policy && <PolicyKeyRows policy={policy} rules={POLICY_KEY_RULES} words={KEY_WORDS} />}
+        {policy && <PolicyAddressRows policy={policy} />}
         {policy && <PolicySourceRows policy={policy} />}
       </div>
     </section>

@@ -39,7 +39,10 @@ export function useManagedPolicy(): ManagedPolicy | null {
 }
 
 /** A source as a person finds it: its kind in words, or a file by its path. */
-export function policySourceWords(source: { kind: PolicySourceKind; location: string }): string {
+export function policySourceWords(source: {
+  kind: PolicySourceKind | "address";
+  location: string;
+}): string {
   switch (source.kind) {
     case "mac-profile":
       return m.settingsPolicySourceProfile();

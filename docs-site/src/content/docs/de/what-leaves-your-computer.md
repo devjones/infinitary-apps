@@ -16,6 +16,8 @@ source:
     "d89b26af05e94722"
   "#your-own-usage-reporting":
     "d2c1673e20be1e05"
+  "#your-organizations-policy-address":
+    "531ca7f17bb1bd2d"
   "#update-checks":
     "dc02838934dd39d1"
   "#dictation":
@@ -103,6 +105,14 @@ Sie schickt über OTLP/HTTP oder, wenn du es unter **Protokoll** wählst, über 
 Header, die das Werkzeug verlangt, etwa ein Token, bleiben in Geheimnisse und gehen nur an diese Adresse.
 Einstellungen → **Nutzung** nennt, wohin sie geht, und Entfernen beendet sie.
 Auf einem Computer, den deine Organisation verwaltet, kann ihr Administrator das ausschalten: Die Zeile zeigt dann **Aus** und woher die Richtlinie kommt, eine gespeicherte Verbindung sendet nichts, und nur **Entfernen** bleibt.
+
+## Die Richtlinienadresse deiner Organisation {#your-organizations-policy-address}
+
+Auf einem Computer, den deine Organisation verwaltet, kann ihr Administrator die Richtlinie von einer eigenen Adresse bereitstellen.
+Infinitary fragt diese Adresse dann beim Start nach der Richtlinie und danach so oft, wie der Administrator es festgelegt hat, standardmäßig stündlich.
+Die Anfrage enthält die Version der App und nichts über dich, diesen Computer oder deine Arbeit.
+Infinitary wendet nur eine Richtlinie an, die mit einem Schlüssel signiert ist, den der Administrator auf diesem Computer festgelegt hat, und behält die zuletzt angewendete, damit sie auch gilt, solange die Adresse nicht erreichbar ist.
+Einstellungen → **Allgemein** nennt die Adresse unter **Von deiner Organisation festgelegt**, mit dem Zeitpunkt ihrer letzten Antwort.
 
 ## Suche nach Updates {#update-checks}
 
