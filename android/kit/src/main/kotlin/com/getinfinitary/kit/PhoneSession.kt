@@ -1,0 +1,872 @@
+package com.getinfinitary.kit
+
+import kotlinx.coroutines.CancellableContinuation
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlin.coroutines.resume
+import kotlin.coroutines.resumeWithException
+import kotlin.math.min
+import kotlin.math.pow
+import kotlin.random.Random
+
+/** How the phone stands with its computer, as the reach line says it. */
+enum class PhoneReach { Reaching, InReach, Lost, CatchingUp, Removed }
+
+/** A catch-up after the phone was in reach before: the missed pushes replayed, or everything read again. */
+enum class PhoneCatchUp { Replay, Reload }
+
+/** Opens one connection to the computer at an address; a test's stand-in answers on the JVM. */
+fun interface PhoneDialer {
+    suspend fun open(address: String): PhoneSocket
+}
+
+/** The dialer of a joined computer: a pinned transport per attempt, closed with the socket it opened. */
+class PinnedDialer(private val pin: () -> String, private val phone: PhoneIdentity) : PhoneDialer {
+    override suspend fun open(address: String): PhoneSocket {
+        val transport = PinnedTransport(pin(), phone, PinnedTransport.Purpose.Connection)
+        return try {
+            ClosingSocket(transport.socket(address), transport)
+        } catch (error: Throwable) {
+            transport.close()
+            if (transport.pinRejected) throw PhoneError.WrongMac
+            throw error
+        }
+    }
+
+    private class ClosingSocket(private val inner: PhoneSocket, private val transport: PinnedTransport) : PhoneSocket by inner {
+        override fun cancel(code: Int) { inner.cancel(code); transport.close() }
+    }
+}
+
+/**
+ * The phone's connection to its computer, ported from the iPhone's `ReadOnlySession`: the hello and welcome, replay and
+ * catch-up, frame parts, pings and the silence watch, dial rounds with backoff, the reach states, frames decoded off the
+ * session's thread, and the ledger of changes shown at the tap.
+ *
+ * Every member is used on `scope`'s one thread (the main thread in the app), as the iPhone's session is main-actor bound.
+ * `now` is a monotonic clock in milliseconds, the one the deadlines use; `wall` is the time of day the words show.
+ */
+class PhoneSession(
+    mac: JoinedMac,
+    private val dialer: PhoneDialer,
+    private val scope: CoroutineScope,
+    private val appVersion: String? = null,
+    private val now: () -> Long = { System.nanoTime() / 1_000_000 },
+    private val wall: () -> Long = System::currentTimeMillis,
+    private val random: () -> Double = { Random.nextDouble(1.0, 1.25) },
+    private val decoding: CoroutineDispatcher = Dispatchers.Default,
+) {
+    private val _mac = MutableStateFlow(mac)
+    val mac: StateFlow<JoinedMac> = _mac.asStateFlow()
+    /** Called whenever the saved computer changes: its name, addresses or home number. */
+    var onMacChanged: ((JoinedMac) -> Unit)? = null
+    /** Called once the computer removed this phone. */
+    var onRemoved: (() -> Unit)? = null
+
+    private val _reach = MutableStateFlow(PhoneReach.Reaching)
+    /** The words the reach line says; In reach stays until the computer was last heard `PATIENCE` ago. */
+    val reach: StateFlow<PhoneReach> = _reach.asStateFlow()
+    private var contact = PhoneReach.Lost
+    private val _catchingUp = MutableStateFlow<PhoneCatchUp?>(null)
+    val catchingUp: StateFlow<PhoneCatchUp?> = _catchingUp.asStateFlow()
+    private val _heardAt = MutableStateFlow<Long?>(null)
+    /** When the computer was last heard, by the time of day, for "since" on the out of reach line. */
+    val heardAt: StateFlow<Long?> = _heardAt.asStateFlow()
+    private val _access = MutableStateFlow("read")
+    val access: StateFlow<String> = _access.asStateFlow()
+
+    private val _cards = MutableStateFlow<List<PhoneCard>>(emptyList())
+    /** The computer's cards with the person's pending changes folded over them. */
+    val cards: StateFlow<List<PhoneCard>> = _cards.asStateFlow()
+    private val _threads = MutableStateFlow<Map<String, JsonElement>>(emptyMap())
+    val threads: StateFlow<Map<String, JsonElement>> = _threads.asStateFlow()
+    private val _changeNotice = MutableStateFlow<PhoneChangeNotice?>(null)
+    /** Why a change shown at the tap was taken back; the screen clears it once shown (`noticeShown`). */
+    val changeNotice: StateFlow<PhoneChangeNotice?> = _changeNotice.asStateFlow()
+    private val _firstmateBusy = MutableStateFlow(false)
+    val firstmateBusy: StateFlow<Boolean> = _firstmateBusy.asStateFlow()
+    private val _board = MutableStateFlow<JsonElement?>(null)
+    val board: StateFlow<JsonElement?> = _board.asStateFlow()
+    private val _feed = MutableStateFlow<JsonElement?>(null)
+    val feed: StateFlow<JsonElement?> = _feed.asStateFlow()
+    private val _lastTurn = MutableStateFlow<JsonElement?>(null)
+    val lastTurn: StateFlow<JsonElement?> = _lastTurn.asStateFlow()
+    private val _shownCard = MutableStateFlow<String?>(null)
+    /** A card another screen showed, which Home turns to. */
+    val shownCard: StateFlow<String?> = _shownCard.asStateFlow()
+    private val _taps = MutableSharedFlow<Unit>(extraBufferCapacity = 8)
+    /** The one soft tap, on the iPhone's moments: a footer choice or reply the computer accepted, and a return after the words said out of reach. */
+    val taps: SharedFlow<Unit> = _taps.asSharedFlow()
+
+    /** Each open card's unsent answers, words and notes, shared through a computer that keeps drafts. */
+    val drafts = PhoneCardDrafts(
+        send = { card, draft -> change(PhoneCardRequest.`draft`, listOf(JsonPrimitive(card), draft)) },
+        canSend = { canChange },
+        later = { action -> val job = scope.launch { delay(PhoneContract.draftQuietMs.toLong()); action() }; PhoneDraftTimer { job.cancel() } },
+        scope = scope,
+    )
+
+    /** What the computer's welcome said it takes; each is a contract change name or folded into a major. */
+    var homeReadsSkips = false; private set
+    var cardNotes = false; private set
+    private var homeKeepsDrafts = false
+    /** The computer's contract major is below this phone's, so a reads-only phone names the computer as the side to update. */
+    private var olderComputer = false
+    private var homeHearsShown = false
+    private var homeLeavesClosed = false
+    private var sceneObservations = false
+
+    val canChange: Boolean get() = contact == PhoneReach.InReach && _access.value == "full"
+
+    private val _changesOff = MutableStateFlow<String?>(PhoneMessages.`phoneSessionOutOfReach`())
+    /** `changeRefusal` as it changes, for screens that turn their controls off with it. */
+    val changesOff: StateFlow<String?> = _changesOff.asStateFlow()
+
+    private fun refreshChangesOff() { _changesOff.value = changeRefusal }
+
+    /** The words a refused change says: changes are off while the computer is out of reach or lets this phone only read. */
+    val changeRefusal: String?
+        get() = when {
+            contact != PhoneReach.InReach -> PhoneMessages.`phoneSessionOutOfReach`()
+            _access.value != "full" -> if (olderComputer) PhoneMessages.`phoneSessionUpdateComputer`() else PhoneMessages.`phoneSessionUpdatePhone`()
+            else -> null
+        }
+
+    private val ledger = PhoneIntentLedger()
+    private var syncedCards: List<PhoneCard> = emptyList()
+    private var syncedThreads: Map<String, JsonElement> = emptyMap()
+    private var welcomes = 0
+    private var welcomeSeq = 0
+    private var epoch: String? = null
+    private var sequence = 0
+    private var nextId = 0
+    private val pending = mutableMapOf<Int, String>()
+    private val waitingSince = mutableMapOf<Int, Long>()
+    private val dirty = mutableSetOf<String>()
+    private val ready = mutableSetOf<String>()
+    private val owed = mutableSetOf<String>()
+    private val calls = mutableMapOf<Int, Pair<Boolean, CancellableContinuation<JsonElement>>>()
+    private var refused = 0
+    private var removed = false
+    private var generation = 0
+    private var loop: Job? = null
+    private var socket: PhoneSocket? = null
+    private var serving: String? = null
+    private var heard: Long? = null
+    private var framed: Long? = null
+    private var pongsHeard = 0
+    private var reachTimer: Job? = null
+    private var caughtUp = false
+    private var missed = false
+    private var reaches = 0
+    private var helloSent: Long? = null
+    private var held: HeldCatchUp? = null
+    private var pause: CompletableDeferred<Unit>? = null
+    private var woken = false
+    private var checking: PhoneSocket? = null
+    private var cutting: Cut? = null
+    private var leave: CompletableDeferred<Unit>? = null
+    private var leaveStarted: Long? = null
+
+    /** Why the last connection that opened ended, for the tests. */
+    enum class Cut { Unanswered, Quiet, Failed }
+    var lastCut: Cut? = null; private set
+
+    private class HeldCatchUp(val cards: List<PhoneCard>) {
+        var cardsChanged = false
+        var busy: Boolean? = null
+        var board: JsonElement? = null
+    }
+
+    private val reachReads: List<String>
+        get() = listOf(PhoneContract.cards, PhoneContract.feed, PhoneRequest.`lastTurn`.raw, PhoneRequest.`firstRun`.raw) +
+            if (sceneObservations) listOf(PhoneRequest.`conversationState`.raw, PhoneRequest.`computers`.raw) else emptyList()
+    private val initialReads: List<String> get() = reachReads + PhoneRequest.`board`.raw
+
+    private val awaitsAnswer: Boolean get() = contact != PhoneReach.InReach || waitingSince.isNotEmpty()
+
+    // MARK: the loop
+
+    /** The app's reopen and a change of network start the loop or, while it runs, look again at once. */
+    fun start() {
+        if (removed) return
+        if (loop != null) { lookAgain(); return }
+        generation += 1
+        val current = generation
+        setContact(PhoneReach.Reaching)
+        loop = scope.launch { run(current) }
+    }
+
+    fun stop() {
+        showHeld()
+        generation += 1
+        loop?.cancel(); loop = null
+        endPause()
+        finishLeave(PhoneError.Unavailable)
+        failCalls()
+        _access.value = "read"; _firstmateBusy.value = false; refreshChangesOff()
+        socket?.cancel(1001); socket = null; serving = null
+        // A deliberate close has nothing to be patient about: a reopen reads Reaching until its dial is in reach.
+        heard = null
+        setContact(PhoneReach.Lost)
+    }
+
+
+    private fun alive(current: Int) = scope.isActive && !removed && current == generation
+
+    private suspend fun run(current: Int) {
+        var attempt = 0
+        while (alive(current)) {
+            failCalls()
+            pending.clear(); waitingSince.clear(); dirty.clear(); ready.clear()
+            _catchingUp.value = null
+            _access.value = "read"; _firstmateBusy.value = false; refreshChangesOff()
+            // Out of reach stays while later rounds try again on their own; a reopen says it is reaching.
+            if (attempt == 0 || woken) setContact(PhoneReach.Reaching)
+            woken = false
+            val dialed = dial(PhoneAddresses.preferred(_mac.value.addresses), current)
+            if (!alive(current)) { dialed?.second?.cancel(); return }
+            if (dialed != null && serve(dialed.first, dialed.second, current)) { attempt = 0; continue }
+            if (!alive(current)) return
+            setContact(PhoneReach.Lost)
+            finishLeave(PhoneError.Unavailable)
+            attempt += 1
+            waitBetweenRounds(wait(attempt, random()))
+        }
+    }
+
+    /**
+     * One round: the private network's addresses dial at once, the rest `PRIVATE_LEAD_MS` later, all within
+     * `DIAL_LIMIT_MS`; the first to open wins and the others are closed. Two refusals in a row as a phone it no
+     * longer lists (401) mean this phone was removed.
+     */
+    private suspend fun dial(addresses: List<String>, current: Int): Pair<String, PhoneSocket>? {
+        if (addresses.isEmpty()) return null
+        val outcome = Channel<Pair<String, Result<PhoneSocket>>>(Channel.UNLIMITED)
+        val attempts = addresses.map { address ->
+            scope.launch {
+                if (!PhoneAddresses.isPrivate(address) && addresses.any(PhoneAddresses::isPrivate)) delay(PRIVATE_LEAD_MS)
+                val result = runCatching { dialer.open(address) }
+                // The limit may close the channel while this dial was still opening: a socket nobody can receive is closed.
+                if (outcome.trySend(address to result).isFailure) result.getOrNull()?.cancel(1001)
+            }
+        }
+        val limit = scope.launch { delay(DIAL_LIMIT_MS); outcome.close() }
+        var left = addresses.size
+        var won: Pair<String, PhoneSocket>? = null
+        try {
+            while (left > 0 && won == null) {
+                val (address, result) = outcome.receiveCatching().getOrNull() ?: break
+                left -= 1
+                if (!alive(current)) break
+                result.onSuccess { won = address to it }.onFailure { error ->
+                    if (error is CancellationException) throw error
+                    if (recordDialFailure((error as? PhoneDialStatus)?.status)) return null
+                }
+            }
+        } finally {
+            limit.cancel()
+            attempts.forEach { it.cancel() }
+            // A socket that opened after another won is closed, never kept.
+            outcome.close()
+            while (true) {
+                val late = outcome.tryReceive().getOrNull() ?: break
+                late.second.getOrNull()?.takeIf { it !== won?.second }?.cancel(1001)
+            }
+        }
+        return won
+    }
+
+    private fun recordDialFailure(status: Int?): Boolean {
+        if (status == 401) refused += 1 else if (status != null) refused = 0
+        if (refused < 2) return false
+        becomeRemoved()
+        return true
+    }
+
+    private fun becomeRemoved() {
+        removed = true; clearContent(); setContact(PhoneReach.Removed)
+        finishLeave(null); onRemoved?.invoke()
+    }
+
+    private suspend fun waitBetweenRounds(waitMs: Long) {
+        val gate = CompletableDeferred<Unit>()
+        pause = gate
+        val timer = scope.launch { delay(waitMs); endPause() }
+        try { gate.await() } finally { timer.cancel() }
+    }
+
+    private fun endPause() {
+        val gate = pause; pause = null
+        gate?.complete(Unit)
+    }
+
+    /** A reopen ends a wait between rounds now, and a kept connection must show it still answers within a ping. */
+    private fun lookAgain() {
+        if (pause != null) { woken = true; setContact(PhoneReach.Reaching) }
+        endPause()
+        val socket = socket ?: return
+        if (contact != PhoneReach.InReach || checking === socket) return
+        checking = socket
+        val since = heard ?: now()
+        scope.launch {
+            // OkHttp pings on its own clock, so a kept connection has its next ping's interval plus the reopen's answer.
+            delay(PinnedTransport.PING_EVERY_MS + REOPEN_ANSWER_MS)
+            if (this@PhoneSession.socket !== socket || checking !== socket) return@launch
+            checking = null
+            if ((heard ?: 0) <= since) cut(socket, Cut.Unanswered)
+        }
+    }
+
+    // MARK: one connection
+
+    /** Greets the opened socket and reads it until it ends; true when the computer was in reach on it. */
+    private suspend fun serve(address: String, socket: PhoneSocket, current: Int): Boolean {
+        this.socket = socket; serving = address; cutting = null; pongsHeard = socket.pongs
+        var reached = false
+        val opened = now()
+        val watchdog = scope.launch {
+            while (isActive) {
+                delay(1_000)
+                if (this@PhoneSession.socket !== socket) return@launch
+                if (socket.pongs != pongsHeard) { pongsHeard = socket.pongs; hear() }
+                if (leaveStarted?.let { now() - it > LEAVE_WAIT_MS } == true) { cut(socket, Cut.Quiet); return@launch }
+                val since = maxOf(opened, heard ?: opened)
+                if (now() - since > if (awaitsAnswer) ANSWER_WAIT_MS else PATIENCE_MS) { cut(socket, Cut.Quiet); return@launch }
+                // A computer that answers pings but not a read, while it sends nothing else, is stuck.
+                val oldest = waitingSince.values.minOrNull()
+                if (oldest != null && now() - oldest > ANSWER_WAIT_MS && now() - maxOf(opened, framed ?: opened) > ANSWER_WAIT_MS) {
+                    cut(socket, Cut.Quiet); return@launch
+                }
+            }
+        }
+        val parts = PhoneParts()
+        var welcomed = false
+        try {
+            helloSent = now()
+            send(hello(), socket)
+            while (true) {
+                val text = socket.receive()
+                if (current != generation) break
+                // Each part of a long frame is the computer sending, heard as it arrives; a welcome is heard only once
+                // it is this phone's home, so neither are its parts.
+                val whole = parts.read(text)
+                if (whole == null) {
+                    if (welcomed) { hear(); framed = now() }
+                    continue
+                }
+                val frame = PhoneFrame.decode(whole, pending.toMap(), decoding)
+                if (current != generation) break
+                receive(frame, socket)
+                if (frame.kind == "welcome") welcomed = true
+                if (current != generation || removed) break
+                if (contact == PhoneReach.InReach) { refused = 0; reached = true }
+            }
+        } catch (error: Throwable) {
+            if (error is CancellationException && current != generation) { socket.cancel(1001); throw error }
+            if (current == generation) {
+                lastCut = cutting ?: Cut.Failed; cutting = null
+                if (socket.closeCode == 4401) becomeRemoved() else finishLeave(PhoneError.Unavailable)
+            }
+        } finally {
+            watchdog.cancel()
+        }
+        if (current == generation) showHeld()
+        owed += pending.values
+        failCalls(); _firstmateBusy.value = false
+        socket.cancel(1001)
+        if (current != generation) return reached
+        this.socket = null; serving = null; checking = null
+        return reached
+    }
+
+    private fun hello(): JsonObject {
+        val fields = mutableMapOf<String, JsonElement>(
+            "t" to JsonPrimitive("hello"),
+            "protocolVersion" to JsonPrimitive(PhoneContract.version),
+            "as" to JsonPrimitive("view"),
+            "viewFloor" to JsonPrimitive(PhoneContract.viewFloor),
+            "system" to JsonPrimitive(PinnedTransport.SYSTEM),
+            "spellings" to JsonArray(listOf(JsonPrimitive("inf"))),
+            "changes" to JsonArray(HELLO_CHANGES.map(::JsonPrimitive)),
+        )
+        epoch?.let { fields["cursor"] = PhoneJson.obj("epoch" to JsonPrimitive(it), "seq" to JsonPrimitive(sequence)) }
+        appVersion?.let { fields["appVersion"] = JsonPrimitive(it) }
+        return JsonObject(fields)
+    }
+
+    private fun cut(socket: PhoneSocket, why: Cut) {
+        if (this.socket !== socket) return
+        // The first reason holds: cancelling fails every read still out, which is not why it was cut.
+        if (cutting == null) cutting = why
+        socket.cancel(1001)
+    }
+
+    /** Anything from the computer: a frame or a pong. */
+    private fun hear() {
+        heard = now(); _heardAt.value = wall()
+        settleReach()
+    }
+
+    private fun setContact(value: PhoneReach) {
+        contact = value
+        refreshChangesOff()
+        settleReach()
+    }
+
+    /** The words follow `contact`, except that In reach stays until the computer was last heard `PATIENCE_MS` ago. */
+    private fun settleReach() {
+        reachTimer?.cancel(); reachTimer = null
+        val shown = _reach.value
+        val lastHeard = heard
+        if (shown == PhoneReach.InReach && contact != PhoneReach.InReach && contact != PhoneReach.Removed && lastHeard != null) {
+            val due = lastHeard + PATIENCE_MS
+            if (now() < due) {
+                reachTimer = scope.launch { delay(due - now()); settleReach() }
+                return
+            }
+        }
+        // Once the words left In reach, a catch-up is named until what was missed is read; a redial they never showed stays In reach.
+        val target = if (_catchingUp.value != null && shown != PhoneReach.InReach &&
+            (contact == PhoneReach.InReach || contact == PhoneReach.Reaching)
+        ) PhoneReach.CatchingUp else contact
+        if (shown == target) return
+        _reach.value = target
+        // Only Out of reach said while the phone keeps trying makes the next In reach a return.
+        if (target == PhoneReach.Lost && loop != null) missed = true
+    }
+
+    private suspend fun receive(decoded: PhoneFrame, socket: PhoneSocket) {
+        val frame = decoded.frame
+        val kind = decoded.kind ?: throw PhoneError.InvalidReply
+        // A welcome is heard only once it is this phone's home: a home it refuses never keeps the words at In reach.
+        if (kind != "welcome") { hear(); framed = now() }
+        // A held catch-up covers only the run of replayed pushes; anything else shows it first.
+        if (kind != "push") showHeld()
+        when (kind) {
+            "welcome" -> welcome(frame, socket)
+            "push" -> push(decoded, socket)
+            "result" -> result(decoded, socket)
+            "live" -> if (frame["channel"].text == "inf:cards:draft") {
+                frame["payload"]?.let(PhoneCardDraft::read)?.let(drafts::heard)
+            }
+            "unpaired" -> {
+                // The computer waits for the phone to close: a close that arrives while a read is being sent is lost.
+                becomeRemoved()
+                socket.cancel(1000)
+            }
+            // Later frame kinds do not widen what this phone sends.
+            else -> {}
+        }
+    }
+
+    private suspend fun welcome(frame: JsonObject, socket: PhoneSocket) {
+        val epoch = frame["epoch"].text
+        val seq = frame["seq"].whole
+        val catchUp = frame["catchUp"].text
+        if (epoch.isNullOrEmpty() || seq == null || seq < 0 || catchUp !in setOf("replay", "reload")) throw PhoneError.InvalidReply
+        // A home a move left behind is never this phone's home again.
+        val number = frame["homeNumber"].whole
+        val known = _mac.value.homeNumber
+        if (known != null && (number == null || number < known)) throw PhoneError.WrongMac
+        hear(); framed = now()
+        if (number != null && number != known) updateMac(_mac.value.copy(homeNumber = number))
+        if (catchUp == "reload") { sequence = seq; caughtUp = false; owed.clear() }
+        _access.value = if (frame["access"].text == "full") "full" else "read"
+        this.epoch = epoch
+        welcomeSeq = seq
+        if (catchUp == "replay" && seq > sequence) held = HeldCatchUp(syncedCards)
+        welcomes += 1
+        refused = 0
+        frame["name"].text?.takeIf { it.isNotEmpty() }?.let { if (it != _mac.value.name) updateMac(_mac.value.copy(name = it)) }
+        frame["addresses"]?.list?.mapNotNull { it.text }?.let { alternatives ->
+            // Metadata belongs to this pinned, authenticated socket, never to discovery; old fallbacks are kept.
+            val refreshed = PhoneAddresses.preferred(alternatives + _mac.value.addresses).take(25)
+            if (refreshed.isNotEmpty() && refreshed != _mac.value.addresses) updateMac(_mac.value.copy(addresses = refreshed))
+        }
+        val changes = frame["changes"].list.mapNotNull { it.text }.toSet()
+        val major = frame["protocolVersion"].text?.substringBefore('.')?.toIntOrNull() ?: 0
+        olderComputer = major in 1 until (PhoneContract.version.substringBefore('.').toIntOrNull() ?: 0)
+        refreshChangesOff()
+        val folded = major >= PhoneContract.foldedInto16Since
+        sceneObservations = major >= PhoneContract.sceneObservationsSince || PhoneContract.sceneObservations in changes
+        cardNotes = folded || PhoneContract.cardAnnotations in changes
+        homeLeavesClosed = folded || PhoneContract.boardWithoutClosed in changes
+        homeReadsSkips = PhoneContract.cardAnswerSkipped in changes
+        homeKeepsDrafts = PhoneContract.cardDrafts in changes
+        homeHearsShown = PhoneContract.catchUpShown in changes
+        setContact(PhoneReach.Reaching)
+        // A replay brings every push the phone missed, so what it holds is current once the replay is read; only reads a
+        // cut left unanswered go again, unawaited. A change whose result was lost still waits on the full reads.
+        val lost = ledger.intents.any { it.state is PhoneIntent.State.Unknown }
+        val named = reaches > 0
+        if (catchUp == "replay" && caughtUp && !lost) {
+            _catchingUp.value = if (named && seq > sequence) PhoneCatchUp.Replay else null
+            ready += initialReads
+            markReady(PhoneContract.cards)
+            for (channel in owed.sorted()) {
+                if (this.socket !== socket) return
+                refresh(channel, socket)
+            }
+            return
+        }
+        _catchingUp.value = if (named) PhoneCatchUp.Reload else null
+        settleReach()
+        for (channel in initialReads) {
+            if (this.socket !== socket) return
+            refresh(channel, socket)
+        }
+    }
+
+    private suspend fun push(decoded: PhoneFrame, socket: PhoneSocket) {
+        val frame = decoded.frame
+        val seq = frame["seq"].whole
+        if (epoch == null || seq == null) throw PhoneError.InvalidReply
+        if (seq <= sequence) return
+        if (seq != sequence + 1) { epoch = null; throw PhoneError.InvalidReply }
+        sequence = seq
+        val replayed = seq <= welcomeSeq
+        if (!replayed) showHeld()
+        val holding = held != null
+        val channel = frame["channel"].text
+        val payload = frame["payload"]
+        try {
+            when {
+                channel == "inf:cards" && payload != null -> {
+                    syncedCards = decoded.cards()
+                    if (holding) { held?.cardsChanged = true; saw(PhoneSnapshot.Cards(syncedCards), show = false) }
+                    else {
+                        drafts.cards(syncedCards).also { if (it) readDrafts() }
+                        saw(PhoneSnapshot.Cards(syncedCards))
+                        if (!replayed) supersede(PhoneContract.cards)
+                    }
+                }
+                channel == "inf:tasks" && payload != null -> {
+                    if (holding) held?.board = payload else { _board.value = payload; saw(PhoneSnapshot.Board(payload)) }
+                    if (!replayed && !holding) supersede(PhoneRequest.`board`.raw)
+                }
+                // A delta folds onto the board on the Mac; here the board is read again, the contract's own resync path,
+                // until the Tasks screens port the board's fold.
+                channel == "inf:tasks:delta" && payload != null -> refresh(PhoneRequest.`board`.raw, socket)
+                channel == "inf:cards:thread" && payload != null -> payload["cardId"].text?.let { id ->
+                    syncedThreads = syncedThreads + (id to payload)
+                    saw(PhoneSnapshot.Thread(id, payload), show = !holding)
+                }
+                channel == "inf:event" && payload != null -> event(payload, replayed, holding, socket)
+            }
+        } finally {
+            if (seq >= welcomeSeq) { showHeld(); settleCatchUp() }
+        }
+    }
+
+    private suspend fun event(event: JsonElement, replayed: Boolean, holding: Boolean, socket: PhoneSocket) {
+        val type = event["type"].text ?: return
+        if (type == "firstmate_state") event["busy"].bool?.let { busy ->
+            if (holding) held?.busy = busy else _firstmateBusy.value = busy
+            if (sceneObservations) supersede(PhoneRequest.`conversationState`.raw)
+        }
+        if (type == "user_turn" || type == "firstmate_reply") refresh(PhoneRequest.`lastTurn`.raw, socket)
+        if (type == "open_card_shown" && !replayed) event["cardId"].text?.let { _shownCard.value = it }
+        // The computer owns the feed's wording; only the kinds that can change it are read again.
+        if (FeedChange.entries.any { it.raw == type } && (type != "task_event" || event["feed"].flag)) {
+            refresh(PhoneContract.feed, socket)
+        }
+    }
+
+    private suspend fun result(decoded: PhoneFrame, socket: PhoneSocket) {
+        val frame = decoded.frame
+        val id = frame["id"].whole ?: throw PhoneError.InvalidReply
+        calls.remove(id)?.let { (_, continuation) ->
+            waitingSince.remove(id)
+            val value = frame["value"]
+            if (frame["ok"].flag && value != null) continuation.resume(value)
+            else continuation.resumeWithException(PhoneError.Refused(
+                frame["error"]["message"].text ?: frame["error"].text ?: PhoneMessages.`phoneSessionRequestRefused`(),
+            ))
+            return
+        }
+        val channel = pending.remove(id) ?: return
+        waitingSince.remove(id)
+        val value = frame["value"]
+        if (!frame["ok"].flag || value == null) throw PhoneError.InvalidReply
+        when (channel) {
+            PhoneContract.cards -> {
+                syncedCards = decoded.cards()
+                if (drafts.cards(syncedCards)) readDrafts()
+                saw(PhoneSnapshot.Cards(syncedCards))
+            }
+            PhoneContract.feed -> _feed.value = value
+            PhoneRequest.`board`.raw -> { _board.value = value; saw(PhoneSnapshot.Board(value)) }
+            PhoneRequest.`conversationState`.raw -> value["busy"].bool?.let { _firstmateBusy.value = it }
+            PhoneRequest.`lastTurn`.raw -> { _lastTurn.value = value.takeUnless { it is JsonNull }; saw(PhoneSnapshot.Turn(_lastTurn.value)) }
+        }
+        markReady(channel)
+        if (dirty.remove(channel)) refresh(channel, socket)
+    }
+
+    private fun supersede(channel: String) {
+        pending.entries.firstOrNull { it.value == channel }?.key?.let { pending.remove(it); waitingSince.remove(it) }
+        markReady(channel)
+    }
+
+    private fun markReady(channel: String) {
+        ready += channel; owed -= channel
+        if (initialReads.all { it in ready }) caughtUp = true
+        if (!reachReads.all { it in ready }) return
+        val reached = contact != PhoneReach.InReach
+        setContact(PhoneReach.InReach)
+        if (missed) { missed = false; _taps.tryEmit(Unit) }
+        if (reached) {
+            reaches += 1
+            readDrafts()
+            serving?.let { address ->
+                val preferred = PhoneAddresses.preferred(_mac.value.addresses + address).take(25)
+                if (preferred != _mac.value.addresses) updateMac(_mac.value.copy(addresses = preferred))
+            }
+        }
+        settleCatchUp()
+    }
+
+    /** The catch-up ends once every first read has answered and the replay's last push is shown. */
+    private fun settleCatchUp() {
+        if (contact != PhoneReach.InReach || !caughtUp || sequence < welcomeSeq || held != null) return
+        tellShown()
+        _catchingUp.value = null
+        settleReach()
+    }
+
+    /** The computer's catch-up line hears how long this connection's catch-up took to show, by this phone's clock. */
+    private fun tellShown() {
+        val sent = helloSent ?: return
+        val socket = socket ?: return
+        helloSent = null
+        if (!homeHearsShown) return
+        runCatching { send(PhoneJson.obj("t" to JsonPrimitive("shown"), "ms" to JsonPrimitive(maxOf(0L, now() - sent))), socket) }
+    }
+
+    /** The screens change once, when the replay's pushes are read: what they showed stays until then. */
+    private fun showHeld() {
+        val catchUp = held ?: return
+        held = null
+        catchUp.busy?.let { _firstmateBusy.value = it }
+        catchUp.board?.let { _board.value = it; saw(PhoneSnapshot.Board(it), show = false) }
+        if (catchUp.cardsChanged && drafts.cards(syncedCards)) readDrafts()
+        refold()
+    }
+
+    private suspend fun refresh(channel: String, socket: PhoneSocket) {
+        if (channel in pending.values) { dirty += channel; return }
+        nextId += 1
+        pending[nextId] = channel; waitingSince[nextId] = now()
+        // The board leaves out its closed rows until Tasks shows them.
+        val args = if (channel == PhoneRequest.`board`.raw && homeLeavesClosed) {
+            JsonArray(listOf(PhoneJson.obj("closed" to JsonPrimitive(false))))
+        } else JsonArray(emptyList())
+        send(PhoneJson.obj("t" to JsonPrimitive("invoke"), "id" to JsonPrimitive(nextId), "channel" to JsonPrimitive(channel), "args" to args), socket)
+    }
+
+    private fun send(value: JsonObject, socket: PhoneSocket) = socket.send(PhoneJson.write(value))
+
+    private fun updateMac(next: JoinedMac) {
+        _mac.value = next
+        onMacChanged?.invoke(next)
+    }
+
+    // MARK: asks and changes
+
+    /** A read of the computer's; no read is queued or retried, and one sent while out of reach fails at once. */
+    suspend fun read(channel: String, args: List<JsonElement> = emptyList()): JsonElement = invoke(channel, changes = false, args)
+
+    /**
+     * A change the computer makes, which is never queued or retried. A lost reply is an unknown outcome
+     * (`PhoneError.Unconfirmed`), never a failure the phone may send again.
+     */
+    suspend fun change(channel: PhoneCardRequest, args: List<JsonElement>): JsonElement = invoke(channel.raw, changes = true, args)
+
+    suspend fun change(channel: PhoneRequest, args: List<JsonElement>): JsonElement = invoke(channel.raw, changes = true, args)
+
+    /**
+     * A change shown at the tap: `kind` is drawn over the computer's snapshot at once and kept until the computer's own
+     * snapshot holds it; a refusal takes it back and says why, and `restore` puts back what the tap cleared.
+     * `taps` plays the soft tap once the computer accepted it, as the iPhone does for a footer choice or a reply.
+     */
+    suspend fun change(kind: PhoneIntent.Kind, channel: PhoneCardRequest, args: List<JsonElement>, restore: (() -> Unit)? = null, taps: Boolean = false): JsonElement {
+        val id = ledger.add(kind, wall())
+        refold()
+        try {
+            val value = invoke(channel.raw, changes = true, args)
+            ledger.accept(id)
+            if (taps) _taps.tryEmit(Unit)
+            refold()
+            return value
+        } catch (error: Throwable) {
+            when (error) {
+                // A caller that stopped waiting never learns the outcome, which stays the computer's to report.
+                is PhoneError.Unconfirmed, is kotlinx.coroutines.CancellationException -> ledger.lose(id, welcomes)
+                else -> {
+                    // A sighting the computer did not take only leaves the card new, as on the iPhone; nobody asked for it.
+                    ledger.drop(id)?.takeIf { it.kind !is PhoneIntent.Kind.Seen }
+                        ?.let { _changeNotice.value = PhoneChangeNotice(error.message ?: PhoneMessages.`phoneSessionRequestRefused`(), it.place) }
+                    restore?.invoke()
+                }
+            }
+            refold()
+            throw error
+        }
+    }
+
+    /** Words the phone itself says in the change notice, such as an answer the card needs before its default choice. */
+    fun say(words: String, place: String? = null) {
+        _changeNotice.value = PhoneChangeNotice(words, place)
+    }
+
+    /**
+     * Runs a screen's change on the session's own scope, so it outlives the card or screen that made it: a card that
+     * leaves at the tap must still hear its refusal.
+     */
+    fun launch(block: suspend PhoneSession.() -> Unit): Job = scope.launch { block() }
+
+    fun noticeShown(notice: PhoneChangeNotice) {
+        if (_changeNotice.value?.id == notice.id) _changeNotice.value = null
+    }
+
+    /** The person read this card's current update: N new and the row's marks skip it before the home's own mark returns. */
+    fun markSeen(card: PhoneCard) {
+        val update = card.currentUpdateId ?: return
+        val lifecycle = card.lifecycleId ?: return
+        if (card.currentUpdateSeen || !canChange) return
+        val kind = PhoneIntent.Kind.Seen(card.id, lifecycle, update)
+        if (ledger.intents.any { it.kind == kind }) return
+        scope.launch {
+            runCatching {
+                change(kind, PhoneCardRequest.`seenUpdate`, listOf(JsonPrimitive(card.id), JsonPrimitive(lifecycle), JsonPrimitive(update)))
+            }
+        }
+    }
+
+    /** Reads a card's thread; its pushes keep it current while the card is open. */
+    suspend fun readThread(id: String) {
+        val value = read(PhoneCardRequest.`thread`.raw, listOf(JsonPrimitive(id)))
+        syncedThreads = syncedThreads + (id to value)
+        saw(PhoneSnapshot.Thread(id, value))
+    }
+
+    /** Leave: the computer forgets this phone, which waits for its answer while in reach. */
+    suspend fun leave() {
+        val socket = socket
+        if (contact != PhoneReach.InReach || socket == null || leave != null) throw PhoneError.Unavailable
+        val done = CompletableDeferred<Unit>()
+        leave = done; leaveStarted = now()
+        try {
+            send(PhoneJson.obj("t" to JsonPrimitive("leave")), socket)
+            done.await()
+        } finally { leave = null; leaveStarted = null }
+    }
+
+    private fun finishLeave(error: Throwable?) {
+        val done = leave ?: return
+        if (error == null) done.complete(Unit) else done.completeExceptionally(error)
+    }
+
+    private suspend fun invoke(channel: String, changes: Boolean, args: List<JsonElement>): JsonElement {
+        val socket = socket
+        if (contact != PhoneReach.InReach || socket == null || removed) throw PhoneError.Unavailable
+        if (changes) changeRefusal?.let { throw PhoneError.Refused(it) }
+        nextId += 1
+        val id = nextId
+        val text = PhoneJson.write(PhoneJson.obj("t" to JsonPrimitive("invoke"), "id" to JsonPrimitive(id), "channel" to JsonPrimitive(channel), "args" to JsonArray(args)))
+        if (text.toByteArray(Charsets.UTF_8).size > PhoneContract.maxFrameBytes) throw PhoneError.InvalidReply
+        return suspendCancellableCoroutine { continuation ->
+            calls[id] = changes to continuation
+            waitingSince[id] = now()
+            // A cancelled read stops waiting at once and its late answer finds no call; a change keeps waiting, since
+            // its outcome is the computer's to report.
+            continuation.invokeOnCancellation { if (!changes) { calls.remove(id); waitingSince.remove(id) } }
+            try { socket.send(text) } catch (_: Throwable) { failCall(id) }
+        }
+    }
+
+    private fun failCall(id: Int) {
+        val (changes, continuation) = calls.remove(id) ?: return
+        waitingSince.remove(id)
+        if (changes) {
+            continuation.resumeWithException(PhoneError.Unconfirmed)
+        } else continuation.resumeWithException(PhoneError.Unavailable)
+    }
+
+    private fun failCalls() { calls.keys.toList().forEach(::failCall) }
+
+    private fun clearContent() {
+        syncedCards = emptyList(); syncedThreads = emptyMap(); ledger.clear()
+        _cards.value = emptyList(); _threads.value = emptyMap(); _board.value = null; _feed.value = null; _lastTurn.value = null
+    }
+
+    private fun readDrafts() {
+        if (!homeKeepsDrafts || contact != PhoneReach.InReach) return
+        scope.launch {
+            val value = runCatching { read(PhoneCardRequest.`drafts`.raw) }.getOrNull() ?: return@launch
+            if (homeKeepsDrafts) drafts.welcome(value.list.mapNotNull(PhoneCardDraft::read))
+        }
+    }
+
+    /** Settles the ledger against a snapshot the home sent, and says why each change it contradicts was taken back. */
+    private fun saw(snapshot: PhoneSnapshot, show: Boolean = true) {
+        val contradicted = ledger.saw(snapshot, welcomes)
+        contradicted.lastOrNull()?.let { _changeNotice.value = PhoneChangeNotice(PhoneError.Unconfirmed.message.orEmpty(), it.place) }
+        if (show) refold()
+    }
+
+    private fun refold() {
+        if (held != null) return
+        _cards.value = PhoneIntentFold.cards(syncedCards, ledger.intents)
+        _threads.value = PhoneIntentFold.threads(syncedThreads, ledger.intents)
+    }
+
+
+    companion object {
+        /** Two missed heartbeats: In reach may stay this long on a quiet connection. */
+        const val PATIENCE_MS = 20_000L
+        /** How long the phone waits on an answer before the silence counts, while a greeting or read is out. */
+        const val ANSWER_WAIT_MS = 40_000L
+        const val REOPEN_ANSWER_MS = 5_000L
+        /** The longest wait between failed rounds, so a computer that comes back is found within 15 seconds. */
+        const val LONGEST_WAIT_MS = 14_000L
+        /** The private network's lead over the other addresses, so it wins when both answer (RFC 8305's attempt delay). */
+        const val PRIVATE_LEAD_MS = 250L
+        const val DIAL_LIMIT_MS = 10_000L
+        const val LEAVE_WAIT_MS = 15_000L
+
+        /** The contract changes this phone understands, which the computer reads in its hello. */
+        val HELLO_CHANGES = listOf(
+            PhoneContract.frameParts, PhoneContract.cardAnswerSkipped, PhoneContract.cardDrafts,
+            PhoneContract.cardAnsweredByCrewmate, PhoneContract.catchUpShown, PhoneContract.removalNotice,
+            PhoneContract.planStepsInBody,
+        )
+
+        /** 2, 4, 8 seconds and so on between failed rounds, each up to a quarter longer at random, never past `LONGEST_WAIT_MS`. */
+        fun wait(attempt: Int, random: Double): Long {
+            val doubling = 2.0.pow(min(maxOf(attempt, 1), 5))
+            return (min(LONGEST_WAIT_MS / 1000.0, doubling * random) * 1000).toLong()
+        }
+    }
+}

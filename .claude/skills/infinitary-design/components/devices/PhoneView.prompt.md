@@ -271,3 +271,28 @@ On Home a new card is counted beside the pager instead, in the desktop's badge l
 A press on it shows the first new card in the pager's order, as the desktop's badge does; the chevrons go round past either end and carry the new-card dot on either side (INF-4541).
 A tap opens the card on Home and a swipe dismisses it; a reply notice leaves after a few seconds, a new-card notice when its card is read, and VoiceOver offers Dismiss.
 No notice requests background delivery, and an initial snapshot does not announce old cards.
+
+## Android
+
+The Android app is the same view of a computer in Jetpack Compose, and every rule above holds on it unless a line here replaces it; where a rule names an Apple control, Android draws the Compose control that does the same job in this skill's look.
+It keeps Infinitary's own tokens, Space Grotesk and JetBrains Mono and its color themes, never Material's Dynamic Color or the Material type scale; Material 3 components take the generated palette (`PhoneTheme.generated.kt`) and radii.
+The screen draws edge to edge under transparent system bars, on the shared void, with the launch window already that void in each appearance.
+Touch targets are at least 48 dp, Android's size, around the same 37 dp button and 32 dp circles the iPhone draws.
+Text sizes follow the phone's font scale, and the layout holds at 200%.
+Back is the system's back gesture or button: it closes the open sheet, then a card's thread, then leaves the app; there is no back arrow in the top bar.
+
+The iPhone's Liquid Glass surfaces (the top strip, the floating message box, the change notice and sheets) are frosted on Android 12 and later: the content behind blurred at 24 dp, under the panel color at 72% and a hairline.
+Where Android 12 is missing, window blur is off (Battery Saver, or the developer option), the crew scene runs below its Light level, or Home keeps a card body taller than the GPU's largest texture, they draw the solid panel with its hairline that the iPhone draws before iOS 26.
+Both looks keep the same size, radius and words, so nothing moves when one replaces the other.
+
+The joining screen is the iPhone's: the greeting, the headline, the line under it, and Scan the code and Paste its link as rows in one list; Join by its address waits for Phase 2 and has no row until then.
+Scan the code opens the camera full screen with a square guide at the card radius and one line under it; a refused camera says how to allow it in Android's settings, with Paste its link as the other way.
+Paste its link opens a bottom sheet titled Paste its link on the panel color, with the app's field and Continue at the trailing edge, and fills the field from the clipboard only when the person taps Paste in it.
+Nearby lists computers that announce Infinitary on this network, found while the screen is open through Android's network service discovery; a press opens the scanner, never trusts the announcement.
+An `infinitary://join` link opened from anywhere on the phone shows the same Join alert as the iPhone, naming the address before anything is sent.
+
+Once joined, the top bar is the Settings button at the leading edge and the Home, Tasks and Activity strip in its middle, as segmented buttons in the panel fill with the accent on the one shown; a tab the app does not have yet is not drawn, and with Home alone the strip is not drawn.
+Until the other Settings pages exist, Settings opens Your computer alone, as a bottom sheet with the computer's row and its Leave or Forget.
+The reach line under the bar, Out of reach with its dot and since time, the catching-up words and the dimmed reply row with "Changes are off until <computer> is back." follow the iPhone's rules.
+Home's row of cards pages sideways with the Compose pager and the same 8 dp neighbour edges and pager under it; each card's body is a sandboxed Android System WebView, kept for the card shown and its neighbours only as far as the phone's memory class allows.
+The one soft haptic is Android's confirm feedback (`HapticFeedbackConstants.CONFIRM`), played on the same moments as the iPhone's, and nothing else taps.
