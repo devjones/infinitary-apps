@@ -2,7 +2,7 @@ A crewmate's open (`placedSpec`) may carry `approval`: the crew's approval mode 
 Each `inf:session:prompt` to such a computer carries the approval as it is now, and a prompt without it means Full access with no review rules.
 The computer's Claude client asks for the mode it names and passes the rules to its own reviewer; a session there reads it each time its client starts.
 A home without the change sends no field, and the computer runs its crewmates with full access as before.
-The home sends the field only to a computer that lists the change, and opens nothing on a computer without it while the mode is not Full access or the policy sets review rules, saying the computer must update.
+The home sends the field only to a computer that lists the change. On a computer without it, while the mode is not Full access or the policy sets review rules, the home opens the conversation there with no approval and sends it no message, saying the computer must update, so the task waits, started, until that computer updates or the crew returns to Full access with no review rules.
 Views may send `inf:settings:crew-actions:get`, which answers the person's pick, the modes the home's policy allows and the mode the crew runs in there, and `inf:settings:crew-actions:set`, which saves a pick and refuses one the policy does not allow.
 A window controlling a home without the change gets an error for either request, so its Settings row does not show.
 A `turn_failed` event may carry `askFirst: true` beside `bypassWithheld: true`: the crew's own Ask first, not a Claude Code policy, left the client in ask-first mode. A home without the change reads it as `bypassWithheld` alone.

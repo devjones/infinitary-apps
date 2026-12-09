@@ -11,9 +11,10 @@ import { CONTRACT_CHANGES } from "../connection/contractChanges";
  * A computer that runs work, built before `crew-approval.md`, under a crew
  * approval it cannot carry (docs/managed-policy.md, "Approval modes"; review
  * INF-11094's R3 and its older-computer-refused scenario): it would run its
- * crewmate with full access and no review rules, so nothing opens or is
- * prompted there; the task goes on once the approval returns to Full access
- * or the computer updates.
+ * crewmate with full access and no review rules, so its conversation opens
+ * there with no approval and no message is sent there; the task waits,
+ * started, and goes on once the approval returns to Full access or the
+ * computer updates.
  */
 
 // Integration budget as placedReach.test.ts: real git on both sides.
