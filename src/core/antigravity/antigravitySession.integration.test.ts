@@ -3,7 +3,7 @@ import { mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
 import type { CutOff } from "@shared/authFailure";
-import { ManagedPolicyRefusal } from "@shared/managedPolicy";
+import { PolicyLocked } from "@shared/managedPolicy";
 import { Type } from "typebox";
 import { afterEach, describe, expect, it } from "vitest";
 import type { AgyScenario } from "../../../tests/helpers/agyStandIn";
@@ -556,7 +556,7 @@ describe("an Antigravity crewmate", () => {
     // Antigravity crewmate starts (docs/antigravity-client.md, "Instructions").
     const run = setUp({ turns: [[{ say: "Never." }]] });
     const refused = run.factory.open({ ...run.spec, noRepositorySkills: true });
-    await expect(refused).rejects.toBeInstanceOf(ManagedPolicyRefusal);
+    await expect(refused).rejects.toBeInstanceOf(PolicyLocked);
     await expect(refused).rejects.toThrow(
       "Your organization turned off project skills, and Antigravity loads a project's own skills itself, so it starts no crewmate on this computer. Claude models and the other providers' models still run.",
     );

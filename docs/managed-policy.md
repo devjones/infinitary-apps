@@ -121,7 +121,7 @@ A conversation already open keeps what it read until it opens again.
 
 - `disablePersonalResources`: `crewSessions.ts` opens every crew session without personal resources, and a computer that runs work reads neither the home's kept copy nor its own home folder when its own policy sets the key (`sessionHost.ts`).
   `PersonalSync` sends a computer nothing while the key holds for it.
-  Global instructions and skills in Settings > Intelligence reads off and has no working switch, with a line saying the organization turned it off; turning it on, from Settings or the first mate's `personal-resources` action, is refused with `ManagedPolicyRefusal`.
+  Global instructions and skills in Settings > Intelligence reads off and has no working switch, with a line saying the organization turned it off; turning it on, from Settings or the first mate's `personal-resources` action, is refused with `PolicyLocked`.
   The person's own runbooks stop serving: each one's row in Settings > Runbooks says why and offers no switch, and a built-in that a turned-on copy replaced serves in its place (`Runbooks`).
   Copying a built-in is refused.
 - `disableClaudePluginSkills`: `personalPluginSource` serves no plugin, so `personalSet` sends no plugin files and no session reads a kept plugin.

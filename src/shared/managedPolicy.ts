@@ -339,25 +339,15 @@ export function policyKeyTitle(key: ManagedPolicyKey): string {
  * part off (docs/managed-policy.md, "A refused change"): every writer of a
  * part a key turns off throws this, so a window, the first mate and the
  * person read the same reason, naming the organization and the setting.
+ * `message` replaces the general reason where the refusal says more, such
+ * as what still runs.
  */
 export class PolicyLocked extends Error {
-  constructor(readonly key: ManagedPolicyKey) {
-    super(m.settingsPolicyRefused({ setting: policyKeyTitle(key) }));
-    this.name = "PolicyLocked";
-  }
-}
-
-/**
- * Why the app refused something an administrator's policy turned off: the
- * key, so a caller can tell this refusal from any other, and words naming
- * the organization's policy (docs/managed-policy.md).
- */
-export class ManagedPolicyRefusal extends Error {
   constructor(
     readonly key: ManagedPolicyKey,
-    message: string,
+    message: string = m.settingsPolicyRefused({ setting: policyKeyTitle(key) }),
   ) {
     super(message);
-    this.name = "ManagedPolicyRefusal";
+    this.name = "PolicyLocked";
   }
 }

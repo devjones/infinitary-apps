@@ -1,4 +1,4 @@
-import { type EffectivePolicy, ManagedPolicyRefusal, NO_POLICY } from "@shared/managedPolicy";
+import { type EffectivePolicy, NO_POLICY, PolicyLocked } from "@shared/managedPolicy";
 import { expect, it, vi } from "vitest";
 import type { CoreServices } from "./coreServices";
 import { plainSettingsChannels } from "./settingsChannels";
@@ -30,7 +30,7 @@ it("reads Global instructions and skills off under the policy and refuses turnin
   } catch (caught) {
     refusal = caught;
   }
-  expect(refusal).toBeInstanceOf(ManagedPolicyRefusal);
+  expect(refusal).toBeInstanceOf(PolicyLocked);
   expect(refusal).toMatchObject({
     key: "disablePersonalResources",
     message:

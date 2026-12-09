@@ -1,5 +1,5 @@
 import * as m from "@shared/i18n/messages.generated";
-import { ManagedPolicyRefusal } from "@shared/managedPolicy";
+import { PolicyLocked } from "@shared/managedPolicy";
 import type { SummaryPoint, SummaryPointView } from "@shared/summaryPoint";
 import {
   WEB_SEARCH_PLAN_PROVIDERS,
@@ -48,7 +48,7 @@ export function plainSettingsChannels(
       !personalOff() && services.settings.getPersonalResourcesEnabled(),
     "inf:settings:personal-resources:set": (enabled: boolean) => {
       if (enabled && personalOff())
-        throw new ManagedPolicyRefusal(
+        throw new PolicyLocked(
           "disablePersonalResources",
           m.settingsPersonalResourcesPolicyRefused(),
         );

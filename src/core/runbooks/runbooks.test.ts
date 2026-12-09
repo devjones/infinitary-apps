@@ -15,7 +15,7 @@ import { describe, expect, it } from "vitest";
 import { fakeBinding } from "../../../tests/helpers/fakeSession";
 import { runbookGuidesRead } from "../../../tests/helpers/firstmateGuides";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
-import { ManagedPolicyRefusal } from "../../shared/managedPolicy";
+import { PolicyLocked } from "../../shared/managedPolicy";
 import { repoDeliverySchema } from "../../shared/repos";
 import { rigorSchema } from "../../shared/rigor";
 import { CLEANUP_LOOK_OFFER, type RunbookFacts, runbookMatches } from "../../shared/runbooks";
@@ -437,10 +437,8 @@ describe("runbooks over existing prompt and skill doors", () => {
     expect(row).toMatchObject({ enabled: false, policyOff: true });
     expect(row?.error).toBeUndefined();
     expect(books.list().find((book) => book.id === "sequences")?.enabled).toBe(true);
-    expect(() => books.set("my-workflows", true)).toThrow(ManagedPolicyRefusal);
-    expect(() => books.copy("sequences", "more-workflows", "More workflows")).toThrow(
-      ManagedPolicyRefusal,
-    );
+    expect(() => books.set("my-workflows", true)).toThrow(PolicyLocked);
+    expect(() => books.copy("sequences", "more-workflows", "More workflows")).toThrow(PolicyLocked);
     expect(existsSync(join(personal, "more-workflows"))).toBe(false);
 
     allowed = true;

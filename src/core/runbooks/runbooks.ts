@@ -16,7 +16,7 @@ import {
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { basename, dirname, extname, join, relative, resolve, sep } from "node:path";
 import * as m from "@shared/i18n/messages.generated";
-import { ManagedPolicyRefusal } from "@shared/managedPolicy";
+import { PolicyLocked } from "@shared/managedPolicy";
 import {
   crewSectionsOf,
   type NamingRule,
@@ -390,10 +390,7 @@ export class Runbooks {
   copy(id: string, copyId: string, name: string): RunbookView[] {
     if (!this.personalRoot) throw new Error("The personal workspace is not available.");
     if (!this.personalAllowed())
-      throw new ManagedPolicyRefusal(
-        "disablePersonalResources",
-        m.settingsRunbooksPersonalPolicy(),
-      );
+      throw new PolicyLocked("disablePersonalResources", m.settingsRunbooksPersonalPolicy());
     const source = this.bundled.find((entry) => entry.manifest.id === id);
     if (!source) throw new Error("Choose a built-in runbook to copy.");
     const manifest = runbookManifestSchema.parse({
@@ -455,10 +452,7 @@ export class Runbooks {
     const entry = entries.find(({ manifest }) => manifest.id === id);
     if (!entry) throw new Error("This runbook is not available.");
     if (enabled && entry.source === "personal" && !this.personalAllowed())
-      throw new ManagedPolicyRefusal(
-        "disablePersonalResources",
-        m.settingsRunbooksPersonalPolicy(),
-      );
+      throw new PolicyLocked("disablePersonalResources", m.settingsRunbooksPersonalPolicy());
     const before = this.settings.getRunbookStates();
     const states = { ...before, [id]: enabled };
     if (enabled && entry.manifest.replaces) states[entry.manifest.replaces] = false;

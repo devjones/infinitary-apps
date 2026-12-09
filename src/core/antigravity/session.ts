@@ -1,4 +1,4 @@
-import { ManagedPolicyRefusal } from "@shared/managedPolicy";
+import { PolicyLocked } from "@shared/managedPolicy";
 import {
   admits,
   LOCAL_MACHINE_ID,
@@ -46,10 +46,7 @@ export function createAntigravitySessionFactory(deps: AntigravitySessionDeps): S
       // offers no way to turn that off for a crewmate (docs/antigravity-client.md,
       // "Instructions"), so under the policy it starts no crewmate at all.
       if (spec.noRepositorySkills)
-        throw new ManagedPolicyRefusal(
-          "disableRepositorySkills",
-          ANTIGRAVITY_WORDS.repositorySkillsOff,
-        );
+        throw new PolicyLocked("disableRepositorySkills", ANTIGRAVITY_WORDS.repositorySkillsOff);
       return AntigravitySession.open(spec, deps);
     },
   };
