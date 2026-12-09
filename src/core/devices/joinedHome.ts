@@ -445,16 +445,9 @@ export class JoinedHome {
    * `deviceId`, which device on that Mac's list this was; with `keepLook`,
    * this computer's own look stays for the other first mates it keeps.
    */
-  leave(
-    note: LeftNote,
-    unfinished?: readonly string[],
-    deviceId?: string,
-    keepLook = false,
-    resetCleanup?: "local",
-  ): void {
-    if (resetCleanup) this.noteLeft(note, unfinished, deviceId, resetCleanup);
+  leave(note: LeftNote, unfinished?: readonly string[], deviceId?: string, keepLook = false): void {
     this.finishDeparture(keepLook);
-    if (!resetCleanup) this.noteLeft(note, unfinished, deviceId);
+    this.noteLeft(note, unfinished, deviceId);
   }
 
   finishDeparture(keepLook = false): void {

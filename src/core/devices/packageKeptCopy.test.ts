@@ -10,7 +10,7 @@ import {
   symlinkSync,
   writeFileSync,
 } from "node:fs";
-import { dirname, join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { PassThrough } from "node:stream";
 import { OWN_IDENTITY, workLabelOf } from "@shared/codeNames";
 import { CLAUDE_PROVIDER_ID } from "@shared/providers";
@@ -1390,9 +1390,9 @@ it.each([false, true])(
   },
 );
 
-it.each([true, false])(
-  "checks the loaded route before restoring a package entry (owned: %s)",
-  async (owned) => {
+it.each(["prior", "foreign", "current with unreadable backup"] as const)(
+  "checks the loaded route before restoring a package entry (%s)",
+  async (route) => {
     const { at, run, service, context, executable, unit } = await joinedPackage(true, false);
     if (!("systemctl" in context)) throw new Error("Expected systemd");
     await run.stop();
@@ -1413,9 +1413,15 @@ it.each([true, false])(
       app,
       env: {},
     });
-    const loaded = owned
-      ? unit
-      : unit.replace(executable, join(dirname(executable), "other", "infinitary"));
+    const backup = join(previous, `0-${basename(service.file)}`);
+    if (route === "current with unreadable backup") unreadableTrial.path = backup;
+    const loaded =
+      route === "prior"
+        ? unit
+        : route === "foreign"
+          ? unit.replace(executable, join(dirname(executable), "other", "infinitary"))
+          : readFileSync(service.file, "utf8");
+    const owned = route !== "foreign";
     const { background, reloads, pending } = pendingPackageReload(context, service.file, loaded);
     for (let attempt = 0; attempt < 2; attempt++)
       await expect(cleanUp({ dataDir: at.dataDir, background })).resolves.toMatchObject({
@@ -1426,6 +1432,8 @@ it.each([true, false])(
     expect(execStart(readFileSync(service.file, "utf8"))[0]).toBe(owned ? executable : app);
     expect(readFileSync(saved, "utf8")).toBe('{"version":1,"app":null,"service":null}');
     expect(existsSync(app)).toBe(true);
+    unreadableTrial.path = "";
+    expect(readFileSync(backup, "utf8")).toBe(unit);
   },
 );
 

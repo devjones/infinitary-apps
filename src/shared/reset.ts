@@ -14,10 +14,10 @@ export type ResetScope = z.infer<typeof resetScopeSchema>;
 
 /**
  * What the row hears back: the app quits now and starts again on the welcome
- * screen; the system's own confirmation was not given and nothing changed; or,
- * on a computer that controls another's first mate, that computer did not
- * answer and nothing changed on either. An unfinished reset was confirmed
- * but could not finish local worker cleanup; the app has not armed the wipe.
+ * screen; the person did not confirm and nothing changed; or no request was
+ * sent to the home, although local worker cleanup may already be complete.
+ * An unfinished reset stopped at local cleanup or sent a request without
+ * receiving the home's commitment. Neither outcome arms the local wipe.
  */
 export const resetAnswerSchema = z.strictObject({
   outcome: z.enum(["restarting", "kept", "unreached", "unfinished"]),

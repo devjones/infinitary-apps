@@ -606,7 +606,10 @@ describe("Secrets crossing in a move", () => {
       to.incoming.answer("inf:home:abandon", [{ move: randomUUID(), cancelled: true }]),
     ).resolves.toMatchObject({ dropped: true });
     expect(existsSync(partial)).toBe(false);
-    expect(existsSync(join(dir, "lock-made.json"))).toBe(true);
+    const receipt = join(dir, "..", `lock-made-${move}.json`);
+    expect(JSON.parse(readFileSync(receipt, "utf8"))).toMatchObject({
+      key: (held as { key: string }).key,
+    });
     const next = await to.incoming.answer("inf:home:lock", [
       { move: randomUUID(), retireLock: move },
     ]);

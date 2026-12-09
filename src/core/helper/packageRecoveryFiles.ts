@@ -204,6 +204,15 @@ export function recordedTrialStart(dataDir: string, unit: string): boolean {
   return actual.length === 1 && actual[0] === readFileSync(receipt, "utf8");
 }
 
+export function optionalPackageRestorePairs(dataDir: string, previous: string, service: Service) {
+  try {
+    return packageRestorePairs(dataDir, previous, service);
+  } catch {
+    // Removal may keep an unreadable backup and use the verified installed package.
+    return null;
+  }
+}
+
 export function restoredPackageUnit(dataDir: string, unit: string): boolean {
   if (!unitBelongsToFolder(dataDir, unit)) return false;
   // i18n-exempt: legacy units lack the explicit background marker; systemd still owns them.

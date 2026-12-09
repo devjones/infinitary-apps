@@ -104,7 +104,7 @@ export async function connectFromHome(options: ConnectOptions): Promise<ConnectE
 
   const lines = lineReader(options.input, signal);
   const route = new HomeRoute(options.dataDir, options.now);
-  const generation = route.begin();
+  const generation = route.begin(grant);
   let folder: string | null = null;
   const abort = () => route.withdraw(generation);
   signal?.addEventListener("abort", abort, { once: true });

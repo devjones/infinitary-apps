@@ -253,9 +253,14 @@ export async function ownsPackageWriteSlot(
   if (exists && !packageTrialUnit(context.dataDir, service, app, context.systemctl.program))
     return false;
   const saved = pairs?.find(({ to }) => to === service.file)?.from;
-  const priorFile =
-    saved ?? (fallback && restoredPackageUnit(context.dataDir, fallback) ? fallback : undefined);
-  const prior = priorFile && readFileSync(priorFile, "utf8");
+  let prior: string | undefined;
+  try {
+    const priorFile =
+      saved ?? (fallback && restoredPackageUnit(context.dataDir, fallback) ? fallback : undefined);
+    if (priorFile) prior = readFileSync(priorFile, "utf8");
+  } catch {
+    // An unreadable backup cannot vouch for the loaded route; the current unit still can.
+  }
   const current = exists ? readFileSync(service.file, "utf8") : undefined;
   const route = await effectiveWorkerRoute(context, service, true, prior, current);
   ownLoginLink(service.file);

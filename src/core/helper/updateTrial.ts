@@ -39,6 +39,7 @@ import {
 import {
   detachedPackagePair,
   guardPackageRemovalUnit,
+  optionalPackageRestorePairs,
   packageBackupCanBeDisposed,
   packageRestorePairs,
   packageTrialApp,
@@ -824,7 +825,7 @@ export async function preparePackageRemoval(
   }
   if (!(await acknowledgeWorkerDefinition(background, service, needsEntry))) return false;
   if (!restoredPackageUnit(dataDir, service.file)) return false;
-  const pairs = packageRestorePairs(dataDir, trial.previous, service);
+  const pairs = optionalPackageRestorePairs(dataDir, trial.previous, service);
   const identity = packagePublicationIdentity(trial.previous, trial.app, pairs ? path : undefined);
   const backupIdentity = pairs && disposalBackupIdentity(dataDir, trial.previous);
   if (installed.app === trial.app && !pairs && !canDisposePackage(dataDir, trial, false))
@@ -842,7 +843,7 @@ export async function preparePackageRemoval(
       if (!restoredPackageUnit(dataDir, service.file)) return false;
       const verified =
         backupIdentity && disposalBackupIdentity(dataDir, trial.previous) === backupIdentity
-          ? packageRestorePairs(dataDir, trial.previous, service)
+          ? optionalPackageRestorePairs(dataDir, trial.previous, service)
           : null;
       if (!(await ownsPackageWriteSlot(background, service, trial.app, verified))) return false;
       if (verified && disposalBackupIdentity(dataDir, trial.previous) === backupIdentity)

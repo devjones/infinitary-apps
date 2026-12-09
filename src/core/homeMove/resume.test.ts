@@ -505,20 +505,22 @@ describe("what a later move leaves alone on the destination", () => {
     const to = destination();
     const lock = disposableCustody();
     const root = arriving(to);
-    const incoming = new IncomingHomeMove({
-      homeData: to.homeData,
-      arrivingDir: root,
-      homeDir: to.homeDir,
-      claudeDir: null,
-      appVersion: VERSION,
-      addresses: () => ["192.168.1.30:47213"],
-      reach: listensEverywhere(() => ["192.168.1.30:47213"]),
-      background: true,
-      free: () => ROOMY,
-      startHome: async () => true,
-      lock,
-      log: () => {},
-    });
+    const restartIncoming = () =>
+      new IncomingHomeMove({
+        homeData: to.homeData,
+        arrivingDir: root,
+        homeDir: to.homeDir,
+        claudeDir: null,
+        appVersion: VERSION,
+        addresses: () => ["192.168.1.30:47213"],
+        reach: listensEverywhere(() => ["192.168.1.30:47213"]),
+        background: true,
+        free: () => ROOMY,
+        startHome: async () => true,
+        lock,
+        log: () => {},
+      });
+    const incoming = restartIncoming();
     to.incoming = incoming;
     const bytes = Buffer.from("the crewmate's conversation as the copy kept here holds it\n");
     const file: RecordFile = {
@@ -546,5 +548,13 @@ describe("what a later move leaves alone on the destination", () => {
     expect(readFileSync(laid).equals(bytes)).toBe(true);
     const held = await readStandbyLock(lock);
     expect(held !== "unavailable" && held?.publicKey).toBe(key);
+
+    to.incoming = restartIncoming();
+    const replacement = await answer(to, HOME_LOCK_ORDER, [
+      { move: randomUUID(), retireLock: earlier },
+    ]);
+    expect(replacement).toMatchObject({ retiredLock: true, key: expect.any(String) });
+    expect(replacement).not.toMatchObject({ key });
+    expect(existsSync(join(root, earlier))).toBe(false);
   });
 });

@@ -99,6 +99,16 @@ describe("the route to a home over its SSH connection", () => {
     expect(homeDialOptions(dataDir, direct, time.now)).toEqual({});
   });
 
+  it("does not retain or publish a pending SSH generation for another pairing", async () => {
+    const route = new HomeRoute(scratchDir("infinitary-route-"));
+    const socket = await privateSocket();
+    const generation = route.begin(grant);
+    const other = { ...grant, deviceId: "studio" };
+    expect(route.publish(generation, { socket, ...other })).toBe(false);
+    route.remove(other);
+    expect(route.publish(generation, { socket, ...grant })).toBe(false);
+  });
+
   it("lets no earlier connection write over or withdraw a later one's route", async () => {
     const dataDir = scratchDir("infinitary-route-");
     const route = new HomeRoute(dataDir);

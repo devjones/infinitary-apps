@@ -51,9 +51,17 @@ const STALE_LOCK_MS = 10_000;
 const LOCK_WAIT_MS = 2_000;
 
 const deviceIdSchema = z.string().min(1).max(64);
+const routePairing = z.strictObject({
+  homeKey: z.string().regex(KEY_TEXT_PATTERN),
+  deviceId: deviceIdSchema,
+});
+type RoutePairing = z.infer<typeof routePairing>;
+const samePairing = (a: RoutePairing, b: RoutePairing) =>
+  a.homeKey === b.homeKey && a.deviceId === b.deviceId;
 const routeFileSchema = z.strictObject({
   version: z.literal(1),
   generation: z.number().int().positive(),
+  pending: routePairing.optional(),
   route: z
     .strictObject({
       socket: z.string().min(1).max(4096),
@@ -117,10 +125,12 @@ export class HomeRoute {
    * which no earlier connection can publish or withdraw one. The route is
    * withdrawn until this generation publishes its own.
    */
-  begin(): number {
+  begin(pairing?: RoutePairing): number {
     return this.locked(() => {
       const generation = (this.read()?.generation ?? 0) + 1;
-      this.write({ version: 1, generation, route: null });
+      const pending =
+        pairing && routePairing.parse({ homeKey: pairing.homeKey, deviceId: pairing.deviceId });
+      this.write({ version: 1, generation, route: null, ...(pending ? { pending } : {}) });
       return generation;
     });
   }
@@ -135,7 +145,10 @@ export class HomeRoute {
     if (!KEY_TEXT_PATTERN.test(entry.homeKey) || !deviceIdSchema.safeParse(entry.deviceId).success)
       throw new Error("A route names a home's pin and this computer's id on its list.");
     return this.locked(() => {
-      if (this.read()?.generation !== generation) return false;
+      const read = this.read();
+      if (read?.generation !== generation) return false;
+      const pairing = read.pending ?? read.route;
+      if (pairing && !samePairing(pairing, entry)) return false;
       this.write({
         version: 1,
         generation,
@@ -148,7 +161,7 @@ export class HomeRoute {
   withdraw(generation: number): void {
     this.locked(() => {
       const read = this.read();
-      if (read?.generation !== generation || read.route === null) return;
+      if (read?.generation !== generation || (read.route === null && !read.pending)) return;
       this.write({ version: 1, generation, route: null });
     });
   }
@@ -162,9 +175,9 @@ export class HomeRoute {
    */
   remove(keep?: Pick<DeviceGrant, "homeKey" | "deviceId">): void {
     this.locked(() => {
-      const route = keep ? this.read()?.route : null;
-      if (keep && route && route.homeKey === keep.homeKey && route.deviceId === keep.deviceId)
-        return;
+      const read = keep ? this.read() : null;
+      const pairing = read?.pending ?? read?.route;
+      if (keep && pairing && samePairing(keep, pairing)) return;
       rmSync(this.file, { force: true });
     });
   }

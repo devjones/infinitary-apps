@@ -329,14 +329,14 @@ export class IncomingHomeMove {
         signal.throwIfAborted();
         const old = this.dirOf(id);
         if (existsSync(join(old, ARRIVED_FILE))) {
-          rmSync(join(old, LOCK_MADE_FILE), { force: true });
+          rmSync(this.lockMadeOf(id), { force: true });
         } else if (
           this.arriving.has(id) ||
           this.abandoning.has(id) ||
           this.layingOut.has(id) ||
           markerPresent(join(old, ARRIVING_FILE))
         ) {
-          if (markerPresent(join(old, LOCK_MADE_FILE))) return { key: null, ...acknowledged() };
+          if (markerPresent(this.lockMadeOf(id))) return { key: null, ...acknowledged() };
         } else if (!(await this.dropLockMade(id))) return { key: null, ...acknowledged() };
         if (retireLocks?.includes(id) || id === retireLock) retired.push(id);
       }
@@ -348,7 +348,7 @@ export class IncomingHomeMove {
       if (!key) {
         const made = makeLock();
         mkdirSync(dir, { recursive: true, mode: 0o700 });
-        writePrivate(join(dir, LOCK_MADE_FILE), `${JSON.stringify({ key: made.publicKey })}\n`);
+        writePrivate(this.lockMadeOf(move), `${JSON.stringify({ key: made.publicKey })}\n`);
         const bytes = Buffer.from(JSON.stringify(made));
         try {
           signal.throwIfAborted();
@@ -375,9 +375,12 @@ export class IncomingHomeMove {
   shareLock(key: string, except?: string): void {
     const shared = canonicalLockKey(key);
     if (!shared) return;
-    for (const move of this.arrivingEntries(true)) {
+    const moves = new Set(
+      this.arrivingEntries(true).map((name) => /^lock-made-(.+)\.json$/.exec(name)?.[1] ?? name),
+    );
+    for (const move of moves) {
       if (move === except || !homeMoveIdSchema.safeParse(move).success) continue;
-      const marker = join(this.dirOf(move), LOCK_MADE_FILE);
+      const marker = this.lockMadeOf(move);
       if (!markerPresent(marker)) continue;
       const { key: owner } = JSON.parse(readFileSync(marker, "utf8")) as { key?: unknown };
       if (typeof owner === "string" && canonicalLockKey(owner) === shared)
@@ -385,9 +388,18 @@ export class IncomingHomeMove {
     }
   }
 
+  private detachedLockMade(move: string): string {
+    return join(this.options.arrivingDir, `lock-made-${move}.json`);
+  }
+
+  private lockMadeOf(move: string): string {
+    const detached = this.detachedLockMade(move);
+    return markerPresent(detached) ? detached : join(this.dirOf(move), LOCK_MADE_FILE);
+  }
+
   /** A lock made for a move that did not finish goes, while it is still the one made then. */
   private async dropLockMade(move: string): Promise<boolean> {
-    const file = join(this.dirOf(move), LOCK_MADE_FILE);
+    const file = this.lockMadeOf(move);
     const custody = this.options.lock;
     try {
       if (!markerPresent(file)) return true;
@@ -527,7 +539,10 @@ export class IncomingHomeMove {
     const wasAbandoned = markerPresent(abandoned);
     const drop = async () => {
       signal?.throwIfAborted();
-      if (markerPresent(join(dir, LOCK_MADE_FILE))) writePrivate(abandoned, "{}\n");
+      if (markerPresent(this.lockMadeOf(move))) {
+        mkdirSync(dir, { recursive: true, mode: 0o700 });
+        writePrivate(abandoned, "{}\n");
+      }
       return this.dropLockMade(move);
     };
     const lockPending = !(await (custody ? withStandbyLock(custody, drop) : drop()));
@@ -571,7 +586,7 @@ export class IncomingHomeMove {
     const dir = this.dirOf(move);
     writePrivate(join(dir, ARRIVED_FILE), `${JSON.stringify(arrived)}\n`);
     rmSync(join(dir, ARRIVING_FILE), { force: true });
-    rmSync(join(dir, LOCK_MADE_FILE), { force: true });
+    rmSync(this.lockMadeOf(move), { force: true });
     rmSync(join(dir, "files"), { recursive: true, force: true });
     this.closeReceived(move);
     this.closeEarlier(move);
@@ -707,6 +722,13 @@ export class IncomingHomeMove {
     for (const file of ["files", RECEIVED_FILE, `${RECEIVED_FILE}-wal`, `${RECEIVED_FILE}-shm`]) {
       signal?.throwIfAborted();
       await rm(join(dir, file), { recursive: true, force: true });
+    }
+    // Discarding the payload is not permission to retire its unshared key.
+    const receipt = join(dir, LOCK_MADE_FILE);
+    if (!markerPresent(join(dir, ABANDONED_FILE)) && markerPresent(receipt)) {
+      const detached = this.detachedLockMade(earlier);
+      if (markerPresent(detached)) throw new Error("Conflicting move lock receipts");
+      renameSync(receipt, detached);
     }
     await rmdir(dir).catch((error: NodeJS.ErrnoException) => {
       if (error.code !== "ENOENT" && error.code !== "ENOTEMPTY" && error.code !== "EEXIST")

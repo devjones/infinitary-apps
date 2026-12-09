@@ -42,7 +42,7 @@ function joinedWork(kind: "work" | "mac" = "work") {
   return dataDir;
 }
 
-function home(answers: boolean) {
+function home(answers: boolean, onLeave?: () => void) {
   const heard: string[] = [];
   let clock = 0;
   const seams: WorkHomeSeams = {
@@ -60,6 +60,7 @@ function home(answers: boolean) {
         },
         connection: () => (open ? {} : null),
         leave: async () => {
+          onLeave?.();
           heard.push(open ? "leave" : "leave unheard");
           return open;
         },
@@ -72,54 +73,62 @@ function home(answers: boolean) {
 describe("leaving the home this computer works for", () => {
   it("tells a home in reach, then lets it go", async () => {
     const dataDir = joinedWork();
-    const { heard, seams } = home(true);
+    const joined = new JoinedHome(dataDir, () => {});
+    let recordedAtSend: ReturnType<JoinedHome["resetCleanup"]>;
+    const { heard, seams } = home(true, () => {
+      recordedAtSend = joined.resetCleanup();
+    });
     expect(await leaveWorkHome({ dataDir, background: null }, seams)).toBe(true);
+    expect(recordedAtSend).toBe("local");
     expect(heard).toEqual(["dial 192.0.2.20:47623", "leave"]);
     expect(new JoinedHome(dataDir, () => {}).read()).toBeNull();
   });
 
-  it("keeps the controller grant while restarting an unfinished local reset cleanup", async () => {
-    const dataDir = joinedWork("mac");
-    const joined = new JoinedHome(dataDir, () => {});
-    const grant = joined.readStrict()?.grant;
-    if (!grant) throw new Error("Missing shared pairing");
-    const route = new HomeRoute(dataDir);
-    const generation = route.begin();
-    const forwarded = {
-      homeKey: grant.homeKey,
-      deviceId: grant.deviceId,
-      socket: "/tmp/inf-ssh/s",
-    };
-    expect(route.publish(generation, forwarded)).toBe(true);
-    const { heard, seams } = home(true);
-    const claude = claudeOnComputer(dataDir, "made");
-    await claude.signIn;
-    const refuse = async () => "not-signed-out" as const;
-    const input = { dataDir, background: null };
-    await expect(
-      leaveWorkHome({ ...input, keepPairing: grant, signOutClaude: refuse }, seams),
-    ).resolves.toBe(false);
-    expect(
-      Object.keys(JSON.parse(readFileSync(join(dataDir, "left.json"), "utf8"))).sort(),
-    ).toEqual(["at", "name", "reason", "unfinished", "version"]);
-    const onStartup = (signOutClaude: typeof claude.signOutClaude) =>
-      finishRemoval({
-        dataDir,
-        say: () => {},
-        cleanUp: () => cleanUp({ ...input, signOutClaude }),
+  it.each([false, true])(
+    "keeps the shared pairing and SSH generation through reset (pending: %s)",
+    async (pending) => {
+      const dataDir = joinedWork("mac");
+      const joined = new JoinedHome(dataDir, () => {});
+      const grant = joined.readStrict()?.grant;
+      if (!grant) throw new Error("Missing shared pairing");
+      const route = new HomeRoute(dataDir);
+      const generation = route.begin(grant);
+      const forwarded = {
+        homeKey: grant.homeKey,
+        deviceId: grant.deviceId,
+        socket: "/tmp/inf-ssh/s",
+      };
+      if (!pending) expect(route.publish(generation, forwarded)).toBe(true);
+      const { heard, seams } = home(true);
+      const claude = claudeOnComputer(dataDir, "made");
+      await claude.signIn;
+      const refuse = async () => "not-signed-out" as const;
+      const input = { dataDir, background: null };
+      await expect(
+        leaveWorkHome({ ...input, keepPairing: grant, signOutClaude: refuse }, seams),
+      ).resolves.toBe(false);
+      expect(
+        Object.keys(JSON.parse(readFileSync(join(dataDir, "left.json"), "utf8"))).sort(),
+      ).toEqual(["at", "name", "reason", "unfinished", "version"]);
+      const onStartup = (signOutClaude: typeof claude.signOutClaude) =>
+        finishRemoval({
+          dataDir,
+          say: () => {},
+          cleanUp: () => cleanUp({ ...input, signOutClaude }),
+        });
+      await expect(onStartup(refuse)).resolves.toMatchObject({ unremoved: expect.any(Array) });
+      expect(claude.signedIn()).toBe(true);
+      await expect(onStartup(claude.signOutClaude)).resolves.toEqual({
+        kept: [],
+        claude: "signed-out",
       });
-    await expect(onStartup(refuse)).resolves.toMatchObject({ unremoved: expect.any(Array) });
-    expect(claude.signedIn()).toBe(true);
-    await expect(onStartup(claude.signOutClaude)).resolves.toEqual({
-      kept: [],
-      claude: "signed-out",
-    });
-    expect(claude.signedIn()).toBe(false);
-    expect(new JoinedHome(dataDir, () => {}).readStrict()?.grant).toEqual(grant);
-    expect(route.publish(generation, forwarded)).toBe(true);
-    expect(existsSync(join(dataDir, "reset-cleanup.json"))).toBe(false);
-    expect(heard).toEqual([]);
-  });
+      expect(claude.signedIn()).toBe(false);
+      expect(new JoinedHome(dataDir, () => {}).readStrict()?.grant).toEqual(grant);
+      expect(route.publish(generation, forwarded)).toBe(true);
+      expect(existsSync(join(dataDir, "reset-cleanup.json"))).toBe(false);
+      expect(heard).toEqual([]);
+    },
+  );
 
   it("still lets a home out of reach go after the wait", async () => {
     const dataDir = joinedWork();

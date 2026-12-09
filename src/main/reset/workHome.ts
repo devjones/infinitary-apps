@@ -103,8 +103,8 @@ export async function leaveWorkHome(
           reason: "left" as const,
           at: seams.now(),
         };
-        if (shared) joinedHome.noteLeft(note, [], undefined, "shared-pairing");
-        else {
+        joinedHome.noteLeft(note, [], undefined, shared ? "shared-pairing" : "local");
+        if (!shared) {
           if (!input.signal?.aborted) {
             const link = seams.link(joined.grant, joinedHome.homeNumber());
             link.start(input.signal);
@@ -113,7 +113,7 @@ export async function leaveWorkHome(
               await seams.wait(LOOK_MS);
             if (!input.signal?.aborted) await link.leave().catch(() => false);
           }
-          joinedHome.leave(note, [], undefined, false, "local");
+          joinedHome.finishDeparture();
         }
       } else if (departed) joinedHome.keepResetCleanup();
       const { unremoved, claude } = await cleanUp({
