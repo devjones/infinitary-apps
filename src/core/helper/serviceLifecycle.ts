@@ -171,6 +171,10 @@ export function agentPlist(options: {
  */
 const OWN_DISPLAY_SWITCH = "--ozone-platform=x11";
 
+export function unitExecStartPre(launcher: Launcher): string {
+  return `ExecStartPre=${[launcher.executable, ...launcher.args].map(unitWord).join(" ")}`;
+}
+
 /**
  * A Linux user service: `launcher` then `command`, started by that user's own
  * systemd whenever they are logged in (`WantedBy=default.target`), and again
@@ -180,10 +184,6 @@ const OWN_DISPLAY_SWITCH = "--ozone-platform=x11";
  * journal without one; `env` is what it carries of the starting process's
  * environment.
  */
-export function unitExecStartPre(launcher: Launcher): string {
-  return `ExecStartPre=${[launcher.executable, ...launcher.args].map(unitWord).join(" ")}`;
-}
-
 export function agentUnit(options: {
   title: string;
   description: string;

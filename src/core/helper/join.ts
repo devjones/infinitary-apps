@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import {
   constants,
   cpSync,
@@ -672,7 +673,13 @@ async function joinWithLink(
     return restricted(io);
   }
   const joinedHome = new JoinedHome(dataDir, () => {});
-  joinedHome.join(grant, (options.now ?? Date.now)());
+  const joinedAt = (options.now ?? Date.now)();
+  if (publication)
+    writeFileSync(join(publication, "enrollment"), publicationEnrollment(grant, joinedAt), {
+      flag: "wx",
+      mode: 0o600,
+    });
+  joinedHome.join(grant, joinedAt);
   if (publication) settleAppPublication(dataDir, publication, true);
 
   // Once, to hear the home say its own name, and where this computer runs,
@@ -712,8 +719,6 @@ function stageFetchedAgain(
   saveRecovery?: (error?: BackgroundRestoreError) => void;
   recoveryFiles?: WorkerRecoveryFiles;
 } {
-  if (options.fetched)
-    reclaimAppStages(dataDir, basename(options.fetched.app), readInstalled(dataDir).app);
   const installed = readInstalled(dataDir);
   const before = installed.app;
   if (
@@ -737,6 +742,7 @@ function stageFetchedAgain(
   };
   let staged = false;
   try {
+    reclaimAppStages(dataDir, basename(options.fetched.app), before);
     checkAppTarget(target, before);
     // The durable backup is complete before the canonical path moves.
     if (before === target && existsSync(before)) {
@@ -901,20 +907,20 @@ export function checkAppTarget(target: string, replacing: string | null): void {
     throw new Error("The update target exists.");
 }
 
-/**
- * Keeps the copy of Firstmate a command fetched in the data folder's
- * `app/` - a Mac's bundle, or a Linux AppImage file - cloned where the disk
- * can (APFS), replacing only the caller's enrolled copy. An interrupted
- * attempt can leave its old directory beside the destination until retry.
- */
 function appFileIdentity(file: string): string | undefined {
   const stat = lstatSync(file, { bigint: true, throwIfNoEntry: false });
   if (stat && !stat.isSymbolicLink()) return `${stat.dev}:${stat.ino}`;
 }
 
-function readPublication(stage: string): string | undefined {
+function publicationEnrollment(grant: DeviceGrant, joinedAt: number): string {
+  return createHash("sha256")
+    .update(JSON.stringify([grant.homeKey, grant.deviceId, joinedAt]))
+    .digest("hex");
+}
+
+function readStageFile(stage: string, file: string): string | undefined {
   try {
-    return readFileSync(join(stage, "publication"), "utf8");
+    return readFileSync(join(stage, file), "utf8");
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
   }
@@ -922,7 +928,7 @@ function readPublication(stage: string): string | undefined {
 
 export function settleAppPublication(dataDir: string, stage: string, committed: boolean): void {
   const name = readFileSync(join(stage, "target"), "utf8");
-  const publication = readPublication(stage);
+  const publication = readStageFile(stage, "publication");
   if (basename(name) !== name || !/\.(?:app|AppImage)$/.test(name) || !publication)
     throw new Error("Invalid app publication record.");
   const target = join(dataDir, "app", name);
@@ -955,10 +961,17 @@ export function reclaimAppStages(dataDir: string, name: string, replacing: strin
       throw error;
     }
     if (owner !== name) continue;
-    const publication = readPublication(abandoned);
+    const publication = readStageFile(abandoned, "publication");
     if (publication) {
-      const joined = publication.startsWith("join ") && !!new JoinedHome(dataDir, () => {}).read();
-      settleAppPublication(dataDir, abandoned, joined);
+      const joined = publication.startsWith("join ")
+        ? new JoinedHome(dataDir, () => {}).readStrict()
+        : null;
+      const enrollment = readStageFile(abandoned, "enrollment");
+      settleAppPublication(
+        dataDir,
+        abandoned,
+        Boolean(joined && enrollment === publicationEnrollment(joined.grant, joined.joinedAt)),
+      );
       continue;
     }
     const previous = join(abandoned, "previous");
@@ -970,10 +983,17 @@ export function reclaimAppStages(dataDir: string, name: string, replacing: strin
   }
 }
 
+/**
+ * Keeps the copy of Firstmate a command fetched in the data folder's
+ * `app/` - a Mac's bundle, or a Linux AppImage file - cloned where the disk
+ * can (APFS), replacing only the caller's enrolled copy. An interrupted
+ * attempt can leave its old directory beside the destination until retry.
+ */
 export function keepApp(
   bundle: string,
   dataDir: string,
   options: {
+    beforePublish?: (identity: string) => void;
     replacing?: string | null;
     publication?: { kind: "join" | "rename"; retain: (stage: string) => void };
   } = {},
@@ -1003,13 +1023,15 @@ export function keepApp(
       renameSync(target, previous);
       displaced = true;
     }
-    if (options.publication) {
+    if (options.publication || options.beforePublish) {
       const identity = appFileIdentity(next);
       if (!identity) throw new Error("App publication requires an owned file.");
-      writeFileSync(join(stage, "publication"), `${options.publication.kind} ${identity}`, {
-        flag: "wx",
-        mode: 0o600,
-      });
+      if (options.publication)
+        writeFileSync(join(stage, "publication"), `${options.publication.kind} ${identity}`, {
+          flag: "wx",
+          mode: 0o600,
+        });
+      options.beforePublish?.(identity);
     }
     renameSync(next, target);
     displaced = false;

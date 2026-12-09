@@ -445,6 +445,8 @@ On any version from `WORK_UPDATE_SINCE` on, the run answers its home's update or
    (or, with nothing set up, "Start it again to run its work.").
 3. Its run then ends as `updated`: every conversation lets go, as when it quits, and the command exits 0.
    The background keeps the run alive while the grant is in the folder, so launchd starts it again at once, now from this version; a run started by hand is not started again.
+   The installed command waits in place only after a policy-only stop.
+   A committed update or requested restart still exits if policy restricts access during shutdown.
 
 The home saves this computer's crew's work before it asks (below, "Saving its work before an update"; `docs/devices.md`, "Saving work before an update"): each turn's end here is a pause and never a failed turn, and nothing is handed to the crew until the update is over and this computer is back and caught up.
 A turn the update still cuts off here, on a run that does not save its own work, ends as `interrupted` as when this computer restarts (below, "That computer restarts"), and the home reads that end as the pause too.
@@ -592,7 +594,10 @@ Three other routes keep a trial the same way, each setting aside what it replace
   A worker installation record that cannot be read prevents the source from being retired.
   An outstanding trial or pending recovery blocks competing installation and profile moves.
   A maintenance command records the installed worker before pausing it, and releases that record only after the manager acknowledges resume or a replacement is committed.
-  Committed removal disposes of the record without resuming the removed worker.
+  Resuming an interrupted pause leaves an independent update trial armed.
+  Committed removal disposes of the record without resuming the removed worker, including its own abandoned fetched switch when the watcher has not claimed rollback.
+  A package first copy records the published file’s identity before it enters `app/`, so rollback never removes a later occupant.
+  The failure notice precedes restoration of the package install record, and an unactivated copy leaves no such notice.
   Going back restores both files, takes the kept copy away, and starts the installed app again using launchd (`bootout`, then `bootstrap`) or systemd (`daemon-reload`, then `restart`).
 - A copy under the other name of the rename, whose work stays in its folder: the old copy, `installed.json`, and its agent’s file are copied aside before the background moves.
   Going back puts the three back, takes the new copy and its agent away, and starts the old agent again.

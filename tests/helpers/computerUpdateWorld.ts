@@ -83,6 +83,7 @@ export async function world(
     speaks?: Spelling;
     /** Its work folder is in Firstmate 3000's data folder, as an installed app keeps it, not one a test named. */
     inDataFolder?: boolean;
+    moveCopy?: NonNullable<StartHelperOptions["moveDeps"]>["copy"];
     /** It joined from another Mac, as a command run there joins, so this Mac does not run its app. */
     fromAnotherMac?: boolean;
     /**
@@ -343,6 +344,7 @@ export async function world(
     platform: process.platform,
     claudeConfigDir: scratchDir("infinitary-update-claude-"),
     hostname: "builder-mac",
+    ...(options.moveCopy ? { copy: options.moveCopy } : {}),
   };
   /**
    * The computer's run starts, speaking these versions, with its background

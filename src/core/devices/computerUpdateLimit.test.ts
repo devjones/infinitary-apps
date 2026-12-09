@@ -1,9 +1,17 @@
+import { existsSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { type DeviceView, deviceLabel } from "@shared/devices";
 import { deviceUpdateCardId } from "@shared/deviceUpdateNudge";
 import * as m from "@shared/i18n/messages.generated";
 import { UPDATE_SAVE_LIMIT_MS } from "@shared/workUpdate";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { HOME_APP, stops, world } from "../../../tests/helpers/computerUpdateWorld";
+import { bundle, HOME_APP, stops, world } from "../../../tests/helpers/computerUpdateWorld";
+
+import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { copyTree } from "../folderMove/copy";
+import { type BackgroundContext, readInstalled, startInBackground } from "../helper/background";
+import { fetchedLauncher } from "../helper/join";
+import { createManagedPolicy } from "../policy/managedPolicy";
 
 /**
  * The limit on saving a computer's crew's work before its update
@@ -38,6 +46,51 @@ function heldLimit() {
 }
 
 describe("a computer that runs work on another version of Firstmate", () => {
+  // The approved enterprise controls plan stops an uncommitted move even after update shutdown begins.
+  it("keeps the prior profile when managed policy stops a connected update’s move during shutdown", async () => {
+    const policyDir = scratchDir("infinitary-update-policy-");
+    const owner = await createManagedPolicy({ standIns: { policyDir } });
+    stops.push(() => owner.stop());
+    let copied = false;
+    const at = await world({
+      kept: true,
+      speaks: "inf",
+      app: bundle("Infinitary's own copy", "Infinitary"),
+      inDataFolder: true,
+      moveCopy: async (...args) => {
+        await copyTree(...args);
+        copied = true;
+        writeFileSync(join(policyDir, "managed-policy.json"), '{"disableRemoteAccess": true}');
+        await owner.refresh();
+      },
+    });
+    const background: BackgroundContext = {
+      flavor: "release",
+      dataDir: at.dataDir,
+      homeDir: scratchDir("infinitary-update-agents-"),
+      uid: 502,
+      spelling: "fm",
+      launchctl: async () => ({ ok: true, output: "" }),
+    };
+    const app = readInstalled(at.dataDir).app;
+    const launcher = fetchedLauncher(app);
+    if (!launcher) throw new Error("Expected the prior launcher.");
+    await startInBackground(background, { launcher, env: {}, app });
+    const prior = readInstalled(at.dataDir);
+    const running = at.start({ appVersion: "0.1.20", managedPolicy: owner }, background);
+    await expect.poll(() => at.view()?.otherVersion?.updateBy).toBe("connection");
+    const updating = at.computers.update(at.deviceId).catch(() => undefined);
+    expect(await running.ended).toBe("updated");
+    expect(copied).toBe(true);
+    expect(owner.current().effective.disableRemoteAccess).toBe(true);
+    expect(existsSync(join(at.appData, "firstmate-3000", "retired-profile.json"))).toBe(false);
+    expect(existsSync(join(at.appData, "infinitary", "work"))).toBe(false);
+    expect(readInstalled(at.dataDir)).toEqual(prior);
+    expect(at.kept()).toBe("the copy it kept");
+    expect(existsSync(join(at.dataDir, "app", "Infinitary.app"))).toBe(false);
+    await updating;
+  });
+
   // INF-7992's approved plan: a computer's save is bounded at 30 minutes from
   // here, and the update is let go then, with Update now on its row.
   it("over the connection, lets the update go once its save passes 30 minutes, naming what it waits for, and Update now cuts that work", async () => {

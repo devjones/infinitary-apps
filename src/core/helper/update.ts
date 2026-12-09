@@ -620,8 +620,17 @@ async function keepRenamed(
   checkAppTarget(kept, null);
   if (!installed.service || !background) {
     // Nothing starts it in the background: the next run started here is the new copy.
-    keepApp(bundle, dataDir, { replacing: null });
+    let publication = "";
+    keepApp(bundle, dataDir, {
+      publication: {
+        kind: "rename",
+        retain: (stage) => {
+          publication = stage;
+        },
+      },
+    });
     writeInstalled(dataDir, { service: null, app: kept });
+    settleAppPublication(dataDir, publication, true);
     return deferWorkerInstall(dataDir, async () => rmSync(old, { recursive: true, force: true }));
   }
   const { context, env } = background;

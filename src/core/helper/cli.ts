@@ -367,14 +367,17 @@ export async function runCli(args: readonly string[], context: CliContext): Prom
         unwatch?.();
         if (stopped) return code;
       }
-      const runPolicy = owner.remoteAccessSignal();
+      let suspended = false;
       code = await runCommand(
         ["run"],
         wrapped,
         owner,
         context.env[RUN_AGENT_ENV] || context.env.XPC_SERVICE_NAME || service?.label,
+        () => {
+          suspended = true;
+        },
       );
-      if (!runPolicy.aborted) return code;
+      if (!suspended) return code;
     }
   } finally {
     owner.stop();
@@ -386,6 +389,7 @@ async function runCommand(
   context: CliContext,
   owner?: ManagedPolicyOwner,
   runningService?: string,
+  onPolicyStop?: () => void,
 ): Promise<number> {
   // Before any command looks for git or runs it: a clone, a crewmate's
   // shell, a removal's look at a working copy (docs/helper.md, "Running").
@@ -744,6 +748,7 @@ async function runCommand(
       }
       await started.run.stop();
       await workTailscale.close();
+      if (how === "policy-stopped") onPolicyStop?.();
       return 0;
     }
     case undefined:

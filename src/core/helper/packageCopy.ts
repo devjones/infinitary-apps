@@ -2,6 +2,7 @@ import { execFile } from "node:child_process";
 import { rmSync } from "node:fs";
 import { basename, join } from "node:path";
 import { LINUX_APP_FILE, SANDBOX_PROBE } from "../devices/farSystems";
+import { writePrivate } from "../devices/identity";
 import { hostEnv } from "../hostEnv";
 import {
   type BackgroundContext,
@@ -13,6 +14,7 @@ import { checkAppTarget, fetchedLauncher, keepApp } from "./join";
 import {
   beginTrial,
   disarmTrial,
+  packagePublication,
   packageTrialWatch,
   recoverPackageTrial,
   reservePackageSwitch,
@@ -86,9 +88,13 @@ export async function keepPackageCopy(
   let rewriting = false;
   const reload = () => context.systemctl(["--user", "daemon-reload"]);
   try {
+    const publication = packagePublication(previous);
+    writePrivate(publication, "unpublished");
     beginTrial(dataDir, target, previous, process.pid, holdsMaintenance);
     trial = true;
-    kept = keepApp(bundle, dataDir);
+    kept = keepApp(bundle, dataDir, {
+      beforePublish: (identity) => writePrivate(publication, identity),
+    });
     const copy = fetchedLauncher(kept);
     if (!copy) throw new Error("This run could not keep the home's AppImage.");
     const restore = { restore: pairs, remove: [kept], commands: watch.reload(service) };

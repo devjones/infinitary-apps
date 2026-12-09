@@ -58,6 +58,7 @@ import {
   wantedBy,
 } from "./serviceLifecycle";
 import {
+  cancelJournalSwitchForRemoval,
   disarmJournalTrial,
   disarmTrial,
   setAsidePath,
@@ -780,6 +781,7 @@ function restoreRecoveryArtifacts(
   ownsTrialSwitch = false,
 ): void {
   if (
+    !saved.pauseOnly &&
     existsSync(trialPathOf(dataDir)) &&
     !(ownsTrialSwitch
       ? disarmTrial(dataDir, true)
@@ -923,6 +925,7 @@ export async function resumePausedWorker(
 export async function disposeWorkerRecovery(
   context: BackgroundContext,
   holdsMaintenance = false,
+  settleSwitch = false,
 ): Promise<boolean> {
   const path = workerRecoveryPath(context.dataDir);
   if (!existsSync(path)) return true;
@@ -932,6 +935,15 @@ export async function disposeWorkerRecovery(
     if (!existsSync(path)) return true;
     const saved = workerRecoverySchema.parse(JSON.parse(readFileSync(path, "utf8")));
     if (!ownedRecovery(context, saved)) return false;
+    if (
+      settleSwitch &&
+      !cancelJournalSwitchForRemoval(
+        context.dataDir,
+        saved.previous,
+        saved.remove ?? saved.priorInstall?.app ?? null,
+      )
+    )
+      return false;
     const service = saved.definition?.service;
     if (service) {
       const release = await stopForRestore(context, service);

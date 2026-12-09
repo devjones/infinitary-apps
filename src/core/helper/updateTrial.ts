@@ -27,6 +27,7 @@ import {
   type BackgroundContext,
   backgroundService,
   readInstalled,
+  readInstalledStrict,
   type Service,
   serviceLabel,
 } from "./background";
@@ -37,7 +38,7 @@ import {
   shellAdmission,
   WORKER_FOLDER_LOCK,
 } from "./lock";
-import { type Launcher, wantedBy } from "./serviceLifecycle";
+import { type Launcher, plistString, unitWord, wantedBy } from "./serviceLifecycle";
 import {
   workerMaintenanceActive,
   workerMaintenanceClaim,
@@ -317,13 +318,40 @@ export function disarmJournalTrial(
   const path = trialPath(dataDir);
   const trial = readTrial(path);
   const claim = claimPath(path, trial);
-  const ownsSwitch =
+  if (!matchesJournalTrial(dataDir, trial, previous, app)) return false;
+  return disarmTrial(dataDir, existsSync(`${claim}.linux`));
+}
+
+function matchesJournalTrial(
+  dataDir: string,
+  trial: Trial,
+  previous: string | null,
+  app: string | null,
+): boolean {
+  return (
     !trial.packageInstaller &&
     previous === setAsidePath(dataDir) &&
     trial.previous === previous &&
-    trial.app === app &&
-    existsSync(`${claim}.linux`);
-  return disarmTrial(dataDir, ownsSwitch);
+    trial.app === app
+  );
+}
+
+export function cancelJournalSwitchForRemoval(
+  dataDir: string,
+  previous: string | null,
+  app: string | null,
+): boolean {
+  const path = trialPath(dataDir);
+  const trial = readTrial(path);
+  const claim = claimPath(path, trial);
+  const switching = `${claim}.switching`;
+  if (!matchesJournalTrial(dataDir, trial, previous, app) || !existsSync(switching)) return false;
+  const plan = linuxPlanSchema.parse(JSON.parse(readFileSync(`${claim}.linux`, "utf8")));
+  // While the journal exists the watcher cannot take an abandoned switching claim.
+  if (!plan.switchingBy || holderAlive(switching, plan.switchingBy)) return false;
+  if (!disarmTrial(dataDir, true)) return false;
+  forgetWentBack(dataDir);
+  return true;
 }
 
 function ownedLegacyBackup(dataDir: string, trial: Trial): boolean {
@@ -332,11 +360,27 @@ function ownedLegacyBackup(dataDir: string, trial: Trial): boolean {
   const isSource =
     dirname(trial.app) === join(dataDir, "source") &&
     /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(basename(trial.app));
+  const installed = readInstalledStrict(dataDir);
+  let matches = isApp && installed.app === trial.app;
+  if (isSource && installed.service) {
+    const text = readFileSync(installed.service.file, "utf8");
+    matches = installed.service.file.endsWith(".service")
+      ? text
+          .split("\n")
+          .some(
+            (line) => line.startsWith("ExecStart=") && line.includes(` ${unitWord(trial.app)} `),
+          )
+      : Boolean(
+          text
+            .match(/<key>ProgramArguments<\/key>[\s\S]*?<\/array>/)?.[0]
+            .includes(`<string>${plistString(trial.app)}</string>`),
+        );
+  }
   return (
-    (isApp || isSource) &&
+    matches &&
     (trial.previous === setAsidePath(dataDir) ||
       (isApp && trial.previous === previousOf(trial.app))) &&
-    ![dataDir, appDir, trial.previous].some((file) =>
+    ![dataDir, dirname(trial.app), trial.app, trial.previous].some((file) =>
       lstatSync(file, { throwIfNoEntry: false })?.isSymbolicLink(),
     )
   );
@@ -344,6 +388,21 @@ function ownedLegacyBackup(dataDir: string, trial: Trial): boolean {
 
 function discardBackup(trial: Trial): void {
   rmSync(trial.previous, { recursive: true, force: true });
+}
+
+export function packagePublication(previous: string): string {
+  return join(previous, "published-app");
+}
+
+function packageCopyIsOwned(trial: Trial, recorded: boolean): boolean {
+  try {
+    const identity = readFileSync(packagePublication(trial.previous), "utf8");
+    const stat = lstatSync(trial.app, { bigint: true, throwIfNoEntry: false });
+    return !!stat?.isFile() && `${stat.dev}:${stat.ino}` === identity;
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+    return recorded;
+  }
 }
 
 function packageWatcherUnit(trial: Trial): string {
@@ -356,8 +415,19 @@ export function packageRollbackWatcher(dataDir: string): string | undefined {
   if (!existsSync(path)) return;
   const trial = readTrial(path);
   const claim = claimPath(path, trial);
-  if (trial.packageInstaller && (existsSync(`${claim}.going`) || existsSync(`${claim}.restored`)))
+  if (
+    trial.packageInstaller &&
+    (existsSync(`${claim}.going`) ||
+      existsSync(`${claim}.restored`) ||
+      existsSync(`${claim}.ending`))
+  )
     return packageWatcherUnit(trial);
+}
+
+function legacyPackageRestoreStarted(dataDir: string, trial: Trial, unit: string): boolean {
+  if (readInstalledStrict(dataDir).app !== trial.app) return true;
+  const prior = join(trial.previous, `0-${basename(unit)}`);
+  return existsSync(prior) && readFileSync(prior).equals(readFileSync(unit));
 }
 
 /** A restarted package holds the worker lock: its prior installer cannot still write. */
@@ -382,10 +452,21 @@ export async function recoverPackageTrial(
       finishPackageRollback(path, trial, going, restored);
       return true;
     }
+    const pairs = savedFiles(trial.previous, [unit, join(dataDir, "installed.json")]);
+    const recorded = readInstalledStrict(dataDir).app === trial.app;
+    const ending = `${claim}.ending`;
     if (existsSync(going)) {
       if (!abandonedRollback) return false;
     } else {
+      // An older rollback used the acceptance claim. Before it restores anything,
+      // that record is indistinguishable from interrupted acceptance.
       const available = [claim, `${claim}.switching`];
+      if (
+        abandonedRollback &&
+        existsSync(ending) &&
+        legacyPackageRestoreStarted(dataDir, trial, unit)
+      )
+        available.push(ending);
       const owned = available.find((at) => existsSync(at));
       if (!owned) return false;
       try {
@@ -395,14 +476,12 @@ export async function recoverPackageTrial(
         throw error;
       }
     }
-    const pairs = savedFiles(trial.previous, [unit, join(dataDir, "installed.json")]);
     if (pairs.some(({ from }) => !existsSync(from)))
       throw new Error("The trial backup is incomplete.");
-    // The package may restart before activation; the home must not mark an untried build failed.
-    if (!installerOwnsSwitch && readInstalled(dataDir).app === trial.app)
-      writePrivate(wentBackPath(dataDir), readFileSync(going));
+    // Write before restoring installed.json; a later retry may see the old null app.
+    if (!installerOwnsSwitch && recorded) writePrivate(wentBackPath(dataDir), readFileSync(going));
     putBack(pairs);
-    rmSync(trial.app, { force: true });
+    if (packageCopyIsOwned(trial, recorded)) rmSync(trial.app, { force: true });
     if (!(await reload()))
       throw new Error("The package unit is back on disk, but systemd could not reload it.");
     writePrivate(restored, "");
@@ -454,7 +533,12 @@ export function finishTrialAcceptance(
     if (!trial || (trial.id ?? "legacy") !== identity) return "gone";
     if (workerRecoveryPending(dataDir) || (!trial.id && !ownedLegacyBackup(dataDir, trial)))
       return "busy";
-    if (alreadyAccepted && !existsSync(`${claimPath(path, trial)}.ending`)) return "gone";
+    const ending = `${claimPath(path, trial)}.ending`;
+    if (trial.packageInstaller && existsSync(ending)) {
+      const { service } = readInstalledStrict(dataDir);
+      if (!service || legacyPackageRestoreStarted(dataDir, trial, service.file)) return "gone";
+    }
+    if (alreadyAccepted && !existsSync(ending)) return "gone";
     return takeTrial(dataDir, discardBackup) === "ended" ? "done" : "gone";
   } finally {
     release();
@@ -526,6 +610,7 @@ export function watcherScript(
     appImageWatcher?: true;
     sinceBoot?: number;
     journal?: string;
+    packageCopy?: string;
   },
   restore: TrialRestore,
 ): string {
@@ -612,6 +697,17 @@ export function watcherScript(
         sleep 1
       done`);
   }
+  // i18n-exempt: remember an activated package before restoring its installation record.
+  const publishNotice = [
+    `notice=$(mktemp ${q(join(dirname(at.back), ".infinitary-notice.XXXXXX"))}) || exit 1`,
+    `cp ${going} "$notice" && mv "$notice" ${q(at.back)} || { rm -f "$notice"; exit 1; }`,
+  ];
+  if (at.packageCopy) {
+    const install = restore.restore.find(({ to }) => basename(to) === "installed.json");
+    if (!install) throw new Error("A package rollback needs its install record.");
+    // i18n-exempt: only a replacement that reached the install record can fail activation.
+    lines.push(`if ! cmp -s ${q(install.from)} ${q(install.to)}; then`, ...publishNotice, "fi");
+  }
   for (const { from, to } of restore.restore) {
     // i18n-exempt: shell commands; displace into the directory this attempt owns.
     lines.push(
@@ -624,7 +720,17 @@ export function watcherScript(
     );
   }
   // i18n-exempt: shell lines.
-  for (const path of restore.remove) lines.push(`rm -rf ${q(path)} || exit 1`);
+  for (const path of restore.remove) {
+    if (at.packageCopy === path) {
+      // i18n-exempt: compare with the inode recorded before publishing the copy.
+      lines.push(
+        `if [ ! -L ${q(path)} ] && [ -f ${q(path)} ] && [ "$(stat -c '%d:%i' ${q(path)} 2>/dev/null || stat -f '%d:%i' ${q(path)})" = "$(cat ${q(packagePublication(at.previous))})" ]; then rm -f ${q(path)} || exit 1; fi`,
+      );
+    } else {
+      // i18n-exempt: a shell command, not a displayed message.
+      lines.push(`rm -rf ${q(path)} || exit 1`);
+    }
+  }
   if (restore.priorLogin) {
     const { unit, enabled } = restore.priorLogin;
     const link = wantedBy(unit);
@@ -636,10 +742,7 @@ export function watcherScript(
     );
   }
   // i18n-exempt: publish the notification before any command can start the restored worker.
-  lines.push(
-    `notice=$(mktemp ${q(join(dirname(at.back), ".infinitary-notice.XXXXXX"))}) || exit 1`,
-    `cp ${going} "$notice" && mv "$notice" ${q(at.back)} || { rm -f "$notice"; exit 1; }`,
-  );
+  if (!at.packageCopy) lines.push(...publishNotice);
   // i18n-exempt: shell marker that the saved files are in place.
   if (at.macWatcher) lines.push(`touch ${ready} || exit 1`);
   // i18n-exempt: shell cleanup releases the folder before the worker needs it.
@@ -764,7 +867,7 @@ export function packageTrialWatch(
               ? { journal: workerRecoveryPath(dataDir) }
               : {}),
           }
-        : { lostWatcher: true }),
+        : { lostWatcher: true, packageCopy: trial.app }),
     },
     restore,
   );
@@ -1304,6 +1407,7 @@ export async function watchTrial(
       seconds,
       packageInstaller: options.switchingBy ?? trial.packageInstaller,
       appImageWatcher: appImage ? true : undefined,
+      ...(trial.packageInstaller ? { packageCopy: trial.app } : {}),
       ...(appImage && trial.previous === setAsidePath(dataDir)
         ? { journal: workerRecoveryPath(dataDir) }
         : {}),

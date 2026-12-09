@@ -106,6 +106,8 @@ vi.mock("node:child_process", async (importOriginal) => {
 });
 
 afterEach(async () => {
+  // The fixture can select Linux update logic on a Mac; cleanup reads the real process table.
+  if (vi.isMockFunction(platform.hostPlatform)) vi.mocked(platform.hostPlatform).mockRestore();
   for (const stop of stops.splice(0).reverse()) await stop();
 });
 
@@ -303,10 +305,7 @@ describe("a computer that runs work on another version of Firstmate", () => {
   // nothing came back on the old version.
   it("joined by its link on another Mac, keeps this Mac's copy as its first, starts its agent from it and comes back on this Mac's version", async () => {
     // The portable launchd fixture must take the first-copy path on Linux CI too.
-    const runnerPlatform = vi.spyOn(platform, "hostPlatform").mockReturnValue("linux");
-    stops.push(() => {
-      runnerPlatform.mockRestore();
-    });
+    vi.spyOn(platform, "hostPlatform").mockReturnValue("linux");
     const at = await world({ fromAnotherMac: true });
     const asked: string[][] = [];
     const context: BackgroundContext = {
@@ -1640,10 +1639,7 @@ describe("a computer whose update brought a copy that does not start", () => {
   // A Mac's first update and an update across the rename keep the trial too
   // (INF-5468's plan, piece 2): what they rewrote is put back, not only the copy.
   it("on a Mac's first update, takes the copy away and has the agent start the Mac's own app again", async () => {
-    const runnerPlatform = vi.spyOn(platform, "hostPlatform").mockReturnValue("linux");
-    stops.push(() => {
-      runnerPlatform.mockRestore();
-    });
+    vi.spyOn(platform, "hostPlatform").mockReturnValue("linux");
     const at = await world({ fromAnotherMac: true, waitMs: 200 });
     const { context, asked } = standInBackground(at.dataDir);
     const installedApp = bundle("the Mac's own app");

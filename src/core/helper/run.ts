@@ -196,9 +196,9 @@ const MANAGED_POLICY = contractChange("managed-policy");
  * How a run ended: `removed` when the home took it off its list, `updated`
  * when the home updated Firstmate here and the background starts it again,
  * `restarted` when the home asked it to restart and the background starts it
- * again unchanged, `stopped` otherwise.
+ * again unchanged, `policy-stopped` for a policy-only stop, and `stopped` otherwise.
  */
-export type HelperEnded = "removed" | "updated" | "restarted" | "stopped";
+export type HelperEnded = "removed" | "updated" | "restarted" | "stopped" | "policy-stopped";
 
 export type HelperRun = {
   state: () => HomeLinkState;
@@ -946,6 +946,11 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
   let removalRetry: NodeJS.Timeout | undefined;
   let removalClaim: (() => void) | undefined;
   let ending: Promise<void> | undefined;
+  let exitAfterAnswer: "updated" | "restarted" | undefined;
+  const endAfterAnswer = (how: "updated" | "restarted") => {
+    exitAfterAnswer = how;
+    setImmediate(() => void end(how));
+  };
   const end = (how: HelperEnded): Promise<void> => {
     if (ending) return ending;
     stopped = true;
@@ -1014,11 +1019,12 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
       .then(async () => {
         release();
         // Finish writes already owed, but do not start a deferred profile move after a stop.
-        if ((how === "updated" || how === "stopped") && afterUpdate)
-          await afterUpdate(how === "updated", remoteSignal).catch((error) =>
+        const exit = how === "policy-stopped" ? (exitAfterAnswer ?? how) : how;
+        if ((exit === "updated" || how === "stopped" || how === "policy-stopped") && afterUpdate)
+          await afterUpdate(exit === "updated", remoteSignal).catch((error) =>
             log(`could not finish what the update left for last: ${String(error)}`),
           );
-        finish(how);
+        finish(exit);
       })
       .finally(() => {
         stopFollowingPolicy?.();
@@ -1088,7 +1094,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     }
     say(helperWords.updated(place, name, answer.restarts));
     // The answer is written before the connection closes.
-    setImmediate(() => void end("updated"));
+    endAfterAnswer("updated");
     return answer;
   };
 
@@ -1112,7 +1118,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     // i18n-exempt: a line in that computer's own log, never shown
     log("restarting, as the home asked");
     // The answer is written before the connection closes.
-    setImmediate(() => void end("restarted"));
+    endAfterAnswer("restarted");
     return { restarts };
   };
 
@@ -1175,7 +1181,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     updating = Promise.resolve(got);
     downloaded = { restarts: answer.restarts };
     say(helperWords.updated(place, name, answer.restarts));
-    setImmediate(() => void end("updated"));
+    endAfterAnswer("updated");
     return answer;
   };
 
@@ -1228,7 +1234,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     // Kept true: this run ends now, and starts no other update.
     say(helperWords.updated(place, name, restarts));
     // The answer is written before the connection closes.
-    setImmediate(() => void end("updated"));
+    endAfterAnswer("updated");
     return { restarts };
   };
 
@@ -1277,7 +1283,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     );
     say(helperWords.updated(place, name, restarts));
     // Kept true: the program on disk is the new one, and this run starts no other update.
-    if (restarts) setImmediate(() => void end("updated"));
+    if (restarts) endAfterAnswer("updated");
     return { restarts };
   };
 
@@ -1625,7 +1631,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
       const followAccess = () => {
         heldPolicy = owner.current();
         if (!heldPolicy.effective.disableRemoteAccess) return false;
-        void end("stopped");
+        void end("policy-stopped");
         return true;
       };
       remoteSignal = owner.remoteAccessSignal();

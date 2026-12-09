@@ -207,19 +207,28 @@ export class JoinedHome {
    * in its log.
    */
   read(): Joined | null {
-    const path = join(this.dir, HOME_FILE);
-    if (!existsSync(path)) return null;
-    let joined: Joined;
+    let joined: Joined | null;
     try {
-      joined = joinedSchema.parse(JSON.parse(readFileSync(path, "utf8")));
+      joined = this.readStrict();
     } catch {
       this.onProblem(
         `The ${COMPUTER.one} this app controlled cannot be read; it starts as its own.`,
       );
       return null;
     }
+    if (!joined) return null;
     const also = joined.grant.via === "ssh" ? null : this.readAddresses(joined.grant.deviceId);
     return also ? { ...joined, grant: { ...joined.grant, also } } : joined;
+  }
+
+  /** For recovery that may dispose of owned files only after a determinate enrollment read. */
+  readStrict(): Joined | null {
+    try {
+      return joinedSchema.parse(JSON.parse(readFileSync(join(this.dir, HOME_FILE), "utf8")));
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+      return null;
+    }
   }
 
   /**
