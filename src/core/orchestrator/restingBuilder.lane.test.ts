@@ -2,10 +2,12 @@
  * A resting builder's lane through its real paths (INF-10951's approved
  * plan, part 1): once the captain's approved change waits in a line and its
  * builder's conversation ended, the host's notices that ask nothing of it -
- * a job's end, a closed dependency - each become one timeline line and open
- * no conversation; a failed check and the first mate's words open the saved
- * conversation again; and once the task's version moves past the approved
- * one every notice is delivered as before. The bounded check beside this
+ * a closed dependency, a batch's notices - each become one timeline line and
+ * open no conversation; a failed check, the first mate's words and the end of
+ * a background job of the builder's own - one an app quit or crash cut off,
+ * told at the next start, or one a computer that runs work sends after its
+ * count fell to zero - open the saved conversation again; and once the task's
+ * version moves past the approved one every notice is delivered as before. The bounded check beside this
  * file (restingBuilder.test.ts) owns which kind is quiet in which state;
  * these cases own the wiring of each path that delivers a row. Each drives a
  * real CrewSupervisor over a real project folder (tests/helpers/crewHarnessGit.ts).
@@ -14,6 +16,8 @@ import { describe, expect, it, vi } from "vitest";
 import { fakeCrewTimersEachTest, tick } from "../../../tests/helpers/crewHarness";
 import { APPROVED, approved } from "../../../tests/helpers/crewHarnessGit";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
+import { recoverAtBoot } from "../bootRecovery";
+import { JobEnds, memoryJobRows } from "../session/conversationRules";
 import type { TaskService } from "../tasks/taskService";
 import { SUPERVISOR_STEER } from "./crewRuntime";
 import { Ticker } from "./ticker";
@@ -33,14 +37,8 @@ const notes = (tasks: TaskService, taskId: string, key: "restingEnded" | "restin
     .filter((event) => event.kind === "note" && event.data?.[key] !== undefined)
     .map((event) => event.data?.[key]);
 
-const JOB_EXIT: WakeFacts = {
-  kind: "job-exit",
-  to: "crewmate",
-  jobId: "j1",
-  command: "pnpm vitest run src/meter.test.ts",
-  exitCode: 0,
-  durationMs: 4000,
-};
+/** A send-back's repair the builder committed in a background job. */
+const REPAIR = "git commit -am 'fix(meter): count each press once'";
 
 const DEPENDENCY_CLOSED: WakeFacts = {
   kind: "dependency-closed",
@@ -71,19 +69,92 @@ async function resting(on: "host-queue" | "checks" = "host-queue") {
 }
 
 describe("a resting builder's lane (INF-10951)", () => {
-  it("keeps a job's end and a closed dependency to the timeline, opening no conversation", async () => {
+  it("keeps a closed dependency to the timeline, opening no conversation", async () => {
     const h = await resting();
-    expect(h.supervisor.watch.deliverJobResult(h.taskId, { facts: JOB_EXIT })).toBe("kept");
     await expect(
       h.supervisor.steer.steerInternal(h.taskId, { facts: DEPENDENCY_CLOSED }, SUPERVISOR_STEER),
     ).resolves.toBe("recorded-held");
     await tick();
-    expect(notes(h.tasks, h.taskId, "restingKept")).toEqual(["job-exit", "dependency-closed"]);
+    expect(notes(h.tasks, h.taskId, "restingKept")).toEqual(["dependency-closed"]);
     expect(h.sessions.open).toHaveBeenCalledTimes(1);
     expect(h.crewmate.promptCalls).toHaveLength(h.prompts);
     expect(h.supervisor.sessions.conversationHeld(h.taskId)).toBe(false);
-    // Both rows left the lane: nothing waits to open the builder later.
+    // The row left the lane: nothing waits to open the builder later.
     expect(h.supervisor.facts.deliverableRows(h.taskId, Date.now())).toEqual([]);
+    h.supervisor.disposeAll();
+  });
+
+  // After a restart no conversation is open, so the boot's job-end recovery found the builder
+  // resting, and an end kept to the timeline lost the repair the job was making. Each way the
+  // last run can leave a job of the builder's own: stopped by the app's quit, or still running
+  // at a crash.
+  const lastRun = {
+    quit: { stopped: true, words: "when Infinitary stopped on the computer running it" },
+    crash: { stopped: false, words: "when Infinitary ended unexpectedly" },
+  } as const;
+  for (const [how, { stopped, words }] of Object.entries(lastRun))
+    it(`opens the saved conversation for its own job a ${how} cut off, told at the next start`, async () => {
+      const h = await resting();
+      const store = memoryJobRows();
+      const startedAt = Date.now() - 60_000;
+      store.keep({ id: "repair", ownerId: h.taskId, command: REPAIR, startedAt });
+      if (stopped) store.markStopped("repair", h.taskId, startedAt + 4000);
+      recoverAtBoot({
+        enteredSafeMode: false,
+        jobs: new JobEnds({
+          store,
+          tell: (end) => h.supervisor.watch.deliverJobEnd(end),
+          now: () => Date.now(),
+        }),
+        supervisor: h.supervisor,
+        inbox: h.inbox,
+        now: () => Date.now(),
+        broadcastEvent: () => {},
+      });
+      await vi.waitFor(() => expect(h.crewmate.promptCalls).toHaveLength(h.prompts + 1));
+      expect(h.sessions.open).toHaveBeenCalledTimes(2);
+      expect(h.crewmate.promptCalls.at(-1)).toContain(REPAIR);
+      expect(h.crewmate.promptCalls.at(-1)).toContain(words);
+      expect(notes(h.tasks, h.taskId, "restingKept")).toEqual([]);
+      // The builder's home kept the end, so the next start tells it no more.
+      expect(store.rows()).toEqual([]);
+      h.supervisor.disposeAll();
+    });
+
+  // A computer that runs work reports its job count falling to zero before it sends that job's
+  // end, so an idle boundary between the two rests the builder, and its end comes after.
+  it("opens the saved conversation for its own job's end sent after its reported count fell to zero", async () => {
+    const h = await approved();
+    h.forge.hostQueue = true;
+    h.supervisor.cardActions.act(h.card.id, "merge");
+    await vi.waitFor(() =>
+      expect(h.authorization()).toMatchObject({
+        status: "standing",
+        waiting: { on: "host-queue" },
+      }),
+    );
+    const idleSince = h.tasks.get(h.taskId)?.idleSince ?? Date.now();
+    h.crewmate.emit({ type: "background_work_changed", count: 1 });
+    h.crewmate.emit({ type: "background_work_changed", count: 0 });
+    h.supervisor.watch.reconcileIdle(idleSince + 1);
+    await vi.waitFor(() => expect(notes(h.tasks, h.taskId, "restingEnded")).toHaveLength(1));
+    const prompts = h.crewmate.promptCalls.length;
+
+    expect(
+      h.supervisor.watch.deliverJobEnd({
+        jobId: "repair",
+        ownerId: h.taskId,
+        command: REPAIR,
+        exitCode: 0,
+        durationMs: 4000,
+        tail: "[inf/meter 1a2b3c4] fix(meter): count each press once",
+      }),
+    ).toBe("kept");
+    await vi.waitFor(() => expect(h.crewmate.promptCalls).toHaveLength(prompts + 1));
+    expect(h.sessions.open).toHaveBeenCalledTimes(2);
+    expect(h.crewmate.promptCalls.at(-1)).toContain(REPAIR);
+    expect(h.crewmate.promptCalls.at(-1)).toContain("fix(meter): count each press once");
+    expect(notes(h.tasks, h.taskId, "restingKept")).toEqual([]);
     h.supervisor.disposeAll();
   });
 

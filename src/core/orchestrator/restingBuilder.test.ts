@@ -10,6 +10,11 @@
  * notice kind leaves the lane with one timeline line; every other row, and
  * every row in any other state, stays on the lane for its delivery.
  *
+ * A background job's end is never a listed kind: an approved builder whose
+ * own job ended while it rested - exited, or cut off by an app quit, a crash
+ * or its client's end and told at the next start - hears that end as a turn,
+ * so every variant of it stays on the lane in every state.
+ *
  * Every case runs the real gate (`CrewFacts.keepRestingQuiet`, which reads
  * `keptMergeRestsNow` and `quietRow`) over a lane holding one row of every
  * wake kind and variant at once, against every kept-merge wait.
@@ -66,7 +71,6 @@ const QUIET_LABELS = new Set([
   "base-approval-ended",
   "dependency-closed",
   "run-watch:passed",
-  "job-exit",
   "job-bound",
   "batch-rebuild:cancelled",
 ]);
@@ -135,6 +139,18 @@ function variants(): Variant[] {
       };
       rows.push({ label: "batch-rebuild:cancelled", facts: of({ ...base, cancelled: true }) });
       rows.push({ label: "batch-rebuild:rebuild", facts: of(base) });
+      continue;
+    }
+    if (kind === "job-exit") {
+      // Each way a job's end reaches its owner (`jobEnd`, `JobEnds.clientEnded`).
+      const base = { kind, to: "crewmate", jobId: "j1", command: "pnpm vitest run", tail: "" };
+      const end = (label: string, fields: Record<string, unknown>) =>
+        rows.push({ label: `job-exit:${label}`, facts: of({ ...base, ...fields }) });
+      end("exited", { exitCode: 0, durationMs: 4000 });
+      end("failed", { exitCode: 1, durationMs: 4000 });
+      end("quit", { exitCode: null, durationMs: 4000, interrupted: "quit" });
+      end("crash", { exitCode: null, durationMs: 0, interrupted: "crash" });
+      end("client", { exitCode: null, durationMs: 4000, interrupted: "client" });
       continue;
     }
     if (kind === "dependency-closed") {
@@ -279,6 +295,7 @@ describe("a resting builder's lane gate (INF-10951), every kind against every ke
     expect(rows.length).toBeGreaterThan(WAKE_KINDS.length);
     let cases = 0;
     let quieted = 0;
+    let jobEndsWhileResting = 0;
     for (const state of states()) {
       const expected = rests(state) && !state.open;
       const { acked, noted, told, inFlight, words } = runGate(state, rows);
@@ -297,10 +314,13 @@ describe("a resting builder's lane gate (INF-10951), every kind against every ke
       expect(told, name).toEqual(long ? [`kept-checks-long:task-1:${HEAD}`] : []);
       cases += rows.length;
       quieted += want.length;
+      if (expected)
+        jobEndsWhileResting += rows.filter((row) => row.facts.kind === "job-exit").length;
     }
-    // Both sides of the rule were reached.
+    // Both sides of the rule were reached, and every job's end was offered while the builder rests.
     expect(quieted).toBeGreaterThan(0);
     expect(cases).toBeGreaterThan(quieted);
+    expect(jobEndsWhileResting).toBeGreaterThan(0);
   });
 });
 
