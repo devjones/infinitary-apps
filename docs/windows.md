@@ -105,8 +105,10 @@ The project's composite actions are bash, which that Git Bash runs; the pnpm act
 Each job takes those actions, and the Electron zip reader the build runs, from a sparse checkout of the workflow's own commit in `.release-tooling`, and runs them against the source: a stable's source is its alpha's commit, which may predate an action the workflow uses (`tests/release-workflows-windows-actions.test.ts`).
 
 A request names how many rounds it wants (`rounds`, default 1, a whole number of at least 1).
-The `build` job builds the installer once and lists the rounds; `check` is a matrix of one job for each round, so every round installs that one installer on its own fresh machine, side by side, and a failed round never cancels the others.
-With more than one round each job's name ends `; round N of M` and each round keeps its evidence as `windows-evidence-round-N`; a batch and an alpha run one round, whose name and batch-stop group are unchanged.
+The `build` job builds the installer once and lists the journeys and the rounds; `check` is a matrix of one job for each journey and round, so every one installs that one installer on its own fresh machine, side by side, and a failed one never cancels the others.
+The installed app's journey and the card overlay's therefore run at once on the PC's two Windows 11 places, so a batch waits for the longer of the two, not both one after the other.
+The card overlay's job is named `Show the card overlay over a game (fresh Windows 11)` and keeps its evidence as `windows-evidence-card-overlay-round-N`, with a batch-stop group of its own.
+With more than one round each job's name ends `; round N of M` and each round keeps its evidence as `windows-evidence-round-N`; a batch and an alpha run one round, whose installed app's job keeps its name and batch-stop group.
 
 `check` runs on a fresh Windows 11 virtual machine for each check, the captain's pick on the Windows plan.
 Its label says which queue the job waits in on the PC's Windows 11 places, from the caller's `queue` input: `shell-pc-win11-release` for a publishing release (`release.yml`), `shell-pc-win11-batch` for a merge batch (`batch-checks.yml`), and `shell-pc-win11` for every other run, a request and a release rehearsal included, as a rehearsal's Mac jobs keep their ordinary kinds (`docs/testing.md`, "Each Mac job's kind and size").
@@ -150,8 +152,8 @@ That journey checks, in order:
    A run asked with `home_link`, a one-use link from a throwaway home on another computer, also has the window join that home over the network, run its work until that home removes the PC, and end it.
 6. The removal entry's own command removes the app silently, as Settings does: the program, its removal entry and its Start menu entry are gone, and `%APPDATA%\infinitary` still holds the saved data.
 
-The job then installs the same checked installer again, silently and without opening it, and runs `tests/windows/card-overlay-windows.spec.ts`, the card overlay's journey (`docs/card-overlay.md`, "On Windows").
-The Git for Windows the first journey installed stays, so the app offers nothing at its launch.
+The card overlay's own job installs the checked installer, silently and without opening it, and runs `tests/windows/card-overlay-windows.spec.ts`, the card overlay's journey (`docs/card-overlay.md`, "On Windows").
+Its machine has no Git for Windows, so the app would offer it at the overlay's launch: the job closes the window the install opened and unpacks its own pinned portable Git, the same release, into `%LOCALAPPDATA%\Programs\Git`, where the app's offer installs it, before installing the app again.
 The packaged app listens for devices on the network, so on a computer with Windows Firewall's listen notifications on, Windows asks whether to let it, and while that question is up it takes no click in the app's window.
 The question takes no input a program sends and the runner's standard account cannot add a firewall rule, so the journey needs a runner whose image turns those notifications off (`Set-NetFirewallProfile -All -NotifyOnListen False`, as an administrator), and fails at once, saying so, where the question still comes.
 Launched with the mock provider and the `tests/windows/overlayCards.ts` scenario, it checks, through Windows' own input and user32's readings (`tests/windows/overlayDesktop.ts`):
@@ -180,8 +182,7 @@ An outside contributor's pull request that reaches Windows-relevant files builds
 A request may name the journeys it runs (`journeys`): the file names under `tests/windows` without `.spec.ts`, such as `installed-windows`, separated by spaces or commas.
 An empty `journeys` runs every journey the check job runs, as a batch and a release always do, since neither passes it; the update check's journey runs in its own job and is not one of them.
 `build` reads the names first (`scripts/windows-journeys.ts`), and a name that is no journey fails the run before anything is built.
-`check` then runs only the named journeys' steps; `tests/windows-journeys.test.ts` holds every journey file to a step guarded that way.
-A request naming the card overlay's journey without the installer's has no Git for Windows from that journey, so the job closes the window the install opened and unpacks its own pinned portable Git into `%LOCALAPPDATA%\Programs\Git`, where the app's offer installs it, before installing the app again.
+`check` then runs a job for each named journey, and each job only its journey's steps; `tests/windows-journeys.test.ts` holds every journey file to a step guarded that way.
 Such a run is a diagnostic, never a change's proof: the batch's own run of the whole check is.
 
 A request keeps its installer in an artifact named `windows-installer-<key>` for a day, the key read as for the update check's test versions ("Reusing the test versions" below) from the desktop app's build list, `electron-builder.win.yml`, the composite actions the build job uses and the build job's own text.

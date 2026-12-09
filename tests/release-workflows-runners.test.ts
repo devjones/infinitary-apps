@@ -321,6 +321,7 @@ describe("each Mac job's kind", () => {
     const split = (runner: string, desktop: string) => ({
       "linux-checks": "ubuntu-24.04",
       mac: runner,
+      "mac-unit": runner,
       ...Object.fromEntries(PARALLEL_GROUPS.map((group) => [group, runner])),
       "desktop-1": desktop,
       "desktop-2": desktop,
@@ -334,6 +335,7 @@ describe("each Mac job's kind", () => {
     expect(placed(batch, before)).toEqual({
       "linux-checks": "ubuntu-24.04",
       mac: "q-release-split",
+      "mac-unit": "q-release-split",
       parallel: "q-release-split",
       "desktop-1": "q-release-split",
       "desktop-2": "q-release-split",
@@ -398,7 +400,7 @@ describe("each Mac job's kind", () => {
   };
 
   it.each(["batch-checks.yml", "release.yml"] as const)(
-    "runs the Mac lanes of %s on GitHub's Macs in twelve groups and the last desktop group on the project's",
+    "runs the Mac lanes of %s on GitHub's Macs in the catalog's groups and the last desktop group on the project's",
     (file) => {
       const compute = {
         native: "macos-15",
@@ -413,19 +415,15 @@ describe("each Mac job's kind", () => {
         expect(lanes).toEqual([
           "linux-checks",
           "mac",
-          "parallel-1",
-          "parallel-2",
-          "parallel-3",
-          "parallel-4",
-          "parallel-5",
-          "parallel-6",
-          "desktop-1",
-          "desktop-2",
-          "desktop-3",
-          "desktop-4",
-          "desktop-5",
-          "desktop-6",
+          "mac-unit",
+          ...PARALLEL_GROUPS,
+          ...DESKTOP_GROUPS,
         ]);
+        // At most 18 of GitHub's Macs at once (INF-10880): the organization's
+        // 50 also hold an alpha's run, journey requests and contributors'.
+        expect(
+          Object.values(placed).filter((runner) => runner === "macos-15").length,
+        ).toBeLessThanOrEqual(named === compute ? 18 : 19);
         const { "linux-checks": linux, [PROJECT_MAC_GROUP]: projectMac, ...mac } = placed;
         expect(linux).toBe("ubuntu-24.04");
         expect(projectMac).toBe(project);
@@ -443,9 +441,9 @@ describe("each Mac job's kind", () => {
         placeCall(
           file,
           { native: "macos-15", release_split: "mini-mac-release-split" },
-          "parallel-6",
+          "parallel-7",
         ).placed,
-      ).toEqual({ "parallel-6": "macos-15" });
+      ).toEqual({ "parallel-7": "macos-15" });
     },
   );
 

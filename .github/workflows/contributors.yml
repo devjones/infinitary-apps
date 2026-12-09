@@ -93,7 +93,7 @@ jobs:
       mac_runner: macos-15
       native_runner: macos-15
       # An outside pull request reaches none of the project's own Macs, so
-      # the sixth desktop group runs on GitHub's too.
+      # the last desktop group runs on GitHub's too.
       project_mac_runner: macos-15
 
   # Each edited journey file three rounds and then by itself (the run-alone

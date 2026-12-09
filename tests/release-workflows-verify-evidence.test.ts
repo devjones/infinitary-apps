@@ -34,7 +34,7 @@ vi.setConfig({ testTimeout: 10_000 });
 describe("local packaging identity (electron-builder.dev.yml)", () => {
   /** verify.yml's lanes: the Linux checks and, since INF-2779, three Mac jobs; on GitHub's
    * Macs the parallel journeys are four jobs, parallel-1 to parallel-4. */
-  type Lane = "linux-checks" | "mac" | (typeof JOURNEY_LANES)[number];
+  type Lane = "linux-checks" | "mac" | "mac-unit" | (typeof JOURNEY_LANES)[number];
   const JOURNEY_LANES = [
     "parallel",
     "parallel-1",
@@ -409,15 +409,16 @@ describe("local packaging identity (electron-builder.dev.yml)", () => {
     const steps = verify.jobs.lane.steps;
     const stage = (id: string) => steps.find((step) => step.id === id);
     const ids = steps.flatMap((step) => (step.id ? [step.id] : []));
-    const macLanes: Lane[] = ["mac", ...JOURNEY_LANES];
+    const macLanes: Lane[] = ["mac", "mac-unit", ...JOURNEY_LANES];
     const native: Lane[] = ["mac"];
     const needs: Record<string, { lanes: Lane[]; inputs: string[] }> = {
-      unit: { lanes: native, inputs: ["install"] },
-      // Every Mac job builds its own app: the build takes seconds (INF-724).
-      build: { lanes: macLanes, inputs: ["install"] },
+      // INF-10880: the Mac's unit files in a job of their own, from source.
+      unit: { lanes: ["mac-unit"], inputs: ["install"] },
+      // Every other Mac job builds its own app: the build takes seconds (INF-724).
+      build: { lanes: ["mac", ...JOURNEY_LANES], inputs: ["install"] },
       // INF-2987: the mac job runs a group of the parallel lanes' journeys too.
-      recorder: { lanes: macLanes, inputs: ["install"] },
-      e2e: { lanes: macLanes, inputs: ["build", "recorder"] },
+      recorder: { lanes: ["mac", ...JOURNEY_LANES], inputs: ["install"] },
+      e2e: { lanes: ["mac", ...JOURNEY_LANES], inputs: ["build", "recorder"] },
       "claude-client": { lanes: native, inputs: ["install"] },
       replay: { lanes: native, inputs: ["install"] },
       "dev-signing": { lanes: native, inputs: ["install"] },
@@ -520,7 +521,7 @@ describe("local packaging identity (electron-builder.dev.yml)", () => {
     // group of journeys (INF-2987) ends before its signing stage starts.
     const stage = (id: string) => steps.find((step) => step.id === id);
     const green = Object.fromEntries(ids.map((id) => [id, "success"]));
-    const lanes: Lane[] = ["linux-checks", "mac", ...JOURNEY_LANES];
+    const lanes: Lane[] = ["linux-checks", "mac", "mac-unit", ...JOURNEY_LANES];
     const runsIn = (id: string) => lanes.filter((lane) => stepRuns(stage(id), green, lane));
     expect(runsIn("dev-signing")).toEqual(["mac"]);
     expect(runsIn("perf")).not.toContain("mac");
