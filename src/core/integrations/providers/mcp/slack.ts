@@ -50,10 +50,20 @@ export function slackEffect(tool: string): IntegrationEffect {
  * Allow for this task and Always allow here cover one channel). Slack names
  * it `channel_id`; a call that names it as `channel` reaches the same place.
  * A call that names no conversation in either is covered only as exactly
- * that call, so a yes never stretches past what the captain read.
+ * that call, so a yes never stretches past what the captain read. So is a
+ * call that names `channels`, the list Slack's file share takes beside
+ * `channel_id`: a yes for one conversation must not run a share to others.
  */
 export function slackChannelScope(input: unknown): IntegrationScope {
   const fields = (input ?? {}) as Record<string, unknown>;
+  if (fields.channels !== undefined) {
+    const exact = JSON.stringify(input);
+    // i18n-exempt: a scope's key, only compared, and its English words, served to the crew
+    return {
+      key: `exact ${exact}`,
+      words: `exactly this call, which names a list of conversations`,
+    };
+  }
   const named = fields.channel_id ?? fields.channel;
   if (typeof named === "string" && named.trim() !== "") {
     const channel = named.trim();

@@ -24,6 +24,10 @@ const SENDS: readonly { input: unknown; conversation: string | null }[] = [
     input: { channel_id: "C0SUMMARY C0ELSEWHERE", message: "Hi" },
     conversation: "C0SUMMARY C0ELSEWHERE",
   },
+  // Slack's file share also takes `channels`, a list: a call naming it is only itself.
+  { input: { channel_id: "C0SUMMARY", channels: "C0SUMMARY,C0ELSEWHERE" }, conversation: null },
+  { input: { channel_id: "C0SUMMARY", channels: "C0ELSEWHERE" }, conversation: null },
+  { input: { channels: "C0SUMMARY" }, conversation: null },
   { input: { message: "Hi" }, conversation: null },
   { input: { message: "Another" }, conversation: null },
   { input: { channel_id: "", message: "Hi" }, conversation: null },

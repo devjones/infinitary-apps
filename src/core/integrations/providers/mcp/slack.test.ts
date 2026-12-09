@@ -268,6 +268,15 @@ describe("Slack through the team's own app", () => {
     expect((await share({ files: ["F0THREE"], channel_id: "C0ELSEWHERE" })).refused).toBe(
       "refused",
     );
+    expect(
+      (
+        await share({
+          files: ["F0LIST"],
+          channel_id: "C0SUMMARY",
+          channels: "C0SUMMARY,C0ELSEWHERE",
+        })
+      ).refused,
+    ).toBe("refused");
     expect((await share({ files: ["F0FOUR"] })).refused).toBe("refused");
     expect(world.latest().scope?.key).toBe('exact {"files":["F0FOUR"]}');
     expect(world.slack.notes.sent.map((sent) => [sent.tool, sent.channel])).toEqual([
