@@ -15,7 +15,7 @@ import type { LaunchedApp } from "./launch";
 import { resizeWindow } from "./layout";
 import { regionShot, windowShot } from "./pictures";
 import { launchSecrets, type SecretsJourneyGlobal } from "./secretsHarness";
-import { shownCard, shownEntry } from "./stack";
+import { clickInBody, shownCard, shownEntry } from "./stack";
 import { MAC_ONLY_TAG } from "./tags";
 import { pressKey } from "./windowKeys";
 
@@ -148,7 +148,7 @@ test("an approving Mac's window allows a shared card's ticked rows with one pres
       const last = asked[6] ?? "";
       const box = cardBody(win.page, seven).locator(`input[name="${secretRowField(last)}"]`);
       await expect(box).toBeChecked();
-      await box.uncheck();
+      await clickInBody(box);
       await expect(box).not.toBeChecked();
       await regionShot(shownEntry(win.page), test.info().outputPath("window-shared-card.png"));
       await pressKey(card.getByRole("button", { name: SECRETS_WORDS.once, exact: true }), "Enter");
