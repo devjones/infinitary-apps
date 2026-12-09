@@ -1739,6 +1739,20 @@
       <string>程序，%1$ld 個部分執行中</string>
     </dict>
   </dict>
+  <key>phoneSecretsGiveRows</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>向 %1$ld 個程式提供一次機密</string>
+    </dict>
+  </dict>
   <key>phoneShortcutMoreCards</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -2339,6 +2353,20 @@
       <string>ld</string>
       <key>other</key>
       <string>新增 %1$ld 個機密？</string>
+    </dict>
+  </dict>
+  <key>secretsMacConfirmRows</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>在 %2$@ 上允許一次 %1$ld 次機密使用</string>
     </dict>
   </dict>
   <key>secretsRowsConfirmAlways</key>

@@ -575,6 +575,11 @@
   "phoneSecretsAskPlaceholder": "Paste or type the value",
   "phoneSecretsAskReplaces": "Replaces version {version}",
   "phoneSecretsGiveOnce": "Give {secrets} to {recipient} once",
+  "phoneSecretsGiveRows": {
+    "plural": "count",
+    "one": "Give secrets to {count} program once",
+    "other": "Give secrets to {count} programs once"
+  },
   "phoneSecretsRefusedDenied": "This request was denied. Nothing was allowed.",
   "phoneSecretsRefusedExpired": "This request expired. Your decision was not accepted.",
   "phoneSecretsRefusedGone": "This request is no longer available. Your decision was not accepted.",

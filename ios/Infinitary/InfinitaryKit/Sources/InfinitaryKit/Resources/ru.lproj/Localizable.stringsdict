@@ -2483,6 +2483,26 @@
       <string>Программа, %1$ld части в работе</string>
     </dict>
   </dict>
+  <key>phoneSecretsGiveRows</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Передать секреты %1$ld программе один раз</string>
+      <key>few</key>
+      <string>Передать секреты %1$ld программам один раз</string>
+      <key>many</key>
+      <string>Передать секреты %1$ld программам один раз</string>
+      <key>other</key>
+      <string>Передать секреты %1$ld программы один раз</string>
+    </dict>
+  </dict>
   <key>phoneShortcutMoreCards</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -3341,6 +3361,26 @@
       <string>Добавить %1$ld секретов?</string>
       <key>other</key>
       <string>Добавить %1$ld секрета?</string>
+    </dict>
+  </dict>
+  <key>secretsMacConfirmRows</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>разрешить один раз %1$ld использование Секретов на компьютере %2$@</string>
+      <key>few</key>
+      <string>разрешить один раз %1$ld использования Секретов на компьютере %2$@</string>
+      <key>many</key>
+      <string>разрешить один раз %1$ld использований Секретов на компьютере %2$@</string>
+      <key>other</key>
+      <string>разрешить один раз %1$ld использования Секретов на компьютере %2$@</string>
     </dict>
   </dict>
   <key>secretsRowsConfirmAlways</key>

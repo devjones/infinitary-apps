@@ -595,6 +595,12 @@
   "phoneSecretsAskPlaceholder": "Collez ou saisissez la valeur",
   "phoneSecretsAskReplaces": "Remplace la version {version}",
   "phoneSecretsGiveOnce": "Donner {secrets} à {recipient} une fois",
+  "phoneSecretsGiveRows": {
+    "plural": "count",
+    "one": "Donner des secrets à {count} programme une fois",
+    "many": "Donner des secrets à {count} programmes une fois",
+    "other": "Donner des secrets à {count} programmes une fois"
+  },
   "phoneSecretsRefusedDenied": "Cette demande a été refusée. Rien n’a été autorisé.",
   "phoneSecretsRefusedExpired": "Cette demande a expiré. Votre décision n’a pas été acceptée.",
   "phoneSecretsRefusedGone": "Cette demande n’est plus disponible. Votre décision n’a pas été acceptée.",

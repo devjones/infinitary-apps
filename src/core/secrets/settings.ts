@@ -326,7 +326,34 @@ export class SecretsSettings {
       useCards: this.useCards,
       ask: (owner, request) => this.ask(owner, request),
       withdrawUseCard: (receipt) => this.withdrawUseCard(receipt),
+      answerCard: (card, run) => this.answerCard(card, run),
     });
+  }
+
+  /**
+   * A device's one answer on a use card (`SecretRemoteDecisions.decideRows`):
+   * the card's passes are spent first, so no press on this drawing runs
+   * beside it, and once it is done the card is drawn again with new passes
+   * for any row still waiting, or taken down. False while a press on the card
+   * is already being answered.
+   */
+  private async answerCard(card: string, run: () => Promise<void>): Promise<boolean> {
+    const group = cardGroupOf(card);
+    if (this.deciding.has(group)) return false;
+    for (const [id, offer] of this.offers) if (offer.group === group) this.offers.delete(id);
+    const running = run().catch(() => {
+      this.message = SECRETS_WORDS.unavailable;
+    });
+    this.deciding.set(group, running);
+    try {
+      await running;
+    } finally {
+      if (this.deciding.get(group) === running) this.deciding.delete(group);
+    }
+    const owner = this.owner;
+    if (owner) await this.settleCard(owner, card, this.useCards.on(card));
+    else this.options.changed();
+    return true;
   }
 
   /**

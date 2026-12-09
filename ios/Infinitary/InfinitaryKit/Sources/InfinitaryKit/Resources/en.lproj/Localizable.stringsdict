@@ -1987,6 +1987,22 @@
       <string>Program, %1$ld running parts</string>
     </dict>
   </dict>
+  <key>phoneSecretsGiveRows</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Give secrets to %1$ld program once</string>
+      <key>other</key>
+      <string>Give secrets to %1$ld programs once</string>
+    </dict>
+  </dict>
   <key>phoneShortcutMoreCards</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -2673,6 +2689,22 @@
       <string>Add %1$ld secret?</string>
       <key>other</key>
       <string>Add %1$ld secrets?</string>
+    </dict>
+  </dict>
+  <key>secretsMacConfirmRows</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>allow %1$ld Secrets use once on %2$@</string>
+      <key>other</key>
+      <string>allow %1$ld Secrets uses once on %2$@</string>
     </dict>
   </dict>
   <key>secretsRowsConfirmAlways</key>

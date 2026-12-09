@@ -467,6 +467,12 @@ public enum PhoneDecision {
     public static func message(home: String, device: String, generation: Int, request: String, digest: String, nonce: String, expires: Int64) -> String {
         [format, "home:\(home)", "device:\(device)", "generation:\(generation)", "request:\(request)", "digest:\(digest)", "nonce:\(nonce)", "expires:\(expires)", allow].joined(separator: "\n")
     }
+    /// The first line of one signature over a shared card's ticked rows.
+    public static let rowsFormat = "infinitary-secrets-decision/2"
+    /// The exact bytes the home's verifier checks for several uses: the head's lines, their count, then each use's lines in order.
+    public static func rowsMessage(home: String, device: String, generation: Int, uses: [(request: String, digest: String, nonce: String, expires: Int64)]) -> String {
+        ([rowsFormat, "home:\(home)", "device:\(device)", "generation:\(generation)", "uses:\(uses.count)"] + uses.flatMap { ["request:\($0.request)", "digest:\($0.digest)", "nonce:\($0.nonce)", "expires:\($0.expires)"] } + [allow]).joined(separator: "\n")
+    }
 }
 
 public enum PhoneGoogleWords {

@@ -156,6 +156,47 @@ export function decisionMessage(fields: DecisionFields): string {
 }
 
 /**
+ * The first line of one decision over a shared card's ticked rows
+ * (docs/secrets.md, "Remote decisions"; INF-10968's plan, part 2).
+ */
+export const ROWS_DECISION_FORMAT = "infinitary-secrets-decision/2";
+/** What a rows decision names once, in the order signed, before its uses. */
+export const ROWS_DECISION_HEAD = [
+  "home",
+  "device",
+  "generation",
+] as const satisfies readonly (keyof DecisionFields)[];
+/** What it names for each use, in the order signed, one group per use in the signed order. */
+export const ROWS_DECISION_USE = [
+  "request",
+  "digest",
+  "nonce",
+  "expires",
+] as const satisfies readonly (keyof DecisionFields)[];
+
+export type RowsDecisionFields = Pick<DecisionFields, (typeof ROWS_DECISION_HEAD)[number]> & {
+  uses: readonly Pick<DecisionFields, (typeof ROWS_DECISION_USE)[number]>[];
+};
+
+/**
+ * The exact bytes a device signs for several uses at once: the format line,
+ * the head's lines, a `uses:` line with their count, each use's four lines in
+ * the signed order, then `decision:allow`. The count and the fixed group of
+ * lines keep one list from reading as another.
+ */
+export function rowsDecisionMessage(fields: RowsDecisionFields): string {
+  return [
+    ROWS_DECISION_FORMAT,
+    ...ROWS_DECISION_HEAD.map((binding) => `${binding}:${fields[binding]}`),
+    `uses:${fields.uses.length}`,
+    ...fields.uses.flatMap((use) =>
+      ROWS_DECISION_USE.map((binding) => `${binding}:${use[binding]}`),
+    ),
+    DECISION_ALLOW,
+  ].join("\n");
+}
+
+/**
  * The two kinds of key an approval device signs with (docs/secrets.md,
  * "Remote decisions"): a P-256 key, as a phone's Secure Enclave and a Mac
  * keep, or the RSA-2048 key Windows Hello holds for a Windows PC
@@ -210,12 +251,25 @@ export function verifyDecision(
   fields: DecisionFields,
   signature: string,
 ): boolean {
+  return verifyMessage(publicKey, decisionMessage(fields), signature);
+}
+
+/** `verifyDecision` for one signature over several uses (`rowsDecisionMessage`). */
+export function verifyRowsDecision(
+  publicKey: string,
+  fields: RowsDecisionFields,
+  signature: string,
+): boolean {
+  return verifyMessage(publicKey, rowsDecisionMessage(fields), signature);
+}
+
+function verifyMessage(publicKey: string, message: string, signature: string): boolean {
   const held = approvalKeyOf(publicKey);
   if (!held) return false;
   try {
     return verify(
       "sha256",
-      Buffer.from(decisionMessage(fields)),
+      Buffer.from(message),
       held.kind === "p256"
         ? { key: held.key, dsaEncoding: "der" }
         : { key: held.key, padding: constants.RSA_PKCS1_PADDING },
@@ -241,6 +295,17 @@ export function approvalCode(publicKey: string): string {
 
 type Challenge = { nonce: string; digest: string; expires: number; used: boolean };
 
+/** One use a rows decision allowed: bound to its request and digest, spent once, dead at its challenge's expiry. */
+type RowProof = { request: string; digest: string; expires: number; device: string; used: boolean };
+
+/** One signature over several uses, as a device sends it (`allow-rows`). */
+export type RowsDecision = {
+  device: string;
+  generation: number;
+  signature: string;
+  uses: readonly { request: string; nonce: string }[];
+};
+
 /**
  * Authenticated remote decisions (docs/secrets.md, "Remote decisions"). A
  * request gets one random nonce; a decision passes only when an enrolled
@@ -250,6 +315,7 @@ type Challenge = { nonce: string; digest: string; expires: number; used: boolean
  */
 export class RemoteApprovals {
   private readonly challenges = new Map<string, Challenge>();
+  private readonly rowProofs = new WeakMap<object, RowProof>();
 
   constructor(private readonly now: () => number = Date.now) {}
 
@@ -306,6 +372,96 @@ export class RemoteApprovals {
     if (!passed || kept.used) return undefined;
     kept.used = true;
     return device.device;
+  }
+
+  /**
+   * One signature over several uses (`ROWS_DECISION_FORMAT`): it passes only
+   * when the device, at its current generation, signed this home and exactly
+   * `fields.uses` in their order, each with its kept, unspent, unexpired
+   * nonce and its expiry. Then every nonce is spent at once and each use
+   * gets its own proof, which `spend` passes once for that use and digest
+   * before its challenge's expiry; otherwise no nonce is spent and no proof
+   * is made. Nothing here awaits, so no other decision runs between the
+   * check and the spend.
+   */
+  consumeRows(
+    decision: RowsDecision,
+    fields: {
+      home: string;
+      uses: readonly { request: string; digest: string }[];
+      devices: ApprovalDevice[];
+    },
+  ): { device: string; proofs: object[] } | undefined {
+    const { uses } = fields;
+    if (
+      uses.length === 0 ||
+      decision.uses.length !== uses.length ||
+      new Set(uses.map(({ request }) => request)).size !== uses.length
+    )
+      return undefined;
+    const kept: Challenge[] = [];
+    for (const [i, use] of uses.entries()) {
+      const signed = decision.uses[i];
+      const challenge = this.challenges.get(use.request);
+      if (
+        !signed ||
+        signed.request !== use.request ||
+        !challenge ||
+        challenge.used ||
+        challenge.digest !== use.digest ||
+        challenge.nonce !== signed.nonce ||
+        this.now() >= challenge.expires
+      )
+        return undefined;
+      kept.push(challenge);
+    }
+    const device = fields.devices.find((one) => one.device === decision.device);
+    if (!device || device.generation !== decision.generation) return undefined;
+    const passed = verifyRowsDecision(
+      device.publicKey,
+      {
+        home: fields.home,
+        device: device.device,
+        generation: device.generation,
+        uses: uses.map(({ request, digest }, i) => ({
+          request,
+          digest,
+          nonce: kept[i]?.nonce ?? "",
+          expires: kept[i]?.expires ?? 0,
+        })),
+      },
+      decision.signature,
+    );
+    if (!passed) return undefined;
+    for (const challenge of kept) challenge.used = true;
+    const proofs = uses.map(({ request, digest }, i) => {
+      const proof = Object.freeze({ kind: "remote-row" });
+      this.rowProofs.set(proof, {
+        request,
+        digest,
+        expires: kept[i]?.expires ?? 0,
+        device: device.device,
+        used: false,
+      });
+      return proof;
+    });
+    return { device: device.device, proofs };
+  }
+
+  /** The device whose rows decision allowed this use, once, or nothing for any other proof. */
+  spend(proof: unknown, request: string, digest: string): string | undefined {
+    if (!proof || typeof proof !== "object") return undefined;
+    const held = this.rowProofs.get(proof);
+    if (
+      !held ||
+      held.used ||
+      held.request !== request ||
+      held.digest !== digest ||
+      this.now() >= held.expires
+    )
+      return undefined;
+    held.used = true;
+    return held.device;
   }
 
   forget(request: string): void {

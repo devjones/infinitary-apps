@@ -555,6 +555,10 @@
   "phoneSecretsAskPlaceholder": "粘贴或输入值",
   "phoneSecretsAskReplaces": "替换版本 {version}",
   "phoneSecretsGiveOnce": "将 {secrets} 提供给 {recipient} 一次",
+  "phoneSecretsGiveRows": {
+    "plural": "count",
+    "other": "向 {count} 个程序提供一次机密"
+  },
   "phoneSecretsRefusedDenied": "这个请求已被拒绝。没有允许任何操作。",
   "phoneSecretsRefusedExpired": "这个请求已过期。你的决定没有被接受。",
   "phoneSecretsRefusedGone": "这个请求已不再可用。你的决定没有被接受。",

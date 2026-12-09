@@ -1,11 +1,6 @@
-import { SECRET_USE_CARD as CARD } from "@shared/secrets";
+import { SECRET_USE_CARD as CARD, SECRET_CARD_ROWS } from "@shared/secrets";
 
-/**
- * The most rows one Secrets card lists: a crew use that finds every card full
- * raises a card of its own, which later uses join (docs/secrets.md, "Uses that
- * wait together").
- */
-export const SECRET_CARD_ROWS = 8;
+export { SECRET_CARD_ROWS };
 
 /**
  * Which uses have their approval card up, by which card id, and in which

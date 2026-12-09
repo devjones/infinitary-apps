@@ -555,6 +555,10 @@
   "phoneSecretsAskPlaceholder": "Dán hoặc nhập giá trị",
   "phoneSecretsAskReplaces": "Thay thế phiên bản {version}",
   "phoneSecretsGiveOnce": "Cấp {secrets} cho {recipient} một lần",
+  "phoneSecretsGiveRows": {
+    "plural": "count",
+    "other": "Cấp bí mật cho {count} chương trình một lần"
+  },
   "phoneSecretsRefusedDenied": "Yêu cầu này đã bị từ chối. Không có gì được cho phép.",
   "phoneSecretsRefusedExpired": "Yêu cầu này đã hết hạn. Quyết định của bạn không được chấp nhận.",
   "phoneSecretsRefusedGone": "Yêu cầu này không còn khả dụng. Quyết định của bạn không được chấp nhận.",

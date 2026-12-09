@@ -3251,6 +3251,7 @@ public enum PhoneMessages {
     public static func `phoneSecretsAskPlaceholder`() -> String { PhoneWords.format("phoneSecretsAskPlaceholder", []) }
     public static func `phoneSecretsAskReplaces`(`version`: String) -> String { PhoneWords.format("phoneSecretsAskReplaces", [`version`]) }
     public static func `phoneSecretsGiveOnce`(`recipient`: String, `secrets`: String) -> String { PhoneWords.format("phoneSecretsGiveOnce", [`recipient`, `secrets`]) }
+    public static func `phoneSecretsGiveRows`(`count`: Int) -> String { PhoneWords.format("phoneSecretsGiveRows", [`count`]) }
     public static func `phoneSecretsRefusedDenied`() -> String { PhoneWords.format("phoneSecretsRefusedDenied", []) }
     public static func `phoneSecretsRefusedExpired`() -> String { PhoneWords.format("phoneSecretsRefusedExpired", []) }
     public static func `phoneSecretsRefusedGone`() -> String { PhoneWords.format("phoneSecretsRefusedGone", []) }
@@ -4020,6 +4021,7 @@ public enum PhoneMessages {
     public static func `secretsKeySaveMessage`() -> String { PhoneWords.format("secretsKeySaveMessage", []) }
     public static func `secretsKeySaveTitle`() -> String { PhoneWords.format("secretsKeySaveTitle", []) }
     public static func `secretsMacConfirmBring`(`home`: String) -> String { PhoneWords.format("secretsMacConfirmBring", [`home`]) }
+    public static func `secretsMacConfirmRows`(`count`: Int, `home`: String) -> String { PhoneWords.format("secretsMacConfirmRows", [`count`, `home`]) }
     public static func `secretsMacHomeCannotConfirm`(`devices`: String, `home`: String) -> String { PhoneWords.format("secretsMacHomeCannotConfirm", [`devices`, `home`]) }
     public static func `secretsMoveReasonApprovers`(`device`: String) -> String { PhoneWords.format("secretsMoveReasonApprovers", [`device`]) }
     public static func `secretsMoveReplaceReason`() -> String { PhoneWords.format("secretsMoveReplaceReason", []) }
@@ -10085,6 +10087,7 @@ extension PhoneWords {
         "phoneSecretsAskPlaceholder": [],
         "phoneSecretsAskReplaces": ["version"],
         "phoneSecretsGiveOnce": ["recipient", "secrets"],
+        "phoneSecretsGiveRows": ["count"],
         "phoneSecretsRefusedDenied": [],
         "phoneSecretsRefusedExpired": [],
         "phoneSecretsRefusedGone": [],
@@ -10854,6 +10857,7 @@ extension PhoneWords {
         "secretsKeySaveMessage": [],
         "secretsKeySaveTitle": [],
         "secretsMacConfirmBring": ["home"],
+        "secretsMacConfirmRows": ["count", "home"],
         "secretsMacHomeCannotConfirm": ["devices", "home"],
         "secretsMoveReasonApprovers": ["device"],
         "secretsMoveReplaceReason": [],
@@ -13795,6 +13799,7 @@ extension PhoneWords {
         "phoneRecordResultLines": "count",
         "phoneRowMoveMustFinishFirst": "count",
         "phoneSceneProgramParts": "count",
+        "phoneSecretsGiveRows": "count",
         "phoneShortcutMoreCards": "count",
         "phoneShortcutWaiting": "count",
         "phoneShortcutWorking": "count",
@@ -13838,6 +13843,7 @@ extension PhoneWords {
         "secretsApprovalRead": "uses",
         "secretsAskReplaceMany": "count",
         "secretsAskTitleMany": "count",
+        "secretsMacConfirmRows": "count",
         "secretsRowsConfirmAlways": "count",
         "secretsRowsConfirmOnce": "count",
         "secretsRowsConfirmTask": "count",
