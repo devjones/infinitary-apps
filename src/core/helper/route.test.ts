@@ -107,6 +107,11 @@ describe("the route to a home over its SSH connection", () => {
     expect(route.publish(generation, { socket, ...other })).toBe(false);
     route.remove(other);
     expect(route.publish(generation, { socket, ...grant })).toBe(false);
+    const kept = route.begin(other);
+    expect(kept).toBeGreaterThan(generation);
+    expect(route.publish(kept, { socket, ...other })).toBe(true);
+    route.withdraw(generation);
+    expect(route.current(other)).toBe(socket);
   });
 
   it("lets a v1 writer supersede a pending pairing without reusing its generation", async () => {

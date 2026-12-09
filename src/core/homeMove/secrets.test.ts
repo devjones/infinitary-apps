@@ -510,6 +510,50 @@ describe("Secrets crossing in a move", () => {
     expect(existsSync(join(journal, move))).toBe(false);
   });
 
+  // docs/devices.md: a legacy dropped reply is not proof that Cancel cleaned the earlier folders.
+  it("keeps Cancel pending on an older receiver’s first reply and replay", async () => {
+    const old = oldHome();
+    const to = destination();
+    const copying = deferred<void>();
+    const release = deferred<void>();
+    const cancels: string[] = [];
+    const { outgoing, progress } = move(old, to, {
+      ask: async (_id, channel, args) => {
+        if (channel === HOME_PACK_ORDER) {
+          copying.resolve();
+          await release.promise;
+        }
+        if (channel === "inf:home:abandon") {
+          const [order] = args as [{ move: string; cancelled?: boolean }];
+          if (order.cancelled) {
+            cancels.push(order.move);
+            return { dropped: true };
+          }
+        }
+        return to.incoming.answer(channel as HomeMoveOrderChannel, args);
+      },
+    });
+    expect((await outgoing.start("mini")).ok).toBe(true);
+    await copying.promise;
+    expect(outgoing.cancel().ok).toBe(true);
+    release.resolve();
+    expect(await finished(progress)).toMatchObject({ stage: "cancelled" });
+    const [cancelled] = cancels;
+    if (!cancelled) throw new Error("Expected the first Cancel request");
+    expect(cancels).toEqual([cancelled]);
+    const receipt = join(
+      old.userData,
+      "home-moving",
+      "retired-locks",
+      createHash("sha256").update("mini").digest("hex"),
+      cancelled,
+    );
+    expect(readFileSync(receipt, "utf8")).toBe("cancelled");
+    await expect(outgoing.start("mini")).resolves.toMatchObject({ ok: false });
+    expect(cancels).toEqual([cancelled, cancelled]);
+    expect(readFileSync(receipt, "utf8")).toBe("cancelled");
+  });
+
   it("keeps a Cancel receipt sent while an ordinary abandon is still awaiting acknowledgment", async () => {
     const old = oldHome();
     const to = destination();
@@ -673,12 +717,13 @@ describe("Secrets crossing in a move", () => {
     ).resolves.toEqual({
       dropped: true,
       lockPending: true,
+      cleanupComplete: true,
     });
     expect(existsSync(join(dir, "files"))).toBe(false);
     expect(existsSync(join(dir, "lock-made.json"))).toBe(true);
     await expect(
       to.incoming.answer("inf:home:abandon", [{ move, cancelled: true }]),
-    ).resolves.toEqual({ dropped: true });
+    ).resolves.toEqual({ dropped: true, cleanupComplete: true });
     expect(await readStandbyLock(lock)).toBeUndefined();
   });
 
@@ -691,7 +736,7 @@ describe("Secrets crossing in a move", () => {
     writeFileSync(join(dir, "files", "notes.md"), "partial copy");
     await expect(
       to.incomingAt().answer("inf:home:abandon", [{ move, cancelled: true }]),
-    ).resolves.toEqual({ dropped: true });
+    ).resolves.toEqual({ dropped: true, cleanupComplete: true });
     expect(existsSync(join(dir, "files"))).toBe(false);
     expect(existsSync(join(dir, "abandoned.json"))).toBe(true);
   });
@@ -748,7 +793,10 @@ describe("Secrets crossing in a move", () => {
         ]);
         expect(results[0]).toEqual({ status: "fulfilled", value: undefined });
         expect(results[1]).toEqual({ status: "fulfilled", value: 1 });
-        expect(results[2]).toEqual({ status: "fulfilled", value: { dropped: true } });
+        expect(results[2]).toEqual({
+          status: "fulfilled",
+          value: { dropped: true, cleanupComplete: true },
+        });
         expect(settled).toEqual(["pack", "Cancel"]);
         if (abandon) expect(results[3]).toEqual({ status: "fulfilled", value: { dropped: true } });
       } finally {
@@ -770,7 +818,7 @@ describe("Secrets crossing in a move", () => {
     writeFileSync(join(dir, "abandoned.json"), "{}\n");
     await expect(
       to.incoming.answer("inf:home:abandon", [{ move: randomUUID(), cancelled: true }]),
-    ).resolves.toEqual({ dropped: true });
+    ).resolves.toEqual({ dropped: true, cleanupComplete: true });
     expect(existsSync(join(dir, "files"))).toBe(false);
     expect(existsSync(join(dir, "abandoned.json"))).toBe(true);
     expect(existsSync(join(dir, "lock-made.json"))).toBe(true);
@@ -811,7 +859,7 @@ describe("Secrets crossing in a move", () => {
     }
     await expect(
       to.incoming.answer("inf:home:abandon", [{ move, cancelled: true }]),
-    ).resolves.toEqual({ dropped: true });
+    ).resolves.toEqual({ dropped: true, cleanupComplete: true });
     expect(existsSync(earlier)).toBe(false);
   });
 

@@ -1262,7 +1262,9 @@ A cleanup the custody store refuses stays pending without offering its key to a 
 A destination that already undid an arrival reports it gone even when lock cleanup is still pending.
 The next move resolves pending exclusive lock ownership before offering a key.
 Every new move replays unacknowledged cancellations before reading reusable files, even when it needs no Secrets confirmation.
-The destination acknowledges Cancel only after removing the unfinished files, and keeps an earlier move’s exclusive ownership record beside its discarded folder until custody is retired or adopted.
+The destination confirms Cancel cleanup only after removing the unfinished files, and the origin keeps its receipt unless it receives that confirmation.
+The destination keeps an earlier move’s ownership record beside its discarded folder until custody is retired or adopted.
+After a restart it keeps a key whose detached receipt no longer proves exclusivity, because an older standby can adopt the key without seeing that receipt.
 Confirmed local recovery defers this work until the destination is reachable.
 
 A computer whose hello lists `standby-secrets-hybrid` also answers its lock's ML-KEM half (below, "The post-quantum half").

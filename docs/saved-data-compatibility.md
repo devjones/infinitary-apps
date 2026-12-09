@@ -156,7 +156,8 @@ A window's saved work in that folder moves with it, as the window's own move wou
 An older copy may still hold the older folder with no window: its background work, by `work/running.lock`, or a run a command started, such as one left in a terminal, by Chromium's `SingletonLock` (INF-5468's plan, piece 3).
 The window's hand-over and a run's (`docs/run.md`, "Before it starts") take over from either before the move instead of refusing, and the work run from background work only, since nobody watches it stop a first mate the person runs (`src/core/folderMove/takeOver.ts`):
 
-1. It reads the process the lock names and confirms by its program that it is Infinitary or Firstmate 3000, on a Mac from `ps` and on Linux from `/proc/<pid>/cmdline`; `work run` among its arguments is background work, `run` a command's run, and neither a window.
+1. It reads the process the lock names and confirms by its executable that it is Infinitary or Firstmate 3000, on a Mac from `ps` and on Linux from `/proc/<pid>/exe`.
+   It reads the Linux arguments from `/proc/<pid>/cmdline`; `work run` among the arguments is background work, `run` a command's run, and neither a window.
 2. For background work it lets go of the agent the older folder's `installed.json` records, as an update's pause does (`pauseInBackground`), so the service manager does not start that run again while the move runs, unless this process is that agent's own run (`runsUnderAgent`).
    A run's own start entry, the run agent the window or `start-at-boot` sets up, stays: it starts the run again only after a failure, never after a clean stop (`docs/run.md`).
 3. It sends the ordinary stop, which saves and exits, and waits up to fifteen seconds for the lock to be let go (`STOPPED_RUN_WAIT_MS`), then makes the move.

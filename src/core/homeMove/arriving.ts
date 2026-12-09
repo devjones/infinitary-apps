@@ -167,10 +167,11 @@ type Arrived = { addresses: string[]; started: true };
 export class IncomingHomeMove {
   /** Each arrive running now, by move: asked again, it answers the same one. */
   private readonly arriving = new Map<string, Promise<Arrived>>();
+  private readonly detachedOwners = new Set<string>();
   /** Each move's abandon while it runs, so a re-ask or an arrive never settles it twice. */
   private readonly abandoning = new Map<
     string,
-    Promise<{ dropped: boolean; lockPending?: boolean }>
+    Promise<{ dropped: boolean; lockPending?: boolean; cleanupComplete?: true }>
   >();
   private readonly abandoningPayload = new Map<
     string,
@@ -383,8 +384,10 @@ export class IncomingHomeMove {
       const marker = this.lockMadeOf(move);
       if (!markerPresent(marker)) continue;
       const { key: owner } = JSON.parse(readFileSync(marker, "utf8")) as { key?: unknown };
-      if (typeof owner === "string" && canonicalLockKey(owner) === shared)
+      if (typeof owner === "string" && canonicalLockKey(owner) === shared) {
         rmSync(marker, { force: true });
+        this.detachedOwners.delete(move);
+      }
     }
   }
 
@@ -412,13 +415,16 @@ export class IncomingHomeMove {
       // Remove the half first: the root still identifies a partial cleanup on a later retry.
       const current = held && canonicalLockKey(held.publicKey);
       if (held && !current) return false;
-      if (current === owner) {
+      // An older standby can adopt a detached key without seeing its receipt.
+      const exclusive = file !== this.detachedLockMade(move) || this.detachedOwners.has(move);
+      if (current === owner && exclusive) {
         const half = await custody.remove?.("post-quantum");
         if (half !== "removed" && half !== "absent") return false;
         const root = await custody.remove?.("root");
         if (root !== "removed" && root !== "absent") return false;
       }
       rmSync(file, { force: true });
+      this.detachedOwners.delete(move);
       return true;
     } catch (caught) {
       // i18n-exempt: a line of the work log, not shown
@@ -499,11 +505,12 @@ export class IncomingHomeMove {
     move: string,
     cancelled = false,
     signal?: AbortSignal,
-  ): Promise<{ dropped: boolean; lockPending?: boolean }> {
+  ): Promise<{ dropped: boolean; lockPending?: boolean; cleanupComplete?: true }> {
     const running = this.abandoning.get(move);
     const cleanup = async (answer: { dropped: boolean; lockPending?: boolean }) => {
-      if (answer.dropped && cancelled) await this.dropUnfinished(move, signal, true);
-      return answer;
+      if (!answer.dropped || !cancelled) return answer;
+      await this.dropUnfinished(move, signal, true);
+      return { ...answer, cleanupComplete: true as const };
     };
     if (running && !cancelled) return running;
     const drained = async () => {
@@ -729,6 +736,7 @@ export class IncomingHomeMove {
       const detached = this.detachedLockMade(earlier);
       if (markerPresent(detached)) throw new Error("Conflicting move lock receipts");
       renameSync(receipt, detached);
+      this.detachedOwners.add(earlier);
     }
     await rmdir(dir).catch((error: NodeJS.ErrnoException) => {
       if (error.code !== "ENOENT" && error.code !== "ENOTEMPTY" && error.code !== "EEXIST")

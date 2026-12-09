@@ -646,6 +646,7 @@ describe("Linux worker setup and reconnect classification", () => {
     "packaged",
     "source checkout",
     "foreign executable",
+    "foreign executable with the same name",
     "mounted AppImage",
     "installed path naming a mounted AppImage",
     "changed before resume",
@@ -695,13 +696,19 @@ describe("Linux worker setup and reconnect classification", () => {
     const proc = scratchDir("infinitary-handover-proc-");
     const entry = join(proc, String(pid));
     mkdirSync(entry);
-    symlinkSync(kind === "foreign executable" ? "/different/worker" : binary, join(entry, "exe"));
+    const foreign = kind.startsWith("foreign executable");
+    const actual = foreign
+      ? kind.endsWith("same name")
+        ? "/different/infinitary"
+        : "/different/worker"
+      : binary;
+    symlinkSync(actual, join(entry, "exe"));
     const reported = kind === "mounted AppImage" ? binary : launcher;
     writeFileSync(
       join(entry, "cmdline"),
       [reported, ...args, "--ozone-platform=x11", "run", ""].join("\0"),
     );
-    const expectedPause = !image && kind !== "foreign executable";
+    const expectedPause = !image && !foreign;
     const signs: NodeJS.Signals[] = [];
     await expect(
       stopOlderCopyNow(from, pid, {

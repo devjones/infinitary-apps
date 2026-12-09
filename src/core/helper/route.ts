@@ -178,8 +178,10 @@ export class HomeRoute {
     this.locked(() => {
       const read = keep ? this.read() : null;
       const pairing = read?.route;
-      if (keep && pairing && samePairing(keep, pairing)) return;
-      rmSync(this.file, { force: true });
+      if (keep && read) {
+        if (pairing && samePairing(keep, pairing)) return;
+        this.write({ version: 1, generation: read.generation + 1, route: null });
+      } else rmSync(this.file, { force: true });
     });
   }
 

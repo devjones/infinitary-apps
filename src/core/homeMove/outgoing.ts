@@ -872,7 +872,7 @@ export class OutgoingHomeMove {
         const answer = homeMoveOrders[HOME_ABANDON_ORDER].response.parse(
           await this.host.ask(deviceId, HOME_ABANDON_ORDER, [{ move: id, cancelled: true }]),
         );
-        if (!answer.dropped) return false;
+        if (!answer.dropped || answer.cleanupComplete !== true) return false;
         if (answer.lockPending) writePrivate(file, "");
         else rmSync(file, { force: true });
       }
@@ -907,7 +907,8 @@ export class OutgoingHomeMove {
           { move, ...(cancelled ? { cancelled } : {}) },
         ]),
       );
-      if (answer.dropped && !answer.lockPending) this.clearLockCleanup(deviceId, move, cancelled);
+      if (answer.dropped && !answer.lockPending && (!cancelled || answer.cleanupComplete))
+        this.clearLockCleanup(deviceId, move, cancelled);
     } catch {
       // The durable receipt remains until an acknowledged disposition.
     }

@@ -25,7 +25,7 @@ import {
   VERSION,
 } from "../../../tests/helpers/homeMoveHarness";
 import { DeviceOutOfReachError } from "../connection/connection";
-import { readStandbyLock } from "../standby/lock";
+import { readStandbyLock, StandbyLockKeeper } from "../standby/lock";
 import { HOME_ARRIVING_DIR, IncomingHomeMove } from "./arriving";
 import { packBytes, sha256Of } from "./packs";
 import { HOME_MOVE_WORDS } from "./words";
@@ -549,12 +549,23 @@ describe("what a later move leaves alone on the destination", () => {
     const held = await readStandbyLock(lock);
     expect(held !== "unavailable" && held?.publicKey).toBe(key);
 
+    // A rolled-back keeper can offer the key without finding the detached receipt.
+    const olderKeeper = new StandbyLockKeeper(
+      { custody: lock, authentication: { available: async () => true, confirm: async () => true } },
+      () => {},
+    );
+    const request = [{ request: randomUUID(), ask: true }];
+    await olderKeeper.answer(request);
+    await vi.waitFor(async () =>
+      expect(await olderKeeper.answer(request)).toMatchObject({ state: "kept" }),
+    );
+    await olderKeeper.stop();
     to.incoming = restartIncoming();
     const replacement = await answer(to, HOME_LOCK_ORDER, [
       { move: randomUUID(), retireLock: earlier },
     ]);
-    expect(replacement).toMatchObject({ retiredLock: true, key: expect.any(String) });
-    expect(replacement).not.toMatchObject({ key });
+    expect(replacement).toMatchObject({ retiredLock: true, key });
+    expect(await readStandbyLock(lock)).toMatchObject({ publicKey: key });
     expect(existsSync(join(root, earlier))).toBe(false);
   });
 });

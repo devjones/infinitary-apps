@@ -179354,6 +179354,10 @@
             },
             "lockPending": {
               "type": "boolean"
+            },
+            "cleanupComplete": {
+              "type": "boolean",
+              "const": true
             }
           },
           "required": [

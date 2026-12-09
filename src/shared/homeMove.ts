@@ -450,7 +450,11 @@ export const homeMoveOrders = {
      * arrive still runs, or once it arrived, so the old home never starts its
      * first mate again beside the new one.
      */
-    response: z.object({ dropped: z.boolean(), lockPending: z.boolean().optional() }),
+    response: z.object({
+      dropped: z.boolean(),
+      lockPending: z.boolean().optional(),
+      cleanupComplete: z.literal(true).optional(),
+    }),
   },
 } as const;
 export type HomeMoveOrderChannel = keyof typeof homeMoveOrders;
