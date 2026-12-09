@@ -19,7 +19,7 @@
 #
 # UBUNTU_MIRRORS names Ubuntu mirrors, space-separated, which apt then tries
 # in that order before the image's own archive (scripts/check-linux-package.sh
-# says which and why). A package list that cannot be downloaded fails the
+# says which and why); an image on Ubuntu Ports keeps its own. A package list that cannot be downloaded fails the
 # refresh, so an archive that does not answer is never read as a store this
 # system does not package. Every download goes through
 # scripts/apt-next-mirror.sh, which drops a mirror that answers slowly.
@@ -45,7 +45,9 @@ if command -v apt-get >/dev/null; then
   printf 'Dir::Cache::Archives "%s/archives/";\nDir::State::Lists "%s/lists/";\n' "$apt_folder" "$apt_folder" \
     > /etc/apt/apt.conf.d/90-infinitary-check
   sources=/etc/apt/sources.list.d/ubuntu.sources
-  if [[ -n "${UBUNTU_MIRRORS:-}" && -f "$sources" ]]; then
+  # The mirrors carry Ubuntu's main archive, not Ubuntu Ports, whose
+  # architectures an image naming it, such as arm64 before 26.04, needs.
+  if [[ -n "${UBUNTU_MIRRORS:-}" && -f "$sources" ]] && ! grep -q '^URIs:.*/ubuntu-ports' "$sources"; then
     if [[ ! -s "$apt_folder/mirrors.txt" ]]; then
       read -ra mirrors <<<"$UBUNTU_MIRRORS"
       read -ra own <<<"$(sed -n 's/^URIs: *//p' "$sources" | xargs)"

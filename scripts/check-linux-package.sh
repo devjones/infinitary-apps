@@ -47,6 +47,13 @@
 # no certificates to check them; apt checks every list's signature either way.
 # apt moves on to the next mirror only when one fails, so each download also
 # drops a mirror that answers slowly (scripts/apt-next-mirror.sh).
+# The archive's own names also lead to several hosts that can disagree for
+# hours after a publication: alpha.150's arm64 Ubuntu 26.04 check read the
+# security lists from an updated host and got 404 for a package they named
+# from one still serving the morning's lists.
+# The main archive holds x64 for every release and arm64 from Ubuntu 26.04 on,
+# so these mirrors serve both chips there; an arm64 image before 26.04 fetches
+# from Ubuntu Ports, which none of them carries, so it keeps its own sources.
 #
 # The Ubuntu check installs the package once in its own container and once in
 # a throwaway container for each other secret store case, each downloading
@@ -78,12 +85,7 @@ one() {
 
 mkdir -p "$EVIDENCE"
 DEB="$(one '*.deb')"
-# azure.archive.ubuntu.com serves x86_64/i386 only; arm64 uses ports.ubuntu.com
-# (already in the image's ubuntu.sources) after any runner mirror in apt-mirrors.txt.
-UBUNTU_MIRRORS=""
-if [[ "$(uname -m)" == x86_64 ]]; then
-  UBUNTU_MIRRORS=http://azure.archive.ubuntu.com/ubuntu/
-fi
+UBUNTU_MIRRORS=http://azure.archive.ubuntu.com/ubuntu/
 SHARED_APT=()
 if [[ "$SYSTEM" == ubuntu ]]; then
   SHARED_APT=(-v "$(mktemp -d):/var/cache/infinitary-apt" -e UBUNTU_APT=/var/cache/infinitary-apt)
