@@ -11,7 +11,9 @@ source:
   "#copy-a-value":
     "1cc54d3483dc7550"
   "#allow-a-use":
-    "d33fcab6acf43461"
+    "e44e53b4cc2703df"
+  "#when-several-runs-wait":
+    "91f56ece7698f8c7"
   "#saved-decisions":
     "764dcaf5f8b2a097"
   "#approve-from-your-phone":
@@ -132,15 +134,26 @@ Sau đó hãy chọn:
 Một dòng phía trên các nút cho biết mỗi nút có phạm vi đến đâu.
 
 Mỗi lần cho phép đều yêu cầu bạn xác nhận trước: trên Mac bằng Touch ID hoặc mật khẩu của bạn, trên Linux bằng mật khẩu của bạn, và trên Windows bằng Windows Hello hoặc mật khẩu Windows của bạn.
+Ở nơi đã thiết lập Windows Hello, Windows hỏi khuôn mặt, vân tay hoặc mã PIN của bạn thay cho mật khẩu.
 Thứ nhận được một bí mật có thể giữ lại nó.
 Việc cho phép không bao giờ duyệt một hành động riêng biệt, như triển khai hay gửi đi một thứ gì đó.
 Thủy thủ được báo khi chương trình của nó bắt đầu, để nó tiếp tục công việc, và được báo lần chạy có hoàn tất hay không, không bao giờ được biết chương trình đã in ra gì.
 Một yêu cầu chờ bạn chừng nào tác vụ của nó còn mở, nên bạn có thể trả lời sau nhiều giờ.
 Nếu trong lúc đó có bất cứ thứ gì nó sẽ dùng đã thay đổi, chẳng hạn chương trình hay bí mật, Infinitary không chạy gì cả và thủy thủ sẽ hỏi lại.
-Một thủy thủ hỏi lại cùng một bí mật sẽ cập nhật thẻ đang chờ thay vì thêm thẻ mới.
+Một thủy thủ hỏi lại cùng một chương trình với cùng các bí mật sẽ cập nhật lần chạy đang chờ của nó thay vì thêm lần chạy mới.
 Nếu Infinitary đóng trong khi một yêu cầu đang chờ hoặc chương trình của nó đang chạy, thủy thủ sẽ được báo kết quả khi Infinitary mở lại.
 
 Trong khi một yêu cầu đang chờ, Cài đặt → Bí mật hiển thị nó ở trên cùng, với **Xem yêu cầu** để mở thẻ của nó.
+
+### Khi nhiều lần chạy cùng chờ {#when-several-runs-wait}
+
+Khi các thủy thủ cùng lúc xin nhiều lần chạy, từ một tác vụ hay từ nhiều tác vụ, một thẻ duy nhất liệt kê mỗi lần chạy thành một hàng, kèm tác vụ đã xin.
+Mọi hàng đều được đánh dấu sẵn, và con số phía trên các nút cho biết bạn đang cho phép bao nhiêu lần chạy; bỏ dấu lần chạy bạn không muốn.
+Một lần xác nhận cho phép mọi lần chạy được đánh dấu, mỗi lần đúng như hàng của nó hiển thị, còn lần chạy bị bỏ dấu sẽ bị từ chối, và thủy thủ của nó được báo.
+**Cho phép trong từng tác vụ** và **Luôn cho phép** chỉ xuất hiện khi mọi lần chạy trên thẻ đều có thể nhận chúng, và mỗi lần chạy giữ quyền của riêng nó.
+Một lần chạy xin trong lúc thẻ đang hiện sẽ được thêm vào thẻ, và bấm vào thẻ như nó trước đó sẽ không làm gì cả, nên hãy đọc lại rồi chọn.
+Một yêu cầu Infinitary tự đưa ra cho chính nó, không phải cho một thủy thủ, vẫn có thẻ riêng.
+Một điện thoại, máy Mac hoặc PC Windows duyệt thay cho máy tính này cho phép một lần chạy được đánh dấu mỗi lần bấm.
 
 ## Quyết định đã lưu {#saved-decisions}
 

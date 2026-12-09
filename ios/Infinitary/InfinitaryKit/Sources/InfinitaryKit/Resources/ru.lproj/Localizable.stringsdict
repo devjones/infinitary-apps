@@ -3343,6 +3343,86 @@
       <string>Добавить %1$ld секрета?</string>
     </dict>
   </dict>
+  <key>secretsRowsConfirmAlways</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Разрешать %1$ld показанное в Infinitary использование Секретов сейчас и при каждом новом запросе.</string>
+      <key>few</key>
+      <string>Разрешать %1$ld показанных в Infinitary использования Секретов сейчас и при каждом новом запросе.</string>
+      <key>many</key>
+      <string>Разрешать %1$ld показанных в Infinitary использований Секретов сейчас и при каждом новом запросе.</string>
+      <key>other</key>
+      <string>Разрешать %1$ld показанного в Infinitary использования Секретов сейчас и при каждом новом запросе.</string>
+    </dict>
+  </dict>
+  <key>secretsRowsConfirmOnce</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Разрешить один раз %1$ld показанное в Infinitary использование Секретов.</string>
+      <key>few</key>
+      <string>Разрешить один раз %1$ld показанных в Infinitary использования Секретов.</string>
+      <key>many</key>
+      <string>Разрешить один раз %1$ld показанных в Infinitary использований Секретов.</string>
+      <key>other</key>
+      <string>Разрешить один раз %1$ld показанного в Infinitary использования Секретов.</string>
+    </dict>
+  </dict>
+  <key>secretsRowsConfirmTask</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Разрешить %1$ld показанной в Infinitary программе использовать свои секреты до конца её задачи.</string>
+      <key>few</key>
+      <string>Разрешить %1$ld показанным в Infinitary программам использовать свои секреты до конца их задач.</string>
+      <key>many</key>
+      <string>Разрешить %1$ld показанным в Infinitary программам использовать свои секреты до конца их задач.</string>
+      <key>other</key>
+      <string>Разрешить %1$ld показанной в Infinitary программы использовать свои секреты до конца их задач.</string>
+    </dict>
+  </dict>
+  <key>secretsRowsTitle</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Передать секреты %1$ld программе?</string>
+      <key>few</key>
+      <string>Передать секреты %1$ld программам?</string>
+      <key>many</key>
+      <string>Передать секреты %1$ld программам?</string>
+      <key>other</key>
+      <string>Передать секреты %1$ld программам?</string>
+    </dict>
+  </dict>
   <key>settingsAccountsCount</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

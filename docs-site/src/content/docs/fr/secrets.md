@@ -11,7 +11,9 @@ source:
   "#copy-a-value":
     "1cc54d3483dc7550"
   "#allow-a-use":
-    "d33fcab6acf43461"
+    "e44e53b4cc2703df"
+  "#when-several-runs-wait":
+    "91f56ece7698f8c7"
   "#saved-decisions":
     "764dcaf5f8b2a097"
   "#approve-from-your-phone":
@@ -132,15 +134,26 @@ Choisissez ensuite :
 Une ligne au-dessus des boutons indique jusqu’où va chacun.
 
 Chaque autorisation vous demande d’abord de confirmer : sur un Mac avec Touch ID ou votre mot de passe, sous Linux avec votre mot de passe, et sous Windows avec Windows Hello ou votre mot de passe Windows.
+Là où Windows Hello est configuré, Windows vous demande votre visage, votre empreinte ou votre code PIN à la place de votre mot de passe.
 Ce qui reçoit un secret peut le garder.
 Autoriser n’approuve jamais une action distincte, comme déployer ou envoyer quelque chose.
 L’équipier apprend quand son programme démarre, pour continuer son travail, puis si l’exécution s’est terminée, jamais ce qu’elle a affiché.
 Une demande vous attend tant que sa tâche est ouverte, vous pouvez donc y répondre des heures plus tard.
 Si quelque chose qu’elle utiliserait a changé entre-temps, comme le programme ou le secret, Infinitary n’exécute rien et l’équipier demande de nouveau.
-Un équipier qui redemande le même secret met à jour la carte en attente au lieu d’en ajouter une.
+Un équipier qui redemande le même programme avec les mêmes secrets met à jour son exécution en attente au lieu d’en ajouter une.
 Si Infinitary se ferme pendant qu’une demande attend ou que son programme tourne, l’équipier apprend comment elle s’est terminée à la prochaine ouverture d’Infinitary.
 
 Pendant qu’une demande attend, Réglages → Secrets l’affiche en haut, avec **Examiner la demande** pour ouvrir sa carte.
+
+### Quand plusieurs exécutions attendent {#when-several-runs-wait}
+
+Quand des équipiers demandent plusieurs exécutions en même temps, depuis une tâche ou plusieurs, une seule carte affiche chaque exécution sur une ligne, avec la tâche qui l’a demandée.
+Chaque ligne arrive cochée, et le nombre au-dessus des boutons indique combien vous en autorisez ; décochez une exécution dont vous ne voulez pas.
+Une seule confirmation autorise chaque exécution cochée, chacune exactement comme sa ligne la montre, et une exécution décochée est refusée, ce que son équipier apprend.
+**Autoriser pour chaque tâche** et **Toujours autoriser** n’apparaissent que lorsque chaque exécution de la carte pourrait les recevoir, et chaque exécution garde la sienne.
+Une exécution qui demande pendant que la carte est affichée la rejoint, et un clic sur la carte telle qu’elle était avant ne fait rien : relisez-la, puis choisissez.
+Une demande qu’Infinitary fait pour lui-même, et non pour un équipier, garde sa propre carte.
+Un téléphone, un Mac ou un PC Windows qui approuve pour cet ordinateur autorise une exécution cochée par clic.
 
 ## Décisions enregistrées {#saved-decisions}
 

@@ -4219,6 +4219,7 @@
     <string name="riskUndoLow">hoàn nguyên là xong</string>
     <string name="riskUndoMedium">cần thêm bước: dữ liệu đã lưu hoặc cài đặt đã di chuyển</string>
     <string name="secretsAllowAlways">Luôn cho phép</string>
+    <string name="secretsAllowEachTask">Cho phép trong từng tác vụ</string>
     <string name="secretsAllowOnce">Chỉ lần này</string>
     <plurals name="secretsAllowShort">
         <item quantity="other">Cho phép trong %1$s phút</item>
@@ -4360,6 +4361,32 @@
     <string name="secretsPcNotConfirmed">Không có gì được cho phép. Windows Hello không xác nhận được bạn.</string>
     <string name="secretsPcNotSetUp">Máy tính này không duyệt việc dùng bí mật. Để thiết lập, hãy bật Duyệt việc dùng bí mật ở hàng của nó trong Cài đặt, Thiết bị, rồi xác nhận trên %1$s.</string>
     <string name="secretsPcSaveOnHome">Hãy lưu quyết định trên %1$s. Máy tính này chỉ cho phép từng lần dùng một.</string>
+    <string name="secretsRowsAllow">Cho phép</string>
+    <string name="secretsRowsAlways">Đúng từng lần chạy được chọn, từ bất kỳ tác vụ nào, cho đến khi gỡ bỏ trong Cài đặt</string>
+    <string name="secretsRowsAskedBy">Tác vụ: %1$s</string>
+    <string name="secretsRowsConfirm">Một lần xác nhận bằng dấu vân tay hoặc mật khẩu cho phép mọi dòng được chọn. Lần dùng đến sau khi bạn xem sẽ hỏi lại.</string>
+    <plurals name="secretsRowsConfirmAlways">
+        <item quantity="other">Cho phép đúng %1$s lần dùng Bí mật đang hiển thị trong Infinitary, ngay bây giờ và mỗi khi được hỏi lại.</item>
+    </plurals>
+    <string name="secretsRowsConfirmElsewhere">Máy tính này không thể xác nhận đó là bạn, nên hãy cho phép từ %1$s: mỗi lần Chỉ lần này ở đó cho phép dòng được chọn cũ nhất.</string>
+    <plurals name="secretsRowsConfirmOnce">
+        <item quantity="other">Cho phép đúng %1$s lần dùng Bí mật đang hiển thị trong Infinitary, mỗi lần một lần.</item>
+    </plurals>
+    <plurals name="secretsRowsConfirmTask">
+        <item quantity="other">Cho phép %1$s chương trình đang hiển thị trong Infinitary dùng bí mật của chúng cho đến hết tác vụ của mỗi chương trình.</item>
+    </plurals>
+    <string name="secretsRowsDeny">Từ chối mọi dòng; từng thành viên tổ lái đều được báo</string>
+    <string name="secretsRowsEachTask">Chương trình của mỗi dòng được chọn cùng các bí mật của nó, chạy bất kỳ tập lệnh nào, trong tác vụ của dòng đó</string>
+    <string name="secretsRowsJoined">Thêm vào khi thẻ này đang chờ</string>
+    <string name="secretsRowsLead">Đang chờ trên máy tính này, cũ nhất trước. Mỗi dòng đều được chọn sẵn; bỏ chọn Cho phép ở dòng bạn không muốn chạy.</string>
+    <string name="secretsRowsNoneTicked">Không có dòng nào được chọn nên chưa cho phép gì. Hãy chọn một dòng hoặc chọn Để sau.</string>
+    <string name="secretsRowsOf">\u0020/\u0020</string>
+    <string name="secretsRowsOn">Trên %1$s</string>
+    <string name="secretsRowsOnce">Mỗi lần chạy được chọn, chỉ lần này</string>
+    <string name="secretsRowsTicked">\u0020dòng được chọn</string>
+    <plurals name="secretsRowsTitle">
+        <item quantity="other">Cấp bí mật cho %1$s chương trình?</item>
+    </plurals>
     <string name="secretsWindowAdded">%1$s đã thêm %2$s vào Bí mật.</string>
     <string name="secretsWindowApprover">%1$s đã xác nhận %2$s được duyệt các lần dùng Bí mật.</string>
     <string name="secretsWindowCancelled">%1$s đã hủy yêu cầu đang chờ cho %2$s.</string>

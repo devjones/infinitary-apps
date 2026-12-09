@@ -831,6 +831,10 @@ export const SECRETS_WORDS = {
   get deny() {
     return m.secretsDeny();
   },
+  /** Allow for this task on a card listing several uses: each row's own task (docs/secrets.md, "Uses that wait together"). */
+  get eachTask() {
+    return m.secretsAllowEachTask();
+  },
   waiting: "Review request",
   waitingFor: (names: string) =>
     `${names} ${names.includes(", ") ? "are" : "is"} waiting for your answer.`,
@@ -1194,6 +1198,113 @@ export function secretsNamedWords(names: readonly string[]): string {
     return m.secretsApprovalNamedTwo({ first: names[0] as string, second: names[1] as string });
   return m.secretsApprovalNamedOne({ name: names[0] ?? "" });
 }
+
+/**
+ * The Allow box on each row of a Secrets card listing several uses, ticked as
+ * the card comes (docs/secrets.md, "Uses that wait together"): one question per
+ * row, named by its use's request, so a row that joins comes ticked. A ticked
+ * box sends its one value; an unticked one sends none. The phone and a Mac's
+ * window read the same name to sign the oldest ticked row.
+ */
+export const SECRET_ROW_FIELD = "inf-secret-allow-";
+/** The id every use card starts with (`UseCards` in src/core/secrets/useCards.ts). */
+export const SECRET_USE_CARD = "card-secrets-use-";
+export const SECRET_ROW_VALUE = "allow";
+export function secretRowField(request: string): string {
+  return `${SECRET_ROW_FIELD}${request}`;
+}
+
+/**
+ * How a click read one row's box: `ticked` with its one value, `unticked`
+ * with none, `unread` when the click carried no reading of it (a window that
+ * draws no field), and `unreadable` for any other answer, which refuses the
+ * whole click.
+ */
+export function secretRowReading(
+  answers: readonly { name: string; values: readonly string[] }[] | undefined,
+  request: string,
+): "ticked" | "unticked" | "unread" | "unreadable" {
+  const answer = answers?.find((one) => one.name === secretRowField(request));
+  if (!answer) return "unread";
+  if (answer.values.length === 0) return "unticked";
+  return answer.values.length === 1 && answer.values[0] === SECRET_ROW_VALUE
+    ? "ticked"
+    : "unreadable";
+}
+
+/**
+ * What keeps a click on a Secrets card's rows from running: the boxes read as
+ * no answer they offer, or an allow (`arg`, its pass) with every row unticked;
+ * undefined when the rows may run.
+ */
+export function secretRowsProblem(
+  answers: readonly { name: string; values: readonly string[] }[] | undefined,
+  arg: string | undefined,
+): { unreadable: string[] } | "nothing-ticked" | undefined {
+  const rows = (answers ?? []).filter((answer) => answer.name.startsWith(SECRET_ROW_FIELD));
+  const unreadable = rows
+    .filter(
+      (answer) =>
+        secretRowReading([answer], answer.name.slice(SECRET_ROW_FIELD.length)) === "unreadable",
+    )
+    .map((answer) => answer.name);
+  if (unreadable.length > 0) return { unreadable };
+  if (
+    rows.length > 0 &&
+    rows.every((answer) => answer.values.length === 0) &&
+    arg?.startsWith("allow-")
+  )
+    return "nothing-ticked";
+  return undefined;
+}
+
+/** The words of a Secrets card listing several uses (docs/secrets.md, "Uses that wait together"). */
+export const SECRET_ROWS_WORDS = {
+  title: (count: number) => m.secretsRowsTitle({ count }),
+  get lead() {
+    return m.secretsRowsLead();
+  },
+  get allow() {
+    return m.secretsRowsAllow();
+  },
+  askedBy: (task: string) => m.secretsRowsAskedBy({ task }),
+  on: (computer: string) => m.secretsRowsOn({ computer }),
+  get joined() {
+    return m.secretsRowsJoined();
+  },
+  /** The tally under the rows, which the frame stylesheet counts: "2 of 3 ticked". */
+  get of() {
+    return m.secretsRowsOf();
+  },
+  get ticked() {
+    return m.secretsRowsTicked();
+  },
+  /** One line beside each button's name, saying what it does to the rows. */
+  get deny() {
+    return m.secretsRowsDeny();
+  },
+  get once() {
+    return m.secretsRowsOnce();
+  },
+  get task() {
+    return m.secretsRowsEachTask();
+  },
+  get always() {
+    return m.secretsRowsAlways();
+  },
+  get confirm() {
+    return m.secretsRowsConfirm();
+  },
+  confirmElsewhere: (devices: readonly string[]) =>
+    m.secretsRowsConfirmElsewhere({ devices: formatList(devices, "or") }),
+  get noneTicked() {
+    return m.secretsRowsNoneTicked();
+  },
+  /** The system's own confirmation, which names what one press allows. */
+  confirmOnce: (count: number) => m.secretsRowsConfirmOnce({ count }),
+  confirmTask: (count: number) => m.secretsRowsConfirmTask({ count }),
+  confirmAlways: (count: number) => m.secretsRowsConfirmAlways({ count }),
+};
 
 /**
  * The checked facts under an approval card's "Everything that was checked",

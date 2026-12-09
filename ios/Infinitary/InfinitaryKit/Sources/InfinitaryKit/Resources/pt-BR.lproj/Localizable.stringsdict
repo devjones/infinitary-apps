@@ -3009,6 +3009,78 @@
       <string>Adicionar %1$ld segredos?</string>
     </dict>
   </dict>
+  <key>secretsRowsConfirmAlways</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Permitir o %1$ld uso exato de Segredos mostrado no Infinitary agora e toda vez que for pedido de novo.</string>
+      <key>many</key>
+      <string>Permitir os %1$ld usos exatos de Segredos mostrados no Infinitary agora e toda vez que forem pedidos de novo.</string>
+      <key>other</key>
+      <string>Permitir os %1$ld usos exatos de Segredos mostrados no Infinitary agora e toda vez que forem pedidos de novo.</string>
+    </dict>
+  </dict>
+  <key>secretsRowsConfirmOnce</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Permitir uma vez o %1$ld uso exato de Segredos mostrado no Infinitary.</string>
+      <key>many</key>
+      <string>Permitir uma vez os %1$ld usos exatos de Segredos mostrados no Infinitary.</string>
+      <key>other</key>
+      <string>Permitir uma vez os %1$ld usos exatos de Segredos mostrados no Infinitary.</string>
+    </dict>
+  </dict>
+  <key>secretsRowsConfirmTask</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Permitir que o %1$ld programa mostrado no Infinitary use seus segredos pelo resto da tarefa.</string>
+      <key>many</key>
+      <string>Permitir que os %1$ld programas mostrados no Infinitary usem seus segredos pelo resto das tarefas.</string>
+      <key>other</key>
+      <string>Permitir que os %1$ld programas mostrados no Infinitary usem seus segredos pelo resto das tarefas.</string>
+    </dict>
+  </dict>
+  <key>secretsRowsTitle</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Dar segredos a %1$ld programa?</string>
+      <key>many</key>
+      <string>Dar segredos a %1$ld programas?</string>
+      <key>other</key>
+      <string>Dar segredos a %1$ld programas?</string>
+    </dict>
+  </dict>
   <key>settingsAccountsCount</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

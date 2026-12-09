@@ -2,9 +2,12 @@ import { secretName } from "@shared/secretNames";
 import {
   SECRET_APPROVAL_CARD_WORDS,
   SECRET_CHECKED_WORDS,
+  SECRET_ROW_VALUE,
+  SECRET_ROWS_WORDS,
   SECRETS_WORDS,
   type SecretsView,
   secretProgramName,
+  secretRowField,
 } from "@shared/secrets";
 import { escapeCardText } from "../orchestrator/cardText";
 import type { BrokerFacts } from "./brokers";
@@ -401,4 +404,114 @@ export function secretAskOf(
       operation: broker?.facts.operation ?? "",
     },
   };
+}
+
+/** One row of a Secrets card listing several uses: the use, who asks and what runs. */
+export type SecretRow = { use: Use; ask: SecretAsk; joined: boolean };
+
+/**
+ * A Secrets card listing several crew uses that wait together (docs/secrets.md,
+ * "Uses that wait together"; INF-10968's plan, part 1), in the shape of an
+ * integration card's rows (docs/integrations.md, INF-2993 piece 2): oldest row
+ * first, each with what runs and where, the secrets and the variables they go
+ * in as, the crewmate's reason and its task, and an Allow box ticked as the
+ * card comes; every checked fact one click deeper on its row; the tally under
+ * the rows counts the ticked ones (`.inf-asks` in the frame stylesheet). One
+ * line beside each button's name says what it does to the rows, then one
+ * muted line on the one confirmation. `buttons` names the lasting buttons the
+ * card offers, each only when every row offers it.
+ */
+export function secretRowsBody(
+  rows: readonly SecretRow[],
+  identities: SecretIdentities,
+  notice: string | undefined,
+  confirms: SecretAllowsWhere,
+  approvers: readonly string[],
+  buttons: { task: boolean; always: boolean },
+): string {
+  const text = escapeCardText;
+  const words = SECRET_ROWS_WORDS;
+  const card = SECRET_APPROVAL_CARD_WORDS;
+  const drawn = rows.map(({ use, ask, joined }, index) => {
+    const run = ask.run;
+    const secrets = use.secrets
+      .map((secret) => {
+        const as =
+          run.kind === "program"
+            ? Object.entries(run.env)
+                .filter(([, ref]) => ref === secret.ref)
+                .map(([variable]) => `<code>${text(variable)}</code>`)
+            : [];
+        return `<li data-secret-ref="${text(secret.ref)}"><b data-secret-name>${text(secretName(identities, secret.ref))}</b>${as.length ? ` <span class="secret-request-as">${text(card.goesIn)} ${as.join(", ")}</span>` : ""}</li>`;
+      })
+      .join("");
+    const checked = [
+      ...use.secrets.map(
+        (secret) =>
+          `<div><dt>${text(SECRET_CHECKED_WORDS.secret)}</dt><dd>${text(secretName(identities, secret.ref))} · <code>${text(secret.ref)}</code> · version ${secret.version}</dd></div>`,
+      ),
+      ...use.facts.map(
+        (fact) => `<div><dt>${text(fact.name)}</dt><dd>${text(fact.value)}</dd></div>`,
+      ),
+    ].join("");
+    return [
+      `<li class="inf-ask" data-secret-row="${text(use.request)}">`,
+      '<div class="inf-ask-head">',
+      `<span class="inf-ask-n">${index + 1}</span>`,
+      `<code class="inf-ask-name inf-ask-call">${text(runWords(run))}</code>`,
+      joined ? `<span class="inf-ask-joined">${text(words.joined)}</span>` : "",
+      `<label class="inf-ask-out"><input type="checkbox" name="${text(secretRowField(use.request))}" value="${SECRET_ROW_VALUE}" checked> ${text(words.allow)}</label>`,
+      "</div>",
+      `<ul class="secret-row-secrets" aria-label="${text(card.listSecrets)}">${secrets}</ul>`,
+      `<p class="inf-ask-why">“${text(use.reason)}”</p>`,
+      `<p class="secret-row-task">${text(ask.task ? words.askedBy(ask.task) : card.askedApp)}${run.kind === "program" && run.computer ? ` · ${text(words.on(run.computer))}` : ""}</p>`,
+      `<details class="secret-row-checked"><summary>${text(card.checked)}</summary><dl class="secret-request-deep" aria-label="${text(card.listChecked)}">${checked}</dl></details>`,
+      "</li>",
+    ].join("");
+  });
+  const many = rows.some(({ use }) => use.secrets.length > 1) || rows.length > 1;
+  const line = (label: string, value: string, allow: "once" | "lasting" | "deny") =>
+    `<div${allow === "deny" ? "" : ` data-secret-allow="${allow}"`}><dt>${text(label)}</dt><dd>${text(value)}</dd></div>`;
+  const lasting = confirms === "here";
+  const legend = [
+    line(SECRETS_WORDS.once, words.once, "once"),
+    lasting && buttons.task ? line(SECRETS_WORDS.eachTask, words.task, "lasting") : "",
+    lasting && buttons.always ? line(SECRETS_WORDS.always, words.always, "lasting") : "",
+    line(SECRETS_WORDS.deny, words.deny, "deny"),
+  ].join("");
+  return `<style>
+    .secret-request { max-width:44rem; color:var(--fg-2); }
+    .secret-request :is(p, dl, ul, summary) { max-width:none; }
+    .secret-request [role="status"] { margin:0 0 var(--space-3); color:var(--fg-1); }
+    .secret-request b { font-weight:500; color:var(--fg-1); }
+    .secret-request code { font-family:var(--font-mono); font-size:var(--text-sm); color:var(--fg-1); }
+    .secret-request .inf-ask-call { white-space:normal; overflow-wrap:anywhere; }
+    .secret-row-secrets { list-style:none; margin:var(--space-1) 0 0; padding:0; display:grid; row-gap:2px; font-size:var(--text-sm); }
+    .secret-request-as { margin-inline-start:6px; color:var(--fg-3); }
+    .secret-row-task { margin:var(--space-1) 0 0; font-size:var(--text-sm); color:var(--fg-3); }
+    .secret-row-checked { margin:var(--space-1) 0 0; padding:0; border:0; border-radius:0; }
+    .secret-row-checked summary { font-size:var(--text-sm); font-weight:400; color:var(--fg-2); }
+    .secret-request-deep { display:grid; row-gap:6px; margin:var(--space-2) 0 0; }
+    .secret-request-deep > div { display:grid; grid-template-columns:8.5rem minmax(0,1fr); column-gap:var(--space-4); align-items:baseline; }
+    .secret-request-deep dt { font-size:var(--text-sm); color:var(--fg-3); }
+    .secret-request-deep dd { margin:0; min-width:0; font-size:var(--text-sm); color:var(--fg-2); overflow-wrap:anywhere; }
+    .secret-request dl.inf-asks-buttons { margin:var(--space-3) 0 var(--space-2); }
+    .secret-request-none { margin:var(--space-4) 0 var(--space-2); }
+    @media (max-width:480px) {
+      .secret-request-deep > div { grid-template-columns:minmax(0,1fr); row-gap:2px; }
+      .secret-request-as { display:block; margin-inline-start:0; }
+    }
+  </style>
+  <div class="secret-request secret-rows">
+    ${notice ? `<p role="status">${text(notice)}</p>` : ""}
+    <p>${text(words.lead)}</p>
+    <ol class="inf-asks" aria-label="${text(card.listRequest)}">${drawn.join("")}<li class="inf-asks-tally" data-of="${text(words.of)}" data-ticked="${text(words.ticked)}"></li></ol>
+    <p class="inf-muted">${text(card.never)}</p>
+    ${
+      confirms === "nowhere"
+        ? `<p class="secret-request-none">${text(card.cannotConfirm)}</p>`
+        : `<dl class="inf-asks-buttons" aria-label="${text(card.listAllows)}">${legend}</dl>
+    <p class="inf-muted">${text(`${card.keep(many)} ${confirms === "here" ? words.confirm : words.confirmElsewhere(approvers)}`)}</p>`
+    }
+  </div>`;
 }

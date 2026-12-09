@@ -4380,6 +4380,7 @@
     <string name="riskUndoLow">zurücksetzen, fertig</string>
     <string name="riskUndoMedium">braucht einen Schritt: gespeicherte Daten oder Einstellungen verschoben</string>
     <string name="secretsAllowAlways">Immer erlauben</string>
+    <string name="secretsAllowEachTask">Für jede Aufgabe erlauben</string>
     <string name="secretsAllowOnce">Nur dieses Mal</string>
     <plurals name="secretsAllowShort">
         <item quantity="one">%1$s Minute lang erlauben</item>
@@ -4527,6 +4528,36 @@
     <string name="secretsPcNotConfirmed">Nichts wurde erlaubt. Windows Hello hat dich nicht bestätigt.</string>
     <string name="secretsPcNotSetUp">Dieser PC gibt keine Geheimnisse frei. Schalte dazu in seiner Zeile unter Einstellungen, Geräte die Option Gibt Geheimnisse frei ein und bestätige es dann auf %1$s.</string>
     <string name="secretsPcSaveOnHome">Speichere eine Entscheidung auf %1$s. Dieser PC kann jeweils eine Verwendung erlauben.</string>
+    <string name="secretsRowsAllow">Erlauben</string>
+    <string name="secretsRowsAlways">Genau jeder angehakte Lauf, aus jeder Aufgabe, bis du ihn in den Einstellungen entfernst</string>
+    <string name="secretsRowsAskedBy">Aufgabe: %1$s</string>
+    <string name="secretsRowsConfirm">Eine Bestätigung mit deinem Fingerabdruck oder Passwort erlaubt jede angehakte Zeile. Was danach ankommt, fragt erneut.</string>
+    <plurals name="secretsRowsConfirmAlways">
+        <item quantity="one">Die %1$s in Infinitary gezeigte genaue Nutzung der Geheimnisse jetzt und bei jeder erneuten Anfrage erlauben.</item>
+        <item quantity="other">Die %1$s in Infinitary gezeigten genauen Nutzungen der Geheimnisse jetzt und bei jeder erneuten Anfrage erlauben.</item>
+    </plurals>
+    <string name="secretsRowsConfirmElsewhere">Dieser Computer kann nicht bestätigen, dass du es bist. Erlaube es darum auf %1$s: Jedes Nur dieses Mal dort erlaubt die älteste angehakte Zeile.</string>
+    <plurals name="secretsRowsConfirmOnce">
+        <item quantity="one">Die %1$s in Infinitary gezeigte genaue Nutzung der Geheimnisse einmal erlauben.</item>
+        <item quantity="other">Die %1$s in Infinitary gezeigten genauen Nutzungen der Geheimnisse einmal erlauben.</item>
+    </plurals>
+    <plurals name="secretsRowsConfirmTask">
+        <item quantity="one">Dem in Infinitary gezeigten Programm (%1$s) erlauben, seine Geheimnisse für den Rest seiner Aufgabe zu nutzen.</item>
+        <item quantity="other">Den %1$s in Infinitary gezeigten Programmen erlauben, ihre Geheimnisse für den Rest ihrer Aufgaben zu nutzen.</item>
+    </plurals>
+    <string name="secretsRowsDeny">Lehnt jede Zeile ab; jedes Crewmitglied erfährt es</string>
+    <string name="secretsRowsEachTask">Das Programm jeder angehakten Zeile mit ihren Geheimnissen, mit jedem Skript, für die Aufgabe dieser Zeile</string>
+    <string name="secretsRowsJoined">Kam hinzu, während diese Karte wartete</string>
+    <string name="secretsRowsLead">Warten auf diesem Computer, älteste zuerst. Jede Zeile ist angehakt; entferne den Haken bei Erlauben, wenn etwas nicht laufen soll.</string>
+    <string name="secretsRowsNoneTicked">Keine Zeile ist angehakt, also wurde nichts erlaubt. Hake eine Zeile an oder wähle Nicht jetzt.</string>
+    <string name="secretsRowsOf">\u0020von\u0020</string>
+    <string name="secretsRowsOn">Auf %1$s</string>
+    <string name="secretsRowsOnce">Jeder angehakte Lauf, nur dieses Mal</string>
+    <string name="secretsRowsTicked">\u0020angehakt</string>
+    <plurals name="secretsRowsTitle">
+        <item quantity="one">Geheimnisse an %1$s Programm geben?</item>
+        <item quantity="other">Geheimnisse an %1$s Programme geben?</item>
+    </plurals>
     <string name="secretsWindowAdded">%1$s hat %2$s zu Geheimnisse hinzugefügt.</string>
     <string name="secretsWindowApprover">%1$s hat bestätigt, dass %2$s Nutzungen von Geheimnisse freigibt.</string>
     <string name="secretsWindowCancelled">%1$s hat die wartende Anfrage für %2$s abgebrochen.</string>

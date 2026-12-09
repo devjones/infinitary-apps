@@ -1141,6 +1141,7 @@ A crewmate's sign-off (`reply` with `signs_off`, `docs/card-threads.md` "Signing
 A card with actions is a captain decision, so it is on the record the way every captain decision is (the owner's call 3 on the primitives review, 2026-09-26: "every card with actions places the captain gate on its task; host cards file an operation task").
 A card with actions and a task id - a crewmate's (`CrewmateCards.addCrewmateCard`), the first mate's (`addFirstmateCard`), or the host's own, including the stall card and the crewmate's sign-in card, which now carries its task - places the `captain` gate on that task with the card id as its ref, and a reviewer's question card places it on the builder it asks about too (`IdleLadder.syncCaptainGate`, INF-5004; `docs/task-graph.md` "Gates on active rows").
 A host card with actions and no task files an open `operation` row gated on the card (`TaskService.capture.fileHostCardTask`), so it has a row for "waiting on you" to count.
+A host card with no task that its owner says several tasks wait on, a Secrets card listing several tasks' uses, places the `captain` gate on each of them instead, counts as a card about each wherever `asksAbout` is read, and files no row (`TaskService.listedTasks`; `docs/secrets.md`, "Uses that wait together").
 A note places nothing on its own; its crewmate places the gate by declaring `waiting_on_captain` in its report, naming the note (`docs/report-sort.md`).
 
 A choice releases its gate with the action on the `card_resolved` event.

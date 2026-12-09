@@ -4219,6 +4219,7 @@
     <string name="riskUndoLow">元に戻すだけ</string>
     <string name="riskUndoMedium">手順が必要：保存データや設定の移行</string>
     <string name="secretsAllowAlways">常に許可</string>
+    <string name="secretsAllowEachTask">各タスクで許可</string>
     <string name="secretsAllowOnce">今回のみ</string>
     <plurals name="secretsAllowShort">
         <item quantity="other">%1$s 分間許可</item>
@@ -4360,6 +4361,32 @@
     <string name="secretsPcNotConfirmed">何も許可されませんでした。Windows Hello でご本人を確認できませんでした。</string>
     <string name="secretsPcNotSetUp">この PC はシークレットの使用を承認しません。設定するには、設定、デバイスでこの PC の行にある「シークレットの使用を承認」をオンにし、%1$sで確認してください。</string>
     <string name="secretsPcSaveOnHome">%1$sで決定を保存してください。この PC では一度に1回の使用だけを許可できます。</string>
+    <string name="secretsRowsAllow">許可</string>
+    <string name="secretsRowsAlways">チェックした各実行そのもの。どのタスクからでも、設定で削除するまで</string>
+    <string name="secretsRowsAskedBy">タスク: %1$s</string>
+    <string name="secretsRowsConfirm">指紋かパスワードによる1回の確認で、チェックしたすべての行を許可します。見た後に届いた使い方は、改めて尋ねます。</string>
+    <plurals name="secretsRowsConfirmAlways">
+        <item quantity="other">Infinitary に表示された %1$s 件のシークレットの使い方を、今回も、次に尋ねられたときも許可します。</item>
+    </plurals>
+    <string name="secretsRowsConfirmElsewhere">このコンピュータではご本人の確認ができません。%1$s で許可してください。そこでの「今回のみ」は、チェックした最も古い行を1つ許可します。</string>
+    <plurals name="secretsRowsConfirmOnce">
+        <item quantity="other">Infinitary に表示された %1$s 件のシークレットの使い方を、そのまま1回だけ許可します。</item>
+    </plurals>
+    <plurals name="secretsRowsConfirmTask">
+        <item quantity="other">Infinitary に表示された %1$s 個のプログラムが、それぞれのタスクが終わるまでそのシークレットを使えるようにします。</item>
+    </plurals>
+    <string name="secretsRowsDeny">すべての行を断ります。各クルーに伝わります</string>
+    <string name="secretsRowsEachTask">チェックした各行のプログラムとそのシークレット。どのスクリプトでも、その行のタスクで</string>
+    <string name="secretsRowsJoined">このカードの待機中に追加</string>
+    <string name="secretsRowsLead">このコンピュータで待機中です。古い順に並んでいます。どの行もチェック済みです。実行したくない行は「許可」のチェックを外してください。</string>
+    <string name="secretsRowsNoneTicked">チェックした行がないため、何も許可していません。行にチェックを入れるか、「今はしない」を選んでください。</string>
+    <string name="secretsRowsOf">\u0020/\u0020</string>
+    <string name="secretsRowsOn">%1$s で</string>
+    <string name="secretsRowsOnce">チェックした各実行を今回だけ</string>
+    <string name="secretsRowsTicked">\u0020件チェック済み</string>
+    <plurals name="secretsRowsTitle">
+        <item quantity="other">%1$s 個のプログラムにシークレットを渡しますか？</item>
+    </plurals>
     <string name="secretsWindowAdded">%1$s がシークレットに %2$s を追加しました。</string>
     <string name="secretsWindowApprover">%1$s が、%2$s でシークレットの使用を承認できるよう確認しました。</string>
     <string name="secretsWindowCancelled">%1$s が %2$s の保留中のリクエストを取り消しました。</string>

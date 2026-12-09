@@ -101,15 +101,26 @@ Then choose:
 A line above the buttons says how far each one reaches.
 
 Each allow asks you to confirm first: on a Mac with Touch ID or your password, on Linux with your password, and on Windows with Windows Hello or your Windows password.
+Where Windows Hello is set up, Windows asks for your face, fingerprint or PIN in place of your password.
 What receives a secret can keep it.
 Allowing never approves a separate action, such as deploying or sending something.
 The crewmate hears when its program starts, so it carries on, and whether the run finished, never what it printed.
 A request waits for you as long as its task is open, so you can answer it hours later.
 If anything it would use changed meanwhile, such as the program or the secret, Infinitary runs nothing and the crewmate asks again.
-A crewmate that asks again for the same secret updates the waiting card instead of adding one.
+A crewmate that asks again for the same program and the same secrets updates its waiting run instead of adding one.
 If Infinitary closes while a request waits or its program runs, the crewmate hears how it ended when Infinitary opens again.
 
 While a request waits, Settings → Secrets shows it at the top, with **Review request** to open its card.
+
+### When several runs wait
+
+When crewmates ask for several runs at the same time, from one task or from many, one card lists each run as a row, with the task that asked.
+Every row comes ticked, and the count above the buttons says how many you are allowing; untick a run you do not want.
+One confirmation allows every ticked run, each exactly as its row shows it, and an unticked run is refused, which its crewmate hears.
+**Allow for each task** and **Always allow** appear only when every run on the card could have them, and each run keeps its own.
+A run that asks while the card is up joins it, and a press on the card as it was before does nothing, so read it again and choose.
+A request Infinitary makes for itself, not for a crewmate, keeps a card of its own.
+A phone, Mac or Windows PC that approves for this computer allows one ticked run per press.
 
 ## Saved decisions
 
