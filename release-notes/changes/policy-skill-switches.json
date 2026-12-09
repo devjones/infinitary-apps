@@ -9,7 +9,7 @@
       "picture": {
         "dark": "policy-skill-switches-dark.webp",
         "light": "policy-skill-switches-light.webp",
-        "alt": "Settings, Intelligence: Global instructions and skills reads Off in place of its switch, with a line naming the organization's policy file that set it."
+        "alt": "Settings, Intelligence: Global instructions and skills reads Off in place of its switch, with a line saying the organization's configuration profile set it."
       },
       "noDocsSite": "No docs site page covers an administrator's policy yet; the administrator guide is a page of its own, which lists these keys once it exists.",
       "provenance": {
