@@ -115,6 +115,8 @@ const isolatedUnit = [
   // Both mock the allowance HTTP client (`src/core/quota/http`).
   "src/core/orchestrator/firstmateSpentAttempt.test.ts",
   "src/core/quota/homeQuota.test.ts",
+  // It imports customApiAccountsFixture.ts (see the customApi files below).
+  "src/core/quota/homeQuota.budget.integration.test.ts",
   // It counts card bodies read through a module mock of the card words reader (INF-3909).
   "src/core/tasks/taskTimeline.test.ts",
   "src/core/pi/accountVault.test.ts",
@@ -125,8 +127,17 @@ const isolatedUnit = [
   "src/core/pi/codexLogin.integration.test.ts",
   "src/core/pi/codingSession.realSession.test.ts",
   "src/core/pi/crewmateTaskTools.test.ts",
+  // customApiAccountsFixture.ts stubs the environment and closes its stores in
+  // hooks that register once per worker, so each file that imports it runs in
+  // a fresh one, or a later file's stores outlive its scratch cleanup.
   "src/core/pi/customApiAccounts.test.ts",
   "src/core/pi/customApiAccountsContext.test.ts",
+  "src/core/pi/customApiFileAccounts.test.ts",
+  "src/core/pi/customApiHomeAccounts.test.ts",
+  "src/core/pi/customApiHomeChecks.test.ts",
+  "src/core/pi/customApiListedReasoningOwner.test.ts",
+  "src/core/pi/customApiParallelChecks.test.ts",
+  "src/core/pi/customApiRefusedProfileOwner.test.ts",
   "src/core/pi/customApiThinkingReplaySession.test.ts",
   "src/core/pi/customApiPolicy.test.ts",
   "src/core/pi/customApiProtocol.test.ts",
