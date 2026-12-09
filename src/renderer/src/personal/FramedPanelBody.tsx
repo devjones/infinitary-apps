@@ -252,8 +252,8 @@ function usePage(
  * its whole grant in the window of the first mate's computer; in a window of
  * another computer, the granted settings that live with the first mate and
  * the window's own look, layout and update, which change there, once the
- * first mate's computer takes the change from a view and this one may change
- * (`viewPanelChanges`).
+ * first mate's computer takes the change from a view and this one may do
+ * more than read, kept through a contact drop (`viewPanelChanges`).
  */
 function useChanges(content: FramedPanelContent): readonly string[] {
   const thisMac = useShellStore((s) => s.thisMac);

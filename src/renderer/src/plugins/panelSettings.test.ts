@@ -1,7 +1,8 @@
 import * as m from "@shared/i18n/messages.generated";
 import type { ThisMac } from "@shared/thisMac";
 import { describe, expect, it, vi } from "vitest";
-import { panelSettings, type SettingChanger, viewPanelChanges } from "./panelSettings";
+import { changesOffWords } from "../devices/viewWords";
+import { changeFrom, panelSettings, type SettingChanger, viewPanelChanges } from "./panelSettings";
 
 /**
  * Intent: the approved plan's "PanelProps.settings.change gated like task
@@ -69,7 +70,26 @@ describe("the settings a panel may change in this window", () => {
     expect(
       viewPanelChanges(studio({ panelSettings: true, readOnly: "older-there" }), granted),
     ).toEqual([]);
-    expect(viewPanelChanges(studio({ panelSettings: true, contact: "lost" }), granted)).toEqual([]);
+  });
+
+  // The captain's answer to the review's question on a connection drop: keep the
+  // buttons through a drop, and a press then says to wait.
+  it("stays through a connection drop, and a press meanwhile says to wait and sends nothing", async () => {
+    const lost = studio({ panelSettings: true, contact: "lost" });
+    expect(viewPanelChanges(lost, granted)).toEqual(["project-batch-control", "theme"]);
+    const send = vi.fn<SettingChanger>(async () => ({ ok: true }));
+    await expect(
+      changeFrom(lost, send, "batches", "project-batch-control", { pause: true }),
+    ).resolves.toEqual({
+      ok: false,
+      text: changesOffWords(lost as Extract<ThisMac, { role: "view" }>),
+    });
+    expect(send).not.toHaveBeenCalled();
+    const back = studio({ panelSettings: true });
+    await expect(
+      changeFrom(back, send, "batches", "project-batch-control", { pause: true }),
+    ).resolves.toEqual({ ok: true });
+    expect(send).toHaveBeenCalledWith("batches", "project-batch-control", { pause: true });
   });
 
   it("leaves out what stays with the first mate's computer once it takes the change", () => {
