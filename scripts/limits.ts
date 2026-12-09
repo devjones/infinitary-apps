@@ -801,6 +801,20 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       way: "the message goes cut; the task's record and the app's log keep the whole error",
     },
   },
+  // The approved plan's audit stream part (audit-browser-integrations): an
+  // integration call's input cut at 2,000 characters, as the usage report cuts
+  // a call's arguments; an address and a file name each kept to a bound the
+  // work request's schema holds.
+  "src/core/usageReport/auditFormats.ts": {
+    AUDIT_INPUT_MAX: {
+      rests: "consent",
+      way: "the input goes as its first 2,000 characters of JSON; the call itself runs with the whole input",
+    },
+  },
+  "src/shared/auditEvents.ts": {
+    AUDIT_URL_MAX: physical("the address goes cut; the page itself is unchanged"),
+    AUDIT_FILE_MAX: physical("the file name goes cut; the saved file keeps its own name"),
+  },
   "src/core/usageReport/usageReportFormats.ts": {
     WORDS_ATTRIBUTE_MAX: physical(
       "the prompts keep their first messages and the replies their last; the session records keep every message",

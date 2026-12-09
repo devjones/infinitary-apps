@@ -415,7 +415,15 @@ export async function createServices(
   const runNote = beginRunNote(paths.userData, {
     log: (line) => console.warn(`[inbox] ${line}`),
   });
-  const org = homeOrgTelemetry({ paths, host, policy, runNote, tasks, standIns });
+  const org = homeOrgTelemetry({
+    paths,
+    host,
+    policy,
+    runNote,
+    tasks,
+    standIns,
+    backendOf: (accountId) => vault.backendIdOf(accountId),
+  });
   // A lane whose turn runs on a computer that runs work stays in flight:
   // that turn went on without this process (docs/helper.md).
   inbox.resetInFlight(
@@ -762,6 +770,7 @@ export async function createServices(
     policy,
     now: ticker.now,
     emit,
+    audit: (owner, call) => org.telemetry.audit(owner, call),
   });
   forges.attachIntegrations(() => integrations.changed());
   // Personal extensions: seed the workspace, compile what is there, watch it
@@ -815,6 +824,7 @@ export async function createServices(
     saidPolicies,
     placed,
     emit,
+    audit: org.telemetry,
   });
   browsersThere = browserData?.there;
   const taskCommands = await openTaskChannel({

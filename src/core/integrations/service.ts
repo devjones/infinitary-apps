@@ -56,6 +56,7 @@ import {
 } from "./readerReach";
 import { type PlacedCall, placedLine, screenCall, stillHeld } from "./screenCall";
 import {
+  type IntegrationCallAudit,
   type IntegrationListen,
   IntegrationRefusal,
   type IntegrationsServiceOptions,
@@ -356,8 +357,15 @@ export class IntegrationsService {
     const checked = await this.checked(caller, name, action, input);
     if (!("spec" in checked)) return checked;
     const { row, view, spec, parsed } = checked;
+    const audit =
+      (at: { row: Row; view: IntegrationView; spec: IntegrationActionSpec }) =>
+      (approval: CallApproval, outcome: CallOutcome) =>
+        this.auditCall(caller, at.row, at.view.name, at.spec, parsed, approval, outcome);
     const unexplained = reasonRefusal(row, view.name, spec.name, this.callerKind(caller), reason);
-    if (unexplained) return unexplained;
+    if (unexplained) {
+      audit(checked)("none", "refused");
+      return unexplained;
+    }
     const asks = () =>
       keepAsk(
         {
@@ -372,9 +380,16 @@ export class IntegrationsService {
       runs || reader || caller.kind !== "task"
         ? undefined
         : await this.insideJob(caller.taskId, row, view.name, spec, parsed, reason);
-    if (!runs && !placed) return asks();
+    if (!runs && !placed) {
+      audit(checked)("none", "asked");
+      return asks();
+    }
     const at = placed ?? { row, view, spec };
     const { answer, unknown } = await this.run(at.row, at.view.name, at.spec.name, parsed, caller);
+    audit(at)(
+      placed ? "job" : reader ? "reader" : this.approvalOf(caller, row, spec, parsed),
+      callOutcome(answer, unknown),
+    );
     if (placed && caller.kind === "task")
       this.options.jobs?.note(caller.taskId, placedLine(placed, answer, unknown));
     if (answer.confirm)
@@ -391,6 +406,43 @@ export class IntegrationsService {
     return caller.kind === "firstmate" && spec.effect !== "reads" && !answer.refused
       ? { ...answer, ran: spec.effect }
       : answer;
+  }
+
+  /** Which yes `covered` found, first match first. */
+  private approvalOf(
+    caller: IntegrationCaller,
+    row: Row,
+    spec: IntegrationActionSpec,
+    input: unknown,
+  ): CallApproval {
+    if (this.allowed(row, spec)) return this.granted(row, spec) ? "always" : "place";
+    if (this.yeses.placeAllows(row.ref, spec, input)) return "place";
+    return caller.kind === "task" && this.yeses.taskAllows(caller.taskId, row.ref, spec, input)
+      ? "task"
+      : "none";
+  }
+
+  /** One call for the audit stream (docs/audit-stream.md). */
+  private auditCall(
+    caller: IntegrationCaller,
+    row: Row,
+    name: string,
+    spec: IntegrationActionSpec,
+    input: unknown,
+    approval: CallApproval,
+    outcome: CallOutcome,
+  ): void {
+    this.options.audit?.(caller, {
+      name: "integration.call",
+      kind: row.binding.kind,
+      connection: name,
+      action: spec.name,
+      effect: spec.effect,
+      caller: caller.kind,
+      approval,
+      outcome,
+      input,
+    });
   }
 
   /**
@@ -731,6 +783,15 @@ export class IntegrationsService {
       parsed.data,
       caller,
       confirmed,
+    );
+    this.auditCall(
+      caller,
+      row,
+      view.name,
+      spec,
+      parsed.data,
+      choice === "always" ? "captain-always" : choice === "task" ? "captain-task" : "captain-once",
+      callOutcome(answer, unknown),
     );
     if (answer.confirm) {
       const now = (this.options.now ?? Date.now)();
@@ -1786,4 +1847,14 @@ Do not repeat this call; read ${name} to check what happened first.`
       refused: "invalid",
     };
   }
+}
+
+type CallApproval = IntegrationCallAudit["approval"];
+type CallOutcome = IntegrationCallAudit["outcome"];
+
+/** How a call that ran ended: a place's own question asks rather than runs. */
+function callOutcome(answer: IntegrationAnswer, unknown: true | undefined): CallOutcome {
+  if (answer.confirm) return "asked";
+  if (unknown) return "unknown";
+  return answer.refused ? "refused" : "ran";
 }

@@ -861,7 +861,10 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
           tasks: placedTasks,
           ...(placedClaudePolicy ? { placedClaudePolicy } : {}),
           ...(orgTelemetry
-            ? { watchFactories: (factories) => orgTelemetry.factories(factories) }
+            ? {
+                watchFactories: (factories) => orgTelemetry.factories(factories),
+                audit: orgTelemetry,
+              }
             : {}),
           load: loadLine,
           leftBehind,
