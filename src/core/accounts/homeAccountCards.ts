@@ -1,25 +1,22 @@
 import type { FmEvent } from "@shared/events";
 import type { computerPortOf } from "../computers/computers";
-import type { DeviceSetup } from "../devices/deviceSetup";
 import type { HomeDevices } from "../devices/homeDevices";
 import type { CrewSupervisor } from "../orchestrator/crewSupervisor";
 import type { FirstmateAgent } from "../orchestrator/firstmateAgent";
 import type { OfferAnswers } from "../orchestrator/offerAnswers";
 import type { Ticker } from "../orchestrator/ticker";
 import type { AccountVault } from "../pi/accountVault";
-import { accountKey } from "../placed/placedAccounts";
 import type { PlacedSessions } from "../placed/placedSessions";
 import type { HomeQuota } from "../quota/homeQuota";
 import { syncSignInAgainCards } from "../quota/needsReauth";
 import type { HomeRouting } from "../routing/homeRouting";
-import type { PlacedWorkScores } from "../routing/placedWork";
 import type { TaskService } from "../tasks/taskService";
 import { startHomeClaudeCards } from "./homeClaudeCards";
 
 /**
  * The home's account cards on every computer - the Claude account cards and
  * the sign-in-again card (docs/claude-client.md, docs/quota.md) - and what a
- * cut-off, a changed login or a computer's own sign-ins set off as they change.
+ * cut-off or a changed login sets off as it changes.
  */
 export function startHomeAccountCards({
   deviceSignIns,
@@ -36,17 +33,13 @@ export function startHomeAccountCards({
   homeQuota,
   firstmate,
   scheduleWorkPresentation,
-  placedWork,
-  onDeviceCredits,
-  deviceSetup,
-  homeDevices,
 }: {
-  deviceSignIns: Pick<HomeDevices["signIns"], "view" | "lastSaid">;
+  deviceSignIns: Pick<HomeDevices["signIns"], "view">;
   computerPort: ReturnType<typeof computerPortOf>;
   homeRouting: Pick<HomeRouting, "selectors">;
   tasks: TaskService;
   placed: Pick<PlacedSessions, "accountOf">;
-  supervisor: Pick<CrewSupervisor, "moves" | "cards" | "facts" | "reconcileCutOffs" | "placement">;
+  supervisor: Pick<CrewSupervisor, "moves" | "cards" | "facts" | "reconcileCutOffs">;
   ticker: Ticker;
   router: HomeRouting["router"];
   broadcastEvent: (event: FmEvent) => void;
@@ -58,10 +51,6 @@ export function startHomeAccountCards({
   homeQuota: Pick<HomeQuota, "forgetLogin" | "readerChanged" | "limitRefused">;
   firstmate: Pick<FirstmateAgent, "onCutOffChanged">;
   scheduleWorkPresentation: (trigger?: string) => void;
-  placedWork: Pick<PlacedWorkScores, "observe">;
-  onDeviceCredits: (deviceId: string) => void;
-  deviceSetup: Pick<DeviceSetup, "signInsChanged">;
-  homeDevices: Pick<HomeDevices, "attachSignIns">;
 }) {
   const claudeCardIds = () => deviceSignIns.view().map((computer) => computer.deviceId);
   const claudeCards = startHomeClaudeCards({
@@ -101,22 +90,5 @@ export function startHomeAccountCards({
   vault.onLoginChange((accountId) => homeQuota.forgetLogin(accountId));
   vault.onAllowanceReaderChange((accountId) => homeQuota.readerChanged(accountId));
   vault.onCustomLimitRefused((accountId) => homeQuota.limitRefused(accountId));
-  // So is one a computer that runs work names on its own sign-ins; its
-  // setup card reads them too, and a task waiting for a sign-in there
-  // starts now rather than at the next tick.
-  homeDevices.attachSignIns(
-    (deviceId) => {
-      const reading = deviceSignIns.lastSaid(deviceId)?.quota;
-      if (reading) placedWork.observe(deviceId, reading);
-      onDeviceCredits(deviceId);
-      scheduleWorkPresentation("device-sign-ins");
-      supervisor.reconcileCutOffs();
-      deviceSetup.signInsChanged(deviceId);
-      supervisor.placement.deviceSignInsChanged(deviceId);
-      syncClaudeCards();
-      syncSignInAgain();
-    },
-    (deviceId, accountId) => claudeCards.signInEnded(accountKey(deviceId, accountId)),
-  );
   return { claudeCards, syncClaudeCards, syncSignInAgain };
 }

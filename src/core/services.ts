@@ -79,6 +79,7 @@ import { attachComputerNotices } from "./placed/computerNotices";
 import { startHomeFseventsd } from "./placed/homeFseventsd";
 import { servePlacedToCrew } from "./placed/homePlacedCrew";
 import { startHomePlacedSessions } from "./placed/homePlacedSessions";
+import { accountKey } from "./placed/placedAccounts";
 import type { PlacedBrowsers } from "./placed/placedBrowsers";
 import { shellGroupsOf } from "./placed/shellGroups";
 import { startHomePlugins } from "./plugins/homePlugins";
@@ -1326,11 +1327,24 @@ export async function createServices(
     homeQuota,
     firstmate,
     scheduleWorkPresentation: (trigger) => scheduleWorkPresentation(trigger),
-    placedWork,
-    onDeviceCredits: (deviceId) => onDeviceCredits(deviceId),
-    deviceSetup,
-    homeDevices,
   });
+  // The sign-ins a computer that runs work names on its own are heard now; its
+  // setup card reads them too, and a task waiting for a sign-in there
+  // starts now rather than at the next tick.
+  homeDevices.attachSignIns(
+    (deviceId) => {
+      const reading = deviceSignIns.lastSaid(deviceId)?.quota;
+      if (reading) placedWork.observe(deviceId, reading);
+      onDeviceCredits(deviceId);
+      scheduleWorkPresentation("device-sign-ins");
+      supervisor.reconcileCutOffs();
+      deviceSetup.signInsChanged(deviceId);
+      supervisor.placement.deviceSignInsChanged(deviceId);
+      syncClaudeCards();
+      syncSignInAgain();
+    },
+    (deviceId, accountId) => claudeCards.signInEnded(accountKey(deviceId, accountId)),
+  );
   firstmate.pokeInbox();
   // Models a read brought in or took away, seeded and said once each (modelNews.ts).
   const reconcileActivation = () =>
