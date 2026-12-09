@@ -956,6 +956,8 @@ describe("the declared heavy-run line through its native command", () => {
       await expect.poll(a.output).toContain("started");
       const b = start("B", "6");
       started.push(b);
+      // B must join before C, or C's claim can reach the line first and stand ahead of it.
+      await expect.poll(b.errors).toContain("state: waiting");
       const c = start("C", "4");
       started.push(c);
       await expect.poll(c.errors).toContain("reason: line");
