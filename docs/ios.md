@@ -195,6 +195,9 @@ Both choices live on Settings' Your computer page, opened from Settings, Command
 Out of reach, Your computer also offers Take over with each computer that can run the first mate, whose Can run your first mate is on and so keeps a copy of the record, as the welcome lists them, which asks one to take over after Face ID or the passcode (`PhoneTakeOverSection.swift`, `PhoneTakeOver.swift`; `docs/devices.md`, "Taking over from a phone").
 The phone adds no switch of its own: it shows the same words as the computer's window ("Another computer that can run your first mate can take over while MacBook Pro is out of reach."), and Settings -> Devices on the computer keeps the four switches.
 The phone then follows the home to the computer that took over by its higher number, and refuses the old home's lower number and a second home with the same number; a refused home is never heard, so the words leave Live once the computer has been quiet for 20 seconds.
+A removal close, or the removal frame before it (`removal-notice`, `docs/connection.md` "Closing"), or repeated authenticated refusal clears cards and feed and forgets that computer; with no other computer kept it offers joining with a new link on a screen shaped like the first one, with one prominent Join again.
+A failed address with no HTTP response does not erase an earlier authenticated refusal; a welcome or a different HTTP response does.
+Neither reconnection nor discovery queues or retries a mutation.
 
 ### Moving the first mate
 
@@ -206,9 +209,7 @@ A lost answer is not sent again, and the Ready list then names the phone as not 
 Out of reach, Your computer also offers **Reach it at another address**, as a computer's own window does under its Controlling row (`docs/view.md`, "Out of reach: another address"; `PhoneReachAnotherSection.swift`): a field and **Try it**, where a host alone takes port 47623 and `host:port` or `[v6]:port` stand as typed (`PhoneMoveReach.typed`).
 Try it dials that address once, pinned to the kept pin; only an address where the computer answered with that key is kept, first in the paired record's addresses ahead of every address kept before, as a move's frame orders them (`PhoneHomeMove.followed`), and the phone dials again at once.
 Another computer's key, no answer or text that names no address keeps nothing, and a line under the field says which.
-A removal close, or the removal frame before it (`removal-notice`, `docs/connection.md` "Closing"), or repeated authenticated refusal clears cards and feed and forgets that computer; with no other computer kept it offers joining with a new link on a screen shaped like the first one, with one prominent Join again.
-A failed address with no HTTP response does not erase an earlier authenticated refusal; a welcome or a different HTTP response does.
-Neither reconnection nor discovery queues or retries a mutation.
+Once the phone is in reach there, it gives that computer the address by `inf:devices:added-address:add` when its welcome lists `home-added-addresses`, as a window does; a lost answer is not sent again.
 
 ### Smooth while the crew works
 
