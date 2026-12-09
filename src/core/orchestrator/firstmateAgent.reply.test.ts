@@ -795,3 +795,50 @@ describe("FirstmateAgent reply line", () => {
     });
   });
 });
+
+/**
+ * The task's ask: the Firstmate's reply shows as its words arrive, in the
+ * reply line's place, before the turn ends; marks never show, and the turn's
+ * own line still closes it.
+ */
+describe("FirstmateAgent words so far", () => {
+  const writing = (events: FmEvent[]) =>
+    events.flatMap((event) => (event.type === "firstmate_writing" ? [event] : []));
+
+  it("sends the words so far beside the newest message as they arrive, then the reply line", async () => {
+    const f = setup({ silent: true });
+    await f.agent.converse("how is the build going?");
+    const askId = f.tasks.capture.latestAskId();
+    expect(askId).toBeDefined();
+    f.session.emitDelta("Looking ");
+    f.session.emitDelta(`now. <emo`);
+    f.session.emitDelta(`te>salute</emote> It is green.`);
+    expect(writing(f.events)).toEqual([
+      { type: "firstmate_writing", askId, text: "Looking" },
+      { type: "firstmate_writing", askId, text: "Looking now." },
+      { type: "firstmate_writing", askId, text: "Looking now. It is green." },
+    ]);
+    for (const event of writing(f.events)) expect(fmEventSchema.parse(event)).toEqual(event);
+    f.session.emitTurnEnd(`Looking now. ${emoteMark("salute")} It is green.`);
+    f.session.resolveNextPrompt();
+    await vi.waitFor(() => expect(f.agent.isBusy()).toBe(false));
+    const reply = f.events.findIndex((event) => event.type === "firstmate_reply");
+    const lastWords = f.events.findLastIndex((event) => event.type === "firstmate_writing");
+    expect(reply).toBeGreaterThan(lastWords);
+    expect(f.tasks.capture.lastTurn()?.reply?.text).toBe("Looking now. It is green.");
+    f.agent.dispose();
+    f.db.close();
+  });
+
+  it("sends nothing for a turn that has not read the newest message", async () => {
+    const f = setup({ silent: true });
+    f.session.holdSteers();
+    await f.agent.converse("first, how is the build?");
+    await f.agent.converse("and the docs?");
+    // The running turn has not read the second message yet: its words are the first's.
+    f.session.emitDelta("Still on the build.");
+    expect(writing(f.events)).toEqual([]);
+    f.agent.dispose();
+    f.db.close();
+  });
+});

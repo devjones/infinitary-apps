@@ -60,6 +60,7 @@ import {
   keptMessageWords,
 } from "./seat";
 import { digestEntry, digestFor, keepDigest } from "./seatDigest";
+import { SourceFactsRead } from "./sourceFactsRead";
 import type { TagSuggestionFacts } from "./tagSuggestionNote";
 import { receiptOf, TakeBacks } from "./takeBack";
 import { batchWakeKind, captainTurn, captainTurnRef, renderWake, type TypedWake } from "./wakes";
@@ -154,6 +155,8 @@ export class FirstmateAgent {
   private readonly seat: FirstmateSeat;
   /** What each turn's context block carries, and what this model context has read of it. */
   private readonly context: FirstmateContext;
+  /** The app's own source facts, read behind a captain's turn (`./sourceFactsRead`). */
+  private readonly sourceRead: SourceFactsRead;
   /** When the inbox lane drains, and which wakes one turn of it serves. */
   private readonly lane: FirstmateLane;
   /** What the rolling session's events do to the running turn. */
@@ -271,6 +274,7 @@ export class FirstmateAgent {
     const now = options.now;
     this.now = now ? () => now() : () => Date.now();
     this.context = new FirstmateContext(options, this.turn, this.now);
+    this.sourceRead = new SourceFactsRead(options.selfSourceFactsAsync, options.selfSourceStamp);
     this.seat = new FirstmateSeat(options, {
       running: () => this.running,
       tools: (answerWhole) => buildFirstmateTools(this.toolHost(), answerWhole),
@@ -334,6 +338,7 @@ export class FirstmateAgent {
       pictures: this.pictures,
       announceLimitCut: () => this.announceLimitCut(),
       beginOriginTurn: (origin, canCreate) => this.beginOriginTurn(origin, canCreate),
+      sourceFacts: () => this.sourceRead.fresh(),
       runTurn: (...turn) => this.runTurn(...turn),
       drain: () => this.drainInbox(),
     });
@@ -496,11 +501,12 @@ export class FirstmateAgent {
       this.delivery.endTurn({ asks: [ask.id], held: true, unread: [] });
       return;
     }
-    // Source validation can outlive an idle model change or an inbox drain.
-    // Acquire the attachment only after it finishes, as drainInbox does, so
-    // neither a steer nor admission retains a conversation replaced meanwhile.
+    // The first source read can outlive an idle model change or an inbox
+    // drain. Acquire the attachment only after it finishes, as drainInbox
+    // does, so neither a steer nor admission retains a conversation replaced
+    // meanwhile; later turns take the newest read at once.
     const sourceFacts = this.options.selfSourceFactsAsync
-      ? await this.options.selfSourceFactsAsync()
+      ? await this.sourceRead.forCaptain()
       : undefined;
     if (this.disposed || this.takeBacks.dropped(ask.id)) return;
     const session = await this.seat.ensureSession();
@@ -820,6 +826,12 @@ export class FirstmateAgent {
   private notifyCaptainChoice(wake: TypedWake, ref?: string): void {
     this.options.inbox.enqueue(FIRSTMATE_RECIPIENT, wake, ref, "captain");
     void this.drainInbox();
+  }
+
+  startDeliveryAtBoot(): void {
+    this.pokeInbox();
+    // Warm the source facts so the captain's first message does not wait for the walk.
+    void this.sourceRead.fresh();
   }
 
   /** A delivery-attempt poke (boot, the supervisor's shared tick). */
@@ -1370,6 +1382,7 @@ export class FirstmateAgent {
     this.takeBacks.ended(readAsks);
     this.turn.pendingReads = [];
     this.turn.read.clear();
+    this.sourceRead.turnEnded();
     // A cut-off pauses the seat now, not when the next row falls due.
     if (pausing) void this.admitAfterCutOff();
     else void this.drainInbox();

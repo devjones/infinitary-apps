@@ -2,6 +2,7 @@ import { frameServedInput, type ServedSegmentInput } from "@shared/servedFrame";
 import { withAppToolWords } from "../axi/appToolWords";
 import type { CaptainInputPlace } from "../devices/captainPlaces";
 import { classifyInboxBatch, type KnowledgeOrigin } from "../knowledge/origin";
+import type { SelfSourceFacts } from "../selfSource/resolve";
 import type { ModelSession } from "../session/session";
 import { FIRSTMATE_RECIPIENT, type InboxRow, WAKE_COALESCE_MS } from "../storage/inboxStore";
 import type { AnswerDeliveryCheck } from "./answerDeliveryCheck";
@@ -93,6 +94,8 @@ export type FirstmateLaneHost = {
   ): Promise<void>;
   /** The coalescing re-poke drains through the agent's own `drainInbox`, as every other drain does. */
   drain(): Promise<void>;
+  /** The app's own source facts, read now (`./sourceFactsRead`). */
+  sourceFacts(): Promise<SelfSourceFacts | undefined>;
 };
 
 /**
@@ -168,8 +171,9 @@ export class FirstmateLane {
       return;
     }
     this.clearCoalesceTimer();
+    // Without a source reader the drain goes on in the same tick, as turn order relies on.
     const sourceFacts = this.host.options.selfSourceFactsAsync
-      ? await this.host.options.selfSourceFactsAsync()
+      ? await this.host.sourceFacts()
       : undefined;
     if (this.host.disposed() || this.host.running()) return;
     // A quit that lands while the drain waits ends it before it reads the
