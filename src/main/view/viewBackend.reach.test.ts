@@ -149,10 +149,14 @@ it("answers a Tailscale address reached only through this Mac's own built-in Tai
     await once(stream, "connect");
     return stream;
   };
-  const { invoked, ask } = windowOnThisMac({ dialTailscale });
+  // This Mac has no route to the Tailscale range of its own, as without the Tailscale app.
+  const reachDial = async () => {
+    throw new Error("connect EHOSTUNREACH");
+  };
+  const { invoked, ask } = windowOnThisMac({ dialTailscale, reachDial });
   try {
     ask([{ addresses: [tailscaleAt], pin: mini.pin }]);
-    await expect.poll(() => invoked.length, { timeout: 8_000 }).toBe(1);
+    await expect.poll(() => invoked.length, { timeout: 4_000 }).toBe(1);
     expect(dialed).toEqual([tailscaleAt]);
     expect(invoked).toEqual([
       {

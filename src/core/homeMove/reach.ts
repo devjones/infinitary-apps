@@ -173,9 +173,9 @@ function dialWhy(caught: unknown): HomeDialWhy {
  * computer that runs work answering `inf:home:dial`, or a window answering
  * `inf:devices:reach`, dials every address it was asked at once, pinned to
  * the pin the home sent, and answers each with why where that key did not
- * answer. A Tailscale address that does not answer directly is dialed again
- * through `throughTailscale`, the device's own built-in Tailscale while it
- * runs, as it reaches the first mate there after the move.
+ * answer. A Tailscale address is dialed through `throughTailscale` too, the
+ * device's own built-in Tailscale while it runs, as it reaches the first mate
+ * there after the move.
  */
 export async function answerDial(
   ask: HomeDialAsk,
@@ -185,22 +185,56 @@ export async function answerDial(
 ): Promise<HomeDialAnswer> {
   const addresses = await Promise.all(
     ask.addresses.map(async (address) => {
-      try {
-        await dial(address, ask.pin, timeoutMs);
-        return { address };
-      } catch (caught) {
-        const why = await againThroughTailscale(
-          address,
-          ask.pin,
-          caught,
-          timeoutMs,
-          throughTailscale,
-        );
-        return why ? { address, why } : { address };
-      }
+      const why = await dialEitherWay(address, ask.pin, dial, timeoutMs, throughTailscale);
+      return why ? { address, why } : { address };
     }),
   );
   return { addresses };
+}
+
+/**
+ * One address of a device's answer, within one dial's `timeoutMs`: the home
+ * waits for a device only that long and the way there and back
+ * (`DEVICE_REACH_WAIT_MS`), so a Tailscale address is dialed directly and
+ * through `throughTailscale` side by side, never one after the other, and a
+ * way still dialing at the end counts as no answer; the Tailscale way's
+ * helper may first have to start. Null once either way answered; otherwise
+ * why, another key's answer on either way first.
+ */
+function dialEitherWay(
+  address: string,
+  pin: string,
+  dial: ReachDial,
+  timeoutMs: number,
+  throughTailscale: ReachDial | null | undefined,
+): Promise<HomeDialWhy | null> {
+  const ways = [dial];
+  if (throughTailscale && isTailscaleDialTarget(address)) ways.push(throughTailscale);
+  return new Promise((resolve) => {
+    const failed: unknown[] = [];
+    let done = false;
+    const finish = (why: HomeDialWhy | null) => {
+      if (done) return;
+      done = true;
+      clearTimeout(deadline);
+      resolve(why);
+    };
+    const verdict = (): HomeDialWhy => {
+      if (failed.some((caught) => caught instanceof HomeKeyMismatchError)) return "other-key";
+      return failed[0] === undefined ? "no-answer" : dialWhy(failed[0]);
+    };
+    const deadline = setTimeout(() => finish(verdict()), timeoutMs);
+    deadline.unref?.();
+    ways.forEach((way, index) => {
+      way(address, pin, timeoutMs).then(
+        () => finish(null),
+        (caught: unknown) => {
+          failed[index] = caught ?? new Error("The dial failed.");
+          if (ways.every((_, at) => failed[at] !== undefined)) finish(verdict());
+        },
+      );
+    });
+  });
 }
 
 /** A window's answer to `inf:devices:reach`, asked by the home over `inf:view:ask`. */

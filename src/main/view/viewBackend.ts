@@ -18,7 +18,12 @@ import { computerName } from "@core/devices/computerName";
 import { dialHome } from "@core/devices/dial";
 import { HomeLink, type HomeLinkOptions, type HomeLinkState } from "@core/devices/homeLink";
 import type { Joined, JoinedHome } from "@core/devices/joinedHome";
-import { answerReachAsk, pinnedReach, pinnedReachThrough } from "@core/homeMove/reach";
+import {
+  answerReachAsk,
+  pinnedReach,
+  pinnedReachThrough,
+  type ReachDial,
+} from "@core/homeMove/reach";
 import type { HostNotifications } from "@core/host";
 import { hostPlatform } from "@core/platform";
 import type { FreshAuthentication } from "@core/secrets/approvals";
@@ -333,6 +338,12 @@ export type ViewBackendOptions = {
   find?: () => Promise<readonly string[]>;
   /** Dials a Tailscale target through this computer's built-in Tailscale device when saved addresses fail. */
   dialTailscale?: (target: string, timeoutMs: number) => Promise<Socket>;
+  /**
+   * How this window dials directly for your devices' check before a move
+   * (`inf:devices:reach`); `pinnedReach` unless a test stands in a network
+   * that does not route there.
+   */
+  reachDial?: ReachDial;
   /** This computer's built-in Tailscale controller, answered remotely when another controlling app toggles it. */
   localTailscale?: Pick<ClientTailscaleDialer, "status" | "setEnabled" | "logout" | "subscribe">;
   /**
@@ -664,7 +675,7 @@ export class ViewBackend {
                 : asked === "inf:devices:reach"
                   ? answerReachAsk(
                       args,
-                      pinnedReach,
+                      options.reachDial ?? pinnedReach,
                       options.dialTailscale ? pinnedReachThrough(options.dialTailscale) : null,
                     )
                   : WINDOW_ONLY_CHANNELS.has(asked)

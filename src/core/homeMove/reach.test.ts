@@ -229,6 +229,19 @@ describe("the reach check before a move", () => {
       await answerDial({ ...tailnetAsk, pin: another.pin }, unrouted, 1_000, throughTailscale),
     ).toEqual({ addresses: [{ address: tailscaleAt, why: "other-key" }] });
 
+    // Both ways run side by side within one dial's time, the home's wait for a device:
+    // a Tailscale way still starting at the end leaves the direct way's reason, and a
+    // direct way that never answers does not hold back the Tailscale way's answer.
+    const starting: ReachDial = () => new Promise(() => {});
+    const before = Date.now();
+    expect(await answerDial(tailnetAsk, unrouted, 1_000, starting)).toEqual({
+      addresses: [{ address: tailscaleAt, why: "refused" }],
+    });
+    expect(Date.now() - before).toBeLessThan(2_000);
+    expect(await answerDial(tailnetAsk, starting, 1_000, throughTailscale)).toEqual({
+      addresses: [{ address: tailscaleAt }],
+    });
+
     // Its helper restarting ends the listen there; the next check listens again.
     await minisTailnet.close();
     await minisTailnet.startIfEnabled();

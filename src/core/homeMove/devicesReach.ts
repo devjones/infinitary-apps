@@ -21,7 +21,11 @@ import {
  * answered. A device that cannot be asked, a phone among them, is not checked.
  */
 
-/** How long the old home waits for a device's answer: its dials' 5 seconds, and the way there and back. */
+/**
+ * How long the old home waits for a device's answer: its dials' 5 seconds, a
+ * Tailscale address's two ways side by side within them (`answerDial`), and
+ * the way there and back.
+ */
 export const DEVICE_REACH_WAIT_MS = 10_000;
 
 /** What one device found: an address that answered with that computer's key, none, or not asked. */
