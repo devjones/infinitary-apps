@@ -350,6 +350,7 @@ export async function startPhoneHome(
     field: "",
     carried: "",
     topBar: "",
+    revising: "",
   };
   // INF-6136: the top bar card's task and story, which its revision reuses.
   let topBarRevision:
@@ -1817,6 +1818,39 @@ export async function startPhoneHome(
             added,
             offerId: shown?.offerId ?? null,
             messages: core.services.supervisor.cards.thread(cardIDs.flip),
+          };
+          break;
+        }
+        // INF-10375: a card with a question and a button inside its body, which the first mate revises twice: once
+        // only its title, once its body. Each revision is a new offer, so a press after it must carry the new one.
+        case "POST revising-card":
+        case "POST revising-card-retitle":
+        case "POST revising-card-rebody": {
+          if (command === "revising-card") await clearPhoneCards(core);
+          const title =
+            command === "revising-card" ? "Pick the survey day" : "Pick the survey day for this week";
+          const added =
+            command === "revising-card-rebody" ? "<p>The survey boat is free on both days.</p>" : "";
+          cardIDs.revising = core.services.supervisor.addFirstmateCard({
+            id: "phone-revising",
+            title,
+            body: `<p>Choose the day the survey boat goes out.</p>${added}
+            <fieldset><legend>Survey day</legend>
+            <label><input type="radio" name="day" value="monday"> Monday</label>
+            <label><input type="radio" name="day" value="tuesday"> Tuesday</label></fieldset>
+            <button data-inf-action="go">Start from the body</button>`,
+            actions: [
+              { id: "go", label: "Start the survey", default: true },
+              { id: "wait", label: "Wait" },
+            ],
+          });
+          core.services.supervisor.cards.closeOut({ kind: "firstmate" }, "turn-end");
+          core.services.supervisor.cards.flushBroadcast();
+          result = {
+            title,
+            offerId:
+              core.services.supervisor.cards.snapshot().find((card) => card.id === cardIDs.revising)
+                ?.offerId ?? null,
           };
           break;
         }
