@@ -59,6 +59,10 @@ A task split into parts lists its parts under it.
 Once one of its parts starts, the task lists under Working, with its open parts under it.
 A queued task keeps its Queued mark there, while a task in your backlog whose parts do the work takes the mark of its most pressing open part, such as Waiting on you while a part's card waits.
 
+While a task is open or working, an urgent, high or low priority adds a mark beside its status mark: <svg class="task-mark task-mark-hot" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 8.5 8 4.5 12 8.5 M4 12.5 8 8.5 12 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg> **Urgent**, <svg class="task-mark" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 10 8 6 12 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg> **High**, <svg class="task-mark task-mark-dim" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6 8 10 12 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg> **Low**.
+A task at normal priority shows none.
+Its board tile and its cards show the same mark, its record names its priority, and resting the pointer on the mark shows its word.
+
 To read a task's status and its reason in words, rest the pointer on its row, or move to the row with the keyboard.
 
 ## The task board

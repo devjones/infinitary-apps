@@ -125,6 +125,7 @@ struct PhoneTaskRecord: View {
                         .foregroundStyle(PhoneRecord.reasonTone(status.reason) == "plain" ? PhoneTheme.secondary : PhoneTheme.muted)
                         .fixedSize(horizontal: false, vertical: true).accessibilityIdentifier("task-record-reason")
                 }
+                if let priority = PhoneTaskList.priority(task) { PhoneTaskPriorityMark(level: priority) }
                 Text(task.key).font(PhoneFont.mono).foregroundStyle(PhoneTheme.muted).lineLimit(1)
                     .frame(maxWidth: .infinity, alignment: .leading).accessibilityIdentifier("task-record-key")
             }

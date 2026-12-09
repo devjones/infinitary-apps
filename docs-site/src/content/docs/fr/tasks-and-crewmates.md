@@ -5,7 +5,7 @@ source:
   "#where-a-task-stands":
     "efaed21c967abc09"
   "#the-mark-beside-each-task":
-    "031faab8fbe2762e"
+    "f0596348a17fd7f0"
   "#the-task-board":
     "3e251e34b174a872"
   "#a-tasks-card":
@@ -87,6 +87,10 @@ Par exemple, une tâche de la réserve sur cet ordinateur affiche <svg class="ta
 Une tâche découpée en parties liste ses parties en dessous.
 Dès que l’une de ses parties démarre, la tâche se range sous En cours, avec ses parties ouvertes en dessous.
 Une tâche en attente y garde la marque En attente, tandis qu’une tâche de la réserve dont les parties font le travail prend la marque de sa partie ouverte la plus urgente, comme En attente de vous pendant que la carte d’une partie attend.
+
+Tant qu'une tâche est ouverte ou en cours, une priorité urgente, haute ou basse ajoute une marque à côté de sa marque d'état : <svg class="task-mark task-mark-hot" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 8.5 8 4.5 12 8.5 M4 12.5 8 8.5 12 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg> **Urgente**, <svg class="task-mark" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 10 8 6 12 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg> **Haute**, <svg class="task-mark task-mark-dim" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6 8 10 12 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg> **Basse**.
+Une tâche de priorité normale n'en montre aucune.
+Sa tuile sur le tableau et ses cartes montrent la même marque, sa fiche nomme sa priorité, et laisser le pointeur sur la marque montre son mot.
 
 Pour lire en toutes lettres l’état d’une tâche et sa raison, laissez le pointeur sur sa ligne, ou placez-vous sur la ligne avec le clavier.
 

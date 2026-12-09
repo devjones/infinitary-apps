@@ -161,6 +161,7 @@ describe("the shared task facts", () => {
       "reasoning",
       "change",
       "checks",
+      "priority",
       "review",
       "reason",
       "why",
@@ -220,7 +221,17 @@ describe("the shared task facts", () => {
         review: null,
       },
       browser: null,
+      priority: null,
     });
+  });
+
+  // The captain's approved plan for showing priority: the crew summary names
+  // a priority other than normal as the record does.
+  it("names an urgent, high or low priority in the record's words, and none at normal", () => {
+    expect(taskFactsOf(detail({ priority: 0 }), names).priority).toBe("Urgent");
+    expect(taskFactsOf(detail({ priority: 1 }), names).priority).toBe("High");
+    expect(taskFactsOf(detail({ priority: 3 }), names).priority).toBe("Low");
+    expect(taskFactsOf(detail({ priority: 2 }), names).priority).toBeNull();
   });
 
   it("keeps the words of Now that name its pull request, so a surface that takes clicks links them", () => {

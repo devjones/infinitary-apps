@@ -5,7 +5,7 @@ source:
   "#where-a-task-stands":
     "efaed21c967abc09"
   "#the-mark-beside-each-task":
-    "031faab8fbe2762e"
+    "f0596348a17fd7f0"
   "#the-task-board":
     "3e251e34b174a872"
   "#a-tasks-card":
@@ -87,6 +87,10 @@ description: 작업이 무엇인지, 백로그에서 완료까지 어떻게 진�
 여러 부분으로 나눈 작업은 그 아래에 부분들을 보여 줘요.
 부분 중 하나가 시작되면 작업은 작업 중 아래에 나타나고, 열린 부분들이 그 아래에 보여요.
 대기 중인 작업은 그곳에서도 대기 중 표시를 유지하고, 부분들이 일을 하는 백로그 작업은 열린 부분 중 가장 급한 부분의 표시를 보여 줘요. 예를 들어 한 부분의 카드가 기다리는 동안에는 선장님을 기다림 표시를 보여요.
+
+작업이 열려 있거나 진행 중인 동안, 우선순위가 긴급, 높음, 낮음이면 상태 표시 옆에 표시가 붙습니다: <svg class="task-mark task-mark-hot" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 8.5 8 4.5 12 8.5 M4 12.5 8 8.5 12 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg> **긴급**, <svg class="task-mark" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 10 8 6 12 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg> **높음**, <svg class="task-mark task-mark-dim" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6 8 10 12 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg> **낮음**.
+우선순위가 보통인 작업에는 붙지 않습니다.
+보드의 타일과 카드에도 같은 표시가 붙고, 기록에는 우선순위가 나오며, 표시 위에 포인터를 올리면 그 말이 보입니다.
 
 작업의 상태와 그 이유를 글로 읽으려면, 그 줄에 포인터를 올리거나 키보드로 그 줄로 이동하세요.
 

@@ -299,17 +299,18 @@ describe("the task board's lanes", () => {
 });
 
 describe("a tile's one dim word", () => {
-  it("names blocked, held, urgent, a filing's origin, then a lone child's parent", () => {
+  // The captain's approved plan for showing priority: urgent leaves the dim
+  // word for its own mark beside the key, so the word goes on to what follows.
+  it("names blocked, held, a filing's origin, then a lone child's parent, never urgent", () => {
     const flags = task().flags;
     expect(tileWordOf(task({ flags: { ...flags, blocked: true }, priority: 0 }), "WEB-7")).toBe(
       "blocked",
     );
     expect(tileWordOf(task({ flags: { ...flags, held: true }, priority: 0 }), null)).toBe("held");
-    expect(tileWordOf(task({ priority: 0, foundOn: "FI3-9" }), null)).toBe("urgent");
+    expect(tileWordOf(task({ priority: 0, foundOn: "FI3-9" }), null)).toBe("found on FI3-9");
     expect(tileWordOf(task({ foundOn: "FI3-9" }), "WEB-7")).toBe("found on FI3-9");
     expect(tileWordOf(task({ status: "done" }), "WEB-7")).toBe("part of WEB-7");
-    // Done work is never urgent.
-    expect(tileWordOf(task({ status: "done", priority: 0 }), null)).toBe("");
+    expect(tileWordOf(task({ status: "active", priority: 0 }), null)).toBe("");
   });
 
   // The captain's answer on INF-8452's review: "Show it under Working, marked

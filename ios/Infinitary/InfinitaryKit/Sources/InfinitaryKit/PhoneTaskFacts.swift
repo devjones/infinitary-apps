@@ -60,6 +60,8 @@ public struct PhoneTaskFacts: Sendable {
     public let reasoning: String?
     public let reason: String?
     public let delivery: Delivery?
+    /// Its priority in words (the Mac's `taskPriorityWords`), nil at normal: the summary's Priority cell.
+    public let priority: String?
 
     /// `unreadable`: the record's read failed, so the summary reads the board row as a record with no rows, as the desktop does.
     public init(_ task: PhoneTask, modelName: (String) -> String, unreadable: Bool = false) {
@@ -76,6 +78,7 @@ public struct PhoneTaskFacts: Sendable {
         reasoning = model == nil ? nil : task.reasoning.flatMap { Self.levelWords[$0.level] }
         reason = model == nil ? nil : task.reasoning.flatMap(Self.reasoningNote)
         delivery = Self.delivery(task)
+        priority = PhoneTaskList.Priority(number: task.priority)?.word
     }
 
     // MARK: Status

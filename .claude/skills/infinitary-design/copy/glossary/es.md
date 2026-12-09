@@ -133,6 +133,7 @@ A count in a message without a plural form sits after a colon ("nuevos: 3", "eli
 | Premium / Hard / Normal / Simple (a task's level), Difficulty | Premium / Difícil / Normal / Simple, Dificultad | How hard the task is, never a reasoning word. |
 | preset (keyboard) | preajuste | |
 | press (a button or key) | presionar | Chosen over "pulsar" as the more widely shared word; "pulsa Z" kept in one tight hint. |
+| priority: urgent / high / normal / low (a task's) | Urgente / Alta / Normal / Baja | The record's Priority cell and the priority mark's label; normal is never shown. |
 | project | proyecto | |
 | prompt (an automation's) | indicación | What the first mate is told on a schedule, as in "Indicación de la tarea"; never "prompt". |
 | provider | proveedor | |
