@@ -111,6 +111,7 @@ export type Reasons = Map<string, string[]>;
 const REQUESTED_FALLBACK = "targeted fallback a request runs";
 // The host's own cards: what it raises, threads and releases, whatever task wrote them.
 const HOST_CARD_PATHS = [
+  "src/shared/cardAnswers.ts",
   "src/shared/cardLeave.ts",
   "src/shared/cards.ts",
   "src/core/orchestrator/cardService.ts",
