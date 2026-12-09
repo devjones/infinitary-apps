@@ -113,7 +113,7 @@ A saved switch is ignored by a build without it, which sends no words.
 ## Errors, the heartbeat and kept batches
 
 An administrator's managed Claude Code setup (`readManagedReporting`) also gets what an organization needs to run the app on many computers, and only it: the person's own reporting connection and a company setup in the person's own Claude Code settings keep the rules above and get none of this.
-Each computer reads its own managed setup and sends its own errors and heartbeat there; `createOrgTelemetry` builds it the same way on every computer, from the home's `createServices` and the work mode's `startHelper`.
+Each computer reads its own managed setup and sends its own errors and heartbeat there; `createOrgTelemetry` builds it the same way on every computer, from the work mode's `startHelper` and, on the home, `homeOrgTelemetry` (`src/core/usageReport/homeUsageReport.ts`), which also wires the usage ledger and its report into `createServices`.
 A computer that runs work reads only the managed tier (`managedOnly`), needs no Claude Code sign-in, and sends no usage: the home keeps the ledger and sends every task's usage to its own managed setup.
 
 Errors are `infinitary.error` log events in Claude Code's event shape (a body naming the event, `event.name` `error` and `event.timestamp`), where the setup takes logs, batched for five seconds:

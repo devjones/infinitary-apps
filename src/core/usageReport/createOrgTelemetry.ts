@@ -4,7 +4,7 @@ import { OrgTelemetry, type OrgTelemetryOptions } from "./orgTelemetry";
 /**
  * The organization's signals on one computer (docs/usage-report.md, "Errors,
  * the heartbeat and kept batches"), built by this one function on every
- * computer: the home's `createServices` and the work mode's `startHelper`
+ * computer: the home's `homeOrgTelemetry` and the work mode's `startHelper`
  * both call it, with every option that carries a rule required.
  *
  * Each computer reads its own administrator's managed Claude Code setup and

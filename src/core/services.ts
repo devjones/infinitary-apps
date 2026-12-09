@@ -7,7 +7,6 @@ import { parseOfferingKey } from "@shared/modelSlots";
 import { desktopConventions } from "@shared/platform";
 import { BATCHED_PULL_REQUESTS_OFFER, FSEVENTSD_WATCH_OFFER } from "@shared/runbooks";
 import type { ComputerSignIns } from "@shared/signIns";
-import type { UsageWorkKind } from "@shared/usage";
 import { branchWorkGoesInto } from "@shared/workingBranch";
 import { startHomeAccountCards } from "./accounts/homeAccountCards";
 import { createOwnAccounts } from "./accounts/ownAccounts";
@@ -118,11 +117,10 @@ import { ActivityStore } from "./storage/activityStore";
 import { type CardResolution, CardStore } from "./storage/cardStore";
 import { assertSavedDataCompatible, openCheckedDatabase } from "./storage/db";
 import { DecisionStore } from "./storage/decisionStore";
-import { homeUsage, usageReads } from "./storage/homeUsage";
+import { usageReads } from "./storage/homeUsage";
 import { FIRSTMATE_RECIPIENT, InboxStore } from "./storage/inboxStore";
 import { JobStore } from "./storage/jobStore";
 import { SettingsStore } from "./storage/settingsStore";
-import { FIRSTMATE_USAGE_TASK_ID } from "./storage/usageStore";
 import { resolveTailscaleBinary } from "./tailscale/binary";
 import { TailscaleService } from "./tailscale/tailscaleService";
 import { CrewLiveText } from "./tasks/crewTranscript";
@@ -136,8 +134,7 @@ import { WorkPresentation } from "./tasks/workPresentation";
 import { DEV_STARTER_SETTING, readStarterSession } from "./update/devStarter";
 import { createInstalledUpdateChecker } from "./update/updateChecker";
 import { crewWorkFor } from "./update/updateWork";
-import { createOrgTelemetry } from "./usageReport/createOrgTelemetry";
-import { usageReportRoutes } from "./usageReport/usageConnection";
+import { homeOrgTelemetry } from "./usageReport/homeUsageReport";
 import { adoptBundledGit } from "./workspace/bundledGit";
 import { RepoRegistry } from "./workspace/repoRegistry";
 import { readProjectSshHosts, readSshHostNames, sshHostName } from "./workspace/sshHostName";
@@ -404,23 +401,7 @@ export async function createServices(
   const runNote = beginRunNote(paths.userData, {
     log: (line) => console.warn(`[inbox] ${line}`),
   });
-  // The organization's errors, heartbeat and kept batches (docs/usage-report.md,
-  // "Errors, the heartbeat and kept batches"); a task's kind of work is read
-  // from the ledger built below.
-  let workKindOf: (taskId: string) => UsageWorkKind | null = () => null;
-  const { telemetry: orgTelemetry, company: companyReport } = createOrgTelemetry({
-    dataDir: paths.userData,
-    version: host.app.version,
-    computer: "home",
-    policy: () => policy.current(),
-    lastRunEndedUnexpectedly: runNote.endedUnexpectedly,
-    roleOf: (owner) =>
-      owner === FIRSTMATE_USAGE_TASK_ID ? "firstmate" : tasks.get(owner) ? "crewmate" : "other",
-    workKindOf: (owner) => workKindOf(owner),
-    taskKeyOf: (owner) => tasks.get(owner)?.key ?? null,
-    managedSettings: standIns.managedClaudeSettings,
-  });
-  host.processesGone?.((gone) => orgTelemetry.processGone(gone));
+  const org = homeOrgTelemetry({ paths, host, policy, runNote, tasks, standIns });
   // A lane whose turn runs on a computer that runs work stays in flight:
   // that turn went on without this process (docs/helper.md).
   inbox.resetInFlight(
@@ -545,23 +526,22 @@ export async function createServices(
     ticker,
   });
   const { availableModels, slots, routableModels, router } = homeRouting;
-  const sessionFactories: SessionFactories = orgTelemetry.factories(
-    startHomeSessionFactories({
-      paths,
-      version: host.app.version,
-      clock: ticker,
-      jobs,
-      vault,
-      served,
-      antigravity,
-      loginFolders: claudeLoginFolders,
-      recordClaudeRateLimit: (accountId, reading) => recordClaudeRateLimit(accountId, reading),
-      onLimitRefused: (accountId) => homeQuota.limitRefused(accountId),
-      noteCutOff,
-      addBypassCard: () => supervisor.cards.hostCards.addClaudeBypassCard(),
-      ...(claudeWorkSettings ? { resolveWorkSettings: claudeWorkSettings } : {}),
-    }),
-  );
+  const homeFactories = startHomeSessionFactories({
+    paths,
+    version: host.app.version,
+    clock: ticker,
+    jobs,
+    vault,
+    served,
+    antigravity,
+    loginFolders: claudeLoginFolders,
+    recordClaudeRateLimit: (accountId, reading) => recordClaudeRateLimit(accountId, reading),
+    onLimitRefused: (accountId) => homeQuota.limitRefused(accountId),
+    noteCutOff,
+    addBypassCard: () => supervisor.cards.hostCards.addClaudeBypassCard(),
+    ...(claudeWorkSettings ? { resolveWorkSettings: claudeWorkSettings } : {}),
+  });
+  const sessionFactories: SessionFactories = org.telemetry.factories(homeFactories);
   // A clean copy `pnpm dev`'s starter started names its commit (docs/alpha.md, "Updates from source").
   const starterDir = host.app.packaged ? undefined : settingFrom(process.env, DEV_STARTER_SETTING);
   const starter = starterDir ? readStarterSession(starterDir.trim()) : null;
@@ -662,31 +642,11 @@ export async function createServices(
     runtimeFor: (accountId) => vault.runtimeFor(accountId),
     baseRuntime: auth.modelRuntime,
   });
-  // The report leaves from this computer, the one that keeps the ledger, so its own policy decides.
-  const usageRoutes = usageReportRoutes(
-    paths,
-    (taskId) => tasks.get(taskId),
-    crewmateTranscript,
-    companyReport,
-    {
-      locked: () => policy.current().effective.disableUsageConnection,
-      subscribe: (heard) => policy.subscribe(heard),
-    },
-  );
-  const { usageStore, costLimitStore, appCostLimitView, recordUsage, ...usage } = homeUsage(db, {
-    appLimit: () => settings.getTaskCostLimit(),
-    projectLimit: (repoId) => repos.get(repoId)?.costLimit,
-    isTask: (taskId) => tasks.get(taskId) !== undefined,
-    hearEvents: (hear) =>
-      eventSeam.attachUsageReport((event) => {
-        hear(event);
-        orgTelemetry.heard(event);
-      }),
-    keepReport: (signal, body) => orgTelemetry.keep(signal, body),
-    ...usageRoutes.facts,
-  });
-  workKindOf = (taskId) => usageStore.workKind(taskId);
-  void orgTelemetry.start();
+  const { usageRoutes, usageStore, costLimitStore, appCostLimitView, recordUsage, ...usage } =
+    org.usage(db, crewmateTranscript, eventSeam, {
+      appLimit: () => settings.getTaskCostLimit(),
+      projectLimit: (repoId) => repos.get(repoId)?.costLimit,
+    });
   taskFacts.cost = usage.taskCostOf;
   const { notifier, someoneHere } = startHomeNotifier({
     host,
@@ -1600,7 +1560,7 @@ export async function createServices(
       clearInterval(catalogInterval);
       // The daily read of each phone's box of letters (docs/phone-push.md, "Letters").
       notifier.stop();
-      return usageRoutes.stop(() => usage.usageReporter.stop().then(() => orgTelemetry.stop()));
+      return usageRoutes.stop(() => usage.usageReporter.stop().then(() => org.telemetry.stop()));
     },
     stopWorkPresentation: () => workPresentation.dispose(),
     supervisor,
