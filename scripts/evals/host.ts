@@ -775,6 +775,17 @@ export async function approvalHost(
         const task = tasks.resolve(String(args.task_id));
         return task?.status === "done" && task.closedReason === "answered" ? "success" : "refused";
       }
+      if (name === "emit_card" && typeof args.body !== "string" && typeof args.reply === "string") {
+        // A reply-only emit_card writes a line on the card's thread and leaves the card as it
+        // was, so its effect is that line in the real thread, never a shown body. Scored as a
+        // refusal it cut the whole sheet after the first case.
+        const reply = args.reply.trim();
+        return cards
+          .messages(String(args.id ?? ""))
+          .some((message) => message.who === "firstmate" && message.text.includes(reply))
+          ? "success"
+          : "refused";
+      }
       if (name === "emit_card") {
         // Read the real store, including revised cards; never score a proposed card as shown.
         // The host draws its own strips around and inside the author's body, such as a plan
