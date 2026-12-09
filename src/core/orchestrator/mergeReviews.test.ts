@@ -28,11 +28,35 @@ import {
   type ForgePull,
   type ForgeReadiness,
   type ForgeRuleset,
+  ForgeWriteError,
   forkStoryForge,
   parseApiRequest,
 } from "../forge";
 import { stageChangePresentation } from "../pi/changePresentation";
 import type { MergeGuard } from "./changeMerge";
+
+// Intent: an uncertain permission-classified write cannot become a refusal
+// when the requested numbered pull still reads open.
+it("keeps an uncertain numbered merge write awaiting its outcome", async () => {
+  const { service, forge, task, host, prepare } = await onGitHub();
+  host.pull = openPull({ branch: "their/reading" });
+  forge.atHead[HEAD] = [{ name: "build", state: "success" }];
+  const review = await prepare();
+  forge.fail.putIn = new ForgeWriteError(
+    "uncertain",
+    "permission",
+    "The merge response named another request",
+  );
+  expect(
+    await service.reviews.mergeReview(task.id, review.id, {
+      head: HEAD,
+      prNumber: 23,
+      unattended: true,
+      beforeDispatch: () => undefined,
+    }),
+  ).toMatchObject({ ok: false, stop: "outcome" });
+  expect(forge.calls.filter((call) => call.startsWith("putIn"))).toHaveLength(1);
+});
 
 describe("preparing a review of a pull request named by its number", () => {
   it("refuses, storing nothing, a number, project, host or pull request it cannot review", async () => {

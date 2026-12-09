@@ -1053,11 +1053,18 @@ export class Batches {
     if (pull.merged) {
       // Merged by hand where the project lives at the early run's commit: it carried the fix.
       const ran = mergedAtTrial(record, pull.headSha);
-      if (ran) return this.merges.finish(repo, this.save(repo.id, ran), forge, pull.mergedSha);
-      return pull.headSha === open.head
-        ? this.merges.finish(repo, record, forge, pull.mergedSha)
-        : record;
+      if (ran)
+        return this.merges.finish(
+          repo,
+          this.save(repo.id, ran),
+          forge,
+          pull.mergedSha,
+          pull.headSha,
+        );
+      return this.merges.finish(repo, record, forge, pull.mergedSha, pull.headSha);
     }
+    // A sent write under delivery verification cannot be undone by a lagging readback.
+    if (sent && open.unconfirmed?.result) return record;
     if (pull.state === "closed") {
       // Closed where the project lives without a merge: the changes go back in line.
       await forge.deleteBranch?.(open.branch).catch(() => {});
@@ -1119,7 +1126,7 @@ export class Batches {
         return after.number === open.number &&
           after.headSha === open.head &&
           (!after.branch || after.branch === open.branch)
-          ? this.merges.finish(repo, record, forge, after.mergedSha)
+          ? this.merges.finish(repo, record, forge, after.mergedSha, after.headSha)
           : record;
       if (after.state !== "open") return record;
       // Removed without a merge: held with the host's verdict until a person answers.
