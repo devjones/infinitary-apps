@@ -120,7 +120,8 @@ One confirmation allows every ticked run, each exactly as its row shows it, and 
 **Allow for each task** and **Always allow** appear only when every run on the card could have them, and each run keeps its own.
 A run that asks while the card is up joins it, and a press on the card as it was before does nothing, so read it again and choose.
 A request Infinitary makes for itself, not for a crewmate, keeps a card of its own.
-A phone, Mac or Windows PC that approves for this computer allows one ticked run per press.
+A phone, Mac or Windows PC that approves for this computer allows every ticked run with one press and one confirmation there, such as Face ID, Touch ID or Windows Hello.
+One whose Infinitary is older allows one ticked run per press.
 
 ## Saved decisions
 
