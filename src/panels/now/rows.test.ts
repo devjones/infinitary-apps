@@ -1,8 +1,8 @@
 import type { PanelProject, PanelTaskBoard, PanelTaskRow } from "@infinitary/contracts";
 import { describe, expect, it } from "vitest";
+import { pickFrom, seededRandom } from "../../../tests/helpers/seededRandom";
 import { RECORD_NEXT_LABELS } from "../../shared/recordBar";
 import { taskMovesOf } from "../../shared/taskMoves";
-import { pickFrom, seededRandom } from "../../../tests/helpers/seededRandom";
 import {
   earlierRowsOf,
   foldedRowsOf,
@@ -22,8 +22,8 @@ import {
   openTagGroupsOf,
   type PanelGroup,
   partsBarOf,
-  priorityGroupsOf,
   partsCountOf,
+  priorityGroupsOf,
   projectChipsOf,
   projectNameOf,
   rowStartOf,

@@ -5,7 +5,7 @@ source:
   "#where-a-task-stands":
     "efaed21c967abc09"
   "#the-mark-beside-each-task":
-    "f0596348a17fd7f0"
+    "b439081ad954bb46"
   "#the-task-board":
     "3e251e34b174a872"
   "#a-tasks-card":
@@ -13,7 +13,7 @@ source:
   "#a-task-split-into-parts":
     "426aecd18febc4fa"
   "#tags":
-    "98285e6f6a3a52b1"
+    "6bed00f97966b8f6"
   "#steering-a-crewmate":
     "1d3f51a22bed8474"
   "#rigor":

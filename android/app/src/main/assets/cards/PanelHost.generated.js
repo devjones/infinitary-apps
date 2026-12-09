@@ -187955,6 +187955,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Low`;
   }
+  function uiTaskPriorityNormal() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عادية`;
+      case "de":
+        return `Normal`;
+      case "es":
+        return `Normal`;
+      case "fr":
+        return `Normale`;
+      case "ja":
+        return `通常`;
+      case "ko":
+        return `보통`;
+      case "pt-BR":
+        return `Normal`;
+      case "ru":
+        return `Обычный`;
+      case "vi":
+        return `Bình thường`;
+      case "zh-Hans":
+        return `普通`;
+      case "zh-Hant":
+        return `普通`;
+      case "en-XA":
+        return `[Ñöŕɱáļ ~~]`;
+      case "ar-XB":
+        return `‮Normal‬`;
+    }
+    return `Normal`;
+  }
   function uiTaskPriorityUrgent() {
     switch (currentLanguage()) {
       case "ar":
@@ -199458,6 +199489,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     uiTaskFactsTask,
     uiTaskPriorityHigh,
     uiTaskPriorityLow,
+    uiTaskPriorityNormal,
     uiTaskPriorityUrgent,
     uiTaskResourceRun,
     uiTaskResourceRunFree,
@@ -205013,6 +205045,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "uiTaskFactsTask": [],
     "uiTaskPriorityHigh": [],
     "uiTaskPriorityLow": [],
+    "uiTaskPriorityNormal": [],
     "uiTaskPriorityUrgent": [],
     "uiTaskResourceRun": [],
     "uiTaskResourceRunFree": ["memory", "processors"],
