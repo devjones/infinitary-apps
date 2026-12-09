@@ -4,6 +4,7 @@ import type { DeviceGrant } from "@shared/devices";
 import { describe, expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { createKeyIdentity } from "../devices/identity";
+import { JoinedHome } from "../devices/joinedHome";
 import { stopOlderCopyNow } from "../folderMove/takeOver";
 import {
   type BackgroundContext,
@@ -26,11 +27,12 @@ import {
   workerRecoveryPending,
   writeInstalled,
 } from "./background";
+import { updateFromHome } from "./fromHome";
 import { linuxStartup, systemdRuntime } from "./linuxStartup";
 import { lockFolder } from "./lock";
 import { type Systemctl, wantedBy } from "./serviceLifecycle";
 import { updateHere } from "./update";
-import { setAside, setAsidePath } from "./updateTrial";
+import { setAside, setAsidePath, trialPathOf } from "./updateTrial";
 
 // INF-1575/INF-1617: keep joining when automatic startup is unsupported, without a next-login promise.
 // Failure readings are from the plan's disposable Ubuntu 24.04 container, not localized-error matching.
@@ -160,6 +162,43 @@ describe("Linux worker setup and reconnect classification", () => {
     };
     return { context, calls };
   }
+  // docs/helper.md: a verified offline installed worker can keep a copy for its next login.
+  it("keeps the home’s Linux update for the next login without a live watcher", async () => {
+    const { context, calls } = setup({ runtime: "systemd", user: false });
+    const { dataDir } = context;
+    const { key, cert } = createKeyIdentity("Ubuntu worker");
+    const grant: DeviceGrant = {
+      key,
+      cert,
+      at: "192.0.2.20:47623",
+      kind: "work",
+      deviceId: "ubuntu-box",
+      homeKey: createKeyIdentity("Home").pin,
+    };
+    new JoinedHome(dataDir, () => {}).join(grant, 1_000);
+    const launcher = { executable: "/opt/infinitary/infinitary", args: [] };
+    await expect(startInBackground(context, { launcher, env: {}, app: null })).resolves.toBe(
+      "at-login",
+    );
+    const prior = readInstalled(dataDir);
+    if (!prior.service) throw new Error("Expected a login unit");
+    calls.length = 0;
+    const fetched = join(scratchDir("inf-linux-home-update-"), "infinitary.AppImage");
+    const contents = '#!/bin/sh\nexec /opt/infinitary/infinitary "$@"\n';
+    writeFileSync(fetched, contents, { mode: 0o755 });
+    await expect(
+      updateFromHome({ dataDir, background: context, backgroundEnv: {}, expected: grant }, fetched),
+    ).resolves.toEqual({ firstmate: "updated", background: "at-login" });
+    const app = join(dataDir, "app", basename(fetched));
+    expect(readInstalled(dataDir)).toEqual({ app, service: prior.service });
+    expect(readFileSync(app, "utf8")).toBe(contents);
+    expect(readFileSync(prior.service.file, "utf8")).toContain(`ExecStart="${app}"`);
+    expect(existsSync(trialPathOf(dataDir))).toBe(false);
+    expect(
+      calls.some((args) => ["start", "restart", "daemon-reload"].includes(args[1] ?? "")),
+    ).toBe(false);
+  });
+
   // A manager can retain a live job after its definition disappears.
   it("refuses a not-found unit slot whose independent activity is still active", async () => {
     const { context, calls } = setup({ runtime: "systemd", user: true });

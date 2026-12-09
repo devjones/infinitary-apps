@@ -163,7 +163,10 @@ export async function updateFromHome(
       await resume();
       return { firstmate: "refused", reason: "busy" };
     }
-    const watch = background && before.service ? trialWatchOf(background, before.service) : null;
+    const watch =
+      background && before.service && readiness !== "at-login"
+        ? trialWatchOf(background, before.service)
+        : null;
     const previous = setAsidePath(dataDir);
     let aside: ReturnType<typeof setAside> = [];
     let kept: string | null = null;
@@ -192,6 +195,7 @@ export async function updateFromHome(
         background &&
         "systemctl" in background &&
         target.endsWith(".AppImage") &&
+        readiness !== "at-login" &&
         !watch
       )
         throw new Error("The worker cannot arm its update watcher.");

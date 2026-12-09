@@ -1241,6 +1241,7 @@ export async function moveInBackground(
   },
 ): Promise<MovedInBackground> {
   const signal = options.signal;
+  const atLogin = "systemctl" in context && options.readiness === "at-login";
   signal?.throwIfAborted();
   if ("systemctl" in context) {
     const readiness = options.readiness ?? (await linuxReadiness(context));
@@ -1376,12 +1377,14 @@ export async function moveInBackground(
   );
   let state: InBackgroundNow;
   try {
-    if (!(await linuxSlotsOwned())) return { state: "failed", retire: nothing };
+    if (!(await linuxSlotsOwned()) || (atLogin && (await linuxReadiness(context)) !== "at-login"))
+      return { state: "failed", retire: nothing };
     signal?.throwIfAborted();
     adapter.write(context, service, text);
     if (!transactional && !options.recordAfterLoad && (!before || sameLabel)) record();
-    state =
-      "systemctl" in context
+    state = atLogin
+      ? "at-login"
+      : "systemctl" in context
         ? await systemdOf(context).load(
             service.label,
             undefined,
@@ -1408,6 +1411,7 @@ export async function moveInBackground(
       )
         record();
       if (retireHere) await retirePrior();
+      else if (atLogin && transactional && (!before || sameLabel)) record();
     }
   } catch (error) {
     if (!handover && (transactional || (before && !sameLabel))) await restore();

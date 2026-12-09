@@ -647,7 +647,8 @@ Three other routes keep a trial the same way, each setting aside what it replace
 - A copy under the other name of the rename, whose work stays in its folder: the old copy, `installed.json`, and its agent’s file are copied aside before the background moves.
   Going back puts the three back, takes the new copy and its agent away, and starts the old agent again.
 - An update over Remote Login ("Started by the home"): the agent's file, `installed.json`, and the kept app are backed up before the sent copy replaces them.
-  Linux requires the independent watcher to be submitted before replacing the executable or starting the service; on a Mac the watcher starts once the background is running again.
+  Linux submits the independent watcher before replacing the executable for an update that will start now; on a Mac the watcher starts once the background is running again.
+  If Linux confirms the user manager is inactive, an owned installation keeps the update for the next login without starting a service or a watcher.
   An existing Linux service checks the trial before launching the replacement, so a restarted manager can resubmit a lost watcher without running the replacement.
   If the installer stops before committing the replacement, its worker recovery record retains the backup and only that recovery may restore it.
   Going back restores the bundle or executable with the agent and record.
