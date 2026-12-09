@@ -94,7 +94,8 @@ export const whenBackFileSchema = z.strictObject({
  * (docs/devices.md, "Remove"): its key's pin is kept, so the home listens for
  * it and refuses it, which it reads as removed, and then removes what
  * Firstmate set up there. Kept until it has been refused `FAREWELL_TELLS`
- * times - a device needs two refusals in a row - or for `FAREWELL_MS`.
+ * times - a device needs two refusals in a row - or for `FAREWELL_MS`
+ * (`PairingFarewells`, `./pairingFarewells.ts`).
  */
 export const FAREWELL_FILE = "removed.json";
 export const farewellFileSchema = z.strictObject({

@@ -463,6 +463,37 @@ describe("local direct unit reach", () => {
     expect(directUnitReach(["src/shared/voice.ts"], readers, root)).toEqual([]);
   });
 
+  // docs/testing.md, "What a task branch requests": the record owners device pairing keeps behind
+  // its own methods select the tests that drive them. These are readers the Linux reach step runs;
+  // Mac-listed and probe readers such as sshConnections.test.ts run elsewhere by design.
+  it("keeps the device pairing's readers selected for the record owners behind its methods", () => {
+    const readers: Record<string, string[]> = {
+      "src/core/devices/pairingSshRecords.ts": [
+        "src/core/devices/computerRestart.test.ts",
+        "src/core/devices/pairing.test.ts",
+        "src/core/placed/placedUpdateSave.test.ts",
+      ],
+      "src/core/devices/pairingSystems.ts": [
+        "src/core/devices/pairing.test.ts",
+        "src/core/devices/pairingAndroid.test.ts",
+      ],
+      "src/core/devices/pairingFarewells.ts": [
+        "src/core/devices/pairing.test.ts",
+        "src/core/helper/helper.test.ts",
+      ],
+      "src/core/devices/pairingWayBack.ts": [
+        "src/core/devices/homeLink.test.ts",
+        "src/core/devices/pairingNames.test.ts",
+        "src/core/homeMove/homeMove.test.ts",
+      ],
+    };
+    for (const [owner, read] of Object.entries(readers)) {
+      expect(directUnitReach([owner], read, root)).toEqual(read);
+      expect(selectLinuxReach([owner], root).run).toEqual(expect.arrayContaining(read));
+      expect(directUnitReach(["src/shared/voice.ts"], read, root)).toEqual([]);
+    }
+  });
+
   it("keeps the task-move readers selected when eligibility moves to its owner", () => {
     const readers = [
       "src/core/orchestrator/taskMoves.computer.test.ts",
