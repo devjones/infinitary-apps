@@ -98,6 +98,8 @@ export async function home(options: {
   builds?: FarBuilds;
   idleTimeoutMs?: number;
   sendTimeoutMs?: number;
+  /** This app's version, the copy an update sends. */
+  version?: string;
   /** Hears each step as the home's own emit does, beside the list this keeps. */
   hears?: (event: DeviceSetupEvent) => void;
 }) {
@@ -126,6 +128,7 @@ export async function home(options: {
     builds: options.builds,
     idleTimeoutMs: options.idleTimeoutMs,
     sendTimeoutMs: options.sendTimeoutMs,
+    ...(options.version ? { version: options.version } : {}),
     listening: async () => {
       await listening?.settled();
     },

@@ -88,6 +88,12 @@ export type ComputersOptions = Pick<RestartHost, "restartOverSsh" | "onNote"> & 
    * contract it speaks - which a computer's are measured against.
    */
   home?: { app?: string; contract: string; build?: BuildIdentity };
+  /**
+   * Whether that computer's administrator policy, as it said it, keeps it on
+   * stable releases (docs/managed-policy.md, "The update channel"): Update
+   * then sends it no alpha.
+   */
+  keepsStable?: (deviceId: string) => boolean;
   /** Updates Firstmate on a computer added by its address, over Remote Login (`RemoteLogin.update`). */
   updateOverRemoteLogin?: (
     deviceId: string,

@@ -56,6 +56,8 @@ export function standInFirstmate(
   background: {
     joined: BackgroundState;
     updated: BackgroundState;
+    /** What `work update` answers in place of an update that went through, such as a refusal. */
+    updateRefused?: WorkOutcome;
     removed?: WorkOutcome;
     /** What `work restart` answers; `usage`, a copy from before the restart, which prints its usage and exits 2. */
     restarted?: WorkOutcome | "usage";
@@ -131,7 +133,9 @@ export function standInFirstmate(
             "fi",
           ]
         : []),
-      `if [ "$2" = update ]; then echo '{"firstmate":"updated","background":"${background.updated}"}'; exit 0; fi`,
+      background.updateRefused
+        ? `if [ "$2" = update ]; then echo ${shellWord(workOutcomeLine(background.updateRefused))}; exit 0; fi`
+        : `if [ "$2" = update ]; then echo '{"firstmate":"updated","background":"${background.updated}"}'; exit 0; fi`,
       background.restarted === "usage"
         ? 'if [ "$2" = restart ]; then echo "usage: work join|update|remove|connect" >&2; exit 2; fi'
         : `if [ "$2" = restart ]; then echo ${shellWord(workOutcomeLine(background.restarted ?? { firstmate: "restarted" }))}; exit 0; fi`,

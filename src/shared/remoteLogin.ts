@@ -284,6 +284,13 @@ export const workOutcomeSchema = z.discriminatedUnion("firstmate", [
 ]);
 export type WorkOutcome = z.infer<typeof workOutcomeSchema>;
 
+/**
+ * An update's refusal on a computer whose administrator policy keeps it on
+ * stable releases, sent an alpha (docs/managed-policy.md, "The update
+ * channel"). A home from before reads it as any other failed update.
+ */
+export const POLICY_STABLE = "policy-stable";
+
 /** The work mode's outcome line, as it prints it. */
 export function workOutcomeLine(outcome: WorkOutcome): string {
   return JSON.stringify(workOutcomeSchema.parse(outcome));
@@ -767,6 +774,11 @@ export const remoteLoginWords = {
     "It can be updated once a newer version is here.",
   ],
 
+  /** An update to an alpha, refused where the organization keeps a computer on stable releases. */
+  policyStable: (name: string, version: string): [string, string] => [
+    m.devicesPolicyStable({ device: name, version }),
+    m.devicesPolicyStableNext(),
+  ],
   packageAddressRefused: (name: string): [string, string] => [
     `That address does not reach the Ubuntu package for ${name}.`,
     "Check the address and account, or update Infinitary on that computer.",

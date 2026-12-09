@@ -1499,6 +1499,8 @@ One that takes no work is still connected, so it reads "seen just now" and "no n
 
 `inf:devices:update` (`Computers.update`) brings a computer that runs work to this Mac's version, the app by itself as that computer connects (above, "Updating by itself") or the captain's own click on Match in Devices or on the first mate's card:
 
+A computer whose administrator policy, as it said it, keeps it on stable releases is sent no alpha: the update is refused before anything is sent, naming its organization, and the computer refuses one itself when a home that did not check sends it (`docs/managed-policy.md`, "The update channel").
+
 - **Added by its address**: over Remote Login, as above ("Adding a computer by its address", "Updating").
 - **Joined Linux worker**: the hello determines the update route.
   - *Can keep a first copy* (`canKeepCopy`, `package-kept-copy`): the home sends its AppImage by itself.

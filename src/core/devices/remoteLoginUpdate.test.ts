@@ -276,6 +276,34 @@ describe.runIf(SSH_SERVER_AVAILABLE)("adding a Mac by its address over Remote Lo
     ]);
   });
 
+  // An administrator's lock at Stable there (docs/managed-policy.md, "The
+  // update channel"): the work mode refuses an alpha, and the home says why.
+  it("says the organization keeps that computer on stable releases when it refuses an alpha", async () => {
+    const sshd = await server();
+    const them = otherUser();
+    const record = join(scratchDir("infinitary-remote-record-"), "started");
+    const bundle = standInFirstmate(record, THEIR_UID, {
+      joined: "at-login",
+      updated: "running",
+      updateRefused: { firstmate: "refused", reason: "policy-stable" },
+    });
+    const at = await home({
+      ssh: sshd.ssh({ remote: them.env }),
+      bundle,
+      version: "0.9.1-alpha.3",
+    });
+    const device = await addChecked(at.remote, sshd.address);
+    at.said.splice(0);
+
+    const refused = await at.remote
+      .update(device.id, { pause: async () => {} })
+      .catch((error: unknown) => error);
+    const said = remoteLoginWords.policyStable(deviceLabel(device), "0.9.1-alpha.3");
+    expect(refused).toBeInstanceOf(RemoteLoginRefusedError);
+    expect((refused as Error).message).toBe(said.join("\n"));
+    expect(at.lines().slice(-2)).toEqual(said);
+  });
+
   it("says nothing of this Firstmate's was there to remove when that Mac runs work for another Firstmate now", async () => {
     const sshd = await server();
     const them = otherUser();

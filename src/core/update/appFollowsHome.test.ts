@@ -1,4 +1,5 @@
 import type { AppFollowReport, AppFollowResult } from "@shared/appFollow";
+import * as m from "@shared/i18n/messages.generated";
 import type { UpdateInstallResult, UpdateStatus } from "@shared/update";
 import { describe, expect, it, vi } from "vitest";
 import { AppFollowsHome } from "./appFollowsHome";
@@ -19,7 +20,25 @@ const status = (currentVersion: string, more: Partial<UpdateStatus> = {}): Updat
   ...more,
 });
 
-function app(options: { own?: string; home?: string | null; nobody?: boolean } = {}) {
+/** An administrator's policy file that keeps this computer on Stable (docs/managed-policy.md). */
+const STABLE_LOCK: Pick<UpdateStatus, "channel" | "channelLock"> = {
+  channel: "stable",
+  channelLock: {
+    sources: [
+      { kind: "file", location: "/Library/Application Support/Infinitary/managed-policy.json" },
+    ],
+  },
+};
+
+function app(
+  options: {
+    own?: string;
+    home?: string | null;
+    nobody?: boolean;
+    locked?: boolean;
+    hearsPolicy?: boolean;
+  } = {},
+) {
   // Someone at it: a window in front, or words typed there and not sent.
   let front = !(options.nobody ?? false);
   let words = false;
@@ -34,9 +53,10 @@ function app(options: { own?: string; home?: string | null; nobody?: boolean } =
     () => new Promise<UpdateInstallResult>(() => {}),
   );
   const unfollow = vi.fn();
+  const own = () => status(options.own ?? "0.8.3", options.locked ? STABLE_LOCK : {});
   const updates: UpdateChecker = {
-    getStatus: async () => status(options.own ?? "0.8.3"),
-    checkNow: async () => status(options.own ?? "0.8.3"),
+    getStatus: async () => own(),
+    checkNow: async () => own(),
     openReleasePage: async () => {},
     // Only the followed version installs; the channel's install is never used.
     install: async () => {
@@ -52,6 +72,9 @@ function app(options: { own?: string; home?: string | null; nobody?: boolean } =
     tell: (report) => told.push(report),
     nobodyHere: () => !front && !words,
     wordsLeft: () => words,
+    ...(options.hearsPolicy === undefined
+      ? {}
+      : { hearsPolicy: () => options.hearsPolicy === true }),
     every: () => () => {},
   });
   const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
@@ -358,5 +381,41 @@ describe("an app following the version of the computer it controls", () => {
     await a.settle();
     await a.ready({ ok: true });
     expect(a.told.map((report) => report.step)).toEqual(["getting", "restarting", "waiting"]);
+  });
+});
+
+// Locked values: update channel and runbooks (docs/managed-policy.md, "The update channel"):
+// a view computer an organization keeps on Stable refuses to follow an alpha home and says why.
+describe("an app its organization keeps on Stable", () => {
+  it("refuses an alpha home with the policy reason when the home knows it", async () => {
+    const a = app({ locked: true, hearsPolicy: true, home: "0.8.4-alpha.649" });
+    a.follows.connected();
+    await a.settle();
+    expect(a.follow).not.toHaveBeenCalled();
+    expect(a.unfollow).toHaveBeenCalled();
+    expect(a.told).toEqual([{ version: "0.8.4-alpha.649", step: "cannot", reason: "policy" }]);
+  });
+
+  it("tells an older home the installation reason with the policy's words", async () => {
+    const a = app({ locked: true, hearsPolicy: false, home: "0.8.4-alpha.649" });
+    a.follows.connected();
+    await a.settle();
+    expect(a.follow).not.toHaveBeenCalled();
+    expect(a.told).toEqual([
+      {
+        version: "0.8.4-alpha.649",
+        step: "cannot",
+        reason: "installation",
+        problem: m.devicesAppWhyPolicy(),
+      },
+    ]);
+  });
+
+  it("still follows a stable home", async () => {
+    const a = app({ locked: true, hearsPolicy: true, home: "0.8.4" });
+    a.follows.connected();
+    await a.settle();
+    expect(a.follow).toHaveBeenCalledWith("0.8.4");
+    expect(a.told).toEqual([{ version: "0.8.4", step: "getting", percent: 0 }]);
   });
 });

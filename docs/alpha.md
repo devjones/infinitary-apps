@@ -61,12 +61,16 @@ The host enables native replacement only for an installed release Mac, not a dev
   The notice shows progress and bounded errors, with a link to the release page for recovery.
   The app refuses updates from a mounted or translocated copy, an unwritable installation, or an unsupported system.
   Such a problem cannot pass on a retry, so the core withdraws Update and restart for the rest of that run (`blocked` in `src/core/update/macUpdates.ts`) and Open the releases page becomes the next step; a failure that can pass, such as a stopped download, offers Try again beside Check for updates.
+- **An administrator's lock.**
+  An organization's policy can lock the channel (`updateChannel`, `docs/managed-policy.md`, "The update channel"): every copy reads the locked channel, the person's saved choice stays saved for later, and changing the channel is refused.
+  A copy on an alpha locked to Stable waits for a newer stable, never an older one, and an app open on another computer locked to Stable does not follow a home on an alpha.
+  A Homebrew copy names the cask it follows, and a Linux copy from a recipe shows its update command, beside the lock.
 - **Switching invalidates pending work.**
   A channel change saves first, invalidates prior checks and offers, and cancels an unfinished download.
   Native staging locks the channel until restart.
   If shutdown fails after staging, the ready state preserves the staged update and retries restart without downloading or staging it again.
 - **Settings and controlling views.**
-  Settings → General places keyboard-accessible Stable and Alpha choices next to Version.
+  Settings → General places keyboard-accessible Stable and Alpha choices next to Version; under a policy's lock the row shows the locked channel and its sources instead, on every kind of copy.
   The Version row and the top-right update notice draw one update part (`src/renderer/src/app/UpdateStepView.tsx`) from one ladder (`updateStep`, `src/renderer/src/app/updateStep.ts`): for every state a line that says where the update stands and, beside it, a button that takes the next step, with at most one more control.
   Up to date, a copy ahead of its channel, or no release yet: the line says so and when the release source last answered (`checkedAt`; "Up to date on Stable.
   Checked just now."), with Check for updates.

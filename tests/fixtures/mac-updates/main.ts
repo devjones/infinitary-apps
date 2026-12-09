@@ -1,4 +1,7 @@
 import type { IpcMain } from "electron";
+import { createManagedPolicy } from "../../../src/core/policy/managedPolicy";
+import { readStandIns } from "../../../src/core/standIns";
+import { laterChannelPolicy } from "../../../src/core/update/channelLock";
 import {
   DIRECT_MAC_INSTALLATION,
   parseMacInstallation,
@@ -48,6 +51,10 @@ export function install(
   const installation = parseMacInstallation(receipt);
   const checker = createInstalledUpdateChecker({
     app: { packaged: true, platform: "darwin", userDataDir: dataRoot, version: currentVersion },
+    // The administrator's policy is read as the app reads it, from the
+    // policy folder the launch stands in, so a journey sets it by writing
+    // that folder's file.
+    policy: laterChannelPolicy(createManagedPolicy({ standIns: readStandIns(false, process.env) })),
     // Only the target metadata is stood in; no real cask artifact is downloaded by this UI fixture.
     fetchImpl: async () =>
       new Response(
