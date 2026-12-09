@@ -169,7 +169,11 @@ describe("the strictest value of every source wins, for every kind of key", () =
     const last: PolicySource = { ...quiet, values: { disableRemoteAccess: true } };
     const policy = policyOf([...Array(POLICY_SOURCES_MAX).fill(quiet), last]);
     expect(policy.sources).toHaveLength(POLICY_SOURCES_MAX);
-    expect(policy.effective).toEqual({ disableBrowser: false, disableRemoteAccess: true });
+    expect(policy.effective).toEqual({
+      disableBrowser: false,
+      disableRemoteAccess: true,
+      restrictLoopbackMcp: false,
+    });
   });
 });
 
