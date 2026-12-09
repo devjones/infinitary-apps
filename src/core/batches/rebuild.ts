@@ -515,18 +515,22 @@ export class BatchRebuilds {
 
   /**
    * Each change still at the version a merged batch told it to rebuild
-   * (`rebuildStands`), in line or left out, has its crewmate told once to
-   * bring it up to date with the branch work goes into, as a practice tells a
-   * clash with it, approved or not (`merged` on the wake; INF-6854). The told
-   * rebuild then no longer stands, so that version goes in line as any other
-   * and the combine judges it; a version rebuilt on the merged batch is still
-   * read as built on it (`BatchRebuild.earlier`). Its merge reads its place
-   * again. Nothing is told while that branch cannot be read.
+   * (`rebuildStands`), in line or left out, whose version no merge approval
+   * covers any more, has its crewmate told once to bring it up to date with
+   * the branch work goes into, as a practice tells a clash with it (`merged`
+   * on the wake; INF-6854): the instruction it was told went out under an
+   * approval that has since ended, or never went out. The told rebuild then no
+   * longer stands, so that version goes in line as any other and the combine
+   * judges it; a version rebuilt on the merged batch is still read as built on
+   * it (`BatchRebuild.earlier`). Its merge reads its place again. A version
+   * the captain's approval still covers keeps its instruction until its
+   * rebuilt version comes back, which goes as its own difference from the
+   * merged version. Nothing is told while that branch cannot be read.
    */
   async wakeStanding(repo: RepoView, forge: Forge): Promise<BatchRecord> {
     const record = this.host.record(repo.id);
-    const standing = [...record.line, ...record.leftOut].filter((change) =>
-      rebuildStands(record, change),
+    const standing = [...record.line, ...record.leftOut].filter(
+      (change) => rebuildStands(record, change) && !this.kept(repo, change),
     );
     if (standing.length === 0 || !this.host.options.rebuild) return record;
     const defaultBranch = await resolvedWorkBranch(repo.workingBranch, () =>
@@ -540,7 +544,7 @@ export class BatchRebuilds {
     for (const change of standing) {
       const current = this.host.record(repo.id);
       const overdue = current.rebuilds?.find((told) => told.taskId === change.taskId);
-      if (!overdue || !rebuildStands(current, change)) continue;
+      if (!overdue || !rebuildStands(current, change) || this.kept(repo, change)) continue;
       const reason = LEFT_OUT_WORDS.rebuildOverdue(overdue.on);
       const told = toldPractice(
         current,
@@ -562,6 +566,11 @@ export class BatchRebuilds {
     }
     if (woken.length) this.host.options.settle(woken);
     return this.host.record(repo.id);
+  }
+
+  /** Whether the captain's merge approval still covers `change` at its version. */
+  private kept(repo: RepoView, change: Pick<BatchChange, "taskId" | "head">): boolean {
+    return this.host.options.approved?.(change.taskId, change.head, repo) === true;
   }
 
   /**

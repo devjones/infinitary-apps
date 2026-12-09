@@ -19,7 +19,7 @@ import {
 } from "../../../tests/helpers/combineHost";
 import type { Forge } from "../forge/forge";
 import { type CombineInput, combine, LEFT_OUT_WORDS, PRACTICE_REF_PREFIX } from "./combine";
-import { combined, toldRebuild } from "./line";
+import { combined, pruned, toldRebuild } from "./line";
 import { BatchPractice } from "./practice";
 import { BatchRebuilds } from "./rebuild";
 import { BATCH_WORDS } from "./words";
@@ -372,6 +372,79 @@ describe("a practice combine of the changes waiting in line", () => {
     expect(told).toMatchObject({ taskId: "task-second", on: main, branch: "main", members: [] });
     expect(carries).toEqual([]);
     expect(home.published()).toEqual([]);
+  });
+
+  // Intent: INF-10875's fix B, which the captain started: a rebuild instruction stays in place
+  // until the rebuilt version comes back. The batch it was told over merging, and that batch's
+  // task closing, tell its crewmate nothing new while the change ahead it carries still waits;
+  // the rebuilt version then goes as its own difference from the practice version.
+  it("keeps a practice instruction once the open batch it was told over merged and its task closed, while the change ahead it carries still waits", async () => {
+    const at = host();
+    const member = report(at, "task-member", "'date', 'total', 'tax'", 500);
+    const batch = await combine({
+      repoDir: at.home,
+      defaultBranch: "main",
+      changes: [member],
+      at: AT,
+    });
+    const open = combined(EMPTY_BATCH_RECORD, batch, { branch: "infinitary-batch/31", at: AT });
+    run(at.home, "push", "--quiet", "origin", `${batch.head}:refs/heads/infinitary-batch/31`);
+    const legend = change(at, {
+      taskId: "task-legend",
+      title: "feat(chart): draw a legend",
+      files: { "src/legend.ts": "export const legend = true;\n" },
+      approvedAt: 1_000,
+    });
+    const waiting = report(at, "task-waiting", "'date', 'total', 'fee'", 2_000);
+    const landed = new Map<string, string>();
+    const home = practiceAt(at, { ...open, line: [legend, waiting] }, [], (taskId) =>
+      landed.get(taskId),
+    );
+
+    await home.run();
+    expect(home.told).toHaveLength(1);
+    const [{ told }] = home.told as [Told];
+    expect(told).toMatchObject({
+      taskId: "task-waiting",
+      members: [
+        { taskId: "task-member", head: member.head },
+        { taskId: "task-legend", head: legend.head },
+      ],
+    });
+
+    // The batch merges: its change lands on the default branch as a commit of its own, and its
+    // task closes, which the next pass's pruning reads.
+    run(at.work, "checkout", "--quiet", "-B", "main", "origin/main");
+    write(at.work, SHARED, "export const rows = ['date', 'total', 'tax'];\n");
+    run(at.work, "commit", "-qam", "feat(report): task-member");
+    run(at.work, "push", "--quiet", "origin", "HEAD:refs/heads/main");
+    landed.set(member.taskId, member.head);
+    home.set({
+      open: undefined,
+      receipts: [{ taskId: member.taskId, head: member.head, number: 31, at: AT }],
+    });
+    home.set(pruned(home.record(), (taskId) => !landed.has(taskId)));
+
+    await home.run();
+
+    expect(home.told).toHaveLength(1);
+    expect(home.snapshot()?.entries).toContainEqual({
+      taskId: "task-waiting",
+      head: waiting.head,
+      state: "rebuilding",
+    });
+
+    const rebuilt = rebuild(at, waiting, told.branch, told.on, "'date', 'total', 'tax', 'fee'");
+    const result = await combine({
+      repoDir: at.home,
+      defaultBranch: "main",
+      changes: [legend, { ...rebuilt, onBatch: { head: told.on, members: told.members } }],
+      at: AT,
+    });
+    expect(result.leftOut).toEqual([]);
+    expect(run(at.home, "show", `${result.head}:${SHARED}`)).toBe(
+      "export const rows = ['date', 'total', 'tax', 'fee'];",
+    );
   });
 
   // INF-7706's approved plan, piece A (INF-6854): once the part a change was built on merged,
