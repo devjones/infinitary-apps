@@ -230,6 +230,14 @@ A transaction that reads first and then writes is refused at once, with no busy 
 The check-refresh journey lost an alpha run to "database is locked" that way.
 `closeOpenCards` (`tests/e2e/stack.ts`) puts the stack away through the core's shared leave call, `window.infinitary.cards.close`, and waits for the stage to agree, instead of pressing the minus on a drawing that may be leaving: the window's drawing always lags the core's state by a push, and a cleanup that reads the drawing fails whenever the card leaves between its read and its press.
 
+## A probe in the main process
+
+Playwright's `electronApplication.evaluate` reaches the main process through the Node inspector, which runs the probe as an interrupt inside whatever JavaScript is on the stack when it arrives, not on an event-loop turn of its own.
+Arriving while better-sqlite3 builds a row, such as in the usage summary's fold or the feed's read, a probe that reads or writes the saved data throws "This database connection is busy executing a query".
+A journey launched with `launchSecrets` reads and writes the saved data through `secretsJourney.onTurn(work)` (`tests/e2e/secretsHarness.ts`), which runs `work` with the core on a turn of its own and gives back what it returns.
+That holds because the app keeps no statement open across turns: every `iterate()` over the saved data ends within the call that started it.
+A probe that touches only Electron's own objects, such as a window's size, needs no turn.
+
 ## Words come from their owner
 
 Words a person reads are the product's to change, and a spec that re-types them breaks the day they move: the lowercase start sentence, the on-hold wording, a stand-in contract version and a close warning the app no longer showed each failed an alpha's Mac check after a change whose own pull request ran green.
