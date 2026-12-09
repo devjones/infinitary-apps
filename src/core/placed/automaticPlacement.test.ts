@@ -1459,7 +1459,7 @@ describe("Automatic asks the decision model which computer starts a new task", (
     expect(cases).toBeGreaterThan(0);
   });
 
-  it("hands each computer the tasks running there by priority and kind, never their titles, and whether it serves the best model", async () => {
+  it("tells each computer whether it serves the best model", async () => {
     const asked: ComputerChoiceComputer[][] = [];
     const w = pickWorld({
       allowed: () => true,
@@ -1469,31 +1469,7 @@ describe("Automatic asks the decision model which computer starts a new task", (
       },
     });
     try {
-      const urgent = seedTask(w.tasks, {
-        id: "urgent",
-        title: "Repair the held batch",
-        repoId: ledger.id,
-        status: "running",
-        deviceId: macMini.id,
-        shape: { kind: "fix" },
-      });
-      w.tasks.updateFields(urgent.id, { priority: 0 }, "firstmate");
-      w.running.add(urgent.id);
-      const quiet = seedTask(w.tasks, {
-        id: "quiet",
-        title: "Read the runner logs",
-        repoId: ledger.id,
-        status: "running",
-        deviceId: macMini.id,
-        shape: { kind: "research" },
-      });
-      // Not witnessed running: it adds nothing.
-      expect(w.running.has(quiet.id)).toBe(false);
       await w.start(w.task("new", "Fix the ledger totals"));
-      expect(asked[0]?.map((computer) => computer.running)).toEqual([
-        [],
-        [{ priority: 0, kind: "fix" }],
-      ]);
       // Both serve the same model here, so each serves the best one.
       expect(asked[0]?.map((computer) => computer.bestModel)).toEqual([true, true]);
     } finally {

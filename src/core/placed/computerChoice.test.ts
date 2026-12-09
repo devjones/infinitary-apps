@@ -9,11 +9,11 @@ import {
   computerAskKey,
   computerChoiceQuestions,
   computerChoiceState,
-  ONE_QUESTION,
-  ONE_QUESTION_VERSION,
-  oneComputerQuestion,
+  QUESTION_FOR,
   readComputerPick,
-  readOneQuestionPick,
+  readSignalPick,
+  SIGNALS_VERSION,
+  signalQuestions,
 } from "./computerChoice";
 
 /**
@@ -111,65 +111,157 @@ describe("the computer question", () => {
 
   it("sends each direction whole, leaving out and counting one that does not fit", () => {
     const long = "Run it on the Mac mini. ".repeat(1_200);
-    const { facts } = computerChoiceState({
-      task: { title: "Fix the footer", goal: "Fix it.", delivers: "change", project: "ledger" },
-      directions: ["Code changes run on the Mac mini.", long],
-      computers: [macBook, macMini],
-    }, COMPUTER_QUESTION_VERSION);
+    const { facts } = computerChoiceState(
+      {
+        task: { title: "Fix the footer", goal: "Fix it.", delivers: "change", project: "ledger" },
+        directions: ["Code changes run on the Mac mini.", long],
+        computers: [macBook, macMini],
+      },
+      COMPUTER_QUESTION_VERSION,
+    );
     expect(facts.standing_directions).toBe("- Code changes run on the Mac mini.");
     expect(facts.directions_left_out).toBe(1);
   });
 });
 
 /**
- * INF-10678's one question (cc14): it names the computer and whether to start
- * or wait, and reads the task's priority and each computer's running work.
- * A third computer here is kept for urgent work, as INF-10679 plans.
+ * INF-10678's signals (cc16): per computer, whether it can run the task and
+ * what the directions say about running it there; the app combines those
+ * with each computer's room. A third computer here is kept for urgent work,
+ * as INF-10679 plans.
  */
-describe("the one computer question", () => {
+describe("the computer signals", () => {
   const reserved: ComputerChoiceComputer = {
     computerId: "mini-0",
     name: "kuns-mac-m6-16gb-0",
     here: false,
-    status: "away",
+    status: "room",
+    roomFor: 6,
     continued: false,
   };
   const answer = (value: string, outcome: "answered" | "abstained" | "failed" = "answered") => ({
     value,
     outcome,
-    version: "cc14-x",
-    source: "jev/jev-1.13.0",
+    version: "cc16-x",
+    source: "anthropic-claude/claude-haiku-5-5",
   });
+  /** Answers by question id, each answered unless it is unsure. */
+  const answers = (values: Record<string, string>) =>
+    Object.fromEntries(
+      Object.entries(values).map(([key, value]) => [
+        key,
+        answer(value, value === "unsure" ? "abstained" : "answered"),
+      ]),
+    );
 
-  it("offers start on each computer with room or busy, wait on each busy or out of reach, and no usual", () => {
-    const question = oneComputerQuestion([macBook, macMini, reserved]).computer;
-    const ids = Object.keys(question?.criteria ?? {});
-    expect(ids).toEqual(["startmacbook", "startmini", "waitmini", "waitkuns", "unsure"]);
-    expect(question?.abstain).toBe("unsure");
+  it("asks each computer whether it can run the task and what the directions say about it there", () => {
+    const questions = signalQuestions([macBook, macMini, reserved]);
+    expect(Object.keys(questions)).toEqual([
+      "canmacbook",
+      "dirmacbook",
+      "canmini",
+      "dirmini",
+      "cankuns",
+      "dirkuns",
+    ]);
+    expect(Object.keys(questions.canmini?.criteria ?? {})).toEqual(["yes", "no", "unsure"]);
+    expect(Object.keys(questions.dirmini?.criteria ?? {})).toEqual([
+      "use",
+      "avoid",
+      "none",
+      "unsure",
+    ]);
     // A person's own model answers in one word, read as letters: each option survives that read.
-    expect(ids.map((id) => parseOption(`${id}.`, ids))).toEqual(ids);
+    for (const question of Object.values(questions)) {
+      const ids = Object.keys(question.criteria);
+      expect(question.abstain).toBe("unsure");
+      expect(ids.map((id) => parseOption(`${id}.`, ids))).toEqual(ids);
+    }
   });
 
-  it("starts or waits on the computer its answer names; unsure, a failure or an unknown option picks nothing", () => {
-    const computers = [macBook, macMini, reserved];
-    const read = (value: string, outcome?: "answered" | "abstained" | "failed") =>
-      readOneQuestionPick(computers, { computer: answer(value, outcome) });
-    expect(read("startmacbook")).toEqual({
+  it("combines the answers with each computer's room", () => {
+    const pick = (computers: ComputerChoiceComputer[], values: Record<string, string>) =>
+      readSignalPick(computers, answers(values));
+    // The direction sends this work to the Mac mini, which is busy, and allows
+    // the MacBook only then (none): the MacBook starts it.
+    expect(pick([macBook, macMini], { dirmacbook: "none", dirmini: "use" })).toEqual({
       computerId: null,
       mode: "start",
-      source: "jev/jev-1.13.0",
+      source: "anthropic-claude/claude-haiku-5-5",
     });
-    expect(read("startmini")).toMatchObject({ computerId: macMini.computerId, mode: "start" });
-    expect(read("waitmini")).toMatchObject({ computerId: macMini.computerId, mode: "wait" });
-    expect(read("waitkuns")).toMatchObject({ computerId: "mini-0", mode: "wait" });
-    // Out of reach, it cannot start there.
-    expect(read("startkuns")).toBeUndefined();
-    expect(read("unsure", "abstained")).toBeUndefined();
-    expect(read("startmini", "failed")).toBeUndefined();
-    expect(read("onmini")).toBeUndefined();
+    // Code work kept off the MacBook waits for the busy Mac mini.
+    expect(pick([macBook, macMini], { dirmacbook: "avoid", dirmini: "use" })).toMatchObject({
+      computerId: macMini.computerId,
+      mode: "wait",
+    });
+    // A use computer with room starts it.
+    expect(
+      pick([macBook, { ...macMini, status: "room" }], { dirmacbook: "none", dirmini: "use" }),
+    ).toMatchObject({ computerId: macMini.computerId, mode: "start" });
+    // A computer that cannot run the task is out, whatever the directions say.
+    expect(
+      pick([macBook, { ...macMini, status: "room" }], { canmini: "no", dirmini: "use" }),
+    ).toMatchObject({ computerId: null, mode: "start" });
+    // A normal task kept off the reserved computer, every other one busy: it waits, and never takes the reserved room.
+    expect(
+      pick([{ ...macBook, status: "busy" }, macMini, reserved], {
+        dirmacbook: "none",
+        dirmini: "use",
+        dirkuns: "avoid",
+      }),
+    ).toMatchObject({ computerId: macMini.computerId, mode: "wait" });
+    // Nothing out and nothing answered use: the usual rules choose.
+    expect(pick([macBook, macMini], { dirmacbook: "none", dirmini: "none" })).toBeUndefined();
+    expect(pick([macBook, macMini], { dirmacbook: "unsure", canmini: "unsure" })).toBeUndefined();
+    expect(readSignalPick([macBook, macMini], {})).toBeUndefined();
+    // A failed answer counts as no answer.
+    expect(
+      readSignalPick([macBook, macMini], { dirmacbook: answer("avoid", "failed") }),
+    ).toBeUndefined();
+    // Every computer answered no: none is left out, so the usual rules choose.
+    expect(pick([macBook, macMini], { canmacbook: "no", canmini: "no" })).toBeUndefined();
   });
 
-  it("tells the one question the task's priority, the better model and each computer's running work, never those tasks' titles; the two questions keep their scored facts", () => {
+  /**
+   * Formal verification, bounded: every room state and every answer to both
+   * signals for three computers (27 x 16^3 = 110,592 cases). Rule: no pick
+   * starts a task on a computer out of reach, nor on one answered no or avoid
+   * while another computer was answered neither.
+   */
+  it("never starts a task out of reach, or where an answer kept it off while another computer is left", () => {
+    const statuses = ["room", "busy", "away"] as const;
+    const cans = ["yes", "no", "unsure", undefined] as const;
+    const dirs = ["use", "avoid", "none", "unsure"] as const;
+    const ids = ["macbook", "mini", "kuns"];
+    const base = [macBook, macMini, reserved];
+    let cases = 0;
+    for (let s = 0; s < 27; s += 1) {
+      const computers = base.map((computer, at) => ({
+        ...computer,
+        status: statuses[Math.floor(s / 3 ** at) % 3] as (typeof statuses)[number],
+      }));
+      for (let a = 0; a < 16 ** 3; a += 1) {
+        const values: Record<string, string> = {};
+        const kept = ids.map((id, at) => {
+          const k = Math.floor(a / 16 ** at) % 16;
+          const can = cans[k % 4];
+          const dir = dirs[Math.floor(k / 4)] as string;
+          if (can) values[`can${id}`] = can;
+          values[`dir${id}`] = dir;
+          return can === "no" || dir === "avoid";
+        });
+        const pick = readSignalPick(computers, answers(values));
+        cases += 1;
+        if (pick?.mode !== "start") continue;
+        const at = computers.findIndex((computer) => computer.computerId === pick.computerId);
+        expect(computers[at]?.status, JSON.stringify({ s, values })).not.toBe("away");
+        if (kept.some((each) => !each)) expect(kept[at], JSON.stringify({ s, values })).toBe(false);
+      }
+    }
+    expect(cases).toBe(110_592);
+  });
+
+  it("tells the signals the task's priority and no computer's room; the two questions keep their scored facts", () => {
     const input: ComputerChoiceInput = {
       task: {
         title: "Repair held merge batch #885",
@@ -179,24 +271,13 @@ describe("the one computer question", () => {
         priority: 0,
       },
       directions: [],
-      computers: [
-        { ...macBook, running: [], bestModel: false },
-        {
-          ...macMini,
-          bestModel: true,
-          running: [
-            { priority: 2, kind: "implement" },
-            { priority: 3, kind: "chore" },
-          ],
-        },
-      ],
+      computers: [macBook, macMini],
     };
-    const { facts } = computerChoiceState(input, ONE_QUESTION_VERSION);
+    const { facts } = computerChoiceState(input, SIGNALS_VERSION);
     expect(facts.task_priority).toBe("urgent (P0)");
-    expect(facts.computer_1).toContain("running now: nothing");
-    expect(facts.computer_1).toContain("another computer serves a better model for this task");
-    expect(facts.computer_2).toContain("running now: normal (P2) implement, low (P3) chore");
-    expect(facts.computer_2).toContain("serves the best model for this task among these computers");
+    expect(facts.computer_1).toBe(
+      "Kun's MacBook Pro (this computer, the one Infinitary's window runs on)",
+    );
     const earlier = computerChoiceState(input, COMPUTER_QUESTION_VERSION).facts;
     expect(earlier.task_priority).toBeUndefined();
     expect(earlier.computer_1).toBe(
@@ -204,13 +285,16 @@ describe("the one computer question", () => {
     );
   });
 
-  it("asks chat models and native models the question the scored gate gave each", async () => {
-    const asked: string[][] = [];
+  it("asks chat models the signals in one call, and native models the two questions", async () => {
+    const asked: { together: boolean; versions: string[] }[] = [];
     const models = (native: boolean): ComputerChoiceModels => ({
       allowsUse: () => true,
       active: () => ({ native }),
-      decide: async (_caller, _state, questions) => {
-        asked.push(Object.values(questions).map((question) => question.version));
+      decide: async (caller, _state, questions) => {
+        asked.push({
+          together: caller.together === true,
+          versions: [...new Set(Object.values(questions).map((question) => question.version))],
+        });
         return {};
       },
     });
@@ -226,8 +310,11 @@ describe("the one computer question", () => {
     };
     await askComputerChoice(models(false), "t1", input, new AbortController().signal);
     await askComputerChoice(models(true), "t2", input, new AbortController().signal);
-    const shape = (one: boolean) => (one ? ["cc14"] : ["cc13", "cc13"]);
-    expect(asked).toEqual([shape(ONE_QUESTION.chat), shape(ONE_QUESTION.native)]);
+    expect(QUESTION_FOR).toEqual({ chat: "cc16", native: "cc13" });
+    expect(asked).toEqual([
+      { together: true, versions: ["cc16"] },
+      { together: false, versions: ["cc13"] },
+    ]);
   });
 
   it("keys a kept answer by the task's priority and the directions that apply", () => {

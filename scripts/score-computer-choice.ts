@@ -28,9 +28,10 @@
  * Jev is asked with no threshold, so each row keeps the option it leaned
  * to and its confidence, and the scorer applies the catalog's threshold.
  *
- * `--question cc13` scores the two questions and `--question cc14` the one
- * question; without it, the shape the app asks this answerer
- * (`ONE_QUESTION`); each version gets the facts the app sends it. A case may
+ * `--question cc13` scores the two questions and `--question cc16` the
+ * signals; without it, the version the app asks this answerer
+ * (`QUESTION_FOR`). Each version gets the facts the app sends it, and the
+ * signals go in one call, as the app asks them. A case may
  * name a `reserved` computer kept for urgent and high priority work. The
  * report scores the ordinary cases and the reserved ones apart (INF-10678's
  * gate compares answerers on the ordinary ones): `confidentWrong` counts
@@ -61,7 +62,7 @@ const USAGE = `Usage: score-computer-choice --cases <file> [options]
   --model <id>          the model answering (the fallback with --decision-model)
   --models <file>       a Pi models.json, for a provider other than Claude
   --decision-model jev  score Jev, reading TYPESAFE_API_KEY for this run only
-  --question <version>  cc13 (two questions) or cc14 (one question); default the app's
+  --question <version>  cc13 (two questions) or cc16 (signals); default the app's
   --concurrency <n>     questions asked at once (default 4)
   --out <file>          write the report as JSON
   --help`;
@@ -156,7 +157,7 @@ async function main(): Promise<number> {
     );
     return 2;
   }
-  if (args.question && args.question !== "cc13" && args.question !== "cc14") {
+  if (args.question && args.question !== "cc13" && args.question !== "cc16") {
     process.stderr.write(`Unknown question ${args.question}\n`);
     return 2;
   }
@@ -183,13 +184,15 @@ async function main(): Promise<number> {
     const choice = await runner.import<typeof import("../src/core/placed/computerChoice.ts")>(
       "/src/core/placed/computerChoice.ts",
     );
-    const one =
-      args.question === undefined
-        ? nativeKey
-          ? choice.ONE_QUESTION.native
-          : choice.ONE_QUESTION.chat
-        : args.question === choice.ONE_QUESTION_VERSION;
-    questionVersion = one ? choice.ONE_QUESTION_VERSION : choice.COMPUTER_QUESTION_VERSION;
+    const version: "cc13" | "cc16" =
+      args.question === "cc13" || args.question === "cc16"
+        ? args.question
+        : nativeKey
+          ? choice.QUESTION_FOR.native
+          : choice.QUESTION_FOR.chat;
+    questionVersion = version;
+    // As the app asks them: the signals in one call.
+    const together = version === choice.SIGNALS_VERSION;
     const { AdaptedDecisionModel, DecisionModels } = await runner.import<
       typeof import("../src/core/decisions/decisionModel.ts")
     >("/src/core/decisions/decisionModel.ts");
@@ -289,13 +292,13 @@ async function main(): Promise<number> {
         // A placement as words: "start <name>", "wait <name>" or usual.
         const placed = (want: Expected) => (want ? `${want.mode} ${want.name}` : choice.NO_DIRECTION);
         const fits = [each.expected, ...(each.accept ?? [])].map(placed);
-        const ask = choice.computerChoiceAsk(each.input, one);
+        const ask = choice.computerChoiceAsk(each.input, version);
         const questions = ask.questions;
         const answers = await models.decide(
-          { purpose: "computer-score", use: "computer", taskId: each.id },
+          { purpose: "computer-score", use: "computer", taskId: each.id, ...(together ? { together: true } : {}) },
           ask.state,
           questions,
-          AbortSignal.timeout(20_000),
+          AbortSignal.timeout(together ? 60_000 : 20_000),
         );
         const confidence = (answer: { detail?: string } | undefined) =>
           Number(/p=([0-9.]+)/.exec(answer?.detail ?? "")?.[1] ?? Number.NaN);

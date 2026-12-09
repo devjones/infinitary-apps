@@ -694,9 +694,6 @@ export class AutomaticPlacement {
     });
     const current = this.options.tasks.get(record.id);
     const continued = current ? this.continuedOn(current) : undefined;
-    const active = this.options.tasks
-      .listActive()
-      .filter((task) => task.id !== record.id && this.options.running(task));
     return decision.candidates.flatMap((row, index): ComputerChoiceComputer[] => {
       const computer = computers[index];
       if (!computer) return [];
@@ -707,19 +704,12 @@ export class AutomaticPlacement {
         here: row.computerId === null,
         continued: continued !== undefined && continued.computerId === row.computerId,
       };
-      const running = active
-        .filter((task) => (task.deviceId ?? null) === row.computerId)
-        .map((task) => ({
-          priority: task.priority,
-          ...(task.shape?.kind && task.shape.kind !== "unclear" ? { kind: task.shape.kind } : {}),
-        }));
       if (pickable(row)) {
         const busy = row.rejections.some((each) => each === "cpu-busy" || each === "memory-busy");
         const choice = row.model?.result.choice;
         return [
           {
             ...base,
-            running,
             status: busy ? "busy" : "room",
             ...(!busy && row.score !== null ? { roomFor: Math.floor(row.score) } : {}),
             ...(choice ? { model: `${choice.provider}/${choice.id}` } : {}),
