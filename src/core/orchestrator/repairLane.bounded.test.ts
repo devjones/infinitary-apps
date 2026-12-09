@@ -24,6 +24,9 @@
  * 4. A reopen of any conversation asks for the level it first opened at.
  * 5. A repair routes as a grounded fix (rule R6) at Normal, unless the
  *    captain named a model, asked for premium or an escalation floor holds.
+ * 6. A row answering the rested conversation's own work, such as its
+ *    background job's exit, reopens that conversation, even beside a row
+ *    asking for a repair.
  *
  * The expected answers come from this file's own record of what opened,
  * never from the router.
@@ -62,7 +65,7 @@ const MOVED: ConversationLevel = {
   thinkingLevel: "high",
 };
 
-type HostKind = { name: string; facts: WakeFacts; level: "normal" | "builder" };
+type HostKind = { name: string; facts: WakeFacts; level: "normal" | "builder" | "own" };
 
 /** The rows a resting builder's task meets, each with the level the plan gives its repair. */
 const HOST_KINDS: HostKind[] = [
@@ -103,6 +106,19 @@ const HOST_KINDS: HostKind[] = [
     facts: { kind: "batch-sent-back", head: "a1", reason: "Its test fails in the batch." },
   },
   {
+    name: "own job's exit",
+    level: "own",
+    facts: {
+      kind: "job-exit",
+      to: "crewmate",
+      jobId: "j1",
+      command: "git rebase main",
+      exitCode: 0,
+      durationMs: 1000,
+      tail: "Successfully rebased.",
+    } as WakeFacts,
+  },
+  {
     name: "held batch of one",
     level: "builder",
     facts: {
@@ -136,6 +152,7 @@ const EVENTS: Event[] = [
   // Two rows waiting at once: the higher level wins, and two at Normal stay there.
   { kind: "host", rows: [HOST_KINDS[0], HOST_KINDS[3]] as HostKind[] },
   { kind: "host", rows: [HOST_KINDS[1], HOST_KINDS[2]] as HostKind[] },
+  { kind: "host", rows: [HOST_KINDS[1], HOST_KINDS[4]] as HostKind[] },
 ];
 
 /** What this file knows happened, kept apart from the lane the router reads. */
@@ -311,7 +328,9 @@ function step(world: World, event: Event): World | undefined {
     }
     case "host": {
       if (next.open) return undefined;
-      const resting = next.lane !== undefined && next.rested === next.sessionFile;
+      const own = event.rows.some((row) => row.level === "own");
+      const resting = next.lane !== undefined && next.rested === next.sessionFile && !own;
+      // Rule 6: a row answering the rested conversation's own work reopens it.
       const choice = openFor(
         next,
         event.rows.map((row) => row.facts),

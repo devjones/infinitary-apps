@@ -99,6 +99,30 @@ export function laneOnSend(lane: ConversationLane, sender: Sender): Conversation
   return lane;
 }
 
+/**
+ * The rows that answer what a conversation started itself - a background job
+ * it ran, a check-back or timed wait it set, a write, secret use, program or
+ * browser handoff it asked for. They go back to the conversation the record
+ * names, the one that started it, never to a fresh repair, which would read
+ * a result without the work that asked for it.
+ */
+export const OWN_WORK_ROWS: ReadonlySet<WakeFacts["kind"]> = new Set<WakeFacts["kind"]>([
+  "job-exit",
+  "job-bound",
+  "check-back-ask",
+  "check-back-bound",
+  "timed-wait-over",
+  "write-answered",
+  "secrets-use-started",
+  "secrets-use-ended",
+  "secrets-ask-ended",
+  "secrets-bring-ended",
+  "program-bound",
+  "program-ended",
+  "browser-returned",
+  "browser-slot-free",
+]);
+
 /** What opens when the task has no conversation open and a delivery needs one. */
 export type OpenChoice =
   /** The conversation the record names, at the level it opened at. */
@@ -114,8 +138,9 @@ export type OpenChoice =
  * The router (INF-10951 part 2): which conversation a delivery opens on a
  * task with none open. The captain's words bring the builder back; the
  * first mate's reopen the one that worked last; host rows on a conversation
- * a rest let go open a repair at the highest level any of them asks; any
- * other open reopens the conversation the record names.
+ * a rest let go open a repair at the highest level any of them asks, unless
+ * one answers that conversation's own work (`OWN_WORK_ROWS`); any other open
+ * reopens the conversation the record names.
  */
 export function openChoice(
   lane: ConversationLane | undefined,
@@ -133,7 +158,12 @@ export function openChoice(
       : sessionFile === lane.builder.token
         ? { to: "current" }
         : { to: "builder", told: false };
-  if (lane.rested !== undefined && lane.rested === sessionFile && hostRows.length > 0)
+  if (
+    lane.rested !== undefined &&
+    lane.rested === sessionFile &&
+    hostRows.length > 0 &&
+    !hostRows.some((facts) => facts !== undefined && OWN_WORK_ROWS.has(facts.kind))
+  )
     return {
       to: "repair",
       level: hostRows.some((facts) => repairLevelOf(facts) === "builder") ? "builder" : "normal",
