@@ -38,7 +38,7 @@ The plural forms are "one", "many" and "other"; "many" repeats the "other" wordi
 | Can run your first mate, Runs your first mate (a computer's switches) | Pode executar seu imediato; Executa seu imediato | Same verb as the runner's fixed reason. |
 | captain | capitão | The usual word a ship's crew uses; masculine default form, see Register; lowercase in the middle of a sentence, also as a form of address. |
 | card | cartão | |
-| Chat (card button) | Chat | The button is shown in English in every language; pages name it as shown. |
+| Chat (card button) | Chat | The established word in Brazilian software; pages name it as the button shows. |
 | claim (a recorded relationship) | afirmação | "Afirmação registrada". |
 | clipboard | área de transferência | Where Copy value puts a secret's value. |
 | clone | clonar | "clonado", never "copiado". |

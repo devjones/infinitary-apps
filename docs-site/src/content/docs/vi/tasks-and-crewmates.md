@@ -173,7 +173,7 @@ Nhãn hiển thị cho từng dự án một: dự án đang được tập trun
 
 Bạn có thể nói với một thủy thủ theo ba cách:
 
-1. Gõ dưới một trong các thẻ của nó, và nhấn **Chat**.
+1. Gõ dưới một trong các thẻ của nó, và nhấn **TrÃ² chuyá»n**.
 2. Gõ vào ô ở cuối thẻ mục **Thủy thủ** của nó.
    Bạn cũng có thể dán, thả hoặc thêm ảnh và tệp ở đó, và gửi chúng mà không cần gõ gì.
    Một thủy thủ đang làm việc tiếp nhận lời của bạn trong khi làm; một thủy thủ đang nghỉ sẽ bắt đầu lại từ đó.

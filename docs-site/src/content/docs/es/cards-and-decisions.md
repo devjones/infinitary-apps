@@ -201,7 +201,7 @@ Cada motivo por el que quieres quitar una tarjeta tiene una forma:
 - **Resuelto en otro sitio**: escribe dónde se resolvió y pulsa **Rechazar**. La tarjeta se cierra y su autor lee ese trabajo y sigue desde ahí sin rehacerlo ni deshacerlo.
 - **Ya no aplica**: escribe por qué y pulsa **Rechazar**. La tarjeta se cierra y su autor descarta la pregunta.
 - **Todavía no**: pulsa **Apartar**. La tarjeta se oculta y su trabajo sigue esperándote.
-- **Hablarlo**: escribe tus palabras y pulsa **Chat**. La tarjeta sigue abierta mientras su autor responde, la corrige o la retira.
+- **Hablarlo**: escribe tus palabras y pulsa **Conversar**. La tarjeta sigue abierta mientras su autor responde, la corrige o la retira.
 - **Visto y listo**: pulsa **Cerrar** en una tarjeta terminada o **Entendido** en una nota. La tarjeta sale de tu pantalla y el registro no cambia.
 
 ## Buscar palabras en una tarjeta {#finding-words-in-a-card}

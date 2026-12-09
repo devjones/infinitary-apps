@@ -53,6 +53,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | captain | капитан | The word a ship's crew uses; masculine default, see the register. |
 | card | карточка | |
 | certificate | сертификат | "Сертификат ЦС" for an organization certificate. |
+| Chat (card button) | Чат | Pages name it as the button shows. |
 | claim (recorded claim) | утверждение | "Записанное утверждение" |
 | clipboard | буфер обмена | Where Copy value puts a secret's value. |
 | clone | клонировать | "Клонирован", never "скопирован". |

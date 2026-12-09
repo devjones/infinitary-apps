@@ -24754,6 +24754,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${items} go with your choice`;
     }
   }
+  function cardChat() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `محادثة`;
+      case "de":
+        return `Chat`;
+      case "es":
+        return `Conversar`;
+      case "fr":
+        return `Discuter`;
+      case "ja":
+        return `チャット`;
+      case "ko":
+        return `채팅`;
+      case "pt-BR":
+        return `Chat`;
+      case "ru":
+        return `Чат`;
+      case "vi":
+        return `Trò chuyện`;
+      case "zh-Hans":
+        return `聊天`;
+      case "zh-Hant":
+        return `聊天`;
+      case "en-XA":
+        return `[Çĥáţ ~~]`;
+      case "ar-XB":
+        return `‮Chat‬`;
+    }
+    return `Chat`;
+  }
   function cardCheckChangedBody() {
     switch (currentLanguage()) {
       case "ar":
@@ -192928,6 +192959,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardCarriedNotes,
     cardCarriedPictures,
     cardCarriedWithChoice,
+    cardChat,
     cardCheckChangedBody,
     cardCheckChangedTitle,
     cardChosenAutomaticallyByProject,
@@ -198446,6 +198478,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardCarriedNotes": ["count"],
     "cardCarriedPictures": ["count"],
     "cardCarriedWithChoice": ["count", "items"],
+    "cardChat": [],
     "cardCheckChangedBody": [],
     "cardCheckChangedTitle": [],
     "cardChosenAutomaticallyByProject": ["label"],
