@@ -40,6 +40,8 @@ extension PhoneJourney {
         tapOnPhone(tryIt)
         XCTAssertEqual(waitForPhonePredicate(NSPredicate(format: "label == %@", "Another computer answered at \(otherKey), not Test Mac mini. Nothing was kept."),
                                              object: said, timeout: 20), .completed, app.debugDescription)
+        // On an iPhone the keyboard would cover these words.
+        XCTAssertTrue(app.keyboards.firstMatch.waitForAbsence(timeout: 10), "Try it puts the keyboard away")
         picture("reach-another-other-key")
         typeAddress(closed, into: field)
         tapOnPhone(tryIt)

@@ -45,7 +45,8 @@ struct PhoneReachAnotherSection: View {
 
     private func tryIt() {
         guard !trying, !typed.trimmingCharacters(in: .whitespaces).isEmpty else { return }
-        trying = true; said = nil
+        // On an iPhone the keyboard covers the words below Try it, so it goes down before they come.
+        trying = true; said = nil; focused = false
         let name = session.mac.name
         Task {
             let outcome = await session.reachAt(typed)
