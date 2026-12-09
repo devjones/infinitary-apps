@@ -361,15 +361,14 @@ function RowKey({ facts }: { facts: Pick<RowFacts, "key" | "projects"> }) {
 }
 
 /**
- * The priority mark of the task a row is about, leading its title so the key
- * column keeps its width (design skill TaskPriorityMark).
+ * The slot at the head of a row's key cell holding the priority mark of the
+ * task it is about (design skill TaskPriorityMark). Every row draws the slot
+ * and `cardList.css` gives it room only while some row holds a mark, so keys
+ * and titles stay in line down the list.
  */
 function RowPriority({ facts }: { facts: Pick<RowFacts, "about"> }) {
-  if (!facts.about) return null;
   return (
-    <span style={{ display: "inline-flex", verticalAlign: "middle", marginInlineEnd: 4 }}>
-      <TaskPriorityMark task={facts.about} />
-    </span>
+    <span data-list-row-mark="">{facts.about && <TaskPriorityMark task={facts.about} />}</span>
   );
 }
 
@@ -412,7 +411,7 @@ const CHIP_WIDTH = 104;
 
 const rowGrid: React.CSSProperties = {
   display: "grid",
-  gridTemplateColumns: `6px ${CHIP_WIDTH}px var(--card-list-key, ${KEY_WIDTH}px) minmax(0, 1fr) ${QUICK_WIDTH}px`,
+  gridTemplateColumns: `6px ${CHIP_WIDTH}px calc(var(--card-list-key, ${KEY_WIDTH}px) + var(--card-list-mark, 0px)) minmax(0, 1fr) ${QUICK_WIDTH}px`,
   alignItems: "center",
   columnGap: "var(--space-3)",
   height: ROW_HEIGHT,
@@ -572,10 +571,10 @@ function ListRow({
           color: "var(--fg-3)",
         }}
       >
+        <RowPriority facts={facts} />
         <RowKey facts={facts} />
       </span>
       <span style={{ ...ellipsis, fontSize: "var(--text-sm)" }}>
-        <RowPriority facts={facts} />
         <span
           data-list-row-title=""
           style={{
@@ -699,10 +698,10 @@ function AsideRow({
           color: "var(--fg-3)",
         }}
       >
+        <RowPriority facts={row} />
         <RowKey facts={row} />
       </span>
       <span style={{ ...ellipsis, fontSize: "var(--text-sm)", color: "var(--fg-2)" }}>
-        <RowPriority facts={row} />
         {row.title}
         {row.task && <span style={{ color: "var(--fg-3)" }}>{`  ${row.task}`}</span>}
       </span>

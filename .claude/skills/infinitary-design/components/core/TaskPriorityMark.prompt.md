@@ -6,6 +6,6 @@ Levels: urgent (priority 0) is two chevrons pointing up in `--warn`; high (1) is
 Normal (2), the default most tasks keep, any other number and closed work draw nothing, so most rows stay as they were and a card about no task never draws one.
 Its word (Urgent, High, Low, the same words as the record's Priority cell) is its accessible name and shows in the app's rest label when the pointer rests on it.
 It takes no focus of its own: every place it sits is a row, tile or key that is the Tab stop, and a row or tile adds the word to its own accessible label after its status.
-It sits between the status mark and the key: in a board tile's head in its own place, so a dim word never hides it; leading a Tasks row's title and a card list row's title, so a normal row and the key column keep their width; before the key in a card's head and a past card's strip; and before the key at the top of the phone's record.
+It sits between the status mark and the key: in a board tile's head in its own place, so a dim word never hides it; leading a Tasks row's title, so a normal row keeps its width; before the key in a card list row, where every row keeps a slot for it while any row holds a mark, so keys and titles stay in line; before the key in a card's head and a past card's strip; and before the key at the top of the phone's record.
 The crew summary names it as the record does, a Priority cell with its word.
 Nothing sets priority from the window and the mark changes no order: lists already sort by priority.
