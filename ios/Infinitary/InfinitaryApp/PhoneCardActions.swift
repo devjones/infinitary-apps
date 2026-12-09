@@ -386,7 +386,7 @@ extension PhoneCardPane {
             } else if choice == .deny && secrets.shares(card: card.id) {
                 choose(action)
             } else {
-                decide { try await secrets.decide(choice, use) }
+                decide { try await secrets.decide(choice, use, card: card.id, answers: host.reading["answers"].list) }
             }
             return
         }

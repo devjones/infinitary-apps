@@ -1,6 +1,13 @@
 import { createHash, randomBytes } from "node:crypto";
 import { subscribe, unsubscribe } from "node:diagnostics_channel";
-import { appendFileSync, copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import {
+  appendFileSync,
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  writeFileSync,
+} from "node:fs";
 import { createServer, type IncomingMessage } from "node:http";
 import { createConnection, createServer as createTCPServer, type Socket } from "node:net";
 import { join } from "node:path";
@@ -209,6 +216,8 @@ export async function startPhoneHome(
   // The invented token the stand-in calendar receives; no request leaves this process.
   const SECRET_TOKEN = "ya29.invented-phone-calendar-token";
   const secretSends: string[] = [];
+  const secretRowsRan = join(root, "secret-rows-ran");
+  let secretRows: string[] = [];
   let secretRequests = 0;
   let secretsReady = false;
   // INF-3830 piece 2: the panel library this checkout builds, which the computer answers the phone as its own build's.
@@ -1094,6 +1103,65 @@ export async function startPhoneHome(
           };
           break;
         }
+        // INF-10968's plan, part 2 (docs/secrets.md, "Uses that wait together"): three tasks each run a script with the
+        // kept calendar sign-in at once, so their uses share one Secrets card; each run notes its row once it has the key.
+        case "POST secrets-request-rows": {
+          const folder = join(root, "secret-rows");
+          mkdirSync(folder, { recursive: true });
+          writeFileSync(
+            join(folder, "upload.sh"),
+            `test -n "$KEY" && echo "$1" >> "${secretRowsRan}"\n`,
+          );
+          const requests: string[] = [];
+          for (const row of [1, 2, 3]) {
+            const asking = seedTask(core.services.tasks, {
+              id: `phone-rows-${row}`,
+              title: `Upload nightly build ${row}`,
+              status: "queued",
+              startPolicy: "on-request",
+            });
+            const receipt = await core.services.secrets.commandFor({ task: asking.id }).inject({
+              id: `phone-rows-${row}`,
+              reason: asking.title,
+              cwd: folder,
+              argv: ["/bin/sh", "upload.sh", `--row-${row}`],
+              env: { KEY: "calendar" },
+            });
+            requests.push(receipt.request);
+          }
+          secretRows = requests;
+          result = {
+            requests,
+            title:
+              (await core.dispatch("inf:cards:list", [])).find(
+                (card) => card.id === `card-secrets-use-${requests[0]}`,
+              )?.title ?? null,
+          };
+          break;
+        }
+        // Answers once every shared-card row ended on this computer, as Secrets says when each use ends.
+        case "POST secrets-rows-ended": {
+          const ended = async () => {
+            const { history } = await core.services.secrets.view();
+            return secretRows.every((request) =>
+              history.some((item) => item.request === request && item.state !== "waiting"),
+            );
+          };
+          let stop = () => {};
+          const all = new Promise<void>((resolve) => {
+            stop = core.events.subscribe((channel) => {
+              if (channel === "inf:secrets:changed") void ended().then((done) => done && resolve());
+            });
+          });
+          try {
+            if (!(await ended()))
+              await within(all, "A shared-card row did not end on this computer");
+          } finally {
+            stop();
+          }
+          result = { ended: true };
+          break;
+        }
         // INF-4239 piece 4 (docs/secrets.md, "Asking to keep a secret"): the home's task asks to keep one secret, and the
         // real Secrets controller raises its own card, whose masked field the phone draws.
         case "POST secrets-ask-keep": {
@@ -1175,6 +1243,10 @@ export async function startPhoneHome(
               .map(({ id, title }) => ({ id, title })),
             // The stand-in calendar received the entry exactly when this is the bearer of the invented token.
             sent: secretSends.map((header) => header === `Bearer ${SECRET_TOKEN}`),
+            // Each shared-card row's script notes itself once it ran with the key.
+            rows: existsSync(secretRowsRan)
+              ? readFileSync(secretRowsRan, "utf8").trim().split("\n").sort()
+              : [],
             confirmed: secretConfirms,
           };
           observations.push({ check: "secrets", result });
