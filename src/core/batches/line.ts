@@ -1167,7 +1167,8 @@ export function sameBatch(told: BatchRebuild, open: OpenBatch): boolean {
 /**
  * Whether `change` was told, at this version, to bring it up to date with the
  * default branch (a practice tell carrying no changes, as `wakeStanding`
- * sends once a batch merged before its rebuild arrived): that tell stays its
+ * sends once a batch merged before its rebuild arrived and no approval
+ * covers the version): that tell stays its
  * one instruction for this version, so a batch formed meanwhile never sends
  * it a second, contradicting target.
  */
@@ -1508,12 +1509,29 @@ export function repaired(record: BatchRecord, taskId: string): BatchRecord {
  * batch (`OpenBatch.repair`). A held batch that waited
  * for a repair whose task closed stays held with no owner of the wait
  * (`repairSet.awaits` empty), until another repair's fix is approved or Try again.
+ * A merged receipt a live task's rebuild instruction or rebuilt version still
+ * names stays: it is how that instruction reads as standing once the batch
+ * ahead merged (`practiceStands`), so dropping it would tell the crewmate
+ * again while it rebuilds.
  */
 export function pruned(record: BatchRecord, live: (taskId: string) => boolean): BatchRecord {
-  const receipts = record.receipts.filter((entry) => live(entry.taskId));
+  const rebuilds = record.rebuilds?.filter((entry) => live(entry.taskId));
+  const named = new Set(
+    [
+      ...(rebuilds ?? []).flatMap((told) => [
+        ...told.members,
+        ...(told.earlier ?? []).flatMap((entry) => entry.members),
+      ]),
+      ...[...record.line, ...(record.open?.members ?? [])]
+        .filter((entry) => live(entry.taskId))
+        .flatMap((entry) => entry.onBatch?.members ?? []),
+    ].map((member) => `${member.taskId}:${member.head}`),
+  );
+  const receipts = record.receipts.filter(
+    (entry) => live(entry.taskId) || named.has(`${entry.taskId}:${entry.head}`),
+  );
   const leftOut = record.leftOut.filter((entry) => live(entry.taskId));
   const sentBack = record.sentBack?.filter((entry) => live(entry.taskId));
-  const rebuilds = record.rebuilds?.filter((entry) => live(entry.taskId));
   const open = record.open;
   const rs = record.repairSet;
   const fixes = rs?.fixes.filter(
