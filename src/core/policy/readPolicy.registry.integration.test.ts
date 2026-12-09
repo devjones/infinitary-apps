@@ -2,7 +2,8 @@ import { execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { LIST_RULES } from "../../../tests/fixtures/policyListRules";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { type PolicyIo, type PolicyPlaces, readPolicySources, systemPolicyIo } from "./readPolicy";
 
@@ -44,6 +45,30 @@ function noPoliciesKey(): string {
 function setValue(key: string, name: string, type: string, data: string): void {
   execFileSync(REG, ["add", `HKCU\\${key}`, "/v", name, "/t", type, "/d", data, "/f", "/reg:64"]);
 }
+
+/**
+ * An allow list as a REG_MULTI_SZ (reg add splits its data at \0) and a
+ * block list as numbered REG_SZ and REG_EXPAND_SZ values under the key's own
+ * subkey, as Chrome's policies write one, numbered out of text order, with
+ * spaces around some items, which reg trims and PowerShell keeps.
+ */
+function setLists(key: string): void {
+  setValue(key, "allowRemoteAccess", "REG_MULTI_SZ", "phones \\0 tablets\\0work-computers");
+  setValue(`${key}\\blockedSites`, "2", "REG_SZ", "*.tracker.example");
+  setValue(`${key}\\blockedSites`, "10", "REG_EXPAND_SZ", "cdn.example.net");
+  setValue(`${key}\\blockedSites`, "1", "REG_SZ", " ads.example.com ");
+}
+
+/** What `setLists` reads as. */
+const LISTS_READ = {
+  state: "read",
+  values: {
+    allowRemoteAccess: ["phones", "work-computers"],
+    blockedSites: ["ads.example.com", "*.tracker.example", "cdn.example.net"],
+  },
+  unknownKeys: [],
+  unknownValues: [{ key: "allowRemoteAccess", value: "tablets" }],
+};
 
 /** Denies or allows this account reading the key's values, as an administrator's rights might. */
 function refuseReading(key: string, refuse: boolean): void {
@@ -112,6 +137,14 @@ afterEach(() => {
 });
 
 describe.runIf(process.platform === "win32")("a Windows policy key", () => {
+  // A hosted runner's first Windows PowerShell start has taken from half a
+  // second to over five, past a test's own limit, so the reader's script runs
+  // once here, against a key that is not there, under a limit of its own.
+  beforeAll(async () => {
+    const missing = `SOFTWARE\\InfinitaryPolicyCheck-${randomUUID()}\\Policies\\Infinitary`;
+    await readPolicySources(placesFor(missing), regRefusedIo("FullLanguage"));
+  }, 60_000);
+
   it("reads a present key's REG_DWORD values and lists its other values", async () => {
     const { key, location } = throwawayKey();
     setValue(key, "disableBrowser", "REG_DWORD", "1");
@@ -124,8 +157,27 @@ describe.runIf(process.platform === "win32")("a Windows policy key", () => {
         state: "read",
         values: { disableBrowser: true, disableRemoteAccess: false },
         unknownKeys: ["Proxy Server"],
+        unknownValues: [],
       },
     ]);
+  });
+
+  it("reads a REG_MULTI_SZ and a numbered subkey as lists", async () => {
+    const { key, location } = throwawayKey();
+    setLists(key);
+    expect(await readPolicySources(placesFor(key), systemPolicyIo(), LIST_RULES)).toEqual([
+      { kind: "windows-user", location, ...LISTS_READ },
+    ]);
+  });
+
+  it("reads a list subkey with a value that is not numbered as unreadable", async () => {
+    const { key } = throwawayKey();
+    setValue(`${key}\\allowRemoteAccess`, "first", "REG_SZ", "phones");
+    expect(
+      (await readPolicySources(placesFor(key), systemPolicyIo(), LIST_RULES)).map(
+        (source) => source.state,
+      ),
+    ).toEqual(["unreadable"]);
   });
 
   it("reads no source where Policies holds no key of ours", async () => {
@@ -144,7 +196,14 @@ describe.runIf(process.platform === "win32")("a Windows policy key", () => {
     const { key, location } = throwawayKey();
     setValue(key, "disableBrowser", type, data);
     expect(await readPolicySources(placesFor(key), systemPolicyIo())).toEqual([
-      { kind: "windows-user", location, state: "unreadable", values: {}, unknownKeys: [] },
+      {
+        kind: "windows-user",
+        location,
+        state: "unreadable",
+        values: {},
+        unknownKeys: [],
+        unknownValues: [],
+      },
     ]);
   });
 
@@ -170,6 +229,30 @@ describe.runIf(process.platform === "win32")("a Windows policy key", () => {
             state: "read",
             values: { disableRemoteAccess: true },
             unknownKeys: ["Proxy Server"],
+            unknownValues: [],
+          },
+        ]);
+      });
+
+      it("reads a REG_MULTI_SZ and a numbered subkey as lists", async () => {
+        const { key, location } = throwawayKey();
+        setLists(key);
+        expect(await readPolicySources(placesFor(key), regRefusedIo(mode), LIST_RULES)).toEqual([
+          { kind: "windows-user", location, ...LISTS_READ },
+        ]);
+      });
+
+      it("reads a one-item REG_MULTI_SZ as a list of one", async () => {
+        const { key, location } = throwawayKey();
+        setValue(key, "allowRemoteAccess", "REG_MULTI_SZ", "phones");
+        expect(await readPolicySources(placesFor(key), regRefusedIo(mode), LIST_RULES)).toEqual([
+          {
+            kind: "windows-user",
+            location,
+            state: "read",
+            values: { allowRemoteAccess: ["phones"] },
+            unknownKeys: [],
+            unknownValues: [],
           },
         ]);
       });
@@ -178,7 +261,14 @@ describe.runIf(process.platform === "win32")("a Windows policy key", () => {
         const { key, location } = throwawayKey();
         setValue(key, "disableBrowser", "REG_SZ", "1");
         expect(await readPolicySources(placesFor(key), regRefusedIo(mode))).toEqual([
-          { kind: "windows-user", location, state: "unreadable", values: {}, unknownKeys: [] },
+          {
+            kind: "windows-user",
+            location,
+            state: "unreadable",
+            values: {},
+            unknownKeys: [],
+            unknownValues: [],
+          },
         ]);
       });
 
@@ -199,6 +289,7 @@ describe.runIf(process.platform === "win32")("a Windows policy key", () => {
               state: "read",
               values: { disableBrowser: true },
               unknownKeys: [],
+              unknownValues: [],
             },
           ]);
         } finally {
@@ -216,7 +307,14 @@ describe.runIf(process.platform === "win32")("a Windows policy key", () => {
         refuseReading(key, true);
         try {
           expect(await readPolicySources(placesFor(key), regRefusedIo(mode))).toEqual([
-            { kind: "windows-user", location, state: "unreadable", values: {}, unknownKeys: [] },
+            {
+              kind: "windows-user",
+              location,
+              state: "unreadable",
+              values: {},
+              unknownKeys: [],
+              unknownValues: [],
+            },
           ]);
         } finally {
           refuseReading(key, false);
@@ -231,7 +329,14 @@ describe.runIf(process.platform === "win32")("a Windows policy key", () => {
     refuseReading(key, true);
     try {
       expect(await readPolicySources(placesFor(key), systemPolicyIo())).toEqual([
-        { kind: "windows-user", location, state: "unreadable", values: {}, unknownKeys: [] },
+        {
+          kind: "windows-user",
+          location,
+          state: "unreadable",
+          values: {},
+          unknownKeys: [],
+          unknownValues: [],
+        },
       ]);
     } finally {
       refuseReading(key, false);

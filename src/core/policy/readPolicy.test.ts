@@ -1,6 +1,7 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { LIST_RULES } from "../../../tests/fixtures/policyListRules";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import {
   POLICY_REGISTRY_KEY,
@@ -95,6 +96,7 @@ describe("the policy file and its drop-in folder", () => {
         state: "read",
         values: { disableBrowser: true },
         unknownKeys: [],
+        unknownValues: [],
       },
       {
         kind: "drop-in",
@@ -102,6 +104,7 @@ describe("the policy file and its drop-in folder", () => {
         state: "read",
         values: { disableRemoteAccess: true },
         unknownKeys: ["allowTelemetry", "proxy"],
+        unknownValues: [],
       },
       {
         kind: "drop-in",
@@ -109,6 +112,7 @@ describe("the policy file and its drop-in folder", () => {
         state: "read",
         values: { disableRemoteAccess: false },
         unknownKeys: [],
+        unknownValues: [],
       },
     ]);
   });
@@ -128,6 +132,7 @@ describe("the policy file and its drop-in folder", () => {
         state: "unreadable",
         values: {},
         unknownKeys: [],
+        unknownValues: [],
       },
     ]);
   });
@@ -143,6 +148,7 @@ describe("the policy file and its drop-in folder", () => {
         state: "unreadable",
         values: {},
         unknownKeys: [],
+        unknownValues: [],
       },
     ]);
   });
@@ -177,7 +183,9 @@ describe("the Windows policy keys", () => {
         location: MACHINE,
         state: "read",
         values: { disableBrowser: true, disableRemoteAccess: false },
-        unknownKeys: ["Proxy Server"],
+        // A subkey is a key the policy names, as a list may be one.
+        unknownKeys: ["Proxy Server", "Extensions"],
+        unknownValues: [],
       },
       {
         kind: "windows-user",
@@ -185,12 +193,13 @@ describe("the Windows policy keys", () => {
         state: "read",
         values: { disableRemoteAccess: true },
         unknownKeys: [],
+        unknownValues: [],
       },
     ]);
     expect(io.asked).toEqual(
       expect.arrayContaining([
-        ["C:\\Windows\\System32\\reg.exe", "query", MACHINE, "/reg:64"],
-        ["C:\\Windows\\System32\\reg.exe", "query", USER, "/reg:64"],
+        ["C:\\Windows\\System32\\reg.exe", "query", MACHINE, "/s", "/reg:64"],
+        ["C:\\Windows\\System32\\reg.exe", "query", USER, "/s", "/reg:64"],
       ]),
     );
   });
@@ -219,6 +228,7 @@ describe("the Windows policy keys", () => {
         state: "unreadable",
         values: {},
         unknownKeys: [],
+        unknownValues: [],
       },
     ]);
   });
@@ -239,6 +249,7 @@ describe("the Windows policy keys", () => {
         state: "unreadable",
         values: {},
         unknownKeys: [],
+        unknownValues: [],
       },
     ]);
   });
@@ -258,6 +269,7 @@ describe("the Windows policy keys", () => {
       state: "read",
       values: { disableBrowser: true },
       unknownKeys: ["Proxy Server"],
+      unknownValues: [],
     };
     expect(await readPolicySources(REGISTRY, io)).toEqual([machine]);
     expect(io.asked.map(([file]) => file)).toEqual([io.reg, io.reg, io.powershell]);
@@ -285,6 +297,7 @@ describe("the Windows policy keys", () => {
         state: "read",
         values: { disableRemoteAccess: true },
         unknownKeys: [],
+        unknownValues: [],
       },
     ]);
     const script = io.asked.find(([file]) => file === io.powershell)?.at(-1) ?? "";
@@ -369,17 +382,23 @@ describe("the Windows policy keys", () => {
     ]);
   });
 
-  it("takes only the key's own values, never a subkey's", () => {
+  it("takes the key's own values and its direct subkeys, never a deeper subkey's", () => {
     const answer = [
       "",
       MACHINE,
       "    disableBrowser    REG_DWORD    0x0",
       "",
-      `${MACHINE}\\Later`,
-      "    disableBrowser    REG_DWORD    0x1",
+      `${MACHINE}\\allowRemoteAccess`,
+      "    1    REG_SZ    phones",
+      "",
+      `${MACHINE}\\allowRemoteAccess\\Later`,
+      "    1    REG_SZ    computer-windows",
       "",
     ].join("\r\n");
-    expect(registryObject(answer, MACHINE)).toEqual({ disableBrowser: false });
+    expect(registryObject(answer, MACHINE)).toEqual({
+      disableBrowser: false,
+      allowRemoteAccess: ["phones"],
+    });
   });
 });
 
@@ -413,5 +432,219 @@ describe("where each system reads", () => {
     expect(places.folders).toEqual(["/scratch/policy"]);
     expect(places.profiles?.folder).toBe(join("/scratch/policy", "Managed Preferences"));
     expect(places.registry).toBeUndefined();
+  });
+});
+
+// The policy lists part of the approved enterprise plan (docs/managed-policy.md,
+// "How each source holds a value"): a key may be an allow list or a block
+// list, read from a JSON array, a REG_MULTI_SZ or numbered values under the key's own subkey
+// (Chrome's convention), within caps of 256 items and 2,048 characters,
+// with an item the key does not know listed and applied to nothing. No
+// shipped key is a list yet, so these read against `LIST_RULES`.
+describe("a policy list", () => {
+  const fileSource = async (value: unknown) => {
+    const folder = scratchDir("policy-lists-");
+    writeFileSync(join(folder, "managed-policy.json"), JSON.stringify(value));
+    return (await readPolicySources({ folders: [folder] }, systemPolicyIo(), LIST_RULES))[0];
+  };
+
+  it("reads a JSON array in order, each item once, listing the items the key does not know", async () => {
+    expect(
+      await fileSource({
+        allowRemoteAccess: ["work-computers", "tablets", "phones", "work-computers"],
+        blockedSites: ["ads.example.com", "not a host", "*.tracker.example"],
+        disableBrowser: false,
+      }),
+    ).toMatchObject({
+      state: "read",
+      values: {
+        allowRemoteAccess: ["work-computers", "phones"],
+        blockedSites: ["ads.example.com", "*.tracker.example"],
+        disableBrowser: false,
+      },
+      unknownKeys: [],
+      unknownValues: [
+        { key: "allowRemoteAccess", value: "tablets" },
+        { key: "blockedSites", value: "not a host" },
+      ],
+    });
+  });
+
+  it("reads an empty array as a list that names nothing", async () => {
+    expect((await fileSource({ allowRemoteAccess: [] }))?.values).toEqual({
+      allowRemoteAccess: [],
+    });
+  });
+
+  it("reads a list at its caps, and one past either as unreadable rather than cut", async () => {
+    const host = (n: number) => `site-${n}.example.com`;
+    const full = Array.from({ length: 256 }, (_, n) => host(n));
+    expect((await fileSource({ blockedSites: full }))?.values.blockedSites).toHaveLength(256);
+    expect((await fileSource({ blockedSites: [...full, host(256)] }))?.state).toBe("unreadable");
+    const longest = `${"a".repeat(2048 - ".example.com".length)}.example.com`;
+    expect(longest).toHaveLength(2048);
+    expect((await fileSource({ blockedSites: [longest] }))?.state).toBe("read");
+    expect((await fileSource({ blockedSites: [`a${longest}`] }))?.state).toBe("unreadable");
+  });
+
+  it.each([
+    ["a list where a switch belongs", { disableBrowser: ["true"] }],
+    ["a switch where a list belongs", { allowRemoteAccess: true }],
+    ["one item where a list belongs", { allowRemoteAccess: "phones" }],
+    ["a number in a list", { blockedSites: ["ads.example.com", 7] }],
+  ])("reads %s as unreadable", async (_, value) => {
+    expect(await fileSource(value)).toMatchObject({
+      state: "unreadable",
+      values: {},
+      unknownValues: [],
+    });
+  });
+
+  it("lists an unknown key whose value is an array, as the shipped keys read it", async () => {
+    const folder = scratchDir("policy-lists-");
+    writeFileSync(
+      join(folder, "managed-policy.json"),
+      JSON.stringify({ disableBrowser: true, allowRemoteAccess: ["phones"] }),
+    );
+    expect(await readPolicySources({ folders: [folder] }, systemPolicyIo())).toEqual([
+      {
+        kind: "file",
+        location: join(folder, "managed-policy.json"),
+        state: "read",
+        values: { disableBrowser: true },
+        unknownKeys: ["allowRemoteAccess"],
+        unknownValues: [],
+      },
+    ]);
+  });
+
+  // reg prints a multi-string's items with the spaces an administrator typed
+  // around them, and an expandable string as REG_EXPAND_SZ; PowerShell keeps
+  // the spaces and calls both strings, so the two readers agree only when
+  // each item is trimmed and either string type is a list entry.
+  it("reads a REG_MULTI_SZ and numbered values under the key's own subkey, in number order", async () => {
+    const io = registryIo({
+      [MACHINE_POLICIES]: policies("HKEY_LOCAL_MACHINE", "Infinitary"),
+      [USER_POLICIES]: policies("HKEY_CURRENT_USER", "Infinitary"),
+      [MACHINE]: {
+        code: 0,
+        stdout: [
+          "",
+          MACHINE,
+          "    allowRemoteAccess    REG_MULTI_SZ    phones \\0 tablets\\0work-computers",
+          "",
+          `${MACHINE}\\blockedSites`,
+          "    2    REG_SZ    *.tracker.example",
+          "    10    REG_EXPAND_SZ    cdn.example.net",
+          "    1    REG_SZ    ads.example.com",
+          "",
+        ].join("\r\n"),
+      },
+      [USER]: {
+        code: 0,
+        stdout: ["", USER, "    allowRemoteAccess    REG_MULTI_SZ    ", ""].join("\r\n"),
+      },
+    });
+    expect(await readPolicySources(REGISTRY, io, LIST_RULES)).toEqual([
+      {
+        kind: "windows-machine",
+        location: MACHINE,
+        state: "read",
+        values: {
+          allowRemoteAccess: ["phones", "work-computers"],
+          blockedSites: ["ads.example.com", "*.tracker.example", "cdn.example.net"],
+        },
+        unknownKeys: [],
+        unknownValues: [{ key: "allowRemoteAccess", value: "tablets" }],
+      },
+      {
+        kind: "windows-user",
+        location: USER,
+        state: "read",
+        values: { allowRemoteAccess: [] },
+        unknownKeys: [],
+        unknownValues: [],
+      },
+    ]);
+  });
+
+  it.each([
+    ["a subkey value that is not numbered", ["    first    REG_SZ    phones"]],
+    ["a numbered value that is not a REG_SZ", ["    1    REG_DWORD    0x1"]],
+  ])("reads a list subkey with %s as unreadable", async (_, lines) => {
+    const io = registryIo({
+      [MACHINE_POLICIES]: policies("HKEY_LOCAL_MACHINE", "Infinitary"),
+      [USER_POLICIES]: policies("HKEY_CURRENT_USER"),
+      [MACHINE]: {
+        code: 0,
+        stdout: ["", MACHINE, "", `${MACHINE}\\allowRemoteAccess`, ...lines, ""].join("\r\n"),
+      },
+    });
+    expect((await readPolicySources(REGISTRY, io, LIST_RULES))[0]?.state).toBe("unreadable");
+  });
+
+  it("reads a list set both as a value and as a subkey as unreadable", async () => {
+    const io = registryIo({
+      [MACHINE_POLICIES]: policies("HKEY_LOCAL_MACHINE", "Infinitary"),
+      [USER_POLICIES]: policies("HKEY_CURRENT_USER"),
+      [MACHINE]: {
+        code: 0,
+        stdout: [
+          "",
+          MACHINE,
+          "    allowRemoteAccess    REG_MULTI_SZ    phones",
+          "",
+          `${MACHINE}\\allowRemoteAccess`,
+          "    1    REG_SZ    work-computers",
+          "",
+        ].join("\r\n"),
+      },
+    });
+    expect((await readPolicySources(REGISTRY, io, LIST_RULES))[0]?.state).toBe("unreadable");
+  });
+
+  it("reads the same lists through PowerShell where reg is blocked", async () => {
+    const io = registryIo(
+      { [MACHINE_POLICIES]: BLOCKED, [USER_POLICIES]: BLOCKED },
+      {
+        code: 0,
+        stdout: JSON.stringify({
+          HKLM: {
+            state: "read",
+            values: {
+              allowRemoteAccess: {
+                kind: "MultiString",
+                items: ["phones ", " tablets", "work-computers"],
+              },
+            },
+            lists: {
+              blockedSites: {
+                "2": { kind: "String", value: "*.tracker.example" },
+                "10": { kind: "String", value: "cdn.example.net" },
+                "1": { kind: "String", value: " ads.example.com " },
+              },
+            },
+          },
+          HKCU: {
+            state: "read",
+            values: {},
+            lists: { allowRemoteAccess: { first: { kind: "String", value: "phones" } } },
+          },
+        }),
+      },
+    );
+    const sources = await readPolicySources(REGISTRY, io, LIST_RULES);
+    expect(sources[0]).toEqual({
+      kind: "windows-machine",
+      location: MACHINE,
+      state: "read",
+      values: {
+        allowRemoteAccess: ["phones", "work-computers"],
+        blockedSites: ["ads.example.com", "*.tracker.example", "cdn.example.net"],
+      },
+      unknownKeys: [],
+      unknownValues: [{ key: "allowRemoteAccess", value: "tablets" }],
+    });
+    expect(sources[1]?.state).toBe("unreadable");
   });
 });

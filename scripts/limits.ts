@@ -73,6 +73,15 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     POLICY_KEY_LENGTH_MAX: physical(
       "an unknown key is listed cut at 256 characters; it does nothing either way",
     ),
+    POLICY_UNKNOWN_VALUES_MAX: physical(
+      "Settings lists a source's first 64 unknown list items; they allow and block nothing either way, and the administrator reads the rest in the source",
+    ),
+    POLICY_LIST_ITEMS_MAX: physical(
+      "a source's list over 256 items is unreadable rather than cut, which fails closed; a block list that needs more splits across drop-in files, whose lists add up",
+    ),
+    POLICY_LIST_ITEM_LENGTH_MAX: physical(
+      "a list item over 2,048 characters, the longest address browsers keep, makes its source unreadable rather than cut, which fails closed",
+    ),
   },
   "src/shared/zodRefusal.ts": {
     MAX_ENUM_LISTED: physical(

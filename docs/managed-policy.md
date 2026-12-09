@@ -1,17 +1,25 @@
 # Administrator policy
 
-An organization's administrator can turn parts of Infinitary off on a computer they manage, with a policy that the person using it and the repositories it works in cannot loosen.
+An organization's administrator can turn parts of Infinitary off, or limit them to a list, on a computer they manage, with a policy that the person using it and the repositories it works in cannot loosen.
 Each computer reads its own policy, and the home reads every computer's through the computer port (`docs/helper.md`, "A new feature").
 The shape and the merge are `src/shared/managedPolicy.ts`; the reader is `src/core/policy/`.
 
 ## Keys
 
-| Key | Type | What `true` turns off |
+| Key | Kind | What it does |
 | --- | --- | --- |
-| `disableBrowser` | boolean | The crew's browser (`docs/task-browser.md`). |
-| `disableRemoteAccess` | boolean | Connections from other devices, and built-in Tailscale (`docs/connection.md`, `docs/devices.md`). |
+| `disableBrowser` | switch | `true` turns off the crew's browser (`docs/task-browser.md`). |
+| `disableRemoteAccess` | switch | `true` turns off connections from other devices, and built-in Tailscale (`docs/connection.md`, `docs/devices.md`). |
 
-A key a source leaves out, or sets to `false`, turns nothing off.
+Each key declares its kind beside its schema in one table, `POLICY_KEY_RULES`, and a key is added there only with the part it limits.
+A key is one of three kinds:
+
+- A switch is a boolean; a source that leaves it out, or sets it to `false`, turns nothing off.
+- An allow list names the only things that stay allowed; while no source names it, nothing is limited.
+- A block list names things that are blocked; while no source names it, nothing is.
+
+A list's item is one of the values its key knows, such as a kind of device; a list item the key does not know is listed in Settings with its source and allows or blocks nothing.
+No key this version applies is a list yet.
 Every other key a source names is listed in Settings and does nothing, so a policy written for a later version of the app is never half-applied by an earlier one.
 A Mac profile's own `Payload…` keys belong to the profile and are not listed.
 
@@ -27,10 +35,25 @@ A source that is added can only turn more off, because the strictest value wins,
 | --- | --- | --- |
 | Mac | A configuration profile for the preference domain `com.getinfinitary.infinitary`, read from `/Library/Managed Preferences/com.getinfinitary.infinitary.plist` | `mac-profile` |
 | Mac | The same profile installed for this account, read from `/Library/Managed Preferences/<account>/com.getinfinitary.infinitary.plist` | `mac-profile-user` |
-| Windows | Values under `HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Infinitary`, as `REG_DWORD` 0 or 1 | `windows-machine` |
-| Windows | Values under `HKEY_CURRENT_USER\SOFTWARE\Policies\Infinitary`, as `REG_DWORD` 0 or 1 | `windows-user` |
+| Windows | Values under `HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Infinitary` | `windows-machine` |
+| Windows | Values under `HKEY_CURRENT_USER\SOFTWARE\Policies\Infinitary` | `windows-user` |
 | Every system | `managed-policy.json` in `/Library/Application Support/Infinitary`, `C:\ProgramData\Infinitary` or `/etc/infinitary` | `file` |
 | Every system | Each `.json` file of `managed-policy.d` beside it, read in name order | `drop-in` |
+
+## How each source holds a value
+
+| Source | A switch | A list |
+| --- | --- | --- |
+| Mac profile | `<true/>` or `<false/>` | An `<array>` of `<string>` items |
+| Windows key | A `REG_DWORD` of 0 or 1 | A `REG_MULTI_SZ`, or a subkey named for the key holding `REG_SZ` or `REG_EXPAND_SZ` values named `1`, `2`, `3`... in their number order, as Chrome's policies write one |
+| JSON file or drop-in | `true` or `false` | An array of strings |
+
+A list holds at most 256 items of at most 2,048 characters each; a longer list is not cut, since a shorter block list would loosen it, so the source is unreadable.
+An item a list repeats counts once.
+A Windows list item is read without the spaces around it, through `reg` and PowerShell alike; PowerShell expands an expandable string's `%NAME%` variables where `reg` keeps them as written, so a list item holds none.
+A Windows subkey with any value not numbered or not a `REG_SZ` or `REG_EXPAND_SZ`, or a key set both as a value and as a subkey, is not a list; deeper subkeys are not part of the policy, and a key's default value is never read.
+
+## Reading each source
 
 A Mac profile is read as a file with `plutil -convert json`, never through the person's own preferences domain, which they can write.
 A profile value of a type JSON cannot hold, such as a date or data, makes that profile unreadable.
@@ -47,14 +70,19 @@ On Windows, `C:\ProgramData\Infinitary` is always read; when `ProgramData` names
 
 ## The strictest value wins
 
-A key is on - its part turned off - when any source sets it `true` or any source is unreadable.
-No source and no order of sources can turn a key back on that another source turned off.
+Each key comes to the strictest value of every source, by its kind (`strictestOf`, `src/shared/managedPolicy.ts`):
 
-A source is unreadable when it is present but could not be read whole: a file that is not JSON or not an object, a known key whose value is not a boolean (a registry value other than `REG_DWORD` 0 or 1), a profile `plutil` cannot convert, a file or folder the app may not open, or a registry key neither `reg` nor PowerShell may read.
-An unreadable source turns every key on and is named in Settings, so the administrator sees which source to fix.
+- A switch is on - its part turned off - when any source sets it `true` or any source is unreadable.
+- An allow list holds only what every source that names it lists, and nothing when any source is unreadable.
+- A block list holds what any source lists; an unreadable source adds nothing to it.
+
+So adding a source never loosens any key, and no order of sources can turn back on, allow again or unblock what another source set.
+
+A source is unreadable when it is present but could not be read whole: a file that is not JSON or not an object, a known key whose value is not of its kind (a registry value other than the forms above), a list past its caps or holding an item that is not a string, a profile `plutil` cannot convert, a file or folder the app may not open, or a registry key neither `reg` nor PowerShell may read.
+An unreadable source turns every switch on, empties every allow list and is named in Settings, so the administrator sees which source to fix.
 A source that is not there is not a source; a computer with no source at all is unmanaged.
 
-A report carries at most 128 sources and 64 unknown keys per source; what the keys come to is worked out from every source before the list is cut.
+A report carries at most 128 sources, and 64 unknown keys and 64 unknown list items per source; what the keys come to is worked out from every source before the list is cut.
 
 ## Read before anything starts, then kept current
 
@@ -67,12 +95,13 @@ A change is applied at once, whichever way it goes: turning a key off and turnin
 The owner is built once for every computer (`docs/helper.md`, "A new feature").
 The home's own adapter answers `Computer.policy()` with its owner's current policy.
 A computer that runs work says its policy over `inf:work:policy` when it reaches the home and on every change, once both sides support the `managed-policy` contract change; the device adapter answers with what it last said, or null before it said anything.
-A task's effective policy is the strictest of its home's and its computer's (`taskPolicy`, `src/core/policy/computerPolicies.ts`), so a home's policy reaches work it sends to other computers, and a computer's own policy holds for work sent to it.
+To a home that does not list the `managed-policy-lists` change it says only its switches, in the shape that home reads (`policyForHome`, `src/core/policy/reportPolicy.ts`), so a list key there is applied by that computer alone; a home reads an older computer's report as no allow limit, nothing blocked and no unknown list items.
+A task's effective policy is the strictest of its home's and its computer's, key by key by the same rules (`taskPolicy`, `src/core/policy/computerPolicies.ts`), so a home's policy reaches work it sends to other computers, and a computer's own policy holds for work sent to it.
 
 ## In Settings
 
-Settings > General shows a Set by your organization section only on a computer some source manages, with one read-only row per key a source names: what it turns off and the sources that set it.
-An unreadable source and a source with unknown keys each get a row naming the source.
+Settings > General shows a Set by your organization section only on a computer some source manages, with one read-only row per key a source names: what a switch turns off, or what a list allows only or blocks, and the sources behind it.
+An unreadable source, a source with unknown keys and a source with unknown list items each get a row naming the source.
 The rows have no switch; nothing a person does in the app changes them.
 The window reads the policy over `inf:policy:get` and follows the `inf:policy` push.
 
