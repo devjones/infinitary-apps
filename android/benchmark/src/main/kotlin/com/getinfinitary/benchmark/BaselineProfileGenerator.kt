@@ -24,10 +24,9 @@ class BaselineProfileGenerator {
             pressHome()
             startActivityAndWait()
             join()
-            TestHome.post("revised-scroll-card")
-            device.wait(Until.hasObject(By.res("card-row")), 10_000)
-            clearStage()
+            // Seeds 24 crewmates and raises a card on every pass; answering it leaves the stage to the crew scene.
             TestHome.post("scene-drift-card")
+            check(device.wait(Until.hasObject(By.res("card-row")), 30_000)) { "Home's card row never showed" }
             clearStage()
             Thread.sleep(3_000)
         }

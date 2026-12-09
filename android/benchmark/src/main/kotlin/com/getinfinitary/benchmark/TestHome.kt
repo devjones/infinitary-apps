@@ -1,7 +1,5 @@
 package com.getinfinitary.benchmark
 
-import android.content.Intent
-import android.net.Uri
 import androidx.benchmark.macro.MacrobenchmarkScope
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
@@ -9,6 +7,7 @@ import androidx.test.uiautomator.Until
 import org.junit.Assume.assumeTrue
 import java.net.HttpURLConnection
 import java.net.URL
+import java.util.regex.Pattern
 
 /**
  * The disposable test home the journeys join (`scripts/phone-test-home.ts`), named by two instrumentation arguments:
@@ -32,11 +31,27 @@ object TestHome {
         return connection.inputStream.bufferedReader().use { it.readText() }.also { connection.disconnect() }
     }
 
-    /** Opens the join link and accepts the app's question, which joins the test home; a joined app shows Home at once. */
+    private val posted = mutableSetOf<String>()
+
+    /**
+     * Sends a control once per run: a control that raises fixed cards, such as `revised-scroll-card`, refuses a second
+     * call because its tasks already exist, and the cards it raised stay for the next iteration.
+     */
+    fun postOnce(name: String) { if (posted.add(name)) post(name) }
+
+    /**
+     * Opens the join link and accepts the app's question, which joins the test home; a joined app shows Home at once.
+     * The link's key joins once, so later iterations find the app already joined. Fails when Home never shows: a
+     * journey that stopped at the join screen would time and profile the wrong screen.
+     */
     fun MacrobenchmarkScope.join() {
-        startActivityAndWait(Intent(Intent.ACTION_VIEW, Uri.parse(joinLink)).setPackage(PACKAGE))
-        device.wait(Until.findObject(By.textStartsWith("Join ").clickable(true)), 5_000)?.click()
-        device.wait(Until.hasObject(By.res("settings-button")), 15_000)
+        // Opened as a browser opens it, in a new task only: startActivityAndWait also clears the task, and the app then
+        // stays backgrounded after the join (the old window's stop lands after the new one's start).
+        // No shell reads the command: it splits on spaces, so the link goes unquoted, `&` and all.
+        device.executeShellCommand("am start -W -a android.intent.action.VIEW -d $joinLink $PACKAGE")
+        // The question's title is "Join <host>?"; its button reads "Join <host>", a label inside the clickable button.
+        device.wait(Until.findObject(By.text(Pattern.compile("Join [^?]+"))), 5_000)?.click()
+        check(device.wait(Until.hasObject(By.res("settings-button")), 15_000)) { "Home never showed after joining" }
     }
 
     /** Answers the card on the stage with its Got it, leaving the stage to the crew scene. */

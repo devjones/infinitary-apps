@@ -37,7 +37,10 @@ class HomeBenchmarks {
                 TraceSectionMetric("CrewScene#frame", TraceSectionMetric.Mode.Count),
             ),
             compilationMode = CompilationMode.Partial(),
-            startupMode = StartupMode.WARM,
+            // Cold: a process already running when the trace starts records the renderer's sections only some of the
+            // time (12 to 417 of about 400 frames across warm passes on the emulator); one started under the trace
+            // records every frame.
+            startupMode = StartupMode.COLD,
             iterations = 5,
             setupBlock = {
                 join()
@@ -64,13 +67,13 @@ class HomeBenchmarks {
             setupBlock = {
                 join()
                 // Three cards in the row, the second a long decision.
-                TestHome.post("revised-scroll-card")
+                TestHome.postOnce("revised-scroll-card")
                 pressHome()
                 startActivityAndWait()
-                device.wait(Until.hasObject(By.res("card-row")), 10_000)
+                check(device.wait(Until.hasObject(By.res("card-row")), 30_000)) { "Home's card row never showed" }
             },
         ) {
-            val row = device.findObject(By.res("card-row")) ?: return@measureRepeated
+            val row = device.findObject(By.res("card-row"))
             row.setGestureMargin(device.displayWidth / 5)
             repeat(2) { row.fling(Direction.RIGHT); device.waitForIdle() }
             repeat(2) { row.fling(Direction.LEFT); device.waitForIdle() }

@@ -53,7 +53,8 @@ The kit cannot see the app's resources, so it reads words through `PhoneWords.so
 
 `android/benchmark` holds the app's Macrobenchmark journeys and the generator of its Baseline Profile.
 Each journey joins a disposable test home, so it needs a computer: `node scripts/phone-test-home.ts <output-json-outside-the-project>` starts one (`docs/ios.md`, "Disposable verification"), its control address answers `link` with an `infinitary://join` link, and `adb reverse` gives the emulator that link's port and the control address's port at 127.0.0.1.
-The journeys read both as instrumentation arguments, `joinLink` and `control`, and skip themselves without them:
+The journeys read both as instrumentation arguments, `joinLink` and `control`, and skip themselves without them.
+A link joins once and `revised-scroll-card` raises its cards once, so each Gradle run takes a fresh test home and a fresh link:
 
 ```sh
 ./gradlew :benchmark:connectedBenchmarkReleaseAndroidTest \
@@ -63,9 +64,13 @@ The journeys read both as instrumentation arguments, `joinLink` and `control`, a
 
 - `idleCrewScene` seeds 24 crewmates through the test home's `scene-drift-card` control, answers the card and measures the scene at rest.
   The scene draws on its own render thread, outside Compose's frames, which `FrameTimingMetric` never sees, so the renderer marks each frame with a `CrewScene#frame` trace section and the journey reads their average, longest and count with `TraceSectionMetric`.
+  It starts the app cold each pass: an app process already running when the trace starts records those sections only some of the time.
 - `cardSwipe` raises three cards through `revised-scroll-card` and flings the card row, tagged `card-row`, with `FrameTimingMetric`.
 - A Tasks scroll joins them once the Tasks screen is on Android.
 
+Macrobenchmark refuses emulators unless told otherwise, so the module passes `androidx.benchmark.suppressErrors=EMULATOR`.
+
 `./gradlew :app:generateBaselineProfile` with the same two arguments runs `BaselineProfileGenerator` on the connected emulator and writes `android/app/src/main/generated/baselineProfiles/baseline-prof.txt`, which the release build compiles in through `profileinstaller`.
+The app merges the profile into `src/main`, since the repository ignores every `release/` folder.
 Commit the regenerated file after a change to the paths it walks: the app's start, joining, Home's cards and the crew scene.
 An emulator's timings catch regressions between two runs on the same emulator, never a real phone's frame budget (`docs/android.md`, "Quality without a phone of our own").

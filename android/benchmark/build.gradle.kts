@@ -16,6 +16,9 @@ android {
         minSdk = 29
         targetSdk = 36
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        // The journeys run on emulators, which Macrobenchmark refuses by default; their timings compare two runs on the
+        // same emulator, never a phone's frame budget (docs/android-build.md, "Frame timing").
+        testInstrumentationRunnerArguments["androidx.benchmark.suppressErrors"] = "EMULATOR"
     }
 
     targetProjectPath = ":app"
