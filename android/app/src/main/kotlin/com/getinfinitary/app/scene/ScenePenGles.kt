@@ -17,7 +17,7 @@ import kotlin.math.sqrt
  * blurred by `sigma`, laid over `base` where the scene is clear, and tinted by `tint`. Every length is in the window's
  * pixels, measured from its top left; `tint` is straight colour with alpha and `base` is opaque.
  */
-class FrostRegion(
+data class FrostRegion(
     val left: Float,
     val top: Float,
     val width: Float,

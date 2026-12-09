@@ -14,6 +14,9 @@ enum class SceneLevel(val wire: String, val glow: GlowQuality) {
     /** One settled frame and no clock. */
     STILL("still", GlowQuality.LEAN);
 
+    /** Whether floating surfaces are frosted at this level; Lean draws the solid panel (the captain's glass answer). */
+    val frosts: Boolean get() = this == FULL || this == LIGHT
+
     /** The frame rate this level asks the display for, given the display's top rate; 0 asks for none. */
     fun rate(top: Float): Float = when (this) {
         FULL -> minOf(top, MAX_RATE)
@@ -48,11 +51,11 @@ class SceneGovernor(start: SceneLevel = SceneLevel.FULL, now: Double = 0.0) {
 
     /** The level to draw at now. */
     val level: SceneLevel
-        get() = when {
-            !animatorsOn || !visible -> SceneLevel.STILL
-            batterySaver && steady < SceneLevel.LEAN -> SceneLevel.LEAN
-            else -> steady
-        }
+        get() = if (!animatorsOn || !visible) SceneLevel.STILL else kept
+
+    /** The level the scene keeps while it moves: the steady one, capped by Battery Saver. Home's frost follows it. */
+    val kept: SceneLevel
+        get() = if (batterySaver && steady < SceneLevel.LEAN) SceneLevel.LEAN else steady
 
     /** The last thermal headroom read; null until one is, which counts as cool. */
     var headroom: Double? = null

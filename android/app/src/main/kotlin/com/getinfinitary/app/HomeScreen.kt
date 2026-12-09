@@ -90,6 +90,11 @@ import com.getinfinitary.kit.list
 import com.getinfinitary.kit.text
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
+import com.getinfinitary.app.scene.CrewSceneHost
+import com.getinfinitary.app.scene.CrewStage
+import com.getinfinitary.app.scene.SceneRenderer
+import com.getinfinitary.app.scene.SceneSurface
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -114,7 +119,11 @@ fun HomeScreen(home: PhoneHome, session: PhoneSession) {
     // Each kept body's height in pixels: the frost stays only while every one fits the GPU's largest texture (PhoneGpu).
     val bodies = remember { mutableStateMapOf<String, Int>() }
     val largest by produceState(PhoneGpu.PROMISED_TEXTURE) { value = withContext(Dispatchers.Default) { PhoneGpu.largestTexture } }
-    val frosted = rememberFrost() && PhoneGpu.bodiesFit(bodies.values, largest)
+    val context = LocalContext.current
+    val scene = remember(session) { CrewSceneHost(context, session) }
+    DisposableEffect(scene) { onDispose { scene.release() } }
+    // The captain's glass answer: frost while the scene keeps Full or Light, the solid panel at Lean.
+    val frosted = rememberFrost() && PhoneGpu.bodiesFit(bodies.values, largest) && scene.kept.value.frosts
     var settings by rememberSaveable { mutableStateOf(false) }
     // A card's sound clip pauses when the captain leaves the app, as on the iPhone; their next press plays it on.
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { CardSound.pause() }
@@ -127,12 +136,23 @@ fun HomeScreen(home: PhoneHome, session: PhoneSession) {
 
     // The stage's rule: cards awaiting their author leave it unless sent back, and cards put aside wait on their task's row.
     val stage = cards.filter { (it.awaiting == null || it.sentBackAt != null) && !it.minimized && !it.isPast }
+    // An empty stage shows the crew scene under the whole window; a card on stage takes its place, as on the iPhone.
+    val sceneShown = stage.isEmpty()
+    LaunchedEffect(palette.background) {
+        val color = palette.background
+        scene.renderer.setBackground(SceneRenderer.SceneBackground(color.red.toDouble(), color.green.toDouble(), color.blue.toDouble()))
+    }
 
-    Box(Modifier.fillMaxSize().background(palette.background)) {
+    Box(
+        Modifier.fillMaxSize().semantics { testTagsAsResourceId = true }
+            .then(if (sceneShown) Modifier else Modifier.background(palette.background)),
+    ) {
+        if (sceneShown) SceneSurface(scene.renderer, Modifier.fillMaxSize())
         Column(Modifier.fillMaxSize().hazeSource(haze).safeDrawingPadding()) {
             Spacer(Modifier.height(TOP_BAR))
             ReachLine(session, reach) { settings = true }
-            CardRow(session, stage, bodies, Modifier.weight(1f))
+            if (sceneShown) CrewStage(session, scene, Modifier.weight(1f).fillMaxWidth())
+            else CardRow(session, stage, bodies, Modifier.weight(1f))
         }
         // The top bar floats over the content, frosted where the phone keeps up.
         Row(
@@ -141,7 +161,7 @@ fun HomeScreen(home: PhoneHome, session: PhoneSession) {
         ) {
             IconButton(
                 onClick = { settings = true },
-                modifier = Modifier.size(48.dp).floating(haze, CircleShape, palette, frosted).testTag("settings-button")
+                modifier = Modifier.size(48.dp).floating(haze, CircleShape, palette, frosted, if (sceneShown) OverScene(scene, "settings", 24.dp) else null).testTag("settings-button")
                     .semantics { contentDescription = PhoneMessages.`phoneCommonSettings`() },
             ) {
                 Icon(PhoneIcons.settings, contentDescription = null, tint = palette.text, modifier = Modifier.size(20.dp))
@@ -155,7 +175,7 @@ fun HomeScreen(home: PhoneHome, session: PhoneSession) {
             Box(
                 Modifier.safeDrawingPadding().padding(top = TOP_BAR + PhoneTheme.space2).align(Alignment.TopCenter)
                     .widthIn(max = 520.dp).padding(horizontal = PhoneTheme.space4)
-                    .floating(haze, RoundedCornerShape(22.dp), palette, frosted).padding(horizontal = PhoneTheme.space4, vertical = PhoneTheme.space3)
+                    .floating(haze, RoundedCornerShape(22.dp), palette, frosted, if (sceneShown) OverScene(scene, "notice", 22.dp) else null).padding(horizontal = PhoneTheme.space4, vertical = PhoneTheme.space3)
                     .testTag("change-notice"),
             ) {
                 Text(change.words, style = PhoneFonts.callout, color = palette.text)
@@ -228,7 +248,6 @@ private fun CardRow(session: PhoneSession, stage: List<PhoneCard>, bodies: Mutab
     val palette = LocalPalette.current
     val context = LocalContext.current
     val shown by session.shownCard.collectAsState()
-    if (stage.isEmpty()) { Box(modifier.fillMaxWidth()); return }
     val neighbours = remember {
         // A phone with less memory for the app keeps only the card shown; one with more keeps its neighbours drawn too.
         if (context.getSystemService(ActivityManager::class.java).memoryClass >= 192) 1 else 0
