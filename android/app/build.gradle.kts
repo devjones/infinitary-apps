@@ -64,7 +64,11 @@ android {
     testOptions {
         unitTests.isIncludeAndroidResources = true
         // The words tests read the catalog itself, the source every language's strings.xml is written from.
-        unitTests.all { it.systemProperty("infinitary.catalog", rootDir.resolve("../src/shared/i18n/messages").absolutePath) }
+        unitTests.all {
+            it.systemProperty("infinitary.catalog", rootDir.resolve("../src/shared/i18n/messages").absolutePath)
+            // The screen tests' stand-in computer holds the iPhone kit's own Home fixture, as the kit's tests do.
+            it.systemProperty("infinitary.iosFixtures", rootDir.resolve("../ios/Infinitary/InfinitaryKit/Tests/InfinitaryKitTests/Fixtures").absolutePath)
+        }
     }
 }
 
@@ -90,9 +94,22 @@ dependencies {
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.ui)
     implementation(libs.compose.material3)
+    implementation(libs.activity.compose)
+    implementation(libs.lifecycle.runtime.compose)
+    implementation(libs.lifecycle.viewmodel.compose)
+    implementation(libs.kotlinx.coroutines.android)
+    implementation(libs.webkit)
+    implementation(libs.camera.camera2)
+    implementation(libs.camera.lifecycle)
+    implementation(libs.camera.view)
+    implementation(libs.zxing.core)
+    implementation(libs.haze)
+    implementation(libs.haze.blur)
+    testImplementation(testFixtures(project(":kit")))
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)
     testImplementation(libs.androidx.test.core)
+    testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(platform(libs.compose.bom))
     testImplementation(libs.compose.ui.test.junit4)
     testImplementation(libs.roborazzi)
