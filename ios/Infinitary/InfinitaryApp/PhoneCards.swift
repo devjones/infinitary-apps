@@ -30,7 +30,7 @@ struct PhoneCards<Content: View>: View {
     @State var fieldPhotos: [String: [PhonePhoto]] = [:]
     /// INF-3110: where the row of cards stands while a finger or a page turn moves it.
     @State var row = PhoneCardRow()
-    /// INF-9611: deck drag, stamp, popover menu, and 4-second Undo hold when Swipe to decide is on.
+    /// INF-9611: deck drag, bookmark, popover menu, and 4-second Undo hold when Swipe to decide is on.
     @State var deck = PhoneCardDeckState()
     @State var deckBridge = PhoneDeckBridge()
     /// The row is still moving to the card the count already names; that card is read once it settles.
@@ -117,6 +117,9 @@ struct PhoneCards<Content: View>: View {
             if !on { flushHeld(); dismissDeckMenu(glideBack: false); deck.resetDrag() }
         }
         .onChange(of: session.canChange) { _, _ in reconcileDeckReach() }
+        .onChange(of: swipeReasonShown) { _, shown in messageContext.swipeReason = shown }
+        .onChange(of: swipeReasonOpacity) { _, opacity in messageContext.swipeReasonOpacity = opacity }
+        .onDisappear { messageContext.swipeReason = nil; messageContext.swipeReasonOpacity = 0 }
         .onChange(of: deck.menuOpen) { old, open in
             if old && !open && deck.menuCardID != nil { dismissDeckMenu(glideBack: true) }
         }
@@ -236,7 +239,7 @@ struct PhoneCards<Content: View>: View {
     }
 
     /// INF-9611: deck view when Swipe to decide is on: up to two peeking cards behind the shown card,
-    /// bottom-anchored lean, stamps, Reduce Motion darkening + side chip, and throw gesture.
+    /// bottom-anchored lean, bookmark, Reduce Motion darkening + side chip, and throw gesture.
     private var cardDeck: some View {
         let peekCount = min(max(visibleStack.count - 1, 0), 2)
         return ZStack(alignment: .top) {
@@ -245,6 +248,13 @@ struct PhoneCards<Content: View>: View {
                 let leaves = !c.value["holdsPlace"].flag && visibleStack.count > 1
                 if place.depth == 1 && deck.showsNextCard {
                     cardPane(for: c, shown: false, visible: false, replyLeaves: leaves)
+                        // A next card taller than the shown one would show its foot under it for as long as the
+                        // finger moves, and flash it each time the drag passes back through the start: kept to the
+                        // shown card's height, as its plain edge was, until the shown card leaves.
+                        .mask(alignment: .top) {
+                            RoundedRectangle(cornerRadius: PhoneTheme.cardRadius, style: .continuous)
+                                .frame(height: deck.inFlight ? nil : max(row.height, 1))
+                        }
                         .modifier(PhoneCardDeckBehind(deck: deck, depth: 1))
                         .zIndex(2)
                 } else if place.depth > 0 {
