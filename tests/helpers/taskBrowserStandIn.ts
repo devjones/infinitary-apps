@@ -365,6 +365,8 @@ export function harness(
     starts?: TaskBrowsersOptions["starts"];
     /** Runs as each change is told, after it is recorded, so a test can act at that moment. */
     onChange?: (taskId: string) => void;
+    /** Where each audit event goes (docs/audit-stream.md); none when absent. */
+    audit?: TaskBrowsersOptions["audit"];
   } = {},
 ) {
   const pages: FakePage[] = [];
@@ -436,6 +438,7 @@ export function harness(
     ...(options.serve ? { serve: options.serve } : {}),
     ...(options.privateSites ? { privateSites: options.privateSites } : {}),
     ...(options.installedOnly ? { installedOnly: options.installedOnly } : {}),
+    ...(options.audit ? { audit: options.audit } : {}),
     guard: async (guardOptions) => {
       const guard = {
         ...guardOptions,

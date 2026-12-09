@@ -323,6 +323,7 @@
         "!src/core/claude/claudeReporting.integration.test.ts",
         "!src/core/usageReport/usageConnection.integration.test.ts",
         "!src/core/usageReport/orgTelemetry.integration.test.ts",
+        "!src/core/usageReport/auditStream.integration.test.ts",
         "!src/core/usageReport/usageReporter.integration.test.ts",
         "!src/core/placed/placedClaudeCost.integration.test.ts",
         "!src/core/placed/managedBrowserOpen.integration.test.ts",
