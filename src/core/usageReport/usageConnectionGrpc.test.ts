@@ -49,7 +49,11 @@ async function collector(options: Parameters<typeof grpcCollectorStandIn>[0] = {
 const TOKEN = "glc_invented-grafana-cloud-token";
 
 function setup(
-  options: { resolve?: (hostname: string) => Promise<string[]>; company?: CompanyHosts } = {},
+  options: {
+    resolve?: (hostname: string) => Promise<string[]>;
+    company?: CompanyHosts;
+    grpcMessageBytes?: number;
+  } = {},
 ) {
   const secrets = integrationKeys();
   const file = join(scratchDir("usage-connection-grpc-"), USAGE_CONNECTION_FILE);
@@ -57,6 +61,7 @@ function setup(
     file,
     keys: secrets.keys,
     ...(options.resolve ? { resolve: options.resolve } : {}),
+    ...(options.grpcMessageBytes ? { grpcMessageBytes: options.grpcMessageBytes } : {}),
   });
   const usage = homeUsage(openInMemoryDatabase(), {
     appLimit: () => DEFAULT_COST_LIMIT,
@@ -94,6 +99,14 @@ async function reportAndSend(
   for (const call of calls) usage.recordUsage(call);
   await usage.usageReporter.flush();
   await connection.stop();
+}
+
+function spanNames(received: GrpcReceived[]): string[] {
+  return received
+    .filter((call) => call.signal === "traces")
+    .flatMap((call) => call.body.resourceSpans)
+    .flatMap((resource: any) => resource.scopeSpans)
+    .flatMap((scope: any) => scope.spans.map((span: any) => span.name));
 }
 
 function metricNames(received: GrpcReceived[]): string[] {
@@ -174,12 +187,7 @@ describe("the reporting connection over OTLP/gRPC", () => {
     expect(metricNames(standIn.received)).toEqual(
       expect.arrayContaining(["gen_ai.client.token.usage", "infinitary.cost.usage"]),
     );
-    const spans = standIn.received
-      .filter((call) => call.signal === "traces")
-      .flatMap((call) => call.body.resourceSpans)
-      .flatMap((resource: any) => resource.scopeSpans)
-      .flatMap((scope: any) => scope.spans.map((span: any) => span.name));
-    expect(spans).toEqual(["chat gpt-5.5"]);
+    expect(spanNames(standIn.received)).toEqual(["chat gpt-5.5"]);
     expect(ready.secrets.cards).toEqual([]);
     const { history } = await ready.secrets.keys.view();
     expect(history).toHaveLength(1);
@@ -236,7 +244,34 @@ describe("the reporting connection over OTLP/gRPC", () => {
     expect(lines.join("\n")).not.toContain(TOKEN);
   });
 
-  it("says a collector that never answers is unreachable, the later signals sharing its failure", async () => {
+  it("splits a batch past the collector's receive limit into Export calls it takes, under one Secrets use", async () => {
+    // Ten minutes of turns, each its own resource entry; the collector takes
+    // at most LIMIT bytes a call, as an OpenTelemetry Collector's
+    // max_recv_msg_size_mib does, here small enough that the batch passes it.
+    const LIMIT = 2_000;
+    const TURNS = 12;
+    const standIn = await collector({ receiveLimit: LIMIT });
+    const ready = setup({ grpcMessageBytes: LIMIT });
+    await ready.connection.save({
+      endpoint: standIn.origin,
+      format: "standard",
+      protocol: "grpc",
+      headers: WITH_HEADER,
+    });
+    for (let turn = 0; turn < TURNS; turn += 1) {
+      ready.usage.recordUsage({ ...CODEX_CALL, taskId: `task-${turn}` });
+      await ready.usage.usageReporter.flush();
+    }
+    await ready.connection.stop();
+
+    expect(ready.connection.refusal()).toBeUndefined();
+    expect(standIn.received.filter((call) => call.signal === "traces").length).toBeGreaterThan(1);
+    for (const call of standIn.received) expect(call.bytes).toBeLessThanOrEqual(LIMIT);
+    expect(spanNames(standIn.received)).toEqual(Array(TURNS).fill("chat gpt-5.5"));
+    expect((await ready.secrets.keys.view()).history).toHaveLength(1);
+  });
+
+  it("says a collector that is not listening is unreachable, by host and gRPC code", async () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     const origin = `http://127.0.0.1:${await closedPort()}`;
     const ready = setup();
@@ -251,10 +286,31 @@ describe("the reporting connection over OTLP/gRPC", () => {
     expect(ready.connection.refusal()).toBe("unreachable");
     const host = new URL(origin).host;
     expect(warn.mock.calls.map((call) => String(call[0])).sort()).toEqual([
-      `[usage report] ${host} unreachable for a metrics batch (unreachable); dropped`,
-      `[usage report] ${host} unreachable for a traces batch (unreachable); dropped`,
+      `[usage report] ${host} unreachable for a metrics batch (unreachable, gRPC 14); dropped`,
+      `[usage report] ${host} unreachable for a traces batch (unreachable, gRPC 14); dropped`,
     ]);
   });
+
+  it("gives the later signals the failure of one a collector never answered, instead of calling again", async () => {
+    const standIn = await collector({ silent: true });
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const ready = setup();
+    await ready.connection.save({
+      endpoint: standIn.origin,
+      format: "standard",
+      protocol: "grpc",
+      headers: [],
+    });
+    await reportAndSend(ready);
+
+    expect(standIn.calls).toBe(1);
+    expect(ready.connection.refusal()).toBe("unreachable");
+    const host = new URL(standIn.origin).host;
+    expect(warn.mock.calls.map((call) => String(call[0])).sort()).toEqual([
+      `[usage report] ${host} unreachable for a metrics batch (unreachable, gRPC 4); dropped`,
+      `[usage report] ${host} unreachable for a traces batch (unreachable, gRPC 4); dropped`,
+    ]);
+  }, 30_000);
 
   it("reaches a named collector only at the address it checked, and nothing once the name points elsewhere", async () => {
     const standIn = await collector();
@@ -280,7 +336,8 @@ describe("the reporting connection over OTLP/gRPC", () => {
   });
 
   it("connects for a connection saved on this computer only while every answer for its name is on this computer", async () => {
-    // Bounded check: every non-empty set of answers drawn from this computer,
+    // Bounded check, for a connection saved on this computer: every non-empty
+    // set of answers drawn from this computer,
     // a private network and the public internet, this computer's first so a
     // channel that skipped the check would reach the collector through it.
     const standIn = await collector();
@@ -339,6 +396,31 @@ describe("the reporting connection over OTLP/gRPC", () => {
     await reportAndSend(untrusted);
     expect(standIn.calls).toBe(2);
     expect(untrusted.connection.refusal()).toBe("secure-connection");
+  });
+
+  it("checks a named secure collector's certificate against its saved name while connecting to the checked address", async () => {
+    // The certificate names collector.example.test alone, which resolves only
+    // through the connection's own resolver, so a call that arrives was made
+    // to the checked address with the name checked and sent as the authority.
+    const named = collectorTlsFixture(
+      scratchDir("infinitary-usage-connection-grpc-named-tls-"),
+      "collector.example.test",
+    );
+    const standIn = await collector({ tls: { cert: named.serverCert, key: named.serverKey } });
+    useSystemRootsForTests(() => [named.ca]);
+    const ready = setup({ resolve: async () => ["127.0.0.1"] });
+    const port = new URL(standIn.origin).port;
+    await ready.connection.save({
+      endpoint: `https://collector.example.test:${port}`,
+      format: "standard",
+      protocol: "grpc",
+      headers: WITH_HEADER,
+    });
+    await reportAndSend(ready);
+    expect(standIn.received.map((call) => call.signal).sort()).toEqual(["metrics", "traces"]);
+    for (const call of standIn.received)
+      expect(call.authority).toBe(`collector.example.test:${port}`);
+    expect(ready.connection.refusal()).toBeUndefined();
   });
 
   it("sends nothing to a host the company setup already sends every model's work to", async () => {

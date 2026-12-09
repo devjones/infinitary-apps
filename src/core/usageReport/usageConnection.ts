@@ -59,6 +59,13 @@ export const USAGE_REPORT_BROKER = "usage-report";
 export const CONNECTION_SEND_MS = 10 * 60_000;
 
 const POST_TIMEOUT_MS = 10_000;
+/**
+ * The largest Export request one gRPC call carries: gRPC's usual receive
+ * limit, an OpenTelemetry Collector's default among them. Ten minutes of
+ * turns with their words can pass it, so a signal's batch goes as several
+ * calls that each stay under it.
+ */
+const GRPC_MESSAGE_BYTES = 4 * 1024 * 1024;
 const SIGNALS = ["metrics", "logs", "traces"] as const satisfies readonly OtlpSignal[];
 
 const savedSchema = z.object({
@@ -78,13 +85,15 @@ export type UsageConnectionDeps = {
   file: string;
   keys: IntegrationKeys;
   resolve?: McpResolver;
-  /** Where a send goes; the guarded fetch of the saved address unless a check stands one in. */
+  /** Where an OTLP/HTTP send goes; the guarded fetch of the saved address unless a check stands one in. */
   fetchFor?: (saved: { endpoint: string; mode: CustomNetworkMode }) => typeof fetch;
   /**
    * The person's Claude Code sign-in email, read now, which every record
    * carries as `user.email` so a per-person view counts their work.
    */
   email?: () => string | undefined;
+  /** The largest Export request one gRPC call carries; gRPC's usual limit unless a check stands in a smaller collector. */
+  grpcMessageBytes?: number;
 };
 
 export type UsageConnection = {
@@ -155,7 +164,7 @@ export function usageConnection(deps: UsageConnectionDeps): UsageConnection {
     headers?: Headers,
   ): Promise<SignalAnswers> =>
     connection.protocol === "grpc"
-      ? exportAll(connection, bodies, resolve, headers)
+      ? exportAll(connection, bodies, resolve, deps.grpcMessageBytes ?? GRPC_MESSAGE_BYTES, headers)
       : postAll(connection, bodies, fetchFor(connection), headers);
 
   deps.keys.registerBroker(
@@ -206,7 +215,7 @@ export function usageConnection(deps: UsageConnectionDeps): UsageConnection {
     for (const [signal, answer] of Object.entries(answers)) {
       if ("failure" in answer) {
         console.warn(
-          `[usage report] ${host} unreachable for a ${signal} batch (${answer.failure}); dropped`,
+          `[usage report] ${host} unreachable for a ${signal} batch (${answer.failure}${"grpc" in answer ? `, gRPC ${answer.grpc}` : ""}); dropped`,
         );
         failed ??= answer.failure;
       } else if ("grpc" in answer) {
@@ -436,7 +445,9 @@ async function placeOf(
 type SignalAnswers = Partial<
   Record<
     OtlpSignal,
-    { status: number } | { grpc: number } | { failure: "secure-connection" | "unreachable" }
+    | { status: number }
+    | { grpc: number }
+    | { failure: "secure-connection" | "unreachable"; grpc?: number }
   >
 >;
 
@@ -482,17 +493,19 @@ async function postAll(
 }
 
 /**
- * Sends each signal's body as one OTLP/gRPC Export call to the saved origin,
- * as protobuf, on a channel made for this send alone: the name is resolved
- * again and every answer held to the saved network class, the channel
- * connects only to those addresses, and a secure origin is checked against
- * the computer's trusted list, as the HTTP posts are. A signal that gets no
- * answer ends the send, as in `postAll`.
+ * Sends each signal's body to the saved origin as OTLP/gRPC Export calls of
+ * protobuf, each under `messageBytes`, on a channel made for this send
+ * alone: the name is resolved again and every answer held to the saved
+ * network class, the channel connects only to those addresses, and a secure
+ * origin is checked against the computer's trusted list, as the HTTP posts
+ * are. A signal's answer is its first refusal, else success. A call that
+ * gets no answer ends the send, as in `postAll`.
  */
 async function exportAll(
   connection: SavedConnection,
   bodies: Partial<Record<OtlpSignal, string>>,
   resolve: McpResolver,
+  messageBytes: number,
   headers: Headers = new Headers(),
 ): Promise<SignalAnswers> {
   const answers: SignalAnswers = {};
@@ -514,16 +527,16 @@ async function exportAll(
     addresses,
   );
   const metadata = Object.fromEntries(headers);
-  let failed: { failure: "secure-connection" | "unreachable" } | undefined;
+  let failed: { failure: "secure-connection" | "unreachable"; grpc: number } | undefined;
   try {
     for (const signal of signals) {
       if (failed) {
         answers[signal] = failed;
         continue;
       }
-      let message: Buffer;
+      let messages: Buffer[];
       try {
-        message = otlpProtobuf(signal, JSON.parse(bodies[signal] as string));
+        messages = exportRequests(signal, JSON.parse(bodies[signal] as string), messageBytes);
       } catch (caught) {
         const reason = caught instanceof Error ? caught.message : "error";
         console.warn(
@@ -531,19 +544,52 @@ async function exportAll(
         );
         continue;
       }
-      const answer = await collector.send(signal, message, metadata, POST_TIMEOUT_MS);
-      if (answer.answered) answers[signal] = { grpc: answer.code };
-      else {
-        failed = {
-          failure: answer.failure === "secure-connection" ? "secure-connection" : "unreachable",
-        };
-        answers[signal] = failed;
+      let code = 0;
+      for (const message of messages) {
+        const answer = await collector.send(signal, message, metadata, POST_TIMEOUT_MS);
+        if (!answer.answered) {
+          failed = {
+            failure: answer.failure === "secure-connection" ? "secure-connection" : "unreachable",
+            grpc: answer.code,
+          };
+          break;
+        }
+        if (code === 0) code = answer.code;
       }
+      answers[signal] = failed ?? { grpc: code };
     }
   } finally {
     collector.close();
   }
   return answers;
+}
+
+/**
+ * One signal's body as Export requests that each stay under `limit` bytes,
+ * split between its resource entries. Encoded requests of one kind joined
+ * end to end are one request holding all their entries, so each entry is
+ * written alone and the bytes grouped; an entry over the limit alone goes
+ * by itself, for the collector to answer.
+ */
+function exportRequests(signal: OtlpSignal, body: unknown, limit: number): Buffer[] {
+  const field = OTLP_ARRAY[signal];
+  const entries = (body as Record<string, unknown>)[field];
+  if (!Array.isArray(entries)) return [otlpProtobuf(signal, body)];
+  const requests: Buffer[] = [];
+  let group: Buffer[] = [];
+  let size = 0;
+  for (const entry of entries) {
+    const one = otlpProtobuf(signal, { [field]: [entry] });
+    if (group.length > 0 && size + one.length > limit) {
+      requests.push(Buffer.concat(group));
+      group = [];
+      size = 0;
+    }
+    group.push(one);
+    size += one.length;
+  }
+  if (group.length > 0) requests.push(Buffer.concat(group));
+  return requests;
 }
 
 /**

@@ -6,9 +6,9 @@ import type { UsageReportingRefusalReason } from "@shared/usage";
 
 /**
  * OTLP over gRPC to one collector address, for Claude's forward and the
- * usage report alike (docs/usage-report.md, "Sending"): one unary Export call
- * per batch, carrying protobuf bytes someone else wrote, on a channel kept
- * between batches.
+ * usage report alike (docs/usage-report.md, "Sending"): unary Export calls
+ * carrying protobuf bytes someone else wrote, on a channel the caller keeps
+ * between batches or makes for one send.
  */
 
 export type GrpcSignal = "logs" | "metrics" | "traces";
@@ -23,7 +23,8 @@ let grpcJs: typeof GrpcJs | undefined;
 
 /**
  * grpc-js loads at the first gRPC channel, never at start: only a company
- * setup over gRPC uses it (docs/architecture.md, "Loading the main code").
+ * setup or a reporting connection over gRPC uses it (docs/architecture.md,
+ * "Loading the main code").
  */
 function loadGrpcJs(): typeof GrpcJs {
   grpcJs ??= createRequire(import.meta.url)("@grpc/grpc-js") as typeof GrpcJs;
