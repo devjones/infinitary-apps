@@ -71,7 +71,13 @@ export function searchKeys(deps: SearchKeysDeps): SearchKeys {
         consumer: WEB_SEARCH_CONSUMER,
       });
       if (!ref) return { added: false, problem: "secrets-locked" };
-      const replaced = deps.settings.addWebSearchService(service, ref);
+      let replaced: string | undefined;
+      try {
+        replaced = deps.settings.addWebSearchService(service, ref);
+      } catch (caught) {
+        await deps.keys.forgetHidden(ref).catch(() => false);
+        throw caught;
+      }
       if (replaced) await deps.keys.forgetHidden(replaced).catch(() => false);
       return { added: true };
     },

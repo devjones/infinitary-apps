@@ -73,7 +73,7 @@ function setup(url: string) {
     urls: { brave: url, "exa-key": "http://127.0.0.1:9/search" },
   });
   const savedText = () => JSON.stringify(db.prepare("SELECT key, value FROM settings").all());
-  return { secrets, settings, keys, savedText };
+  return { secrets, db, settings, keys, savedText };
 }
 
 describe("a search service's key", () => {
@@ -148,6 +148,55 @@ describe("a search service's key", () => {
     expect(stand.seen.map((headers) => headers["x-subscription-token"])).toEqual([KEY]);
   });
 
+  it("keeps the services, their switches and a newer build's service through a build that rewrites the list without them", async () => {
+    // Release and alpha builds share one data folder: one without added
+    // services rewrites the `web-search` row whole, and a newer one may add a
+    // service this build cannot name.
+    const stand = await brave(() => PAGES);
+    const { secrets, db, settings, keys } = setup(stand.url);
+    await keys.add("brave", KEY);
+    settings.setWebSearchRow("brave", false);
+    db.prepare("INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)").run(
+      "web-search",
+      JSON.stringify({ codex: false, claude: false }),
+    );
+    expect(settings.getWebSearch()).toEqual({
+      codex: false,
+      claude: false,
+      brave: false,
+      added: ["brave"],
+    });
+
+    const newer = await secrets.keys.keepHidden({
+      label: "Web search: a newer service",
+      value: Buffer.from("invented-newer-key", "utf8"),
+      consumer: "web-search",
+    });
+    const row = db
+      .prepare("SELECT value FROM settings WHERE key = ?")
+      .get("web-search-services") as {
+      value: string;
+    };
+    const saved = JSON.parse(row.value) as { services: unknown[] };
+    db.prepare("UPDATE settings SET value = ? WHERE key = ?").run(
+      JSON.stringify({ services: [...saved.services, { service: "a-newer-service", ref: newer }] }),
+      "web-search-services",
+    );
+    await secrets.keys.view();
+    expect((await secrets.entries()).map((entry) => entry.ref)).toContain(newer);
+    expect(settings.getWebSearch()).toEqual({
+      codex: false,
+      claude: false,
+      brave: false,
+      added: ["brave"],
+    });
+    settings.setWebSearchRow("brave", true);
+    expect(settings.readWebSearchKeys()?.map((each) => each.service)).toEqual([
+      "brave",
+      "a-newer-service",
+    ]);
+  });
+
   it("refuses an empty key, and a run that keeps no Secrets", async () => {
     const stand = await brave(() => PAGES);
     const { keys } = setup(stand.url);
@@ -182,8 +231,8 @@ describe("a search service's key", () => {
     const kept = await leftOver(damaged);
     const db = openInMemoryDatabase();
     db.prepare("INSERT INTO settings (key, value) VALUES (?, ?)").run(
-      "web-search",
-      JSON.stringify({ added: [{ service: "a-newer-service", ref: "x" }] }),
+      "web-search-services",
+      JSON.stringify({ services: "not a list" }),
     );
     searchKeys({
       keys: damaged.keys,
