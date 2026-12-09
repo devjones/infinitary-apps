@@ -1964,6 +1964,10 @@
 "integrationsMcpEditUnavailable" = "Chỉ có thể sửa lệnh của máy chủ MCP cục bộ tại đây.";
 "integrationsMcpGrantStale" = "Hãy mở lại thẻ mục Tích hợp và xem lại lệnh trước khi phê duyệt lại.";
 "integrationsMcpGrantUpdateView" = "Hãy cập nhật ứng dụng đang hiển thị Cài đặt trước khi phê duyệt một lệnh MCP cục bộ.";
+"integrationsMcpHeld" = "Bị tổ chức của bạn giữ lại";
+"integrationsMcpHeldDetail" = "Chính sách của tổ chức bạn chỉ kết nối tới máy chủ MCP trên máy tính này qua localhost hoặc 127.0.0.1, với cổng từ 1024 đến 65535, nên máy chủ này không khởi động. Hãy gỡ nó, hoặc thêm lại ở một địa chỉ như vậy.";
+"integrationsMcpLoopbackRule" = "Chính sách của tổ chức bạn chỉ kết nối tới máy chủ MCP trên máy tính này qua localhost hoặc 127.0.0.1, với cổng từ 1024 đến 65535 ghi trong địa chỉ.";
+"integrationsMcpLoopbackSignIn" = "Trang đăng nhập của máy chủ tại %1$@ nằm trên máy tính này, và chính sách của tổ chức bạn chỉ kết nối tới nó qua localhost hoặc 127.0.0.1, với cổng từ 1024 đến 65535 ghi trong địa chỉ.";
 "integrationsMcpNameTooLong" = "Tên có thể dài tối đa %1$@ ký tự.";
 "integrationsMcpNeedsSignIn" = "cần đăng nhập lại";
 "integrationsMcpNoRegistration" = "%1$@ không cho Infinitary tự đăng ký để đăng nhập. Hãy đăng ký một ứng dụng của riêng bạn ở đó, rồi kết nối bằng ID của nó trong “Dùng ứng dụng của riêng bạn” ở biểu mẫu máy chủ MCP.";
@@ -4964,10 +4968,13 @@
 "settingsPolicyFrom" = "Từ %1$@";
 "settingsPolicyHeading" = "Do tổ chức của bạn đặt";
 "settingsPolicyIntro" = "Tổ chức của bạn quản lý các cài đặt này trên máy tính này. Không thể thay đổi chúng ở đây.";
+"settingsPolicyLimited" = "Bị giới hạn";
 "settingsPolicyListAllowedNone" = "Không cho phép gì.";
 "settingsPolicyListAllowedOnly" = "Chỉ %1$@.";
 "settingsPolicyListBlocked" = "Đã chặn: %1$@.";
 "settingsPolicyListBlockedNone" = "Không chặn gì.";
+"settingsPolicyLoopbackMcp" = "Máy chủ MCP trên máy tính này";
+"settingsPolicyLoopbackMcpLimited" = "Bị giới hạn. Chỉ kết nối tới máy chủ MCP trên máy tính này qua localhost hoặc 127.0.0.1, với cổng từ 1024 đến 65535.";
 "settingsPolicyOff" = "Tắt";
 "settingsPolicyOn" = "Được phép";
 "settingsPolicyRemote" = "Kết nối từ thiết bị khác";
@@ -4981,7 +4988,7 @@
 "settingsPolicyUnknownValues" = "Giá trị danh sách mà phiên bản này không biết";
 "settingsPolicyUnknownValuesDescription" = "%1$@. Phiên bản Infinitary này không cho phép hay chặn gì vì chúng.";
 "settingsPolicyUnreadable" = "Chính sách không đọc được";
-"settingsPolicyUnreadableDescription" = "Infinitary không đọc được nó, nên trình duyệt tác vụ và kết nối từ thiết bị khác vẫn tắt cho đến khi đọc được.";
+"settingsPolicyUnreadableDescription" = "Infinitary không đọc được nó, nên trình duyệt tác vụ và kết nối từ thiết bị khác vẫn tắt, và máy chủ MCP trên máy tính này vẫn bị giới hạn, cho đến khi đọc được.";
 "settingsPrivateSitesEmpty" = "Chưa có trang nào trong danh sách. Khi một thủy thủ cần truy cập, thuyền phó sẽ hỏi bạn trước.";
 "settingsPrivateSitesLead" = "Các trang trong mạng văn phòng, gia đình hoặc VPN mà trình duyệt tác vụ được phép mở. Danh sách này áp dụng trên tất cả máy tính của bạn.";
 "settingsPrivateSitesOpen" = "Trang web";

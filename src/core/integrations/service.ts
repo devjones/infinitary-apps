@@ -42,6 +42,7 @@ import { IntegrationConnectionNames, type IntegrationRow as Row } from "./connec
 import { checkGrant, commandRevision, reconcileRows, replaceCommand } from "./connectionRows";
 import { eventShown, eventView } from "./eventViews";
 import { undeletableWords } from "./firstmateWithheld";
+import { HELD_ROSTER_WORDS } from "./heldWords";
 import { type AskedCall, confirmAgain, keepAsk, keepConfirm, withRan } from "./keptAsks";
 import { FIRSTMATE_READER } from "./outsideReads";
 import { chooseAsks, placeAsks, placeAsksWords, reasonRefusal } from "./placeAsks";
@@ -204,6 +205,7 @@ export class IntegrationsService {
         const facts = [
           view.account ? `signed in as ${view.account}` : undefined,
           view.paused ? "paused" : undefined,
+          view.held ? HELD_ROSTER_WORDS[view.held] : undefined,
           view.renamed ? integrationRenameWords(view.renamed) : undefined,
           view.health === "needs_reauth" ? "needs a sign-in again" : undefined,
         ].filter(Boolean);
@@ -240,6 +242,7 @@ export class IntegrationsService {
       ...(view.asker ? { asks: placeAsksWords(view.asker) } : {}),
       health: view.health,
       ...(view.paused ? { paused: true } : {}),
+      ...(view.held ? { held: view.held, heldWhy: HELD_ROSTER_WORDS[view.held] } : {}),
       actions: row.connection.actions.map((spec) =>
         listedAction(
           spec,
@@ -274,6 +277,7 @@ export class IntegrationsService {
       ...(view.account ? { account: view.account } : {}),
       health: view.health,
       ...(view.paused ? { paused: true } : {}),
+      ...(view.held ? { held: view.held, heldWhy: HELD_ROSTER_WORDS[view.held] } : {}),
       ...(view.asker ? { asks: placeAsksWords(view.asker) } : {}),
       ...(row.connection.about ? { about: row.connection.about } : {}),
       actions: row.connection.actions.map((spec) => {
@@ -1693,6 +1697,7 @@ Do not repeat this call; read ${name} to check what happened first.`
       ...(row.connection.canEditRuns ? { runsRevision: commandRevision(row) } : {}),
       ...(row.connection.door ? { door: row.connection.door } : {}),
       ...(row.connection.signIn ? { signIn: true as const } : {}),
+      ...(row.connection.held ? { held: row.connection.held } : {}),
       ...(row.binding.client ? { client: row.binding.client() } : {}),
       ...(row.binding.asksItself ? { asker: row.binding.asksItself.name } : {}),
       actions: row.connection.actions.map((spec) => {

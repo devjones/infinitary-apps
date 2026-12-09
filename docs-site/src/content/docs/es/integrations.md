@@ -10,6 +10,8 @@ source:
     "c18e5e1e9d926033"
   "#mcp-servers":
     "c0484ebbf4f55513"
+  "#on-a-computer-your-organization-manages":
+    "f9ae5a5fa215678d"
   "#a-server-that-asks-you-to-sign-in":
     "1a7eba7bde140bc3"
   "#slack":
@@ -189,6 +191,14 @@ También puedes pedirle a tu primer oficial que lo cambie; dale el nuevo comando
 
 Si se interrumpe el guardado, Infinitary solo restaura las aprobaciones anteriores al reiniciarse si puede comprobar que el comando original sigue guardado.
 Si ves los ajustes desde una app enlazada antigua, actualízala antes de elegir **Permitir siempre** para un comando MCP local. Puedes quitar aprobaciones sin actualizarla.
+
+### En una computadora que administra tu organización {#on-a-computer-your-organization-manages}
+
+Tu organización puede limitar los servidores MCP de esta computadora a `localhost` o `127.0.0.1`, con un puerto de 1024 a 65535 escrito en la dirección, como `http://localhost:3000/mcp`.
+**Configuración**, **General** muestra entonces **Servidores MCP en esta computadora** en **Establecido por tu organización**.
+Otra dirección en esta computadora, como `http://[::1]:3000/mcp`, `http://127.0.0.2:3000/mcp` o `http://localhost/mcp`, se rechaza, y el formulario dice por qué.
+Un servidor que agregaste antes en una dirección así sigue en la lista, detenido, hasta que lo quites o tu organización levante el límite.
+El mismo límite se aplica a una página de inicio de sesión en esta computadora.
 
 ### Un servidor que te pide iniciar sesión {#a-server-that-asks-you-to-sign-in}
 

@@ -28,7 +28,6 @@ import { z } from "zod";
 import { type HttpCredential, httpSecretBroker } from "../../../secrets/httpBroker";
 import { type ProgramStarted, programSecretBroker } from "../../../secrets/programBroker";
 import type { UseState } from "../../../secrets/requests";
-import type { SignInReturnTo } from "../../../signInReturns";
 import { findOnPath, isExecutable } from "../../../userBin";
 import {
   type IntegrationActionSpec,
@@ -42,14 +41,15 @@ import {
 } from "../../binding";
 import { type IntegrationKeys, REDACTED } from "../../secrets";
 import {
+  followsLoopbackRule,
   guardedMcpFetch,
   guardedSignInFetch,
   holdMcpDestination,
   McpAddressError,
   type McpFetch,
-  type McpResolver,
   readMcpDestination,
 } from "./guardedFetch";
+import type { McpIntegrationOptions } from "./mcpIntegrationOptions";
 import { addClient, exchangeForm, ownAppOf } from "./ownApp";
 import { type McpRuns, McpRunsError, parseRuns, runsWithKeys, STAYS_ON_LINE } from "./runs";
 import {
@@ -106,40 +106,7 @@ import {
  * signed out until the person signs in again.
  */
 
-export type McpIntegrationOptions = {
-  /** The integrations' folder (`userData/integrations/`); the servers live in its `mcp.json`. */
-  root: string;
-  /** Every program's environment (`hostEnv()`). */
-  env: () => NodeJS.ProcessEnv;
-  /** The command to spawn so a program runs below the UI (`atUtilityQos`). */
-  belowUi: (file: string, args: readonly string[]) => { file: string; args: string[] };
-  cwd: () => string;
-  /** The app's version, which the client gives as its own. */
-  version: string;
-  /** Something a row shows changed: a server's tools, or its health. */
-  changed: () => void;
-  /** DNS for an address's checks; tests answer it themselves. */
-  resolve?: McpResolver;
-  /** How long a program may sit unused before it is stopped. */
-  idleMs?: number;
-  /** Where a server's keys are kept; a run without Secrets keeps a line's values as written. */
-  keys?: IntegrationKeys;
-  /**
-   * Opens a server's sign-in page in the person's browser, saying the port
-   * the browser comes back to and when the sign-in stops waiting; without
-   * it no server signs in.
-   */
-  open?: (url: string, to: SignInReturnTo) => Promise<void>;
-  now?: () => number;
-  /** The port the person's own app returns to; tests pass one of their own. */
-  ownAppPort?: number;
-  /**
-   * Where a server saved at Slack's address is reached instead: a stand-in
-   * Slack an unpackaged run names (`INFINITARY_SLACK_URL`). A packaged run
-   * names none and reaches Slack.
-   */
-  slackReach?: string;
-};
+export type { McpIntegrationOptions } from "./mcpIntegrationOptions";
 
 export const MCP_RESOURCE_EVENT = "resource_changed";
 /** The action that reads a resource, beside the server's own tools. */
@@ -201,8 +168,19 @@ export class McpSignedOutError extends McpConnectError {}
 
 export function mcpIntegration(
   options: McpIntegrationOptions,
-): IntegrationBinding & { moveKeys: () => Promise<void> } {
+): IntegrationBinding & { moveKeys: () => Promise<void>; policyChanged: () => Promise<void> } {
   const store = new McpServerStore(options.root);
+  const restrict = () => options.restrictLoopback?.() === true;
+  /** A saved server on this computer at an address the policy's rule refuses: listed, never started. */
+  const heldByPolicy = (server: Pick<McpSavedServer, "runs" | "network">): boolean => {
+    if (!restrict() || server.network !== "local") return false;
+    try {
+      const runs = parseRuns(server.runs);
+      return runs.kind === "address" && !followsLoopbackRule(new URL(runs.url));
+    } catch {
+      return false;
+    }
+  };
   // Undefined when the file is there but not read whole: then no key is
   // forgotten for seeming unnamed.
   const launched = store.read();
@@ -312,7 +290,11 @@ export function mcpIntegration(
   ): Transport => {
     const runs = parseRuns(server.runs);
     if (runs.kind === "address") {
-      const destination = holdMcpDestination(reachOf(runs.url), server.network ?? "public");
+      const destination = holdMcpDestination(
+        reachOf(runs.url),
+        server.network ?? "public",
+        restrict(),
+      );
       const reached = guardedMcpFetch(destination, options.resolve);
       if (isSlackAddress(runs.url)) link.slack = true;
       const guarded = link.slack ? slackWaits.watch(server.id, reached) : reached;
@@ -490,7 +472,11 @@ export function mcpIntegration(
           };
         },
         send: (url, init) =>
-          guardedSignInFetch(brokerNetworks.get(url) ?? "public", options.resolve)(url, {
+          guardedSignInFetch(
+            brokerNetworks.get(url) ?? "public",
+            options.resolve,
+            restrict(),
+          )(url, {
             ...init,
             signal: AbortSignal.timeout(SIGN_IN_REQUEST_MS),
           }),
@@ -648,7 +634,11 @@ export function mcpIntegration(
     const keys = options.keys;
     if (signIn.revoke) {
       if (token && signIn.clientAuth === "none")
-        await guardedSignInFetch(network, options.resolve)(signIn.revoke, {
+        await guardedSignInFetch(
+          network,
+          options.resolve,
+          restrict(),
+        )(signIn.revoke, {
           method: "POST",
           headers: { "content-type": "application/x-www-form-urlencoded" },
           body: new URLSearchParams({
@@ -721,6 +711,7 @@ export function mcpIntegration(
       signal: handle.signal,
       now,
       ...(options.resolve ? { resolve: options.resolve } : {}),
+      restrictLoopback: restrict(),
       ...(app ? { app } : {}),
       appPort: ownAppPort,
       ...(isSlackAddress(url) ? { declared: SLACK_USER_SCOPES } : {}),
@@ -922,6 +913,12 @@ export function mcpIntegration(
 
   const linkOf = async (id: string): Promise<() => Link> => {
     const server = serverOf(id);
+    // Held by the policy: refused with its words, and the row's health stays
+    // as it was, so turning the key off starts it again as before.
+    if (heldByPolicy(server)) {
+      await stop(id);
+      throw new McpConnectError(m.integrationsMcpLoopbackRule());
+    }
     // A signed-out row asks for nothing until the person signs in again.
     if (server.health === "needs_reauth" && signInOf(id)) {
       await stop(id);
@@ -1123,6 +1120,7 @@ export function mcpIntegration(
     id: server.id,
     account: null,
     health: server.health,
+    ...(heldByPolicy(server) ? { held: "loopback-policy" as const } : {}),
     name: server.name,
     runs: server.runs,
     ...(!isAddress(server.runs) ? { canEditRuns: true as const } : {}),
@@ -1162,7 +1160,7 @@ export function mcpIntegration(
           );
         if (parsed.kind === "address") {
           address = parsed.url;
-          network = (await readMcpDestination(reachOf(address), options.resolve)).mode;
+          network = (await readMcpDestination(reachOf(address), options.resolve, restrict())).mode;
         }
       } catch (error) {
         throw new McpConnectError(wordsOf(error));
@@ -1470,6 +1468,12 @@ export function mcpIntegration(
     },
 
     moveKeys,
+
+    /** The policy changed: a server it now holds stops at once, and every row says where it stands. */
+    policyChanged: async () => {
+      await Promise.all(servers.filter(heldByPolicy).map((server) => stop(server.id)));
+      options.changed();
+    },
   };
 }
 

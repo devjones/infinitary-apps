@@ -37,7 +37,11 @@ test("Administrator policy: read-only rows on a managed computer, the strictest 
       await expect(section(page)).toHaveCount(0);
       expect(await page.evaluate(() => window.infinitary.policy.get())).toEqual({
         sources: [],
-        effective: { disableBrowser: false, disableRemoteAccess: false },
+        effective: {
+          disableBrowser: false,
+          disableRemoteAccess: false,
+          restrictLoopbackMcp: false,
+        },
       });
     });
 
@@ -119,6 +123,7 @@ test("Administrator policy: read-only rows on a managed computer, the strictest 
       expect((await page.evaluate(() => window.infinitary.policy.get())).effective).toEqual({
         disableBrowser: true,
         disableRemoteAccess: false,
+        restrictLoopbackMcp: false,
       });
       rmSync(dropIn, { recursive: true });
       await expect(unknown).toHaveCount(0);

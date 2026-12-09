@@ -2179,6 +2179,10 @@
     <string name="integrationsMcpEditUnavailable">Chỉ có thể sửa lệnh của máy chủ MCP cục bộ tại đây.</string>
     <string name="integrationsMcpGrantStale">Hãy mở lại thẻ mục Tích hợp và xem lại lệnh trước khi phê duyệt lại.</string>
     <string name="integrationsMcpGrantUpdateView">Hãy cập nhật ứng dụng đang hiển thị Cài đặt trước khi phê duyệt một lệnh MCP cục bộ.</string>
+    <string name="integrationsMcpHeld">Bị tổ chức của bạn giữ lại</string>
+    <string name="integrationsMcpHeldDetail">Chính sách của tổ chức bạn chỉ kết nối tới máy chủ MCP trên máy tính này qua localhost hoặc 127.0.0.1, với cổng từ 1024 đến 65535, nên máy chủ này không khởi động. Hãy gỡ nó, hoặc thêm lại ở một địa chỉ như vậy.</string>
+    <string name="integrationsMcpLoopbackRule">Chính sách của tổ chức bạn chỉ kết nối tới máy chủ MCP trên máy tính này qua localhost hoặc 127.0.0.1, với cổng từ 1024 đến 65535 ghi trong địa chỉ.</string>
+    <string name="integrationsMcpLoopbackSignIn">Trang đăng nhập của máy chủ tại %1$s nằm trên máy tính này, và chính sách của tổ chức bạn chỉ kết nối tới nó qua localhost hoặc 127.0.0.1, với cổng từ 1024 đến 65535 ghi trong địa chỉ.</string>
     <string name="integrationsMcpNameTooLong">Tên có thể dài tối đa %1$s ký tự.</string>
     <string name="integrationsMcpNeedsSignIn">cần đăng nhập lại</string>
     <string name="integrationsMcpNoRegistration">%1$s không cho Infinitary tự đăng ký để đăng nhập. Hãy đăng ký một ứng dụng của riêng bạn ở đó, rồi kết nối bằng ID của nó trong “Dùng ứng dụng của riêng bạn” ở biểu mẫu máy chủ MCP.</string>
@@ -5518,10 +5522,13 @@
     <string name="settingsPolicyFrom">Từ %1$s</string>
     <string name="settingsPolicyHeading">Do tổ chức của bạn đặt</string>
     <string name="settingsPolicyIntro">Tổ chức của bạn quản lý các cài đặt này trên máy tính này. Không thể thay đổi chúng ở đây.</string>
+    <string name="settingsPolicyLimited">Bị giới hạn</string>
     <string name="settingsPolicyListAllowedNone">Không cho phép gì.</string>
     <string name="settingsPolicyListAllowedOnly">Chỉ %1$s.</string>
     <string name="settingsPolicyListBlocked">Đã chặn: %1$s.</string>
     <string name="settingsPolicyListBlockedNone">Không chặn gì.</string>
+    <string name="settingsPolicyLoopbackMcp">Máy chủ MCP trên máy tính này</string>
+    <string name="settingsPolicyLoopbackMcpLimited">Bị giới hạn. Chỉ kết nối tới máy chủ MCP trên máy tính này qua localhost hoặc 127.0.0.1, với cổng từ 1024 đến 65535.</string>
     <string name="settingsPolicyOff">Tắt</string>
     <string name="settingsPolicyOn">Được phép</string>
     <string name="settingsPolicyRemote">Kết nối từ thiết bị khác</string>
@@ -5535,7 +5542,7 @@
     <string name="settingsPolicyUnknownValues">Giá trị danh sách mà phiên bản này không biết</string>
     <string name="settingsPolicyUnknownValuesDescription">%1$s. Phiên bản Infinitary này không cho phép hay chặn gì vì chúng.</string>
     <string name="settingsPolicyUnreadable">Chính sách không đọc được</string>
-    <string name="settingsPolicyUnreadableDescription">Infinitary không đọc được nó, nên trình duyệt tác vụ và kết nối từ thiết bị khác vẫn tắt cho đến khi đọc được.</string>
+    <string name="settingsPolicyUnreadableDescription">Infinitary không đọc được nó, nên trình duyệt tác vụ và kết nối từ thiết bị khác vẫn tắt, và máy chủ MCP trên máy tính này vẫn bị giới hạn, cho đến khi đọc được.</string>
     <string name="settingsPrivateSitesEmpty">Chưa có trang nào trong danh sách. Khi một thủy thủ cần truy cập, thuyền phó sẽ hỏi bạn trước.</string>
     <string name="settingsPrivateSitesLead">Các trang trong mạng văn phòng, gia đình hoặc VPN mà trình duyệt tác vụ được phép mở. Danh sách này áp dụng trên tất cả máy tính của bạn.</string>
     <string name="settingsPrivateSitesOpen">Trang web</string>

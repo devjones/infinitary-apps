@@ -738,6 +738,7 @@ export async function createServices(
     crew: () => supervisor,
     decisions: () => decisions,
     deleteOutside: () => savedOutsideData.deleteNow(),
+    policy,
     now: ticker.now,
     emit,
   });

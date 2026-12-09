@@ -11,6 +11,7 @@ import type { CrewSupervisor } from "../orchestrator/crewSupervisor";
 import type { GithubGatewayService } from "../orchestrator/githubGateway";
 import type { AppPaths } from "../paths";
 import type { PanelOutsideData } from "../personal/panelOutsideData";
+import type { ManagedPolicyOwner } from "../policy/managedPolicy";
 import type { SignInReturnTo } from "../signInReturns";
 import type { StandIns } from "../standIns";
 import type { TaskService } from "../tasks/taskService";
@@ -73,6 +74,8 @@ export function startHomeIntegrations(options: {
   crew: () => IntegrationsCrew;
   /** The delete of words from outside, built after the integrations (`IntegrationsServiceOptions.deleteOutside`). */
   deleteOutside: () => Promise<unknown>;
+  /** This computer's administrator policy (docs/managed-policy.md): MCP servers run here, on the home. */
+  policy: Pick<ManagedPolicyOwner, "current" | "subscribe">;
   now: () => number;
   emit: CoreEventSink;
 }): HomeIntegrations {
@@ -131,9 +134,11 @@ export function startHomeIntegrations(options: {
       await (host.openSignInPage ? host.openSignInPage(url, to) : host.openExternal(url));
     },
     now,
+    restrictLoopback: () => options.policy.current().effective.restrictLoopbackMcp === true,
     // An unpackaged run may name a stand-in Slack, reached in Slack's place.
     ...(slackReach ? { slackReach } : {}),
   });
+  options.policy.subscribe(() => void mcpBinding.policyChanged());
   const integrationSettings = new IntegrationSettingsStore(paths.integrationsDir);
   // The inbox's switch is its connection's pause (INF-1567): off, its door refuses.
   integrationInbox.pausedThrough(() => integrationSettings.read()[INBOX_ID]?.paused === true);

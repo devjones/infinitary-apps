@@ -384,6 +384,12 @@ export const integrationViewSchema = z
      * its row (an MCP server that asked for a sign-in); absent otherwise.
      */
     signIn: z.literal(true).optional(),
+    /**
+     * Listed but never started, and why: `loopback-policy`, an MCP server on
+     * this computer at an address the administrator's `restrictLoopbackMcp`
+     * refuses (docs/managed-policy.md). Absent on a row that may start.
+     */
+    held: z.literal("loopback-policy").optional(),
     /** The client it signs in as, for a kind that signs in as the person's own (Google). */
     client: integrationClientViewSchema.optional(),
     /**

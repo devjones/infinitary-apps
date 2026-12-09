@@ -10,6 +10,8 @@ source:
     "c18e5e1e9d926033"
   "#mcp-servers":
     "c0484ebbf4f55513"
+  "#on-a-computer-your-organization-manages":
+    "f9ae5a5fa215678d"
   "#a-server-that-asks-you-to-sign-in":
     "1a7eba7bde140bc3"
   "#slack":
@@ -189,6 +191,14 @@ Infinitary는 저장된 키를 유지하고 새 프로그램의 작업을 확인
 
 저장이 중단되면 Infinitary는 원래 명령이 계속 저장되어 있음을 확인할 수 있을 때만 다시 시작하면서 이전 승인을 복원합니다.
 이전 버전의 페어링된 앱에서 설정을 보고 있다면 로컬 MCP 명령에 **항상 허용**을 설정하기 전에 그 앱을 업데이트하세요. 승인은 업데이트하지 않고도 취소할 수 있습니다.
+
+### 조직이 관리하는 컴퓨터에서 {#on-a-computer-your-organization-manages}
+
+조직은 이 컴퓨터의 MCP 서버를 주소에 1024에서 65535 사이의 포트를 적은 `localhost` 또는 `127.0.0.1`(예: `http://localhost:3000/mcp`)로 제한할 수 있습니다.
+그러면 **설정**, **일반**의 **조직에서 설정함** 아래에 **이 컴퓨터의 MCP 서버**가 표시됩니다.
+이 컴퓨터의 다른 주소(예: `http://[::1]:3000/mcp`, `http://127.0.0.2:3000/mcp`, `http://localhost/mcp`)는 거부되며, 양식에 이유가 표시됩니다.
+이전에 그런 주소로 추가한 서버는 직접 제거하거나 조직이 제한을 해제할 때까지 보류된 채 목록에 남습니다.
+같은 제한이 이 컴퓨터의 로그인 페이지에도 적용됩니다.
 
 ### 로그인을 요청하는 서버 {#a-server-that-asks-you-to-sign-in}
 
