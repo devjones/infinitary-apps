@@ -10,7 +10,7 @@ import { Type } from "typebox";
 import type { CiReadingFact } from "../orchestrator/ciFact";
 import type { LaneHold, SteerDelivery } from "../orchestrator/crewRuntime";
 import { crewHoldWays, type HoldRefusal, renderHold } from "../orchestrator/holds";
-import { parseSpawnIntent, type SpawnIntent } from "../orchestrator/intentBrief";
+import { answerKindRefusal, parseSpawnIntent, type SpawnIntent } from "../orchestrator/intentBrief";
 import { boundTool, stringEnum } from "../session/tools";
 import type { CardRefusalReason } from "../storage/taskRecords";
 import type { SettleRefusal } from "../tasks/taskGraph";
@@ -803,6 +803,12 @@ export function createCrewTools(delegate: CrewDelegate) {
         ...(params.delivery_note !== undefined ? { delivery_note: params.delivery_note } : {}),
         ...(params.personal_ui ? { kind: "personal-ui" } : {}),
       });
+      const contradicts = answerKindRefusal(
+        intent,
+        shapeParams.kind,
+        shapeParams.in_folder === true,
+      );
+      if (contradicts) return { text: `${NOTHING_SPAWNED} ${contradicts}` };
       const { taskId, crewmate, review, key, title } = await delegate.commission({
         title: params.title,
         intent,
