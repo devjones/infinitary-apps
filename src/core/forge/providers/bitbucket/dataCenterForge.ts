@@ -575,15 +575,33 @@ export class DataCenterForge implements Forge {
         throw new ForgeError("refused", `${caught.message} Nothing was merged.`);
       throw caught;
     }
+    const unbound = typeof answer?.id === "number" && answer.id !== id;
     if (answer?.state !== "MERGED" || answer.id !== id) {
-      // A 200 is not a merge on its own: the server says merged, or it did not.
-      const after = await this.pullRequest(id);
-      if (after.state !== "MERGED")
-        throw new ForgeError("refused", `${this.place} did not confirm the merge of #${id}.`);
+      // A wrong request's answer cannot turn a sent write into a refusal.
+      const after = await this.pullRequest(id, true).catch((caught: unknown) => {
+        if (!unbound) throw caught;
+        throw new ForgeWriteError(
+          "uncertain",
+          caught instanceof ForgeError ? caught.failure : "transient",
+          caught instanceof Error ? caught.message : String(caught),
+        );
+      });
+      if (after.state !== "MERGED") {
+        const error = new ForgeError(
+          "refused",
+          `${this.place} did not confirm the merge of #${id}.`,
+        );
+        if (unbound) throw new ForgeWriteError("uncertain", "transient", error.message);
+        throw error;
+      }
       answer = after;
     }
     const sha = answer.properties?.mergeCommit?.id;
-    return typeof sha === "string" && isFullCommitId(sha) ? { sha } : {};
+    const mergedHead = answer.fromRef?.latestCommit;
+    return {
+      ...(typeof sha === "string" && isFullCommitId(sha) ? { sha } : {}),
+      ...(typeof mergedHead === "string" && isFullCommitId(mergedHead) ? { mergedHead } : {}),
+    };
   }
 
   async markReady(change: ForgeChange, beforeSend: () => void): Promise<ForgeChange> {
@@ -777,10 +795,15 @@ export class DataCenterForge implements Forge {
     };
   }
 
-  private async pullRequest(id: number): Promise<PullRequestJson> {
+  private async pullRequest(id: number, afterWrite?: true): Promise<PullRequestJson> {
     const request = await this.read<PullRequestJson | null>(this.pullRequestPath(id));
-    // An answer about another pull request is no reading of this one.
-    if (!request || request.id !== id) throw unreadableError(this.place, `pull request #${id}`);
+    if (!request || request.id !== id) {
+      const error = unreadableError(this.place, `pull request #${id}`);
+      // A post-write identity failure cannot prove that the requested write failed.
+      if (afterWrite && request && typeof request.id === "number")
+        throw new ForgeWriteError("uncertain", error.failure, error.message);
+      throw error;
+    }
     return request;
   }
 

@@ -272,16 +272,32 @@ export const openBatchSchema = z.object({
    */
   queued: z.string().optional(),
   /**
-   * The version a merge was sent at whose outcome the host did not confirm,
-   * on a host whose merge names no version (docs/forge.md, "Batches of your
-   * own"): later passes read how it ended and never send it again.
+   * A sent merge awaiting its outcome, delivered-source verification or receipt
+   * preparation (docs/forge.md, "Batches of your own"): failed reads keep its
+   * delivery facts available without another send.
    * `mergeTask` is the host's own reference to that merge, when it gave one.
    * `pending` is when a pass first read the host's merge as still running:
    * from then Settings → Projects shows the wait with Try again, and the
    * Activity feed said so once. No time decides that the merge ended.
    */
   unconfirmed: z
-    .object({ head: z.string(), mergeTask: z.string().optional(), pending: z.number().optional() })
+    .object({
+      head: z.string(),
+      mergeTask: z.string().optional(),
+      pending: z.number().optional(),
+      /** Sent facts survive confirmation and receipt-read failures without a second request. */
+      result: z
+        .object({
+          sha: z.string().optional(),
+          head: z.string().optional(),
+          squash: z.literal(true).optional(),
+          /** The sent order and words remain evidence even after approvals change. */
+          members: z.array(batchMemberSchema).optional(),
+          /** Raw endpoint/source pairs never inherit a source from another reading. */
+          reports: z.array(z.object({ sha: z.string(), head: z.string() })).optional(),
+        })
+        .optional(),
+    })
     .optional(),
   /** Its members, or the words of one, changed since it was pushed: the next pass combines it again. */
   stale: z.literal(true).optional(),
@@ -315,13 +331,14 @@ export type OpenBatch = z.infer<typeof openBatchSchema>;
  * The merge an open batch waits on while its host still reads it as running
  * (`unconfirmed.pending`), at the version the batch holds now: Settings →
  * Projects shows it with Try again, which closes that pull request and
- * combines its changes on a new one. A held batch shows its hold instead.
+ * combines its changes on a new one, until a delivery result is saved.
+ * A held batch shows its hold instead.
  */
 export function mergeWait(
   open: OpenBatch | undefined,
 ): { head: string; pending: number } | undefined {
   const sent = open?.unconfirmed;
-  if (!open || open.hold || sent?.pending === undefined || sent.head !== open.head)
+  if (!open || open.hold || sent?.result || sent?.pending === undefined || sent.head !== open.head)
     return undefined;
   return { head: sent.head, pending: sent.pending };
 }

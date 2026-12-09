@@ -29,6 +29,7 @@ import {
   type ForgePull,
   type ForgeReadiness,
   type ForgeRuleset,
+  ForgeWriteError,
   forkStoryForge,
   isRedCheckState,
   isSignInForgeFailure,
@@ -101,7 +102,7 @@ export type MergeAttempt = PrOutcome & {
   transient?: boolean;
   dispatched?: boolean;
   baseMoved?: boolean;
-  /** A merge request whose answer never came on a host whose merge names no version: never sent again. */
+  /** An uncertain sent write cannot be retried from a failed confirmation reading. */
   noResend?: boolean;
 };
 
@@ -541,22 +542,25 @@ export class ChangeMerge {
       }
       const message = caught instanceof Error ? caught.message : String(caught);
       const repoId = this.options.tasks.get(taskId)?.repoId;
-      const stop = guard
+      // A failed confirmation read cannot undo a write that already left.
+      const sent = dispatched && !(caught instanceof ForgeError && caught.beforeSend);
+      const unbound = sent && caught instanceof ForgeWriteError && caught.outcome === "uncertain";
+      if (unbound) guard?.markUnbound?.();
+      const refusal = guard
         ? await this.refusalStop(forge, guard, caught, message, taskId)
         : undefined;
+      const stop = unbound ? "outcome" : refusal;
       // The main branch moved while the host merged: tried again unless the
       // pull request's own state already says why it cannot merge.
       const baseMoved =
         caught instanceof ForgeBaseMoved && (stop === undefined || stop === "computing");
-      // A request the host says never left sent nothing, whatever was marked.
-      const sent = dispatched && !(caught instanceof ForgeError && caught.beforeSend);
       return {
         ok: false,
         text: `Cannot merge: ${message}`,
         problem: message,
         ...(isTransientForgeFailure(caught) ? { transient: true } : {}),
         ...(sent ? { dispatched: true } : {}),
-        ...(sent && forge.mergeNamesNoVersion && isTransientForgeFailure(caught)
+        ...(unbound || (sent && forge.mergeNamesNoVersion && isTransientForgeFailure(caught))
           ? { noResend: true }
           : {}),
         ...(caught instanceof ForgeMergeUnconfirmed && caught.mergeTask

@@ -366,11 +366,12 @@ export type MergeAuthorization = {
   retryAt?: number;
   retries?: number;
   /**
-   * Persisted right before the merge request is sent; its answer clears it.
+   * Persisted before dispatch so a missing answer can be read back after restart.
    * `task` is the host's own reference to a merge it took and has not
    * confirmed, which a later read asks how it ended.
+   * `unbound` keeps identity failures read-only even on a host naming a merge version.
    */
-  attempt?: { token: string; head: string; at: number; task?: string };
+  attempt?: { token: string; head: string; at: number; task?: string; unbound?: true };
   /**
    * Merges sent under earlier approvals of the task's other pull requests,
    * or of this one, whose outcome was never read back, kept by pull request
