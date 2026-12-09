@@ -36,6 +36,7 @@ import {
   beginWatchedTrial,
   disarmTrial,
   putBack,
+  reservePackageSwitch,
   resumeAppImageTrial,
   resumeMacTrial,
   setAside,
@@ -167,6 +168,8 @@ export async function updateFromHome(
     let kept: string | null = null;
     let staged: WorkerRecoveryFiles | undefined;
     let startWatch: (() => Promise<void>) | undefined;
+    let releaseSwitch: (() => void) | undefined;
+    const disarm = () => disarmTrial(dataDir, !!releaseSwitch);
     try {
       const transactional = Boolean(background);
       const target = join(dataDir, "app", basename(fetched));
@@ -177,6 +180,14 @@ export async function updateFromHome(
       const replacedService =
         replacement && before.service?.label !== replacement.label ? replacement : undefined;
       checkAppTarget(target, before.app);
+      if (
+        before.service &&
+        background &&
+        "systemctl" in background &&
+        target.endsWith(".AppImage") &&
+        !watch
+      )
+        throw new Error("The worker cannot arm its update watcher.");
       if (
         replacedService &&
         [
@@ -208,6 +219,7 @@ export async function updateFromHome(
           watch,
           {
             seconds: context.trialSeconds,
+            ...(watch.linux ? { switchingBy: process.pid, required: true } : {}),
             restore: {
               restore: aside,
               remove: [
@@ -220,10 +232,15 @@ export async function updateFromHome(
           Boolean(staged),
           replacedService?.label,
         );
+        if (watch.linux) {
+          releaseSwitch = reservePackageSwitch(dataDir);
+          await startWatch();
+        }
       }
+      signal?.throwIfAborted();
       kept = keepApp(fetched, dataDir, { replacing: before.app });
     } catch {
-      if (startWatch) disarmTrial(dataDir);
+      if (startWatch) disarm();
       if (!staged && kept) rmSync(kept, { recursive: true, force: true });
       kept = null;
     } finally {
@@ -248,6 +265,7 @@ export async function updateFromHome(
             env: context.backgroundEnv,
             app: kept,
             holdsMaintenance: true,
+            ...(releaseSwitch ? { ownsTrialSwitch: true } : {}),
             ...(staged ? { recoveryFiles: staged } : {}),
             ...(readiness ? { readiness } : {}),
             ...(signal ? { signal } : {}),
@@ -266,7 +284,7 @@ export async function updateFromHome(
         pairs: aside,
         remove: before.app === kept ? null : kept,
       });
-      if (watch) disarmTrial(dataDir);
+      if (watch) disarm();
       return signal?.aborted
         ? restricted()
         : signal || !before.service
@@ -280,6 +298,7 @@ export async function updateFromHome(
         state === "failed" ||
         (before.service && (state === "unavailable" || state === "unknown")))
     ) {
+      if (startWatch) disarm();
       if (workerRecoveryPending(dataDir)) await recoverWorker(background, true);
       else if (staged.previous) rmSync(staged.previous, { recursive: true, force: true });
       return state === null
@@ -289,7 +308,7 @@ export async function updateFromHome(
           : { firstmate: "updated", background: state };
     }
     if (state === null) {
-      if (watch && !disarmTrial(dataDir)) return restricted();
+      if (watch && !disarm()) return restricted();
       rmSync(kept, { recursive: true, force: true });
       putBack(aside, previous);
       if (restored && before.service && background)
@@ -301,7 +320,7 @@ export async function updateFromHome(
       ((state === "failed" && (signal || !before.service)) ||
         (before.service && signal && (state === "unavailable" || state === "unknown")))
     ) {
-      if (watch && !disarmTrial(dataDir)) return { firstmate: "refused", reason: "not-kept" };
+      if (watch && !disarm()) return { firstmate: "refused", reason: "not-kept" };
       rmSync(kept, { recursive: true, force: true });
       putBack(aside, previous);
       if (before.service) await resumePausedWorker(background, before.service);
@@ -316,7 +335,7 @@ export async function updateFromHome(
       if (!moved) {
         rmSync(kept, { recursive: true, force: true });
         if (watch || signal) {
-          if (watch && !disarmTrial(dataDir)) return { firstmate: "refused", reason: "not-kept" };
+          if (watch && !disarm()) return { firstmate: "refused", reason: "not-kept" };
           putBack(aside, previous);
           if (before.service && background) await resumePausedWorker(background, before.service);
         }
@@ -327,8 +346,10 @@ export async function updateFromHome(
     // Only a copy the background started now can reach the home within the
     // trial's wait; one that starts at the next login, or not at all, is kept
     // with no trial, so the update is not taken back and refused here for good.
-    if (startWatch && state === "running") await startWatch();
-    else if (watch ? disarmTrial(dataDir) : aside.length > 0) {
+    if (startWatch && state === "running") {
+      if (releaseSwitch) releaseSwitch();
+      else await startWatch();
+    } else if (watch ? disarm() : aside.length > 0) {
       rmSync(previous, { recursive: true, force: true });
     }
     return { firstmate: "updated", background: state };

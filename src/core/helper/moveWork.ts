@@ -25,7 +25,7 @@ import { fetchedLauncher } from "./join";
 import { type HelperPlace, workFolderNow } from "./place";
 import { type Launcher, wantedBy } from "./serviceLifecycle";
 import { trialInProgress, waitForWorkerInstall, workerInstallRevision } from "./updateTrial";
-import { taskAction, workTaskEnabled, workTaskXml } from "./windowsTask";
+import { taskAction, workTaskStarts, workTaskXml } from "./windowsTask";
 import { workerMaintenanceClaim, workerRecoveryPending } from "./workerMaintenance";
 
 /**
@@ -196,7 +196,9 @@ async function isDestinationAgent(
         expected &&
         actual.command === expected.command &&
         actual.args === expected.args &&
-        workTaskEnabled(current.output),
+        (workTaskStarts(current.output, context.account) ||
+          (context.schtasks.accountSid &&
+            workTaskStarts(current.output, context.account, await context.schtasks.accountSid()))),
     );
   }
   let actual: string;

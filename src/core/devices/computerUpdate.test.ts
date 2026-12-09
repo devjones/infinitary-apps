@@ -1,4 +1,5 @@
-import { spawnSync } from "node:child_process";
+import { type SpawnOptions, spawnSync } from "node:child_process";
+import { once } from "node:events";
 import {
   existsSync,
   mkdtempSync,
@@ -34,13 +35,16 @@ import { deferred } from "../../../tests/helpers/deferred";
 import { macRelease } from "../../../tests/helpers/macRelease";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { forwardSocket } from "../../../tests/helpers/socketForward";
+import { trackChildTree } from "../../../tests/helpers/stopChildTree";
 import { startConnection, type WorkDeviceVersion } from "../connection/connection";
 import type { CoreDispatch } from "../dispatcher";
 import { CoreEventBus } from "../events";
 import {
   type BackgroundContext,
+  backgroundService,
   launchctlAt,
   readInstalled,
+  rewriteInBackground,
   startInBackground,
   writeInstalled,
 } from "../helper/background";
@@ -76,6 +80,30 @@ import { RemoteLoginRefusedError } from "./remoteLogin";
 // computer that crosses the connection and starts again, so it waits for the
 // rest of the test's budget (tests/helpers/waitWindow.ts).
 vi.setConfig({ testTimeout: 10_000 });
+
+const trialWatchers = new Set<Promise<void>>();
+vi.mock("node:child_process", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("node:child_process")>();
+  return {
+    ...actual,
+    spawn(program: string, args: string[] | SpawnOptions, options?: SpawnOptions) {
+      const child = Array.isArray(args)
+        ? actual.spawn(program, args, options ?? {})
+        : actual.spawn(program, args);
+      if (program === "/bin/zsh" && Array.isArray(args) && args[2] === "infinitary-update-watch") {
+        const stop = trackChildTree(child);
+        const closed = once(child, "close").then(
+          () => undefined,
+          () => undefined,
+        );
+        trialWatchers.add(closed);
+        void closed.then(() => trialWatchers.delete(closed));
+        stops.push(stop);
+      }
+      return child;
+    },
+  };
+});
 
 afterEach(async () => {
   for (const stop of stops.splice(0).reverse()) await stop();
@@ -1490,6 +1518,12 @@ describe("a computer whose update brought a copy that does not start", () => {
       uid: 502,
       launchctl: launchctlAt(program),
     };
+    const { app } = readInstalled(dataDir);
+    const launcher = fetchedLauncher(app);
+    if (launcher) {
+      const service = backgroundService(context, workLabelOf("fm", context.flavor));
+      rewriteInBackground(context, service, { launcher, env: {}, app });
+    }
     const asked = () => (existsSync(log) ? readFileSync(log, "utf8").trim().split("\n") : []);
     return { context, asked, loggedOut: () => writeFileSync(away, "") };
   }
@@ -1509,7 +1543,7 @@ describe("a computer whose update brought a copy that does not start", () => {
     const before = at.start({ appVersion: "0.1.20", trialSeconds: 2 }, context);
     await expect.poll(() => at.view()?.otherVersion?.updateBy).toBe("connection");
     const updating = at.computers.update(at.deviceId);
-    expect(await before.ended).toBe("updated");
+    expect(await Promise.race([before.ended, updating])).toBe("updated");
     expect(at.kept()).toBe("the home's own copy");
     expect(
       readFileSync(join(`${kept}.previous`, "Contents", "Resources", "marker"), "utf8").trim(),
@@ -1588,7 +1622,7 @@ describe("a computer whose update brought a copy that does not start", () => {
     const before = at.start({ appVersion: "0.1.20", trialSeconds: 60 }, context);
     await expect.poll(() => at.view()?.otherVersion?.updateBy).toBe("connection");
     const updating = at.computers.update(at.deviceId);
-    expect(await before.ended).toBe("updated");
+    expect(await Promise.race([before.ended, updating])).toBe("updated");
     expect(readdirSync(appDir)).toContain("Firstmate 3000.app.previous");
 
     // The new copy's run reaches this Mac: the trial ends, and the previous copy goes.
@@ -1599,7 +1633,7 @@ describe("a computer whose update brought a copy that does not start", () => {
     await expect.poll(() => readdirSync(appDir)).toEqual(["Firstmate 3000.app"]);
     expect(at.kept()).toBe("the home's own copy");
     expect(at.computers.failedHere(at.deviceId)).toBe(false);
-    // The watcher found the trial ended, so it went back on nothing.
+    await Promise.all(trialWatchers);
     expect(asked()).toEqual([]);
   });
 

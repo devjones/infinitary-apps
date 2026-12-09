@@ -5,7 +5,7 @@ import { isProfileRetired } from "../storage/retiredProfile";
 import { admissionTickets, claimAdmission } from "./lock";
 
 export const workerRecoveryPath = (dataDir: string) => join(dataDir, "worker-recovery.json");
-const MAINTENANCE_PREFIX = "worker-maintenance-";
+export const MAINTENANCE_PREFIX = "worker-maintenance-";
 
 export function workerMaintenanceClaim(dataDir: string): (() => void) | null {
   const profile = dirname(dataDir);

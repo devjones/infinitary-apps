@@ -20,6 +20,7 @@ import {
   watchRunStop,
   windowsAccount,
   windowsWord,
+  workTaskStarts,
   workTaskXml,
   writeTaskFile,
 } from "./windowsTask";
@@ -114,6 +115,17 @@ describe("the task's command line", () => {
 });
 
 describe("the task", () => {
+  it("recognizes effective startup when Task Scheduler exports the account as a SID", () => {
+    const account = "DESKTOP-7Q2\\ada";
+    const sid = "S-1-5-21-1311123324-2032181616-1886424874-1001";
+    const registered = workTaskXml({ launcher: LAUNCHER, account }).replaceAll(
+      `<UserId>${account}</UserId>`,
+      `<UserId>${sid}</UserId>`,
+    );
+    expect(workTaskStarts(registered, account, sid)).toBe(true);
+    expect(workTaskStarts(registered, account, sid.replace(/1001$/, "1002"))).toBe(false);
+  });
+
   it("runs the command as this account in its signed-in session, at an app's priority", () => {
     const xml = runTaskXml({ launcher: LAUNCHER, account: "DESKTOP-7Q2\\ada", atLogin: true });
     expect(xml).toContain("<LogonType>InteractiveToken</LogonType>");

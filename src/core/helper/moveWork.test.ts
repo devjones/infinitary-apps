@@ -206,6 +206,9 @@ describe("Infinitary's run that finds its work in Firstmate 3000's folder", () =
     "inactive systemd unit",
     "systemd unit missing its login link",
     "disabled Task Scheduler task",
+    "Task Scheduler task without logon",
+    "Task Scheduler task for another account",
+    "Task Scheduler task without repeat",
     "unacknowledged Task Scheduler registration",
   ])("repairs the destination under the same service identity: %s", async (manager) => {
     const at = computer({ agent: "none" });
@@ -230,6 +233,12 @@ describe("Infinitary's run that finds its work in Firstmate 3000's folder", () =
         /(<Settings>[\s\S]*?<Enabled>)true(<\/Enabled>)/,
         (_match, start: string, end: string) => `${start}false${end}`,
       );
+    if (manager === "Task Scheduler task without logon")
+      xml = xml.replace(/<LogonTrigger>[\s\S]*?<\/LogonTrigger>/, "");
+    if (manager === "Task Scheduler task for another account")
+      xml = xml.replace(`<UserId>${account}</UserId>`, "<UserId>another-worker</UserId>");
+    if (manager === "Task Scheduler task without repeat")
+      xml = xml.replace(/(<TimeTrigger>[\s\S]*?<Enabled>)true/, "$1false");
     const context: BackgroundContext = linux
       ? {
           ...base,

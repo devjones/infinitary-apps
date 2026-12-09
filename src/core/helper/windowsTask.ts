@@ -45,7 +45,10 @@ import type { Launchctl, Launcher } from "./serviceLifecycle";
  * `schtasks.exe` cannot give, since it fails alike for a task it does not
  * hold and one it will not show, in words that follow the system's language.
  */
-export type Schtasks = Launchctl & { lookup?: TaskLookup };
+export type Schtasks = Launchctl & {
+  lookup?: TaskLookup;
+  accountSid?: () => Promise<string | null>;
+};
 
 /**
  * One task in Task Scheduler's root folder, as Task Scheduler itself answers
@@ -332,9 +335,55 @@ export async function createTask(
   return (await schtasks(["/Create", "/TN", options.label, "/XML", options.file, "/F"])).ok;
 }
 
-export function workTaskEnabled(xml: string): boolean {
-  const settings = /<Settings(?:\s[^>]*)?>([\s\S]*?)<\/Settings>/.exec(xml)?.[1];
-  return !!settings && /<Enabled>\s*true\s*<\/Enabled>/.test(settings);
+export function workTaskStarts(xml: string, account: string, sid?: string | null): boolean {
+  const section = (text: string, tag: string) =>
+    new RegExp(`<${tag}(?:\\s[^>]*)?>([\\s\\S]*?)</${tag}>`).exec(text)?.[1] ?? "";
+  // i18n-exempt: these are tags in Task Scheduler's XML schema.
+  const tags = {
+    enabled: "Enabled",
+    userId: "UserId",
+    triggers: "Triggers",
+    logon: "LogonTrigger",
+    time: "TimeTrigger",
+    repeat: "Repetition",
+    principals: "Principals",
+    principal: "Principal",
+    settings: "Settings",
+    start: "StartBoundary",
+    end: "EndBoundary",
+    interval: "Interval",
+    duration: "Duration",
+    logonType: "LogonType",
+  };
+  const enabled = (text: string) => {
+    const value = section(text, tags.enabled).trim();
+    return text !== "" && (value === "" || value === "true" || value === "1");
+  };
+  const matchesAccount = (text: string) => {
+    const actual = fromXml(section(text, tags.userId).trim()).toLowerCase();
+    return actual === account.toLowerCase() || actual === sid?.toLowerCase();
+  };
+  const started = (boundary: string) => Date.parse(boundary.trim()) <= Date.now();
+  const triggers = section(xml, tags.triggers);
+  const logon = section(triggers, tags.logon);
+  const time = section(triggers, tags.time);
+  const repeat = section(time, tags.repeat);
+  const principal = section(section(xml, tags.principals), tags.principal);
+  const logonStart = section(logon, tags.start);
+  return (
+    enabled(section(xml, tags.settings)) &&
+    enabled(logon) &&
+    matchesAccount(logon) &&
+    (!logonStart || started(logonStart)) &&
+    !section(logon, tags.end) &&
+    enabled(time) &&
+    started(section(time, tags.start)) &&
+    !section(time, tags.end) &&
+    section(repeat, tags.interval).trim() === WORK_TASK_AGAIN &&
+    !section(repeat, tags.duration) &&
+    matchesAccount(principal) &&
+    section(principal, tags.logonType).trim() === "InteractiveToken"
+  );
 }
 
 export function taskAction(xml: string) {

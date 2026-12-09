@@ -471,6 +471,12 @@ describe("joining a home as a computer that runs work", () => {
       }).then((outcome) => ({ outcome, said, asked }));
     };
     const link = await at.link();
+    const occupied = scratchDir("infinitary-occupied-join-");
+    const saved = join(occupied, "app", "Firstmate 3000.app");
+    mkdirSync(saved, { recursive: true });
+    writeFileSync(join(saved, "retained"), "prior bundle");
+    expect((await join2(link, occupied)).outcome).toMatchObject({ ok: false, reason: "not-kept" });
+    expect(readFileSync(join(saved, "retained"), "utf8")).toBe("prior bundle");
     const first = await join2(link, dataDir);
     expect(first.outcome).toMatchObject({ ok: true });
     expect(first.asked).toEqual([]);
@@ -620,10 +626,10 @@ describe("finding the home again after its address changes", () => {
 
   it("keeps the copy of Firstmate a new command got in place of the one kept here", async () => {
     const at = await home();
-    const bundle = (text: string) => {
-      const app = join(scratchDir("infinitary-helper-fetched-"), "Firstmate 3000.app");
+    const bundle = (text: string, spelling = "Firstmate 3000") => {
+      const app = join(scratchDir("infinitary-helper-fetched-"), `${spelling}.app`);
       mkdirSync(join(app, "Contents", "MacOS"), { recursive: true });
-      writeFileSync(join(app, "Contents", "MacOS", "Firstmate 3000"), text, { mode: 0o755 });
+      writeFileSync(join(app, "Contents", "MacOS", spelling), text, { mode: 0o755 });
       return app;
     };
     const dataDir = scratchDir("infinitary-helper-");
@@ -645,6 +651,15 @@ describe("finding the home again after its address changes", () => {
       });
     expect(await joinWith(bundle("#!/bin/sh\n# first\n"))).toMatchObject({ again: false });
     await at.move();
+    const occupied = join(dataDir, "app", "Infinitary.app");
+    mkdirSync(occupied);
+    writeFileSync(join(occupied, "retained"), "another bundle");
+    expect(await joinWith(bundle("#!/bin/sh\n# renamed\n", "Infinitary"))).toMatchObject({
+      ok: true,
+      again: true,
+      background: "failed",
+    });
+    expect(readFileSync(join(occupied, "retained"), "utf8")).toBe("another bundle");
     expect(await joinWith(bundle("#!/bin/sh\n# second\n"))).toMatchObject({ again: true });
     const kept = join(dataDir, "app", "Firstmate 3000.app");
     expect(readFileSync(join(kept, "Contents", "MacOS", "Firstmate 3000"), "utf8")).toBe(

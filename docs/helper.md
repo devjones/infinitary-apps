@@ -539,7 +539,9 @@ Three more routes keep a trial (below); anywhere else the replaced copy goes at 
 
 1. Keeping the new copy writes a trial (`app/trial.json`) naming both copies.
    A same-name update backs up the executable or Mac app and publishes its trial before replacing it.
-2. Once the run let the folder go, it leaves a watcher behind in the system's own shell, outside the run: in a session of its own on a Mac, and as a transient service of the user's own systemd on Linux, since the service's stop takes every process it started with it; the run waits until `systemd-run` started that service.
+2. The watcher runs in the system's own shell, outside the worker's run.
+   On a Mac it runs in a session of its own.
+   On Linux the installer reserves the switch and waits for `systemd-run` to submit the watcher before activating the copy, because stopping the worker's service takes every process in it.
    On a Mac the installer publishes the enrollment-bound restore plan beside the unique trial claim before exposing the trial or replacing live files.
    The version-one trial itself stays readable to older workers.
    An allowed installed update or restart command, or a worker start before taking the folder, can resume the plan even when no watcher or worker is running.
@@ -561,8 +563,11 @@ Whoever renames that claim first decides: the new run keeps its copy, removal di
 If a Mac or Linux AppImage exits while finishing acceptance, the next allowed entry finishes acceptance rather than going back.
 A connected replacement retries acceptance of the same trial when worker maintenance holds the claim.
 Before replacing an ordinary AppImage, the updater reserves the trial and starts the transient watcher.
-Even a replacement that cannot execute has a rollback owner, and that owner waits for the installer to finish the switch or exit.
-A fresh Linux process can restart an interrupted ordinary AppImage watcher under the same transient unit name.
+The owner waits for the installer to finish the switch or exit.
+An existing ordinary AppImage service runs a shell check before it executes the replacement.
+If the user manager lost the transient watcher, the shell resubmits the same recovery without running the replacement.
+An update refused before activation leaves the previous executable selected.
+A manual worker gets no new service.
 It can finish an acknowledged rollback without needing the deleted backup, both for a same-path update and a fetched copy.
 When a fetched copy changed labels, rollback removes the replacement unit and restores the prior unit and its login link.
 If removal finds the watcher already restoring, it leaves the unit alone until recovery finishes.
@@ -592,7 +597,7 @@ Three other routes keep a trial the same way, each setting aside what it replace
 - A copy under the other name of the rename, whose work stays in its folder: the old copy, `installed.json`, and its agent’s file are copied aside before the background moves.
   Going back puts the three back, takes the new copy and its agent away, and starts the old agent again.
 - An update over Remote Login ("Started by the home"): the agent's file, `installed.json`, and the kept app are backed up before the sent copy replaces them.
-  The watcher starts once the background is running again.
+  Linux requires the independent watcher to be submitted before replacing the executable or starting the service; on a Mac the watcher starts once the background is running again.
   Going back restores the bundle or executable with the agent and record.
   The watcher keeps its trial and backup while the manager refuses to start the restored worker.
 

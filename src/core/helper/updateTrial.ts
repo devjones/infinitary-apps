@@ -30,7 +30,13 @@ import {
   type Service,
   serviceLabel,
 } from "./background";
-import { bootedAt, FOLDER_ADMISSION_PREFIX, holderAlive, WORKER_FOLDER_LOCK } from "./lock";
+import {
+  bootedAt,
+  FOLDER_ADMISSION_PREFIX,
+  holderAlive,
+  shellAdmission,
+  WORKER_FOLDER_LOCK,
+} from "./lock";
 import { wantedBy } from "./serviceLifecycle";
 import {
   workerMaintenanceActive,
@@ -325,8 +331,9 @@ export async function recoverPackageTrial(
   unit: string,
   reload: () => Promise<boolean>,
   abandonedRollback = false,
+  installerOwnsSwitch = false,
 ): Promise<boolean> {
-  const release = workerMaintenanceClaim(dataDir);
+  const release = installerOwnsSwitch ? () => {} : workerMaintenanceClaim(dataDir);
   if (!release) return false;
   try {
     const path = trialPath(dataDir);
@@ -358,9 +365,11 @@ export async function recoverPackageTrial(
     const pairs = savedFiles(trial.previous, [unit, join(dataDir, "installed.json")]);
     if (pairs.some(({ from }) => !existsSync(from)))
       throw new Error("The trial backup is incomplete.");
+    // The package may restart before activation; the home must not mark an untried build failed.
+    if (!installerOwnsSwitch && (abandonedRollback || readInstalled(dataDir).app === trial.app))
+      writePrivate(wentBackPath(dataDir), readFileSync(ending));
     putBack(pairs);
     rmSync(trial.app, { force: true });
-    writePrivate(wentBackPath(dataDir), readFileSync(ending));
     if (!(await reload()))
       throw new Error("The package unit is back on disk, but systemd could not reload it.");
     writePrivate(restored, "");
@@ -379,12 +388,24 @@ function finishPackageRollback(path: string, trial: Trial, ending: string, resto
   rmSync(restored, { force: true });
 }
 
-export function trialIdentity(dataDir: string): string | undefined {
+function acceptingTrial(path: string): Trial | undefined {
   try {
-    return readTrial(trialPath(dataDir)).id ?? "legacy";
+    return readTrial(path);
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
   }
+  try {
+    const legacy = readTrial(`${path}.ending`);
+    // A v1 trial with its own claim always retains the canonical record during acceptance.
+    return legacy.id === undefined ? legacy : undefined;
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+  }
+}
+
+export function trialIdentity(dataDir: string): string | undefined {
+  const trial = acceptingTrial(trialPath(dataDir));
+  return trial && (trial.id ?? "legacy");
 }
 
 export function finishTrialAcceptance(
@@ -396,9 +417,10 @@ export function finishTrialAcceptance(
   if (!release) return "busy";
   try {
     const path = trialPath(dataDir);
-    if (trialIdentity(dataDir) !== identity) return "gone";
+    const trial = acceptingTrial(path);
+    if (!trial || (trial.id ?? "legacy") !== identity) return "gone";
     if (workerRecoveryPending(dataDir)) return "busy";
-    if (alreadyAccepted && !existsSync(`${claimPath(path, readTrial(path))}.ending`)) return "gone";
+    if (alreadyAccepted && !existsSync(`${claimPath(path, trial)}.ending`)) return "gone";
     return takeTrial(dataDir, discardBackup) === "ended" ? "done" : "gone";
   } finally {
     release();
@@ -526,44 +548,22 @@ export function watcherScript(
   if (launchdStops.length) {
     const dataDir = dirname(dirname(at.trial));
     const lock = q(join(dataDir, WORKER_FOLDER_LOCK));
-    const prefix = q(join(dataDir, FOLDER_ADMISSION_PREFIX));
+    const prefix = join(dataDir, FOLDER_ADMISSION_PREFIX);
     const boot = at.sinceBoot ?? 0;
     // i18n-exempt: the same admission tickets as lockFolder serialize inspecting and replacing a stale PID.
     lines.push(`
-      export LC_ALL=C
+      ${shellAdmission(prefix, boot, false)}
       mine=$(mktemp ${lock}.XXXXXX) || exit 1
-      owner=${prefix}$$-\${mine##*.}.lock
+      owner=${q(prefix)}$$-\${mine##*.}.lock
       release() {
         rm -f "$owner" "$mine.ticket"
         if [ "$mine" -ef ${lock} ]; then rm -f ${lock} || return 1; fi
         rm -f "$mine"
       }
       trap release EXIT
-      alive() {
-        [ "$(stat -f '%m' "$1" 2>/dev/null)" -ge ${boot} ] &&
-          { kill -0 "$2" 2>/dev/null || ps -p "$2" >/dev/null 2>&1; }
-      }
-      publish() { printf '%s\\n' "$1" > "$mine.ticket" && mv "$mine.ticket" "$owner"; }
-      tickets() {
-        for each in ${prefix}*.lock; do
-          [ "$each" != "$owner" ] && [ -e "$each" ] || continue
-          pid=\${each#${prefix}}; pid=\${pid%%-*}
-          case "$pid" in ''|*[!0-9]*|0) continue;; esac
-          if ! alive "$each" "$pid"; then rm -f "$each" || return 1; continue; fi
-          other=$(cat "$each" 2>/dev/null) || { [ ! -e "$each" ] && continue; return 1; }
-          case "$other" in ''|*[!0-9]*) other=0;; esac
-          if [ "$1" = choose ]; then
-            if [ "$other" -ge "$rank" ]; then rank=$((other+1)); fi
-          elif [ "$other" -lt "$rank" ] || { [ "$other" -eq "$rank" ] && [ "$each" \\< "$owner" ]; }; then
-            return 2
-          fi
-        done
-      }
       printf '%s\\n' "$$" > "$mine" || exit 1
       while :; do
-        publish 0 || exit 1
-        rank=1; tickets choose || exit 1; publish "$rank" || exit 1
-        if tickets check; then
+        if claim; then
           if [ -e ${lock} ]; then
             pid=$(cat ${lock}) || exit 1
             case "$pid" in ''|*[!0-9]*|0) rm -f ${lock} || exit 1;;
@@ -708,6 +708,7 @@ export function packageTrialWatch(
   watch: TrialWatch,
   systemctl: string,
   restore: TrialRestore,
+  ordinaryInstaller?: number,
 ): { watch: TrialWatch; guard: string; args: string[] } {
   const path = trialPath(dataDir);
   const trial = readTrial(path);
@@ -720,14 +721,22 @@ export function packageTrialWatch(
       previous: trial.previous,
       back: wentBackPath(dataDir),
       seconds: 0,
-      lostWatcher: true,
+      ...(ordinaryInstaller
+        ? { packageInstaller: ordinaryInstaller, appImageWatcher: true }
+        : { lostWatcher: true }),
     },
     restore,
   );
+  // i18n-exempt: an ordinary unit can start the old bytes after the watcher puts them back.
+  const busy = ordinaryInstaller
+    ? `[ -e "$1.going" ] && ! cmp -s "$1.going" ${shellWord(wentBackPath(dataDir))}`
+    : `[ -e "$1.going" ] || [ -e "$1.restored" ]`;
+  // i18n-exempt: a package launcher cannot start the trial's copy during cleanup.
+  const pending = ordinaryInstaller ? "" : ` || [ -e "$1.restored" ]`;
   return {
     watch: { ...watch, wrap: [...watch.wrap.slice(0, -1), `--unit=${unit}`, "--"] },
     // i18n-exempt: the transient unit can wait for a restart that would stop this guard.
-    guard: `if [ -e "$1" ] || [ -e "$1.switching" ] || [ -e "$1.going" ] || [ -e "$1.restored" ]; then "$2" --user --quiet is-active "$3"; state=$?; case "$state" in 0) ;; 3|4) "$5" --user --collect --quiet --unit="$3" -- /bin/sh -c "$(printf '%b' "$4")"; exit 1;; *) exit 1;; esac; if [ -e "$1.going" ] || [ -e "$1.restored" ]; then exit 1; fi; fi; shift 5;`,
+    guard: `if [ -e "$1" ] || [ -e "$1.switching" ] || [ -e "$1.going" ]${pending}; then "$2" --user --quiet is-active "$3"; state=$?; case "$state" in 0) ;; 3|4) "$5" --user --collect --quiet --unit="$3" -- /bin/sh -c "$(printf '%b' "$4")"; exit 1;; *) exit 1;; esac; if ${busy}; then exit 1; fi; fi; shift 5;`,
     // systemd command arguments are single lines; printf decodes just the shell program.
     args: [
       claim,
@@ -823,12 +832,12 @@ function linuxServiceRestore(
     workLabels(context.flavor).find((name) => `${name}.service` === plan.replacement);
   if (plan.replacement && !replacementLabel)
     throw new Error("The replacement does not own a worker unit.");
-  const replacement = replacementLabel && backgroundService(context, replacementLabel);
+  const replacement = replacementLabel ? backgroundService(context, replacementLabel) : undefined;
   const other = replacement && replacement.label !== service.label ? replacement : undefined;
   return {
     ...restore,
     remove: [...restore.remove, ...(other ? [wantedBy(other.file), other.file] : [])],
-    commands: [...(other ? [watch.unload(other.label)] : []), ...watch.reload(service)],
+    commands: [watch.unload(replacement?.label ?? service.label), ...watch.reload(service)],
     ...(plan.login !== undefined
       ? { priorLogin: { unit: service.file, enabled: plan.login } }
       : {}),
@@ -1006,7 +1015,7 @@ export function resumeAppImageTrial(
   )
     return false;
   const path = trialPath(dataDir);
-  if (!existsSync(path)) return false;
+  if (!existsSync(path)) return resumeLegacyAcceptance(dataDir, path);
   const trial = readTrial(path);
   const claim = claimPath(path, trial);
   if (!trial.id || trial.packageInstaller || existsSync(`${claim}.restored`)) return false;
@@ -1046,7 +1055,7 @@ export function resumeAppImageTrial(
     restore = {
       restore: [{ from: trial.previous, to: trial.app, copy: true }],
       remove: [],
-      commands: watch.restart,
+      commands: [watch.unload(service.label), ...watch.restart],
     };
   } else if (trial.previous === setAsidePath(dataDir)) {
     const record = join(dataDir, "installed.json");
@@ -1117,6 +1126,11 @@ export function rollbackWatchedTrial(dataDir: string, watch: () => Promise<void>
   });
 }
 
+function resumeLegacyAcceptance(dataDir: string, path: string): boolean {
+  if (!existsSync(`${path}.ending`)) return false;
+  return finishTrialAcceptance(dataDir, "legacy", true) === "busy";
+}
+
 /** Before admission: a background worker may be stopped with no process left to hand off. */
 export function resumeMacTrial(dataDir: string, background?: BackgroundContext | null): boolean {
   if (
@@ -1129,7 +1143,7 @@ export function resumeMacTrial(dataDir: string, background?: BackgroundContext |
   )
     return false;
   const path = trialPath(dataDir);
-  if (!existsSync(path)) return false;
+  if (!existsSync(path)) return resumeLegacyAcceptance(dataDir, path);
   const trial = readTrial(path);
   const saved = readMacPlan(path, trial);
   if (!saved) return false;

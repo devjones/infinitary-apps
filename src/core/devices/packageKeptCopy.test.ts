@@ -1,6 +1,6 @@
 import { execFile, execFileSync, spawnSync } from "node:child_process";
-import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { UPDATE_SAVE_LIMIT_MS } from "@shared/workUpdate";
 import { afterEach, expect, it, vi } from "vitest";
 import { HOME_APP, stops, world } from "../../../tests/helpers/computerUpdateWorld";
@@ -20,8 +20,10 @@ import {
   setAsidePath,
   trialPathOf,
 } from "../helper/updateTrial";
+import { workerMaintenanceClaim } from "../helper/workerMaintenance";
 import { hostEnv } from "../hostEnv";
 import * as platform from "../platform";
+import { createManagedPolicy, type ManagedPolicyOwner } from "../policy/managedPolicy";
 
 const mounts = vi.hoisted(() => ({ paths: null as { work: string; config: string } | null }));
 vi.mock("node:fs", async (actual) => {
@@ -32,8 +34,9 @@ vi.mock("node:fs", async (actual) => {
       const paths = mounts.paths;
       if (
         paths &&
-        String(args[0]).startsWith(paths.work) &&
-        String(args[1]).startsWith(paths.config)
+        String(args[0]).startsWith(`${paths.work}/`) &&
+        !String(args[0]).startsWith(`${paths.config}/`) &&
+        String(args[1]).startsWith(`${paths.config}/`)
       )
         throw Object.assign(new Error("Invalid cross-device link"), { code: "EXDEV" });
       return fs.renameSync(...args);
@@ -58,6 +61,7 @@ async function joinedPackage(
   nudge: boolean,
   trialSeconds = 1,
   workSave: Pick<NonNullable<Parameters<typeof world>[0]>, "schedule" | "pauseTasks"> = {},
+  managedPolicy?: ManagedPolicyOwner,
 ) {
   vi.spyOn(platform, "hostPlatform").mockReturnValue("linux");
   vi.spyOn(platform, "thisDeviceSystem").mockReturnValue({ system: "linux", chip: "x64" });
@@ -72,7 +76,7 @@ async function joinedPackage(
   const transientUnit = join(sys, "transient-unit");
   writeFileSync(
     systemctl,
-    `#!/bin/sh\nprintf '%s\\n' "$*" >> '${commands}'\nif [ "$3" = is-active ]; then test -f '${transientUnit}' && test "$(cat '${transientUnit}')" = "$4"; fi\n`,
+    `#!/bin/sh\nprintf '%s\\n' "$*" >> '${commands}'\nif [ "$3" = is-active ]; then test -f '${transientUnit}' && test "$(cat '${transientUnit}')" = "$4" && exit 0; exit 3; fi\n`,
     { mode: 0o700 },
   );
   const systemdRun = join(sys, "systemd-run");
@@ -114,6 +118,7 @@ async function joinedPackage(
         readsInstallation: true,
         packageKind: "deb",
         trialSeconds,
+        ...(managedPolicy ? { managedPolicy } : {}),
         system: { system: "linux", chip: "x64" },
       },
       context,
@@ -163,6 +168,29 @@ it("automatically fetches the Mac's AppImage before stopping the package and rep
   await expect.poll(() => at.view()).toMatchObject({ workVersion: HOME_APP, keepsOwnCopy: true });
   await expect.poll(() => existsSync(trialPathOf(at.dataDir))).toBe(false);
   expect(at.nudged.updates).toEqual([at.deviceId]);
+});
+
+it("accepts a connected replacement after maintenance releases without another welcome", async () => {
+  const { at, run, context } = await joinedPackage(true, false);
+  const update = at.computers.update(at.deviceId);
+  void update.catch(() => {});
+  expect(await run.ended).toBe("updated");
+  const trial = trialPathOf(at.dataDir);
+  const release = workerMaintenanceClaim(at.dataDir);
+  if (!release) throw new Error("Expected to own worker maintenance");
+  const replacement = at.start(
+    { appVersion: HOME_APP, system: { system: "linux", chip: "x64" } },
+    context,
+  );
+  try {
+    await expect.poll(() => replacement.state().contact).toBe("in-reach");
+    expect(existsSync(trial)).toBe(true);
+  } finally {
+    release();
+  }
+  await expect.poll(() => existsSync(trial)).toBe(false);
+  expect(replacement.state().contact).toBe("in-reach");
+  await update;
 });
 
 it("puts back the package unit and record when the trial expires without contact", async () => {
@@ -231,6 +259,18 @@ it("cannot let a first-copy watcher claim a later trial, and removes an outstand
   await update;
 });
 
+it("installs the package's first copy when app is a separately mounted directory", async () => {
+  const { at, run, service, context } = await joinedPackage(true, false);
+  mounts.paths = { work: at.dataDir, config: join(at.dataDir, "app") };
+  const update = at.computers.update(at.deviceId);
+  expect(await Promise.race([run.ended, update])).toBe("updated");
+  const kept = join(at.dataDir, "app", "infinitary.AppImage");
+  expect(readFileSync(kept, "utf8")).toBe(build);
+  expect(readInstalled(at.dataDir)).toEqual({ service, app: kept });
+  at.start({ appVersion: HOME_APP, system: { system: "linux", chip: "x64" } }, context);
+  await expect(update).resolves.toMatchObject({ workVersion: HOME_APP });
+});
+
 it("restores a saved unit without renaming it across mounts", () => {
   const work = scratchDir("infinitary-work-mount-");
   const config = scratchDir("infinitary-config-mount-");
@@ -248,7 +288,7 @@ it("restores a saved unit without renaming it across mounts", () => {
 });
 
 it("recovers an interrupted unarmed first copy when the package restarts and lets the next update run", async () => {
-  const { at, run, old, service, unit, record } = await joinedPackage(true, false);
+  const { at, run, old, service, unit, record, context } = await joinedPackage(true, false);
   await run.stop();
   await run.ended;
   const kept = join(at.dataDir, "app", "infinitary.AppImage");
@@ -257,15 +297,63 @@ it("recovers an interrupted unarmed first copy when the package restarts and let
   writeFileSync(kept, build, { mode: 0o700 });
   beginTrial(at.dataDir, kept, previous, process.pid);
   const restarted = old();
+  await expect.poll(() => restarted.state().contact).toBe("in-reach");
   expect(readFileSync(service.file, "utf8")).toBe(unit);
   expect(readFileSync(join(at.dataDir, "installed.json"), "utf8")).toBe(record);
   expect(existsSync(trialPathOf(at.dataDir))).toBe(false);
   expect(existsSync(previous)).toBe(false);
   expect(existsSync(kept)).toBe(false);
-  await expect.poll(() => restarted.state().contact).toBe("in-reach");
+  const update = at.computers.update(at.deviceId);
+  expect(await Promise.race([restarted.ended, update])).toBe("updated");
+  at.start({ appVersion: HOME_APP, system: { system: "linux", chip: "x64" } }, context);
+  await expect(update).resolves.toMatchObject({ workVersion: HOME_APP });
+});
+
+it("restores the package when managed policy stops an uncommitted switch during reload", async () => {
+  const policyDir = scratchDir("infinitary-package-policy-");
+  const policy = await createManagedPolicy({ standIns: { policyDir } });
+  stops.push(() => policy.stop());
+  const { at, run, unit, service, record, holdReload } = await joinedPackage(
+    true,
+    false,
+    1,
+    {},
+    policy,
+  );
+  const release = deferred<void>();
+  const reloading = deferred<void>();
+  holdReload(() => {
+    reloading.resolve();
+    return release.promise;
+  });
   const update = at.computers.update(at.deviceId);
   void update.catch(() => {});
-  expect(await restarted.ended).toBe("updated");
+  try {
+    await reloading.promise;
+    writeFileSync(join(policyDir, "managed-policy.json"), '{"disableRemoteAccess":true}');
+    await policy.refresh();
+    expect(policy.remoteAccessSignal().aborted).toBe(true);
+  } finally {
+    release.resolve();
+  }
+  expect(await run.ended).toBe("stopped");
+  expect(readFileSync(service.file, "utf8")).toBe(unit);
+  expect(readFileSync(join(at.dataDir, "installed.json"), "utf8")).toBe(record);
+  expect(existsSync(trialPathOf(at.dataDir))).toBe(false);
+  expect(existsSync(join(at.dataDir, "app", "infinitary.AppImage"))).toBe(false);
+  await expect(update).rejects.toThrow();
+});
+
+it("refuses a package first copy without replacing an occupied AppImage path", async () => {
+  const { at, service, unit, record, request } = await joinedPackage(true, false);
+  const kept = join(at.dataDir, "app", "infinitary.AppImage");
+  mkdirSync(dirname(kept), { recursive: true });
+  writeFileSync(kept, "pre-existing AppImage", { mode: 0o700 });
+  await expect(at.computers.update(at.deviceId)).rejects.toThrow();
+  expect(readFileSync(kept, "utf8")).toBe("pre-existing AppImage");
+  expect(readFileSync(service.file, "utf8")).toBe(unit);
+  expect(readFileSync(join(at.dataDir, "installed.json"), "utf8")).toBe(record);
+  expect(existsSync(request)).toBe(false);
 });
 
 it("keeps the expired watcher from restoring while the installer is reloading the unit", async () => {
@@ -336,7 +424,11 @@ it.each(["before", "after"] as const)(
       expect(existsSync(kept)).toBe(true);
     }
     rmSync(transientUnit);
+    rmSync(request);
     expect(start()).toBe(1);
+    expect(readFileSync(transientUnit, "utf8")).toBe(watched);
+    expect(readFileSync(service.file, "utf8")).toBe(trialUnit);
+    execFileSync("/bin/sh", ["-c", readFileSync(request, "utf8")], { env: hostEnv() });
     expect(readFileSync(service.file, "utf8")).toBe(unit);
     expect(readFileSync(join(at.dataDir, "installed.json"), "utf8")).toBe(record);
     expect(existsSync(kept)).toBe(false);
@@ -345,7 +437,7 @@ it.each(["before", "after"] as const)(
       ...(phase === "after" ? [`--user --quiet is-active ${watched}`] : []),
       `--user --quiet is-active ${watched}`,
       "--user daemon-reload",
-      "--user --no-block restart infinitary-work.service",
+      "--user restart infinitary-work.service",
     ]);
     const [program, ...packageArgs] = execStart(readFileSync(service.file, "utf8"));
     expect(

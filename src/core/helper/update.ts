@@ -7,6 +7,7 @@ import {
   existsSync,
   mkdtempSync,
   readdirSync,
+  readFileSync,
   rmSync,
 } from "node:fs";
 import { hostname } from "node:os";
@@ -23,6 +24,7 @@ import type { UpdateDownload, UpdateProgress, WorkUpdateAnswer } from "@shared/w
 import { defaultClaudeConfigDir } from "../claude/claudeQuota";
 import { type DialOptions, fetchFirstmate } from "../devices/dial";
 import { LINUX_APP_FILE } from "../devices/farSystems";
+import { writePrivate } from "../devices/identity";
 import {
   DOWNLOAD_FETCHED,
   DOWNLOAD_IDLE_SECONDS,
@@ -47,17 +49,20 @@ import { checkAppTarget, fetchedLauncher, keepApp } from "./join";
 import { handBackgroundOver } from "./moveWork";
 import { canKeepPackageCopy, keepPackageCopy } from "./packageCopy";
 import { homeDialOptions } from "./route";
+import { unitWord } from "./serviceLifecycle";
 import {
   beginWatchedTrial,
   claimWorkerInstall,
   deferWorkerInstall,
   disarmTrial,
+  packageTrialWatch,
   previousOf,
   putBack,
   reservePackageSwitch,
   rollbackWatchedTrial,
   setAside,
   setAsidePath,
+  type TrialRestore,
   trialInProgress,
   trialWatchOf,
   workerInstallRevision,
@@ -144,7 +149,8 @@ export type UpdateHereOptions = {
  * agent taken away or set aside. Run from that agent, the last step ends
  * this process.
  */
-export type UpdatedHere = WorkUpdateAnswer & { afterRun?: () => Promise<void> };
+type FinishUpdate = (continueUpdate?: boolean) => Promise<void>;
+export type UpdatedHere = WorkUpdateAnswer & { afterRun?: FinishUpdate };
 
 const QUIET_MS = 60_000;
 
@@ -184,7 +190,7 @@ export async function updateHere(options: UpdateHereOptions): Promise<UpdatedHer
     (await canKeepPackageCopy(options.background.context, installed.service));
   if (options.packageFallback && packageRun && !packageCopy)
     return { restarts: false, needsPackage: true };
-  let afterRun: (() => Promise<void>) | undefined;
+  let afterRun: FinishUpdate | undefined;
   if (installed.app || first || packageCopy) {
     // Unpacked beside the folder's own copy, on the same disk, so keeping it
     // clones rather than copies; deleted whatever happens.
@@ -214,6 +220,7 @@ export async function updateHere(options: UpdateHereOptions): Promise<UpdatedHer
             bundle,
             options.trialSeconds,
             true,
+            options.signal,
           );
           return { restarts: true };
         }
@@ -289,9 +296,10 @@ function keepsFirst(
 function keepFirst(
   first: FirstCopy,
   bundle: string,
-  options: Pick<UpdateHereOptions, "log" | "trialSeconds"> = {},
+  options: Pick<UpdateHereOptions, "log" | "trialSeconds" | "signal"> = {},
 ): () => Promise<void> {
   const { context, service, dataDir } = first;
+  options.signal?.throwIfAborted();
   const spelling = spellingOfMacApp(basename(bundle), context.flavor);
   if (!spelling || workLabelOf(spelling, context.flavor) !== service.label)
     throw new Error("The home sent another app than the one that runs here, so nothing changed.");
@@ -351,7 +359,7 @@ async function keepHere(
   options: UpdateHereOptions,
   installed: ReturnType<typeof readInstalled>,
   bundle: string,
-): Promise<(() => Promise<void>) | undefined> {
+): Promise<FinishUpdate | undefined> {
   const kept = installed.app as string;
   if (basename(bundle) === basename(kept)) return await keepOnTrial(options, installed, bundle);
   if (otherSpelling(basename(kept), basename(bundle)))
@@ -368,7 +376,7 @@ async function keepHere(
  * one, nothing would start the previous copy again, so it goes at once.
  */
 export async function keepOnTrial(
-  options: Pick<UpdateHereOptions, "dataDir" | "background" | "trialSeconds">,
+  options: Pick<UpdateHereOptions, "dataDir" | "background" | "trialSeconds" | "signal">,
   installed: ReturnType<typeof readInstalled>,
   bundle: string,
 ): Promise<(() => Promise<void>) | undefined> {
@@ -377,6 +385,7 @@ export async function keepOnTrial(
   // A copy nobody is asked to start now is not on trial: it is kept.
   const { service } = installed;
   const managed = service && background && (await canRestart(options, service));
+  options.signal?.throwIfAborted();
   const watch = managed ? trialWatchOf(background.context, service) : null;
   if (!watch) {
     if (managed && kept.endsWith(".AppImage"))
@@ -393,19 +402,61 @@ export async function keepOnTrial(
     mode: constants.COPYFILE_FICLONE,
   });
   let startWatch: (() => Promise<void>) | undefined;
+  const restore: TrialRestore = {
+    restore: [{ from: previous, to: kept, copy: true }],
+    remove: [],
+    commands:
+      watch.linux && service ? [watch.unload(service.label), ...watch.restart] : watch.restart,
+  };
   try {
     startWatch = beginWatchedTrial(dataDir, kept, previous, watch, {
       seconds: options.trialSeconds,
+      restore,
       ...(watch.linux ? { switchingBy: process.pid, required: true } : {}),
     });
     if (watch.linux) {
       const release = reservePackageSwitch(dataDir);
+      const { context, service: unit } = watch.linux;
+      let original: string | undefined;
       try {
         await startWatch();
+        options.signal?.throwIfAborted();
+        const program = context.systemctl.program;
+        if (!program) throw new Error("The worker cannot arm its update watcher.");
+        const guarded = packageTrialWatch(dataDir, watch, program, restore, process.pid);
+        const line = ["-c", `${guarded.guard} exit 0`, "infinitary-trial", ...guarded.args]
+          .map(unitWord)
+          .join(" ");
+        const text = readFileSync(unit.file, "utf8");
+        if (!text.includes("[Service]\n")) throw new Error("The worker unit cannot be guarded.");
+        // i18n-exempt: the unit can restore the old executable even if the transient watcher vanished.
+        const marker = "# Infinitary AppImage update recovery";
+        const definition = text.replaceAll(
+          new RegExp(`${marker}\\nExecStartPre=[^\\n]*\\n`, "g"),
+          "",
+        );
+        original = text;
+        writePrivate(
+          unit.file,
+          definition.replace(
+            "[Service]\n",
+            () => `[Service]\n${marker}\nExecStartPre=/bin/sh ${line}\n`,
+          ),
+        );
+        if (!(await context.systemctl(["--user", "daemon-reload"])).ok)
+          throw new Error("The user service could not read its update guard.");
+        options.signal?.throwIfAborted();
         keepApp(bundle, dataDir, { replacing: kept });
       } catch (error) {
         if (disarmTrial(dataDir, true)) rmSync(previous, { recursive: true, force: true });
         startWatch = undefined;
+        if (original !== undefined) {
+          writePrivate(unit.file, original);
+          if (!(await context.systemctl(["--user", "daemon-reload"])).ok)
+            throw new Error("The worker unit is back on disk, but systemd could not reload it.", {
+              cause: error,
+            });
+        }
         throw error;
       }
       release();
@@ -560,8 +611,9 @@ async function keepRenamed(
   options: UpdateHereOptions,
   installed: ReturnType<typeof readInstalled>,
   bundle: string,
-): Promise<() => Promise<void>> {
-  const { dataDir, background } = options;
+): Promise<FinishUpdate> {
+  const { dataDir, background, signal } = options;
+  signal?.throwIfAborted();
   const old = installed.app as string;
   if (installed.service && !background)
     throw new Error("This run cannot move its background to the home's copy, so nothing changed.");
@@ -589,8 +641,11 @@ async function keepRenamed(
     const to = join(dirname(from), theirs);
     keepApp(bundle, dataDir, { replacing: null });
     const revision = workerInstallRevision(dataDir);
-    return async () =>
-      moveThenHandOver({ ...options, background }, { from, to, kept, spelling, revision });
+    const at = { from, to, kept, spelling, revision };
+    return async (continueUpdate = true) => {
+      if (continueUpdate) await moveThenHandOver({ ...options, background }, at);
+      else discardStagedRename(dataDir, at);
+    };
   }
   // On trial where the agent can be asked from outside the run: the record
   // is set aside before the move rewrites it, and the old copy and agent file
@@ -636,7 +691,13 @@ async function keepRenamed(
     }
     keepApp(bundle, dataDir, { replacing: null });
     ownsKept = true;
-    moved = await moveInBackground(context, { label, launcher, env, app: kept });
+    moved = await moveInBackground(context, {
+      label,
+      launcher,
+      env,
+      app: kept,
+      ...(signal ? { signal } : {}),
+    });
     if (moved.state !== "running" && moved.state !== "at-login")
       throw new Error("The background refused it.");
   } catch (error) {
@@ -691,16 +752,7 @@ async function moveThenHandOver(
     log(
       `could not move the work into ${at.to}, so nothing changed: ${outcome.kind === "refused" ? outcome.refusal.reason : outcome.kind}`,
     );
-    try {
-      const release = claimWorkerInstall(options.dataDir, at.revision, true);
-      try {
-        rmSync(at.kept, { recursive: true, force: true });
-      } finally {
-        release();
-      }
-    } catch {
-      // The newer owner or the retired profile keeps its files.
-    }
+    discardStagedRename(options.dataDir, at);
     return;
   }
   const work = join(at.to, basename(options.dataDir));
@@ -714,6 +766,19 @@ async function moveThenHandOver(
     env,
     log,
   });
+}
+
+function discardStagedRename(dataDir: string, at: { kept: string; revision: string }): void {
+  try {
+    const release = claimWorkerInstall(dataDir, at.revision, true);
+    try {
+      rmSync(at.kept, { recursive: true, force: true });
+    } finally {
+      release();
+    }
+  } catch {
+    // The newer owner or the retired profile keeps its files.
+  }
 }
 
 /**

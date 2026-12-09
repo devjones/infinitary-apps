@@ -5,8 +5,11 @@ import {
   lstatSync,
   mkdirSync,
   mkdtempSync,
+  readdirSync,
+  readFileSync,
   renameSync,
   rmSync,
+  writeFileSync,
 } from "node:fs";
 import type { NetworkInterfaceInfo } from "node:os";
 import { basename, join } from "node:path";
@@ -46,7 +49,13 @@ import {
 import type { CleanUpResult } from "./cleanUp";
 import { adoptWindowGrant } from "./fromWindow";
 import { homePlace } from "./homePlace";
-import { FolderBusyError, lockFolder, STOPPED_RUN_WAIT_MS, takeFolderWithin } from "./lock";
+import {
+  FolderBusyError,
+  holderAlive,
+  lockFolder,
+  STOPPED_RUN_WAIT_MS,
+  takeFolderWithin,
+} from "./lock";
 import { homeDialOptions } from "./route";
 import type { Launcher } from "./serviceLifecycle";
 import { trialInProgress } from "./updateTrial";
@@ -716,6 +725,7 @@ function stageFetchedAgain(
   };
   let staged = false;
   try {
+    checkAppTarget(target, before);
     // The durable backup is complete before the canonical path moves.
     if (before === target && existsSync(before)) {
       stagedDir = mkdtempSync(join(dataDir, ".rejoin-"));
@@ -733,7 +743,7 @@ function stageFetchedAgain(
     };
     stageWorkerRecovery(dataDir, recoveryFiles);
     staged = true;
-    const kept = keepApp(options.fetched.app, dataDir);
+    const kept = keepApp(options.fetched.app, dataDir, { replacing: before });
     return {
       kept,
       recoveryFiles,
@@ -882,38 +892,68 @@ export function checkAppTarget(target: string, replacing: string | null): void {
 /**
  * Keeps the copy of Firstmate a command fetched in the data folder's
  * `app/` - a Mac's bundle, or a Linux AppImage file - cloned where the disk
- * can (APFS), in place of one kept before. With `previous`, the one kept
- * before stays beside it, at `previousOf`, for an update's trial
- * (`./updateTrial.ts`). Answers where it is now.
+ * can (APFS), replacing only the caller's enrolled copy. An interrupted
+ * attempt can leave its old directory beside the destination until retry.
  */
 export function keepApp(
   bundle: string,
   dataDir: string,
-  options: { previous?: string; replacing?: string | null } = {},
+  options: { replacing?: string | null } = {},
 ): string {
   const dir = join(dataDir, "app");
   mkdirSync(dir, { recursive: true, mode: 0o700 });
-  const target = join(dir, basename(bundle));
-  const stage = mkdtempSync(join(dataDir, ".keep-app-"));
-  const next = join(stage, basename(bundle));
+  const name = basename(bundle);
+  const target = join(dir, name);
+  const replacing = options.replacing ?? null;
+  checkAppTarget(target, replacing);
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const pid = /^\.keep-app-(\d+)-[A-Za-z0-9]{6}$/.exec(entry.name)?.[1];
+    if (!pid || !entry.isDirectory()) continue;
+    const abandoned = join(dir, entry.name);
+    if (holderAlive(abandoned, Number(pid))) continue;
+    let owner: string;
+    try {
+      owner = readFileSync(join(abandoned, "target"), "utf8");
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code === "ENOENT") continue;
+      throw error;
+    }
+    if (owner !== name) continue;
+    const previous = join(abandoned, "previous");
+    if (lstatSync(previous, { throwIfNoEntry: false })) {
+      if (target !== replacing) continue;
+      if (!lstatSync(target, { throwIfNoEntry: false })) renameSync(previous, target);
+    }
+    rmSync(abandoned, { recursive: true, force: true });
+  }
+  const stage = mkdtempSync(join(dir, `.keep-app-${process.pid}-`));
+  const next = join(stage, "next");
+  const previous = join(stage, "previous");
+  let displaced = false;
   try {
+    writeFileSync(join(stage, "target"), name, { flag: "wx", mode: 0o600 });
     cpSync(bundle, next, {
       recursive: true,
       verbatimSymlinks: true,
       preserveTimestamps: true,
       mode: constants.COPYFILE_FICLONE,
     });
-    if (options.replacing !== undefined) checkAppTarget(target, options.replacing);
-    if (options.previous && existsSync(target)) {
-      rmSync(options.previous, { recursive: true, force: true });
-      renameSync(target, options.previous);
-    } else if (lstatSync(target, { throwIfNoEntry: false })?.isDirectory()) {
-      rmSync(target, { recursive: true, force: true });
+    checkAppTarget(target, replacing);
+    if (lstatSync(target, { throwIfNoEntry: false })?.isDirectory()) {
+      renameSync(target, previous);
+      displaced = true;
     }
     renameSync(next, target);
+    displaced = false;
     return target;
+  } catch (error) {
+    if (displaced && !lstatSync(target, { throwIfNoEntry: false })) {
+      renameSync(previous, target);
+      displaced = false;
+    }
+    throw error;
   } finally {
-    rmSync(stage, { recursive: true, force: true });
+    if (!displaced) rmSync(stage, { recursive: true, force: true });
   }
 }
 

@@ -14,6 +14,7 @@ import { uptime } from "node:os";
 import { join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { writePrivate } from "../devices/identity";
+import { shellWord } from "../devices/shellWord";
 
 /**
  * One process at a time works from a data folder (docs/helper.md): the one
@@ -146,6 +147,41 @@ export function claimAdmission(dir: string, prefix: string): (() => void) | null
   } finally {
     if (!held) release();
   }
+}
+
+/** Detached shell owners publish the same numbered tickets as claimAdmission. */
+export function shellAdmission(prefix: string, sinceBoot: number, linux: boolean): string {
+  const at = shellWord(prefix);
+  // i18n-exempt: stat uses different switches on macOS and Linux.
+  const modified = linux ? "stat -c '%Y'" : "stat -f '%m'";
+  // i18n-exempt: the shell and JavaScript both break equal ranks by ticket name.
+  return `
+    export LC_ALL=C
+    alive() {
+      [ "$(${modified} "$1" 2>/dev/null)" -ge ${sinceBoot} ] &&
+        { kill -0 "$2" 2>/dev/null || ps -p "$2" >/dev/null 2>&1; }
+    }
+    publish() { printf '%s\\n' "$1" > "$mine.ticket" && mv "$mine.ticket" "$owner"; }
+    tickets() {
+      for each in ${at}*.lock; do
+        [ "$each" != "$owner" ] && [ -e "$each" ] || continue
+        pid=\${each#${at}}; pid=\${pid%%-*}
+        case "$pid" in ''|*[!0-9]*|0) continue;; esac
+        if ! alive "$each" "$pid"; then rm -f "$each" || return 1; continue; fi
+        other=$(cat "$each" 2>/dev/null) || { [ ! -e "$each" ] && continue; return 1; }
+        case "$other" in ''|*[!0-9]*) other=0;; esac
+        if [ "$1" = choose ]; then
+          if [ "$other" -ge "$rank" ]; then rank=$((other+1)); fi
+        elif [ "$other" -lt "$rank" ] || { [ "$other" -eq "$rank" ] && [ "$each" \\< "$owner" ]; }; then
+          return 2
+        fi
+      done
+    }
+    claim() {
+      publish 0 || return 1
+      rank=1; tickets choose || return 1; publish "$rank" || return 1
+      tickets check
+    }`;
 }
 
 /**

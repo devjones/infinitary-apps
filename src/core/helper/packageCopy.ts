@@ -9,12 +9,12 @@ import {
   rewriteInBackground,
   type Service,
 } from "./background";
-import { fetchedLauncher, keepApp } from "./join";
+import { checkAppTarget, fetchedLauncher, keepApp } from "./join";
 import {
   beginTrial,
   disarmTrial,
   packageTrialWatch,
-  putBack,
+  recoverPackageTrial,
   reservePackageSwitch,
   setAside,
   setAsidePath,
@@ -54,6 +54,7 @@ export async function keepPackageCopy(
   bundle: string,
   seconds?: number,
   holdsMaintenance = false,
+  signal?: AbortSignal,
 ): Promise<void> {
   const watch = trialWatchOf(context, service);
   const systemctl = "systemctl" in context ? context.systemctl.program : undefined;
@@ -67,6 +68,8 @@ export async function keepPackageCopy(
   const { dataDir } = context;
   if (trialInProgress(dataDir, holdsMaintenance))
     throw new Error("The previous worker update still needs recovery.");
+  signal?.throwIfAborted();
+  checkAppTarget(join(dataDir, "app", basename(bundle)), null);
   const previous = setAsidePath(dataDir);
   const pairs = setAside(previous, [
     { path: service.file },
@@ -79,6 +82,7 @@ export async function keepPackageCopy(
   let kept: string | undefined;
   let trial = false;
   let switching = false;
+  let rewriting = false;
   const reload = () => context.systemctl(["--user", "daemon-reload"]);
   try {
     kept = keepApp(bundle, dataDir);
@@ -101,22 +105,29 @@ export async function keepPackageCopy(
         ...copy.args,
       ],
     };
-    await watchTrial(dataDir, guarded.watch, { seconds, required: true, restore });
     const release = reservePackageSwitch(dataDir);
     switching = true;
+    await watchTrial(dataDir, guarded.watch, { seconds, required: true, restore });
+    signal?.throwIfAborted();
+    rewriting = true;
     rewriteInBackground(context, service, { launcher, env, app: kept, recordFirst: true });
     // Reload without stopping this run; systemd starts the new unit when the run exits.
     if (!(await reload()).ok) throw new Error("The user service could not read the new unit.");
+    signal?.throwIfAborted();
     release();
   } catch (error) {
-    if (trial && !disarmTrial(dataDir, switching)) throw error;
-    if (switching) putBack(pairs, previous);
-    else rmSync(previous, { recursive: true, force: true });
-    if (kept) rmSync(kept, { force: true });
-    if (switching && !(await reload()).ok)
-      throw new Error("The package unit is back on disk, but systemd could not reload it.", {
-        cause: error,
-      });
+    if (rewriting) {
+      await recoverPackageTrial(
+        dataDir,
+        service.file,
+        async () => (await reload()).ok,
+        false,
+        true,
+      );
+    } else if (!trial || disarmTrial(dataDir, switching)) {
+      rmSync(previous, { recursive: true, force: true });
+      if (kept) rmSync(kept, { force: true });
+    }
     throw error;
   }
 }

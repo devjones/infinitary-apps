@@ -26,14 +26,21 @@ import { z } from "zod";
 import { LINUX_APP_FILE } from "../devices/farSystems";
 import { writePrivate } from "../devices/identity";
 import { JoinedHome } from "../devices/joinedHome";
+import { shellWord } from "../devices/shellWord";
 import { pathsOf } from "../folderMove/due";
 import { readMoveRecord, WORKER_HANDOVER } from "../folderMove/record";
 import { hostEnv } from "../hostEnv";
 import { moveLockPathFor, moveLockRunning } from "../storage/moveLock";
-import { isProfileRetired } from "../storage/retiredProfile";
+import { isProfileRetired, RETIRED_PROFILE_MARKER } from "../storage/retiredProfile";
 import { onHomeMac } from "./homePlace";
 import type { SystemdRuntime } from "./linuxStartup";
-import { folderHolder, STOPPED_RUN_WAIT_MS, takeFolderWithin } from "./lock";
+import {
+  bootedAt,
+  folderHolder,
+  STOPPED_RUN_WAIT_MS,
+  shellAdmission,
+  takeFolderWithin,
+} from "./lock";
 import {
   agentPlist,
   agentUnit,
@@ -61,6 +68,7 @@ import {
 } from "./windowsTask";
 
 import {
+  MAINTENANCE_PREFIX,
   workerMaintenanceActive,
   workerMaintenanceClaim,
   workerRecoveryPath,
@@ -574,6 +582,7 @@ export async function startInBackground(
     signal?: AbortSignal;
     holdsMaintenance?: boolean;
     recoveryFiles?: WorkerRecoveryFiles;
+    ownsTrialSwitch?: true;
   },
 ): Promise<InBackgroundNow> {
   const claim = options.holdsMaintenance ? () => {} : workerMaintenanceClaim(context.dataDir);
@@ -756,8 +765,12 @@ export async function recoverWorker(
   }
 }
 
-function restoreRecoveryArtifacts(dataDir: string, saved: WorkerRecovery): void {
-  if (existsSync(trialPathOf(dataDir)) && !disarmTrial(dataDir))
+function restoreRecoveryArtifacts(
+  dataDir: string,
+  saved: WorkerRecovery,
+  ownsTrialSwitch = false,
+): void {
+  if (existsSync(trialPathOf(dataDir)) && !disarmTrial(dataDir, ownsTrialSwitch))
     throw new Error("The prior update still owns the trial.");
   if (saved.remove) rmSync(saved.remove, { recursive: true, force: true });
   // Keep every backup until the old manager has acknowledged its resume.
@@ -995,6 +1008,7 @@ export async function moveInBackground(
     readiness?: Awaited<ReturnType<typeof linuxReadiness>>;
     signal?: AbortSignal;
     recoveryFiles?: WorkerRecoveryFiles;
+    ownsTrialSwitch?: true;
     recordAfterLoad?: true | ((service: Service) => Promise<boolean>);
   },
 ): Promise<MovedInBackground> {
@@ -1065,7 +1079,7 @@ export async function moveInBackground(
       rollback,
       provisional &&
         (() => {
-          restoreRecoveryArtifacts(context.dataDir, provisional);
+          restoreRecoveryArtifacts(context.dataDir, provisional, options.ownsTrialSwitch);
         }),
     );
     if (provisional && before && !(await resumeRestoredService(context, before)))
@@ -1233,13 +1247,60 @@ async function reloadMovedWorker(context: BackgroundContext, service: Service): 
     cpSync(service.file, join(stage, "definition"));
     const inode = lstatSync(record, { bigint: true }).ino.toString();
     cpSync(record, join(stage, "installed"));
-    // i18n-exempt: the retry must stop when these exact filesystem records have been superseded.
-    const guard = `trap 'rm -rf "$1"' EXIT; handover=$2; definition=$3; installed=$4; saved=$1; inode=$6; owned() { [ "$handover" -ef "$saved/handover" ] && cmp -s "$definition" "$saved/definition" && cmp -s "$installed" "$saved/installed" && [ "$(LC_ALL=C ls -id "$installed" | awk '{print $1}')" = "$inode" ]; }`;
+    const linux = "systemctl" in context;
+    const prefix = join(context.dataDir, MAINTENANCE_PREFIX);
+    const trial = shellWord(trialPathOf(context.dataDir));
+    const recovery = shellWord(workerRecoveryPath(context.dataDir));
+    const retired = shellWord(join(profile, RETIRED_PROFILE_MARKER));
+    const move = shellWord(moveLockPathFor(profile));
+    const app = readInstalled(context.dataDir).app;
+    const identity = (path: string) => {
+      const stat = lstatSync(path, { bigint: true, throwIfNoEntry: false });
+      // i18n-exempt: exact records are replaced by rename rather than changed in place.
+      return stat
+        ? `[ "$(inode_of ${shellWord(path)})" = ${stat.ino} ]`
+        : `[ ! -e ${shellWord(path)} ]`;
+    };
+    // i18n-exempt: the detached retry competes with installers before every manager action.
+    const guard = `
+      ${shellAdmission(prefix, Math.floor((bootedAt() - 2000) / 1000), linux)}
+      handover=$2; definition=$3; installed=$4; saved=$1; inode=$6; mine=$saved/admission
+      owner=${shellWord(prefix)}$$-\${saved##*/}.lock
+      trap 'rm -f "$owner"; rm -rf "$saved"' EXIT
+      inode_of() { ls -id "$1" 2>/dev/null | awk '{print $1}'; }
+      owned() {
+        [ "$handover" -ef "$saved/handover" ] && cmp -s "$definition" "$saved/definition" &&
+          cmp -s "$installed" "$saved/installed" && [ "$(inode_of "$installed")" = "$inode" ] &&
+          ${app ? `${identity(app)} &&` : ""} ${identity(join(context.dataDir, "home.json"))} &&
+          [ ! -e ${trial} ] && [ ! -e ${trial}.ending ] && [ ! -e ${trial}.going ] &&
+          [ ! -e ${recovery} ] && [ ! -e ${retired} ];
+      }
+      moving() {
+        [ -e ${move} ] || return 1
+        mover=$(sed -n 's/.*"pid"[[:space:]]*:[[:space:]]*\\([0-9][0-9]*\\).*/\\1/p' ${move})
+        case "$mover" in ''|*[!0-9]*|0) return 0;; esac
+        alive ${move} "$mover"
+      }
+      retry() {
+        while owned; do
+          code=0; claim || code=$?
+          case "$code" in
+            0) if ! moving; then owned || exit 0; if "$@"; then rm -f "$owner"; return 0; fi; fi;;
+            2) ;;
+            *) exit 1;;
+          esac
+          rm -f "$owner" || exit 1
+          sleep 5
+        done
+        exit 0
+      }`;
     const args = ["handover", stage, handover, service.file, record, program, inode];
-    if ("systemctl" in context) {
+    if (linux) {
       const run = join(dirname(program), "systemd-run");
       // i18n-exempt: shell retry runs outside the unit it restarts.
-      const script = `${guard}; while owned; do if "$5" --user daemon-reload && owned && "$5" --user restart "$7"; then exit 0; fi; sleep 5; done`;
+      const script = `${guard}
+restart() { "$1" --user daemon-reload && owned && "$1" --user restart "$2"; }
+retry restart "$5" "$7"`;
       const out = await runManager(run, [
         "--user",
         "--quiet",
@@ -1256,9 +1317,15 @@ async function reloadMovedWorker(context: BackgroundContext, service: Service): 
     }
     const domain = `gui/${context.uid}`;
     // i18n-exempt: do not boot out a restored job again just because a retry's bootstrap refused.
-    const script = `${guard}; while owned; do if "$5" bootout "$8" || { "$5" print "$8"; [ "$?" -eq 113 ]; }; then break; fi; sleep 5; done
-      loaded() { job=$("$5" print "$8" | sed 's/^[[:space:]]*//'); printf '%s\\n' "$job" | grep -Fqx -- "path = $3" && printf '%s\\n' "$job" | grep -Fqx -- "stdout path = $9"; }
-      while owned; do if "$5" bootstrap "$7" "$3" || loaded "$@"; then exit 0; fi; sleep 5; done`;
+    const script = `${guard}
+      stop() { "$1" bootout "$2" || { "$1" print "$2"; [ "$?" -eq 113 ]; }; }
+      start() {
+        "$1" bootstrap "$2" "$definition" && return 0
+        job=$("$1" print "$3" | sed 's/^[[:space:]]*//')
+        printf '%s\\n' "$job" | grep -Fqx -- "path = $definition" && printf '%s\\n' "$job" | grep -Fqx -- "stdout path = $4"
+      }
+      retry stop "$5" "$8"
+      retry start "$5" "$7" "$8" "$9"`;
     await new Promise<void>((resolve, reject) => {
       const child = spawn(
         "/bin/sh",

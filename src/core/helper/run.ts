@@ -1016,9 +1016,9 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
       })
       .then(async () => {
         release();
-        // What an update that moved or rewrote the background leaves for last.
-        if (how === "updated" && afterUpdate)
-          await afterUpdate().catch((error) =>
+        // Finish writes already owed, but do not start a deferred profile move after a stop.
+        if ((how === "updated" || how === "stopped") && afterUpdate)
+          await afterUpdate(how === "updated").catch((error) =>
             log(`could not finish what the update left for last: ${String(error)}`),
           );
         finish(how);
@@ -1035,7 +1035,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
   /** A build of the home's source runs (`sourceBuild`): no update starts beside it. */
   let building = false;
   const stopUpdating = new AbortController();
-  let afterUpdate: (() => Promise<void>) | undefined;
+  let afterUpdate: UpdatedHere["afterRun"];
   const update = async (args: unknown): Promise<WorkUpdateAnswer> => {
     updateOrders[WORK_UPDATE_ORDER].request.parse(args);
     // A download running here is waited for, as a home that could not look
