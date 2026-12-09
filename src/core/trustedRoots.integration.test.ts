@@ -6,13 +6,13 @@ import { type CollectorTls, collectorTlsFixture } from "../../tests/helpers/coll
 import { scratchDir } from "../../tests/helpers/scratchDirs";
 import { conditionalGets, forgeSignInProviders } from "./forge";
 import { createQuotaHttp } from "./quota/http";
-import { trustComputerRootsByDefault, useSystemRootsForTests } from "./trustedRoots";
+import { computerRoots, trustComputerRootsByDefault, useSystemRootsForTests } from "./trustedRoots";
 
 /**
- * Issue #325: behind a company HTTPS proxy whose root the computer trusts,
- * the ChatGPT sign-in and the Claude allowance failed with
- * UNABLE_TO_VERIFY_LEAF_SIGNATURE, because the platform fetch trusted Node's
- * bundled list alone. The proxy here is a real local HTTPS server presenting
+ * Issue #325's ask: behind a company HTTPS proxy whose root the computer
+ * trusts, the platform fetch behind the ChatGPT sign-in, the allowance
+ * readers and GitHub's requests reaches it, and a root the computer does not
+ * trust is still refused. The proxy here is a real local HTTPS server presenting
  * only its leaf, signed by an authority OpenSSL made for the run, which the
  * stand-in system list holds as the computer's own list would.
  */
@@ -85,6 +85,16 @@ describe("the computer's trusted list as the process default", () => {
       login: "proxied-user",
     });
     expect(proxy.received).toEqual(["/api/oauth/usage", "/user"]);
+  });
+
+  it("leaves a system root out of the computer's list once it expires, after the default holds it", () => {
+    useSystemRootsForTests(() => [tls.ca]);
+    expect(trustComputerRootsByDefault()).toBe(true);
+    expect(getCACertificates("default")).toContain(tls.ca);
+
+    // The fixture's authority lasts two days.
+    const threeDaysOn = Date.now() + 3 * 24 * 60 * 60 * 1000;
+    expect(computerRoots(threeDaysOn)).not.toContain(tls.ca);
   });
 
   it("keeps refusing a root the computer does not trust", async () => {

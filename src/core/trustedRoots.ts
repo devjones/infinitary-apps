@@ -51,22 +51,24 @@ export function computerRoots(now = Date.now()): string[] {
     });
   }
   const current = systemRoots.filter((root) => root.endsAt > now).map((root) => root.pem);
-  return [...new Set([...getCACertificates("default"), ...current])];
+  // Built from Node's own parts, never its default: once
+  // `trustComputerRootsByDefault` has set the default, it holds the system
+  // list as read at start, expired roots included.
+  return [...new Set([...getCACertificates("bundled"), ...getCACertificates("extra"), ...current])];
 }
 
 /**
  * Makes the computer's trusted list the default for every TLS connection this
  * process makes afterwards that names no list of its own. The platform fetch
  * is the one that matters: Pi's ChatGPT sign-in, the allowance readers and
- * GitHub's requests go through it with no list, and Node's default is its
- * bundled list alone, so a company proxy whose root the computer trusts
- * failed them with UNABLE_TO_VERIFY_LEAF_SIGNATURE unless the person set
- * `NODE_USE_SYSTEM_CA=1` themselves; a packaged app's fuses strip
- * `NODE_EXTRA_CA_CERTS`. A connection that names its own list, such as a
- * custom API's bundled roots, is unchanged. The list is read once, so a root
- * that expires while the app runs stays in the default until it starts again.
- * Returns false and leaves the default as it was when the runtime cannot set
- * it.
+ * GitHub's requests go through it with no list. Node's own default is its
+ * bundled list alone, which refuses a company proxy whose root only the
+ * computer trusts, and a packaged app's fuses strip `NODE_EXTRA_CA_CERTS`,
+ * so the app sets the default itself. A connection that names its own list,
+ * such as a custom API's bundled roots, is unchanged. The list is read once,
+ * so a root that expires while the app runs stays in the default until it
+ * starts again; `computerRoots` still leaves it out. Returns false and leaves
+ * the default as it was when the runtime cannot set it.
  */
 export function trustComputerRootsByDefault(now = Date.now()): boolean {
   try {
