@@ -2,6 +2,7 @@ import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
 import * as m from "../../src/shared/i18n/messages.generated";
+import { NO_POLICY } from "../../src/shared/managedPolicy";
 import { collectorTlsFixture } from "../helpers/collectorTlsFixture";
 import {
   namePolicyAddress,
@@ -73,17 +74,7 @@ test("Policy address: a signed policy applies as a source Settings names, and a 
         m.settingsPolicyFrom({ sources: server.url }),
       );
       const effective = (await page.evaluate(() => window.infinitary.policy.get())).effective;
-      expect(effective).toEqual({
-        disableBrowser: true,
-        disableRemoteAccess: false,
-        restrictLoopbackMcp: false,
-        disableDiagnostics: false,
-        disableUsageConnection: false,
-        disablePersonalResources: false,
-        disableClaudePluginSkills: false,
-        disableRepositorySkills: false,
-        disableBuiltInBrowserEngine: false,
-      });
+      expect(effective).toEqual({ ...NO_POLICY, disableBrowser: true });
       expect(server.seen[0]?.headers["user-agent"]).toMatch(/^Infinitary\/\S+$/);
       expect(server.seen[0]?.headers.cookie).toBeUndefined();
       const evidence = process.env.INFINITARY_TASK_EVIDENCE_DIR;
