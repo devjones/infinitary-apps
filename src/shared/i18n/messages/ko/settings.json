@@ -119,6 +119,7 @@
   "settingsAutomationFilterReleaseAtLeast": "최저 버전(비워 두면 모든 새 릴리스)",
   "settingsAutomationFilterReleaseRepository": "저장소(소유자/이름)",
   "settingsAutomationFilterSlackChannel": "대화(C0123ABCD 같은 ID 또는 해당 Slack 링크)",
+  "settingsAutomationFilterSlackFrom": "보낸 사람(Slack 멤버 ID, 비우면 누구나)",
   "settingsAutomationFilterSlackMentionChannel": "대화(비워 두면 모든 대화)",
   "settingsAutomationFilterSlackThread": "스레드(Slack 메시지 링크)",
   "settingsAutomationFilterTaggedTag": "태그 이름 패턴(예: ^v[0-9])",

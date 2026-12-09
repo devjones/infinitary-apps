@@ -23,7 +23,7 @@ source:
   "#a-crewmate-that-reads-words-anyone-can-write":
     "0e9db82c221cf93e"
   "#what-an-integration-can-tell":
-    "12b23ba0a730e864"
+    "f9bc5aa28ccae671"
   "#the-infinitary-command":
     "00ddff5c32438108"
   "#private-sites":
@@ -332,6 +332,7 @@ Eine geöffnete Zeile listet diese mit der Markierung **meldet**.
 - Slack: **Jemand antwortet in einem Thread**, in einem Thread, den du mit seinem Link nennst; **Eine Nachricht wird in einer Unterhaltung gepostet**, in einer, die du mit ihrer ID oder ihrem Link nennst; und **Jemand erwähnt dich**, überall oder in einer Unterhaltung, wobei eine Direktnachricht an dich als Erwähnung zählt.
 
 Eine Slack-Automatisierung sieht bei einem Thread oder einer Unterhaltung alle zwei Minuten nach und bei Erwähnungen alle fünf, und deine eigenen Nachrichten lösen sie nie aus, auch nicht die Beiträge deines Ersten Offiziers und deiner Crew.
+Für einen Thread oder eine Unterhaltung kannst du auch eine Person nennen, sodass nur ihre Nachrichten sie auslösen.
 Sie erfährt wo, wer, wann und den Link der Nachricht, nie die Worte; die Nachricht zu lesen ist ein eigener Schritt, der dich vorher fragt wie jeder andere.
 
 Eine Gmail-Automatisierung erfährt innerhalb von etwa sechs Minuten nach dem Eingang, welche Unterhaltung neue Mail bekommen hat, und später, wenn sich mehrere Gmail-Automatisierungen Googles Tageskontingent teilen; die Mail selbst zu lesen ist ein eigener Schritt, zu dem Google dich vorher fragen kann.

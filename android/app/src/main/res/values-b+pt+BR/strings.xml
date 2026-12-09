@@ -4814,6 +4814,7 @@
     <string name="settingsAutomationFilterReleaseAtLeast">Versão mínima (vazio para qualquer versão nova)</string>
     <string name="settingsAutomationFilterReleaseRepository">Repositório (dono/nome)</string>
     <string name="settingsAutomationFilterSlackChannel">Conversa (o ID dela, como C0123ABCD, ou um link do Slack para ela)</string>
+    <string name="settingsAutomationFilterSlackFrom">De (o ID de membro do Slack de uma pessoa, vazio para qualquer pessoa)</string>
     <string name="settingsAutomationFilterSlackMentionChannel">Conversa (vazio para todas)</string>
     <string name="settingsAutomationFilterSlackThread">Conversa encadeada (um link de mensagem do Slack)</string>
     <string name="settingsAutomationFilterTaggedTag">Padrão do nome da tag, como ^v[0-9]</string>

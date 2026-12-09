@@ -4983,6 +4983,7 @@
     <string name="settingsAutomationFilterReleaseAtLeast">Наименьшая версия (пусто — любой новый релиз)</string>
     <string name="settingsAutomationFilterReleaseRepository">Репозиторий (владелец/название)</string>
     <string name="settingsAutomationFilterSlackChannel">Разговор (его ID, например C0123ABCD, или ссылка Slack на него)</string>
+    <string name="settingsAutomationFilterSlackFrom">От кого (ID участника Slack, пусто — от любого)</string>
     <string name="settingsAutomationFilterSlackMentionChannel">Разговор (пусто — любой)</string>
     <string name="settingsAutomationFilterSlackThread">Ветка (ссылка на сообщение Slack)</string>
     <string name="settingsAutomationFilterTaggedTag">Шаблон имени тега, например ^v[0-9]</string>

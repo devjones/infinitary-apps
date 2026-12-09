@@ -3967,6 +3967,7 @@
 "settingsAutomationFilterReleaseAtLeast" = "Lowest version (empty for any new release)";
 "settingsAutomationFilterReleaseRepository" = "Repository (owner/name)";
 "settingsAutomationFilterSlackChannel" = "Conversation (its ID, such as C0123ABCD, or a Slack link to it)";
+"settingsAutomationFilterSlackFrom" = "From (a person's Slack member ID, empty for anyone)";
 "settingsAutomationFilterSlackMentionChannel" = "Conversation (empty for every one)";
 "settingsAutomationFilterSlackThread" = "Thread (a Slack message link)";
 "settingsAutomationFilterTaggedTag" = "Tag name pattern, such as ^v[0-9]";

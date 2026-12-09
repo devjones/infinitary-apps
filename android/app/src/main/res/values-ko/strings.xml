@@ -4476,6 +4476,7 @@
     <string name="settingsAutomationFilterReleaseAtLeast">최저 버전(비워 두면 모든 새 릴리스)</string>
     <string name="settingsAutomationFilterReleaseRepository">저장소(소유자/이름)</string>
     <string name="settingsAutomationFilterSlackChannel">대화(C0123ABCD 같은 ID 또는 해당 Slack 링크)</string>
+    <string name="settingsAutomationFilterSlackFrom">보낸 사람(Slack 멤버 ID, 비우면 누구나)</string>
     <string name="settingsAutomationFilterSlackMentionChannel">대화(비워 두면 모든 대화)</string>
     <string name="settingsAutomationFilterSlackThread">스레드(Slack 메시지 링크)</string>
     <string name="settingsAutomationFilterTaggedTag">태그 이름 패턴(예: ^v[0-9])</string>

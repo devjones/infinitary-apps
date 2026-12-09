@@ -3967,6 +3967,7 @@
 "settingsAutomationFilterReleaseAtLeast" = "最低版本（留空則接收任何新版本）";
 "settingsAutomationFilterReleaseRepository" = "存放庫（擁有者/名稱）";
 "settingsAutomationFilterSlackChannel" = "對話（其 ID，例如 C0123ABCD，或指向它的 Slack 連結）";
+"settingsAutomationFilterSlackFrom" = "來自（某人的 Slack 成員 ID，留空表示任何人）";
 "settingsAutomationFilterSlackMentionChannel" = "對話（留空則為所有對話）";
 "settingsAutomationFilterSlackThread" = "討論串（Slack 訊息連結）";
 "settingsAutomationFilterTaggedTag" = "標籤名稱模式，例如 ^v[0-9]";

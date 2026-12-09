@@ -3967,6 +3967,7 @@
 "settingsAutomationFilterReleaseAtLeast" = "أدنى إصدار (اتركه فارغًا لأي إصدار جديد)";
 "settingsAutomationFilterReleaseRepository" = "المستودع (المالك/الاسم)";
 "settingsAutomationFilterSlackChannel" = "المحادثة (معرّفها، مثل C0123ABCD، أو رابط Slack إليها)";
+"settingsAutomationFilterSlackFrom" = "من (معرّف عضو Slack لشخص، فارغ لأي شخص)";
 "settingsAutomationFilterSlackMentionChannel" = "المحادثة (اتركه فارغًا لكل المحادثات)";
 "settingsAutomationFilterSlackThread" = "السلسلة (رابط رسالة على Slack)";
 "settingsAutomationFilterTaggedTag" = "نمط اسم الوسم، مثل ^v[0-9]";

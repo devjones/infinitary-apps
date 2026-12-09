@@ -5321,6 +5321,7 @@
     <string name="settingsAutomationFilterReleaseAtLeast">أدنى إصدار (اتركه فارغًا لأي إصدار جديد)</string>
     <string name="settingsAutomationFilterReleaseRepository">المستودع (المالك/الاسم)</string>
     <string name="settingsAutomationFilterSlackChannel">المحادثة (معرّفها، مثل C0123ABCD، أو رابط Slack إليها)</string>
+    <string name="settingsAutomationFilterSlackFrom">من (معرّف عضو Slack لشخص، فارغ لأي شخص)</string>
     <string name="settingsAutomationFilterSlackMentionChannel">المحادثة (اتركه فارغًا لكل المحادثات)</string>
     <string name="settingsAutomationFilterSlackThread">السلسلة (رابط رسالة على Slack)</string>
     <string name="settingsAutomationFilterTaggedTag">نمط اسم الوسم، مثل ^v[0-9]</string>

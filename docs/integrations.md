@@ -366,6 +366,7 @@ A Slack row tells three events (`src/core/integrations/providers/mcp/slackEvents
 
 - "Someone replies in a thread" (`thread_replied`), every two minutes: its `thread` filter, required, is a Slack message link, the thread's first message or any reply in it, whose `thread_ts` names the thread when it has one.
 - "A message is posted in a conversation" (`message_posted`), every two minutes: its `channel` filter, required, is a conversation's ID or a Slack link to it; it tells new messages and replies also sent to the conversation, not joins, leaves, topic changes or pins.
+- The first two also take an optional `from`, a person's Slack member ID (`U0123ABCD`) or a mention of them (`<@U0123ABCD>`), which tells only that person's messages.
 - "Someone mentions you" (`mentioned`), every five minutes: a mention of the person signed in, or, with no `channel`, any message to them in a direct or group direct message; with a `channel`, only mentions there.
 
 A rule's filter that names no such link or conversation is refused when it is saved (`checkFilter`).
@@ -376,7 +377,9 @@ Each item is one message by its conversation and timestamp (`C0123ABCD/171234567
 Its summary names the conversation by name and ID, the author by name and ID, the time, the message's link, and for a reply its thread; it never carries the message's words, which whoever reads it reads through Slack's own tools under their rules, and it reaches every agent fenced as data from outside, as the row's answers do.
 The person's own messages are never told, since every send of the crew is the person's too, and a rule that answers in the conversation it listens to would otherwise hear its own answer.
 A thread's and a conversation's first look places the cursor at the newest message there, so a link or ID the sign-in cannot read fails then, and each later look reads the messages after the cursor, up to ten pages of 200, and moves it to the newest.
-Slack's search finds a message some minutes after it is posted, so a mention look searches again from ten minutes back (`SEARCH_LATE_MS`) and its cursor keeps the messages it found in that time, telling each once; one the search finds later than that is not told.
+Slack's search finds a message some minutes after it is posted, so a mention look searches from where the last one stopped, which is never later than ten minutes before that look (`SEARCH_LATE_MS`), and its cursor keeps the messages it found since then, telling each once.
+A look that comes late, after the computer slept, the app was closed or Slack held it, so catches up on what came meanwhile, and only a mention the search finds more than ten minutes after its post can go untold.
+A row already signed out asks Slack for nothing, not even a renewal, until the person signs in again, as its MCP requests do.
 A 429 holds that method on that row for its `Retry-After`, or a minute when it gives none, and a look before then fails without reaching Slack, so its rule keeps its place; Slack refusing the key renews it once, and a refusal after that turns the row signed out; any other refusal fails the look with Slack's own error code, a missing permission named.
 
 ## An MCP server's events

@@ -3160,6 +3160,7 @@
   {"said":{"m":"settingsAutomationFilterReleaseAtLeast"},"words":"Lowest version (empty for any new release)"},
   {"said":{"m":"settingsAutomationFilterReleaseRepository"},"words":"Repository (owner/name)"},
   {"said":{"m":"settingsAutomationFilterSlackChannel"},"words":"Conversation (its ID, such as C0123ABCD, or a Slack link to it)"},
+  {"said":{"m":"settingsAutomationFilterSlackFrom"},"words":"From (a person's Slack member ID, empty for anyone)"},
   {"said":{"m":"settingsAutomationFilterSlackMentionChannel"},"words":"Conversation (empty for every one)"},
   {"said":{"m":"settingsAutomationFilterSlackThread"},"words":"Thread (a Slack message link)"},
   {"said":{"m":"settingsAutomationFilterTaggedTag"},"words":"Tag name pattern, such as ^v[0-9]"},

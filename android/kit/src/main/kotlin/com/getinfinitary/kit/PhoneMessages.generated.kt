@@ -4141,6 +4141,7 @@ object PhoneMessages {
     fun `settingsAutomationFilterReleaseAtLeast`(): String = PhoneWords.format("settingsAutomationFilterReleaseAtLeast", listOf())
     fun `settingsAutomationFilterReleaseRepository`(): String = PhoneWords.format("settingsAutomationFilterReleaseRepository", listOf())
     fun `settingsAutomationFilterSlackChannel`(): String = PhoneWords.format("settingsAutomationFilterSlackChannel", listOf())
+    fun `settingsAutomationFilterSlackFrom`(): String = PhoneWords.format("settingsAutomationFilterSlackFrom", listOf())
     fun `settingsAutomationFilterSlackMentionChannel`(): String = PhoneWords.format("settingsAutomationFilterSlackMentionChannel", listOf())
     fun `settingsAutomationFilterSlackThread`(): String = PhoneWords.format("settingsAutomationFilterSlackThread", listOf())
     fun `settingsAutomationFilterTaggedTag`(): String = PhoneWords.format("settingsAutomationFilterTaggedTag", listOf())

@@ -72,7 +72,7 @@ export const SLACK_EVENTS: readonly IntegrationEventSpec[] = [
     name: SLACK_THREAD_REPLIED,
     label: "Someone replies in a thread",
     description:
-      "Someone other than the person signed in replies in the thread a Slack message link names (thread: the link of the thread's first message or of any reply in it). Told once per reply. The summary names the conversation, the author, the time, the reply's link and the thread, never the reply's words: read the thread with slack_read_thread.",
+      "Someone other than the person signed in replies in the thread a Slack message link names (thread: the link of the thread's first message or of any reply in it). With from (a person's Slack member ID, such as U0123ABCD), only that person's replies. Told once per reply. The summary names the conversation, the author, the time, the reply's link and the thread, never the reply's words: read the thread with slack_read_thread.",
     every: 2,
     filters: [
       {
@@ -80,17 +80,18 @@ export const SLACK_EVENTS: readonly IntegrationEventSpec[] = [
         label: "Thread (a Slack message link)",
         required: true,
       },
+      { name: "from", label: "From (a person's Slack member ID, empty for anyone)" },
     ],
     checkFilter: (filter) =>
       threadOf(filter?.thread ?? "")
-        ? undefined
+        ? personProblem(filter)
         : "thread takes a Slack message link, such as https://example.slack.com/archives/C0123ABCD/p1712345678123456.",
   },
   {
     name: SLACK_MESSAGE_POSTED,
     label: "A message is posted in a conversation",
     description:
-      "Someone other than the person signed in posts a message in the conversation named (channel: its ID, such as C0123ABCD, or a Slack link to it): a new message, or a thread reply also sent to the conversation; joins, leaves and topic changes are left out. Told once per message. The summary names the conversation, the author, the time and the message's link, never its words: read it with slack_read_channel.",
+      "Someone other than the person signed in posts a message in the conversation named (channel: its ID, such as C0123ABCD, or a Slack link to it): a new message, or a thread reply also sent to the conversation; joins, leaves and topic changes are left out. With from (a person's Slack member ID, such as U0123ABCD), only that person's messages. Told once per message. The summary names the conversation, the author, the time and the message's link, never its words: read it with slack_read_channel.",
     every: 2,
     filters: [
       {
@@ -98,17 +99,18 @@ export const SLACK_EVENTS: readonly IntegrationEventSpec[] = [
         label: "Conversation (its ID, such as C0123ABCD, or a Slack link to it)",
         required: true,
       },
+      { name: "from", label: "From (a person's Slack member ID, empty for anyone)" },
     ],
     checkFilter: (filter) =>
       conversationOf(filter?.channel ?? "")
-        ? undefined
+        ? personProblem(filter)
         : "channel takes a conversation's ID, such as C0123ABCD, or a Slack link to it.",
   },
   {
     name: SLACK_MENTIONED,
     label: "Someone mentions you",
     description:
-      "Someone mentions the person signed in, or, with no channel, writes to them in a direct or group direct message. With channel (an ID or a Slack link), only mentions in that conversation. Found through Slack's search, which can take a few minutes to find a message; one it finds more than ten minutes late is not told. Told once per message. The summary names the conversation, the author, the time and the message's link, never its words.",
+      "Someone mentions the person signed in, or, with no channel, writes to them in a direct or group direct message. With channel (an ID or a Slack link), only mentions in that conversation. Found through Slack's search, which can take a few minutes to find a message; one it finds more than ten minutes after its post is not told, and a look that comes late catches up from where the last one stopped. Told once per message. The summary names the conversation, the author, the time and the message's link, never its words: read a reply with slack_read_thread and any other message with slack_read_channel.",
     every: 5,
     filters: [{ name: "channel", label: "Conversation (empty for every one)" }],
     checkFilter: (filter) => {
@@ -165,6 +167,19 @@ function threadOf(text: string): { channel: string; thread: string } | undefined
 
 function conversationOf(text: string): string | undefined {
   return slackPlace(text)?.channel;
+}
+
+/** A person's Slack member ID, bare or as Slack writes a mention of them (<@U0123ABCD>). */
+export function personOf(text: string): string | undefined {
+  return /^(?:<@)?([UW][A-Z0-9]{6,})(?:\|[^>]*)?>?$/.exec(text.trim())?.[1];
+}
+
+function personProblem(filter: Record<string, string> | undefined): string | undefined {
+  const from = filter?.from?.trim() ?? "";
+  return from === "" || personOf(from)
+    ? undefined
+    : // i18n-exempt: a refusal served to the agent saving the rule, which reads English
+      "from takes a person's Slack member ID, such as U0123ABCD, or nothing for anyone.";
 }
 
 /** A Slack timestamp: seconds, a dot, and six digits. */
@@ -233,7 +248,9 @@ export type SlackLookOptions = {
   reach: (id: string) => { fetch: McpFetch; base: string };
   /**
    * The row's key: `token` renews it near its end, `onUnauthorized` once
-   * Slack refused it. Undefined for a row with no sign-in.
+   * Slack refused it. Undefined for a row with no sign-in, and for one
+   * already signed out, which asks for nothing, not even a renewal, until
+   * the person signs in again.
    */
   auth: (id: string) =>
     | {
@@ -430,7 +447,9 @@ export function slackEventLooks(options: SlackLookOptions) {
     messages: SlackMessage[],
     after: string,
     keep: (message: SlackMessage) => boolean,
+    filter: Record<string, string> | undefined,
   ): Promise<Found[]> => {
+    const from = personOf(filter?.from ?? "");
     const found: Found[] = [];
     const written = messages.filter(
       (message) =>
@@ -439,6 +458,7 @@ export function slackEventLooks(options: SlackLookOptions) {
         tsAfter(message.ts, after) &&
         (message.subtype === undefined || WRITTEN.has(message.subtype)) &&
         message.user !== mine.user &&
+        (from === undefined || message.user === from) &&
         keep(message),
     );
     const channelName = written.length > 0 ? await conversationName(id, channel) : undefined;
@@ -471,6 +491,16 @@ export function slackEventLooks(options: SlackLookOptions) {
       from,
     );
 
+  /**
+   * Where a first look listens from: the newest message Slack lists, never
+   * this computer's clock, which may run ahead of Slack's and so skip a
+   * message written just after; the clock only when there is none.
+   */
+  const placeOf = (messages: SlackMessage[]): string => {
+    const found = newest(messages, "");
+    return found === "" ? tsOf(options.now()) : found;
+  };
+
   const lookThread = async (
     id: string,
     cursor: string | null,
@@ -483,7 +513,7 @@ export function slackEventLooks(options: SlackLookOptions) {
     if (cursor === null || !TS.test(cursor)) {
       // The thread's newest message is where it listens from: it must exist, and Slack's clock counts.
       const messages = await pages(id, "conversations.replies", params);
-      const at = newest(messages, tsOf(options.now()));
+      const at = placeOf(messages);
       return {
         cursor: at,
         items: [],
@@ -502,6 +532,7 @@ export function slackEventLooks(options: SlackLookOptions) {
       messages,
       cursor,
       (message) => message.ts !== place.thread,
+      filter,
     );
     return {
       cursor: newest(messages, cursor),
@@ -524,7 +555,7 @@ export function slackEventLooks(options: SlackLookOptions) {
         limit: 1,
       });
       const messages = (answer.messages as SlackMessage[] | undefined) ?? [];
-      const at = newest(messages, tsOf(options.now()));
+      const at = placeOf(messages);
       return {
         cursor: at,
         items: [],
@@ -547,6 +578,7 @@ export function slackEventLooks(options: SlackLookOptions) {
         message.thread_ts === undefined ||
         message.thread_ts === message.ts ||
         message.subtype === "thread_broadcast",
+      filter,
     );
     return {
       cursor: newest(messages, cursor),
@@ -622,7 +654,8 @@ export function slackEventLooks(options: SlackLookOptions) {
       };
     }
     const all = ["public_channel", "private_channel", "im", "mpim"];
-    const since = Math.max(msOf(held.from), now - SEARCH_LATE_MS);
+    // A late look searches from where the last one stopped; the next starts no earlier than the late window.
+    const since = msOf(held.from);
     const mention = `<@${mine.user}>${channel ? ` in:<#${channel}>` : ""}`;
     const results = [
       ...(await search(id, mention, all, since)).map((result) => ({
@@ -644,7 +677,7 @@ export function slackEventLooks(options: SlackLookOptions) {
       const key = `${conversation}/${ts}`;
       if (
         !CONVERSATION.test(conversation) ||
-        !tsAfter(ts, tsOf(since)) ||
+        !tsAfter(ts, held.from) ||
         seen.has(key) ||
         items.has(key) ||
         result.author_user_id === mine.user ||
@@ -668,7 +701,7 @@ export function slackEventLooks(options: SlackLookOptions) {
       });
     }
     // Every message found inside the window is kept as seen, so a later look in it tells none twice.
-    const from = tsOf(since);
+    const from = msOf(held.from) >= now - SEARCH_LATE_MS ? held.from : tsOf(now - SEARCH_LATE_MS);
     const keep = [...held.seen, ...items.keys()].filter((key) => {
       const ts = key.split("/")[1] ?? "";
       return TS.test(ts) && !tsAfter(from, ts);

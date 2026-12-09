@@ -4645,6 +4645,7 @@
     <string name="settingsAutomationFilterReleaseAtLeast">Niedrigste Version (leer für jedes neue Release)</string>
     <string name="settingsAutomationFilterReleaseRepository">Repository (Besitzer/Name)</string>
     <string name="settingsAutomationFilterSlackChannel">Unterhaltung (ihre ID, etwa C0123ABCD, oder ein Slack-Link dorthin)</string>
+    <string name="settingsAutomationFilterSlackFrom">Von (die Slack-Mitglieds-ID einer Person, leer für alle)</string>
     <string name="settingsAutomationFilterSlackMentionChannel">Unterhaltung (leer für alle)</string>
     <string name="settingsAutomationFilterSlackThread">Thread (ein Slack-Nachrichtenlink)</string>
     <string name="settingsAutomationFilterTaggedTag">Muster für den Tag-Namen, etwa ^v[0-9]</string>

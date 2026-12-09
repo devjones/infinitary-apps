@@ -4476,6 +4476,7 @@
     <string name="settingsAutomationFilterReleaseAtLeast">最低版本（留空则接收任何新版本）</string>
     <string name="settingsAutomationFilterReleaseRepository">仓库（所有者/名称）</string>
     <string name="settingsAutomationFilterSlackChannel">对话（其 ID，例如 C0123ABCD，或指向它的 Slack 链接）</string>
+    <string name="settingsAutomationFilterSlackFrom">来自（某人的 Slack 成员 ID，留空表示任何人）</string>
     <string name="settingsAutomationFilterSlackMentionChannel">对话（留空则为所有对话）</string>
     <string name="settingsAutomationFilterSlackThread">帖子（Slack 消息链接）</string>
     <string name="settingsAutomationFilterTaggedTag">标签名称模式，例如 ^v[0-9]</string>

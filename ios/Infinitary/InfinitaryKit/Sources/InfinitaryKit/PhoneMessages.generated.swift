@@ -4141,6 +4141,7 @@ public enum PhoneMessages {
     public static func `settingsAutomationFilterReleaseAtLeast`() -> String { PhoneWords.format("settingsAutomationFilterReleaseAtLeast", []) }
     public static func `settingsAutomationFilterReleaseRepository`() -> String { PhoneWords.format("settingsAutomationFilterReleaseRepository", []) }
     public static func `settingsAutomationFilterSlackChannel`() -> String { PhoneWords.format("settingsAutomationFilterSlackChannel", []) }
+    public static func `settingsAutomationFilterSlackFrom`() -> String { PhoneWords.format("settingsAutomationFilterSlackFrom", []) }
     public static func `settingsAutomationFilterSlackMentionChannel`() -> String { PhoneWords.format("settingsAutomationFilterSlackMentionChannel", []) }
     public static func `settingsAutomationFilterSlackThread`() -> String { PhoneWords.format("settingsAutomationFilterSlackThread", []) }
     public static func `settingsAutomationFilterTaggedTag`() -> String { PhoneWords.format("settingsAutomationFilterTaggedTag", []) }
@@ -10927,6 +10928,7 @@ extension PhoneWords {
         "settingsAutomationFilterReleaseAtLeast": [],
         "settingsAutomationFilterReleaseRepository": [],
         "settingsAutomationFilterSlackChannel": [],
+        "settingsAutomationFilterSlackFrom": [],
         "settingsAutomationFilterSlackMentionChannel": [],
         "settingsAutomationFilterSlackThread": [],
         "settingsAutomationFilterTaggedTag": [],

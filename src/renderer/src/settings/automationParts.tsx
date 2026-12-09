@@ -160,6 +160,8 @@ const FILTER_LABELS: Record<string, (() => string) | undefined> = {
   "mcp/thread_replied/thread": m.settingsAutomationFilterSlackThread,
   "mcp/message_posted/channel": m.settingsAutomationFilterSlackChannel,
   "mcp/mentioned/channel": m.settingsAutomationFilterSlackMentionChannel,
+  "mcp/thread_replied/from": m.settingsAutomationFilterSlackFrom,
+  "mcp/message_posted/from": m.settingsAutomationFilterSlackFrom,
 };
 
 /** The prompt exactly as Firstmate gets it. */

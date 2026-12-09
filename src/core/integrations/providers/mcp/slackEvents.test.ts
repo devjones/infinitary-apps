@@ -42,6 +42,7 @@ const APP_SECRET = "slack-app-secret-7d41c0";
 const GENERAL = "C0GENERAL01";
 const DIRECT = "D0DIRECT001";
 const ADA = "U0ADA00001";
+const GRACE = "U0GRACE001";
 const BOT = "B0DEPLOY01";
 /** Words only a message holds, which no summary may carry. */
 const WORDS = "the launch codes are 0000";
@@ -62,6 +63,7 @@ async function slackEvents() {
   });
   const web = slack.notes.web;
   web.users.set(ADA, "Ada Lovelace");
+  web.users.set(GRACE, "Grace Hopper");
   web.channels.set(GENERAL, { name: "general" });
   web.channels.set(DIRECT, { is_im: true });
   let now = Date.parse("2026-12-09T10:00:00Z");
@@ -150,8 +152,22 @@ describe("Slack's events (INF-8274 part slack-events)", () => {
       ];
     });
     expect(listed).toEqual([
-      ["thread_replied", 2, [["thread", true]]],
-      ["message_posted", 2, [["channel", true]]],
+      [
+        "thread_replied",
+        2,
+        [
+          ["thread", true],
+          ["from", false],
+        ],
+      ],
+      [
+        "message_posted",
+        2,
+        [
+          ["channel", true],
+          ["from", false],
+        ],
+      ],
       ["mentioned", 5, [["channel", false]]],
     ]);
   });
@@ -179,6 +195,14 @@ describe("Slack's events (INF-8274 part slack-events)", () => {
       rule("message_posted", { channel: `https://example.slack.com/archives/${GENERAL}` }).id,
     ).toBeTruthy();
     expect(rule("message_posted", { channel: GENERAL }).id).toBeTruthy();
+    expect(() => rule("message_posted", { channel: GENERAL, from: "ada" })).toThrow(/from takes/);
+    expect(rule("message_posted", { channel: GENERAL, from: `<@${ADA}>` }).id).toBeTruthy();
+    expect(
+      rule("thread_replied", {
+        thread: `https://example.slack.com/archives/${GENERAL}/p1796810000000100`,
+        from: ADA,
+      }).id,
+    ).toBeTruthy();
     expect(rule("mentioned").id).toBeTruthy();
   });
 
@@ -227,6 +251,37 @@ describe("Slack's events (INF-8274 part slack-events)", () => {
         .join("\n")
         .match(/A message in /g),
     ).toHaveLength(3);
+  });
+
+  it("tells only the named person's messages when the rule names who they are from", async () => {
+    const h = await slackEvents();
+    h.rule("message_posted", { channel: GENERAL, from: `<@${ADA}>` });
+    await h.tick(2);
+    const ada = h.post(10, { channel: GENERAL, user: ADA, text: WORDS });
+    const grace = h.post(11, { channel: GENERAL, user: GRACE, text: WORDS });
+    h.post(12, { channel: GENERAL, bot_id: BOT, subtype: "bot_message", text: WORDS });
+    await h.tick(2);
+    const told = h.served().join("\n");
+    expect(told).toContain(`/p${ada.replace(".", "")}`);
+    expect(told).not.toContain(`/p${grace.replace(".", "")}`);
+    expect(told.match(/A message in /g)).toHaveLength(1);
+  });
+
+  it("listens from Slack's newest message, so a computer clock ahead of Slack's skips nothing", async () => {
+    const h = await slackEvents();
+    const started = h.post(-600, { channel: GENERAL, user: SLACK_ME, text: WORDS });
+    h.rule("thread_replied", {
+      thread: `https://standin.slack.com/archives/${GENERAL}/p${started.replace(".", "")}`,
+    });
+    h.rule("message_posted", { channel: GENERAL });
+    await h.tick(1);
+    // Written after both first looks, but stamped 30 seconds before them by a Slack clock behind this one.
+    const reply = h.post(-30, { channel: GENERAL, user: ADA, thread_ts: started, text: WORDS });
+    const posted = h.post(-29, { channel: GENERAL, user: ADA, text: WORDS });
+    await h.tick(2);
+    const told = h.served().join("\n");
+    expect(told).toContain(`/p${reply.replace(".", "")}`);
+    expect(told).toContain(`/p${posted.replace(".", "")}`);
   });
 
   it("ends a task's hold on the first reply someone else writes in the thread, not on the person's own", async () => {
@@ -314,6 +369,26 @@ describe("Slack's events (INF-8274 part slack-events)", () => {
     expect(h.served()).toEqual([]);
   });
 
+  it("catches up on mentions posted while no look ran for more than ten minutes", async () => {
+    const h = await slackEvents();
+    h.rule("mentioned", { channel: GENERAL });
+    await h.tick(5);
+    const missed = h.post(10, { channel: GENERAL, user: ADA, text: `<@${SLACK_ME}> ${WORDS}` });
+    h.web.limitNext("assistant.search.context", "1500");
+    // Slack holds the search for 25 minutes; the first look after it is 20 minutes past the post.
+    await h.tick(20);
+    expect(h.served()).toEqual([]);
+    await h.tick(10);
+    expect(h.served().join("\n")).toContain(`/p${missed.replace(".", "")}`);
+    await h.tick(10);
+    expect(
+      h
+        .served()
+        .join("\n")
+        .match(/mentioned you/g),
+    ).toHaveLength(1);
+  });
+
   it("waits out Slack's Retry-After without asking again, then reads, and renews a refused key once", async () => {
     const h = await slackEvents();
     const listening = h.rule("message_posted", { channel: GENERAL });
@@ -359,18 +434,27 @@ describe("Slack's events (INF-8274 part slack-events)", () => {
     expect(h.integrations.view().integrations.find((row) => row.name === "Slack")?.health).toBe(
       "needs_reauth",
     );
+    // Signed out, the row asks Slack for nothing, not even a renewal, until the person signs in again.
+    const asked = h.web.calls.length;
+    const renewing = h.slack.renewalsAsked.length;
+    await h.tick(10);
+    expect(h.web.calls.length).toBe(asked);
+    expect(h.slack.renewalsAsked.length).toBe(renewing);
   });
 });
 
 /**
  * The rule, from the approved plan's three events: each message someone
  * other than the signed-in person writes after a rule starts listening is
- * told exactly once by each event it belongs to, and none of the person's
- * own is told. Each case is one conversation with a thread, looked at by
- * all three events in turns 1 to 4 minutes apart, while people, a bot and
- * the person write top-level messages, replies, broadcast replies, joins
- * and mentions between looks, some mentions found by Slack's search up to
- * 5 minutes late. The events' own cursors carry from look to look, as the
+ * told exactly once by each event it belongs to (by the named person only,
+ * when the rule names one), and none of the person's own is told, given
+ * that Slack's search finds a mention within ten minutes of its post. Each
+ * case is one conversation with a thread, looked at by all three events in
+ * turns 1 to 4 minutes apart, or 11 to 30 when the computer slept or Slack
+ * held the look, while two people, a bot and the person write top-level
+ * messages, replies, replies in another thread, broadcast replies, joins
+ * and mentions between looks, some mentions found by the search up to ten
+ * minutes late. The events' own cursors carry from look to look, as the
  * Scheduler keeps them.
  */
 describe("each message someone else writes after a rule starts listening is told exactly once", () => {
@@ -396,11 +480,14 @@ describe("each message someone else writes after a rule starts listening is told
       h.web.channels.set(channel, { name: `case-${n}` });
       const thread = h.web.post({ channel, user: ADA, ts: stamp(h.at() - 3_600_000), text: WORDS });
       const other = h.web.post({ channel, user: ADA, ts: stamp(h.at() - 3_000_000), text: WORDS });
+      const fromAda = next() < 0.5;
+      const from: Record<string, string> = fromAda ? { from: `<@${ADA}>` } : {};
       const filters = {
         thread_replied: {
           thread: `https://standin.slack.com/archives/${channel}/p${thread.replace(".", "")}`,
+          ...from,
         },
-        message_posted: { channel },
+        message_posted: { channel, ...from },
         mentioned: { channel },
       };
       const cursors: Record<string, string | null> = {};
@@ -436,11 +523,11 @@ describe("each message someone else writes after a rule starts listening is told
       const rounds = 1 + Math.floor(next() * 5);
       for (let round = 0; round < rounds; round += 1) {
         const from = h.at();
-        await h.tick(1 + Math.floor(next() * 4));
+        await h.tick(next() < 0.25 ? 11 + Math.floor(next() * 20) : 1 + Math.floor(next() * 4));
         const count = Math.floor(next() * 5);
         for (let i = 0; i < count; i += 1) {
           const ms = from + 1000 + Math.floor(next() * (h.at() - from - 1000));
-          const author = pickFrom(next, [ADA, SLACK_ME, BOT]);
+          const author = pickFrom(next, [ADA, GRACE, SLACK_ME, BOT]);
           const kind = pickFrom(
             next,
             author === BOT
@@ -448,7 +535,7 @@ describe("each message someone else writes after a rule starts listening is told
               : (["top", "reply", "elsewhere", "broadcast", "join"] as const),
           );
           const mention = author !== BOT && kind !== "join" && next() < 0.5;
-          const lag = mention && next() < 0.5 ? Math.floor(next() * 300_000) : 0;
+          const lag = mention && next() < 0.5 ? Math.floor(next() * 600_000) : 0;
           const ts = stamp(ms);
           h.web.post({
             channel,
@@ -466,14 +553,16 @@ describe("each message someone else writes after a rule starts listening is told
           if (lag > 0) late.push({ ts, found: ms + lag });
           if (author === SLACK_ME) continue;
           const id = `${channel}/${ts}`;
-          if (kind === "top" || kind === "broadcast") expected.message_posted?.push(id);
-          if (kind === "reply" || kind === "broadcast") expected.thread_replied?.push(id);
+          const named = !fromAda || author === ADA;
+          if (named && (kind === "top" || kind === "broadcast")) expected.message_posted?.push(id);
+          if (named && (kind === "reply" || kind === "broadcast"))
+            expected.thread_replied?.push(id);
           if (mention) expected.mentioned?.push(id);
         }
         await look();
       }
       for (let drain = 0; drain < 2; drain += 1) {
-        await h.tick(5);
+        await h.tick(10);
         await look();
       }
       for (const event of EVENTS)

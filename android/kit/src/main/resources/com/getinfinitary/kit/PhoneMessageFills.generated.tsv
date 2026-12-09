@@ -4135,6 +4135,7 @@ settingsAutomationFilterGmailSearch
 settingsAutomationFilterReleaseAtLeast		
 settingsAutomationFilterReleaseRepository		
 settingsAutomationFilterSlackChannel		
+settingsAutomationFilterSlackFrom		
 settingsAutomationFilterSlackMentionChannel		
 settingsAutomationFilterSlackThread		
 settingsAutomationFilterTaggedTag		

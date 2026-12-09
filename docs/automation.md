@@ -431,5 +431,6 @@ The scheduler refuses undeclared fields, preserves the selected values on save a
 Google Calendar declares `calendar`, an id read through `list_calendars`; an empty value uses the primary calendar.
 A field the event marks `required` must be named: the scheduler refuses a rule that leaves it empty.
 GitHub's run events declare `repository` (required), `workflow` and `branch` (`docs/integrations.md`, "GitHub's events").
+Slack's `thread_replied` declares `thread` (required) and `from`, `message_posted` declares `channel` (required) and `from`, and `mentioned` declares `channel` (`docs/integrations.md`, "Slack's events").
 Gmail's `message_received` declares `search`, Gmail's own search words that the look adds to its search; an empty value fires for every new mail.
 An event may declare a save check (`checkFilter`): the scheduler refuses a rule whose filter it answers with a problem, and shows those words, as for Gmail search words that would leave the look's parentheses.

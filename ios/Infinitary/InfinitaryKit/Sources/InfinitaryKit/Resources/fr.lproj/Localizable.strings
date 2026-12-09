@@ -3967,6 +3967,7 @@
 "settingsAutomationFilterReleaseAtLeast" = "Version minimale (vide pour toute nouvelle version)";
 "settingsAutomationFilterReleaseRepository" = "Dépôt (propriétaire/nom)";
 "settingsAutomationFilterSlackChannel" = "Conversation (son identifiant, comme C0123ABCD, ou un lien Slack vers elle)";
+"settingsAutomationFilterSlackFrom" = "De (l’identifiant de membre Slack d’une personne, vide pour tout le monde)";
 "settingsAutomationFilterSlackMentionChannel" = "Conversation (vide pour toutes)";
 "settingsAutomationFilterSlackThread" = "Fil (un lien vers un message Slack)";
 "settingsAutomationFilterTaggedTag" = "Motif du nom du tag, comme ^v[0-9]";

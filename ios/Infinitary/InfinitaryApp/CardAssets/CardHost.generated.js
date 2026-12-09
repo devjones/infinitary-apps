@@ -104385,6 +104385,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Conversation (its ID, such as C0123ABCD, or a Slack link to it)`;
   }
+  function settingsAutomationFilterSlackFrom() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `من (معرّف عضو Slack لشخص، فارغ لأي شخص)`;
+      case "de":
+        return `Von (die Slack-Mitglieds-ID einer Person, leer für alle)`;
+      case "es":
+        return `De (el ID de miembro de Slack de una persona, vacío para cualquiera)`;
+      case "fr":
+        return `De (l’identifiant de membre Slack d’une personne, vide pour tout le monde)`;
+      case "ja":
+        return `送信者（相手の Slack メンバー ID。空なら誰でも）`;
+      case "ko":
+        return `보낸 사람(Slack 멤버 ID, 비우면 누구나)`;
+      case "pt-BR":
+        return `De (o ID de membro do Slack de uma pessoa, vazio para qualquer pessoa)`;
+      case "ru":
+        return `От кого (ID участника Slack, пусто — от любого)`;
+      case "vi":
+        return `Từ (ID thành viên Slack của một người, để trống cho bất kỳ ai)`;
+      case "zh-Hans":
+        return `来自（某人的 Slack 成员 ID，留空表示任何人）`;
+      case "zh-Hant":
+        return `來自（某人的 Slack 成員 ID，留空表示任何人）`;
+      case "en-XA":
+        return `[Ƒŕöɱ (á þéŕšöñ'š Šļáçķ ɱéɱƀéŕ ÎÐ, éɱþţý ƒöŕ áñýöñé) ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮From (a person's Slack member ID, empty for anyone)‬`;
+    }
+    return `From (a person's Slack member ID, empty for anyone)`;
+  }
   function settingsAutomationFilterSlackMentionChannel() {
     switch (currentLanguage()) {
       case "ar":
@@ -194903,6 +194934,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsAutomationFilterReleaseAtLeast,
     settingsAutomationFilterReleaseRepository,
     settingsAutomationFilterSlackChannel,
+    settingsAutomationFilterSlackFrom,
     settingsAutomationFilterSlackMentionChannel,
     settingsAutomationFilterSlackThread,
     settingsAutomationFilterTaggedTag,
@@ -200410,6 +200442,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsAutomationFilterReleaseAtLeast": [],
     "settingsAutomationFilterReleaseRepository": [],
     "settingsAutomationFilterSlackChannel": [],
+    "settingsAutomationFilterSlackFrom": [],
     "settingsAutomationFilterSlackMentionChannel": [],
     "settingsAutomationFilterSlackThread": [],
     "settingsAutomationFilterTaggedTag": [],

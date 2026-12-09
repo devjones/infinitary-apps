@@ -125,6 +125,7 @@
   "settingsAutomationFilterReleaseAtLeast": "Наименьшая версия (пусто — любой новый релиз)",
   "settingsAutomationFilterReleaseRepository": "Репозиторий (владелец/название)",
   "settingsAutomationFilterSlackChannel": "Разговор (его ID, например C0123ABCD, или ссылка Slack на него)",
+  "settingsAutomationFilterSlackFrom": "От кого (ID участника Slack, пусто — от любого)",
   "settingsAutomationFilterSlackMentionChannel": "Разговор (пусто — любой)",
   "settingsAutomationFilterSlackThread": "Ветка (ссылка на сообщение Slack)",
   "settingsAutomationFilterTaggedTag": "Шаблон имени тега, например ^v[0-9]",

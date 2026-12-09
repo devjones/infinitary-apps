@@ -1112,7 +1112,7 @@ export function mcpIntegration(
     now,
     name: nameOf,
     reach: slackApiReach(options.slackReach, networkOf, options.resolve),
-    auth: (id) => (signInOf(id) ? authOf(id) : undefined),
+    auth: (id) => (signInOf(id) && serverOf(id).health !== "needs_reauth" ? authOf(id) : undefined),
     signedOut,
   });
 

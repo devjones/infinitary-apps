@@ -4476,6 +4476,7 @@
     <string name="settingsAutomationFilterReleaseAtLeast">Phiên bản thấp nhất (để trống cho mọi bản phát hành mới)</string>
     <string name="settingsAutomationFilterReleaseRepository">Kho lưu trữ (chủ sở hữu/tên)</string>
     <string name="settingsAutomationFilterSlackChannel">Cuộc trò chuyện (ID của nó, như C0123ABCD, hoặc liên kết Slack đến nó)</string>
+    <string name="settingsAutomationFilterSlackFrom">Từ (ID thành viên Slack của một người, để trống cho bất kỳ ai)</string>
     <string name="settingsAutomationFilterSlackMentionChannel">Cuộc trò chuyện (để trống cho mọi cuộc)</string>
     <string name="settingsAutomationFilterSlackThread">Chuỗi (liên kết đến một tin nhắn Slack)</string>
     <string name="settingsAutomationFilterTaggedTag">Mẫu tên tag, chẳng hạn ^v[0-9]</string>

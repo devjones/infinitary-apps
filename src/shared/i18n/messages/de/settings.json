@@ -121,6 +121,7 @@
   "settingsAutomationFilterReleaseAtLeast": "Niedrigste Version (leer für jedes neue Release)",
   "settingsAutomationFilterReleaseRepository": "Repository (Besitzer/Name)",
   "settingsAutomationFilterSlackChannel": "Unterhaltung (ihre ID, etwa C0123ABCD, oder ein Slack-Link dorthin)",
+  "settingsAutomationFilterSlackFrom": "Von (die Slack-Mitglieds-ID einer Person, leer für alle)",
   "settingsAutomationFilterSlackMentionChannel": "Unterhaltung (leer für alle)",
   "settingsAutomationFilterSlackThread": "Thread (ein Slack-Nachrichtenlink)",
   "settingsAutomationFilterTaggedTag": "Muster für den Tag-Namen, etwa ^v[0-9]",
