@@ -48,6 +48,7 @@ import type { Launchctl, Launcher } from "./serviceLifecycle";
 export type Schtasks = Launchctl & {
   lookup?: TaskLookup;
   accountSid?: () => Promise<string | null>;
+  createOnly?: (task: { label: string; file: string }, account: string) => Promise<boolean>;
 };
 
 /**
@@ -551,7 +552,7 @@ export async function canRestoreWorkTask(
 
 type WorkerSlot = { label: string; file: string };
 
-type WorkerRegistration = { previous?: string; expected: string };
+export type WorkerRegistration = { previous?: string; expected: string; vacant: boolean };
 
 export async function prepareWorkerRegistration(
   schtasks: Schtasks,
@@ -561,8 +562,9 @@ export async function prepareWorkerRegistration(
   launcher: Launcher,
 ): Promise<WorkerRegistration | null> {
   const previous = prior === null ? undefined : Buffer.from(prior, "base64").toString("utf16le");
-  if (!(await canRestoreWorkTask(schtasks, task, account, [previous]))) return null;
-  return { previous, expected: workTaskXml({ launcher, account }) };
+  const live = await registeredWorkerTask(schtasks, task, account, [previous]);
+  if (live.kind === "unknown") return null;
+  return { previous, vacant: live.kind === "gone", expected: workTaskXml({ launcher, account }) };
 }
 
 export async function startRegisteredWorkerTask(
@@ -572,8 +574,8 @@ export async function startRegisteredWorkerTask(
   registration: WorkerRegistration,
   signal?: AbortSignal,
 ): Promise<boolean> {
-  const { previous, expected } = registration;
-  if (!(await registerWorkerTask(schtasks, task, account, [previous], expected, signal)))
+  const { previous, expected, vacant } = registration;
+  if (!(await registerWorkerTask(schtasks, task, account, [previous], expected, signal, vacant)))
     return false;
   signal?.throwIfAborted();
   return startRunTask(schtasks, task.label);
@@ -601,8 +603,10 @@ async function registerWorkerTask(
   allowed: readonly (string | undefined)[],
   expected: string,
   signal?: AbortSignal,
+  vacant = false,
 ): Promise<boolean> {
-  if (!(await canRestoreWorkTask(schtasks, task, account, allowed))) return false;
+  const live = await registeredWorkerTask(schtasks, task, account, allowed);
+  if (live.kind === "unknown" || (vacant && live.kind !== "gone")) return false;
   signal?.throwIfAborted();
   if (
     readFileSync(task.file)
@@ -610,7 +614,12 @@ async function registerWorkerTask(
       .replace(/^\uFEFF/, "") !== expected.replace(/^\uFEFF/, "")
   )
     return false;
-  if (!(await createTask(schtasks, task))) return false;
+  const created =
+    live.kind === "gone"
+      ? await (schtasks.createOnly?.(task, account) ??
+          schtasks(["/Create", "/TN", task.label, "/XML", task.file]).then((result) => result.ok))
+      : await createTask(schtasks, task);
+  if (!created) return false;
   return (await registeredWorkerTask(schtasks, task, account, [expected])).kind === "owned";
 }
 
@@ -738,6 +747,46 @@ export function powerShellTaskLookup(
     );
   });
 }
+
+export function createVacantWorkTask(
+  env: NodeJS.ProcessEnv,
+  task: { label: string; file: string },
+  account: string,
+): Promise<boolean> {
+  return new Promise((resolve) => {
+    execFile(
+      windowsPowerShell(env),
+      [
+        "-NoLogo",
+        "-NoProfile",
+        "-NonInteractive",
+        "-EncodedCommand",
+        encodedCommand(TASK_CREATE_SCRIPT),
+      ],
+      {
+        env: {
+          ...hostEnv(),
+          INFINITARY_TASK_LABEL: task.label,
+          INFINITARY_TASK_FILE: task.file,
+          INFINITARY_TASK_ACCOUNT: account,
+        },
+        timeout: 15_000,
+        windowsHide: true,
+      },
+      (error) => resolve(!error),
+    );
+  });
+}
+
+// TASK_CREATE (2) never replaces an existing registration; INTERACTIVE_TOKEN (3) needs no password.
+const TASK_CREATE_SCRIPT = String.raw`
+$ErrorActionPreference = 'Stop'
+$service = New-Object -ComObject Schedule.Service
+$service.Connect()
+$root = $service.GetFolder('\')
+$xml = [IO.File]::ReadAllText($env:INFINITARY_TASK_FILE)
+[void]$root.RegisterTask($env:INFINITARY_TASK_LABEL, $xml, 2, $env:INFINITARY_TASK_ACCOUNT, $null, 3, $null)
+`;
 
 /**
  * Asks Task Scheduler for the task its setting names. Only the exact task's

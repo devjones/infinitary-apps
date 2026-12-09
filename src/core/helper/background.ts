@@ -78,6 +78,7 @@ import {
   retireWorkTask,
   type Schtasks,
   startRegisteredWorkerTask,
+  type WorkerRegistration,
   workTaskXml,
   writeTaskFile,
 } from "./windowsTask";
@@ -313,7 +314,7 @@ type Adapter = {
     context: BackgroundContext,
     service: Service,
     signal?: AbortSignal,
-    windows?: { previous?: string; expected: string },
+    windows?: WorkerRegistration,
   ) => Promise<InBackgroundNow>;
   /** Lets it go once its files are gone; run from the agent itself, this ends its process. */
   unload: (context: BackgroundContext, service: Service) => Promise<void>;
@@ -655,6 +656,7 @@ const workerDefinitionSchema = z.object({
   priorFile: z.string().nullable(),
   priorLogin: z.boolean(),
   beforeLogin: z.boolean().optional(),
+  priorWindowsAbsent: z.literal(true).optional(),
   stagedUnit: z.string().optional(),
 });
 type WorkerDefinition = z.infer<typeof workerDefinitionSchema>;
@@ -823,7 +825,12 @@ export async function recoverWorker(
       !(await systemdOf(context).reload())
     )
       return false;
-    if (prior && saved.resumePrior !== false && !(await resumeRestoredService(context, prior)))
+    if (
+      prior &&
+      !saved.definition?.priorWindowsAbsent &&
+      saved.resumePrior !== false &&
+      !(await resumeRestoredService(context, prior))
+    )
       return false;
     rmSync(path, { force: true });
     if (saved.previous) rmSync(saved.previous, { recursive: true, force: true });
@@ -1108,7 +1115,12 @@ async function restoreWorkerDefinition(
         throw new Error(before.label);
       if (before && before.file !== service.file) checkWorkerDefinitionWrite(context, before.file);
     }
-    release = await stopForRestore(context, service, previous, saved.stagedUnit ?? null);
+    release = await stopForRestore(
+      context,
+      service,
+      saved.priorWindowsAbsent ? undefined : previous,
+      saved.stagedUnit ?? null,
+    );
     stopped = true;
     if ("systemctl" in context) {
       if (
@@ -1138,7 +1150,10 @@ async function restoreWorkerDefinition(
       }
       return;
     }
-    if (priorFile !== null) {
+    if ("schtasks" in context && saved.priorWindowsAbsent) {
+      await discardDefinition(context, service, [saved.stagedUnit]);
+      if (priorFile !== null) writePrivate(service.file, Buffer.from(priorFile, "base64"));
+    } else if (priorFile !== null) {
       if (!("schtasks" in context)) writePrivate(service.file, Buffer.from(priorFile, "base64"));
       else if (
         !(await restoreRegisteredWorkerTask(
@@ -1275,6 +1290,7 @@ export async function moveInBackground(
     before,
     priorFile,
     ...(expected ? { stagedUnit: expected } : windows ? { stagedUnit: windows.expected } : {}),
+    ...(windows?.vacant && sameLabel ? { priorWindowsAbsent: true as const } : {}),
     priorLogin: Boolean(
       priorFile && "systemctl" in context && systemdOf(context).startsAtLogin(service.file),
     ),
@@ -1341,7 +1357,12 @@ export async function moveInBackground(
           restoreRecoveryArtifacts(context, provisional, options.ownsTrialSwitch);
         }),
     );
-    if (resumePrior && before && !(await resumePausedWorker(context, before)))
+    if (
+      resumePrior &&
+      !rollback.priorWindowsAbsent &&
+      before &&
+      !(await resumePausedWorker(context, before))
+    )
       throw new BackgroundRestoreError(before.label, {}, true, rollback);
   };
   const retirePrior = async () => {

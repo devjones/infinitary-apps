@@ -326,8 +326,11 @@ describe("running in the background on Windows", () => {
             const output = registrations.get(label);
             return output ? { ok: true, output } : { ok: false, output: "Task not found" };
           }
-          if (verb === "/Create" && file)
+          if (verb === "/Create" && file) {
+            if (registrations.has(label) && !args.includes("/F"))
+              return { ok: false, output: "Task already exists" };
             registrations.set(label, readFileSync(file).toString("utf16le"));
+          }
           if (verb === "/Delete") registrations.delete(label);
           return { ok: true, output: "SUCCESS" };
         },
@@ -400,7 +403,6 @@ describe("running in the background on Windows", () => {
       replacement,
       "/XML",
       join(ctx.dataDir, `${replacement}.xml`),
-      "/F",
     ]);
     expect(actions).toContainEqual(["/Query", "/TN", replacement, "/XML"]);
     expect(new Set(lookups)).toEqual(new Set([replacement]));
@@ -462,6 +464,55 @@ describe("running in the background on Windows", () => {
     expect(readInstalled(ctx.dataDir)).toEqual({ service: null, app: null });
   });
 
+  // docs/helper.md: saved XML is not evidence that the registration exists.
+  it.each(["replacement cannot run", "new occupant"] as const)(
+    "preserves an observed vacant task slot: %s",
+    async (race) => {
+      const { ctx, asked, registrations } = windowsContext();
+      if (!("schtasks" in ctx)) throw new Error("Expected Task Scheduler");
+      const service = backgroundService(ctx, serviceLabel(ctx.flavor));
+      const previous = { executable: "C:\\Programs\\Infinitary-old\\Infinitary.exe", args: [] };
+      const other = workTaskXml({
+        account: ctx.account,
+        launcher: { executable: "C:\\Programs\\Other\\Other.exe", args: [] },
+      });
+      rewriteInBackground(ctx, service, { launcher: previous, app: null, env: {} });
+      const saved = readFileSync(service.file);
+      const scheduler = ctx.schtasks;
+      const schtasks = Object.assign(
+        async (args: readonly string[]) => {
+          if (args[0] === "/Create" && race === "new occupant" && !registrations.has(service.label))
+            registrations.set(service.label, other);
+          if (args[0] === "/Run") {
+            asked.push([...args]);
+            return { ok: false, output: "Task could not start" };
+          }
+          return scheduler(args);
+        },
+        { lookup: scheduler.lookup },
+      );
+      const start = startInBackground(
+        { ...ctx, schtasks },
+        { launcher: PC_LAUNCHER, env: {}, app: null },
+      );
+      if (race === "new occupant") {
+        await expect(start).rejects.toBeInstanceOf(BackgroundRestoreError);
+        expect(registrations.get(service.label)).toBe(other);
+        expect(
+          asked.some(([verb]) => verb === "/Run" || verb === "/Change" || verb === "/Delete"),
+        ).toBe(false);
+      } else {
+        await expect(start).resolves.toBe("failed");
+        expect(registrations.has(service.label)).toBe(false);
+        expect(readFileSync(service.file)).toEqual(saved);
+        expect(readInstalled(ctx.dataDir)).toEqual({ service, app: null });
+      }
+      expect(asked.filter(([verb]) => verb === "/Create")).toEqual([
+        ["/Create", "/TN", service.label, "/XML", service.file],
+      ]);
+    },
+  );
+
   it("registers this account's own task that runs the work mode while it is signed in, and starts it now", async () => {
     const { ctx, asked } = windowsContext();
     expect(await startInBackground(ctx, { launcher: PC_LAUNCHER, env: {}, app: null })).toBe(
@@ -472,7 +523,7 @@ describe("running in the background on Windows", () => {
     expect(asked).toEqual([
       ["/Query", "/TN", label, "/XML"],
       ["/Query", "/TN", label, "/XML"],
-      ["/Create", "/TN", label, "/XML", file, "/F"],
+      ["/Create", "/TN", label, "/XML", file],
       ["/Query", "/TN", label, "/XML"],
       ["/Run", "/TN", label],
     ]);
