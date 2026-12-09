@@ -4,6 +4,8 @@ source:
     "9562339faafa13f8"
   "#your-work-goes-to-the-provider-you-chose":
     "d55dc74bf411fb34"
+  "#web-searches-your-crew-makes":
+    "198cf21b257f34a6"
   "#your-projects-go-where-they-live":
     "47d8b40919f72ac5"
   "#your-other-computers-and-your-phone":
@@ -41,6 +43,14 @@ Infinitary работает на вашем компьютере через по
 Если Amazon Bedrock подключён через адрес вашей организации, всё уходит на этот адрес, а не в AWS.
 
 Данные для входа остаются на вашем компьютере.
+
+## Веб-поиск вашего экипажа {#web-searches-your-crew-makes}
+
+Когда член экипажа ищет в интернете, наружу уходят только слова, которые он ищет, и только источнику, который вы разрешили в списке **Веб-поиск** в Настройках → **Интеллект**.
+Поиск с Codex или Claude уходит в OpenAI или Anthropic через ваш тариф.
+Поиск с **Exa Free** уходит в Exa, без аккаунта и без чего-либо вашего, кроме этих слов; Exa может их хранить.
+Выключите источник, и ни один поиск к нему не уйдёт.
+См. [Веб-поиск](/ru/subscriptions-and-quota/#web-search).
 
 ## Ваши проекты уходят туда, где они размещены {#your-projects-go-where-they-live}
 
