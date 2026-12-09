@@ -113,7 +113,6 @@ function ViewSegments({ viewSwitch }: { viewSwitch: CardViewSwitch }) {
     <span
       role="group"
       aria-label={m.uiCardViews()}
-      data-open={open ? "" : undefined}
       onPointerEnter={() => setPointer(true)}
       onPointerLeave={() => setPointer(false)}
       // Only the keyboard's focus opens it: a press leaves its button
