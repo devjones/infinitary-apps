@@ -69,12 +69,14 @@ export const spentStartLines = {
           : { model: card?.models.find((room) => room.model === model)?.label ?? model }),
       };
     },
-    // i18n-exempt: the first mate's feed line words, as other lines' done
     done: (v) => {
+      // i18n-exempt: an operation's saved title, written in English like every catalog line's done
       const work = `the stopped ${levelName(v.level as Slot)} work on ${String(v.who)}`;
       return v.model === undefined
-        ? `${work} waits for its allowance`
-        : `${work} runs on ${String(v.model)}`;
+        ? // i18n-exempt: an operation's saved title, written in English like every catalog line's done
+          `${work} waits for its allowance`
+        : // i18n-exempt: an operation's saved title, written in English like every catalog line's done
+          `${work} runs on ${String(v.model)}`;
     },
   },
 } as const satisfies Record<string, ActionLine>;
