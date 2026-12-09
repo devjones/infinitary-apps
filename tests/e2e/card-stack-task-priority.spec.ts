@@ -177,10 +177,11 @@ test("each card priority group orders its cards by their task's priority, and a 
 
     await test.step("the first mate makes its task urgent: the note moves up and stays shown", async () => {
       await ask(page, STACK_PRIORITY_ASK);
+      // The window's own place first: only the task change's push moves it.
+      await expect(pagerAt(page, 2, 4)).toBeVisible({ timeout: 30_000 });
       await expect
-        .poll(() => stackTitles(page), { timeout: 30_000 })
+        .poll(() => stackTitles(page))
         .toEqual(["theme", "settings", "release", "onboarding"].map(titleOf));
-      await expect(pagerAt(page, 2, 4)).toBeVisible();
       await expect(shownCard(page, titleOf("settings"))).toBeVisible();
       await stageAtRest(page);
       await picture("shown-after");

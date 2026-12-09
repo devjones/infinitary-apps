@@ -7,8 +7,9 @@ import type { TaskService } from "../tasks/taskService";
 // The captain's ask (INF-11095): "within each card priority group we order by
 // task priority (important first)", and the approved plan's rank sources: a
 // reviewer's finding card ranks by its builder, a first mate decision by the
-// most urgent task its row's related links name, any other card by its own
-// task, and no task or an unknown task as normal (P2).
+// most urgent task its card named in related, a shared host card by the most
+// urgent task it lists, any other card by its own task, and no task or an
+// unknown task as normal (P2).
 
 const question = (title: string) => ({
   title,
@@ -100,6 +101,33 @@ describe("the stack orders each card priority group by task priority", () => {
       "Hold the release?",
       "Which payment methods?",
       "Start the new week?",
+    ]);
+    cards.dispose();
+  });
+
+  it("ranks a host card several tasks share by the most urgent task it lists", () => {
+    const { tasks, make } = setup(undefined, now);
+    task(tasks, "high", "Plan the payments work", 1);
+    task(tasks, "urgent", "Repair the failing release check", 0);
+    task(tasks, "low", "Rename the settings labels", 3);
+    const cards = make();
+    const shared = "card-secrets-use-shared";
+    tasks.listedTasks.setReader((id) => (id === shared ? ["low", "urgent"] : []));
+    const host = (id: string, title: string, taskId?: string) =>
+      cards.hostCards.raiseHostCard({
+        id,
+        title,
+        meta: "secrets",
+        body: `<p>${title}</p>`,
+        actions: [{ id: "deny", label: "Not now", default: true }],
+        ...(taskId ? { taskId } : {}),
+      });
+    host("card-secrets-high", "Give a secret to the payments run?", "high");
+    host(shared, "Give secrets to 2 programs?");
+    // The shared card is newer, yet ranks P0 by the release task it lists.
+    expect(titles(cards)).toEqual([
+      "Give secrets to 2 programs?",
+      "Give a secret to the payments run?",
     ]);
     cards.dispose();
   });

@@ -13,7 +13,7 @@ const NORMAL_TASK_RANK = 2;
 
 /** What the ranks read: the task record, and the cards a run card lists in its place. */
 type StackRankReader = {
-  tasks: Pick<TaskService, "rankRow" | "capture">;
+  tasks: Pick<TaskService, "rankRow" | "capture" | "listedTasks">;
   /** The open cards a run card lists in its place (`RunCards.listedIn`). */
   listedIn(runCardId: string): readonly string[];
   /** An open card by id, for a run card's rows. */
@@ -29,6 +29,8 @@ type StackRankReader = {
  * - A run card asks about its most urgent row's task.
  * - A first mate decision with no task asks about the most urgent task its
  *   newest emit named in `related` (`cardRelated`).
+ * - A host card several tasks share, such as a Secrets use card, asks about
+ *   the most urgent task it lists (`TaskService.listedTasks`).
  * - Any other card asks about its own task.
  *
  * No task, or a task the record does not know, ranks normal.
@@ -50,7 +52,8 @@ function stackRanks(
     if (reviewed) return priorityOf(reviewed);
     if (card.author === "firstmate" && !card.taskId && card.actions.length > 0)
       return mostUrgent(read.tasks.capture.cardRelated(card.id));
-    return priorityOf(card.taskId);
+    const listed = card.taskId ? [] : read.tasks.listedTasks.of(card.id);
+    return listed.length > 0 ? mostUrgent(listed) : priorityOf(card.taskId);
   };
   const ranks = new Map(cards.map((card) => [card.id, rankOf(card)]));
   return (card) => ranks.get(card.id) ?? NORMAL_TASK_RANK;
