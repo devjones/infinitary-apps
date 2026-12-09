@@ -10,7 +10,7 @@ import {
   notGenerated,
   REGENERATED_SUBJECT,
 } from "../scripts/batch-regenerate.ts";
-import { loadYamlFile, workflowString } from "./helpers/releaseWorkflows.ts";
+import { loadYamlFile, workflowString, workflowValue } from "./helpers/releaseWorkflows.ts";
 import { scratchDir } from "./helpers/scratchDirs";
 
 /**
@@ -182,4 +182,80 @@ it("pushes the regenerated files as one commit on the batch branch, then ends on
   expect(git(bare, "show", `${pushed}:ios/App/Words.generated.swift`)).toBe("let words = 2");
   expect(git(bare, "log", "-1", "--format=%an", pushed)).toBe("github-actions[bot]");
   expect(isRegenerated(git(bare, "log", "-1", "--format=%B", pushed))).toBe(true);
+});
+
+type Job = {
+  needs?: string | string[];
+  if?: string;
+  steps?: { id?: string; name?: string; run?: string }[];
+};
+
+/**
+ * Which of batch-checks.yml's jobs GitHub starts when its first job ends with
+ * `result` and these outputs, by GitHub's rules: a job starts once its needs
+ * ended, a condition without a status function is read as `success() &&` it,
+ * `success()` asks that every job before it passed, and `failure()` that one
+ * failed. A job that starts is taken to pass.
+ */
+function startedAfterFirstJob(result: "success" | "failure", changed: string): string[] {
+  const { jobs } = loadYamlFile(".github/workflows/batch-checks.yml") as {
+    jobs: Record<string, Job>;
+  };
+  const needs = (id: string) => [jobs[id]?.needs ?? []].flat();
+  const before = (id: string): string[] => needs(id).flatMap((need) => [need, ...before(need)]);
+  const results: Record<string, string> = { regenerate: result };
+  const left = Object.keys(jobs).filter((id) => id !== "regenerate");
+  while (left.length > 0) {
+    const at = left.findIndex((id) => needs(id).every((need) => need in results));
+    expect(at, `a job whose needs never end: ${left.join(", ")}`).toBeGreaterThanOrEqual(0);
+    const [id] = left.splice(at, 1) as [string];
+    const earlier = before(id).map((need) => results[need]);
+    const condition = jobs[id]?.if ?? "";
+    const expression = /\b(success|failure|always|cancelled)\(\)/.test(condition)
+      ? condition
+      : `success()${condition ? ` && (${condition.trim().replace(/^\$\{\{\s*([\s\S]*?)\s*\}\}$/, "$1")})` : ""}`;
+    const starts = workflowValue(
+      expression,
+      {
+        needs: Object.fromEntries(
+          needs(id).map((need) => [
+            need,
+            { result: results[need], outputs: need === "regenerate" ? { changed } : {} },
+          ]),
+        ),
+        github: { run_attempt: "1" },
+      },
+      {
+        success: earlier.every((value) => value === "success"),
+        failure: earlier.includes("failure"),
+        always: true,
+        cancelled: false,
+      },
+    );
+    results[id] = starts ? "success" : "skipped";
+  }
+  return Object.keys(results).filter((id) => id !== "regenerate" && results[id] !== "skipped");
+}
+
+// The daily velocity review of 2026-12-08, the captain's pick "check languages
+// and messages in the batch's first job": seven batch versions in a day failed
+// the language checks in the code checks four and a half minutes in, while
+// every lane ran on until the stop, nine to eleven minutes in.
+it("checks languages and messages in the batch's first job, after regenerating, and starts no other job when they fail", () => {
+  const { jobs } = loadYamlFile(".github/workflows/batch-checks.yml") as {
+    jobs: Record<string, Job>;
+  };
+  const steps = jobs.regenerate?.steps ?? [];
+  const regenerated = steps.findIndex((step) => step.id === "regenerate");
+  const languages = steps.findIndex((step) => step.run === "bash scripts/languages-check.sh");
+  expect(regenerated).toBeGreaterThanOrEqual(0);
+  expect(languages).toBeGreaterThan(regenerated);
+  // batch-regenerate.ts writes `changed` before the checks run, so a failed job still names it.
+  expect(startedAfterFirstJob("failure", "false")).toEqual([]);
+  expect(startedAfterFirstJob("failure", "true")).toEqual([]);
+  // A first job that passed starts the checks, or only the push of its files.
+  expect(startedAfterFirstJob("success", "false")).toEqual(
+    expect.arrayContaining(["batch", "sweep", "watch"]),
+  );
+  expect(startedAfterFirstJob("success", "true")).toEqual(["push-regenerated"]);
 });
