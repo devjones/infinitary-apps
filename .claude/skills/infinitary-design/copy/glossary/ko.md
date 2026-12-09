@@ -41,6 +41,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | captain | 선장, 선장님 | 선장님 when addressed in a sentence, 선장 in a label or the feed |
 | card | 카드 | |
 | certificate | 인증서 | An organization CA certificate in the custom API form |
+| Chat (card button) | 채팅 | Pages name it as the button shows. |
 | claim (recorded claim) | 주장 | "Recorded claim" is 기록된 주장 |
 | clipboard | 클립보드 | Where Copy value puts a secret's value. |
 | clone | 복제 | GitHub's Korean docs say 복제; never 복사 |

@@ -747,6 +747,7 @@
     <plurals name="cardCarriedWithChoice">
         <item quantity="other">%2$s được gửi kèm lựa chọn của bạn</item>
     </plurals>
+    <string name="cardChat">Trò chuyện</string>
     <string name="cardCheckChangedBody">Thủy thủ đã thay đổi việc bước kiểm tra này làm, dùng gì hoặc tốn bao nhiêu, nên tôi đã gỡ các nút của câu hỏi này. Thủy thủ sẽ hỏi lại về bước kiểm tra như hiện tại.</string>
     <string name="cardCheckChangedTitle">Bước kiểm tra này đã thay đổi trước khi bạn trả lời</string>
     <string name="cardChosenAutomaticallyByProject">Cài đặt Thẻ quyết định của dự án này đã chọn “%1$s”.</string>

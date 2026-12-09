@@ -588,8 +588,12 @@ export const CARD_WRITTEN_MAX = 500;
 export const ANYTHING_ELSE_ANSWER = "anything_else";
 /** What the card's one field says while it is empty (the captain's words, INF-924). */
 export const CARD_REPLY_HINT = m.cardReplyHint();
-/** The button at the right edge of a card's choices that sends the field as a reply. */
-export const CARD_CHAT_LABEL = "Chat";
+/**
+ * The button at the right edge of a card's choices that sends the field as a
+ * reply, worded once when this module loads: the window calls `m.cardChat()`
+ * as it draws, so the button follows a language change.
+ */
+export const CARD_CHAT_LABEL = m.cardChat();
 /** What leads the words a past card's field sent with its choice. */
 export const PAST_CARD_WORDS_LEAD = m.cardPastSentLead();
 /** Why a card's choices wait while a file or picture is attached to its field. */

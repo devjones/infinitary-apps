@@ -649,6 +649,7 @@
 "cardBrowserUnansweredWorking" = "Nada responde em %1$@, e o tripulante está trabalhando agora. A página aparece aqui assim que responder.";
 "cardBrowserWord" = "Navegador";
 "cardCaptainStepsLead" = "Etapas que só você pode fazer";
+"cardChat" = "Chat";
 "cardCheckChangedBody" = "O tripulante mudou o que esta verificação faz, usa ou custa, então removi os botões desta pergunta. Ele vai perguntar de novo sobre a verificação como ela está agora.";
 "cardCheckChangedTitle" = "Esta verificação mudou antes da sua resposta";
 "cardChosenAutomaticallyByProject" = "A configuração Cartões de decisão deste projeto escolheu “%1$@”.";

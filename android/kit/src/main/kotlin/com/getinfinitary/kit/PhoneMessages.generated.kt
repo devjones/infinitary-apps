@@ -686,6 +686,7 @@ object PhoneMessages {
     fun `cardCarriedNotes`(`count`: Int): String = PhoneWords.format("cardCarriedNotes", listOf(`count`), count = `count`)
     fun `cardCarriedPictures`(`count`: Int): String = PhoneWords.format("cardCarriedPictures", listOf(`count`), count = `count`)
     fun `cardCarriedWithChoice`(`count`: Int, `items`: String): String = PhoneWords.format("cardCarriedWithChoice", listOf(`count`, `items`), count = `count`)
+    fun `cardChat`(): String = PhoneWords.format("cardChat", listOf())
     fun `cardCheckChangedBody`(): String = PhoneWords.format("cardCheckChangedBody", listOf())
     fun `cardCheckChangedTitle`(): String = PhoneWords.format("cardCheckChangedTitle", listOf())
     fun `cardChosenAutomaticallyByProject`(`label`: String): String = PhoneWords.format("cardChosenAutomaticallyByProject", listOf(`label`))

@@ -747,6 +747,7 @@
     <plurals name="cardCarriedWithChoice">
         <item quantity="other">선택과 함께 보낼 항목: %2$s</item>
     </plurals>
+    <string name="cardChat">채팅</string>
     <string name="cardCheckChangedBody">선원이 이 검사가 하는 일, 사용하는 것 또는 비용을 바꿔서 이 질문의 버튼을 없앴어요. 선원이 지금의 검사에 대해 다시 물어볼 거예요.</string>
     <string name="cardCheckChangedTitle">답하기 전에 이 검사가 바뀌었어요</string>
     <string name="cardChosenAutomaticallyByProject">이 프로젝트의 결정 카드 설정이 “%1$s”을(를) 골랐어요.</string>

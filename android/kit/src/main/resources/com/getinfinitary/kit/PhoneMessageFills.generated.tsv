@@ -680,6 +680,7 @@ cardCaptainStepsLead
 cardCarriedNotes	count	count
 cardCarriedPictures	count	count
 cardCarriedWithChoice	count,items	count
+cardChat		
 cardCheckChangedBody		
 cardCheckChangedTitle		
 cardChosenAutomaticallyByProject	label	

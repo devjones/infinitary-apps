@@ -811,6 +811,7 @@
         <item quantity="many">%2$s partent avec votre choix</item>
         <item quantity="other">%2$s partent avec votre choix</item>
     </plurals>
+    <string name="cardChat">Discuter</string>
     <string name="cardCheckChangedBody">L’équipier a changé ce que fait, utilise ou coûte cette vérification, j’ai donc retiré les boutons de cette question. Il redemandera pour la vérification telle qu’elle est maintenant.</string>
     <string name="cardCheckChangedTitle">Cette vérification a changé avant votre réponse</string>
     <string name="cardChosenAutomaticallyByProject">Le réglage Cartes de décision de ce projet a choisi « %1$s ».</string>

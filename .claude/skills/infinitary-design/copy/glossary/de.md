@@ -45,6 +45,7 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | captain | Kapitän | The usual word a ship's crew uses; masculine default form, see Register. |
 | card | Karte | |
 | certificate | Zertifikat | "CA-Zertifikat" for an organization certificate. |
+| Chat (card button) | Chat | The established German word (der Chat); pages name it as the button shows. |
 | claim (recorded claim) | Aussage | "Festgehaltene Aussage" |
 | clipboard | Zwischenablage | Where Copy value puts a secret's value. |
 | clone | klonen | "geklont", never "kopiert". |

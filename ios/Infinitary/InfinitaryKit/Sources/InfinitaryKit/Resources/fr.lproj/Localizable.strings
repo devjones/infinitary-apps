@@ -649,6 +649,7 @@
 "cardBrowserUnansweredWorking" = "Rien ne répond sur %1$@, et l’équipier travaille en ce moment. La page s’affiche ici dès qu’il répond.";
 "cardBrowserWord" = "Navigateur";
 "cardCaptainStepsLead" = "Étapes que vous seul pouvez faire";
+"cardChat" = "Discuter";
 "cardCheckChangedBody" = "L’équipier a changé ce que fait, utilise ou coûte cette vérification, j’ai donc retiré les boutons de cette question. Il redemandera pour la vérification telle qu’elle est maintenant.";
 "cardCheckChangedTitle" = "Cette vérification a changé avant votre réponse";
 "cardChosenAutomaticallyByProject" = "Le réglage Cartes de décision de ce projet a choisi « %1$@ ».";
