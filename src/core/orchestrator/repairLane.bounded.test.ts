@@ -25,8 +25,8 @@
  * 5. A repair routes as a grounded fix (rule R6) at Normal, unless the
  *    captain named a model, asked for premium or an escalation floor holds.
  * 6. A row answering the rested conversation's own work, such as its
- *    background job's exit, reopens that conversation, even beside a row
- *    asking for a repair.
+ *    background job's exit or a run it started, reopens that conversation,
+ *    even beside a row asking for a repair.
  *
  * The expected answers come from this file's own record of what opened,
  * never from the router.
@@ -117,6 +117,17 @@ const HOST_KINDS: HostKind[] = [
       durationMs: 1000,
       tail: "Successfully rebased.",
     } as WakeFacts,
+  },
+  {
+    name: "own run's failure",
+    level: "own",
+    facts: {
+      kind: "run-watch",
+      outcome: "failed",
+      runId: 7,
+      name: "journeys",
+      jobs: [{ id: 8, name: "Selected journeys", failedAt: "Run the journeys" }],
+    },
   },
   {
     name: "held batch of one",
@@ -362,8 +373,8 @@ describe("a task's conversations after its approved builder rested, every sequen
     };
     walk(start(), 0);
     // An open and a rest or let-go alternate, so the bound reaches four opens: a second
-    // repair after the builder came back once (449,147 sequences as written).
-    expect(sequences).toBeGreaterThan(440_000);
+    // repair after the builder came back once (1,107,959 sequences as written).
+    expect(sequences).toBeGreaterThan(1_100_000);
   });
 });
 
