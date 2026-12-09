@@ -2,6 +2,7 @@ import { createServer, type IncomingMessage, type ServerResponse } from "node:ht
 import type { AddressInfo } from "node:net";
 import { Readable } from "node:stream";
 import { createMcpHandler, McpServer } from "@modelcontextprotocol/server";
+import { SLACK_USER_SCOPES } from "@shared/slack";
 import { z } from "zod";
 import { type SignInStandIn, type SignInStandInOptions, serveSignIn } from "./mcpSignInStandIn";
 
@@ -175,9 +176,21 @@ async function serveSlackMcp(
   return slack;
 }
 
-/** Slack's MCP server and its sign-in, which takes only the app `ownApp` names, its secret in the form as Slack's does. */
+/**
+ * Slack's MCP server and its sign-in, which takes only the app `ownApp`
+ * names, its secret in the form as Slack's does. The app declares the
+ * manifest's scopes, and the server's document lists `listed` (the same
+ * scopes unless a test names more, as when Slack adds one) while its 401
+ * names none.
+ */
 export function serveSlack(
-  ownApp: NonNullable<SignInStandInOptions["ownApp"]>,
+  ownApp: Omit<NonNullable<SignInStandInOptions["ownApp"]>, "scopes">,
+  listed: readonly string[] = SLACK_USER_SCOPES,
 ): Promise<SlackStandIn> {
-  return serveSignIn(serveSlackMcp, { register: false, clientAuth: "client_secret_post", ownApp });
+  return serveSignIn(serveSlackMcp, {
+    register: false,
+    clientAuth: "client_secret_post",
+    ownApp: { ...ownApp, scopes: SLACK_USER_SCOPES },
+    listed,
+  });
 }

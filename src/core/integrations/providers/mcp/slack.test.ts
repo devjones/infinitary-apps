@@ -1,6 +1,6 @@
 import * as m from "@shared/i18n/messages.generated";
 import { mcpOwnAppReturn } from "@shared/integrations";
-import { SLACK_MCP_ADDRESS } from "@shared/slack";
+import { SLACK_MCP_ADDRESS, SLACK_USER_SCOPES } from "@shared/slack";
 import type { IntegrationAllowance, IntegrationAsk } from "@shared/writeAsk";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { claimedPort } from "../../../../../tests/helpers/claimedPort";
@@ -37,17 +37,21 @@ afterEach(async () => {
   for (const close of closing.splice(0).reverse()) await close();
 });
 
-async function slackWorld() {
+async function slackWorld(listed?: readonly string[]) {
   const port = await claimedPort();
   const root = scratchDir("mcp-slack-");
   const secrets = integrationKeys();
-  const slack = await serveSlack({
-    id: APP_ID,
-    redirect: mcpOwnAppReturn(port),
-    secret: APP_SECRET,
-  });
+  const slack = await serveSlack(
+    {
+      id: APP_ID,
+      redirect: mcpOwnAppReturn(port),
+      secret: APP_SECRET,
+    },
+    listed,
+  );
   let clock = Date.parse("2026-12-08T10:00:00Z");
   let browsed: Promise<string> | undefined;
+  const signedIn = async () => browsed;
   let service: IntegrationsService | undefined;
   const kept = new Map<string, IntegrationAsk>();
   const allowances = new Map<string, IntegrationAllowance[]>();
@@ -111,6 +115,7 @@ async function slackWorld() {
     secrets,
     kept,
     add,
+    signedIn,
     latest,
     send: (taskId: string, channel: string, text: string) =>
       integrations
@@ -176,6 +181,24 @@ describe("Slack through the team's own app", () => {
       "Not Slack sign-in app",
       "Slack sign-in",
       "Slack sign-in app",
+    ]);
+  });
+
+  // The review's slack-scope-drift finding and the answer to it: a sign-in
+  // asks only for the manifest's scopes that Slack still lists, since Slack
+  // refuses a scope the team's app lacks and its list grows without the app.
+  it("signs in and signs in again asking only for the app's scopes when Slack lists one more", async () => {
+    const world = await slackWorld([...SLACK_USER_SCOPES, "huddles:read"]);
+    await world.add("Slack", SLACK_MCP_ADDRESS);
+    const slackRow = () => world.service.view().integrations.find((row) => row.name === "Slack");
+    expect(slackRow()?.health).toBe("ok");
+    world.slack.signOutThere();
+    const view = await world.service.signInAgain(slackRow()?.id ?? "");
+    expect(await world.signedIn()).toContain("Signed in to Slack.");
+    expect(view.integrations.find((row) => row.name === "Slack")?.health).toBe("ok");
+    expect(world.slack.scopesAsked).toEqual([
+      SLACK_USER_SCOPES.join(" "),
+      SLACK_USER_SCOPES.join(" "),
     ]);
   });
 

@@ -22,7 +22,7 @@ import {
   MCP_OWN_APP_PORT,
   mcpOwnAppReturn,
 } from "@shared/integrations";
-import { isSlackAddress } from "@shared/slack";
+import { isSlackAddress, SLACK_USER_SCOPES } from "@shared/slack";
 import { cutText, cutTextEnd } from "@shared/textCut";
 import { z } from "zod";
 import { type HttpCredential, httpSecretBroker } from "../../../secrets/httpBroker";
@@ -714,7 +714,7 @@ export function mcpIntegration(
     );
 
   /**
-   * Sign in to a server at `url` in the person's browser, keep its keys -
+   * Sign in to the server saved at `url` in the person's browser, keep its keys -
    * the lasting key and any client key in Secrets, the access key in
    * memory - and hold the sign-in as pending under `id` until it is saved.
    * It answers this attempt's own sign-in, which `dropPending` undoes.
@@ -741,7 +741,7 @@ export function mcpIntegration(
     );
     const issued = await signInToServer({
       name,
-      server: url,
+      server: reachOf(url),
       network,
       challenge,
       signal: handle.signal,
@@ -750,6 +750,7 @@ export function mcpIntegration(
       restrictLoopback: restrict(),
       ...(app ? { app } : {}),
       appPort: ownAppPort,
+      ...(isSlackAddress(url) ? { declared: SLACK_USER_SCOPES } : {}),
       open: async (page, to) => {
         await open(page, to);
         handle.opened({ page, again: () => open(page, to) });
@@ -1194,8 +1195,8 @@ export function mcpIntegration(
             "Runs names a key kept in Secrets: write the key itself, and Infinitary keeps it in Secrets for this server.",
           );
         if (parsed.kind === "address") {
-          address = reachOf(parsed.url);
-          network = (await readMcpDestination(address, options.resolve, restrict())).mode;
+          address = parsed.url;
+          network = (await readMcpDestination(reachOf(address), options.resolve, restrict())).mode;
         }
       } catch (error) {
         throw new McpConnectError(wordsOf(error));
@@ -1347,8 +1348,7 @@ export function mcpIntegration(
       const server = serverOf(id);
       if (!isAddress(server.runs))
         throw new McpConnectError(`${server.name} runs on this computer and has no sign-in.`);
-      const { url: saved } = parseRuns(server.runs) as Extract<McpRuns, { kind: "address" }>;
-      const url = reachOf(saved);
+      const { url } = parseRuns(server.runs) as Extract<McpRuns, { kind: "address" }>;
       const network = server.network ?? "public";
       await stop(id);
       const earlier = signIns.find((entry) => entry.id === id);

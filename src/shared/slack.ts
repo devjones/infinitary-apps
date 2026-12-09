@@ -37,9 +37,10 @@ export const SLACK_NAME = "Slack";
 
 /**
  * The user scopes Slack's MCP server names in its sign-in documents
- * (`scopes_supported` at `https://mcp.slack.com/.well-known/oauth-protected-resource`):
- * the sign-in asks for every scope the server names, so the app the person
- * makes declares each, and Slack lists a tool only when its scopes were granted.
+ * (`scopes_supported` at `https://mcp.slack.com/.well-known/oauth-protected-resource`),
+ * which the app the person makes declares. The sign-in asks only for those of
+ * them the server still names, since Slack refuses a scope the app lacks, and
+ * Slack lists a tool only when its scopes were granted.
  */
 export const SLACK_USER_SCOPES: readonly string[] = [
   "canvases:read",

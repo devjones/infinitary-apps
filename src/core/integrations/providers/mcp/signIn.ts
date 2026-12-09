@@ -107,6 +107,13 @@ export async function signInToServer(options: {
   app?: McpOwnApp;
   /** The fixed port the person's own app returns to (`MCP_OWN_APP_PORT`). */
   appPort: number;
+  /**
+   * The scopes the person's own app declares, when the app was made from a
+   * fixed list (Slack's manifest): the sign-in asks only for those the server
+   * still names, since a sign-in page refuses a scope its app lacks and the
+   * server's list grows without the app.
+   */
+  declared?: readonly string[];
 }): Promise<McpIssued> {
   const { name, server, network, signal, app } = options;
   const restrict = options.restrictLoopback === true;
@@ -154,8 +161,16 @@ export async function signInToServer(options: {
         token: new URL(metadata.token_endpoint).host,
       }),
     );
-  const scope =
+  const named =
     options.challenge.scope ?? info.resourceMetadata?.scopes_supported?.join(" ") ?? undefined;
+  const declared = options.declared;
+  const scope =
+    declared && named !== undefined
+      ? named
+          .split(" ")
+          .filter((one) => declared.includes(one))
+          .join(" ") || undefined
+      : named;
 
   const state = randomBytes(16).toString("base64url");
   const ended = new AbortController();

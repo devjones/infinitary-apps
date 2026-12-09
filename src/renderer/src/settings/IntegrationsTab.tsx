@@ -133,6 +133,7 @@ export function IntegrationsTab() {
   const [starting, setStarting] = useState(false);
   const [adding, setAdding] = useState(false);
   const addChip = useRef<HTMLButtonElement>(null);
+  const slackChip = useRef<HTMLButtonElement>(null);
   /** What the MCP form opens with - a pick, or a card's server - and whether it connects at once. */
   const [mcpPreset, setMcpPreset] = useState<{ server: IntegrationMcpAdd; go: boolean } | null>(
     null,
@@ -425,7 +426,7 @@ export function IntegrationsTab() {
   };
   const formCancel = () => {
     setAdding(false);
-    addChip.current?.focus();
+    (slackSetup ? slackChip : addChip).current?.focus();
   };
 
   // A card's MCP server (`settingsItem` "mcp?name=…&runs=…") opens the form
@@ -776,7 +777,7 @@ export function IntegrationsTab() {
                         type="button"
                         className="fm-connect-chip"
                         aria-label={INTEGRATIONS_MCP_WORDS.title}
-                        aria-expanded={adding}
+                        aria-expanded={adding && slackSetup === null}
                         onClick={() => openMcpForm(null)}
                       >
                         {plusIcon}
@@ -830,6 +831,7 @@ export function IntegrationsTab() {
               {view.addable.some((entry) => entry.kind === "mcp") &&
                 (!isView(thisMac) || thisMac.mcpOwnApps === true) && (
                   <button
+                    ref={slackChip}
                     type="button"
                     className="fm-connect-chip"
                     data-integration-slack=""
