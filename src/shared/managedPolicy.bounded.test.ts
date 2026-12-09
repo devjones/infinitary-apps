@@ -185,6 +185,7 @@ describe("the strictest value of every source wins, for every kind of key", () =
       disablePersonalResources: false,
       disableClaudePluginSkills: false,
       disableRepositorySkills: false,
+      disableBuiltInBrowserEngine: false,
     });
   });
 });

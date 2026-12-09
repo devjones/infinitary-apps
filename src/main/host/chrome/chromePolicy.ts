@@ -107,25 +107,22 @@ async function profileSaid(io: PolicyIo, path: string): Promise<Said> {
   }
 }
 
-/** A registry string value's data, as `reg` (`REG_SZ data`) or PowerShell (`String data`) gives it. */
+/** A registry string value's data, as `registryPolicyObject` gives it from either reader. */
 function registryString(value: unknown): string | undefined {
-  return typeof value === "string" ? /^(?:REG_SZ|String) (.*)$/.exec(value)?.[1] : undefined;
+  return typeof value === "string" ? /^string (.*)$/s.exec(value)?.[1] : undefined;
 }
 
 /**
  * Every hive's policy key, read as the app's own policy is (`reg`, then
  * PowerShell where `reg` is blocked): RemoteDebuggingAllowed is a DWORD,
  * ExtensionSettings a string holding JSON, and the force list a subkey
- * whose values are its entries.
+ * whose numbered values are its entries, which the reader gives as a list.
  */
 async function registrySaid(io: PolicyIo, key: string): Promise<Said[]> {
   const hives: PolicyHive[] = ["HKLM", "HKCU"];
-  const [own, list] = await Promise.all([
-    readRegistryKey(io, hives, key).catch(() => new Map()),
-    readRegistryKey(io, hives, `${key}\\ExtensionInstallForcelist`).catch(() => new Map()),
-  ]);
+  const read = await readRegistryKey(io, hives, key).catch(() => new Map<PolicyHive, undefined>());
   return hives.map((hive) => {
-    const values = (own.get(hive) ?? {}) as Record<string, unknown>;
+    const values = (read.get(hive) ?? {}) as Record<string, unknown>;
     let settings: unknown;
     try {
       const text = registryString(values.ExtensionSettings);
@@ -133,18 +130,16 @@ async function registrySaid(io: PolicyIo, key: string): Promise<Said[]> {
     } catch {
       settings = undefined;
     }
-    const said = saidBy({
-      // registryObject reads a DWORD of 0 or 1 as a boolean.
+    return saidBy({
+      // registryPolicyObject reads a DWORD of 0 or 1 as a boolean.
       ...(typeof values.RemoteDebuggingAllowed === "boolean"
         ? { RemoteDebuggingAllowed: values.RemoteDebuggingAllowed }
         : {}),
       ...(settings !== undefined ? { ExtensionSettings: settings } : {}),
+      ...(Array.isArray(values.ExtensionInstallForcelist)
+        ? { ExtensionInstallForcelist: values.ExtensionInstallForcelist }
+        : {}),
     });
-    for (const value of Object.values((list.get(hive) ?? {}) as Record<string, unknown>)) {
-      const id = forcedId(registryString(value));
-      if (id) said.extensions.push(id);
-    }
-    return said;
   });
 }
 

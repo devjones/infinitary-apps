@@ -92,13 +92,10 @@ describe("an installed browser's own managed policy", () => {
           code: 0,
           stdout: `\r\nHKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\r\n${key}\r\n`,
         },
-        [`${reg} query ${key} /reg:64`]: {
+        // `reg query /s` prints the key's own values, then its subkey's.
+        [`${reg} query ${key} /s /reg:64`]: {
           code: 0,
-          stdout: `\r\n${key}\r\n    RemoteDebuggingAllowed    REG_DWORD    0x0\r\n\r\n${key}\\ExtensionInstallForcelist\r\n`,
-        },
-        [`${reg} query ${key}\\ExtensionInstallForcelist /reg:64`]: {
-          code: 0,
-          stdout: `\r\n${key}\\ExtensionInstallForcelist\r\n    1    REG_SZ    ${EXTENSION};https://edge.microsoft.com/extensionwebstorebase/v1/crx\r\n    2    REG_SZ    not-an-id\r\n\r\n`,
+          stdout: `\r\n${key}\r\n    RemoteDebuggingAllowed    REG_DWORD    0x0\r\n\r\n${key}\\ExtensionInstallForcelist\r\n    1    REG_SZ    ${EXTENSION};https://edge.microsoft.com/extensionwebstorebase/v1/crx\r\n    2    REG_SZ    not-an-id\r\n\r\n`,
         },
       },
     );
@@ -125,7 +122,7 @@ describe("an installed browser's own managed policy", () => {
           code: 0,
           stdout: `\r\nHKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Google\r\n${key}\r\n`,
         },
-        [`${reg} query ${key} /reg:64`]: {
+        [`${reg} query ${key} /s /reg:64`]: {
           code: 0,
           stdout: `\r\n${key}\r\n    ExtensionSettings    REG_SZ    ${settings}\r\n\r\n`,
         },
@@ -142,17 +139,19 @@ describe("an installed browser's own managed policy", () => {
   // every account, and the browser's policy must still be read.
   it("reads the policy through PowerShell where reg.exe is blocked", async () => {
     const io = computer({});
-    io.run = async (file, args) => {
+    io.run = async (file) => {
       if (file !== io.powershell) return { code: 1, stdout: "" };
-      const script = args.at(-1) ?? "";
-      // The script reads the subkey when it names the force list, else Chrome's own key.
-      const values = script.includes("'ExtensionInstallForcelist'")
-        ? { "1": { kind: "String", value: `${EXTENSION};https://example.com/update` } }
-        : { RemoteDebuggingAllowed: { kind: "DWord", value: "0" } };
-      return {
-        code: 0,
-        stdout: JSON.stringify({ HKLM: { state: "read", values }, HKCU: { state: "absent" } }),
+      // One start reads Chrome's key with its subkeys, as the app's own policy reader prints them.
+      const HKLM = {
+        state: "read",
+        values: { RemoteDebuggingAllowed: { kind: "DWord", value: "0" } },
+        lists: {
+          ExtensionInstallForcelist: {
+            "1": { kind: "String", value: `${EXTENSION};https://example.com/update` },
+          },
+        },
       };
+      return { code: 0, stdout: JSON.stringify({ HKLM, HKCU: { state: "absent" } }) };
     };
     expect(await readInstalledBrowserPolicy("chrome", "win32", io)).toEqual({
       debugging: false,
