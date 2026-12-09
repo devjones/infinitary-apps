@@ -141,6 +141,7 @@
   "uiTaskFactsTask": "Task",
   "uiTaskPriorityHigh": "High",
   "uiTaskPriorityLow": "Low",
+  "uiTaskPriorityNormal": "Normal",
   "uiTaskPriorityUrgent": "Urgent",
   "uiTaskResourceRun": "Run",
   "uiTaskResourceRunFree": {

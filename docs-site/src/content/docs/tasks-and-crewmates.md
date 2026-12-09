@@ -62,6 +62,8 @@ A queued task keeps its Queued mark there, while a task in your backlog whose pa
 While a task is open or working, an urgent, high or low priority adds a mark beside its status mark: <svg class="task-mark task-mark-hot" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 8.5 8 4.5 12 8.5 M4 12.5 8 8.5 12 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg> **Urgent**, <svg class="task-mark" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 10 8 6 12 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg> **High**, <svg class="task-mark task-mark-dim" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6 8 10 12 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg> **Low**.
 A task at normal priority shows none.
 Its board tile and its cards show the same mark, its record names its priority, and resting the pointer on the mark shows its word.
+In each group of Tasks, more urgent tasks list first.
+**Group tasks**, in the Tasks header, can also list your tasks **By priority**: one group for each priority, with urgent and high open and normal and low folded until you open them.
 
 To read a task's status and its reason in words, rest the pointer on its row, or move to the row with the keyboard.
 
@@ -134,7 +136,7 @@ You can find tasks by tag in three places:
   Press a tag to list only the tasks that carry it, **No tag** for the tasks that carry none, or **All tags** for every task again.
 - **Group tasks**, beside it, lists your tasks **By tag** instead of **By status**.
   Each tag is a group, folded until you open it.
-  A task waiting on you lists first in the group of each tag it carries, and stays listed even while that group is folded.
+  In each group, more urgent tasks list first; a task waiting on you stays listed even while its group is folded.
 - The task board has a row of tags of its own, and its **By tag** view counts each tag's tasks by where they stand.
 
 Tags show for one project at a time: the project in focus, or your only project with tags.

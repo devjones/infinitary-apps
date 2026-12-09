@@ -32,6 +32,24 @@ export function taskPriorityLevelWords(level: TaskPriorityLevel): string {
       : m.uiTaskPriorityLow();
 }
 
+/**
+ * The four levels Tasks groups by (Group tasks, By priority), most urgent
+ * first: the three marked levels and normal, which holds 2 and any other
+ * number, since those draw no mark either.
+ */
+export const TASK_PRIORITY_GROUPS = ["urgent", "high", "normal", "low"] as const;
+
+export type TaskPriorityGroup = (typeof TASK_PRIORITY_GROUPS)[number];
+
+export function taskPriorityGroupOf(priority: number): TaskPriorityGroup {
+  return taskPriorityLevel(priority) ?? "normal";
+}
+
+/** A priority group's word: the level's, or Normal. */
+export function taskPriorityGroupWords(group: TaskPriorityGroup): string {
+  return group === "normal" ? m.uiTaskPriorityNormal() : taskPriorityLevelWords(group);
+}
+
 /** What a row's or tile's accessible label adds for its mark: ` · Urgent`, or nothing. */
 export function taskPriorityLabelPart(task: { priority: number; status: string }): string {
   const level = taskPriorityMarkOf(task);

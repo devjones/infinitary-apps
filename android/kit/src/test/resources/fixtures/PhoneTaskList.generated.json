@@ -1185,6 +1185,21 @@
           "count": 8,
           "rows": [
             {
+              "key": "INF-2905",
+              "depth": 0,
+              "word": "",
+              "trailing": {
+                "outOfReach": false,
+                "connecting": false,
+                "reach": "out of reach"
+              },
+              "mark": "queued",
+              "reason": "Waiting for a free crewmate · since Nov 6, 8:40 AM",
+              "priority": "high",
+              "home": "queued",
+              "wait": "Waiting for a free crewmate · since Nov 6, 8:40 AM"
+            },
+            {
               "key": "INF-2909",
               "depth": 0,
               "word": "held",
@@ -1262,21 +1277,6 @@
               "mark": "done",
               "reason": "",
               "home": "landed"
-            },
-            {
-              "key": "INF-2905",
-              "depth": 0,
-              "word": "",
-              "trailing": {
-                "outOfReach": false,
-                "connecting": false,
-                "reach": "out of reach"
-              },
-              "mark": "queued",
-              "reason": "Waiting for a free crewmate · since Nov 6, 8:40 AM",
-              "priority": "high",
-              "home": "queued",
-              "wait": "Waiting for a free crewmate · since Nov 6, 8:40 AM"
             },
             {
               "key": "INF-2921",
@@ -2766,6 +2766,21 @@
           "count": 8,
           "rows": [
             {
+              "key": "INF-2905",
+              "depth": 0,
+              "word": "",
+              "trailing": {
+                "outOfReach": false,
+                "connecting": false,
+                "reach": "out of reach"
+              },
+              "mark": "queued",
+              "reason": "Waiting for a free crewmate · since Nov 6, 8:40 AM",
+              "priority": "high",
+              "home": "queued",
+              "wait": "Waiting for a free crewmate · since Nov 6, 8:40 AM"
+            },
+            {
               "key": "INF-2909",
               "depth": 0,
               "word": "held",
@@ -2843,21 +2858,6 @@
               "mark": "done",
               "reason": "",
               "home": "landed"
-            },
-            {
-              "key": "INF-2905",
-              "depth": 0,
-              "word": "",
-              "trailing": {
-                "outOfReach": false,
-                "connecting": false,
-                "reach": "out of reach"
-              },
-              "mark": "queued",
-              "reason": "Waiting for a free crewmate · since Nov 6, 8:40 AM",
-              "priority": "high",
-              "home": "queued",
-              "wait": "Waiting for a free crewmate · since Nov 6, 8:40 AM"
             },
             {
               "key": "INF-2921",
@@ -5182,6 +5182,21 @@
           "count": 4,
           "rows": [
             {
+              "key": "INF-2905",
+              "depth": 0,
+              "word": "",
+              "trailing": {
+                "outOfReach": false,
+                "connecting": false,
+                "reach": "out of reach"
+              },
+              "mark": "queued",
+              "reason": "Waiting for a free crewmate · since Nov 6, 8:40 AM",
+              "priority": "high",
+              "home": "queued",
+              "wait": "Waiting for a free crewmate · since Nov 6, 8:40 AM"
+            },
+            {
               "key": "INF-2923",
               "depth": 0,
               "word": "",
@@ -5206,21 +5221,6 @@
               "mark": "done",
               "reason": "",
               "home": "landed"
-            },
-            {
-              "key": "INF-2905",
-              "depth": 0,
-              "word": "",
-              "trailing": {
-                "outOfReach": false,
-                "connecting": false,
-                "reach": "out of reach"
-              },
-              "mark": "queued",
-              "reason": "Waiting for a free crewmate · since Nov 6, 8:40 AM",
-              "priority": "high",
-              "home": "queued",
-              "wait": "Waiting for a free crewmate · since Nov 6, 8:40 AM"
             },
             {
               "key": "INF-2921",
@@ -6614,6 +6614,21 @@
           "count": 8,
           "rows": [
             {
+              "key": "INF-2905",
+              "depth": 0,
+              "word": "",
+              "trailing": {
+                "outOfReach": false,
+                "connecting": false,
+                "reach": "out of reach"
+              },
+              "mark": "queued",
+              "reason": "Waiting for a free crewmate · since Nov 6, 8:40 AM",
+              "priority": "high",
+              "home": "queued",
+              "wait": "Waiting for a free crewmate · since Nov 6, 8:40 AM"
+            },
+            {
               "key": "INF-2909",
               "depth": 0,
               "word": "held",
@@ -6691,21 +6706,6 @@
               "mark": "done",
               "reason": "",
               "home": "landed"
-            },
-            {
-              "key": "INF-2905",
-              "depth": 0,
-              "word": "",
-              "trailing": {
-                "outOfReach": false,
-                "connecting": false,
-                "reach": "out of reach"
-              },
-              "mark": "queued",
-              "reason": "Waiting for a free crewmate · since Nov 6, 8:40 AM",
-              "priority": "high",
-              "home": "queued",
-              "wait": "Waiting for a free crewmate · since Nov 6, 8:40 AM"
             },
             {
               "key": "INF-2921",
@@ -12635,6 +12635,21 @@
           "count": 8,
           "rows": [
             {
+              "key": "INF-2905",
+              "depth": 0,
+              "word": "",
+              "trailing": {
+                "outOfReach": false,
+                "connecting": false,
+                "reach": "out of reach"
+              },
+              "mark": "queued",
+              "reason": "Waiting for a free crewmate · since Nov 6, 8:40 AM",
+              "priority": "high",
+              "home": "queued",
+              "wait": "Waiting for a free crewmate · since Nov 6, 8:40 AM"
+            },
+            {
               "key": "INF-2909",
               "depth": 0,
               "word": "held",
@@ -12712,21 +12727,6 @@
               "mark": "done",
               "reason": "",
               "home": "landed"
-            },
-            {
-              "key": "INF-2905",
-              "depth": 0,
-              "word": "",
-              "trailing": {
-                "outOfReach": false,
-                "connecting": false,
-                "reach": "out of reach"
-              },
-              "mark": "queued",
-              "reason": "Waiting for a free crewmate · since Nov 6, 8:40 AM",
-              "priority": "high",
-              "home": "queued",
-              "wait": "Waiting for a free crewmate · since Nov 6, 8:40 AM"
             },
             {
               "key": "INF-2921",
@@ -15583,6 +15583,21 @@
           "count": 4,
           "rows": [
             {
+              "key": "INF-2905",
+              "depth": 0,
+              "word": "",
+              "trailing": {
+                "outOfReach": false,
+                "connecting": false,
+                "reach": "out of reach"
+              },
+              "mark": "queued",
+              "reason": "Waiting for a free crewmate · since Nov 6, 8:40 AM",
+              "priority": "high",
+              "home": "queued",
+              "wait": "Waiting for a free crewmate · since Nov 6, 8:40 AM"
+            },
+            {
               "key": "INF-2923",
               "depth": 0,
               "word": "",
@@ -15607,21 +15622,6 @@
               "mark": "done",
               "reason": "",
               "home": "landed"
-            },
-            {
-              "key": "INF-2905",
-              "depth": 0,
-              "word": "",
-              "trailing": {
-                "outOfReach": false,
-                "connecting": false,
-                "reach": "out of reach"
-              },
-              "mark": "queued",
-              "reason": "Waiting for a free crewmate · since Nov 6, 8:40 AM",
-              "priority": "high",
-              "home": "queued",
-              "wait": "Waiting for a free crewmate · since Nov 6, 8:40 AM"
             },
             {
               "key": "INF-2921",

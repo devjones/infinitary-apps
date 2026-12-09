@@ -2560,6 +2560,7 @@ public enum PhoneMessages {
     public static func `nowPanelCloseSearch`() -> String { PhoneWords.format("nowPanelCloseSearch", []) }
     public static func `nowPanelFilterLabel`() -> String { PhoneWords.format("nowPanelFilterLabel", []) }
     public static func `nowPanelFilterPlaceholder`() -> String { PhoneWords.format("nowPanelFilterPlaceholder", []) }
+    public static func `nowPanelGroupByPriority`() -> String { PhoneWords.format("nowPanelGroupByPriority", []) }
     public static func `nowPanelGroupByStatus`() -> String { PhoneWords.format("nowPanelGroupByStatus", []) }
     public static func `nowPanelGroupByTag`() -> String { PhoneWords.format("nowPanelGroupByTag", []) }
     public static func `nowPanelGroupEarlier`() -> String { PhoneWords.format("nowPanelGroupEarlier", []) }
@@ -6651,6 +6652,7 @@ public enum PhoneMessages {
     public static func `uiTaskFactsTask`() -> String { PhoneWords.format("uiTaskFactsTask", []) }
     public static func `uiTaskPriorityHigh`() -> String { PhoneWords.format("uiTaskPriorityHigh", []) }
     public static func `uiTaskPriorityLow`() -> String { PhoneWords.format("uiTaskPriorityLow", []) }
+    public static func `uiTaskPriorityNormal`() -> String { PhoneWords.format("uiTaskPriorityNormal", []) }
     public static func `uiTaskPriorityUrgent`() -> String { PhoneWords.format("uiTaskPriorityUrgent", []) }
     public static func `uiTaskResourceRun`() -> String { PhoneWords.format("uiTaskResourceRun", []) }
     public static func `uiTaskResourceRunFree`(`memory`: String, `processors`: Int) -> String { PhoneWords.format("uiTaskResourceRunFree", [`memory`, `processors`]) }
@@ -9394,6 +9396,7 @@ extension PhoneWords {
         "nowPanelCloseSearch": [],
         "nowPanelFilterLabel": [],
         "nowPanelFilterPlaceholder": [],
+        "nowPanelGroupByPriority": [],
         "nowPanelGroupByStatus": [],
         "nowPanelGroupByTag": [],
         "nowPanelGroupEarlier": [],
@@ -13485,6 +13488,7 @@ extension PhoneWords {
         "uiTaskFactsTask": [],
         "uiTaskPriorityHigh": [],
         "uiTaskPriorityLow": [],
+        "uiTaskPriorityNormal": [],
         "uiTaskPriorityUrgent": [],
         "uiTaskResourceRun": [],
         "uiTaskResourceRunFree": ["memory", "processors"],

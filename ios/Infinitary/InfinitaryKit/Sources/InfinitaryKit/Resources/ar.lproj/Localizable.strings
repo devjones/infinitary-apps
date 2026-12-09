@@ -2459,6 +2459,7 @@
 "nowPanelCloseSearch" = "إغلاق البحث";
 "nowPanelFilterLabel" = "تصفية المهام";
 "nowPanelFilterPlaceholder" = "المعرّف أو العنوان";
+"nowPanelGroupByPriority" = "حسب الأولوية";
 "nowPanelGroupByStatus" = "حسب الحالة";
 "nowPanelGroupByTag" = "حسب الوسم";
 "nowPanelGroupEarlier" = "أقدم";
@@ -6418,6 +6419,7 @@
 "uiTaskFactsTask" = "المهمة";
 "uiTaskPriorityHigh" = "عالية";
 "uiTaskPriorityLow" = "منخفضة";
+"uiTaskPriorityNormal" = "عادية";
 "uiTaskPriorityUrgent" = "عاجلة";
 "uiTaskResourceRun" = "التشغيل";
 "uiTaskResourceRunHigh" = "أولوية عالية";

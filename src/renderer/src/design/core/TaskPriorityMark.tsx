@@ -1,4 +1,8 @@
-import { taskPriorityLevelWords, taskPriorityMarkOf } from "@shared/taskPriority";
+import {
+  type TaskPriorityLevel,
+  taskPriorityLevelWords,
+  taskPriorityMarkOf,
+} from "@shared/taskPriority";
 import { useRestLabel } from "./restLabel";
 
 const CHEVRONS = {
@@ -39,19 +43,42 @@ export function TaskPriorityMark({
       data-task-priority={level}
       style={{ display: "inline-flex", flexShrink: 0, color: COLORS[level] }}
     >
-      <svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true">
-        {CHEVRONS[level].map((d) => (
-          <path
-            key={d}
-            d={d}
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.6"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        ))}
-      </svg>
+      <Chevrons level={level} />
     </span>
+  );
+}
+
+/**
+ * A level's mark drawn beside its own printed word, such as a Tasks group's
+ * heading under By priority: the word names it, so the mark is hidden from
+ * assistive technology and shows no label on rest.
+ */
+export function TaskPriorityGlyph({ level }: { level: TaskPriorityLevel }) {
+  return (
+    <span
+      aria-hidden="true"
+      data-task-priority={level}
+      style={{ display: "inline-flex", flexShrink: 0, color: COLORS[level] }}
+    >
+      <Chevrons level={level} />
+    </span>
+  );
+}
+
+function Chevrons({ level }: { level: TaskPriorityLevel }) {
+  return (
+    <svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true">
+      {CHEVRONS[level].map((d) => (
+        <path
+          key={d}
+          d={d}
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.6"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      ))}
+    </svg>
   );
 }

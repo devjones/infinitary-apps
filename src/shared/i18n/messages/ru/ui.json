@@ -153,6 +153,7 @@
   "uiTaskFactsTask": "Задача",
   "uiTaskPriorityHigh": "Высокий",
   "uiTaskPriorityLow": "Низкий",
+  "uiTaskPriorityNormal": "Обычный",
   "uiTaskPriorityUrgent": "Срочно",
   "uiTaskResourceRun": "Запуск",
   "uiTaskResourceRunFree": {

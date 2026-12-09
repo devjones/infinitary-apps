@@ -91,6 +91,8 @@ Uma tarefa na fila mantém ali a marca de Na fila, enquanto uma tarefa do Backlo
 Enquanto uma tarefa está aberta ou em andamento, uma prioridade urgente, alta ou baixa acrescenta uma marca ao lado da marca de status: <svg class="task-mark task-mark-hot" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 8.5 8 4.5 12 8.5 M4 12.5 8 8.5 12 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg> **Urgente**, <svg class="task-mark" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 10 8 6 12 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg> **Alta**, <svg class="task-mark task-mark-dim" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6 8 10 12 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg> **Baixa**.
 Uma tarefa com prioridade normal não mostra nenhuma.
 O bloco dela no quadro e os cartões dela mostram a mesma marca, o registro dela diz a prioridade, e deixar o ponteiro sobre a marca mostra a palavra.
+Em cada grupo de Tarefas, as tarefas mais urgentes aparecem primeiro.
+**Agrupar tarefas**, no cabeçalho de Tarefas, também pode listar suas tarefas **Por prioridade**: um grupo para cada prioridade, com Urgente e Alta abertos e Normal e Baixa recolhidos até você abri-los.
 
 Para ler em palavras o status de uma tarefa e o motivo dele, deixe o ponteiro sobre a linha dela ou vá até a linha com o teclado.
 
@@ -163,7 +165,7 @@ Você pode encontrar tarefas por etiqueta em três lugares:
   Pressione uma etiqueta para listar só as tarefas que a levam, **Sem etiqueta** para as tarefas que não levam nenhuma ou **Todas as etiquetas** para ver todas as tarefas de novo.
 - **Agrupar tarefas**, logo ao lado, lista suas tarefas **Por etiqueta** em vez de **Por status**.
   Cada etiqueta é um grupo, que fica recolhido até você abri-lo.
-  Uma tarefa **Aguardando você** aparece primeiro no grupo de cada etiqueta que ela tem, e continua visível mesmo com esse grupo recolhido.
+  Em cada grupo, as tarefas mais urgentes aparecem primeiro; uma tarefa **Aguardando você** continua visível mesmo com o grupo dela recolhido.
 - O quadro de tarefas tem a própria fileira de etiquetas, e a visualização **Por etiqueta** dele conta as tarefas de cada etiqueta conforme onde cada uma está.
 
 As etiquetas aparecem para um projeto de cada vez: o projeto em foco ou seu único projeto com etiquetas.
