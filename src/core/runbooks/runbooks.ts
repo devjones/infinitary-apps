@@ -463,6 +463,14 @@ export class Runbooks {
   locked(id: string): boolean {
     return Object.hasOwn(this.locks(), id);
   }
+  /**
+   * Whether adding runbook `id` turns off the built-in `replaces`: not when
+   * the policy keeps `id` off, nor when it locks that built-in either way.
+   */
+  addingTurnsOff(id: string, replaces: string | undefined): boolean {
+    const locks = this.locks();
+    return Boolean(replaces) && locks[id] !== false && !Object.hasOwn(locks, replaces ?? "");
+  }
   set(id: string, enabled: boolean): RunbookView[] {
     const entries = this.entries;
     const entry = entries.find(({ manifest }) => manifest.id === id);

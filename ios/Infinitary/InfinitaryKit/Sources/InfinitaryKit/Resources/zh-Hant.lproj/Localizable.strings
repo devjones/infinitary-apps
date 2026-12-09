@@ -5109,6 +5109,8 @@
 "settingsPolicySourceWindowsMachine" = "這台電腦的 Windows 原則";
 "settingsPolicySourceWindowsUser" = "你帳號的 Windows 原則";
 "settingsPolicyUnknown" = "此版本不套用的設定";
+"settingsPolicyUnknownChoices" = "此版本不認識的選項";
+"settingsPolicyUnknownChoicesDescription" = "%1$@。此版本的 Infinitary 會把每一項當作該設定中最嚴格的選項。";
 "settingsPolicyUnknownDescription" = "%1$@。此版本的 Infinitary 不會因它們改變任何東西。";
 "settingsPolicyUnknownValues" = "此版本不認識的清單值";
 "settingsPolicyUnknownValuesDescription" = "%1$@。此版本的 Infinitary 不會因它們允許或封鎖任何內容。";

@@ -5310,6 +5310,8 @@ public enum PhoneMessages {
     public static func `settingsPolicySourceWindowsMachine`() -> String { PhoneWords.format("settingsPolicySourceWindowsMachine", []) }
     public static func `settingsPolicySourceWindowsUser`() -> String { PhoneWords.format("settingsPolicySourceWindowsUser", []) }
     public static func `settingsPolicyUnknown`() -> String { PhoneWords.format("settingsPolicyUnknown", []) }
+    public static func `settingsPolicyUnknownChoices`() -> String { PhoneWords.format("settingsPolicyUnknownChoices", []) }
+    public static func `settingsPolicyUnknownChoicesDescription`(`values`: String) -> String { PhoneWords.format("settingsPolicyUnknownChoicesDescription", [`values`]) }
     public static func `settingsPolicyUnknownDescription`(`keys`: String) -> String { PhoneWords.format("settingsPolicyUnknownDescription", [`keys`]) }
     public static func `settingsPolicyUnknownValues`() -> String { PhoneWords.format("settingsPolicyUnknownValues", []) }
     public static func `settingsPolicyUnknownValuesDescription`(`values`: String) -> String { PhoneWords.format("settingsPolicyUnknownValuesDescription", [`values`]) }
@@ -12248,6 +12250,8 @@ extension PhoneWords {
         "settingsPolicySourceWindowsMachine": [],
         "settingsPolicySourceWindowsUser": [],
         "settingsPolicyUnknown": [],
+        "settingsPolicyUnknownChoices": [],
+        "settingsPolicyUnknownChoicesDescription": ["values"],
         "settingsPolicyUnknownDescription": ["keys"],
         "settingsPolicyUnknownValues": [],
         "settingsPolicyUnknownValuesDescription": ["values"],

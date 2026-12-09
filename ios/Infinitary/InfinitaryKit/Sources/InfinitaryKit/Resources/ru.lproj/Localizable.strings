@@ -5109,6 +5109,8 @@
 "settingsPolicySourceWindowsMachine" = "политика Windows для этого компьютера";
 "settingsPolicySourceWindowsUser" = "политика Windows для вашей учётной записи";
 "settingsPolicyUnknown" = "Настройки, которые эта версия не применяет";
+"settingsPolicyUnknownChoices" = "Варианты, которые эта версия не знает";
+"settingsPolicyUnknownChoicesDescription" = "%1$@. Эта версия Infinitary считает каждый из них самым строгим вариантом своей настройки.";
 "settingsPolicyUnknownDescription" = "%1$@. Эта версия Infinitary не применяет эти настройки.";
 "settingsPolicyUnknownValues" = "Значения списков, которых эта версия не знает";
 "settingsPolicyUnknownValuesDescription" = "%1$@. Эта версия Infinitary ничего не разрешает и не блокирует из-за них.";

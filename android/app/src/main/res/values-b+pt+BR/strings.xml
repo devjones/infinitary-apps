@@ -6091,6 +6091,8 @@
     <string name="settingsPolicySourceWindowsMachine">a política do Windows deste computador</string>
     <string name="settingsPolicySourceWindowsUser">a política do Windows da sua conta</string>
     <string name="settingsPolicyUnknown">Ajustes que esta versão não aplica</string>
+    <string name="settingsPolicyUnknownChoices">Opções que esta versão não conhece</string>
+    <string name="settingsPolicyUnknownChoicesDescription">%1$s. Esta versão do Infinitary lê cada uma como a opção mais restrita da sua configuração.</string>
     <string name="settingsPolicyUnknownDescription">%1$s. Esta versão do Infinitary não muda nada por eles.</string>
     <string name="settingsPolicyUnknownValues">Valores de lista que esta versão não conhece</string>
     <string name="settingsPolicyUnknownValuesDescription">%1$s. Esta versão do Infinitary não permite nem bloqueia nada por eles.</string>

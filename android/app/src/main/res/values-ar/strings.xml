@@ -6679,6 +6679,8 @@
     <string name="settingsPolicySourceWindowsMachine">سياسة Windows لهذا الحاسوب</string>
     <string name="settingsPolicySourceWindowsUser">سياسة Windows لحسابك</string>
     <string name="settingsPolicyUnknown">إعدادات لا يطبّقها هذا الإصدار</string>
+    <string name="settingsPolicyUnknownChoices">خيارات لا يعرفها هذا الإصدار</string>
+    <string name="settingsPolicyUnknownChoicesDescription">%1$s. يقرأ هذا الإصدار من Infinitary كل خيار منها على أنه أشد خيارات إعداده صرامة.</string>
     <string name="settingsPolicyUnknownDescription">%1$s. لا يغيّر هذا الإصدار من Infinitary شيئًا بسببها.</string>
     <string name="settingsPolicyUnknownValues">قيم قوائم لا يعرفها هذا الإصدار</string>
     <string name="settingsPolicyUnknownValuesDescription">%1$s. لا يسمح هذا الإصدار من Infinitary بشيء ولا يحظر شيئًا بسببها.</string>

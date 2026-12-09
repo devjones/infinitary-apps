@@ -5310,6 +5310,8 @@ object PhoneMessages {
     fun `settingsPolicySourceWindowsMachine`(): String = PhoneWords.format("settingsPolicySourceWindowsMachine", listOf())
     fun `settingsPolicySourceWindowsUser`(): String = PhoneWords.format("settingsPolicySourceWindowsUser", listOf())
     fun `settingsPolicyUnknown`(): String = PhoneWords.format("settingsPolicyUnknown", listOf())
+    fun `settingsPolicyUnknownChoices`(): String = PhoneWords.format("settingsPolicyUnknownChoices", listOf())
+    fun `settingsPolicyUnknownChoicesDescription`(`values`: String): String = PhoneWords.format("settingsPolicyUnknownChoicesDescription", listOf(`values`))
     fun `settingsPolicyUnknownDescription`(`keys`: String): String = PhoneWords.format("settingsPolicyUnknownDescription", listOf(`keys`))
     fun `settingsPolicyUnknownValues`(): String = PhoneWords.format("settingsPolicyUnknownValues", listOf())
     fun `settingsPolicyUnknownValuesDescription`(`values`: String): String = PhoneWords.format("settingsPolicyUnknownValuesDescription", listOf(`values`))

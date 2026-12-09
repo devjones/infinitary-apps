@@ -1234,6 +1234,43 @@ describe("adding runbooks through the panel installer's consent", () => {
       h.personal.dispose();
     }
   });
+  // The review's finding F3: a built-in the policy keeps on stays on when a
+  // runbook that replaces it is added, so neither the card nor the added
+  // line may say it turns off.
+  it("names no built-in turned off when the policy keeps that built-in on", async () => {
+    const id = "studio-workflows";
+    const h = await harness({ locks: () => ({ sequences: true }) });
+    try {
+      const dir = h.plugin(id, {
+        "runbook.json": JSON.stringify({
+          id,
+          name: "Studio workflows",
+          description: "Plan and build with the studio's guidance.",
+          author: "Studio",
+          version: "1.0.0",
+          firstmate: "firstmate.json",
+          replaces: "sequences",
+        }),
+        "firstmate.json": JSON.stringify(
+          readFileSync(
+            join(process.cwd(), "resources/runbooks/sequences/guide.md"),
+            "utf8",
+          ).replace("# Common workflows", "# Studio workflows"),
+        ),
+      });
+      await h.installer.install({ source: "path", spec: dir });
+      const card = h.cards().find((card) => card.id === consentCardId(id));
+      expect(card?.body).toContain("Plan and build with the studio's guidance.");
+      expect(card?.body).not.toContain(m.cardConsentTurnsOff());
+      h.supervisor.cardActions.act(consentCardId(id), "add");
+      await h.settled();
+      expect(h.books.list().find((book) => book.id === id)?.enabled).toBe(true);
+      expect(h.books.list().find((book) => book.id === "sequences")?.enabled).toBe(true);
+      expect(h.feed()).toEqual([runbookAddedLine("Studio workflows", "Studio")]);
+    } finally {
+      h.personal.dispose();
+    }
+  });
   for (const source of ["path", "git", "npm"] as const) {
     it(`pins a ${source} runbook, serves nothing before consent, and shows its agreed panel only while on, and keeps a separate panel door`, async () => {
       const h = await harness();

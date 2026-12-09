@@ -5699,6 +5699,8 @@
     <string name="settingsPolicySourceWindowsMachine">chính sách Windows của máy tính này</string>
     <string name="settingsPolicySourceWindowsUser">chính sách Windows của tài khoản bạn</string>
     <string name="settingsPolicyUnknown">Cài đặt mà phiên bản này không áp dụng</string>
+    <string name="settingsPolicyUnknownChoices">Lựa chọn mà phiên bản này không biết</string>
+    <string name="settingsPolicyUnknownChoicesDescription">%1$s. Phiên bản Infinitary này đọc mỗi lựa chọn như lựa chọn nghiêm ngặt nhất của cài đặt đó.</string>
     <string name="settingsPolicyUnknownDescription">%1$s. Phiên bản Infinitary này không thay đổi gì vì chúng.</string>
     <string name="settingsPolicyUnknownValues">Giá trị danh sách mà phiên bản này không biết</string>
     <string name="settingsPolicyUnknownValuesDescription">%1$s. Phiên bản Infinitary này không cho phép hay chặn gì vì chúng.</string>

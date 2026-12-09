@@ -1272,6 +1272,8 @@
   "settingsPolicySourceWindowsMachine": "chính sách Windows của máy tính này",
   "settingsPolicySourceWindowsUser": "chính sách Windows của tài khoản bạn",
   "settingsPolicyUnknown": "Cài đặt mà phiên bản này không áp dụng",
+  "settingsPolicyUnknownChoices": "Lựa chọn mà phiên bản này không biết",
+  "settingsPolicyUnknownChoicesDescription": "{values}. Phiên bản Infinitary này đọc mỗi lựa chọn như lựa chọn nghiêm ngặt nhất của cài đặt đó.",
   "settingsPolicyUnknownDescription": "{keys}. Phiên bản Infinitary này không thay đổi gì vì chúng.",
   "settingsPolicyUnknownValues": "Giá trị danh sách mà phiên bản này không biết",
   "settingsPolicyUnknownValuesDescription": "{values}. Phiên bản Infinitary này không cho phép hay chặn gì vì chúng.",

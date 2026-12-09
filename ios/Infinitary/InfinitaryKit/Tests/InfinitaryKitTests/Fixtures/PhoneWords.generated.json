@@ -4395,6 +4395,8 @@
   {"said":{"m":"settingsPolicySourceWindowsMachine"},"words":"this computer's Windows policy"},
   {"said":{"m":"settingsPolicySourceWindowsUser"},"words":"your account's Windows policy"},
   {"said":{"m":"settingsPolicyUnknown"},"words":"Settings this version does not apply"},
+  {"said":{"m":"settingsPolicyUnknownChoices"},"words":"Choices this version does not know"},
+  {"said":{"m":"settingsPolicyUnknownChoicesDescription","a":{"values":"‹values›"}},"words":"‹values›. This version of Infinitary reads each as its setting's strictest choice."},
   {"said":{"m":"settingsPolicyUnknownDescription","a":{"keys":"‹keys›"}},"words":"‹keys›. This version of Infinitary changes nothing for them."},
   {"said":{"m":"settingsPolicyUnknownValues"},"words":"List values this version does not know"},
   {"said":{"m":"settingsPolicyUnknownValuesDescription","a":{"values":"‹values›"}},"words":"‹values›. This version of Infinitary allows and blocks nothing for them."},

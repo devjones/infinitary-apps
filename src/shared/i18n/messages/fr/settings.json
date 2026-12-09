@@ -1314,6 +1314,8 @@
   "settingsPolicySourceWindowsMachine": "la stratégie Windows de cet ordinateur",
   "settingsPolicySourceWindowsUser": "la stratégie Windows de votre compte",
   "settingsPolicyUnknown": "Réglages que cette version n’applique pas",
+  "settingsPolicyUnknownChoices": "Choix que cette version ne connaît pas",
+  "settingsPolicyUnknownChoicesDescription": "{values}. Cette version d'Infinitary lit chacun comme le choix le plus strict de son réglage.",
   "settingsPolicyUnknownDescription": "{keys}. Cette version d’Infinitary ne change rien pour eux.",
   "settingsPolicyUnknownValues": "Valeurs de liste que cette version ne connaît pas",
   "settingsPolicyUnknownValuesDescription": "{values}. Cette version d’Infinitary n’autorise et ne bloque rien pour elles.",

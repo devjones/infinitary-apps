@@ -1314,6 +1314,8 @@
   "settingsPolicySourceWindowsMachine": "la directiva de Windows de esta computadora",
   "settingsPolicySourceWindowsUser": "la directiva de Windows de tu cuenta",
   "settingsPolicyUnknown": "Ajustes que esta versión no aplica",
+  "settingsPolicyUnknownChoices": "Opciones que esta versión no conoce",
+  "settingsPolicyUnknownChoicesDescription": "{values}. Esta versión de Infinitary lee cada una como la opción más estricta de su ajuste.",
   "settingsPolicyUnknownDescription": "{keys}. Esta versión de Infinitary no cambia nada por ellos.",
   "settingsPolicyUnknownValues": "Valores de lista que esta versión no conoce",
   "settingsPolicyUnknownValuesDescription": "{values}. Esta versión de Infinitary no permite ni bloquea nada por ellos.",

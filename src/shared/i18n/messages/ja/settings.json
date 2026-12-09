@@ -1272,6 +1272,8 @@
   "settingsPolicySourceWindowsMachine": "このコンピューターの Windows ポリシー",
   "settingsPolicySourceWindowsUser": "あなたのアカウントの Windows ポリシー",
   "settingsPolicyUnknown": "このバージョンが適用しない設定",
+  "settingsPolicyUnknownChoices": "このバージョンが認識しない選択肢",
+  "settingsPolicyUnknownChoicesDescription": "{values}。このバージョンの Infinitary は、それぞれをその設定で最も厳しい選択肢として扱います。",
   "settingsPolicyUnknownDescription": "{keys}。このバージョンの Infinitary はこれらについて何も変えません。",
   "settingsPolicyUnknownValues": "このバージョンが知らないリストの値",
   "settingsPolicyUnknownValuesDescription": "{values}。このバージョンの Infinitary はこれらについて何も許可もブロックもしません。",

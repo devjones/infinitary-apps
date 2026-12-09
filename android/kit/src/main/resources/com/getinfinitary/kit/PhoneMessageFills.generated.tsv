@@ -5304,6 +5304,8 @@ settingsPolicySourceProfileUser
 settingsPolicySourceWindowsMachine		
 settingsPolicySourceWindowsUser		
 settingsPolicyUnknown		
+settingsPolicyUnknownChoices		
+settingsPolicyUnknownChoicesDescription	values	
 settingsPolicyUnknownDescription	keys	
 settingsPolicyUnknownValues		
 settingsPolicyUnknownValuesDescription	values	

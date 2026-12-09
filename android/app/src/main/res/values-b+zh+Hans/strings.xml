@@ -5699,6 +5699,8 @@
     <string name="settingsPolicySourceWindowsMachine">这台电脑的 Windows 策略</string>
     <string name="settingsPolicySourceWindowsUser">你账户的 Windows 策略</string>
     <string name="settingsPolicyUnknown">此版本不应用的设置</string>
+    <string name="settingsPolicyUnknownChoices">此版本不认识的选项</string>
+    <string name="settingsPolicyUnknownChoicesDescription">%1$s。此版本的 Infinitary 会把每一项当作该设置中最严格的选项。</string>
     <string name="settingsPolicyUnknownDescription">%1$s。此版本的 Infinitary 不会因它们改变任何东西。</string>
     <string name="settingsPolicyUnknownValues">此版本不认识的列表值</string>
     <string name="settingsPolicyUnknownValuesDescription">%1$s。此版本的 Infinitary 不会因它们允许或阻止任何内容。</string>

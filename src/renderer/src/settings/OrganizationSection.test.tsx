@@ -50,7 +50,7 @@ function render(sources: Source[]) {
   return renderToStaticMarkup(
     <>
       <PolicyKeyRows policy={policy} rules={LIST_RULES} words={WORDS} />
-      <PolicySourceRows policy={policy} />
+      <PolicySourceRows policy={policy} rules={LIST_RULES} />
     </>,
   );
 }
@@ -286,6 +286,53 @@ describe("the rows Set by your organization for the update channel and runbooks"
       [
         "policy-runbooks",
         `Runbooks${m.settingsPolicyRunbooksOn({ items: "Formal verification" })} ${m.settingsPolicyRunbooksOff({ items: "Lessons" })} ${m.settingsPolicyRunbooksMissing({ items: "studio-workflows" })}${m.settingsPolicyFrom({ sources: m.settingsPolicySourceProfile() })}`,
+      ],
+    ]);
+  });
+  // The review's finding F5: a personal runbook the policy locks on is off
+  // while the policy also keeps out the person's own resources, as its row says.
+  it("names a personal runbook kept out with the person's own resources as kept off", () => {
+    const personal: RunbookView = {
+      id: "my-workflows",
+      name: "My workflows",
+      description: "",
+      enabled: false,
+      source: "personal",
+      policyOff: true,
+    };
+    expect(
+      shipped({ runbooks: { "my-workflows": true, "formal-verification": true } }, [
+        ...installed,
+        personal,
+      ]),
+    ).toEqual([
+      [
+        "policy-runbooks",
+        `Runbooks${m.settingsPolicyRunbooksOn({ items: "Formal verification" })} ${m.settingsPolicyRunbooksOff({ items: "My workflows" })}${m.settingsPolicyFrom({ sources: m.settingsPolicySourceProfile() })}`,
+      ],
+    ]);
+  });
+
+  // The review's finding F6: a channel this version does not know counts as
+  // Stable, so its row says it reads as the strictest choice, not that it
+  // allows and blocks nothing.
+  it("says a channel this version does not know reads as the strictest choice", () => {
+    const policy = policyOf([
+      {
+        kind: "mac-profile",
+        location: PROFILE,
+        state: "read",
+        values: { updateChannel: "stable" },
+        unknownKeys: [],
+        unknownValues: [{ key: "updateChannel", value: "beta" }],
+      },
+    ]);
+    expect(
+      rows(renderToStaticMarkup(<PolicySourceRows policy={policy} rules={POLICY_KEY_RULES} />)),
+    ).toEqual([
+      [
+        "policy-unknown-choices",
+        `Choices this version does not know${m.settingsPolicyUnknownChoicesDescription({ values: "updateChannel: beta" })}${PROFILE}`,
       ],
     ]);
   });

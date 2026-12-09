@@ -6287,6 +6287,8 @@
     <string name="settingsPolicySourceWindowsMachine">политика Windows для этого компьютера</string>
     <string name="settingsPolicySourceWindowsUser">политика Windows для вашей учётной записи</string>
     <string name="settingsPolicyUnknown">Настройки, которые эта версия не применяет</string>
+    <string name="settingsPolicyUnknownChoices">Варианты, которые эта версия не знает</string>
+    <string name="settingsPolicyUnknownChoicesDescription">%1$s. Эта версия Infinitary считает каждый из них самым строгим вариантом своей настройки.</string>
     <string name="settingsPolicyUnknownDescription">%1$s. Эта версия Infinitary не применяет эти настройки.</string>
     <string name="settingsPolicyUnknownValues">Значения списков, которых эта версия не знает</string>
     <string name="settingsPolicyUnknownValuesDescription">%1$s. Эта версия Infinitary ничего не разрешает и не блокирует из-за них.</string>

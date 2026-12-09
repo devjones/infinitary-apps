@@ -352,7 +352,9 @@ export class PluginInstaller {
       await rm(dir, { recursive: true, force: true });
       await rename(fetched.dir, dir);
       this.options.records.stage(id, staged);
-      const replacement = books.builtins().find((book) => book.id === manifest.replaces)?.name;
+      const replacement = books.addingTurnsOff(id, manifest.replaces)
+        ? books.builtins().find((book) => book.id === manifest.replaces)?.name
+        : undefined;
       this.options.cards.raise({
         id: consentCardId(id),
         title: runbookConsentTitle(manifest.name),
@@ -436,10 +438,8 @@ export class PluginInstaller {
       // A runbook the policy locks serves as locked, so its switch is left alone.
       if (!this.options.runbooks?.locked(id)) this.options.runbooks?.set(id, true);
       const manifest = checkRunbookFiles(target);
-      // A runbook the policy keeps off turns off nothing it would replace.
-      const served = this.options.runbooks?.list().find((book) => book.id === id)?.enabled;
-      const replacement = served
-        ? this.options.runbooks?.builtins().find((book) => book.id === manifest.replaces)?.name
+      const replacement = this.options.runbooks?.addingTurnsOff(id, manifest.replaces)
+        ? this.options.runbooks.builtins().find((book) => book.id === manifest.replaces)?.name
         : undefined;
       this.options.broadcast({
         type: "personalized",

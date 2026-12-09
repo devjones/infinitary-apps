@@ -5109,6 +5109,8 @@
 "settingsPolicySourceWindowsMachine" = "this computer's Windows policy";
 "settingsPolicySourceWindowsUser" = "your account's Windows policy";
 "settingsPolicyUnknown" = "Settings this version does not apply";
+"settingsPolicyUnknownChoices" = "Choices this version does not know";
+"settingsPolicyUnknownChoicesDescription" = "%1$@. This version of Infinitary reads each as its setting's strictest choice.";
 "settingsPolicyUnknownDescription" = "%1$@. This version of Infinitary changes nothing for them.";
 "settingsPolicyUnknownValues" = "List values this version does not know";
 "settingsPolicyUnknownValuesDescription" = "%1$@. This version of Infinitary allows and blocks nothing for them.";

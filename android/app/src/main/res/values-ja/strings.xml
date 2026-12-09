@@ -5699,6 +5699,8 @@
     <string name="settingsPolicySourceWindowsMachine">このコンピューターの Windows ポリシー</string>
     <string name="settingsPolicySourceWindowsUser">あなたのアカウントの Windows ポリシー</string>
     <string name="settingsPolicyUnknown">このバージョンが適用しない設定</string>
+    <string name="settingsPolicyUnknownChoices">このバージョンが認識しない選択肢</string>
+    <string name="settingsPolicyUnknownChoicesDescription">%1$s。このバージョンの Infinitary は、それぞれをその設定で最も厳しい選択肢として扱います。</string>
     <string name="settingsPolicyUnknownDescription">%1$s。このバージョンの Infinitary はこれらについて何も変えません。</string>
     <string name="settingsPolicyUnknownValues">このバージョンが知らないリストの値</string>
     <string name="settingsPolicyUnknownValuesDescription">%1$s。このバージョンの Infinitary はこれらについて何も許可もブロックもしません。</string>

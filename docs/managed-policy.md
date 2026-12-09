@@ -34,7 +34,7 @@ A key is one of six kinds:
 
 A list's item is one of the values its key knows, such as a mode; a list item the key does not know is listed in Settings with its source and allows or blocks nothing.
 A named list's item is any text that is not blank; a list name the key does not know is listed the same way and adds nothing.
-A choice the key does not know is listed the same way and counts as the strictest, so a later version's stricter value is never read as a looser one.
+A choice the key does not know is listed in a row of its own, which says it counts as the strictest choice, so a later version's stricter value is never read as a looser one.
 A locked item is a runbook's id; an id no runbook here has is listed in the key's row in Settings, and locks nothing until such a runbook is installed.
 Every other key a source names is listed in Settings and does nothing, so a policy written for a later version of the app is never half-applied by an earlier one.
 A Mac profile's own `Payload…` keys belong to the profile and are not listed.
@@ -252,12 +252,14 @@ A policy that cannot be read locks the channel at Stable everywhere this section
 A runbook locked on serves whatever its switch says, and turns off a built-in it replaces that no lock names; one locked off serves nowhere.
 Its switch is refused with `PolicyLocked` naming that runbook, from Settings, the first mate's `runbook` action and every other caller of `Runbooks.set`; installing a runbook from a plugin leaves a locked one's switch as it is.
 `disablePersonalResources` wins over a lock that keeps a person's own runbook on: the runbook serves nowhere, and its row says the organization turned the person's own runbooks off.
+A built-in locked off can still be copied into the person's own runbooks, from Settings or the first mate's runbook copy action (`Runbooks.copy`), and the copy is the person's own runbook with the same guidance; only `disablePersonalResources` keeps such a copy from serving, so a policy that keeps a built-in off sets both keys.
+The Set by your organization row lists such a personal runbook as kept off while `disablePersonalResources` holds, as its own row reads.
 
 ## In Settings
 
 Settings > General shows a Set by your organization section only on a computer some source manages, with one read-only row per key a source names: what a switch turns off or limits, what a list allows only or blocks, or how many review rules each named list holds, and the sources behind it.
 While `disableBrowser` is on too, the Built-in browser engine row says the crew opens no browser at all, since that key wins, so it never offers an installed Chrome or Edge beside a Task browsers row that reads Off.
-An unreadable source, a source with unknown keys and a source with unknown list items each get a row naming the source.
+An unreadable source, a source with unknown keys, a source with unknown list items and a source with unknown choices each get a row naming the source.
 Where the organization's managed Claude Code settings name a collector the app can send to, the section shows on that computer too, with a row naming its host as where usage and error reports go (`usage.reporting`'s `managed`; `docs/usage-report.md`, "Errors, the heartbeat and kept batches").
 Each policy address gets a row naming the address, the serial of the last copy accepted and when it last answered, marked Applied or Unreadable, and while it is unreadable, why.
 The rows have no switch; nothing a person does in the app changes them.

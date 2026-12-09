@@ -1377,6 +1377,8 @@
   "settingsPolicySourceWindowsMachine": "سياسة Windows لهذا الحاسوب",
   "settingsPolicySourceWindowsUser": "سياسة Windows لحسابك",
   "settingsPolicyUnknown": "إعدادات لا يطبّقها هذا الإصدار",
+  "settingsPolicyUnknownChoices": "خيارات لا يعرفها هذا الإصدار",
+  "settingsPolicyUnknownChoicesDescription": "{values}. يقرأ هذا الإصدار من Infinitary كل خيار منها على أنه أشد خيارات إعداده صرامة.",
   "settingsPolicyUnknownDescription": "{keys}. لا يغيّر هذا الإصدار من Infinitary شيئًا بسببها.",
   "settingsPolicyUnknownValues": "قيم قوائم لا يعرفها هذا الإصدار",
   "settingsPolicyUnknownValuesDescription": "{values}. لا يسمح هذا الإصدار من Infinitary بشيء ولا يحظر شيئًا بسببها.",

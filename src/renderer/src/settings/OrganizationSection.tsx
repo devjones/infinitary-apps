@@ -77,11 +77,16 @@ export type PolicyKeyWords<R extends PolicyKeyRule> = R extends { kind: "switch"
  */
 function runbookLockWords(locks: PolicyLocks, installed: readonly RunbookView[] | null): string {
   const named = new Map((installed ?? []).map((book) => [book.id, runbookName(book)]));
+  // A personal runbook the policy also keeps out with the person's own
+  // resources is off whatever its lock says, as its own row reads.
+  const personalOff = new Set((installed ?? []).filter((book) => book.policyOff).map((b) => b.id));
   const ids = Object.keys(locks);
   const here = installed ? ids.filter((id) => named.has(id)) : ids;
   const missing = installed ? ids.filter((id) => !named.has(id)) : [];
   const names = (on: boolean) =>
-    here.filter((id) => locks[id] === on).map((id) => named.get(id) ?? id);
+    here
+      .filter((id) => (locks[id] === true && !personalOff.has(id)) === on)
+      .map((id) => named.get(id) ?? id);
   const kept = names(true);
   const off = names(false);
   return [
@@ -300,9 +305,17 @@ function useRunbooksNamed(names: boolean): readonly RunbookView[] | null {
 /** The rows that name a source rather than a key: unreadable, unknown keys, unknown list items. */
 export function PolicySourceRows<T extends PolicyRules>({
   policy,
+  rules,
 }: {
   policy: ManagedPolicyOf<T>;
+  /** The key table, so a choice's unknown value reads as the strictest choice it counts as. */
+  rules: T;
 }) {
+  const isChoice = (key: string) => rules[key]?.kind === "choice";
+  const listed = (values: readonly { key: string; value: string }[], choices: boolean) =>
+    values.filter(({ key }) => isChoice(key) === choices);
+  const said = (values: readonly { key: string; value: string }[]) =>
+    values.map(({ key, value }) => `${key}: ${value}`).join(", ");
   return (
     <>
       {policy.sources
@@ -332,14 +345,28 @@ export function PolicySourceRows<T extends PolicyRules>({
           />
         ))}
       {allSources(policy)
-        .filter((source) => source.unknownValues.length > 0)
+        .filter((source) => listed(source.unknownValues, false).length > 0)
         .map((source) => (
           <SettingRow
             key={`unknown-values-${source.location}`}
             id="policy-unknown-values"
             title={m.settingsPolicyUnknownValues()}
             description={m.settingsPolicyUnknownValuesDescription({
-              values: source.unknownValues.map(({ key, value }) => `${key}: ${value}`).join(", "),
+              values: said(listed(source.unknownValues, false)),
+            })}
+            detail={<Detail mono>{source.location}</Detail>}
+            control={null}
+          />
+        ))}
+      {allSources(policy)
+        .filter((source) => listed(source.unknownValues, true).length > 0)
+        .map((source) => (
+          <SettingRow
+            key={`unknown-choices-${source.location}`}
+            id="policy-unknown-choices"
+            title={m.settingsPolicyUnknownChoices()}
+            description={m.settingsPolicyUnknownChoicesDescription({
+              values: said(listed(source.unknownValues, true)),
             })}
             detail={<Detail mono>{source.location}</Detail>}
             control={null}
@@ -465,7 +492,7 @@ export function OrganizationRows({
         )}
         {policy && <PolicyKeyRows policy={policy} rules={POLICY_KEY_RULES} words={words} />}
         {policy && <PolicyAddressRows policy={policy} />}
-        {policy && <PolicySourceRows policy={policy} />}
+        {policy && <PolicySourceRows policy={policy} rules={POLICY_KEY_RULES} />}
       </div>
     </section>
   );

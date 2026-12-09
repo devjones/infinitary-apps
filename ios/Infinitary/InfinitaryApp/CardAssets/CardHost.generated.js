@@ -142792,6 +142792,69 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Settings this version does not apply`;
   }
+  function settingsPolicyUnknownChoices() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `خيارات لا يعرفها هذا الإصدار`;
+      case "de":
+        return `Auswahlwerte, die diese Version nicht kennt`;
+      case "es":
+        return `Opciones que esta versión no conoce`;
+      case "fr":
+        return `Choix que cette version ne connaît pas`;
+      case "ja":
+        return `このバージョンが認識しない選択肢`;
+      case "ko":
+        return `이 버전이 알지 못하는 선택 값`;
+      case "pt-BR":
+        return `Opções que esta versão não conhece`;
+      case "ru":
+        return `Варианты, которые эта версия не знает`;
+      case "vi":
+        return `Lựa chọn mà phiên bản này không biết`;
+      case "zh-Hans":
+        return `此版本不认识的选项`;
+      case "zh-Hant":
+        return `此版本不認識的選項`;
+      case "en-XA":
+        return `[Çĥöîçéš ţĥîš ṽéŕšîöñ ðöéš ñöţ ķñöŵ ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Choices this version does not know‬`;
+    }
+    return `Choices this version does not know`;
+  }
+  function settingsPolicyUnknownChoicesDescription(input2) {
+    const values = input2.values;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${values}. يقرأ هذا الإصدار من Infinitary كل خيار منها على أنه أشد خيارات إعداده صرامة.`;
+      case "de":
+        return `${values}. Diese Version von Infinitary liest jeden als die strengste Auswahl seiner Einstellung.`;
+      case "es":
+        return `${values}. Esta versión de Infinitary lee cada una como la opción más estricta de su ajuste.`;
+      case "fr":
+        return `${values}. Cette version d'Infinitary lit chacun comme le choix le plus strict de son réglage.`;
+      case "ja":
+        return `${values}。このバージョンの Infinitary は、それぞれをその設定で最も厳しい選択肢として扱います。`;
+      case "ko":
+        return `${values}. 이 버전의 Infinitary는 각각을 해당 설정의 가장 엄격한 선택으로 읽습니다.`;
+      case "pt-BR":
+        return `${values}. Esta versão do Infinitary lê cada uma como a opção mais restrita da sua configuração.`;
+      case "ru":
+        return `${values}. Эта версия Infinitary считает каждый из них самым строгим вариантом своей настройки.`;
+      case "vi":
+        return `${values}. Phiên bản Infinitary này đọc mỗi lựa chọn như lựa chọn nghiêm ngặt nhất của cài đặt đó.`;
+      case "zh-Hans":
+        return `${values}。此版本的 Infinitary 会把每一项当作该设置中最严格的选项。`;
+      case "zh-Hant":
+        return `${values}。此版本的 Infinitary 會把每一項當作該設定中最嚴格的選項。`;
+      case "en-XA":
+        return `[${values}. Ţĥîš ṽéŕšîöñ öƒ Îñƒîñîţáŕý ŕéáðš éáçĥ áš îţš šéţţîñĝ'š šţŕîçţéšţ çĥöîçé. ~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${values}‮. This version of Infinitary reads each as its setting's strictest choice.‬`;
+    }
+    return `${values}. This version of Infinitary reads each as its setting's strictest choice.`;
+  }
   function settingsPolicyUnknownDescription(input2) {
     const keys = input2.keys;
     switch (currentLanguage()) {
@@ -201029,6 +201092,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsPolicySourceWindowsMachine,
     settingsPolicySourceWindowsUser,
     settingsPolicyUnknown,
+    settingsPolicyUnknownChoices,
+    settingsPolicyUnknownChoicesDescription,
     settingsPolicyUnknownDescription,
     settingsPolicyUnknownValues,
     settingsPolicyUnknownValuesDescription,
@@ -206679,6 +206744,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsPolicySourceWindowsMachine": [],
     "settingsPolicySourceWindowsUser": [],
     "settingsPolicyUnknown": [],
+    "settingsPolicyUnknownChoices": [],
+    "settingsPolicyUnknownChoicesDescription": ["values"],
     "settingsPolicyUnknownDescription": ["keys"],
     "settingsPolicyUnknownValues": [],
     "settingsPolicyUnknownValuesDescription": ["values"],

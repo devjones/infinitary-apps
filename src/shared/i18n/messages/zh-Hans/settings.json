@@ -1272,6 +1272,8 @@
   "settingsPolicySourceWindowsMachine": "这台电脑的 Windows 策略",
   "settingsPolicySourceWindowsUser": "你账户的 Windows 策略",
   "settingsPolicyUnknown": "此版本不应用的设置",
+  "settingsPolicyUnknownChoices": "此版本不认识的选项",
+  "settingsPolicyUnknownChoicesDescription": "{values}。此版本的 Infinitary 会把每一项当作该设置中最严格的选项。",
   "settingsPolicyUnknownDescription": "{keys}。此版本的 Infinitary 不会因它们改变任何东西。",
   "settingsPolicyUnknownValues": "此版本不认识的列表值",
   "settingsPolicyUnknownValuesDescription": "{values}。此版本的 Infinitary 不会因它们允许或阻止任何内容。",
