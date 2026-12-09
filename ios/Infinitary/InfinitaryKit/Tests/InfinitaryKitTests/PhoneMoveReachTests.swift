@@ -71,6 +71,19 @@ import XCTest
         XCTAssertNil(PhoneMoveReach.ask(try askFrame(addresses: ["192.168.1.30:47623"], pin: ""), deviceID: "phone"))
     }
 
+    /// The review of this change: a tailnet address's wait for this app's Tailscale proxy counts against the dial's own
+    /// limit, so a proxy that starts late leaves the address unanswered by then rather than past the home's wait.
+    func testALateProxyCountsAgainstTheDialsLimit() async {
+        let started = ContinuousClock.now
+        let late: Int? = await PhoneMoveReach.until(started.advanced(by: .milliseconds(300))) {
+            try? await Task.sleep(for: .seconds(10)); return 1
+        }
+        XCTAssertNil(late)
+        XCTAssertLessThan(started.duration(to: .now), .seconds(2))
+        let soon: Int? = await PhoneMoveReach.until(ContinuousClock.now.advanced(by: .seconds(5))) { 2 }
+        XCTAssertEqual(soon, 2)
+    }
+
     /// Try it with the real pinned dial: another computer's key at the typed address keeps nothing, and the computer's
     /// own key there is kept first, ahead of every address kept before.
     func testTryItKeepsOnlyAnAddressWhereTheComputersKeyAnswered() async throws {

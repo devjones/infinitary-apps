@@ -21,6 +21,17 @@ public enum PhoneMoveReach {
     public static let reachChannel = "inf:devices:reach"
     /// Each dial's own limit, the computer's `REACH_DIAL_MS`; the home waits twice as long for the whole answer.
     public static let dialSeconds: Double = 5
+    /// What `work` gives by `deadline`, or nil once it passed; work still running then is left to finish unread.
+    static func until<T: Sendable>(_ deadline: ContinuousClock.Instant,
+                                   _ work: @escaping @Sendable () async -> T?) async -> T? {
+        let once = Once<T?>()
+        return await withCheckedContinuation { continuation in
+            once.hold(continuation)
+            Task { once.resume(await work()) }
+            Task { try? await Task.sleep(until: deadline, clock: .continuous); once.resume(nil) }
+        }
+    }
+
     /// The most addresses an ask names (`PAIRING_LINK_ALSO_MAX` + 1).
     public static let maxAddresses = 9
 
@@ -131,6 +142,17 @@ public enum PhoneMoveReach {
 private extension Character {
     var isASCIIDigit: Bool { isASCII && isNumber }
     var isASCIILetterOrDigit: Bool { isASCII && (isLetter || isNumber) }
+}
+
+/// A continuation resumed by whichever side comes first.
+private final class Once<T: Sendable>: Sendable {
+    private let waiting = Mutex<CheckedContinuation<T, Never>?>(nil)
+    func hold(_ continuation: CheckedContinuation<T, Never>) { waiting.withLock { $0 = continuation } }
+    func resume(_ value: T) { waiting.withLock { held in defer { held = nil }; return held }?.resume(returning: value) }
+}
+
+extension Duration {
+    var seconds: Double { Double(components.seconds) + Double(components.attoseconds) / 1e18 }
 }
 
 /// One TLS 1.3 handshake to a computer, pinned to its key, the phone's own key offered as the computer asks. A

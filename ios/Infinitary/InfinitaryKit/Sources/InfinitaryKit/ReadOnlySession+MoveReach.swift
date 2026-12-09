@@ -8,10 +8,15 @@ extension ReadOnlySession {
         let phone = dialPhone
         let tailscale = (tailscaleEnabledProvider?() ?? false) ? tailscaleProxyProvider : nil
         return { address, pin in
+            // The proxy's start counts against the address's own 5 seconds, which the home's whole wait is twice of.
+            let deadline = ContinuousClock.now.advanced(by: .seconds(PhoneMoveReach.dialSeconds))
             async let direct = PinnedHandshake.dial(address, pin: pin, phone: phone)
             guard let tailscale, PhoneTailscaleRoutePolicy.isTailscaleAddress(address),
-                  let proxy = await tailscale() else { return await direct }
-            let proxied = await PinnedHandshake.dial(address, pin: pin, phone: phone, proxy: proxy)
+                  let proxy = await PhoneMoveReach.until(deadline, { await tailscale() }) else { return await direct }
+            let left = ContinuousClock.now.duration(to: deadline)
+            let proxied: PhoneMoveReach.Why? = left > .zero
+                ? await PinnedHandshake.dial(address, pin: pin, phone: phone, proxy: proxy, seconds: left.seconds)
+                : .noAnswer
             let first = await direct
             if first == nil || proxied == nil { return nil }
             return first == .otherKey || proxied == .otherKey ? .otherKey : first

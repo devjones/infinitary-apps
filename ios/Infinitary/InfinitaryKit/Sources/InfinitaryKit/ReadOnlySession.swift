@@ -1169,12 +1169,14 @@ import Observation
 
     /// Reach it at another address, while the computer is out of reach: the typed address is dialed once, pinned to
     /// the kept key, and only an address that answered with it is kept, first in the paired record's addresses; the
-    /// phone then dials again at once.
+    /// phone then dials again at once. The address joins the record as it is after the dial, which a welcome or a
+    /// move may have changed meanwhile, and only while it still keeps the key the dial was pinned to.
     public func reachAt(_ text: String) async -> PhoneMoveReach.Outcome {
+        let pinned = mac.pin
         let (outcome, next) = await PhoneMoveReach.tryAddress(text, mac: mac, dial: moveReachDial)
-        guard let next, !removed else { return outcome }
-        mac = next; onMacChanged?(mac)
-        giving = next.addresses.first
+        guard next != nil, case .reached(let at) = outcome, !removed, mac.pin == pinned else { return outcome }
+        mac = PhoneMoveReach.kept(mac, at: at); onMacChanged?(mac)
+        giving = at
         start()
         return outcome
     }
