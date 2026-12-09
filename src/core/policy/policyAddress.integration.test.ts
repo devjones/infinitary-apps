@@ -90,6 +90,10 @@ const ALL_ON = {
   restrictLoopbackMcp: true,
   disableDiagnostics: true,
   disableUsageConnection: true,
+  disablePersonalResources: true,
+  disableClaudePluginSkills: true,
+  disableRepositorySkills: true,
+  disableBuiltInBrowserEngine: true,
 };
 
 /** The one address source of a policy. */
@@ -309,5 +313,9 @@ function allOff() {
     restrictLoopbackMcp: false,
     disableDiagnostics: false,
     disableUsageConnection: false,
+    disablePersonalResources: false,
+    disableClaudePluginSkills: false,
+    disableRepositorySkills: false,
+    disableBuiltInBrowserEngine: false,
   };
 }

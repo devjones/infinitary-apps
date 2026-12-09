@@ -19280,6 +19280,18 @@
                         },
                         "disableUsageConnection": {
                           "type": "boolean"
+                        },
+                        "disablePersonalResources": {
+                          "type": "boolean"
+                        },
+                        "disableClaudePluginSkills": {
+                          "type": "boolean"
+                        },
+                        "disableRepositorySkills": {
+                          "type": "boolean"
+                        },
+                        "disableBuiltInBrowserEngine": {
+                          "type": "boolean"
                         }
                       }
                     },
@@ -86184,6 +86196,18 @@
                       "type": "boolean"
                     },
                     "disableUsageConnection": {
+                      "type": "boolean"
+                    },
+                    "disablePersonalResources": {
+                      "type": "boolean"
+                    },
+                    "disableClaudePluginSkills": {
+                      "type": "boolean"
+                    },
+                    "disableRepositorySkills": {
+                      "type": "boolean"
+                    },
+                    "disableBuiltInBrowserEngine": {
                       "type": "boolean"
                     }
                   }
@@ -160165,6 +160189,18 @@
                       "type": "boolean"
                     },
                     "disableUsageConnection": {
+                      "type": "boolean"
+                    },
+                    "disablePersonalResources": {
+                      "type": "boolean"
+                    },
+                    "disableClaudePluginSkills": {
+                      "type": "boolean"
+                    },
+                    "disableRepositorySkills": {
+                      "type": "boolean"
+                    },
+                    "disableBuiltInBrowserEngine": {
                       "type": "boolean"
                     }
                   }

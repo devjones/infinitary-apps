@@ -79,6 +79,10 @@ test("Policy address: a signed policy applies as a source Settings names, and a 
         restrictLoopbackMcp: false,
         disableDiagnostics: false,
         disableUsageConnection: false,
+        disablePersonalResources: false,
+        disableClaudePluginSkills: false,
+        disableRepositorySkills: false,
+        disableBuiltInBrowserEngine: false,
       });
       expect(server.seen[0]?.headers["user-agent"]).toMatch(/^Infinitary\/\S+$/);
       expect(server.seen[0]?.headers.cookie).toBeUndefined();
@@ -111,6 +115,8 @@ test("Policy address: a signed policy applies as a source Settings names, and a 
           join(evidence, "policy-address-refused.json"),
           JSON.stringify(await page.evaluate(() => window.infinitary.policy.get()), null, 2),
         );
+        // Every switch on adds a row for each policy key, taller than the first picture's window.
+        await resizeWindow(app.app, page, { width: 1280, height: 1400 });
         await regionShot(
           settingsSection(page, "general").locator("[data-policy-section]"),
           join(evidence, "policy-address-refused.png"),
