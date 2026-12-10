@@ -324,6 +324,7 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
   // where a panel's point.openSettings opens Settings; the status mark by a panel's title. INF-2820 piece 2: the
   // project-filter part reads the phone's focus in a panel.
   { parts: [...family("panels"), "project-filter"], files: [
+    "ios/Infinitary/CardRuntime/panelActions.ts",
     "ios/Infinitary/CardRuntime/panelHost.ts",
     "ios/Infinitary/InfinitaryApp/CardAssets/PanelHost.generated.js",
     "ios/Infinitary/InfinitaryApp/PanelWebView.swift",

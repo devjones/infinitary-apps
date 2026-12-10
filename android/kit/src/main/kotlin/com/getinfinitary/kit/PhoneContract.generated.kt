@@ -651,6 +651,7 @@ enum class PhonePanelRequest(val raw: String) {
     `pluginsLibrary`("inf:plugins:library"),
     `pluginsPersonalList`("inf:plugins:personal:list"),
     `pluginsRetry`("inf:plugins:retry"),
+    `pluginsSettingsChange`("inf:plugins:settings:change"),
     `pluginsUpdate`("inf:plugins:update"),
     `projectsList`("inf:projects:list"),
     `quotaSnapshot`("inf:quota:snapshot"),
@@ -658,6 +659,8 @@ enum class PhonePanelRequest(val raw: String) {
     `settingsCurrent`("inf:settings:current"),
     `shellPreferences`("inf:shell:preferences"),
     `sqlQuery`("inf:sql:query"),
+    `taskPin`("inf:task:pin"),
+    `taskRun`("inf:task:run"),
     `tasksBoard`("inf:tasks:board"),
     `tasksCrewmate`("inf:tasks:crewmate"),
     `tasksCrewmateLive`("inf:tasks:crewmate:live"),
@@ -673,7 +676,7 @@ enum class PhonePanelRequest(val raw: String) {
 
     val changes: Boolean
         get() = when (this) {
-            `pluginsAskAgain`, `pluginsAskFirstmate`, `pluginsDb`, `pluginsFetch`, `pluginsIntegrations`, `pluginsInvoke`, `pluginsRetry`, `pluginsUpdate` -> true
+            `pluginsAskAgain`, `pluginsAskFirstmate`, `pluginsDb`, `pluginsFetch`, `pluginsIntegrations`, `pluginsInvoke`, `pluginsRetry`, `pluginsSettingsChange`, `pluginsUpdate`, `taskPin`, `taskRun` -> true
             else -> false
         }
 
@@ -686,6 +689,10 @@ enum class PhonePanelRequest(val raw: String) {
 
         const val change = "panels-on-the-phone"
         const val appPanelsChange = "app-panels-on-the-phone"
+        const val settingsChange = "panel-settings-from-a-view"
+        /** The settings a panel may be granted that a phone may change: those that live with the first mate. */
+        val sharedChanges: Set<String> = setOf("account-pause", "account-prefer", "account-rename", "account-use-on", "automation-edit", "automation-pause-all", "automation-state", "copy-stop", "cost-limit", "crew-reasoning", "crew-slots", "crew-slots-reset", "crew-speed", "custom-connection-file", "decision-model", "decision-use-off", "device-fix-work", "device-keep", "device-rename", "device-try-again", "firstmate-account", "firstmate-model", "home-move-cancel", "inbox-link", "integration-check", "integration-settings", "kept-job-check", "model-pins", "models-check", "notifications", "personal-resources", "private-site-remove", "project-batch-answer", "project-batch-control", "project-move", "project-name", "project-runs-on", "project-settings", "projects-folder", "refresh-usage", "runbook", "runbook-copy", "summary-point")
+
         fun of(raw: String): PhonePanelRequest? = entries.firstOrNull { it.raw == raw }
     }
 }

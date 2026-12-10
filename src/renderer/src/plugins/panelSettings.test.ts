@@ -2,7 +2,8 @@ import * as m from "@shared/i18n/messages.generated";
 import type { ThisMac } from "@shared/thisMac";
 import { describe, expect, it, vi } from "vitest";
 import { changesOffWords } from "../devices/viewWords";
-import { changeFrom, panelSettings, type SettingChanger, viewPanelChanges } from "./panelSettings";
+import type { SettingChanger } from "./panelSettingChange";
+import { changeFrom, panelSettings, viewPanelChanges } from "./panelSettings";
 
 /**
  * Intent: the approved plan's "PanelProps.settings.change gated like task
