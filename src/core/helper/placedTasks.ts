@@ -20,7 +20,6 @@ import {
 } from "@shared/cardPictures";
 import { turnFailedSchema } from "@shared/events";
 import type { KeptFilesKeep } from "@shared/keptFiles";
-import { secretStateSchema } from "@shared/secrets";
 import {
   PLACED_COPY_CHUNK_BYTES,
   type PlacedEventRecord,
@@ -31,6 +30,7 @@ import {
   type WorkOrderResponse,
   workOrders,
 } from "@shared/work";
+import { placedSecretReceiptSchema } from "@shared/workSecrets";
 import { z } from "zod";
 import { writePiece } from "../files/pieces";
 import { KeyedTurns } from "../keyedTurns";
@@ -146,14 +146,8 @@ const PLACED_KEPT_PARTS: ReadonlySet<string> = new Set([
   "work",
 ]);
 
-/** One Secrets receipt as a task here keeps it: the closed receipt shape, so no value fits. */
-const keptSecretReceiptSchema = z.strictObject({
-  request: z.string().min(1),
-  state: secretStateSchema,
-  exitCode: z.number().int().optional(),
-  reason: z.literal("confirmation").optional(),
-});
-export type KeptSecretReceipt = z.infer<typeof keptSecretReceiptSchema>;
+/** One Secrets receipt as a task here keeps it: the route's closed receipt shape, so no value fits. */
+export type KeptSecretReceipt = z.infer<typeof placedSecretReceiptSchema>;
 
 export class PlacedTasks {
   readonly tasksDir: string;
@@ -696,7 +690,7 @@ export class PlacedTasks {
     }
     if (!Array.isArray(raw)) return [];
     return raw.flatMap((row) => {
-      const receipt = keptSecretReceiptSchema.safeParse(row);
+      const receipt = placedSecretReceiptSchema.safeParse(row);
       return receipt.success ? [receipt.data] : [];
     });
   }
@@ -706,7 +700,7 @@ export class PlacedTasks {
     const { root } = this.folders(task);
     if (!existsSync(root)) return;
     const file = join(root, "secret-receipts.json");
-    const rows = receipts.map((receipt) => keptSecretReceiptSchema.parse(receipt));
+    const rows = receipts.map((receipt) => placedSecretReceiptSchema.parse(receipt));
     const temporary = `${file}.next`;
     writeFileSync(temporary, `${JSON.stringify(rows)}\n`, { mode: 0o600 });
     renameSync(temporary, file);

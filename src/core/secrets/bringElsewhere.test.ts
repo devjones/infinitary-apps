@@ -480,8 +480,45 @@ describe("a bring from a computer that runs work whose tool needs a kept key", (
       });
       expect(leaks(shown, UNLOCK)).toBe(false);
       expect(leaks(JSON.stringify(f.route), OTHER)).toBe(false);
+      expect(leaks(f.saved(), UNLOCK)).toBe(false);
       await f.settled();
       // The private copies the tool ran from are gone once the bring ended.
+      await vi.waitFor(() => expect(readdirSync(f.keysRuns)).toEqual([]), SETTLED);
+    },
+  );
+
+  it(
+    "keeps a waiting bring's card as asked when the same id asks again with a kept key",
+    BUDGET,
+    async () => {
+      const f = await fixture({ keys: true });
+      await f.owner.putSecret("unlock", "Vault unlock", Buffer.from(UNLOCK), {
+        discoverable: true,
+      });
+      const av = tool(f.there, "av", `printf 'DEPLOY_TOKEN=${MARKER}\\0'`);
+      expect(
+        await f.command.bring(
+          bring({ run: [av], folder: f.there }, { secrets: [{ name: "DEPLOY_TOKEN" }] }, "keyed"),
+        ),
+      ).toEqual({
+        bring: "keyed",
+        state: "waiting",
+      });
+      expect(await f.command.bring(keyedBring(av, f.there))).toEqual({
+        bring: "keyed",
+        state: "waiting",
+      });
+      await f.settled();
+
+      // The press runs the bring its card showed, with no key.
+      const { pass } = f.offer();
+      expect(await f.brings.bringInto({ pass, picked: ["s1"] })).toEqual({ brought: true });
+      expect(runs(f.there)).toBe(1);
+      expect(keyAnswers(f.route)).toEqual([]);
+      expect(deliveries(f.route).map((one) => one.result)).toEqual([
+        { values: { DEPLOY_TOKEN: { value: Buffer.from(MARKER).toString("base64") } } },
+      ]);
+      await f.settled();
       await vi.waitFor(() => expect(readdirSync(f.keysRuns)).toEqual([]), SETTLED);
     },
   );

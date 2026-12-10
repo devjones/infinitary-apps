@@ -14,7 +14,11 @@ import type { SourceOutput } from "../secrets/bringOutput";
 import { type BringRead, readBrought } from "../secrets/bringRead";
 import { bindSource } from "../secrets/bringSource";
 import { SECRET_BRING_WORDS } from "../secrets/commandWords";
-import { type PreparedRecipient, prepareRecipient } from "../secrets/recipient";
+import {
+  type PreparedRecipient,
+  prepareRecipient,
+  type RecipientFacts,
+} from "../secrets/recipient";
 import { SECRET_REQUEST_LIFETIME_MS } from "../secrets/requests";
 
 /** How this computer reaches the home's brings for one task: the work request, nothing else. */
@@ -83,15 +87,8 @@ export class SecretBringsThere implements Required<SecretBringCommand> {
     if (copied.from.uses && keysDir) {
       if (bound.kind !== "run") return unavailable(SECRET_BRING_WORDS.unlockUnavailable);
       unlock = await this.bindUnlock(bound.argv, bound.folder, copied.from.uses, keysDir);
-      const facts = unlock?.recipient.facts;
       // The program the keys go to is the one the card shows.
-      if (
-        !unlock ||
-        facts?.executable.path !== bound.program.path ||
-        facts.executable.sha256 !== bound.program.sha256 ||
-        facts.interpreter?.path !== bound.interpreter?.path ||
-        facts.interpreter?.sha256 !== bound.interpreter?.sha256
-      ) {
+      if (!unlock || !sameProgram(bound, unlock.recipient.facts)) {
         await unlock?.recipient.dispose().catch(() => undefined);
         return unavailable(SECRET_BRING_WORDS.unlockUnavailable);
       }
@@ -115,8 +112,9 @@ export class SecretBringsThere implements Required<SecretBringCommand> {
       await unlock?.recipient.dispose().catch(() => undefined);
       throw new Error("The home answered a bring with something else.");
     }
-    // A bring already waiting keeps the recipient its card was made from.
-    if (unlock && (answer.bring.state !== "waiting" || this.unlocks.has(copied.id)))
+    // A bring already waiting here keeps the recipient its card was made from,
+    // or none: a press on that card must not find one bound for another ask.
+    if (unlock && (answer.bring.state !== "waiting" || this.following.has(copied.id)))
       await unlock.recipient.dispose().catch(() => undefined);
     else if (unlock) this.unlocks.set(copied.id, unlock);
     if (answer.bring.state === "waiting") this.follow(copied.id);
@@ -179,10 +177,11 @@ export class SecretBringsThere implements Required<SecretBringCommand> {
           if (!("run" in answer) || ran.has(answer.run.run)) continue;
           ran.add(answer.run.run);
           const unlock = this.unlocks.get(id);
-          // A program bound for kept keys runs only with them, and nothing else runs for it.
+          // A program bound for kept keys runs only with them, only for the
+          // card it was bound for, and nothing else runs for it.
           const result: Delivered =
             unlock || answer.run.keys
-              ? unlock && answer.run.keys
+              ? unlock && answer.run.keys && sameProgram(answer.run.source, unlock.recipient.facts)
                 ? await this.runWithKeys(answer.run, answer.run.keys, unlock)
                 : { ended: "changed" }
               : await this.read(answer.run);
@@ -257,6 +256,24 @@ export class SecretBringsThere implements Required<SecretBringCommand> {
     ).catch(() => ({ failed: {} }) as const);
     return encoded(read);
   }
+}
+
+/**
+ * Whether the recipient bound here is the program a card's source names, as
+ * the home compares them (`prepareBringUnlock`).
+ */
+function sameProgram(source: Run["source"], facts: RecipientFacts): boolean {
+  return (
+    source.kind === "run" &&
+    facts.executable.path === source.program.path &&
+    facts.executable.sha256 === source.program.sha256 &&
+    facts.interpreter?.path === source.interpreter?.path &&
+    facts.interpreter?.sha256 === source.interpreter?.sha256 &&
+    facts.interpreter?.arg === source.interpreter?.arg &&
+    facts.cwd === source.folder &&
+    facts.argv.length === source.argv.length &&
+    facts.argv.every((arg, index) => arg === source.argv[index])
+  );
 }
 
 /** A read as it crosses: each value in base64, its buffer filled with zeros. */

@@ -168,6 +168,33 @@ describe("a work computer's Secrets receipts across a restart there", () => {
   );
 
   it(
+    "answers the home's own ending of a use left waiting when only that computer started again",
+    BUDGET,
+    async () => {
+      const h = home();
+      await h.settings.put(INPUT);
+      const work = workComputer();
+      const run = await program();
+      const asked = await work.command(h.settings).inject(run.use("deploy-cut-off"));
+      expect(asked.state).toBe("waiting");
+
+      // That computer started again while the home ran on: the home withdrew the use.
+      h.settings.elsewhereGone({ task: TASK, computer: BUILD_MAC.id });
+      const again = work.command(h.settings);
+      await vi.waitFor(
+        async () =>
+          expect(await again.status(asked.request)).toEqual({
+            request: asked.request,
+            state: "cancelled",
+          }),
+        SETTLED,
+      );
+      expect(again.receipts()).toEqual([{ request: asked.request, state: "cancelled" }]);
+      expect(await run.received()).toBe("");
+    },
+  );
+
+  it(
     "reads a use still waiting when that computer stopped as the home's journal reads one",
     BUDGET,
     async () => {

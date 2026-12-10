@@ -51,7 +51,7 @@ export const secretRecipientFactsSchema = z.strictObject({
 });
 
 /** A use's receipt as the home answers it there: its request and state, never a value. */
-const placedSecretReceiptSchema = z.strictObject({
+export const placedSecretReceiptSchema = z.strictObject({
   request: z.string().min(1),
   state: secretStateSchema,
   exitCode: z.number().int().optional(),
