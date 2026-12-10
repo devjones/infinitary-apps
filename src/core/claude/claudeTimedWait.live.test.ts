@@ -13,6 +13,7 @@ import { Ticker } from "../orchestrator/ticker";
 import { renderWake } from "../orchestrator/wakes";
 import type { ModelSession, SessionEvent, SessionSpec } from "../session/session";
 import { UsageStore } from "../storage/usageStore";
+import { CrewActions } from "../tasks/crewActions";
 import { CLAUDE_MODEL_PROVIDER } from "./claudeQueryCore";
 import { defaultClaudeConfigDir } from "./claudeQuota";
 import { clientTranscriptAt, encodeClaudeProjectDir } from "./claudeTranscript";
@@ -390,7 +391,8 @@ describe.runIf(LIVE)("a Claude crewmate that waits for time, on this login", () 
  * that is neither the brief, the look nor the wake is recorded and never
  * sent, and fails the run. The fill scenarios send one look for the
  * change's own watched checks and one for the first mate's hold, each right
- * after a brief. The lifetime scenario runs one short turn on the default
+ * after a brief. Every look leaves the task's Now line, read from the real
+ * client's transcript, on the brief's words. The lifetime scenario runs one short turn on the default
  * lifetime and one with five-minute caching forced.
  *
  * OPT-IN ONLY (`INFINITARY_CLAUDE_QUIET_LOOK_LIVE=1`), never in CI: a wait
@@ -490,6 +492,16 @@ function quietLookHarness(options: {
   const ledger = new UsageStore(harness.db);
   const transcript = () =>
     mainEntries(session ? clientTranscriptAt(configDir, cwd, session.sessionId) : null);
+  // The task's Now line as the app reads it, from the real client's own transcript.
+  const actions = new CrewActions({
+    recordDirOf: () => "",
+    currentSession: () => (session ? clientTranscriptAt(configDir, cwd, session.sessionId) : null),
+    appTools: new Set(),
+  });
+  const nowLine = (taskId: string) => {
+    const record = harness.tasks.get(taskId);
+    return (record && actions.said(record)?.text) ?? null;
+  };
   const cleanup = async () => {
     harness.supervisor.watch.stopWatchdog();
     session?.dispose();
@@ -511,7 +523,7 @@ function quietLookHarness(options: {
     }
   };
   clientClock.start();
-  return { ...harness, turns, starts, ledger, transcript, cleanup, cwd: () => cwd };
+  return { ...harness, turns, starts, ledger, transcript, nowLine, cleanup, cwd: () => cwd };
 }
 
 describe.runIf(QUIET_LOOK_LIVE)("the quiet look on a real Claude crewmate, on this login", () => {
@@ -626,8 +638,10 @@ describe.runIf(QUIET_LOOK_LIVE)("the quiet look on a real Claude crewmate, on th
           idleSince: record()?.idleSince ?? null,
           recoveryRung: record()?.recoveryRung ?? null,
           reports: tasks.reportEntries(taskId).length,
+          now: h.nowLine(taskId),
         });
         const before = kept();
+        expect(before.now).not.toBeNull();
         let afterLook: ReturnType<typeof kept> | undefined;
         let released = false;
         supervisor.watch.startWatchdog(ticker);
@@ -766,8 +780,10 @@ describe.runIf(QUIET_LOOK_LIVE)("the quiet look on a real Claude crewmate, on th
           recoveryRung: record()?.recoveryRung ?? null,
           reports: h.tasks.reportEntries(taskId).length,
           steers: h.tasks.timeline(taskId).filter((event) => event.kind === "steered").length,
+          now: h.nowLine(taskId),
         });
         const before = kept();
+        expect(before.now).not.toBeNull();
         ahead = started + 54 * 60_000 - Date.now();
         h.supervisor.watch.sendQuietLooks();
         await until(

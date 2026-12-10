@@ -199,16 +199,23 @@ describe("the quiet look (docs/report-sort.md)", () => {
     expect(h.kept()).toEqual(before);
   });
 
-  it("drops a look an update paused, with the row that would carry it on", async () => {
+  it("drops a look an update paused, leaving no row, note, feed line or restart watch", async () => {
     const h = await waiting();
     const before = h.kept();
     const ops = h.ops.length;
+    const timeline = h.tasks.timeline(h.taskId).length;
+    const events = h.events.length;
     h.crewmate.stopSafely = async () => "stopped";
     await h.tick(minutes(54));
     expect(h.looks()).toHaveLength(1);
-    void h.supervisor.updates.saveForUpdate();
+    const saving = h.supervisor.updates.saveForUpdate();
     await settle();
+    expect(h.inbox.allFor(h.taskId).filter((row) => row.facts?.kind === "turn-resumed")).toEqual(
+      [],
+    );
     await endTurn(h.crewmate, h.taskId, "Waiting.");
+    expect(await saving).toBe("saved");
+    expect(h.supervisor.updates.resumingAfterUpdate()).toEqual([]);
     h.supervisor.updates.releaseUpdate();
     await settle();
 
@@ -216,6 +223,8 @@ describe("the quiet look (docs/report-sort.md)", () => {
     expect(h.crewmate.promptCalls).toHaveLength(2);
     expect(h.kept()).toEqual(before);
     expect(h.ops).toHaveLength(ops);
+    expect(h.tasks.timeline(h.taskId)).toHaveLength(timeline);
+    expect(h.events.slice(events).filter((event) => event.type === "firstmate_note")).toEqual([]);
   });
 
   it("goes from the home to a crewmate on a computer that runs work, read from the rows its events record", async () => {

@@ -271,6 +271,8 @@ export async function approved(
     guidance?: boolean;
     /** Run the app's own check watch, so the shared tick reads the pull request as the app does. */
     checkWatch?: boolean;
+    /** The home's usage ledger on the harness's database, which the quiet look reads. */
+    usageLedger?: import("./crewHarness").SetupExtras["usageLedger"];
     /**
      * The task was filed, as a follow-up is, with a goal and no recorded
      * words of the captain's, then started (INF-4072 finding 1).
@@ -396,6 +398,7 @@ export async function approved(
     openChange: (id, input) => service().publication.open(id, input),
     checkChange: (id, input) => service().checkTool.checkForCrew(id, input),
     ...(where.checkWatch ? { readCheckWatch: (id) => service().checks.readWatched(id) } : {}),
+    ...(where.usageLedger ? { usageLedger: where.usageLedger } : {}),
     ...(where.guidance ? { runbooks: bundledRunbooks() } : {}),
     ...(where.hasRunningJobs ? { hasRunningJobs: where.hasRunningJobs } : {}),
   });

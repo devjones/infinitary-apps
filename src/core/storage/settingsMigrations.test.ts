@@ -337,11 +337,10 @@ describe("migration 136 (a pushed reading's extra usage, INF-4104 piece 1)", () 
 
 // docs/saved-data-compatibility.md, "A request's cache lifetime and start": null on every
 // earlier row, written by UsageStore.record, and dropping the three columns reverses it.
-describe("the quiet look's ledger columns (the newest migration)", () => {
+describe("migration 173 (the quiet look's ledger columns)", () => {
   it("adds the nullable columns, keeps every earlier row null, records a look's row, and reverses", () => {
     const dir = tmpUserData();
-    const newest = ALL_VERSIONS.length;
-    const before = openDatabase(dir, newest - 1);
+    const before = openDatabase(dir, 172);
     const columnsBefore = columnNames(before, "usage_events");
     expect(columnsBefore).not.toContain("cache_lifetime");
     before

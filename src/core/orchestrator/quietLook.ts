@@ -46,8 +46,9 @@ export type QuietLookFacts = {
   /**
    * Something else moves or holds the task, so a look would be news or
    * would wait: a turn or continuation runs, a steer is parked, a row waits
-   * on its lane, it is stopped or in the backlog, an account or cost limit
-   * holds it, or its computer is out of reach or waits for an update.
+   * on its lane, it is stopped or in the backlog, its approved builder rests,
+   * an account or cost limit holds it, or its computer is out of reach or
+   * waits for an update.
    */
   held: boolean;
   /** The task's newest ledger rows, newest first (`UsageStore.cacheReadings`). */
@@ -208,6 +209,12 @@ export type QuietLookHost = {
    * from delivering now.
    */
   laneHeld(taskId: string): boolean;
+  /**
+   * Its approved builder rests with no conversation open (`CrewFacts.laneRest`):
+   * the checks' clean end goes to its timeline, never to a conversation, so
+   * no wake is coming that a look could keep the cache for.
+   */
+  rests(taskId: string): boolean;
   /** A review task bypasses supervision and keeps no wait of its own. */
   bypassesSupervision(taskId: string): boolean;
   /** The host's own steer on the task's lane. */
@@ -226,7 +233,8 @@ export function quietLookFacts(host: QuietLookHost, record: TaskRecord): QuietLo
     (runtime?.queuedSteers.length ?? 0) > 0 ||
     (runtime?.unreadSteers.length ?? 0) > 0 ||
     host.inbox.allFor(record.id).length > 0 ||
-    host.laneHeld(record.id);
+    host.laneHeld(record.id) ||
+    host.rests(record.id);
   let readings: readonly CacheReading[] | undefined;
   return {
     ...(wait ? { wait } : {}),
