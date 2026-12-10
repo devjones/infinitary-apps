@@ -264,8 +264,6 @@ describe("Critique on a ready plan card", () => {
     expect(critiqueActionFor({ ...run, state: "running" }, "v1")).toBeUndefined();
   });
 
-  // Review of #426's change, F1: a critique that reports with no typed
-  // verdict must not leave the card without Critique for good.
   it("closes a critique that reports no verdict as not run, and offers Critique again", async () => {
     const h = await planned();
     h.press();
@@ -287,7 +285,6 @@ describe("Critique on a ready plan card", () => {
     );
   });
 
-  // F2: a start that ends without a critique task, thrown or not, says so.
   it("marks the critique not run when its start ends without starting one", async () => {
     const h = await planned();
     const start = vi
@@ -304,7 +301,6 @@ describe("Critique on a ready plan card", () => {
     expect(h.shown()?.actions.filter((action) => action.critique)).toHaveLength(1);
   });
 
-  // F4: a yes the plan card marks stays bound to the card's offer after the Critique line redraws it.
   it("keeps the card's marked yes on the offer the redrawn card shows", async () => {
     const h = await planned({
       ...PLAN,
@@ -322,7 +318,6 @@ describe("Critique on a ready plan card", () => {
     expect(offerOf()).toMatchObject({ offer: h.shown()?.offerId, action: "build" });
   });
 
-  // F3: a critique the first mate starts on a named model refuses, as a review does, when nothing serves that model.
   it("starts no critique on a model no sign-in serves", async () => {
     const h = await planned();
     const plannerKey = h.tasks.get(h.taskId)?.key || h.taskId;
