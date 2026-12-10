@@ -10,6 +10,7 @@ import { tailscaleTargetsOf } from "@shared/tailscale";
 import { afterEach, describe, expect, it } from "vitest";
 import { claimedPort } from "../../../tests/helpers/claimedPort";
 import { writeTailscaleStandIn } from "../../../tests/helpers/tailscaleStandIn";
+import { DialStoppedError } from "../devices/dial";
 import { createKeyIdentity } from "../devices/identity";
 import { type ClientTailscaleDialer, createClientTailscaleDialer } from "../tailscale/clientDialer";
 import {
@@ -87,32 +88,42 @@ async function silentAt(port: number): Promise<void> {
 }
 
 describe("the reach check before a move", () => {
-  // The managed switch closes the two independent TLS owners before a move freezes.
-  it("closes the old home's pending probe when policy suspends it", async () => {
-    const port = await claimedPort();
-    const server = createServer();
-    servers.push(server);
-    await new Promise<void>((resolve) => server.listen(port, "127.0.0.1", resolve));
-    const accepted = once(server, "connection");
-    const policy = new AbortController();
-    const probe = pinnedReach(
-      `127.0.0.1:${port}`,
-      createKeyIdentity("New home").pin,
-      5_000,
-      policy.signal,
-    );
-    void probe.catch(() => {});
-    const [socket] = (await accepted) as [Socket];
-    try {
-      await once(socket, "data");
-      const closed = once(socket, "close");
-      policy.abort();
-      await expect(probe).rejects.toMatchObject({ name: "AbortError" });
-      await closed;
-    } finally {
-      socket.destroy();
-    }
-  });
+  // The approved remote-off plan closes pending probes. Ordinary connection cancellation
+  // keeps the error type used when the person chooses another address (outside request #386).
+  it.each([false, true])(
+    "closes the old home's pending probe on cancellation (managed: %s)",
+    async (managed) => {
+      const port = await claimedPort();
+      const server = createServer();
+      servers.push(server);
+      await new Promise<void>((resolve) => server.listen(port, "127.0.0.1", resolve));
+      const accepted = once(server, "connection");
+      const policy = new AbortController();
+      const probe = pinnedReach(
+        `127.0.0.1:${port}`,
+        createKeyIdentity("New home").pin,
+        5_000,
+        policy.signal,
+      );
+      void probe.catch(() => {});
+      const [socket] = (await accepted) as [Socket];
+      try {
+        await once(socket, "data");
+        const closed = once(socket, "close");
+        if (managed) {
+          const refusal = new Error(REMOTE_ACCESS_DISABLED);
+          policy.abort(refusal);
+          await expect(probe).rejects.toBe(refusal);
+        } else {
+          policy.abort();
+          await expect(probe).rejects.toBeInstanceOf(DialStoppedError);
+        }
+        await closed;
+      } finally {
+        socket.destroy();
+      }
+    },
+  );
 
   it("retires a pending bind and closes an accepted TLS handshake at the destination", async () => {
     const port = await claimedPort();

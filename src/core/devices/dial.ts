@@ -233,7 +233,7 @@ export function pinnedSocket(
 ): Promise<TLSSocket> {
   if (options.signal?.aborted) {
     if ("stream" in target) target.stream.destroy();
-    return Promise.reject(options.signal.reason);
+    return Promise.reject(dialStopReason(options.signal));
   }
   const signal = options.signal && AbortSignal.any([options.signal]);
   const address = "address" in target ? addressOf(target.address) : null;
@@ -269,7 +269,7 @@ export function pinnedSocket(
       reject(error);
     };
     const abort = () => {
-      if (signal) failed(signal.reason);
+      if (signal) failed(dialStopReason(signal));
     };
     signal?.addEventListener("abort", abort, { once: true });
     socket.once("close", () => {
@@ -333,7 +333,7 @@ async function pinnedFirst(
     try {
       return await pinnedSocket({ address: at }, homeKey, device, options);
     } catch (error) {
-      options.signal?.throwIfAborted();
+      checkDialStop(options.signal);
       if (error instanceof HomeKeyMismatchError) mismatch = error;
       else last = error;
     }
