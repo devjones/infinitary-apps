@@ -228,14 +228,8 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     ),
   },
   "src/core/axi/appToolAnswers.ts": {
-    TASK_KEY_FIELD_LIMIT: physical(
-      "longer fields are named in omitted with their character size and read whole via tasks --key <KEY> --field <name>",
-    ),
-    TASK_KEY_GOAL_LIMIT: physical(
-      "a longer goal is named in omitted with its character size and read whole via tasks --key <KEY> --field goal",
-    ),
-    TASK_CARD_BODY_LIMIT: physical(
-      "card bodies past it are omitted with their size and read whole via tasks --card <id>, --field card_words, --field card, or --field resolution",
+    SHELL_WHOLE_MAX_CHARACTERS: physical(
+      "a task key overview past it names its longest fields in omitted with their character size, each read whole via tasks --key <KEY> --field <name>",
     ),
     RATE_LIMIT_LOW_WATERMARK: physical(
       "only hides plentiful rateLimit metadata on command output; remaining below it is always shown and direct tools keep the full header",

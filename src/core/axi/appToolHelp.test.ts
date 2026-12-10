@@ -1,6 +1,7 @@
 import { decode } from "@toon-format/toon";
 import { describe, expect, it } from "vitest";
 import { crewmateToolsFor } from "../pi/crewmateTaskTools";
+import { SHELL_WHOLE_MAX_CHARACTERS } from "./appToolAnswers";
 import {
   type AppToolConnection,
   appToolAxi,
@@ -31,14 +32,6 @@ const COMMAND_SPECS: readonly BridgeToolSpec[] = withAppToolWords("commands", ()
     description: tool.description,
     parameters: tool.parameters as unknown as JsonSchema,
   }));
-
-/**
- * The shell output a crewmate's model reads whole: Claude Code's Bash tool
- * cuts output past 30,000 characters (its BASH_MAX_OUTPUT_LENGTH default,
- * which the app does not raise), below Pi's shell, which keeps 32,768
- * (`OUTPUT_CAP` in src/core/jobs/jobManager.ts).
- */
-const SHELL_OUTPUT_READ_WHOLE = 30_000;
 
 type FlagEntry = {
   field?: string;
@@ -353,7 +346,7 @@ describe("task command help gives back what each typed tool's schema gives", () 
   it("lists every verb's flags, shapes and fields in one read of each command's help, short enough to read whole", async () => {
     for (const def of APP_TOOL_COMMANDS) {
       const text = await helpText(def.command, ["--help"]);
-      expect(text.length, `${def.command} --help`).toBeLessThan(SHELL_OUTPUT_READ_WHOLE);
+      expect(text.length, `${def.command} --help`).toBeLessThan(SHELL_WHOLE_MAX_CHARACTERS);
       const top = decode(text) as {
         forms?: unknown;
         commands?: ({ command: string } & VerbHelp)[];
