@@ -149,6 +149,9 @@ Pour ouvrir la carte d’une partie, cliquez dessus, ou atteignez-la au clavier 
 Une tâche de votre réserve dont les parties font le travail ne vous demande jamais son propre **Démarrer**.
 Le haut de son onglet **Infos** dit plutôt ce qu’attendent ses parties, par exemple « Sa dernière partie attend que vous appuyiez sur Démarrer », et la tâche se ferme d’elle-même une fois ses parties closes.
 
+Quand vous approuvez un plan de deux parties ou plus qui ne se trouve sous aucune autre tâche, ses parties sont classées sous le plan lui-même.
+Le plan reste fermé comme répondu, et l’épingler garde ses parties ouvertes ensemble sous lui dans **Épinglées**.
+
 ## Étiquettes {#tags}
 
 Une tâche peut porter une ou plusieurs des étiquettes de son projet, comme bogue ou fonctionnalité.

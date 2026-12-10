@@ -736,6 +736,32 @@ describe("a pinned task's parts in Pinned (INF-3512)", () => {
     expect(listed(both, "pinned")?.at(-1)).toEqual(["FI3-1363", 1]);
     expect(both.has("landed")).toBe(false);
   });
+
+  // The Dec 9 product audit's finding 5: a parentless plan files its parts under
+  // itself, so pinning the plan, closed as answered, pins the stream.
+  it("lists a pinned plan closed as answered at the top of Pinned, its live parts under it", () => {
+    const plan = task({
+      id: "plan",
+      key: "FI3-1370",
+      title: "Plan the frame",
+      status: "done",
+      activity: null,
+      closedReason: "answered",
+      closedAt: 300,
+      createdAt: 30,
+      pinnedAt: 700,
+    });
+    const building = { ...devices, id: "pp1", key: "FI3-1371", parentId: "plan" };
+    const queued = { ...later, id: "pp2", key: "FI3-1372", parentId: "plan" };
+    const rows = rowsOf(board({ tasks: [plan, building, queued, other] }), noFilter);
+    expect(listed(rows, "pinned")).toEqual([
+      ["FI3-1370", 0],
+      ["FI3-1371", 1],
+      ["FI3-1372", 1],
+    ]);
+    expect(rows.has("landed")).toBe(false);
+    expect(listed(rows, "working")).toEqual([["FI3-1400", 0]]);
+  });
 });
 
 // INF-3750's option B, which the captain chose to start: the first board read

@@ -149,6 +149,9 @@ Um die Karte eines Teils zu öffnen, klicke auf den Teil oder gehe mit der Tasta
 Eine Aufgabe in deinem Backlog, deren Teile die Arbeit erledigen, wartet nie auf ihr eigenes **Starten**.
 Oben auf ihrem Tab **Info** steht stattdessen, worauf ihre Teile warten, etwa „Ihr letzter Teil wartet auf dein Starten“, und die Aufgabe schließt sich von selbst, sobald ihre Teile geschlossen sind.
 
+Wenn du einen Plan mit zwei oder mehr Teilen freigibst, der unter keiner anderen Aufgabe steht, werden seine Teile unter dem Plan selbst abgelegt.
+Der Plan bleibt als beantwortet geschlossen, und wenn du ihn anheftest, bleiben seine offenen Teile unter ihm in **Angeheftet** zusammen.
+
 ## Tags {#tags}
 
 Eine Aufgabe kann beliebige Tags ihres Projekts tragen, etwa Fehler oder Funktion.

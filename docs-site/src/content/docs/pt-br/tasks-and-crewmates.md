@@ -149,6 +149,9 @@ Para abrir o cartão de uma parte, clique nela, ou chegue até ela pelo teclado 
 Uma tarefa do seu backlog cujas partes fazem o trabalho nunca pede o próprio **Iniciar**.
 Em vez disso, o topo da aba **Info** dela diz o que as partes aguardam, como "A última parte dela aguarda você tocar em Iniciar", e a tarefa se encerra sozinha quando as partes dela se encerrarem.
 
+Quando você aprova um plano de duas ou mais partes que não está sob nenhuma outra tarefa, as partes dele são registradas sob o próprio plano.
+O plano continua encerrado como respondido, e fixá-lo mantém as partes abertas dele juntas sob ele em **Fixadas**.
+
 ## Etiquetas {#tags}
 
 Uma tarefa pode levar qualquer uma das etiquetas do projeto dela, como bug ou recurso.

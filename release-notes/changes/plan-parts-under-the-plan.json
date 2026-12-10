@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "plan-parts-under-the-plan",
+      "kind": "improvement",
+      "area": "tasks",
+      "title": "An approved plan keeps its parts under it",
+      "body": "When you approve a plan of two or more parts that sits under no other task, its parts are now filed under the plan itself instead of each standing alone in Tasks. Pin the plan and its open parts list together under it in Pinned. A plan that already sits under a task still files its parts there, and a part in another project stays in that project.",
+      "noPicture": "No row is drawn differently: parts already list under a pinned task, and this change only makes the plan their parent.",
+      "docsSite": ["tasks-and-crewmates"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

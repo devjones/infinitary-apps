@@ -149,6 +149,9 @@ Para abrir la tarjeta de una parte, haz clic en ella, o llega a ella con el tecl
 Una tarea de tus pendientes cuyas partes hacen el trabajo nunca te pide su propio **Iniciar**.
 En su lugar, lo alto de su pestaña **Info** dice qué esperan sus partes, como «Su última parte espera que presiones Iniciar», y la tarea se cierra sola cuando se cierran sus partes.
 
+Cuando apruebas un plan de dos o más partes que no está bajo ninguna otra tarea, sus partes se archivan bajo el propio plan.
+El plan sigue cerrado como respondido, y al fijarlo sus partes abiertas quedan juntas debajo de él en **Fijadas**.
+
 ## Etiquetas {#tags}
 
 Una tarea puede llevar cualquiera de las etiquetas de su proyecto, como error o función.
