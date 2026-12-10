@@ -18,6 +18,7 @@ import {
 } from "../scripts/heavy-run-place";
 import { jobCores, jobMemory } from "../scripts/job-cores";
 import { recordProof, workingTree } from "../scripts/rebase-recheck";
+import { vitestArgsSize } from "../scripts/vitest-run";
 import { AXI_ADDRESS_ENV, AXI_KEY_ENV, AXI_VERSION_ENV } from "../src/core/axi/channel";
 import { hostEnv } from "../src/core/hostEnv";
 import { loadGroupExists } from "../src/core/placed/loadLine";
@@ -588,6 +589,126 @@ describe("repo checks and local Vitest runs in this computer's load line", () =>
     } finally {
       run.child.kill("SIGKILL");
     }
+  });
+
+  // INF-11500: a self-placing run held its place with a group that ran only `cat`, so the line
+  // measured about 3 MB there and reserved the whole declaration beside work it already read as
+  // used. The run's own work is now the hold's program, in the group the line measures.
+  it("a self-placing run does its work as its own hold's program, in the held process group", async () => {
+    const { line, shell, runs } = await computerLine();
+    line.observe(reading, null);
+    const program = `
+import { execFileSync } from "node:child_process";
+import { takeHeavyRunPlace, thisRun } from ${JSON.stringify(module)};
+const place = await takeHeavyRunPlace("build", { rerun: thisRun(), log: (line) => console.log(line) });
+const group = execFileSync("ps", ["-o", "pgid=", "-p", String(process.pid)], { encoding: "utf8" }).trim();
+console.log(JSON.stringify({ hold: place.hold, needs: place.needs, group: Number(group) }));
+process.stdin.resume();
+`;
+    const run = start(process.execPath, ["--input-type=module", "-e", program], shell("own-build"));
+    try {
+      await expect.poll(run.output).toContain('"group"');
+      const answer = JSON.parse(
+        run
+          .output()
+          .split("\n")
+          .find((text) => text.startsWith("{")) as string,
+      );
+      const [held] = line.forTask("own-build").groups();
+      expect(held?.state).toBe("running");
+      expect(answer).toEqual({ hold: held?.id, needs: HEAVY_RUN_NEEDS.build, group: held?.pid });
+      expect(runs()).toEqual([
+        { taskId: "own-build", state: "running", demand: declared("build") },
+      ]);
+      // The asking process and its payload each say their part once.
+      expect(run.output().split(heavyRunWords.asking("build")).length).toBe(2);
+      expect(run.output().split(heavyRunWords.admitted("build")).length).toBe(2);
+      // Stopping the asking process ends the payload and gives the place back.
+      run.child.kill("SIGKILL");
+      await run.exited;
+      await expect.poll(runs).toEqual([]);
+    } finally {
+      run.child.kill("SIGKILL");
+    }
+  });
+
+  it("pnpm test asks the line before Vitest starts and runs Vitest as its hold's program", {
+    timeout: COLD_VITEST_BUDGET_MS,
+  }, async () => {
+    const { line, shell, runs } = await computerLine();
+    const needs = vitestRunNeeds(1).needs;
+    const env: NodeJS.ProcessEnv = {
+      ...shell("pnpm-test"),
+      TMPDIR: scratchDir("infinitary-heavy-vitest-tmp-"),
+    };
+    delete env.INFINITARY_UNIT_TEMP_ROOT_OWNED;
+    const vitestIn = (group: number) =>
+      execFileSync("ps", ["-axo", "pgid=,command="], { encoding: "utf8" })
+        .split("\n")
+        .map((row) => row.trim().split(/\s+(.*)/s))
+        .some(
+          ([pgid, command]) =>
+            Number(pgid) === group &&
+            command?.startsWith(`${process.execPath} `) &&
+            command.includes("vitest.mjs run"),
+        );
+    const run = start(
+      process.execPath,
+      [join(repoRoot, "scripts", "vitest-run.ts"), "tests/job-cores.test.ts"],
+      env,
+    );
+    try {
+      await expect
+        .poll(runs)
+        .toEqual([{ taskId: "pnpm-test", state: "waiting", demand: declared("vitest", needs) }]);
+      const [waiting] = line.forTask("pnpm-test").groups();
+      // Waiting, the run holds no Vitest: its group has only the waiting wrapper.
+      expect(vitestIn(waiting?.pid as number)).toBe(false);
+      expect(run.output()).toContain(heavyRunWords.asking("vitest", needs));
+      line.observe(reading, null);
+      let seen = false;
+      await expect
+        .poll(
+          () => {
+            const [held] = line.forTask("pnpm-test").groups();
+            seen ||= held !== undefined && vitestIn(held.pid);
+            return seen || runs().length === 0;
+          },
+          { interval: 50 },
+        )
+        .toBe(true);
+      expect(await run.exited).toBe(0);
+      expect(seen).toBe(true);
+      await expect.poll(runs).toEqual([]);
+      expect(run.output()).toContain(heavyRunWords.admitted("vitest", needs));
+    } finally {
+      run.child.kill("SIGKILL");
+    }
+  });
+
+  it("pnpm test sizes its place from the test files its arguments name", () => {
+    expect(vitestArgsSize(["tests/job-cores.test.ts"], repoRoot)).toEqual({ files: 1 });
+    expect(
+      vitestArgsSize(
+        [
+          "tests/job-cores.test.ts",
+          "-t",
+          "a name",
+          "--project=unit",
+          "tests/heavy-run-place.test.ts",
+        ],
+        repoRoot,
+      ),
+    ).toEqual({ files: 2 });
+    // A directory, a name filter or no filter can match any number of files.
+    expect(vitestArgsSize(["tests"], repoRoot).files).toBe(Number.POSITIVE_INFINITY);
+    expect(vitestArgsSize(["job-cores"], repoRoot).files).toBe(Number.POSITIVE_INFINITY);
+    expect(vitestArgsSize(["--project", "unit"], repoRoot).files).toBe(Number.POSITIVE_INFINITY);
+    expect(vitestArgsSize(["--maxWorkers", "1"], repoRoot)).toEqual({
+      files: Number.POSITIVE_INFINITY,
+      maxWorkers: 1,
+    });
+    expect(vitestArgsSize(["--maxWorkers=50%"], repoRoot).maxWorkers).toBeUndefined();
   });
 
   it("a nested repo check or vitest run rides INFINITARY_LOAD_HOLD without asking the line, saying when an outside wrapper holds it", async () => {

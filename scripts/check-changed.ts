@@ -9,8 +9,10 @@ import {
   checkChangedLanes,
   checkChangedNeeds,
   HEAVY_RUN_NEEDS,
+  ownHoldPayload,
   passHold,
   takeHeavyRunPlace,
+  thisRun,
 } from "./heavy-run-place.ts";
 import { jobCores, jobMemory } from "./job-cores.ts";
 import { rebaseRecheck, recordProof, workingTree } from "./rebase-recheck.ts";
@@ -264,13 +266,15 @@ export function recheckSteps(recheck: { moved: boolean; changed: readonly string
 const TYPECHECK: Step = { label: "typecheck", command: "node", args: ["scripts/typecheck.ts", "--pretty"] };
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  // Its own hold's payload is this script started again, after these lines were already said.
+  const say = ownHoldPayload() ? () => {} : (line: string) => console.log(line);
   const { base, batch, unread } = changeBase();
   if (unread)
-    console.log(
+    say(
       `check:changed: could not list origin's batch and practice versions (${unread}), so only the batch branches this copy holds can move the base`,
     );
   if (batch)
-    console.log(
+    say(
       `check:changed: this branch is built on the batch or practice version ${batch.slice(0, 10)}, so every step measures from it, as the branch check does`,
     );
   const tree = workingTree();
@@ -283,11 +287,11 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const files = recheck.kind === "rebase" ? recheck.changed : all;
   const renderer = files.filter((file) => /^src\/renderer\/.*\.tsx?$/.test(file));
   const scripts = JSON.parse(readFileSync("package.json", "utf8")).scripts as Record<string, string>;
-  console.log(`check:changed: ${all.length} changed file(s)`);
-  if (recheck.kind === "full") console.log(`check:changed: full check, because ${recheck.reason}`);
+  say(`check:changed: ${all.length} changed file(s)`);
+  if (recheck.kind === "full") say(`check:changed: full check, because ${recheck.reason}`);
   else {
     const pass = `the pass at ${recheck.proof.slice(0, 10)}`;
-    console.log(
+    say(
       scope === "none"
         ? `check:changed: nothing changed since ${pass}, so that pass stands`
         : `check:changed: since ${pass} a rebase brought in only others' changes; ${
@@ -299,7 +303,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   }
   const biomeIncludes = JSON.parse(readFileSync("biome.json", "utf8")).files.includes as string[];
   const needs = checkChangedNeeds(scope, lintedFiles(files, biomeIncludes).length);
-  const place = needs ? await takeHeavyRunPlace("check-changed", { needs }) : { close() {} };
+  const place = needs ? await takeHeavyRunPlace("check-changed", { needs, rerun: thisRun() }) : { close() {} };
   try {
     if (scope !== "none") writeCompiledMessages();
     const steps: Step[] = [];
