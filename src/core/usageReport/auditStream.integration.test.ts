@@ -145,7 +145,12 @@ describe("the crew's browser on the audit stream", () => {
     const handle = { session: h.browsers.session, generation: 1 };
     expect(await h.browsers.takeControl("t1", handle)).toEqual({ ok: true });
     await page.load("https://bank.example.com/settings/password");
-    hostSaves(page, "https://bank.example.com/tax/1099.pdf", "1099.pdf", "%PDF-1.7 1099");
+    hostSaves(
+      page,
+      "https://bank.example.com/tax/form-1099.pdf",
+      "form-1099.pdf",
+      "%PDF-1.7 Form 1099",
+    );
     expect(await h.browsers.returnControl("t1", handle)).toEqual({ ok: true });
     await page.load("https://bank.example.com/statements?month=11");
 
@@ -185,10 +190,13 @@ describe("the crew's browser on the audit stream", () => {
       "host.name": "design-mac",
       "user.name": "ada",
     });
-    // Nothing the captain opened or downloaded while holding the browser.
+    // Nothing the captain opened or downloaded while holding the browser, and
+    // no key. The payload's audit IDs, hashes and timestamps are hex or decimal
+    // digits, so each marker holds a letter none of them can, or a random ID
+    // or clock reading would match it by chance.
     const sent = JSON.stringify(org.arrived);
     expect(sent).not.toContain("password");
-    expect(sent).not.toContain("1099");
+    expect(sent).not.toContain("form-1099");
     expect(sent).not.toContain("ya29.");
   });
 
