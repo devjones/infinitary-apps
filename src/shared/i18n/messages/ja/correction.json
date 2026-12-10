@@ -1,0 +1,17 @@
+{
+  "correctionEndedNoProject": "指定されたプロジェクトはもう利用できません。",
+  "correctionEndedNotNeeded": "この訂正には新しい常設の指示は必要ありません。",
+  "correctionEndedNotSaved": "選んだ指示を保存できませんでした。",
+  "correctionKept": "{project} 用に保存しました: {text}",
+  "correctionKeptHere": "このプロジェクト用に保存しました: {text}",
+  "correctionOfferCurrent": "現在の文言",
+  "correctionOfferDecline": "今回だけ",
+  "correctionOfferFromConversation": "メインの会話でのあなたの訂正から。",
+  "correctionOfferFromTask": "{task} でのあなたの訂正から。",
+  "correctionOfferKeep": "このプロジェクト用に保存",
+  "correctionOfferProposed": "提案する文言",
+  "correctionOfferQuestion": "この指示を {project} 用に保存しますか？",
+  "correctionOfferReword": "保存する前に文言を変えるには、返信してください。",
+  "correctionOfferTitle": "今後の作業のために保存しますか？",
+  "correctionOfferYourCorrection": "あなたの訂正"
+}

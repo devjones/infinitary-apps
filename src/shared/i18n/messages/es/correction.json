@@ -1,0 +1,17 @@
+{
+  "correctionEndedNoProject": "El proyecto indicado ya no está disponible.",
+  "correctionEndedNotNeeded": "Esta corrección no necesita una nueva instrucción permanente.",
+  "correctionEndedNotSaved": "No se pudo guardar la instrucción elegida.",
+  "correctionKept": "Guardada para {project}: {text}",
+  "correctionKeptHere": "Guardada para este proyecto: {text}",
+  "correctionOfferCurrent": "Redacción actual",
+  "correctionOfferDecline": "Solo esta vez",
+  "correctionOfferFromConversation": "De tu corrección en la conversación principal.",
+  "correctionOfferFromTask": "De tu corrección en {task}.",
+  "correctionOfferKeep": "Guardar para este proyecto",
+  "correctionOfferProposed": "Redacción propuesta",
+  "correctionOfferQuestion": "¿Guardar esta instrucción para {project}?",
+  "correctionOfferReword": "Responde para cambiar la redacción antes de guardarla.",
+  "correctionOfferTitle": "¿Guardar esto para trabajos futuros?",
+  "correctionOfferYourCorrection": "Tu corrección"
+}

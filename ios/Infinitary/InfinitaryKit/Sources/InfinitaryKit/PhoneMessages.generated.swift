@@ -1312,6 +1312,21 @@ public enum PhoneMessages {
     public static func `composerTooLargeForHome`() -> String { PhoneWords.format("composerTooLargeForHome", []) }
     public static func `composerTooLongShorten`() -> String { PhoneWords.format("composerTooLongShorten", []) }
     public static func `composerWordsOnly`() -> String { PhoneWords.format("composerWordsOnly", []) }
+    public static func `correctionEndedNoProject`() -> String { PhoneWords.format("correctionEndedNoProject", []) }
+    public static func `correctionEndedNotNeeded`() -> String { PhoneWords.format("correctionEndedNotNeeded", []) }
+    public static func `correctionEndedNotSaved`() -> String { PhoneWords.format("correctionEndedNotSaved", []) }
+    public static func `correctionKept`(`project`: String, `text`: String) -> String { PhoneWords.format("correctionKept", [`project`, `text`]) }
+    public static func `correctionKeptHere`(`text`: String) -> String { PhoneWords.format("correctionKeptHere", [`text`]) }
+    public static func `correctionOfferCurrent`() -> String { PhoneWords.format("correctionOfferCurrent", []) }
+    public static func `correctionOfferDecline`() -> String { PhoneWords.format("correctionOfferDecline", []) }
+    public static func `correctionOfferFromConversation`() -> String { PhoneWords.format("correctionOfferFromConversation", []) }
+    public static func `correctionOfferFromTask`(`task`: String) -> String { PhoneWords.format("correctionOfferFromTask", [`task`]) }
+    public static func `correctionOfferKeep`() -> String { PhoneWords.format("correctionOfferKeep", []) }
+    public static func `correctionOfferProposed`() -> String { PhoneWords.format("correctionOfferProposed", []) }
+    public static func `correctionOfferQuestion`(`project`: String) -> String { PhoneWords.format("correctionOfferQuestion", [`project`]) }
+    public static func `correctionOfferReword`() -> String { PhoneWords.format("correctionOfferReword", []) }
+    public static func `correctionOfferTitle`() -> String { PhoneWords.format("correctionOfferTitle", []) }
+    public static func `correctionOfferYourCorrection`() -> String { PhoneWords.format("correctionOfferYourCorrection", []) }
     public static func `crewAPart`() -> String { PhoneWords.format("crewAPart", []) }
     public static func `crewFirstmateLabel`(`state`: String) -> String { PhoneWords.format("crewFirstmateLabel", [`state`]) }
     public static func `crewModelNames`() -> String { PhoneWords.format("crewModelNames", []) }
@@ -8261,6 +8276,21 @@ extension PhoneWords {
         "composerTooLargeForHome": [],
         "composerTooLongShorten": [],
         "composerWordsOnly": [],
+        "correctionEndedNoProject": [],
+        "correctionEndedNotNeeded": [],
+        "correctionEndedNotSaved": [],
+        "correctionKept": ["project", "text"],
+        "correctionKeptHere": ["text"],
+        "correctionOfferCurrent": [],
+        "correctionOfferDecline": [],
+        "correctionOfferFromConversation": [],
+        "correctionOfferFromTask": ["task"],
+        "correctionOfferKeep": [],
+        "correctionOfferProposed": [],
+        "correctionOfferQuestion": ["project"],
+        "correctionOfferReword": [],
+        "correctionOfferTitle": [],
+        "correctionOfferYourCorrection": [],
         "crewAPart": [],
         "crewFirstmateLabel": ["state"],
         "crewModelNames": [],

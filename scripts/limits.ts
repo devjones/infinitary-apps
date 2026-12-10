@@ -1178,6 +1178,12 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     WRITE_ASK_CAP: physical(
       "answered asks drop first; a waiting one that drops is refused at once; ask again",
     ),
+  },  // The word comparison's table grows with both sides' lengths multiplied, and its
+  // 16-bit cells hold a common run of at most 65,535 pieces.
+  "src/shared/wordingMarks.ts": {
+    WORDING_MARKS_MAX_PIECES: physical(
+      "both wordings show whole and unmarked side by side; the captain reads them as written",
+    ),
   },
 };
 
@@ -1298,6 +1304,9 @@ export const BASELINE: Record<string, Record<string, string>> = {
   "src/shared/taskBrowser.ts": {
     TASK_BROWSER_PAGES_MAX: "refused and named; close a page, or open its address yourself",
     TASK_BROWSER_REQUEST_MAX: "the card is refused in words naming 200; resend it shorter",
+  },
+  "src/shared/wordingMarks.ts": {
+    WORDING_MARKS_MIN_SHARED: "both wordings show whole and unmarked side by side; the captain reads them as written",
   },
 };
 

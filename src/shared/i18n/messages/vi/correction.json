@@ -1,0 +1,17 @@
+{
+  "correctionEndedNoProject": "Dự án được nêu không còn khả dụng.",
+  "correctionEndedNotNeeded": "Lần sửa này không cần chỉ thị thường trực mới.",
+  "correctionEndedNotSaved": "Không thể lưu chỉ thị đã chọn.",
+  "correctionKept": "Đã giữ cho {project}: {text}",
+  "correctionKeptHere": "Đã giữ cho dự án này: {text}",
+  "correctionOfferCurrent": "Cách viết hiện tại",
+  "correctionOfferDecline": "Chỉ lần này",
+  "correctionOfferFromConversation": "Từ chỉnh sửa của bạn trong cuộc trò chuyện chính.",
+  "correctionOfferFromTask": "Từ chỉnh sửa của bạn trên {task}.",
+  "correctionOfferKeep": "Giữ cho dự án này",
+  "correctionOfferProposed": "Cách viết đề xuất",
+  "correctionOfferQuestion": "Giữ chỉ thị này cho {project}?",
+  "correctionOfferReword": "Trả lời để đổi cách viết trước khi giữ.",
+  "correctionOfferTitle": "Giữ điều này cho công việc sau này?",
+  "correctionOfferYourCorrection": "Chỉnh sửa của bạn"
+}
