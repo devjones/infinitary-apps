@@ -88,6 +88,56 @@ A sound clip plays in the strip under the body (Play, Pause or Replay, a seek sl
 A proof log opens in a sheet of its own, in the mono face and selectable, drawn in blocks of whole lines so a half-megabyte log scrolls.
 Home says Out of reach and Catching up as the iPhone does, and gives one soft haptic when the computer accepts a footer choice, a note's button or a reply, or comes back after Out of reach; a choice made inside a card's body plays none.
 
+### Tasks, Activity and the record
+
+The bar's strip is Material 3's connected button group: Home, Tasks and Activity, each an icon with its name read aloud.
+On a compact window the strip switches the screen; on a wide one (`PhoneLayout.wide`) Home stays on the right and a sidebar on the left holds Tasks or Activity.
+Tasks draws the kit's `PhoneTaskList` sections with their marks, words and wait lines, a search that also reads older closed work from the computer, and the tag row; Backlog and Done fold.
+The board follows the computer's deltas (`PhoneBoard.applying`) and reads it whole again past a gap; closed rows are read only when Done is opened, a search runs or a closed task's key is pressed.
+Pressing a row follows `PhoneBoard.opening`: a card waiting on the captain comes forward on Home, otherwise the task's record opens.
+A row's Start sits on it as on the Mac (`PhoneRowMoves.rowStart`), and a long press, or the keyboard's context-menu key, offers the Mac's row moves (`PhoneRowMoves.longPress`), asking first where the Mac asks.
+Start and Continue show at the tap and go back if the computer refuses them; every other move follows the board, and a refusal says why.
+The record draws `PhoneRecord`'s bar, status, attention, facts and tabs: Info, Cards, Activity and Crewmate.
+Info folds the captain's words, why the task was filed and why it has no plan under the goal, shows its tags, and closes the crewmate, branch and policies in a More row.
+Its bar offers Drop, Dismiss and the next step (Start, Try again, Continue, Start again, Show the card or Done), and the Crewmate tab shows the transcript, Stop and the Steer box with photos.
+Predictive back draws the record following the gesture and closes it when the gesture commits.
+The Files tab waits for files on cards in Phase 2.
+Activity lists the computer's lines, newest at the bottom, follows new lines while the reader is at the bottom, and opens a line's summary or its task's record.
+The project filter (`PhoneProjectFocus`) narrows Tasks, Activity and Home's cards to one project, lights that project's crew in the scene and dims the rest, is saved on the phone per computer, and says how many tasks wait elsewhere.
+
+### The message box and the Conversation
+
+The message box floats over Home with the last two rounds above it, the older one dimmed and fading once its reply is complete.
+It sends the words and up to the picture budget's photos from the system Photo Picker, as JPEG of at most 2,048 px with 12 MB a set (`PhonePictureBudget.SET_BYTES`) rather than the iPhone's 25 MB: a message goes as one frame, and OkHttp closes the socket rather than send more than 16 MiB (`PhoneSocket.MOST_BYTES`), so a longer message is refused before it is sent and stays in the box.
+The app asks for Android's large heap, since encoding such a frame holds several copies of it at once; dictation is the keyboard's own.
+A message is shown at the tap and comes back into the box when the computer refuses it.
+On a computer that lets the phone only read, the box sends plain words to a home that hears messages while reading, and stays closed otherwise.
+Pressing the rounds opens the Conversation sheet: Everything reads the computer's pages of 30 rounds oldest first, with day and time marks, and Cards lists the cards waiting on the captain and those they answered.
+A computer from before the Conversation answers no read, so the last turn stands in and the sheet says so.
+
+### Settings
+
+Settings opens from the bar's leading button: your computer with Leave and Forget, Appearance, and the app's version.
+Appearance offers Device, Dark, Light, the built-in color themes and the computer's own themes, set on this phone only.
+Text size follows the system font scale into cards through `text-scale`, and the language is Android's per-app language on Android 13 and later and the phone's language before that.
+
+### Keyboard
+
+| Keys | Does |
+| --- | --- |
+| Ctrl+1, Ctrl+2, Ctrl+3 | Home, Tasks, Activity |
+| Ctrl+Shift+F | Search Tasks |
+| Ctrl+Shift+P | The project filter |
+| Ctrl+, | Settings |
+| Ctrl+I | Your computer |
+| Ctrl+Enter | Send the message box or the Steer box |
+| Ctrl+C in the Crewmate tab | Stop |
+| Context-menu key on a row | Open record, Pin and the row's moves |
+| Arrow keys on the theme tiles | Pick a theme |
+| Escape | Close the record or the sheet on top |
+
+The Meta key works in place of Ctrl, except for Stop, and every control is reached with Tab and pressed with Enter or Space.
+
 ### The crew scene
 
 The crew scene draws on its own `SurfaceView` with its own render thread and `Choreographer` clock, so a slow scene frame never stalls a swipe or a tap on the Compose screens.
@@ -119,6 +169,7 @@ These thresholds are starting values that the emulator tiers tune.
 
 The iPhone draws Liquid Glass on four surfaces: the top strip, the floating message box, the change notice and sheets.
 On Android those four are frosted, blurred and tinted, on Android 12 and later while the scene holds Full or Light; everywhere else, and whenever Android turns window blur off, they draw the solid panel the iPhone draws before iOS 26 (the captain's glass answer on INF-10335).
+The strip, the message box and the change notice blur the screen under them with Haze; a sheet blurs what lies behind its window with Android's window blur.
 A view cannot blur a `SurfaceView`'s pixels, so over the crew scene the scene's own pen blurs and tints the region under each floating surface, which then draws only its border.
 Home also draws the solid panel while it keeps a card body taller than the GPU's largest texture (`PhoneGpu`): the frost draws the screen under it in an offscreen layer, where Android cannot fit such a WebView and ends the app.
 Both looks are pictured in the checks.

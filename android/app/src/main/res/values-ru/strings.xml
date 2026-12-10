@@ -3955,6 +3955,7 @@
     <string name="phoneSettingsGoogleSignedOut">Вход не выполнен</string>
     <string name="phoneSettingsGoogleSummary">Google: %1$s</string>
     <string name="phoneSettingsIntegrations">Интеграции</string>
+    <string name="phoneSettingsLanguageFollowsAndroid">Infinitary следует языку этого телефона. Компьютер %1$s использует свой язык, и экипаж пишет на нём.</string>
     <string name="phoneSettingsLanguageOpen">Изменить в Настройках</string>
     <string name="phoneSettingsLanguageScope">Задаётся на странице Infinitary в Настройках этого %2$s. Компьютер %1$s использует свой язык, и экипаж пишет на нём.</string>
     <string name="phoneSettingsNotifications">Уведомления</string>
@@ -3972,6 +3973,7 @@
     <string name="phoneSettingsSwipeToDecideScope">Смахните карточку в сторону основного варианта, чтобы выбрать его, или в другую сторону — для остальных вариантов. Действует только на этом %1$s.</string>
     <string name="phoneSettingsTextSize">Размер текста</string>
     <string name="phoneSettingsTextSizeScope">Infinitary следует настройке «Размер текста» на этом %1$s. Чтобы изменить размер только для Infinitary, используйте «Размер текста» в Пункте управления.</string>
+    <string name="phoneSettingsTextSizeScopeAndroid">Infinitary, включая карточки, следует размеру шрифта этого телефона; он задаётся в Настройках, в разделе «Экран».</string>
     <string name="phoneSettingsTheme">Тема</string>
     <string name="phoneSettingsThemeScope">Действует только на этом %2$s. У компьютера %1$s своя тема.</string>
     <string name="phoneSettingsThemeSummary">Тема: %1$s</string>

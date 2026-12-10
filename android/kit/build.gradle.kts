@@ -29,7 +29,8 @@ dependencies {
 }
 
 tasks.test {
-    // The kit replays the fixtures the iPhone kit reads, where that kit keeps them, so the two never hold two copies.
+    // The kit replays the fixtures the iPhone kit reads, from that kit's folder: hand-recorded ones such as home.json and
+    // PhoneIntents.json live only there, and reading the generated ones there too means both kits test the same file.
     systemProperty("infinitary.catalog", rootDir.resolve("../src/shared/i18n/messages/en").absolutePath)
     systemProperty("infinitary.iosFixtures", rootDir.resolve("../ios/Infinitary/InfinitaryKit/Tests/InfinitaryKitTests/Fixtures").absolutePath)
 }

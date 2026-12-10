@@ -19,8 +19,7 @@ import org.junit.runner.RunWith
 /**
  * The goal's frame-timing journeys (INF-10376): "Macrobenchmark journeys record frame timing for an idle 24-crew scene,
  * a card swipe and a Tasks scroll". The scene draws on its own thread, outside Compose's frames, so its journey reads
- * the renderer's own `CrewScene#frame` sections; the card swipe reads Compose's frames. A Tasks scroll waits for the
- * Tasks screen.
+ * the renderer's own `CrewScene#frame` sections; the card swipe and the Tasks scroll read Compose's frames.
  */
 @OptIn(ExperimentalMetricApi::class)
 @RunWith(AndroidJUnit4::class)
@@ -77,6 +76,32 @@ class HomeBenchmarks {
             row.setGestureMargin(device.displayWidth / 5)
             repeat(2) { row.fling(Direction.RIGHT); device.waitForIdle() }
             repeat(2) { row.fling(Direction.LEFT); device.waitForIdle() }
+        }
+    }
+
+    @Test fun tasksScroll() {
+        TestHome.require()
+        rule.measureRepeated(
+            packageName = TestHome.PACKAGE,
+            metrics = listOf(FrameTimingMetric()),
+            compilationMode = CompilationMode.Partial(),
+            startupMode = StartupMode.WARM,
+            iterations = 5,
+            setupBlock = {
+                join()
+                // 24 working crewmates fill Tasks past one screen; the card it raises is answered so Home is clear.
+                TestHome.postOnce("scene-drift-card")
+                clearStage()
+                pressHome()
+                startActivityAndWait()
+                device.findObject(By.res("tab-tasks")).click()
+                check(device.wait(Until.hasObject(By.res("tasks-list")), 10_000)) { "Tasks never showed its list" }
+            },
+        ) {
+            val list = device.findObject(By.res("tasks-list"))
+            list.setGestureMargin(device.displayHeight / 5)
+            repeat(2) { list.fling(Direction.DOWN); device.waitForIdle() }
+            repeat(2) { list.fling(Direction.UP); device.waitForIdle() }
         }
     }
 

@@ -3703,6 +3703,7 @@
     <string name="phoneSettingsGoogleSignedOut">Not signed in</string>
     <string name="phoneSettingsGoogleSummary">Google: %1$s</string>
     <string name="phoneSettingsIntegrations">Integrations</string>
+    <string name="phoneSettingsLanguageFollowsAndroid">Infinitary follows this phone\'s language. %1$s keeps its own language, and the crew writes in it.</string>
     <string name="phoneSettingsLanguageOpen">Change in Settings</string>
     <string name="phoneSettingsLanguageScope">Set on Infinitary\'s page in this %2$s\'s Settings. %1$s keeps its own language, and the crew writes in it.</string>
     <string name="phoneSettingsNotifications">Notifications</string>
@@ -3720,6 +3721,7 @@
     <string name="phoneSettingsSwipeToDecideScope">Swipe a card toward its main choice to choose it, and the other way for its other choices. Set on this %1$s only.</string>
     <string name="phoneSettingsTextSize">Text size</string>
     <string name="phoneSettingsTextSizeScope">Infinitary follows this %1$s\'s Text Size. For Infinitary alone, use Text Size in Control Center.</string>
+    <string name="phoneSettingsTextSizeScopeAndroid">Infinitary, cards included, follows this phone\'s font size, set in its Settings under Display.</string>
     <string name="phoneSettingsTheme">Theme</string>
     <string name="phoneSettingsThemeScope">Set on this %2$s only. %1$s keeps its own.</string>
     <string name="phoneSettingsThemeSummary">Theme: %1$s</string>
