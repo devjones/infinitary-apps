@@ -2,7 +2,7 @@ import type { StripPage } from "@shared/conversation";
 import type { DeviceArrival } from "@shared/deviceArrival";
 import type { ThisMac } from "@shared/devices";
 import type { FmEvent } from "@shared/events";
-import type { FirstMatesView } from "@shared/firstMates";
+import type { FirstMatesView, ShowFirstMateRefusal } from "@shared/firstMates";
 import type { CrewWord, FirstRunView } from "@shared/firstRun";
 import type { LastRound, LastTurn } from "@shared/lastTurn";
 import type { ReleaseNotesView } from "@shared/releaseTracking";
@@ -208,6 +208,12 @@ type ShellCore = {
    */
   firstMateTakeOver: string | null;
   /**
+   * The first mate a switch to it was just refused for, with why, which its
+   * item in the switcher and its row in Settings -> Devices say until the
+   * next switch or the menu closes (`showFirstMate`).
+   */
+  firstMateRefused: { id: string; refused: ShowFirstMateRefusal } | null;
+  /**
    * Whether Settings -> Secrets is offered here (`inf:secrets:shown`,
    * docs/secrets.md): a build without protected storage has no tab and its
    * command is not listed. False until read, and on a Mac that controls another.
@@ -387,6 +393,7 @@ export const useShellStore = create<ShellState>()((set, get) => ({
   firstMates: null,
   firstMatesOpen: false,
   firstMateTakeOver: null,
+  firstMateRefused: null,
   secretsShown: false,
   secretsCrewOff: false,
   applyThisMac: (thisMac) => {

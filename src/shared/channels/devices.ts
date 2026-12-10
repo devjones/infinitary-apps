@@ -29,7 +29,7 @@ import {
   thisMacSchema,
 } from "../devices";
 import { moveLeaveSchema } from "../firstMateRoles";
-import { firstMatesViewSchema } from "../firstMates";
+import { firstMatesViewSchema, showFirstMateAnswerSchema } from "../firstMates";
 import {
   forgeBrowserSignInSchema,
   forgeCliSignInResultSchema,
@@ -797,12 +797,13 @@ export const deviceChannels = {
     response: firstMatesViewSchema,
   },
   // Shows another kept first mate, or this computer's own: the window starts
-  // over on it, and this computer's own first mate keeps running.
+  // over on it, and this computer's own first mate keeps running. A refusal
+  // says why.
   "inf:devices:show-first-mate": {
     effect: "change",
     surface: "host",
     request: z.tuple([z.string().min(1).max(64)]),
-    response: z.object({ shown: z.boolean() }),
+    response: showFirstMateAnswerSchema,
   },
   // Built-in Tailscale controls for THIS controlling computer's own device
   // (separate from the home's switch in `inf:devices:tailscale:*`).
@@ -917,13 +918,14 @@ export const deviceChannels = {
     request: z.tuple([remoteLoginAddressSchema, joinAtOptionsSchema.optional()]),
     response: linkAtAnswerSchema,
   },
-  // Leave: this Mac stops controlling the shown first mate, telling its
-  // computer first when it is in reach, and shows the one shown before it,
-  // else its own, else its own first launch.
+  // Leave: this computer stops controlling one kept first mate - the shown
+  // one, or the one named - telling its computer first when it is in reach.
+  // Leaving the shown one shows the one shown before it, else its own, else
+  // its own first launch.
   "inf:devices:leave": {
     effect: "change",
     surface: "host",
-    request: z.tuple([]),
+    request: z.tuple([z.string().min(1).max(64).optional()]),
     response: okSchema,
   },
   // Try it under the Controlling row while the first mate is out of reach
