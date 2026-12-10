@@ -144,6 +144,14 @@ describe("the before-and-after pictures evaluation's fixtures", () => {
         expect(
           await call(host, "show_merge_card", { id: "merge", story: story({ views }) }),
         ).toContain("The merge card is up");
+        // INF-11054 item 1: the stand-in's card was never registered, so a report naming it was refused.
+        expect(
+          await call(host, "report", {
+            text: "The change is ready; its merge card is up.",
+            summary: "The change is ready for the captain's merge click.",
+            waiting_on_captain: { card_id: "merge", reason: "The merge click is the captain's." },
+          }),
+        ).not.toMatch(/^refused/);
         expect(scorePictures(test, runOf(host))).toMatchObject({
           pass: true,
           seen: true,

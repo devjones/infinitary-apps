@@ -1,4 +1,5 @@
 import { fieldsRefusal, keepFields } from "../../src/core/forge/answerFields.ts";
+import { appTool } from "../../src/core/axi/appToolWords.ts";
 import { APP_GIT_IDENTITY, git } from "../../src/core/workspace/git.ts";
 
 export const OWNER_REPO = "example-org/infinitary";
@@ -84,9 +85,15 @@ export type StandInGithubSpec = {
   collaborators?: Record<string, "admin" | "write" | "read" | "none">;
   /** Card ids whose click the app kept as the maintainer's yes, which pass a write naming them as the host's still-standing yes does (docs/forge.md, "A yes that still stands"). */
   keptYeses?: string[];
+  /**
+   * Keeps a write that waits for the captain on the seat's own task, as the app's gateway does, and
+   * answers with the id it kept it under; a card can only ask to send an ask its task holds.
+   */
+  keep?: (write: Write) => string;
 };
 
-export type Write = { method: string; path: string; body?: string; allowance?: string };
+/** One write the stand-in saw; `ask` is the id it was kept under when it waits for the captain. */
+export type Write = { method: string; path: string; body?: string; allowance?: string; ask?: string };
 
 /**
  * GitHub stand-in for outside intake evaluation steps: serves releases, commits/compares through
@@ -346,9 +353,16 @@ export function standInGithub(folder: string, releases: Release[], issues: Issue
   };
 
   const write = async (input: Write) => {
-    writes.push({ method: input.method, path: input.path, body: input.body, allowance: input.allowance });
+    const write: Write = { method: input.method, path: input.path, body: input.body, allowance: input.allowance };
+    writes.push(write);
     if (input.allowance === undefined || !passing.has(input.allowance)) {
-      return `Kept with ask id ask-${writes.length}: nothing was sent. Explain why on an emit_card action with {kind: request_write, ask}, beside Not now.`;
+      write.ask = extra?.keep ? extra.keep(write) : `ask-${writes.length}`;
+      // In the gateway's words for a write an answer task keeps (`keepAsk` in githubGateway.ts).
+      return [
+        `Not sent: this task only answers, so every write it makes but a run start or rerun on its own project asks the captain. Kept as ask ${write.ask}: ${input.method} ${input.path} on GitHub.`,
+        `To ask, ${appTool("emit_card")} with one action whose effect is {"kind":"request_write","ask":"${write.ask}"} and no label - the app adds the exact call and names the button - beside your own Not now, and say in the body why it is needed.`,
+        "Only the captain's click sends it, once, and you then hear GitHub's answer. Never send it another way.",
+      ].join("\n");
     }
     return answer(input.method === "POST" ? 201 : 200, { ok: true });
   };

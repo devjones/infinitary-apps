@@ -1,6 +1,6 @@
 import { settingFrom } from "@shared/envSettings";
 import { isAlphaVersion } from "@shared/semver";
-import { APP_TOOL_COMMANDS, isBridgedAppTool } from "./appToolRegistry";
+import { APP_TOOL_COMMANDS, appCommandDescription, isBridgedAppTool } from "./appToolRegistry";
 import type { AppToolWordsMode } from "./appToolWords";
 
 /**
@@ -89,7 +89,7 @@ export function appCommandLines(held: readonly { name: string }[]): string[] {
     if (verbs.length === 0) return [];
     // i18n-exempt: served to the crew in English
     return [
-      `- \`${def.command}\`: ${def.description} Verbs: ${verbs.join(", ")}. Read \`${def.command} --help\` once before first use: it lists every verb's flags and fields.`,
+      `- \`${def.command}\`: ${appCommandDescription(def, verbs)} Verbs: ${verbs.join(", ")}. Read \`${def.command} --help\` once before first use: it lists every verb's flags and fields.`,
     ];
   });
 }
