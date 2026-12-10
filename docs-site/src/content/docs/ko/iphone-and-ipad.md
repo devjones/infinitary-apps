@@ -11,7 +11,7 @@ source:
   "#more-than-one-computer":
     "9d8c6a349f2d62d9"
   "#what-it-shows":
-    "d188846b2dd4392d"
+    "985a108f43d03e48"
   "#swipe-to-decide":
     "e09f1059c2e57852"
   "#open-a-cards-files":
@@ -102,6 +102,8 @@ iPhone과 iPad용 Infinitary는 [App Store](https://apps.apple.com/app/infinitar
 - **활동**은 일어난 일을 보여 주고, 가장 새로운 것이 맨 아래에 있어요.
 
 패널이 켜져 있으면 네 번째 탭인 **패널**에서 패널을 하나씩 아래로 이어서 보여 줘요.
+패널의 버튼도 거기서 작동해요. 예를 들어 **일괄 끌어오기 요청** 패널의 **지금 시작**과 **일시 정지**, 작업을 시작하거나 대기열에 넣는 패널 버튼이 있어요. 탭하면 컴퓨터에서 실행돼요.
+휴대폰에서는 패널이 테마 같은 컴퓨터 자체의 모양을 바꿀 수 없어요.
 
 ## 스와이프로 결정 {#swipe-to-decide}
 

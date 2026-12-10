@@ -11,7 +11,7 @@ source:
   "#more-than-one-computer":
     "9d8c6a349f2d62d9"
   "#what-it-shows":
-    "d188846b2dd4392d"
+    "985a108f43d03e48"
   "#swipe-to-decide":
     "e09f1059c2e57852"
   "#open-a-cards-files":
@@ -102,6 +102,8 @@ Com dois projetos ou mais, **Filtro** à direita da barra superior foca o celula
 - **Atividade** mostra o que aconteceu, com o mais recente embaixo.
 
 Quando seus painéis estão ativados, uma quarta aba, **Painéis**, mostra todos eles, um embaixo do outro.
+Os botões de um painel também funcionam ali, como **Começar agora** e **Pausar** no painel **Lotes**, ou o botão de um painel que inicia ou coloca uma tarefa na fila: toque em um e isso acontece no seu computador.
+Pelo celular, um painel não pode mudar a aparência do próprio computador, como o tema.
 
 ## Deslizar para decidir {#swipe-to-decide}
 

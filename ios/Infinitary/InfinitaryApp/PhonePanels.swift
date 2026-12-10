@@ -63,6 +63,10 @@ import SwiftUI
             for host in pages { host.resync() }
             Task { await self.read() }
         }
+        session.onPanelGrant = { [weak self] in
+            guard let self else { return }
+            for host in pages { host.regrant() }
+        }
         await read()
     }
 
