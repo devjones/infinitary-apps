@@ -35,6 +35,7 @@ import {
   askReopen,
   CREW_APPROVAL,
   confirmedSpec,
+  FENCED_READER,
   type HeldSpec,
   type OpenTakes,
   openWithBrowserPolicy,
@@ -62,6 +63,8 @@ const BROWSER_POLICY = contractChange("task-browser-policy");
 const JOINED_CREW_PROMPT = contractChange("joined-crew-prompt");
 /** The idle form of the detach order (`idle-let-go.md`). */
 const IDLE_LET_GO = contractChange("idle-let-go");
+/** The steer order's `first` (`steer-first.md`). */
+const STEER_FIRST = contractChange("steer-first");
 
 /** What asking opens reads of the home's side (`PlacedSessions`). */
 export type OpensReach = {
@@ -104,6 +107,16 @@ export class PlacedOpens {
       throw new DeviceOutOfReachError(
         `${this.reach.nameOf(deviceId)} is ${awayWord(this.options.reachOf?.(deviceId) === "connecting")}, so the conversation waits`,
         { deviceId },
+      );
+    // An older computer's host rebuilds the spec with the whole coding set,
+    // so a fenced session would lose its fence there; placement keeps an
+    // unsafe data reader at the home for such a computer (`TaskPlacement`).
+    // Its change list is read once it is in reach, as the reopen's gates do.
+    if (spec.fenced && !this.reach.listsChange(deviceId, FENCED_READER))
+      throw new ComputerBehindError(
+        `${this.reach.nameOf(deviceId)} must be updated before it can hold an unsafe data reader's fenced conversation.`,
+        deviceId,
+        FENCED_READER,
       );
     if (spec.runbookSkills?.length && !this.options.devices.takesCurrentWork(deviceId))
       throw new Error(
@@ -239,9 +252,10 @@ export class PlacedOpens {
           this.reach.listsChange(deviceId, CREW_APPROVAL) ? approvalNow(spec) : undefined,
         inReach: () => this.options.devices.inReach(deviceId),
         takesIdleLetGo: () => this.reach.listsChange(deviceId, IDLE_LET_GO),
+        takesFirstSteer: () => this.reach.listsChange(deviceId, STEER_FIRST),
         copy: () => placed.record.copy(),
-        interrupted: (retry = true) =>
-          `${this.reach.nameOf(deviceId)} quit before this turn finished${retry ? ", so its messages go again." : "."}`,
+        interrupted: () =>
+          `${this.reach.nameOf(deviceId)} quit before this turn finished, so its messages go again.`,
         unheard: () =>
           `${this.reach.nameOf(deviceId)} no longer runs this turn, and its end never arrived here, so its messages go again.`,
         released: (released) => {
@@ -431,8 +445,4 @@ function refuseUnheld(
     );
   if (spec.builtins !== "coding")
     throw new Error(`${name} held on another computer holds a crewmate's conversation only.`);
-  // The other computer's host rebuilds the spec with the whole coding set,
-  // so a fenced session would lose its fence there.
-  if (spec.fenced)
-    throw new Error(`${name} held on another computer cannot hold a fenced session.`);
 }

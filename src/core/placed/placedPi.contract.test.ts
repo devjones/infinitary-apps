@@ -31,6 +31,7 @@ describeSessionContract({
   backend: "pi",
   roles: ["crewmate"],
   stopsSafely: false,
+  steersFirst: true,
   world: async () =>
     placedContractWorld(
       await piContractWorld(api, await piStubRuntime(api.url, PI_CONTRACT_MODEL)),

@@ -35,6 +35,7 @@ import type { CrewMachines } from "../placed/crewMachines";
 import { LOCAL_MACHINE_ID } from "../session/session";
 import { seedTask } from "../tasks/seedTask";
 import { UNCONFIRMED_START_RETURNED } from "../tasks/taskStarts";
+import { seedProject } from "../workspace/seedProject";
 import { QUIT_SETTLE_MS } from "./crewRuntime";
 import { PLACED_WAIT_DAY_MS } from "./taskPlacement";
 
@@ -463,6 +464,41 @@ describe("where a task runs", () => {
       label: HERE.This,
       source: "task",
     });
+  });
+
+  // INF-11366's approved plan, part 3: an unsafe data reader runs, with the
+  // same fence, on a computer that lists `fenced-reader`, and stays on this
+  // Mac for any other, on Automatic, or with no project, whose empty
+  // folder only this Mac gives it (docs/agents-reach.md).
+  it("places an unsafe data reader only on a computer that builds its fence, never by Automatic or without a project", () => {
+    const placeOf = (lists: boolean, runsOn: string, project = true) => {
+      const machines = {
+        ...oneComputer().machines,
+        listsChange: (device: string, change: string) =>
+          lists && device === MINI && change === "fenced-reader",
+      } as unknown as CrewMachines;
+      const { supervisor, tasks, db } = setup(fakeCrewmate(), { machines });
+      seedProject(db, {
+        id: "meter",
+        name: "meter",
+        path: "/code/meter",
+        origin: "https://github.com/acme/meter.git",
+        delivery: "queue-pr",
+      });
+      seedTask(tasks, {
+        id: "t-reader",
+        title: "Read the reported issue",
+        status: "queued",
+        repoId: project ? "meter" : null,
+        shape: { kind: "research", unsafe_data_reader: true, runs_on_ask: runsOn },
+      });
+      const record = tasks.get("t-reader");
+      return record && supervisor.placement.placementOf(record);
+    };
+    expect(placeOf(true, MINI)).toBe(MINI);
+    expect(placeOf(false, MINI)).toBeNull();
+    expect(placeOf(true, AUTOMATIC_COMPUTER)).toBeNull();
+    expect(placeOf(true, MINI, false)).toBeNull();
   });
 
   // Intent: INF-4461, main's failing check - docs/helper.md, "A quit lifts no

@@ -523,19 +523,24 @@ describe("a task that runs on a computer that runs work", () => {
             return copies;
           })
           .toBeGreaterThan(before);
+        // The crewmate carried on after the restart answers in words and ends its turn.
+        claude.answer({ text: "Picked the background check up again." });
         await at.restartComputer();
         await at.inReach(taskId);
+        // continuation-cut.md: the restart cut the turn the crewmate carried
+        // on by itself, as the home's own quit cuts one, so the home ends it
+        // with no failure and carries the crewmate on.
+        await claude.receivedInput(
+          renderWake({ facts: { kind: "turn-resumed", stopped: "quit" } }),
+        );
+        await expect
+          .poll(() => home.tasks.get(taskId)?.outcome)
+          .toBe("Picked the background check up again.");
         if (check === "home-turn") {
-          await expect.poll(() => home.tasks.get(taskId)?.activity).toBe("idle");
-          const failure = home.wakes.find((wake) => wake.facts?.kind === "turn-failed");
-          const computer = at
-            .pairing()
-            .list()
-            .find((device) => device.id === at.deviceId);
-          expect(computer).toBeDefined();
-          expect(failure?.facts).toMatchObject({
-            error: `${computer?.name} quit before this turn finished.`,
-          });
+          expect(home.tasks.timeline(taskId).some((event) => event.kind === "failed")).toBe(false);
+          expect(home.events.some((event) => event.type === "turn_failed")).toBe(false);
+          expect(home.wakes.map((wake) => wake.facts?.kind)).not.toContain("turn-failed");
+          expect(JSON.stringify(home.wakes)).not.toContain("quit before this turn finished");
         } else {
           await expect
             .poll(async () => {

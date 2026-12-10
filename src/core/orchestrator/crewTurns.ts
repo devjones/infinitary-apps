@@ -650,8 +650,22 @@ export class CrewTurns {
     unheard?: boolean,
     promptUnread?: boolean,
     leftOut?: boolean,
+    cut?: { unexpected: boolean },
   ): void {
     if (task.turn.stage !== "continuation" || this.core.tasks.get(task.id) !== task) return;
+    // A stop or crash of the computer that ran it cut it, as the home's own
+    // quit cuts one (`continuation-cut.md`): no provider failed it. One
+    // with no lane row to deliver again is carried on by a turn-resumed
+    // wake, as the quit's (`CrewSupervisor.disposeAll`); rows go again
+    // with the cut.
+    if (cut && !task.turn.closing) {
+      task.lastTurnCut = true;
+      task.lastTurnUnexpected = cut.unexpected ? true : undefined;
+      if (task.turn.rows.length === 0 && task.turn.pause?.row === undefined)
+        this.core.options.inbox.enqueue(task.id, {
+          facts: { kind: "turn-resumed", stopped: "quit" },
+        });
+    }
     // A prompt its computer refused for Use on, after this home lost its answer (`UseOnRefusal`).
     if (leftOut && !task.turn.closing) endTurnLeftOut(this.core, task);
     if (error && !task.lastTurnError) {

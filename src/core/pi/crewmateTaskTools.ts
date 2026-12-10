@@ -729,9 +729,6 @@ export const HOME_ONLY_TOOLS = {
   lint_panel: "the personal workspace and its live panel are the home's own",
   place_panel: "the personal workspace and its live panel are the home's own",
   capture_panel: "the personal workspace and its live panel are the home's own",
-  integrations: "an unsafe data reader runs only at the home",
-  use_integration: "an unsafe data reader runs only at the home",
-  web_read: "an unsafe data reader runs only at the home",
 } as const satisfies Partial<Record<CrewmateToolName, string>>;
 
 /**

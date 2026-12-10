@@ -127,6 +127,34 @@ describe("CrewSupervisor", () => {
     expect(ops.at(-1)).toContain("Background command failed");
   });
 
+  // INF-11366's approved plan, part 3, gap 3: a continuation the stop or
+  // crash of the computer that ran it cut carries on as the home's own quit
+  // does, never as a model failure (`continuation-cut.md`).
+  it("carries on a continuation another computer's stop cut, with no failure", async () => {
+    const crewmate = fakeCrewmate();
+    const { supervisor, ops, tasks } = setup(crewmate);
+    const { taskId } = await supervisor.intake.commission({
+      title: "Watch the release checks",
+      intent: intentOf("watch the release checks"),
+    });
+    await tick();
+    crewmate.emit({ type: "turn_end", taskId });
+    crewmate.finishPrompt();
+    await tick();
+    const prompts = crewmate.promptCalls.length;
+
+    crewmate.emit({ type: "continuation_started" });
+    crewmate.emit({ type: "turn_end", taskId });
+    crewmate.emit({ type: "continuation_ended", cut: true, unexpected: true });
+    await vi.waitFor(() => expect(crewmate.promptCalls.length).toBe(prompts + 1));
+
+    expect(crewmate.promptCalls.at(-1)).toContain(
+      "Your last turn stopped part way when the app closed",
+    );
+    expect(ops.filter((line) => line.includes("failed"))).toEqual([]);
+    expect(tasks.get(taskId)?.status).toBe("active");
+  });
+
   // INF-849: the captain's "this card should display task key, not crewmate
   // number" - a sign-in refused as a turn starts keeps the task, so the card
   // carries it and the head reads its key and title.
