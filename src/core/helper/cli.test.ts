@@ -6,7 +6,7 @@ import * as m from "@shared/i18n/messages.generated";
 import { describe, expect, it, vi } from "vitest";
 import { deferred } from "../../../tests/helpers/deferred";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
-import { serviceLabel, writeInstalled } from "./background";
+import { serviceLabel, serviceUnit, writeInstalled } from "./background";
 import { runCli } from "./cli";
 import * as worker from "./run";
 import { workTaskXml, writeTaskFile } from "./windowsTask";
@@ -76,10 +76,12 @@ it("reports a newer grant and pauses the registered worker without completing re
   const grant = '{"version":2}';
   writeFileSync(join(dataDir, "home.json"), grant);
   const registered = `${serviceLabel("dev")}.service`;
-  writeInstalled(dataDir, {
-    app: null,
-    service: { label: registered, file: join(dataDir, registered) },
-  });
+  const unitDir = join(dataDir, "systemd", "user");
+  mkdirSync(unitDir, { recursive: true });
+  const file = join(unitDir, registered);
+  const launcher = { executable: process.execPath, args: [] };
+  writeFileSync(file, serviceUnit({ dataDir, launcher, env: {} }));
+  writeInstalled(dataDir, { app: null, service: { label: registered, file } });
   const stdout = new PassThrough();
   let output = "";
   stdout.on("data", (chunk: Buffer) => {
@@ -97,12 +99,17 @@ it("reports a newer grant and pauses the registered worker without completing re
       move: null,
       retired: false,
     },
-    launcher: { executable: process.execPath, args: [] },
+    launcher,
     serviceManager: {
       configHome: dataDir,
       systemctl: async (args) => {
         asked.push([...args]);
         if (args.includes("--property=ActiveState")) return { ok: true, output: "active" };
+        if (args.includes("--property=LoadState,FragmentPath,NeedDaemonReload,DropInPaths"))
+          return {
+            ok: true,
+            output: `LoadState=loaded\nFragmentPath=${file}\nNeedDaemonReload=no\nDropInPaths=`,
+          };
         return { ok: true, output: "" };
       },
     },

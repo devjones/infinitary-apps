@@ -774,6 +774,7 @@ export async function startApp(
         address: {
           folder: join(dataDir, POLICY_ADDRESS_FOLDER),
           userAgent: policyUserAgent(app.getVersion()),
+          loadOnly: besideRun || move !== null,
         },
       });
       app.once("will-quit", () => policy.stop());

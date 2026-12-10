@@ -1,6 +1,13 @@
-import { readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { type ManagedPolicy, NO_POLICY } from "@shared/managedPolicy";
+import { PassThrough } from "node:stream";
+import { OWN_IDENTITY } from "@shared/codeNames";
+import * as m from "@shared/i18n/messages.generated";
+import {
+  type ManagedPolicy,
+  NO_POLICY,
+  REMOTE_ACCESS_DISABLED_REASON,
+} from "@shared/managedPolicy";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { type CollectorTls, collectorTlsFixture } from "../../../tests/helpers/collectorTlsFixture";
 import {
@@ -12,9 +19,11 @@ import {
   signingKey,
 } from "../../../tests/helpers/policyAddressStandIn";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { runCli } from "../helper/cli";
 import { useSystemRootsForTests } from "../trustedRoots";
 import { laterChannelPolicy, lockedChannel } from "../update/channelLock";
 import { createManagedPolicy, keepsStableNow, type ManagedPolicyOwner } from "./managedPolicy";
+import { POLICY_ADDRESS_FOLDER } from "./policyAddress";
 import { policyForHome } from "./reportPolicy";
 
 /**
@@ -312,6 +321,58 @@ describe("a policy address", () => {
     expect(policyForHome(["managed-policy-lists"], owner.current()).addresses).toHaveLength(1);
   });
 });
+
+// docs/managed-policy.md, "How it is read": short-lived work commands only read the cache.
+it.each([
+  ["join", "the-home-link"],
+  ["join", "--from-home"],
+  ["connect", "--from-home"],
+  ["update", "--from-home"],
+  ["restart", "--from-home"],
+  ["remove", "--from-home"],
+] as const)(
+  "reads the signed policy without keeping a copy for work %s %s",
+  async (command, arg) => {
+    const server = await address();
+    const key = signingKey();
+    serves(server, key, { serial: 1, disableRemoteAccess: true });
+    const dataDir = scratchDir("infinitary-command-policy-work-");
+    const { policyDir } = world();
+    namePolicyAddress(policyDir, server.url, [key.publicKey]);
+    const stdout = new PassThrough();
+    let text = "";
+    stdout.setEncoding("utf8").on("data", (chunk: string) => {
+      text += chunk;
+    });
+
+    expect(
+      await runCli([command, arg], {
+        version: VERSION.slice("Infinitary/".length),
+        place: {
+          packaged: false,
+          flavor: "dev",
+          spelling: OWN_IDENTITY,
+          dataDir,
+          folderSpelling: OWN_IDENTITY,
+          move: null,
+          retired: false,
+        },
+        launcher: { executable: process.execPath, args: [] },
+        serviceManager: null,
+        backgroundEnv: {},
+        env: { INFINITARY_MANAGED_POLICY_DIR: policyDir },
+        stdin: new PassThrough(),
+        stdout,
+        stopSignal: () => new Promise(() => {}),
+      }),
+    ).toBe(1);
+    expect(text).toContain(
+      arg === "--from-home" ? REMOTE_ACCESS_DISABLED_REASON : m.settingsPolicyRemoteOff(),
+    );
+    expect(server.seen.map(({ headers }) => headers["user-agent"])).toEqual([VERSION]);
+    expect(existsSync(join(dataDir, POLICY_ADDRESS_FOLDER))).toBe(false);
+  },
+);
 
 /**
  * docs/managed-policy.md, "The update channel": a computer that runs work

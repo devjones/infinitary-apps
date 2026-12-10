@@ -388,6 +388,7 @@ export async function runCli(args: readonly string[], context: CliContext): Prom
     address: {
       folder: join(context.place.dataDir, POLICY_ADDRESS_FOLDER),
       userAgent: policyUserAgent(context.version),
+      loadOnly: command !== "run",
     },
   });
   const recorded = command === "run" ? readInstalled(context.place.dataDir).service : null;

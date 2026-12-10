@@ -192,6 +192,7 @@ if (word) {
       address: {
         folder: join(dataDir, POLICY_ADDRESS_FOLDER),
         userAgent: policyUserAgent(app.getVersion()),
+        loadOnly: true,
       },
     });
     return policy.effective.disableRemoteAccess;

@@ -514,7 +514,7 @@ describe("the work mode started by its home over Remote Login", () => {
       ).toEqual({ firstmate: "refused", reason: "policy-stable" });
     }
     expect(at.asked).toEqual([]);
-    expect(readFileSync(join(at.kept, "Contents", "MacOS", "Firstmate 3000"), "utf8")).toContain(
+    expect(readFileSync(join(at.kept, "Contents", "MacOS", appName), "utf8")).toContain(
       "the old version",
     );
   });
@@ -539,7 +539,7 @@ describe("the work mode started by its home over Remote Login", () => {
           sent,
         ),
       ).toEqual({ firstmate: "updated", background: "running" });
-      expect(readFileSync(join(at.kept, "Contents", "MacOS", "Firstmate 3000"), "utf8")).toContain(
+      expect(readFileSync(join(at.kept, "Contents", "MacOS", appName), "utf8")).toContain(
         "the home's version",
       );
     }
