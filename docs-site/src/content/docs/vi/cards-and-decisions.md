@@ -17,7 +17,7 @@ source:
   "#the-reply-field-and-the-thread":
     "f631f5ce0887530a"
   "#pointing-at-part-of-a-card":
-    "259ddacbdc15f2fd"
+    "59a116f170d01d5d"
   "#pointing-at-a-picture":
     "fcd6ef23f15f740f"
   "#putting-a-card-aside":
@@ -171,6 +171,7 @@ Mỗi ghi chú chờ trong chuỗi trao đổi, được ghi **Chưa gửi**, v�
 Khi có hai ghi chú đang chờ, **TrÃ² chuyá»n** đổi thành **Gửi 2 ghi chú**, và gửi chúng cùng nhau thành một câu trả lời.
 Người viết thẻ đọc từng ghi chú cùng với phần mà nó chỉ vào, và với vị trí của nó bằng lời: lựa chọn hoặc dòng chứa những từ bạn đã chọn, câu hỏi hoặc tiêu đề phía trên, và trên thẻ của một tự động hóa là việc có dòng chứa những từ đó.
 Vì vậy, một ghi chú trên một từ mà thẻ lặp lại nhiều lần vẫn đến đúng câu hỏi bạn muốn nói.
+Thuyền phó của bạn chỉ chuyển ghi chú đến nhiệm vụ hoặc mục mà vị trí đó nêu tên; khi vị trí có thể chỉ nhiều mục, nó hỏi bạn trong chuỗi trao đổi của thẻ xem bạn muốn nói mục nào trước khi chuyển ghi chú.
 
 ### Chỉ vào một bức ảnh {#pointing-at-a-picture}
 

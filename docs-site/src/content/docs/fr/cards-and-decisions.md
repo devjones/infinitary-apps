@@ -17,7 +17,7 @@ source:
   "#the-reply-field-and-the-thread":
     "f631f5ce0887530a"
   "#pointing-at-part-of-a-card":
-    "259ddacbdc15f2fd"
+    "59a116f170d01d5d"
   "#pointing-at-a-picture":
     "fcd6ef23f15f740f"
   "#putting-a-card-aside":
@@ -171,6 +171,7 @@ Chaque note attend dans le fil, marquée **Non envoyée**, avec **Modifier** et 
 Avec deux notes en attente, **Discuter** indique **Envoyer 2 notes**, et les envoie ensemble en une seule réponse.
 L’auteur de la carte lit chaque note avec la partie qu’elle désigne, et avec son emplacement en mots : l’option ou la ligne qui contient les mots choisis, la question ou le titre au-dessus, et sur la carte d’une automatisation la tâche dont la ligne les contient.
 Ainsi, une note sur un mot que la carte répète souvent atteint quand même la seule question que vous visiez.
+Votre second ne transmet une note qu’à la tâche ou à l’élément que cet endroit désigne ; quand l’endroit peut en désigner plusieurs, il vous demande dans le fil de la carte lequel vous visiez avant de transmettre la note.
 
 ### Désigner un endroit sur une image {#pointing-at-a-picture}
 

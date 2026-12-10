@@ -17,7 +17,7 @@ source:
   "#the-reply-field-and-the-thread":
     "f631f5ce0887530a"
   "#pointing-at-part-of-a-card":
-    "259ddacbdc15f2fd"
+    "59a116f170d01d5d"
   "#pointing-at-a-picture":
     "fcd6ef23f15f740f"
   "#putting-a-card-aside":
@@ -171,6 +171,7 @@ Cada nota espera na conversa do cartão, marcada **Não enviada**, com **Editar*
 Com duas notas esperando, **Chat** mostra **Enviar 2 notas**, e as envia juntas como uma única resposta.
 O autor do cartão lê cada nota com a parte para a qual ela aponta, e com onde ela está em palavras: a opção ou a linha que contém as palavras escolhidas, a pergunta ou o título acima delas e, no cartão de uma automação, a tarefa em cuja linha elas estão.
 Assim, uma nota sobre uma palavra que o cartão repete muitas vezes ainda chega à única pergunta que você quis dizer.
+Seu imediato passa uma nota só para a tarefa ou o item que esse lugar nomeia; quando o lugar pode indicar vários, ele pergunta na conversa do cartão qual você quis dizer antes de passar a nota.
 
 ### Apontar para um lugar em uma imagem {#pointing-at-a-picture}
 

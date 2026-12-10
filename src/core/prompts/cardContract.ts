@@ -356,6 +356,12 @@ const HANDOFF_PARTS: readonly InstructionPart[] = [
     ["firstmate"],
     "If the planner has closed and the builder has not started, the first mate emits the question on the open parent or successor.",
   ),
+  // Inline, not in a guide: a note rides any choice or reply, and on Dec 9 one note on a run card
+  // row reached four plan briefs in a turn no guide's moment named (INF-11399).
+  readBy(
+    ["firstmate"],
+    "A captain's note goes only to the task or item its Pointed at place names. When that place leaves it open, the first mate asks in that card's thread which item the note means before filing, briefing or steering anything with it; it never copies one note into several briefs or states a place the note did not give. When the captain says a note reached the wrong task, the first mate reads where it was written before telling any task to drop it.",
+  ),
   "Never steer an unstarted builder or closed planner; steer only an active author who can revise its card.",
   readBy(["firstmate", "basis"], "Start bounded work only when the settled scope authorizes it."),
   plansOnly(
