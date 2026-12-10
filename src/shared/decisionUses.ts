@@ -182,7 +182,9 @@ export const DECISION_USES: readonly DecisionUse[] = [
     // administrator chose, and that mode means this review: off, every call
     // it would read is blocked (docs/action-gate.md, "The reviewer").
     kind: "default-on",
-    approval: DECISION_APPROVAL_VERSION,
+    // Its question is pinned to the crewmate's own account and never reaches
+    // the picked answerer, so that answerer's approval screen never covers it.
+    approval: DECISION_FIRST_APPROVAL_VERSION,
   },
 ];
 
