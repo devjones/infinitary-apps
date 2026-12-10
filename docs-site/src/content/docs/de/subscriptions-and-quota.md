@@ -45,7 +45,7 @@ source:
   "#web-search":
     "10c7499e6c2c21a0"
   "#long-conversations":
-    "929a6d93f00adcc5"
+    "f756a03c1df3f4c5"
 title: Abos und Kontingent
 description: Wie du deine KI-Abos hinzufügst, das Kontingent deines Tarifs ablesen kannst und was deine Crew tut, wenn es aufgebraucht ist.
 ---
@@ -411,6 +411,7 @@ Unter **Intelligenz** legt **Lange Unterhaltungen zusammenfassen bei** fest, wan
 - **150.000 Tokens**, **200.000 Tokens**, **300.000 Tokens** oder **500.000 Tokens** fasst bei dieser Zahl zusammen, oder an der eigenen Grenze des Modells, wenn sie kleiner ist.
 - **Grenze des jeweiligen Modells** fasst erst nahe der eigenen Grenze jedes Modells zusammen, die bei einer Million Tokens liegen kann.
 
+Nahe der eigenen Grenze eines Modells fasst eine Unterhaltung etwas vor ihrem Punkt zusammen, solange die Zusammenfassung noch Platz hat, geschrieben zu werden.
 Eine niedrigere Zahl kostet weniger; eine höhere behält mehr von der Unterhaltung vollständig.
 Wenn die gewählte Zahl ein Modell über einen Punkt hinauslaufen lässt, ab dem seine Anfragen mehr kosten, nennt die Zeile dieses Modell und den Punkt.
 Eine schon offene Unterhaltung folgt einer Änderung bei ihrer nächsten Nachricht, auch auf deinen anderen Computern; eine Unterhaltung mit Claude folgt ihr, wenn sie das nächste Mal startet.
