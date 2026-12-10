@@ -204,6 +204,8 @@ export async function seedListFiles(folder: string, page: string): Promise<void>
   const toon = realpathSync(fileURLToPath(new URL("node_modules/@toon-format/toon", REPO_ROOT)));
   mkdirSync(join(folder, "node_modules", "@toon-format"), { recursive: true });
   symlinkSync(toon, join(folder, "node_modules", "@toon-format", "toon"), "dir");
+  // git init with no templates, as on Linux runners, makes no .git/info folder.
+  mkdirSync(join(folder, ".git", "info"), { recursive: true });
   writeFileSync(join(folder, ".git", "info", "exclude"), "node_modules\n", { flag: "a" });
 }
 
