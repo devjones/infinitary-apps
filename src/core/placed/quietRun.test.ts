@@ -77,14 +77,19 @@ describe("a quiet heavy run", () => {
     f.observe(0);
     await f.line.forTask("lab").claim({ pid: 5102, demand: { cpu: 1, memoryBytes: 2 * gib } });
     f.observe(2_000);
-    expect(f.run("lab")).toMatchObject({ state: "running", quietMs: 0 });
+    expect(f.run("lab")).toMatchObject({ state: "running" });
+    expect(f.run("lab").quietMs).toBeUndefined();
+    // A second of processor time in two seconds: the program works, and its stretch begins.
+    f.set(group(5102, "0:01.03"));
+    f.observe(4_000);
+    expect(f.run("lab").quietMs).toBe(0);
     // Two seconds of processor time over ten minutes is under 5% of one processor.
-    f.set(group(5102, "0:02.03"));
-    f.observe(2_000 + 10 * minute);
+    f.set(group(5102, "0:03.03"));
+    f.observe(4_000 + 10 * minute);
     expect(f.run("lab").quietMs).toBe(10 * minute);
     // A minute of processor time over the next two minutes is half a processor: it works.
-    f.set(group(5102, "1:02.03"));
-    f.observe(2_000 + 12 * minute);
+    f.set(group(5102, "1:03.03"));
+    f.observe(4_000 + 12 * minute);
     expect(f.run("lab").quietMs).toBe(0);
   });
 
@@ -123,13 +128,15 @@ describe("a quiet heavy run", () => {
     f.observe(0);
     await f.line.forTask("lab").claim({ pid: 5102, demand: { cpu: 1, memoryBytes: 2 * gib } });
     f.observe(2_000);
+    f.set(group(5102, "0:01.03"));
+    f.observe(4_000);
     // Quiet for 10 minutes with nothing waiting: nobody waits on its room.
-    f.observe(2_000 + 10 * minute);
+    f.observe(4_000 + 10 * minute);
     quiet.observe(view());
     expect(steered).toEqual([]);
 
     // A run that needs more processors than are left joins and waits.
-    f.set([...group(5102, "0:00.03"), ...group(5203, "0:00.03")]);
+    f.set([...group(5102, "0:01.03"), ...group(5203, "0:00.03")]);
     const waiting = await f.line
       .forTask("other")
       .claim({ pid: 5203, demand: { cpu: 7, memoryBytes: gib } });
@@ -148,7 +155,7 @@ describe("a quiet heavy run", () => {
             hold: lab.id,
             demand: { cpu: 1, memoryBytes: 2 * gib },
             quietMs: 10 * minute,
-            runningMs: 10 * minute + 2_000,
+            runningMs: 10 * minute + 4_000,
             waiting: 1,
           },
         },
@@ -173,8 +180,43 @@ describe("a quiet heavy run", () => {
       .claim({ pid: 5203, demand: { cpu: 1, memoryBytes: gib } });
     await f.line.forTask("other").claim({ pid: 5304, demand: { cpu: 7, memoryBytes: gib } });
     f.observe(2_000);
-    f.observe(2_000 + 10 * minute);
+    f.set([...group(5102, "0:01.03"), ...group(5203, "0:01.03"), ...group(5304, "0:00.03")]);
+    f.observe(4_000);
+    f.observe(4_000 + 10 * minute);
+    expect(f.run("told").quietMs).toBe(10 * minute);
     heard.add(`heavy-run-quiet:home:${told.id}`);
+    quiet.observe({
+      computers: [
+        {
+          computerId: null,
+          label: "This computer",
+          reading: { status: "fresh", observation: reading, ageMs: 0 },
+          load: { status: "fresh", ...f.line.snapshot() },
+        },
+      ],
+    });
+    expect(steered).toEqual([]);
+  });
+
+  // INF-11500: most runs place themselves, holding their place with `cat` while the work
+  // runs in another process group, so the held group never works.
+  it("never counts a run quiet whose own group has not been seen working", async () => {
+    const f = fixture();
+    const steered: string[] = [];
+    const quiet = new QuietRun({
+      open: () => true,
+      woken: () => false,
+      steer: (taskId) => steered.push(taskId),
+    });
+    f.set([...group(5102, "0:00.01"), ...group(5203, "0:00.03")]);
+    f.observe(0);
+    await f.line.forTask("placed").claim({ pid: 5102, demand: { cpu: 2, memoryBytes: 2 * gib } });
+    const other = await f.line
+      .forTask("other")
+      .claim({ pid: 5203, demand: { cpu: 7, memoryBytes: gib } });
+    expect(other.state).toBe("waiting");
+    for (const at of [2_000, 4_000, 15 * minute, 30 * minute]) f.observe(at);
+    expect(f.run("placed").quietMs).toBeUndefined();
     quiet.observe({
       computers: [
         {

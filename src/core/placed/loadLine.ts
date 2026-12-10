@@ -684,7 +684,7 @@ export class LoadLine {
             ...level(held),
             ...age(held),
             ...(held.admitted === undefined ? {} : { runningMs: elapsed(held.admitted) }),
-            ...(quiet ? { quietMs: Math.floor(quiet.at - quiet.since) } : {}),
+            ...(quiet?.worked ? { quietMs: Math.floor(quiet.at - quiet.since) } : {}),
           };
         }
         // Not in line until its wrapper asks again, so no run behind it counts it.
