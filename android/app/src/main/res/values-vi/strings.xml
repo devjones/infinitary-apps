@@ -57,6 +57,8 @@
     <string name="accountsCodeStepCopyAndOpen">Sao chép mã và mở %1$s</string>
     <string name="accountsCodeStepEnter">Nhập mã này trên %1$s:</string>
     <string name="accountsCodeStepWaiting">Đang chờ %1$s...</string>
+    <string name="accountsComingSoonDetail">Infinitary tạm tắt %1$s. %1$s sẽ sớm trở lại; trong lúc đó, hãy dùng gói đăng ký khác.</string>
+    <string name="accountsComingSoonNote">sắp có</string>
     <string name="accountsConnectAddAnother">Thêm một tài khoản %1$s khác</string>
     <string name="accountsConnectAddressCopied">Đã sao chép địa chỉ.</string>
     <string name="accountsConnectAntigravityLoginThere">Antigravity dùng tài khoản đăng nhập ở đó</string>
@@ -791,6 +793,10 @@
     </plurals>
     <string name="cardClaudeSwitchThere">Công việc này chạy %2$s, và %1$s cũng đã đăng nhập ở đó, nên công việc vẫn ở nguyên trên máy tính đó.</string>
     <string name="cardClaudeSwitchTitle">Chuyển công việc Claude đang chờ sang %1$s?</string>
+    <string name="cardComingSoonBody">Infinitary đã tạm tắt %1$s, nên đăng nhập %1$s của bạn không còn chạy thuyền phó hay thủy thủ đoàn nữa.</string>
+    <string name="cardComingSoonMove">Hãy kết nối gói đăng ký khác trong Cài đặt → Trí tuệ để tiếp tục làm việc. Đăng nhập %1$s của bạn vẫn được lưu cho đến khi %1$s trở lại.</string>
+    <string name="cardComingSoonOpen">Mở Cài đặt</string>
+    <string name="cardComingSoonTitle">%1$s đang tạm tắt</string>
     <string name="cardConsentChanges">Thay đổi</string>
     <string name="cardConsentChangesDetail">Các cài đặt này, chỉ khi bạn nhấn chuột hoặc nhấn phím trong bảng. Bảng không bao giờ xóa bất cứ thứ gì.</string>
     <string name="cardConsentChangesLine">Có thể thay đổi một cài đặt khi bạn nhấn: %1$s</string>

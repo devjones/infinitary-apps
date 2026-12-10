@@ -57,6 +57,8 @@
     <string name="accountsCodeStepCopyAndOpen">Copy code and open %1$s</string>
     <string name="accountsCodeStepEnter">Enter this code on %1$s:</string>
     <string name="accountsCodeStepWaiting">Waiting for %1$s...</string>
+    <string name="accountsComingSoonDetail">Infinitary has turned %1$s off for now. It is coming back soon; until then, use another subscription.</string>
+    <string name="accountsComingSoonNote">coming soon</string>
     <string name="accountsConnectAddAnother">Add another %1$s account</string>
     <string name="accountsConnectAddressCopied">Address copied.</string>
     <string name="accountsConnectAntigravityLoginThere">Antigravity uses the login there</string>
@@ -825,6 +827,10 @@
     </plurals>
     <string name="cardClaudeSwitchThere">This work runs %2$s, and %1$s is signed in there too, so the work stays on that computer.</string>
     <string name="cardClaudeSwitchTitle">Move waiting Claude work to %1$s?</string>
+    <string name="cardComingSoonBody">Infinitary has turned %1$s off for now, so your %1$s sign-in no longer runs your first mate or crew.</string>
+    <string name="cardComingSoonMove">Connect another subscription in Settings → Intelligence to keep working. Your %1$s sign-in stays saved for when it comes back.</string>
+    <string name="cardComingSoonOpen">Open settings</string>
+    <string name="cardComingSoonTitle">%1$s is off for now</string>
     <string name="cardConsentChanges">Changes</string>
     <string name="cardConsentChangesDetail">These settings, each only when you click or press a key in the panel. It never deletes anything.</string>
     <string name="cardConsentChangesLine">Can change a setting when you click: %1$s</string>

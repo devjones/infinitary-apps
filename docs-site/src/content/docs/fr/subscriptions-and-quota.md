@@ -9,7 +9,7 @@ source:
   "#more-than-one-claude-subscription":
     "4d8701f23ec98b6f"
   "#your-google-ai-plan-through-antigravity":
-    "28abd3412a9a3a92"
+    "9a7984d01b26bcd3"
   "#read-your-plans-allowance":
     "1ec09ec4907e7315"
   "#claude-code-access-through-a-hub":
@@ -110,6 +110,13 @@ Chaque compte Claude doit être votre propre abonnement.
 Les conditions d’Anthropic n’autorisent pas le partage d’une connexion, et les limites de ses forfaits supposent un usage ordinaire et individuel.
 
 ## Votre forfait Google AI via Antigravity {#your-google-ai-plan-through-antigravity}
+
+Infinitary a désactivé Antigravity pour l’instant ; il reviendra bientôt.
+D’ici là, la puce **Antigravity** sous **Ajouter un compte** et sur le premier écran est grisée avec **bientôt disponible**, et rien ne tourne sur votre forfait Google AI.
+Si vous avez connecté Antigravity, une carte vous demande de connecter un autre abonnement, et son bouton **Ouvrir les Réglages** ouvre **Intelligence** dans les Réglages.
+Votre second et votre équipage passent à vos autres abonnements ; une tâche qui tournait sur Antigravity ne peut pas reprendre là où elle s’était arrêtée, donc votre second lance un nouvel équipier pour elle.
+Votre connexion Antigravity reste enregistrée, si bien qu’à son retour Antigravity fonctionnera comme vous l’avez laissé.
+La suite de cette section décrit Antigravity tel qu’il fonctionne quand il est activé.
 
 Si Antigravity CLI (`agy`) de Google est installé sur votre ordinateur, **Ajouter un compte** propose aussi **Antigravity**, pour que vos équipiers travaillent avec les modèles Gemini de votre forfait Google AI.
 Infinitary lance Antigravity CLI, que Google installe à part de son app et de son IDE Antigravity.

@@ -9,7 +9,7 @@ source:
   "#more-than-one-claude-subscription":
     "4d8701f23ec98b6f"
   "#your-google-ai-plan-through-antigravity":
-    "28abd3412a9a3a92"
+    "9a7984d01b26bcd3"
   "#read-your-plans-allowance":
     "1ec09ec4907e7315"
   "#claude-code-access-through-a-hub":
@@ -110,6 +110,13 @@ Cada cuenta de Claude debe ser tu propia suscripción.
 Los términos de Anthropic no permiten compartir un inicio de sesión, y los límites de sus planes suponen un uso normal e individual.
 
 ## Tu plan de Google AI con Antigravity {#your-google-ai-plan-through-antigravity}
+
+Infinitary ha desactivado Antigravity por ahora; volverá pronto.
+Hasta entonces, el chip **Antigravity** en **Agregar cuenta** y en la primera pantalla aparece atenuado con **próximamente**, y nada se ejecuta con tu plan de Google AI.
+Si conectaste Antigravity, una tarjeta te pide conectar otra suscripción, y su botón **Abrir Configuración** abre **Inteligencia** en Configuración.
+Tu primer oficial y tu tripulación pasan a tus otras suscripciones; una tarea que se ejecutaba en Antigravity no puede seguir donde se quedó, así que el primer oficial inicia un tripulante nuevo para ella.
+Tu inicio de sesión de Antigravity queda guardado, así que cuando Antigravity vuelva funcionará como lo dejaste.
+El resto de esta sección describe Antigravity tal como funciona cuando está activado.
 
 Si Antigravity CLI (`agy`) de Google está instalado en tu computadora, **Agregar cuenta** también ofrece **Antigravity**, para que tus tripulantes trabajen con los modelos Gemini de tu plan de Google AI.
 Infinitary ejecuta Antigravity CLI, que Google instala aparte de su app y su IDE de Antigravity.

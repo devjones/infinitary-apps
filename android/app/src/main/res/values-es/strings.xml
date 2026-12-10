@@ -57,6 +57,8 @@
     <string name="accountsCodeStepCopyAndOpen">Copiar código y abrir %1$s</string>
     <string name="accountsCodeStepEnter">Escribe este código en %1$s:</string>
     <string name="accountsCodeStepWaiting">Esperando a %1$s...</string>
+    <string name="accountsComingSoonDetail">Infinitary ha desactivado %1$s por ahora. Volverá pronto; mientras tanto, usa otra suscripción.</string>
+    <string name="accountsComingSoonNote">próximamente</string>
     <string name="accountsConnectAddAnother">Agregar otra cuenta de %1$s</string>
     <string name="accountsConnectAddressCopied">Dirección copiada.</string>
     <string name="accountsConnectAntigravityLoginThere">Antigravity usa el inicio de sesión de allí</string>
@@ -859,6 +861,10 @@
     </plurals>
     <string name="cardClaudeSwitchThere">Este trabajo se ejecuta %2$s y %1$s también tiene la sesión iniciada allí, así que el trabajo se queda en ese ordenador.</string>
     <string name="cardClaudeSwitchTitle">¿Mover el trabajo de Claude en espera a %1$s?</string>
+    <string name="cardComingSoonBody">Infinitary ha desactivado %1$s por ahora, así que tu inicio de sesión de %1$s ya no ejecuta a tu primer oficial ni a la tripulación.</string>
+    <string name="cardComingSoonMove">Conecta otra suscripción en Configuración → Inteligencia para seguir trabajando. Tu inicio de sesión de %1$s queda guardado para cuando vuelva.</string>
+    <string name="cardComingSoonOpen">Abrir Configuración</string>
+    <string name="cardComingSoonTitle">%1$s está desactivado por ahora</string>
     <string name="cardConsentChanges">Cambia</string>
     <string name="cardConsentChangesDetail">Estos ajustes, cada uno solo cuando haces clic o pulsas una tecla en el panel. Nunca borra nada.</string>
     <string name="cardConsentChangesLine">Puede cambiar un ajuste cuando haces clic: %1$s</string>

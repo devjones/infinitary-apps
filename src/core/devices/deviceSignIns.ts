@@ -36,7 +36,7 @@ import { FORGE_COMMIT_IDENTITY } from "../connection/cardCompatibility";
 import { DeviceOutOfReachError, type WorkDeviceContact } from "../connection/connection";
 import { contractChange, listsChange } from "../connection/contractChanges";
 import type { CoreEventSink } from "../events";
-import { narrowServedThere } from "../models/piAccountLists";
+import { narrowServedThere, withoutComingSoon } from "../models/piAccountLists";
 import type { WorkDevices } from "../placed/workDevices";
 
 /**
@@ -1215,7 +1215,7 @@ export class DeviceSignIns {
   private narrowed(signIns: ComputerSignIns | null): ComputerSignIns | null {
     if (this.projection?.has(signIns)) return this.projection.get(signIns) ?? null;
     const narrowed = narrowServedThere(
-      this.options.laid ? this.options.laid(signIns) : signIns,
+      withoutComingSoon(this.options.laid ? this.options.laid(signIns) : signIns),
       this.options.protectedIds,
     );
     this.projection?.set(signIns, narrowed);

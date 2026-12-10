@@ -55,6 +55,8 @@
   "accountsCodeStepCopyAndOpen": "Скопировать код и открыть {site}",
   "accountsCodeStepEnter": "Введите этот код на {site}:",
   "accountsCodeStepWaiting": "Ожидание {site}…",
+  "accountsComingSoonDetail": "Infinitary пока отключил {provider}. Он скоро вернётся, а до тех пор используйте другую подписку.",
+  "accountsComingSoonNote": "скоро",
   "accountsConnectAddAnother": "Добавить ещё один аккаунт {provider}",
   "accountsConnectAddressCopied": "Адрес скопирован.",
   "accountsConnectAntigravityLoginThere": "Antigravity использует вход на том компьютере",

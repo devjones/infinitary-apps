@@ -55,6 +55,8 @@
 "accountsCodeStepCopyAndOpen" = "Code kopieren und %1$@ öffnen";
 "accountsCodeStepEnter" = "Gib diesen Code auf %1$@ ein:";
 "accountsCodeStepWaiting" = "Warten auf %1$@ ...";
+"accountsComingSoonDetail" = "Infinitary hat %1$@ vorerst ausgeschaltet. Es kommt bald zurück; nutze bis dahin ein anderes Abo.";
+"accountsComingSoonNote" = "bald verfügbar";
 "accountsConnectAddAnother" = "Weiteres %1$@-Konto hinzufügen";
 "accountsConnectAddressCopied" = "Adresse kopiert.";
 "accountsConnectAntigravityLoginThere" = "Antigravity nutzt die Anmeldung dort";
@@ -687,6 +689,10 @@
 "cardClaudeSwitchRoom" = "%1$@ hat jetzt Kontingent. Jede Unterhaltung geht dort weiter.";
 "cardClaudeSwitchThere" = "Diese Arbeit läuft %2$@, und %1$@ ist dort ebenfalls angemeldet, daher bleibt die Arbeit auf diesem Computer.";
 "cardClaudeSwitchTitle" = "Wartende Claude-Arbeit zu %1$@ verschieben?";
+"cardComingSoonBody" = "Infinitary hat %1$@ vorerst ausgeschaltet, deshalb führt deine %1$@-Anmeldung deinen ersten Offizier und die Crew nicht mehr aus.";
+"cardComingSoonMove" = "Verbinde unter Einstellungen → Intelligenz ein anderes Abo, um weiterzuarbeiten. Deine %1$@-Anmeldung bleibt gespeichert, bis es zurückkommt.";
+"cardComingSoonOpen" = "Einstellungen öffnen";
+"cardComingSoonTitle" = "%1$@ ist vorerst aus";
 "cardConsentChanges" = "Ändert";
 "cardConsentChangesDetail" = "Diese Einstellungen, jede nur, wenn du im Panel klickst oder eine Taste drückst. Es löscht nie etwas.";
 "cardConsentChangesLine" = "Kann eine Einstellung auf deinen Klick ändern: %1$@";

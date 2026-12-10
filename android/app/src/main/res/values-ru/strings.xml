@@ -57,6 +57,8 @@
     <string name="accountsCodeStepCopyAndOpen">Скопировать код и открыть %1$s</string>
     <string name="accountsCodeStepEnter">Введите этот код на %1$s:</string>
     <string name="accountsCodeStepWaiting">Ожидание %1$s…</string>
+    <string name="accountsComingSoonDetail">Infinitary пока отключил %1$s. Он скоро вернётся, а до тех пор используйте другую подписку.</string>
+    <string name="accountsComingSoonNote">скоро</string>
     <string name="accountsConnectAddAnother">Добавить ещё один аккаунт %1$s</string>
     <string name="accountsConnectAddressCopied">Адрес скопирован.</string>
     <string name="accountsConnectAntigravityLoginThere">Antigravity использует вход на том компьютере</string>
@@ -893,6 +895,10 @@
     </plurals>
     <string name="cardClaudeSwitchThere">Эта работа выполняется %2$s, и там тоже выполнен вход в аккаунт %1$s, поэтому работа остаётся на том компьютере.</string>
     <string name="cardClaudeSwitchTitle">Перенести ожидающую работу Claude в аккаунт %1$s?</string>
+    <string name="cardComingSoonBody">Infinitary пока отключил %1$s, поэтому ваш вход в %1$s больше не запускает старпома и экипаж.</string>
+    <string name="cardComingSoonMove">Чтобы продолжить работу, подключите другую подписку в разделе Настройки → Интеллект. Ваш вход в %1$s сохранится до его возвращения.</string>
+    <string name="cardComingSoonOpen">Открыть настройки</string>
+    <string name="cardComingSoonTitle">%1$s пока отключён</string>
     <string name="cardConsentChanges">Меняет</string>
     <string name="cardConsentChangesDetail">Эти настройки, каждую только по вашему щелчку или нажатию клавиши на панели. Она никогда ничего не удаляет.</string>
     <string name="cardConsentChangesLine">Может менять настройку по вашему щелчку: %1$s</string>

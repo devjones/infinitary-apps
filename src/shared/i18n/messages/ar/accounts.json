@@ -55,6 +55,8 @@
   "accountsCodeStepCopyAndOpen": "نسخ الرمز وفتح {site}",
   "accountsCodeStepEnter": "أدخل هذا الرمز على {site}:",
   "accountsCodeStepWaiting": "في انتظار {site}...",
+  "accountsComingSoonDetail": "أوقف Infinitary {provider} مؤقتًا. سيعود قريبًا، وحتى ذلك الحين استخدم اشتراكًا آخر.",
+  "accountsComingSoonNote": "قريبًا",
   "accountsConnectAddAnother": "إضافة حساب {provider} آخر",
   "accountsConnectAddressCopied": "تم نسخ العنوان.",
   "accountsConnectAntigravityLoginThere": "يستخدم Antigravity تسجيل الدخول هناك",

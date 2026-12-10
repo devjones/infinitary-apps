@@ -9,7 +9,7 @@ import { COMPUTER, HOME } from "@shared/deviceNames";
 import { NO_POLICY } from "@shared/managedPolicy";
 import { parseOfferingKey } from "@shared/modelSlots";
 import type { InterruptEventData } from "@shared/provenance";
-import { isRetiredProvider } from "@shared/providers";
+import { catalogEntry, isComingSoonProvider, isProviderOff } from "@shared/providers";
 import { isFolderRepair } from "@shared/routingPolicy";
 import { planOf, type TaskPlan } from "@shared/taskPlan";
 import { renderKeptAppToolMentions } from "../axi/appToolWords";
@@ -750,12 +750,13 @@ export class CrewSessions {
 
   /**
    * The provider a task was last routed to, when this build no longer
-   * offers it (Cursor). Its resume token belongs to that
-   * provider's own client, so no backend here can reopen the session.
+   * offers it (Cursor) or has it off for now (Antigravity). Its resume
+   * token belongs to that provider's own client, so no backend here can
+   * reopen the session.
    */
   retiredProviderOf(taskId: string): string | undefined {
     const provider = this.core.options.router?.servedProvider(taskId);
-    return provider && isRetiredProvider(provider) ? provider : undefined;
+    return provider && isProviderOff(provider) ? provider : undefined;
   }
 
   /**
@@ -850,7 +851,8 @@ export class CrewSessions {
         this.core.facts.machineOf(record.id),
         fresh,
       );
-    if (this.retiredProviderOf(taskId)) throw new Error(retiredResumeText(taskId));
+    const retired = this.retiredProviderOf(taskId);
+    if (retired) throw new Error(retiredResumeText(taskId, retired));
     // A resume is an attachment point: re-check the recorded account and
     // move to a sibling (transcript intact) if it died or was removed.
     const previousProvider = this.core.options.router?.servedProvider(taskId);
@@ -1781,6 +1783,15 @@ export class CrewSessions {
   }
 }
 
-export function retiredResumeText(taskId: string): string {
+export function retiredResumeText(taskId: string, provider: string): string {
+  if (isComingSoonProvider(provider))
+    return `Task ${taskId} ran on ${catalogEntry(provider)?.name ?? provider}, which Infinitary has turned off for now, so its session cannot be resumed. Spawn a follow-up crewmate instead.`;
   return `Task ${taskId} ran on a subscription Infinitary no longer offers, so its session cannot be resumed. Spawn a follow-up crewmate instead.`;
+}
+
+/** Why a restart left a task stopped when its provider is off (`retiredProviderOf`). */
+export function retiredRestartReason(provider: string): string {
+  return isComingSoonProvider(provider)
+    ? "it ran on a subscription Infinitary has turned off for now"
+    : "it ran on a subscription no longer offered";
 }

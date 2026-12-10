@@ -55,6 +55,8 @@
 "accountsCodeStepCopyAndOpen" = "复制代码并打开 %1$@";
 "accountsCodeStepEnter" = "在 %1$@ 上输入此代码：";
 "accountsCodeStepWaiting" = "正在等待 %1$@...";
+"accountsComingSoonDetail" = "Infinitary 暂时关闭了 %1$@。它很快会回来；在此之前，请使用其他订阅。";
+"accountsComingSoonNote" = "即将推出";
 "accountsConnectAddAnother" = "再添加一个 %1$@ 账户";
 "accountsConnectAddressCopied" = "地址已复制。";
 "accountsConnectAntigravityLoginThere" = "Antigravity 使用那里的登录";
@@ -687,6 +689,10 @@
 "cardClaudeSwitchRoom" = "%1$@ 现在有额度。每个对话都会在那里继续。";
 "cardClaudeSwitchThere" = "这项工作%2$@运行，%1$@ 也已在那里登录，因此工作留在那台电脑上。";
 "cardClaudeSwitchTitle" = "把等待中的 Claude 工作移到 %1$@？";
+"cardComingSoonBody" = "Infinitary 暂时关闭了 %1$@，因此你的 %1$@ 登录不再运行你的大副和船员们。";
+"cardComingSoonMove" = "要继续工作，请在 设置 → 智能 中连接其他订阅。你的 %1$@ 登录会保留，等它回来时再用。";
+"cardComingSoonOpen" = "打开设置";
+"cardComingSoonTitle" = "%1$@ 暂时关闭";
 "cardConsentChanges" = "更改";
 "cardConsentChangesDetail" = "这些设置，每次仅在你于面板中点击或按键时更改。它从不删除任何内容。";
 "cardConsentChangesLine" = "在你点击时可更改设置：%1$@";

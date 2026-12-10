@@ -9,7 +9,7 @@ source:
   "#more-than-one-claude-subscription":
     "4d8701f23ec98b6f"
   "#your-google-ai-plan-through-antigravity":
-    "28abd3412a9a3a92"
+    "9a7984d01b26bcd3"
   "#read-your-plans-allowance":
     "1ec09ec4907e7315"
   "#claude-code-access-through-a-hub":
@@ -110,6 +110,13 @@ Claude アカウントの利用枠を使い切ると、そのアカウントの�
 Anthropic の規約はサインインの共有を認めておらず、プランの上限は通常の個人での利用を前提にしています。
 
 ## Antigravity を通じた Google AI プラン {#your-google-ai-plan-through-antigravity}
+
+Infinitary は Antigravity を一時的にオフにしています。近日中に戻ります。
+それまでは、**アカウントを追加** と最初の画面にある **Antigravity** のチップは **近日対応予定** と表示されて灰色になり、Google AI プランでは何も動きません。
+Antigravity を接続していた場合は、ほかのサブスクリプションを接続するよう求めるカードが表示され、その **設定を開く** ボタンで設定の **インテリジェンス** が開きます。
+一等航海士と乗組員はほかのサブスクリプションに移ります。Antigravity で動いていたタスクは途中から再開できないため、一等航海士がそのタスクに新しい乗組員を立てます。
+Antigravity のサインインは保存されたままなので、Antigravity が戻ったときは以前のとおりに動きます。
+このセクションの残りは、Antigravity がオンのときの動き方を説明しています。
 
 コンピューターに Google の Antigravity CLI（`agy`）がインストールされていると、**アカウントを追加** に **Antigravity** も表示され、乗組員が Google AI プランの Gemini モデルで作業できます。
 Infinitary が実行するのは Antigravity CLI で、Google は Antigravity アプリや IDE とは別にインストールします。

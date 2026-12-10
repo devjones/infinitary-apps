@@ -1,4 +1,4 @@
-import { isRetiredProvider, providerServesRole } from "@shared/providers";
+import { isProviderOff, providerServesRole } from "@shared/providers";
 import { PREMIUM_SLOT, type Slot, servedModelKey, servedProviderOf } from "@shared/quota";
 import { allowanceSpent } from "@shared/quotaSignals";
 import type { FirstmateAgentOptions } from "./firstmateAgent";
@@ -84,10 +84,10 @@ export function resolveModel(
   const chosen = options.settings.getFirstmateModel();
   // Leftover Anthropic sessions stay on disk; they are not offered until
   // API-key support lands, so pick a new default rather than crashing.
-  // A pin onto a provider this build no longer offers (Cursor) is
-  // the same as a leftover Anthropic pin: derive a default instead of
-  // opening a session that cannot run.
-  if (chosen && chosen.provider !== "anthropic" && !isRetiredProvider(chosen.provider)) {
+  // A pin onto a provider this build no longer offers (Cursor) or has off
+  // for now (Antigravity) is the same as a leftover Anthropic pin: derive a
+  // default instead of opening a session that cannot run.
+  if (chosen && chosen.provider !== "anthropic" && !isProviderOff(chosen.provider)) {
     return chosen;
   }
   const available = firstmateCandidates(options);
@@ -151,7 +151,7 @@ function firstmateCandidates(options: ModelPickOptions): ModelRef[] {
     .filter(
       (model) =>
         model.provider !== "anthropic" &&
-        !isRetiredProvider(model.provider) &&
+        !isProviderOff(model.provider) &&
         servesFirstmate(model.provider),
     );
 }

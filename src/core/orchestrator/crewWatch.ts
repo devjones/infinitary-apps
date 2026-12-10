@@ -26,6 +26,7 @@ import { recordUnpushed } from "./checkedOutHead";
 import { CheckWatcher } from "./checkWatch";
 import type { CrewCore } from "./crewCore";
 import { inTaskWords, SUPERVISOR_STEER, type TaskRuntime } from "./crewRuntime";
+import { retiredRestartReason } from "./crewSessions";
 import { JOB_BOUND_MS } from "./idleLadder";
 import { retireLeftoverBranches } from "./leftoverBranches";
 import { MainCheckWatcher } from "./mainCheckWake";
@@ -571,15 +572,13 @@ export class CrewWatch {
       );
       return;
     }
-    if (this.core.sessions.retiredProviderOf(taskId)) {
-      // Its session belongs to a subscription this build no longer offers:
-      // no backend can reopen it, so the guidance is kept, not retried.
-      this.core.restarts.recordRestartOutcome(
-        taskId,
-        "stopped",
-        "it ran on a subscription no longer offered",
-      );
-      this.orphanTaskGuidance(taskId, record, "it ran on a subscription no longer offered");
+    const retired = this.core.sessions.retiredProviderOf(taskId);
+    if (retired) {
+      // Its session belongs to a subscription this build does not run: no
+      // backend can reopen it, so the guidance is kept, not retried.
+      const reason = retiredRestartReason(retired);
+      this.core.restarts.recordRestartOutcome(taskId, "stopped", reason);
+      this.orphanTaskGuidance(taskId, record, reason);
       return;
     }
     // A task a previous process left idle or interrupted: resume and

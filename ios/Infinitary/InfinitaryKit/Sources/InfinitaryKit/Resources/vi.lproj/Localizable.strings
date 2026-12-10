@@ -55,6 +55,8 @@
 "accountsCodeStepCopyAndOpen" = "Sao chép mã và mở %1$@";
 "accountsCodeStepEnter" = "Nhập mã này trên %1$@:";
 "accountsCodeStepWaiting" = "Đang chờ %1$@...";
+"accountsComingSoonDetail" = "Infinitary tạm tắt %1$@. %1$@ sẽ sớm trở lại; trong lúc đó, hãy dùng gói đăng ký khác.";
+"accountsComingSoonNote" = "sắp có";
 "accountsConnectAddAnother" = "Thêm một tài khoản %1$@ khác";
 "accountsConnectAddressCopied" = "Đã sao chép địa chỉ.";
 "accountsConnectAntigravityLoginThere" = "Antigravity dùng tài khoản đăng nhập ở đó";
@@ -687,6 +689,10 @@
 "cardClaudeSwitchRoom" = "%1$@ hiện còn hạn mức. Mỗi cuộc trò chuyện sẽ tiếp tục tại đó.";
 "cardClaudeSwitchThere" = "Công việc này chạy %2$@, và %1$@ cũng đã đăng nhập ở đó, nên công việc vẫn ở nguyên trên máy tính đó.";
 "cardClaudeSwitchTitle" = "Chuyển công việc Claude đang chờ sang %1$@?";
+"cardComingSoonBody" = "Infinitary đã tạm tắt %1$@, nên đăng nhập %1$@ của bạn không còn chạy thuyền phó hay thủy thủ đoàn nữa.";
+"cardComingSoonMove" = "Hãy kết nối gói đăng ký khác trong Cài đặt → Trí tuệ để tiếp tục làm việc. Đăng nhập %1$@ của bạn vẫn được lưu cho đến khi %1$@ trở lại.";
+"cardComingSoonOpen" = "Mở Cài đặt";
+"cardComingSoonTitle" = "%1$@ đang tạm tắt";
 "cardConsentChanges" = "Thay đổi";
 "cardConsentChangesDetail" = "Các cài đặt này, chỉ khi bạn nhấn chuột hoặc nhấn phím trong bảng. Bảng không bao giờ xóa bất cứ thứ gì.";
 "cardConsentChangesLine" = "Có thể thay đổi một cài đặt khi bạn nhấn: %1$@";

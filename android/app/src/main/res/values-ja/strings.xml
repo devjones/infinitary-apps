@@ -57,6 +57,8 @@
     <string name="accountsCodeStepCopyAndOpen">コードをコピーして %1$s を開く</string>
     <string name="accountsCodeStepEnter">%1$s でこのコードを入力してください：</string>
     <string name="accountsCodeStepWaiting">%1$s を待っています...</string>
+    <string name="accountsComingSoonDetail">Infinitary は %1$s を一時的にオフにしています。近日中に再開します。それまでは別のサブスクリプションを使ってください。</string>
+    <string name="accountsComingSoonNote">近日対応予定</string>
     <string name="accountsConnectAddAnother">%1$s アカウントをもう1つ追加</string>
     <string name="accountsConnectAddressCopied">アドレスをコピーしました。</string>
     <string name="accountsConnectAntigravityLoginThere">Antigravity はそちらのログインを使います</string>
@@ -791,6 +793,10 @@
     </plurals>
     <string name="cardClaudeSwitchThere">この作業は%2$s実行されていて、%1$s もそこでサインインしているため、作業はそのコンピュータに残ります。</string>
     <string name="cardClaudeSwitchTitle">待機中の Claude の作業を %1$s に移しますか？</string>
+    <string name="cardComingSoonBody">Infinitary が %1$s を一時的にオフにしたため、%1$s のサインインでは一等航海士と乗組員が動かなくなりました。</string>
+    <string name="cardComingSoonMove">作業を続けるには、設定 → インテリジェンス で別のサブスクリプションを接続してください。%1$s のサインインは再開に備えて保存されたままです。</string>
+    <string name="cardComingSoonOpen">設定を開く</string>
+    <string name="cardComingSoonTitle">%1$s は一時的にオフです</string>
     <string name="cardConsentChanges">変更</string>
     <string name="cardConsentChangesDetail">これらの設定は、パネル内でクリックかキーを押したときだけ変更します。何かを削除することはありません。</string>
     <string name="cardConsentChangesLine">クリックしたときに設定を変更できます: %1$s</string>
