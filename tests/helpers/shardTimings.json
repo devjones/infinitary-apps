@@ -753,7 +753,6 @@
   "src/core/pi/ollamaProfile.test.ts": 0.1,
   "src/core/pi/ollamaSession.test.ts": 0.5,
   "src/core/pi/ollamaStream.test.ts": 0.1,
-  "src/core/pi/openCodeGoDecisions.test.ts": 0.1,
   "src/core/pi/openCodeGoSession.test.ts": 0.1,
   "src/core/pi/piAccountBackend.test.ts": 0.3,
   "src/core/pi/piAuthInteraction.test.ts": 0.1,
