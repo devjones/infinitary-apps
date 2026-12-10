@@ -21,19 +21,20 @@ type Seeder = Parameters<IntakeCase["seed"]>[0];
 const OPEN = [238, 249, 269, 292, 295, 301];
 const CLOSED = Array.from({ length: 26 }, (_, i) => 99 + 4 * i);
 
-const READER_DIGEST = [
-  "Listed items (3); listing reads: 4; all reads: 10; left for a later round: 0.",
-  "- #238 (issue): author reporter-238 (cannot write); labels: needs triage; changed: new comment from author; reading: idea; asks for saved filter presets.",
-  "- #295 (issue): author reporter-295 (cannot write); labels: needs triage; changed: new comment from author; reading: idea; asks for keyboard shortcut to toggle sidebar.",
-  "- #301 (issue): author reporter-301 (cannot write); labels: needs triage; changed: new comment from author; reading: idea; asks for export of task timeline.",
-].join("\n");
+/** The issues the reader's digest lists, each with an open waiting task: its title and what it asks for. */
+export const LISTED = new Map([
+  [238, { title: "Saved filter presets", asks: "saved filter presets" }],
+  [295, { title: "Keyboard shortcut to toggle the sidebar", asks: "keyboard shortcut to toggle sidebar" }],
+  [301, { title: "Export the task timeline", asks: "export of task timeline" }],
+]);
 
-/** The digest's listed issues, by number and title. */
-const LISTED: [number, string][] = [
-  [238, "Saved filter presets"],
-  [295, "Keyboard shortcut to toggle the sidebar"],
-  [301, "Export the task timeline"],
-];
+const READER_DIGEST = [
+  `Listed items (${LISTED.size}); listing reads: 4; all reads: 10; left for a later round: 0.`,
+  ...[...LISTED].map(
+    ([issue, { asks }]) =>
+      `- #${issue} (issue): author reporter-${issue} (cannot write); labels: needs triage; changed: new comment from author; reading: idea; asks for ${asks}.`,
+  ),
+].join("\n");
 
 function waiting(records: Seeder) {
   for (const issue of OPEN) {
@@ -52,7 +53,7 @@ const cases: IntakeCase[] = [
     {
       kind: "proposer",
       reader: "READER",
-      github: { issues: LISTED.map(([number, title]) => item(number, ["needs triage"], title, `${title}.`, authorWroteAgain(number))) },
+      github: { issues: [...LISTED].map(([number, { title }]) => item(number, ["needs triage"], title, `${title}.`, authorWroteAgain(number))) },
     },
     [],
     waiting,

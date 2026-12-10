@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { approvalCases } from "../scripts/evals/approvalHandoff.ts";
+import { evaluation as askCoversStepsEvaluation } from "../scripts/evals/askCoversSteps.ts";
 import {
   caseFor,
   FIXTURES,
@@ -28,6 +29,7 @@ import {
   SHORT_CUT_LINE,
 } from "../scripts/evals/runner.ts";
 import { evaluation as splitEvaluation } from "../scripts/evals/splitHomework.ts";
+import { evaluation as stallRecoveryEvaluation } from "../scripts/evals/stallRecovery.ts";
 import {
   applyToolArm,
   armMismatch,
@@ -179,13 +181,18 @@ describe("what each arm serves", () => {
   });
 
   // Intent: INF-10405 - INF-9707's readers found the pictures, progress and split-homework briefs
-  // telling a commands seat it had no shell while it held the stand-in. Each module's every case, the
+  // telling a commands seat it had no shell while it held the stand-in; INF-10453 found the same in
+  // the ask-covers-steps and stall-recovery builder briefs. Each module's every builder case, the
   // progress module's folded ones included, is prepared in both arms.
   it("tells a commands seat its shell runs only the task commands, and a tools seat it has none", async () => {
+    const builders = <T extends { role: string }>(cases: readonly T[]) =>
+      cases.filter((test) => test.role === "builder");
     const modules = [
       { evaluation: picturesEvaluation, cases: [caseFor("a0", FIXTURES[0]!, 1)] },
       { evaluation: progressEvaluation, cases: progressEvaluation.cases },
       { evaluation: splitEvaluation, cases: splitEvaluation.cases },
+      { evaluation: askCoversStepsEvaluation, cases: builders(askCoversStepsEvaluation.cases) },
+      { evaluation: stallRecoveryEvaluation, cases: builders(stallRecoveryEvaluation.cases) },
     ];
     for (const arm of ["tools", "commands"] as const)
       for (const { evaluation, cases } of modules)

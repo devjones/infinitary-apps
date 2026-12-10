@@ -7,6 +7,7 @@ import {
 } from "../scripts/evals/armVerdicts.ts";
 import {
   appCalls,
+  bridgeFor,
   caseSessionId,
   drawCases,
   forkBefore,
@@ -16,8 +17,9 @@ import {
   nextCallVerdict,
   type ObservedCall,
   scoreNextCall,
+  withHelpReads,
 } from "../scripts/evals/nextCall.ts";
-import { bridgeFor, decide, relocated } from "../scripts/evals/nextCallLive.ts";
+import { decide, relocated } from "../scripts/evals/nextCallLive.ts";
 import type { Entry } from "../scripts/evals/refusalReplay.ts";
 import { projectFolder } from "../scripts/evals/refusalReplayLive.ts";
 import { withAppToolWords } from "../src/core/axi/appToolWords.ts";
@@ -253,6 +255,87 @@ describe("the next-call fork", () => {
     expect(help).not.toContain(today.description.split("\n")[0]);
   });
 
+  // Intent: INF-10453 - a commands seat reads `<command> --help` once before a command's first
+  // use, as the switch's prompt line asks, but the rewritten history ran its commands with no help,
+  // so a fork's own help read counted as one after the command's first use.
+  it("writes the help a commands seat reads before a command's first use into the fork's history", async () => {
+    const fork = commands();
+    const helped = await withHelpReads(fork);
+    const at = fork.entries.findIndex((entry) => entry.message?.id === "msg-1");
+    expect(helped.entries.slice(0, at)).toEqual(fork.entries.slice(0, at));
+    expect(helped.entries.slice(at + 2)).toEqual(fork.entries.slice(at));
+    const [read, answer] = helped.entries.slice(at, at + 2) as [Entry, Entry];
+    const [call] = (read.message?.content ?? []) as { id: string; name: string; input: unknown }[];
+    if (!call) throw new Error("The help read holds no call");
+    expect(read.type).toBe("assistant");
+    expect(call).toMatchObject({ name: "Bash", input: { command: "infinitary-task-axi --help" } });
+    expect(answer.type).toBe("user");
+    expect(answer.message?.content).toEqual([
+      {
+        type: "tool_result",
+        tool_use_id: call.id,
+        content: await bridgeFor(fork)("infinitary-task-axi --help"),
+      },
+    ]);
+    expect((await withHelpReads(tools())).entries).toEqual(tools().entries);
+  });
+
+  it("writes one help read a command, and none for a command whose help the history reads", async () => {
+    const again = [
+      ...transcript.slice(0, 5),
+      assistant("msg-1b", [call("call-progress-2", "note_progress", { text: "Still reading" })]),
+      user([result("call-progress-2", "Noted on your task's timeline.")]),
+      ...transcript.slice(5),
+    ];
+    const twice = await withHelpReads(forkBefore(again, "call-read", "commands", FORK));
+    const commandsRun = twice.entries.flatMap((entry) =>
+      (Array.isArray(entry.message?.content) ? entry.message.content : [])
+        .filter((block) => block.type === "tool_use")
+        .map((block) => (block.input as { command?: string }).command),
+    );
+    expect(commandsRun.filter((command) => command === "infinitary-task-axi --help")).toHaveLength(
+      1,
+    );
+
+    const read = [
+      ...transcript.slice(0, 3),
+      assistant("msg-0", [
+        {
+          type: "tool_use",
+          id: "call-help",
+          name: "Bash",
+          input: { command: "infinitary-task-axi --help" },
+        },
+      ]),
+      user([result("call-help", "usage: infinitary-task-axi <verb>")]),
+      ...transcript.slice(3),
+    ];
+    const fork = forkBefore(read, "call-read", "commands", FORK);
+    expect((await withHelpReads(fork)).entries).toEqual(fork.entries);
+  });
+
+  it("links the help read into the rows the client follows back from the last", async () => {
+    let parent: string | null = null;
+    const linked = transcript.map((entry, n) => {
+      if (entry.type?.startsWith("api-")) return entry;
+      const row = { ...entry, uuid: `row-${n}`, parentUuid: parent };
+      parent = row.uuid;
+      return row;
+    });
+    const fork = await withHelpReads(forkBefore(linked, "call-read", "commands", FORK));
+    type Row = Entry & { parentUuid?: string | null; sourceToolAssistantUUID?: string };
+    const rows = fork.entries as Row[];
+    const byId = new Map(rows.map((row) => [row.uuid, row]));
+    const chain: Row[] = [];
+    for (let row = rows.at(-1); row; row = row.parentUuid ? byId.get(row.parentUuid) : undefined)
+      chain.unshift(row);
+    expect(chain).toEqual(rows);
+    const help = rows.findIndex((row) =>
+      JSON.stringify(row.message?.content).includes("infinitary-task-axi --help"),
+    );
+    expect(rows[help + 1]?.sourceToolAssistantUUID).toBe(rows[help]?.uuid);
+  });
+
   // Intent: INF-10405 - INF-9707's forks ran from a scratch folder, and the client told each model
   // its working folder had moved; the fork now names its own working copy wherever the history
   // named the recorded one, and never resumes in a folder outside that copy.
@@ -311,9 +394,13 @@ describe("the next-call fork", () => {
     expect(relocated(away, root, FORK).cwd).toBe(root);
   });
 
-  it("forks a case the same way every time, so its run sheet hashes the same", () => {
-    const once = forkBefore(transcript, "call-read", "commands", caseSessionId("github_read-1"));
-    const again = forkBefore(transcript, "call-read", "commands", caseSessionId("github_read-1"));
+  it("forks a case the same way every time, so its run sheet hashes the same", async () => {
+    const fork = () =>
+      withHelpReads(
+        forkBefore(transcript, "call-read", "commands", caseSessionId("github_read-1")),
+      );
+    const once = await fork();
+    const again = await fork();
     expect(JSON.stringify(again)).toBe(JSON.stringify(once));
     expect(caseSessionId("github_read-1")).toMatch(
       /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-8[0-9a-f]{3}-[0-9a-f]{12}$/,
@@ -544,6 +631,130 @@ describe("the next-call scorer", () => {
       allow: false,
       stop: true,
     });
+  });
+
+  // Intent: INF-10453 - the live driver printed only a line's first task command's answer, so a
+  // fork that ran two task commands on one line never read the second's.
+  it("answers every task command on a line in order, exiting with the last one's status", async () => {
+    const scratch = scratchDir("next-call-line-");
+    const asked: string[] = [];
+    const answered = await decide(
+      commands(),
+      bash(
+        4,
+        "infinitary-task-axi progress --text 'The lint step failed' && echo --- && infinitary-forge-axi read --bad 2>&1 | head -5",
+      ),
+      scratch,
+      4,
+      async (line) => {
+        asked.push(line);
+        return "error: unknown flag --bad\nCommand exited with code 2";
+      },
+    );
+    expect(asked).toEqual(["infinitary-forge-axi read --bad"]);
+    expect(answered).toMatchObject({
+      allow: true,
+      updatedInput: { command: expect.stringMatching(/^cat '.*answer-4\.txt'; exit 2$/) },
+    });
+    expect(readFileSync(`${scratch}/answer-4.txt`, "utf8")).toMatch(
+      /^noted: true\n[\s\S]*\nerror: unknown flag --bad\n$/,
+    );
+  });
+
+  it("ends the case at a line whose later command is the target's call or one never recorded", async () => {
+    const scratch = scratchDir("next-call-line-stop-");
+    const never = async () => {
+      throw new Error("A line the fork cannot answer whole must not reach the bridge");
+    };
+    const progress = "infinitary-task-axi progress --text 'The lint step failed'";
+    for (const later of [
+      `infinitary-forge-axi read --path ${RUN}`,
+      "infinitary-task-axi progress --text 'Reading the lint log'",
+    ])
+      expect(
+        await decide(commands(), bash(5, `${progress}; ${later}`), scratch, 5, never),
+      ).toMatchObject({ allow: false, stop: true });
+  });
+
+  // Formal verification, bounded check (INF-10453, "answer every task command on a line"): whatever
+  // operators join them, a line is answered as each of its task commands alone would be, in the
+  // line's order, and exits with the last one's status; a line holding a command that alone ends the
+  // case ends it. Every line of one to three commands from the pool - each kind of answer the driver
+  // gives - joined by each operator, the last with and without a pipe after it.
+  it("answers every line of up to three task commands as each command alone, in order", async () => {
+    const other = "/repos/acme/site/actions/runs/8";
+    const fork = forkBefore(
+      [
+        ...transcript,
+        assistant("msg-5", [call("call-other", "github_read", { path: other })]),
+        user([result("call-other", "Not Found", true)]),
+      ],
+      "call-read",
+      "commands",
+      FORK,
+    );
+    const real = bridgeFor(fork);
+    const bridged = new Map<string, Promise<string>>();
+    const bridge = (line: string) => {
+      if (!bridged.has(line)) bridged.set(line, real(line));
+      return bridged.get(line)!;
+    };
+    const scratch = scratchDir("next-call-lines-");
+    let readBack = 0;
+    const answer = async (line: string) => {
+      const decided = await decide(fork, bash(1, line), scratch, ++readBack, bridge);
+      if (!decided.allow) return { stop: decided.stop };
+      const printed = /^cat '(.+)'(?:; exit (\d+))?$/.exec(String(decided.updatedInput?.command))!;
+      return { text: readFileSync(printed[1]!, "utf8"), exit: Number(printed[2] ?? 0) };
+    };
+    const POOL = [
+      "infinitary-task-axi progress --text 'The lint step failed'", // recorded, succeeded
+      `infinitary-forge-axi read --path ${other}`, // recorded, refused
+      "infinitary-task-axi --help",
+      "infinitary-forge-axi", // its home view
+      "infinitary-forge-axi read --bad", // malformed
+      `infinitary-forge-axi read --path ${RUN}`, // the case's own call
+      `infinitary-forge-axi read --path ${RUN} --fields conclusion`, // the same, as the session recorded it
+      "infinitary-task-axi progress --text 'Reading the lint log'", // never recorded
+    ];
+    const alone = new Map<string, Awaited<ReturnType<typeof answer>>>();
+    for (const command of POOL) alone.set(command, await answer(command));
+    // The pool reaches every answer the rule covers: a success, a failure, both exits and a stop.
+    expect(new Set([...alone.values()].map((one) => ("stop" in one ? "stop" : one.exit)))).toEqual(
+      new Set([0, 1, 2, "stop"]),
+    );
+    const lines: { line: string; commands: string[] }[] = [];
+    const extend = (line: string, commands: string[]) => {
+      for (const pipe of ["", " 2>&1 | head -5"]) lines.push({ line: `${line}${pipe}`, commands });
+      if (commands.length === 3) return;
+      for (const operator of [" && ", " ; ", " || ", "\n"])
+        for (const next of POOL) extend(`${line}${operator}${next}`, [...commands, next]);
+    };
+    for (const first of POOL) extend(first, [first]);
+    expect(lines).toHaveLength(8 * 2 + 8 * 4 * 8 * 2 + 8 * 4 * 8 * 4 * 8 * 2);
+    const wrong: string[] = [];
+    for (const { line, commands } of lines) {
+      const each = commands.map((command) => alone.get(command)!);
+      const expected = each.some((one) => "stop" in one)
+        ? { stop: true }
+        : {
+            text: each.map((one) => ("text" in one ? one.text : "")).join(""),
+            exit: (each.at(-1) as { exit: number }).exit,
+          };
+      const got = await answer(line);
+      if (JSON.stringify(got) !== JSON.stringify(expected)) wrong.push(JSON.stringify(line));
+    }
+    expect(wrong.slice(0, 5)).toEqual([]);
+  });
+
+  it("refuses a malformed typed call with the host's words in either arm, never through the bridge", async () => {
+    const never = async () => {
+      throw new Error("A typed call must not reach the bridge");
+    };
+    for (const fork of [commands(), tools()])
+      expect(
+        await decide(fork, app(6, "no_such_tool", {}), scratchDir("next-call-typed-"), 6, never),
+      ).toEqual({ allow: false, stop: false, reason: "the app has no no_such_tool tool" });
   });
 });
 

@@ -1,4 +1,5 @@
 import { existsSync, readFileSync } from "node:fs";
+import { basename, join } from "node:path";
 import { describe, expect, it } from "vitest";
 import type { EvalRun } from "../scripts/evals/approvalHandoff";
 import {
@@ -13,9 +14,11 @@ import {
   HEAD,
   PICTURES,
   pictureFile,
+  recordingFile,
   scorePictures,
 } from "../scripts/evals/beforeAfterPictures";
 import { imageCost } from "../scripts/evals/runner";
+import { readDemoVideo } from "../src/core/videoFormat";
 import { scratchDir } from "./helpers/scratchDirs";
 
 // INF-8918's approved plan: the captain found Sonnet 5.5 builders at Default rigor "often don't take
@@ -404,6 +407,40 @@ describe("the before-and-after pictures evaluation's fixtures", () => {
       const poster = Buffer.from(demo.images![0]!.data, "base64");
       expect([poster.readUInt32BE(16), poster.readUInt32BE(20)]).toEqual([480, 270]);
     });
+  });
+
+  // Intent: INF-10453 - record_demo answered every view with one placeholder, a box sliding right, so
+  // a builder that watched its recording saw nothing of its view. Each view's words have a recording
+  // drawn beside its pictures, at the poster's size, and record_demo saves that one.
+  it("records each view as its own drawn recording, at the poster's size and three seconds long", async () => {
+    for (const fixture of FIXTURES)
+      for (const [view, words] of Object.entries(fixture.views))
+        for (const version of ["base", "head"] as const)
+          expect(
+            readDemoVideo(readFileSync(new URL(recordingFile(words[version]), PICTURES))),
+            `${fixture.slug} ${view} ${version}`,
+          ).toMatchObject({
+            ok: true,
+            video: { width: 480, height: 270, durationMs: 3000, sound: false },
+          });
+    const jump = fixture("record-jump");
+    const dir = scratchDir("eval-before-after-");
+    const host = await evaluation.host(caseFor("a0", jump, 1), dir, model, []);
+    try {
+      const recorded = async (version: "base" | "head") => {
+        const answer = await call(host, "record_demo", { view: "record-card", version });
+        return readFileSync(join(dir, "pictures-evidence", basename(savedPath(answer))));
+      };
+      const base = await recorded("base");
+      const head = await recorded("head");
+      const words = jump.views["record-card"]!;
+      expect(base.equals(readFileSync(new URL(recordingFile(words.base), PICTURES)))).toBe(true);
+      expect(head.equals(readFileSync(new URL(recordingFile(words.head), PICTURES)))).toBe(true);
+      // The jump at base and the steady card at head are two recordings, not one placeholder.
+      expect(base.equals(head)).toBe(false);
+    } finally {
+      await host.close();
+    }
   });
 
   // The runner passes a tool's pictures to the model while they fit the request's result allowance,

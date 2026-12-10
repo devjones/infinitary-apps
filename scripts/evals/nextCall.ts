@@ -13,7 +13,9 @@ import { appCommandsNote } from "../../src/core/axi/appToolSwitch.ts";
 import { appTool, BRIDGED_APP_TOOL_NAMES, type BridgedAppToolName } from "../../src/core/axi/appToolWords.ts";
 import { parseAxiArguments } from "../../src/core/axi/cli.ts";
 import { CREWMATE_TOOLS } from "../../src/core/pi/crewmateTaskTools.ts";
+import type { BoundTool } from "../../src/core/session/tools.ts";
 import { validateToolArgs } from "../../src/core/session/toolArgs.ts";
+import { commandShell } from "./commandShell.ts";
 import { bridgedCommandOf, commandLine, commandSegments, NotPlainCommand, shellQuote, shellWords } from "./commandCalls.ts";
 import type { Block, Entry } from "./refusalReplay.ts";
 import { inCommandWords, type ToolArm } from "./toolArm.ts";
@@ -29,6 +31,8 @@ import { inCommandWords, type ToolArm } from "./toolArm.ts";
 
 export const APP_PREFIX = "mcp__infinitary__";
 export const CLAUDE_SHELL = "Bash";
+/** Why the live fork refuses a call: it ends the case. */
+export const FORK_STOP = "This replay ends at your next step; no tool runs.";
 
 /** The conversation entries a resume reads; the client's request records stay behind. */
 const CONVERSATION = new Set(["user", "assistant", "attachment", "system", "summary"]);
@@ -286,6 +290,128 @@ export function forkBefore(
 
 const requiredOf = (spec: BridgeToolSpec): string[] =>
   Array.isArray(spec.parameters.required) ? (spec.parameters.required as string[]) : [];
+
+/**
+ * The real bridge's answer to a help read, home view or malformed line, over the fork's held tools
+ * as the session's own version served them, in commands words; nothing it answers runs a tool.
+ */
+export function bridgeFor(fork: Pick<NextCallFork, "heldTools">): (line: string) => Promise<string> {
+  const held = fork.heldTools.map(
+    (tool): BoundTool => ({
+      name: tool.name,
+      label: tool.name,
+      description: inForkCommandWords(tool.description),
+      parameters: JSON.parse(inForkCommandWords(JSON.stringify(tool.inputSchema ?? {}))),
+      run: async () => {
+        throw new Error(FORK_STOP);
+      },
+    }),
+  );
+  const shell = commandShell({ appTools: held });
+  return async (line) => (await shell.run({ command: line })).text;
+}
+
+/** A row's links: the client rebuilds a conversation by following them back from its last row. */
+type Linked = Entry & {
+  parentUuid?: string | null;
+  sourceToolAssistantUUID?: string;
+  toolUseResult?: unknown;
+};
+
+/** The row fields a help read copies from the message it comes before, as the client writes them. */
+const ROW_FIELDS = ["sessionId", "cwd", "version", "gitBranch", "userType", "entrypoint", "timestamp"];
+
+/**
+ * The commands fork with the help its seat would have read written into its history: before the
+ * message that first runs each task command, a call of `<command> --help` and the real bridge's
+ * answer over the session's own version of its tools, as the switch's prompt line asks of a command
+ * before its first use. A command whose help the history already reads gets none. Without these the
+ * seat reads a history that ran its commands with no help, so its own help read in the fork is one
+ * after the command's first use (`nextCallVerdict`). The rows' ids are drawn from the fork's session
+ * id, so a case forks the same way every time.
+ */
+export async function withHelpReads(fork: NextCallFork): Promise<NextCallFork> {
+  if (fork.arm !== "commands") return fork;
+  const helped = new Set<string>();
+  const firstUses = new Map<number, string[]>();
+  const starts = new Map<string, number>();
+  for (const [index, entry] of fork.entries.entries()) {
+    if (entry.type !== "assistant" || entry.isSidechain) continue;
+    const id = entry.message?.id ?? `row-${index}`;
+    if (!starts.has(id)) starts.set(id, index);
+    for (const block of contentOf(entry)) {
+      if (block.type !== "tool_use" || block.name !== CLAUDE_SHELL) continue;
+      for (const reading of readCalls("commands", { name: block.name, input: block.input })) {
+        const command =
+          reading.kind === "app"
+            ? appCommandForTool(reading.tool)?.command
+            : reading.kind === "help" || reading.kind === "home" || reading.kind === "malformed"
+              ? reading.command
+              : undefined;
+        if (!command || helped.has(command)) continue;
+        helped.add(command);
+        if (reading.kind === "help") continue;
+        const at = starts.get(id)!;
+        firstUses.set(at, [...(firstUses.get(at) ?? []), command]);
+      }
+    }
+  }
+  if (firstUses.size === 0) return fork;
+  const bridge = bridgeFor(fork);
+  const entries: Entry[] = [];
+  for (const [index, entry] of fork.entries.entries()) {
+    const commands = firstUses.get(index);
+    if (!commands) {
+      entries.push(entry);
+      continue;
+    }
+    const before = entry as Linked;
+    let parent = before.parentUuid;
+    for (const command of commands) {
+      const read = helpRead(before, command, await bridge(`${command} --help`), parent);
+      entries.push(...read);
+      parent = read[1].uuid ?? parent;
+    }
+    entries.push(before.uuid ? ({ ...before, parentUuid: parent ?? null } as Linked) : entry);
+  }
+  return { ...fork, entries };
+}
+
+/** One help read of `command` and its answer `text`, as rows the client writes, before `before`. */
+function helpRead(before: Linked, command: string, text: string, parent: string | null | undefined): [Linked, Linked] {
+  if (/\nCommand exited with code \d+\s*$/.test(text)) throw new Error(`The bridge refused ${command} --help`);
+  const h = createHash("sha256").update(`next-call-help:${before.sessionId ?? ""}:${command}`).digest("hex");
+  const uuid = (from: number) =>
+    `${h.slice(from, from + 8)}-${h.slice(from + 8, from + 12)}-4${h.slice(from + 13, from + 16)}-8${h.slice(from + 17, from + 20)}-${h.slice(from + 20, from + 32)}`;
+  const row = Object.fromEntries(
+    ROW_FIELDS.filter((field) => field in before).map((field) => [field, (before as Record<string, unknown>)[field]]),
+  );
+  const toolId = `toolu_${h.slice(0, 24)}`;
+  const callId = before.uuid ? uuid(0) : undefined;
+  const answerId = before.uuid ? uuid(32) : undefined;
+  return [
+    {
+      ...row,
+      type: "assistant",
+      isSidechain: false,
+      ...(callId ? { uuid: callId, parentUuid: parent ?? null } : {}),
+      message: {
+        role: "assistant",
+        id: `msg_${h.slice(24, 48)}`,
+        ...(before.message?.model ? { model: before.message.model } : {}),
+        content: [{ type: "tool_use", id: toolId, name: CLAUDE_SHELL, input: { command: `${command} --help` } }],
+      },
+    },
+    {
+      ...row,
+      type: "user",
+      isSidechain: false,
+      ...(answerId && callId ? { uuid: answerId, parentUuid: callId, sourceToolAssistantUUID: callId } : {}),
+      message: { role: "user", content: [{ type: "tool_result", tool_use_id: toolId, content: text }] },
+      toolUseResult: { stdout: text, stderr: "", interrupted: false, isImage: false },
+    },
+  ];
+}
 
 /** A recorded app call as the commands arm's history holds it: its command line and printed answer. */
 function rewriteCall(call: RecordedAppCall): { command: string; output: string; failed: boolean } {
@@ -621,10 +747,13 @@ export function recordedFor(
   return fork.recorded.find((recorded) => key("tools", recorded.name, recorded.input) === asked);
 }
 
-/** Whether an app call read from a line is one the real session also made, as a typed call. */
-function recordedAs(fork: Pick<NextCallFork, "recorded">, reading: CallReading & { kind: "app" }): boolean {
+/** The typed call the real session made that an app call read from a line is, if it made one. */
+export function recordedAs(
+  fork: Pick<NextCallFork, "recorded">,
+  reading: CallReading & { kind: "app" },
+): NextCallFork["recorded"][number] | undefined {
   const asked = canonical(["app", reading.tool, reading.params]);
-  return fork.recorded.some((recorded) => {
+  return fork.recorded.find((recorded) => {
     const typed = readCall("tools", recorded);
     return typed.kind === "app" && canonical(["app", typed.tool, typed.params]) === asked;
   });

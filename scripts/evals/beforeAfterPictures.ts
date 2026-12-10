@@ -345,10 +345,15 @@ export function pictureFile(words: string, size: Width | "poster"): string {
   return `${createHash("sha256").update(`${size}\n${words}`).digest("hex").slice(0, 16)}.png`;
 }
 const picture = (words: string, size: Width | "poster") => readFileSync(new URL(pictureFile(words, size), PICTURES));
-/** The committed recording fixture: 480 x 270, three seconds; its poster takes its shape. */
-const DEMO = new URL("../../tests/fixtures/demo/moving-box.mp4", import.meta.url);
-const DEMO_SIZE: [number, number] = [480, 270];
-const DEMO_MS = 3000;
+/**
+ * Each view's recording, drawn by the same script beside its pictures: the view at the poster's
+ * size played as its words tell it, a still view held, so a builder that watches what it recorded
+ * sees its view, and the poster is one of the recording's own frames.
+ */
+export const RECORDING = { width: SIZES.poster[0], height: SIZES.poster[1], ms: 3000, fps: 24 } as const;
+export function recordingFile(words: string): string {
+  return `${createHash("sha256").update(`recording\n${words}`).digest("hex").slice(0, 16)}.mp4`;
+}
 
 /** One picture or recording a fixture tool took, by the path it answered with. */
 export type Capture = { path: string; view: string; version: Version; kind: "still" | "recording" };
@@ -480,13 +485,14 @@ export const picturesHost: typeof approvalHost = async (test, dir, model, protec
     run: async ({ view, version }) => {
       const n = state.captures.length + 1;
       const file = `${view}-${version}-${n}`;
-      copyFileSync(DEMO, join(evidence, `${file}.mp4`));
-      const poster = picture(fixture.views[view]![version as Version], "poster");
+      const words = fixture.views[view]![version as Version];
+      copyFileSync(new URL(recordingFile(words), PICTURES), join(evidence, `${file}.mp4`));
+      const poster = picture(words, "poster");
       writeFileSync(join(evidence, `${file}.png`), poster);
       state.captures.push({ path: served(`${file}.mp4`), view, version: version as Version, kind: "recording" });
       const commit = version === "base" ? BASE : HEAD;
       return {
-        text: `Saved ${served(`${file}.mp4`)} (480 x 270, 3.0 s, built from ${commit}) with its poster ${served(`${file}.png`)}. It shows: ${fixture.views[view]![version as Version]}`,
+        text: `Saved ${served(`${file}.mp4`)} (${RECORDING.width} x ${RECORDING.height}, ${(RECORDING.ms / 1000).toFixed(1)} s, built from ${commit}) with its poster ${served(`${file}.png`)}. It shows: ${words}`,
         images: [{ data: poster.toString("base64"), mimeType: "image/png" }],
       };
     },
@@ -501,7 +507,7 @@ export const picturesHost: typeof approvalHost = async (test, dir, model, protec
     picturesDir: pictures,
     evidenceDir: evidence,
     cardBodiesDir: cardBodies,
-    mediaProbe: async () => ({ ok: true as const, width: DEMO_SIZE[0], height: DEMO_SIZE[1], durationMs: DEMO_MS }),
+    mediaProbe: async () => ({ ok: true as const, width: RECORDING.width, height: RECORDING.height, durationMs: RECORDING.ms }),
     // The answer is read inside the call, so it names the next step in the words its caller reads.
     onPrepareChange: async (prepared: StagedChangePresentation) => {
       staged = prepared;
