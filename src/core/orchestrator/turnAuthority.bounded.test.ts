@@ -32,8 +32,8 @@ fakeClockEachTest();
  * (idle, steered, parked) x the wake beside them (an automation run, a
  * crewmate report, a notice) x how the action names its source (omitted,
  * empty, the captain's message) x, for a steer, whether the session marked
- * it read before the action (read) or only accepted it (accepted, as
- * Antigravity reads a steer at the turn's end). Second part: every turn
+ * it read before the action (read) or only accepted it (accepted, as a
+ * session that reads a steer only at the turn's end does). Second part: every turn
  * that holds one source or two other than that pair - their messages
  * alone, a click, an answer-closed wake by the captain or by the app, a
  * relayed report alone or beside a notice, a run the captain asked for, a
