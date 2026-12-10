@@ -21715,6 +21715,10 @@ ${events}` : prompt;
     if (device.ownName !== void 0) return device.name;
     return device.onThisMac && device.user ? `Running as ${userDisplayName(device.user)}` : device.name;
   }
+  function deviceLabelSaid(device) {
+    if (device.ownName !== void 0 || !device.onThisMac || !device.user) return device.name;
+    return { m: "placeRunningAs", a: { user: userDisplayName(device.user) } };
+  }
   strictObject({
     name: string().min(1).max(256),
     chosen: deviceNameSchema.optional()
@@ -23104,7 +23108,7 @@ ${events}` : prompt;
       where: user ? `as ${user}` : `on ${device.name}`,
       who: user ?? device.name,
       said: {
-        label: user && !renamed ? { m: "placeRunningAs", a: { user } } : device.name,
+        label: deviceLabelSaid(device),
         where: user ? { m: "placeAs", a: { user } } : { m: "placeOn", a: { computer: device.name } },
         who: user ?? device.name
       }

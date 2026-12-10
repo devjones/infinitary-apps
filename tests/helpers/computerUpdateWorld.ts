@@ -412,6 +412,8 @@ export async function world(
     feed: () => said.map((event) => event.text),
     /** A restart's feed lines, in English. */
     notes: () => notes.map((note) => englishOf(note.line)),
+    /** The same lines as saved, to word in another language. */
+    noteFacts: () => notes.map((note) => note.line),
     nudge,
     nudged,
     /** The home's own connection, which asks the computer its orders. */

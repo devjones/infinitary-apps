@@ -156,8 +156,12 @@ export type OutgoingHost = {
   claudeDir: string | null;
   appVersion: string | null;
   ownName: () => Promise<string>;
-  /** A computer on the list that runs work, by id: its name, or undefined when none. */
-  computer: (deviceId: string) => { name: string; runsWork: boolean } | undefined;
+  /**
+   * A computer on the list that runs work, by id, or undefined when none: its
+   * name in English for the lines still typed in English, and `shown`, in the
+   * language the core speaks, for the translated ones.
+   */
+  computer: (deviceId: string) => { name: string; shown: string; runsWork: boolean } | undefined;
   ask: (deviceId: string, channel: string, args: unknown) => Promise<unknown>;
   /** The computer is connected and its version lists the move's contract change. */
   speaksMove: (deviceId: string) => boolean;
@@ -429,6 +433,7 @@ export class OutgoingHomeMove {
     let stay: StayReason | undefined;
     const computer = this.host.computer(deviceId);
     const name = computer?.name ?? deviceId;
+    const shown = computer?.shown ?? deviceId;
     const gaps: HomeMoveGap[] = [];
     const words = HOME_MOVE_WORDS;
     if (!computer?.runsWork) {
@@ -484,7 +489,7 @@ export class OutgoingHomeMove {
         gaps.push({
           id: "reach",
           level: "blocks",
-          ...words.reachNone(name, withoutGivenTried(reach, given)),
+          ...words.reachNone(shown, withoutGivenTried(reach, given)),
         });
     }
     const size = await this.moveSize();
@@ -497,7 +502,7 @@ export class OutgoingHomeMove {
       gaps.push({
         id: "space",
         level: "blocks",
-        text: words.space(name, short.free, short.needs),
+        text: words.space(shown, short.free, short.needs),
         ...offer(short.free, short.needs),
       });
     // This computer stages each project's bundle and each database's copy before they cross.
@@ -513,7 +518,7 @@ export class OutgoingHomeMove {
     const tasks = await this.host.localTasks(deviceId);
     // A computer that stopped answering is its own line, once, never a reason a task cannot move.
     if (tasks.some((task) => !task.movable && task.unanswered))
-      gaps.push({ id: "stopped-answering", level: "blocks", text: words.stoppedAnswering(name) });
+      gaps.push({ id: "stopped-answering", level: "blocks", text: words.stoppedAnswering(shown) });
     for (const task of tasks)
       if (!task.movable && !task.unanswered)
         gaps.push({
@@ -523,9 +528,9 @@ export class OutgoingHomeMove {
         });
     // Where the devices go first is the first note, after every line that blocks.
     if (reached && addressCheck !== "reached")
-      gaps.push({ id: "reached", level: "notes", text: words.reached(name, reached) });
+      gaps.push({ id: "reached", level: "notes", text: words.reached(shown, reached) });
     // What your other devices found follows and never blocks: the captain's answer was to warn.
-    if (devices) gaps.push(...devicesLines(name, devices));
+    if (devices) gaps.push(...devicesLines(shown, devices));
     const moving = tasks.filter((task) => task.movable);
     if (moving.length)
       gaps.push({ id: "tasks", level: "notes", text: words.tasksMoveFirst(moving.length, name) });
@@ -565,12 +570,12 @@ export class OutgoingHomeMove {
             ? words.secretsGo(name)
             : secrets === "move"
               ? words.secretsMove(
-                  name,
+                  shown,
                   facts.secrets?.own === true,
                   leave.control ? (this.host.moveSecrets?.approvers ?? "devices") : "devices",
                 )
               : stay
-                ? words.secretsStay(name, stay)
+                ? words.secretsStay(shown, stay)
                 : words.secrets(name),
       });
     }
@@ -670,14 +675,16 @@ export class OutgoingHomeMove {
   ): Promise<{ ok: boolean; text: string }> {
     const words = HOME_MOVE_WORDS;
     const ready = await this.ready(deviceId);
-    const label = line === "space" ? ready.name : await this.host.ownName();
+    const own = line === "space" ? undefined : await this.host.ownName();
+    const label = own ?? ready.name;
+    const shown = own ?? this.shownOf(deviceId, ready.name);
     const gap = ready.gaps.find((each) => each.id === line);
     if (!gap) {
       // A list that could not read the computer says nothing of its room.
       const unread = ready.gaps.find(
         (each) => each.id === "out-of-reach" || each.id === "not-work",
       );
-      return unread ? { ok: false, text: unread.text } : { ok: true, text: words.lookRoom(label) };
+      return unread ? { ok: false, text: unread.text } : { ok: true, text: words.lookRoom(shown) };
     }
     if (!gap.offer || !gap.space || !this.host.askLook) return { ok: false, text: words.lookOff() };
     this.host.askLook({
@@ -687,7 +694,7 @@ export class OutgoingHomeMove {
       freeBytes: gap.space.freeBytes,
       needBytes: gap.space.needBytes,
     });
-    return { ok: true, text: words.lookStarted(label) };
+    return { ok: true, text: words.lookStarted(shown) };
   }
 
   /**
@@ -713,7 +720,11 @@ export class OutgoingHomeMove {
       if (address && ready.addressCheck !== "reached")
         return {
           ok: false,
-          text: HOME_MOVE_WORDS.givenAddressFailed(ready.name, address, ready.addressCheck),
+          text: HOME_MOVE_WORDS.givenAddressFailed(
+            this.shownOf(deviceId, ready.name),
+            address,
+            ready.addressCheck,
+          ),
         };
       const blocking = ready.gaps.find((gap) => gap.level === "blocks");
       if (blocking) return { ok: false, text: blocking.text };
@@ -721,7 +732,11 @@ export class OutgoingHomeMove {
       // the Ready list the captain read may have said they go.
       if (checked.stay) secrets = "stay";
       if (checked.secrets === "move") {
-        const answer = await this.confirmSecrets(move, deviceId, ready.name);
+        const answer = await this.confirmSecrets(
+          move,
+          deviceId,
+          this.shownOf(deviceId, ready.name),
+        );
         if (answer === "refused") return { ok: false, text: HOME_MOVE_WORDS.secretsRefused };
         secrets = answer === "confirmed" ? { sealed: false } : "stay";
       }
@@ -745,7 +760,12 @@ export class OutgoingHomeMove {
     void this.run(running).finally(() => {
       if (this.running === running) this.running = null;
     });
-    return { ok: true, text: startedWords(running) };
+    return { ok: true, text: startedWords(running, this.shownOf(running.to, running.name)) };
+  }
+
+  /** The destination's name for a translated line, in the language the core speaks now. */
+  private shownOf(deviceId: string, name: string): string {
+    return this.host.computer(deviceId)?.shown ?? name;
   }
 
   /**
@@ -856,7 +876,7 @@ export class OutgoingHomeMove {
       // record's first file can take minutes to cross before a later step
       // says where the move stands, and with no step the Ready list would
       // offer Move now again meanwhile.
-      this.say(running, "copying", startedWords(running));
+      this.say(running, "copying", startedWords(running, this.shownOf(running.to, running.name)));
       await this.moveTasks(running);
       const projects = await this.sendProjects(running);
       list = new MoveList(join(this.host.stagingDir, running.move, LIST_FILE));
@@ -877,9 +897,16 @@ export class OutgoingHomeMove {
       if (running.givenAddress) {
         const outcome = checkedAddress(reach, running.givenAddress);
         if (outcome !== "reached")
-          throw new Error(words.givenAddressFailed(running.name, running.givenAddress, outcome));
+          throw new Error(
+            words.givenAddressFailed(
+              this.shownOf(running.to, running.name),
+              running.givenAddress,
+              outcome,
+            ),
+          );
       }
-      if (!reach.answered.length) throw new Error(words.reachNoneSaid(running.name, reach));
+      if (!reach.answered.length)
+        throw new Error(words.reachNoneSaid(this.shownOf(running.to, running.name), reach));
       running.reached = reach.answered;
       if (running.cancelled) throw new Cancelled();
       // The stop: nothing the first mate does changes the record from here.
@@ -1068,8 +1095,8 @@ export class OutgoingHomeMove {
       running.secrets === undefined
         ? words.moved(running.name)
         : running.secrets !== "stay" && running.secrets.sealed
-          ? words.movedSecretsWent(running.name)
-          : words.movedSecretsStayed(running.name),
+          ? words.movedSecretsWent(this.shownOf(running.to, running.name))
+          : words.movedSecretsStayed(this.shownOf(running.to, running.name)),
     );
     this.host.onMoved({
       move: running.move,
@@ -1142,7 +1169,7 @@ export class OutgoingHomeMove {
     for (;;) {
       const local = await this.host.localTasks(running.to);
       if (local.some((task) => !task.movable && task.unanswered && !asked.has(task.id)))
-        throw new Error(words.stoppedAnswering(running.name));
+        throw new Error(words.stoppedAnswering(this.shownOf(running.to, running.name)));
       const stays = local.find((task) => !task.movable && !asked.has(task.id));
       if (stays) throw new Error(words.taskStays(stays.refusal ?? stays.id));
       // A task asked to move that stays here, its move waiting on a problem or gone, stops the move.
@@ -1548,7 +1575,7 @@ export class OutgoingHomeMove {
       this.say(
         running,
         "copying",
-        words.waitingInCopy(running.name),
+        words.waitingInCopy(this.shownOf(running.to, running.name)),
         counted?.done,
         counted?.total,
       );
@@ -1750,8 +1777,8 @@ async function readRemotes(path: string): Promise<MovedProject["remotes"] | null
 export { HOME_MOVE_CHANGE };
 
 /** The move's first step, which says when the Secrets kept here stay. */
-function startedWords(running: Running): string {
+function startedWords(running: Running, shown: string): string {
   return running.secrets === "stay"
-    ? HOME_MOVE_WORDS.startedSecretsStay(running.name)
+    ? HOME_MOVE_WORDS.startedSecretsStay(shown)
     : HOME_MOVE_WORDS.started(running.name);
 }

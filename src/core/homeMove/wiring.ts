@@ -1,7 +1,7 @@
 import { existsSync, readdirSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
-import { deviceLabel, deviceRunsWork } from "@shared/devices";
+import { deviceLabel, deviceRunsWork, wordedDeviceLabel } from "@shared/devices";
 import {
   HOME_DIAL_ORDER,
   HOME_MOVE_ADDED_ADDRESS_CHANGE,
@@ -130,7 +130,11 @@ export function outgoingHomeMove(
       const device = services.computers.list().find((each) => each.id === deviceId);
       // Named as its row in Settings, Devices names it.
       return device
-        ? { name: deviceLabel(device), runsWork: deviceRunsWork(device.kind) }
+        ? {
+            name: deviceLabel(device),
+            shown: wordedDeviceLabel(device),
+            runsWork: deviceRunsWork(device.kind),
+          }
         : undefined;
     },
     ask: (deviceId, channel, args) => services.workDevices.ask(deviceId, channel, args),

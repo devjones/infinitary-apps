@@ -1,4 +1,6 @@
 import { deviceLabel } from "@shared/devices";
+import { inLanguage } from "@shared/i18n/current";
+import { wordSaid } from "@shared/i18n/said";
 import { RESTART_SAVE_MS } from "@shared/workUpdate";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { HOME_APP, stops, world } from "../../../tests/helpers/computerUpdateWorld";
@@ -50,6 +52,11 @@ describe("restarting Infinitary on a computer that runs work", () => {
     expect(at.notes()).toEqual([
       `Restarting Infinitary on ${label}.`,
       `Infinitary on ${label} started again.`,
+    ]);
+    // Asked for: the lines name another user on this Mac in the reader's language.
+    expect(inLanguage("de", () => at.noteFacts().map((line) => wordSaid(line)))).toEqual([
+      "Infinitary auf Läuft als Builder wird neu gestartet.",
+      "Infinitary auf Läuft als Builder wurde neu gestartet.",
     ]);
     // Nothing of an update is said: the update card follows those lines alone.
     expect(at.said).toEqual([]);

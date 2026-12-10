@@ -5,7 +5,7 @@ import type { DecisionsView } from "./decisions";
 import { offersRestart, restartRoute } from "./deviceActs";
 import { HERE } from "./deviceNames";
 import type { DeviceRestartResult, DeviceRestartRoute } from "./deviceRestart";
-import { type DeviceView, deviceRunsWork, deviceWords } from "./devices";
+import { type DeviceView, deviceRunsWork, deviceWords, wordedDeviceLabel } from "./devices";
 import * as m from "./i18n/messages.generated";
 import type { IntegrationsView } from "./integrations";
 import type { KeptJobsView, KeptJobView } from "./keptJobs";
@@ -438,7 +438,7 @@ export const settingsActs = {
       return "refused" in answer ? { refused: answer.refused } : answer;
     },
     // Not the restart's own started-again line, which it notes in Activity itself.
-    done: (v) => m.devicesRestartDone({ device: deviceWords.label(v.device as DeviceView) }),
+    done: (v) => m.devicesRestartDone({ device: wordedDeviceLabel(v.device as DeviceView) }),
   },
   "kept-job-check": {
     area: "automation",

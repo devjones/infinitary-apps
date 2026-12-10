@@ -2,7 +2,7 @@ import { z } from "zod";
 import type { ActionLine } from "./actions";
 import type { DeviceAbility } from "./deviceAbilities";
 import { HERE } from "./deviceNames";
-import { type DeviceView, deviceWords } from "./devices";
+import { type DeviceView, deviceWords, wordedDeviceLabel } from "./devices";
 import * as m from "./i18n/messages.generated";
 
 function slug(id: string): string {
@@ -61,7 +61,7 @@ export const deviceAbilityLines = {
       // Whether this is the computer's last switch on also counts a copy it keeps, which the
       // devices list does not carry: the row's question the card opens decides it
       // (lastSwitch in firstMateRoles.ts).
-      const label = deviceWords.label(device);
+      const label = wordedDeviceLabel(device);
       const title =
         ability === "control"
           ? on

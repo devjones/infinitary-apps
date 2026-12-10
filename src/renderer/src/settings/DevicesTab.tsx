@@ -10,11 +10,11 @@ import {
   type DeviceAddresses,
   type DeviceRemoveWhen,
   type DeviceView,
-  deviceLabel,
   deviceRunsWork,
   isPhone,
   type OwnComputerNames,
   ownNameOf,
+  wordedDeviceLabel,
 } from "@shared/devices";
 import { type MoveLeave, moveCandidates, runFixedFor } from "@shared/firstMateRoles";
 import { switches } from "@shared/firstMates";
@@ -854,7 +854,7 @@ function HomeDevicesTab() {
         setProblem(
           caught instanceof Error
             ? caught.message
-            : m.devicesRestartFailed({ device: device ? deviceLabel(device) : deviceId }),
+            : m.devicesRestartFailed({ device: device ? wordedDeviceLabel(device) : deviceId }),
         );
       } finally {
         refresh();
@@ -1580,8 +1580,12 @@ export function DevicesTabView(
               ) : renaming === device.id ? (
                 <RenameQuestion
                   row={device.id}
-                  ownName={deviceLabel({ ...device, name: ownNameOf(device), ownName: undefined })}
-                  shown={deviceLabel(device)}
+                  ownName={wordedDeviceLabel({
+                    ...device,
+                    name: ownNameOf(device),
+                    ownName: undefined,
+                  })}
+                  shown={wordedDeviceLabel(device)}
                   onClose={() => setRenaming(null)}
                 />
               ) : (
@@ -1675,7 +1679,7 @@ export function DevicesTabView(
               key={device.id}
               onClick={() => select(device.id)}
             >
-              {deviceLabel(device)} · {m.settingsDevicesShowProgress()}
+              {wordedDeviceLabel(device)} · {m.settingsDevicesShowProgress()}
             </button>
           ))}
         {props.adding

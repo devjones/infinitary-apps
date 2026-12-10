@@ -1,5 +1,11 @@
 import { randomUUID } from "node:crypto";
-import { type DeviceChip, type DeviceView, deviceLabel } from "@shared/devices";
+import {
+  type DeviceChip,
+  type DeviceView,
+  deviceLabel,
+  deviceLabelSaid,
+  wordedDeviceLabel,
+} from "@shared/devices";
 import * as m from "@shared/i18n/messages.generated";
 import { type Said, said } from "@shared/i18n/said";
 import {
@@ -204,13 +210,13 @@ export async function installPackageOverConnection(
         ? (host.lines.for(device, undefined) ?? (await host.lines.ask(device.chip)))
         : null;
       const facts: [Said, Said] = [
-        said("devicesPackageCannotInstall", { device: label }),
+        said("devicesPackageCannotInstall", { device: deviceLabelSaid(device) }),
         line ? said("devicesPackageAdminLine", { line }) : said("devicesPackageAdminUpdate"),
       ];
       return host.refused(
         "cannot-install",
         [
-          m.devicesPackageCannotInstall({ device: label }),
+          m.devicesPackageCannotInstall({ device: wordedDeviceLabel(device) }),
           line ? m.devicesPackageAdminLine({ line }) : m.devicesPackageAdminUpdate(),
         ],
         facts,
