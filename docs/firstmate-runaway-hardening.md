@@ -108,6 +108,9 @@ Below a price step, Pi's trigger sits at that step less Pi's own reserve, which 
 Automatic takes the lowest step whose trigger sits a reserve above what a summary keeps (the instructions, tool schemas and Pi's kept turns); with none, or on Copilot, whose plan counts premium requests, only the 300,000 limit applies.
 Pi's check before a prompt's first request leaves the new prompt out of its count, so one prompt larger than the reserve can still reach past the step once.
 A large new message or tool result can still exceed a model's window, so both backends retain their own overflow compaction and retry first.
+Near a full window Pi's output clamp can leave a request almost no room to answer, as little as one token, and the service then stops the reply for length (issue #984).
+A Pi reply that stops for length on a request the clamp trimmed below what it asked (`ObservedRequest.trimmed`, `requestObserver.ts`) is that same overflow: the session delivers it as the context limit with none of its cut words (`roomCutTurn`), holds it while Pi summarizes and retries once, and drops it, keeping its usage, when that summary ends ready to retry; a length stop with the request's whole allowance keeps its answer, and a local model keeps its own path.
+A custom connection raises the same limit itself (`readCustomApiWithPi`).
 A crewmate's Pi prompt is measured whole, the new prompt included, against its model's window before it is sent, and one that cannot fit even after a summary ends as the context limit with no request built (`docs/inbox.md`, "The honest retry").
 
 An exhausted backend context recovery carries `contextOverflow: true` on `turn_failed`: Claude reads the typed terminal reason, and Pi uses its runtime's overflow classifier after its recoverable attempt has settled.

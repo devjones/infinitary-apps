@@ -271,6 +271,45 @@ export function rewriteTimedOutTurn(event: unknown, cut: boolean, errorMessage: 
   return { ...typed, message: rewritten };
 }
 
+/**
+ * The failure a reply cut for lack of room becomes. Pi's `isContextOverflow`
+ * reads it as the context limit, so the turn is held while Pi summarizes and
+ * retries, as a provider's own overflow error is.
+ */
+// i18n-exempt: a turn's failure text; a person reads the catalog's conversation-full line or the first mate's recovery note for it
+export const ROOM_CUT_TEXT =
+  "The reply was cut short because this request exceeds the context window.";
+
+/**
+ * A turn whose reply stopped for length on a request Pi's clamp trimmed for
+ * lack of room (`ObservedRequest.trimmed`) ends as the context limit: a copy
+ * of its turn_end carrying `ROOM_CUT_TEXT` and none of the cut words. A
+ * custom connection raises the same limit itself (`readCustomApiWithPi`).
+ * Pi's own message is not touched, so its summary and retry run as before.
+ * The turn's request is the one whose final message is this turn's, found
+ * by its timestamp; any other event passes as it came.
+ */
+export function roomCutTurn(event: unknown, requests: readonly ObservedRequest[]): unknown {
+  if (!event || typeof event !== "object") return event;
+  const typed = event as { type?: unknown; message?: unknown };
+  if (typed.type !== "turn_end" || !typed.message || typeof typed.message !== "object") {
+    return event;
+  }
+  const message = typed.message as { stopReason?: unknown; timestamp?: unknown };
+  if (message.stopReason !== "length") return event;
+  const request = requests.findLast(
+    (sent) =>
+      sent.summary !== true &&
+      (sent.message as { timestamp?: unknown } | undefined)?.timestamp === message.timestamp,
+  );
+  if (!request?.trimmed) return event;
+  const rewritten = { ...message, stopReason: "error", errorMessage: ROOM_CUT_TEXT, content: [] };
+  // The copy keeps what the provider reported, so the attempt's usage is still measured.
+  const reported = reportedCountsOf(message);
+  if (reported) rememberReportedCounts(rewritten, reported);
+  return { ...typed, message: rewritten };
+}
+
 /** The requests each session's runtime sent (`observeRequests`), for marking them. */
 const sentRequests = new WeakMap<AgentSession, readonly ObservedRequest[]>();
 /** Each session's request facts, shared by its subscriptions (`PiRequestClock.shared`). */
@@ -591,7 +630,12 @@ class PiRollingSession implements ModelSession {
       // Pi may recover an overflow by compacting and retrying. A local session
       // raises no failure card until that recovery has settled; prompt() throws
       // the final failure through the owner's existing visible-error path instead.
-      if (!(this.options.local && isFailedTurnEnd(event))) deliver(event);
+      if (!(this.options.local && isFailedTurnEnd(event))) {
+        // A local session keeps its own path: prompt() reads a length stop as unfinished.
+        deliver(
+          this.options.local ? event : roomCutTurn(event, sentRequests.get(this.session) ?? []),
+        );
+      }
       if (this.options.stripFailed && (this.failure !== undefined || isFailedTurnEnd(event))) {
         stripFailedThinking(this.session.messages);
       }
@@ -752,6 +796,7 @@ class PiRollingSession implements ModelSession {
     const first = await measure();
     if (first.total <= room) return true;
     if (first.conversation > window) return pastWindow;
+    const sentBefore = sentRequests.get(this.session)?.at(-1)?.seq ?? -1;
     try {
       await this.session.compact();
     } catch (caught) {
@@ -769,6 +814,18 @@ class PiRollingSession implements ModelSession {
         provider: this.session.model?.provider,
       } as AssistantMessage;
       if (isContextOverflow(refused) || isMessageTooBig(error)) return pastWindow;
+      // A summary Pi's clamp trimmed for room and that stopped there had no room to be written:
+      // another try sends the same request again, so it is the context limit too.
+      const cut = sentRequests
+        .get(this.session)
+        ?.some(
+          (sent) =>
+            sent.seq > sentBefore &&
+            sent.summary === true &&
+            sent.trimmed === true &&
+            (sent.message as { stopReason?: unknown } | undefined)?.stopReason === "length",
+        );
+      if (cut) return pastWindow;
       return { error };
     }
     return (await measure()).total <= room ? true : pastWindow;
@@ -1097,7 +1154,9 @@ function eventType(event: unknown): string | undefined {
  *
  * Overflow: Pi compacts and retries once. A custom connection raises that
  * overflow when the server says the request does not fit, or when Pi trimmed
- * the reply and the cut answer cannot stand. The failed turn_end waits until
+ * the reply and the cut answer cannot stand; on every other Pi connection,
+ * `roomCutTurn` raises it for a reply Pi trimmed for room that stopped for
+ * length. The failed turn_end waits until
  * compaction ends. It is dropped when that compaction will retry, and
  * delivered when Pi moves on without one (nothing to compact, a failed or
  * cancelled compaction, or a second overflow after the one retry).
