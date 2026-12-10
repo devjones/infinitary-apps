@@ -6,6 +6,7 @@
  * notes, files and pictures arrive, per kind of button.
  */
 import type { CardNote } from "@shared/cardNotes";
+import { cardNavigationParts } from "@shared/cardParts";
 import { type Card, choiceCarriedRecordSchema, withAnythingElse } from "@shared/cards";
 import { describe, expect, it, vi } from "vitest";
 import {
@@ -34,11 +35,14 @@ fakeCrewTimersEachTest();
 const PIXEL =
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HJ3AAAAAC0lEQVR42mNkAAIAAAoAAv/lxKUAAAAASUVORK5CYII=";
 
+const LAYOUT_BODY = "<p>Keep the current layout, or move to two columns.</p>";
+
+/** A note on the card's whole paragraph, as the card's frame makes it: the part's own key and words. */
 const note: CardNote = {
   start: 0,
-  key: "p:0",
+  key: cardNavigationParts(LAYOUT_BODY)[0]?.key ?? "",
   kind: "paragraph",
-  excerpt: "Keep the current layout",
+  excerpt: "Keep the current layout, or move to two columns.",
   comment: "Use the wider column here",
   line: 1,
 };
@@ -70,7 +74,7 @@ async function crewmateCard() {
   const emitCard = bindTool(EMIT_CARD_TOOL, h.specs.at(-1) as CrewmateSpec);
   await emitCard.run({
     title: "Which layout should the settings page use",
-    body: "<p>Keep the current layout, or move to two columns.</p>",
+    body: LAYOUT_BODY,
     actions: [
       { id: "two", label: "Two columns", default: true },
       { id: "keep", label: "Keep it" },
@@ -149,7 +153,7 @@ describe("a card button carries what waits in the card's field", () => {
     const id = h.supervisor.cards.addFirstmateCard({
       id: "fm-layout",
       title: "Pick the settings layout",
-      body: "<p>Keep the current layout, or move to two columns.</p>",
+      body: LAYOUT_BODY,
       actions: [
         { id: "two", label: "Two columns", default: true },
         { id: "keep", label: "Keep it" },
@@ -254,7 +258,7 @@ describe("a card button carries what waits in the card's field", () => {
     const emitCard = bindTool(EMIT_CARD_TOOL, h.specs.at(-1) as CrewmateSpec);
     await emitCard.run({
       title: "Two columns for the settings page",
-      body: "<p>Keep the current layout, or move to two columns.</p>",
+      body: LAYOUT_BODY,
       actions: [
         { id: "build", label: "Approve and build", default: true },
         { id: "defer", label: "Save and defer" },

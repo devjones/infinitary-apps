@@ -48,7 +48,8 @@ export type NoteWhereBody = { body: string; author?: string };
 /**
  * Where a card note sits, in words, read from the body the captain answered as the card's frame
  * draws it: `cardBodyMarkup`'s output, whose part text the frame counts a note's characters in,
- * text node by text node in document order. Undefined for a page note, which names its own place.
+ * text node by text node in document order. Undefined for a page note, which names its own place,
+ * and for a note whose part names nothing beyond its own words.
  */
 export function noteWhere(card: NoteWhereBody, note: CardNote): NoteWhere | undefined {
   if (note.page) return undefined;
@@ -81,13 +82,14 @@ export function noteWhere(card: NoteWhereBody, note: CardNote): NoteWhere | unde
   const question = questionAbove(from, part);
   const heading = question ? undefined : headingAbove(from, part, card.body, start);
   const row = card.author === "host" ? runRow(from) : undefined;
-  return {
-    found: true,
+  const words = {
     ...(line && line !== collapse(note.excerpt) ? { line } : {}),
     ...(question ? { question } : {}),
     ...(heading ? { heading } : {}),
     ...(row ? { row } : {}),
   };
+  // A place with nothing to name beyond the part's own words adds nothing to the line.
+  return Object.keys(words).length ? { found: true, ...words } : undefined;
 }
 
 /** Each note with its place stamped from the body shown, a stamp it arrived with replaced. */
