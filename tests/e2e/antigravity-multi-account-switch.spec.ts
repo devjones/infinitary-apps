@@ -310,7 +310,10 @@ test("connects two Antigravity accounts, runs the active one out, clicks the swi
         },
         [keys, FIRSTMATE_MODEL, ANTIGRAVITY_PROVIDER_ID, model.id] as const,
       );
-      await expect.poll(slotted).toEqual([["medium"], ["medium"]]);
+      // The Antigravity model keeps the level its starter row gives it beside medium.
+      await expect
+        .poll(slotted)
+        .toEqual([expect.arrayContaining(["medium"]), expect.arrayContaining(["medium"])]);
 
       // Close Settings back to the main stage.
       await page.getByRole("button", { name: "Back", exact: true }).click();
