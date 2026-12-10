@@ -2750,6 +2750,82 @@
                         "url",
                         "title"
                       ]
+                    },
+                    "where": {
+                      "oneOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "found": {
+                              "type": "boolean",
+                              "const": true
+                            },
+                            "line": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 160
+                            },
+                            "question": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 160
+                            },
+                            "heading": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 160
+                            },
+                            "row": {
+                              "type": "object",
+                              "properties": {
+                                "task": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 160
+                                },
+                                "title": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 160
+                                },
+                                "card": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 160
+                                }
+                              },
+                              "required": [
+                                "task",
+                                "title",
+                                "card"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "found"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "found": {
+                              "type": "boolean",
+                              "const": false
+                            },
+                            "why": {
+                              "type": "string",
+                              "enum": [
+                                "gone",
+                                "moved"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "found",
+                            "why"
+                          ]
+                        }
+                      ]
                     }
                   },
                   "required": [
@@ -35229,6 +35305,82 @@
                             "url",
                             "title"
                           ]
+                        },
+                        "where": {
+                          "oneOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "found": {
+                                  "type": "boolean",
+                                  "const": true
+                                },
+                                "line": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 160
+                                },
+                                "question": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 160
+                                },
+                                "heading": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 160
+                                },
+                                "row": {
+                                  "type": "object",
+                                  "properties": {
+                                    "task": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 160
+                                    },
+                                    "title": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 160
+                                    },
+                                    "card": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 160
+                                    }
+                                  },
+                                  "required": [
+                                    "task",
+                                    "title",
+                                    "card"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "found"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "found": {
+                                  "type": "boolean",
+                                  "const": false
+                                },
+                                "why": {
+                                  "type": "string",
+                                  "enum": [
+                                    "gone",
+                                    "moved"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "found",
+                                "why"
+                              ]
+                            }
+                          ]
                         }
                       },
                       "required": [
@@ -35582,6 +35734,82 @@
                             "required": [
                               "url",
                               "title"
+                            ]
+                          },
+                          "where": {
+                            "oneOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "found": {
+                                    "type": "boolean",
+                                    "const": true
+                                  },
+                                  "line": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 160
+                                  },
+                                  "question": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 160
+                                  },
+                                  "heading": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 160
+                                  },
+                                  "row": {
+                                    "type": "object",
+                                    "properties": {
+                                      "task": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 160
+                                      },
+                                      "title": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 160
+                                      },
+                                      "card": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 160
+                                      }
+                                    },
+                                    "required": [
+                                      "task",
+                                      "title",
+                                      "card"
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "found"
+                                ]
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "found": {
+                                    "type": "boolean",
+                                    "const": false
+                                  },
+                                  "why": {
+                                    "type": "string",
+                                    "enum": [
+                                      "gone",
+                                      "moved"
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "found",
+                                  "why"
+                                ]
+                              }
                             ]
                           }
                         },
@@ -36339,6 +36567,82 @@
                           "url",
                           "title"
                         ]
+                      },
+                      "where": {
+                        "oneOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "found": {
+                                "type": "boolean",
+                                "const": true
+                              },
+                              "line": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 160
+                              },
+                              "question": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 160
+                              },
+                              "heading": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 160
+                              },
+                              "row": {
+                                "type": "object",
+                                "properties": {
+                                  "task": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 160
+                                  },
+                                  "title": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 160
+                                  },
+                                  "card": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 160
+                                  }
+                                },
+                                "required": [
+                                  "task",
+                                  "title",
+                                  "card"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "found"
+                            ]
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "found": {
+                                "type": "boolean",
+                                "const": false
+                              },
+                              "why": {
+                                "type": "string",
+                                "enum": [
+                                  "gone",
+                                  "moved"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "found",
+                              "why"
+                            ]
+                          }
+                        ]
                       }
                     },
                     "required": [
@@ -37019,6 +37323,82 @@
                       "url",
                       "title"
                     ]
+                  },
+                  "where": {
+                    "oneOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "found": {
+                            "type": "boolean",
+                            "const": true
+                          },
+                          "line": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 160
+                          },
+                          "question": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 160
+                          },
+                          "heading": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 160
+                          },
+                          "row": {
+                            "type": "object",
+                            "properties": {
+                              "task": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 160
+                              },
+                              "title": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 160
+                              },
+                              "card": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 160
+                              }
+                            },
+                            "required": [
+                              "task",
+                              "title",
+                              "card"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "found"
+                        ]
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "found": {
+                            "type": "boolean",
+                            "const": false
+                          },
+                          "why": {
+                            "type": "string",
+                            "enum": [
+                              "gone",
+                              "moved"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "found",
+                          "why"
+                        ]
+                      }
+                    ]
                   }
                 },
                 "required": [
@@ -37304,6 +37684,82 @@
                         "url",
                         "title"
                       ]
+                    },
+                    "where": {
+                      "oneOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "found": {
+                              "type": "boolean",
+                              "const": true
+                            },
+                            "line": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 160
+                            },
+                            "question": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 160
+                            },
+                            "heading": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 160
+                            },
+                            "row": {
+                              "type": "object",
+                              "properties": {
+                                "task": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 160
+                                },
+                                "title": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 160
+                                },
+                                "card": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 160
+                                }
+                              },
+                              "required": [
+                                "task",
+                                "title",
+                                "card"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "found"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "found": {
+                              "type": "boolean",
+                              "const": false
+                            },
+                            "why": {
+                              "type": "string",
+                              "enum": [
+                                "gone",
+                                "moved"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "found",
+                            "why"
+                          ]
+                        }
+                      ]
                     }
                   },
                   "required": [
@@ -37586,6 +38042,82 @@
                           "required": [
                             "url",
                             "title"
+                          ]
+                        },
+                        "where": {
+                          "oneOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "found": {
+                                  "type": "boolean",
+                                  "const": true
+                                },
+                                "line": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 160
+                                },
+                                "question": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 160
+                                },
+                                "heading": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 160
+                                },
+                                "row": {
+                                  "type": "object",
+                                  "properties": {
+                                    "task": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 160
+                                    },
+                                    "title": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 160
+                                    },
+                                    "card": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 160
+                                    }
+                                  },
+                                  "required": [
+                                    "task",
+                                    "title",
+                                    "card"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "found"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "found": {
+                                  "type": "boolean",
+                                  "const": false
+                                },
+                                "why": {
+                                  "type": "string",
+                                  "enum": [
+                                    "gone",
+                                    "moved"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "found",
+                                "why"
+                              ]
+                            }
                           ]
                         }
                       },
@@ -38812,6 +39344,82 @@
                             "url",
                             "title"
                           ]
+                        },
+                        "where": {
+                          "oneOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "found": {
+                                  "type": "boolean",
+                                  "const": true
+                                },
+                                "line": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 160
+                                },
+                                "question": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 160
+                                },
+                                "heading": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 160
+                                },
+                                "row": {
+                                  "type": "object",
+                                  "properties": {
+                                    "task": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 160
+                                    },
+                                    "title": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 160
+                                    },
+                                    "card": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 160
+                                    }
+                                  },
+                                  "required": [
+                                    "task",
+                                    "title",
+                                    "card"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "found"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "found": {
+                                  "type": "boolean",
+                                  "const": false
+                                },
+                                "why": {
+                                  "type": "string",
+                                  "enum": [
+                                    "gone",
+                                    "moved"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "found",
+                                "why"
+                              ]
+                            }
+                          ]
                         }
                       },
                       "required": [
@@ -39165,6 +39773,82 @@
                             "required": [
                               "url",
                               "title"
+                            ]
+                          },
+                          "where": {
+                            "oneOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "found": {
+                                    "type": "boolean",
+                                    "const": true
+                                  },
+                                  "line": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 160
+                                  },
+                                  "question": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 160
+                                  },
+                                  "heading": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 160
+                                  },
+                                  "row": {
+                                    "type": "object",
+                                    "properties": {
+                                      "task": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 160
+                                      },
+                                      "title": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 160
+                                      },
+                                      "card": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 160
+                                      }
+                                    },
+                                    "required": [
+                                      "task",
+                                      "title",
+                                      "card"
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "found"
+                                ]
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "found": {
+                                    "type": "boolean",
+                                    "const": false
+                                  },
+                                  "why": {
+                                    "type": "string",
+                                    "enum": [
+                                      "gone",
+                                      "moved"
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "found",
+                                  "why"
+                                ]
+                              }
                             ]
                           }
                         },
@@ -40494,6 +41178,82 @@
                         "url",
                         "title"
                       ]
+                    },
+                    "where": {
+                      "oneOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "found": {
+                              "type": "boolean",
+                              "const": true
+                            },
+                            "line": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 160
+                            },
+                            "question": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 160
+                            },
+                            "heading": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 160
+                            },
+                            "row": {
+                              "type": "object",
+                              "properties": {
+                                "task": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 160
+                                },
+                                "title": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 160
+                                },
+                                "card": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 160
+                                }
+                              },
+                              "required": [
+                                "task",
+                                "title",
+                                "card"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "found"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "found": {
+                              "type": "boolean",
+                              "const": false
+                            },
+                            "why": {
+                              "type": "string",
+                              "enum": [
+                                "gone",
+                                "moved"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "found",
+                            "why"
+                          ]
+                        }
+                      ]
                     }
                   },
                   "required": [
@@ -40847,6 +41607,82 @@
                         "required": [
                           "url",
                           "title"
+                        ]
+                      },
+                      "where": {
+                        "oneOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "found": {
+                                "type": "boolean",
+                                "const": true
+                              },
+                              "line": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 160
+                              },
+                              "question": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 160
+                              },
+                              "heading": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 160
+                              },
+                              "row": {
+                                "type": "object",
+                                "properties": {
+                                  "task": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 160
+                                  },
+                                  "title": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 160
+                                  },
+                                  "card": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 160
+                                  }
+                                },
+                                "required": [
+                                  "task",
+                                  "title",
+                                  "card"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "found"
+                            ]
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "found": {
+                                "type": "boolean",
+                                "const": false
+                              },
+                              "why": {
+                                "type": "string",
+                                "enum": [
+                                  "gone",
+                                  "moved"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "found",
+                              "why"
+                            ]
+                          }
                         ]
                       }
                     },
@@ -41679,6 +42515,82 @@
                             "url",
                             "title"
                           ]
+                        },
+                        "where": {
+                          "oneOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "found": {
+                                  "type": "boolean",
+                                  "const": true
+                                },
+                                "line": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 160
+                                },
+                                "question": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 160
+                                },
+                                "heading": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 160
+                                },
+                                "row": {
+                                  "type": "object",
+                                  "properties": {
+                                    "task": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 160
+                                    },
+                                    "title": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 160
+                                    },
+                                    "card": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 160
+                                    }
+                                  },
+                                  "required": [
+                                    "task",
+                                    "title",
+                                    "card"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "found"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "found": {
+                                  "type": "boolean",
+                                  "const": false
+                                },
+                                "why": {
+                                  "type": "string",
+                                  "enum": [
+                                    "gone",
+                                    "moved"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "found",
+                                "why"
+                              ]
+                            }
+                          ]
                         }
                       },
                       "required": [
@@ -41905,6 +42817,82 @@
                         "required": [
                           "url",
                           "title"
+                        ]
+                      },
+                      "where": {
+                        "oneOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "found": {
+                                "type": "boolean",
+                                "const": true
+                              },
+                              "line": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 160
+                              },
+                              "question": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 160
+                              },
+                              "heading": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 160
+                              },
+                              "row": {
+                                "type": "object",
+                                "properties": {
+                                  "task": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 160
+                                  },
+                                  "title": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 160
+                                  },
+                                  "card": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 160
+                                  }
+                                },
+                                "required": [
+                                  "task",
+                                  "title",
+                                  "card"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "found"
+                            ]
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "found": {
+                                "type": "boolean",
+                                "const": false
+                              },
+                              "why": {
+                                "type": "string",
+                                "enum": [
+                                  "gone",
+                                  "moved"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "found",
+                              "why"
+                            ]
+                          }
                         ]
                       }
                     },
@@ -115662,6 +116650,82 @@
                                 "url",
                                 "title"
                               ]
+                            },
+                            "where": {
+                              "oneOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "found": {
+                                      "type": "boolean",
+                                      "const": true
+                                    },
+                                    "line": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 160
+                                    },
+                                    "question": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 160
+                                    },
+                                    "heading": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 160
+                                    },
+                                    "row": {
+                                      "type": "object",
+                                      "properties": {
+                                        "task": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "maxLength": 160
+                                        },
+                                        "title": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "maxLength": 160
+                                        },
+                                        "card": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "maxLength": 160
+                                        }
+                                      },
+                                      "required": [
+                                        "task",
+                                        "title",
+                                        "card"
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "found"
+                                  ]
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "found": {
+                                      "type": "boolean",
+                                      "const": false
+                                    },
+                                    "why": {
+                                      "type": "string",
+                                      "enum": [
+                                        "gone",
+                                        "moved"
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "found",
+                                    "why"
+                                  ]
+                                }
+                              ]
                             }
                           },
                           "required": [
@@ -150173,6 +151237,82 @@
                           "url",
                           "title"
                         ]
+                      },
+                      "where": {
+                        "oneOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "found": {
+                                "type": "boolean",
+                                "const": true
+                              },
+                              "line": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 160
+                              },
+                              "question": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 160
+                              },
+                              "heading": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 160
+                              },
+                              "row": {
+                                "type": "object",
+                                "properties": {
+                                  "task": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 160
+                                  },
+                                  "title": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 160
+                                  },
+                                  "card": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 160
+                                  }
+                                },
+                                "required": [
+                                  "task",
+                                  "title",
+                                  "card"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "found"
+                            ]
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "found": {
+                                "type": "boolean",
+                                "const": false
+                              },
+                              "why": {
+                                "type": "string",
+                                "enum": [
+                                  "gone",
+                                  "moved"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "found",
+                              "why"
+                            ]
+                          }
+                        ]
                       }
                     },
                     "required": [
@@ -150843,6 +151983,82 @@
                   "required": [
                     "url",
                     "title"
+                  ]
+                },
+                "where": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "found": {
+                          "type": "boolean",
+                          "const": true
+                        },
+                        "line": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 160
+                        },
+                        "question": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 160
+                        },
+                        "heading": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 160
+                        },
+                        "row": {
+                          "type": "object",
+                          "properties": {
+                            "task": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 160
+                            },
+                            "title": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 160
+                            },
+                            "card": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 160
+                            }
+                          },
+                          "required": [
+                            "task",
+                            "title",
+                            "card"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "found"
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "found": {
+                          "type": "boolean",
+                          "const": false
+                        },
+                        "why": {
+                          "type": "string",
+                          "enum": [
+                            "gone",
+                            "moved"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "found",
+                        "why"
+                      ]
+                    }
                   ]
                 }
               },

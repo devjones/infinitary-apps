@@ -132,7 +132,8 @@ A strip at the bottom of the window lists the active keys for each mode.
 Each note waits in the thread, marked **Not sent**, with **Edit** and **Remove**.
 **Point at** turns off after each note, so press it again for the next part.
 With two notes waiting, **Chat** reads **Send 2 notes**, and sends them together as one reply.
-The card's author reads each note with the part it points at.
+The card's author reads each note with the part it points at, and with where it sits in words: the option or line holding the words you picked, the question or heading above them, and on an automation's card the task whose row they sit in.
+So a note on a word the card says many times still reaches the one question you meant.
 
 ### Pointing at a picture
 
