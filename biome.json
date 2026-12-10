@@ -519,6 +519,7 @@
         "!src/core/folderMove/copy.test.ts",
         "!src/core/folderMove/move.test.ts",
         "!src/core/folderMove/takeOver.integration.test.ts",
+        "!src/core/homeMove/devicesReach.test.ts",
         "!src/core/homeMove/homeMove.test.ts",
         "!src/core/homeMove/moveReach.test.ts",
         "!src/core/homeMove/reach.test.ts",

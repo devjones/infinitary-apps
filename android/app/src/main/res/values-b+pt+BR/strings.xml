@@ -1814,6 +1814,8 @@
     <string name="devicesMoveLookRoom">%1$s agora tem espaço para a mudança.</string>
     <string name="devicesMoveLookStarted">Seu imediato está começando uma verificação em %1$s. O cartão dele vai listar o que pode sair.</string>
     <string name="devicesMoveReachAt">Em %1$s: %2$s.</string>
+    <string name="devicesMoveReachDeviceNone">%2$s não alcançou %1$s em nenhum dos endereços que daria aos seus dispositivos, então talvez não alcance seu imediato lá depois da mudança. Mudar agora continua disponível.</string>
+    <string name="devicesMoveReachDevices">%2$s alcançaram %1$s, então alcançarão seu imediato lá depois da mudança.</string>
     <string name="devicesMoveReachFailed">%1$s não conseguiu escutar lá</string>
     <string name="devicesMoveReachInUse">%1$s não conseguiu escutar lá, porque outro programa usa essa porta</string>
     <string name="devicesMoveReachLocalNetwork">O macOS não deixou o Infinitary usar sua rede local neste Mac, então ele não conseguiu alcançar %1$s por ela. Permita em Ajustes do Sistema › Privacidade e Segurança › Rede Local e tente de novo.</string>
@@ -1822,6 +1824,7 @@
     <string name="devicesMoveReachNotHere">%1$s não conseguiu escutar lá, porque o endereço não é mais dele</string>
     <string name="devicesMoveReachOtherKey">outro computador respondeu</string>
     <string name="devicesMoveReachRefused">a conexão foi recusada ou caiu</string>
+    <string name="devicesMoveReachUnchecked">Não verificados: %2$s. Cada um não está conectado agora, ou tem um Infinitary que não consegue verificar se alcança %1$s.</string>
     <string name="devicesMoveReached">%2$s respondeu em %1$s, onde seus dispositivos tentam primeiro depois da mudança.</string>
     <string name="devicesMoveReachedTailscale">%2$s respondeu pelo Tailscale em %1$s, onde seus dispositivos tentam primeiro depois da mudança.</string>
     <string name="devicesMoveSpace">%1$s tem %2$s livres e a mudança precisa de cerca de %3$s. Libere primeiro cerca de %4$s lá.</string>

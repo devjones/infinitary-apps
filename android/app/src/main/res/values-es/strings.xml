@@ -1814,6 +1814,8 @@
     <string name="devicesMoveLookRoom">%1$s ya tiene espacio para la mudanza.</string>
     <string name="devicesMoveLookStarted">Tu primer oficial está empezando una revisión en %1$s. Su tarjeta listará lo que se puede quitar.</string>
     <string name="devicesMoveReachAt">En %1$s: %2$s.</string>
+    <string name="devicesMoveReachDeviceNone">%2$s no pudo llegar a %1$s en ninguna de las direcciones que daría a tus dispositivos, así que quizá no llegue a tu primer oficial allí después de la mudanza. Mudar ahora sigue disponible.</string>
+    <string name="devicesMoveReachDevices">%2$s llegaron a %1$s, así que podrán llegar a tu primer oficial allí después de la mudanza.</string>
     <string name="devicesMoveReachFailed">%1$s no pudo escuchar allí</string>
     <string name="devicesMoveReachInUse">%1$s no pudo escuchar allí, porque otro programa usa ese puerto</string>
     <string name="devicesMoveReachLocalNetwork">macOS no ha dejado que Infinitary use tu red local en este Mac, así que no pudo llegar a %1$s allí. Permítelo en Configuración del Sistema › Privacidad y seguridad › Red local y vuelve a intentarlo.</string>
@@ -1822,6 +1824,7 @@
     <string name="devicesMoveReachNotHere">%1$s no pudo escuchar allí, porque la dirección ya no es suya</string>
     <string name="devicesMoveReachOtherKey">respondió otra computadora</string>
     <string name="devicesMoveReachRefused">la conexión se rechazó o se cortó</string>
+    <string name="devicesMoveReachUnchecked">Sin comprobar: %2$s. Cada uno no está conectado ahora, o tiene un Infinitary que no puede comprobar si llega a %1$s.</string>
     <string name="devicesMoveReached">%2$s respondió en %1$s, donde tus dispositivos lo intentan primero después de la mudanza.</string>
     <string name="devicesMoveReachedTailscale">%2$s respondió por Tailscale en %1$s, donde tus dispositivos lo intentan primero después de la mudanza.</string>
     <string name="devicesMoveSpace">%1$s tiene %2$s libres y la mudanza necesita unos %3$s. Libera primero unos %4$s allí.</string>

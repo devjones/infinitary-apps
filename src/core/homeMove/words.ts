@@ -1,7 +1,7 @@
 import { HERE } from "@shared/deviceNames";
 import { firewallWords, type HomeFirewall } from "@shared/devices";
-import { homeMoveText } from "@shared/homeMove";
-import { formatNumber } from "@shared/i18n/format";
+import { type HomeDialWhy, homeMoveText } from "@shared/homeMove";
+import { formatList, formatNumber } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import { isTailscaleDialTarget } from "@shared/tailscale";
 import type { ReachResult, ReachWhy } from "./reach";
@@ -82,6 +82,18 @@ function reachNoneSaid(name: string, reach: Omit<ReachResult, "answered">): stri
   ].join(" ");
 }
 
+/** A device's line when it reached none of the destination's addresses, each address with why beside it. */
+function deviceReachNone(
+  device: string,
+  name: string,
+  tried: readonly { address: string; why: HomeDialWhy }[],
+) {
+  return {
+    text: homeMoveText(m.devicesMoveReachDeviceNone({ device, computer: name })),
+    tried: tried.map(({ address, why }) => ({ address, why: reachWhy(name, { kind: why }) })),
+  };
+}
+
 /**
  * What moving the first mate says (docs/devices.md, "Moving the first
  * mate", "The Ready list"): each line of the Ready list, and each step of
@@ -118,6 +130,14 @@ export const HOME_MOVE_WORDS = {
     result === "other-key"
       ? m.settingsControllingReachOtherKey({ name, address })
       : m.settingsControllingReachNoAnswer({ address }),
+  /** Your other devices that reached the destination, as their rows name them. */
+  devicesReached: (name: string, devices: readonly string[]) =>
+    homeMoveText(m.devicesMoveReachDevices({ devices: formatList(devices), computer: name })),
+  /** A device that reached none of its addresses: the line, and each address with why. */
+  deviceReachNone,
+  /** Your other devices not checked: not connected now, a phone, or an older Infinitary. */
+  devicesUnchecked: (name: string, devices: readonly string[]) =>
+    homeMoveText(m.devicesMoveReachUnchecked({ devices: formatList(devices), computer: name })),
   space: (name: string, free: number, needs: number) =>
     m.devicesMoveSpace({ computer: name, ...spaceFigures(free, needs) }),
   /** `name` is this computer's own, which stages the move. */

@@ -1487,6 +1487,8 @@
 "devicesMoveLookRoom" = "%1$@ a maintenant la place pour le déplacement.";
 "devicesMoveLookStarted" = "Votre second commence un examen sur %1$@. Sa carte listera ce qui peut partir.";
 "devicesMoveReachAt" = "À %1$@ : %2$@.";
+"devicesMoveReachDeviceNone" = "%2$@ n’a pu joindre %1$@ à aucune des adresses qu’il donnerait à vos appareils, et risque de ne pas joindre votre second là-bas après le déplacement. Déplacer maintenant reste possible.";
+"devicesMoveReachDevices" = "%2$@ ont joint %1$@, et pourront joindre votre second là-bas après le déplacement.";
 "devicesMoveReachFailed" = "%1$@ n’a pas pu y écouter";
 "devicesMoveReachInUse" = "%1$@ n’a pas pu y écouter, car un autre programme utilise ce port";
 "devicesMoveReachLocalNetwork" = "macOS n’a pas laissé Infinitary utiliser votre réseau local sur ce Mac, qui n’a donc pas pu joindre %1$@ là-bas. Autorisez-le dans Réglages Système › Confidentialité et sécurité › Réseau local, puis réessayez.";
@@ -1495,6 +1497,7 @@
 "devicesMoveReachNotHere" = "%1$@ n’a pas pu y écouter, car cette adresse n’est plus la sienne";
 "devicesMoveReachOtherKey" = "un autre ordinateur a répondu";
 "devicesMoveReachRefused" = "la connexion a été refusée ou coupée";
+"devicesMoveReachUnchecked" = "Non vérifiés : %2$@. Chacun n’est pas connecté maintenant, ou a un Infinitary qui ne peut pas vérifier s’il joint %1$@.";
 "devicesMoveReached" = "%2$@ a répondu à %1$@, où vos appareils l’essaient en premier après le déplacement.";
 "devicesMoveReachedTailscale" = "%2$@ a répondu via Tailscale à %1$@, où vos appareils l’essaient en premier après le déplacement.";
 "devicesMoveSpace" = "%1$@ a %2$@ d’espace libre et le déplacement demande environ %3$@. Libérez d’abord environ %4$@ sur cet ordinateur.";

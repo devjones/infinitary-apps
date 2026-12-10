@@ -84,7 +84,14 @@ import { JoinedHome } from "../devices/joinedHome";
 import { FileReach, protectedPlaces } from "../files/fileReach";
 import type { MoveDeps } from "../folderMove/move";
 import { HOME_ARRIVING_DIR, IncomingHomeMove } from "../homeMove/arriving";
-import { ReachListener } from "../homeMove/reach";
+import {
+  answerDial,
+  pinnedReach,
+  pinnedReachThrough,
+  REACH_DIAL_MS,
+  type ReachDial,
+  ReachListener,
+} from "../homeMove/reach";
 import type { FreeBytes } from "../homeMove/space";
 import type { HostCapabilities, HostChildSpawner, HostKeychain } from "../host";
 import { hostEnv } from "../hostEnv";
@@ -443,6 +450,12 @@ export type StartHelperOptions = {
   homeMoveFree?: FreeBytes;
   /** Reads this computer's own firewall for a move's reach check; the platform's own reading unless a test stands in one. */
   homeFirewall?: () => Promise<HomeFirewall | null>;
+  /**
+   * How this computer dials another for your devices' check before a move
+   * (`inf:home:dial`); `pinnedReach` unless a test stands in a network that
+   * does not route there.
+   */
+  homeMoveDial?: ReachDial;
 };
 
 export type StartHelperOutcome =
@@ -808,6 +821,13 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     // Its built-in Tailscale addresses go after its own, as the first mate started here offers them.
     addresses: () => moveReach.offered(),
     reach: moveReach,
+    dial: (ask) =>
+      answerDial(
+        ask,
+        options.homeMoveDial ?? pinnedReach,
+        REACH_DIAL_MS,
+        options.dialTailscale ? pinnedReachThrough(options.dialTailscale) : null,
+      ),
     background: Boolean(options.startHome),
     ...(options.homeMoveFree ? { free: options.homeMoveFree } : {}),
     ...(options.standbyLock ? { lock: options.standbyLock.custody } : {}),

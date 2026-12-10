@@ -1557,6 +1557,8 @@ public enum PhoneMessages {
     public static func `devicesMoveLookRoom`(`computer`: String) -> String { PhoneWords.format("devicesMoveLookRoom", [`computer`]) }
     public static func `devicesMoveLookStarted`(`computer`: String) -> String { PhoneWords.format("devicesMoveLookStarted", [`computer`]) }
     public static func `devicesMoveReachAt`(`address`: String, `why`: String) -> String { PhoneWords.format("devicesMoveReachAt", [`address`, `why`]) }
+    public static func `devicesMoveReachDeviceNone`(`computer`: String, `device`: String) -> String { PhoneWords.format("devicesMoveReachDeviceNone", [`computer`, `device`]) }
+    public static func `devicesMoveReachDevices`(`computer`: String, `devices`: String) -> String { PhoneWords.format("devicesMoveReachDevices", [`computer`, `devices`]) }
     public static func `devicesMoveReachFailed`(`computer`: String) -> String { PhoneWords.format("devicesMoveReachFailed", [`computer`]) }
     public static func `devicesMoveReachInUse`(`computer`: String) -> String { PhoneWords.format("devicesMoveReachInUse", [`computer`]) }
     public static func `devicesMoveReachLocalNetwork`(`computer`: String) -> String { PhoneWords.format("devicesMoveReachLocalNetwork", [`computer`]) }
@@ -1565,6 +1567,7 @@ public enum PhoneMessages {
     public static func `devicesMoveReachNotHere`(`computer`: String) -> String { PhoneWords.format("devicesMoveReachNotHere", [`computer`]) }
     public static func `devicesMoveReachOtherKey`() -> String { PhoneWords.format("devicesMoveReachOtherKey", []) }
     public static func `devicesMoveReachRefused`() -> String { PhoneWords.format("devicesMoveReachRefused", []) }
+    public static func `devicesMoveReachUnchecked`(`computer`: String, `devices`: String) -> String { PhoneWords.format("devicesMoveReachUnchecked", [`computer`, `devices`]) }
     public static func `devicesMoveReached`(`address`: String, `computer`: String) -> String { PhoneWords.format("devicesMoveReached", [`address`, `computer`]) }
     public static func `devicesMoveReachedTailscale`(`address`: String, `computer`: String) -> String { PhoneWords.format("devicesMoveReachedTailscale", [`address`, `computer`]) }
     public static func `devicesMoveSpace`(`computer`: String, `free`: String, `needs`: String, `short`: String) -> String { PhoneWords.format("devicesMoveSpace", [`computer`, `free`, `needs`, `short`]) }
@@ -8453,6 +8456,8 @@ extension PhoneWords {
         "devicesMoveLookRoom": ["computer"],
         "devicesMoveLookStarted": ["computer"],
         "devicesMoveReachAt": ["address", "why"],
+        "devicesMoveReachDeviceNone": ["computer", "device"],
+        "devicesMoveReachDevices": ["computer", "devices"],
         "devicesMoveReachFailed": ["computer"],
         "devicesMoveReachInUse": ["computer"],
         "devicesMoveReachLocalNetwork": ["computer"],
@@ -8461,6 +8466,7 @@ extension PhoneWords {
         "devicesMoveReachNotHere": ["computer"],
         "devicesMoveReachOtherKey": [],
         "devicesMoveReachRefused": [],
+        "devicesMoveReachUnchecked": ["computer", "devices"],
         "devicesMoveReached": ["address", "computer"],
         "devicesMoveReachedTailscale": ["address", "computer"],
         "devicesMoveSpace": ["computer", "free", "needs", "short"],

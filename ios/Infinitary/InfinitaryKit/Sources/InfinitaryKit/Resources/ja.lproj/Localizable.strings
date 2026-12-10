@@ -1487,6 +1487,8 @@
 "devicesMoveLookRoom" = "%1$@ に移動するための空きができました。";
 "devicesMoveLookStarted" = "一等航海士が %1$@ で調査を始めています。そのカードに削除できるものが並びます。";
 "devicesMoveReachAt" = "%1$@：%2$@。";
+"devicesMoveReachDeviceNone" = "%2$@ は、デバイスに渡すどのアドレスでも %1$@ に接続できませんでした。そのため、移動後にそこで一等航海士に接続できないかもしれません。今すぐ移すはそのまま使えます。";
+"devicesMoveReachDevices" = "%2$@ は %1$@ に接続できました。移動後もそこで一等航海士に接続できます。";
 "devicesMoveReachFailed" = "%1$@ はそこで待ち受けできませんでした";
 "devicesMoveReachInUse" = "別のプログラムがそのポートを使っているため、%1$@ はそこで待ち受けできませんでした";
 "devicesMoveReachLocalNetwork" = "macOS が、この Mac で Infinitary にローカルネットワークの使用を許可していないため、そこで %1$@ に接続できませんでした。システム設定 › プライバシーとセキュリティ › ローカルネットワーク で許可してから再試行してください。";
@@ -1495,6 +1497,7 @@
 "devicesMoveReachNotHere" = "このアドレスは今 %1$@ のものではないため、そこで待ち受けできませんでした";
 "devicesMoveReachOtherKey" = "別のコンピューターが応答しました";
 "devicesMoveReachRefused" = "接続が拒否されたか、切れました";
+"devicesMoveReachUnchecked" = "未確認: %2$@。どれも今は接続していないか、%1$@ に接続できるかを確認できない Infinitary を使っています。";
 "devicesMoveReached" = "%2$@ は %1$@ で応答しました。移動後、デバイスはまずここに接続を試みます。";
 "devicesMoveReachedTailscale" = "%2$@ は Tailscale 経由で %1$@ で応答しました。移動後、デバイスはまずここに接続を試みます。";
 "devicesMoveSpace" = "%1$@ の空きは %2$@ で、移動には約 %3$@ が必要です。先にそちらで約 %4$@ を空けてください。";

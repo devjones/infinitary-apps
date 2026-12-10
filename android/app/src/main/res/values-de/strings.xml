@@ -1749,6 +1749,8 @@
     <string name="devicesMoveLookRoom">%1$s hat jetzt Platz für den Umzug.</string>
     <string name="devicesMoveLookStarted">Dein erster Offizier beginnt eine Durchsicht auf %1$s. Seine Karte listet, was weg kann.</string>
     <string name="devicesMoveReachAt">Unter %1$s: %2$s.</string>
+    <string name="devicesMoveReachDeviceNone">%2$s hat %1$s unter keiner der Adressen erreicht, die er deinen Geräten geben würde, und erreicht deinen ersten Offizier dort nach dem Umzug vielleicht nicht. Jetzt umziehen geht trotzdem.</string>
+    <string name="devicesMoveReachDevices">%2$s haben %1$s erreicht und erreichen deinen ersten Offizier dort nach dem Umzug.</string>
     <string name="devicesMoveReachFailed">%1$s konnte dort nicht lauschen</string>
     <string name="devicesMoveReachInUse">%1$s konnte dort nicht lauschen, weil ein anderes Programm diesen Port nutzt</string>
     <string name="devicesMoveReachLocalNetwork">macOS lässt Infinitary dein lokales Netzwerk auf diesem Mac nicht nutzen, also konnte es %1$s dort nicht erreichen. Erlaube es in Systemeinstellungen › Datenschutz &amp; Sicherheit › Lokales Netzwerk und versuche es dann erneut.</string>
@@ -1757,6 +1759,7 @@
     <string name="devicesMoveReachNotHere">%1$s konnte dort nicht lauschen, weil die Adresse gerade nicht seine eigene ist</string>
     <string name="devicesMoveReachOtherKey">dort hat ein anderer Computer geantwortet</string>
     <string name="devicesMoveReachRefused">die Verbindung wurde abgelehnt oder abgebrochen</string>
+    <string name="devicesMoveReachUnchecked">Nicht geprüft: %2$s. Jedes ist gerade nicht verbunden oder hat ein Infinitary, das nicht prüfen kann, ob es %1$s erreicht.</string>
     <string name="devicesMoveReached">%2$s hat unter %1$s geantwortet, wo deine Geräte es nach dem Umzug zuerst versuchen.</string>
     <string name="devicesMoveReachedTailscale">%2$s hat über Tailscale unter %1$s geantwortet, wo deine Geräte es nach dem Umzug zuerst versuchen.</string>
     <string name="devicesMoveSpace">%1$s hat %2$s frei, und der Umzug braucht etwa %3$s. Gib dort zuerst etwa %4$s frei.</string>
