@@ -16,6 +16,7 @@ import { Computers } from "../devices/computers";
 import { ComputerWorkSaves } from "../devices/computerWorkSaves";
 import { pauseTasksFor, saveThereFor } from "../devices/saveThere";
 import { QUIT_SETTLE_MS } from "../orchestrator/crewRuntime";
+import type { SaveThere } from "../orchestrator/crewUpdates";
 import { renderWake } from "../orchestrator/wakes";
 import { RESTART_RESUMED_WORDS } from "../tasks/recordActivity";
 
@@ -856,4 +857,113 @@ describe("a computer that runs work saving its crew's work before its update", (
       await pausing;
     }
   });
+
+  // INF-11585, the captain's ask: a computer from before
+  // `work-update-save-past-let-go` may never answer its save once its turns
+  // stopped (INF-11578), so its home goes on once no turn runs there, as
+  // Update now would, and stops asking that save.
+  it("goes on once the stopped turn's end is here when an older computer's save never answers, and carries it on once after", async () => {
+    const progress = holdingProgress();
+    const at = await world(undefined, {
+      tools: progress.tools,
+      changes: CONTRACT_CHANGES.names.filter((name) => name !== "work-update-save-past-let-go"),
+    });
+    model([
+      { tools: [{ name: "note_progress", args: { text: "Checking the footer." } }] },
+      { text: "Picked the footer up again." },
+    ]);
+    const requests = api.requests.length;
+    await at.start("t-older-save");
+    await progress.reached;
+    const home = at.home();
+    const real = saveThereFor(home.devices, at.deviceId);
+    if (!real) throw new Error("The computer saves its own work.");
+    expect(real.mayWaitPastTurns).toBe(true);
+    const { there, withdrawn } = neverAnswering(real);
+    let saved: string | undefined;
+    const saving = home.supervisor.updates.pauseForUpdate(at.deviceId, {
+      signal: new AbortController().signal,
+      there,
+    });
+    void saving.then((outcome) => {
+      saved = outcome;
+    });
+    await expect.poll(() => at.ordered).toContain(WORK_SAVE_ORDER);
+    // The call there still runs, so it does not go on yet.
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(saved).toBeUndefined();
+
+    progress.open();
+    expect(await saving).toBe("saved");
+    // The call kept its result, the turn's end is here, and the save is no longer asked.
+    expect(progress.finished()).toBe(1);
+    expect(home.tasks.get("t-older-save")?.activity).toBe("idle");
+    expect(withdrawn()).toBe(true);
+
+    await at.restartComputer();
+    await at.inReach("t-older-save");
+    home.supervisor.updates.resumeAfterUpdate(at.deviceId);
+    await expect
+      .poll(() => home.tasks.get("t-older-save")?.outcome)
+      .toBe("Picked the footer up again.");
+    expect(api.requests.length - requests).toBe(2);
+    expect(home.events.some((event) => event.type === "turn_failed")).toBe(false);
+  });
+
+  // The other side: a computer with the change is waited for until its save answers.
+  it("waits for the save of a computer with the change after its turns ended, until Update later", async () => {
+    const progress = holdingProgress();
+    const at = await world(undefined, { tools: progress.tools });
+    model([
+      { tools: [{ name: "note_progress", args: { text: "Checking the footer." } }] },
+      { text: "Fixed the footer." },
+    ]);
+    await at.start("t-new-save");
+    await progress.reached;
+    const home = at.home();
+    const real = saveThereFor(home.devices, at.deviceId);
+    if (!real) throw new Error("The computer saves its own work.");
+    expect(real.mayWaitPastTurns).toBeUndefined();
+    const { there } = neverAnswering(real);
+    const later = new AbortController();
+    let saved: string | undefined;
+    const saving = home.supervisor.updates.pauseForUpdate(at.deviceId, {
+      signal: later.signal,
+      there,
+    });
+    void saving.then((outcome) => {
+      saved = outcome;
+    });
+    progress.open();
+    await expect.poll(() => home.tasks.get("t-new-save")?.activity).toBe("idle");
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    expect(saved).toBeUndefined();
+    later.abort();
+    expect(await saving).toBe("withdrawn");
+  });
 });
+
+/**
+ * The computer's own save, whose answer never comes back once it saved:
+ * as an older computer's save waits on events it let go of. `withdrawn`
+ * says whether the home stopped asking it.
+ */
+function neverAnswering(real: SaveThere): { there: SaveThere; withdrawn: () => boolean } {
+  let withdrawn = false;
+  return {
+    there: {
+      ...real,
+      save: async (signal) => {
+        signal.addEventListener("abort", () => {
+          withdrawn = true;
+        });
+        await real.save(signal);
+        return await new Promise<never>((_resolve, reject) => {
+          if (signal.aborted) reject(signal.reason);
+          else signal.addEventListener("abort", () => reject(signal.reason), { once: true });
+        });
+      },
+    },
+    withdrawn: () => withdrawn,
+  };
+}

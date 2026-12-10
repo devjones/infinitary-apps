@@ -44,6 +44,12 @@ export type SaveThere = {
    * could not be asked.
    */
   release(): Promise<{ stopped: string[]; withdrawn: string[] } | undefined>;
+  /**
+   * Its save may go on waiting once every turn there has ended (a computer
+   * without `work-update-save-past-let-go`): the update goes on once no
+   * turn runs there, as Update now would.
+   */
+  mayWaitPastTurns?: boolean;
 };
 
 /** A computer that runs work while its home updates it (`pauseForUpdate`). */
@@ -383,7 +389,7 @@ export class CrewUpdates {
     );
     if (options.there) {
       for (const task of running) this.holdTurn(task, update);
-      update.saving = this.saveThere(update, options.there, options.signal);
+      update.saving = this.saveThere(deviceId, update, options.there, options.signal);
     } else if (running.length > 0) {
       const stopping = running.map((task) => this.pauseTurn(task, update));
       let timer: ReturnType<typeof setTimeout> | undefined;
@@ -402,19 +408,49 @@ export class CrewUpdates {
    * it decides when it is saved. Update later (`signal`) stops waiting.
    */
   private async saveThere(
+    deviceId: string,
     update: RemoteUpdate,
     there: SaveThere,
     signal = new AbortController().signal,
   ): Promise<PauseOutcome> {
     update.report();
+    // Its own ask, so going on without its answer stops asking: a save asked
+    // again once the update brought the computer back would hold its turns.
+    const asking = new AbortController();
+    const withdraw = () => asking.abort(signal.reason);
+    if (signal.aborted) withdraw();
+    else signal.addEventListener("abort", withdraw, { once: true });
+    const answered = there.save(asking.signal).then(() => "answered" as const);
     try {
-      await there.save(signal);
+      const outcome = await (there.mayWaitPastTurns
+        ? Promise.race([answered, this.noTurnThere(deviceId)])
+        : answered);
       if (signal.aborted) return "withdrawn";
+      if (outcome === "idle") {
+        answered.catch(() => {});
+        asking.abort();
+      }
       update.report();
       return "saved";
     } catch (caught) {
       if (signal.aborted) return "withdrawn";
       throw caught;
+    } finally {
+      signal.removeEventListener("abort", withdraw);
+    }
+  }
+
+  /**
+   * Resolves once no turn of the computer's runs, as this Mac records them:
+   * each stopped turn's end is here by then, so nothing its save stopped is lost.
+   */
+  private async noTurnThere(deviceId: string): Promise<"idle"> {
+    for (;;) {
+      const running = [...this.host.runtimes()].filter(
+        (task) => task.turn.running && this.host.machineOf(task.id) === deviceId,
+      );
+      if (running.length === 0) return "idle";
+      await Promise.all(running.map((task) => this.host.untilTurnOver(task)));
     }
   }
 

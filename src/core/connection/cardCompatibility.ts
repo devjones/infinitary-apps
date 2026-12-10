@@ -92,6 +92,8 @@ export const MCP_OWN_APPS = contractChange("mcp-own-app");
 
 /** A computer that runs work saves its own crew's work before its update (`work-update-saving.md`). */
 export const WORK_UPDATE_SAVING = contractChange("work-update-saving");
+/** A computer's save before its update answers past closed conversations it let go of (`work-update-save-past-let-go.md`). */
+export const WORK_UPDATE_SAVE_PAST_LET_GO = contractChange("work-update-save-past-let-go");
 /** A Linux computer on its system package says so, and the device list carries it (`system-package-hello.md`). */
 export const SYSTEM_PACKAGE_HELLO = contractChange("system-package-hello");
 /** A computer's package install order, and its line by hand, on the device list (`package-install-order.md`). */

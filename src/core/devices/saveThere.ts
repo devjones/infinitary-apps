@@ -1,6 +1,6 @@
 import { workOrders } from "@shared/work";
 import { UPDATE_RETURN_MS, WORK_RELEASE_ORDER, WORK_SAVE_ORDER } from "@shared/workUpdate";
-import { WORK_UPDATE_SAVING } from "../connection/cardCompatibility";
+import { WORK_UPDATE_SAVE_PAST_LET_GO, WORK_UPDATE_SAVING } from "../connection/cardCompatibility";
 import { DeviceOutOfReachError } from "../connection/connection";
 import { listsChange } from "../connection/contractChanges";
 import type { CrewUpdates, SaveThere } from "../orchestrator/crewUpdates";
@@ -53,6 +53,10 @@ export function saveThereFor(
     return undefined;
   const answer = (raw: unknown) => workOrders[WORK_SAVE_ORDER].response.parse(raw);
   return {
+    // An older computer's save may wait on events it let go of (INF-11578).
+    ...(listsChange(work.version(deviceId)?.changes, WORK_UPDATE_SAVE_PAST_LET_GO)
+      ? {}
+      : { mayWaitPastTurns: true }),
     // A drop while it saves is waited out for as long as an update has to
     // come back, and the same save asked again there: it joins the first,
     // which went on there meanwhile.
