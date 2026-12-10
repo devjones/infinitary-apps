@@ -104,11 +104,183 @@ export async function seedSwipeDecideFixture(core: Core): Promise<Record<string,
   };
 }
 
-/** Handles `POST swipe-decide-fixture` and `GET swipe-decide-state` for the `cards-swipe` journey part. */
+/**
+ * INF-11143: five real cards in stack order for the deck-order steps of the `cards-swipe` journey part. The second
+ * carries a diagram, which a tap opens full screen. Each throws right to its one main choice.
+ */
+export async function seedSwipeDeckOrderFixture(core: Core): Promise<Record<string, string>> {
+  await clearPhoneCards(core);
+  const titles = {
+    first: "Log the tide reading",
+    diagram: "Check the mooring plan",
+    third: "Book the crane slot",
+    fourth: "Restock the safety kit",
+    last: "Sign the visitor log",
+  };
+  const diagram = `<figure><svg viewBox="0 0 750 120" width="100%" role="img" aria-label="Mooring plan in three berths"><rect x="20" y="30" width="200" height="60" rx="8" fill="var(--bg-2)" stroke="var(--line-2)"/><text x="120" y="66" text-anchor="middle" fill="var(--fg-1)">Berth A</text><rect x="275" y="30" width="200" height="60" rx="8" fill="var(--bg-2)" stroke="var(--line-2)"/><text x="375" y="66" text-anchor="middle" fill="var(--fg-1)">Berth B</text><rect x="530" y="30" width="200" height="60" rx="8" fill="var(--accent-dim)" stroke="var(--accent)"/><text x="630" y="66" text-anchor="middle" fill="var(--fg-1)">Berth C</text></svg><figcaption>The three berths</figcaption></figure>`;
+  const cards = core.services.supervisor;
+  const ids = new Map<string, string>();
+  const add = (id: string, title: string, body: string, action: { id: string; label: string }) =>
+    ids.set(
+      id,
+      cards.addFirstmateCard({
+        id,
+        title,
+        body,
+        actions: [
+          { id: "not-now", label: "Not now", declines: true },
+          { ...action, default: true },
+        ],
+      }),
+    );
+  add("order-first", titles.first, "<p>The noon tide reading is ready to log.</p>", {
+    id: "log",
+    label: "Log reading",
+  });
+  add("order-diagram", titles.diagram, `<p>The visiting yacht moves to berth C.</p>${diagram}`, {
+    id: "confirm-plan",
+    label: "Confirm plan",
+  });
+  add("order-third", titles.third, "<p>The crane is free on Thursday morning.</p>", {
+    id: "book",
+    label: "Book slot",
+  });
+  add("order-fourth", titles.fourth, "<p>Two flares and the first aid kit are low.</p>", {
+    id: "restock",
+    label: "Restock",
+  });
+  add("order-last", titles.last, "<p>The visiting yacht's crew signed in at the gate.</p>", {
+    id: "sign",
+    label: "Sign log",
+  });
+  seededCardIds.set(core, ids);
+  cards.cards.closeOut({ kind: "firstmate" }, "turn-end");
+  cards.cards.flushBroadcast();
+  return { ...titles, diagramLabel: "Mooring plan in three berths" };
+}
+
+/** The held-deck steps' cards, in stack order: the card changed on the computer first, the menu card last. */
+const heldDeck = {
+  first: {
+    id: "held-first",
+    title: "Lock the fuel dock",
+    body: "<p>The fuel dock closes at dusk tonight.</p>",
+  },
+  middle: {
+    id: "held-middle",
+    title: "Post the tide board",
+    body: "<p>Tomorrow's tides are ready for the board.</p>",
+  },
+  menu: {
+    id: "held-menu",
+    title: "Plan the harbour clean-up",
+    body: "<p>The clean-up crew can start on Saturday.</p>",
+  },
+  arrival: {
+    id: "held-arrival",
+    title: "Answer the pilot's call",
+    body: "<p>The pilot asks for a berth.</p>",
+  },
+};
+
+const lock = (core: Core, body: string) =>
+  core.services.supervisor.addFirstmateCard({
+    id: heldDeck.first.id,
+    title: heldDeck.first.title,
+    body,
+    actions: [
+      { id: "not-now", label: "Not now", declines: true },
+      { id: "lock", label: "Lock dock", default: true },
+    ],
+  });
+
+/**
+ * INF-11143's held-deck steps of the `cards-swipe` journey part: three cards in stack order, the last with a menu of
+ * two other choices, so a left throw parks it while a card arrives.
+ */
+export async function seedSwipeHeldDeckFixture(core: Core): Promise<Record<string, string>> {
+  await clearPhoneCards(core);
+  const cards = core.services.supervisor;
+  const ids = new Map<string, string>();
+  ids.set(heldDeck.first.id, lock(core, heldDeck.first.body));
+  ids.set(
+    heldDeck.middle.id,
+    cards.addFirstmateCard({
+      id: heldDeck.middle.id,
+      title: heldDeck.middle.title,
+      body: heldDeck.middle.body,
+      actions: [
+        { id: "not-now", label: "Not now", declines: true },
+        { id: "post", label: "Post board", default: true },
+      ],
+    }),
+  );
+  ids.set(
+    heldDeck.menu.id,
+    cards.addFirstmateCard({
+      id: heldDeck.menu.id,
+      title: heldDeck.menu.title,
+      body: heldDeck.menu.body,
+      actions: [
+        { id: "abandon", label: "Abandon", declines: true },
+        { id: "defer", label: "Save and defer" },
+        { id: "approve", label: "Approve and build", default: true },
+      ],
+    }),
+  );
+  seededCardIds.set(core, ids);
+  cards.cards.closeOut({ kind: "firstmate" }, "turn-end");
+  cards.cards.flushBroadcast();
+  return {
+    first: heldDeck.first.title,
+    middle: heldDeck.middle.title,
+    menu: heldDeck.menu.title,
+    arrival: heldDeck.arrival.title,
+  };
+}
+
+/** A new card, with no mark to come forward, arrives at the end of the stack while the phone's deck is held. */
+function raiseHeldDeckArrival(core: Core): Record<string, string> {
+  const cards = core.services.supervisor;
+  const id = cards.addFirstmateCard({
+    id: heldDeck.arrival.id,
+    title: heldDeck.arrival.title,
+    body: heldDeck.arrival.body,
+    actions: [
+      { id: "not-now", label: "Not now", declines: true },
+      { id: "answer", label: "Answer", default: true },
+    ],
+  });
+  seededCardIds.get(core)?.set(heldDeck.arrival.id, id);
+  cards.cards.closeOut({ kind: "firstmate" }, "turn-end");
+  cards.cards.flushBroadcast();
+  return { arrival: heldDeck.arrival.title };
+}
+
+/** The first card's body changes on the computer, in place under its id, while the phone holds its thrown choice. */
+function changeHeldDeckFirst(core: Core): Record<string, string> {
+  lock(core, "<p>The fuel dock closes at noon tomorrow instead.</p>");
+  core.services.supervisor.cards.closeOut({ kind: "firstmate" }, "turn-end");
+  core.services.supervisor.cards.flushBroadcast();
+  return { changed: heldDeck.first.title };
+}
+
+/**
+ * Handles `POST swipe-decide-fixture`, `POST swipe-deck-order-fixture`, `POST swipe-held-deck-fixture`,
+ * `POST swipe-held-arrival`, `POST swipe-held-change` and `GET swipe-decide-state` for the `cards-swipe` journey part.
+ */
 export async function phoneSwipeCommand(core: Core, route: string): Promise<unknown> {
   if (route === "POST swipe-decide-fixture") {
     return await seedSwipeDecideFixture(core);
   }
+  if (route === "POST swipe-deck-order-fixture") {
+    return await seedSwipeDeckOrderFixture(core);
+  }
+  if (route === "POST swipe-held-deck-fixture") {
+    return await seedSwipeHeldDeckFixture(core);
+  }
+  if (route === "POST swipe-held-arrival") return raiseHeldDeckArrival(core);
+  if (route === "POST swipe-held-change") return changeHeldDeckFirst(core);
   if (route === "GET swipe-decide-state") {
     const cards = core.services.supervisor.cards;
     const ids = seededCardIds.get(core) ?? new Map<string, string>();
