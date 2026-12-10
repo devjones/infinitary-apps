@@ -159,7 +159,7 @@ export function startApprovedPlan(
   | (StartedPlan & {
       replaced: TaskRecord[];
       standing: TaskRecord[];
-      /** Each part's event watch as made: ok, or why it waits only on its needs. */
+      /** Each part's or step's event watch as made: ok, or why it waits only on its other waits. */
       watched: { id: string; ok: boolean; text: string }[];
     })
   | { refused: string } {
@@ -195,7 +195,7 @@ export function startApprovedPlan(
   host.cards.holdStepsForTurn(
     started.filed.flatMap((entry) => (entry.kind === "step" ? [entry.task.id] : [])),
   );
-  // Each part's event rule follows the write, which a rule could not join; its gate held it meanwhile.
+  // Each part's or step's event rule follows the write, which a rule could not join; its gate held it meanwhile.
   const watched = started.filed.flatMap((entry) =>
     entry.event
       ? [

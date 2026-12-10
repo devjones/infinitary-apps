@@ -151,13 +151,6 @@ export function answerPartRefusal(
 }
 
 /**
- * Why a declaration cannot stand, or undefined: every id once, every need
- * on a part, a step or another existing task (never the plan or its
- * ancestors), every step's part prerequisite a part, every project known,
- * every outside event one Automation can watch, and no cycle through parts
- * and steps.
- */
-/**
  * Why a part's or step's outside event cannot be watched, or undefined
  * (`HoldRules.eventRefusal`): a step's card waits for one as a part's start does.
  */
@@ -177,6 +170,13 @@ export function eventWaitRefusal(
     : undefined;
 }
 
+/**
+ * Why a declaration cannot stand, or undefined: every id once, every need
+ * on a part, a step or another existing task (never the plan or its
+ * ancestors), every step's part prerequisite a part, every project known,
+ * every outside event one Automation can watch, and no cycle through parts
+ * and steps.
+ */
 export function planChainRefusal(
   deps: Deps,
   planId: string,
@@ -479,7 +479,7 @@ export type StartedPlan = {
     task: TaskRecord;
     kind: "part" | "step";
     waits: string[];
-    /** The outside event a part's start waits for, as filed. */
+    /** The outside event a part's start or a step's card waits for, as filed. */
     event?: PlanEvent;
   }[];
   left: { id: string; why: string }[];

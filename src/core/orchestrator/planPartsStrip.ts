@@ -26,9 +26,9 @@ import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
  * until its work is done, which for change work is its merge, except that on
  * batched pull requests an approved need in the same project starts it at
  * that approval, once that need's own chain carries every other approved
- * need (`TaskGraph.approvedBase`). A part's outside event (`waits_for`) is
- * one more wait, read in its `why` words. A step's card shows once every task it
- * waits on is done (`captainActionReady`). Each line is a saved fact
+ * need (`TaskGraph.approvedBase`). A part's or step's outside event
+ * (`waits_for`) is one more wait, read in its `why` words. A step's card shows
+ * once every task it waits on is done and its event came (`captainActionReady`). Each line is a saved fact
  * (`saidMark`), so the Mac and the phone word it in their own language. A
  * plan whose every part and step starts at the captain's approval gets its
  * rows as a plain list instead of the chart (`rowList`). A card that declares
@@ -301,6 +301,17 @@ export function planPartsStrip(
       waits.push(outside(`task:${ref}:merged`, saidMark(words as Said), cleared ? 0 : 1));
       return words;
     });
+    // startPlan holds such a step's card until its event comes, as it holds a part's start.
+    if (step.waits_for) {
+      needs.push(saidPart("planNeedEvent", { event: step.waits_for.why }));
+      waits.push(
+        outside(
+          `event:${stepKey(step.id)}`,
+          escapeCardText(step.waits_for.why),
+          startOf(waits) + EVENT_AFTER,
+        ),
+      );
+    }
     return {
       key: stepKey(step.id),
       id: step.id,

@@ -137,7 +137,7 @@ export type TaskToolsDelegate = {
   hold?(input: {
     task: string;
     hold: {
-      until: number;
+      until?: number;
       reason: string;
       onEvent?: { integration: string; event: string; filter?: Record<string, string> };
       onUpdate?: { version?: string };
@@ -709,8 +709,13 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
         if (!delegate.hold) return { text: "Holds are not available here." };
         if (params.hold === null)
           return { text: await delegate.hold({ task: params.task, hold: null }) };
-        const until = Date.parse(params.hold.until);
-        if (!Number.isFinite(until))
+        // An unstarted part or a step waiting for its outside event holds on on_event alone;
+        // `HoldRules.place` refuses any other hold that names no time.
+        const until =
+          params.hold.until === undefined && params.hold.on_event
+            ? undefined
+            : Date.parse(params.hold.until ?? "");
+        if (until !== undefined && !Number.isFinite(until))
           return { text: "hold.until takes an ISO time, such as 2026-11-20T09:00:00-08:00." };
         if (typeof params.hold.reason !== "string" || !params.hold.reason.trim())
           return { text: "hold.reason takes a one-line wait." };
@@ -725,7 +730,7 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
           text: await delegate.hold({
             task: params.task,
             hold: {
-              until,
+              ...(until === undefined ? {} : { until }),
               reason: params.hold.reason,
               ...(onEvent
                 ? {
@@ -961,7 +966,7 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
 }
 
 type HoldParam = {
-  until: string;
+  until?: string;
   reason: string;
   on_event?: { integration: string; event: string; filter?: Record<string, string> };
   on_update?: { version?: string };

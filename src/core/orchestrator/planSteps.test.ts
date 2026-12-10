@@ -240,6 +240,78 @@ describe("the first mate's update_task start_plan", () => {
     expect(tasks.list().filter((row) => row.delivery?.captainAction)).toHaveLength(1);
   });
 
+  // INF-11057 finding 2, which the captain started: a step's outside event reaches the first mate
+  // as a part's does, and a filed step holds on its event alone, as the delivery guide says.
+  it("names a step's outside event in its answer, and holds a filed step on on_event with no time", async () => {
+    const { tools, tasks, supervisor } = await firstmateSeat();
+    const release = seedTask(tasks, {
+      id: "library-release",
+      title: "Ship the runtime library release",
+      status: "running",
+    });
+    const scheduler = new Scheduler({
+      store: new ScheduleStore(freshDatabase()),
+      notify: vi.fn(),
+      broadcastEvent: () => {},
+      now: () => Date.now(),
+      events: withTaskEvents(tasks),
+      endHold: (taskId, ruleId, events) => supervisor.holdRules.ran(taskId, ruleId, events),
+      removed: (rule) => supervisor.holdRules.ruleGone(rule),
+    });
+    supervisor.holdRules.bindRules(scheduler);
+    const onRelease = {
+      integration: TASK_EVENTS_ID,
+      event: TASK_CLOSED_EVENT,
+      filter: { task: release.key || release.id },
+    };
+    seedTask(tasks, {
+      id: "gemini-plan",
+      title: "Plan the Gemini sign-in",
+      status: "completed",
+      shape: { kind: "research", deliverable: "answer" },
+    });
+    tasks.delivery.declareRequiredActions("gemini-plan", {
+      cardId: "card-gemini-plan",
+      offerId: "offer-plan",
+      actions: [
+        { ...GOOGLE_REQUEST, waits_for: { ...onRelease, why: "the runtime library's release" } },
+        { ...GOOGLE_REQUEST, id: "tell-reporter", title: "Tell the reporter the fix shipped" },
+      ],
+    });
+    const updateTask = toolOf(tools, "update_task");
+
+    const { text } = await updateTask.run({ task: "gemini-plan", start_plan: {} } as never);
+    const stepFor = (id: string) =>
+      tasks
+        .list()
+        .find((row) =>
+          row.delivery?.captainAction?.requirements.some((entry) => entry.action.id === id),
+        );
+    const google = stepFor(GOOGLE_REQUEST.id);
+    expect(text).toContain(
+      `${google?.key} (google-request): ${GOOGLE_REQUEST.title} - its card shows when the outside event comes: the runtime library's release`,
+    );
+
+    const tell = stepFor("tell-reporter");
+    const held = await updateTask.run({
+      task: tell?.key,
+      hold: { reason: "the runtime library's release", on_event: onRelease },
+    } as never);
+    expect(held.text).toContain(`${tell?.key}'s card shows once ${TASK_CLOSED_EVENT}`);
+    expect(tasks.get(tell?.id ?? "")?.gate).toMatchObject({
+      kind: "at-time",
+      reason: "the runtime library's release",
+    });
+    expect(tasks.get(tell?.id ?? "")?.gate).not.toHaveProperty("until");
+
+    const untimed = await updateTask.run({
+      task: "library-release",
+      hold: { reason: "the runtime library's release", on_event: onRelease },
+    } as never);
+    expect(untimed.text).toContain("hold.until takes an ISO time");
+    expect(tasks.get("library-release")?.gate ?? null).toBeNull();
+  });
+
   // INF-7341's plan, part 2: the answer names each waiter whose wait moved to the filed parts.
   it("names each task whose wait on the plan moved to the parts it filed", async () => {
     const { tools, tasks } = await firstmateSeat();
@@ -1306,6 +1378,14 @@ describe("a part that waits for an outside event", () => {
       expect(stepCard(h, step.id)?.title).toBe(GOOGLE_REQUEST.title);
       expect(h.tasks.get(step.id)).toMatchObject({ status: "open", startedAt: null });
       expect(h.waiting(step.id)).toEqual([]);
+    });
+
+    // The plan card the captain approves shows when the step's card comes, as a part's row shows its start.
+    it("is named on the plan card's strip among the step's waits", async () => {
+      const h = await withAutomation([GUARD_PART], [RELEASE_STEP]);
+      const shown = lines(strip(h.plan.body));
+      expect(shown).toContain("Asks you after the runtime library's release arrives");
+      expect(shown).not.toContain("Asks you when you approve this plan");
     });
 
     it("holds a filed step's card on update_task hold with on_event, and refuses a timed hold", async () => {

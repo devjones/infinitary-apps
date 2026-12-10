@@ -526,11 +526,17 @@ export function firstmateTaskTools(host: FirstmateTaskToolsHost): TaskToolsDeleg
           // A watch that could not be made lifted the gate.
           const outside = event && eventStartWait(task) ? [`the outside event: ${event.why}`] : [];
           const all = [...waits, ...outside];
+          const shows = [
+            ...(waits.length
+              ? [`${waits.join(", ")} ${waits.length > 1 ? "are" : "is"} done`]
+              : []),
+            ...(outside.length && event ? [`the outside event comes: ${event.why}`] : []),
+          ];
           const when =
             closed ??
             (kind === "step"
-              ? waits.length
-                ? `its card shows when ${waits.join(", ")} ${waits.length > 1 ? "are" : "is"} done`
+              ? shows.length
+                ? `its card shows when ${shows.join(" and ")}`
                 : "its card shows when your turn ends"
               : all.length
                 ? `waits for ${all.join(", ")}`
