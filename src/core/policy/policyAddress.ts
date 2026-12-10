@@ -189,6 +189,8 @@ export type PolicyAddressReaderOptions = {
   folder?: string;
   /** Loads the kept copy from `folder` and never writes it, for a reader beside its one writer. */
   loadOnly?: boolean;
+  /** The owning process can refuse or drain a write before releasing its folder. */
+  keepWith?: (write: () => Promise<void>) => Promise<void>;
   userAgent: string;
   fetch?: AddressFetch;
   now?: () => number;
@@ -357,13 +359,16 @@ export class PolicyAddressReader<T extends PolicyRules = typeof POLICY_KEY_RULES
       signature: this.held.copy.signature,
       answeredAt: this.answeredAt,
     };
-    try {
-      await mkdir(folder, { recursive: true });
-      await writeFile(`${path}.next`, JSON.stringify(kept), { mode: 0o600 });
-      await rename(`${path}.next`, path);
-    } catch (error) {
-      console.warn(`[policy] could not keep the copy of a policy address: ${String(error)}`);
-    }
+    const write = async () => {
+      try {
+        await mkdir(folder, { recursive: true });
+        await writeFile(`${path}.next`, JSON.stringify(kept), { mode: 0o600 });
+        await rename(`${path}.next`, path);
+      } catch (error) {
+        console.warn(`[policy] could not keep the copy of a policy address: ${String(error)}`);
+      }
+    };
+    await (this.options.keepWith ? this.options.keepWith(write) : write());
   }
 
   private schedule(): void {

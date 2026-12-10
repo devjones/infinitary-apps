@@ -388,7 +388,7 @@ export async function runCli(args: readonly string[], context: CliContext): Prom
     address: {
       folder: join(context.place.dataDir, POLICY_ADDRESS_FOLDER),
       userAgent: policyUserAgent(context.version),
-      loadOnly: command !== "run",
+      loadOnly: true,
     },
   });
   const recorded = command === "run" ? readInstalled(context.place.dataDir).service : null;
@@ -771,7 +771,7 @@ async function runCommand(
       });
       const { serviceManager } = context;
       const started = startHelper({
-        ...(owner ? { managedPolicy: owner } : {}),
+        ...(owner && dataDir === place.dataDir ? { managedPolicy: owner } : {}),
         dataDir,
         say: io.say,
         installedWorker: !!onPolicyStop,

@@ -587,6 +587,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
           userAgent: policyUserAgent(options.appVersion),
         },
       });
+  options.managedPolicy?.startKeepingAddressCopies();
   let stopFollowingPolicy: (() => void) | undefined;
   let remoteSignal: AbortSignal = AbortSignal.abort();
   let policyReport: ReturnType<typeof reportPolicy> | undefined;
@@ -1006,6 +1007,10 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
         }
       })
       .then(async () => {
+        await policyOwner.then(
+          (owner) => owner.stopKeepingAddressCopies(),
+          () => undefined,
+        );
         release();
         // Finish writes already owed, but do not start a deferred profile move after a stop.
         const exit =

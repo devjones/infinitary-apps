@@ -19,7 +19,11 @@ import {
   signingKey,
 } from "../../../tests/helpers/policyAddressStandIn";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { createKeyIdentity } from "../devices/identity";
+import { JoinedHome } from "../devices/joinedHome";
 import { runCli } from "../helper/cli";
+import { lockFolder } from "../helper/lock";
+import { helperWords } from "../helper/words";
 import { useSystemRootsForTests } from "../trustedRoots";
 import { laterChannelPolicy, lockedChannel } from "../update/channelLock";
 import { createManagedPolicy, keepsStableNow, type ManagedPolicyOwner } from "./managedPolicy";
@@ -322,6 +326,34 @@ describe("a policy address", () => {
   });
 });
 
+async function workCommand(args: readonly string[], dataDir: string, policyDir: string) {
+  const stdout = new PassThrough();
+  let text = "";
+  stdout.setEncoding("utf8").on("data", (chunk: string) => {
+    text += chunk;
+  });
+  const code = await runCli(args, {
+    version: VERSION.slice("Infinitary/".length),
+    place: {
+      packaged: false,
+      flavor: "dev",
+      spelling: OWN_IDENTITY,
+      dataDir,
+      folderSpelling: OWN_IDENTITY,
+      move: null,
+      retired: false,
+    },
+    launcher: { executable: process.execPath, args: [] },
+    serviceManager: null,
+    backgroundEnv: {},
+    env: { INFINITARY_MANAGED_POLICY_DIR: policyDir },
+    stdin: new PassThrough(),
+    stdout,
+    stopSignal: () => new Promise(() => {}),
+  });
+  return { code, text };
+}
+
 // docs/managed-policy.md, "How it is read": short-lived work commands only read the cache.
 it.each([
   ["join", "the-home-link"],
@@ -339,33 +371,8 @@ it.each([
     const dataDir = scratchDir("infinitary-command-policy-work-");
     const { policyDir } = world();
     namePolicyAddress(policyDir, server.url, [key.publicKey]);
-    const stdout = new PassThrough();
-    let text = "";
-    stdout.setEncoding("utf8").on("data", (chunk: string) => {
-      text += chunk;
-    });
-
-    expect(
-      await runCli([command, arg], {
-        version: VERSION.slice("Infinitary/".length),
-        place: {
-          packaged: false,
-          flavor: "dev",
-          spelling: OWN_IDENTITY,
-          dataDir,
-          folderSpelling: OWN_IDENTITY,
-          move: null,
-          retired: false,
-        },
-        launcher: { executable: process.execPath, args: [] },
-        serviceManager: null,
-        backgroundEnv: {},
-        env: { INFINITARY_MANAGED_POLICY_DIR: policyDir },
-        stdin: new PassThrough(),
-        stdout,
-        stopSignal: () => new Promise(() => {}),
-      }),
-    ).toBe(1);
+    const { code, text } = await workCommand([command, arg], dataDir, policyDir);
+    expect(code).toBe(1);
     expect(text).toContain(
       arg === "--from-home" ? REMOTE_ACCESS_DISABLED_REASON : m.settingsPolicyRemoteOff(),
     );
@@ -373,6 +380,74 @@ it.each([
     expect(existsSync(join(dataDir, POLICY_ADDRESS_FOLDER))).toBe(false);
   },
 );
+
+// docs/managed-policy.md, "How it is read": only the work run holding the folder can write its cache.
+it("does not write a signed copy when the work folder is already held", async () => {
+  const server = await address();
+  const key = signingKey();
+  const dataDir = scratchDir("infinitary-busy-policy-work-");
+  const { policyDir } = world();
+  const kept = join(dataDir, POLICY_ADDRESS_FOLDER);
+  namePolicyAddress(policyDir, server.url, [key.publicKey]);
+  const identity = createKeyIdentity("Work computer");
+  new JoinedHome(dataDir).join(
+    {
+      at: "127.0.0.1:47213",
+      homeKey: identity.pin,
+      deviceId: "work",
+      kind: "work",
+      key: identity.key,
+      cert: identity.cert,
+      onHomeMac: false,
+    },
+    1_000,
+  );
+
+  const release = lockFolder(dataDir);
+  try {
+    serves(server, key, { serial: 1 });
+    const { code, text } = await workCommand(["run"], dataDir, policyDir);
+    expect(code).toBe(1);
+    expect(text).toContain(helperWords.busy[0]);
+    expect(server.seen).toHaveLength(1);
+    expect(existsSync(kept)).toBe(false);
+  } finally {
+    release();
+  }
+});
+
+it("keeps answers between acquiring and releasing policy cache custody", async () => {
+  const server = await address();
+  const key = signingKey();
+  const at = world();
+  namePolicyAddress(at.policyDir, server.url, [key.publicKey]);
+  serves(server, key, { serial: 1 });
+  const owner = await createManagedPolicy({
+    standIns: { policyDir: at.policyDir },
+    address: { folder: at.kept, userAgent: VERSION, loadOnly: true },
+  });
+  owners.push(owner);
+  expect(theAddress(owner.current())?.serial).toBe(1);
+  expect(readdirSync(at.kept)).toEqual([]);
+
+  serves(server, key, { serial: 2 });
+  owner.startKeepingAddressCopies();
+  await owner.readAddresses();
+  const files = readdirSync(at.kept);
+  expect(files).toHaveLength(1);
+  const path = join(at.kept, files[0] as string);
+  expect(JSON.parse(readFileSync(path, "utf8")).policy).toBe(
+    Buffer.from('{"serial":2}').toString("base64"),
+  );
+
+  await owner.stopKeepingAddressCopies();
+  serves(server, key, { serial: 3 });
+  await owner.readAddresses();
+  expect(theAddress(owner.current())?.serial).toBe(3);
+  expect(JSON.parse(readFileSync(path, "utf8")).policy).toBe(
+    Buffer.from('{"serial":2}').toString("base64"),
+  );
+});
 
 /**
  * docs/managed-policy.md, "The update channel": a computer that runs work

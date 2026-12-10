@@ -67,6 +67,8 @@ export class ManagedPolicyOwner {
   private reading: Promise<void> | undefined;
   private again = false;
   private stopped = false;
+  private keeping: boolean;
+  private readonly pendingCopies = new Set<Promise<void>>();
 
   constructor(
     private readonly places: PolicyPlaces,
@@ -75,6 +77,7 @@ export class ManagedPolicyOwner {
     private readonly addressOptions: PolicyAddressOptions = { userAgent: "Infinitary" },
   ) {
     this.policy = first;
+    this.keeping = !addressOptions.loadOnly;
     if (first.effective.disableRemoteAccess) this.remote.abort(new Error(REMOTE_ACCESS_DISABLED));
   }
 
@@ -95,6 +98,17 @@ export class ManagedPolicyOwner {
         const reader = new PolicyAddressReader({
           config,
           ...this.addressOptions,
+          loadOnly: false,
+          keepWith: async (write) => {
+            if (!this.keeping || this.stopped) return;
+            const pending = write();
+            this.pendingCopies.add(pending);
+            try {
+              await pending;
+            } finally {
+              this.pendingCopies.delete(pending);
+            }
+          },
           changed: () => this.recompute(),
         });
         opened.push(reader);
@@ -103,6 +117,18 @@ export class ManagedPolicyOwner {
     for (const reader of this.readers) if (!kept.includes(reader)) reader.stop();
     this.readers = [...kept, ...opened];
     await Promise.all(opened.map((reader) => openReader(reader)));
+  }
+
+  /** The work run may publish only after it takes the worker folder. */
+  startKeepingAddressCopies(): void {
+    this.keeping = true;
+    void this.readAddresses();
+  }
+
+  /** Drain any publication that started while the worker still held the folder. */
+  async stopKeepingAddressCopies(): Promise<void> {
+    this.keeping = false;
+    await Promise.all(this.pendingCopies);
   }
 
   /** Reads every policy address again now, as its refresh would. */
