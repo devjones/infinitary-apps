@@ -755,8 +755,9 @@ export class TaskPlacement {
   /**
    * A task that has not started takes where it would start now, and says
    * whether it must wait for that computer: out of reach, back and not yet
-   * caught up, or connected on a version that takes no new work until it is
-   * updated (`takesNoWorkUntilUpdated`). It never runs on this Mac instead.
+   * caught up, connected on a version that takes no new work until it is
+   * updated (`takesNoWorkUntilUpdated`), or one that refused this task's start
+   * until it is updated (`waitsForUpdate`). It never runs on this Mac instead.
    */
   placeForStart(taskId: string): boolean {
     const record = this.options.tasks.get(taskId);

@@ -8,7 +8,7 @@ import { PlacedCopies } from "./placedCopies";
 describe("a placed start from the working branch", () => {
   function copies(
     changes: string[],
-    branch: string | null = "staging",
+    branch: string | null | (() => string | undefined) = "staging",
     answer: unknown = { dir: "/copies/t-staged", branch: "fm/task-staged", cloned: false },
   ) {
     const sent: unknown[] = [];
@@ -25,7 +25,7 @@ describe("a placed start from the working branch", () => {
       paths: {},
       homeRepo: async () => undefined,
       projectOrigin: () => "https://github.com/examples/meter.git",
-      workingBranch: () => branch ?? undefined,
+      workingBranch: () => (typeof branch === "function" ? branch() : (branch ?? undefined)),
       projects: () => ["repo-meter"],
       deviceName: () => "the other computer",
       projectName: () => "meter",
@@ -63,6 +63,17 @@ describe("a placed start from the working branch", () => {
       /the other computer must be updated before new work can start from staging/i,
     );
     expect(sent).toEqual([]);
+  });
+
+  // Review finding: a working branch cleared while the start waits ends that wait.
+  it("needs the update no more once the project's working branch is cleared", async () => {
+    const setting = { branch: "staging" as string | undefined };
+    const { placed } = copies([], () => setting.branch);
+    const refused = await placed.prepare("device-1", "t-staged", "repo-meter").catch((e) => e);
+    expect(refused).toBeInstanceOf(ComputerBehindError);
+    expect(refused.stillRequired?.()).toBe(true);
+    setting.branch = undefined;
+    expect(refused.stillRequired?.()).toBe(false);
   });
 
   it("sends no field and does not refuse an older computer when no working branch is set", async () => {

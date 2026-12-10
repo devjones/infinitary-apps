@@ -203,6 +203,8 @@ export class PlacedCopies {
         m.projectsWorkingBranchUpdate({ name, branch: from }),
         deviceId,
         WORKING_BRANCH_PREPARE,
+        // A working branch cleared meanwhile ends the wait: the start needs no update.
+        () => !!(repoId && this.options.workingBranch?.(repoId, taskId)?.trim()),
       );
     let answer: WorkOrderResponse<"inf:working-copy:prepare">;
     try {

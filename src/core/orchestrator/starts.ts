@@ -3,7 +3,7 @@ import type { AttachmentRef } from "@shared/attachments";
 import { isClientIssueReason } from "@shared/claudeClient";
 import { preparedPublicationRemote } from "@shared/contributions";
 import { COMPUTER, HERE } from "@shared/deviceNames";
-import * as m from "@shared/i18n/messages.generated";
+import { said, saidLine } from "@shared/i18n/said";
 import { levelModel, levelModels, levelName } from "@shared/levelWords";
 import { placementNamedModelWait, UNCOMPARED_WAIT } from "@shared/placement";
 import type { TASK_CARD_VIA } from "@shared/provenance";
@@ -901,7 +901,7 @@ export class CrewStarts {
         const name = this.core.options.machines?.nameOf(machine) ?? machine;
         this.core.options.tasks.starts.returnStart(taskId, {
           kind: "behind",
-          text: m.updateStartReturned({ name }),
+          ...saidLine(said("updateStartReturned", { name })),
         });
         this.core.updates.waitForUpdate(taskId, updateFirst);
         this.core.cards.scheduleBroadcast();

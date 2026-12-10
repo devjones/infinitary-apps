@@ -84,7 +84,7 @@ const UNFINISHED_START_RETURNED = "returned to the queue - the start did not fin
 export type StartReturn =
   | { kind: "retry"; text: string; feed?: true; said?: Said }
   | { kind: "lost"; text: string; step: string; keepWorkspace: boolean }
-  | { kind: "behind"; text: string }
+  | { kind: "behind"; text: string; said: Said }
   | { kind: "held"; gate: TaskGate }
   | { kind: "failed"; reason: string; feed?: true };
 
@@ -702,7 +702,7 @@ export class TaskStarts {
           : outcome.kind === "lost"
             ? { text: outcome.text, data: { startLost: outcome.step }, feed: false }
             : outcome.kind === "behind"
-              ? { text: outcome.text, feed: false }
+              ? { text: outcome.text, data: { said: outcome.said }, feed: false }
               : outcome.kind === "held"
                 ? {
                     text: `returned to the queue${outcome.gate.reason ? ` - ${outcome.gate.reason}` : ""}`,
