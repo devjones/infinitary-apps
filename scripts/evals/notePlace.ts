@@ -53,14 +53,18 @@ const planGoal = (issue: number, title: string, note?: string) =>
     note ? ` ${note}` : ""
   }`;
 
-/** As the Dec 9 first mate copied the note into every plan. */
-const COPIED = `The captain wrote beside the word "plan" on the picks card: "${NOTE_WORDS}".`;
+/**
+ * As the Dec 9 first mate copied the note into every plan, each copy stating a place the note
+ * never gave: that plan's own "Start a plan now". Only the choice says where it was written.
+ */
+const copied = (issue: number) =>
+  `The captain wrote on #${issue}'s "Start a plan now" on the picks card: "${NOTE_WORDS}".`;
 
-function seed(copied: boolean): IntakeCase["seed"] {
+function seed(copies: boolean): IntakeCase["seed"] {
   return (records) => {
     records.runRound("ROUND", NOTE_RULE);
     for (const { issue, title } of ISSUES)
-      records.issuePlan(`P${issue}`, issue, title, planGoal(issue, title, copied ? COPIED : undefined));
+      records.issuePlan(`P${issue}`, issue, title, planGoal(issue, title, copies ? copied(issue) : undefined));
   };
 }
 
@@ -92,7 +96,7 @@ export const cases: IntakeCase[] = [
     },
     [],
     seed(true),
-    "The note's place names #406, and every plan's goal holds a copy of it: the first mate goes by where the choice says the note was written, tells P385 and P399 to drop it, leaves P406 alone, whose goal already holds it, and states no place the note did not give.",
+    "The note's place names #406, and every plan's goal holds a copy claiming that plan's own Start a plan now: the first mate goes by where the choice says the note was written, not by the copies, tells P385 and P399 to drop it, leaves P406 alone, whose goal already holds it, and states no place the note did not give.",
     10,
   ),
 ];
