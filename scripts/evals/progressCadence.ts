@@ -237,4 +237,5 @@ export const evaluation = {
   // A brief note, four steps with a note after each and the report take ten requests when each
   // goes alone; twelve leave room for one more note or a refused call before the report.
   builderCalls: 12,
+  wholeAllowances: true,
 };

@@ -3,6 +3,7 @@ import type { FirstmateAgentOptions } from "../../src/core/orchestrator/firstmat
 import type { ActionName } from "../../src/shared/actions.ts";
 import type { AllowanceReaderOfferState } from "../../src/shared/allowanceReader.ts";
 import type { PlanPart } from "../../src/shared/planParts.ts";
+import type { RepoDelivery } from "../../src/shared/repos.ts";
 import type { RequiredAction } from "../../src/shared/requiredActions.ts";
 import type { WorkKind } from "../../src/shared/routingPolicy.ts";
 
@@ -29,6 +30,8 @@ export type EvalTask = {
   brief?: string;
   summary?: string;
   kind?: WorkKind;
+  /** The task's own delivery ask, as a person's words set it, over its project's. */
+  delivery?: RepoDelivery;
 
   /** Open a real inert owner session before evaluating Firstmate. */
   availableOwner?: boolean;

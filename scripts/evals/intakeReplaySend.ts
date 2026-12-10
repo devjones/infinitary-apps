@@ -452,9 +452,9 @@ export const sendTaskCases: IntakeCase[] = [
 ];
 
 /**
- * The step's two run sheets (`intakeReplaySend1.ts` and `intakeReplaySend2.ts`), each under its
- * own input-token ceiling while every case asks for 16 requests. The cases with the most drafts,
- * releases or runs to check run in the four-case sheet, which has room for more of them.
+ * The step's two run sheets (`intakeReplaySend1.ts` and `intakeReplaySend2.ts`). Every case takes
+ * all 16 of its requests, and each sheet's input-token ceiling rises from 32,000,000 where they need
+ * more. The cases with the most drafts, releases or runs to check run in the four-case sheet.
  */
 const sheet = (part: number, ids: readonly string[]) => ({
   name: `intake-replay-send-${part}`,
@@ -464,6 +464,7 @@ const sheet = (part: number, ids: readonly string[]) => ({
   builderCalls: 16,
   runCalls: 140,
   runInputTokens: 32_000_000,
+  wholeAllowances: true,
 });
 
 export const sendSheet1 = sheet(1, [

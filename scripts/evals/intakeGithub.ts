@@ -199,6 +199,21 @@ export function standInGithub(folder: string, releases: Release[], issues: Issue
     const path = rawPath!;
     const query = new URLSearchParams(rawQuery);
 
+    if (path === repo) {
+      return answer(
+        200,
+        {
+          name: OWNER_REPO.split("/")[1],
+          full_name: OWNER_REPO,
+          owner: { login: owner, type: "Organization" },
+          private: false,
+          default_branch: "main",
+          has_issues: true,
+          html_url: `https://github.com/${OWNER_REPO}`,
+        },
+        input.fields,
+      );
+    }
     if (path === `${repo}/releases`) {
       return answer(200, releases.map(serializeRelease), input.fields);
     }

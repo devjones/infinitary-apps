@@ -145,4 +145,5 @@ export const evaluation = {
   host: splitHost,
   // Read the task, note progress, start a program (or not), answer a refusal once, report.
   builderCalls: 8,
+  wholeAllowances: true,
 };

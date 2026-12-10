@@ -12,4 +12,5 @@ export const evaluation = {
   host: intakeHost,
   toolResultBytes: 24_576,
   builderCalls: 9,
+  wholeAllowances: true,
 };

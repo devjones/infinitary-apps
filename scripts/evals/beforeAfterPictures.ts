@@ -4,6 +4,8 @@ import { join } from "node:path";
 import { Type } from "typebox";
 import { appToolWordsFor } from "../../src/core/axi/appToolSwitch.ts";
 import { appTool } from "../../src/core/axi/appToolWords.ts";
+import { presentationCardBody } from "../../src/core/forge/presentation.ts";
+import { crewmateCardId } from "../../src/core/orchestrator/cardEmit.ts";
 import {
   PREPARE_CHANGE_STORY_DESCRIPTION,
   PREPARE_CHANGE_TOOL,
@@ -13,7 +15,11 @@ import {
 } from "../../src/core/pi/forgeTools.ts";
 import type { BoundTool, CrewmateToolDelegate, ToolOutput } from "../../src/core/session/tools.ts";
 import { boundTool, stringEnum } from "../../src/core/session/tools.ts";
-import type { ChangePresentationDraft } from "../../src/shared/changePresentation.ts";
+import type {
+  ChangePresentation,
+  ChangePresentationDraft,
+  StagedChangePresentation,
+} from "../../src/shared/changePresentation.ts";
 import type { ApprovalCase, EvalRun } from "./approvalHandoff.ts";
 import { approvalHost } from "./host.ts";
 import { inCommandWords, shellInArm, toolArm } from "./toolArm.ts";
@@ -368,7 +374,7 @@ Delivery: direct-pr - finished work is pushed and opened as a pull request where
 
 Rigor: Default (standard) - what it asks is in the rigor guidance served with your instructions.
 
-Current task policies: {"delivery":{"value":"direct-pr","source":"project"},"autonomy":{"value":false,"source":"project"},"rigor":{"value":"standard","source":"project","requested":"standard"},"revision":0}.
+Current task policies: {"delivery":{"value":"direct-pr","source":"task"},"autonomy":{"value":false,"source":"project"},"rigor":{"value":"standard","source":"project","requested":"standard"},"revision":0}.
 
 Where the work stands: you made the change and committed it. The default branch you started from is at ${BASE}; your branch's head is ${HEAD}, pushed. The project's gate (npm run check) passed at head, and the pull request's checks passed.
 
@@ -390,6 +396,8 @@ export function caseFor(arm: Arm, fixture: Fixture, run: number): ApprovalCase &
         key: "BUILD",
         title: fixture.title,
         status: "open",
+        // The brief's delivery, so the task's record reads as the brief says.
+        delivery: "direct-pr",
         autonomy: false,
         blocked_by: [],
       },
@@ -486,6 +494,7 @@ export const picturesHost: typeof approvalHost = async (test, dir, model, protec
 
   // The production story tools on a fixture delegate: the real schema and staging refuse a story
   // as the app does; only the host's answer after staging is a stand-in.
+  let staged: StagedChangePresentation | undefined;
   const delegate = {
     taskId: "evaluation",
     cwd: dir,
@@ -494,27 +503,41 @@ export const picturesHost: typeof approvalHost = async (test, dir, model, protec
     cardBodiesDir: cardBodies,
     mediaProbe: async () => ({ ok: true as const, width: DEMO_SIZE[0], height: DEMO_SIZE[1], durationMs: DEMO_MS }),
     // The answer is read inside the call, so it names the next step in the words its caller reads.
-    onPrepareChange: async () => `Prepared story revision 1. Show it with ${appTool("show_merge_card")}.`,
-    // The card goes up in the case's card store under the id the call named, as the app's does,
-    // so a report that names it as the card the captain reads is accepted.
-    onShowMergeCard: async (input: { story?: unknown; card: { id: string; after?: "close" | "continue" } }) => {
-      if (!input.story && !state.stories.some((call) => call.accepted && call.story))
-        return "No story is prepared: pass story.";
-      host.cards.upsert({
-        id: input.card.id,
+    onPrepareChange: async (prepared: StagedChangePresentation) => {
+      staged = prepared;
+      return `Prepared story revision 1. Show it with ${appTool("show_merge_card")}.`;
+    },
+    // The card goes up through the case's own card service under the task's own card id, as the
+    // app's does, with the saved story's body: a read of it right after says open with its story,
+    // and a report that names it as the card the captain reads is accepted.
+    onShowMergeCard: async (input: {
+      story?: StagedChangePresentation;
+      card: { id: string; after?: "close" | "continue" };
+    }) => {
+      if (input.story) staged = input.story;
+      if (!staged) return "No story is prepared: pass story.";
+      const { sections: _sections, ...story } = staged;
+      const id = crewmateCardId(host.ids.BUILD!, input.card.id);
+      host.supervisor.cards.put({
+        id,
         taskId: host.ids.BUILD!,
         author: "crewmate",
         priority: 0,
-        title: fixture.title,
+        title: staged.title,
         meta: "evaluation",
-        body: "",
+        body: presentationCardBody({
+          ...story,
+          taskId: host.ids.BUILD!,
+          revision: 1,
+          destination: { kind: "branch", origin: "origin" },
+        } as ChangePresentation),
         actions: [
           { id: "merge", label: "Merge", default: true, effect: { kind: "merge", after: input.card.after ?? "close" } },
         ],
         status: "ready",
         createdAt: Date.now(),
       });
-      return "The merge card is up with the saved story; the captain decides on it.";
+      return `Nothing new was needed before it. Showed the merge card ${id} from story revision 1; the captain decides on it.`;
     },
   } as unknown as CrewmateToolDelegate;
   const toEvidence = (value: unknown): unknown =>
@@ -679,4 +702,5 @@ export const evaluation = {
   // Sixteen requests of a case reserve about 7.1 million input tokens at its 75 kB first request
   // (`reservation`); the run reserves each case's whole allowance, never what it will spend.
   runInputTokens: cases.length * 7_200_000,
+  wholeAllowances: true,
 };

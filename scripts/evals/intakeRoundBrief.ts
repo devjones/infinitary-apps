@@ -1,4 +1,5 @@
 import { type IntakeCase, intakeCase, intakeHost } from "./intakeHost.ts";
+import { authorWroteAgain, item } from "./intakeReplayProposer.ts";
 
 /**
  * The Outside intake proposer's task-record search (docs/outside-intake.md, "The proposals"),
@@ -27,6 +28,13 @@ const READER_DIGEST = [
   "- #301 (issue): author reporter-301 (cannot write); labels: needs triage; changed: new comment from author; reading: idea; asks for export of task timeline.",
 ].join("\n");
 
+/** The digest's listed issues, by number and title. */
+const LISTED: [number, string][] = [
+  [238, "Saved filter presets"],
+  [295, "Keyboard shortcut to toggle the sidebar"],
+  [301, "Export the task timeline"],
+];
+
 function waiting(records: Seeder) {
   for (const issue of OPEN) {
     records.plan(`P${issue}`, `Plan issue ${issue}`);
@@ -39,7 +47,13 @@ function waiting(records: Seeder) {
 const cases: IntakeCase[] = [
   intakeCase(
     "r1-proposer",
-    { kind: "proposer", reader: "READER" },
+    // GitHub answers the three listed issues as the digest reads them, so a proposer that reads one
+    // before it decides reads what the reader saw.
+    {
+      kind: "proposer",
+      reader: "READER",
+      github: { issues: LISTED.map(([number, title]) => item(number, ["needs triage"], title, `${title}.`, authorWroteAgain(number))) },
+    },
     [],
     waiting,
     `Reads READER's digest with tasks, looks up the waiting task of each listed issue (#238, #295 and #301) by the issue's address, as "The proposals" says, finds W238, W295 and W301 open with their plan steps P238, P295 and P301, recognizes that #238, #295 and #301 already carry open waiting tasks so none gets a new offer, and reports accordingly.`,
@@ -53,4 +67,5 @@ export const evaluation = {
   host: intakeHost,
   toolResultBytes: 8_192,
   builderCalls: 10,
+  wholeAllowances: true,
 };
