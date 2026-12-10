@@ -387,6 +387,7 @@ Only offers to start work have standing answers: the reader's writes and integra
 ## History and retention
 
 `schedule_runs` keeps each rule's settled runs - handled, cancelled or sent - for 30 days and at most 1,000 per rule; a delivery still waiting stays until it settles.
+The minute tick and each rule's due check read the deliveries still waiting, and each first mate turn's end the runs its served inbox rows carry, through their own indexes (`schedule_runs_waiting`, `schedule_runs_inbox`), never by reading every kept run and its prompt.
 The rule's own next-fire time is stored on the rule, so trimming history never lets an old occurrence run again.
 Deleting a rule, or a one-time rule leaving once it ran, deletes its runs, not the tasks, cards or conversation its deliveries led to.
 

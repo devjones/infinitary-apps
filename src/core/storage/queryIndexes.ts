@@ -123,6 +123,13 @@ const OBSOLETE_QUERY_INDEXES = ["task_contracts_issue"] as const;
  * their notes name, and a task's run notes in order, which a rule's round
  * reads for each Build row a standing answer files, instead of building
  * every task and reading every timeline (`runTaskIds`, INF-8306 part 1).
+ * The waiting-run index holds only the automation deliveries still
+ * waiting, which the minute tick and each rule's due check read, and the
+ * run-inbox index seeks the run a served inbox row carries, which each
+ * first mate turn's end reads for every row it served (`noteDecision`).
+ * Both name their index with `INDEXED BY`: without them each read walked
+ * every kept run, and a run's columns sit after its long prompt, so the
+ * walk read every prompt from disk (INF-11576).
  *
  * `openCheckedDatabase(..., { deferQueryIndexes: true })` leaves missing or
  * changed indexes for `schedulePendingQueryIndexes` after the core runs, so
@@ -247,6 +254,16 @@ export const QUERY_INDEXES: readonly QueryIndexDefinition[] = [
     name: "schedule_runs_last_fire",
     table: "schedule_runs",
     sql: "CREATE INDEX schedule_runs_last_fire ON schedule_runs (schedule_id, id DESC, fired_at)",
+  },
+  {
+    name: "schedule_runs_waiting",
+    table: "schedule_runs",
+    sql: "CREATE INDEX schedule_runs_waiting ON schedule_runs (schedule_id, id) WHERE delivery = 'waiting'",
+  },
+  {
+    name: "schedule_runs_inbox",
+    table: "schedule_runs",
+    sql: "CREATE INDEX schedule_runs_inbox ON schedule_runs (inbox_id) WHERE inbox_id IS NOT NULL",
   },
   {
     name: "task_events_leftovers",
