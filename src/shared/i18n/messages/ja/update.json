@@ -32,6 +32,8 @@
     "other": "{branch} にはまだ新しいコミットが {count} 件あります（{commit} まで）。"
   },
   "updateSourceUpToDate": "{branch} と同じ状態です。",
+  "updateStartReturned": "キューに戻りました - 開始する前に {name} の Infinitary をアップデートする必要があります。アップデートされると自動で開始します",
+  "updateStartWaits": "{handle} は {name} の Infinitary がアップデートされるのを待っています。アップデートされると自動で開始し、代わりに {here} で実行されることはありません。",
   "updateWindowsChannelNotPutBack": "Infinitary は以前のアップデートチャンネルに戻せませんでした。設定 → 一般 でチャンネルを確認してください。",
   "updateWindowsInstallFailed": "インストーラーが途中で止まったため、このコピーをそのまま残しました。",
   "updateWindowsNoCopy": "Infinitary はアップデート後に再び開けませんでした。{page} からインストーラーをダウンロードして実行してください。タスクと設定はそのまま残ります。",

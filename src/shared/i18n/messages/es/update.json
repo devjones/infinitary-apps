@@ -36,6 +36,8 @@
     "other": "{branch} todavía tiene {count} confirmaciones más recientes, hasta {commit}."
   },
   "updateSourceUpToDate": "Al día con {branch}.",
+  "updateStartReturned": "volvió a la cola: Infinitary en {name} debe actualizarse antes de que pueda empezar; empieza por sí sola cuando se actualice",
+  "updateStartWaits": "{handle} espera a que Infinitary en {name} se actualice. Empieza por sí sola cuando se actualice y nunca se ejecuta en {here} en su lugar.",
   "updateWindowsChannelNotPutBack": "Infinitary no pudo restaurar el canal de actualizaciones que seguía antes; revisa el canal en Configuración → General.",
   "updateWindowsInstallFailed": "El instalador se detuvo antes de terminar, así que se conservó esta copia.",
   "updateWindowsNoCopy": "Infinitary no pudo volver a abrirse después de actualizarse. Descarga el instalador desde {page} y ejecútalo; tus tareas y ajustes se conservan.",

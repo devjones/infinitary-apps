@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ComputerBehindError } from "../connection/contractChanges";
-import { PlacedCopies, PreparationFailed } from "./placedCopies";
+import { PlacedCopies } from "./placedCopies";
 
 // Intent: the working-branch setting. A computer that lists the prepare
 // change is sent the branch. An older computer is asked to update and is
@@ -53,10 +53,11 @@ describe("a placed start from the working branch", () => {
     ]);
   });
 
+  // The start waits for that computer's update on this typed refusal (docs/helper.md, "Waiting for its update").
   it("asks an older computer to update and does not send the field", async () => {
     const { placed, sent } = copies([]);
     await expect(placed.prepare("device-1", "t-staged", "repo-meter")).rejects.toThrow(
-      PreparationFailed,
+      ComputerBehindError,
     );
     await expect(placed.prepare("device-1", "t-staged", "repo-meter")).rejects.toThrow(
       /the other computer must be updated before new work can start from staging/i,

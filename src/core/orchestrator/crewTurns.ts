@@ -11,7 +11,7 @@ import {
   turnRefusalWords,
 } from "@shared/plainProblem";
 import type { HandoverFile } from "@shared/work";
-import { ComputerBehindError } from "../connection/contractChanges";
+import { computerBehind } from "../connection/contractChanges";
 import { OrderTooLongError } from "../connection/orderFrame";
 import { capWithOverflow } from "../overflow";
 import { crewmateHandoverDir } from "../paths";
@@ -358,8 +358,9 @@ export class CrewTurns {
       if (this.core.disposed()) return;
       // Its computer must be updated before it takes this turn: the task
       // waits for that, open, and is never closed failed for it.
-      if (caught instanceof ComputerBehindError && !task.turn.pause && !task.turn.closing)
-        this.core.updates.waitForUpdateThere(task, caught);
+      const behind = computerBehind(caught);
+      if (behind && !task.turn.pause && !task.turn.closing)
+        this.core.updates.waitForUpdateThere(task, behind);
       // Its conversation did not open there again before its model took the
       // turn: its words go back unspent, as for a turn an update stopped first.
       if (caught instanceof NotOpenThere && !task.turn.pause && !task.turn.closing)
