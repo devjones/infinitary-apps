@@ -772,7 +772,7 @@ class PiRollingSession implements ModelSession {
   /**
    * Whether the conversation and this prompt fit the model's context window
    * less `reserve`, the session's compaction reserve (Pi's 16,384, or a
-   * custom connection's smaller one, `budgetCustomCompaction`)
+   * custom connection's own, `budgetCustomCompaction`)
    * (docs/inbox.md, "The honest retry"), shortened first by Pi's own
    * compactor when they do not. A conversation that alone already passes the
    * window is never compacted: the summary request would carry all of it,

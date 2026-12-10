@@ -138,9 +138,9 @@ it("shortens the chat and answers when the server counts more tokens than Pi est
 it("shows a refusal instead of a trimmed reply when the retry cannot recover", async () => {
   // INF-447: the owner may renew only after Pi's own recovery has failed.
   const { api, session, events } = await smallWindowSession({ context: 20_000, output: 4_000 });
-  api.enforce(20_000, 300, 2.5);
+  api.enforce(20_000, 300);
   try {
-    await session.prompt(`Trimmed marker:\n${englishPaste(52_000)}`);
+    await session.prompt(`Trimmed marker:\n${englishPaste(55_000)}`);
     expect(events.filter((event) => event.type === "turn_failed")).toEqual([
       {
         type: "turn_failed",
