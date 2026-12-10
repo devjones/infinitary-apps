@@ -157,7 +157,7 @@ export const HEAVY_RUN_NEEDS: Record<HeavyRunKind, HeavyRunNeeds> = {
 const SELF_PLACING_COMMAND: Record<Exclude<HeavyRunKind, "phone" | "journeys">, string> = {
   "check-changed": "pnpm check:changed",
   "unit-repeats": "pnpm test:repeats",
-  vitest: "vitest run",
+  vitest: "pnpm test",
   typecheck: "pnpm typecheck",
   build: "pnpm build",
 };
@@ -168,6 +168,24 @@ const SELF_PLACING_COMMAND: Record<Exclude<HeavyRunKind, "phone" | "journeys">, 
  * the place and only an outside wrapper's hold draws the wrapped line.
  */
 export const PASSED_HOLD_ENV = "INFINITARY_HEAVY_RUN_PASSED_HOLD";
+
+/**
+ * Set on the program a self-placing run starts as its own hold's payload: the
+ * kind and the needs it asked, as `kind:processors:memoryMib`. The payload then
+ * knows the hold around it is its own and runs its work there, where the line
+ * measures it, instead of beside a hold that keeps only a place-keeping program.
+ */
+export const OWN_HOLD_ENV = "INFINITARY_HEAVY_RUN_OWN_HOLD";
+
+/** True in the program a self-placing run started as its own hold's payload, which already said what it found before it waited. */
+export function ownHoldPayload(env: NodeJS.ProcessEnv = process.env): boolean {
+  return Boolean(env[OWN_HOLD_ENV] && env.INFINITARY_LOAD_HOLD && env[PASSED_HOLD_ENV] !== env.INFINITARY_LOAD_HOLD);
+}
+
+/** This script started again with the same Node options and arguments: the payload of its own hold. */
+export function thisRun(): string[] {
+  return [process.execPath, ...process.execArgv, ...process.argv.slice(1)];
+}
 
 /** The environment a self-placing run gives its child commands to ride its hold. */
 export function passHold(hold: string): NodeJS.ProcessEnv {
@@ -285,6 +303,60 @@ function takeLine(
   });
 }
 
+/**
+ * Asks the line with `payload` as the hold's own program, so the run's work is in
+ * the held process group: the line measures that work's memory and reserves only
+ * what its declaration holds beyond it, rather than the whole declaration beside
+ * work it already reads as used. A cancel stops that group, the work itself. The gate's
+ * end closes the supervisor's input as in `takeLine`, which hangs up the payload's group,
+ * waiting or running, and ends it. A signal to
+ * this process ends the payload that way too, so the payload's own last words
+ * and the wrapper's peak line still print before this process exits with its status.
+ */
+function runAsHold(
+  command: string,
+  kind: HeavyRunKind,
+  needs: HeavyRunNeeds,
+  payload: string[],
+  env: NodeJS.ProcessEnv,
+  log: (line: string) => void,
+): Promise<number> {
+  const { processors, memoryMib } = needs;
+  log(heavyRunWords.asking(kind, needs));
+  const child = spawn(
+    "/bin/sh",
+    ["-c", SUPERVISE, "sh", command, "run", "--processors", `${processors}`, "--memory-mib", `${memoryMib}`, "--", ...payload],
+    {
+      env: { ...env, [OWN_HOLD_ENV]: `${kind}:${processors}:${memoryMib}` },
+      stdio: ["pipe", "inherit", "inherit"],
+      detached: true,
+    },
+  );
+  const end = () => child.stdin.destroy();
+  const signals = ["SIGINT", "SIGTERM", "SIGHUP"] as const;
+  for (const signal of signals) process.on(signal, end);
+  return new Promise((done, reject) => {
+    child.once("error", reject);
+    child.once("close", (code) => {
+      for (const signal of signals) process.off(signal, end);
+      done(code ?? 1);
+    });
+  });
+}
+
+/** The needs a payload's own hold was asked for, when `OWN_HOLD_ENV` names this kind. */
+function ownHoldNeeds(kind: HeavyRunKind, env: NodeJS.ProcessEnv): HeavyRunNeeds | undefined {
+  const [ownKind, processors, memoryMib] = (env[OWN_HOLD_ENV] ?? "").split(":");
+  if (ownKind !== kind || !ownHoldPayload(env)) return undefined;
+  return { processors: Number(processors), memoryMib: Number(memoryMib) };
+}
+
+/** Whether a run in this shell would ask the line for a place of its own: no borrowed place, CI, hold around
+ * it or own hold, and the load command on its path. The line may still not answer (`takeHeavyRunPlace`). */
+export function mayAskLine(env: NodeJS.ProcessEnv = process.env): boolean {
+  return !env.BORROWED_PLACE && !env.CI && !env.INFINITARY_LOAD_HOLD && !env[OWN_HOLD_ENV] && onPath(env) !== undefined;
+}
+
 /** Waits for a place for a local heavy run and holds it until close() or this
  * process ends. In CI the job already holds its runner's place and asks nothing;
  * a shell with no line asks nothing either and starts at once.
@@ -297,6 +369,12 @@ export async function takeHeavyRunPlace(
     workers?: number;
     simulators?: number;
     needs?: HeavyRunNeeds;
+    /**
+     * The program to start as this run's own hold's payload, usually `thisRun()`. Where this
+     * shell's line answers, the payload does the run's work inside the hold and this process
+     * exits with its status once it ends, never resolving; elsewhere the run goes on here.
+     */
+    rerun?: string[];
   } = {},
 ): Promise<HeavyRunPlace> {
   const env = options.env ?? process.env;
@@ -306,6 +384,14 @@ export async function takeHeavyRunPlace(
     return { close() {} };
   }
   if (env.CI) return { close() {} };
+  const own = ownHoldNeeds(kind, env);
+  if (own) {
+    // Read once: a later run this one starts, such as a test's script under another line,
+    // asks for its own place rather than take this hold for its own.
+    delete env[OWN_HOLD_ENV];
+    log(heavyRunWords.admitted(kind, own));
+    return { close() {}, hold: env.INFINITARY_LOAD_HOLD, needs: own };
+  }
   // Local repo check/test runs ride an already-held load place without asking again,
   // including child processes spawned under a sidecar hold from an outer repo script.
   // Phone and journey gates still verify against the line when nested.
@@ -318,19 +404,20 @@ export async function takeHeavyRunPlace(
     return { close() {}, hold: env.INFINITARY_LOAD_HOLD };
   }
   const command = onPath(env);
-  if (command && (await lineAnswers(command, env)))
-    return takeLine(
-      command,
-      kind,
+  if (command && (await lineAnswers(command, env))) {
+    const needs =
       options.needs ??
-        (kind === "journeys" && options.workers !== undefined
-          ? journeyRunNeeds(options.workers)
-          : kind === "phone" && options.simulators !== undefined
-            ? phoneRunNeeds(options.simulators)
-            : HEAVY_RUN_NEEDS[kind]),
-      env,
-      log,
-    );
+      (kind === "journeys" && options.workers !== undefined
+        ? journeyRunNeeds(options.workers)
+        : kind === "phone" && options.simulators !== undefined
+          ? phoneRunNeeds(options.simulators)
+          : HEAVY_RUN_NEEDS[kind]);
+    // A payload its line started with no hold, as a listed command, keeps a place beside
+    // itself rather than start itself again.
+    if (options.rerun && !env[OWN_HOLD_ENV])
+      process.exit(await runAsHold(command, kind, needs, options.rerun, env, log));
+    return takeLine(command, kind, needs, env, log);
+  }
   log(heavyRunWords.noLine);
   return { close() {} };
 }
