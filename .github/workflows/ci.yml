@@ -134,8 +134,8 @@ jobs:
       reach-parts: ${{ steps.reach-parts.outputs.later }}
       # How many journeys the change requests with no proof yet, and at which
       # version, for hold-for-journeys; empty when the list is empty, when an
-      # earlier proof holds, or when the step skips on a batch's or a practice
-      # version.
+      # earlier proof holds, or when the step skips for a held batch's fix or
+      # a told rebuild.
       journeys: ${{ steps.journeys.outputs.hold }}
       journeys-head: ${{ steps.journeys.outputs.head }}
     steps:
@@ -199,7 +199,10 @@ jobs:
       # step skips on it, so the check passes in about a minute: the batch's
       # own run checks the branch with every change beside it once it joins,
       # its release notes and phone contract flag included (batch-checks.yml's
-      # notes job; docs/testing.md, "A pushed branch"). The branch checkout
+      # notes job; docs/testing.md, "A pushed branch"). A branch that also
+      # carries another branch's pushed commits over that version, a new
+      # change started on another change's approved version, names no `batch`
+      # and runs every step, measured from the version. The branch checkout
       # fetches every batch branch; a pull request's fetches none and asks for
       # no earlier or practice version, so it never skips. Plain git and the
       # runner's Python, so it runs before anything is set up.
@@ -273,9 +276,9 @@ jobs:
       # jobs pass, and journeys.yml posts it success once a passing request
       # holds them all; an earlier version's proof that still holds posts
       # success here (scripts/journey-status.ts; docs/testing.md, "What a task
-      # branch requests"). A branch on a batch's or a practice version
-      # requests none, as a held batch's fix does, so it posts nothing. A few
-      # seconds.
+      # branch requests"). A branch the base step leaves to the batch's run,
+      # a held batch's fix or a told rebuild, requests none, so it posts
+      # nothing. A few seconds.
       - name: Journeys the change requests
         id: journeys
         if: ${{ (github.event_name == 'push' || github.event_name == 'workflow_dispatch' && inputs.branch_check) && steps.base.outputs.batch == '' }}
