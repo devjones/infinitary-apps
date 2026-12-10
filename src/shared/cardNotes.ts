@@ -204,6 +204,7 @@ export function pointedAtLines(notes: readonly CardNote[]): string[] {
         ? ` (characters ${note.span.start}–${note.span.end}${note.span.endPart !== undefined ? `, ending in the part at body offset ${note.span.endPart}` : ""})`
         : "";
       const place = note.place ? `, ${placeWords(note.place, marks[index])}` : "";
+      // i18n-exempt: served only to a model
       const where = page
         ? page.under
         : `, body line ${note.line}${note.where ? whereWords(note.where) : ""}`;
@@ -218,12 +219,13 @@ export function pointedAtLines(notes: readonly CardNote[]): string[] {
 }
 
 /** A note's place in words, after its body line: served to a model, so English. */
-// i18n-exempt: served to a model
 function whereWords(where: NoteWhere): string {
   if (!where.found)
+    // i18n-exempt: served to a model
     return where.why === "gone"
       ? ", place not found: its part is not in the card as the captain answered it"
       : ", place not found: those characters no longer hold the quoted words in the card as the captain answered it";
+  // i18n-exempt: served to a model
   return [
     where.line ? `, in ${JSON.stringify(where.line)}` : "",
     where.question ? `, under question ${JSON.stringify(where.question)}` : "",
