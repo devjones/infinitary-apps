@@ -214,7 +214,9 @@ export class BatchMerges {
     forge: Forge,
     change: ForgeChange,
   ): Promise<BatchRecord> {
-    const open = followed.open as OpenBatch;
+    // Every save below spreads `open`, so the waits for words stay off it once no member is
+    // held; only waitForWords, which reads them from `record`, writes them back.
+    const { waits, ...open } = followed.open as OpenBatch;
     const ways = await this.ways(repo, forge);
     // The read keeps the allowed merges on the saved record; this pass's copy carries them too.
     let record = ways ? { ...followed, ways } : followed;
@@ -259,10 +261,7 @@ export class BatchMerges {
       (member) => this.host.options.guidanceHolds?.(member.taskId, member.head, repo) === true,
     );
     if (held.length) return this.waitForWords(repo, record, held);
-    if (open.waits) {
-      const { waits: _answered, ...answered } = open;
-      record = this.host.save(repo.id, { ...record, open: answered });
-    }
+    if (waits) record = this.host.save(repo.id, { ...record, open });
     const only = open.members.length === 1 ? (open.members[0] as BatchMember) : undefined;
     let sha: string | undefined;
     let mergedHead: string | undefined;

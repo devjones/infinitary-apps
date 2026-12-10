@@ -1604,6 +1604,17 @@ describe("the captain's words to a crewmate whose change is in its batch, wired 
     expect(at.record().line.map((change) => change.taskId)).toEqual([EXPORT.id]);
   });
 
+  it("takes a change whose crewmate has not yet answered the captain's words into the batch that forms", async () => {
+    const at = home();
+    at.approve(PARSER);
+    at.approve(EXPORT);
+    const approvals = kept(at);
+    approvals.holdForGuidance(PARSER.id);
+    await approvals.queueMarksSettled(PARSER.id);
+    await at.pass();
+    expect(at.members()).toEqual([PARSER.id, EXPORT.id]);
+  });
+
   it("sends no merge while a member's words wait, names that task, and merges once its crewmate declares none", async () => {
     const { at, approvals, mark } = await wordsInBatch();
     at.forge.report([{ name: "unit-tests", state: "success" }], "clean");
@@ -1627,6 +1638,25 @@ describe("the captain's words to a crewmate whose change is in its batch, wired 
     expect(at.record().receipts.map((receipt) => receipt.taskId)).toEqual([PARSER.id, EXPORT.id]);
   });
 
+  it("stops naming the task it waited for once its crewmate answers, while the host's merge queue holds the batch", async () => {
+    const { at, approvals, mark } = await wordsInBatch();
+    at.forge.report([{ name: "unit-tests", state: "success" }], "clean");
+    await at.pass();
+    expect(at.record().open?.waits).toHaveLength(1);
+    const putIn = at.forge.putIn.bind(at.forge);
+    at.forge.putIn = async (...args: Parameters<typeof putIn>) => {
+      await putIn(...args);
+      return { queued: true };
+    };
+    await declare(at, approvals, mark, "none");
+    await at.pass();
+    expect(at.record().open?.queued).toBe(at.record().open?.head);
+    expect(at.record().open?.waits).toBeUndefined();
+    expect(at.batches().status(REPO, EXPORT.id, EXPORT.head)?.words).not.toBe(
+      BATCH_STATUS_WORDS.waitsFor(at.tasks.get(PARSER.id)?.key as string),
+    );
+  });
+
   it("takes the change out of its batch at once when its crewmate declares that the words changed the work", async () => {
     const { at, approvals, mark } = await wordsInBatch();
     await declare(at, approvals, mark, "changed-work");
@@ -1644,7 +1674,8 @@ describe("the captain's words to a crewmate whose change is in its batch, wired 
     await at.pass();
     const since = at.record().open?.waits?.[0]?.since as number;
     const version = at.record().open?.head as string;
-    at.advance(WORDS_WAIT_MS - 10);
+    // The captain's pick on the plan: wait up to 30 minutes, then leave that change out.
+    at.advance(30 * 60_000 - 10);
     await at.pass();
     expect(at.members()).toEqual([PARSER.id, EXPORT.id]);
     expect(at.record().open?.waits?.[0]?.since).toBe(since);
@@ -1673,22 +1704,39 @@ describe("the captain's words to a crewmate whose change is in its batch, wired 
 });
 
 // Rule (the same plan, part 6): no batch sends its merge while any member's crewmate has not
-// declared the captain's words to it. Bounded check: every assignment, for three members, of
-// no words, undeclared words, words declared none or words declared changed-work, each with the
-// checks passing before or 30 minutes before the declaration, run on the real Batches and kept
-// approval; each merge the host is sent is read against the task record at that moment.
+// declared the captain's words to it; and (part 2) a change whose words wait when its batch forms
+// still joins it. Bounded check: every assignment, for three members, of no words, words before
+// the batch forms, words after it formed, words set aside before they reached the crewmate, words
+// declared none, words declared none and then newer words, or words declared changed-work, each
+// with the checks passing before or 30 minutes before the declarations, run on the real Batches
+// and kept approval; each merge the host is sent is read against the task record at that moment.
 describe("no batch merges a member whose crewmate has not declared the captain's words", () => {
-  const STATES = ["plain", "held", "none", "changed-work"] as const;
+  const STATES = [
+    "plain",
+    "before",
+    "held",
+    "set-aside",
+    "none",
+    "none-then-new",
+    "changed-work",
+  ] as const;
   type State = (typeof STATES)[number];
   const MEMBERS = [PARSER, EXPORT, LEGEND];
-  const cases: { states: State[]; late: boolean }[] = [];
+  // One test per first member's state and timing keeps each within the unit budget.
+  const groups: { first: State; late: boolean; cases: State[][] }[] = [];
   for (const late of [false, true])
-    for (const a of STATES)
-      for (const b of STATES) for (const c of STATES) cases.push({ states: [a, b, c], late });
+    for (const first of STATES) {
+      const cases: State[][] = [];
+      for (const b of STATES) for (const c of STATES) cases.push([first, b, c]);
+      groups.push({ first, late, cases });
+    }
 
-  it(`holds for every one of the ${cases.length} cases`, async () => {
-    let merged = 0;
-    for (const { states, late } of cases) {
+  it.each(groups)("holds for every case whose first member's words are $first, late $late", async ({
+    late,
+    cases,
+  }) => {
+    for (const states of cases) {
+      let sent = 0;
       const at = home();
       const approvals = new KeptApproval(
         {
@@ -1714,21 +1762,35 @@ describe("no batch merges a member whose crewmate has not declared the captain's
           const top = standingAuthorization(at.tasks.get(member.taskId)?.delivery);
           if (!top || outstandingGuidance(top) !== undefined) broken.push(member.taskId);
         }
-        merged++;
+        sent++;
         return putIn(...args);
       };
       const green = async () => {
         at.forge.report([{ name: "unit-tests", state: "success" }], "clean");
         await at.pass();
       };
-      for (const change of MEMBERS) at.approve(change);
-      await at.pass();
+      const settled = async () => {
+        for (const change of MEMBERS) await approvals.queueMarksSettled(change.id);
+      };
       const marks = new Map<string, number>();
-      states.forEach((state, index) => {
+      const words = (change: Change) =>
+        marks.set(change.id, approvals.holdForGuidance(change.id) as number);
+      const of = (state: State) => MEMBERS.filter((_, index) => states[index] === state);
+      for (const change of MEMBERS) at.approve(change);
+      for (const change of of("before")) words(change);
+      await settled();
+      await at.pass();
+      const leftAtForming = MEMBERS.filter((change) => !at.members().includes(change.id)).map(
+        (change) => change.id,
+      );
+      for (const [index, state] of states.entries()) {
         const change = MEMBERS[index] as Change;
-        if (state !== "plain") marks.set(change.id, approvals.holdForGuidance(change.id) as number);
-      });
-      for (const change of MEMBERS) await approvals.queueMarksSettled(change.id);
+        if (state === "plain" || state === "before") continue;
+        words(change);
+        if (state === "set-aside")
+          approvals.strandGuidance(change.id, [{ row: 1, mark: marks.get(change.id) as number }]);
+      }
+      await settled();
       await green();
       if (late) {
         at.advance(WORDS_WAIT_MS);
@@ -1737,22 +1799,36 @@ describe("no batch merges a member whose crewmate has not declared the captain's
       }
       for (const [index, state] of states.entries()) {
         const change = MEMBERS[index] as Change;
-        if (state !== "none" && state !== "changed-work") continue;
+        if (state !== "none" && state !== "none-then-new" && state !== "changed-work") continue;
+        const impact = state === "changed-work" ? "changed-work" : "none";
         declareMergeGuidance(
           at.tasks,
           change.id,
-          { mark: marks.get(change.id) as number, impact: state, evidence: "read them" },
+          { mark: marks.get(change.id) as number, impact, evidence: "read them" },
           30_000,
         );
-        if (state === "changed-work") approvals.guidanceChangedWork(change.id);
+        if (impact === "changed-work") approvals.guidanceChangedWork(change.id);
+        if (state === "none-then-new") words(change);
         await approvals.queueMarksSettled(change.id);
         await green();
       }
       await green();
       await green();
-      expect({ states, late, broken }).toEqual({ states, late, broken: [] });
+      // Once every crewmate answered and one change still stands, the batch merges: the check's
+      // reading at the merge ran, and waiting never stalls a batch with nothing left to wait for.
+      // Late, every member with words left at 30 minutes, before its answer (its crewmate's kept
+      // merge puts it back in line, outside this check), so a change with no words merges alone.
+      const answered = late
+        ? states.includes("plain")
+        : states.every((state) => ["plain", "none", "changed-work"].includes(state)) &&
+          states.some((state) => state !== "changed-work");
+      expect({ states, late, broken, leftAtForming, merges: answered ? sent > 0 : "any" }).toEqual({
+        states,
+        late,
+        broken: [],
+        leftAtForming: [],
+        merges: answered ? true : "any",
+      });
     }
-    // The check reached the merge in some cases, so its reading at the merge ran.
-    expect(merged).toBeGreaterThan(0);
   });
 });
