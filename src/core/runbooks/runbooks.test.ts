@@ -657,6 +657,10 @@ describe("runbooks over existing prompt and skill doors", () => {
     expect(skills(there)).not.toContain("formal-verification");
     expect(ids(there)).toContain("lessons");
     expect(skills(there)).toContain("lessons");
+    // Formal verification's crew text leaves with it; it serves while on alone.
+    const FORMAL = "is checked by machine across cases";
+    expect(alone.text).toContain(FORMAL);
+    expect(there.text).not.toContain(FORMAL);
 
     // A computer's lock on never loosens the home's lock off.
     home = { "formal-verification": false };
