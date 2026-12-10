@@ -8,8 +8,8 @@
  */
 
 import {
-  type ProjectFileBlob,
   ownPlaceCommandsOf,
+  type ProjectFileBlob,
   parseProjectFolder,
   projectFileReach,
 } from "@shared/projectFiles";

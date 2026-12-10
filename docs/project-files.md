@@ -57,7 +57,7 @@ Its JSON Schemas for editors are rendered from it into `docs-site/public/schemas
 - `workingBranch`: its Working branch, the branch new work starts from, is brought up to date with, and is offered onto (`docs/forge.md`, "The working branch"); a git branch name of at most 250 characters.
   The file itself is still read from the default branch, and the name is not checked against where the project lives until work starts from it, which a missing branch refuses.
 
-It may also list `ownPlaceCommands`: the commands that take their own place in a computer's load line, each the program and its leading arguments, at most 64 of at most 512 characters.
+It may also list `ownPlaceCommands`: the commands that take their own place in a computer's load line, each the program and its leading arguments.
 The list is no setting the app lays over its own, so Settings shows nothing for it and no Apply waits on it: only `infinitary-load-axi run` reads it, from the working copy it runs in, and starts a listed command at once, with no hold (`docs/heavy-runs.md`, "A listed command").
 An app from before the list reads a file naming it as faulty and keeps the settings it last applied.
 

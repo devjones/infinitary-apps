@@ -48,7 +48,7 @@ afterEach(async () => {
 });
 
 /** A script that says which hold it runs under, then ends with its own status. */
-const PLACES_ITSELF = 'printf "placing with hold %s\\n" "${INFINITARY_LOAD_HOLD:-none}"\nexit 5\n';
+const PLACES_ITSELF = 'printf "placing with hold %s\\n" "$INFINITARY_LOAD_HOLD"\nexit 5\n';
 
 async function setup(settings: object | undefined) {
   const dir = scratchDir("infinitary-load-own-place-");
@@ -89,12 +89,21 @@ function run(
   shell: TaskShell,
   cwd: string,
   argv: string[],
-): { child: ChildProcessWithoutNullStreams; output: () => string; errors: () => string; ended: Promise<number | null> } {
-  const child = spawn(launcher, ["run", "--processors", "4", "--memory-mib", "4096", "--", ...argv], {
-    cwd,
-    env: hostEnv(shell.env),
-    stdio: ["pipe", "pipe", "pipe"],
-  });
+): {
+  child: ChildProcessWithoutNullStreams;
+  output: () => string;
+  errors: () => string;
+  ended: Promise<number | null>;
+} {
+  const child = spawn(
+    launcher,
+    ["run", "--processors", "4", "--memory-mib", "4096", "--", ...argv],
+    {
+      cwd,
+      env: hostEnv(shell.env),
+      stdio: ["pipe", "pipe", "pipe"],
+    },
+  );
   let output = "";
   let errors = "";
   child.stdout.on("data", (chunk) => {
@@ -125,7 +134,7 @@ describe("a command its project lists as taking its own place", () => {
       "full",
     ]);
     expect(await program.ended).toBe(5);
-    expect(program.output()).toBe("placing with hold none\n");
+    expect(program.output()).toBe("placing with hold \n");
     expect(program.errors()).toBe(
       `state: started at once with no hold, since its project lists "/bin/sh scripts/check.sh" as taking its own place in this computer's line\n`,
     );
@@ -144,7 +153,6 @@ describe("a command its project lists as taking its own place", () => {
     const check = run(silent.shell, silent.dir, ["/bin/sh", "scripts/check.sh"]);
     expect(await check.ended).toBe(5);
     expect(check.output()).toMatch(/^placing with hold \S+\n$/);
-    expect(check.output()).not.toBe("placing with hold none\n");
     expect(check.errors()).not.toContain("started at once");
   });
 });

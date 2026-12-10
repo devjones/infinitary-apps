@@ -105,10 +105,6 @@ export const projectRuleFileSchema = z.strictObject({
 });
 export type ProjectRuleFile = z.infer<typeof projectRuleFileSchema>;
 
-/** The most commands a settings file lists as taking their own place, and the longest one. */
-const OWN_PLACE_COMMANDS_MAX = 64;
-const OWN_PLACE_COMMAND_MAX = 512;
-
 /**
  * The settings file: the repository's own scope, standing rigor, Require
  * pull request checks and working branch, each optional
@@ -124,10 +120,7 @@ export const projectSettingsFileSchema = z.strictObject({
   rigor: rigorSchema.optional(),
   requireChecks: z.boolean().optional(),
   workingBranch: workingBranchSchema.optional(),
-  ownPlaceCommands: z
-    .array(z.string().trim().min(1).max(OWN_PLACE_COMMAND_MAX))
-    .max(OWN_PLACE_COMMANDS_MAX)
-    .optional(),
+  ownPlaceCommands: z.array(z.string().trim().min(1)).optional(),
 });
 
 /**
