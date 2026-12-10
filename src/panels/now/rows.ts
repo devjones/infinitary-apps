@@ -5,6 +5,7 @@ import type {
   PanelTaskRow,
 } from "@infinitary/contracts";
 import {
+  closedPastWeek,
   foldForSearch,
   NOW_GROUP_TITLES,
   NOW_GROUPS,
@@ -266,7 +267,13 @@ const groupsByBoard = new WeakMap<PanelTaskBoard, ReadonlyMap<string, NowGroup |
 function groupsOf(board: PanelTaskBoard): ReadonlyMap<string, NowGroup | null> {
   let groups = groupsByBoard.get(board);
   if (!groups) {
-    groups = nowGroupsOf(board);
+    // Work closed before the board's week lists in no done · 7d group, such
+    // as a plan the board holds as the parent of open parts (`closedPastWeek`).
+    const grouped = nowGroupsOf(board);
+    for (const task of board.tasks)
+      if (grouped.get(task.id) === "landed" && closedPastWeek(task, board.at))
+        grouped.set(task.id, null);
+    groups = grouped;
     groupsByBoard.set(board, groups);
   }
   return groups;

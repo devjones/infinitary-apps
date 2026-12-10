@@ -544,6 +544,16 @@ export function startPlan(
         const filed = new Map<string, TaskRecord>();
         const planRepo = plan.repoId ?? undefined;
         const repoOf = (part: PlanPart) => partRepoId(deps.repos, part, planRepo);
+        // A stream of parts keeps one head: the plan's parent, or, when the plan has none, the
+        // plan itself, which keeps its answered close while its parts carry the work on, so no
+        // container task is added. A part in another project stays out: a child lives in its
+        // parent's project, so under the plan it would leave its own.
+        const streamParent = (repoId: string | undefined) =>
+          plan.parentId ??
+          (resolved.parts.length >= 2 &&
+          (!repoId || tasks.projects.forRepo(repoId)?.id === plan.projectId)
+            ? planId
+            : undefined);
         for (const part of partsInOrder(resolved.parts)) {
           const own = part.needs.filter((need) => !stepIds.has(need.on));
           const ids = own.map((need) =>
@@ -556,6 +566,7 @@ export function startPlan(
               ? (filed.get(need.on)?.key as string)
               : (tasks.resolve(need.on)?.key as string);
           const repoId = repoOf(part);
+          const parent = streamParent(repoId);
           // An answer part never merges, so a need on it waits for its answer.
           const waitsForMerge = (need: PlanNeed) =>
             !answered.has(need.on) &&
@@ -594,7 +605,7 @@ export function startPlan(
               ],
             },
             ...(repoId ? { repoId } : {}),
-            ...(plan.parentId ? { parent: plan.parentId } : {}),
+            ...(parent ? { parent } : {}),
             blockedBy: ids,
             // The event's rule is made once the write commits, and names itself in the gate's ref then.
             ...(part.waits_for

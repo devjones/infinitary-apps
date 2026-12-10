@@ -1,5 +1,6 @@
 import type { PanelTaskBoard, PanelTaskRow } from "@infinitary/contracts";
 import {
+  closedPastWeek,
   foldForSearch,
   NOW_GROUP_LABELS,
   type NowGroup,
@@ -118,13 +119,16 @@ export type BoardFilter = { query: string; projectId: string | null; tag?: TagFi
 
 /**
  * Where a task's tile is, or null when the board leaves it out: pinned work
- * closed before the week lists in Tasks' Pinned alone, never in Done · 7d
- * or Dropped · 7d (INF-3127). `at` is when the board was read.
+ * closed before the week lists in Tasks' Pinned alone (INF-3127), and other
+ * work closed before the week is never in Done · 7d or Dropped · 7d
+ * (`closedPastWeek`), such as a plan the board holds as the parent of open
+ * parts, which still name it. `at` is when the board was read.
  */
 export function boardLaneOf(task: PanelTaskRow, at: number): BoardLane | null {
   if (pinnedPastWeek(task, at)) return null;
-  if (task.status === "dropped") return task.kind === "work" ? "dropped" : null;
-  return nowGroupOf(task);
+  const lane =
+    task.status === "dropped" ? (task.kind === "work" ? "dropped" : null) : nowGroupOf(task);
+  return (lane === "landed" || lane === "dropped") && closedPastWeek(task, at) ? null : lane;
 }
 
 /**
