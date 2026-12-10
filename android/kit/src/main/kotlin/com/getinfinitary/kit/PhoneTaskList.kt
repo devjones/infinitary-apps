@@ -151,15 +151,16 @@ class PhoneTaskList(
         this.tag = tag
         fun asideMatches(title: String): Boolean = wordsMatch(title) && (tag == null || tag == noTag)
         fun matches(task: PhoneTask): Boolean = inFocus(task) && wordsMatch(task.title, task.key) && carries(task, tag)
-        // INF-3127: a pinned task lists in Pinned at the top, whatever its state or age, in the order it was pinned,
-        // newest last. INF-3512: its parts, and theirs, move there with it, under it, by priority then age, each still
-        // unpinned; only parts some group would list come along, and each task lists once (the Mac's `pinnedRowsOf`).
-        // A finished part stays in Done unless pinned itself, and its own parts move up in its place.
+        // INF-3127: a pinned task lists in Pinned at the top, whatever its state or age, by priority, then in the order
+        // it was pinned, newest last (INF-11097's question 2). INF-3512: its parts, and theirs, move there with it, under
+        // it, by priority then age, each still unpinned; only parts some group would list come along, and each task lists
+        // once (the Mac's `pinnedRowsOf`). A finished part stays in Done unless pinned itself, and its own parts move up
+        // in its place.
         val pinned = mutableListOf<Row>()
         val held = mutableSetOf<String>()
         val pinPlaced = mutableSetOf<String>()
         val pins = tasks.indices.filter { tasks[it].pinnedAt != null }
-            .sortedWith(compareBy<Int> { tasks[it].pinnedAt ?: 0.0 }.thenBy { it })
+            .sortedWith(compareBy<Int> { tasks[it].priority ?: 0.0 }.thenBy { tasks[it].pinnedAt ?: 0.0 }.thenBy { it })
         if (pins.isNotEmpty()) {
             val indexOf = HashMap<String, Int>()
             val partsOf = HashMap<String, MutableList<Int>>()
