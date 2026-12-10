@@ -588,7 +588,10 @@ describe("a question pinned to a crewmate's own account", () => {
   const PICKED_JEV = answering("jev", true, "right");
 
   /** The home's account store: account id to its provider. */
-  const HELD: Record<string, string> = { acct_codex: "openai-codex" };
+  const HELD: Record<string, string> = {
+    acct_codex: "openai-codex",
+    acct_antigravity: "google-antigravity",
+  };
 
   function adapter(runtimeFor: (accountId: string) => Promise<never>) {
     const opened: { model: string; accountId?: string }[] = [];
@@ -632,6 +635,7 @@ describe("a question pinned to a crewmate's own account", () => {
       sessions: {
         pi: { backend: "pi", controlProfile, open } as never,
         claude: { backend: "claude", controlProfile, open } as never,
+        antigravity: { backend: "antigravity", controlProfile, open } as never,
       },
     });
     return { opened, service: serviceWith(adapted, PICKED_JEV, NATIVE_SETTINGS) };
@@ -684,7 +688,11 @@ describe("a question pinned to a crewmate's own account", () => {
 
   it("fails for a crewmate whose program answers no question", async () => {
     const { opened, service } = adapter(async () => ({}) as never);
-    const answers = await ask(service, { provider: "google-antigravity", model: "gemini-3-pro" });
+    const answers = await ask(service, {
+      provider: "google-antigravity",
+      model: "gemini-3-pro",
+      accountId: "acct_antigravity",
+    });
     expect(answers.q).toMatchObject({ outcome: "failed", reason: "no-model" });
     expect(opened).toEqual([]);
   });
