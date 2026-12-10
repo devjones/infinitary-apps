@@ -8,7 +8,7 @@ import {
 import { type EffectivePolicy, NO_POLICY, type PolicyLocks } from "@shared/managedPolicy";
 import type { ServedRunbook } from "@shared/runbooks";
 import { describe, expect, it } from "vitest";
-import { sessionPolicy } from "./sessionPolicy";
+import { approvalModelRefusal, sessionPolicy } from "./sessionPolicy";
 
 /**
  * The rule (INF-11366's approved plan, part 5, and docs/managed-policy.md,
@@ -19,7 +19,9 @@ import { sessionPolicy } from "./sessionPolicy";
  * none is; it carries every review rule of both while they fit; it serves
  * only runbooks the home sent, and it is refused while the home sent one
  * the computer's policy keeps off, or named none while that policy locks
- * one off.
+ * one off. A crewmate on a model other than Claude's is refused exactly while
+ * the computer's own policy keeps Full access out, whatever the home sent,
+ * since only Claude's client enforces a stricter mode itself.
  *
  * A bounded check on the real function: every sent mode with and without
  * review rules, every sent set of three runbooks (one of each source) or
@@ -100,6 +102,10 @@ describe("a session's approval and runbooks under its computer's own policy", ()
                 };
                 const shaped = sessionPolicy(sent, own);
                 const where = JSON.stringify({ sent, own });
+
+                const fullKeptOut = allowed !== null && !allowed.includes("full");
+                expect(approvalModelRefusal("claude", own), where).toBeUndefined();
+                expect(approvalModelRefusal("pi", own) !== undefined, where).toBe(fullKeptOut);
 
                 const sentMode = approval?.mode ?? "full";
                 const rules = union(approval?.autoReview ?? NO_POLICY.autoReview, ownRules);

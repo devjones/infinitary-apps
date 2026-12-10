@@ -207,7 +207,7 @@ describe("a computer's own policy on a session's approval and runbooks", () => {
     }
   });
 
-  it("refuses a crewmate on another model while its own policy keeps the crew outside Full access", async () => {
+  it("refuses a crewmate on another model, at its open and at each prompt, while its own policy keeps the crew outside Full access", async () => {
     vi.stubEnv("HOME", scratchDir("infinitary-policy-computer-"));
     let policy: EffectivePolicy = { ...NO_POLICY, allowedApprovalModes: ["auto", "ask"] };
     const at = await placed({ policy: () => policy });
@@ -218,6 +218,12 @@ describe("a computer's own policy on a session's approval and runbooks", () => {
     policy = NO_POLICY;
     await open(at);
     expect(await served(at)).toContain("You are a crewmate on another Mac.");
+    expect(api.requests.length).toBe(asked + 1);
+
+    policy = { ...NO_POLICY, allowedApprovalModes: ["ask"] };
+    await expect(
+      at.order("inf:session:prompt", [{ orderId: "rows:tightened", task: TASK, text: "Go." }]),
+    ).rejects.toThrow(/only a Claude model works under that/);
     expect(api.requests.length).toBe(asked + 1);
   });
 
