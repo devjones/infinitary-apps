@@ -206,9 +206,10 @@ describe("an Antigravity crewmate under the action gate", () => {
       }),
     ]);
 
-    // The protocol's rejection carries no words: the reason heads the next prompt.
+    // The protocol's rejection carries no words: the reason heads the next
+    // prompt, set apart from the person's words, which the program joins on.
     await session.prompt("Go on.");
-    expect(run.prompts()[1]?.join("\n")).toContain("Stopped by the action gate.");
+    expect(run.prompts()[1]?.join("")).toContain("Stopped by the action gate.\n\nGo on.");
   });
 });
 

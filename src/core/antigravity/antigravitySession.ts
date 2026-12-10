@@ -1403,7 +1403,9 @@ export class AntigravitySession implements ModelSession {
     const lead = this.instructionsHeld ? undefined : this.instructionsText();
     if (lead) blocks.push({ type: "text", text: lead });
     const stopped = this.stopped.splice(0);
-    if (stopped.length > 0) blocks.push({ type: "text", text: stopped.join("\n\n") });
+    // The program joins a prompt's text blocks with nothing between them
+    // (agy 1.5.26), so the gate's words end with a blank line of their own.
+    if (stopped.length > 0) blocks.push({ type: "text", text: `${stopped.join("\n\n")}\n\n` });
     blocks.push(...promptBlocks(text, images));
     this.emit({ type: "request_started" });
     this.sayModel();
