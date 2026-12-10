@@ -5,10 +5,12 @@ import { TaskStore } from "../../src/core/storage/taskRecords";
 import { ANTIGRAVITY_PROVIDER_ID, ANTIGRAVITY_SIGN_IN_WORDS } from "../../src/shared/antigravity";
 import * as m from "../../src/shared/i18n/messages.generated";
 import type { AgyCommandScenario } from "../helpers/agyCommandStandIn";
+import { scratchDir } from "../helpers/scratchDirs";
+import { seedAccountAuth, seedAccountRegistry, seedAccountStore } from "./accountFixtures";
 import { ANTIGRAVITY_ON, agyHome, standInAgy } from "./agyStandIn";
 import { launchApp } from "./launch";
 import { resizeWindow } from "./layout";
-import { MOCK_MODEL_ID, MOCK_PROVIDER_ID } from "./mockModels";
+import { MOCK_KEY_PROVIDER_ID, mockProviderOverrideModelsJson } from "./mockModels";
 import { SPAWN_PROMPT_MARKER, STEER_PROMPT_MARKER } from "./mockProvider";
 import { reportLine, taskKey } from "./rails";
 import { readSavedData } from "./savedData";
@@ -38,6 +40,30 @@ const CODE_FIRST = "4/0Abc-personal-code";
 const CODE_SECOND = "4/0Abc-work-code";
 const TIER = "Antigravity Starter Quota";
 const TASK_TITLE = "Check Antigravity account switch";
+/**
+ * The first mate's account: an OpenRouter key the app's models.json points
+ * at the stand-in provider, since Antigravity runs crewmates only
+ * (INF-11256's plan) and cannot answer the first mate itself.
+ */
+const FIRSTMATE_ACCOUNT = "acct_openrouter_firstmate";
+const FIRSTMATE_MODEL = { provider: MOCK_KEY_PROVIDER_ID, id: "~openai/gpt-luna-latest" };
+
+function seedFirstmateAccount(userDataDir: string) {
+  seedAccountStore(userDataDir, MOCK_KEY_PROVIDER_ID, FIRSTMATE_ACCOUNT);
+  seedAccountAuth(userDataDir, MOCK_KEY_PROVIDER_ID, FIRSTMATE_ACCOUNT, {
+    [MOCK_KEY_PROVIDER_ID]: { type: "api_key", key: "sk-or-mock-key" },
+  });
+  seedAccountRegistry(userDataDir, [
+    {
+      id: FIRSTMATE_ACCOUNT,
+      providerId: MOCK_KEY_PROVIDER_ID,
+      kind: "api_key",
+      label: "Keys",
+      enabled: true,
+      createdAt: Date.parse("2026-08-01T00:00:00Z"),
+    },
+  ]);
+}
 
 test("connects two Antigravity accounts, runs the active one out, clicks the switch card and moves work", async () => {
   test.setTimeout(3 * 60_000);
@@ -66,13 +92,17 @@ test("connects two Antigravity accounts, runs the active one out, clicks the swi
   const updateScenario = (next: AgyCommandScenario) =>
     writeFileSync(agy.scenarioPath, JSON.stringify(next));
 
+  const userDataDir = scratchDir("infinitary-e2e-");
+  seedFirstmateAccount(userDataDir);
   const launched = await launchApp({
     withMockProvider: true,
+    modelsJson: mockProviderOverrideModelsJson,
+    userDataDir,
     prepareHome: agyHome(agy),
     env: ANTIGRAVITY_ON,
   });
   try {
-    const { app, page, userDataDir } = launched;
+    const { app, page } = launched;
     await app.evaluate(({ shell }) => {
       shell.openExternal = async () => {};
     });
@@ -237,24 +267,40 @@ test("connects two Antigravity accounts, runs the active one out, clicks the swi
     });
 
     await test.step("run a task on Personal, exhaust Personal, click switch card, and see work move to Work", async () => {
-      // Keep first mate on mockProvider while routing crewmate tasks to Antigravity.
-      // Antigravity runs crewmates only (INF-11256's plan), and its starter
-      // models alone would leave the stand-in model out of routing and the
-      // first-launch gate up, so both models take a slot as a person places them.
+      // Keep the first mate on the OpenRouter key while routing crewmate
+      // tasks to Antigravity: both models take a slot as the Intelligence
+      // tab places them, so routing stands on the person's own placements.
+      const keys = [
+        `${FIRSTMATE_MODEL.provider}/${FIRSTMATE_MODEL.id}`,
+        `${ANTIGRAVITY_PROVIDER_ID}/${model.id}`,
+      ];
+      const slotted = () =>
+        page.evaluate(async (wanted) => {
+          const view = await window.infinitary.models.slots();
+          return wanted.map(
+            (key) =>
+              view.models.find((entry) => `${entry.provider}/${entry.id}` === key)?.slots ?? null,
+          );
+        }, keys);
+      // A model has to be in the pool before it can take a slot.
+      await expect
+        .poll(async () => (await slotted()).includes(null), { timeout: 30_000 })
+        .toBe(false);
       await page.evaluate(
-        async ([fmProvider, fmModel, agyProvider, modelId]) => {
-          for (const key of [`${fmProvider}/${fmModel}`, `${agyProvider}/${modelId}`])
+        async ([wanted, firstmate, agyProvider, modelId]) => {
+          for (const key of wanted)
             await window.infinitary.models.setSlotMembership(key, "medium", true);
-          await window.infinitary.settings.setFirstmateModel({ provider: fmProvider, id: fmModel });
+          await window.infinitary.settings.setFirstmateModel(firstmate);
           await window.infinitary.settings.setRouting({
             dynamicRouting: true,
             pins: [{ provider: agyProvider, id: modelId }],
           });
-          // The window re-reads the gate on a quota push; a model choice pushes none.
+          // The window re-reads the first-run gate on a quota push; a slot change pushes none.
           await window.infinitary.quota.refresh();
         },
-        [MOCK_PROVIDER_ID, MOCK_MODEL_ID, ANTIGRAVITY_PROVIDER_ID, model.id] as const,
+        [keys, FIRSTMATE_MODEL, ANTIGRAVITY_PROVIDER_ID, model.id] as const,
       );
+      await expect.poll(slotted).toEqual([["medium"], ["medium"]]);
 
       // Close Settings back to the main stage.
       await page.getByRole("button", { name: "Back", exact: true }).click();
