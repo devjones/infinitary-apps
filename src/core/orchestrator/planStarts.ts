@@ -195,7 +195,9 @@ export function startApprovedPlan(
   host.cards.holdStepsForTurn(
     started.filed.flatMap((entry) => (entry.kind === "step" ? [entry.task.id] : [])),
   );
-  // Each part's or step's event rule follows the write, which a rule could not join; its gate held it meanwhile.
+  // Each part's or step's event rule follows the write, which a rule could not join. A part's
+  // gate held it meanwhile; a step's card waits for this turn's end (`holdStepsForTurn`) and
+  // its watch sets its event gate here (`HoldRules.watchPlanned`).
   const watched = started.filed.flatMap((entry) =>
     entry.event
       ? [
