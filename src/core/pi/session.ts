@@ -64,7 +64,7 @@ import { claimStagingFolder } from "../session/stagingFolders";
 import { createWebSearchTool, runCodexSearch, servesCodexSearch } from "./codexSearch";
 import { PI_CONTROL_PROFILE } from "./controlProfile";
 import { speedRuntime } from "./crewSpeed";
-import { customCacheRetention, customCompaction } from "./customCompaction";
+import { customCompaction } from "./customCompaction";
 import { customPictureContext } from "./customPictureContext";
 import { typedWordsBlocks } from "./typedWordsBlocks";
 
@@ -1286,8 +1286,8 @@ function budgetCustomCompaction(
       reserveTokens,
     },
   });
-  // Pi 1.8 uses the model's output limit for summaries. Keep the summary's
-  // share of the history reserve separate from an earlier trigger for price.
+  // Size the first summary attempt from the history reserve, not from an
+  // earlier trigger for price. The request observer handles a length stop.
   summaryBudget.maxTokens = custom ? Math.max(1, Math.floor(reserve * summaryShare)) : undefined;
   return reserve;
 }

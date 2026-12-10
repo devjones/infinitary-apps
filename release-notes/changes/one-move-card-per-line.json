@@ -16,8 +16,8 @@
       "id": "custom-model-summary-output-budget",
       "kind": "fix",
       "area": "firstmate",
-      "title": "Long conversations keep going on smaller custom models",
-      "body": "When your first mate shortens a long conversation, it now leaves room for the next reply instead of asking a smaller custom model for a summary that can crowd out that reply.",
+      "title": "Custom models try shorter conversation summaries first",
+      "body": "The app asks for a shorter summary to leave room for the next reply. If the model runs out of room while writing it, the app tries once at the model's normal reply limit.",
       "noPicture": "The fix changes the requests behind a conversation, not how a successful reply is drawn.",
       "provenance": {
         "origin": "change"

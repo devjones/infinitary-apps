@@ -7,7 +7,7 @@ import {
   customProtocolSchema,
   isCustomApiProvider,
 } from "@shared/customApi";
-import { customCacheRetention, customSummaryOutputLimit } from "./customCompaction";
+import { customCacheRetention } from "./customCompaction";
 import type { ObservedRequest } from "./piEvents";
 import type { ModelRuntime } from "./types";
 import {
@@ -83,14 +83,12 @@ export function observeRequests(
 } {
   const requests: ObservedRequest[] = [];
   let sent = 0;
-  const stream: ModelRuntime["streamSimple"] = (model, context, options) => {
+  const send: ModelRuntime["streamSimple"] = (model, context, options) => {
     const counts = readsCounts(model.api) ? reportedCounts() : undefined;
     let forwarded = false;
     // Pi's completeSummarization alone requests retention "none"; turns
     // and cache warms never name it in the request options.
     const summary = options?.cacheRetention === "none";
-    const budget =
-      summary && isCustomApiProvider(model.provider) ? customSummaryBudget?.() : undefined;
     const request: ObservedRequest = {
       seq: sent++,
       lifetimeMs: retentionLifetimeMs(model, sentRetention(model, options)),
@@ -106,9 +104,6 @@ export function observeRequests(
     if (requests.length > KEPT_REQUESTS) requests.shift();
     const source = runtime.streamSimple(model, context, {
       ...options,
-      ...(budget === undefined
-        ? {}
-        : { maxTokens: customSummaryOutputLimit(budget, model.maxTokens, options?.maxTokens) }),
       onProviderStreamEvent: async (data, served) => {
         forwarded = true;
         if (counts) readReportedCounts(model.api, data, counts);
@@ -139,6 +134,37 @@ export function observeRequests(
       () => {},
     );
     return source;
+  };
+  const stream: ModelRuntime["streamSimple"] = (model, context, options) => {
+    const budget =
+      options?.cacheRetention === "none" && isCustomApiProvider(model.provider)
+        ? customSummaryBudget?.()
+        : undefined;
+    if (budget === undefined || budget >= model.maxTokens) return send(model, context, options);
+
+    const first = send(model, context, { ...options, maxTokens: budget });
+    // Pi rejects a length-stopped summary. Keep both requests in the ledger,
+    // but give Pi only the selected response, never the discarded partial summary.
+    let selected: Promise<typeof first> | undefined;
+    const response = () =>
+      (selected ??= first
+        .result()
+        .then((message) =>
+          message.stopReason === "length" && !options?.signal?.aborted
+            ? send(model, context, options)
+            : first,
+        ));
+    return new Proxy(first, {
+      get(target, property) {
+        if (property === "result") return async () => (await response()).result();
+        if (property === Symbol.asyncIterator)
+          return async function* () {
+            yield* await response();
+          };
+        const value = Reflect.get(target, property, target);
+        return typeof value === "function" ? value.bind(target) : value;
+      },
+    });
   };
   const wrapped = new Proxy(runtime, {
     get(target, property) {
