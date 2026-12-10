@@ -289,6 +289,45 @@ const CASES: WordsCases<FirstmateNoticeWakeKind> = {
         'Facts: {"kind":"line-wait","computerId":"mac-mini","label":"Mac mini","run":{"id":"6f1c2b7e-1f0a-4c55-9d3e-2b8a4f6c9e10","taskId":"479823ee","demand":{"cpu":4,"memoryBytes":8589934592},"state":"waiting","ahead":1,"reason":"line","ageMs":1800000,"key":"INF-2413","taskState":"open"},"running":[],"moveDestinations":[{"computerId":null,"label":"This computer"}],"destinations":[{"computerId":null,"label":"This computer","room":{"cpu":8,"memoryBytes":16000000000}}]}',
       ].join("\n"),
     },
+    {
+      // INF-11501: at the Mac mini's jam the sampled reading showed 16.8 GB free while
+      // the line had 2.5 GB for the first run's 12.6 GB ask.
+      name: "a wait with no computer to move to names the line's own room beside the first run's ask",
+      wake: {
+        facts: {
+          kind: "line-wait",
+          computerId: "mac-mini",
+          label: "Mac mini",
+          run: {
+            id: "6f1c2b7e-1f0a-4c55-9d3e-2b8a4f6c9e10",
+            taskId: TASK.id,
+            demand: { cpu: 6, memoryBytes: 12_582_912_000 },
+            state: "waiting",
+            ahead: 0,
+            reason: "capacity",
+            free: { cpu: 7.2, memoryBytes: 2_684_354_560 },
+            ageMs: 1_800_000,
+            key: "INF-2413",
+            taskState: "open",
+          },
+          running: [],
+          lineRoom: {
+            id: "6f1c2b7e-1f0a-4c55-9d3e-2b8a4f6c9e10",
+            key: "INF-2413",
+            ask: { cpu: 6, memoryBytes: 12_582_912_000 },
+            free: { cpu: 7.2, memoryBytes: 2_684_354_560 },
+          },
+          destinations: [],
+          moveDestinations: [],
+        },
+      },
+      words: [
+        "[fm-op] On Mac mini, a heavy run of task INF-2413 has waited 30 minutes. Nothing was stopped. Never kill, pause or slow running work in response to this notice.",
+        "No computer with room is known to be able to take this task. Show no card unless a run holding the line looks stuck; then name that run without stopping it.",
+        "lineRoom is the room this computer's line compares its first waiting run's ask against, after what running runs reserve; name that room beside that ask, never a sampled reading of free memory.",
+        'Facts: {"kind":"line-wait","computerId":"mac-mini","label":"Mac mini","run":{"id":"6f1c2b7e-1f0a-4c55-9d3e-2b8a4f6c9e10","taskId":"479823ee","demand":{"cpu":6,"memoryBytes":12582912000},"state":"waiting","ahead":0,"reason":"capacity","free":{"cpu":7.2,"memoryBytes":2684354560},"ageMs":1800000,"key":"INF-2413","taskState":"open"},"running":[],"lineRoom":{"id":"6f1c2b7e-1f0a-4c55-9d3e-2b8a4f6c9e10","key":"INF-2413","ask":{"cpu":6,"memoryBytes":12582912000},"free":{"cpu":7.2,"memoryBytes":2684354560}},"destinations":[],"moveDestinations":[]}',
+      ].join("\n"),
+    },
   ],
   "freeze-recorded": [
     {

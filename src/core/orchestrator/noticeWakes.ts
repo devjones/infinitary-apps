@@ -860,6 +860,12 @@ export const NOTICE_WORDS: KindWords<NoticeFacts> = {
           "Offer the captain one card to move the waiting task to a computer listed under moveDestinations. Call move_task only on the captain's ask."
         : // i18n-exempt: instructions served to the first mate
           "No computer with room is known to be able to take this task. Show no card unless a run holding the line looks stuck; then name that run without stopping it.",
+      ...(facts.lineRoom
+        ? [
+            // i18n-exempt: instructions served to the first mate
+            "lineRoom is the room this computer's line compares its first waiting run's ask against, after what running runs reserve; name that room beside that ask, never a sampled reading of free memory.",
+          ]
+        : []),
       // i18n-exempt: structured facts served to the first mate
       `Facts: ${JSON.stringify(facts)}`,
     ].join("\n"),

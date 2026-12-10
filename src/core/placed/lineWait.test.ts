@@ -182,10 +182,8 @@ it("queues only a fresh waiting hold at thirty minutes and remembers it after re
     expect(withoutRoom?.facts).toMatchObject({ kind: "line-wait", destinations: [] });
     if (!withoutRoom) throw new Error("No wake reached the inbox for the second computer");
     const noMoveBrief = renderWake(withoutRoom);
-    expect(JSON.parse(noMoveBrief.split("\nFacts: ")[1] ?? "null").sourceRoom).toEqual({
-      cpu: 8.96,
-      memoryBytes: 14_602_888_806,
-    });
+    // Its run waits on an unread line, which compared no room, so the wake names none.
+    expect(JSON.parse(noMoveBrief.split("\nFacts: ")[1] ?? "null")).not.toHaveProperty("lineRoom");
     expect(noMoveBrief).toContain(
       "Show no card unless a run holding the line looks stuck; then name that run without stopping it.",
     );
@@ -281,10 +279,64 @@ it.each(["source starts", "destination fills", "destination goes stale"] as cons
         }),
       );
       if (change === "source starts") {
-        expect(notify.mock.calls[0]?.[0].facts).not.toHaveProperty("sourceRoom");
+        expect(notify.mock.calls[0]?.[0].facts).not.toHaveProperty("lineRoom");
       }
     } finally {
       line.dispose();
     }
   },
 );
+
+// INF-11501's pick "the first mate's line-wait wake shows the line's own room": at the
+// Mac mini's jam the wake named 16.8 GB sampled free while the line had 2.5 GB for a
+// 12.6 GB ask. Here a running 12 GiB declaration leaves the line far less than the
+// 13.6 GiB the reading samples, and the wake names the line's room beside the ask.
+it("names the room the line compares its first waiting run against, not the sampled room", async () => {
+  const dir = scratchDir("line-wait-room-");
+  let now = Date.parse("2026-11-30T05:59:00Z");
+  const rows =
+    processesFromPs(`  118 1 118 1:17.87 45040 Tue Oct 27 11:03:36 2026
+  119 1 119 0:01.46 6320 Tue Oct 27 11:03:36 2026`) ?? [];
+  const line = new LoadLine({
+    stateFile: join(dir, "holds.json"),
+    now: () => now,
+    wallClock: () => now,
+    processes: async () => rows,
+    groupExists: () => true,
+  });
+  const notify = vi.fn();
+  try {
+    line.observe(reading.observation, rows, now);
+    await line.forTask("c0ffee01").claim({ pid: 118, demand: { cpu: 4, memoryBytes: 12 * GIB } });
+    line.observe(reading.observation, rows, now);
+    const waiting = await line.forTask("479823ee").claim(ASK);
+    now += WAIT;
+    line.observe(reading.observation, rows, now);
+    const view: ComputerResourcesView = {
+      computers: [{ ...HOME, reading, load: { status: "fresh", runs: line.snapshot().runs } }],
+    };
+    new LineWait({
+      task: (id) => ({ key: id === "479823ee" ? "INF-7904" : "INF-2413", taskState: "open" }),
+      takesWork: () => true,
+      moveDestinations: async () => [],
+      snapshot: () => view,
+      notify,
+      heard: () => [],
+    }).observe(view);
+    const facts = notify.mock.calls[0]?.[0].facts;
+    expect(facts.run).toMatchObject({ id: waiting.id, reason: "capacity" });
+    // 24 GiB installed, 8 GiB used and the 2.4 GiB margin sample 13.6 GiB (14,602,888,806
+    // bytes); the running run's 12 GiB declaration less its measured 45,040 KiB is reserved.
+    expect(facts.lineRoom).toEqual({
+      id: waiting.id,
+      key: "INF-7904",
+      ask: ASK.demand,
+      free: { cpu: 4.96, memoryBytes: 14_602_888_806 + 45_040 * 1024 - 12 * GIB },
+    });
+    expect(renderWake({ facts })).toContain(
+      "name that room beside that ask, never a sampled reading of free memory.",
+    );
+  } finally {
+    line.dispose();
+  }
+});

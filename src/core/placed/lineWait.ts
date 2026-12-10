@@ -8,11 +8,17 @@ const ONCE_PREFIX = "line-wait:";
 
 type Computer = { computerId: string | null; label: string };
 type TaskRun = LoadRun & { key: string; taskState: "open" | "finished" | "unknown" };
+/**
+ * The room the waiting computer's line last compared its first waiting run's ask
+ * against: the sampled room less what running runs reserve, or installed memory
+ * when nothing runs. A sampled reading alone can show far more than the line gives.
+ */
+export type LineRoom = { id: string; key: string; ask: LoadDemand; free: LoadDemand };
 export type LineWaitFacts = Computer & {
   kind: "line-wait";
   run: TaskRun & { ageMs: number };
   running: TaskRun[];
-  sourceRoom?: LoadDemand;
+  lineRoom?: LineRoom;
   destinations: (Computer & { room: LoadDemand })[];
   moveDestinations?: Computer[];
 };
@@ -55,9 +61,15 @@ export class LineWait {
       ...run,
       ...(this.options.task(run.taskId) ?? { key: run.taskId, taskState: "unknown" }),
     });
-    for (const { computerId, label, load, reading } of view.computers) {
+    for (const { computerId, label, load } of view.computers) {
       if (load?.status !== "fresh") continue;
-      const sourceRoom = resourceCapacity(reading);
+      const first = load.runs.find((run) => run.state === "waiting" && run.free);
+      const lineRoom: LineRoom | undefined = first?.free && {
+        id: first.id,
+        key: keyed(first).key,
+        ask: first.demand,
+        free: first.free,
+      };
       let running: TaskRun[] | undefined;
       for (const run of load.runs) {
         const { ageMs } = run;
@@ -75,7 +87,7 @@ export class LineWait {
           label,
           run: { ...keyed(run), ageMs },
           running,
-          ...(sourceRoom ? { sourceRoom } : {}),
+          ...(lineRoom ? { lineRoom } : {}),
           destinations,
         };
       }
@@ -105,7 +117,7 @@ export class LineWait {
         );
         return;
       }
-      const { sourceRoom: _sourceRoom, ...observedWait } = facts;
+      const { lineRoom: _lineRoom, ...observedWait } = facts;
       notify({ ...observedWait, destinations: [] }, []);
     };
     void this.options
