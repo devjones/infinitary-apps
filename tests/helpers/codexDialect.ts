@@ -29,11 +29,15 @@ export type CodexRequest = {
 /**
  * How the stand-in answers a request: `complete` ends it normally; `length`
  * stops it for length as the service does when it reaches the allowance,
- * reporting `output` tokens written.
+ * reporting `output` tokens written; `silent` sends nothing at all, as a
+ * service still reading a long request does, until the client gives up;
+ * `refused` fails it with the service's HTTP status and error message.
  */
 export type CodexAnswer =
   | { text: string; stop: "complete" }
-  | { text: string; stop: "length"; output: number };
+  | { text: string; stop: "length"; output: number }
+  | { silent: true }
+  | { refused: { status: number; message: string } };
 
 export type CodexStandIn = {
   url: string;
@@ -46,6 +50,12 @@ function frame(event: object): string {
 }
 
 function writeAnswer(res: ServerResponse, answer: CodexAnswer, inputTokens: number): void {
+  if ("silent" in answer) return;
+  if ("refused" in answer) {
+    res.writeHead(answer.refused.status, { "content-type": "application/json" });
+    res.end(JSON.stringify({ error: { message: answer.refused.message } }));
+    return;
+  }
   const cut = answer.stop === "length";
   const output = cut ? answer.output : Math.max(1, Math.ceil(answer.text.length / 4));
   const item = {

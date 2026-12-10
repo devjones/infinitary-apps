@@ -508,6 +508,13 @@ export type ModelSession = {
   /** Cuts the running turn; with a failure, the turn reports `turn_failed` with it. */
   abort(failure?: string): Promise<void>;
   /**
+   * The request bound's cut, `failure`, when it would end only a summary written before the
+   * prompt was sent, which the prompt fits without: cuts just that summary and answers true, and
+   * the turn goes on to send its prompt with no `turn_failed`. False cuts nothing. Only a backend
+   * that summarizes before sending implements it.
+   */
+  cutSummary?(failure: string): boolean;
+  /**
    * Stops the running turn where nothing it did is lost, for an update
    * (docs/alpha.md, "Saving work before an update"): once asked, no tool call starts and none is
    * handed to the client, a call already running finishes and its result
