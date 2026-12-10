@@ -40,7 +40,7 @@ type Listener = (policy: ManagedPolicy) => void;
 export type PolicyAddressOptions = {
   /** The app data folder where each address's last good copy is kept; none keeps nothing. */
   folder?: string;
-  /** Loads each kept copy from `folder` and never writes it, for a reader beside its one writer. */
+  /** Starts without keeping copies; a work run can enable writes via `startKeepingAddressCopies`. */
   loadOnly?: boolean;
   /** The User-Agent each read sends: the app and its version. */
   userAgent: string;
@@ -98,7 +98,6 @@ export class ManagedPolicyOwner {
         const reader = new PolicyAddressReader({
           config,
           ...this.addressOptions,
-          loadOnly: false,
           keepWith: async (write) => {
             if (!this.keeping || this.stopped) return;
             const pending = write();
